@@ -3,6 +3,26 @@
 **23 décembre 2026.** Fiches #1259 (étapes 3 et 4) et #1261. Consigne : `CONSIGNE-2026-12-22-reperer-et-accompagner.md`, lot B ; plan : `PLAN-1259-v2-2026-12-22.md`.
 Branche `lot/1259-ecrans-et-bilan`, partie de `lot/1259-lien-critere-objectif` (lot A, PR n° 219, sommet ddbfc2101). PR en brouillon, empilée sur la PR 219. Ni fusion, ni release, ni ligne aux Nouvelles ; rien de coché au BACKLOG.
 
+## 0. Depuis la première remise (23 déc., 14 h 30, Toronto)
+
+**Validé par Grégoire** dans le chat du projet, 14 h 29 à 14 h 30 (« Ça convient », trois fois), sur ce que le coordinateur lui a montré :
+- la grille : « Évalue l'objectif », « Proposés d'après ton devis », rien de coché d'avance, la phrase d'aide du pli et la question du premier lien ;
+- le bilan : le tableau, les trois phrases qui le suivent, la phrase du stock, **avec un changement, codé : « 0 pt » au lieu de « +0 pts » quand rien n'a bougé** ;
+- le profil (colonne « Critère ou objectif », critères avec leur niveau) et la fiche d'intervention (« Critères et objectifs ciblés », « Objectif », « Critères : … » sans niveau) : **SB8 est donc confirmée** ;
+- le rapprochement de la démo (Rigueur et Plausibilité).
+
+**Validé ensuite** (14 h 31 à 14 h 34) : **SB4** (« Oui » : le groupe d'avant reste figé, même si quelqu'un s'ajoute plus tard) ; puis, d'un « Oui c'est bien », le dernier groupe de textes : la bulle 6 du parcours, les passages de l'Aide (forces et défis, dépistage), la phrase du lien rompu, et les bulles et passages qui redisent ce que le bilan compare.
+
+**Pas montrés mot pour mot à Grégoire** (petits libellés) : la phrase du pli sans carte ni devis, « L'objectif « … » n'existe plus. » (lien à moitié rompu), « Retirer ce lien », les noms des types de blocs, « aucun pour l'instant », « Sans titre », le sous-titre du tableau de bord, « groupe : 68 % (21) », « 1 sur 2 ». Suppositions pas encore confirmées : SB1, SB2, SB3, SB5, SB6, SB7, SB9, SB10.
+
+**Supposition ajoutée, SB10** : l'écart nul avec le groupe s'écrit aussi « 0 pt » (même forme que l'évolution nulle).
+
+**Correction du lot A reprise** (commit c0c0379f de la PR 219, fusionné ici sans conflit) : un lien vers un devis dont l'identifiant vient d'ailleurs se retrouve par son libellé. Le pli compare maintenant les liens par l'objectif qu'ils désignent : la case d'un tel lien est cochée, et la décocher le retire sans en poser un second. Essai Vitest C6 (mutation détectée) et essai d'écran dans « A ter ».
+
+**Banc d'écran sans pause fixe** : la sentinelle `sentinelle-pauses-apres-ouverture` refusait ses 21 délais ; il attend maintenant le repos de l'application.
+
+Mesuré après ces reprises : Vitest entier 15 342 verts sur 15 345 avant le retrait des pauses, soit les deux sentinelles de release et celle des pauses, verte depuis ; banc d'écran 7/7 sous Chromium et WebKit Linux ; `objectifs-des-criteres-1259` et `materiel-devis` verts sous Chromium.
+
 ## 1. Ce qui est fait
 
 **La grille (étape 3).** Sous chaque critère, un pli « Évalue l'objectif » (`js/grille-objectifs.js`, neuf). Il offre les blocs admis des cartes du cours, puis les éléments des devis rangés ; en tête, « Proposés d'après ton devis » quand un critère de performance ressemble au nom du critère. Rien n'est coché d'avance, plusieurs choix sont permis. Cocher écrit le lien par les portes d'écriture des autres champs d'un critère (grille enregistrée ou en création). Un lien vers un devis pose d'abord les identifiants dans la réserve. Sans carte ni devis : une phrase, aucun menu vide. Lien rompu : une phrase et un bouton « Retirer ce lien ». Au premier lien d'une grille déjà évaluée : la question de la consigne.
@@ -71,4 +91,4 @@ Safari sur Mac et iPad. La suite Playwright entière. Le pli dans une grille en 
 1. **Inscrire :** les deux sentinelles rouges et l'essai WebKit de « Je regarde » rouge viennent du lot A ; à régler sur sa branche ou à l'assemblage.
 2. **Inscrire :** la cible (`determinerCibleIntervention`) n'est affichée par aucun écran du profil ; « l'objectif en titre » de la consigne n'a donc rien à y changer.
 3. **Conflit prévisible avec le lot C (PR 218) : faible.** Dans `js/interventions.js`, la PR 218 ajoute une fonction après `interventionsDuContexteActif` et une ligne d'export ; dans `styles.css`, un bloc vers la ligne 9054. Aucune de ces lignes ne recoupe les miennes. Les jetons d'`index.html` se croiseront à la release, comme toujours.
-4. **Commenter :** « +0 pts → » s'affiche pour une évolution nulle (forme d'avant ce lot).
+4. Réglé : « +0 pts → » pour une évolution nulle devient « 0 pt → » (voir § 0).

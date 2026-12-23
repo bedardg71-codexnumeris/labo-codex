@@ -14,7 +14,8 @@
 //   M2. `paires.length ? paires : couples` → `couples` (calculer)                          → C2 rouge ;
 //   M3. `stock` ne regarde plus ni la clé `A` des « avant » ni le groupe figé (toujours faux) → D1 rouge ;
 //   M4. `avecGroupe = complet || (…)` au lieu de `complet && (…)`                          → E1 rouge ;
-//   M5. `esc(l.nom)` → `l.nom` (html)                                                      → F1 rouge.
+//   M5. `esc(l.nom)` → `l.nom` (html)                                                      → F1 rouge ;
+//   M6. `d === 0 ? MOTS.zero :` retiré de `signe`                                          → F4 rouge.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -163,6 +164,13 @@ describe('F · le rendu', () => {
     it('F2 · une baisse se lit avec un vrai signe moins et sa flèche', () => {
         const b = calculer(intervention(), { apresDe: () => lecture(10, 10, { rigueur: 0.1 }, { [OBJ]: 0.1 }) });
         expect(rendu(b)).toContain('−40 pts ↘');
+    });
+    it('F4 · rien n\'a bougé : « 0 pt », sans signe, avec la flèche à plat (validé par Grégoire, 23 déc. 2026)', () => {
+        const fige = { D1: lecture(80, 50, { rigueur: 0.4 }, { [OBJ]: 0.3 }), D2: lecture(60, 70, { rigueur: 0.6 }, {}) };
+        const html = rendu(calculer(intervention({ objectifsCibles: [] }), { apresDe: (da) => fige[da] }));
+        expect(html).toContain('0\u00a0pt →');
+        expect(html).not.toContain('+0');
+        expect(html).not.toContain('−0');
     });
     it('F3 · sans aucune ligne : rien', () => {
         expect(B.html({ lignes: [] }, {})).toBe('');

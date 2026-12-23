@@ -43,6 +43,7 @@
         legendeGroupe: 'Le groupe : les autres étudiant·es du groupe-cours, sans les personnes de l’intervention. Entre parenthèses, le nombre de personnes qui ont une valeur.',
         legendePaires: 'Une ligne ne compare que les personnes qui ont une valeur avant et après ; leur nombre est indiqué quand il en manque.',
         stock: 'Cette intervention a commencé avant que Luciole garde ces données.',
+        zero: '0\u00a0pt',
         remontee: 'Une remontée n’est qu’un signe : qui part du plus bas remonte souvent un peu, même sans intervention.',
         criteresDeLObjectif: (noms) => `Critères : ${noms}`
     });
@@ -241,7 +242,8 @@
         const esc = q.esc, pct = q.pourcentage, pts = q.points;
         const lettre = (l, v) => (l.type !== 'indice' && typeof q.lettre === 'function' && v !== null) ? (q.lettre(v) + ' ') : '';
         const valeur = (l, v) => (v === null ? '—' : lettre(l, v) + esc(pct(v)));
-        const signe = (d) => (d >= 0 ? '+' : '−') + pts(Math.abs(d));
+        // Rien n'a bougé : « 0 pt », sans signe (Grégoire, 23 déc. 2026) ; l'écart nul avec le groupe se lit de même.
+        const signe = (d) => (d === 0 ? MOTS.zero : (d > 0 ? '+' : '−') + pts(Math.abs(d)));
         const classe = (d) => (d === null ? 'bi-neutre' : (d > 0 ? 'bi-hausse' : (d < 0 ? 'bi-baisse' : 'bi-neutre')));
         const fleche = (d) => (d > 0 ? ' ↗' : (d < 0 ? ' ↘' : ' →'));
         const ecart = (e, g) => `<td class="bi-centre">${e === null ? '—' : esc(signe(e))}`

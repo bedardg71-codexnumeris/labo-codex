@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
-import { ouvrirEspaceVide, enDemo } from './harness/deux-temps-de-banc.js';
+import { indexHtml, enDemo } from './harness/deux-temps-de-banc.js';
+import { attendreApplication } from './harness/attendre-application.js';
+import { attendreRepos, suivreLesReactions } from './harness/attendre-repos.js';
 
 // =======================================================================
 // #1259 (ÉTAPES 3 ET 4) ET #1261, LOT B DE LA 1.287 : LES ÉCRANS ET LE BILAN, DANS L'APPLICATION RÉELLE
@@ -23,17 +25,24 @@ const OBJECTIF = 'Mettre en œuvre une posture analytique';
 const CLE = 'OBJ:carte:carte_1:planif-noeud_2';
 const CAPTURES = process.env.CAPTURES_LOT_B || '';
 const propre = (t) => String(t || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
-const repos = (page) => page.waitForTimeout(600);
+const repos = (page) => attendreRepos(page);
 async function capture(page, nom, selecteur) {
     if (!CAPTURES) return;
     await page.evaluate((s) => { const el = document.querySelector(s); if (el) el.scrollIntoView({ block: 'center' }); }, selecteur);
     await page.screenshot({ path: path.join(CAPTURES, nom + '-' + test.info().project.name + '.png') });
 }
 
+// Un contexte Playwright neuf par essai : l'espace est vide. `attendreRepos` remplace toute pause fixe (son harnais ne
+// tient pas avec l'horloge figée de `ouvrirEspaceVide`, d'où cette ouverture propre au banc).
 async function ouvrirDemo(page, largeur = 820) {
-    await ouvrirEspaceVide(page, largeur, 1100);
-    await page.evaluate(async () => { await window.activerModeDemo(); });
+    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await suivreLesReactions(page);
+    await page.setViewportSize({ width: largeur, height: 1100 });
+    await page.goto(indexHtml);
+    await attendreApplication(page);
+    await page.evaluate(async () => { definirPreference('modeClair', false); document.body.classList.remove('mode-clair'); await window.activerModeDemo(); });
     await expect.poll(() => enDemo(page)).toBe(true);
+    await attendreRepos(page);
 }
 
 /** Une intervention fictive du cours de la démo, pour DEMO019 et une autre personne ; la fiche est ouverte. */
@@ -183,6 +192,24 @@ test.describe('1.287 lot B · les écrans et le bilan', () => {
         await expect(pli().locator('.go-resume')).toHaveText('Organiser un texte fictif');
         await expect(pli().locator('[data-go-rompu]')).toHaveCount(0);
         await capture(page, 'grille-proposes-d-apres-le-devis', '#listeCriteres details.go-objectifs[open]');
+
+        // Un lien venu d'ailleurs (grille reçue : identifiant inconnu d'ici, même libellé) se retrouve par son libellé
+        // (correction du lot A) : sa case est cochée, et la décocher retire CE lien, sans en ajouter un second.
+        await page.evaluate(async (id) => {
+            const grilles = await db.get(cle('grillesTemplates')) || [];
+            const c = grilles.find((x) => x.id === id).criteres[0];
+            c.objectifs = [{ source: 'devis', codeDevis: '9ZZ9', elementId: 'EL_VENU_D_AILLEURS', texte: 'Réviser un texte fictif' }];
+            await db.set(cle('grillesTemplates'), grilles);   // security-ok: banc, la collection lue dans l'essai
+            await chargerGrillePourModif(id);
+        }, grilleId);
+        await repos(page);
+        const caseRetrouvee = () => pli().locator('input[data-source="devis"][data-texte="Réviser un texte fictif"]').first();
+        await expect(caseRetrouvee()).toBeChecked();
+        await expect(pli().locator('[data-go-rompu]')).toHaveCount(0);
+        await pli().evaluate((d) => { d.open = true; });
+        await caseRetrouvee().click();
+        await repos(page);
+        expect(await page.evaluate(async (id) => ((await db.get(cle('grillesTemplates')) || []).find((x) => x.id === id).criteres[0].objectifs || []).length, grilleId)).toBe(0);
     });
 
     test('B · la fiche d\'intervention : l\'objectif se cible, l\'« avant » fige A, C, l\'objectif et le groupe', async ({ page }) => {
@@ -280,11 +307,11 @@ test.describe('1.287 lot B · les écrans et le bilan', () => {
     test('E · le profil : la ligne de l\'objectif nomme les critères qui le nourrissent', async ({ page }) => {
         await ouvrirDemo(page, 1180);
         await page.evaluate(() => { naviguerVers('suivi', 'profil'); afficherProfilComplet('DEMO019'); });
-        await page.waitForTimeout(900);
+        await repos(page);
         await page.evaluate(() => changerSectionProfil('performance'));
-        await page.waitForTimeout(900);
+        await repos(page);
         await page.evaluate(() => changerOngletDeveloppement('forces-defis', 'DEMO019'));
-        await page.waitForTimeout(300);
+        await repos(page);
         const lu = await page.evaluate(() => [...document.querySelectorAll('.os-nourris')].map((ul) => ({
             criteres: [...ul.querySelectorAll('li')].map((li) => li.textContent.replace(/\s+/g, ' ').trim()),
             ligne: (ul.closest('tr, .carte, div') || ul.parentElement).textContent.replace(/\s+/g, ' ').trim().slice(0, 160) })));

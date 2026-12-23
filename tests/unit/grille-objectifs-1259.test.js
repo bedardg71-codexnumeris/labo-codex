@@ -14,7 +14,8 @@
 //   M2. `ressemble` rend toujours `true`                                 → B1 et B2 rouges ;
 //   M3. `rienAOffrir` forcé à `false`                                    → C2 rouge ;
 //   M4. les avis de lien rompu retirés du rendu                          → C3, C4 et D1 rouges ;
-//   M5. `esc(choix.etiquette)` → `choix.etiquette` dans la case          → D1 rouge.
+//   M5. `esc(choix.etiquette)` → `choix.etiquette` dans la case          → D1 rouge ;
+//   M6. `_cleSuivie` rend toujours la clé écrite (`cleObjectif`)         → C6 rouge.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -144,6 +145,17 @@ describe('C · le pli', () => {
         expect(html).toContain('L’objectif « Objectif supprimé » n’existe plus.');
         expect(html).not.toContain('Ce critère est suivi par son nom.');
         expect((html.match(/<input type="checkbox" checked/g) || []).length).toBe(1);
+    });
+    it('C6 · un lien vers un devis retrouvé par son libellé (identifiant d\'ailleurs) : sa case est cochée, une seule', () => {
+        const el = offre().devis[0].choix[0];
+        const critere = { id: 'c1', nom: 'Propos', objectifs: [{ source: 'devis', codeDevis: '4EF0', elementId: 'EL_VENU_D_AILLEURS', texte: el.etiquette }] };
+        const ctx = contexte([critere]);
+        expect(ctx.correspondance.objectifDuLien(critere.objectifs[0]), 'le lot A retrouve le lien par son libellé').toBeTruthy();
+        const html = G.html(critere, 0, ctx);
+        expect(html).not.toContain('data-go-rompu');
+        const cochees = html.match(/<input type="checkbox" checked[^>]*>/g) || [];
+        expect(cochees.length).toBeGreaterThan(0);
+        cochees.forEach((c) => expect(c).toContain(`data-b="${el.lien.elementId}"`));
     });
     it('C5 · sans contexte (module absent) : rien', () => {
         expect(G.html({ nom: 'Rigueur' }, 0, null)).toBe('');

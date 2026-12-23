@@ -194,6 +194,16 @@
         return { grilleId, offre, correspondance };
     }
 
+    /**
+     * La clé de l'objectif qu'un lien désigne AUJOURD'HUI. Un lien vers un devis peut porter un identifiant d'ailleurs
+     * (grille reçue d'un·e collègue) et se retrouver par son libellé (lot A, « le lien et le texte du devis ») : sa clé
+     * écrite n'est alors pas celle de la case. Sans objectif retrouvé (lien rompu), la clé écrite.
+     */
+    function _cleSuivie(correspondance, lien) {
+        const o = correspondance ? correspondance.objectifDuLien(lien) : null;
+        return (o && o.cle) ? o.cle : O().cleObjectif(lien);
+    }
+
     /* ---------- Le rendu ---------- */
 
     const _ouverts = new Set();   // les plis ouverts, par `<grille>:<rang>` : un état d'écran, jamais une donnée
@@ -227,7 +237,7 @@
         const rompus = ctx.correspondance ? ctx.correspondance.liensRompus(critere) : [];
         const clesRompues = new Set(rompus.map((l) => O().cleObjectif(l)));
         const tiennent = liens.filter((l) => !clesRompues.has(O().cleObjectif(l)));
-        const cochees = new Set(tiennent.map((l) => O().cleObjectif(l)));
+        const cochees = new Set(tiennent.map((l) => _cleSuivie(ctx.correspondance, l)));
         const offre = ctx.offre;
         const rienAOffrir = offre.cartes.length === 0 && offre.devis.length === 0;
 
@@ -297,6 +307,9 @@
             : { source: 'devis', codeDevis: el.dataset.a, elementId: el.dataset.b, texte: el.dataset.texte });
         if (!lien || isNaN(index)) return;
         const k = O().cleObjectif(lien);
+        // Un lien déjà posé se compare par l'objectif qu'il DÉSIGNE aujourd'hui, pas par sa clé écrite (`_cleSuivie`).
+        const ctx = contexte(cible, []);
+        const cleDe = (l) => _cleSuivie(ctx ? ctx.correspondance : null, l);
         _noterLesPlisOuverts();
 
         if (el.checked) {
@@ -307,9 +320,9 @@
         }
         await window._modifierCritereCible(cible, index, (c) => {
             const liens = O().liensDuCritere(c);
-            const deja = liens.some((l) => O().cleObjectif(l) === k);
+            const deja = liens.some((l) => cleDe(l) === k);
             if (el.checked === deja) return false;
-            const neufs = el.checked ? liens.concat([lien]) : liens.filter((l) => O().cleObjectif(l) !== k);
+            const neufs = el.checked ? liens.concat([lien]) : liens.filter((l) => cleDe(l) !== k);
             if (neufs.length > 0) c.objectifs = neufs; else delete c.objectifs;
             return true;
         });
