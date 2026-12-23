@@ -52,26 +52,21 @@ Consigne : `/mnt/project-files/plan-1.287/CONSIGNE-2026-12-22-reperer-et-accompa
 - **S4.** Les anciens identifiants ne sont gardés nulle part. Un lien direct vers `labo-rythme` ou `suivi-animation` n'existait dans aucun écran (mesuré).
 - **S5.** La carte d'Aide de l'Animation garde son identifiant (`tirage-sort`), pour ne pas casser la recherche de l'Aide ni les sentinelles qui la lisent.
 
-## Textes à valider par Grégoire
+## Textes : VALIDÉS par Grégoire le 23 déc. 2026 (14 h 15 à 14 h 16, Toronto, dans le chat du projet)
 
-Changés (les anciens étaient validés le 28 oct.) :
+- **N1, changé à la validation.** Infobulle de l'onglet Labo : « Analyser ta démarche et animer ta classe : observation, animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal. » La proposition du lot (« Analyser ta démarche : observation, animation en classe… ») est remplacée par cette version, recommandée par le coordinateur et acceptée par Grégoire (« ok », 14 h 15).
+- **N2, validé tel quel.** Infobulle de Labo › Animation : « Questions flash, tirage au sort, formation d'équipes et modélisation pour l'animation en classe. »
+- **N3, validé tel quel.** Titre de la carte d'Aide : « Questions flash, tirage au sort, équipes et modélisation ».
+- **N4, validé tel quel.** Aide, vue d'ensemble du Labo : « Le Labo a six sous-onglets. » et « « Animation » : quatre outils pour la classe, un à la fois (voir « Questions flash, tirage au sort, équipes et modélisation »). » Le nombre sera à revoir dans la 1.288, quand « Observation » passera dans Suivi.
+- **N5, validé tel quel.** Aide de l'Évaluation, carte neuve : « Le rythme de travail », avec « Navigation : Évaluation → Rythme ».
 
-- **N1.** Infobulle de l'onglet Labo : « Analyser ta démarche : observation, animation en classe, exploration des pratiques, études, bilan réflexif et suivi longitudinal. » Avant : « … observation, modélisation, exploration des pratiques, rythme de travail, études, bilan réflexif et suivi longitudinal. »
-- **N2.** Infobulle de Labo › Animation : « Questions flash, tirage au sort, formation d'équipes et modélisation pour l'animation en classe. » Avant : « Questions flash, tirage au sort et formation d'équipes pour l'animation en classe. »
-- **N3.** Titre de la carte d'Aide : « Questions flash, tirage au sort, équipes et modélisation ». Avant : « Questions flash, tirage au sort et équipes ».
+Repris mot pour mot, seulement déplacés : la bulle de Rythme, la bulle de la Modélisation, la phrase de la Modélisation et celle de Rythme dans l'Aide.
 
-Neufs :
-
-- **N4.** Aide, vue d'ensemble du Labo : « Le Labo a six sous-onglets. » et « « Animation » : quatre outils pour la classe, un à la fois (voir « Questions flash, tirage au sort, équipes et modélisation »). »
-- **N5.** Aide de l'Évaluation, titre de la carte neuve : « Le rythme de travail », avec « Navigation : Évaluation → Rythme ».
-
-Repris mot pour mot, seulement déplacés (rien à valider) : la bulle de Rythme, la bulle de la Modélisation, la phrase de la Modélisation et celle de Rythme dans l'Aide.
-
-Une remarque sur N1 : la bulle dit toujours « Analyser ta démarche », alors que l'Animation sert en classe. Le début n'a pas été touché.
+Les suppositions S1 à S5 n'ont pas été présentées à Grégoire.
 
 ## Essais
 
-- **Vitest complet : 15 266 verts** (1 120 fichiers), avant le commit. Vingt essais ont rougi à cause des déplacements et sont ajustés, chacun avec sa note datée : douze sentinelles (les listes d'onglets, l'ordre des cartes de l'Aide, la table du compteur, les deux empreintes des fichiers protégés dans `vue-simple.test.js`, les bulles validées du lot 5 de l'Aide). Deux bulles et un titre validés le 28 oct. sont remplacés par des propositions : les sentinelles le disent en clair.
+- **Vitest complet : 15 266 verts** (1 120 fichiers), avant le commit. Vingt essais ont rougi à cause des déplacements et sont ajustés, chacun avec sa note datée : douze sentinelles (les listes d'onglets, l'ordre des cartes de l'Aide, la table du compteur, les deux empreintes des fichiers protégés dans `vue-simple.test.js`, les bulles validées du lot 5 de l'Aide). Deux bulles et un titre validés le 28 oct. sont remplacés par des textes validés le 23 déc. : les sentinelles les tiennent mot pour mot.
 - **Banc neuf** : `tests/integration/navigation-animation-rythme-1237.spec.js`, cinq essais (la navigation ; la rangée et la pleine largeur ; la Modélisation allumée, nettoyée au changement d'outil et à la sortie ; les deux largeurs). **Vert sous Chromium et sous WebKit Linux.**
 - **Bancs voisins sous WebKit Linux** (`PW_EXCLURE_WEBKIT_LINUX=1`) : `animation-equipes-1039`, `pages-sans-emboitement`, `pages-sans-doublons`, `aide-forme-1152`, `aide-lot-2c`, `2c-bis`, `2d`, `aide-lot-4`, `en-tete-epure`, `registre-longitudinal-915`, `ortho-lot-3-navigation-et-menu`, `barre-outils-compacte`, `tableau-de-notation-1`. Verts après ajustement de cinq d'entre eux, sauf :
   - `aide-lot-2c-bis-1152`, « la recherche trouve le profil, le report… » : **rouge sur `main` aussi** (rejoué sur `31e955eb9`), sans lien avec ce lot. Le mot « report » a quitté l'Aide le 23 nov. (#1304).

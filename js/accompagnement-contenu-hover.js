@@ -848,13 +848,13 @@ const TOOLTIPS = {
     // --- Labo ---
 
     'nav-labo':
-        'Analyser ta démarche : observation, animation en classe, exploration des pratiques, études, bilan réflexif et suivi longitudinal.',
+        'Analyser ta démarche et animer ta classe : observation, animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.',
     // #1152, lot 5 (texte n° 9, validé par Grégoire le 28 oct. 2026, 14 h 36) : les deux sous-onglets sans bulle.
     'nav-labo-comparateur':
         'Ce que deux ou trois pratiques de notation feraient des mêmes parcours, sur des profils fictifs ou sur ton groupe.',
     'nav-labo-longitudinal':
         'Inscris le dossier d\'un·e étudiant·e au registre, et retrouve ses résultats dans les cours suivants.',
-    // #1237 (23 déc. 2026) : « Animation » vient de Suivi (ex-`nav-suivi-animation`) et gagne la modélisation.
+    // #1237 (23 déc. 2026) : « Animation » vient de Suivi (ex-`nav-suivi-animation`) et gagne la modélisation. Texte validé par Grégoire le 23 déc. 2026, 14 h 16, comme celui de `nav-labo` (14 h 15).
     'nav-labo-animation':
         'Questions flash, tirage au sort, formation d\'équipes et modélisation pour l\'animation en classe.',
 

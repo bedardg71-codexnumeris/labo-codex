@@ -327,7 +327,7 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
     it('les quatre titres neufs sont ceux que Grégoire a validés (28 oct. 2026, 12 h 07, « on garde »)', () => {
         const titre = (id) => net(entree(id).querySelector('h3').textContent).replace(/^▼ /, '');
         // ↻ 23 déc. 2026 (#1237) : le quatrième titre validé, « Questions flash, tirage au sort et équipes », nomme maintenant
-        // le quatrième outil. « … équipes et modélisation » est une proposition, À VALIDER par Grégoire (rapport du lot).
+        // le quatrième outil : « … équipes et modélisation », validé par Grégoire le 23 déc. 2026, 14 h 16.
         expect(['tableau-bord', 'profil-etudiant', 'diagnostics', 'tirage-sort'].map(titre)).toEqual([
             'Consulter le suivi du groupe', 'Lire le profil d\'un·e étudiant·e', 'Les mots qui décrivent A et C',
             'Questions flash, tirage au sort, équipes et modélisation',
