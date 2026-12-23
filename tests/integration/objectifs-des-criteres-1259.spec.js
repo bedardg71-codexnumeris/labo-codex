@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { ouvrirEspaceVide, enDemo } from './harness/deux-temps-de-banc.js';
 
 // =======================================================================
@@ -75,5 +76,56 @@ test.describe('#1259 lot A · le lien critère-objectif', () => {
         expect(lu.double.length).toBe(2);
         expect(lu.idsCommuns).toBe(0);
         expect(lu.memeObjet).toBe(false);
+    });
+
+    test('D · le lien vers un élément du devis survit à une correction du texte, sur la feuille puis par un devis recollé', async ({ page }) => {
+        page.on('dialog', (d) => d.accept());
+        const texte = readFileSync(new URL('../fixtures/devis/4EF0.txt', import.meta.url), 'utf8');
+        const bon = 'Reconnaître le propos du texte';
+        expect(texte).toContain(bon);
+        const coller = async (t) => {
+            await page.evaluate(() => { window.afficherSection('conception'); window.afficherSousSection('conception-materiel'); });
+            await page.locator('[data-action="materielDevis.ouvrir"]').click();
+            await page.locator('#devis-zone-collage').fill(t);
+            await page.locator('[data-action="materielDevis.lire"]').click();
+            await expect(page.locator('#devis-numero')).toHaveValue('4EF0');
+            await page.locator('[data-action="materielDevis.accepter"]').click();
+        };
+        const confirme = page.locator('#materiel-devis .materiel-confirmation');
+        const suivi = () => page.evaluate(async () => {
+            const g = (await db.get(cle('grillesTemplates'))).find((x) => x.criteres.some((c) => (c.objectifs || []).some((l) => l.source === 'devis')));
+            const corr = window.correspondanceObjectifsDesCriteres(), c = g.criteres.find((x) => (x.objectifs || []).some((l) => l.source === 'devis'));
+            return { cles: corr.suivisDuCritere(c).map((s) => [s.cle, s.objectif && s.objectif.etiquette]), rompus: corr.liensRompus(c).length };
+        });
+
+        // Un devis collé avec une coquille ; un critère est relié à son premier élément.
+        await coller(texte.replace(bon, 'Reconnaître le propo du texte'));
+        await expect(confirme).toBeVisible();
+        await page.evaluate(async () => {
+            const el = window.materielDevis.reserveCourante()[0].elements[0];
+            await db.modifier(cle('grillesTemplates'), (l) => { l[0].criteres[0].objectifs = [{ source: 'devis', codeDevis: '4EF0', elementId: el.id, texte: el.texte }]; return l; }, []);
+        });
+        const avant = await suivi();
+        expect(avant.rompus).toBe(0);
+        expect(avant.cles[0][1]).toContain('propo du texte');
+
+        // Recollé corrigé, puis remplacé : la même clé, le texte neuf.
+        await page.locator('#materiel-devis [data-action="materielDevis.fermer"]').click();
+        await coller(texte);
+        await page.locator('[data-action="materielDevis.remplacer"]').click();
+        await expect(confirme).toBeVisible();
+        const recolle = await suivi();
+        expect(recolle.rompus).toBe(0);
+        expect(recolle.cles[0][0]).toBe(avant.cles[0][0]);
+        expect(recolle.cles[0][1]).toContain(bon);
+
+        // Réécrit sur la feuille : la même clé encore.
+        await page.locator('#materiel-devis [data-action="materielDevis.fermer"]').click();
+        await page.locator('[data-action="materielDevis.rouvrir"]').click();
+        await page.locator('#devis-element-0 .devis-champ-element').fill('Dégager le sens général du texte');
+        await page.locator('[data-action="materielDevis.accepter"]').click();
+        await page.locator('[data-action="materielDevis.remplacer"]').click();
+        await expect(confirme).toBeVisible();
+        expect(await suivi()).toEqual({ cles: [[avant.cles[0][0], 'Dégager le sens général du texte']], rompus: 0 });
     });
 });
