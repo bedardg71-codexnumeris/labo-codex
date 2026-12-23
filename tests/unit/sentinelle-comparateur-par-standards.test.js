@@ -226,7 +226,7 @@ describe('la garde · une famille inconnue ne reçoit plus les valeurs d\'une vo
 
     it('les quatre familles d\'avant ne changent pas (un témoin par famille)', () => {
         // ↻ #1187 (1.286) : « artefacts » devient « productions » ; le reste des mots ne bouge pas.
-        expect(val(extraire({ type: 'standards' }), 'nbProductions')).toBe('Sélection de productions');
+        expect(val(extraire({ type: 'standards' }), 'nbProductions')).toBe('Productions retenues');
         expect(val(extraire({ type: 'standards' }), 'objetNote')).toBe('Productions (instruments d\'évaluation)');
         expect(val(extraire({ type: 'sommative' }), 'nbProductions')).toBe('Toutes les évaluations comptent');
         expect(val(extraire({ type: 'specifications' }), 'granulariteEvaluation')).toBe('Binaire par travail (acceptable ou non)');
