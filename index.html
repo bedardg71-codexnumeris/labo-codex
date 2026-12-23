@@ -4180,6 +4180,9 @@
                             </div>
                             <!-- Lot 5 : visible tant que « Couper » est en main et qu'une coupe est faite (texte validé G. 18 oct. 13 h 48). -->
                             <button type="button" id="dissection-annuler-coupe" class="btn btn-secondaire u-hide" data-action="materielDissection.annulerCoupe" data-tooltip="materiel-annuler-coupe">Annuler la dernière coupe</button>
+                            <!-- #1281 (1.288) : dans l'exercice sur l'exemple, quand la première section est faite. Le travail est
+                                 préparé d'avance (`exempleLiens`) : le bouton ne dit jamais que l'application étiquette. -->
+                            <button type="button" id="dissection-voir-suite" class="btn btn-secondaire u-hide" data-action="materielDissection.voirLaSuite">Voir la suite de l’exemple</button>
                             <button type="button" id="dissection-terminer" class="btn btn-principal u-hide" data-action="materielDissection.terminer" data-tooltip="materiel-terminer">Terminer</button>
                         </div>
                         <div id="dissection-atelier" class="dissection-atelier">
