@@ -3,6 +3,8 @@
 23 déc. 2026. Codage : Fable, dans le nuage. Consigne : `CONSIGNE-2026-12-22-premiers-pas.md` (dossier du projet, `plan-1.288/`), lot B seulement.
 Branche `lot/1.288-b-alertes-678-2026-12-23`, partie de `assemblage/1.287.0-2026-12-23` (31f59b70c), sans rien y pousser. PR en brouillon ; ni fusion, ni release, ni ligne dans `js/changelog-data.js`.
 
+**VALIDÉ par Grégoire le 23 déc. 2026, 17 h 28 (Toronto) : « C'est bon »**, en réponse aux seize points soumis d'un seul lot (mots corrigés, titres des six fenêtres, suppositions S-B1 à S-B3, bilan de l'import, fonctions retirées). Ne plus les changer.
+
 ## Ce qui est fait
 
 Mesuré sur la base : 123 `alert()` dans six fichiers (cartouches 40, grilles 30, échelles 27, travaux-ui 16, travaux-import 4, productions-import-export 6). Il n'en reste aucun.
