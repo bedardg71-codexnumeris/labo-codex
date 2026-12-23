@@ -174,7 +174,10 @@ async function repondre(evenement, url, chemin) {
     const cibles = (chemin === '' || chemin === 'index.html')
         ? [URL_DOCUMENT]
         : [url.href, url.origin + url.pathname];
-    for (const nomReserve of await reservesDuClient(evenement.clientId)) {
+    // Une navigation ouvre une page NEUVE : toujours la réserve courante. (Chromium donne au rechargement
+    // l'identifiant de la page qu'il remplace : sans cette règle, « Recharger » rendait l'ancien document.)
+    const idClient = evenement.request.mode === 'navigate' ? '' : evenement.clientId;
+    for (const nomReserve of await reservesDuClient(idClient)) {
         for (const cible of cibles) {
             const reponse = await caches.match(cible, { cacheName: nomReserve });
             if (reponse) return reponse;
