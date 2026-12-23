@@ -32,7 +32,7 @@
 var CLE_PSEUDONYME = 'pseudonymeCodexData';
 
 /* ===============================
-   LES MOTS DE L'ÉCRAN — TOUS À VALIDER PAR GRÉGOIRE (rapport du lot D, D-T1 à D-T24)
+   LES MOTS DE L'ÉCRAN — validés par Grégoire le 23 déc. 2026, 18 h 06 (rapport du lot D, D-T1 à D-T24)
    =============================== */
 var MOTS = {
     titre: function(nom) { return 'Clore le trimestre « ' + nom + ' »'; },
