@@ -807,6 +807,9 @@ const TOOLTIPS = {
         'Annote les productions et évalue selon la grille de critères, sur le même document.',
     'nav-eval-exporter':
         'Exporte les PDF annotés aux étudiant·es et allège le stockage.',
+    // 23 déc. 2026 : « Rythme » vient de Labo (ex-`nav-labo-rythme`), mot pour mot.
+    'nav-eval-rythme':
+        'Tes durées d\'évaluation par activité, l\'estimation de ta charge et sa planification.',
 
     // --- Présences ---
 
@@ -831,8 +834,6 @@ const TOOLTIPS = {
         'Tiens les rencontres de ton ' + motsNature('services-aide').objetLong + ', individuelles ou en sous-groupe : date, participants, notes par élève, bilan. Un ' + motsNature('services-aide').objetLong + ' se crée ici en trois questions.',
     'nav-labo-etudes':
         'Deux études de ton groupe, « Dynamique des corrélations » et « Impact des jetons sur la performance » : des pistes de réflexion, pas des preuves.',
-    'nav-labo-rythme':
-        'Tes durées d\'évaluation par activité, l\'estimation de ta charge et sa planification.',
     'nav-labo-bilan':
         'Composer et exploiter un bilan réflexif de fin de trimestre auprès des étudiant·es.',
 
@@ -847,16 +848,15 @@ const TOOLTIPS = {
     // --- Labo ---
 
     'nav-labo':
-        'Analyser ta démarche : observation, modélisation, exploration des pratiques, rythme de travail, études, bilan réflexif et suivi longitudinal.',
-    'nav-labo-modelisation':
-        'Ouvre un document (PDF, JPG, PNG ; HEIC selon le navigateur) pour le projeter et l\'annoter devant le groupe.',
+        'Analyser ta démarche et animer ta classe : observation, animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.',
     // #1152, lot 5 (texte n° 9, validé par Grégoire le 28 oct. 2026, 14 h 36) : les deux sous-onglets sans bulle.
     'nav-labo-comparateur':
         'Ce que deux ou trois pratiques de notation feraient des mêmes parcours, sur des profils fictifs ou sur ton groupe.',
     'nav-labo-longitudinal':
         'Inscris le dossier d\'un·e étudiant·e au registre, et retrouve ses résultats dans les cours suivants.',
-    'nav-suivi-animation':
-        'Questions flash, tirage au sort et formation d\'équipes pour l\'animation en classe.',
+    // #1237 (23 déc. 2026) : « Animation » vient de Suivi (ex-`nav-suivi-animation`) et gagne la modélisation. Texte validé par Grégoire le 23 déc. 2026, 14 h 16, comme celui de `nav-labo` (14 h 15).
+    'nav-labo-animation':
+        'Questions flash, tirage au sort, formation d\'équipes et modélisation pour l\'animation en classe.',
 
     // --- Labo > Études ---
 
@@ -910,6 +910,11 @@ const TOOLTIPS = {
         'Affiche une question au hasard pour relancer la discussion ou vérifier la compréhension en classe. L’engrenage te permet de gérer tes questions et leurs catégories.',
     'outil-tirage':
         'Désigne un·e étudiant·e au hasard pour distribuer la parole équitablement. L’engrenage règle le nombre à tirer, la remise et les exclusions.',
+
+    // #1237 (23 déc. 2026) : la bulle de l'ancien onglet « Modélisation » (ex-`nav-labo-modelisation`), mot pour mot, sur
+    // le bouton de l'outil dans la rangée de l'Animation.
+    'outil-modelisation':
+        'Ouvre un document (PDF, JPG, PNG ; HEIC selon le navigateur) pour le projeter et l\'annoter devant le groupe.',
 
     // --- Paramètres du tirage ---
 

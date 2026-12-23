@@ -1,6 +1,8 @@
 /* ===============================
    MODULE: MODELISATION
-   Outil d'annotation en projection (Boite a outils)
+   Outil d'annotation en projection. Depuis le 23 déc. 2026 (#1237), c'est le quatrième outil de la page
+   Labo › Animation (js/boite-outils.js, `changerOutilAnimation`) : il n'a plus d'onglet à lui. Il s'allume
+   quand on le choisit dans la rangée, et se nettoie quand on choisit un autre outil ou qu'on quitte la page.
    Reutilise travaux-visionneuse, travaux-annotation, travaux-outils
    Palette d'annotation partagee via travauxUI.creerLayoutAnnotation()
 
@@ -22,6 +24,7 @@
     let fichiers = [];              // Liste des fichiers modelisation
     let fichierOuvertId = null;     // ID du fichier actuellement ouvert
     let moduleInitialise = false;
+    let outilAffiche = false;       // vrai entre l'allumage de l'outil et son nettoyage (#1237)
     const CLE_FICHIERS = 'fichiersModelisation';  // Cle localStorage distincte
     const PREFIXE_ID = 'FM_';      // Prefixe pour distinguer des fichiers travaux (FT_)
     const SESSION_KEY_FICHIER = 'model-dernier-fichier';
@@ -31,6 +34,7 @@
        =============================== */
 
     function initialiserModelisation() {
+        outilAffiche = true;
         if (moduleInitialise) {
             chargerFichiers();
             afficherCarrousel();
@@ -481,6 +485,10 @@
        =============================== */
 
     function nettoyerModelisation() {
+        // #1237 : la page Animation se quitte aussi depuis un autre outil. Sans Modélisation à l'écran, il n'y a
+        // rien à éteindre, et le contexte de la visionneuse n'est pas le sien.
+        if (!outilAffiche) return;
+        outilAffiche = false;
 
         if (typeof travauxAnnotation !== 'undefined' && travauxAnnotation.estActif()) {
             travauxAnnotation.desactiverAnnotation();

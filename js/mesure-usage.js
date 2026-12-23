@@ -74,17 +74,18 @@
         'etendue|evaluations|evaluations-tableau': '/etendue/evaluation/tableau-de-notation',
         'etendue|evaluations|evaluations-annoter': '/etendue/evaluation/annoter',
         'etendue|evaluations|evaluations-exporter': '/etendue/evaluation/exporter',
+        'etendue|evaluations|evaluations-rythme': '/etendue/evaluation/rythme',   // 23 déc. 2026 : venue de Labo (avant : /etendue/labo/rythme)
         'etendue|suivi|suivi-groupe': '/etendue/suivi/groupe',
         'etendue|suivi|suivi-liste': '/etendue/suivi/etudiants',
         'etendue|suivi|suivi-saisie': '/etendue/suivi/presences',
         'etendue|suivi|suivi-profil': '/etendue/suivi/profils',
         'etendue|suivi|suivi-interventions': '/etendue/suivi/interventions',
         'etendue|suivi|suivi-rencontres': '/etendue/suivi/services-d-aide',
-        'etendue|suivi|suivi-animation': '/etendue/suivi/animation',
         'etendue|labo|labo-accompagnement': '/etendue/labo/observation',
-        'etendue|labo|labo-modelisation': '/etendue/labo/modelisation',
+        // #1237 (23 déc. 2026) : venue de Suivi (avant : /etendue/suivi/animation). Modélisation, devenue un outil de
+        // cette page, n'est plus comptée à part (avant : /etendue/labo/modelisation).
+        'etendue|labo|labo-animation': '/etendue/labo/animation',
         'etendue|labo|labo-comparateur': '/etendue/labo/exploration',
-        'etendue|labo|labo-rythme': '/etendue/labo/rythme',
         'etendue|labo|labo-etudes': '/etendue/labo/etudes',
         'etendue|labo|labo-bilan': '/etendue/labo/bilan',
         'etendue|labo|labo-longitudinal': '/etendue/labo/suivi-longitudinal',

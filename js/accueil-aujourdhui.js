@@ -12,7 +12,7 @@
      - « Aujourd'hui » : la salutation (« Bon matin Grégoire ! », 10 déc. 2026), la date, la séance du jour (ou la prochaine), son local, la leçon de
        la carte du cours dont la semaine et le rang correspondent ; les boutons ;
      - « En attente » : les travaux reçus et pas encore évalués, par production, avec le temps
-       estimé de « Rythme de travail » (Labo), lu tel quel, et leur total (14 déc. 2026) ;
+       estimé de « Rythme de travail » (Évaluation › Rythme), lu tel quel, et leur total (14 déc. 2026) ;
      - « Ce qui ressort » : absent·es aux deux dernières dates de présences saisies, travaux
        non remis après l'échéance ;
      - « Tes outils » : huit outils, dans l'ordre du trimestre.
@@ -226,7 +226,7 @@
 
     /**
      * Temps estimé (14 déc. 2026, demande de Grégoire) : la colonne « Temps estimé » de
-     * « Rythme de travail » (Labo), LUE telle quelle par `Rythme.estimationsDeLaCharge` :
+     * « Rythme de travail » (Évaluation › Rythme), LUE telle quelle par `Rythme.estimationsDeLaCharge` :
      * copies restantes × moyenne de l'activité × marge des préférences. Rien n'est recalculé
      * ici. Les lots du groupe-cours actif (ou sans groupe, legacy) ; sans groupe actif, tous.
      * Une production dont l'activité n'a jamais été chronométrée n'a pas de temps : la ligne

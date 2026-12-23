@@ -48,7 +48,7 @@ test('#1152 lot 2d · la recherche trouve la Modélisation dans le Labo, l\'impo
 
     const resultats = page.locator('#aide-recherche-resultats');
     for (const [mot, id, partie] of [
-        ['Modélisation', 'labo', 'labo'],
+        ['+ Ouvrir', 'tirage-sort', 'labo'],   // ↻ 23 déc. 2026 (#1237) : la phrase de la Modélisation est dans l'entrée de l'Animation, passée dans l'Aide du Labo
         ['Importer le partage', 'collaboration', 'codex-archives'],
         ['Archiver le trimestre', 'codex', 'codex-archives'],
     ]) {

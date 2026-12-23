@@ -87,8 +87,18 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
     // ↻ Lot « points i » (2 déc. 2026) : n° 7 (les deux sections de la fiche « i » `construction-grilles`) est parti avec la fiche.
 
     it('n° 9 : les huit bulles du Labo et de l\'Animation, et les deux lignes de js/navigation.js', () => {
-        const bulles = section(9).split('\n').filter((l) => /^- (`nav-|\*\*neuve\*\*)/.test(l)).map((l) => l.match(/ : « (.*) »$/)[1]);
-        expect(bulles).toHaveLength(8);
+        // ↻ 23 déc. 2026 (#1237) : deux des huit bulles sont réécrites, parce que les pages ont bougé (Animation dans Labo, avec la
+        // Modélisation pour outil ; Rythme dans Évaluation). `nav-labo` et l'ex-`nav-suivi-animation` (`nav-labo-animation`) sont
+        // réécrites et validées par Grégoire le 23 déc. 2026 (14 h 15 et 14 h 16) ; les six autres restent mot pour mot, sous leur clé d'aujourd'hui.
+        const lignes = section(9).split('\n').filter((l) => /^- (`nav-|\*\*neuve\*\*)/.test(l));
+        expect(lignes).toHaveLength(8);
+        const bulles = lignes.filter((l) => !/^- `nav-(labo|suivi-animation)` /.test(l)).map((l) => l.match(/ : « (.*) »$/)[1]);
+        expect(bulles).toHaveLength(6);
+        contient('js/accompagnement-contenu-hover.js', 'Analyser ta démarche et animer ta classe : observation, animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.');
+        contient('js/accompagnement-contenu-hover.js', 'Questions flash, tirage au sort, formation d\\\'équipes et modélisation pour l\\\'animation en classe.');
+        contient('js/accompagnement-contenu-hover.js', '\'nav-labo-animation\':');
+        contient('js/accompagnement-contenu-hover.js', '\'nav-eval-rythme\':');
+        contient('js/accompagnement-contenu-hover.js', '\'outil-modelisation\':');
         for (const b of bulles) contient('js/accompagnement-contenu-hover.js', b);
         const nav = lire('js/navigation.js');
         expect(nav).toMatch(/'labo-comparateur': 'nav-labo-comparateur'/);
@@ -174,6 +184,7 @@ describe('#1152, retouche du lot 5 (verdict du 29 oct., VERDICT-RELECTURE-2026-1
         contient('js/accompagnement-contenu-hover.js', 'Délai (orange), Reprise (vert) ou Reprise ciblée (violet).');
         contient('js/liste-evaluations.js', '<span class="badge-jeton-titre">Reprise ciblée</span>');
     });
+    // ↻ 23 déc. 2026 (#1237) : la bulle, lue dans TEXTES sous sa clé d'alors, est posée mot pour mot sur le bouton de l'outil (`outil-modelisation`).
     it('n° 9 : la Modélisation dit « HEIC selon le navigateur », dans la bulle (lue dans TEXTES), au bouton et dans l\'Aide', () => {
         const bulle = section(9).split('\n').find((l) => l.startsWith('- `nav-labo-modelisation`')).match(/ : « (.*) »$/)[1];
         expect(bulle).toContain('HEIC selon le navigateur');

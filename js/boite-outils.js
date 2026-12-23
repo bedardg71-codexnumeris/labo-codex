@@ -157,19 +157,34 @@ function initialiserTirage() {
 }
 
 /**
- * #1039 : barre latérale de l'Animation — un outil affiché à la fois.
- * @param {'questions'|'tirage'|'equipes'} nom
+ * La rangée des outils de l'Animation (Labo › Animation) : un outil affiché à la fois, sur toute la largeur.
+ * #1039 posait une barre latérale ; depuis le 23 déc. 2026 (#1237), c'est la rangée de boutons du profil
+ * (`.rangee-selection-section`, plein quand `aria-current`), et Modélisation en est le quatrième outil.
+ * Quitter Modélisation la nettoie (annotation éteinte, document fermé), comme quitter la page (js/navigation.js).
+ * @param {'questions'|'tirage'|'equipes'|'modelisation'} nom
  */
 function changerOutilAnimation(nom) {
-    document.querySelectorAll('#suivi-animation [data-outil-animation]').forEach(panneau => {
+    const avant = outilAnimationAffiche();
+    document.querySelectorAll('#labo-animation [data-outil-animation]').forEach(panneau => {
         panneau.hidden = panneau.dataset.outilAnimation !== nom;
     });
-    document.querySelectorAll('#suivi-animation .sidebar-item[data-action="changerOutilAnimation"]').forEach(bouton => {
-        const actif = bouton.dataset.param === nom;
-        bouton.classList.toggle('active', actif);
-        bouton.setAttribute('aria-pressed', actif ? 'true' : 'false');
+    document.querySelectorAll('#labo-animation .rangee-selection-section[data-action="changerOutilAnimation"]').forEach(bouton => {
+        if (bouton.dataset.param === nom) bouton.setAttribute('aria-current', 'true');
+        else bouton.removeAttribute('aria-current');
     });
+    if (avant === 'modelisation' && nom !== 'modelisation' && window.modelisation) window.modelisation.nettoyer();
     if (nom === 'equipes' && typeof window.initialiserEquipes === 'function') window.initialiserEquipes();
+    if (nom === 'modelisation' && avant !== 'modelisation' && typeof window.initialiserModelisation === 'function') window.initialiserModelisation();
+}
+
+/**
+ * L'outil de l'Animation affiché en ce moment (le panneau sans `hidden`), ou `null` hors de la page.
+ * Lu par js/navigation.js, qui ne rallume Modélisation au retour sur la page que si c'est l'outil affiché.
+ * @returns {'questions'|'tirage'|'equipes'|'modelisation'|null}
+ */
+function outilAnimationAffiche() {
+    const panneau = document.querySelector('#labo-animation [data-outil-animation]:not([hidden])');
+    return panneau ? panneau.dataset.outilAnimation : null;
 }
 
 /**
@@ -1210,6 +1225,7 @@ window.appliquerParamsTirage = appliquerParamsTirage;
 window.reinitialiserTirageComplet = reinitialiserTirageComplet;
 window.initialiserTirage = initialiserTirage;
 window.changerOutilAnimation = changerOutilAnimation;
+window.outilAnimationAffiche = outilAnimationAffiche;
 
 // Questions Flash
 window.lancerTirageQuestion = lancerTirageQuestion;

@@ -157,7 +157,8 @@ describe('#768/#782 · la barre d\'actions de la saisie', () => {
         const valides = [...declare.matchAll(/id:\s*'([^']+)'/g)].map(m => 'suivi-' + m[1]);
 
         // #834 lot C (cadrage « Rencontres », 12 sept. 2026, autorisation de Grégoire pour config.js) : « Rencontres » après « Interventions ».
-        expect(valides).toEqual(['suivi-groupe', 'suivi-liste', 'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'suivi-rencontres', 'suivi-animation']);
+        // ↻ 23 déc. 2026 (#1237, autorisation de Grégoire pour config.js) : « Animation » a quitté Suivi pour Labo.
+        expect(valides).toEqual(['suivi-groupe', 'suivi-liste', 'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'suivi-rencontres']);
         expect(cible).toBe('suivi-liste');
         expect(valides).toContain(cible);
     });
