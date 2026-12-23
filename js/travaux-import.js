@@ -740,6 +740,27 @@
        =============================== */
 
     /**
+     * Les dimensions qu'une photo garde quand elle est importée SEULE (#1286).
+     *
+     * Son grand côté est plafonné à `MAX_IMAGE_DIMENSION` (1 400 px ; maintenu par Grégoire
+     * le 22 déc. 2026). Deux photos réunies en un PDF échappent à ce plafond : elles ne
+     * passent pas par `compresserImageSiNecessaire`.
+     *
+     * Source unique de `compresserImageSiNecessaire` (ce qui est fait) et de l'Aperçu
+     * d'Évaluation › Préparer (ce que l'écran annonce, `tailleGardee` dans travaux-ui.js) :
+     * ils ne peuvent plus se contredire.
+     *
+     * @param {number} w - Largeur en pixels
+     * @param {number} h - Hauteur en pixels
+     * @returns {{w: number, h: number}} Inchangées si la photo tient sous le plafond
+     */
+    function dimensionsPhotoSeule(w, h) {
+        if (w <= MAX_IMAGE_DIMENSION && h <= MAX_IMAGE_DIMENSION) return { w: w, h: h };
+        if (w > h) return { w: MAX_IMAGE_DIMENSION, h: Math.round(h * (MAX_IMAGE_DIMENSION / w)) };
+        return { w: Math.round(w * (MAX_IMAGE_DIMENSION / h)), h: MAX_IMAGE_DIMENSION };
+    }
+
+    /**
      * Compresse une image si necessaire (iPad)
      * Redimensionne et convertit en JPEG
      * @param {Blob} blob - Le blob image original
@@ -757,22 +778,13 @@
             img.onload = () => {
                 URL.revokeObjectURL(url);
 
-                let w = img.width;
-                let h = img.height;
+                // Le plafond d'une photo gardée seule : `dimensionsPhotoSeule`, que l'Aperçu lit aussi.
+                const { w, h } = dimensionsPhotoSeule(img.width, img.height);
 
                 // Pas de compression si deja petit
-                if (w <= MAX_IMAGE_DIMENSION && h <= MAX_IMAGE_DIMENSION) {
+                if (w === img.width && h === img.height) {
                     resolve(blob);
                     return;
-                }
-
-                // Redimensionner
-                if (w > h) {
-                    h = Math.round(h * (MAX_IMAGE_DIMENSION / w));
-                    w = MAX_IMAGE_DIMENSION;
-                } else {
-                    w = Math.round(w * (MAX_IMAGE_DIMENSION / h));
-                    h = MAX_IMAGE_DIMENSION;
                 }
 
                 const canvas = document.createElement('canvas');
@@ -3224,6 +3236,8 @@
         detecterFormatEtRouter: detecterFormatEtRouter,
         regrouperParDocument: regrouperParDocument,
         assemblerPDFGroupe: assemblerPDFGroupe,
+        dimensionsPhotoSeule: dimensionsPhotoSeule,   // #1286 : lue par l'Aperçu (travaux-ui.js)
+        PLAFOND_PHOTO_SEULE: MAX_IMAGE_DIMENSION,
         // Import
         importerFichier: importerFichier,
         importerTous: importerTous,

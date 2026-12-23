@@ -137,7 +137,7 @@
  },
  "js/travaux-ui.js": {
   "initialiserModuleTravaux": 34,
-  "genererEtape2Colonnes": 35,
+  "genererEtape2Colonnes": 34,
   "(anonyme)": 38,
   "traiterDoublonsImport": 37,
   "mesurerReassignation": 31,

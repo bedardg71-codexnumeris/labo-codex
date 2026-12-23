@@ -1625,7 +1625,7 @@
      * debout ; une image couchée était donc ajustée à son PETIT côté (à 200 ppp,
      * 2 728 x 1 748 devenait 2 200 x 1 410 alors qu'elle tient dans 3 400 x 2 200).
      *
-     * Source unique de `calculerDimensionsCibles` (ce que l'écran annonce) et de
+     * Source unique de `tailleGardee` (ce que l'écran annonce) et de
      * `uniformiser200DPI` (ce qui est fait) : elles ne peuvent plus se contredire.
      *
      * @param {number} w - Largeur en pixels
@@ -1642,24 +1642,6 @@
         if (w <= maxW && h <= maxH) return { w: w, h: h };
         const ratio = Math.min(maxW / w, maxH / h);
         return { w: Math.round(w * ratio), h: Math.round(h * ratio) };
-    }
-
-    /**
-     * Calcule les dimensions cibles apres uniformisation DPI, sans toucher aux pixels
-     * @param {Object} f - Fichier prepare
-     * @returns {{w: number, h: number}} Dimensions cibles
-     */
-    function calculerDimensionsCibles(f) {
-        if (f.estPDF || !f.largeurOriginale || !f.hauteurOriginale) {
-            return { w: 0, h: 0 };
-        }
-
-        const dpi = parseInt(document.getElementById('pipeline-opt-dpi')?.value) || 0;
-        if (!dpi || f.format11x17) {
-            return { w: f.largeurOriginale, h: f.hauteurOriginale };
-        }
-
-        return dimensionsResMax(f.largeurOriginale, f.hauteurOriginale, dpi);
     }
 
     /**
@@ -1697,18 +1679,56 @@
     }
 
     /**
-     * Estime la taille fichier apres traitement
-     * JPEG 0.88 ≈ 0.3 bytes/pixel. PDF : taille inchangee.
-     * @param {number} w - Largeur cible
-     * @param {number} h - Hauteur cible
-     * @param {Object} f - Fichier prepare
-     * @returns {number} Taille estimee en octets
+     * Ce que l'import gardera d'une image : ses dimensions et son poids (#1286).
+     *
+     * L'Aperçu annonçait les dimensions de « Rés. max. » et un poids de 0,3 octet par pixel.
+     * L'import, lui, plafonne ensuite une photo gardée SEULE (`travauxImport.dimensionsPhotoSeule`),
+     * et pas une photo RÉUNIE à d'autres dans un PDF : l'écran annonçait 2550 x 3300 et 2,4 Mo
+     * pour une photo gardée à 1082 x 1400 et 226 Ko (vécu par Grégoire le 18 nov. 2026).
+     *
+     * Le poids est une estimation dès que l'image est réencodée (balance des blancs, mise à
+     * « Rés. max. », plafond) ; sinon c'est celui du fichier. Octets par pixel mesurés sur les
+     * deux photos du matériel de « Recevoir » (Chromium, 23 déc. 2026) : 0,14 après le plafond
+     * (JPEG 0,80), de 0,13 à 0,18 au-dessus de 1 400 px (JPEG 0,88 ou 0,92), de 0,22 à 0,28
+     * pour une petite image réencodée. Deux photos seulement : l'écran écrit « environ ».
+     *
+     * @param {{w: number, h: number, octets: number}} image - Dimensions et poids du fichier déposé
+     * @param {{dpi: number, format11x17: boolean, reuni: boolean, balance: boolean}} sort - Ce que le lot lui fera
+     * @returns {{w: number, h: number, octets: number, estime: boolean, plafonnee: boolean}}
+     *   `plafonnee` : le plafond de la photo seule l'a réduite sous ce que « Rés. max. » visait
      */
-    function estimerTailleFichier(w, h, f) {
-        if (f.estPDF || w === 0 || h === 0) {
-            return f.tailleFichier;
-        }
-        return Math.round(w * h * 0.3);
+    function tailleGardee(image, sort) {
+        const visee = (!sort.dpi || sort.format11x17)
+            ? { w: image.w, h: image.h }
+            : dimensionsResMax(image.w, image.h, sort.dpi);
+        const gardee = sort.reuni ? visee : travauxImport.dimensionsPhotoSeule(visee.w, visee.h);
+        const plafonnee = gardee.w !== visee.w || gardee.h !== visee.h;
+        const reencodee = !!sort.balance || gardee.w !== image.w || gardee.h !== image.h;
+        if (!reencodee) return { w: gardee.w, h: gardee.h, octets: image.octets, estime: false, plafonnee: false };
+        const plafond = travauxImport.PLAFOND_PHOTO_SEULE;
+        const parPixel = plafonnee ? 0.15 : (gardee.w > plafond || gardee.h > plafond ? 0.16 : 0.25);
+        return { w: gardee.w, h: gardee.h, octets: Math.round(gardee.w * gardee.h * parPixel), estime: true, plafonnee: plafonnee };
+    }
+
+    /**
+     * Ce que la colonne « Aperçu » annonce d'un fichier de la file : les lignes de sa définition,
+     * puis son poids. Un PDF garde le sien ; une image passe par `tailleGardee`.
+     * @param {Object} f - Fichier prepare
+     * @returns {{lignes: string[], poids: string}}
+     */
+    function annonceDeLApercu(f) {
+        const dire = (octets) => window.TailleFichier.dire(octets, { decimales: 1 });
+        if (f.estPDF) return { lignes: definitionPDFSansTraitement(f), poids: dire(f.tailleFichier) };
+        if (!f.largeurOriginale || !f.hauteurOriginale) return { lignes: ['0 x 0'], poids: dire(f.tailleFichier) };
+        const reuni = seraReuni(f);
+        const g = tailleGardee(
+            { w: f.largeurOriginale, h: f.hauteurOriginale, octets: f.tailleFichier },
+            { dpi: parseInt(document.getElementById('pipeline-opt-dpi')?.value) || 0, format11x17: !!f.format11x17, reuni: reuni, balance: balanceActiveePour(f) }
+        );
+        const lignes = [`${g.w} x ${g.h}`];
+        if (reuni) lignes.push('(réuni en un seul PDF)');
+        else if (g.plafonnee) lignes.push(`(seule : ${travauxImport.PLAFOND_PHOTO_SEULE} px max.)`);
+        return { lignes: lignes, poids: (g.estime ? 'environ ' : '') + dire(g.octets) };
     }
 
     /* ===============================
@@ -2001,15 +2021,14 @@
 
         queue.forEach((f, index) => {
             // Mettre a jour resolution cible et taille estimee
-            const dims = calculerDimensionsCibles(f);
-            const tailleEst = estimerTailleFichier(dims.w, dims.h, f);
+            const annonce = annonceDeLApercu(f);
 
             const resEl = document.getElementById('pipeline-res-cible-' + index);
             const tailleEl = document.getElementById('pipeline-taille-cible-' + index);
 
             if (resEl) {
                 // Une ligne de mots par rangée, posée en éléments (les mêmes que `lignesMeta`).
-                resEl.replaceChildren(...(f.estPDF ? definitionPDFSansTraitement(f) : [`${dims.w} x ${dims.h}`]).map((mots) => {
+                resEl.replaceChildren(...annonce.lignes.map((mots) => {
                     const ligne = document.createElement('span');
                     ligne.className = 'pipeline-meta-ligne';
                     ligne.textContent = mots;
@@ -2017,7 +2036,7 @@
                 }));
             }
             if (tailleEl) {
-                tailleEl.textContent = window.TailleFichier.dire(tailleEst, { decimales: 1 });
+                tailleEl.textContent = annonce.poids;
             }
 
             // Generer la thumbnail originale (colonne gauche)
@@ -2441,9 +2460,6 @@
         if (fichierSelectionneIndex >= 0 && fichierSelectionneIndex < queue.length) {
             const f = queue[fichierSelectionneIndex];
             const idx = fichierSelectionneIndex;
-            const dims = calculerDimensionsCibles(f);
-            const tailleEst = estimerTailleFichier(dims.w, dims.h, f);
-            const resCible = lignesMeta(f.estPDF ? definitionPDFSansTraitement(f) : [`${dims.w} x ${dims.h}`]);
 
             colCentre += '<div class="pipeline-col-titre">Aper\u00e7u page par page</div>';
 
@@ -2542,9 +2558,8 @@
         colDroite += '<div class="pipeline-col-titre">Aper\u00e7u</div>';
         const homonymes = nomsDeFamillePartages();
         queue.forEach((f, index) => {
-            const dims = calculerDimensionsCibles(f);
-            const tailleEst = estimerTailleFichier(dims.w, dims.h, f);
-            const resCible = lignesMeta(f.estPDF ? definitionPDFSansTraitement(f) : [`${dims.w} x ${dims.h}`]);
+            const annonce = annonceDeLApercu(f);
+            const resCible = lignesMeta(annonce.lignes);
             const thumb = f.thumbnailDataUrl || travauxStockage.obtenirThumbnailSync(f.id);
             const nomEtudiant = echapperHtml(nomDansLApercu(f, homonymes));
 
@@ -2564,7 +2579,7 @@
                     ${badgeSpecifique}
                     ${nomEtudiant ? `<span class="pipeline-meta-nom">${nomEtudiant}</span>` : ''}
                     <span class="pipeline-meta-resolution" id="pipeline-res-cible-${index}">${resCible}</span>
-                    <span class="pipeline-meta-taille" id="pipeline-taille-cible-${index}">${window.TailleFichier.dire(tailleEst, { decimales: 1 })}</span>
+                    <span class="pipeline-meta-taille" id="pipeline-taille-cible-${index}">${echapperHtml(annonce.poids)}</span>
                 </div>
             </div>`;
         });
@@ -8513,6 +8528,7 @@
         supprimerPageEditeur: supprimerPageEditeur,
         pivoterPageEditeur: pivoterPageEditeur,
         dimensionsResMax: dimensionsResMax,   // 15 nov. 2026 : lue par son banc
+        tailleGardee: tailleGardee,   // #1286 : lue par son banc
         // #598 volet B (27 nov. 2026) : la case « Balance des blancs » du lot, son geste, et la décision
         // qu'elle nourrit (lue par son banc, comme l'import, qui reste interne : `_executerImportPipeline`).
         basculerBalanceDuLot: basculerBalanceDuLot,
