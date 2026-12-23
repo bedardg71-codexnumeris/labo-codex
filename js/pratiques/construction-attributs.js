@@ -178,8 +178,8 @@
             return 'Toutes les productions évaluées' + (min != null ? ' (' + min + ' minimum)' : '');
         }
         if (nb != null && min != null) return nb + ' retenu(s) sur ' + min + ' minimum';
-        if (nb != null) return nb + ' artefact(s) retenu(s)';
-        return 'Sélection d\'artefacts';
+        if (nb != null) return nb + ' production(s) retenue(s)';
+        return 'Sélection de productions';
     }
 
     // -------------------------------------------------------------------------
@@ -198,7 +198,7 @@
      */
     function _objetNote(famille) {
         if (famille === 'denotation') return 'Cibles d\'apprentissage';
-        if (famille === 'standards') return 'Artefacts (instruments d\'évaluation)';
+        if (famille === 'standards') return 'Productions (instruments d\'évaluation)';
         if (famille === 'specifications') return 'Travaux (instruments d\'évaluation)';
         if (famille === 'sommative') return 'Évaluations (instruments d\'évaluation)';
         return '—';

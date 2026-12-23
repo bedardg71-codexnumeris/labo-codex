@@ -159,7 +159,10 @@
         // synchronisé, donc `_sauvegarderGrilleReferenceSiFiable` réécrira cette
         // même valeur au lieu de s'abstenir — jamais un `''`.
         const grilleReference = document.getElementById('v2-pref-grille-reference');
-        let grilleRefId = obtenirPreference('grilleReferenceDepistage');
+        // #1195 (1.286) : le choix se lit PAR TRIMESTRE, par son lecteur unique. Dans un trimestre
+        // sans choix à lui (l'ancienne préférence désigne la grille d'un autre trimestre), le
+        // sélecteur reste sur « Sélectionner une grille » : c'est vrai, rien n'y est choisi.
+        let grilleRefId = window.lireGrilleDepistageDuTrimestre().id;
         // #829 (9 oct. 2026) — EN DÉMO, le sélecteur montre la grille avec laquelle le profil
         // calcule (résolue à la lecture, #749), pas « introuvable dans ce trimestre » : la
         // préférence porte l'id d'une grille du trimestre réel, absente du pack.
@@ -238,7 +241,7 @@
     // =========================================================================
 
     /**
-     * Écrit `grilleReferenceDepistage` — mais SEULEMENT quand le sélecteur est en
+     * Écrit la grille de dépistage du trimestre (#1195) — mais SEULEMENT quand le sélecteur est en
      * état de représenter le choix de l'utilisateur (#806).
      *
      * ⚠ LE PIÈGE QU'ELLE FERME : un `<select>` dont l'option n'existe pas rend
@@ -254,26 +257,29 @@
     function _sauvegarderGrilleReferenceSiFiable() {
         const select = document.getElementById('v2-pref-grille-reference');
         if (!select) return;
-        // #829 (9 oct. 2026) — EN DÉMO, RIEN N'EST ÉCRIT. La préférence est globale
-        // (`preferencesUtilisateur`) : choisir une grille du pack écrasait le choix RÉEL de
-        // l'enseignant (classe #806). La démo résout sa grille à la lecture (#749).
+        // #829 (9 oct. 2026) — EN DÉMO, RIEN N'EST ÉCRIT : la démo résout sa grille à la
+        // lecture (#749). L'écrivain le refuse aussi ; la garde reste ici, dite.
         if (_estEnDemo()) return;
         // Lot E3 : rend le résultat de l'écriture (undefined quand rien n'est écrit).
 
+        // #1195 (1.286) — LE CHOIX S'ÉCRIT DANS LA CLÉ DU TRIMESTRE, par son écrivain unique.
+        // `sauvegarderPreferencesV2` passe ici à CHAQUE changement du panneau : on n'écrit
+        // que si le sélecteur dit autre chose que ce qui est lu. Une case voisine cochée
+        // ne réécrit donc rien (« rien n'est réécrit sans geste »).
         const choisie = select.value || '';
+        const actuelle = window.lireGrilleDepistageDuTrimestre().id || '';
+        if (choisie === actuelle) return;
         if (choisie) {
-            return definirPreference('grilleReferenceDepistage', choisie);
+            return window.ecrireGrilleDepistageDuTrimestre(choisie);
         }
 
-        const actuelle = obtenirPreference('grilleReferenceDepistage') || '';
-        if (!actuelle) return;  // rien à perdre
-
+        // `''` : un geste seulement si le sélecteur offrait la grille actuelle (#806).
         const offerte = Array.from(select.options || []).some(o => o.value === actuelle);
         if (offerte) {
-            return definirPreference('grilleReferenceDepistage', '');
+            return window.ecrireGrilleDepistageDuTrimestre('');
         } else {
-            console.warn('[preferences-v2] Sélecteur de grille désynchronisé — la préférence "'
-                + actuelle + '" est CONSERVÉE plutôt qu\'effacée (#806)');
+            console.warn('[preferences-v2] Sélecteur de grille désynchronisé — le choix "'
+                + actuelle + '" est CONSERVÉ plutôt qu\'effacé (#806)');
         }
     }
 

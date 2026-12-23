@@ -616,7 +616,16 @@ class PratiquePANStandards {
      * @returns {Object|null} Grille avec critères ou null si non configurée
      */
     _obtenirGrilleReference() {
-        const grilleId = obtenirPreference('grilleReferenceDepistage');
+        // #1195 : le choix du trimestre, par son lecteur unique.
+        // ⚠ REPLI #358 GARDÉ, dans le doute (consigne du 22 déc. 2026) : quand ce trimestre
+        // n'a aucun choix à lui et que l'ancienne préférence désigne la grille d'un AUTRE
+        // trimestre, cette pratique continue de la résoudre dans le pool, comme avant. L'ôter
+        // changerait les moyennes par critère et les interventions proposées dans les anciens
+        // trimestres en « Par standards », sans geste de l'enseignant. « Aucune » choisie
+        // exprès (source 'trimestre') n'y retombe pas.
+        const choix = window.lireGrilleDepistageDuTrimestre();
+        const grilleId = choix.id
+            || (choix.ancienneAilleurs ? obtenirPreference('grilleReferenceDepistage') : '');
 
         if (!grilleId) {
             console.warn('⚠️ [PAN-Standards] Aucune grille de référence configurée');

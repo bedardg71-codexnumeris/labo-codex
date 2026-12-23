@@ -166,6 +166,10 @@
         // la TOUTE DERNIÈRE étape (live, sur backup) — voir PLAN-358 §0bis.
         'grillesTemplates',
         'echellesTemplates',
+        // #1195 (1.286) : la grille de dépistage, propre à chaque trimestre : { grilleId, nom }.
+        // Un lecteur et un écrivain (profil-etudiant-helpers.js). Sans semis ni migration :
+        // l'ancienne préférence globale `grilleReferenceDepistage` reste lue en repli.
+        'grilleDepistage',
         // 🆕 #464/CT-26 (21 août 2026) : inventaire exhaustif des clés passées à cle()
         // — ces 15 clés étaient appelées via cle() par leurs modules (intention de
         // namespacing) mais ABSENTES des registres : le fallthrough les rendait NUES,
@@ -2192,7 +2196,8 @@
             }
 
             // 5. Obtenir la grille de référence pour SOLO (préférence utilisateur)
-            const grilleRefId = obtenirPreference('grilleReferenceDepistage');
+            // #1195 : le choix du trimestre exporté, par son lecteur unique.
+            const grilleRefId = window.lireGrilleDepistageDuTrimestre().id;
             const grilleRef = grilles.find(g => g.id === grilleRefId) || grilles[0];
 
             // 6. Construire le JSON selon les spécifications

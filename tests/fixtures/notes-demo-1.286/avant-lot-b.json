@@ -1,0 +1,2362 @@
+{
+ "GC_DEMO": {
+  "pratiqueId": "demo-std-litt",
+  "eleves": {
+   "DEMO004": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 7,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 69.5,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "EV2",
+        "note": 73,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 73,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1765107743248",
+        "note": 71.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1759719880034",
+        "note": 68.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1763652231596",
+        "note": 66,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV3",
+        "note": 65,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 69.5,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 73,
+          "poids": 1
+         },
+         {
+          "note": 73,
+          "poids": 1
+         },
+         {
+          "note": 71.5,
+          "poids": 1
+         },
+         {
+          "note": 68.5,
+          "poids": 1
+         },
+         {
+          "note": 66,
+          "poids": 1
+         },
+         {
+          "note": 65,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 69.5,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": 61.3,
+      "niveau": "I",
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 66.22,
+     "estProvisoire": false,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 1,
+      "sansPortee": 0,
+      "total": 1
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T21:29:33.573Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 73,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-28T18:13:04.757Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 73,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T14:56:36.902Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 71.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:19:02.983Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 68.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-21T15:15:52.249Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 66,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 3",
+        "date": "2025-10-08T16:55:02.162Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 65,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-15T12:20:29.644Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 43.8,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-02T20:43:03.417Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 60,
+        "sort": "ecarte",
+        "detail": "évaluation non verrouillée · non comptée"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T16:47:14.685Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 61.3,
+        "sort": "compte",
+        "detail": "comptée · poids 40 %"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 66.22,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 80,
+    "P": 66.2
+   },
+   "DEMO006": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 9,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 76.60000000000001,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "PROD1763652231596",
+        "note": 80.6,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV2",
+        "note": 80,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1764678245382",
+        "note": 80,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1759719880034",
+        "note": 75,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 72.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV3",
+        "note": 71.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 76.60000000000001,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 80.6,
+          "poids": 1
+         },
+         {
+          "note": 80,
+          "poids": 1
+         },
+         {
+          "note": 80,
+          "poids": 1
+         },
+         {
+          "note": 75,
+          "poids": 1
+         },
+         {
+          "note": 72.5,
+          "poids": 1
+         },
+         {
+          "note": 71.5,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 76.60000000000001,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": null,
+      "niveau": null,
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 76.60000000000001,
+     "estProvisoire": true,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 1,
+      "sansPortee": 0,
+      "total": 1
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-22T14:37:27.765Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 80.6,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T22:52:52.460Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 80,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-03T00:30:16.413Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 80,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:25:19.964Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-28T19:18:54.646Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 72.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 3",
+        "date": "2025-10-08T12:50:12.024Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 71.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-15T15:40:12.732Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 67,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T15:02:58.595Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 67,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 9",
+        "date": "2025-12-09T23:27:24.872Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 70.3,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T17:10:57.572Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 82.6,
+        "sort": "ecarte",
+        "detail": "évaluation non verrouillée · non comptée"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 76.60000000000001,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 90,
+    "P": 76.6
+   },
+   "DEMO007": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 9,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 78.35000000000001,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "PROD1765112349610",
+        "note": 91.3,
+        "bloc": "selection",
+        "niveau": "E",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1764678245382",
+        "note": 81.3,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV2",
+        "note": 80,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1759719880034",
+        "note": 75,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV3",
+        "note": 71.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 71,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 78.35000000000001,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 91.3,
+          "poids": 1
+         },
+         {
+          "note": 81.3,
+          "poids": 1
+         },
+         {
+          "note": 80,
+          "poids": 1
+         },
+         {
+          "note": 75,
+          "poids": 1
+         },
+         {
+          "note": 71.5,
+          "poids": 1
+         },
+         {
+          "note": 71,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 78.35000000000001,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": 97.2,
+      "niveau": "E",
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 85.89000000000001,
+     "estProvisoire": false,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 0,
+      "sansPortee": 0,
+      "total": 0
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 9",
+        "date": "2025-12-09T23:29:40.204Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 91.3,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-03T02:49:43.120Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 81.3,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T22:55:50.660Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 80,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:28:19.761Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 3",
+        "date": "2025-10-08T12:48:03.590Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 71.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-28T19:51:24.102Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 71,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-15T18:14:44.406Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 60.8,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-22T15:15:02.478Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 68.8,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T15:06:52.444Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 68.5,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T17:37:04.120Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 97.2,
+        "sort": "compte",
+        "detail": "comptée · poids 40 %"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 85.89000000000001,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 100,
+    "P": 85.9
+   },
+   "DEMO010": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 9,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 88.75,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "1764678245382",
+        "note": 100,
+        "bloc": "selection",
+        "niveau": "E",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1765107743248",
+        "note": 100,
+        "bloc": "selection",
+        "niveau": "E",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1765112349610",
+        "note": 100,
+        "bloc": "selection",
+        "niveau": "E",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV2",
+        "note": 80,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1759762907652",
+        "note": 77.5,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 75,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 88.75,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 100,
+          "poids": 1
+         },
+         {
+          "note": 100,
+          "poids": 1
+         },
+         {
+          "note": 100,
+          "poids": 1
+         },
+         {
+          "note": 80,
+          "poids": 1
+         },
+         {
+          "note": 77.5,
+          "poids": 1
+         },
+         {
+          "note": 75,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 88.75,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": 89.5,
+      "niveau": "E",
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 89.05,
+     "estProvisoire": false,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 0,
+      "sansPortee": 0,
+      "total": 0
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-03T10:49:55.023Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 100,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T15:06:18.144Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 100,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 9",
+        "date": "2025-12-09T23:30:14.672Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 100,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T22:55:39.496Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 80,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-15T18:32:31.384Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 77.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-28T19:55:21.848Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:42:48.564Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 68.5,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 3",
+        "date": "2025-10-08T13:05:29.638Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 71.5,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-22T15:29:39.770Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 74.7,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T17:35:10.305Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 89.5,
+        "sort": "compte",
+        "detail": "comptée · poids 40 %"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 89.05,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 100,
+    "P": 89.1
+   },
+   "DEMO011": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 9,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 78.75000000000001,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "PROD1765112349610",
+        "note": 96.3,
+        "bloc": "selection",
+        "niveau": "E",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1765107743248",
+        "note": 91.3,
+        "bloc": "selection",
+        "niveau": "E",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1764678245382",
+        "note": 78.5,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1763652231596",
+        "note": 74.1,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 69,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1759762907652",
+        "note": 63.3,
+        "bloc": "selection",
+        "niveau": "I",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 78.75000000000001,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 96.3,
+          "poids": 1
+         },
+         {
+          "note": 91.3,
+          "poids": 1
+         },
+         {
+          "note": 78.5,
+          "poids": 1
+         },
+         {
+          "note": 74.1,
+          "poids": 1
+         },
+         {
+          "note": 69,
+          "poids": 1
+         },
+         {
+          "note": 63.3,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 78.75000000000001,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": 78,
+      "niveau": "M",
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 78.45,
+     "estProvisoire": false,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 0,
+      "sansPortee": 0,
+      "total": 0
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 9",
+        "date": "2025-12-10T15:28:14.501Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 96.3,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T15:10:50.595Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 91.3,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-03T12:25:57.149Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 78.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-23T17:14:41.539Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 74.1,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-27T15:00:00.000Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 69,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-13T15:00:00.000Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 63.3,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T23:03:16.961Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 50,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:34:02.851Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 48.8,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 3",
+        "date": "2025-10-08T21:09:52.560Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 48.8,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T17:48:43.493Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 78,
+        "sort": "compte",
+        "detail": "comptée · poids 40 %"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 78.45,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 100,
+    "P": 78.5
+   },
+   "DEMO015": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 7,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 64.51666666666667,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "PROD1765112349610",
+        "note": 69.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 68.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV2",
+        "note": 68.4,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1765107743248",
+        "note": 65,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1763652231596",
+        "note": 63.7,
+        "bloc": "selection",
+        "niveau": "I",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1764678245382",
+        "note": 52,
+        "bloc": "selection",
+        "niveau": "I",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 64.51666666666667,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 69.5,
+          "poids": 1
+         },
+         {
+          "note": 68.5,
+          "poids": 1
+         },
+         {
+          "note": 68.4,
+          "poids": 1
+         },
+         {
+          "note": 65,
+          "poids": 1
+         },
+         {
+          "note": 63.7,
+          "poids": 1
+         },
+         {
+          "note": 52,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 64.51666666666667,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": 66.5,
+      "niveau": "D",
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 65.31,
+     "estProvisoire": false,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 0,
+      "sansPortee": 0,
+      "total": 0
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 9",
+        "date": "2025-12-09T23:25:42.145Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 69.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-28T19:05:06.172Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 68.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T22:48:53.781Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 68.4,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T15:00:16.969Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 65,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-22T13:47:38.661Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 63.7,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-03T00:06:16.166Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 52,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:23:01.195Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 40,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T17:03:30.981Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 66.5,
+        "sort": "compte",
+        "detail": "comptée · poids 40 %"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 65.31,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 80,
+    "P": 65.3
+   },
+   "DEMO016": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 9,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 75.76666666666667,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "PROD1765112349610",
+        "note": 82.5,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1764678245382",
+        "note": 81.3,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1763652231596",
+        "note": 75.8,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV2",
+        "note": 73,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV3",
+        "note": 71.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 70.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 75.76666666666667,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 82.5,
+          "poids": 1
+         },
+         {
+          "note": 81.3,
+          "poids": 1
+         },
+         {
+          "note": 75.8,
+          "poids": 1
+         },
+         {
+          "note": 73,
+          "poids": 1
+         },
+         {
+          "note": 71.5,
+          "poids": 1
+         },
+         {
+          "note": 70.5,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 75.76666666666667,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": 78.2,
+      "niveau": "M",
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 76.74000000000001,
+     "estProvisoire": false,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 0,
+      "sansPortee": 0,
+      "total": 0
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 9",
+        "date": "2025-12-09T23:26:16.360Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 82.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-03T01:17:55.601Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 81.3,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-22T14:06:40.462Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75.8,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T22:50:50.999Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 73,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 3",
+        "date": "2025-10-06T19:49:55.920Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 71.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-28T19:11:02.128Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 70.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:23:51.148Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 45,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-15T14:22:46.173Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 63.5,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T15:01:22.045Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 43.8,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T17:07:18.645Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 78.2,
+        "sort": "compte",
+        "detail": "comptée · poids 40 %"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 76.74000000000001,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 100,
+    "P": 76.7
+   },
+   "DEMO017": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 9,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 74.75,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "PROD1765112349610",
+        "note": 87.5,
+        "bloc": "selection",
+        "niveau": "E",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1759762907652",
+        "note": 75,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "1764678245382",
+        "note": 74,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 73,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV3",
+        "note": 71.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1763652231596",
+        "note": 67.5,
+        "bloc": "selection",
+        "niveau": "D",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 74.75,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 87.5,
+          "poids": 1
+         },
+         {
+          "note": 75,
+          "poids": 1
+         },
+         {
+          "note": 74,
+          "poids": 1
+         },
+         {
+          "note": 73,
+          "poids": 1
+         },
+         {
+          "note": 71.5,
+          "poids": 1
+         },
+         {
+          "note": 67.5,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 74.75,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": 79.4,
+      "niveau": "M",
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 76.61,
+     "estProvisoire": false,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 0,
+      "sansPortee": 0,
+      "total": 0
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 9",
+        "date": "2025-12-09T23:30:51.022Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 87.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-12-01T00:19:08.083Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-03T11:05:37.388Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 74,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-28T20:02:03.889Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 73,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 3",
+        "date": "2025-10-06T19:57:52.129Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 71.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-22T19:47:53.841Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 67.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T23:01:01.747Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 66.5,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:29:00.313Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 67,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T15:07:22.397Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 67,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-15T18:47:57.233Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 73,
+        "sort": "remplace",
+        "detail": "remplacée par une reprise"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-27T10:57:25.149Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 73,
+        "sort": "remplace",
+        "detail": "remplacée par une reprise"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T17:38:22.505Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 79.4,
+        "sort": "compte",
+        "detail": "comptée · poids 40 %"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 76.61,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 100,
+    "P": 76.6
+   },
+   "DEMO019": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 9,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 77.13333333333334,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "1765107743248",
+        "note": 87.5,
+        "bloc": "selection",
+        "niveau": "E",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1763652231596",
+        "note": 75.3,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV2",
+        "note": 75,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1759719880034",
+        "note": 75,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 75,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV3",
+        "note": 75,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 77.13333333333334,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 87.5,
+          "poids": 1
+         },
+         {
+          "note": 75.3,
+          "poids": 1
+         },
+         {
+          "note": 75,
+          "poids": 1
+         },
+         {
+          "note": 75,
+          "poids": 1
+         },
+         {
+          "note": 75,
+          "poids": 1
+         },
+         {
+          "note": 75,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 77.13333333333334,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": 64.4,
+      "niveau": "I",
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 72.04,
+     "estProvisoire": false,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 0,
+      "sansPortee": 0,
+      "total": 0
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T14:57:58.502Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 87.5,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-21T16:22:05.783Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75.3,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T21:35:06.869Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:20:42.549Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-11-05T13:42:15.645Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 3",
+        "date": "2025-11-05T13:59:19.103Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 75,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-15T13:32:52.298Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 62,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-02T23:01:54.682Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 73.5,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 9",
+        "date": "2025-12-09T23:41:03.250Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 72,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-28T18:34:25.807Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 72.5,
+        "sort": "remplace",
+        "detail": "remplacée par une reprise"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T16:52:00.732Z",
+        "niveau": "I",
+        "enPoints": false,
+        "note": 64.4,
+        "sort": "compte",
+        "detail": "comptée · poids 40 %"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 72.04,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 100,
+    "P": 72
+   },
+   "DEMO020": {
+    "details": {
+     "pratique": "Hybride",
+     "erreur": null,
+     "causeNoteAbsente": null,
+     "pratiqueId": "demo-std-litt",
+     "pratiqueNom": "Hybride (démo)",
+     "estFinale": true,
+     "portfolio": {
+      "nombreARetenir": 6,
+      "nombreEvalues": 9,
+      "nombreRetenus": 6,
+      "minimumRequis": 7,
+      "methodeSelection": "meilleurs",
+      "methodeSelectionCle": "meilleurs",
+      "moyenne": 83.26666666666667,
+      "ponderation": 60,
+      "ponderationNormalisee": "60",
+      "artefactsRetenus": [
+       {
+        "productionId": "1764678245382",
+        "note": 100,
+        "bloc": "selection",
+        "niveau": "E",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1763652231596",
+        "note": 82.8,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "EV2",
+        "note": 80,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1759762907652",
+        "note": 80,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1761667427153",
+        "note": 80,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       },
+       {
+        "productionId": "PROD1765112349610",
+        "note": 76.8,
+        "bloc": "selection",
+        "niveau": "M",
+        "enPoints": false,
+        "nonRecevable": false
+       }
+      ],
+      "plafonnement": null,
+      "blocs": {
+       "selection": {
+        "poids": 100,
+        "moyenne": 83.26666666666667,
+        "repartition": "egales",
+        "termes": [
+         {
+          "note": 100,
+          "poids": 1
+         },
+         {
+          "note": 82.8,
+          "poids": 1
+         },
+         {
+          "note": 80,
+          "poids": 1
+         },
+         {
+          "note": 80,
+          "poids": 1
+         },
+         {
+          "note": 80,
+          "poids": 1
+         },
+         {
+          "note": 76.8,
+          "poids": 1
+         }
+        ],
+        "diviseur": 6,
+        "contribution": 83.26666666666667,
+        "regle": "meilleurs",
+        "nombreARetenir": 6
+       },
+       "obligatoires": null
+      }
+     },
+     "terminal": {
+      "nom": "Évaluation terminale",
+      "note": null,
+      "niveau": null,
+      "enPoints": false,
+      "ponderation": 40,
+      "ponderationNormalisee": "40",
+      "present": true
+     },
+     "noteFinale": 83.26666666666667,
+     "estProvisoire": true,
+     "ponderationParComplement": false,
+     "ecartees": {
+      "brouillons": 1,
+      "sansPortee": 0,
+      "total": 1
+     },
+     "recit": {
+      "famille": "STD",
+      "pratiqueNom": "Hybride (démo)",
+      "resultats": [
+       {
+        "label": "Artefact 7",
+        "date": "2025-12-03T01:28:39.604Z",
+        "niveau": "E",
+        "enPoints": false,
+        "note": 100,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 6",
+        "date": "2025-11-22T14:18:29.317Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 82.8,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 2",
+        "date": "2025-10-04T22:51:56.582Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 80,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 4",
+        "date": "2025-10-15T15:31:05.387Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 80,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 5",
+        "date": "2025-10-28T19:14:32.678Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 80,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 9",
+        "date": "2025-12-09T23:26:50.672Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 76.8,
+        "sort": "compte",
+        "detail": "retenue dans la sélection"
+       },
+       {
+        "label": "Artefact 1",
+        "date": "2025-10-06T14:24:37.415Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 68.5,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 3",
+        "date": "2025-10-06T19:56:04.493Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 71.5,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Artefact 8",
+        "date": "2025-12-08T15:01:59.393Z",
+        "niveau": "D",
+        "enPoints": false,
+        "note": 68.5,
+        "sort": "ecarte",
+        "detail": "écartée · hors des 6 retenues"
+       },
+       {
+        "label": "Évaluation terminale",
+        "date": "2025-12-15T17:10:00.407Z",
+        "niveau": "M",
+        "enPoints": false,
+        "note": 77.2,
+        "sort": "ecarte",
+        "detail": "évaluation non verrouillée · non comptée"
+       }
+      ],
+      "synthese": {
+       "formuleTexte": "portfolio × 60 % + terminale × 40 %",
+       "noteFinale": 83.26666666666667,
+       "plafonnement": null
+      }
+     }
+    },
+    "C": 90,
+    "P": 83.3
+   }
+  }
+ },
+ "GC_DEMO_STD": {
+  "pratiqueId": "demo-cib-litt",
+  "eleves": {
+   "9700001": {
+    "details": null,
+    "C": 0,
+    "P": 0
+   },
+   "9700002": {
+    "details": null,
+    "C": 0,
+    "P": 77.5
+   },
+   "9700003": {
+    "details": null,
+    "C": 0,
+    "P": 95
+   },
+   "9700004": {
+    "details": null,
+    "C": 0,
+    "P": 55
+   },
+   "9700005": {
+    "details": null,
+    "C": 0,
+    "P": 65
+   },
+   "9700006": {
+    "details": null,
+    "C": 0,
+    "P": 42.5
+   },
+   "9700007": {
+    "details": null,
+    "C": 0,
+    "P": 71.3
+   },
+   "9700008": {
+    "details": null,
+    "C": 0,
+    "P": 66.3
+   },
+   "9700009": {
+    "details": null,
+    "C": 0,
+    "P": 81.3
+   },
+   "9700010": {
+    "details": null,
+    "C": 0,
+    "P": 53.8
+   }
+  }
+ }
+}

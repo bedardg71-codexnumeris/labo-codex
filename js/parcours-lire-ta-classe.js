@@ -421,7 +421,7 @@
 
     function grilleDeDepistageManque() {
         var d = typeof window.diagnostiquerGrilleReferenceDepistage === 'function' ? window.diagnostiquerGrilleReferenceDepistage() : null;
-        return !!(d && d.raison === 'aucune-grille-designee');
+        return !!(d && (d.raison === 'aucune-grille-designee' || d.raison === 'aucune-grille-dans-ce-trimestre'));   // #1195
     }
 
     function interventionEnregistree(id) {

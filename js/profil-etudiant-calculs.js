@@ -2163,8 +2163,9 @@ function _niveauNonParticipation(fenetreAnalyse, absentePartout) {
         pattern: 'Non-participation',
         defi: 'Aucun',
         description: absentePartout
-            ? 'Absent·e à toutes les séances passées, et aucune production remise. Profil prioritaire nécessitant une intervention immédiate.'
-            : 'Étudiant·e présent·e en classe mais aucune production remise. Profil prioritaire nécessitant une intervention immédiate.',
+            // #1088 (validé par Grégoire le 22 déc. 2026) : on décrit, on ne conseille pas.
+            ? 'Absent·e à toutes les séances passées, et aucune production remise.'
+            : 'Présent·e en classe, mais aucune production remise.',
         badgeClasse: 'badge-rai-3',
         patternBadge: 'badge-pattern-difficulte-persistante',
         donneesSuffisantes: false,

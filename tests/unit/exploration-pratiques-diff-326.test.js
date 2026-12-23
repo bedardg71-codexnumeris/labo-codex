@@ -61,10 +61,15 @@ describe('Exploration des pratiques · diff de config (D-1)', () => {
         const { ExplorationPratiques } = charger();
         const phrase = (entry) => ExplorationPratiques.phraseEffetPourDiff(entry);
 
-        expect(phrase({ chemin: 'systeme_reprises.type', type: 'modification', valeurA: 'limitees', valeurB: 'illimitees' }))
-            .toMatch(/illimitées/);
-        expect(phrase({ chemin: 'systeme_reprises.niveau_retrogradable', type: 'modification', valeurA: false, valeurB: true }))
-            .toMatch(/redescendre/);
+        // ↻ #1187 (1.286, tranché par Grégoire le 22 déc. 2026) : les phrases de `systeme_reprises` sont retirées
+        // (aucun calcul n'applique ce déclaratif), et ces écarts ne sont plus listés : ni phrase, ni « Réglage modifié. ».
+        const reprises = ExplorationPratiques.phrasesEffetEntreConfigs(
+            { systeme_reprises: { type: 'limitees', niveau_retrogradable: false }, portfolio: { nombreARetenir: 5 } },
+            { systeme_reprises: { type: 'illimitees', niveau_retrogradable: true }, portfolio: { nombreARetenir: 3 } });
+        expect(reprises.map((e) => e.chemin)).toEqual(['portfolio.nombreARetenir']);
+        expect(reprises.map((e) => e.effet).join(' ')).not.toMatch(/illimitées|redescendre|Réglage modifié/);
+        expect(ExplorationPratiques.phrasesEffetEntreConfigs({}, { systeme_reprises: { type: 'illimitees' } }),
+            'un bloc de reprises ajouté d\'un seul tenant est encore listé').toEqual([]);
         expect(phrase({ chemin: 'calcul_note.conditions_speciales', type: 'ajout' }))
             .toMatch(/condition particulière/i);
         // chemin inconnu → repli neutre, jamais d'échec
@@ -132,7 +137,7 @@ describe('Exploration des pratiques · diff de config (D-1)', () => {
         expect(phrase).toMatch(/éliminée/);
     });
 
-    it('indique le sens du changement du nombre d\'artefacts retenus', () => {
+    it('indique le sens du changement du nombre de productions retenues (↻ #1187 : « productions », plus « artefacts »)', () => {
         const { ExplorationPratiques } = charger();
         const moins = ExplorationPratiques.phraseEffetPourDiff(
             { chemin: 'portfolio.nombreARetenir', type: 'modification', valeurA: 5, valeurB: 3 }
@@ -140,8 +145,9 @@ describe('Exploration des pratiques · diff de config (D-1)', () => {
         const plus = ExplorationPratiques.phraseEffetPourDiff(
             { chemin: 'portfolio.nombreARetenir', type: 'modification', valeurA: 3, valeurB: 5 }
         );
-        expect(moins).toMatch(/[Mm]oins d'artefacts/);
-        expect(plus).toMatch(/[Pp]lus d'artefacts/);
+        expect(moins).toMatch(/^Moins de productions retenues \(5 → 3\)/);
+        expect(plus).toMatch(/^Plus de productions retenues \(3 → 5\)/);
+        expect(moins + plus).not.toMatch(/artefact/i);
     });
 
     it('ne cadre jamais un réglage en « plus/moins sévère » (anti palmarès)', () => {

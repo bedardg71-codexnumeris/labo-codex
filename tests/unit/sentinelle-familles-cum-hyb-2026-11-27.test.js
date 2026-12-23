@@ -144,6 +144,10 @@ describe('C · les pratiques fournies (source seulement)', () => {
 function occurrencesHorsCommentaires(f, motif) {
     return lire(f).split('\n').filter(l => !/^\s*(\/\/|\*|\/\*|<!--)/.test(l) && motif.test(l));
 }
+const PERMISES_1187 = [
+    { fichier: 'js/pratiques/construction-attributs.js', ligne: "return 'Sélection de productions';" },
+    { fichier: 'js/pratiques/pratiques-exploration.js', ligne: "(sélection de productions, ensembles tout-ou-rien, jugement…)" }
+];
 describe('D · « Par sélection de productions » ne s\'affiche plus', () => {
     it('aucun fichier chargé par index.html ne l\'écrit hors commentaires (les Nouvelles passées mises à part)', () => {
         const fichiers = [...new Set(lire('index.html').match(/js\/[\w./-]+\.js/g))].concat(['index.html'])
@@ -153,9 +157,18 @@ describe('D · « Par sélection de productions » ne s\'affiche plus', () => {
             let lignes;
             try { lignes = occurrencesHorsCommentaires(f, /[Ss]élection de productions/); } catch (e) { continue; }
             if (f === 'index.html') lignes = lignes.filter(l => !/<script src=/.test(l));
+            // ↻ #1187 (1.286, tranché le 22 déc. 2026) : « artefacts » devient « productions » dans l'Exploration des
+            // pratiques. Deux phrases disent donc « sélection de productions » sans nommer la famille : la valeur
+            // « Sélection de productions » de la ligne « Productions » du Comparateur, et la parenthèse de la phrase
+            // « La famille de la pratique change ». Elles seules sont permises, mot pour mot (signalé au rapport).
+            lignes = lignes.filter(l => !PERMISES_1187.some(p => p.fichier === f && l.includes(p.ligne)));
             if (lignes.length) vus[f] = lignes.map(l => l.trim().slice(0, 120));
         }
         expect(vus).toEqual({});
+        // Chaque permission sert : une phrase retirée emporte sa permission.
+        for (const p of PERMISES_1187) expect(lire(p.fichier), p.fichier).toContain(p.ligne);
+        // Le NOM de la famille, lui, ne revient nulle part, pas même dans ces deux fichiers.
+        for (const p of PERMISES_1187) expect(occurrencesHorsCommentaires(p.fichier, /[Pp]ar sélection de productions/)).toEqual([]);
     });
 });
 

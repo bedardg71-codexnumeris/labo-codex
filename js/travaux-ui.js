@@ -3299,12 +3299,29 @@
      * verrou. UNE source : `travauxArchivage.selectionnerEvaluationsLea(...).nonVerrouillees`, celle du compteur
      * et de l'export ; la grille ne rejuge pas le verrou de son côté (reprise non verrouillée, doublon divergent).
      * @param {string} productionId
-     * @returns {Set<string>} les DA laissés de côté
+     * @returns {Set<string>} les DA laissés de côté ; sa propriété `retenues` : les DA dont l'évaluation part (#1292)
      */
     function _dasLaissesDeCoteLea(productionId) {
-        if (typeof travauxArchivage === 'undefined' || typeof travauxArchivage.selectionnerEvaluationsLea !== 'function') return new Set();
+        const laissees = new Set();
+        // #1292 (1.286) : les DA dont l'évaluation RETENUE par l'export est verrouillée. Le cadenas de la case les lit,
+        // pour dire la même chose que l'export quand un élève a deux évaluations actives (doublon dont la non
+        // verrouillée est la plus récente : `trouverEvaluationPourFichier` rend celle-là, l'export envoie l'autre).
+        laissees.retenues = new Set();
+        if (typeof travauxArchivage === 'undefined' || typeof travauxArchivage.selectionnerEvaluationsLea !== 'function') return laissees;
         const selection = travauxArchivage.selectionnerEvaluationsLea(productionId, null, false);
-        return new Set((selection.nonVerrouillees || []).map(e => String(e.etudiantDA)));
+        (selection.nonVerrouillees || []).forEach(e => laissees.add(String(e.etudiantDA)));
+        (selection.evaluations || []).forEach(e => laissees.retenues.add(String(e.etudiantDA)));
+        return laissees;
+    }
+
+    /**
+     * #1292 — le cadenas fermé d'une case. En vue Archivage (`laissees` non nul), il suit l'évaluation que l'export
+     * retient pour cet élève ; ailleurs, et pour un élève que la sélection ne connaît pas, celle de la case, comme avant.
+     * `trouverEvaluationPourFichier` n'est pas modifiée : une douzaine d'autres écrans la lisent.
+     */
+    function _cadenasFerme(f, evaluation, laissees) {
+        if (laissees && laissees.retenues && f.etudiantDA && laissees.retenues.has(String(f.etudiantDA))) return true;
+        return !!(evaluation && evaluation.verrouillee);
     }
 
     /** La copie est-elle celle d'un élève laissé de côté ? `laissees` est nul hors de la vue Archivage. */
@@ -3352,7 +3369,7 @@
 
         const verrou = laisseeDeCote
             ? '<span class="travaux-badge-verrou" title="Évaluation non verrouillée\u00a0: laissée de côté par l\u2019export"><img src="icons/luciole/deverrouille.svg" alt="" class="btn-inline-icon"></span>'
-            : (evaluation && evaluation.verrouillee)
+            : _cadenasFerme(f, evaluation, laissees)
                 ? '<span class="travaux-badge-verrou" title="Évaluation verrouillée"><img src="icons/luciole/verrouille.svg" alt="" class="btn-inline-icon"></span>'
                 : '';
 

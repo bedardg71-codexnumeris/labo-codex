@@ -1329,7 +1329,37 @@ async function ajouterEchelleIndividuelle(id) {
     }
 }
 
+// #1160 (1.286) — lu par l'enseignant·e après « Retirer de ce trimestre ». Mots PROPOSÉS, calqués sur ceux des
+// pratiques (validés le 6 déc. 2026) ; à valider (RAPPORT-2026-12-22-lot-B-ce-qui-reste.md).
+const motEchelleRetireeDuTrimestre = (nom) => `L'échelle « ${nom} » est retirée de ce trimestre. `
+    + 'Elle reste dans ta bibliothèque : « Utiliser dans ce trimestre » la ramène.';
+
+/**
+ * « Retirer de ce trimestre ».
+ * #1160 (1.286, règle approuvée par Grégoire le 22 déc. 2026 : celle des pratiques, #1066) — une échelle sans
+ * exemplaire dans la bibliothèque y est d'abord copiée, par l'écriture de « Garder dans ma bibliothèque → », puis
+ * retirée : sinon plus aucun écran ne la montrait. Si la copie échoue, rien n'est retiré et l'écran le dit.
+ * Source seulement : une échelle retirée ainsi avant la 1.286 reste telle quelle chez les gens.
+ * @param {string} id - ID de l'échelle à retirer
+ */
 async function retirerEchelleDeBibliotheque(id) {
+    const visee = (await db.get(cle('echellesTemplates')) || []).find(e => e && e.id === id);
+    if (!visee) return;
+
+    const estGardee = async () => (await obtenirToutesLesEchellesBibliotheque() || [])
+        .some(ex => BibliothequeUI.lieeAExemplaire(visee, ex));
+    try {
+        if (!(await estGardee())) {
+            await importerEchellesDansBibliotheque([visee]);
+            if (!(await estGardee())) throw new Error('exemplaire absent de la bibliothèque après l\'ajout');
+        }
+    } catch (error) {
+        console.error('Erreur lors de la copie dans la bibliothèque avant le retrait :', error);
+        alert('L\'échelle n\'a pas pu être copiée dans ta bibliothèque : elle n\'est pas retirée de ce trimestre.');
+        return;
+    }
+
+    let retiree = false;
     const ecritLotF = await db.modifier(cle('echellesTemplates'), (lues) => {
         const echelles = lues || [];
         const echelle = echelles.find(e => e.id === id);
@@ -1337,6 +1367,7 @@ async function retirerEchelleDeBibliotheque(id) {
 
         // Soft delete : marquer comme non présente dans la bibliothèque
         echelle.dansBibliotheque = false;
+        retiree = true;
         return echelles;
     }, []);
     if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(cle('echellesTemplates'));   // lot F : geste hors témoin (retirerEchelleDeBibliotheque)
@@ -1346,6 +1377,7 @@ async function retirerEchelleDeBibliotheque(id) {
     fermerModalBibliothequeEchelles();
     await afficherBibliothequeEchelles();
 
+    if (retiree) notifications.succes(motEchelleRetireeDuTrimestre(visee.nom || 'sans nom'));
 }
 
 /**

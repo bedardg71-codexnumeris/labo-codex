@@ -402,7 +402,11 @@ async function parcourir(page, { largeur, theme, designee }) {
         const v6 = await bulleDit(page, { titre: t[5].titre, confirme: t[5].apresLaGrille.confirme, lieuSuite: '', lieuVerbe: t[5].apresLaGrille.lieuVerbe, lignes: t[5].lignes }, 'bulle 6, après la grille');
         expect(v6.lignes.find((l) => l[0] === 'lieu')[1]).toBe("Tu es revenu·e dans « Suivi », à l'onglet « Profils ».");
     }
-    expect(await page.evaluate(() => obtenirPreference('grilleReferenceDepistage'))).toBe(GRILLE.id);
+    // #1195 (22 déc. 2026) : le choix fait en chemin s'écrit dans le trimestre ouvert, plus dans la préférence commune à
+    // tous ; une grille désignée d'avance par l'ancienne préférence se lit encore (source « ancienne »).
+    const lue = await page.evaluate(() => window.lireGrilleDepistageDuTrimestre());
+    expect(lue.id).toBe(GRILLE.id);
+    expect(lue.source).toBe(designee ? 'ancienne' : 'trimestre');
     await expect(page.locator('#contenuProfilEtudiant [data-action="changerSectionProfil"][data-param="accompagnement"]')).toHaveAttribute('aria-current', 'true');
     const nouvelle = page.locator('#profil-contenu-dynamique [data-action="naviguerVersNouvelleIntervention"]', { hasText: '+ Nouvelle intervention' });
     await expect(nouvelle).toBeVisible();

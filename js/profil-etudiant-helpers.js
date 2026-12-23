@@ -572,6 +572,83 @@ function lireEchelleNoteGlobale(da) {
     }
 }
 
+/* =====================================================================
+   #1195 (1.286) — LA GRILLE DE DÉPISTAGE, PROPRE À CHAQUE TRIMESTRE
+   Décision de Grégoire (10 déc. 2026) : un réglage par trimestre ; dans un ancien
+   trimestre sans grille désignée, l'écran propose d'en choisir une ; rien n'est
+   réécrit sans geste.
+
+   La préférence globale `grilleReferenceDepistage` (preferencesUtilisateur) portait
+   UN id pour tous les trimestres : choisir la grille de l'hiver faisait dire à
+   l'automne « la grille désignée a été supprimée ».
+
+   Clé : `<trim>_grilleDepistage` = { grilleId, nom }. `grilleId: ''` = « aucune »,
+   choisie exprès. `nom` n'est qu'un libellé (la fusion de deux codex le dit).
+   UN lecteur (`lireGrilleDepistageDuTrimestre`), UN écrivain
+   (`ecrireGrilleDepistageDuTrimestre`). L'ancienne préférence n'est plus écrite ;
+   elle reste en place et n'est lue qu'ici, comme repli.
+   ===================================================================== */
+
+/**
+ * Le choix de grille de dépistage du trimestre actif. N'ÉCRIT RIEN (#806).
+ *
+ * Ordre de lecture :
+ *   1. la clé du trimestre (y compris « aucune » choisie exprès) ;
+ *   2. sinon l'ancienne préférence globale, SI sa grille est dans ce trimestre :
+ *      le trimestre où elle avait été choisie garde sa grille sans migration ;
+ *      de même si sa grille n'existe plus NULLE PART (« a été supprimée », inchangé) ;
+ *   3. sinon rien : la grille de l'ancienne préférence est celle d'un AUTRE
+ *      trimestre, et `ancienneAilleurs` le dit.
+ * ⚠ Liste de grilles VIDE : on ne peut pas savoir si l'ancienne préférence est
+ * d'ici (IndexedDB pas encore hydratée, #806). Elle est rendue telle quelle, et le
+ * diagnostic dit « grilles indisponibles », comme avant.
+ *
+ * @returns {{id: string, source: ('trimestre'|'ancienne'|null), ancienneAilleurs: boolean}}
+ */
+function lireGrilleDepistageDuTrimestre() {
+    const propre = db.getSync(cle('grilleDepistage'), null);
+    if (propre && typeof propre === 'object' && typeof propre.grilleId === 'string') {
+        return { id: propre.grilleId, source: 'trimestre', ancienneAilleurs: false };
+    }
+    const ancienne = (typeof obtenirPreference === 'function'
+        ? obtenirPreference('grilleReferenceDepistage') : '') || '';
+    if (!ancienne) return { id: '', source: null, ancienneAilleurs: false };
+    const grilles = db.getSync(cle('grillesTemplates'), []) || [];
+    const listeVide = !Array.isArray(grilles) || grilles.length === 0;
+    if (listeVide || grilles.some(g => g && g.id === ancienne)) {
+        return { id: ancienne, source: 'ancienne', ancienneAilleurs: false };
+    }
+    // Absente d'ici : est-elle la grille d'un AUTRE trimestre (`resoudreModeleParId` cherche dans tous), ou
+    // n'existe-t-elle plus nulle part ? Dans le second cas, rien ne change : l'id est rendu, et le diagnostic
+    // dit « a été supprimée », comme avant.
+    const ailleurs = typeof window.resoudreModeleParId === 'function' && !!window.resoudreModeleParId('grille', ancienne);
+    if (!ailleurs) return { id: ancienne, source: 'ancienne', ancienneAilleurs: false };
+    return { id: '', source: null, ancienneAilleurs: true };
+}
+
+/**
+ * Enregistre le choix de grille de dépistage du trimestre actif, et rien d'autre :
+ * l'ancienne préférence globale reste telle quelle.
+ *
+ * - En démo, rien n'est écrit (#829) : la démo résout sa grille à la lecture (#749).
+ * - Trimestre clos : permis (supposition SB1 de la consigne du 22 déc. 2026). C'est
+ *   un réglage de lecture, il ne touche aucune donnée d'élève ; d'où l'écriture par
+ *   `db.setSync`, hors du refus de `sauvegarderDonneesSelonMode`.
+ *
+ * @param {string} grilleId - l'id choisi ; '' = « aucune », choisie exprès
+ * @returns {boolean|undefined} le résultat de l'écriture ; undefined si rien n'est écrit
+ */
+function ecrireGrilleDepistageDuTrimestre(grilleId) {
+    if (typeof estEnModeDemo === 'function' && estEnModeDemo()) return undefined;
+    const id = typeof grilleId === 'string' ? grilleId : '';
+    const grilles = db.getSync(cle('grillesTemplates'), []) || [];
+    const grille = id ? grilles.find(g => g && g.id === id) : null;
+    const cleEcrite = cle('grilleDepistage');
+    const ecrit = db.setSync(cleEcrite, { grilleId: id, nom: grille ? (grille.nom || id) : (id ? id : 'Aucune grille') });
+    if (typeof invaliderCacheLecture === 'function') invaliderCacheLecture(cleEcrite);
+    return ecrit !== false;
+}
+
 /**
  * La grille de référence du dépistage, AVEC la cause quand il n'y en a pas.
  *
@@ -619,7 +696,9 @@ function diagnostiquerGrilleReferenceDepistage() {
     // qu'un message absent — il fait chercher.
     const OU = 'Labo → Outils d\'observation → « Grille de critères pour le dépistage »';
 
-    const grilleId = obtenirPreference('grilleReferenceDepistage');
+    // #1195 : le choix se lit par trimestre, en un seul endroit.
+    const choix = lireGrilleDepistageDuTrimestre();
+    const grilleId = choix.id;
 
     // DÉMO (#749 lot 1, 11 sept. 2026). La préférence est GLOBALE
     // (`preferencesUtilisateur`, docs/DATA-OWNERSHIP.md) : elle porte l'id d'une
@@ -639,6 +718,19 @@ function diagnostiquerGrilleReferenceDepistage() {
         if (grilleDemo && Array.isArray(grilleDemo.criteres) && grilleDemo.criteres.length > 0) {
             return { grille: grilleDemo, raison: null, message: null };
         }
+    }
+
+    if (!grilleId && choix.ancienneAilleurs) {
+        // #1195 : un ancien choix existe, mais sa grille est celle d'un AUTRE trimestre.
+        // Avant, l'écran disait « a été supprimée » : faux, elle vit ailleurs. Rien n'est
+        // réécrit ; l'écran propose de choisir (`lien` : le geste qu'offre la carte).
+        return {
+            grille: null,
+            raison: 'aucune-grille-dans-ce-trimestre',
+            message: 'Aucune grille n\'est choisie pour le dépistage dans ce trimestre. '
+                + 'Choisis-en une dans Labo › Outils d\'observation.',
+            lien: 'ouvrirReferenceSoloAccompagnement'
+        };
     }
 
     if (!grilleId) {
@@ -717,6 +809,20 @@ function diagnostiquerGrilleReferenceDepistage() {
     }
 
     return { grille: grille, raison: null, message: null };
+}
+
+/**
+ * #1195 — le lien qui suit le message « Aucune grille n'est choisie pour le dépistage
+ * dans ce trimestre » : il ouvre le réglage, sans rien choisir à la place de l'enseignant.
+ * Vide pour toute autre cause (leurs messages nomment déjà le chemin).
+ * @param {Object} lecture - rendu par `diagnostiquerGrilleReferenceDepistage`
+ * @returns {string} HTML sûr (aucune donnée d'utilisateur)
+ */
+function lienChoisirGrilleDepistage(lecture) {
+    if (!lecture || !lecture.lien) return '';
+    return ' <button type="button" class="lien-reglages" data-action="' + lecture.lien + '" '
+        + 'title="Ouvrir Labo › Outils d\'observation, à « Grille de critères pour le dépistage »">'
+        + 'Choisir une grille</button>';
 }
 
 /**
@@ -969,6 +1075,10 @@ window.criteresSuiviFondations = criteresSuiviFondations;
 window.survolNiveauAtteint = survolNiveauAtteint;
 // #550 — le diagnostiqueur qui NOMME la cause quand il n'y a pas de grille.
 window.diagnostiquerGrilleReferenceDepistage = diagnostiquerGrilleReferenceDepistage;
+// #1195 (1.286) : le lecteur et l'écrivain uniques de la grille de dépistage du trimestre, et le lien de l'écran.
+window.lireGrilleDepistageDuTrimestre = lireGrilleDepistageDuTrimestre;
+window.ecrireGrilleDepistageDuTrimestre = ecrireGrilleDepistageDuTrimestre;
+window.lienChoisirGrilleDepistage = lienChoisirGrilleDepistage;
 window.cleCritere = cleCritere;
 window.criteresDistinctsDesEvaluations = criteresDistinctsDesEvaluations;   // 27 nov. 2026 : le graphique des critères et sa légende
 window.obtenirCriteresAvecValeurs = obtenirCriteresAvecValeurs;

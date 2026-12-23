@@ -188,7 +188,7 @@
     <li><span class="badge-pattern-stable">Progression stable</span> — pas de défi identifié, performance suffisante.</li>
     <li><span class="badge-pattern-defi-specifique">Défi spécifique</span> — performance générale au seuil de maîtrise de l'échelle ou au-dessus, mais un défi récurrent identifié sur un ou plusieurs critères.</li>
     <li><span class="badge-pattern-difficulte-emergente">Difficulté émergente</span> — performance sous le seuil de maîtrise avec présence d'un défi. Zone de surveillance.</li>
-    <li><span class="badge-pattern-difficulte-persistante">Difficulté persistante</span> — performance sous le seuil minimal de réussite sur les artefacts récents. Zone d'intervention prioritaire.</li>
+    <li><span class="badge-pattern-difficulte-persistante">Difficulté persistante</span> — performance sous le seuil minimal de réussite sur les productions récentes.</li>
     <li><span class="badge-pattern-difficulte-persistante">Non-participation</span> — aucune production évaluée après au moins une séance, présent·e ou absent·e, quand le groupe permet d'en juger (un travail dû et au moins une production du groupe évaluée).</li>
 </ul>
 <p>Tant que rien n'est jugeable, l'app affiche «&nbsp;Données insuffisantes&nbsp;» plutôt qu'un pattern.</p>
