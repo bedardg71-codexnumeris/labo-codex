@@ -53,6 +53,8 @@ Branche `lot/1.286-b-ce-qui-reste-2026-12-22`, partie de `assemblage/1.285.0-202
 
 ## 4. Textes à valider (codés tels quels)
 
+**Validés par Grégoire le 23 déc. 2026 à 7 h 17 (Toronto), tels quels : T1, T2, T6, T7.** Restent à valider : T3, T4, T5, T8, T9, et les suppositions du § 3.
+
 - **T1.** Profil, quand le trimestre n'a pas de grille de dépistage : « Aucune grille n'est choisie pour le dépistage dans ce trimestre. Choisis-en une dans Labo › Outils d'observation. »
 - **T2.** Le bouton qui suit ce message : « Choisir une grille ».
 - **T3.** Après le retrait d'une grille : « La grille « X » est retirée de ce trimestre. Elle reste dans ta bibliothèque : « Utiliser dans ce trimestre » la ramène. »
