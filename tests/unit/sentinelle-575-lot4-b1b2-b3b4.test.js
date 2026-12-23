@@ -167,7 +167,9 @@ describe('#575 B3+B4 · les cinq critères de Grégoire sont sortis de `interven
         expect(corps).not.toContain('calculerMoyennesCriteres(');
         expect(corps).not.toContain('obtenirSeuil(');
         // Les cases elles-mêmes sont bâties sur `grilleRef.criteres` :
-        expect(src).toContain('grilleRef.criteres.map');
+        // ↻ 1.287, lot B (#1259) : elles se bâtissent dans `_lignesCiblables`, toujours sur la grille de dépistage.
+        expect(src).toContain('var grilleRef = typeof obtenirGrilleReferenceDepistage');
+        expect(src).toContain('grilleRef.criteres : []');
     });
 });
 

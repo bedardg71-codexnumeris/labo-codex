@@ -186,7 +186,6 @@
  "js/interventions.js:actions-fiche-intervention",
  "js/interventions.js:critere-cible-cb",
  "js/interventions.js:critere-defi-count",
- "js/interventions.js:tableau-simple",
  "js/liste-evaluations.js:btn-sm",
  "js/liste-evaluations.js:td-center",
  "js/modes.js:mode-normal",

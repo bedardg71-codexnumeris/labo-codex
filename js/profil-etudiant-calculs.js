@@ -1495,6 +1495,40 @@ function _fondsDeLObjetSuivi() {
 }
 
 /**
+ * #1259, étape 4 (lot B de la 1.287) — CE QU'UNE INTERVENTION PEUT CIBLER EN PLUS DES CRITÈRES : les objectifs suivis du
+ * cours, chacun avec les critères de grille qui le nourrissent. Même liste que « Forces et défis » (`_criteresSuivisDuCours`).
+ *   · `objectifs` : ceux que le dépistage lit (un de leurs critères au moins n'est pas réglé « Aucun », #740) ;
+ *   · `remplaces` : les clés des critères qui ont laissé TOUTE leur place à un objectif (plus aucune grille employée,
+ *     plus aucune production ne les suit par leur nom).
+ * Sans aucun lien : `{ objectifs: [], remplaces: <vide> }`.
+ * @returns {{objectifs:Array<{cle:string, etiquette:string, criteres:Array<string>, fondation:boolean}>, remplaces:Set<string>}}
+ */
+function objectifsSuivisDuCours() {
+    const fonds = window.ObjetSuivi ? _fondsDeLObjetSuivi() : null;
+    if (!fonds || !fonds.correspondance) return { objectifs: [], remplaces: new Set() };
+    const nomsSuivis = new Set();
+    const nourrissent = new Set();
+    const objectifs = [];
+    (fonds.criteres || []).forEach((c) => {
+        if (!c || !c.id) return;
+        if (!c.objectif) { nomsSuivis.add(c.id); return; }
+        const sources = Array.isArray(c.sources) ? c.sources.filter((s) => s && s.cle) : [];
+        sources.forEach((s) => nourrissent.add(s.cle));
+        // La complexité SOLO d'un critère se lit dans la grille de dépistage quand elle porte ce nom (#1117), sinon dans
+        // la grille qui porte le lien : la règle de `_lireObjectif` (objet-suivi.js).
+        const lus = sources.map((s) => (fonds.critereDeReference && fonds.critereDeReference(s.cle)) || s.critere || null);
+        const lu = lus.some((critere) => !(fonds.estSurveille && critere && !fonds.estSurveille(critere)));
+        if (sources.length > 0 && !lu) return;
+        objectifs.push({
+            cle: c.id, etiquette: c.etiquette, criteres: sources.map((s) => s.nom).filter(Boolean),
+            // Suivi comme fondation dès qu'un de ses critères l'est (la règle de `calculerIPB`, lot A).
+            fondation: typeof criteresSuiviFondations === 'function' && criteresSuiviFondations({ criteres: lus.filter(Boolean) }).length > 0
+        });
+    });
+    return { objectifs, remplaces: new Set(Array.from(nourrissent).filter((k) => !nomsSuivis.has(k))) };
+}
+
+/**
  * L'objet suivi d'un·e étudiant·e : ses critères (cumulative, hybride, spécifications, sommative) ou ses cibles
  * (« Par standards »). Lecture seule.
  * @param {string} da
@@ -2382,6 +2416,8 @@ function _besoinDesCopies(indices3Derniers, diagnostic, bornes) {
     return {
         pattern,
         defi: diagnostic.principalDefi?.nom || 'Aucun',
+        // #1259, lot B : quand le défi principal est un objectif, les critères qui l'ont nourri (nom, niveau), pour la carte RàI.
+        defiCriteres: (diagnostic.principalDefi && diagnostic.principalDefi.objectif && Array.isArray(diagnostic.principalDefi.criteres)) ? diagnostic.principalDefi.criteres : [],
         patternBadge: BADGE_DU_PATTERN[pattern] || 'badge-pattern-stable',
         nbArtefacts: indices3Derniers.nbArtefacts
     };
@@ -2697,6 +2733,7 @@ window.mesurerSansRapprochementParLeDebut = mesurerSansRapprochementParLeDebut; 
 // #542 A3 — consommée par `profil-etudiant-sections-affichage.js` (carte RàI).
 window.diagnostiquerConversionNiveaux = diagnostiquerConversionNiveaux;
 window.calculerMoyennesCriteres = calculerMoyennesCriteres;
+window.objectifsSuivisDuCours = objectifsSuivisDuCours;                               // #1259, lot B : les objectifs qu'une intervention peut cibler
 window.lireMoyennesSuivies = lireMoyennesSuivies;                                   // #1259 : les moyennes, avec le libellé des objectifs
 window.correspondanceObjectifsDesCriteres = correspondanceObjectifsDesCriteres;   // #1259 : la correspondance du trimestre, lue une fois par lot
 window.calculerIPB = calculerIPB;

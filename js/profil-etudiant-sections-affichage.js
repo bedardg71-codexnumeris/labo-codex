@@ -1244,7 +1244,7 @@ function genererSectionAccompagnement(da) {
                 </div>
 
                 <p class="profil-texte-detail">${niveauRai.description}</p>
-                ${niveauRai.defi !== 'Aucun' ? `<p class="u-texte-09 u-texte-gris" style="margin-top: 8px;"><strong>Défi principal :</strong> ${echapperHtml(niveauRai.defi)}</p>` : ''}
+                ${niveauRai.defi !== 'Aucun' ? `<p class="u-texte-09 u-texte-gris" style="margin-top: 8px;"><strong>Défi principal :</strong> ${echapperHtml(niveauRai.defi)}</p>${(window.ProfilForcesDefis && Array.isArray(niveauRai.defiCriteres)) ? window.ProfilForcesDefis.criteresNourrisHTML(niveauRai.defiCriteres) : ''}` : ''}
                 <!-- #1084, 7.19 : la cause « Décrochage » (statut de la fiche, #554) se lit ici. Mots validés par Grégoire, 10 déc. 2026. -->
                 ${eleveEnDecrochage(da) ? `<p class="u-texte-09 u-texte-gris" style="margin-top: 8px;"><strong>Décrochage :</strong> la mobilisation passe avant les critères.</p>` : ''}
 

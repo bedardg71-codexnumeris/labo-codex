@@ -205,8 +205,9 @@ describe('#553 · le stock : une intervention d\'avant le correctif garde son bi
 
     // La ligne du tableau de bilan d'un critère : [avant, après, évolution], texte sans balises.
     function ligneBilan(html, nomCritere) {
-        if (!html.includes('>' + nomCritere + '</td>')) return null;
-        return tranche(html, '>' + nomCritere + '</td>', '</tr>').split('</td>').slice(1, 4).map(c => c.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+        // ↻ 1.287, lot B (#1261) : le nom de la ligne est un en-tête de rangée (`<th scope="row">`).
+        if (!html.includes('>' + nomCritere + '</th>')) return null;
+        return tranche(html, '>' + nomCritere + '</th>', '</tr>').split('</td>').slice(0, 3).map(c => c.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
     }
 
     function rendreBilan(grille, moyennesActuelles, intervention) {

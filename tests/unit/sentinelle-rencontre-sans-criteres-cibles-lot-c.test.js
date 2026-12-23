@@ -141,7 +141,8 @@ describe('4 · le sous-titre du bilan', () => {
     });
     it('une intervention hors service : le sous-titre de 1.137.0 ne bouge pas', () => {
         const html = banc({ service: false, vue: 'interventions', extra: { statut: 'completee' } }).rendre();
-        expect(html).toContain('Comparaison automatique des critères ciblés avant et après l\'intervention.');
+        // ↻ 1.287, lot B (#1261) : le bilan d'un cours compare aussi l'assiduité, la complétion et l'écart avec le groupe.
+        expect(html).toContain('Comparaison automatique, avant et après l\'intervention : les critères et les objectifs ciblés, l\'assiduité, la complétion et l\'écart avec le reste du groupe.');
     });
 });
 
