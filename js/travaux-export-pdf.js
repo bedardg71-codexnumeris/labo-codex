@@ -457,9 +457,7 @@
 
         for (let i = 1; i < trait.points.length; i++) {
             const p = trait.points[i];
-            const epaisseurLogique = outil.sensiblePression
-                ? travauxOutils.calculerEpaisseurPression(p.pressure) * (trait.lineWidth / outil.epaisseurDefaut)
-                : trait.lineWidth;
+            const epaisseurLogique = travauxOutils.calculerEpaisseurPression(p.pressure, trait.tool, trait.lineWidth);
             ctx.lineWidth = epaisseurLogique * ratioResolution;
             ctx.lineTo(p.x * w, p.y * h);
             ctx.stroke();

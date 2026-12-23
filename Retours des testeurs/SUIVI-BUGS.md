@@ -148,6 +148,12 @@
 > sous quel protocole l'application était ouverte, alors que c'est exactement ce qui départage les deux
 > affichages — il a fallu le déduire. Inscrit au BACKLOG : ajouter `location.protocol` au rapport de bug.
 
+## Corrigés (23 décembre 2026 — un trait de stylo posé garde son épaisseur ; codé sur `correctif/epaisseur-trait-stylo-2026-12-23`, pull request en brouillon, pas en ligne)
+
+| # | Testeur | Date | Description | Correctif |
+|---|---|---|---|---|
+| 1375 | Grégoire (dans le projet, 16 déc. 2026, 9 h 15, puis 23 déc., 9 h 07 ; iPad) | 16 déc. 2026 | **Un trait de stylo déjà posé change d'épaisseur selon l'outil et l'épaisseur choisis ensuite** (« traits de stylo à 2 px passés à 16 px sous le surligneur »). Le 23 déc. : « Je m'étais résolu à ne pas utiliser l'outil jusqu'à sa correction. » À l'écran et dans l'export (image et PDF annotés). | **Ferme #1375 du BACKLOG.** `calculerEpaisseurPression` (`js/travaux-outils.js`) lisait l'outil actif et l'épaisseur active : elle ne lit plus que l'outil et l'épaisseur du trait, que lui passent le tracé, le redessin (`js/travaux-annotation.js`) et l'export (`js/travaux-export-pdf.js`). Les données étaient justes : les anciens traits retrouvent leur épaisseur. Restent tels quels : un trait réécrit par le défaut corrigé dans la 1.278, et les fichiers déjà exportés. Bancs : `annotation-epaisseur-trait-pose-1375.spec.js`, `sentinelle-1375-epaisseur-du-trait.test.js`. Verdict WebKit et iPad à faire. |
+
 ## Corrigés (25 novembre 2026 — la version annotée d'une copie en image porte ses annotations à l'export ; préparé le 25 nov. sur `correctif/copie-exportee-annotee`, livré avec la 1.259.0)
 
 | # | Testeur | Date | Description | Correctif |
