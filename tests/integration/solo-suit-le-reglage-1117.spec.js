@@ -187,6 +187,10 @@ test('#1117, suite — RàI activé, SOLO désactivé, grille de dépistage tout
 
     await regler(page, false);
     const texte = await barre();
-    expect(texte).toContain('Observation SOLO désactivée : tous les critères sont surveillés (' + noms.join(', ') + ').');
+    // #1259 (1.287) : dans la démonstration, « Rigueur » et « Plausibilité » laissent leur place à l'objectif qu'elles évaluent.
+    const relies = ['Rigueur', 'Plausibilité'];
+    expect(noms, 'témoin : les deux critères reliés sont dans la grille').toEqual(expect.arrayContaining(relies));
+    const surveilles = noms.filter((nom) => !relies.includes(nom)).concat('Mettre en œuvre une posture analytique');
+    expect(texte).toContain('Observation SOLO désactivée : tous les critères sont surveillés (' + surveilles.join(', ') + ').');
     expect(texte).not.toContain('Aucun critère multistructurel');
 });

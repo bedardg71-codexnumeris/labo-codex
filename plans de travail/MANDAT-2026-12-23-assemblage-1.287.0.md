@@ -22,7 +22,7 @@ Conflits : BACKLOG.md (les deux côtés gardés) et deux jetons `?v=` d'index.ht
 
 2. Vitest entier (depuis `tests/`), vert.
 
-3. Balayage court sous WebKit, un à un, sous `caffeinate -i` : `annotation-epaisseur-trait-pose-1375`, `annotation-trait-net-et-lisse`, `annotation-mots-au-stylo-1377`, `annotation-formes-fermees-polygone`, `barre-outils-compacte`, `reprise-retiree-verrou-originale-1064`, `rencontres-au-calendrier-1084`, `objectifs-des-criteres-1259`, `ecrans-et-bilan-1259-1261`, `materiel-devis`, `navigation-animation-rythme-1237`, `modelisation-annoter-le-document-1380`, `animation-equipes-1039`, `pages-sans-doublons-2026-11-07`, `pages-sans-emboitement-2026-11-07`, `en-tete-epure-2026-11-07`, `aide-lot-2d-1152`, `tableau-de-notation-1`, `je-regarde-lire-ta-classe-2026-11-22`, `parcours-7-lire-ta-classe`, `depistage-542*`, `notes-demo-inchangees-1.286-lot-b`.
+3. Balayage court sous WebKit, un à un, sous `caffeinate -i` : `annotation-epaisseur-trait-pose-1375`, `annotation-trait-net-et-lisse`, `annotation-mots-au-stylo-1377`, `annotation-formes-fermees-polygone`, `barre-outils-compacte`, `reprise-retiree-verrou-originale-1064`, `rencontres-au-calendrier-1084`, `objectifs-des-criteres-1259`, `ecrans-et-bilan-1259-1261`, `materiel-devis`, `navigation-animation-rythme-1237`, `modelisation-annoter-le-document-1380`, `animation-equipes-1039`, `pages-sans-doublons-2026-11-07`, `pages-sans-emboitement-2026-11-07`, `en-tete-epure-2026-11-07`, `aide-lot-2d-1152`, `tableau-de-notation-1`, `je-regarde-lire-ta-classe-2026-11-22`, `parcours-7-lire-ta-classe`, `depistage-542*`, `solo-suit-le-reglage-1117`, `notes-demo-inchangees-1.286-lot-b`.
    POINTS D'ATTENTION :
    (a) Aucune note ne doit changer, sauf celle que #1064 rétablit : un rouge de `notes-demo-inchangees-1.286-lot-b`, de `reprise-retiree-verrou-originale-1064`, ou sur une note, un niveau ou un dépistage, est un arrêt, jamais un cas 2 (règle 18).
    (b) Stylo : les canevas d'Annoter sont plus fins (jusqu'à 8 millions de pixels chacun). Note la mémoire libre avant et après ces trois bancs ; une page fermée ou un plantage de WebKit y est un arrêt.
@@ -43,3 +43,20 @@ Conflits : BACKLOG.md (les deux côtés gardés) et deux jetons `?v=` d'index.ht
 Mise en ligne : OUI, si le verdict est vert. 23 déc. 2026, 14 h 57 (Toronto), Grégoire, carte du fil d'assemblage : « Oui, si tout est vert ». Un rouge inexpliqué arrête tout.
 
 Nouvelles validées par Grégoire le 23 déc., 14 h 46 ; phrase de la Modélisation à 14 h 57.
+
+## Restent hors du verdict (gestes de Grégoire)
+
+- iPad, Pencil, dans Annoter : écrire un mot, le toucher avec Sélection ; changer d'outil et vérifier que le trait garde son épaisseur ; « Optimiser l'espace » sur une production de plusieurs pages (mémoire de Safari non mesurée).
+- Labo › Animation › Modélisation : ouvrir un document et écrire dessus.
+- Un service : Cadre › Calendrier, toucher un jour de rencontre.
+
+## Balayage large, WebKit Linux sur GitHub (23 déc., indice, pas un verdict)
+
+Passage 51422582494 sur 26e43a64c (avant #1380) : 2 416 essais, 2 341 verts, 22 au second essai, 53 rouges, comparés au passage 51332718916 (1.286.0, 56 rouges). Cinq rouges de plus, rejoués deux fois de chaque côté dans le nuage, sans reprise :
+
+- `solo-suit-le-reglage-1117`, « grille toute Aucun » : 2 sur 2 sur la branche, 0 sur `main`. **Vient du lot B, voulu** : le sous-titre du tableau de bord nomme l'objectif à la place des deux critères qui l'évaluent. Banc mis à jour, vert.
+- `temoin-enregistrement-lot-b`, 768 px clair : avertissement « ResizeObserver loop », aucun bouton masqué. Quatre cas joués cinq fois : 9 rouges sur 20 sur la branche, 7 sur 20 sur `main`. Même instabilité des deux côtés.
+- `photographier-une-copie`, « sans partage de fichier » : 2 sur 2 des deux côtés.
+- `parcours-5-monter-ton-cours` (1180) : 0 sur 2 sur la branche, 1 sur 2 sur `main` ; `perspective-coins` A1 : vert deux fois des deux côtés.
+
+Après ce passage : #1380 (deux sélecteurs de `styles.css`, un banc neuf) et le banc ci-dessus.
