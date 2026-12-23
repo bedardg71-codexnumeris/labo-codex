@@ -4,6 +4,8 @@
 
 ## En une ligne
 
+**Verdict WebKit VERT (23 déc. 2026, 6 h 05) : jeton code 0 sur `278d304d1`, 21 rouges tous connus, aucun neuf (§ 6).**
+
 Balayage court : 22 bancs sur 22, **aucun rouge neuf** ; un rouge connu, un essai instable qui l'est autant sur `main`.
 
 ## 1. Ouverture
@@ -38,7 +40,7 @@ Même ligne, même échec des deux côtés : instable déjà sur `main`, aucune 
 
 ## État laissé
 
-- Branche d'assemblage : `79a6ecc02` + ce rapport. Aucun fichier servi ni banc modifié.
+- Branche d'assemblage : `79a6ecc02` + ce rapport, deux entrées à `echecsIntermittents` et les fiches #1364 et #1365. Aucun fichier servi ni banc modifié.
 - Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.285.0/`.
 - Arbre témoin `../labo-codex-1.285.0-temoin-main` (détaché sur `cbc838bf6`, `node_modules` en lien), à retirer après l'assemblage.
 
@@ -81,3 +83,23 @@ Banc seul, sans reprise, séries alternées (10, 30, 30, 80) :
 - **Inférence.** Une course du banc, déjà possible sur `main`, pas un effet des lots. Aucun calcul « Par standards » en jeu.
 
 L'essai entre aux intermittentes (`_note20261222c`), fiche **#1365**. Banc non retouché. Le verdict repart de zéro : suite au § 6.
+
+## 6. Troisième verdict (22 au 23 déc.) sur `278d304d1` : VERT, aucun rouge neuf
+
+**Jeton `278d304d1`, code 0.** 2 352 essais en 20 morceaux joués par demies (40 passages, un à la fois, au premier plan) : **2 308 verts, 23 au second essai, 21 rouges, tous à `echecsConnus`, 0 neuf**, 68 sautés, aucun banc non joué. Aucun rouge sur une note, un niveau retenu ou une cible (point a). `parcours-5-monter-ton-cours` (point d) : aucun rouge.
+
+### Déroulement
+
+- **Arrêt à 22 h 40, à 4 demi-morceaux sur 40** (1a, 1b, 2a, 2b) : la mémoire libre était tombée de 80 à 62 %, pour une garde à 60 %. Garde non forcée.
+- **Reprise à 3a le 23 déc. à 3 h 37**, après le redémarrage du Mac par Grégoire, même sommet, les 4 demi-morceaux gardés. Fin à 6 h 04. Mémoire libre entre 82 et 85 % du début à la fin.
+- **Deux passages coupés à 8 minutes** par le chien de garde, sans rapport : 2b et 18a. Rejoués par la commande directe : 2b vert (486 s), 18a avec un seul rouge, connu (305 s).
+
+### Les essais inscrits hier, et les instables
+
+- `cours-depuis-un-devis` (#1364) et `critere-algorithmique-calculs-4c` (#1365) : verts du premier coup cette fois. Cela ne les répare pas : leurs taux mesurés sont aux § 4 et 5.
+- **23 essais verts au second essai, dont 21 absents de la base.** Ils ne bloquent pas le verdict. `entree-demo` en fait 4, déjà instable sur `main`. Les autres n'ont pas été rejoués sur `main` : je ne sais pas s'ils y sont aussi instables. Liste complète dans `jugement.txt`.
+- **4 rouges connus sont passés au vert** : `carte-aide-materiel` I1 (1180 × 820), `demo-deja-ouverte-troisieme-groupe` (deux formats), `nous-faisons-evaluer` « Partir d'un modèle » (1180 × 820). Laissés dans la base : un seul passage vert ne prouve pas une réparation.
+
+### Après le jeton
+
+Le commit de cette section ne change que ce rapport. Le sommet jugé reste `278d304d1`. Rien n'est poussé sur `main` ; l'étape 6 se fait depuis le nuage. Les arbres `../labo-codex-1.285.0` et `../labo-codex-1.285.0-temoin-main` sont encore en place.
