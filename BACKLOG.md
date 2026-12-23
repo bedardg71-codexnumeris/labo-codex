@@ -2,7 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
-> **Dernier ID utilisé : #1364** (22 déc. 2026, `assemblage/1.285.0-2026-12-22` — #1364 : `cours-depuis-un-devis`, « une fiche existante », entré aux intermittentes de la base sous la règle 18, point 1)
+> **Dernier ID utilisé : #1365** (22 déc. 2026, `assemblage/1.285.0-2026-12-22` — #1365 : `critere-algorithmique-calculs-4c`, « le poser dans la phrase », entré aux intermittentes sous la règle 18, point 1 ; #1364 : `cours-depuis-un-devis`, « une fiche existante », entré aux intermittentes de la base sous la règle 18, point 1)
 > **Dernier ID utilisé : #1363** (22 déc. 2026, `assemblage/1.284.0-2026-12-22` — #1363 : des modules lisaient et écrivaient la base avant qu'elle soit lisible ; écritures corrigées, lectures restantes inscrites)
 > **Dernier ID utilisé : #1362** (22 déc. 2026, `lot/import-cartouche-grille-de-base` — #1362 : le formulaire d'une échelle n'a pas de champ « Description » par niveau, vécu par Grégoire le 21 déc., inscrit sans code ; #1059 et #1108 corrigés sur la même branche. ⚠ D'autres lots de la 1.284 se codent en même temps : si #1362 est pris ailleurs, renuméroter à l'assemblage)
 > **Dernier ID utilisé : #1361** (21 déc. 2026, `assemblage/1.283.0-2026-12-21` — #1361 : `registre-longitudinal-915` R5, entré aux intermittentes de la base sous la règle 18, point 1)
@@ -146,6 +146,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1365 · `critere-algorithmique-calculs-4c` › « le poser dans la phrase du décompte » : deux courses, par intermittence, 22 décembre 2026 (mesuré au verdict WebKit de l'assemblage de la 1.285.0 ; inscrit sous la règle 18, point 1, sans code)
+
+- [ ] **#1365 – Au banc, la phrase tapée revient par-dessus celle que l'essai écrit (ligne 187), ou les cas de la table « Selon » sont lus avant d'être redessinés (ligne 200).** Non vécu par Grégoire : mesuré au banc seulement. `tests/integration/critere-algorithmique-calculs-4c.spec.js`, ligne 159. Banc seul, WebKit, sans reprise, le 22 déc. : 8 rouges sur 150 sur l'assemblage (187 : 6 ; 200 : 2), 4 sur 150 sur `main` (`cbc838bf6`, 1.284.0 ; tous à la ligne 187). Ligne 200 : lecture du code, le banc attend la base puis lit l'écran une seule fois, alors que `changerSelonTableCasHandler` (`js/grilles.js`) écrit d'abord et redessine ensuite ; remède de banc probable, attendre le texte (`toHaveText`). Ligne 187 : vue aussi sous Chromium (mandat de la 1.284.0, point e). **À vérifier d'abord** : si une personne qui tape, puis quitte vite la phrase, peut perdre sa dernière frappe.
 
 ### #1364 · `cours-depuis-un-devis` › « une fiche existante » : le lien du devis n'ouvre pas le devis, par intermittence, 22 décembre 2026 (mesuré au verdict WebKit de l'assemblage de la 1.285.0 ; inscrit sous la règle 18, point 1, sans code)
 

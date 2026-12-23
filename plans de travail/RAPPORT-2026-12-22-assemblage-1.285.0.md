@@ -62,3 +62,22 @@ Taux comparables ; les lots ne touchent ni le banc, ni `js/cours-devis.js`, ni `
 `demo-par-standards` (§ 3) est revenu au second essai à 820 × 1180, encore dans la préparation (`deux-temps-de-banc.js:163`).
 
 La base change le sommet, et l'outil refuse de rejuger un autre commit : **le verdict repart de zéro** (précédent : 1.270.0, T7). Suite au § 5.
+
+## 5. Deuxième verdict (21 h 13 à 21 h 49) sur `31d5bd904` : arrêté à 8 demi-morceaux sur 40, un rouge neuf
+
+Demi-morceau 4b, à l'essai et à la reprise : `critere-algorithmique-calculs-4c` › « le poser dans la phrase du décompte… », le banc que le mandat de la 1.284.0 signalait (point e). Vert au premier verdict (§ 4). Aucun autre rouge neuf dans ces 8 demi-morceaux.
+
+### Délégation, règle 18, point 1
+
+Banc seul, sans reprise, séries alternées (10, 30, 30, 80) :
+
+| Arbre | Rouges | Ligne 187 | Ligne 200 |
+|---|---|---|---|
+| assemblage | 8 sur 150 | 6 | 2 |
+| `origin/main` (`cbc838bf6`) | 4 sur 150 | 4 | 0 |
+
+- **Faits.** Rouge aussi sur `main`. L'écart entre 8 et 4 est de l'ordre du hasard à cette taille. La forme de la ligne 200 n'a paru que sur l'assemblage, deux fois sur 150 (et une au verdict).
+- **Lecture du code.** Ligne 200, le banc attend l'écriture en base, puis lit l'écran une seule fois ; `changerSelonTableCasHandler` (`js/grilles.js`) écrit, puis redessine. Le banc peut donc lire l'ancien dessin. `js/grilles.js` et `js/tables-cas-algo.js` sont identiques à ceux de `main`.
+- **Inférence.** Une course du banc, déjà possible sur `main`, pas un effet des lots. Aucun calcul « Par standards » en jeu.
+
+L'essai entre aux intermittentes (`_note20261222c`), fiche **#1365**. Banc non retouché. Le verdict repart de zéro : suite au § 6.
