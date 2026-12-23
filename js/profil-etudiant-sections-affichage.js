@@ -908,7 +908,7 @@ function genererSectionAccompagnement(da) {
                 ${surService ? '' : `<!-- Carte 3 : Modèle de la Réponse à l'intervention (RàI) (droite) -->
                 <div class="profil-carte">
                     <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-rai">Modèle de la Réponse à l'intervention (RàI)</h2>
-                    <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Suivi › Dépistage, où se règlent le dépistage et ses seuils">Régler le dépistage</button></p>
+                    <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Suivi › Dépistage, où se règlent la grille suivie et les seuils">Régler le dépistage</button></p>
                     <div class="profil-message-vide" style="margin: 20px 0;">
                         En attente de données
                     </div>
@@ -1063,7 +1063,7 @@ function genererSectionAccompagnement(da) {
             ${surService ? '' : `<!-- Carte RàI : positionnée à droite via order (26 mai PM2) -->
             <div class="profil-carte" style="order: 3">
                 <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-rai">Modèle de la Réponse à l'intervention (RàI)</h2>
-                <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Suivi › Dépistage, où se règlent le dépistage et ses seuils">Régler le dépistage</button></p>
+                <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Suivi › Dépistage, où se règlent la grille suivie et les seuils">Régler le dépistage</button></p>
 
                 <div class="badge-sys ${niveauRai.badgeClasse}">
                     ${niveauRai.label}

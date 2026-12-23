@@ -124,7 +124,6 @@
                     contenu: `
 <h4>A — Assiduité</h4>
 <p>L'indice A se calcule à partir des présences enregistrées dans le module Suivi → Saisie des présences. Une présence enregistrée pour une période compte ; une absence (justifiée ou non) ne compte pas.</p>
-<p>L'unité d'affichage peut être configurée dans Suivi › Dépistage : périodes (par défaut), heures, ou les deux.</p>
 <h4>C — Complétion</h4>
 <p>L'indice C se calcule à partir des productions attendues dans le trimestre. Une production est « complétée » dès qu'elle est remise, indépendamment de la note obtenue. Les productions à venir ne pénalisent pas C tant que leur date d'échéance n'est pas passée.</p>
 <p>Calcul : <code>C = productions remises / productions attendues échues</code></p>

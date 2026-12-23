@@ -51,7 +51,9 @@ Consigne : `plans de travail/CONSIGNE-2026-12-22-premiers-pas.md`, lot D (copié
 - `js/guides-pedagogiques.js` : 2 ; `js/parcours-lire-ta-classe.js` : 2 refus et la bulle ; `js/profil-etudiant-helpers.js` : 3 (les messages d'une grille de dépistage absente et l'infobulle de leur bouton, dont les textes du lot B de la 1.286) ; `js/profil-etudiant-sections-affichage.js` : 2 infobulles ; `js/grilles.js`, `js/interventions.js`, `js/preferences.js`, `js/codex.js` : 1 chacun ; `js/rapprochement-criteres-mesure.js` : 1 (message de console).
 - Les commentaires du code suivent aussi. Les Nouvelles publiées (`js/changelog-data.js`) ne sont pas touchées.
 
-### À valider par Grégoire
+### Validé par Grégoire le 23 déc. 2026 à 17 h 06 (Toronto)
+Les six points ci-dessous, d'un seul mot (« validé »). Les points 4 et 5 sont inscrits au code depuis : l'infobulle proposée remplace la forme mécanique, et la phrase du guide ACP est retirée.
+
 1. **Infobulle de l'onglet Labo** (`nav-labo`), où « observation » est retirée de l'énumération :
    « Analyser ta démarche et animer ta classe : animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal. »
 2. **Infobulle de l'onglet Suivi** (`nav-suivi`). Elle disait : « L'onglet « Suivi » regroupe le portrait du groupe : liste des individus, profil étudiant·e, interventions RàI et laboratoire d'analyse. » Proposé, en ne changeant que la fin :
@@ -71,7 +73,7 @@ Non touché, parce que c'est le lot A : la carte « Options configurables » dit
 
 ## Essais
 
-- **Vitest complet** : 15 415 essais verts sur 15 415 (1 129 fichiers), passe entière jouée sur le sommet de la branche. La passe d'avant avait 2 rouges, deux cliquets que mes deux fichiers neufs faisaient monter (découpes par `indexOf`, pauses fixes) ; corrigés dans ces fichiers (`tranche()`, attentes sur une condition). 29 essais de 21 sentinelles suivaient l'ancien chemin, l'ancien identifiant ou l'ordre des onglets : chemin, identifiant et listes mis à jour, chacun avec sa note « ↻ 1.288, lot D ». Trois cas ne sont pas de simples changements de chemin, je les nomme :
+- **Vitest complet** : 15 417 essais verts sur 15 417 (1 129 fichiers), passe entière jouée sur le sommet de la branche. La passe d'avant avait 2 rouges, deux cliquets que mes deux fichiers neufs faisaient monter (découpes par `indexOf`, pauses fixes) ; corrigés dans ces fichiers (`tranche()`, attentes sur une condition). 29 essais de 21 sentinelles suivaient l'ancien chemin, l'ancien identifiant ou l'ordre des onglets : chemin, identifiant et listes mis à jour, chacun avec sa note « ↻ 1.288, lot D ». Trois cas ne sont pas de simples changements de chemin, je les nomme :
   - `sentinelle-aide-2026-10-28-lot-4` : « `rencontres` ferme l'Aide du Suivi » devient « `rai-solo` la suit » (les deux cartes déplacées viennent après elle) ;
   - `vue-simple.test.js` : réempreinte des deux fichiers protégés (config `19c07bd2…`, navigation `589b040a…`), avec la note d'autorisation ;
   - `_helpers/titres-longs.js` : « Outils d'observation » n'est plus un titre long de Labo ; les textes validés avant le lot se relisent avec « Labo › Observation » lu « Suivi › Dépistage ».

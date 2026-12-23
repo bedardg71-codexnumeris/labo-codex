@@ -150,6 +150,21 @@ describe('#1381 · 5. les deux textes validés par Grégoire le 23 déc. 2026 à
     });
 });
 
+describe('#1381 · 5 bis. les points validés par Grégoire le 23 déc. 2026 à 17 h 06', () => {
+    const INFOBULLE = 'title="Ouvrir Suivi › Dépistage, où se règlent la grille suivie et les seuils"';
+    const combien = (source) => source.split(INFOBULLE).length - 1;
+
+    it('l\'infobulle des trois liens « Régler le dépistage » ne répète plus « dépistage »', () => {
+        expect(combien(html)).toBe(1);
+        expect(combien(lire('js', 'profil-etudiant-sections-affichage.js'))).toBe(2);
+        expect(html).not.toContain('où se règlent le dépistage et ses seuils');
+    });
+
+    it('le guide ACP ne promet plus un réglage de l\'unité d\'affichage, qui n\'existe pas', () => {
+        expect(lire('js', 'guides-pedagogiques.js')).not.toMatch(/unité d'affichage peut être configurée/);
+    });
+});
+
 describe('#1381 · 6. plus aucune mention de l\'ancien chemin, hors Nouvelles publiées et commentaires', () => {
     const fichiers = readdirSync(path.join(RACINE, 'js'), { recursive: true })
         .map(String).filter((f) => f.endsWith('.js') && path.basename(f) !== 'changelog-data.js');
