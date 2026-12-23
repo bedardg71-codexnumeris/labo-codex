@@ -2076,6 +2076,7 @@ function sauvegarderEvaluationModifiee() {
         _lireChampsDOMMod(maintenant),
         proprietesJetons // Préserver toutes les propriétés de jetons en dernier
     );
+    delete evaluations[indexEval].verrouAReprendre;   // #1064 — verrouillée : plus de verrou à reprendre
     // #1176 : le choix fait sur la copie, ou rien (elle suit la règle de sa pratique) — un choix ancien ne survit pas.
     _poserChoixCopieDeLEcran(evaluations[indexEval]);
     // Lot « Un mot pour ton étudiant·e » — le mot de cette copie, s'il lui appartient (masqué : la base garde le sien).
@@ -2346,6 +2347,18 @@ function _deverrouillerOriginaleExpres(evaluations, index) {
     notifications.succes(messageVerrouEvaluation(evaluation, false));
 }
 
+/** #1064 — au déverrouillage : la marque sur une originale remplacée, aucune sur une autre. Rend la marque d'avant. */
+function _marquerVerrouAReprendre(evaluation) {
+    const avant = evaluation.verrouAReprendre;
+    _poserMarqueVerrou(evaluation, evaluation.remplaceeParId ? true : undefined);
+    return avant;
+}
+
+function _poserMarqueVerrou(evaluation, marque) {
+    if (marque === undefined) delete evaluation.verrouAReprendre;
+    else evaluation.verrouAReprendre = marque;
+}
+
 /**
  * Le déverrouillage, noyau de la porte : `basculerVerrouillageEvaluationCourante` et le bouton de
  * la palette Annotation l'appellent, sans vérification (cf. la porte). Le formulaire, le cadenas
@@ -2361,6 +2374,8 @@ function _deverrouillerEvaluation(evaluations, index) {
         _direResultatSansGrille();
         return;
     }
+    // #1064 — une originale remplacée garde la marque de son verrou (pratique-registre.js) ; toute autre la perd.
+    const marqueAvant = _marquerVerrouAReprendre(evaluations[index]);
     evaluations[index].verrouillee = false;
     const estVerrouillee = false;
     const estCelleDuFormulaire = !!window.evaluationEnCours
@@ -2373,6 +2388,7 @@ function _deverrouillerEvaluation(evaluations, index) {
         geste: 'Déverrouillage de l\'évaluation'
     }) !== true) {
         evaluations[index].verrouillee = true;
+        _poserMarqueVerrou(evaluations[index], marqueAvant);
         return;
     }
 
