@@ -136,3 +136,23 @@
     .navigation-vue-ortho button { font-size: 13.5px; }
 }
 
+
+/* Navigateur trop ancien (23 déc. 2026) : un bandeau calme en haut de l'accueil, dans le flux de la page. Aucune
+   fonction CSS récente ici (ni color-mix, ni :has, ni imbrication) : il s'affiche justement là où elles manquent. */
+.bandeau-navigateur-ancien {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    margin: 0 0 16px 0; padding: 10px 16px;
+    background: #f4f1e6; color: #1f2a1c;
+    background: var(--surface-element, #f4f1e6); color: var(--texte-principal, #1f2a1c);
+    border-left: 4px solid #6b8f3a;
+    border-left: 4px solid var(--accent-primaire, #6b8f3a);
+    font-size: 0.9rem;
+}
+.bandeau-navigateur-ancien-texte { margin: 0 16px 0 0; flex: 1 1 320px; line-height: 1.45; }
+.bandeau-navigateur-ancien-fermer {
+    min-height: 44px; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; font-family: inherit;
+    background: transparent; color: inherit;
+    border: 1px solid #5c6658;
+    border: 1px solid var(--texte-secondaire, #5c6658);
+}
+.bandeau-navigateur-ancien-fermer:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
