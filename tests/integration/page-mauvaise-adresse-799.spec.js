@@ -12,8 +12,8 @@ import { construire } from '../../scripts/construire-publication.mjs';
 // Le banc construit la VRAIE publication (scripts/construire-publication.mjs) et la sert comme Netlify sert un
 // site statique : le fichier s'il existe, sinon `404.html` avec le statut 404. Il lit ce que le navigateur montre
 // à une adresse inconnue, à la racine et en profondeur.
-// Ce qu'il imite : la règle de Netlify (documentée, pas mesurée ici ; l'aperçu de la PR n'est pas joignable du
-// nuage). Ce qui reste à mesurer à la main : une adresse inconnue sur l'aperçu Netlify de la PR.
+// Ce qu'il imite : la règle de Netlify, mesurée le 23 déc. 2026 sur l'aperçu de la PR n° 227 (une adresse
+// inventée, simple ou profonde, rend le statut 404 avec cette page).
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
