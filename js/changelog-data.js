@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.287 (23 déc. 2026 : demandes n° 214 à 222, réunies à l'assemblage du 23 déc., Toronto)
-            // Titre et lignes proposés par le fil « Assembler la version 1.287.0 », validés par Grégoire le 23 déc. 2026 à 14 h 46 (Toronto).
+            // Titre et lignes proposés par le fil « Assembler la version 1.287.0 », validés par Grégoire le 23 déc. 2026 à 14 h 46 (Toronto) ; phrase de la Modélisation validée à 14 h 57.
             version: '1.287',
             couleur: 'vert',
             titre: 'Suivre un objectif d’une production à l’autre',
@@ -34,7 +34,7 @@
                 'Navigation&nbsp;: la page Animation est maintenant dans Labo et Modélisation en est un des quatre outils. La page Rythme est maintenant dans Évaluation.',
                 'Calendrier&nbsp;: dans un service d’aide, un carré vert marque les jours de rencontre. Toucher le jour ouvre tes rencontres.',
                 'Reprises&nbsp;: retirer une reprise rétablit la bonne note, même si tu avais ouvert l’évaluation d’origine par «&nbsp;Modifier l’évaluation&nbsp;». Si une évaluation d’origine est déjà marquée «&nbsp;Non verrouillée&nbsp;», verrouille-la de nouveau.',
-                'Corrections&nbsp;: un trait de Stylo déjà posé garde son épaisseur quand tu changes d’outil, à l’écran et dans l’export. Dans l’Exploration des pratiques, la phrase sur le minimum ne paraît que là où il retient la note.'
+                'Corrections&nbsp;: un trait de Stylo déjà posé garde son épaisseur quand tu changes d’outil, à l’écran et dans l’export. Dans la Modélisation, les annotations s’écrivent maintenant sur le document. Dans l’Exploration des pratiques, la phrase sur le minimum ne paraît que là où il retient la note.'
             ]
         },
         {
