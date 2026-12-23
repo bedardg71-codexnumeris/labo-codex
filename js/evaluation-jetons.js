@@ -817,6 +817,11 @@ function _codexRefuse(options) {
  *   (la fonction repart du début, tout relu, sans redemander)
  * @returns {Promise<boolean>} Succès ou échec
  */
+/** #1064 — l'originale restaurée reprend le verrou qu'elle avait avant d'être ouverte pour correction (pratique-registre.js). */
+function _reprendreVerrouOriginale(originale) {
+    if (typeof window.reprendreVerrouOriginale === 'function') window.reprendreVerrouOriginale(originale);
+}
+
 async function retirerJetonReprise(evaluationId, options) {
     const codexPropose = !!(options && options.codexPropose);
 
@@ -872,6 +877,7 @@ async function retirerJetonReprise(evaluationId, options) {
         // bas rendait `undefined` et le fichier de la reprise restait actif.
         const idRepriseLiee = evaluationReprise.remplaceeParId;
 
+        _reprendreVerrouOriginale(evaluationReprise);   // #1064 (ici, `evaluationReprise` EST l'originale)
         delete evaluationReprise.remplaceeParId;
         delete evaluationReprise.dateRemplacement;
         delete evaluationReprise.archivee;
@@ -929,6 +935,7 @@ async function retirerJetonReprise(evaluationId, options) {
         }
 
         // Retirer les flags de l'originale
+        _reprendreVerrouOriginale(evaluationOriginale);   // #1064 — son verrou d'avant correction revient
         delete evaluationOriginale.remplaceeParId;
         delete evaluationOriginale.dateRemplacement;
         delete evaluationOriginale.archivee;

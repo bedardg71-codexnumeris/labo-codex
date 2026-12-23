@@ -2399,6 +2399,7 @@ function restaurerOriginaleSiReprise(evaluations, evaluationId) {
     // la garde #360.
     const originale = trouverOriginaleRemplaceePar(evaluations, evaluationId);
     if (!originale) return false;
+    if (typeof window.reprendreVerrouOriginale === 'function') window.reprendreVerrouOriginale(originale);   // #1064 — ouverte pour correction puis quittée : son verrou revient
     delete originale.remplaceeParId;
     delete originale.dateRemplacement;
     delete originale.archivee;
@@ -2565,7 +2566,9 @@ function modifierEvaluationRemplacee(evaluationId) {
     window.armerDeverrouillageExpres(evaluation);
     window._snapshotAvantModifRemplacee.ouverture = true;
 
-    // Déverrouiller temporairement
+    // Déverrouiller temporairement. #1064 : celle qui était verrouillée garde la marque de son verrou — quittée sans
+    // « Verrouiller », elle compte comme avant, et le retrait de sa reprise le lui rend (pratique-registre.js).
+    if (evaluation.verrouillee !== false) evaluation.verrouAReprendre = true;
     evaluation.verrouillee = false;
     sauvegarderDonneesSelonMode('evaluationsSauvegardees', evaluations);
 

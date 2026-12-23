@@ -1690,11 +1690,40 @@ function evaluationEntreDansLaNote(evaluation, evaluations) {
     return _copieCompteParElleMeme(evaluation);
 }
 
+/* #1064 (23 déc. 2026) — LE VERROU D'UNE ORIGINALE REMPLACÉE QU'ON CORRIGE.
+   « Modifier l'évaluation » (Liste) et « Déverrouiller » (formulaire) écrivent `verrouillee: false` sur l'originale
+   pour qu'on la corrige ; « Verrouiller » le rend. Quitter sans verrouiller laissait l'originale déverrouillée pour
+   de bon : la reprise retirée ensuite, elle était restaurée en brouillon et sortait de la note (95 au lieu de 68
+   au banc) ; et tant que la reprise attendait d'être réévaluée, la production ne comptait plus du tout.
+   Le déverrouillage pose donc `verrouAReprendre` sur l'originale qui était verrouillée. Tant qu'elle le porte et
+   qu'elle est remplacée, elle compte comme avant d'être ouverte (ce n'est pas un brouillon) ; le retrait de la
+   reprise lui rend son verrou (`reprendreVerrouOriginale`) ; « Verrouiller » l'efface. Une originale qui n'était
+   pas verrouillée avant ne le porte pas : elle reste le brouillon qu'elle était.
+   STOCK : une originale déjà laissée déverrouillée avant ce correctif n'a pas la marque ; rien ne la distingue
+   d'un brouillon, elle reste « Non verrouillée » au retrait de sa reprise, à reverrouiller à la main. */
+
+/** L'évaluation est-elle un brouillon (non verrouillée) ? Pas l'originale remplacée dont le verrou est à reprendre. */
+function evaluationEstBrouillon(evaluation) {
+    if (!evaluation || evaluation.verrouillee !== false) return false;
+    return !(evaluation.verrouAReprendre === true && evaluation.remplaceeParId);
+}
+
+/**
+ * Au retrait de sa reprise : l'originale reprend le verrou qu'elle avait avant d'être ouverte pour correction.
+ * Mutation en place ; l'appelant écrit. @returns {boolean} vrai si le verrou a été rendu
+ */
+function reprendreVerrouOriginale(evaluation) {
+    if (!evaluation || evaluation.verrouAReprendre !== true) return false;
+    delete evaluation.verrouAReprendre;
+    evaluation.verrouillee = true;
+    return true;
+}
+
 /** Tout ce qui décide qu'une copie compte, sauf son remplacement. */
 function _copieCompteParElleMeme(evaluation) {
     if (evaluationTravailEnCours(evaluation)) return false;   // statut incomplet (25 oct. 2026) : verrouillée ou non
     if (evaluation.noteFinale === null || evaluation.noteFinale === undefined) return false;
-    if (evaluation.verrouillee === false) return false;
+    if (evaluationEstBrouillon(evaluation)) return false;
     if (evaluation.ponderationCouverte === 0) return false;
     return true;
 }
@@ -2037,7 +2066,7 @@ function resultatBinaireCompte(evaluation, evaluations) {
     if (resultatAcceptableSansGrille(evaluation) === null) return false;
     if (evaluation.remplaceeParId && originaleEstRemplacee(evaluation, evaluations)) return false;
     if (evaluationTravailEnCours(evaluation)) return false;
-    if (evaluation.verrouillee === false) return false;
+    if (evaluationEstBrouillon(evaluation)) return false;
     return evaluation.ponderationCouverte !== 0;
 }
 
@@ -2136,7 +2165,7 @@ function lireCopiesRecues(fichiers) {
  * @returns {boolean}
  */
 function evaluationCorrigeLaReception(evaluation, evaluations) {
-    if (!evaluation || evaluation.verrouillee === false) return false;
+    if (!evaluation || evaluationEstBrouillon(evaluation)) return false;
     if (evaluation.remplaceeParId && originaleEstRemplacee(evaluation, evaluations)) return false;
     return evaluationNonRecevable(evaluation) || evaluationNonRemise(evaluation);
 }
@@ -2199,6 +2228,7 @@ window.affichageNoteDeLaPratique = affichageNoteDeLaPratique;   // #1346 : la fi
 window.echelleLueDeLaPratique = echelleLueDeLaPratique;   // #579 : les lecteurs de `pratique-<id>` lisent ici
 // #706 — la règle unique de ce qui entre dans la note du cours, et son compte
 window.evaluationEntreDansLaNote = evaluationEntreDansLaNote;
+window.reprendreVerrouOriginale = reprendreVerrouOriginale;   // #1064 — les trois retraits d'une reprise
 window.originaleEstRemplacee = originaleEstRemplacee;   // E4 (28 oct. 2026) — pour les récits qui nomment les remplacées
 window.compterEvaluationsEcarteesDeLaNote = compterEvaluationsEcarteesDeLaNote;
 // Lot A (16 sept. 2026) — la règle unique de ce qui est « non remis » (deux chaînes, un lecteur)
