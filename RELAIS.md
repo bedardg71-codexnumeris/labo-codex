@@ -7,6 +7,20 @@
 
 ---
 
+## 23 DÉC. 2026, 6 H 10 (Claude Code, nuage) : **1.285.0 SUR `main` ET EN LIGNE (DEMANDES 203 À 210)** — verdict WebKit complet du Mac VERT sur `278d304d1`
+
+Mandat : `plans de travail/MANDAT-2026-12-22-assemblage-1.285.0.md` (Grégoire, 22 déc., 14 h 45 : « oui aux trois. lance l'assemblage, vert feu pour la mise en ligne »). **Aucun travail en avance : `assemblage/1.285.0-2026-12-22` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-22-assemblage-1.285.0.md`.
+
+- **Contenu** : écran « Captation » retiré, carte « Listes » de retour (203) ; ouverture d'un codex sous Firefox (204) ; phrase des anciens tampons dans le PDF (205) ; « Par standards », règle cible par cible, cibles jumelées, relevé par cible en PDF et .zip (206) ; #1362, description de chaque niveau d'une échelle (207) ; deux textes du PDF de rétroaction, #1082 (208) ; note provisoire au profil (209) ; skills Pratique et Grille, version 3 (210).
+- **Bancs** : Vitest 15 201 / 15 201. Verdict : 2 352 essais, 2 308 verts, 23 au second essai (dont 21 absents de la base, pas tous remesurés sur `main`), 21 rouges tous connus, 0 neuf, 68 sautés.
+- **Délégation (règle 18, point 1)** : #1364 et #1365 entrent aux intermittents, rouges aussi sur `main` à des taux comparables. Causes non cherchées.
+- **En ligne** : Netlify `6b2bac14e82054435093634e`, production, `commit_ref` `fa9562568`, version 1.285.0 (build 1222-1512).
+- **Demande 209** : empilée sur la 206, GitHub la dit fermée sans fusion ; son sommet `bc613938f` est bien dans `main`.
+- **Méthode** : balayage large joué par GitHub (WebKit Linux, `tests.yml` lancé sur la branche) et comparé à `main` ; le Mac n'a joué que le balayage court et le verdict. Un redémarrage du Mac porte environ un verdict complet, pas deux.
+- **Reste** : essais à la main de Grégoire (PDF du relevé, .zip dans Safari, iPad, vrai Firefox).
+
+---
+
 ## 22 DÉC. 2026, 14 H 06 (Claude Code) : **1.284.0 SUR `main` ET EN LIGNE (DEMANDES 194 À 201)** — verdict WebKit complet du Mac VERT sur `f354c6471`
 
 Mandat : `plans de travail/MANDAT-2026-12-22-assemblage-1.284.0.md` (Grégoire, cartes du fil d'assemblage : 7 h 58, « Oui, si le verdict est vert » ; 8 h 55, correctif du démarrage « Oui, dans la 1.284.0 »). **Aucun travail en avance : `assemblage/1.284.0-2026-12-22` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-22-assemblage-1.284.0.md`.
