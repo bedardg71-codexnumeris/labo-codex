@@ -267,7 +267,7 @@ describe('C — l\'export recherche, format 1.5 : une colonne par tampon (Q4)', 
 
     it('le format 1.5 : `tracesApprentissage` ajouté, `profilsRLO` retiré, les deux dits dans `meta`', async () => {
         const { fichier } = await exporter([{ id: 'cat_obs', nom: 'Mes gestes' }]);
-        expect(fichier.meta.version_format).toBe('1.6');   // ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : hors_copie[].par_critere, ajout additif
+        expect(fichier.meta.version_format).toBe('1.7');   // ↻ 1.7 = #1074, 1.286 (22 déc. 2026) : evaluations[].diagnostique, ajout additif · ↻ 1.6 = lot B des traces, 1.277 (15 déc. 2026) : hors_copie[].par_critere, ajout additif
         expect(fichier.meta.champs_ajoutes).toContain('tracesApprentissage');
         expect(fichier.meta.champs_retires).toContain('profilsRLO');
         expect(fichier.meta.notes_format.join('\n')).toContain('tracesApprentissage le remplace');
@@ -312,7 +312,7 @@ describe('C — l\'export recherche, format 1.5 : une colonne par tampon (Q4)', 
 
     it('B-EX · format 1.6 : `hors_copie[].par_critere` porte la clé et le nom du critère, les tampons par origine et le NOMBRE de notes', async () => {
         const { fichier, texte, table } = await exporter([{ id: 'cat_obs', nom: 'Mes gestes' }], OBSERVATIONS);
-        expect(fichier.meta.version_format).toBe('1.6');
+        expect(fichier.meta.version_format).toBe('1.7');   // ↻ 1.7 = #1074, 1.286 (22 déc. 2026) : evaluations[].diagnostique, ajout additif
         expect(fichier.meta.champs_ajoutes).toContain('tracesApprentissage.hors_copie[].par_critere');
         expect(fichier.meta.notes_format.join('\n')).toContain('Le texte des notes ne part jamais');
         const hors = fichier.tracesApprentissage.hors_copie;

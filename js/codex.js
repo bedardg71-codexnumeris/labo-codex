@@ -721,6 +721,9 @@ async function genererCodex(options = {}) {
             listesDeFichiers: LISTES_DE_FICHIERS.slice()   // #1014
         }
     };
+    // #1020 (22 déc. 2026) : le codex à part porte, en plus de son nom à lui, le nom habituel du
+    // codex. Champ additif : sa présence dit « codex à part », et l'ouverture reprend ce nom.
+    _inscrireNomHabituel(manifeste, options.nomHabituel);
 
     zip.file(NOM_MANIFESTE, JSON.stringify(manifeste, null, 2));
     // Lot G (#988) : la taille se voit AVANT (aperçu). Les travaux (PDF, images) se
@@ -1249,7 +1252,10 @@ async function chargerCodex(fichierZip) {
     _majProgression(98, 'Finalisation…');
     const maintenant = new Date().toISOString();
     _etat.actif = true;
-    _etat.nom = manifeste.nom;
+    // #1020 : rouvrir un codex à part reprend le nom habituel. Sans cela, le nom « … avant-suppression »
+    // restait, et les mises à jour suivantes s'écrivaient sous ce nom.
+    const nomHabituel = _nomHabituelDuCodexAPart(manifeste);
+    _etat.nom = _nomAdopteALOuverture(manifeste, nomHabituel);
     _etat.derniereSauvegarde = maintenant;
     _etat.modificationsDepuis = null;
     _etat.manifeste = manifeste;
@@ -1276,7 +1282,7 @@ async function chargerCodex(fichierZip) {
     await new Promise(function(r) { setTimeout(r, 800); });
     _masquerProgression();
 
-    return { manifeste, stats };
+    return { manifeste, stats, nomHabituel: nomHabituel };
 
     } catch (erreur) {
         _masquerProgression();
@@ -2345,6 +2351,24 @@ function _planifierPurgeEspace(donnees, clesStockage, blobIdsStockage, idsDuDemo
     // (modelisation.js:276 et :290). Les omettre revenait a recenser des
     // blobs VIVANTS en « orphelins » : un enseignant qui suivait la console
     // apres ouverture d'un codex detruisait sa corbeille restaurable.
+    var idsReferences = _idsReferencesParLesListes(donnees);
+    var blobsOrphelins = (blobIdsStockage || []).filter(function(id) {
+        return !idsReferences[id] && !(idsDuDemoInstalle && idsDuDemoInstalle[id]);
+    });
+
+    return { clesOrphelines: clesOrphelines, blobsOrphelins: blobsOrphelins };
+}
+
+/**
+ * Les ids de fichier que désigne une liste de `donnees` (LISTES_DE_FICHIERS, tous trimestres et
+ * démo confondus). Fonction pure, extraite de `_planifierPurgeEspace` le 22 déc. 2026 (#1077) :
+ * la purge à l'ouverture d'un codex, la suppression d'un trimestre et la recherche des fichiers
+ * restés (js/fichiers-restes.js) lisent la même règle. Elle est large exprès (toute clé dont le
+ * nom CONTIENT celui d'une liste, sauvegardes de migration comprises) : un id de trop ici est
+ * un fichier gardé, jamais un fichier perdu.
+ * @returns {Object<string, boolean>}
+ */
+function _idsReferencesParLesListes(donnees) {
     var idsReferences = {};
     Object.keys(donnees || {}).forEach(function(c) {
         var referenceDesBlobs = LISTES_DE_FICHIERS.some(function(motif) {
@@ -2355,11 +2379,12 @@ function _planifierPurgeEspace(donnees, clesStockage, blobIdsStockage, idsDuDemo
         if (!Array.isArray(liste)) return;
         liste.forEach(function(f) { if (f && f.id) idsReferences[f.id] = true; });
     });
-    var blobsOrphelins = (blobIdsStockage || []).filter(function(id) {
-        return !idsReferences[id] && !(idsDuDemoInstalle && idsDuDemoInstalle[id]);
-    });
+    return idsReferences;
+}
 
-    return { clesOrphelines: clesOrphelines, blobsOrphelins: blobsOrphelins };
+/** #1077 — une clé dont le nom contient celui d'une liste de fichiers (la règle large ci-dessus). */
+function _cleReferenceDesFichiers(nomCle) {
+    return typeof nomCle === 'string' && LISTES_DE_FICHIERS.some(function(motif) { return nomCle.indexOf(motif) !== -1; });
 }
 
 /**
@@ -3892,6 +3917,10 @@ async function _ouvrirLeFichierChoisi(fichier, poignee) {
         // rechargement, qui reste à l'écran tant qu'on n'a pas répondu (#1012,
         // remarque de Grégoire à la porte : « Le message ne reste pas longtemps »).
         var bilan = null;
+        // #1020 : un codex à part rouvert. Son fichier n'est JAMAIS tenu : la mise à jour suivante
+        // demandera où écrire, et ne réécrira pas le fichier mis à part.
+        var avisAPart = resultat.nomHabituel ? construireAvisCodexAPartRouvert(resultat.manifeste, resultat.nomHabituel) : '';
+        if (resultat.nomHabituel) poignee = null;
         if (resultat.stats.incomplet) {
             // Le fichier choisi n'est PAS adopté : « Mettre à jour le codex » réécrirait
             // EN PLACE, sans les copies qui manquent, le seul fichier qui les portait
@@ -3900,7 +3929,7 @@ async function _ouvrirLeFichierChoisi(fichier, poignee) {
         } else {
             if (poignee) _fileHandle = poignee;
             notifications.succes(
-                'Codex ouvert : ' + resultat.manifeste.nom,
+                'Codex ouvert : ' + (resultat.nomHabituel || resultat.manifeste.nom),
                 resultat.stats.nbCles + ' clés, ' + resultat.stats.nbBlobs + ' fichiers'
             );
         }
@@ -3917,7 +3946,7 @@ async function _ouvrirLeFichierChoisi(fichier, poignee) {
         // c'est la seule copie hors de l'application — l'ancien conseil de le
         // supprimer (piste 5 du plan #334) est retiré. En cas d'import
         // incomplet, le bilan conseille de rouvrir le même codex.
-        if (await _proposerLaSuiteDeLOuverture(fichier, bilan)) {
+        if (await _proposerLaSuiteDeLOuverture(fichier, bilan, avisAPart)) {
             // #795 : ne pas se saborder si le serveur ne répond plus — les
             // données viennent d'être écrites, l'écran doit le dire.
             await window.rechargerSiLeServeurRepond();
@@ -3948,10 +3977,12 @@ function _selecteurLaisseUneCopie() {
  * fermer l'onglet ; seul son bouton la ferme (et recharge : les données sont écrites, l'écran ne
  * doit pas rester sur celles d'avant). Un toucher à côté ou Échap ne font rien.
  */
-async function _proposerLaSuiteDeLOuverture(fichier, bilan) {
+async function _proposerLaSuiteDeLOuverture(fichier, bilan, avisAPart) {
     var taille = window.TailleFichier.dire(fichier.size);
+    var enTete = avisAPart ? avisAPart + '\n\n' : '';   // #1020 : dit avant tout le reste, dans la fenêtre qui reste à l'écran
     if (!bilan && _selecteurLaisseUneCopie()) {
         var invite = construireInviteFermerOnglet(fichier.name, taille);
+        invite.message = enTete + invite.message;
         // `boutonSeul` : un toucher à côté fermait la fenêtre et rechargeait, soit le contraire de
         // ce qu'elle demande (vécu par Grégoire sur l'iPad le 18 déc. 2026, 17 h 50).
         await uiDialogues.informer({ titre: invite.titre, message: invite.message, texteConfirmer: invite.texteConfirmer, preformate: true, boutonSeul: true });
@@ -3964,7 +3995,7 @@ async function _proposerLaSuiteDeLOuverture(fichier, bilan) {
           'l\'application. Recharger la page pour appliquer les données ?';
     return uiDialogues.confirmerAction({
         titre: bilan ? bilan.titre : 'Recharger la page',
-        message: msgReload,
+        message: enTete + msgReload,
         texteConfirmer: 'Recharger',
         preformate: true
     });
@@ -4306,11 +4337,56 @@ async function _mettreAJourLeCodex(forcerDialogue) {
    =============================== */
 
 /** Le nom du codex à part : le nom habituel, suivi de « avant-suppression » (la date suit, `_genererNomFichier`). */
+var SUFFIXE_CODEX_A_PART = ' avant-suppression';
+
+/**
+ * #1020 — le nom habituel que porte un codex à part, ou null si ce codex n'en est pas un.
+ * Depuis la 1.286, le manifeste le dit (`nomHabituel`) ; pour un fichier d'avant, le suffixe exact
+ * en fin de nom. Fonction pure.
+ * @param {{nom?: string, nomHabituel?: string}} manifeste
+ * @returns {string|null}
+ */
+function _nomHabituelDuCodexAPart(manifeste) {
+    if (!manifeste) return null;
+    if (typeof manifeste.nomHabituel === 'string' && manifeste.nomHabituel.trim()) return manifeste.nomHabituel.trim();
+    var nom = typeof manifeste.nom === 'string' ? manifeste.nom : '';
+    if (nom.length > SUFFIXE_CODEX_A_PART.length && nom.slice(-SUFFIXE_CODEX_A_PART.length) === SUFFIXE_CODEX_A_PART) {
+        return nom.slice(0, -SUFFIXE_CODEX_A_PART.length);
+    }
+    return null;
+}
+
+/** #1020 — le manifeste d'un codex à part porte le nom habituel ; celui d'un codex ordinaire, rien. */
+function _inscrireNomHabituel(manifeste, nomHabituel) {
+    if (nomHabituel) manifeste.nomHabituel = nomHabituel;
+}
+
+/** #1020 — le nom que l'application adopte à l'ouverture : le nom habituel d'un codex à part, sinon celui du manifeste. */
+function _nomAdopteALOuverture(manifeste, nomHabituel) {
+    return nomHabituel || manifeste.nom;
+}
+
+/**
+ * #1020 — l'avis d'un codex à part rouvert. Mots proposés le 22 déc. 2026, à valider. Fonction pure
+ * (la date en lettres vient de `window.dateEnLettres`).
+ */
+function construireAvisCodexAPartRouvert(manifeste, nomHabituel) {
+    var d = manifeste && manifeste.dateDerniereModification ? new Date(manifeste.dateDerniereModification) : null;
+    var quand = (d && !isNaN(d.getTime()) && typeof window.dateEnLettres === 'function')
+        ? window.dateEnLettres(d, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    return 'Ton espace est revenu à son état ' + (quand ? 'du ' + quand : 'd\'avant la suppression') + '. ' +
+        'Tes prochaines mises à jour s\'écriront dans « ' + nomHabituel + ' » ; le fichier mis à part reste intact.';
+}
+
 /** L'aperçu du codex à part : il n'écrit pas dans le codex tenu, mais un autre fichier (Grégoire, 24 oct. 2026, 9 h 01). */
 const MOTS_APERCU_CODEX_A_PART = { titre: 'Écrire le codex à part', texteConfirmer: 'Écrire' };
 
+function _nomHabituelDuCodex() {
+    return _etat.nom || _genererNomCodex();
+}
+
 function _nomDuCodexAPart() {
-    return (_etat.nom || _genererNomCodex()) + ' avant-suppression';
+    return _nomHabituelDuCodex() + SUFFIXE_CODEX_A_PART;
 }
 
 /**
@@ -4341,7 +4417,7 @@ async function ecrireCodexAPartAvantSuppression(premierePhrase) {
     var avertissement = _avertissementDesCopies();
     var resultat;
     try {
-        resultat = await genererCodex({ suivreTentative: true, confirmerCopiesManquantes: avertissement.confirmer, nom: _nomDuCodexAPart(), motsApercu: MOTS_APERCU_CODEX_A_PART });
+        resultat = await genererCodex({ suivreTentative: true, confirmerCopiesManquantes: avertissement.confirmer, nom: _nomDuCodexAPart(), nomHabituel: _nomHabituelDuCodex(), motsApercu: MOTS_APERCU_CODEX_A_PART });
     } catch (e) {
         console.error('[Codex] Codex à part non préparé :', e);
         _finirTentative('échec de la préparation du fichier', e);
@@ -4440,6 +4516,10 @@ var PROPOSITIONS_AVANT_SUPPRESSION = {
     // #1075, point 4 (22 oct. 2026) : « Remplacer l'existant » au doublon d'une copie importée. L'ancienne
     // va à la corbeille, qui l'efface pour de bon après 30 jours. Mots proposés, à Grégoire avant la release.
     copieRemplacee:        { premiere: 'Remplacer ce fichier envoie l\'ancien à la corbeille, qui l\'efface pour de bon après 30 jours.', pronom: 'le', infinitif: 'remplacer' },
+    // #1077 (22 déc. 2026) : les fichiers restés d'un trimestre supprimé. Aucune liste ne les désigne, donc
+    // aucun codex ne les emporte : la fenêtre le dit à la place de « pourra te les rendre ». Mots à valider.
+    fichiersRestes:        { premiere: 'Retirer ces fichiers les efface pour de bon.', pronom: 'les', infinitif: 'retirer',
+                             suite: 'Ton codex ne les contient pas, même à jour : le mettre à jour protège le reste de tes données, pas ces fichiers.' },
     seance:                { premiere: 'Réinitialiser cette séance efface pour de bon ses présences et ses notes.', pronom: 'les' },
     registreLongitudinal:  { premiere: 'Retirer cet·te étudiant·e du registre efface pour de bon sa copie et ses résultats ultérieurs.', pronom: 'les' },
     resultatsBilan:        { premiere: 'Supprimer ces résultats les efface pour de bon.', pronom: 'les' },
@@ -4469,6 +4549,7 @@ var PROPOSITIONS_AVANT_SUPPRESSION = {
 function messageDeLaProposition(geste) {
     var v = Object.prototype.hasOwnProperty.call(PROPOSITIONS_AVANT_SUPPRESSION, geste) ? PROPOSITIONS_AVANT_SUPPRESSION[geste] : null;
     if (!v) return null;
+    if (v.suite) return v.premiere + ' ' + v.suite;   // #1077 : un geste que le codex ne rattrape pas le dit
     return v.premiere + ' Ton codex à jour pourra te ' + v.pronom + ' rendre, jusqu\'à ta mise à jour suivante.';
 }
 
@@ -5392,6 +5473,14 @@ window.Codex = {
     _fenetreVersionPlusRecente: _fenetreVersionPlusRecente,
     _nomsPourLaGarde: _nomsPourLaGarde,
     _planifierPurgeEspace: _planifierPurgeEspace,
+    _nomHabituelDuCodexAPart: _nomHabituelDuCodexAPart,   // #1020
+    construireAvisCodexAPartRouvert: construireAvisCodexAPartRouvert,
+    // #1077 — la règle des fichiers désignés, partagée avec trimestres.js et fichiers-restes.js
+    LISTES_DE_FICHIERS: LISTES_DE_FICHIERS.slice(),
+    LISTES_DU_DEMO: LISTES_DU_DEMO.slice(),
+    idsReferencesParLesListes: _idsReferencesParLesListes,
+    cleReferenceDesFichiers: _cleReferenceDesFichiers,
+    idsDuDemo: _idsDuDemo,
     _executerPurgeEspace: _executerPurgeEspace,
     // #614 — la fusion est une voie d'entrée de blobs vers le store `fichiers`
     // au même titre que `chargerCodex` : elle doit être testable directement.

@@ -159,7 +159,9 @@
                 resolve(valeur);
             }
             function surEchap(e) {
-                if (e.key === 'Escape') fermer(false);
+                // #1258 : Échap ne ferme que la fenêtre du dessus. L'aide ouverte par le « i » de cet aperçu
+                // passe avant (son écouteur est posé au chargement) et marque la touche : on la lui laisse.
+                if (e.key === 'Escape' && !e.defaultPrevented) fermer(false);
             }
 
             btnAnnuler.addEventListener('click', function () { fermer(false); });

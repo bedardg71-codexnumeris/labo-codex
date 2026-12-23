@@ -99,6 +99,9 @@ const PORTES = [
     { g: 'Corriger le DA', f: 'js/trimestre-v2-etudiants.js', sig: 'async function corrigerDAEtudiantV2(', cle: "'corrigerDA'", question: "const mesure = window.CorrectionDA.passeABlanc(ancien, '');", efface: 'await window.CorrectionDA.corriger(ancien, nouveau' },
     // #1233 (5 nov. 2026) : réparer une copie dont une page a perdu son image ; le fichier est remplacé.
     // Aucune question ne suit : le premier pas relit la fiche après l'attente.
+    // #1077 (22 déc. 2026) : les fichiers restés d'un trimestre supprimé. Le codex est proposé, et sa fenêtre
+    // dit qu'il ne les contient pas (`suite` du registre) ; la confirmation suit, le retrait recalcule la liste.
+    { g: 'Fichiers restés (Maintenance)', f: 'js/fichiers-restes.js', sig: 'async function retirerFichiersRestes(', cle: "'fichiersRestes'", question: 'var mots = MOTS.confirmation(_montres.length);', efface: 'await retirer(_montres)' },
     { g: 'Réparer une copie (image perdue)', f: 'js/travaux-ui.js', sig: 'async function reparerImagePerdue(', cle: "'reparationImage'", question: 'const fichier = travauxStockage.obtenirFichierParId(id);', efface: 'await travauxStockage.stockerBlob(id, repare,' }
 ];
 

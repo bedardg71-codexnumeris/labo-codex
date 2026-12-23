@@ -9726,6 +9726,21 @@
                                 <pre id="resultatCopiesLiees" class="diagnostic-copies-liees-resultat u-hide" aria-live="polite"></pre>
                             </div>
 
+                            <!-- #1077 (22 déc. 2026) : les fichiers qu'un trimestre supprimé a laissés avant la 1.286 (js/fichiers-restes.js).
+                                 La recherche ne modifie rien ; le retrait est un second geste, confirmé. -->
+                            <div id="section-fichiers-restes" class="u-mt-20">
+                                <h4 class="u-mb-10 u-texte-bleu">Fichiers restés d'un trimestre supprimé</h4>
+                                <p class="text-muted u-mb-15">
+                                    Avant la version 1.286, supprimer un trimestre laissait les fichiers de ses productions dans ce navigateur.
+                                    Cette vérification les cherche. Elle ne retire rien.
+                                </p>
+                                <div class="diagnostic-copies-liees-actions">
+                                    <button class="btn btn-secondaire" data-action="chercherFichiersRestes">Chercher ces fichiers</button>
+                                    <button id="btnRetirerFichiersRestes" class="btn btn-supprimer u-hide" data-action="retirerFichiersRestes">Retirer ces fichiers…</button>
+                                </div>
+                                <p id="resultatFichiersRestes" class="u-mt-10 u-hide" aria-live="polite"></p>
+                            </div>
+
                             <!-- Gestion avancée des ressources -->
                             <div id="section-gestion-ressources" class="u-mt-20">
                                 <h4 class="u-mb-10" data-tooltip="donnees-gestion-ressources">Gestion avancée des ressources</h4>
@@ -11356,7 +11371,7 @@
 
                             <p>Ton codex est un fichier <code>.zip</code> qui rassemble tes données (étudiant·es, présences, évaluations, configuration) et les fichiers des travaux. Ce que tu fais s'enregistre dans l'application, sur cet appareil&nbsp;; le fichier, lui, ne change qu'à «&nbsp;Mettre à jour le codex&nbsp;». Le menu dit où il en est&nbsp;: «&nbsp;Ton codex est à jour&nbsp;» ou «&nbsp;Ton codex n'a pas tes derniers changements&nbsp;».</p>
 
-                            <p><strong>Mettre à jour.</strong> «&nbsp;Mettre à jour le codex&nbsp;» ouvre d'abord une fenêtre d'aperçu du même nom, où tu confirmes par «&nbsp;Mettre à jour&nbsp;» ou annules&nbsp;; son titre porte une infobulle qui dit quoi y vérifier. Chrome et Edge réécrivent ensuite le même fichier&nbsp;; Safari et l'iPad en téléchargent un nouveau.</p>
+                            <p><strong>Mettre à jour.</strong> «&nbsp;Mettre à jour le codex&nbsp;» ouvre d'abord une fenêtre d'aperçu du même nom, où tu confirmes par «&nbsp;Mettre à jour&nbsp;» ou annules&nbsp;; son titre porte une infobulle qui dit quoi y vérifier. Selon le navigateur, le même fichier est réécrit ou un nouveau est enregistré&nbsp;; sur une tablette, la feuille de partage s'ouvre pour choisir où le ranger.</p>
 
                             <p><strong>Le reste du menu.</strong></p>
                             <ul>
@@ -11369,7 +11384,7 @@
 
                             <p><strong>Archiver un trimestre entier.</strong> Un trimestre clos s'archive par la bibliothèque des trimestres&nbsp;: Cadre › Trimestre, accordéon Trimestre, «&nbsp;Consulter la bibliothèque&nbsp;», repli «&nbsp;Clos (n)&nbsp;», ⋮ › «&nbsp;Archiver le trimestre…&nbsp;» (voir «&nbsp;Qu'est-ce que clore un trimestre ?&nbsp;»).</p>
 
-                            <p><strong>Avant une suppression.</strong> Avant d'effacer quelque chose pour de bon (une grille, une échelle, une cartouche, un cours, un critère déjà évalué…), l'application te propose de mettre ton codex à jour s'il ne l'est pas&nbsp;: «&nbsp;Mettre à jour, puis supprimer&nbsp;», «&nbsp;Supprimer sans mettre à jour&nbsp;» ou «&nbsp;Annuler&nbsp;». Supprimer un trimestre, un groupe-cours ou des étudiant·es, ou tout réinitialiser, commence plutôt par «&nbsp;Écrire le codex à part&nbsp;»&nbsp;: un autre fichier, sous un autre nom, que tes prochaines mises à jour ne touchent pas. Si tu annules, rien n'est supprimé. Pour un trimestre, tu dois en plus retaper son nom, et le trimestre actif ne se supprime pas. Un cours qui porte encore des données ne se supprime pas&nbsp;: l'application te dit ce qui s'y rattache.</p>
+                            <p><strong>Avant une suppression.</strong> Avant d'effacer quelque chose pour de bon (une grille, une échelle, une cartouche, un cours, un critère déjà évalué…), l'application te propose de mettre ton codex à jour s'il ne l'est pas&nbsp;: «&nbsp;Mettre à jour, puis supprimer&nbsp;», «&nbsp;Supprimer sans mettre à jour&nbsp;» ou «&nbsp;Annuler&nbsp;». Supprimer un trimestre, un groupe-cours ou des étudiant·es, ou tout réinitialiser, commence plutôt par «&nbsp;Écrire le codex à part&nbsp;»&nbsp;: un autre fichier, sous un autre nom, que tes prochaines mises à jour ne touchent pas. Si tu le rouvres un jour, tes mises à jour suivantes reprennent le nom habituel de ton codex. Si tu annules, rien n'est supprimé. Pour un trimestre, tu dois en plus retaper son nom, et le trimestre actif ne se supprime pas&nbsp;; les fichiers de ses productions partent avec lui. Un cours qui porte encore des données ne se supprime pas&nbsp;: l'application te dit ce qui s'y rattache.</p>
                         </div>
                     </div>
 
@@ -12021,6 +12036,7 @@
     <script src="js/comptes-erreurs-stock.js?v=20261220b"></script> <!-- #1142 (23 oct.) : ComptesErreurs.verifier() à la console — mesurer, et réparer sur accord, les comptes d'erreurs qu'une autre copie a écrits -->
     <script src="js/rapprochement-criteres-mesure.js?v=20261217b"></script> <!-- #1322 (14 déc.) : RapprochementCriteres.verifier() à la console — ce qui changerait sans le rapprochement des noms de critère par le début, en lecture seule -->
     <script src="js/diagnostic-copies-liees.js?v=20261122c"></script> <!-- #1298 (19 nov.) : Réglages › Données › Maintenance, « Copies liées à leur source » — lecture seule ; outil d'un stock, à retirer après la réparation -->
+    <script src="js/fichiers-restes.js?v=20261222a"></script> <!-- #1077 (22 déc.) : Réglages › Données › Maintenance, « Fichiers restés d’un trimestre supprimé » ; les fichiers propres à un trimestre partent avec lui -->
     <script src="js/cartouches-decalees.js?v=20261120a"></script> <!-- Assemblage de la release (19 nov.) : une grille parente par la copie (inspireDe.sourceId, idOriginal) ne reçoit pas la cartouche, listée ambiguë · #1144 (23 oct.) : CartouchesDecalees.verifier() à la console — mesurer, et rattacher sur accord, les cartouches rangées sous une grille avec les critères d’une autre -->
     <script src="js/evaluation-retroaction.js?v=20261217b"></script> <!-- 1.276, lot B (15 déc.) : le pli des options suit aussi le bouton de l’en-tête, « Un mot » se rouvre s’il est écrit · Jetons séparés (7 déc.) : le délai et la reprise ont chacun leur nombre · #1204 (27 nov.) : la phrase du bilan d’un critère tombé à 0 sort aussi pour une copie du mode des codes · La palette Rétroaction compacte (1er nov.) · Beta 99.48 : session B 2e sous-module (10 fonctions Rétroaction) -->
     <script src="js/evaluation-sauvegarde.js?v=20261222b"></script> <!-- Jetons séparés (7 déc.) : le délai et la reprise ont chacun leur nombre · La barre d’outils compacte, partie A (1er nov.) · Beta 99.48 : session B 3e sous-module (12 fonctions Sauvegarde + jetons + badges + statuts) ; #563 la case « Reprise ciblée » ne ment plus -->

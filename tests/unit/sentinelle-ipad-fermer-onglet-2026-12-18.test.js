@@ -42,7 +42,7 @@ describe('iPad — fermer l\'onglet après l\'ouverture d\'un codex', () => {
 
     it('l\'ouverture d\'un fichier passe par la suite commune, plus par sa propre fenêtre', () => {
         const ouverture = corpsDe('_ouvrirLeFichierChoisi');
-        expect(ouverture).toContain('await _proposerLaSuiteDeLOuverture(fichier, bilan)');
+        expect(ouverture).toContain('await _proposerLaSuiteDeLOuverture(fichier, bilan, avisAPart)');   // #1020 (22 déc. 2026) : l'avis d'un codex à part rouvert, dit dans la même fenêtre
         expect(ouverture).not.toContain('Recharger la page');
     });
 
