@@ -1114,7 +1114,8 @@ async function chargerCodex(fichierZip) {
                 var pattern = new RegExp('^' + DOSSIER_TRAVAUX + '/' + _echapperRegex(f.id) + '\\.');
                 var entries = zip.file(pattern);
                 if (entries && entries.length > 0) {
-                    var blobData = await entries[0].async('blob');
+                    // #1236 : le type vient des octets (JSZip rend un Blob sans type).
+                    var blobData = await _avecLeTypeDeSesOctets(await entries[0].async('blob'));
                     // Verifier les magic bytes : un codex compromis peut contenir
                     // un blob malveillant deguise en image/PDF. Sans ce check,
                     // chargerCodex stocke n'importe quel contenu dans le blob
@@ -1274,6 +1275,7 @@ async function chargerCodex(fichierZip) {
         blobsRefusesMagic: blobsRefusesMagic,
         blobsAbsentsDuZip: blobsAbsentsDuZip,
         incomplet: ouvertureIncomplete,
+        lectureParTranches: !!validation._parTranches,
         dureeMs: duree
     };
 
@@ -1529,7 +1531,9 @@ function evaluerPrevolStockage(tailleDecompressee, tailleZip, estimation) {
 /**
  * Vérifie si un fichier est un Codex valide.
  * @param {File|Blob} fichierZip
- * @returns {Promise<{valide: boolean, erreurs: string[], _zip?: JSZip, _manifeste?: Object}>}
+ * @returns {Promise<{valide: boolean, erreurs: string[], _zip?: Object, _manifeste?: Object,
+ *   _parTranches?: boolean}>} `_zip` : une instance JSZip, ou l'objet de même forme de la
+ *   lecture par tranches (#992)
  */
 async function validerCodex(fichierZip) {
     const erreurs = [];
@@ -1539,24 +1543,13 @@ async function validerCodex(fichierZip) {
         return { valide: false, erreurs: ['Fichier vide'] };
     }
 
-    // 2. Charger le ZIP
-    let zip;
-    try {
-        const buffer = await _lireCommeArrayBuffer(fichierZip);
-        zip = await JSZip.loadAsync(buffer);
-    } catch (e) {
-        return { valide: false, erreurs: ['Fichier ZIP invalide : ' + e.message] };
+    // 2. Ouvrir le ZIP et passer ses gardes (#992 : par tranches quand le fichier s'y prête)
+    const ouvert = await _ouvrirLeZip(fichierZip);
+    if (ouvert.erreur) {
+        return { valide: false, erreurs: [ouvert.erreur] };
     }
-
-    // 2b. Validation sécurité ZIP (taille décompressée + path traversal)
-    var tailleDecompressee = 0;
-    if (typeof validerZipSecurite === 'function') {
-        var securite = validerZipSecurite(zip);
-        if (!securite.valide) {
-            return { valide: false, erreurs: [securite.erreur] };
-        }
-        tailleDecompressee = securite.tailleDecompressee || 0;
-    }
+    const zip = ouvert.zip;
+    const tailleDecompressee = ouvert.tailleDecompressee;
 
     // 3. Vérifier la présence du manifeste (accepte aussi l'ancien nom)
     var entreeManifeste = zip.file(NOM_MANIFESTE) || zip.file(NOM_MANIFESTE_ANCIEN);
@@ -1610,8 +1603,243 @@ async function validerCodex(fichierZip) {
         erreurs,
         _zip: zip,
         _manifeste: manifeste,
-        _tailleDecompressee: tailleDecompressee
+        _tailleDecompressee: tailleDecompressee,
+        _parTranches: ouvert.parTranches
     };
+}
+
+/* ===============================
+   LECTURE PAR TRANCHES (#992, 1.295)
+   ===============================
+   Jusqu'à la 1.294, tout lecteur d'un codex chargeait le fichier ENTIER en mémoire (FileReader,
+   puis JSZip), et `validerZipSecurite` refusait plus de 2 Go : un codex s'écrivait jusqu'à 4 Go
+   (`FichierSortant.assemblerZip`) mais ne se rouvrait plus passé 2 Go.
+
+   Depuis le lot J0, les productions sont rangées dans le ZIP sans compression : la tranche du
+   fichier EST la production. On lit donc le répertoire central
+   (`ReserveVerifier.lireRepertoireZip`), les textes un à la fois, puis chaque production dans sa
+   tranche, une seule en mémoire à la fois. La borne devient celle du format (4 Go, sans ZIP64).
+
+   L'objet rendu a la forme que les lecteurs lisent d'une instance JSZip (`files`, `forEach`,
+   `file(nom | RegExp)`, `async('string' | 'blob')`). L'ouverture, la comparaison, la fusion et
+   `lireManifeste` passent tous par `_ouvrirLeZip`.
+
+   Gardent la lecture entière ET la borne de 2 Go : un vieux codex aux productions compressées,
+   un ZIP64, un navigateur sans `DecompressionStream`, un fichier dont le répertoire ne se lit
+   pas par tranches (JSZip dit alors pourquoi, avec ses mots d'avant).
+*/
+
+/** Au-delà, un fichier n'est jamais lu en entier : la borne d'avant, celle de `validerZipSecurite`. */
+var LIMITE_LECTURE_ENTIERE_OCTETS = 2 * 1024 * 1024 * 1024;
+
+/**
+ * Ouvre le ZIP d'un codex et passe ses gardes, par tranches quand le fichier s'y prête.
+ * @param {File|Blob} fichierZip
+ * @returns {Promise<{zip?: Object, tailleDecompressee?: number, parTranches?: boolean,
+ *   erreur?: string, illisible?: boolean}>} `erreur` : le fichier est refusé ; `illisible` :
+ *   ce n'est pas un ZIP lisible (les autres refus viennent des gardes).
+ */
+async function _ouvrirLeZip(fichierZip) {
+    var tranches = await _zipParTranches(fichierZip);
+    if (tranches) {
+        if (tranches.erreur) return { erreur: tranches.erreur };
+        return { zip: tranches.zip, tailleDecompressee: tranches.tailleDecompressee, parTranches: true };
+    }
+
+    // Lecture entière. Un fichier de plus de 2 Go n'y entre pas : le lire coûterait sa taille en
+    // mémoire avant d'être refusé par la même borne.
+    if (fichierZip.size > LIMITE_LECTURE_ENTIERE_OCTETS) {
+        return {
+            erreur: 'ZIP trop volumineux une fois décompressé (' +
+                window.TailleFichier.dire(fichierZip.size, { decimales: 1 }) + '). Limite : ' +
+                window.TailleFichier.dire(LIMITE_LECTURE_ENTIERE_OCTETS, { decimales: 0 }) + '.'
+        };
+    }
+    var zip;
+    try {
+        var buffer = await _lireCommeArrayBuffer(fichierZip);
+        zip = await JSZip.loadAsync(buffer);
+    } catch (e) {
+        return { erreur: 'Fichier ZIP invalide : ' + e.message, illisible: true };
+    }
+    // Validation sécurité ZIP (taille décompressée + path traversal)
+    var tailleDecompressee = 0;
+    if (typeof validerZipSecurite === 'function') {
+        var securite = validerZipSecurite(zip);
+        if (!securite.valide) return { erreur: securite.erreur };
+        tailleDecompressee = securite.tailleDecompressee || 0;
+    }
+    return { zip: zip, tailleDecompressee: tailleDecompressee, parTranches: false };
+}
+
+var TYPE_PAR_TETE = { '%PDF': 'application/pdf', '\x89PNG': 'image/png' };
+/** Les marques HEIF que `validerMagicBytes` accepte (un MP4 ou un MOV a aussi « ftyp » : rien). */
+var TYPE_PAR_MARQUE = {
+    avif: 'image/avif', heic: 'image/heic', heix: 'image/heic', heim: 'image/heic', heis: 'image/heic',
+    hevc: 'image/heic', hevx: 'image/heic', mif1: 'image/heif', msf1: 'image/heif'
+};
+
+/**
+ * Le type d'une production d'après ses OCTETS, jamais d'après son nom (#1236) : les mêmes
+ * signatures que `travauxImport.validerMagicBytes`. '' : rien de reconnu.
+ * @param {Uint8Array} o - les 16 premiers octets au moins
+ * @returns {string}
+ */
+function _typeDesOctets(o) {
+    if (!o || o.length < 4) return '';
+    var tete = String.fromCharCode(o[0], o[1], o[2], o[3]);
+    if (TYPE_PAR_TETE[tete]) return TYPE_PAR_TETE[tete];
+    if (o[0] === 0xFF && o[1] === 0xD8 && o[2] === 0xFF) return 'image/jpeg';
+    if (o.length < 12) return '';
+    var marque = String.fromCharCode(o[8], o[9], o[10], o[11]);
+    if (tete === 'RIFF') return marque === 'WEBP' ? 'image/webp' : '';
+    return String.fromCharCode(o[4], o[5], o[6], o[7]) === 'ftyp' ? (TYPE_PAR_MARQUE[marque] || '') : '';
+}
+
+/**
+ * #1236 : la production telle qu'elle sera rangée, avec le type de ses octets. JSZip rend un
+ * Blob sans type ; la lecture par tranches le pose elle-même, et la production revient ici telle quelle.
+ * @param {Blob} blob
+ * @returns {Promise<Blob>}
+ */
+async function _avecLeTypeDeSesOctets(blob) {
+    if (!(blob instanceof Blob)) return blob;
+    var type = _typeDesOctets(new Uint8Array(await blob.slice(0, 16).arrayBuffer()));
+    return blob.type === type ? blob : new Blob([blob], { type: type });
+}
+
+/**
+ * Les gardes d'un ZIP lu par tranches (#992). Les chemins suspects sont déjà refusés par
+ * `lireRepertoireZip` (mêmes règles que `validerZipSecurite`). Ici, les tailles : ce que le
+ * répertoire déclare ne peut ni sortir du fichier, ni le dépasser, ni mentir sur une production.
+ * @returns {string|null} le motif du refus, ou null
+ */
+function _refusDesTailles(entrees, tailleFichier) {
+    var total = 0;
+    for (var i = 0; i < entrees.length; i++) {
+        var e = entrees[i];
+        if (e.dir) continue;
+        if (e.methode === 0 && e.tailleComp !== e.tailleReelle) return 'tailles incohérentes (' + e.nom + ')';
+        if (e.offset + 30 + e.tailleComp > tailleFichier) return 'entrée hors du fichier (' + e.nom + ')';
+        total += e.tailleComp;
+    }
+    return total > tailleFichier ? 'le contenu déclaré dépasse la taille du fichier' : null;
+}
+
+/** Le lecteur de répertoire, s'il sait tout ce que la lecture par tranches lui demande. */
+function _lecteurParTranches() {
+    var lecteur = window.ReserveVerifier;
+    var complet = lecteur && typeof lecteur.lireRepertoireZip === 'function' &&
+        typeof lecteur.blobDeLEntree === 'function' && typeof lecteur.lireTexteDeLEntree === 'function';
+    return complet ? lecteur : null;
+}
+
+/**
+ * Ce que le répertoire déclare : les textes compressés (pour le plafond de ce qu'ils gonflent)
+ * et la taille de tout le contenu. null : une entrée ne se lit pas par tranches.
+ * @returns {{textes: Object, tailleDecompressee: number}|null}
+ */
+function _declareParLeRepertoire(entrees) {
+    var sansGonflage = typeof DecompressionStream !== 'function';
+    var prefixeProductions = DOSSIER_TRAVAUX + '/';
+    var textes = {};
+    var tailleDecompressee = 0;
+    for (var i = 0; i < entrees.length; i++) {
+        var e = entrees[i];
+        if (e.dir) continue;
+        tailleDecompressee += e.tailleReelle;
+        if (e.methode === 0) continue;
+        // Méthode inconnue ; production compressée (vieux codex) ; texte compressé sans de quoi le gonfler.
+        if (e.methode !== 8 || sansGonflage || e.nom.indexOf(prefixeProductions) === 0) return null;
+        textes[e.nom] = { dir: false, _data: { uncompressedSize: e.tailleReelle } };
+    }
+    return { textes: textes, tailleDecompressee: tailleDecompressee };
+}
+
+/** Une entrée, sous la forme qu'en rend JSZip : `async('string')` pour un texte, `async('blob')` pour une production. */
+function _entreeParTranches(lecteur, fichier, e) {
+    var texte = null;
+    async function lireLeTexte() {
+        if (texte === null) {
+            texte = await lecteur.lireTexteDeLEntree(fichier, e);
+            if (texte === null) throw new Error('entrée tronquée (' + e.nom + ')');
+        }
+        return texte;
+    }
+    async function lireLaProduction() {
+        if (e.methode !== 0) throw new Error('entrée compressée (' + e.nom + ')');
+        var tranche = await lecteur.blobDeLEntree(fichier, e);
+        if (!tranche) throw new Error('entrée tronquée (' + e.nom + ')');
+        // ⛔ NE JAMAIS RENDRE LA TRANCHE TELLE QUELLE. Mesuré le 18 déc. 2026 dans Safari (Mac) :
+        // une tranche adossée au fichier choisi, rangée en IndexedDB, fait écrire par WebKit le
+        // fichier ENTIER pour chaque production (290 fichiers de 896 Mo, 242 Go). Recopiée en
+        // mémoire, elle ne pèse que ses octets (reproduit : 8 tranches de 2 Mo → 8 fichiers de
+        // 2 Mo). Une seule production est en mémoire à la fois.
+        // Sentinelle : codex-par-tranches-2026-12-23.test.js.
+        var tampon = await tranche.arrayBuffer();
+        return new Blob([tampon], { type: _typeDesOctets(new Uint8Array(tampon, 0, Math.min(16, tampon.byteLength))) });
+    }
+    return {
+        name: e.nom,
+        dir: e.dir,
+        _data: { uncompressedSize: e.tailleReelle, compressedSize: e.tailleComp },
+        async: function(type) {
+            if (type === 'string') return lireLeTexte();
+            if (type === 'blob') return lireLaProduction();
+            return Promise.reject(new Error('lecture non prévue par tranches : ' + type));
+        }
+    };
+}
+
+/**
+ * @param {File|Blob} fichier
+ * @returns {Promise<{zip: Object, tailleDecompressee: number}|{erreur: string}|null>}
+ *   null : ce fichier garde la lecture entière (lecteur absent, répertoire illisible par
+ *   tranches, ZIP64, production compressée d'un vieux codex, texte compressé sans
+ *   DecompressionStream) ; `erreur` : lisible par tranches, mais refusé par une garde.
+ */
+async function _zipParTranches(fichier) {
+    var lecteur = _lecteurParTranches();
+    if (!lecteur || !fichier || typeof fichier.slice !== 'function') return null;
+
+    var entrees;
+    try {
+        entrees = await lecteur.lireRepertoireZip(fichier);
+    } catch (e) {
+        // Pas un ZIP, ZIP64, nom suspect : la lecture entière le dit avec ses mots d'avant.
+        return null;
+    }
+    var declare = _declareParLeRepertoire(entrees);
+    if (!declare) return null;
+
+    var refus = _refusDesTailles(entrees, fichier.size);
+    if (refus) return { erreur: 'Fichier ZIP invalide : ' + refus };
+    // Les textes compressés gardent le plafond d'avant sur ce qu'ils gonflent (2 Go en tout, par
+    // `validerZipSecurite` ; 1 Go chacun, par le lecteur). Les productions, rangées telles
+    // quelles, ne gonflent pas : leur somme est bornée par la taille du fichier.
+    if (typeof validerZipSecurite === 'function') {
+        var securite = validerZipSecurite({ files: declare.textes });
+        if (!securite.valide) return { erreur: securite.erreur };
+    }
+
+    var files = {};
+    entrees.forEach(function(e) { files[e.nom] = _entreeParTranches(lecteur, fichier, e); });
+    var zip = {
+        files: files,
+        forEach: function(surChaque) {
+            Object.keys(files).forEach(function(nom) { surChaque(nom, files[nom]); });
+        },
+        file: function(nomOuMotif) {
+            if (nomOuMotif instanceof RegExp) {
+                return Object.keys(files).filter(function(nom) {
+                    return !files[nom].dir && nomOuMotif.test(nom);
+                }).map(function(nom) { return files[nom]; });
+            }
+            var entree = files[nomOuMotif];
+            return entree && !entree.dir ? entree : null;
+        }
+    };
+    return { zip: zip, tailleDecompressee: declare.tailleDecompressee };
 }
 
 /**
@@ -1620,17 +1848,15 @@ async function validerCodex(fichierZip) {
  * @returns {Promise<Object>} Le manifeste
  */
 async function lireManifeste(fichierZip) {
-    const buffer = await _lireCommeArrayBuffer(fichierZip);
-    const zip = await JSZip.loadAsync(buffer);
     // Validation securite : verifier la taille decompressee et les chemins
     // (path traversal). API publique, doit etre defendue meme si le caller
     // est interne -- le ZIP vient toujours d'un fichier externe.
-    if (typeof validerZipSecurite === 'function') {
-        var securite = validerZipSecurite(zip);
-        if (!securite.valide) {
-            throw new Error('ZIP refuse : ' + securite.erreur);
-        }
+    // #992 : par tranches quand le fichier s'y prête, comme l'ouverture.
+    const ouvert = await _ouvrirLeZip(fichierZip);
+    if (ouvert.erreur) {
+        throw new Error(ouvert.illisible ? ouvert.erreur : 'ZIP refuse : ' + ouvert.erreur);
     }
+    const zip = ouvert.zip;
     var entree = zip.file(NOM_MANIFESTE) || zip.file(NOM_MANIFESTE_ANCIEN);
     if (!entree) {
         throw new Error('Ce fichier ne contient pas de manifeste de codex.');
@@ -3686,7 +3912,8 @@ async function _fusionnerTravaux(zipExterne, donneesExternes, cheminsAImporter, 
             var etudiantDA = meta ? meta.etudiantDA : '';
             var productionId = meta ? meta.productionId : '';
 
-            await travauxStockage.stockerBlob(idFichier, blobData, etudiantDA, productionId);
+            // #1236 : rangée avec le type de ses octets (JSZip rend un Blob sans type).
+            await travauxStockage.stockerBlob(idFichier, await _avecLeTypeDeSesOctets(blobData), etudiantDA, productionId);
             delete manquants[idFichier];
             importes++;
         } catch (e) {
