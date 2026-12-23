@@ -737,6 +737,8 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
             moyenne: moyennePortfolio,
             ponderation: ponderationPortfolio,
             ponderationNormalisee: normaliser(ponderationPortfolio),
+            // #333 (23 déc. 2026) : le bilan d'une page dit « ton portfolio » ou « tes productions retenues », comme le récit.
+            avecArtefacts: avecArtefacts,
             artefactsRetenus: artefactsRetenus.map(e => _artefactRetenuVu(e, noteRetenue, _blocDeLaCopie(e))),
             plafonnement: plafonnement,
             // 29 nov. 2026 — les deux blocs tels que le calcul unique les a additionnés (le PDF de l'élève les lit).

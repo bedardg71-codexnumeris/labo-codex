@@ -456,11 +456,13 @@
             if (geste.dataset.rc === 'fermer') _fermer();
             else if (geste.dataset.rc === 'telecharger') _telechargerUn(overlay);
             else if (geste.dataset.rc === 'telecharger-groupe') _telechargerGroupe(overlay);
+            // Le bilan d'une page (#333, 23 déc. 2026) ouvre la même fenêtre avec ses propres gestes (`etat.gestes`).
+            else if (_ouverte && _ouverte.gestes && typeof _ouverte.gestes[geste.dataset.rc] === 'function') _ouverte.gestes[geste.dataset.rc](overlay);
         });
         document.body.appendChild(overlay);
         document.addEventListener('keydown', _surTouche, true);
         _ouverte = Object.assign({ overlay, retour: document.activeElement }, etat);
-        const premier = overlay.querySelector('textarea, button');
+        const premier = overlay.querySelector('textarea, select, button');
         if (premier) premier.focus();
         return overlay;
     }
@@ -573,5 +575,7 @@
     }
 
     window.ReleveCibles = { MOTS, ETATS, nomDuNiveau, nomDeLaCible, codesDeLExemple, construire, texteDeLaLigne, versHTML, versPDF,
-        lire, relevesDuGroupe, ouvrir, ouvrirGroupe, fermer: _fermer };
+        lire, relevesDuGroupe, ouvrir, ouvrirGroupe, fermer: _fermer,
+        // #333 (23 déc. 2026) : le bilan d'une page passe par le même chemin (fenêtre, avis du mode anonymisé, nom de fichier).
+        ouvrirFenetre: _ouvrirFenetre, dire: _dire, avisAnonymeHTML: _avisAnonymeHTML, nomDeFichier: _nomDeFichier, pdfDisponible: _pdfDisponible };
 })();
