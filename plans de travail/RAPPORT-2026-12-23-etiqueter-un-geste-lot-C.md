@@ -20,6 +20,8 @@ Le modèle d'« Évaluer une première production » (parcours-evaluer.js) n'est
 
 ## Textes à valider par Grégoire
 
+> **VALIDÉ par Grégoire le 23 déc. 2026, 17 h 05 (Toronto)** : C1, C2, C3 et les suppositions S1 à S7, présentés en un seul lot dans le fil (« c’est bon »). Rien à changer au code.
+
 Validés le 14 nov., repris mot pour mot : « La première section est faite », « L'application ne devine rien : sur ta propre grille, chaque partie recevra son étiquette de ta main. », « Continue avec la seconde section, si tu veux t'exercer encore », « Ou touche « Voir la suite de l'exemple » : elle est déjà préparée », le bouton « Voir la suite de l'exemple », le lien « Comment étiqueter ? ».
 
 Neufs, **à valider** :
