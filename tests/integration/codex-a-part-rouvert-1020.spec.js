@@ -24,6 +24,13 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 const NOM = 'Codex du banc 1020';
 const CLE_GROUPE = 'a2031_groupeEtudiants';
 
+// L'activation du toucher expire après environ 5 s (#988) : sur une machine chargée, la préparation du codex
+// la dépasse, et « Ton codex est prêt » attend un clic que ce banc ne fait pas. Elle est épinglée « active »,
+// comme dans codex-temoin-dit-vrai-lot-f ; cette fenêtre a ses propres bancs.
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { isActive: true } }));
+});
+
 async function demarrer(page) {
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
