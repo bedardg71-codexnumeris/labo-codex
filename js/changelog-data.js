@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.287 (23 déc. 2026 : demandes n° 214 à 222, réunies à l'assemblage du 23 déc., Toronto)
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.287.0 », à valider par Grégoire.
+            version: '1.287',
+            couleur: 'vert',
+            titre: 'Suivre un objectif d’une production à l’autre',
+            items: [
+                'Grilles&nbsp;: sous chaque critère, «&nbsp;Évalue l’objectif&nbsp;» le relie à un objectif de ta carte d’alignement ou de ton devis. Deux critères aux noms différents sont alors suivis ensemble dans les forces, les défis et le dépistage. Aucune note ne change.',
+                'Interventions&nbsp;: le bilan compare maintenant, avant et après, les critères et les objectifs ciblés, l’assiduité, la complétion et l’écart avec le reste du groupe.',
+                'Annoter&nbsp;: le trait du Stylo est plus net et lissé et le point du «&nbsp;i&nbsp;» est gardé. Tes anciens traits gardent leur dessin.',
+                'Annoter&nbsp;: les lettres écrites de suite au Stylo forment un mot. Avec l’outil Sélection, toucher une lettre prend tout le mot.',
+                'Navigation&nbsp;: la page Animation est maintenant dans Labo et Modélisation en est un des quatre outils. La page Rythme est maintenant dans Évaluation.',
+                'Calendrier&nbsp;: dans un service d’aide, un carré vert marque les jours de rencontre. Toucher le jour ouvre tes rencontres.',
+                'Reprises&nbsp;: retirer une reprise rétablit la bonne note, même si tu avais ouvert l’évaluation d’origine par «&nbsp;Modifier l’évaluation&nbsp;». Si une évaluation d’origine est déjà marquée «&nbsp;Non verrouillée&nbsp;», verrouille-la de nouveau.',
+                'Corrections&nbsp;: un trait de Stylo déjà posé garde son épaisseur quand tu changes d’outil, à l’écran et dans l’export. Dans l’Exploration des pratiques, la phrase sur le minimum ne paraît que là où il retient la note.'
+            ]
+        },
+        {
             // 1.286 (23 déc. 2026 : demandes n° 212 et 213, réunies à l'assemblage du 23 déc., Toronto)
             // Titre et lignes proposés par le fil « Assembler la version 1.286.0 », validés par Grégoire le 23 déc. 2026 à 7 h 40 (Toronto), ligne 3 retouchée.
             version: '1.286',
