@@ -40,6 +40,15 @@
  * liste des cours des élèves, que le service définit), `episode.trimestreId` et `episode.coursEleveId` (le cours de
  * l'élève ce trimestre-là), `intervention.besoinsIds` (les processus du service auxquels elle répond ; les deux types).
  *
+ * CORRIGER UN DOSSIER (1.290, lot A, 23 déc. 2026 ; décision de Grégoire, 22 déc. 2026, 21 h 53). Une séance se CORRIGE sur
+ * place (`corrigerSeance` : l'ancien texte n'est pas gardé ; `modifieeLe` dit quand) et ses observations et ses relevés,
+ * qui portent sa date, la suivent. Une séance se RETIRE (`retrait: { horodatage }`) : elle reste au dossier, barrée, et se
+ * REPREND. Retirée, elle ne compte plus, ni ses observations, ni ses relevés (rien n'en est réécrit). TOUT CE QUI COMPTE
+ * DES SÉANCES PASSE PAR UN SEUL LECTEUR : `seancesActives` (et `seancesActivesDeLEpisode`). Le besoin d'une intervention
+ * se corrige (`corrigerBesoinIntervention`) ; un processus jamais employé se retire (`retirerProcessus`). Le mode
+ * anonymisé filtre les textes libres À L'AFFICHAGE (`masqueDesNoms`), jamais dans le stock. Champs neufs FACULTATIFS,
+ * version inchangée (2), comme le lot 4 et le centre d'aide.
+ *
  * AUCUNE NOTE : ce module ne calcule ni ne lit aucune note. Il lit le DERNIER niveau inscrit
  * (`NoteCibles.retenirParCible`, règle « recent »).
  *
@@ -145,7 +154,17 @@
         // Rencontre ponctuelle (14 déc. 2026), PROPOSÉS : R20 à R22 (plans de travail/TEXTES-2026-12-14-centre-d-aide-complet.md)
         RENCONTRE_INTROUVABLE: 'Cette rencontre est introuvable.',                                                             // R20
         RENCONTRE_DEJA_ANNULEE: 'Cette rencontre est déjà annulée.',                                                           // R21
-        COURS_ELEVE_INCONNU: 'Ce cours n\'est plus dans la liste du service. Recharge la page.'                                 // R22
+        COURS_ELEVE_INCONNU: 'Ce cours n\'est plus dans la liste du service. Recharge la page.',                                // R22
+        // Corriger un dossier (1.290, lot A, 23 déc. 2026), PROPOSÉS : A1 à A8 (plans de travail/TEXTES-2026-12-23-dossiers-d-aide-lot-a.md)
+        SEANCE_RETIREE: 'Cette séance est retirée : reprends-la d\'abord.',                                                    // A1
+        SEANCE_DEJA_RETIREE: 'Cette séance est déjà retirée.',                                                                 // A2
+        SEANCE_PAS_RETIREE: 'Cette séance n\'est pas retirée.',                                                                // A3
+        SEANCE_AVANT_EPISODE: (date) => `Cette séance appartient à un épisode de service commencé le ${date} : choisis cette date ou une date plus tardive.`,   // A4
+        SEANCE_APRES_EPISODE: (date) => `Cette séance appartient à un épisode de service fermé le ${date} : choisis cette date ou une date plus ancienne.`,     // A5
+        EPISODE_EN_LECTURE: 'Cet épisode de service est fermé : rouvre-le pour y corriger quelque chose.',                      // A6
+        PROCESSUS_INTROUVABLE: 'Ce processus est introuvable.',                                                                // A7
+        PROCESSUS_EMPLOYE: (u) => `Ce processus sert déjà (${[u.observations === 1 ? '1 observation' : `${u.observations} observations`,
+            u.interventions === 1 ? '1 intervention' : `${u.interventions} interventions`].join(', ')}) : il ne peut pas être retiré.`   // A8
     });
 
     /* ------------------------------------------------------------------ Petits outils */
@@ -401,6 +420,31 @@
         return rendu;
     }
 
+    /** Une séance RETIRÉE (1.290, lot A) : elle reste au dossier, barrée, et ne compte plus. */
+    function seanceRetiree(seance) {
+        return !!(seance && seance.retrait);
+    }
+
+    /**
+     * LE SEUL LECTEUR DES SÉANCES QUI COMPTENT (1.290, lot A) : les séances d'un épisode, sans les retirées. Tout compte,
+     * toute dernière date, tout agenda, tout bilan passe par lui ou par `seancesActives`.
+     */
+    function seancesActivesDeLEpisode(episode) {
+        return ((episode && episode.seances) || []).filter(x => x && x.id && !seanceRetiree(x));
+    }
+
+    /** Les séances d'un dossier qui comptent, chacune avec son épisode : [{ seance, episode }]. Sans les retirées. */
+    function seancesActives(dossier) {
+        return seancesDuDossier(dossier).filter(x => !seanceRetiree(x.seance));
+    }
+
+    /** Les identités des séances retirées d'un service, tous dossiers confondus. */
+    function seancesRetireesDe(service) {
+        const ids = new Set();
+        ((service && service.dossiers) || []).forEach(d => seancesDuDossier(d).forEach(x => { if (seanceRetiree(x.seance)) ids.add(x.seance.id); }));
+        return ids;
+    }
+
     /** L'épisode qui contient une séance, ou null. */
     function episodeDeLaSeance(dossier, seanceId) {
         const x = seancesDuDossier(dossier).find(y => y.seance.id === seanceId);
@@ -416,9 +460,9 @@
         return rendu;
     }
 
-    /** La date de la dernière séance d'un épisode (AAAA-MM-JJ), ou '' s'il n'en a pas. */
+    /** La date de la dernière séance QUI COMPTE d'un épisode (AAAA-MM-JJ), ou '' s'il n'en a pas. Une séance retirée ne retient pas une fermeture. */
     function derniereSeanceDe(episode) {
-        return ((episode && episode.seances) || []).filter(Boolean).map(x => String(x.date || '')).sort().pop() || '';
+        return seancesActivesDeLEpisode(episode).map(x => String(x.date || '')).sort().pop() || '';
     }
 
     /* ------------------------------------------------------------------ Centre d'aide : l'épisode calé sur le trimestre (lot C, fonctions pures) */
@@ -657,6 +701,79 @@
         };
     }
 
+    /* ------------------------------------------------------------------ Corriger un dossier (1.290, lot A, fonctions pures) */
+
+    /**
+     * Les refus d'une séance CORRIGÉE : ceux de l'inscription (`motifsRefusSeance`), et, SI LA DATE CHANGE, une date hors
+     * de son épisode (avant son début, après sa fin). Une séance ne change pas d'épisode (supposition SA1). Une date
+     * inchangée n'est jamais refusée : une séance d'avant, inscrite hors des bornes, garde la sienne.
+     */
+    function motifsRefusCorrectionSeance(episode, seance, saisie, dateEnMots) {
+        const refus = motifsRefusSeance(saisie);
+        if (refus.length) return refus;
+        const date = String(saisie.date);
+        if (date === String(seance.date || '')) return [];
+        const mots = (d) => (typeof dateEnMots === 'function' ? dateEnMots(d) : d);
+        if (date < String(episode.debut || '')) return [MOTIFS.SEANCE_AVANT_EPISODE(mots(episode.debut))];
+        if (episode.fin && date > String(episode.fin)) return [MOTIFS.SEANCE_APRES_EPISODE(mots(episode.fin))];
+        return [];
+    }
+
+    /** Les refus d'un besoin corrigé sur une intervention : ni processus rattaché, ni texte (la règle de l'ajout). */
+    function motifsRefusBesoin(saisie) {
+        const q = saisie || {};
+        return (texte(q.besoin, LONGUEUR_BESOIN) === '' && !besoinsSaisis(q).length) ? [MOTIFS.INTERVENTION_SANS_BESOIN] : [];
+    }
+
+    /**
+     * L'EMPLOI D'UN PROCESSUS dans un service : ses observations (annulées ou non, d'une séance retirée ou non : une
+     * trace reste une trace), les interventions qui y répondent (`besoinsIds`) et les rencontres ponctuelles qui le nomment.
+     * @returns {{observations:number, interventions:number, total:number}} `interventions` compte aussi les rencontres ponctuelles
+     */
+    function usageDuProcessus(service, processusId) {
+        const id = String(processusId);
+        const observations = ((service && service.observations) || []).filter(o => o && o.type === 'inscription' && String(o.cibleId) === id).length;
+        let interventions = 0;
+        ((service && service.dossiers) || []).forEach(d => interventionsDuDossier(d).forEach(x => {
+            if (Array.isArray(x.intervention.besoinsIds) && x.intervention.besoinsIds.map(String).includes(id)) interventions += 1;
+        }));
+        rencontresPonctuellesDe(service).forEach(r => { if (Array.isArray(r.besoinsIds) && r.besoinsIds.map(String).includes(id)) interventions += 1; });
+        return { observations, interventions, total: observations + interventions };
+    }
+
+    /**
+     * LE MASQUE DES NOMS, pour le mode anonymisé (1.290, lot A ; BACKLOG #1343, pts 6 et 10). Rend une fonction qui filtre
+     * un texte libre À L'AFFICHAGE : le prénom, le nom et « prénom nom » de CHAQUE DOSSIER du service (quel que soit le
+     * trimestre : un dossier traverse les années, la liste du trimestre actif ne suffit pas) deviennent son pseudonyme
+     * (`pseudonyme(rang)`, « Dossier N ») ; le nom d'une rencontre ponctuelle nommée devient `nomMasque`. Mots entiers
+     * (frontières de lettres Unicode, `remplacer` = `_remplacerPrenomEntier` de js/modes.js), sans égard à la casse, les
+     * plus longs d'abord. Un nom d'une seule lettre n'est pas cherché. LIMITE, dite à l'écran : un surnom ou le nom d'un
+     * proche reste lisible. Sans `remplacer`, le texte entier est masqué : on ne montre pas ce qu'on ne sait pas filtrer.
+     * PURE : rien n'est lu ni écrit ; ce qu'elle rend ne doit JAMAIS être rangé.
+     * @param {Object} service
+     * @param {{pseudonyme:function(number):string, nomMasque:string, remplacer:function}} o
+     * @returns {function(string):string}
+     */
+    function masqueDesNoms(service, o) {
+        const q = o || {};
+        const termes = [];
+        const ajouter = (terme, par) => { const t = String(terme == null ? '' : terme).trim(); if (Array.from(t).length >= 2) termes.push({ t, par }); };
+        ((service && service.dossiers) || []).filter(d => d && d.id).forEach((d, i) => {
+            const par = q.pseudonyme(i + 1);
+            const prenom = String(d.prenom || '').trim(), nom = String(d.nom || '').trim();
+            if (prenom && nom) { ajouter(prenom + ' ' + nom, par); ajouter(nom + ' ' + prenom, par); ajouter(nom + ', ' + prenom, par); }
+            ajouter(prenom, par); ajouter(nom, par);
+        });
+        rencontresPonctuellesDe(service).forEach(r => ajouter(r.nom, q.nomMasque));
+        termes.sort((a, b) => b.t.length - a.t.length);
+        return (brut) => {
+            const depart = String(brut == null ? '' : brut);
+            if (depart === '' || !termes.length) return depart;
+            if (typeof q.remplacer !== 'function') return '…';
+            return termes.reduce((t, x) => q.remplacer(t, x.t, x.par, '', 'giu'), depart);
+        };
+    }
+
     /* ------------------------------------------------------------------ Observation <-> inscription (fonctions pures) */
 
     /*
@@ -739,6 +856,9 @@
      *     l'épisode qu'elle nomme (`episodeId`, version 2), à sa date ; sans ce champ, dans celui de sa date.
      * `trimestreId` (centre d'aide seulement) : l'épisode `enCours` est alors l'épisode COURANT de ce trimestre
      * (`episodeCourant`), et les autres se lisent comme des épisodes passés, même celui qu'aucune écriture n'a encore fermé.
+     * SÉANCE RETIRÉE (1.290, lot A) : elle se lit encore dans son épisode, marquée `retiree`, avec ses observations ; mais
+     * ni elle ni elles ne COMPTENT : le dernier niveau (`niveau`, `dernier`) se retient sans elles, `seances` ne la compte
+     * pas, et chaque trace d'une séance retirée porte `retiree: true` (la vue la barre).
      * @returns {{dossier, processus:Array, episodes:Array, seances:number}|null}
      */
     function relireDossier(service, dossierId, trimestreId) {
@@ -749,21 +869,28 @@
         const liste = (service.observations || []).filter(Boolean).map(versInscription);
         const seances = seancesDuDossier(dossier);
         const seanceParId = new Map(seances.map(x => [x.seance.id, x.seance]));
+        const retirees = new Set(seances.filter(x => seanceRetiree(x.seance)).map(x => x.seance.id));
+        const estRetiree = (e) => !!(e && e.seanceId && retirees.has(e.seanceId));
+        // Ce qui COMPTE : sans les observations d'une séance retirée. Sans séance retirée, c'est la liste même.
+        const listeActive = retirees.size ? liste.filter(e => !estRetiree(e)) : liste;
         const cibles = processusDe(service);
         const cibleParId = new Map(cibles.map(c => [c.id, c]));
         const annulations = IC.annulationsParInscription(liste);
 
         const processus = cibles.map(cible => {
             const echelle = echelleDuProcessus(service, cible);
-            const r = NC.retenirParCible({ liste, da: dossier.id, ensembleId: service.ensemble.id, cibles: [cible], echelle,
+            const retenir = (l) => NC.retenirParCible({ liste: l, da: dossier.id, ensembleId: service.ensemble.id, cibles: [cible], echelle,
                 codeSansDonnee: '', regle: NC.REGLES_RETENU.RECENT });
+            const r = retenir(listeActive);
             const ligne = r.lignes[0];
+            // Les traces se lisent TOUTES (une séance retirée garde les siennes, barrées) ; seul le retenu les ignore.
+            const historique = retirees.size ? retenir(liste).lignes[0].historique : ligne.historique;
             return {
                 cible, echelle,
                 motif: r.ordre.ok ? null : r.ordre.motif,
                 niveau: ligne.niveau, dernier: ligne.retenu,
-                traces: ligne.historique.map(h => ({ inscription: h.inscription, annulation: h.annulation,
-                    seance: seanceParId.get(h.inscription.seanceId) || null }))
+                traces: historique.map(h => Object.assign({ inscription: h.inscription, annulation: h.annulation,
+                    seance: seanceParId.get(h.inscription.seanceId) || null }, estRetiree(h.inscription) ? { retiree: true } : {}))
             };
         });
 
@@ -773,7 +900,8 @@
         const sansSeance = duDossier.filter(o => !seanceParId.has(o.inscription.seanceId));
         const tous = (dossier.episodes || []).filter(e => e && e.id);
         const courant = trimestreId ? episodeCourant(dossier, trimestreId) : null;
-        const lireSeance = (seance) => ({ seance, observations: duDossier.filter(o => o.inscription.seanceId === seance.id).sort(parDate) });
+        const lireSeance = (seance) => Object.assign({ seance, observations: duDossier.filter(o => o.inscription.seanceId === seance.id).sort(parDate) },
+            seanceRetiree(seance) ? { retiree: true } : {});
         const episodes = tous.map((episode, rang) => {
             const lues = ((episode.seances) || []).filter(x => x && x.id).slice().sort(plusRecentDAbord).map(lireSeance);
             const interventions = ((episode.interventions) || []).filter(x => x && x.id);
@@ -786,7 +914,7 @@
                 observationsSansSeance: sansSeance.filter(o => episodeDeLObservation(tous, o.inscription) === episode).sort(parDate)
             };
         }).sort((a, b) => String(b.episode.debut || '').localeCompare(String(a.episode.debut || '')) || b.rang - a.rang);
-        return { dossier, processus, episodes, seances: seances.length };
+        return { dossier, processus, episodes, seances: seances.length - retirees.size };
     }
 
     /** Le nom d'un niveau dans une échelle, par son code ; le code lui-même s'il n'y est plus. */
@@ -936,7 +1064,7 @@
 
     /** La séance, la date et le nombre de mots d'un relevé saisi : le premier refus, ou rien. */
     function _refusDeLaCopie(dossier, q) {
-        if (q.seanceId && !seancesDuDossier(dossier).some(x => x.seance.id === q.seanceId)) return [MOTIFS.SEANCE_INTROUVABLE];
+        if (q.seanceId && !seancesActives(dossier).some(x => x.seance.id === q.seanceId)) return [MOTIFS.SEANCE_INTROUVABLE];
         if (!q.seanceId && !dateValide(q.date)) return [MOTIFS.DATE];
         const mots = entierSaisi(q.mots, null);
         return (mots === null || mots < 1 || mots > MOTS_MAX) ? [MOTIFS.MOTS_COPIE] : [];
@@ -1018,14 +1146,18 @@
         };
     }
 
-    /** Les relevés d'un dossier, du plus récent au plus ancien, chacun avec son diagnostic au seuil du service, lu avec les types de la grille du moment. Pure. */
+    /**
+     * Les relevés d'un dossier, du plus récent au plus ancien, chacun avec son diagnostic au seuil du service, lu avec les
+     * types de la grille du moment. `retire` (1.290, lot A) : le relevé d'une séance retirée, qui ne compte plus. Pure.
+     */
     function relevesDuDossier(service, dossierId) {
         const seuil = seuilDuService(service);
         const codes = codesDuService(service);
+        const retirees = seancesRetireesDe(service);
         // Même date et même moment d'écriture (une horloge figée, deux gestes dans la même milliseconde) : le dernier rangé d'abord.
         return relevesDuService(service).map((releve, rang) => ({ releve, rang })).filter(x => x.releve.dossierId === dossierId)
             .sort((a, b) => plusRecentDAbord(a.releve, b.releve) || b.rang - a.rang)
-            .map(({ releve }) => ({ releve, annule: !!releve.annulation, diagnostic: diagnostic(releve, seuil, codes) }));
+            .map(({ releve }) => ({ releve, annule: !!releve.annulation, retire: !!(releve.seanceId && retirees.has(releve.seanceId)), diagnostic: diagnostic(releve, seuil, codes) }));
     }
 
     /* ------------------------------------------------------------------ La correction d'un DA (fonction pure) */
@@ -1432,11 +1564,136 @@
             if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
             const x = seancesDuDossier(dossier).find(y => y.seance.id === seanceId);
             if (!x) return MOTIFS.SEANCE_INTROUVABLE;
+            if (seanceRetiree(x.seance)) return MOTIFS.SEANCE_RETIREE;
             const voulue = interventionId ? String(interventionId) : null;
             if (voulue && !(x.episode.interventions || []).some(i => i && i.id === voulue)) return MOTIFS.INTERVENTION_AUTRE_EPISODE;
             x.seance.interventionId = voulue;
             return null;
         });
+    }
+
+    /* ------------------------------------------------------------------ Corriger un dossier (1.290, lot A, 23 déc. 2026) */
+
+    /**
+     * La séance à corriger, à retirer ou à reprendre, et son épisode, s'ils se prêtent au geste : l'épisode doit être EN
+     * COURS (un épisode fermé reste en lecture : on le rouvre pour corriger). Au centre d'aide (`cale`), c'est l'épisode
+     * courant du trimestre, que le geste cale comme toute écriture. Rend `{ motif }` ou `{ seance, episode }`.
+     */
+    function _seanceACorriger(service, dossierId, seanceId, cale) {
+        const dossier = _dossierDe(service, dossierId);
+        if (!dossier) return { motif: MOTIFS.DOSSIER_INTROUVABLE };
+        const x = seancesDuDossier(dossier).find(y => y.seance.id === seanceId);
+        if (!x) return { motif: MOTIFS.SEANCE_INTROUVABLE };
+        if (cale) {
+            if (x.episode !== episodeCourant(dossier, cale.trimestreId)) return { motif: MOTIFS.EPISODE_EN_LECTURE };
+            calerSurTrimestre(dossier, cale);
+        } else if (x.episode.fin) return { motif: MOTIFS.EPISODE_EN_LECTURE };
+        return { seance: x.seance, episode: x.episode };
+    }
+
+    /**
+     * CORRIGE UNE SÉANCE SUR PLACE (décision de Grégoire, 22 déc. 2026, 21 h 53 : l'ancien texte n'est pas gardé). Sa date,
+     * sa description et son intervention changent ; son `id` et son `horodatage` restent ; `modifieeLe` dit quand. LES
+     * OBSERVATIONS ET LES RELEVÉS RATTACHÉS PORTENT LA DATE DE LA SÉANCE : ils la suivent, dans la même écriture (le
+     * « dernier niveau » d'un processus peut donc changer). Une séance retirée ne se corrige pas : on la reprend d'abord.
+     * @param {{date, description, interventionId?}} saisie
+     * @returns {Promise<{ok:boolean, motif?:string, seance?:Object, suivies?:number}>} `suivies` : les observations et relevés dont la date a suivi
+     */
+    async function corrigerSeance(coursId, dossierId, seanceId, saisie, calage, dateEnMots) {
+        const avant = motifsRefusSeance(saisie);
+        if (avant.length) return { ok: false, motif: avant[0] };
+        let seance = null, suivies = 0;
+        const cale = calageValide(calage);
+        const r = await _ecrire(coursId, 'Corriger une séance', (service) => {
+            const x = _seanceACorriger(service, dossierId, String(seanceId), cale);
+            if (x.motif) return x.motif;
+            if (seanceRetiree(x.seance)) return MOTIFS.SEANCE_RETIREE;
+            const refus = motifsRefusCorrectionSeance(x.episode, x.seance, saisie, dateEnMots);
+            if (refus.length) return refus[0];
+            const voulue = saisie.interventionId ? String(saisie.interventionId) : null;
+            if (voulue && !(x.episode.interventions || []).some(i => i && i.id === voulue)) return MOTIFS.INTERVENTION_AUTRE_EPISODE;
+            const date = String(saisie.date);
+            if (date !== String(x.seance.date)) {
+                service.observations.forEach(o => { if (o && o.type === 'inscription' && o.seanceId === x.seance.id) { o.date = date; suivies += 1; } });
+                relevesDuService(service).forEach(v => { if (v.seanceId === x.seance.id) { v.date = date; suivies += 1; } });
+            }
+            x.seance.date = date;
+            x.seance.description = texte(saisie.description, LONGUEUR_DESCRIPTION);
+            x.seance.interventionId = voulue;
+            x.seance.modifieeLe = new Date().toISOString();
+            seance = x.seance;
+            return null;
+        });
+        return r.ok ? { ok: true, seance, suivies } : r;
+    }
+
+    /**
+     * RETIRE une séance (`retrait: { horodatage }`), ou la REPREND (`reprendre` : le champ est enlevé). Elle reste au
+     * dossier ; retirée, elle ne compte plus, et ses observations et ses relevés non plus (SA2, validée le 22 déc. 2026),
+     * sans être réécrits : ils reviennent avec elle.
+     */
+    async function _poserRetraitSeance(coursId, dossierId, seanceId, reprendre, calage) {
+        const cale = calageValide(calage);
+        return _ecrire(coursId, reprendre ? 'Reprendre une séance' : 'Retirer une séance', (service) => {
+            const x = _seanceACorriger(service, dossierId, String(seanceId), cale);
+            if (x.motif) return x.motif;
+            if (reprendre) {
+                if (!seanceRetiree(x.seance)) return MOTIFS.SEANCE_PAS_RETIREE;
+                delete x.seance.retrait;
+                return null;
+            }
+            if (seanceRetiree(x.seance)) return MOTIFS.SEANCE_DEJA_RETIREE;
+            x.seance.retrait = { horodatage: new Date().toISOString() };
+            return null;
+        });
+    }
+    function retirerSeance(coursId, dossierId, seanceId, calage) { return _poserRetraitSeance(coursId, dossierId, seanceId, false, calage); }
+    function reprendreSeance(coursId, dossierId, seanceId, calage) { return _poserRetraitSeance(coursId, dossierId, seanceId, true, calage); }
+
+    /**
+     * CORRIGE LE BESOIN D'UNE INTERVENTION (BACKLOG #1343, pt 7) : le texte (`besoin`) et les processus rattachés
+     * (`besoinsIds`), avec les refus de l'ajout. Le nom se corrige dans la banque (`corrigerNomIntervention`) ; les dates
+     * et les séances ne changent pas. `besoinsIds` n'existe que s'il y en a au moins un (la règle de l'ajout).
+     * @param {{besoin?:string, besoinsIds?:string[]}} saisie
+     */
+    async function corrigerBesoinIntervention(coursId, dossierId, interventionId, saisie) {
+        const avant = motifsRefusBesoin(saisie);
+        if (avant.length) return { ok: false, motif: avant[0] };
+        let intervention = null;
+        const r = await _ecrire(coursId, 'Corriger le besoin d\'une intervention', (service) => {
+            const dossier = _dossierDe(service, dossierId);
+            if (!dossier) return MOTIFS.DOSSIER_INTROUVABLE;
+            const x = interventionsDuDossier(dossier).find(y => y.intervention.id === interventionId);
+            if (!x) return MOTIFS.INTERVENTION_INTROUVABLE;
+            const connus = new Set(processusDe(service).map(c => c.id));
+            const lies = besoinsSaisis(saisie);
+            if (lies.some(id => !connus.has(id))) return MOTIFS.BESOIN_INTROUVABLE;
+            x.intervention.besoin = texte(saisie.besoin, LONGUEUR_BESOIN);
+            if (lies.length) x.intervention.besoinsIds = lies; else delete x.intervention.besoinsIds;
+            intervention = x.intervention;
+            return null;
+        });
+        return r.ok ? { ok: true, intervention } : r;
+    }
+
+    /**
+     * RETIRE UN PROCESSUS JAMAIS EMPLOYÉ (BACKLOG #1343, pt 3). Employé (une observation, une intervention ou une rencontre
+     * qui le nomme), il est REFUSÉ, avec le compte (`usage`) : le retirer cacherait ses observations, que `relireDossier`
+     * lit à partir des processus (supposition SA3). C'est le seul geste de ce magasin qui efface, et il n'efface que du vide.
+     * @returns {Promise<{ok:boolean, motif?:string, usage?:{observations:number, interventions:number, total:number}}>}
+     */
+    async function retirerProcessus(coursId, processusId) {
+        let usage = null;
+        const r = await _ecrire(coursId, 'Retirer un processus', (service) => {
+            const id = String(processusId);
+            if (!service.ensemble.cibles.some(c => c && c.id === id)) return MOTIFS.PROCESSUS_INTROUVABLE;
+            const u = usageDuProcessus(service, id);
+            if (u.total > 0) { usage = u; return MOTIFS.PROCESSUS_EMPLOYE(u); }
+            service.ensemble.cibles = service.ensemble.cibles.filter(c => !(c && c.id === id));
+            service.ensemble.dateModification = new Date().toISOString();
+            return null;
+        });
+        return (!r.ok && usage) ? Object.assign({}, r, { usage }) : r;
     }
 
     /* ------------------------------------------------------------------ Centre d'aide, lot C : les cours des élèves (10 déc. 2026) */
@@ -1493,7 +1750,7 @@
         if (!dossier) return { ok: false, motif: MOTIFS.DOSSIER_INTROUVABLE };
         const cible = processusDe(service).find(c => c.id === q.cibleId);
         if (!cible) return { ok: false, motif: MOTIFS.SANS_PROCESSUS };
-        if (q.seanceId && !seancesDuDossier(dossier).some(x => x.seance.id === q.seanceId)) return { ok: false, motif: MOTIFS.SEANCE_INTROUVABLE };
+        if (q.seanceId && !seancesActives(dossier).some(x => x.seance.id === q.seanceId)) return { ok: false, motif: MOTIFS.SEANCE_INTROUVABLE };
         const echelle = echelleDuProcessus(service, cible);
         const entree = { da: dossier.id, ensembleId: service.ensemble.id, cibleId: cible.id, niveau: q.niveau, echelleId: echelle ? echelle.id : null,
             date: q.date, productionId: null, origine: IC.ORIGINES.OBSERVATION, noteBreve: q.noteBreve, criteres: IC.etatDesCriteres(cible, q.reponses || {}) };
@@ -1617,6 +1874,9 @@
         enregistrerCodes, releverCopie, annulerReleve,
         // Centre d'aide : la rencontre ponctuelle, sans dossier (14 déc. 2026)
         LONGUEUR_NOM_RENCONTRE, rencontresPonctuellesDe, rencontresDuTrimestre, motifsRefusRencontre, rencontreNeuve,
-        inscrireRencontrePonctuelle, annulerRencontrePonctuelle
+        inscrireRencontrePonctuelle, annulerRencontrePonctuelle,
+        // Corriger un dossier (1.290, lot A, 23 déc. 2026)
+        seanceRetiree, seancesActives, seancesActivesDeLEpisode, seancesRetireesDe, motifsRefusCorrectionSeance, motifsRefusBesoin, usageDuProcessus, masqueDesNoms,
+        corrigerSeance, retirerSeance, reprendreSeance, corrigerBesoinIntervention, retirerProcessus
     };
 })();

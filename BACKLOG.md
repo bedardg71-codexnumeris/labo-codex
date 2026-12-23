@@ -287,6 +287,8 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
   **↻ 3 déc. 2026, lot 2** : les points 3 à 10 restent hors du lot, non commencés.
 
+  **↻ 23 déc. 2026, relu en codant le lot A de la 1.290 : les points 3 et 10 sont faits.** Pt 3 : depuis la 1.280, « Observer » dans la vue du service pose des tampons sur une observation, et le dossier les montre (`_contenuObserveHTML`, « Tampons : … » ; `tests/unit/ortho-…`, `tests/integration/ortho-observer-dans-les-services.spec.js`). Pt 10 : depuis le 14 déc., la démonstration porte un service d'orthopédagogie fictif avec ses dossiers (`tests/unit/demo-service-ortho-2026-12-14.test.js`). Restent : 4b (les codes sur l'image), 5, 6, 7, 8 et 9, qui attendent l'orthopédagogue.
+
 ### #1343 · Orthopédagogie, lot 1 : ce que le lot laisse, 2 décembre 2026 (mesuré par `claude/ortho-1-dossier-seance-niveau-ww6trg` en bâtissant ; inscrit sans y toucher)
 
 - [ ] **#1343 – Six limites du lot 1, mesurées, non vécues par Grégoire.** Aucune ne casse le chemin livré (ouvrir un dossier, inscrire une séance, poser un niveau ou une remarque, relire).
@@ -303,6 +305,8 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
   9. **Fermer un épisode laisse ses interventions sans fin telles quelles** : rien n'est écrit d'office. Elles s'affichent « Depuis le… » dans l'épisode fermé.
   10. ~~**Une observation sans séance se lit dans l'épisode où tombe sa date.**~~ **Corrigé le 2 déc. 2026** (vécu par Grégoire à 13 h 57 : fermer un épisode et en ouvrir un le même jour la faisait paraître dans le nouveau) : elle porte `episodeId`, l'épisode en cours à son inscription ; schéma en version 2. Reste vrai : le nom et le besoin d'une intervention, texte libre, ne sont pas filtrés en anonymisation (même constat que le point 6).
   11. **Un DA provisoire se reconnaît à sa forme** (sept chiffres, le premier est 9), la fiche de l'élève ne gardant aucune marque : un vrai DA de cette forme serait dit « provisoire ».
+
+  **↻ 23 déc. 2026, lot A de la 1.290 (`lot/1.290-a-corriger-un-dossier`, PR en brouillon) : points 3, 6, 7 et 10 codés.** Décision de Grégoire (22 déc., 21 h 53) : une séance se corrige sur place ; retirée, elle reste au dossier, barrée, et se reprend. **Pt 3** : `corrigerSeance` (ses observations et ses relevés suivent sa date), `retirerSeance` / `reprendreSeance` (une séance retirée ne compte plus, ses observations et relevés non plus), `retirerProcessus` (seulement s'il n'a jamais servi). **Pt 7** : `corrigerBesoinIntervention` (le nom se corrigeait déjà dans la banque, lot 3). **Pts 6 et 10** : le mode anonymisé filtre à l'affichage la description d'une séance, la remarque d'une observation et d'un relevé, le nom et le besoin d'une intervention (vue, accueil, deux bilans), à partir des noms des DOSSIERS du service ; « Corriger » y est fermé, rien de filtré ne s'écrit. Limite dite à l'écran : un surnom ou le nom d'un proche reste lisible. Restent ouverts : pts 1 et 2 (lot B), 4, 5, 8, 9, 11. Effacer un dossier pour de bon n'existe toujours pas.
 
 ### #1336 · La bulle de la palette d'évaluation compacte ne s'ouvre pas au toucher sous WebKit, 29 novembre 2026 (mesuré au verdict WebKit du Mac par l'assemblage de la 1.262.0 ; inscrit sur décision de Grégoire, 20 h 47, sans code)
 
