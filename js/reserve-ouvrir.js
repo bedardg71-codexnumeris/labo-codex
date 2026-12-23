@@ -1151,7 +1151,7 @@ async function appliquerReimport() {
 
     // #627 : la règle commune (`rebrancherReferences`, import-export.js) — productions
     // (grille, échelle, cartouche), cartouches (grille, échelle), pratiques (les trois
-    // formes de #663).
+    // formes de #663), grilles (l'échelle de leurs descripteurs, #1096).
     var tables = { grilles: remapGrilles, echelles: remapEchelles, cartouches: remapCartouches };
     function _patcherReferences(item, type) {
         rapport.refsRemappees += _rebrancherReferences(item, type, tables);
@@ -1179,6 +1179,9 @@ async function appliquerReimport() {
     // L'ordre d'ÉCRITURE, plus bas, ne change pas.
     var grillesPretes = _preparerEtCollecter(selection.grilles, 'GRILLE', remapGrilles);
     var echellesPretes = _preparerEtCollecter(selection.echelles, 'ECH', remapEchelles);
+    // #1096 (1.289) : les descripteurs d'une grille suivent l'échelle copiée en double, une
+    // fois `remapEchelles` rempli. `grillesPretes` ne tient que des copies de travail.
+    grillesPretes.forEach(function(g) { _patcherReferences(g, 'grille'); });
     var cartouchesPretes = _preparerEtPatcher(selection.cartouches, 'CART', 'cartouche', remapCartouches);
     var productionsPretes = _preparerEtPatcher(selection.productions, 'PROD', 'production');
     var pratiquesPretes = _preparerEtPatcher(selection.pratiques, 'PRAT', 'pratique');
