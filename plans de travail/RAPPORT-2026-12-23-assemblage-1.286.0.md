@@ -4,7 +4,7 @@
 
 ## En une ligne
 
-Balayage court : 25 bancs sur 25, **aucun rouge, aucun second essai**. Verdict à venir (§ 4).
+Balayage court : 25 bancs sur 25, **aucun rouge, aucun second essai**. **Verdict suspendu à 9 h 36, à 6 demi-morceaux sur 40, mémoire libre sous la garde (§ 4)** : aucun rouge neuf jusque-là, aucun jeton.
 
 ## 1. Ouverture
 
@@ -29,3 +29,28 @@ Balayage court : 25 bancs sur 25, **aucun rouge, aucun second essai**. Verdict �
 Ces bancs jouent le WebKit de Playwright sous macOS, pas le vrai Safari : les gestes de Grégoire listés au mandat restent à faire.
 
 Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.286.0/`.
+
+## 4. Verdict complet (8 h 58 à 9 h 36) sur `cc817c996` : SUSPENDU à 6 demi-morceaux sur 40
+
+**Pas de verdict, pas de jeton.** La mémoire libre est à 59 %, la garde à 60 % ; elle n'a pas été forcée.
+
+| Demi-morceau | Durée | Mémoire libre | Compresseur (Mo) | Résultat |
+|---|---|---|---|---|
+| 1a | 196 s | 85 → 85 % | 822 → 852 | vert |
+| 1b | 208 s | 85 → 85 % | 852 → 891 | vert |
+| 2a | 348 s | 85 → 69 % | 890 → 3470 | 2 rouges, connus |
+| 2b | 316 s | 69 → 67 % | 3446 → 3835 | vert |
+| 3a | 224 s | 67 → 61 % | 3834 → 4630 | vert |
+| 3b | 447 s | 60 → 60 % | 4629 → 4773 | vert |
+| 4a | 485 s | 60 → 59 % | 4764 → 4879 | coupé à 8 minutes, sans rapport : à rejouer |
+
+- **Les deux rouges de 2a** : `je-regarde-commentaires-2026-11-22`, « B · 1180 × 820 » et « B · 820 × 1180 », tous deux à `echecsConnus`. Aucun rouge sur une note, un niveau, un dépistage, une suppression ou un archivage.
+- **Faits sur la mémoire.** La chute principale (16 points) a eu lieu pendant 2a. Une minute après l'arrêt, le compresseur n'avait rien rendu, aucun navigateur de Playwright ne restait, et aucun processus en vie n'expliquait ses 4,8 Go (le plus gros en tenait 145 Mo). Pression du noyau restée à 1, aucun fichier d'échange.
+- **Même allure que le 22 déc. au soir** (1.285.0, § 6 de son rapport) : là aussi le Mac avait redémarré avant le balayage, et la mémoire était tombée pendant les premiers demi-morceaux. La cause n'est pas trouvée ; rien ne dit que la 1.286.0 y soit pour quelque chose, et je ne l'ai pas mesuré sur `main`.
+
+### Pour reprendre
+
+1. Redémarrage du Mac par Grégoire, puis charge sous 6.
+2. Dans `../labo-codex-1.286.0`, **ne rien tirer ni commiter avant le jeton** : la branche locale reste à `cc817c996`, le sommet jugé. Le présent commit a été fait dans un arbre à part, au-dessus de ce sommet, et ne change que ce rapport.
+3. `~/Library/Caches/labo-codex-verdict/assemblage-1.286.0/suite.sh` : il reprend à 4a et garde les 6 demi-morceaux déjà jugés. Si 4a est encore coupé, le jouer par `direct.sh 4 a`.
+4. Après le jeton : avance rapide de la branche locale sur `origin`, puis le verdict au rapport.
