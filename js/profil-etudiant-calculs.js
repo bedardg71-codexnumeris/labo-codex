@@ -2753,6 +2753,7 @@ window.ceQueTesSeuilsDonnent = ceQueTesSeuilsDonnent;           // Suivi › Dé
 window.phraseHorsDesPourcentages = phraseHorsDesPourcentages;
 window.phraseDuSeuilDuGroupe = phraseDuSeuilDuGroupe;
 window.noteDuCoursAffichee = noteDuCoursAffichee;               // la carte RàI lit la même note affichée que le niveau
+window.minimumDeLaPratiqueActive = _minimumDeLaNoteProvisoire;   // #1206, le reste (23 déc. 2026) : le seuil de l'Aperçu du groupe lit la même règle
 window.minimumDeLaNoteProvisoire = minimumDeLaNoteProvisoire;   // #1203/#1206 : le « — » de la fiche Performance et de la liste
 window.determinerAlerteContextuelle = determinerAlerteContextuelle;
 window.libelleNiveauSOLO = libelleNiveauSOLO;

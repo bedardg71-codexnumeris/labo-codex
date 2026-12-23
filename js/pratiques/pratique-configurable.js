@@ -312,7 +312,7 @@ class PratiqueConfigurable {
         const { indiceP, termes } = inst.calculerDetailsPerformance(da);
         if (indiceP === null || indiceP === undefined) return null;
         return this._appliquerVerrousSommatifs(indiceP * 100, termes.concat(this._nonRemisEcartesPourLeVerrou(inst, da, termes)),
-            inst._sortCopieNonRecevable());
+            inst._sortCopieNonRecevable(), inst._sortNonRemis());
     }
 
     /**
@@ -394,9 +394,11 @@ class PratiqueConfigurable {
      * @param {Array<{copie: Object, production: ?Object}>} termes - `PratiqueSommative.calculerDetailsPerformance`
      *        (#1176 : une copie non recevable écartée n'y est pas, comme une copie non remise : le verrou ne s'applique pas)
      * @param {?string} regle - #1176 : la règle de cette pratique pour une copie non recevable
+     * @param {?string} [regleNonRemis] - #738 : la règle du non-remis de cette pratique ; « zero » : une copie « Non reçu »
+     *        entre au verrou à 0, la note que le calcul lui a donnée
      * @returns {number} la note, plafonnée si un verrou se déclenche
      */
-    _appliquerVerrousSommatifs(note, termes, regle) {
+    _appliquerVerrousSommatifs(note, termes, regle, regleNonRemis) {
         const conditions = (this.config.calcul_note && this.config.calcul_note.conditions_speciales) || [];
         const verrous = conditions.filter(c => c && c.type === 'double_verrou' && c.condition && c.consequence);
         if (verrous.length === 0) return note;
@@ -410,7 +412,7 @@ class PratiqueConfigurable {
             for (const { copie, production, noteVerrou } of termes) {
                 if (!production || normaliser(production.titre) !== cible) continue;
                 // #738 : un non-remis écarté arrive avec `noteVerrou` 0 (`_nonRemisEcartesPourLeVerrou`).
-                const note = typeof noteVerrou === 'number' ? noteVerrou : window.noteRetenueParLeCalcul(copie, regle);
+                const note = typeof noteVerrou === 'number' ? noteVerrou : window.noteRetenueParLeCalcul(copie, regle, regleNonRemis);
                 resultat = this.appliquerDoubleVerrou(
                     // #1176 : une copie non recevable gardée vaut 0 (registre) — le verrou se déclenche.
                     resultat, [{ nom: verrou.condition.evaluation, note }], verrou

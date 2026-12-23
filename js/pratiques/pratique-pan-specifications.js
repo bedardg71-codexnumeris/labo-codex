@@ -788,6 +788,7 @@ class PratiquePanSpecifications {
         const regle = this._sortCopieNonRecevable();
         return evaluations.filter(e =>
             e.etudiantDA === da && window.evaluationCompteEnSpecifications(e) && !window.copieNonRecevableEcartee(e, regle)
+            && !window.copieNonRemiseHorsDuCalcul(e, null)   // #738 (22 déc. 2026) : évaluée puis « Non reçu », aucune copie
         );
     }
 

@@ -1835,29 +1835,19 @@ function horaireSansAucunePeriode(seances) {
  * Combien d'évaluations le groupe doit avoir avant que P se calcule — la ligne
  * « N évaluations en attente » du tableau de bord.
  *
- * Ordre : la pratique active, sinon `config.portfolio` des modalités, sinon 3.
+ * #1206, le reste (23 déc. 2026) — UNE SEULE RÈGLE DU MINIMUM, celle de la note affichée (`noteDuCoursAffichee`,
+ * js/profil-etudiant-calculs.js, `_minimumDeLaNoteProvisoire`) : le minimum est une règle du portfolio des standards
+ * (la famille « Hybride »), 3 quand il ne dit pas le sien. Une pratique sans minimum (cumulative, spécifications, par
+ * standards, dénotation, ou un portfolio éteint) n'en reçoit pas : une première production évaluée suffit.
+ * Avant : `minimumCompletion || 7` pour toute pratique qui porte un objet `portfolio`, sinon les modalités, sinon 3 ;
+ * l'Aperçu annonçait « 7 évaluations en attente » là où la fiche et la liste montraient déjà la note.
+ * La pratique active se lit toujours comme la lit la note (#634 : `obtenirConfigPratiqueActive`).
  *
- * ⮕ #634 (11 oct. 2026) — LA PRATIQUE ACTIVE SE LIT COMME LA LIT LA NOTE. Le moteur passe
- * par `obtenirConfigPratiqueActive()` (portfolio.js) : pointeur du groupe-cours, id brut
- * puis normalisé (#711), forme `.configuration` ou `.config` (#712), et 7 quand le
- * portfolio ne dit pas son minimum (profil-etudiant-actions.js). L'aperçu cherchait l'id
- * brut, en `.configuration`, `.portfolio` ou `.regles` : sur une pratique importée, ou
- * désignée par un id ancien, il annonçait un autre seuil que celui de la note.
- * ⚠ La clé `bibliothequePratiques` n'est toujours pas consultée :
- * le moteur ne la lit pas non plus (#626 avait retiré un repli qui ne trouvait rien).
- * G2-b (#436, 9 août 2026) : le miroir `configPAN.portfolio` est retiré du repli — il ne se
- * rafraîchit qu'à l'APPLICATION d'une pratique. `config.portfolio` (racine des modalités) reste.
- *
- * @param {Object} config - modalitesEvaluation
- * @returns {number}
+ * @returns {number} au moins 1 : sans aucune production évaluée, P ne se calcule pour personne
  */
-function seuilEvaluationsPourP(config) {
-    const configPratique = (typeof obtenirConfigPratiqueActive === 'function') ? obtenirConfigPratiqueActive() : null;
-    const portfolioPratique = configPratique && configPratique.portfolio;
-    if (portfolioPratique) return portfolioPratique.minimumCompletion || 7;
-    const configPortfolio = (config && config.portfolio) || {};
-    if (configPortfolio.minimumCompletion !== undefined) return configPortfolio.minimumCompletion;
-    return 3;
+function seuilEvaluationsPourP() {
+    const minimum = (typeof window.minimumDeLaPratiqueActive === 'function') ? window.minimumDeLaPratiqueActive() : 0;
+    return Math.max(1, minimum || 0);
 }
 
 /**
@@ -1902,8 +1892,8 @@ function afficherMetriquesGlobales(etudiants) {
     const seuilA = 1;
     const seuilC = 1;
 
-    // Le seuil P : la pratique active (même résolution que la note, #634), sinon les modalités, sinon 3.
-    const seuilP = seuilEvaluationsPourP(config);
+    // Le seuil P : le minimum de la pratique active, par la règle de la note affichée (#1206) ; sans minimum, 1.
+    const seuilP = seuilEvaluationsPourP();
 
     // Calculer ce qui manque (0 si le seuil est atteint)
     const seancesManquantesA = Math.max(0, seuilA - nbSeancesGroupe);

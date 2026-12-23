@@ -184,6 +184,28 @@ function _moyennePDeLaCarte(selectionEnPoints, artefactsRetenus) {
         : 0;
 }
 
+/**
+ * #1178, reste (b) (23 déc. 2026) — LA LIGNE « Performance (P) » DE LA MÉTHODOLOGIE DIT L'INDICE P QUE LA CARTE MONTRE.
+ * Avant, « Indice P = » y portait la moyenne des retenues, alors que l'indice est la note de la pratique (les deux
+ * blocs et la terminale pondérés) : la ligne et la carte, côte à côte, ne donnaient pas le même chiffre.
+ * Quand l'indice EST la moyenne des retenues (au dixième), la phrase d'avant reste, avec le chiffre de la carte. Sinon,
+ * elle nomme la note pondérée et garde la moyenne des retenues à côté. Aucune note ne bouge : un affichage.
+ * @param {number} indiceP - l'indice P de la pratique active, celui de la carte (0-100)
+ * @param {number} moyenneRetenues - `_moyennePDeLaCarte`
+ * @param {number} nbRetenus
+ * @param {boolean} sansNote - la note ne se construit pas : un tiret, comme la carte
+ * @returns {string} HTML sans donnée d'utilisateur
+ */
+function _methodologieIndicePDeLaCarte(indiceP, moyenneRetenues, nbRetenus, sansNote) {
+    const retenues = `${nbRetenus} ${accordTermeProduction('meilleur', nbRetenus)} ${obtenirTermeProduction('pluriel')}`;
+    if (sansNote || typeof indiceP !== 'number') return `Indice P = — (moyenne des ${retenues} : ${formaterPourcentage(moyenneRetenues)})`;
+    // Au dixième, comme la note (#1076) : la carte montre 86,7 quand la moyenne des retenues vaut 86,67.
+    if (arrondirNoteAuDixieme(indiceP) === arrondirNoteAuDixieme(moyenneRetenues)) {
+        return `Indice P = ${formaterPourcentage(indiceP)} — Moyenne des ${retenues}`;
+    }
+    return `Indice P = ${formaterPourcentage(indiceP)} — Note du cours à ce jour, pondérée selon la pratique (moyenne des ${retenues} : ${formaterPourcentage(moyenneRetenues)})`;
+}
+
 function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, nbRemis, minimumCompletion) {
     if (performanceInsuffisante) {
         return `Minimum ${minimumCompletion} évaluations requises (${nbRemis}/${minimumCompletion} complétées)`;
@@ -569,7 +591,7 @@ function genererSectionMobilisationEngagement(da) {
             <br><br>
             <strong>Performance (P) :</strong> ${recitSOM
                 ? `Indice P = ${formaterPourcentage(indicesSOM.P)} — Moyenne pondérée des ${compteesSOM.length} ${obtenirTermeProduction(compteesSOM.length > 1 ? 'pluriel' : 'singulier')} ${accordTermeProduction('evalue', compteesSOM.length)}, chacune à son poids`
-                : `Indice P = ${formaterPourcentage(moyenneP)} — Moyenne des ${nbRetenus} ${accordTermeProduction('meilleur', nbRetenus)} ${obtenirTermeProduction('pluriel')}`}
+                : _methodologieIndicePDeLaCarte(indicesPAN.P, moyenneP, nbRetenus, indices.noteConstructible === false)}
         </div>
 
         <!-- GRILLE 3 COLONNES : ASSIDUITÉ, COMPLÉTION ET PERFORMANCE -->
@@ -3877,17 +3899,15 @@ function genererSectionPerformance(da) {
     // L'onglet « Forces et défis » (indépendant du portfolio) : l'objet suivi, lot C de la 1.278.
     const barresSRPNF = _ongletForcesDefisHTML(da);
 
-    if (!portfolio) {
-        return genererOngletsDeveloppement(da, {
-            criteres: graphiqueCriteres,
-            forcesDefis: barresSRPNF
-        });
-    }
+    // #714 — ce que le panneau dit de la note vient de `calculerDetailsNoteFinale`, seul ; null hors
+    // Standards. Plus de sélection écrite au rendu ; le nombre et la liste ne viennent plus du conteneur ni du cache d'indices.
+    const noteLue = _lireNotePourPanneauHabiletes(da, productions);
 
-    // Récupérer TOUS les artefacts créés
-    const tousLesArtefactsPortfolio = productions.filter(p => p.type === 'artefact-portfolio');
-
-    if (tousLesArtefactsPortfolio.length === 0) {
+    // #1178, reste (a) (23 déc. 2026) : des standards sans conteneur « Portfolio » ou sans « Artefact » ont une note, donc
+    // une règle et des retenues à dire ; le panneau ne se réduit aux onglets que si la note n'a rien à en dire (hors
+    // standards, ou note non calculable), comme avant.
+    const sansConteneurNiArtefact = !portfolio || !productions.some(p => p.type === 'artefact-portfolio');
+    if (sansConteneurNiArtefact && !noteLue) {
         return genererOngletsDeveloppement(da, {
             criteres: graphiqueCriteres,
             forcesDefis: barresSRPNF
@@ -3897,9 +3917,6 @@ function genererSectionPerformance(da) {
     // Session C (#303) : mode comparatif retiré — indices de la pratique active.
     const { indices } = _calculerIndicesPerformance(da);
 
-    // #714 — ce que le panneau dit de la note vient de `calculerDetailsNoteFinale`, seul ; null hors
-    // Standards. Plus de sélection écrite au rendu ; le nombre et la liste ne viennent plus du conteneur ni du cache d'indices.
-    const noteLue = _lireNotePourPanneauHabiletes(da, productions);
     const differee = (typeof noteDiffereeActive === 'function' && noteDiffereeActive());  // #321, comme la carte
     const ligneCalculP = _ligneCalculIndicePPanneau(noteLue, differee);
     const listeRetenues = noteLue ? (noteLue.retenues.length

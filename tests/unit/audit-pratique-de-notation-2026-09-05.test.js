@@ -522,7 +522,7 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
         expect(m.indice).toEqual({ P: 0, noteConstructible: false, pratique: null });   // avant : P 87, « constructible », par la sommative de repli
         expect(m.profil.erreur).toMatch(AUCUNE);
         expect(m.profil.pratique).toBeNull();                                           // avant : étiqueté « PAN-Standards », par PRATIQUE_DEFAUT
-        expect(m.export).toEqual({ id: null, note: '', statut: 'non constructible' });
+        expect(m.export).toEqual({ id: null, note: '—', statut: 'non constructible' });
         expect(m.diagnostic).toMatch(AUCUNE);
         expect(m.raisonNiveau).toBe('pratique-sans-methode');                           // avant N1a : une PratiquePANStandards fabriquée lisait un niveau
     });
@@ -532,7 +532,7 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
         expect(m.etat).toBe('introuvable');
         expect(m.indice).toEqual({ P: 0, noteConstructible: false, pratique: null });
         expect(m.profil.erreur).toMatch(INTROUVABLE);
-        expect(m.export).toEqual({ id: null, note: '', statut: 'non constructible' });
+        expect(m.export).toEqual({ id: null, note: '—', statut: 'non constructible' });
         expect(m.diagnostic).toMatch(INTROUVABLE);
         expect(m.raisonNiveau).toBe('pratique-sans-methode');
     });
@@ -568,7 +568,7 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
             expect(m.etat, pointeur).toBe('introuvable');
             expect(m.indice, pointeur).toEqual({ P: 0, noteConstructible: false, pratique: null });
             expect(m.profil.erreur, pointeur).toMatch(INTROUVABLE);
-            expect(m.export, pointeur).toEqual({ id: null, note: '', statut: 'non constructible' });
+            expect(m.export, pointeur).toEqual({ id: null, note: '—', statut: 'non constructible' });
         }
     });
 
