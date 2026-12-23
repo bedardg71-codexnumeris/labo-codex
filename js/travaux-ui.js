@@ -6575,6 +6575,8 @@
         if (window._modifierEvaluationEnCours) {
             return;
         }
+        // #349 — l'évaluation de cette copie est verrouillée : le formulaire est figé avant le premier délai.
+        if (typeof window.figerSiEvaluationVerrouillee === 'function') window.figerSiEvaluationVerrouillee(da, productionId);
         let essais = 0;
         const MAX_ESSAIS = 10;
         const INTERVALLE = 150;
