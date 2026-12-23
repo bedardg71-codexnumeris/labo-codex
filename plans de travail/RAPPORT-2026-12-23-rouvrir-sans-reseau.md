@@ -7,7 +7,7 @@ Trois PR en BROUILLON, ni fusionnées ni mises en ligne, sans release ni ligne a
 |---|---|---|---|
 | A, le service worker | n° 232 | `lot/reserve-sans-reseau-a` | `assemblage/1.287.0-2026-12-23` (31f59b7), sans rien y pousser |
 | B, rester à jour | n° 239 | `lot/reserve-sans-reseau-b` | lot A |
-| C, textes et documents | voir la PR | `lot/reserve-sans-reseau-c` | lot B |
+| C, textes et documents | n° 243 | `lot/reserve-sans-reseau-c` | lot B |
 
 A et B se publient ENSEMBLE. La base du lot A est à repointer vers `main` quand les versions précédentes sont en ligne.
 
