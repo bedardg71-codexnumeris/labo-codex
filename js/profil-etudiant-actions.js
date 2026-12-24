@@ -219,6 +219,9 @@ function _filtrerEvaluationsArtefactsValides(evaluations, da, artefactsIds, term
         // La règle est celle de la pratique calculée (le Comparateur en simule d'autres), pas une relecture du statut.
         const nonRecevable = window.valeurCopieNonRecevable(e, regle);
         if (nonRecevable && !nonRecevable.dansLePortfolio) return false;
+        // #738, le reste (décision du 22 déc. 2026) : une copie évaluée puis repassée « Non reçu » manque au portfolio,
+        // comme un travail non remis ; son évaluation reste en base et revient si le statut change.
+        if (window.copieNonRemiseHorsDuCalcul(e, null)) return false;
         return true;
     });
 }
@@ -346,7 +349,8 @@ function _obtenirNoteTerminaleEtudiant(evaluations, da, productionTerminale, reg
         e.etudiantDA === da &&
         e.productionId === productionTerminale.id &&
         window.evaluationEntreDansLaNote(e) &&
-        !window.copieNonRecevableEcartee(e, regle)
+        !window.copieNonRecevableEcartee(e, regle) &&
+        !window.copieNonRemiseHorsDuCalcul(e, null)   // #738 : une terminale « Non reçu » manque (`terminaleManquante`)
     ) || null;
     const manqueAuxNotesFinales = estFinale && window.terminaleManquante(evaluations, da, productionTerminale.id, regle);
     const noteTerminale = evaluationTerminale
@@ -676,6 +680,16 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
         .forEach(e => {
             _resultatsRecit.push(_resArtefact(e, 'ecarte',
                 e.verrouillee === false ? 'évaluation non verrouillée · non comptée' : 'sans critère évalué · non comptée'));
+        });
+    // #738, le reste (22 déc. 2026) — évaluées puis repassées « Non reçu » (pool et terminale) : nommées, non comptées,
+    // sans la note ni le niveau de l'évaluation gardée. Les mots sont ceux du récit de la cumulative (14 déc. 2026).
+    evaluations
+        .filter(e => e.etudiantDA === da &&
+            (artefactsIds.includes(e.productionId) || e.productionId === terminalId) &&
+            window.evaluationEntreDansLaNote(e) && !window.copieNonRecevableEcartee(e, regleNonRecevable) &&
+            window.copieNonRemiseHorsDuCalcul(e, null))
+        .forEach(e => {
+            _resultatsRecit.push({ ..._resArtefact(e, 'ecarte', 'non remise · hors du calcul'), niveau: null, note: null });
         });
     // #1176 : une terminale qui manque aux notes finales (non remise ou écartée) s'inscrit ici à 0, « comptée » : elle
     // compte bien, pour 0. Aucun mot neuf (relecture du 9 nov., à revoir avec Grégoire s'il veut la dire « manquante »).

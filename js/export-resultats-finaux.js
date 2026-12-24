@@ -79,6 +79,12 @@ var ENTETES_SYNTHESE = [
     'Note fixée par toi', 'Note calculée'
 ];
 
+// #1086, A.36 (23 déc. 2026) — SANS PRATIQUE ASSIGNÉE, LA NOTE EST UN TIRET, comme au profil et au Suivi (avant : une
+// cellule vide à côté de « non constructible », qui se lisait comme un oubli de l'export). Le tiret long du profil :
+// il ne commence par aucun des caractères que `echapperCelluleCSV` préfixe d'une apostrophe (=, +, -, @), donc il
+// sort tel quel ; un trait d'union, lui, sortirait « '- ». L'export pour la recherche garde `null` : une donnée.
+var TIRET_SANS_PRATIQUE = '\u2014';
+
 /**
  * Construit les lignes de synthèse (1 par étudiant). Fonction PURE : aucune
  * lecture du stockage ni du DOM — les étudiants, le contexte et la fonction de
@@ -111,6 +117,8 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
         // #706 : le compte des écartées (brouillons + portée nulle), ou vide si inconnu.
         var nonComptees = (r && r.ecartees && typeof r.ecartees.total === 'number') ? r.ecartees.total : '';
         var retenue = _noteRetenue(ctx, e.da, note);
+        // A.36 : sans pratique assignée au groupe-cours, la note absente s'écrit d'un tiret (la calculée aussi).
+        var noteEcrite = (note === '' && !ctx.pratiqueId) ? TIRET_SANS_PRATIQUE : note;
         return [
             e.da, e.nom, e.prenom,
             // #1073 (6 déc. 2026) : le groupe du contexte quand il en porte un (la démo, les anciens espaces) ;
@@ -118,8 +126,8 @@ function construireLignesSynthese(etudiants, contexte, simuler) {
             // tant qu'aucun groupe-cours ne l'a écrit.
             ctx.groupe || e.groupe || '', ctx.cours || '', ctx.trimestre || '',
             ctx.pratiqueCode || '', ctx.pratiqueNom || '',
-            retenue ? retenue.note : note, _statutAvecRetenue(statut, retenue, note), nonComptees,
-            retenue ? 'oui' : '', note
+            retenue ? retenue.note : noteEcrite, _statutAvecRetenue(statut, retenue, note), nonComptees,
+            retenue ? 'oui' : '', noteEcrite
         ];
     });
 }
@@ -262,6 +270,7 @@ window._exportResultats = {
     construireLignesSynthese: construireLignesSynthese,
     genererCSVSynthese: genererCSVSynthese,
     ENTETES_SYNTHESE: ENTETES_SYNTHESE,
+    TIRET_SANS_PRATIQUE: TIRET_SANS_PRATIQUE,   // #1086, A.36
     notesFinaliseesDe: _notesFinaliseesDe,   // E7
     collecterContexteActif: _collecterContexteActif   // #1073
 };
