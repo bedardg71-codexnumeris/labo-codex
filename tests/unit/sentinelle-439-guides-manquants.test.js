@@ -253,3 +253,21 @@ describe('#439 · zéro-dette : le plan maître ne porte plus les pages PAN remp
         expect(s52.length).toBeLessThan(1500);
     });
 });
+
+// Grégoire, 24 déc. 2026, 11 h 17 : les textes de référence (RREC, Loi sur l'accès, Loi 25, règlement sur
+// l'anonymisation, rapport du Conseil) entrent dans la bibliographie de l'Aide, avec leur lien officiel. Chaque
+// lien a été ouvert le 24 déc. avant d'être écrit.
+describe('Aide › Ressources · la bibliographie porte les textes officiels et leurs liens', () => {
+    const biblio = tranche(lire('index.html'), 'id="accordeon-aide-ressources"', 'fin accordeon-contenu ressources');
+
+    it.each([
+        ['Règlement sur le régime des études collégiales', 'https://www.legisquebec.gouv.qc.ca/fr/document/rc/C-29,%20r.%204'],
+        ['Loi sur l\'accès aux documents des organismes publics et sur la protection des renseignements personnels', 'https://www.legisquebec.gouv.qc.ca/fr/document/lc/A-2.1'],
+        ['Règlement sur l\'anonymisation des renseignements personnels', 'https://www.legisquebec.gouv.qc.ca/fr/document/rc/A-2.1,%20r.%200.1'],
+        ['Loi modernisant des dispositions législatives en matière de protection des renseignements personnels', 'https://www.publicationsduquebec.gouv.qc.ca/fileadmin/Fichiers_client/lois_et_reglements/LoisAnnuelles/fr/2021/2021C25F.PDF'],
+        ['Évaluer pour que ça compte vraiment', 'https://www.cse.gouv.qc.ca/publications/evaluer-compte-vraiment-rebe-16-18-50-0508/']
+    ])('%s', (titre, lien) => {
+        expect(biblio).toContain(titre);
+        expect(biblio).toContain('<a href="' + lien + '" target="_blank" rel="noopener noreferrer"');
+    });
+});

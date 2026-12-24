@@ -231,7 +231,7 @@
            Référence : CSÉ (2018), Évaluer pour que ça compte vraiment
            ──────────────────────────────────────────────────── */
         som: {
-            titre: 'Comprendre sa pratique sommative',
+            titre: 'La pratique cumulative',
             cssPrefix: 'guide-som',
             pages: [
                 {
@@ -312,7 +312,7 @@
 <h4>Par spécifications (code SPE)</h4>
 <p>Chaque travail est jugé <strong>conforme ou non conforme</strong> à des spécifications définies d'avance ; la note finale dépend du nombre de spécifications réussies (les «&nbsp;ensembles&nbsp;»). Le Conseil note d'ailleurs que la communication d'une évaluation certificative «&nbsp;peut également prendre une forme dichotomique : succès ou échec&nbsp;». En anglais : <em>Specifications Grading</em>.</p>
 <h4>Sommative (code SOM) – le point de contraste</h4>
-<p>La pratique cumulative habituelle calcule une moyenne pondérée. <strong>Ce n'est pas une PAN</strong> : c'est la pratique dont le Conseil interroge le cumul de points. Luciole la propose au même titre que les autres. (Le guide <strong>« Comprendre sa pratique sommative »</strong> lui est consacré.)</p>
+<p>La pratique cumulative habituelle calcule une moyenne pondérée. <strong>Ce n'est pas une PAN</strong> : c'est la pratique dont le Conseil interroge le cumul de points. Luciole la propose au même titre que les autres. (Le guide <strong>« La pratique cumulative »</strong> lui est consacré.)</p>
 <div class="guide-pedagogique-astuce">Le choix entre Standards et Spécifications n'a pas à être tranché tout de suite, ni de façon définitive : commence par une pratique, sur une partie de ton cours, et ajuste.</div>`
                 },
                 {
