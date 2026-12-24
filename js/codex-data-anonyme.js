@@ -238,7 +238,7 @@ var CLES = [
     { nom: 'jugementsDenotation_gc_', prefixe: true, schema: { type: 'parPratique', de: PAR_DA(V) } },
     { nom: 'jugementsDenotation_c_', prefixe: true, suffixeTelQuel: true, schema: { type: 'parPratique', de: PAR_DA(V) } },
     { nom: 'snapshots_', prefixe: true, schema: CAPTURES },
-    // Les annotations : une forme à elles (`_annotations`), le texte et les tampons seulement.
+    // Les annotations : une forme à elles (`_annotations`) : le texte tapé, les tampons et les codes avec leurs mots.
     { nom: 'annotationsTravaux', special: 'annotations' },
     // Le cours et la pratique : aucun élève.
     { nom: 'productions', schema: LISTE(FICHE_PRODUCTION) },
@@ -757,13 +757,113 @@ function _idNeutreDuGroupeCours(ctx, id) {
 /* ===============================
    LES ANNOTATIONS
    ===============================
-   Seuls partent : le texte tapé sur la copie (texte libre) et les tampons posés (leur identifiant).
-   Le tracé à la main, les formes, les positions et l'identifiant du fichier ne partent pas.
+   Partent : le texte tapé sur la copie, les tampons posés et les codes posés, AVEC LEURS MOTS (décision de
+   Grégoire, 24 déc. 2026, 9 h 19 : « les annotations, les codes et les tampons marqués par l'enseignant.
+   Pas nécessairement les dessins, mais au moins le texte qui y correspond »).
+     - un tampon : son identifiant, son nom, sa phrase et le nom de sa catégorie, tels que l'élève les a
+       lus (le figé de la copie exportée d'abord, sinon les réglages du moment) ;
+     - un code : son identifiant, son numéro, son nom et sa rétroaction, selon la grille de la copie.
+   Ces mots viennent de l'enseignant·e : ils passent par le même nettoyage des noms que tout autre texte.
+   Le tracé à la main, les formes, les dessins, les positions et l'identifiant du fichier ne partent pas.
+
+   LES LECTEURS. Ce moteur ne sait pas ce qu'un tampon ou un code veut dire : il le demande aux deux lecteurs
+   de l'application (`travauxOutils.figerTamponsDeLaCopie`, `codesAnnotation.code`), ou à ceux qu'un banc lui
+   passe (`options.annotations`). Sans lecteur, l'identifiant part seul, comme avant.
 */
-function _annotations(valeur, ctx, lieu) {
+var PREFIXE_CODE = 'errfr_';   // celui de js/codes-annotation.js : il vit dans les annotations déjà posées
+
+function _lecteursDAnnotation(options) {
+    var passes = (options && options.annotations) || {};
+    var T = window.travauxOutils;
+    var C = window.codesAnnotation;
+    var tampons = passes.tampons;
+    if (!tampons && T && typeof T.figerTamponsDeLaCopie === 'function') {
+        tampons = function(annotation, fige) {
+            var f = T.figerTamponsDeLaCopie(annotation, fige);
+            return (f && f.tampons) || {};
+        };
+    }
+    var code = passes.code || ((C && typeof C.code === 'function') ? C.code : null);
+    return { tampons: tampons || null, code: code };
+}
+
+function _ficheParId(liste, id) {
+    return (Array.isArray(liste) ? liste : []).filter(function(x) { return x && x.id === id; })[0] || null;
+}
+
+/**
+ * La grille d'une copie annotée, lue dans le trimestre qu'on anonymise : celle de l'évaluation de cette
+ * production pour cet·te élève, sinon celle de la production. `null` : le code se lira en repli.
+ */
+function _grilleDeLAnnotation(a, g) {
+    var d = g.donnees || {};
+    var evaluations = Array.isArray(d[g.prefixe + 'evaluationsSauvegardees']) ? d[g.prefixe + 'evaluationsSauvegardees'] : [];
+    var grilleId = '';
+    evaluations.forEach(function(ev) {
+        if (ev && ev.grilleId && ev.productionId === a.productionId && String(ev.etudiantDA || '').trim() === String(a.etudiantDA || '').trim()) grilleId = ev.grilleId;
+    });
+    if (!grilleId) grilleId = (_ficheParId(d[g.prefixe + 'productions'], a.productionId) || {}).grilleId || '';
+    if (!grilleId) return null;
+    return _ficheParId(d[g.prefixe + 'grillesTemplates'], grilleId) || _ficheParId(d.grillesTemplates, grilleId);
+}
+
+/** Pose `source[champ]` dans `objet`, nettoyé, quand c'est un texte non vide. */
+function _poserMot(objet, champ, source, ctx, ici) {
+    var texte = source ? source[champ] : null;
+    if (typeof texte === 'string' && texte.trim() !== '') objet[champ] = _nettoyerChaine(texte, ctx, ici, objet, champ);
+}
+
+function _tamponsDeLaPage(page, mots, ctx, ici) {
+    var tampons = [];
+    (Array.isArray(page.stickers) ? page.stickers : []).forEach(function(k) {
+        if (!k || typeof k !== 'object') return;
+        var tampon = {};
+        if (k.autocollantId !== undefined) tampon.autocollantId = _nettoyerValeur(k.autocollantId, ctx, ici, tampon, 'autocollantId');
+        if (typeof k.texteTampon === 'string') tampon.texteTampon = _nettoyerChaine(k.texteTampon, ctx, ici, tampon, 'texteTampon');
+        if (k.jetonType !== undefined) tampon.jetonType = _nettoyerValeur(k.jetonType, ctx, ici, tampon, 'jetonType');
+        var lu = mots[k.autocollantId];
+        if (lu && typeof lu === 'object') {
+            _poserMot(tampon, 'nom', lu, ctx, ici);
+            _poserMot(tampon, 'phrase', lu, ctx, ici);
+            if (typeof lu.nomCategorie === 'string' && lu.nomCategorie.trim() !== '') tampon.categorie = _nettoyerChaine(lu.nomCategorie, ctx, ici, tampon, 'categorie');
+        }
+        if (Object.keys(tampon).length > 0) tampons.push(tampon);
+    });
+    return tampons;
+}
+
+function _codesDeLaPage(page, grille, ctx, ici) {
+    var codes = [];
+    (Array.isArray(page.shapes) ? page.shapes : []).forEach(function(f) {
+        if (!f || typeof f.type !== 'string' || f.type.indexOf(PREFIXE_CODE) !== 0) return;
+        var code = {};
+        code.id = _nettoyerValeur(f.type, ctx, ici, code, 'id');
+        var lu = ctx.lecteurs.code ? ctx.lecteurs.code(grille, f.type) : null;
+        if (lu && typeof lu === 'object') {
+            if (lu.numero !== undefined && lu.numero !== null) code.numero = _nettoyerValeur(String(lu.numero), ctx, ici, code, 'numero');
+            _poserMot(code, 'nom', lu, ctx, ici);
+            _poserMot(code, 'retroaction', lu, ctx, ici);
+        }
+        codes.push(code);
+    });
+    return codes;
+}
+
+function _textesDeLaPage(page, ctx, ici) {
+    var textes = [];
+    (Array.isArray(page.textAnnotations) ? page.textAnnotations : []).forEach(function(t) {
+        if (t && typeof t.text === 'string' && t.text !== '') {
+            textes.push(_nettoyerChaine(t.text, ctx, { chemin: ici.chemin + '.textes', dossier: ici.dossier, da: ici.da }, textes, textes.length));
+        }
+    });
+    return textes;
+}
+
+function _annotations(valeur, ctx, lieu, g) {
     if (!Array.isArray(valeur)) return [];
     var s = ctx.secret;
     var sortie = [];
+    var fichiers = (g.donnees || {})[g.prefixe + 'fichiersTravaux'];
     valeur.forEach(function(a) {
         if (!a || typeof a !== 'object') return;
         var e = s.parDA[String(a.etudiantDA || '').trim()];
@@ -773,26 +873,18 @@ function _annotations(valeur, ctx, lieu) {
         fiche.productionId = _nettoyerValeur(a.productionId || '', ctx, ici, fiche, 'productionId');
         if (a.dateCreation) fiche.dateCreation = _nettoyerValeur(a.dateCreation, ctx, ici, fiche, 'dateCreation');
         if (a.dateModification) fiche.dateModification = _nettoyerValeur(a.dateModification, ctx, ici, fiche, 'dateModification');
+        // Les mots des tampons de CETTE copie : son figé d'abord (ce que l'élève a reçu), sinon les réglages du moment.
+        var copie = _ficheParId(fichiers, a.fichierId);
+        var mots = (ctx.lecteurs.tampons && ctx.lecteurs.tampons(a, copie ? copie.tamponsFiges : null)) || {};
+        var grille = _grilleDeLAnnotation(a, g);
         var pages = (a.pages && typeof a.pages === 'object') ? a.pages : {};
         Object.keys(pages).forEach(function(p) {
             var page = pages[p] || {};
-            var textes = [];
-            (Array.isArray(page.textAnnotations) ? page.textAnnotations : []).forEach(function(t) {
-                if (t && typeof t.text === 'string' && t.text !== '') {
-                    textes.push(_nettoyerChaine(t.text, ctx, { chemin: ici.chemin + '.textes', dossier: ici.dossier, da: ici.da }, textes, textes.length));
-                }
-            });
-            var tampons = [];
-            (Array.isArray(page.stickers) ? page.stickers : []).forEach(function(k) {
-                if (!k || typeof k !== 'object') return;
-                var tampon = {};
-                if (k.autocollantId !== undefined) tampon.autocollantId = _nettoyerValeur(k.autocollantId, ctx, ici, tampon, 'autocollantId');
-                if (typeof k.texteTampon === 'string') tampon.texteTampon = _nettoyerChaine(k.texteTampon, ctx, ici, tampon, 'texteTampon');
-                if (k.jetonType !== undefined) tampon.jetonType = _nettoyerValeur(k.jetonType, ctx, ici, tampon, 'jetonType');
-                if (Object.keys(tampon).length > 0) tampons.push(tampon);
-            });
-            if (textes.length > 0 || tampons.length > 0) {
-                fiche.pages[String(parseInt(p, 10) || 0)] = { textes: textes, tampons: tampons };
+            var textes = _textesDeLaPage(page, ctx, ici);
+            var tampons = _tamponsDeLaPage(page, mots, ctx, { chemin: ici.chemin + '.tampons', dossier: ici.dossier, da: ici.da });
+            var codes = _codesDeLaPage(page, grille, ctx, { chemin: ici.chemin + '.codes', dossier: ici.dossier, da: ici.da });
+            if (textes.length > 0 || tampons.length > 0 || codes.length > 0) {
+                fiche.pages[String(parseInt(p, 10) || 0)] = { textes: textes, tampons: tampons, codes: codes };
             }
         });
         sortie.push({ fiche: fiche, rang: e.rang });
@@ -1006,7 +1098,7 @@ function _direCleEcartee(nom, clesEcartees) {
 }
 
 function _nettoyerSelonLaRegle(regle, valeur, g, ctx, lieu, cleSortie) {
-    if (regle.special === 'annotations') return _annotations(valeur, ctx, lieu);
+    if (regle.special === 'annotations') return _annotations(valeur, ctx, lieu, g);
     var source = (regle.nom === 'evaluationsSauvegardees') ? _preparerEvaluations(valeur, g.productions, g.regles) : valeur;
     return _appliquer(regle.schema, source, ctx, lieu, g.groupe, cleSortie);
 }
@@ -1021,6 +1113,7 @@ function _nettoyerSelonLaRegle(regle, valeur, g, ctx, lieu, cleSortie) {
  * @param {Object} [options.resultats] - { [dossier]: { [da]: résultat } } : les résultats finals, calculés par l'appelant
  * @param {string} [options.description]
  * @param {Object} [options.regles] - pour un banc : { evaluationNonRecevable, estDiagnostique }
+ * @param {Object} [options.annotations] - pour un banc : { tampons(annotation, fige) → { [id]: { nom, phrase, nomCategorie } }, code(grille, id) → { numero, nom, retroaction } }
  * @param {Function} [options.hasard] - pour un banc : (n) → entier dans [0, n[
  * @returns {{document: Object, rapport: Object}} la session (elle porte aussi, en mémoire seulement, ce qui sert à relire et à sceller)
  */
@@ -1039,7 +1132,8 @@ function construire(lectures, options) {
     };
     var ctx = {
         secret: secret, rapport: rapport, textes: [],
-        pseudonyme: _validerPseudonyme(options.pseudonyme, secret)
+        pseudonyme: _validerPseudonyme(options.pseudonyme, secret),
+        lecteurs: _lecteursDAnnotation(options)
     };
 
     var groupes = {};
@@ -1063,7 +1157,7 @@ function construire(lectures, options) {
         var productions = donnees[prefixe + 'productions'];
 
         Object.keys(donnees).sort().forEach(function(cleComplete) {
-            _traiterCle(cleComplete, donnees, { prefixe: prefixe, dossier: dossier, groupe: groupe, productions: productions, regles: regles, clesEcartees: clesEcartees, clesParties: clesParties }, ctx);
+            _traiterCle(cleComplete, donnees, { prefixe: prefixe, dossier: dossier, groupe: groupe, donnees: donnees, productions: productions, regles: regles, clesEcartees: clesEcartees, clesParties: clesParties }, ctx);
         });
 
         // Les résultats finals du groupe, calculés par l'appelant (le geste de clôture) : par élève, rangés dans l'ordre tiré.
