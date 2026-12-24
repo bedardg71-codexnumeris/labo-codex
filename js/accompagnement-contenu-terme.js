@@ -439,7 +439,8 @@ const GLOSSAIRE = {
         categorie: 'Planification',
         etape: 'competence',
         definition: 'Structure pédagogique en cinq étapes pour organiser une leçon : Ouverture (capter l\'attention, justifier l\'objectif, vérifier les préalables), Modélisation (démontrer), Pratique guidée (accompagner), Pratique autonome (laisser faire seul·e), Clôture (synthétiser). Les cinq blocs sont dans la palette de la carte, dans leur propre zone — ce sont des activités à part entière, et rien ne t\'oblige à les utiliser.',
-        voir: 'Conception › Alignement'
+        voir: 'Conception › Alignement',
+        guide: 'enseignement-explicite'   // #439 (1.301) : « Ouvrir le guide », comme SOLO, ACP et RàI
     },
 
     'som-sommative': {

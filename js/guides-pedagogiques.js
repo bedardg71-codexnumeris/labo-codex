@@ -2,16 +2,17 @@
    GUIDES PÉDAGOGIQUES — Module unifié
    ------------------------------------------------------------
    Un seul moteur de rendu pour tous les guides pédagogiques de
-   Labo Codex. Guides actuels : SOLO, ACP, RàI. Extensible :
-   ajouter une entrée dans GUIDES_PEDAGOGIQUES suffit (guides
-   PAN et Enseignement explicite prévus dans un chantier futur).
+   Luciole. Sept guides : SOLO, ACP, RàI, sommative, modalités (PAN),
+   cadre réglementaire (RREC) et Enseignement explicite (#439, les
+   deux derniers posés le 24 déc. 2026). Ajouter une entrée dans
+   GUIDES_PEDAGOGIQUES suffit.
 
    Specs : Plan Accompagnement/PLAN_guides_pedagogiques.md (23 mai 2026)
    Contenu : Plan Accompagnement/REVISION_contenu_guides_SOLO-ACP-RAI.md
              (validé par Grégoire le 4 juin 2026)
 
    API publique (dispatcher data-action de main.js) :
-   - ouvrirGuidePedagogique(idGuide)   data-param="solo" | "acp" | "rai" | "som" | "pan"
+   - ouvrirGuidePedagogique(idGuide)   data-param="solo" | "acp" | "rai" | "som" | "pan" | "pan-rrec" | "enseignement-explicite"
    - fermerGuidePedagogique()
 
    Panneau : #guide-pedagogique-panel (index.html), construit
@@ -340,6 +341,172 @@
 <h4>Et le cadre légal ?</h4>
 <p>Choisir une PAN ne te place pas hors du règlement : le seuil de réussite de 60&nbsp;% et les règles de ta PIEA continuent de s'appliquer. Ce volet est traité dans le guide compagnon <strong>« Cadre réglementaire »</strong>.</p>
 <div class="guide-pedagogique-astuce">En résumé : le Conseil fournit le <em>pourquoi</em> (le cumul ne témoigne pas fidèlement des acquis), les PAN et les PRÉN fournissent le <em>comment</em> (certifier l'atteinte, ou dissocier la rétroaction de la note), et le guide réglementaire fournit le <em>cadre</em> (60&nbsp;%, PIEA).</div>`
+                }
+            ]
+        },
+
+        /* ────────────────────────────────────────────────────
+           Guide du cadre réglementaire (RREC) — 4 pages (#439, 1.301)
+           Source : Plan Accompagnement/PLAN_guide_PAN_refonte_RREC.md, § 3
+           (rédigé le 29 mai 2026). Posé le 24 déc. 2026 avec les mots
+           d'aujourd'hui (Luciole, « étudiant·e », les familles de pratiques,
+           le « Seuil minimal de réussite » de l'échelle) : mots à la
+           validation de Grégoire (T3 de la consigne 1.301).
+           ⚠ REGISTRE (décision de Grégoire, 29 mai 2026) : le guide ne dit
+           JAMAIS que l'application garantit ou certifie la conformité. Les
+           verbes sont aider, cadrer, aligner. Tenu par la sentinelle
+           sentinelle-439-guides-manquants.
+           Réf. : Talbert & Clark (2023) ; RREC (RLRQ, c. C-29, r. 4), art. 25 et 27
+           ──────────────────────────────────────────────────── */
+        'pan-rrec': {
+            titre: 'Cadre réglementaire (RREC)',
+            cssPrefix: 'guide-pan-rrec',
+            pages: [
+                {
+                    // Les deux titres de ce guide disent « pratique alternative », pas le sigle : règle du 4 déc. 2026 (lot f, point 5), tenue par fiches-notation-point-5.
+                    titre: 'Une pratique alternative, et pourquoi le cadre légal compte d’emblée',
+                    contenu: `
+<p>Une <strong>pratique alternative de notation (PAN)</strong> s'interroge sur ce que la note finale d'un cours devrait représenter : la <em>moyenne du parcours</em> de l'étudiant·e, ou le <em>niveau de maîtrise atteint à la fin</em> ?</p>
+<p>La notation sommative traditionnelle additionne et moyenne toutes les notes depuis le début du trimestre. Une note faible obtenue au premier essai pèse autant qu'une note solide obtenue à la fin, même si l'étudiant·e a appris entre les deux. Une PAN propose plutôt de <strong>certifier la maîtrise démontrée</strong> : on retient les meilleures preuves de compétence, on autorise des reprises, on traite les premières évaluations comme formatives.</p>
+<p>Au cégep, cette liberté pédagogique s'exerce <strong>à l'intérieur d'un cadre</strong> : le <em>Règlement sur le régime des études collégiales</em> (RREC). Bonne nouvelle, et c'est le fil de ce guide : ce cadre ne t'oblige pas à moyenner. Il verrouille un seul point qui te concerne directement : la note qui traduit l'<strong>atteinte minimale des objectifs d'un cours est de 60&nbsp;%</strong> (art. 27). Tout le reste (comment tu y arrives, avec quelle échelle, avec ou sans reprises) relève de ton jugement et de la politique de ton collège.</p>
+<p>Autrement dit : <strong>une PAN n'est pas une entorse au règlement, c'en est une lecture exigeante.</strong> Les pages suivantes précisent ce que le RREC exige (et n'exige pas), comment Luciole te cadre, et où ta responsabilité prend le relais.</p>
+<p class="guide-pedagogique-ref">Talbert, R., &amp; Clark, D. (2023). <em>Grading for Growth: A Guide to Alternative Grading Practices That Promote Authentic Learning and Student Engagement</em>. Routledge. — Québec, <em>Règlement sur le régime des études collégiales</em> (RLRQ, chapitre C-29, r. 4), art. 25 et 27.</p>`
+                },
+                {
+                    titre: 'Ce que le RREC exige (et ce qu’il n’exige pas)',
+                    contenu: `
+<p>Le RREC s'adresse aux <strong>collèges et au ministre</strong>, pas aux logiciels ni directement aux pratiques individuelles. Pour un·e enseignant·e qui évalue, trois éléments seulement ont une portée concrète.</p>
+<h4>Ce que le RREC exige</h4>
+<ul>
+    <li><strong>Un seuil de réussite à 60&nbsp;%</strong> : «&nbsp;La note traduisant l'atteinte minimale des objectifs d'un cours est de 60&nbsp;%&nbsp;» (art. 27). Peu importe ta pratique, la note finale versée au dossier doit faire de 60&nbsp;% le seuil de réussite.</li>
+    <li><strong>Une évaluation par cours</strong> : l'apprentissage est évalué pour chaque cours (art. 27). L'évaluation «&nbsp;pour l'ensemble du programme&nbsp;» (épreuve synthèse) est une responsabilité de ton collège, pas de ton cours individuel.</li>
+    <li><strong>Le respect de la PIEA de ton collège</strong> : chaque collège adopte une <em>Politique institutionnelle d'évaluation des apprentissages</em> (art. 25). C'est <strong>elle</strong>, et non le RREC seul, qui encadre les détails : reprises permises ou non, pondérations planchers, modalités de l'incomplet, etc.</li>
+</ul>
+<h4>Ce que le RREC n'exige pas</h4>
+<ul>
+    <li>Il n'impose <strong>aucune méthode de calcul</strong> : ni moyenne pondérée, ni somme de points. Une note de portfolio ou de maîtrise est aussi recevable qu'une moyenne, tant que 60&nbsp;% reste le seuil d'atteinte des objectifs.</li>
+    <li>Il n'interdit <strong>ni les reprises, ni les portfolios, ni la sélection des meilleures preuves</strong>. Le règlement parle d'<em>atteinte des objectifs et des standards</em>, pas du chemin pour y arriver.</li>
+</ul>
+<div class="guide-pedagogique-astuce">C'est précisément parce que le RREC raisonne en <em>atteinte d'objectifs et de standards</em>, et non en méthode de calcul, qu'une PAN est compatible avec lui. Une PAN bien conçue mesure mieux l'atteinte réelle des objectifs qu'une moyenne tirée vers le bas par les premiers essais.</div>`
+                },
+                {
+                    titre: 'Comment Luciole te cadre (et où s’arrête son rôle)',
+                    contenu: `
+<p>Luciole t'aide à rester dans le cadre, par deux mécanismes. Elle ne se substitue ni à ton jugement ni à ta PIEA.</p>
+<h4>Ce que l'application fait pour toi</h4>
+<ul>
+    <li><strong>Un seuil de réussite à 60&nbsp;% au départ</strong> : dans l'échelle de départ, le «&nbsp;Seuil minimal de réussite&nbsp;» commence à 60&nbsp;%, et le Suivi situe chaque étudiant·e par rapport à ce seuil&nbsp;; sans ce seuil, par rapport à la note de passage, 60&nbsp;%. L'application est donc alignée d'emblée sur l'art. 27.</li>
+    <li><strong>Une conversion des niveaux en pourcentage</strong> : quelle que soit l'échelle (IDME, spécifications, niveaux de maîtrise), l'application convertit le profil de l'étudiant·e en une note en pourcentage. Une PAN produit ainsi toujours une note interprétable au regard du seuil de 60&nbsp;%, et transmissible au système de référence.</li>
+</ul>
+<h4>Où ta responsabilité prend le relais</h4>
+<ul>
+    <li><strong>Le seuil se règle.</strong> Tu peux déplacer le «&nbsp;Seuil minimal de réussite&nbsp;» de ton échelle. L'application te laisse cette liberté, mais la <strong>note finale que tu transmets à Léa</strong> doit respecter le seuil de 60&nbsp;% prévu par ta PIEA. L'application ne le vérifie pas à ta place.</li>
+    <li><strong>L'application cadre, elle ne certifie pas.</strong> Elle calcule une note cohérente avec ta pratique&nbsp;; elle ne déclare pas ta pratique «&nbsp;conforme&nbsp;». La conformité se joue dans ta PIEA et dans la note versée au dossier officiel, pas dans le logiciel.</li>
+</ul>
+<div class="guide-pedagogique-astuce">En cas de doute sur ce que ta PIEA permet (reprises, pondérations, seuils), valide auprès de ta conseillère ou de ton conseiller pédagogique avant d'arrêter ta pratique. Luciole est un outil de jugement professionnel <em>en amont</em> du dossier officiel, pas le dossier lui-même.</div>`
+                },
+                {
+                    titre: 'Choisir et appliquer une pratique alternative conforme dans Luciole',
+                    contenu: `
+<h4>Choisir ta pratique</h4>
+<p>Va dans <strong>Conception › Pratiques</strong>. Tu peux y choisir ou configurer :</p>
+<ul>
+    <li><strong>Par standards</strong> : tu fixes des cibles d'apprentissage et tu juges le degré de maîtrise de chacune.</li>
+    <li><strong>Par spécifications</strong> : chaque travail est jugé conforme ou non&nbsp;; la note suit le forfait atteint (p.&nbsp;ex. C = 60&nbsp;%, B = 80&nbsp;%, A = 100&nbsp;%).</li>
+    <li><strong>Dénotation</strong> : la rétroaction qualitative remplace la note en cours de route&nbsp;; la note certificative s'établit à la fin.</li>
+    <li><strong>Hybride</strong> : la note se construit encore par cumul, en niveaux de performance (p.&nbsp;ex. IDME), mais une note peut être révisée en cours d'apprentissage.</li>
+    <li><strong>Cumulative</strong> : une moyenne pondérée, pour les contextes où c'est la pratique officielle ou pour faciliter la transition.</li>
+</ul>
+<h4>Reprises et jetons</h4>
+<p>Le RREC <strong>n'interdit pas</strong> les reprises&nbsp;; il ne les mentionne même pas. Leur encadrement relève de ta PIEA. Dans l'application, les jetons structurent le droit à l'erreur : un nombre fini d'occasions de délai ou de reprise. Vérifie simplement que tes règles de reprise sont compatibles avec celles de ton collège.</p>
+<h4>Le seuil de 60&nbsp;%, toujours</h4>
+<p>Quelle que soit la pratique retenue, garde en tête le point verrouillé par l'art. 27 : dans la note finale, <strong>60&nbsp;% est le seuil d'atteinte minimale des objectifs</strong>. L'application t'y aide au départ&nbsp;; à toi de t'assurer que la note transmise le respecte.</p>
+<h4>Une évaluation par cours, pas par programme</h4>
+<p>Luciole évalue au niveau du cours, ce que demande l'art. 27. L'évaluation «&nbsp;pour l'ensemble du programme&nbsp;» (épreuve synthèse, sanction, octroi des unités) appartient à ton collège et au ministère&nbsp;; ce n'est pas le rôle de l'application, et c'est normal.</p>
+<div class="guide-pedagogique-astuce">Retiens la répartition des rôles : <strong>l'application</strong> t'aide à produire une note cohérente avec ta pratique et alignée au départ sur 60&nbsp;%&nbsp;; <strong>ta PIEA</strong> fixe ce qui est permis dans ton collège&nbsp;; <strong>toi</strong>, tu transmets la note finale en t'assurant qu'elle respecte ce cadre. Une PAN bien tenue n'enfreint pas le règlement : elle l'honore en certifiant la maîtrise réellement atteinte.</div>`
+                }
+            ]
+        },
+
+        /* ────────────────────────────────────────────────────
+           Guide Enseignement explicite — 4 pages (#439, 1.301)
+           Source : Plan Accompagnement/PLAN_guides_pedagogiques.md, § 4.3
+           (rédigé le 23 mai 2026). Posé le 24 déc. 2026 : la page « Plan de
+           la leçon » et sa case sont parties le 8 août (#424, lot G) ; les
+           cinq étapes sont des blocs de la palette de Conception › Alignement,
+           que rien n'oblige à utiliser. Les phrases qui décrivaient l'ancienne
+           case, la préférence par défaut et les réorganisations automatiques
+           disent ce que fait l'application d'aujourd'hui. Mots à la validation
+           de Grégoire (T3 de la consigne 1.301). Aucune préférence
+           `enseignementExpliciteDefaut` (S2).
+           Réf. : Gauthier, Bissonnette & Richard (2013)
+           ──────────────────────────────────────────────────── */
+        'enseignement-explicite': {
+            titre: 'Guide Enseignement explicite',
+            cssPrefix: 'guide-enseignement-explicite',
+            pages: [
+                {
+                    titre: 'Qu’est-ce que l’enseignement explicite ?',
+                    contenu: `
+<p>L'<strong>enseignement explicite</strong> est une approche pédagogique structurée qui rend chaque étape de l'apprentissage visible pour l'étudiant·e. Plutôt que de le ou la laisser deviner ou construire sans appui, l'enseignant·e <em>montre, modélise, accompagne, vérifie</em>.</p>
+<p>Trois principes fondateurs :</p>
+<ul>
+    <li><strong>Rendre les processus cognitifs visibles</strong> : l'enseignant·e pense à voix haute, montre ses choix.</li>
+    <li><strong>Soutenir progressivement l'autonomie</strong> : de la modélisation à la pratique autonome, le soutien diminue par étapes.</li>
+    <li><strong>Vérifier la compréhension fréquemment</strong> : pas seulement à la fin, mais à chaque étape.</li>
+</ul>
+<p>Dans Luciole, les <strong>cinq étapes</strong> de l'enseignement explicite (voir la page suivante) sont des blocs de la carte de Conception › Alignement : tu les places dans une leçon, et rien ne t'oblige à les utiliser.</p>
+<p class="guide-pedagogique-ref">Gauthier, C., Bissonnette, S., &amp; Richard, M. (avec la collaboration de Castonguay, M.) (2013). <em>Enseignement explicite et réussite des élèves : la gestion des apprentissages</em>. ERPI.</p>`
+                },
+                {
+                    titre: 'Les cinq étapes structurantes',
+                    contenu: `
+<p>Une leçon en enseignement explicite s'organise en cinq étapes. Ce sont les cinq blocs de la zone «&nbsp;Enseignement explicite&nbsp;» de la palette.</p>
+<h4>1. Ouverture</h4>
+<p>Établir le contexte. Rappeler les apprentissages antérieurs. Annoncer l'objectif de la leçon et vérifier les préalables.</p>
+<h4>2. Modélisation</h4>
+<p>L'enseignant·e montre comment faire, verbalise ses choix, explicite son raisonnement. L'étudiant·e observe, sans faire encore. C'est la phase où le «&nbsp;comment penser&nbsp;» devient visible.</p>
+<h4>3. Pratique guidée</h4>
+<p>L'étudiant·e commence à faire, avec un soutien soutenu : l'enseignant·e accompagne, corrige, fait des allers-retours fréquents. C'est la phase de transition la plus délicate : c'est ici que les malentendus se forment ou se résolvent.</p>
+<h4>4. Pratique autonome</h4>
+<p>L'étudiant·e fait sans aide, sur des tâches calibrées pour son niveau actuel. L'enseignant·e supervise, mais intervient le moins possible. C'est ici que se consolide ce qui a été enseigné.</p>
+<h4>5. Clôture</h4>
+<p>Synthèse, retour sur l'objectif, vérification finale, lien avec la leçon suivante.</p>`
+                },
+                {
+                    titre: 'Quand l’utiliser (et quand ne pas l’utiliser)',
+                    contenu: `
+<p>L'enseignement explicite est particulièrement <strong>indiqué</strong> pour :</p>
+<ul>
+    <li>l'enseignement de procédures, de méthodes, de stratégies (par exemple : structurer un paragraphe, résoudre un type de problème)&nbsp;;</li>
+    <li>les concepts complexes qui demandent une décomposition fine&nbsp;;</li>
+    <li>les étudiant·es qui débutent dans un domaine (peu de connaissances préalables)&nbsp;;</li>
+    <li>les situations où une compréhension précise est essentielle avant le transfert.</li>
+</ul>
+<p>Il est <strong>moins indiqué</strong>, ou demande une adaptation, pour :</p>
+<ul>
+    <li>l'exploration créative, la résolution de problèmes ouverts&nbsp;;</li>
+    <li>les apprentissages qui dépendent fortement de la discussion entre pairs&nbsp;;</li>
+    <li>les étudiant·es très avancé·es, qui ont déjà l'autonomie cognitive nécessaire&nbsp;;</li>
+    <li>les apprentissages de longue durée et émergents (apprendre à interpréter un texte littéraire, par exemple).</li>
+</ul>
+<div class="guide-pedagogique-astuce">L'enseignement explicite n'est pas <em>la</em> méthode universelle, mais c'est <em>une</em> méthode robuste, particulièrement quand on veut éviter que des étudiant·es se construisent des malentendus qu'il faudra défaire plus tard. Tu peux y recourir pour certaines leçons et pas pour d'autres, selon ce que tu enseignes.</div>`
+                },
+                {
+                    titre: 'L’enseignement explicite en pratique dans Luciole',
+                    contenu: `
+<h4>Placer les étapes dans une leçon</h4>
+<p>Va dans <strong>Conception › Alignement</strong>. Dans la palette, la zone «&nbsp;Enseignement explicite&nbsp;» offre cinq blocs : Ouverture, Modélisation, Pratique guidée, Pratique autonome, Clôture. Glisse dans une leçon ceux dont tu as besoin : ce sont des activités à part entière, et rien ne t'oblige à les prendre toutes.</p>
+<h4>Combiner avec d'autres cadres</h4>
+<p>L'enseignement explicite est compatible avec SOLO, la RàI et l'alignement pédagogique. Concrètement :</p>
+<ul>
+    <li>Les <strong>niveaux SOLO</strong> servent à calibrer la difficulté de chaque étape (la Modélisation cible l'unistructurel, la Pratique autonome peut viser le relationnel).</li>
+    <li>Le <strong>dépistage RàI</strong> aide à repérer les étudiant·es pour qui la Pratique guidée doit se prolonger.</li>
+    <li>L'<strong>alignement pédagogique</strong> aide à relier chaque étape à une compétence et à une évaluation.</li>
+</ul>
+<h4>Documenter le cycle</h4>
+<p>Si tu adoptes le cycle <em>teach-test-revise-test</em> du modèle RàI, les étapes 3 et 4 (Pratique guidée et Pratique autonome) sont les moments où tu observes la réponse de l'étudiant·e. Les productions évaluées durant ces étapes alimentent le dépistage.</p>
+<div class="guide-pedagogique-astuce">L'enseignement explicite t'oblige à clarifier ta démarche pédagogique avant de l'enseigner. Cet effort de structuration en amont est lui-même formateur : il aide à voir ce qui, dans ta pratique habituelle, reste implicite et gagnerait à être rendu visible.</div>`
                 }
             ]
         }
