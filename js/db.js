@@ -2087,6 +2087,12 @@
         }
     }).catch((error) => {
         console.error('❌ [DB] Erreur initialisation:', error);
+        // 1.294, lot A : si la base n'a pas été rendue lisible, le chargeur (js/demarrage-apres-la-base.js) le dit à
+        // l'écran sans attendre son délai. Le drapeau AVANT l'événement, comme `dbReady`.
+        if (window.dbReady !== true) {
+            window.dbEchec = true;
+            window.dispatchEvent(new CustomEvent('db-echec'));
+        }
     });
 
     // Beforeunload : signaler si des écritures IDB sont en cours

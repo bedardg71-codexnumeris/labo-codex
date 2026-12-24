@@ -213,7 +213,7 @@ describe('la page à part ne charge que son script', () => {
 
 describe('dans l\'application', () => {
     it('le script est chargé par index.html', () => {
-        expect(INDEX).toMatch(/<script src="js\/effacer-appareil\.js\?v=\d{8}[a-z]"><\/script>/);
+        expect(INDEX).toMatch(/<script src="js\/effacer-appareil\.js\?v=\d{8}[a-z]" type="text\/luciole"><\/script>/);
     });
 
     it('les invites « Quitter la page ? » se taisent pendant le départ d\'un effacement confirmé', () => {

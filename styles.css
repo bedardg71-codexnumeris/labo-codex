@@ -33016,3 +33016,28 @@ body.mode-clair {
 .cloture-etat-notes { margin: 8px 0; }
 .cloture-saisie[hidden], .cloture-relecture[hidden], .cloture-etat[hidden], .cloture-refus[hidden],
 .cloture-attente[hidden], .cloture-avis[hidden], .cloture-etape > .btn[hidden] { display: none; }
+
+/* 1.294, lot A : « la base ne répond pas » (js/demarrage-apres-la-base.js). Montré avant tout module : le thème
+   n'est pas encore posé, donc les couleurs en dur d'abord, les jetons ensuite. Aucune couleur neuve. */
+.demarrage-base-muette {
+    position: fixed; z-index: 20000;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(520px, calc(100vw - 32px)); box-sizing: border-box;
+    padding: 24px;
+    background: #ffffff; color: #1a1a2e;
+    background: var(--surface-carte, #ffffff); color: var(--texte-principal, #1a1a2e);
+    border: 1px solid #555566;
+    border: 1px solid var(--texte-secondaire, #555566);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    text-align: center;
+}
+.demarrage-base-muette[hidden] { display: none; }
+.demarrage-base-muette-texte { margin: 0 0 20px 0; font-size: 1rem; line-height: 1.5; }
+.demarrage-base-muette-bouton {
+    min-height: 44px; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer;
+    font-family: inherit; font-size: 1rem; font-weight: 600;
+    background: #032e5c; color: #ffffff;
+    background: var(--btn-principal, #032e5c);
+}
+.demarrage-base-muette-bouton:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
