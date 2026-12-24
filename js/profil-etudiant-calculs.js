@@ -849,14 +849,17 @@ function _normaliserNomCritere(nom) {
 }
 
 /**
- * #1322 — DEUX NOMS NORMALISÉS VALENT-ILS LE MÊME CRITÈRE POUR LE DÉPISTAGE ? Égalité, ou l'un commence par l'autre
- * (« structure » répond à « structuredutexte »). Le rapprochement par le début est celui d'aujourd'hui, et il reste :
- * la décision de Grégoire (10 déc. 2026, 8 h 56) est de MESURER d'abord ce qu'il change sur ses vraies grilles.
- * Seule `mesurerSansRapprochementParLeDebut` le suspend, le temps d'un calcul en lecture seule
- * (`RapprochementCriteres.verifier()`, js/rapprochement-criteres-mesure.js). Les deux lecteurs (`trouverCritereDepistage`
- * et le score de l'IPB) passent par ici : une seule règle.
+ * #1322 — DEUX NOMS NORMALISÉS VALENT-ILS LE MÊME CRITÈRE POUR LE DÉPISTAGE ? Seulement à l'égalité : majuscules,
+ * accents et espaces mis à part, rien de plus. C'est la règle des noms du suivi (27 nov. 2026, `cleCritere`).
+ * ↻ 1.300 (décision de Grégoire du 24 déc. 2026, 8 h 48) : le rapprochement « l'un commence par l'autre »
+ * (« structure » répondait à « structuredutexte ») est retiré des deux lecteurs qui passent par ici
+ * (`trouverCritereDepistage` et le suivi des fondations).
+ * LE STOCK : rien n'est réécrit. Une copie dont un critère ne répondait à la grille de dépistage que par le début de
+ * son nom n'est plus lue pour ce critère ; `RapprochementCriteres.verifier()` (js/rapprochement-criteres-mesure.js)
+ * en donne la liste. Lui seul rappelle l'ancienne règle, le temps d'une mesure en lecture seule
+ * (`mesurerAvecRapprochementParLeDebut`) ; l'outil et ce rappel partent ensemble quand la fiche se ferme.
  */
-let _rapprochementParLeDebut = true;
+let _rapprochementParLeDebut = false;
 
 function _nomsDeCritereSeRepondent(nomA, nomB) {
     if (nomA === nomB) return true;
@@ -864,14 +867,14 @@ function _nomsDeCritereSeRepondent(nomA, nomB) {
 }
 
 /**
- * Fait tourner `fn` comme si deux noms ne se répondaient qu'à l'égalité (majuscules, accents et espaces mis à part),
- * puis rétablit la règle, même sur une erreur. Synchrone : `fn` ne doit rien attendre. N'écrit rien.
+ * Fait tourner `fn` comme AVANT la 1.300, quand deux noms se répondaient aussi par leur début, puis rétablit la
+ * règle, même sur une erreur. Synchrone : `fn` ne doit rien attendre. N'écrit rien.
  * @param {Function} fn
  * @returns {*} ce que rend `fn`
  */
-function mesurerSansRapprochementParLeDebut(fn) {
+function mesurerAvecRapprochementParLeDebut(fn) {
     const avant = _rapprochementParLeDebut;
-    _rapprochementParLeDebut = false;
+    _rapprochementParLeDebut = true;
     try { return fn(); } finally { _rapprochementParLeDebut = avant; }
 }
 
@@ -885,9 +888,8 @@ function mesurerSansRapprochementParLeDebut(fn) {
  *   - le critère est réglé « Aucun » au menu SOLO (#740) : silence — c'est un
  *     réglage, pas une anomalie. La règle vit dans `estCritereSurveilleParDepistage`.
  *
- * L'appariement est celui que les moyennes et l'IPB faisaient chacun de leur
- * côté : égalité, ou l'un des deux noms normalisés commence par l'autre
- * (« francais » ↔ « francaisecrit »).
+ * L'appariement : l'égalité des deux noms normalisés (`_nomsDeCritereSeRepondent`,
+ * #1322). « Français » ne répond plus à « Français écrit ».
  *
  * @param {string} nomCritere - `critereNom` d'une entrée de `evaluation.criteres[]`
  * @param {Object} grille - la grille de référence du dépistage
@@ -902,7 +904,7 @@ function trouverCritereDepistage(nomCritere, grille) {
         return !!nomRef && _nomsDeCritereSeRepondent(nomRef, nomEval);
     });
     if (!reference) {
-        if (_rapprochementParLeDebut) console.warn(`  ⚠️ Critère "${nomCritere}" non trouvé dans grille de référence`);
+        if (!_rapprochementParLeDebut) console.warn(`  ⚠️ Critère "${nomCritere}" non trouvé dans grille de référence`);
         return null;
     }
     return estCritereSurveilleParDepistage(reference) ? reference : null;
@@ -1142,7 +1144,7 @@ function _filtrerEtTrierEvaluationsIPB(evaluations, da, productionsIds) {
      · La direction est celle du critère nommé, entre ses deux lectures les plus récentes : son niveau monte (↗),
        descend (↘) ou reste (→). Sans critère nommé (IPB 0) ou avec une seule lecture : →.
      · À série égale, le critère le plus pondéré dans la grille de dépistage est nommé, puis l'ordre de la grille.
-   Le rapprochement des noms reste celui du suivi (`_nomsDeCritereSeRepondent`).
+   Le rapprochement des noms est celui du suivi : l'égalité (`_nomsDeCritereSeRepondent`, #1322).
    =============================== */
 
 /** L'échelle d'une copie, lue une fois par calcul : ses niveaux rangés et le rang de son seuil de maîtrise (null : illisible). */
@@ -2730,7 +2732,7 @@ window.convertirNiveauEnScore = convertirNiveauEnScore;
 window.tableConversionPourEvaluation = tableConversionPourEvaluation;
 window.scoreCritereEvaluation = scoreCritereEvaluation;
 window.trouverCritereDepistage = trouverCritereDepistage;   // #740 — l'appariement partagé des lecteurs
-window.mesurerSansRapprochementParLeDebut = mesurerSansRapprochementParLeDebut;   // #1322 — la mesure de RapprochementCriteres, en lecture seule
+window.mesurerAvecRapprochementParLeDebut = mesurerAvecRapprochementParLeDebut;   // #1322 — la mesure de RapprochementCriteres, en lecture seule
 // #542 A3 — consommée par `profil-etudiant-sections-affichage.js` (carte RàI).
 window.diagnostiquerConversionNiveaux = diagnostiquerConversionNiveaux;
 window.calculerMoyennesCriteres = calculerMoyennesCriteres;
