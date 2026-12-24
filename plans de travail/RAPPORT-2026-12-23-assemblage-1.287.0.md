@@ -4,7 +4,7 @@
 
 ## En une ligne
 
-Balayage court : 24 bancs sur 24, **2 rouges, tous deux à la base** (`je-regarde-lire-ta-classe`, essai B, famille A), 1 essai vert au second passage déjà vu avant ce lot. Aucun rouge sur une note, un niveau ou un dépistage. Verdict : à venir (§ 4).
+**Verdict WebKit VERT (23 déc. 2026, 19 h 56) : jeton code 0 sur `8f95f0335`, 22 rouges tous à la base, aucun neuf (§ 5).** Balayage court : 24 bancs sur 24, 2 rouges, tous deux à la base. Aucun rouge sur une note, un niveau ou un dépistage.
 
 ## 1. Ouverture
 
@@ -49,3 +49,27 @@ Relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.287.0/`.
 - La mémoire n'est pas remontée en trois minutes de relevé (55 % de 16 h 10 à 16 h 13 ; 54 Go rangés au compresseur, qui en occupe 5,4). Le balayage en avait déjà laissé 28 Go (banc `je-regarde-lire-ta-classe`).
 - Le sommet jugé reste `8f95f0335` ; ce paragraphe est poussé depuis un arbre à part (`../labo-codex-1.287.0-rapport`). La reprise garde 1a et joue les 39 demi-morceaux restants.
 - Pour la prochaine fois : jouer le verdict tout de suite après le redémarrage, le balayage court ayant mangé 17 points avant même le premier demi-morceau.
+
+## 5. Verdict complet, reprise (17 h 07 à 19 h 56) sur `8f95f0335` : VERT
+
+Second redémarrage du Mac par Grégoire à 17 h 02 ; charge sous 6 à 17 h 07, mémoire libre 88 %. 1a gardé, 39 demi-morceaux joués un à un, au premier plan, sous `caffeinate -i`. Mémoire libre entre 79 et 89 % du début à la fin ; la garde n'a jamais été approchée.
+
+**Jeton : code 0, sha `8f95f0335c70ee49b66f11d5492a512f4a89c0d5`.** 2 423 essais en 20 morceaux : **2 374 verts, 27 au second essai, 22 rouges (22 à la base), 0 rouge neuf**, 72 sautés. Aucun morceau non joué.
+
+- **Rouges** : 21 inscrits à `echecsConnus`, 1 à `echecsIntermittents` (`pratique-restee-en-denotation-2026-12-04`, 11b). Par rapport au verdict de la 1.286.0 (22 rouges aussi) : ce dernier est rouge ici et l'était au second essai seulement là-bas ; `palette-evaluation-compacte`, « la bulle d'aide générale du nom », fait l'inverse. Les 20 autres sont les mêmes.
+- **Aucun rouge hors de la base** : rien à rejouer sur `main`, aucun cas de délégation (règle 18).
+- **Aucun rouge sur une note, un niveau ou un dépistage.**
+- **Seconds essais** : 27, dont 3 à `echecsIntermittents` et 24 hors base ; 15 des 27 l'étaient déjà au verdict de la 1.286.0 (26 seconds essais). Le jugement les accepte (code 0). Aucun banc neuf de ce lot n'en fait partie.
+- **Réparées** selon le jugement (inscrites à la base, vertes ici) : `carte-aide-materiel` I1, `demo-deja-ouverte-troisieme-groupe` aux deux tailles, `nous-faisons-evaluer` 1180 × 820 « Partir d'un modèle ».
+- **8b coupé puis rejoué** : le chien de garde l'a coupé à 8 minutes (mémoire 85 → 81 %). Rejoué par la commande directe : 130 verts sur 130, 648 s, contre 234 à 272 s aux trois verdicts précédents. Deux bancs portent la durée : `tampons-observation-lot-1-regler` (246 s) et `evaluation-961-retroaction-ne-suit-plus-les-niveaux` (213 s). Non comparé banc par banc à la 1.286 : à mesurer si ces deux écrans paraissent lents à l'usage. Ce rejeu a dépassé dix minutes et l'outil l'a passé en arrière-plan ; rien d'autre ne tournait.
+- Durées des autres demi-morceaux : 103 à 424 s.
+
+Jeton copié sous `~/Library/Caches/labo-codex-verdict/assemblage-1.287.0/jeton-8f95f0335.json` ; jugement dans `jugement.txt`, rouges par demi-morceau dans `rouges-verdict.txt`.
+
+Le sommet de la branche diffère du sha jugé par ce seul rapport : aucun fichier servi, aucun banc n'a changé après `8f95f0335`.
+
+## 6. Reste à faire
+
+- La mise en ligne, depuis le nuage, par le fil d'assemblage. Rien n'est poussé sur `main` d'ici.
+- Les gestes de Grégoire du mandat (iPad et Pencil dans Annoter ; ouvrir un document dans la Modélisation et écrire dessus ; le calendrier d'un service).
+- Après la mise en ligne : retirer `../labo-codex-1.287.0` et `../labo-codex-1.287.0-rapport` par `git worktree remove`.

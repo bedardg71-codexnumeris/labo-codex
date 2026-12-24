@@ -475,29 +475,8 @@ test.describe('La deuxième barre d’Annoter', () => {
         expect(await doublons(page)).toEqual([]);
     });
 
-    test('la Modélisation n’a pas de deuxième barre : `creerLayoutAnnotation` y pose la palette flottante d’avant, verrou compris', async ({ page }) => {
-        await ouvrirAnnoter(page);
-        const m = await page.evaluate(() => {
-            // Le cadre de la Modélisation, tel que `modelisation.js` le nomme ; la visionneuse d'Annoter rend d'abord ses outils.
-            window.travauxUI.detruireLayoutAnnotation();
-            let cadre = document.getElementById('model-conteneur-document');
-            const cree = !cadre;
-            if (cree) { cadre = document.createElement('div'); cadre.id = 'model-conteneur-document'; document.body.appendChild(cadre); }
-            window.travauxUI.creerLayoutAnnotation({ conteneurDocId: 'model-conteneur-document' });
-            const p = cadre.querySelector('#travaux-palette-flottante');
-            const lu = {
-                barreVidee: document.getElementById('travaux-barre2-outils').children.length,
-                palette: !!p, detachee: p ? p.dataset.detachee || null : null,
-                verrou: p ? !!p.querySelector('#travaux-annot-btn-verrou') : null,
-                rattacher: p ? !!p.querySelector('#travaux-btn-rattacher-barre') : null,
-                outils: p ? p.querySelectorAll('.travaux-btn-outil[data-outil]').length : null
-            };
-            window.travauxUI.detruireLayoutAnnotation('model-conteneur-document');
-            if (cree) cadre.remove();
-            return lu;
-        });
-        expect(m).toEqual({ barreVidee: 0, palette: true, detachee: null, verrou: true, rattacher: false, outils: 11 });
-    });
+    // ↻ 23 déc. 2026 (1.289) : la Modélisation a maintenant la deuxième barre, montée par le même code ; la palette
+    // flottante « d'avant, verrou compris » n'existe plus. Voir `modelisation-jumelle-d-annoter.spec.js`.
 
     test('à 820 pt (portrait) : la barre passe sur deux rangées, aucun bouton coupé (le choix du portrait reste ouvert)', async ({ page }) => {
         await page.setViewportSize({ width: 820, height: 1180 });

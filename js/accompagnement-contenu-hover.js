@@ -593,6 +593,9 @@ const TOOLTIPS = {
 
     'tdb-patterns':
         'Progression sur les critères multistructurels (fondations SOLO) identifiés dans ta grille. Complémentaire au niveau RàI, qui situe la note du cours à ce jour devant le seuil minimal de réussite.',
+    // #1118, A5 : la même barre quand SOLO est éteint (mots validés par Grégoire le 22 déc. 2026).
+    'tdb-patterns-sans-solo':
+        'Progression sur tous les critères de ta grille de dépistage.',
     'tdb-rai':
         'Niveau d\'intervention d’après la note du cours à ce jour, devant le seuil minimal de réussite de ton échelle (la note de passage, sans ce seuil). Sous ce seuil, niveau 2 ; niveau 3 avec une difficulté sur un critère de fondation. « Difficulté persistante » donne au moins le niveau 2, même avant la note. Le pattern des derniers artefacts (3 par défaut), qui lit tous les critères de ta grille de référence sauf ceux marqués « Aucun », nomme le besoin. Complémentaire au suivi des fondamentaux, qui cible uniquement les critères multistructurels.',
     'tdb-intervenir':
@@ -655,11 +658,11 @@ const TOOLTIPS = {
     // --- Données confidentielles ---
 
     'profil-confidentiel':
-        'Données confidentielles stockées localement : parcours, défis, diagnostic, notes.',
+        'Données confidentielles stockées localement : parcours, défis, notes.',
     'profil-conf-parcours':
         'ÉPGC (étudiant·e de première génération au cégep) et historique du cours antérieur (ces données sont facultatives).',
     'profil-conf-diagnostic':
-        'Services adaptés (d\'après la liste des étudiant·es, Cadre › Trimestre), catégorie et sous-catégorie du diagnostic. Confidentiel.',
+        'Services adaptés, d\'après la liste des étudiant·es (Cadre › Trimestre). Luciole ne garde pas le diagnostic. Confidentiel.',
 
     // --- Interventions RàI ---
 
@@ -770,8 +773,9 @@ const TOOLTIPS = {
         'Assemble ta pratique de notation complète (CUM, HYB, STD, SPE, DEN) en associant échelle, structure et jetons.',
     'nav-reg-preferences':
         'Personnalise ton interface : outils actifs, ressources affichées, effets visuels et comportement de navigation.',
-    'nav-labo-accompagnement':
-        'Outils d\'observation des apprentissages (SOLO, actions RLO, ACP) et configuration du dépistage RàI (seuils de détection et d\'interprétation).',
+    // 1.288, lot D : la page vient de Labo, où elle s'appelait « Observation ». Texte validé par Grégoire le 23 déc. 2026, 8 h 42.
+    'nav-suivi-depistage':
+        'Les réglages du dépistage : la grille suivie, les seuils, SOLO et RàI.',
     'nav-reg-donnees':
         'Codex, restauration, captures A-C-P, export anonymisé, réinitialisation et maintenance.',
     'nav-reg-apropos':
@@ -847,8 +851,9 @@ const TOOLTIPS = {
 
     // --- Labo ---
 
+    // 1.288, lot D : « observation » retirée de l'énumération (la page est passée dans Suivi). À valider par Grégoire.
     'nav-labo':
-        'Analyser ta démarche et animer ta classe : observation, animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.',
+        'Analyser ta démarche et animer ta classe : animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.',
     // #1152, lot 5 (texte n° 9, validé par Grégoire le 28 oct. 2026, 14 h 36) : les deux sous-onglets sans bulle.
     'nav-labo-comparateur':
         'Ce que deux ou trois pratiques de notation feraient des mêmes parcours, sur des profils fictifs ou sur ton groupe.',
@@ -875,8 +880,10 @@ const TOOLTIPS = {
         'L\'onglet «\u00a0Conception\u00a0» regroupe la conception de tes outils d\'évaluation : productions, grilles, échelles, cartouches et pratiques de notation.',
     'nav-calendrier':
         'L\'onglet «\u00a0Cadre\u00a0» regroupe la configuration de ton espace de travail : trimestre, cours, profil, étudiant·es, horaire et assemblage du groupe-cours.',
+    // 1.288, lot D : « laboratoire d'analyse » (le Labo n'est plus dans Suivi depuis longtemps) cède la place aux réglages
+    // du dépistage, qui y arrivent. À valider par Grégoire.
     'nav-suivi':
-        'L\'onglet «\u00a0Suivi\u00a0» regroupe le portrait du groupe : liste des individus, profil étudiant·e, interventions RàI et laboratoire d\'analyse.',
+        'L\'onglet «\u00a0Suivi\u00a0» regroupe le portrait du groupe : liste des individus, profil étudiant·e, interventions RàI et réglages du dépistage.',
 
     // --- Thème de l’interface ---
 

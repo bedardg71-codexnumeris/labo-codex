@@ -1251,7 +1251,7 @@ var MOTS_CIBLES = Object.freeze({
     titreAvecObjectifs: 'Critères et objectifs ciblés',
     objectif: 'Objectif',
     criteres: function(noms) { return 'Critères : ' + noms; },
-    sansGrille: 'Choisis ta grille de dépistage dans Labo › Observation pour cibler des critères.',
+    sansGrille: 'Choisis ta grille de dépistage dans Suivi › Dépistage pour cibler des critères.',
     sansDonnees: 'Données de référence non disponibles (intervention créée avant la mise à jour).'
 });
 

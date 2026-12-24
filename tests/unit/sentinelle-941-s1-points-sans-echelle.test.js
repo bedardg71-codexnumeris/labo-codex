@@ -96,6 +96,6 @@ describe('#941 S1 · S.d — témoins de source', () => {
     });
     it('le PDF écrit « Note de la copie : » et la note cumulée d\'une sommative', () => {
         expect(source('js/synthese-retroaction-rendu.js')).toContain("'Note de la production : '");
-        expect(source('js/synthese-retroaction-data.js')).toContain('|| construireNoteSommative(da)');
+        expect(source('js/synthese-retroaction-data.js')).toContain('|| construireNoteSommative(da, niveauxSeuls)');
     });
 });

@@ -37,6 +37,9 @@ async function semer(page) {
         const coursId = 'cours-colonnes';
         window.db.setSync('trimestres', [{ id: t, nom: 'Trimestre test', actif: true }]);
         window.db.setSync('trimestreActif', t);
+        // ↻ 1.288, lot A (#1118) : le RàI est éteint au départ dans une installation
+        // neuve. Ce banc juge des colonnes qui n'existent qu'avec lui : il l'allume.
+        window.definirPreference('activerRai', true);
         window.db.setSync('cours', [{ id: coursId, codeCours: 'FRA101', titre: 'Écriture et littérature' }]); // security-ok: fixture de test
         window.db.setSync('infoCours', { id: coursId, codeCours: 'FRA101', groupe: '01', _groupeCoursId: 'GC_COL' }); // security-ok: fixture de test
         window.db.setSync('groupeCoursActif', { id: 'GC_COL', trimestreId: t });

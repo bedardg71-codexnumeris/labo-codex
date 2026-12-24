@@ -3,7 +3,7 @@
  * ET TROIS CONTRÔLES SANS EFFET ONT QUITTÉ L'ÉCRAN SANS LAISSER DE TRACE.
  *
  * Carte des effets du 10 septembre 2026 (§ 4 du cadrage de l'écran de réglage du
- * dépistage) : le champ « dernières productions » de Labo › Outils d'observation
+ * dépistage) : le champ « dernières productions » de Suivi › Dépistage
  * écrivait la préférence `fenetrePatterns`, que personne ne lisait ; les douze
  * calculs de patterns lisent `seuilsInterpretation.nombreProductionsAnalyse` par
  * `obtenirNombreProductionsPourPatterns`, une clé que rien n'écrivait. La fenêtre
@@ -275,8 +275,8 @@ describe('forme du 11 sept. 2026 · les trois seuils de détection sont des CHAM
 
     it('14. à l\'écran : un champ chiffré (↻ 1.278 : celui du seuil de défi est retiré ; ↻ 1.279 : celui de la progression aussi), plus aucun curseur, plus d\'étiquette de curseur, et le peintre est parti', () => {
         const html = readFileSync(path.join(RACINE, 'index.html'), 'utf8');
-        const debut = html.indexOf('id="labo-accompagnement"');
-        const fin = html.indexOf('id="labo-animation"', debut);   // ↻ 23 déc. 2026 (#1237) : la page qui suit « Observation » est l'Animation
+        const debut = html.indexOf('id="suivi-depistage"');
+        const fin = html.indexOf('fin section-suivi', debut);   // ↻ 1.288, lot D : la page, devenue « Dépistage », est la dernière de Suivi
         const ecran = html.slice(debut, fin);
         expect(ecran).not.toContain('v2-seuil-defi');
         expect(ecran).not.toContain('v2-seuil-progression');

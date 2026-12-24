@@ -68,7 +68,7 @@ describe('fiche 2 · A — la valeur du seuil de défi', () => {
     });
 });
 
-/* ------------------------------------------------------------------ B — la page Labo › Observation */
+/* ------------------------------------------------------------------ B — la page Suivi › Dépistage */
 
 function fauxDocument(champs) {
     const elems = {};

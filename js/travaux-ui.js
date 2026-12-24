@@ -568,7 +568,14 @@
         var btn = document.getElementById('travaux-btn-actions');
         var dropdown = document.getElementById('travaux-actions-dropdown');
         if (!btn || !dropdown) return;
+        configurerMenuDeroulant(btn, dropdown);
 
+        // Le bouton vient d'être (re)créé : il prend le mode courant.
+        _rafraichirLabelBtnActions();
+    }
+
+    /** Un bouton de la deuxième barre et son menu (`.actions-dropdown`) : le bouton l'ouvre, un clic ailleurs ou dedans le ferme. */
+    function configurerMenuDeroulant(btn, dropdown) {
         btn.addEventListener('click', function(e) {
             e.stopPropagation();
             dropdown.classList.toggle('ouvert');
@@ -581,9 +588,6 @@
         dropdown.addEventListener('click', function() {
             dropdown.classList.remove('ouvert');
         });
-
-        // Le bouton vient d'être (re)créé : il prend le mode courant.
-        _rafraichirLabelBtnActions();
     }
 
     /**
@@ -637,65 +641,56 @@
         return true;
     }
 
-    /** La palette Annotation flottante, par-dessus le canevas, en haut à gauche (Modélisation). Rend false si elle y était déjà. */
-    function _poserPaletteAnnotation(conteneurDoc) {
-        if (conteneurDoc.querySelector('#travaux-palette-flottante')) return false;
-        const zoneCanvas = conteneurDoc.querySelector('#travaux-zone-canvas') || conteneurDoc;
-        const paletteDiv = document.createElement('div');
-        paletteDiv.innerHTML = travauxOutils.genererHTMLPalette();
-        const paletteEl = paletteDiv.firstElementChild;
-        paletteEl.style.top = '12px';
-        paletteEl.style.left = '12px';
-        zoneCanvas.appendChild(paletteEl);
-        travauxOutils.configurerDragPalette(paletteEl, zoneCanvas);
+    const IDS_PALETTES_ANNOTER = ['travaux-palette-flottante', 'travaux-palette-erreurs-fr', 'travaux-palette-tampons'];
 
-        // Bouton réglages annotation (click direct — le dispatcher ne traverse pas le canvas overlay)
-        const btnReglagesAnnot = paletteEl.querySelector('#travaux-btn-reglages-annotation');
-        if (btnReglagesAnnot) {
-            btnReglagesAnnot.addEventListener('click', function(e) {
-                e.stopPropagation();
-                travauxOutils.afficherRaccourcis();
-            });
-        }
-        return true;
+    /**
+     * Annoter et la Modélisation partagent les mêmes outils, donc les mêmes identifiants : ils ne vivent que dans la
+     * visionneuse affichée (1.289). L'autre page, cachée, rend les siens ; elle les remontera à sa prochaine activation.
+     * Mesuré le 23 déc. 2026 : Annoter ouvert avant la Modélisation laissait treize identifiants en double.
+     */
+    function _libererAutresCadres(conteneurDoc) {
+        document.querySelectorAll('.barre2-outils').forEach(function(barre) {
+            if (!conteneurDoc.contains(barre)) barre.innerHTML = '';
+        });
+        IDS_PALETTES_ANNOTER.forEach(function(id) {
+            const palette = document.getElementById(id);
+            if (!palette || conteneurDoc.contains(palette)) return;
+            if (id === 'travaux-palette-erreurs-fr') travauxOutils.fermerPaletteErreursFrancais();
+            else if (id === 'travaux-palette-tampons') travauxOutils.fermerPaletteAutocollants();
+            else palette.remove();
+        });
     }
 
-    function creerLayoutAnnotation(options) {
-        options = options || {};
-        const conteneurDocId = options.conteneurDocId || 'travaux-conteneur-document';
-
-        const conteneurDoc = document.getElementById(conteneurDocId);
-        if (!conteneurDoc) return;
-
-        // La visionneuse d'Annoter porte la deuxième barre (1.276, lot A) : les outils y vont, ou dans la palette
-        // détachée si l'utilisateur l'a choisi. La Modélisation n'a pas cette barre : elle garde la palette flottante.
-        const barreOutils = conteneurDoc.querySelector('#travaux-barre2-outils');
-        const monte = barreOutils ? _monterDeuxiemeBarre(conteneurDoc, barreOutils) : _poserPaletteAnnotation(conteneurDoc);
-        // Ne pas recréer ce qui existe déjà (appelée à chaque activation de l'annotation)
-        if (!monte) return;
+    /**
+     * Monte les outils d'annotation dans la visionneuse affichée (`travauxVisionneuse.cadreAffiche`) : la deuxième
+     * barre, ou la palette détachée, puis les palettes Codes et Tampons. Appelée à chaque activation de l'annotation :
+     * rien n'est refait si les outils y sont déjà.
+     */
+    function creerLayoutAnnotation() {
+        const cadre = travauxVisionneuse.cadreAffiche();
+        if (!cadre || !cadre.barreOutils) return;
+        _libererAutresCadres(cadre.conteneur);
+        if (!_monterDeuxiemeBarre(cadre.conteneur, cadre.barreOutils)) return;
 
         // Ouvrir les palettes Codes et Tampons par défaut
-        if (typeof travauxOutils !== 'undefined') {
-            if (!document.getElementById('travaux-palette-erreurs-fr') && travauxOutils.togglePaletteErreursFrancais) {
-                travauxOutils.togglePaletteErreursFrancais();
-            }
-            if (!document.getElementById('travaux-palette-tampons') && travauxOutils.togglePaletteAutocollants) {
-                travauxOutils.togglePaletteAutocollants();
-            }
-        }
+        if (!document.getElementById('travaux-palette-erreurs-fr')) travauxOutils.togglePaletteErreursFrancais();
+        if (!document.getElementById('travaux-palette-tampons')) travauxOutils.togglePaletteAutocollants();
     }
 
+    /** Retire les outils d'annotation d'une visionneuse : sa barre se vide, ses palettes se ferment (la Modélisation, en fermant un fichier). */
     function detruireLayoutAnnotation(conteneurDocId) {
-        conteneurDocId = conteneurDocId || 'travaux-conteneur-document';
         const conteneurDoc = document.getElementById(conteneurDocId);
         if (!conteneurDoc) return;
-
-        // Supprimer la palette d'annotation
-        const palette = conteneurDoc.querySelector('#travaux-palette-flottante');
-        if (palette) palette.remove();
-        // La deuxième barre rend ses outils (le bouton de mode reste).
-        const barreOutils = conteneurDoc.querySelector('#travaux-barre2-outils');
+        const barreOutils = conteneurDoc.querySelector('.barre2-outils');
         if (barreOutils) barreOutils.innerHTML = '';
+        if (travauxOutils.fermerMenusBarre) travauxOutils.fermerMenusBarre();
+        IDS_PALETTES_ANNOTER.forEach(function(id) {
+            const palette = document.getElementById(id);
+            if (!palette || !conteneurDoc.contains(palette)) return;
+            if (id === 'travaux-palette-erreurs-fr') travauxOutils.fermerPaletteErreursFrancais();
+            else if (id === 'travaux-palette-tampons') travauxOutils.fermerPaletteAutocollants();
+            else palette.remove();
+        });
     }
 
     /* ===============================
@@ -1413,21 +1408,7 @@
                                 <!-- Re-importer : opération sur fichier, disponible dans Exporter les travaux -->
                                 <!-- Retour testeur du 23 sept. 2026 — la couleur du fond quitte la barre du haut pour ce menu. -->
                                 <div class="actions-separateur"></div>
-                                <div class="actions-sous-titre">Fond du canevas</div>
-                                <div class="actions-fond-swatches" id="travaux-fond-swatches">
-                                    <button class="travaux-fond-swatch" data-fond="" title="D\u00e9faut (suit le th\u00e8me)" style="background:var(--surface-conteneur, #142428); border:2px solid var(--accent-primaire)"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#142428" title="Oc\u00e9an" style="background:#142428"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#1a2744" title="Nuit" style="background:#1a2744"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#2c3e50" title="Ardoise" style="background:#2c3e50"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#4a6580" title="Acier" style="background:#4a6580"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#3d3d3d" title="Graphite" style="background:#3d3d3d"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#4a4a3e" title="S\u00e9pia" style="background:#4a4a3e"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#6b7b6e" title="Lichen" style="background:#6b7b6e"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#8a9aaa" title="Brume" style="background:#8a9aaa"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#c5cdd5" title="Givre" style="background:#c5cdd5"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#d4cfc4" title="Parchemin" style="background:#d4cfc4"></button>
-                                    <button class="travaux-fond-swatch" data-fond="#e8e4da" title="Cr\u00e8me" style="background:#e8e4da"></button>
-                                </div>
+                                ${htmlFondCanevas('travaux-fond-swatches')}
                             </div>
                         </div>
                         <div class="barre2-outils" id="travaux-barre2-outils"></div>
@@ -1441,7 +1422,7 @@
                             <div class="travaux-canvas-wrapper" id="travaux-canvas-wrapper">
                                 <canvas id="travaux-canvas-document"></canvas>
                                 <canvas id="travaux-canvas-surligneur" class="u-hide" style="pointer-events:none;"></canvas>
-                                <canvas id="travaux-canvas-annotation" class="u-hide" style="pointer-events:none;"></canvas>
+                                <canvas id="travaux-canvas-annotation" class="travaux-canvas-annotation u-hide" style="pointer-events:none;"></canvas>
                             </div>
                             <div id="travaux-placeholder-visionneuse" class="travaux-placeholder">
                                 <p>Clique sur un fichier ci-dessus pour l'ouvrir</p>
@@ -1458,7 +1439,7 @@
         _configurerDropdownActions();
 
         // Couleur de fond du canvas
-        initialiserFondCanvas();
+        initialiserFondCanvas(document.getElementById('travaux-conteneur-document'));
 
         // Chrono : visible selon la préférence, avec son état courant
         _majAffichageChrono();
@@ -1477,6 +1458,7 @@
         if (!conteneurDoc) return;
         travauxVisionneuse.setConteneur(conteneurDoc);
         travauxVisionneuse.configurerGestesZoom(document.getElementById('travaux-canvas-container'));
+        appliquerFondCanvas(conteneurDoc);   // le fond a pu être changé depuis la Modélisation
     }
 
     /**
@@ -2910,7 +2892,7 @@
         const queue = travauxImport.obtenirFileDAttente();
         if (!queue[index]) return;
         if (!queue[index].estImage) {
-            alert('Les PDF ne n\u00e9cessitent pas de pr\u00e9paration.');
+            notifications.warning('Les PDF ne n\u00e9cessitent pas de pr\u00e9paration.');
             return;
         }
 
@@ -3962,7 +3944,7 @@
         const queue = travauxImport.obtenirFileDAttente();
 
         if (queue.length === 0) {
-            alert('Aucun fichier à importer.');
+            notifications.info('Aucun fichier à importer.');
             return;
         }
 
@@ -3993,7 +3975,8 @@
         // Rafraichir l'affichage
         afficherImport();
 
-        alert(`Import terminé : ${resultat.importes} ${window.pluriel(resultat.importes, 'fichier', 'fichiers')} ${window.pluriel(resultat.importes, 'importé', 'importés')}, ${resultat.erreurs} ${window.pluriel(resultat.erreurs, 'erreur', 'erreurs')}`);
+        // #678 : vert sans erreur, orange (qui reste jusqu'à « OK ») dès qu'un fichier a échoué.
+        notifications[resultat.erreurs > 0 ? 'warning' : 'succes'](`Import terminé : ${resultat.importes} ${window.pluriel(resultat.importes, 'fichier', 'fichiers')} ${window.pluriel(resultat.importes, 'importé', 'importés')}, ${resultat.erreurs} ${window.pluriel(resultat.erreurs, 'erreur', 'erreurs')}`);
     }
 
     /**
@@ -4340,7 +4323,7 @@
     async function lancerExportLea() {
         const productionId = document.getElementById('travaux-archivage-lea-production')?.value;
         if (!productionId) {
-            alert('Veuillez sélectionner une production.');
+            notifications.warning('Sélectionne une production.');
             return;
         }
         const da = document.getElementById('travaux-archivage-lea-etudiant')?.value || null;
@@ -4652,14 +4635,14 @@
     function ouvrirPreparation() {
         const queue = travauxImport.obtenirFileDAttente();
         if (queue.length === 0) {
-            alert('Aucun fichier en attente');
+            notifications.info('Aucun fichier en attente');
             return;
         }
 
         // Filtrer seulement les images (pas les PDF)
         const images = queue.filter(f => f.estImage);
         if (images.length === 0) {
-            alert('Aucune image à préparer (les PDF ne nécessitent pas de préparation)');
+            notifications.warning('Aucune image à préparer (les PDF ne nécessitent pas de préparation)');
             return;
         }
 
@@ -5862,7 +5845,7 @@
         if (mode === 'evaluer') {
             const fichier = travauxVisionneuse.getFichierActuel();
             if (!fichier || !fichier.etudiantDA) {
-                alert('Ce fichier n\'est pas associé à un étudiant.');
+                notifications.warning('Ce fichier n\'est pas associé à un étudiant.');
                 return;
             }
             _setModeCourant('evaluer');
@@ -6456,7 +6439,7 @@
         const nouveauProdId = selectProd ? selectProd.value : '';
 
         if (!nouveauDA && !nouveauProdId) {
-            alert('Veuillez sélectionner un·e étudiant·e ou une production.');
+            notifications.warning('Sélectionne un·e étudiant·e ou une production.');
             return;
         }
 
@@ -7181,8 +7164,8 @@
             let blob = null;
             try { blob = await travauxStockage.recupererBlob(id); } catch (e) { blob = null; }
             if (blob) continue;
-            if (RC && RC.estAuxArchives(id)) { alert(RC.MOTS.copie.refusGeste); return true; }
-            if (motIntrouvable) { alert(motIntrouvable); return true; }
+            if (RC && RC.estAuxArchives(id)) { notifications.warning(RC.MOTS.copie.refusGeste); return true; }
+            if (motIntrouvable) { notifications.warning(motIntrouvable); return true; }
         }
         return false;
     }
@@ -7199,7 +7182,7 @@
         const estPDF = fichier.typeMIME === 'application/pdf';
         const estImage = fichier.typeMIME && fichier.typeMIME.startsWith('image/');
         if (!estPDF && !estImage) {
-            alert('L\'éditeur de pages accepte les fichiers PDF et images.');
+            notifications.warning('L\'éditeur de pages accepte les fichiers PDF et images.');
             return;
         }
 
@@ -7616,7 +7599,7 @@
             notifications.succes(message);
         } catch (err) {
             console.error('[Editeur Pages] Erreur sauvegarde:', err);
-            alert('Erreur lors de l\'enregistrement : ' + err.message);
+            notifications.erreur('Erreur lors de l\'enregistrement : ' + err.message);
         }
     }
 
@@ -7724,7 +7707,7 @@
         });
 
         if (fichiersDispo.length === 0) {
-            alert('Aucun document disponible pour la fusion.\n(Les documents évalués sont exclus.)');
+            notifications.warning('Aucun document disponible pour la fusion.', 'Les documents évalués sont exclus.');
             return;
         }
 
@@ -7917,7 +7900,7 @@
             notifications.succes(idsSelectionnes.length + ' document(s) ajouté(s) à la fusion');
         } catch (err) {
             console.error('[Fusion Editeur] Erreur chargement:', err);
-            alert('Erreur lors du chargement des documents : ' + err.message);
+            notifications.erreur('Erreur lors du chargement des documents : ' + err.message);
             renderEditeurPages();
         }
     }
@@ -7974,7 +7957,7 @@
         // Verifier que tous sont du meme etudiant
         const das = new Set(fichiers.map(function(f) { return f.etudiantDA; }));
         if (das.size !== 1) {
-            alert('Les fichiers doivent appartenir au même étudiant pour être fusionnés.');
+            notifications.warning('Les fichiers doivent appartenir au même étudiant pour être fusionnés.');
             return;
         }
 
@@ -8099,7 +8082,7 @@
             });
 
         if (groupesCibles.length === 0) {
-            alert('Aucun autre groupe-cours disponible pour le transfert.');
+            notifications.warning('Aucun autre groupe-cours disponible pour le transfert.');
             return;
         }
 
@@ -8308,18 +8291,27 @@
        =============================== */
 
     var _pleinEcranActif = false;
+    var _zonePleinEcran = null;
 
+    /** Le plein écran de la visionneuse affichée (Annoter ou la Modélisation). On quitte toujours celui qu'on a ouvert. */
     function togglePleinEcran() {
-        var zone = document.getElementById('travaux-conteneur-document');
+        var cadre = travauxVisionneuse.cadreAffiche();
+        var zone = _pleinEcranActif ? _zonePleinEcran : (cadre ? cadre.conteneur : null);
         if (!zone) return;
         _pleinEcranActif = !_pleinEcranActif;
+        _zonePleinEcran = _pleinEcranActif ? zone : null;
         zone.classList.toggle('travaux-plein-ecran', _pleinEcranActif);
         document.body.classList.toggle('travaux-plein-ecran-actif', _pleinEcranActif);
-        var btn = document.getElementById('travaux-btn-plein-ecran');
+        var btn = zone.querySelector('[data-action="travauxUI.togglePleinEcran"]');
         if (btn) {
             btn.innerHTML = _pleinEcranActif ? '<img src="icons/luciole/quitter-plein-ecran.svg" alt="" class="nav-seq-icon">' : '<img src="icons/luciole/plein-ecran.svg" alt="" class="nav-seq-icon">';
             btn.title = _pleinEcranActif ? 'Quitter le plein \u00e9cran' : 'Plein \u00e9cran';
         }
+    }
+
+    /** Quitte le plein écran s'il est ouvert (la Modélisation, quand on la quitte). */
+    function quitterPleinEcran() {
+        if (_pleinEcranActif) togglePleinEcran();
     }
 
     // Échap pour quitter le plein écran
@@ -8329,37 +8321,43 @@
         }
     });
 
+    const FONDS_CANEVAS = [['#142428', 'Oc\u00e9an'], ['#1a2744', 'Nuit'], ['#2c3e50', 'Ardoise'], ['#4a6580', 'Acier'], ['#3d3d3d', 'Graphite'], ['#4a4a3e', 'S\u00e9pia'],
+        ['#6b7b6e', 'Lichen'], ['#8a9aaa', 'Brume'], ['#c5cdd5', 'Givre'], ['#d4cfc4', 'Parchemin'], ['#e8e4da', 'Cr\u00e8me']];
+
+    /** « Fond du canevas » et ses pastilles, pour le menu de la deuxième barre (Annoter et la Modélisation). */
+    function htmlFondCanevas(id) {
+        return '<div class="actions-sous-titre">Fond du canevas</div>'
+            + '<div class="actions-fond-swatches" id="' + id + '">'
+            + '<button class="travaux-fond-swatch" data-fond="" title="D\u00e9faut (suit le th\u00e8me)" style="background:var(--surface-conteneur, #142428); border:2px solid var(--accent-primaire)"></button>'
+            + FONDS_CANEVAS.map(function(f) { return '<button class="travaux-fond-swatch" data-fond="' + f[0] + '" title="' + f[1] + '" style="background:' + f[0] + '"></button>'; }).join('')
+            + '</div>';
+    }
+
     /**
      * Pastilles de fond, dans le menu Actions depuis le retour testeur du 23 sept. 2026.
      * Le clic sur une pastille ne remonte pas au menu : il reste ouvert pour comparer.
+     * Le choix est gardé sous une seule clé : il vaut pour Annoter et pour la Modélisation (1.289), et chaque
+     * visionneuse le reprend quand elle s'affiche (`appliquerFondCanvas`).
+     * @param {HTMLElement} conteneurDoc - La visionneuse qui porte les pastilles et le canevas
      */
-    function initialiserFondCanvas() {
-        var pastilles = document.getElementById('travaux-fond-swatches');
+    function initialiserFondCanvas(conteneurDoc) {
+        var pastilles = conteneurDoc ? conteneurDoc.querySelector('.actions-fond-swatches') : null;
         if (!pastilles) return;
 
         pastilles.addEventListener('click', function(e) {
             e.stopPropagation();
             var swatch = e.target.closest('[data-fond]');
             if (!swatch) return;
-            var couleur = swatch.dataset.fond;
-            var conteneur = document.getElementById('travaux-canvas-container');
-            if (conteneur) {
-                if (couleur) {
-                    conteneur.style.background = couleur;
-                } else {
-                    // « Défaut » : remettre sur la variable CSS du thème
-                    conteneur.style.background = '';
-                }
-            }
-            db.setSync('travaux-fond-canvas', couleur);
+            db.setSync('travaux-fond-canvas', swatch.dataset.fond);
+            appliquerFondCanvas(conteneurDoc);
         });
+        appliquerFondCanvas(conteneurDoc);
+    }
 
-        // Restaurer la couleur sauvegardée
-        var fondSauve = db.getSync('travaux-fond-canvas', null);
-        if (fondSauve) {
-            var conteneur = document.getElementById('travaux-canvas-container');
-            if (conteneur) conteneur.style.background = fondSauve;
-        }
+    /** Pose sur le canevas d'une visionneuse le fond gardé (rien de gardé, ou « Défaut » : la variable CSS du thème). */
+    function appliquerFondCanvas(conteneurDoc) {
+        var conteneur = conteneurDoc ? conteneurDoc.querySelector('.travaux-canvas-container') : null;
+        if (conteneur) conteneur.style.background = db.getSync('travaux-fond-canvas', null) || '';
     }
 
     /* ===============================
@@ -8543,7 +8541,11 @@
         changerProductionFichierDepuisTableau: changerProductionFichierDepuisTableau,
         // Plein écran + fond canvas
         togglePleinEcran: togglePleinEcran,
+        quitterPleinEcran: quitterPleinEcran,
         initialiserFondCanvas: initialiserFondCanvas,
+        appliquerFondCanvas: appliquerFondCanvas,
+        htmlFondCanevas: htmlFondCanevas,
+        configurerMenuDeroulant: configurerMenuDeroulant,
         // Profil rapide
         ouvrirProfilDepuisAnnotation: ouvrirProfilDepuisAnnotation
     };

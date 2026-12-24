@@ -196,7 +196,7 @@ describe('D · les gestes sans bouton sont partis, le volet confidentiel suit la
         expect(restes).toEqual([]);
     });
 
-    it('D.1 · la case « Services adaptés » reflète `sa` de la liste des étudiant·es — cochée, non modifiable, catégorie visible — et Enregistrer n\'écrit plus `servicesAdaptes`', () => {
+    it('D.1 · la case « Services adaptés » reflète `sa` de la liste des étudiant·es — cochée, non modifiable — et Enregistrer n\'écrit plus `servicesAdaptes`, ni le diagnostic (↻ 23 déc. 2026)', () => {
         const store = storeBase();
         store.test_groupeEtudiants[0].sa = 'Oui';
         store.test_confidentielEtudiants = { [DA]: { notes: 'n', servicesAdaptes: false, categorie: 'apprentissage' } };
@@ -207,16 +207,18 @@ describe('D · les gestes sans bouton sont partis, le volet confidentiel suit la
         b.win.ouvrirModalConfidentiel(DA);
         const caseSA = b.document.getElementById('confidentiel-services-adaptes');
         expect(caseSA).toMatchObject({ checked: true, disabled: true });
-        expect(bascules).toEqual([['confidentiel-services-details', true]]);
+        // ↻ 23 déc. 2026 (décision de Grégoire) : le diagnostic n'est plus gardé. Plus de bloc à basculer, et
+        // Enregistrer laisse tomber `categorie` avec `servicesAdaptes` (tests/unit/diagnostic-retire-2026-12-23.test.js).
+        expect(bascules).toEqual([]);
         b.win.sauvegarderConfidentiel();
         expect(store.test_confidentielEtudiants[DA]).not.toHaveProperty('servicesAdaptes');
-        expect(store.test_confidentielEtudiants[DA].categorie).toBe('apprentissage');
-        // « Non » : décochée, diagnostic masqué.
+        expect(store.test_confidentielEtudiants[DA]).not.toHaveProperty('categorie');
+        // « Non » : décochée.
         store.test_groupeEtudiants[0].sa = 'Non';
         bascules.length = 0;
         b.win.ouvrirModalConfidentiel(DA);
         expect(caseSA).toMatchObject({ checked: false, disabled: true });
-        expect(bascules).toEqual([['confidentiel-services-details', false]]);
+        expect(bascules).toEqual([]);
         // La page : la case est en lecture et le dit. ↻ 6 déc. 2026 (#1074, décision de Grégoire du 15 oct.) : l'export
         // anonymisé ne porte plus les services adaptés — il ne lit ni `sa`, ni `servicesAdaptes`.
         expect(lire('index.html')).toMatch(/id="confidentiel-services-adaptes" disabled>[\s\S]{0,200}d'après la liste des étudiant·es/);

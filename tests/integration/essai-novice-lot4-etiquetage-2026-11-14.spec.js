@@ -95,9 +95,12 @@ test('(f) « L’exemple est étiqueté » ne s’affiche jamais tant que des pa
     await poser('descripteur', 'Résume quelques événements');
     expect(await geste()).not.toBe(FAIT);
     await poser('points', '2');
+    // #1281 (1.288) : l'exercice a son aide à lui, qui ne rend jamais « prêt » tant que la première section n'est pas
+    // faite ; elle redemande le pas de l'ordre fixe qui reste (ici, le second critère). « Il reste N parties sans
+    // étiquette » (14 nov.) n'a plus de cas. Le banc de l'ordre : `exercice-ordre-fixe-1281.spec.js`.
     const a = await etatDeLAide();
-    expect(a.sorte, 'le cas vécu : après ces quatre étiquettes, l’aide de la lecture rend « prêt »').toMatch(/^pret/);
+    expect(a.sorte, 'après ces quatre étiquettes, l’aide suit l’ordre de l’exercice').toBe('ordre');
     expect(a.reste, 'et presque toutes les parties restent sans étiquette').toBeGreaterThan(30);
-    await expect.poll(geste).toBe('Il reste ' + a.reste + ' parties sans étiquette : pose une étiquette sur chacune.');
+    await expect.poll(geste).toMatch(/^Prends « Section », puis touche « SECTION A/);
     expect(await geste()).not.toBe(FAIT);
 });

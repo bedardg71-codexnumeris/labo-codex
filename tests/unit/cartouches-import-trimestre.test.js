@@ -112,12 +112,13 @@ function monter(initial) {
         notifications: {
             succes: (m, d) => notifs.push({ type: 'succes', m, d }),
             info: (m, d) => notifs.push({ type: 'info', m, d }),
-            erreur: (m, d) => notifs.push({ type: 'erreur', m, d })
+            erreur: (m, d) => notifs.push({ type: 'erreur', m, d }),
+            warning: (m, d) => notifs.push({ type: 'warning', m, d })   // #678 (1.288) : les refus passent par les avis de l'application
         },
         obtenirTrimestres: () => TRIMESTRES,
         obtenirTrimestreId: () => 'h2026',
         obtenirToutesLesCartouchesBibliotheque: async () => (await db.get('bibliothequeCartouches')) || [],
-        alert: (m) => notifs.push({ type: 'alert', m }), confirm: () => true
+        alert: () => { throw new Error('alert() natif appelé (#678)'); }, confirm: () => true
     }, chargerScript('js/cartouche-correspondance.js', {}));   // #1144 : chargé avant cartouches.js, comme dans index.html
 
     return { win, db, notifs };
@@ -212,7 +213,7 @@ describe('Cartouches · import depuis un autre trimestre', () => {
         const { win, db, notifs } = ctx;
         await db.set('bibliothequeCartouches', [CARTOUCHE('CART_BIB', 'Fictive de la bibliothèque')]);   // security-ok: littéral de banc, aucune source externe
         await win.ajouterCartoucheIndividuelle('CART_BIB', 'GRILLE_A25');
-        expect(notifs.filter((n) => n.type === 'alert').map((n) => n.m)).toEqual([
+        expect(notifs.filter((n) => n.type === 'warning').map((n) => n.m)).toEqual([
             'La grille de cette cartouche n\'est ni dans ce trimestre ni dans ta bibliothèque. La cartouche ne peut pas être utilisée ici sans elle.'
         ]);
         expect(await db.get('cartouches_GRILLE_A25')).toBeNull();

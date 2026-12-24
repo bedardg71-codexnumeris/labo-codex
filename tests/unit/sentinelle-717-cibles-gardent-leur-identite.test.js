@@ -385,9 +385,15 @@ describe('lot N6 · zéro cible : refusé par la règle du composant, dans les d
         await g.win.chargerPratiquePourModif('P_DEN');
         const avant = clone(g.store.test_pratiquesConfigurables);
         g.ecran([]);
+        // #1081 (4.31, 23 déc. 2026) : le refus est dit par le TÉMOIN (« Non enregistré – Modifier la pratique : … »),
+        // plus par une notification. Les mots du motif restent ceux du 23 sept. ; le témoin les amorce en minuscule.
+        const temoin = [];
+        g.win.temoinEnregistrement = { nonEnregistre: (...a) => temoin.push(a) };
+        g.win.raisonPourTemoin = (t) => t.charAt(0).toLowerCase() + t.slice(1);
         expect(await g.win.sauvegarderConfigPratiqueMat()).toBe(false);
         expect(g.store.test_pratiquesConfigurables).toEqual(avant);
-        expect(g.notifs).toEqual([['erreur', 'Aucune cible', MOTIF_N6]]);
+        expect(temoin).toEqual([['ajoute au moins une cible : sans cible, aucune note ne peut dépasser 59.', 'Modifier la pratique', 'test_pratiquesConfigurables']]);
+        expect(g.notifs).toEqual([]);
         expect(g.questions).toEqual([]);                                   // refusé AVANT la question des coches
         // Lot E1 : « Enregistrer la pratique » est retiré (D0 point 3) ; le refus au changement de champ suffit.
         expect(g.store.test_pratiquesConfigurables).toEqual(avant);

@@ -142,8 +142,9 @@ describe('en-tête épuré · navigation secondaire et bande pâle', () => {
         // passe de Suivi à Labo, à la place de « Modélisation », qui devient un de ses outils.
         expect(labelsDe('evaluations')).toEqual(['Préparer', 'Liste', 'Tableau de notation', 'Annoter', 'Exporter', 'Rythme']);
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
-        expect(labelsDe('suivi')).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide']);
-        expect(labelsDe('labo')).toEqual(['Observation', 'Animation', 'Exploration', 'Études', 'Bilan', 'Suivi longitudinal']);
+        // ↻ 1.288, lot D (Grégoire, 23 déc. 2026, 8 h 36 et 8 h 37) : « Observation » quitte Labo et devient « Dépistage », à la fin de Suivi.
+        expect(labelsDe('suivi')).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage']);
+        expect(labelsDe('labo')).toEqual(['Animation', 'Exploration', 'Études', 'Bilan', 'Suivi longitudinal']);
         // le repli de bilan-reflexif.js (config.js en cache) dit le même mot
         expect(lire('js/bilan-reflexif.js')).toContain("_labo.push({ id: 'bilan', label: 'Bilan' });");
     });

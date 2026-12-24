@@ -14824,6 +14824,38 @@ label:has(+ textarea:disabled) {
     outline: none;
 }
 
+/* #1118 (1.288, lot A) : l'invitation à un outil éteint au départ (RàI dans Suivi du groupe, SOLO dans
+   profil › Accompagnement). Une porte vers le réglage, pas un réglage : texte, bouton(s), lien discret. */
+.invitation-outil {
+    margin: 16px 20px;
+    padding: 14px 16px;
+    border: 1px dashed var(--bordure-moyenne);
+    border-radius: var(--radius-moyen);
+}
+.profil-carte-invitation .invitation-outil {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+.invitation-outil-texte {
+    margin: 0 0 12px;
+    max-width: 75ch;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--texte-secondaire);
+}
+.invitation-outil-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+.invitation-outil-fermer {
+    margin-left: auto;
+    padding: 8px 4px;
+    font-size: 0.8rem;
+}
+
 /* Nom de la pratique active appliquée au calcul (#127 — pastille à gauche du bouton Réglages) */
 .note-finale-pratique-nom {
     font-size: 0.8rem;
@@ -23040,9 +23072,11 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 /* iPad : la liste des resultats se touche au doigt — 44 px de haut. */
 @media (hover: none) {
-    .planif-toolbar-recherche { height: 32px; }
+    /* #1081 (4.115) : 44 px au doigt, comme le reste de la barre de la carte (le champ faisait 32 px, la croix
+       28 x 28). La croix prend toute la hauteur et va jusqu'au bord droit du champ. */
+    .planif-toolbar-recherche { height: 44px; }
     .planif-recherche-item { padding: 11px 12px; min-height: 44px; }
-    .planif-recherche-effacer { width: 28px; height: 28px; }
+    .planif-recherche-effacer { width: 44px; height: 44px; margin-right: -6px; }
     .planif-recherche-effacer .modal-close-icon { width: 13px; height: 13px; }
 }
 
@@ -25322,9 +25356,15 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     color: var(--planif-couleur-evaluation);
     font-size: 0.9rem; /* harmonisation 8 août : l'accent est la couleur, pas la taille */
 }
+/* #1081 (4.154) : les références du guide de la carte se présentent comme celles des guides pédagogiques
+   (filet au-dessus, italique, couleur atténuée au lieu d'une opacité). */
 .planif-guide-ref {
-    margin-top: 10px;
-    opacity: 0.7;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire);
+    border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
+    color: var(--texte-muted, var(--bordure-pleine));
+    font-style: italic;
 }
 .planif-guide-ref a {
     color: var(--texte-muted, var(--bordure-pleine));
@@ -25337,17 +25377,22 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-guide-types-liste { list-style: none; padding-left: 4px; }
 .planif-guide-types-liste li { margin-bottom: 5px; }
+/* #1081 (4.154) — LA NAVIGATION DU GUIDE DE LA CARTE PREND LA PRÉSENTATION DES GUIDES PÉDAGOGIQUES
+   (`.guide-pedagogique-nav`, plus bas) : flèches de 44 px, points de 8 px dans une cible de 22 px, même
+   point actif. Avant : boutons de 28 px et points de 7 px, qu'on ne touchait pas du doigt sur iPad. */
 .planif-guide-nav {
-    display: flex; align-items: center; justify-content: center;
-    gap: 8px; padding: 6px 10px 2px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 10px 10px 2px;
     border-top: 1px solid var(--bordure-claire);
-    border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 .planif-guide-btn-prev, .planif-guide-btn-next {
-    border: 1px solid var(--bordure-claire);
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent); background: var(--surface-carte, var(--surface-element));
+    min-width: 44px; min-height: 44px; padding: 4px 12px;
+    border: 1px solid var(--bordure-moyenne);
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 35%, transparent);
+    background: transparent;
     color: var(--texte-secondaire, var(--texte-secondaire)); cursor: pointer;
-    border-radius: 4px; padding: 2px 8px; font-size: 12px; min-width: 28px;
+    border-radius: 8px; font-size: 0.95rem;
 }
 .planif-guide-btn-prev:hover, .planif-guide-btn-next:hover {
     background: transparent;
@@ -25356,19 +25401,25 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-guide-btn-prev:disabled, .planif-guide-btn-next:disabled {
     opacity: 0.3; cursor: default;
 }
-.planif-guide-dots { display: flex; gap: 5px; align-items: center; }
+.planif-guide-dots { display: flex; gap: 4px; flex: 1; justify-content: center; align-items: center; flex-wrap: wrap; }
 .planif-guide-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    border: 1px solid var(--bordure-moyenne);
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent); background: transparent;
-    cursor: pointer; padding: 0; transition: background 0.15s;
+    width: 22px; height: 22px; padding: 0;
+    border: none; background: transparent; border-radius: 50%;
+    cursor: pointer; position: relative;
 }
-.planif-guide-dot:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 30%, transparent); }
-.planif-guide-dot-actif { background: var(--texte-secondaire, var(--texte-secondaire)); border-color: var(--texte-secondaire, var(--texte-secondaire)); }
+.planif-guide-dot::after {
+    content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 8px; height: 8px; border-radius: 50%;
+    border: 1px solid var(--bordure-moyenne);
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 35%, transparent);
+    background: transparent; transition: background 0.15s;
+}
+.planif-guide-dot:hover::after { background: var(--bordure-moyenne); background: color-mix(in srgb, var(--accent-primaire) 35%, transparent); }
+.planif-guide-dot-actif::after { background: var(--bleu-meta, #9fc5e8); border-color: var(--bleu-meta, #9fc5e8); }
 .planif-guide-page-num {
-    text-align: center; font-size: 9px;
+    text-align: center; font-size: 0.72rem;
     color: var(--texte-muted, var(--bordure-pleine));
-    padding: 2px 0 6px;
+    padding: 4px 0 6px;
 }
 
 /* ============================================================
@@ -27036,6 +27087,10 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 
 /* === TOAST LIEN INVALIDE === */
+/* #1081 (4.186) — la liste de ce que le fichier de partage emporte, dans « Exporter pour partager ». */
+.partage-export-contenu { margin: 4px 0 12px; padding-left: 22px; text-align: left; }
+.partage-export-contenu li { margin-bottom: 2px; }
+
 .planif-toast-lien {
     position: fixed;
     bottom: 60px;
@@ -27050,6 +27105,10 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     transition: opacity 0.3s, transform 0.3s;
     z-index: 10000;
     pointer-events: none;
+    /* #1081 (4.111) : le message nomme les liens ; il passe à la ligne au lieu de sortir de l'écran. */
+    max-width: min(90vw, 640px);
+    text-align: center;
+    line-height: 1.4;
 }
 .planif-toast-lien.planif-toast-visible {
     opacity: 1;
@@ -29842,7 +29901,9 @@ body.mode-clair {
 @media (pointer: coarse) {
     .annot-barre2 { --barre2-cible: 44px; }
 }
-.annot-barre2 #travaux-btn-actions {
+/* `.barre2-btn-mode` : le premier bouton de la barre de la Modélisation (« Fond »), à la taille du bouton de mode. */
+.annot-barre2 #travaux-btn-actions,
+.annot-barre2 .barre2-btn-mode {
     height: var(--barre2-cible);
     padding: 0 10px;
     margin-right: 6px;
@@ -30633,6 +30694,16 @@ body.mode-clair {
 .model-zone-document {
     height: calc(100vh - 208px);
     min-height: 400px;
+}
+
+/* 1.289 : la barre du haut a reçu le plein écran et « Optimiser l'espace ». En portrait (820 pt), tout ne tient plus
+   sur une rangée : les commandes passent à la ligne plutôt que d'écraser « + Ouvrir » et les étiquettes des fichiers. */
+#model-toolbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+}
+#model-toolbar .annot-toolbar-fichiers {
+    min-width: 220px;
 }
 
 .model-btn-ouvrir-compact {
@@ -31920,6 +31991,91 @@ body.mode-clair {
     font-size: 0.85rem;
 }
 
+/* #1080 (3.114), 1.289 lot A — les évaluations verrouillées d'une échelle corrigée (notes-echelle-corrigee.js).
+   La ligne de la fiche : la phrase et son bouton sur une rangée, le bouton sous la phrase quand la place manque.
+   La fenêtre : la liste défile dans la fenêtre, jamais la page ; les cases ont 44 px au doigt. */
+.notes-echelle-ligne {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.notes-echelle-ligne .btn {
+    min-height: 44px;
+    flex: 0 0 auto;
+}
+
+.modal-contenu.notes-echelle-modal {
+    max-width: 860px;
+    width: calc(100% - 32px);
+    margin: 40px auto;
+    max-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.notes-echelle-modal .modal-section {
+    overflow-y: auto;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.notes-echelle-defile {
+    overflow-x: auto;
+    margin: 8px 0 16px 0;
+}
+
+.notes-echelle-tableau {
+    width: 100%;
+}
+
+.notes-echelle-tableau .notes-echelle-note {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.notes-echelle-tableau .notes-echelle-case {
+    padding: 0;
+    text-align: center;
+}
+
+.notes-echelle-cible {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.notes-echelle-cible input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.notes-echelle-pdf {
+    color: var(--gris-moyen);
+    font-size: 0.9rem;
+}
+
+.notes-echelle-clos {
+    padding: 10px 12px;
+    border-left: 4px solid var(--alerte-bordure-attention);
+    background: var(--alerte-fond-attention);
+    color: var(--alerte-texte-attention);
+    border-radius: var(--radius-moyen);
+}
+
+.notes-echelle-sous-titre {
+    margin: 20px 0 6px 0;
+}
+
 /* 28 nov. 2026 — la fenêtre de saisie (`uiDialogues.demanderSaisie`) : le refus sous le champ, et les notes
    qui disent ce que le geste emporte (Renommer une pratique depuis la bibliothèque). */
 .ui-dialogue-refus {
@@ -32487,6 +32643,8 @@ body.mode-clair {
 .dissection-etiquette-aide { grid-column: 2; grid-row: 2; font-size: 0.8rem; color: var(--texte-secondaire); line-height: 1.3; }
 .dissection-etiquette-precision { grid-column: 2; grid-row: 3; font-size: 0.78rem; font-style: italic; color: var(--texte-secondaire); line-height: 1.3; margin-top: 2px; }
 .dissection-etiquette-compte { grid-column: 3; grid-row: 1; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; color: var(--texte-secondaire); font-variant-numeric: tabular-nums; }
+/* #1281 : dans l'exercice sur l'exemple, l'étiquette d'un pas fait. Grisée, elle reste prenable ; en main, elle se voit. */
+.dissection-etiquette.dissection-etiquette-faite:not([aria-pressed="true"]) { opacity: 0.45; }
 .dissection-eclair { animation: dissection-eclair .9s ease 1; }
 @keyframes dissection-eclair { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .dissection-eclair { animation: none; } }

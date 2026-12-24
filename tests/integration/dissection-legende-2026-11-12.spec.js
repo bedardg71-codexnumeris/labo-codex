@@ -238,7 +238,7 @@ for (const [L, H] of TAILLES) {
         test.setTimeout(180000);
         await ouvrirLaCarteDeLaPage(page, L, H);   // 20 nov. 2026 : par la page, plus par l'ancienne étape 1 du parcours
         await boutonExemple(page, 'exercice').click();   // 14 nov. 2026 : le bouton est sur la page, plus dans la bulle
-        await gesteEst(page, 'Ta grille n’a pas encore de nom : prends « Titre », puis touche son nom dans ta grille.');
+        await gesteEst(page, 'Prends « Titre », puis touche « Journal de lecture ».');   // #1281 : l'ordre fixe de l'exercice
         // À chaque position de la liste, la partie visible de chaque nom ne touche aucune pastille visible.
         const couverts = () => page.evaluate(async () => {
             const p = document.getElementById('dissection-palette'), pr = p.getBoundingClientRect();
@@ -261,13 +261,14 @@ for (const [L, H] of TAILLES) {
         });
         expect(await couverts(), 'aucun nom sous une pastille').toEqual([]);
         if (!(await defile(page))) return;
-        // « Points » en main, la liste défilée tout en bas, « 2 » touché : l'aide désigne « Critère », en haut ; amenée,
-        // elle est entière dans le cadre, donc sous la pastille « ▲ … plus haut », jamais dessous.
+        // #1281 (1.288) : l'exercice suit son ordre fixe ; la désignée qui change après un geste est « Section », puis
+        // « Critère ». « Section » en main, la liste défilée tout en bas, la section touchée : l'aide désigne « Critère »,
+        // plus haut ; amenée, elle est entière dans le cadre, donc sous la pastille « ▲ … plus haut », jamais dessous.
         await poser(page, 'titre', ['Journal de lecture']);
-        await page.click(etiquette('points'));
+        await page.click(etiquette('section'));
         await page.evaluate(() => { const p = document.getElementById('dissection-palette'); p.scrollTop = p.scrollHeight; });
-        await toucher(page, '2');
-        await gesteEst(page, '« 2 » n’a aucun critère dans sa rangée : prends « Critère », puis touche « L’étudiant·e résume l’œuvre avec… ».');
+        await toucher(page, 'SECTION A : COMPRÉHENSION');
+        await gesteEst(page, 'Prends « Critère », puis touche « L’étudiant·e résume l’œuvre avec… ». Il en reste 2 dans cette section.');
         await expect.poll(() => placeDans(page, 'critere'), { message: 'la désignée, entière dans le cadre' }).toBe('dedans');
         const sousLaPastille = await page.evaluate(() => {
             const c = document.querySelector('#dissection-palette .dissection-etiquette[data-type="critere"]').getBoundingClientRect();

@@ -124,7 +124,6 @@
                     contenu: `
 <h4>A — Assiduité</h4>
 <p>L'indice A se calcule à partir des présences enregistrées dans le module Suivi → Saisie des présences. Une présence enregistrée pour une période compte ; une absence (justifiée ou non) ne compte pas.</p>
-<p>L'unité d'affichage peut être configurée dans Labo → Outils d'observation : périodes (par défaut), heures, ou les deux.</p>
 <h4>C — Complétion</h4>
 <p>L'indice C se calcule à partir des productions attendues dans le trimestre. Une production est « complétée » dès qu'elle est remise, indépendamment de la note obtenue. Les productions à venir ne pénalisent pas C tant que leur date d'échéance n'est pas passée.</p>
 <p>Calcul : <code>C = productions remises / productions attendues échues</code></p>
@@ -206,7 +205,7 @@
 <p>Intervention individualisée pour les étudiant·es dont la difficulté persiste malgré le palier 2. Plus de temps, plus de fréquence, plus de personnalisation. C'est rare et coûteux en ressources — à utiliser pour les cas où c'est nécessaire – et à répartir dans une équipe intégrée.</p>
 <div class="guide-pedagogique-astuce"><strong>Principe contre-intuitif</strong> : si plus de 20\u00a0% de tes étudiant·es sont en difficulté, c'est ton <em>palier 1</em> qu'il faut renforcer en premier, pas multiplier les interventions de palier 2 ou 3. Quand l'enseignement universel échoue à grande échelle, intensifier individuellement masque le vrai problème.</div>
 <p>Dans Luciole, l'app suggère un niveau d'intervention à partir de ton seuil minimal de réussite : le « Seuil minimal de réussite » de ton échelle, ou la note de passage sans ce seuil. Note du cours à ce jour sous ce seuil, palier 2 ; avec une difficulté sur un critère de fondation, palier 3 ; « Difficulté persistante », au moins le palier 2, même avant la note ; « Non-participation », palier 3 ; un signalement diagnostique que tu as réglé, le palier que tu lui as donné, jusqu'à ce que la note du cours s'affiche ; le reste, palier 1 une fois la note du cours affichée, et « En attente » avant.</p>
-<p>Dans Labo › Outils d'observation, tu peux activer la réponse du groupe\u00a0: elle compare la répartition de ton groupe au repère de la RàI, sans enlever aucun signal individuel. Le pattern et le défi nomment le besoin, mais c'est <strong>toi qui décides</strong>. L'app éclaire, tu juges.</p>`
+<p>Dans Suivi › Dépistage, tu peux activer la réponse du groupe\u00a0: elle compare la répartition de ton groupe au repère de la RàI, sans enlever aucun signal individuel. Le pattern et le défi nomment le besoin, mais c'est <strong>toi qui décides</strong>. L'app éclaire, tu juges.</p>`
                 },
                 {
                     titre: 'La RàI en pratique dans Luciole',
@@ -335,7 +334,7 @@
 <h4>Une pratique n'est pas une fin en soi</h4>
 <p>Le Conseil supérieur de l'éducation rappelle que la valeur informative d'une note, seule, est pauvre : elle «&nbsp;ne dit rien des forces et des faiblesses de la personne&nbsp;». Une PAN ne corrige cela que si elle est <strong>accompagnée de rétroaction</strong> et intégrée à un dispositif d'apprentissage (enseignement explicite, dépistage RàI). Seule, elle peut donner l'impression d'une notation laxiste ; intégrée, elle devient un système défendable.</p>
 <h4>Le jugement professionnel prime</h4>
-<p>Dans toutes ces pratiques, l'algorithme propose, mais c'est ton <strong>jugement professionnel</strong> qui tranche. Le Conseil le définit comme «&nbsp;un processus qui mène à une prise de décision&nbsp;» exigeant «&nbsp;rigueur, cohérence et transparence&nbsp;». Luciole calcule une suggestion ; elle ne décide pas à ta place.</p>
+<p>Dans toutes ces pratiques, l'algorithme propose, mais c'est ton <strong>jugement professionnel</strong> qui tranche. Le Conseil le définit comme «&nbsp;un processus qui mène à une prise de décision&nbsp;» exigeant «&nbsp;rigueur, cohérence et transparence&nbsp;». Luciole calcule une suggestion ; elle ne décide pas à ta place. L'idée que l'algorithme propose et que le jugement tranche est inspirée de Bruno Voisard, «&nbsp;La machine à produire des notes&nbsp;» (Substack, 4&nbsp;mai 2026).</p>
 <h4>Performance et dépistage : deux regards</h4>
 <p>Tu peux découpler la note (Performance) du dépistage (Niveau d'attention). La note suit la pratique choisie ; le dépistage, lui, regarde les productions les plus récentes – ce qui rejoint l'idée, citée par le Conseil d'après l'Ontario, de porter «&nbsp;une attention toute particulière aux preuves d'apprentissage les plus récentes&nbsp;».</p>
 <h4>Et le cadre légal ?</h4>

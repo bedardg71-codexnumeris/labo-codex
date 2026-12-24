@@ -102,7 +102,13 @@ const PORTES = [
     // #1077 (22 déc. 2026) : les fichiers restés d'un trimestre supprimé. Le codex est proposé, et sa fenêtre
     // dit qu'il ne les contient pas (`suite` du registre) ; la confirmation suit, le retrait recalcule la liste.
     { g: 'Fichiers restés (Maintenance)', f: 'js/fichiers-restes.js', sig: 'async function retirerFichiersRestes(', cle: "'fichiersRestes'", question: 'var mots = MOTS.confirmation(_montres.length);', efface: 'await retirer(_montres)' },
-    { g: 'Réparer une copie (image perdue)', f: 'js/travaux-ui.js', sig: 'async function reparerImagePerdue(', cle: "'reparationImage'", question: 'const fichier = travauxStockage.obtenirFichierParId(id);', efface: 'await travauxStockage.stockerBlob(id, repare,' }
+    { g: 'Réparer une copie (image perdue)', f: 'js/travaux-ui.js', sig: 'async function reparerImagePerdue(', cle: "'reparationImage'", question: 'const fichier = travauxStockage.obtenirFichierParId(id);', efface: 'await travauxStockage.stockerBlob(id, repare,' },
+    // #1080 (3.114), 1.289 lot A : la note remise d'une évaluation verrouillée, remplacée sur accord par celle du calcul actuel.
+    { g: 'Recalculer les notes d\'une échelle corrigée', f: 'js/notes-echelle-corrigee.js', sig: 'async function recalculer(', cle: "'recalculNotes'", question: 'var compte = { changees: 0, laissees: 0 };', efface: "await modifierEtAnnoncer(cle('evaluationsSauvegardees')" },
+    // Portrait de fin de trimestre, lot 1 (24 déc. 2026) : l'appréciation de l'enseignement d'un groupe-cours, retirée ou
+    // remplacée par un nouvel import (la porte ne s'ouvre que si le groupe-cours en a déjà une).
+    { g: 'Appréciation retirée', f: 'js/appreciation-enseignement-ecran.js', sig: 'async function retirer(', cle: "'appreciationEnseignement'", question: 'const ok = await uiDialogues.confirmerAction({', efface: 'AppreciationEnseignement.retirer(gcId)' },
+    { g: 'Appréciation remplacée', f: 'js/appreciation-enseignement-ecran.js', sig: 'async function enregistrer(', cle: "'appreciationRemplacee'", question: 'if (!brouillon || brouillon.groupeCoursId !== gcId) return;', efface: 'A.ecrire(gcId, enr)' },
 ];
 
 // Relecture de Cowork (3 oct. 2026, 7 h 55) : la fenêtre peut attendre des minutes (une mise

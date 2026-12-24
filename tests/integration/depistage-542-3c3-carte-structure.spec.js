@@ -115,6 +115,13 @@ async function monterProfil(page, echelle, options) {
                 { id: 'cr3', nom: 'Nuance',     ponderation: 33 }
             ] }
         ]);
+        // ↻ 1.288, lot A (#1118) : RàI et SOLO sont éteints au départ dans une
+        // installation neuve. Ce banc juge la carte SOLO du profil : il les allume
+        // lui-même, comme l'enseignant·e qui coche les deux cases.
+        if (typeof window.definirPreference === 'function') {
+            window.definirPreference('activerRai', true);
+            window.definirPreference('afficherDescriptionsSOLO', true);
+        }
         // #550 — `sansGrilleReference` laisse la préférence VIDE, ce qui est
         // l'état réel de Grégoire le 27 août au matin : la carte et la liste
         // étaient muettes, faute de quoi que ce soit à comparer.
@@ -295,7 +302,8 @@ test('#550 · sans grille de référence, la carte ET la liste disent la cause',
     // DEUX blocs, parce que les deux étaient muets et qu'en corriger un seul
     // laisserait l'autre mentir.
     expect(r.carte, 'la carte ne nomme pas la cause').toMatch(/grille/i);
-    expect(r.carte, 'la carte ne donne pas le chemin de réglage').toContain('Outils d');
+    // ↻ 1.288 : le lot D (#1381) a déplacé la page, le chemin écrit sur la carte a suivi.
+    expect(r.carte, 'la carte ne donne pas le chemin de réglage').toContain('Suivi › Dépistage');
 
     expect(r.listeCriteres, 'la liste « Progression par critère » doit être rendue').toBeTruthy();
     expect(r.listeCriteres, 'la liste reste muette — c\'est le second symptôme de #550')

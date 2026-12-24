@@ -60,7 +60,8 @@ test('#1237 · la navigation : Animation dans Labo à la place de Modélisation,
     await ouvrir(page, 1180, 900);
 
     await page.locator('[data-onglet="labo"]').first().click();
-    expect(await sousOnglets(page)).toEqual(['Observation', 'Animation', 'Exploration', 'Études', 'Bilan', 'Suivi longitudinal']);
+    // ↻ 1.288, lot D (23 déc. 2026) : « Observation » a quitté Labo pour Suivi, sous le nom « Dépistage ».
+    expect(await sousOnglets(page)).toEqual(['Animation', 'Exploration', 'Études', 'Bilan', 'Suivi longitudinal']);
     await page.locator('[data-onglet="evaluations"]').first().click();
     expect(await sousOnglets(page)).toEqual(['Préparer', 'Liste', 'Tableau de notation', 'Annoter', 'Exporter', 'Rythme']);
     await page.locator('[data-onglet="suivi"]').first().click();

@@ -33,7 +33,8 @@ const lire = (rel) => readFileSync(path.join(RACINE, rel), 'utf8');
 // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
 // ↻ 10 déc. 2026 : « Orthopédagogie » devient « Services d’aide » (Grégoire, 15 h 40, même ligne de `js/config.js`).
 // ↻ 23 déc. 2026 (#1237) : « Animation » a quitté Suivi pour Labo ; la barre a un onglet de moins, sur un service comme sur un cours.
-const ORDRE_1_137_0 = ['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide'];
+// ↻ 1.288, lot D (23 déc. 2026) : « Dépistage », venue de Labo, ferme la barre ; elle reste visible sur un service (supposition S4 de la consigne).
+const ORDRE_1_137_0 = ['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage'];
 
 function classes(init) { const s = new Set(init || []); return { add: (c) => s.add(c), remove: (c) => s.delete(c), contains: (c) => s.has(c) }; }
 function bouton(id, actif, label) {
@@ -76,14 +77,14 @@ function monter({ service = false, config = lire('js/config.js') } = {}) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-describe('1 · la barre de Suivi : cinq onglets sur un service, six sur un cours', () => {
-    it('service : cinq, sans « Interventions », dans l\'ordre ; le premier est actif', () => {
+describe('1 · la barre de Suivi : six onglets sur un service, sept sur un cours', () => {
+    it('service : six, sans « Interventions », dans l\'ordre ; le premier est actif', () => {
         const b = monter({ service: true });
         b.ctx.afficherSection('suivi');
         expect(b.labels()).toEqual(ORDRE_1_137_0.filter(l => l !== 'Interventions'));
         expect(b.actifs()).toEqual(['suivi-groupe']);
     });
-    it('cours : six, dans l\'ordre de 1.137.0 (sans « Animation », partie dans Labo)', () => {
+    it('cours : sept, dans l\'ordre de 1.137.0 (sans « Animation », partie dans Labo ; avec « Dépistage », venue de Labo)', () => {
         const b = monter({ service: false });
         b.ctx.afficherSection('suivi');
         expect(b.labels()).toEqual(ORDRE_1_137_0);
@@ -121,7 +122,7 @@ describe('3 · « suivi-interventions » reste un identifiant reconnu sur un ser
 });
 
 describe('4 · la bascule de contexte : la barre suit, sans déplacer personne', () => {
-    it('sur « Interventions » (cours) puis bascule vers un service : cinq onglets, et l\'on arrive sur « Rencontres »', () => {
+    it('sur « Interventions » (cours) puis bascule vers un service : six onglets, et l\'on arrive sur « Rencontres »', () => {
         const b = monter({ service: false });
         b.ctx.afficherSection('suivi');
         b.cliquer('suivi-interventions');
@@ -140,7 +141,7 @@ describe('4 · la bascule de contexte : la barre suit, sans déplacer personne',
         const chargementsListe = b.appels.liste;
         b.etat.service = true;
         b.ctx.rafraichirSousNavigationSelonContexte();
-        expect(b.labels()).toHaveLength(5);
+        expect(b.labels()).toHaveLength(6);   // ↻ 1.288, lot D : avec « Dépistage »
         expect(b.lire('sousSectionActive')).toBe('suivi-liste');
         expect(b.actifs()).toEqual(['suivi-liste']);
         expect(b.appels.liste, 'aucune re-navigation').toBe(chargementsListe);

@@ -53,7 +53,10 @@ test('#144 · layout annotation : palette Annotation déplaçable, position hors
         const cont = document.createElement('div');
         cont.id = 'travaux-conteneur-document';
         cont.style.cssText = 'position:fixed; top:0; left:0; width:900px; height:700px; z-index:9999;';
+        // ↻ 1.289 : les outils se montent dans la deuxième barre du cadre ; la palette Annotation est cette barre, détachée.
+        cont.innerHTML = '<div class="barre2-outils"></div>';
         document.body.appendChild(cont);
+        window.definirPreference('barreAnnotationDetachee', true);
 
         window.travauxUI.creerLayoutAnnotation();
 

@@ -1632,10 +1632,33 @@
     /**
      * Injecte un contexte externe (canvas alternatifs)
      * Permet de reutiliser la visionneuse dans un autre conteneur
-     * @param {Object|null} ctx - { canvasDocument } ou null pour reset
+     * @param {Object|null} ctx - { canvasDocument, conteneur } ou null pour reset
      */
     function setContext(ctx) {
         contextExterne = ctx || null;
+    }
+
+    /**
+     * LA VISIONNEUSE AFFICHÉE (1.289). Annoter et la Modélisation sont deux pages jumelles : chacune a son cadre, bâti des
+     * mêmes pièces (les classes ci-dessous). Les outils partagés (barre, palettes, Texte, fond, plein écran, « Optimiser
+     * l'espace ») passent TOUS par ici pour trouver où agir ; aucun ne nomme la page d'Annoter par son identifiant. Avant,
+     * ils la nommaient : dans la Modélisation, Codes et Tampons ne se posaient nulle part et Texte n'ouvrait rien.
+     * Le cadre est celui que la Modélisation désigne (`setContext({ conteneur })`) tant qu'elle est à l'écran, sinon
+     * celui d'Annoter.
+     * @returns {{conteneur: HTMLElement, zone: HTMLElement, cadreCanvas: HTMLElement|null, barre: HTMLElement|null,
+     *            barreOutils: HTMLElement|null, canvasAnnotation: HTMLElement|null}|null} null si aucune visionneuse n'existe
+     */
+    function cadreAffiche() {
+        const conteneur = (contextExterne && contextExterne.conteneur) || document.getElementById('travaux-conteneur-document');
+        if (!conteneur) return null;
+        return {
+            conteneur: conteneur,
+            zone: conteneur.querySelector('.travaux-zone-canvas') || conteneur,
+            cadreCanvas: conteneur.querySelector('.travaux-canvas-container'),
+            barre: conteneur.querySelector('.annot-barre2'),
+            barreOutils: conteneur.querySelector('.barre2-outils'),
+            canvasAnnotation: conteneur.querySelector('.travaux-canvas-annotation')
+        };
     }
 
     /**
@@ -1687,6 +1710,7 @@
         initialiser: initialiserVisionneuse,
         setConteneur: setConteneur,
         setContext: setContext,
+        cadreAffiche: cadreAffiche,
         ouvrirDepuisBlob: ouvrirDepuisBlob,
         // Ouverture
         ouvrirFichier: ouvrirFichier,

@@ -167,7 +167,7 @@ function initialiserModulePratiques() {
     // Il rechargeait `#grilleReferenceDepistage` et `#activerCategorisationErreurs`
     // au `db-ready`. Ces deux identifiants N'EXISTENT NULLE PART dans le HTML :
     // le sélecteur de grille de dépistage s'appelle `#v2-pref-grille-reference`
-    // depuis sa migration vers « Labo → Outils d'observation », et il est servi
+    // depuis sa migration vers « Suivi › Dépistage », et il est servi
     // par `preferences-v2.js`, qui a son propre portillon.
     //
     // ⮕ CE N'EST PAS UN NETTOYAGE COSMÉTIQUE. Ce bloc portait le correctif #414
@@ -192,15 +192,15 @@ function initialiserModulePratiques() {
  * FONCTIONNEMENT:
  * 1. Récupère le cours depuis listeCours
  * 2. Lit le champ pratiqueId du cours
- * 3. Si pas de pratique définie, utilise la pratique par défaut (pan-standards)
+ * 3. Si pas de pratique définie (ou cours introuvable), retombe sur 'sommative'
  * 4. Retourne l'ID de la pratique
  *
  * @param {string} coursId - ID du cours (ex: "COURS1234567890")
- * @returns {string} - ID de la pratique ('pan-standards' ou 'sommative')
+ * @returns {string} - ID de la pratique du cours, sinon 'sommative'
  *
  * EXEMPLE:
  * const pratiqueId = getPratiqueCours('COURS1234567890');
- * // Retourne: 'pan-standards' ou 'sommative'
+ * // Retourne: le `pratiqueId` du cours, ou 'sommative'
  */
 function getPratiqueCours(coursId) {
     // Récupérer tous les cours
@@ -387,7 +387,7 @@ function obtenirConfigurationNotation() {
 
 // ⛔ #806 — `chargerGrillesDisponibles()` RETIRÉE. Elle peuplait
 // `#grilleReferenceDepistage`, identifiant absent du HTML depuis que le réglage
-// a migré vers « Labo → Outils d'observation ». Son unique appelant était le
+// a migré vers « Suivi › Dépistage ». Son unique appelant était le
 // portillon `db-ready` retiré plus haut, et son `if (!select) return;` la rendait
 // inoffensive — donc invisible. Le sélecteur vivant est peuplé par
 // `chargerDropdownGrillesPreferencesV2()` dans `preferences-v2.js`.

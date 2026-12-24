@@ -383,5 +383,7 @@ describe('lot 2 · E — les points vivent sous leur nom, partout où `donneesAl
         const calcul = source('js/evaluation-calcul.js');
         expect(calcul).toContain("portee.criteresComptes.forEach(({ critere, niveau, valeur }) => {\n        const ponderation = (critere.ponderation || 0) / 100;\n        noteTotal += valeur * ponderation;\n        ponderationTotal += ponderation;");
         expect(calcul).toContain('pourcentage = noteTotal / ponderationTotal;');
+        // ↻ #1080 (3.114), 1.289 lot A : la boucle vit dans `noteDepuisPortee`, la part sans écran, que `calculerNote` appelle.
+        expect(calcul).toContain('const calcul = noteDepuisPortee(portee, niveaux, evaluationEnCours.plafondNoteCiblee);');
     });
 });

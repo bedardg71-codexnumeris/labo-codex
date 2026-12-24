@@ -96,6 +96,13 @@ async function monterProfil(page, typePratique) {
         window.db.setSync(window.cle('grillesTemplates'), [ // security-ok: fixture de test, litteral du fichier
             { id: 'GR_542', nom: 'Grille test', criteres: [{ id: 'cr1', nom: 'Structure', ponderation: 100 }] }
         ]);
+        // ↻ 1.288, lot A (#1118) : RàI et SOLO sont éteints au départ dans une
+        // installation neuve. Ce banc juge la carte SOLO du profil : il les allume
+        // lui-même, comme l'enseignant·e qui coche les deux cases.
+        if (typeof window.definirPreference === 'function') {
+            window.definirPreference('activerRai', true);
+            window.definirPreference('afficherDescriptionsSOLO', true);
+        }
         if (typeof window.definirPreference === 'function') {
             window.definirPreference('grilleReferenceDepistage', 'GR_542');
         }

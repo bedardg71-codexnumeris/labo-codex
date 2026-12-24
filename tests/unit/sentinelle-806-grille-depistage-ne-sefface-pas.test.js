@@ -10,7 +10,7 @@ import { chargerScript } from './_helpers/charger-script.js';
 // 28 étudiants) : « la grille de critères de dépistage ne persiste pas, il faut
 // régulièrement que je l'enregistre à nouveau », et le bandeau « Configuration
 // requise » l'envoyait dans « Conception → Pratiques de notation », où le réglage
-// n'est plus depuis sa migration vers « Labo → Outils d'observation ».
+// n'est plus depuis sa migration vers « Suivi › Dépistage ».
 //
 // ⚠ DEUX CHEMINS D'EFFACEMENT, ET AUCUN DES DEUX N'ÉTAIT UN GESTE DE L'UTILISATEUR :
 //

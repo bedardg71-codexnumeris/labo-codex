@@ -13,12 +13,12 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 //
 // Le banc pose deux trimestres, une grille dans chacun, et l'ancienne préférence GLOBALE sur la grille de l'automne,
 // comme chez quelqu'un qui a réglé son dépistage avant la 1.286. Puis il fait le geste : le sélecteur de
-// Labo › Outils d'observation (`#v2-pref-grille-reference`), changé comme le ferait la personne.
+// Suivi › Dépistage (`#v2-pref-grille-reference`), changé comme le ferait la personne.
 // Jeux d'essai littéraux ; aucun nom de personne.
 
 const GA = { id: 'GR_AUTOMNE_1195', nom: 'Banc 1195, grille de l\'automne', type: 'holistique', criteres: [{ id: 'c1', nom: 'Structure', ponderation: 100, type: 'holistique' }] };
 const GH = { id: 'GR_HIVER_1195', nom: 'Banc 1195, grille de l\'hiver', type: 'holistique', criteres: [{ id: 'c1', nom: 'Contenu', ponderation: 100, type: 'holistique' }] };
-const MESSAGE = 'Aucune grille n\'est choisie pour le dépistage dans ce trimestre. Choisis-en une dans Labo › Outils d\'observation.';
+const MESSAGE = 'Aucune grille n\'est choisie pour le dépistage dans ce trimestre. Choisis-en une dans Suivi › Dépistage.';
 
 async function monter(page) {
     await page.goto(indexHtml);
@@ -47,7 +47,7 @@ const etat = (page) => page.evaluate(() => {
     };
 });
 
-/** Le geste : ouvrir Labo › Outils d'observation, choisir au sélecteur. Rend la valeur montrée avant le geste. */
+/** Le geste : ouvrir Suivi › Dépistage, choisir au sélecteur. Rend la valeur montrée avant le geste. */
 async function choisirAuSelecteur(page, valeur) {
     return page.evaluate(async (valeur) => {
         window.initialiserPreferencesV2();

@@ -60,7 +60,7 @@ function monter() {
         cle: (k) => 'a2026_' + k,
         echapperHtml: (t) => String(t == null ? '' : t)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
-        alert: (m) => { globaux.alertes.push(m); }, confirm: () => true,
+        alert: () => { throw new Error('alert() natif appelé (#678)'); }, confirm: () => true,
         alertes: [],
         prompt: (_q, defaut) => defaut || 'Copie',
         genererIdUnique: (p) => p + 'NEUVE',
@@ -68,7 +68,8 @@ function monter() {
         obtenirIdentiteCCUtilisateur: () => 'test',
         // #1147 : les filtres rendent la liste (le menu la parcourt) ; le reste, du vide.
         BibliothequeUI: new Proxy({}, { get: (_, nom) => (String(nom).startsWith('filtrer') ? (l) => l : () => '') }),
-        notifications: { succes: () => {}, info: () => {}, avertissement: () => {}, erreur: () => {} },
+        // #678 (1.288) : un refus d'enregistrer passe par l'avis orange de l'application ; `alertes` garde son nom.
+        notifications: { succes: () => {}, info: () => {}, warning: (m) => { globaux.alertes.push(m); }, erreur: () => {} },
         echelleTemplateActuelle: null,
         travauxOutils: { renderPickerCouleur: () => '' },
         document: {

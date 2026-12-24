@@ -113,6 +113,7 @@
 
     /** Ouvre la fenêtre. Rend `{ nom, grille, echelle, lu }`, ou `null` si on annule. */
     function demander(texte, nomFichier, grilles, echelles) {
+        window.MesureUsage?.fenetreOuverte('importer-une-cartouche');
         return new Promise(resolve => {
             const overlay = el('div', 'modal-overlay modal-overlay--partage actif');
             overlay.id = ID_FENETRE;

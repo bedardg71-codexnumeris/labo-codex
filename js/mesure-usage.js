@@ -5,8 +5,8 @@
    CE QUI PART, ET RIEN D'AUTRE : le nom d'une page de l'application (une adresse inventée,
    « /etendue/suivi/groupe ») ou le nom d'un geste (« Codex mis à jour »). Jamais un nom, jamais
    un texte saisi, jamais un identifiant, jamais ce que la page contient. Tout ce qui peut partir
-   est écrit dans ce fichier, dans trois listes FERMÉES : PAGES, GESTES, PARCOURS. Un écran ou un
-   geste qui n'y est pas ne part pas.
+   est écrit dans ce fichier, dans quatre listes FERMÉES : PAGES, FENETRES, GESTES, PARCOURS. Un écran,
+   une fenêtre ou un geste qui n'y est pas ne part pas.
 
    OÙ ÇA VA : à `/lc/e`, à la même origine (la CSP ne change pas). `netlify.toml` relaie cette
    adresse vers l'API d'événements de Plausible. Aucun script externe n'est chargé, aucun cookie
@@ -81,7 +81,8 @@
         'etendue|suivi|suivi-profil': '/etendue/suivi/profils',
         'etendue|suivi|suivi-interventions': '/etendue/suivi/interventions',
         'etendue|suivi|suivi-rencontres': '/etendue/suivi/services-d-aide',
-        'etendue|labo|labo-accompagnement': '/etendue/labo/observation',
+        // 1.288, lot D (23 déc. 2026) : venue de Labo (avant : /etendue/labo/observation). La série recommence sous ce nom.
+        'etendue|suivi|suivi-depistage': '/etendue/suivi/depistage',
         // #1237 (23 déc. 2026) : venue de Suivi (avant : /etendue/suivi/animation). Modélisation, devenue un outil de
         // cette page, n'est plus comptée à part (avant : /etendue/labo/modelisation).
         'etendue|labo|labo-animation': '/etendue/labo/animation',
@@ -115,6 +116,22 @@
         'ortho|aide': '/ortho/aide'
     });
 
+    /**
+     * Les fenêtres qui ne sont pas des onglets (23 déc. 2026, liste validée par Grégoire). `ecranAffiche()` ne les voit
+     * pas : chacune s'annonce elle-même à son ouverture, par `fenetreOuverte('<nom>')`, et compte comme une page sous
+     * `/fenetre/…`, à part des onglets. Une fenêtre neuve s'inscrit ici, sinon elle n'est pas comptée.
+     * « Effacer Luciole » : les deux fenêtres de l'application seulement ; la page à part (`effacer.html`) ne charge
+     * aucun script de l'application et n'est donc jamais comptée.
+     */
+    const FENETRES = Object.freeze({
+        'bibliotheque-ia': '/fenetre/bibliotheque-ia',
+        'photographier-une-production': '/fenetre/photographier-une-production',
+        'envoyer-les-productions': '/fenetre/envoyer-les-productions',
+        'releve-par-cible': '/fenetre/releve-par-cible',
+        'importer-une-cartouche': '/fenetre/importer-une-cartouche',
+        'effacer-luciole': '/fenetre/effacer-luciole'
+    });
+
     const PAGE_INCONNUE = '/autre';   // l'adresse d'un geste fait avant qu'une page connue soit comptée
 
     /* ------------------------------ Les fonctions pures ------------------------------ */
@@ -135,6 +152,11 @@
         else if (/^vue d/.test(tete)) entree = 'ortho|' + (morceaux[1] || '');
         else return '';
         return Object.prototype.hasOwnProperty.call(PAGES, entree) ? PAGES[entree] : '';
+    }
+
+    /** L'adresse d'une fenêtre, ou '' si elle n'est pas dans la liste (alors rien ne part). */
+    function adresseDeLaFenetre(nom) {
+        return Object.prototype.hasOwnProperty.call(FENETRES, nom) ? FENETRES[nom] : '';
     }
 
     /** L'adresse d'un moment de parcours, ou '' (parcours ou moment hors liste). */
@@ -207,6 +229,25 @@
         if (complete === dernierePageEnvoyee) return false;
         dernierePageEnvoyee = complete;
         return envoyer('pageview', page);
+    }
+
+    /**
+     * Une fenêtre s'ouvre : une page de plus, sous `/fenetre/…`. Chaque ouverture compte. La page d'en dessous reste
+     * la page courante : un geste fait dans la fenêtre porte l'adresse de l'onglet, et revenir à l'onglet ne recompte rien.
+     * @param {string} nom - une clé de FENETRES
+     */
+    function fenetreOuverte(nom) {
+        const page = adresseDeLaFenetre(nom);
+        if (!page) {
+            console.warn('[mesure-usage] fenêtre hors liste, non comptée :', nom);
+            return false;
+        }
+        return envoyer('pageview', page);
+    }
+
+    /** La même fenêtre, comptée seulement si la condition tient (une fenêtre qui se redessine sans se rouvrir). */
+    function fenetreOuverteSi(condition, nom) {
+        return condition ? fenetreOuverte(nom) : false;
     }
 
     /**
@@ -292,6 +333,8 @@
 
     window.MesureUsage = {
         pageOuverte: pageOuverte,
+        fenetreOuverte: fenetreOuverte,
+        fenetreOuverteSi: fenetreOuverteSi,
         mesurerGeste: mesurerGeste,
         mesurerGesteSi: mesurerGesteSi,
         mesurerParcours: mesurerParcours,
@@ -299,11 +342,13 @@
         GESTES: GESTES,
         PARCOURS: PARCOURS,
         PAGES: PAGES,
+        FENETRES: FENETRES,
         HOTE_MESURE: HOTE_MESURE,
         RELAIS: RELAIS,
         CLE_ETEINT: CLE_ETEINT,
         MESURE_ACTIVE: MESURE_ACTIVE,
         adresseDeLEcran: adresseDeLEcran,
+        adresseDeLaFenetre: adresseDeLaFenetre,
         adresseDuParcours: adresseDuParcours,
         corpsDeLEnvoi: corpsDeLEnvoi,
         hoteQuiEnvoie: hoteQuiEnvoie

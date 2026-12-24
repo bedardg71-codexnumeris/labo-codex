@@ -184,7 +184,10 @@ var PREFIXES_PAR_GC = [
     'etudiantsSuivis_gc_',
     'datesVerrouillees_gc_',
     // #1043 (10 déc. 2026) : les jugements de dénotation, rangés par groupe-cours. La clé entière est au groupe.
-    'jugementsDenotation_gc_'
+    'jugementsDenotation_gc_',
+    // Portrait de fin de trimestre, lot 1 (24 déc. 2026) : l'appréciation de l'enseignement d'un groupe-cours
+    // (des comptes par question et des commentaires relus, sans DA). La clé entière est au groupe.
+    'appreciationEnseignement_gc_'
 ];
 
 // #1021 : ce qui ne voyage pas. Les états d'écran (une recherche tapée peut porter un nom) et
@@ -202,7 +205,10 @@ var CLES_EXCLUES_ARCHIVE = [
     // #1043 (décision de Grégoire, 11 déc. 2026) : le stock des jetons personnalisés, sans écrivain ni lecteur depuis
     // le retrait de leur magasin. Il reste sur le disque et ne voyage plus. Ses clés composées
     // (`jetonsEtudiants_c_<id>`, `jetonsEtudiants_gc_<id>`) : voir `_classerCleTrimestre`.
-    'jetonsEtudiants'
+    'jetonsEtudiants',
+    // Le nom seul d'`appreciationEnseignement` n'est jamais écrit : l'appréciation vit dans la clé du groupe-cours
+    // (`appreciationEnseignement_gc_<id>`, PREFIXES_PAR_GC).
+    'appreciationEnseignement'
 ];
 
 /**

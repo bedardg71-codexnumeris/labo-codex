@@ -149,7 +149,7 @@ function genererBanniereBienvenue(options) {
                     <p>L’aide est accessible dans l’application, sous « Assistance ». Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.</p>
                     <ul class="apropos-liens banniere-bienvenue-actions">
                     <li><button type="button" class="apropos-lien" data-action="ouvrirPanneauAssistance">Assistance</button></li>
-                    <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="labo|labo-accompagnement">Guides pédagogiques</button></li>
+                    <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="suivi|suivi-depistage">Guides pédagogiques</button></li>
                 </ul>
                 </section>
                 <section class="apropos-aide">
@@ -328,6 +328,43 @@ function initialiserAccueil() {
     // qu'en IndexedDB et `getSync` rend sa valeur par défaut. On redessine l'accueil quand la base est prête, et à
     // chaque `db-ready` qui suit (après un import), s'il est à l'écran.
     if (typeof window.auDbPret === 'function') window.auDbPret(redessinerAccueilSiVisible, { once: false });
+
+    montrerBandeauNavigateurAncien();
+}
+
+/**
+ * Navigateur trop ancien (23 déc. 2026, lot « machines modestes »). Luciole ne sait pas si le navigateur reçoit
+ * encore des mises à jour : elle constate seulement qu'il lui manque `color-mix()` ou `:has()`, le seuil de la
+ * mesure du 20 déc. (Chrome et Edge 111, Safari 16.2, Firefox 121). Les couleurs de repli gardent l'écran lisible ;
+ * le bandeau le dit avec calme, sur l'accueil, une fois par ouverture.
+ * Écrit en syntaxe ancienne (var, function) et sans rien supposer : ce code doit tourner là où le reste peine.
+ * @param {Function|undefined} supports - `CSS.supports` du navigateur, ou rien s'il n'existe pas
+ * @returns {boolean}
+ */
+function navigateurTropAncien(supports) {
+    if (typeof supports !== 'function') return true;
+    try {
+        return !supports('color', 'color-mix(in srgb, red, blue)') || !supports('selector(:has(*))');
+    } catch (e) {
+        return true;
+    }
+}
+
+var bandeauNavigateurAncienFerme = false;   // le temps de cette ouverture seulement : rien n'est écrit chez la personne
+
+function montrerBandeauNavigateurAncien() {
+    var bandeau = document.getElementById('bandeau-navigateur-ancien');
+    if (!bandeau || bandeauNavigateurAncienFerme) return;
+    var supports = window.CSS && typeof window.CSS.supports === 'function'
+        ? function (a, b) { return b === undefined ? window.CSS.supports(a) : window.CSS.supports(a, b); }
+        : undefined;
+    if (navigateurTropAncien(supports)) bandeau.classList.remove('u-hide');
+}
+
+function fermerBandeauNavigateurAncien() {
+    var bandeau = document.getElementById('bandeau-navigateur-ancien');
+    bandeauNavigateurAncienFerme = true;
+    if (bandeau) bandeau.classList.add('u-hide');
 }
 
 /** Redessine l'accueil s'il est la section à l'écran ; ne fait rien ailleurs. */
@@ -545,6 +582,8 @@ window.naviguerAccueilCarte = naviguerAccueilCarte;
 window.basculerBanniereBienvenue = basculerBanniereBienvenue;
 window.genererBanniereBienvenue = genererBanniereBienvenue;   // la vue simple et l'accueil d'orthopédagogie la lisent (8 déc. 2026)
 window.ouvrirWizardPratique = ouvrirWizardPratique;
+window.fermerBandeauNavigateurAncien = fermerBandeauNavigateurAncien;
+window.navigateurTropAncien = navigateurTropAncien;   // fonction pure, lue par son banc
 window.commencerParLeTrimestre = commencerParLeTrimestre;
 window.explorerDonneesDemo = explorerDonneesDemo;
 // Pour les bancs : la bulle d'entrée telle qu'elle est posée (ses textes, sa définition, que `ParcoursMoteur.joue` reconnaît).

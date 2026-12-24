@@ -21,7 +21,7 @@ async function demo(page) {
 const allerAuReglage = async (page) => {
     await page.evaluate(() => {
         document.querySelectorAll('[data-exemple-axe]').forEach((n) => { n.textContent = ''; });
-        naviguerVers('labo', 'accompagnement');
+        naviguerVers('suivi', 'depistage');
     });
     await expect(page.locator('[data-exemple-axe] .barre-exemple')).toHaveCount(2);
 };

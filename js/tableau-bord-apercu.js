@@ -58,7 +58,7 @@ const MESSAGE_SUIVI_COMPLET = 'Cinq étudiant·es suivi·es au maximum. Retires-
 const ECHELLE_DISTRIBUTION_MIN = 0.30;
 const ECHELLE_DISTRIBUTION_MAX = 1.00;
 
-// Le réglage de l'axe de A et de C (Labo › Outils d'observation, 30 oct. 2026). En deux segments,
+// Le réglage de l'axe de A et de C (Suivi › Dépistage, 30 oct. 2026). En deux segments,
 // l'axe casse au seuil le plus bas : ce qui est dessous tient dans le premier quart de la barre.
 const AXE_DEUX_SEGMENTS = 'deuxSegments';
 const PART_SOUS_LA_CASSURE = 25;
@@ -719,7 +719,7 @@ function _badgeIndiceSuivi(label, valeur, cause, reperesP) {
             : label === 'A' ? ' title="Assiduité inconnue : aucune séance saisie ne compte encore pour cet·te étudiant·e."' : '';
         return '<span class="prioritaire-indice"' + bulle + '>' + label + ' —</span>';
     }
-    // A et C : les paliers de Labo › Outils d'observation. P : les repères de l'échelle de l'enseignant.
+    // A et C : les paliers de Suivi › Dépistage. P : les repères de l'échelle de l'enseignant.
     var zone = label === 'P' ? window.zonePerformance(valeur, reperesP) : window.zoneAssiduiteCompletion(valeur);
     var cls = 'prioritaire-indice' + window.classePastilleDeLaZone(zone);
     return '<span class="' + cls + '">' + label + ' ' + formaterPourcentage(valeur) + '</span>';
@@ -1447,6 +1447,7 @@ function chargerTableauBordApercu() {
         // Un seul calcul par rendu ; aucun accès au DOM ici, les couleurs se posent plus bas.
         calculerEtudiantsPrioritaires();
 
+        afficherInvitationRai(activerRai);   // #1118 : RàI éteint, l'invitation prend la place des barres
         if (activerRai) {
             afficherPatternsApprentissage(etudiantsAvecIndices);
             afficherNiveauxRaI(etudiantsAvecIndices);
@@ -2482,6 +2483,18 @@ function libelleCriteresMultiSurveilles(grille) {
 }
 
 /**
+ * #1118, A5 (mots validés par Grégoire le 22 déc. 2026) — le titre de la barre et la clé de son aide. SOLO éteint,
+ * tous les critères sont surveillés : le titre ne dit plus « (SOLO) » et l'aide ne parle plus de critères
+ * multistructurels.
+ * @returns {{titre: string, aide: string}}
+ */
+function titreBarrePatterns() {
+    return etiquettesSOLOLuesParDepistage()
+        ? { titre: 'Structure des apprentissages fondamentaux (SOLO)', aide: 'tdb-patterns' }
+        : { titre: 'Structure des apprentissages fondamentaux', aide: 'tdb-patterns-sans-solo' };
+}
+
+/**
  * Génère une barre de distribution pour les patterns d'apprentissage
  * 4 zones : Stable (vert) | Défi (bleu) | Émergent (jaune) | Critique (orange)
  *
@@ -2495,6 +2508,7 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
     // Lire les critères multistructurels pour le sous-titre contextuel
     var libelleMulti = libelleCriteresMultiSurveilles(
         typeof obtenirGrilleReferenceDepistage === 'function' ? obtenirGrilleReferenceDepistage() : null);
+    const { titre: titrePatterns, aide: aidePatterns } = titreBarrePatterns();
     // Sous-titre + 2 micro-actions (édition critères, choix grille dépistage).
     // Toujours rendu : si pas de critères, le libellé est vide mais les boutons restent accessibles.
     var barreActionsSolo = `
@@ -2521,7 +2535,7 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
     if (tousEnAttente) {
         return `
             <div class="distribution-container u-mb-15">
-                <h4 class="tb-titre-metrique" data-tooltip="tdb-patterns">Structure des apprentissages fondamentaux (SOLO)</h4>
+                <h4 class="tb-titre-metrique" data-tooltip="${aidePatterns}">${titrePatterns}</h4>
                 ${barreActionsSolo}
                 <div class="tb-texte-description" style="color: var(--texte-muted); font-style: italic;">
                     En attente de données pour ${nbTotal} étudiant${nbTotal > 1 ? 's' : ''}.
@@ -2711,7 +2725,7 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
 
     return `
         <div class="distribution-container u-mb-15">
-            <h4 class="tb-titre-metrique" style="margin-bottom: 4px;" data-tooltip="tdb-patterns">Structure des apprentissages fondamentaux (SOLO)</h4>
+            <h4 class="tb-titre-metrique" style="margin-bottom: 4px;" data-tooltip="${aidePatterns}">${titrePatterns}</h4>
             ${barreActionsSolo}
             ${messageFiabilite}
             <div class="barre-patterns tb-barre-simple">
@@ -3123,6 +3137,22 @@ function afficherSignalementsDepistage(etudiants) {
         conteneurIndicateurs.insertAdjacentHTML('beforebegin', html);
     } else {
         carteIndicateurs.insertAdjacentHTML('beforeend', html);
+    }
+}
+
+/**
+ * #1118 (1.288, lot A) — RàI éteint : l'invitation prend la place des barres dans la carte « Observation globale
+ * des besoins d'intervention » ; les barres d'un rendu d'avant sont retirées. RàI allumé : l'invitation part.
+ * Les mots et « Ne plus proposer » vivent dans `invitationOutilHTML` (profil-etudiant-helpers.js).
+ * @param {boolean} raiActive
+ */
+function afficherInvitationRai(raiActive) {
+    const conteneur = document.getElementById('conteneur-indicateurs-apprentissage');
+    if (!conteneur) return;
+    const sel = raiActive ? '.invitation-outil' : '.invitation-outil, .barre-patterns-container, .barre-rai-container';
+    conteneur.querySelectorAll(sel).forEach(function (e) { e.remove(); });
+    if (!raiActive && typeof window.invitationOutilHTML === 'function') {
+        conteneur.insertAdjacentHTML('afterbegin', window.invitationOutilHTML('rai'));
     }
 }
 
@@ -3653,7 +3683,7 @@ function togglerCritereTrajectoires(el) {
 }
 
 /**
- * Ouvre Labo › Outils d'observation et fait défiler jusqu'au sélecteur « Grille de
+ * Ouvre Suivi › Dépistage et fait défiler jusqu'au sélecteur « Grille de
  * critères pour le dépistage ». Wrapper appelé depuis les boutons sous la barre des
  * patterns (genererBarrePatterns).
  * ↻ 11 sept. 2026 (#824, temps 5 du cadrage 10) : depuis 1.130.0 rien ne se replie sur
@@ -3664,22 +3694,22 @@ function ouvrirReferenceSoloAccompagnement() {
 }
 
 /**
- * Ouvre Labo › Outils d'observation — l'écran reste dans Labo, Suivi y mène par des liens
- * (décision de Grégoire, 11 sept. 2026, 10 h 48). Sans cible, la page s'ouvre en haut de
+ * Ouvre Suivi › Dépistage. L'écran, resté dans Labo le 11 sept. 2026, est passé à la fin de Suivi le 23 déc. 2026
+ * (1.288, lot D, décision de Grégoire) : ses liens y mènent toujours, par ce seul chemin. Sans cible, la page s'ouvre en haut de
  * l'écran ; avec l'identifiant d'un contrôle, elle défile jusqu'à lui.
- * Appelé par les liens « Régler les outils d'observation » (Suivi du groupe, carte RàI du
+ * Appelé par les liens « Régler le dépistage » (Suivi du groupe, carte RàI du
  * profil) et par le wrapper ci-dessus.
  * @param {string} [cibleId] - id d'un contrôle de l'écran vers lequel défiler
  */
 function ouvrirOutilsObservation(cibleId) {
     if (typeof naviguerVers === 'function') {
-        naviguerVers('labo', 'accompagnement');
+        naviguerVers('suivi', 'depistage');
     }
     // Laisser le DOM se peindre (afficherSousSection) avant de défiler.
     setTimeout(function() {
         var cible = (typeof cibleId === 'string' && cibleId)
             ? document.getElementById(cibleId)
-            : document.getElementById('labo-accompagnement');
+            : document.getElementById('suivi-depistage');
         if (cible && typeof cible.scrollIntoView === 'function') {
             cible.scrollIntoView({ behavior: 'smooth', block: (cibleId ? 'center' : 'start') });
         }

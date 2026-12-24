@@ -133,6 +133,10 @@ async function monterGroupe(page, { largeur = 1180, hauteur = 820, clair = false
         db.setSync(cle('horaires'), []); // security-ok: fixture de test locale
         db.setSync(cle('groupesCours'), []); // security-ok: fixture de test locale
         if (grille) db.setSync(cle('grillesTemplates'), [GRILLE]); // security-ok: fixture de test locale
+        // ↻ 1.288, lot A (#1118) : le RàI est éteint au départ dans une installation neuve,
+        // et la Pratique guidée refuse alors de se lancer (`REFUS_9_NOV.rai`, inchangé).
+        // Ce banc juge le parcours lui-même : il coche la case, comme l'enseignant·e.
+        definirPreference('activerRai', true);
         if (designee) definirPreference('grilleReferenceDepistage', GRILLE.id);
         naviguerVers('calendrier', 'trimestre');
     }, { DEBUT, FIN_COURS, FIN_TRIMESTRE, ELEVES, GRILLE, grille, designee });
@@ -356,17 +360,17 @@ async function parcourir(page, { largeur, theme, designee }) {
     // Les liens des deux cartes sont gardés : touché, le premier ne quitte pas le profil, l'étape reste la quatrième.
     const liens4 = await page.evaluate(() => window.ParcoursLireTaClasse.etapes[3].gardes().length);
     if (!designee) {
-        expect(liens4, 'sans grille désignée, la carte RàI porte le lien vers Labo › Observation').toBeGreaterThan(0);
+        expect(liens4, 'sans grille désignée, la carte RàI porte le lien vers Suivi › Dépistage').toBeGreaterThan(0);
         await toucherCeQuiEstGarde(page, '#profil-contenu-dynamique [data-action="ouvrirOutilsObservation"]');
         await expect(page.locator('#suivi-profil'), 'le lien gardé : le profil reste ouvert').toBeVisible();
-        await expect(page.locator('#labo-accompagnement')).toBeHidden();
+        await expect(page.locator('#suivi-depistage')).toBeHidden();
         await expect(bulle(page).locator('.parcours-bulle-rang')).toHaveText('4 sur 9');
     }
     await capture(page, `p7-etape-4-${suffixe}${designee ? '-grille-designee' : ''}`);
     await bulle(page).getByRole('button', { name: 'Continuer' }).click();
 
     if (!designee) {
-        // Étape 5 : le lien de la carte RàI, puis le menu des grilles dans Labo › Observation.
+        // Étape 5 : le lien de la carte RàI, puis le menu des grilles dans Suivi › Dépistage.
         await attendreEtape(page, 5);
         await bulleDit(page, { titre: t[4].titre, confirme: t[4].confirme, lieuSuite: null, lignes: t[4].lignes }, 'bulle 5');
         const lien = '#profil-contenu-dynamique [data-action="ouvrirOutilsObservation"]';
@@ -374,8 +378,8 @@ async function parcourir(page, { largeur, theme, designee }) {
         await capture(page, `p7-etape-5a-${suffixe}`);
         await page.click(lien);
         await contourSur(page, '#v2-pref-grille-reference');
-        // « Puis : » dans Labo › Observation : la phrase du lieu, sans confirmation.
-        await bulleDit(page, { titre: t[4].titre, confirme: '', lieuSuite: t[4].puis.lieuSuite, lignes: t[4].puis.lignes }, 'bulle 5, dans Labo › Observation');
+        // « Puis : » dans Suivi › Dépistage : la phrase du lieu, sans confirmation.
+        await bulleDit(page, { titre: t[4].titre, confirme: '', lieuSuite: t[4].puis.lieuSuite, lignes: t[4].puis.lignes }, 'bulle 5, dans Suivi › Dépistage');
         // Le menu est amené dans la vue une fois le défilement d'ouvrirOutilsObservation fini. Mesuré le 9 nov. :
         // pendant ce défilement lisse, le menu PASSE à l'écran ; la mesure attend donc une page immobile.
         const menuALEcran = () => page.evaluate(() => new Promise((ok) => {
@@ -411,7 +415,7 @@ async function parcourir(page, { largeur, theme, designee }) {
     const nouvelle = page.locator('#profil-contenu-dynamique [data-action="naviguerVersNouvelleIntervention"]', { hasText: '+ Nouvelle intervention' });
     await expect(nouvelle).toBeVisible();
     // Le bouton que vise la flèche est à l'écran, en entier, sans que l'essai l'y amène (11 déc. 2026). Revenue de
-    // Labo › Observation, l'étape dit le lieu et s'ouvrait en haut de la page : à 1180 × 820, le bouton restait sous
+    // Suivi › Dépistage, l'étape dit le lieu et s'ouvrait en haut de la page : à 1180 × 820, le bouton restait sous
     // l'écran (vers 970 px). Le relevé des ouvertures ne le voyait que sur une machine lente (Mac Intel de GitHub) :
     // ailleurs, l'essai quittait l'étape avant qu'elle soit jugée, et le `click` de Playwright défilait à sa place.
     await expect(nouvelle, 'étape 6 : « + Nouvelle intervention » à l’écran avant le toucher').toBeInViewport({ ratio: 1 });

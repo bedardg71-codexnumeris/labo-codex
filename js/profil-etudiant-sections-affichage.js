@@ -854,6 +854,25 @@ function _pastilleConfidentielVisible(da) {
     return aDesInfosConfidentielles(da);
 }
 
+/**
+ * #1118 (1.288, lot A ; QF1 tranchée par Grégoire le 22 déc. 2026) — l'onglet Accompagnement reste quand RàI est
+ * éteint, seule la carte RàI disparaît (comme sur un service, #1084). SOLO éteint, l'invitation prend la place de la
+ * carte SOLO, dans les deux états de l'écran ; « Ne plus proposer » la retire. Sur un service, aucune invitation
+ * (`invitationOutilAProposer`).
+ * @param {boolean} surService
+ * @returns {{sansCarteRai: boolean, soloAllume: boolean, carteInvitationSolo: string, classeGrille: string}}
+ */
+function _dispositionAccompagnement(surService) {
+    const sansCarteRai = surService || obtenirPreference('activerRai') === false;
+    const soloAllume = obtenirPreference('afficherDescriptionsSOLO') !== false;
+    const invitationSolo = (!soloAllume && typeof window.invitationOutilHTML === 'function')
+        ? window.invitationOutilHTML('solo') : '';
+    const carteInvitationSolo = invitationSolo
+        ? `<div class="profil-carte profil-carte-invitation" style="order: 2">${invitationSolo}</div>` : '';
+    const nbCartes = 1 + ((soloAllume || carteInvitationSolo) ? 1 : 0) + (sansCarteRai ? 0 : 1);
+    return { sansCarteRai, soloAllume, carteInvitationSolo, classeGrille: nbCartes === 3 ? 'profil-grid-3col' : 'profil-grid-2col' };
+}
+
 function genererSectionAccompagnement(da) {
     // Récupérer toutes les interventions où cet étudiant était présent
     const interventions = obtenirInterventionsEtudiant(da);
@@ -879,11 +898,13 @@ function genererSectionAccompagnement(da) {
     // #1084, 7.88 (intention scellée #836 ; Grégoire, 13 oct. et 10 déc. 2026) : sur un service, la carte RàI ne
     // s'affiche pas, dans aucun des deux états de l'écran. Point unique de la règle : `contexteActifEstService` (modes.js).
     const surService = typeof contexteActifEstService === 'function' && contexteActifEstService();
+    // #1118 : ce que l'onglet montre selon RàI et SOLO (voir `_dispositionAccompagnement`).
+    const { sansCarteRai, soloAllume, carteInvitationSolo, classeGrille } = _dispositionAccompagnement(surService);
 
     if (aucuneDonnee) {
         // Retourner un HTML simplifié pour l'état "en attente de données"
         return `
-            <div class="${surService ? 'profil-grid-2col' : 'profil-grid-3col'}">
+            <div class="${classeGrille}">
                 <!-- Carte 1 : Contexte d'apprentissage (gauche) -->
                 <div class="profil-carte">
                     <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-contexte">Contexte d'apprentissage</h2>
@@ -896,19 +917,19 @@ function genererSectionAccompagnement(da) {
                     </button>
                 </div>
 
-                <!-- Carte 2 : Observation SOLO (centre) -->
-                <div class="profil-carte">
+                <!-- Carte 2 : Observation SOLO (centre) ; SOLO éteint : l'invitation, ou rien (#1118) -->
+                ${soloAllume ? `<div class="profil-carte">
                     <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-solo">Observation de la structure des résultats d'apprentissage</h2>
                     <div class="profil-message-vide" style="margin: 20px 0;">
                         En attente de données
                     </div>
                     <p class="profil-texte-petit-gris">L'analyse SOLO sera disponible après les premières évaluations.</p>
-                </div>
+                </div>` : carteInvitationSolo}
 
-                ${surService ? '' : `<!-- Carte 3 : Modèle de la Réponse à l'intervention (RàI) (droite) -->
+                ${sansCarteRai ? '' : `<!-- Carte 3 : Modèle de la Réponse à l'intervention (RàI) (droite) -->
                 <div class="profil-carte">
                     <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-rai">Modèle de la Réponse à l'intervention (RàI)</h2>
-                    <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Labo › Outils d'observation, où se règlent le dépistage et ses seuils">Régler les outils d'observation</button></p>
+                    <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Suivi › Dépistage, où se règlent la grille suivie et les seuils">Régler le dépistage</button></p>
                     <div class="profil-message-vide" style="margin: 20px 0;">
                         En attente de données
                     </div>
@@ -1056,14 +1077,11 @@ function genererSectionAccompagnement(da) {
     let html = `
 
         <!-- 🆕 NOUVEAU : Trois cartes côte à côte (RàI pédagogique + Contexte + Observation SOLO) -->
-        <div class="${(() => {
-            const afficherSOLO = obtenirPreference('afficherDescriptionsSOLO') !== false;
-            return (afficherSOLO && !surService) ? 'profil-grid-3col' : 'profil-grid-2col';
-        })()}">
-            ${surService ? '' : `<!-- Carte RàI : positionnée à droite via order (26 mai PM2) -->
+        <div class="${classeGrille}">
+            ${sansCarteRai ? '' : `<!-- Carte RàI : positionnée à droite via order (26 mai PM2) -->
             <div class="profil-carte" style="order: 3">
                 <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-rai">Modèle de la Réponse à l'intervention (RàI)</h2>
-                <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Labo › Outils d'observation, où se règlent le dépistage et ses seuils">Régler les outils d'observation</button></p>
+                <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Suivi › Dépistage, où se règlent la grille suivie et les seuils">Régler le dépistage</button></p>
 
                 <div class="badge-sys ${niveauRai.badgeClasse}">
                     ${niveauRai.label}
@@ -1301,10 +1319,8 @@ function genererSectionAccompagnement(da) {
 
             <!-- Carte 3 : Observation de la structure des résultats d'apprentissage (SOLO) - Optionnelle -->
             ${(() => {
-                const afficherSOLO = obtenirPreference('afficherDescriptionsSOLO') !== false;
-
-                if (!afficherSOLO) {
-                    return ''; // Ne rien afficher si désactivé
+                if (!soloAllume) {
+                    return carteInvitationSolo;   // #1118 : l'invitation à la place de la carte, ou rien
                 }
 
                 // ⚠⚠ #542 lot 3, pas 3c-3 — UN BLOC PAR NIVEAU DE L'ÉCHELLE, PLUS
@@ -1632,7 +1648,7 @@ function genererSectionMobilisation(da) {
     const interpM = interpreterMobilisation(A, C);
 
     // #821 lot A (10 sept. 2026) — les bornes de l'interprétation A-C ont UNE
-    // source, les champs de Labo › Outils d'observation (`bornesMobilisation`). Les blocs de
+    // source, les champs de Suivi › Dépistage (`bornesMobilisation`). Les blocs de
     // recommandation les lisent. Depuis le 15 oct. 2026 (bloc 7 des textes relus), la prose ne cite
     // plus de pourcentage : elle propose des pistes, au conditionnel, sous la phrase qui décrit.
     const B = bornesMobilisation();
@@ -2185,8 +2201,8 @@ function calculerDirectionsCriteres(da) {
     const artefactsSuivants = evaluationsEleve.slice(1, N + 1);
     const scoresSuivants = extraireScoresCriteres(artefactsSuivants);
 
-    // Le seuil du curseur « Sensibilité des flèches par critère » (Labo ›
-    // Outils d'observation). #823 : la clé garde son nom historique
+    // Le seuil du curseur « Sensibilité des flèches par critère » (Suivi ›
+    // Dépistage). #823 : la clé garde son nom historique
     // `directionRisque` — c'est une clé de données, pas un mot lu à l'écran ;
     // `calculerDirectionRisque`, qui la lisait aussi sans que son résultat soit
     // jamais lu, est retirée.
@@ -2392,7 +2408,8 @@ const SECTIONS_PROFIL = [
     // « Gestes cognitifs ». Visible dès qu'une catégorie de tampons est « d'observation » (js/traces-apprentissage.js).
     { id: 'traces',         libelle: 'Traces d’apprentissage',      titre: 'Traces d’apprentissage',      infobulle: '',                      aide: null,             pref: 'tracesActif',
       contenu: (da) => window.TracesApprentissage.panneau(da) },
-    { id: 'accompagnement', libelle: 'Accompagnement',              titre: 'Accompagnement',              infobulle: 'profil-accompagnement', aide: null,             pref: 'activerRai',
+    // #1118 (QF1, tranchée par Grégoire le 22 déc. 2026) : l'onglet reste toujours ; RàI éteint, seule sa carte disparaît.
+    { id: 'accompagnement', libelle: 'Accompagnement',              titre: 'Accompagnement',              infobulle: 'profil-accompagnement', aide: null,             pref: null,
       contenu: (da) => genererSectionAccompagnement(da) },
     { id: 'travaux',        libelle: 'Travaux soumis',              titre: 'Travaux soumis',              infobulle: 'profil-travaux',        aide: null,             pref: null,
       contenu: (da) => genererSectionTravaux(da) },
@@ -2405,7 +2422,6 @@ const SECTIONS_PROFIL = [
  */
 function _lirePrefsProfil() {
     return {
-        activerRai:           obtenirPreference('activerRai') !== false,
         engagementVisible:    obtenirPreference('depistageAcp') !== false,
         progressionVisible:   obtenirPreference('afficherGraphiques') !== false,
         developpementVisible: obtenirPreference('afficherDeveloppementHabiletes') !== false,

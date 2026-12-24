@@ -63,7 +63,10 @@
         // Lot de la dissection sur l'iPad (12 nov. 2026) : `exemple`, l'exemple du parcours (« complet » ou « exercice ») ;
         // il n'écrit rien (ni brouillon, ni grille) et n'efface pas le brouillon de l'enseignant·e.
         return { doc: doc, liens: {}, actif: null, morceaux: doc ? D().morceaux(doc) : null, erreur: '', enCours: false, nomSaisi: null, compte: 'points', valeurs: {}, coupes: [], rattachements: {}, choix: null,
-            destination: null, codesAjoutes: null, exemple: null, echelleExistante: false, attendre: null };
+            destination: null, codesAjoutes: null, exemple: null, echelleExistante: false, attendre: null,
+            // #1281 : `pasLus`, les trois pas généraux ont été lus (un premier geste est fait) : ils se replient derrière
+            // « Comment étiqueter ? » ; `pasOuverts`, la personne les a redemandés. Ni l'un ni l'autre n'entre au brouillon.
+            pasLus: false, pasOuverts: false };
     }
     var etat = etatNeuf(null);
     var blocs = {};
@@ -422,12 +425,40 @@
         Object.keys(etat.liens).forEach(function (id) { var t = etat.liens[id]; compte[t] = (compte[t] || 0) + 1; });
         var pal = el('dissection-palette');
         if (!pal) return;
+        var ex = exercice(), faits = ex ? ex.faits : [];
         Array.prototype.forEach.call(pal.querySelectorAll('.dissection-etiquette'), function (b) {
             var t = b.getAttribute('data-type'), T = enMain(t);
             b.setAttribute('aria-pressed', t === etat.actif ? 'true' : 'false');
             b.querySelector('.dissection-etiquette-compte').textContent = compte[t] ? String(compte[t]) : '';
             b.setAttribute('aria-label', T.nom + ' : ' + T.aide + (compte[t] ? ', ' + pluriel(compte[t], 'partie étiquetée', 'parties étiquetées') : ''));
+            // #1281 : dans l'exercice, l'étiquette d'un pas fait est grisée (elle reste prenable : le gris dit où on en est).
+            b.classList.toggle('dissection-etiquette-faite', faits.indexOf(t) >= 0);
         });
+    }
+
+    // ------------------------------------------------------------------
+    // L'exercice sur l'exemple (#1281) : un ordre fixe sur la première section
+    // ------------------------------------------------------------------
+
+    /** Où en est l'exercice (`materielDissectionLecture.exercice`), ou null hors de l'exercice. */
+    function exercice() {
+        return etat.doc && etat.exemple === 'exercice' ? D().exercice(etat.doc, etat.liens) : null;
+    }
+
+    /** La première section de l'exercice est faite et des parties restent sans étiquette : la page offre la suite. */
+    function suiteOfferte() {
+        var ex = exercice();
+        return !!(ex && ex.sectionFaite && lire().sansEtiquette > 0);
+    }
+
+    /**
+     * « Voir la suite de l'exemple », sur la page : les étiquettes qui restent, préparées d'avance (`exempleLiens`),
+     * posées par la pose du modèle d'« Évaluer » (`poserEtiquettes`). Une étiquette déjà posée reste. Rien ne s'écrit.
+     */
+    function voirLaSuite() {
+        if (!suiteOfferte()) return;
+        poserEtiquettes(D().exempleLiens(etat.doc));
+        dire(TEXTES_EXEMPLE.complet);
     }
 
     /**
@@ -442,8 +473,11 @@
         var T = etat.actif ? enMain(etat.actif) : null, coupe = etat.actif === 'couper';
         cv.classList.toggle('dissection-pointage', !!T);
         cv.classList.toggle('dissection-coupe', coupe);
+        // #1281 : « Voir la suite de l'exemple » loge ici (la place du bandeau est toujours là : la grille ne bouge pas).
+        var suite = el('dissection-voir-suite'), offerte = !!suite && suiteOfferte();
+        if (suite) suite.classList.toggle('u-hide', !offerte);
         bd.classList.toggle('dissection-bandeau-actif', !!T);
-        bd.classList.toggle('dissection-bandeau-vide', !T);
+        bd.classList.toggle('dissection-bandeau-vide', !T && !offerte);
         classeType(bd, etat.actif);
         classeType(cv, etat.actif);
         el('dissection-terminer').classList.toggle('u-hide', !T);
@@ -458,6 +492,7 @@
     function choisir(type) {
         if (!enMain(type)) return;
         etat.actif = etat.actif === type ? null : type;
+        etat.pasLus = true; etat.pasOuverts = false;   // #1281 : un premier geste, les trois pas se replient
         desarmer();
         // Lot 7 : poser « Rattacher » (une autre étiquette, « Terminer », Échap) annule le choix d'un morceau.
         if (etat.choix) { var s = etat.choix; etat.choix = null; marquer(s); }
@@ -551,7 +586,9 @@
         // grille remonte ») : un geste d'étiquetage ne remet plus les repères de l'amenée. Avant, le redessin suivant
         // ramenait le canevas et la légende à ce que l'aide désigne, où que la personne soit en train d'étiqueter.
         desarmer();
+        etat.pasLus = true; etat.pasOuverts = false;
         majPalette();
+        majBandeau();   // #1281 : « Voir la suite de l'exemple » paraît quand la première section est faite
         rendreLecture();
         enregistrer();
         if (suiteTouchee) { dire(TEXTES_LIEN.sansEtiquette(mots(etat.rattachements[suiteTouchee]))); suiteTouchee = null; }
@@ -844,11 +881,12 @@
 
     /**
      * « Voir la suite de l'exemple » (décidé le 14 nov. 2026, codé le 18) : le modèle pose lui-même les étiquettes qui
-     * restent. Seulement sur une grille que le modèle a ouverte (`tenirPourNiveaux`) ; une étiquette déjà posée reste.
+     * restent. Seulement sur une grille que le modèle a ouverte (`tenirPourNiveaux`), ou sur l'exercice de l'exemple
+     * (#1281, `voirLaSuite`) ; une étiquette déjà posée reste.
      * @param {Object<string, string>} liens - { idDuMorceau: étiquette }
      */
     function poserEtiquettes(liens) {
-        if (!etat.doc || !etat.echelleExistante) return false;
+        if (!etat.doc || !(etat.echelleExistante || etat.exemple === 'exercice')) return false;
         Object.keys(liens || {}).forEach(function (id) {
             if (blocs[id] && D().TYPE[liens[id]] && !etat.liens[id] && etat.rattachements[id] == null) etat.liens[id] = liens[id];
         });
@@ -1557,12 +1595,21 @@
                 : null;
         return {
             outil: outil,
+            // #1281 : les trois pas se lisent une fois, jusqu'au premier geste ; ensuite, derrière « Comment étiqueter ? ».
+            replie: etat.pasLus && !etat.pasOuverts,
             etapes: [
                 TEXTES_LEGENDE.aucune,
                 TEXTES_LEGENDE.designe + ' ' + TEXTES_LEGENDE.plusieurs[appareilALOuverture || appareil()] + ' ' + TEXTES_LEGENDE.retirer,
                 TEXTES_LEGENDE.lire
             ]
         };
+    }
+
+    /** « Comment étiqueter ? » (#1281), dans la carte : les trois pas généraux, montrés de nouveau, ou repliés. */
+    function montrerLesPas() {
+        if (!etat.doc) return;
+        etat.pasLus = true;
+        etat.pasOuverts = !etat.pasOuverts;
     }
 
     /** L'interrupteur de la carte d'aide suit l'écran (13 nov. 2026) : il passe sous l'en-tête de l'étiquetage. */
@@ -1585,6 +1632,8 @@
         if (reprise) {
             ['liens', 'coupes', 'rattachements', 'nomSaisi', 'compte', 'valeurs'].forEach(function (k) { etat[k] = reprise[k]; });
         }
+        // #1281 : un étiquetage repris a déjà ses gestes ; les trois pas ne se relisent pas.
+        etat.pasLus = Object.keys(etat.liens).length > 0;
         etiquetteAmenee = null;
         canevasAAmener = true;
         if (exemple) {
@@ -1641,6 +1690,7 @@
     /** Le champ sous la lecture que nomme une aide (`cible`), dans la page. */
     function cibleDeLAide(cible) {
         if (cible === 'nom') return el('dissection-nom-grille');
+        if (cible === 'suite') return el('dissection-voir-suite');
         if (cible === 'raisons') return el('dissection-creer-raisons');
         if (cible === 'creer') return etat.exemple ? null : document.querySelector('[data-action="materielDissection.creer"], [data-action="materielDissection.ajouterCodes"]');
         if (cible === 'destination') {
@@ -1715,6 +1765,24 @@
 
 
     /**
+     * #1281 : l'aide de l'exercice sur l'exemple, à la place du premier manque. Tant que la première section n'est pas
+     * faite, le pas suivant de l'ordre fixe (`sorte: 'ordre'`) : une étiquette, une partie. La section faite et des
+     * parties encore sans étiquette (`sorte: 'sectionFaite'`) : le message validé, et « Voir la suite de l'exemple » sur
+     * la page. Tout étiqueté, ou hors de l'exercice : null, l'aide ordinaire reprend.
+     */
+    function aideDeLExercice(R) {
+        var ex = exercice(), T = D().TEXTES_EXERCICE;
+        if (!ex) return null;
+        var base = { phrase: '', etiquette: null, morceau: null, retirer: false, cible: null };
+        if (ex.prochain) {
+            var p = ex.prochain;
+            return Object.assign(base, { sorte: 'ordre', etiquette: p.type, morceau: p.morceau,
+                phrase: T.pas(D().TYPE[p.type].nom, etat.morceaux.texte[p.morceau] || '') + (p.restants > 1 ? T.encore(p.restants) : '') });
+        }
+        return R.sansEtiquette > 0 ? Object.assign(base, { sorte: 'sectionFaite', cible: 'suite' }) : null;
+    }
+
+    /**
      * Point 4 : l'aide pas à pas de la bulle « Ta grille », pour la dissection ouverte (null sinon). `D.aide` sur le
      * PREMIER manque, puis ce qu'elle désigne dans la page : `etiquetteEl` (le bouton de la légende, ou la pastille qui y
      * mène quand il est caché : `etiquetteOuSonChemin`), `morceauEl` (le
@@ -1723,8 +1791,8 @@
      */
     function aide() {
         if (!etat.doc) return null;
-        var R = lire(), m = manques(R);
-        var a = D().aide({ doc: etat.doc, liens: etat.liens, rattachements: etat.rattachements, manque: m[0] || null, enCodes: D().estListeDeCodes(R) });
+        var R = lire(), m = manques(R), a = aideDeLExercice(R);
+        if (!a) a = D().aide({ doc: etat.doc, liens: etat.liens, rattachements: etat.rattachements, manque: m[0] || null, enCodes: D().estListeDeCodes(R) });
         var b = a.etiquette ? document.querySelector('#dissection-palette .dissection-etiquette[data-type="' + a.etiquette + '"]') : null;
         a.morceauEl = a.morceau && blocs[a.morceau] ? blocs[a.morceau] : null;
         // La légende : amenée quand l'étiquette désignée CHANGE, pas après chaque geste d'étiquetage (13 nov. 2026).
@@ -1866,6 +1934,8 @@
         /** Une étiquette de la légende, amenée dans son cadre si elle en est sortie (le parcours « Évaluer » s'en sert). */
         amenerEtiquette: amenerDansLaListe,
         consignes: consignes,
+        montrerLesPas: montrerLesPas,
+        voirLaSuite: voirLaSuite,
         fermer: fermer,
         reprendre: reprendre,
         estOuverte: estOuverte,
