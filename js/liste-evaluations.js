@@ -535,6 +535,7 @@ function afficherTableauEvaluations(evaluations, productions, etudiants) {
         }
 
         // Générer les lignes HTML
+        marquerUneMentionFichierSousParEleve(lignesFiltrees);
         corpsTableau.innerHTML = lignesFiltrees.map(ligne => genererLigneHTML(ligne)).join('');
 
         // Restaurer la visibilité des colonnes selon les préférences
@@ -1452,6 +1453,31 @@ const BADGES_STATUT_COPIE = {
 /**
  * Génère le HTML d'une ligne du tableau
  */
+/**
+ * #1082 (5.23, 24 déc. 2026 ; décision de Grégoire du même jour) — « Fichier sous … » ne s'écrit
+ * qu'UNE fois par élève : sur sa première ligne AFFICHÉE qui la porte. Un fichier rangé sous le
+ * portfolio la posait sur chaque ligne sans fichier de l'élève, travaux à venir compris (onze
+ * mentions pour onze productions). La règle qui décide si la mention existe ne bouge pas
+ * (`calculerStatutWorkflow`, #605) : seul l'affichage est borné, sur les lignes filtrées et triées,
+ * pour que la mention reste visible quel que soit le filtre.
+ * @param {Array} lignes - les lignes telles qu'elles seront dessinées, dans l'ordre
+ * @returns {Array} les mêmes lignes, `mentionFichierSousAffichee` posé sur celles qui portent la mention
+ */
+function marquerUneMentionFichierSousParEleve(lignes) {
+    const dejaDit = new Set();
+    (lignes || []).forEach(ligne => {
+        if (!ligne.fichierAutreProduction) return;
+        ligne.mentionFichierSousAffichee = !dejaDit.has(ligne.da);
+        dejaDit.add(ligne.da);
+    });
+    return lignes;
+}
+
+/** #1082 (5.23) — la mention se dit, sauf si le tableau l'a déjà dite plus haut pour cet·te élève. */
+function mentionFichierSousADire(ligne) {
+    return !!ligne.fichierAutreProduction && ligne.mentionFichierSousAffichee !== false;
+}
+
 function genererLigneHTML(ligne) {
     // #562 (29 août 2026) — TOUT ce qui vient des données passe par `echapperHtml`,
     // attributs compris (`data-*`, `title`) : la règle 1 du projet est « sans
@@ -1563,7 +1589,7 @@ function genererLigneHTML(ligne) {
                     : (ligne.fichierId
                         ? `<button type="button" data-stop data-action="ouvrirProprieteFichier" data-param="${echapperHtml(ligne.fichierId)}" title="${ligne.etudiantManquant ? 'Étudiant·e introuvable : le DA du fichier ne correspond à aucun·e étudiant·e inscrit·e. Clique pour associer l’étudiant·e et la production.' : 'Aucune production liée à ce travail. Clique pour l’associer à une production.'}" style="color: var(--alerte-texte-attention); font-size: 0.85em; background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline;"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Non associé ›</button>`
                         : `<span style="color: var(--alerte-texte-attention); font-size: 0.85em;"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Non associé</span>`)}`
-                : ligne.fichierAutreProduction
+                : mentionFichierSousADire(ligne)
                     ? `${echapperHtml(ligne.productionNom)} <span style="color: var(--alerte-texte-attention); font-size: 0.85em;"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Fichier sous ${ligne.fichierAutreProductionNom ? echapperHtml(ligne.fichierAutreProductionNom) : 'autre production'}</span>`
                     : echapperHtml(ligne.productionNom)}${ligne.marque}</td>
             <td class="td-center">${badgeJeton}</td>
@@ -3132,6 +3158,32 @@ function compterEvaluationsDuCouple(fichier, evaluations) {
 }
 
 /**
+ * #1082 (5.49, 24 déc. 2026) — combien d'AUTRES fichiers du même couple restent en stock quand
+ * celui-ci part (une reprise encore active, un livrable additionnel). Leurs évaluations partent
+ * avec le fichier supprimé (#560) : la question le dit. Fonction PURE, même prédicat que #560.
+ * @param {Object} fichier - le fichier à supprimer
+ * @param {Array} fichiersEnStock - les fichiers du trimestre, hors corbeille
+ * @returns {number}
+ */
+function compterAutresFichiersDuCouple(fichier, fichiersEnStock) {
+    return (fichiersEnStock || []).filter(function(f) { return f && f.id !== fichier.id && estDuCoupleDuFichier(f, fichier); }).length;
+}
+
+/**
+ * #1082 (5.49) — la phrase de plus, quand des évaluations partent ET que d'autres fichiers du
+ * couple restent. Mots validés par Grégoire le 24 déc. 2026 (le singulier en est l'accord). Vide sinon.
+ * @param {number} nbEvaluations - évaluations qui partent avec le fichier
+ * @param {number} nbAutresFichiers - autres fichiers du couple qui restent
+ * @returns {string}
+ */
+function phraseFichiersQuiRestent(nbEvaluations, nbAutresFichiers) {
+    if (!(nbEvaluations > 0) || !(nbAutresFichiers > 0)) return '';
+    return nbAutresFichiers > 1
+        ? ' Les autres fichiers de cet·te étudiant·e pour cette production restent, sans évaluation.'
+        : ' L\'autre fichier de cet·te étudiant·e pour cette production reste, sans évaluation.';
+}
+
+/**
  * Supprime définitivement un fichier de la corbeille avec confirmation
  */
 async function supprimerFichierDefinitivement(id) {
@@ -3150,9 +3202,10 @@ async function supprimerFichierDefinitivement(id) {
     // arrêtés par Grégoire le 2 septembre 2026 au soir, tels quels (tranché :
     // TOUT ce qui touche le couple élève × production part — originale, reprises,
     // évaluation d'un fichier réimporté).
-    const phrasePortee = nbEvaluations > 0
+    const nbAutresFichiers = compterAutresFichiersDuCouple(fichierCible, travauxStockage.obtenirFichiersTravaux());
+    const phrasePortee = (nbEvaluations > 0
         ? 'Le fichier, ses annotations et toutes les évaluations de cet·te étudiant·e pour cette production seront effacés.'
-        : 'Le fichier sera supprimé de façon permanente.';
+        : 'Le fichier sera supprimé de façon permanente.') + phraseFichiersQuiRestent(nbEvaluations, nbAutresFichiers);
 
     const existante = document.getElementById('supprimer-definitif-modal-overlay');
     if (existante) existante.remove();
@@ -3348,6 +3401,9 @@ window._genererLigneHTML = genererLigneHTML;   // #562 — exposé pour le banc 
 // « Fichier sous … ». Même convention du souligné : pas une API.
 window._construireLignesEvaluations = construireLignesEvaluations;
 window._calculerStatutWorkflow = calculerStatutWorkflow;
+window._marquerUneMentionFichierSousParEleve = marquerUneMentionFichierSousParEleve;
+window._compterAutresFichiersDuCouple = compterAutresFichiersDuCouple;
+window._phraseFichiersQuiRestent = phraseFichiersQuiRestent;
 window._productionGenereUneLigne = productionGenereUneLigne;
 window.rechargerFiltreProduction = rechargerFiltreProduction; // Pour mise à jour après duplication/modification de productions
 

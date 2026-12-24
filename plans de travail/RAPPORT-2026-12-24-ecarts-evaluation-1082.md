@@ -96,3 +96,21 @@ Source ou stock : tous ces correctifs tarissent une source ; aucun n'écrit dans
 - **Q6 (5.156)**. Le récit des résultats écrit « évaluation non verrouillée · non comptée ». Le point médian y sépare partout un fait de sa conséquence (« obligatoire · comptée », « pondération 0 · non comptée », « non remise · hors du calcul »). Proposition : laisser, et rayer l'entrée. Sinon : la virgule dans les deux phrases « non verrouillée » et « sans critère évalué », aux deux endroits qui les écrivent, avec le lot A.
 - **Q7 (5.20, suite)**. Le filtre est au féminin, mais les pastilles de la colonne Statut de la Liste restent au masculin (« Non reçu », « Reçu », « Importé », « Annoté », « Évalué »). Les accorder aussi ? « Non reçu » sert à beaucoup d'autres endroits (profil, récit) : je n'y ai pas touché.
 - **Q8 (5.146, pédagogie)**. Un jeton de délai ne peut pas être accordé avant le premier niveau : c'était déjà le cas, sans le dire. Est-ce voulu, ou veux-tu pouvoir accorder un délai à une production pas encore évaluée ? Ce serait un autre lot.
+
+## 7. Après la validation de Grégoire (24 déc. 2026, 15 h 04 : « validé »)
+
+Lu ainsi : les six propositions (Q1 à Q6), les textes et les suppositions S1 à S5 sont acceptés. Q7 et Q8 ne portaient aucune proposition : rien n'y est touché.
+
+| Entrée | Issue |
+|---|---|
+| 5.23 (Q5) | **Codée.** La mention « Fichier sous … » ne s'affiche que sur la première ligne affichée de l'élève (`marquerUneMentionFichierSousParEleve`, appelée juste avant le dessin du tableau, donc après le filtre et le tri). Les autres lignes gardent leur statut et leur drapeau : la règle de données de #605 ne bouge pas. |
+| 5.49 (Q3) | **Codée.** Quand des évaluations partent et que d'autres fichiers du même couple restent, la question ajoute : « Les autres fichiers de cet·te étudiant·e pour cette production restent, sans évaluation. » |
+| 5.26 (Q1), 5.45 (Q2), 5.117 (Q4), 5.156 (Q6) | **Rayées** à la fiche. |
+
+Supposition neuve (S6) : s'il ne reste qu'un seul autre fichier, la phrase passe au singulier, « L'autre fichier de cet·te étudiant·e pour cette production reste, sans évaluation. » Seul le pluriel avait été montré.
+
+Source ou stock : les deux changements ne touchent que l'affichage. Aucune donnée écrite, rien à réparer chez personne.
+
+Mesures : le banc `ecarts-evaluation-1082` passe à 25 essais, verts ; 9 sont rouges sans `js/liste-evaluations.js` modifié (vu). Vitest entier : 15 880 essais, un rouge au premier passage (`sentinelle-contenir-complexite` : `genererLigneHTML` montait de 39 à 40), levé en sortant la condition dans `mentionFichierSousADire`, rejoué seul et vert. Chromium : `ecarts-evaluation-1082`, `1007-propose-codex-*`, `liste-colonnes-rechargement`, `temoin-enregistrement-lot-b`, 31 essais verts. WebKit, Safari et iPad non joués.
+
+Reste hors fiche : Q7 (pastilles de la colonne Statut au féminin), sans réponse ; la fonction orpheline `confirmerSuppressionEvaluationSidebar`, pour un lot de ménage. À l'assemblage : jeton anticache de `js/liste-evaluations.js` en plus des trois autres, et cocher #1082.

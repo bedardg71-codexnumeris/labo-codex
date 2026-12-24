@@ -270,3 +270,120 @@ describe('#1082 · les mots du lot', () => {
         expect(source).toContain('Par sécurité, l\\\'accès au dossier sera redemandé à chaque démarrage. Pour le mémoriser : ');
     });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 5.23 et 5.49 — propositions validées par Grégoire le 24 déc. 2026.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function chargerListe(fichiers, productions) {
+    return chargerScript('js/liste-evaluations.js', {
+        db: { get: async () => null, getSync: (k, d) => (d !== undefined ? d : null), set: async () => {}, setSync: () => {}, removeSync: () => {} },
+        cle: (k) => 'test_' + k,
+        echapperHtml: (t) => (t == null ? '' : String(t)),
+        obtenirLibelleStatut: (s) => 'Statut ' + s,
+        obtenirDonneesSelonMode: (quoi) => (quoi === 'productions' ? productions : []),
+        obtenirNomCartouche: () => '-',
+        obtenirNoteAffichee: () => '-',
+        notifications: { succes() {}, erreur() {}, info() {}, warning() {} },
+        travauxStockage: {
+            obtenirFichiersTravaux: () => fichiers,
+            obtenirFichiersGroupeActif: () => fichiers,
+            obtenirAnnotationFichier: () => null
+        },
+        travauxResolution: {
+            trouverFichierPourEvaluation: ({ etudiantDA, productionId }) =>
+                fichiers.find(f => f.etudiantDA === etudiantDA && f.productionId === productionId) || null
+        },
+        annotationContientDuContenu: () => false
+    });
+}
+
+describe('#1082 · 5.23 · « Fichier sous … » ne s\'écrit qu\'une fois par élève', () => {
+    const PRODUCTIONS = [
+        ...Array.from({ length: 4 }, (_, i) => ({ id: 'p_art' + (i + 1), titre: 'Artefact ' + (i + 1), type: 'artefact' })),
+        { id: 'p_folio', titre: 'Portfolio de fin de session', type: 'portfolio' }
+    ];
+    const YANN = { da: '9000058', nom: 'Exemple', prenom: 'Yann', groupe: '00007' };
+    const LOU = { da: '9000200', nom: 'Postiche', prenom: 'Lou', groupe: '00007' };
+    const SOUS_LE_PORTFOLIO = (da, id) => ({ id, etudiantDA: da, productionId: 'p_folio' });
+
+    function lignes(fichiers, etudiants) {
+        const win = chargerListe(fichiers, PRODUCTIONS);
+        const l = win._construireLignesEvaluations([], PRODUCTIONS, etudiants);
+        return { win, lignes: l };
+    }
+    const affichees = (l) => l.filter(x => x.fichierAutreProduction && x.mentionFichierSousAffichee !== false);
+
+    it('un fichier sous le portfolio : la mention existe sur quatre lignes, une seule s\'affiche, la première', () => {
+        const { win, lignes: l } = lignes([SOUS_LE_PORTFOLIO(YANN.da, 'ft1')], [YANN]);
+        expect(l.filter(x => x.fichierAutreProduction)).toHaveLength(4);   // la règle de #605 ne bouge pas
+
+        win._marquerUneMentionFichierSousParEleve(l);
+
+        expect(affichees(l)).toHaveLength(1);
+        expect(affichees(l)[0].productionId).toBe('p_art1');
+    });
+
+    it('deux élèves : une mention chacun', () => {
+        const { win, lignes: l } = lignes([SOUS_LE_PORTFOLIO(YANN.da, 'ft1'), SOUS_LE_PORTFOLIO(LOU.da, 'ft2')], [YANN, LOU]);
+        win._marquerUneMentionFichierSousParEleve(l);
+        expect(affichees(l).map(x => x.da)).toEqual([YANN.da, LOU.da]);
+    });
+
+    it('la mention suit le filtre : c\'est la première ligne AFFICHÉE qui la porte', () => {
+        const { win, lignes: l } = lignes([SOUS_LE_PORTFOLIO(YANN.da, 'ft1')], [YANN]);
+        win._marquerUneMentionFichierSousParEleve(l);
+        const filtrees = l.filter(x => x.productionId === 'p_art3');
+        win._marquerUneMentionFichierSousParEleve(filtrees);
+        expect(affichees(filtrees)).toHaveLength(1);
+    });
+
+    it('la ligne dessinée : la mention paraît sur la première, pas sur les suivantes', () => {
+        const { win, lignes: l } = lignes([SOUS_LE_PORTFOLIO(YANN.da, 'ft1')], [YANN]);
+        win._marquerUneMentionFichierSousParEleve(l);
+        const html = l.map(x => win._genererLigneHTML(x));
+        expect(html.filter(h => h.includes('Fichier sous'))).toHaveLength(1);
+        expect(html[0]).toContain('Fichier sous');
+    });
+
+    it('le tableau borne la mention avant de dessiner, et la ligne lit le drapeau', async () => {
+        const source = (await import('node:fs')).readFileSync(new URL('../../js/liste-evaluations.js', import.meta.url), 'utf8');
+        expect(source).toContain('marquerUneMentionFichierSousParEleve(lignesFiltrees);\n        corpsTableau.innerHTML = lignesFiltrees.map(');
+        expect(source).toContain(': mentionFichierSousADire(ligne)');
+    });
+});
+
+describe('#1082 · 5.49 · la question de la corbeille dit les fichiers qui restent', () => {
+    const win = chargerListe([], []);
+    const F = { id: 'F_REPRISE', etudiantDA: 'DA1', productionId: 'P1' };
+    const STOCK = [
+        { id: 'F_ORIGINAL', etudiantDA: 'DA1', productionId: 'P1' },
+        { id: 'F_AUTRE_PROD', etudiantDA: 'DA1', productionId: 'P2' },
+        { id: 'F_AUTRE_ELEVE', etudiantDA: 'DA2', productionId: 'P1' }
+    ];
+
+    it('compte les autres fichiers du même couple, pas le fichier lui-même ni ceux d\'ailleurs', () => {
+        expect(win._compterAutresFichiersDuCouple(F, STOCK)).toBe(1);
+        expect(win._compterAutresFichiersDuCouple(F, STOCK.concat([F]))).toBe(1);
+        expect(win._compterAutresFichiersDuCouple({ id: 'X' }, STOCK)).toBe(0);   // fichier sans élève ni production
+    });
+
+    it('des évaluations partent et un autre fichier reste : la phrase, au singulier', () => {
+        expect(win._phraseFichiersQuiRestent(2, 1)).toBe(' L\'autre fichier de cet·te étudiant·e pour cette production reste, sans évaluation.');
+    });
+
+    it('plusieurs fichiers restent : les mots validés', () => {
+        expect(win._phraseFichiersQuiRestent(1, 2)).toBe(' Les autres fichiers de cet·te étudiant·e pour cette production restent, sans évaluation.');
+    });
+
+    it('témoins négatifs : aucune évaluation ne part, ou aucun autre fichier : rien de plus', () => {
+        expect(win._phraseFichiersQuiRestent(0, 3)).toBe('');
+        expect(win._phraseFichiersQuiRestent(2, 0)).toBe('');
+    });
+
+    it('la fenêtre « Supprimer définitivement ? » ajoute cette phrase à la portée', async () => {
+        const source = (await import('node:fs')).readFileSync(new URL('../../js/liste-evaluations.js', import.meta.url), 'utf8');
+        expect(source).toContain('compterAutresFichiersDuCouple(fichierCible, travauxStockage.obtenirFichiersTravaux())');
+        expect(source).toContain("+ phraseFichiersQuiRestent(nbEvaluations, nbAutresFichiers);");
+    });
+});
