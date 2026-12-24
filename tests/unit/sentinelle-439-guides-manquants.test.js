@@ -91,6 +91,17 @@ describe('#439 · le guide du cadre réglementaire (RREC)', () => {
         expect(texte).toContain('tout comme la pratique cumulative');
     });
 
+    it('les guides « som » et « pan » disent aussi « cumulative habituelle », et ne jugent hors citation du Conseil', () => {
+        const som = toutLeTexte(ouvrir('som'));
+        const pan = toutLeTexte(ouvrir('pan'));
+        expect(som).toContain('La pratique cumulative habituelle calcule une moyenne pondérée');
+        expect(pan).toContain('La pratique cumulative habituelle calcule une moyenne pondérée');
+        [som, pan].forEach((t) => {
+            expect(t).not.toMatch(/traditionnel|sommative classique|punit|moyenner tout le parcours|facilite la transition/i);
+        });
+        expect(pan).toContain('Ce que le Conseil reproche au cumul');
+    });
+
     it('REGISTRE — jamais « garantir », à aucune forme', () => {
         expect(texte).not.toMatch(/garanti/i);
     });

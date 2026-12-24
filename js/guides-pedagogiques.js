@@ -237,7 +237,7 @@
                 {
                     titre: 'Ce que mesure une moyenne pondérée',
                     contenu: `
-<p>La pratique <strong>sommative</strong> classique calcule une <strong>moyenne pondérée</strong> : chaque évaluation reçoit une note, chaque note pèse selon sa pondération, et la somme donne le résultat final. C'est la pratique la plus répandue dans le réseau collégial, et celle que Luciole propose par défaut.</p>
+<p>La pratique <strong>cumulative</strong> habituelle calcule une <strong>moyenne pondérée</strong> : chaque évaluation reçoit une note, chaque note pèse selon sa pondération, et la somme donne le résultat final. C'est la pratique la plus répandue dans le réseau collégial, et celle que Luciole propose par défaut.</p>
 <p>Cette mécanique est claire et défendable. Mais il vaut la peine de regarder ce qu'elle mesure exactement – et ce qu'elle laisse de côté.</p>
 <h4>« Sommatif » ne veut pas dire « addition »</h4>
 <p>Le mot prête à confusion. Selon Scallon, cité par le Conseil supérieur de l'éducation, «&nbsp;[i]l ne s'agit pas […] d'additionner des résultats partiels pour établir une somme. Il s'agit plutôt de s'appuyer sur des accomplissements observés en cours de route pour éclairer le jugement qui devra être porté sur une performance terminale.&nbsp;» Autrement dit, le sommatif est censé être un <em>bilan</em>, pas une simple addition.</p>
@@ -247,7 +247,7 @@
                 {
                     titre: 'Tes règles spéciales',
                     contenu: `
-<p>Une pratique sommative n'est pas qu'une moyenne brute. Luciole te laisse régler plusieurs leviers qui changent ce que la note illustre.</p>
+<p>Une pratique cumulative n'est pas qu'une moyenne brute. Luciole te laisse régler plusieurs leviers qui changent ce que la note illustre.</p>
 <h4>Le remplacement automatique = une reprise sans pénalité</h4>
 <p>Quand tu actives le <strong>remplacement automatique</strong>, une nouvelle production qui porte sur les mêmes apprentissages peut <em>remplacer</em> un résultat antérieur plus faible. C'est, concrètement, une <strong>forme de reprise sans pénalité</strong> : l'étudiant·e n'est plus figé·e dans sa première tentative. Beaucoup d'enseignant·es pratiquent déjà ce pilier des pratiques alternatives sans le nommer ainsi.</p>
 <h4>Les pondérations</h4>
@@ -268,7 +268,7 @@
     <li>la négociation de points en fin de trimestre, déconnectée de l'apprentissage réel.</li>
 </ul>
 <p>Aucun de ces irritants n'est une faute de l'enseignant·e&nbsp;: ce sont des effets de la mécanique du cumul.</p>
-<div class="guide-pedagogique-astuce">Si ces situations te parlent, il existe d'autres manières de noter – qui certifient ce que l'étudiant·e sait faire <em>à la fin</em> plutôt que de moyenner tout le parcours. C'est l'objet du guide <strong>« Modalités d'évaluation »</strong>.</div>`
+<div class="guide-pedagogique-astuce">Si ces situations te parlent, il existe d'autres manières de noter, qui certifient ce que l'étudiant·e sait faire <em>à la fin</em>. C'est l'objet du guide <strong>« Modalités d'évaluation »</strong>.</div>`
                 }
             ]
         },
@@ -288,8 +288,8 @@
                     contenu: `
 <p>Avant de présenter d'autres manières de noter, il faut comprendre <strong>à quel problème elles répondent</strong>. Ce problème, le Conseil supérieur de l'éducation l'a documenté dans <em>Évaluer pour que ça compte vraiment</em> (2018). Le Conseil n'y parle pas de pratiques alternatives – mais il remet en cause la notation sommative fondée sur le cumul de points.</p>
 <p>L'évaluation poursuit <strong>deux finalités</strong> : <em>soutenir l'apprentissage</em> (la fonction formative, continue) et <em>témoigner des acquis</em> (la fonction certificative, en fin de parcours). Le cumul de points mêle les deux : en additionnant toutes les notes du trimestre, il transforme chaque évaluation formative en verdict qui pèse dans le résultat final.</p>
-<h4>Le défaut du cumul</h4>
-<p>Le Conseil l'énonce ainsi : «&nbsp;on garde aussi la trace des premières erreurs dans le résultat final […], ce qui fait en sorte que cette note ne témoigne pas toujours adéquatement des acquis réels de l'élève ou de l'étudiant. Ceux qui connaissent des débuts difficiles se retrouvent particulièrement pénalisés par le cumul de points.&nbsp;» Une moyenne punit l'apprentissage initial, alors que c'est précisément le moment où l'erreur est attendue.</p>
+<h4>Ce que le Conseil reproche au cumul</h4>
+<p>Le Conseil l'énonce ainsi : «&nbsp;on garde aussi la trace des premières erreurs dans le résultat final […], ce qui fait en sorte que cette note ne témoigne pas toujours adéquatement des acquis réels de l'élève ou de l'étudiant. Ceux qui connaissent des débuts difficiles se retrouvent particulièrement pénalisés par le cumul de points.&nbsp;»</p>
 <p>L'erreur, justement, n'est pas une faute à pénaliser. Le Conseil rappelle, citant Astolfi, que «&nbsp;l'erreur est un témoin qui permet de repérer les difficultés&nbsp;» dans le travail d'apprentissage.</p>
 <p class="guide-pedagogique-ref">Conseil supérieur de l'éducation (2018). <em>Évaluer pour que ça compte vraiment. Rapport sur l'état et les besoins de l'éducation 2016-2018</em>, Québec, chapitres 2 et 3. — Talbert, R., &amp; Clark, D. (2023). <em>Grading for Growth: A Guide to Alternative Grading Practices</em>. Routledge.</p>`
                 },
@@ -316,7 +316,7 @@
 <h4>Par spécifications (code SPE)</h4>
 <p>Chaque travail est jugé <strong>conforme ou non conforme</strong> à des spécifications définies d'avance ; la note finale dépend du nombre de spécifications réussies (les «&nbsp;ensembles&nbsp;»). Le Conseil note d'ailleurs que la communication d'une évaluation certificative «&nbsp;peut également prendre une forme dichotomique : succès ou échec&nbsp;». En anglais : <em>Specifications Grading</em>.</p>
 <h4>Sommative (code SOM) – le point de contraste</h4>
-<p>La sommative classique calcule une moyenne pondérée. <strong>Ce n'est pas une PAN</strong> : c'est la pratique traditionnelle, celle dont le cumul de points est interrogé par le Conseil. Luciole la conserve parce qu'elle reste la pratique officielle dans bien des contextes et qu'elle facilite la transition. (Le guide <strong>« Comprendre sa pratique sommative »</strong> lui est consacré.)</p>
+<p>La pratique cumulative habituelle calcule une moyenne pondérée. <strong>Ce n'est pas une PAN</strong> : c'est la pratique dont le Conseil interroge le cumul de points. Luciole la propose au même titre que les autres. (Le guide <strong>« Comprendre sa pratique sommative »</strong> lui est consacré.)</p>
 <div class="guide-pedagogique-astuce">Le choix entre Standards et Spécifications n'a pas à être tranché tout de suite, ni de façon définitive : commence par une pratique, sur une partie de ton cours, et ajuste.</div>`
                 },
                 {
@@ -340,7 +340,7 @@
 <p>Tu peux découpler la note (Performance) du dépistage (Niveau d'attention). La note suit la pratique choisie ; le dépistage, lui, regarde les productions les plus récentes – ce qui rejoint l'idée, citée par le Conseil d'après l'Ontario, de porter «&nbsp;une attention toute particulière aux preuves d'apprentissage les plus récentes&nbsp;».</p>
 <h4>Et le cadre légal ?</h4>
 <p>Choisir une PAN ne te place pas hors du règlement : le seuil de réussite de 60&nbsp;% et les règles de ta PIEA continuent de s'appliquer. Ce volet est traité dans le guide compagnon <strong>« Cadre réglementaire »</strong>.</p>
-<div class="guide-pedagogique-astuce">En résumé : le Conseil fournit le <em>pourquoi</em> (le cumul ne témoigne pas fidèlement des acquis), les PAN et les PRÉN fournissent le <em>comment</em> (certifier l'atteinte, ou dissocier la rétroaction de la note), et le guide réglementaire fournit le <em>cadre</em> (60&nbsp;%, PIEA).</div>`
+<div class="guide-pedagogique-astuce">En résumé : le Conseil fournit le <em>pourquoi</em> (selon lui, le cumul ne témoigne pas toujours adéquatement des acquis), les PAN et les PRÉN fournissent le <em>comment</em> (certifier l'atteinte, ou dissocier la rétroaction de la note), et le guide réglementaire fournit le <em>cadre</em> (60&nbsp;%, PIEA).</div>`
                 }
             ]
         },
