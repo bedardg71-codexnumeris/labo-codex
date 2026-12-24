@@ -155,6 +155,14 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# Le service worker de la réserve hors ligne (1.292) : toujours revalidé. Le navigateur le compare octet par
+# octet pour savoir si une version neuve est publiée ; une copie gardée en cache figerait les gens sur l'ancienne.
+# ⛔ Jamais `immutable`, jamais de `max-age` positif. L'inscription passe aussi `updateViaCache: 'none'`.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, max-age=0, must-revalidate"
+
 # Source de vérité de la version : jamais cacher
 [[headers]]
   for = "/version.json"
