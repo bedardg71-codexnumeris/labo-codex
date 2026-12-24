@@ -111,7 +111,7 @@
         SANS_SERVICE: 'Aucun service n\'est actif.',
         DOSSIER_INTROUVABLE: 'Ce dossier est introuvable.',
         DOSSIER_DEJA_OUVERT: 'Cet·te élève a déjà un dossier.',
-        DOSSIER_EN_COURS: 'Ce dossier a un épisode en cours : il se détruit seulement quand tous ses épisodes sont fermés.',   // X1 (PROPOSÉ, 23 déc. 2026)
+        DOSSIER_EN_COURS: 'Ce dossier a un épisode en cours : il se détruit seulement quand tous ses épisodes sont fermés.',   // X1 (validé, 24 déc. 2026)
         SANS_NOM: 'Écris le nom ou le prénom de l\'élève.',
         DATE: 'La date n\'est pas valide : choisis une date dans le calendrier.',
         SEANCE_VIDE: 'Décris la séance en quelques mots.',
