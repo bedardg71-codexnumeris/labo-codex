@@ -29901,7 +29901,9 @@ body.mode-clair {
 @media (pointer: coarse) {
     .annot-barre2 { --barre2-cible: 44px; }
 }
-.annot-barre2 #travaux-btn-actions {
+/* `.barre2-btn-mode` : le premier bouton de la barre de la Modélisation (« Fond »), à la taille du bouton de mode. */
+.annot-barre2 #travaux-btn-actions,
+.annot-barre2 .barre2-btn-mode {
     height: var(--barre2-cible);
     padding: 0 10px;
     margin-right: 6px;
@@ -30692,6 +30694,16 @@ body.mode-clair {
 .model-zone-document {
     height: calc(100vh - 208px);
     min-height: 400px;
+}
+
+/* 1.289 : la barre du haut a reçu le plein écran et « Optimiser l'espace ». En portrait (820 pt), tout ne tient plus
+   sur une rangée : les commandes passent à la ligne plutôt que d'écraser « + Ouvrir » et les étiquettes des fichiers. */
+#model-toolbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+}
+#model-toolbar .annot-toolbar-fichiers {
+    min-width: 220px;
 }
 
 .model-btn-ouvrir-compact {

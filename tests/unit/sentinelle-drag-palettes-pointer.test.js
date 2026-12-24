@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { tranche } from './_helpers/tranche.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,9 +47,11 @@ describe('sentinelle · drag des palettes en Pointer Events (#144)', () => {
         expect(carte).not.toContain("paletteBarre.addEventListener('mousedown'");
     });
 
-    it('creerLayoutAnnotation câble le drag de la palette Annotation (mode normal)', () => {
-        const ui = readFileSync(path.join(racine, 'js', 'travaux-ui.js'), 'utf8');
-        expect(ui).toContain('travauxOutils.configurerDragPalette(paletteEl, zoneCanvas)');
+    // ↻ 23 déc. 2026 (1.289) : la palette Annotation est toujours la deuxième barre détachée, posée par `_poserPaletteDetachee`
+    // (Annoter et la Modélisation) ; `creerLayoutAnnotation` ne pose plus de palette lui-même.
+    it('la palette Annotation détachée est câblée pour le drag, dans la zone de la visionneuse affichée', () => {
+        const pose = tranche(outils, 'function _poserPaletteDetachee(', 'function monterOutilsAnnotation(');
+        expect(pose).toContain('configurerDragPalette(palette, zoneCanvas)');
     });
 
     it('restaurerPositionPalette borne la position au conteneur (palette jamais hors zone)', () => {

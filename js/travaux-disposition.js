@@ -24,6 +24,7 @@
     const CLE_ETAT = 'travaux-disposition-optimisee';
     const SUFFIXE_OPTIMISEE = '-geometrie-optimisee';
     const ID_BOUTON = 'travaux-btn-optimiser';
+    const CLASSE_BOUTON = 'travaux-btn-optimiser';
     const PALETTES = {
         annoter: ['travaux-palette-erreurs-fr', 'travaux-palette-tampons'],
         evaluer: ['travaux-palette-eval-droite', 'travaux-palette-eval-retro']
@@ -47,6 +48,9 @@
     }
 
     function _mode() {
+        // La Modélisation n'évalue rien : ses palettes sont toujours celles d'Annoter, quel que soit le mode laissé là-bas.
+        const cadre = _cadre();
+        if (cadre && cadre.barre && cadre.barre.dataset.sansEvaluation) return 'annoter';
         return (window.travauxUI && window.travauxUI.getModeCourant && window.travauxUI.getModeCourant() === 'evaluer') ? 'evaluer' : 'annoter';
     }
 
@@ -62,15 +66,22 @@
         return typeof obtenirPreference === 'function' && obtenirPreference('cotePalettes') === 'gauche';
     }
 
-    /** Le bouton de la barre du haut. */
-    function htmlBouton() {
-        return '<button class="travaux-btn-nav travaux-btn-optimiser" id="' + ID_BOUTON + '" data-action="travauxDisposition.basculer"'
+    /** La visionneuse affichée, celle d'Annoter ou de la Modélisation (1.289). */
+    function _cadre() {
+        const v = window.travauxVisionneuse;
+        return v && v.cadreAffiche ? v.cadreAffiche() : null;
+    }
+
+    /** Le bouton de la barre du haut. `id` : la Modélisation nomme le sien. */
+    function htmlBouton(id) {
+        return '<button class="travaux-btn-nav ' + CLASSE_BOUTON + '" id="' + (id || ID_BOUTON) + '" data-action="travauxDisposition.basculer"'
             + ' aria-pressed="false" title="' + TEXTE_OPTIMISER + '" aria-label="' + TEXTE_OPTIMISER + '">' + ICONE + '</button>';
     }
 
     /** Le bouton dit l'état du mode affiché, et le côté des palettes. */
     function rafraichirBouton() {
-        const bouton = document.getElementById(ID_BOUTON);
+        const cadre = _cadre();
+        const bouton = cadre ? cadre.conteneur.querySelector('.' + CLASSE_BOUTON) : null;
         if (!bouton) return;
         const rangee = estOptimisee(_mode());
         const texte = rangee ? TEXTE_RETABLIR : TEXTE_OPTIMISER;
@@ -83,7 +94,8 @@
 
     /** La place laissée aux palettes rangées : la copie s'arrête avant elles. Rien de réservé si le mode n'est pas rangé. */
     function _poserReserve(mode) {
-        const zone = document.getElementById('travaux-zone-canvas');
+        const cadre = _cadre();
+        const zone = cadre ? cadre.zone : null;
         if (!zone) return;
         let largeur = 0;
         if (estOptimisee(mode)) {
@@ -102,7 +114,7 @@
     function _ranger(mode) {
         const palettes = PALETTES[mode].map(function(id) { return document.getElementById(id); }).filter(Boolean);
         if (!palettes.length) return;
-        const zone = palettes[0].offsetParent || document.getElementById('travaux-zone-canvas');
+        const zone = palettes[0].offsetParent || (_cadre() || {}).zone;
         if (!zone) return;
         const gauche = palettesAGauche();
         let haut = MARGE;

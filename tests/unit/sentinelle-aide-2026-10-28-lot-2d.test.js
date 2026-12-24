@@ -134,7 +134,7 @@ describe('#1152 lot 2d · la forme des trois parties', () => {
 
 describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () => {
     // ↻ 23 déc. 2026 (#1237) : six sous-onglets ; la phrase de la Modélisation est passée, mot pour mot, dans l'entrée de l'Animation (`tirage-sort`).
-    it('labo : les six sous-onglets, dans l\'ordre de config.js ; « + Ouvrir » et ses formats ; la palette sans les codes', () => {
+    it('labo : les six sous-onglets, dans l\'ordre de config.js ; « + Ouvrir » et ses formats ; les outils d\'Annoter', () => {
         // ↻ « L'en-tête épuré » (7 nov. 2026) : les onglets sont courts ; l'Aide nomme les pages par leur titre long, dans l'ordre des onglets.
         // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
         const onglets = titresDesPagesDansLOrdre(lire('js', 'config.js'), 'labo').map(auxLibellesCourts);
@@ -143,12 +143,15 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         const mod = lire('js', 'modelisation.js');
         expect(mod).toContain('>+ Ouvrir</button>');
         expect(mod).toContain('input.accept = \'.pdf,.jpg,.jpeg,.png,.heic\';');
-        expect(mod).toMatch(/afficherCodes: false/);
+        // ↻ 23 déc. 2026 (1.289) : la Modélisation a les outils d'Annoter, Codes compris (retour de Grégoire) ; la phrase suit.
+        expect(mod).toContain("genererHTMLBandePalettes('model-')");
+        expect(mod).toContain('class="annot-barre2 u-hide" id="model-barre2"');
         const t = texteDe('labo');
         // ↻ #1152, retouche du lot 5 (29 oct. 2026) : plans de travail/VERDICT-RELECTURE-2026-10-29-aide-lot-5.md.
         const animation = texteDe('tirage-sort');
         expect(animation).toContain('« + Ouvrir » charge un document de ton appareil (PDF, JPG, PNG ; HEIC selon le navigateur)');
-        expect(animation).toContain('sans les codes d\'erreurs');
+        expect(animation).toContain('avec les mêmes outils que dans « Annoter » : la barre d\'outils, les palettes Codes et Tampons');
+        expect(animation).not.toContain('sans les codes d\'erreurs');
         expect(t).not.toContain('+ Ouvrir');
         // Les Études : ce que leurs notes « i » ne disent pas, et aucune lecture causale.
         expect(lire('js', 'correlations-longitudinales.js')).toMatch(/var SEUIL_MIN_ETUDIANTS = 5;/);
