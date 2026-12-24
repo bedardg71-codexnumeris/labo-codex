@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 // ⚠ ESSAI SEULEMENT (`apercu/essai-parcours`, 20 nov. 2026) : `departs.html` et `departs/`, les codex de départ des
 // parcours (plans de travail/CONSIGNE-2026-11-19-codex-de-depart.md, point 6). Cette branche ne se fusionne jamais.
-export const FICHIERS_RACINE = ['index.html', 'styles.css', 'version.js', 'version.json', 'departs.html', 'effacer.html'];
+export const FICHIERS_RACINE = ['index.html', 'styles.css', 'version.js', 'version.json', 'departs.html', 'effacer.html', 'reconnexion.html'];
 export const DOSSIERS = ['js', 'css', 'icons', 'libs', 'img', 'autocollants', 'departs', 'fonts'];
 
 // 12 déc. 2026 (Grégoire) : les logos et icônes de Luciole vivent dans Logo/, servis de là. Du dossier Logo/ (archives

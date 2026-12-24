@@ -11,6 +11,14 @@
  *
  * QUAND : après le démarrage, au repos. L'inscription ne retarde pas l'écran ; le service worker télécharge
  * ensuite ses fichiers en arrière-plan, la plupart repris du cache du navigateur.
+ *
+ * RESTER À JOUR (lot B). Le service worker sert la réserve AVANT le réseau : recharger la page rend donc
+ * l'ancienne version tant que la nouvelle attend. Trois conséquences, tenues ici :
+ *  - une version neuve ne s'annonce (événement `luciole:version-prete`, lu par js/init-inline.js) que lorsqu'elle
+ *    est ENTIÈREMENT en réserve : alors seulement « Recharger » peut la rendre ;
+ *  - « Recharger » (`activerPuisRecharger`) active la version en attente, PUIS recharge ;
+ *  - quand un autre onglet a activé la version neuve, celui-ci garde sa page et l'annonce : jamais de
+ *    rechargement d'office, du travail peut être en cours.
  */
 (function () {
     'use strict';
@@ -72,15 +80,89 @@
         return reponse ? reponse : { complet: false };
     }
 
+    /**
+     * Annonce une version entièrement en réserve qui n'est pas celle de la page. Le service worker interrogé est
+     * celui qui attend, ou celui qui sert déjà (activé par un autre onglet, ou installé pendant une première visite).
+     */
+    async function annoncerSiUneAutreVersionEstPrete(inscrit) {
+        if (!inscrit) return;
+        const candidats = [inscrit.waiting, inscrit.active].filter(Boolean);
+        for (let i = 0; i < candidats.length; i++) {
+            const reponse = await demander(candidats[i], { type: 'etat' });
+            if (reponse && reponse.complet && reponse.build && reponse.build !== window.BUILD_ID) {
+                window.dispatchEvent(new CustomEvent('luciole:version-prete', {
+                    detail: { beta: reponse.beta, build: reponse.build, enAttente: candidats[i] === inscrit.waiting },
+                }));
+                return;
+            }
+        }
+    }
+
+    function surveiller(inscrit) {
+        annoncerSiUneAutreVersionEstPrete(inscrit);   // une version attendait déjà à l'ouverture
+        inscrit.addEventListener('updatefound', function () {
+            const neuf = inscrit.installing;
+            if (!neuf) return;
+            neuf.addEventListener('statechange', function () {
+                if (neuf.state === 'installed' || neuf.state === 'activated') annoncerSiUneAutreVersionEstPrete(inscrit);
+            });
+        });
+    }
+
+    let rechargementDemande = false;
+
+    /**
+     * « Recharger » : active la version en attente, PUIS recharge. Sans version en attente (ou sans réserve),
+     * un rechargement simple.
+     */
+    async function activerPuisRecharger() {
+        const inscrit = await inscription();
+        const attente = inscrit && inscrit.waiting;
+        if (!attente) {
+            window.location.reload();
+            return;
+        }
+        if (rechargementDemande) return;
+        rechargementDemande = true;
+        const recharger = function () { window.location.reload(); };
+        // Le rechargement part quand la version neuve a pris la main ; la garde couvre un service worker muet.
+        const garde = setTimeout(recharger, 5000);
+        attente.addEventListener('statechange', function () {
+            if (attente.state === 'activated') { clearTimeout(garde); recharger(); }
+        });
+        attente.postMessage({ type: 'activer' });
+    }
+
+    /** Demande au navigateur de relire `sw.js`. Une version neuve s'installe en arrière-plan, puis s'annonce. */
+    async function verifier() {
+        const inscrit = await inscription();
+        if (!inscrit) return;
+        try {
+            await inscrit.update();
+        } catch (e) {
+            // Pas de réseau, ou `sw.js` refusé : la prochaine vérification réessaiera.
+        }
+    }
+
     async function inscrire() {
         if (!estPossible()) return null;
         try {
             // `updateViaCache: 'none'` : `sw.js` ne se lit jamais dans le cache HTTP (netlify.toml le sert aussi `no-cache`).
-            return await navigator.serviceWorker.register(SERVICE_WORKER, { updateViaCache: 'none' });
+            const inscrit = await navigator.serviceWorker.register(SERVICE_WORKER, { updateViaCache: 'none' });
+            surveiller(inscrit);
+            return inscrit;
         } catch (e) {
             console.warn('[Réserve] service worker non inscrit :', e && e.message);
             return null;
         }
+    }
+
+    if (estPossible()) {
+        // Un autre onglet a activé une version neuve : cette page garde la sienne, et le dit.
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (rechargementDemande) return;
+            inscription().then(annoncerSiUneAutreVersionEstPrete);
+        });
     }
 
     function inscrireAuRepos() {
@@ -98,6 +180,8 @@
         estPermise: estPermise,
         estPossible: estPossible,
         etat: etat,
+        verifier: verifier,
+        activerPuisRecharger: activerPuisRecharger,
         _demander: demander,
         _inscription: inscription,
     };

@@ -492,13 +492,39 @@ function versionPlusRecente(a, b) {
 
 /**
  * POLLING — Vérification de mise à jour distante (version.json)
+ *
+ * 1.292 (23 déc. 2026), avec la réserve hors ligne (js/reserve-hors-ligne.js) :
+ *  - là où un service worker sert l'application, le bandeau ne paraît plus dès que `version.json` annonce une
+ *    version : « Recharger » rendrait l'ancienne. On demande au navigateur de relire `sw.js` ; le bandeau paraît
+ *    quand la version neuve est ENTIÈREMENT en réserve (événement `luciole:version-prete`) ;
+ *  - `version.json` est lu avec `redirect: 'manual'` : une redirection, c'est la page de connexion de Cloudflare
+ *    Access, donc une session expirée. Servie par sa réserve, l'application ne la verrait plus jamais et cesserait
+ *    de se mettre à jour sans le dire. « Pas de réseau » reste silencieux ; « session expirée » se dit.
  */
+const INTERVALLE_VERIFICATION_MS = 5 * 60 * 1000;
+let derniereVerification = 0;
+
 async function verifierMiseAJourDistante() {
-    if (miseAJourDejaSignalee) return;
     if (window.location.protocol === 'file:') return; // fetch impossible en file://
+    derniereVerification = Date.now();
+    let reponse;
     try {
-        const reponse = await fetch('version.json', { cache: 'no-store' });
-        if (!reponse.ok) return;
+        reponse = await fetch('version.json', { cache: 'no-store', redirect: 'manual' });
+    } catch (e) {
+        return; // Silencieux si hors-ligne ou erreur réseau
+    }
+    if (reponse.type === 'opaqueredirect' || reponse.status === 401 || reponse.status === 403) {
+        signalerSessionExpiree();
+        return;
+    }
+    if (!reponse.ok) return;
+    const reserve = window.reserveHorsLigne;
+    if (reserve && typeof reserve.estPossible === 'function' && reserve.estPossible()) {
+        reserve.verifier();
+        return;
+    }
+    if (miseAJourDejaSignalee) return;
+    try {
         const data = await reponse.json();
         // #849 — seulement une version PLUS RÉCENTE que le code chargé : une
         // réponse périmée (1.135.0 servie à un code 1.139.0, le 13 sept.) ne
@@ -508,8 +534,58 @@ async function verifierMiseAJourDistante() {
             afficherBandeauVersion(data.beta, data.build || '', true);
         }
     } catch (e) {
-        // Silencieux si hors-ligne ou erreur réseau
+        // Réponse illisible : la prochaine vérification réessaiera
     }
+}
+
+// Une version neuve est entièrement en réserve (js/reserve-hors-ligne.js) : « Recharger » peut maintenant la rendre.
+// Jamais une version plus ancienne que le code chargé (#849).
+window.addEventListener('luciole:version-prete', function(evenement) {
+    const version = evenement.detail || {};
+    if (miseAJourDejaSignalee || !version.build || version.build === BUILD_ID) return;
+    if (version.beta && versionPlusRecente(VERSION_MAJEURE, version.beta)) return;
+    miseAJourDejaSignalee = true;
+    afficherBandeauVersion(version.beta || VERSION_MAJEURE, version.build, true);
+});
+
+/**
+ * SESSION DE CONNEXION EXPIRÉE (1.292, lot B) — le bandeau M1, une fois par ouverture de page.
+ * Textes validés par Grégoire le 23 déc. 2026 (dans index.html).
+ */
+let sessionExpireeSignalee = false;
+
+function signalerSessionExpiree() {
+    if (sessionExpireeSignalee) return;
+    const bandeau = document.getElementById('bandeau-session-expiree');
+    if (!bandeau) return;
+    sessionExpireeSignalee = true;
+    poserBandeauSousLEntete(bandeau);
+    // Sous le bandeau de version s'il est là : les deux se lisent.
+    const autre = document.getElementById('bandeau-mise-a-jour');
+    if (autre && autre.classList.contains('visible')) {
+        bandeau.style.top = Math.round(autre.getBoundingClientRect().bottom + window.scrollY + 12) + 'px';
+    }
+    bandeau.classList.add('visible');
+}
+
+function fermerBandeauSessionExpiree() {
+    const bandeau = document.getElementById('bandeau-session-expiree');
+    if (bandeau) bandeau.classList.remove('visible');
+}
+
+/**
+ * « Me reconnecter » : passe par `reconnexion.html`, une adresse que le service worker laisse au réseau. Cloudflare
+ * Access y montre sa page de connexion, puis la page ramène à l'application. Sans réseau, on ne part pas : la
+ * page de connexion ne viendrait pas, et l'application disparaîtrait de l'écran.
+ */
+async function seReconnecter() {
+    try {
+        await fetch('version.json', { cache: 'no-store', redirect: 'manual' });
+    } catch (e) {
+        return;
+    }
+    if (window.db && typeof window.db.flush === 'function') await window.db.flush();
+    window.location.assign('reconnexion.html');
 }
 
 // Une mise à jour déployée PENDANT la session : seul le polling la voit. Le bandeau
@@ -517,7 +593,16 @@ async function verifierMiseAJourDistante() {
 document.addEventListener('DOMContentLoaded', function() {
     // Polling distant : première vérif après 30s, puis toutes les 5 min
     setTimeout(verifierMiseAJourDistante, 30000);
-    setInterval(verifierMiseAJourDistante, 5 * 60 * 1000);
+    setInterval(verifierMiseAJourDistante, INTERVALLE_VERIFICATION_MS);
+});
+
+// #1004 : un onglet resté ouvert des jours ne voit la version neuve qu'au prochain tour du polling, que le navigateur
+// suspend en arrière-plan. On revérifie quand l'onglet revient au premier plan, au plus une fois par 5 minutes.
+// Jamais de rechargement d'office : du travail peut être en cours.
+document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - derniereVerification < INTERVALLE_VERIFICATION_MS) return;
+    verifierMiseAJourDistante();
 });
 
 // Export des fonctions pour usage global
@@ -525,6 +610,8 @@ window.afficherModalNouveautes = afficherModalNouveautes;
 window.fermerModalNouveautes = fermerModalNouveautes;
 window.allerVersNotesDeVersion = allerVersNotesDeVersion;
 window.fermerBandeauMiseAJour = fermerBandeauMiseAJour;
+window.fermerBandeauSessionExpiree = fermerBandeauSessionExpiree;
+window.seReconnecter = seReconnecter;
 window.BUILD_ID = BUILD_ID;
 window.VERSION_MAJEURE = VERSION_MAJEURE;
 
