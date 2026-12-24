@@ -770,8 +770,9 @@ const TOOLTIPS = {
         'Assemble ta pratique de notation complète (CUM, HYB, STD, SPE, DEN) en associant échelle, structure et jetons.',
     'nav-reg-preferences':
         'Personnalise ton interface : outils actifs, ressources affichées, effets visuels et comportement de navigation.',
-    'nav-labo-accompagnement':
-        'Outils d\'observation des apprentissages (SOLO, actions RLO, ACP) et configuration du dépistage RàI (seuils de détection et d\'interprétation).',
+    // 1.288, lot D : la page vient de Labo, où elle s'appelait « Observation ». Texte validé par Grégoire le 23 déc. 2026, 8 h 42.
+    'nav-suivi-depistage':
+        'Les réglages du dépistage : la grille suivie, les seuils, SOLO et RàI.',
     'nav-reg-donnees':
         'Codex, restauration, captures A-C-P, export anonymisé, réinitialisation et maintenance.',
     'nav-reg-apropos':
@@ -847,8 +848,9 @@ const TOOLTIPS = {
 
     // --- Labo ---
 
+    // 1.288, lot D : « observation » retirée de l'énumération (la page est passée dans Suivi). À valider par Grégoire.
     'nav-labo':
-        'Analyser ta démarche et animer ta classe : observation, animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.',
+        'Analyser ta démarche et animer ta classe : animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.',
     // #1152, lot 5 (texte n° 9, validé par Grégoire le 28 oct. 2026, 14 h 36) : les deux sous-onglets sans bulle.
     'nav-labo-comparateur':
         'Ce que deux ou trois pratiques de notation feraient des mêmes parcours, sur des profils fictifs ou sur ton groupe.',
@@ -875,8 +877,10 @@ const TOOLTIPS = {
         'L\'onglet «\u00a0Conception\u00a0» regroupe la conception de tes outils d\'évaluation : productions, grilles, échelles, cartouches et pratiques de notation.',
     'nav-calendrier':
         'L\'onglet «\u00a0Cadre\u00a0» regroupe la configuration de ton espace de travail : trimestre, cours, profil, étudiant·es, horaire et assemblage du groupe-cours.',
+    // 1.288, lot D : « laboratoire d'analyse » (le Labo n'est plus dans Suivi depuis longtemps) cède la place aux réglages
+    // du dépistage, qui y arrivent. À valider par Grégoire.
     'nav-suivi':
-        'L\'onglet «\u00a0Suivi\u00a0» regroupe le portrait du groupe : liste des individus, profil étudiant·e, interventions RàI et laboratoire d\'analyse.',
+        'L\'onglet «\u00a0Suivi\u00a0» regroupe le portrait du groupe : liste des individus, profil étudiant·e, interventions RàI et réglages du dépistage.',
 
     // --- Thème de l’interface ---
 

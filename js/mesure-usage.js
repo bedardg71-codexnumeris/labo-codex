@@ -81,7 +81,8 @@
         'etendue|suivi|suivi-profil': '/etendue/suivi/profils',
         'etendue|suivi|suivi-interventions': '/etendue/suivi/interventions',
         'etendue|suivi|suivi-rencontres': '/etendue/suivi/services-d-aide',
-        'etendue|labo|labo-accompagnement': '/etendue/labo/observation',
+        // 1.288, lot D (23 déc. 2026) : venue de Labo (avant : /etendue/labo/observation). La série recommence sous ce nom.
+        'etendue|suivi|suivi-depistage': '/etendue/suivi/depistage',
         // #1237 (23 déc. 2026) : venue de Suivi (avant : /etendue/suivi/animation). Modélisation, devenue un outil de
         // cette page, n'est plus comptée à part (avant : /etendue/labo/modelisation).
         'etendue|labo|labo-animation': '/etendue/labo/animation',

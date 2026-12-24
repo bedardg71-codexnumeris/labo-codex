@@ -2,7 +2,7 @@
  * SENTINELLE — UNE SEULE SOURCE PAR FAMILLE DE SEUILS (décision de Grégoire du 30 oct. 2026, lot 1 du chantier dépistage).
  *
  * Chaque signal du Suivi (couleur, pastille, filtre, badge, libellé, encadré, zone de bande) lit sa valeur à une seule source :
- *   · A et C : les trois champs de Labo › Outils d'observation, défauts 95 · 90 · 85, quatre paliers ;
+ *   · A et C : les trois champs de Suivi › Dépistage, défauts 95 · 90 · 85, quatre paliers ;
  *   · P : les repères de l'échelle de l'enseignant ; sans repère, la note de passage seule ;
  *   · la note de passage : `NOTE_DE_PASSAGE`.
  * Tarir n'est pas réparer : rien n'est écrit dans ce qui est enregistré, et `idme` reste dans l'objet sans être lu.
@@ -281,7 +281,7 @@ describe('(e) le stock : rien n\'est réécrit, `idme` reste sans être lu', () 
     });
 });
 
-/** Le panneau de Labo › Outils d'observation, réel. */
+/** Le panneau de Suivi › Dépistage, réel. */
 function panneau({ store = {}, champs = {} } = {}) {
     const db = { getSync: (k, d) => (k in store ? clone(store[k]) : (d !== undefined ? d : null)), setSync: (k, v) => { store[k] = clone(v); }, removeSync: (k) => { delete store[k]; }, get: async () => null, set: async () => {} };
     const ecritures = [];

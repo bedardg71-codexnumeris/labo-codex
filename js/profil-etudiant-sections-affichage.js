@@ -908,7 +908,7 @@ function genererSectionAccompagnement(da) {
                 ${surService ? '' : `<!-- Carte 3 : Modèle de la Réponse à l'intervention (RàI) (droite) -->
                 <div class="profil-carte">
                     <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-rai">Modèle de la Réponse à l'intervention (RàI)</h2>
-                    <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Labo › Outils d'observation, où se règlent le dépistage et ses seuils">Régler les outils d'observation</button></p>
+                    <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Suivi › Dépistage, où se règlent la grille suivie et les seuils">Régler le dépistage</button></p>
                     <div class="profil-message-vide" style="margin: 20px 0;">
                         En attente de données
                     </div>
@@ -1063,7 +1063,7 @@ function genererSectionAccompagnement(da) {
             ${surService ? '' : `<!-- Carte RàI : positionnée à droite via order (26 mai PM2) -->
             <div class="profil-carte" style="order: 3">
                 <h2 class="profil-section-titre-sous" data-tooltip="profil-accomp-rai">Modèle de la Réponse à l'intervention (RàI)</h2>
-                <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Labo › Outils d'observation, où se règlent le dépistage et ses seuils">Régler les outils d'observation</button></p>
+                <p class="u-mb-8"><button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Suivi › Dépistage, où se règlent la grille suivie et les seuils">Régler le dépistage</button></p>
 
                 <div class="badge-sys ${niveauRai.badgeClasse}">
                     ${niveauRai.label}
@@ -1632,7 +1632,7 @@ function genererSectionMobilisation(da) {
     const interpM = interpreterMobilisation(A, C);
 
     // #821 lot A (10 sept. 2026) — les bornes de l'interprétation A-C ont UNE
-    // source, les champs de Labo › Outils d'observation (`bornesMobilisation`). Les blocs de
+    // source, les champs de Suivi › Dépistage (`bornesMobilisation`). Les blocs de
     // recommandation les lisent. Depuis le 15 oct. 2026 (bloc 7 des textes relus), la prose ne cite
     // plus de pourcentage : elle propose des pistes, au conditionnel, sous la phrase qui décrit.
     const B = bornesMobilisation();
@@ -2185,8 +2185,8 @@ function calculerDirectionsCriteres(da) {
     const artefactsSuivants = evaluationsEleve.slice(1, N + 1);
     const scoresSuivants = extraireScoresCriteres(artefactsSuivants);
 
-    // Le seuil du curseur « Sensibilité des flèches par critère » (Labo ›
-    // Outils d'observation). #823 : la clé garde son nom historique
+    // Le seuil du curseur « Sensibilité des flèches par critère » (Suivi ›
+    // Dépistage). #823 : la clé garde son nom historique
     // `directionRisque` — c'est une clé de données, pas un mot lu à l'écran ;
     // `calculerDirectionRisque`, qui la lisait aussi sans que son résultat soit
     // jamais lu, est retirée.

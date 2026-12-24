@@ -27,7 +27,7 @@ const SEUILS_PAR_DEFAUT = {
     // l'IPB se lit au mouvement du niveau du critère nommé, plus à un écart de points. Un choix déjà enregistré reste
     // dans le stock, non lu.
 
-    // Sensibilité des flèches par critère (curseur de Labo › Outils d'observation ;
+    // Sensibilité des flèches par critère (curseur de Suivi › Dépistage ;
     // #823 : ex-« Direction du risque », nom de clé conservé). Variation minimale
     // de la moyenne d'un critère entre deux fenêtres d'analyse décalées d'une
     // production pour afficher → ou ← (`calculerDirectionsCriteres`).
@@ -44,7 +44,7 @@ const SEUILS_PAR_DEFAUT = {
     defiSpecifique: 0.70,  // 70% - Seuil conventionnel ; non validé empiriquement (voir RELECTURE-2026-09-17)
 
     // Paliers de l'assiduité et de la complétion (décision de Grégoire, 30 oct. 2026). LA source de tous
-    // les signaux de A et de C (`contexte-qualification.js`), réglable dans Labo › Outils d'observation.
+    // les signaux de A et de C (`contexte-qualification.js`), réglable dans Suivi › Dépistage.
     interpretation: {
         excellent: 0.95,    // ≥ 95 % : « Aucune absence ou presque »
         bon: 0.90,          // 90-94 % : « Absences rares »
@@ -93,7 +93,7 @@ function fusionnerAvecDefauts(stocke, defauts) {
 /**
  * #818 suite (10 sept. 2026) — LE BRANCHEMENT MANQUANT DES TROIS CURSEURS.
  *
- * Les curseurs « Fragile / Acceptable / Bon » de Labo > Outils d'observation
+ * Les curseurs « Fragile / Acceptable / Bon » de Suivi › Dépistage
  * écrivaient `fragile`, `acceptable` et `bon` À PLAT, à la racine de
  * `seuilsInterpretation`. Les consommateurs — `etudiants.js`,
  * `profil-etudiant-helpers.js` — lisent la branche `interpretation`. Rien ne

@@ -7380,7 +7380,7 @@
             <div id="suivi-groupe" class="sous-section">
                     <h2 class="titre-avec-emoji-toggles titre-page-controles">
                         <span class="titre-page-texte-masque">Suivi du groupe</span>
-                        <button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Labo › Outils d'observation, où se règlent le dépistage et ses seuils">Régler les outils d'observation</button>
+                        <button type="button" class="lien-reglages" data-action="ouvrirOutilsObservation" title="Ouvrir Suivi › Dépistage, où se règlent la grille suivie et les seuils">Régler le dépistage</button>
                     </h2>
                     <p class="text-muted">Observe où en est le groupe et repère qui prioriser.</p>
 
@@ -8036,6 +8036,306 @@
                     </div>
                 </div><!-- FIN sous-section suivi-rencontres -->
 
+                <!-- Sous-section: Dépistage (1.288, lot D, 23 déc. 2026). Venue de Labo, où elle s'appelait « Observation »
+                     (l'ancien identifiant finissait par « -accompagnement ») : décision de Grégoire, 8 h 36 et 8 h 37. Contenu inchangé. -->
+                <div id="suivi-depistage" class="sous-section">
+                    <!-- Lot E3 (D0, 28 sept. 2026) : le bouton « Enregistrer » est parti — chaque réglage
+                         s'écrit dès qu'on le change, et le témoin commun le dit (#806 l'avait remonté
+                         auprès du titre). -->
+                    <div class="u-flex-between u-mb-12">
+                        <h2 class="u-mb-0 titre-page-masque">Dépistage</h2>
+                    </div>
+                    <p class="text-muted u-mb-12" style="max-width: 72ch">
+                        Trois piliers de l'accompagnement : la structure des apprentissages (SOLO), les micro-données du contexte (ACP) et la planification des interventions (RàI). Chaque réglage s'enregistre dès que tu le changes.
+                    </p>
+                    <nav class="sommaire-page" aria-label="Sur cette page">
+                        <span class="sommaire-page-titre">Sur cette page</span>
+                        <a href="#accordeon-acc-solo">Taxonomie SOLO</a>
+                        <a href="#accordeon-acc-acp">Micro-données ACP</a>
+                        <a href="#accordeon-acc-rai">Intervention (RàI)</a>
+                    </nav>
+
+                    <!-- ╔══════════════════════════════════════════════════════════╗
+                         CARTE 1 : Taxonomie SOLO
+                         (observation des résultats + développement habiletés
+                          + observation actions + grille de critères dépistage
+                          + paramètres d'analyse)
+                         Forme arrêtée par Grégoire sur maquette le 11 sept. 2026 :
+                         rien ne se replie, deux options par rangée, chaque réglage
+                         porte ses étiquettes « où ça agit » (§ 4 du cadrage).
+                         ╚══════════════════════════════════════════════════════════╝ -->
+                    <div class="carte carte-pilier" id="accordeon-acc-solo">
+                        <h3 class="carte-titre-bleu">
+                            Taxonomie SOLO
+                            <span class="carte-titre-role">ce que l'application observe dans la structure des productions</span>
+                            <button class="option-accompagnement-guide-btn" data-action="ouvrirGuidePedagogique" data-param="solo" title="Guide SOLO">
+                                <img src="icons/luciole/guide.svg" alt="" class="btn-inline-icon"> Guide
+                            </button>
+                        </h3>
+                        <div class="grille-2col">
+
+                            <div class="bloc-option">
+                                <label class="bloc-option-label" data-tooltip="pref-affichage-solo">
+                                    <input type="checkbox" id="v2-pref-solo" checked data-on-change="sauvegarderPreferencesV2">
+                                    <span class="u-texte-gras">Activer l'observation de la structure des résultats d'apprentissage</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    Affiche les descriptions détaillées des niveaux SOLO (unistructurel, multistructurel, relationnel, abstrait étendu).
+                                </small>
+                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Accompagnement</span><span class="etiquette-effet">Suivi du groupe › distribution IDME</span></div>
+                            </div>
+
+                            <div class="bloc-option">
+                                <label class="bloc-option-label" data-tooltip="pref-affichage-developpement">
+                                    <input type="checkbox" id="v2-pref-developpement-habiletes" checked data-on-change="sauvegarderPreferencesV2">
+                                    <span class="u-texte-gras">Développement des habiletés</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    Tableau de progression des critères. Affiché dans la section « Développement des habiletés » du profil individuel.
+                                </small>
+                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Développement des habiletés</span><span class="etiquette-effet">Suivi du groupe › Trajectoires par production</span></div>
+                            </div>
+
+                            <div class="bloc-option">
+                                <div class="groupe-form u-mb-0">
+                                    <label for="v2-pref-grille-reference" class="u-texte-gras" style="display: block; margin-bottom: 6px" data-tooltip="depist-grille">
+                                        Grille de critères pour le dépistage
+                                    </label>
+                                    <select id="v2-pref-grille-reference" class="controle-form" data-on-change="sauvegarderPreferencesV2">
+                                        <option value="">— Sélectionner une grille —</option>
+                                        <!-- Options chargées dynamiquement -->
+                                    </select>
+                                </div>
+                                <small class="bloc-option-aide bloc-option-aide-alignee u-texte-petit">
+                                    Cette grille définit les critères utilisés pour identifier les forces et défis des étudiant·es.
+                                </small>
+                                <div class="etiquettes-effet etiquettes-effet-alignees"><span class="etiquette-effet">Profil › Accompagnement › carte RàI</span><span class="etiquette-effet">Profil › Développement des habiletés</span><span class="etiquette-effet etiquette-effet-hors">Conception › Grilles › badge « dépistage »</span><span class="etiquette-effet etiquette-effet-hors">Réglages › Données › export recherche</span></div>
+                            </div>
+
+                        </div>
+
+                        <!-- Paramètres d'analyse (ex-« Paramètres avancés » repliables ; migrés de RàI le 26 mai PM2) -->
+                        <div class="sous-titre-bloc">
+                            <h4>Paramètres d'analyse</h4>
+                            <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Accompagnement, Développement des habiletés</span><span class="etiquette-effet">Suivi du groupe › besoins d'intervention</span><span class="etiquette-effet">Liste des étudiant·es</span><span class="etiquette-effet">Interventions › critères en défi</span></div>
+                            <button class="btn btn-secondaire btn-mini" data-action="restaurerSeuilsDetectionDefautV2" data-tooltip="depist-restaurer">
+                                Remettre les valeurs par défaut (3 · 5)
+                            </button>
+                        </div>
+                        <div class="grille-4col-form">
+
+                            <!-- Fenêtre d'analyse des patterns -->
+                            <div class="groupe-form u-mb-0">
+                                <label for="v2-pref-fenetre-patterns" data-tooltip="depist-fenetre">Fenêtre d'analyse</label>
+                                <div class="champ-unite">
+                                    <input type="number" id="v2-pref-fenetre-patterns" class="controle-form" min="3" max="12" data-on-change="sauvegarderSeuilsV2">
+                                    <span class="u-texte-petit text-muted">dernières productions</span>
+                                </div>
+                                <small class="u-texte-mini text-muted" style="display: block; margin-top: 4px">
+                                    Valeur basse = détection précoce | Valeur élevée = détection plus fiable
+                                </small>
+                            </div>
+
+                            <!-- Sensibilité des flèches par critère (#823 : ex-« Direction du risque » ; en points, 3 à 15) -->
+                            <div class="groupe-form u-mb-0">
+                                <label for="v2-seuil-risque" data-tooltip="depist-seuil-direction">Sensibilité des flèches par critère</label>
+                                <div class="champ-unite">
+                                    <input type="number" id="v2-seuil-risque" class="controle-form" min="3" max="15" data-on-change="sauvegarderSeuilsV2">
+                                    <span class="u-texte-petit text-muted">points</span>
+                                </div>
+                                <small class="u-texte-mini text-muted" style="display: block; margin-top: 4px">
+                                    Variation minimale de la moyenne d'un critère, d'une fenêtre d'analyse à la précédente (la même, décalée d'une production), pour afficher une flèche (→ ou ←) après ce critère. De 3 (sensible) à 15 (moins sensible).
+                                </small>
+                            </div>
+
+                            <!-- Bouton restaurer seuils de détection -->
+                            <!-- (il vit dans le sous-titre du bloc « Paramètres d'analyse », ci-dessus) -->
+
+                        </div>
+                    </div>
+
+                    <!-- ╔══════════════════════════════════════════════════════════╗
+                         CARTE 2 : Micro-données ACP
+                         (collecte + graphiques + indicateurs visuels + note différée
+                          + seuils d'interprétation)
+                         ╚══════════════════════════════════════════════════════════╝ -->
+                    <div class="carte carte-pilier" id="accordeon-acc-acp">
+                        <h3 class="carte-titre-bleu">
+                            Micro-données ACP
+                            <span class="carte-titre-role">assiduité, complétion, performance — le contexte d'apprentissage</span>
+                            <button class="option-accompagnement-guide-btn" data-action="ouvrirGuidePedagogique" data-param="acp" title="Guide ACP">
+                                <img src="icons/luciole/guide.svg" alt="" class="btn-inline-icon"> Guide
+                            </button>
+                        </h3>
+                        <div class="grille-2col">
+
+                            <div class="bloc-option">
+                                <label class="bloc-option-label" data-tooltip="pref-outils-acp">
+                                    <input type="checkbox" id="v2-pref-depistage-acp" checked data-on-change="sauvegarderPreferencesV2">
+                                    <span class="u-texte-gras">Activer la collecte des données sur le contexte d'apprentissage et la performance</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    Indices descriptifs Assiduité, Complétion et Performance. Affichés dans la section « Engagement ACP » du profil individuel.
+                                </small>
+                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Engagement ACP</span></div>
+                            </div>
+
+                            <div class="bloc-option">
+                                <label class="bloc-option-label" data-tooltip="pref-affichage-graphiques">
+                                    <input type="checkbox" id="v2-pref-graphiques" checked data-on-change="sauvegarderPreferencesV2">
+                                    <span class="u-texte-gras">Graphiques d'évolution ACP</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    Graphiques de progression dans le temps. Affichés dans la section « Progression temporelle ACP » du profil individuel.
+                                </small>
+                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Progression temporelle ACP</span></div>
+                            </div>
+
+                            <div class="bloc-option">
+                                <label class="bloc-option-label" data-tooltip="depist-seuils-visuels">
+                                    <input type="checkbox" id="v2-pref-seuils-visuels" checked data-on-change="sauvegarderPreferencesV2">
+                                    <span class="u-texte-gras">Indicateurs visuels des seuils</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    Lignes pointillées et étiquettes des niveaux de ton échelle sur le graphique par critère du profil individuel et sur les trajectoires du Suivi du groupe, en mode Habiletés.
+                                </small>
+                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › graphique par critère</span><span class="etiquette-effet">Suivi du groupe › trajectoires (Habiletés)</span></div>
+                            </div>
+
+                            <!-- Note différée (#321, couche 1 PRÉN) -->
+                            <div class="bloc-option">
+                                <label class="bloc-option-label">
+                                    <input type="checkbox" id="v2-pref-note-differee" data-on-change="sauvegarderPreferencesV2">
+                                    <span class="u-texte-gras">Masquer les notes par travail (note différée)</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    Remplace la note chiffrée de chaque travail par un repère « note différée » dans la liste des évaluations, le profil et le portfolio, pour que la rétroaction passe d'abord. Les niveaux et la note finale de session restent affichés ; aucun calcul n'est modifié.
+                                </small>
+                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil (dont le panneau Portfolio)</span><span class="etiquette-effet etiquette-effet-hors">Évaluation › Liste des évaluations</span></div>
+                            </div>
+
+                        </div>
+
+                        <!-- Seuils d'interprétation (ex-repliable) -->
+                        <div class="sous-titre-bloc" data-tooltip="depist-seuils-interpretation">
+                            <h4>Seuils d'interprétation</h4>
+                            <div class="etiquettes-effet"><span class="etiquette-effet">Liste des étudiant·es › couleur des colonnes A et C</span><span class="etiquette-effet">Profil › Engagement ACP</span></div>
+                            <button class="btn btn-secondaire btn-mini" data-action="restaurerSeuilsInterpretationDefautV2" data-tooltip="depist-seuils-restaurer">
+                                Remettre les valeurs par défaut (<span data-seuil-depart="acceptable"></span> · <span data-seuil-depart="bon"></span> · <span data-seuil-depart="excellent"></span>)
+                            </button>
+                        </div>
+                        <p class="text-muted u-mb-8 u-texte-petit">
+                            Ces trois seuils colorent les colonnes Assiduité et Complétion de la liste des étudiant·es, et choisissent les mots qui décrivent la présence et la remise dans le profil. Ils ne touchent ni la note ni l'échelle IDME.
+                        </p>
+                        <div class="grille-3col-form">
+                            <div class="groupe-form u-mb-0">
+                                <label for="v2-seuil-fragile" data-tooltip="depist-seuil-fragile">« Quelques absences » à partir de</label>
+                                <div class="champ-unite">
+                                    <input type="number" id="v2-seuil-fragile" class="controle-form" min="50" max="98" data-on-change="sauvegarderSeuilsV2">
+                                    <span class="u-texte-petit text-muted">%</span>
+                                </div>
+                            </div>
+                            <div class="groupe-form u-mb-0">
+                                <label for="v2-seuil-acceptable" data-tooltip="depist-seuil-acceptable">« Absences rares » à partir de</label>
+                                <div class="champ-unite">
+                                    <input type="number" id="v2-seuil-acceptable" class="controle-form" min="51" max="99" data-on-change="sauvegarderSeuilsV2">
+                                    <span class="u-texte-petit text-muted">%</span>
+                                </div>
+                            </div>
+                            <div class="groupe-form u-mb-0">
+                                <label for="v2-seuil-bon" data-tooltip="depist-seuil-bon">« Aucune absence ou presque » à partir de</label>
+                                <div class="champ-unite">
+                                    <input type="number" id="v2-seuil-bon" class="controle-form" min="52" max="100" data-on-change="sauvegarderSeuilsV2">
+                                    <span class="u-texte-petit text-muted">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- La réponse du groupe (décisions de Grégoire, 30 oct. 2026) : après les seuils, ce qu'ils donnent, puis le choix d'activer. -->
+                        <div class="sous-titre-bloc u-mt-15">
+                            <h4>Ce que tes seuils donnent sur ton groupe</h4>
+                        </div>
+                        <p class="text-muted u-mb-8 u-texte-petit" id="v2-seuils-donnent-sous-titre">Pose d'abord tes seuils, puis clique sur «&nbsp;Voir ce que mes seuils donnent&nbsp;».</p>
+                        <button type="button" class="btn btn-secondaire" id="v2-voir-seuils" data-action="voirCeQueMesSeuilsDonnentV2">Voir ce que mes seuils donnent</button>
+                        <div class="seuils-donnent" id="v2-seuils-donnent" aria-live="polite" hidden></div>
+
+                        <div class="sous-titre-bloc u-mt-15">
+                            <h4>La réponse du groupe</h4>
+                            <div class="etiquettes-effet"><span class="etiquette-effet">Aperçu › La réponse du groupe</span></div>
+                        </div>
+                        <p class="text-muted u-mb-8 u-texte-petit">Facultative&nbsp;: rien ne s'affiche dans l'Aperçu tant que tu ne l'actives pas.</p>
+                        <div class="bloc-option">
+                            <label class="bloc-option-label">
+                                <input type="checkbox" id="v2-pref-reponse-groupe" disabled data-on-change="sauvegarderReponseDuGroupeV2">
+                                <span class="u-texte-gras">Afficher la réponse du groupe</span>
+                            </label>
+                            <small class="bloc-option-aide u-texte-petit">
+                                Tes seuils placent chaque étudiant·e à un niveau. Activé, ce réglage compare la répartition de ton groupe au repère de la RàI (environ 80&nbsp;% au niveau 1). Un écart dit que le groupe demande un enseignement universel renforcé, quelle qu'en soit la cause.
+                            </small>
+                        </div>
+
+                        <!-- L'axe des barres A et C de l'Aperçu (30 oct. 2026). Mots à la validation de Grégoire. -->
+                        <div class="sous-titre-bloc u-mt-15">
+                            <h4>Axe des barres de l'Aperçu</h4>
+                            <div class="etiquettes-effet"><span class="etiquette-effet">Aperçu › barres Assiduité et Complétion</span></div>
+                        </div>
+                        <p class="text-muted u-mb-8 u-texte-petit">
+                            Choisis comment les barres Assiduité et Complétion répartissent leur largeur. La barre Performance reste proportionnelle. Ce choix ne touche que l'affichage&nbsp;: aucun seuil ni aucun calcul ne change.
+                        </p>
+                        <div class="grille-2col">
+                            <div class="bloc-option">
+                                <label class="bloc-option-label">
+                                    <input type="radio" name="v2-axe-barres" id="v2-axe-barres-proportionnel" value="proportionnel" checked data-on-change="sauvegarderAxeBarresV2">
+                                    <span class="u-texte-gras">Proportionnel (par défaut)</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    Chaque point de pourcentage a la même largeur, de 30 à 100&nbsp;%. Les écarts se comparent à l'œil, mais quand presque tout le groupe dépasse tes seuils, il se tasse à droite de la barre.
+                                </small>
+                                <div class="barre-exemple-axe" data-exemple-axe="proportionnel" aria-hidden="true"></div>
+                            </div>
+                            <div class="bloc-option">
+                                <label class="bloc-option-label">
+                                    <input type="radio" name="v2-axe-barres" id="v2-axe-barres-deux-segments" value="deuxSegments" data-on-change="sauvegarderAxeBarresV2">
+                                    <span class="u-texte-gras">Deux segments</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    De 30&nbsp;% à ton seuil le plus bas, l'axe tient dans le premier quart de la barre&nbsp;; de ce seuil à 100&nbsp;%, dans les trois autres. Quand presque tout le groupe dépasse tes seuils, il s'étale sur la barre, mais les écarts ne se comparent plus d'un segment à l'autre.
+                                </small>
+                                <div class="barre-exemple-axe" data-exemple-axe="deuxSegments" aria-hidden="true"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ╔══════════════════════════════════════════════════════════╗
+                         CARTE 3 : Intervention (RàI)
+                         (checkbox d'activation uniquement — sous-items migrés vers SOLO)
+                         ╚══════════════════════════════════════════════════════════╝ -->
+                    <div class="carte carte-pilier" id="accordeon-acc-rai">
+                        <h3 class="carte-titre-bleu">
+                            Intervention (RàI)
+                            <span class="carte-titre-role">adapter le modèle de la Réponse à l'intervention</span>
+                            <button class="option-accompagnement-guide-btn" data-action="ouvrirGuidePedagogique" data-param="rai" title="Guide RàI">
+                                <img src="icons/luciole/guide.svg" alt="" class="btn-inline-icon"> Guide
+                            </button>
+                        </h3>
+                        <div class="grille-2col">
+                            <div class="bloc-option bloc-option-pleine">
+                                <label class="bloc-option-label" data-tooltip="pref-outils-rai">
+                                    <input type="checkbox" id="v2-pref-rai" checked data-on-change="sauvegarderPreferencesV2">
+                                    <span class="u-texte-gras">Appliquer une adaptation du modèle de la Réponse à l'intervention</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    Active le dépistage dans la sous-section Accompagnement : <strong>Suivi de P et du contexte d'apprentissage</strong> (performance, assiduité, complétion) et <strong>Niveaux d'intervention</strong> (universel, préventif, intensif). La grille de critères et les paramètres d'analyse se règlent dans le bloc SOLO ci-dessus.
+                                </small>
+                                <div class="etiquettes-effet"><span class="etiquette-effet">Suivi du groupe › besoins d'intervention</span><span class="etiquette-effet">Liste des étudiant·es › colonnes Pattern, RàI</span><span class="etiquette-effet">Profil › Accompagnement</span><span class="etiquette-effet">Interventions › Guide RàI</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- #806 — le bouton pleine largeur qui était ici est remonté auprès du
+                         titre de la page (« Outils d'observation » à l'époque, « Dépistage » depuis la 1.288). Un seul bouton, pas deux. -->
+                </div><!-- FIN sous-section suivi-depistage -->
+
                             </section><!-- fin section-suivi -->
 
             <!-- ===================================
@@ -8684,303 +8984,6 @@
                     </div>
                 </div>
 
-                <div id="labo-accompagnement" class="sous-section">
-                    <!-- Lot E3 (D0, 28 sept. 2026) : le bouton « Enregistrer » est parti — chaque réglage
-                         s'écrit dès qu'on le change, et le témoin commun le dit (#806 l'avait remonté
-                         auprès du titre). -->
-                    <div class="u-flex-between u-mb-12">
-                        <h2 class="u-mb-0 titre-page-masque">Outils d'observation</h2>
-                    </div>
-                    <p class="text-muted u-mb-12" style="max-width: 72ch">
-                        Trois piliers de l'accompagnement : la structure des apprentissages (SOLO), les micro-données du contexte (ACP) et la planification des interventions (RàI). Chaque réglage s'enregistre dès que tu le changes.
-                    </p>
-                    <nav class="sommaire-page" aria-label="Sur cette page">
-                        <span class="sommaire-page-titre">Sur cette page</span>
-                        <a href="#accordeon-acc-solo">Taxonomie SOLO</a>
-                        <a href="#accordeon-acc-acp">Micro-données ACP</a>
-                        <a href="#accordeon-acc-rai">Intervention (RàI)</a>
-                    </nav>
-
-                    <!-- ╔══════════════════════════════════════════════════════════╗
-                         CARTE 1 : Taxonomie SOLO
-                         (observation des résultats + développement habiletés
-                          + observation actions + grille de critères dépistage
-                          + paramètres d'analyse)
-                         Forme arrêtée par Grégoire sur maquette le 11 sept. 2026 :
-                         rien ne se replie, deux options par rangée, chaque réglage
-                         porte ses étiquettes « où ça agit » (§ 4 du cadrage).
-                         ╚══════════════════════════════════════════════════════════╝ -->
-                    <div class="carte carte-pilier" id="accordeon-acc-solo">
-                        <h3 class="carte-titre-bleu">
-                            Taxonomie SOLO
-                            <span class="carte-titre-role">ce que l'application observe dans la structure des productions</span>
-                            <button class="option-accompagnement-guide-btn" data-action="ouvrirGuidePedagogique" data-param="solo" title="Guide SOLO">
-                                <img src="icons/luciole/guide.svg" alt="" class="btn-inline-icon"> Guide
-                            </button>
-                        </h3>
-                        <div class="grille-2col">
-
-                            <div class="bloc-option">
-                                <label class="bloc-option-label" data-tooltip="pref-affichage-solo">
-                                    <input type="checkbox" id="v2-pref-solo" checked data-on-change="sauvegarderPreferencesV2">
-                                    <span class="u-texte-gras">Activer l'observation de la structure des résultats d'apprentissage</span>
-                                </label>
-                                <small class="bloc-option-aide u-texte-petit">
-                                    Affiche les descriptions détaillées des niveaux SOLO (unistructurel, multistructurel, relationnel, abstrait étendu).
-                                </small>
-                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Accompagnement</span><span class="etiquette-effet">Suivi du groupe › distribution IDME</span></div>
-                            </div>
-
-                            <div class="bloc-option">
-                                <label class="bloc-option-label" data-tooltip="pref-affichage-developpement">
-                                    <input type="checkbox" id="v2-pref-developpement-habiletes" checked data-on-change="sauvegarderPreferencesV2">
-                                    <span class="u-texte-gras">Développement des habiletés</span>
-                                </label>
-                                <small class="bloc-option-aide u-texte-petit">
-                                    Tableau de progression des critères. Affiché dans la section « Développement des habiletés » du profil individuel.
-                                </small>
-                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Développement des habiletés</span><span class="etiquette-effet">Suivi du groupe › Trajectoires par production</span></div>
-                            </div>
-
-                            <div class="bloc-option">
-                                <div class="groupe-form u-mb-0">
-                                    <label for="v2-pref-grille-reference" class="u-texte-gras" style="display: block; margin-bottom: 6px" data-tooltip="depist-grille">
-                                        Grille de critères pour le dépistage
-                                    </label>
-                                    <select id="v2-pref-grille-reference" class="controle-form" data-on-change="sauvegarderPreferencesV2">
-                                        <option value="">— Sélectionner une grille —</option>
-                                        <!-- Options chargées dynamiquement -->
-                                    </select>
-                                </div>
-                                <small class="bloc-option-aide bloc-option-aide-alignee u-texte-petit">
-                                    Cette grille définit les critères utilisés pour identifier les forces et défis des étudiant·es.
-                                </small>
-                                <div class="etiquettes-effet etiquettes-effet-alignees"><span class="etiquette-effet">Profil › Accompagnement › carte RàI</span><span class="etiquette-effet">Profil › Développement des habiletés</span><span class="etiquette-effet etiquette-effet-hors">Conception › Grilles › badge « dépistage »</span><span class="etiquette-effet etiquette-effet-hors">Réglages › Données › export recherche</span></div>
-                            </div>
-
-                        </div>
-
-                        <!-- Paramètres d'analyse (ex-« Paramètres avancés » repliables ; migrés de RàI le 26 mai PM2) -->
-                        <div class="sous-titre-bloc">
-                            <h4>Paramètres d'analyse</h4>
-                            <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Accompagnement, Développement des habiletés</span><span class="etiquette-effet">Suivi du groupe › besoins d'intervention</span><span class="etiquette-effet">Liste des étudiant·es</span><span class="etiquette-effet">Interventions › critères en défi</span></div>
-                            <button class="btn btn-secondaire btn-mini" data-action="restaurerSeuilsDetectionDefautV2" data-tooltip="depist-restaurer">
-                                Remettre les valeurs par défaut (3 · 5)
-                            </button>
-                        </div>
-                        <div class="grille-4col-form">
-
-                            <!-- Fenêtre d'analyse des patterns -->
-                            <div class="groupe-form u-mb-0">
-                                <label for="v2-pref-fenetre-patterns" data-tooltip="depist-fenetre">Fenêtre d'analyse</label>
-                                <div class="champ-unite">
-                                    <input type="number" id="v2-pref-fenetre-patterns" class="controle-form" min="3" max="12" data-on-change="sauvegarderSeuilsV2">
-                                    <span class="u-texte-petit text-muted">dernières productions</span>
-                                </div>
-                                <small class="u-texte-mini text-muted" style="display: block; margin-top: 4px">
-                                    Valeur basse = détection précoce | Valeur élevée = détection plus fiable
-                                </small>
-                            </div>
-
-                            <!-- Sensibilité des flèches par critère (#823 : ex-« Direction du risque » ; en points, 3 à 15) -->
-                            <div class="groupe-form u-mb-0">
-                                <label for="v2-seuil-risque" data-tooltip="depist-seuil-direction">Sensibilité des flèches par critère</label>
-                                <div class="champ-unite">
-                                    <input type="number" id="v2-seuil-risque" class="controle-form" min="3" max="15" data-on-change="sauvegarderSeuilsV2">
-                                    <span class="u-texte-petit text-muted">points</span>
-                                </div>
-                                <small class="u-texte-mini text-muted" style="display: block; margin-top: 4px">
-                                    Variation minimale de la moyenne d'un critère, d'une fenêtre d'analyse à la précédente (la même, décalée d'une production), pour afficher une flèche (→ ou ←) après ce critère. De 3 (sensible) à 15 (moins sensible).
-                                </small>
-                            </div>
-
-                            <!-- Bouton restaurer seuils de détection -->
-                            <!-- (il vit dans le sous-titre du bloc « Paramètres d'analyse », ci-dessus) -->
-
-                        </div>
-                    </div>
-
-                    <!-- ╔══════════════════════════════════════════════════════════╗
-                         CARTE 2 : Micro-données ACP
-                         (collecte + graphiques + indicateurs visuels + note différée
-                          + seuils d'interprétation)
-                         ╚══════════════════════════════════════════════════════════╝ -->
-                    <div class="carte carte-pilier" id="accordeon-acc-acp">
-                        <h3 class="carte-titre-bleu">
-                            Micro-données ACP
-                            <span class="carte-titre-role">assiduité, complétion, performance — le contexte d'apprentissage</span>
-                            <button class="option-accompagnement-guide-btn" data-action="ouvrirGuidePedagogique" data-param="acp" title="Guide ACP">
-                                <img src="icons/luciole/guide.svg" alt="" class="btn-inline-icon"> Guide
-                            </button>
-                        </h3>
-                        <div class="grille-2col">
-
-                            <div class="bloc-option">
-                                <label class="bloc-option-label" data-tooltip="pref-outils-acp">
-                                    <input type="checkbox" id="v2-pref-depistage-acp" checked data-on-change="sauvegarderPreferencesV2">
-                                    <span class="u-texte-gras">Activer la collecte des données sur le contexte d'apprentissage et la performance</span>
-                                </label>
-                                <small class="bloc-option-aide u-texte-petit">
-                                    Indices descriptifs Assiduité, Complétion et Performance. Affichés dans la section « Engagement ACP » du profil individuel.
-                                </small>
-                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Engagement ACP</span></div>
-                            </div>
-
-                            <div class="bloc-option">
-                                <label class="bloc-option-label" data-tooltip="pref-affichage-graphiques">
-                                    <input type="checkbox" id="v2-pref-graphiques" checked data-on-change="sauvegarderPreferencesV2">
-                                    <span class="u-texte-gras">Graphiques d'évolution ACP</span>
-                                </label>
-                                <small class="bloc-option-aide u-texte-petit">
-                                    Graphiques de progression dans le temps. Affichés dans la section « Progression temporelle ACP » du profil individuel.
-                                </small>
-                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Progression temporelle ACP</span></div>
-                            </div>
-
-                            <div class="bloc-option">
-                                <label class="bloc-option-label" data-tooltip="depist-seuils-visuels">
-                                    <input type="checkbox" id="v2-pref-seuils-visuels" checked data-on-change="sauvegarderPreferencesV2">
-                                    <span class="u-texte-gras">Indicateurs visuels des seuils</span>
-                                </label>
-                                <small class="bloc-option-aide u-texte-petit">
-                                    Lignes pointillées et étiquettes des niveaux de ton échelle sur le graphique par critère du profil individuel et sur les trajectoires du Suivi du groupe, en mode Habiletés.
-                                </small>
-                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › graphique par critère</span><span class="etiquette-effet">Suivi du groupe › trajectoires (Habiletés)</span></div>
-                            </div>
-
-                            <!-- Note différée (#321, couche 1 PRÉN) -->
-                            <div class="bloc-option">
-                                <label class="bloc-option-label">
-                                    <input type="checkbox" id="v2-pref-note-differee" data-on-change="sauvegarderPreferencesV2">
-                                    <span class="u-texte-gras">Masquer les notes par travail (note différée)</span>
-                                </label>
-                                <small class="bloc-option-aide u-texte-petit">
-                                    Remplace la note chiffrée de chaque travail par un repère « note différée » dans la liste des évaluations, le profil et le portfolio, pour que la rétroaction passe d'abord. Les niveaux et la note finale de session restent affichés ; aucun calcul n'est modifié.
-                                </small>
-                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil (dont le panneau Portfolio)</span><span class="etiquette-effet etiquette-effet-hors">Évaluation › Liste des évaluations</span></div>
-                            </div>
-
-                        </div>
-
-                        <!-- Seuils d'interprétation (ex-repliable) -->
-                        <div class="sous-titre-bloc" data-tooltip="depist-seuils-interpretation">
-                            <h4>Seuils d'interprétation</h4>
-                            <div class="etiquettes-effet"><span class="etiquette-effet">Liste des étudiant·es › couleur des colonnes A et C</span><span class="etiquette-effet">Profil › Engagement ACP</span></div>
-                            <button class="btn btn-secondaire btn-mini" data-action="restaurerSeuilsInterpretationDefautV2" data-tooltip="depist-seuils-restaurer">
-                                Remettre les valeurs par défaut (<span data-seuil-depart="acceptable"></span> · <span data-seuil-depart="bon"></span> · <span data-seuil-depart="excellent"></span>)
-                            </button>
-                        </div>
-                        <p class="text-muted u-mb-8 u-texte-petit">
-                            Ces trois seuils colorent les colonnes Assiduité et Complétion de la liste des étudiant·es, et choisissent les mots qui décrivent la présence et la remise dans le profil. Ils ne touchent ni la note ni l'échelle IDME.
-                        </p>
-                        <div class="grille-3col-form">
-                            <div class="groupe-form u-mb-0">
-                                <label for="v2-seuil-fragile" data-tooltip="depist-seuil-fragile">« Quelques absences » à partir de</label>
-                                <div class="champ-unite">
-                                    <input type="number" id="v2-seuil-fragile" class="controle-form" min="50" max="98" data-on-change="sauvegarderSeuilsV2">
-                                    <span class="u-texte-petit text-muted">%</span>
-                                </div>
-                            </div>
-                            <div class="groupe-form u-mb-0">
-                                <label for="v2-seuil-acceptable" data-tooltip="depist-seuil-acceptable">« Absences rares » à partir de</label>
-                                <div class="champ-unite">
-                                    <input type="number" id="v2-seuil-acceptable" class="controle-form" min="51" max="99" data-on-change="sauvegarderSeuilsV2">
-                                    <span class="u-texte-petit text-muted">%</span>
-                                </div>
-                            </div>
-                            <div class="groupe-form u-mb-0">
-                                <label for="v2-seuil-bon" data-tooltip="depist-seuil-bon">« Aucune absence ou presque » à partir de</label>
-                                <div class="champ-unite">
-                                    <input type="number" id="v2-seuil-bon" class="controle-form" min="52" max="100" data-on-change="sauvegarderSeuilsV2">
-                                    <span class="u-texte-petit text-muted">%</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- La réponse du groupe (décisions de Grégoire, 30 oct. 2026) : après les seuils, ce qu'ils donnent, puis le choix d'activer. -->
-                        <div class="sous-titre-bloc u-mt-15">
-                            <h4>Ce que tes seuils donnent sur ton groupe</h4>
-                        </div>
-                        <p class="text-muted u-mb-8 u-texte-petit" id="v2-seuils-donnent-sous-titre">Pose d'abord tes seuils, puis clique sur «&nbsp;Voir ce que mes seuils donnent&nbsp;».</p>
-                        <button type="button" class="btn btn-secondaire" id="v2-voir-seuils" data-action="voirCeQueMesSeuilsDonnentV2">Voir ce que mes seuils donnent</button>
-                        <div class="seuils-donnent" id="v2-seuils-donnent" aria-live="polite" hidden></div>
-
-                        <div class="sous-titre-bloc u-mt-15">
-                            <h4>La réponse du groupe</h4>
-                            <div class="etiquettes-effet"><span class="etiquette-effet">Aperçu › La réponse du groupe</span></div>
-                        </div>
-                        <p class="text-muted u-mb-8 u-texte-petit">Facultative&nbsp;: rien ne s'affiche dans l'Aperçu tant que tu ne l'actives pas.</p>
-                        <div class="bloc-option">
-                            <label class="bloc-option-label">
-                                <input type="checkbox" id="v2-pref-reponse-groupe" disabled data-on-change="sauvegarderReponseDuGroupeV2">
-                                <span class="u-texte-gras">Afficher la réponse du groupe</span>
-                            </label>
-                            <small class="bloc-option-aide u-texte-petit">
-                                Tes seuils placent chaque étudiant·e à un niveau. Activé, ce réglage compare la répartition de ton groupe au repère de la RàI (environ 80&nbsp;% au niveau 1). Un écart dit que le groupe demande un enseignement universel renforcé, quelle qu'en soit la cause.
-                            </small>
-                        </div>
-
-                        <!-- L'axe des barres A et C de l'Aperçu (30 oct. 2026). Mots à la validation de Grégoire. -->
-                        <div class="sous-titre-bloc u-mt-15">
-                            <h4>Axe des barres de l'Aperçu</h4>
-                            <div class="etiquettes-effet"><span class="etiquette-effet">Aperçu › barres Assiduité et Complétion</span></div>
-                        </div>
-                        <p class="text-muted u-mb-8 u-texte-petit">
-                            Choisis comment les barres Assiduité et Complétion répartissent leur largeur. La barre Performance reste proportionnelle. Ce choix ne touche que l'affichage&nbsp;: aucun seuil ni aucun calcul ne change.
-                        </p>
-                        <div class="grille-2col">
-                            <div class="bloc-option">
-                                <label class="bloc-option-label">
-                                    <input type="radio" name="v2-axe-barres" id="v2-axe-barres-proportionnel" value="proportionnel" checked data-on-change="sauvegarderAxeBarresV2">
-                                    <span class="u-texte-gras">Proportionnel (par défaut)</span>
-                                </label>
-                                <small class="bloc-option-aide u-texte-petit">
-                                    Chaque point de pourcentage a la même largeur, de 30 à 100&nbsp;%. Les écarts se comparent à l'œil, mais quand presque tout le groupe dépasse tes seuils, il se tasse à droite de la barre.
-                                </small>
-                                <div class="barre-exemple-axe" data-exemple-axe="proportionnel" aria-hidden="true"></div>
-                            </div>
-                            <div class="bloc-option">
-                                <label class="bloc-option-label">
-                                    <input type="radio" name="v2-axe-barres" id="v2-axe-barres-deux-segments" value="deuxSegments" data-on-change="sauvegarderAxeBarresV2">
-                                    <span class="u-texte-gras">Deux segments</span>
-                                </label>
-                                <small class="bloc-option-aide u-texte-petit">
-                                    De 30&nbsp;% à ton seuil le plus bas, l'axe tient dans le premier quart de la barre&nbsp;; de ce seuil à 100&nbsp;%, dans les trois autres. Quand presque tout le groupe dépasse tes seuils, il s'étale sur la barre, mais les écarts ne se comparent plus d'un segment à l'autre.
-                                </small>
-                                <div class="barre-exemple-axe" data-exemple-axe="deuxSegments" aria-hidden="true"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ╔══════════════════════════════════════════════════════════╗
-                         CARTE 3 : Intervention (RàI)
-                         (checkbox d'activation uniquement — sous-items migrés vers SOLO)
-                         ╚══════════════════════════════════════════════════════════╝ -->
-                    <div class="carte carte-pilier" id="accordeon-acc-rai">
-                        <h3 class="carte-titre-bleu">
-                            Intervention (RàI)
-                            <span class="carte-titre-role">adapter le modèle de la Réponse à l'intervention</span>
-                            <button class="option-accompagnement-guide-btn" data-action="ouvrirGuidePedagogique" data-param="rai" title="Guide RàI">
-                                <img src="icons/luciole/guide.svg" alt="" class="btn-inline-icon"> Guide
-                            </button>
-                        </h3>
-                        <div class="grille-2col">
-                            <div class="bloc-option bloc-option-pleine">
-                                <label class="bloc-option-label" data-tooltip="pref-outils-rai">
-                                    <input type="checkbox" id="v2-pref-rai" checked data-on-change="sauvegarderPreferencesV2">
-                                    <span class="u-texte-gras">Appliquer une adaptation du modèle de la Réponse à l'intervention</span>
-                                </label>
-                                <small class="bloc-option-aide u-texte-petit">
-                                    Active le dépistage dans la sous-section Accompagnement : <strong>Suivi de P et du contexte d'apprentissage</strong> (performance, assiduité, complétion) et <strong>Niveaux d'intervention</strong> (universel, préventif, intensif). La grille de critères et les paramètres d'analyse se règlent dans le bloc SOLO ci-dessus.
-                                </small>
-                                <div class="etiquettes-effet"><span class="etiquette-effet">Suivi du groupe › besoins d'intervention</span><span class="etiquette-effet">Liste des étudiant·es › colonnes Pattern, RàI</span><span class="etiquette-effet">Profil › Accompagnement</span><span class="etiquette-effet">Interventions › Guide RàI</span></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- #806 — le bouton pleine largeur qui était ici est remonté auprès du
-                         titre « Outils d'observation ». Un seul bouton, pas deux. -->
-                </div>
 
 
                 <!-- Sous-section: Animation (outils en classe). Venue de Suivi le 23 déc. 2026, à la place de l'onglet
@@ -10172,7 +10175,7 @@
                                 <li><strong>Outils de saisie</strong> : le chronomètre d'évaluation de la barre d'annotation.</li>
                                 <li><strong>Système d'information scolaire</strong> et <strong>Sécurité</strong> : le SIS de ton cégep ; « Mémoriser le dossier Travaux et les Archives entre les sessions ».</li>
                             </ul>
-                            <p class="u-texte-petit u-mt-10">Les outils d'observation (Taxonomie SOLO, Observation des actions, Micro données ACP, Graphiques d'évolution, Développement des habiletés) et le dépistage RàI se trouvent dans <strong>Labo → Observation</strong>.</p>
+                            <p class="u-texte-petit u-mt-10">Les outils d'observation (Taxonomie SOLO, Observation des actions, Micro données ACP, Graphiques d'évolution, Développement des habiletés) et le dépistage RàI se trouvent dans <strong>Suivi › Dépistage</strong>.</p>
                         </div>
                     </div>
                 </div>
@@ -10610,7 +10613,7 @@
                                 </tbody>
                             </table>
 
-                            <p class="mt-10">SOLO est une option&nbsp;: la case «&nbsp;Activer l'observation de la structure des résultats d'apprentissage&nbsp;», dans Labo › Observation. Cochée, chaque critère offre le menu «&nbsp;Complexité SOLO du critère&nbsp;»&nbsp;: le dépistage écarte les critères à «&nbsp;Aucun&nbsp;», et le suivi des fondations ne surveille que les multistructurels (un critère sans étiquette en est un). Décochée, le menu disparaît et le dépistage, suivi des fondations compris, lit tous les critères. La théorie&nbsp;: «&nbsp;Ouvrir le guide&nbsp;», à la fiche «&nbsp;SOLO&nbsp;» du «&nbsp;Glossaire du parcours&nbsp;».</p>
+                            <p class="mt-10">SOLO est une option&nbsp;: la case «&nbsp;Activer l'observation de la structure des résultats d'apprentissage&nbsp;», dans Suivi › Dépistage. Cochée, chaque critère offre le menu «&nbsp;Complexité SOLO du critère&nbsp;»&nbsp;: le dépistage écarte les critères à «&nbsp;Aucun&nbsp;», et le suivi des fondations ne surveille que les multistructurels (un critère sans étiquette en est un). Décochée, le menu disparaît et le dépistage, suivi des fondations compris, lit tous les critères. La théorie&nbsp;: «&nbsp;Ouvrir le guide&nbsp;», à la fiche «&nbsp;SOLO&nbsp;» du «&nbsp;Glossaire du parcours&nbsp;».</p>
 
                             <p class="mt-10">L'«&nbsp;Échelle de départ (IDME)&nbsp;», que l'application installe, relie ses niveaux I à E à un palier SOLO&nbsp;; le niveau 0 sert quand l'évaluation n'est pas possible&nbsp;:</p>
 
@@ -10925,7 +10928,7 @@
 
                             <p>À chaque affichage, l'écran recalcule A, C et P, et les patterns si la RàI est activée.</p>
 
-                            <p>«&nbsp;Détails&nbsp;» montre A, C et P sur chaque étudiant·e, et un clic sur l'un d'eux ouvre son profil. Les filtres sur P, sur A ou C, «&nbsp;Suivi&nbsp;» et «&nbsp;RàI 2-3&nbsp;» se combinent&nbsp;: ils ne gardent que les étudiant·es qui répondent à tous, et mettent en tête ceux qui cumulent les plus grands écarts&nbsp;; sans filtre, l'ordre est alphabétique. Le filtre sur P part du «&nbsp;Seuil minimal de réussite&nbsp;» de ton échelle, ou de la note de passage sans ce seuil&nbsp;; celui sur A ou C, du palier le plus bas réglé dans Labo → Observation.</p>
+                            <p>«&nbsp;Détails&nbsp;» montre A, C et P sur chaque étudiant·e, et un clic sur l'un d'eux ouvre son profil. Les filtres sur P, sur A ou C, «&nbsp;Suivi&nbsp;» et «&nbsp;RàI 2-3&nbsp;» se combinent&nbsp;: ils ne gardent que les étudiant·es qui répondent à tous, et mettent en tête ceux qui cumulent les plus grands écarts&nbsp;; sans filtre, l'ordre est alphabétique. Le filtre sur P part du «&nbsp;Seuil minimal de réussite&nbsp;» de ton échelle, ou de la note de passage sans ce seuil&nbsp;; celui sur A ou C, du palier le plus bas réglé dans Suivi › Dépistage.</p>
                         </div>
                     </div>
 
@@ -10944,7 +10947,7 @@
 
                             <p><strong>P, la performance</strong>&nbsp;: la note que calcule ta pratique de notation&nbsp;; elle ne se construit pas de la même façon d'une pratique à l'autre.</p>
 
-                            <p>La théorie est dans le guide ACP&nbsp;: Labo → Observation, bouton «&nbsp;Guide&nbsp;».</p>
+                            <p>La théorie est dans le guide ACP&nbsp;: Suivi › Dépistage, bouton «&nbsp;Guide&nbsp;».</p>
                         </div>
                     </div>
 
@@ -10961,7 +10964,7 @@
                         <div class="accordeon-contenu">
                             <p><strong>Navigation :</strong> Suivi → Groupe, «&nbsp;Structure des apprentissages fondamentaux (SOLO)&nbsp;», et le filtre «&nbsp;Suivi&nbsp;» de «&nbsp;Détails&nbsp;»</p>
 
-                            <p>Le suivi des fondamentaux lit la grille choisie dans «&nbsp;Grille de critères pour le dépistage&nbsp;» (Labo → Observation)&nbsp;; sans grille, il ne montre rien. Quand «&nbsp;Activer l'observation de la structure des résultats d'apprentissage&nbsp;» est cochée, il ne lit que les critères multistructurels de cette grille (un critère sans étiquette compte comme tel, «&nbsp;Aucun&nbsp;» l'écarte)&nbsp;; décochée, il lit tous les critères.</p>
+                            <p>Le suivi des fondamentaux lit la grille choisie dans «&nbsp;Grille de critères pour le dépistage&nbsp;» (Suivi › Dépistage)&nbsp;; sans grille, il ne montre rien. Quand «&nbsp;Activer l'observation de la structure des résultats d'apprentissage&nbsp;» est cochée, il ne lit que les critères multistructurels de cette grille (un critère sans étiquette compte comme tel, «&nbsp;Aucun&nbsp;» l'écarte)&nbsp;; décochée, il lit tous les critères.</p>
 
                             <p>Il suit chacun de ces critères d'un artefact à l'autre, dans la «&nbsp;Fenêtre d'analyse&nbsp;» (3 dernières productions par défaut). L'indice de persistance (IPB) compte les artefacts consécutifs les plus récents où un même critère reste sous le seuil de maîtrise de ton échelle. Si plusieurs critères sont dans ce cas, il retient la série la plus longue. Un artefact qui n'évalue pas le critère ne compte pas et n'interrompt pas la série. La direction compare les deux derniers niveaux de ce critère&nbsp;: ↗ s'il monte, ↘ s'il descend, → s'il ne bouge pas. Quand un même critère reste sous le seuil de maîtrise plusieurs productions de suite, la cible nomme ce critère.</p>
 
@@ -11061,7 +11064,7 @@
                                 <li><strong>«&nbsp;Rapport&nbsp;»</strong>&nbsp;: un rapport dont tu choisis les sections, à copier.</li>
                             </ul>
 
-                            <p>La couleur du badge «&nbsp;Contexte d'apprentissage&nbsp;» suit les trois bornes réglées dans Labo → Observation, que A et C doivent atteindre ensemble. Le rappel «&nbsp;Mobilisation&nbsp;» de la carte RàI paraît dès que A ou C passe sous «&nbsp;Absences rares&nbsp;».</p>
+                            <p>La couleur du badge «&nbsp;Contexte d'apprentissage&nbsp;» suit les trois bornes réglées dans Suivi › Dépistage, que A et C doivent atteindre ensemble. Le rappel «&nbsp;Mobilisation&nbsp;» de la carte RàI paraît dès que A ou C passe sous «&nbsp;Absences rares&nbsp;».</p>
 
                             <p>L'icône «&nbsp;i&nbsp;» d'«&nbsp;Engagement ACP&nbsp;», de «&nbsp;Développement des habiletés&nbsp;» et d'«&nbsp;Accompagnement&nbsp;» explique leurs calculs. Les mots du badge&nbsp;: «&nbsp;Les mots qui décrivent A et C&nbsp;»&nbsp;; ce qui fixe le niveau&nbsp;: «&nbsp;Repérer les patterns de progression&nbsp;».</p>
                         </div>
@@ -11090,7 +11093,7 @@
                             <tbody><!-- rempli par remplirAideSeuilsDeDepart (contexte-qualification.js) : une seule source --></tbody>
                         </table>
 
-                        <p class="u-mt-10">Les bornes de <span data-seuil-depart="excellent"></span>, <span data-seuil-depart="bon"></span> et <span data-seuil-depart="acceptable"></span> sont celles de départ&nbsp;: tu les règles dans <strong>Labo → Observation</strong>. Les mêmes trois bornes colorent A et C dans la liste des étudiant·es, dans les pastilles de «&nbsp;Détails&nbsp;» et dans les barres de l'Aperçu. P se lit dans les seuils de ton échelle, «&nbsp;Seuil minimal de réussite&nbsp;» et «&nbsp;Seuil de maîtrise&nbsp;»&nbsp;; sans ces seuils, seule la note de passage (<span data-seuil-depart="notePassage"></span>) le signale.</p>
+                        <p class="u-mt-10">Les bornes de <span data-seuil-depart="excellent"></span>, <span data-seuil-depart="bon"></span> et <span data-seuil-depart="acceptable"></span> sont celles de départ&nbsp;: tu les règles dans <strong>Suivi › Dépistage</strong>. Les mêmes trois bornes colorent A et C dans la liste des étudiant·es, dans les pastilles de «&nbsp;Détails&nbsp;» et dans les barres de l'Aperçu. P se lit dans les seuils de ton échelle, «&nbsp;Seuil minimal de réussite&nbsp;» et «&nbsp;Seuil de maîtrise&nbsp;»&nbsp;; sans ces seuils, seule la note de passage (<span data-seuil-depart="notePassage"></span>) le signale.</p>
                         <p>Ces paliers ne fixent ni la couleur du badge (voir «&nbsp;Lire le profil d'un·e étudiant·e&nbsp;») ni le niveau RàI (voir «&nbsp;Repérer les patterns de progression&nbsp;»).</p>
                         </div>
                     </div>
@@ -11107,7 +11110,7 @@
                             </h3>
                         </div>
                         <div class="accordeon-contenu">
-                            <p>La RàI est une option&nbsp;: la case «&nbsp;Appliquer une adaptation du modèle de la Réponse à l'intervention&nbsp;» (Labo → Observation), cochée au départ. Elle dépiste des difficultés et classe des niveaux de besoin, pour éclairer et soutenir tes décisions d'intervention et d'accompagnement.</p>
+                            <p>La RàI est une option&nbsp;: la case «&nbsp;Appliquer une adaptation du modèle de la Réponse à l'intervention&nbsp;» (Suivi › Dépistage), cochée au départ. Elle dépiste des difficultés et classe des niveaux de besoin, pour éclairer et soutenir tes décisions d'intervention et d'accompagnement.</p>
 
                             <p>Le niveau situe chaque étudiant·e par rapport à ton seuil minimal de réussite, jamais par rapport aux autres étudiant·es. Ce seuil est le «&nbsp;Seuil minimal de réussite&nbsp;» de l'échelle de tes productions&nbsp;; si ton échelle n'en a pas, c'est la note de passage, 60&nbsp;%.</p>
 
@@ -11123,9 +11126,9 @@
 
                             <p>Ne fixent jamais le niveau&nbsp;: la place de l'étudiant·e dans son groupe, l'inscription aux services adaptés, l'assiduité et la complétion (sauf la présence en classe qu'exige «&nbsp;Non-participation&nbsp;»). Une intervention déjà enregistrée garde le niveau qu'elle avait.</p>
 
-                            <p>La réponse du groupe est facultative et éteinte au départ&nbsp;: tu l'actives avec la case «&nbsp;Afficher la réponse du groupe&nbsp;» (Labo › Observation). Une carte de l'Aperçu compare alors la répartition de ton groupe au repère de la RàI (80&nbsp;% au niveau 1, 15&nbsp;% au niveau 2, 5&nbsp;% au niveau 3). Sous <span data-seuil-reponse-groupe></span> au niveau 1, elle dit que le groupe demande un enseignement universel renforcé, quelle qu'en soit la cause. La part se calcule sur les étudiant·es dont la note du cours s'affiche, plus ceux et celles en «&nbsp;Non-participation&nbsp;»&nbsp;; les autres sont compté·es à part, tant que leur note ne s'affiche pas. Tant qu'aucune note ne s'affiche, la carte attend. Elle n'enlève aucun signal individuel.</p>
+                            <p>La réponse du groupe est facultative et éteinte au départ&nbsp;: tu l'actives avec la case «&nbsp;Afficher la réponse du groupe&nbsp;» (Suivi › Dépistage). Une carte de l'Aperçu compare alors la répartition de ton groupe au repère de la RàI (80&nbsp;% au niveau 1, 15&nbsp;% au niveau 2, 5&nbsp;% au niveau 3). Sous <span data-seuil-reponse-groupe></span> au niveau 1, elle dit que le groupe demande un enseignement universel renforcé, quelle qu'en soit la cause. La part se calcule sur les étudiant·es dont la note du cours s'affiche, plus ceux et celles en «&nbsp;Non-participation&nbsp;»&nbsp;; les autres sont compté·es à part, tant que leur note ne s'affiche pas. Tant qu'aucune note ne s'affiche, la carte attend. Elle n'enlève aucun signal individuel.</p>
 
-                            <p>La théorie est dans le guide RàI&nbsp;: Labo → Observation, bouton «&nbsp;Guide&nbsp;».</p>
+                            <p>La théorie est dans le guide RàI&nbsp;: Suivi › Dépistage, bouton «&nbsp;Guide&nbsp;».</p>
                         </div>
                     </div>
 
@@ -11192,45 +11195,8 @@
                             <p>Quand le service est actif, l'onglet liste ses rencontres&nbsp;: «&nbsp;+ Nouvelle rencontre&nbsp;», les présences et tes observations pour chaque élève, puis le «&nbsp;Bilan de la rencontre&nbsp;». Sur un groupe-cours ordinaire, l'onglet propose plutôt de créer un service ou d'activer celui du trimestre.</p>
                         </div>
                     </div>
-                </div>
-
-                <!-- ===================================
-                     SOUS-SECTION 6 : LABO (#1152, lot 1 : audit de l'Aide du 24 oct. 2026, D11)
-                     =================================== -->
-                <div id="aide-labo" class="sous-section">
-                    <h2 class="titre-page-masque">Labo</h2>
-
-                    <!-- ↻ 23 déc. 2026 (#1237 et le déplacement de Rythme) : six sous-onglets ; « Animation » à la place de « Modélisation »,
-                         dont la phrase est passée dans la carte de l'Animation, plus bas ; « Rythme » est dans l'Aide de l'Évaluation.
-                         Carte: Labo — vue d'ensemble (#1152, lot 2d, 28 oct. 2026 : le Labo en ses sept sous-onglets, dans l'ordre de
-                         config.js ; `modelisation` absorbée, en une phrase (« + Ouvrir » : PDF, JPG, PNG, HEIC ; la palette sans
-                         les codes, modelisation.js:253, 367) ; les Études réduites à ce que leurs notes « i » ne disent pas, sans
-                         lecture causale (« des pistes de réflexion, pas des preuves », aide contextuelle `labo-etudes`). Audit du
-                         24 oct., verdicts finals de `labo` et de `modelisation` ; consigne CONSIGNE-LOT-2026-10-28-aide-lot-2d-labo-codex-reference.md, §2, entrée 1). -->
-                    <div class="carte accordeon border-left-primary" id="accordeon-aide-labo">
-                        <div class="accordeon-header">
-                            <h3 class="carte-titre-bleu">
-                                <span class="accordeon-chevron">▼</span> Labo — Analyser ta démarche pédagogique
-                            </h3>
-                        </div>
-                        <div class="accordeon-contenu">
-                            <p><strong>Navigation :</strong> Labo</p>
-
-                            <p>Le Labo a six sous-onglets.</p>
-
-                            <ul>
-                                <li><strong>«&nbsp;Observation&nbsp;»</strong>&nbsp;: les réglages de SOLO, des données A-C-P et de la RàI, la grille de critères du dépistage et ses paramètres d'analyse (voir «&nbsp;Options configurables : RàI et SOLO&nbsp;» et «&nbsp;Configurer la grille de critères pour le dépistage&nbsp;»).</li>
-                                <li><strong>«&nbsp;Animation&nbsp;»</strong>&nbsp;: quatre outils pour la classe, un à la fois (voir «&nbsp;Questions flash, tirage au sort, équipes et modélisation&nbsp;»).</li>
-                                <li><strong>«&nbsp;Exploration&nbsp;»</strong>&nbsp;: ce que deux ou trois pratiques de notation feraient des mêmes parcours, sur des profils fictifs tirés de ton échelle ou sur ton groupe actif (voir «&nbsp;Les pratiques alternatives de notation (PAN)&nbsp;»).</li>
-                                <li><strong>«&nbsp;Études&nbsp;»</strong>&nbsp;: «&nbsp;Dynamique des corrélations&nbsp;» et «&nbsp;Impact des jetons sur la performance&nbsp;», que leur icône «&nbsp;i&nbsp;» explique. Le premier ne calcule aucune corrélation sous 5 étudiant·es&nbsp;; le second ne paraît que si un·e étudiant·e a utilisé un jeton. Ce sont des pistes de réflexion, pas des preuves.</li>
-                                <li><strong>«&nbsp;Bilan&nbsp;»</strong>&nbsp;: un questionnaire, un parcours et ton auto-réflexion (voir «&nbsp;Bilan réflexif — Recueillir l'expérience vécue&nbsp;»).</li>
-                                <li><strong>«&nbsp;Suivi longitudinal&nbsp;»</strong>&nbsp;: «&nbsp;Inscrire au registre&nbsp;» fige une copie datée du dossier d'un·e étudiant·e, cherché·e dans tous les trimestres, et accueille ensuite ses «&nbsp;Résultats ultérieurs&nbsp;». Le registre voyage dans ton codex, pas dans l'archive d'un groupe-cours.</li>
-                            </ul>
-
-                            <p>«&nbsp;Charger un codex data…&nbsp;», au menu Codex, ouvre un codex data dans le Labo, en lecture seule&nbsp;; le trimestre actif n'est pas touché.</p>
-                        </div>
-                    </div>
-
+                    <!-- 1.288, lot D (23 déc. 2026) : les deux cartes qui suivent viennent de l'Aide du Labo, mot pour mot, avec la page
+                         qu'elles décrivent (« Observation », dans Labo, devenue Suivi › Dépistage, dernier sous-onglet de Suivi dans js/config.js). -->
                     <!-- Carte: Options configurables RàI et SOLO (#1152, lot 2d, 28 oct. 2026 : les deux options avec leur libellé exact
                          et le « active si / désactive si » ; la carte SOLO décrite telle que #542 l'a faite (un bloc par niveau de
                          l'échelle, sous son nom ; plus de forces et défis), sans nommer les niveaux ; l'encadré « Distinction » et la
@@ -11244,7 +11210,7 @@
                             </h3>
                         </div>
                         <div class="accordeon-contenu">
-                            <p><strong>Navigation :</strong> Labo → Observation</p>
+                            <p><strong>Navigation :</strong> Suivi › Dépistage</p>
 
                             <p>Deux options, cochées au départ, que tu décoches si ta pratique n'en a pas l'usage.</p>
 
@@ -11270,7 +11236,7 @@
                             </h3>
                         </div>
                         <div class="accordeon-contenu">
-                            <p><strong>Navigation :</strong> Labo → Observation, carte «&nbsp;Taxonomie SOLO&nbsp;», «&nbsp;Grille de critères pour le dépistage&nbsp;»</p>
+                            <p><strong>Navigation :</strong> Suivi › Dépistage, carte «&nbsp;Taxonomie SOLO&nbsp;», «&nbsp;Grille de critères pour le dépistage&nbsp;»</p>
 
                             <p>Cette grille dit au dépistage quels critères sont des fondations et lesquels comptent le plus. Choisis-la dans le menu&nbsp;: le choix s'écrit dès que tu le changes. Il vaut pour le trimestre ouvert&nbsp;: chaque trimestre a sa grille de dépistage. Une grille se crée dans Conception → Grilles, par «&nbsp;+ Nouvelle grille&nbsp;» puis «&nbsp;Créer la grille&nbsp;» (voir «&nbsp;Créer une grille de critères&nbsp;»). Quand tes critères changent de nom d'une production à l'autre, relie-les au même objectif, sous «&nbsp;Évalue l'objectif&nbsp;» dans chaque grille&nbsp;: le dépistage les suit alors ensemble.</p>
 
@@ -11280,11 +11246,51 @@
                         </div>
                     </div>
 
+                </div>
+
+                <!-- ===================================
+                     SOUS-SECTION 6 : LABO (#1152, lot 1 : audit de l'Aide du 24 oct. 2026, D11)
+                     =================================== -->
+                <div id="aide-labo" class="sous-section">
+                    <h2 class="titre-page-masque">Labo</h2>
+
+                    <!-- ↻ 1.288, lot D (23 déc. 2026) : cinq sous-onglets ; « Observation » est passée dans Suivi sous le nom « Dépistage »,
+                         et ses deux cartes dans l'Aide du Suivi. Phrase du compte et retrait de la ligne : à valider par Grégoire.
+                         ↻ 23 déc. 2026 (#1237 et le déplacement de Rythme) : six sous-onglets ; « Animation » à la place de « Modélisation »,
+                         dont la phrase est passée dans la carte de l'Animation, plus bas ; « Rythme » est dans l'Aide de l'Évaluation.
+                         Carte: Labo — vue d'ensemble (#1152, lot 2d, 28 oct. 2026 : le Labo en ses sept sous-onglets, dans l'ordre de
+                         config.js ; `modelisation` absorbée, en une phrase (« + Ouvrir » : PDF, JPG, PNG, HEIC ; la palette sans
+                         les codes, modelisation.js:253, 367) ; les Études réduites à ce que leurs notes « i » ne disent pas, sans
+                         lecture causale (« des pistes de réflexion, pas des preuves », aide contextuelle `labo-etudes`). Audit du
+                         24 oct., verdicts finals de `labo` et de `modelisation` ; consigne CONSIGNE-LOT-2026-10-28-aide-lot-2d-labo-codex-reference.md, §2, entrée 1). -->
+                    <div class="carte accordeon border-left-primary" id="accordeon-aide-labo">
+                        <div class="accordeon-header">
+                            <h3 class="carte-titre-bleu">
+                                <span class="accordeon-chevron">▼</span> Labo — Analyser ta démarche pédagogique
+                            </h3>
+                        </div>
+                        <div class="accordeon-contenu">
+                            <p><strong>Navigation :</strong> Labo</p>
+
+                            <p>Le Labo a cinq sous-onglets.</p>
+
+                            <ul>
+                                <li><strong>«&nbsp;Animation&nbsp;»</strong>&nbsp;: quatre outils pour la classe, un à la fois (voir «&nbsp;Questions flash, tirage au sort, équipes et modélisation&nbsp;»).</li>
+                                <li><strong>«&nbsp;Exploration&nbsp;»</strong>&nbsp;: ce que deux ou trois pratiques de notation feraient des mêmes parcours, sur des profils fictifs tirés de ton échelle ou sur ton groupe actif (voir «&nbsp;Les pratiques alternatives de notation (PAN)&nbsp;»).</li>
+                                <li><strong>«&nbsp;Études&nbsp;»</strong>&nbsp;: «&nbsp;Dynamique des corrélations&nbsp;» et «&nbsp;Impact des jetons sur la performance&nbsp;», que leur icône «&nbsp;i&nbsp;» explique. Le premier ne calcule aucune corrélation sous 5 étudiant·es&nbsp;; le second ne paraît que si un·e étudiant·e a utilisé un jeton. Ce sont des pistes de réflexion, pas des preuves.</li>
+                                <li><strong>«&nbsp;Bilan&nbsp;»</strong>&nbsp;: un questionnaire, un parcours et ton auto-réflexion (voir «&nbsp;Bilan réflexif — Recueillir l'expérience vécue&nbsp;»).</li>
+                                <li><strong>«&nbsp;Suivi longitudinal&nbsp;»</strong>&nbsp;: «&nbsp;Inscrire au registre&nbsp;» fige une copie datée du dossier d'un·e étudiant·e, cherché·e dans tous les trimestres, et accueille ensuite ses «&nbsp;Résultats ultérieurs&nbsp;». Le registre voyage dans ton codex, pas dans l'archive d'un groupe-cours.</li>
+                            </ul>
+
+                            <p>«&nbsp;Charger un codex data…&nbsp;», au menu Codex, ouvre un codex data dans le Labo, en lecture seule&nbsp;; le trimestre actif n'est pas touché.</p>
+                        </div>
+                    </div>
+
                     <!-- Carte: L'Animation (#1152, lot 2c bis, 28 oct. 2026 : une phrase par outil, « Équipes » compris (#1039) ; les réglages
                          dans « Paramètres du tirage » et les infobulles ; l'écran mesuré au HEAD (index.html, l'Animation). Audit du 24 oct.,
                          verdict final de `tirage-sort`. Le titre : validé par Grégoire le 28 oct. 2026 à 12 h 07 (« on garde »), mot pour mot).
-                         #1237 (23 déc. 2026) : la carte suit la page, de l'Aide du Suivi à celle du Labo, entre « Observation » et
-                         « Exploration » (l'ordre de js/config.js) ; « Modélisation », devenue le quatrième outil, y apporte sa phrase de la
+                         #1237 (23 déc. 2026) : la carte suit la page, de l'Aide du Suivi à celle du Labo, avant
+                         « Exploration » (l'ordre de js/config.js ; « Observation », qui la précédait, a quitté le Labo à la 1.288) ; « Modélisation », devenue le quatrième outil, y apporte sa phrase de la
                          vue d'ensemble du Labo, mot pour mot ; le titre la nomme (validé par Grégoire le 23 déc. 2026, 14 h 16). -->
                     <div class="carte accordeon" id="accordeon-aide-tirage-sort">
                         <div class="accordeon-header">
@@ -11617,7 +11623,7 @@
                             <details class="carte-grise-info">
                                 <summary class="titre-cliquable">Puis-je modifier les seuils des indices A et C ?</summary>
                                 <div class="mt-10-pl-10">
-                                    <p><strong>Oui</strong>, dans <strong>Labo → Observation</strong>. Ses trois bornes décident de tous les signaux de A et de C&nbsp;: les mots du profil, la couleur des chiffres dans la liste des étudiant·es, les pastilles de «&nbsp;Détails&nbsp;», le filtre sur A ou C et les barres de l'Aperçu (voir «&nbsp;Les mots qui décrivent A et C&nbsp;»).</p>
+                                    <p><strong>Oui</strong>, dans <strong>Suivi › Dépistage</strong>. Ses trois bornes décident de tous les signaux de A et de C&nbsp;: les mots du profil, la couleur des chiffres dans la liste des étudiant·es, les pastilles de «&nbsp;Détails&nbsp;», le filtre sur A ou C et les barres de l'Aperçu (voir «&nbsp;Les mots qui décrivent A et C&nbsp;»).</p>
                                     <p class="mt-10">Ces seuils ne fixent pas le niveau RàI. Ils commandent aussi le badge du contexte et la carte «&nbsp;Mobilisation&nbsp;» du profil.</p>
                                 </div>
                             </details>

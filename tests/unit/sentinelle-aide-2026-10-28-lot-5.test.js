@@ -94,7 +94,9 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         expect(lignes).toHaveLength(8);
         const bulles = lignes.filter((l) => !/^- `nav-(labo|suivi-animation)` /.test(l)).map((l) => l.match(/ : « (.*) »$/)[1]);
         expect(bulles).toHaveLength(6);
-        contient('js/accompagnement-contenu-hover.js', 'Analyser ta démarche et animer ta classe : observation, animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.');
+        // ↻ 1.288, lot D (23 déc. 2026) : `nav-labo` perd « observation », la page étant passée dans Suivi sous le nom « Dépistage »
+        // (réécriture soumise à Grégoire au rapport du lot).
+        contient('js/accompagnement-contenu-hover.js', 'Analyser ta démarche et animer ta classe : animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.');
         contient('js/accompagnement-contenu-hover.js', 'Questions flash, tirage au sort, formation d\\\'équipes et modélisation pour l\\\'animation en classe.');
         contient('js/accompagnement-contenu-hover.js', '\'nav-labo-animation\':');
         contient('js/accompagnement-contenu-hover.js', '\'nav-eval-rythme\':');

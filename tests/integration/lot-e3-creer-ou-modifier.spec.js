@@ -438,7 +438,7 @@ test('(C-b) anonymisation : le volet est masqué et rien ne s\'écrit depuis lui
 test('(R-a) seuils mal ordonnés : « Non enregistré – Seuils : … », les champs reviennent, aucun succès', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirDemo(page);
-    await page.evaluate(() => naviguerVers('labo', 'accompagnement'));
+    await page.evaluate(() => naviguerVers('suivi', 'depistage'));
     await attendreRepos(page);
     const avant = await page.evaluate(() => JSON.stringify(db.getSync('seuilsInterpretation', null)));
     const valeurs = await page.evaluate(() => ['v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon'].map(id => document.getElementById(id).value));
@@ -466,7 +466,7 @@ test('(R-b) une préférence changée s\'écrit, le témoin le dit ; aucun bouto
     await changer(page, '#v2-pref-chrono-eval', !avant);
     expect(await page.evaluate(() => obtenirPreference('chronoEvaluation'))).toBe(!avant);
     expect(await temoinSucces(page)).toBe(true);
-    for (const page_ of ['#reglages-preferences', '#labo-accompagnement']) {
+    for (const page_ of ['#reglages-preferences', '#suivi-depistage']) {
         expect(await page.locator(page_ + ' button', { hasText: /^\s*Enregistrer\s*$/ }).count(), page_).toBe(0);
     }
 });

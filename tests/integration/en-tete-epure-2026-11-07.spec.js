@@ -82,7 +82,7 @@ test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la p
     const onglets = await page.locator('#sous-navigation button').allTextContents();
     // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80) : « Rencontres » devient « Orthopédagogie ».
     // ↻ 23 déc. 2026 (#1237) : « Animation » a quitté Suivi pour Labo.
-    expect(onglets).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide']);
+    expect(onglets).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage']);   // ↻ 1.288, lot D : « Dépistage », venue de Labo
     expect(await page.locator('#suivi-groupe h2').first().textContent()).toContain('Suivi du groupe');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
     expect(erreurs).toEqual([]);
@@ -171,7 +171,7 @@ test('iPhone (390) : la liste des sept sections, l\'active marquée ; un choix c
     await expect(page.locator('#entete-section-bouton')).toHaveText('Labo');
     expect(await page.evaluate(() => sectionActive)).toBe('labo');
     expect(await page.locator('#sous-navigation button').allTextContents())
-        .toEqual(['Observation', 'Animation', 'Exploration', 'Études', 'Bilan', 'Suivi longitudinal']);   // ↻ 23 déc. 2026 (#1237) : Animation à la place de Modélisation, Rythme dans Évaluation
+        .toEqual(['Animation', 'Exploration', 'Études', 'Bilan', 'Suivi longitudinal']);   // ↻ 1.288, lot D : « Observation » partie dans Suivi (« Dépistage »)   // ↻ 23 déc. 2026 (#1237) : Animation à la place de Modélisation, Rythme dans Évaluation
 });
 
 test('le menu : cinq lignes dans l\'ordre, Réglages en dernier, puis « Vue simple » sous un filet ; Échap, clic extérieur et choix le ferment ; le focus revient au bouton', async ({ page }) => {

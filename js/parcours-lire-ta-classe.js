@@ -47,8 +47,8 @@
     var REFUS_9_NOV = {
         demo: 'Ce parcours se joue sur ta propre classe : quitte la démonstration pour le commencer.',
         service: 'Ce parcours se joue sur un groupe-cours : choisis-en un dans l\'en-tête pour le commencer.',
-        rai: "Ce parcours passe par l'onglet « Accompagnement » du profil : coche « Appliquer une adaptation du modèle de la Réponse à l'intervention » dans Labo › Observation pour le commencer.",
-        acp: "Ce parcours passe par l'onglet « Engagement ACP » du profil : coche « Activer la collecte des données sur le contexte d'apprentissage et la performance » dans Labo › Observation pour le commencer.",
+        rai: "Ce parcours passe par l'onglet « Accompagnement » du profil : coche « Appliquer une adaptation du modèle de la Réponse à l'intervention » dans Suivi › Dépistage pour le commencer.",
+        acp: "Ce parcours passe par l'onglet « Engagement ACP » du profil : coche « Activer la collecte des données sur le contexte d'apprentissage et la performance » dans Suivi › Dépistage pour le commencer.",
         anonymisation: 'En mode anonymisation, une intervention ne garde ni son titre ni tes observations : reviens au mode normal pour faire ce parcours.',
         // La bulle 2, quand la personne choisie n'a aucune donnée (son Accompagnement n'a pas de « + Nouvelle
         // intervention ») : dit pourquoi le parcours ramène aux noms (validé le 9 nov., inchangé le 22 nov.).
@@ -256,7 +256,7 @@
                     ['n', "Son profil ne nomme aucun défi : l'application ne sait pas encore à quels critères comparer ses résultats."],
                     ['n', "Il lui faut ta grille de dépistage : celle dont les critères reviennent le plus souvent dans tes évaluations."],
                     ['n', "L'application reconnaît un critère à son nom : dans tes autres grilles, elle ne retient que les critères qui portent le même nom qu'un critère de celle-ci."],
-                    ['c', "Touche « Régler les outils d'observation »"]
+                    ['c', "Touche « Régler le dépistage »"]
                 ],
                 puis: {
                     lieuSuite: ": c'est là que tu règles ce que l'application observe pour toi.",
@@ -797,12 +797,12 @@
         },
         {
             avant: async function () {
-                if (!sousSectionVisible('labo-accompagnement')) {
+                if (!sousSectionVisible('suivi-depistage')) {
                     await ouvrirProfil(memoire.da, 'accompagnement');
                     await attendre(carteRai, 2000);
                 }
             },
-            // Deux temps dans la même bulle : le lien de la carte RàI, puis, dans Labo › Observation, le menu.
+            // Deux temps dans la même bulle : le lien de la carte RàI, puis, dans Suivi › Dépistage, le menu.
             zones: function () {
                 var menu = menuGrille();
                 if (menu) return [menu.closest('.groupe-form') || menu];
@@ -937,7 +937,7 @@
         etape(MECANIQUE[4], {
             titre: T_P[4].titre,
             lignesVivantes: true,
-            // Deux formes : la carte RàI (« Régler les outils d'observation ») ; puis, dans Labo › Observation, le menu.
+            // Deux formes : la carte RàI (« Régler le dépistage ») ; puis, dans Suivi › Dépistage, le menu.
             confirme: function () { return menuGrille() ? '' : confirmation(4, T_P[4].confirme)(); },
             lieu: function () { return !!menuGrille(); },
             lieuSuite: function () { return menuGrille() ? T_P[4].puis.lieuSuite : ''; },
@@ -947,7 +947,7 @@
             titre: T_P[5].titre,
             confirme: function () { return memoire.parLaGrille ? T_P[5].apresLaGrille.confirme : confirmation(5, T_P[5].confirme)(); },
             lieu: function () { return memoire.parLaGrille; },
-            // Revenue de Labo › Observation, l'étape dit le lieu et s'ouvre en haut de la page : le bouton que vise la
+            // Revenue de Suivi › Dépistage, l'étape dit le lieu et s'ouvre en haut de la page : le bouton que vise la
             // flèche restait sous l'écran à 1180 × 820 (vers 970 px, mesuré le 11 déc. 2026). `amener` le pose sous l'en-tête.
             amener: true,
             lieuVerbe: function () { return memoire.parLaGrille ? T_P[5].apresLaGrille.lieuVerbe : ''; },
@@ -964,10 +964,10 @@
             lignes: function () { return lignesDe(T_P[8].lignes).concat([{ texte: 'Touche « Terminer »', geste: true }]); } })
     ];
 
-    // L'étape 5, dans Labo › Observation : le menu des grilles, amené une fois dans la vue.
+    // L'étape 5, dans Suivi › Dépistage : le menu des grilles, amené une fois dans la vue.
     var menuAmene = false;
     function menuGrille() {
-        if (!sousSectionVisible('labo-accompagnement')) { menuAmene = false; return null; }
+        if (!sousSectionVisible('suivi-depistage')) { menuAmene = false; return null; }
         var s = document.getElementById('v2-pref-grille-reference');
         return s && M().visible(s) ? s : null;
     }

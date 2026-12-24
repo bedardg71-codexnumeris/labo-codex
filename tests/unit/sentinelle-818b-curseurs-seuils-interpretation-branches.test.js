@@ -11,7 +11,7 @@ const racine = path.resolve(__dirname, '..', '..');
 //
 // CE QUI A ÉTÉ MESURÉ, en allant écrire l'entrée de glossaire que Grégoire
 // venait d'arbitrer. Les curseurs « Fragile / Acceptable / Bon » de
-// Labo > Outils d'observation écrivaient `fragile`, `acceptable` et `bon` À
+// Suivi › Dépistage écrivaient `fragile`, `acceptable` et `bon` À
 // PLAT, à la racine de `seuilsInterpretation`. Les consommateurs —
 // `etudiants.js` (couleur des indices) et `profil-etudiant-helpers.js`
 // (interprétation de A et de C) — lisent la branche `interpretation`.
