@@ -4551,6 +4551,37 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     color: var(--alerte-texte-information);
 }
 
+/* #378 (lot A de la 1.299) : la liste « Ce que le nouveau calendrier change » de Cadre › Trimestre.
+   Le titre d'une production y est un lien dans la phrase : il garde la couleur du texte de l'alerte. */
+.intro-changements-calendrier {
+    margin: 8px 0 0;
+}
+.liste-changements-calendrier {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+.liste-changements-calendrier li {
+    margin-bottom: 4px;
+}
+.lien-production-calendrier {
+    background: none;
+    border: none;
+    padding: 10px 0;
+    margin: -10px 0;
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.lien-production-calendrier:hover {
+    text-decoration-thickness: 2px;
+}
+.lien-production-calendrier:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
 .alerte-succes {
     background: var(--alerte-fond-succes);
     border-color: var(--alerte-bordure-succes);
