@@ -19,6 +19,7 @@ import path from 'node:path';
 import { monter, storeBase, clone, RACINE } from './_helpers/bac-suivi.js';
 import { MODULES } from './_helpers/banc-equivalence-cumulative-2026-12-04.js';
 import { chargerScript } from './_helpers/charger-script.js';
+import { tranche } from './_helpers/tranche.js';
 
 const OBJETS = ['PratiqueManager', 'denotationJugements', 'modalitesEvaluation', 'profilActuelDA', 'etudiantsListeCache', 'PRATIQUE_DEFAUT',
     'SEUILS_PAR_DEFAUT', '__audit', 'ProductionDiagnostique', '_exportResultats'];
@@ -227,7 +228,7 @@ describe('#465 · 3 — le gestionnaire charge une pratique de l\'assistant sans
     });
     it('le gestionnaire ne construit plus d\'instance par `.config` pour la pratique active', () => {
         const source = readFileSync(path.join(RACINE, 'js/pratiques/pratique-manager.js'), 'utf8');
-        const charger = source.slice(source.indexOf('async chargerPratiqueActive'), source.indexOf('async changerPratiqueActive'));
+        const charger = tranche(source, 'async chargerPratiqueActive', 'async changerPratiqueActive');
         expect(charger).toMatch(/resoudrePratiqueActive/);
         expect(charger).not.toMatch(/new PratiqueConfigurable/);
     });
@@ -248,7 +249,7 @@ describe('#465 · 4 — échelle introuvable : rien n\'est inventé à sa place 
     });
     it('le registre ne porte plus aucune table de niveaux de remplacement', () => {
         const registre = readFileSync(path.join(RACINE, 'js/pratiques/pratique-registre.js'), 'utf8');
-        const corps = registre.slice(registre.indexOf('function construireConfigComplete'), registre.indexOf('// DÉTECTION DE LA PRATIQUE ACTIVE'));
+        const corps = tranche(registre, 'function construireConfigComplete', '// DÉTECTION DE LA PRATIQUE ACTIVE');
         expect(corps).not.toMatch(/valeurCalcul\s*:\s*\d/);
     });
 });
