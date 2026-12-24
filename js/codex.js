@@ -2712,6 +2712,10 @@ function _direLesDossiers(analyse) {
     if (a.deuxEpisodesOuverts > 0) lignes.push(a.deuxEpisodesOuverts > 1
         ? a.deuxEpisodesOuverts + ' dossiers d\'aide ont deux épisodes en cours : ferme, dans chacun, celui qui ne sert plus.'
         : '1 dossier d\'aide a deux épisodes en cours : ferme celui qui ne sert plus.');
+    // 23 déc. 2026 : une destruction l'emporte (X2, validé le 24 déc. 2026). Dit seulement quand un dossier encore présent ici part.
+    if (a.dossiersDetruits > 0) lignes.push(a.dossiersDetruits > 1
+        ? a.dossiersDetruits + ' dossiers d\'aide ont été détruits dans l\'autre codex : ils le seront ici aussi.'
+        : '1 dossier d\'aide a été détruit dans l\'autre codex : il le sera ici aussi.');
     return lignes;
 }
 

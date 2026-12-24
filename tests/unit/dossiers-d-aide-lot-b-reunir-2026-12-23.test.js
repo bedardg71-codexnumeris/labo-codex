@@ -207,7 +207,7 @@ describe('F5 · piège 2 : le même élève sous deux dossiers', () => {
         const b = await depart();
         const ici = monter(a.stock);
         const f = ici.DS.fusionner(a.stock, b.stock);
-        expect(f.aDire).toEqual({ dossiersReunis: 1, deuxDossiers: 0, deuxEpisodesOuverts: 1 });
+        expect(f.aDire).toEqual({ dossiersReunis: 1, deuxDossiers: 0, deuxEpisodesOuverts: 1, dossiersDetruits: 0 });
         const dossier = dossierDe(f.valeur, a.dossier.id);
         expect(dossier.episodes.length).toBe(2);
         expect(toutesLesSeances(dossier).map(s => s.id).sort()).toEqual([a.s.id, b.s.id].sort());

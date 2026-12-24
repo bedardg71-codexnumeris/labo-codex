@@ -129,6 +129,16 @@
         faitSeanceEpisode: 'Séance inscrite. Un épisode de service s\'est ouvert aujourd\'hui.',     // T122
         faitFermer: 'Épisode fermé. Il reste au dossier, sous « Épisodes fermés ».',                 // T123
         faitRouvrir: 'Épisode rouvert.',                                                             // T124
+        // Détruire un dossier (23 déc. 2026). D1 à D8 : VALIDÉS par Grégoire le 24 déc. 2026, 6 h 43 (Toronto).
+        titreDetruire: 'Détruire ce dossier',                                                        // D1
+        aideDetruire: 'Tous les épisodes de ce dossier sont fermés. Le détruire efface pour de bon ses séances, ses observations, ses interventions et ses relevés.',   // D2
+        boutonDetruire: 'Détruire ce dossier',                                                       // D3
+        detruireTitre: (nom) => `Détruire le dossier de ${nom} ?`,                                   // D4
+        detruireCompte: (p) => `Ce dossier compte ${p.seances} séance${p.seances > 1 ? 's' : ''}, ${p.observations} observation${p.observations > 1 ? 's' : ''} et ${p.releves} relevé${p.releves > 1 ? 's' : ''}. Tout sera effacé de Luciole, sans retour.`,   // D5
+        detruireVieuxCodex: 'Un codex enregistré avant aujourd\'hui contient encore ce dossier. Si tu le réunis à celui-ci, le dossier reste détruit. Si tu l\'ouvres à sa place, le dossier revient.',   // D6
+        detruireSaisie: 'Pour confirmer, écris « détruire ».',                                       // D7
+        detruireRefusSaisie: 'Écris « détruire » pour confirmer.',                                   // D7
+        faitDetruire: 'Dossier détruit.',                                                            // D8
         faitOuvrirEpisode: 'Épisode ouvert.',                                                        // T125
         episodeVide: 'Rien d\'inscrit dans cet épisode pour l\'instant.',                            // T126
         titreSeances: 'Séances',                                                                     // T127
@@ -1031,7 +1041,16 @@
             ${_blocEpisodeHTML(lu, range, _formulaireDuDossierHTML(range, lu))}
             <section class="ortho-bloc" aria-labelledby="ortho-t-processus"><h3 id="ortho-t-processus" class="ortho-sous-titre">${esc(M().titreProcessus)}</h3>${_processusHTML(lu)}</section>
             ${_estCentreAide() ? '' : _relevesHTML(range, d.id)}
-            ${_episodesFermesHTML(lu, range)}`;
+            ${_episodesFermesHTML(lu, range)}
+            ${_detruireHTML(range, d.id)}`;
+    }
+
+    /** Détruire un dossier (23 déc. 2026) : offert seulement quand aucun épisode n'est en cours, et hors d'un formulaire. */
+    function _detruireHTML(range, dossierId) {
+        if (_formulaire || DS().motifsRefusDestruction(range, dossierId, _calage()).length) return '';
+        return `<section class="ortho-bloc" id="ortho-detruire-dossier" aria-labelledby="ortho-t-detruire"><h3 id="ortho-t-detruire" class="ortho-sous-titre">${esc(M().titreDetruire)}</h3>
+            <p class="ortho-intro">${esc(M().aideDetruire)}</p>
+            <div class="ortho-gestes"><button type="button" class="btn btn-supprimer" id="ortho-btn-detruire-dossier" data-action="VueOrthopedagogie.detruireDossier">${esc(M().boutonDetruire)}</button></div></section>`;
     }
 
     /* ---------- Lot F (14 déc. 2026) : le bilan individuel, à copier-coller ---------- */
@@ -1650,6 +1669,34 @@
 
     function ouvrirNouvelEpisode() { _ouvrirDate('ouvrirEpisode'); }
 
+    /** Le mot à écrire pour confirmer une destruction : « détruire », sans égard aux majuscules ni à l'accent. */
+    function _saisieDeDestruction(valeur) {
+        return String(valeur == null ? '' : valeur).trim().toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '') === 'detruire';
+    }
+
+    /** Détruire un dossier (23 déc. 2026) : la confirmation forte (un mot à écrire), puis le geste. SANS RETOUR. */
+    async function detruireDossier() {
+        const range = DS().lireService(_coursId());
+        const dossier = range ? range.dossiers.find(d => d.id === _dossierId) : null;
+        if (!dossier || !window.uiDialogues) return;
+        const refus = DS().motifsRefusDestruction(range, dossier.id, _calage());
+        if (refus.length) { _direRefus({ motif: refus[0] }); rendre(); return; }
+        const rang = range.dossiers.findIndex(x => x.id === dossier.id) + 1;
+        const saisie = await window.uiDialogues.demanderSaisie({
+            titre: M().detruireTitre(nomDuDossier(dossier, rang)),
+            message: M().detruireCompte(DS().ceQueLaDestructionEmporte(range, dossier.id)) + '\n\n' + M().detruireVieuxCodex + '\n\n' + M().detruireSaisie,
+            preformate: true, variante: 'danger', texteConfirmer: M().boutonDetruire,
+            valider: (v) => (_saisieDeDestruction(v) ? '' : M().detruireRefusSaisie)
+        });
+        if (saisie === null) return;
+        const r = await DS().detruireDossier(_coursId(), dossier.id, _calage());
+        if (!r.ok) { _direRefus(r); _focus = 'ortho-t-dossier'; rendre(); return; }
+        _ecran = 'dossiers'; _dossierId = null; _formulaire = null; _annulation = null;
+        _dire('succes', M().faitDetruire);
+        _focus = 'ortho-titre';
+        rendre();
+    }
+
     async function ouvrirEpisode() {
         if (!_formulaire || _formulaire.type !== 'ouvrirEpisode') return;
         _formulaire.date = _valeur('ortho-date-unique');
@@ -2059,7 +2106,7 @@
         afficherDans, quitter, rendre, horsDeLaVue,
         aller, semaine, agenda, mois, jourDuMois, relire, ouvrirDossier, observer, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
         fermerFormulaire, demanderAnnulation, garder, confirmerAnnulation,
-        ouvrirFermer, fermerEpisode, rouvrirEpisode, ouvrirNouvelEpisode, ouvrirEpisode,
+        ouvrirFermer, fermerEpisode, rouvrirEpisode, ouvrirNouvelEpisode, ouvrirEpisode, detruireDossier,
         ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,
         ouvrirProcessus, enregistrerProcessus, ajouterNiveau, retirerNiveau, enregistrerEchelle,
         ouvrirNom, enregistrerNom,
