@@ -7,6 +7,22 @@
 
 ---
 
+## 23 DÉC. 2026, 20 H 05 (Claude Code, nuage) : **1.287.0 SUR `main` ET EN LIGNE (DEMANDES 214 À 222)** — verdict WebKit complet du Mac VERT sur `8f95f0335`
+
+Mandat : `plans de travail/MANDAT-2026-12-23-assemblage-1.287.0.md` (Grégoire, 23 déc., 14 h 57, carte : « Oui, si tout est vert »). **`assemblage/1.287.0-2026-12-23` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-23-assemblage-1.287.0.md`. ⚠ Des lots des versions 1.288 à 1.295 sont codés en brouillon, hors de `main`.
+
+- **Contenu** : le Stylo (214, 215, 217 : #1375, #1376, #1377) ; la note après une reprise retirée (216 : #1064) ; les rencontres d'un service au calendrier (218 : #1084, 7.92) ; un critère relié à un objectif et le bilan d'une intervention (219, 221 : #1259, #1261) ; Animation et Modélisation dans Labo, Rythme dans Évaluation (220 : #1237, #1378) ; la phrase du minimum (222 : #1367) ; relecture du BACKLOG du 23 déc.
+- **Trouvé à l'assemblage, corrigé (#1380)** : dans la Modélisation, la zone d'annotation était sous le document, pas dessus ; en ligne ainsi avant la 1.287.
+- **Bancs** : Vitest 15 393 / 15 393. Verdict : 2 423 essais, 2 374 verts, 27 au second essai, 22 rouges tous à la base, 0 neuf, 72 sautés. Aucune délégation.
+- **Banc changé de sens** : `solo-suit-le-reglage-1117` attendait « Rigueur » et « Plausibilité » ; le tableau de bord nomme l'objectif qu'elles évaluent (#1259).
+- **En ligne** : Netlify `6b2c6fcd5b7b7f3ca84b05f7`, production, `commit_ref` `7332e194c`, version 1.287.0 (build 1223-1457). Fichiers servis non comparés (hôte fermé à la session).
+- **Demandes 215, 216, 217 et 221** : empilées, GitHub les dit fermées sans fusion ; leurs sommets sont bien dans `main`.
+- **Méthode** : deux redémarrages du Mac ; jouer le verdict TOUT DE SUITE après un redémarrage, le balayage court mange la mémoire (17 points, surtout `je-regarde-lire-ta-classe`). 8b lent sur le Mac (648 s) : dans le nuage, mêmes durées que la 1.286.0, banc par banc.
+- **Inscrit** : #1379 (le mois des séances, lot D de la 1.290).
+- **Reste** : essais à la main de Grégoire (Pencil dans Annoter sur l'iPad ; ouvrir un document dans la Modélisation et écrire dessus, dans Safari ; le calendrier d'un service). Aucun banc WebKit n'ouvre de fichier rangé en base dans la Modélisation.
+
+---
+
 ## 23 DÉC. 2026, 12 H 26 (Claude Code, nuage) : **1.286.0 SUR `main` ET EN LIGNE (DEMANDES 212 ET 213)** — verdict WebKit complet du Mac VERT sur `cc817c996`
 
 Mandat : `plans de travail/MANDAT-2026-12-23-assemblage-1.286.0.md` (Grégoire, 23 déc., 7 h 44, carte : « Oui, si tout est vert »). **Aucun travail en avance : `assemblage/1.286.0-2026-12-23` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-23-assemblage-1.286.0.md`.
