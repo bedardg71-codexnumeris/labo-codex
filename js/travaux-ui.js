@@ -2910,7 +2910,7 @@
         const queue = travauxImport.obtenirFileDAttente();
         if (!queue[index]) return;
         if (!queue[index].estImage) {
-            alert('Les PDF ne n\u00e9cessitent pas de pr\u00e9paration.');
+            notifications.warning('Les PDF ne n\u00e9cessitent pas de pr\u00e9paration.');
             return;
         }
 
@@ -3962,7 +3962,7 @@
         const queue = travauxImport.obtenirFileDAttente();
 
         if (queue.length === 0) {
-            alert('Aucun fichier à importer.');
+            notifications.info('Aucun fichier à importer.');
             return;
         }
 
@@ -3993,7 +3993,8 @@
         // Rafraichir l'affichage
         afficherImport();
 
-        alert(`Import terminé : ${resultat.importes} ${window.pluriel(resultat.importes, 'fichier', 'fichiers')} ${window.pluriel(resultat.importes, 'importé', 'importés')}, ${resultat.erreurs} ${window.pluriel(resultat.erreurs, 'erreur', 'erreurs')}`);
+        // #678 : vert sans erreur, orange (qui reste jusqu'à « OK ») dès qu'un fichier a échoué.
+        notifications[resultat.erreurs > 0 ? 'warning' : 'succes'](`Import terminé : ${resultat.importes} ${window.pluriel(resultat.importes, 'fichier', 'fichiers')} ${window.pluriel(resultat.importes, 'importé', 'importés')}, ${resultat.erreurs} ${window.pluriel(resultat.erreurs, 'erreur', 'erreurs')}`);
     }
 
     /**
@@ -4340,7 +4341,7 @@
     async function lancerExportLea() {
         const productionId = document.getElementById('travaux-archivage-lea-production')?.value;
         if (!productionId) {
-            alert('Veuillez sélectionner une production.');
+            notifications.warning('Sélectionne une production.');
             return;
         }
         const da = document.getElementById('travaux-archivage-lea-etudiant')?.value || null;
@@ -4652,14 +4653,14 @@
     function ouvrirPreparation() {
         const queue = travauxImport.obtenirFileDAttente();
         if (queue.length === 0) {
-            alert('Aucun fichier en attente');
+            notifications.info('Aucun fichier en attente');
             return;
         }
 
         // Filtrer seulement les images (pas les PDF)
         const images = queue.filter(f => f.estImage);
         if (images.length === 0) {
-            alert('Aucune image à préparer (les PDF ne nécessitent pas de préparation)');
+            notifications.warning('Aucune image à préparer (les PDF ne nécessitent pas de préparation)');
             return;
         }
 
@@ -5862,7 +5863,7 @@
         if (mode === 'evaluer') {
             const fichier = travauxVisionneuse.getFichierActuel();
             if (!fichier || !fichier.etudiantDA) {
-                alert('Ce fichier n\'est pas associé à un étudiant.');
+                notifications.warning('Ce fichier n\'est pas associé à un étudiant.');
                 return;
             }
             _setModeCourant('evaluer');
@@ -6456,7 +6457,7 @@
         const nouveauProdId = selectProd ? selectProd.value : '';
 
         if (!nouveauDA && !nouveauProdId) {
-            alert('Veuillez sélectionner un·e étudiant·e ou une production.');
+            notifications.warning('Sélectionne un·e étudiant·e ou une production.');
             return;
         }
 
@@ -7181,8 +7182,8 @@
             let blob = null;
             try { blob = await travauxStockage.recupererBlob(id); } catch (e) { blob = null; }
             if (blob) continue;
-            if (RC && RC.estAuxArchives(id)) { alert(RC.MOTS.copie.refusGeste); return true; }
-            if (motIntrouvable) { alert(motIntrouvable); return true; }
+            if (RC && RC.estAuxArchives(id)) { notifications.warning(RC.MOTS.copie.refusGeste); return true; }
+            if (motIntrouvable) { notifications.warning(motIntrouvable); return true; }
         }
         return false;
     }
@@ -7199,7 +7200,7 @@
         const estPDF = fichier.typeMIME === 'application/pdf';
         const estImage = fichier.typeMIME && fichier.typeMIME.startsWith('image/');
         if (!estPDF && !estImage) {
-            alert('L\'éditeur de pages accepte les fichiers PDF et images.');
+            notifications.warning('L\'éditeur de pages accepte les fichiers PDF et images.');
             return;
         }
 
@@ -7616,7 +7617,7 @@
             notifications.succes(message);
         } catch (err) {
             console.error('[Editeur Pages] Erreur sauvegarde:', err);
-            alert('Erreur lors de l\'enregistrement : ' + err.message);
+            notifications.erreur('Erreur lors de l\'enregistrement : ' + err.message);
         }
     }
 
@@ -7724,7 +7725,7 @@
         });
 
         if (fichiersDispo.length === 0) {
-            alert('Aucun document disponible pour la fusion.\n(Les documents évalués sont exclus.)');
+            notifications.warning('Aucun document disponible pour la fusion.', 'Les documents évalués sont exclus.');
             return;
         }
 
@@ -7917,7 +7918,7 @@
             notifications.succes(idsSelectionnes.length + ' document(s) ajouté(s) à la fusion');
         } catch (err) {
             console.error('[Fusion Editeur] Erreur chargement:', err);
-            alert('Erreur lors du chargement des documents : ' + err.message);
+            notifications.erreur('Erreur lors du chargement des documents : ' + err.message);
             renderEditeurPages();
         }
     }
@@ -7974,7 +7975,7 @@
         // Verifier que tous sont du meme etudiant
         const das = new Set(fichiers.map(function(f) { return f.etudiantDA; }));
         if (das.size !== 1) {
-            alert('Les fichiers doivent appartenir au même étudiant pour être fusionnés.');
+            notifications.warning('Les fichiers doivent appartenir au même étudiant pour être fusionnés.');
             return;
         }
 
@@ -8099,7 +8100,7 @@
             });
 
         if (groupesCibles.length === 0) {
-            alert('Aucun autre groupe-cours disponible pour le transfert.');
+            notifications.warning('Aucun autre groupe-cours disponible pour le transfert.');
             return;
         }
 
