@@ -133,3 +133,72 @@ Le script `tests/mesures/poids-jpeg-1286.mjs` (branche `essai/poids-jpeg-1286`, 
 ## État laissé sur le Mac
 
 Arbres `../labo-codex-1.290.0` (jugé, sur `6c1c0e4fc`, propre) et `../labo-codex-1.290.0-rapport`. État des 40 demi-morceaux dans `~/Library/Caches/labo-codex-verdict/pw-morceaux`. Mémoire libre 84 % à 11 h 27, Mac non redémarré depuis 8 h 19.
+
+---
+
+# Second passage, 14 h 50 : verdict complet sur le sommet corrigé — JETON VERT
+
+Écrit le 24 déc. 2026, 14 h 50 (Toronto). Mandat, section « Reprise, 24 déc. ». Les deux sections plus haut décrivent le premier passage sur `6c1c0e4fc` (arrêt, puis reconnaissance) ; celle-ci est le verdict.
+
+## Résultat
+
+**Jeton : code 0, sur `e741af7e47b33c51ce42e47d344c34c9784e97b3`.** 2 455 essais en 20 morceaux joués par demies : **2 406 verts, 27 au second essai, 22 rouges (22 connus de la base), 80 sautés. Aucun rouge neuf.** Aucun essai non joué. Quatre essais de la base sont verts cette fois (« réparées », plus bas).
+
+`origin/main` = `9ab049341`. Rien n'est poussé sur `main`, aucune demande de fusion n'est touchée, aucun `--force`, aucun `--no-verify`. La garde de mémoire n'a jamais été forcée. Aucun commit sur la branche entre le sommet jugé et le jeton ; seul ce rapport la change après. Aucun cas de délégation (règle 18) : aucun rouge hors base, aucune retouche de banc, aucune mesure sur `main`.
+
+## Déroulement
+
+1. **11 h 30** : sommet `e741af7e4` conforme au lancement, ancêtre vérifié. État des 40 demi-morceaux de `6c1c0e4fc` mis de côté (`pw-morceaux-1.290.0-6c1c0e4fc`), aucun réemployé. Branche locale de `../labo-codex-1.290.0` avancée par `git merge --ff-only`, sans refus. `tests/package-lock.json` inchangé : pas de `npm ci`. Mac non redémarré depuis 8 h 19 ; mémoire libre 82 %.
+2. **Banc `1286-apercu-dit-ce-qui-est-garde` seul, 11 h 31** : 2 verts au premier essai, 13 s.
+3. **Vitest entier, 11 h 32** : **15 629 verts** (1 142 fichiers), 52 s.
+4. **Verdict, de 11 h 33 à 14 h 43**, un demi-morceau par appel, sous `caffeinate -i`. Mémoire libre : 83 % au départ, un creux à 74 % entre 1a et 8b (compresseur de 1,0 à 2,5 Go), remontée d'elle-même à 80 % pendant 9a, puis 80-81 % jusqu'au jeton. Jamais sous la garde.
+5. **Deux coupures du chien de garde (8 min), sans rapport, rejouées par la commande directe** : 19b (figé dans `parcours-4-recevoir-et-rendre-2026-11-09` ; rejeu 567 s, deux verts au second essai dans ce banc) et 20b (figé dans `parcours-5-monter-ton-cours-2026-11-09` ; rejeu 686 s, un vert au second essai dans ce banc). Mémoire inchangée aux deux coupures. 17b joué d'emblée par la commande directe (392 s).
+6. **Écart à la règle du premier plan, à dire** : le rejeu de 20b a dépassé les dix minutes de l'outil de la session, qui l'a passé en arrière-plan. Rien d'autre n'a été lancé avant sa fin ; aucun autre passage n'a tourné en même temps.
+
+Durées : 1a 230 s · 1b 97 s (code 1) · 2a 237 s · 2b 380 s (code 1) · 3a 274 s · 3b 123 s · 4a 241 s (code 1) · 4b 267 s · 5a 191 s · 5b 270 s (code 1) · 6a 262 s · 6b 205 s (code 1) · 7a 211 s · 7b 103 s · 8a 200 s · 8b 169 s (code 1) · 9a 383 s (code 1) · 9b 212 s (code 1) · 10a 142 s · 10b 177 s · 11a 319 s (code 1) · 11b 276 s · 12a 115 s · 12b 377 s · 13a 372 s (code 1) · 13b 227 s · 14a 298 s · 14b 113 s · 15a 272 s (code 1) · 15b 259 s · 16a 194 s (code 1) · 16b 291 s · 17a 127 s · 17b 392 s · 18a 175 s · 18b 203 s · 19a 292 s · 19b 567 s (après une coupure) · 20a 278 s (code 1) · 20b 686 s (après une coupure).
+
+## Points d'attention du mandat
+
+(a) **Notes, niveaux, dépistage : aucun rouge.** Deux verts au second essai touchent le tableau de notation (`tableau-de-notation-1`, titre de colonne non tronqué ; `tableau-notation-note-chiffree-2026-12-20`, en-tête avec un long groupe) : mesures de mise en page, déjà au second essai sur la 1.288.0, la 1.289.0 et au premier passage.
+
+(b) Bancs neufs : `dossiers-d-aide-1-290` 2 verts au premier essai ; `dossiers-d-aide-1-290-reunir` 2 verts au premier essai ; `1286-apercu-dit-ce-qui-est-garde` **2 verts au premier essai** (rouge au premier passage, corrigé par `171c9a841`).
+
+(c) Bancs voisins, tous verts au premier essai : `ortho-deux-types-de-codes` 3, `ortho-lot-1-dossier-seance-niveau` 3, `ortho-lot-2-episodes-interventions` 5, `ortho-lot-3-navigation-et-menu` 2, `ortho-lot-4-codes-sur-copie` 4, `ortho-menu-vue-orthopedagogie` 4, `ortho-observer-dans-les-services` 2, `ortho-parcours-ouvrir-ton-service` 5, `centre-d-aide-bilan-collectif` 2, `centre-d-aide-complet` 2, `centre-d-aide-lots-a-c-d` 2, `centre-d-aide-parcours` 1, `anonymisation-vue-ortho-bascule` 1, `rencontres-au-calendrier-1084` 2, `codex-1182-fusion-copie-par-copie` 1, `codex-1183-palette-des-tampons` 2, `codex-1186-fenetre-de-fusion` 2, `editeur-pages-definition-2026-11-15` 9.
+
+(d) `presences-lot-d-enregistrement` : 12 verts au premier essai, 1 au second (ligne 126), non remesuré.
+
+(e) `je-regarde-commentaires-2026-11-22` (B) : rouge aux deux formats, à la base.
+
+(f) Aucun rouge hors base : rien à rejouer sur `main`.
+
+## Rouges (22, tous jugés connus)
+
+- `aide-lot-2c-bis-1152` › la recherche trouve le profil, le report et le recalcul des captures dans le Suivi
+- `base-lisible-avant-les-modules-2026-12-22` › aucun module ne lit ni n'écrit la base avant db-ready
+- `parcours-8-commentaires-2026-11-09` › 820 px : aucun avis ne couvre la bulle
+- `palette-evaluation-compacte` › la bulle : toucher un nom ouvre sa description
+- `grilles-sous-criteres-condense` › iPad › sous-critères · créer le premier, nommer, recharger, réordonner, retirer (inscrit aux intermittents de la base, rouge deux fois cette fois ; vert au second essai au premier passage)
+- `lot-a-anonymisation-enregistre` › R5 présences par sous-groupe
+- `nous-faisons-recevoir-2026-11-19` › voie des fichiers, 1180 × 820 et 820 × 1180
+- `groupe-nomme-son-cours-872b` › #872 B · deux cours portent « 00001 »
+- `je-regarde-commentaires-2026-11-22` › B, 1180 × 820 et 820 × 1180
+- `accueil-epure-2026-11-07` › pied de page
+- `perspective-coins-2026-11-17` › A2
+- `je-regarde-lire-ta-classe-2026-11-22` › B, deux formats
+- `pied-de-page-et-assistance-2026-11-10` › vue étendue, 820 px et 390 px, sombre et clair (quatre essais)
+- `je-regarde-recevoir-2026-11-17` › B, deux formats
+- `profil-942-lecon-manquee` › Engagement, en anonymisation
+
+`pratique-restee-en-denotation-2026-12-04`, rouge au premier passage, est vert au premier essai cette fois.
+
+## Verts au second essai (27)
+
+`accueil-epure-2026-11-07` › « Régler ma pratique » · `carte-aide-materiel-2026-11-13` › I4 · 820 × 1180 · `copie-demo-bibliotheque-31-oct` › le parcours · `critere-algorithmique-palette` › iPad paysage · `deux-temps-modeles-2026-11-13` › « Le refaire avec ma classe » · `entree-demo-2026-11-30` (quatre essais) · `evaluation-lot-2026-11-27` › Exporter pour Léa · `evaluer-868-avec-ou-sans-copie` · `hors-ligne-lot-1-codex-plus-recent` › par la case de Réglages › Données · `import-pratiques-inter-trimestre-briqueC` › Brique C pas 5 · `je-regarde-cibles-2026-11-23` › A · 1180 × 820 · `palette-evaluation-un-defilement-1214` › le geste · `palette-retroaction-compacte` › décocher « Contexte » · `parcours-4-recevoir-et-rendre-2026-11-09` (deux essais) · `parcours-5-monter-ton-cours-2026-11-09` › capture 25 · `parcours-fleches-2026-11-10` › sous le zoom au pincement · `planif-memos-canevas` › sorties · `presences-lot-d-enregistrement` › (b)(a) · `tableau-de-notation-1` › un titre de colonne ne se tronque jamais · `tableau-notation-note-chiffree-2026-12-20` › l'en-tête avec un long groupe · `temoin-enregistrement-lot-b` › placement 768 px, sombre · `texte-troue-reperes-enonces` › « Aucune annotation » en création · `vue-simple` › un geste commun.
+
+## Essais de la base verts cette fois (4, « réparées »)
+
+`carte-aide-materiel-2026-11-13` › I1 · 1180 × 820 ; `demo-deja-ouverte-troisieme-groupe-2026-11-23` › 1180 × 900 et 820 × 1180 ; `nous-faisons-evaluer-2026-11-20` › 1180 × 820 · « Partir d'un modèle ».
+
+## État laissé sur le Mac
+
+Arbre jugé `../labo-codex-1.290.0` sur `e741af7e4`, propre, jeton dans `scripts/.verdict-playwright.json` (copie : `~/Library/Caches/labo-codex-verdict/assemblage-1.290.0/jeton-e741af7e4.json`). Arbre du rapport `../labo-codex-1.290.0-rapport`. Les deux se retirent après la mise en ligne (`git worktree remove`, jamais `--force`). Mémoire libre 80 % à 14 h 44.
