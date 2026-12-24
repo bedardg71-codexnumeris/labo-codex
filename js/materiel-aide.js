@@ -30,6 +30,11 @@
  *     l'interrupteur (c'est l'état qu'elle voyait) ; `grilleCreee` seul, ou rien → éteint. Un `grilleCreee` resté dans
  *     la clé n'est plus lu ; il part au prochain geste de la personne. Rien n'est écrit pour réparer.
  *   · VUE SIMPLE : sa navigation ne mène pas à cette page ; rien n'y est ajouté (ni interrupteur, ni carte).
+ *   · UN GESTE À LA FOIS (#1281, 1.288 ; essai novice du 14 nov. 2026, lot 4 f) : dans l'étiquetage, les trois pas
+ *     généraux se lisent une fois, jusqu'au premier geste, puis attendent derrière « Comment étiqueter ? » ; la carte ne
+ *     garde que la consigne du moment. L'exercice sur l'exemple mène dans un ordre fixe sur sa première section
+ *     (`materielDissection.aide()`, `sorte: 'ordre'`), puis dit « La première section est faite » (`lignes`). Sur la
+ *     grille de la personne, aucun ordre imposé : l'aide suit le premier manque, comme avant.
  *
  * Les mots : ceux de l'accueil et de l'étiquetage sont ceux de la page, mot pour mot (les trois cartes de l'accueil ;
  * `materielDissection.consignes()`). PROPOSÉS le 13 nov. 2026, lus par l'enseignant·e, corrigeables : le titre de la
@@ -137,38 +142,53 @@
     // deux lignes qui la nommaient sont parties avec elle.
     var GESTE_EXEMPLE_COMPLET_PAGE = "Regarde chaque étiquette, puis la grille lue en dessous ; touche ensuite « Quitter l'exemple ».";
     var GESTE_EXEMPLE_FAIT_PAGE = "L'exemple est étiqueté : touche « Quitter l'exemple ».";
-    // ÉCRIT le 14 nov. 2026 (à valider par Grégoire) : ce que dit la carte quand la grille de l'exemple se lit déjà,
-    // mais que des parties restent sans étiquette.
-    function gesteIlReste(n) {
-        return n > 1 ? 'Il reste ' + n + ' parties sans étiquette : pose une étiquette sur chacune.'
-            : 'Il reste une partie sans étiquette : pose-lui une étiquette.';
-    }
-
-    /** Les parties de la grille ouverte qui n'ont pas encore d'étiquette (0 quand rien n'est ouvert). */
-    function partiesSansEtiquette() {
-        var d = dissection(), R = d && typeof d.comprise === 'function' ? d.comprise() : null;
-        return R && R.sansEtiquette > 0 ? R.sansEtiquette : 0;
-    }
 
     /**
      * La ligne du geste : dans l'étiquetage, elle suit le premier manque (`materielDissection.aide()`) ; l'exemple
      * complet, sa ligne ; à l'accueil, la sienne.
      *
      * ⚠ « L'exemple est étiqueté » NE S'AFFICHE JAMAIS TANT QUE DES PARTIES RESTENT SANS ÉTIQUETTE (vécu par Grégoire
-     * le 14 nov. 2026 : après UN critère, UN descripteur et UNE valeur de points, la carte le disait déjà). L'aide
-     * rend « prêt » dès que l'application sait lire une grille ; l'exercice, lui, n'est fait que tout étiqueté.
+     * le 14 nov. 2026 : après UN critère, UN descripteur et UNE valeur de points, la carte le disait déjà).
+     * #1281 (1.288) : l'exercice sur l'exemple a son aide à lui (`aideDeLExercice`, js/materiel-dissection.js) : un pas
+     * de l'ordre fixe tant que la première section n'est pas faite, puis le message de la section faite (des lignes,
+     * `lignes()` : la ligne du geste se tait) tant qu'une partie reste sans étiquette. L'aide ordinaire, et son « prêt »,
+     * ne reviennent que tout étiqueté. « Il reste N parties sans étiquette » (14 nov.) n'a plus de cas : retiré.
      */
     function geste() {
         var a = aideOuverte();
         if (a) {
-            if (exempleOuvert() && (a.sorte === 'pret' || a.sorte === 'pretCodes')) {
-                var reste = partiesSansEtiquette();
-                return reste ? gesteIlReste(reste) : GESTE_EXEMPLE_FAIT_PAGE;
-            }
+            if (exempleOuvert() && (a.sorte === 'pret' || a.sorte === 'pretCodes')) return GESTE_EXEMPLE_FAIT_PAGE;
             return a.phrase;
         }
         if (exempleOuvert() === 'complet') return GESTE_EXEMPLE_COMPLET_PAGE;
         return GESTE_ACCUEIL;
+    }
+
+    /**
+     * #1281 : « La première section est faite » (mots validés par Grégoire le 14 nov. 2026, `TEXTES_EXERCICE`). Le seul
+     * moment où la carte porte des lignes : deux constats, puis les deux suites possibles.
+     */
+    function lignes() {
+        var a = aideOuverte(), L = window.materielDissectionLecture;
+        if (!a || a.sorte !== 'sectionFaite' || !L) return [];
+        var t = L.TEXTES_EXERCICE.sectionFaite;
+        return [
+            { texte: t.titre, note: true },
+            { texte: t.note, note: true },
+            { texte: t.continuer, geste: true },
+            { texte: t.suite, geste: true }
+        ];
+    }
+
+    /**
+     * #1281 : « Comment étiqueter ? ». Les trois pas généraux se lisent une fois, jusqu'au premier geste ; ensuite la
+     * carte ne garde que la consigne du moment, et ce bouton les rend (ou les replie). Sans objet à l'accueil, devant
+     * l'exemple complet, et tant que les pas sont encore à l'écran sans avoir été repliés.
+     */
+    function boutons() {
+        var d = dissection(), L = window.materielDissectionLecture;
+        if (!L || !d || !dissectionOuverte() || exempleOuvert() === 'complet' || !d.etatCourant().pasLus) return [];
+        return [{ libelle: L.TEXTES_EXERCICE.commentEtiqueter, action: function () { dissection().montrerLesPas(); planifier(); } }];
     }
 
     // Les trois cartes de l'accueil, mot pour mot celles de la page (validées par Grégoire le 18 oct. 2026).
@@ -180,7 +200,7 @@
 
     /**
      * Le complément de la carte : ce que la page disait de faire, selon l'écran. À l'accueil, ses trois cartes ; dans
-     * l'étiquetage, ses trois étapes ; un outil en main, sa phrase ; l'exemple complet, rien (ses étiquettes sont posées :
+     * l'étiquetage, ses trois étapes, jusqu'au premier geste (#1281) ; un outil en main, sa phrase ; l'exemple complet, rien (ses étiquettes sont posées :
      * sa ligne du geste dit quoi regarder).
      */
     function complement() {
@@ -189,6 +209,8 @@
             if (!c) return null;
             if (c.outil) return [{ texte: c.outil }];
             if (exempleOuvert() === 'complet') return null;
+            // #1281 : une seule consigne à la fois. Les trois pas, lus une fois, attendent derrière « Comment étiqueter ? ».
+            if (c.replie) return null;
             return c.etapes.map(function (t) { return { texte: t }; });
         }
         return accueilVisible() ? ETAPES_ACCUEIL : null;
@@ -211,6 +233,10 @@
             titre: TITRE,
             texte: '',
             get geste() { return geste(); },
+            // #1281 : les lignes de « La première section est faite » et le bouton « Comment étiqueter ? » suivent l'écran.
+            lignesVivantes: true,
+            lignes: lignes,
+            get boutons() { return boutons(); },
             complement: complement,
             zones: zones,
             fleches: fleches,
@@ -337,6 +363,8 @@
         contour: contour,
         geste: geste,
         complement: complement,
+        lignes: lignes,
+        boutons: boutons,
         // L'interrupteur.
         basculer: basculer,
         regler: planifier,

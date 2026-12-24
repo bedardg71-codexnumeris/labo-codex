@@ -245,15 +245,17 @@ for (const [L, H] of TAILLES) {
         await expect(page.locator('#materiel-accueil')).toBeVisible();
         await boutonExemple(page, 'exercice').click();
         await expect.poll(() => page.evaluate(() => Object.keys(window.materielDissection.etatCourant().liens).length)).toBe(0);
-        await gesteEst(page, 'Ta grille n’a pas encore de nom : prends « Titre », puis touche son nom dans ta grille.');
+        // #1281 (1.288) : l'exercice sur l'exemple mène dans un ordre fixe (titre, section, critère…), plus par le
+        // premier manque ; l'aide qui suit les manques se juge plus bas, sur la grille collée.
+        await gesteEst(page, 'Prends « Titre », puis touche « Journal de lecture ».');
         await contourSur(page, etiquette('titre'));
         await flecheVers(page, etiquette('titre'), 'exercice, le nom');
         await bulleNeCouvrePas(page, etiquette('titre'), 'exercice, le nom');
         await capture(page, DOSSIER, `p4-exercice-nom-${cap}`);
         await poser(page, 'titre', ['Journal de lecture']);
-        await gesteEst(page, 'Il manque ce que vaut chaque réponse : prends « Points », puis touche les points d’une réponse (ou « Niveau », pour le nom d’un niveau).');
-        await flecheVers(page, etiquette('points'), 'exercice, les points');
-        await contourSur(page, etiquette('points'));
+        await gesteEst(page, 'Prends « Section », puis touche « SECTION A : COMPRÉHENSION ».');
+        await flecheVers(page, etiquette('section'), 'exercice, la section');
+        await contourSur(page, etiquette('section'));
 
         // L'exemple n'a rien écrit : ni brouillon, ni grille.
         expect(await lireDonnees(page)).toEqual(avant);

@@ -1599,6 +1599,70 @@
     };
 
     /**
+     * #1281 (essai novice du 14 nov. 2026, lot 4 f ; codé pour la 1.288) : l'exercice sur l'exemple mène dans un ORDRE
+     * FIXE, une étiquette à la fois, sur la PREMIÈRE SECTION ENTIÈRE : le titre de la grille, la section, ses critères,
+     * leurs éléments observables, les niveaux de performance, les descripteurs, les points, puis le total.
+     */
+    D.ORDRE_EXERCICE = ['titre', 'section', 'critere', 'souscritere', 'niveau', 'descripteur', 'points', 'total'];
+
+    /**
+     * Où en est l'exercice, d'après les étiquettes posées. Les parties attendues sont celles de `exempleLiens`, bornées
+     * à la première section (la rangée du titre, sans sa description ; la première rangée de section et ses critères ;
+     * la rangée du total). Un pas est fait quand chacune de ses parties porte SON étiquette ; une partie mal étiquetée
+     * reste à faire, et le geste demandé la corrige. Un type absent de la section n'a pas de pas : il est sauté.
+     * Fonction pure.
+     * @param {object} doc - un document de `exempleDoc`
+     * @param {Object<string, string>} liens - les étiquettes posées
+     * @returns {{pas: Array<{type: string, ids: string[], restants: string[]}>, prochain: ?{type: string, morceau: string, restants: number}, faits: string[], sectionFaite: boolean}}
+     */
+    D.exercice = function (doc, liens) {
+        var vide = { pas: [], prochain: null, faits: [], sectionFaite: false };
+        if (!doc || doc.mode !== 'table') return vide;
+        liens = liens || {};
+        var attendus = D.exempleLiens(doc), der = doc.rows.length - 1, sections = 0, parType = {};
+        doc.rows.forEach(function (row, r) {
+            if (/^SECTION /.test(propre(row[0].lines[0].t))) sections++;
+            var dedans = r === 0 || r === der || sections === 1;
+            if (!dedans) return;
+            row.forEach(function (cell) {
+                cell.lines.forEach(function (L) {
+                    var t = attendus[L.id];
+                    (parType[t] = parType[t] || []).push(L.id);
+                });
+            });
+        });
+        var pas = D.ORDRE_EXERCICE.filter(function (t) { return parType[t]; }).map(function (t) {
+            return { type: t, ids: parType[t], restants: parType[t].filter(function (id) { return liens[id] !== t; }) };
+        });
+        if (!pas.length) return vide;
+        var suivant = pas.filter(function (p) { return p.restants.length; })[0] || null;
+        return {
+            pas: pas,
+            prochain: suivant ? { type: suivant.type, morceau: suivant.restants[0], restants: suivant.restants.length } : null,
+            // Les étiquettes à griser dans la légende : celles des pas faits, tant que la section n'est pas finie.
+            faits: suivant ? pas.filter(function (p) { return !p.restants.length; }).map(function (p) { return p.type; }) : [],
+            sectionFaite: !suivant
+        };
+    };
+
+    /**
+     * Les mots de l'exercice (#1281). `sectionFaite` : VALIDÉ par Grégoire le 14 nov. 2026 (consigne de l'essai novice,
+     * lot 4 f), mot pour mot. `pas`, `encore`, `commentEtiqueter` : PROPOSÉS le 23 déc. 2026, à valider.
+     */
+    D.TEXTES_EXERCICE = {
+        pas: function (nom, m) { return 'Prends « ' + nom + ' », puis touche ' + g(m) + '.'; },
+        encore: function (n) { return ' Il en reste ' + n + ' dans cette section.'; },
+        sectionFaite: {
+            titre: 'La première section est faite',
+            note: 'L’application ne devine rien : sur ta propre grille, chaque partie recevra son étiquette de ta main.',
+            continuer: 'Continue avec la seconde section, si tu veux t’exercer encore',
+            suite: 'Ou touche « Voir la suite de l’exemple » : elle est déjà préparée'
+        },
+        boutonSuite: 'Voir la suite de l’exemple',
+        commentEtiqueter: 'Comment étiqueter ?'
+    };
+
+    /**
      * « Essayer avec un exemple » : une grille fictive (aucun texte réel), sans étiquette. Deux
      * sections, quatre critères, quatre niveaux nommés, des points par niveau, un total sur 30.
      * Validé G. 18 oct. ; ses critères disent « L’étudiant·e » (décision de ce jour-là).
