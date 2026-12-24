@@ -382,6 +382,7 @@ class PratiquePanSpecifications {
                     // Lot N4 (#713) : sans palier, la cause — la même que lisent les autres écrans.
                     : (this.expliquerNoteNonConstructible(da) || 'aucun palier atteint'),
                 noteFinale: noteFinale,
+                palier: palierAtteint ? labelPalier(palierAtteint) : null,   // #333 (23 déc. 2026) : lu par le bilan d'une page
                 plafonnement: null               // les spécifications ne plafonnent pas
             }
         };
