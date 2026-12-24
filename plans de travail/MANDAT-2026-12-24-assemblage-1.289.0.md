@@ -40,3 +40,13 @@ Mise en ligne : PAS encore approuvée. Nouvelles et mots de la PR 259 : PAS enco
 - iPad, Pencil : dans Labo › Animation › Modélisation, ouvrir un document, écrire, poser un tampon et un code, changer le fond.
 - Une échelle corrigée sur une vraie classe : lire la liste avant de cocher quoi que ce soit.
 
+## Balayage large, WebKit Linux sur GitHub (24 déc., indice, pas un verdict)
+
+Passage 51518918997 sur 179dcf118 : 2 444 essais, 2 376 verts, 19 au second essai, 49 rouges, comparés au passage 51517704189 de `main` (1.288.0 : 2 434 essais, 48 rouges). Cinq rouges absents de la liste de `main`, départagés AVANT le verdict ; aucun n'est propre à la 1.289.0 :
+
+- `parcours-4-recevoir-et-rendre`, voie sans fichier (1180 px) : deux échecs sur GitHub à la ligne 366 (menu de niveau « not visible ») ; le passage de `main` a le MÊME échec, à la même ligne, sauvé par son second essai. Rejoué dans le nuage : 5 verts sur 6 sur la branche, 2 sur 3 sur `main`, les rouges tombant dans la mise en place du banc.
+- `parcours-5-monter-ton-cours`, « les sept étapes » : 1 rouge sur 2 des deux côtés, même contour absent.
+- `tampons-observation-lot-1-regler` (deux essais) : 3 rouges sur 3 chacun, des deux côtés, délai de 30 s dépassé sous Linux.
+- `codex-de-depart`, « Monter ton cours » : rouge des deux côtés (le rappel de copie de secours couvre le bouton ; déjà mesuré pour la 1.288.0).
+
+Joués à part dans le nuage (WebKit Linux) : les onze bancs neufs ou changés par les lots, 53 essais verts.
