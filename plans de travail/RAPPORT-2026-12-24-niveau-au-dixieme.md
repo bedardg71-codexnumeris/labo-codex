@@ -23,6 +23,23 @@ niveau réussi devant une note de 59,5 à 59,9, un échec au dixième (#1076).
   rétroaction suivent, pour que la démo affiche ce que le moteur calcule (#1335).
 - Commentaires accordés dans js/echelles.js.
 
+## Ajout du 24 déc. : la « Distribution » du Suivi
+
+Accord de Grégoire, 24 déc. 2026, 6 h 50 (« D'accord pour la règle »), dans le fil « Assembler la version 1.288.0 » :
+sa ligne « Distribution » de la performance comptait 23 personnes sur 25.
+
+- `niveauQuiRecoit` (js/echelles.js) applique la même règle : le plus haut niveau dont le plancher est atteint par le
+  pourcentage lu au dixième. Avant, le pourcentage brut devait tomber entre `min` et `max` : sur des bornes entières,
+  une performance de 74,6 n'était comptée nulle part.
+- Un seul appelant, mesuré par grep : `calculerDistributionPerformance` (js/tableau-bord-apercu.js), qui compte les
+  personnes par niveau pour l'affichage. Aucune note, aucun indice, aucune écriture ne le lit : aucune note ne bouge.
+- `niveauAuDessusDuPlusHautSeuil`, qui n'a plus d'appelant, est retirée.
+- Banc neuf (niveau-sans-seuils, R.i) : sur des bornes entières, de 0 à 100 par centième, personne n'est laissé hors
+  de la répartition.
+- INFÉRENCE, non vérifiée : que ce trou soit la cause des deux personnes manquantes chez Grégoire. Ses données ne sont
+  pas lues ici. Autre cause possible du même écart : une performance sous le plus bas plancher de l'échelle, que la
+  répartition ne compte toujours pas.
+
 ## Mesure sur la démo (données fictives)
 
 Outil jetable (non versionné) : l'ancienne fonction, extraite de `main`, et la nouvelle, jouées côte à côte.
@@ -74,9 +91,6 @@ critères jusqu'à ce qu'on la rouvre et l'enregistre. Rien n'est réécrit d'of
 
 ## Trouvailles inscrites, hors lot
 
-- `niveauQuiRecoit` (js/echelles.js), la répartition du Suivi, compare encore le pourcentage brut aux deux bornes :
-  une moyenne de 59,995 sur des bornes en « ,99 » n'est comptée nulle part, et 59,95 à 59,99 y reste sous 60. Troisième
-  lecteur de la même question, non aligné ici.
 - Reprise ciblée plafonnée (`plafondNoteCiblee`) : la note est ramenée au `max` du niveau plafond. Sur des bornes en
   « ,99 », 74,99 s'affiche 75,0 et se lit M alors que le plafond est D. Vrai avant ce lot (l'arrondi à l'entier
   donnait aussi M), inchangé.

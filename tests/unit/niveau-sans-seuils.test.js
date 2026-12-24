@@ -19,7 +19,7 @@ const lire = (f) => readFileSync(path.join(racineProjet, f), 'utf8');
 // La lecture commune, extraite du VRAI fichier (aucune copie de la règle ici).
 const sourceEchelles = lire('js/echelles.js');
 const lecture = new Function(tranche(sourceEchelles, 'function _seuilLu(v) {', 'function valeurNumeriqueDuNiveau(niveau) {')
-    + '\nreturn { niveauADesSeuils, niveauQuiRecoit, niveauAuDessusDuPlusHautSeuil };')();
+    + '\nreturn { niveauADesSeuils, niveauQuiRecoit };')();
 
 // L'échelle née en vue simple (formes mesurées), plus le niveau ajouté : une valeur, aucun seuil.
 const NIVEAUX = [
@@ -60,18 +60,28 @@ describe('niveau sans seuils · R — le niveau qui reçoit un pourcentage', () 
 
     it('R.c les notes ordinaires vont où elles allaient, quel que soit l\'ordre des niveaux', () => {
         const melange = [NIVEAUX[5], NIVEAUX[3], NIVEAUX[0], NIVEAUX[4], NIVEAUX[1], NIVEAUX[2]];
-        expect([0, 39.99, 40, 70, 75, 84.99, 85, 100].map(p => code(lecture.niveauQuiRecoit(melange, p))))
-            .toEqual(['PS', 'PS', 'I', 'D', 'M', 'M', 'E', 'E']);
+        // ↻ 24 déc. 2026 : lu au dixième, comme la note s'affiche. 39,94 reste « PS » ; 39,95 s'affiche 40,0 et se range « I ».
+        expect([0, 39.94, 39.95, 40, 70, 75, 84.94, 84.95, 85, 100].map(p => code(lecture.niveauQuiRecoit(melange, p))))
+            .toEqual(['PS', 'PS', 'I', 'I', 'D', 'M', 'M', 'E', 'E', 'E']);
     });
 
     it('R.d le niveau sans seuils ne reçoit jamais personne', () => {
         for (let p = -10; p <= 200; p += 0.5) expect(code(lecture.niveauQuiRecoit(NIVEAUX, p))).not.toBe('X');
     });
 
-    it('R.e ce qui ne change pas : un seul seuil se lit comme avant (0 et 100), un trou entre deux plages ne range pas', () => {
+    it('R.e un seul seuil se lit comme avant (0 et 100) ; ↻ 24 déc. 2026 : un trou entre deux plages range au niveau du bas (avant : nulle part)', () => {
         const partiels = [{ code: 'B', max: 54 }, { code: 'H', min: 55 }];
         expect([0, 54, 55, 100, 110].map(p => code(lecture.niveauQuiRecoit(partiels, p)))).toEqual(['B', 'B', 'H', 'H', 'H']);
-        expect(lecture.niveauQuiRecoit([{ code: 'B', min: 0, max: 50 }, { code: 'H', min: 60, max: 100 }], 55)).toBeNull();
+        expect(code(lecture.niveauQuiRecoit([{ code: 'B', min: 0, max: 50 }, { code: 'H', min: 60, max: 100 }], 55))).toBe('B');
+    });
+
+    it('R.i LA DISTRIBUTION COMPTE TOUT LE GROUPE sur des bornes entières : 74,6 va au niveau du bas, 59,6 aussi (avant : comptés nulle part) — accord de Grégoire, 24 déc. 2026', () => {
+        const entieres = [{ code: 'I', min: 0, max: 59 }, { code: 'D', min: 60, max: 74 }, { code: 'M', min: 75, max: 89 }, { code: 'E', min: 90, max: 100 }];
+        expect([59.6, 74.6, 89.5, 74.94, 74.95, 75].map(p => code(lecture.niveauQuiRecoit(entieres, p)))).toEqual(['I', 'D', 'M', 'D', 'M', 'M']);
+        // De 0 à 100 par centième, personne n'est laissé hors de la répartition.
+        for (let c = 0; c <= 10000; c++) expect(lecture.niveauQuiRecoit(entieres, c / 100), String(c / 100)).not.toBeNull();
+        // Sous le plus bas plancher, personne ne reçoit.
+        expect(lecture.niveauQuiRecoit([{ code: 'B', min: 40, max: 59 }, { code: 'H', min: 60, max: 100 }], 30)).toBeNull();
     });
 
     it('R.g deux plages qui se touchent, données dans le désordre : le plus haut des deux reçoit la note commune', () => {
@@ -119,11 +129,11 @@ describe('niveau sans seuils · A — le niveau atteint du profil et des interve
         for (let p = 0; p <= 200; p += 2.5) expect(situer(p, NIVEAUX)).not.toBe('X');
     });
 
-    it('A.d la règle « au-dessus du plus haut seuil » est écrite UNE fois, pour la répartition — ↻ 24 déc. 2026 : le profil ne l\'appelle plus, le plus haut plancher atteint range déjà 110 au plus haut niveau (A.a, A.b)', () => {
-        expect(sourceEchelles.split('niveauAuDessusDuPlusHautSeuil(aSeuils, pourcentage)').length - 1).toBe(1);
+    it('A.d ↻ 24 déc. 2026 : la règle « au-dessus du plus haut seuil » n\'est plus écrite à part ; le plus haut plancher atteint range déjà 110 au plus haut niveau, à la répartition comme au profil (R.b, R.h, A.a, A.b)', () => {
         const helpers = lire('js/profil-etudiant-helpers.js');
-        expect(tranche(helpers, 'function situerPourcentageDansEchelle(', '\n}\n')).not.toContain('niveauAuDessusDuPlusHautSeuil');
-        expect((sourceEchelles + helpers).split('.bornes.max === plafond').length - 1).toBe(1);
+        const sansCommentaires = (sourceEchelles + helpers).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+        expect(sansCommentaires).not.toContain('niveauAuDessusDuPlusHautSeuil');
+        expect(sansCommentaires).not.toContain('plafond');
     });
 });
 

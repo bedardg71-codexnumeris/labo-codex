@@ -2661,41 +2661,34 @@ function _bornesDuNiveau(niveau) {
 }
 
 /**
- * Le niveau qui REÇOIT un pourcentage, pour une répartition : celui dont la plage le contient (le plus haut, si deux
- * plages se touchent) ; au-dessus du plus haut seuil (une note de 110), le plus haut niveau à seuils — SUPPOSÉ : une
- * note qui dépasse l'échelle se range avec les meilleures, plutôt que nulle part. Un niveau sans seuils ne reçoit
- * personne.
+ * Le niveau qui REÇOIT un pourcentage, pour une répartition : LE PLUS HAUT NIVEAU DONT LE PLANCHER (`min`) EST ATTEINT
+ * par le pourcentage lu AU DIXIÈME. C'est la règle de `niveauDuPourcentage` (evaluation-calcul.js) et de
+ * `situerPourcentageDansEchelle` (profil-etudiant-helpers.js), étendue ici le 24 déc. 2026 (accord de Grégoire, 6 h 50 :
+ * « D'accord pour la règle »). Avant, le pourcentage brut devait tomber ENTRE `min` et `max` : sur des bornes entières
+ * (« 60-74 / 75-89 »), une performance de 74,6 n'était comptée nulle part, et la ligne « Distribution » du Suivi
+ * comptait moins de personnes que le groupe.
+ *   · Le `max` ne ferme plus rien : un trou entre deux plages range au niveau du bas ; une note de 110 va au plus haut
+ *     niveau (décision du 9 nov. 2026, tenue ici sans règle à part : `niveauAuDessusDuPlusHautSeuil` est retirée).
+ *   · Deux niveaux au même plancher : celui dont la plage monte le plus haut.
+ *   · Sous le plus bas plancher (une échelle qui commence à 40, devant 12), ou un nombre négatif : personne ne reçoit.
+ *   · Un niveau sans seuils ne reçoit personne. Un niveau qui n'a que son `max` se lit toujours « plancher 0 ».
+ * Même expression que `arrondirNoteAuDixieme` (note-pourcentage.js) : le millionième retire le bruit flottant.
  * @param {Array} niveaux - les niveaux d'une échelle, dans n'importe quel ordre
  * @param {number} pourcentage - de 0 à 100, ou davantage
- * @returns {Object|null} le niveau, ou null (aucun niveau à seuils, ou un pourcentage qu'aucune plage ne contient)
+ * @returns {Object|null} le niveau, ou null (aucun niveau à seuils, ou aucun plancher atteint)
  */
 function niveauQuiRecoit(niveaux, pourcentage) {
     if (typeof pourcentage !== 'number' || isNaN(pourcentage)) return null;
-    const aSeuils = (niveaux || []).filter(niveauADesSeuils)
-        .map(n => ({ niveau: n, bornes: _bornesDuNiveau(n) }))
-        .sort((a, b) => a.bornes.min - b.bornes.min);
-    for (let i = aSeuils.length - 1; i >= 0; i--) {
-        if (pourcentage >= aSeuils[i].bornes.min && pourcentage <= aSeuils[i].bornes.max) return aSeuils[i].niveau;
-    }
-    return niveauAuDessusDuPlusHautSeuil(aSeuils, pourcentage);
-}
-
-/**
- * LA règle (Grégoire, 9 nov. 2026, 23 h) : une note AU-DESSUS du plus haut seuil d'une échelle se range dans le plus
- * haut niveau, y compris quand ce dernier seuil est sous 100. Lue par la répartition du Suivi (`niveauQuiRecoit`).
- * Le niveau atteint du profil et des interventions (`situerPourcentageDansEchelle`, profil-etudiant-helpers.js) ne
- * passe plus par ici depuis le 24 déc. 2026 : il lit le plus haut plancher atteint, ce qui range déjà une note de
- * 110 au plus haut niveau.
- * @param {Array<{niveau: Object, bornes: {min: number, max: number}}>} candidats - les niveaux à seuils, bornes lues
- * @param {number} pourcentage
- * @returns {Object|null} le niveau qui porte le plus haut `max` (à égalité, celui qui commence le plus haut), ou null
- *   quand le pourcentage ne dépasse pas ce seuil
- */
-function niveauAuDessusDuPlusHautSeuil(candidats, pourcentage) {
-    const liste = candidats || [];
-    const plafond = liste.reduce((m, x) => Math.max(m, x.bornes.max), -Infinity);
-    if (liste.length === 0 || !(pourcentage > plafond)) return null;
-    return liste.filter(x => x.bornes.max === plafond).sort((a, b) => a.bornes.min - b.bornes.min).pop().niveau;
+    const auDixieme = Math.round(Math.round(pourcentage * 10 * 1e6) / 1e6) / 10;
+    let recoit = null;
+    (niveaux || []).filter(niveauADesSeuils).forEach(n => {
+        const bornes = _bornesDuNiveau(n);
+        if (auDixieme < bornes.min) return;
+        if (!recoit || bornes.min > recoit.bornes.min || (bornes.min === recoit.bornes.min && bornes.max > recoit.bornes.max)) {
+            recoit = { niveau: n, bornes: bornes };
+        }
+    });
+    return recoit ? recoit.niveau : null;
 }
 
 /**
@@ -3934,7 +3927,6 @@ window.refusChampNiveau = refusChampNiveau;                                 // #
 window.valeurNumeriqueDuNiveau = valeurNumeriqueDuNiveau;                   // #525 — LA règle, pour tous les lecteurs
 window.niveauADesSeuils = niveauADesSeuils;                                 // lot « niveau sans seuils » (10 nov. 2026)
 window.niveauQuiRecoit = niveauQuiRecoit;                                   // lot « niveau sans seuils » (10 nov. 2026)
-window.niveauAuDessusDuPlusHautSeuil = niveauAuDessusDuPlusHautSeuil;       // lot « niveau sans seuils » — LA règle au-dessus du plus haut seuil
 window.optionsNiveauSOLOEchelle = optionsNiveauSOLOEchelle;                 // #542 lot 2 — UN seul producteur pour les deux éditeurs
 window.ligneNiveauEchelleHtml = ligneNiveauEchelleHtml;                   // #1117 — la ligne de l'échelle enregistrée, éprouvée par sa sentinelle
 window.NIVEAUX_SOLO_ECHELLE = NIVEAUX_SOLO_ECHELLE;                         // #542 lot 2 — les cinq niveaux canoniques
