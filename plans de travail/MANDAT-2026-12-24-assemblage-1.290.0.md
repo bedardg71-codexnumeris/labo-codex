@@ -34,7 +34,7 @@ Ajouté à l'assemblage : le banc `dossiers-d-aide-1-290-reunir` (le lot B à l'
 
 Mise en ligne : OUI, si le verdict est vert. Grégoire, 24 déc. 2026, 6 h 56 (Toronto) : « J’approuve d’avance les mises en ligne jusqu’à 1.299 quand safari est vert ». Un rouge inexpliqué arrête tout.
 
-Suppositions et textes des quatre lots validés par Grégoire le 23 déc. (18 h 03 et 18 h 06). Nouvelles : proposées, à valider.
+Suppositions et textes des quatre lots validés par Grégoire le 23 déc. (18 h 03 et 18 h 06). Nouvelles validées par Grégoire le 24 déc., 7 h 40.
 
 ## Vu à l'assemblage, code d'avant, pas corrigé
 

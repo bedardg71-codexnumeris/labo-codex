@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.290 (24 déc. 2026 : demandes n° 229, 235, 236 et 237, réunies à l'assemblage du 24 déc., Toronto)
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.290.0 », PAS encore validés par Grégoire.
+            // Titre et lignes proposés par le fil « Assembler la version 1.290.0 », validés par Grégoire le 24 déc. 2026 à 7 h 40 (Toronto).
             version: '1.290',
             couleur: 'vert',
             titre: 'Corriger et réunir les dossiers d’aide',
