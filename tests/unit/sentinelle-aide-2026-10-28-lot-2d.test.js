@@ -400,7 +400,7 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(t).not.toMatch(/Double licence|AGPL|LICENSE|Approche systémique|codexnumeris\.org\/apropos/);
         expect(entree('ressources').querySelectorAll('.text-09-lh16-pl20-indent > p')).toHaveLength(18);   // 14 + les quatre textes officiels (Grégoire, 24 déc. 2026)
         const liens = [...entree('ressources').querySelectorAll('a[target="_blank"]')];
-        expect(liens.length).toBe(4);
+        expect(liens.length).toBe(9);   // 4 + les cinq liens officiels du 24 déc. 2026
         expect(liens.filter((a) => a.getAttribute('rel') !== 'noopener noreferrer')).toEqual([]);
         // Le renvoi aux licences suit la carte.
         expect(net(doc.getElementById('aide-renvoi-a-propos').textContent)).toContain('Réglages › À propos');
