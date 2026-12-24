@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.288 (23 déc. 2026 : demandes n° 223, 224, 225, 226, 233 et 238, réunies à l'assemblage du 23 déc., Toronto)
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.288.0 », à valider par Grégoire.
+            // Titre et lignes proposés par le fil « Assembler la version 1.288.0 », validés par Grégoire le 23 déc. 2026 à 20 h 31 (Toronto).
             version: '1.288',
             couleur: 'vert',
             titre: 'Des premiers pas plus simples',

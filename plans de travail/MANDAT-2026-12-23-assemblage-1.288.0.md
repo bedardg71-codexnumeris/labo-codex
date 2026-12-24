@@ -34,7 +34,9 @@ Seul conflit : deux jetons `?v=` d'index.html. Ne refais ni la réunion ni la re
 
 ## Lancement
 
-Mise en ligne : PAS approuvée à l'écriture de ce mandat ; question posée à Grégoire le 23 déc. (Toronto), avec les Nouvelles.
+Mise en ligne : OUI, si le verdict est vert. 23 déc. 2026, 20 h 22 (Toronto), Grégoire, carte du fil d'assemblage : « Oui, si tout est vert ». Un rouge inexpliqué arrête tout.
+
+Nouvelles validées par Grégoire le 23 déc., 20 h 31.
 
 ## Restent hors du verdict (gestes de Grégoire)
 
