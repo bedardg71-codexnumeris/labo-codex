@@ -389,6 +389,18 @@ describe('#1118 · A2 et A5 — l\'onglet Accompagnement reste ; les mots sans S
 });
 
 /*
- * JOURNAL DES BREAK-TESTS (23 déc. 2026) — chaque banc étoilé a été vu ROUGE avant d'être cru.
- * Voir le rapport du lot : plans de travail/RAPPORT-2026-12-23-solo-rai-eteints-lot-A.md.
+ * JOURNAL DES BREAK-TESTS (23 déc. 2026) : onze sabotages, chacun vu ROUGE puis retiré.
+ *  1. `DEFAUTS.activerRai` remis à true.
+ *  2. La garde « clé déjà présente » retirée de `garderAllumeCeQuiLEtait`.
+ *  3. Le drapeau `migrationPrefs_1118_defauts_eteints` ignoré.
+ *  4. `enrichirPrefsV3DepuisTrimestres` remis sur `DEFAUTS` : les DEUX comparaisons ensemble
+ *     (une seule remise ne rougit rien, l'autre couvre le cas).
+ *  5. La lecture « allumée dans la démo » retirée.
+ *  6. `VERSION_DES_DEFAUTS_ETEINTS` reculée : un codex ancien n'est plus reconnu.
+ *  7. `_raiEtSoloRestentCeuxDIci` court-circuitée à la fusion.
+ *  8. `sauvegarderPreferencesV2` qui réécrit RàI et SOLO quel que soit le champ touché.
+ *  9. « Ne plus proposer » qui n'écrit plus la préférence.
+ * 10. Un mot changé dans le texte validé d'une invitation.
+ * 11. La règle « aucune invitation sur un service » retirée.
+ * Rapport du lot : plans de travail/RAPPORT-2026-12-23-solo-rai-eteints-lot-A.md.
  */
