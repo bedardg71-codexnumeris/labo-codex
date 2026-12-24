@@ -7909,8 +7909,10 @@
                                     <span>Total : <span id="nb-total">0</span></span>
                                     <span>Assiduité aujourd'hui : <span id="assiduite-aujourdhui">0&nbsp;%</span></span>
                                     <span id="actions-presences-bar" class="u-flex-gap-8 u-align-center" style="margin-left: auto; flex-wrap: wrap; justify-content: flex-end">
-                                        <button class="btn btn-principal btn-compact" data-action="ouvrirModaleRapportPresences">Rapport</button>
+                                        <!-- #1083 (6.119, 1.300) : l'état de la séance passe DEVANT « Rapport », qui se retrouve juste à
+                                             gauche de « Confirmer la séance » (il s'intercalait entre les deux quand la séance n'est pas saisie). -->
                                         <span id="etat-seance-presences" class="u-hide u-texte-petit" style="white-space: nowrap"></span>
+                                        <button class="btn btn-principal btn-compact" data-action="ouvrirModaleRapportPresences">Rapport</button>
                                         <button class="btn btn-confirmer btn-compact u-hide" data-action="confirmerSeancePresences">Confirmer la séance</button>
                                         <!-- « Verrouiller la saisie » (21 oct. 2026, demande de Grégoire) : un seul bouton, comme « Verrouiller
                                              l'évaluation ». Il remplace « Fermer » et la case ; son libellé suit le verrou (saisie-presences.js,

@@ -189,6 +189,7 @@ test('(a) une note tapée puis rechargement dans la seconde et demie ; puis par 
 // 21 oct. 2026 : « Fermer » vidait l'écriture en attente avant d'aller à la liste. Il est parti ; on revient par le
 // sous-onglet « Liste ». MESURÉ ce jour-là : au clic, la note n'est pas encore en base ; la minuterie (1,5 s) l'y met,
 // et un rechargement la garde. Rien ne se perd : aucun correctif (consigne du jour, point 5).
+// ↻ 24 déc. 2026 (#1083, 6.107, 1.300) : quitter la saisie vide maintenant l'attente au clic (`_viderSiOnQuitteLaSaisie`).
 test('« Liste » dans la seconde qui suit une note tapée : la note arrive en base, et survit au rechargement', async ({ page }) => {
     test.setTimeout(90000);
     const erreurs = brancherEcouteurs(page);
@@ -199,7 +200,8 @@ test('« Liste » dans la seconde qui suit une note tapée : la note arrive en b
     await page.locator(`#notes_${da}`).fill('partie vers la liste');
     await page.locator('[data-sous-onglet="suivi-liste"]').dispatchEvent('click');
     await expect(page.locator('#suivi-liste')).toHaveClass(/active/);
-    await expect.poll(lire, { timeout: 3000 }).toBe('partie vers la liste');
+    // ↻ 1.300 (#1083, 6.107) : le clic hors de la saisie vide l'attente sur-le-champ ; plus besoin d'attendre la minuterie.
+    expect(await lire()).toBe('partie vers la liste');
     await page.reload();
     await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
     expect(await lire()).toBe('partie vers la liste');
