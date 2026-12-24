@@ -121,7 +121,7 @@ function lecture(v, ctx) {
     for (var i = 0; i < entrees.length; i++) {
         var r = calculer(ctx.critere, entrees[i], v, ctx.mots);
         if (!r) continue;
-        var niveau = window.niveauDuPourcentage(r.pctBorne, ctx.niveaux, { sansNiveauZero: true });
+        var niveau = window.niveauDuPourcentage(r.pctBorne, ctx.niveaux);
         var note = noteRedonnee(ctx.evaluation, ctx.grille, ctx.niveaux, ctx.critere.id, r.pctBorne);
         var l = { entree: entrees[i], resultat: r, niveau: niveau,
             niveauAccorde: niveau === ctx.niveauEnregistre,

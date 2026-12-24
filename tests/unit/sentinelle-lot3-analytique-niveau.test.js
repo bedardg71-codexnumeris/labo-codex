@@ -777,7 +777,7 @@ describe('lot 3 · F — témoins de source', () => {
         expect(calcul).toContain("portee.criteresComptes.forEach(({ critere, niveau, valeur }) => {\n        const ponderation = (critere.ponderation || 0) / 100;\n        noteTotal += valeur * ponderation;\n        ponderationTotal += ponderation;");
         // Le niveau « 0 » ne se déduit jamais d'un chiffre.
         // ↻ #701 — par l'option de la règle unique, plus par une copie du filtre.
-        expect(calcul).toMatch(/function niveauDeduitDesPoints[\s\S]*?niveauDuPourcentage\(pct, niveaux, \{ sansNiveauZero: true \}\);\n\}/);
+        expect(calcul).toMatch(/function niveauDeduitDesPoints[\s\S]*?niveauDuPourcentage\(pct, niveaux\);\n\}/);
     });
 
     it('F.d la restauration de la palette et le report au changement de grille passent par le chemin de la frappe', () => {

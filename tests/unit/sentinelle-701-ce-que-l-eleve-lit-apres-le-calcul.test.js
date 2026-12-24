@@ -138,19 +138,19 @@ describe('#701 · le niveau se cherche sur la note au dixième, par le plus haut
         } finally { avertir.mockRestore(); }
     });
 
-    it('deux niveaux au même plancher : « 0 » (0 à 0) ne prend que 0 ; dès 0,1 c\'est « I »', () => {
-        const avecZero = [{ code: '0', min: 0, max: 0, valeurCalcul: 0 }].concat(EN_99);
-        expect([0, 0.04, 0.05, 0.3, 12].map((p) => n(p, avecZero))).toEqual(['0', '0', 'I', 'I', 'I']);
+    it('deux niveaux au même plancher (échelle mal saisie) : le premier dont la plage contient la note, sinon la plage qui monte le plus haut', () => {
+        const doublee = [{ code: 'A', min: 0, max: 59 }, { code: 'B', min: 60, max: 69 }, { code: 'C', min: 60, max: 100 }];
+        expect([59.9, 60, 65, 70, 100].map((p) => n(p, doublee))).toEqual(['A', 'B', 'B', 'C', 'C']);
     });
 
-    it('le niveau « 0 » (non recevable) ne se déduit jamais d\'un chiffre quand l\'appelant le demande', () => {
+    it('le niveau « 0 » (non recevable) ne se déduit JAMAIS d\'un chiffre : une production à 0 % est au niveau le plus bas (revue des calculs, point 9, 23 déc. 2026 ; avant : « 0 » au niveau global)', () => {
         const avecZero = [{ code: '0', min: 0, max: 0, valeurCalcul: 0 }].concat(ENTIERES);
-        expect(n(0, avecZero)).toBe('0');
-        expect(n(0, avecZero, { sansNiveauZero: true })).toBe('I');
+        expect([0, 0.04, 0.3, 12].map((p) => n(p, avecZero))).toEqual(['I', 'I', 'I', 'I']);
+        expect(n(0, [{ code: 0, min: 0, max: 0 }].concat(EN_99))).toBe('I');
     });
 
     it('rien ne se déduit de rien : pourcentage absent, échelle absente ou vide → undefined, jamais « -- »', () => {
-        expect([n(null, ENTIERES), n(undefined, ENTIERES), n('', ENTIERES), n(NaN, ENTIERES), n(80, null), n(80, []), n(80, [{ code: '0', min: 0, max: 0 }], { sansNiveauZero: true })])
+        expect([n(null, ENTIERES), n(undefined, ENTIERES), n('', ENTIERES), n(NaN, ENTIERES), n(80, null), n(80, []), n(80, [{ code: '0', min: 0, max: 0 }])])
             .toEqual([undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
     });
 
@@ -226,6 +226,16 @@ describe('#701 · les trois chemins donnent le MÊME niveau à 74,5 % — ↻ 24
         h.win.calculerNote();
         expect(h.ecran.noteProduction1.textContent).toBe('74,5\u00A0%');   // la NOTE garde son pourcentage exact
         expect(h.ecran.niveauProduction1.textContent).toBe('D');
+    });
+    it('global, une production à 0 % : le niveau le plus bas (I), jamais « 0 » — revue des calculs, point 9 (avant : « 0 »)', () => {
+        const grille = { id: 'G5', nom: '50/50', criteres: [{ id: 'c1', nom: 'A', ponderation: 50 }, { id: 'c2', nom: 'B', ponderation: 50 }] };
+        const niveaux = [{ code: '0', min: 0, max: 0, valeurCalcul: 0 }, { code: 'I', min: 0, max: 59.99, valeurCalcul: 40 }, { code: 'D', min: 60, max: 74.99, valeurCalcul: 60 },
+            { code: 'M', min: 75, max: 84.99, valeurCalcul: 75 }, { code: 'E', min: 85, max: 100, valeurCalcul: 100 }];
+        const h = monter({ grille, niveaux });
+        h.ecran.eval_c2 = elementDom(); h.ec.criteres = { c1: '0', c2: '0' };
+        h.win.calculerNote();
+        expect(h.ecran.noteProduction1.textContent).toBe('0\u00A0%');
+        expect(h.ecran.niveauProduction1.textContent).toBe('I');
     });
     it('algorithmique : 51 erreurs / 5000 mots = 74,5 % → D, à l\'écran, dans l\'évaluation en cours et dans la mémoire', () => {
         const h = monter({ grille: GRILLE_SIMPLE });

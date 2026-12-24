@@ -638,9 +638,8 @@ function parametresDuCritere(critereId, repli) {
  * est tenue par `sentinelle-niveau-au-dixieme.test.js`. Le passage au millionième retire le bruit de la virgule
  * flottante : une moyenne pondérée qui VAUT 75 peut sortir 74,99999999999999 du calcul.
  *
- * ▣ DEUX NIVEAUX AU MÊME PLANCHER (« 0 » de 0 à 0 et « I » de 0 à 59,99) : le premier, dans l'ordre de l'échelle,
- * dont la plage contient la note (0 → « 0 », 12 → « I »), comme avant ; si aucune ne la contient, la plage qui monte
- * le plus haut.
+ * ▣ DEUX NIVEAUX AU MÊME PLANCHER (une échelle mal saisie, deux plages qui partent de 60) : le premier, dans l'ordre
+ * de l'échelle, dont la plage contient la note ; si aucune ne la contient, la plage qui monte le plus haut.
  * ▣ UN NIVEAU SANS AUCUN SEUIL (ajouté en vue simple, ni `min` ni `max`) n'a pas de plancher : il ne reçoit rien.
  * `Number(null)` vaut 0 : sans cette garde, il se lirait « plancher 0 » et prendrait toute note sous le premier seuil.
  * ▣ SOUS LE PLUS BAS PLANCHER (une échelle qui commence à 40, devant 12) : le niveau le plus bas, avec un
@@ -651,20 +650,20 @@ function parametresDuCritere(critereId, repli) {
  *
  * @param {number} pourcentage - 0-100, non arrondi
  * @param {Array}  niveaux     - les niveaux de l'échelle (code, min, max)
- * @param {{sansNiveauZero?: boolean}} [options] - le niveau « 0 » (non recevable,
- *   réservé à l'intégrité académique) ne se déduit jamais d'un chiffre : les chemins
- *   algorithmique et analytique l'écartent, comme avant.
+ * ⛔ LE NIVEAU « 0 » (non recevable, réservé à l'intégrité académique) NE SE DÉDUIT JAMAIS D'UN CHIFFRE, sur aucun des
+ *   trois chemins. Les chemins algorithmique et analytique l'écartaient déjà (option `sansNiveauZero`) ; le niveau
+ *   global d'une production à 0 % affichait encore « 0 » : il affiche le niveau le plus bas (décision de Grégoire,
+ *   23 déc. 2026, revue des calculs, point 9). L'option, que tous les appelants passaient dès lors, est retirée.
  * @returns {string|undefined} le code du niveau, ou `undefined` quand rien ne se
  *   déduit (pas de pourcentage, pas de niveau utilisable). ⛔ Jamais « -- ».
  */
-function niveauDuPourcentage(pourcentage, niveaux, options) {
+function niveauDuPourcentage(pourcentage, niveaux) {
     if (pourcentage === null || pourcentage === undefined || pourcentage === '') return undefined;
     const p = Number(pourcentage);
     if (isNaN(p) || !Array.isArray(niveaux)) return undefined;
-    const sansZero = !!(options && options.sansNiveauZero);
     const vide = v => v === null || v === undefined || String(v).trim() === '';
     const candidats = niveaux.filter(n => n
-        && !(sansZero && (n.code === '0' || n.code === 0))
+        && !(n.code === '0' || n.code === 0)
         && !(vide(n.min) && vide(n.max))
         && !isNaN(Number(n.min)) && !isNaN(Number(n.max)));
     if (candidats.length === 0) return undefined;
@@ -716,7 +715,7 @@ function _determinerNiveauIDMEAlgo(pctFinal) {
     const echelleId = evaluationEnCours?.echelleId || document.getElementById('selectEchelle1')?.value;
     const echelleSelectionnee = resoudreEchelleEvaluation(echelleId);
     if (!echelleSelectionnee || !echelleSelectionnee.niveaux) return undefined;
-    return niveauDuPourcentage(pctFinal, echelleSelectionnee.niveaux, { sansNiveauZero: true });
+    return niveauDuPourcentage(pctFinal, echelleSelectionnee.niveaux);
 }
 
 /**
@@ -1744,7 +1743,7 @@ function _pourcentageDesPoints(critere, points) {
 function niveauDeduitDesPoints(critere, points, niveaux) {
     const pct = (typeof points === 'number' && !isNaN(points)) ? _pourcentageDesPoints(critere, points) : undefined;
     if (pct === undefined || !Array.isArray(niveaux)) return undefined;
-    return niveauDuPourcentage(pct, niveaux, { sansNiveauZero: true });
+    return niveauDuPourcentage(pct, niveaux);
 }
 
 /**

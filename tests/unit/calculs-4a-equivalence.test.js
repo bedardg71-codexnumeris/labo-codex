@@ -25,7 +25,7 @@ chargerScript('js/evaluation-calcul.js', { valeurNumeriqueDuNiveau: () => 0 }, w
 // L'IDME d'origine (`niveauxDefaut`, bornes en « ,99 ») et le gabarit d'échelle neuve (bornes entières).
 const EN_99 = [{ code: 'I', min: 0, max: 64.99 }, { code: 'D', min: 65, max: 74.99 }, { code: 'M', min: 75, max: 84.99 }, { code: 'E', min: 85, max: 100 }];
 const ENTIERES = [{ code: 'I', min: 0, max: 59 }, { code: 'D', min: 60, max: 74 }, { code: 'M', min: 75, max: 89 }, { code: 'E', min: 90, max: 100 }];
-const niveau = (pct, niveaux) => win.niveauDuPourcentage(pct, niveaux, { sansNiveauZero: true });
+const niveau = (pct, niveaux) => win.niveauDuPourcentage(pct, niveaux);
 
 /* ------------------------------------------------------------------
    LA RÉFÉRENCE — les corps d'avant le lot (evaluation-formules.js à 99ac1eaf), mot pour mot.

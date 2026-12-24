@@ -38,7 +38,7 @@ const win = { addEventListener() {}, removeEventListener() {} };
 chargerScript('js/evaluation-calcul.js', { valeurNumeriqueDuNiveau: () => 0 }, win);
 const EN_99 = [{ code: 'I', min: 0, max: 64.99 }, { code: 'D', min: 65, max: 74.99 }, { code: 'M', min: 75, max: 84.99 }, { code: 'E', min: 85, max: 100 }];
 const ENTIERES = [{ code: 'I', min: 0, max: 59 }, { code: 'D', min: 60, max: 74 }, { code: 'M', min: 75, max: 89 }, { code: 'E', min: 90, max: 100 }];
-const niveau = (pct, niveaux) => win.niveauDuPourcentage(pct, niveaux, { sansNiveauZero: true });
+const niveau = (pct, niveaux) => win.niveauDuPourcentage(pct, niveaux);
 
 const PONDERATIONS = [1, 20, 30, 100];
 const COMPTES = [0, 0.5, 1, 2, 2.5, 3, 4, 5, 7, 10, 12, 15, 20, 25, 30, 40, 45, 50, 59, 60];

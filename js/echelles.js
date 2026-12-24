@@ -87,14 +87,14 @@
  *   (27 oct., 17 h 56-17 h 57, puis 18 h 06 pour le code : « PS », pour ne pas confondre avec l'indice P), même
  *   autorisation (VERDICT-RELECTURE-2026-10-27-aide-lot-2b.md, § 4.3 et § 4.4).
  *   ⚠ LE CODE « 0 » RESTE CELUI DU NON RECEVABLE (intégrité académique) : écarté de la déduction par pourcentage
- *   (`sansNiveauZero`), de la couverture des plages et des distributions du tableau de bord. « PS » est un niveau
+ *   (`niveauDuPourcentage`), de la couverture des plages et des distributions du tableau de bord. « PS » est un niveau
  *   comme I, D, M et E : un pourcentage de 0 à 39,99 % le donne. ⚠ Sa valeur ponctuelle est un VRAI ZÉRO
  *   (`valeurNumeriqueDuNiveau` la lit telle quelle, plus bas). Couleur : `--gris-moyen`, redéfinie dans les deux modes.
  * ↻ 22 nov. 2026 — L'ÉCHELLE DE DÉPART DEVIENT CELLE DE GRÉGOIRE : « PS – Préstructurel » n'est plus semé ; le premier
  *   niveau est « 0 – Aucun », le NON RECEVABLE, bâti comme le « 0 » de l'échelle « IDME et niv 0 » de la démo (plage
  *   0 à 0, valeur 0, ni description ni palier SOLO) ; « I » commence à 0 % au lieu de 40 %. Décision de Grégoire,
  *   22 nov., 12 h 27 (plans de travail/CONSIGNE-2026-11-22-echelle-de-depart-et-parcours-6-7-8.md, § 1, piste a du
- *   rapport du matin, § B0.4). AUCUN POURCENTAGE NE DONNE « 0 » : `sansNiveauZero` l'écarte de la déduction, et « I »
+ *   rapport du matin, § B0.4). AUCUN POURCENTAGE NE DONNE « 0 » : `niveauDuPourcentage` l'écarte de la déduction, et « I »
  *   reçoit tout ce qui va de 0 à 64,99 %. Conséquence acceptée : dans un trimestre neuf, un critère à 30 % reçoit « I »
  *   (valeur 40) au lieu de « PS » (valeur 0). Couleur gardée : `--gris-moyen`, celle de l'ancien premier niveau,
  *   redéfinie dans les deux modes (la démo porte un hex, #831100, qui ne suit pas le mode sombre).
@@ -2454,8 +2454,7 @@ function afficherNiveauxEchelle(echelle) {
  * Deux écarts assumés avec `niveauDuPourcentage` :
  *  · une borne VIDE est absente (la règle de `valeurNumeriqueDuNiveau`, plus haut) : `Number('')` vaut 0,
  *    et un niveau neuf dont les bornes ne sont pas encore tapées se lirait « 0 à 0 » ;
- *  · le niveau « 0 » est écarté, comme le font les chemins algorithmique et analytique
- *    (`sansNiveauZero`) : il est réservé à l'intégrité académique et ne se déduit jamais d'un chiffre.
+ *  · le niveau « 0 » est écarté, comme le fait `niveauDuPourcentage` sur ses trois chemins : il est réservé à l'intégrité académique et ne se déduit jamais d'un chiffre.
  * @returns {{etat:'ok'|'trou'|'chevauchement'|'vide', a?:number}}
  */
 function couvertureDesPourcentages(niveaux) {
