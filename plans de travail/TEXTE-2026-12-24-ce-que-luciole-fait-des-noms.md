@@ -26,7 +26,7 @@ La clôture définitive ne laisse pas une simple liste de noms codés. Le fichie
 |---|---|---|
 | **Les élèves** | Un identifiant au hasard et un surnom par élève, son groupe (par une lettre), les marques « services adaptés » et « mesure d'aide » | Le nom, le prénom, le DA, le programme, les informations confidentielles |
 | **Les évaluations** | Chaque évaluation : la production, la grille, le niveau obtenu à chaque critère, la note, les jetons utilisés, les dates | Rien de plus |
-| **Les rétroactions** | Le texte des rétroactions et des annotations, les noms remplacés ou retirés après ta relecture | Le tracé à la main sur les copies |
+| **Les rétroactions et les annotations** | Le texte des rétroactions. Sur chaque copie : le texte que tu as tapé, les tampons posés (nom, phrase, catégorie) et les codes posés (numéro, nom, rétroaction), tels que l'élève les a lus. Les noms y sont remplacés ou retirés après ta relecture | Les dessins des tampons, le tracé à la main, les formes et leur position sur la copie |
 | **Les cibles et le suivi** | Les inscriptions aux cibles, les indices (assiduité, complétion, performance), les captures de chaque semaine, les niveaux de besoin | Rien de plus |
 | **Les notes** | La note de chaque évaluation, l'indice de performance calculé par ta pratique, et la note retenue quand tu l'as fixée toi-même | Rien de plus |
 | **Les présences et les interventions** | Les présences par séance, les interventions et ce qu'elles visaient | Les horaires et les locaux |
