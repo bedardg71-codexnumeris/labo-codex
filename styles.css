@@ -23072,9 +23072,11 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 /* iPad : la liste des resultats se touche au doigt — 44 px de haut. */
 @media (hover: none) {
-    .planif-toolbar-recherche { height: 32px; }
+    /* #1081 (4.115) : 44 px au doigt, comme le reste de la barre de la carte (le champ faisait 32 px, la croix
+       28 x 28). La croix prend toute la hauteur et va jusqu'au bord droit du champ. */
+    .planif-toolbar-recherche { height: 44px; }
     .planif-recherche-item { padding: 11px 12px; min-height: 44px; }
-    .planif-recherche-effacer { width: 28px; height: 28px; }
+    .planif-recherche-effacer { width: 44px; height: 44px; margin-right: -6px; }
     .planif-recherche-effacer .modal-close-icon { width: 13px; height: 13px; }
 }
 
@@ -25354,9 +25356,15 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     color: var(--planif-couleur-evaluation);
     font-size: 0.9rem; /* harmonisation 8 août : l'accent est la couleur, pas la taille */
 }
+/* #1081 (4.154) : les références du guide de la carte se présentent comme celles des guides pédagogiques
+   (filet au-dessus, italique, couleur atténuée au lieu d'une opacité). */
 .planif-guide-ref {
-    margin-top: 10px;
-    opacity: 0.7;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire);
+    border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
+    color: var(--texte-muted, var(--bordure-pleine));
+    font-style: italic;
 }
 .planif-guide-ref a {
     color: var(--texte-muted, var(--bordure-pleine));
@@ -25369,17 +25377,22 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-guide-types-liste { list-style: none; padding-left: 4px; }
 .planif-guide-types-liste li { margin-bottom: 5px; }
+/* #1081 (4.154) — LA NAVIGATION DU GUIDE DE LA CARTE PREND LA PRÉSENTATION DES GUIDES PÉDAGOGIQUES
+   (`.guide-pedagogique-nav`, plus bas) : flèches de 44 px, points de 8 px dans une cible de 22 px, même
+   point actif. Avant : boutons de 28 px et points de 7 px, qu'on ne touchait pas du doigt sur iPad. */
 .planif-guide-nav {
-    display: flex; align-items: center; justify-content: center;
-    gap: 8px; padding: 6px 10px 2px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 10px 10px 2px;
     border-top: 1px solid var(--bordure-claire);
-    border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 .planif-guide-btn-prev, .planif-guide-btn-next {
-    border: 1px solid var(--bordure-claire);
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent); background: var(--surface-carte, var(--surface-element));
+    min-width: 44px; min-height: 44px; padding: 4px 12px;
+    border: 1px solid var(--bordure-moyenne);
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 35%, transparent);
+    background: transparent;
     color: var(--texte-secondaire, var(--texte-secondaire)); cursor: pointer;
-    border-radius: 4px; padding: 2px 8px; font-size: 12px; min-width: 28px;
+    border-radius: 8px; font-size: 0.95rem;
 }
 .planif-guide-btn-prev:hover, .planif-guide-btn-next:hover {
     background: transparent;
@@ -25388,19 +25401,25 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-guide-btn-prev:disabled, .planif-guide-btn-next:disabled {
     opacity: 0.3; cursor: default;
 }
-.planif-guide-dots { display: flex; gap: 5px; align-items: center; }
+.planif-guide-dots { display: flex; gap: 4px; flex: 1; justify-content: center; align-items: center; flex-wrap: wrap; }
 .planif-guide-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    border: 1px solid var(--bordure-moyenne);
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent); background: transparent;
-    cursor: pointer; padding: 0; transition: background 0.15s;
+    width: 22px; height: 22px; padding: 0;
+    border: none; background: transparent; border-radius: 50%;
+    cursor: pointer; position: relative;
 }
-.planif-guide-dot:hover { background: transparent; background: color-mix(in srgb, var(--accent-primaire) 30%, transparent); }
-.planif-guide-dot-actif { background: var(--texte-secondaire, var(--texte-secondaire)); border-color: var(--texte-secondaire, var(--texte-secondaire)); }
+.planif-guide-dot::after {
+    content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 8px; height: 8px; border-radius: 50%;
+    border: 1px solid var(--bordure-moyenne);
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 35%, transparent);
+    background: transparent; transition: background 0.15s;
+}
+.planif-guide-dot:hover::after { background: var(--bordure-moyenne); background: color-mix(in srgb, var(--accent-primaire) 35%, transparent); }
+.planif-guide-dot-actif::after { background: var(--bleu-meta, #9fc5e8); border-color: var(--bleu-meta, #9fc5e8); }
 .planif-guide-page-num {
-    text-align: center; font-size: 9px;
+    text-align: center; font-size: 0.72rem;
     color: var(--texte-muted, var(--bordure-pleine));
-    padding: 2px 0 6px;
+    padding: 4px 0 6px;
 }
 
 /* ============================================================
@@ -27068,6 +27087,10 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 
 /* === TOAST LIEN INVALIDE === */
+/* #1081 (4.186) — la liste de ce que le fichier de partage emporte, dans « Exporter pour partager ». */
+.partage-export-contenu { margin: 4px 0 12px; padding-left: 22px; text-align: left; }
+.partage-export-contenu li { margin-bottom: 2px; }
+
 .planif-toast-lien {
     position: fixed;
     bottom: 60px;
@@ -27082,6 +27105,10 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     transition: opacity 0.3s, transform 0.3s;
     z-index: 10000;
     pointer-events: none;
+    /* #1081 (4.111) : le message nomme les liens ; il passe à la ligne au lieu de sortir de l'écran. */
+    max-width: min(90vw, 640px);
+    text-align: center;
+    line-height: 1.4;
 }
 .planif-toast-lien.planif-toast-visible {
     opacity: 1;

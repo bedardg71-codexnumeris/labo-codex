@@ -429,7 +429,7 @@ test('#623 · grille présente dans UN SEUL trimestre : aucune annonce, la modal
     // la phrase TOUJOURS passerait le premier test. Ici il rougirait.
     expect(r.annonce, 'aucune ambiguïté à lever : pas de phrase, pas de bruit').toBeNull();
     // Et la modale reste fonctionnelle : elle annonce bien les cartouches embarquées.
-    expect(r.texteModale, 'les dépendances sont tout de même annoncées').toContain('ressource(s) liée(s)');
+    expect(r.texteModale, 'les dépendances sont tout de même annoncées').toContain('Le fichier contient aussi');   // #1081 (4.186) : la liste réelle remplace le compte
     expect(r.exportConfirme).toBe(false);
 
     expect(erreurs, `erreurs console inattendues : ${erreurs.join(' | ')}`).toEqual([]);
