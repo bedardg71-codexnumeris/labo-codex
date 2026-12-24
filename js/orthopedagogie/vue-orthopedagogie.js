@@ -129,7 +129,7 @@
         faitSeanceEpisode: 'Séance inscrite. Un épisode de service s\'est ouvert aujourd\'hui.',     // T122
         faitFermer: 'Épisode fermé. Il reste au dossier, sous « Épisodes fermés ».',                 // T123
         faitRouvrir: 'Épisode rouvert.',                                                             // T124
-        // Détruire un dossier (23 déc. 2026). D1 à D8 : PROPOSÉS, à valider par Grégoire.
+        // Détruire un dossier (23 déc. 2026). D1 à D8 : VALIDÉS par Grégoire le 24 déc. 2026, 6 h 43 (Toronto).
         titreDetruire: 'Détruire ce dossier',                                                        // D1
         aideDetruire: 'Tous les épisodes de ce dossier sont fermés. Le détruire efface pour de bon ses séances, ses observations, ses interventions et ses relevés.',   // D2
         boutonDetruire: 'Détruire ce dossier',                                                       // D3
