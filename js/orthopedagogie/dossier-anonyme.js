@@ -9,7 +9,7 @@
    API (window.DossierAnonyme)
      offrir(service, dossier, typeService) → Promise<'fichier' | 'sans' | null>
        'fichier' : le fichier est scellé et son téléchargement lancé ; 'sans' : refus exprès ; null : on arrête tout.
-   Mots A1 à A14 : PROPOSÉS, à valider par Grégoire.
+   Mots A1 à A14 : VALIDÉS par Grégoire le 24 déc. 2026, 6 h 43 (Toronto).
    =============================== */
 (function() {
 'use strict';
