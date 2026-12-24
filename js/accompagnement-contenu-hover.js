@@ -593,6 +593,9 @@ const TOOLTIPS = {
 
     'tdb-patterns':
         'Progression sur les critères multistructurels (fondations SOLO) identifiés dans ta grille. Complémentaire au niveau RàI, qui situe la note du cours à ce jour devant le seuil minimal de réussite.',
+    // #1118, A5 : la même barre quand SOLO est éteint (mots validés par Grégoire le 22 déc. 2026).
+    'tdb-patterns-sans-solo':
+        'Progression sur tous les critères de ta grille de dépistage.',
     'tdb-rai':
         'Niveau d\'intervention d’après la note du cours à ce jour, devant le seuil minimal de réussite de ton échelle (la note de passage, sans ce seuil). Sous ce seuil, niveau 2 ; niveau 3 avec une difficulté sur un critère de fondation. « Difficulté persistante » donne au moins le niveau 2, même avant la note. Le pattern des derniers artefacts (3 par défaut), qui lit tous les critères de ta grille de référence sauf ceux marqués « Aucun », nomme le besoin. Complémentaire au suivi des fondamentaux, qui cible uniquement les critères multistructurels.',
     'tdb-intervenir':

@@ -71,6 +71,14 @@ async function classeNoteeAvecUnNiveauAjoute(page, { nomDuPlusHaut = null } = {}
     const notes = page.locator('#vs-tableau-hote .tn-note-valeur');
     await expect(notes).toHaveText(['110', '87,5', '0', '75']);   // #1076 : Boréal (E, M) à 87,5, au dixième
 
+    // ↻ 1.288, lot A (#1118) : SOLO et RàI sont éteints au départ dans une installation
+    // neuve. La ligne « Distribution » de la barre de performance ne s'écrit qu'avec SOLO
+    // et la phrase sur le seuil de maîtrise qu'avec le RàI (conditions d'avant ce lot) :
+    // le banc coche les deux cases, comme l'enseignant·e.
+    await page.evaluate(() => {
+        window.definirPreference('afficherDescriptionsSOLO', true);
+        window.definirPreference('activerRai', true);
+    });
     await page.locator('#entete-menu-bouton').click();
     await page.locator('#menu-vue-etendue').click();
     await expect(page.locator('body')).not.toHaveClass(/vue-simple/);

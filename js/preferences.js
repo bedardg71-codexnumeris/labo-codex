@@ -53,13 +53,21 @@
      */
     const DEFAUTS = {
         // --- Observation ---
-        afficherDescriptionsSOLO: true,
+        // #1118 (1.288, lot A ; décision de Grégoire du 19 oct. 2026) : SOLO et RàI sont ÉTEINTS au départ, dans une
+        // nouvelle installation seulement. Qui avait déjà un trimestre garde ce qu'il voyait : `migrerDefautsEteints1118`
+        // écrit `true` chez lui, une fois, pour chaque clé absente. Dans la démo, une clé absente se lit allumée
+        // (`obtenirPreference`), sans rien écrire.
+        afficherDescriptionsSOLO: false,
         // `activerActionsRLO` (« Observation des actions ») : retirée au lot A de la 1.275 (14 déc. 2026) avec le profil
         // « Gestes cognitifs ». Une valeur déjà rangée chez quelqu'un reste en place, sans lecteur.
 
         // --- Dépistage (RàI) ---
-        activerRai: true,
+        activerRai: false,   // #1118 : voir `afficherDescriptionsSOLO`
         grilleReferenceDepistage: '',
+        // #1118 : « Ne plus proposer », une préférence par invitation (Suivi du groupe pour RàI, profil ›
+        // Accompagnement pour SOLO). Écrites au toucher du lien seulement, par `nePlusProposerOutil`.
+        invitationRaiMasquee: false,
+        invitationSoloMasquee: false,
 
         // --- Affichage ---
         depistageAcp: true,
@@ -201,6 +209,28 @@
         exportGabarits: []
     };
 
+    // #1118 : les deux préférences éteintes au départ depuis la 1.288 (allumées avant).
+    const CLES_ETEINTES_AU_DEPART = ['activerRai', 'afficherDescriptionsSOLO'];
+
+    /**
+     * #1118, supposition S1 de la consigne : dans la démo, RàI et SOLO se lisent ALLUMÉS tant que la personne n'a
+     * rien choisi (le « Je regarde » de « Lire ta classe » s'y joue et mène à ce qu'ils montrent). Lecture seule :
+     * rien n'est écrit, et la sortie de la démo rend le défaut éteint.
+     */
+    function allumeeParLaDemo(nom) {
+        if (CLES_ETEINTES_AU_DEPART.indexOf(nom) === -1) return false;
+        try {
+            return typeof window.estEnModeDemo === 'function' && window.estEnModeDemo() === true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    /** La valeur lue quand le stockage ne porte pas la clé. */
+    function valeurSansChoix(nom) {
+        return allumeeParLaDemo(nom) ? true : DEFAUTS[nom];
+    }
+
     // Abonnés : { cle: [callback, callback, ...] }
     const abonnes = {};
 
@@ -219,7 +249,7 @@
             console.warn('[preferences] Clé inconnue :', cle);
         }
         const prefs = lireStockage();
-        return cle in prefs ? prefs[cle] : DEFAUTS[cle];
+        return cle in prefs ? prefs[cle] : valeurSansChoix(cle);
     }
 
     /**
@@ -251,7 +281,7 @@
         const prefs = lireStockage();
         const complet = {};
         for (const k in DEFAUTS) {
-            complet[k] = k in prefs ? prefs[k] : DEFAUTS[k];
+            complet[k] = k in prefs ? prefs[k] : valeurSansChoix(k);
         }
         return complet;
     }
@@ -475,6 +505,12 @@
     // se re-remplir à chaque démarrage depuis un vieux trimestre.
     const CLE_FLAG_ENRICHISSEMENT = 'migrationPrefs_v3_enrichie_trimestres';
 
+    // #1118 (1.288) : l'enrichissement compare chaque champ à « son défaut ». Ce sont les défauts DE SA NAISSANCE
+    // (8 août 2026) qu'il lit, figés ici, et non `DEFAUTS` : avec RàI et SOLO passés à `false`, il aurait pris un
+    // `false` CHOISI pour un champ resté au défaut et l'aurait remplacé par le `true` d'un vieux trimestre, et il
+    // n'aurait plus recueilli un `false` légué. Son comportement ne change donc pas.
+    const DEFAUTS_AU_429 = { afficherDescriptionsSOLO: true, activerRai: true, grilleReferenceDepistage: '' };
+
     function enrichirPrefsV3DepuisTrimestres() {
         const rapport = { effectuee: false, champsRecuperes: 0, erreurs: [] };
         try {
@@ -493,7 +529,7 @@
 
             champs.forEach(function(entree) {
                 const courante = entree.cible in prefs ? prefs[entree.cible] : undefined;
-                const estDefaut = courante === undefined || courante === DEFAUTS[entree.cible];
+                const estDefaut = courante === undefined || courante === DEFAUTS_AU_429[entree.cible];
                 if (!estDefaut) return; // valeur posée (migration ou main) : intouchable
 
                 for (let i = 0; i < tries.length; i++) {
@@ -501,7 +537,7 @@
                     if (!t || !t.id) continue;
                     const mod = safeGet(t.id + '_modalitesEvaluation');
                     if (entree.champ in mod && mod[entree.champ] !== undefined &&
-                        mod[entree.champ] !== DEFAUTS[entree.cible]) {
+                        mod[entree.champ] !== DEFAUTS_AU_429[entree.cible]) {
                         prefs[entree.cible] = mod[entree.champ];
                         rapport.champsRecuperes++;
                         modifie = true;
@@ -519,6 +555,76 @@
         } catch (e) {
             rapport.erreurs.push(e.message);
             console.error('[preferences] Erreur pendant l\'enrichissement V3 :', e);
+        }
+        return rapport;
+    }
+
+    // =========================================================================
+    // #1118 (1.288, lot A) — SOLO ET RàI ÉTEINTS AU DÉPART : CE QUI ÉTAIT ALLUMÉ LE RESTE
+    // =========================================================================
+    //
+    // Décision de Grégoire (19 oct. 2026) : les nouveaux défauts valent pour les nouvelles installations seulement.
+    // Une installation qui a déjà un trimestre RÉEL (celui de la démo ne compte pas) voyait RàI et SOLO allumés par
+    // le défaut, sans que rien ne soit écrit. Pour qu'elle les garde, on écrit `true` pour chaque clé ABSENTE, une
+    // fois. Une clé présente n'est jamais touchée, même `false` : c'est un choix.
+    //
+    // Source ET stock : le défaut change (source) ; cette écriture est le seul geste sur le stock, et elle ne fait
+    // qu'inscrire ce que la personne voyait déjà.
+    //
+    // Drapeau propre, posé même quand rien n'est écrit (installation neuve) : sans lui, la personne qui crée son
+    // premier trimestre verrait RàI et SOLO s'allumer au démarrage suivant. Une écriture refusée laisse le drapeau
+    // non posé, pour réessayer au prochain démarrage.
+    const CLE_FLAG_DEFAUTS_ETEINTS = 'migrationPrefs_1118_defauts_eteints';
+
+    /** Un trimestre réel : pas celui de la démo. @param {*} trimestres - la valeur de la clé `trimestres` */
+    function aUnTrimestreReel(trimestres) {
+        return Array.isArray(trimestres) && trimestres.some(function (t) {
+            return !!(t && t.id && t.id !== 'demo' && t.isDemo !== true && t.estDemo !== true);
+        });
+    }
+
+    /**
+     * Pose `true` pour chaque préférence éteinte au départ que `prefs` ne porte pas. Fonction pure sur l'objet
+     * reçu, qu'elle modifie ; lue aussi par l'ouverture d'un codex d'avant la 1.288 (js/codex.js).
+     * @param {Object} prefs - le contenu de `preferencesUtilisateur`
+     * @returns {string[]} les clés posées
+     */
+    function garderAllumeCeQuiLEtait(prefs) {
+        const posees = [];
+        CLES_ETEINTES_AU_DEPART.forEach(function (nom) {
+            if (nom in prefs) return;
+            prefs[nom] = true;
+            posees.push(nom);
+        });
+        return posees;
+    }
+
+    /** @returns {{effectuee: boolean, clesPosees: string[], erreurs: string[]}} */
+    function migrerDefautsEteints1118() {
+        const rapport = { effectuee: false, clesPosees: [], erreurs: [] };
+        try {
+            if (db.getSync(CLE_FLAG_DEFAUTS_ETEINTS, false) === true) return rapport;
+
+            if (aUnTrimestreReel(db.getSync('trimestres', []))) {
+                const prefs = lireStockage();
+                const posees = garderAllumeCeQuiLEtait(prefs);
+                if (posees.length > 0) {
+                    if (!ecrireStockage(prefs)) {
+                        rapport.erreurs.push('écriture refusée');
+                        return rapport;   // drapeau non posé : on réessaiera
+                    }
+                    rapport.clesPosees = posees;
+                    console.warn('[preferences] #1118 : ' + posees.join(', ') + ' gardée(s) allumée(s) (installation d\'avant la 1.288)');
+                }
+            }
+            if (db.setSync(CLE_FLAG_DEFAUTS_ETEINTS, true) === false) {
+                rapport.erreurs.push('drapeau refusé');
+                return rapport;
+            }
+            rapport.effectuee = true;
+        } catch (e) {
+            rapport.erreurs.push(e.message);
+            console.error('[preferences] Erreur pendant la migration #1118 :', e);
         }
         return rapport;
     }
@@ -640,6 +746,9 @@
     window.desabonnerPreference = desabonnerPreference;
     window.migrerPreferencesV3 = migrerPreferencesV3;
     window.enrichirPrefsV3DepuisTrimestres = enrichirPrefsV3DepuisTrimestres;
+    window.migrerDefautsEteints1118 = migrerDefautsEteints1118;
+    window.garderAllumeCeQuiLEtait = garderAllumeCeQuiLEtait;
+    window.aUnTrimestreReel = aUnTrimestreReel;
     window.obtenirDefautsPreferences = obtenirDefauts;
     window.listerClesPreferencesConnues = listerClesConnues;
 
@@ -695,6 +804,8 @@
             // #429 : l'enrichissement vient APRÈS — il ne comble que ce que la
             // migration a laissé au défaut, jamais ce qu'elle a posé.
             enrichirPrefsV3DepuisTrimestres();
+            // #1118 : en DERNIER, pour ne jamais devancer une valeur léguée que les deux autres recueillent.
+            migrerDefautsEteints1118();
         });
     }
 

@@ -133,6 +133,10 @@ async function monterGroupe(page, { largeur = 1180, hauteur = 820, clair = false
         db.setSync(cle('horaires'), []); // security-ok: fixture de test locale
         db.setSync(cle('groupesCours'), []); // security-ok: fixture de test locale
         if (grille) db.setSync(cle('grillesTemplates'), [GRILLE]); // security-ok: fixture de test locale
+        // ↻ 1.288, lot A (#1118) : le RàI est éteint au départ dans une installation neuve,
+        // et la Pratique guidée refuse alors de se lancer (`REFUS_9_NOV.rai`, inchangé).
+        // Ce banc juge le parcours lui-même : il coche la case, comme l'enseignant·e.
+        definirPreference('activerRai', true);
         if (designee) definirPreference('grilleReferenceDepistage', GRILLE.id);
         naviguerVers('calendrier', 'trimestre');
     }, { DEBUT, FIN_COURS, FIN_TRIMESTRE, ELEVES, GRILLE, grille, designee });

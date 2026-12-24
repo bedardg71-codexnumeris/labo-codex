@@ -296,9 +296,13 @@
      * Lot E3 (D3, D0) : appelée à chaque changement (le bouton « Enregistrer » est parti) ; le témoin
      * commun dit « Enregistré », ou « Non enregistré – Préférences : … » si une écriture a échoué.
      * `definirPreference` écrit ; `ecrireEtAnnoncer` fait parler le témoin après (patron du lot E2).
+     * #1118 (1.288, lot A) : RàI et SOLO, éteints au départ, ne s'écrivent QUE par leur propre case. Écrits avec
+     * tout le panneau, ils s'allumaient sans geste au premier clic sur une case voisine : une case pas encore
+     * synchronisée, ou la démo, où ils se lisent allumés sans être enregistrés.
+     * @param {Element} [element] - le contrôle du geste (passé par le répartiteur)
      * @returns {Promise<boolean>}
      */
-    async function sauvegarderPreferencesV2() {
+    async function sauvegarderPreferencesV2(element) {
         const resultats = [];
         const definir = (cle, valeur) => { resultats.push(definirPreference(cle, valeur) !== false); };
         // SSOT Lot 0 : l'écriture des toggles afficherSommatif/afficherAlternatif
@@ -306,8 +310,9 @@
         // l'affichage dérive de la pratique active (determinerModeAffichageTableauBord).
 
         // Préférences utilisateur : via l'API centralisée
-        definir('activerRai', document.getElementById('v2-pref-rai')?.checked !== false);
-        definir('afficherDescriptionsSOLO', document.getElementById('v2-pref-solo')?.checked !== false);
+        const idDuGeste = element && element.id;
+        if (idDuGeste === 'v2-pref-rai') definir('activerRai', element.checked === true);
+        if (idDuGeste === 'v2-pref-solo') definir('afficherDescriptionsSOLO', element.checked === true);
         // ⛔ #806 — LE DEUXIÈME CHEMIN QUI EFFAÇAIT LE CHOIX DE GRÉGOIRE.
         // `sauvegarderPreferencesV2` écrit TOUT le panneau à chaque `change` de
         // N'IMPORTE LEQUEL de ses contrôles. Le `|| ''` transformait donc un
