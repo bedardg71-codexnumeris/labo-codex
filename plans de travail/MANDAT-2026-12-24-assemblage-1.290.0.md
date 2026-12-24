@@ -30,6 +30,14 @@ Ajouté à l'assemblage : le banc `dossiers-d-aide-1-290-reunir` (le lot B à l'
 5. ARRÊT. La mise en ligne se fait depuis le nuage, par le fil d'assemblage, après lecture du rapport et selon l'accord de Grégoire. Ne pousse RIEN sur `main`. Ne touche pas aux demandes de fusion. L'arbre `../labo-codex-1.290.0` se retire (`git worktree remove`, jamais `--force`) seulement après la mise en ligne.
 ```
 
+## Reprise, 24 déc., après la correction de #1286 : ce qui change au mandat
+
+Premier passage sur 6c1c0e4fc : un seul rouge neuf, `1286-apercu-dit-ce-qui-est-garde` (poids annoncé trop bas dans Safari). Corrigé (171c9a841) : `OCTETS_PAR_PIXEL` et `octetsParPixelIci` dans js/travaux-ui.js, tolérances du banc resserrées (0,75 à 1,3). Le verdict repart de zéro sur le sommet donné au lancement.
+
+- Étape 1 : garde `../labo-codex-1.290.0` ; avance sa branche locale au nouveau sommet par `git merge --ff-only` (jamais de reset ; un refus : arrêt, rapport). `npm ci` seulement si tests/package-lock.json a changé. L'état des 40 demi-morceaux de 6c1c0e4fc se met de côté (`pw-morceaux-1.290.0-6c1c0e4fc`), sans l'effacer : aucun n'est réemployé.
+- Avant le verdict : le banc `1286-apercu-dit-ce-qui-est-garde` seul. Rouge : arrêt immédiat, avec les octets gardés et annoncés.
+- Étapes 2 à 5 : inchangées. Le rapport existant se complète.
+
 ## Lancement
 
 Mise en ligne : OUI, si le verdict est vert. Grégoire, 24 déc. 2026, 6 h 56 (Toronto) : « J’approuve d’avance les mises en ligne jusqu’à 1.299 quand safari est vert ». Un rouge inexpliqué arrête tout.
