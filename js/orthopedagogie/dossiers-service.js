@@ -49,6 +49,14 @@
  * anonymisé filtre les textes libres À L'AFFICHAGE (`masqueDesNoms`), jamais dans le stock. Champs neufs FACULTATIFS,
  * version inchangée (2), comme le lot 4 et le centre d'aide.
  *
+ * DÉTRUIRE UN DOSSIER (23 déc. 2026 ; décision de Grégoire, 23 déc. 2026, 21 h 13, après la revue de la Loi 25 :
+ * plans de travail/REVUE-2026-12-23-inventaire-donnees-et-loi-25.md, § 2). « On ne supprime rien » protège un dossier EN
+ * COURS ; un dossier dont tous les épisodes sont fermés se DÉTRUIT, à la main (`detruireDossier`) : le dossier, ses
+ * observations (annulations comprises) et ses relevés partent pour de bon. Il en reste UNE TRACE SANS NOM NI DA dans
+ * `service.dossiersDetruits` (`{ id, horodatage }`, champ FACULTATIF, version inchangée) : sans elle, la réunion avec un
+ * codex plus ancien ramènerait le dossier. À la réunion, une destruction d'un côté L'EMPORTE, comme une annulation.
+ * Aucune durée automatique : rien ne se détruit sans ce geste.
+ *
  * AUCUNE NOTE : ce module ne calcule ni ne lit aucune note. Il lit le DERNIER niveau inscrit
  * (`NoteCibles.retenirParCible`, règle « recent »).
  *
@@ -103,6 +111,7 @@
         SANS_SERVICE: 'Aucun service n\'est actif.',
         DOSSIER_INTROUVABLE: 'Ce dossier est introuvable.',
         DOSSIER_DEJA_OUVERT: 'Cet·te élève a déjà un dossier.',
+        DOSSIER_EN_COURS: 'Ce dossier a un épisode en cours : il se détruit seulement quand tous ses épisodes sont fermés.',   // X1 (PROPOSÉ, 23 déc. 2026)
         SANS_NOM: 'Écris le nom ou le prénom de l\'élève.',
         DATE: 'La date n\'est pas valide : choisis une date dans le calendrier.',
         SEANCE_VIDE: 'Décris la séance en quelques mots.',
@@ -1285,6 +1294,86 @@
         return { ok: ecrite !== undefined };
     }
 
+    /* ------------------------------------------------------------------ Détruire un dossier (23 déc. 2026) */
+
+    /** Les traces des dossiers détruits d'un service : `[{ id, horodatage }]`. Jamais un nom, jamais un DA. */
+    function dossiersDetruitsDe(service) {
+        return _liste(service && service.dossiersDetruits).filter(t => t && t.id);
+    }
+
+    /**
+     * Les refus d'une destruction : un dossier introuvable ; un dossier qui a un épisode EN COURS. Sans calage (les
+     * services adaptés) : un épisode sans fin. Avec un calage (le centre d'aide, où aucun geste ne ferme un épisode) :
+     * l'épisode courant du trimestre du calage. Pure.
+     */
+    function motifsRefusDestruction(service, dossierId, calage) {
+        const dossier = service ? _liste(service.dossiers).find(d => d && d.id === dossierId) : null;
+        if (!dossier) return [MOTIFS.DOSSIER_INTROUVABLE];
+        const cale = calageValide(calage);
+        const enCours = cale ? episodeCourant(dossier, cale.trimestreId) : episodeOuvert(dossier);
+        return enCours ? [MOTIFS.DOSSIER_EN_COURS] : [];
+    }
+
+    /**
+     * Retire d'un service, EN PLACE, tout ce qui appartient aux dossiers nommés : les dossiers, leurs observations (et
+     * les annulations de celles-ci), leurs relevés. Les rencontres ponctuelles n'appartiennent à aucun dossier : elles
+     * restent. Rend ce qui est parti, en nombres.
+     */
+    function _oterLesDossiers(service, ids) {
+        const parti = { dossiers: 0, seances: 0, observations: 0, releves: 0 };
+        if (!ids || !ids.size) return parti;
+        const partent = _liste(service.dossiers).filter(d => d && ids.has(d.id));
+        if (partent.length) {
+            parti.dossiers = partent.length;
+            partent.forEach(d => { parti.seances += seancesDuDossier(d).length; });
+            service.dossiers = service.dossiers.filter(d => !(d && ids.has(d.id)));
+        }
+        const observations = _liste(service.observations);
+        const leurs = new Set(observations.filter(o => o && ids.has(String(o.dossierId))).map(o => o.id));
+        if (leurs.size) {
+            parti.observations = observations.filter(o => o && leurs.has(o.id) && o.type !== 'annulation').length;
+            service.observations = observations.filter(o => !(o && (leurs.has(o.id) || (o.inscriptionId && leurs.has(o.inscriptionId)))));
+        }
+        if (Array.isArray(service.releves)) {
+            const avant = service.releves.length;
+            service.releves = service.releves.filter(r => !(r && ids.has(String(r.dossierId))));
+            parti.releves = avant - service.releves.length;
+        }
+        return parti;
+    }
+
+    /** Ce qu'une destruction emporterait, en nombres, sans rien changer : `{dossiers, seances, observations, releves}`. Pure. */
+    function ceQueLaDestructionEmporte(service, dossierId) {
+        return _oterLesDossiers(JSON.parse(JSON.stringify(service || {})), new Set([String(dossierId)]));
+    }
+
+    /** Détruit un dossier dans un service, EN PLACE, et y laisse sa trace. La saisie est déjà acceptée par `motifsRefusDestruction`. */
+    function _detruireDansLeService(service, dossierId, maintenant) {
+        const parti = _oterLesDossiers(service, new Set([String(dossierId)]));
+        service.dossiersDetruits = dossiersDetruitsDe(service).filter(t => t.id !== String(dossierId))
+            .concat([{ id: String(dossierId), horodatage: (maintenant || new Date()).toISOString() }]);
+        return parti;
+    }
+
+    /**
+     * Réunion de deux stocks : les traces des deux côtés se réunissent (la plus ancienne date gagne), et tout dossier
+     * qu'une trace nomme part DES DEUX côtés avant que les dossiers se réunissent. Une destruction l'emporte toujours.
+     * @returns {number} le nombre de dossiers qui existaient encore d'un côté et que la réunion a détruits
+     */
+    function _reunirLesDestructions(sI, sA) {
+        const traces = new Map();
+        dossiersDetruitsDe(sI).concat(dossiersDetruitsDe(sA)).forEach(t => {
+            const deja = traces.get(String(t.id));
+            if (!deja || String(t.horodatage || '') < String(deja.horodatage || '')) traces.set(String(t.id), { id: String(t.id), horodatage: t.horodatage || null });
+        });
+        if (!traces.size) return 0;
+        const ids = new Set(traces.keys());
+        const emportes = _oterLesDossiers(sI, ids).dossiers;
+        _oterLesDossiers(sA, ids);
+        sI.dossiersDetruits = Array.from(traces.values()).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+        return emportes;
+    }
+
     /* ------------------------------------------------------------------ Réunir deux stocks (1.290, lot B, 23 déc. 2026 ; fonctions pures) */
 
     /*
@@ -1554,6 +1643,7 @@
         sI.coursId = sI.coursId || coursId;
         const idsIci = _idsDesSeances(sI);
         const communes = new Set(Array.from(_idsDesSeances(sA)).filter(id => idsIci.has(id)));
+        F.aDire.dossiersDetruits += _reunirLesDestructions(sI, sA);   // avant tout le reste : un dossier détruit ne se réunit pas
         _rebrancherLeService(sA, _reunirLesReglages(F, sI, sA));
         _reunirLeReste(sI, sA, _reunirLesDossiers(F, sI, sA));
         _suivreLesDates(sI, communes);
@@ -1592,7 +1682,7 @@
 
     /** Sans mélange : ce qui est ici reste tel quel, et `motif` dit pourquoi (un stock illisible ou d'une version plus récente). */
     function _sansMelange(ici, etat, motif) {
-        return { etat, motif: motif || null, valeur: ici, change: false, apport: _apport(null, null), conflits: [], aDire: { dossiersReunis: 0, deuxDossiers: 0, deuxEpisodesOuverts: 0 } };
+        return { etat, motif: motif || null, valeur: ici, change: false, apport: _apport(null, null), conflits: [], aDire: { dossiersReunis: 0, deuxDossiers: 0, deuxEpisodesOuverts: 0, dossiersDetruits: 0 } };
     }
 
     const MOTIFS_SANS_MELANGE = { illisible: 'ILLISIBLE', 'plus-recent': 'PLUS_RECENT' };
@@ -1605,7 +1695,8 @@
      * @returns {{etat: 'identique'|'vient'|'garde'|'fusion', motif: (string|null), valeur: *, change: boolean,
      *   apport: {services, dossiers, seances, observations, releves, rencontres},
      *   conflits: Array<{id, type: 'dossier'|'service', coursId, dossierId?, prenom?, nom?, differences: Array<{quoi, date}>}>,
-     *   aDire: {dossiersReunis: number, deuxDossiers: number, deuxEpisodesOuverts: number}}}
+     *   aDire: {dossiersReunis: number, deuxDossiers: number, deuxEpisodesOuverts: number, dossiersDetruits: number}}}
+     *   `aDire.dossiersDetruits` (23 déc. 2026) : les dossiers encore présents d'un côté qu'une destruction de l'autre a emportés.
      *   `vient` : rien ici, le stock de l'autre vient entier. `garde` : un des deux stocks ne se lit pas (`motif` :
      *   ICI_ILLISIBLE, ICI_PLUS_RECENT, AUTRE_ILLISIBLE, AUTRE_PLUS_RECENT), rien n'est mélangé. `change` : `valeur`
      *   diffère de `ici` (à écrire). Rejouée sur son propre résultat, la même fusion n'apporte plus rien.
@@ -1618,7 +1709,7 @@
         if (eI !== 'lisible') return _sansMelange(ici, 'garde', 'ICI_' + MOTIFS_SANS_MELANGE[eI]);
         if (eA !== 'lisible') return _sansMelange(ici, 'garde', 'AUTRE_' + MOTIFS_SANS_MELANGE[eA]);
 
-        const F = { choix: choix || {}, conflits: new Map(), aDire: { dossiersReunis: 0, deuxDossiers: 0, deuxEpisodesOuverts: new Set() } };
+        const F = { choix: choix || {}, conflits: new Map(), aDire: { dossiersReunis: 0, deuxDossiers: 0, deuxEpisodesOuverts: new Set(), dossiersDetruits: 0 } };
         const valeur = _normal(ici);
         const venu = clone(autre);
         Object.keys(venu.services).forEach(coursId => {
@@ -1634,7 +1725,7 @@
         return {
             etat: (change || conflits.length) ? 'fusion' : 'identique', motif: null, valeur: change ? valeur : ici, change,
             apport: _apport(ici, valeur), conflits,
-            aDire: { dossiersReunis: F.aDire.dossiersReunis, deuxDossiers: F.aDire.deuxDossiers, deuxEpisodesOuverts: F.aDire.deuxEpisodesOuverts.size }
+            aDire: { dossiersReunis: F.aDire.dossiersReunis, deuxDossiers: F.aDire.deuxDossiers, deuxEpisodesOuverts: F.aDire.deuxEpisodesOuverts.size, dossiersDetruits: F.aDire.dossiersDetruits }
         };
     }
 
@@ -2229,6 +2320,23 @@
         return window.InscriptionsCibles.annuler(observationId, '', { geste: 'Annuler une observation', magasin: magasinObservations(coursId, null) });
     }
 
+    /**
+     * DÉTRUIT un dossier (23 déc. 2026) : le dossier, ses observations et ses relevés partent pour de bon ; il en reste
+     * une trace sans nom ni DA (`dossiersDetruits`). Refusé tant qu'un épisode est en cours. SANS RETOUR : la vue demande
+     * une confirmation forte avant d'appeler.
+     * @returns {Promise<{ok:boolean, motif?:string, parti?:{dossiers, seances, observations, releves}}>}
+     */
+    async function detruireDossier(coursId, dossierId, calage) {
+        let parti = null;
+        const r = await _ecrire(coursId, 'Détruire un dossier', (service) => {
+            const refus = motifsRefusDestruction(service, String(dossierId), calage);
+            if (refus.length) return refus[0];
+            parti = _detruireDansLeService(service, String(dossierId));
+            return null;
+        });
+        return r.ok ? { ok: true, parti } : r;
+    }
+
     window.DossiersService = {
         CLE, CLE_DEMO, FORMAT, VERSION, MOTIFS, NOM_ECHELLE,
         LONGUEUR_DESCRIPTION, LONGUEUR_ETIQUETTE, LONGUEUR_CODE, LONGUEUR_NOM_NIVEAU, LONGUEUR_NOM_INTERVENTION, LONGUEUR_BESOIN, LONGUEUR_COURS_ELEVE,
@@ -2258,6 +2366,8 @@
         seanceRetiree, seancesActives, seancesActivesDeLEpisode, seancesRetireesDe, motifsRefusCorrectionSeance, motifsRefusBesoin, usageDuProcessus, masqueDesNoms,
         corrigerSeance, retirerSeance, reprendreSeance, corrigerBesoinIntervention, retirerProcessus,
         // Réunir deux stocks, un service sans fiche (1.290, lot B, 23 déc. 2026)
-        fusionner, compterDuService, servicesSansFiche
+        fusionner, compterDuService, servicesSansFiche,
+        // Détruire un dossier (23 déc. 2026)
+        dossiersDetruitsDe, motifsRefusDestruction, ceQueLaDestructionEmporte, detruireDossier
     };
 })();
