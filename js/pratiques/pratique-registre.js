@@ -446,8 +446,9 @@ const METHODE_PAR_FAMILLE = {
 /**
  * #465 (24 déc. 2026) — CE QUE LA FICHE ET L'ASSISTANT ÉCRIVENT PRIME SUR L'INSTANTANÉ `.config`.
  *
- * « Dupliquer » et « Dériver une variante » écrivent dans la copie un instantané résolu (`.config`), à côté des champs
- * que la fiche et l'assistant éditent (`type`, `calcul_note`, `configuration.*`). Ni l'une ni l'autre n'écrit `.config` :
+ * « Dériver une variante » (Labo › Exploration des pratiques ; `dupliquerPratique`, pratiques.js) écrit dans la copie un
+ * instantané résolu (`.config`), à côté des champs que la fiche et l'assistant éditent (`type`, `calcul_note`,
+ * `configuration.*`). Une maquette adoptée le garde. Ni la fiche ni l'assistant n'écrivent `.config` :
  * tant qu'il passait en premier, une cible retirée d'une copie en dénotation restait exigée (80 plafonné à 59, mesuré),
  * une cible ajoutée n'était pas exigée, et un type changé gardait la méthode de l'ancien.
  * Ordre : la racine, puis `configuration`, puis `.config` (le repli : la forme d'import, #712, qui n'a que lui).

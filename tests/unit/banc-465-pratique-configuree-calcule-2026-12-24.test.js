@@ -68,7 +68,7 @@ function lire(pratique, donnees) {
             erreur: details ? details.erreur : null, echelle: instance && instance.config.echelle };
     } finally { b.restaurerHorloge(); }
 }
-/** La copie telle que « Dupliquer » et « Dériver une variante » l'écrivent (`dupliquerPratique`, js/pratiques.js). */
+/** La copie telle que « Dériver une variante » l'écrit (`dupliquerPratique`, js/pratiques.js) ; une maquette adoptée la garde. */
 function copier(original, id) {
     const b = monterBanc({ pratique: original, productions: [], evaluations: [] });
     let r; try { r = b.win.construireConfigComplete(original); } finally { b.restaurerHorloge(); }
