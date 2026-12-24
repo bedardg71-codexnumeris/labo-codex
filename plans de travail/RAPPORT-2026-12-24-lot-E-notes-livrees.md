@@ -18,7 +18,9 @@ La fenêtre « Clore » commence par une étape neuve, « 1. Les notes finales �
 - Le fichier sans nom porte la même liste, par élève, sans DA.
 - Tant que les notes ne sont pas confirmées, ni le fichier ni « Clore » ne s'offrent.
 
-## Suppositions à confirmer (N-S)
+**VALIDÉ par Grégoire le 24 déc. 2026, 10 h 21 (« Validé ») : les mots N1 à N12 et les suppositions N-S1 à N-S7.**
+
+## Suppositions (N-S), validées
 
 - N-S1. La liste est obligatoire : on ne clôt pas sans l'avoir confirmée (même si tous les champs sont vides).
 - N-S2. Une note livrée égale à la note calculée RETIRE une note retenue qui existait (règle du 8 déc. : « un champ vidé rend sa place à la note calculée », étendue au champ ramené à la calculée).
@@ -28,7 +30,7 @@ La fenêtre « Clore » commence par une étape neuve, « 1. Les notes finales �
 - N-S6. « Revoir les notes » remet le fichier à refaire, puisqu'il porte les notes.
 - N-S7. Rouvrir un trimestre ne retire pas `notesLivrees` ; la prochaine clôture la réécrit.
 
-## Mots à valider (N)
+## Mots (N), validés
 
 - N1. « 1. Les notes finales »
 - N2. « Inscris pour chaque élève la note que tu as livrée dans Léa. Chaque champ part de la note que tu as déjà fixée ou, sinon, de la dernière note que Luciole a calculée. Une note que tu corriges ici devient la note retenue de l'élève. Laisse le champ vide si aucune note n'a été livrée. »

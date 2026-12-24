@@ -3035,7 +3035,7 @@ var LIBELLES_DES_CLES = {
     inscriptionsCibles: { nom: 'les inscriptions sur les cibles', unite: 'inscription' },   // K2' (complément 9 h 17)
     // La note retenue (8 déc. 2026) : un objet { [da]: entrée }. Mots PROPOSÉS (rapport du 8 déc.).
     notesRetenues: { nom: 'les notes que tu as fixées', unite: 'note' },
-    // Les notes livrées (24 déc. 2026), inscrites à « Clore » : un objet { [da]: entrée }. Mots PROPOSÉS (rapport du lot E, N12).
+    // Les notes livrées (24 déc. 2026), inscrites à « Clore » : un objet { [da]: entrée }. Mots validés par Grégoire le 24 déc. 2026, 10 h 21 (rapport du lot E, N12).
     notesLivrees: { nom: 'les notes finales livrées', unite: 'note' }
 };
 
