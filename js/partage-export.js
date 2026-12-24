@@ -232,6 +232,10 @@
     };
     var ORDRE_DEPENDANCES = ['grilles', 'echelles', 'cartouches', 'productions', 'pratiques'];
 
+    // #696 (1.296, lot C) — texte PROPOSÉ (T8 de la consigne du 23 déc. 2026), à valider par Grégoire.
+    var TEXTE_COPIE_PARTAGEE = 'La personne reçoit une copie. Ce qu\'elle en fait ne change rien à ton original.';
+    partageExport.TEXTE_COPIE_PARTAGEE = TEXTE_COPIE_PARTAGEE;
+
     /**
      * #1081 (4.186) — ce que le fichier emporte EN PLUS de l'item, une ligne par ressource : « Grille : « Nom » ».
      * Lu dans `dependances.entites`, la liste même que `construirePackage` verse dans le fichier. Pur.
@@ -320,6 +324,12 @@
             carte.appendChild(el('p', null,
                 'Le fichier est signé avec ta clé : la personne qui l\'importe '
                 + 'pourra vérifier qu\'il vient bien de toi et qu\'il n\'a pas été modifié.'));
+
+            // #696 (1.296, lot C) : partager, c'est donner une COPIE. Dit ici, jamais dans une fenêtre de
+            // suppression (décision du 3 sept. 2026).
+            var blocCopie = el('p', null, TEXTE_COPIE_PARTAGEE);
+            blocCopie.id = 'partage-export-copie';
+            carte.appendChild(blocCopie);
 
             var actions = el('div', 'modal-actions-centre');
             var btnAnnuler = el('button', 'btn btn-annuler', 'Annuler');

@@ -550,6 +550,10 @@
         if (id) noeud.id = id;
         parent.appendChild(noeud);
     }
+    // #696 (1.296, lot C) — texte PROPOSÉ (T9 de la consigne du 23 déc. 2026), à valider par Grégoire.
+    var TEXTE_COPIE_RECUE = 'C\'est une copie : ce que tu en fais ne change rien à l\'original. '
+        + 'Elle reste à part, dans la section « Partagés ».';
+    partageImport.TEXTE_COPIE_RECUE = TEXTE_COPIE_RECUE;
 
     function formaterErreursValidation(erreurs) {
         var lignes = erreurs.map(function (e) {
@@ -656,8 +660,11 @@
                 carte.appendChild(avert);
             }
 
-            carte.appendChild(el('p', 'u-texte-09',
-                'Les items importés restent à part (section « Partagés ») : rien n\'est mélangé à tes propres documents.'));
+            // #696 (1.296, lot C) : c'est une COPIE. La phrase d'avant (« restent à part ») est complétée,
+            // pas doublée ; jamais dans une fenêtre de suppression (décision du 3 sept. 2026).
+            var blocCopie = el('p', 'u-texte-09', TEXTE_COPIE_RECUE);
+            blocCopie.id = 'partage-previz-copie';
+            carte.appendChild(blocCopie);
 
             var actions = el('div', 'modal-actions-centre');
             var btnAnnuler = el('button', 'btn btn-annuler', 'Annuler');
