@@ -1,0 +1,78 @@
+# Rapport : verdict WebKit de la 1.291.0
+
+24 déc. 2026, Mac de Grégoire, 15 h 05 à 18 h 30 (Toronto). Mandat : `plans de travail/MANDAT-2026-12-24-assemblage-1.291.0.md`.
+
+## En une ligne
+
+**Jeton ROUGE (code 1) sur `de5f1daad`.** Un rouge neuf, propre à la version : `parcours-4-recevoir-et-rendre-2026-11-09.spec.js:345`. Rouge 4 fois sur 4 sur le sommet, vert 3 fois sur 3 sur `origin/main`. Rien n'est à mettre en ligne en l'état (règle 18, cas 3 ; point (b) du mandat).
+
+## 1. Ouverture (sans écart)
+
+| Mesure | Valeur |
+|---|---|
+| Sommet de `origin/assemblage/1.291.0-2026-12-24` | `de5f1daad29d0ca76a7c95b2464c6601abc32e5e` (attendu) |
+| `origin/main` | `274444d7c7f675d5b0c3623fb85d3d089c62a3a0` (attendu), ancêtre du sommet |
+| Node | 24.18.0 |
+| Autre vérification en cours | aucune (ni playwright ni vitest) |
+| Arbres `../labo-codex-1.290.0` et `-rapport` | n'existent plus |
+| Mémoire libre, secteur, dernier redémarrage | 79 %, sur secteur, 8 h 19 |
+| Arbre | `../labo-codex-1.291.0`, branche locale du même nom, `npm ci` fait |
+| État du verdict de la 1.290 | mis de côté : `pw-morceaux-1.290.0-e741af7e4` |
+
+## 2. Vitest
+
+Entier, depuis `tests/` : **15 632 essais verts, 1 142 fichiers**, 55 s.
+
+## 3. Les six bancs de parcours (point 3)
+
+`je-regarde-cours`, `parcours-je-regarde`, `nous-faisons-classe`, `je-regarde-cibles`, `centre-d-aide-parcours`, `ortho-parcours-ouvrir-ton-service` : **19 essais, tous verts au premier essai**, 208 s, mémoire 80 → 79 %.
+
+## 4. Verdict complet
+
+40 demi-morceaux au premier plan, un à la fois, sous `caffeinate -i`. Mémoire libre entre 78 et 82 % du début à la fin ; la garde n'a jamais refusé. 19b (825 s, deux délais de 300 s) et 20b (420 s) joués par la commande directe, gardes vérifiées : ils dépassent le chien de garde de 8 min, comme à la 1.290.0.
+
+`juger 20` : **2 455 essais, 2 407 verts, 25 verts au second essai, 23 rouges (22 à la base, 1 neuf), 80 sautés.** Jeton écrit, code 1.
+
+### Le rouge neuf
+
+`parcours-4-recevoir-et-rendre-2026-11-09.spec.js` › « Recevoir les productions, rendre tes rétroactions », la voie sans fichier : « Rien à importer », « n sur 4 », retenue pour « Reprendre » et « Refaire » (1180 px), ligne 345.
+
+**Faits.**
+- Délai de 300 s dépassé à la ligne 366, `page.selectOption('#eval_…', 'D')`, sur le premier critère de la grille (« Clarté »). Le menu est trouvé **désactivé** (`<select disabled>`), puis détaché et recréé, puis invisible jusqu'au délai.
+- À l'échec, la bulle affichée est celle de l'étape **3 sur 4**, « Rends tes rétroactions », avec la confirmation « ✓ C'est fait : l'évaluation est verrouillée. », à l'onglet « Exporter ». Le banc, lui, en est encore à l'étape 1 : il n'a ni choisi de niveau ni touché le cadenas.
+- Mesures, essai joué seul, sans second essai :
+
+| Arbre | Résultat |
+|---|---|
+| Sommet `de5f1daad`, dans le verdict (19b) | rouge, rouge (300 s, 306 s) |
+| Sommet `de5f1daad`, seul | rouge (301 s), même ligne |
+| `origin/main` `274444d7c`, seul | vert, vert, vert (36 s, 37 s, 35 s) |
+
+- Au verdict de la 1.290.0 (`e741af7e4`), le même essai avait dépassé le même délai à la même ligne au premier essai, puis vert au second (42 s). Il n'est pas à la base.
+
+**Inférence (non mesurée).** L'évaluation s'ouvre déjà verrouillée, ou le parcours la tient pour verrouillée, avant le geste du banc : le parcours saute à l'étape 3. Le lot touche `js/parcours-moteur.js` (le défilement de `amenerLeGesteSuivant`), `js/parcours-recevoir.js` et `js/parcours-evaluer.js` ; je n'ai pas cherché lequel. Le précédent de la 1.290.0 dit qu'une cause intermittente existait déjà sur `main` ; le lot la rend systématique sur ce Mac (4 sur 4 contre 0 sur 3).
+
+**Ce que ce rouge n'est pas.** Aucune note, aucun niveau, aucun dépistage comparé n'a changé (point (a)) : c'est un geste qui n'aboutit pas, pas une valeur fausse.
+
+**Disposition.** Règle 18, cas 3 : arrêt. Ni la base ni un banc n'ont été retouchés. Recommandation : chercher pourquoi l'évaluation ouverte par « Rien à importer » est verrouillée avant le premier niveau choisi (voie sans fichier, 1180 px), corriger dans le lot, puis rejouer d'abord ce banc et les `parcours-*`, avant un verdict neuf.
+
+### Rouges à la base (22)
+
+21 de `echecsConnus` et 1 de `echecsIntermittents` (`pratique-restee-en-denotation-2026-12-04`, 19b). Les mêmes 22 qu'à la 1.290.0, moins aucun, plus aucun.
+
+### Verts au second essai (25)
+
+Dont, dans le périmètre du point (b) : `je-regarde-cours-2026-11-19` (sept bulles), `parcours-5-monter-ton-cours` (capture 25, déjà instable à la 1.290.0), `parcours-fleches-2026-11-10` (zoom au pincement), `bulle-sur-telephone-2026-11-09`, les quatre `entree-demo-2026-11-30` (déjà instables aux 1.289.0 et 1.290.0). `presences-lot-d-enregistrement` : vert au second essai, non remesuré (point (d)). La liste entière est dans le jeton.
+
+Bancs d'Aide (point (c)) : aucun rouge hors base ; `aide-lot-2c-bis-1152` reste un rouge connu.
+
+## 5. Délégation (règle 18)
+
+Aucun cas 1 ni cas 2 exercé. Un cas 3 : le rouge neuf ci-dessus.
+
+## 6. État laissé sur le Mac
+
+- `../labo-codex-1.291.0` : sommet jugé `de5f1daad`, jeton rouge ; seul ce rapport s'y ajoute.
+- `../labo-codex-1.291.0-temoin-main` : arbre témoin détaché sur `274444d7c`, créé pour la mesure. À retirer par `git worktree remove` (sans `--force`) quand il ne sert plus.
+- Outil et relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.291.0/` (jugement, rouges par demi-morceau, journaux `p4-sommet-1`, `p4-main-1` à `3`).
+- Rien sur `main`, aucune demande de fusion touchée, aucun processus arrêté.
