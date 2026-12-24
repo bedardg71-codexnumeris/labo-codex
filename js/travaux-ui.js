@@ -982,7 +982,7 @@
         return memorise
             ? 'Le dossier choisi est mémorisé d\'une session à l\'autre.'
             : 'L\'accès au dossier sera redemandé à chaque démarrage. Pour le mémoriser : '
-              + 'Réglages > Préférences > Sécurité.';
+              + 'Réglages › Préférences › Sécurité.';
     }
 
     /**

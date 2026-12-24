@@ -117,16 +117,16 @@
         ECHELLE_INTROUVABLE: 'L’échelle de cette pratique est introuvable dans ce trimestre : aucun niveau ne peut être retenu. Rouvre la pratique dans l’assistant pour la choisir.',
         ECHELLE_VIDE: 'L’échelle de cette pratique n’a aucun niveau : aucun niveau ne peut être retenu.',
         ORDRE_SANS_BORNE: (noms) => `L’ordre des niveaux est illisible : ${noms} n’${noms.indexOf(' et ') !== -1 ? 'ont' : 'a'} pas de borne « Min ». `
-            + 'Aucun niveau n’est retenu tant que l’échelle ne dit pas l’ordre de ses niveaux (Conception → Échelles de performance).',
+            + 'Aucun niveau n’est retenu tant que l’échelle ne dit pas l’ordre de ses niveaux (Conception › Échelles de performance).',
         ORDRE_EGALITE: (a, b) => `L’ordre des niveaux est illisible : « ${a} » et « ${b} » ont la même plage. `
-            + 'Aucun niveau n’est retenu tant que l’échelle ne dit pas lequel est le plus haut (Conception → Échelles de performance).',
+            + 'Aucun niveau n’est retenu tant que l’échelle ne dit pas lequel est le plus haut (Conception › Échelles de performance).',
         ORDRE_CODE_DOUBLE: (code) => `L’ordre des niveaux est illisible : deux niveaux portent le code « ${code} ». `
-            + 'Aucun niveau n’est retenu tant que chaque niveau n’a pas son propre code (Conception → Échelles de performance).',
+            + 'Aucun niveau n’est retenu tant que chaque niveau n’a pas son propre code (Conception › Échelles de performance).',
         ORDRE_SANS_OUTIL: 'L’ordre des niveaux ne peut pas être lu : aucun niveau n’est retenu.',
         AUCUNE_CIBLE: 'Cette pratique n’a aucune cible. Rouvre-la dans l’assistant pour dire les cibles du cours.',
         POIDS: (cible) => `Note non calculable : la cible « ${cible} » n’a pas de poids plus grand que zéro. Rouvre la pratique dans l’assistant pour lui en donner un.`,
         VALEUR_MANQUANTE: (niveau, cible) => `Note non calculable : le niveau « ${niveau} », retenu pour la cible « ${cible} », n’a pas de valeur ponctuelle. `
-            + 'Donne-lui une valeur dans Conception → Échelles de performance.',
+            + 'Donne-lui une valeur dans Conception › Échelles de performance.',
         ATTENTE: (etiquettes) => `Pas encore de note : ${etiquettes.length > 1 ? 'les cibles' : 'la cible'} ${etiquettes.map(e => '« ' + e + ' »').join(', ')} `
             + `${etiquettes.length > 1 ? 'sont' : 'est'} sans donnée. La note se calcule quand chaque cible a un niveau retenu, ou à l’arrêt des notes.`,
         // 22 déc. 2026, règle 17 : mots PROPOSÉS (TEXTES-2026-12-22-releve-par-cible.md).

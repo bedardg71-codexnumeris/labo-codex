@@ -4,7 +4,7 @@
    Backlog : #251
 
    Vocation
-     UI de la carte « Codex data » dans Réglages > Données. Modale d'extraction
+     UI de la carte « Codex data » dans Réglages › Données. Modale d'extraction
      qui détecte automatiquement le mode (FSAPI ou ZIP) et propose la liste
      des archives ou un input file selon le navigateur.
 
@@ -87,7 +87,7 @@ function _notifErreur(titre, msg) {
 }
 
 /* ===============================
-   STATS DE LA CARTE 3 (Réglages > Données)
+   STATS DE LA CARTE 3 (Réglages › Données)
    =============================== */
 
 /**
@@ -102,7 +102,7 @@ function rafraichirStatsCarte() {
     var n = liste.length;
 
     if (n === 0) {
-        el.innerHTML = '<em>Aucune archive disponible. Archive d\'abord un groupe-cours via le menu Codex &gt; Archiver.</em>';
+        el.innerHTML = '<em>Aucune archive disponible. Archive d\'abord un groupe-cours via le menu Codex › Archiver.</em>';
         return;
     }
 

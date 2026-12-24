@@ -1007,7 +1007,7 @@ COMMENT UTILISER CETTE CONFIGURATION
 -------------------------------------------
 
 1. Téléchargez le fichier config-xxx.json
-2. Dans l'application, allez dans Paramètres > Import/Export
+2. Dans l'application, allez dans Paramètres › Import/Export
 3. Clique sur "Importer une configuration complète"
 4. Sélectionne le fichier téléchargé
 5. L'application importera automatiquement toutes les ressources

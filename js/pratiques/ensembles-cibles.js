@@ -31,7 +31,7 @@
     // Mots PROPOSÉS (plans de travail/TEXTES-2026-11-20-par-standards-lot-1.md) : Grégoire les relit sur l'aperçu.
     const MOTIF_AUCUNE_CIBLE = 'Ajoute au moins une cible : une pratique par standards note des cibles d\'apprentissage.';
     const MOTIF_AUCUNE_ECHELLE = 'Choisis l\'échelle des niveaux : sans elle, aucun niveau ne pourra être inscrit.';
-    const MOTIF_ECHELLE_SANS_ZERO = 'Cette échelle n\'a aucun niveau qui vaut 0\u00a0% : le niveau « sans donnée » vaut 0\u00a0%. Choisis une autre échelle, ou ajoute-lui ce niveau dans Conception → Échelles de performance.';
+    const MOTIF_ECHELLE_SANS_ZERO = 'Cette échelle n\'a aucun niveau qui vaut 0\u00a0% : le niveau « sans donnée » vaut 0\u00a0%. Choisis une autre échelle, ou ajoute-lui ce niveau dans Conception › Échelles de performance.';
     const MOTIF_SANS_DONNEE = 'Désigne le niveau qui veut dire « sans donnée » : une cible le porte tant qu\'aucun niveau n\'y est inscrit.';
     const MOTIF_SANS_ETIQUETTE = 'Une cible n\'a pas d\'étiquette : donne-lui une étiquette courte, ou retire-la.';
     // Texte F10 du lot 1 (accepté) : la fiche le dit, et le tableau des cibles (lot 2) le reprend tel quel.
@@ -231,7 +231,7 @@
             id: id,
             nom: 'Échelle de départ – Par standards',
             description: 'Cinq niveaux, de 0 à 4, qui valent 0, 25, 50, 75 et 100\u00a0%. Le niveau 0 dit « sans donnée ». '
-                + 'Les noms et les valeurs sont un point de départ : modifie-les dans Conception → Échelles de performance.',
+                + 'Les noms et les valeurs sont un point de départ : modifie-les dans Conception › Échelles de performance.',
             niveaux: [
                 { code: '0', nom: 'Données insuffisantes', description: 'Pas encore de trace valable : cible pas encore évaluée, ou travail très incomplet.',
                     min: 0, max: 12.49, valeurCalcul: 0, couleur: 'var(--gris-moyen)' },

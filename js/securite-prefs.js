@@ -12,7 +12,7 @@
      1. La migration silencieuse au premier démarrage avec la nouvelle
         version (pref non définie → on l'écrit à `false` et on purge les
         handles dormants).
-     2. L'hydratation du toggle UI dans Réglages > Préférences > Sécurité.
+     2. L'hydratation du toggle UI dans Réglages › Préférences › Sécurité.
      3. Le câblage du dispatcher data-on-change.
    =============================== */
 
@@ -51,7 +51,7 @@
                 }
             } catch (e) { /* silent */ }
             console.warn('[Sécurité] Première activation Défense D : persistance FSAPI désactivée par défaut. ' +
-                         'Tu peux la réactiver dans Réglages > Préférences > Sécurité.');
+                         'Tu peux la réactiver dans Réglages › Préférences › Sécurité.');
         }
 
         localStorage.setItem(CLE_MIGRATION, 'done');

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Sentinelle-cliquet — #299 (clôture, 3 juillet 2026, vague 3 batch 2) :
-// balayage des références d'onglets périmées « Réglages → X ».
+// balayage des références d'onglets périmées « Réglages › X ».
 //
 // Historique : lots user-facing livrés les 13 et 15 juin ; restaient des
 // COMMENTAIRES de code dont les destinations étaient « à confirmer ». Confirmées
@@ -12,17 +12,17 @@ import { fileURLToPath } from 'node:url';
 // seulement) :
 //   - « Réglages › Enseignant »        → Cadre › Trimestre › Enseignant·e
 //     (dropdown v2-selectEnseignant, index.html section calendrier-trimestre) ;
-//   - « Réglages → Snapshots »          → Réglages → Données (bloc Captures) ;
-//   - « Réglages → Interprétation »     → l'UI N'EXISTE PLUS (seuils par défaut
+//   - « Réglages › Snapshots »          → Réglages › Données (bloc Captures) ;
+//   - « Réglages › Interprétation »     → l'UI N'EXISTE PLUS (seuils par défaut
 //     de interpretation-config.js, plus de page de réglage) ;
 //   - « Réglages › Portfolio »          → config portfolio de la pratique active ;
-//   - « Réglages → Aperçu »             → la sous-section a DISPARU : le module
+//   - « Réglages › Aperçu »             → la sous-section a DISPARU : le module
 //     entier js/statistiques.js (qui la peuplait) était MORT (cible
 //     reglages-apercu absente d'index.html, init no-op, 0 autre appelant)
 //     → RETIRÉ (zéro-dette), avec sa balise script et son init dans main.js.
 //
 // Le cliquet interdit le RETOUR de ces libellés périmés dans js/ ; les
-// destinations valides (« Réglages → Données », etc.) restent permises.
+// destinations valides (« Réglages › Données », etc.) restent permises.
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dossierJs = path.join(racine, 'js');
@@ -36,7 +36,7 @@ function lireTousLesJs() {
 describe('sentinelle-cliquet · références d\'onglets périmées (#299)', () => {
     const fichiers = lireTousLesJs();
 
-    it('aucun libellé périmé « Réglages → Aperçu / Snapshots / Interprétation / Portfolio / Enseignant » dans js/', () => {
+    it('aucun libellé périmé « Réglages › Aperçu / Snapshots / Interprétation / Portfolio / Enseignant » dans js/', () => {
         const perimes = [
             /Réglages\s*[→›]\s*Aperçu/,
             /Réglages\s*[→›]\s*Snapshots/,
@@ -58,7 +58,7 @@ describe('sentinelle-cliquet · références d\'onglets périmées (#299)', () =
         expect(tout).toMatch(/Réglages\s*[→›]\s*Données/);
         // Le chemin des Réglages iOS/iPad (app Apple, PAS Labo Codex) est intact
         const codex = readFileSync(path.join(racine, 'js', 'codex.js'), 'utf8');
-        expect(codex).toContain('Réglages → Général → Stockage iPad');
+        expect(codex).toContain('Réglages › Général › Stockage iPad');
     });
 
     it('zéro-dette : le module mort statistiques.js est entièrement retiré (fichier, script tag, init)', () => {

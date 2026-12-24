@@ -5,7 +5,7 @@
    Architecture : docs/architecture/ECOSYSTEME-DONNEES.md
 
    Vocation
-     Affiche dans Réglages > Données la liste des archives archivées
+     Affiche dans Réglages › Données la liste des archives archivées
      (manifeste local maintenu par reserve.js #248) et le statut du
      dossier FSAPI lié.
 

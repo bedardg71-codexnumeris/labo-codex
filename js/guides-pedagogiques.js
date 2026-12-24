@@ -124,7 +124,7 @@
                     titre: 'Les trois indices en détail',
                     contenu: `
 <h4>A — Assiduité</h4>
-<p>L'indice A se calcule à partir des présences enregistrées dans le module Suivi → Saisie des présences. Une présence enregistrée pour une période compte ; une absence (justifiée ou non) ne compte pas.</p>
+<p>L'indice A se calcule à partir des présences enregistrées dans le module Suivi › Saisie des présences. Une présence enregistrée pour une période compte ; une absence (justifiée ou non) ne compte pas.</p>
 <h4>C — Complétion</h4>
 <p>L'indice C se calcule à partir des productions attendues dans le trimestre. Une production est « complétée » dès qu'elle est remise, indépendamment de la note obtenue. Les productions à venir ne pénalisent pas C tant que leur date d'échéance n'est pas passée.</p>
 <p>Calcul : <code>C = productions remises / productions attendues échues</code></p>
@@ -213,13 +213,13 @@
                     contenu: `
 <p>Voici comment utiliser concrètement la RàI dans l'app :</p>
 <h4>1. Configure ta grille de dépistage</h4>
-<p>Va dans <strong>Conception → Grilles de critères</strong>. Ta grille contient les critères que tu utilises pour évaluer les productions. Chaque critère porte un attribut <strong>niveau SOLO</strong> (Multistructurel, Relationnel, ou Abstrait étendu). Le dépistage surveille particulièrement les critères Multistructurels.</p>
+<p>Va dans <strong>Conception › Grilles de critères</strong>. Ta grille contient les critères que tu utilises pour évaluer les productions. Chaque critère porte un attribut <strong>niveau SOLO</strong> (Multistructurel, Relationnel, ou Abstrait étendu). Le dépistage surveille particulièrement les critères Multistructurels.</p>
 <h4>2. Évalue les productions normalement</h4>
 <p>À chaque production évaluée (annotée et notée), l'app met à jour automatiquement les indices et patterns pour chaque étudiant·e. Aucune saisie supplémentaire requise.</p>
 <h4>3. Consulte les patterns dans le profil étudiant</h4>
-<p>Va dans <strong>Suivi → Profils individuels</strong>. Le profil affiche le pattern actuel de l'étudiant·e avec son badge, les critères en défi classés par niveau SOLO, et la trajectoire récente.</p>
+<p>Va dans <strong>Suivi › Profils individuels</strong>. Le profil affiche le pattern actuel de l'étudiant·e avec son badge, les critères en défi classés par niveau SOLO, et la trajectoire récente.</p>
 <h4>4. Documente tes interventions</h4>
-<p>Le module <strong>Suivi → Interventions</strong> te permet de planifier une intervention, de documenter ce que tu as fait, et de revenir mesurer la réponse de l'étudiant·e à travers les artefacts suivants. C'est le cycle <em>teach-test-revise-test</em> de Fuchs.</p>
+<p>Le module <strong>Suivi › Interventions</strong> te permet de planifier une intervention, de documenter ce que tu as fait, et de revenir mesurer la réponse de l'étudiant·e à travers les artefacts suivants. C'est le cycle <em>teach-test-revise-test</em> de Fuchs.</p>
 <h4>5. Suis les sous-groupes</h4>
 <p>Quand plusieurs étudiant·es partagent un défi commun, l'app peut suggérer des sous-groupes pour des interventions ciblées de palier 2. Le formulaire d'intervention propose les critères en défi communs — tu n'as qu'à valider ou ajuster.</p>
 <div class="guide-pedagogique-astuce">La RàI n'est pas un système qui te dit quoi faire. C'est un système qui t'aide à voir ce qui se passe pour mieux décider. Si l'app te suggère un palier 3 pour un·e étudiant·e mais que ton jugement professionnel te dit autre chose, fais confiance à ton jugement — et utilise les données pour expliquer ta décision à toi-même et aux autres intervenants.</div>`
@@ -327,7 +327,7 @@
                 {
                     titre: 'Choisir en conscience',
                     contenu: `
-<p>Le choix d'une pratique se fait dans <strong>Conception → Pratiques de notation</strong>. Quelques repères pour décider.</p>
+<p>Le choix d'une pratique se fait dans <strong>Conception › Pratiques de notation</strong>. Quelques repères pour décider.</p>
 <h4>Une pratique n'est pas une fin en soi</h4>
 <p>Le Conseil supérieur de l'éducation rappelle que la valeur informative d'une note, seule, est pauvre : elle «&nbsp;ne dit rien des forces et des faiblesses de la personne&nbsp;». Une PAN ne corrige cela que si elle est <strong>accompagnée de rétroaction</strong> et intégrée à un dispositif d'apprentissage (enseignement explicite, dépistage RàI). Seule, elle peut donner l'impression d'une notation laxiste ; intégrée, elle devient un système défendable.</p>
 <h4>Le jugement professionnel prime</h4>
