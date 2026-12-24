@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.288 (23 déc. 2026 : demandes n° 223, 224, 225, 226, 233 et 238, réunies à l'assemblage du 23 déc., Toronto)
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.288.0 », à valider par Grégoire.
+            version: '1.288',
+            couleur: 'vert',
+            titre: 'Des premiers pas plus simples',
+            items: [
+                'Nouvelle installation&nbsp;: le dépistage RàI et les niveaux SOLO sont maintenant éteints au départ. Luciole te les présente dans Suivi et tu les allumes quand tu en as besoin. Si tu as déjà un trimestre, tes réglages ne changent pas.',
+                'Navigation&nbsp;: la page Observation quitte Labo. Elle s’appelle maintenant Dépistage et se trouve à la fin de Suivi.',
+                'Profil&nbsp;: l’onglet Accompagnement reste maintenant visible quand le dépistage RàI est éteint. Tu y gardes tes interventions.',
+                'Étiqueter une grille&nbsp;: dans l’exemple, Luciole demande une seule étiquette à la fois, dans l’ordre. Une fois la première section faite, «&nbsp;Voir la suite de l’exemple&nbsp;» pose les autres.',
+                'Messages&nbsp;: dans les grilles, les échelles, les cartouches et les productions, les messages d’erreur et de refus s’affichent maintenant dans Luciole plutôt que dans une fenêtre du navigateur.',
+                'Navigateur trop ancien&nbsp;: si le tien ne peut pas afficher Luciole correctement, l’accueil te le dit.',
+                'Compteur de pages&nbsp;: il compte maintenant aussi l’ouverture de six fenêtres, comme la Bibliothèque IA ou le relevé par cible. Il ne reçoit toujours que leur nom.'
+            ]
+        },
+        {
             // 1.287 (23 déc. 2026 : demandes n° 214 à 222, réunies à l'assemblage du 23 déc., Toronto)
             // Titre et lignes proposés par le fil « Assembler la version 1.287.0 », validés par Grégoire le 23 déc. 2026 à 14 h 46 (Toronto) ; phrase de la Modélisation validée à 14 h 57.
             version: '1.287',
