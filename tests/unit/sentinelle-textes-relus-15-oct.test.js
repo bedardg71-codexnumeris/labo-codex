@@ -105,7 +105,9 @@ describe('Bloc 2 — l\'aide de l\'import d\'un trimestre à l\'autre', () => {
         expect(composant).not.toContain('o.aide');
     });
 
-    const DANS_LA_BIBLIOTHEQUE = ['échelles', 'productions'];
+    // ↻ #479 (1.296) : les échelles quittent cette liste. Leur import copie désormais dans le trimestre actif,
+    // comme celui des grilles, et leur bulle le dit (texte PROPOSÉ le 23 déc. 2026, à valider par Grégoire).
+    const DANS_LA_BIBLIOTHEQUE = ['productions'];
     it('chaque « Tout importer » porte sa bulle, avec le nom de sa bibliothèque', () => {
         for (const [f, action, nom] of BIBLIOTHEQUES) {
             // #1154, #1155 : les fenêtres en deux colonnes passent l'action et la bulle en données au composant,

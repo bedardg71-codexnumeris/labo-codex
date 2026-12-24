@@ -1155,7 +1155,7 @@ async function preparerDonneesBibliothequeEchelles() {
     });
 
     // Import trimestre
-    const trimestresDisponibles = typeof listerTrimestresAvecEchelles === 'function' ? listerTrimestresAvecEchelles() : [];
+    const trimestresDisponibles = listerTrimestresAvecEchelles();
 
     return { rangeesTrimestre, rangeesBibliotheque, doublonsDetectes, trimestresDisponibles, repsEchelles, echellesDansBibliotheque };
 }
@@ -1203,7 +1203,19 @@ async function afficherBibliothequeEchelles() {
             vide: 'Aucune échelle dans ce trimestre. Prends-en une dans ta bibliothèque, ou crée-la avec « + Nouvelle échelle ».',
             boutonEntete: horsBibliotheque >= 2
                 ? { label: 'Tout garder dans ma bibliothèque', action: 'ajouterMesEchellesALaBibliotheque' }
-                : null
+                : null,
+            // #479 (1.296) — au pied de « Dans ce trimestre », comme pour les grilles et les pratiques :
+            // l'échelle d'un autre trimestre est copiée dans le trimestre actif (`copierEchelleDepuisTrimestre`).
+            importAutreTrimestre: {
+                titre: 'Importer depuis un autre trimestre',
+                selectId: 'selectTrimestreImportEchelles',
+                apercuId: 'previewEchellesTrimestre',
+                options: data.trimestresDisponibles.map(t => ({ value: t.id, label: `${t.nom} (${t.nombre} échelle${t.nombre > 1 ? 's' : ''})` })),
+                actionVoir: 'afficherEchellesTrimestreModal',
+                libelleVoir: 'Voir les échelles',
+                actionTout: 'importerToutEchellesTrimestreModal',
+                tooltipTout: 'import-trimestre-tout-echelles'
+            }
         },
         bibliotheque: {
             titre: 'Dans ta bibliothèque',
@@ -1223,19 +1235,6 @@ async function afficherBibliothequeEchelles() {
                 refreshFn: 'afficherBibliothequeEchelles',
                 masquerLibelle: 'Masquer ce qui est déjà dans ce trimestre',
                 labelPluriel: 'échelles'
-            },
-            // #1155 — au pied de « Dans ta bibliothèque », et non de « Dans ce trimestre » comme pour les
-            // grilles : l'import d'échelles d'un autre trimestre écrit dans la bibliothèque
-            // (`ajouterEchelleALaBibliotheque`), pas dans ce trimestre. Ses mots ne changent pas.
-            importAutreTrimestre: {
-                titre: 'Importer depuis un autre trimestre',
-                selectId: 'selectTrimestreImportEchelles',
-                apercuId: 'previewEchellesTrimestre',
-                options: data.trimestresDisponibles.map(t => ({ value: t.cle, label: `${t.nom} (${t.nombre} échelle${t.nombre > 1 ? 's' : ''})` })),
-                actionVoir: 'afficherEchellesTrimestreModal',
-                libelleVoir: 'Voir les échelles',
-                actionTout: 'importerToutEchellesTrimestreModal',
-                tooltipTout: 'import-trimestre-tout-echelles',
             },
             partages: window.partageSection ? partageSection.rangeesDeuxColonnes('echelle') : null
         }
@@ -1540,9 +1539,97 @@ function fermerModalBibliothequeEchelles() {
     BibliothequeUI.fermerModal('modalBibliothequeEchelles');
 }
 
+/* ===================================================================
+   IMPORT D'UNE ÉCHELLE D'UN AUTRE TRIMESTRE (#479, 1.296)
+   Même modèle que les grilles et les pratiques : l'échelle du trimestre source est
+   COPIÉE dans le trimestre actif (identifiant neuf, provenance), la source n'est
+   jamais écrite. `echellesTemplates` est rangée par trimestre (#358) : `cleSource`
+   rend toujours `<trimestre>_echellesTemplates`, et tout trimestre autre que l'actif
+   qui a des échelles est une source.
+
+   Avant ce lot, le geste cherchait les clés finissant par `_echelles`, que rien
+   n'écrit : aucun trimestre n'était offert, et le magasin des échelles reçues
+   (`partage_echelles`) passait pour un trimestre. Ce chemin est retiré.
+   =================================================================== */
+
 /**
- * 🆕 Beta 95.3 : Afficher la prévisualisation des échelles d'un trimestre
+ * Les trimestres, autres que l'actif, qui ont des échelles.
+ * Rien n'est offert quand le trimestre actif est clos : la copie s'y écrirait.
+ * @returns {Array<{id:string, nom:string, nombre:number}>}
  */
+function listerTrimestresAvecEchelles() {
+    if (typeof obtenirTrimestres !== 'function' || typeof cleSource !== 'function') return [];
+    if (window.estTrimestreArchive && window.estTrimestreArchive()) return [];
+    const actif = (typeof obtenirTrimestreId === 'function') ? obtenirTrimestreId() : (window.trimestreActif || '');
+    const resultat = [];
+    (obtenirTrimestres() || []).forEach(t => {
+        if (!t || !t.id || t.id === actif) return;
+        const echelles = lireEchellesDuTrimestre(t.id);
+        if (echelles.length > 0) {
+            resultat.push({ id: t.id, nom: t.nom || t.id, nombre: echelles.length });
+        }
+    });
+    resultat.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    return resultat;
+}
+
+/** Les échelles d'un trimestre nommé, lues sans changer de trimestre. Lecture seule. */
+function lireEchellesDuTrimestre(srcId) {
+    const echelles = db.getSync(cleSource('echellesTemplates', srcId), []);
+    return Array.isArray(echelles) ? echelles.filter(e => e && e.id) : [];
+}
+
+/**
+ * Prépare la copie d'une échelle d'un autre trimestre. Fonction sans écriture.
+ * Copie en profondeur (#1298) : niveaux, valeurs, configuration et repères de maîtrise
+ * suivent tels quels, et rien n'est partagé avec la source. La copie porte un identifiant
+ * neuf, sa provenance (`inspireDe`, avec l'identifiant de la source) et le trimestre d'où
+ * elle vient (`inspireDeTrimestre`). Elle ne garde pas `idOriginal` (#586 : la copie ne
+ * répond pas à l'identifiant de sa source).
+ */
+function forgerCopieEchelleDepuisTrimestre(echelleSource, srcId) {
+    const maintenant = new Date().toISOString();
+    const copie = {
+        ...JSON.parse(JSON.stringify(echelleSource)),
+        id: genererIdUnique('ECH_'),
+        auteur: BibliothequeUI.obtenirAuteurActif(),
+        isDemo: false,
+        inspireDe: BibliothequeUI.forgerInspireDe(echelleSource),
+        inspireDeTrimestre: srcId,
+        dansBibliotheque: true,
+        dateCreation: maintenant,
+        dateModification: maintenant
+    };
+    delete copie.metadata_cc;
+    delete copie.auteurOriginal;
+    delete copie.idOriginal;   // #586 : la copie ne répond pas à l'identifiant de sa source
+    delete copie.dateImport;
+    delete copie.dateAjoutBiblio;
+    return copie;
+}
+
+/**
+ * Copie une échelle d'un trimestre source dans le trimestre ACTIF.
+ * La garde d'identité (#476) joue au moment d'écrire, dans la file de la clé : une
+ * échelle déjà là (la même, ou une copie déjà importée de cette source) n'est pas
+ * ajoutée une seconde fois, et l'exemplaire en place est rendu pour être nommé.
+ * L'écriture passe par le témoin, qui refuse aussi un trimestre clos.
+ * @returns {Promise<{ajoutee:boolean, conflit:Object|null, echelle:Object|null}>}
+ */
+async function copierEchelleDepuisTrimestre(echelleSource, srcId) {
+    const copie = forgerCopieEchelleDepuisTrimestre(echelleSource, srcId);
+    let garde = null;
+    const ecrit = await modifierEtAnnoncer(cle('echellesTemplates'), (lues) => {
+        garde = ajouterAvecGardeIdentite(lues || [], copie);
+        return garde.ajoute ? garde.liste : undefined;
+    }, [], { geste: 'Importer une échelle' });
+    if (garde && !garde.ajoute) return { ajoutee: false, conflit: garde.conflit, echelle: null };
+    if (ecrit === undefined) return { ajoutee: false, conflit: null, echelle: null };   // écriture refusée : le témoin l'a dit
+    return { ajoutee: true, conflit: null, echelle: copie };
+}
+
+const MOT_IMPORT_ECHELLE_TRIMESTRE_CLOS = 'Import impossible : le trimestre actif est clos (consultation). Active un trimestre courant pour importer des échelles.';
+
 /** État de la section d'import, à reposer après reconstruction du modal. */
 function etatImportEchelles() {
     return BibliothequeUI.capturerImportTrimestre({
@@ -1552,21 +1639,20 @@ function etatImportEchelles() {
     });
 }
 
+/** Bouton « Voir les échelles » : la liste des échelles du trimestre choisi, un bouton « Importer » par ligne. */
 function afficherEchellesTrimestreModal() {
     const select = document.getElementById('selectTrimestreImportEchelles');
     const preview = document.getElementById('previewEchellesTrimestre');
 
     if (!select || !preview) return;
 
-    const cleSelectionnee = select.value;
-    if (!cleSelectionnee) {
+    const srcId = select.value;
+    if (!srcId) {
         preview.classList.add('u-hide');
         return;
     }
 
-    const echelles = typeof obtenirEchellesTrimestre === 'function'
-        ? obtenirEchellesTrimestre(cleSelectionnee)
-        : [];
+    const echelles = lireEchellesDuTrimestre(srcId);
 
     if (echelles.length === 0) {
         preview.innerHTML = '<p class="biblio2-phrase">Aucune échelle trouvée.</p>';
@@ -1585,7 +1671,7 @@ function afficherEchellesTrimestreModal() {
                     <strong>${echapperHtml(echelle.nom || 'Sans titre')}</strong>${echelle.discipline ? ` - ${echapperHtml(echelle.discipline)}` : ''}
                     <p class="biblio2-rangee-meta">${nbNiveaux} niveau${nbNiveaux > 1 ? 'x' : ''}${auteur}</p>
                 </div>
-                <button type="button" data-action="importerUneEchelleTrimestre" data-param="${echapperAttribut(cleSelectionnee)}" data-param2="${echapperAttribut(echelle.id)}" class="btn btn-secondaire">
+                <button type="button" data-action="importerUneEchelleTrimestre" data-param="${echapperAttribut(srcId)}" data-param2="${echapperAttribut(echelle.id)}" class="btn btn-secondaire">
                     Importer
                 </button>
             </li>
@@ -1597,25 +1683,22 @@ function afficherEchellesTrimestreModal() {
     preview.classList.remove('u-hide');
 }
 
-/**
- * 🆕 Beta 95.3 : Importer toutes les échelles d'un trimestre
- */
+/** Bouton « Tout importer » : copie les échelles du trimestre choisi dans le trimestre actif. */
 async function importerToutEchellesTrimestreModal() {
+    if (window.estTrimestreArchive && window.estTrimestreArchive()) {
+        notifications.warning(MOT_IMPORT_ECHELLE_TRIMESTRE_CLOS);
+        return;
+    }
     const select = document.getElementById('selectTrimestreImportEchelles');
     if (!select || !select.value) {
         notifications.warning('Sélectionne d\'abord un trimestre.');
         return;
     }
 
-    const cleSelectionnee = select.value;
-    const codeTrimestre = cleSelectionnee.replace('_echelles', '');
-    const nomTrimestre = typeof formaterNomTrimestreEchelles === 'function'
-        ? formaterNomTrimestreEchelles(codeTrimestre)
-        : codeTrimestre;
-
-    const echelles = typeof obtenirEchellesTrimestre === 'function'
-        ? obtenirEchellesTrimestre(cleSelectionnee)
-        : [];
+    const srcId = select.value;
+    const trimestreSource = (obtenirTrimestres() || []).find(t => t && t.id === srcId);
+    const nomTrimestre = (trimestreSource && trimestreSource.nom) || srcId;
+    const echelles = lireEchellesDuTrimestre(srcId);
 
     if (echelles.length === 0) {
         notifications.info('Aucune échelle à importer dans ce trimestre.');
@@ -1623,7 +1706,8 @@ async function importerToutEchellesTrimestreModal() {
     }
 
     const confirmation = confirm(
-        `Veux-tu importer les ${echelles.length} échelle(s) de ${nomTrimestre} dans la Bibliothèque ?`
+        `Veux-tu importer les ${echelles.length} échelle(s) de ${nomTrimestre} dans ce trimestre ?\n\n` +
+        'Chaque échelle est COPIÉE (l\'original du trimestre source reste intact).'
     );
 
     if (!confirmation) return;
@@ -1632,35 +1716,35 @@ async function importerToutEchellesTrimestreModal() {
     // choisi, l'aperçu déplié et le défilement disparaissent avec l'ancien DOM.
     const etatSection = etatImportEchelles();
 
-    // Importer chaque échelle
     let ajoutees = 0;
     let existantes = 0;
-
     for (const echelle of echelles) {
-        const resultat = await ajouterEchelleALaBibliotheque(echelle);
-        if (resultat) {
-            ajoutees++;
-        } else {
-            existantes++;
-        }
+        const res = await copierEchelleDepuisTrimestre(echelle, srcId);
+        if (res.ajoutee) ajoutees++;
+        else if (res.conflit) existantes++;
     }
 
-    // Rafraîchir l'affichage
     fermerModalBibliothequeEchelles();
+    await afficherListeEchelles();
     await afficherBibliothequeEchelles();
     await BibliothequeUI.restaurerImportTrimestre(etatSection, afficherEchellesTrimestreModal);
 
-    notifications.succes('Import terminé', `${ajoutees} échelle(s) ajoutée(s) • ${existantes} déjà présente(s).`);
+    // Une écriture refusée (ni copiée ni déjà là) a déjà été dite par le témoin : pas de « terminé » par-dessus.
+    if (ajoutees + existantes < echelles.length) return;
+    notifications.succes('Import terminé', `${ajoutees} échelle(s) copiée(s) • ${existantes} déjà dans ce trimestre.`);
 }
 
 /**
- * 🆕 Beta 95.3 : Importer une seule échelle d'un trimestre
+ * Bouton « Importer » d'une ligne de l'aperçu : copie une seule échelle du trimestre source.
+ * @param {string} srcId - le trimestre source
+ * @param {string} echelleId - l'échelle dans ce trimestre
  */
-async function importerUneEchelleTrimestre(cleTrimestre, echelleId) {
-    const echelles = typeof obtenirEchellesTrimestre === 'function'
-        ? obtenirEchellesTrimestre(cleTrimestre)
-        : [];
-    const echelle = echelles.find(e => e.id === echelleId);
+async function importerUneEchelleTrimestre(srcId, echelleId) {
+    if (window.estTrimestreArchive && window.estTrimestreArchive()) {
+        notifications.warning(MOT_IMPORT_ECHELLE_TRIMESTRE_CLOS);
+        return;
+    }
+    const echelle = lireEchellesDuTrimestre(srcId).find(e => e.id === echelleId);
 
     if (!echelle) {
         notifications.erreur('Échelle introuvable.');
@@ -1671,17 +1755,19 @@ async function importerUneEchelleTrimestre(cleTrimestre, echelleId) {
     // choisi, l'aperçu déplié et le défilement disparaissent avec l'ancien DOM.
     const etatSection = etatImportEchelles();
 
-    const resultat = await ajouterEchelleALaBibliotheque(echelle);
+    const res = await copierEchelleDepuisTrimestre(echelle, srcId);
 
-    if (resultat) {
-        // Rafraîchir l'affichage
-        fermerModalBibliothequeEchelles();
-        await afficherBibliothequeEchelles();
-        await BibliothequeUI.restaurerImportTrimestre(etatSection, afficherEchellesTrimestreModal);
-        notifications.succes(`"${echelle.nom || 'Échelle'}" ajoutée à la bibliothèque.`);
-    } else {
-        notifications.info('Cette échelle est déjà dans la bibliothèque.');
+    if (res.conflit) {
+        notifications.warning(`« ${res.conflit.nom || 'Une échelle'} » est déjà dans ce trimestre.`, `Pour en avoir un second exemplaire, utilise « Dupliquer ».`);
+        return;
     }
+    if (!res.ajoutee) return;   // écriture refusée : le témoin l'a dit
+
+    fermerModalBibliothequeEchelles();
+    await afficherListeEchelles();
+    await afficherBibliothequeEchelles();
+    await BibliothequeUI.restaurerImportTrimestre(etatSection, afficherEchellesTrimestreModal);
+    notifications.succes(`« ${echelle.nom || 'Échelle'} » importée dans ce trimestre.`);
 }
 
 async function creerNouvelleEchelle() {
@@ -3977,6 +4063,8 @@ window.ajouterMesEchellesALaBibliotheque = ajouterMesEchellesALaBibliotheque;
 window.afficherEchellesTrimestreModal = afficherEchellesTrimestreModal;
 window.importerToutEchellesTrimestreModal = importerToutEchellesTrimestreModal;
 window.importerUneEchelleTrimestre = importerUneEchelleTrimestre;
+window.listerTrimestresAvecEchelles = listerTrimestresAvecEchelles;
+window.copierEchelleDepuisTrimestre = copierEchelleDepuisTrimestre;
 
 // Phase 5 : Exports wrappers délégation
 window.modifierNiveauTempHandler = modifierNiveauTempHandler;
