@@ -102,7 +102,7 @@
     if (!window._annotationClipboard) window._annotationClipboard = null;
 
     // Contexte externe (injection par module Modelisation)
-    let contextExterne = null; // { canvasAnnotation, canvasSurligneur, conteneurPalette }
+    let contextExterne = null; // { canvasAnnotation, canvasSurligneur }
 
     /* ===============================
        INITIALISATION
@@ -252,26 +252,14 @@
             canvasAnnotation.style.pointerEvents = 'none';
         }
 
-        // Deplier la palette annotation si elle existe deja, sinon la creer
+        // Les outils à leur place dans la visionneuse affichée (deuxième barre, ou palette détachée) : rien n'est refait
+        // s'ils y sont déjà. La palette détachée, repliée à la désactivation, se déplie.
+        if (window.travauxUI && typeof window.travauxUI.creerLayoutAnnotation === 'function') window.travauxUI.creerLayoutAnnotation();
         const paletteExistante = document.getElementById('travaux-palette-flottante');
-        if (paletteExistante) {
-            if (paletteExistante.classList.contains('replie')) {
-                paletteExistante.classList.remove('replie');
-                const btnR = document.getElementById('travaux-palette-toggle') /* #936 : pas la roue */;
-                if (btnR) btnR.textContent = '\u2212';
-            }
-        } else {
-            if (contextExterne && contextExterne.conteneurPalette) {
-                // Vue côte-à-côte : palette flottante (comportement inchangé)
-                const zoneDocument = contextExterne.conteneurPalette;
-                const paletteDiv = document.createElement('div');
-                paletteDiv.innerHTML = _outils().genererHTMLPalette();
-                zoneDocument.appendChild(paletteDiv.firstElementChild);
-                _outils().configurerDragPalette();
-            } else {
-                // Mode normal : layout ancré
-                travauxUI.creerLayoutAnnotation();
-            }
+        if (paletteExistante && paletteExistante.classList.contains('replie')) {
+            paletteExistante.classList.remove('replie');
+            const btnR = document.getElementById('travaux-palette-toggle') /* #936 : pas la roue */;
+            if (btnR) btnR.textContent = '\u2212';
         }
 
         // Les palettes tampons et erreurs ne sont pas creees automatiquement
@@ -1618,6 +1606,12 @@
         textarea.style.overflowY = coupee ? 'auto' : 'hidden';
     }
 
+    /** Le cadre de la visionneuse affichée (Annoter ou la Modélisation), où la zone de saisie du Texte se pose. */
+    function _conteneurAffiche() {
+        const cadre = window.travauxVisionneuse && window.travauxVisionneuse.cadreAffiche ? window.travauxVisionneuse.cadreAffiche() : null;
+        return cadre ? cadre.conteneur : null;
+    }
+
     /**
      * Ajoute une annotation texte a la position
      * @param {number} xNorm - X normalise
@@ -1628,7 +1622,7 @@
         const ancien = document.getElementById('travaux-texte-inline');
         if (ancien) ancien.remove();
 
-        const conteneur = document.getElementById('travaux-conteneur-document');
+        const conteneur = _conteneurAffiche();
         if (!conteneur || !canvasAnnotation) return;
 
         const tailleCourante = _outils().getTailleTexte();
@@ -1740,7 +1734,7 @@
         const ancien = document.getElementById('travaux-texte-inline');
         if (ancien) ancien.remove();
 
-        const conteneur = document.getElementById('travaux-conteneur-document');
+        const conteneur = _conteneurAffiche();
         if (!conteneur || !canvasAnnotation) return;
 
         const canvasRect = canvasAnnotation.getBoundingClientRect();
@@ -3803,7 +3797,7 @@
 
     /**
      * Injecte un contexte externe (canvas alternatifs)
-     * @param {Object|null} ctx - { canvasAnnotation, canvasSurligneur, conteneurPalette } ou null
+     * @param {Object|null} ctx - { canvasAnnotation, canvasSurligneur } ou null
      */
     function setContext(ctx) {
         contextExterne = ctx || null;
