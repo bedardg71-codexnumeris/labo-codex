@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.289 (24 déc. 2026 : demandes n° 228, 240, 242, 252 et 259, réunies à l'assemblage du 24 déc., Toronto)
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.289.0 », PAS encore validés par Grégoire.
+            // Titre et lignes proposés par le fil « Assembler la version 1.289.0 », validés par Grégoire le 24 déc. 2026 à 3 h 48 (Toronto).
             version: '1.289',
             couleur: 'vert',
             titre: 'Corriger son matériel sans surprise',

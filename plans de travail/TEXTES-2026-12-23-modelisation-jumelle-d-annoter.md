@@ -1,6 +1,6 @@
 # Mots d'écran du lot #1382 (la Modélisation, page jumelle d'Annoter)
 
-PROPOSÉS le 23 déc. 2026, pas encore validés par Grégoire.
+PROPOSÉS le 23 déc. 2026, VALIDÉS par Grégoire le 24 déc. 2026 à 3 h 48 (Toronto).
 
 - **M1. Bouton de la deuxième barre de la Modélisation** (neuf) : « Fond ». Son menu porte le titre « Fond du canevas » et les douze pastilles, repris d'Annoter tels quels.
 - **M2. Aide, entrée de l'Animation, ligne « Modélisation »** (changée).

@@ -33,7 +33,9 @@ Conflits : BACKLOG.md (#1080 et #1081, les deux ajouts gardés) ; une ligne de s
 
 ## Lancement
 
-Mise en ligne : PAS encore approuvée. Nouvelles et mots de la PR 259 : PAS encore validés.
+Mise en ligne : OUI, si le verdict est vert. 24 déc. 2026, 3 h 45 (Toronto), Grégoire, carte du fil d'assemblage : « Oui, si tout est vert ». Un rouge inexpliqué arrête tout.
+
+Nouvelles, mots et suppositions de la PR 259 validés par Grégoire le 24 déc., 3 h 48.
 
 ## Restent hors du verdict (gestes de Grégoire)
 

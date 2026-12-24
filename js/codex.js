@@ -4602,7 +4602,7 @@ var PROPOSITIONS_AVANT_SUPPRESSION = {
     // le fichier réparé. Décision de Grégoire (12 h 34) : codex proposé juste avant. Mots proposés, à Grégoire.
     reparationImage:       { premiere: 'Réparer cette production remplace son fichier par le fichier réparé.', pronom: 'le', infinitif: 'réparer' },
     // #1080 (3.114), 1.289 lot A : la note remise d'une évaluation verrouillée est remplacée par celle du calcul actuel.
-    // Mots proposés, à Grégoire.
+    // Mots validés par Grégoire le 23 déc. 2026.
     recalculNotes:         { premiere: 'Recalculer ces évaluations remplace leur note remise.', pronom: 'la', infinitif: 'recalculer' }
 };
 
