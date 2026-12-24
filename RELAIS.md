@@ -7,6 +7,18 @@
 
 ---
 
+## 24 DÉC. 2026, 7 H 06 (Claude Code, nuage) : **1.289.0 SUR `main` ET EN LIGNE (DEMANDES 228, 240, 242, 252 ET 259)** — verdict WebKit complet du Mac VERT sur `37d526d01`
+
+Mandat : `plans de travail/MANDAT-2026-12-24-assemblage-1.289.0.md` (Grégoire, 24 déc., 3 h 45, carte : « Oui, si tout est vert » ; textes validés à 3 h 48). **`assemblage/1.289.0-2026-12-24` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-24-assemblage-1.289.0.md`. ⚠ Les lots des versions 1.290 et suivantes, codés en brouillon, partent d'avant : ils doivent reprendre ce `main`.
+
+- **Contenu** : revoir les notes d'une échelle corrigée (242) et les écarts du matériel (240) : #1080 et #1081, qui restent ouvertes ; les descripteurs suivent leur échelle à l'import (228 : #1096) ; le diagnostic retiré du profil, et l'enregistré effacé (252 : #1383) ; la Modélisation reçoit la barre d'Annoter (259 : #1382).
+- **Bancs** : Vitest 15 562 / 15 562. Verdict : 2 449 essais, 2 400 verts, 28 au second essai, 21 rouges tous à la base, 0 neuf, 80 sautés. Aucune délégation.
+- **En ligne** : Netlify `6b2d0a909424abc7184b484d`, production, prêt à 7 h 06, `commit_ref` `239760634`, version 1.289.0 (build 1224-0348). Fichiers servis non comparés (hôte fermé à la session).
+- **Méthode** : un seul redémarrage du Mac, le balayage WebKit de GitHub départagé AVANT le verdict. 5a et 6a figés une fois chacun, rejoués par la commande directe.
+- **Reste** : essais à la main de Grégoire sur l'iPad (la barre d'Annoter dans la Modélisation ; les notes d'une échelle corrigée).
+
+---
+
 ## 24 DÉC. 2026, 0 H 27 (Claude Code, nuage) : **1.288.0 SUR `main` ET EN LIGNE (DEMANDES 223, 224, 225, 226, 233 ET 238)** — verdict WebKit complet du Mac VERT sur `70183a090`
 
 Mandat : `plans de travail/MANDAT-2026-12-23-assemblage-1.288.0.md` (Grégoire, 23 déc., 20 h 22, carte : « Oui, si tout est vert »). **`assemblage/1.288.0-2026-12-23` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-23-assemblage-1.288.0.md`. ⚠ Les lots des versions 1.289 et suivantes, codés en brouillon, partent d'avant : ils doivent reprendre ce `main`.
