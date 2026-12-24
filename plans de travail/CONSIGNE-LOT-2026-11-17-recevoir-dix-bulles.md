@@ -137,7 +137,7 @@ C'est fait : les trois copies sont importées.
 
 Tu es dans « Évaluation », à la section « Liste » : c'est là que tu vois où en est chaque copie de ton groupe.
 
-– Loutre Enjouée, Tapir Doux et Antilope Vaillante : « Importé ». Leur copie attend d'être annotée et évaluée
+– Loutre Enjouée, Tapir Doux et Antilope Vaillante : « Importée ». Leur copie attend d'être annotée et évaluée
 – Les sept autres étudiant·es ont déjà leur évaluation, posée par l'exemple, sans copie : l'export, à la fin, portera ainsi sur une classe entière
 – **Sur la ligne de Loutre Enjouée, touche « Actions › Annoter »**
 

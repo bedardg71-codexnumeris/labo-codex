@@ -124,3 +124,13 @@ Grégoire confirme le singulier de la phrase de la corbeille (S6) et l'accord de
 - Source ou stock : affichage seulement, aucune donnée écrite. Le filtre mémorisé garde ses identifiants (`importe`, `evalue`), inchangés.
 - Mesures : Vitest entier, 15 883 essais ; trois rouges au premier passage (deux sentinelles des bulles du parcours, levées en remettant les bulles ; le cliquet #858, levé en réécrivant mon essai), rejoués seuls et verts. Essai neuf rouge sans le correctif (vu). Chromium, neuf bancs qui lisent la Liste : 76 essais, 74 verts ; `evaluation-926` attendait « Évalué », mis à jour et vert ; `barre-outils-compacte` (1180 pt, chronomètre) est rouge aussi sans le lot (largeur 1170 au lieu de 1180 dans le nuage). WebKit, Safari, iPad non joués.
 
+## 9. Les deux bulles du parcours « Recevoir » (24 déc. 2026, 15 h 46)
+
+Décision du coordinateur, pas une réponse de Grégoire : accorder les bulles, qui citent les mots de l'écran. Le choix se défait en remettant quatre mots.
+
+- `js/parcours-recevoir.js` : « … avec le statut « Importée ». Qui n'a rien remis reste « Non reçue » … ».
+- `js/parcours-recevoir-modele.js` : « Loutre Enjouée, Tapir Doux et Antilope Vaillante : « Importée ». … ».
+- Les textes de référence suivent, puisque les sentinelles comparent mot pour mot : `CONSIGNE-LOT-2026-11-17-recevoir-dix-bulles.md` (une ligne), `CONSIGNE-2026-11-19-nous-faisons-recevoir.md` (deux lignes), la table `tests/unit/_helpers/copie-devient-production.js` et le banc `nous-faisons-recevoir-2026-11-19.spec.js`. Rien d'autre n'y change.
+- Parti des bulles telles que la base les porte (elle contient la PR 260 de la 1.291).
+- Mesures : les dix fichiers Vitest qui lisent ces textes, 247 essais verts ; Chromium, `nous-faisons-recevoir` et `parcours-4-recevoir-et-rendre`, 8 essais verts. `je-regarde-recevoir` non rejoué (rouge sur la base dans le nuage). À l'assemblage : jetons anticache de `parcours-recevoir.js` et `parcours-recevoir-modele.js` en plus.
+

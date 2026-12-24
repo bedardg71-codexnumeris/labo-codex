@@ -36,8 +36,8 @@ export const PAIRES_COPIE_PRODUCTION = Object.freeze([
         "remise ou une production « Incomplet ; travail en"
     ],
     [
-        "Importé ». Leur copie attend d'être annotée",
-        "Importé ». Leur production attend d'être annotée"
+        "Importée ». Leur copie attend d'être annotée",
+        "Importée ». Leur production attend d'être annotée"
     ],
     [
         "modèle travaille la copie de Loutre Enjouée",
