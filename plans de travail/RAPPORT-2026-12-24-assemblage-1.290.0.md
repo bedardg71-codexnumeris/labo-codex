@@ -73,3 +73,63 @@ Aucun cas 1, aucun cas 2. Un cas 3 : l'arrêt ci-dessus.
 ## Pour la suite
 
 Une correction change le sommet : le verdict repart de zéro sur le nouveau sommet (jouer d'abord 10a, puis 10b à 20b jamais vus, puis 1a à 9b). Le Mac n'a pas été redémarré depuis 8 h 19 et tient à 82 % : un nouveau verdict peut partir sans redémarrage tant que rien d'autre n'y tourne. À la demande, les 21 demi-morceaux restants peuvent aussi être joués sur `6c1c0e4fc` avant toute correction, pour connaître d'avance les autres rouges (environ 1 h 20) : l'état est gardé.
+
+---
+
+# Suite, 11 h 30 : reconnaissance des 21 demi-morceaux restants (sans jeton)
+
+À la demande du fil d'assemblage, les demi-morceaux 10b à 20b ont été joués sur le même sommet `6c1c0e4fc`, de 9 h 54 à 11 h 26, mêmes règles (premier plan, un demi-morceau par appel, garde de mémoire jamais forcée). **C'est une reconnaissance, pas un verdict : `juger` n'a pas été lancé, aucun jeton n'existe.** Ce qui est écrit plus haut sur « pas encore joués » est remplacé par cette section.
+
+## Bilan des 40 demi-morceaux
+
+2 535 essais : **2 406 verts au premier essai, 26 au second, 23 rouges, 80 sautés.** Des 23 rouges, 22 sont à la base (21 `echecsConnus`, 1 `echecsIntermittents`) et **1 seul est neuf : celui du banc 1286, déjà décrit.** Aucun rouge neuf de plus : aucune mesure sur `main` n'a été nécessaire. Mémoire libre entre 82 et 84 % jusqu'à la fin ; aucune coupure du chien de garde après 7a (17b, long, joué d'emblée par la commande directe : 388 s).
+
+Durées de la suite : 10b 176 s · 11a 306 s (code 1) · 11b 280 s · 12a 156 s · 12b 378 s · 13a 336 s (code 1) · 13b 227 s · 14a 320 s · 14b 113 s · 15a 313 s (code 1) · 15b 263 s · 16a 193 s (code 1) · 16b 276 s · 17a 138 s · 17b 388 s · 18a 163 s · 18b 205 s · 19a 289 s · 19b 246 s (code 1) · 20a 277 s (code 1) · 20b 373 s.
+
+## Rouges à la base, de 10b à 20b (14)
+
+- `je-regarde-commentaires-2026-11-22` › B, 1180 × 820 et 820 × 1180 (11a, `echecsConnus` ; point (e) du mandat)
+- `accueil-epure-2026-11-07` › pied de page (13a)
+- `perspective-coins-2026-11-17` › A2 (13a)
+- `je-regarde-lire-ta-classe-2026-11-22` › B, deux formats (15a)
+- `pied-de-page-et-assistance-2026-11-10` › vue étendue, 820 px et 390 px, sombre et clair (15a, quatre essais)
+- `je-regarde-recevoir-2026-11-17` › B, deux formats (16a)
+- `pratique-restee-en-denotation-2026-12-04` › une pratique restée en méthode du jugement (19b, rouge deux fois, `echecsIntermittents`)
+- `profil-942-lecon-manquee` › Engagement, en anonymisation (20a)
+
+## Verts au second essai, de 10b à 20b (12)
+
+À la base : `registre-longitudinal-915` › R5 · lot 4 (11b).
+
+Hors base : `je-regarde-cours-2026-11-19` (12a) ; `tableau-de-notation-1` › un titre de colonne ne se tronque jamais (12b) ; `entree-demo-2026-11-30`, trois essais (13a) ; `tableau-notation-note-chiffree-2026-12-20` › l'en-tête avec un long groupe (13b) ; `je-regarde-evaluer-2026-11-18` › B · 1180 × 820 (14a) ; `evaluation-lot-2026-11-27` › Exporter pour Léa (15b) ; `critere-algorithmique-palette` › iPad paysage (16b) ; `ortho-menu-vue-orthopedagogie` › retouches D, 1180 px (17a) ; `evaluer-868-avec-ou-sans-copie` (18b).
+
+## Points d'attention, au complet
+
+(a) Notes, niveaux, dépistage : **aucun rouge.** Deux verts au second essai touchent le tableau de notation (`tableau-de-notation-1`, `tableau-notation-note-chiffree-2026-12-20`) : des mesures de mise en page, déjà au second essai sur la 1.288.0 et la 1.289.0.
+
+(b) Bancs neufs : `dossiers-d-aide-1-290` 2 verts au premier essai ; `dossiers-d-aide-1-290-reunir` 2 verts au premier essai ; `1286-apercu-dit-ce-qui-est-garde` 1 vert, **1 rouge**.
+
+(c) Bancs voisins, tous verts : `ortho-deux-types-de-codes` 3, `ortho-lot-1-dossier-seance-niveau` 3, `ortho-lot-2-episodes-interventions` 5, `ortho-lot-3-navigation-et-menu` 2, `ortho-lot-4-codes-sur-copie` 4, `ortho-menu-vue-orthopedagogie` 3 et 1 au second essai (les trois menus à 1180 px), `ortho-observer-dans-les-services` 2, `ortho-parcours-ouvrir-ton-service` 5, `centre-d-aide-bilan-collectif` 2, `centre-d-aide-complet` 2, `centre-d-aide-lots-a-c-d` 2, `centre-d-aide-parcours` 1, `anonymisation-vue-ortho-bascule` 1, `rencontres-au-calendrier-1084` 2, `codex-1182-fusion-copie-par-copie` 1, `codex-1183-palette-des-tampons` 2, `codex-1186-fenetre-de-fusion` 2, `editeur-pages-definition-2026-11-15` 9.
+
+(d) `presences-lot-d-enregistrement` : 12 verts, 1 au second essai (ligne 126), non remesuré.
+
+(e) `je-regarde-commentaires-2026-11-22` (B) : rouge aux deux formats, à la base.
+
+## Mesures faites pour la correction du 1286 (WebKit macOS, rien de commité)
+
+Copie de travail du banc, vrai import, octets relus en stock. Coefficient du code entre parenthèses.
+
+| Cas | Photo | Rés. max. | Gardé | Octets | o/px | Annoncé | Gardé / annoncé |
+|---|---|---|---|---|---|---|---|
+| seule, plafonnée (0,15) | loutre | sans, 250, 300 | 1082 x 1400 | 413 713 | 0,273 | environ 227,2 Ko | 1,78 |
+| seule, plafonnée (0,15) | tapir | sans, 300 | 1050 x 1400 | 429 098 | 0,292 | environ 220,5 Ko | 1,90 |
+| seule, plafonnée (0,15) | tapir | 250 | 1050 x 1400 | 380 094 | 0,259 | environ 220,5 Ko | 1,68 |
+| réunies en PDF (0,16) | loutre + tapir | sans | 2550 x 3300 + 3024 x 4032 | 4 326 172 | 0,210 | environ 1,3 Mo + 2,0 Mo | 1,25 |
+| réunies en PDF (0,16) | loutre + tapir | 250 | 2550 x 3300 + 2750 x 3667 | 4 014 745 | 0,217 | environ 1,3 Mo + 1,6 Mo | 1,32 |
+| petite, réencodée (0,25) | aplat synthétique du banc | toutes | 900 x 1200 | 21 263 | 0,020 | environ 270,0 Ko | 0,08 |
+
+Le script `tests/mesures/poids-jpeg-1286.mjs` (branche `essai/poids-jpeg-1286`, lancé hors du dépôt) donne, sur ce Mac, en octets par pixel, WebKit puis Chromium : seule à 1400 px, qualité 0,8 : loutre 0,264 / 0,143, tapir 0,267 / 0,137 ; qualité 0,88 : 0,324 / 0,193 et 0,335 / 0,192 ; « Rés. max. » à 3300 px, qualité 0,88 : 0,196 / 0,128 et 0,221 / 0,154 ; qualité 0,92 : 0,199 / 0,141 et 0,228 / 0,186 ; petite à 1200 px, qualité 0,92 : 0,396 / 0,258 et 0,377 / 0,250. Sorties brutes : `~/Library/Caches/labo-codex-verdict/assemblage-1.290.0/`.
+
+## État laissé sur le Mac
+
+Arbres `../labo-codex-1.290.0` (jugé, sur `6c1c0e4fc`, propre) et `../labo-codex-1.290.0-rapport`. État des 40 demi-morceaux dans `~/Library/Caches/labo-codex-verdict/pw-morceaux`. Mémoire libre 84 % à 11 h 27, Mac non redémarré depuis 8 h 19.
