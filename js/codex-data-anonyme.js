@@ -60,7 +60,7 @@
 var FORMAT = 'codex-data';
 var VERSION_SCHEMA = 1;
 // La version des règles d'anonymisation, écrite dans le fichier : un lecteur sait quelles règles ont fait ce qu'il lit.
-var VERSION_ANONYMISATION = '1.0';
+var VERSION_ANONYMISATION = '1.1';   // 1.1 (24 déc. 2026) : le surnom porte un nombre de 10 à 99
 
 var MASQUES = {
     courriel: '[courriel retiré]',
@@ -75,7 +75,8 @@ var MASQUES = {
 /* ===============================
    LES SURNOMS — validés par Grégoire le 23 déc. 2026, 18 h 06 (avec les masques, la méthode et les limites du fichier)
    ===============================
-   Un animal d'ici et une qualité ÉPICÈNE (aucun accord à faire). Aucun rapport avec le nom de
+   Un animal d'ici, une qualité ÉPICÈNE (aucun accord à faire) et, depuis le 24 déc. 2026 (décision de Grégoire), un
+   nombre de 10 à 99 : « Loutre Patiente 47 ». Aucun rapport avec le nom de
    l'élève : ce n'est pas le nom scout du mode anonymisé, qui garde les initiales.
 */
 var ANIMAUX = [
@@ -103,7 +104,7 @@ var QUALITES = [
      DA        le DA de l'élève de la fiche → son identifiant au hasard (fiche écartée s'il est inconnu)
      DAS       une liste de DA → identifiants (les inconnus retirés), rangés dans l'ordre tiré
      PAR_DA    { [da]: … } → { [identifiant]: … }, dans l'ordre tiré ; `de` : le schéma de la valeur
-     SURNOM    le surnom de l'élève de la fiche (`part` : 'complet', 'animal' ou 'qualite')
+     SURNOM    le surnom de l'élève de la fiche (`part` : 'complet', 'animal' ou 'qualite' ; la qualité porte le nombre)
      GROUPE    le numéro du groupe → sa lettre tirée au hasard
      GC        l'identifiant d'un groupe-cours → son identifiant neutre
      AUTEUR    l'auteur d'un matériel → le pseudonyme de l'enseignant·e
@@ -672,7 +673,8 @@ var TRAITEMENTS = {
         var eleve = lieu.da ? ctx.secret.parDA[lieu.da] : null;
         if (!eleve) return MASQUES.eleve;
         if (schema.part === 'animal') return eleve.animal;
-        return schema.part === 'qualite' ? eleve.qualite : eleve.surnom;
+        // La qualité porte le nombre : `prenom + ' ' + nom` redonne le surnom complet sur les écrans du Labo.
+        return schema.part === 'qualite' ? eleve.qualite + ' ' + eleve.numero : eleve.surnom;
     },
     groupe: function(schema, valeur, ctx) { return _lettreDuGroupe(ctx, valeur); },
     gc: function(schema, valeur, ctx) { return _idNeutreDuGroupeCours(ctx, valeur); },
@@ -934,9 +936,13 @@ function _preparerSecret(lectures, options, source) {
             qualite = qualites[_tirer(qualites.length, source)];
         } while (surnomsPris[animal + ' ' + qualite]);
         surnomsPris[animal + ' ' + qualite] = true;
+        var numero = 10 + _tirer(90, source);
         secret.parDA[e.da] = {
             id: _identifiantAuHasard('E-', idsPris, source), rang: rang,
-            animal: animal, qualite: qualite, surnom: animal + ' ' + qualite
+            // Le nombre (24 déc. 2026, décision de Grégoire) : de 10 à 99, tiré au hasard lui aussi. Dans un fichier, deux
+            // élèves n'ont jamais le même animal et la même qualité ; le nombre sert quand on RÉUNIT des fichiers, où
+            // « Loutre Patiente » reviendrait pour des personnes différentes. L'identité reste l'identifiant, jamais le surnom.
+            animal: animal, qualite: qualite, numero: numero, surnom: animal + ' ' + qualite + ' ' + numero
         };
     });
 
@@ -1481,7 +1487,7 @@ window.CodexDataAnonyme = {
     sceller: sceller,
     // Pour les bancs et pour le rapport : la liste blanche telle qu'elle est.
     clesPermises: function() { return CLES.map(function(c) { return c.nom; }); },
-    surnomsPossibles: function() { return { animaux: ANIMAUX.slice(), qualites: QUALITES.slice() }; }
+    surnomsPossibles: function() { return { animaux: ANIMAUX.slice(), qualites: QUALITES.slice(), nombres: 90 }; }
 };
 
 })();

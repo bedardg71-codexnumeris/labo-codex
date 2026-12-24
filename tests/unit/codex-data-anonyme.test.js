@@ -235,7 +235,7 @@ describe('1.293 lot C : le codex data anonymisé', () => {
             const annotations = Object.values(s.document.groupes).flatMap((x) => x[T + '_annotationsTravaux'] || []);
             expect(annotations).toHaveLength(1);
             expect(annotations[0].pages['0'].tampons).toEqual([{ autocollantId: 'TAMPON_OK' }]);
-            expect(annotations[0].pages['0'].textes[0]).toMatch(/^Bien vu, \p{L}+ \p{L}+ !$/u);
+            expect(annotations[0].pages['0'].textes[0]).toMatch(/^Bien vu, \p{L}+ \p{L}+ [1-9]\d !$/u);
         });
 
         it('TÉMOIN : si un champ inconnu passait, l\'essai du champ rougirait', () => {
@@ -274,7 +274,11 @@ describe('1.293 lot C : le codex data anonymisé', () => {
             eleves.forEach((e) => {
                 expect(e.da).toMatch(/^E-[A-Z]{8}$/);
                 expect(e.surnom).toBe(e.prenom + ' ' + e.nom);
+                // 24 déc. 2026 (décision de Grégoire) : un nombre de 10 à 99 suit le surnom, pour que « Loutre Patiente »
+                // d'un fichier ne se confonde pas avec celle d'un autre. RUPTURE : sans le nombre, l'essai rougit.
+                expect(e.surnom).toMatch(/^\p{L}+ \p{L}+ [1-9]\d$/u);
             });
+            expect(s.document.metadata.anonymisation.version).toBe('1.1');
             const { animaux, qualites } = api.surnomsPossibles();
             expect(animaux.length * qualites.length).toBeGreaterThan(3000);
         });
@@ -372,7 +376,7 @@ describe('1.293 lot C : le codex data anonymisé', () => {
             expect(titre.mot).toBe('Rose Latulipe');
             const titres = Object.values(s.document.groupes).map((x) => x[T + '_productions'][0].titre);
             expect(titres.filter((x) => x === 'Analyse de « Rose Latulipe »')).toHaveLength(1);
-            expect(titres.filter((x) => /^Analyse de « \p{L}+ \p{L}+ »$/u.test(x) && !x.includes('Rose'))).toHaveLength(1);
+            expect(titres.filter((x) => /^Analyse de « \p{L}+ \p{L}+ [1-9]\d »$/u.test(x) && !x.includes('Rose'))).toHaveLength(1);
             expect(texte(s)).toContain('Bonjour [retiré] aussi.');
             expect(() => api.appliquerRelecture(s, { inconnu: 'original' })).toThrow();
             expect(() => api.appliquerRelecture(s, { [max.id]: 'effacer' })).toThrow();
