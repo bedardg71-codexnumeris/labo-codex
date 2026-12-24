@@ -2,6 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
+> **Dernier ID utilisé : #1385** (24 déc. 2026, `assemblage/1.291.0-2026-12-24` — #1384 : « Approche : undefined » au récapitulatif de l'assistant de pratique ; #1385 : des bulles de parcours au texte coupé ; mesuré sur toutes les branches : #1386 à #1388 libres, #1389 et #1390 pris)
 > **Dernier ID utilisé : #1383** (24 déc. 2026, `assemblage/1.289.0-2026-12-24` — #1383 : le diagnostic retiré des informations confidentielles ; #1390 pris par la 1.292, `lot/reserve-sans-reseau-c`)
 > **Dernier ID utilisé : #1382** (23 déc. 2026, `lot/modelisation-barre-annoter-2026-12-23` — #1382 : la Modélisation, page jumelle d'Annoter ; #1381 : le Dépistage dans Suivi)
 > **Dernier ID utilisé : #1379** (23 déc. 2026, `assemblage/1.287.0-2026-12-23` — #1379 : le mois des séances dans la vue des services, lot D de la 1.290 ; #1369 à #1374 restent libres)
@@ -155,6 +156,14 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1385 · Des bulles de parcours au texte coupé, 24 décembre 2026 (relevé des parcours, 1.291 ; inscrit sans code)
+
+- [ ] **#1385 – Dans quelques bulles des parcours assistés, le texte se coupe avant la consigne, ou le bouton à toucher est hors de la vue.** Non vécu par Grégoire : vu au relevé des parcours (étape 1 de la 1.291), sous WebKit de Linux, sur la réunion provisoire de la 1.288 à la 1.290. **Vu** : « Recevoir », « Nous faisons », « Ta rétroaction » (2 sur 4) : « Verrouiller » hors de la vue, aux trois tailles ; « Suivre ton groupe par cibles », « Le niveau retenu » (9 sur 12) : « Fermer » hors de la vue à 1180 × 820 et 1180 × 690 ; « Lire ta classe », « Nous faisons », bulle 1 : une seule ligne visible ; « Automatiser tes commentaires », « Ce que l'étudiant·e lit » : une ligne et demie. **Cause lue** : la bulle se raccourcit pour ne pas couvrir sa cible. Le remède touche le placement dans `js/parcours-moteur.js`, que dix parcours partagent. ⚠ La 1.291 allonge trois bulles. À revoir à l'écran sur l'iPad. Relevé : `plans de travail/RAPPORT-2026-12-24-parcours-a-jour-1.291.md`, section 3 (écarts 4, 5 et 7).
+
+### #1384 · « Approche : undefined » au récapitulatif de l'assistant de pratique, 24 décembre 2026 (relevé des parcours, 1.291 ; inscrit sans code)
+
+- [ ] **#1384 – Le récapitulatif de l'assistant de pratique affiche « Approche : undefined » pour une pratique « Hybride » créée à partir d'un modèle.** Non vécu par Grégoire : vu au relevé des parcours (« Évaluer une première production », « Nous faisons », voie « Partir d'un modèle »), à 1180 × 820. **Lu** : `js/wizard-pratique-v2.js`, section « Configuration – Hybride » ; `r.approcheEvaluation` est absent et le repli l'affiche tel quel. Affichage seulement, d'après le code ; effet sur une note non mesuré.
 
 ### #1383 · Le diagnostic des étudiant·es n'est plus gardé, 23 décembre 2026 (décidé par Grégoire, revue de la Loi 25 ; 1.289)
 
