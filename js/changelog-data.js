@@ -32,7 +32,7 @@
                 'Informations confidentielles&nbsp;: Luciole ne garde plus le diagnostic des étudiant·es et efface ceux qui étaient enregistrés sur ton appareil. Tes anciens fichiers codex et tes archives le contiennent encore&nbsp;: mets ton codex à jour, puis supprime-les.',
                 'Rétroaction en PDF&nbsp;: en notation sommative, quand une évaluation affiche seulement le niveau de performance, le bloc de la note du cours montre lui aussi des niveaux, sans moyenne ni note chiffrée.',
                 'Partage&nbsp;: avant de créer le fichier, Luciole nomme chaque grille, échelle ou cartouche qu’il contient.',
-                'Importation&nbsp;: les descripteurs d’une grille restent liés à leur échelle, même quand l’échelle change de nom à l’arrivée. Importer deux fois le même fichier n’ajoute plus d’échelle en double.',
+                'Importation&nbsp;: dans une grille importée, les descripteurs de chaque niveau restent liés à la bonne échelle. Importer deux fois le même fichier n’ajoute plus d’échelle en double.',
                 'Carte d’alignement&nbsp;: sur l’iPad, la recherche et le guide se touchent plus facilement. Tes anciennes cartes sont classées de la plus récente à la plus ancienne.',
                 'Corrections&nbsp;: une cartouche dont la grille ou l’échelle a disparu le signale. La fiche d’une pratique a un bouton «&nbsp;Fermer&nbsp;».'
             ]
