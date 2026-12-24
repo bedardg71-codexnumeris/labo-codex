@@ -1089,7 +1089,12 @@ function ouvrir(id, options) {
         document.addEventListener('keydown', surTouche, true);
         document.body.appendChild(r.overlay);
         _dessiner(r, etat);
-        if (avecNotes) { r.btnAnnuler.focus(); _chargerLesNotes(r, etat); }
+        // Le focus fait défiler la fenêtre : il se pose sur la PREMIÈRE chose à lire. Lot 3 du portrait : à « Clore
+        // définitivement », le rappel d'appréciation puis le portrait passent avant le fichier.
+        var rappel = r.overlay.querySelector('[data-cloture="ajouter-appreciation"]');
+        if (avecNotes) { (rappel || r.btnAnnuler).focus(); _chargerLesNotes(r, etat); }
+        else if (rappel) rappel.focus();
+        else if (definitif && groupesPortrait.length > 0) r.btnAnnuler.focus();
         else (deja ? r.nomRetape : r.pseudonyme).focus();
     });
 }

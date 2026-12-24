@@ -185,6 +185,9 @@ test.describe('Portrait, lot 3 — la fenêtre « Clore définitivement »', () 
         await expect(rappel.locator('[data-cloture-note="sans-appreciation"]')).toHaveText('Aucune appréciation de l\'enseignement n\'est ajoutée pour : groupe 00002. Après la clôture définitive, tu ne pourras plus l\'ajouter.');
         await expect(rappel.locator('[data-cloture="ajouter-appreciation"]')).toHaveText('Ajouter une appréciation');
         expect(await fenetre.locator('.modal-cloture section.cloture-etape').first().getAttribute('data-etape')).toBe('appreciation');
+        // La fenêtre s'ouvre sur le rappel : le focus y est, il n'est pas défilé hors de vue.
+        await expect(rappel.locator('[data-cloture="ajouter-appreciation"]')).toBeFocused();
+        await expect(rappel).toBeInViewport();
         await capturer(page, 'clore-definitivement-rappel');
         // 2-4. Les notes sont en base (inscrites à « Clore ») : le portrait d'abord, puis le fichier, puis la destruction.
         await expect(fenetre.locator('.cloture-etape-titre')).toHaveText(['1. Le portrait du groupe', '2. Garder un codex data anonymisé', '3. Ce qui est détruit, et ce qui ne l\'est pas']);

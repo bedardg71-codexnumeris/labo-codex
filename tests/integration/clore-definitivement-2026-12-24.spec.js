@@ -95,7 +95,9 @@ test.describe('Clore définitivement un trimestre clos', () => {
         await expect(fenetre.locator('#cloture-pseudonyme')).toBeHidden();
         // Le fichier rappelé porte les deux renseignements : la note « ne les porte pas » ne vaut que pour un fichier NEUF.
         await expect(fenetre.locator('[data-cloture-note="sans-mesures"]')).toBeHidden();
-        await expect(fenetre.locator('#cloture-nom-retape')).toBeFocused();
+        // Lot 3 du portrait : la fenêtre s'ouvre sur sa première chose à lire, ici le rappel d'appréciation (ce groupe
+        // fictif n'en a pas), et non plus sur le nom à retaper, qui est tout en bas.
+        await expect(fenetre.locator('[data-cloture="ajouter-appreciation"]')).toBeFocused();
         await expect(clore).toHaveText('Clore définitivement');
         await expect(clore).toBeDisabled();
         await page.screenshot({ path: test.info().outputPath('clore-definitivement.png'), fullPage: false });
