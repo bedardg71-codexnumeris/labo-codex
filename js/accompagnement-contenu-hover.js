@@ -655,11 +655,11 @@ const TOOLTIPS = {
     // --- Données confidentielles ---
 
     'profil-confidentiel':
-        'Données confidentielles stockées localement : parcours, défis, diagnostic, notes.',
+        'Données confidentielles stockées localement : parcours, défis, notes.',
     'profil-conf-parcours':
         'ÉPGC (étudiant·e de première génération au cégep) et historique du cours antérieur (ces données sont facultatives).',
     'profil-conf-diagnostic':
-        'Services adaptés (d\'après la liste des étudiant·es, Cadre › Trimestre), catégorie et sous-catégorie du diagnostic. Confidentiel.',
+        'Services adaptés, d\'après la liste des étudiant·es (Cadre › Trimestre). Luciole ne garde pas le diagnostic. Confidentiel.',
 
     // --- Interventions RàI ---
 

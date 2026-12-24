@@ -3,17 +3,22 @@
  *
  * Sous-module extrait de profil-etudiant.js (session B refactor, 18 mai 2026).
  *
- * Périmètre : modal d'informations confidentielles (PII : services adaptés,
- * sous-catégories médicales, notes de présences, portraits qualitatifs).
+ * Périmètre : modal d'informations confidentielles (PII : parcours, défis, notes
+ * confidentielles, notes de présences).
+ *
+ * LE DIAGNOSTIC N'EST PLUS GARDÉ (décision de Grégoire, 23 déc. 2026, 20 h 09 et 20 h 38 ; revue de la
+ * Loi 25 : plans de travail/REVUE-2026-12-23-inventaire-donnees-et-loi-25.md). La catégorie et la
+ * sous-catégorie de diagnostic sont retirées de la fenêtre, et ce qui en était enregistré est effacé :
+ * `effacerDiagnosticsEnregistres` passe sur toutes les clés `…confidentielEtudiants` (tous les
+ * trimestres, clos compris) à chaque `db-ready`, donc à l'ouverture et après l'ouverture ou la fusion
+ * d'un codex. Un enseignant reçoit les mesures d'accommodement, pas le diagnostic.
  *
  * Données SENSIBLE §1.2 (SKILL_Securite_donnees.md) — combinables avec DA présents
  * dans la zone pour identifier un étudiant. Préservation comportementale stricte :
  * échappement existant conservé (escapeHtml local L5209-5216 original + echapperHtml
  * pour sous-catégories).
  *
- * 8 fonctions (6 exports window.X existants + 2 promotions session B),
- * 2 variables module-scope (_confidentielDaActuel, SOUS_CATEGORIES_SERVICES)
- * encapsulées dans l'IIFE.
+ * 1 variable module-scope (_confidentielDaActuel) encapsulée dans l'IIFE.
  *
  * @see audit/refactoring-prep/MODULES-MAP.md §2.3
  * @see Skills pour Claude Code/SKILL_Securite_donnees.md §9.1
@@ -35,43 +40,7 @@ let _ecritDepuisOuverture = false;
 const GESTE_CONFIDENTIEL = 'Informations confidentielles';
 const GESTE_NOTE_PRESENCE = 'Note de présence';
 
-// Sous-catégories pour les services adaptés
-const SOUS_CATEGORIES_SERVICES = {
-    'sensorielle': [
-        'Déficience visuelle',
-        'Déficience auditive',
-        'Paralysie cérébrale',
-        'Spina-bifida',
-        'Dystrophie musculaire'
-    ],
-    'neurologique': [
-        'Trouble du spectre autistique (TSA)',
-        'Syndrome Gilles de la Tourette',
-        'Traumatisme craniocérébral',
-        'Sclérose en plaques',
-        'Dysphasie',
-        'TDA/H',
-        'Fibromyalgie'
-    ],
-    'organique': [
-        'Épilepsie',
-        'Maladie de Crohn',
-        'Cancer',
-        'Diabète'
-    ],
-    'apprentissage': [
-        'Dyslexie',
-        'Dysorthographie',
-        'Dyscalculie'
-    ],
-    'sante-mentale': [
-        'Trouble d\'anxiété généralisée',
-        'Trouble de l\'humeur (bipolarité, dépression)',
-        'Trouble de la personnalité',
-        'Trouble psychotique (schizophrénie)',
-        'Troubles alimentaires'
-    ]
-};
+// (La liste des sous-catégories de diagnostic a été retirée le 23 déc. 2026 : voir l'en-tête.)
 
 function _voletMasque() {
     return typeof window.estModeAnonymisation === 'function' && window.estModeAnonymisation();
@@ -137,18 +106,12 @@ function ouvrirModalConfidentiel(da) {
     // UNE source, la liste des étudiant·es (`etudiant.sa`, Cadre › Trimestre). La
     // case reflète, ne se coche pas ; le second booléen `servicesAdaptes` que ce
     // volet stockait n'est plus lu ni écrit (stock : il tombe au prochain
-    // Enregistrer, comme les champs `portrait*`). Catégorie et sous-catégorie ne
-    // s'affichent que pour un élève marqué « Oui » — `toggleServicesAdaptes`,
-    // exportée depuis mai et jamais appelée, l'est enfin, au rendu.
+    // Enregistrer, comme les champs `portrait*`). Catégorie et sous-catégorie du
+    // diagnostic : retirées le 23 déc. 2026 (voir l'en-tête).
     const servicesAdaptes = !!etudiant && (etudiant.sa === 'Oui' || etudiant.sa === true);
     const caseServicesAdaptes = document.getElementById('confidentiel-services-adaptes');
     caseServicesAdaptes.checked = servicesAdaptes;
     caseServicesAdaptes.disabled = true;
-    toggleServicesAdaptes(servicesAdaptes);
-
-    document.getElementById('confidentiel-categorie').value = infos.categorie || '';
-    mettreAJourSousCategories();
-    document.getElementById('confidentiel-sous-categorie').value = infos.sousCategorie || '';
 
     document.getElementById('confidentiel-defi-fls').checked = infos.defiFLS || false;
     document.getElementById('confidentiel-defi-socialisation').checked = infos.defiSocialisation || false;
@@ -285,16 +248,15 @@ function sauvegarderConfidentiel() {
         coursAbandon: document.getElementById('confidentiel-cours-abandon').checked,
         coursDecrochage: document.getElementById('confidentiel-cours-decrochage').checked,
         coursRenforcement: document.getElementById('confidentiel-cours-renforcement').checked,
-        categorie: document.getElementById('confidentiel-categorie').value,
-        sousCategorie: document.getElementById('confidentiel-sous-categorie').value,
         defiFLS: document.getElementById('confidentiel-defi-fls').checked,
         defiSocialisation: document.getElementById('confidentiel-defi-socialisation').checked,
         defiIntegration: document.getElementById('confidentiel-defi-integration').checked,
         defiOrganisationScolaire: document.getElementById('confidentiel-defi-organisation-scolaire').checked,
         defiOrganisationCitoyenne: document.getElementById('confidentiel-defi-organisation-citoyenne').checked,
         notes: document.getElementById('confidentiel-notes').value.trim()
-        // Ni `servicesAdaptes` (D.1 : la liste des étudiant·es fait foi) ni `portrait*`
-        // (D.2 : retirés) — l'objet entier est réécrit, le stock ancien tombe ici.
+        // Ni `servicesAdaptes` (D.1 : la liste des étudiant·es fait foi), ni `portrait*`
+        // (D.2 : retirés), ni `categorie` / `sousCategorie` (23 déc. 2026 : le diagnostic
+        // n'est plus gardé) — l'objet entier est réécrit, le stock ancien tombe ici.
     };
 
     // La collection lue est COPIÉE avant d'être modifiée (lot E2, R1) : `db.getSync` peut rendre
@@ -329,32 +291,98 @@ if (typeof document.addEventListener === 'function') {
     });
 }
 
-/**
- * Affiche/masque les détails des services adaptés
- * @param {boolean} afficher - true pour afficher, false pour masquer
- */
-function toggleServicesAdaptes(afficher) {
-    const details = document.getElementById('confidentiel-services-details');
-    if (details) {
-        toggleDisplay(details, afficher);
-    }
+/* =============================================================================
+   L'EFFACEMENT DES DIAGNOSTICS DÉJÀ ENREGISTRÉS (23 déc. 2026)
+   ============================================================================= */
+
+/** Les champs qui portaient le diagnostic. Ils ne sont plus ni lus ni écrits ; ce qui en reste s'efface. */
+const CHAMPS_DIAGNOSTIC = Object.freeze(['categorie', 'sousCategorie']);
+
+/** Une clé de stockage est-elle une collection d'informations confidentielles (tout trimestre, démo comprise) ? */
+function _estCleConfidentiel(nomCle) {
+    return /(^|_)confidentielEtudiants$/.test(String(nomCle || ''));
 }
 
 /**
- * Met à jour les sous-catégories selon la catégorie sélectionnée
+ * La collection sans aucun diagnostic. PURE : rien n'est lu, rien n'est écrit, l'entrée n'est pas modifiée.
+ * Un champ vide (« '' ») part aussi : le champ lui-même n'a plus lieu d'être.
+ * @param {Object} collection - `{ [da]: infos }`
+ * @returns {{valeur: Object, eleves: number}} `eleves` : combien de fiches portaient un diagnostic RENSEIGNÉ
  */
-function mettreAJourSousCategories() {
-    const categorie = document.getElementById('confidentiel-categorie').value;
-    const selectSousCategorie = document.getElementById('confidentiel-sous-categorie');
+function sansDiagnostic(collection) {
+    if (!collection || typeof collection !== 'object' || Array.isArray(collection)) return { valeur: collection, eleves: 0, change: false };
+    const valeur = {};
+    let eleves = 0;
+    let change = false;
+    Object.keys(collection).forEach(function (da) {
+        const infos = collection[da];
+        if (!infos || typeof infos !== 'object' || Array.isArray(infos)) { valeur[da] = infos; return; }
+        const nettes = Object.assign({}, infos);
+        let renseigne = false;
+        CHAMPS_DIAGNOSTIC.forEach(function (champ) {
+            if (!Object.prototype.hasOwnProperty.call(nettes, champ)) return;
+            if (nettes[champ]) renseigne = true;
+            delete nettes[champ];
+            change = true;
+        });
+        if (renseigne) eleves += 1;
+        valeur[da] = nettes;
+    });
+    return { valeur: valeur, eleves: eleves, change: change };
+}
 
-    if (!categorie) {
-        selectSousCategorie.innerHTML = '<option value="">— Sélectionner une catégorie d\'abord —</option>';
-        return;
+// R3 à R5, PROPOSÉS (23 déc. 2026) : à valider par Grégoire.
+const MOTS_EFFACEMENT = Object.freeze({
+    titre: 'Diagnostics effacés',                                                                                    // R3
+    message: function (n) {                                                                                          // R4
+        return 'Luciole ne garde plus le diagnostic des étudiant·es. ' +
+            (n > 1 ? 'Celui de ' + n + ' étudiant·es vient d\'être effacé' : 'Celui d\'un·e étudiant·e vient d\'être effacé') +
+            ' de cet appareil.\n\n' +
+            // R5
+            'Les fichiers codex et les archives enregistrés avant aujourd\'hui le contiennent encore : ' +
+            'mets ton codex à jour, puis supprime les anciens fichiers.';
     }
+});
 
-    const sousCategories = SOUS_CATEGORIES_SERVICES[categorie] || [];
-    selectSousCategorie.innerHTML = '<option value="">— Sélectionner —</option>' + // security-ok: valeurs statiques SOUS_CATEGORIES_SERVICES + echapperHtml() défense profondeur (transfert refactor neutre depuis profil-etudiant.js)
-        sousCategories.map(sc => `<option value="${echapperHtml(sc)}">${echapperHtml(sc)}</option>`).join('');
+let _effacementEnCours = false;
+
+/**
+ * Efface le diagnostic de TOUTES les collections `…confidentielEtudiants` (tous les trimestres, clos compris).
+ * Sans drapeau « fait » : elle relit le stock à chaque fois, parce qu'un vieux codex ouvert ou fusionné le ramène.
+ * Écrit par `db.set`, sans passer par le témoin : ce n'est pas un geste de l'enseignant·e, et un trimestre clos
+ * doit être atteint lui aussi. N'écrit que les collections qui changent.
+ * @returns {Promise<{cles: number, eleves: number}>}
+ */
+async function effacerDiagnosticsEnregistres() {
+    const bilan = { cles: 0, eleves: 0 };
+    if (_effacementEnCours || typeof db === 'undefined' || !db) return bilan;
+    _effacementEnCours = true;
+    try {
+        let noms = [];
+        try { noms = noms.concat(await db.keys()); } catch (e) { /* IndexedDB indisponible : localStorage suffit */ }
+        try { noms = noms.concat(Object.keys(localStorage)); } catch (e) { /* stockage refusé */ }
+        const cles = Array.from(new Set(noms)).filter(_estCleConfidentiel);
+        for (const nomCle of cles) {
+            const r = sansDiagnostic(await db.get(nomCle, null));
+            if (!r.change) continue;
+            await db.set(nomCle, r.valeur);
+            bilan.cles += 1;
+            bilan.eleves += r.eleves;
+        }
+    } catch (e) {
+        console.warn('[Confidentiel] Effacement des diagnostics interrompu :', e && e.message ? e.message : e);
+    } finally {
+        _effacementEnCours = false;
+    }
+    if (bilan.eleves > 0 && window.uiDialogues && typeof window.uiDialogues.informer === 'function') {
+        window.uiDialogues.informer({ titre: MOTS_EFFACEMENT.titre, preformate: true, message: MOTS_EFFACEMENT.message(bilan.eleves) });
+    }
+    return bilan;
+}
+
+// À chaque `db-ready` : au démarrage, puis après l'ouverture ou la fusion d'un codex (l'événement est réémis).
+if (typeof window.auDbPret === 'function') {
+    window.auDbPret(function () { effacerDiagnosticsEnregistres(); }, { once: false });
 }
 
 /**
@@ -369,7 +397,7 @@ function aDesInfosConfidentielles(da) {
     if (!infos) return false;
 
     // Vérifier si au moins une info est renseignée
-    return infos.epgc || infos.categorie ||
+    return infos.epgc ||
            infos.coursRegulier || infos.coursEchec || infos.coursAbandon ||
            infos.coursDecrochage || infos.coursRenforcement ||
            infos.defiFLS || infos.defiSocialisation || infos.defiIntegration ||
@@ -385,7 +413,7 @@ function aDesInfosConfidentielles(da) {
     window.surChangementConfidentiel             = surChangementConfidentiel;             // Lot E3
     window.fermerModalConfidentiel               = fermerModalConfidentiel;
     window.sauvegarderConfidentiel               = sauvegarderConfidentiel;
-    window.toggleServicesAdaptes                 = toggleServicesAdaptes;
-    window.mettreAJourSousCategories             = mettreAJourSousCategories;
+    window.effacerDiagnosticsEnregistres         = effacerDiagnosticsEnregistres;         // 23 déc. 2026
+    window.ConfidentielSansDiagnostic            = { sansDiagnostic: sansDiagnostic, estCle: _estCleConfidentiel, CHAMPS: CHAMPS_DIAGNOSTIC, MOTS: MOTS_EFFACEMENT };
     window.aDesInfosConfidentielles              = aDesInfosConfidentielles;
 })();
