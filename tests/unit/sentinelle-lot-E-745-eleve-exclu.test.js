@@ -314,7 +314,7 @@ describe('lot E · #745 — le profil de l\'exclu s\'ouvre et dit son statut', (
         b.win.afficherProfilComplet(DA.ASSIDU);
         const avant = b.elements.contenuProfilEtudiant.innerHTML;
         b.win.afficherProfilComplet(DA.PARTI);
-        expect(b.avertissements).toEqual(['Étudiant·e introuvable']);
+        expect(b.avertissements).toEqual(['N\'est plus dans le groupe.']);   // ↻ 1.300 (#1083, 6.53) : avant, « Étudiant·e introuvable »
         expect(b.elements.contenuProfilEtudiant.innerHTML).toBe(avant);
         expect(b.win.profilActuelDA).toBe(DA.ASSIDU);
     });
