@@ -23,10 +23,29 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { amender } from './_helpers/amender-consigne.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
-const CONSIGNE = lire('plans de travail/CONSIGNE-2026-11-22-parcours-9-je-regarde.md');
+// LA 1.291 (24 déc. 2026 ; mots M8, M9, M10, M12 et M13 validés par Grégoire le 23 déc., 21 h 50 :
+// /mnt/project-files/plan-1.291/, rapport du lot dans plans de travail/). La consigne du 22 nov. reste telle quelle ;
+// ses phrases changées depuis lui sont appliquées ici, une à une, et chacune doit encore mordre.
+const AMENDEMENTS_1291 = [
+    // M12 : l'onglet s'appelle « Pratiques ».
+    { avant: 'à « Pratiques de notation », sur la fiche', apres: 'à l\'onglet « Pratiques », sur la fiche' },
+    // M13 : les niveaux s'écrivent comme l'historique de la cible les écrit.
+    { avant: /« (\d) – /g, apres: '« $1 · ', fois: 8 },
+    // M8 : depuis la 1.285, chaque cible a sa règle.
+    { avant: 'le meilleur inscrit. Le petit nombre compte ses inscriptions.',
+      apres: 'le meilleur inscrit. Le petit nombre compte ses inscriptions.\nIci, la règle est le meilleur niveau. Pour chaque cible, tu peux choisir plutôt le plus récent ou le deuxième meilleur.' },
+    // M9 : une note provisoire peut s'afficher.
+    { avant: 'Tant qu\'une cible reste sans donnée, l\'application ne chiffre pas la note : elle nomme ce qui manque.',
+      apres: 'Tant qu\'une cible reste sans donnée, la note reste en attente : l\'application nomme ce qui manque et peut montrer une note provisoire, calculée sur les cibles déjà évaluées.' },
+    // M10 : le relevé par cible (1.285).
+    { avant: 'le meilleur retenu, puis la note qui en découle.',
+      apres: 'le meilleur retenu, puis la note qui en découle.\nPour dire à chacun·e où il ou elle en est, « Relevés du groupe » prépare un PDF par étudiant·e, sans note ni pourcentage.' }
+];
+const CONSIGNE = amender(lire('plans de travail/CONSIGNE-2026-11-22-parcours-9-je-regarde.md'), AMENDEMENTS_1291);
 
 /** Une ligne de la consigne, en ligne du code : ['c', geste] (sans la note finale), ['gris', …], ['n', explication]. */
 function ligneDe(l) {

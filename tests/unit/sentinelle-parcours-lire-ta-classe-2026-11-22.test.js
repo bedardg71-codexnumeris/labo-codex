@@ -131,6 +131,34 @@ function avecLeLotB(bulles, retouches) {
     return r.bulles;
 }
 
+/**
+ * LA 1.291 (24 déc. 2026 ; mots M4, M6 et M7 validés par Grégoire le 23 déc., 21 h 50 ; rapport du lot dans
+ * plans de travail/). Bulle 1 des deux temps : la phrase « … viendra dans une prochaine version » renvoie maintenant au
+ * parcours 9. « Nous faisons » : la bulle « Ta grille de dépistage » dit ce que la carte du profil écrit, et « Après
+ * l'intervention » reçoit la phrase de l'absence compensée (1.279), après « Tu choisis ensuite « Terminée ». ».
+ * Chaque retouche doit trouver sa ligne, une fois ; l'ajout, sa bulle, une fois.
+ */
+const PARCOURS_9 = { avant: 'le suivi de tes cibles viendra dans une prochaine version.', apres: 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».' };
+const GRILLE_DESIGNEE = { avant: "Son profil ne nomme aucun défi : l'application ne sait pas encore à quels critères comparer ses résultats.",
+    apres: "Sa carte le dit : aucune grille de critères n'est désignée pour le dépistage. Sans elle, l'application n'a rien à quoi comparer ses résultats, critère par critère." };
+const ABSENCE_COMPENSEE = "Si une personne a manqué une séance, l'application te demande alors si l'intervention compte pour cette absence. C'est toi qui décides.";
+function avecLa1291(bulles, pratique) {
+    const retouches = pratique ? [PARCOURS_9, GRILLE_DESIGNEE] : [PARCOURS_9];
+    const r = appliquerRetouches(bulles, retouches);
+    expect(r.faites, 'chaque retouche de la 1.291 a trouvé sa ligne').toEqual(retouches.map(() => 1));
+    if (!pratique) return r.bulles;
+    let faites = 0;
+    const out = r.bulles.map((bulle) => {
+        if (bulle.titre !== "Après l'intervention") return bulle;
+        const i = bulle.lignes.findIndex(([, x]) => x === 'Tu choisis ensuite « Terminée ».');
+        if (i < 0) return bulle;
+        faites++;
+        return Object.assign({}, bulle, { lignes: bulle.lignes.slice(0, i + 1).concat([['n', ABSENCE_COMPENSEE]], bulle.lignes.slice(i + 1)) });
+    });
+    expect(faites, "la phrase de l'absence compensée (1.291) a trouvé sa bulle").toBe(1);
+    return out;
+}
+
 /** Ce que le code dit d'une bulle, dans la forme de la consigne. */
 function vuDuCode(b, k) {
     return {
@@ -154,8 +182,8 @@ function vuDeLaConsigne(c) {
 }
 
 describe.each(TEMPS)('§ %s · « %s » (%s), bulle par bulle', (repere, cle, nom, total) => {
-    const consigne = avecLeLotB(avecLaSuiteDuBilan(avecTerminee(repere === '3.1' ? avecLesTroisEnDefi(retouchees(bullesDu(repere))) : sansLaCase(bullesDu(repere)))),
-        repere === '3.1' ? LOT_B_MODELE : LOT_B_PRATIQUE);
+    const consigne = avecLa1291(avecLeLotB(avecLaSuiteDuBilan(avecTerminee(repere === '3.1' ? avecLesTroisEnDefi(retouchees(bullesDu(repere))) : sansLaCase(bullesDu(repere)))),
+        repere === '3.1' ? LOT_B_MODELE : LOT_B_PRATIQUE), repere === '3.2');
     const code = P.textes[cle];
 
     it(`${total} bulles, numérotées « n sur ${total} », de part et d'autre`, () => {

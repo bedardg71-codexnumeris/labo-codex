@@ -140,10 +140,11 @@ for (const taille of TAILLES) {
             "L Tu es dans « Évaluation », à l'onglet « Préparer » : c'est là que tu reçois les productions de tes étudiant·es.",
             "E Cette fois, ce sont les productions de ton groupe : chacune se rangera sous le nom de son étudiant·e, dans ton application.",
             // La suite du 22 nov. (15 h), point 4 : la phrase « Par standards », après celle des données.
-            "E Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », la rétroaction par cible viendra dans une prochaine version.",
+            "E Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».",
             "G Télécharge dans un dossier les fichiers que tes étudiant·es t'ont remis en ligne, sans les renommer (leur nom porte le DA de l'étudiant·e : l'application s'en sert pour trouver à qui est chaque production)",
-            "G S'ils arrivent dans un fichier ZIP, décompresse-le (la zone ne prend que des PDF et des images)",
-            "E Ta production est sur papier, ou c'est un exposé, une performance, une entrevue ? « Rien à importer » te mène directement à l'évaluation.",
+            "G S'ils arrivent dans un fichier ZIP, dépose-le tel quel : l'application l'ouvre et nomme les fichiers qu'elle écarte",
+            "E Leur travail est sur papier ? « Photographier une production », sous la zone, te permet de le prendre en photo, une page à la fois.",
+            "E Ta production est un exposé, une performance, une entrevue ? « Rien à importer » te mène directement à l'évaluation.",
             'C Dépose les fichiers dans la zone, ou touche « Rien à importer »'
         ]);
         expect([vu.identite, vu.aide], 'la première bulle : le parcours et son temps, puis la phrase de la poignée, au-dessus du titre').toEqual([IDENTITE, POIGNEE]);
@@ -202,13 +203,12 @@ for (const taille of TAILLES) {
         await n(page, 5, 9, 'Annoter');
         vu = await lireBulle(page);
         expect(vu.confirme).toBe("C'est fait : tes tampons sont enregistrés.");
-        // 20 nov. 2026 (consigne du 20 nov., E3) : une explication de plus, après la ligne du « Stylo » (cinq, avant quatre).
-        expect(vu.lignes.map((l) => l.slice(0, 1)).join('')).toBe('EEEEEGGC');
-        expect(vu.lignes.slice(2, 4)).toEqual([
-            'E Garde le « Stylo » pour encercler, souligner ou tracer une flèche : chaque trait y devient un élément à part.',
-            "E L'outil « Stylo » sera raffiné dans une mise à jour ultérieure."
-        ]);
-        expect(vu.lignes.slice(5)).toEqual(['G Annote la production', 'G Pose tes tampons là où tu observes quelque chose',
+        // 20 nov. 2026 (E3) ajoutait « L'outil « Stylo » sera raffiné… » ; RETIRÉE par Grégoire le 23 déc. 2026 (1.291) :
+        // quatre explications, de nouveau, et la ligne du « Stylo » est suivie de celle des tampons.
+        expect(vu.lignes.map((l) => l.slice(0, 1)).join('')).toBe('EEEEGGC');
+        expect(vu.lignes[2]).toBe('E Garde le « Stylo » pour encercler, souligner ou tracer une flèche : chaque trait y devient un élément à part.');
+        expect(vu.lignes.join(' ')).not.toContain('sera raffiné');
+        expect(vu.lignes.slice(4)).toEqual(['G Annote la production', 'G Pose tes tampons là où tu observes quelque chose',
             'C Quand tu as fini, touche « Annoter ▾ », puis choisis « Évaluer »']);
         await page.evaluate(() => window.travauxOutils.setOutilActif('stylo'));
         const a = await pointCanevas(page, 0.3, 0.3), b = await pointCanevas(page, 0.5, 0.35);
@@ -218,12 +218,12 @@ for (const taille of TAILLES) {
         await page.mouse.move(b.x, b.y, { steps: 4 });
         await page.mouse.up();
         await expect.poll(() => compteAnnotations(page)).toMatchObject({ strokes: 1, stickers: 0 });
-        await expect.poll(() => genres(page), { message: 'une marque posée : « Annote la production » se grise' }).toBe('EEEEEFGC');
+        await expect.poll(() => genres(page), { message: 'une marque posée : « Annote la production » se grise' }).toBe('EEEEFGC');
         await page.evaluate(() => document.querySelector('#travaux-palette-tampons .travaux-autocollant-item[data-action="travauxOutils.setAutocollantActif"]').click());
         const t = await pointCanevas(page, 0.4, 0.6);
         await page.mouse.click(t.x, t.y);
         await expect.poll(() => compteAnnotations(page)).toMatchObject({ stickers: 1 });
-        await expect.poll(() => genres(page), { message: 'un tampon posé : son geste se grise' }).toBe('EEEEEFFC');
+        await expect.poll(() => genres(page), { message: 'un tampon posé : son geste se grise' }).toBe('EEEEFFC');
         await page.evaluate(() => window.travauxOutils.setOutilActif('position'));
         await page.click('#travaux-btn-actions');
         await page.locator('[data-action="travauxUI.basculerMode"]', { hasText: 'Évaluer' }).first().click();

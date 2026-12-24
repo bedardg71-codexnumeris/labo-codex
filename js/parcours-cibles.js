@@ -77,7 +77,7 @@
     var TEXTES = [
         {
             titre: 'Les cibles du cours',
-            lieu: "Tu es dans « Conception », à « Pratiques de notation », sur la fiche de « Par standards (démo) » : c'est là que vivent les cibles d'un cours.",
+            lieu: "Tu es dans « Conception », à l'onglet « Pratiques », sur la fiche de « Par standards (démo) » : c'est là que vivent les cibles d'un cours.",
             lignes: [
                 ['n', "Dans la démo, tu regardes un troisième groupe, celui du cours « Lire et écrire par cibles ». Rien ne touche à tes données."],
                 ['n', "Ce cours a cinq cibles, chacune avec son poids : « La lecture stratégique » (25), « La lecture analytique » (30), « Le plan » (10), « La rédaction » (25) et « La révision » (10)."],
@@ -89,7 +89,7 @@
             confirme: "C'est fait : tu as vu les cinq cibles du cours et leurs poids.",
             lignes: [
                 ['n', "La première cible, « La lecture stratégique », porte quatre critères. Structure, Rigueur et Plausibilité sont marqués « critère essentiel » : sans eux, la cible n'est pas acquise. Nuance ne l'est pas."],
-                ['n', "Les niveaux se posent sur l'« Échelle de départ – Par standards », de 0 à 4. Les critères les guident : « 3 – Acquis » quand tous les critères essentiels sont respectés, « 4 – Avancé » quand tous les critères le sont. Le 0, « Données insuffisantes », dit qu'aucun niveau n'est encore inscrit."],
+                ['n', "Les niveaux se posent sur l'« Échelle de départ – Par standards », de 0 à 4. Les critères les guident : « 3 · Acquis » quand tous les critères essentiels sont respectés, « 4 · Avancé » quand tous les critères le sont. Le 0, « Données insuffisantes », dit qu'aucun niveau n'est encore inscrit."],
                 ['c', "Touche « Suivant »"]
             ]
         },
@@ -150,7 +150,7 @@
                 ['gris', POIGNEE]
             ],
             puis: [[
-                ['n', "L'exemple a marqué Structure et Rigueur « Respecté », Plausibilité et Nuance « Non respecté ». Un critère essentiel manque : le niveau est « 2 – Ça y est presque »."],
+                ['n', "L'exemple a marqué Structure et Rigueur « Respecté », Plausibilité et Nuance « Non respecté ». Un critère essentiel manque : le niveau est « 2 · Ça y est presque »."],
                 ['n', "Sa rétroaction : « Tu relèves bien les procédés. Pour la plausibilité, appuie ton hypothèse sur une citation précise du texte. » Le niveau vient de « Stratégies de lecture sur « Deux-Rives » », le 17 septembre 2025."],
                 ['c', "Touche « Inscrire le niveau »"]
             ]]
@@ -165,7 +165,7 @@
             puis: [[
                 ['c', "Touche « Remplir »"]
             ], [
-                ['n', "Cette fois, les trois critères essentiels sont respectés ; Nuance ne l'est pas encore. Le niveau est « 3 – Acquis »."],
+                ['n', "Cette fois, les trois critères essentiels sont respectés ; Nuance ne l'est pas encore. Le niveau est « 3 · Acquis »."],
                 ['n', "Sa rétroaction : « Ton hypothèse s'appuie maintenant sur le texte. Pour aller vers « Avancé », nuance-la : tiens compte d'un passage qui la contredit. » Le niveau vient de « Stratégies de lecture sur « Marine » », le 1er octobre 2025."],
                 ['c', "Touche « Inscrire le niveau »"]
             ]]
@@ -174,7 +174,8 @@
             titre: 'Le niveau retenu',
             confirme: "C'est fait : le niveau 3 est inscrit sur « Marine ».",
             lignes: [
-                ['n', "La case de Marmotte Pétillante montre maintenant « 3 – Acquis » : c'est le niveau retenu, le meilleur inscrit. Le petit nombre compte ses inscriptions."],
+                ['n', "La case de Marmotte Pétillante montre maintenant « 3 · Acquis » : c'est le niveau retenu, le meilleur inscrit. Le petit nombre compte ses inscriptions."],
+                ['n', "Ici, la règle est le meilleur niveau. Pour chaque cible, tu peux choisir plutôt le plus récent ou le deuxième meilleur."],
                 ['c', "Touche sa case pour voir son historique"]
             ],
             puis: [[
@@ -187,7 +188,7 @@
             confirme: "C'est fait : tu as vu le niveau retenu et son historique.",
             lignes: [
                 ['n', "Dans la colonne « Note », Marmotte Pétillante avait « En attente » : il manquait un niveau à « La lecture stratégique ». Ses quatre autres cibles en avaient déjà un."],
-                ['n', "Maintenant que chaque cible a un niveau retenu, sa note s'affiche : 68,8\u00a0%. Tant qu'une cible reste sans donnée, l'application ne chiffre pas la note : elle nomme ce qui manque."],
+                ['n', "Maintenant que chaque cible a un niveau retenu, sa note s'affiche : 68,8\u00a0%. Tant qu'une cible reste sans donnée, la note reste en attente : l'application nomme ce qui manque et peut montrer une note provisoire, calculée sur les cibles déjà évaluées."],
                 ['c', "Touche « Suivant »"]
             ]
         },
@@ -197,7 +198,7 @@
             lieu: "Tu es au profil de Marmotte Pétillante, à la section « Cibles ».",
             lignes: [
                 ['n', "La carte « Note du cours » donne aussi 68,8\u00a0% : le profil et le tableau disent le même chiffre."],
-                ['n', "Son tableau détaille le calcul : pour chaque cible, le niveau retenu, ce qu'il vaut, son poids et sa part du total. « La rédaction », à « 2 – Ça y est presque », vaut 50\u00a0% ; les quatre autres, à « 3 – Acquis », valent 75\u00a0%."],
+                ['n', "Son tableau détaille le calcul : pour chaque cible, le niveau retenu, ce qu'il vaut, son poids et sa part du total. « La rédaction », à « 2 · Ça y est presque », vaut 50\u00a0% ; les quatre autres, à « 3 · Acquis », valent 75\u00a0%."],
                 ['c', "Touche « Suivant »"]
             ]
         },
@@ -205,7 +206,8 @@
             titre: 'Ton groupe, cible par cible',
             confirme: "C'est fait : tu as vu d'où vient la note de Marmotte Pétillante.",
             lignes: [
-                ['n', "Tu as fait tout le chemin : des cibles et leurs critères, une observation en classe, deux niveaux inscrits sur deux textes, le meilleur retenu, puis la note qui en découle."]
+                ['n', "Tu as fait tout le chemin : des cibles et leurs critères, une observation en classe, deux niveaux inscrits sur deux textes, le meilleur retenu, puis la note qui en découle."],
+                ['n', "Pour dire à chacun·e où il ou elle en est, « Relevés du groupe » prépare un PDF par étudiant·e, sans note ni pourcentage."]
             ]
         }
     ];

@@ -83,7 +83,7 @@ test.describe('Parcours « Ouvrir ton service » — dans un centre d\'aide, à 
 
         // P1, P2 : le besoin, et le bouton sous le nom qu'il porte au centre d'aide.
         t = await bulleN(page, 3, 'Un besoin');
-        expect(t).toContain('Un besoin est ce que tu suis chez l\'élève au fil du temps, par exemple « Réviser son texte ».');
+        expect(t).toContain('Un besoin est ce que tu suis chez l\'étudiant·e au fil du temps, par exemple « Réviser son texte ».');
         expect(t).toContain('Clique sur « Ajouter un besoin »');
         await vue(page).getByRole('button', { name: 'Ajouter un besoin' }).click();
         // P3
@@ -96,7 +96,7 @@ test.describe('Parcours « Ouvrir ton service » — dans un centre d\'aide, à 
         // P4, P5
         t = await bulleN(page, 4, 'L\'échelle');
         await expect(bulle(page).locator('.parcours-bulle-confirme')).toHaveText('C\'est fait : ton besoin est enregistré.');
-        expect(t).toContain('Un niveau dit où en est l\'élève pour un besoin, du plus bas au plus haut.');
+        expect(t).toContain('Un niveau dit où en est l\'étudiant·e pour un besoin, du plus bas au plus haut.');
         await bulle(page).getByRole('button', { name: 'Continuer' }).click();
 
         await bulleN(page, 5, 'Un dossier');
@@ -121,6 +121,11 @@ test.describe('Parcours « Ouvrir ton service » — dans un centre d\'aide, à 
 
         t = await bulleN(page, 7, 'Une séance');
         expect(t).toContain('Tu es toujours dans la section « Ce trimestre ».');
+        // 1.291, lot B (M14 et M18, validés par Grégoire le 23 déc. 2026) : dans un centre d'aide, la bulle dit
+        // « étudiant·e », le mot de l'écran, jamais « élève » ; et elle dit qu'une séance se corrige ou se retire (1.290).
+        expect(t).toContain('Une séance est un moment de travail avec l\'étudiant·e.');
+        expect(t).toContain('Une erreur ? Tu pourras corriger la séance ou la retirer : retirée, elle reste au dossier, barrée. Tu peux la reprendre.');
+        expect(t).not.toMatch(/élève/);
         await vue(page).getByRole('button', { name: 'Inscrire une séance' }).click();
         await vue(page).locator('#ortho-seance-intervention').selectOption({ label: 'Lecture guidée (fictif)' });
         await vue(page).locator('#ortho-seance-description').fill('Lecture d\'un extrait (fictif).');
@@ -146,6 +151,11 @@ test.describe('Parcours « Ouvrir ton service » — dans un centre d\'aide, à 
         // P11
         t = await bulleN(page, 10, 'Ton dossier, relu');
         expect(t).toContain('Le trimestre montre ton intervention, sa séance et ton observation.');
+        // 1.291, lot B (M17) : où trouver la suite, dans les mots du centre d'aide ; et le lieu dit « l'étudiant·e ».
+        expect(t).toContain('Pour la suite : le bilan d\'un·e étudiant·e se prépare depuis son dossier et celui du service a son propre écran. Une visite sans dossier s\'inscrit sous « Rencontres ponctuelles », à l\'onglet des dossiers.');
+        expect(t).toContain('Tu es dans le dossier de l\'étudiant·e.');
+        expect(t).toContain('d\'ouvrir le dossier d\'un·e étudiant·e');
+        expect(t).not.toMatch(/élève|Codes/);
         await bulle(page).getByRole('button', { name: 'Terminer' }).click();
         await expect(bulle(page)).toBeHidden();
     });

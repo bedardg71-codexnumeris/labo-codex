@@ -33,6 +33,9 @@ const EXCEPTIONS = [
     // 1.270 (9 déc. 2026) : la note provisoire de « Par standards », une pratique alternative (demande n° 99).
     { fichier: 'js/changelog-data.js', contient: 'une note provisoire calculée sur les seules cibles évaluées', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'js/profil-etudiant-sections-affichage.js', contient: 'Note provisoire', nb: 3, motif: PRATIQUE_ALTERNATIVE },
+    // 1.291 (24 déc. 2026 ; M9, validé par Grégoire le 23 déc.) : le parcours 9, « Suivre ton groupe par cibles », se joue
+    // en « Par standards », une pratique alternative ; sa bulle « La note du cours » nomme la note provisoire.
+    { fichier: 'js/parcours-cibles.js', contient: 'peut montrer une note provisoire, calculée sur les cibles déjà évaluées', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'index.html', contient: 'ou de « Note provisoire » (pratique alternative), et retire la liste', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'js/accompagnement-contenu-terme.js', contient: 'ou de « Note provisoire » (pratique alternative), et ne listent plus', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'js/synthese-retroaction-rendu.js', contient: 'Note provisoire', nb: 4, motif: PRATIQUE_ALTERNATIVE },
