@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.290 (24 déc. 2026 : demandes n° 229, 235, 236 et 237, réunies à l'assemblage du 24 déc., Toronto)
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.290.0 », PAS encore validés par Grégoire.
+            version: '1.290',
+            couleur: 'vert',
+            titre: 'Corriger et réunir les dossiers d’aide',
+            items: [
+                'Dossiers d’aide&nbsp;: pendant un épisode de service, tu peux corriger la date ou le texte d’une séance. Une séance retirée reste au dossier, barrée, et ne compte plus&nbsp;; tu peux la reprendre.',
+                'Interventions&nbsp;: le besoin se corrige sur place. Un processus ou un besoin jamais employé peut être retiré.',
+                'Calendrier des séances&nbsp;: dans l’accueil d’un service d’aide, «&nbsp;Mois&nbsp;» montre toutes les séances du mois. Touche un jour pour voir sa liste et ouvrir un dossier.',
+                'Fusion de deux codex&nbsp;: les dossiers d’aide sont maintenant réunis. Deux dossiers au même DA n’en font plus qu’un&nbsp;; si une séance diffère d’un appareil à l’autre, tu choisis la version à garder.',
+                'Services d’aide&nbsp;: un service qui contient des dossiers ne peut plus être supprimé. Si tu en avais déjà supprimé un, «&nbsp;Remettre ce service&nbsp;», dans Suivi&nbsp;› Services d’aide, permet de retrouver ses dossiers.',
+                'Mode anonymisé&nbsp;: les noms des dossiers sont aussi masqués dans les textes des séances, des observations et des interventions.',
+                'Préparer&nbsp;: l’aperçu d’une photo annonce les dimensions et le poids que Luciole garde vraiment.'
+            ]
+        },
+        {
             // 1.289 (24 déc. 2026 : demandes n° 228, 240, 242, 252 et 259, réunies à l'assemblage du 24 déc., Toronto)
             // Titre et lignes proposés par le fil « Assembler la version 1.289.0 », validés par Grégoire le 24 déc. 2026 à 3 h 48 (Toronto).
             version: '1.289',
