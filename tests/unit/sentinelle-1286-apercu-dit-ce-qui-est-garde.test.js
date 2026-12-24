@@ -30,15 +30,30 @@ const sansCommentaires = (txt) => txt.replace(/\/\*[\s\S]*?\*\//g, '').replace(/
 
 const srcPhotoSeule = tranche(importJs, '    function dimensionsPhotoSeule(w, h) {', '\n    }\n');
 const srcResMax = tranche(uiJs, '    function dimensionsResMax(w, h, dpi) {', '\n    }\n');
-const srcGardee = tranche(uiJs, '    function tailleGardee(image, sort) {', '\n    }\n');
+const srcGardee = tranche(uiJs, '    function tailleGardee(image, sort, parPixel) {', '\n    }\n');
 
-const { dimensionsPhotoSeule, tailleGardee } = new Function(
+const srcTaux = tranche(uiJs, '    const OCTETS_PAR_PIXEL = {', '\n    };\n') + '\n    };\n';
+const srcIci = tranche(uiJs, '    function octetsParPixelIci() {', '\n    }\n') + '\n    }\n';
+const TAUX = new Function(srcTaux + 'return OCTETS_PAR_PIXEL;')();
+/** `octetsParPixelIci` dans un navigateur dont l'encodeur rend la petite image fixe en `octets` (null : aucun canevas). */
+const tauxPour = (octets) => {
+    let encodages = 0;
+    const ctx = { createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData: () => {} };
+    const document = { createElement: () => ({ getContext: () => (octets === null ? null : ctx),
+        toDataURL: () => { encodages++; return 'x'.repeat(Math.round(octets / 0.75)); } }) };
+    const lire = new Function('document', srcTaux + 'let _parPixelIci = null;\n' + srcIci + 'return octetsParPixelIci;')(document);
+    const r = lire(); lire();
+    return { taux: r, encodages };
+};
+
+const { dimensionsPhotoSeule, tailleGardee: _tailleGardee } = new Function(
     'const MAX_IMAGE_DIMENSION = 1400;\n' + srcPhotoSeule + '\n    }\n'
     + 'const travauxImport = { dimensionsPhotoSeule: dimensionsPhotoSeule, PLAFOND_PHOTO_SEULE: MAX_IMAGE_DIMENSION };\n'
     + srcResMax + '\n    }\n' + srcGardee + '\n    }\n'
     + 'return { dimensionsPhotoSeule, tailleGardee };'
 )();
 
+const tailleGardee = (image, sort, taux) => _tailleGardee(image, sort, taux || TAUX.libjpeg);
 const sort = (s) => Object.assign({ dpi: 250, format11x17: false, reuni: false, balance: true }, s);
 
 describe('#1286 — l\'Aperçu dit ce que l\'import garde', () => {
@@ -67,6 +82,21 @@ describe('#1286 — l\'Aperçu dit ce que l\'import garde', () => {
         expect([b.w, b.h]).toEqual([1050, 1400]);
         expect(b.octets).toBeGreaterThan(214000 * 0.8);
         expect(b.octets).toBeLessThan(214000 * 1.2);
+    });
+
+    it('Safari : un encodeur plus lourd, ses propres taux (404 Ko gardés, 227 annoncés au verdict du 24 déc.)', () => {
+        const alma = { w: 2550, h: 3300, octets: 1021070 }, tapir = { w: 3024, h: 4032, octets: 1530506 };
+        // Octets relus en stock après le vrai import, WebKit du Mac, 250 ppp.
+        const proche = (annonce, garde) => { expect(garde / annonce).toBeGreaterThan(0.85); expect(garde / annonce).toBeLessThan(1.15); };
+        proche(tailleGardee(alma, sort({}), TAUX.apple).octets, 413713);
+        proche(tailleGardee(tapir, sort({}), TAUX.apple).octets, 380094);
+        proche(tailleGardee(alma, sort({ reuni: true }), TAUX.apple).octets + tailleGardee(tapir, sort({ reuni: true }), TAUX.apple).octets, 4014745);
+    });
+
+    it('l\'encodeur se reconnaît à ce qu\'il écrit, une seule fois ; sans canevas, libjpeg', () => {
+        expect(tauxPour(3319)).toEqual({ taux: TAUX.libjpeg, encodages: 1 });
+        expect(tauxPour(6967)).toEqual({ taux: TAUX.apple, encodages: 1 });
+        expect(tauxPour(null).taux).toEqual(TAUX.libjpeg);
     });
 
     it('photo seule sans « Rés. max. » : toujours plafonnée', () => {

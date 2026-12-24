@@ -1661,6 +1661,44 @@
     }
 
     /**
+     * #1286 — le poids d'un JPEG dépend de l'encodeur : à la même qualité, celui de Safari écrit
+     * plus lourd que celui de Chrome et de Firefox (libjpeg). Octets par pixel mesurés sur les deux
+     * photos du matériel de « Recevoir » (Chromium le 23 déc. 2026 ; WebKit du Mac le 24, au verdict
+     * de la 1.290.0, où un seul jeu annonçait 227 Ko pour 404 gardés), arrondis au milieu :
+     * `plafonnee`, photo seule ramenée à 1 400 px ; `grande`, au-dessus ; `petite`, en dessous.
+     */
+    const OCTETS_PAR_PIXEL = {
+        libjpeg: { plafonnee: 0.15, grande: 0.16, petite: 0.25 },
+        apple: { plafonnee: 0.27, grande: 0.22, petite: 0.38 }
+    };
+    let _parPixelIci = null;
+
+    /**
+     * La ligne d'`OCTETS_PAR_PIXEL` du navigateur, reconnue à ce qu'il fait et non à son nom : une
+     * petite image fixe est encodée une fois. Sans canevas : libjpeg.
+     * @returns {{plafonnee: number, grande: number, petite: number}}
+     */
+    function octetsParPixelIci() {
+        if (_parPixelIci) return _parPixelIci;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return OCTETS_PAR_PIXEL.libjpeg;
+        const image = ctx.createImageData(128, 128);
+        let graine = 1;
+        for (let i = 0; i < 128 * 128; i++) {   // un damier et un grain, toujours les mêmes
+            graine = (graine * 1103515245 + 12345) % 2147483648;
+            const v = ((((i % 128) >> 3) + ((i >> 7) >> 3)) % 4 === 0 ? 60 : 215) + ((graine >> 16) % 25);
+            image.data.set([v, v - 6, v - 14, 255], i * 4);
+        }
+        ctx.putImageData(image, 0, 0);
+        // Mesuré le 24 déc. 2026 (tests/mesures/poids-jpeg-1286.mjs) : 3 319 octets avec libjpeg, 6 967 dans le WebKit du Mac.
+        const octets = canvas.toDataURL('image/jpeg', 0.8).length * 0.75;
+        _parPixelIci = octets > 5000 ? OCTETS_PAR_PIXEL.apple : OCTETS_PAR_PIXEL.libjpeg;
+        return _parPixelIci;
+    }
+
+    /**
      * Ce que l'import gardera d'une image : ses dimensions et son poids (#1286).
      *
      * L'Aperçu annonçait les dimensions de « Rés. max. » et un poids de 0,3 octet par pixel.
@@ -1669,17 +1707,16 @@
      * pour une photo gardée à 1082 x 1400 et 226 Ko (vécu par Grégoire le 18 nov. 2026).
      *
      * Le poids est une estimation dès que l'image est réencodée (balance des blancs, mise à
-     * « Rés. max. », plafond) ; sinon c'est celui du fichier. Octets par pixel mesurés sur les
-     * deux photos du matériel de « Recevoir » (Chromium, 23 déc. 2026) : 0,14 après le plafond
-     * (JPEG 0,80), de 0,13 à 0,18 au-dessus de 1 400 px (JPEG 0,88 ou 0,92), de 0,22 à 0,28
-     * pour une petite image réencodée. Deux photos seulement : l'écran écrit « environ ».
+     * « Rés. max. », plafond) ; sinon c'est celui du fichier. Octets par pixel : `OCTETS_PAR_PIXEL`,
+     * selon l'encodeur du navigateur. L'écran écrit « environ ».
      *
      * @param {{w: number, h: number, octets: number}} image - Dimensions et poids du fichier déposé
      * @param {{dpi: number, format11x17: boolean, reuni: boolean, balance: boolean}} sort - Ce que le lot lui fera
+     * @param {{plafonnee: number, grande: number, petite: number}} parPixel - Une ligne d'`OCTETS_PAR_PIXEL`
      * @returns {{w: number, h: number, octets: number, estime: boolean, plafonnee: boolean}}
      *   `plafonnee` : le plafond de la photo seule l'a réduite sous ce que « Rés. max. » visait
      */
-    function tailleGardee(image, sort) {
+    function tailleGardee(image, sort, parPixel) {
         const visee = (!sort.dpi || sort.format11x17)
             ? { w: image.w, h: image.h }
             : dimensionsResMax(image.w, image.h, sort.dpi);
@@ -1688,8 +1725,8 @@
         const reencodee = !!sort.balance || gardee.w !== image.w || gardee.h !== image.h;
         if (!reencodee) return { w: gardee.w, h: gardee.h, octets: image.octets, estime: false, plafonnee: false };
         const plafond = travauxImport.PLAFOND_PHOTO_SEULE;
-        const parPixel = plafonnee ? 0.15 : (gardee.w > plafond || gardee.h > plafond ? 0.16 : 0.25);
-        return { w: gardee.w, h: gardee.h, octets: Math.round(gardee.w * gardee.h * parPixel), estime: true, plafonnee: plafonnee };
+        const taux = plafonnee ? parPixel.plafonnee : (gardee.w > plafond || gardee.h > plafond ? parPixel.grande : parPixel.petite);
+        return { w: gardee.w, h: gardee.h, octets: Math.round(gardee.w * gardee.h * taux), estime: true, plafonnee: plafonnee };
     }
 
     /**
@@ -1705,7 +1742,8 @@
         const reuni = seraReuni(f);
         const g = tailleGardee(
             { w: f.largeurOriginale, h: f.hauteurOriginale, octets: f.tailleFichier },
-            { dpi: parseInt(document.getElementById('pipeline-opt-dpi')?.value) || 0, format11x17: !!f.format11x17, reuni: reuni, balance: balanceActiveePour(f) }
+            { dpi: parseInt(document.getElementById('pipeline-opt-dpi')?.value) || 0, format11x17: !!f.format11x17, reuni: reuni, balance: balanceActiveePour(f) },
+            octetsParPixelIci()
         );
         const lignes = [`${g.w} x ${g.h}`];
         if (reuni) lignes.push('(réuni en un seul PDF)');
