@@ -169,6 +169,8 @@ fusion qu'aucun geste ne saurait défaire. Changer la casse seule est permis.
 | `description` | texte (2 000 au plus) | Obligatoire. |
 | `interventionId` | texte ou `null` | **Facultatif.** `null` : aucune intervention (le départ, et le choix d'office). Sinon l'identité d'une intervention **du même épisode**. Posé à l'inscription, ou après coup (`rattacherSeance`), qui ne change que ce champ de cette séance. |
 | `horodatage` | texte ISO | Le moment de l'écriture (départage deux séances du même jour). |
+| `modifieeLe` | texte ISO | **Facultatif** (1.290, lot A). Posé par `corrigerSeance` ; absent d'une séance jamais corrigée. |
+| `retrait` | `{ horodatage }` | **Facultatif** (1.290, lot A). Posé par `retirerSeance`, enlevé par `reprendreSeance`. Absent : la séance compte. |
 
 ### Observation
 
@@ -385,3 +387,34 @@ la première rencontre inscrite. Le code de la 1.273 relit et réécrit le stock
 
 **Ce qui voyage** : comme le reste de la clé (§ 5). ⚠ Le `nom` est écrit en clair, comme le nom d'un dossier.
 
+## 10. Corriger un dossier (1.290, lot A, 23 déc. 2026)
+
+Décision de Grégoire (22 déc. 2026, 21 h 53) : **une séance se corrige sur place ; une séance retirée reste au dossier,
+barrée, et peut être reprise.** L'ancien texte n'est pas gardé.
+
+**Deux champs neufs, FACULTATIFS, sur la séance : `modifieeLe` et `retrait`. La version reste 2**, comme pour le lot 4 et
+le centre d'aide. ⚠ **Une version de Luciole d'avant la 1.290 garde ces champs** (elle relit et réécrit le stock entier)
+**mais COMPTE une séance retirée** : elle ne connaît pas `retrait`. C'est assumé : le cas demande deux appareils dont un
+n'est pas à jour, et rien n'y est perdu ; la séance redevient « retirée » dès que l'appareil est à jour.
+
+- **Corriger** (`corrigerSeance`) : la date, la description et l'intervention changent ; `id` et `horodatage` restent.
+  La date reste dans son épisode : pas avant son début, pas après sa fin (une séance ne change pas d'épisode). **Les
+  observations et les relevés rattachés (`seanceId`) portent la date de la séance : ils la suivent, dans la même
+  écriture.** Le « dernier niveau » d'un processus peut donc changer.
+- **Retirer, reprendre** (`retirerSeance`, `reprendreSeance`) : seul `retrait` bouge. **Une séance retirée ne compte
+  plus, ni ses observations, ni ses relevés**, sans qu'aucun d'eux soit réécrit : ils se lisent barrés avec elle et
+  reviennent avec elle.
+- **Un seul lecteur des séances qui comptent** : `seancesActives(dossier)` et `seancesActivesDeLEpisode(episode)`. La
+  liste des dossiers, la dernière séance d'un épisode (fermeture, calage), le dernier niveau (`relireDossier`), les deux
+  bilans, l'accueil et le menu « Séance » d'un relevé passent par lui. Le dossier seul montre la séance barrée
+  (`relireDossier` la rend avec `retiree: true`). `codesInscrits` voit toujours ses observations : un niveau inscrit ne
+  disparaît pas de l'échelle.
+- **Un épisode fermé reste en lecture** : on le rouvre pour corriger, retirer ou reprendre (`EPISODE_EN_LECTURE`).
+- **Le besoin d'une intervention** (`corrigerBesoinIntervention`) : `besoin` et `besoinsIds`, avec les refus de l'ajout.
+- **Retirer un processus** (`retirerProcessus`) : seulement s'il n'a jamais servi (aucune observation, annulée ou non ;
+  aucune intervention ni rencontre ponctuelle qui le nomme). Sinon : refusé, avec le compte. C'est le seul geste du
+  magasin qui efface, et il n'efface qu'un processus vide.
+- **Le mode anonymisé** : `masqueDesNoms(service, …)` filtre un texte libre À L'AFFICHAGE (description de séance,
+  remarque d'observation et de relevé, nom et besoin d'une intervention). Il part des noms et des prénoms des DOSSIERS du
+  service et des rencontres nommées, pas de la liste du trimestre actif. **Rien de filtré ne s'écrit** : la vue ferme
+  « Corriger » dans ce mode. Limite, dite à l'écran : un surnom ou le nom d'un proche reste lisible.

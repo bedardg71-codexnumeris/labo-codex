@@ -24,6 +24,7 @@ import { JSDOM } from 'jsdom';
 import { chargerScript } from './_helpers/charger-script.js';
 import { dbBanc } from './_helpers/bac-suivi.js';
 import { fonctionsDeLEchelle } from './_helpers/moteur-cibles.js';
+import { vraieRemplacerPrenomEntier } from './_helpers/remplacer-prenom.js';
 
 const COURS = 'COURS_centre_fictif';
 const AUJOURDHUI = (() => { const d = new Date(); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; })();
@@ -263,6 +264,7 @@ function monterVue(m, typeService, trimestreId, presse, anonyme) {
     m.win.echapperHtml = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     m.win.dateEnLettres = (d) => d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
     m.win.scrollTo = () => {};
+    m.win._remplacerPrenomEntier = vraieRemplacerPrenomEntier();   // ↻ 1.290, lot A : le masque des textes libres, en mode anonymisé
     chargerScript('js/orthopedagogie/vue-orthopedagogie.js', { ...m.globaux, navigator: presse === undefined ? {} : { clipboard: presse } }, m.win);
     const etat = { typeService, trimestreId, anonyme: !!anonyme };
     m.win.VueOrthopedagogie.afficherDans(hote, { service: () => ({ coursId: COURS, nom: 'Aide (fictif)', eleves: [], typeService: etat.typeService, trimestreId: etat.trimestreId,

@@ -111,7 +111,7 @@
         const actes = [];
         dossiers.forEach((dossier) => {
             const episodes = episodesDuTrimestre(dossier, trimestreId);
-            const seances = episodes.reduce((n, e) => n + ((e.seances || []).filter((s) => s && s.id).length), 0);
+            const seances = episodes.reduce((n, e) => n + DS().seancesActivesDeLEpisode(e).length, 0);   // sans les séances retirées (1.290, lot A)
             if (seances === 0) return;
             const p = personne('D:' + dossier.id);
             p.seances += seances;
@@ -185,8 +185,12 @@
         };
     }
 
-    /** Les tableaux du bilan, dans l'ordre de l'écran : [{ titre, colonnes, lignes }]. Les mêmes pour l'écran et pour le texte. */
-    function tableaux(bilan) {
+    /**
+     * Les tableaux du bilan, dans l'ordre de l'écran : [{ titre, colonnes, lignes }]. Les mêmes pour l'écran et pour le texte.
+     * `texte` (1.290, lot A) : un nom d'intervention tel qu'il se montre (filtré en mode anonymisé) ; absent : tel quel.
+     */
+    function tableaux(bilan, texte) {
+        const libre = (t) => (typeof texte === 'function' ? texte(t) : t);
         const besoins = bilan.besoins.map((b) => [b.nom, b.eleves, b.interventions]);
         if (bilan.sansBesoin > 0) besoins.push([MOTS.sansBesoin, '', bilan.sansBesoin]);
         return [
@@ -197,7 +201,7 @@
                 lignes: bilan.parCours.map((c) => [c.nom === '' ? MOTS.coursNonPrecise : c.nom, c.eleves]) },
             { cle: 'besoins', titre: MOTS.titreBesoins, colonnes: [MOTS.colBesoin, MOTS.colEleves, MOTS.colInterventions], lignes: besoins },
             { cle: 'interventions', titre: MOTS.titreInterventions, colonnes: [MOTS.colIntervention, MOTS.colEleves, MOTS.colFois],
-                lignes: bilan.interventions.map((i) => [i.nom, i.eleves, i.interventions]) }
+                lignes: bilan.interventions.map((i) => [libre(i.nom), i.eleves, i.interventions]) }
         ].filter((t) => t.lignes.length > 0);
     }
 
@@ -208,13 +212,13 @@
      * Le bilan en texte : une ligne par rangée, une tabulation entre les colonnes. Collé dans un traitement de texte, un
      * diaporama ou un tableur, il se range en tableau. Pure.
      * @param {object} bilan - rendu par `calculer`
-     * @param {{nomService?:string, nomTrimestre?:string}} [o]
+     * @param {{nomService?:string, nomTrimestre?:string, texte?:function(string):string}} [o]
      */
     function enTexte(bilan, o) {
         const q = o || {};
         const tete = [MOTS.titre + (q.nomTrimestre ? ' : ' + cellule(q.nomTrimestre) : '')];
         if (q.nomService) tete.push(cellule(q.nomService));
-        const blocs = tableaux(bilan).map((t) => [t.titre].concat(t.colonnes ? [t.colonnes.map(cellule).join('\t')] : [], t.lignes.map((l) => l.map(cellule).join('\t'))).join('\n'));
+        const blocs = tableaux(bilan, q.texte).map((t) => [t.titre].concat(t.colonnes ? [t.colonnes.map(cellule).join('\t')] : [], t.lignes.map((l) => l.map(cellule).join('\t'))).join('\n'));
         return [tete.join('\n')].concat(blocs).join('\n\n') + '\n';
     }
 
@@ -229,7 +233,7 @@
      * Le HTML de l'écran.
      * @param {{nom:string, trimestreId:?string, nomDuTrimestre?:string}} service - `requetes.service()`
      * @param {object} range - le service rangé
-     * @param {{esc:function(string):string, echecCopie?:boolean}} o - `echecCopie` : la copie a échoué, le texte se montre à sélectionner
+     * @param {{esc:function(string):string, echecCopie?:boolean, texte?:function(string):string}} o - `texte` : un nom d'intervention tel qu'il se montre ; `echecCopie` : la copie a échoué, le texte se montre à sélectionner
      */
     function construire(service, range, o) {
         const esc = o.esc;
@@ -238,11 +242,11 @@
         const bilan = calculer(range, service.trimestreId);
         if (bilan.eleves === 0 && bilan.sansNom === 0) return `<section class="ortho-bloc" aria-labelledby="ortho-t-bilan">${titre}<p class="ortho-vide">${esc(MOTS.vide)}</p></section>`;
         const texte = o.echecCopie ? `<div class="groupe-form"><label for="ortho-bilan-texte">${esc(MOTS.texteACopier)}</label>
-                <textarea id="ortho-bilan-texte" class="controle-form" rows="12" readonly>${esc(enTexte(bilan, { nomService: service.nom, nomTrimestre: service.nomDuTrimestre }))}</textarea></div>` : '';
+                <textarea id="ortho-bilan-texte" class="controle-form" rows="12" readonly>${esc(enTexte(bilan, { nomService: service.nom, nomTrimestre: service.nomDuTrimestre, texte: o.texte }))}</textarea></div>` : '';
         return `<section class="ortho-bloc" aria-labelledby="ortho-t-bilan">${titre}
                 <p class="ortho-intro">${esc(MOTS.intro)}</p>
                 <div class="ortho-gestes"><button type="button" class="btn btn-principal" id="ortho-btn-copier-bilan" data-action="VueOrthopedagogie.copierBilan">${esc(MOTS.copier)}</button></div>${texte}</section>
-            ${tableaux(bilan).map((t) => tableauHTML(t, esc)).join('')}`;
+            ${tableaux(bilan, o.texte).map((t) => tableauHTML(t, esc)).join('')}`;
     }
 
     window.BilanCentreAide = { MOTS, PALIER, calculer, tableaux, enTexte, construire };
