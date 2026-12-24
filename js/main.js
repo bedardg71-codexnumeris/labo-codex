@@ -1016,15 +1016,20 @@ function demarrerLApplication() {
         if (typeof chargerInfosCours === 'function') {
             chargerInfosCours();
         }
+        // 1.294, lot B (#470) : un onglet du Suivi ne se dessine ici que s'il est à l'écran (ce bloc rejoue à
+        // chaque `db-ready`, donc aussi après un import fait depuis n'importe quel onglet). Caché, il se dessine
+        // en s'ouvrant (js/navigation.js). Ce que le Suivi du groupe PRÉPARE (séances, indices A, C et P,
+        // patterns) reste fait ici dans tous les cas : d'autres écrans le lisent (js/tableau-bord-apercu.js,
+        // `dessinerSiALEcran` et `actualiserSuiviGroupe`).
         if (typeof chargerListeEtudiants === 'function') {
-            chargerListeEtudiants();
+            window.dessinerSiALEcran('suivi-liste', chargerListeEtudiants);
         }
         if (typeof afficherTableauProductions === 'function') {
             await afficherTableauProductions();
         }
         // ✅ NOUVEAU (29 déc 2025): Recharger le tableau de bord après synchronisation IndexedDB
         if (typeof chargerTableauBordApercu === 'function') {
-            chargerTableauBordApercu();
+            window.actualiserSuiviGroupe();
         }
 
         // [Chantier 1] chargerEtatCheckboxDemo supprimée
@@ -1573,8 +1578,10 @@ function demarrerLApplication() {
     // ===============================
 
     // MODULE 03: Liste des étudiants
+    // 1.294, lot B (#470) : la liste ne se dessine que si elle est à l'écran ; sinon son onglet la dessine en
+    // s'ouvrant (js/navigation.js, `suivi-liste`). Au démarrage, c'est l'Accueil qui est à l'écran.
     if (typeof initialiserModuleListeEtudiants === 'function') {
-        initialiserModuleListeEtudiants();
+        window.dessinerSiALEcran('suivi-liste', initialiserModuleListeEtudiants);
     }
 
     // MODULE 04: Productions et évaluations

@@ -1361,8 +1361,13 @@ function initialiserModuleTableauBordApercu() {
    📈 FONCTION PRINCIPALE
    =============================== */
 
-function chargerTableauBordApercu() {
-
+/**
+ * CE QUE LE SUIVI DU GROUPE PRÉPARE, SANS RIEN DESSINER (1.294, lot B, #470).
+ * Les séances du groupe-cours actif, les indices A (qui chaînent C et P) et, si le RàI est allumé, les patterns
+ * du groupe : des données ÉCRITES, que d'autres écrans lisent. Au démarrage, le Suivi du groupe n'est pas à
+ * l'écran : js/main.js n'appelle que ceci, et le dessin attend l'ouverture de l'onglet (js/navigation.js).
+ */
+function preparerDonneesSuiviGroupe() {
 
     // 🆕 FIX #220 (3 mars 2026) : Régénérer les séances complètes du groupe-cours actif
     // AVANT de calculer l'assiduité. Les seancesCompletes en cache peuvent être stale
@@ -1380,11 +1385,6 @@ function chargerTableauBordApercu() {
         calculerEtSauvegarderIndicesAssiduite();
     }
 
-    // 🔄 BETA 95.7: Rafraîchir aussi la liste des étudiants pour synchronisation
-    if (typeof afficherListeEtudiantsConsultation === 'function') {
-        afficherListeEtudiantsConsultation();
-    }
-
     // 🆕 BETA 91: Calculer et stocker les patterns + RàI pour tout le groupe (si RàI activé)
     const raiActive = obtenirPreference('activerRai') !== false;
 
@@ -1393,6 +1393,43 @@ function chargerTableauBordApercu() {
     } else if (!raiActive) {
     } else {
         console.warn('⚠️ calculerEtStockerPatternsGroupe non disponible - Module profil-etudiant.js non chargé ?');
+    }
+}
+
+/**
+ * Une sous-section est-elle À L'ÉCRAN ? (1.294, lot B, #470.) Vrai seulement si elle occupe de la place dans la
+ * page : sa section et elle-même sont actives, dans la vue étendue comme dans la vue simple.
+ * @param {string} idSousSection - par exemple « suivi-groupe »
+ * @returns {boolean}
+ */
+function sousSectionALEcran(idSousSection) {
+    const sousSection = document.getElementById(idSousSection);
+    return !!(sousSection && sousSection.getClientRects().length > 0);
+}
+
+/**
+ * Dessine une sous-section seulement si elle est à l'écran. Cachée, elle n'est pas touchée : js/navigation.js la
+ * dessine à son ouverture. Pour le démarrage et les bascules de groupe, qui dessinaient tout, même caché.
+ * @param {string} idSousSection
+ * @param {Function} dessin
+ */
+function dessinerSiALEcran(idSousSection, dessin) {
+    if (sousSectionALEcran(idSousSection)) dessin();
+}
+
+/** Le Suivi du groupe suit un changement : redessiné s'il est à l'écran ; caché, seules ses données sont préparées. */
+function actualiserSuiviGroupe() {
+    if (sousSectionALEcran('suivi-groupe')) chargerTableauBordApercu();
+    else preparerDonneesSuiviGroupe();
+}
+
+function chargerTableauBordApercu() {
+
+    preparerDonneesSuiviGroupe();
+
+    // 🔄 BETA 95.7: Rafraîchir aussi la liste des étudiants pour synchronisation
+    if (typeof afficherListeEtudiantsConsultation === 'function') {
+        afficherListeEtudiantsConsultation();
     }
 
     try {
@@ -3715,6 +3752,10 @@ window.tbNavigerVersProfil = tbNavigerVersProfil;
 window.ouvrirReferenceSoloAccompagnement = ouvrirReferenceSoloAccompagnement;
 window.ouvrirOutilsObservation = ouvrirOutilsObservation;
 window.chargerTableauBordApercu = chargerTableauBordApercu;
+window.preparerDonneesSuiviGroupe = preparerDonneesSuiviGroupe;
+window.sousSectionALEcran = sousSectionALEcran;
+window.dessinerSiALEcran = dessinerSiALEcran;
+window.actualiserSuiviGroupe = actualiserSuiviGroupe;
 window.genererExempleAxeBarre = genererExempleAxeBarre;
 window.initialiserModuleTableauBordApercu = initialiserModuleTableauBordApercu;
 window.appliquerCouleursEtudiantsSuivis = appliquerCouleursEtudiantsSuivis;
