@@ -98,8 +98,8 @@ test.describe('#1286 — l’Aperçu annonce ce qui est gardé', () => {
         expect(seuleGardee.images[0]).toEqual([1082, 1400]);
         expect(seule.lignes[1]).toBe('(seule : 1400 px max.)');
         expect(seule.poids).toMatch(/^environ /);
-        expect(seuleGardee.octets / octets(seule.poids)).toBeGreaterThan(0.6);
-        expect(seuleGardee.octets / octets(seule.poids)).toBeLessThan(1.5);
+        expect(seuleGardee.octets / octets(seule.poids)).toBeGreaterThan(0.75);
+        expect(seuleGardee.octets / octets(seule.poids)).toBeLessThan(1.3);
 
         // Photos réunies : un seul PDF, chaque page à la dimension annoncée, au-dessus du plafond.
         const reunies = r.annonces.filter((a) => a.nom.includes('Basile'));
@@ -110,8 +110,8 @@ test.describe('#1286 — l’Aperçu annonce ce qui est gardé', () => {
         expect(pdfReuni.images).toEqual([[2550, 3300], [2750, 3667]]);   // plus de 2 500 px : gabarit 11 x 17 po
         reunies.forEach((a) => { expect(a.lignes[1]).toBe('(réuni en un seul PDF)'); expect(a.poids).toMatch(/^environ /); });
         const somme = reunies.reduce((s, a) => s + octets(a.poids), 0);
-        expect(pdfReuni.octets / somme).toBeGreaterThan(0.6);
-        expect(pdfReuni.octets / somme).toBeLessThan(1.5);
+        expect(pdfReuni.octets / somme).toBeGreaterThan(0.75);
+        expect(pdfReuni.octets / somme).toBeLessThan(1.3);
 
         // PDF seul : rien n'est touché, et son poids n'est pas une estimation.
         const pdf = annonce('Clara');
