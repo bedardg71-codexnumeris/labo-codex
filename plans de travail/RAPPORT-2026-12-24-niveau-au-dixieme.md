@@ -41,12 +41,19 @@ Outil jetable (non versionné) : l'ancienne fonction, extraite de `main`, et la 
   (`porteeDepuisEvaluation`, `_valeurCritereEnCours`), pas par son niveau : la crainte inscrite à la revue (« le niveau
   d'un critère calculé donne sa valeur dans la note ») ne tient pas pour la note de la production.
 
-## Ce qui n'est PAS mesuré
+## La note « Par standards » (cas fictif à la borne)
 
-- Le niveau ENREGISTRÉ d'un critère calculé (`niveauSelectionne`) est lu ailleurs : note « Par standards »
-  (pratique-pan-standards.js), IPB par critère, moyennes par critère du profil, traces. Un critère calculé entre 74,5
-  et 74,9 y vaudra D au lieu de M une fois la copie rouverte et enregistrée. Aucun cas dans la démo ; non joué sur une
-  pratique « Par standards ».
+Mesuré le 24 déc. : deux cibles de même poids, inscrites M et E ; une copie dont le critère calculé « Français écrit »
+vaut 74,5 %, enregistré M (avant) puis D (après). La note est 87,5 dans les deux cas. `NoteCibles` ne lit que
+l'ensemble de cibles et les inscriptions (les deux seules clés lues, relevées par un espion) : jamais les évaluations.
+Le niveau d'une cible est inscrit à la main ; il ne vient pas du niveau d'un critère d'une copie.
+
+Reste lu ailleurs, sans effet sur une note : le niveau ENREGISTRÉ d'un critère calculé (`niveauSelectionne`) nourrit
+l'IPB par critère, les moyennes par critère du profil, les forces et défis. Un critère calculé entre 74,5 et 74,9 y
+vaudra D au lieu de M une fois la copie rouverte et enregistrée.
+
+## Ce qui n'est PAS joué
+
 - Safari du Mac, iPad, la suite Playwright entière.
 
 ## Source et stock
