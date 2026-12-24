@@ -2881,7 +2881,7 @@ function genererSectionProductions(da) {
         return `
             <div class="profil-zone-grande-bleu">
                 <p class="u-texte-gris" style="font-size: 1.1rem;">Aucune production configurée</p>
-                <p class="u-texte-gris-clair u-mt-10">Crée des productions dans la section Matériel › Productions</p>
+                <p class="u-texte-gris-clair u-mt-10">Crée des productions dans Conception › Productions</p>
             </div>
         `;
     }
@@ -4195,7 +4195,7 @@ function genererSectionTravaux(da) {
         return `
             <div class="profil-zone-grande-bleu">
                 <p style="color: var(--gris-moyen); font-size: 1.1rem;">Aucun travail soumis</p>
-                <p style="color: var(--gris-clair); margin-top: 10px;">Importe des travaux depuis l'onglet Travaux › Import</p>
+                <p style="color: var(--gris-clair); margin-top: 10px;">Importe des travaux depuis Évaluation › Préparer</p>
             </div>
         `;
     }

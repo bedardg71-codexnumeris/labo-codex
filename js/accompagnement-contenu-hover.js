@@ -649,7 +649,7 @@ const TOOLTIPS = {
     'profil-historique':
         'Interventions RàI documentées pour cet·te étudiant·e. Crée une nouvelle intervention depuis le profil.',
     'profil-travaux':
-        'Travaux soumis par l\'étudiant·e. Les fichiers sont importés depuis Travaux › Import.',
+        'Travaux soumis par l\'étudiant·e. Les fichiers sont importés depuis Évaluation › Préparer.',
     'profil-rapport':
         'Rapport textuel configurable. Coche les sections à inclure et copie dans le presse-papier. Le rapport est généré à la demande avec les données actuelles. Son texte ne s\'enregistre nulle part : si tu le modifies, copie-le avant de quitter l\'écran. Tes notes, dans le champ du dessous, s\'enregistrent.',
     'profil-rapport-sections':

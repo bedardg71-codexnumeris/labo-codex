@@ -8,6 +8,8 @@
 //   - le « → » d'une transformation ou d'un enchaînement (« 40 → 65 », « objectifs → activités → évaluations ») ;
 //   - le « → » d'un bouton (« Garder dans ma bibliothèque → », « Suivant → ») ;
 //   - `js/changelog-data.js` : les Nouvelles déjà publiées gardent les mots de leur jour ;
+//   - `js/pack-demo-10.js` : le pack de la démo ne change qu'avec une release (sentinelle #825) ; la description
+//     de son échelle suivra à la prochaine régénération du pack ;
 //   - les commentaires du code.
 // Le stock : une grille ou une échelle créée avant ce lot garde « → » dans sa description, écrite chez l'utilisateur.
 
@@ -25,6 +27,8 @@ function fichiersJs(dossier) {
         return nom.endsWith('.js') ? [p] : [];
     });
 }
+
+const HORS_LOT = ['changelog-data.js', 'pack-demo-10.js'];
 
 const PARTIES = '(?:Accueil|Cadre|Conception|Évaluation|&Eacute;valuation|Suivi|Labo|Aide|Réglages|R&eacute;glages|menu Codex|Travaux|Matériel|Paramètres)';
 // Une partie, puis « → », « -> », « > » (ou leurs entités), puis une majuscule ou un guillemet : un chemin mal séparé.
@@ -63,10 +67,10 @@ describe('#1189 — un seul séparateur de chemin, « › »', () => {
         expect(fautes(readFileSync(path.join(RACINE, 'index.html'), 'utf-8'), true)).toEqual([]);
     });
 
-    it('js/ : aucun chemin en « → » ou en « > », hors des Nouvelles déjà publiées', () => {
+    it('js/ : aucun chemin en « → » ou en « > », hors des Nouvelles déjà publiées et du pack de la démo', () => {
         const trouvees = [];
         for (const f of fichiersJs(path.join(RACINE, 'js'))) {
-            if (path.basename(f) === 'changelog-data.js') continue;
+            if (HORS_LOT.includes(path.basename(f))) continue;
             for (const x of fautes(readFileSync(f, 'utf-8'), false)) trouvees.push(path.relative(RACINE, f) + ':' + x);
         }
         expect(trouvees).toEqual([]);
@@ -77,5 +81,18 @@ describe('#1189 — un seul séparateur de chemin, « › »', () => {
         const lignes = html.split('\n').filter((l) => l.includes('<strong>Navigation :</strong>'));
                 expect(lignes.filter((l) => l.includes(' › ')).length).toBeGreaterThanOrEqual(25);
         for (const l of lignes) expect(l, l.trim()).not.toMatch(/→|&rarr;|&gt;/);
+    });
+
+    it('les quatre chemins qui nommaient des pages disparues nomment les pages d\'aujourd\'hui (validé par Grégoire, 24 déc. 2026)', () => {
+        const lire = (f) => readFileSync(path.join(RACINE, 'js', f), 'utf-8');
+        const profil = lire('profil-etudiant-sections-affichage.js');
+        expect(profil).toContain('Crée des productions dans Conception › Productions');
+        expect(profil).toContain('Importe des travaux depuis Évaluation › Préparer');
+        expect(lire('accompagnement-contenu-hover.js')).toContain('Les fichiers sont importés depuis Évaluation › Préparer.');
+        expect(lire('productions.js')).toContain('se configurent dans <strong>Conception › Pratiques</strong>.');
+        for (const f of fichiersJs(path.join(RACINE, 'js'))) {
+            if (path.basename(f) === 'changelog-data.js') continue;
+            expect(readFileSync(f, 'utf-8'), f).not.toMatch(/Matériel › Productions|Travaux › Import|Construction de la note › Pratique de notation/);
+        }
     });
 });
