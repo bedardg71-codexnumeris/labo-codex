@@ -10,7 +10,16 @@
 - Les questionnaires de bilan et leurs résultats.
 - Depuis ce matin : les mots des tampons et des codes POSÉS sur les copies.
 
-## 2. Ce qui manque et retrace la pratique (à ajouter, sauf avis contraire)
+## 2. Ce qui manquait et retrace la pratique : CODÉ le 24 déc. (demande de fusion 262, brouillon)
+
+Les quatre ajouts sont dans `bibliotheques` du fichier : `cours`, `tampons`, `codes`, `seuilsInterpretation`. Ils se retirent en quelques lignes si Grégoire n'en veut pas.
+
+- A1 : la palette est lue telle qu'elle est le jour où le fichier se fait (un tampon posé garde, sur la copie, les mots que l'élève a lus). Les jetons n'y sont pas. Ni dessin ni couleur.
+- A2 : les codes des réglages communs. Les codes portés par une grille partent déjà avec la grille.
+- A3 : les seuils tels qu'ils sont le jour où le fichier se fait (réglage commun, pas un état du trimestre).
+- A4 : seulement les cours que les groupes du trimestre nomment, et seulement les champs du devis. Le nom de l'enseignant·e n'est pas remplacé : il ne part pas. Aucun champ d'établissement.
+
+Limite dite : A1 et A3 sont des réglages d'aujourd'hui. Un trimestre clos longtemps après sa fin porte la palette et les seuils du jour de la clôture, pas ceux du trimestre.
 
 | N° | Quoi | Où c'est aujourd'hui | Remarque |
 |---|---|---|---|

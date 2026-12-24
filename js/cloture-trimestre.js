@@ -167,7 +167,32 @@ async function preparerFichier(id, pseudonyme) {
         if (lue && lue.nombreEtudiants > 0) lectures.push({ meta: lue.meta, donnees: lue.donnees, dossier: lue.dossier });
     }
     if (lectures.length === 0) throw _erreur('aucun-eleve');
-    return window.CodexDataAnonyme.construire(lectures, { pseudonyme: p });
+    return window.CodexDataAnonyme.construire(lectures, { pseudonyme: p, reglages: reglagesDeLaPratique() });
+}
+
+/**
+ * Les réglages communs à tous les trimestres qui retracent la pratique (24 déc. 2026) : la palette de tampons au
+ * complet, la liste des codes, les seuils d'interprétation. Lus par les lecteurs de l'application, sans rien écrire ;
+ * un lecteur absent laisse simplement sa part de côté.
+ */
+function reglagesDeLaPratique() {
+    var T = window.travauxOutils;
+    var C = window.codesAnnotation;
+    var r = {};
+    if (T && typeof T.obtenirAutocollants === 'function' && typeof T.figerTamponsDeLaCopie === 'function') {
+        var ids = T.obtenirAutocollants().map(function(a) { return a.id; });
+        // Le lecteur des tampons rend ce qu'un tampon est maintenant (nom, phrase, catégorie) ; les jetons n'y sont pas.
+        var lus = T.figerTamponsDeLaCopie({ pages: { 0: { stickers: ids.map(function(id) { return { autocollantId: id }; }) } } }, null);
+        var mots = (lus && lus.tampons) || {};
+        r.tampons = ids.filter(function(id) { return !!mots[id]; }).map(function(id) {
+            return { id: id, nom: mots[id].nom, phrase: mots[id].phrase, categorie: mots[id].nomCategorie };
+        });
+    }
+    if (C && typeof C.listeCodes === 'function') {
+        r.codes = C.listeCodes(null).map(function(c) { return { id: c.id, numero: c.numero, nom: c.nom, retroaction: c.retroaction }; });
+    }
+    if (typeof window.chargerSeuilsInterpretation === 'function') r.seuilsInterpretation = window.chargerSeuilsInterpretation();
+    return r;
 }
 
 function _erreur(code) {
@@ -677,6 +702,7 @@ window.ClotureTrimestre = {
     trimestresARappeler: trimestresARappeler,
     genererRappel: genererRappel,
     preparerFichier: preparerFichier,
+    reglagesDeLaPratique: reglagesDeLaPratique,
     nomDuFichier: nomDuFichier,
     pseudonymeGarde: pseudonymeGarde,
     clore: clore

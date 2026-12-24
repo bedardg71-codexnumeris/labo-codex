@@ -116,6 +116,17 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         await fenetre.locator('[data-cloture="preparer"]').click();
         await expect(fenetre.locator('.cloture-refus')).toContainText('Ce pseudonyme porte un nom du trimestre');
 
+        // 24 déc. 2026 : une copie annotée d'Éloïse, avec un vrai tampon de la palette et un code posé.
+        const tamponPose = await page.evaluate(async (CLOS) => {
+            const tampon = travauxOutils.obtenirAutocollants().find((a) => a.categorie !== 'jeton');
+            await db.set(CLOS + '_fichiersTravaux', [{ id: 'FT_1', etudiantDA: '2031002', productionId: 'P1', nomFichier: 'Tremblay_Eloise.pdf', groupeCoursId: 'GC_A1' }]);
+            await db.set(CLOS + '_annotationsTravaux', [{
+                id: 'ANN_1', fichierId: 'FT_1', etudiantDA: '2031002', productionId: 'P1',
+                pages: { 0: { strokes: [], shapes: [{ id: 'S1', type: 'errfr_1', x: 0.1, y: 0.1 }], textAnnotations: [], stickers: [{ id: 'STK_1', autocollantId: tampon.id, x: 0.5, y: 0.5 }] } }
+            }]);
+            return { id: tampon.id, nom: tampon.nom };
+        }, CLOS);
+
         await fenetre.locator('#cloture-pseudonyme').fill(PSEUDO);
         await fenetre.locator('[data-cloture="preparer"]').click();
         await expect(fenetre.locator('.cloture-bilan')).toHaveText('Fichier prêt : 3 élèves, 2 groupes.');
@@ -184,6 +195,22 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         // Les notes enregistrées du trimestre clos, pas celles de l'actif.
         expect(json).toContain('"noteFinale": 71');
         expect(json).not.toContain('"noteFinale": 93');
+        // 24 déc. 2026 — la mémoire de la pratique, lue par les VRAIS lecteurs de l'application : la fiche du cours,
+        // la palette de tampons au complet, les codes, les seuils ; et, sur la copie, le tampon et le code avec leurs mots.
+        expect(doc.bibliotheques.cours).toEqual([{ id: 'C1', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature' }]);
+        expect(doc.bibliotheques.tampons.length).toBeGreaterThan(10);
+        expect(doc.bibliotheques.tampons.every((t) => typeof t.nom === 'string' && t.nom !== '' && !('image' in t))).toBe(true);
+        expect(doc.bibliotheques.codes.length).toBeGreaterThan(0);
+        expect(doc.bibliotheques.codes[0]).toMatchObject({ id: 'errfr_1', numero: '1' });
+        expect(typeof doc.bibliotheques.seuilsInterpretation).toBe('object');
+        const annotations = Object.values(doc.groupes).flatMap((g) => g[CLOS + '_annotationsTravaux'] || []);
+        expect(annotations).toHaveLength(1);
+        expect(annotations[0].pages['0'].tampons[0]).toMatchObject({ autocollantId: tamponPose.id });
+        expect(typeof annotations[0].pages['0'].tampons[0].nom).toBe('string');
+        expect(annotations[0].pages['0'].codes[0]).toMatchObject({ id: 'errfr_1', numero: '1' });
+        expect(annotations[0].pages['0'].codes[0].nom.length).toBeGreaterThan(0);
+        expect(json).not.toContain('FT_1');
+
         // Le vrai lecteur des codex data reconnaît l'empreinte.
         const integre = await page.evaluate(async (texte) => {
             const relu = await window.CodexData.chargerDepuisFichier(new File([texte], 'codex-data.json', { type: 'application/json' }));

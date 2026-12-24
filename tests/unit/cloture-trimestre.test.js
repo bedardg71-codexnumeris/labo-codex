@@ -274,6 +274,60 @@ describe('1.293 lot D — effacer puis clore, sans rien laisser à moitié', () 
     });
 });
 
+describe('24 déc. 2026 — les réglages de la pratique sont lus par les lecteurs de l\'application et passés au moteur', () => {
+    function avecLecteurs(win) {
+        win.travauxOutils = {
+            obtenirAutocollants: () => [{ id: 'T1' }, { id: 'jeton-delai' }, { id: 'T2' }],
+            // Comme le vrai : un jeton n'a pas d'entrée ; le reste rend ce que le tampon est maintenant.
+            figerTamponsDeLaCopie: (annotation) => {
+                const ids = annotation.pages[0].stickers.map((k) => k.autocollantId).filter((id) => id !== 'jeton-delai');
+                const tampons = {};
+                ids.forEach((id) => { tampons[id] = { nom: 'Nom de ' + id, phrase: 'Phrase de ' + id, categorie: 'cat', nomCategorie: 'Catégorie de ' + id, image: 'DESSIN' }; });
+                return { date: 'x', tampons };
+            }
+        };
+        win.codesAnnotation = { listeCodes: (grille) => (grille === null ? [{ id: 'errfr_1', numero: '1', nom: 'Syntaxe', retroaction: 'Revois.', couleur: '#f00', poids: 1 }] : []) };
+        win.chargerSeuilsInterpretation = () => ({ interpretation: { bon: 0.8 } });
+    }
+
+    it('⭐ la palette au complet (sans les jetons), les codes hors grille et les seuils', () => {
+        const { C, win } = monter();
+        avecLecteurs(win);
+        expect(C.reglagesDeLaPratique()).toEqual({
+            tampons: [
+                { id: 'T1', nom: 'Nom de T1', phrase: 'Phrase de T1', categorie: 'Catégorie de T1' },
+                { id: 'T2', nom: 'Nom de T2', phrase: 'Phrase de T2', categorie: 'Catégorie de T2' }
+            ],
+            codes: [{ id: 'errfr_1', numero: '1', nom: 'Syntaxe', retroaction: 'Revois.' }],
+            seuilsInterpretation: { interpretation: { bon: 0.8 } }
+        });
+    });
+
+    it('⭐ le fichier de la clôture les porte', async () => {
+        const { C, win } = monter();
+        avecLecteurs(win);
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        const b = session.document.bibliotheques;
+        expect(b.tampons.map((t) => t.id)).toEqual(['T1', 'T2']);
+        expect(b.codes[0].nom).toBe('Syntaxe');
+        expect(b.seuilsInterpretation.interpretation.bon).toBe(0.8);
+        expect(b.cours.map((c) => c.codeCours)).toEqual(['601-101-MQ']);
+    });
+
+    it('un lecteur absent laisse sa part de côté, sans rien casser', () => {
+        const { C } = monter();
+        expect(C.reglagesDeLaPratique()).toEqual({});
+    });
+
+    it('TÉMOIN — si les réglages n\'étaient pas passés au moteur, le fichier ne porterait aucun tampon', async () => {
+        const source = muter('{ pseudonyme: p, reglages: reglagesDeLaPratique() }', '{ pseudonyme: p }');
+        const { C, win } = monter({ source });
+        avecLecteurs(win);
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        expect(session.document.bibliotheques.tampons).toBeUndefined();
+    });
+});
+
 describe('1.293 lot D — contre-épreuves (chaque garde peut rougir)', () => {
     it('TÉMOIN — sans la remise des fiches, un refus de clôture laisse l\'effacement fait', () => {
         const source = muter('if (avant) window.db.setSync(cleFiches, avant);', '');

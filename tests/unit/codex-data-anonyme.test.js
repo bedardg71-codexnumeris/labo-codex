@@ -634,3 +634,91 @@ describe('24 déc. 2026 : les annotations partent avec les mots de leurs tampons
         });
     });
 });
+
+// =====================================================================
+// 24 déc. 2026 — LA MÉMOIRE DE LA PRATIQUE : fiche du cours, palette de tampons, liste des codes, seuils
+// =====================================================================
+// Principe confirmé par Grégoire (9 h 22) : on retire ce qui désigne une personne, on garde ce qui retrace la
+// pratique, configurations et paramètres compris.
+describe('24 déc. 2026 : la fiche du cours et les réglages communs partent dans les bibliothèques', () => {
+    const api = monter();
+    const COURS = [
+        { id: 'C1', nature: 'cours', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature', discipline: 'Français', numeroCompetence: '4EF0',
+            competence: 'Analyser des textes littéraires', elementsCompetence: 'Reconnaître le propos', heuresContact: 60, ponderation: '2-2-3',
+            enseignant: 'Camille Bergeron', session: 'A', trimestreId: 'a2031', local: 'LOCAL_TEMOIN', pratiqueId: 'PR1' },
+        { id: 'C9', codeCours: '601-103-MQ', nomCours: 'COURS_D_UN_AUTRE_TRIMESTRE' }
+    ];
+    const REGLAGES = {
+        tampons: [
+            { id: 'TAMPON_OK', nom: 'Repérage', phrase: 'Tu repères bien, Rose.', categorie: 'Analyse de Camille', image: 'DESSIN_TEMOIN', teinte: '#00ff00' },
+            { id: 'TAMPON_JAMAIS_POSE', nom: 'Rupture', phrase: '', categorie: 'Analyse' }
+        ],
+        codes: [{ id: 'errfr_1', numero: '1', nom: 'Syntaxe', retroaction: 'Revois la phrase.', couleur: '#ff0000', poids: 1 }],
+        seuilsInterpretation: { interpretation: { excellent: 0.85, bon: 0.8, acceptable: 0.7 }, note: 'Seuils de Camille Bergeron' }
+    };
+
+    function avecCours() {
+        const ls = lectures();
+        ls.forEach((l) => { l.donnees.cours = COURS; });
+        return ls;
+    }
+    const biblio = (options) => api.construire(avecCours(), Object.assign({ pseudonyme: PSEUDO }, options || {}));
+
+    it('⭐ la fiche du cours de ces groupes part avec ses champs ministériels ; ni enseignant·e, ni local, ni un cours d\'ailleurs', () => {
+        const s = biblio();
+        const cours = s.document.bibliotheques.cours;
+        expect(cours).toHaveLength(1);
+        expect(cours[0]).toEqual({ id: 'C1', nature: 'cours', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature', discipline: 'Français',
+            numeroCompetence: '4EF0', competence: 'Analyser des textes littéraires', elementsCompetence: 'Reconnaître le propos', heuresContact: 60, ponderation: '2-2-3' });
+        const json = texte(s);
+        ['LOCAL_TEMOIN', 'COURS_D_UN_AUTRE_TRIMESTRE'].forEach((m) => expect(json, m).not.toContain(m));
+        expect(fuites(json)).toEqual([]);
+    });
+
+    it('⭐ la palette de tampons part au complet (un tampon jamais posé aussi), sans dessin ni teinte, les noms nettoyés', () => {
+        const s = biblio({ reglages: REGLAGES });
+        const tampons = s.document.bibliotheques.tampons;
+        expect(tampons.map((t) => t.id)).toEqual(['TAMPON_OK', 'TAMPON_JAMAIS_POSE']);
+        expect(Object.keys(tampons[0]).sort()).toEqual(['categorie', 'id', 'nom', 'phrase']);
+        expect(tampons[0].phrase).not.toContain('Rose');
+        expect(tampons[0].categorie).toContain(PSEUDO);
+        const json = texte(s);
+        ['DESSIN_TEMOIN', '#00ff00'].forEach((m) => expect(json, m).not.toContain(m));
+        expect(fuites(json)).toEqual([]);
+    });
+
+    it('la liste des codes et les seuils d\'interprétation partent ; couleur et poids des codes non', () => {
+        const b = biblio({ reglages: REGLAGES }).document.bibliotheques;
+        expect(b.codes).toEqual([{ id: 'errfr_1', numero: '1', nom: 'Syntaxe', retroaction: 'Revois la phrase.' }]);
+        expect(b.seuilsInterpretation.interpretation).toEqual({ excellent: 0.85, bon: 0.8, acceptable: 0.7 });
+        expect(b.seuilsInterpretation.note).toBe('Seuils de ' + PSEUDO);
+    });
+
+    it('sans réglages passés : ni tampons, ni codes, ni seuils dans le fichier (rien d\'inventé)', () => {
+        const b = biblio().document.bibliotheques;
+        expect(b.tampons).toBeUndefined();
+        expect(b.codes).toBeUndefined();
+        expect(b.seuilsInterpretation).toBeUndefined();
+    });
+
+    it('la garde finale relit ces réglages : un nom remis dans la phrase d\'un tampon empêche de sceller', async () => {
+        const s = biblio({ reglages: REGLAGES });
+        s.document.bibliotheques.tampons[1].phrase = 'Comme Tremblay.';
+        await expect(api.sceller(s)).rejects.toMatchObject({ code: 'fuite' });
+    });
+
+    it('TÉMOIN — si la fiche du cours partait entière, le nom de l\'enseignante et le local y seraient', () => {
+        const mute = monter((src) => src.replace("biblio.cours = _appliquer(LISTE(FICHE_COURS),", "biblio.cours = _appliquer(V,"));
+        expect(texte(mute.construire(avecCours(), { pseudonyme: PSEUDO }))).toContain('LOCAL_TEMOIN');
+    });
+
+    it('TÉMOIN — si toute la bibliothèque des cours partait, le cours d\'un autre trimestre y serait', () => {
+        const mute = monter((src) => src.replace("return Object.keys(voulus).sort().filter(function(id) { return !!fiches[id]; })", "return Object.keys(fiches).sort()"));
+        expect(texte(mute.construire(avecCours(), { pseudonyme: PSEUDO }))).toContain('COURS_D_UN_AUTRE_TRIMESTRE');
+    });
+
+    it('TÉMOIN — si un tampon partait entier, son dessin y serait', () => {
+        const mute = monter((src) => src.replace("biblio.tampons = _appliquer(LISTE(FICHE_TAMPON),", "biblio.tampons = _appliquer(V,"));
+        expect(texte(mute.construire(avecCours(), { pseudonyme: PSEUDO, reglages: REGLAGES }))).toContain('DESSIN_TEMOIN');
+    });
+});
