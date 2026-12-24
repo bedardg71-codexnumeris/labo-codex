@@ -83,6 +83,9 @@ async function chercherDoublonCode(donnees, opts) {
  * @param {Object} donnees - Données du cours
  * @param {Object} [options]
  * @param {boolean} [options.doublonAssume] - true = l'utilisateur a confirmé
+ * @param {string} [options.idRetrouve] - 1.290, lot B : l'identité d'un SERVICE dont la fiche a été supprimée alors que
+ *   ses dossiers d'aide restent (ils ne nomment que cet id). La fiche renaît sous cette identité ; refusé si une fiche
+ *   la porte déjà. Un seul appelant : `remettreServiceSupprime` (rencontres.js).
  * @returns {Promise<Cours|null>} - Le cours créé, ou null si la garde a refusé
  */
 /**
@@ -113,8 +116,11 @@ async function creerCours(donnees, options) {
         return null;
     }
 
+    const idRetrouve = (options && typeof options.idRetrouve === 'string' && options.idRetrouve) || null;
+    if (idRetrouve && (donnees.nature !== 'service' || cours.some(c => c && c.id === idRetrouve))) return null;
+
     const nouveauCours = {
-        id: genererIdUnique('COURS_'),
+        id: idRetrouve || genererIdUnique('COURS_'),
         codeCours: donnees.codeCours || '',
         nomCours: donnees.nomCours || '',
         discipline: donnees.discipline || '',

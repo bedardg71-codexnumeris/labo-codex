@@ -73,6 +73,7 @@ function afficherRencontres() {
 
     if (!trimestre || !contexte) {
         afficherTroisQuestions(conteneur, { sansTrimestre: !trimestre });
+        _poserServicesSansFiche(conteneur);
         return;
     }
 
@@ -84,6 +85,7 @@ function afficherRencontres() {
     const estService = typeof contexteActifEstService === 'function' && contexteActifEstService();
     if (!estService) {
         afficherPorteVersUnService(conteneur, trimestre);
+        _poserServicesSansFiche(conteneur);
         return;
     }
 
@@ -95,6 +97,70 @@ function afficherRencontres() {
     const porte = window.HoteOrthopedagogie ? window.HoteOrthopedagogie.porteHTML() : '';
     conteneur.innerHTML = porte + '<div id="listeRencontres"></div>'; // security-ok: mots fixes de hote-orthopedagogie.js, échappés là-bas ; aucune donnée
     if (typeof afficherListeInterventions === 'function') afficherListeInterventions();
+    _poserServicesSansFiche(conteneur);
+}
+
+/* ===============================
+   LES DOSSIERS D'UN SERVICE SUPPRIMÉ (1.290, lot B, 23 déc. 2026)
+   Avant la 1.290, un service sans groupe-cours se supprimait sans un mot, et ses dossiers d'aide restaient rangés sans
+   écran (ils ne nomment que l'identité du cours). La suppression est maintenant refusée (cours.js) ; pour ce qui est
+   DÉJÀ orphelin, une ligne ici, et un geste qui remet une fiche au même identifiant. Rien d'office : écrire dans les
+   données de quelqu'un se décide (supposition SB3, à confirmer par Grégoire). Mots PROPOSÉS (B21 à B26).
+   =============================== */
+
+const MOTS_SERVICE_SUPPRIME = Object.freeze({
+    nomRetrouve: 'Service retrouvé',
+    geste: 'Remettre ce service',
+    suite: 'Rien n’est effacé. Remettre le service lui redonne une fiche, sous le nom « Service retrouvé » ; tu pourras changer ce nom dans Cadre.',
+    faitTitre: 'Service remis',
+    fait: 'Sa fiche est de retour dans Cadre, sous le nom « Service retrouvé ». Ajoute ce service à ton trimestre pour retrouver ses dossiers.',
+    echecTitre: 'Service non remis',
+    echec: 'La fiche n’a pas pu être enregistrée. Rien n’a changé.'
+});
+
+/** Les services rangés dont la fiche n'existe plus, avec ce qu'ils portent (lecture seule ; la clé du démo en démonstration). */
+function _servicesSansFiche() {
+    const DS = window.DossiersService;
+    if (!DS || typeof DS.servicesSansFiche !== 'function') return [];
+    return DS.servicesSansFiche(DS.lire(), (db.getSync('cours', []) || []).map(c => c && c.id));
+}
+
+/** « 3 dossiers d’un service supprimé », « 1 dossier et 2 rencontres ponctuelles d’un service supprimé ». Pure. */
+function direServiceSansFiche(s) {
+    const parties = [];
+    if (s.dossiers > 0) parties.push(s.dossiers + (s.dossiers > 1 ? ' dossiers' : ' dossier'));
+    if (s.rencontres > 0) parties.push(s.rencontres + (s.rencontres > 1 ? ' rencontres ponctuelles' : ' rencontre ponctuelle'));
+    return parties.join(' et ') + ' d’un service supprimé';
+}
+
+/** La ligne des dossiers d'un service supprimé, en tête du sous-onglet ; rien s'il n'y en a pas. */
+function _poserServicesSansFiche(conteneur) {
+    const sans = _servicesSansFiche();
+    if (!conteneur || sans.length === 0) return;
+    const lignes = sans.map(s => '<li class="u-mb-10">' + echapperHtml(direServiceSansFiche(s))
+        + ' <button type="button" class="btn btn-secondaire" data-action="remettreServiceSupprime" data-param="' + echapperHtml(s.coursId) + '">'
+        + echapperHtml(MOTS_SERVICE_SUPPRIME.geste) + '</button></li>').join('');
+    conteneur.insertAdjacentHTML('afterbegin', '<div class="carte u-mb-15" id="rencontres-services-sans-fiche"><ul class="u-m-0">' + lignes
+        + '</ul><p class="text-muted u-texte-09 u-m-0">' + echapperHtml(MOTS_SERVICE_SUPPRIME.suite) + '</p></div>'); // security-ok: comptes, mots fixes et identité échappés
+}
+
+/**
+ * Remet une fiche de service au MÊME identifiant : ses dossiers retrouvent un service. Le type (centre d'aide ou
+ * services adaptés) se devine à ce que le stock porte. Aucun dossier n'est touché ; seule la clé `cours` reçoit une fiche.
+ */
+async function remettreServiceSupprime(coursId) {
+    const sans = _servicesSansFiche().find(s => s.coursId === coursId);
+    if (!sans) { afficherRencontres(); return; }
+    const fiche = await CoursEntite.creer({ nature: 'service', nomCours: MOTS_SERVICE_SUPPRIME.nomRetrouve, typeService: sans.centreAide ? 'centre-aide' : null },
+        { idRetrouve: coursId });
+    if (!fiche) { notifications.erreur(MOTS_SERVICE_SUPPRIME.echecTitre, MOTS_SERVICE_SUPPRIME.echec); return; }
+    // Comme `creerMonService` : en démonstration, la fiche est marquée pour repartir avec le démo (`cours` est une clé globale).
+    if (typeof estEnModeDemo === 'function' && estEnModeDemo()) {
+        await db.modifier('cours', (lus) => (lus || []).map(c => (c && c.id === fiche.id) ? Object.assign({}, c, { isDemo: true, creeEnDemonstration: true }) : c), []);
+    }
+    if (window.annoncerEcritureUsager) window.annoncerEcritureUsager('cours');
+    notifications.succes(MOTS_SERVICE_SUPPRIME.faitTitre, MOTS_SERVICE_SUPPRIME.fait);
+    afficherRencontres();
 }
 
 /** Les groupes-cours de service du trimestre (un cours de nature « service »), lecture seule. */
@@ -534,6 +600,8 @@ window.afficherTroisQuestionsDans = function (conteneur) {
 window.listerServicesRencontres = function () { const t = _trimestreActifOuNull(); return t ? _servicesDuTrimestre(t) : []; };
 window.activerServiceRencontres = activerServiceRencontres;
 window.creerMonService = creerMonService;
+window.remettreServiceSupprime = remettreServiceSupprime;   // 1.290, lot B
+window.direServiceSansFiche = direServiceSansFiche;
 window.changerTypeServiceTroisQuestions = changerTypeServiceTroisQuestions;
 window.analyserListeEleves = analyserListeEleves;
 

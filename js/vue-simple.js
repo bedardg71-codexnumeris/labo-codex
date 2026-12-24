@@ -1024,6 +1024,8 @@
         if (typeof recenserDependancesCours !== 'function') return;   // dans le doute, le cours reste
         const recensement = await recenserDependancesCours(coursId);
         if (!recensement.fiches.length || recensement.refs.length) return;
+        // 1.290, lot B : un service qui a des dossiers d'aide ou des rencontres garde sa fiche (ils n'auraient plus d'écran).
+        if (recensement.dossiersAide && (recensement.dossiersAide.dossiers || recensement.dossiersAide.rencontres)) return;
         await window.modifierEtAnnoncer('cours', (lus) => (lus || []).filter((c) => !c || c.id !== coursId), [], { geste: MOTS.groupeRetirer });
     }
 
