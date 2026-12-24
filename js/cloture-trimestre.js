@@ -5,7 +5,8 @@
 
      1. garder un codex data anonymisé (préparer, relire les passages douteux, enregistrer) — ou le
         refuser exprès ;
-     2. effacer les services adaptés et la mesure d'aide des fiches (`sa`, `caf`), coché par défaut ;
+     2. les services adaptés et la mesure d'aide (`sa`, `caf`) sont effacés des fiches, D'OFFICE
+        (décision de Grégoire, 24 déc. 2026, 8 h 40 : la case à décocher du 23 déc. est retirée) ;
      3. clore.
 
    CE QUI TIENT L'ORDRE
@@ -25,6 +26,7 @@
    Dépendances : db.js, trimestres.js (obtenirTrimestres, archiverTrimestre), reserve.js
    (listerGroupesVersables, lireGroupeCoursEnBase), codex-data-anonyme.js, fichier-sortant.js, taille-fichier.js, ui-dialogues.js.
    Globale écrite : `pseudonymeCodexData` (le pseudonyme de l'enseignant·e, gardé d'un fichier à l'autre).
+   Au registre `trimestres`, le champ `codexDataAnonyme` d'un trimestre clos dit quel fichier a été enregistré à « Clore ».
 */
 (function() {
 'use strict';
@@ -33,6 +35,7 @@ var CLE_PSEUDONYME = 'pseudonymeCodexData';
 
 /* ===============================
    LES MOTS DE L'ÉCRAN — validés par Grégoire le 23 déc. 2026, 18 h 06 (rapport du lot D, D-T1 à D-T24)
+   ⚠ À VALIDER (24 déc. 2026) : `etape2`, `effacerDOffice`, `effacerSansFichier`.
    =============================== */
 var MOTS = {
     titre: function(nom) { return 'Clore le trimestre « ' + nom + ' »'; },
@@ -67,8 +70,9 @@ var MOTS = {
     fichierRefuse: 'Aucun fichier gardé : c\'est ton choix.',
     revenir: 'Préparer un fichier quand même',
 
-    etape2: '2. Effacer les services adaptés et la mesure d\'aide',
-    effacer: 'Effacer ces deux renseignements des fiches des élèves de ce trimestre',
+    etape2: '2. Les services adaptés et la mesure d\'aide sont effacés',
+    effacerDOffice: 'Clore efface ces deux renseignements des fiches des élèves de ce trimestre. Ils servent pendant le trimestre ; une fois le trimestre clos, Luciole ne les garde pas.',
+    effacerSansFichier: 'Tu ne gardes pas de fichier anonymisé : ces deux renseignements ne seront gardés nulle part.',
     effacerAide: 'Les codex et les archives déjà enregistrés gardent ces renseignements. Les dossiers des services d\'aide ne sont pas touchés. Rouvrir le trimestre ne ramène pas ce qui est effacé.',
     effacerAttente: 'Décide d\'abord du fichier : il garde ces renseignements, il doit donc être fait avant.',
 
@@ -119,7 +123,32 @@ async function preparerFichier(id, pseudonyme) {
         if (lue && lue.nombreEtudiants > 0) lectures.push({ meta: lue.meta, donnees: lue.donnees, dossier: lue.dossier });
     }
     if (lectures.length === 0) throw _erreur('aucun-eleve');
-    return window.CodexDataAnonyme.construire(lectures, { pseudonyme: p });
+    return window.CodexDataAnonyme.construire(lectures, { pseudonyme: p, reglages: reglagesDeLaPratique() });
+}
+
+/**
+ * Les réglages communs à tous les trimestres qui retracent la pratique (24 déc. 2026) : la palette de tampons au
+ * complet, la liste des codes, les seuils d'interprétation. Lus par les lecteurs de l'application, sans rien écrire ;
+ * un lecteur absent laisse simplement sa part de côté.
+ */
+function reglagesDeLaPratique() {
+    var T = window.travauxOutils;
+    var C = window.codesAnnotation;
+    var r = {};
+    if (T && typeof T.obtenirAutocollants === 'function' && typeof T.figerTamponsDeLaCopie === 'function') {
+        var ids = T.obtenirAutocollants().map(function(a) { return a.id; });
+        // Le lecteur des tampons rend ce qu'un tampon est maintenant (nom, phrase, catégorie) ; les jetons n'y sont pas.
+        var lus = T.figerTamponsDeLaCopie({ pages: { 0: { stickers: ids.map(function(id) { return { autocollantId: id }; }) } } }, null);
+        var mots = (lus && lus.tampons) || {};
+        r.tampons = ids.filter(function(id) { return !!mots[id]; }).map(function(id) {
+            return { id: id, nom: mots[id].nom, phrase: mots[id].phrase, categorie: mots[id].nomCategorie };
+        });
+    }
+    if (C && typeof C.listeCodes === 'function') {
+        r.codes = C.listeCodes(null).map(function(c) { return { id: c.id, numero: c.numero, nom: c.nom, retroaction: c.retroaction }; });
+    }
+    if (typeof window.chargerSeuilsInterpretation === 'function') r.seuilsInterpretation = window.chargerSeuilsInterpretation();
+    return r;
 }
 
 function _erreur(code) {
@@ -143,9 +172,19 @@ function _fichesSansMesures(fiches) {
     return { fiches: nettes, touchees: touchees };
 }
 
+/** Écrit au registre, sur le trimestre nommé, le fichier anonymisé enregistré à « Clore » (son nom, sa date : rien d'un élève). */
+function _noterLeFichier(id, nomFichier) {
+    var liste = window.obtenirTrimestres() || [];
+    var t = liste.filter(function(x) { return x && x.id === id; })[0];
+    if (!t) return;
+    t.codexDataAnonyme = { nom: String(nomFichier), date: new Date().toISOString().split('T')[0] };
+    window.db.setSync('trimestres', liste);
+}
+
 /**
- * Clôt le trimestre ; avec `effacer`, vide d'abord `sa` et `caf` des fiches de `<id>_groupeEtudiants`.
+ * Clôt le trimestre. Vide TOUJOURS d'abord `sa` et `caf` des fiches de `<id>_groupeEtudiants` (24 déc. 2026).
  * Si la clôture est refusée, les fiches sont remises comme elles étaient : rien n'est fait à moitié.
+ * `options.fichier` : le nom du fichier anonymisé enregistré à l'étape 1, noté au registre.
  * @returns {Object} le résultat d'`archiverTrimestre`, plus `effaces` (le nombre de fiches vidées)
  */
 function clore(id, options) {
@@ -155,15 +194,13 @@ function clore(id, options) {
     var cleFiches = id + '_groupeEtudiants';
     var avant = null;
     var effaces = 0;
-    if (options && options.effacer) {
-        var fiches = window.db.getSync(cleFiches, null);
-        if (Array.isArray(fiches)) {
-            var apres = _fichesSansMesures(fiches);
-            if (apres.touchees > 0) {
-                avant = fiches;
-                effaces = apres.touchees;
-                window.db.setSync(cleFiches, apres.fiches);
-            }
+    var fiches = window.db.getSync(cleFiches, null);
+    if (Array.isArray(fiches)) {
+        var apres = _fichesSansMesures(fiches);
+        if (apres.touchees > 0) {
+            avant = fiches;
+            effaces = apres.touchees;
+            window.db.setSync(cleFiches, apres.fiches);
         }
     }
     var resultat;
@@ -176,6 +213,7 @@ function clore(id, options) {
         if (avant) window.db.setSync(cleFiches, avant);
         return Object.assign({ success: false }, resultat, { effaces: 0 });
     }
+    if (options && options.fichier) _noterLeFichier(id, options.fichier);
     resultat.effaces = effaces;
     return resultat;
 }
@@ -235,13 +273,11 @@ function _construireEtape1(r) {
 function _construireEtape2(r) {
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '2' });
     bloc.appendChild(_el('h4', 'cloture-etape-titre', MOTS.etape2));
-    var libelle = _el('label', 'ui-dialogue-case');
-    r.caseEffacer = _el('input', null, null, { type: 'checkbox', 'data-cloture': 'effacer' });
-    r.caseEffacer.checked = true;
-    libelle.appendChild(r.caseEffacer);
-    libelle.appendChild(_el('span', null, MOTS.effacer));
-    bloc.appendChild(libelle);
+    // 24 déc. 2026 : plus de case. L'effacement est d'office ; l'étape le DIT, elle ne le demande plus.
+    bloc.appendChild(_el('p', 'cloture-aide', MOTS.effacerDOffice, { 'data-cloture-note': 'efface-d-office' }));
     bloc.appendChild(_el('p', 'ui-dialogue-case-aide', MOTS.effacerAide));
+    r.sansFichier = _el('p', 'cloture-avis', MOTS.effacerSansFichier, { 'data-cloture-note': 'sans-fichier' });
+    bloc.appendChild(r.sansFichier);
     r.attente = _el('p', 'ui-dialogue-case-aide cloture-attente', MOTS.effacerAttente);
     bloc.appendChild(r.attente);
     return bloc;
@@ -323,7 +359,7 @@ function _dessiner(r, etat) {
         : (etat.fichier === 'refuse' ? MOTS.fichierRefuse : '');
     r.message.textContent = etat.message || '';
     _montrer(r.message, !!etat.message);
-    r.caseEffacer.disabled = !decide || etat.occupe;
+    _montrer(r.sansFichier, etat.fichier === 'refuse');
     _montrer(r.attente, !decide);
     r.btnClore.disabled = !decide || etat.occupe;
     r.btnPreparer.disabled = etat.occupe;
@@ -388,7 +424,7 @@ async function _gesteEnregistrer(r, etat) {
 }
 
 function _gesteClore(r, etat, fermer) {
-    var resultat = clore(etat.id, { effacer: r.caseEffacer.checked });
+    var resultat = clore(etat.id, { fichier: etat.fichier === 'enregistre' ? etat.nomFichier : null });
     if (resultat && resultat.success) {
         fermer({ clos: true, effaces: resultat.effaces || 0 });
         return;
@@ -451,6 +487,7 @@ window.ClotureTrimestre = {
     MOTS: MOTS,
     ouvrir: ouvrir,
     preparerFichier: preparerFichier,
+    reglagesDeLaPratique: reglagesDeLaPratique,
     nomDuFichier: nomDuFichier,
     pseudonymeGarde: pseudonymeGarde,
     clore: clore

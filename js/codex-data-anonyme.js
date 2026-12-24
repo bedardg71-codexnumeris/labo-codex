@@ -211,6 +211,15 @@ var FICHE_CARTOUCHE = OBJET({
     id: V, grilleId: V, nom: V, contexte: V, criteres: V, niveaux: V, commentaires: V,
     pratiquesCompatibles: V, verrouille: V, dansBibliotheque: V
 });
+// 24 déc. 2026 (principe de Grégoire : le fichier est la mémoire de la pratique) — la fiche du cours est une
+// description ministérielle : ses champs seulement. Un champ d'avant (enseignant·e, session, horaire) ne part pas.
+var FICHE_COURS = OBJET({
+    id: V, nature: V, typeService: V, codeCours: V, nomCours: V, discipline: V, numeroCompetence: V,
+    competence: V, elementsCompetence: V, heuresContact: V, ponderation: V, devisCode: V
+});
+// La palette de tampons et la liste des codes, AU COMPLET (un tampon ou un code jamais posé y est aussi).
+var FICHE_TAMPON = OBJET({ id: V, nom: V, phrase: V, categorie: V });
+var FICHE_CODE = OBJET({ id: V, numero: V, nom: V, retroaction: V });
 var FICHE_ENSEMBLE_CIBLES = OBJET({
     id: V, coursId: V, nom: V, cibles: V, dateCreation: V, dateModification: V
 });
@@ -286,7 +295,7 @@ var CLES_LAISSEES = {
     grillesTemplates: null, echellesTemplates: null, pratiquesConfigurables: null, productionsTemplates: null,
     // Globales d'une archive : elles servent à connaître les noms à remplacer, elles ne partent pas.
     listeCours: 'clé globale : le nom de l\'enseignant·e',
-    cours: 'clé globale',
+    cours: null,   // 24 déc. 2026 : les fiches des cours de ces groupes partent dans `bibliotheques.cours`
     enseignants: 'clé globale : les collègues',
     profilEnseignant: 'clé globale : le profil de l\'enseignant·e',
     trimestres: 'clé globale',
@@ -1113,6 +1122,7 @@ function _nettoyerSelonLaRegle(regle, valeur, g, ctx, lieu, cleSortie) {
  * @param {Object} [options.resultats] - { [dossier]: { [da]: résultat } } : les résultats finals, calculés par l'appelant
  * @param {string} [options.description]
  * @param {Object} [options.regles] - pour un banc : { evaluationNonRecevable, estDiagnostique }
+ * @param {Object} [options.reglages] - les réglages communs, lus par l'appelant : { tampons: [{ id, nom, phrase, categorie }], codes: [{ id, numero, nom, retroaction }], seuilsInterpretation }
  * @param {Object} [options.annotations] - pour un banc : { tampons(annotation, fige) → { [id]: { nom, phrase, nomCategorie } }, code(grille, id) → { numero, nom, retroaction } }
  * @param {Function} [options.hasard] - pour un banc : (n) → entier dans [0, n[
  * @returns {{document: Object, rapport: Object}} la session (elle porte aussi, en mémoire seulement, ce qui sert à relire et à sceller)
@@ -1174,7 +1184,7 @@ function construire(lectures, options) {
         archivesMeta.push({ uuid: null, dossier: dossier, date_archive: null });
     });
 
-    var bibliotheques = _bibliotheques(lectures, ctx);
+    var bibliotheques = _bibliotheques(lectures, ctx, options.reglages);
     var jour = new Date().toISOString().split('T')[0];
 
     rapport.clesParties = Object.keys(clesParties).sort();
@@ -1228,8 +1238,34 @@ function construire(lectures, options) {
     return session;
 }
 
+/** Les fiches des cours que les groupes de ces lectures nomment (et aucune autre de la bibliothèque des cours). */
+function _coursDesLectures(lectures) {
+    var voulus = {};
+    var fiches = {};
+    lectures.forEach(function(l) {
+        var d = l.donnees || {};
+        var gcs = d[l.meta.trimestre + '_groupesCours'];
+        (Array.isArray(gcs) ? gcs : []).forEach(function(gc) { if (gc && gc.coursId) voulus[gc.coursId] = true; });
+        (Array.isArray(d.cours) ? d.cours : []).forEach(function(c) { if (c && c.id && !fiches[c.id]) fiches[c.id] = c; });
+    });
+    return Object.keys(voulus).sort().filter(function(id) { return !!fiches[id]; }).map(function(id) { return fiches[id]; });
+}
+
+/**
+ * Les réglages communs à tous les trimestres, fournis par l'appelant (`options.reglages`) : la palette de tampons,
+ * la liste des codes, les seuils d'interprétation. Le moteur ne les lit pas lui-même : il nettoie ce qu'on lui passe.
+ */
+function _poserReglages(biblio, reglages, ctx) {
+    function lieu(nom) { return { chemin: 'bibliotheques.' + nom, dossier: null, da: null }; }
+    if (Array.isArray(reglages.tampons)) biblio.tampons = _appliquer(LISTE(FICHE_TAMPON), reglages.tampons, ctx, lieu('tampons'), biblio, 'tampons');
+    if (Array.isArray(reglages.codes)) biblio.codes = _appliquer(LISTE(FICHE_CODE), reglages.codes, ctx, lieu('codes'), biblio, 'codes');
+    if (reglages.seuilsInterpretation && typeof reglages.seuilsInterpretation === 'object') {
+        biblio.seuilsInterpretation = _appliquer(V, reglages.seuilsInterpretation, ctx, lieu('seuilsInterpretation'), biblio, 'seuilsInterpretation');
+    }
+}
+
 /** Les bibliothèques : grilles, échelles, pratiques, cartouches, lues dans la lecture la plus récente (comme `js/codex-data.js`). */
-function _bibliotheques(lectures, ctx) {
+function _bibliotheques(lectures, ctx, reglages) {
     var biblio = { grilles: [], echelles: [], productions: [], pratiques: [], cartouches: {} };
     var l = lectures[lectures.length - 1];
     var d = l.donnees || {};
@@ -1239,6 +1275,8 @@ function _bibliotheques(lectures, ctx) {
     biblio.grilles = _appliquer(LISTE(FICHE_GRILLE), lire('grillesTemplates'), ctx, lieu('grilles'), biblio, 'grilles');
     biblio.echelles = _appliquer(LISTE(FICHE_ECHELLE), lire('echellesTemplates'), ctx, lieu('echelles'), biblio, 'echelles');
     biblio.pratiques = _appliquer(LISTE(FICHE_PRATIQUE), lire('pratiquesConfigurables'), ctx, lieu('pratiques'), biblio, 'pratiques');
+    biblio.cours = _appliquer(LISTE(FICHE_COURS), _coursDesLectures(lectures), ctx, lieu('cours'), biblio, 'cours');
+    _poserReglages(biblio, reglages || {}, ctx);
     Object.keys(d).sort().forEach(function(k) {
         var nom = k.indexOf(prefixe) === 0 ? k.substring(prefixe.length) : k;
         if (nom.indexOf('cartouches_') !== 0 || !Array.isArray(d[k])) return;

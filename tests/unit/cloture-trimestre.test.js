@@ -198,7 +198,7 @@ describe('1.293 lot D — le fichier de la clôture vient du trimestre qu\'on cl
 });
 
 describe('1.293 lot D — effacer puis clore, sans rien laisser à moitié', () => {
-    it('⭐ avec la case : `sa` et `caf` vidés dans les fiches du trimestre clos SEULEMENT, puis le trimestre est clos', () => {
+    it('⭐ `sa` et `caf` vidés dans les fiches du trimestre clos SEULEMENT, puis le trimestre est clos', () => {
         const { C, db, archivages } = monter();
         const r = C.clore(CLOS, { effacer: true });
 
@@ -215,13 +215,28 @@ describe('1.293 lot D — effacer puis clore, sans rien laisser à moitié', () 
         expect(archivages[0].fiches.every((f) => f.sa === '' && f.caf === '')).toBe(true);
     });
 
-    it('sans la case : les fiches restent telles quelles, le trimestre est clos', () => {
+    it('⭐ 24 déc. — D\'OFFICE : sans aucune option, `sa` et `caf` sont vidés quand même (la case est retirée)', () => {
         const { C, db } = monter();
-        const r = C.clore(CLOS, { effacer: false });
+        const r = C.clore(CLOS);
         expect(r.success).toBe(true);
-        expect(r.effaces).toBe(0);
-        expect(db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
-        expect(db.ecritures).toEqual(['trimestres']);
+        expect(r.effaces).toBe(2);
+        expect(db.getSync(CLOS + '_groupeEtudiants').every((f) => f.sa === '' && f.caf === '')).toBe(true);
+        // `effacer: false`, l'ancienne façon de garder les deux renseignements, n'a plus aucun effet.
+        const autre = monter();
+        expect(autre.C.clore(CLOS, { effacer: false }).effaces).toBe(2);
+    });
+
+    it('24 déc. — le fichier enregistré à « Clore » est noté au registre (son nom, sa date), rien d\'autre', () => {
+        const { C, db } = monter();
+        C.clore(CLOS, { fichier: 'codex-data-anonyme-a2031-2031-12-20.json' });
+        const t = db.getSync('trimestres').find((x) => x.id === CLOS);
+        expect(t.codexDataAnonyme.nom).toBe('codex-data-anonyme-a2031-2031-12-20.json');
+        expect(t.codexDataAnonyme.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(Object.keys(t.codexDataAnonyme).sort()).toEqual(['date', 'nom']);
+        // Sans fichier : aucun champ.
+        const sans = monter();
+        sans.C.clore(CLOS);
+        expect(sans.db.getSync('trimestres').find((x) => x.id === CLOS).codexDataAnonyme).toBeUndefined();
     });
 
     it('⭐ clôture REFUSÉE après l\'effacement : les fiches sont remises comme elles étaient', () => {
@@ -256,6 +271,60 @@ describe('1.293 lot D — effacer puis clore, sans rien laisser à moitié', () 
         expect(C.pseudonymeGarde()).toBe(PSEUDO);
         store.pseudonymeCodexData = { piege: true };
         expect(C.pseudonymeGarde()).toBe('');
+    });
+});
+
+describe('24 déc. 2026 — les réglages de la pratique sont lus par les lecteurs de l\'application et passés au moteur', () => {
+    function avecLecteurs(win) {
+        win.travauxOutils = {
+            obtenirAutocollants: () => [{ id: 'T1' }, { id: 'jeton-delai' }, { id: 'T2' }],
+            // Comme le vrai : un jeton n'a pas d'entrée ; le reste rend ce que le tampon est maintenant.
+            figerTamponsDeLaCopie: (annotation) => {
+                const ids = annotation.pages[0].stickers.map((k) => k.autocollantId).filter((id) => id !== 'jeton-delai');
+                const tampons = {};
+                ids.forEach((id) => { tampons[id] = { nom: 'Nom de ' + id, phrase: 'Phrase de ' + id, categorie: 'cat', nomCategorie: 'Catégorie de ' + id, image: 'DESSIN' }; });
+                return { date: 'x', tampons };
+            }
+        };
+        win.codesAnnotation = { listeCodes: (grille) => (grille === null ? [{ id: 'errfr_1', numero: '1', nom: 'Syntaxe', retroaction: 'Revois.', couleur: '#f00', poids: 1 }] : []) };
+        win.chargerSeuilsInterpretation = () => ({ interpretation: { bon: 0.8 } });
+    }
+
+    it('⭐ la palette au complet (sans les jetons), les codes hors grille et les seuils', () => {
+        const { C, win } = monter();
+        avecLecteurs(win);
+        expect(C.reglagesDeLaPratique()).toEqual({
+            tampons: [
+                { id: 'T1', nom: 'Nom de T1', phrase: 'Phrase de T1', categorie: 'Catégorie de T1' },
+                { id: 'T2', nom: 'Nom de T2', phrase: 'Phrase de T2', categorie: 'Catégorie de T2' }
+            ],
+            codes: [{ id: 'errfr_1', numero: '1', nom: 'Syntaxe', retroaction: 'Revois.' }],
+            seuilsInterpretation: { interpretation: { bon: 0.8 } }
+        });
+    });
+
+    it('⭐ le fichier de la clôture les porte', async () => {
+        const { C, win } = monter();
+        avecLecteurs(win);
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        const b = session.document.bibliotheques;
+        expect(b.tampons.map((t) => t.id)).toEqual(['T1', 'T2']);
+        expect(b.codes[0].nom).toBe('Syntaxe');
+        expect(b.seuilsInterpretation.interpretation.bon).toBe(0.8);
+        expect(b.cours.map((c) => c.codeCours)).toEqual(['601-101-MQ']);
+    });
+
+    it('un lecteur absent laisse sa part de côté, sans rien casser', () => {
+        const { C } = monter();
+        expect(C.reglagesDeLaPratique()).toEqual({});
+    });
+
+    it('TÉMOIN — si les réglages n\'étaient pas passés au moteur, le fichier ne porterait aucun tampon', async () => {
+        const source = muter('{ pseudonyme: p, reglages: reglagesDeLaPratique() }', '{ pseudonyme: p }');
+        const { C, win } = monter({ source });
+        avecLecteurs(win);
+        const session = await C.preparerFichier(CLOS, PSEUDO);
+        expect(session.document.bibliotheques.tampons).toBeUndefined();
     });
 });
 
