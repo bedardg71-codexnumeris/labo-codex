@@ -474,6 +474,8 @@
             if (options.lecteurs) optionsPackage.lecteurs = options.lecteurs;
             if (options.chaineAttribution) optionsPackage.chaineAttribution = options.chaineAttribution;
             if (options.identiteAuteur) optionsPackage.identiteAuteur = options.identiteAuteur;
+            // #840 : la nature d'origine d'un partagé (ou `null` : il n'en avait pas). Absente : le contexte actif.
+            if (options.natureContexte !== undefined) optionsPackage.natureContexte = options.natureContexte;
 
             return window.partageFormat.construirePackageSigne(entite, optionsPackage)
                 .then(function (pkgSigne) {

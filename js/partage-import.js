@@ -279,6 +279,9 @@
             },
             statutConfiance: contexte.statutConfiance || null,
             chaineAttribution: clonerProfond(manifest.chaineAttribution || []),
+            // #840 : la nature du contexte d'origine, pour l'afficher dans « Partagés » et la retransmettre telle
+            // quelle. Au REGISTRE, pas dans les items : le matériel lui-même n'est pas touché.
+            natureContexte: typeof manifest.natureContexte === 'string' ? manifest.natureContexte : null,
             nbParType: nbParType,
             idsIntegres: resultat.idsParType
         };
@@ -534,6 +537,20 @@
     var TEXTE_TRIMESTRE_CARTOUCHES = 'Cartouches tirées du trimestre : ';
     partageImport.TEXTE_TRIMESTRE_CARTOUCHES = TEXTE_TRIMESTRE_CARTOUCHES;
 
+    /**
+     * #840 (1.296, lot C) — pose « Provenance : … » dans `parent`, d'après le code de nature d'un manifeste ou d'une
+     * entrée du registre. Ne pose RIEN pour un code absent ou inconnu (fichier d'avant ce lot, ou parti sans cours actif).
+     */
+    function ajouterProvenance(parent, code, balise, classe, id, apresSaut) {
+        var ligne = (window.partageFormat && window.partageFormat.ligneProvenance)
+            ? window.partageFormat.ligneProvenance(code) : '';
+        if (!ligne) return;
+        if (apresSaut) parent.appendChild(el('br'));
+        var noeud = el(balise, classe, ligne);
+        if (id) noeud.id = id;
+        parent.appendChild(noeud);
+    }
+
     function formaterErreursValidation(erreurs) {
         var lignes = erreurs.map(function (e) {
             return '[' + e.code + '] ' + e.message + (e.champ ? ' (' + e.champ + ')' : '');
@@ -596,6 +613,9 @@
             });
             carte.appendChild(el('p', null, 'Contenu : ' + morceaux.join(', ')
                 + '. Exporté le ' + formaterDate(manifest.dateExport) + '.'));
+
+            // #840 — de quelle nature de contexte vient le fichier (rien pour un fichier qui ne le dit pas).
+            ajouterProvenance(carte, preview.natureContexte, 'p', null, 'partage-previz-provenance');
 
             // #643 — de quel trimestre de l'émettrice viennent les cartouches.
             if (preview.trimestreCartouches) {
@@ -843,6 +863,8 @@
             tdItem.appendChild(el('br'));
             var petitType = el('small', 'text-muted', libelles ? libelles[0] : entree.itemPrincipal.type);
             tdItem.appendChild(petitType);
+            // #840 : la nature du contexte d'origine, sous le type (rien pour un package qui ne la porte pas).
+            ajouterProvenance(tdItem, entree.natureContexte, 'small', 'text-muted partage-provenance', null, true);
             tr.appendChild(tdItem);
 
             tr.appendChild(el('td', null, entree.auteur.nom));
