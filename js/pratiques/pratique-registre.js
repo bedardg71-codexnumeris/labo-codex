@@ -355,12 +355,6 @@ function genererBadgeFamilleDeduiteHTML(famille, survolSansMotif) {
  */
 const pratiquesEnregistrees = new Map();
 
-/**
- * Cache de la pratique active
- * Permet d'éviter des lectures répétées de localStorage
- */
-let pratiqueCacheActive = null;
-let pratiqueCacheId = null;
 
 // ============================================================================
 // ENREGISTREMENT DE PRATIQUES
@@ -420,11 +414,6 @@ function enregistrerPratique(id, instance) {
     // Enregistrer la pratique
     pratiquesEnregistrees.set(id, instance);
 
-    // Invalider le cache si c'est la pratique active
-    if (pratiqueCacheId === id) {
-        pratiqueCacheActive = null;
-        pratiqueCacheId = null;
-    }
 }
 
 // ============================================================================
@@ -483,6 +472,32 @@ function _calculNotePorte(pratiqueData) {
     // Un type changé depuis la copie : la méthode de l'instantané est celle de l'ANCIEN type, elle ne se lit plus.
     if (ecrit && instantane.type && normaliserIdPratique(ecrit) !== normaliserIdPratique(instantane.type)) return undefined;
     return instantane.calcul_note;
+}
+
+/**
+ * #465 (24 déc. 2026, résiduel #326) — LA FORME ANCIENNE SE RELIT COMME LE MOTEUR LA LIT.
+ * Une pratique de forme ancienne ne porte que `.config` (copies d'avant le 21 juin 2026, anciens imports) : ni `type`
+ * ni `configuration` à la racine. Le moteur la résout (#712 : `configuration` se lit `.configuration`, sinon `.config`),
+ * mais l'assistant ne relisait que la racine et l'ouvrait vide. Cette vue rend la même pratique avec `type`,
+ * `calcul_note` et `configuration` à la racine, tirés de `.config` : les champs mêmes que le moteur y lit, sans
+ * l'enveloppe ni l'échelle intégrée. Une pratique qui porte déjà `configuration` est rendue TELLE QUELLE (la même
+ * référence). LECTURE SEULE : l'entrée reçue n'est pas modifiée, rien n'est écrit en base. Pure.
+ * @param {Object|null} pratiqueData - une entrée de `pratiquesConfigurables`
+ * @returns {Object|null}
+ */
+const CHAMPS_HORS_CONFIGURATION = ['id', 'nom', 'description', 'auteur', 'etablissement', 'discipline', 'version', 'date_creation',
+    'calcul_note', 'echelle', 'configuration'];
+function formeCanoniqueDeLaPratique(pratiqueData) {
+    const p = pratiqueData;
+    if (!p || !p.config || typeof p.config !== 'object' || p.configuration) return p;
+    const configuration = {};
+    Object.keys(p.config).forEach((champ) => {
+        if (!CHAMPS_HORS_CONFIGURATION.includes(champ)) configuration[champ] = JSON.parse(JSON.stringify(p.config[champ]));
+    });
+    const vue = Object.assign({}, p, { configuration });
+    if (!vue.type && p.config.type) vue.type = p.config.type;
+    if (!vue.calcul_note && p.config.calcul_note) vue.calcul_note = JSON.parse(JSON.stringify(p.config.calcul_note));
+    return vue;
 }
 
 /** La méthode que sa famille donne à une pratique (le type écrit, `_typeEcrit`), ou null. */
@@ -827,31 +842,15 @@ function resoudrePratiqueActive() {
  * }
  */
 function obtenirPratiqueActive() {
-    // Utiliser le cache si disponible
-    const idActif = obtenirIdPratiqueActive();
-
-    if (pratiqueCacheId === idActif && pratiqueCacheActive) {
-        return pratiqueCacheActive;
-    }
-
-    // Cache invalide, recharger
-    if (!idActif) {
+    // #465 (24 déc. 2026) : PLUS DE CACHE. Il ne comparait que l'identifiant : après un enregistrement qui ne
+    // l'invalidait pas (l'assistant), ou dans un autre trimestre qui porte une pratique du même identifiant, la saisie
+    // du jugement (son seul lecteur, `denotation-saisie-ui.js`) recevait la pratique d'avant, avec ses anciennes cibles.
+    // Les calculs, eux, résolvent déjà à chaque lecture (`resoudrePratiqueActive`). Une résolution, pas d'état à tenir.
+    if (!obtenirIdPratiqueActive()) {
         // Fraîche installation — pas de pratique active encore. Silent.
         return null;
     }
-
-    // Lot N1a : l'instance que rend LA résolution. Avant, une troisième recherche, par id brut
-    // dans la bibliothèque et par id normalisé au registre.
-    const instance = resoudrePratiqueActive().pratique;
-    if (!instance) {
-        return null;
-    }
-
-    // Mettre en cache
-    pratiqueCacheId = idActif;
-    pratiqueCacheActive = instance;
-
-    return instance;
+    return resoudrePratiqueActive().pratique || null;
 }
 
 // ============================================================================
@@ -965,8 +964,8 @@ function obtenirPratiqueParId(id) {
  * invaliderCachePratique();
  */
 function invaliderCachePratique() {
-    pratiqueCacheActive = null;
-    pratiqueCacheId = null;
+    // #465 (24 déc. 2026) : il n'y a plus de cache à vider (`obtenirPratiqueActive` résout à chaque lecture).
+    // La fonction reste pour ses appelants (fiche, écran simple, gestionnaire) : l'appeler ne coûte rien.
 }
 
 // ============================================================================
@@ -982,13 +981,6 @@ function invaliderCachePratique() {
 function desenregistrerPratique(id) {
     const existed = pratiquesEnregistrees.delete(id);
 
-    if (existed) {
-
-        // Invalider le cache si c'était la pratique active
-        if (pratiqueCacheId === id) {
-            invaliderCachePratique();
-        }
-    }
 
     return existed;
 }
@@ -2424,6 +2416,7 @@ window.initialiserRegistrePratiques = initialiserRegistrePratiques;
 // d'une pratique quelle que soit sa forme stockée (.config legacy OU .configuration
 // + racine du wizard) — la SSOT de résolution, pas une relecture à l'aveugle.
 window.construireConfigComplete = construireConfigComplete;
+window.formeCanoniqueDeLaPratique = formeCanoniqueDeLaPratique;   // #465 : l'assistant relit une forme ancienne
 window.methodeDeCalculDeLaPratique = methodeDeCalculDeLaPratique;   // #1149, lot 3b : la chaîne de la pratique
 window.METHODE_PAR_FAMILLE = METHODE_PAR_FAMILLE;
 
