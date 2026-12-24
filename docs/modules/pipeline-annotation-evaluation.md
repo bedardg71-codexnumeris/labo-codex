@@ -72,7 +72,7 @@ Rendu apercu a 1600px, rendu final en pleine resolution.
 ### Stockage a l'import
 
 - **Primaire** : File System Access API (Chrome/Edge Mac) ou IndexedDB (fallback)
-- **Compression** : Max 1400px, JPEG qualite 0.80
+- **Compression** : une photo gardee SEULE est plafonnee a 1400 px (JPEG qualite 0.80, `travauxImport.dimensionsPhotoSeule`) ; deux fichiers reunis en un PDF gardent la definition de « Rés. max. ». L'Apercu de Preparer annonce ce qui sera garde par la meme fonction (#1286, `tailleGardee` dans travaux-ui.js).
 - **Metadonnees** : `etudiantDA`, `productionId`, `nomFichier`, `typeMIME`, `dateImport`, `blobStatut: 'initial'`
 
 **Fichiers** : `travaux-import.js`, `travaux-ui.js` (lignes 116-247), `travaux-stockage.js`, `travaux-preparation.js`
