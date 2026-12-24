@@ -1681,6 +1681,11 @@
         if (!dossier || !window.uiDialogues) return;
         const refus = DS().motifsRefusDestruction(range, dossier.id, _calage());
         if (refus.length) { _direRefus({ motif: refus[0] }); rendre(); return; }
+        // Avant de détruire : l'offre d'un fichier anonymisé (décision de Grégoire, 23 déc. 2026). null : on arrête tout.
+        if (window.DossierAnonyme) {
+            const service = _service();
+            if (await window.DossierAnonyme.offrir(range, dossier, service && service.typeService === 'centre-aide' ? 'centre-aide' : 'services-adaptes') === null) return;
+        }
         const rang = range.dossiers.findIndex(x => x.id === dossier.id) + 1;
         const saisie = await window.uiDialogues.demanderSaisie({
             titre: M().detruireTitre(nomDuDossier(dossier, rang)),

@@ -1265,7 +1265,7 @@ function controler(session) {
     // Les phrases fixes du module (la méthode, les limites) ne sont pas des données : elles ne sont pas relues.
     var doc = session.document;
     var aRelire = {
-        format: doc.format, groupes: doc.groupes, bibliotheques: doc.bibliotheques,
+        format: doc.format, groupes: doc.groupes, bibliotheques: doc.bibliotheques, dossier_aide: doc.dossier_aide,
         metadata: Object.assign({}, doc.metadata, {
             anonymisation: { cles_ecartees: doc.metadata.anonymisation.cles_ecartees, champs_ecartes: doc.metadata.anonymisation.champs_ecartes }
         })
@@ -1317,11 +1317,165 @@ async function sceller(session) {
     return doc;
 }
 
+/* ===============================
+   LE FICHIER D'UN DOSSIER D'AIDE (23 déc. 2026)
+   ===============================
+   Décisions de Grégoire, 23 déc. 2026 (revue de la Loi 25, constat 2) : avant de DÉTRUIRE un dossier d'aide, offrir
+   d'en garder un fichier anonymisé, UN PAR DOSSIER, et y GARDER LES DATES RÉELLES (pour lire l'achalandage).
+   Mêmes règles que le codex data : liste blanche écrite à la main ci-dessous, identifiant et surnom au hasard, aucune
+   table de correspondance, textes examinés puis relus, sceau qui refuse un DA ou un nom resté.
+   Aucun identifiant du stock ne sort (`DOS_`, `EPI_`, `SEA_`, `INT_`, `INSC_`, `REL_`) : une trace nominative ailleurs
+   (une réserve, un vieux codex) ne se rapproche pas du fichier par eux. Les liens internes sont des RANGS.
+   Ne partent pas : nom, prénom, DA, nom du service, cours de l'élève, critères cochés, tampons, raisons d'annulation,
+   ce qui a été annulé ou retiré.
+*/
+var FORMAT_DOSSIER = 'dossier-aide-anonyme';
+var TYPES_SERVICE = ['services-adaptes', 'centre-aide'];
+
+function _liste(v) { return Array.isArray(v) ? v : []; }
+function _jour(v) { return (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null; }
+
+/** Pose `objet[champ]` : le texte nettoyé, inscrit à la relecture s'il porte un nom douteux. */
+function _poserTexte(objet, champ, texte, ctx, chemin) {
+    objet[champ] = (typeof texte === 'string' && texte !== '') ? _nettoyerChaine(texte, ctx, { chemin: chemin, dossier: null, da: ctx.daDuDossier }, objet, champ) : '';
+}
+
+function _episodeDuDossier(ep, rangEpisode, rangs, ctx) {
+    var chemin = 'episodes[' + rangEpisode + ']';
+    var sortie = { rang: rangEpisode + 1, debut: _jour(ep.debut), fin: _jour(ep.fin), trimestre: typeof ep.trimestreId === 'string' ? ep.trimestreId : null, interventions: [], seances: [] };
+    _liste(ep.interventions).forEach(function(i, n) {
+        if (!i) return;
+        var fiche = { rang: n + 1, debut: _jour(i.debut), fin: _jour(i.fin) };
+        _poserTexte(fiche, 'nom', i.nom, ctx, chemin + '.interventions.nom');
+        _poserTexte(fiche, 'besoin', i.besoin, ctx, chemin + '.interventions.besoin');
+        rangs.interventions[String(i.id)] = n + 1;
+        sortie.interventions.push(fiche);
+    });
+    _liste(ep.seances).forEach(function(se) {
+        if (!se || se.retrait) return;   // une séance retirée ne compte plus : elle ne part pas
+        var fiche = { rang: sortie.seances.length + 1, date: _jour(se.date), intervention: rangs.interventions[String(se.interventionId)] || null };
+        _poserTexte(fiche, 'description', se.description, ctx, chemin + '.seances.description');
+        rangs.seances[String(se.id)] = { episode: rangEpisode + 1, seance: fiche.rang };
+        sortie.seances.push(fiche);
+    });
+    rangs.episodes[String(ep.id)] = rangEpisode + 1;
+    return sortie;
+}
+
+/**
+ * Le fichier anonymisé d'UN dossier d'aide. MOTEUR SEUL : rien n'est lu au stockage, rien n'est écrit.
+ * @param {{dossier:Object, observations?:Array, releves?:Array, processus?:Array<{id, etiquette}>, typeService?:string}} entree
+ *   `observations` et `releves` : ceux du service ; seuls ceux du dossier sont pris.
+ * @param {{pseudonyme:string, personnes?:Array, profilEnseignant?:Object, enseignants?:Array, hasard?:Function}} options
+ * @returns session { document, rapport } : la même que `construire` (relecture, contrôle, sceau).
+ */
+function construireDossier(entree, options) {
+    options = options || {};
+    var d = entree && entree.dossier;
+    if (!d || !d.id) throw new Error('Aucun dossier à anonymiser');
+    var da = (d.da === undefined || d.da === null) ? '' : String(d.da).trim();
+    // Un dossier sans DA : un DA de travail, jamais écrit, pour que le nom reçoive quand même son surnom.
+    var daDeTravail = da !== '' ? da : '\u0000dossier';
+    var lecture = { meta: { trimestre: 'dossier' }, donnees: {
+        dossier_groupeEtudiants: [{ da: daDeTravail, prenom: d.prenom || '', nom: d.nom || '' }],
+        profilEnseignant: options.profilEnseignant, enseignants: options.enseignants
+    } };
+    var secret = _preparerSecret([lecture], options, options.hasard);
+    var rapport = {
+        clesParties: [], clesEcartees: [], champsEcartes: [], passages: [],
+        comptes: { eleves: 1, groupes: 0, dasRemplaces: 0, fichesSansEleve: 0, masques: { courriel: 0, lien: 0, numero: 0 } }
+    };
+    var ctx = { secret: secret, rapport: rapport, textes: [], pseudonyme: _validerPseudonyme(options.pseudonyme, secret), daDuDossier: daDeTravail };
+    var eleve = secret.parDA[daDeTravail];
+    var rangs = { episodes: {}, interventions: {}, seances: {} };
+    var processus = {};
+    _liste(entree.processus).forEach(function(p) { if (p && p.id) processus[String(p.id)] = String(p.etiquette || ''); });
+
+    var sortie = {
+        id: eleve.id, surnom: eleve.surnom,
+        type_service: TYPES_SERVICE.indexOf(entree.typeService) !== -1 ? entree.typeService : null,
+        date_ouverture: _jour(d.dateOuverture),
+        episodes: [], observations: [], releves: []
+    };
+    _liste(d.episodes).slice().sort(function(a, b) { return String(a && a.debut) < String(b && b.debut) ? -1 : 1; })
+        .forEach(function(ep, i) { if (ep) sortie.episodes.push(_episodeDuDossier(ep, i, rangs, ctx)); });
+
+    // Les observations du dossier : celles qu'une annulation vise ne partent pas, les annulations non plus.
+    var siennes = _liste(entree.observations).filter(function(o) { return o && String(o.dossierId) === String(d.id); });
+    var annulees = {};
+    siennes.forEach(function(o) { if (o.type === 'annulation' && o.inscriptionId) annulees[String(o.inscriptionId)] = true; });
+    siennes.forEach(function(o) {
+        if (o.type === 'annulation' || annulees[String(o.id)]) return;
+        var ou = o.seanceId ? rangs.seances[String(o.seanceId)] : null;
+        if (o.seanceId && !ou) return;   // posée dans une séance retirée : elle ne se lit plus au dossier
+        var fiche = {
+            date: _jour(o.date), episode: ou ? ou.episode : (rangs.episodes[String(o.episodeId)] || null), seance: ou ? ou.seance : null,
+            niveau: (typeof o.niveau === 'string' || typeof o.niveau === 'number') ? String(o.niveau) : null,
+            origine: o.origine === 'conversation' ? 'conversation' : 'observation'
+        };
+        _poserTexte(fiche, 'processus', processus[String(o.cibleId)] || '', ctx, 'observations.processus');
+        _poserTexte(fiche, 'remarque', o.noteBreve, ctx, 'observations.remarque');
+        sortie.observations.push(fiche);
+    });
+
+    _liste(entree.releves).forEach(function(r) {
+        if (!r || String(r.dossierId) !== String(d.id) || r.annulation) return;
+        var ou = r.seanceId ? rangs.seances[String(r.seanceId)] : null;
+        if (r.seanceId && !ou) return;
+        var fiche = {
+            date: _jour(r.date), episode: ou ? ou.episode : (rangs.episodes[String(r.episodeId)] || null), seance: ou ? ou.seance : null,
+            mots: Number.isFinite(r.mots) ? r.mots : null, comptes: []
+        };
+        _liste(r.comptes).forEach(function(c) {
+            if (!c) return;
+            var compte = { nombre: Number.isFinite(c.nombre) ? c.nombre : 0 };
+            _poserTexte(compte, 'code', String(c.code || ''), ctx, 'releves.comptes.code');
+            _poserTexte(compte, 'nom', String(c.nom || ''), ctx, 'releves.comptes.nom');
+            _poserTexte(compte, 'famille', String(c.famille || ''), ctx, 'releves.comptes.famille');
+            fiche.comptes.push(compte);
+        });
+        _poserTexte(fiche, 'remarque', r.remarque, ctx, 'releves.remarque');
+        sortie.releves.push(fiche);
+    });
+
+    var document = {
+        format: FORMAT_DOSSIER,
+        version: 1,
+        metadata: {
+            auteur: ctx.pseudonyme,
+            date_extraction: new Date().toISOString().split('T')[0],
+            anonymise: true,
+            anonymisation: {
+                version: VERSION_ANONYMISATION,
+                methode: 'Liste blanche de champs. Identifiant et surnom tirés au hasard, sans lien avec le DA ni le nom ; aucune table de correspondance. Noms connus remplacés dans les textes, puis relecture des passages douteux par une personne.',
+                limites: [
+                    'Ce fichier raconte le suivi d\'UNE personne : quelqu\'un qui la connaît peut la reconnaître à son parcours, même sans son nom.',
+                    'Les textes libres ont été relus par une personne : un nom que les listes ne connaissaient pas peut y rester.',
+                    'Les dates sont celles d\'origine.'
+                ],
+                ne_part_pas: [
+                    'nom, prénom et DA', 'nom du service et de l\'établissement', 'cours de l\'élève', 'critères cochés et tampons',
+                    'ce qui a été annulé ou retiré', 'identifiants du dossier dans l\'application', 'nom et courriel de l\'intervenant·e'
+                ],
+                cles_ecartees: [], champs_ecartes: []
+            },
+            application_version: (typeof window.VERSION_MAJEURE === 'string') ? window.VERSION_MAJEURE : 'inconnue'
+        },
+        dossier_aide: sortie
+    };
+    var session = { document: document, rapport: rapport };
+    Object.defineProperty(session, '_secret', { value: { secret: secret, textes: ctx.textes, pseudonyme: ctx.pseudonyme }, enumerable: false });
+    _dresserPassages(session);
+    return session;
+}
+
 window.CodexDataAnonyme = {
     VERSION_ANONYMISATION: VERSION_ANONYMISATION,
     MASQUES: MASQUES,
     MOTIFS: MOTIFS,
     construire: construire,
+    construireDossier: construireDossier,   // le fichier d'UN dossier d'aide (23 déc. 2026)
+    FORMAT_DOSSIER: FORMAT_DOSSIER,
     appliquerRelecture: appliquerRelecture,
     controler: controler,
     sceller: sceller,
