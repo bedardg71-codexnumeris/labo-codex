@@ -31,3 +31,13 @@ Contenu, sur `assemblage/1.291.0-2026-12-24` (sommet : le sha donné au lancemen
 Mise en ligne : OUI, si le verdict est vert. Grégoire, 24 déc. 2026, 6 h 56 (Toronto) : « J’approuve d’avance les mises en ligne jusqu’à 1.299 quand safari est vert ». Un rouge inexpliqué arrête tout.
 
 Mots M1 à M20 validés par Grégoire le 23 déc., 21 h 50 ; les quatre points du rapport du lot, le 24 déc., 6 h 45. Nouvelles validées par Grégoire le 24 déc., 15 h 05 (carte).
+
+## Reprise après le premier verdict (24 déc. 2026)
+
+Premier verdict (de5f1daad) : rouge, un seul rouge neuf, `parcours-4-recevoir-et-rendre` ligne 345 (voie sans fichier).
+
+Cause, mesurée dans le nuage (WebKit Linux) : l'étape 1 sur 4 s'ouvre sur la Liste, que la garde `tenu` comptait pour un « état non rempli » ; trois passages lui suffisaient ensuite. Or l'écran de l'évaluation montre environ 200 ms les niveaux de l'évaluation précédente, verrouillée : les étapes 1 et 2 se faisaient seules. Même défaut sur `main` (deux passages sur trois comptés, deux fois sur deux) : une course serrée, que le minutage fait pencher. Aucune note en cause.
+
+Correctif (`js/parcours-recevoir.js`, `tenu`) : hors de l'écran de l'évaluation, la garde ne compte rien ; deux passages à moins de 60 ms (une rafale de défilements) n'en font qu'un. Essais unitaires avec break-test (`sentinelle-1299-garde-etape-6-recevoir`). Bancs `parcours-4` et `nous-faisons-recevoir`, voie sans fichier : ils attendent l'évaluation de l'étudiant·e touché avant de choisir un niveau.
+
+Ordre au Mac : `parcours-4` ligne 345 cinq fois sans second essai, puis `parcours-*`, `nous-faisons-*`, `je-regarde-*`, puis le verdict complet, neuf, sur le nouveau sommet. Un rouge neuf aux premiers bancs : arrêt et rapport avant le verdict complet.

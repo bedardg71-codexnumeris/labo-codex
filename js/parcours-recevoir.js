@@ -224,14 +224,24 @@
      * Vrai quand `condition` l'est trois passages de suite de la sonde (environ 360 ms), après un état non rempli (#1299, ci-dessous). Au passage en mode Évaluer,
      * l'écran et l'évaluation gardent un instant les niveaux de la copie précédente (mesuré sous Chromium : l'étape 6
      * avançait sans aucun niveau choisi) ; ils tiennent parfois plus de trois passages (#1299).
+     * `condition` rend `null` tant que l'écran de l'évaluation n'est pas là : ce n'est pas « un état non rempli », et tout
+     * repart de zéro. Mesuré le 24 déc. 2026 (WebKit, voie sans fichier) : la Liste comptait pour un état non rempli, et
+     * les niveaux de l'évaluation précédente, à l'écran environ 200 ms, faisaient les étapes 1 et 2.
+     * La sonde passe aussi à chaque défilement : un passage à moins de PASSAGE_MS du précédent ne compte pas.
      */
-    function tenu(condition) {
+    function tenu(condition, horloge) {
+        var maintenant = horloge || function () { return performance.now(); };   // une durée : l'heure de l'appareil peut changer
         var suite = 0;
         var vuFaux = false;
+        var dernier = 0;
         var garde = function () {
             var ok = condition();
-            if (!ok) vuFaux = true;
-            suite = ok ? suite + 1 : 0;
+            if (ok === null) { suite = 0; vuFaux = false; return false; }
+            if (!ok) { vuFaux = true; suite = 0; return false; }
+            var t = maintenant();
+            if (suite > 0 && t - dernier < PASSAGE_MS) return false;
+            dernier = t;
+            suite++;
             // #1299 : les niveaux de la copie précédente tiennent parfois plus de trois passages (mesuré sous Chromium :
             // « S, S, S, S » environ 800 ms, puis les menus se vident). Trois passages suffisent donc seulement après
             // un état non rempli vu depuis l'entrée dans l'étape (les niveaux sont choisis ici) ; sinon, l'évaluation
@@ -244,6 +254,7 @@
         return garde;
     }
     var PASSAGES_SANS_VIDE = 12;
+    var PASSAGE_MS = 60;   // la moitié du pas de la sonde (SONDE_MS, parcours-moteur.js)
 
     function critereAAttribuer() {
         return champsDesCriteres().find(function (c) { return vis(c) && String(c.value || '').trim() === ''; }) || null;
@@ -647,7 +658,7 @@
     }
 
     var critereTenu = tenu(chaqueCritereAttribue);
-    var critereTenuSansFichier = tenu(function () { return ecranEvaluationVisible() && chaqueCritereAttribue(); });
+    var critereTenuSansFichier = tenu(function () { return ecranEvaluationVisible() ? chaqueCritereAttribue() : null; });
 
     // Les deux voies disent la même chose de la grille, de l'échelle et de la cartouche ; avec une production
     // ouverte, elles sont dans le menu « Paramètres » de la deuxième barre (1.276, lot C : la palette « Paramètres »

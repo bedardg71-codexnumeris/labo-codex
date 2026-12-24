@@ -4,7 +4,7 @@ import { releverLaBulle } from './harness/releve-bulle.js';
 releverLaBulle(test);
 import { ouvrirPanneau, attendreEtape, contourSur, bulleNeCouvrePas, capture, bulle, ouvrirEspaceVide, mettreLaClasseEnPlace } from './harness/classe-de-banc.js';
 import { flecheVers, rienNeRetientLeToucher } from './harness/fleches-de-banc.js';
-import { leTroisiemeParcoursFait, dossierDesCaptures } from './harness/nous-faisons-evaluer-de-banc.js';
+import { leTroisiemeParcoursFait, dossierDesCaptures, attendreEvaluationNeuve } from './harness/nous-faisons-evaluer-de-banc.js';
 import { attendreApplication } from './harness/attendre-application.js';
 
 // =======================================================================
@@ -362,6 +362,9 @@ test('« Recevoir les productions, rendre tes rétroactions », la voie sans fic
     await expect(page.locator('#selectCartoucheEval')).toHaveValue(c.cartoucheId);
     // 20 nov. 2026 (consigne du 20 nov., D) : deux critères, aux niveaux de l'Échelle de départ (avant : quatre, « P »).
     await expect.poll(() => page.locator('#listeCriteresGrille1 select[id^="eval_"]').count()).toBe(2);
+    // 24 déc. 2026 (1.291.0, Safari) : l'écran montre un instant (environ 200 ms) l'évaluation précédente. Choisi alors, un
+    // niveau irait à elle, puis les menus se videraient : attendre l'évaluation de l'étudiant·e touché, ses menus vides.
+    await attendreEvaluationNeuve(page, '2390002');
     for (const id of await page.evaluate(() => [...document.querySelectorAll('#listeCriteresGrille1 select[id^="eval_"]')].map((x) => x.id))) {
         await page.selectOption('#' + id, 'D');
     }

@@ -14,7 +14,7 @@
 // Les textes du 8 nov. (et leurs corrections du 9 nov.) sont remplacés.
 // Break-test (19 nov.) : voir le rapport du lot (plans de travail/RAPPORT-2026-11-19-nous-faisons-recevoir.md).
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { suiteEcrite, sectionDeLaConsigne } from './_helpers/fin-des-parcours-2026-11-20.js';
 import { readFileSync } from 'node:fs';
 import { retoucherLotC } from './_helpers/textes-2026-12-15-deux-barres.js';
@@ -292,7 +292,12 @@ describe('« Recevoir les productions, rendre tes rétroactions » : la garde de
 
     // #1299 (10 déc. 2026) : l'évaluation est complète dès l'entrée (aucun état non rempli vu) ; la garde attend donc
     // douze passages, et non plus trois (sentinelle-1299-garde-etape-6-recevoir.test.js). Le compte repart de zéro.
-    const douze = (etape6) => Array.from({ length: 12 }, () => etape6.atteint());
+    // 24 déc. 2026 : la garde compte des passages espacés (PASSAGE_MS) ; l'horloge avance donc du pas de la sonde.
+    const douze = (etape6) => {
+        let t = performance.now();
+        const horloge = vi.spyOn(performance, 'now').mockImplementation(() => (t += 120));
+        try { return Array.from({ length: 12 }, () => etape6.atteint()); } finally { horloge.mockRestore(); }
+    };
     const ATTENDU = [...Array(11).fill(false), true];
     it.each(['fichiers', 'sans-fichier'])('voie %s : douze sondes à la première entrée, douze de nouveau à la suivante', async (voieChoisie) => {
         const etape6 = sonde(voieChoisie);

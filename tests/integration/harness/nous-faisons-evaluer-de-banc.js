@@ -628,3 +628,11 @@ export async function leTroisiemeParcoursFait(page, { cap = 'p3', largeur = 1180
     await expect(page.locator('#panneau-assistance')).toHaveCount(0);
     expect(await page.evaluate(() => Assistance.etatDe('evaluer').etat)).toBe('fait');
 }
+
+/** L'évaluation ouverte est celle de cet·te étudiant·e et aucun de ses critères n'a encore de niveau (voie sans fichier). */
+export async function attendreEvaluationNeuve(page, da) {
+    await expect.poll(() => page.evaluate(() => [
+        document.getElementById('selectEtudiantEval').value,
+        [...document.querySelectorAll('#listeCriteresGrille1 select[id^="eval_"]')].every((x) => x.value === '')
+    ]), { timeout: 15000 }).toEqual([da, true]);
+}
