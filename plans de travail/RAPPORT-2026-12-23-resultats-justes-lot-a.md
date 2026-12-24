@@ -7,6 +7,8 @@ Pull request en brouillon. Ni fusion, ni release, ni ligne aux Nouvelles.
 **Condition de fusion (#738)** : ce lot ne se fusionne pas avant que Grégoire ait lu, sur ses données d'automne, la
 liste des notes qui bougeraient (§ 2).
 
+**⮕ Condition LEVÉE par Grégoire le 23 déc. 2026 (20 h 43, Toronto)** : la lecture de la liste n'est plus requise avant la fusion. L'outil de mesure reste au dépôt, à qui veut voir les cas. Textes T1 à T5 et suppositions S1 à S6 validés le même soir (19 h 41).
+
 ## 1. Ce qui est fait
 
 | Fiche | Avant | Maintenant |
