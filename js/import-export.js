@@ -188,12 +188,14 @@ function rebrancherReferences(item, type, tables) {
     if (type === 'pratique') return rebrancherEchellePratique(item, table('echelles'));
     if (type === 'grille') {
         // « Apporter mon matériel », lot 1 (16 oct. 2026) : les descripteurs d'un critère
-        // désignent l'échelle pour laquelle ils ont été écrits. Seul le PARTAGE appelle cette
-        // règle pour une grille (partage-import, où l'échelle du paquet change toujours d'id).
-        // ⚠ L'import complet et sélectif et la réouverture d'archive ne l'appellent pas pour
-        // les grilles : ils traitent les grilles AVANT les échelles, et une échelle n'y change
-        // d'id que sur collision. Un descripteur qui perd son échelle ne s'affiche pas ; rien
-        // ne se corrompt (cadrage : aucune correspondance devinée entre niveaux).
+        // désignent l'échelle pour laquelle ils ont été écrits.
+        // #1096 (1.289) : les QUATRE chemins appellent cette règle pour une grille. Le partage
+        // (l'échelle du paquet change toujours d'id) ; l'import complet (échelles d'abord, la
+        // grille rebranchée APRÈS la comparaison de contenu #448) ; l'import sélectif (grilles
+        // d'abord : les seules grilles arrivées sont rebranchées une fois les échelles passées) ;
+        // la réouverture d'archive « en double » (une fois la table des échelles remplie).
+        // Une grille déjà en place n'est jamais touchée. Aucune correspondance n'est devinée
+        // entre niveaux : seul l'id de l'échelle suit.
         const echelles = table('echelles');
         let n = 0;
         (Array.isArray(item.criteres) ? item.criteres : []).forEach((c) => {
@@ -206,6 +208,39 @@ function rebrancherReferences(item, type, tables) {
         return n;
     }
     return 0;
+}
+
+/**
+ * #1096 (1.289) — import sélectif. Les ids DÉFINITIFS des éléments arrivés dans ce passage
+ * (`fusionnerParIdentite` renomme en place), hors de ceux qui étaient déjà là.
+ * @param {Array} arrivants - après la fusion
+ * @param {Array} existants - la collection d'avant la fusion
+ * @returns {string[]}
+ */
+function idsArrives(arrivants, existants) {
+    const dejaLa = new Set((Array.isArray(existants) ? existants : []).map(e => e && e.id));
+    return (Array.isArray(arrivants) ? arrivants : [])
+        .filter(a => a && a.id && !dejaLa.has(a.id)).map(a => a.id);
+}
+
+/**
+ * #1096 (1.289) — import sélectif : les grilles y passent AVANT les échelles. Une fois la
+ * table des échelles remplie, les descripteurs (`criteres[].descripteurs.echelleId`) des
+ * seules grilles arrivées dans ce passage suivent leur échelle. Les grilles qui étaient en
+ * place ne sont pas touchées ; rien n'est écrit si rien n'a bougé.
+ * @param {string[]} idsGrilles - ids définitifs des grilles arrivées (`idsArrives`)
+ * @param {{echelles?: Object}} tables - ancien id → id neuf
+ * @returns {number} nombre de références rebranchées
+ */
+function rebrancherGrillesArrivees(idsGrilles, tables) {
+    if (!idsGrilles.length || Object.keys((tables && tables.echelles) || {}).length === 0) return 0;
+    const grilles = db.getSync(cle('grillesTemplates'), []);
+    let n = 0;
+    (Array.isArray(grilles) ? grilles : []).forEach(g => {
+        if (g && idsGrilles.includes(g.id)) n += rebrancherReferences(g, 'grille', tables);
+    });
+    if (n > 0) db.setSync(cle('grillesTemplates'), grilles);
+    return n;
 }
 
 /**
@@ -3158,6 +3193,19 @@ async function executerImportConfigComplete() {
                     const sigB = signatureContenu(echelle, ['id']);
                     if (sigA !== null && sigA === sigB) return echelle;   // fusionnerParIdentite l'écartera
 
+                    // #1096 — SECOND PASSAGE du même fichier : cette échelle a déjà été reçue et
+                    // renommée. Elle est là, à l'identique, sous son id neuf : la renommer encore
+                    // fabriquerait une échelle jumelle à chaque passage, et tout ce qui la désigne
+                    // (grilles, cartouches, productions) paraîtrait différent de ce qui est en
+                    // place. Ce qui la désigne suit celle déjà là ; rien n'est ajouté. Contenu
+                    // STRICTEMENT identique seulement (prudence de #448).
+                    const dejaRecue = sigB !== null && echellesExistantes.find(e =>
+                        e && e.id && e.id !== echelle.id && signatureContenu(e, ['id']) === sigB);
+                    if (dejaRecue) {
+                        remapEchelles[echelle.id] = dejaRecue.id;
+                        return null;
+                    }
+
                     const ancienId = echelle.id;
                     const nouvelId = genererIdUnique('ECH_');
                     remapEchelles[ancienId] = nouvelId;
@@ -3166,11 +3214,23 @@ async function executerImportConfigComplete() {
                 return echelle;
             });
 
-            const fusionE = fusionnerParIdentite(echellesExistantes, echellesAImporter, 'échelles');
+            const fusionE = fusionnerParIdentite(echellesExistantes, echellesAImporter.filter(e => e !== null), 'échelles');
             db.setSync(cle('echellesTemplates'), fusionE.liste);
         }
 
         // 2. Importer les grilles avec détection de conflits
+        // #1096 : les descripteurs d'une grille reçue suivent l'échelle reçue avec elle quand
+        // celle-ci vient de changer d'id (étape 1). APRÈS la comparaison de contenu (#448) :
+        // rebranchée avant, une grille identique à celle en place paraîtrait différente et
+        // entrerait en jumelle. Celle en place n'est pas touchée. La grille du fichier n'est
+        // pas modifiée : ses critères rebranchés sont copiés.
+        const grilleRebranchee = (grille) => {
+            if (!grille || !Array.isArray(grille.criteres) || Object.keys(remapEchelles).length === 0) return grille;
+            const copie = { ...grille, criteres: grille.criteres.map(c =>
+                (c && c.descripteurs && typeof c.descripteurs === 'object')
+                    ? { ...c, descripteurs: { ...c.descripteurs } } : c) };
+            return rebrancherReferences(copie, 'grille', tables) > 0 ? copie : grille;
+        };
         if (contenu.grilles && contenu.grilles.length > 0) {
             const grillesAImporter = contenu.grilles.map(grille => {
                 const enPlace = grille && grille.id ? grillesParId.get(grille.id) : null;
@@ -3184,12 +3244,18 @@ async function executerImportConfigComplete() {
                     const sigB = signatureContenu(grille, ['id']);
                     if (sigA !== null && sigA === sigB) return grille;   // pas de remap : la grille EST celle-là
 
+                    // #1096 — second passage : la grille en place est celle-ci, déjà rebranchée
+                    // au premier. Comparée APRÈS rebranchement, elle est identique :
+                    // `fusionnerParIdentite` l'écartera, aucune jumelle.
+                    const rebranchee = grilleRebranchee(grille);
+                    if (rebranchee !== grille && sigA !== null && sigA === signatureContenu(rebranchee, ['id'])) return rebranchee;
+
                     const ancienId = grille.id;
                     const nouvelId = genererIdUnique('GRILLE_');
                     remapGrilles[ancienId] = nouvelId;
-                    return { ...grille, id: nouvelId };
+                    return { ...rebranchee, id: nouvelId };
                 }
-                return grille;
+                return grilleRebranchee(grille);
             });
 
             const fusionG = fusionnerParIdentite(grillesExistantes, grillesAImporter, 'grilles');
@@ -3433,6 +3499,7 @@ async function executerImportSelectif() {
         const remapCartouches = {};
         const tables = { grilles: remapGrilles, echelles: remapEchelles, cartouches: remapCartouches }; // #627
         const bilan = {};
+        const idsGrillesArrivees = [];   // #1096 : les seules grilles dont les descripteurs seront rebranchés
         const rebrancher = (id, table) =>
             (id && Object.prototype.hasOwnProperty.call(table, id)) ? table[id] : id;
 
@@ -3481,6 +3548,7 @@ async function executerImportSelectif() {
 
             if (grillesNouvelles.length > 0) {
                 db.setSync(cle('grillesTemplates'), fusionnerParIdentite(grillesExistantes, grillesNouvelles, 'grilles').liste);
+                idsGrillesArrivees.push(...idsArrives(grillesNouvelles, grillesExistantes)); // #1096
                 compteurs.ressources += grillesNouvelles.length;
                 bilan.grilles = `${grillesNouvelles.length} grille(s)`;
             }
@@ -3525,6 +3593,10 @@ async function executerImportSelectif() {
                 }
             }
         }
+
+        // #1096 (1.289) — les grilles passent avant les échelles : les descripteurs des seules
+        // grilles ARRIVÉES sont rebranchés ici, une fois la table des échelles remplie.
+        rebrancherGrillesArrivees(idsGrillesArrivees, tables);
 
         // #654 (26 sept. 2026) — les cartouches passent AVANT les productions : une
         // cartouche en conflit reçoit un id neuf dans `fusionnerParIdentite`, et la

@@ -283,7 +283,10 @@ const SETSYNC_ADMIS = {
     // ↻ Lot E1 (27 sept. 2026) : `wizardV2CreerGrilleDemo` n'écrit plus rien (D3) ; la grille
     // de base est écrite par `finaliserCreationPratique`, dans la file (`modifierEtAnnoncer`).
     'js/wizard-pratique-v2.js': [],
-    'js/import-export.js': ['executerImportConfigComplete', 'executerImportSelectif']
+    // #1096 (1.289, lot C) : `rebrancherGrillesArrivees`, appelée par `executerImportSelectif`
+    // seule et dans son même passage synchrone (les grilles y passent avant les échelles :
+    // leurs descripteurs suivent leur échelle une fois celle-ci passée). Même régime que les deux autres.
+    'js/import-export.js': ['executerImportConfigComplete', 'executerImportSelectif', 'rebrancherGrillesArrivees']
 };
 
 const PAR_LA_FILE = {
