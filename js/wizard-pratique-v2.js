@@ -1266,7 +1266,7 @@ const ETAPES_WIZARD = {
             {
                 id: 'infoGrille',
                 type: 'info',
-                texte: 'La grille peut également être configurée plus tard dans Conception → Grilles de critères.'
+                texte: 'La grille peut également être configurée plus tard dans Conception › Grilles de critères.'
             }
         ],
         suivant: () => 'copie-non-recevable',   // #1176
@@ -2361,7 +2361,7 @@ function genererSelectEchelle(champ) {
                 <label>${champ.label}</label>
                 <div class="wizard-v2-alerte">
                     Aucune échelle de performance n'a été créée.
-                    Tu pourras en créer une dans Conception → Échelles de performance.
+                    Tu pourras en créer une dans Conception › Échelles de performance.
                 </div>
             </div>
         `;
@@ -2410,7 +2410,7 @@ function genererReperesEchelle(champ) {
     const echelle = echelles.find(e => e && e.id === echelleId);
     if (!echelle) return '';
 
-    const renvoi = 'Conception → Échelles de performance';
+    const renvoi = 'Conception › Échelles de performance';
     if (typeof window.blocReperesEchelle !== 'function') {
         return genererInfo({ texte: `Les seuils de réussite et de maîtrise de cette échelle se posent dans ${renvoi}.` });
     }
@@ -2477,7 +2477,7 @@ function genererSelectGrille(champ) {
                 <div class="wizard-v2-info-block" style="flex-direction: column; align-items: stretch;">
                     <p style="margin: 0 0 10px 0;">Aucune grille de critères n'a été créée. Tu peux en générer une de base pour commencer.</p>
                     <button type="button" class="wizard-v2-btn-demo-grille" data-action="wizardV2CreerGrilleDemo">Créer une grille de base (4\u00a0critères)</button>
-                    <p class="wizard-v2-demo-grille-aide">Tu pourras la modifier plus tard dans Conception → Grilles de critères.</p>
+                    <p class="wizard-v2-demo-grille-aide">Tu pourras la modifier plus tard dans Conception › Grilles de critères.</p>
                 </div>
             </div>
         `;
@@ -2512,7 +2512,7 @@ function wizardV2CreerGrilleDemo() {
     const grilleDemo = {
         id: genererIdUnique('GRILLE_'),
         nom: 'Grille de base',
-        description: 'Grille générique créée par l\'assistant. Modifiable dans Conception → Grilles de critères.',
+        description: 'Grille générique créée par l\'assistant. Modifiable dans Conception › Grilles de critères.',
         criteres: [
             { id: 'c1', nom: 'Compréhension du sujet', description: 'Démontrer une compréhension juste du sujet traité.', ponderation: 25 },
             { id: 'c2', nom: 'Qualité de la démarche', description: 'Appliquer une démarche méthodique et rigoureuse.', ponderation: 25 },
@@ -2773,7 +2773,7 @@ function genererSectionMateriel(r) {
         // (écarté : les collecter ici, ce serait un second écrivain). Le récapitulatif dit où
         // les régler. En réédition d'une pratique qui porte déjà les deux, la ligne se tait.
         if (r.typePratique === 'specifications' && !_specificationPorteTypesEtForfaits()) {
-            html += '<p><strong>Types de productions et ensembles :</strong> à régler après la création, dans Conception → Pratiques de notation (clique sur la pratique). Tant qu\'ils manquent, aucune note ne peut être calculée.</p>';
+            html += '<p><strong>Types de productions et ensembles :</strong> à régler après la création, dans Conception › Pratiques de notation (clique sur la pratique). Tant qu\'ils manquent, aucune note ne peut être calculée.</p>';
         }
         html += '</div>';
     }

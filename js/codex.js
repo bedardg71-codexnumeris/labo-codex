@@ -975,7 +975,7 @@ async function chargerCodex(fichierZip) {
             window.TailleFichier.dire(prevol.disponible) + ' à l\'application. ' +
             'Libère environ ' + window.TailleFichier.dire(prevol.manque * 2) +
             ' sur l\'appareil, puis réessaie. ' +
-            'Sur un iPad : Réglages → Général → Stockage iPad.';
+            'Sur un iPad : Réglages › Général › Stockage iPad.';
         if (prevol.quotaFaible) {
             msgPrevol += ' Si tu navigues en privé, rouvre l\'application dans une fenêtre normale.';
         }

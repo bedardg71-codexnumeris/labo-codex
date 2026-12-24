@@ -2840,7 +2840,7 @@ function gererChangementTypeProduction() {
         // Note explicative pour la pondération (champ reste actif)
         if (notePonderation) {
             notePonderation.classList.remove('u-hide');
-            notePonderation.innerHTML = 'Les règles de calcul du portfolio se configurent dans <strong>Construction de la note → Pratique de notation</strong>.';
+            notePonderation.innerHTML = 'Les règles de calcul du portfolio se configurent dans <strong>Conception › Pratiques</strong>.';
         }
 
         // Griser la grille de critères + note

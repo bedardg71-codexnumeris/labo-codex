@@ -221,7 +221,7 @@ const TOOLTIPS = {
     'depist-seuils-restaurer':
         'Réinitialise les seuils d\'interprétation à leurs valeurs par défaut.',
     'depist-seuils-visuels':
-        'Lignes pointillées et étiquettes des niveaux de ton échelle (ex. : Incomplet, Développement, Maîtrise, Étendu) sur le graphique par critère du profil individuel et sur les trajectoires du Groupe, en mode Habiletés. Les indices A-C-P (profil et groupe) et la note finale n\'en portent pas : un pourcentage agrégé ne se situe pas dans une échelle de performance.',
+        'Lignes pointillées et étiquettes des niveaux de ton échelle (ex. : Incomplet, Développement, Maîtrise, Étendu) sur le graphique par critère du profil individuel et sur les trajectoires du Suivi du groupe, en mode Habiletés. Les indices A-C-P (profil et groupe) et la note finale n\'en portent pas : un pourcentage agrégé ne se situe pas dans une échelle de performance.',
 
     // --- Données ---
 
@@ -473,7 +473,7 @@ const TOOLTIPS = {
     'travaux-pipeline-optimisation':
         'Traitements appliqués aux images : balance des blancs si sa case est cochée, uniformisation DPI selon le sélecteur, compression JPEG. Les fichiers d\'un·e même étudiant·e pour une même production sont regroupés (multi-pages). Les PDF sont importés tels quels.',
     'travaux-fsapi-config':
-        'Stocke les fichiers importés directement sur le disque au lieu de la base du navigateur, ce qui lève ses limites de taille. Disponible seulement dans les navigateurs qui le permettent — ni Safari, ni Firefox, ni aucun navigateur de tablette. Par défaut, l\'accès au dossier est redemandé à chaque démarrage : c\'est un choix de sécurité, qu\'on peut lever dans Réglages > Préférences > Sécurité. Choisis un dossier local et stable, hors d\'un dossier synchronisé (iCloud, OneDrive) : un fichier évincé vers le nuage n\'est plus lisible.',
+        'Stocke les fichiers importés directement sur le disque au lieu de la base du navigateur, ce qui lève ses limites de taille. Disponible seulement dans les navigateurs qui le permettent — ni Safari, ni Firefox, ni aucun navigateur de tablette. Par défaut, l\'accès au dossier est redemandé à chaque démarrage : c\'est un choix de sécurité, qu\'on peut lever dans Réglages › Préférences › Sécurité. Choisis un dossier local et stable, hors d\'un dossier synchronisé (iCloud, OneDrive) : un fichier évincé vers le nuage n\'est plus lisible.',
 
     // --- Actions sur les travaux ---
 
@@ -649,7 +649,7 @@ const TOOLTIPS = {
     'profil-historique':
         'Interventions RàI documentées pour cet·te étudiant·e. Crée une nouvelle intervention depuis le profil.',
     'profil-travaux':
-        'Travaux soumis par l\'étudiant·e. Les fichiers sont importés depuis Travaux > Import.',
+        'Travaux soumis par l\'étudiant·e. Les fichiers sont importés depuis Évaluation › Préparer.',
     'profil-rapport':
         'Rapport textuel configurable. Coche les sections à inclure et copie dans le presse-papier. Le rapport est généré à la demande avec les données actuelles. Son texte ne s\'enregistre nulle part : si tu le modifies, copie-le avant de quitter l\'écran. Tes notes, dans le champ du dessous, s\'enregistrent.',
     'profil-rapport-sections':

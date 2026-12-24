@@ -5012,7 +5012,7 @@ const TEXTES_DESCRIPTEURS = {
     echelleSeule: (nom) => `Niveaux de l’échelle « ${nom} ».`,
     facultatif: 'Facultatif',
     caseAria: (nom) => `Ce qui est attendu au niveau ${nom}`,
-    aucuneEchelle: 'Aucune échelle dans ce trimestre : crée-en une dans Conception → Échelles de performance pour décrire ses niveaux.',
+    aucuneEchelle: 'Aucune échelle dans ce trimestre : crée-en une dans Conception › Échelles de performance pour décrire ses niveaux.',
     introuvable: 'Échelle introuvable',
     horsTitre: 'Textes gardés d’une autre échelle',
     hors: (nom) => `Leur niveau n’existe pas dans l’échelle « ${nom} ». Ils restent gardés et reprennent leur place si tu reviens à leur échelle ; vide une case pour retirer son texte.`,
