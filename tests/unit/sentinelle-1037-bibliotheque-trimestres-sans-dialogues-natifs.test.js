@@ -70,6 +70,7 @@ function banc({ repondre = true, archiver, desarchiver, modaleOuverte = true, is
     new Function('window', readFileSync(path.join(racine, 'js', 'cloture-trimestre.js'), 'utf8'))(cloture);
     win.ClotureTrimestre = {
         MOTS: cloture.ClotureTrimestre.MOTS,
+        tracesGardees: () => [],
         ouvrir: async (id) => { journal.appels.push(['fenetre-de-cloture', id]); return issueCloture; }
     };
     return { win, journal };

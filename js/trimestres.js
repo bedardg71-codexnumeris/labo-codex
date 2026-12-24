@@ -266,6 +266,11 @@
         // du ministère ne change pas d'un trimestre à l'autre : global, jamais préfixé ; survit à supprimerTrimestre.
         // Seul écrivain : js/materiel-devis.js (au geste d'acceptation). Aucune fiche de cours n'en dépend.
         'devisMinisteriels',
+        // « Clore définitivement » (24 déc. 2026) : la trace SANS NOM des trimestres détruits (id, nom du trimestre,
+        // dates, nombre d'élèves, nom du fichier anonymisé). Le trimestre n'existe plus : la trace ne peut vivre que
+        // hors de lui. Son nom ne contient l'id d'aucun trimestre : `supprimerTrimestre` ne l'atteint pas.
+        // Seul écrivain : js/cloture-trimestre.js.
+        'trimestresClosDefinitivement',
         // Orthopédagogie, lot 1 (2 déc. 2026, décision de Grégoire) : le magasin d'un service vit HORS trimestre. Un dossier
         // par élève, ouvert en permanence, qui traverse les années : global, jamais préfixé ; survit à supprimerTrimestre.
         // Seul écrivain : js/orthopedagogie/dossiers-service.js. Schéma : docs/orthopedagogie/SCHEMA-dossiers-service.md.

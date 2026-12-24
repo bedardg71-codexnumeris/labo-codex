@@ -120,6 +120,41 @@ async function confirmerArchivage(id) {
 }
 
 /**
+ * « Clore définitivement… » (menu ⋮ d'un trimestre clos, et rappel de l'accueil) : la fenêtre de
+ * `js/cloture-trimestre.js` en mode définitif. Le trimestre est détruit dans Luciole ; une trace sans nom reste.
+ */
+async function confirmerClotureDefinitive(id) {
+    const trimestres = typeof obtenirTrimestres === 'function' ? obtenirTrimestres() : [];
+    const trimestre = trimestres.find(t => t.id === id);
+    if (!trimestre) {
+        notifications.erreur('Trimestre non trouvé');
+        return;
+    }
+    const issue = await window.ClotureTrimestre.ouvrir(id, { definitif: true });
+    if (issue && issue.erreur) {
+        notifications.warning(issue.erreur);
+        return;
+    }
+    if (!issue || !issue.clos) return;
+    const mots = window.ClotureTrimestre.MOTS.definitif;
+    const f = issue.fichiers || { echecs: 0, nonVerifie: false };
+    if (f.echecs > 0 || f.nonVerifie) {
+        notifications.warning(mots.fait(trimestre.nom), mots.fichiersRestes);
+    } else {
+        notifications.succes(mots.fait(trimestre.nom), mots.faitSuite);
+    }
+    rafraichirBibliothequeTrimestres();
+    if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
+}
+
+/** La trace des trimestres clos définitivement, dite sous le titre de la bibliothèque (rien si aucun). */
+function phraseDesClosDefinitivement() {
+    const traces = window.ClotureTrimestre ? window.ClotureTrimestre.tracesGardees() : [];
+    if (traces.length === 0) return '';
+    return ' ' + window.ClotureTrimestre.MOTS.definitif.traces(traces.map(t => t.nom));
+}
+
+/**
  * Confirme et rouvre un trimestre clos (« Rouvrir », bouton de la carte close).
  *
  * 14 oct. 2026 : le bouton menait à `desarchiverTrimestre` sans passer par ici — il rouvrait sans
@@ -223,9 +258,14 @@ function ouvrirBibliothequeTrimestreV2() {
             if (window.ReserveRenvoyer && !estActif) {
                 menu.push({ label: ReserveRenvoyer.MOTS.menu, action: ReserveRenvoyer.ACTION, param: t.id, title: ReserveRenvoyer.MOTS.menuTitre });
             }
-            // #361 : suppression définitive (jamais sur le trimestre actif)
-            if (menu.length) menu.push({ separateur: true });
-            menu.push({ label: 'Supprimer…', action: 'confirmerSuppressionTrimestre', param: t.id, classe: 'btn-supprimer', title: 'Effacer définitivement ce trimestre et toutes ses données' });
+            // 24 déc. 2026 : un trimestre CLOS ne se « supprime » plus, il se clôt définitivement. « Supprimer… »
+            // écrit d'abord un codex à part, nominatif (#1007) : il garderait ce que ce geste détruit. « Supprimer… »
+            // reste offert aux trimestres ouverts (un trimestre créé par erreur).
+            if (window.ClotureTrimestre && !estActif) {
+                if (menu.length) menu.push({ separateur: true });
+                const motsDef = window.ClotureTrimestre.MOTS.definitif;
+                menu.push({ label: motsDef.menu, action: 'confirmerClotureDefinitive', param: t.id, classe: 'btn-supprimer', title: motsDef.menuTitre });
+            }
         } else if (!estActif) {
             passage = { label: 'Activer', action: 'changerTrimestreActifV2', param: t.id, title: 'Définir comme trimestre actif' };
             menu.push({ label: 'Clore', action: 'confirmerArchivage', param: t.id, title: 'Conserver en lecture seule' });
@@ -251,7 +291,7 @@ function ouvrirBibliothequeTrimestreV2() {
     BibliothequeUI.creerFenetreListe({
         modalId: 'modalBibliothequeTrimestres',
         titre: 'Bibliothèque des trimestres',
-        phrase: 'Active, clos ou rouvre tes trimestres.',
+        phrase: 'Active, clos ou rouvre tes trimestres.' + phraseDesClosDefinitivement(),
         liste: { vide: 'Aucun trimestre ouvert.', rangees: trimestresOuverts.map(t => rangeeTrim(t, false)) },
         repli: { titre: 'Clos', rangees: trimestresClos.map(t => rangeeTrim(t, true)) }
     });
@@ -508,6 +548,7 @@ function changerTrimestreActifV2(valeur) {
 window.trierTrimestresChronologique = trierTrimestresChronologique;
 window.populerDropdownTrimestreV2 = populerDropdownTrimestreV2;
 window.confirmerArchivage = confirmerArchivage;
+window.confirmerClotureDefinitive = confirmerClotureDefinitive;
 window.confirmerDesarchivage = confirmerDesarchivage;
 window.afficherFormulaireTrimestreActif = afficherFormulaireTrimestreActif;
 window.ouvrirBibliothequeTrimestreV2 = ouvrirBibliothequeTrimestreV2;

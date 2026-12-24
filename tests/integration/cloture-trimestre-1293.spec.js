@@ -97,13 +97,14 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
     test('⭐ garder le fichier, effacer, clore : le fichier vient du trimestre clos, l\'actif n\'est pas touché', async ({ page }) => {
         const fenetre = await ouvrirSurDeuxTrimestres(page);
         const clore = fenetre.locator('[data-cloture="clore"]');
-        const caseEffacer = fenetre.locator('[data-cloture="effacer"]');
 
-        // À l'ouverture : rien n'est décidé. « Clore » et la case attendent l'étape 1 ; la case est cochée d'avance.
+        // À l'ouverture : rien n'est décidé, « Clore » attend l'étape 1. 24 déc. 2026 : plus de case à l'étape 2,
+        // l'effacement est d'office et l'étape le dit.
         await expect(fenetre.locator('#cloture-titre')).toHaveText('Clore le trimestre « Automne 2031 »');
         await expect(clore).toBeDisabled();
-        await expect(caseEffacer).toBeDisabled();
-        await expect(caseEffacer).toBeChecked();
+        await expect(fenetre.locator('input[type="checkbox"]')).toHaveCount(0);
+        await expect(fenetre.locator('[data-cloture-note="efface-d-office"]')).toContainText('Clore efface ces deux renseignements');
+        await expect(fenetre.locator('[data-cloture-note="sans-fichier"]')).toBeHidden();
         await expect(fenetre.locator('#cloture-pseudonyme')).toBeFocused();
 
         // Sans pseudonyme : refusé, en mots.
@@ -145,7 +146,6 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         await dialogue.locator('button', { hasText: 'Il y est' }).click();
         await expect(fenetre.locator('.cloture-etat')).toContainText('Fichier enregistré : codex-data-anonyme-a2031-');
         await expect(clore).toBeEnabled();
-        await expect(caseEffacer).toBeEnabled();
 
         // Rien n'est encore écrit dans le trimestre.
         let etat = await etatEnBase(page);
@@ -159,6 +159,9 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         expect(etat.archive).toBe(true);
         expect(etat.clos).toEqual(ELEVES_CLOS.map((f) => [f.da, '', '']));
         expect(etat.actif).toEqual(fiches(ELEVES_ACTIFS));   // l'actif garde ses services adaptés
+        // Le fichier enregistré est noté au registre : la clôture définitive le rappellera au lieu d'en refaire un.
+        const note = await page.evaluate((id) => db.getSync('trimestres', []).find((t) => t.id === id).codexDataAnonyme, CLOS);
+        expect(note.nom).toBe(fichier.suggestedFilename());
 
         // Le fichier, relu : trois élèves du trimestre clos, aucun DA, aucun nom, rien de l'actif.
         const json = fs.readFileSync(chemin, 'utf8');
@@ -214,7 +217,6 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         await page.locator('#overlay-ui-dialogue button', { hasText: 'Il n\'y est pas' }).click();
         await expect(fenetre.locator('.cloture-refus')).toHaveText('Le fichier n\'est pas compté comme enregistré. Tu peux l\'enregistrer de nouveau.');
         await expect(fenetre.locator('[data-cloture="clore"]')).toBeDisabled();
-        await expect(fenetre.locator('[data-cloture="effacer"]')).toBeDisabled();
         await page.keyboard.press('Escape');
         await expect(fenetre).toHaveCount(0);
         const etat = await etatEnBase(page);
@@ -223,32 +225,19 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         expect(etat.pseudonyme).toBe(null);
     });
 
-    test('refuser le fichier exprès, décocher la case : le trimestre est clos, les fiches gardent tout', async ({ page }) => {
+    test('⭐ refuser le fichier : la fenêtre dit que les deux renseignements ne seront gardés nulle part, puis les efface quand même', async ({ page }) => {
         const fenetre = await ouvrirSurDeuxTrimestres(page);
         await fenetre.locator('[data-cloture="refuser"]').click();
         await expect(fenetre.locator('.cloture-etat')).toHaveText('Aucun fichier gardé : c\'est ton choix.');
-        const caseEffacer = fenetre.locator('[data-cloture="effacer"]');
-        await expect(caseEffacer).toBeEnabled();
-        await expect(caseEffacer).toBeChecked();
-        await caseEffacer.uncheck();
+        await expect(fenetre.locator('[data-cloture-note="sans-fichier"]')).toHaveText('Tu ne gardes pas de fichier anonymisé : ces deux renseignements ne seront gardés nulle part.');
         await page.screenshot({ path: test.info().outputPath('cloture-sans-fichier.png'), fullPage: false });
-        await fenetre.locator('[data-cloture="clore"]').click();
-        await expect(fenetre).toHaveCount(0);
-        const etat = await etatEnBase(page);
-        expect(etat.archive).toBe(true);
-        expect(etat.clos).toEqual(fiches(ELEVES_CLOS));
-        // La bibliothèque redessinée range le trimestre parmi les clos.
-        await expect(page.locator('#modalBibliothequeTrimestres')).toContainText('Clos');
-    });
-
-    test('refuser le fichier, garder la case : seules les fiches du trimestre clos sont vidées', async ({ page }) => {
-        const fenetre = await ouvrirSurDeuxTrimestres(page);
-        await fenetre.locator('[data-cloture="refuser"]').click();
         await fenetre.locator('[data-cloture="clore"]').click();
         await expect(fenetre).toHaveCount(0);
         const etat = await etatEnBase(page);
         expect(etat.archive).toBe(true);
         expect(etat.clos).toEqual(ELEVES_CLOS.map((f) => [f.da, '', '']));
         expect(etat.actif).toEqual(fiches(ELEVES_ACTIFS));
+        // La bibliothèque redessinée range le trimestre parmi les clos.
+        await expect(page.locator('#modalBibliothequeTrimestres')).toContainText('Clos');
     });
 });

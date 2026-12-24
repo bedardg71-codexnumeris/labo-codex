@@ -198,7 +198,7 @@ describe('1.293 lot D — le fichier de la clôture vient du trimestre qu\'on cl
 });
 
 describe('1.293 lot D — effacer puis clore, sans rien laisser à moitié', () => {
-    it('⭐ avec la case : `sa` et `caf` vidés dans les fiches du trimestre clos SEULEMENT, puis le trimestre est clos', () => {
+    it('⭐ `sa` et `caf` vidés dans les fiches du trimestre clos SEULEMENT, puis le trimestre est clos', () => {
         const { C, db, archivages } = monter();
         const r = C.clore(CLOS, { effacer: true });
 
@@ -215,13 +215,28 @@ describe('1.293 lot D — effacer puis clore, sans rien laisser à moitié', () 
         expect(archivages[0].fiches.every((f) => f.sa === '' && f.caf === '')).toBe(true);
     });
 
-    it('sans la case : les fiches restent telles quelles, le trimestre est clos', () => {
+    it('⭐ 24 déc. — D\'OFFICE : sans aucune option, `sa` et `caf` sont vidés quand même (la case est retirée)', () => {
         const { C, db } = monter();
-        const r = C.clore(CLOS, { effacer: false });
+        const r = C.clore(CLOS);
         expect(r.success).toBe(true);
-        expect(r.effaces).toBe(0);
-        expect(db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
-        expect(db.ecritures).toEqual(['trimestres']);
+        expect(r.effaces).toBe(2);
+        expect(db.getSync(CLOS + '_groupeEtudiants').every((f) => f.sa === '' && f.caf === '')).toBe(true);
+        // `effacer: false`, l'ancienne façon de garder les deux renseignements, n'a plus aucun effet.
+        const autre = monter();
+        expect(autre.C.clore(CLOS, { effacer: false }).effaces).toBe(2);
+    });
+
+    it('24 déc. — le fichier enregistré à « Clore » est noté au registre (son nom, sa date), rien d\'autre', () => {
+        const { C, db } = monter();
+        C.clore(CLOS, { fichier: 'codex-data-anonyme-a2031-2031-12-20.json' });
+        const t = db.getSync('trimestres').find((x) => x.id === CLOS);
+        expect(t.codexDataAnonyme.nom).toBe('codex-data-anonyme-a2031-2031-12-20.json');
+        expect(t.codexDataAnonyme.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(Object.keys(t.codexDataAnonyme).sort()).toEqual(['date', 'nom']);
+        // Sans fichier : aucun champ.
+        const sans = monter();
+        sans.C.clore(CLOS);
+        expect(sans.db.getSync('trimestres').find((x) => x.id === CLOS).codexDataAnonyme).toBeUndefined();
     });
 
     it('⭐ clôture REFUSÉE après l\'effacement : les fiches sont remises comme elles étaient', () => {

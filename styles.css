@@ -32845,7 +32845,18 @@ body.mode-clair {
 .cloture-extrait { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
 .cloture-extrait mark { background: none; color: inherit; font-weight: 700; text-decoration: underline; }   /* pas le jaune du navigateur : hors palette */
 .cloture-passage label.cloture-aide { display: block; margin: 6px 0; }
-.cloture-refus { margin: 10px 0 0; color: var(--rouge-erreur); font-size: 0.9rem; }
+.cloture-refus, .cloture-avis { margin: 10px 0 0; color: var(--rouge-erreur); font-size: 0.9rem; }
 .cloture-attente { margin-top: 6px; }
 .cloture-saisie[hidden], .cloture-relecture[hidden], .cloture-etat[hidden], .cloture-refus[hidden],
 .cloture-attente[hidden], .cloture-etape > .btn[hidden] { display: none; }
+/* « Clore définitivement » (24 déc. 2026) : le nom à retaper, et le rappel de l'accueil. Aucune couleur neuve. */
+.cloture-etape > .controle-form { width: 100%; min-height: 44px; }
+.accueil-rappel-cloture {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+    margin: 0 0 16px; padding: 12px 14px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-element);
+}
+.accueil-rappel-cloture-texte { flex: 1 1 280px; margin: 0; line-height: 1.5; }
+.accueil-rappel-cloture .btn { min-height: 44px; }
