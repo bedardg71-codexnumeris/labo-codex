@@ -136,6 +136,9 @@ async function caracteriser(page, spec) {
         window.alert = (m) => msgs.push(['alert', String(m)]);
         window.confirm = () => true;
         window.prompt = (q, defaut) => { msgs.push(['prompt-defaut', String(defaut)]); return 'NOM CHOISI'; };
+        // #678 (lot A de la 1.301) : grilles.js et echelles.js demandent le nom par la fenêtre de saisie de l'application ;
+        // le faux `prompt` du banc y répond aussi.
+        window.uiDialogues.demanderSaisie = async (o) => window.prompt(o.message, o.valeurInitiale);
         window.notifications = {
             succes: (m) => msgs.push(['succes', String(m)]),
             erreur: (m) => msgs.push(['erreur', String(m)]),
@@ -892,6 +895,9 @@ async function chaineDeCopies(page, { cleNom, source, fonction, champNom, args =
         try { db.memoryCache.set(cle, [JSON.parse(JSON.stringify(source))]); } catch (e) { /* best-effort */ }
         window.alert = () => {}; window.confirm = () => true;
         window.prompt = (q, d) => d;   // on ACCEPTE le nom proposé : c'est lui qu'on mesure
+        // #678 (lot A de la 1.301) : grilles.js et echelles.js demandent le nom par la fenêtre de saisie de l'application ;
+        // le faux `prompt` du banc y répond aussi.
+        window.uiDialogues.demanderSaisie = async (o) => window.prompt(o.message, o.valeurInitiale);
         window.notifications = { succes: () => {}, erreur: () => {}, info: () => {}, avertissement: () => {} };
 
         await window[fonction](source.id, ...args);

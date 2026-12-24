@@ -343,7 +343,7 @@ async function supprimerCritere(id) {
     const critereLu = grilleTemplateActuelle ? (grilleTemplateActuelle.criteres || []).find(c => c.id === id) : null;
     const porteDesNotes = !!critereLu && _lignePorteDesNotes({ grilleId: grilleTemplateActuelle.id, critere: critereLu });
     if (porteDesNotes && typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('critere'))) return;
-    if (confirm('Es-tu sûr de vouloir supprimer ce critère ?')) {
+    if (await uiDialogues.confirmerAction({ message: 'Es-tu sûr de vouloir supprimer ce critère ?', texteConfirmer: 'Supprimer', variante: 'danger' })) {
         if (grilleTemplateActuelle) {
             // #957 : retiré de la version en base, pas de l'objet mémoire.
             await sauvegarderGrilleTemplate(false, (g) => {
@@ -948,7 +948,7 @@ async function supprimerGrille(grilleId) {
  * 5. Charge la nouvelle grille
  */
 async function dupliquerGrille(grilleId) {
-    // ⚠ Lecture hors file : elle sert à proposer un nom de copie. Le `prompt`
+    // ⚠ Lecture hors file : elle sert à proposer un nom de copie. La saisie du nom
     // ci-dessous est la plus longue fenêtre du geste — la collection est relue
     // DANS la file au moment d'écrire.
     const grilles = await db.get(cle('grillesTemplates')) || [];
@@ -963,7 +963,8 @@ async function dupliquerGrille(grilleId) {
     fermerModalGrilles();
 
     // Demander le nom de la nouvelle grille
-    const nouveauNom = prompt('Nom de la nouvelle grille :', nommerCopie(grilleOriginale.nom, grilles));
+    const nouveauNom = await uiDialogues.demanderSaisie({ titre: 'Dupliquer la grille', message: 'Nom de la nouvelle grille :',
+        valeurInitiale: nommerCopie(grilleOriginale.nom, grilles), texteConfirmer: 'Dupliquer' });
 
     if (!nouveauNom || nouveauNom.trim() === '') {
         return;
@@ -2396,10 +2397,10 @@ async function importerToutGrillesTrimestreModal() {
     const grilles = db.getSync(cleSource('grillesTemplates', srcId), []) || [];
     if (grilles.length === 0) { notifications.info('Aucune grille à importer dans ce trimestre.'); return; }
 
-    const confirmation = confirm(
+    const confirmation = await uiDialogues.confirmerAction({ preformate: true, texteConfirmer: 'Importer', message:
         `Veux-tu importer les ${grilles.length} grille(s) de ${nomTrim} dans ce trimestre ?\n\n` +
         'Chaque grille est COPIÉE (l\'original du trimestre source reste intact).'
-    );
+    });
     if (!confirmation) return;
 
     // L'import reconstruit le modal : sans capture/restauration, le trimestre
@@ -2800,17 +2801,19 @@ async function supprimerGrilleAvecPorteDeSortie(grilleId, options = {}) {
 
         // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
         if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('grille'))) return false;
-        if (!confirm(message)) {
+        if (!(await uiDialogues.confirmerAction({ message: message, preformate: true, texteConfirmer: 'Déplacer' }))) {
             notifications.info('Suppression annulée.', 'Les cartouches sont préservées.');
             return false;
         }
 
-        let liste = 'Sélectionne la grille d\'accueil :\n\n';
-        autresGrilles.forEach((g, idx) => {
-            liste += `${idx + 1}. ${g.nom} (${(g.criteres || []).length} critère(s))\n`;
+        // #678 (lot A de la 1.301) : la grille d'accueil se COCHE dans une liste ; plus de numéro à taper.
+        // Rien n'est présélectionné, et fermer la fenêtre ne déplace rien.
+        const choisie = await uiDialogues.demanderChoix({
+            message: 'Sélectionne la grille d\'accueil :',
+            choix: autresGrilles.map((g, idx) => ({ valeur: String(idx + 1), libelle: `${g.nom} (${(g.criteres || []).length} critère(s))` })),
+            texteConfirmer: 'Déplacer'
         });
-
-        const choix = parseInt(prompt(liste + '\nEntre le numéro de la grille :'), 10);
+        const choix = parseInt(choisie, 10);
         if (!choix || choix < 1 || choix > autresGrilles.length) {
             notifications.info('Déplacement annulé.', 'La grille n\'a pas été supprimée.');
             return false;
@@ -2861,7 +2864,7 @@ async function supprimerGrilleAvecPorteDeSortie(grilleId, options = {}) {
 
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('grille'))) return false;
-    if (!confirm(`Supprimer la grille « ${nomGrille} » ?${phraseBibliotheque}`)) return false;
+    if (!(await uiDialogues.confirmerAction({ message: `Supprimer la grille « ${nomGrille} » ?${phraseBibliotheque}`, preformate: true, texteConfirmer: 'Supprimer', variante: 'danger' }))) return false;
 
     const supprimee = await _retirerGrilleDeLaListe(grilleId, options);
     if (supprimee) {
@@ -2948,7 +2951,7 @@ async function supprimerGrilleDeBibliothequePartagee(id) {
 
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('grilleBibliotheque'))) return;
-    if (!confirm(`Supprimer définitivement «${grille.nom || 'Sans titre'}» de la Bibliothèque ?\n\nCette action est irréversible.`)) return;
+    if (!(await uiDialogues.confirmerAction({ message: `Supprimer définitivement «${grille.nom || 'Sans titre'}» de la Bibliothèque ?\n\nCette action est irréversible.`, preformate: true, texteConfirmer: 'Supprimer', variante: 'danger' }))) return;
 
     // #468/CO-25 (21 août 2026) : poser le tombstone AVANT le retrait. Sans lui,
     // un gabarit fourni par défaut revenait au prochain chargement — la
@@ -2975,7 +2978,7 @@ async function ajouterMesGrillesALaBibliotheque() {
             return;
         }
 
-        if (!confirm(`Veux-tu ajouter tes ${grilles.length} grille(s) à la Bibliothèque ?\n\nElles seront disponibles dans tous tes trimestres et pourront être partagées avec des collègues.`)) return;
+        if (!(await uiDialogues.confirmerAction({ message: `Veux-tu ajouter tes ${grilles.length} grille(s) à la Bibliothèque ?\n\nElles seront disponibles dans tous tes trimestres et pourront être partagées avec des collègues.`, preformate: true, texteConfirmer: 'Ajouter' }))) return;
 
         const resultat = await importerGrillesDansBibliotheque(grilles);
 
@@ -4591,7 +4594,7 @@ async function supprimerCollectionProjection(id, cible, index) {
     if (!c) { await _redessinerCible(cible); return; }
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('collection'))) return;
-    if (!confirm(`Supprimer la collection « ${c.nom} » ? Les grilles qui l'ont copiée ne changent pas.`)) return;
+    if (!(await uiDialogues.confirmerAction({ message: `Supprimer la collection « ${c.nom} » ? Les grilles qui l'ont copiée ne changent pas.`, texteConfirmer: 'Supprimer', variante: 'danger' }))) return;
     await window.collectionsProjection.supprimer(id);
     await _redessinerCible(cible);
 }
@@ -5575,7 +5578,7 @@ async function retirerTrancheBareme(cible, critereIndex, trancheId) {
     if (!critereLu || critereLu.type !== 'analytique') return;
     const id = String(trancheId);
     if (!window.bareme.tranchesDuCritere(critereLu).some(t => t.id === id)) return;
-    if (!confirm(TEXTES_BAREME.confirmer)) return;
+    if (!(await uiDialogues.confirmerAction({ message: TEXTES_BAREME.confirmer, texteConfirmer: 'Retirer', variante: 'danger' }))) return;
     const { critere } = await _modifierBaremeCritere(cible, critereIndex, critereLu.id || '',
         (tranches, c) => (_memeCritere(c, critereLu) ? window.bareme.retirer(tranches, id) : { refuse: null }));
     if (critere) await _redessinerCible(cible);
@@ -6135,7 +6138,7 @@ async function supprimerSousCritere(cible, critereIndex, sousCritereIndex) {
     const sousCritereLu = (critereLu && critereLu.sousCriteres && critereLu.sousCriteres[sousCritereIndex]) || null;
     const porteDesNotes = cible !== 'temp' && !!sousCritereLu && _lignePorteDesNotes({ grilleId: cible, critere: critereLu, sousCritereCode: sousCritereLu.code });
     if (porteDesNotes && typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('sousCritere'))) return;
-    if (!confirm('Supprimer ce sous-critère ?')) return;
+    if (!(await uiDialogues.confirmerAction({ message: 'Supprimer ce sous-critère ?', texteConfirmer: 'Supprimer', variante: 'danger' }))) return;
 
     const critere = await _modifierCritereCible(cible, critereIndex, (c) => {
         if (!c.sousCriteres) return false;
@@ -6205,7 +6208,7 @@ async function supprimerCritereGrille(grilleId, critereIndex) {
     const critereLu = _critereEnBase(grilleId, critereIndex);
     const porteDesNotes = !!critereLu && _lignePorteDesNotes({ grilleId, critere: critereLu });
     if (porteDesNotes && typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('critere'))) return;
-    if (!confirm('Es-tu sûr de vouloir supprimer ce critère ?')) {
+    if (!(await uiDialogues.confirmerAction({ message: 'Es-tu sûr de vouloir supprimer ce critère ?', texteConfirmer: 'Supprimer', variante: 'danger' }))) {
         return;
     }
 

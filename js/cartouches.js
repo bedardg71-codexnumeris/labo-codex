@@ -1576,7 +1576,7 @@ async function supprimerCartoucheConfirm(cartoucheId, grilleId) {
 
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('cartouche'))) return;
-    if (confirm(`Supprimer la cartouche «${cartouche?.nom}» de sa grille « ${grille ? grille.nom : grilleId} » ?\n\n${survivance ? survivance + '\n' : ''}Cette action est irréversible.`)) {
+    if (await uiDialogues.confirmerAction({ message: `Supprimer la cartouche «${cartouche?.nom}» de sa grille « ${grille ? grille.nom : grilleId} » ?\n\n${survivance ? survivance + '\n' : ''}Cette action est irréversible.`, preformate: true, texteConfirmer: 'Supprimer', variante: 'danger' })) {
         if (window.IDS_GABARITS_HARDCODES && window.IDS_GABARITS_HARDCODES.includes(cartoucheId)) {
             window.marquerRessourceSupprimee(cartoucheId);
         }
@@ -1880,7 +1880,7 @@ window.confirmerImportCartouches = async function(donnees) {
                 `Les cartouches seront importées mais ne seront visibles qu'après avoir importé les grilles manquantes.\n\n` +
                 `Continuer quand même ?`;
 
-            if (!confirm(message)) {
+            if (!(await uiDialogues.confirmerAction({ message: message, preformate: true, texteConfirmer: 'Continuer' }))) {
                 return;
             }
 
@@ -3423,12 +3423,12 @@ async function onChangeSelectionCartouche() {
 async function traiterChangementDeGrilleCartouche(selectGrille, grilleId) {
     if (!cartoucheActuel || !cartoucheActuel.grilleId || cartoucheActuel.grilleId === grilleId) return true;
     if (cartoucheEstEnBase(cartoucheActuel)) {
-        const ok = confirm('Changer de grille crée une copie de cette cartouche pour la grille choisie. L\'originale reste telle quelle. Les commentaires des critères communs passent dans la copie. Continuer ?');
+        const ok = await uiDialogues.confirmerAction({ message: 'Changer de grille crée une copie de cette cartouche pour la grille choisie. L\'originale reste telle quelle. Les commentaires des critères communs passent dans la copie. Continuer ?', texteConfirmer: 'Continuer' });
         if (ok && await copierCartouchePourGrille(cartoucheActuel, grilleId)) return false;
         selectGrille.value = cartoucheActuel.grilleId;
         return false;
     }
-    const ok = confirm('Changer de grille va reconfigurer la matrice.\nLes commentaires des critères communs seront conservés.\n\nContinuer ?');
+    const ok = await uiDialogues.confirmerAction({ message: 'Changer de grille va reconfigurer la matrice.\nLes commentaires des critères communs seront conservés.\n\nContinuer ?', preformate: true, texteConfirmer: 'Continuer' });
     if (!ok) selectGrille.value = cartoucheActuel.grilleId;   // Remettre l'ancienne valeur
     return ok;
 }
@@ -4316,11 +4316,11 @@ async function importerToutCartouchesTrimestreModal() {
 
     const etatSection = etatImportCartouches();
 
-    const confirmation = confirm(
+    const confirmation = await uiDialogues.confirmerAction({ preformate: true, texteConfirmer: 'Importer', message:
         `Veux-tu importer les ${total} cartouche(s) de ${nomTrim} dans ce trimestre ?\n\n` +
         'Chaque cartouche est COPIÉE (l\'original du trimestre source reste intact). ' +
         'Une grille absente d\'ici est copiée avec ses cartouches.'
-    );
+    });
     if (!confirmation) return;
 
     let ajoutees = 0;
@@ -4568,7 +4568,7 @@ async function supprimerCartoucheDefinitivement(id, grilleId) {
     // Confirmation
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('cartouche'))) return;
-    if (!confirm(`Supprimer définitivement la cartouche «${cartouche.nom}» de sa grille « ${grille ? grille.nom : grilleId} » ?\n\n${portee ? portee + '\n' : ''}Cette action est irréversible.`)) {
+    if (!(await uiDialogues.confirmerAction({ message: `Supprimer définitivement la cartouche «${cartouche.nom}» de sa grille « ${grille ? grille.nom : grilleId} » ?\n\n${portee ? portee + '\n' : ''}Cette action est irréversible.`, preformate: true, texteConfirmer: 'Supprimer', variante: 'danger' }))) {
         return;
     }
 
@@ -4611,17 +4611,19 @@ async function supprimerCartoucheDeBibliothequePartagee(id) {
     // entière, et elle se fait sans un mot de plus.
     const nomCartouche = cartouche.nom || 'Sans titre';
     let question = `Supprimer définitivement «${nomCartouche}» de la Bibliothèque ?\n\nCette action est irréversible.`;
+    let verbe = 'Supprimer';   // #678 : le bouton porte le verbe de la question
     if (cartouche.grilleId) {
         const ancrage = await db.get(cle(`cartouches_${cartouche.grilleId}`)) || [];
         if (ancrage.some(c => c.id === id)) {
             const grilles = await db.get(cle('grillesTemplates')) || [];
             const grille = grilles.find(g => g.id === cartouche.grilleId);
+            verbe = 'Retirer';
             question = `Retirer «${nomCartouche}» de la Bibliothèque ?\n\nLe retrait est irréversible ; la cartouche reste dans sa grille « ${grille ? grille.nom : cartouche.grilleId} ».`;
         }
     }
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('cartoucheBibliotheque'))) return;
-    if (!confirm(question)) return;
+    if (!(await uiDialogues.confirmerAction({ message: question, preformate: true, texteConfirmer: verbe, variante: 'danger' }))) return;
 
     // #468/CO-25 (21 août 2026) : poser le tombstone AVANT le retrait. Sans lui,
     // un gabarit fourni par défaut revenait au prochain chargement — la

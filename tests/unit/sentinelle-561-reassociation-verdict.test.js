@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 // SENTINELLE #561 (29 août 2026) — LA RÉASSOCIATION REND UN VERDICT, ET L'APPELANT L'ATTEND.
 //
@@ -36,14 +37,14 @@ function monter({ conflit = false, orpheline = false, confirmer = true, stockage
         },
         deplacerEnCorbeille: (id) => { journal.push(['corbeille', id]); }
     };
-    const win = chargerScript('js/travaux-ui.js', {
+    const win = chargerScript('js/travaux-ui.js', avecDialogues({
         travauxImport: {},
         travauxStockage,
         obtenirDonneesSelonMode: () => [{ id: 'P2', titre: 'Production 2' }],
         echapperHtml: (s) => String(s),
         confirm: () => confirmer,
         setTimeout: () => 0, clearTimeout: () => {}
-    }, { addEventListener: () => {}, removeEventListener: () => {} });
+    }), { addEventListener: () => {}, removeEventListener: () => {} });
     return { win, journal };
 }
 

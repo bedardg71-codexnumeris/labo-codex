@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GRILLE_B, enHtml } from '../unit/_helpers/grilles-fictives-dissection.js';
 import { collerLExemple } from './harness/exemple-colle.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
@@ -193,7 +194,7 @@ test.describe('iPad', () => {
         const erreurs = [];
         page.on('pageerror', (e) => erreurs.push(e.message));
         const questions = [];
-        page.on('dialog', (d) => { questions.push(d.message()); d.accept(); });
+        await ecouterDialoguesEtQuestions(page, (d) => { questions.push(d.message()); d.accept(); });
         await ouvrirConception(page);
         const id = await creerQuestionnaire(page);
         await ouvrirGrille(page, id);

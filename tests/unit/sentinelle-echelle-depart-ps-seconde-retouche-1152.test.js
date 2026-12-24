@@ -4,6 +4,7 @@ import path from 'node:path';
 import { chargerScript } from './_helpers/charger-script.js';
 import { monter, storeBase, chargerAvecInterne, RACINE } from './_helpers/bac-suivi.js';
 import { COMMENTAIRES_PS_27_OCT } from './_helpers/echelle-de-depart-27-oct.js';
+import { dialoguesDuBanc } from './_helpers/dialogues-du-banc.js';
 
 // SENTINELLE — « PS – Préstructurel » dans tout ce qui lit l'Échelle de départ (27 oct. 2026, seconde retouche).
 // VERDICT-RELECTURE-2026-10-27-aide-lot-2b-retouche.md, « La seconde retouche », points 1 à 5 : PS entrait dans
@@ -142,7 +143,10 @@ describe('#1152 · 3 — le message « sous le seuil minimal » du tableau de bo
 describe('#1152 · 4 — à la suppression d\'une copie, une note de 0 s\'annonce « 0 % »', () => {
     it('l\'évaluation associée vaut 0 : le message dit 0 %, pas --%', async () => {
         // `confirmer: false` : la question est posée, puis refusée — rien n'est effacé.
+        // #678 (lot A de la 1.301) : la question passe par la fenêtre de l'application ; le banc la note et la refuse.
+        const questions = [];
         const banc = monter(storeBase(), { confirmer: false, modules: ['js/note-pourcentage.js', 'js/travaux-ui.js'], globaux: {
+            uiDialogues: dialoguesDuBanc({ confirm: (m) => { questions.push(m); return false; } }),
             travauxStockage: { obtenirFichierParId: () => ({ id: 'F1', nom: 'copie-fictive.pdf' }) },
             travauxResolution: { trouverEvaluationPourFichier: () => ({ id: 'E1', noteFinale: 0, note: null }) }
         } });
@@ -151,9 +155,9 @@ describe('#1152 · 4 — à la suppression d\'une copie, une note de 0 s\'annonc
         } finally {
             banc.restaurerHorloge();
         }
-        expect(banc.confirmations).toHaveLength(1);
-        expect(banc.confirmations[0]).toMatch(/évaluation associée \(0\s%\)/);
-        expect(banc.confirmations[0]).not.toMatch(/--%/);
+        expect(questions).toHaveLength(1);
+        expect(questions[0]).toMatch(/évaluation associée \(0\s%\)/);
+        expect(questions[0]).not.toMatch(/--%/);
     });
 });
 

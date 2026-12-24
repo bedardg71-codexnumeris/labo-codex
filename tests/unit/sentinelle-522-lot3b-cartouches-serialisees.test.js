@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 // Sentinelle #522 lot 3b (30 août 2026) — LES CARTOUCHES D'UNE GRILLE.
 //
@@ -117,7 +118,7 @@ function elementInerte() {
 
 async function monterCartouches() {
     const db = await monterDb();
-    const win = chargerScript('js/cartouches.js', {
+    const win = chargerScript('js/cartouches.js', avecDialogues({
         db,
         cle: (k) => PREFIXE_TRIMESTRE + k,
         echapperHtml: (t) => String(t == null ? '' : t),
@@ -147,7 +148,7 @@ async function monterCartouches() {
         afficherBanqueCartouches: async () => {},
         chargerCartouchesRetroaction: async () => {},
         definirCartoucheActive: () => {}
-    });
+    }));
     win.estRessourceSupprimee = () => false;
     win.marquerRessourceSupprimee = () => {};
     win.IDS_GABARITS_HARDCODES = [];
