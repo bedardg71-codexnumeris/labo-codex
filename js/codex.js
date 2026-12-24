@@ -4740,7 +4740,10 @@ var PROPOSITIONS_AVANT_SUPPRESSION = {
     reparationImage:       { premiere: 'Réparer cette production remplace son fichier par le fichier réparé.', pronom: 'le', infinitif: 'réparer' },
     // #1080 (3.114), 1.289 lot A : la note remise d'une évaluation verrouillée est remplacée par celle du calcul actuel.
     // Mots proposés, à Grégoire.
-    recalculNotes:         { premiere: 'Recalculer ces évaluations remplace leur note remise.', pronom: 'la', infinitif: 'recalculer' }
+    recalculNotes:         { premiere: 'Recalculer ces évaluations remplace leur note remise.', pronom: 'la', infinitif: 'recalculer' },
+    // #291 (1.296 lot A) : un geste qui DÉPLACE des évaluations et des productions d'une grille sur sa jumelle.
+    // Mots proposés, à Grégoire.
+    reunirGrilles:         { premiere: 'Réunir ces deux grilles déplace sur l\'une les évaluations et les productions de l\'autre.', pronom: 'les', infinitif: 'réunir' }
 };
 
 /**
