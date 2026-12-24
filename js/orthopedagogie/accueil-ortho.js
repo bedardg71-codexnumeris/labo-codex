@@ -15,6 +15,10 @@
  *   centreAide     → vrai pour un service de type « centre d'aide » (10 déc. 2026) : ses mots (« besoins », « trimestres »)
  *   trimestreId    → au centre d'aide, le trimestre actif : un·e élève « suivi·e » a un épisode CE trimestre, et seules
  *                    les interventions de cet épisode sont « en attente »
+ *   agenda         → 'semaine' (le départ) ou 'mois' (1.290, lot D : le mois des séances, `mois-seances.js`)
+ *   decalageMois   → le mois affiché, en mois depuis le mois en cours ; jour → le jour choisi dans le mois (AAAA-MM-JJ)
+ *   rencontres     → au centre d'aide, les rencontres ponctuelles NON annulées, dans les mots de l'écran :
+ *                    [{ date, nom, sous }] (la vue gère l'anonymisation) ; elles ne paraissent qu'au mois
  */
 (function () {
     'use strict';
@@ -74,11 +78,24 @@
             <button type="button" class="btn btn-neutre auj-ligne-bouton" data-action="VueOrthopedagogie.relire" data-param="${o.esc(dossierId)}">${o.esc(bouton)}</button></li>`;
     }
 
+    /** « 1 élève suivi·e », « 3 élèves suivi·es ». */
+    function compteDesSuivis(o, range) {
+        const n = suivis(range, o.trimestreId).length;
+        return n === 1 ? '1 élève suivi·e' : `${n} élèves suivi·es`;
+    }
+
+    /** Le mois des séances (1.290, lot D) : les séances qui comptent, de tous les trimestres, et les rencontres ponctuelles. */
+    function agendaDuMois(o, range, seances, aujourdhui) {
+        const entrees = seances.map((x) => ({ date: x.seance.date, nom: o.nom(x.dossier), sous: o.texte(x.seance.description) || 'Séance inscrite', dossierId: x.dossier.id }))
+            .concat((o.rencontres || []).map((r) => ({ date: r.date, nom: r.nom, sous: r.sous, dossierId: null })));
+        return window.MoisSeances.construire(o, entrees, aujourdhui, '· ' + compteDesSuivis(o, range));
+    }
+
     function agenda(o, range, seances, aujourdhui) {
+        if (o.agenda === 'mois' && window.MoisSeances) return agendaDuMois(o, range, seances, aujourdhui);
         const lundi = new Date(aujourdhui);
         lundi.setDate(aujourdhui.getDate() - ((aujourdhui.getDay() + 6) % 7) + 7 * (o.decalage || 0));
         const isoAuj = iso(aujourdhui);
-        const n = suivis(range, o.trimestreId).length;
         const cols = [0, 1, 2, 3, 4].map((i) => {
             const d = new Date(lundi); d.setDate(lundi.getDate() + i);
             const di = iso(d);
@@ -90,7 +107,7 @@
                 <div class="auj-jour-nom">${o.esc(majuscule(JOURS[d.getDay()]).slice(0, 3))}. ${o.esc(jourDuMois(d))}${estAuj ? ' · aujourd’hui' : ''}</div>${pills}</div>`;
         }).join('');
         return `<section class="auj-agenda" aria-labelledby="ortho-auj-semaine">
-            <h2 id="ortho-auj-semaine" class="auj-semaine"><strong>Semaine du ${o.esc(jourDuMois(lundi))} ${o.esc(MOIS[lundi.getMonth()])}</strong> <span class="auj-attenue">· ${o.esc(n === 1 ? '1 élève suivi·e' : `${n} élèves suivi·es`)}</span></h2>
+            <h2 id="ortho-auj-semaine" class="auj-semaine"><strong>Semaine du ${o.esc(jourDuMois(lundi))} ${o.esc(MOIS[lundi.getMonth()])}</strong> <span class="auj-attenue">· ${o.esc(compteDesSuivis(o, range))}</span></h2>
             <div class="auj-agenda-rangee">
                 <button type="button" class="auj-fleche" data-action="VueOrthopedagogie.semaine" data-param="-1" aria-label="Semaine précédente">‹</button>
                 <div class="auj-agenda-jours">${cols}</div>
@@ -164,7 +181,7 @@
         const aujourdhui = o.aujourdhui || new Date();
         const seances = seancesDuService(range);
         return `<div class="auj ortho-accueil">
-            ${agenda(o, range, seances, aujourdhui)}
+            <div class="auj-agenda-bloc">${window.MoisSeances ? window.MoisSeances.choixHTML(o, o.agenda === 'mois' ? 'mois' : 'semaine') : ''}${agenda(o, range, seances, aujourdhui)}</div>
             <section class="auj-blocs" aria-label="Où tu en es">
                 <section class="auj-bloc" aria-labelledby="ortho-auj-b1">${blocAujourdhui(o, seances, aujourdhui)}</section>
                 <section class="auj-bloc" aria-labelledby="ortho-auj-b2">${blocEnAttente(o, range)}</section>
