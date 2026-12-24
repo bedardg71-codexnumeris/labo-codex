@@ -73,7 +73,9 @@ Aucune note, aucun niveau, aucun défi de la démo ne bouge. Cette mesure ne dit
 - `BACKLOG.md` : les deux lignes des fiches #1201 et #1322 seulement.
 - `index.html` : non touché. Le commentaire de la balise `rapprochement-criteres-mesure.js` décrit encore l'ancien sens de l'outil ; à reprendre à la release, qui refait la ligne.
 
-## À valider par Grégoire
+## Validé par Grégoire
+
+**Les sept points sont validés (24 déc. 2026, 15 h 04, « validé »).** Le point 6 est inscrit : fiche #1391 au BACKLOG. Ils étaient :
 
 1. **SB1** : le banc de dix cas fictifs remplace la mesure sur les données du pilote demandée le 30 oct. (#1201).
 2. **#1201, effet sur le dépistage** : dans un groupe dont des copies en points apportaient des repères à tort, le seuil du dépistage redevient la note de passage (60 %) et le seuil de maîtrise n'est plus lu. Des niveaux RàI et des patterns peuvent donc changer dans un tel groupe. Rien dans la démo.
