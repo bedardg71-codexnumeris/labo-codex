@@ -331,7 +331,7 @@ function sansDiagnostic(collection) {
     return { valeur: valeur, eleves: eleves, change: change };
 }
 
-// R3 à R5, PROPOSÉS (23 déc. 2026) : à valider par Grégoire.
+// R3 à R5 : VALIDÉS par Grégoire le 23 déc. 2026, 21 h 07 (« Validé »), avec R1, R2, R6, R7 et les suppositions S1 à S3.
 const MOTS_EFFACEMENT = Object.freeze({
     titre: 'Diagnostics effacés',                                                                                    // R3
     message: function (n) {                                                                                          // R4
