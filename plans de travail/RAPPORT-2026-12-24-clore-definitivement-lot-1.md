@@ -115,3 +115,21 @@ disent maintenant ce que le fichier garde, F17 est neuf (refuser le fichier, c'e
   calendrier de conservation d'un cégep peut exiger de garder certains documents. Et le Règlement sur
   l'anonymisation (A-2.1, r. 0.1) exige une démarche (personne compétente, analyse du risque, registre) que
   l'application ne peut pas faire : le fichier est une technique, pas une anonymisation au sens de la loi.
+
+## Ajout du 24 déc., 10 h 30 : la liste des notes d'un trimestre déjà clos
+
+Feu vert de Grégoire (10 h 22, « Oui »). Un trimestre clos AVANT que « Clore » inscrive les notes livrées n'a pas de `<trimestre>_notesLivrees` : « Clore définitivement » commence alors par la même liste. Un trimestre clos par la fenêtre d'aujourd'hui ne la revoit pas.
+
+- La liste confirmée est rangée tout de suite dans `<trimestre>_notesLivrees` (le portrait de fin de trimestre la lit avant la destruction) et le fichier sans nom la porte.
+- Le trimestre est clos : la note retenue n'est PAS écrite. C'est la seule écriture faite dans un trimestre clos, et elle n'a lieu que sur « Confirmer les notes ».
+- Une fois confirmée, la liste ne se rouvre plus à une prochaine ouverture de la fenêtre (elle se revoit par « Revoir les notes » tant que la fenêtre est ouverte).
+
+Mots à valider :
+- F29. « Ce trimestre a été clos avant que Luciole inscrive les notes finales. Inscris pour chaque élève la note que tu as livrée dans Léa. Chaque champ part de la note que tu avais fixée ou, sinon, de la dernière note que Luciole a calculée. Laisse le champ vide si aucune note n'a été livrée. Le trimestre est clos : cette liste est gardée telle quelle, sans toucher aux notes retenues. »
+- F30. Les étapes se décalent quand la liste paraît : « 2. Garder un codex data anonymisé », « 3. Ce qui est détruit, et ce qui ne l'est pas ».
+
+Suppositions à confirmer :
+- S8. La liste écrit dans un trimestre clos (la clé `notesLivrees` seulement).
+- S9. Une liste confirmée puis une fenêtre annulée : la liste reste inscrite et ne se représente pas.
+
+Vérifié : Vitest complet 15 506 verts plus le rouge connu ; Chromium 7 essais verts (clôture et clôture définitive). Non vu : Safari, iPad, un vrai trimestre.

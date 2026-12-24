@@ -493,3 +493,40 @@ describe('1.293 lot D — contre-épreuves (chaque garde peut rougir)', () => {
         expect(Object.keys(session.document.groupes).every((d) => d.indexOf(ACTIF + '-') === 0)).toBe(true);
     });
 });
+
+// 24 déc. 2026 — « Clore définitivement » d'un trimestre clos AVANT que « Clore » inscrive les notes : la liste se fait là.
+describe('Clore définitivement — la liste des notes d\'un trimestre déjà clos', () => {
+    const dejaClos = () => {
+        const store = baseDeDeuxTrimestres();
+        store.trimestres[0].archive = true;
+        store[CLOS + '_notesRetenues'] = { '2031003': { note: 90, calculeeAuMoment: 88, date: '2031-12-18T10:00:00.000Z' } };
+        return store;
+    };
+
+    it('⭐ la liste est rangée tout de suite, et la note retenue du trimestre clos n\'est PAS écrite', async () => {
+        const { C, win, db, store } = monter({ store: dejaClos() });
+        win.NoteRetenue = { fixerPlusieurs: () => { throw new Error('un trimestre clos ne s\'écrit pas'); } };
+        expect(C.notesInscrites(CLOS)).toBe(false);
+        const liste = await C.listeDesNotes(CLOS);
+        db.ecritures.length = 0;
+        const r = await C.confirmerNotes(CLOS, liste, { '2031001': 73, '2031002': null, '2031003': 90 }, { clos: true });
+        expect(db.ecritures).toEqual([CLOS + '_notesLivrees']);
+        expect(store[CLOS + '_notesLivrees']).toEqual({
+            '2031001': { note: 73, retenue: true }, '2031002': { note: null, retenue: false }, '2031003': { note: 90, retenue: true }
+        });
+        expect(store[CLOS + '_notesRetenues']).toEqual(dejaClos()[CLOS + '_notesRetenues']);
+        expect(r.compte).toEqual({ eleves: 3, fixees: 2, vides: 1 });
+        expect(C.notesInscrites(CLOS)).toBe(true);
+        // Relue, la liste dit ce qui a été inscrit.
+        const relue = await C.listeDesNotes(CLOS);
+        expect(relue.flatMap((g) => g.eleves).map((e) => e.livree)).toEqual([73, null, 90]);
+    });
+
+    it('TÉMOIN — sans la voie du trimestre clos, la confirmation passerait par la note retenue et serait refusée', async () => {
+        const source = muter('if (options && options.clos) {', 'if (false) {');
+        const { C, win } = monter({ store: dejaClos(), source });
+        win.NoteRetenue = { fixerPlusieurs: async () => false };
+        const liste = await C.listeDesNotes(CLOS);
+        await expect(C.confirmerNotes(CLOS, liste, { '2031001': 73 }, { clos: true })).rejects.toMatchObject({ code: 'notes-refusees' });
+    });
+});

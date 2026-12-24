@@ -129,7 +129,11 @@ var MOTS = {
         dejaFait: function(nom, date) { return 'Fichier anonymisé enregistré à la clôture, le ' + date + ' : ' + nom; },
         dejaFaitAide: 'Vérifie que tu as encore ce fichier. Un nouveau fichier donnerait d\'autres identifiants aux mêmes élèves : n\'en garde qu\'un des deux.',
         refaire: 'Préparer un nouveau fichier',
+        // Un trimestre clos AVANT que « Clore » inscrive les notes (24 déc. 2026) : la liste se fait ici, et les étapes se décalent.
+        notesAide: 'Ce trimestre a été clos avant que Luciole inscrive les notes finales. Inscris pour chaque élève la note que tu as livrée dans Léa. Chaque champ part de la note que tu avais fixée ou, sinon, de la dernière note que Luciole a calculée. Laisse le champ vide si aucune note n\'a été livrée. Le trimestre est clos : cette liste est gardée telle quelle, sans toucher aux notes retenues.',
+        etape1SansNotes: '1. Garder un codex data anonymisé',
         etape2: '2. Ce qui est détruit, et ce qui ne l\'est pas',
+        etape2ApresNotes: '3. Ce qui est détruit, et ce qui ne l\'est pas',
         detruit: 'Détruit dans Luciole : les fiches des élèves, les évaluations, les rétroactions, les présences, les interventions, les productions et leurs copies, la corbeille et les copies de sécurité de ce trimestre.',
         resteDehors: 'Luciole ne peut pas détruire tes fichiers : les codex déjà enregistrés, les archives et les fichiers exportés de ce trimestre portent encore les noms. Après ce geste, mets ton codex à jour, puis supprime toi-même les anciens fichiers.',
         resteDedans: 'Ne sont pas touchés : les élèves inscrits au suivi d\'un trimestre à l\'autre et les dossiers des services d\'aide.',
@@ -217,6 +221,7 @@ async function listeDesNotes(id) {
         var d = l.donnees || {};
         var indices = d[id + '_indicesCP'] || {};
         var retenues = d[id + '_notesRetenues'] || {};
+        var livrees = d[id + '_' + CLE_NOTES] || {};
         var fiches = Array.isArray(d[id + '_groupeEtudiants']) ? d[id + '_groupeEtudiants'] : [];
         return {
             dossier: l.dossier,
@@ -227,7 +232,9 @@ async function listeDesNotes(id) {
                     da: da,
                     nom: [f.prenom, f.nom].filter(Boolean).join(' ') || da,
                     calculee: _noteCalculeeGardee(indices, da),
-                    retenue: _nombre(retenues[da] && retenues[da].note)
+                    retenue: _nombre(retenues[da] && retenues[da].note),
+                    // La note déjà inscrite à une clôture d'avant (absente : `undefined` ; « aucune note livrée » : null).
+                    livree: livrees[da] ? _nombre(livrees[da].note) : undefined
                 };
             })
         };
@@ -271,9 +278,16 @@ function notesLivreesDe(liste, saisies) {
 /**
  * Confirme la liste : les notes corrigées deviennent des notes retenues (par leur propriétaire, `note-retenue.js`).
  * La liste elle-même ne s'écrit qu'à « Clore » (`clore`, `options.notes`).
+ * `options.clos` : le trimestre est déjà clos (clôture définitive) : aucune note retenue n'est écrite, la liste est rangée.
  */
-async function confirmerNotes(id, liste, saisies) {
+async function confirmerNotes(id, liste, saisies, options) {
     var r = notesLivreesDe(liste, saisies);
+    if (options && options.clos) {
+        // Trimestre DÉJÀ clos (clôture définitive) : il ne s'écrit plus, la note retenue n'est donc pas touchée.
+        // La liste, elle, est rangée tout de suite : le portrait de fin de trimestre la lit avant la destruction.
+        window.db.setSync(id + '_' + CLE_NOTES, r.livrees);
+        return r;
+    }
     if (Object.keys(r.changements).length > 0) {
         var ok = await window.NoteRetenue.fixerPlusieurs(id, r.changements);
         if (!ok) throw _erreur('notes-refusees');
@@ -432,6 +446,12 @@ function tracesGardees() {
     return Array.isArray(t) ? t : [];
 }
 
+/** Les notes livrées de ce trimestre sont-elles déjà inscrites ? (Un trimestre clos avant le 24 déc. 2026 n'en a pas.) */
+function notesInscrites(id) {
+    var n = window.db.getSync(id + '_' + CLE_NOTES, null);
+    return !!n && typeof n === 'object' && !Array.isArray(n);
+}
+
 /** Pourquoi ce trimestre ne peut pas être clos définitivement, ou `null`. */
 function refusDefinitif(id) {
     var t = _trimestre(id);
@@ -509,11 +529,11 @@ function _montrer(el, oui) { el.hidden = !oui; }
 function _noteEnMots(n) { return window.formaterNoteNombre(n); }
 
 /** L'étape des notes : la liste se remplit quand elle est lue (`_dessinerListeDesNotes`). */
-function _construireEtapeNotes(r) {
+function _construireEtapeNotes(r, mode) {
     var N = MOTS.notes;
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': 'notes' });
     bloc.appendChild(_el('h4', 'cloture-etape-titre', N.etape));
-    bloc.appendChild(_el('p', 'cloture-aide', N.aide));
+    bloc.appendChild(_el('p', 'cloture-aide', mode.definitif ? MOTS.definitif.notesAide : N.aide));
     r.notesSaisie = _el('div', 'cloture-notes');
     r.notesListe = _el('div', 'cloture-notes-liste', N.chargement);
     r.btnConfirmerNotes = _el('button', 'btn btn-principal', N.confirmer, { type: 'button', 'data-cloture': 'confirmer-notes' });
@@ -529,23 +549,25 @@ function _construireEtapeNotes(r) {
     return bloc;
 }
 
-function _ligneDeNote(e) {
+function _ligneDeNote(e, definitif) {
     var N = MOTS.notes;
     var ligne = _el('div', 'cloture-note-ligne');
     ligne.appendChild(_el('span', 'cloture-note-nom', e.nom));
     ligne.appendChild(_el('span', 'cloture-note-calculee', e.calculee === null ? N.sansCalcul : N.calculee(_noteEnMots(e.calculee))));
     var champ = _el('input', 'controle-form cloture-note-champ', null, { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'data-cloture-note-da': e.da, 'aria-label': N.champ(e.nom) });
     var depart = e.retenue !== null ? e.retenue : e.calculee;
+    // Clore définitivement : une liste déjà confirmée dans cette fenêtre repart de ce qui a été inscrit.
+    if (definitif && e.livree !== undefined) depart = e.livree;
     champ.value = depart === null ? '' : _noteEnMots(depart);
     ligne.appendChild(champ);
     return ligne;
 }
 
-function _dessinerListeDesNotes(r, liste) {
+function _dessinerListeDesNotes(r, liste, definitif) {
     r.notesListe.textContent = '';
     liste.forEach(function(g) {
         if (liste.length > 1 || g.titre) r.notesListe.appendChild(_el('h5', 'cloture-notes-groupe', g.titre));
-        g.eleves.forEach(function(e) { r.notesListe.appendChild(_ligneDeNote(e)); });
+        g.eleves.forEach(function(e) { r.notesListe.appendChild(_ligneDeNote(e, definitif)); });
     });
 }
 
@@ -565,7 +587,7 @@ function _saisiesLues(r, liste) {
 }
 
 function _dessinerNotes(r, etat) {
-    // Clore définitivement : pas de liste ici (les notes ont été inscrites à « Clore »).
+    // Clore définitivement, notes déjà inscrites à « Clore » : pas de liste.
     if (!r.notesSaisie) { _montrer(r.attenteNotes, false); return true; }
     var confirmees = etat.notes === 'confirmees';
     _montrer(r.notesSaisie, !confirmees);
@@ -586,7 +608,7 @@ async function _gesteConfirmerNotes(r, etat) {
         etat.occupe = true;
         _dessiner(r, etat);
         try {
-            var res = await confirmerNotes(etat.id, etat.liste, lues.saisies);
+            var res = await confirmerNotes(etat.id, etat.liste, lues.saisies, { clos: !!etat.definitif });
             etat.livrees = res.livrees;
             etat.compteNotes = res.compte;
             etat.notes = 'confirmees';
@@ -617,14 +639,14 @@ async function _chargerLesNotes(r, etat) {
         console.error('[Clôture] Lecture des notes :', e);
         etat.liste = [];
     }
-    _dessinerListeDesNotes(r, etat.liste);
+    _dessinerListeDesNotes(r, etat.liste, etat.definitif);
     etat.notes = 'saisie';
     _dessiner(r, etat);
 }
 
 function _construireEtape1(r, mode) {
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '1' });
-    bloc.appendChild(_el('h4', 'cloture-etape-titre', MOTS.etape1));
+    bloc.appendChild(_el('h4', 'cloture-etape-titre', mode.notes ? MOTS.etape1 : MOTS.definitif.etape1SansNotes));
     bloc.appendChild(_el('p', 'cloture-aide', mode.definitif ? MOTS.definitif.etape1Aide : MOTS.etape1Aide));
     // Clore définitivement : le fichier préparé maintenant ne porte plus ce que « Clore » a effacé. Dit seulement
     // quand un fichier se prépare (pas à côté du rappel d'un fichier déjà fait, qui, lui, les porte).
@@ -684,10 +706,10 @@ function _construireEtape2(r) {
 }
 
 /** Clore définitivement : ce qui part, ce qui reste hors de portée, et le nom à retaper. */
-function _construireEtape2Definitive(r, trimestre) {
+function _construireEtape2Definitive(r, trimestre, mode) {
     var D = MOTS.definitif;
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '2' });
-    bloc.appendChild(_el('h4', 'cloture-etape-titre', D.etape2));
+    bloc.appendChild(_el('h4', 'cloture-etape-titre', mode.notes ? D.etape2ApresNotes : D.etape2));
     bloc.appendChild(_el('p', 'cloture-aide', D.detruit));
     bloc.appendChild(_el('p', 'cloture-aide', D.resteDehors));
     bloc.appendChild(_el('p', 'cloture-aide', D.resteDedans));
@@ -706,9 +728,9 @@ function _construire(trimestre, mode) {
     modal.appendChild(_el('h3', 'modal-titre', mode.definitif ? MOTS.definitif.titre(trimestre.nom) : MOTS.titre(trimestre.nom), { id: 'cloture-titre' }));
     var corps = _el('div', 'modal-section');
     corps.appendChild(_el('p', null, mode.definitif ? MOTS.definitif.intro : MOTS.intro));
-    if (!mode.definitif) corps.appendChild(_construireEtapeNotes(r));
+    if (mode.notes) corps.appendChild(_construireEtapeNotes(r, mode));
     corps.appendChild(_construireEtape1(r, mode));
-    corps.appendChild(mode.definitif ? _construireEtape2Definitive(r, trimestre) : _construireEtape2(r));
+    corps.appendChild(mode.definitif ? _construireEtape2Definitive(r, trimestre, mode) : _construireEtape2(r));
     modal.appendChild(corps);
     var actions = _el('div', 'modal-actions');
     r.btnAnnuler = _el('button', 'btn btn-neutre', MOTS.annuler, { type: 'button', 'data-cloture': 'annuler' });
@@ -921,11 +943,13 @@ function ouvrir(id, options) {
     return new Promise(function(resolve) {
         var focusAvant = document.activeElement;
         var deja = definitif && trimestre.codexDataAnonyme && trimestre.codexDataAnonyme.nom ? trimestre.codexDataAnonyme : null;
-        var r = _construire(trimestre, { definitif: definitif, mesures: definitif && mesuresEncoreLa(id) });
+        // La liste des notes : toujours à « Clore » ; à « Clore définitivement », seulement si elle n'a jamais été inscrite.
+        var avecNotes = !definitif || !notesInscrites(id);
+        var r = _construire(trimestre, { definitif: definitif, mesures: definitif && mesuresEncoreLa(id), notes: avecNotes });
         var etat = {
             id: id, fichier: deja ? 'deja' : 'saisie', session: null, nomFichier: '', message: '', occupe: false,
             definitif: definitif, dejaFait: deja, nomTrimestre: String(trimestre.nom || trimestre.id).trim(), detruit: false,
-            notes: definitif ? 'confirmees' : 'chargement', liste: [], livrees: null, compteNotes: null, messageNotes: ''
+            notes: avecNotes ? 'chargement' : 'confirmees', liste: [], livrees: null, compteNotes: null, messageNotes: ''
         };
         r.pseudonyme.value = pseudonymeGarde();
 
@@ -964,8 +988,8 @@ function ouvrir(id, options) {
         document.addEventListener('keydown', surTouche, true);
         document.body.appendChild(r.overlay);
         _dessiner(r, etat);
-        if (definitif) (deja ? r.nomRetape : r.pseudonyme).focus();
-        else { r.btnAnnuler.focus(); _chargerLesNotes(r, etat); }
+        if (avecNotes) { r.btnAnnuler.focus(); _chargerLesNotes(r, etat); }
+        else (deja ? r.nomRetape : r.pseudonyme).focus();
     });
 }
 
@@ -982,6 +1006,7 @@ window.ClotureTrimestre = {
     CLE_NOTES: CLE_NOTES,
     listeDesNotes: listeDesNotes,
     notesLivreesDe: notesLivreesDe,
+    notesInscrites: notesInscrites,
     confirmerNotes: confirmerNotes,
     preparerFichier: preparerFichier,
     reglagesDeLaPratique: reglagesDeLaPratique,

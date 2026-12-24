@@ -42,6 +42,9 @@ async function ouvrir(page, options) {
     await page.evaluate(async ({ CLOS, ACTIF, FICHIER, sansFichier }) => {
         const clos = { id: CLOS, nom: 'Automne 2031', archive: true, dateFin: '2031-12-20' };
         if (!sansFichier) clos.codexDataAnonyme = { nom: FICHIER, date: '2031-12-20' };
+        // Clos par la fenêtre d'aujourd'hui : les notes livrées sont inscrites. `sansFichier` : un trimestre clos AVANT, sans elles.
+        if (!sansFichier) await db.set(CLOS + '_notesLivrees', { '2031001': { note: 71, retenue: false }, '2031002': { note: null, retenue: false } });
+        await db.set(CLOS + '_indicesCP', { '2031001': { actuel: { C: 80, P: 71 } } });
         await db.set('trimestres', [{ id: ACTIF, nom: 'Hiver 2032', actif: true }, clos]);
         await db.set('trimestreActif', ACTIF);
         await db.set('cours', [{ id: 'C1', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature' }]);
@@ -123,6 +126,17 @@ test.describe('Clore définitivement un trimestre clos', () => {
         await ouvrir(page, { sansFichier: true });
         const fenetre = await ouvrirLaFenetre(page);
         const clore = fenetre.locator('[data-cloture="clore"]');
+        // Un trimestre clos AVANT que « Clore » inscrive les notes : la liste se fait ici, d'abord.
+        await expect(fenetre.locator('[data-etape="notes"]')).toContainText('Ce trimestre a été clos avant que Luciole inscrive les notes finales');
+        await expect(fenetre.locator('.cloture-etape-titre')).toHaveText(['1. Les notes finales', '2. Garder un codex data anonymisé', '3. Ce qui est détruit, et ce qui ne l\'est pas']);
+        await expect(fenetre.locator('#cloture-pseudonyme')).toBeHidden();
+        await expect(fenetre.locator('input[data-cloture-note-da="2031001"]')).toHaveValue('71');
+        await fenetre.locator('input[data-cloture-note-da="2031001"]').fill('73');
+        await fenetre.locator('[data-cloture="confirmer-notes"]').click();
+        await expect(fenetre.locator('[data-cloture-note="notes-confirmees"]')).toHaveText('Notes confirmées : 2 élèves, dont 1 note fixée par toi et 1 sans note.');
+        // Le trimestre est clos : la liste est rangée, la note retenue n'est pas écrite.
+        expect(await page.evaluate((CLOS) => [db.getSync(CLOS + '_notesLivrees', null), db.getSync(CLOS + '_notesRetenues', null)], CLOS))
+            .toEqual([{ '2031001': { note: 73, retenue: true }, '2031002': { note: null, retenue: false } }, null]);
         await expect(fenetre.locator('#cloture-pseudonyme')).toBeVisible();
         await expect(fenetre.locator('[data-cloture-note="sans-mesures"]')).toBeVisible();
         await expect(fenetre.locator('#cloture-nom-retape')).toBeDisabled();
