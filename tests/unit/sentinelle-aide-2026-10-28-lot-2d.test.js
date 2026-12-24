@@ -398,7 +398,7 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
     it('ressources : la bibliographie seule, entière ; ses liens s\'ouvrent sans donner accès à la page', () => {
         const t = texteDe('ressources');
         expect(t).not.toMatch(/Double licence|AGPL|LICENSE|Approche systémique|codexnumeris\.org\/apropos/);
-        expect(entree('ressources').querySelectorAll('.text-09-lh16-pl20-indent > p')).toHaveLength(14);
+        expect(entree('ressources').querySelectorAll('.text-09-lh16-pl20-indent > p')).toHaveLength(18);   // 14 + les quatre textes officiels (Grégoire, 24 déc. 2026)
         const liens = [...entree('ressources').querySelectorAll('a[target="_blank"]')];
         expect(liens.length).toBe(4);
         expect(liens.filter((a) => a.getAttribute('rel') !== 'noopener noreferrer')).toEqual([]);
