@@ -128,7 +128,7 @@ test.describe('Clore définitivement un trimestre clos', () => {
         const clore = fenetre.locator('[data-cloture="clore"]');
         // Un trimestre clos AVANT que « Clore » inscrive les notes : la liste se fait ici, d'abord.
         await expect(fenetre.locator('[data-etape="notes"]')).toContainText('Ce trimestre a été clos avant que Luciole inscrive les notes finales');
-        await expect(fenetre.locator('.cloture-etape-titre')).toHaveText(['1. Les notes finales', '2. Garder un codex data anonymisé', '3. Ce qui est détruit, et ce qui ne l\'est pas']);
+        await expect(fenetre.locator('.cloture-etape-titre')).toHaveText(['1. Les notes finales', '2. Le portrait du groupe', '3. Garder un codex data anonymisé', '4. Ce qui est détruit, et ce qui ne l\'est pas']);   // lot 3 du portrait : il passe avant le fichier
         await expect(fenetre.locator('#cloture-pseudonyme')).toBeHidden();
         await expect(fenetre.locator('input[data-cloture-note-da="2031001"]')).toHaveValue('71');
         await fenetre.locator('input[data-cloture-note-da="2031001"]').fill('73');

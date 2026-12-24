@@ -27,3 +27,15 @@
 /* Dans la fenêtre « Clore » : les lignes des groupes-cours, sous le titre de l'étape. */
 .cloture-portraits { margin: 4px 0 0; }
 .cloture-portraits[hidden] { display: none; }
+
+/* Lot 3 (24 déc. 2026) — Labo › Bilan d'un trimestre clos : ce qui s'écrit encore, dit en tête. Aucune couleur neuve. */
+.bilan-avis-clos {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-element);
+    line-height: 1.5;
+}
+/* La zone qu'un trimestre clos laisse saisissable (index.html, `body.mode-archive`) : la classe ne peint rien. */
+.ouvert-au-trimestre-clos { opacity: 1; }

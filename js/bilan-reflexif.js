@@ -83,7 +83,9 @@ function initialiserBilanReflexif() {
         etat.reflexion = rSauve;
     } else {
         etat.reflexion = BILAN_REFLEXIF_DATA.creerAutoReflexionVide(etat.questionnaire, etat.parcours);
-        sauvegarderReflexion();
+        // Lot 3 du portrait (24 déc. 2026) : l'auto-réflexion s'écrit encore dans un trimestre clos, mais par un GESTE.
+        // Ouvrir Labo › Bilan n'y écrit rien : la fiche vide reste en mémoire jusqu'à la première réponse.
+        if (!(typeof window.estTrimestreArchive === 'function' && window.estTrimestreArchive())) sauvegarderReflexion();
     }
 
     // Charger les résultats existants
@@ -98,13 +100,41 @@ function initialiserBilanReflexif() {
     afficherVue(etat.vue);
 }
 
+// Lot 3 du portrait (24 déc. 2026). Mots À VALIDER par Grégoire (P13, P15 de la consigne).
+var MOT_CLOS = 'Ce trimestre est clos. Tu peux encore y ajouter l\u2019appréciation des élèves et ton bilan\u00a0; le reste ne change plus.';
+var MOT_ARRIVEE = 'Ajoute l\u2019appréciation ici, puis reviens à ton trimestre en cours pour reprendre «\u00a0Clore définitivement\u00a0».';
+var arriveePourLAppreciation = null;   // l'id du trimestre ouvert par « Ajouter une appréciation », ou rien
+
+/** Le trimestre ouvert est clos, sans « Permission d'écriture ». */
+function estTrimestreClosIci() {
+    if (typeof window.estTrimestreArchive !== 'function' || !window.estTrimestreArchive()) return false;
+    return !document.body.classList.contains('mode-ecriture-temp');
+}
+
+/**
+ * « Ajouter une appréciation », depuis la fenêtre « Clore définitivement » : ouvre Labo › Bilan › « Importer les
+ * résultats » du trimestre qui vient d'être ouvert en consultation, et dit comment reprendre le geste. La phrase
+ * reste tant que ce trimestre est à l'écran (elle sert surtout APRÈS l'import) ; elle part avec lui.
+ */
+function arriverPourLAppreciation() {
+    arriveePourLAppreciation = typeof window.obtenirTrimestreId === 'function' ? window.obtenirTrimestreId() : null;
+    etat.vue = 'import';
+    if (typeof window.afficherSection === 'function') window.afficherSection('labo');
+    if (typeof window.afficherSousSection === 'function') window.afficherSousSection('labo-bilan');
+}
+
 function rendreInterface() {
     var conteneur = document.getElementById('bilan-conteneur-principal');
     if (!conteneur) return;
 
     var hasResultats = !!etat.resultats;
+    if (arriveePourLAppreciation && (typeof window.obtenirTrimestreId !== 'function' || window.obtenirTrimestreId() !== arriveePourLAppreciation)) arriveePourLAppreciation = null;
+    var arrivee = !!arriveePourLAppreciation && estTrimestreClosIci();
 
     conteneur.innerHTML = [
+        // Lot 3 du portrait (24 déc. 2026) : dans un trimestre clos, dire ce qui s'écrit encore. Textes fixes, sans donnée.
+        arrivee ? '<p class="bilan-avis-clos" role="status" data-bilan="arrivee">' + MOT_ARRIVEE + '</p>' : '',
+        estTrimestreClosIci() ? '<p class="bilan-avis-clos" data-bilan="clos">' + MOT_CLOS + '</p>' : '',
         '<div class="bilan-nav">',
             '<button class="bilan-nav-btn actif" data-action="BilanReflexif.afficherVue" data-param="editeur">Questionnaire</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="parcours">Parcours</button>',
@@ -116,10 +146,10 @@ function rendreInterface() {
         '</div>',
         '<div id="bilan-vue-editeur" class="bilan-vue"></div>',
         '<div id="bilan-vue-parcours" class="bilan-vue"></div>',
-        '<div id="bilan-vue-reflexion" class="bilan-vue"></div>',
+        '<div id="bilan-vue-reflexion" class="bilan-vue ouvert-au-trimestre-clos"></div>',
         '<div id="bilan-vue-import" class="bilan-vue"></div>',
         '<div id="bilan-vue-rapport" class="bilan-vue"></div>',
-        '<div id="bilan-vue-portrait" class="bilan-vue"><div id="portrait-zone"></div></div>',
+        '<div id="bilan-vue-portrait" class="bilan-vue"><div id="portrait-zone" class="ouvert-au-trimestre-clos"></div></div>',
         '<div id="bilan-toast" class="bilan-toast"></div>'
     ].join('');
 }
@@ -216,6 +246,7 @@ if (typeof _originalAfficherSection === 'function') {
 // API publique
 window.BilanReflexif = {
     afficherVue: afficherVue,
+    arriverPourLAppreciation: arriverPourLAppreciation,
     rendreInterface: rendreInterface,
     // Éditeur Likert — déplacé vers BilanReflexifEditeur (PLAN §4.1.d), forwarders
     modifierTitre: BilanReflexifEditeur.modifierTitre,

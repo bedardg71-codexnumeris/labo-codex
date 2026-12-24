@@ -52,7 +52,8 @@ function rendreImport() {
 
     // Portrait de fin de trimestre, lot 1 (24 déc. 2026) : l'appréciation de l'enseignement remise par
     // l'établissement se lit sans questionnaire dans Luciole (appreciation-enseignement-ecran.js).
-    html.push('<div id="' + AppreciationEnseignementEcran.ID_ZONE + '"></div>');
+    // Lot 3 du portrait : la zone reste saisissable dans un trimestre clos (`.ouvert-au-trimestre-clos`, index.html).
+    html.push('<div id="' + AppreciationEnseignementEcran.ID_ZONE + '" class="ouvert-au-trimestre-clos"></div>');
     html.push('<h3 class="appreciation-titre appreciation-titre--suite">R\u00e9ponses \u00e0 ton questionnaire</h3>');
 
     if (!etat.questionnaire || obtenirToutesLesQuestions().length === 0) {
@@ -109,7 +110,13 @@ function declencherImport() {
     if (fileInput) fileInput.click();
 }
 
+// Lot 3 du portrait (24 déc. 2026) : `resultatsBilan` s'écrivait par `db.setSync`, hors du refus d'un trimestre clos.
+function _resultatsRefusesAuTrimestreClos(geste) {
+    return !!(window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(CLE_RESULTATS(), geste));
+}
+
 function chargerResultatsDemo() {
+    if (_resultatsRefusesAuTrimestreClos('Charger des résultats de démonstration')) return;
     etat.resultats = BILAN_REFLEXIF_DATA.genererResultatsDemo();
     db.setSync(CLE_RESULTATS(), etat.resultats);
     rendreInterface();
@@ -552,6 +559,7 @@ function annulerImport() {
 
 function confirmerImport() {
     if (!etat.donneesCSVParsees || !etat.mappingImport) return;
+    if (_resultatsRefusesAuTrimestreClos('Importer les réponses au questionnaire')) return;
 
     var donnees = etat.donneesCSVParsees.donnees;
     var mapping = etat.mappingImport;

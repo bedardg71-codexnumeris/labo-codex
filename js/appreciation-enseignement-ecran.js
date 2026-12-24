@@ -51,11 +51,6 @@ function _nomGroupe(gc) {
     return (typeof nomAfficheGroupeCours === 'function' && nomAfficheGroupeCours(gc)) || gc.nom || gc.id;
 }
 
-function _trimestreClos() {
-    if (typeof window.estTrimestreArchive !== 'function' || !window.estTrimestreArchive()) return false;
-    return !document.body.classList.contains('mode-ecriture-temp');
-}
-
 function _pluriel(n, un, plusieurs) { return n + '\u00a0' + (n > 1 ? plusieurs : un); }
 
 function _dateCourte(iso) {
@@ -105,7 +100,8 @@ function _htmlAccueil() {
         return html.join('');
     }
 
-    const clos = _trimestreClos();
+    // Lot 3 du portrait (24 déc. 2026, décision 5 et SP6) : dans un trimestre clos, l'appréciation s'ajoute, se remplace et
+    // se retire encore. Le refus du lot 1 est retiré d'ici ; l'exception vit dans js/modes.js, à un seul endroit.
     html.push('<ul class="appreciation-groupes">');
     groupes.forEach((gc) => {
         const enr = AppreciationEnseignement.lire(gc.id);
@@ -122,7 +118,7 @@ function _htmlAccueil() {
             const ouvert = groupeOuvert === gc.id;
             html.push('<div class="appreciation-groupe-gestes">');
             html.push('<button type="button" class="btn btn-neutre" aria-expanded="' + (ouvert ? 'true' : 'false') + '" data-action="AppreciationEnseignementEcran.basculerResultats" data-param="' + h(gc.id) + '">' + (ouvert ? 'Fermer' : 'Voir les r\u00e9sultats') + '</button>');
-            if (!clos) html.push('<button type="button" class="btn btn-supprimer" data-action="AppreciationEnseignementEcran.retirer" data-param="' + h(gc.id) + '">Retirer</button>');
+            html.push('<button type="button" class="btn btn-supprimer" data-action="AppreciationEnseignementEcran.retirer" data-param="' + h(gc.id) + '">Retirer</button>');
             html.push('</div>');
         }
         html.push('</div>');
@@ -131,14 +127,10 @@ function _htmlAccueil() {
     });
     html.push('</ul>');
 
-    if (clos) {
-        html.push('<p class="appreciation-vide">Ce trimestre est clos\u00a0: aucune appr\u00e9ciation ne peut y \u00eatre ajout\u00e9e.</p>');
-    } else {
-        html.push('<div class="appreciation-gestes">');
-        html.push('<button type="button" class="btn btn-principal" data-action="AppreciationEnseignementEcran.choisirFichier">Importer un fichier d\u2019appr\u00e9ciation</button>');
-        html.push('<input type="file" id="appreciation-fichier" accept=".csv,.tsv,.txt,text/csv" class="appreciation-fichier" tabindex="-1" aria-hidden="true">');
-        html.push('</div>');
-    }
+    html.push('<div class="appreciation-gestes">');
+    html.push('<button type="button" class="btn btn-principal" data-action="AppreciationEnseignementEcran.choisirFichier">Importer un fichier d\u2019appr\u00e9ciation</button>');
+    html.push('<input type="file" id="appreciation-fichier" accept=".csv,.tsv,.txt,text/csv" class="appreciation-fichier" tabindex="-1" aria-hidden="true">');
+    html.push('</div>');
     html.push('</section>');
     return html.join('');
 }
