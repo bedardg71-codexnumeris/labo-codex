@@ -44,7 +44,9 @@ Consigne : `plans de travail/CONSIGNE-2026-12-22-premiers-pas.md`, lot A. Décis
 - **`enrichirPrefsV3DepuisTrimestres` (#429)** comparait aux défauts courants pour savoir si une valeur avait été choisie. Elle est figée sur ses défauts d'origine (`DEFAUTS_AU_429`), sinon le changement de défaut lui aurait fait écraser des choix.
 - **`VERSION_DES_DEFAUTS_ETEINTS = '1.288.0'`** (`js/codex.js`) : si le lot sort sous un autre numéro, cette constante doit le suivre.
 
-## Textes et suppositions à valider (un seul lot)
+## Textes et suppositions (un seul lot)
+
+**VALIDÉS par Grégoire le 23 déc. 2026, 19 h 42 (Toronto), les neuf, tels quels.** Tous étaient déjà au code : aucun changement à faire.
 
 1. **Aide, carte RàI.** « …(Suivi › Dépistage), éteinte au départ dans une nouvelle installation. » remplace « …cochée au départ. »
 2. **Aide, carte des options.** « Deux options, éteintes au départ dans une nouvelle installation, que tu coches si ta pratique en a l'usage. » remplace « Deux options, cochées au départ, que tu décoches si ta pratique n'en a pas l'usage. »
