@@ -99,7 +99,28 @@ describe('#439 · le guide du cadre réglementaire (RREC)', () => {
         [som, pan].forEach((t) => {
             expect(t).not.toMatch(/traditionnel|sommative classique|punit|moyenner tout le parcours|facilite la transition/i);
         });
-        expect(pan).toContain('Ce que le Conseil reproche au cumul');
+        expect(pan).toContain('Ce que le Conseil écrit du cumul');
+    });
+
+    // Grégoire, 24 déc. 2026, 11 h 08 : on ne juge pas la pratique cumulative, on RÉFÈRE au rapport du Conseil
+    // (Évaluer pour que ça compte vraiment, 2018), qu'il a déposé. Chaque citation est vérifiée sur ce fichier et
+    // porte sa page (folio imprimé).
+    it('les citations du Conseil portent leur page, et les jugements non attribués sont partis', () => {
+        const som = toutLeTexte(ouvrir('som'));
+        const pan = toutLeTexte(ouvrir('pan'));
+        expect(som).toContain('particulièrement pénalisés par le cumul de points » (p. 10)');
+        expect(som).toContain('C\'est ce qui explique en partie pourquoi la tradition du cumul de points s\'est perpétuée » (p. 10)');
+        expect(som).toContain('« ne témoigne pas fidèlement des acquis d\'une personne qui a connu un début difficile »');
+        expect(som).toContain('(Scallon, 2015, cité dans CSE, 2018, p. 10)');
+        expect(pan).toContain('sont les deux finalités essentielles que nos travaux ont permis de dégager » (p. 6)');
+        expect(pan).toContain('est une condition essentielle à son efficacité » (p. 8)');
+        expect(pan).toContain('(Astolfi, 1997, cité p. 7)');
+        expect(pan).toContain('correspond à des niveaux de maîtrise » (p. 20)');
+        expect(pan).toContain('Lafortune et Allal (2008)');
+        expect(pan).toContain('les plus récentes » (p. 19)');
+        [som, pan].forEach((t) => {
+            expect(t).not.toMatch(/irritant|sans détour|tire vers le bas|quel problème|remet en cause|faute à pénaliser|te gêne|sortir du cumul/i);
+        });
     });
 
     it('REGISTRE — jamais « garantir », à aucune forme', () => {

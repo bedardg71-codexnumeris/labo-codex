@@ -238,11 +238,11 @@
                     titre: 'Ce que mesure une moyenne pondérée',
                     contenu: `
 <p>La pratique <strong>cumulative</strong> habituelle calcule une <strong>moyenne pondérée</strong> : chaque évaluation reçoit une note, chaque note pèse selon sa pondération, et la somme donne le résultat final. C'est la pratique la plus répandue dans le réseau collégial, et celle que Luciole propose par défaut.</p>
-<p>Cette mécanique est claire et défendable. Mais il vaut la peine de regarder ce qu'elle mesure exactement – et ce qu'elle laisse de côté.</p>
+<p>Cette mécanique est claire et défendable. Il vaut la peine de regarder ce qu'elle mesure exactement.</p>
 <h4>« Sommatif » ne veut pas dire « addition »</h4>
-<p>Le mot prête à confusion. Selon Scallon, cité par le Conseil supérieur de l'éducation, «&nbsp;[i]l ne s'agit pas […] d'additionner des résultats partiels pour établir une somme. Il s'agit plutôt de s'appuyer sur des accomplissements observés en cours de route pour éclairer le jugement qui devra être porté sur une performance terminale.&nbsp;» Autrement dit, le sommatif est censé être un <em>bilan</em>, pas une simple addition.</p>
-<p>Dans les faits, la moyenne pondérée fait quand même une addition : elle agrège tout ce qui a été noté pendant le trimestre, y compris les premiers essais.</p>
-<p class="guide-pedagogique-ref">Conseil supérieur de l'éducation (2018). <em>Évaluer pour que ça compte vraiment. Rapport sur l'état et les besoins de l'éducation 2016-2018</em>, Québec, chapitres 2 et 3.</p>`
+<p>Le mot prête à confusion. Selon Scallon, cité par le Conseil supérieur de l'éducation, «&nbsp;[i]l ne s'agit pas […] d'additionner des résultats partiels pour établir une somme. Il s'agit plutôt de s'appuyer sur des accomplissements observés en cours de route pour éclairer le jugement qui devra être porté sur une performance terminale&nbsp;» (Scallon, 2015, cité dans CSE, 2018, p. 10). Autrement dit, le sommatif est censé être un <em>bilan</em>, pas une simple addition.</p>
+<p>La moyenne pondérée, elle, fait une addition : elle agrège tout ce qui a été noté pendant le trimestre.</p>
+<p class="guide-pedagogique-ref">Conseil supérieur de l'éducation (2018). <em>Évaluer pour que ça compte vraiment. Rapport sur l'état et les besoins de l'éducation 2016-2018</em>, Québec, Le Conseil, p. 10.</p>`
                 },
                 {
                     titre: 'Tes règles spéciales',
@@ -257,18 +257,14 @@
 <div class="guide-pedagogique-astuce">Si tu utilises déjà le remplacement automatique et des pondérations croissantes, tu es plus proche de l'esprit des pratiques alternatives que tu ne le crois.</div>`
                 },
                 {
-                    titre: 'Quand la moyenne te gêne',
+                    titre: 'Ce que le Conseil dit du cumul de points',
                     contenu: `
-<p>La moyenne pondérée a une limite que le Conseil supérieur de l'éducation a documentée : elle <strong>garde la trace des premières erreurs</strong> dans le résultat final.</p>
-<p>Le Conseil l'énonce sans détour : «&nbsp;en cumulant les étapes au bulletin […], on garde aussi la trace des premières erreurs dans le résultat final […], ce qui fait en sorte que cette note ne témoigne pas toujours adéquatement des acquis réels de l'élève ou de l'étudiant. Ceux qui connaissent des débuts difficiles se retrouvent particulièrement pénalisés par le cumul de points.&nbsp;»</p>
-<p>Cela se reconnaît à quelques irritants concrets :</p>
-<ul>
-    <li>l'étudiant·e qui a fini par tout comprendre, mais que sa moyenne tire vers le bas à cause de ses premiers travaux&nbsp;;</li>
-    <li>la rétroaction soigneusement écrite, mais ignorée parce qu'une note l'accompagnait&nbsp;;</li>
-    <li>la négociation de points en fin de trimestre, déconnectée de l'apprentissage réel.</li>
-</ul>
-<p>Aucun de ces irritants n'est une faute de l'enseignant·e&nbsp;: ce sont des effets de la mécanique du cumul.</p>
-<div class="guide-pedagogique-astuce">Si ces situations te parlent, il existe d'autres manières de noter, qui certifient ce que l'étudiant·e sait faire <em>à la fin</em>. C'est l'objet du guide <strong>« Modalités d'évaluation »</strong>.</div>`
+<p>Dans son rapport <em>Évaluer pour que ça compte vraiment</em> (2018), le Conseil supérieur de l'éducation observe que le cumul de points <strong>garde la trace des premières erreurs</strong> dans le résultat final.</p>
+<p>Le Conseil écrit : «&nbsp;en cumulant les étapes au bulletin […], on garde aussi la trace des premières erreurs dans le résultat final […], ce qui fait en sorte que cette note ne témoigne pas toujours adéquatement des acquis réels de l'élève ou de l'étudiant. Ceux qui connaissent des débuts difficiles se retrouvent particulièrement pénalisés par le cumul de points&nbsp;» (p. 10).</p>
+<p>Le même passage donne la raison d'être du cumul : il est «&nbsp;prudent de fonder le jugement évaluatif sur plusieurs traces d'apprentissage, notamment pour s'assurer d'une certaine stabilité du développement de la compétence. C'est ce qui explique en partie pourquoi la tradition du cumul de points s'est perpétuée&nbsp;» (p. 10).</p>
+<p>Le rapport y revient dans une section entière (4.3, p. 56), où il écrit qu'une note fondée sur un cumul de points «&nbsp;ne témoigne pas fidèlement des acquis d'une personne qui a connu un début difficile&nbsp;».</p>
+<p class="guide-pedagogique-ref">Conseil supérieur de l'éducation (2018). <em>Évaluer pour que ça compte vraiment. Rapport sur l'état et les besoins de l'éducation 2016-2018</em>, Québec, Le Conseil, p. 10 et 56.</p>
+<div class="guide-pedagogique-astuce">Si ce constat te parle, il existe d'autres manières de noter, qui certifient ce que l'étudiant·e sait faire <em>à la fin</em>. C'est l'objet du guide <strong>« Modalités d'évaluation »</strong>.</div>`
                 }
             ]
         },
@@ -284,14 +280,14 @@
             cssPrefix: 'guide-pan',
             pages: [
                 {
-                    titre: 'Pourquoi sortir du cumul de points ?',
+                    titre: 'Ce que dit le Conseil supérieur de l’éducation',
                     contenu: `
-<p>Avant de présenter d'autres manières de noter, il faut comprendre <strong>à quel problème elles répondent</strong>. Ce problème, le Conseil supérieur de l'éducation l'a documenté dans <em>Évaluer pour que ça compte vraiment</em> (2018). Le Conseil n'y parle pas de pratiques alternatives – mais il remet en cause la notation sommative fondée sur le cumul de points.</p>
-<p>L'évaluation poursuit <strong>deux finalités</strong> : <em>soutenir l'apprentissage</em> (la fonction formative, continue) et <em>témoigner des acquis</em> (la fonction certificative, en fin de parcours). Le cumul de points mêle les deux : en additionnant toutes les notes du trimestre, il transforme chaque évaluation formative en verdict qui pèse dans le résultat final.</p>
-<h4>Ce que le Conseil reproche au cumul</h4>
-<p>Le Conseil l'énonce ainsi : «&nbsp;on garde aussi la trace des premières erreurs dans le résultat final […], ce qui fait en sorte que cette note ne témoigne pas toujours adéquatement des acquis réels de l'élève ou de l'étudiant. Ceux qui connaissent des débuts difficiles se retrouvent particulièrement pénalisés par le cumul de points.&nbsp;»</p>
-<p>L'erreur, justement, n'est pas une faute à pénaliser. Le Conseil rappelle, citant Astolfi, que «&nbsp;l'erreur est un témoin qui permet de repérer les difficultés&nbsp;» dans le travail d'apprentissage.</p>
-<p class="guide-pedagogique-ref">Conseil supérieur de l'éducation (2018). <em>Évaluer pour que ça compte vraiment. Rapport sur l'état et les besoins de l'éducation 2016-2018</em>, Québec, chapitres 2 et 3. — Talbert, R., &amp; Clark, D. (2023). <em>Grading for Growth: A Guide to Alternative Grading Practices</em>. Routledge.</p>`
+<p>Avant de présenter d'autres manières de noter, il est utile de lire <strong>ce que le Conseil supérieur de l'éducation écrit</strong> dans <em>Évaluer pour que ça compte vraiment</em> (2018). Le Conseil n'y parle pas de pratiques alternatives&nbsp;; il y examine la note fondée sur un cumul de points (section 4.3, p. 56).</p>
+<p>Le Conseil dégage <strong>deux finalités</strong> de l'évaluation : «&nbsp;[s]outenir l'apprentissage et témoigner des acquis sont les deux finalités essentielles que nos travaux ont permis de dégager&nbsp;» (p. 6). De l'évaluation qui soutient l'apprentissage, il écrit que l'engagement de l'étudiant·e «&nbsp;dans ce processus qui ne compte pas dans un cumul de points est une condition essentielle à son efficacité&nbsp;» (p. 8).</p>
+<h4>Ce que le Conseil écrit du cumul</h4>
+<p>«&nbsp;[O]n garde aussi la trace des premières erreurs dans le résultat final […], ce qui fait en sorte que cette note ne témoigne pas toujours adéquatement des acquis réels de l'élève ou de l'étudiant. Ceux qui connaissent des débuts difficiles se retrouvent particulièrement pénalisés par le cumul de points&nbsp;» (p. 10).</p>
+<p>Sur l'erreur, le Conseil cite Astolfi : «&nbsp;l'erreur est un témoin qui permet de repérer les difficultés auxquelles se heurte le processus d'apprentissage&nbsp;» (Astolfi, 1997, cité p. 7).</p>
+<p class="guide-pedagogique-ref">Conseil supérieur de l'éducation (2018). <em>Évaluer pour que ça compte vraiment. Rapport sur l'état et les besoins de l'éducation 2016-2018</em>, Québec, Le Conseil, p. 6, 7, 8, 10, 17, 19, 20 et 56. — Talbert, R., &amp; Clark, D. (2023). <em>Grading for Growth: A Guide to Alternative Grading Practices</em>. Routledge.</p>`
                 },
                 {
                     titre: 'Deux familles d’alternatives',
@@ -312,7 +308,7 @@
                     contenu: `
 <p>Luciole implémente actuellement <strong>deux PAN</strong> – deux manières concrètes de certifier l'atteinte plutôt que d'additionner. La pratique sommative reste offerte comme point de comparaison.</p>
 <h4>Hybride (code STD, aussi appelée Maîtrise)</h4>
-<p>Tu évalues par <strong>niveaux de maîtrise</strong> (par exemple l'échelle IDME : Incomplet, Développement, Maîtrise, Étendu). La note est construite à partir de la démonstration de compétence, pas d'une moyenne. C'est la transposition, au collégial, de ce que le Conseil supérieur de l'éducation décrit comme le <em>bulletin descriptif</em> : «&nbsp;l'échelle de notation du bulletin descriptif repose sur l'atteinte de critères et correspond à des niveaux de maîtrise.&nbsp;» En anglais : <em>Standards-Based Grading</em>.</p>
+<p>Tu évalues par <strong>niveaux de maîtrise</strong> (par exemple l'échelle IDME : Incomplet, Développement, Maîtrise, Étendu). La note est construite à partir de la démonstration de compétence, pas d'une moyenne. C'est la transposition, au collégial, de ce que le Conseil supérieur de l'éducation décrit comme le <em>bulletin descriptif</em> : «&nbsp;l'échelle de notation du bulletin descriptif repose sur l'atteinte de critères et correspond à des niveaux de maîtrise&nbsp;» (p. 20). En anglais : <em>Standards-Based Grading</em>.</p>
 <h4>Par spécifications (code SPE)</h4>
 <p>Chaque travail est jugé <strong>conforme ou non conforme</strong> à des spécifications définies d'avance ; la note finale dépend du nombre de spécifications réussies (les «&nbsp;ensembles&nbsp;»). Le Conseil note d'ailleurs que la communication d'une évaluation certificative «&nbsp;peut également prendre une forme dichotomique : succès ou échec&nbsp;». En anglais : <em>Specifications Grading</em>.</p>
 <h4>Sommative (code SOM) – le point de contraste</h4>
@@ -335,12 +331,12 @@
 <h4>Une pratique n'est pas une fin en soi</h4>
 <p>Le Conseil supérieur de l'éducation rappelle que la valeur informative d'une note, seule, est pauvre : elle «&nbsp;ne dit rien des forces et des faiblesses de la personne&nbsp;». Une PAN ne corrige cela que si elle est <strong>accompagnée de rétroaction</strong> et intégrée à un dispositif d'apprentissage (enseignement explicite, dépistage RàI). Seule, elle peut donner l'impression d'une notation laxiste ; intégrée, elle devient un système défendable.</p>
 <h4>Le jugement professionnel prime</h4>
-<p>Dans toutes ces pratiques, l'algorithme propose, mais c'est ton <strong>jugement professionnel</strong> qui tranche. Le Conseil le définit comme «&nbsp;un processus qui mène à une prise de décision&nbsp;» exigeant «&nbsp;rigueur, cohérence et transparence&nbsp;». Luciole calcule une suggestion ; elle ne décide pas à ta place. L'idée que l'algorithme propose et que le jugement tranche est inspirée de Bruno Voisard, «&nbsp;La machine à produire des notes&nbsp;» (Substack, 4&nbsp;mai 2026).</p>
+<p>Dans toutes ces pratiques, l'algorithme propose, mais c'est ton <strong>jugement professionnel</strong> qui tranche. Le Conseil en reprend la définition de Lafortune et Allal (2008) : un «&nbsp;[p]rocessus qui mène à une prise de décision&nbsp;», qui «&nbsp;exige rigueur, cohérence et transparence&nbsp;» (p. 17). Luciole calcule une suggestion ; elle ne décide pas à ta place. L'idée que l'algorithme propose et que le jugement tranche est inspirée de Bruno Voisard, «&nbsp;La machine à produire des notes&nbsp;» (Substack, 4&nbsp;mai 2026).</p>
 <h4>Performance et dépistage : deux regards</h4>
-<p>Tu peux découpler la note (Performance) du dépistage (Niveau d'attention). La note suit la pratique choisie ; le dépistage, lui, regarde les productions les plus récentes – ce qui rejoint l'idée, citée par le Conseil d'après l'Ontario, de porter «&nbsp;une attention toute particulière aux preuves d'apprentissage les plus récentes&nbsp;».</p>
+<p>Tu peux découpler la note (Performance) du dépistage (Niveau d'attention). La note suit la pratique choisie ; le dépistage, lui, regarde les productions les plus récentes , ce qui rejoint l'idée, citée par le Conseil d'après le ministère de l'Éducation de l'Ontario (2010), de porter «&nbsp;une attention toute particulière aux preuves d'apprentissage les plus récentes&nbsp;» (p. 19).</p>
 <h4>Et le cadre légal ?</h4>
 <p>Choisir une PAN ne te place pas hors du règlement : le seuil de réussite de 60&nbsp;% et les règles de ta PIEA continuent de s'appliquer. Ce volet est traité dans le guide compagnon <strong>« Cadre réglementaire »</strong>.</p>
-<div class="guide-pedagogique-astuce">En résumé : le Conseil fournit le <em>pourquoi</em> (selon lui, le cumul ne témoigne pas toujours adéquatement des acquis), les PAN et les PRÉN fournissent le <em>comment</em> (certifier l'atteinte, ou dissocier la rétroaction de la note), et le guide réglementaire fournit le <em>cadre</em> (60&nbsp;%, PIEA).</div>`
+<div class="guide-pedagogique-astuce">En résumé : le Conseil fournit le <em>pourquoi</em> (selon lui, une note fondée sur le cumul «&nbsp;ne témoigne pas toujours adéquatement des acquis réels&nbsp;», p. 10), les PAN et les PRÉN fournissent le <em>comment</em> (certifier l'atteinte, ou dissocier la rétroaction de la note), et le guide réglementaire fournit le <em>cadre</em> (60&nbsp;%, PIEA).</div>`
                 }
             ]
         },
