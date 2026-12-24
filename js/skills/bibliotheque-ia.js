@@ -402,6 +402,8 @@ function _ligneRangee(skill, bibliotheque, reglages) {
 }
 
 function ouvrirFenetre() {
+    // Le compteur de pages : une ouverture, pas chaque fois que la fenêtre se redessine.
+    window.MesureUsage?.fenetreOuverteSi(!document.getElementById(ID_FENETRE), 'bibliotheque-ia');
     var bibliotheque = S().lireBibliotheque();
     var reglages = S().lireReglages();
     var liste = S().catalogue(bibliotheque);
