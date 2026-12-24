@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.291 (24 déc. 2026 : demande n° 260, reportée sur la 1.290.0 à l'assemblage du 24 déc., Toronto)
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.291.0 », PAS encore validés par Grégoire.
+            // Titre et lignes proposés par le fil « Assembler la version 1.291.0 » ; validation de Grégoire notée au relais de la version.
             version: '1.291',
             couleur: 'bleu',
             titre: 'Des parcours assistés à jour',
