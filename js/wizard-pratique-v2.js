@@ -749,7 +749,8 @@ const ETAPES_WIZARD = {
             {
                 id: 'infoMethodeSuggestion',
                 type: 'info',
-                texte: 'Suggestion statistique : un ancrage facultatif calculé à partir des niveaux atteints par cible. « L\'algorithme propose, le jugement tranche » — tu peux toujours t\'en écarter.'
+                // #1081 (4.49), décision de Grégoire du 13 oct. 2026 : l'idée est dite inspirée de sa source, sans guillemets de citation.
+                texte: 'Suggestion statistique : un ancrage facultatif calculé à partir des niveaux atteints par cible. L\'algorithme propose, le jugement tranche : tu peux toujours t\'écarter de cette suggestion. Idée inspirée de Bruno Voisard, « La machine à produire des notes » (Substack, 4 mai 2026).'
             },
             {
                 id: 'methodeSuggestionDen',

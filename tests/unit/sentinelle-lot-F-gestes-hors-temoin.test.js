@@ -64,7 +64,7 @@ const ANNONCES = {
     'js/productions-bibliotheque-ui.js': 3,
     'js/productions-bibliotheque.js': 2,
     'js/productions-import-export.js': 1,
-    'js/productions-liste.js': 2,
+    'js/productions-liste.js': 1,   // #1080 (3.17, 23 déc. 2026) : −1, `dupliquerProduction` passe par le témoin (`modifierEtAnnoncer`)
     'js/productions.js': 4,
     'js/profil-etudiant-rapport.js': 1,
     'js/registre-longitudinal.js': 4,

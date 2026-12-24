@@ -222,6 +222,35 @@
         return noeud;
     }
 
+    /** #1081 (4.186) — le mot d'une ressource emportée, par sa clé de collection dans le fichier. */
+    var LIBELLES_DEPENDANCE = {
+        grilles: 'Grille',
+        echelles: 'Échelle',
+        cartouches: 'Cartouche',
+        productions: 'Production',
+        pratiques: 'Pratique de notation'
+    };
+    var ORDRE_DEPENDANCES = ['grilles', 'echelles', 'cartouches', 'productions', 'pratiques'];
+
+    /**
+     * #1081 (4.186) — ce que le fichier emporte EN PLUS de l'item, une ligne par ressource : « Grille : « Nom » ».
+     * Lu dans `dependances.entites`, la liste même que `construirePackage` verse dans le fichier. Pur.
+     * @param {{entites?: Object}} dependances
+     * @returns {string[]}
+     */
+    function listerDependances(dependances) {
+        var entites = (dependances && dependances.entites) || {};
+        var cles = ORDRE_DEPENDANCES.filter(function (k) { return Array.isArray(entites[k]); })
+            .concat(Object.keys(entites).filter(function (k) { return ORDRE_DEPENDANCES.indexOf(k) === -1 && Array.isArray(entites[k]); }));
+        var lignes = [];
+        cles.forEach(function (k) {
+            entites[k].forEach(function (e) {
+                lignes.push((LIBELLES_DEPENDANCE[k] || k) + ' : « ' + ((e && (e.nom || e.titre)) || 'sans titre') + ' »');
+            });
+        });
+        return lignes;
+    }
+
     /**
      * Modale de confirmation avant export. Récapitule l'item, les
      * dépendances embarquées, la licence et l'attribution. Retourne
@@ -247,14 +276,16 @@
                 'Tu vas générer un fichier .luciole signé contenant la '
                 + (LIBELLES_TYPE[type] || type) + ' « ' + (entite.nom || entite.titre || 'sans titre') + ' ».'));
 
-            var nbDeps = 0;
-            Object.keys(dependances.entites || {}).forEach(function (k) {
-                nbDeps += dependances.entites[k].length;
-            });
-            if (nbDeps > 0) {
+            // #1081 (4.186) — LA LISTE RÉELLE de ce que le fichier emporte avec l'item, par type et par nom.
+            // Avant : un compte de ressources et une parenthèse générique, qui annonçait
+            // « grille, échelle et cartouches » même quand le fichier n'en contenait qu'une partie.
+            var lignesDeps = listerDependances(dependances);
+            if (lignesDeps.length > 0) {
                 carte.appendChild(el('p', null,
-                    'Le package embarque aussi ' + nbDeps + ' ressource(s) liée(s) '
-                    + '(grille, échelle et cartouches associées), pour que l\'item fonctionne chez la personne qui l\'importe.'));
+                    'Le fichier contient aussi, pour que tout fonctionne chez la personne qui l\'importe :'));
+                var listeDeps = el('ul', 'partage-export-contenu');
+                lignesDeps.forEach(function (ligne) { listeDeps.appendChild(el('li', null, ligne)); });
+                carte.appendChild(listeDeps);
             }
 
             // S5/#623 — DIRE d'où viennent les cartouches. Décision de Grégoire du
@@ -538,5 +569,6 @@
             });
     };
 
+    partageExport.listerDependances = listerDependances;   // #1081 (4.186) : pur, éprouvé par son banc
     window.partageExport = partageExport;
 })();
