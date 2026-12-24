@@ -3034,7 +3034,9 @@ var LIBELLES_DES_CLES = {
     // en fait l'union, sans conflit. Mots PROPOSÉS (TEXTES-2026-11-21-par-standards-lot-2.md, H2).
     inscriptionsCibles: { nom: 'les inscriptions sur les cibles', unite: 'inscription' },   // K2' (complément 9 h 17)
     // La note retenue (8 déc. 2026) : un objet { [da]: entrée }. Mots PROPOSÉS (rapport du 8 déc.).
-    notesRetenues: { nom: 'les notes que tu as fixées', unite: 'note' }
+    notesRetenues: { nom: 'les notes que tu as fixées', unite: 'note' },
+    // Les notes livrées (24 déc. 2026), inscrites à « Clore » : un objet { [da]: entrée }. Mots PROPOSÉS (rapport du lot E, N12).
+    notesLivrees: { nom: 'les notes finales livrées', unite: 'note' }
 };
 
 function _majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }

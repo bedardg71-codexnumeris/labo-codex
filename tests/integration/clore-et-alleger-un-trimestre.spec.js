@@ -181,6 +181,7 @@ async function clore(page) {
     await geste.click();
     const fenetre = page.locator('#overlay-cloture-trimestre');
     await expect(fenetre.locator('#cloture-titre')).toHaveText('Clore le trimestre « Hiver 2032 »');
+    await fenetre.locator('[data-cloture="confirmer-notes"]').click();   // 24 déc. 2026 : les notes livrées d'abord
     await fenetre.locator('[data-cloture="refuser"]').click();
     await fenetre.locator('[data-cloture="clore"]').click();
     return fenetre;

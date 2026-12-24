@@ -2291,6 +2291,7 @@
         'portfoliosEleves':         ['portfolio.js'],
         'interventions':            ['interventions.js'],
         'notesRetenues':            ['note-retenue.js'],   // la note retenue (8 déc. 2026)
+        'notesLivrees':             ['cloture-trimestre.js'],   // les notes livrées, inscrites à « Clore » (24 déc. 2026)
         // Structure pédagogique
         'productions':              ['productions.js'],
         'grillesTemplates':         ['grilles.js'],
