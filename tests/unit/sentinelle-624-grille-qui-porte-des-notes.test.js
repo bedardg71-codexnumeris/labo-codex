@@ -40,8 +40,11 @@ function monter(contenu) {
     const win = chargerScript('js/grilles.js', {
         db, cle, echapperHtml: (t) => String(t == null ? '' : t),
         genererIdUnique: (p) => p + 'NEUF',
-        alert: (m) => alertes.push(m), confirm: (m) => { questions.push(m); return true; }, prompt: () => null,
-        notifications: { succes() {}, erreur() {}, info() {}, avertissement() {} },
+        alert: () => { throw new Error('alert() natif appelé (#678)'); },
+        // #678 (1.288) : le refus passe par la fenêtre d'information de l'application ; `alertes` lit son titre et son message.
+        uiDialogues: { informer: async (o) => { alertes.push(o.titre + '\n\n' + o.message); } },
+        confirm: (m) => { questions.push(m); return true; }, prompt: () => null,
+        notifications: { succes() {}, erreur() {}, info() {}, warning() {} },
         document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {},
             body: { insertAdjacentHTML() {} }, createElement: () => ({ setAttribute() {}, appendChild() {}, style: {}, classList: { add() {}, remove() {} } }) },
         BibliothequeUI: { obtenirAuteurActif: () => 'banc', forgerInspireDe: () => null, repertoires: { rendre() {} } },
