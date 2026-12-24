@@ -14824,6 +14824,38 @@ label:has(+ textarea:disabled) {
     outline: none;
 }
 
+/* #1118 (1.288, lot A) : l'invitation à un outil éteint au départ (RàI dans Suivi du groupe, SOLO dans
+   profil › Accompagnement). Une porte vers le réglage, pas un réglage : texte, bouton(s), lien discret. */
+.invitation-outil {
+    margin: 16px 20px;
+    padding: 14px 16px;
+    border: 1px dashed var(--bordure-moyenne);
+    border-radius: var(--radius-moyen);
+}
+.profil-carte-invitation .invitation-outil {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+.invitation-outil-texte {
+    margin: 0 0 12px;
+    max-width: 75ch;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--texte-secondaire);
+}
+.invitation-outil-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+.invitation-outil-fermer {
+    margin-left: auto;
+    padding: 8px 4px;
+    font-size: 0.8rem;
+}
+
 /* Nom de la pratique active appliquée au calcul (#127 — pastille à gauche du bouton Réglages) */
 .note-finale-pratique-nom {
     font-size: 0.8rem;

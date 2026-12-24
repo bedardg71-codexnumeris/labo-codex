@@ -44,6 +44,10 @@ test('lot N4 · « Modèle simple », un élève sans forfait : « — » et la 
         const trimestreId = 'testN4'; const coursId = 'cours-N4'; const GC_ID = 'GC_N4';
         window.db.setSync('trimestres', [{ id: trimestreId, nom: 'Trimestre N4', actif: true }]);
         window.db.setSync('trimestreActif', trimestreId);
+        // ↻ 1.288, lot A (#1118) : le RàI est éteint au départ dans une installation
+        // neuve. La ligne « Performance globale (P) » vit dans la carte RàI du profil
+        // et la cause se lit aussi dans le dépistage du Suivi : le banc l'allume.
+        window.definirPreference('activerRai', true);
         window.db.setSync('infoCours', { id: coursId, codeCours: 'FRA101', groupe: '00001', _groupeCoursId: GC_ID }); // security-ok: fixture de test
         window.db.setSync('groupeCoursActif', { id: GC_ID, trimestreId });
         window.db.setSync(trimestreId + '_groupesCours', [{ id: GC_ID, trimestreId, coursId, groupeNum: '00001', pratiqueId: MODELE_SIMPLE.id, actif: true }]);

@@ -1028,6 +1028,9 @@ async function chargerCodex(fichierZip) {
     }
     _fileHandle = null;
 
+    // #1118 (1.288, lot A) : un codex d'avant les défauts éteints garde RàI et SOLO allumés.
+    _garderRaiEtSoloDUnCodexDAvant(donnees, manifeste, await db.get('preferencesUtilisateur', null));
+
     // #1184 : les clés `_…` restent à l'appareil, sauf la marque des archives.
     var entreesData = Object.entries(donnees).filter(_entreeEcriteALOuverture);
     let nbCles = 0;
@@ -2169,6 +2172,57 @@ function _codexPlusRecentQueLApp(versionCodex, versionApp) {
     return versionPlusRecente(versionCodex, versionApp);
 }
 
+/**
+ * #1118 (1.288, lot A) — la première version où RàI et SOLO sont éteints au départ. Un codex écrit avant elle
+ * vient d'une installation où une préférence ABSENTE se lisait allumée.
+ * ⚠ Si ce lot sort sous un autre numéro, cette constante le suit.
+ */
+const VERSION_DES_DEFAUTS_ETEINTS = '1.288.0';
+
+/** Le codex vient-il d'une version d'avant les défauts éteints ? Une version absente ou illisible : oui. */
+function _codexDAvantLesDefautsEteints(manifeste) {
+    var versionCodex = manifeste && manifeste.appVersion;
+    if (!_versionLisible(versionCodex)) return true;
+    return typeof versionPlusRecente === 'function' && versionPlusRecente(VERSION_DES_DEFAUTS_ETEINTS, versionCodex);
+}
+
+/**
+ * #1118 — à l'OUVERTURE d'un codex d'avant la 1.288 qui porte un trimestre réel : `true` pour RàI et SOLO quand
+ * les préférences du fichier ne portent pas la clé (même règle que `migrerDefautsEteints1118`, js/preferences.js ;
+ * une clé présente, même `false`, n'est jamais touchée). Le drapeau de la migration n'est pas consulté : il voyage
+ * avec les codex et ne doit pas empêcher ce cas. Un fichier sans préférences du tout laisse celles d'ici en
+ * place (l'ouverture n'écrit que les clés du fichier) : ce sont elles qu'on complète. Modifie `donnees`, que
+ * l'ouverture écrit ensuite.
+ * @returns {string[]} les clés posées
+ */
+function _garderRaiEtSoloDUnCodexDAvant(donnees, manifeste, prefsDIci) {
+    if (!_codexDAvantLesDefautsEteints(manifeste)) return [];
+    if (typeof window.aUnTrimestreReel !== 'function' || typeof window.garderAllumeCeQuiLEtait !== 'function') return [];
+    if (!window.aUnTrimestreReel(donnees.trimestres)) return [];
+    var prefs = Object.assign({}, _estObjetSimple(donnees.preferencesUtilisateur)
+        ? donnees.preferencesUtilisateur
+        : (_estObjetSimple(prefsDIci) ? prefsDIci : {}));
+    var posees = window.garderAllumeCeQuiLEtait(prefs);
+    if (posees.length > 0) donnees.preferencesUtilisateur = prefs;
+    return posees;
+}
+
+/**
+ * #1118 — à la FUSION, RàI et SOLO restent ceux d'ici (décision de Grégoire, 19 oct. 2026), même quand les
+ * préférences de l'autre codex sont prises en entier : la clé d'ici est gardée, et une clé absente ici le reste.
+ * @param {*} valeur - ce que la fusion s'apprête à écrire dans `preferencesUtilisateur` (`undefined` : rien)
+ * @param {*} lue - les préférences d'ici
+ */
+function _raiEtSoloRestentCeuxDIci(valeur, lue) {
+    if (!_estObjetSimple(valeur)) return valeur;
+    var ici = _estObjetSimple(lue) ? lue : {};
+    var res = Object.assign({}, valeur);
+    ['activerRai', 'afficherDescriptionsSOLO'].forEach(function(c) {
+        if (_a(ici, c)) res[c] = ici[c]; else delete res[c];
+    });
+    return res;
+}
+
 const TITRE_VERSION_PLUS_RECENTE = 'Ce codex vient d\'une version plus récente';
 
 /**
@@ -2832,6 +2886,11 @@ function _copiesPrisesDeLAutre(analyse, choix) {
  * @returns {*} la valeur à écrire, ou undefined : rien à écrire
  */
 function _valeurApresFusion(nomCle, lue, externe, analyse, choix, manquants) {
+    var valeur = _valeurApresFusionDeLaCle(nomCle, lue, externe, analyse, choix, manquants);
+    return nomCle === 'preferencesUtilisateur' ? _raiEtSoloRestentCeuxDIci(valeur, lue) : valeur;   // #1118
+}
+
+function _valeurApresFusionDeLaCle(nomCle, lue, externe, analyse, choix, manquants) {
     manquants = manquants || {};
     if (_estCleDeLaPalette(nomCle)) {
         return _coteDeLaPalette(analyse, choix) === 'externe'
@@ -5476,6 +5535,8 @@ window.Codex = {
     _fenetreVersionPlusRecente: _fenetreVersionPlusRecente,
     _nomsPourLaGarde: _nomsPourLaGarde,
     _planifierPurgeEspace: _planifierPurgeEspace,
+    _garderRaiEtSoloDUnCodexDAvant: _garderRaiEtSoloDUnCodexDAvant,   // #1118
+    _raiEtSoloRestentCeuxDIci: _raiEtSoloRestentCeuxDIci,
     _nomHabituelDuCodexAPart: _nomHabituelDuCodexAPart,   // #1020
     construireAvisCodexAPartRouvert: construireAvisCodexAPartRouvert,
     // #1077 — la règle des fichiers désignés, partagée avec trimestres.js et fichiers-restes.js

@@ -1447,6 +1447,7 @@ function chargerTableauBordApercu() {
         // Un seul calcul par rendu ; aucun accès au DOM ici, les couleurs se posent plus bas.
         calculerEtudiantsPrioritaires();
 
+        afficherInvitationRai(activerRai);   // #1118 : RàI éteint, l'invitation prend la place des barres
         if (activerRai) {
             afficherPatternsApprentissage(etudiantsAvecIndices);
             afficherNiveauxRaI(etudiantsAvecIndices);
@@ -2482,6 +2483,18 @@ function libelleCriteresMultiSurveilles(grille) {
 }
 
 /**
+ * #1118, A5 (mots validés par Grégoire le 22 déc. 2026) — le titre de la barre et la clé de son aide. SOLO éteint,
+ * tous les critères sont surveillés : le titre ne dit plus « (SOLO) » et l'aide ne parle plus de critères
+ * multistructurels.
+ * @returns {{titre: string, aide: string}}
+ */
+function titreBarrePatterns() {
+    return etiquettesSOLOLuesParDepistage()
+        ? { titre: 'Structure des apprentissages fondamentaux (SOLO)', aide: 'tdb-patterns' }
+        : { titre: 'Structure des apprentissages fondamentaux', aide: 'tdb-patterns-sans-solo' };
+}
+
+/**
  * Génère une barre de distribution pour les patterns d'apprentissage
  * 4 zones : Stable (vert) | Défi (bleu) | Émergent (jaune) | Critique (orange)
  *
@@ -2495,6 +2508,7 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
     // Lire les critères multistructurels pour le sous-titre contextuel
     var libelleMulti = libelleCriteresMultiSurveilles(
         typeof obtenirGrilleReferenceDepistage === 'function' ? obtenirGrilleReferenceDepistage() : null);
+    const { titre: titrePatterns, aide: aidePatterns } = titreBarrePatterns();
     // Sous-titre + 2 micro-actions (édition critères, choix grille dépistage).
     // Toujours rendu : si pas de critères, le libellé est vide mais les boutons restent accessibles.
     var barreActionsSolo = `
@@ -2521,7 +2535,7 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
     if (tousEnAttente) {
         return `
             <div class="distribution-container u-mb-15">
-                <h4 class="tb-titre-metrique" data-tooltip="tdb-patterns">Structure des apprentissages fondamentaux (SOLO)</h4>
+                <h4 class="tb-titre-metrique" data-tooltip="${aidePatterns}">${titrePatterns}</h4>
                 ${barreActionsSolo}
                 <div class="tb-texte-description" style="color: var(--texte-muted); font-style: italic;">
                     En attente de données pour ${nbTotal} étudiant${nbTotal > 1 ? 's' : ''}.
@@ -2711,7 +2725,7 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
 
     return `
         <div class="distribution-container u-mb-15">
-            <h4 class="tb-titre-metrique" style="margin-bottom: 4px;" data-tooltip="tdb-patterns">Structure des apprentissages fondamentaux (SOLO)</h4>
+            <h4 class="tb-titre-metrique" style="margin-bottom: 4px;" data-tooltip="${aidePatterns}">${titrePatterns}</h4>
             ${barreActionsSolo}
             ${messageFiabilite}
             <div class="barre-patterns tb-barre-simple">
@@ -3123,6 +3137,22 @@ function afficherSignalementsDepistage(etudiants) {
         conteneurIndicateurs.insertAdjacentHTML('beforebegin', html);
     } else {
         carteIndicateurs.insertAdjacentHTML('beforeend', html);
+    }
+}
+
+/**
+ * #1118 (1.288, lot A) — RàI éteint : l'invitation prend la place des barres dans la carte « Observation globale
+ * des besoins d'intervention » ; les barres d'un rendu d'avant sont retirées. RàI allumé : l'invitation part.
+ * Les mots et « Ne plus proposer » vivent dans `invitationOutilHTML` (profil-etudiant-helpers.js).
+ * @param {boolean} raiActive
+ */
+function afficherInvitationRai(raiActive) {
+    const conteneur = document.getElementById('conteneur-indicateurs-apprentissage');
+    if (!conteneur) return;
+    const sel = raiActive ? '.invitation-outil' : '.invitation-outil, .barre-patterns-container, .barre-rai-container';
+    conteneur.querySelectorAll(sel).forEach(function (e) { e.remove(); });
+    if (!raiActive && typeof window.invitationOutilHTML === 'function') {
+        conteneur.insertAdjacentHTML('afterbegin', window.invitationOutilHTML('rai'));
     }
 }
 
