@@ -4,6 +4,12 @@
 **Date de décision originale** : automne 2025 (formalisation : 14 mai 2026)
 **Auteur** : Grégoire Bédard
 
+> **Mise à jour du 24 déc. 2026 (revue des calculs, point 3 ; décision de Grégoire, 23 déc.).** Ce texte ne décrit
+> plus le code pour l'indice P. **P est la note du cours**, calculée par la pratique de notation active sur toutes les
+> productions qu'elle retient (`indicesCP`, `js/portfolio.js`), arrondie au dixième (#1076). La fenêtre des trois
+> dernières productions ne sert plus qu'au **dépistage** (la « Fenêtre d'analyse » de l'IPB et des forces et défis,
+> réglable). Le code fait foi ; la décision ci-dessous est gardée pour l'histoire.
+
 ---
 
 ## Contexte

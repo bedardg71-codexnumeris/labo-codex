@@ -102,9 +102,9 @@ describe('1.2 · aucun calcul modifié, aucune échelle déjà semée réécrite
     // ↻ 27 nov. 2026 (#1190, décision de Grégoire) : la phrase sous la bande P ne range plus par niveau, elle lit les deux
     // seuils de l'échelle ; ses deux lignes (le code « 0 » écarté, « PS » lu) partent avec elle. Restent six et une.
     const LIGNES = [
-        ['js/evaluation-calcul.js', "    return niveauDuPourcentage(pctFinal, echelleSelectionnee.niveaux, { sansNiveauZero: true });"],
-        ['js/evaluation-calcul.js', "    return niveauDuPourcentage(pct, niveaux, { sansNiveauZero: true });"],
-        ['js/comptes-erreurs-stock.js', "        var niveau = window.niveauDuPourcentage(r.pctBorne, ctx.niveaux, { sansNiveauZero: true });"],
+        ['js/evaluation-calcul.js', "    return niveauDuPourcentage(pctFinal, echelleSelectionnee.niveaux);"],
+        ['js/evaluation-calcul.js', "    return niveauDuPourcentage(pct, niveaux);"],
+        ['js/comptes-erreurs-stock.js', "        var niveau = window.niveauDuPourcentage(r.pctBorne, ctx.niveaux);"],
         ['js/echelles.js', "        .filter(n => n && n.code !== '0' && n.code !== 0)"],
         ['js/tableau-bord-apercu.js', "        .filter(n => n.code !== '0' && n.code !== 0 && window.niveauADesSeuils(n)) // Exclure niveau 0 (plagiat)"],
         ['js/contexte-qualification.js', "    return ((echelle && echelle.niveaux) || []).filter((n) => n && n.code !== '0' && n.code !== 0);"],

@@ -69,7 +69,7 @@ Orchestrateur. Calcule A pour chaque eleve du groupe et sauvegarde.
 }
 ```
 
-Chaine `calculerEtStockerIndicesCP()` pour recalculer E = (A x C x P)^(1/3).
+Chaine `calculerEtStockerIndicesCP()` pour recalculer C et P. (L'indice E = (A x C x P)^(1/3) est retire ; ce texte le citait encore jusqu'au 24 dec. 2026.)
 
 **Appelee par** : `saisie-presences.js` (4 endroits), `etudiants.js`, `tableau-bord-apercu.js`, `profil-etudiant.js`, `interventions.js`.
 
@@ -89,6 +89,8 @@ ajoute la seance en cours (pas encore enregistree) au calcul.
 | Source de verite | `seancesCompletes` du groupe-cours |
 | Seance tenue | Au moins 1 saisie dans le groupe pour cette date |
 | Formule | `A = Σ periodesPresentes / Σ periodesOffertes` |
+| Arrondi a l'ecran | A l'entier, demi vers le haut, comme la completion (23 sur 40 = 58 ; 24 dec. 2026) |
+| Presence facultative | Ses `heures` sont deja des periodes (#728) : aucune conversion. Depuis le 17 dec. 2026 une compensation ecrit `periodesPresentes` |
 | Periodes par seance | `obtenirNombrePeriodesSeance(date)` (generalement 2) |
 | Seance facultative (RaI) | Present → compte ; absent → invisible |
 | Indice alternatif | **Supprime** (#224) |

@@ -1532,7 +1532,7 @@ function genererInterpretationSuiviFondamentaux() {
     if (total === 0) return '';
 
     // Regrouper par niveau de préoccupation
-    var maitrise = (compteurs['Maîtrise acquise'] || 0) + (compteurs['Difficulté résolue'] || 0);
+    var maitrise = compteurs['Maîtrise acquise'] || 0;
     var progression = compteurs['Progression'] || 0;
     var plateau = compteurs['Plateau'] || 0;
     // #744 (lot C, 17 sept. 2026) : le suivi des fondations dit « Difficulté récente »

@@ -33,6 +33,12 @@ L'enjeu : trouver une échelle qui (a) reflète la taxonomie SOLO de façon lisi
 | **M**aîtrisé | M | Relationnel | 75 % | Compréhension globale avec liens |
 | **É**tendu | É | Abstrait étendu | 100 % | Transfert à d'autres contextes |
 
+> **Mise à jour du 24 déc. 2026 (revue des calculs, point 4).** Depuis la décision de Grégoire du 29 nov. 2026, l'échelle
+> de départ du code (`niveauxDefaut`, `js/echelles.js`) est : « I » de 0 à 59,99 % (valeur 40), « D » de 60 à 74,99 %
+> (valeur 60), « M » de 75 à 84,99 % (valeur 75), « E » de 85 à 100 % (valeur 100). 60 est la note de passage du RREC ;
+> 65 était la pratique de Grégoire, pas une norme. Une échelle déjà semée garde 65. Le tableau ci-dessus est gardé
+> pour l'histoire.
+
 **Note** : la table de conversion exacte (pourcentages canoniques 40/65/75/100) est paramétrable par l'enseignant via `db.getSync('niveauxEchelle', ...)`. La table effective de Grégoire est conforme à la canonique (validé par sous-audit 1.2).
 
 L'échelle IDME est l'**unité de mesure de référence** pour :
