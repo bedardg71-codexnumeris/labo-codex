@@ -46,8 +46,8 @@ Vu en passant : la première production de la démo ne porte pas la phrase « En
 
 - Vitest entier depuis `tests/` : 15 878 essais, 2 rouges à la première passe, tous deux causés par ce lot et corrigés (les mots de l'encadré étaient dans le rendu, sentinelle #581 ; une découpe par `indexOf` dans le banc neuf, sentinelle #858). Rejoués ensuite : ces deux sentinelles, le banc neuf et les 89 fichiers qui touchent les trois modules, 1 707 essais verts. La suite entière n'a pas été rejouée après ces deux corrections.
 - Banc neuf `encadre-epreuve-uniforme-668-lot6.test.js` : 19 essais. Cas de la consigne : palier « zéro erreur » (A.g, C.b), sans mots (A.g, B.d), service vide (A.e), lien vide (A.d), norme autre que 30 sur 900 (A.f).
-- Break-tests, chacun rejoué puis défait : `encadre` lit `facteurNormalisation` (A.f rouge) ; garde d'arrondi retirée (A.c) ; service à tous les paliers (A.d) ; garde du critère neuf retirée (A.h) ; anonymisation retirée (B.c) ; encadré retiré du rendu (C.a à C.d) ; `projection` gardée sur une production non recevable (B.d). Faits avant le déplacement des mots vers le registre ; non rejoués après.
-- Chromium : `encadre-epreuve-uniforme-668-lot6.spec.js` (1 vert) ; voisins `critere-algorithmique-etape-0`, `critere-algorithmique-dit-vrai`, `ce-que-l-eleve-lit-703-705`, `copie-non-recevable-note-28-oct` : 13 verts, joués avant le déplacement des mots.
+- Break-tests, chacun rejoué puis défait : `encadre` lit `facteurNormalisation` (A.f rouge) ; garde d'arrondi retirée (A.c) ; service à tous les paliers (A.d) ; garde du critère neuf retirée (A.h) ; anonymisation retirée (B.c) ; encadré retiré du rendu (C.a à C.d) ; `projection` gardée sur une production non recevable (B.d). Rejoués après le déplacement des mots vers le registre.
+- Chromium : `encadre-epreuve-uniforme-668-lot6.spec.js` (1 vert) ; voisins `critere-algorithmique-etape-0`, `critere-algorithmique-dit-vrai`, `ce-que-l-eleve-lit-703-705`, `copie-non-recevable-note-28-oct` : 13 verts, sur le code final.
 - Non joués : le reste de Playwright, WebKit, Safari, iPad, un vrai PDF rasterisé (html2canvas).
 
 ## Ce qui se croise avec les autres lots
