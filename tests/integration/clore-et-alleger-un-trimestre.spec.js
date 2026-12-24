@@ -169,7 +169,8 @@ async function bibliotheque(page) {
  * « Clore » par le menu ⋮ de la carte h2032, puis la fenêtre de clôture.
  * ↻ 1.293, lot D (23 déc. 2026) : la confirmation à une question est devenue la fenêtre en trois étapes
  * (`js/cloture-trimestre.js`, jugée par integration/cloture-trimestre-1293.spec.js). Ce chemin-ci refuse le
- * fichier exprès et décoche l'effacement : il mesure ce que CLORE écrit, comme avant. Rend la fenêtre.
+ * fichier exprès : il mesure ce que CLORE écrit, comme avant. Rend la fenêtre.
+ * ↻ 24 déc. 2026 : la case de l'effacement est retirée (il est d'office) ; ce chemin ne la décoche plus.
  */
 async function clore(page) {
     const modale = await bibliotheque(page);
@@ -180,8 +181,8 @@ async function clore(page) {
     await geste.click();
     const fenetre = page.locator('#overlay-cloture-trimestre');
     await expect(fenetre.locator('#cloture-titre')).toHaveText('Clore le trimestre « Hiver 2032 »');
+    await fenetre.locator('[data-cloture="confirmer-notes"]').click();   // 24 déc. 2026 : les notes livrées d'abord
     await fenetre.locator('[data-cloture="refuser"]').click();
-    await fenetre.locator('[data-cloture="effacer"]').uncheck();
     await fenetre.locator('[data-cloture="clore"]').click();
     return fenetre;
 }

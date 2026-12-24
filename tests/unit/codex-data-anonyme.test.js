@@ -453,3 +453,276 @@ describe('1.293 lot C : le codex data anonymisé', () => {
         });
     });
 });
+
+// =====================================================================
+// 24 déc. 2026 — LES MOTS DES TAMPONS ET DES CODES PARTENT AVEC LES ANNOTATIONS
+// =====================================================================
+// Décision de Grégoire (9 h 19) : « les annotations, les codes et les tampons marqués par l'enseignant. Pas
+// nécessairement les dessins, mais au moins le texte qui y correspond. » Le moteur demande ces mots à deux
+// lecteurs (ici des doubles ; dans l'application, `travauxOutils.figerTamponsDeLaCopie` et `codesAnnotation.code`).
+describe('24 déc. 2026 : les annotations partent avec les mots de leurs tampons et de leurs codes', () => {
+    const api = monter();
+    const GRILLES = [
+        { id: 'G1', nom: 'Grille A', criteres: [] },
+        { id: 'G2', nom: 'Grille B', criteres: [] }
+    ];
+
+    /** Une copie d'Éloïse : un texte, un tampon à soi, un tampon de jeton, deux codes, un trait et une forme libre. */
+    function lecturesAnnotees(extraFichier) {
+        const ls = lectures();
+        const d = ls[0].donnees;
+        d[T + '_grillesTemplates'] = GRILLES;
+        d[T + '_productions'][0].grilleId = 'G1';
+        d[T + '_evaluationsSauvegardees'] = (d[T + '_evaluationsSauvegardees'] || []).concat([
+            { id: 'EVANN', etudiantDA: ELOISE, etudiantNom: 'Éloïse Tremblay', productionId: 'P1', grilleId: 'G2', noteFinale: 80, criteres: [] }
+        ]);
+        d[T + '_fichiersTravaux'] = d[T + '_fichiersTravaux'].map((f) => (f.id === 'F_' + ELOISE ? Object.assign({}, f, extraFichier || {}) : f));
+        d[T + '_annotationsTravaux'] = [{
+            id: 'ANN_1', fichierId: 'F_' + ELOISE, etudiantDA: ELOISE, productionId: 'P1',
+            pages: {
+                0: {
+                    strokes: [{ points: [[0.1, 0.2], [0.3, 0.4]] }],
+                    shapes: [
+                        { id: 'S1', type: 'errfr_3', x: 0.11, y: 0.22 },
+                        { id: 'S2', type: 'rectangle', x: 0.5, y: 0.5, width: 0.1, height: 0.1 },
+                        { id: 'S3', type: 'errfr_7', x: 0.33, y: 0.44 }
+                    ],
+                    textAnnotations: [{ id: 'TXT_1', x: 0.1, y: 0.2, text: 'Bien vu !' }],
+                    stickers: [
+                        { id: 'STK_1', autocollantId: 'TAMPON_OK', x: 0.5, y: 0.5, width: 0.04, height: 0.04, tint: '#00ff00' },
+                        { id: 'STK_2', autocollantId: 'jeton-delai', texteTampon: 'Délai accordé', jetonType: 'delai' }
+                    ]
+                }
+            }
+        }];
+        return ls;
+    }
+
+    /** Les deux lecteurs, en doubles : ils notent ce qu'on leur demande. */
+    function lecteurs(journal) {
+        return {
+            tampons: (annotation, fige) => {
+                journal.push(['tampons', annotation.id, fige ? 'fige' : 'moment']);
+                if (fige) return fige.tampons;
+                return { TAMPON_OK: { nom: 'Repérage', phrase: 'Tu repères bien les procédés, Éloïse.', categorie: 'analyse', nomCategorie: 'Analyse de Camille', image: 'data:image/png;base64,DESSIN_TEMOIN', teinte: '#00ff00' } };
+            },
+            code: (grille, id) => {
+                journal.push(['code', grille ? grille.id : null, id]);
+                return id === 'errfr_3'
+                    ? { id, numero: '3', nom: 'Accord', retroaction: 'Revois l\'accord du participe, comme Tremblay l\'a fait.', couleur: '#ff0000', poids: 2 }
+                    : { id, numero: '7', nom: 'Code 7', retroaction: '', inconnu: true };
+            }
+        };
+    }
+
+    function page(options, extraFichier) {
+        const journal = [];
+        const s = api.construire(lecturesAnnotees(extraFichier), Object.assign({ pseudonyme: PSEUDO, annotations: lecteurs(journal) }, options || {}));
+        const annotations = Object.values(s.document.groupes).flatMap((x) => x[T + '_annotationsTravaux'] || []);
+        return { s, journal, annotations, page: annotations[0].pages['0'] };
+    }
+
+    it('⭐ un tampon part avec son nom, sa phrase et le nom de sa catégorie ; ni dessin, ni teinte, ni position', () => {
+        const { page: p } = page();
+        expect(Object.keys(p.tampons[0]).sort()).toEqual(['autocollantId', 'categorie', 'nom', 'phrase']);
+        expect(p.tampons[0]).toMatchObject({ autocollantId: 'TAMPON_OK', nom: 'Repérage' });
+        expect(p.tampons[0].phrase).toMatch(/^Tu repères bien les procédés, \p{L}+ \p{L}+( \d\d)?\.$/u);   // le surnom, avec ou sans son nombre (PR 261)
+        // Le tampon de jeton garde son texte, comme avant ; le lecteur n'a rien pour lui.
+        expect(p.tampons[1]).toEqual({ autocollantId: 'jeton-delai', texteTampon: 'Délai accordé', jetonType: 'delai' });
+    });
+
+    it('⭐ un code posé part avec son numéro, son nom et sa rétroaction, dans l\'ordre de la copie ; une forme libre ne part pas', () => {
+        const { page: p } = page();
+        expect(p.codes.map((c) => c.id)).toEqual(['errfr_3', 'errfr_7']);
+        expect(Object.keys(p.codes[0]).sort()).toEqual(['id', 'nom', 'numero', 'retroaction']);
+        expect(p.codes[0]).toMatchObject({ numero: '3', nom: 'Accord' });
+        // Une rétroaction vide ne part pas en champ vide.
+        expect(p.codes[1]).toEqual({ id: 'errfr_7', numero: '7', nom: 'Code 7' });
+        expect(JSON.stringify(p)).not.toContain('rectangle');
+    });
+
+    it('⭐ les mots de l\'enseignant·e passent par le nettoyage des noms : ni prénom ni nom d\'élève, ni nom de l\'enseignante', () => {
+        const { s, page: p } = page();
+        expect(fuites(texte(s))).toEqual([]);
+        expect(p.codes[0].retroaction).not.toContain('Tremblay');
+        expect(p.tampons[0].categorie).not.toContain('Camille');
+        expect(p.tampons[0].categorie).toContain(PSEUDO);
+    });
+
+    it('rien du dessin ne part : ni tracé, ni image, ni couleur, ni coordonnée, ni identifiant du fichier', () => {
+        const { annotations } = page();
+        const json = JSON.stringify(annotations);
+        ['DESSIN_TEMOIN', 'strokes', 'points', '#00ff00', '#ff0000', 'tint', 'poids', '0.11', 'F_', 'STK_', 'TXT_', 'fichierId'].forEach((m) => expect(json, m).not.toContain(m));
+    });
+
+    it('⭐ la grille du code est celle de l\'ÉVALUATION de cette copie (G2), pas celle de la production (G1)', () => {
+        const { journal } = page();
+        expect(journal.filter((j) => j[0] === 'code')).toEqual([['code', 'G2', 'errfr_3'], ['code', 'G2', 'errfr_7']]);
+    });
+
+    it('sans évaluation de cette copie, la grille de la production ; sans rien, `null` (le code se lit en repli)', () => {
+        const journal = [];
+        const ls = lecturesAnnotees();
+        ls[0].donnees[T + '_evaluationsSauvegardees'] = ls[0].donnees[T + '_evaluationsSauvegardees'].filter((e) => e.id !== 'EVANN' && !(e.etudiantDA === ELOISE && e.productionId === 'P1'));
+        api.construire(ls, { pseudonyme: PSEUDO, annotations: lecteurs(journal) });
+        expect(journal.filter((j) => j[0] === 'code')[0]).toEqual(['code', 'G1', 'errfr_3']);
+
+        const journal2 = [];
+        const ls2 = lecturesAnnotees();
+        ls2[0].donnees[T + '_evaluationsSauvegardees'] = [];
+        ls2[0].donnees[T + '_productions'][0].grilleId = '';
+        api.construire(ls2, { pseudonyme: PSEUDO, annotations: lecteurs(journal2) });
+        expect(journal2.filter((j) => j[0] === 'code')[0]).toEqual(['code', null, 'errfr_3']);
+    });
+
+    it('⭐ une copie exportée : le FIGÉ de la copie est passé au lecteur, et ses mots partent (ce que l\'élève a reçu)', () => {
+        const fige = { date: '2031-12-01', tampons: { TAMPON_OK: { nom: 'Repérage (figé)', phrase: 'Phrase reçue par l\'élève.', nomCategorie: 'Analyse', image: 'analyse/hoc.svg' } } };
+        const { journal, page: p } = page(null, { tamponsFiges: fige });
+        expect(journal.filter((j) => j[0] === 'tampons')).toEqual([['tampons', 'ANN_1', 'fige']]);
+        expect(p.tampons[0]).toEqual({ autocollantId: 'TAMPON_OK', nom: 'Repérage (figé)', phrase: 'Phrase reçue par l\'élève.', categorie: 'Analyse' });
+    });
+
+    it('sans lecteur (ni passé, ni dans l\'application) : les identifiants partent seuls, rien ne casse', () => {
+        const s = api.construire(lecturesAnnotees(), { pseudonyme: PSEUDO });
+        const p = Object.values(s.document.groupes).flatMap((x) => x[T + '_annotationsTravaux'] || [])[0].pages['0'];
+        expect(p.tampons[0]).toEqual({ autocollantId: 'TAMPON_OK' });
+        expect(p.codes).toEqual([{ id: 'errfr_3' }, { id: 'errfr_7' }]);
+    });
+
+    it('dans l\'application, les lecteurs sont ceux de `travauxOutils` et de `codesAnnotation`', () => {
+        const win = {
+            evaluationNonRecevable: () => false,
+            ProductionDiagnostique: { estDiagnostique: () => false },
+            travauxOutils: { figerTamponsDeLaCopie: () => ({ date: 'x', tampons: { TAMPON_OK: { nom: 'Du vrai lecteur', phrase: '' } } }) },
+            codesAnnotation: { code: (grille, id) => ({ numero: '3', nom: 'Du vrai lecteur de codes', retroaction: '' }) }
+        };
+        new Function('window', SOURCE)(win);
+        const s = win.CodexDataAnonyme.construire(lecturesAnnotees(), { pseudonyme: PSEUDO });
+        const p = Object.values(s.document.groupes).flatMap((x) => x[T + '_annotationsTravaux'] || [])[0].pages['0'];
+        expect(p.tampons[0]).toEqual({ autocollantId: 'TAMPON_OK', nom: 'Du vrai lecteur' });
+        expect(p.codes[0].nom).toBe('Du vrai lecteur de codes');
+    });
+
+    it('la garde finale relit aussi ces mots : un nom laissé dans une rétroaction de code empêche de sceller', async () => {
+        const s = page().s;
+        const g = Object.values(s.document.groupes).find((x) => x[T + '_annotationsTravaux']);
+        g[T + '_annotationsTravaux'][0].pages['0'].codes[0].retroaction = 'Comme Tremblay.';
+        await expect(api.sceller(s)).rejects.toMatchObject({ code: 'fuite' });
+    });
+
+    describe('contre-épreuves', () => {
+        it('TÉMOIN — sans le nettoyage, le nom d\'une élève reste dans la rétroaction d\'un code', () => {
+            const mute = monter((src) => src.replace("if (typeof texte === 'string' && texte.trim() !== '') objet[champ] = _nettoyerChaine(texte, ctx, ici, objet, champ);", "if (typeof texte === 'string' && texte.trim() !== '') objet[champ] = texte;"));
+            const s = mute.construire(lecturesAnnotees(), { pseudonyme: PSEUDO, annotations: lecteurs([]) });
+            expect(fuites(texte(s))).toContain('Tremblay');
+        });
+
+        it('TÉMOIN — si toute forme partait, la forme libre serait dans les codes', () => {
+            const mute = monter((src) => src.replace("f.type.indexOf(PREFIXE_CODE) !== 0) return;", "false) return;"));
+            const s = mute.construire(lecturesAnnotees(), { pseudonyme: PSEUDO, annotations: lecteurs([]) });
+            expect(JSON.stringify(s.document)).toContain('rectangle');
+        });
+
+        it('TÉMOIN — si le figé n\'était pas passé, le lecteur lirait les réglages du moment', () => {
+            const mute = monter((src) => src.replace('ctx.lecteurs.tampons(a, copie ? copie.tamponsFiges : null)', 'ctx.lecteurs.tampons(a, null)'));
+            const journal = [];
+            mute.construire(lecturesAnnotees({ tamponsFiges: { date: 'x', tampons: {} } }), { pseudonyme: PSEUDO, annotations: lecteurs(journal) });
+            expect(journal.filter((j) => j[0] === 'tampons')).toEqual([['tampons', 'ANN_1', 'moment']]);
+        });
+
+        it('TÉMOIN — si la grille de la production primait, le code serait lu sous G1', () => {
+            const mute = monter((src) => src.replace("if (!grilleId) grilleId = (_ficheParId(d[g.prefixe + 'productions'], a.productionId) || {}).grilleId || '';", "grilleId = (_ficheParId(d[g.prefixe + 'productions'], a.productionId) || {}).grilleId || '';"));
+            const journal = [];
+            mute.construire(lecturesAnnotees(), { pseudonyme: PSEUDO, annotations: lecteurs(journal) });
+            expect(journal.filter((j) => j[0] === 'code')[0]).toEqual(['code', 'G1', 'errfr_3']);
+        });
+    });
+});
+
+// =====================================================================
+// 24 déc. 2026 — LA MÉMOIRE DE LA PRATIQUE : fiche du cours, palette de tampons, liste des codes, seuils
+// =====================================================================
+// Principe confirmé par Grégoire (9 h 22) : on retire ce qui désigne une personne, on garde ce qui retrace la
+// pratique, configurations et paramètres compris.
+describe('24 déc. 2026 : la fiche du cours et les réglages communs partent dans les bibliothèques', () => {
+    const api = monter();
+    const COURS = [
+        { id: 'C1', nature: 'cours', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature', discipline: 'Français', numeroCompetence: '4EF0',
+            competence: 'Analyser des textes littéraires', elementsCompetence: 'Reconnaître le propos', heuresContact: 60, ponderation: '2-2-3',
+            enseignant: 'Camille Bergeron', session: 'A', trimestreId: 'a2031', local: 'LOCAL_TEMOIN', pratiqueId: 'PR1' },
+        { id: 'C9', codeCours: '601-103-MQ', nomCours: 'COURS_D_UN_AUTRE_TRIMESTRE' }
+    ];
+    const REGLAGES = {
+        tampons: [
+            { id: 'TAMPON_OK', nom: 'Repérage', phrase: 'Tu repères bien, Rose.', categorie: 'Analyse de Camille', image: 'DESSIN_TEMOIN', teinte: '#00ff00' },
+            { id: 'TAMPON_JAMAIS_POSE', nom: 'Rupture', phrase: '', categorie: 'Analyse' }
+        ],
+        codes: [{ id: 'errfr_1', numero: '1', nom: 'Syntaxe', retroaction: 'Revois la phrase.', couleur: '#ff0000', poids: 1 }],
+        seuilsInterpretation: { interpretation: { excellent: 0.85, bon: 0.8, acceptable: 0.7 }, note: 'Seuils de Camille Bergeron' }
+    };
+
+    function avecCours() {
+        const ls = lectures();
+        ls.forEach((l) => { l.donnees.cours = COURS; });
+        return ls;
+    }
+    const biblio = (options) => api.construire(avecCours(), Object.assign({ pseudonyme: PSEUDO }, options || {}));
+
+    it('⭐ la fiche du cours de ces groupes part avec ses champs ministériels ; ni enseignant·e, ni local, ni un cours d\'ailleurs', () => {
+        const s = biblio();
+        const cours = s.document.bibliotheques.cours;
+        expect(cours).toHaveLength(1);
+        expect(cours[0]).toEqual({ id: 'C1', nature: 'cours', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature', discipline: 'Français',
+            numeroCompetence: '4EF0', competence: 'Analyser des textes littéraires', elementsCompetence: 'Reconnaître le propos', heuresContact: 60, ponderation: '2-2-3' });
+        const json = texte(s);
+        ['LOCAL_TEMOIN', 'COURS_D_UN_AUTRE_TRIMESTRE'].forEach((m) => expect(json, m).not.toContain(m));
+        expect(fuites(json)).toEqual([]);
+    });
+
+    it('⭐ la palette de tampons part au complet (un tampon jamais posé aussi), sans dessin ni teinte, les noms nettoyés', () => {
+        const s = biblio({ reglages: REGLAGES });
+        const tampons = s.document.bibliotheques.tampons;
+        expect(tampons.map((t) => t.id)).toEqual(['TAMPON_OK', 'TAMPON_JAMAIS_POSE']);
+        expect(Object.keys(tampons[0]).sort()).toEqual(['categorie', 'id', 'nom', 'phrase']);
+        expect(tampons[0].phrase).not.toContain('Rose');
+        expect(tampons[0].categorie).toContain(PSEUDO);
+        const json = texte(s);
+        ['DESSIN_TEMOIN', '#00ff00'].forEach((m) => expect(json, m).not.toContain(m));
+        expect(fuites(json)).toEqual([]);
+    });
+
+    it('la liste des codes et les seuils d\'interprétation partent ; couleur et poids des codes non', () => {
+        const b = biblio({ reglages: REGLAGES }).document.bibliotheques;
+        expect(b.codes).toEqual([{ id: 'errfr_1', numero: '1', nom: 'Syntaxe', retroaction: 'Revois la phrase.' }]);
+        expect(b.seuilsInterpretation.interpretation).toEqual({ excellent: 0.85, bon: 0.8, acceptable: 0.7 });
+        expect(b.seuilsInterpretation.note).toBe('Seuils de ' + PSEUDO);
+    });
+
+    it('sans réglages passés : ni tampons, ni codes, ni seuils dans le fichier (rien d\'inventé)', () => {
+        const b = biblio().document.bibliotheques;
+        expect(b.tampons).toBeUndefined();
+        expect(b.codes).toBeUndefined();
+        expect(b.seuilsInterpretation).toBeUndefined();
+    });
+
+    it('la garde finale relit ces réglages : un nom remis dans la phrase d\'un tampon empêche de sceller', async () => {
+        const s = biblio({ reglages: REGLAGES });
+        s.document.bibliotheques.tampons[1].phrase = 'Comme Tremblay.';
+        await expect(api.sceller(s)).rejects.toMatchObject({ code: 'fuite' });
+    });
+
+    it('TÉMOIN — si la fiche du cours partait entière, le nom de l\'enseignante et le local y seraient', () => {
+        const mute = monter((src) => src.replace("biblio.cours = _appliquer(LISTE(FICHE_COURS),", "biblio.cours = _appliquer(V,"));
+        expect(texte(mute.construire(avecCours(), { pseudonyme: PSEUDO }))).toContain('LOCAL_TEMOIN');
+    });
+
+    it('TÉMOIN — si toute la bibliothèque des cours partait, le cours d\'un autre trimestre y serait', () => {
+        const mute = monter((src) => src.replace("return Object.keys(voulus).sort().filter(function(id) { return !!fiches[id]; })", "return Object.keys(fiches).sort()"));
+        expect(texte(mute.construire(avecCours(), { pseudonyme: PSEUDO }))).toContain('COURS_D_UN_AUTRE_TRIMESTRE');
+    });
+
+    it('TÉMOIN — si un tampon partait entier, son dessin y serait', () => {
+        const mute = monter((src) => src.replace("biblio.tampons = _appliquer(LISTE(FICHE_TAMPON),", "biblio.tampons = _appliquer(V,"));
+        expect(texte(mute.construire(avecCours(), { pseudonyme: PSEUDO, reglages: REGLAGES }))).toContain('DESSIN_TEMOIN');
+    });
+});
