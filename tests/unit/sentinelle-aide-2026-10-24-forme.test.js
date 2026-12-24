@@ -116,8 +116,9 @@ const PLACES = {
     cadre: ['etapes-config', 'cours', 'horaire', 'etudiants', 'presences-calendrier', 'archivage'],
     conception: ['pratique', 'construction-note', 'creer-productions', 'lecons', 'creer-grilles', 'apporter-grille', 'bareme', 'sous-criteres', 'creer-echelles', 'solo', 'creer-cartouches'],
     evaluation: ['preparer-importer', 'liste-evaluations', 'annoter-evaluer', 'jetons-reprise', 'irrecevables', 'exporter-archiver', 'rythme'],
-    suivi: ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres'],
-    labo: ['labo', 'rai-solo', 'grille-depistage', 'tirage-sort', 'pan', 'bilan-reflexif'],
+    suivi: ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres', 'rai-solo', 'grille-depistage'],
+    // ↻ 1.288, lot D (23 déc. 2026) : `rai-solo` et `grille-depistage` suivent leur page, de l'Aide du Labo à la fin de celle du Suivi.
+    labo: ['labo', 'tirage-sort', 'pan', 'bilan-reflexif'],
     'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'partage', 'collaboration'],
     reference: ['glossaire', 'faq', 'problemes', 'ressources'],
 };

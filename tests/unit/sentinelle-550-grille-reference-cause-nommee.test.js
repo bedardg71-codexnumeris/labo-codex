@@ -71,7 +71,7 @@ describe('#550 · le dépistage sans grille NOMME sa cause', () => {
         // laisse chercher — c'est un demi-silence.
         expect(r.message).toMatch(/grille/i);
         expect(r.message, 'le chemin de réglage doit être dans le message')
-            .toContain('Outils d\'observation');
+            .toContain('Suivi › Dépistage');   // ↻ 1.288, lot D (23 déc. 2026) : la page des réglages est passée de Labo à Suivi, sous ce nom
     });
 
     it('2. grille supprimée — cause DIFFÉRENTE, et elle le dit', () => {

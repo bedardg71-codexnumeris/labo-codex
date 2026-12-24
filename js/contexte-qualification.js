@@ -11,7 +11,7 @@
    | Famille                | Source                                                  |
    |------------------------|---------------------------------------------------------|
    | Assiduité, complétion  | `obtenirSeuil('interpretation.*')` : les trois champs   |
-   |                        | de Labo › Outils d'observation                          |
+   |                        | de Suivi › Dépistage                                    |
    | Performance (P)        | les repères de l'échelle de l'enseignant                |
    |                        | (`seuilSuffisance`, `seuilMaitrise`), lus par           |
    |                        | `reperesPerformance` ; une échelle de départ sans       |
@@ -38,7 +38,7 @@
 'use strict';
 
 /* ===============================
-   ASSIDUITÉ ET COMPLÉTION — les trois champs de Labo › Outils d'observation
+   ASSIDUITÉ ET COMPLÉTION — les trois champs de Suivi › Dépistage
    =============================== */
 
 /** Les trois seuils réglables, lus à l'appel — jamais mis en cache ici. */

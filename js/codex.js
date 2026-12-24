@@ -3028,7 +3028,7 @@ var LIBELLES_DES_CLES = {
         get ou() { return 'Suivi › ' + motsNature('services-aide').parapluie; }, unite: 'dossier' },
     // #1195 (1.286) : la grille de dépistage du trimestre, un OBJET { grilleId, nom } : d'un bloc, ici ou l'autre ;
     // la fusion dit le `nom`. Mots PROPOSÉS (RAPPORT-2026-12-22-lot-B-ce-qui-reste.md).
-    grilleDepistage: { nom: 'la grille choisie pour le dépistage', ou: 'Labo › Outils d\'observation', unite: 'réglage' },
+    grilleDepistage: { nom: 'la grille choisie pour le dépistage', ou: 'Suivi › Dépistage', unite: 'réglage' },
     interventions: { nom: 'les interventions' },
     // Lot 2 « Par standards » (21 nov. 2026) : une liste où l'on ajoute (une annulation est une entrée de plus) ; la fusion
     // en fait l'union, sans conflit. Mots PROPOSÉS (TEXTES-2026-11-21-par-standards-lot-2.md, H2).

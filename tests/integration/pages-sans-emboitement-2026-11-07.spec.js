@@ -132,7 +132,7 @@ const FONCTION = ['input', 'select', 'textarea', 'button', 'table', 'thead', 'tb
 // personnalisés, la fenêtre du choix de couleur, la zone de dépôt du partage.
 const RESTENT = /^(div\.calendrier-conteneur|h3\.calendrier-titre-mois|div\.outil-carte-header|div\.bilan-bloc-header|div#v2-listeEtudiants|div#tableEtudiantsListe|div\.champ-perso|div\.travaux-retro-couleur-popover|div#partage-zone-depot|div  ⊂  div#apercuEchelleNiveaux)/;
 const EMBOITEES = ['evaluations/evaluations-liste', 'evaluations/evaluations-exporter', 'calendrier/calendrier-trimestre', 'calendrier/calendrier-vue',
-    'suivi/suivi-liste', 'suivi/suivi-saisie', 'suivi/suivi-profil', 'labo/labo-animation', 'labo/labo-accompagnement', 'labo/labo-comparateur',
+    'suivi/suivi-liste', 'suivi/suivi-saisie', 'suivi/suivi-profil', 'labo/labo-animation', 'suivi/suivi-depistage', 'labo/labo-comparateur',
     'labo/labo-bilan', 'reglages/reglages-preferences', 'reglages/reglages-donnees', 'conception/conception-productions',
     'conception/conception-grille-criteres', 'conception/conception-echelle-performance', 'conception/conception-pratiques-notation',
     'aide/aide-codex-archives', 'accueil/section-accueil'];
@@ -235,7 +235,7 @@ const PAGES = [
     ['conception', 'conception-productions', 'conception-productions'],
     ['suivi', 'suivi-saisie', 'suivi-presences'],
     ['suivi', 'suivi-groupe', 'suivi-groupe'],
-    ['labo', 'labo-accompagnement', 'labo-observation'],
+    ['suivi', 'suivi-depistage', 'labo-observation'],   // ↻ 1.288, lot D : « Observation » est passée de Labo à Suivi, sous le nom « Dépistage » ; le nom de la capture reste
     ['evaluations', 'evaluations-rythme', 'labo-rythme'],   // ↻ 23 déc. 2026 : « Rythme » est passé de Labo à Évaluation ; le nom de la capture reste
     ['reglages', 'reglages-donnees', 'reglages-donnees'],
     ['aide', 'aide-codex-archives', 'aide-codex-archives'],
@@ -262,10 +262,10 @@ const TOUTES = [
     ...['conception-materiel', 'conception-carte', 'conception-productions', 'conception-grille-criteres', 'conception-echelle-performance',
         'conception-retroactions', 'conception-pratiques-notation'].map((ss) => ['conception', ss]),
     ...['calendrier-trimestre', 'calendrier-vue'].map((ss) => ['calendrier', ss]),
-    ...['suivi-groupe', 'suivi-liste', 'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'suivi-rencontres'].map((ss) => ['suivi', ss]),
+    ...['suivi-groupe', 'suivi-liste', 'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'suivi-rencontres', 'suivi-depistage'].map((ss) => ['suivi', ss]),   // ↻ 1.288, lot D : « Dépistage » vient de Labo
     // ↻ 23 déc. 2026 (#1237) : « Animation » est passée de Suivi à Labo, à la place de « Modélisation » (devenue un de ses outils) ; « Rythme », de Labo à Évaluation.
     ...['evaluations-liste', 'evaluations-importer', 'evaluations-annoter', 'evaluations-exporter', 'evaluations-rythme'].map((ss) => ['evaluations', ss]),
-    ...['labo-accompagnement', 'labo-animation', 'labo-comparateur', 'labo-etudes', 'labo-bilan', 'labo-longitudinal'].map((ss) => ['labo', ss]),
+    ...['labo-animation', 'labo-comparateur', 'labo-etudes', 'labo-bilan', 'labo-longitudinal'].map((ss) => ['labo', ss]),
     ...['reglages-preferences', 'reglages-donnees', 'reglages-a-propos'].map((ss) => ['reglages', ss]),
     ...['aide-commencer', 'aide-cadre', 'aide-conception', 'aide-evaluation', 'aide-suivi', 'aide-labo', 'aide-codex-archives', 'aide-reference'].map((ss) => ['aide', ss])
 ];

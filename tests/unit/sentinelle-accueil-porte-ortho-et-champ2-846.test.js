@@ -322,7 +322,7 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
         expect(liens).toHaveLength(2);   // 8 déc. 2026 : « Joindre la communauté » retiré avec la communauté de pratique
         // Lot « Les deux parcours » (8 nov. 2026) : « Visite guidée » devient « Assistance » et ouvre le panneau.
         expect(liens[0]).toMatch(/data-action="ouvrirPanneauAssistance">Assistance</);
-        expect(liens[1]).toMatch(/data-action="naviguerAccueilCarte" data-param="labo\|labo-accompagnement">Guides pédagogiques</);
+        expect(liens[1]).toMatch(/data-action="naviguerAccueilCarte" data-param="suivi\|suivi-depistage">Guides pédagogiques</);
         // 8 déc. 2026 : la communauté revient, sans son nom, par un lien dans le texte (« intéresse »).
         expect(bas).toMatch(/Ça t’<a class="apropos-lien-texte" href="https:\/\/www\.aqpc\.qc\.ca\/fr\/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse</);
         expect(html).toMatch(/<button type="button" class="apropos-lien-texte" data-action="ouvrirModalRapportBug">Envoie tes commentaires<\/button>/);

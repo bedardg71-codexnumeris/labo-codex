@@ -2010,7 +2010,7 @@ function genererBadgeGrilleDepistage(grille) {
         ? window.lireGrilleDepistageDuTrimestre().id
         : '';
     if (!refId || grille.id !== refId) return '';
-    return '<span class="badge-grille-depistage" title="Grille utilisée pour le dépistage SOLO (configurée dans Labo › Outils d’observation)">Dépistage</span>';
+    return '<span class="badge-grille-depistage" title="Grille utilisée pour le dépistage SOLO (configurée dans Suivi › Dépistage)">Dépistage</span>';
 }
 
 async function afficherListeGrilles() {

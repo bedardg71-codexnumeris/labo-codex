@@ -149,7 +149,7 @@ function genererBanniereBienvenue(options) {
                     <p>L’aide est accessible dans l’application, sous « Assistance ». Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.</p>
                     <ul class="apropos-liens banniere-bienvenue-actions">
                     <li><button type="button" class="apropos-lien" data-action="ouvrirPanneauAssistance">Assistance</button></li>
-                    <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="labo|labo-accompagnement">Guides pédagogiques</button></li>
+                    <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="suivi|suivi-depistage">Guides pédagogiques</button></li>
                 </ul>
                 </section>
                 <section class="apropos-aide">

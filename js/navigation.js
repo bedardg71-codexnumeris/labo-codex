@@ -171,6 +171,7 @@ const TOOLTIPS_SOUS_NAV = {
     'suivi-profil': 'nav-suivi-profil',
     'suivi-interventions': 'nav-suivi-interventions',
     'suivi-rencontres': 'nav-suivi-rencontres',   // cadrage « Rencontres », 12 sept. 2026 (autorisation de Grégoire)
+    'suivi-depistage': 'nav-suivi-depistage',   // 1.288, lot D : « Observation » vient de Labo sous le nom « Dépistage » (autorisation de Grégoire, 23 déc. 2026, 8 h 37)
     // Évaluations
     'evaluations-importer': 'nav-eval-importer',
     'evaluations-liste': 'nav-eval-liste',
@@ -179,7 +180,6 @@ const TOOLTIPS_SOUS_NAV = {
     'evaluations-exporter': 'nav-eval-exporter',
     'evaluations-rythme': 'nav-eval-rythme',   // 23 déc. 2026 : « Rythme » vient de Labo (autorisation de Grégoire, 7 h 48)
     // Boîte à outils
-    'labo-accompagnement': 'nav-labo-accompagnement',
     'labo-animation': 'nav-labo-animation',   // #1237, 23 déc. 2026 : « Animation » vient de Suivi, à la place de « Modélisation » (autorisation de Grégoire, 8 h 01)
     'labo-comparateur': 'nav-labo-comparateur',   // #1152, lot 5 (texte n° 9) : autorisation de Grégoire, 28 oct. 2026, 14 h 36
     'labo-etudes': 'nav-labo-etudes',
@@ -281,6 +281,13 @@ const INITIALISATEURS_SOUS_SECTION = {
             afficherRencontres();
         }
     },
+    // 1.288, lot D (23 déc. 2026, autorisation de Grégoire pour ce déplacement) : les réglages du dépistage, venus de
+    // Suivi › Dépistage. Même initialisation qu'avant, sous le nouvel identifiant.
+    'suivi-depistage': function () {
+        if (typeof initialiserPreferencesV2 === 'function') {
+            setTimeout(initialiserPreferencesV2, 100);
+        }
+    },
 
     // === ÉVALUATIONS ===
     'evaluations-importer': function () {
@@ -325,11 +332,6 @@ const INITIALISATEURS_SOUS_SECTION = {
     },
 
     // === BOÎTE À OUTILS ===
-    'labo-accompagnement': function () {
-        if (typeof initialiserPreferencesV2 === 'function') {
-            setTimeout(initialiserPreferencesV2, 100);
-        }
-    },
     // #1237 (23 déc. 2026) : la page Animation, venue de Suivi. Modélisation y est un outil : elle ne se rallume que si
     // c'est l'outil affiché (`outilAnimationAffiche`, js/boite-outils.js), pour rouvrir le document laissé ouvert.
     'labo-animation': function () {
