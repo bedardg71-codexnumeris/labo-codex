@@ -435,6 +435,34 @@
                   + `</div>`;
     }
 
+    /**
+     * #668, lot 6 — l'encadré sous le critère qui porte la projection (`critere.projection`, bâti depuis les
+     * nombres par `projectionAlgo.encadre`, qui porte aussi ses mots : ce rendu ne nomme aucune discipline). La rangée des paliers reprend le patron des cases de l'échelle :
+     * celui de l'élève encadré d'encre, les autres en gris. Aucune couleur de verdict : le commentaire le dit.
+     */
+    function renderEncadreProjection(p) {
+        if (!p) return '';
+        const cases = (p.paliers || []).map(pal => {
+            const style = pal.courant
+                ? `background: ${PAPER}; color: ${INK}; border: 1px solid ${INK}; font-weight: 800;`
+                : `background: ${CARD}; color: ${MUTED}; border: 1px solid ${LINE}; font-weight: 500;`;
+            const borne = pal.borne ? `<div style="font-family: ${FONT_MONO}; font-size: 7px; font-weight: 500;">${esc(pal.borne)}</div>` : '';
+            return `<div style="flex: 1; min-width: 0; min-height: 24px; box-sizing: border-box; padding: 2px 3px; border-radius: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 8.5px; line-height: 1.2; overflow-wrap: break-word; ${style}">`
+                + `<div>${esc(pal.libelle)}</div>${borne}</div>`;
+        }).join('');
+        const service = p.ligneService
+            ? `<div style="font-size: 9.5px; margin-top: 4px;">${esc(p.ligneService)}</div>`
+            : '';
+        return `
+            <div data-encadre-projection style="margin: 0 10px 8px 10px; border: 1px solid ${LINE}; border-radius: 3px; padding: 6px 8px; font-size: 10px; line-height: 1.35; overflow-wrap: break-word;">
+                <div style="font-size: 9.5px; font-weight: 700; margin-bottom: 2px;">${esc(p.titre)}</div>
+                <div style="margin-bottom: 5px;">${esc(p.mesure)}</div>
+                <div style="display: flex; gap: 3px;">${cases}</div>
+                <div style="font-size: 9px; color: ${MUTED}; margin-top: 5px;">${esc(p.cadrage)}</div>
+                ${service}
+            </div>`;
+    }
+
     function renderCritere(ctx, critere, isLast) {
         const scale = ctx.feedback.scale || [];
         const idx = scale.findIndex(s => s.code === critere.code);
@@ -480,8 +508,11 @@
 
         // 1er déc. 2026 (#1340, vécu par Grégoire) : `minmax(0, 1fr)` et `overflow-wrap` — un commentaire qui porte une
         // chaîne longue sans espace (un filet « ═══… ») élargissait la colonne et débordait à droite du PDF.
+        // #668, lot 6 — l'encadré de l'épreuve uniforme tient sous la rangée, dans le même bloc : le filet du bas les suit.
+        const encadre = renderEncadreProjection(critere.projection);
         return `
-            <div style="display: grid; grid-template-columns: 130px 135px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; ${isLast ? '' : `border-bottom: 1px solid ${LINE};`}">
+            <div style="${isLast ? '' : `border-bottom: 1px solid ${LINE};`}">
+            <div style="display: grid; grid-template-columns: 130px 135px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px;">
                 <div>
                     <div style="font-size: 11px; font-weight: 700;">${esc(critere.name)}</div>
                     ${sub ? `<div style="font-family: ${FONT_MONO}; font-size: 7.5px; color: ${MUTED}; letter-spacing: 0.3px;">${esc(sub)}</div>` : ''}
@@ -492,6 +523,8 @@
                     ${texteTranche}
                     ${esc(critere.comment || '')}
                 </div>
+            </div>
+            ${encadre}
             </div>`;
     }
 
