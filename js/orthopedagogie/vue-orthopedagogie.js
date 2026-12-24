@@ -341,6 +341,7 @@
         faitRencontre: 'Rencontre inscrite.',                                                        // R10
         faitAnnulationRencontre: 'Rencontre annulée : le bilan ne la compte plus.',                  // R11
         sansNomRencontre: 'Sans nom',                                                                // R12
+        rencontreDuMois: 'Rencontre ponctuelle',                                                     // D8 (1.290, lot D), PROPOSÉ
         nomMasque: 'Nom masqué',                                                                     // R13
         aucuneRencontre: 'Aucune rencontre ponctuelle ce trimestre.',                                // R14
         // Corriger un dossier (1.290, lot A, 23 déc. 2026), dans les mots du centre d'aide. PROPOSÉS : A27 à A31.
@@ -391,6 +392,10 @@
     // L'écran 'accueil' (js/orthopedagogie/accueil-ortho.js, 8 déc. 2026) ouvre la vue.
     let _ecran = 'accueil';         // 'accueil' | 'dossiers' | 'dossier' | 'processus' | 'echelle' | 'interventions' | 'cours' (centre d'aide)
     let _semaine = 0;               // la semaine de l'agenda de l'accueil, en semaines depuis la semaine en cours
+    // 1.290, lot D : le mois des séances. Rien de cela n'est enregistré : le choix vaut pour la visite.
+    let _agenda = 'semaine';        // 'semaine' ou 'mois'
+    let _mois = 0;                  // le mois affiché, en mois depuis le mois en cours
+    let _jour = null;               // le jour choisi dans le mois (AAAA-MM-JJ), dont la liste paraît dessous
     let _dossierId = null;
     let _formulaire = null;         // null | { type: 'seance' | 'observation' | 'processus' | 'intervention' | 'fermer' | 'ouvrirEpisode' | 'terminer' | 'nom' | 'cours' | 'rencontre' (centre d'aide, sur « Dossiers »), … le brouillon }
     let _motsCourants = MOTS;       // les mots du type du service affiché, relus à chaque rendu (`_suivreType`)
@@ -1265,7 +1270,8 @@
     function _corpsHTML(service, range) {
         if (_ecran === 'accueil') {
             return window.AccueilOrtho.construire(service, range, { esc, decalage: _semaine, nom: (d) => nomDuDossier(d, range.dossiers.indexOf(d) + 1),
-                centreAide: _estCentreAide(), trimestreId: _trimestreCale(), texte: T });
+                centreAide: _estCentreAide(), trimestreId: _trimestreCale(), texte: T,
+                agenda: _agenda, decalageMois: _mois, jour: _jour, rencontres: _rencontresDuMois(range) });
         }
         const ecrans = { dossier: () => _ecranDossierHTML(service, range), processus: () => _ecranProcessusHTML(range), echelle: () => _ecranEchelleHTML(range), codes: () => _ecranCodesHTML(range),
             interventions: () => _ecranInterventionsHTML(range), cours: () => _ecranCoursHTML(range),
@@ -1342,7 +1348,7 @@
 
     function aller(ecran) {
         _ecran = ecran === 'accueil' ? 'accueil' : (ecran === 'bilan' && _avecBilan()) ? 'bilan' : _ecransReglages().indexOf(ecran) !== -1 ? ecran : 'dossiers';
-        _semaine = 0; _bilanEchec = false; _bilanIndividuelEchec = null;
+        _semaine = 0; _mois = 0; _jour = null; _bilanEchec = false; _bilanIndividuelEchec = null;
         if (_requetes && typeof _requetes.montrer === 'function') _requetes.montrer();
         _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null;
         _focus = 'ortho-titre';
@@ -1430,6 +1436,39 @@
     /** la semaine précédente ou suivante de l'agenda de l'accueil. */
     function semaine(pas) {
         _semaine += Number(pas) < 0 ? -1 : 1;
+        rendre();
+    }
+
+    /* ---------- 1.290, lot D : le mois des séances (lecture seule) ---------- */
+
+    /**
+     * Au centre d'aide, les rencontres ponctuelles NON annulées, dans les mots de l'écran (supposition SD1) : le nom par
+     * `_nomDeRencontre` (« Sans nom », ou « Nom masqué » en mode anonymisé), l'intervention filtrée comme tout texte libre.
+     */
+    function _rencontresDuMois(range) {
+        if (!_estCentreAide()) return [];
+        return DS().rencontresPonctuellesDe(range).filter(r => r && !r.annulation)
+            .map(r => ({ date: r.date, nom: _nomDeRencontre(r), sous: [M().rencontreDuMois, T(r.intervention)].filter(Boolean).join(' · ') }));
+    }
+
+    /** « Semaine » ou « Mois » : le choix de l'agenda de l'accueil. Chaque choix repart de la période en cours. */
+    function agenda(mode) {
+        _agenda = mode === 'mois' ? 'mois' : 'semaine';
+        _semaine = 0; _mois = 0; _jour = null;
+        rendre();
+    }
+
+    /** le mois précédent ou suivant. */
+    function mois(pas) {
+        _mois += Number(pas) < 0 ? -1 : 1;
+        _jour = null;
+        rendre();
+    }
+
+    /** Un jour du mois qui a des séances : sa liste paraît sous le mois ; le toucher de nouveau la referme. */
+    function jourDuMois(iso) {
+        const jour = /^\d{4}-\d{2}-\d{2}$/.test(String(iso)) ? String(iso) : null;
+        _jour = jour === _jour ? null : jour;
         rendre();
     }
 
@@ -2001,7 +2040,7 @@
         _hote = hote;
         _requetes = requetes || null;
         _suivreType();
-        if (_coursId() !== avant) { _ecran = 'accueil'; _semaine = 0; _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null; }
+        if (_coursId() !== avant) { _ecran = 'accueil'; _semaine = 0; _agenda = 'semaine'; _mois = 0; _jour = null; _dossierId = null; _formulaire = null; _annulation = null; _message = null; _echelleBrouillon = null; _codesBrouillon = null; }
         rendre();
     }
 
@@ -2018,7 +2057,7 @@
     window.VueOrthopedagogie = {
         MOTS, MOTS_CENTRE_AIDE, SANS_NIVEAU, ECRANS_REGLAGES, ECRANS_REGLAGES_CENTRE_AIDE, dateEnMots, elevesSansDossier, ongletDe, construireHTML, construireNavigationHTML, construireSousNavigationHTML,
         afficherDans, quitter, rendre, horsDeLaVue,
-        aller, semaine, relire, ouvrirDossier, observer, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
+        aller, semaine, agenda, mois, jourDuMois, relire, ouvrirDossier, observer, ouvrirSeance, inscrireSeance, ouvrirObservation, choisirProcessus, inscrireObservation,
         fermerFormulaire, demanderAnnulation, garder, confirmerAnnulation,
         ouvrirFermer, fermerEpisode, rouvrirEpisode, ouvrirNouvelEpisode, ouvrirEpisode,
         ouvrirIntervention, choisirSuggestion, ajouterIntervention, ouvrirTerminer, terminerIntervention, reprendreIntervention, rattacherSeance,
