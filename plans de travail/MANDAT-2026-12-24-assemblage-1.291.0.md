@@ -30,4 +30,4 @@ Contenu, sur `assemblage/1.291.0-2026-12-24` (sommet : le sha donné au lancemen
 
 Mise en ligne : OUI, si le verdict est vert. Grégoire, 24 déc. 2026, 6 h 56 (Toronto) : « J’approuve d’avance les mises en ligne jusqu’à 1.299 quand safari est vert ». Un rouge inexpliqué arrête tout.
 
-Mots M1 à M20 validés par Grégoire le 23 déc., 21 h 50 ; les quatre points du rapport du lot, le 24 déc., 6 h 45. Nouvelles : proposées le 24 déc., 15 h 10 ; sa réponse se note au relais.
+Mots M1 à M20 validés par Grégoire le 23 déc., 21 h 50 ; les quatre points du rapport du lot, le 24 déc., 6 h 45. Nouvelles validées par Grégoire le 24 déc., 15 h 05 (carte).
