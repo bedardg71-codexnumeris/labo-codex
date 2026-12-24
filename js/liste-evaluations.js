@@ -137,11 +137,13 @@ function calculerStatutWorkflow(ligne) {
  */
 function obtenirLibelleStatut(statut) {
     const libelles = {
-        'non-recu': 'Non reçu',
-        'recu': 'Reçu',
-        'importe': 'Importé',
-        'annote': 'Annoté',
-        'evalue': 'Évalué',
+        // #1082 (5.20, suite ; Grégoire, 24 déc. 2026) : au féminin, comme le filtre Statut. C'est la
+        // production qui est reçue, importée, annotée, évaluée. Les pastilles des copies (Annoter) ne sont pas ici.
+        'non-recu': 'Non reçue',
+        'recu': 'Reçue',
+        'importe': 'Importée',
+        'annote': 'Annotée',
+        'evalue': 'Évaluée',
         // #927 (20 sept. 2026) puis lot C de l'enregistrement (D1, 26 sept.) : « Non verrouillée ».
         // L'identifiant reste `non-enregistree` : le filtre retenu le mémorise (`etat.statut`).
         'non-enregistree': 'Non verrouillée',

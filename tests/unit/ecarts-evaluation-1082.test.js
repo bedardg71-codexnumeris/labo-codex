@@ -387,3 +387,21 @@ describe('#1082 · 5.49 · la question de la corbeille dit les fichiers qui rest
         expect(source).toContain("+ phraseFichiersQuiRestent(nbEvaluations, nbAutresFichiers);");
     });
 });
+
+describe('#1082 · 5.20, suite · les pastilles de la colonne Statut s\'accordent comme le filtre', () => {
+    const fs = require('node:fs'), path = require('node:path');
+    const lire = (f) => fs.readFileSync(path.resolve(__dirname, '../..', f), 'utf8');
+    const MOTS = { 'non-recu': 'Non reçue', 'recu': 'Reçue', 'importe': 'Importée', 'annote': 'Annotée', 'evalue': 'Évaluée' };
+
+    it('chaque statut de la Liste se dit au féminin', () => {
+        const source = lire('js/liste-evaluations.js');
+        const corps = source.match(/function obtenirLibelleStatut\(statut\) \{[\s\S]*?return libelles\[statut\]/)[0];
+        const libelles = Object.fromEntries([...corps.matchAll(/'([a-z-]+)': '([^']+)'/g)].map(m => [m[1], m[2]]));
+        expect(libelles).toMatchObject(MOTS);
+    });
+
+    it('le filtre et la pastille disent les mêmes mots', () => {
+        const select = lire('index.html').match(/id="filtre-statut-eval"[\s\S]*?<\/select>/)[0];
+        for (const mot of Object.values(MOTS)) expect(select).toContain('>' + mot + '<');
+    });
+});

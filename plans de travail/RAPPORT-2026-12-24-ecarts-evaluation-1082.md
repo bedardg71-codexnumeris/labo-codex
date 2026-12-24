@@ -114,3 +114,13 @@ Source ou stock : les deux changements ne touchent que l'affichage. Aucune donn�
 Mesures : le banc `ecarts-evaluation-1082` passe à 25 essais, verts ; 9 sont rouges sans `js/liste-evaluations.js` modifié (vu). Vitest entier : 15 880 essais, un rouge au premier passage (`sentinelle-contenir-complexite` : `genererLigneHTML` montait de 39 à 40), levé en sortant la condition dans `mentionFichierSousADire`, rejoué seul et vert. Chromium : `ecarts-evaluation-1082`, `1007-propose-codex-*`, `liste-colonnes-rechargement`, `temoin-enregistrement-lot-b`, 31 essais verts. WebKit, Safari et iPad non joués.
 
 Reste hors fiche : Q7 (pastilles de la colonne Statut au féminin), sans réponse ; la fonction orpheline `confirmerSuppressionEvaluationSidebar`, pour un lot de ménage. À l'assemblage : jeton anticache de `js/liste-evaluations.js` en plus des trois autres, et cocher #1082.
+
+## 8. Les pastilles de la colonne Statut (24 déc. 2026, 15 h 28 : « je confirme »)
+
+Grégoire confirme le singulier de la phrase de la corbeille (S6) et l'accord des pastilles au féminin (Q7).
+
+- **Codé** : `obtenirLibelleStatut` (`js/liste-evaluations.js`) dit « Non reçue », « Reçue », « Importée », « Annotée », « Évaluée ». Un seul lecteur, la colonne Statut de la Liste. Les pastilles des copies dans Annoter, le menu « Remise », le profil et le récit ne bougent pas.
+- **Trouvaille, inscrite et non faite** : deux bulles du parcours « Recevoir » citent la pastille au masculin (« avec le statut « Importé ». Qui n'a rien remis reste « Non reçu » », et « Antilope Vaillante : « Importé » »). Leurs mots sont figés par les consignes du 17 et du 19 novembre (`sentinelle-modele-recevoir`, `sentinelle-parcours-recevoir`) : les accorder demande de retoucher ces consignes validées. Question posée à Grégoire.
+- Source ou stock : affichage seulement, aucune donnée écrite. Le filtre mémorisé garde ses identifiants (`importe`, `evalue`), inchangés.
+- Mesures : Vitest entier, 15 883 essais ; trois rouges au premier passage (deux sentinelles des bulles du parcours, levées en remettant les bulles ; le cliquet #858, levé en réécrivant mon essai), rejoués seuls et verts. Essai neuf rouge sans le correctif (vu). Chromium, neuf bancs qui lisent la Liste : 76 essais, 74 verts ; `evaluation-926` attendait « Évalué », mis à jour et vert ; `barre-outils-compacte` (1180 pt, chronomètre) est rouge aussi sans le lot (largeur 1170 au lieu de 1180 dans le nuage). WebKit, Safari, iPad non joués.
+
