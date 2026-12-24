@@ -550,6 +550,7 @@
         if (id) noeud.id = id;
         parent.appendChild(noeud);
     }
+
     // #696 (1.296, lot C) — texte PROPOSÉ (T9 de la consigne du 23 déc. 2026), à valider par Grégoire.
     var TEXTE_COPIE_RECUE = 'C\'est une copie : ce que tu en fais ne change rien à l\'original. '
         + 'Elle reste à part, dans la section « Partagés ».';

@@ -134,4 +134,6 @@ describe('#1091 · l\'export refuse AVANT la fenêtre de partage', () => {
     });
 });
 
-// BREAK-TESTS (24 déc. 2026) — voir le rapport du lot.
+// BREAK-TESTS VÉRIFIÉS le 24 déc. 2026 (plans de travail/RAPPORT-2026-12-24-fichier-partage-lot-C.md) :
+//   · la garde éteinte dans `exporterEntite` (`if (false && tropDeNiveaux)`) : (i) et (j) rouges ;
+//   · le compte qui prend toutes les clés de `parNiveau` : (f) rouge.
