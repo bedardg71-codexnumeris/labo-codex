@@ -70,6 +70,8 @@ Vu en passant : la première production de la démo ne porte pas la phrase « En
 
 ## À valider ou à trancher par Grégoire
 
+> **Validé par Grégoire le 24 déc. 2026, 15 h 05** (« validé », en réponse aux sept points). Points 1 à 6 acquis : l'encadré complet et la page plus longue, le titre, la mesure, la règle du service, le critère neuf sans encadré, S5, S7 et S8. Le point 7 posait un choix entre deux voies : il lui est reposé seul.
+
 1. **La longueur de la page.** L'encadré fait dépasser la hauteur d'une lettre à presque toutes les productions de la démo (voir la mesure). Garder l'encadré complet et la page plus longue (recommandé : la voie (b) le demande, et cinq pages sur vingt dépassaient déjà), ou l'alléger.
 2. **S1**, le titre avec « Ta production ».
 3. **S2 et S3**, la phrase de la mesure telle qu'elle s'imprime.
