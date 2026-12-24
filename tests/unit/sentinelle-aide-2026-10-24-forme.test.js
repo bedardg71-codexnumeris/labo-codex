@@ -113,6 +113,9 @@ const NEUVES_1278 = ['qui-est-responsable'];
 const NEUVES_1287 = ['rythme'];
 // ↻ 1.291, lot C (24 déc. 2026 ; M20, contenu validé par Grégoire le 23 déc.) : `materiel-ia`, « Préparer ton matériel avec une IA », neuve, dans la Conception, après `construction-note`.
 const NEUVES_1291 = ['materiel-ia'];
+// ↻ 1.292 (23 déc. 2026) : `sans-reseau`, neuve, après `qui-est-responsable` (la réserve hors ligne ; texte soumis à Grégoire,
+// plans de travail/RAPPORT-2026-12-23-rouvrir-sans-reseau.md, T2 à T6).
+const NEUVES_1292 = ['sans-reseau'];
 const PLACES = {
     commencer: ['presentation', 'prise-en-main', 'demo', 'modes', 'bibliotheque', 'chaines-etapes', 'preferences'],
     cadre: ['etapes-config', 'cours', 'horaire', 'etudiants', 'presences-calendrier', 'archivage'],
@@ -121,7 +124,7 @@ const PLACES = {
     suivi: ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres', 'rai-solo', 'grille-depistage'],
     // ↻ 1.288, lot D (23 déc. 2026) : `rai-solo` et `grille-depistage` suivent leur page, de l'Aide du Labo à la fin de celle du Suivi.
     labo: ['labo', 'tirage-sort', 'pan', 'bilan-reflexif'],
-    'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'partage', 'collaboration'],
+    'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'sans-reseau', 'partage', 'collaboration'],
     reference: ['glossaire', 'faq', 'problemes', 'ressources'],
 };
 const GARDEES = Object.values(PLACES).flat();
@@ -131,8 +134,8 @@ describe('#1152 lot 1 · la forme de l\'Aide', () => {
         expect(ONGLETS).toHaveLength(8);
         expect(Object.keys(PLACES)).toEqual(ONGLETS.map((o) => o.id));
         expect(COUPEES).toHaveLength(14);
-        expect(GARDEES).toHaveLength(61 - ABSORBEES_2A.length + NEUVES_2A.length - ABSORBEES_2B.length - ABSORBEES_2C.length + NEUVES_2C.length - ABSORBEES_2C_BIS.length - ABSORBEES_2D.length - ABSORBEES_3.length + NEUVES_4.length + NEUVES_1278.length + NEUVES_1287.length + NEUVES_1291.length);
-        const NEUVES = [...NEUVES_2A, ...NEUVES_2C, ...NEUVES_4, ...NEUVES_1278, ...NEUVES_1287, ...NEUVES_1291];
+        expect(GARDEES).toHaveLength(61 - ABSORBEES_2A.length + NEUVES_2A.length - ABSORBEES_2B.length - ABSORBEES_2C.length + NEUVES_2C.length - ABSORBEES_2C_BIS.length - ABSORBEES_2D.length - ABSORBEES_3.length + NEUVES_4.length + NEUVES_1278.length + NEUVES_1287.length + NEUVES_1291.length + NEUVES_1292.length);
+        const NEUVES = [...NEUVES_2A, ...NEUVES_2C, ...NEUVES_4, ...NEUVES_1278, ...NEUVES_1287, ...NEUVES_1291, ...NEUVES_1292];
         expect(new Set([...COUPEES, ...GARDEES.filter((id) => !NEUVES.includes(id)), ...ABSORBEES_2A, ...ABSORBEES_2B, ...ABSORBEES_2C, ...ABSORBEES_2C_BIS, ...ABSORBEES_2D, ...ABSORBEES_3]).size).toBe(75);
     });
 

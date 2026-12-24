@@ -65,7 +65,8 @@ const PARTIES = {
     labo: ['labo', 'tirage-sort', 'pan', 'bilan-reflexif'],
     // ↻ #1152, lot 4 (29 oct. 2026) : `ce-qui-sort`, neuve, après `export-import` (consigne CONSIGNE-LOT-2026-10-28-aide-lot-4-les-trous.md, §1, trou 6).
     // ↻ 1.278 (16 déc. 2026) : `qui-est-responsable`, neuve, après `ce-qui-sort`.
-    'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'partage', 'collaboration'],
+    // ↻ 1.292 (23 déc. 2026) : `sans-reseau`, neuve, après `qui-est-responsable`.
+    'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'sans-reseau', 'partage', 'collaboration'],
     // ↻ #1152, lot 3 (28 oct. 2026) : `glossaire-statique` est partie (consigne du lot 3, §1).
     reference: ['glossaire', 'faq', 'problemes', 'ressources'],
 };
