@@ -364,16 +364,22 @@ function _daProvisoire() {
 function analyserListeEleves(contenu) {
     const fiches = [];
     const refusees = [];
+    // #1079 (2.92) : le sens des colonnes se décide sur la liste ENTIÈRE (ligne de titres, largeur), comme
+    // dans Cadre › Trimestre ; chaque ligne est ensuite lue avec ce même format.
+    const format = (typeof lireFormatListeEtudiants === 'function') ? lireFormatListeEtudiants(contenu) : null;
+    const placeDA = (format && format.entete) ? format.entete.da : 0;
     String(contenu || '').split('\n').forEach((ligneBrute, index) => {
         const ligne = ligneBrute.trim();
         if (!ligne) return;
         const colonnes = (typeof decouperLigneCollee === 'function') ? decouperLigneCollee(ligne) : ligne.split(/[\t;,]/).map(c => c.trim());
         if (colonnes.length >= 4 && typeof analyserListeEtudiantsCollee === 'function') {
-            if (!_DA_RE.test(colonnes[0])) {
+            // La ligne de titres n'est pas un élève, et n'est pas une ligne refusée non plus.
+            if (typeof lireEnteteListeEtudiants === 'function' && lireEnteteListeEtudiants(colonnes)) return;
+            if (!_DA_RE.test(placeDA === undefined ? '' : (colonnes[placeDA] || ''))) {
                 refusees.push({ numero: index + 1, texte: ligne, motif: 'ne commence pas par un numéro de DA' });
                 return;
             }
-            const lues = analyserListeEtudiantsCollee(ligne).filter(f => f.nom || f.prenom);
+            const lues = analyserListeEtudiantsCollee(ligne, format || undefined).filter(f => f.nom || f.prenom);
             if (lues.length === 0) {
                 refusees.push({ numero: index + 1, texte: ligne, motif: 'aucun nom après le numéro de DA' });
                 return;

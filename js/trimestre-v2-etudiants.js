@@ -1346,14 +1346,92 @@ function decouperLigneCollee(ligne) {
 }
 
 /**
- * Lit une liste collée au format Omnivox (DA, groupe, nom, prénom, programme, [vide], SA) et rend
- * les fiches à importer. Pure ; les lignes de moins de quatre colonnes sont ignorées, comme avant.
- * Extraite de `traiterDonneesImportV2` pour le sous-onglet Rencontres — zéro changement de lecture.
- * @param {string} contenu
- * @returns {Array<{da:string, groupe:string, nom:string, prenom:string, programme:string, sa:string}>}
+ * #1079 (2.92), 24 déc. 2026 — les titres qu'une ligne d'en-tête peut porter, par champ. Comparés
+ * sans majuscules, sans accents et sans rien d'autre que des lettres et des chiffres (`_cleTitreColonne`).
+ * « CAF » est l'ancien nom de « Mesure d'aide » (#790) : il se lit dans `caf`, jamais dans `sa`.
  */
-function analyserListeEtudiantsCollee(contenu) {
+const TITRES_COLONNES_LISTE = {
+    da: ['da', 'noda', 'numeroda', 'numerodeda', 'numerodedemandedadmission', 'demandedadmission', 'matricule'],
+    groupe: ['groupe', 'gr', 'nogroupe', 'numerodegroupe', 'numerodugroupe'],
+    nom: ['nom', 'nomdefamille'],
+    prenom: ['prenom'],
+    programme: ['programme', 'prog', 'codedeprogramme', 'codeprogramme', 'codeduprogramme'],
+    sa: ['sa', 'servicesadaptes', 'serviceadapte'],
+    caf: ['caf', 'mesuredaide', 'mesuresdaide']
+};
+
+function _cleTitreColonne(titre) {
+    return String(titre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Reconnaît une ligne d'en-tête et rend la place de chaque champ (`{ da: 0, groupe: 1, … }`), ou
+ * `null` si la ligne n'est pas un en-tête. Il faut au moins DEUX titres connus : un seul mot (« Nom »)
+ * peut être une donnée. Un titre répété garde sa première place. Pure.
+ * @param {string[]} colonnes
+ * @returns {Object<string, number>|null}
+ */
+function lireEnteteListeEtudiants(colonnes) {
+    const places = {};
+    (colonnes || []).forEach((titre, index) => {
+        const cleTitre = _cleTitreColonne(titre);
+        if (!cleTitre) return;
+        const champ = Object.keys(TITRES_COLONNES_LISTE).find(c => TITRES_COLONNES_LISTE[c].includes(cleTitre));
+        if (champ && places[champ] === undefined) places[champ] = index;
+    });
+    return Object.keys(places).length >= 2 ? places : null;
+}
+
+/**
+ * Dit comment lire une liste collée, pour TOUTES ses lignes à la fois (#1079, 2.92). Pure.
+ * - Une ligne d'en-tête reconnue décide du sens de chaque colonne ; une colonne sans titre connu n'est pas lue.
+ * - Sans en-tête : DA, groupe, nom, prénom, programme aux cinq premières places. La SA est la sixième
+ *   colonne d'une liste de six colonnes, et la septième SEULEMENT d'une liste de sept colonnes ou plus
+ *   (Omnivox). La largeur est celle de la ligne la plus large : une ligne dont le tableur a rogné la
+ *   dernière cellule vide ne fait pas glisser la SA sur sa sixième colonne.
+ * Avant : « sixième OU, si elle est vide, septième » ; le « Oui » d'une colonne « Mesure d'aide »
+ * devenait une SA, un renseignement sensible et faux.
+ * @param {string} contenu
+ * @returns {{entete: Object<string, number>|null, placeSA: number}}
+ */
+function lireFormatListeEtudiants(contenu) {
+    let entete = null;
+    let largeur = 0;
+    String(contenu || '').split('\n').forEach(ligne => {
+        if (!ligne.trim()) return;
+        const colonnes = decouperLigneCollee(ligne);
+        if (!entete) {
+            const lu = lireEnteteListeEtudiants(colonnes);
+            if (lu) { entete = lu; return; }
+        }
+        if (_estLigneEnteteListe(colonnes)) return;
+        if (colonnes.length > largeur) largeur = colonnes.length;
+    });
+    return { entete, placeSA: largeur >= 7 ? 6 : 5 };
+}
+
+/** Une ligne d'en-tête n'est jamais un élève, reconnue ou non (#872 : « DA » ou « Groupe » à sa place). */
+function _estLigneEnteteListe(colonnes) {
+    return /^da$/i.test(colonnes[0] || '') || /^groupe$/i.test(colonnes[1] || '') || !!lireEnteteListeEtudiants(colonnes);
+}
+
+function _ouiDeListe(valeur, mots) {
+    return mots.includes(String(valeur || '').trim().toUpperCase()) ? 'Oui' : '';
+}
+
+/**
+ * Lit une liste collée (Omnivox, tableur, notre propre export) et rend les fiches à importer. Pure ;
+ * les lignes de moins de quatre colonnes sont ignorées, comme avant. Partagée avec le sous-onglet
+ * Rencontres, qui lit ligne par ligne et passe le `format` de la liste entière.
+ * @param {string} contenu
+ * @param {{entete: Object<string, number>|null, placeSA: number}} [format] - celui de `lireFormatListeEtudiants(contenu)` par défaut
+ * @returns {Array<{da:string, groupe:string, nom:string, prenom:string, programme:string, sa:string, caf:string}>}
+ */
+function analyserListeEtudiantsCollee(contenu, format) {
     const fiches = [];
+    const f = format || lireFormatListeEtudiants(contenu);
+    const places = f.entete || { da: 0, groupe: 1, nom: 2, prenom: 3, programme: 4, sa: f.placeSA };
+    const lire = (colonnes, champ) => (places[champ] === undefined ? '' : (colonnes[places[champ]] || ''));
     // DA à l'import (19 sept. 2026) : pas de `trim()` sur le collage entier — il avalait la tabulation de tête
     // d'une PREMIÈRE ligne sans DA, ses colonnes glissaient d'un cran et la ligne écartée était mal nommée.
     String(contenu || '').split('\n').forEach(ligne => {
@@ -1361,19 +1439,16 @@ function analyserListeEtudiantsCollee(contenu) {
         const colonnes = decouperLigneCollee(ligne);
         // #872 (15 sept. 2026) : une ligne d'en-tête n'est pas un élève. Notre propre export commence
         // par « DA,Groupe,Nom,… » : le réimporter créait un élève du groupe « Groupe ».
-        if (/^da$/i.test(colonnes[0] || '') || /^groupe$/i.test(colonnes[1] || '')) return;
+        if (_estLigneEnteteListe(colonnes)) return;
         if (colonnes.length >= 4) {
-            // FIX #49 (1er fév 2026) : SA peut être en colonne 5 ou 6 selon le format Omnivox
-            const saValue = (colonnes[5]?.trim() || colonnes[6]?.trim() || '').toUpperCase();
-            const sa = (saValue === 'OUI' || saValue === 'SA' || saValue === 'X') ? 'Oui' : '';
-
             fiches.push({
-                da: colonnes[0] || '',
-                groupe: normaliserNumeroGroupe(colonnes[1] || '00001'),   // L-9 : padé à l'écriture
-                nom: colonnes[2] || '',
-                prenom: colonnes[3] || '',
-                programme: colonnes[4] || '',
-                sa: sa
+                da: lire(colonnes, 'da'),
+                groupe: normaliserNumeroGroupe(lire(colonnes, 'groupe') || '00001'),   // L-9 : padé à l'écriture
+                nom: lire(colonnes, 'nom'),
+                prenom: lire(colonnes, 'prenom'),
+                programme: lire(colonnes, 'programme'),
+                sa: _ouiDeListe(lire(colonnes, 'sa'), ['OUI', 'SA', 'X']),
+                caf: _ouiDeListe(lire(colonnes, 'caf'), ['OUI', 'CAF', 'X'])   // seulement sous un titre reconnu
             });
         }
     });
@@ -1381,7 +1456,11 @@ function analyserListeEtudiantsCollee(contenu) {
 }
 
 function traiterDonneesImportV2(contenu) {
-    donneesImportEnAttenteV2 = analyserListeEtudiantsCollee(contenu);
+    const formatListe = lireFormatListeEtudiants(contenu);
+    donneesImportEnAttenteV2 = analyserListeEtudiantsCollee(contenu, formatListe);
+    // #1079 (2.92) : l'aperçu montre ce qui a été lu comme SA ; « Mesure d'aide » n'a sa colonne que si
+    // la ligne de titres en porte une.
+    const avecCaf = !!(formatListe.entete && formatListe.entete.caf !== undefined);
 
     if (donneesImportEnAttenteV2.length === 0) {
         notifications.erreur('Aucune donnée valide trouvée. Vérifie le format.');
@@ -1401,7 +1480,7 @@ function traiterDonneesImportV2(contenu) {
             <table class="tableau-blanc" style="width: 100%; font-size: 0.85rem;">
                 <thead>
                     <tr>
-                        <th>DA</th><th>Groupe</th><th>Nom</th><th>Prénom</th><th>Programme</th><th>SA</th><th>À l'import</th>
+                        <th>DA</th><th>Groupe</th><th>Nom</th><th>Prénom</th><th>Programme</th><th>SA</th>${avecCaf ? '<th>Mesure d\'aide</th>' : ''}<th>À l'import</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -1413,7 +1492,7 @@ function traiterDonneesImportV2(contenu) {
             const groupe = e.groupe ? normaliserNumeroGroupe(e.groupe) : '—';
             html += `
                 <tr${motif ? ' class="ligne-import-ecartee"' : ''}>
-                    <td>${echapperHtml(e.da)}</td><td>${echapperHtml(groupe)}</td><td>${echapperHtml(e.nom)}</td><td>${echapperHtml(e.prenom)}</td><td>${echapperHtml(e.programme)}</td><td>${echapperHtml(e.sa)}</td><td>${motif ? '<strong>' + echapperHtml(motif) + '</strong>' : ''}</td>
+                    <td>${echapperHtml(e.da)}</td><td>${echapperHtml(groupe)}</td><td>${echapperHtml(e.nom)}</td><td>${echapperHtml(e.prenom)}</td><td>${echapperHtml(e.programme)}</td><td>${echapperHtml(e.sa)}</td>${avecCaf ? '<td>' + echapperHtml(e.caf) + '</td>' : ''}<td>${motif ? '<strong>' + echapperHtml(motif) + '</strong>' : ''}</td>
                 </tr>
             `;
         });
@@ -1870,6 +1949,8 @@ window.viderListeEtudiantsV2 = viderListeEtudiantsV2;
 // Cadrage « Rencontres » (12 sept. 2026) : la lecture d'une liste collée, partagée avec rencontres.js.
 window.decouperLigneCollee = decouperLigneCollee;
 window.analyserListeEtudiantsCollee = analyserListeEtudiantsCollee;
+window.lireFormatListeEtudiants = lireFormatListeEtudiants;
+window.lireEnteteListeEtudiants = lireEnteteListeEtudiants;
 // #1038 : lus par la garde du groupe-cours et par le sélecteur « Production » de l'import.
 window.repartitionGroupeParCoursV2 = repartitionGroupeParCoursV2;
 window.libelleCoursParIdV2 = libelleCoursParIdV2;

@@ -165,7 +165,7 @@ describe('DA à l\'import · sept chiffres, sinon la ligne n\'entre pas et elle 
         expect(store.test_groupeEtudiants.filter(e => !e.da).length).toBe(0);
         expect(store.test_groupeEtudiants.find(e => e.da === '2000004').nom).toBe('Dautre');   // la fiche existante ne bouge pas
         expect(store.test_groupeEtudiants.find(e => e.da === '3000001').nom).toBe('Valide');   // le doublon interne n'écrase pas
-        expect(Object.keys(store.test_groupeEtudiants.find(e => e.da === '3000001')).sort()).toEqual(['coursId', 'da', 'groupe', 'nom', 'prenom', 'programme', 'sa']);
+        expect(Object.keys(store.test_groupeEtudiants.find(e => e.da === '3000001')).sort()).toEqual(['caf', 'coursId', 'da', 'groupe', 'nom', 'prenom', 'programme', 'sa']);   // #1079 (2.92) : `caf`, comme la fiche ajoutée à la main
         expect(b.notifs.length).toBe(1);
         expect(b.notifs[0].type).toBe('warning');
         expect(b.notifs[0].t).toBe('2 étudiant·es ajouté·es à 601-101 Écriture et littérature, 2 déjà présent·es (ignoré·es) — 6 au total dans le groupe');

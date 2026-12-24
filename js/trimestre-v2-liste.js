@@ -104,8 +104,9 @@ function populerDropdownTrimestreV2() {
  *
  * 14 oct. 2026 (consigne de Cowork, décision de Grégoire de clore l'hiver 2026) : « Clore » et
  * « Rouvrir » parlent par les fenêtres et les notifications de l'application, plus par
- * confirm/alert — les derniers de #1037, laissés au moratoire #622. Les mots sont ceux d'avant,
- * sans retouche ; le bouton de confirmation porte le nom du geste du menu.
+ * confirm/alert — les derniers de #1037. Le moratoire #622 sur ce geste, qui les avait fait attendre,
+ * est levé pour tous depuis le 15 oct. 2026. Les mots sont ceux d'avant, sans retouche ; le
+ * bouton de confirmation porte le nom du geste du menu.
  */
 async function confirmerArchivage(id) {
     const trimestres = typeof obtenirTrimestres === 'function' ? obtenirTrimestres() : [];
