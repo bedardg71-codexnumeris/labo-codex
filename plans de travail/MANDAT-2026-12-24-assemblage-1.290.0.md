@@ -40,3 +40,14 @@ Suppositions et textes des quatre lots validés par Grégoire le 23 déc. (18 h 
 
 - Fenêtre de fusion : une rangée « metadata », « snapshots_GC_… » paraît quand les deux appareils ont chacun créé les captures hebdomadaires vides d'un même groupe ; elle demande un choix sans portée.
 - Refus de supprimer un cours : sans code de cours (un service), le titre montre l'identifiant interne, et le texte dit « dis-le-moi en session ».
+
+## Balayage large, WebKit Linux sur GitHub (24 déc., indice, pas un verdict)
+
+Passage 51583040208 sur 13c24a971 : 2 448 essais, 2 375 verts, 21 au second essai, 52 rouges, comparés au passage 51581362388 de `main` (1.289.0 : 2 444 essais, 46 rouges). Neuf rouges absents de la liste de `main`, départagés AVANT le verdict en les rejouant dans le nuage sur la branche et sur `main` (1.289.0), sans second essai. Les neuf rougissent aussi sur `main`, à la même cause ; aucun n'est propre à la 1.290.0 :
+
+- `codex-de-depart` (« Monter ton cours », « Recevoir les productions »), `hors-ligne-lot-1-stockage-et-copies-depuis` (Q9), `standards-sans-portfolio-lot-4` (CHIM-1) : le rappel de copie de secours (`#overlay-backup-reminder`) couvre le bouton. Q9 passe parfois, des deux côtés ; la cause de CHIM-1 est lue sur GitHub, son échec sur `main` est à la même ligne.
+- `tampons-observation-lot-1-regler` (deux essais) : délai de 30 s dépassé.
+- `parcours-je-regarde` (« Mettre ta classe en place ») : trop peu de positions relevées pendant le défilement.
+- `annotation-formes-fermees-polygone:130` et `planif-modele-ia-963:85` : même assertion rouge des deux côtés.
+
+Joués à part dans le nuage (WebKit Linux) : les trois bancs neufs, 6 essais verts.
