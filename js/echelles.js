@@ -227,7 +227,8 @@ async function dupliquerEchelle(echelleId) {
         return;
     }
 
-    const nouveauNom = prompt('Nom de la nouvelle échelle :', nommerCopie(source.nom, echellesLues));
+    const nouveauNom = await uiDialogues.demanderSaisie({ titre: 'Dupliquer l\'échelle', message: 'Nom de la nouvelle échelle :',
+        valeurInitiale: nommerCopie(source.nom, echellesLues), texteConfirmer: 'Dupliquer' });
     if (!nouveauNom) return;
 
     let nouvelleEchelleCreee = null;
@@ -1428,7 +1429,7 @@ async function supprimerEchelleDeBibliothequePartagee(id) {
 
     // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('echelleBibliotheque'))) return;
-    if (!confirm(`Supprimer définitivement «${echelle.nom || 'Sans titre'}» de la Bibliothèque ?\n\nCette action est irréversible.`)) return;
+    if (!(await uiDialogues.confirmerAction({ message: `Supprimer définitivement «${echelle.nom || 'Sans titre'}» de la Bibliothèque ?\n\nCette action est irréversible.`, preformate: true, texteConfirmer: 'Supprimer', variante: 'danger' }))) return;
 
     // #468/CO-25 (21 août 2026) : poser le tombstone AVANT le retrait. Sans lui,
     // un gabarit fourni par défaut revenait au prochain chargement — la
@@ -1455,7 +1456,7 @@ async function ajouterMesEchellesALaBibliotheque() {
             return;
         }
 
-        if (!confirm(`Veux-tu ajouter tes ${echelles.length} échelle(s) à la Bibliothèque ?\n\nElles seront disponibles dans tous tes trimestres et pourront être partagées avec des collègues.`)) return;
+        if (!(await uiDialogues.confirmerAction({ message: `Veux-tu ajouter tes ${echelles.length} échelle(s) à la Bibliothèque ?\n\nElles seront disponibles dans tous tes trimestres et pourront être partagées avec des collègues.`, preformate: true, texteConfirmer: 'Ajouter' }))) return;
 
         const resultat = await importerEchellesDansBibliotheque(echelles);
 
@@ -1622,9 +1623,9 @@ async function importerToutEchellesTrimestreModal() {
         return;
     }
 
-    const confirmation = confirm(
+    const confirmation = await uiDialogues.confirmerAction({ texteConfirmer: 'Importer', message:
         `Veux-tu importer les ${echelles.length} échelle(s) de ${nomTrimestre} dans la Bibliothèque ?`
-    );
+    });
 
     if (!confirmation) return;
 
@@ -3164,7 +3165,7 @@ async function supprimerNiveauEchelle(echelleId, index) {
     const porteDesNotes = !!niveauLu && typeof window.ligneEmployeeParUneEvaluation === 'function'
         && window.ligneEmployeeParUneEvaluation({ echelleId, niveauCode: niveauLu.code });
     if (porteDesNotes && typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('niveau'))) return;
-    if (!confirm('Supprimer ce niveau ?')) return;
+    if (!(await uiDialogues.confirmerAction({ message: 'Supprimer ce niveau ?', texteConfirmer: 'Supprimer', variante: 'danger' }))) return;
 
     let echelleApres = null;
     let refusDernierNiveau = false;
@@ -3561,7 +3562,7 @@ async function supprimerOuRemplacerEchelle(id, options = {}) {
         // Témoin négatif : rien ne la nomme — la question d'avant, sans un mot de plus.
         // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
         if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('echelle'))) return { supprimee: false, annulee: true };
-        if (!confirm((options.questionSimple || 'Supprimer cette échelle ?') + phraseBibliotheque)) return { supprimee: false, annulee: true };
+        if (!(await uiDialogues.confirmerAction({ message: (options.questionSimple || 'Supprimer cette échelle ?') + phraseBibliotheque, preformate: true, texteConfirmer: 'Supprimer', variante: 'danger' }))) return { supprimee: false, annulee: true };
     } else {
         if (window.estTrimestreArchive && window.estTrimestreArchive()) {
             await uiDialogues.informer({ titre: 'Rien n\'a été modifié.', preformate: true,
@@ -3577,14 +3578,17 @@ async function supprimerOuRemplacerEchelle(id, options = {}) {
                 message: `L'échelle «${nomEchelle}» est employée par ${decrirePorteursEchelle(nb)} : la supprimer, c'est la remplacer.\n\nAucune autre échelle de ce trimestre ne porte ses niveaux (${codes || 'aucun code'}). Crée d'abord une échelle aux mêmes niveaux, ou corrige celle-ci.` });
             return { supprimee: false, refusee: 'aucun-successeur', nb };
         }
-        let question = `Supprimer l'échelle «${nomEchelle}», c'est la remplacer : ${decrirePorteursEchelle(nb)} suivront.\n\nPar quelle échelle la remplacer ?\n\n`;
-        candidats.forEach((e, i) => { question += `${i + 1}. ${e.nom || 'Sans titre'}\n`; });
+        // #678 (lot A de la 1.301) : l'échelle de remplacement se COCHE dans une liste ; plus de numéro à taper.
+        // Rien n'est présélectionné, et fermer la fenêtre ne change rien.
+        let question = `Supprimer l'échelle «${nomEchelle}», c'est la remplacer : ${decrirePorteursEchelle(nb)} suivront.\n\nPar quelle échelle la remplacer ?`;
         if (ecartes > 0) {
-            question += `\n(${ecartes} autre(s) échelle(s) du trimestre n'ont pas les mêmes niveaux et ne sont pas proposées.)\n`;
+            question += `\n\n(${ecartes} autre(s) échelle(s) du trimestre n'ont pas les mêmes niveaux et ne sont pas proposées.)`;
         }
+        question += phraseBibliotheque;
         // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
         if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('echelle'))) return { supprimee: false, annulee: true };
-        const choix = prompt(question + (phraseBibliotheque ? phraseBibliotheque.slice(1) + '\n' : '') + '\nEntre le numéro, ou Annuler pour ne rien changer :');
+        const choix = await uiDialogues.demanderChoix({ message: question, preformate: true,
+            choix: candidats.map((e, i) => ({ valeur: String(i + 1), libelle: e.nom || 'Sans titre' })), texteConfirmer: 'Remplacer' });
         const numero = parseInt(choix, 10);
         if (!numero || numero < 1 || numero > candidats.length) return { supprimee: false, annulee: true, nb };
         successeur = candidats[numero - 1];

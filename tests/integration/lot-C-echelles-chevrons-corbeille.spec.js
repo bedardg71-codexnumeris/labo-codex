@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
@@ -35,7 +36,7 @@ const codesEnBase = (page) => page.evaluate(async () => ((await db.get(cle('eche
 const cartes = (page) => page.locator('#tableauNiveauxEchelle .item-liste');
 
 test('lot C · l\'éditeur d\'échelles : plus de colonne « Ordre », un niveau se déplace au chevron et se supprime à la corbeille', async ({ page }) => {
-    page.on('dialog', (d) => d.accept().catch(() => {}));   // « Supprimer ce niveau ? » : oui
+    await ecouterDialoguesEtQuestions(page, (d) => d.accept().catch(() => {}));   // « Supprimer ce niveau ? » : oui
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });

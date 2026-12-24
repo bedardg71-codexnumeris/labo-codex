@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -26,10 +27,10 @@ const BOUTONS_SANS_CODEX = ['Annuler', 'Supprimer sans codex', 'Écrire un codex
 const SUITE_LE = 'Ton codex à jour pourra te le rendre, jusqu\'à ta mise à jour suivante.';
 const SUITE_LA = 'Ton codex à jour pourra te la rendre, jusqu\'à ta mise à jour suivante.';
 
-function brancher(page) {
+async function brancher(page) {
     const etat = { questions: [], erreurs: [] };
     page.on('pageerror', (e) => etat.erreurs.push(e.message));
-    page.on('dialog', (d) => { etat.questions.push(d.message()); d.accept().catch(() => {}); });
+    await ecouterDialoguesEtQuestions(page, (d) => { etat.questions.push(d.message()); return d.accept().catch(() => {}); });
     return etat;
 }
 
@@ -90,7 +91,7 @@ test.describe('#1007, lot 2b — le codex proposé avant de retirer une ligne qu
     test.beforeEach(async ({ page }) => { page.setDefaultTimeout(15000); });
 
     test('critère employé : la fenêtre avant la question ; « Annuler » ne retire rien et n\'écrit rien', async ({ page }) => {
-        const ecoute = brancher(page);
+        const ecoute = await brancher(page);
         const ids = await demarrerGrille(page);
         expect(await page.evaluate(() => Codex.etat().actif)).toBe(false);
         const avant = await lireGrille(page);
@@ -113,7 +114,7 @@ test.describe('#1007, lot 2b — le codex proposé avant de retirer une ligne qu
     });
 
     test('critère qu\'aucune évaluation n\'emploie : aucune fenêtre, la question, le retrait', async ({ page }) => {
-        const ecoute = brancher(page);
+        const ecoute = await brancher(page);
         const ids = await demarrerGrille(page);
 
         await cliquerSans(page, '[data-action="supprimerCritereGrille"][data-param="GR_BANC_2B"][data-param2="1"]');
@@ -125,7 +126,7 @@ test.describe('#1007, lot 2b — le codex proposé avant de retirer une ligne qu
     });
 
     test('cible de dénotation cochée : la fenêtre avant la question existante ; « Annuler » remet la liste', async ({ page }) => {
-        const ecoute = brancher(page);
+        const ecoute = await brancher(page);
         await page.setViewportSize({ width: 768, height: 1024 });
         await page.goto(indexHtml);
         await page.waitForFunction(() => typeof window.chargerPratiquePourModif === 'function' && !!window.EditeurCibles && typeof window.db !== 'undefined', null, { timeout: 15000 });
@@ -179,7 +180,7 @@ test.describe('#1007, lot 2b — le codex proposé avant de retirer une ligne qu
     });
 
     test('assistant : deux cibles cochées retirées d\'un coup, la fenêtre au pluriel ; « Annuler » n\'écrit rien', async ({ page }) => {
-        const ecoute = brancher(page);
+        const ecoute = await brancher(page);
         await page.setViewportSize({ width: 768, height: 1024 });
         await page.goto(indexHtml);
         await page.waitForFunction(() => typeof window.ouvrirWizardV2 === 'function' && !!window.EditeurCibles && typeof window.db !== 'undefined', null, { timeout: 15000 });

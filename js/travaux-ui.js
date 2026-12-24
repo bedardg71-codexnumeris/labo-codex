@@ -2878,13 +2878,15 @@
      * Retire un fichier de la queue depuis la colonne gauche du pipeline
      * @param {number} index - Index du fichier dans la queue
      */
-    function retirerFichierPipeline(index) {
+    async function retirerFichierPipeline(index) {
         const queue = travauxImport.obtenirFileDAttente();
         // #1221 — le nom de fichier LEA porte celui de l'élève : anonymisé comme dans « Originaux ».
         const f = queue[index];
         const nom = (f && f.nomFichier && (typeof anonymiserNomFichier === 'function'
             ? anonymiserNomFichier(f.nomFichier, f.etudiantDA) : f.nomFichier)) || 'ce fichier';
-        if (!confirm(`Retirer « ${nom} » de la liste ?`)) return;
+        if (!(await uiDialogues.confirmerAction({ message: `Retirer « ${nom} » de la liste ?`, texteConfirmer: 'Retirer' }))) return;
+        // #678 : la file a pu bouger pendant la question ; un autre fichier à cet index n'est pas retiré.
+        if (travauxImport.obtenirFileDAttente()[index] !== f) return;
         // Ajuster la selection si necessaire
         if (fichierSelectionneIndex === index) {
             fichierSelectionneIndex = -1;
@@ -4022,7 +4024,7 @@
         const nomGroupe = selectGC?.selectedOptions[0]?.textContent?.trim() || '';
         const msgGroupe = nomGroupe ? `dans le groupe « ${nomGroupe} » et ` : '';
 
-        if (!confirm(`${queue.length} ${window.pluriel(queue.length, 'fichier', 'fichiers')} ${window.pluriel(queue.length, 'sera importé', 'seront importés')} ${msgGroupe}${msgProd}.\n\nConfirmer l\u2019importation ?`)) return;
+        if (!(await uiDialogues.confirmerAction({ message: `${queue.length} ${window.pluriel(queue.length, 'fichier', 'fichiers')} ${window.pluriel(queue.length, 'sera importé', 'seront importés')} ${msgGroupe}${msgProd}.\n\nConfirmer l\u2019importation ?`, preformate: true, texteConfirmer: 'Importer' }))) return;
 
         const progression = document.getElementById('travaux-progression-import');
         if (progression) progression.classList.remove('u-hide');
@@ -4665,11 +4667,12 @@
         // les évaluations sont relues au moment d'écrire, la copie est effacée par son id.
         if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('copieImportee'))) return;
         if (evalAssociee) {
-            const choix = confirm(
+            // #678 (lot A de la 1.301) : la parenthèse « (OK = …, Annuler = …) » nommait les boutons du navigateur ;
+            // le bouton rouge dit maintenant le geste.
+            const choix = await uiDialogues.confirmerAction({ preformate: true, texteConfirmer: 'Supprimer les deux', variante: 'danger', message:
                 'Ce fichier a une évaluation associée (' + (formaterNotePourcentage(evalAssociee.noteFinale ?? evalAssociee.note) || '--%') + ').\n\n' +
-                'Veux-tu supprimer le fichier ET l\'évaluation ?\n\n' +
-                '(OK = supprimer les deux, Annuler = ne rien supprimer)'
-            );
+                'Veux-tu supprimer le fichier ET l\'évaluation ?'
+            });
             if (!choix) return;
 
             // Supprimer l'évaluation — lecture brute (read-modify-write) : le tableau filtré par
@@ -4683,7 +4686,7 @@
             sauvegarderDonneesSelonMode('evaluationsSauvegardees', evaluationsMaj,
                 { geste: 'Suppression de l\'évaluation du fichier' });
         } else {
-            if (!confirm('Supprimer ce fichier importé ?')) return;
+            if (!(await uiDialogues.confirmerAction({ message: 'Supprimer ce fichier importé ?', texteConfirmer: 'Supprimer', variante: 'danger' }))) return;
         }
 
         // 4. Supprimer le fichier (blob + métadonnées)
@@ -5905,15 +5908,15 @@
         const mesure = mesurerReassignation(fichierId, association);
         if (!mesure) return false;
 
-        if (mesure.conflit && !confirm(texteDeLaPorte(mesure))) return false;
+        if (mesure.conflit && !(await uiDialogues.confirmerAction({ message: texteDeLaPorte(mesure), preformate: true, texteConfirmer: 'Remplacer', variante: 'danger' }))) return false;
 
         if (mesure.evaluationOrpheline) {
             // Porte terrain 1.154.0, décision 3.1 de Grégoire : « aligner » — la même phrase que le
             // récapitulatif du geste en masse, avec le nom de l'ancienne production (porté par la mesure).
-            const confirme = confirm(
+            const confirme = await uiDialogues.confirmerAction({ texteConfirmer: 'Continuer', message:
                 `L’évaluation déjà faite sur « ${mesure.nomProductionActuelle} » n’aura plus de fichier lié ` +
                 `(l’évaluation elle-même est conservée). Continuer ?`
-            );
+            });
             if (!confirme) return false;
         }
 

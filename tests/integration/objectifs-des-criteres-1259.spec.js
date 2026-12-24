@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ouvrirEspaceVide, enDemo } from './harness/deux-temps-de-banc.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 // =======================================================================
 // #1259, LOT A (1.287) : LE LIEN D'UN CRITÈRE À UN OBJECTIF, DANS L'APPLICATION RÉELLE
@@ -61,6 +62,9 @@ test.describe('#1259 lot A · le lien critère-objectif', () => {
             const avant = await db.get(cle('grillesTemplates')) || [];
             const source = avant.find((g) => (g.criteres || []).some((c) => (c.objectifs || []).length));
             window.prompt = (q, d) => d || 'Grille fictive';
+            // #678 (lot A de la 1.301) : grilles.js demande le nom par la fenêtre de saisie de l'application ;
+            // le faux `prompt` du banc y répond aussi.
+            window.uiDialogues.demanderSaisie = async (o) => window.prompt(o.message, o.valeurInitiale);
             await window.dupliquerGrille(source.id);
             const apres = await db.get(cle('grillesTemplates')) || [];
             const copie = apres.find((g) => !avant.some((a) => a.id === g.id));
@@ -79,7 +83,7 @@ test.describe('#1259 lot A · le lien critère-objectif', () => {
     });
 
     test('D · le lien vers un élément du devis survit à une correction du texte, sur la feuille puis par un devis recollé', async ({ page }) => {
-        page.on('dialog', (d) => d.accept());
+        await ecouterDialoguesEtQuestions(page, (d) => d.accept());
         const texte = readFileSync(new URL('../fixtures/devis/4EF0.txt', import.meta.url), 'utf8');
         const bon = 'Reconnaître le propos du texte';
         expect(texte).toContain(bon);

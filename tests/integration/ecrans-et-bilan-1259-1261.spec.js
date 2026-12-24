@@ -3,6 +3,7 @@ import path from 'node:path';
 import { indexHtml, enDemo } from './harness/deux-temps-de-banc.js';
 import { attendreApplication } from './harness/attendre-application.js';
 import { attendreRepos, suivreLesReactions } from './harness/attendre-repos.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 // =======================================================================
 // #1259 (ÉTAPES 3 ET 4) ET #1261, LOT B DE LA 1.287 : LES ÉCRANS ET LE BILAN, DANS L'APPLICATION RÉELLE
@@ -35,7 +36,7 @@ async function capture(page, nom, selecteur) {
 // Un contexte Playwright neuf par essai : l'espace est vide. `attendreRepos` remplace toute pause fixe (son harnais ne
 // tient pas avec l'horloge figée de `ouvrirEspaceVide`, d'où cette ouverture propre au banc).
 async function ouvrirDemo(page, largeur = 820) {
-    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await ecouterDialoguesEtQuestions(page, (d) => d.accept().catch(() => {}));
     await suivreLesReactions(page);
     await page.setViewportSize({ width: largeur, height: 1100 });
     await page.goto(indexHtml);
@@ -71,6 +72,9 @@ test.describe('1.287 lot B · les écrans et le bilan', () => {
             const avant = await db.get(cle('grillesTemplates')) || [];
             const source = avant.find((x) => (x.criteres || []).some((c) => (c.objectifs || []).length));
             window.prompt = (q, d) => d || 'Grille fictive du banc';
+            // #678 (lot A de la 1.301) : grilles.js demande le nom par la fenêtre de saisie de l'application ;
+            // le faux `prompt` du banc y répond aussi.
+            window.uiDialogues.demanderSaisie = async (o) => window.prompt(o.message, o.valeurInitiale);
             await window.dupliquerGrille(source.id);
             const copie = (await db.get(cle('grillesTemplates')) || []).find((g) => !avant.some((x) => x.id === g.id));
             naviguerVers('conception', 'grille-criteres'); await chargerGrillePourModif(copie.id);
@@ -163,6 +167,9 @@ test.describe('1.287 lot B · les écrans et le bilan', () => {
             const avant = await db.get(cle('grillesTemplates')) || [];
             const source = avant.find((x) => (x.criteres || []).some((c) => (c.objectifs || []).length));
             window.prompt = (q, d) => d || 'Grille fictive du banc';
+            // #678 (lot A de la 1.301) : grilles.js demande le nom par la fenêtre de saisie de l'application ;
+            // le faux `prompt` du banc y répond aussi.
+            window.uiDialogues.demanderSaisie = async (o) => window.prompt(o.message, o.valeurInitiale);
             await window.dupliquerGrille(source.id);
             const copie = (await db.get(cle('grillesTemplates')) || []).find((g) => !avant.some((x) => x.id === g.id));
             naviguerVers('conception', 'grille-criteres'); await chargerGrillePourModif(copie.id);

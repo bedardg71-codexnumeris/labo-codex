@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -142,7 +143,7 @@ function chargerEchelles(store, idsPresents = []) {
             return resultat;
         }
     };
-    const win = chargerScript('js/echelles.js', {
+    const win = chargerScript('js/echelles.js', avecDialogues({
         db,
         cle: (k) => 'a2026_' + k,
         confirm: () => true,
@@ -159,7 +160,7 @@ function chargerEchelles(store, idsPresents = []) {
             erreur: () => {}, info: () => {}, avertissement: () => {}
         },
         echapperHtml: (t) => String(t == null ? '' : t)
-    });
+    }));
     return { win, appels, elements, store };
 }
 

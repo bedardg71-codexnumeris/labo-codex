@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { attendreRepos, suivreLesReactions } from './harness/attendre-repos.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -55,7 +56,7 @@ const FAMILLES = {
 const GRILLE_4 = 'GRILLE_DEMO_1759264206489';   // « Grille-4 » de la démonstration
 
 async function ouvrirDemo(page, famille, largeur, hauteur) {
-    page.on('dialog', async (d) => { await d.accept(); });
+    await ecouterDialoguesEtQuestions(page, async (d) => { await d.accept(); });
     await page.setViewportSize({ width: largeur, height: hauteur });
     await suivreLesReactions(page);
     await page.goto(indexHtml);
@@ -303,7 +304,7 @@ test('échelles : « Supprimer définitivement » garde l’exemplaire de la bib
     test.setTimeout(120000);
     await ouvrirDemo(page, 'echelles', 1440, 900);
     const questions = [];
-    page.on('dialog', (d) => { if (/^Supprimer définitivement l'échelle/.test(d.message())) questions.push(d.message()); });
+    await ecouterDialoguesEtQuestions(page, (d) => { if (/^Supprimer définitivement l'échelle/.test(d.message())) questions.push(d.message()); });
     const DEUX = 'Échelle fictive des deux colonnes';
     const SEULE = 'Échelle fictive du trimestre seul';
     await semerEchelles(page, [
@@ -499,7 +500,7 @@ test('cartouches : ← Utiliser ; la cartouche ramenée dit « Aussi » ; sa sup
     test.setTimeout(120000);
     await ouvrirDemo(page, 'cartouches', 1440, 900);
     const questions = [];
-    page.on('dialog', (d) => { if (/^Supprimer définitivement la cartouche/.test(d.message())) questions.push(d.message()); });
+    await ecouterDialoguesEtQuestions(page, (d) => { if (/^Supprimer définitivement la cartouche/.test(d.message())) questions.push(d.message()); });
     const DEUX = 'Cartouche fictive des deux colonnes';
     await semerCartouchesBibliotheque(page, [
         cartoucheFictive('CART_BANC_A', 'Cartouche fictive A', GRILLE_4, 'Grille-4'),

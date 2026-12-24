@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
@@ -60,7 +61,7 @@ const SEMER = `async () => {
 
 test('PREUVE · supprimer une grille PORTEUSE de cartouches est refusé, et le dit', async ({ page }) => {
     const dialogues = [];
-    page.on('dialog', (d) => { dialogues.push(d.message()); d.accept().catch(() => {}); });
+    await ecouterDialoguesEtQuestions(page, (d) => { dialogues.push(d.message()); d.accept().catch(() => {}); });
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     await attendreApplication(page);
@@ -102,7 +103,7 @@ test('PREUVE · sans grille d\'accueil, le refus redevient sec — et il dit quo
     // Sans ce cas, cette branche ne serait plus exercée par personne et pourrait
     // pourrir sans que rien ne rougisse.
     const dialogues = [];
-    page.on('dialog', (d) => { dialogues.push(d.message()); d.accept().catch(() => {}); });
+    await ecouterDialoguesEtQuestions(page, (d) => { dialogues.push(d.message()); d.accept().catch(() => {}); });
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     await attendreApplication(page);
@@ -144,7 +145,7 @@ test('PREUVE · sans grille d\'accueil, le refus redevient sec — et il dit quo
 });
 
 test('PREUVE · une grille SANS cartouche se supprime toujours normalement', async ({ page }) => {
-    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await ecouterDialoguesEtQuestions(page, (d) => d.accept().catch(() => {}));
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     await attendreApplication(page);

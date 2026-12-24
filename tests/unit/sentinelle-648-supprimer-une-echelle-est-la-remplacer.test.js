@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 // SENTINELLE #648 (3 septembre 2026) — SUPPRIMER UNE ÉCHELLE EST UN REMPLACEMENT.
 //
@@ -97,7 +98,7 @@ function charger(store, { confirmReponse = true, promptReponse = null, archive =
             return resultat;
         }
     };
-    const win = chargerScript('js/echelles.js', {
+    const win = chargerScript('js/echelles.js', avecDialogues({
         db,
         cle: (k) => 'a2026_' + k,
         confirm: (q) => { appels.confirms.push(q); return confirmReponse; },
@@ -115,7 +116,7 @@ function charger(store, { confirmReponse = true, promptReponse = null, archive =
             erreur: () => {}, info: () => {}, warning: () => {}
         },
         echapperHtml: (t) => String(t == null ? '' : t)
-    });
+    }));
     win.estTrimestreArchive = () => archive;
     return { win, appels, store };
 }

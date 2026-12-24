@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tranche } from './_helpers/tranche.js';
+import { dialoguesDuBanc } from './_helpers/dialogues-du-banc.js';
 
 // SENTINELLE #647 (2 septembre 2026, soir) — LA SUPPRESSION D'UNE CARTOUCHE DIT
 // VRAI, SUR SES QUATRE CHEMINS VIVANTS — ET LE CINQUIÈME, MORT, EST PARTI.
@@ -181,6 +182,7 @@ async function questionChemin2({ dansBibliotheque, evaluations = [], verrouille 
         cle,
         alert: (m) => alertes.push(m),
         confirm: (q) => { questions.push(q); return false; },
+        uiDialogues: dialoguesDuBanc({ confirm: (q) => { questions.push(q); return false; } }),
         window: {},
         obtenirToutesLesCartouchesBibliotheque: async () => (dansBibliotheque ? [{ id: 'C1', grilleId: 'G1' }] : []),
         afficherBanqueCartouches: vi.fn(),
@@ -277,6 +279,7 @@ async function questionChemin3({ dansBibliotheque, evaluations = [], idOriginal 
         },
         cle,
         confirm: (q) => { questions.push(q); return false; },
+        uiDialogues: dialoguesDuBanc({ confirm: (q) => { questions.push(q); return false; } }),
         window: {},
         obtenirToutesLesCartouchesBibliotheque: async () => (dansBibliotheque ? [{ id: idOriginal || 'C1', grilleId: 'G1' }] : []),
         retirerCartoucheDeLaBibliotheque: retirer,
@@ -343,6 +346,7 @@ async function questionChemin4({ dansAncrage }) {
         },
         cle,
         confirm: (q) => { questions.push(q); return false; },
+        uiDialogues: dialoguesDuBanc({ confirm: (q) => { questions.push(q); return false; } }),
         window: {},
         obtenirToutesLesCartouchesBibliotheque: async () => [{ id: 'C1', nom: 'Cartouche 1', grilleId: 'G1' }],
         retirerCartoucheDeLaBibliotheque: retirer,
