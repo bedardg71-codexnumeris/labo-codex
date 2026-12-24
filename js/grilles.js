@@ -2208,6 +2208,7 @@ async function afficherBibliothequeGrilles() {
         ],
         champsFichier: [{ id: 'fichier-import-grilles-modal', accept: '.json', onChange: 'importerGrilles' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {
+            famille: 'grilles',
             itemsSelection: data.grillesDansBibliotheque,
             mots: { selection: 'Dans ce trimestre', bibliotheque: 'Dans ta bibliothèque', retirer: 'Retirer de ce trimestre (données conservées)' },
             actions: {

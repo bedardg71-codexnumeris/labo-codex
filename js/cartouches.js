@@ -3903,6 +3903,7 @@ async function afficherBibliothequeCartouches() {
         ],
         champsFichier: [{ id: 'fichier-import-cartouches-modal', accept: '.json,.md,.txt,.text', onChange: 'importerCartouches' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {
+            famille: 'cartouches',
             itemsSelection: data.cartouchesDansBibliotheque,
             mots: { selection: 'Dans ce trimestre', bibliotheque: 'Dans ta bibliothèque', retirer: 'Retirer de ce trimestre (données conservées)' },
             actions: {
