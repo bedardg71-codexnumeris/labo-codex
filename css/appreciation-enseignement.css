@@ -1,0 +1,270 @@
+/* =================================================================
+   appreciation-enseignement.css
+   Portrait de fin de trimestre, lot 1 (24 déc. 2026) : l'import de
+   l'appréciation de l'enseignement, dans Labo › Bilan › « Importer
+   les résultats » (js/appreciation-enseignement-ecran.js).
+
+   Couleurs : variables de styles.css seulement. Boutons, champs et
+   tableaux : .btn, .controle-form, .tableau.
+   ================================================================= */
+
+.appreciation {
+    margin-bottom: 28px;
+    padding: 20px;
+    background: var(--surface-carte);
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-grand);
+    color: var(--texte-principal);
+}
+
+.appreciation-titre {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--texte-principal);
+}
+
+.appreciation-titre:focus {
+    outline: none;
+}
+
+.appreciation-titre--suite {
+    margin: 0 0 12px;
+}
+
+.appreciation-sous-titre {
+    margin: 14px 0 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--texte-principal);
+}
+
+.appreciation-intro {
+    margin: 0 0 14px;
+    line-height: 1.5;
+    color: var(--texte-secondaire);
+}
+
+.appreciation-note,
+.appreciation-vide {
+    margin: 6px 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--texte-secondaire);
+}
+
+.appreciation-message,
+.appreciation-alerte {
+    margin: 10px 0;
+    padding: 10px 14px;
+    border-left: 4px solid var(--orange-accent);
+    border-radius: var(--radius-petit);
+    background: var(--surface-element);
+    color: var(--texte-principal);
+    line-height: 1.45;
+}
+
+.appreciation-etape {
+    margin: 0 0 22px;
+}
+
+.appreciation-etiquette {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.appreciation select.controle-form,
+.appreciation input.controle-form {
+    min-height: 44px;
+    max-width: 100%;
+}
+
+.appreciation-texte {
+    width: 100%;
+    min-width: 240px;
+    resize: vertical;
+}
+
+.appreciation-ignoree {
+    color: var(--texte-muted);
+}
+
+/* Les groupes-cours du trimestre */
+.appreciation-groupes {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+}
+
+.appreciation-groupe {
+    padding: 12px 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.appreciation-groupe-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.appreciation-groupe-nom {
+    flex: 1 1 260px;
+    line-height: 1.45;
+}
+
+.appreciation-resultats {
+    margin-top: 12px;
+}
+
+.appreciation-groupe-etat {
+    font-size: 0.9rem;
+    color: var(--texte-secondaire);
+}
+
+.appreciation-groupe-gestes,
+.appreciation-gestes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.appreciation-gestes .btn,
+.appreciation-groupe-gestes .btn,
+.appreciation-ecarter {
+    min-height: 44px;
+}
+
+.appreciation-fichier {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Les tableaux : ils défilent dans leur boîte sur un écran étroit */
+.appreciation-defile {
+    overflow-x: auto;
+    margin: 8px 0 14px;
+}
+
+.appreciation-tableau {
+    width: 100%;
+}
+
+.appreciation-tableau caption {
+    padding: 6px 0;
+    text-align: left;
+    font-weight: 600;
+    color: var(--texte-principal);
+}
+
+/* Le titre d'une rangée : le fond et l'encre d'une cellule, pas ceux de l'en-tête de .tableau */
+.appreciation-tableau tbody th {
+    background: transparent;
+    font-size: inherit;
+    font-weight: 400;
+    text-align: left;
+    color: var(--texte-principal);
+    border: none;
+    padding: 10px 12px;
+}
+
+.appreciation-nombre {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.appreciation-tableau thead th.appreciation-nombre {
+    text-align: right;
+    white-space: normal;
+}
+
+.appreciation-pct {
+    color: var(--texte-secondaire);
+}
+
+.appreciation-section-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+}
+
+.appreciation-section-ligne label {
+    min-width: 90px;
+}
+
+.appreciation-section-ligne input {
+    flex: 1 1 240px;
+}
+
+/* La relecture des commentaires : un mot = un bouton */
+.appreciation-relecture {
+    margin: 10px 0 0;
+    padding-left: 24px;
+}
+
+.appreciation-commentaire {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: var(--surface-element);
+    border-radius: var(--radius-moyen);
+}
+
+.appreciation-mots {
+    margin: 0 0 8px;
+    line-height: 3.1;
+}
+
+.appreciation-mot {
+    min-height: 44px;
+    padding: 4px 3px;
+    border: none;
+    border-bottom: 1px dotted var(--bordure-moyenne);
+    border-radius: var(--radius-petit);
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    cursor: pointer;
+}
+
+.appreciation-mot:hover:not(:disabled) {
+    background: var(--surface-conteneur);
+}
+
+.appreciation-mot--masque {
+    background: var(--texte-principal);
+    color: var(--surface-carte);
+    text-decoration: line-through;
+}
+
+.appreciation-mot--masque:hover:not(:disabled) {
+    background: var(--texte-secondaire);
+}
+
+.appreciation-mot:focus-visible,
+.appreciation-ecarter:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, currentColor);
+    outline-offset: var(--focus-ring-offset, 2px);
+}
+
+.appreciation-commentaire--ecarte .appreciation-mots {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
+.appreciation-commentaires-lus {
+    margin: 6px 0;
+    padding-left: 22px;
+}
+
+.appreciation-commentaires-lus li {
+    margin-bottom: 8px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
