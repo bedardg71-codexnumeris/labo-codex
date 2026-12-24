@@ -3,6 +3,9 @@
    ===============================
    « Clore » (bibliothèque des trimestres) ouvre cette fenêtre au lieu d'une simple confirmation :
 
+     0. (24 déc. 2026) inscrire la note finale livrée dans Léa pour chaque élève : la liste part de la dernière
+        note calculée (`indicesCP`) ou de la note retenue ; une note corrigée DEVIENT la note retenue (une seule
+        note officielle, décision de Grégoire, 9 h 54) ; « Clore » range la liste dans `<id>_notesLivrees` ;
      1. garder un codex data anonymisé (préparer, relire les passages douteux, enregistrer) — ou le
         refuser exprès ;
      2. les services adaptés et la mesure d'aide (`sa`, `caf`) sont effacés des fiches, D'OFFICE
@@ -35,13 +38,32 @@ var CLE_PSEUDONYME = 'pseudonymeCodexData';
 
 /* ===============================
    LES MOTS DE L'ÉCRAN — validés par Grégoire le 23 déc. 2026, 18 h 06 (rapport du lot D, D-T1 à D-T24)
-   ⚠ À VALIDER (24 déc. 2026) : `etape2`, `effacerDOffice`, `effacerSansFichier`.
+   ⚠ À VALIDER (24 déc. 2026) : `etape2`, `effacerDOffice`, `effacerSansFichier`, tout `notes`, et les numéros
+   des étapes (la liste des notes est devenue l'étape 1).
    =============================== */
 var MOTS = {
     titre: function(nom) { return 'Clore le trimestre « ' + nom + ' »'; },
     intro: 'Un trimestre clos passe en lecture seule. Tu peux le rouvrir par le bouton « Rouvrir ».',
 
-    etape1: '1. Garder un codex data anonymisé',
+    notes: {
+        etape: '1. Les notes finales',
+        aide: 'Inscris pour chaque élève la note que tu as livrée dans Léa. Chaque champ part de la note que tu as déjà fixée ou, sinon, de la dernière note que Luciole a calculée. Une note que tu corriges ici devient la note retenue de l\'élève. Laisse le champ vide si aucune note n\'a été livrée.',
+        chargement: 'Lecture des notes…',
+        calculee: function(note) { return 'Calculée : ' + note; },
+        sansCalcul: 'Aucune note calculée',
+        champ: function(nom) { return 'Note livrée, ' + nom; },
+        confirmer: 'Confirmer les notes',
+        illisible: function(nom) { return nom + ' : écris une note de 0 à 100, au dixième au plus (par exemple 59,5), ou vide le champ.'; },
+        refus: 'Les notes n\'ont pas pu être enregistrées.',
+        confirmees: function(c) {
+            return 'Notes confirmées : ' + c.eleves + (c.eleves > 1 ? ' élèves' : ' élève') + ', dont ' + c.fixees + (c.fixees > 1 ? ' notes fixées par toi' : ' note fixée par toi')
+                + (c.vides ? ' et ' + c.vides + ' sans note' : '') + '.';
+        },
+        revoir: 'Revoir les notes',
+        attente: 'Confirme d\'abord les notes : le fichier les porte.'
+    },
+
+    etape1: '2. Garder un codex data anonymisé',
     etape1Aide: 'Un fichier pour la recherche : les évaluations, les rétroactions et les indices du trimestre, sans nom ni DA. Chaque élève y porte un identifiant tiré au hasard, que rien ne relie à sa fiche. Le fichier garde les services adaptés et la mesure d\'aide.',
     pseudonyme: 'Ton pseudonyme dans le fichier',
     pseudonymeAide: 'Il remplace ton nom partout. Garde le même d\'un trimestre à l\'autre pour que tes fichiers se suivent.',
@@ -70,13 +92,13 @@ var MOTS = {
     fichierRefuse: 'Aucun fichier gardé : c\'est ton choix.',
     revenir: 'Préparer un fichier quand même',
 
-    etape2: '2. Les services adaptés et la mesure d\'aide sont effacés',
+    etape2: '3. Les services adaptés et la mesure d\'aide sont effacés',
     effacerDOffice: 'Clore efface ces deux renseignements des fiches des élèves de ce trimestre. Ils servent pendant le trimestre ; une fois le trimestre clos, Luciole ne les garde pas.',
     effacerSansFichier: 'Tu ne gardes pas de fichier anonymisé : ces deux renseignements ne seront gardés nulle part.',
     effacerAide: 'Les codex et les archives déjà enregistrés gardent ces renseignements. Les dossiers des services d\'aide ne sont pas touchés. Rouvrir le trimestre ne ramène pas ce qui est effacé.',
     effacerAttente: 'Décide d\'abord du fichier : il garde ces renseignements, il doit donc être fait avant.',
 
-    etape3: '3. Clore',
+    etape3: '4. Clore',
     annuler: 'Annuler',
     clore: 'Clore',
     clos: function(nom) { return 'Trimestre « ' + nom + ' » clos.'; },
@@ -113,16 +135,118 @@ function pseudonymeGarde() {
  * Prépare le codex data anonymisé d'un trimestre NOMMÉ, sans rien écrire. Rend la session du moteur
  * (`CodexDataAnonyme.construire`). Erreurs à code : 'pseudonyme-manquant', 'pseudonyme-identifiant', 'aucun-eleve'.
  */
-async function preparerFichier(id, pseudonyme) {
-    var p = String(pseudonyme || '').trim();
-    if (p.length < 2) throw _erreur('pseudonyme-manquant');
+/** Ce que chaque groupe-cours du trimestre NOMMÉ tient en base (les groupes sans élève sont laissés). */
+async function _lectures(id) {
     var groupes = window.Reserve.listerGroupesVersables(id) || [];
     var lectures = [];
     for (var i = 0; i < groupes.length; i++) {
         var lue = await window.Reserve.lireGroupeCoursEnBase(id, groupes[i].id);
         if (lue && lue.nombreEtudiants > 0) lectures.push({ meta: lue.meta, donnees: lue.donnees, dossier: lue.dossier });
     }
+    return lectures;
+}
+
+/* ===============================
+   LES NOTES LIVRÉES (24 déc. 2026)
+   Rien n'est calculé ici : la note « calculée » est celle que l'application a ENREGISTRÉE la dernière fois que le
+   groupe était ouvert (`indicesCP[da].actuel.P`). Elle peut être en retard : c'est pourquoi la liste se montre.
+   =============================== */
+
+var CLE_NOTES = 'notesLivrees';
+var MEME_NOTE = 0.05;   // deux notes au dixième sont la même sous cet écart
+
+function _nombre(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
+
+function _noteCalculeeGardee(indices, da) {
+    var a = indices && indices[da] && indices[da].actuel;
+    return a && a.noteConstructible !== false ? _nombre(a.P) : null;
+}
+
+/**
+ * La liste des élèves du trimestre, par groupe, avec la note calculée gardée et la note retenue.
+ * @returns {Promise<Array<{dossier: string, titre: string, eleves: Array<{da, nom, calculee, retenue}>}>>}
+ */
+async function listeDesNotes(id) {
+    var lectures = await _lectures(id);
+    return lectures.map(function(l) {
+        var d = l.donnees || {};
+        var indices = d[id + '_indicesCP'] || {};
+        var retenues = d[id + '_notesRetenues'] || {};
+        var fiches = Array.isArray(d[id + '_groupeEtudiants']) ? d[id + '_groupeEtudiants'] : [];
+        return {
+            dossier: l.dossier,
+            titre: [l.meta.cours, l.meta.groupe ? 'groupe ' + l.meta.groupe : ''].filter(Boolean).join(', '),
+            eleves: fiches.filter(function(f) { return f && f.da; }).map(function(f) {
+                var da = String(f.da);
+                return {
+                    da: da,
+                    nom: [f.prenom, f.nom].filter(Boolean).join(' ') || da,
+                    calculee: _noteCalculeeGardee(indices, da),
+                    retenue: _nombre(retenues[da] && retenues[da].note)
+                };
+            })
+        };
+    });
+}
+
+/** Ce qu'une saisie devient pour UN élève : la note livrée, et le changement à porter à sa note retenue (ou null). */
+function _noteLivreeDUnEleve(e, saisie) {
+    var avait = e.retenue !== null;
+    if (saisie === null) return { livree: { note: null, retenue: false }, changement: avait ? { note: null, calculee: e.calculee } : null };
+    if (e.calculee !== null && Math.abs(saisie - e.calculee) < MEME_NOTE) {
+        // La note livrée est la note calculée : aucune note retenue n'a lieu d'être (une ancienne est retirée).
+        return { livree: { note: saisie, retenue: false }, changement: avait ? { note: null, calculee: e.calculee } : null };
+    }
+    var meme = avait && Math.abs(e.retenue - saisie) < MEME_NOTE;
+    return { livree: { note: saisie, retenue: true }, changement: meme ? null : { note: saisie, calculee: e.calculee } };
+}
+
+/**
+ * Pure. Des saisies ({ [da]: nombre | null }) à ce qui s'écrit : `livrees` (la liste gardée à « Clore »),
+ * `changements` (ce que la note retenue doit devenir), `compte` (ce que la fenêtre dit).
+ */
+function notesLivreesDe(liste, saisies) {
+    var livrees = {};
+    var changements = {};
+    var compte = { eleves: 0, fixees: 0, vides: 0 };
+    (liste || []).forEach(function(g) {
+        g.eleves.forEach(function(e) {
+            var s = saisies && Object.prototype.hasOwnProperty.call(saisies, e.da) ? _nombre(saisies[e.da]) : null;
+            var r = _noteLivreeDUnEleve(e, s);
+            livrees[e.da] = r.livree;
+            if (r.changement) changements[e.da] = r.changement;
+            compte.eleves++;
+            if (r.livree.retenue) compte.fixees++;
+            if (r.livree.note === null) compte.vides++;
+        });
+    });
+    return { livrees: livrees, changements: changements, compte: compte };
+}
+
+/**
+ * Confirme la liste : les notes corrigées deviennent des notes retenues (par leur propriétaire, `note-retenue.js`).
+ * La liste elle-même ne s'écrit qu'à « Clore » (`clore`, `options.notes`).
+ */
+async function confirmerNotes(id, liste, saisies) {
+    var r = notesLivreesDe(liste, saisies);
+    if (Object.keys(r.changements).length > 0) {
+        var ok = await window.NoteRetenue.fixerPlusieurs(id, r.changements);
+        if (!ok) throw _erreur('notes-refusees');
+    }
+    return r;
+}
+
+/**
+ * @param {Object} [notes] - les notes livrées confirmées ({ [da]: { note, retenue } }) : le fichier les porte, alors
+ *        que la base ne les reçoit qu'à « Clore ».
+ */
+async function preparerFichier(id, pseudonyme, notes) {
+    var p = String(pseudonyme || '').trim();
+    if (p.length < 2) throw _erreur('pseudonyme-manquant');
+    var lectures = await _lectures(id);
     if (lectures.length === 0) throw _erreur('aucun-eleve');
+    // Comme la Réserve le fait pour une clé par DA : chaque groupe ne reçoit que les notes de SES élèves.
+    if (notes) lectures.forEach(function(l) { l.donnees = Object.assign({}, l.donnees, _objet(id + '_' + CLE_NOTES, _notesDuGroupe(l.donnees[id + '_groupeEtudiants'], notes))); });
     return window.CodexDataAnonyme.construire(lectures, { pseudonyme: p, reglages: reglagesDeLaPratique() });
 }
 
@@ -150,6 +274,16 @@ function reglagesDeLaPratique() {
     if (typeof window.chargerSeuilsInterpretation === 'function') r.seuilsInterpretation = window.chargerSeuilsInterpretation();
     return r;
 }
+
+function _notesDuGroupe(fiches, notes) {
+    var siennes = {};
+    (Array.isArray(fiches) ? fiches : []).forEach(function(f) {
+        if (f && f.da && Object.prototype.hasOwnProperty.call(notes, String(f.da))) siennes[String(f.da)] = notes[String(f.da)];
+    });
+    return siennes;
+}
+
+function _objet(nom, valeur) { var o = {}; o[nom] = valeur; return o; }
 
 function _erreur(code) {
     var e = new Error(code);
@@ -181,28 +315,45 @@ function _noterLeFichier(id, nomFichier) {
     window.db.setSync('trimestres', liste);
 }
 
+function _remettre(nomCle, avant) {
+    if (avant === null || avant === undefined) window.db.removeSync(nomCle);
+    else window.db.setSync(nomCle, avant);
+}
+
 /**
  * Clôt le trimestre. Vide TOUJOURS d'abord `sa` et `caf` des fiches de `<id>_groupeEtudiants` (24 déc. 2026).
  * Si la clôture est refusée, les fiches sont remises comme elles étaient : rien n'est fait à moitié.
- * `options.fichier` : le nom du fichier anonymisé enregistré à l'étape 1, noté au registre.
+ * `options.fichier` : le nom du fichier anonymisé enregistré, noté au registre.
+ * `options.notes` : les notes livrées confirmées, rangées dans `<id>_notesLivrees`.
  * @returns {Object} le résultat d'`archiverTrimestre`, plus `effaces` (le nombre de fiches vidées)
  */
+/** Vide `sa` et `caf` des fiches du trimestre. Rend de quoi les remettre (`avant`, null si rien n'a bougé). */
+function _viderLesMesures(id) {
+    var cleFiches = id + '_groupeEtudiants';
+    var fiches = window.db.getSync(cleFiches, null);
+    var apres = Array.isArray(fiches) ? _fichesSansMesures(fiches) : { touchees: 0 };
+    if (apres.touchees === 0) return { cle: cleFiches, avant: null, effaces: 0 };
+    window.db.setSync(cleFiches, apres.fiches);
+    return { cle: cleFiches, avant: fiches, effaces: apres.touchees };
+}
+
+/** Range les notes livrées (s'il y en a). Rend de quoi revenir en arrière. */
+function _rangerLesNotes(id, notes) {
+    var cleNotes = id + '_' + CLE_NOTES;
+    if (!notes) return { ecrites: false };
+    var avant = window.db.getSync(cleNotes, null);
+    window.db.setSync(cleNotes, notes);
+    return { ecrites: true, cle: cleNotes, avant: avant };
+}
+
 function clore(id, options) {
+    var o = options || {};
     var t = _trimestre(id);
     // Les refus connus d'avance (inconnu, déjà clos, actif) se lisent AVANT de toucher aux fiches.
     if (!t || t.archive || t.actif) return window.archiverTrimestre(id);
-    var cleFiches = id + '_groupeEtudiants';
-    var avant = null;
-    var effaces = 0;
-    var fiches = window.db.getSync(cleFiches, null);
-    if (Array.isArray(fiches)) {
-        var apres = _fichesSansMesures(fiches);
-        if (apres.touchees > 0) {
-            avant = fiches;
-            effaces = apres.touchees;
-            window.db.setSync(cleFiches, apres.fiches);
-        }
-    }
+    var mesures = _viderLesMesures(id);
+    // Les notes livrées s'écrivent AVANT de clore (un trimestre clos ne s'écrit plus) et se retirent sur un refus.
+    var notes = _rangerLesNotes(id, o.notes);
     var resultat;
     try {
         resultat = window.archiverTrimestre(id);
@@ -210,11 +361,12 @@ function clore(id, options) {
         resultat = { success: false, error: (e && e.message) || 'erreur' };
     }
     if (!resultat || !resultat.success) {
-        if (avant) window.db.setSync(cleFiches, avant);
+        if (mesures.avant) window.db.setSync(mesures.cle, mesures.avant);
+        if (notes.ecrites) _remettre(notes.cle, notes.avant);
         return Object.assign({ success: false }, resultat, { effaces: 0 });
     }
-    if (options && options.fichier) _noterLeFichier(id, options.fichier);
-    resultat.effaces = effaces;
+    if (o.fichier) _noterLeFichier(id, o.fichier);
+    resultat.effaces = mesures.effaces;
     return resultat;
 }
 
@@ -232,11 +384,128 @@ function _el(tag, classe, texte, attrs) {
 
 function _montrer(el, oui) { el.hidden = !oui; }
 
+/** Une note comme l'application l'écrit (le seul formateur : js/note-pourcentage.js). */
+function _noteEnMots(n) { return window.formaterNoteNombre(n); }
+
+/** L'étape des notes : la liste se remplit quand elle est lue (`_dessinerListeDesNotes`). */
+function _construireEtapeNotes(r) {
+    var N = MOTS.notes;
+    var bloc = _el('section', 'cloture-etape', null, { 'data-etape': 'notes' });
+    bloc.appendChild(_el('h4', 'cloture-etape-titre', N.etape));
+    bloc.appendChild(_el('p', 'cloture-aide', N.aide));
+    r.notesSaisie = _el('div', 'cloture-notes');
+    r.notesListe = _el('div', 'cloture-notes-liste', N.chargement);
+    r.btnConfirmerNotes = _el('button', 'btn btn-principal', N.confirmer, { type: 'button', 'data-cloture': 'confirmer-notes' });
+    r.notesSaisie.appendChild(r.notesListe);
+    r.notesSaisie.appendChild(r.btnConfirmerNotes);
+    bloc.appendChild(r.notesSaisie);
+    r.etatNotes = _el('p', 'cloture-etat-notes', null, { role: 'status', 'data-cloture-note': 'notes-confirmees' });
+    r.btnRevoirNotes = _el('button', 'btn btn-neutre', N.revoir, { type: 'button', 'data-cloture': 'revoir-notes' });
+    r.messageNotes = _el('p', 'cloture-avis', null, { role: 'alert' });
+    bloc.appendChild(r.etatNotes);
+    bloc.appendChild(r.btnRevoirNotes);
+    bloc.appendChild(r.messageNotes);
+    return bloc;
+}
+
+function _ligneDeNote(e) {
+    var N = MOTS.notes;
+    var ligne = _el('div', 'cloture-note-ligne');
+    ligne.appendChild(_el('span', 'cloture-note-nom', e.nom));
+    ligne.appendChild(_el('span', 'cloture-note-calculee', e.calculee === null ? N.sansCalcul : N.calculee(_noteEnMots(e.calculee))));
+    var champ = _el('input', 'controle-form cloture-note-champ', null, { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'data-cloture-note-da': e.da, 'aria-label': N.champ(e.nom) });
+    var depart = e.retenue !== null ? e.retenue : e.calculee;
+    champ.value = depart === null ? '' : _noteEnMots(depart);
+    ligne.appendChild(champ);
+    return ligne;
+}
+
+function _dessinerListeDesNotes(r, liste) {
+    r.notesListe.textContent = '';
+    liste.forEach(function(g) {
+        if (liste.length > 1 || g.titre) r.notesListe.appendChild(_el('h5', 'cloture-notes-groupe', g.titre));
+        g.eleves.forEach(function(e) { r.notesListe.appendChild(_ligneDeNote(e)); });
+    });
+}
+
+/** Lit les champs. Rend `{ saisies }`, ou `{ illisible: nom }` au premier champ qui n'est pas une note. */
+function _saisiesLues(r, liste) {
+    var noms = {};
+    liste.forEach(function(g) { g.eleves.forEach(function(e) { noms[e.da] = e.nom; }); });
+    var saisies = {};
+    var champs = r.notesListe.querySelectorAll('input[data-cloture-note-da]');
+    for (var i = 0; i < champs.length; i++) {
+        var da = champs[i].getAttribute('data-cloture-note-da');
+        var v = window.NoteRetenue.lireSaisie(champs[i].value);
+        if (v === undefined) { champs[i].focus(); return { illisible: noms[da] || da }; }
+        saisies[da] = v;
+    }
+    return { saisies: saisies };
+}
+
+function _dessinerNotes(r, etat) {
+    var confirmees = etat.notes === 'confirmees';
+    _montrer(r.notesSaisie, !confirmees);
+    _montrer(r.etatNotes, confirmees);
+    _montrer(r.btnRevoirNotes, confirmees);
+    r.etatNotes.textContent = confirmees ? MOTS.notes.confirmees(etat.compteNotes) : '';
+    r.messageNotes.textContent = etat.messageNotes || '';
+    _montrer(r.messageNotes, !!etat.messageNotes);
+    r.btnConfirmerNotes.disabled = etat.notes !== 'saisie' || etat.occupe;
+    _montrer(r.attenteNotes, !confirmees);
+    return confirmees;
+}
+
+async function _gesteConfirmerNotes(r, etat) {
+    var lues = _saisiesLues(r, etat.liste);
+    etat.messageNotes = lues.illisible ? MOTS.notes.illisible(lues.illisible) : '';
+    if (!lues.illisible) {
+        etat.occupe = true;
+        _dessiner(r, etat);
+        try {
+            var res = await confirmerNotes(etat.id, etat.liste, lues.saisies);
+            etat.livrees = res.livrees;
+            etat.compteNotes = res.compte;
+            etat.notes = 'confirmees';
+        } catch (e) {
+            console.error('[Clôture] Notes livrées :', e);
+            etat.messageNotes = MOTS.notes.refus;
+        }
+        etat.occupe = false;
+    }
+    _dessiner(r, etat);
+    if (etat.notes === 'confirmees') r.pseudonyme.focus();
+}
+
+/** « Revoir les notes » : la liste est relue en base, et le fichier, qui porte les notes, est à refaire. */
+async function _gesteRevoirNotes(r, etat) {
+    etat.notes = 'chargement';
+    etat.livrees = null;
+    etat.fichier = 'saisie';
+    etat.session = null;
+    _dessiner(r, etat);
+    await _chargerLesNotes(r, etat);
+}
+
+async function _chargerLesNotes(r, etat) {
+    try {
+        etat.liste = await listeDesNotes(etat.id);
+    } catch (e) {
+        console.error('[Clôture] Lecture des notes :', e);
+        etat.liste = [];
+    }
+    _dessinerListeDesNotes(r, etat.liste);
+    etat.notes = 'saisie';
+    _dessiner(r, etat);
+}
+
 function _construireEtape1(r) {
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '1' });
     bloc.appendChild(_el('h4', 'cloture-etape-titre', MOTS.etape1));
     bloc.appendChild(_el('p', 'cloture-aide', MOTS.etape1Aide));
 
+    r.attenteNotes = _el('p', 'ui-dialogue-case-aide cloture-attente', MOTS.notes.attente);
+    bloc.appendChild(r.attenteNotes);
     r.saisie = _el('div', 'cloture-saisie');
     var libelle = _el('label', 'cloture-libelle', MOTS.pseudonyme, { 'for': 'cloture-pseudonyme' });
     r.pseudonyme = _el('input', 'controle-form', null, { type: 'text', id: 'cloture-pseudonyme', autocomplete: 'off', maxlength: '60', 'aria-describedby': 'cloture-pseudonyme-aide' });
@@ -290,6 +559,7 @@ function _construire(trimestre) {
     modal.appendChild(_el('h3', 'modal-titre', MOTS.titre(trimestre.nom), { id: 'cloture-titre' }));
     var corps = _el('div', 'modal-section');
     corps.appendChild(_el('p', null, MOTS.intro));
+    corps.appendChild(_construireEtapeNotes(r));
     corps.appendChild(_construireEtape1(r));
     corps.appendChild(_construireEtape2(r));
     modal.appendChild(corps);
@@ -350,8 +620,9 @@ function _choixLus(r) {
 
 /** L'écran suit l'état : 'saisie' → 'relecture' → 'enregistre', ou 'refuse'. */
 function _dessiner(r, etat) {
-    var decide = etat.fichier === 'enregistre' || etat.fichier === 'refuse';
-    _montrer(r.saisie, etat.fichier === 'saisie');
+    var notees = _dessinerNotes(r, etat);
+    var decide = notees && (etat.fichier === 'enregistre' || etat.fichier === 'refuse');
+    _montrer(r.saisie, notees && etat.fichier === 'saisie');
     _montrer(r.relecture, etat.fichier === 'relecture');
     _montrer(r.etat1, decide);
     _montrer(r.btnRevenir, etat.fichier === 'refuse');
@@ -384,7 +655,7 @@ async function _gestePreparer(r, etat) {
     etat.message = '';
     _dessiner(r, etat);
     try {
-        etat.session = await preparerFichier(etat.id, r.pseudonyme.value);
+        etat.session = await preparerFichier(etat.id, r.pseudonyme.value, etat.livrees);
         etat.fichier = 'relecture';
         _dessinerPassages(r, etat.session);
     } catch (e) {
@@ -424,7 +695,7 @@ async function _gesteEnregistrer(r, etat) {
 }
 
 function _gesteClore(r, etat, fermer) {
-    var resultat = clore(etat.id, { fichier: etat.fichier === 'enregistre' ? etat.nomFichier : null });
+    var resultat = clore(etat.id, { fichier: etat.fichier === 'enregistre' ? etat.nomFichier : null, notes: etat.livrees });
     if (resultat && resultat.success) {
         fermer({ clos: true, effaces: resultat.effaces || 0 });
         return;
@@ -444,7 +715,10 @@ function ouvrir(id) {
     return new Promise(function(resolve) {
         var focusAvant = document.activeElement;
         var r = _construire(trimestre);
-        var etat = { id: id, fichier: 'saisie', session: null, nomFichier: '', message: '', occupe: false };
+        var etat = {
+            id: id, fichier: 'saisie', session: null, nomFichier: '', message: '', occupe: false,
+            notes: 'chargement', liste: [], livrees: null, compteNotes: null, messageNotes: ''
+        };
         r.pseudonyme.value = pseudonymeGarde();
 
         function fermer(issue) {
@@ -462,6 +736,8 @@ function ouvrir(id) {
             fermer({ clos: false });
         }
         var gestes = {
+            'confirmer-notes': function() { _gesteConfirmerNotes(r, etat); },
+            'revoir-notes': function() { _gesteRevoirNotes(r, etat); },
             preparer: function() { _gestePreparer(r, etat); },
             refuser: function() { etat.fichier = 'refuse'; etat.session = null; etat.message = ''; _dessiner(r, etat); r.btnClore.focus(); },
             revenir: function() { etat.fichier = 'saisie'; etat.message = ''; _dessiner(r, etat); r.pseudonyme.focus(); },
@@ -478,7 +754,8 @@ function ouvrir(id) {
         document.addEventListener('keydown', surTouche, true);
         document.body.appendChild(r.overlay);
         _dessiner(r, etat);
-        r.pseudonyme.focus();
+        r.btnAnnuler.focus();
+        _chargerLesNotes(r, etat);
     });
 }
 
@@ -486,6 +763,10 @@ window.ClotureTrimestre = {
     CLE_PSEUDONYME: CLE_PSEUDONYME,
     MOTS: MOTS,
     ouvrir: ouvrir,
+    CLE_NOTES: CLE_NOTES,
+    listeDesNotes: listeDesNotes,
+    notesLivreesDe: notesLivreesDe,
+    confirmerNotes: confirmerNotes,
     preparerFichier: preparerFichier,
     reglagesDeLaPratique: reglagesDeLaPratique,
     nomDuFichier: nomDuFichier,

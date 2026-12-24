@@ -32847,5 +32847,14 @@ body.mode-clair {
 .cloture-passage label.cloture-aide { display: block; margin: 6px 0; }
 .cloture-refus, .cloture-avis { margin: 10px 0 0; color: var(--rouge-erreur); font-size: 0.9rem; }
 .cloture-attente { margin-top: 6px; }
+/* La liste des notes livrées (24 déc. 2026). Aucune couleur neuve. */
+.cloture-notes-liste { max-height: 40vh; overflow-y: auto; margin: 8px 0 12px; }
+.cloture-notes-groupe { margin: 12px 0 4px; font-size: 0.95rem; }
+.cloture-note-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 0; border-bottom: 1px solid var(--bordure-claire); }
+.cloture-note-nom { flex: 1 1 180px; overflow-wrap: anywhere; }
+.cloture-note-calculee { flex: 0 1 auto; font-size: 0.9rem; opacity: 0.8; }
+.cloture-note-champ { flex: 0 0 6.5em; width: 6.5em; min-height: 44px; }
+.cloture-notes[hidden], .cloture-etat-notes[hidden] { display: none; }
+.cloture-etat-notes { margin: 8px 0; }
 .cloture-saisie[hidden], .cloture-relecture[hidden], .cloture-etat[hidden], .cloture-refus[hidden],
 .cloture-attente[hidden], .cloture-avis[hidden], .cloture-etape > .btn[hidden] { display: none; }

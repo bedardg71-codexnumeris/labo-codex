@@ -242,6 +242,8 @@ var CLES = [
     { nom: 'portfoliosEleves', schema: PAR_DA(V) },
     { nom: 'notesRapport', schema: PAR_DA(V) },
     { nom: 'notesRetenues', schema: PAR_DA(OBJET({ note: V, calculeeAuMoment: V, date: V })) },
+    // 24 déc. 2026 : la note finale de chaque élève, inscrite à « Clore » (`retenue` : fixée par l'enseignant·e, pas la calculée).
+    { nom: 'notesLivrees', schema: PAR_DA(OBJET({ note: V, retenue: V })) },
     { nom: 'objectifsAssignes', schema: PAR_DA(V) },
     { nom: 'jugementsDenotation', schema: { type: 'parPratique', de: PAR_DA(V) } },
     { nom: 'jugementsDenotation_gc_', prefixe: true, schema: { type: 'parPratique', de: PAR_DA(V) } },

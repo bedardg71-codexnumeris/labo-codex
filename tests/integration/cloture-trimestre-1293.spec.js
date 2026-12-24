@@ -105,6 +105,29 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         await expect(fenetre.locator('input[type="checkbox"]')).toHaveCount(0);
         await expect(fenetre.locator('[data-cloture-note="efface-d-office"]')).toContainText('Clore efface ces deux renseignements');
         await expect(fenetre.locator('[data-cloture-note="sans-fichier"]')).toBeHidden();
+
+        // 24 déc. 2026 — ÉTAPE 1 : les notes livrées dans Léa. La liste part de la note calculée gardée ; rien d'autre
+        // ne s'offre tant qu'elle n'est pas confirmée.
+        const champ = (da) => fenetre.locator('input[data-cloture-note-da="' + da + '"]');
+        await expect(fenetre.locator('.cloture-note-ligne')).toHaveCount(3);
+        await expect(champ('2031001')).toHaveValue('71');
+        await expect(champ('2031002')).toHaveValue('');
+        await expect(champ('2031003')).toHaveValue('88');
+        await expect(fenetre.locator('.cloture-note-ligne').first()).toContainText('Rose Latulipe');
+        await expect(fenetre.locator('.cloture-note-ligne').first()).toContainText('Calculée : 71');
+        await expect(fenetre.locator('#cloture-pseudonyme')).toBeHidden();
+        // Une saisie qui n'est pas une note : refusée en mots, rien n'est écrit.
+        await champ('2031001').fill('soixante');
+        await fenetre.locator('[data-cloture="confirmer-notes"]').click();
+        await expect(fenetre.locator('[data-etape="notes"] .cloture-avis')).toContainText('Rose Latulipe : écris une note de 0 à 100');
+        // Rose : 72,5 livrée dans Léa (la calculée dit 71). Éloïse : aucune note. Marc-Antoine : confirmé à 88.
+        await champ('2031001').fill('72,5');
+        await page.screenshot({ path: test.info().outputPath('cloture-notes.png'), fullPage: false });
+        await fenetre.locator('[data-cloture="confirmer-notes"]').click();
+        await expect(fenetre.locator('[data-cloture-note="notes-confirmees"]')).toHaveText('Notes confirmées : 3 élèves, dont 1 note fixée par toi et 1 sans note.');
+        // La note corrigée EST la note retenue (une seule note officielle) ; la liste, elle, attend « Clore ».
+        expect(await page.evaluate((CLOS) => [db.getSync(CLOS + '_notesRetenues', null), db.getSync(CLOS + '_notesLivrees', null)], CLOS))
+            .toEqual([{ '2031001': expect.objectContaining({ note: 72.5, calculeeAuMoment: 71 }) }, null]);
         await expect(fenetre.locator('#cloture-pseudonyme')).toBeFocused();
 
         // Sans pseudonyme : refusé, en mots.
@@ -158,7 +181,7 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         await expect(fenetre.locator('.cloture-etat')).toContainText('Fichier enregistré : codex-data-anonyme-a2031-');
         await expect(clore).toBeEnabled();
 
-        // Rien n'est encore écrit dans le trimestre.
+        // Rien n'est encore écrit dans les fiches ni au registre.
         let etat = await etatEnBase(page);
         expect(etat.clos).toEqual(fiches(ELEVES_CLOS));
         expect(etat.archive).toBe(false);
@@ -170,6 +193,10 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         expect(etat.archive).toBe(true);
         expect(etat.clos).toEqual(ELEVES_CLOS.map((f) => [f.da, '', '']));
         expect(etat.actif).toEqual(fiches(ELEVES_ACTIFS));   // l'actif garde ses services adaptés
+        // « Clore » a rangé la liste des notes livrées.
+        expect(await page.evaluate((CLOS) => db.getSync(CLOS + '_notesLivrees', null), CLOS)).toEqual({
+            '2031001': { note: 72.5, retenue: true }, '2031002': { note: null, retenue: false }, '2031003': { note: 88, retenue: false }
+        });
         // Le fichier enregistré est noté au registre : la clôture définitive le rappellera au lieu d'en refaire un.
         const note = await page.evaluate((id) => db.getSync('trimestres', []).find((t) => t.id === id).codexDataAnonyme, CLOS);
         expect(note.nom).toBe(fichier.suggestedFilename());
@@ -203,6 +230,10 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         expect(doc.bibliotheques.codes.length).toBeGreaterThan(0);
         expect(doc.bibliotheques.codes[0]).toMatchObject({ id: 'errfr_1', numero: '1' });
         expect(typeof doc.bibliotheques.seuilsInterpretation).toBe('object');
+        // Les notes livrées y sont, par élève, sans DA.
+        const livrees = Object.values(doc.groupes).flatMap((g) => Object.values(g[CLOS + '_notesLivrees'] || {}));
+        expect(livrees).toHaveLength(3);
+        expect(livrees).toEqual(expect.arrayContaining([{ note: 72.5, retenue: true }, { note: null, retenue: false }, { note: 88, retenue: false }]));
         const annotations = Object.values(doc.groupes).flatMap((g) => g[CLOS + '_annotationsTravaux'] || []);
         expect(annotations).toHaveLength(1);
         expect(annotations[0].pages['0'].tampons[0]).toMatchObject({ autocollantId: tamponPose.id });
@@ -221,6 +252,7 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
 
     test('annuler après avoir préparé : rien n\'est écrit, ni dans les fiches, ni dans le trimestre, ni le pseudonyme', async ({ page }) => {
         const fenetre = await ouvrirSurDeuxTrimestres(page);
+        await fenetre.locator('[data-cloture="confirmer-notes"]').click();
         await fenetre.locator('#cloture-pseudonyme').fill(PSEUDO);
         await fenetre.locator('[data-cloture="preparer"]').click();
         await expect(fenetre.locator('.cloture-bilan')).toBeVisible();
@@ -235,6 +267,7 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
 
     test('« Il n\'y est pas » : le fichier ne compte pas, « Clore » reste éteint ; Échap ferme sans rien écrire', async ({ page }) => {
         const fenetre = await ouvrirSurDeuxTrimestres(page);
+        await fenetre.locator('[data-cloture="confirmer-notes"]').click();
         await fenetre.locator('#cloture-pseudonyme').fill(PSEUDO);
         await fenetre.locator('[data-cloture="preparer"]').click();
         await expect(fenetre.locator('.cloture-bilan')).toBeVisible();
@@ -254,6 +287,7 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
 
     test('⭐ refuser le fichier : la fenêtre dit que les deux renseignements ne seront gardés nulle part, puis les efface quand même', async ({ page }) => {
         const fenetre = await ouvrirSurDeuxTrimestres(page);
+        await fenetre.locator('[data-cloture="confirmer-notes"]').click();
         await fenetre.locator('[data-cloture="refuser"]').click();
         await expect(fenetre.locator('.cloture-etat')).toHaveText('Aucun fichier gardé : c\'est ton choix.');
         await expect(fenetre.locator('[data-cloture-note="sans-fichier"]')).toHaveText('Tu ne gardes pas de fichier anonymisé : ces deux renseignements ne seront gardés nulle part.');
