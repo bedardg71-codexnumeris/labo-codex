@@ -398,9 +398,9 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
     it('ressources : la bibliographie seule, entière ; ses liens s\'ouvrent sans donner accès à la page', () => {
         const t = texteDe('ressources');
         expect(t).not.toMatch(/Double licence|AGPL|LICENSE|Approche systémique|codexnumeris\.org\/apropos/);
-        expect(entree('ressources').querySelectorAll('.text-09-lh16-pl20-indent > p')).toHaveLength(14);
+        expect(entree('ressources').querySelectorAll('.text-09-lh16-pl20-indent > p')).toHaveLength(24);   // 14 + quatre textes officiels + cinq ouvrages cités par les guides (24 déc. 2026)
         const liens = [...entree('ressources').querySelectorAll('a[target="_blank"]')];
-        expect(liens.length).toBe(4);
+        expect(liens.length).toBe(11);   // 4 + cinq liens officiels + le DOI de Girouard-Gagné et coll. (24 déc. 2026)
         expect(liens.filter((a) => a.getAttribute('rel') !== 'noopener noreferrer')).toEqual([]);
         // Le renvoi aux licences suit la carte.
         expect(net(doc.getElementById('aide-renvoi-a-propos').textContent)).toContain('Réglages › À propos');
