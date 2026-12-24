@@ -83,16 +83,19 @@ describe('#1189 — un seul séparateur de chemin, « › »', () => {
         for (const l of lignes) expect(l, l.trim()).not.toMatch(/→|&rarr;|&gt;/);
     });
 
-    it('les quatre chemins qui nommaient des pages disparues nomment les pages d\'aujourd\'hui (validé par Grégoire, 24 déc. 2026)', () => {
+    it('les cinq chemins qui nommaient des pages disparues nomment les pages d\'aujourd\'hui (validé par Grégoire, 24 déc. 2026)', () => {
         const lire = (f) => readFileSync(path.join(RACINE, 'js', f), 'utf-8');
         const profil = lire('profil-etudiant-sections-affichage.js');
         expect(profil).toContain('Crée des productions dans Conception › Productions');
         expect(profil).toContain('Importe des travaux depuis Évaluation › Préparer');
         expect(lire('accompagnement-contenu-hover.js')).toContain('Les fichiers sont importés depuis Évaluation › Préparer.');
         expect(lire('productions.js')).toContain('se configurent dans <strong>Conception › Pratiques</strong>.');
+        const lisezmoi = lire('cc-license.js');
+        expect(lisezmoi).toContain("2. Dans l'application, va dans Réglages › Données.");
+        expect(lisezmoi).toContain('3. Clique sur « Ouvrir un Codex… » et choisis ce fichier');
         for (const f of fichiersJs(path.join(RACINE, 'js'))) {
             if (path.basename(f) === 'changelog-data.js') continue;
-            expect(readFileSync(f, 'utf-8'), f).not.toMatch(/Matériel › Productions|Travaux › Import|Construction de la note › Pratique de notation/);
+            expect(readFileSync(f, 'utf-8'), f).not.toMatch(/Matériel › Productions|Travaux › Import|Construction de la note › Pratique de notation|Paramètres › Import\/Export/);
         }
     });
 });
