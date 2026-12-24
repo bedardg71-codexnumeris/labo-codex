@@ -270,7 +270,7 @@
         },
         /* ────────────────────────────────────────────────────
            Guide PAN (Modalités) — 5 pages
-           Réf. : CSÉ (2018) ; Girouard-Gagné et al. (2024) ;
+           Réf. : CSÉ (2018) ; Girouard-Gagné et al. (2025) ;
                   Talbert & Clark (2023)
            ──────────────────────────────────────────────────── */
         pan: {
@@ -292,7 +292,7 @@
                 {
                     titre: 'Deux familles d’alternatives',
                     contenu: `
-<p>Les alternatives au cumul de points ne sont pas toutes au même endroit. La recherche québécoise récente (Girouard-Gagné et coll., 2024) distingue <strong>deux familles</strong>, et la nuance compte.</p>
+<p>Les alternatives au cumul de points ne sont pas toutes au même endroit. La recherche québécoise récente (Girouard-Gagné et coll., 2025) distingue <strong>deux familles</strong>, et la nuance compte.</p>
 <h4>Les pratiques alternatives de notation : renouveler la note</h4>
 <p>Les <strong>pratiques alternatives de notation</strong> (PAN) gardent la note, mais en changent la logique : au lieu d'additionner des points, elles <strong>certifient l'atteinte</strong> de standards ou d'objectifs à la fin du parcours. On note encore, autrement. C'est le cas des pratiques Standards et Spécifications (page suivante).</p>
 <h4>Les PRÉN – réduire ou éliminer la note</h4>
