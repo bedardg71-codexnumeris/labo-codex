@@ -658,6 +658,10 @@ function verifierEtChargerEvaluationExistante() {
         return;
     }
 
+    // #349 — verrouillée : figée dès maintenant, critères dessinés en chemin compris, jusqu'à l'état final posé
+    // 300 ms plus bas. Le lâcher suit la restauration dans la file des minuteries, même si elle échoue.
+    const gelOuverture = evaluationExistante.verrouillee ? _figerPendantLOuverture() : _lacherGelOuverture();
+
     // Charger la grille (AVANT la cartouche — nécessaire pour peupler les options cartouche)
     if (evaluationExistante.grilleId) {
         const selectGrille = document.getElementById('selectGrille1');
@@ -878,6 +882,7 @@ function verifierEtChargerEvaluationExistante() {
             if (!evaluationExistante.retroactionFinale) window.genererRetroaction(1);
         }, 350);
     }, 300);
+    setTimeout(() => _lacherGelOuverture(gelOuverture), 300);   // #349 — même délai, posée après : elle passe juste après la restauration
 }
 
 /**
@@ -1142,6 +1147,63 @@ function _attendreOptionSelect(selectId, valeurCherchee, maxTentatives = 20, del
 /** #960, B1 — au plus tard, le compteur de chargement est rendu à l'auto-save. */
 const DELAI_BORNE_CHARGEMENT_EVALUATION = 15000;
 
+/* ===============================
+   #349 (1.294, lot C) — L'ÉVALUATION VERROUILLÉE L'EST DÈS L'OUVERTURE
+   ===============================
+   Les deux chargeurs (`modifierEvaluation`, `verifierEtChargerEvaluationExistante`) savent dès leur début
+   que l'évaluation est en lecture seule, mais ne figeaient le formulaire qu'à leur dernière étape. Entre
+   les deux, les champs paraissaient modifiables. Figer une seule fois au début ne suffit pas : les critères
+   sont dessinés EN CHEMIN, et `desactiverFormulaireEvaluation` ne touche que ce qui existe déjà.
+   Le gel fige donc au début, puis refige chaque fois que des critères sont dessinés sous lui : un
+   observateur de mutations, dont le rappel passe avant que le navigateur ne peigne. Aucune minuterie
+   existante n'est touchée, aucun voile.
+   UNE RÈGLE DE SÛRETÉ : tout appel qui RALLUME le formulaire (`desactiverFormulaireEvaluation(false)`)
+   lâche le gel. Le pire cas est donc le clignotement d'avant, jamais un formulaire resté figé à tort
+   (#926). Le gel est aussi lâché dès que l'état final est posé, et à l'ouverture suivante. */
+let _gelOuvertureEnCours = null;
+
+/** Des critères viennent-ils d'être dessinés ? Seul ce changement fait refiger. */
+function _mutationDessineDesCriteres(mutation) {
+    const cible = mutation.target;
+    return mutation.addedNodes.length > 0 && !!cible && typeof cible.closest === 'function'
+        && !!cible.closest('#listeCriteresGrille1');
+}
+
+/** Fige le formulaire et le garde figé jusqu'à `_lacherGelOuverture`. Rend le gel, à lui rendre. */
+function _figerPendantLOuverture() {
+    desactiverFormulaireEvaluation(true);
+    _lacherGelOuverture();
+    if (typeof MutationObserver !== 'function' || !document.body) return null;
+    const gel = {
+        observateur: new MutationObserver((mutations) => {
+            if (_gelOuvertureEnCours === gel && mutations.some(_mutationDessineDesCriteres)) desactiverFormulaireEvaluation(true);
+        })
+    };
+    // Le corps entier : le panneau des critères est déplacé d'une palette à l'autre, et parfois reconstruit.
+    gel.observateur.observe(document.body, { subtree: true, childList: true });
+    _gelOuvertureEnCours = gel;
+    return gel;
+}
+
+/** Lâche le gel de l'ouverture : celui qu'on lui rend, ou celui en cours quel qu'il soit. Ne rallume rien. */
+function _lacherGelOuverture(gel) {
+    const vise = gel || _gelOuvertureEnCours;
+    if (!vise) return null;
+    vise.observateur.disconnect();
+    if (_gelOuvertureEnCours === vise) _gelOuvertureEnCours = null;
+    return null;
+}
+
+/**
+ * Avant même le chargement : la copie qu'on ouvre porte-t-elle une évaluation verrouillée ? Alors le formulaire est
+ * figé tout de suite (`preRemplirEvaluation`, travaux-ui.js, qui ne choisit l'élève et la production que 300 ms plus tard).
+ */
+function figerSiEvaluationVerrouillee(etudiantDA, productionId) {
+    const evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
+    const active = evaluations.find(e => e.etudiantDA === etudiantDA && e.productionId === productionId && !e.remplaceeParId);
+    if (active && active.verrouillee === true) _figerPendantLOuverture();
+}
+
 function modifierEvaluation(evaluationId) {
 
     const evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees');
@@ -1163,6 +1225,8 @@ function modifierEvaluation(evaluationId) {
     if (typeof window._flusherAutoSave === 'function') window._flusherAutoSave();
     _oublierDeverrouillageExpres(evaluationId);
     const estVerrouillee = evaluationEnLectureSeule(evaluation);
+    // #349 — sous le verrou, le formulaire est figé dès le geste, et le reste pendant tout le chargement.
+    const gelOuverture = estVerrouillee ? _figerPendantLOuverture() : _lacherGelOuverture();
 
     // Flag pour empêcher afficherFichiers() de masquer le formulaire d'évaluation
     // (afficherSousSection déclenche initialiserModuleTravaux → rafraichirUI → afficherFichiers
@@ -1275,6 +1339,7 @@ function modifierEvaluation(evaluationId) {
 
             // ÉTAPES 13-14 : Indicateur mode modification + verrouillage
             _gererIndicateurEtVerrouillageModif(evaluation, estVerrouillee);
+            _lacherGelOuverture(gelOuverture);   // #349 — l'état final est posé : le gel de l'ouverture a fini son travail
             mettreAJourNavigationSansCopie();   // #920 — « Consulter » est le seul geste offert pour un élève déjà noté
 
             // ÉTAPES 15-16 : Gestion jetons + bouton Éditer
@@ -1291,6 +1356,7 @@ function modifierEvaluation(evaluationId) {
                 `Impossible de charger l'évaluation: ${erreur.message}`
             );
         } finally {
+            _lacherGelOuverture(gelOuverture);   // #349 — sur une erreur aussi : le formulaire reste figé, plus rien ne le surveille
             window._modifierEvaluationEnCours = false;
             clearTimeout(borneCompteur);
             rendreCompteur();
@@ -2486,6 +2552,7 @@ function afficherOuMasquerBoutonVerrouillage(afficher, estVerrouillee = false) {
  * Désactive ou active les champs du formulaire d'évaluation
  */
 function desactiverFormulaireEvaluation(desactiver) {
+    if (!desactiver) _lacherGelOuverture();   // #349 — qui rallume le formulaire lâche le gel d'une ouverture
 
     // Désactiver les selects de paramètres principaux
     // 🔧 #355 (2 juillet 2026) : selectEtudiantEval RETIRÉ de la liste — c'est
@@ -2890,6 +2957,7 @@ function mettreAJourBoutonVoirTravail() {
 // Exporter les fonctions
 // window.filtrerListeEvaluations = filtrerListeEvaluations; // DÉSACTIVÉ : Géré par liste-evaluations.js
 window.modifierEvaluationParId = modifierEvaluation; // Export sous un nom différent pour éviter conflit avec liste-evaluations.js
+window.figerSiEvaluationVerrouillee = figerSiEvaluationVerrouillee;   // #349 — pour l'ouverture d'une copie (travaux-ui.js)
 window._attendreSaisiePremierCritereModif = _attendreSaisiePremierCritereModif;   // retouche du 4 sept. 2026 — exposée pour les bancs
 window.ouvrirProfilDepuisEvaluation = ouvrirProfilDepuisEvaluation;
 window.ouvrirTravailDepuisEvaluation = ouvrirTravailDepuisEvaluation;
