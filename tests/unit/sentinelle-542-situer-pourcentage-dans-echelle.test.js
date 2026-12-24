@@ -130,17 +130,21 @@ describe('#542 lot 3 pas 1 · situerPourcentageDansEchelle', () => {
         expect(win.situerPourcentageDansEchelle(70, echelleAvecZero).code).toBe('D');
     });
 
-    it('6. aucune plage ne contient la valeur : `null`, et AUCUN repli « plus proche »', () => {
-        // Échelle trouée entre 50 et 59. `calculerNote` rendrait ici le niveau
-        // dont le milieu est le plus proche ; cette fonction refuse de le faire —
-        // un repli par distance fabrique une réponse que l'échelle ne donne pas.
+    it('6. aucun plancher atteint : `null`, et AUCUN repli « plus proche » ; entre deux plages, le niveau du bas', () => {
+        // ↻ 24 déc. 2026 (décision de Grégoire, 23 déc.) : le niveau atteint est le plus haut dont le plancher est
+        // atteint, comme `niveauDuPourcentage`. Échelle trouée entre 50 et 59 : 55 a atteint le plancher de « X »
+        // (avant : `null`). Sous le plus bas plancher, toujours `null` : un repli par distance fabriquerait une
+        // réponse que l'échelle ne donne pas.
         const echelleTrouee = {
             niveaux: [
-                { code: 'X', nom: 'Bas',  min: 0,  max: 49 },
+                { code: 'X', nom: 'Bas',  min: 10, max: 49 },
                 { code: 'Y', nom: 'Haut', min: 60, max: 100 }
             ]
         };
-        expect(win.situerPourcentageDansEchelle(55, echelleTrouee)).toBeNull();
+        expect(win.situerPourcentageDansEchelle(55, echelleTrouee).code).toBe('X');
+        expect(win.situerPourcentageDansEchelle(59.94, echelleTrouee).code).toBe('X');
+        expect(win.situerPourcentageDansEchelle(59.95, echelleTrouee).code).toBe('Y');   // s'affiche 60,0
+        expect(win.situerPourcentageDansEchelle(5, echelleTrouee)).toBeNull();
         // Et les deux plages qui existent répondent toujours : l'absence de repli
         // n'a pas cassé le cas normal.
         expect(win.situerPourcentageDansEchelle(49, echelleTrouee).code).toBe('X');

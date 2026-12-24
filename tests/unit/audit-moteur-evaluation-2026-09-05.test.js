@@ -258,13 +258,13 @@ describe('B · l\'échelle — un pourcentage qui tombe entre deux bornes entiè
         win.calculerNote();
         return { note: ecran.noteProduction1.textContent, niveau: ecran.niveauProduction1.textContent, brut: win.noteCalculeeCourante };
     }
-    it('B1 · le NIVEAU GLOBAL : 74,5 → M (M commence à 75), 89,5 → E, 59,5 → D — ↻ #701 : mêmes niveaux, mais par l\'ARRONDI à l\'entier (75, 90, 60), plus par le repli « le plus proche »', () => {
+    it('B1 · le NIVEAU GLOBAL : 74,5 → D (M commence à 75), 89,5 → M, 59,5 → D (D commence à 55 sur cette échelle, dans sa plage) — ↻ 24 déc. 2026 : la note au dixième et le plus haut plancher atteint (#701, 17 sept. : M, E, D par l\'arrondi à l\'entier)', () => {
         const r = noter('B1', { '74.5': niveauGlobalPour({ c1: 'E', c2: 'I' }), '89.5': niveauGlobalPour({ c1: 'E', c2: 'M' }), '59.5': niveauGlobalPour({ c1: 'D', c2: 'I' }) });
-        expect(r['74.5']).toMatchObject({ note: '74,5\u00A0%', niveau: 'M' });
-        expect(r['89.5']).toMatchObject({ note: '89,5\u00A0%', niveau: 'E' });
+        expect(r['74.5']).toMatchObject({ note: '74,5\u00A0%', niveau: 'D' });
+        expect(r['89.5']).toMatchObject({ note: '89,5\u00A0%', niveau: 'M' });
         expect(r['59.5']).toMatchObject({ note: '59,5\u00A0%', niveau: 'D' });
     });
-    it('B2 · le même 74,5 % sur un critère ALGORITHMIQUE — ↻ corrigé #701/#702 : M, comme le niveau global (avant : « -- », et « -- » entrait dans evaluationEnCours.criteres)', () => {
+    it('B2 · le même 74,5 % sur un critère ALGORITHMIQUE — ↻ 24 déc. 2026 : D, comme le niveau global (#701/#702 : M ; avant : « -- », et « -- » entrait dans evaluationEnCours.criteres)', () => {
         const ec = ecDe(GRILLE_ALGO, { criteres: { c1: 'M' } });
         const { win, ecran } = monterMoteur({ grille: GRILLE_ALGO, ec, ecranExtra: champsAlgo('a1') });
         ecran.eval_erreurs_a1.value = '51'; ecran.eval_mots_a1.value = '5000';   // 20 − 51/5000×500 = 14,9 → 74,5 %
@@ -272,17 +272,17 @@ describe('B · l\'échelle — un pourcentage qui tombe entre deux bornes entiè
         noter('B2', { niveauAlgo: ecran.niveau_algo_a1.textContent, pctAlgo: ecran.pct_algo_a1.textContent, critereEnCours: ec.criteres.a1,
             noteGlobale: ecran.noteProduction1.textContent, niveauGlobal: ecran.niveauProduction1.textContent, ligneACopier: ecran.criteresCopier.textContent });
         expect(ecran.pct_algo_a1.textContent).toBe('74,5');
-        expect(ecran.niveau_algo_a1.textContent).toBe('M');      // avant #701 : '--'
-        expect(ec.criteres.a1).toBe('M');                        // avant #702 : '--', que les collecteurs écrivaient en base (`if (niveau)` : « -- » est vrai)
+        expect(ecran.niveau_algo_a1.textContent).toBe('D');      // avant #701 : '--'
+        expect(ec.criteres.a1).toBe('D');                        // avant #702 : '--', que les collecteurs écrivaient en base (`if (niveau)` : « -- » est vrai)
         expect(ecran.noteProduction1.textContent).toBe('82,1\u00A0%'); // 0,8×84 + 0,2×74,5 — le critère COMPTE, par son pourcentage exact : l'arrondi ne touche pas la note
-        expect(ecran.criteresCopier.textContent).toBe('M\tM');   // avant : 'M\t--'
+        expect(ecran.criteresCopier.textContent).toBe('M\tD');   // avant : 'M\t--'
     });
-    it('B3 · le même 74,5 % sur un critère ANALYTIQUE — ↻ corrigé #701 : M, une seule règle pour les trois chemins (avant : undefined, trois règles pour un trou)', () => {
+    it('B3 · le même 74,5 % sur un critère ANALYTIQUE — ↻ 24 déc. 2026 : D, une seule règle pour les trois chemins (#701 : M ; avant : undefined, trois règles pour un trou)', () => {
         const { win } = monterMoteur({ grille: GRILLE_50_50, ec: ecDe(GRILLE_50_50) });
         const r = noter('B3', { deduit: win.niveauDeduitDesPoints({ id: 'k', ponderation: 30, type: 'analytique' }, 22.35, ECHELLE.niveaux) });
-        expect(r.deduit).toBe('M');   // avant #701 : undefined
+        expect(r.deduit).toBe('D');   // avant #701 : undefined
     });
-    it('B5 · l\'ENREGISTREMENT du critère algorithmique à 74,5 % — ↻ corrigé #702 : niveauSelectionne M (avant : « -- » en base), et la note compte toujours 82,1', () => {
+    it('B5 · l\'ENREGISTREMENT du critère algorithmique à 74,5 % — ↻ 24 déc. 2026 : niveauSelectionne D (#702 : M ; avant : « -- » en base), et la note compte toujours 82,1', () => {
         const nu = ecDe(GRILLE_ALGO_SIMPLE, { criteres: { c1: 'M' } });
         const { win, ecran, ecritures, refus } = monterChaine({ grille: GRILLE_ALGO_SIMPLE, nu });
         ecran.eval_erreurs_a1.value = '51'; ecran.eval_mots_a1.value = '5000';
@@ -292,8 +292,8 @@ describe('B · l\'échelle — un pourcentage qui tombe entre deux bornes entiè
         const r = noter('B5', { refus: refus.map((x) => x.titre), noteFinale: ecrit && ecrit.noteFinale, niveauFinal: ecrit && ecrit.niveauFinal,
             a1: ecrit && ecrit.criteres.find((c) => c.critereId === 'a1'), algo: ecrit && ecrit.donneesAlgorithmiques.a1 });
         expect(refus).toHaveLength(0);
-        expect(r.a1).toMatchObject({ niveauSelectionne: 'M', ponderation: 20 });   // avant #702 : '--'
-        expect(r.algo.niveau).toBe('M');                                           // avant #702 : '--'
+        expect(r.a1).toMatchObject({ niveauSelectionne: 'D', ponderation: 20 });   // avant #702 : '--'
+        expect(r.algo.niveau).toBe('D');                                           // avant #702 : '--'
         expect(r.algo.pourcentage).toBeCloseTo(74.5, 10);   // stocké 74.49999999999999 : le bruit flottant de 20 − 51/5000×500 voyage en base
         expect(r.noteFinale).toBeCloseTo(82.1, 10);
         expect(r.niveauFinal).toBe('M');
