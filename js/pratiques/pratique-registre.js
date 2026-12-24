@@ -454,11 +454,40 @@ const METHODE_PAR_FAMILLE = {
     cibles: 'niveaux_par_cible'
 };
 
-/** La méthode que sa famille donne à une pratique (le type, à la racine, dans `.config` ou `.configuration`), ou null. */
-function methodeDeLaFamille(pratiqueData) {
+/**
+ * #465 (24 déc. 2026) — CE QUE LA FICHE ET L'ASSISTANT ÉCRIVENT PRIME SUR L'INSTANTANÉ `.config`.
+ *
+ * « Dupliquer » et « Dériver une variante » écrivent dans la copie un instantané résolu (`.config`), à côté des champs
+ * que la fiche et l'assistant éditent (`type`, `calcul_note`, `configuration.*`). Ni l'une ni l'autre n'écrit `.config` :
+ * tant qu'il passait en premier, une cible retirée d'une copie en dénotation restait exigée (80 plafonné à 59, mesuré),
+ * une cible ajoutée n'était pas exigée, et un type changé gardait la méthode de l'ancien.
+ * Ordre : la racine, puis `configuration`, puis `.config` (le repli : la forme d'import, #712, qui n'a que lui).
+ * Une pratique sans `.config` se lit exactement comme avant. À sa naissance, une copie porte trois fois la même valeur :
+ * rien ne change pour elle tant qu'on ne la retouche pas. Fonctions pures.
+ */
+function _typeEcrit(pratiqueData) {
     const p = pratiqueData || {};
-    const config = p.config || {};
-    return METHODE_PAR_FAMILLE[normaliserIdPratique(config.type || p.type || p.configuration?.type)] || null;
+    return p.type || (p.configuration && p.configuration.type) || (p.config && p.config.type) || undefined;
+}
+function _champEcrit(pratiqueData, champ) {
+    const p = pratiqueData || {};
+    return p[champ] || (p.configuration && p.configuration[champ]) || (p.config && p.config[champ]) || undefined;
+}
+/** Le `calcul_note` porté : celui de la racine, sinon celui de l'instantané s'il est de la même famille que le type écrit. */
+function _calculNotePorte(pratiqueData) {
+    const p = pratiqueData || {};
+    if (p.calcul_note) return p.calcul_note;
+    const instantane = p.config || {};
+    if (!instantane.calcul_note) return undefined;
+    const ecrit = p.type || (p.configuration && p.configuration.type);
+    // Un type changé depuis la copie : la méthode de l'instantané est celle de l'ANCIEN type, elle ne se lit plus.
+    if (ecrit && instantane.type && normaliserIdPratique(ecrit) !== normaliserIdPratique(instantane.type)) return undefined;
+    return instantane.calcul_note;
+}
+
+/** La méthode que sa famille donne à une pratique (le type écrit, `_typeEcrit`), ou null. */
+function methodeDeLaFamille(pratiqueData) {
+    return METHODE_PAR_FAMILLE[normaliserIdPratique(_typeEcrit(pratiqueData))] || null;
 }
 
 /**
@@ -469,7 +498,7 @@ function methodeDeLaFamille(pratiqueData) {
  */
 function methodeDeCalculDeLaPratique(pratiqueData) {
     const p = pratiqueData || {};
-    const portee = (p.config || {}).calcul_note || p.calcul_note;
+    const portee = _calculNotePorte(p);   // #465 : la racine d'abord
     if (portee) return portee.methode === 'pan_par_objectif' ? 'conversion_niveaux' : (portee.methode || null);
     return methodeDeLaFamille(p);
 }
@@ -540,7 +569,9 @@ function echelleLueDeLaPratique(pratiqueData) {
 }
 
 function construireConfigComplete(pratiqueData) {
-    // Priorité : config interne > racine
+    // #465 (24 déc. 2026) : pour la famille, la méthode, les cibles, le portfolio et les seuils, ce que la fiche et
+    // l'assistant écrivent (racine, `configuration`) passe avant l'instantané `.config` (`_typeEcrit`, `_champEcrit`,
+    // `_calculNotePorte`). L'enveloppe (nom, auteur…) et l'échelle intégrée (#579) gardent leur ordre.
     const config = pratiqueData.config || {};
 
     // Résoudre l'échelle (embarquée ou par référence ID)
@@ -601,7 +632,7 @@ function construireConfigComplete(pratiqueData) {
     // echelle », et la pratique était introuvable partout où le registre résout (comparateur,
     // activation, calculs). Une sommative n'a pas d'échelle à fournir. Lecture seule : le stock
     // déjà adopté est lu juste sans être réécrit. Une PAN-Standards sans échelle reste refusée.
-    let calcul_note = config.calcul_note || pratiqueData.calcul_note
+    let calcul_note = _calculNotePorte(pratiqueData)
         || { methode: methodeDeLaFamille(pratiqueData) || 'conversion_niveaux' };
     if (calcul_note && calcul_note.methode === 'pan_par_objectif') {
         console.warn(`[construireConfigComplete] Méthode retirée « pan_par_objectif » (pratique « ${config.id || pratiqueData.id || '?'} ») — normalisée vers conversion_niveaux (#396). Ré-enregistrer la pratique au wizard pour faire disparaître cet avertissement.`);
@@ -626,7 +657,7 @@ function construireConfigComplete(pratiqueData) {
         id: config.id || pratiqueData.id,
         nom: config.nom || pratiqueData.nom,
         // Type canonique (famille) — requis par les représentations Session B
-        type: config.type || pratiqueData.type || pratiqueData.configuration?.type,
+        type: _typeEcrit(pratiqueData),
         echelle: echelle,
         calcul_note: calcul_note,
 
@@ -642,11 +673,11 @@ function construireConfigComplete(pratiqueData) {
         structure_evaluations: config.structure_evaluations || pratiqueData.structure_evaluations,
         systeme_reprises: config.systeme_reprises || pratiqueData.systeme_reprises,
         gestion_criteres: config.gestion_criteres || pratiqueData.gestion_criteres,
-        seuils: config.seuils || pratiqueData.seuils || pratiqueData.configuration?.seuils,
+        seuils: _champEcrit(pratiqueData, 'seuils'),
         interface: config.interface || pratiqueData.interface,
-        portfolio: config.portfolio || pratiqueData.portfolio || pratiqueData.configuration?.portfolio,
+        portfolio: _champEcrit(pratiqueData, 'portfolio'),
         jetons: config.jetons || pratiqueData.jetons,
-        objectifs: config.objectifs || pratiqueData.objectifs || pratiqueData.configuration?.objectifs,
+        objectifs: _champEcrit(pratiqueData, 'objectifs'),
 
         // Champs ajoutés par le wizard comportemental
         variante: pratiqueData.variante || null,
