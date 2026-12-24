@@ -49,7 +49,9 @@ Source seulement. Le stock n'est pas touché : les packages déjà importés n'o
 Le manifeste est fermé. Une Luciole d'avant cette version REFUSE un fichier qui porte `natureContexte` et dit de recharger la page. Un fichier parti sans cours actif ne porte pas le champ et reste lisible partout. Dans l'autre sens, rien ne change : cette version ouvre tous les fichiers d'avant.
 À dire dans les Nouvelles. Ligne proposée : « Un fichier partagé dit maintenant de quel contexte il vient (enseignement, orthopédagogie ou centre d'aide). Pour l'ouvrir, la personne qui le reçoit doit avoir cette version : si Luciole refuse le fichier, elle recharge la page. »
 
-## Textes PROPOSÉS, à valider par Grégoire
+## Textes VALIDÉS par Grégoire
+
+**Validés en bloc le 23 déc. 2026, 20 h 24 (Toronto), « validé », sans retouche : T1 à T7 et S1 à S7.** S7 reste un point de l'assemblage : le mot « Provenance » est gardé ici, et se compare aux textes du lot A quand ils sont soumis.
 
 | | Où | Texte |
 |---|---|---|
@@ -63,7 +65,7 @@ Le manifeste est fermé. Une Luciole d'avant cette version REFUSE un fichier qui
 
 T1 à T4 sont les T7 à T10 de la consigne. T5 à T7 n'y étaient pas.
 
-## Suppositions à confirmer par Grégoire
+## Suppositions CONFIRMÉES par Grégoire (23 déc., 20 h 24)
 
 - **S1** (SC1 de la consigne) : trois natures, « Enseignement », « Orthopédagogie », « Centre d’aide ».
 - **S2** : la provenance s'affiche aussi pour l'enseignement (« Provenance : Enseignement »), pas seulement pour les services.
