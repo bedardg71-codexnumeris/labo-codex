@@ -157,8 +157,8 @@ describe('lot D · 4. le vidage avant un nouveau rendu', () => {
     });
 
     // ↻ 21 oct. 2026 : « Fermer » est parti (demande de Grégoire) ; le verrou de la barre emporte l'écriture en
-    // attente. Quitter vers « Liste » ne vide pas : la minuterie écrit (mesuré dans un vrai WebKit,
-    // presences-lot-d-enregistrement.spec.js).
+    // attente. Quitter vers « Liste » vide aussi depuis la 1.300 (#1083, 6.107 :
+    // presences-quitter-vide-l-attente-1083.test.js) ; avant, la minuterie écrivait.
     it('« Verrouiller la saisie » emporte aussi l’écriture en attente', () => {
         // Une séance DÉJÀ saisie : seule l'attente porte l'absence (sur une séance non saisie, le verrou
         // écrirait tout l'écran et l'essai passerait sans elle — break-test du 21 oct.).
