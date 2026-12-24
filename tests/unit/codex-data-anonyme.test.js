@@ -1,0 +1,451 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// =====================================================================
+// 1.293, lot C — LE CODEX DATA ANONYMISÉ (23 déc. 2026)
+// =====================================================================
+//
+// `js/codex-data-anonyme.js` fabrique un codex data dont personne ne peut être retrouvé. Ce banc
+// juge ses huit règles (l'en-tête du module les numérote) sur un trimestre FICTIF, a2031 : deux
+// groupes, trois élèves, une élève supprimée, une enseignante, un collègue. Tous les noms sont
+// inventés ; ils sont choisis pour leurs pièges : « Rose » est aussi un mot, « Éloïse » porte des
+// accents qu'on oublie, « Marc-Antoine » et « Latulipe-Gagnon » sont composés.
+//
+// TÉMOINS : chaque garde a sa contre-épreuve, par mutation de la source EN MÉMOIRE ; une mutation
+// qui ne remplace rien est refusée (« Témoin inerte »).
+
+const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SOURCE = readFileSync(path.join(racine, 'js/codex-data-anonyme.js'), 'utf8');
+
+const T = 'a2031';
+const ROSE = '2031001';
+const ELOISE = '2031002';
+const MARC = '2031003';
+const SUPPRIMEE = '2031099';
+const PSEUDO = 'Harfang du Nord';
+
+const ELEVES = [
+    { id: 1, da: ROSE, prenom: 'Rose', nom: 'Latulipe-Gagnon', groupe: '00001', programme: '300.A0', sa: 'Oui', caf: 'Non', coursId: 'C1', dateArrivee: '2031-09-15' },
+    { id: 2, da: ELOISE, prenom: 'Éloïse', nom: 'Tremblay', groupe: '00001', programme: '500.A1', sa: 'Non', caf: 'Oui', coursId: 'C1' },
+    { id: 3, da: MARC, prenom: 'Marc-Antoine', nom: 'Roy', groupe: '00002', programme: '200.B0', sa: 'Non', caf: 'Non', coursId: 'C1' }
+];
+// Tout ce qui ne doit JAMAIS sortir avec une majuscule (les noms et leurs parties).
+const NOMS = ['Rose', 'Latulipe', 'Gagnon', 'Éloïse', 'Eloise', 'Tremblay', 'Marc', 'Antoine', 'Roy', 'Camille', 'Bergeron', 'Dominique', 'Lavoie', 'Érables'];
+
+const GLOBALES = {
+    profilEnseignant: { prenom: 'Camille', nom: 'Bergeron', courriel: 'camille.bergeron@exemple.test', institution: 'Cégep des Érables' },
+    enseignants: [{ id: 'ENS2', prenom: 'Dominique', nom: 'Lavoie' }],
+    listeCours: [{ id: 'C1', sigle: '601-101', enseignant: 'Camille Bergeron' }],
+    dossiersService: { services: { S1: { dossiers: [{ da: ROSE, motif: 'SECRET_SERVICE' }] } } }
+};
+
+function lecture(numero, eleves, extra) {
+    const gc = 'GC_' + numero;
+    return {
+        dossier: T + '-601-101-gr' + numero,
+        meta: { uuid: 'uuid-nominatif-' + numero, trimestre: T, cours: '601-101', groupe: String(numero), date_archive: '2031-12-20T10:00:00.000Z' },
+        donnees: Object.assign({}, GLOBALES, {
+            [T + '_groupeEtudiants']: eleves,
+            [T + '_groupesCours']: [{ id: gc, coursId: 'C1', groupeNum: '0000' + numero, nom: 'A2031-601-101-MQ-0000' + numero, enseignantId: 'ENS1', horaireId: 'H1', pratiqueId: 'PR1' }],
+            [T + '_productions']: [
+                { id: 'P1', titre: 'Analyse de « Rose Latulipe »', description: 'Conte lu en classe.', type: 'sommative', ponderation: 20 },
+                { id: 'PDIAG', titre: 'Texte de départ', diagnostique: true }
+            ],
+            [T + '_grillesTemplates']: [{ id: 'G1', nom: 'Grille de Camille Bergeron', criteres: [{ id: 'CR1', nom: 'Structure' }], metadata_cc: { auteur: 'Camille Bergeron', courriel: 'camille.bergeron@exemple.test' } }],
+            [T + '_echellesTemplates']: [{ id: 'E1', nom: 'IDME', niveaux: [{ code: 'M', min: 75, max: 84 }], seuilSuffisance: 'D', seuilMaitrise: 'M' }],
+            [T + '_pratiquesConfigurables']: [{ id: 'PR1', nom: 'Pratique fictive', auteur: 'Camille Bergeron', configuration: { type: 'sommative' } }],
+            ['cartouches_G1']: [{ id: 'CART1', grilleId: 'G1', nom: 'Cartouche', commentaires: { CR1_M: 'Bravo, structure claire.' } }],
+            [T + '_fichiersTravaux']: eleves.map((e) => ({ id: 'F_' + e.da, etudiantDA: e.da, nomFichier: e.nom + '_' + e.prenom + '_' + e.da + '.pdf', groupeCoursId: gc })),
+            [T + '_confidentielEtudiants']: { [eleves[0].da]: { texte: 'CONFIDENTIEL_TEMOIN' } },
+            [T + '_elevesDesinscrits']: [{ da: SUPPRIMEE, date: '2031-09-03' }],
+            [T + '_cleInconnue']: { secret: 'CLE_INCONNUE_TEMOIN' },
+            [T + '_horaireHebdo']: [{ jour: 'lundi', local: 'LOCAL_TEMOIN' }],
+            [T + '_snapshots_' + gc]: { hebdomadaires: [{ id: 'SEANCE-2031-09-01', dateSeance: '2031-09-01', etudiants: eleves.map((e) => ({ da: e.da, nom: e.prenom + ' ' + e.nom, A: 90, C: 80, P: 70 })) }], interventions: [], metadata: { version: '1.0.0' } }
+        }, extra || {})
+    };
+}
+
+function lectures() {
+    const g1 = lecture(1, ELEVES.slice(0, 2), {
+        [T + '_evaluationsSauvegardees']: [
+            {
+                id: 'EVAL_' + ELOISE + '_P1', etudiantDA: ELOISE, etudiantNom: 'Éloïse Tremblay', groupe: '00001', productionId: 'P1', noteFinale: 82, niveauFinal: 'M',
+                criteres: [{ critereId: 'CR1', niveauSelectionne: 'M', retroaction: 'Eloise, ta structure est solide.' }],
+                retroactionFinale: 'Bonjour Éloïse, beau travail sur la rose de Ronsard. Écris à camille.bergeron@exemple.test ou à Dominique Lavoie. Ton DA ' + ELOISE + ' est noté, comme le 5551234. Bonjour Max aussi.',
+                champSecret: 'CHAMP_INCONNU_TEMOIN'
+            },
+            { id: 'EV2', etudiantDA: ROSE, etudiantNom: 'Rose Latulipe-Gagnon', groupe: '00001', productionId: 'P1', noteFinale: 55, niveauFinal: 'I', statutIntegrite: 'plagiat', criteres: [{ critereId: 'CR1', niveauSelectionne: 'I' }], retroactionFinale: 'Rose, viens me voir (Camille Bergeron, Cégep des Érables).' },
+            { id: 'EV3', etudiantDA: ROSE, etudiantNom: 'Rose Latulipe-Gagnon', groupe: '00001', productionId: 'PDIAG', noteFinale: 60, niveauFinal: 'D', criteres: [] },
+            { id: 'EV4', etudiantDA: ROSE, productionId: 'P_DISPARUE', noteFinale: 70, criteres: [] },
+            { id: 'EV_ORPHELINE', etudiantDA: SUPPRIMEE, etudiantNom: 'Personne Supprimée', productionId: 'P1', noteFinale: 40, retroactionFinale: 'ORPHELINE_TEMOIN' }
+        ],
+        [T + '_presences']: [
+            { date: '2031-09-01', da: ROSE, statut: 'absent', heures: 0, notes: 'Rose a prévenu.' },
+            { date: '2031-09-01', da: ELOISE, statut: 'present', heures: 3 }
+        ],
+        [T + '_interventions']: [{
+            id: 'I1', date: '2031-10-01', type: 'groupe', titre: 'Rencontre', etudiants: [ROSE, ELOISE, SUPPRIMEE], groupeCoursId: 'GC_1',
+            notesIndividuelles: { [ROSE]: 'Rose progresse.', [SUPPRIMEE]: 'ORPHELINE_TEMOIN' }, analyse: { eleves: [Number(ROSE)] }
+        }],
+        [T + '_notesRapport']: { [ELOISE]: 'Tremblay : à revoir en janvier.' },
+        [T + '_notesRetenues']: { [ROSE]: { note: 60, calculeeAuMoment: 58.4, date: '2031-12-19', parQui: 'Camille' } },
+        [T + '_indicesCP']: { [ROSE]: { actuel: { C: 80, P: 60 } }, [ELOISE]: { actuel: { C: 100, P: 82 } }, dateCalcul: '2031-12-19' },
+        [T + '_indicesAssiduite']: { sommatif: { [ROSE]: { taux: 0.8 }, [ELOISE]: { taux: 1 } }, dateCalcul: '2031-12-19' },
+        [T + '_annotationsTravaux']: [{
+            id: 'ANN_1', fichierId: 'F_' + ELOISE, etudiantDA: ELOISE, productionId: 'P1',
+            pages: { 0: { strokes: [{ points: [[0.1, 0.2]] }], shapes: [], textAnnotations: [{ id: 'TXT_1', x: 0.1, y: 0.2, text: 'Bien vu, Éloïse !' }], stickers: [{ id: 'STK_1', autocollantId: 'TAMPON_OK', x: 0.5, y: 0.5 }] } }
+        }]
+    });
+    const g2 = lecture(2, ELEVES.slice(2), {
+        [T + '_evaluationsSauvegardees']: [
+            { id: 'EV5', etudiantDA: MARC, etudiantNom: 'Marc-Antoine Roy', groupe: '00002', productionId: 'P1', noteFinale: 90, niveauFinal: 'E', criteres: [], retroactionFinale: 'Marc-Antoine, excellent. Relis Rose pour comparer.' }
+        ]
+    });
+    return [g1, g2];
+}
+
+/** Un hasard reproductible (jamais dans l'application : seulement pour qu'un essai soit rejouable). */
+function hasardFixe(graine) {
+    let etat = graine >>> 0;
+    return (n) => {
+        etat = (Math.imul(etat, 1664525) + 1013904223) >>> 0;
+        return etat % n;
+    };
+}
+
+function monter(muter) {
+    const code = muter ? muter(SOURCE) : SOURCE;
+    if (muter && code === SOURCE) throw new Error('Témoin inerte : la mutation n\'a rien remplacé');
+    const win = {
+        VERSION_MAJEURE: '1.293.0-banc',
+        evaluationNonRecevable: (e) => !!e && (e.statutIntegrite === 'plagiat' || e.statutIntegrite === 'ia'),
+        ProductionDiagnostique: { estDiagnostique: (p) => !!(p && p.diagnostique) }
+    };
+    new Function('window', code)(win);
+    return win.CodexDataAnonyme;
+}
+
+function construire(api, options) {
+    return api.construire(lectures(), Object.assign({ pseudonyme: PSEUDO }, options || {}));
+}
+
+const texte = (session) => JSON.stringify(session.document);
+
+/** Les fuites d'un document sérialisé : DA de la liste, noms de la liste écrits avec une majuscule. */
+function fuites(json) {
+    const trouves = [];
+    [ROSE, ELOISE, MARC, SUPPRIMEE].forEach((da) => { if (json.includes(da)) trouves.push(da); });
+    NOMS.forEach((n) => { if (new RegExp('(^|[^\\p{L}])' + n + '(?![\\p{L}])', 'u').test(json)) trouves.push(n); });
+    return trouves;
+}
+
+describe('1.293 lot C : le codex data anonymisé', () => {
+    const api = monter();
+
+    describe('règle 3 et 4 : ni DA ni nom de la liste dans le fichier', () => {
+        it('aucun DA de la liste, aucun nom ni prénom de la liste, dans tout le fichier sérialisé', () => {
+            const json = texte(construire(api));
+            expect(fuites(json)).toEqual([]);
+            // Le mot courant écrit en minuscules reste (c'est une fleur, pas une élève) : il attend la relecture.
+            expect(json).toContain('la rose de Ronsard');
+        });
+
+        it('le DA est remplacé dans un identifiant composé, une clé d\'objet, un nombre et un texte', () => {
+            const s = construire(api);
+            const g = s.document.groupes[Object.keys(s.document.groupes)[0]];
+            const evals = Object.values(s.document.groupes).flatMap((x) => x[T + '_evaluationsSauvegardees'] || []);
+            const composee = evals.find((e) => /^EVAL_E-[A-Z]{8}_P1$/.test(e.id));
+            expect(composee).toBeTruthy();
+            expect(composee.id).toBe('EVAL_' + composee.etudiantDA + '_P1');
+            expect(composee.retroactionFinale).toContain('Ton DA ' + composee.etudiantDA + ' est noté');
+            // Un nombre isolé de sept chiffres inconnu, un courriel : masqués.
+            expect(composee.retroactionFinale).toContain('comme le [numéro retiré]');
+            expect(composee.retroactionFinale).toContain('[courriel retiré]');
+            const groupeUn = Object.values(s.document.groupes).find((x) => x[T + '_interventions']);
+            const rencontre = groupeUn[T + '_interventions'][0];
+            expect(Object.keys(rencontre.notesIndividuelles).every((k) => /^E-[A-Z]{8}$/.test(k))).toBe(true);
+            expect(rencontre.analyse.eleves[0]).toMatch(/^E-[A-Z]{8}$/);
+            expect(g).toBeTruthy();
+        });
+
+        it('les noms sont remplacés sans tenir compte des accents, les composés en entier', () => {
+            const s = construire(api);
+            const evals = Object.values(s.document.groupes).flatMap((x) => x[T + '_evaluationsSauvegardees'] || []);
+            const deEloise = evals.find((e) => e.id.startsWith('EVAL_'));
+            expect(deEloise.criteres[0].retroaction).toBe(deEloise.etudiantNom + ', ta structure est solide.');
+            const deMarc = evals.find((e) => e.id === 'EV5');
+            expect(deMarc.retroactionFinale.startsWith(deMarc.etudiantNom + ', excellent.')).toBe(true);
+        });
+
+        it('l\'enseignant·e devient son pseudonyme, le collègue et l\'établissement sont masqués', () => {
+            const s = construire(api);
+            expect(s.document.metadata.auteur).toBe(PSEUDO);
+            expect(s.document.bibliotheques.pratiques[0].auteur).toBe(PSEUDO);
+            expect(s.document.bibliotheques.grilles[0].nom).toBe('Grille de ' + PSEUDO);
+            const json = texte(s);
+            expect(json).toContain('ou à [collègue]');
+            expect(json).toContain('(' + PSEUDO + ', [établissement])');
+        });
+
+        it('TÉMOIN : sans le remplacement des noms, le premier essai rougit', () => {
+            const mute = monter((src) => src.replace('    _chercherNoms(texte, ctx, daDeLaFiche, trouvailles);\n    _chercherSalutations', '    _chercherSalutations'));
+            expect(fuites(texte(construire(mute))).length).toBeGreaterThan(0);
+        });
+
+        it('TÉMOIN : sans le remplacement des DA dans les textes, le premier essai rougit', () => {
+            const mute = monter((src) => src.replace('    _chercherDA(texte, ctx, trouvailles);\n    _chercherMasques', '    _chercherMasques'));
+            expect(fuites(texte(construire(mute)))).toContain(ELOISE);
+        });
+    });
+
+    describe('règle 1 : la liste blanche', () => {
+        it('une clé inconnue ne part pas, et le rapport la nomme', () => {
+            const s = construire(api);
+            const json = texte(s);
+            expect(json).not.toContain('CLE_INCONNUE_TEMOIN');
+            expect(s.rapport.clesEcartees.find((c) => c.cle === 'cleInconnue').motif).toBe('clé inconnue de la liste blanche');
+            expect(s.document.metadata.anonymisation.cles_ecartees).toContain('cleInconnue');
+        });
+
+        it('un champ inconnu d\'une fiche ne part pas, et le rapport le nomme', () => {
+            const s = construire(api);
+            expect(texte(s)).not.toContain('CHAMP_INCONNU_TEMOIN');
+            expect(s.rapport.champsEcartes.map((c) => c.champ)).toContain('evaluationsSauvegardees.champSecret');
+            expect(s.rapport.champsEcartes.map((c) => c.champ)).toContain('bibliotheques.grilles.metadata_cc');
+        });
+
+        it('ce qui ne part pas par décision : copies, confidentiel, programme, date d\'arrivée, horaires, dossiers des services, tracé', () => {
+            const s = construire(api);
+            const json = texte(s);
+            ['CONFIDENTIEL_TEMOIN', 'LOCAL_TEMOIN', 'SECRET_SERVICE', '.pdf', '300.A0', '500.A1', '2031-09-15', 'strokes', 'fichierId', 'uuid-nominatif'].forEach((t) => {
+                expect(json, t).not.toContain(t);
+            });
+            const dits = s.rapport.clesEcartees.map((c) => c.cle);
+            ['fichiersTravaux', 'confidentielEtudiants', 'horaireHebdo', 'dossiersService', 'profilEnseignant'].forEach((k) => expect(dits, k).toContain(k));
+            expect(s.rapport.champsEcartes.map((c) => c.champ)).toEqual(expect.arrayContaining(['groupeEtudiants.programme', 'groupeEtudiants.dateArrivee', 'groupeEtudiants.id']));
+        });
+
+        it('les services adaptés et la mesure d\'aide partent ; le texte des annotations et les tampons aussi', () => {
+            const s = construire(api);
+            const eleves = Object.values(s.document.groupes).flatMap((x) => x[T + '_groupeEtudiants']);
+            expect(eleves.map((e) => e.sa).sort()).toEqual(['Non', 'Non', 'Oui']);
+            expect(eleves.map((e) => e.caf).sort()).toEqual(['Non', 'Non', 'Oui']);
+            const annotations = Object.values(s.document.groupes).flatMap((x) => x[T + '_annotationsTravaux'] || []);
+            expect(annotations).toHaveLength(1);
+            expect(annotations[0].pages['0'].tampons).toEqual([{ autocollantId: 'TAMPON_OK' }]);
+            expect(annotations[0].pages['0'].textes[0]).toMatch(/^Bien vu, \p{L}+ \p{L}+ !$/u);
+        });
+
+        it('TÉMOIN : si un champ inconnu passait, l\'essai du champ rougirait', () => {
+            const mute = monter((src) => src.replace('if (!regle) { _noterChampEcarte(ctx, lieu.chemin + \'.\' + champ); return; }', 'if (!regle) { regle = V; }'));
+            expect(texte(construire(mute))).toContain('CHAMP_INCONNU_TEMOIN');
+        });
+
+        it('TÉMOIN : si une clé inconnue passait, l\'essai de la clé rougirait', () => {
+            const mute = monter((src) => src.replace('var regle = nomCourt !== null ? _regleDeLaCle(nomCourt) : null;', 'var regle = (nomCourt !== null ? _regleDeLaCle(nomCourt) : null) || { nom: nomCourt || cleComplete, schema: V };'));
+            expect(texte(construire(mute))).toContain('CLE_INCONNUE_TEMOIN');
+        });
+    });
+
+    describe('règle 2 : identifiant et surnom au hasard, aucune table', () => {
+        it('deux fabrications ne donnent ni les mêmes identifiants ni les mêmes surnoms', () => {
+            const ids = (s) => Object.values(s.document.groupes).flatMap((x) => x[T + '_groupeEtudiants']).map((e) => e.da + ' ' + e.surnom).sort().join('|');
+            expect(ids(construire(api))).not.toBe(ids(construire(api)));
+        });
+
+        it('l\'identifiant ne dépend ni du DA ni du nom : même tirage, autres élèves, mêmes identifiants', () => {
+            const a = api.construire(lectures(), { pseudonyme: PSEUDO, hasard: hasardFixe(7) });
+            const autres = lectures();
+            autres.forEach((l) => {
+                l.donnees = JSON.parse(JSON.stringify(l.donnees).replaceAll(ROSE, '4031001').replaceAll(ELOISE, '4031002').replaceAll(MARC, '4031003').replaceAll('Tremblay', 'Ouellet'));
+            });
+            const b = api.construire(autres, { pseudonyme: PSEUDO, hasard: hasardFixe(7) });
+            const ids = (s) => Object.values(s.document.groupes).flatMap((x) => x[T + '_groupeEtudiants']).map((e) => e.da + ' ' + e.surnom).join('|');
+            expect(ids(a)).toBe(ids(b));
+        });
+
+        it('identifiants et surnoms sont uniques dans le fichier, et le surnom ne garde pas les initiales', () => {
+            const s = construire(api);
+            const eleves = Object.values(s.document.groupes).flatMap((x) => x[T + '_groupeEtudiants']);
+            expect(new Set(eleves.map((e) => e.da)).size).toBe(3);
+            expect(new Set(eleves.map((e) => e.surnom)).size).toBe(3);
+            eleves.forEach((e) => {
+                expect(e.da).toMatch(/^E-[A-Z]{8}$/);
+                expect(e.surnom).toBe(e.prenom + ' ' + e.nom);
+            });
+            const { animaux, qualites } = api.surnomsPossibles();
+            expect(animaux.length * qualites.length).toBeGreaterThan(3000);
+        });
+
+        it('aucune table de correspondance : ni dans le document, ni dans le rapport, ni dans la session sérialisée', () => {
+            const s = construire(api);
+            const tout = JSON.stringify(s);
+            expect(fuites(tout.replace(/"(avant|apres|mot)":"(?:[^"\\]|\\.)*"/g, ''))).toEqual([]);
+            expect(Object.keys(s)).toEqual(['document', 'rapport']);
+        });
+    });
+
+    describe('règle 5 : l\'ordre ne suit pas la liste de classe', () => {
+        it('les fiches par élève sont rangées dans l\'ordre tiré, pas dans l\'ordre d\'origine', () => {
+            // Cinquante élèves dans l'ordre alphabétique : la sortie ne doit pas garder cet ordre.
+            const beaucoup = Array.from({ length: 50 }, (_, i) => ({ da: String(5000000 + i), prenom: 'Prénomfictif' + String.fromCharCode(65 + (i % 26)) + i, nom: 'Nomfictif' + i, groupe: '1' }));
+            const l = lecture(1, beaucoup, { [T + '_evaluationsSauvegardees']: beaucoup.map((e, i) => ({ id: 'EV' + i, etudiantDA: e.da, productionId: 'P1', noteFinale: i, criteres: [] })) });
+            const s = api.construire([l], { pseudonyme: PSEUDO });
+            const g = Object.values(s.document.groupes)[0];
+            const notes = g[T + '_evaluationsSauvegardees'].map((e) => e.noteFinale);
+            expect(notes.slice().sort((a, b) => a - b)).toEqual(Array.from({ length: 50 }, (_, i) => i));
+            expect(notes).not.toEqual(Array.from({ length: 50 }, (_, i) => i));
+            // Les listes d'un même groupe suivent le même ordre tiré.
+            expect(g[T + '_evaluationsSauvegardees'].map((e) => e.etudiantDA)).toEqual(g[T + '_groupeEtudiants'].map((e) => e.da));
+        });
+
+        it('le numéro du groupe devient une lettre, l\'identifiant du groupe-cours un identifiant neutre', () => {
+            const s = construire(api);
+            const json = texte(s);
+            expect(json).not.toContain('GC_1');
+            expect(json).not.toContain('00001');
+            expect(Object.keys(s.document.groupes).sort()).toEqual([T + '-601-101-grA', T + '-601-101-grB']);
+            Object.values(s.document.groupes).forEach((g) => {
+                expect(['A', 'B']).toContain(g.groupe);
+                expect(g.uuid).toBeNull();
+                expect(g[T + '_groupeEtudiants'].every((e) => e.groupe === g.groupe)).toBe(true);
+                expect(g[T + '_groupesCours'][0].id).toMatch(/^GC-\d$/);
+                expect(Object.keys(g).some((k) => /_snapshots_GC-\d$/.test(k))).toBe(true);
+            });
+        });
+    });
+
+    describe('règle 7 : les règles de l\'export recherche', () => {
+        const evals = (s) => Object.values(s.document.groupes).flatMap((x) => x[T + '_evaluationsSauvegardees'] || []);
+
+        it('une production non recevable part avec son statut et sans ses niveaux', () => {
+            const ev = evals(construire(api)).find((e) => e.id === 'EV2');
+            expect(ev.non_recevable).toBe('plagiat');
+            expect(ev.criteres).toEqual([]);
+            expect(ev.noteFinale).toBeNull();
+            expect(ev.niveauFinal).toBeNull();
+        });
+
+        it('chaque évaluation dit si elle est diagnostique : true, false, ou null sans production', () => {
+            const liste = evals(construire(api));
+            expect(liste.find((e) => e.id === 'EV3').diagnostique).toBe(true);
+            expect(liste.find((e) => e.id === 'EV5').diagnostique).toBe(false);
+            expect(liste.find((e) => e.id === 'EV4').diagnostique).toBeNull();
+        });
+
+        it('ce qui porte le DA d\'une élève supprimée ne part pas', () => {
+            const s = construire(api);
+            expect(texte(s)).not.toContain('ORPHELINE_TEMOIN');
+            expect(evals(s).map((e) => e.id)).not.toContain('EV_ORPHELINE');
+            expect(s.rapport.comptes.fichesSansEleve).toBeGreaterThan(0);
+        });
+
+        it('les échelles gardent leurs deux seuils', () => {
+            const e = construire(api).document.bibliotheques.echelles[0];
+            expect([e.seuilSuffisance, e.seuilMaitrise]).toEqual(['D', 'M']);
+        });
+    });
+
+    describe('règle 4 (suite) : la relecture des passages douteux', () => {
+        it('dresse les trois sortes de passages, chacun avec son contexte', () => {
+            const s = construire(api);
+            const parMotif = (m) => s.rapport.passages.filter((p) => p.motif === m);
+            expect(parMotif('minuscule').map((p) => p.mot)).toEqual(['rose']);
+            expect(parMotif('minuscule')[0].choix).toBe('original');
+            // « Rose » est aussi écrit en minuscules ailleurs : chaque remplacement de « Rose » est à relire.
+            expect(parMotif('mot-courant').length).toBeGreaterThanOrEqual(3);
+            expect(parMotif('mot-courant').every((p) => p.choix === 'remplace' && /rose/i.test(p.mot))).toBe(true);
+            expect(parMotif('nom-possible').map((p) => p.mot)).toEqual(['Max']);
+            const fleur = parMotif('minuscule')[0];
+            expect(fleur.avant.endsWith('beau travail sur la ')).toBe(true);
+            expect(fleur.apres.startsWith(' de Ronsard')).toBe(true);
+        });
+
+        it('appliquer la relecture refait les textes', () => {
+            const s = construire(api);
+            const titre = s.rapport.passages.find((p) => p.chemin === 'productions.titre');
+            const max = s.rapport.passages.find((p) => p.motif === 'nom-possible');
+            api.appliquerRelecture(s, { [titre.id]: 'original', [max.id]: 'masque' });
+            // Le titre de la production (dans les deux groupes) : un seul remplacement pour « Rose Latulipe », puis le mot d'origine remis.
+            expect(titre.mot).toBe('Rose Latulipe');
+            const titres = Object.values(s.document.groupes).map((x) => x[T + '_productions'][0].titre);
+            expect(titres.filter((x) => x === 'Analyse de « Rose Latulipe »')).toHaveLength(1);
+            expect(titres.filter((x) => /^Analyse de « \p{L}+ \p{L}+ »$/u.test(x) && !x.includes('Rose'))).toHaveLength(1);
+            expect(texte(s)).toContain('Bonjour [retiré] aussi.');
+            expect(() => api.appliquerRelecture(s, { inconnu: 'original' })).toThrow();
+            expect(() => api.appliquerRelecture(s, { [max.id]: 'effacer' })).toThrow();
+        });
+    });
+
+    describe('règle 8 : le sceau', () => {
+        it('scelle un fichier propre, avec une empreinte que le lecteur des codex data vérifie', async () => {
+            const s = construire(api);
+            const doc = await api.sceller(s);
+            expect(doc.metadata.anonymise).toBe(true);
+            expect(doc.integrite.contenu_sha256).toMatch(/^[0-9a-f]{64}$/);
+            // Le VRAI lecteur (js/codex-data.js) accepte le fichier et son empreinte.
+            const win = { TailleFichier: { dire: () => '' } };
+            new Function('window', 'document', readFileSync(path.join(racine, 'js/codex-data.js'), 'utf8'))(win, {});
+            const json = JSON.stringify(doc, null, 2);
+            const relu = await win.CodexData.chargerDepuisFichier({ size: json.length, text: async () => json });
+            expect((await win.CodexData.verifierIntegrite(relu)).valide).toBe(true);
+            expect(fuites(json.replace(/Rose Latulipe/g, ''))).toEqual([]);
+        });
+
+        it('un nom laissé EXPRÈS à la relecture ne bloque pas le sceau', async () => {
+            const s = construire(api);
+            const titre = s.rapport.passages.find((p) => p.chemin === 'productions.titre');
+            api.appliquerRelecture(s, { [titre.id]: 'original' });
+            expect(api.controler(s)).toEqual({ das: 0, noms: [] });
+            await expect(api.sceller(s)).resolves.toBeTruthy();
+        });
+
+        it('refuse de sceller s\'il reste un DA', async () => {
+            const s = construire(api);
+            Object.values(s.document.groupes)[0].ajoutFautif = 'copie_' + MARC + '.pdf';
+            await expect(api.sceller(s)).rejects.toMatchObject({ code: 'fuite' });
+            expect(s.document.integrite).toBeUndefined();
+        });
+
+        it('refuse de sceller s\'il reste un nom que la relecture n\'a pas laissé', async () => {
+            const s = construire(api);
+            Object.values(s.document.groupes)[0].ajoutFautif = 'Vu avec Tremblay.';
+            expect(api.controler(s).noms).toEqual([{ terme: 'tremblay', fois: 1 }]);
+            await expect(api.sceller(s)).rejects.toMatchObject({ code: 'fuite' });
+        });
+
+        it('TÉMOIN : sans le contrôle, un fichier qui porte un DA serait scellé', async () => {
+            const mute = monter((src) => src.replace('if (bilan.das > 0 || bilan.noms.length > 0) {', 'if (false) {'));
+            const s = construire(mute);
+            Object.values(s.document.groupes)[0].ajoutFautif = MARC;
+            await expect(mute.sceller(s)).resolves.toBeTruthy();
+        });
+    });
+
+    describe('le pseudonyme et les résultats', () => {
+        it('refuse un pseudonyme absent, ou qui porte un nom connu', () => {
+            expect(() => api.construire(lectures(), {})).toThrow();
+            let erreur = null;
+            try { api.construire(lectures(), { pseudonyme: 'Prof Bergeron' }); } catch (e) { erreur = e; }
+            expect(erreur && erreur.code).toBe('pseudonyme-identifiant');
+        });
+
+        it('les résultats finals fournis par l\'appelant partent par identifiant', () => {
+            const ls = lectures();
+            const s = api.construire(ls, { pseudonyme: PSEUDO, resultats: { [ls[1].dossier]: { [MARC]: { note: 90.4, statut: 'finale' }, [SUPPRIMEE]: { note: 12 } } } });
+            const g = Object.values(s.document.groupes).find((x) => x[T + '_resultatsFinaux']);
+            const cles = Object.keys(g[T + '_resultatsFinaux']);
+            expect(cles).toHaveLength(1);
+            expect(g[T + '_resultatsFinaux'][cles[0]]).toEqual({ note: 90.4, statut: 'finale' });
+            expect(cles[0]).toBe(g[T + '_groupeEtudiants'][0].da);
+        });
+
+        it('refuse de construire sans les règles de l\'export', () => {
+            const win = {};
+            new Function('window', SOURCE)(win);
+            expect(() => win.CodexDataAnonyme.construire(lectures(), { pseudonyme: PSEUDO })).toThrow(/Règles de l'export absentes/);
+        });
+    });
+});

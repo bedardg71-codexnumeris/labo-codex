@@ -26,6 +26,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
 
+// ↻ 1.293, lot C (23 déc. 2026) : l'anonymisation est codée, dans UN module (`js/codex-data-anonyme.js`), qui écrit
+// `anonymise: true` dans le fichier qu'il fabrique et le dit dans sa description. `js/codex-data.js` (l'extraction
+// depuis les archives) écrit toujours `anonymise: false` : ce codex data-là reste nominatif, et le constat C79 tient.
+// La sentinelle garde donc sa règle pour tout le reste de js/ et pour index.html ; seuls les fichiers qui FABRIQUENT
+// le codex data anonymisé ont le droit d'en parler. En ajouter un ici se justifie par le chemin qu'il sert.
+const FICHIERS_QUI_ANONYMISENT = ['js/codex-data-anonyme.js'];
+
 const PROMESSE = /codex[\s -]*data[\s ,]*(?:\([^)]*\)[\s ]*)?anonymis/i;
 
 function fichiersJs(dossier) {
@@ -52,6 +59,7 @@ function promessesTrouvees() {
     const trouvees = [];
     for (const chemin of fichiersJs(path.join(racine, 'js'))) {
         const relatif = path.relative(racine, chemin);
+        if (FICHIERS_QUI_ANONYMISENT.includes(relatif.split(path.sep).join('/'))) continue;
         textesDuJs(readFileSync(chemin, 'utf8')).forEach((t) => {
             const m = PROMESSE.exec(t);
             if (m) trouvees.push(`${relatif} : …${t.slice(Math.max(0, m.index - 40), m.index + 40)}…`);
@@ -90,6 +98,14 @@ describe('La promesse d’un codex data anonymisé', () => {
         // Et le titre de la fenêtre porte bien cette infobulle.
         expect(lire('index.html')).toMatch(/<span data-tooltip="confidentiel-titre">Informations confidentielles<\/span>/);
         expect(lire('js/accompagnement-contenu-popup.js')).not.toContain("'modal-confidentiel'");
+    });
+
+    it('les fichiers exemptés fabriquent bien un codex data anonymisé (`anonymise: true`), et lui seul', () => {
+        FICHIERS_QUI_ANONYMISENT.forEach((f) => {
+            const src = lire(f);
+            expect(/\banonymise\s*:\s*true\b/.test(src), f).toBe(true);
+            expect(/\banonymise\s*:\s*false\b/.test(src), f).toBe(false);
+        });
     });
 
     it('le motif reconnaît les formes de la promesse retirée (témoin du motif)', () => {

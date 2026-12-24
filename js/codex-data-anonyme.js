@@ -1,0 +1,1333 @@
+/* ===============================
+   MODULE : CODEX DATA ANONYMISÉ — le moteur (1.293, lot C, 23 déc. 2026)
+   Consigne : plans de travail/CONSIGNE-2026-12-23-clore-un-trimestre.md (lot C)
+   Décisions de Grégoire (20 déc. 2026) : cadre de résilience, volet 4.
+   Architecture : docs/architecture/ECOSYSTEME-DONNEES.md §3 (codex data)
+
+   Vocation
+     Fabrique, à partir des mêmes « lectures » que `js/codex-data.js` ({ meta, donnees, dossier } :
+     le contenu d'une archive de groupe-cours), un codex data dont les personnes ne peuvent pas
+     être retrouvées : pour comparer des cohortes et des pratiques, jamais pour retrouver quelqu'un.
+     MOTEUR SEUL : aucun écran, aucune lecture du stockage, aucune écriture. L'écran qui s'en sert
+     est le geste de clôture (lot D).
+
+   Les règles (chacune a son essai dans tests/unit/codex-data-anonyme.test.js)
+     1. LISTE BLANCHE. Une clé du trimestre part seulement si `CLES` la nomme ; un champ d'une
+        fiche part seulement si le schéma de sa clé le nomme. Tout le reste ne sort pas, et le
+        rapport le nomme (`rapport.clesEcartees`, `rapport.champsEcartes`). Jamais une liste de
+        champs à retirer : un champ ajouté demain à une fiche ne part pas tant que personne ne
+        l'a inscrit ici.
+     2. IDENTIFIANT ET SURNOM AU HASARD. Chaque élève reçoit un identifiant et un surnom tirés
+        au hasard (`crypto.getRandomValues`), uniques dans le fichier. Rien n'est calculé depuis
+        le DA ni depuis le nom. AUCUNE table de correspondance : le lien vit dans la mémoire de
+        l'appel (`session._secret`) et n'est ni rendu dans le document, ni enregistré.
+     3. LE DA PARTOUT. Un DA connu est remplacé où qu'il soit : valeur, clé d'objet, identifiant
+        composé (`<da>_<production>`), texte. Un nombre isolé de sept chiffres, un courriel, un
+        lien ou un numéro de téléphone inconnus sont masqués.
+     4. LES NOMS DANS LES TEXTES. Noms et prénoms des élèves, de l'enseignant·e, des collègues et
+        nom de l'établissement : remplacés mot entier, les plus longs d'abord (même frontière que
+        `_remplacerPrenomEntier`, modes.js, #948), sans tenir compte des accents. Ce qui reste
+        douteux devient un PASSAGE À RELIRE (`rapport.passages`) : un nom écrit en minuscules (un
+        mot courant ?), un nom qui est aussi un mot courant ailleurs dans le fichier, un mot à
+        majuscule après une salutation. La protection des textes repose en partie sur cette relecture.
+     5. L'ORDRE. Les élèves sont mélangés ; toutes les listes par élève sont rangées dans cet
+        ordre tiré au hasard, jamais dans celui de la liste de classe.
+     6. CE QUI NE PART PAS, PAR DÉCISION : les copies et leurs fiches (noms de fichiers), le tracé
+        à la main des annotations, les informations confidentielles, le programme d'études (#1074),
+        les résultats ultérieurs (#1074), les horaires et les locaux, les dossiers des services
+        d'aide (ils vivent hors du trimestre : aucune lecture ne les porte, #1341).
+     7. LES RÈGLES DE L'EXPORT RECHERCHE (format 1.7) : une production non recevable part avec son
+        statut et sans ses niveaux ; chaque évaluation dit si elle est diagnostique ; ce qui porte
+        le DA d'une personne absente de la liste du groupe (élève supprimé·e) ne part pas ; les
+        échelles gardent leurs deux seuils.
+     8. LE SCEAU. `sceller` relit tout le document : il refuse de sceller s'il reste un DA connu,
+        ou un nom connu que la relecture n'a pas expressément laissé.
+
+   API (window.CodexDataAnonyme)
+     construire(lectures, options) → session { document, rapport }
+     appliquerRelecture(session, choix) → session (les textes sont refaits selon les choix)
+     controler(session) → { das: [...], noms: [...] } (ce qui resterait à la sortie)
+     sceller(session) → Promise<codex data> (avec `integrite`, comme tout codex data)
+
+   Dépendances (lues sur `window`, injectables par `options.regles` pour un banc)
+     - evaluationNonRecevable (pratiques/pratique-registre.js)
+     - ProductionDiagnostique.estDiagnostique (entites/production-diagnostique.js)
+   =============================== */
+
+(function() {
+'use strict';
+
+var FORMAT = 'codex-data';
+var VERSION_SCHEMA = 1;
+// La version des règles d'anonymisation, écrite dans le fichier : un lecteur sait quelles règles ont fait ce qu'il lit.
+var VERSION_ANONYMISATION = '1.0';
+
+var MASQUES = {
+    courriel: '[courriel retiré]',
+    lien: '[lien retiré]',
+    numero: '[numéro retiré]',
+    eleve: '[élève]',
+    collegue: '[collègue]',
+    etablissement: '[établissement]',
+    retire: '[retiré]'
+};
+
+/* ===============================
+   LES SURNOMS — validés par Grégoire le 23 déc. 2026, 18 h 06 (avec les masques, la méthode et les limites du fichier)
+   ===============================
+   Un animal d'ici et une qualité ÉPICÈNE (aucun accord à faire). Aucun rapport avec le nom de
+   l'élève : ce n'est pas le nom scout du mode anonymisé, qui garde les initiales.
+*/
+var ANIMAUX = [
+    'Loutre', 'Hermine', 'Belette', 'Marmotte', 'Hérisson', 'Castor', 'Lièvre', 'Renard', 'Blaireau', 'Écureuil',
+    'Chevreuil', 'Caribou', 'Orignal', 'Lynx', 'Carcajou', 'Raton', 'Mésange', 'Sittelle', 'Hirondelle', 'Alouette',
+    'Bécasse', 'Sarcelle', 'Huard', 'Harfang', 'Chouette', 'Hibou', 'Buse', 'Faucon', 'Épervier', 'Balbuzard',
+    'Héron', 'Butor', 'Grive', 'Merle', 'Geai', 'Roitelet', 'Paruline', 'Bruant', 'Pluvier', 'Macareux',
+    'Cormoran', 'Goéland', 'Sterne', 'Tortue', 'Salamandre', 'Rainette', 'Truite', 'Saumon', 'Esturgeon', 'Achigan',
+    'Brochet', 'Béluga', 'Marsouin', 'Phoque', 'Narval', 'Rorqual', 'Tamia', 'Campagnol', 'Vison', 'Martre',
+    'Pékan', 'Wapiti', 'Bison', 'Couguar', 'Coyote', 'Mouflon', 'Lagopède', 'Tétras', 'Gélinotte', 'Cardinal'
+];
+var QUALITES = [
+    'Tenace', 'Sage', 'Agile', 'Fidèle', 'Habile', 'Calme', 'Sincère', 'Solide', 'Fiable', 'Aimable',
+    'Honnête', 'Modeste', 'Sensible', 'Tranquille', 'Lucide', 'Intrépide', 'Brave', 'Leste', 'Robuste', 'Souple',
+    'Stoïque', 'Paisible', 'Affable', 'Alerte', 'Authentique', 'Énergique', 'Dynamique', 'Sympathique', 'Optimiste', 'Altruiste',
+    'Autonome', 'Serviable', 'Admirable', 'Infatigable', 'Digne', 'Juste', 'Noble', 'Sobre', 'Vivace', 'Perspicace',
+    'Efficace', 'Rapide', 'Timide', 'Candide', 'Placide', 'Pacifique', 'Magnifique', 'Héroïque', 'Méthodique', 'Pragmatique'
+];
+
+/* ===============================
+   LA LISTE BLANCHE
+   ===============================
+   Un champ : `V` (la valeur part, nettoyée : chaque chaîne passe par l'examen des textes, chaque
+   clé d'objet par celui des DA), ou un nœud typé :
+     DA        le DA de l'élève de la fiche → son identifiant au hasard (fiche écartée s'il est inconnu)
+     DAS       une liste de DA → identifiants (les inconnus retirés), rangés dans l'ordre tiré
+     PAR_DA    { [da]: … } → { [identifiant]: … }, dans l'ordre tiré ; `de` : le schéma de la valeur
+     SURNOM    le surnom de l'élève de la fiche (`part` : 'complet', 'animal' ou 'qualite')
+     GROUPE    le numéro du groupe → sa lettre tirée au hasard
+     GC        l'identifiant d'un groupe-cours → son identifiant neutre
+     AUTEUR    l'auteur d'un matériel → le pseudonyme de l'enseignant·e
+     LISTE     une liste de fiches ; `de` : le schéma d'une fiche ; `parEleve` : fiches rangées dans l'ordre tiré
+     OBJET     une fiche ; `champs` : ses champs permis
+*/
+var V = { type: 'valeur' };
+var DA = { type: 'da' };
+var DAS = { type: 'das' };
+var GROUPE = { type: 'groupe' };
+var GC = { type: 'gc' };
+var AUTEUR = { type: 'auteur' };
+function SURNOM(part) { return { type: 'surnom', part: part }; }
+function OBJET(champs) { return { type: 'objet', champs: champs }; }
+function LISTE(de, parEleve) { return { type: 'liste', de: de, parEleve: !!parEleve }; }
+function PAR_DA(de) { return { type: 'parDA', de: de || V }; }
+
+var FICHE_ELEVE = OBJET({
+    da: DA,
+    // Le surnom tient dans les deux champs que lisent les écrans du Labo, et dans un champ à lui.
+    prenom: SURNOM('animal'),
+    nom: SURNOM('qualite'),
+    surnom: SURNOM('complet'),
+    groupe: GROUPE,
+    statut: V,
+    // Services adaptés et mesure d'aide partent (décision du 20 déc.) ; le programme non (#1074, SC2).
+    sa: V,
+    caf: V,
+    coursId: V
+});
+
+var FICHE_EVALUATION = OBJET({
+    id: V, etudiantDA: DA, etudiantNom: SURNOM('complet'), groupe: GROUPE, coursId: V,
+    productionId: V, productionNom: V, grilleId: V, grilleNom: V, echelleId: V, cartoucheId: V,
+    dateEvaluation: V, heureEvaluation: V, dateCreation: V, dateModification: V, heureModification: V,
+    statutRemise: V, criteres: V, noteFinale: V, niveauFinal: V, retroactionFinale: V,
+    verrouillee: V, verrouille: V, dateVerrouillage: V,
+    remplaceeParId: V, dateRemplacement: V, archivee: V, dateArchivage: V,
+    statutIntegrite: V, notesIntegrite: V, donneesAlgorithmiques: V,
+    repriseDeId: V, jetonRepriseApplique: V, dateApplicationJetonReprise: V,
+    repriseDeIdCiblee: V, critereRepriseCiblee: V, jetonRepriseCibleeApplique: V,
+    dateApplicationJetonRepriseCiblee: V, plafondNoteCiblee: V,
+    jetonDelaiApplique: V, delaiAccorde: V, dateApplicationJetonDelai: V
+});
+
+var FICHE_PRESENCE = OBJET({
+    date: V, da: DA, statut: V, heures: V, duree: V, periodesPresentes: V,
+    justifie: V, facultatif: V, coursId: V, interventionId: V, notes: V
+});
+
+var FICHE_INTERVENTION = OBJET({
+    id: V, date: V, heure: V, type: V, niveauRai: V, titre: V, description: V,
+    etudiants: DAS, analyse: V, observations: V, notesIndividuelles: PAR_DA(V),
+    statut: V, groupeCoursId: GC, dateCreation: V, dateModification: V,
+    objectifVise: V, criteresCibles: V, objectifsCibles: V,
+    snapshotAvant: PAR_DA(V), snapshotApres: PAR_DA(V)
+});
+
+var FICHE_INSCRIPTION = OBJET({
+    id: V, type: V, da: DA, ensembleId: V, cibleId: V, cibleNom: V, niveau: V, echelleId: V,
+    date: V, horodatage: V, productionId: V, origine: V, noteBreve: V, criteres: V, tampons: V,
+    annule: V, inscriptionId: V, raison: V
+});
+
+// Une capture hebdomadaire : la ligne d'un·e élève porte son nom en clair (`nom`), qui ne part pas.
+var CAPTURES = OBJET({
+    hebdomadaires: LISTE(OBJET({
+        id: V, dateSeance: V, numeroSemaine: V, numSemaine: V, dateDebut: V, dateFin: V, timestamp: V,
+        groupe: V,
+        etudiants: LISTE(OBJET({
+            da: DA, A: V, A_cumulatif: V, A_ponctuel: V, C: V, P: V, E: V, pattern: V, rai: V
+        }), true)
+    })),
+    interventions: LISTE(OBJET({
+        id: V, date: V, type: V, titre: V, etudiantsDA: DAS, avant: PAR_DA(V), apres: PAR_DA(V)
+    })),
+    metadata: V
+});
+
+var FICHE_GROUPE_COURS = OBJET({
+    id: GC, coursId: V, groupeNum: GROUPE, pratiqueId: V, actif: V, trimestreId: V, dateCreation: V
+});
+
+var FICHE_PRODUCTION = OBJET({
+    id: V, titre: V, description: V, type: V, numero: V, code: V, categorie: V, ponderation: V,
+    objectif: V, tache: V, detailTache: V, activiteApprentissage: V,
+    grilleId: V, echelleId: V, cartoucheId: V, regles: V, modeCalcul: V,
+    dateEcheance: V, coursId: V, ciblesRenseignees: V, verrouille: V, dansBibliotheque: V,
+    diagnostique: V, ordreBlocs: V, titresBlocs: V, champsPersonnalises: V
+});
+
+var FICHE_GRILLE = OBJET({
+    id: V, nom: V, description: V, criteres: V, type: V, baseSur: V, pratiquesCompatibles: V,
+    dateCreation: V, dateModification: V, dansBibliotheque: V, verrouille: V, estDemo: V
+});
+var FICHE_ECHELLE = OBJET({
+    id: V, nom: V, description: V, niveaux: V, config: V, seuilSuffisance: V, seuilMaitrise: V,
+    dateCreation: V, dateModification: V, dansBibliotheque: V, verrouille: V, estDemo: V
+});
+var FICHE_PRATIQUE = OBJET({
+    id: V, nom: V, description: V, type: V, auteur: AUTEUR, calcul_note: V, jetons: V, echelle: V,
+    configuration: V, dateCreation: V, dateModification: V, dansBibliotheque: V
+});
+var FICHE_CARTOUCHE = OBJET({
+    id: V, grilleId: V, nom: V, contexte: V, criteres: V, niveaux: V, commentaires: V,
+    pratiquesCompatibles: V, verrouille: V, dansBibliotheque: V
+});
+var FICHE_ENSEMBLE_CIBLES = OBJET({
+    id: V, coursId: V, nom: V, cibles: V, dateCreation: V, dateModification: V
+});
+
+/**
+ * Les clés du trimestre qui partent, par leur nom SANS le préfixe du trimestre.
+ * `prefixe: true` : une famille composée (`snapshots_<groupe-cours>`) ; le suffixe est un groupe-cours, remplacé.
+ */
+var CLES = [
+    { nom: 'groupeEtudiants', schema: LISTE(FICHE_ELEVE, true) },
+    { nom: 'groupesCours', schema: LISTE(FICHE_GROUPE_COURS) },
+    { nom: 'evaluationsSauvegardees', schema: LISTE(FICHE_EVALUATION, true) },
+    { nom: 'presences', schema: LISTE(FICHE_PRESENCE, true) },
+    { nom: 'interventions', schema: LISTE(FICHE_INTERVENTION) },
+    { nom: 'inscriptionsCibles', schema: LISTE(FICHE_INSCRIPTION, true) },
+    { nom: 'chronoEvaluations', schema: LISTE(OBJET({ etudiantDA: DA, productionId: V, productionNom: V, activite: V, dureeMs: V, date: V, groupeCoursId: GC }), true) },
+    { nom: 'indicesCP', schema: PAR_DA(V), restes: ['dateCalcul'] },
+    { nom: 'indicesPatternsRaI', schema: PAR_DA(V), restes: ['dateCalcul'] },
+    { nom: 'indicesAssiduite', schema: OBJET({ sommatif: PAR_DA(V), formatif: PAR_DA(V), dateCalcul: V }) },
+    { nom: 'portfoliosEleves', schema: PAR_DA(V) },
+    { nom: 'notesRapport', schema: PAR_DA(V) },
+    { nom: 'notesRetenues', schema: PAR_DA(OBJET({ note: V, calculeeAuMoment: V, date: V })) },
+    { nom: 'objectifsAssignes', schema: PAR_DA(V) },
+    { nom: 'jugementsDenotation', schema: { type: 'parPratique', de: PAR_DA(V) } },
+    { nom: 'jugementsDenotation_gc_', prefixe: true, schema: { type: 'parPratique', de: PAR_DA(V) } },
+    { nom: 'jugementsDenotation_c_', prefixe: true, suffixeTelQuel: true, schema: { type: 'parPratique', de: PAR_DA(V) } },
+    { nom: 'snapshots_', prefixe: true, schema: CAPTURES },
+    // Les annotations : une forme à elles (`_annotations`), le texte et les tampons seulement.
+    { nom: 'annotationsTravaux', special: 'annotations' },
+    // Le cours et la pratique : aucun élève.
+    { nom: 'productions', schema: LISTE(FICHE_PRODUCTION) },
+    { nom: 'modalitesEvaluation', schema: V },
+    { nom: 'ensemblesCibles', schema: LISTE(FICHE_ENSEMBLE_CIBLES) },
+    { nom: 'objectifs', schema: V },
+    { nom: 'grilleDepistage', schema: V },
+    { nom: 'noteDePassage', schema: V },
+    { nom: 'cadreCalendrier', schema: V },
+    { nom: 'journeesSansCours', schema: V },
+    { nom: 'dureePeriode', schema: V },
+    { nom: 'questionnaireBilan', schema: V },
+    { nom: 'resultatsBilan', schema: V },
+    { nom: 'parcoursBilan', schema: V },
+    { nom: 'autoreflexionBilan', schema: V }
+];
+
+/** Les clés qu'on sait nommer et qu'on laisse EXPRÈS (le rapport dit pourquoi) ; toute autre clé est « inconnue ». */
+var CLES_LAISSEES = {
+    fichiersTravaux: 'les fiches des copies portent des noms de fichiers ; les copies ne partent pas',
+    corbeilleFichiers: 'les copies ne partent pas',
+    confidentielEtudiants: 'les informations confidentielles ne partent pas',
+    resultatsUlterieurs: 'les résultats ultérieurs ne partent pas (#1074)',
+    elevesDesinscrits: 'la trace des élèves supprimés ne part pas',
+    etudiantsSuivis: 'forme d\'avant le rangement par groupe-cours',
+    snapshots: 'forme d\'avant le rangement par groupe-cours',
+    horaires: 'les horaires portent des locaux',
+    horaireHebdo: 'les horaires portent des locaux',
+    seancesHoraire: 'les horaires portent des locaux',
+    horaireSelectionne: 'les horaires portent des locaux',
+    calendrierComplet: 'se recalcule du cadre du calendrier',
+    seances: 'la planification des séances ne part pas dans cette version',
+    seancesCompletes: 'la planification des séances ne part pas dans cette version',
+    planification_mindmap: 'la planification ne part pas dans cette version',
+    planification_seances: 'la planification ne part pas dans cette version',
+    productionsPedagogiques: 'clé en extinction',
+    collectionsProjection: 'réglages d\'écran',
+    preferencesUtilisateur: 'réglages d\'écran',
+    preferencesRapport: 'réglages d\'écran',
+    ressourcesSupprimeesTrimestre: 'état du matériel de départ',
+    indicesEvaluation: 'clé sans écrivain',
+    evenementsPrevus: 'forme d\'avant la fusion des journées sans cours',
+    evenementsImprevus: 'forme d\'avant la fusion des journées sans cours',
+    // Les bibliothèques partent dans `bibliotheques`, pas dans le groupe (comme tout codex data).
+    grillesTemplates: null, echellesTemplates: null, pratiquesConfigurables: null, productionsTemplates: null,
+    // Globales d'une archive : elles servent à connaître les noms à remplacer, elles ne partent pas.
+    listeCours: 'clé globale : le nom de l\'enseignant·e',
+    cours: 'clé globale',
+    enseignants: 'clé globale : les collègues',
+    profilEnseignant: 'clé globale : le profil de l\'enseignant·e',
+    trimestres: 'clé globale',
+    infoCours: 'clé globale',
+    modalitesEvaluationGlobale: null,
+    dossiersService: 'les dossiers des services d\'aide ne partent pas (#1341)'
+};
+var PREFIXES_LAISSES = {
+    datesVerrouillees: 'état de la saisie des présences',
+    etudiantsSuivis_gc_: 'état d\'écran (les élèves épinglés au suivi du groupe)',
+    migration: 'témoin de migration',
+    jetonsEtudiants: 'stock sans lecteur (#1043)'
+};
+
+/* ===============================
+   LE HASARD
+   =============================== */
+
+/** Un entier au hasard dans [0, n[, sans biais (rejet). `source(n)` : un tirage injecté par un banc. */
+function _tirer(n, source) {
+    if (typeof source === 'function') return source(n);
+    var limite = Math.floor(0x100000000 / n) * n;
+    var t = new Uint32Array(1);
+    do { crypto.getRandomValues(t); } while (t[0] >= limite);
+    return t[0] % n;
+}
+
+function _melanger(liste, source) {
+    var copie = liste.slice();
+    for (var i = copie.length - 1; i > 0; i--) {
+        var j = _tirer(i + 1, source);
+        var t = copie[i]; copie[i] = copie[j]; copie[j] = t;
+    }
+    return copie;
+}
+
+// Des lettres seulement (ni I ni O) : un identifiant ne ressemble jamais à un DA.
+var ALPHABET_ID = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+function _identifiantAuHasard(prefixe, pris, source) {
+    for (;;) {
+        var id = prefixe;
+        for (var i = 0; i < 8; i++) id += ALPHABET_ID.charAt(_tirer(ALPHABET_ID.length, source));
+        if (!pris[id]) { pris[id] = true; return id; }
+    }
+}
+
+/* ===============================
+   LES TEXTES
+   =============================== */
+
+/** Minuscules sans accents, MÊME LONGUEUR que l'entrée (un indice du texte normalisé vaut pour le texte). */
+function _normaliser(texte) {
+    var sortie = '';
+    for (var i = 0; i < texte.length; i++) {
+        var c = texte.charAt(i);
+        var base = c.normalize('NFD').charAt(0).toLowerCase();
+        sortie += (base.length === 1) ? base : c;
+    }
+    return sortie;
+}
+
+var LETTRE_OU_CHIFFRE = /[\p{L}\p{N}_]/u;
+function _frontiere(texte, debut, fin) {
+    var avant = debut > 0 ? texte.charAt(debut - 1) : '';
+    var apres = fin < texte.length ? texte.charAt(fin) : '';
+    return !(avant && LETTRE_OU_CHIFFRE.test(avant)) && !(apres && LETTRE_OU_CHIFFRE.test(apres));
+}
+
+function _estMajuscule(c) {
+    return !!c && c !== c.toLowerCase();
+}
+
+var PARTICULES = { de: 1, du: 1, des: 1, la: 1, le: 1, les: 1, van: 1, von: 1, der: 1, den: 1, st: 1, ste: 1, et: 1, el: 1, al: 1, di: 1, da: 1 };
+
+/**
+ * Les mots à chercher pour une personne : le nom complet dans les deux ordres, le prénom, le nom, et
+ * chaque partie d'un nom composé (« Marie-Ève », « Tremblay Gagnon ») d'au moins trois lettres.
+ */
+function _termesDePersonne(prenom, nom) {
+    var termes = {};
+    var p = String(prenom || '').trim();
+    var n = String(nom || '').trim();
+    function ajouter(t) {
+        var norme = _normaliser(String(t || '').trim().replace(/\s+/g, ' '));
+        if (norme.length >= 2 && !PARTICULES[norme]) termes[norme] = true;
+    }
+    if (p && n) { ajouter(p + ' ' + n); ajouter(n + ' ' + p); ajouter(n + ', ' + p); }
+    ajouter(p); ajouter(n);
+    [p, n].forEach(function(entier) {
+        entier.split(/[\s\-'’]+/).forEach(function(partie) { if (partie.length >= 3) ajouter(partie); });
+    });
+    return Object.keys(termes);
+}
+
+var MOTIFS_MASQUES = [
+    { re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, masque: 'courriel' },
+    { re: /(?:https?:\/\/|www\.)[^\s<>"')\]]+/g, masque: 'lien' },
+    { re: /(?<![\p{L}\p{N}_-])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\p{L}\p{N}_-])/gu, masque: 'numero' },
+    { re: /(?<![\p{L}\p{N}_-])\d{7}(?![\p{L}\p{N}_-])/gu, masque: 'numero' }
+];
+// Un mot à majuscule après une salutation ou une civilité : peut-être quelqu'un que les listes ne connaissent pas.
+var SALUTATION = /(?:^|[^\p{L}])(?:Bonjour|Bonsoir|Salut|All[oô]|Cher|Chère|Bravo|Merci|Félicitations|Monsieur|Madame|M\.|Mme|Mlle)[ \u00A0]+(\p{Lu}[\p{L}'’-]+)/gu;
+
+/** Une trouvaille tient si elle ne chevauche aucune autre : la première posée gagne (DA, puis masques, puis noms). */
+function _poser(trouvailles, t) {
+    if (t.fin <= t.debut) return;
+    if (trouvailles.some(function(x) { return t.debut < x.fin && t.fin > x.debut; })) return;
+    trouvailles.push(t);
+}
+
+/** 1. Les DA connus, où qu'ils soient (un identifiant composé compris) : jamais collés à un autre chiffre ou une lettre. */
+function _chercherDA(texte, ctx, trouvailles) {
+    var s = ctx.secret;
+    if (!s.reDA) return;
+    s.reDA.lastIndex = 0;
+    var m;
+    while ((m = s.reDA.exec(texte)) !== null) {
+        var eleve = s.parDA[m[0]];
+        _poser(trouvailles, { debut: m.index, fin: m.index + m[0].length, type: 'da', remplace: eleve ? eleve.id : MASQUES.numero });
+    }
+}
+
+/** 2. Courriels, liens, téléphones, nombres isolés de sept chiffres. */
+function _chercherMasques(texte, trouvailles) {
+    MOTIFS_MASQUES.forEach(function(motif) {
+        motif.re.lastIndex = 0;
+        var m;
+        while ((m = motif.re.exec(texte)) !== null) {
+            _poser(trouvailles, { debut: m.index, fin: m.index + m[0].length, type: 'masque', masque: motif.masque, remplace: MASQUES[motif.masque] });
+        }
+    });
+}
+
+/** Les endroits où un terme (déjà normalisé) est écrit en mot entier dans le texte. */
+function _positionsDuTerme(texte, norme, terme) {
+    var positions = [];
+    var depuis = 0;
+    for (;;) {
+        var pos = norme.indexOf(terme, depuis);
+        if (pos === -1) return positions;
+        depuis = pos + 1;
+        if (_frontiere(texte, pos, pos + terme.length)) positions.push(pos);
+    }
+}
+
+/** 3. Les noms connus, les plus longs d'abord, sans tenir compte des accents ni de la casse. */
+function _chercherNoms(texte, ctx, daDeLaFiche, trouvailles) {
+    var termes = ctx.secret.termes;
+    var norme = null;
+    for (var i = 0; i < termes.length; i++) {
+        var terme = termes[i];
+        if (terme.norme.length > texte.length) continue;
+        if (norme === null) norme = _normaliser(texte);
+        _positionsDuTerme(texte, norme, terme.norme).forEach(function(pos) {
+            var majuscule = _estMajuscule(texte.charAt(pos));
+            // Un nom court écrit en minuscules (« roy », « marc ») : un mot, pas une personne.
+            if (!majuscule && terme.norme.length < 4) return;
+            _poser(trouvailles, {
+                debut: pos, fin: pos + terme.norme.length, type: 'nom', terme: terme.norme, casse: majuscule ? 'maj' : 'min',
+                remplace: _remplacementDuTerme(terme, ctx, daDeLaFiche)
+            });
+        });
+    }
+}
+
+/** 4. Un mot à majuscule après une salutation, que rien n'a reconnu. */
+function _chercherSalutations(texte, trouvailles) {
+    SALUTATION.lastIndex = 0;
+    var m;
+    while ((m = SALUTATION.exec(texte)) !== null) {
+        var debut = m.index + m[0].length - m[1].length;
+        _poser(trouvailles, { debut: debut, fin: debut + m[1].length, type: 'inconnu', casse: 'maj', remplace: null });
+    }
+}
+
+function _memeNomQuiSeSuit(a, b, entre) {
+    return a.type === 'nom' && b.type === 'nom' && a.casse === 'maj' && b.casse === 'maj' &&
+        a.remplace === b.remplace && /^[\s\-,'’]*$/.test(entre);
+}
+
+/** Deux parties d'un même nom qui se suivent (« Rose Latulipe » pour « Rose Latulipe-Gagnon ») : un seul remplacement. */
+function _fusionnerLesParties(texte, trouvailles) {
+    for (var j = trouvailles.length - 1; j > 0; j--) {
+        var a = trouvailles[j - 1];
+        var b = trouvailles[j];
+        if (!_memeNomQuiSeSuit(a, b, texte.substring(a.fin, b.debut))) continue;
+        a.fin = b.fin;
+        a.termes = (a.termes || [a.terme]).concat(b.termes || [b.terme]);
+        trouvailles.splice(j, 1);
+    }
+}
+
+/**
+ * Examine un texte. Rend null s'il n'y a rien à y faire ; sinon ses morceaux : des bouts de texte gardés tels
+ * quels (chaînes) et des TROUVAILLES { original, remplace, type, terme, casse }.
+ */
+function _examinerTexte(texte, ctx, daDeLaFiche) {
+    var trouvailles = [];
+    _chercherDA(texte, ctx, trouvailles);
+    _chercherMasques(texte, trouvailles);
+    _chercherNoms(texte, ctx, daDeLaFiche, trouvailles);
+    _chercherSalutations(texte, trouvailles);
+    if (trouvailles.length === 0) return null;
+    trouvailles.sort(function(a, b) { return a.debut - b.debut; });
+    _fusionnerLesParties(texte, trouvailles);
+
+    var morceaux = [];
+    var curseur = 0;
+    trouvailles.forEach(function(t) {
+        if (t.debut > curseur) morceaux.push(texte.substring(curseur, t.debut));
+        t.original = texte.substring(t.debut, t.fin);
+        morceaux.push(t);
+        curseur = t.fin;
+    });
+    if (curseur < texte.length) morceaux.push(texte.substring(curseur));
+    return morceaux;
+}
+
+function _remplacementDuTerme(terme, ctx, daDeLaFiche) {
+    if (terme.type === 'enseignant') return ctx.pseudonyme;
+    if (terme.type === 'collegue') return MASQUES.collegue;
+    if (terme.type === 'etablissement') return MASQUES.etablissement;
+    // Un prénom porté par deux élèves : celui de la fiche s'il en est, sinon on ne choisit pas.
+    var das = terme.das;
+    var da = (daDeLaFiche && das.indexOf(daDeLaFiche) !== -1) ? daDeLaFiche : (das.length === 1 ? das[0] : null);
+    return da ? ctx.secret.parDA[da].surnom : MASQUES.eleve;
+}
+
+/** Le choix par défaut d'une trouvaille : 'remplace', ou 'original' (un mot laissé tel quel, à relire). */
+function _choixParDefaut(t) {
+    if (t.type === 'da' || t.type === 'masque') return 'remplace';
+    if (t.type === 'inconnu') return 'original';
+    return t.casse === 'maj' ? 'remplace' : 'original';
+}
+
+function _rendreTexte(morceaux) {
+    return morceaux.map(function(m) {
+        if (typeof m === 'string') return m;
+        var choix = m.choix || _choixParDefaut(m);
+        if (choix === 'original') return m.original;
+        if (choix === 'masque' || m.remplace === null || m.remplace === undefined) return MASQUES.retire;
+        return m.remplace;
+    }).join('');
+}
+
+/* ===============================
+   LE NETTOYAGE D'UNE VALEUR
+   =============================== */
+
+/** Nettoie une chaîne et l'inscrit au registre des textes si elle porte une trouvaille de nom. */
+function _nettoyerChaine(texte, ctx, lieu, parent, cleParent) {
+    var morceaux = _examinerTexte(texte, ctx, lieu.da);
+    if (!morceaux) return texte;
+    var aRelire = false;
+    morceaux.forEach(function(m) {
+        if (typeof m === 'string') return;
+        if (m.type === 'da') ctx.rapport.comptes.dasRemplaces++;
+        else if (m.type === 'masque') ctx.rapport.comptes.masques[m.masque]++;
+        else aRelire = true;
+    });
+    if (aRelire) ctx.textes.push({ parent: parent, cle: cleParent, morceaux: morceaux, chemin: lieu.chemin, dossier: lieu.dossier, original: texte });
+    return _rendreTexte(morceaux);
+}
+
+/** Une clé d'objet : seul le DA y est cherché (une clé n'est pas un texte libre). */
+function _nettoyerCle(cleObjet, ctx) {
+    var s = ctx.secret;
+    if (s.parDA[cleObjet]) { ctx.rapport.comptes.dasRemplaces++; return s.parDA[cleObjet].id; }
+    if (!s.reDA) return cleObjet;
+    s.reDA.lastIndex = 0;
+    return cleObjet.replace(s.reDA, function(da) {
+        ctx.rapport.comptes.dasRemplaces++;
+        return s.parDA[da] ? s.parDA[da].id : MASQUES.numero;
+    });
+}
+
+/** Une valeur permise, de forme libre : chaque chaîne est examinée, chaque clé d'objet aussi. */
+function _nettoyerValeur(valeur, ctx, lieu, parent, cleParent) {
+    if (valeur === null || valeur === undefined) return valeur;
+    if (typeof valeur === 'string') return _nettoyerChaine(valeur, ctx, lieu, parent, cleParent);
+    if (typeof valeur === 'boolean') return valeur;
+    if (typeof valeur === 'number') {
+        // Un DA rangé comme un nombre (une liste d'élèves dans une valeur de forme libre).
+        var eleve = ctx.secret.parDA[String(valeur)];
+        if (eleve) { ctx.rapport.comptes.dasRemplaces++; return eleve.id; }
+        return ctx.secret.das.indexOf(String(valeur)) !== -1 ? MASQUES.numero : valeur;
+    }
+    if (Array.isArray(valeur)) {
+        var liste = [];
+        valeur.forEach(function(v, i) { liste[i] = _nettoyerValeur(v, ctx, lieu, liste, i); });
+        return liste;
+    }
+    if (typeof valeur === 'object') {
+        var objet = {};
+        Object.keys(valeur).forEach(function(k) {
+            var cleNette = _nettoyerCle(k, ctx);
+            objet[cleNette] = _nettoyerValeur(valeur[k], ctx, lieu, objet, cleNette);
+        });
+        return objet;
+    }
+    return undefined;   // une fonction, un symbole : rien qui se sérialise
+}
+
+var ECARTE = {};   // la marque d'une fiche qui ne part pas (DA inconnu)
+
+function _rang(ctx, da) {
+    var e = ctx.secret.parDA[String(da)];
+    return e ? e.rang : Number.MAX_SAFE_INTEGER;
+}
+
+/** Le DA de la fiche : `undefined` si son schéma n'en prévoit pas, '' si la fiche devrait en porter un et n'en porte pas. */
+function _daDeLaFiche(fiche, champs) {
+    var nom = Object.keys(champs).filter(function(k) { return champs[k] === DA; })[0];
+    if (!nom) return undefined;
+    if (fiche[nom] === undefined || fiche[nom] === null) return '';
+    return String(fiche[nom]).trim();
+}
+
+/** Les fiches d'une liste par élève, rangées dans l'ordre tiré. Tri stable : l'ordre d'origine tient entre les fiches d'un·e même élève. */
+function _rangerParEleve(fiches, schemaFiche, ctx) {
+    if (schemaFiche.type !== 'objet') return fiches;
+    var champDA = Object.keys(schemaFiche.champs).filter(function(k) { return schemaFiche.champs[k] === DA; })[0];
+    if (!champDA) return fiches;
+    var s = ctx.secret;
+    var rangDeLId = {};
+    Object.keys(s.parDA).forEach(function(da) { rangDeLId[s.parDA[da].id] = s.parDA[da].rang; });
+    return fiches.map(function(f, i) { return { f: f, i: i }; })
+        .sort(function(a, b) { return (rangDeLId[a.f[champDA]] - rangDeLId[b.f[champDA]]) || (a.i - b.i); })
+        .map(function(x) { return x.f; });
+}
+
+function _estUnObjet(valeur) {
+    return !!valeur && typeof valeur === 'object' && !Array.isArray(valeur);
+}
+
+/** Un traitement par type de nœud : (schema, valeur, ctx, lieu, parent, cleParent) → la valeur qui part, ou ECARTE. */
+var TRAITEMENTS = {
+    valeur: function(schema, valeur, ctx, lieu, parent, cleParent) {
+        return _nettoyerValeur(valeur, ctx, lieu, parent, cleParent);
+    },
+    da: function(schema, valeur, ctx) {
+        var brut = (valeur === null || valeur === undefined) ? '' : valeur;
+        var e = ctx.secret.parDA[String(brut).trim()];
+        return e ? e.id : ECARTE;
+    },
+    das: function(schema, valeur, ctx) {
+        if (!Array.isArray(valeur)) return [];
+        return valeur.map(function(da) { return ctx.secret.parDA[String(da).trim()]; })
+            .filter(Boolean)
+            .sort(function(a, b) { return a.rang - b.rang; })
+            .map(function(e) { return e.id; });
+    },
+    parDA: function(schema, valeur, ctx, lieu) {
+        var s = ctx.secret;
+        var sortie = {};
+        if (!_estUnObjet(valeur)) return sortie;
+        var restes = schema.restes || [];
+        Object.keys(valeur)
+            .filter(function(da) {
+                if (s.parDA[da.trim()]) return true;
+                if (restes.indexOf(da) === -1) ctx.rapport.comptes.fichesSansEleve++;
+                return false;
+            })
+            .sort(function(a, b) { return _rang(ctx, a.trim()) - _rang(ctx, b.trim()); })
+            .forEach(function(da) {
+                var e = s.parDA[da.trim()];
+                var ici = { chemin: lieu.chemin, dossier: lieu.dossier, da: da.trim() };
+                var v = _appliquer(schema.de, valeur[da], ctx, ici, sortie, e.id);
+                if (v !== ECARTE) sortie[e.id] = v;
+            });
+        return sortie;
+    },
+    parPratique: function(schema, valeur, ctx, lieu) {
+        var parPratique = {};
+        if (!_estUnObjet(valeur)) return parPratique;
+        Object.keys(valeur).forEach(function(pratiqueId) {
+            var cleNette = _nettoyerCle(pratiqueId, ctx);
+            parPratique[cleNette] = _appliquer(schema.de, valeur[pratiqueId], ctx, lieu, parPratique, cleNette);
+        });
+        return parPratique;
+    },
+    surnom: function(schema, valeur, ctx, lieu) {
+        var eleve = lieu.da ? ctx.secret.parDA[lieu.da] : null;
+        if (!eleve) return MASQUES.eleve;
+        if (schema.part === 'animal') return eleve.animal;
+        return schema.part === 'qualite' ? eleve.qualite : eleve.surnom;
+    },
+    groupe: function(schema, valeur, ctx) { return _lettreDuGroupe(ctx, valeur); },
+    gc: function(schema, valeur, ctx) { return _idNeutreDuGroupeCours(ctx, valeur); },
+    auteur: function(schema, valeur, ctx) { return ctx.pseudonyme; },
+    liste: function(schema, valeur, ctx, lieu) {
+        if (!Array.isArray(valeur)) return [];
+        var fiches = [];
+        valeur.forEach(function(fiche) {
+            var v = _appliquer(schema.de, fiche, ctx, lieu, fiches, fiches.length);
+            if (v === ECARTE) { ctx.rapport.comptes.fichesSansEleve++; return; }
+            if (v !== undefined) fiches.push(v);
+        });
+        return schema.parEleve ? _rangerParEleve(fiches, schema.de, ctx) : fiches;
+    },
+    objet: function(schema, valeur, ctx, lieu) {
+        if (!_estUnObjet(valeur)) return undefined;
+        var da = _daDeLaFiche(valeur, schema.champs);
+        var ici = lieu;
+        if (da !== undefined) {
+            if (!ctx.secret.parDA[da]) return ECARTE;
+            ici = { chemin: lieu.chemin, dossier: lieu.dossier, da: da };
+        }
+        var fiche = {};
+        Object.keys(valeur).forEach(function(champ) {
+            var regle = schema.champs[champ];
+            if (!regle) { _noterChampEcarte(ctx, lieu.chemin + '.' + champ); return; }
+            var v = _appliquer(regle, valeur[champ], ctx, { chemin: ici.chemin + '.' + champ, dossier: ici.dossier, da: ici.da }, fiche, champ);
+            if (v !== ECARTE && v !== undefined) fiche[champ] = v;
+        });
+        _poserLesSurnoms(schema, fiche, ctx, ici);
+        return fiche;
+    }
+};
+
+/** Un champ calculé (le surnom) part même si la fiche d'origine ne le portait pas. */
+function _poserLesSurnoms(schema, fiche, ctx, ici) {
+    if (!ici.da) return;
+    Object.keys(schema.champs).forEach(function(champ) {
+        if (schema.champs[champ].type !== 'surnom' || fiche[champ] !== undefined) return;
+        fiche[champ] = TRAITEMENTS.surnom(schema.champs[champ], null, ctx, ici);
+    });
+}
+
+function _appliquer(schema, valeur, ctx, lieu, parent, cleParent) {
+    var traitement = TRAITEMENTS[schema.type];
+    if (!traitement) throw new Error('Schéma inconnu : ' + schema.type);
+    return traitement(schema, valeur, ctx, lieu, parent, cleParent);
+}
+
+function _noterChampEcarte(ctx, chemin) {
+    ctx.rapport._champs[chemin] = (ctx.rapport._champs[chemin] || 0) + 1;
+}
+
+function _normaliserGroupe(g) {
+    return String(g === null || g === undefined ? '' : g).trim().replace(/^0+(?=\d)/, '');
+}
+
+function _lettreDuGroupe(ctx, numero) {
+    var n = _normaliserGroupe(numero);
+    if (n === '') return '';
+    var lettres = ctx.secret.lettres;
+    if (!lettres[n]) {
+        // Un groupe que les lectures ne nommaient pas (une fiche d'élève orpheline) : la lettre suivante.
+        lettres[n] = _lettreDeRang(Object.keys(lettres).length);
+    }
+    return lettres[n];
+}
+
+function _lettreDeRang(i) {
+    var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    return i < 26 ? alphabet.charAt(i) : alphabet.charAt(Math.floor(i / 26) - 1) + alphabet.charAt(i % 26);
+}
+
+function _idNeutreDuGroupeCours(ctx, id) {
+    if (id === null || id === undefined || id === '') return id;
+    var gcs = ctx.secret.groupesCours;
+    var k = String(id);
+    if (!gcs[k]) gcs[k] = 'GC-' + (Object.keys(gcs).length + 1);
+    return gcs[k];
+}
+
+/* ===============================
+   LES ANNOTATIONS
+   ===============================
+   Seuls partent : le texte tapé sur la copie (texte libre) et les tampons posés (leur identifiant).
+   Le tracé à la main, les formes, les positions et l'identifiant du fichier ne partent pas.
+*/
+function _annotations(valeur, ctx, lieu) {
+    if (!Array.isArray(valeur)) return [];
+    var s = ctx.secret;
+    var sortie = [];
+    valeur.forEach(function(a) {
+        if (!a || typeof a !== 'object') return;
+        var e = s.parDA[String(a.etudiantDA || '').trim()];
+        if (!e) { ctx.rapport.comptes.fichesSansEleve++; return; }
+        var ici = { chemin: lieu.chemin, dossier: lieu.dossier, da: String(a.etudiantDA).trim() };
+        var fiche = { etudiantDA: e.id, pages: {} };
+        fiche.productionId = _nettoyerValeur(a.productionId || '', ctx, ici, fiche, 'productionId');
+        if (a.dateCreation) fiche.dateCreation = _nettoyerValeur(a.dateCreation, ctx, ici, fiche, 'dateCreation');
+        if (a.dateModification) fiche.dateModification = _nettoyerValeur(a.dateModification, ctx, ici, fiche, 'dateModification');
+        var pages = (a.pages && typeof a.pages === 'object') ? a.pages : {};
+        Object.keys(pages).forEach(function(p) {
+            var page = pages[p] || {};
+            var textes = [];
+            (Array.isArray(page.textAnnotations) ? page.textAnnotations : []).forEach(function(t) {
+                if (t && typeof t.text === 'string' && t.text !== '') {
+                    textes.push(_nettoyerChaine(t.text, ctx, { chemin: ici.chemin + '.textes', dossier: ici.dossier, da: ici.da }, textes, textes.length));
+                }
+            });
+            var tampons = [];
+            (Array.isArray(page.stickers) ? page.stickers : []).forEach(function(k) {
+                if (!k || typeof k !== 'object') return;
+                var tampon = {};
+                if (k.autocollantId !== undefined) tampon.autocollantId = _nettoyerValeur(k.autocollantId, ctx, ici, tampon, 'autocollantId');
+                if (typeof k.texteTampon === 'string') tampon.texteTampon = _nettoyerChaine(k.texteTampon, ctx, ici, tampon, 'texteTampon');
+                if (k.jetonType !== undefined) tampon.jetonType = _nettoyerValeur(k.jetonType, ctx, ici, tampon, 'jetonType');
+                if (Object.keys(tampon).length > 0) tampons.push(tampon);
+            });
+            if (textes.length > 0 || tampons.length > 0) {
+                fiche.pages[String(parseInt(p, 10) || 0)] = { textes: textes, tampons: tampons };
+            }
+        });
+        sortie.push({ fiche: fiche, rang: e.rang });
+    });
+    return sortie.sort(function(a, b) { return a.rang - b.rang; }).map(function(x) { return x.fiche; });
+}
+
+/* ===============================
+   LES RÈGLES DE L'EXPORT RECHERCHE (format 1.7)
+   =============================== */
+
+function _regles(options) {
+    var r = (options && options.regles) || {};
+    var nonRecevable = r.evaluationNonRecevable || window.evaluationNonRecevable;
+    var diag = r.estDiagnostique || (window.ProductionDiagnostique && window.ProductionDiagnostique.estDiagnostique);
+    if (typeof nonRecevable !== 'function' || typeof diag !== 'function') {
+        throw new Error('Règles de l\'export absentes (evaluationNonRecevable, ProductionDiagnostique)');
+    }
+    return { evaluationNonRecevable: nonRecevable, estDiagnostique: diag };
+}
+
+/**
+ * Avant le nettoyage : une production non recevable part avec son statut et SANS ses niveaux (comme à l'export
+ * recherche, #1249) ; chaque évaluation dit si elle est diagnostique (#1074 : true, false, ou null si la production
+ * n'existe plus). Rend des copies ; rien n'est écrit dans la lecture.
+ */
+function _preparerEvaluations(evaluations, productions, regles) {
+    if (!Array.isArray(evaluations)) return evaluations;
+    return evaluations.map(function(ev) {
+        if (!ev || typeof ev !== 'object') return ev;
+        var copie = Object.assign({}, ev);
+        var production = (Array.isArray(productions) ? productions : []).filter(function(p) { return p && p.id === ev.productionId; })[0];
+        copie.diagnostique = production ? !!regles.estDiagnostique(production) : null;
+        if (regles.evaluationNonRecevable(ev)) {
+            copie.non_recevable = ev.statutIntegrite;
+            copie.criteres = [];
+            copie.noteFinale = null;
+            copie.niveauFinal = null;
+            delete copie.donneesAlgorithmiques;
+        } else {
+            copie.non_recevable = null;
+        }
+        return copie;
+    });
+}
+FICHE_EVALUATION.champs.diagnostique = V;
+FICHE_EVALUATION.champs.non_recevable = V;
+
+/* ===============================
+   LA CONSTRUCTION
+   =============================== */
+
+function _regleDeLaCle(nomCourt) {
+    for (var i = 0; i < CLES.length; i++) {
+        var c = CLES[i];
+        if (c.prefixe ? nomCourt.indexOf(c.nom) === 0 : nomCourt === c.nom) return c;
+    }
+    return null;
+}
+
+function _motifLaisse(nomCourt) {
+    if (Object.prototype.hasOwnProperty.call(CLES_LAISSEES, nomCourt)) return CLES_LAISSEES[nomCourt] || '';
+    if (/_backup_v\d+$/.test(nomCourt)) return 'sauvegarde figée d\'une migration';
+    if (nomCourt.indexOf('cartouches_') === 0) return '';
+    var p = Object.keys(PREFIXES_LAISSES).filter(function(x) { return nomCourt.indexOf(x) === 0; })[0];
+    return p ? PREFIXES_LAISSES[p] : undefined;
+}
+
+function _echapper(t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+/** Tout ce que l'appel doit savoir pour remplacer, et qui ne sort jamais : les DA, les noms, le lien vers les surnoms. */
+function _preparerSecret(lectures, options, source) {
+    var secret = { parDA: {}, termes: [], reDA: null, lettres: {}, groupesCours: {} };
+    var eleves = [];
+    var vus = {};
+    var groupes = {};
+    lectures.forEach(function(l) {
+        var t = (l.meta && l.meta.trimestre) || '';
+        var liste = (l.donnees || {})[t + '_groupeEtudiants'];
+        (Array.isArray(liste) ? liste : []).forEach(function(e) {
+            if (!e || e.da === undefined || e.da === null) return;
+            var da = String(e.da).trim();
+            if (da === '' || vus[da]) return;
+            vus[da] = true;
+            eleves.push({ da: da, prenom: e.prenom || '', nom: e.nom || '' });
+        });
+        if (l.meta && l.meta.groupe !== undefined && l.meta.groupe !== null) groupes[_normaliserGroupe(l.meta.groupe)] = true;
+    });
+
+    // Les noms à remplacer : élèves, enseignant·e, collègues, établissement (lus dans les globales des lectures et les options).
+    var termes = {};
+    function inscrire(norme, type, da) {
+        if (!termes[norme]) termes[norme] = { norme: norme, type: type, das: [] };
+        if (type === 'enseignant' && termes[norme].type === 'collegue') termes[norme].type = 'enseignant';
+        // Une personne du personnel qui porte le prénom d'un·e élève : le remplacement de l'élève prime (un surnom).
+        if (type === 'eleve') { termes[norme].type = 'eleve'; if (termes[norme].das.indexOf(da) === -1) termes[norme].das.push(da); }
+    }
+    eleves.forEach(function(e) { _termesDePersonne(e.prenom, e.nom).forEach(function(t) { inscrire(t, 'eleve', e.da); }); });
+    var personnes = (options.personnes || []).slice();
+    lectures.forEach(function(l) {
+        var d = l.donnees || {};
+        var profil = d.profilEnseignant;
+        if (profil && typeof profil === 'object') {
+            personnes.push({ prenom: profil.prenom, nom: profil.nom, role: 'enseignant' });
+            if (profil.institution) personnes.push({ etablissement: profil.institution });
+        }
+        (Array.isArray(d.enseignants) ? d.enseignants : []).forEach(function(c) {
+            if (c && typeof c === 'object') personnes.push({ prenom: c.prenom, nom: c.nom, role: 'collegue' });
+        });
+        (Array.isArray(d.listeCours) ? d.listeCours : []).forEach(function(c) {
+            if (c && typeof c.enseignant === 'string' && c.enseignant.trim()) personnes.push({ nom: c.enseignant, role: 'enseignant' });
+        });
+    });
+    var termesEnseignant = [];
+    personnes.forEach(function(p) {
+        if (!p) return;
+        if (p.etablissement) {
+            var ne = _normaliser(String(p.etablissement).trim().replace(/\s+/g, ' '));
+            if (ne.length >= 4) inscrire(ne, 'etablissement');
+            return;
+        }
+        var type = p.role === 'enseignant' ? 'enseignant' : 'collegue';
+        _termesDePersonne(p.prenom, p.nom).forEach(function(t) {
+            inscrire(t, type);
+            if (type === 'enseignant') termesEnseignant.push(t);
+        });
+    });
+
+    // Identifiants, surnoms et ordre : tirés au hasard. Un surnom ne porte jamais un mot qui est aussi un nom connu.
+    var animaux = ANIMAUX.filter(function(a) { return !termes[_normaliser(a)]; });
+    var qualites = QUALITES.filter(function(q) { return !termes[_normaliser(q)]; });
+    if (eleves.length > animaux.length * qualites.length) throw new Error('Trop d\'élèves pour les surnoms disponibles');
+    var idsPris = {};
+    var surnomsPris = {};
+    _melanger(eleves, source).forEach(function(e, rang) {
+        var animal, qualite;
+        do {
+            animal = animaux[_tirer(animaux.length, source)];
+            qualite = qualites[_tirer(qualites.length, source)];
+        } while (surnomsPris[animal + ' ' + qualite]);
+        surnomsPris[animal + ' ' + qualite] = true;
+        secret.parDA[e.da] = {
+            id: _identifiantAuHasard('E-', idsPris, source), rang: rang,
+            animal: animal, qualite: qualite, surnom: animal + ' ' + qualite
+        };
+    });
+
+    // Les DA à chercher partout : ceux des élèves, et ceux des élèves supprimés (masqués, sans identifiant).
+    var das = Object.keys(secret.parDA);
+    lectures.forEach(function(l) {
+        var t = (l.meta && l.meta.trimestre) || '';
+        var retires = (l.donnees || {})[t + '_elevesDesinscrits'];
+        (Array.isArray(retires) ? retires : []).forEach(function(r) {
+            var da = r && r.da !== undefined && r.da !== null ? String(r.da).trim() : '';
+            if (da !== '' && das.indexOf(da) === -1) das.push(da);
+        });
+    });
+    (options.dasAMasquer || []).forEach(function(da) { if (das.indexOf(String(da)) === -1) das.push(String(da)); });
+    das.sort(function(a, b) { return b.length - a.length; });
+    if (das.length > 0) {
+        secret.reDA = new RegExp('(?<![\\p{L}\\p{N}])(?:' + das.map(_echapper).join('|') + ')(?![\\p{L}\\p{N}])', 'gu');
+    }
+    secret.das = das;
+    secret.termes = Object.keys(termes).map(function(k) { return termes[k]; })
+        .sort(function(a, b) { return b.norme.length - a.norme.length; });
+    secret.termesEnseignant = termesEnseignant;
+
+    // Les lettres des groupes, tirées au hasard.
+    _melanger(Object.keys(groupes), source).forEach(function(n, i) { secret.lettres[n] = _lettreDeRang(i); });
+    return secret;
+}
+
+function _validerPseudonyme(pseudonyme, secret) {
+    var p = String(pseudonyme || '').trim();
+    if (p.length < 2) throw new Error('Pseudonyme manquant');
+    var norme = _normaliser(p);
+    var trahi = secret.termes.filter(function(t) {
+        if (t.norme.length < 3) return false;
+        var pos = norme.indexOf(t.norme);
+        return pos !== -1 && _frontiere(norme, pos, pos + t.norme.length);
+    })[0];
+    if (trahi) {
+        var e = new Error('Le pseudonyme porte un nom connu');
+        e.code = 'pseudonyme-identifiant';
+        throw e;
+    }
+    return p;
+}
+
+/** Une clé d'une lecture : elle part nettoyée si la liste blanche la nomme ; sinon elle est dite au rapport. */
+function _traiterCle(cleComplete, donnees, g, ctx) {
+    var valeur = donnees[cleComplete];
+    if (valeur === null || valeur === undefined) return;
+    var nomCourt = cleComplete.indexOf(g.prefixe) === 0 ? cleComplete.substring(g.prefixe.length) : null;
+    var regle = nomCourt !== null ? _regleDeLaCle(nomCourt) : null;
+    if (!regle) { _direCleEcartee(nomCourt !== null ? nomCourt : cleComplete, g.clesEcartees); return; }
+    var lieu = { chemin: regle.nom + (regle.prefixe ? '…' : ''), dossier: g.dossier, da: null };
+    var cleSortie = (regle.prefixe && !regle.suffixeTelQuel)
+        ? g.prefixe + regle.nom + _idNeutreDuGroupeCours(ctx, nomCourt.substring(regle.nom.length))
+        : _nettoyerCle(cleComplete, ctx);
+    var nette = _nettoyerSelonLaRegle(regle, valeur, g, ctx, lieu, cleSortie);
+    if (nette === ECARTE || nette === undefined) return;
+    g.groupe[cleSortie] = nette;
+    g.clesParties[regle.nom] = true;
+}
+
+function _direCleEcartee(nom, clesEcartees) {
+    var motif = _motifLaisse(nom);
+    if (motif === '') return;   // rangée ailleurs dans le fichier (les bibliothèques)
+    clesEcartees[nom] = (motif === undefined) ? 'clé inconnue de la liste blanche' : motif;
+}
+
+function _nettoyerSelonLaRegle(regle, valeur, g, ctx, lieu, cleSortie) {
+    if (regle.special === 'annotations') return _annotations(valeur, ctx, lieu);
+    var source = (regle.nom === 'evaluationsSauvegardees') ? _preparerEvaluations(valeur, g.productions, g.regles) : valeur;
+    return _appliquer(regle.schema, source, ctx, lieu, g.groupe, cleSortie);
+}
+
+/**
+ * Construit le codex data anonymisé, SANS son sceau.
+ * @param {Array<{meta, donnees, dossier}>} lectures - une par groupe-cours (la forme que lit `js/codex-data.js`)
+ * @param {Object} options
+ * @param {string} options.pseudonyme - le pseudonyme que l'enseignant·e s'est choisi (obligatoire)
+ * @param {Array} [options.personnes] - d'autres noms à remplacer : { prenom, nom, role: 'enseignant'|'collegue' } ou { etablissement }
+ * @param {Array<string>} [options.dasAMasquer] - d'autres DA à masquer (élèves supprimés d'un autre trimestre…)
+ * @param {Object} [options.resultats] - { [dossier]: { [da]: résultat } } : les résultats finals, calculés par l'appelant
+ * @param {string} [options.description]
+ * @param {Object} [options.regles] - pour un banc : { evaluationNonRecevable, estDiagnostique }
+ * @param {Function} [options.hasard] - pour un banc : (n) → entier dans [0, n[
+ * @returns {{document: Object, rapport: Object}} la session (elle porte aussi, en mémoire seulement, ce qui sert à relire et à sceller)
+ */
+function construire(lectures, options) {
+    options = options || {};
+    if (!Array.isArray(lectures) || lectures.length === 0) throw new Error('Aucune lecture à anonymiser');
+    var regles = _regles(options);
+    var source = options.hasard;
+    var secret = _preparerSecret(lectures, options, source);
+    var rapport = {
+        clesParties: [], clesEcartees: [], champsEcartes: [], passages: [], _champs: {},
+        comptes: {
+            eleves: Object.keys(secret.parDA).length, groupes: lectures.length, dasRemplaces: 0, fichesSansEleve: 0,
+            masques: { courriel: 0, lien: 0, numero: 0 }
+        }
+    };
+    var ctx = {
+        secret: secret, rapport: rapport, textes: [],
+        pseudonyme: _validerPseudonyme(options.pseudonyme, secret)
+    };
+
+    var groupes = {};
+    var archivesMeta = [];
+    var clesEcartees = {};
+    var clesParties = {};
+    // L'ordre des groupes dans le fichier suit leur lettre, pas l'ordre des lectures.
+    var ordonnees = lectures.map(function(l) {
+        if (!l || !l.meta || !l.meta.trimestre) throw new Error('Lecture invalide (meta ou trimestre manquant)');
+        return { l: l, lettre: _lettreDuGroupe(ctx, l.meta.groupe) || '?' };
+    }).sort(function(a, b) { return a.lettre < b.lettre ? -1 : (a.lettre > b.lettre ? 1 : 0); });
+
+    ordonnees.forEach(function(o, rangLecture) {
+        var l = o.l;
+        var trimestre = l.meta.trimestre;
+        var prefixe = trimestre + '_';
+        var dossier = trimestre + '-' + String(l.meta.cours || 'cours').replace(/[^\p{L}\p{N}-]+/gu, '-') + '-gr' + (o.lettre === '?' ? (rangLecture + 1) : o.lettre);
+        if (groupes[dossier]) throw new Error('Groupe en double : ' + dossier);
+        var donnees = l.donnees || {};
+        var groupe = {};
+        var productions = donnees[prefixe + 'productions'];
+
+        Object.keys(donnees).sort().forEach(function(cleComplete) {
+            _traiterCle(cleComplete, donnees, { prefixe: prefixe, dossier: dossier, groupe: groupe, productions: productions, regles: regles, clesEcartees: clesEcartees, clesParties: clesParties }, ctx);
+        });
+
+        // Les résultats finals du groupe, calculés par l'appelant (le geste de clôture) : par élève, rangés dans l'ordre tiré.
+        var resultats = options.resultats && options.resultats[l.dossier];
+        if (resultats && typeof resultats === 'object') {
+            groupe[prefixe + 'resultatsFinaux'] = _appliquer(PAR_DA(V), resultats, ctx, { chemin: 'resultatsFinaux', dossier: dossier, da: null }, groupe, prefixe + 'resultatsFinaux');
+            clesParties.resultatsFinaux = true;
+        }
+
+        // Les métadonnées en DERNIER, comme dans tout codex data. Ni uuid, ni date d'archive : rien qui relie à une archive nominative.
+        groupes[dossier] = Object.assign(groupe, {
+            uuid: null, trimestre: trimestre, cours: l.meta.cours || null, groupe: o.lettre === '?' ? null : o.lettre, date_archive: null
+        });
+        archivesMeta.push({ uuid: null, dossier: dossier, date_archive: null });
+    });
+
+    var bibliotheques = _bibliotheques(lectures, ctx);
+    var jour = new Date().toISOString().split('T')[0];
+
+    rapport.clesParties = Object.keys(clesParties).sort();
+    rapport.clesEcartees = Object.keys(clesEcartees).sort().map(function(k) { return { cle: k, motif: clesEcartees[k] }; });
+    rapport.champsEcartes = Object.keys(rapport._champs).sort().map(function(k) { return { champ: k, fois: rapport._champs[k] }; });
+    delete rapport._champs;
+
+    var document = {
+        format: FORMAT,
+        version: VERSION_SCHEMA,
+        metadata: {
+            auteur: ctx.pseudonyme,
+            // Le jour seulement : l'heure exacte de l'extraction rapprocherait le fichier d'une archive faite au même moment.
+            date_extraction: jour,
+            archives: archivesMeta,
+            anonymise: true,
+            anonymisation: {
+                version: VERSION_ANONYMISATION,
+                methode: 'Liste blanche de champs. Identifiant et surnom de chaque élève tirés au hasard, sans lien avec le DA ni le nom ; aucune table de correspondance. Noms connus remplacés dans les textes, puis relecture des passages douteux par l\'enseignant·e avant de sceller.',
+                limites: [
+                    'Les textes libres ont été relus par une personne : un nom que les listes ne connaissaient pas peut y rester.',
+                    'Dans un petit groupe, une combinaison rare (services adaptés, mesure d\'aide, absences, statut) peut désigner quelqu\'un pour qui connaît le groupe.',
+                    'Les dates et les heures des évaluations sont celles d\'origine.'
+                ],
+                ne_part_pas: [
+                    'nom, prénom et DA des élèves', 'programme d\'études', 'date d\'arrivée', 'informations confidentielles',
+                    'copies, fiches des copies et tracé à la main des annotations', 'résultats ultérieurs',
+                    'dossiers des services d\'aide', 'horaires et locaux', 'planification des séances',
+                    'nom, courriel et établissement de l\'enseignant·e'
+                ],
+                // Un nom de clé peut être composé d'un DA : il est nettoyé comme une clé.
+                cles_ecartees: rapport.clesEcartees.map(function(c) { return _nettoyerCle(c.cle, ctx); }),
+                champs_ecartes: rapport.champsEcartes.map(function(c) { return _nettoyerCle(c.champ, ctx); }),
+                regles_export_recherche: 'Une production non recevable (non_recevable : « plagiat » ou « ia ») part sans ses niveaux : criteres vide, noteFinale et niveauFinal à null. diagnostique : true, false, ou null quand la production n\'existe plus.'
+            },
+            application_version: (typeof window.VERSION_MAJEURE === 'string') ? window.VERSION_MAJEURE : 'inconnue',
+            description: ''
+        },
+        groupes: groupes,
+        bibliotheques: bibliotheques
+    };
+
+    document.metadata.description = _nettoyerChaine(
+        String(options.description || ('Codex data anonymisé, ' + archivesMeta.length + ' groupe' + (archivesMeta.length > 1 ? 's' : '') + '.')),
+        ctx, { chemin: 'description', dossier: null, da: null }, document.metadata, 'description');
+
+    var session = { document: document, rapport: rapport };
+    // Hors du document et hors de toute sérialisation : ce qui sert à relire et à contrôler, puis s'oublie.
+    Object.defineProperty(session, '_secret', { value: { secret: secret, textes: ctx.textes, pseudonyme: ctx.pseudonyme }, enumerable: false });
+    _dresserPassages(session);
+    return session;
+}
+
+/** Les bibliothèques : grilles, échelles, pratiques, cartouches, lues dans la lecture la plus récente (comme `js/codex-data.js`). */
+function _bibliotheques(lectures, ctx) {
+    var biblio = { grilles: [], echelles: [], productions: [], pratiques: [], cartouches: {} };
+    var l = lectures[lectures.length - 1];
+    var d = l.donnees || {};
+    var prefixe = l.meta.trimestre + '_';
+    function lire(nom) { return Array.isArray(d[prefixe + nom]) ? d[prefixe + nom] : (Array.isArray(d[nom]) ? d[nom] : []); }
+    function lieu(nom) { return { chemin: 'bibliotheques.' + nom, dossier: null, da: null }; }
+    biblio.grilles = _appliquer(LISTE(FICHE_GRILLE), lire('grillesTemplates'), ctx, lieu('grilles'), biblio, 'grilles');
+    biblio.echelles = _appliquer(LISTE(FICHE_ECHELLE), lire('echellesTemplates'), ctx, lieu('echelles'), biblio, 'echelles');
+    biblio.pratiques = _appliquer(LISTE(FICHE_PRATIQUE), lire('pratiquesConfigurables'), ctx, lieu('pratiques'), biblio, 'pratiques');
+    Object.keys(d).sort().forEach(function(k) {
+        var nom = k.indexOf(prefixe) === 0 ? k.substring(prefixe.length) : k;
+        if (nom.indexOf('cartouches_') !== 0 || !Array.isArray(d[k])) return;
+        var grilleId = _nettoyerCle(nom.substring('cartouches_'.length), ctx);
+        biblio.cartouches[grilleId] = _appliquer(LISTE(FICHE_CARTOUCHE), d[k], ctx, lieu('cartouches'), biblio.cartouches, grilleId);
+    });
+    return biblio;
+}
+
+/* ===============================
+   LA RELECTURE
+   =============================== */
+
+var MOTIFS = {
+    minuscule: 'minuscule',       // un nom connu écrit en minuscules : laissé, peut-être un mot courant
+    motCourant: 'mot-courant',    // un nom connu remplacé, qui est aussi écrit en minuscules ailleurs : peut-être pas une personne
+    inconnu: 'nom-possible'       // un mot à majuscule après une salutation, que les listes ne connaissent pas
+};
+
+/**
+ * Dresse `rapport.passages` : ce que l'enseignant·e relit. Les textes déjà nettoyés tiennent dans le document par
+ * (parent, clé) ; une liste triée après coup a pu déplacer une fiche, jamais le texte dans sa fiche.
+ */
+function _dresserPassages(session) {
+    var textes = session._secret.textes;
+    var enMinuscules = {};
+    textes.forEach(function(t) {
+        t.morceaux.forEach(function(m) { if (typeof m !== 'string' && m.type === 'nom' && m.casse === 'min') enMinuscules[m.terme] = true; });
+    });
+    var estCourant = function(m) { return (m.termes || [m.terme]).some(function(terme) { return enMinuscules[terme]; }); };
+    var passages = [];
+    textes.forEach(function(t, iTexte) {
+        t.morceaux.forEach(function(m, iMorceau) {
+            if (typeof m === 'string' || (m.type !== 'nom' && m.type !== 'inconnu')) return;
+            var motif = m.type === 'inconnu' ? MOTIFS.inconnu
+                : (m.casse === 'min' ? MOTIFS.minuscule : (estCourant(m) ? MOTIFS.motCourant : null));
+            if (!motif) return;
+            var avant = t.morceaux.slice(0, iMorceau).map(function(x) { return typeof x === 'string' ? x : x.original; }).join('');
+            var apres = t.morceaux.slice(iMorceau + 1).map(function(x) { return typeof x === 'string' ? x : x.original; }).join('');
+            m.passage = 'p' + (passages.length + 1);
+            passages.push({
+                id: m.passage, motif: motif, mot: m.original, chemin: t.chemin, dossier: t.dossier,
+                avant: avant.length > 80 ? '…' + avant.substring(avant.length - 80) : avant,
+                apres: apres.length > 80 ? apres.substring(0, 80) + '…' : apres,
+                propose: m.remplace === undefined ? null : m.remplace,
+                choix: _choixParDefaut(m),
+                _texte: iTexte
+            });
+        });
+    });
+    session.rapport.passages = passages;
+}
+
+/**
+ * Applique les choix de la relecture : { [idDuPassage]: 'original' | 'remplace' | 'masque' }.
+ * 'original' : le mot d'origine reste ; 'remplace' : le remplacement proposé (ou « [retiré] » s'il n'y en a pas) ;
+ * 'masque' : « [retiré] ». Les textes concernés sont refaits dans le document.
+ */
+function appliquerRelecture(session, choix) {
+    if (!session || !session._secret) throw new Error('Session inconnue');
+    choix = choix || {};
+    var parId = {};
+    session.rapport.passages.forEach(function(p) { parId[p.id] = p; });
+    Object.keys(choix).forEach(function(id) {
+        if (!parId[id]) throw new Error('Passage inconnu : ' + id);
+        if (['original', 'remplace', 'masque'].indexOf(choix[id]) === -1) throw new Error('Choix inconnu : ' + choix[id]);
+        parId[id].choix = choix[id];
+    });
+    session._secret.textes.forEach(function(t) {
+        var touche = false;
+        t.morceaux.forEach(function(m) {
+            if (typeof m !== 'string' && m.passage) { m.choix = parId[m.passage].choix; touche = true; }
+        });
+        if (touche) _ecrireTexte(t);
+    });
+    return session;
+}
+
+function _ecrireTexte(t) {
+    if (!t.parent) return;
+    // Dans une liste que le tri par élève n'a pas touchée (une liste de textes), l'indice tient ; ailleurs la clé est un champ.
+    t.parent[t.cle] = _rendreTexte(t.morceaux);
+}
+
+/* ===============================
+   LE CONTRÔLE ET LE SCEAU
+   =============================== */
+
+function _parcourirChaines(valeur, visite) {
+    if (typeof valeur === 'string') { visite(valeur); return; }
+    if (typeof valeur === 'number') { if (Number.isInteger(valeur)) visite(String(valeur)); return; }
+    if (Array.isArray(valeur)) { valeur.forEach(function(v) { _parcourirChaines(v, visite); }); return; }
+    if (valeur && typeof valeur === 'object') {
+        Object.keys(valeur).forEach(function(k) { visite(k); _parcourirChaines(valeur[k], visite); });
+    }
+}
+
+/**
+ * Relit TOUT le document tel qu'il sortirait. Rend ce qui ne devrait pas y être :
+ *   das  : les DA connus encore présents (toujours une faute) ;
+ *   noms : les noms connus écrits avec une majuscule que la relecture n'a pas expressément laissés.
+ */
+function controler(session) {
+    if (!session || !session._secret) throw new Error('Session inconnue');
+    var s = session._secret.secret;
+    var ctx = { secret: s, pseudonyme: session._secret.pseudonyme };
+    var das = {};
+    var noms = {};
+    // Ce que la relecture a laissé exprès, mot par mot.
+    var laisses = {};
+    session._secret.textes.forEach(function(t) {
+        t.morceaux.forEach(function(m) {
+            if (typeof m === 'string' || m.type !== 'nom' || m.casse !== 'maj') return;
+            if ((m.choix || _choixParDefaut(m)) !== 'original') return;
+            (m.termes || [m.terme]).forEach(function(terme) { laisses[terme] = (laisses[terme] || 0) + 1; });
+        });
+    });
+    // Les phrases fixes du module (la méthode, les limites) ne sont pas des données : elles ne sont pas relues.
+    var doc = session.document;
+    var aRelire = {
+        format: doc.format, groupes: doc.groupes, bibliotheques: doc.bibliotheques,
+        metadata: Object.assign({}, doc.metadata, {
+            anonymisation: { cles_ecartees: doc.metadata.anonymisation.cles_ecartees, champs_ecartes: doc.metadata.anonymisation.champs_ecartes }
+        })
+    };
+    _parcourirChaines(aRelire, function(chaine) {
+        var morceaux = _examinerTexte(chaine, ctx, null);
+        if (!morceaux) return;
+        morceaux.forEach(function(m) {
+            if (typeof m === 'string') return;
+            if (m.type === 'da') das[m.original] = (das[m.original] || 0) + 1;
+            if (m.type === 'nom' && m.casse === 'maj') (m.termes || [m.terme]).forEach(function(terme) { noms[terme] = (noms[terme] || 0) + 1; });
+        });
+    });
+    var nomsEnTrop = [];
+    Object.keys(noms).forEach(function(terme) {
+        var reste = noms[terme] - (laisses[terme] || 0);
+        if (reste > 0) nomsEnTrop.push({ terme: terme, fois: reste });
+    });
+    return { das: Object.keys(das).length, noms: nomsEnTrop };
+}
+
+async function _sha256(texte) {
+    var hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
+    return Array.prototype.map.call(new Uint8Array(hash), function(b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
+}
+
+/**
+ * Scelle : contrôle, puis pose l'empreinte comme pour tout codex data (`CodexData.verifierIntegrite` la relit).
+ * Refuse (erreur `code: 'fuite'`) s'il reste un DA connu ou un nom connu non relu. Rend le document scellé.
+ */
+async function sceller(session) {
+    var bilan = controler(session);
+    if (bilan.das > 0 || bilan.noms.length > 0) {
+        var e = new Error('Le fichier porte encore ' + (bilan.das > 0 ? 'un DA' : 'un nom') + ' : il n\'est pas scellé.');
+        e.code = 'fuite';
+        e.bilan = bilan;
+        throw e;
+    }
+    var doc = session.document;
+    delete doc.integrite;
+    doc.metadata.anonymisation.passages_relus = session.rapport.passages.length;
+    var json = JSON.stringify(doc, null, 2);
+    doc.integrite = {
+        contenu_sha256: await _sha256(json),
+        algorithme: 'SHA-256',
+        date_calcul: doc.metadata.date_extraction,
+        note: 'Hash calculé sur la sérialisation JSON (indent 2) du document avant ajout de ce champ.'
+    };
+    return doc;
+}
+
+window.CodexDataAnonyme = {
+    VERSION_ANONYMISATION: VERSION_ANONYMISATION,
+    MASQUES: MASQUES,
+    MOTIFS: MOTIFS,
+    construire: construire,
+    appliquerRelecture: appliquerRelecture,
+    controler: controler,
+    sceller: sceller,
+    // Pour les bancs et pour le rapport : la liste blanche telle qu'elle est.
+    clesPermises: function() { return CLES.map(function(c) { return c.nom; }); },
+    surnomsPossibles: function() { return { animaux: ANIMAUX.slice(), qualites: QUALITES.slice() }; }
+};
+
+})();

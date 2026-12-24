@@ -188,7 +188,7 @@ trimestres/
 **Vocation** : format léger pour la recherche et l'analyse longitudinale.
 
 Le codex data est un extrait de les archives, sans blobs, destiné au Labo.
-Il peut combiner plusieurs trimestres et se charger au Labo. **L'anonymisation est prévue, non codée** (#989) : `js/codex-data.js` écrit toujours `metadata.anonymise: false`, et aucune fonction ne remplace les noms ni ne retire les DA (mesuré le 29 sept. et le 11 oct. 2026). Un codex data porte donc des noms d'élèves : il ne se partage pas.
+Il peut combiner plusieurs trimestres et se charger au Labo. **Deux fabriques, deux promesses** : `js/codex-data.js` extrait un codex data **nominatif** (`metadata.anonymise: false`, noms et DA présents : il ne se partage pas) ; `js/codex-data-anonyme.js` (1.293, lot C) en construit un **anonymisé** (`metadata.anonymise: true`), décrit plus bas. Aucun écran n'appelle encore la seconde : le geste de clôture (lot D) la branche.
 
 | Propriété         | Valeur                                      |
 |-------------------|---------------------------------------------|
@@ -197,10 +197,10 @@ Il peut combiner plusieurs trimestres et se charger au Labo. **L'anonymisation e
 | Format            | `.codex-data.json` (JSON compressible)      |
 | Taille attendue   | 5–30 Mo                                     |
 | Fréquence         | En fin de trimestre, ou sur demande         |
-| Destination       | Labo (lecture seule) ; voûte : une fois l'anonymisation codée |
+| Destination       | Labo (lecture seule) ; voûte : la version anonymisée seulement |
 
 **Verbes** : *extraire* (archives → codex data), *charger* (codex data → Labo),
-*anonymiser* (prévu, non codé — #989).
+*anonymiser* (`js/codex-data-anonyme.js`, 1.293).
 
 **Structure du fichier** :
 
@@ -248,16 +248,41 @@ refléter la granularité réelle. Chaque entrée correspond à une archive
 de les archives (un groupe-cours d'un trimestre), identifié par son UUID.
 ```
 
-**Anonymisation — prévue, non codée (#989)**. Ce que la conception en attend :
-- Remplacement des noms/prénoms par des identifiants (Étudiant-001, etc.)
-- Retrait des DA (numéros d'admission)
-- Conservation des indices, résultats, présences (données de recherche)
-- L'anonymisation est irréversible — elle se fait sur la copie, jamais
-  sur les archives
+**Anonymisation (1.293, lot C)** — `js/codex-data-anonyme.js`, moteur pur,
+sans écran ni stockage : `construire(lectures, options)` rend une session,
+`appliquerRelecture` y porte les choix de l'enseignant·e sur les passages
+douteux, `sceller` rend le fichier.
 
-**État au 11 oct. 2026** :
+- **Liste blanche, pas liste noire.** Une clé part seulement si elle est
+  nommée ; un champ part seulement s'il est nommé dans le schéma de sa clé.
+  Tout le reste est écarté et compté au rapport (`clesEcartees`,
+  `champsEcartes`), avec son motif.
+- **Identifiants tirés au hasard, sans table.** Chaque élève reçoit `E-` suivi
+  de huit lettres et un surnom, tirés par `crypto.getRandomValues`. Ni
+  hachage du DA, ni rang dans la liste. La correspondance vit le temps de la
+  session (propriété non énumérable) et n'est écrite nulle part : le fichier
+  ne se relie plus à la classe, ni à un autre fichier du même trimestre.
+- **Le DA est remplacé partout** : valeur, clé d'objet, identifiant composé,
+  nombre, texte libre. L'ordre des élèves est mélangé.
+- **Texte libre** : noms d'élèves, de l'enseignant·e (remplacé par le
+  pseudonyme choisi), des collègues et de l'établissement remplacés mot
+  entier, sans égard aux accents ; courriels, liens et téléphones masqués.
+  Un passage douteux (prénom qui est aussi un mot courant, nom en
+  minuscules) va à la relecture au lieu d'être tranché par la machine.
+- **Ce qui ne part pas** : fichiers de travaux, contenu des annotations hors
+  texte et tampons, notes confidentielles, programme d'études, date
+  d'arrivée, horaires, planification, dossiers des services d'aide.
+- **Garde finale** : `sceller` refuse le fichier s'il y reste un DA ou un nom
+  que l'enseignant·e n'a pas laissé exprès.
+- **Limite assumée et écrite dans le fichier** (`metadata.limites`) : un
+  texte peut encore désigner quelqu'un sans le nommer ; les dates et heures
+  des évaluations restent. Anonymisé ne veut pas dire sans risque.
+- L'anonymisation se fait sur la copie, jamais sur les données du trimestre.
+
+**État au 23 déc. 2026** :
 - *Extraire* et *charger* sont codés (`js/codex-data.js`, `js/labo-codex-data.js`).
-- *Anonymiser* ne l'est pas (#989, ci-dessus).
+- *Anonymiser* est codé comme moteur (`js/codex-data-anonyme.js`) ; son écran
+  arrive avec le geste de clôture (lot D).
 
 ---
 
@@ -481,3 +506,4 @@ spécifiques ci-dessus.
 | 2026-04-26 | Ajout granularité par groupe-cours, UUID par archive, convention de nommage `{trimestre}-{cours}-gr{groupe}`. Codex data : clé `groupes` remplace `trimestres`. |
 | 2026-04-26 | Clarification de la double fonction de les Archives (dépôt + fonds consultable). Ajout des verbes *réimporter* et *ouvrir une archive* au tableau de référence. Nouveau sous-flux « Voie de retour » liant ces verbes aux items #254 (mécanisme) et #251 (codex data). |
 | 2026-10-04 | Vocabulaire de l'état gelé (#1002, lot A5) : *clore* et *rouvrir* un trimestre, distincts d'*archiver* un groupe-cours. |
+| 2026-12-23 | Codex data anonymisé (1.293, lot C) : `js/codex-data-anonyme.js`, règles et limites. |
