@@ -151,16 +151,12 @@ function accordTermeProduction(motCle, nombre = 1, majuscule = false) {
  * reproduire ici est délibéré : deux écrans qui situent la même note ne doivent
  * pas rendre deux niveaux différents.
  *
- * AUCUNE PLAGE NE CONTIENT LA VALEUR : rend `null`. PAS de repli « niveau le
- * plus proche ». Décision du pas 1, et son motif : `calculerNote` a un tel repli
- * (par distance au milieu de la plage), mais il fabrique une réponse que
- * l'échelle ne donne pas. C'est un fallback arbitraire, et le projet en interdit
- * — le même argument qu'a retenu #526 pour refuser de déduire `valeurCalcul` du
- * milieu d'une plage (`echelles.js`, `refusChampNiveau`). Ici, `null` veut dire
- * « cette échelle ne répond pas pour cette valeur », et c'est à l'appelant de le
- * DIRE, jamais de le masquer. `calculerNote` garde son repli : la notation est
- * hors du périmètre du lot 3, et le changer serait une régression écrite en
- * passant.
+ * AUCUN PLANCHER N'EST ATTEINT : rend `null`. PAS de repli « niveau le plus proche » : il fabriquerait une réponse
+ * que l'échelle ne donne pas, et le projet interdit ce genre de repli (le même argument qu'a retenu #526 pour refuser
+ * de déduire `valeurCalcul` du milieu d'une plage, `echelles.js`, `refusChampNiveau`). Ici, `null` veut dire « cette
+ * échelle ne répond pas pour cette valeur », et c'est à l'appelant de le DIRE, jamais de le masquer.
+ * (Jusqu'au 24 déc. 2026, `null` couvrait aussi une valeur tombée ENTRE deux plages ; la lecture par le plancher,
+ * plus bas, n'a plus ce cas.)
  *
  * ⮕ CINQ SITES DU DÉPÔT répètent cette mise en plage à la main —
  * `evaluation-calcul.js:130, 263, 439, 638` et
@@ -169,8 +165,16 @@ function accordTermeProduction(motCle, nombre = 1, majuscule = false) {
  *
  * Verrouillé par `tests/unit/sentinelle-542-situer-pourcentage-dans-echelle.test.js`.
  *
- * ⚠ Compare le pourcentage BRUT ; `niveauDuPourcentage` (evaluation-calcul.js) l'arrondit d'abord à l'entier :
- * aux bornes, les deux divergent (39,5 % : PS ici, I là-bas). Noté, non aligné (#1152, 27 oct. 2026).
+ * ⮕ LA RÈGLE DE `niveauDuPourcentage` (evaluation-calcul.js), depuis le 24 déc. 2026 (décision de Grégoire, 23 déc.,
+ * 20 h 26 et 20 h 28) : le pourcentage est lu AU DIXIÈME, comme la note s'affiche (#1076), et le niveau atteint est le
+ * plus haut dont le PLANCHER (`min`) est atteint. Le `max` ne ferme plus rien : 74,6 % sur « 60-74 / 75-89 » est au
+ * niveau du bas (avant : aucun niveau), et une moyenne de 110 % est au plus haut niveau, sans règle à part. L'écart
+ * noté le 27 oct. (#1152 ; 39,5 % : « PS » ici, « I » là-bas) est fermé : les deux fonctions rendent le même niveau.
+ * ⚠ Deux lectures restent propres à ce lecteur, comme avant : un niveau n'entre que s'il porte SES DEUX bornes
+ * (`_borneNumeriqueOuNull`), et SOUS LE PLUS BAS PLANCHER (une échelle qui commence à 40, devant 12 %) rien n'est
+ * atteint : `null`, là où `niveauDuPourcentage`, qui doit nommer un niveau à imprimer, rend le plus bas.
+ * ▣ Deux niveaux au même plancher : le premier, dans l'ordre de l'échelle, dont la plage contient le pourcentage ;
+ * sinon la plage qui monte le plus haut.
  *
  * @param {number} pourcentage - Pourcentage sur 0-100 (et non un score 0-1)
  * @param {Object} echelle - Échelle de l'évaluation, avec son tableau `niveaux`
@@ -188,13 +192,15 @@ function situerPourcentageDansEchelle(pourcentage, echelle) {
         const max = _borneNumeriqueOuNull(n && n.max);
         if (min !== null && max !== null) aSeuils.push({ niveau: n, bornes: { min: min, max: max } });
     });
-    const trouve = aSeuils.find(function(x) { return pourcentage >= x.bornes.min && pourcentage <= x.bornes.max; });
-    if (trouve) return trouve.niveau;
-
-    // Lot « niveau sans seuils » (décision de Grégoire, 9 nov. 2026, 23 h) : au-dessus du plus haut seuil, le plus haut
-    // niveau — la même règle que la répartition du Suivi, écrite une seule fois (echelles.js). Avant : `null`, et un
-    // critère à 110 % n'avait aucun niveau au profil. Sous une plage ou dans un trou : toujours `null`.
-    return window.niveauAuDessusDuPlusHautSeuil(aSeuils, pourcentage);
+    // Même expression que `arrondirNoteAuDixieme` (note-pourcentage.js) : le millionième retire le bruit flottant.
+    const auDixieme = Math.round(Math.round(pourcentage * 10 * 1e6) / 1e6) / 10;
+    const atteints = aSeuils.filter(function(x) { return auDixieme >= x.bornes.min; });
+    if (atteints.length === 0) return null;
+    const plancher = Math.max.apply(null, atteints.map(function(x) { return x.bornes.min; }));
+    const auPlancher = atteints.filter(function(x) { return x.bornes.min === plancher; });
+    const contient = auPlancher.find(function(x) { return auDixieme <= x.bornes.max; });
+    if (contient) return contient.niveau;
+    return auPlancher.reduce(function(haut, x) { return x.bornes.max > haut.bornes.max ? x : haut; }).niveau;
 }
 
 /**

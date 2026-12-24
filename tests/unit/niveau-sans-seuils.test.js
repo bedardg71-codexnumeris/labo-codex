@@ -110,18 +110,19 @@ describe('niveau sans seuils · A — le niveau atteint du profil et des interve
         expect([89, 95, 100].map(p => situer(p, [{ code: 'H', min: 60, max: 89 }, { code: 'B', min: 0, max: 59 }]))).toEqual(['H', 'H', 'H']);
     });
 
-    it('A.c ce qui ne change pas : dans une plage, le niveau de la plage ; dans un trou ou sous toute plage, aucun ; jamais le niveau sans seuils', () => {
-        expect([0, 39.99, 40, 84.99, 85, 100].map(p => situer(p, NIVEAUX))).toEqual(['PS', 'PS', 'I', 'M', 'E', 'E']);
-        expect(situer(55, [{ code: 'B', min: 0, max: 50 }, { code: 'H', min: 60, max: 100 }])).toBeNull();
+    it('A.c dans une plage, le niveau de la plage ; sous tout plancher, aucun ; jamais le niveau sans seuils — ↻ 24 déc. 2026 : lu au dixième, et dans un trou le niveau du bas (avant : aucun)', () => {
+        expect([0, 39.94, 39.95, 40, 84.94, 84.95, 85, 100].map(p => situer(p, NIVEAUX))).toEqual(['PS', 'PS', 'I', 'I', 'M', 'E', 'E', 'E']);
+        expect(situer(55, [{ code: 'B', min: 0, max: 50 }, { code: 'H', min: 60, max: 100 }])).toBe('B');
+        expect(situer(30, [{ code: 'B', min: 40, max: 59 }, { code: 'H', min: 60, max: 100 }])).toBeNull();
         expect(situer(-5, NIVEAUX)).toBeNull();
         expect(situer(110, [NIVEAUX[5]])).toBeNull();
         for (let p = 0; p <= 200; p += 2.5) expect(situer(p, NIVEAUX)).not.toBe('X');
     });
 
-    it('A.d la règle est écrite UNE fois : les deux lecteurs l\'appellent, aucun ne la recopie', () => {
+    it('A.d la règle « au-dessus du plus haut seuil » est écrite UNE fois, pour la répartition — ↻ 24 déc. 2026 : le profil ne l\'appelle plus, le plus haut plancher atteint range déjà 110 au plus haut niveau (A.a, A.b)', () => {
         expect(sourceEchelles.split('niveauAuDessusDuPlusHautSeuil(aSeuils, pourcentage)').length - 1).toBe(1);
         const helpers = lire('js/profil-etudiant-helpers.js');
-        expect(tranche(helpers, 'function situerPourcentageDansEchelle(', '\n}\n')).toContain('window.niveauAuDessusDuPlusHautSeuil(aSeuils, pourcentage)');
+        expect(tranche(helpers, 'function situerPourcentageDansEchelle(', '\n}\n')).not.toContain('niveauAuDessusDuPlusHautSeuil');
         expect((sourceEchelles + helpers).split('.bornes.max === plafond').length - 1).toBe(1);
     });
 });

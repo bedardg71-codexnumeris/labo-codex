@@ -619,29 +619,35 @@ function parametresDuCritere(critereId, repli) {
  * `niveauSelectionne`, ouvrait la clé de cartouche `a1_--` et s'imprimait sur le PDF
  * de l'élève ; le critère analytique n'avait aucun niveau.
  *
- * LA RÈGLE (décision de Grégoire, 17 sept. 2026, 13 h 42) : le pourcentage est
- * ARRONDI À L'ENTIER avant la recherche (74,5 → 75 → niveau supérieur ; 74,4 → 74).
- * Des bornes entières (« 60-74 / 75-89 ») ou en « ,99 » (« 65-74,99 / 75-84,99 »)
- * n'ont alors plus aucun trou. Écartés par lui : imposer des bornes contiguës dans
- * l'éditeur d'échelle ; descendre au niveau inférieur à égalité de distance.
+ * LA RÈGLE (décision de Grégoire, 23 déc. 2026, 20 h 26 et 20 h 28 : « gardons le dixième », puis « oui, ok ») :
+ * LE NIVEAU SE CHERCHE SUR LA NOTE AU DIXIÈME, celle que l'écran affiche (#1076), et c'est le plus haut niveau dont le
+ * PLANCHER (`min`) est atteint. 59,6 → « I » sur une échelle qui fait commencer « D » à 60 ; 59,95 s'affiche 60,0 et
+ * donne « D ». Le niveau et la note disent donc la même chose à chaque borne.
+ * ⮕ ELLE REMPLACE l'arrondi à l'entier du 17 sept. 2026 (74,5 → 75 → niveau supérieur), qui affichait « D » devant
+ * une note de 59,5 à 59,9, un échec au dixième.
+ * ⮕ AUCUN TROU PAR CONSTRUCTION : seul le plancher est lu, le `max` ne ferme plus rien. Des bornes entières
+ * (« 60-74 / 75-89 »), en « ,99 » ou espacées (« 60-70 / 75-89 » devant 72 : le niveau du bas, dont le plancher est
+ * atteint) se lisent de la même façon. Le repli « niveau le plus proche par le milieu de plage » est retiré avec
+ * l'arrondi : il n'a plus de cas.
  *
  * ⚠ L'arrondi sert à CHERCHER LE NIVEAU, jamais à noter : la note garde son
  * pourcentage exact partout (`noteCalculeeCourante`, `donneesAlgorithmiques`).
  *
- * ⚠ Le premier arrondi, au millionième, retire le bruit de la virgule flottante : une
- * moyenne pondérée qui VAUT 74,5 peut sortir 74,49999999999999 du calcul, et
- * tomberait d'un niveau pour une raison que personne ne peut lire à l'écran.
+ * ⚠ Même expression que `arrondirNoteAuDixieme` (note-pourcentage.js), recopiée ici parce que les deux fichiers se
+ * chargent séparément, à l'écran comme dans les bancs (comme `arrondirIndiceSurCent`, portfolio.js) ; leur parité
+ * est tenue par `sentinelle-niveau-au-dixieme.test.js`. Le passage au millionième retire le bruit de la virgule
+ * flottante : une moyenne pondérée qui VAUT 75 peut sortir 74,99999999999999 du calcul.
  *
- * ▣ TROU RÉSIDUEL (échelle aux bornes espacées, « 60-70 / 75-89 » devant 72) : le
- * niveau le plus proche, par la distance au MILIEU de plage — la règle que la note
- * globale appliquait déjà, reprise telle quelle et étendue aux deux autres chemins
- * (décision de Cowork, consigne du 19 sept., en ligne avec #701). À égalité, le
- * premier niveau dans l'ordre de l'échelle, comme avant.
+ * ▣ DEUX NIVEAUX AU MÊME PLANCHER (« 0 » de 0 à 0 et « I » de 0 à 59,99) : le premier, dans l'ordre de l'échelle,
+ * dont la plage contient la note (0 → « 0 », 12 → « I »), comme avant ; si aucune ne la contient, la plage qui monte
+ * le plus haut.
+ * ▣ UN NIVEAU SANS AUCUN SEUIL (ajouté en vue simple, ni `min` ni `max`) n'a pas de plancher : il ne reçoit rien.
+ * `Number(null)` vaut 0 : sans cette garde, il se lirait « plancher 0 » et prendrait toute note sous le premier seuil.
+ * ▣ SOUS LE PLUS BAS PLANCHER (une échelle qui commence à 40, devant 12) : le niveau le plus bas, avec un
+ * avertissement en console. Jamais « -- » ni rien (#702).
  *
- * ⚠ ARRONDI QUI DIFFÈRE DE `situerPourcentageDansEchelle` (profil-etudiant-helpers.js), qui compare le
- * pourcentage BRUT : 39,5 % donne « I » ici (arrondi à 40), « PS » là-bas (39,5 ≤ 39,99). Vrai à chaque borne
- * d'échelle, et depuis avant PS ; sans conséquence observée — noté, non aligné (verdict de la seconde retouche du
- * lot 2b de l'Aide, 27 oct. 2026, #1152).
+ * ⮕ `situerPourcentageDansEchelle` (profil-etudiant-helpers.js) applique la même règle depuis le 24 déc. 2026 :
+ * l'écart noté le 27 oct. (#1152 ; 39,5 % : « I » ici, « PS » là-bas) est fermé.
  *
  * @param {number} pourcentage - 0-100, non arrondi
  * @param {Array}  niveaux     - les niveaux de l'échelle (code, min, max)
@@ -656,24 +662,26 @@ function niveauDuPourcentage(pourcentage, niveaux, options) {
     const p = Number(pourcentage);
     if (isNaN(p) || !Array.isArray(niveaux)) return undefined;
     const sansZero = !!(options && options.sansNiveauZero);
+    const vide = v => v === null || v === undefined || String(v).trim() === '';
     const candidats = niveaux.filter(n => n
         && !(sansZero && (n.code === '0' || n.code === 0))
+        && !(vide(n.min) && vide(n.max))
         && !isNaN(Number(n.min)) && !isNaN(Number(n.max)));
     if (candidats.length === 0) return undefined;
 
-    const entier = Math.round(Math.round(p * 1e6) / 1e6);
-    const exact = candidats.find(n => entier >= Number(n.min) && entier <= Number(n.max));
-    if (exact) return exact.code;
-
-    let plusProche = candidats[0];
-    let distMin = Infinity;
-    candidats.forEach(n => {
-        const dist = Math.abs(entier - (Number(n.min) + Number(n.max)) / 2);
-        if (dist < distMin) { distMin = dist; plusProche = n; }
-    });
-    console.warn('[niveauDuPourcentage] ' + entier + ' % ne tombe dans aucune plage : niveau le plus proche, '
-        + plusProche.code + ' [' + plusProche.min + '-' + plusProche.max + ']');
-    return plusProche.code;
+    const note = Math.round(Math.round(p * 10 * 1e6) / 1e6) / 10;
+    const atteints = candidats.filter(n => note >= Number(n.min));
+    if (atteints.length === 0) {
+        const plusBas = candidats.reduce((bas, n) => (Number(n.min) < Number(bas.min) ? n : bas));
+        console.warn('[niveauDuPourcentage] ' + note + ' % est sous le plus bas plancher : niveau le plus bas, '
+            + plusBas.code + ' [' + plusBas.min + '-' + plusBas.max + ']');
+        return plusBas.code;
+    }
+    const plancher = Math.max(...atteints.map(n => Number(n.min)));
+    const auPlancher = atteints.filter(n => Number(n.min) === plancher);
+    const contient = auPlancher.find(n => note <= Number(n.max));
+    if (contient) return contient.code;
+    return auPlancher.reduce((haut, n) => (Number(n.max) > Number(haut.max) ? n : haut)).code;
 }
 
 function _calculerScoreAlgoCategories(codesSousCriteres, sousCriteres, ponderation, mots, facteur, critereId) {
@@ -1729,8 +1737,8 @@ function _pourcentageDesPoints(critere, points) {
  * (`_valeurCritereEnCours`, `porteeDepuisEvaluation`).
  * Rend `undefined` sans points ou sans pondération.
  * ⮕ #701 (19 sept. 2026) : la recherche passe par la règle unique `niveauDuPourcentage` —
- * pourcentage arrondi à l'entier, et niveau le plus proche sur une échelle aux bornes
- * espacées. Avant, un pourcentage tombé dans un trou laissait le critère sans niveau,
+ * la note au dixième, et le plus haut niveau dont le plancher est atteint (24 déc. 2026).
+ * Avant #701, un pourcentage tombé dans un trou laissait le critère sans niveau,
  * donc sans cartouche ; la note, elle, n'a jamais dépendu de ce niveau.
  */
 function niveauDeduitDesPoints(critere, points, niveaux) {
@@ -1958,8 +1966,8 @@ function calculerNote() {
             }
         }
 
-        // #701 — le niveau global par la règle unique : pourcentage arrondi à l'entier,
-        // puis niveau le plus proche s'il reste un trou. Le repli vivait ici, seul.
+        // #701 — le niveau global par la règle unique : la note au dixième, et le plus haut niveau dont
+        // le plancher est atteint (24 déc. 2026).
         niveauGlobal = niveauDuPourcentage(pourcentage, niveaux) || '--';
 
     }

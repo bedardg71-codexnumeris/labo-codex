@@ -2446,10 +2446,11 @@ function afficherNiveauxEchelle(echelle) {
 
 /**
  * #1149, lot 3b (24 oct. 2026) — LES POURCENTAGES D'UNE ÉCHELLE, JUGÉS AVEC LE RANGEMENT DE L'APP.
- * `niveauDuPourcentage` (evaluation-calcul.js) arrondit la note à l'entier, puis prend la PREMIÈRE plage
- * qui le contient ; sans plage, le niveau le plus proche, avec un avertissement en console. Ici, chaque
- * entier de 0 à 100 : aucune plage le contient, c'est un trou ; deux, un chevauchement. Le premier
+ * Ici, chaque entier de 0 à 100 : aucune plage le contient, c'est un trou ; deux, un chevauchement. Le premier
  * entier fautif est rendu.
+ * ⚠ Depuis le 24 déc. 2026, `niveauDuPourcentage` (evaluation-calcul.js) ne lit plus que le PLANCHER de chaque
+ * niveau (la note au dixième, le plus haut plancher atteint) : un trou ou un chevauchement ne laisse plus aucune note
+ * sans niveau. Cette étape juge donc la SAISIE de l'échelle (des plages qui se suivent), plus le rangement.
  * Deux écarts assumés avec `niveauDuPourcentage` :
  *  · une borne VIDE est absente (la règle de `valeurNumeriqueDuNiveau`, plus haut) : `Number('')` vaut 0,
  *    et un niveau neuf dont les bornes ne sont pas encore tapées se lirait « 0 à 0 » ;
@@ -2682,9 +2683,10 @@ function niveauQuiRecoit(niveaux, pourcentage) {
 
 /**
  * LA règle (Grégoire, 9 nov. 2026, 23 h) : une note AU-DESSUS du plus haut seuil d'une échelle se range dans le plus
- * haut niveau, y compris quand ce dernier seuil est sous 100. Une seule écriture, lue par la répartition du Suivi
- * (`niveauQuiRecoit`) et par le niveau atteint du profil et des interventions (`situerPourcentageDansEchelle`,
- * profil-etudiant-helpers.js). Chaque lecteur garde SA lecture des bornes et la passe ici.
+ * haut niveau, y compris quand ce dernier seuil est sous 100. Lue par la répartition du Suivi (`niveauQuiRecoit`).
+ * Le niveau atteint du profil et des interventions (`situerPourcentageDansEchelle`, profil-etudiant-helpers.js) ne
+ * passe plus par ici depuis le 24 déc. 2026 : il lit le plus haut plancher atteint, ce qui range déjà une note de
+ * 110 au plus haut niveau.
  * @param {Array<{niveau: Object, bornes: {min: number, max: number}}>} candidats - les niveaux à seuils, bornes lues
  * @param {number} pourcentage
  * @returns {Object|null} le niveau qui porte le plus haut `max` (à égalité, celui qui commence le plus haut), ou null
