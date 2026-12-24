@@ -111,7 +111,7 @@ describe('A · identité permanente des cibles et des critères (mode « Par sta
         win.EditeurCibles.poser(hote, [{ id: 'c1', nom: 'Lire' }, { id: 'c2', nom: 'Écrire' }]);
         expect(hote.querySelector('[data-editeur-cibles]').dataset.mode).toBeUndefined();
         expect(win.EditeurCibles.lire(hote)).toEqual([{ id: 'c1', nom: 'Lire' }, { id: 'c2', nom: 'Écrire' }]);
-        expect(win.EditeurCibles.motifRefus([])).toBe('Ajoute au moins une cible : sans cible, aucune note ne peut dépasser 59.');
+        expect(win.EditeurCibles.motifRefus([])).toBe('La dénotation attend au moins une cible. Sans cible, aucune note ne peut dépasser 59.');
     });
 });
 

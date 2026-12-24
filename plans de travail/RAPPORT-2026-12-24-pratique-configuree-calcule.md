@@ -96,3 +96,8 @@ Limite : si on ferme le témoin à la main, le menu montre « Dénotation » san
 
 - Le relevé « déjà vrai » s'appuie sur des bancs écrits aujourd'hui par la session qui conclut ; les valeurs attendues sont calculées à la main, mais les cas sont choisis par elle.
 - « 0 écart » porte sur la lecture des pratiques par le registre, pas sur un recalcul de chaque note de la démo. L'inférence (aucune pratique de la démo ne porte d'instantané, donc rien ne bouge) est solide mais reste une inférence pour les notes elles-mêmes.
+
+
+## Suite du 24 déc., 15 h 04 : validé par Grégoire
+
+Grégoire répond « validé » au lot des six points. Fait : les mots T1 sont codés (motif de l'éditeur de cibles, témoin et notification), trois bancs suivent les nouveaux mots, #1347 est fermée au BACKLOG. Lu ainsi par Claude, à corriger s'il le faut : le point 1 est gardé ; les points 2 et 3 restent inscrits sous #465, sans lot lancé ; le point 4 est laissé.
