@@ -56,6 +56,9 @@ const EMPLOIS_CONNUS = {
     // #1149, lot 3b (24 oct. 2026) : +2, l'étape « Repères » de la chaîne lit le code posé (`e.seuilMaitrise`).
     // ↻ 27 nov. 2026 (fiche 5 du lot « Suivi ») : +1, l'échelle de départ semée porte son seuil de maîtrise (« M »).
     'js/echelles.js': 8,
+    // #291 (1.296, lot A) : le libellé de la ligne comparée (« Seuil de maîtrise ») dans la fenêtre « Comparer » :
+    // le champ de l'échelle, donc le CODE de niveau.
+    'js/comparer-exemplaires.js': 1,
     // Le transport à l'import : `SCHEMAS_IMPORT.echelle.seuilMaitrise`.
     'js/import-export.js': 1,
     // #579 (8 déc. 2026) : une évaluation `pratique-<id>` reçoit les repères (CODES de niveau) de l'échelle que la
