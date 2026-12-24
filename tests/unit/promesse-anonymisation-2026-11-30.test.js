@@ -32,6 +32,11 @@ const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
 // La sentinelle garde donc sa règle pour tout le reste de js/ et pour index.html ; seuls les fichiers qui FABRIQUENT
 // le codex data anonymisé ont le droit d'en parler. En ajouter un ici se justifie par le chemin qu'il sert.
 const FICHIERS_QUI_ANONYMISENT = ['js/codex-data-anonyme.js'];
+// ↻ 1.293, lot D (23 déc. 2026) : le geste de clôture (`js/cloture-trimestre.js`) OFFRE ce fichier à l'écran, et la carte
+// d'aide « Qu'est-ce que clore un trimestre ? » le décrit. Ces deux endroits parlent du fichier que le moteur fabrique,
+// pas du codex data nominatif : ils sont nommés ici, et un essai exige que l'écran passe bien par le moteur.
+const FICHIERS_QUI_L_OFFRENT = ['js/cloture-trimestre.js'];
+const CARTE_D_AIDE_QUI_LE_DECRIT = '<div class="carte accordeon" id="accordeon-aide-archivage">';
 
 const PROMESSE = /codex[\s -]*data[\s ,]*(?:\([^)]*\)[\s ]*)?anonymis/i;
 
@@ -59,13 +64,18 @@ function promessesTrouvees() {
     const trouvees = [];
     for (const chemin of fichiersJs(path.join(racine, 'js'))) {
         const relatif = path.relative(racine, chemin);
-        if (FICHIERS_QUI_ANONYMISENT.includes(relatif.split(path.sep).join('/'))) continue;
+        const nomRelatif = relatif.split(path.sep).join('/');
+        if (FICHIERS_QUI_ANONYMISENT.includes(nomRelatif) || FICHIERS_QUI_L_OFFRENT.includes(nomRelatif)) continue;
         textesDuJs(readFileSync(chemin, 'utf8')).forEach((t) => {
             const m = PROMESSE.exec(t);
             if (m) trouvees.push(`${relatif} : …${t.slice(Math.max(0, m.index - 40), m.index + 40)}…`);
         });
     }
-    textesDuHtml(lire('index.html')).forEach((ligne, i) => {
+    // La carte d'aide de la clôture est retirée du balayage, ligne pour ligne (les numéros de ligne restent justes).
+    const html = lire('index.html');
+    const carte = tranche(html, CARTE_D_AIDE_QUI_LE_DECRIT, '<!-- ===', { longueurMin: 1500 });
+    const htmlSansLaCarte = html.replace(carte, carte.replace(/[^\n]/g, ''));
+    textesDuHtml(htmlSansLaCarte).forEach((ligne, i) => {
         if (PROMESSE.test(ligne)) trouvees.push(`index.html:${i + 1} : ${ligne.trim().slice(0, 120)}`);
     });
     return trouvees;
@@ -106,6 +116,18 @@ describe('La promesse d’un codex data anonymisé', () => {
             expect(/\banonymise\s*:\s*true\b/.test(src), f).toBe(true);
             expect(/\banonymise\s*:\s*false\b/.test(src), f).toBe(false);
         });
+    });
+
+    it('l’écran qui offre le fichier passe par le moteur, et la carte d’aide dit ce que le fichier ne garantit pas', () => {
+        FICHIERS_QUI_L_OFFRENT.forEach((f) => {
+            const src = lire(f);
+            expect(src, f).toContain('window.CodexDataAnonyme.construire(');
+            expect(src, f).toContain('window.CodexDataAnonyme.sceller(');
+            expect(/\banonymise\s*:/.test(src), f).toBe(false);   // l'écran ne pose pas la mention lui-même
+        });
+        const carte = tranche(lire('index.html'), CARTE_D_AIDE_QUI_LE_DECRIT, '<!-- ===', { longueurMin: 1500 });
+        expect(PROMESSE.test(carte)).toBe(true);
+        expect(carte).toContain('Anonymisé ne veut pas dire sans risque.');
     });
 
     it('le motif reconnaît les formes de la promesse retirée (témoin du motif)', () => {

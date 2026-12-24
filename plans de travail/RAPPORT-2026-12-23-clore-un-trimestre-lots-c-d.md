@@ -131,4 +131,206 @@ mention contraire.
 
 ## Lot D — le geste de clôture
 
-*À venir sur une branche empilée sur le lot C.*
+Branche `lot/1.293-d-geste-de-cloture-2026-12-23`, empilée sur le lot C.
+
+### Ce qui est fait
+
+- `js/cloture-trimestre.js` (neuf) : « Clore » ouvre une fenêtre en trois
+  étapes au lieu d'une confirmation à une question. L'ancienne confirmation
+  est retirée.
+  1. **Garder un codex data anonymisé** : pseudonyme, « Préparer le
+     fichier », relecture des passages douteux, « Enregistrer le fichier »,
+     puis la question « Il y est / Il n'y est pas » déjà connue du codex. Ou
+     « Ne pas garder de fichier », exprès.
+  2. **Effacer les services adaptés et la mesure d'aide** (`sa`, `caf`),
+     coché d'avance. La case et « Clore » restent éteints tant que l'étape 1
+     n'est ni réussie ni refusée exprès.
+  3. **Clore.**
+- `js/reserve.js` : `Reserve.lireGroupeCoursEnBase(trimestre, groupeCoursId)`
+  rend un groupe-cours d'un trimestre NOMMÉ dans la forme d'une archive lue.
+  Elle réemploie la collecte des archives (même tri des clés par groupe).
+- Carte d'Aide « Qu'est-ce que clore un trimestre ? » réécrite.
+- Clé globale neuve `pseudonymeCodexData`, inscrite à `DATA-OWNERSHIP.md`.
+
+### Le piège du trimestre actif, et les notes
+
+On clôt toujours un trimestre qu'on a quitté. Le module ne lit rien par
+`cle()` ni par un calcul : tout passe par `<id>_…`. Un essai le garde avec
+deux trimestres aux élèves différents, et son témoin (la lecture remise sur le
+trimestre actif) met bien les élèves de l'autre trimestre dans le fichier.
+
+**`simulerIndices(da, pratiqueId, donnees)` ne suffit pas.** Mesuré dans le
+code : le contexte de simulation n'injecte que `evaluationsSauvegardees` et
+`productions` (`_CLES_SIMULABLES`, `js/modes.js`). La pratique
+(`obtenirPratiqueParId`), les échelles, les grilles et le groupe se lisent
+dans le trimestre ACTIF. Une note recalculée à la clôture mêlerait donc les
+copies d'un trimestre aux règles d'un autre.
+
+Comme le dit la consigne, je me suis arrêté là pour les notes : **aucune note
+n'est recalculée**. Le fichier porte ce que le trimestre a enregistré quand il
+était ouvert : `indicesCP` (C et P de chaque élève), `notesRetenues`, et la
+note de chaque évaluation. Les calculs de notes ne sont pas touchés.
+
+**Ce que je propose** (à trancher, voir SD2) : garder cela pour la 1.293.
+L'autre voie, faire accepter un trimestre nommé au moteur de calcul, touche
+les calculs de notes : elle appartient à un autre lot.
+
+### Rien à moitié
+
+- Rien n'est écrit dans le trimestre avant « Clore ». « Annuler » et Échap
+  ferment sans trace. Un fichier déjà enregistré reste dans les
+  Téléchargements : il est hors de Luciole.
+- Le pseudonyme n'est gardé qu'après « Il y est ».
+- « Clore » efface puis clôt. Si la clôture est refusée (cartouches non
+  migrées), les fiches sont remises comme elles étaient.
+
+### Source ou stock
+
+L'effacement touche le **stock** d'un seul endroit : les fiches du trimestre
+qu'on clôt. Il ne touche pas, et l'écran le dit : les codex et les archives
+déjà enregistrés, les dossiers des services d'aide. Il ne touche pas non plus
+les trimestres déjà clos avant cette version : rien n'y est effacé d'office.
+
+### Ce qui est vérifié, et comment
+
+| Quoi | Résultat |
+|---|---|
+| Banc unitaire neuf (`tests/unit/cloture-trimestre.test.js`) | 18 essais verts, dont 4 témoins par mutation |
+| Suite Vitest complète | 15 451 verts, aucun rouge |
+| Essai navigateur neuf (`cloture-trimestre-1293.spec.js`), Chromium | 5 verts |
+| Le même, WebKit Linux | 5 verts |
+| Bancs existants de la clôture, Chromium (`1018`, `1140`, `bibliotheque-liste-1159`, `clore-et-alleger-un-trimestre`) | verts |
+
+L'essai navigateur relit le fichier téléchargé octet pour octet : trois élèves
+du trimestre clos, aucun DA ni nom des deux trimestres, les services adaptés
+gardés dans le fichier et effacés des fiches, l'actif intact, l'empreinte
+reconnue par le lecteur des codex data.
+
+**Trouvé par l'essai navigateur** : la fenêtre s'ouvrait SOUS la bibliothèque
+des trimestres (ordre d'empilement). Corrigé avant le commit.
+
+**Non vérifié** : Safari du Mac, iPad, le reste des bancs Playwright, les deux
+thèmes à l'œil (une seule capture, thème clair, largeur iPad). À voir à la
+main sur iPad : l'enregistrement du fichier (Safari y ouvre parfois un JSON
+au lieu de l'enregistrer), et la liste des passages quand elle est longue.
+
+### Bancs existants révisés
+
+- `sentinelle-1037` : les quatre essais de l'ancienne confirmation de
+  « Clore » remplacés par quatre essais du nouveau câblage.
+- `sentinelle-1002-mots-clos` : la carte d'Aide peut nommer « les archives
+  déjà enregistrées » ; le refus de clôture se lit dans la fenêtre.
+- `promesse-anonymisation` : l'écran de clôture et sa carte d'Aide peuvent
+  parler du codex data anonymisé, à condition de passer par le moteur.
+- `clore-et-alleger-un-trimestre.spec.js` : réancré sur la nouvelle fenêtre.
+
+### Décisions prises seul
+
+- Une seule fenêtre à trois étapes, plutôt que trois fenêtres à la suite.
+- L'effacement vide `sa` et `caf` (chaîne vide), il ne retire pas les champs.
+- Un trimestre sans élève ne produit pas de fichier : l'écran le dit, et
+  « Ne pas garder de fichier » permet de clore.
+- La taille du fichier se dit par le formateur commun (`TailleFichier`).
+- Les jetons `?v=` ne sont pas refaits (`release.mjs` s'en charge).
+
+### Trouvailles
+
+- **Inscrire et continuer** : les trimestres déjà clos gardent `sa` et `caf`.
+  Les effacer demanderait un geste à part, sur des données réelles : à
+  décider par Grégoire, pas dans ce lot.
+- **Commenter et oublier** : aucune.
+
+### Suppositions à confirmer
+
+- **SD1** — l'effacement ne touche pas les dossiers des services d'aide.
+- **SD2** (neuve) — le fichier fait à la clôture porte les indices et les
+  notes ENREGISTRÉS, sans recalcul.
+- **SD3** (neuve) — l'effacement ne vaut que pour le trimestre qu'on clôt ;
+  les trimestres déjà clos ne sont pas touchés.
+- **SD4** (neuve) — le pseudonyme est gardé dans Luciole (il voyage avec le
+  codex) et repris au prochain fichier.
+- **SD5** (neuve) — la notification de réussite passe de `Trimestre "X" clos.`
+  aux guillemets français : « Trimestre « X » clos. »
+
+### Textes à valider (lot D)
+
+Lecteur : l'enseignant·e, dans la fenêtre de clôture, sauf mention contraire.
+Tous vivent dans la table `MOTS` de `js/cloture-trimestre.js`.
+
+- **D-T1 — titre** : « Clore le trimestre « Automne 2031 » »
+- **D-T2 — sous le titre** : « Un trimestre clos passe en lecture seule. Tu
+  peux le rouvrir par le bouton « Rouvrir ». »
+- **D-T3 — titre de l'étape 1** : « 1. Garder un codex data anonymisé »
+- **D-T4 — sous ce titre** : « Un fichier pour la recherche : les
+  évaluations, les rétroactions et les indices du trimestre, sans nom ni DA.
+  Chaque élève y porte un identifiant tiré au hasard, que rien ne relie à sa
+  fiche. Le fichier garde les services adaptés et la mesure d'aide. »
+- **D-T5 — champ** : « Ton pseudonyme dans le fichier » ; dessous : « Il
+  remplace ton nom partout. Garde le même d'un trimestre à l'autre pour que
+  tes fichiers se suivent. »
+- **D-T6 — boutons de l'étape 1** : « Préparer le fichier » (pendant le
+  travail : « Préparation du fichier… ») ; « Ne pas garder de fichier ».
+- **D-T7 — bilan** : « Fichier prêt : 3 élèves, 2 groupes. »
+- **D-T8 — relecture** : « 2 passages à relire » (ou « 1 passage à relire ») ;
+  dessous : « Dans les textes, ces mots sont peut-être des noms. Pour chacun,
+  dis ce qu'il devient dans le fichier. » Sans passage : « Aucun passage
+  douteux dans les textes. »
+- **D-T9 — pourquoi un mot est douteux** :
+  - « Ce mot est aussi le nom de quelqu'un du groupe. Écrit sans majuscule,
+    il est laissé. »
+  - « Ce nom est remplacé, mais il s'écrit ailleurs comme un mot courant. »
+  - « Ce mot suit une salutation : c'est peut-être le nom de quelqu'un. »
+- **D-T10 — choix pour un mot** : « Laisser « rose » » ; « Remplacer par
+  « Loutre Pragmatique » » ; « Retirer le mot ».
+- **D-T11 — limite, avant d'enregistrer** : « Anonymisé ne veut pas dire sans
+  risque : un texte peut désigner quelqu'un sans le nommer, et dans un petit
+  groupe une combinaison rare peut suffire à le reconnaître. Relis le fichier
+  avant de le partager. »
+- **D-T12 — bouton** : « Enregistrer le fichier »
+- **D-T13 — état de l'étape 1** : « Fichier enregistré :
+  codex-data-anonyme-a2031-2026-12-23.json » ; ou « Aucun fichier gardé :
+  c'est ton choix. » avec le bouton « Préparer un fichier quand même ».
+- **D-T14 — titre de l'étape 2** : « 2. Effacer les services adaptés et la
+  mesure d'aide »
+- **D-T15 — case** : « Effacer ces deux renseignements des fiches des élèves
+  de ce trimestre »
+- **D-T16 — sous la case (les limites)** : « Les codex et les archives déjà
+  enregistrés gardent ces renseignements. Les dossiers des services d'aide ne
+  sont pas touchés. Rouvrir le trimestre ne ramène pas ce qui est effacé. »
+- **D-T17 — tant que l'étape 1 n'est pas décidée** : « Décide d'abord du
+  fichier : il garde ces renseignements, il doit donc être fait avant. »
+- **D-T18 — boutons du bas** : « Annuler » ; « Clore ».
+- **D-T19 — notifications de réussite** : « Trimestre « Automne 2031 »
+  clos. » ; avec effacement : « Trimestre « Automne 2031 » clos. Services
+  adaptés et mesure d'aide effacés de 2 fiches. »
+- **D-T20 — refus du pseudonyme** : « Écris un pseudonyme d'au moins deux
+  lettres. » ; « Ce pseudonyme porte un nom du trimestre (le tien, celui
+  d'un·e collègue ou d'un·e élève). Choisis-en un autre. »
+- **D-T21 — trimestre sans élève** : « Ce trimestre n'a aucun élève : il n'y a
+  pas de fichier à préparer. »
+- **D-T22 — fichier refusé par la garde finale** : « Le fichier n'est pas
+  enregistré : il porte encore un nom ou un DA. Revois les passages laissés
+  tels quels. »
+- **D-T23 — panne** : « Le fichier n'a pas pu être préparé. Rien n'est changé
+  dans le trimestre. »
+- **D-T24 — après « Il n'y est pas »** : « Le fichier n'est pas compté comme
+  enregistré. Tu peux l'enregistrer de nouveau. »
+- **D-T25 — carte d'Aide « Qu'est-ce que clore un trimestre ? »** (lecteur :
+  l'enseignant·e, dans l'Aide). Le premier paragraphe validé le 4 oct. reste
+  mot pour mot. « Comment clore » perd « , puis confirme ». Ajouts :
+  - « La fenêtre propose trois étapes, dans cet ordre : »
+  - « Garder un codex data anonymisé. Un fichier pour la recherche : les
+    évaluations, les rétroactions et les indices du trimestre, sans nom ni
+    DA. Tu choisis un pseudonyme, tu relis les mots qui sont peut-être des
+    noms, puis tu enregistres le fichier. Tu peux aussi ne pas en garder. »
+  - « Effacer les services adaptés et la mesure d'aide des fiches des élèves
+    de ce trimestre. La case est cochée d'avance ; tu peux la décocher. »
+  - « Clore. Rien n'est changé dans le trimestre avant ce bouton :
+    « Annuler » le laisse comme il était. »
+  - « Ce que l'effacement ne touche pas : les codex et les archives déjà
+    enregistrés gardent ces renseignements, et les dossiers des services
+    d'aide restent tels quels. Rouvrir le trimestre ne ramène pas ce qui est
+    effacé. »
+  - « Anonymisé ne veut pas dire sans risque. Un texte peut désigner
+    quelqu'un sans le nommer, et dans un petit groupe une combinaison rare
+    peut suffire à le reconnaître. Relis le fichier avant de le partager. »
