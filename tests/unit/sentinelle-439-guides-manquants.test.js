@@ -5,8 +5,8 @@
  * « enseignement-explicite » (4 pages). Les deux étaient rédigés depuis mai ; l'application a changé depuis.
  * Ce que le banc tient, sur le guide OUVERT (le module joué dans un vrai DOM, page par page) :
  *   1. les sept guides s'ouvrent ; les deux neufs comptent quatre pages titrées ;
- *   2. RREC — la phrase de l'art. 27 est citée mot pour mot (vérifiée le 24 déc. 2026 sur LégisQuébec, texte à
- *      jour au 1er août 2026 ; l'officiel écrit « 60% », le guide « 60 % ») ;
+ *   2. RREC — la phrase de l'art. 27 est citée mot pour mot (vérifiée le 24 déc. 2026 sur le règlement déposé
+ *      par Grégoire, à jour au 1er septembre 2026 ; l'officiel écrit « 60% », le guide « 60 % ») ;
  *   3. RREC — le REGISTRE (décision de Grégoire, 29 mai 2026) : jamais « garantir » ; « certifier » n'a pour
  *      sujet que la PAN, ou l'application À LA NÉGATIVE ;
  *   4. les deux guides décrivent l'application d'aujourd'hui : ni « Labo Codex », ni « Plan de la leçon », ni
@@ -72,10 +72,23 @@ describe('#439 · le guide du cadre réglementaire (RREC)', () => {
     const guide = ouvrir('pan-rrec');
     const texte = toutLeTexte(guide);
 
-    it('cite l\'art. 27 mot pour mot, et nomme les deux articles en référence', () => {
-        expect(texte).toContain('« La note traduisant l\'atteinte minimale des objectifs d\'un cours est de 60 % » (art. 27)');
-        expect(guide.pages[0].texte).toContain('(RLRQ, chapitre C-29, r. 4), art. 25 et 27');
-        expect(texte).toContain('Politique institutionnelle d\'évaluation des apprentissages (art. 25)');
+    // 24 déc. 2026, 10 h 31 (Grégoire) : chaque renvoi vérifié sur le règlement qu'il a déposé (C-29, r. 4, à jour
+    // au 1er septembre 2026) et précisé à l'alinéa. Les citations entre guillemets sont celles du règlement.
+    it('cite les art. 27, 20 et 1 mot pour mot, à l\'alinéa près, et date le texte en référence', () => {
+        expect(texte).toContain('« La note traduisant l\'atteinte minimale des objectifs d\'un cours est de 60 % » (art. 27, 2e alinéa)');
+        expect(texte).toContain('« L\'apprentissage est évalué pour chaque cours et pour l\'ensemble du programme » (art. 27, 1er alinéa)');
+        expect(texte).toContain('« les modalités d\'évaluation des apprentissages »');
+        expect(texte).toContain('« compétence, habileté ou connaissance, à acquérir ou à maîtriser »');
+        expect(texte).toContain('« niveau de performance considéré comme le seuil à partir duquel on reconnaît qu\'un objectif est atteint » (art. 1)');
+        expect(texte).toContain('Politique institutionnelle d\'évaluation des apprentissages (art. 25, 1er alinéa)');
+        expect(texte).toContain('(art. 21 à 23.1)');
+        expect(guide.pages[0].texte).toContain('(RLRQ, chapitre C-29, r. 4), à jour au 1er septembre 2026, art. 1, 20, 25, 27, 28, 30 et 32');
+    });
+
+    it('nomme la « pratique cumulative habituelle », sans la juger (Grégoire, 24 déc. 2026)', () => {
+        expect(guide.pages[0].texte).toContain('La pratique cumulative habituelle additionne les résultats pondérés');
+        expect(texte).not.toMatch(/traditionnel|sommative (traditionnelle|classique)|moyenner|réellement atteinte|mesure mieux|tirée vers le bas|pèse autant|faciliter la transition/i);
+        expect(texte).toContain('tout comme la pratique cumulative');
     });
 
     it('REGISTRE — jamais « garantir », à aucune forme', () => {
@@ -86,7 +99,7 @@ describe('#439 · le guide du cadre réglementaire (RREC)', () => {
         const permises = [
             'certifier la maîtrise démontrée',                     // ce que propose une PAN (p. 1)
             'L\'application cadre, elle ne certifie pas.',          // l'application, à la négative (p. 3)
-            'elle l\'honore en certifiant la maîtrise réellement atteinte',   // une PAN bien tenue (p. 4)
+            'elle certifie la maîtrise atteinte',                    // une PAN bien tenue (p. 4)
             'la note certificative s\'établit à la fin'             // la Dénotation (p. 4)
         ];
         let reste = texte;
@@ -104,7 +117,7 @@ describe('#439 · le guide du cadre réglementaire (RREC)', () => {
     it('les verbes du registre sont là : aider, cadrer, aligner', () => {
         expect(texte).toMatch(/Luciole t'aide à rester dans le cadre/);
         expect(texte).toMatch(/comment Luciole te cadre/);
-        expect(texte).toMatch(/alignée d'emblée sur l'art\. 27/);
+        expect(texte).toMatch(/alignée d'emblée sur le 2e alinéa de l'art\. 27/);
     });
 
     it('les pratiques nommées à la page 4 existent au registre des familles', () => {

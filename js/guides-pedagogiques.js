@@ -367,27 +367,28 @@
                     titre: 'Une pratique alternative, et pourquoi le cadre légal compte d’emblée',
                     contenu: `
 <p>Une <strong>pratique alternative de notation (PAN)</strong> s'interroge sur ce que la note finale d'un cours devrait représenter : la <em>moyenne du parcours</em> de l'étudiant·e, ou le <em>niveau de maîtrise atteint à la fin</em> ?</p>
-<p>La notation sommative traditionnelle additionne et moyenne toutes les notes depuis le début du trimestre. Une note faible obtenue au premier essai pèse autant qu'une note solide obtenue à la fin, même si l'étudiant·e a appris entre les deux. Une PAN propose plutôt de <strong>certifier la maîtrise démontrée</strong> : on retient les meilleures preuves de compétence, on autorise des reprises, on traite les premières évaluations comme formatives.</p>
-<p>Au cégep, cette liberté pédagogique s'exerce <strong>à l'intérieur d'un cadre</strong> : le <em>Règlement sur le régime des études collégiales</em> (RREC). Bonne nouvelle, et c'est le fil de ce guide : ce cadre ne t'oblige pas à moyenner. Il verrouille un seul point qui te concerne directement : la note qui traduit l'<strong>atteinte minimale des objectifs d'un cours est de 60&nbsp;%</strong> (art. 27). Tout le reste (comment tu y arrives, avec quelle échelle, avec ou sans reprises) relève de ton jugement et de la politique de ton collège.</p>
-<p>Autrement dit : <strong>une PAN n'est pas une entorse au règlement, c'en est une lecture exigeante.</strong> Les pages suivantes précisent ce que le RREC exige (et n'exige pas), comment Luciole te cadre, et où ta responsabilité prend le relais.</p>
-<p class="guide-pedagogique-ref">Talbert, R., &amp; Clark, D. (2023). <em>Grading for Growth: A Guide to Alternative Grading Practices That Promote Authentic Learning and Student Engagement</em>. Routledge. — Québec, <em>Règlement sur le régime des études collégiales</em> (RLRQ, chapitre C-29, r. 4), art. 25 et 27.</p>`
+<p>La pratique cumulative habituelle additionne les résultats pondérés de toutes les évaluations sommatives du trimestre : la note finale y représente l'ensemble du parcours. Une PAN propose plutôt de <strong>certifier la maîtrise démontrée</strong> : on retient les meilleures preuves de compétence, on autorise des reprises, on traite les premières évaluations comme formatives.</p>
+<p>Au cégep, cette liberté pédagogique s'exerce <strong>à l'intérieur d'un cadre</strong> : le <em>Règlement sur le régime des études collégiales</em> (RREC). Bonne nouvelle, et c'est le fil de ce guide : ce cadre ne prescrit aucune méthode de calcul. Il verrouille un seul point qui te concerne directement : la note qui traduit l'<strong>atteinte minimale des objectifs d'un cours est de 60&nbsp;%</strong> (art. 27, 2<sup>e</sup> alinéa). Tout le reste (comment tu y arrives, avec quelle échelle, avec ou sans reprises) relève de ton jugement et de la politique de ton collège.</p>
+<p>Autrement dit : <strong>une PAN n'est pas une entorse au règlement.</strong> La pratique cumulative et une PAN s'y inscrivent toutes deux. Les pages suivantes précisent ce que le RREC exige (et n'exige pas), comment Luciole te cadre, et où ta responsabilité prend le relais.</p>
+<p class="guide-pedagogique-ref">Talbert, R., &amp; Clark, D. (2023). <em>Grading for Growth: A Guide to Alternative Grading Practices That Promote Authentic Learning and Student Engagement</em>. Routledge. — Québec, <em>Règlement sur le régime des études collégiales</em> (RLRQ, chapitre C-29, r. 4), à jour au 1<sup>er</sup> septembre 2026, art. 1, 20, 25, 27, 28, 30 et 32.</p>`
                 },
                 {
                     titre: 'Ce que le RREC exige (et ce qu’il n’exige pas)',
                     contenu: `
-<p>Le RREC s'adresse aux <strong>collèges et au ministre</strong>, pas aux logiciels ni directement aux pratiques individuelles. Pour un·e enseignant·e qui évalue, trois éléments seulement ont une portée concrète.</p>
+<p>Le RREC s'adresse d'abord aux <strong>collèges et au ministre</strong>, pas aux logiciels. Pour un·e enseignant·e qui évalue, quatre éléments ont une portée concrète.</p>
 <h4>Ce que le RREC exige</h4>
 <ul>
-    <li><strong>Un seuil de réussite à 60&nbsp;%</strong> : «&nbsp;La note traduisant l'atteinte minimale des objectifs d'un cours est de 60&nbsp;%&nbsp;» (art. 27). Peu importe ta pratique, la note finale versée au dossier doit faire de 60&nbsp;% le seuil de réussite.</li>
-    <li><strong>Une évaluation par cours</strong> : l'apprentissage est évalué pour chaque cours (art. 27). L'évaluation «&nbsp;pour l'ensemble du programme&nbsp;» (épreuve synthèse) est une responsabilité de ton collège, pas de ton cours individuel.</li>
-    <li><strong>Le respect de la PIEA de ton collège</strong> : chaque collège adopte une <em>Politique institutionnelle d'évaluation des apprentissages</em> (art. 25). C'est <strong>elle</strong>, et non le RREC seul, qui encadre les détails : reprises permises ou non, pondérations planchers, modalités de l'incomplet, etc.</li>
+    <li><strong>Un seuil de réussite à 60&nbsp;%</strong> : «&nbsp;La note traduisant l'atteinte minimale des objectifs d'un cours est de 60&nbsp;%&nbsp;» (art. 27, 2<sup>e</sup> alinéa). Peu importe ta pratique, la note finale versée au dossier doit faire de 60&nbsp;% le seuil de réussite.</li>
+    <li><strong>Une évaluation par cours</strong> : «&nbsp;L'apprentissage est évalué pour chaque cours et pour l'ensemble du programme&nbsp;» (art. 27, 1<sup>er</sup> alinéa). L'épreuve synthèse, qui vérifie l'atteinte de l'ensemble des objectifs et des standards du programme, est prévue par la politique de ton collège (art. 25, 2<sup>e</sup> alinéa), pas par ton cours.</li>
+    <li><strong>Des modalités d'évaluation annoncées</strong> : ton plan de cours contient «&nbsp;les modalités d'évaluation des apprentissages&nbsp;» et il est distribué au début de la session (art. 20). Ta pratique de notation en fait partie.</li>
+    <li><strong>Le respect de la PIEA de ton collège</strong> : chaque collège adopte une <em>Politique institutionnelle d'évaluation des apprentissages</em> (art. 25, 1<sup>er</sup> alinéa). Le règlement lui demande de prévoir notamment les modalités de la dispense, de l'équivalence, de la substitution et de l'incomplet (art. 21 à 23.1), la sanction des études et l'épreuve synthèse (art. 25, 2<sup>e</sup> alinéa). Les règles sur les reprises ou les pondérations, si ton collège en fixe, se trouvent dans <strong>cette politique</strong>, pas dans le RREC.</li>
 </ul>
 <h4>Ce que le RREC n'exige pas</h4>
 <ul>
-    <li>Il n'impose <strong>aucune méthode de calcul</strong> : ni moyenne pondérée, ni somme de points. Une note de portfolio ou de maîtrise est aussi recevable qu'une moyenne, tant que 60&nbsp;% reste le seuil d'atteinte des objectifs.</li>
-    <li>Il n'interdit <strong>ni les reprises, ni les portfolios, ni la sélection des meilleures preuves</strong>. Le règlement parle d'<em>atteinte des objectifs et des standards</em>, pas du chemin pour y arriver.</li>
+    <li>Il ne prescrit <strong>aucune méthode de calcul</strong> : ni moyenne pondérée ni somme de points n'y figurent. Il fixe la note d'atteinte minimale (art. 27) et laisse au collège la forme des résultats (art. 30). Une note de portfolio ou de maîtrise est aussi recevable qu'un cumul pondéré, tant que 60&nbsp;% reste le seuil d'atteinte des objectifs.</li>
+    <li>Il n'interdit <strong>ni les reprises, ni les portfolios, ni la sélection des meilleures preuves</strong> : aucun article n'en traite. Le règlement parle d'<em>atteinte des objectifs</em> d'un cours (art. 27 et 28), pas du chemin pour y arriver.</li>
 </ul>
-<div class="guide-pedagogique-astuce">C'est précisément parce que le RREC raisonne en <em>atteinte d'objectifs et de standards</em>, et non en méthode de calcul, qu'une PAN est compatible avec lui. Une PAN bien conçue mesure mieux l'atteinte réelle des objectifs qu'une moyenne tirée vers le bas par les premiers essais.</div>`
+<div class="guide-pedagogique-astuce">Le RREC définit l'objectif comme une «&nbsp;compétence, habileté ou connaissance, à acquérir ou à maîtriser&nbsp;» et le standard comme le «&nbsp;niveau de performance considéré comme le seuil à partir duquel on reconnaît qu'un objectif est atteint&nbsp;» (art. 1). Parce qu'il raisonne ainsi, et non en méthode de calcul, une PAN est compatible avec lui, tout comme la pratique cumulative.</div>`
                 },
                 {
                     titre: 'Comment Luciole te cadre (et où s’arrête son rôle)',
@@ -395,7 +396,7 @@
 <p>Luciole t'aide à rester dans le cadre, par deux mécanismes. Elle ne se substitue ni à ton jugement ni à ta PIEA.</p>
 <h4>Ce que l'application fait pour toi</h4>
 <ul>
-    <li><strong>Un seuil de réussite à 60&nbsp;% au départ</strong> : dans l'échelle de départ, le «&nbsp;Seuil minimal de réussite&nbsp;» commence à 60&nbsp;%, et le Suivi situe chaque étudiant·e par rapport à ce seuil&nbsp;; sans ce seuil, par rapport à la note de passage, 60&nbsp;%. L'application est donc alignée d'emblée sur l'art. 27.</li>
+    <li><strong>Un seuil de réussite à 60&nbsp;% au départ</strong> : dans l'échelle de départ, le «&nbsp;Seuil minimal de réussite&nbsp;» commence à 60&nbsp;%, et le Suivi situe chaque étudiant·e par rapport à ce seuil&nbsp;; sans ce seuil, par rapport à la note de passage, 60&nbsp;%. L'application est donc alignée d'emblée sur le 2<sup>e</sup> alinéa de l'art. 27.</li>
     <li><strong>Une conversion des niveaux en pourcentage</strong> : quelle que soit l'échelle (IDME, spécifications, niveaux de maîtrise), l'application convertit le profil de l'étudiant·e en une note en pourcentage. Une PAN produit ainsi toujours une note interprétable au regard du seuil de 60&nbsp;%, et transmissible au système de référence.</li>
 </ul>
 <h4>Où ta responsabilité prend le relais</h4>
@@ -414,16 +415,16 @@
     <li><strong>Par standards</strong> : tu fixes des cibles d'apprentissage et tu juges le degré de maîtrise de chacune.</li>
     <li><strong>Par spécifications</strong> : chaque travail est jugé conforme ou non&nbsp;; la note suit le forfait atteint (p.&nbsp;ex. C = 60&nbsp;%, B = 80&nbsp;%, A = 100&nbsp;%).</li>
     <li><strong>Dénotation</strong> : la rétroaction qualitative remplace la note en cours de route&nbsp;; la note certificative s'établit à la fin.</li>
-    <li><strong>Hybride</strong> : la note se construit encore par cumul, en niveaux de performance (p.&nbsp;ex. IDME), mais une note peut être révisée en cours d'apprentissage.</li>
-    <li><strong>Cumulative</strong> : une moyenne pondérée, pour les contextes où c'est la pratique officielle ou pour faciliter la transition.</li>
+    <li><strong>Hybride</strong> : la note se construit par cumul, en niveaux de performance (p.&nbsp;ex. IDME), mais une note peut être révisée en cours d'apprentissage.</li>
+    <li><strong>Cumulative</strong> : la note est le cumul pondéré des résultats&nbsp;; c'est la pratique habituelle.</li>
 </ul>
 <h4>Reprises et jetons</h4>
 <p>Le RREC <strong>n'interdit pas</strong> les reprises&nbsp;; il ne les mentionne même pas. Leur encadrement relève de ta PIEA. Dans l'application, les jetons structurent le droit à l'erreur : un nombre fini d'occasions de délai ou de reprise. Vérifie simplement que tes règles de reprise sont compatibles avec celles de ton collège.</p>
 <h4>Le seuil de 60&nbsp;%, toujours</h4>
-<p>Quelle que soit la pratique retenue, garde en tête le point verrouillé par l'art. 27 : dans la note finale, <strong>60&nbsp;% est le seuil d'atteinte minimale des objectifs</strong>. L'application t'y aide au départ&nbsp;; à toi de t'assurer que la note transmise le respecte.</p>
+<p>Quelle que soit la pratique retenue, garde en tête le point verrouillé par le 2<sup>e</sup> alinéa de l'art. 27 : dans la note finale, <strong>60&nbsp;% est le seuil d'atteinte minimale des objectifs</strong>. L'application t'y aide au départ&nbsp;; à toi de t'assurer que la note transmise le respecte.</p>
 <h4>Une évaluation par cours, pas par programme</h4>
-<p>Luciole évalue au niveau du cours, ce que demande l'art. 27. L'évaluation «&nbsp;pour l'ensemble du programme&nbsp;» (épreuve synthèse, sanction, octroi des unités) appartient à ton collège et au ministère&nbsp;; ce n'est pas le rôle de l'application, et c'est normal.</p>
-<div class="guide-pedagogique-astuce">Retiens la répartition des rôles : <strong>l'application</strong> t'aide à produire une note cohérente avec ta pratique et alignée au départ sur 60&nbsp;%&nbsp;; <strong>ta PIEA</strong> fixe ce qui est permis dans ton collège&nbsp;; <strong>toi</strong>, tu transmets la note finale en t'assurant qu'elle respecte ce cadre. Une PAN bien tenue n'enfreint pas le règlement : elle l'honore en certifiant la maîtrise réellement atteinte.</div>`
+<p>Luciole évalue au niveau du cours, ce que demande le 1<sup>er</sup> alinéa de l'art. 27. Ce qui touche l'ensemble du programme relève de ton collège et du ministre : l'épreuve synthèse (art. 25), les unités (art. 28) et le diplôme (art. 32). Ce n'est pas le rôle de l'application.</p>
+<div class="guide-pedagogique-astuce">Retiens la répartition des rôles : <strong>l'application</strong> t'aide à produire une note cohérente avec ta pratique et alignée au départ sur 60&nbsp;%&nbsp;; <strong>ta PIEA</strong> fixe ce qui est permis dans ton collège&nbsp;; <strong>toi</strong>, tu transmets la note finale en t'assurant qu'elle respecte ce cadre. Une PAN bien tenue respecte le règlement : elle certifie la maîtrise atteinte, et 60&nbsp;% y reste le seuil.</div>`
                 }
             ]
         },
