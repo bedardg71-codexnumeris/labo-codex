@@ -18,6 +18,27 @@ Luciole garde les noms de tes élèves pendant que tu en as besoin pour enseigne
 
 **3. « Clore définitivement », une fois le délai de révision de notes passé.** Luciole détruit le trimestre : les fiches, les évaluations, les rétroactions, les présences, les productions et leurs copies, la corbeille et les copies de sécurité. Il ne reste dans l'application qu'une ligne sans nom : le trimestre, ses dates, le nombre d'élèves et le nom du fichier que tu as gardé. Ce geste ne se défait pas. Tant que tu ne l'as pas fait, l'accueil te rappelle que le trimestre contient encore des noms.
 
+## Ce qui est conservé, ce qui est détruit
+
+La clôture définitive ne laisse pas une simple liste de noms codés. Le fichier que Luciole t'offre à « Clore » garde les résultats du trimestre, sans les personnes.
+
+| | Dans le fichier sans nom | Détruit à la clôture définitive |
+|---|---|---|
+| **Les élèves** | Un identifiant au hasard et un surnom par élève, son groupe (par une lettre), les marques « services adaptés » et « mesure d'aide » | Le nom, le prénom, le DA, le programme, les informations confidentielles |
+| **Les évaluations** | Chaque évaluation : la production, la grille, le niveau obtenu à chaque critère, la note, les jetons utilisés, les dates | Rien de plus |
+| **Les rétroactions** | Le texte des rétroactions et des annotations, les noms remplacés ou retirés après ta relecture | Le tracé à la main sur les copies |
+| **Les cibles et le suivi** | Les inscriptions aux cibles, les indices (assiduité, complétion, performance), les captures de chaque semaine, les niveaux de besoin | Rien de plus |
+| **Les notes** | La note de chaque évaluation, l'indice de performance calculé par ta pratique, et la note retenue quand tu l'as fixée toi-même | Rien de plus |
+| **Les présences et les interventions** | Les présences par séance, les interventions et ce qu'elles visaient | Les horaires et les locaux |
+| **Ton matériel** | Les productions, les grilles, les échelles, les cartouches, les cibles et ta pratique de notation | Rien : ton matériel reste aussi dans ta bibliothèque |
+| **Les copies des élèves** | Rien | Les fichiers des copies (PDF, images) et leurs fiches |
+
+Trois précisions.
+
+- **Sans fichier, il ne reste rien.** Le fichier est offert, il n'est pas obligatoire. Si tu le refuses à « Clore » puis à la clôture définitive, tout le trimestre est détruit, résultats compris. La fenêtre te le dit avant le geste.
+- **Les notes ne sont pas recalculées.** Le fichier porte ce que le trimestre avait enregistré quand il était ouvert.
+- **Ce que tu peux en faire aujourd'hui.** Le Labo recharge ce fichier (« Charger un codex data… ») et deux analyses le lisent : l'effet des jetons et les corrélations d'un trimestre à l'autre. Les autres écrans de Luciole ne le rouvrent pas. Le fichier contient davantage que ce que ces deux analyses montrent ; les outils pour en tirer le reste sont à venir.
+
 ## Ce que la loi demande, et ce que Luciole fait
 
 | La loi | Ce que Luciole fait | Ce qui reste à faire, et par qui |

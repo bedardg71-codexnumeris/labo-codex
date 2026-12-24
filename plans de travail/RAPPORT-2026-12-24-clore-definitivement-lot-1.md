@@ -45,10 +45,13 @@ rappel discret à l'accueil, sans date imposée. Feu vert de codage : 8 h 41.
 - **S7.** Le rappel paraîtra aussi pour les trimestres réels déjà clos de Grégoire. Rien ne s'y fait sans son geste ;
   l'essai sur une copie de son codex (lot 4 du cadrage) reste à faire avant qu'il s'en serve sur ses vraies données.
 
-## Mots d'écran à valider (F1 à F27)
+## Mots d'écran à valider (F1 à F28)
 
 Ils s'adressent à l'enseignant·e. Le texte actuel de F1 était « 2. Effacer les services adaptés et la mesure d'aide »,
 suivi d'une case « Effacer ces deux renseignements des fiches des élèves de ce trimestre » (validés le 23 déc., D-T).
+
+Révisés le 24 déc. vers 9 h 30, après la question de Grégoire (9 h 16 : « ce qui est détruit et ce qui est conservé ») : F7 et F8
+disent maintenant ce que le fichier garde, F17 est neuf (refuser le fichier, c'est ne rien garder).
 
 | N° | Où | Texte |
 |---|---|---|
@@ -58,8 +61,8 @@ suivi d'une case « Effacer ces deux renseignements des fiches des élèves de c
 | F4 | Menu ⋮ d’un trimestre clos | Clore définitivement… |
 | F5 | Infobulle du menu | Détruire ce trimestre dans Luciole, une fois le délai de révision de notes passé |
 | F6 | Titre de la fenêtre | Clore définitivement le trimestre « Automne 2031 » |
-| F7 | Première phrase | Clore définitivement détruit ce trimestre dans Luciole : ses élèves, leurs évaluations, leurs présences, leurs productions et leurs copies. Il ne pourra plus être rouvert ni consulté. Ce geste ne se défait pas. |
-| F8 | Étape 1, explication | Un fichier pour la recherche : les évaluations, les rétroactions et les indices du trimestre, sans nom ni DA. Chaque élève y porte un identifiant tiré au hasard, que rien ne relie à sa fiche. |
+| F7 | Première phrase | Clore définitivement détruit ce trimestre dans Luciole : ses élèves, leurs évaluations, leurs présences, leurs productions et leurs copies. Il ne pourra plus être rouvert ni consulté. Ce geste ne se défait pas. Après lui, les résultats du trimestre ne vivent plus que dans le fichier anonymisé de l'étape 1. |
+| F8 | Étape 1, ce que le fichier garde | Ce fichier garde les résultats du trimestre, sans nom ni DA : les évaluations avec les niveaux par critère et les notes, les rétroactions, les cibles, les présences, les interventions et les indices de suivi, avec tes grilles, tes échelles et ta pratique de notation. Il ne garde pas les copies des élèves. Chaque élève y porte un identifiant tiré au hasard, que rien ne relie à sa fiche. |
 | F9 | Étape 1, si un fichier se prépare maintenant | Les services adaptés et la mesure d'aide ont été effacés quand ce trimestre a été clos : un fichier préparé maintenant ne les porte pas. |
 | F10 | Étape 1, fichier déjà fait à « Clore » | Fichier anonymisé enregistré à la clôture, le 20 décembre 2031 : codex-data-anonyme-a2031-2031-12-20.json |
 | F11 | Étape 1, sous ce rappel | Vérifie que tu as encore ce fichier. Un nouveau fichier donnerait d'autres identifiants aux mêmes élèves : n'en garde qu'un des deux. |
@@ -68,17 +71,18 @@ suivi d'une case « Effacer ces deux renseignements des fiches des élèves de c
 | F14 | Étape 2 | Détruit dans Luciole : les fiches des élèves, les évaluations, les rétroactions, les présences, les interventions, les productions et leurs copies, la corbeille et les copies de sécurité de ce trimestre. |
 | F15 | Étape 2 | Luciole ne peut pas détruire tes fichiers : les codex déjà enregistrés, les archives et les fichiers exportés de ce trimestre portent encore les noms. Après ce geste, mets ton codex à jour, puis supprime toi-même les anciens fichiers. |
 | F16 | Étape 2 | Ne sont pas touchés : les élèves inscrits au suivi d'un trimestre à l'autre et les dossiers des services d'aide. |
-| F17 | Étape 2, au-dessus du champ | Pour clore définitivement, retape le nom du trimestre (« Automne 2031 ») : |
-| F18 | Bouton | Clore définitivement |
-| F19 | Bouton, pendant la destruction | Destruction en cours… |
-| F20 | Notification, après | Trimestre « Automne 2031 » clos définitivement. Il ne reste aucun nom de ce trimestre dans Luciole. |
-| F21 | Notification, deuxième ligne | Mets ton codex à jour, puis supprime les anciens fichiers de ce trimestre. |
-| F22 | Notification, si des fichiers résistent | Des fichiers de ses productions sont restés dans ce navigateur. Réglages › Données › Maintenance les retrouve. |
-| F23 | Refus, trimestre non clos | Ce trimestre n'est pas clos. Clos-le d'abord. |
-| F24 | Refus, trimestre consulté | Ce trimestre est ouvert à l'écran. Active un autre trimestre d'abord. |
-| F25 | Bibliothèque des trimestres, sous le titre | Trimestre clos définitivement : Automne 2031. |
-| F26 | Accueil, rappel | Le trimestre « Automne 2031 » est clos depuis le 20 décembre 2031. Il contient encore les noms des élèves. Une fois le délai de révision de notes passé, clos-le définitivement. |
-| F27 | Accueil, bouton du rappel | Clore définitivement… |
+| F17 | Étape 2, si le fichier est refusé | Tu ne gardes pas de fichier : après ce geste, il ne restera rien de ce trimestre, ni résultats, ni notes, ni rétroactions. |
+| F18 | Étape 2, au-dessus du champ | Pour clore définitivement, retape le nom du trimestre (« Automne 2031 ») : |
+| F19 | Bouton | Clore définitivement |
+| F20 | Bouton, pendant la destruction | Destruction en cours… |
+| F21 | Notification, après | Trimestre « Automne 2031 » clos définitivement. Il ne reste aucun nom de ce trimestre dans Luciole. |
+| F22 | Notification, deuxième ligne | Mets ton codex à jour, puis supprime les anciens fichiers de ce trimestre. |
+| F23 | Notification, si des fichiers résistent | Des fichiers de ses productions sont restés dans ce navigateur. Réglages › Données › Maintenance les retrouve. |
+| F24 | Refus, trimestre non clos | Ce trimestre n'est pas clos. Clos-le d'abord. |
+| F25 | Refus, trimestre consulté | Ce trimestre est ouvert à l'écran. Active un autre trimestre d'abord. |
+| F26 | Bibliothèque des trimestres, sous le titre | Trimestre clos définitivement : Automne 2031. |
+| F27 | Accueil, rappel | Le trimestre « Automne 2031 » est clos depuis le 20 décembre 2031. Il contient encore les noms des élèves. Une fois le délai de révision de notes passé, clos-le définitivement. |
+| F28 | Accueil, bouton du rappel | Clore définitivement… |
 
 ## Ce qui reste à faire dans ce lot, après validation
 

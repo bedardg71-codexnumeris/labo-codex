@@ -32848,7 +32848,7 @@ body.mode-clair {
 .cloture-refus, .cloture-avis { margin: 10px 0 0; color: var(--rouge-erreur); font-size: 0.9rem; }
 .cloture-attente { margin-top: 6px; }
 .cloture-saisie[hidden], .cloture-relecture[hidden], .cloture-etat[hidden], .cloture-refus[hidden],
-.cloture-attente[hidden], .cloture-etape > .btn[hidden] { display: none; }
+.cloture-attente[hidden], .cloture-avis[hidden], .cloture-etape > .btn[hidden] { display: none; }
 /* « Clore définitivement » (24 déc. 2026) : le nom à retaper, et le rappel de l'accueil. Aucune couleur neuve. */
 .cloture-etape > .controle-form { width: 100%; min-height: 44px; }
 .accueil-rappel-cloture {

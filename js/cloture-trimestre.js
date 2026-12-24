@@ -99,8 +99,9 @@ var MOTS = {
         menu: 'Clore définitivement…',
         menuTitre: 'Détruire ce trimestre dans Luciole, une fois le délai de révision de notes passé',
         titre: function(nom) { return 'Clore définitivement le trimestre « ' + nom + ' »'; },
-        intro: 'Clore définitivement détruit ce trimestre dans Luciole : ses élèves, leurs évaluations, leurs présences, leurs productions et leurs copies. Il ne pourra plus être rouvert ni consulté. Ce geste ne se défait pas.',
-        etape1Aide: 'Un fichier pour la recherche : les évaluations, les rétroactions et les indices du trimestre, sans nom ni DA. Chaque élève y porte un identifiant tiré au hasard, que rien ne relie à sa fiche.',
+        intro: 'Clore définitivement détruit ce trimestre dans Luciole : ses élèves, leurs évaluations, leurs présences, leurs productions et leurs copies. Il ne pourra plus être rouvert ni consulté. Ce geste ne se défait pas. Après lui, les résultats du trimestre ne vivent plus que dans le fichier anonymisé de l\'étape 1.',
+        etape1Aide: 'Ce fichier garde les résultats du trimestre, sans nom ni DA : les évaluations avec les niveaux par critère et les notes, les rétroactions, les cibles, les présences, les interventions et les indices de suivi, avec tes grilles, tes échelles et ta pratique de notation. Il ne garde pas les copies des élèves. Chaque élève y porte un identifiant tiré au hasard, que rien ne relie à sa fiche.',
+        sansFichier: 'Tu ne gardes pas de fichier : après ce geste, il ne restera rien de ce trimestre, ni résultats, ni notes, ni rétroactions.',
         etape1SansMesures: 'Les services adaptés et la mesure d\'aide ont été effacés quand ce trimestre a été clos : un fichier préparé maintenant ne les porte pas.',
         dejaFait: function(nom, date) { return 'Fichier anonymisé enregistré à la clôture, le ' + date + ' : ' + nom; },
         dejaFaitAide: 'Vérifie que tu as encore ce fichier. Un nouveau fichier donnerait d\'autres identifiants aux mêmes élèves : n\'en garde qu\'un des deux.',
@@ -393,6 +394,8 @@ function _construireEtape2Definitive(r, trimestre) {
     bloc.appendChild(_el('p', 'cloture-aide', D.detruit));
     bloc.appendChild(_el('p', 'cloture-aide', D.resteDehors));
     bloc.appendChild(_el('p', 'cloture-aide', D.resteDedans));
+    r.sansFichierDefinitif = _el('p', 'cloture-avis', D.sansFichier, { 'data-cloture-note': 'rien-ne-reste' });
+    bloc.appendChild(r.sansFichierDefinitif);
     bloc.appendChild(_el('label', 'cloture-libelle', D.saisie(trimestre.nom || trimestre.id), { 'for': 'cloture-nom-retape' }));
     r.nomRetape = _el('input', 'controle-form', null, { type: 'text', id: 'cloture-nom-retape', autocomplete: 'off', 'data-cloture-saisie': 'nom' });
     bloc.appendChild(r.nomRetape);
@@ -495,6 +498,7 @@ function _dessinerEtape1(r, etat, decide) {
 
 /** Clore définitivement : le nom à retaper attend le fichier, le bouton attend le nom juste. */
 function _dessinerFinDefinitive(r, etat, decide) {
+    _montrer(r.sansFichierDefinitif, etat.fichier === 'refuse');
     r.nomRetape.disabled = !decide || etat.occupe;
     r.btnClore.disabled = !decide || etat.occupe || !_nomRetapeJuste(r, etat);
     r.btnClore.textContent = etat.detruit ? MOTS.definitif.enCours : MOTS.definitif.clore;

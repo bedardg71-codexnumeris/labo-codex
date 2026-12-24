@@ -128,7 +128,10 @@ test.describe('Clore définitivement un trimestre clos', () => {
         await expect(fenetre.locator('#cloture-nom-retape')).toBeDisabled();
         await expect(clore).toBeDisabled();
 
+        await expect(fenetre.locator('[data-cloture-note="rien-ne-reste"]')).toBeHidden();
         await fenetre.locator('[data-cloture="refuser"]').click();
+        // Refuser le fichier ici, c'est ne rien garder du tout : la fenêtre le dit avant le nom à retaper.
+        await expect(fenetre.locator('[data-cloture-note="rien-ne-reste"]')).toContainText('il ne restera rien de ce trimestre');
         await expect(fenetre.locator('#cloture-nom-retape')).toBeEnabled();
         await fenetre.locator('#cloture-nom-retape').fill('Automne 2031');
         await expect(clore).toBeEnabled();
