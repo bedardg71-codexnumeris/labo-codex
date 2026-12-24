@@ -42,10 +42,12 @@ const SEMER = `async () => {
 const LIRE_PALETTE = `() => {
     // La palette flottante s'insère dans la zone du canevas de l'écran Annoter :
     // on la fournit (même geste que la spec des compteurs, pour sa palette).
-    if (!document.getElementById('travaux-zone-canvas')) {
-        const zone = document.createElement('div');
-        zone.id = 'travaux-zone-canvas';
-        document.body.appendChild(zone);
+    // ↻ 1.289 : la palette se pose dans la zone de la visionneuse affichée (\`travauxVisionneuse.cadreAffiche\`).
+    if (!document.getElementById('travaux-conteneur-document')) {
+        const cadre = document.createElement('div');
+        cadre.id = 'travaux-conteneur-document';
+        cadre.innerHTML = '<div class="travaux-zone-canvas" id="travaux-zone-canvas"></div>';
+        document.body.appendChild(cadre);
     }
     if (document.getElementById('travaux-palette-erreurs-fr')) travauxOutils.fermerPaletteErreursFrancais();
     travauxOutils.togglePaletteErreursFrancais();

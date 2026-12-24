@@ -45,6 +45,8 @@ async function ouvrirCodes(page) {
         const cont = document.createElement('div');
         cont.id = 'travaux-conteneur-document';
         cont.style.cssText = 'position:fixed; top:0; left:0; width:900px; height:700px; z-index:9999; background:#fff;';
+        // ↻ 1.289 : les outils se montent dans la deuxième barre du cadre ; sans elle, rien n'est posé.
+        cont.innerHTML = '<div class="barre2-outils"></div>';
         document.body.appendChild(cont);
         if (!window.travauxUI || typeof window.travauxUI.creerLayoutAnnotation !== 'function') return false;
         window.travauxUI.creerLayoutAnnotation();

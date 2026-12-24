@@ -45,7 +45,20 @@ restaient dans la page d'Annoter, cachée.
 
 - Vitest : 15 487 verts. Sentinelles ajustées : 467 (NUES 95 → 97), 679 (classe-crochet `travaux-canvas-annotation`),
   aide lot 2d (la phrase), drag des palettes (emplacement).
-- Chromium : voir la pull request. WebKit et iPad : non joués (le Mac vérifie la 1.288).
+- Chromium, banc neuf : 5 verts ; break-test joué (`cadreAffiche` ramené au seul cadre d'Annoter : 4 rouges sur 5, le témoin d'Annoter reste vert).
+- Chromium, bancs voisins (les 33 fichiers qui touchent palettes, barre, Texte, plein écran, Modélisation ; 371 essais) :
+  335 verts au premier passage, 14 sautés, 22 rouges, triés ainsi :
+  - 15 venaient de six bancs qui montaient l'ancien cadre à la main (un `#travaux-conteneur-document` nu, ou le contexte
+    `conteneurPalette`) : `annotation-texte-clic-edite-889`, `annotation-texte-zone-entiere-1210`,
+    `annotation-ligne-poignees-apres-trace-943` (harnais), `palette-redim-poignee-773`, `palettes-drag-rendu`,
+    `source-unique-codes`. Adaptés au point d'accès ; verts.
+  - 6 sont rouges aussi sur la base `70183a090`, rejouée : cercle pointillé (`annotation-formes-fermees-polygone`),
+    `annotation-tampon-premier-toucher-1209` (« Tainted canvases », la formulation de Chromium), « trois étiquettes »
+    (`barre-outils-compacte`), la bulle de `palette-evaluation-compacte`, `tampons-masques-bibliotheque-1216` × 2.
+  - 1 intermittent : `je-regarde-commentaires-2026-11-22` (B), rouge 1 fois sur 2 sur la base comme sur le lot, à des
+    endroits différents (carte du tableau de bord, `#productionCartouche`), vert au troisième passage. Non corrigé.
+- L'essai « la Modélisation n'a pas de deuxième barre » de `deux-barres-annoter.spec.js` est retiré : il gardait l'ancien état.
+- WebKit et iPad : non joués (le Mac vérifie la 1.288).
 
 ## Non couvert
 
