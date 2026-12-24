@@ -7,6 +7,20 @@
 
 ---
 
+## 24 DÉC. 2026, 0 H 27 (Claude Code, nuage) : **1.288.0 SUR `main` ET EN LIGNE (DEMANDES 223, 224, 225, 226, 233 ET 238)** — verdict WebKit complet du Mac VERT sur `70183a090`
+
+Mandat : `plans de travail/MANDAT-2026-12-23-assemblage-1.288.0.md` (Grégoire, 23 déc., 20 h 22, carte : « Oui, si tout est vert »). **`assemblage/1.288.0-2026-12-23` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-23-assemblage-1.288.0.md`. ⚠ Les lots des versions 1.289 et suivantes, codés en brouillon, partent d'avant : ils doivent reprendre ce `main`.
+
+- **Contenu** : SOLO et RàI éteints au départ (238 : #1118) ; Observation devient Suivi › Dépistage (226 : #1381) ; 123 alertes du navigateur remplacées (233 : #678, reste ouverte) ; étiqueter un geste à la fois (225 : #1281) ; bandeau « navigateur trop ancien » (224) ; six fenêtres au compteur (223).
+- **Trouvé à l'assemblage, corrigé (#1118)** : une copie de secours d'avant la 1.173, ouverte dans une installation neuve, laissait RàI et SOLO éteints. `garderAllumePourUnTrimestreDAvant` (preferences.js) sert maintenant à la migration et à l'import.
+- **Bancs** : Vitest 15 487 / 15 487. Verdict : 2 439 essais, 2 392 verts, 26 au second essai, 21 rouges tous à la base, 0 neuf, 80 sautés. Aucune délégation.
+- **Vu, pas corrigé** : `presences-lot-d-enregistrement:126` (« séance jamais saisie ») est rouge 8 fois sur 8 joué seul, sur la 1.287.0 comme sur la 1.288.0, et vert au rejeu dans la suite : le témoin « Enregistré » n'y est pas vu, les données en base sont justes. À lire avant de l'inscrire aux intermittentes.
+- **En ligne** : Netlify `6b2cad0e1ff86f27483ef773`, production, prêt à 0 h 27, `commit_ref` `1e284300a`, version 1.288.0 (build 1223-2121). Fichiers servis non comparés (hôte fermé à la session).
+- **Méthode** : lancer le balayage WebKit de GitHub AVANT le verdict du Mac, et attendre qu'il soit départagé : ici il a trouvé le défaut une fois le verdict parti, donc un verdict rejoué et un redémarrage de plus.
+- **Reste** : essais à la main de Grégoire (les sept onglets de Suivi sur l'iPad en portrait ; l'exercice d'étiquetage au doigt ; la fenêtre de refus à la suppression d'une grille utilisée).
+
+---
+
 ## 23 DÉC. 2026, 20 H 05 (Claude Code, nuage) : **1.287.0 SUR `main` ET EN LIGNE (DEMANDES 214 À 222)** — verdict WebKit complet du Mac VERT sur `8f95f0335`
 
 Mandat : `plans de travail/MANDAT-2026-12-23-assemblage-1.287.0.md` (Grégoire, 23 déc., 14 h 57, carte : « Oui, si tout est vert »). **`assemblage/1.287.0-2026-12-23` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-23-assemblage-1.287.0.md`. ⚠ Des lots des versions 1.288 à 1.295 sont codés en brouillon, hors de `main`.
