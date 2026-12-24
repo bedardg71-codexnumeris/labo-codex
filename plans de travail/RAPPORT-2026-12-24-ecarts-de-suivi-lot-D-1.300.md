@@ -77,3 +77,27 @@ Source ou stock : les trois correctifs tarissent la source et n'ont pas de stock
 4. **7.37.** Rayer l'entrée (aucun gabarit d'exemple n'est livré, et l'enseignant·e écrit sa propre phrase de signalement), ou la joindre à #668 dans la 1.301 sous la forme d'une grille d'exemple à ajouter.
 5. **S1 à S3** ci-dessus.
 6. **6.119** : la nouvelle place de « Séance non saisie », devant « Rapport » (captures).
+
+## Suite du 24 déc., 15 h 05 : « validé » par Grégoire
+
+Sa réponse tient en un mot, pour les six points. Lecture retenue, à corriger si elle est fausse :
+
+| Point | Lecture | Fait |
+|---|---|---|
+| 1 (6.37) | la proposition est acceptée | **codée** : `determinerAlerteContextuelle` (`js/profil-etudiant-calculs.js`) ne rend « En attente » que si le groupe ne permet pas de juger ; sinon l'élève sans remise est qualifié·e avec C = 0 % (palier le plus bas, « fragile »). |
+| 2 (6.40, T4) | la recommandation est acceptée | phrase gardée, entrée rayée. |
+| 3 (6.53, T5) | la première option (« Proposé » au rapport) | **codée** : le profil d'un DA absent du groupe répond « N'est plus dans le groupe. » (même fenêtre qu'avant, mots changés) ; `horsGroupe` reste. |
+| 4 (7.37) | la première option, rayer | entrée rayée ; rien n'est joint à #668. **Supposition S4** : le message offrait deux voies sans recommandation. |
+| 5 (S1 à S3) | acceptées | rien à changer. |
+| 6 (6.119) | acceptée | rien à changer. |
+
+Mesures de cette suite :
+- 6.37 sur la démo (Chromium, 10 élèves) : aucun·e élève ne change ; personne n'y est sans remise. Niveaux lus : 3 très favorables, 5 favorables, 2 fragiles.
+- Banc `audit-onglet-suivi-2026-09-05` : D1 dit maintenant « fragile » pour l'élève présent·e qui n'a rien remis quand quatre travaux sont évalués (avant : « En attente ») ; D2 tient « En attente » tant qu'aucune copie n'est évaluée. Break-tests : la garde retirée, D1 rougit ; « En attente » supprimé, D2 rougit.
+- 6.53 : `sentinelle-lot-E-745-eleve-exclu` (o) et `profil-867-confidentiel-enregistrer.spec.js` (Chromium, 3 verts) lisent les nouveaux mots.
+- Vitest entier : 15 860 verts.
+- Stock : aucun ; les deux correctifs changent ce qu'un écran dit, pas ce qui est écrit.
+
+Croisement neuf : `js/profil-etudiant-calculs.js` est maintenant touché (une condition dans `determinerAlerteContextuelle`, vers la ligne 2470) ; le lot B de la 1.300 y retire `_rapprochementParLeDebut` (vers la ligne 852). Lieux éloignés, jonction attendue sans conflit. `js/profil-etudiant-sections-affichage.js` : une ligne.
+
+Limite connue de 6.53 : un DA qui n'a jamais été dans le groupe lit aussi « N'est plus dans le groupe. » ; rien ne distingue les deux cas.
