@@ -133,7 +133,8 @@ for (const [largeur, hauteur] of [[1180, 820], [820, 1180]]) {
             }
             if (CAPTURES && largeur === 1180) {
                 await allerAPratiques(page);
-                await page.waitForTimeout(800);   // capture seulement : la page finit son fondu d'entrée
+                // Capture seulement : on attend la fin du fondu d'entrée (une condition, pas un délai).
+                await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => null))));
                 await page.screenshot({ path: path.join(CAPTURES, `pratiques-bouton-${suffixe}.png`) });
             }
         });
