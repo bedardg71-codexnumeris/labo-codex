@@ -1,0 +1,165 @@
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { attendreApplication } from './harness/attendre-application.js';
+import { texteDuFichier, enWindows1252 } from '../fixtures/appreciation-fictive.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const racineProjet = path.resolve(__dirname, '..', '..');
+const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
+
+// PORTRAIT DE FIN DE TRIMESTRE, LOT 1 (24 déc. 2026) — l'import de l'appréciation de l'enseignement, PAR L'ÉCRAN :
+// Labo › Bilan › « Importer les résultats ». Le fichier est FICTIF (tests/fixtures/appreciation-fictive.js) :
+// Windows-1252, point-virgule, deux colonnes par question, une question ouverte. Écrit et éprouvé sous Chromium
+// (session cloud) ; le verdict WebKit se prend sur le Mac.
+//
+// Captures (facultatives) : CAPTURES=/un/dossier [LARGEUR=820] npx playwright test -c playwright.chromium.config.js <ce fichier>
+
+// `net::ERR_FAILED` : le masque CSS d'une icône (styles.css), que Chromium refuse sous file:// ; WebKit ne le dit pas.
+const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i, /net::ERR_FAILED/i];
+const T = 'h2031';
+const CAPTURES = process.env.CAPTURES || '';
+
+async function capturer(page, nom) {
+    if (CAPTURES) await page.locator('#appreciation-zone').screenshot({ path: path.join(CAPTURES, nom + '.png') });
+}
+
+async function ouvrir(page, { clos = false } = {}) {
+    const erreurs = [];
+    const garder = (m) => { if (!patternsAttendus.some((re) => re.test(m))) erreurs.push(m); };
+    page.on('console', (m) => { if (m.type() === 'error') garder(`console.error: ${m.text()}`); });
+    page.on('pageerror', (e) => garder(`pageerror: ${e.message}`));
+    page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
+    await page.setViewportSize({ width: Number(process.env.LARGEUR) || 1180, height: 820 });
+    await page.goto(indexHtml);
+    await attendreApplication(page);
+    await page.evaluate(({ T, clos }) => {
+        // security-ok: fixtures littérales du banc, aucune source externe.
+        window.db.setSync('trimestres', [{ id: T, nom: 'Trimestre fictif', annee: 2031, session: 'H', actif: true, archive: clos }]);
+        window.db.setSync('cours', [{ id: 'cours-appr', codeCours: 'FIC-101', titre: 'Cours fictif' }]);
+        window.db.setSync(T + '_groupesCours', [
+            { id: 'GC_A', trimestreId: T, coursId: 'cours-appr', groupeNum: '01', actif: true },
+            { id: 'GC_B', trimestreId: T, coursId: 'cours-appr', groupeNum: '02', actif: true }]);
+        window.trimestreActif = T;
+        window.db.setSync('trimestreActif', T);
+        window.db.setSync('groupeCoursActif', { id: 'GC_A', trimestreId: T });
+        window.afficherSection('labo');
+        window.afficherSousSection('labo-bilan');
+        window.BilanReflexif.afficherVue('import');
+    }, { T, clos });
+    await page.locator('#appreciation-zone .appreciation').waitFor();
+    return erreurs;
+}
+
+async function deposer(page) {
+    await page.locator('#appreciation-fichier').setInputFiles({
+        name: 'appreciation-fictive.csv', mimeType: 'text/csv', buffer: Buffer.from(enWindows1252(texteDuFichier()))
+    });
+    await expect(page.locator('#appreciation-titre')).toHaveText('Ce que Luciole a compris du fichier');
+}
+
+const lue = (page, gc) => page.evaluate((c) => window.db.getSync(c, null), `${T}_appreciationEnseignement_gc_${gc}`);
+
+test('le fichier est lu, confirmé, relu, puis rangé dans son groupe-cours', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const zone = page.locator('#appreciation-zone');
+    await expect(zone.locator('.appreciation-groupe')).toHaveCount(2);
+    await expect(zone).toContainText('Aucune appréciation importée');
+    await capturer(page, '1-accueil');
+
+    await deposer(page);
+    // Ce que Luciole a compris : 6 bulletins, 4 questions, 2 commentaires (les deux réponses de ponctuation n'en sont pas).
+    await expect(zone.locator('.appreciation-intro')).toContainText('6\u00a0bulletins, 4\u00a0questions, 2\u00a0commentaires');
+    await expect(zone.locator('#appreciation-groupe')).toHaveValue('GC_A');
+    await expect(zone.locator('#appreciation-colonne')).toHaveValue('Valeur');
+    await expect(zone).toContainText('2\u00a0réponses faites seulement de ponctuation ne sont pas comptées comme commentaire.');
+    await expect(zone.locator('.appreciation-alerte')).toContainText('1\u00a0bulletin ne porte aucune réponse d\u2019accord ou de désaccord.');
+    // Les accents du fichier Windows-1252 sont là.
+    await expect(zone.locator('textarea.appreciation-texte').first()).toHaveValue('J\u2019ai assisté aux séances du cours');
+    await capturer(page, '2-confirmation');
+
+    // Corriger un texte, nommer une section, masquer un nom, écarter un commentaire.
+    await zone.locator('textarea.appreciation-texte').nth(1).fill('J\u2019ai remis mes travaux à la date prévue');
+    await zone.locator('textarea.appreciation-texte').nth(1).dispatchEvent('change');
+    await zone.locator('#appreciation-section-2').fill('Le cours');
+    await zone.locator('#appreciation-section-2').dispatchEvent('change');
+    const premier = zone.locator('#appreciation-commentaire-0');
+    await premier.getByRole('button', { name: 'Mme', exact: true }).click();
+    await premier.getByRole('button', { name: 'Tremblay-Fictive', exact: true }).click();
+    await expect(premier.getByRole('button', { name: 'Tremblay-Fictive', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(premier.getByRole('button', { name: 'Tremblay-Fictive', exact: true })).toBeFocused();
+    await zone.locator('#appreciation-commentaire-1').getByRole('button', { name: 'Écarter ce commentaire' }).click();
+    await expect(zone.locator('#appreciation-commentaire-1').getByRole('button', { name: 'Garder ce commentaire' })).toBeFocused();
+    await capturer(page, '3-relecture');
+
+    // Rien n'est écrit avant la confirmation.
+    expect(await lue(page, 'GC_A')).toBeNull();
+    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await expect(zone.locator('.appreciation-message')).toHaveText('Appréciation enregistrée\u00a0: 6\u00a0bulletins.');
+
+    const enr = await lue(page, 'GC_A');
+    expect(enr.nbBulletins).toBe(6);
+    expect(enr.nbBulletinsSansAvis).toBe(1);
+    expect(enr.sections.map((s) => [s.id, s.titre, s.questions.length])).toEqual([['1', '', 2], ['2', 'Le cours', 2]]);
+    expect(enr.sections[0].questions[1].texte).toBe('J\u2019ai remis mes travaux à la date prévue');
+    expect(enr.commentaires).toMatchObject({ textes: ['Le cours de [\u2026] était bien structuré.'], nbRecus: 2, nbEcartes: 1 });
+    expect(JSON.stringify(enr)).not.toContain('Tremblay');
+    expect(JSON.stringify(enr)).not.toContain('1001');
+
+    // Les résultats du groupe : le « % en accord » de 2.2 (quatre réponses exprimées, toutes en accord, deux « ne s'applique pas »).
+    const rangee = zone.locator('.appreciation-resultats tbody tr', { hasText: 'Les rétroactions' });
+    await expect(rangee.locator('td').nth(4)).toHaveText('100\u00a0%');
+    await expect(rangee.locator('td').nth(5)).toHaveText('2');
+    await expect(zone.locator('.appreciation-resultats caption').nth(1)).toHaveText('Le cours');
+    await expect(zone.locator('.appreciation-commentaires-lus li')).toHaveText(['Le cours de [\u2026] était bien structuré.']);
+    await capturer(page, '4-resultats');
+    expect(erreurs).toEqual([]);
+});
+
+test('un second groupe-cours ne remplace pas le premier, et les choix du premier import sont repris', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const zone = page.locator('#appreciation-zone');
+    await deposer(page);
+    await zone.locator('#appreciation-section-2').fill('Le cours');
+    await zone.locator('#appreciation-section-2').dispatchEvent('change');
+    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await expect(zone.locator('.appreciation-message')).toContainText('Appréciation enregistrée');
+
+    await deposer(page);
+    await expect(zone).toContainText('Tes choix du dernier import sont repris');
+    await expect(zone.locator('#appreciation-section-2')).toHaveValue('Le cours');
+    await zone.locator('#appreciation-groupe').focus();
+    await zone.locator('#appreciation-groupe').selectOption('GC_B');
+    // L'écran se redessine (l'avis de remplacement) : le champ garde le focus.
+    await expect(zone.locator('#appreciation-groupe')).toBeFocused();
+    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await expect(zone.locator('.appreciation-message')).toContainText('Appréciation enregistrée');
+    expect((await lue(page, 'GC_A')).nbBulletins).toBe(6);
+    expect((await lue(page, 'GC_B')).nbBulletins).toBe(6);
+    // Les réponses au questionnaire maison (resultatsBilan) ne sont pas touchées.
+    expect(await page.evaluate((c) => window.db.getSync(c, null), `${T}_resultatsBilan`)).toBeNull();
+    expect(erreurs).toEqual([]);
+});
+
+test('sans groupe-cours choisi, rien n\'est enregistré ; un fichier qui n\'est pas un tableau est refusé', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const zone = page.locator('#appreciation-zone');
+    await deposer(page);
+    await zone.locator('#appreciation-groupe').selectOption('');
+    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await expect(zone.locator('.appreciation-message')).toHaveText('Choisis le groupe-cours de ce fichier.');
+    expect(await lue(page, 'GC_A')).toBeNull();
+    await zone.getByRole('button', { name: 'Annuler' }).click();
+
+    await page.locator('#appreciation-fichier').setInputFiles({ name: 'image.csv', mimeType: 'text/csv', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 1]) });
+    await expect(zone.locator('.appreciation-message')).toContainText('Ce fichier n\u2019est pas un tableau de réponses');
+    expect(erreurs).toEqual([]);
+});
+
+test('un trimestre clos n\'offre pas l\'import', async ({ page }) => {
+    const erreurs = await ouvrir(page, { clos: true });
+    const zone = page.locator('#appreciation-zone');
+    await expect(zone).toContainText('Ce trimestre est clos');
+    await expect(zone.getByRole('button', { name: 'Importer un fichier d\u2019appréciation' })).toHaveCount(0);
+    expect(erreurs).toEqual([]);
+});
