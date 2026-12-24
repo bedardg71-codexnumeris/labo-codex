@@ -7,6 +7,21 @@
 
 ---
 
+## 24 DÉC. 2026, 14 H 51 (Claude Code, nuage) : **1.290.0 SUR `main` ET EN LIGNE (DEMANDES 229, 235, 236 ET 237)** — verdict WebKit complet du Mac VERT sur `e741af7e4`
+
+Mandat : `plans de travail/MANDAT-2026-12-24-assemblage-1.290.0.md` (Grégoire, 24 déc., 6 h 56 : « J'approuve d'avance les mises en ligne jusqu'à 1.299 quand safari est vert » ; Nouvelles validées à 7 h 40). **`assemblage/1.290.0-2026-12-24` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-24-assemblage-1.290.0.md`. ⚠ Les lots des versions 1.291 et suivantes, codés en brouillon ou réunis à l'essai, partent d'avant : ils doivent reprendre ce `main`, dont la correction de #1286 (`171c9a841`).
+
+- **Contenu** : corriger, retirer et reprendre une séance d'un dossier d'aide (229) ; réunir les dossiers à la fusion de deux codex, un service qui porte des dossiers ne se supprime plus (235) : #1343, points 1 à 3, 6, 7 et 10, la fiche reste ouverte ; le mois des séances dans l'Accueil d'un service (236 : #1379) ; l'aperçu d'une photo dit la taille gardée (237 : #1286).
+- **Corrigé à l'assemblage** : le premier verdict (`6c1c0e4fc`) a rougi pour vrai. Le poids annoncé d'une photo, calibré sous Chromium, était trop bas dans Safari (227 Ko annoncés, 404 Ko gardés) ; deux jeux de taux, mesurés sur le Mac. **WebKit de Linux n'a pas l'encodeur JPEG d'Apple : un poids ou un rendu se mesure sur le Mac.**
+- **Bancs** : Vitest 15 629 / 15 629. Verdict : 2 455 essais, 2 406 verts, 27 au second essai, 22 rouges tous à la base, 0 neuf, 80 sautés. Aucune délégation.
+- **Complexité** (1.289.0 → 1.290.0, `node tests/unit/_helpers/complexite.js`) : au-dessus de 15, 419 → 419 ; somme 10 617 → 10 625 ; au-dessus de 30, 73 → 73 ; fichiers au-dessus de 1 000 lignes, 52 → 52.
+- **En ligne** : Netlify `6b2d779a55d65f6980a06252`, production, prêt à 14 h 51, `commit_ref` `68dd8e8b9`, version 1.290.0 (build 1224-1003). Fichiers servis non comparés (hôte fermé à la session).
+- **Méthode** : un seul redémarrage du Mac pour deux passages ; après l'arrêt du premier, le reste des essais joué en reconnaissance avant de corriger. 19b et 20b figés une fois chacun, rejoués par la commande directe.
+- **Vu, code d'avant, non corrigé, sans fiche** : la fenêtre de fusion montre parfois une rangée technique (« metadata / snapshots_… ») ; le refus de supprimer un service affiche un identifiant interne et « dis-le-moi en session ».
+- **Reste** : essais à la main de Grégoire sur l'iPad (corriger une séance, le mois des séances) ; `docs/backlog-fermetures-2026-12-24` à joindre à `main`.
+
+---
+
 ## 24 DÉC. 2026, 7 H 06 (Claude Code, nuage) : **1.289.0 SUR `main` ET EN LIGNE (DEMANDES 228, 240, 242, 252 ET 259)** — verdict WebKit complet du Mac VERT sur `37d526d01`
 
 Mandat : `plans de travail/MANDAT-2026-12-24-assemblage-1.289.0.md` (Grégoire, 24 déc., 3 h 45, carte : « Oui, si tout est vert » ; textes validés à 3 h 48). **`assemblage/1.289.0-2026-12-24` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-24-assemblage-1.289.0.md`. ⚠ Les lots des versions 1.290 et suivantes, codés en brouillon, partent d'avant : ils doivent reprendre ce `main`.
