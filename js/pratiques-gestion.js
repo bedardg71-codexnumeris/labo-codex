@@ -49,16 +49,23 @@ let enChargementFormulaire = false;
  */
 async function initialiserModulePratiquesMateriel() {
 
-    // Afficher la sidebar avec la liste des pratiques
-    await afficherListePratiquesMateriel();
-
-    // Cacher le formulaire d'édition et montrer l'accueil
+    // Cacher le formulaire d'édition et montrer l'accueil.
+    // ↻ #1350 (24 déc. 2026) : AVANT d'attendre la liste, plus après. La liste se lit en plusieurs temps ; une pratique
+    // ouverte pendant cette attente (le lien « Réglages de la pratique » du profil, qui l'ouvre 50 ms après l'arrivée ;
+    // un parcours ; une personne rapide sur un appareil lent) voyait sa fiche se refermer quand la liste arrivait, et
+    // l'accueil revenir à sa place. L'arrivée dans la page remet donc l'accueil tout de suite, et ne referme plus rien ensuite.
     const conteneurEdition = document.getElementById('conteneurEditionPratique');
     const accueil = document.getElementById('accueilPratiques');
 
     if (conteneurEdition) conteneurEdition.classList.add('u-hide');
     if (accueil) accueil.classList.remove('u-hide');
-    MenuSelection.marquer('menuPratiques', null);
+
+    // Afficher la sidebar avec la liste des pratiques
+    await afficherListePratiquesMateriel();
+
+    // Le menu dit la pratique ouverte pendant l'attente, s'il y en a une ; sinon « aucune », comme avant.
+    const ouverte = !!conteneurEdition && !conteneurEdition.classList.contains('u-hide');
+    MenuSelection.marquer('menuPratiques', ouverte ? pratiqueEnEditionMateriel : null);
 
 }
 
