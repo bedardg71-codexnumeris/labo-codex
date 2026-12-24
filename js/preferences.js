@@ -599,23 +599,35 @@
         return posees;
     }
 
+    /**
+     * La même règle, écrite dans les préférences d'ici : si `trimestres` porte un trimestre réel, les préférences
+     * absentes sont posées à `true`. Appelée par la migration du démarrage et par l'ouverture d'un ancien fichier de
+     * sauvegarde (js/import-export.js), forcément d'avant la 1.288 (on n'en fabrique plus depuis la 1.173).
+     * @param {Array} trimestres
+     * @returns {string[]|null} les clés posées ; `null` si l'écriture est refusée
+     */
+    function garderAllumePourUnTrimestreDAvant(trimestres) {
+        if (!aUnTrimestreReel(trimestres)) return [];
+        const prefs = lireStockage();
+        const posees = garderAllumeCeQuiLEtait(prefs);
+        if (posees.length > 0 && !ecrireStockage(prefs)) return null;
+        return posees;
+    }
+
     /** @returns {{effectuee: boolean, clesPosees: string[], erreurs: string[]}} */
     function migrerDefautsEteints1118() {
         const rapport = { effectuee: false, clesPosees: [], erreurs: [] };
         try {
             if (db.getSync(CLE_FLAG_DEFAUTS_ETEINTS, false) === true) return rapport;
 
-            if (aUnTrimestreReel(db.getSync('trimestres', []))) {
-                const prefs = lireStockage();
-                const posees = garderAllumeCeQuiLEtait(prefs);
-                if (posees.length > 0) {
-                    if (!ecrireStockage(prefs)) {
-                        rapport.erreurs.push('écriture refusée');
-                        return rapport;   // drapeau non posé : on réessaiera
-                    }
-                    rapport.clesPosees = posees;
-                    console.warn('[preferences] #1118 : ' + posees.join(', ') + ' gardée(s) allumée(s) (installation d\'avant la 1.288)');
-                }
+            const posees = garderAllumePourUnTrimestreDAvant(db.getSync('trimestres', []));
+            if (posees === null) {
+                rapport.erreurs.push('écriture refusée');
+                return rapport;   // drapeau non posé : on réessaiera
+            }
+            if (posees.length > 0) {
+                rapport.clesPosees = posees;
+                console.warn('[preferences] #1118 : ' + posees.join(', ') + ' gardée(s) allumée(s) (installation d\'avant la 1.288)');
             }
             if (db.setSync(CLE_FLAG_DEFAUTS_ETEINTS, true) === false) {
                 rapport.erreurs.push('drapeau refusé');
@@ -748,6 +760,7 @@
     window.enrichirPrefsV3DepuisTrimestres = enrichirPrefsV3DepuisTrimestres;
     window.migrerDefautsEteints1118 = migrerDefautsEteints1118;
     window.garderAllumeCeQuiLEtait = garderAllumeCeQuiLEtait;
+    window.garderAllumePourUnTrimestreDAvant = garderAllumePourUnTrimestreDAvant;
     window.aUnTrimestreReel = aUnTrimestreReel;
     window.obtenirDefautsPreferences = obtenirDefauts;
     window.listerClesPreferencesConnues = listerClesConnues;

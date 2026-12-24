@@ -55,6 +55,9 @@ import { attendreApplication } from './harness/attendre-application.js';
 // `BibliothequeIA.zipDeLaSection` et `BibliothequeIA.copierDeLaSection` (avant : `SkillPratiqueNotation.…`). Mêmes mots.
 // Le HTML de cet écran ne porte aucune mesure en pixels. À rejouer sous WebKit au verdict du Mac.
 //
+// ↻ 23 déc. 2026 (assemblage de la 1.288.0) — l'écran « accueil » SEUL repris, à la main : le lien « Guides pédagogiques »
+// mène à `suivi|suivi-depistage` (avant : la page Observation de Labo ; lot D, #1381). Seul écart mesuré sous WebKit Linux.
+//
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.
 

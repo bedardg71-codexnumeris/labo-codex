@@ -3787,6 +3787,9 @@ async function executerImportSelectif() {
                     await db.set(cleConf, parseValeur(donnees[cleConf]));
                 }
             }
+            // #1118 (1.288) : un ancien fichier de sauvegarde vient d'une version où RàI et SOLO étaient allumés au
+            // départ ; ils le restent, comme à l'ouverture d'un codex d'avant la 1.288.
+            window.garderAllumePourUnTrimestreDAvant?.(parseValeur(donnees.trimestres));
             compteurs.donnees++;
             details.push('Configuration du cours');
         }

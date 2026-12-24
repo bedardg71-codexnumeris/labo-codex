@@ -102,6 +102,21 @@ describe('#1118 · A1 — la migration : ce qui était allumé le reste', () => 
         expect(store.preferencesUtilisateur).toEqual({ activerRai: true, afficherDescriptionsSOLO: true });
     });
 
+    it('⭐ une ancienne copie de secours (assemblage de la 1.288) : drapeau déjà posé, un trimestre réel du fichier garde les deux allumées ; la démo, ou un choix, non', () => {
+        const { win, store } = laboratoire({ [DRAPEAU]: true });
+        expect(win.garderAllumePourUnTrimestreDAvant([TRIMESTRE_DEMO])).toEqual([]);
+        expect(win.garderAllumePourUnTrimestreDAvant(undefined)).toEqual([]);
+        expect(store.preferencesUtilisateur).toBeUndefined();
+        expect(win.garderAllumePourUnTrimestreDAvant([TRIMESTRE_REEL])).toEqual(['activerRai', 'afficherDescriptionsSOLO']);
+        expect(store.preferencesUtilisateur).toEqual({ activerRai: true, afficherDescriptionsSOLO: true });
+        const choisi = laboratoire({ preferencesUtilisateur: { activerRai: false, afficherDescriptionsSOLO: false } });
+        choisi.win.garderAllumePourUnTrimestreDAvant([TRIMESTRE_REEL]);
+        expect(choisi.store.preferencesUtilisateur).toEqual({ activerRai: false, afficherDescriptionsSOLO: false });
+        // L'ouverture de l'ancien fichier l'appelle, dans le bloc qui écrit ses trimestres.
+        const bloc = tranche(lire('js/import-export.js'), "if (isChecked('configuration')) {", "details.push('Configuration du cours')");
+        expect(bloc).toContain('window.garderAllumePourUnTrimestreDAvant?.(parseValeur(donnees.trimestres))');
+    });
+
     it('au démarrage, elle passe APRÈS la migration V3 et l\'enrichissement', () => {
         const lancement = tranche(lire('js/preferences.js'), 'function lancerMigrationAuDemarrage()', 'if (document.readyState');
         const ordre = ['migrerPreferencesV3();', 'enrichirPrefsV3DepuisTrimestres();', 'migrerDefautsEteints1118();'].map((m) => lancement.indexOf(m));
