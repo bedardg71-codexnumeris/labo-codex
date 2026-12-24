@@ -378,6 +378,9 @@ for (const [L, H] of TAILLES) {
         await page.keyboard.press('Escape');   // Échap pose l'outil : la carte reste (elle ne se ferme que par son lien)
         await expect(page.locator('#dissection-terminer')).toBeHidden();
         await carteDeLaPage(page);
+        // #1281 (1.288) : les trois étapes, lues une fois, se sont repliées au premier geste ; « Comment étiqueter ? » les rend.
+        await expect(pageLue(page)).toHaveCount(0);
+        await bulle(page).locator('.parcours-bulle-boutons button', { hasText: 'Comment étiqueter ?' }).click();
         await expect.poll(async () => norm(await pageLue(page).textContent())).toContain('1. Touche une étiquette dans la légende.');
 
         // La grille prête ; l'interrupteur éteint par la personne, puis « Créer ma grille » : créer n'écrit rien.
@@ -640,7 +643,8 @@ for (const [L, H] of TAILLES) {
             const e = window.materielDissection.etatCourant();
             return e.exemple === 'exercice' && Object.keys(e.liens).length === 0;
         })).toBe(true);
-        await gesteEst(page, 'Ta grille n’a pas encore de nom : prends « Titre », puis touche son nom dans ta grille.');
+        // #1281 (1.288) : l'exercice mène dans son ordre fixe ; son premier pas nomme la partie.
+        await gesteEst(page, 'Prends « Titre », puis touche « Journal de lecture ».');
         await contourSur(page, etiquette('titre'));
         await poser(page, 'titre', ['Journal de lecture']);
         expect(await lireDonnees(page), '« Étiqueter l’exemple moi-même » n’écrit rien').toEqual({ brouillon: B, grilles });

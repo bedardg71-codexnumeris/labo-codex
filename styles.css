@@ -32487,6 +32487,8 @@ body.mode-clair {
 .dissection-etiquette-aide { grid-column: 2; grid-row: 2; font-size: 0.8rem; color: var(--texte-secondaire); line-height: 1.3; }
 .dissection-etiquette-precision { grid-column: 2; grid-row: 3; font-size: 0.78rem; font-style: italic; color: var(--texte-secondaire); line-height: 1.3; margin-top: 2px; }
 .dissection-etiquette-compte { grid-column: 3; grid-row: 1; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; color: var(--texte-secondaire); font-variant-numeric: tabular-nums; }
+/* #1281 : dans l'exercice sur l'exemple, l'étiquette d'un pas fait. Grisée, elle reste prenable ; en main, elle se voit. */
+.dissection-etiquette.dissection-etiquette-faite:not([aria-pressed="true"]) { opacity: 0.45; }
 .dissection-eclair { animation: dissection-eclair .9s ease 1; }
 @keyframes dissection-eclair { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .dissection-eclair { animation: none; } }
