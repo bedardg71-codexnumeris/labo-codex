@@ -233,7 +233,11 @@
         // Portrait de fin de trimestre, lot 1 (24 déc. 2026) : l'appréciation de l'enseignement importée.
         // Clé RÉELLE composée : `<trim>_appreciationEnseignement_gc_<groupeCoursId>`, une par groupe-cours
         // (appreciation-enseignement.js) ; le nom seul n'est jamais écrit. Clé neuve, sans ancienne forme nue.
-        'appreciationEnseignement'
+        'appreciationEnseignement',
+        // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : « Ce que je retiens de ce groupe ». Clé RÉELLE composée :
+        // `<trim>_portraitGroupe_gc_<groupeCoursId>`, une par groupe-cours (portrait-trimestre-production.js) ; le nom seul
+        // n'est jamais écrit. Clé neuve, sans ancienne forme nue.
+        'portraitGroupe'
     ];
 
     // #1043 (10 déc. 2026) — LES CLÉS DU REGISTRE DONT L'ANCIENNE CLÉ NUE RESTE EN PLACE. Les trois boucles du

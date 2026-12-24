@@ -1,0 +1,29 @@
+/* Portrait de fin de trimestre, lot 2 (24 déc. 2026) — la production du portrait du groupe
+   (`js/portrait-trimestre-ecran.js`) : Labo › Bilan › « Portrait du groupe », et l'étape de la fenêtre « Clore ».
+   Aucune couleur neuve ; les cibles tactiles tiennent 44 px. Le PDF, lui, ne lit rien d'ici. */
+.portrait { max-width: 760px; }
+.portrait-titre { margin: 0 0 6px; }
+.portrait-intro { margin: 0 0 8px; line-height: 1.5; }
+.portrait-note { margin: 12px 0 0; color: var(--gris-moyen); font-size: 0.85rem; line-height: 1.5; }
+.portrait-groupe {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-element);
+}
+.portrait-groupe-titre { margin: 0 0 8px; font-size: 1rem; }
+.portrait-etiquette { display: block; margin: 0 0 4px; font-weight: 600; }
+.portrait-retenu { display: block; width: 100%; min-height: 88px; margin: 0 0 10px; resize: vertical; }
+.portrait-case { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 6px; }
+.portrait-case input { width: 20px; height: 20px; flex: 0 0 auto; }
+.portrait-groupe .btn { min-height: 44px; }
+.portrait-relecture { margin: 10px 0 0; }
+.portrait-relecture .controle-form { width: 100%; min-height: 44px; }
+.portrait-relecture > .btn { margin: 12px 0 0; }
+.portrait-etat { margin: 10px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.portrait-etat-refus { color: var(--rouge-erreur); font-weight: 400; }
+.portrait-relecture[hidden], .portrait-etat[hidden] { display: none; }
+/* Dans la fenêtre « Clore » : les lignes des groupes-cours, sous le titre de l'étape. */
+.cloture-portraits { margin: 4px 0 0; }
+.cloture-portraits[hidden] { display: none; }

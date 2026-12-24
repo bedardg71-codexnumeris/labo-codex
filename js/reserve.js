@@ -187,7 +187,10 @@ var PREFIXES_PAR_GC = [
     'jugementsDenotation_gc_',
     // Portrait de fin de trimestre, lot 1 (24 déc. 2026) : l'appréciation de l'enseignement d'un groupe-cours
     // (des comptes par question et des commentaires relus, sans DA). La clé entière est au groupe.
-    'appreciationEnseignement_gc_'
+    'appreciationEnseignement_gc_',
+    // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : « Ce que je retiens de ce groupe », quelques lignes de
+    // l'enseignant·e par groupe-cours (portrait-trimestre-production.js). La clé entière est au groupe.
+    'portraitGroupe_gc_'
 ];
 
 // #1021 : ce qui ne voyage pas. Les états d'écran (une recherche tapée peut porter un nom) et
@@ -208,7 +211,9 @@ var CLES_EXCLUES_ARCHIVE = [
     'jetonsEtudiants',
     // Le nom seul d'`appreciationEnseignement` n'est jamais écrit : l'appréciation vit dans la clé du groupe-cours
     // (`appreciationEnseignement_gc_<id>`, PREFIXES_PAR_GC).
-    'appreciationEnseignement'
+    'appreciationEnseignement',
+    // De même pour `portraitGroupe` : seule `portraitGroupe_gc_<id>` est écrite.
+    'portraitGroupe'
 ];
 
 /**

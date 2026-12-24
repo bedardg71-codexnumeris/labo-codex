@@ -4422,6 +4422,9 @@ window.mettreAJourDisciplinePratique = mettreAJourDisciplinePratique;
 // Fonctions bibliothèque (manquantes avant Phase 5)
 window.dupliquerPratiqueBibliotheque = dupliquerPratiqueBibliotheque;
 window.renommerPratiqueDepuisBibliotheque = renommerPratiqueDepuisBibliotheque;
+// Portrait de fin de trimestre, lot 2 (24 déc. 2026) : la famille d'une pratique EN MOTS (nom et résumé validés), lue par
+// le portrait du groupe (js/portrait-trimestre.js) pour écrire la pratique sans recopier ces mots.
+window.familleDeLaPratique = familleDeLaPratique;
 // Brique C namespacing pas 5 — import inter-trimestre de pratiques (modèle COPIE).
 window.listerTrimestresAvecPratiques = listerTrimestresAvecPratiques;
 window.afficherPratiquesTrimestreModal = afficherPratiquesTrimestreModal;

@@ -605,8 +605,14 @@ function cleDuGroupeCours(groupeCoursId) {
     return base + SUFFIXE_GC + groupeCoursId;
 }
 
-function lire(groupeCoursId) {
-    const cleCible = cleDuGroupeCours(groupeCoursId);
+/**
+ * L'appréciation d'un groupe-cours. `trimestreId` (facultatif) : un trimestre NOMMÉ plutôt que le trimestre actif
+ * (le portrait de fin de trimestre se produit à « Clore », pour un trimestre qu'on a quitté).
+ */
+function lire(groupeCoursId, trimestreId) {
+    const cleCible = trimestreId
+        ? (groupeCoursId ? trimestreId + '_' + NOM_CLE + SUFFIXE_GC + groupeCoursId : null)
+        : cleDuGroupeCours(groupeCoursId);
     if (!cleCible) return null;
     const v = db.getSync(cleCible, null);
     return (v && typeof v === 'object' && v.version === VERSION) ? v : null;
