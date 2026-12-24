@@ -210,6 +210,16 @@
     function centreAide() { var s = service(); return !!s && s.typeService === 'centre-aide'; }
     /** L'une ou l'autre phrase, selon le type du service. */
     function selon(adaptes, centre) { return centreAide() ? centre : adaptes; }
+    /**
+     * 1.291, lot B (M14, validé par Grégoire le 23 déc. 2026) : LA PERSONNE SUIVIE PORTE LE MOT DE L'ÉCRAN. Les textes de
+     * ce parcours sont écrits avec « élève », le mot des services adaptés ; dans un centre d'aide, où l'écran dit
+     * « étudiant·e » (« Étudiant·es sans dossier »), chaque bulle le dit aussi. Posé en UN point, à la sortie des lignes,
+     * du lieu et de l'objectif (plus bas), pour qu'aucune phrase ne l'oublie.
+     */
+    function auMotDeLEcran(texte) {
+        if (typeof texte !== 'string' || !centreAide()) return texte;
+        return texte.replace(/élèves/g, 'étudiant·es').replace(/élève/g, 'étudiant·e');
+    }
 
     /** Un libellé de la vue, mot pour mot, dans les mots du type affiché (`VueOrthopedagogie.MOTS` ou `MOTS_CENTRE_AIDE`). */
     function mot(cle) {
@@ -572,6 +582,8 @@
             lignes: function () {
                 var un = [
                     note('Une séance est un moment de travail avec l\'élève.'),
+                    // 1.291, lot B (M18) : la 1.290 permet de corriger une séance ou de la retirer.
+                    note('Une erreur ? Tu pourras corriger la séance ou la retirer : retirée, elle reste au dossier, barrée. Tu peux la reprendre.'),
                     consigne(clique(mot('inscrireSeance')))
                 ];
                 if (relecture()) un = relu(un);
@@ -641,6 +653,10 @@
                 return [
                     note(selon('L\'épisode de service', 'Le trimestre') + ' montre ton intervention, sa séance et ton observation.'),
                     note('Tout ce que tu inscriras s\'ajoutera ici, à sa date.'),
+                    // 1.291, lot B (M16 et M17) : où trouver la suite, selon ce que ce type de service offre.
+                    note(selon(
+                        'Pour la suite : le bilan se prépare depuis le dossier et tes codes d\'observation se règlent sous « ' + mot('ongletReglages') + ' », à « ' + (mot('sousCodes') || 'Codes') + ' ».',
+                        'Pour la suite : le bilan d\'un·e étudiant·e se prépare depuis son dossier et celui du service a son propre écran. Une visite sans dossier s\'inscrit sous « ' + (mot('titreRencontres') || 'Rencontres ponctuelles') + ' », à l\'onglet des dossiers.')),
                     consigne(clique('Terminer'))
                 ];
             },
@@ -664,12 +680,25 @@
         var lieuDit = e.lieuDit, contour = e.contour;
         e.lieuDit = function () {
             var dit = typeof lieuDit === 'function' ? lieuDit() : (lieuDit || '');
+            dit = auMotDeLEcran(dit);
             if (!relecture()) return dit;
             var s = null;
             try { s = e.section ? e.section() : null; } catch (err) { s = null; }
             return RELIS + (!e.section || (s && s.offsetParent !== null) ? ' ' + dit : '');
         };
         if (contour) e.contour = function () { return relecture() ? null : contour(); };
+        var lignes = e.lignes;
+        if (typeof lignes === 'function') e.lignes = function () {
+            var l = lignes.apply(this, arguments);
+            if (!Array.isArray(l) || !centreAide()) return l;
+            return l.map(function (x) {
+                if (!x || typeof x.texte !== 'string') return x;
+                var copie = {};
+                Object.keys(x).forEach(function (c) { copie[c] = x[c]; });
+                copie.texte = auMotDeLEcran(x.texte);
+                return copie;
+            });
+        };
         var faite = e.atteint;
         e.atteint = function () {
             if (M().etapeCourante() !== k) return false;
@@ -698,8 +727,8 @@
         get entree() { return titre() + ' · ' + mots().temps; },
         verbe: 'clique sur',
         sansSuite: true,
-        objectif: 'À la fin de ce parcours, tu seras en mesure ' + EN_MESURE + '.',
-        objectifAtteint: 'Objectif atteint : tu es en mesure ' + EN_MESURE + '.'
+        get objectif() { return auMotDeLEcran('À la fin de ce parcours, tu seras en mesure ' + EN_MESURE + '.'); },
+        get objectifAtteint() { return auMotDeLEcran('Objectif atteint : tu es en mesure ' + EN_MESURE + '.'); }
     };
 
     // ---------- Le lancement, la fin ----------

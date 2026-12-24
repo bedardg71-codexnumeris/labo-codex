@@ -92,7 +92,7 @@
                 lieuSuite: ": c'est là que tu vois où en est chaque étudiant·e de ton groupe.",
                 lignes: [
                     ['n', "Dans la démo, tu regardes ton deuxième groupe, avec le matériel de l'exemple. Rien ne touche à tes données."],
-                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », le suivi de tes cibles viendra dans une prochaine version."],
+                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
                     ['n', "Tu sais déjà, en rendant des productions évaluées, qui a eu de la difficulté. Ici, l'application garde ces résultats en mémoire et les met sous tes yeux avant le prochain cours."],
                     ['n', "Chaque point blanc est un·e étudiant·e. Dans ce parcours, on regarde surtout la bande « Performance (P) » : elle vient des évaluations."],
                     ['n', "Tapir Doux t'a remis sa production, mais elle n'est pas encore évaluée : son point est gris, tout à gauche de la bande."],
@@ -203,7 +203,7 @@
                 lieuSuite: ": c'est là que tu vois où en est chaque étudiant·e de ton groupe.",
                 lignes: [
                     ['n', "Cette fois, c'est ta propre classe : ce que tu vois vient de tes présences et de tes évaluations, et l'intervention que tu créeras restera dans ton application."],
-                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », le suivi de tes cibles viendra dans une prochaine version."],
+                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
                     ['n', "Chaque point blanc est un·e de tes étudiant·es. Sa place sur une bande dit où il ou elle en est."],
                     ['n', "La bande « Assiduité (A) » vient de tes présences. Les deux autres, « Complétion (C) » et « Performance (P) », se remplissent à mesure que tu reçois des productions et que tu les évalues."],
                     ['n', "Les zones de couleur viennent de tes propres seuils."],
@@ -253,7 +253,7 @@
                 titre: "Ta grille de dépistage",
                 confirme: "C'est fait : tu as lu son niveau.",
                 lignes: [
-                    ['n', "Son profil ne nomme aucun défi : l'application ne sait pas encore à quels critères comparer ses résultats."],
+                    ['n', "Sa carte le dit : aucune grille de critères n'est désignée pour le dépistage. Sans elle, l'application n'a rien à quoi comparer ses résultats, critère par critère."],
                     ['n', "Il lui faut ta grille de dépistage : celle dont les critères reviennent le plus souvent dans tes évaluations."],
                     ['n', "L'application reconnaît un critère à son nom : dans tes autres grilles, elle ne retient que les critères qui portent le même nom qu'un critère de celle-ci."],
                     ['c', "Touche « Régler le dépistage »"]
@@ -304,6 +304,7 @@
                     ['n', "Ce qui suit, tu le feras une fois l'intervention donnée."],
                     ['n', "Tu rouvres la fiche (à l'onglet « Interventions », par le bouton « Ouvrir », ou depuis son profil), tu coches les personnes présentes et tu notes ce que tu as observé sous « Observations générales »."],
                     ['n', "Tu choisis ensuite « Terminée »."],
+                    ['n', "Si une personne a manqué une séance, l'application te demande alors si l'intervention compte pour cette absence. C'est toi qui décides."],
                     ['n', "Le « Bilan post-intervention » apparaît : pour chaque critère ou objectif ciblé, puis pour l'assiduité et la complétion, les résultats avant et après et l'écart avec le reste du groupe ; ensuite, « Objectif atteint ? » et « Suite envisagée »."],
                     ['n', "Une remontée n'est qu'un signe : qui part du plus bas remonte souvent un peu, même sans intervention."],
                     ['n', "Selon le bilan : reconduire, ajuster la cible ou référer. Au niveau 3, pense aux services adaptés, à l'aide pédagogique individuelle (API) et aux centres d'aide."],

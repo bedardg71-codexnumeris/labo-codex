@@ -98,6 +98,16 @@ function blocDeLaBulle(k) {
 
 // ↻ 27 nov. 2026 (trois familles, textes 26 et 27) : les explications de la consigne sont lues retouchées ; chaque retouche
 // attendue ici doit trouver sa ligne (vérifié plus bas).
+// LA 1.291 (24 déc. 2026 ; mot M11 validé par Grégoire le 23 déc., 21 h 50) : à la bulle 5, « « Complexité SOLO » peut
+// rester tel quel pour l'instant. » est retirée : depuis la 1.288, le champ est caché au départ, et la bulle nommait ce
+// qu'on ne voit pas. La phrase doit encore être dans la consigne du 20 nov., une fois, et à la bulle 5 seulement.
+const SOLO_RETIREE = '« Complexité SOLO » peut rester tel quel pour l\'instant.';
+let soloVue = 0;
+function sansSolo(k, explications) {
+    const reste = explications.filter((x) => aPlat(x) !== aPlat(SOLO_RETIREE));
+    if (reste.length !== explications.length) { soloVue++; if (k !== 5) throw new Error('la phrase de SOLO est ailleurs qu\'à la bulle 5'); }
+    return reste;
+}
 const SERVIES_27 = new Set();
 const retouche27 = (liste) => { const r = retoucherLignes27(liste, aPlat, ['T26a', 'T26c', 'T27']); r.servies.forEach((s) => SERVIES_27.add(s)); return r.lignes; };
 const BULLES = Array.from({ length: 10 }, (x, i) => {
@@ -109,7 +119,7 @@ const BULLES = Array.from({ length: 10 }, (x, i) => {
         bloc,
         confirmations: [...new Set(tous.filter((x) => x.genre === 'C').map((x) => x.texte))],
         lieux: [...new Set(tous.filter((x) => x.genre === 'L').map((x) => x.texte))],
-        explications: retouche27([...new Set(tous.filter((x) => x.genre === 'E').map((x) => x.texte))]),
+        explications: sansSolo(i + 1, retouche27([...new Set(tous.filter((x) => x.genre === 'E').map((x) => x.texte))])),
         consignes: consignes.map((x) => x.texte),
         gestes: tous.filter((x) => x.genre === 'G' && consignes.indexOf(x) === -1),
         nombreDeFormes: formes.length
@@ -230,6 +240,28 @@ describe('« Nous faisons » : chaque ligne de la consigne est dans le code, dan
 
     it.each(cas)('bulle %i : la consigne de chaque forme (le dernier geste, en gras)', (k, b, c) => {
         expect(c.consignes.map(aPlat).sort()).toEqual(b.consignes.map(aPlat).sort());
+    });
+
+    it('1.291 : la phrase de SOLO, retirée, était bien à la bulle 5 de la consigne, et le code ne la dit plus', () => {
+        expect(soloVue).toBe(1);
+        expect(EVALUER).not.toContain('Complexité SOLO » peut rester');
+    });
+
+    // 1.291, lot C (M19, validé par Grégoire le 23 déc. 2026, 21 h 50) : une phrase de plus à la bulle 1, que la consigne
+    // du 20 nov. ne porte pas. Elle n'est dite que si la zone « Préparer ta pratique avec une IA » est à l'écran.
+    it('1.291 : la phrase des skills, mot pour mot, dite à la bulle 1 seulement si la zone est à l\'écran', () => {
+        expect(P.nous.phraseSkills).toBe("Tu veux d'abord y réfléchir avec une IA ? « Préparer ta pratique avec une IA », dans cette page, te donne un guide à lui remettre. L'application n'envoie rien. Tu trouveras les guides de l'échelle, de la grille et de la cartouche dans leurs propres pages.");
+        const page = P.nous.bulle1.page.toString();
+        expect(page).toMatch(/zoneSkillPratiqueALEcran\(\) \? \[note\(PHRASE_SKILLS\)\] : \[\]/);
+        expect(EVALUER.split('note(PHRASE_SKILLS)').length - 1, 'dite à un seul endroit').toBe(1);
+        const d = EVALUER.indexOf('function zoneSkillPratiqueALEcran()');
+        const corps = EVALUER.slice(d, EVALUER.indexOf('\n    }', d));
+        expect(d).toBeGreaterThan(-1);
+        expect(corps).toContain("getElementById('accueilSkillPratique')");
+        expect(corps).toContain('!z.hidden');
+        expect(lire('index.html')).toContain('id="accueilSkillPratique"');
+        // Le titre que la phrase cite est celui de la zone.
+        expect(lire('js/skills/skills-ia.js')).toContain("titre: 'Préparer ta pratique avec une IA'");
     });
 
     it('le compte : la consigne porte 10 bulles et leurs formes (2, 3, 1, 2, 4, 2, 2, 1, 3, 1)', () => {

@@ -1351,7 +1351,25 @@
             return !!suivant;
         });
         if (!suivant) suivant = contourDe(etape);
-        if (!visible(suivant) || aLAise(suivant)) return;
+        if (!visible(suivant)) return;
+        // 1.291 (écart 1 du relevé du 24 déc. 2026) : CE QUE LES LIGNES MONTRENT RESTE À L'ÉCRAN AVEC LE GESTE SUIVANT.
+        // Centrer le bouton d'un formulaire devenu plus haut (la ligne du devis, 1.287) poussait sous l'en-tête le champ
+        // dont la bulle parle : sa flèche n'avait plus où aller. Quand ce que les lignes montrent tient à l'écran avec
+        // le geste suivant, la page défile du moins possible pour les tenir ensemble ; sinon, comme avant.
+        var montres = [];
+        etat.lignes.forEach(function (l) {
+            montresDe(l.def).forEach(function (m) { if (montres.indexOf(m) === -1) montres.push(m); });
+        });
+        if (montres.length) {
+            var u = union(rectsDe(montres.concat([suivant])));
+            var haut = hautEntete() + 16, bas = basEcran() - 16;
+            if (u && u.bottom - u.top <= bas - haut) {
+                var de = u.top < haut ? u.top - haut : (u.bottom > bas ? u.bottom - bas : 0);
+                if (de) window.scrollTo({ top: Math.max(0, window.scrollY + de), behavior: 'auto' });
+                return;
+            }
+        }
+        if (aLAise(suivant)) return;
         try { suivant.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' }); } catch (e) { suivant.scrollIntoView(); }
     }
 

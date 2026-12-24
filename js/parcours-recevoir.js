@@ -470,10 +470,12 @@
             return [
                 note("Cette fois, ce sont les productions de ton groupe : chacune se rangera sous le nom de son étudiant·e, dans ton application."),
                 // Validée par Grégoire le 22 nov. 2026, 15 h 11 à 15 h 15 (CONSIGNE-2026-11-22-parcours-6-7-8-suite.md, 4).
-                note("Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », la rétroaction par cible viendra dans une prochaine version."),
+                note("Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."),
                 sansTemoin("Télécharge dans un dossier les fichiers que tes étudiant·es t'ont remis en ligne, sans les renommer (leur nom porte le DA de l'étudiant·e : l'application s'en sert pour trouver à qui est chaque production)"),
-                sansTemoin("S'ils arrivent dans un fichier ZIP, décompresse-le (la zone ne prend que des PDF et des images)"),
-                note("Ta production est sur papier, ou c'est un exposé, une performance, une entrevue ? « Rien à importer » te mène directement à l'évaluation."),
+                sansTemoin("S'ils arrivent dans un fichier ZIP, dépose-le tel quel : l'application l'ouvre et nomme les fichiers qu'elle écarte"),
+                // 1.291 (M2, validé par Grégoire le 23 déc. 2026) : la photo a sa phrase ; « Rien à importer » garde l'exposé, la performance, l'entrevue.
+                note("Leur travail est sur papier ? « Photographier une production », sous la zone, te permet de le prendre en photo, une page à la fois."),
+                note("Ta production est un exposé, une performance, une entrevue ? « Rien à importer » te mène directement à l'évaluation."),
                 consigne("Dépose les fichiers dans la zone, ou touche « Rien à importer »")
             ];
         },
@@ -623,8 +625,6 @@
                 note("Tu annotes déjà les productions ; ici, ton étudiant·e retrouvera tes marques dans le PDF que tu lui rendras."),
                 note("Pour un commentaire, prends l'outil « Texte » : tu tapes un paragraphe lisible, qui reste d'un seul tenant."),
                 note("Garde le « Stylo » pour encercler, souligner ou tracer une flèche : chaque trait y devient un élément à part."),
-                // Grégoire, 20 nov. 2026 (essai sur l'iPad), dans les deux temps.
-                note("L'outil « Stylo » sera raffiné dans une mise à jour ultérieure."),
                 note("Un tampon montre l'endroit sur la production ; dans la rétroaction, sa phrase dit ce que tu as observé, et combien de fois."),
                 { texte: "Annote la production", fait: marquePosee },
                 { texte: "Pose tes tampons là où tu observes quelque chose", fait: tamponPose },
