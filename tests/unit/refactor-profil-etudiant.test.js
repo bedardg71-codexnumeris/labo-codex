@@ -215,8 +215,7 @@ describe('profil-etudiant — régression refactoring 2026-mai (canari + sentine
             'enregistrerNotePresenceConfidentiel',   // ↻ lot E3 : une note à la fois (remplace sauvegarderNotesPresencesConfidentiel)
             'fermerModalConfidentiel',
             'sauvegarderConfidentiel',
-            'toggleServicesAdaptes',
-            'mettreAJourSousCategories',
+            'effacerDiagnosticsEnregistres',   // 23 déc. 2026 : le diagnostic retiré (toggleServicesAdaptes et mettreAJourSousCategories partis avec lui)
             'aDesInfosConfidentielles'
         ];
         for (const nom of exportsAttendus) {
