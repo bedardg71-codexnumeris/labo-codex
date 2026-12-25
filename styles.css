@@ -2829,7 +2829,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     margin-left: 0;
 }
 .etiquette-effet {
-    font-size: 0.72rem;
+    font-size: var(--taille-micro);
     color: var(--texte-secondaire);
     border: 1px solid var(--bordure-moyenne);
     border-radius: 4px;
@@ -3015,7 +3015,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .item-carte-label {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     color: var(--texte-muted, var(--bordure-pleine));
     display: block;
     margin-bottom: 2px;
@@ -3150,7 +3150,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .carte-metrique .label {
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire, var(--texte-secondaire));
     font-weight: 500;
 }
@@ -3973,7 +3973,7 @@ button.apercu-algo-segment:hover, button.apercu-algo-segment:focus-visible {
 .table-cas-fixer, .table-cas-ajouter, .table-cas-ajout-reco { align-self: flex-start; }
 .table-cas-petit { display: block; margin: 0; font-size: 0.8rem; color: var(--texte-muted); }
 .table-cas-limite { font-variant-numeric: tabular-nums; }
-#listeCriteres .table-cas .table-cas-etiquette { font-size: 0.82rem; color: var(--texte-secondaire); font-weight: 500; }
+#listeCriteres .table-cas .table-cas-etiquette { font-size: var(--taille-petit); color: var(--texte-secondaire); font-weight: 500; }
 .table-cas-reglages { display: grid; gap: 12px; }
 .table-cas-reglages--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .table-cas-reglages--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -4094,7 +4094,7 @@ button.apercu-algo-segment:hover, button.apercu-algo-segment:focus-visible {
 .calc-texte { margin: 0; font-size: 0.86rem; color: var(--texte-secondaire); max-width: 68ch; }
 .calc-carte:not([data-actif]) .calc-texte { padding-left: 28px; }
 .calc-param { max-width: 380px; margin: 0; }
-.calc-param label { font-size: 0.85rem; color: var(--texte-secondaire); }
+.calc-param label { font-size: var(--taille-controle); color: var(--texte-secondaire); }
 .calc-param .controle-form { max-width: 140px; min-height: 44px; }
 .calc-legende { margin: 0; font-size: 0.84rem; color: var(--texte-secondaire); }
 .calc-formule {
@@ -5009,7 +5009,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     margin-bottom: 5px;
     color: var(--accent-primaire);
     font-weight: 500;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 /* Indicateur visuel pour les champs obligatoires (#215) */
@@ -5305,7 +5305,7 @@ body:not(.mode-clair) .badge-source--partage {
 .cc-meta-ligne label {
     color: var(--texte-principal);
     font-weight: 500;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     margin: 0;
     cursor: pointer;
 }
@@ -6108,7 +6108,7 @@ body:not(.mode-clair) .badge-source--partage {
 .fusion2-colonne--ici { background: var(--bleu-tres-pale); }
 .fusion2-colonne p { margin: 0; }
 .fusion2-etiquette {
-    font-size: 0.78rem;
+    font-size: var(--taille-petit);
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -6883,7 +6883,7 @@ a.soutien-action:focus {
     color: var(--texte-secondaire);
     min-width: 90px;
     flex-shrink: 0;
-    font-size: 0.78rem;
+    font-size: var(--taille-petit);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
@@ -7021,7 +7021,7 @@ a.soutien-action:focus {
 }
 
 .bc-label {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     color: var(--texte-principal);
 }
@@ -7077,7 +7077,7 @@ body.chaines-etapes-masquees .barre-convergence {
 @media (max-width: 1024px) {
     .barre-convergence { gap: 0; padding: 3px 4px; }
     .bc-etape { gap: 4px; padding: 0 6px; }
-    .bc-label, .bc-info { font-size: 0.74rem; }
+    .bc-label, .bc-info { font-size: var(--taille-petit); }
     .bc-liaison { width: 10px; margin: 0 -1px; }
 }
 
@@ -7786,7 +7786,7 @@ body.chaines-etapes-masquees .barre-convergence {
 }
 
 .boite-note-finale .label {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--gris-moyen);
     margin-bottom: 5px;
 }
@@ -7875,7 +7875,7 @@ body.chaines-etapes-masquees .barre-convergence {
     margin-bottom: 5px;
     font-weight: 500;
     color: var(--accent-primaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .champ-formulaire {
@@ -8110,7 +8110,7 @@ body.chaines-etapes-masquees .barre-convergence {
 }
 
 .metrique-sidebar-label {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     color: var(--bleu-moyen);
     font-weight: 500;
 }
@@ -8619,7 +8619,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 .carte-metrique-standard .label {
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire, var(--texte-secondaire));
 }
 
@@ -10622,7 +10622,7 @@ body.mode-clair .bloc-rlo-separateur {
 }
 
 .sous-critere-label-petit {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire, var(--texte-secondaire));
 }
 
@@ -10666,7 +10666,7 @@ body.mode-clair .bloc-rlo-separateur {
     margin-bottom: 8px;
 }
 .noms-algo-libelle {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--gris-moyen);
     padding-bottom: 8px;
 }
@@ -11531,7 +11531,7 @@ pre.apercu-skill-ia-texte {
 }
 
 .resume-label {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--gris-texte);
 }
 
@@ -11593,7 +11593,7 @@ pre.apercu-skill-ia-texte {
 
 .label-compact {
     display: block;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 500;
     margin-bottom: 5px;
     color: var(--gris-texte);
@@ -12043,7 +12043,7 @@ summary.rl-tuile-entete::after {
 
 .seance-horaire-ligne label {
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     white-space: nowrap;
 }
 
@@ -12160,7 +12160,7 @@ summary.rl-tuile-entete::after {
 
 .apercu-nom-groupe-cours .label-apercu {
     display: block;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     text-transform: uppercase;
     letter-spacing: 1px;
     opacity: 0.9;
@@ -12228,7 +12228,7 @@ summary.rl-tuile-entete::after {
 }
 
 .profil-indicateur-label {
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire, var(--texte-secondaire));
 }
 
@@ -13207,7 +13207,7 @@ summary.rl-tuile-entete::after {
 
 .matrice-tableau th .niveau-label {
     display: block;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 400;
     opacity: 0.9;
 }
@@ -15396,7 +15396,7 @@ label:has(+ textarea:disabled) {
 }
 .wizard-v2-famille-etiquette {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -15589,7 +15589,7 @@ label:has(+ textarea:disabled) {
     letter-spacing: 1px;
 }
 .wizard-v2-recap-badge-label {
-    font-size: 1.2rem;
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     color: var(--recap-couleur);
 }
@@ -15859,7 +15859,7 @@ label:has(+ textarea:disabled) {
 
 /* Labels de formulaire harmonisés */
 .label-compact {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 500;
 }
 
@@ -15908,7 +15908,7 @@ label:has(+ textarea:disabled) {
 }
 
 #calendrier-trimestre .groupe-form label {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     margin-bottom: 3px;
 }
 
@@ -16086,7 +16086,7 @@ tr.ligne-import-ecartee td {
 /* Tous les labels de formulaire : 0.8rem uniforme */
 #calendrier-trimestre .groupe-form label,
 #calendrier-trimestre .panneau-formulaire label {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 500;
     color: var(--gris-fonce);
     margin-bottom: 4px;
@@ -16094,7 +16094,7 @@ tr.ligne-import-ecartee td {
 
 /* Sous-labels (Du:/Au:) : 0.7rem */
 #calendrier-trimestre .d-flex-gap-10-center label {
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
 }
 
 /* --- Uniformisation sous-titres sections --- */
@@ -18145,7 +18145,7 @@ tr.ligne-import-ecartee td {
     display: flex;
     align-items: center;
     padding: 1px 4px 0;
-    font-size: 9px;
+    font-size: var(--taille-micro);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -18166,7 +18166,7 @@ tr.ligne-import-ecartee td {
 }
 
 .prep-section-label .prep-chevron {
-    font-size: 0.65rem;
+    font-size: var(--taille-micro);
     transition: transform 0.15s;
     display: inline-block;
     width: 10px;
@@ -18291,7 +18291,7 @@ tr.ligne-import-ecartee td {
     padding: 2px 4px;
 }
 .prep-slider-groupe label {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     color: var(--texte-muted);
     display: flex;
     justify-content: space-between;
@@ -18499,7 +18499,7 @@ tr.ligne-import-ecartee td {
     font-size: 0.68rem;
 }
 .travaux-palette-eval .groupe-form label {
-    font-size: 0.72rem;
+    font-size: var(--taille-micro);
 }
 .travaux-palette-eval .groupe-form {
     margin-bottom: 4px;
@@ -18559,7 +18559,7 @@ tr.ligne-import-ecartee td {
 
 /* Label compact (champs de formulaire dans les palettes) */
 .eval-label {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     color: var(--gris-moyen);
     margin-bottom: 2px;
     display: block;
@@ -18907,7 +18907,7 @@ tr.ligne-import-ecartee td {
 #travaux-palette-eval-droite.evaluation-compacte .groupe-form .eval-label {
     margin: 0;
     color: var(--texte-secondaire);
-    font-size: 12px;
+    font-size: var(--taille-petit);
     line-height: 1.2;
 }
 #travaux-palette-eval-droite.evaluation-compacte .groupe-form .controle-form {
@@ -19047,7 +19047,7 @@ tr.ligne-import-ecartee td {
     font-size: 1.4rem;
 }
 .travaux-palette-eval .boite-note-finale .label {
-    font-size: 0.72rem;
+    font-size: var(--taille-micro);
 }
 .travaux-palette-eval input.controle-form {
     width: 100%;
@@ -19171,7 +19171,7 @@ tr.ligne-import-ecartee td {
     margin-bottom: 6px;
 }
 .travaux-panneau-lateral .label-formulaire {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     margin-bottom: 2px;
 }
 .travaux-panneau-lateral .controle-form {
@@ -19320,10 +19320,10 @@ tr.ligne-import-ecartee td {
     background: var(--surface-input);
     box-shadow: 0 0 0 1px var(--bordure-claire);
 }
-.retro-vues-radios label { min-height: 32px; font-size: 12.5px; }
+.retro-vues-radios label { min-height: 32px; font-size: var(--taille-petit); }
 /* ↻ 8 déc. 2026, police Luciole (plus large) : à 200 px, « Générale », « Spécifique » et « Bilan » ne tenaient plus sur une
    rangée (verdict WebKit). Un cran plus petits, 12 px, comme les segments de la note juste dessous. */
-.retro-vues-radios label { font-size: 12px; }
+.retro-vues-radios label { font-size: var(--taille-petit); }
 .eval-options-radios label { min-height: 30px; font-size: var(--taille-petit); }
 .retro-vues-radios input,
 .eval-options-radios input,
@@ -19562,7 +19562,7 @@ tr.ligne-import-ecartee td {
     opacity: 1;
 }
 .travaux-eval-label-val {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     color: var(--texte-principal);
     min-width: 0;
@@ -19574,7 +19574,7 @@ tr.ligne-import-ecartee td {
 }
 .travaux-eval-label-val.travaux-eval-label-production {
     font-weight: 400;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     color: var(--texte-muted);
 }
 .btn-lien-discret {
@@ -20985,7 +20985,7 @@ tr.ligne-import-ecartee td {
     margin-top: .5rem;
 }
 .rythme-prefs-grille .groupe-form { min-width: 120px; }
-.rythme-prefs-grille .label-formulaire { font-size: .8rem; }
+.rythme-prefs-grille .label-formulaire { font-size: var(--taille-petit); }
 /* Planning semaine */
 .rythme-semaine-titre {
     font-weight: 600;
@@ -21070,7 +21070,7 @@ tr.ligne-import-ecartee td {
 }
 /* Hygiène de travail */
 .rythme-hygiene-label {
-    font-size: .85rem;
+    font-size: var(--taille-controle);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -21506,7 +21506,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     box-shadow: var(--shadow-prononce);
 }
 .travaux-reference-etiquette {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     color: var(--texte-secondaire, var(--texte-secondaire));
 }
@@ -21613,7 +21613,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 
 .travaux-palette-label {
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     text-transform: uppercase;
     color: var(--gris-moyen);
     letter-spacing: 0.5px;
@@ -22350,7 +22350,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 .travaux-archivage-filtres .groupe-form label {
     display: block;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     margin-bottom: 4px;
 }
 
@@ -24241,7 +24241,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border: 0;
     cursor: pointer;
     text-align: left;
-    font-size: 9px;
+    font-size: var(--taille-micro);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -24629,7 +24629,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-lien:hover { stroke-width: 3; stroke: var(--planif-couleur-selection); }
 
 .planif-lien-label {
-    font-size: 10px;
+    font-size: var(--taille-micro);
     fill: var(--texte-secondaire, var(--texte-secondaire));
     pointer-events: none;
     text-anchor: middle;
@@ -26340,7 +26340,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 #planif-panneau label {
     display: block;
-    font-size: 11px;
+    font-size: var(--taille-micro);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -26417,7 +26417,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-panneau-prealable { margin-top: 8px; }
 .planif-checkbox-label {
     display: flex; align-items: center; gap: 6px;
-    font-size: 13px; color: var(--planif-couleur-texte); cursor: pointer;
+    font-size: var(--taille-petit); color: var(--planif-couleur-texte); cursor: pointer;
 }
 .planif-checkbox-label input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--planif-couleur-connaissance); }
 
@@ -26434,7 +26434,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     font-weight: 400;
     text-transform: none;
     letter-spacing: normal;
@@ -26445,7 +26445,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .mode-clair #planif-panneau label.planif-checkbox-label { color: var(--planif-couleur-texte); }
 #planif-panneau label.planif-objectif-servi-ligne {
     align-items: flex-start;
-    font-size: 12.5px;
+    font-size: var(--taille-petit);
 }
 
 /* ⚠ SECOND rattrapage, pour la MÊME raison — et il manquait au premier jet.
@@ -28254,7 +28254,7 @@ body.mode-clair {
 }
 .travaux-filtre-production-label {
     flex-shrink: 0;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     color: var(--texte-muted);
     padding: 4px 0;
@@ -28303,7 +28303,7 @@ body.mode-clair {
     border-radius: 8px;
     background: var(--surface-carte);
     color: var(--texte-principal);
-    font-size: 13px;
+    font-size: var(--taille-petit);
 }
 .annot-toolbar-production .travaux-filtre-production-texte {
     flex: 1;
@@ -28934,7 +28934,7 @@ body.mode-clair {
 }
 .travaux-retro-critere label {
     flex-shrink: 0;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire);
 }
 .travaux-retro-critere-input {
@@ -29624,7 +29624,7 @@ body.mode-clair {
 }
 /* Sections compactes */
 .palette-flottante .travaux-palette-label {
-    font-size: 0.6rem;
+    font-size: var(--taille-micro);
     margin-bottom: 1px;
 }
 /* Couleurs : pastilles légèrement réduites */
@@ -31477,7 +31477,7 @@ body.mode-clair {
 .habiletes-controles-label {
     font-weight: 600;
     color: var(--texte-secondaire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     flex-shrink: 0;
 }
 
@@ -31532,7 +31532,7 @@ body.mode-clair {
 }
 
 .habiletes-critere-libelle {
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     color: var(--texte-principal);
     line-height: 1.2;
 }
@@ -32285,7 +32285,7 @@ body.mode-clair {
 }
 
 .palier-niveau-signalement label {
-    font-size: 0.82rem;
+    font-size: var(--taille-petit);
     font-weight: normal;
 }
 
@@ -32322,7 +32322,7 @@ body.mode-clair {
 .profil-signalement-libelle {
     display: block;
     font-weight: 600;
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     color: var(--gris-fonce);
     line-height: 1.4;
 }
@@ -32410,7 +32410,7 @@ body.mode-clair {
     background: var(--surface-carte); border: 1px solid var(--bordure-claire);
     border-radius: var(--radius-grand); padding: 24px;
 }
-.materiel-collage label { font-weight: 600; font-size: 1rem; }
+.materiel-collage label { font-weight: 600; font-size: var(--taille-base); }
 /* 13 nov. 2026 : 96 px (160 avant). Les trois cartes de l'accueil parties dans la carte, la zone remonte ; debout sur l'iPad,
    « Ta grille » n'a plus sa place au-dessus d'elle : elle se range dessous, si la zone lui laisse la hauteur. */
 .materiel-zone { width: 100%; min-height: 96px; border: 2px dashed var(--bordure-moyenne); resize: vertical; line-height: 1.4; }
@@ -32803,10 +32803,10 @@ body.mode-clair {
 .dissection-etiquette:focus-visible { outline: 3px solid var(--accent-primaire); outline-offset: 2px; }
 .dissection-etiquette[aria-pressed="true"] { background: var(--dis-h); border-color: var(--dis-c); outline: 3px solid var(--dis-c); outline-offset: 1px; }
 .dissection-etiquette-trait { grid-column: 1; grid-row: 1 / span 3; width: 12px; height: 100%; min-height: 30px; border-radius: 3px; background: var(--dis-h); box-shadow: inset 3px 0 0 var(--dis-c); }
-.dissection-etiquette-nom { grid-column: 2; grid-row: 1; font-weight: 700; font-size: 0.93rem; line-height: 1.3; }
-.dissection-etiquette-aide { grid-column: 2; grid-row: 2; font-size: 0.8rem; color: var(--texte-secondaire); line-height: 1.3; }
-.dissection-etiquette-precision { grid-column: 2; grid-row: 3; font-size: 0.78rem; font-style: italic; color: var(--texte-secondaire); line-height: 1.3; margin-top: 2px; }
-.dissection-etiquette-compte { grid-column: 3; grid-row: 1; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; color: var(--texte-secondaire); font-variant-numeric: tabular-nums; }
+.dissection-etiquette-nom { grid-column: 2; grid-row: 1; font-weight: 700; font-size: var(--taille-base); line-height: 1.3; }
+.dissection-etiquette-aide { grid-column: 2; grid-row: 2; font-size: var(--taille-petit); color: var(--texte-secondaire); line-height: 1.3; }
+.dissection-etiquette-precision { grid-column: 2; grid-row: 3; font-size: var(--taille-petit); font-style: italic; color: var(--texte-secondaire); line-height: 1.3; margin-top: 2px; }
+.dissection-etiquette-compte { grid-column: 3; grid-row: 1; font-family: ui-monospace, Menlo, monospace; font-size: var(--taille-petit); color: var(--texte-secondaire); font-variant-numeric: tabular-nums; }
 /* #1281 : dans l'exercice sur l'exemple, l'étiquette d'un pas fait. Grisée, elle reste prenable ; en main, elle se voit. */
 .dissection-etiquette.dissection-etiquette-faite:not([aria-pressed="true"]) { opacity: 0.45; }
 .dissection-eclair { animation: dissection-eclair .9s ease 1; }

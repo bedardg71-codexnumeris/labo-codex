@@ -278,7 +278,7 @@ body.vue-simple .codex-menu {
     border-radius: var(--radius-petit);
     background: var(--btn-principal);
     color: white;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     letter-spacing: 0.02em;
 }

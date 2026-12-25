@@ -8188,7 +8188,7 @@
                 <button class="modal-fermer" data-action="fermerOverlayParent" aria-label="Fermer"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
                 <h3 class="modal-titre">Transférer des fichiers</h3>
 
-                <label style="font-size: 0.85em; color: var(--texte-secondaire);">Groupe cible :</label>
+                <label style="font-size: var(--taille-controle); color: var(--texte-secondaire);">Groupe cible :</label>
                 <select id="transfert-groupe-cible" class="controle-form" style="margin: 6px 0 12px 0; width: 100%;">
                     ${optionsGroupes}
                 </select>

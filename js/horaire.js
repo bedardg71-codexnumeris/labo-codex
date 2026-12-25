@@ -1029,13 +1029,13 @@ function genererFormulaireSeance(index, seance) {
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1.5fr 1fr 1fr 0.8fr; gap: 10px; align-items: end;">
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; font-weight: 500;">Groupe</label>
+                    <label style="font-size: var(--taille-controle); font-weight: 500;">Groupe</label>
                     <select class="controle-form" id="groupe_${index}" required>
                         ${genererOptionsGroupes()}
                     </select>
                 </div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; font-weight: 500;">Jour de la semaine</label>
+                    <label style="font-size: var(--taille-controle); font-weight: 500;">Jour de la semaine</label>
                     <select class="controle-form" id="jour_${index}" required>
                         <option value="">Choisir...</option>
                         <option value="Lundi">Lundi</option>
@@ -1046,17 +1046,17 @@ function genererFormulaireSeance(index, seance) {
                     </select>
                 </div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; font-weight: 500;">Heure début</label>
+                    <label style="font-size: var(--taille-controle); font-weight: 500;">Heure début</label>
                     <input type="time" class="controle-form" id="debut_${index}" required>
                 </div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; font-weight: 500;">Périodes</label>
+                    <label style="font-size: var(--taille-controle); font-weight: 500;">Périodes</label>
                     <select class="controle-form" id="periodes_${index}" required>
                         ${genererOptionsNombrePeriodes()}
                     </select>
                 </div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; font-weight: 500;">Local</label>
+                    <label style="font-size: var(--taille-controle); font-weight: 500;">Local</label>
                     <input type="text" class="controle-form" id="local_${index}" placeholder="Ex: 1709">
                 </div>
             </div>

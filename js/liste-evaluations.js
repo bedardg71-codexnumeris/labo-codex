@@ -751,7 +751,7 @@ function reassignerSelectionEval() {
         '<div class="modal-contenu modal-compact" style="max-width: 560px;">' +
             '<button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>' +
             '<h3 class="modal-titre">Réassigner ' + ids.length + (ids.length > 1 ? ' productions' : ' production') + '</h3>' +
-            '<label for="reassigner-selection-cible" style="font-size: 0.85em; color: var(--texte-secondaire);">Production cible :</label>' +
+            '<label for="reassigner-selection-cible" style="font-size: var(--taille-controle); color: var(--texte-secondaire);">Production cible :</label>' +
             '<select id="reassigner-selection-cible" class="controle-form" style="margin: 4px 0 12px 0; width: 100%;">' +
                 '<option value="">— Choisir une production —</option>' + optionsProductions +
             '</select>' +
@@ -2008,20 +2008,20 @@ function ouvrirProprieteFichier(fichierId) {
             '<h3 class="modal-titre">Propri\u00e9t\u00e9s du fichier</h3>' +
             apercuHTML +
             '<div class="prop-fichier-definition" id="prop-fichier-definition"><span class="prop-fichier-definition-titre">' + echapperHtml(MOTS_DEFINITION_FICHIER.titre) + '</span><span>' + echapperHtml(MOTS_DEFINITION_FICHIER.lecture) + '</span></div>' +
-            '<label style="font-size: 0.85em; color: var(--texte-secondaire);">Nom du document :</label>' +
+            '<label style="font-size: var(--taille-controle); color: var(--texte-secondaire);">Nom du document :</label>' +
             '<input type="text" id="prop-fichier-nom" class="controle-form" style="margin: 4px 0 12px 0; width: 100%;" value="' + echapperHtml(typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(fichier.nomFichier, fichier.etudiantDA) : (fichier.nomFichier || '')) + '">' +
-            '<label style="font-size: 0.85em; color: var(--texte-secondaire);">\u00c9tudiant\u00b7e :</label>' +
+            '<label style="font-size: var(--taille-controle); color: var(--texte-secondaire);">\u00c9tudiant\u00b7e :</label>' +
             '<select id="prop-fichier-etudiant" class="controle-form" style="margin: 4px 0 12px 0; width: 100%;">' +
                 '<option value="">\u2014 Non associ\u00e9 \u2014</option>' +
                 optionsEtudiants +
             '</select>' +
-            '<label style="font-size: 0.85em; color: var(--texte-secondaire);">Production (artefact) :</label>' +
+            '<label style="font-size: var(--taille-controle); color: var(--texte-secondaire);">Production (artefact) :</label>' +
             '<select id="prop-fichier-production" class="controle-form" style="margin: 4px 0 12px 0; width: 100%;">' +
                 '<option value="">\u2014 Non associ\u00e9 \u2014</option>' +
                 optionsProductions +
             '</select>' +
             blocJeton +
-            '<label style="font-size: 0.85em; color: var(--texte-secondaire);">\u00c9valuation li\u00e9e :</label>' +
+            '<label style="font-size: var(--taille-controle); color: var(--texte-secondaire);">\u00c9valuation li\u00e9e :</label>' +
             '<select id="prop-fichier-evaluation" class="controle-form" style="margin: 4px 0 16px 0; width: 100%;">' +
                 '<option value="">\u2014 Aucune \u2014</option>' +
                 optionsEvals +

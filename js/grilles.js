@@ -3403,7 +3403,7 @@ function menuComplexiteSOLOCritere(critere, attrs) {
     if (!observationSOLOActive()) return '';
     return `
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);" data-tooltip="cn-grille-solo">Complexité SOLO du critère</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);" data-tooltip="cn-grille-solo">Complexité SOLO du critère</label>
                     <select class="controle-form"
                             ${attrs} data-champ="niveauSOLO">
                         <option value="aucun" ${critere.niveauSOLO === 'aucun' ? 'selected' : ''}>Aucun</option>
@@ -3625,7 +3625,7 @@ function afficherCriteresTemp() {
             </div>
             <div class="critere-rangee">
                 <div class="groupe-form">
-                    <label data-tooltip="cn-grille-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Nom du critère <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
+                    <label data-tooltip="cn-grille-critere" style="font-size: var(--taille-controle); color: var(--gris-moyen);">Nom du critère <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(critere.nom)}"
@@ -3634,7 +3634,7 @@ function afficherCriteresTemp() {
                            style="font-weight: 500;">
                 </div>
                 <div class="groupe-form">
-                    <label data-tooltip="cn-grille-type-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Type
+                    <label data-tooltip="cn-grille-type-critere" style="font-size: var(--taille-controle); color: var(--gris-moyen);">Type
                     </label>
                     <select class="controle-form"
                             data-on-change="modifierTypeCritereTempHandler" data-critere-index="${index}">
@@ -3644,7 +3644,7 @@ function afficherCriteresTemp() {
                     </select>
                 </div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">${ponderationEnPoints(window.tempCriteres) ? 'Points' : 'Pond. (%)'}</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">${ponderationEnPoints(window.tempCriteres) ? 'Points' : 'Pond. (%)'}</label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(critere.ponderation)}"
@@ -3654,7 +3654,7 @@ function afficherCriteresTemp() {
                 </div>
                 ${menuComplexiteSOLOCritere(critere, `data-on-change="modifierCritereTempHandler" data-critere-index="${index}"`)}
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">Description</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">Description</label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(critere.description || '')}"
@@ -4046,7 +4046,7 @@ function rendreBlocEnoncesAlgo(critere, ctx) {
     return `
             <div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">${esc(window.atelierAlgo ? window.atelierAlgo.TEXTES.modelePhrases : 'Modèle des phrases')}</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">${esc(window.atelierAlgo ? window.atelierAlgo.TEXTES.modelePhrases : 'Modèle des phrases')}</label>
                     <select class="controle-form"
                             data-on-change="${handlerModele}" ${datasCommunes}>
                         ${options}
@@ -6069,7 +6069,7 @@ function afficherCriteresGrille(grille) {
             </div>
             <div class="critere-rangee">
                 <div class="groupe-form">
-                    <label data-tooltip="cn-grille-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Nom du critère <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
+                    <label data-tooltip="cn-grille-critere" style="font-size: var(--taille-controle); color: var(--gris-moyen);">Nom du critère <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(critere.nom)}"
@@ -6077,7 +6077,7 @@ function afficherCriteresGrille(grille) {
                            style="font-weight: 500;">
                 </div>
                 <div class="groupe-form">
-                    <label data-tooltip="cn-grille-type-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Type
+                    <label data-tooltip="cn-grille-type-critere" style="font-size: var(--taille-controle); color: var(--gris-moyen);">Type
                     </label>
                     <select class="controle-form"
                             data-on-change="modifierTypeCritereGrilleHandler" data-grille-id="${grille.id}" data-critere-index="${index}">
@@ -6087,7 +6087,7 @@ function afficherCriteresGrille(grille) {
                     </select>
                 </div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">${ponderationEnPoints(grille.criteres) ? 'Points' : 'Pond. (%)'}</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">${ponderationEnPoints(grille.criteres) ? 'Points' : 'Pond. (%)'}</label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(critere.ponderation)}"
@@ -6097,7 +6097,7 @@ function afficherCriteresGrille(grille) {
                 </div>
                 ${menuComplexiteSOLOCritere(critere, `data-on-change="modifierCritereGrilleHandler" data-grille-id="${grille.id}" data-critere-index="${index}"`)}
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">Description</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">Description</label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(critere.description || '')}"

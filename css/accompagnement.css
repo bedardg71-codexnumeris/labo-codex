@@ -574,7 +574,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 }
 
 .aide-voir-aussi-label {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire, #666);
     margin-right: 4px;
 }

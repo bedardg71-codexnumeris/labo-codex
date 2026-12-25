@@ -356,7 +356,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 .ortho-ligne-detail,
 .ortho-libelle-discret {
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 /* ---------- Les processus et leurs traces ---------- */
@@ -693,7 +693,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 }
 
 .ortho-etiquette-annulee {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 

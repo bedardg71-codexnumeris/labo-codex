@@ -853,7 +853,7 @@ function _construirePanneauContenu(contenu, anonymiser) {
                     'Voir la liste des ' + nbEtud + ' étudiant·es' +
                 '</summary>' +
                 '<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;">' +
-                    '<label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.82rem;">' +
+                    '<label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--taille-petit);">' +
                         '<input type="checkbox" ' + (anonymiser ? 'checked ' : '') +
                               'data-on-change="ReserveOuvrir.onChangerAnonymisationContenu">' +
                         'Anonymiser les noms' +

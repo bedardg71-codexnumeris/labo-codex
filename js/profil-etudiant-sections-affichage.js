@@ -3402,7 +3402,7 @@ function genererSectionProgression(da) {
 
     // Créer le HTML avec le canvas
     const checkboxSansReprises = aDesJetonsReprise ? `
-                <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--texte-principal); font-size: 0.85rem; margin-left: 8px;">
+                <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-controle); margin-left: 8px;">
                     <input type="checkbox" checked data-on-change="togglePSansReprisesIndivHandler" data-da="${da}">
                     <svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke="var(--vert-succes)" stroke-width="1.5" stroke-dasharray="4 2"/></svg>
                     P sans reprises
@@ -3413,17 +3413,17 @@ function genererSectionProgression(da) {
             <!-- Légende des indices -->
             <div style="background: var(--surface-conteneur, #142428); padding: 12px 20px; border-radius: 6px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
                 <span style="font-weight: 600; color: var(--gris-fonce);">Indices :</span>
-                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: 0.78rem;">
+                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-petit);">
                     <input type="checkbox" checked data-on-change="toggleIndiceIndivHandler" data-label="Assiduité (A)" data-da="${da}">
                     <span style="width: 10px; height: 10px; background: #1976D2; border-radius: 50%; display: inline-block;"></span>
                     Assiduité (A)
                 </label>
-                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: 0.78rem;">
+                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-petit);">
                     <input type="checkbox" checked data-on-change="toggleIndiceIndivHandler" data-label="Complétion (C)" data-da="${da}">
                     <span style="width: 10px; height: 10px; background: #FF6B35; border-radius: 50%; display: inline-block;"></span>
                     Complétion (C)
                 </label>
-                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: 0.78rem;">
+                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-petit);">
                     <input type="checkbox" checked data-on-change="toggleIndiceIndivHandler" data-label="Performance (P)" data-da="${da}">
                     <span style="width: 10px; height: 10px; background: #4CAF50; border-radius: 50%; display: inline-block;"></span>
                     Performance (P)
@@ -3512,7 +3512,7 @@ function _genererGraphiqueCriteresHTML(da) {
         // ET dans l'attribut : le navigateur rend le nom exact à `dataset.critere`, que la bascule compare au nom de la courbe.
         // (Avant : une barre oblique devant l'apostrophe, relue telle quelle : « Qualité de l'expression » ne se masquait pas.)
         const critereEchappe = echapperHtml(critere);
-        return `<label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: 0.78rem;">
+        return `<label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-petit);">
             <input type="checkbox" checked data-on-change="toggleCritereIndivHandler" data-critere="${critereEchappe}" data-da="${da}">
             <span style="width: 10px; height: 10px; background: ${couleur}; border-radius: 50%; display: inline-block;"></span>
             ${critereEchappe}
