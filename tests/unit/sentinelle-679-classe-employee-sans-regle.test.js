@@ -27,11 +27,18 @@ const fige = JSON.parse(readFileSync(path.join(racine, 'tests', 'fixtures', 'cli
 //     nettes corrigées ce jour-là (`btn-primaire` → `btn-principal`, le nom de la palette ;
 //     `u-flex-between-mb15/20`, dont la règle existait sous un nom `d-` que rien ne posait).
 //     Les autres sont inscrites à #679 avec cette mesure : leur compte ne fait que descendre.
-const MUETTES_MAX = 103;
+//
+// TRI DE LA 1.302 (lot D, 25 déc. 2026) — `Rapports/tri-classes-muettes-679-2026-12-25.md` range les
+//   90 muettes du jour en trois tas. Huit reçoivent leur règle (le nom disait le style voulu : #870
+//   et cinq utilitaires) ; six étiquettes que rien ne lisait quittent le script ; six sont des
+//   crochets lus par un banc Chromium, et le tri les reconnaît maintenant (un script les lit, mais
+//   hors de js/). Restent 70, chacune avec son tas proposé au rapport.
+const MUETTES_MAX = 70;
 const sourcesJs = (() => {
     const lister = (d) => readdirSync(path.join(racine, d), { withFileTypes: true }).flatMap((e) =>
         e.isDirectory() ? (e.name === '_archives' ? [] : lister(path.join(d, e.name))) : (e.name.endsWith('.js') ? [path.join(d, e.name)] : []));
-    return lister('js').map((f) => readFileSync(path.join(racine, f), 'utf8')).join('\n');
+    const bancs = readdirSync(path.join(racine, 'tests', 'integration')).filter((f) => f.endsWith('.spec.js')).map((f) => path.join('tests', 'integration', f));
+    return [...lister('js'), ...bancs].map((f) => readFileSync(path.join(racine, f), 'utf8')).join('\n');
 })();
 const echapper = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const estUnCrochet = (classe) => new RegExp('[\'"`][^\'"`]*\\.' + echapper(classe) + '(?![\\w-])').test(sourcesJs)
@@ -48,6 +55,12 @@ describe('#679 · le tri : crochets voulus, muettes comptées', () => {
         expect(muettes.length).toBeLessThan(classes.length);
         expect(fige.some((c) => c.endsWith(':btn-primaire'))).toBe(false);
         expect(fige.some((c) => c.endsWith(':u-flex-between-mb15'))).toBe(false);
+    });
+    it('TÉMOIN 1.302 · un crochet lu par un banc est reconnu, une classe qui a reçu sa règle est sortie', () => {
+        expect(estUnCrochet('palier-nom')).toBe(true);                 // lu par tests/integration, pas par js/
+        expect(estUnCrochet('toggle-slider')).toBe(false);             // ni règle ni lecteur : reste muette
+        expect(fige.some((c) => c.endsWith(':u-text-center-gris'))).toBe(false);
+        expect(fige.some((c) => c.endsWith(':statut-badge'))).toBe(false);
     });
 });
 

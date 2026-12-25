@@ -1018,7 +1018,7 @@ function genererFormulaireSeance(index, seance) {
     const lettre = lettres[index] || `S${index + 1}`;
 
     return `
-        <div class="seance-form-item" data-index="${index}" style="background: var(--surface-conteneur, #162c36); padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid var(--bleu-leger);">
+        <div data-index="${index}" style="background: var(--surface-conteneur, #162c36); padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid var(--bleu-leger);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                 <strong style="color: var(--texte-secondaire); font-size: var(--taille-titre-carte);">Séance ${lettre}</strong>
                 ${seancesEnCours.length > 1 ? `

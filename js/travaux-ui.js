@@ -2467,7 +2467,7 @@
         // Alerte globale : blobs manquants après restauration session
         const nbBlobsManquants = queue.filter(f => !f.fichier && !f.reglagesEnRejeu).length;
         if (nbBlobsManquants > 0) {
-            colCentre += `<div class="pipeline-alerte-blobs" style="margin-top:8px; padding:8px 10px; background: var(--alerte-fond-attention)); border-radius: var(--radius-moyen); border-left: 3px solid var(--alerte-texte-attention);">
+            colCentre += `<div style="margin-top:8px; padding:8px 10px; background: var(--alerte-fond-attention)); border-radius: var(--radius-moyen); border-left: 3px solid var(--alerte-texte-attention);">
                 <p class="u-texte-petit" style="margin:0 0 6px 0; color: var(--alerte-texte-attention);"><strong>${nbBlobsManquants} fichier${nbBlobsManquants > 1 ? 's' : ''}</strong> ${nbBlobsManquants > 1 ? 'doivent' : 'doit'} \u00eatre re-d\u00e9pos\u00e9${nbBlobsManquants > 1 ? 's' : ''} (session restaur\u00e9e).</p>
                 <button class="btn btn-secondaire btn-sm" data-action="travauxUI.redeposerFichiers">Re-d\u00e9poser les fichiers</button>
             </div>`;

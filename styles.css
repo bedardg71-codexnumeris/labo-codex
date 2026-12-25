@@ -783,6 +783,7 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
 .u-mb-15 { margin-bottom: 15px; }
 .u-mb-20 { margin-bottom: 20px; }
 .u-mt-6 { margin-top: 6px; }
+.u-mt-8 { margin-top: 8px; }
 .u-mt-10 { margin-top: 10px; }
 .u-mt-15 { margin-top: 15px; }
 .u-mt-20 { margin-top: 20px; }
@@ -815,6 +816,14 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
 
 /* === TEXTE - ALIGNEMENT === */
 .u-text-center { text-align: center; }
+/* 1.302, lot D (#870, #679) : six classes que le script posait sans qu'aucune feuille les définisse.
+   Leur nom dit ce qu'elles veulent ; la règle ne fait que le tenir, par les variables de la palette. */
+.u-text-center-gris { text-align: center; color: var(--texte-muted); }
+.u-text-center-erreur { text-align: center; color: var(--texte-rouge); }
+.u-texte-secondaire { color: var(--texte-secondaire); }
+.profil-texte-petit-gris { font-size: var(--taille-petit); color: var(--texte-muted); }
+.echelle-texte-petit { font-size: var(--taille-petit); }
+.travaux-badge-annote { margin-left: 6px; color: var(--texte-muted); }
 .u-text-right { text-align: right; }
 .u-text-left { text-align: left; }
 
@@ -890,6 +899,7 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
 .u-overflow-x-auto { overflow-x: auto; }
 .u-opacity-07 { opacity: 0.7; }
 .u-flex-1 { flex: 1; }
+.u-flex-gap-4 { display: flex; gap: 4px; }
 .u-flex-gap-10 { display: flex; gap: 10px; }
 .u-flex-gap-5 { display: flex; gap: 5px; }
 .u-flex-gap-8 { display: flex; gap: 8px; }

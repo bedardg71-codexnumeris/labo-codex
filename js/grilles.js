@@ -1330,7 +1330,7 @@ async function afficherToutesLesGrillesCriteres() {
             : calculerTotal(criteres);
 
         return `
-            <details class="grille-section" open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
+            <details open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
                      border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
                          color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
