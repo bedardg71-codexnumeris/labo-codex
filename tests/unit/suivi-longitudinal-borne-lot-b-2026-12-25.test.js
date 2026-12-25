@@ -387,7 +387,6 @@ describe('G · « Fermer ces suivis »', () => {
         expect(vue.message).not.toContain('Chloé');
         expect(vue.message).toContain(b.mots.confirmerCompte[1]);
         expect(vue.message).toContain(b.mots.confirmerVieuxCodex[1]);
-        expect(vue.classe).toBe('ui-dialogue--hors-trimestre');
         expect(vue.message).toContain(b.mots.confirmerSaisie);
         expect(vue.variante).toBe('danger');
         expect(vue.valider('non')).toBe(b.mots.confirmerRefus);

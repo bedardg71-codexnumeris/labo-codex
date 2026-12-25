@@ -13,7 +13,7 @@ Source et stock. Le lot n'écrit que `registreLongitudinal`, au geste. Un regist
 
 ## Décisions techniques prises seul (dites ici)
 
-- Les fenêtres du geste (offre, pseudonyme, relecture, confirmation) portent la classe `ui-dialogue--hors-trimestre`, que la garde du mode archive (`index.html`) laisse passer. **Mesuré dans Chromium** : sans cela, dans un trimestre clos, le champ, les choix et le bouton rouge d'une fenêtre ne recevaient aucun toucher. Les autres fenêtres restent gardées.
+- La garde du mode archive (`index.html`) laisse maintenant passer les champs, les choix et le bouton rouge des fenêtres de l'application (`#overlay-ui-dialogue`) et de la fenêtre de clôture. **Mesuré dans Chromium** : sans cela, dans un trimestre actif clos, ils ne recevaient aucun toucher. Le bloc est le même, ligne pour ligne, que celui posé sur la pile de la 1.303 (PR 297, a302f70c0), pour que l'assemblage ne voie aucun conflit.
 - Le bouton de la page n'est pas rouge (`.btn-secondaire`) : la garde ferme tout `.btn-supprimer` dans un trimestre clos. Le rouge est sur le bouton de la confirmation.
 - La conversation du pseudonyme et de la relecture est celle du dossier d'aide (`DossierAnonyme.faire`), partagée plutôt que recopiée ; ses mots (A6 à A12) sont déjà validés.
 - Aucun codex « à part » n'est proposé avant la fermeture (il garderait les noms), comme à « Clore définitivement ».
@@ -60,7 +60,7 @@ Source et stock. Le lot n'écrit que `registreLongitudinal`, au geste. Un regist
 
 ## Trouvailles (inscrites, pas corrigées)
 
-1. Dans un trimestre clos, la garde du mode archive ferme le champ, les choix et le bouton rouge de TOUTE fenêtre de `uiDialogues` qui ne porte pas la classe neuve. « Détruire ce dossier » (services d'aide) et « Clore définitivement » (PR 262) passent par ces fenêtres : à vérifier dans Safari. Inscrire et continuer.
+1. « Détruire ce dossier » (services d'aide, en ligne depuis la 1.294) : dans un trimestre actif clos, son bouton est gelé par la garde du mode archive (mesuré dans Chromium). Rien n'est perdu, mais le geste ne s'offre pas. L'ouvrir est un choix sur des données réelles : remonté à Grégoire, pas corrigé.
 2. Le champ de `demanderSaisie` n'a pas de style (petit, collé au texte) : partout, pas seulement ici. Inscrire et continuer.
 3. La fusion de deux codex ne réunit ni les règles ni la trace des fermetures : lot C.
 4. Chromium, rouges aussi sur `main` sans ce lot : R5 du registre, `annotation-tampon-premier-toucher-1209`, un essai de `palette-evaluation-compacte`.

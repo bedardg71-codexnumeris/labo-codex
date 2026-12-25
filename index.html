@@ -1106,22 +1106,29 @@
         /* #911 : le formulaire de rapport de bogue (#prenomTesteur, #descriptionBug) reste saisissable —
            signaler un problème vu dans un trimestre archivé n'écrit rien dans ce trimestre.
            #915 lot 3 : les champs du registre longitudinal (.rl-champ) aussi — le registre est une clé GLOBALE,
-           la donnée d'aucun trimestre ; ses boutons ne portent ni .btn-ajouter ni .btn-supprimer.
-           25 déc. 2026 (lot B du suivi borné) : une fenêtre de uiDialogues ouverte avec la classe
-           `ui-dialogue--hors-trimestre` reste utilisable — MESURÉ : sans cela, son champ, ses choix et son bouton
-           rouge ne recevaient aucun toucher dans un trimestre clos. La classe se pose à la main, par un geste qui
-           n'écrit dans AUCUN trimestre (fermer des suivis, le fichier anonymisé) ; les autres fenêtres restent gardées. */
-        body.mode-archive:not(.mode-ecriture-temp) .btn-supprimer:not(.ui-dialogue--hors-trimestre .btn-supprimer),
-        body.mode-archive:not(.mode-ecriture-temp) .btn-modifier,
-        body.mode-archive:not(.mode-ecriture-temp) .btn-ajouter {
+           la donnée d'aucun trimestre ; ses boutons ne portent ni .btn-ajouter ni .btn-supprimer. */
+        /* Portrait de fin de trimestre, lot 3 (24 déc. 2026) : `.ouvert-au-trimestre-clos` est l'exception NOMMÉE de ce
+           qu'un trimestre clos laisse encore écrire (l'appréciation des élèves, l'auto-réflexion, « Ce que je retiens de
+           ce groupe »). Elle se pose sur la ZONE, et dégèle ses champs et ses boutons. La liste des clés, elle, est
+           fermée dans js/modes.js (`CLES_OUVERTES_AU_TRIMESTRE_CLOS`) : cette classe n'ouvre aucune écriture. */
+        /* Le bouton qui confirme, dans une fenêtre de l'application (`#overlay-ui-dialogue`, variante « danger »), porte
+           `.btn-supprimer` : gelé, « Retirer l'appréciation » ne pouvait pas se confirmer. Une fenêtre de confirmation
+           répond à un geste déjà offert, et l'écriture reste gardée par le refus de js/modes.js. */
+        /* 25 déc. 2026, MESURÉ dans Chromium (trimestre actif clos, vrais touchers) : le champ et les choix de ces
+           fenêtres étaient gelés aussi, et, dans la fenêtre de clôture (`#overlay-cloture-trimestre`), le nom à
+           retaper et le bouton « Clore définitivement » d'un AUTRE trimestre clos. Même raison : ces fenêtres
+           répondent à un geste déjà offert. Leurs champs et leurs boutons sont dégelés ; rien d'autre ne l'est. */
+        body.mode-archive:not(.mode-ecriture-temp) .btn-supprimer:not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *),
+        body.mode-archive:not(.mode-ecriture-temp) .btn-modifier:not(.ouvert-au-trimestre-clos *),
+        body.mode-archive:not(.mode-ecriture-temp) .btn-ajouter:not(.ouvert-au-trimestre-clos *) {
             opacity: 0.5;
             pointer-events: none;
             cursor: not-allowed;
         }
 
-        body.mode-archive:not(.mode-ecriture-temp) input:not([type="search"]):not([id^="recherche-"]):not([id^="inclure-"]):not([id^="checkbox-"]):not([id^="v2-"]):not(#prenomTesteur):not(.rl-champ):not(.ui-dialogue--hors-trimestre input),
-        body.mode-archive:not(.mode-ecriture-temp) textarea:not([id^="textarea-rapport-"]):not(#descriptionBug),
-        body.mode-archive:not(.mode-ecriture-temp) select:not(#selectTrimestreActif):not([id^="filtre-"]):not([id^="v2-"]):not(#select-rappel-backup):not([id^="selecteur"]):not([id^="selectTri"]):not(.eval-actions-select):not(.rl-champ) {
+        body.mode-archive:not(.mode-ecriture-temp) input:not([type="search"]):not([id^="recherche-"]):not([id^="inclure-"]):not([id^="checkbox-"]):not([id^="v2-"]):not(#prenomTesteur):not(.rl-champ):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *),
+        body.mode-archive:not(.mode-ecriture-temp) textarea:not([id^="textarea-rapport-"]):not(#descriptionBug):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *),
+        body.mode-archive:not(.mode-ecriture-temp) select:not(#selectTrimestreActif):not([id^="filtre-"]):not([id^="v2-"]):not(#select-rappel-backup):not([id^="selecteur"]):not([id^="selectTri"]):not(.eval-actions-select):not(.rl-champ):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *) {
             pointer-events: none;
             opacity: 0.7;
             background-color: var(--surface-carte, #1a3a48);

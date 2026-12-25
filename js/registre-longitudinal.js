@@ -1470,14 +1470,10 @@
         if (zone) rendreFermeture(zone, texte);
     }
 
-    // Le registre n'est la donnée d'aucun trimestre : ses fenêtres restent utilisables quand le trimestre actif est clos
-    // (la garde CSS du mode archive, index.html, fermait leur champ, leurs choix et leur bouton rouge ; mesuré le 25 déc. 2026).
-    const HORS_TRIMESTRE = 'ui-dialogue--hors-trimestre';
-
     /** L'offre du fichier anonymisé. Rend 'fichier' (enregistré), 'sans' (refus exprès), null (on arrête), ou `{ refus }` (le fichier n'a pas pu être fait). */
     async function offrirLeFichierDesSuivis(D, liste) {
         const choix = await D.demanderChoix({
-            titre: MOTS.offreTitre, message: MOTS.offreQuestion, texteConfirmer: MOTS.continuer, classe: HORS_TRIMESTRE,
+            titre: MOTS.offreTitre, message: MOTS.offreQuestion, texteConfirmer: MOTS.continuer,
             choix: [{ valeur: 'fichier', libelle: MOTS.offreFichier }, { valeur: 'sans', libelle: MOTS.offreSans }]
         });
         if (choix === 'sans') return 'sans';
@@ -1498,7 +1494,7 @@
         const saisie = await D.demanderSaisie({
             titre: MOTS.confirmerTitre(accorder(liste.length, MOTS.suivis)),
             message: [MOTS.confirmerQui[forme] + ' ' + noms + '.', MOTS.confirmerCompte[forme], MOTS.confirmerVieuxCodex[forme], MOTS.confirmerSaisie].join('\n\n'),
-            preformate: true, variante: 'danger', classe: HORS_TRIMESTRE, texteConfirmer: forme === 0 ? MOTS.fermerUn : MOTS.fermerPlusieurs,
+            preformate: true, variante: 'danger', texteConfirmer: forme === 0 ? MOTS.fermerUn : MOTS.fermerPlusieurs,
             valider: (v) => (saisieDeFermeture(v) ? '' : MOTS.confirmerRefus)
         });
         return saisie !== null && saisie !== undefined;

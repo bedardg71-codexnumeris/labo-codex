@@ -35,10 +35,6 @@ var MOTS = {
     nomFichier: function(id, jour) { return 'dossier-aide-anonyme-' + id + '-' + jour + '.json'; }
 };
 
-// 25 déc. 2026 : ces fenêtres n'écrivent dans aucun trimestre ; elles restent utilisables quand le trimestre actif est clos
-// (la garde CSS du mode archive, index.html, fermait leur champ et leurs choix).
-var HORS_TRIMESTRE = 'ui-dialogue--hors-trimestre';
-
 function _dialogues() { return window.uiDialogues; }
 function _lireGlobale(nom) { try { return (typeof db !== 'undefined' && db.getSync) ? db.getSync(nom, null) : null; } catch (e) { return null; } }
 
@@ -47,7 +43,7 @@ async function _pseudonyme() {
     var garde = _lireGlobale('pseudonymeCodexData');
     if (typeof garde === 'string' && garde.trim().length >= 2) return garde.trim();
     var saisi = await _dialogues().demanderSaisie({
-        titre: MOTS.pseudoTitre, message: MOTS.pseudoQuestion, texteConfirmer: MOTS.continuer, classe: HORS_TRIMESTRE,
+        titre: MOTS.pseudoTitre, message: MOTS.pseudoQuestion, texteConfirmer: MOTS.continuer,
         valider: function(v) { return String(v || '').trim().length >= 2 ? '' : MOTS.pseudoCourt; }
     });
     return saisi === null ? null : String(saisi).trim();
@@ -61,7 +57,7 @@ async function _relire(passages) {
         var options = [{ valeur: 'original', libelle: MOTS.relireLaisser }];
         if (p.propose) options.push({ valeur: 'remplace', libelle: MOTS.relireRemplacer(p) });
         options.push({ valeur: 'masque', libelle: MOTS.relireRetirer });
-        var c = await _dialogues().demanderChoix({ titre: MOTS.relireTitre(i + 1, passages.length), message: MOTS.relireQuestion(p), choix: options, texteConfirmer: MOTS.continuer, classe: HORS_TRIMESTRE });
+        var c = await _dialogues().demanderChoix({ titre: MOTS.relireTitre(i + 1, passages.length), message: MOTS.relireQuestion(p), choix: options, texteConfirmer: MOTS.continuer });
         if (c === null) return null;
         choix[p.id] = c;
     }
@@ -90,7 +86,7 @@ async function faire(construireAvec) {
             if (!e || e.code !== 'pseudonyme-identifiant') throw e;
             // Le pseudonyme gardé par la clôture porte un nom de CE dossier : on en demande un autre, sans rien écrire.
             var autre = await _dialogues().demanderSaisie({
-                titre: MOTS.pseudoTitre, message: MOTS.pseudoNom, texteConfirmer: MOTS.continuer, classe: HORS_TRIMESTRE,
+                titre: MOTS.pseudoTitre, message: MOTS.pseudoNom, texteConfirmer: MOTS.continuer,
                 valider: function(v) { return String(v || '').trim().length >= 2 ? '' : MOTS.pseudoCourt; }
             });
             if (autre === null) return null;
