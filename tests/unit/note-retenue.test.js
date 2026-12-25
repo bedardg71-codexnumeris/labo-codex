@@ -57,7 +57,8 @@ describe('la note retenue', () => {
         // Grégoire (8 déc., 21 h 33) : sans note calculée, le Statut dit « fixée par toi » (plus « non constructible »).
         const nc = construire([{ da: '3', nom: 'E', prenom: 'F' }], { notesRetenues: { '3': { note: 61 } } },
             () => ({ P: 0, noteConstructible: false, causeNonConstructible: 'aucune copie' }));
-        expect(nc[0].slice(8)).toEqual([61, 'fixée par toi', '', 'oui', '']);
+        // ↻ #1086, A.36 (23 déc. 2026) : ce contexte n'a pas de pratique assignée ; la note calculée absente s'écrit d'un tiret.
+        expect(nc[0].slice(8)).toEqual([61, 'fixée par toi', '', 'oui', '—']);
         const ncSans = construire([{ da: '3', nom: 'E', prenom: 'F' }], {}, () => ({ P: 0, noteConstructible: false, causeNonConstructible: 'aucune copie' }));
         expect(ncSans[0][9]).toBe('non constructible – aucune copie');
     });

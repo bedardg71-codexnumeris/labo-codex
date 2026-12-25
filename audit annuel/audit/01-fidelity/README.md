@@ -16,6 +16,8 @@ Pour la présentation à l'AQPC et pour les institutions garantes, c'est le seul
 
 Liste de référence (à compléter par Grégoire si manque) :
 
+> **Mise à jour du 24 déc. 2026 (revue des calculs, points 3 et 4).** Deux lignes du tableau ci-dessous sont périmées. **IDME** : l'échelle de départ du code fait commencer « D » à 60 % (« I » de 0 à 59,99), décision de Grégoire du 29 nov. 2026 ; 0,65 était sa pratique. **A-C-P** : P est la note du cours selon la pratique active, au dixième ; la fenêtre des 3 derniers artefacts ne sert qu'au dépistage. Un prochain audit part du code, pas de ces deux lignes.
+
 | Concept | Définition canonique | Référence théorique |
 |---|---|---|
 | **IDME** | Échelle à 4 niveaux : Incomplet (< 0,65), Développement (0,65-0,74), Maîtrisé (0,75-0,84), Étendu (≥ 0,85). Seuil de maîtrise = 0,75. | Alignement SOLO (Biggs & Collis 1982). |

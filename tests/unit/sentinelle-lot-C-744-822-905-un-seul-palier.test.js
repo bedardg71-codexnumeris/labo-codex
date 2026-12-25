@@ -109,7 +109,7 @@ describe('A · #744 — la carte RàI donne seule le palier, sur les écrans du 
         expect(corpsCible).not.toMatch(/niveau\s*:\s*suivi\./);
     });
 
-    it('A6 · l\'Aide dit ce que le code rend : huit diagnostics, « Difficulté récente », « En consolidation » (#1084, 10 déc. 2026 ; « Progression lente » avant), plus de colonne « Niveau RàI »', () => {
+    it('A6 · l\'Aide dit ce que le code rend : sept diagnostics (« Difficulté résolue », inatteignable, retirée le 24 déc. 2026), « Difficulté récente », « En consolidation » (#1084, 10 déc. 2026 ; « Progression lente » avant), plus de colonne « Niveau RàI »', () => {
         const html = lire('index.html');
         // ↻ #1152, lot 2c bis (28 oct. 2026) : le sous-titre « Comment interpréter les diagnostics ? » part avec le resserrement de la
         // carte, le tableau reste (audit du 24 oct., verdict final de `suivi-apprentissage` ; consigne
@@ -117,9 +117,10 @@ describe('A · #744 — la carte RàI donne seule le palier, sur les écrans du 
         const table = tranche(html, 'id="accordeon-aide-suivi-apprentissage"', '</table>', { longueurMin: 500 });
         const calculs = lire('js/profil-etudiant-calculs.js');
         const rendus = [...tranche(calculs, 'function diagnostiquerSuiviApprentissage(', 'function diagnostiquerForcesChallenges(').matchAll(/diagnostic = '([^']+)'/g)].map((m) => m[1]);
-        expect(rendus).toHaveLength(8);
+        expect(rendus).toHaveLength(7);
+        expect(rendus).not.toContain('Difficulté résolue');
         for (const mot of rendus) expect(table, 'absent du tableau de l\'Aide : ' + mot).toContain('<td>' + mot + '</td>');
-        expect((table.match(/<tr><td>/g) || []).length).toBe(8);
+        expect((table.match(/<tr><td>/g) || []).length).toBe(7);
         expect(table).not.toMatch(/Niveau RàI|mergente/);
     });
 });

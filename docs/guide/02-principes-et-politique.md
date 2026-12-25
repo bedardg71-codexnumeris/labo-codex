@@ -126,8 +126,8 @@ présenté comme commun est elle-même un choix de l'auteur :
 - la taxonomie **SOLO** et l'échelle **IDME** (quatre niveaux), décrite comme « l'unité de mesure
   de référence » (ADR-005) ;
 - le modèle **RàI** pour le dépistage ;
-- les indices **A-C-P** et la règle des **trois dernières productions** pour la performance
-  (ADR-006), « même règle partout » ;
+- les indices **A-C-P** et la fenêtre des **trois dernières productions** pour le dépistage
+  (ADR-006 ; depuis, P est la note du cours, voir la mise à jour de cet ADR) ;
 - la pratique par défaut, `standards`, dans le code.
 
 Ces éléments sont-ils le socle **assumé** de l'application, que tout utilisateur accepte en la

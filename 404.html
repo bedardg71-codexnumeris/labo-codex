@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <!-- La page d'une mauvaise adresse (#799, 1.294, 23 déc. 2026). Netlify la sert, avec le statut 404, pour
+         tout chemin qui ne correspond à aucun fichier publié ; sans elle, c'est sa page à lui qui sort, en anglais.
+         Page À PART, sur le modèle d'effacer.html : AUCUN script, ni de l'application ni d'elle-même (rien à lire,
+         rien à écrire : elle ne touche à aucune donnée, ce que son texte affirme).
+         ⚠ Chemins ABSOLUS partout (/Logo/…, /fonts/…, lien vers /) : elle répond aussi à une adresse profonde
+         (/a/b/c), où un chemin relatif chercherait /a/b/Logo/….
+         ⚠ Un service worker ne doit ni la garder en réserve à la place de l'application, ni la masquer.
+         Gardée par tests/unit/sentinelle-799-page-mauvaise-adresse.test.js. Texte validé par Grégoire le 23 déc. 2026. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+    <title>Cette page n'existe pas</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/Logo/luciole-icone-32.png?v=20261210a">
+    <link rel="icon" type="image/png" sizes="16x16" href="/Logo/luciole-icone-16.png?v=20261210a">
+    <link rel="apple-touch-icon" sizes="180x180" href="/Logo/luciole-icone-application-180.png?v=20261210a">
+    <style>
+        @font-face { font-family: 'Luciole'; src: url('/fonts/luciole/Luciole-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Luciole'; src: url('/fonts/luciole/Luciole-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+        /* Le thème de l'appareil : sans script, la page ne peut pas lire celui que l'application a retenu. Mêmes couleurs qu'effacer.html. */
+        :root { --fond: #f3f5ee; --carte: #ffffff; --texte: #1a1a1a; --filet: #d5dccb; --titre: #4a7a1a; --lien: #1e3a22; --lien-texte: #ffffff; }
+        @media (prefers-color-scheme: dark) {
+            :root { --fond: #14231a; --carte: #18261e; --texte: #e4ece0; --filet: rgba(168, 216, 112, 0.3); --titre: #a8d870; --lien: #a8d870; --lien-texte: #14231a; }
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; background: var(--fond); color: var(--texte); font: 18px/1.55 'Luciole', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        main { max-width: 680px; margin: 0 auto; padding: 48px 20px; }
+        .etat { background: var(--carte); border: 1px solid var(--filet); border-radius: 12px; padding: 24px 28px; }
+        h1 { font-size: 1.45rem; line-height: 1.3; margin: 0 0 14px; color: var(--titre); }
+        p { margin: 0 0 14px; }
+        p:last-child { margin-bottom: 0; }
+        .bouton { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 8px; border: 2px solid var(--lien); background: var(--lien); color: var(--lien-texte); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+        .bouton:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<main>
+    <section class="etat">
+        <h1>Cette page n'existe pas</h1>
+        <p>L'adresse est inexacte ou la page a été déplacée. Tes données ne sont pas touchées&nbsp;: elles sont enregistrées dans ton navigateur, pas dans cette page.</p>
+        <p><a class="bouton" href="/">Ouvrir Luciole</a></p>
+    </section>
+</main>
+</body>
+</html>

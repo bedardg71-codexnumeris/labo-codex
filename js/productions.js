@@ -1985,9 +1985,15 @@ const GESTE_MODIFIER_PRODUCTION = 'Modifier la production';
  * Lot E3 : la raison d'un refus, dite par le témoin (« Non enregistré – ‹geste› :
  * ‹raison› ») au lieu d'une alerte ; '' quand rien ne manque.
  */
-function raisonChampsObligatoiresProduction(d) {
-    if (!d.titre) return 'le nom de la production est requis.';
-    if (!d.type) return 'choisis le type de la production.';
+/**
+ * LA PONDÉRATION EST-ELLE EXIGÉE pour une production de ce type, dans la pratique active ? Un seul lecteur de la règle
+ * (#1178, reste (c), 23 déc. 2026) : le refus à l'enregistrement ET l'astérisque « Champ obligatoire » du formulaire.
+ * Avant, l'astérisque ne partait qu'en « Par standards » : il restait sur un travail d'une pratique par productions
+ * retenues, que l'enregistrement acceptait pourtant à 0 %.
+ * @param {string} type - le type de la production
+ * @returns {boolean}
+ */
+function ponderationExigeePourLeType(type) {
     // Lot 3 des standards sans portfolio (29 oct. 2026) : en Standards, la pondération n'est plus exigée — le pool prend
     // les productions sans condition de pondération (lot 1) — SAUF pour les deux types dont le calcul la lit : la terminale
     // (sa part de la note ; à 0 %, elle ne compterait pour rien) et le conteneur (la part du pool ; à 0 %, « Pondérations
@@ -1998,8 +2004,14 @@ function raisonChampsObligatoiresProduction(d) {
     // Lot 4 « Par standards » (21 nov. 2026 ; trouvaille du lot 2, plan § 11) : la note vient des niveaux retenus des cibles,
     // et la pondération d'une production n'y entre pas. Elle n'est donc exigée pour aucun type.
     const enCibles = famille === 'cibles';
-    const ponderationExigee = enCibles ? false
-        : (enStandards ? (d.type === 'terminale' || d.type === 'portfolio') : d.type !== 'artefact-portfolio');
+    return enCibles ? false
+        : (enStandards ? (type === 'terminale' || type === 'portfolio') : type !== 'artefact-portfolio');
+}
+
+function raisonChampsObligatoiresProduction(d) {
+    if (!d.titre) return 'le nom de la production est requis.';
+    if (!d.type) return 'choisis le type de la production.';
+    const ponderationExigee = ponderationExigeePourLeType(d.type);
     if (ponderationExigee && d.ponderation === 0) return 'la pondération est requise : plus de 0\u00a0%.';
     return '';
 }
@@ -2898,11 +2910,13 @@ function gererChangementTypeProduction() {
 /**
  * Lot 4 « Par standards » (21 nov. 2026) : la pondération d'une production n'entre pas dans la note (elle vient des niveaux
  * retenus des cibles) et n'est pas exigée ; le champ reste, sans effet sur la note, son astérisque part, et la note le dit.
+ * 23 déc. 2026 (#1178) : l'astérisque part aussi dans une pratique par productions retenues, hors terminale et conteneur.
  */
 function poserPonderationParStandards(type, groupePonderation, notePonderation) {
     const enCibles = typeof window.obtenirTypePratiqueActive === 'function' && window.obtenirTypePratiqueActive() === 'cibles';
     const asterisquePonderation = groupePonderation ? groupePonderation.querySelector('.champ-requis') : null;
-    if (asterisquePonderation) asterisquePonderation.classList.toggle('u-hide', enCibles);
+    // #1178, reste (c) : l'astérisque dit ce que l'enregistrement exige (`ponderationExigeePourLeType`), dans toute pratique.
+    if (asterisquePonderation) asterisquePonderation.classList.toggle('u-hide', !ponderationExigeePourLeType(type));
     if (!enCibles || !type || type === 'artefact-portfolio' || !notePonderation) return;
     notePonderation.classList.remove('u-hide');
     notePonderation.textContent = 'Par standards : la pondération d\u2019une production n\u2019entre pas dans la note, qui vient des niveaux retenus des cibles. Elle n\u2019est pas exigée.';

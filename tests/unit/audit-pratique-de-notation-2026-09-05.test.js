@@ -522,7 +522,7 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
         expect(m.indice).toEqual({ P: 0, noteConstructible: false, pratique: null });   // avant : P 87, « constructible », par la sommative de repli
         expect(m.profil.erreur).toMatch(AUCUNE);
         expect(m.profil.pratique).toBeNull();                                           // avant : étiqueté « PAN-Standards », par PRATIQUE_DEFAUT
-        expect(m.export).toEqual({ id: null, note: '', statut: 'non constructible' });
+        expect(m.export).toEqual({ id: null, note: '—', statut: 'non constructible' });
         expect(m.diagnostic).toMatch(AUCUNE);
         expect(m.raisonNiveau).toBe('pratique-sans-methode');                           // avant N1a : une PratiquePANStandards fabriquée lisait un niveau
     });
@@ -532,7 +532,7 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
         expect(m.etat).toBe('introuvable');
         expect(m.indice).toEqual({ P: 0, noteConstructible: false, pratique: null });
         expect(m.profil.erreur).toMatch(INTROUVABLE);
-        expect(m.export).toEqual({ id: null, note: '', statut: 'non constructible' });
+        expect(m.export).toEqual({ id: null, note: '—', statut: 'non constructible' });
         expect(m.diagnostic).toMatch(INTROUVABLE);
         expect(m.raisonNiveau).toBe('pratique-sans-methode');
     });
@@ -568,7 +568,7 @@ describe('N1a · la pratique active se trouve d\'une seule façon', () => {
             expect(m.etat, pointeur).toBe('introuvable');
             expect(m.indice, pointeur).toEqual({ P: 0, noteConstructible: false, pratique: null });
             expect(m.profil.erreur, pointeur).toMatch(INTROUVABLE);
-            expect(m.export, pointeur).toEqual({ id: null, note: '', statut: 'non constructible' });
+            expect(m.export, pointeur).toEqual({ id: null, note: '—', statut: 'non constructible' });
         }
     });
 
@@ -988,13 +988,13 @@ describe('D · DEN', () => {
    E · L'ÉCHELLE DE LA NOTE GLOBALE
    ============================================================================================= */
 describe('E · dans quoi la note du cours se lit', () => {
-    it('E1 · STD : 79,46 → M (75-89) ; 89,5 et 74,5 → AUCUN niveau (trous entre bornes entières) là où une copie prend « le plus proche » (#701, banc B1 du premier audit)', () => {
+    it('E1 · STD : 79,46 → M (75-89) ; 89,5 → M et 74,5 → D, comme sur une copie — ↻ 24 déc. 2026 : la note au dixième et le plus haut plancher atteint (constat d\'origine : AUCUN niveau dans ces trous entre bornes entières)', () => {
         const b = monter(jeuSTD());
         const lire = (pct) => { const l = b.win.lireNiveauNoteGlobale(DA.STD, pct); return { niveau: l.niveau ? l.niveau.code : null, raison: l.raison }; };
         const m = noter('E1', { n7946: lire(79.46), n895: lire(89.5), n745: lire(74.5), n75: lire(75), n89: lire(89) });
         expect(m.n7946.niveau).toBe('M');
-        expect(m.n895.niveau).toBeNull(); expect(m.n895.raison).toBe('hors-echelle');
-        expect(m.n745.niveau).toBeNull();
+        expect(m.n895.niveau).toBe('M'); expect(m.n895.raison).toBeNull();
+        expect(m.n745.niveau).toBe('D');
         expect(m.n75.niveau).toBe('M'); expect(m.n89.niveau).toBe('M');
     });
     it('E2 · STD : l\'échelle de la note globale est celle des évaluations ENREGISTRÉES, texte de rétroaction ou pas — valeur d\'après #718 (constat d\'origine : sans texte, « aucune évaluation retenue », pas de niveau)', () => {

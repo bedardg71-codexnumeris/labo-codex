@@ -1185,7 +1185,7 @@ function _codeDuCritereIPB(cs, echelle) {
     if (cs.niveauSelectionne != null && String(cs.niveauSelectionne).trim() !== '') return cs.niveauSelectionne;
     var score = scoreCritereEvaluation(cs, null);
     if (score === null || !echelle || typeof window.niveauDuPourcentage !== 'function') return null;
-    return window.niveauDuPourcentage(score * 100, echelle.niveaux, { sansNiveauZero: true });
+    return window.niveauDuPourcentage(score * 100, echelle.niveaux);
 }
 
 /**
@@ -1352,6 +1352,7 @@ function _resultatIPB(series, fenetre, nbCopiesLues) {
  * palier, que la cible d'intervention suivait. Le mot « Difficulté récente » (IPB = 1,
  * direction → ou ↘) est celui de Grégoire, choisi le 17 sept. : « Difficulté émergente »
  * reste le pattern de la carte RàI (sous le repère de maîtrise, et un défi), et lui seul.
+ * Sept diagnostics : la matrice de l'aide (index.html) et celle du skill `depistage-rai` les listent.
  * @param {string} da - Numéro de DA
  * @returns {Object|null} - { diagnostic, ipb, direction, critereBloque, criteresNonMaitrises, couleur }
  */
@@ -1366,10 +1367,10 @@ function diagnostiquerSuiviApprentissage(da) {
     if (ipb === 0) {
         diagnostic = 'Maîtrise acquise';
         couleur = '#28a745';
-    } else if (ipb === 1 && dir === '↗') {
-        diagnostic = 'Difficulté résolue';
-        couleur = '#28a745';
     } else if (ipb === 1) {
+        // « Difficulté résolue » (IPB = 1, ↗) est retirée (décision de Grégoire, 23 déc. 2026, revue des calculs,
+        // point 1) : depuis la règle par critère, un IPB de 1 veut dire que la production d'avant était au seuil de
+        // maîtrise ou au-dessus ; la direction ne peut donc pas monter. Vérifié sur 780 séries à la revue.
         diagnostic = 'Difficulté récente';
         couleur = '#ff9800';
     } else if (ipb === 2 && dir === '↗') {
@@ -2753,6 +2754,7 @@ window.ceQueTesSeuilsDonnent = ceQueTesSeuilsDonnent;           // Suivi › Dé
 window.phraseHorsDesPourcentages = phraseHorsDesPourcentages;
 window.phraseDuSeuilDuGroupe = phraseDuSeuilDuGroupe;
 window.noteDuCoursAffichee = noteDuCoursAffichee;               // la carte RàI lit la même note affichée que le niveau
+window.minimumDeLaPratiqueActive = _minimumDeLaNoteProvisoire;   // #1206, le reste (23 déc. 2026) : le seuil de l'Aperçu du groupe lit la même règle
 window.minimumDeLaNoteProvisoire = minimumDeLaNoteProvisoire;   // #1203/#1206 : le « — » de la fiche Performance et de la liste
 window.determinerAlerteContextuelle = determinerAlerteContextuelle;
 window.libelleNiveauSOLO = libelleNiveauSOLO;

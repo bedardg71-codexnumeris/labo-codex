@@ -87,14 +87,14 @@
  *   (27 oct., 17 h 56-17 h 57, puis 18 h 06 pour le code : « PS », pour ne pas confondre avec l'indice P), même
  *   autorisation (VERDICT-RELECTURE-2026-10-27-aide-lot-2b.md, § 4.3 et § 4.4).
  *   ⚠ LE CODE « 0 » RESTE CELUI DU NON RECEVABLE (intégrité académique) : écarté de la déduction par pourcentage
- *   (`sansNiveauZero`), de la couverture des plages et des distributions du tableau de bord. « PS » est un niveau
+ *   (`niveauDuPourcentage`), de la couverture des plages et des distributions du tableau de bord. « PS » est un niveau
  *   comme I, D, M et E : un pourcentage de 0 à 39,99 % le donne. ⚠ Sa valeur ponctuelle est un VRAI ZÉRO
  *   (`valeurNumeriqueDuNiveau` la lit telle quelle, plus bas). Couleur : `--gris-moyen`, redéfinie dans les deux modes.
  * ↻ 22 nov. 2026 — L'ÉCHELLE DE DÉPART DEVIENT CELLE DE GRÉGOIRE : « PS – Préstructurel » n'est plus semé ; le premier
  *   niveau est « 0 – Aucun », le NON RECEVABLE, bâti comme le « 0 » de l'échelle « IDME et niv 0 » de la démo (plage
  *   0 à 0, valeur 0, ni description ni palier SOLO) ; « I » commence à 0 % au lieu de 40 %. Décision de Grégoire,
  *   22 nov., 12 h 27 (plans de travail/CONSIGNE-2026-11-22-echelle-de-depart-et-parcours-6-7-8.md, § 1, piste a du
- *   rapport du matin, § B0.4). AUCUN POURCENTAGE NE DONNE « 0 » : `sansNiveauZero` l'écarte de la déduction, et « I »
+ *   rapport du matin, § B0.4). AUCUN POURCENTAGE NE DONNE « 0 » : `niveauDuPourcentage` l'écarte de la déduction, et « I »
  *   reçoit tout ce qui va de 0 à 64,99 %. Conséquence acceptée : dans un trimestre neuf, un critère à 30 % reçoit « I »
  *   (valeur 40) au lieu de « PS » (valeur 0). Couleur gardée : `--gris-moyen`, celle de l'ancien premier niveau,
  *   redéfinie dans les deux modes (la démo porte un hex, #831100, qui ne suit pas le mode sombre).
@@ -2450,15 +2450,15 @@ function afficherNiveauxEchelle(echelle) {
 
 /**
  * #1149, lot 3b (24 oct. 2026) — LES POURCENTAGES D'UNE ÉCHELLE, JUGÉS AVEC LE RANGEMENT DE L'APP.
- * `niveauDuPourcentage` (evaluation-calcul.js) arrondit la note à l'entier, puis prend la PREMIÈRE plage
- * qui le contient ; sans plage, le niveau le plus proche, avec un avertissement en console. Ici, chaque
- * entier de 0 à 100 : aucune plage le contient, c'est un trou ; deux, un chevauchement. Le premier
+ * Ici, chaque entier de 0 à 100 : aucune plage le contient, c'est un trou ; deux, un chevauchement. Le premier
  * entier fautif est rendu.
+ * ⚠ Depuis le 24 déc. 2026, `niveauDuPourcentage` (evaluation-calcul.js) ne lit plus que le PLANCHER de chaque
+ * niveau (la note au dixième, le plus haut plancher atteint) : un trou ou un chevauchement ne laisse plus aucune note
+ * sans niveau. Cette étape juge donc la SAISIE de l'échelle (des plages qui se suivent), plus le rangement.
  * Deux écarts assumés avec `niveauDuPourcentage` :
  *  · une borne VIDE est absente (la règle de `valeurNumeriqueDuNiveau`, plus haut) : `Number('')` vaut 0,
  *    et un niveau neuf dont les bornes ne sont pas encore tapées se lirait « 0 à 0 » ;
- *  · le niveau « 0 » est écarté, comme le font les chemins algorithmique et analytique
- *    (`sansNiveauZero`) : il est réservé à l'intégrité académique et ne se déduit jamais d'un chiffre.
+ *  · le niveau « 0 » est écarté, comme le fait `niveauDuPourcentage` sur ses trois chemins : il est réservé à l'intégrité académique et ne se déduit jamais d'un chiffre.
  * @returns {{etat:'ok'|'trou'|'chevauchement'|'vide', a?:number}}
  */
 function couvertureDesPourcentages(niveaux) {
@@ -2665,40 +2665,34 @@ function _bornesDuNiveau(niveau) {
 }
 
 /**
- * Le niveau qui REÇOIT un pourcentage, pour une répartition : celui dont la plage le contient (le plus haut, si deux
- * plages se touchent) ; au-dessus du plus haut seuil (une note de 110), le plus haut niveau à seuils — SUPPOSÉ : une
- * note qui dépasse l'échelle se range avec les meilleures, plutôt que nulle part. Un niveau sans seuils ne reçoit
- * personne.
+ * Le niveau qui REÇOIT un pourcentage, pour une répartition : LE PLUS HAUT NIVEAU DONT LE PLANCHER (`min`) EST ATTEINT
+ * par le pourcentage lu AU DIXIÈME. C'est la règle de `niveauDuPourcentage` (evaluation-calcul.js) et de
+ * `situerPourcentageDansEchelle` (profil-etudiant-helpers.js), étendue ici le 24 déc. 2026 (accord de Grégoire, 6 h 50 :
+ * « D'accord pour la règle »). Avant, le pourcentage brut devait tomber ENTRE `min` et `max` : sur des bornes entières
+ * (« 60-74 / 75-89 »), une performance de 74,6 n'était comptée nulle part, et la ligne « Distribution » du Suivi
+ * comptait moins de personnes que le groupe.
+ *   · Le `max` ne ferme plus rien : un trou entre deux plages range au niveau du bas ; une note de 110 va au plus haut
+ *     niveau (décision du 9 nov. 2026, tenue ici sans règle à part : `niveauAuDessusDuPlusHautSeuil` est retirée).
+ *   · Deux niveaux au même plancher : celui dont la plage monte le plus haut.
+ *   · Sous le plus bas plancher (une échelle qui commence à 40, devant 12), ou un nombre négatif : personne ne reçoit.
+ *   · Un niveau sans seuils ne reçoit personne. Un niveau qui n'a que son `max` se lit toujours « plancher 0 ».
+ * Même expression que `arrondirNoteAuDixieme` (note-pourcentage.js) : le millionième retire le bruit flottant.
  * @param {Array} niveaux - les niveaux d'une échelle, dans n'importe quel ordre
  * @param {number} pourcentage - de 0 à 100, ou davantage
- * @returns {Object|null} le niveau, ou null (aucun niveau à seuils, ou un pourcentage qu'aucune plage ne contient)
+ * @returns {Object|null} le niveau, ou null (aucun niveau à seuils, ou aucun plancher atteint)
  */
 function niveauQuiRecoit(niveaux, pourcentage) {
     if (typeof pourcentage !== 'number' || isNaN(pourcentage)) return null;
-    const aSeuils = (niveaux || []).filter(niveauADesSeuils)
-        .map(n => ({ niveau: n, bornes: _bornesDuNiveau(n) }))
-        .sort((a, b) => a.bornes.min - b.bornes.min);
-    for (let i = aSeuils.length - 1; i >= 0; i--) {
-        if (pourcentage >= aSeuils[i].bornes.min && pourcentage <= aSeuils[i].bornes.max) return aSeuils[i].niveau;
-    }
-    return niveauAuDessusDuPlusHautSeuil(aSeuils, pourcentage);
-}
-
-/**
- * LA règle (Grégoire, 9 nov. 2026, 23 h) : une note AU-DESSUS du plus haut seuil d'une échelle se range dans le plus
- * haut niveau, y compris quand ce dernier seuil est sous 100. Une seule écriture, lue par la répartition du Suivi
- * (`niveauQuiRecoit`) et par le niveau atteint du profil et des interventions (`situerPourcentageDansEchelle`,
- * profil-etudiant-helpers.js). Chaque lecteur garde SA lecture des bornes et la passe ici.
- * @param {Array<{niveau: Object, bornes: {min: number, max: number}}>} candidats - les niveaux à seuils, bornes lues
- * @param {number} pourcentage
- * @returns {Object|null} le niveau qui porte le plus haut `max` (à égalité, celui qui commence le plus haut), ou null
- *   quand le pourcentage ne dépasse pas ce seuil
- */
-function niveauAuDessusDuPlusHautSeuil(candidats, pourcentage) {
-    const liste = candidats || [];
-    const plafond = liste.reduce((m, x) => Math.max(m, x.bornes.max), -Infinity);
-    if (liste.length === 0 || !(pourcentage > plafond)) return null;
-    return liste.filter(x => x.bornes.max === plafond).sort((a, b) => a.bornes.min - b.bornes.min).pop().niveau;
+    const auDixieme = Math.round(Math.round(pourcentage * 10 * 1e6) / 1e6) / 10;
+    let recoit = null;
+    (niveaux || []).filter(niveauADesSeuils).forEach(n => {
+        const bornes = _bornesDuNiveau(n);
+        if (auDixieme < bornes.min) return;
+        if (!recoit || bornes.min > recoit.bornes.min || (bornes.min === recoit.bornes.min && bornes.max > recoit.bornes.max)) {
+            recoit = { niveau: n, bornes: bornes };
+        }
+    });
+    return recoit ? recoit.niveau : null;
 }
 
 /**
@@ -3939,7 +3933,6 @@ window.refusChampNiveau = refusChampNiveau;                                 // #
 window.valeurNumeriqueDuNiveau = valeurNumeriqueDuNiveau;                   // #525 — LA règle, pour tous les lecteurs
 window.niveauADesSeuils = niveauADesSeuils;                                 // lot « niveau sans seuils » (10 nov. 2026)
 window.niveauQuiRecoit = niveauQuiRecoit;                                   // lot « niveau sans seuils » (10 nov. 2026)
-window.niveauAuDessusDuPlusHautSeuil = niveauAuDessusDuPlusHautSeuil;       // lot « niveau sans seuils » — LA règle au-dessus du plus haut seuil
 window.optionsNiveauSOLOEchelle = optionsNiveauSOLOEchelle;                 // #542 lot 2 — UN seul producteur pour les deux éditeurs
 window.ligneNiveauEchelleHtml = ligneNiveauEchelleHtml;                   // #1117 — la ligne de l'échelle enregistrée, éprouvée par sa sentinelle
 window.NIVEAUX_SOLO_ECHELLE = NIVEAUX_SOLO_ECHELLE;                         // #542 lot 2 — les cinq niveaux canoniques

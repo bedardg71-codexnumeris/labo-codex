@@ -413,7 +413,8 @@ describe('Une production non recevable dans la note, famille par famille (décis
         const somme = corps(lire('js/pratiques/pratique-registre.js'), '_sommerLeBlocObligatoires');
         expect(somme).not.toContain('statutIntegrite');
         // ↻ #1176 (porté sur la 1.270, 10 déc. 2026) : la note retenue se lit avec la règle de la pratique ; écartée, la copie sort avant.
-        expect(somme).toContain('const note = (e) => noteRetenueParLeCalcul(e, regleNonRecevable);');
+        // ↻ #738, le reste (23 déc. 2026) : et avec la règle du non-remis de la cumulative (« zero » : la copie non remise vaut 0).
+        expect(somme).toContain('const note = (e) => noteRetenueParLeCalcul(e, regleNonRecevable, regleNonRemis);');
         expect(perf).toContain('!window.copieNonRecevableEcartee(e, regle)');
         expect(somme).toContain('numerateur: copiesObligatoires.reduce((s, e) => s + note(e) * poidsDeLaCopie(e), 0),');
         // E4 (28 oct. 2026) : la reprise remplace l'originale quand elle entre elle-même dans la note (`originaleEstRemplacee`).

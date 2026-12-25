@@ -274,15 +274,15 @@ describe('lot 3 · B — le niveau suit les points, et seulement eux', () => {
         expect(ecran.noteProduction1.textContent).toBe('56\u00A0%');
     });
 
-    it('B.d une échelle À TROUS — ↻ #701 : le niveau LE PLUS PROCHE (règle unique des trois chemins) ; le niveau périmé ne reste pas, les points comptent seuls', () => {
+    it('B.d une échelle À TROUS — ↻ 24 déc. 2026 : le niveau dont le PLANCHER est atteint (règle unique des trois chemins ; #701 : le plus proche) ; le niveau périmé ne reste pas, les points comptent seuls', () => {
         const trouee = { id: 'E3', nom: 'trouée', niveaux: [
             { code: 'I', nom: 'I', min: 0, max: 54, valeurCalcul: 40 },
             { code: 'M', nom: 'M', min: 85, max: 100, valeurCalcul: 90 }
         ] };
         const { win, ecran, ec } = monter({ niveaux: { c1: 'M' }, echelle: trouee });
-        taper(win, ecran, '10'); expect(ec.criteres.c2).toBe('I');
-        taper(win, ecran, '24');   // 80 % : entre 54 et 85, aucune plage — milieu de M (92,5) à 12,5, milieu de I (27) à 53
-        expect(ec.criteres.c2, 'un « I » périmé n\'ouvrirait plus la bonne cartouche ; avant #701 : undefined').toBe('M');
+        taper(win, ecran, '27'); expect(ec.criteres.c2).toBe('M');   // 90 %
+        taper(win, ecran, '24');   // 80 % : entre 54 et 85, aucune plage — le plancher de M (85) n'est pas atteint, celui de I (0) l'est
+        expect(ec.criteres.c2, 'un « M » périmé n\'ouvrirait plus la bonne cartouche ; #701 rendait M (le plus proche), avant #701 : undefined').toBe('I');
         expect(ecran.noteProduction1.textContent, 'la note compte les points sans niveau : 0,9 × 70 + 24').toBe('87\u00A0%');
         expect(win.porteeCalculeeCourante.incomplete).toBe(false);
     });
@@ -779,7 +779,7 @@ describe('lot 3 · F — témoins de source', () => {
         expect(calcul).toContain('const calcul = noteDepuisPortee(portee, niveaux, evaluationEnCours.plafondNoteCiblee);');
         // Le niveau « 0 » ne se déduit jamais d'un chiffre.
         // ↻ #701 — par l'option de la règle unique, plus par une copie du filtre.
-        expect(calcul).toMatch(/function niveauDeduitDesPoints[\s\S]*?niveauDuPourcentage\(pct, niveaux, \{ sansNiveauZero: true \}\);\n\}/);
+        expect(calcul).toMatch(/function niveauDeduitDesPoints[\s\S]*?niveauDuPourcentage\(pct, niveaux\);\n\}/);
     });
 
     it('F.d la restauration de la palette et le report au changement de grille passent par le chemin de la frappe', () => {

@@ -311,6 +311,39 @@ describe('#714 — le panneau « Développement des habiletés » lit la note de
     });
 });
 
+/*
+ * #1178, reste (a) (23 déc. 2026) — DES STANDARDS SANS PRODUCTION « Portfolio » (le conteneur) ONT UNE NOTE, donc une règle
+ * et des retenues à dire. Avant, le panneau se réduisait aux onglets dès que le conteneur manquait : la carte montrait
+ * un indice P que rien, dessous, n'expliquait.
+ */
+describe('#1178 (a) — sans conteneur « Portfolio », le panneau dit quand même la règle et les retenues de la note', () => {
+    const sansConteneur = (jeu) => ({ ...jeu, productions: jeu.productions.filter(p => p.type !== 'portfolio') });
+
+    it('Standards « 4 meilleurs » sans conteneur : la même règle, les mêmes retenues et le même calcul qu\'avec', () => {
+        const avec = rendre(monter(jeuSTD()), DA.STD);
+        const b = monter(sansConteneur(jeuSTD()));
+        const r = rendre(b, DA.STD);
+        expect(b.win.calculerDetailsNoteFinale(DA.STD).portfolio.artefactsRetenus.length).toBe(4);   // la note existe sans le conteneur
+        expect(r.regle).toContain('<strong>4 meilleures productions</strong>');
+        expect(r.retenues).toBe('(4 meilleurs artefacts sur 5 évalués)');
+        expect(r.liste).toBe(avec.liste);
+        expect(r.calculP).toBe(avec.calculP);
+    });
+
+    it('témoin : une cumulative sans conteneur garde les onglets seuls, comme avant (aucune phrase de retenue hors standards)', () => {
+        const som = rendre(monter(sansConteneur(jeuSOM())), DA.SOM);
+        expect(som.regle).toBeNull(); expect(som.retenues).toBeNull();
+    });
+
+    it('un·e élève sans évaluation : la règle est dite, aucune retenue, comme avec le conteneur', () => {
+        const avec = rendre(monter(jeuSTD()), DA.VIDE);
+        const sans = rendre(monter(sansConteneur(jeuSTD())), DA.VIDE);
+        expect([sans.regle, sans.retenues, sans.liste, sans.calculP]).toEqual([avec.regle, avec.retenues, avec.liste, avec.calculP]);
+        expect(sans.retenues).toBeNull();
+        expect(sans.html).not.toContain('Calcul impossible');
+    });
+});
+
 describe('#714 — rendre le panneau n\'écrit rien', () => {
     it('le stockage est identique avant et après le rendu, pour chaque élève de chaque jeu', () => {
         const cas = [[jeuSTD(), DA.STD], [jeuSTD(), DA.VIDE], [jeuSTD({ hybride: true }), DA.STD], [jeuSOM(), DA.SOM]];
