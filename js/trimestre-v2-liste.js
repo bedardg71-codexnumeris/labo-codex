@@ -115,6 +115,18 @@ async function confirmerArchivage(id) {
         return;
     }
 
+    // 25 déc. 2026 (vécu par Grégoire sur l'iPad, 1.294.0) : le refus du trimestre actif se dit AVANT la fenêtre, pas au
+    // dernier bouton, une fois les notes confirmées et le fichier enregistré. La phrase est celle d'`archiverTrimestre`
+    // (js/trimestres.js), qui ne fait que refuser un trimestre actif ; son refus à « Clore » reste, comme filet.
+    if (trimestre.actif) {
+        const refus = window.archiverTrimestre(id);
+        if (refus && !refus.success) {
+            notifications.erreur(`Erreur : ${refus.error}`);
+            rafraichirBibliothequeTrimestres();   // la bibliothèque qui a offert ce « Clore » est en retard : elle se redessine
+            return;
+        }
+    }
+
     const issue = await window.ClotureTrimestre.ouvrir(id);
     if (!issue || !issue.clos) return;
     const mots = window.ClotureTrimestre.MOTS;
@@ -382,8 +394,11 @@ function changerTrimestreActifV2(valeur) {
             window.chargerJourneesSansCoursV2();
             window.afficherStatistiquesTrimestreV2();
 
-            // Rafraîchir le dropdown trimestre et le formulaire
-            populerDropdownTrimestreV2();
+            // Rafraîchir le dropdown trimestre et le formulaire. 25 déc. 2026 : et la bibliothèque, SI elle est ouverte
+            // (« Activer » et « Consulter » s'y touchent). Elle gardait l'ancien état : l'ancien actif y restait
+            // « Actif », le nouveau offrait encore « Activer » et « Clore ». Fermée (le geste vient du menu
+            // « Trimestre actif » de la carte), elle ne s'ouvre pas.
+            rafraichirBibliothequeTrimestres();
             afficherFormulaireTrimestreActif();
 
             // Rafraîchir le dropdown des cours (filtré par trimestre)

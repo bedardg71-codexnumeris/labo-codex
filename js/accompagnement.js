@@ -302,6 +302,26 @@ function hoverFermerSiCouverte() {
     }
 }
 
+/**
+ * RÈGLE GÉNÉRALE (25 déc. 2026, vu par Grégoire sur l'iPad : l'infobulle « Ton calendrier du trimestre… » restée
+ * par-dessus la fenêtre « Clore »). Une fenêtre qui s'ouvre ferme la bulle dont elle couvre le repère, quel que soit le
+ * chemin qui l'ouvre. Jusqu'ici, seul le clic relisait la bulle, une fois, au tour suivant : une fenêtre ouverte sans
+ * clic (au clavier, par une minuterie, par un autre module) ou après une attente (`await`) passait à côté. Les fenêtres
+ * construites à la demande entrent dans `body` : c'est ce moment qu'on écoute, une image plus tard (la fenêtre a sa
+ * place). Celles qui sont déjà dans la page et se montrent par une classe s'ouvrent d'un clic : le clic relit deux fois.
+ */
+function hoverSurveillerLesFenetres() {
+    if (typeof MutationObserver !== 'function' || !document.body) return;
+    new MutationObserver(function(mutations) {
+        if (!hoverBulleActive) return;
+        const fenetre = mutations.some(function(m) {
+            return Array.prototype.some.call(m.addedNodes, function(n) { return n.nodeType === 1 && n.id !== 'tooltip-bulle'; });
+        });
+        if (fenetre) requestAnimationFrame(hoverFermerSiCouverte);
+    }).observe(document.body, { childList: true });
+}
+const HOVER_RELECTURE_APRES_CLIC = 350;   // une fenêtre ouverte après une attente (lecture en base) : le clic relit encore
+
 function hoverOuvrirGrace() {
     hoverTooltipJusteAffiche = true;
     clearTimeout(hoverTimerGrace);
@@ -589,6 +609,7 @@ function initialiserHover() {
 
     document.addEventListener('click', function(e) {
         setTimeout(hoverFermerSiCouverte, 0);   // 4 déc. 2026 : le clic a pu ouvrir une fenêtre sur le repère
+        setTimeout(hoverFermerSiCouverte, HOVER_RELECTURE_APRES_CLIC);   // 25 déc. 2026 : ou l'ouvrir après une attente
         if (hoverCibleAncree && hoverCibleAncree.contains(e.target)) return;   // sa cible décide (`basculerBulleAncree`)
         if (hoverTooltipJusteAffiche) return;
         clearTimeout(hoverTimerAffichage);
@@ -601,6 +622,8 @@ function initialiserHover() {
             masquerHover();
         }
     });
+
+    hoverSurveillerLesFenetres();
 
     // Synchroniser les checkboxes miroirs
     const actif = prefTooltipsActive();
