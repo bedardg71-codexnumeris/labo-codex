@@ -3037,7 +3037,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .item-carte-valeur.manquant {
-    color: var(--rouge);
+    color: var(--texte-rouge);
     font-style: italic;
 }
 
@@ -3315,7 +3315,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     color: var(--alerte-texte-attention);
     padding: 6px 12px;
     margin-bottom: 4px;
-    border-left: 3px solid var(--orange-attention, #e8a838);
+    border-left: 3px solid var(--alerte-bordure-attention);
     background: var(--surface-secondaire, rgba(232, 168, 56, 0.08));
     border-radius: 0 4px 4px 0;
 }
@@ -8830,7 +8830,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 .codex-indicateur--modifie {
-    color: var(--orange-attention, #e8a838);
+    color: var(--alerte-texte-attention);
     animation: codex-pulse 1.2s ease-in-out infinite;
 }
 
@@ -8941,7 +8941,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 .codex-statut-pastille--orange {
-    color: var(--orange-attention, #e8a838);
+    color: var(--alerte-texte-attention);
     animation: codex-pulse 1.2s ease-in-out infinite;
 }
 
@@ -9020,7 +9020,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     padding: 10px 12px;
     background: rgba(220, 53, 69, 0.10);
     border: 1px solid rgba(220, 53, 69, 0.32);
-    border-left: 3px solid var(--rouge, #dc3545);
+    border-left: 3px solid var(--alerte-bordure-erreur);
     border-radius: var(--radius-moyen);
 }
 .travaux-bandeau-doublon p { margin: 0 0 6px 0; }
@@ -10338,7 +10338,7 @@ body.mode-clair .bloc-rlo-separateur {
 }
 
 .bilan-intervention .bi-baisse {
-    color: var(--orange-attention, #e8a838);
+    color: var(--alerte-texte-attention);
     font-weight: 600;
 }
 
@@ -11709,8 +11709,8 @@ pre.apercu-skill-ia-texte {
 
 /* Mode édition du formulaire */
 .formulaire-ajout-etudiant.mode-edition {
-    background: var(--jaune-clair, #fff9e6);
-    border: 2px solid var(--jaune-moyen, #ffc107);
+    background: var(--alerte-fond-attention);
+    border: 2px solid var(--alerte-bordure-attention);
 }
 
 /* #915 (17 sept. 2026) — Labo › Suivi longitudinal : la liste des élèves inscrits au
@@ -17416,7 +17416,7 @@ tr.ligne-import-ecartee td {
 .questions-categorie-suppr {
     background: none;
     border: none;
-    color: var(--rouge, #dc3545);
+    color: var(--texte-rouge);
     cursor: pointer;
     font-size: var(--taille-base);
     line-height: 1;
@@ -19915,8 +19915,8 @@ tr.ligne-import-ecartee td {
 }
 
 .pipeline-badge-specifique {
-    background: var(--orange-fond, #f59e0b);
-    color: var(--texte-sur-vif);
+    background: var(--pastille-attention-fond);
+    color: var(--pastille-attention-texte);
     font-size: var(--taille-micro);
     padding: 1px 6px;
     border-radius: 3px;
@@ -20405,7 +20405,7 @@ tr.ligne-import-ecartee td {
 .pipeline-btn-retirer:hover {
     opacity: 1 !important;
     background: rgba(220, 53, 69, 0.15);
-    color: var(--rouge, #dc3545);
+    color: var(--texte-rouge);
 }
 
 .pipeline-reorder-btns {
@@ -20926,7 +20926,7 @@ tr.ligne-import-ecartee td {
     color: var(--accent-principal);
 }
 .travaux-chrono-badge.pause {
-    color: var(--couleur-attention, #f0ad4e);
+    color: var(--alerte-texte-attention);
 }
 
 /* Chrono dans la barre du haut (retour testeur du 23 sept. 2026) */
@@ -21015,7 +21015,7 @@ tr.ligne-import-ecartee td {
     min-height: 120px;
 }
 .rythme-jour-passe { opacity: .4; }
-.rythme-jour-conge { background: var(--avertissement-fond, rgba(255,152,0,.08)); }
+.rythme-jour-conge { background: var(--alerte-fond-attention); }
 .rythme-jour-weekend { background: var(--surface-tertiaire, rgba(128,128,128,.04)); }
 .rythme-jour-aujourdhui { border: 2px solid var(--bleu-principal, var(--bleu-principal)); }
 .rythme-jour-titre {
@@ -21065,7 +21065,7 @@ tr.ligne-import-ecartee td {
     flex-wrap: wrap;
 }
 .rythme-alerte {
-    color: var(--erreur, #c62828);
+    color: var(--texte-rouge);
     font-weight: 600;
 }
 .rythme-marge {
@@ -26125,7 +26125,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .guide-glyphe { font-weight: 700; }
 .guide-glyphe--check { color: var(--succes, #2e7d32); }
 .guide-glyphe--gris { color: var(--texte-muted, var(--bordure-pleine)); }
-.guide-glyphe--warning { color: var(--orange-attention, #e8a838); }
+.guide-glyphe--warning { color: var(--alerte-texte-attention); }
 
 .guide-pedagogique-ref {
     margin-top: 16px;
@@ -30971,7 +30971,7 @@ body.mode-clair {
     transition: color 0.15s, background 0.15s;
 }
 .travaux-retro-btn-supprimer:hover {
-    color: var(--danger-500, #ef4444);
+    color: var(--texte-rouge);
     background: var(--surface-2, #243244);
 }
 
@@ -31936,7 +31936,7 @@ body.mode-clair {
 }
 .recoupement-ecart {
     /* Même fallback que les autres emplois de cette variable dans la feuille. */
-    color: var(--orange-attention, #e8a838);
+    color: var(--alerte-texte-attention);
     font-weight: 600;
 }
 

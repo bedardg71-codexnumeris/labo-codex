@@ -53,15 +53,15 @@ var LABELS_ACTIONS = {
 };
 
 var COULEURS_ACTIONS = {
-    'import': 'var(--info)',
+    'import': 'var(--alerte-bordure-information)',
     'evaluation_debut': 'var(--primaire)',
     'evaluation_fin': 'var(--succes)',
-    'tampons': 'var(--avertissement)',
+    'tampons': 'var(--alerte-bordure-attention)',
     'codes_idme': 'var(--primaire)',
-    'jeton_applique': 'var(--info)',
-    'modification_post_reprise': 'var(--avertissement)',
+    'jeton_applique': 'var(--alerte-bordure-information)',
+    'modification_post_reprise': 'var(--alerte-bordure-attention)',
     'retroaction_generee': 'var(--succes)',
-    'export': 'var(--info)',
+    'export': 'var(--alerte-bordure-information)',
     'verrouillage': 'var(--texte-secondaire)',
     'deverrouillage': 'var(--texte-secondaire)',
     'grille_reunie': 'var(--bleu-clair)',

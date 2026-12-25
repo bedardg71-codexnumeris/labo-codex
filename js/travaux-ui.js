@@ -931,7 +931,7 @@
 
         const div = document.createElement('div');
         div.id = 'resolution-avertissement';
-        div.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;padding:10px 16px;background:var(--couleur-attention,#f0ad4e);color:var(--pastille-attention-texte);font-size:var(--taille-controle);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)';
+        div.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;padding:10px 16px;background:var(--pastille-attention-fond);color:var(--pastille-attention-texte);font-size:var(--taille-controle);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)';
         div.textContent = msg;
         div.title = 'Clique pour fermer';
         div.addEventListener('click', () => div.remove());

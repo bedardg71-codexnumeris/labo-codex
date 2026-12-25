@@ -1457,7 +1457,7 @@ function mettreAJourCriteresCibles(interventionId) {
         var span = cb.parentElement.querySelector('.critere-defi-count');
         if (span) {
             span.textContent = nb > 0 ? '— ' + nb + '/' + nbEtudiants + ' en défi' : '';
-            span.style.color = nb > nbEtudiants / 2 ? 'var(--orange-attention, #e8a838)' : 'var(--gris-moyen)';
+            span.style.color = nb > nbEtudiants / 2 ? 'var(--alerte-texte-attention)' : 'var(--gris-moyen)';
         }
         if (_estBrouillon(interventionId)) cb.checked = nb > 0;
     });
@@ -1473,7 +1473,7 @@ function mettreAJourCriteresCibles(interventionId) {
         var countSpan = cb.parentElement.querySelector('.critere-defi-count');
         if (countSpan) {
             countSpan.textContent = nbEnDefi > 0 ? '— ' + nbEnDefi + '/' + nbEtudiants + ' en défi' : '';
-            countSpan.style.color = nbEnDefi > nbEtudiants / 2 ? 'var(--orange-attention, #e8a838)' : 'var(--gris-moyen)';
+            countSpan.style.color = nbEnDefi > nbEtudiants / 2 ? 'var(--alerte-texte-attention)' : 'var(--gris-moyen)';
         }
 
         // Pré-cocher les critères en défi — seulement sur un brouillon : une intervention enregistrée garde

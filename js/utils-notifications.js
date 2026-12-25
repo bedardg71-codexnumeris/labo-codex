@@ -63,7 +63,7 @@
         // duree: null = reste jusqu'à « OK » (#1224).
         succes:  { fond: null,                                role: 'status', duree: 3000, icone: 'icons/luciole/succes.svg',   alt: 'Succès' },
         erreur:  { fond: 'var(--rouge-erreur)',               role: 'alert',  duree: null, icone: 'icons/luciole/erreur.svg',    alt: 'Erreur' },
-        warning: { fond: 'var(--orange-attention, #e8a838)',  role: 'alert',  duree: null, icone: 'icons/luciole/avertissement.svg', alt: 'Avertissement' },
+        warning: { fond: 'var(--pastille-attention-fond)', texte: 'var(--pastille-attention-texte)', role: 'alert',  duree: null, icone: 'icons/luciole/avertissement.svg', alt: 'Avertissement' },
         info:    { fond: null,                                role: 'status', duree: 3000, icone: 'icons/luciole/information.svg',    alt: 'Information' }
     };
 
@@ -79,6 +79,10 @@
 
         if (conf.fond) {
             notif.style.background = conf.fond;
+        }
+        // La paire de la palette : le texte qui tient sur ce fond, en clair comme en sombre.
+        if (conf.texte) {
+            notif.style.color = conf.texte;
         }
 
         const icone = (type === 'info' && options && options.icone === 'lightbulb')
