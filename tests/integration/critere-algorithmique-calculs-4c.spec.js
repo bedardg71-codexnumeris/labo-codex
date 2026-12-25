@@ -167,7 +167,9 @@ test('le poser dans la phrase du décompte, la simulation ; une table « Selon �
     await expect(bloc(page, 'CM')).not.toHaveAttribute('aria-disabled', 'true');
     // L'ouverture de l'étape défile en douceur (`atelierAlgo`) : la mesure part d'un défilement immobile, sinon c'est
     // la fin de ce défilement qu'on lirait (29 px mesurés, le bloc n'y étant pour rien).
-    await expect.poll(async () => { const a = await page.evaluate(() => window.scrollY); await page.waitForTimeout(150); return a === await page.evaluate(() => window.scrollY); }).toBe(true);
+    // ↻ #1365 (24 déc. 2026) : 400 ms et non 150. Sous charge, le défilement doux part en retard : deux lectures à
+    // 150 ms d'écart le disaient « immobile » avant son départ (15 px lus à la mesure, 1 passage sur 34, WebKit du nuage).
+    await expect.poll(async () => { const a = await page.evaluate(() => window.scrollY); await page.waitForTimeout(400); return a === await page.evaluate(() => window.scrollY); }).toBe(true);
     const y = await page.evaluate(() => window.scrollY);
     await cliquerDom(bloc(page, 'CM'));
     await expect(zone).toHaveValue(/\{calc1\}$/);
@@ -183,8 +185,17 @@ test('le poser dans la phrase du décompte, la simulation ; une table « Selon �
         await bilan.locator('xpath=following-sibling::*[1]').evaluate((el) => { el.focus(); window.composeurBadges.placerCaret(el, 0); });
         await expect(bloc(page, 'CM')).toHaveAttribute('aria-disabled', 'true');
     }
-    await changer(zone, 'Ta copie : {erreurs} {nomErreurs}, soit {calc1} pour 100 {nomMots}.');
-    await expect.poll(async () => (await enBase(page, 'GM')).enonces.decompte).toBe('Ta copie : {erreurs} {nomErreurs}, soit {calc1} pour 100 {nomMots}.');
+    // ↻ #1365 (24 déc. 2026), LA COURSE ÉTAIT DANS LE BANC. Quitter le décompte pour le bilan (ci-dessus) fait partir
+    // le `change` de la phrase tapée : l'atelier l'écrit, puis se redessine en entier, 40 à 90 ms plus tard (mesuré).
+    // Si `changer` tombait sur le `<textarea>` d'avant ce redessin, son `change` partait d'un nœud détaché, n'atteignait
+    // aucun délégué, et rien ne s'écrivait : la phrase tapée « revenait » parce que celle du banc n'était jamais partie
+    // (journal des évènements : 4 échecs sur 20, aucun `change` du banc dans les quatre). Le banc refait donc son geste
+    // jusqu'à ce que la base le porte ; une personne, elle, ne peut pas écrire dans une zone déjà retirée de l'écran.
+    const phrase = 'Ta copie : {erreurs} {nomErreurs}, soit {calc1} pour 100 {nomMots}.';
+    await expect(async () => {
+        await changer(zone, phrase);
+        await expect.poll(async () => (await enBase(page, 'GM')).enonces.decompte, { timeout: 1500 }).toBe(phrase);
+    }).toPass({ timeout: 15000 });
     // La simulation : « Pour toi » / le PDF de l'étudiant·e lisent la valeur.
     const pdf = atelier(page, 'CM').locator('.apercu-algo [data-lecture="pdf"]');
     await expect(pdf).toContainText(/soit [\d,]+ pour 100/);
@@ -196,8 +207,10 @@ test('le poser dans la phrase du décompte, la simulation ; une table « Selon �
     await expect(carte.locator('select option[value="calc1"]')).toHaveText('Ton calcul « Taux pour 100 »');
     await changer(carte.locator('select'), 'calc1');
     await expect.poll(async () => (await enBase(page, 'GM')).tablesCas[0].selon).toBe('calc1');
-    const quand = await atelier(page, 'CM').locator('.table-cas--enseignant').first().locator('.table-cas-quand').evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
-    expect(quand).toEqual(['Sans valeur', 'Jusqu’à Retirer ce cas', 'Au-delà de 1']);
+    // ↻ #1365 : `changerSelonTableCasHandler` écrit d'abord et redessine ensuite ; la base pouvait être à jour et
+    // l'écran pas encore. Les cas se lisent donc jusqu'à ce qu'ils y soient.
+    await expect.poll(() => atelier(page, 'CM').locator('.table-cas--enseignant').first().locator('.table-cas-quand').evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim())))
+        .toEqual(['Sans valeur', 'Jusqu’à Retirer ce cas', 'Au-delà de 1']);
     await expect(etape(page, 'CM', 'paliers').locator('[data-resume]')).toHaveText('Aucune limite, aucun palier · une table selon ton calcul « taux pour 100 »');
     // « Retirer » : refusé, un texte et une table le lisent ; rien n'est écrit.
     await ouvrirEtape(page, 'CM', 'note');

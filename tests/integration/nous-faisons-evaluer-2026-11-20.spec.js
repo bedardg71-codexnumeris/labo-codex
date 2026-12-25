@@ -54,6 +54,13 @@ for (const [largeur, hauteur] of TAILLES) {
             await expect.poll(() => page.evaluate(() => [...document.querySelector('#section-suivi h4[data-tooltip="tdb-performance"]').parentElement
                 .querySelectorAll('.barre-indicateur .barre-etudiant[data-da]')].map((e) => e.getAttribute('data-da'))),
             { message: 'le point de l’étudiant·e évalué·e est sur la bande', timeout: 10000 }).toContain(String(c.evaluationDA));
+            // #1274 (24 déc. 2026) : le titre « Performance (P) » de cette bande reste dans la vue, sous l'en-tête. La fiche
+            // le disait sorti de la vue « deux fois sur trois » à 1180 × 820, dans le parcours d'avant sa réécriture du 20 nov.
+            await expect.poll(() => page.evaluate(() => {
+                const t = document.querySelector('#section-suivi h4[data-tooltip="tdb-performance"]').getBoundingClientRect();
+                const entete = document.querySelector('header');
+                return t.top >= (entete ? entete.getBoundingClientRect().bottom : 0) - 1 && t.bottom <= window.innerHeight;
+            }), { message: 'le titre « Performance (P) » est dans la vue, sous l’en-tête', timeout: 5000 }).toBe(true);
 
             // LA FIN (A3) : « Voir le parcours 4 » termine ce parcours, ferme la bulle et ouvre le panneau devant
             // « Recevoir », ses deux boutons ; RIEN N'EST LANCÉ.
