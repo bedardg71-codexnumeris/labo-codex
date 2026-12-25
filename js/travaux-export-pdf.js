@@ -1340,6 +1340,25 @@
      * Ouvre un overlay de previsualisation du PDF complet (annotations + synthese)
      * @param {string} fichierId - ID du fichier a previsualiser
      */
+    /**
+     * #1366 (23 déc. 2026) — L'ÉVALUATION QUE L'APERÇU MONTRE EST CELLE QUE L'EXPORT ENVOIE. L'aperçu s'ouvre depuis la
+     * case de la vue « Exporter et archiver » ; quand un·e élève a deux évaluations actives pour la même production (un
+     * doublon à notes divergentes), il montrait la plus récente (`trouverEvaluationPourSynthese`), alors que l'export
+     * envoie la verrouillée (`selectionnerEvaluationsLea`, déjà lue par le cadenas de la case depuis #1292).
+     * Sans évaluation retenue par l'export (rien de verrouillé, élève hors du groupe) : null, et l'aperçu garde sa
+     * recherche d'avant. `trouverEvaluationPourFichier` n'est pas modifiée : une douzaine d'écrans la lisent.
+     * @param {string} fichierId
+     * @returns {Object|null}
+     */
+    function evaluationRetenueParLExport(fichierId) {
+        const fichier = travauxStockage.obtenirFichierParId(fichierId);
+        if (!fichier || !fichier.etudiantDA || !fichier.productionId) return null;
+        if (typeof travauxArchivage === 'undefined' || typeof travauxArchivage.selectionnerEvaluationsLea !== 'function') return null;
+        const selection = travauxArchivage.selectionnerEvaluationsLea(fichier.productionId, fichier.etudiantDA, false);
+        return (selection.evaluationDuFichier && selection.evaluationDuFichier.get(fichier.id))
+            || (selection.evaluations || [])[0] || null;
+    }
+
     async function previsualiserPDF(fichierId) {
         const overlayId = 'preview-pdf-export-overlay';
         let overlay = document.getElementById(overlayId);
@@ -1355,7 +1374,7 @@
         document.body.appendChild(overlay);
 
         try {
-            const { doc, nomSortie, fichierId: fId } = await genererDocPDF(fichierId);
+            const { doc, nomSortie, fichierId: fId } = await genererDocPDF(fichierId, undefined, evaluationRetenueParLExport(fichierId) || undefined);
             const pdfBlob = new Blob([doc.output('arraybuffer')], { type: 'application/pdf' });
 
             const arrayBuffer = await pdfBlob.arrayBuffer();
@@ -1497,6 +1516,7 @@
         rendrePDFAvecAnnotations: rendrePDFAvecAnnotations,
         dessinerAnnotationsSurCtx: dessinerAnnotationsSurCtx,
         previsualiserPDF: previsualiserPDF,
+        evaluationRetenueParLExport: evaluationRetenueParLExport,   // #1366 — lue par son banc
         telechargerDepuisPreview: telechargerDepuisPreview,
         fermerPreviewPDF: fermerPreviewPDF,
         previewPDFPagePrec: previewPDFPagePrec,

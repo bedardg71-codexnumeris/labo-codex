@@ -1504,6 +1504,9 @@ function repartitionSelonPonderationPossible(productionsDuBloc) {
  * @param {?string} [entrees.regleNonRecevable] - #1176 : la règle de LA pratique calculée pour une copie non recevable
  *        (`sortCopieNonRecevableDeLaPratique`) ; absente, celle de la pratique active. L'appelant a déjà sorti de
  *        `copies` celles que la règle écarte (`copieNonRecevableEcartee`) ; celles qui restent valent 0.
+ * @param {?string} [entrees.regleNonRemis] - #738 : la règle du non-remis de la cumulative calculée ; « zero » : une
+ *        copie « Non reçu » du bloc Obligatoires vaut 0. Absente (les autres familles) : l'appelant a déjà sorti ces
+ *        copies (`copieNonRemiseHorsDuCalcul`).
  * @returns {{artefactsRetenus: Array, moyennePortfolio: ?number,
  *            blocs: {selection: ?Object, obligatoires: ?Object}}}
  *   `blocs.selection` : `{ copies, retenues, moyenne, poids, repartition, termes, denominateur }` (`termes` dans l'ordre de
@@ -1527,7 +1530,7 @@ function calculerNoteDeuxBlocs(modele, entrees) {
 
     // 3. Le bloc Obligatoires : toutes ses copies comptent.
     const reglages = modele.obligatoires;
-    const somme = _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale, regleNonRecevable);
+    const somme = _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale, regleNonRecevable, entrees.regleNonRemis);
     const { numerateur, denominateur } = somme;
 
     // 4. La moyenne du pool. ⚠ Ordre des opérations figé par le banc (41 cas rougissent sous une forme égale).
@@ -1619,12 +1622,12 @@ function _rangerDansLesDeuxBlocs(modele, entrees) {
  * @returns {{numerateur: number, denominateur: number, absentesComptees: boolean, selonPonderation: boolean,
  *            repartition: string, poidsDeLaProduction: function(?Object): number}}
  */
-function _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale, regleNonRecevable) {
+function _sommerLeBlocObligatoires(reglages, copiesObligatoires, productionsObligatoires, estFinale, regleNonRecevable, regleNonRemis) {
     const aPartsEgales = () => 1;
     if (!reglages) {
         return { numerateur: 0, denominateur: 0, absentesComptees: false, selonPonderation: false, repartition: 'egales', poidsDeLaProduction: aPartsEgales };
     }
-    const note = (e) => noteRetenueParLeCalcul(e, regleNonRecevable);
+    const note = (e) => noteRetenueParLeCalcul(e, regleNonRecevable, regleNonRemis);
     const absentesComptees = !!(estFinale && reglages.nonRemise === 'zero');
     const stricte = reglages.repartition === REPARTITION_STRICTE;
     const selonPonderation = stricte || (reglages.repartition === 'ponderation'
@@ -1799,10 +1802,10 @@ function _lotQuiGardeLIndex(liste) {
  * @param {Object} evaluation
  * @returns {boolean}
  */
-// E8 (mesure du 28 oct. 2026) — une copie « Non reçu » qui PORTE une note ne vaut pas la même chose partout : la
-// sommative la compte, les standards la gardent au pool, les spécifications la refusent (SOM-C2, STD-C2, SPE-C1).
-// Non mesuré que l'écran puisse produire cet état (`statutRemise` est réécrit « evalue » à chaque verrouillage) :
-// commenté, pas corrigé.
+// E8 (mesure du 28 oct. 2026) — une copie « Non reçu » qui PORTE une note ne valait pas la même chose partout : la
+// sommative la comptait, les standards la gardaient au pool, les spécifications la refusaient (SOM-C2, STD-C2, SPE-C1).
+// L'écran produit cet état (une copie évaluée dont on remet le menu de remise à « Non reçu », puis qu'on enregistre).
+// Réglé le 23 déc. 2026 (#738, décision du 22 déc.) : `copieNonRemiseHorsDuCalcul` et `noteRetenueParLeCalcul`.
 function evaluationNonRemise(evaluation) {
     if (!evaluation) return false;
     return evaluation.statutRemise === 'non-remis' || evaluation.statutRemise === 'non-recu';
@@ -1915,6 +1918,26 @@ function nonRemisEcarte(evaluation, sortNonRemis) {
 }
 
 /**
+ * #738, le reste (décision de Grégoire, 22 déc. 2026) — UNE COPIE ÉVALUÉE PUIS REPASSÉE « NON REÇU » NE GARDE PAS SA
+ * NOTE DANS LE CALCUL : elle suit ce que la pratique fait d'un travail non remis. L'évaluation reste en base, intacte,
+ * et tout revient si le statut change (rien n'est écrit : la règle se lit au calcul).
+ * Ce que chaque famille fait d'un travail non remis ordinaire (aucune copie), et donc de cette copie-là :
+ * - cumulative, règle « zero » : la production vaut 0 (`noteRetenueParLeCalcul`, troisième argument) ;
+ * - cumulative, règle « ecarter » : hors du calcul (`nonRemisEcarte`, déjà fait le 14 déc.) ;
+ * - hybride (`standards`) : la copie manque au pool et à la terminale, comme si elle n'existait pas ; le minimum, une
+ *   obligatoire aux notes finales et la terminale manquante la comptent alors comme telle (`terminaleManquante`) ;
+ * - par spécifications : aucune copie pour ce travail (elle y était déjà non satisfaisante, 16 sept. 2026) ;
+ * - par standards (`cibles`) et dénotation : sans objet, la note ne lit pas les évaluations.
+ * @param {Object} evaluation
+ * @param {string|null} sortNonRemis - `sortNonRemisDeLaPratique` : « zero », « ecarter », ou null (la famille n'a pas
+ *        de règle écrite : un travail non remis y est une copie qui manque)
+ * @returns {boolean} la copie sort du calcul comme une copie qui manque
+ */
+function copieNonRemiseHorsDuCalcul(evaluation, sortNonRemis) {
+    return evaluationNonRemise(evaluation) && sortNonRemis !== 'zero';
+}
+
+/**
  * Ce que vaut une copie : null si elle est recevable ; sinon le choix de la copie, à défaut la règle nommée.
  * @param {Object} evaluation
  * @param {string|null} [sortDeLaPratique] - la règle de la pratique qui calcule ; ABSENT (undefined) : celle de la
@@ -1946,11 +1969,17 @@ function copieNonRecevableEcartee(evaluation, sortDeLaPratique) {
  * Ne décide pas si la copie entre dans la note (`evaluationEntreDansLaNote`) : seulement ce qu'elle y vaut.
  * @param {Object} evaluation
  * @param {string|null} [sortDeLaPratique] - comme `valeurCopieNonRecevable`
+ * @param {string|null} [sortNonRemis] - #738 : la règle du non-remis de la cumulative qui calcule ; absente : sans effet
  * @returns {number|null|undefined}
  */
-function noteRetenueParLeCalcul(evaluation, sortDeLaPratique) {
+function noteRetenueParLeCalcul(evaluation, sortDeLaPratique, sortNonRemis) {
     const valeur = valeurCopieNonRecevable(evaluation, sortDeLaPratique);
-    return valeur ? valeur.note : evaluation.noteFinale;
+    if (valeur) return valeur.note;
+    // #738, le reste (22 déc. 2026) : dans une cumulative où un travail non remis vaut 0, une copie « Non reçu » vaut 0,
+    // même si elle porte encore la note de son évaluation. Seule la cumulative nomme cette règle ; ailleurs, la copie
+    // est déjà sortie du calcul (`copieNonRemiseHorsDuCalcul`).
+    if (sortNonRemis === 'zero' && evaluationNonRemise(evaluation)) return 0;
+    return evaluation.noteFinale;
 }
 
 /**
@@ -2240,6 +2269,7 @@ window.SORTS_COPIE_NON_RECEVABLE = SORTS_COPIE_NON_RECEVABLE;
 window.sortCopieNonRecevableDeLaPratique = sortCopieNonRecevableDeLaPratique;
 window.SORTS_NON_REMIS = SORTS_NON_REMIS;                         // #738 : le non-remis d'une cumulative
 window.sortNonRemisDeLaPratique = sortNonRemisDeLaPratique;
+window.copieNonRemiseHorsDuCalcul = copieNonRemiseHorsDuCalcul;   // #738, le reste (22 déc. 2026)
 window.nonRemisEcarte = nonRemisEcarte;
 window.sortCopieNonRecevableDeLaPratiqueActive = sortCopieNonRecevableDeLaPratiqueActive;
 window.valeurCopieNonRecevable = valeurCopieNonRecevable;

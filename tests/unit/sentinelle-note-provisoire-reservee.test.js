@@ -50,6 +50,9 @@ const EXCEPTIONS = [
     // alternative) : tant qu'une cible est sans donnée, « seulement une note provisoire ». Texte de Grégoire, octet pour octet.
     // 1.285 (22 déc. 2026) : la ligne des Nouvelles sur la note provisoire au profil, en « Par standards » (demande n° 209).
     { fichier: 'js/changelog-data.js', contient: 'le profil de l’étudiant·e montre aussi la note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
+    // #333 (23 déc. 2026) : le bilan d'une page ; « Ta note provisoire » n'y paraît qu'en pratique alternative
+    // (`_titreDeLaNote` : une cumulative dit « Ta note du cours à ce jour »). Mots à valider par Grégoire.
+    { fichier: 'js/export-resultats-finaux.js', contient: 'Ta note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'js/skills/skills-fournis.js', contient: "Luciole n'affiche aucune note chiffrée de la session (seulement une note provisoire)", nb: 1, motif: PRATIQUE_ALTERNATIVE },
 ];
 

@@ -13,8 +13,13 @@ import { attendreApplication } from './harness/attendre-application.js';
 //
 // ▣ BREAK-TEST (22 déc.) : sur main (1.283.0), les deux essais sont ROUGES (0 sur 32), sous WebKit et Chromium.
 // Données FICTIVES.
+//
+// 1.294, lot A (24 déc. 2026) : le chargeur (js/demarrage-apres-la-base.js) retient `DOMContentLoaded` jusqu'à la
+// base. Le retard se compte donc depuis l'appel à `open` (compté depuis DOMContentLoaded, le banc s'interbloquait),
+// et l'attente « base pas encore lisible à DOMContentLoaded » est retirée : elle est fausse par construction.
+// À sa place, le banc vérifie que le retard a bien eu lieu, et que DOMContentLoaded n'a atteint les modules qu'après.
 
-const RETARD = 500;   // après DOMContentLoaded, quelle que soit la vitesse de chargement
+const RETARD = 500;   // après l'appel à `open`, quelle que soit la vitesse de chargement
 
 const grilles = Array.from({ length: 32 }, (_, i) => ({ id: 'FICTIF_' + i, nom: 'Grille fictive ' + i, type: 'holistique', dansBibliotheque: true,
     criteres: [{ id: 'CR_' + i, nom: 'Critère fictif', type: 'holistique', ponderation: 100 }], description: 'x'.repeat(1200) }));
@@ -27,21 +32,21 @@ for (const [quoi, cle, objets] of [
 ]) test(`base en retard sur la page : ${quoi} sont encore là`, async ({ page }) => {
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await page.addInitScript((retard) => {
-        document.addEventListener('DOMContentLoaded', () => { window.__baseLisibleAuDcl = window.dbReady === true; }, true);
+        document.addEventListener('DOMContentLoaded', () => { window.__baseLisibleAuDcl = window.dbReady === true; });
+        window.addEventListener('db-ready', () => { window.__baseLisibleA = window.__baseLisibleA ?? performance.now(); }, true);
         if (!localStorage.getItem('__banc_retard')) return;
         const ouvrir = IDBFactory.prototype.open;
         IDBFactory.prototype.open = function (...a) {
             const demande = {};
-            const apresLaPage = (f) => (document.readyState === 'loading'
-                ? document.addEventListener('DOMContentLoaded', () => setTimeout(f, retard)) : setTimeout(f, retard));
-            apresLaPage(() => {
+            window.__ouvertureDemandeeA = window.__ouvertureDemandeeA ?? performance.now();
+            setTimeout(() => {
                 const vraie = ouvrir.apply(this, a);
                 Object.defineProperty(demande, 'result', { get: () => vraie.result });
                 Object.defineProperty(demande, 'error', { get: () => vraie.error });
                 ['onsuccess', 'onerror', 'onupgradeneeded', 'onblocked'].forEach((k) => {
                     vraie[k] = (e) => { if (demande[k]) demande[k].call(vraie, e); };
                 });
-            });
+            }, retard);
             return demande;
         };
     }, RETARD);
@@ -59,7 +64,8 @@ for (const [quoi, cle, objets] of [
 
     await page.reload();
     await attendreApplication(page);
-    expect(await page.evaluate(() => window.__baseLisibleAuDcl), 'le retard est réel : base pas encore lisible à DOMContentLoaded').toBe(false);
+    expect(await page.evaluate(() => window.__baseLisibleA - window.__ouvertureDemandeeA), 'le retard est réel').toBeGreaterThanOrEqual(RETARD);
+    expect(await page.evaluate(() => window.__baseLisibleAuDcl), 'DOMContentLoaded n’atteint les modules qu’une fois la base lisible').toBe(true);
     // Le démarrage est fini : les gabarits, semés après la base, sont dans la bibliothèque.
     const lire = (k) => page.evaluate(async (c) => { await db.flush(); return ((await db.get(c)) || []).map((o) => o.id); }, k);
     await expect.poll(async () => (await lire('bibliothequeGrilles')).filter((id) => id.startsWith('GABARIT_')).length).toBeGreaterThan(0);

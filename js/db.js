@@ -2087,6 +2087,12 @@
         }
     }).catch((error) => {
         console.error('❌ [DB] Erreur initialisation:', error);
+        // 1.294, lot A : si la base n'a pas été rendue lisible, le chargeur (js/demarrage-apres-la-base.js) le dit à
+        // l'écran sans attendre son délai. Le drapeau AVANT l'événement, comme `dbReady`.
+        if (window.dbReady !== true) {
+            window.dbEchec = true;
+            window.dispatchEvent(new CustomEvent('db-echec'));
+        }
     });
 
     // Beforeunload : signaler si des écritures IDB sont en cours
@@ -2291,6 +2297,7 @@
         'portfoliosEleves':         ['portfolio.js'],
         'interventions':            ['interventions.js'],
         'notesRetenues':            ['note-retenue.js'],   // la note retenue (8 déc. 2026)
+        'notesLivrees':             ['cloture-trimestre.js'],   // les notes livrées, inscrites à « Clore » (24 déc. 2026)
         // Structure pédagogique
         'productions':              ['productions.js'],
         'grillesTemplates':         ['grilles.js'],

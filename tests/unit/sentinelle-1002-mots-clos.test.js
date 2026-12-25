@@ -120,7 +120,10 @@ describe('#1002 — l\'état gelé d\'un trimestre se dit « clos »', () => {
         // 27 oct., 15 h 39 (VERDICT-RELECTURE-2026-10-27-aide-lot-2a.md, § 2, point 4).
         expect(texte).toContain('Clore un trimestre le fige en lecture seule, une fois terminé. Clore ne libère aucun espace.');
         expect(texte).not.toContain('commencer un nouveau');
-        expect(lignes.filter((l) => /archiv/i.test(l))).toEqual([]);
+        // ↻ 1.293, lot D (23 déc. 2026) : la carte nomme « les archives déjà enregistrées » parmi ce que l'effacement
+        // ne touche pas. Ce sont de vraies archives (hors du navigateur), pas l'état gelé : la seule mention permise.
+        const sansLesVraiesArchives = (l) => l.replace(/les codex et les archives déjà enregistrés/g, '');
+        expect(lignes.filter((l) => /archiv/i.test(sansLesVraiesArchives(l)))).toEqual([]);
     });
 
     it('la bibliothèque des trimestres nomme les gestes « Clore » et « Rouvrir »', () => {
@@ -213,24 +216,32 @@ describe('#1002 — clore ne télécharge plus de fichier (vrai choix 2)', () =>
         const liste = lire('js', 'trimestre-v2-liste.js');
         const confirmer = tranche(liste, 'function confirmerArchivage(id)', 'function confirmerDesarchivage(id)', { longueurMin: 400 });
         expect(confirmer).not.toMatch(/export automatique|fichier d'export|téléchargé/);
-        expect(confirmer).toContain('`Trimestre "${trimestre.nom}" clos.`');
+        // ↻ 1.293, lot D (23 déc. 2026) : « Clore » ouvre la fenêtre en trois étapes (`js/cloture-trimestre.js`), qui
+        // porte les mots. Clore ne télécharge toujours rien D'OFFICE : le codex data anonymisé est un choix de l'étape 1.
+        expect(confirmer).toContain('window.ClotureTrimestre.ouvrir(id)');
+        const cloture = lire('js', 'cloture-trimestre.js');
+        expect(cloture).toContain("clos: function(nom) { return 'Trimestre « ' + nom + ' » clos.'; }");
+        expect(tranche(cloture, 'function clore(id, options)', 'LA FENÊTRE', { longueurMin: 400 })).not.toMatch(/telecharger|Blob/);
     });
 });
 
 describe('#1002 — un refus de clôture dit son motif, pas « undefined »', () => {
-    it('confirmerArchivage affiche le message du refus', async () => {
-        const alertes = [];
+    // ↻ 1.293, lot D (23 déc. 2026) : le refus se lit dans la fenêtre de clôture. `clore` rend le résultat
+    // d'`archiverTrimestre` tel quel (un refus remplit `message`, pas `error`) et la fenêtre lit les deux.
+    it('la clôture rend le message du refus, et la fenêtre le lit', () => {
         const motif = 'Clôture refusée : les cartouches de 1 grille(s) (G1) n\'ont pas encore été migrées. Recharge l\'application, puis réessaie.';
-        const win = chargerScript('js/trimestre-v2-liste.js', {
+        // Le module lit ses voisins par `window.…` au moment du geste : ils se posent sur la fenêtre rendue.
+        const win = chargerScript('js/cloture-trimestre.js', {});
+        Object.assign(win, {
             obtenirTrimestres: () => [{ id: 'a2025', nom: 'Automne 2025' }],
             archiverTrimestre: () => ({ success: false, refus: 'cartouches-non-migrees', message: motif }),
-            // 14 oct. 2026 : la fenêtre et la notification de l'application, plus confirm/alert.
-            uiDialogues: { confirmerAction: async () => true },
-            notifications: { erreur: (m) => alertes.push(m), succes() {} }
+            db: { getSync: () => null, setSync() {} }
         });
 
-        await win.confirmerArchivage('a2025');
+        const r = win.ClotureTrimestre.clore('a2025', { effacer: false });
 
-        expect(alertes).toEqual(['Erreur: ' + motif]);
+        expect(r.success).toBe(false);
+        expect(r.message).toBe(motif);
+        expect(lire('js', 'cloture-trimestre.js')).toContain("'Erreur : ' + ((resultat && (resultat.error || resultat.message)) || 'clôture refusée')");
     });
 });

@@ -373,10 +373,16 @@ describe('#749 · h — une lecture n\'écrit pas deux fois (G-8)', () => {
 
     it('tableau-bord-apercu.js : chargerTableauBordApercu appelle l\'assiduité une fois et plus jamais indicesCP directement', () => {
         const src = lire('js/tableau-bord-apercu.js');
-        const debut = src.indexOf('function chargerTableauBordApercu()');
-        const fin = src.indexOf('\nfunction ', debut + 10);
-        const corps = src.slice(debut, fin);
+        // 1.294, lot B (#470) : la préparation est sortie dans preparerDonneesSuiviGroupe, que le dessin appelle une fois.
+        const corpsDe = (nom) => {
+            const debut = src.indexOf('function ' + nom + '()');
+            return src.slice(debut, src.indexOf('\nfunction ', debut + 10));
+        };
+        const corps = corpsDe('preparerDonneesSuiviGroupe');
         expect(corps.match(/calculerEtSauvegarderIndicesAssiduite\(\)/g) || []).toHaveLength(1);
+        const dessin = corpsDe('chargerTableauBordApercu');
+        expect(dessin.match(/preparerDonneesSuiviGroupe\(\)/g) || []).toHaveLength(1);
+        expect(dessin).not.toMatch(/calculerEtSauvegarderIndicesAssiduite\(\)|calculerEtStockerIndicesCP\(\)/);
         // Avant #749 : un appel direct ici, PLUS la chaîne → deux écritures. Après : la chaîne seule.
         expect(corps).not.toMatch(/calculerEtStockerIndicesCP\(\)/);
     });

@@ -9,7 +9,7 @@ import { echelleDeDepart27Oct } from './_helpers/echelle-de-depart-27-oct.js';
 // § 4.3 et § 4.4. « PS se comporte comme I, D, M et E » ; « le 0 reste au non recevable » ; « le zéro reste un piège ».
 //
 // Les VRAIS lecteurs, sur les niveaux que sème le VRAI `echelles.js` :
-//   · la déduction par pourcentage (`niveauDuPourcentage`, chemins algorithmique et analytique, `sansNiveauZero`) ;
+//   · la déduction par pourcentage (`niveauDuPourcentage`, les trois chemins, le niveau « 0 » toujours écarté) ;
 //   · la couverture des plages (l'étape « Pourcentages » de la chaîne de l'échelle) ;
 //   · la valeur ponctuelle (`valeurNumeriqueDuNiveau`) : un VRAI zéro ;
 //   · la table de conversion par code, que lit PAN-Standards (`obtenirTableConversionNiveaux`).
@@ -80,14 +80,14 @@ describe('PS · un niveau comme les autres, le zéro compris (le stock du 27 oct
     });
 
     it('un pourcentage de 0 à 39,99 % donne PS, même sur les chemins qui écartent le non recevable', () => {
-        for (const opt of [undefined, { sansNiveauZero: true }]) {
+        for (const opt of [undefined]) {
             expect([0, 20, 39, 39.4].map((p) => niveauDuPourcentage(p, niveaux, opt)), JSON.stringify(opt)).toEqual(['PS', 'PS', 'PS', 'PS']);
             expect(niveauDuPourcentage(40, niveaux, opt)).toBe('I');
         }
     });
 
     it('le non recevable (« 0 ») reste écarté, même posé à côté de PS', () => {
-        expect(niveauDuPourcentage(0, [NON_RECEVABLE, ...niveaux], { sansNiveauZero: true })).toBe('PS');
+        expect(niveauDuPourcentage(0, [NON_RECEVABLE, ...niveaux])).toBe('PS');
     });
 
     it('l\'étape « Pourcentages » ne voit aucun trou sur l\'échelle de départ du stock', () => {

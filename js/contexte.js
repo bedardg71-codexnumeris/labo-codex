@@ -165,9 +165,10 @@ function rafraichirVuesApresCours() {
     }
 
     // Rafraîchir le tableau de bord aperçu
+    // 1.294, lot B (#470) : dessiné seulement s'il est à l'écran ; sinon, seules ses données sont préparées.
     if (typeof chargerTableauBordApercu === 'function') {
         try {
-            chargerTableauBordApercu();
+            window.actualiserSuiviGroupe();
         } catch (e) {
             console.warn('   ⚠️ Erreur rafraîchissement tableau de bord:', e);
         }

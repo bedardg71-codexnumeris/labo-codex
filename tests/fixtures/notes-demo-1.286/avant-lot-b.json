@@ -20,6 +20,7 @@
       "moyenne": 69.5,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "EV2",
@@ -241,6 +242,7 @@
       "moyenne": 76.60000000000001,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "PROD1763652231596",
@@ -471,6 +473,7 @@
       "moyenne": 78.35000000000001,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "PROD1765112349610",
@@ -701,6 +704,7 @@
       "moyenne": 88.75,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "1764678245382",
@@ -887,7 +891,7 @@
        {
         "label": "Artefact 6",
         "date": "2025-11-22T15:29:39.770Z",
-        "niveau": "M",
+        "niveau": "D",
         "enPoints": false,
         "note": 74.7,
         "sort": "ecarte",
@@ -931,6 +935,7 @@
       "moyenne": 78.75000000000001,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "PROD1765112349610",
@@ -1161,6 +1166,7 @@
       "moyenne": 64.51666666666667,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "PROD1765112349610",
@@ -1373,6 +1379,7 @@
       "moyenne": 75.76666666666667,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "PROD1765112349610",
@@ -1603,6 +1610,7 @@
       "moyenne": 74.75,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "PROD1765112349610",
@@ -1851,6 +1859,7 @@
       "moyenne": 77.13333333333334,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "1765107743248",
@@ -2090,6 +2099,7 @@
       "moyenne": 83.26666666666667,
       "ponderation": 60,
       "ponderationNormalisee": "60",
+      "avecArtefacts": true,
       "artefactsRetenus": [
        {
         "productionId": "1764678245382",

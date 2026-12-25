@@ -21,6 +21,24 @@
 
     var CHANGELOG = [
         {
+            // 1.294 (25 déc. 2026 : les versions 1.293 et 1.294 publiées ensemble, sous un seul numéro ; demandes n° 234, 241, 244,
+            // 247, 253, 254, 256, 258, 261 et 263, puis 227, 231, 277, 278 et 279). Il n'y a pas d'entrée 1.293.
+            // Titre et lignes proposés par le fil « Assembler les versions 1.293 et 1.294 », validés par Grégoire le 25 déc. 2026 à 9 h 29 (Toronto).
+            version: '1.294',
+            couleur: 'vert',
+            titre: 'Clore un trimestre et ouvrir Luciole plus vite',
+            items: [
+                'Clore un trimestre&nbsp;: «&nbsp;Clore&nbsp;» ouvre une fenêtre en étapes. Tu y inscris les notes livrées dans Léa, tu choisis de garder ou non un fichier anonymisé, puis tu clos. Les services adaptés et la mesure d’aide sont alors effacés des fiches du trimestre.',
+                'Fichier anonymisé&nbsp;: il garde la mémoire de ta pratique (évaluations, rétroactions, codes, tampons, réglages), sans nom ni DA. Chaque élève y porte un surnom tiré au hasard. Relis-le avant de le partager.',
+                'Bilans d’une page&nbsp;: dans Suivi&nbsp;› Groupe, carte «&nbsp;Résultats finaux&nbsp;», un PDF par élève donne sa note et explique en une phrase comment elle est construite.',
+                'Niveaux&nbsp;: le niveau suit maintenant la note au dixième. Avec un plancher à 75, une production à 74,7&nbsp;% reste au niveau du dessous&nbsp;; elle n’est plus arrondie à 75. Une évaluation déjà enregistrée garde son niveau tant que tu ne la rouvres pas.',
+                'À vérifier dans tes notes&nbsp;: une production évaluée, puis remise à «&nbsp;Non reçu&nbsp;», ne compte plus avec son ancienne note. Elle suit la règle de ta pratique pour un travail non remis. L’évaluation est gardée et revient si tu changes le statut.',
+                'Dossiers d’aide&nbsp;: quand tous les épisodes d’un dossier sont fermés, tu peux le détruire pour de bon. Luciole t’offre d’abord d’en garder un fichier anonymisé.',
+                'Ouverture&nbsp;: Luciole démarre plus vite, surtout sur un appareil modeste. Si tes données tardent à répondre, un message le dit et propose de recharger la page.',
+                'Corrections&nbsp;: une évaluation verrouillée ne paraît plus modifiable pendant qu’elle s’ouvre, et une note de présence écrite juste avant de recharger la page n’est plus perdue.'
+            ]
+        },
+        {
             // 1.292 (25 déc. 2026 : demandes n° 232, 239 et 243, réunies à l'assemblage du 24 déc. au soir, Toronto)
             // Titre et lignes proposés par le fil « Assembler la version 1.292.0 ».
             version: '1.292',

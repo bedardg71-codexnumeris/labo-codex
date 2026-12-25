@@ -71,8 +71,8 @@ test('0 – Aucun · le semis d\'un trimestre neuf : « 0 » en tête, « I » d
     expect(colonnes).toEqual(['0', 'I', 'D', 'M', 'E']);
     const deductions = await page.evaluate((T) => {
         const n = window.db.getSync(T + '_echellesTemplates', []).find((e) => e.id === 'ECHELLE_IDME_DEPART').niveaux;
-        // Les chemins algorithmique et analytique : `sansNiveauZero`, comme dans evaluation-calcul.js.
-        return [0, 30, 39.4, 59, 60].map((p) => window.niveauDuPourcentage(p, n, { sansNiveauZero: true }));
+        // Le niveau « 0 » ne se déduit jamais d'un chiffre (`niveauDuPourcentage`, evaluation-calcul.js).
+        return [0, 30, 39.4, 59, 60].map((p) => window.niveauDuPourcentage(p, n));
     }, T);
     expect(deductions, '0 %, 30 %, 39,4 %, 59 % donnent « I » ; 60 % donne « D » (le pourcentage est arrondi à l\'entier, règle inchangée)').toEqual(['I', 'I', 'I', 'I', 'D']);
     expect(erreurs).toEqual([]);

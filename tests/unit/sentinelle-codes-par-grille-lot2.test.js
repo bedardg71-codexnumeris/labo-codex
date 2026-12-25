@@ -55,7 +55,8 @@ describe('codes par grille · lot 2 — l\'annotation suit la grille (sources)',
         // Relecture croisée : sans cette borne, une prévisualisation disparue laissait l'assertion verte.
         const previsu = pdf.indexOf('async function previsualiserPDF(');
         expect(previsu).toBeGreaterThan(-1);
-        expect(pdf.indexOf("await genererDocPDF(fichierId)", previsu)).toBeGreaterThan(previsu);
+        // ↻ #1366 (23 déc. 2026) : l'aperçu passe aussi l'évaluation que l'export retient.
+        expect(pdf.indexOf("await genererDocPDF(fichierId, undefined, evaluationRetenueParLExport(fichierId) || undefined)", previsu)).toBeGreaterThan(previsu);
     });
 
     it('L2.d `obtenirOrdreErreursFr` n\'existe plus nulle part — l\'écrivain de l\'ordre reste', () => {

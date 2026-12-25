@@ -2712,6 +2712,10 @@ function _direLesDossiers(analyse) {
     if (a.deuxEpisodesOuverts > 0) lignes.push(a.deuxEpisodesOuverts > 1
         ? a.deuxEpisodesOuverts + ' dossiers d\'aide ont deux épisodes en cours : ferme, dans chacun, celui qui ne sert plus.'
         : '1 dossier d\'aide a deux épisodes en cours : ferme celui qui ne sert plus.');
+    // 23 déc. 2026 : une destruction l'emporte (X2, validé le 24 déc. 2026). Dit seulement quand un dossier encore présent ici part.
+    if (a.dossiersDetruits > 0) lignes.push(a.dossiersDetruits > 1
+        ? a.dossiersDetruits + ' dossiers d\'aide ont été détruits dans l\'autre codex : ils le seront ici aussi.'
+        : '1 dossier d\'aide a été détruit dans l\'autre codex : il le sera ici aussi.');
     return lignes;
 }
 
@@ -3226,7 +3230,9 @@ var LIBELLES_DES_CLES = {
     // en fait l'union, sans conflit. Mots PROPOSÉS (TEXTES-2026-11-21-par-standards-lot-2.md, H2).
     inscriptionsCibles: { nom: 'les inscriptions sur les cibles', unite: 'inscription' },   // K2' (complément 9 h 17)
     // La note retenue (8 déc. 2026) : un objet { [da]: entrée }. Mots PROPOSÉS (rapport du 8 déc.).
-    notesRetenues: { nom: 'les notes que tu as fixées', unite: 'note' }
+    notesRetenues: { nom: 'les notes que tu as fixées', unite: 'note' },
+    // Les notes livrées (24 déc. 2026), inscrites à « Clore » : un objet { [da]: entrée }. Mots validés par Grégoire le 24 déc. 2026, 10 h 21 (rapport du lot E, N12).
+    notesLivrees: { nom: 'les notes finales livrées', unite: 'note' }
 };
 
 function _majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
