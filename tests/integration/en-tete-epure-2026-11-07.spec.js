@@ -36,7 +36,7 @@ test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la p
     expect(haut.height).toBe(84);
     expect(logo.height).toBe(68);   // le logo Luciole (8 déc. 2026)
     expect(Math.abs((nav.left + nav.right) / 2 - 720)).toBeLessThan(1);
-    // Les mots : sans icône, 15 px demi-gras, zone de toucher d'au moins 44 px
+    // Les mots : sans icône, 16 px demi-gras (1.298 : la taille « base » de l'échelle ; 15 px avant), zone de toucher d'au moins 44 px
     const mots = await page.evaluate(() => [...document.querySelectorAll('.navigation-principale:not(.navigation-vue-simple) .navigation-boutons > *')].map((b) => {
         // Le mot À L'ÉCRAN : la pastille des nouveautés (lot 3) ajoute « (nouveautés disponibles) » pour les lecteurs d'écran.
         const vu = b.cloneNode(true); vu.querySelectorAll('.u-lecteur-ecran').forEach((e) => e.remove());
@@ -45,7 +45,7 @@ test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la p
     expect(mots.map((m) => m.mot)).toEqual(['Accueil', 'Cadre', 'Conception', 'Évaluation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026
     for (const m of mots) {
         expect(m.h).toBeGreaterThanOrEqual(44);
-        expect(m.taille).toBe('15px');
+        expect(m.taille).toBe('16px');
         expect(m.graisse).toBe('600');
         expect(m.icones).toBe(0);
     }
