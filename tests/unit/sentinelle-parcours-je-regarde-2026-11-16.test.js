@@ -409,7 +409,7 @@ describe('le moteur : les règles a à e, telles qu’il les écrit', () => {
         const triangle = tranche(STYLES, '.parcours-bulle-rang::after {', '}');
         expect(triangle).toContain("content: '\\25BC';");
         expect(triangle).toContain('transform: rotate(-90deg);');
-        expect(triangle).toContain('font-size: 0.8rem;');
+        expect(triangle).toContain('font-size: var(--taille-petit);');
         expect(STYLES).toContain('.parcours-bulle-rang[aria-expanded="true"]::after { transform: none; }');
         expect(tranche(MOTEUR, 'function rangDeLEtape(total) {', '\n    }\n')).toContain("rang.textContent = (etat.i + 1) + ' sur ' + total;");
     });
@@ -451,7 +451,7 @@ describe('les retouches de l’essai sur l’iPad (16 nov. 2026), telles que son
         expect(ecrire).toContain("{ texte: PHRASE_DE_LA_SUITE, classe: 'parcours-bulle-suite' }");
         // « Pour revoir une étape », en petit, puis la clôture, puis seulement les consignes de la fin.
         expect(ecrire).toContain('lignes.slice(0, k).concat([revue], cloture, lignes.slice(k)');
-        expect(STYLES).toMatch(/\.parcours-bulle-aide,\s*\.parcours-bulle-revue \{[^}]*font-size: 12\.5px;/);
+        expect(STYLES).toMatch(/\.parcours-bulle-aide,\s*\.parcours-bulle-revue \{[^}]*font-size: var\(--taille-petit\);/);
     });
 
     it('B.7 : la première bulle de chaque parcours dit la poignée, sauf sur téléphone (la bulle n’y en a pas)', () => {

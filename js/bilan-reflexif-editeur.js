@@ -253,7 +253,7 @@ function rendreBlocHTML(bloc, indexBloc) {
     // Header
     html.push('<div class="bilan-bloc-header">');
     html.push('<div class="bilan-bloc-gauche" data-action="BilanReflexif.toggleOuverture" data-param="' + bloc.id + '">');
-    html.push('<span style="font-size:12px;color:var(--texte-secondaire)">' + (estOuvert ? '\u25BC' : '\u25B6') + '</span>');
+    html.push('<span style="font-size:var(--taille-petit);color:var(--texte-secondaire)">' + (estOuvert ? '\u25BC' : '\u25B6') + '</span>');
     html.push('<span class="bilan-bloc-titre">' + echapperHtml(bloc.titre) + '</span>');
     html.push('<span class="bilan-bloc-badge">' + nbQuestions + ' question' + (nbQuestions > 1 ? 's' : '') + '</span>');
     html.push('</div>');

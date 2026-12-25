@@ -2612,7 +2612,7 @@
                 var outil = OUTILS[id];
                 var actif = outilActif === id ? ' actif' : '';
                 tuiles.push('<div class="travaux-autocollant-item' + actif + '" data-action="travauxOutils.setOutilActif" data-param="' + echapperHtml(id) + '" title="' + echapperHtml(outil.nom) + '" aria-label="' + echapperHtml(outil.nom) + '">'
-                    + '<span style="font-size:24px; color:' + echapperHtml(outil.couleurBouton) + '; font-weight:bold;" aria-hidden="true">' + echapperHtml(outil.icone) + '</span>'
+                    + '<span style="font-size:var(--taille-titre-ecran); color:' + echapperHtml(outil.couleurBouton) + '; font-weight:bold;" aria-hidden="true">' + echapperHtml(outil.icone) + '</span>'
                     + '<span class="travaux-autocollant-nom">' + echapperHtml(outil.nom) + '</span></div>');
             }
             ['crochet', 'croix', 'interrogation'].forEach(function(id) {
@@ -4150,7 +4150,7 @@
             var outil = OUTILS[id];
             var raccourci = obtenirRaccourciPourItem(id) || '';
             return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">' +
-                '<span style="width:120px; font-size:0.9rem;">' + echapperHtml(outil.nom) + '</span>' +
+                '<span style="width:120px; font-size:var(--taille-controle);">' + echapperHtml(outil.nom) + '</span>' +
                 '<input type="text" class="travaux-retro-raccourci-input" data-raccourci-id="' + id + '" value="' + echapperHtml(raccourci) + '" maxlength="1" placeholder="\u2328" title="Raccourci clavier (1 touche)" style="width:36px; text-align:center; font-size:var(--taille-controle); padding:4px;">' +
                 '</div>';
         }).join('');
@@ -4158,7 +4158,7 @@
         var html = '<div class="modal-overlay actif">' +
             '<div class="modal-contenu" style="max-width:320px; padding:20px;">' +
             '<h3 style="margin:0 0 12px;">Raccourcis outils</h3>' +
-            '<p style="font-size:0.85rem; color:var(--texte-secondaire); margin-bottom:12px;">Ctrl+Z : Annuler &middot; Ctrl+Y : R\u00e9tablir &middot; Delete : Supprimer &middot; Echap : Position</p>' +
+            '<p style="font-size:var(--taille-controle); color:var(--texte-secondaire); margin-bottom:12px;">Ctrl+Z : Annuler &middot; Ctrl+Y : R\u00e9tablir &middot; Delete : Supprimer &middot; Echap : Position</p>' +
             lignes +
             '<div style="display:flex; gap:8px; margin-top:12px;">' +
             '<button class="btn btn-principal btn-tres-compact u-flex-1" id="raccourcis-outils-sauver">Enregistrer</button>' +
@@ -4353,7 +4353,7 @@
 
         let html = '<div class="modal-contenu travaux-retro-modal">';
         html += '<h2 style="margin-top:0">Tampons et r\u00e9troactions</h2>';
-        html += '<p style="color:var(--texte-secondaire);font-size:0.85rem;margin-bottom:16px;">Ces textes appara\u00eetront dans la r\u00e9troaction g\u00e9n\u00e9r\u00e9e pour l\'\u00e9tudiant\u00b7e lorsque le tampon correspondant est utilis\u00e9. Clique sur l\'image pour la remplacer. Glissez \u2630 pour r\u00e9ordonner.</p>';
+        html += '<p style="color:var(--texte-secondaire);font-size:var(--taille-controle);margin-bottom:16px;">Ces textes appara\u00eetront dans la r\u00e9troaction g\u00e9n\u00e9r\u00e9e pour l\'\u00e9tudiant\u00b7e lorsque le tampon correspondant est utilis\u00e9. Clique sur l\'image pour la remplacer. Glissez \u2630 pour r\u00e9ordonner.</p>';
 
         // Noms des categories editables
         var catsPerso = obtenirCategoriesPerso();
@@ -5193,7 +5193,7 @@
 
         var catBtn = document.createElement('button');
         catBtn.className = 'btn btn-secondaire';
-        catBtn.style.cssText = 'margin-top:8px;font-size:0.8rem;';
+        catBtn.style.cssText = 'margin-top:8px;font-size:var(--taille-petit);';
         catBtn.textContent = '+ Ajouter';
         catBtn.onclick = function() { ajouterTamponRetroObs(id); };
 
@@ -5409,8 +5409,8 @@
                         '<div class="modal-js-contenu" style="max-width: 500px;">' +
                             '<div data-apercu-cc-slot style="margin-bottom:12px;"></div>' +
                             '<p><strong>Importer cette biblioth\u00e8que de tampons ?</strong></p>' +
-                            '<p style="color:var(--texte-secondaire);font-size:0.85rem;" data-tampons-stats></p>' +
-                            '<p style="color:var(--texte-secondaire);font-size:0.85rem;">Les tampons actuels sortent de ta palette ; ils restent sur les productions o\u00f9 tu les as pos\u00e9s.</p>' +
+                            '<p style="color:var(--texte-secondaire);font-size:var(--taille-controle);" data-tampons-stats></p>' +
+                            '<p style="color:var(--texte-secondaire);font-size:var(--taille-controle);">Les tampons actuels sortent de ta palette ; ils restent sur les productions o\u00f9 tu les as pos\u00e9s.</p>' +
                             '<div style="display:flex; gap:8px; margin-top:15px; justify-content:flex-end;">' +
                                 '<button class="btn btn-secondaire" data-action="travauxOutils.fermerModalImportTampons">Annuler</button>' +
                                 '<button class="btn btn-principal" data-action="travauxOutils.confirmerEtFermerImportTampons">Importer</button>' +
@@ -5595,7 +5595,7 @@
         // dit plus la discipline ; la phrase dit à quoi servent ces dix codes (le
         // repli) depuis qu'une grille peut porter les siens.
         html += '<h2 style="margin-top:0">Rétroactions — Codes d\'annotation</h2>';
-        html += '<p style="color:var(--texte-secondaire);font-size:0.85rem;margin-bottom:16px;">Ces dix codes servent à toute production dont la grille ne porte pas ses propres codes (une grille active les siens dans Conception, sous son critère algorithmique). Ces textes apparaîtront dans la rétroaction générée pour l\'étudiant·e lorsque le code correspondant est posé. Clique sur la pastille pour changer sa couleur. Glissez \u2630 pour réordonner.</p>';
+        html += '<p style="color:var(--texte-secondaire);font-size:var(--taille-controle);margin-bottom:16px;">Ces dix codes servent à toute production dont la grille ne porte pas ses propres codes (une grille active les siens dans Conception, sous son critère algorithmique). Ces textes apparaîtront dans la rétroaction générée pour l\'étudiant·e lorsque le code correspondant est posé. Clique sur la pastille pour changer sa couleur. Glissez \u2630 pour réordonner.</p>';
 
         const modeSynthese = obtenirModeSyntheseErrFr();
         html += '<div class="travaux-errfr-reglage">';

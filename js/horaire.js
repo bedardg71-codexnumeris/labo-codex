@@ -1020,7 +1020,7 @@ function genererFormulaireSeance(index, seance) {
     return `
         <div class="seance-form-item" data-index="${index}" style="background: var(--surface-conteneur, #162c36); padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid var(--bleu-leger);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <strong style="color: var(--texte-secondaire); font-size: 1.05rem;">Séance ${lettre}</strong>
+                <strong style="color: var(--texte-secondaire); font-size: var(--taille-titre-carte);">Séance ${lettre}</strong>
                 ${seancesEnCours.length > 1 ? `
                     <button type="button" class="btn btn-supprimer btn-tres-compact" data-action="supprimerFormulaireSeance" data-param="${index}">
                         Supprimer
@@ -1355,7 +1355,7 @@ function genererCarteSeance(seance, index) {
                     class="btn btn-supprimer btn-sm">Supprimer</button>
         </div>
     </div>
-    <div style="padding: 15px 20px; color: var(--texte-principal); font-size: 0.95rem;">
+    <div style="padding: 15px 20px; color: var(--texte-principal); font-size: var(--taille-base);">
         ${jourEchappe} • ${debutEchappe} à ${finEchappe}${dureeAffichage}${localEchappe ? ` • Local ${localEchappe}` : ''}
     </div>
 </div>

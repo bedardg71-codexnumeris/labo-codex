@@ -403,11 +403,11 @@ function afficherListeCriteres(criteres, grilleId) {
                 </div>
                 ${critere.description ? `
                     <details class="grille-mt-4">
-                        <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: 0.85rem; padding: 4px 0;">
+                        <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: var(--taille-controle); padding: 4px 0;">
                             Voir la description
                         </summary>
                         <div style="margin-top: 8px; padding: 8px; background: var(--bleu-tres-pale);
-                             border-radius: 4px; font-size: 0.85rem; color: var(--gris-moyen);">
+                             border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-moyen);">
                             ${echapperHtml(critere.description)}
                         </div>
                     </details>
@@ -759,12 +759,12 @@ async function afficherGrillesCriteres() {
                         </button>
                     </div>
                 </div>
-                <div style="color: var(--gris-moyen); font-size: 0.85rem;">
+                <div style="color: var(--gris-moyen); font-size: var(--taille-controle);">
                     <span class="grille-mr-20">${grille.criteres?.length || 0} critères</span>
                     <span>Pondération totale : ${texteDuTotal(grille.criteres, etatPonderation(grille.criteres).total)}</span>
                 </div>
                 <details class="u-mt-10">
-                    <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: 0.9rem;">
+                    <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: var(--taille-controle);">
                         Voir les critères
                     </summary>
                     <div style="margin-top: 10px; padding: 10px; background: var(--surface-conteneur, #162c36); border-radius: 4px;">
@@ -1275,11 +1275,11 @@ async function afficherToutesLesGrillesCriteres() {
                     </div>
                     ${critere.description ? `
                         <details class="grille-mt-4">
-                            <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: 0.85rem; padding: 4px 0;">
+                            <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: var(--taille-controle); padding: 4px 0;">
                                 Voir la description
                             </summary>
                             <div style="margin-top: 8px; padding: 8px; background: var(--bleu-tres-pale);
-                                 border-radius: 4px; font-size: 0.85rem; color: var(--gris-moyen);">
+                                 border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-moyen);">
                                 ${echapperHtml(critere.description)}
                             </div>
                         </details>
@@ -1333,10 +1333,10 @@ async function afficherToutesLesGrillesCriteres() {
             <details class="grille-section" open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
                      border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
-                         color: white; font-weight: 600; font-size: 1.05rem; cursor: pointer;
+                         color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
                          user-select: none; display: flex; justify-content: space-between; align-items: center;">
                     <span>${echapperHtml(grille.nom)}</span>
-                    <span style="font-size: 0.9rem; font-weight: normal; opacity: 0.9;">
+                    <span style="font-size: var(--taille-controle); font-weight: normal; opacity: 0.9;">
                         ${criteres.length} critère${criteres.length > 1 ? 's' : ''} ·
                         <span style="color: ${enPoints ? 'inherit' : total === 100 ? 'var(--vert-succes)' : total < 100 ? 'var(--orange-accent)' : 'var(--rouge-erreur)'};">
                             ${texteDuTotal(criteres, total)}
@@ -4052,16 +4052,16 @@ function rendreBlocEnoncesAlgo(critere, ctx) {
                         ${options}
                     </select>
                     <small class="modele-phrases-aide">Fournit le texte de départ du décompte et des deux phrases du bilan.</small>
-                    <small style="font-size: 0.78rem; color: var(--gris-clair); display: block; margin-top: 4px;">${esc(modeleCourant ? modeleCourant.description : '')}</small>
+                    <small style="font-size: var(--taille-petit); color: var(--gris-clair); display: block; margin-top: 4px;">${esc(modeleCourant ? modeleCourant.description : '')}</small>
                 </div>
                 <div style="margin-top: 10px;">
                     ${champs}
                 </div>
-                <small style="font-size: 0.78rem; color: var(--gris-clair); display: block; margin-top: 4px;">
+                <small style="font-size: var(--taille-petit); color: var(--gris-clair); display: block; margin-top: 4px;">
                     Un bloc que la phrase n'a pas à remplir disparaît proprement.
                     Une zone laissée VIDE fait taire l'énoncé.
                 </small>${e.herite && critere.modeleEnonces ? `
-                <small style="font-size: 0.78rem; color: var(--orange-accent); display: block; margin-top: 4px;">
+                <small style="font-size: var(--taille-petit); color: var(--orange-accent); display: block; margin-top: 4px;">
                     Le modèle « ${esc(critere.modeleEnonces)} » enregistré dans cette grille est inconnu de cette version. Un modèle par défaut est appliqué en attendant.
                 </small>` : ''}
             </div>`;

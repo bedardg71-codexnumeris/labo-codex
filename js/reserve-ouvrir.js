@@ -582,7 +582,7 @@ function _afficherChoixFichier() {
         '<button data-action="ReserveOuvrir.declencherInput" class="btn btn-confirmer">' +
         '<img src="icons/luciole/importer.svg" alt="" class="btn-inline-icon">' +
         'Choisir un fichier .zip d\'archive&hellip;</button>' +
-        '<p style="margin-top: 14px; font-size: 0.82rem; color: var(--texte-secondaire); line-height: 1.5;">' +
+        '<p style="margin-top: 14px; font-size: var(--taille-petit); color: var(--texte-secondaire); line-height: 1.5;">' +
         'Si tu viens d’archiver depuis Safari, ton fichier ZIP est dans ton dossier ' +
         '<strong>T&eacute;l&eacute;chargements</strong> (<code>~/Downloads/</code>).' +
         '</p>' +
@@ -599,7 +599,7 @@ function _afficherChoixDossier() {
         '<button data-action="ReserveOuvrir.actionChoisirDossier" class="btn btn-confirmer">' +
         '<img src="icons/luciole/archiver.svg" alt="" class="btn-inline-icon">' +
         'Choisir le dossier de ma archives&hellip;</button>' +
-        '<p style="margin-top: 12px; font-size: 0.82rem; color: var(--texte-secondaire); line-height: 1.5;">' +
+        '<p style="margin-top: 12px; font-size: var(--taille-petit); color: var(--texte-secondaire); line-height: 1.5;">' +
         'Pas encore de dossier configur&eacute; sur ce navigateur.' +
         '</p>' +
         '<div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--bordure-douce);">' +
@@ -639,13 +639,13 @@ async function _afficherListeVersements() {
     _versementsListes = versements;
 
     var html = '<div style="padding: 0 0 4px;">';
-    html += '<div style="font-size: 0.82rem; color: var(--texte-secondaire); margin-bottom: 8px;">' +
+    html += '<div style="font-size: var(--taille-petit); color: var(--texte-secondaire); margin-bottom: 8px;">' +
         'Dossier d’archives&nbsp;: <code>' + _echapper(handle.name) + '</code></div>';
 
     if (versements.length === 0) {
-        html += '<div style="padding: 12px 14px; background: var(--surface-carte); border-radius: var(--radius-moyen); font-size: 0.85rem; color: var(--texte-secondaire);">' +
+        html += '<div style="padding: 12px 14px; background: var(--surface-carte); border-radius: var(--radius-moyen); font-size: var(--taille-controle); color: var(--texte-secondaire);">' +
             'Aucune archive d&eacute;tect&eacute; dans ce dossier.<br>' +
-            '<span style="font-size: 0.78rem;">(<code>manifeste-archives.json</code> absent ou vide)</span>' +
+            '<span style="font-size: var(--taille-petit);">(<code>manifeste-archives.json</code> absent ou vide)</span>' +
             '</div>';
     } else {
         html += '<ul style="list-style: none; padding: 0; margin: 0; max-height: 320px; overflow-y: auto;">';
@@ -653,7 +653,7 @@ async function _afficherListeVersements() {
             var p = v.patch || {};
             html += '<li class="reserve-ouvrir-versement-item" ' +
                 'data-action="ReserveOuvrir.onChoisirVersement" data-param="' + idx + '" ' +
-                'style="padding: 8px 10px; border: 1px solid var(--bordure-douce); border-radius: var(--radius-moyen); margin-bottom: 6px; cursor: pointer; font-size: 0.85rem;">' +
+                'style="padding: 8px 10px; border: 1px solid var(--bordure-douce); border-radius: var(--radius-moyen); margin-bottom: 6px; cursor: pointer; font-size: var(--taille-controle);">' +
                 '<strong>' + _echapper(v.dossier) + '</strong>';
             var details = [];
             if (p.date_archive) details.push(_echapper(_formaterDate(p.date_archive)));
@@ -664,7 +664,7 @@ async function _afficherListeVersements() {
             if (p.mode_archive === 'fsapi') details.push('FSAPI');
             else if (p.mode_archive === 'zip') details.push('ZIP');
             if (details.length > 0) {
-                html += '<div style="margin-top: 2px; color: var(--texte-secondaire); font-size: 0.78rem;">' +
+                html += '<div style="margin-top: 2px; color: var(--texte-secondaire); font-size: var(--taille-petit);">' +
                     details.join(' &middot; ') + '</div>';
             }
             html += '</li>';
@@ -780,7 +780,7 @@ function _afficherEtapeSelection(payload) {
     if (elMeta) {
         var m = payload.meta || {};
         var htmlMeta = '<strong>Archive</strong> : <code>' + _echapper(payload.dossier) + '</code>';
-        if (m.uuid) htmlMeta += '<br><strong>UUID</strong> : <code style="font-size: 0.78rem;">' + _echapper(m.uuid) + '</code>';
+        if (m.uuid) htmlMeta += '<br><strong>UUID</strong> : <code style="font-size: var(--taille-petit);">' + _echapper(m.uuid) + '</code>';
         if (m.date_archive) htmlMeta += '<br><strong>Date</strong> : ' + _echapper(_formaterDate(m.date_archive));
         if (m.appareil) htmlMeta += ' &middot; <strong>Appareil</strong> : ' + _echapper(m.appareil);
         if (m.application_version) htmlMeta += ' &middot; Beta ' + _echapper(m.application_version);
@@ -849,7 +849,7 @@ function _construirePanneauContenu(contenu, anonymiser) {
         }).join('');
         htmlListeEtudiants =
             '<details style="margin-top: 10px;">' +
-                '<summary style="cursor: pointer; font-size: 0.85rem; user-select: none;">' +
+                '<summary style="cursor: pointer; font-size: var(--taille-controle); user-select: none;">' +
                     'Voir la liste des ' + nbEtud + ' étudiant·es' +
                 '</summary>' +
                 '<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;">' +
@@ -859,7 +859,7 @@ function _construirePanneauContenu(contenu, anonymiser) {
                         'Anonymiser les noms' +
                     '</label>' +
                 '</div>' +
-                '<ul style="margin: 8px 0 0 0; padding-left: 18px; max-height: 180px; overflow-y: auto; font-size: 0.85rem; line-height: 1.5;">' +
+                '<ul style="margin: 8px 0 0 0; padding-left: 18px; max-height: 180px; overflow-y: auto; font-size: var(--taille-controle); line-height: 1.5;">' +
                     lignes +
                 '</ul>' +
             '</details>';
@@ -868,9 +868,9 @@ function _construirePanneauContenu(contenu, anonymiser) {
     return '' +
         '<div style="border: 1px solid var(--bordure-douce); border-radius: var(--radius-moyen); padding: 10px 12px; background: var(--bleu-tres-pale);">' +
             '<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">' +
-                '<strong style="font-size: 0.9rem;">Contenu de l’archive</strong>' +
+                '<strong style="font-size: var(--taille-controle);">Contenu de l’archive</strong>' +
             '</div>' +
-            '<div style="font-size: 0.85rem;">' + htmlStats + '</div>' +
+            '<div style="font-size: var(--taille-controle);">' + htmlStats + '</div>' +
             htmlListeEtudiants +
         '</div>';
 }
@@ -891,7 +891,7 @@ function onChangerAnonymisationContenu(el) {
 
 function _construireSection(typeRessource, libelle, items) {
     if (!Array.isArray(items) || items.length === 0) {
-        return '<div class="u-mb-10" style="padding: 8px 10px; background: var(--surface-carte); border-radius: var(--radius-moyen); font-size: 0.82rem; color: var(--texte-secondaire);"><strong>' + _echapper(libelle) + '</strong> &mdash; <em>aucun</em></div>';
+        return '<div class="u-mb-10" style="padding: 8px 10px; background: var(--surface-carte); border-radius: var(--radius-moyen); font-size: var(--taille-petit); color: var(--texte-secondaire);"><strong>' + _echapper(libelle) + '</strong> &mdash; <em>aucun</em></div>';
     }
 
     var nbDoublons = items.filter(function(it) { return it._doublon; }).length;
@@ -900,9 +900,9 @@ function _construireSection(typeRessource, libelle, items) {
     }).length;
 
     var html = '<div class="u-mb-10" style="border: 1px solid var(--bordure-douce); border-radius: var(--radius-moyen); overflow: hidden;">';
-    html += '<div style="background: var(--surface-carte); padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.85rem;">';
+    html += '<div style="background: var(--surface-carte); padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: var(--taille-controle);">';
     html += '<strong>' + _echapper(libelle) + '</strong>';
-    html += '<span style="color: var(--texte-secondaire); font-size: 0.78rem;">' + items.length + ' &eacute;l&eacute;ment(s)';
+    html += '<span style="color: var(--texte-secondaire); font-size: var(--taille-petit);">' + items.length + ' &eacute;l&eacute;ment(s)';
     if (nbDoublons > 0) html += ' &middot; ' + nbDoublons + ' d&eacute;j&agrave; pr&eacute;sent(s)';
     if (nbRefManquantes > 0) html += ' &middot; <span style="color: var(--alerte-texte-attention);">' + nbRefManquantes + ' r&eacute;f. manquante(s)</span>';
     html += '</span>';
@@ -925,7 +925,7 @@ function _construireSection(typeRessource, libelle, items) {
         if (item._refEchelle) attrsRef += ' data-ref-echelle="' + _echapper(item._refEchelle) + '"';
         attrsRef += marque.attr;
 
-        html += '<li style="padding: 3px 0; font-size: 0.85rem; ' + (doublon ? 'opacity: 0.55;' : '') + '">';
+        html += '<li style="padding: 3px 0; font-size: var(--taille-controle); ' + (doublon ? 'opacity: 0.55;' : '') + '">';
         html += '<label class="reserve-ouvrir-item" style="display: flex; align-items: center; gap: 6px; cursor: pointer;" ' +
                 'data-type="' + typeRessource + '" data-idx="' + idx + '" ' +
                 'data-doublon="' + (doublon ? '1' : '0') + '"' + attrsRef + '>';
@@ -943,7 +943,7 @@ function _construireSection(typeRessource, libelle, items) {
             infos.push('<span style="color: var(--alerte-texte-attention);">' + refs.join(', ') + '</span>');
         }
         if (infos.length > 0) {
-            html += '<span style="font-size: 0.72rem; margin-left: auto;">' + infos.join(' &middot; ') + '</span>';
+            html += '<span style="font-size: var(--taille-micro); margin-left: auto;">' + infos.join(' &middot; ') + '</span>';
         }
         html += '</label>';
         html += '</li>';

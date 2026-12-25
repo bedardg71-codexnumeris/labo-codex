@@ -931,7 +931,7 @@
 
         const div = document.createElement('div');
         div.id = 'resolution-avertissement';
-        div.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;padding:10px 16px;background:var(--couleur-attention,#f0ad4e);color:var(--couleur-texte-sombre,#333);font-size:14px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)';
+        div.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;padding:10px 16px;background:var(--couleur-attention,#f0ad4e);color:var(--couleur-texte-sombre,#333);font-size:var(--taille-controle);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)';
         div.textContent = msg;
         div.title = 'Clique pour fermer';
         div.addEventListener('click', () => div.remove());
@@ -5174,7 +5174,7 @@
                 // jamais définie dans styles.css). Le cliquet #595 a refusé mon
                 // premier jet, qui en aurait ajouté un usage — et mon texte
                 // n'aurait eu aucune couleur, il aurait hérité de son parent.
-                ? '<p style="font-size:13px;color:var(--texte-secondaire)">'
+                ? '<p style="font-size:var(--taille-petit);color:var(--texte-secondaire)">'
                     + 'Ce fichier porte le m\u00eame nom et la m\u00eame taille qu\u2019un fichier d\u00e9j\u00e0 import\u00e9. '
                     + 'C\u2019est probablement le m\u00eame document, re-d\u00e9pos\u00e9 apr\u00e8s une interruption.'
                     + '</p>'
@@ -5186,7 +5186,7 @@
                 // #608 — les DEUX bornes : jetons restants ET maximum par production.
                 if (_jetonRepriseOffrable(d.fichierExistant.etudiantDA, d.productionId)) {
                     boutonJeton = '<button class="btn btn-secondaire" data-choix="jeton" style="border-color:var(--alerte-texte-attention);">Appliquer comme jeton de reprise' +
-                        '<span style="display:block;font-size:11px;font-weight:400;opacity:0.8;">Les deux fichiers sont conserv\u00e9s. L\u2019\u00e9valuation originale est archiv\u00e9e.</span>' +
+                        '<span style="display:block;font-size:var(--taille-micro);font-weight:400;opacity:0.8;">Les deux fichiers sont conserv\u00e9s. L\u2019\u00e9valuation originale est archiv\u00e9e.</span>' +
                     '</button>';
                 }
             }
@@ -5200,26 +5200,26 @@
                         '<h3 style="margin-top:0">Doublon d\u00e9tect\u00e9' + echapperHtml(compteur) + '</h3>' +
                         '<p>Un fichier existe d\u00e9j\u00e0 pour <strong>' + echapperHtml(nomEtudiant) + '</strong> \u2014 <strong>' + echapperHtml(nomProd) + '</strong>.</p>' +
                         explicationCritere +
-                        '<p style="font-size:13px;color:var(--couleur-texte-secondaire)">' +
+                        '<p style="font-size:var(--taille-petit);color:var(--couleur-texte-secondaire)">' +
                             'Existant\u00a0: ' + echapperHtml(typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(d.fichierExistant.nomFichier, d.fichierExistant.etudiantDA) : d.fichierExistant.nomFichier) + '<br>' +
                             'Nouveau\u00a0: ' + echapperHtml(typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(d.fichierPrepare.nomFichier, d.fichierPrepare.etudiantDA) : d.fichierPrepare.nomFichier) +
                         '</p>' +
                         '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">' +
                             boutonJeton +
                             '<button class="btn btn-principal" data-choix="remplacer">Remplacer l\u2019existant' +
-                                '<span style="display:block;font-size:11px;font-weight:400;opacity:0.8;">L\u2019ancien fichier est envoy\u00e9 \u00e0 la corbeille. Le nouveau prend sa place.</span>' +
+                                '<span style="display:block;font-size:var(--taille-micro);font-weight:400;opacity:0.8;">L\u2019ancien fichier est envoy\u00e9 \u00e0 la corbeille. Le nouveau prend sa place.</span>' +
                             '</button>' +
                             '<button class="btn btn-secondaire" data-choix="additionnel">Livrable additionnel (les deux conserv\u00e9s)' +
-                                '<span style="display:block;font-size:11px;font-weight:400;opacity:0.8;">Le nouveau fichier coexiste avec l\u2019existant comme deuxi\u00e8me livrable l\u00e9gitime (image + PDF, version compl\u00e9mentaire, etc.). Le cas est marqu\u00e9 comme valid\u00e9 et n\u2019appara\u00eetra pas dans le bandeau.</span>' +
+                                '<span style="display:block;font-size:var(--taille-micro);font-weight:400;opacity:0.8;">Le nouveau fichier coexiste avec l\u2019existant comme deuxi\u00e8me livrable l\u00e9gitime (image + PDF, version compl\u00e9mentaire, etc.). Le cas est marqu\u00e9 comme valid\u00e9 et n\u2019appara\u00eetra pas dans le bandeau.</span>' +
                             '</button>' +
                             '<button class="btn btn-secondaire" data-choix="garder">Garder l\u2019existant' +
-                                '<span style="display:block;font-size:11px;font-weight:400;opacity:0.8;">Le nouveau fichier est ignor\u00e9. Rien ne change.</span>' +
+                                '<span style="display:block;font-size:var(--taille-micro);font-weight:400;opacity:0.8;">Le nouveau fichier est ignor\u00e9. Rien ne change.</span>' +
                             '</button>' +
                             '<button class="btn btn-secondaire" data-choix="orphelin">Importer sans association' +
-                                '<span style="display:block;font-size:11px;font-weight:400;opacity:0.8;">Le nouveau fichier est import\u00e9 mais n\u2019est li\u00e9 \u00e0 aucune production.</span>' +
+                                '<span style="display:block;font-size:var(--taille-micro);font-weight:400;opacity:0.8;">Le nouveau fichier est import\u00e9 mais n\u2019est li\u00e9 \u00e0 aucune production.</span>' +
                             '</button>' +
                             '<button class="btn btn-secondaire" data-choix="annuler" style="margin-top:4px;opacity:0.7;">Annuler' +
-                                '<span style="display:block;font-size:11px;font-weight:400;opacity:0.8;">Arr\u00eater le traitement des doublons. Les fichiers restants ne seront pas import\u00e9s.</span>' +
+                                '<span style="display:block;font-size:var(--taille-micro);font-weight:400;opacity:0.8;">Arr\u00eater le traitement des doublons. Les fichiers restants ne seront pas import\u00e9s.</span>' +
                             '</button>' +
                         '</div>' +
                     '</div>';

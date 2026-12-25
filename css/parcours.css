@@ -154,7 +154,7 @@ body.mode-clair {
     border-radius: var(--radius-moyen, 8px);
     color: var(--texte-secondaire);
     font: inherit;
-    font-size: 20px;
+    font-size: var(--taille-titre-ecran);
     line-height: 1;
     cursor: grab;
     touch-action: none;
@@ -191,7 +191,7 @@ body.mode-clair {
     border: 0;
     border-radius: var(--radius-moyen, 8px);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire);
     white-space: nowrap;
     text-decoration: underline dotted;
@@ -207,7 +207,7 @@ body.mode-clair {
     content: '\25BC';
     display: inline-block;
     margin-left: 6px;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     line-height: 1;
     vertical-align: -1px;
     text-decoration: none;
@@ -238,7 +238,7 @@ body.mode-clair {
     border: 0;
     border-radius: var(--radius-moyen, 8px);
     font: inherit;
-    font-size: 14.5px;
+    font-size: var(--taille-controle);
     color: var(--texte-principal);
     text-align: left;
     cursor: pointer;
@@ -258,7 +258,7 @@ body.mode-clair {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    font-size: 14.5px;
+    font-size: var(--taille-controle);
     line-height: 1.45;
     flex: 0 1 auto;
     min-height: 0;
@@ -287,7 +287,7 @@ body.mode-clair {
     font-weight: 600;
 }
 /* 18 nov. 2026 (Grégoire, 14 h 11) : la confirmation passe AU-DESSUS du titre, en petit et en vert, comme un fait accompli. */
-.parcours-bulle-confirme { position: relative; padding-left: 1.4em; margin: 0 0 4px; font-size: 12.5px; color: var(--vert-leger); }
+.parcours-bulle-confirme { position: relative; padding-left: 1.4em; margin: 0 0 4px; font-size: var(--taille-petit); color: var(--vert-leger); }
 .parcours-bulle-confirme[hidden] { display: none; }
 .parcours-bulle-confirme::before { content: '\2713'; position: absolute; left: 0; top: 0; color: var(--vert-leger); }
 /* La fin (16 nov. 2026, essai sur l'iPad) : « Objectif atteint : … » a la forme de l'objectif ; la phrase de la suite
@@ -296,10 +296,10 @@ body.mode-clair {
 /* Une bulle plus haute que l'écran utile s'élargit (posé par le moteur, hors téléphone) : moins de lignes, elle tient. */
 .parcours-bulle.parcours-bulle--elargie { width: min(520px, calc(100vw - 32px)); }
 .parcours-bulle-aide,
-.parcours-bulle-revue { margin: 0; font-size: 12.5px; color: var(--texte-secondaire); }
+.parcours-bulle-revue { margin: 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
 /* L'ENTRÉE DE LA PREMIÈRE BULLE (Grégoire, 20 nov. 2026) : au-dessus du titre, en petit, « Parcours 3 · Évaluer une
    première production · Nous faisons », puis la phrase de la poignée. En gris : le vert reste à ce qui est fait. */
-.parcours-bulle-identite { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--texte-secondaire); }
+.parcours-bulle-identite { margin: 0; font-size: var(--taille-petit); font-weight: 600; color: var(--texte-secondaire); }
 .parcours-bulle-identite[hidden],
 .parcours-bulle-aide[hidden] { display: none; }
 .parcours-bulle-aide { margin: 0 0 4px; }
@@ -352,7 +352,7 @@ body.parcours-actif #zone-avertissements-productions ul { display: none; }
 
 .parcours-bulle-texte {
     margin: 0;
-    font-size: 14.5px;
+    font-size: var(--taille-controle);
     line-height: 1.5;
     /* Le filet : quand la bulle n'a pas la place, le texte se resserre (jamais sous trois lignes,
        ou sous sa hauteur s'il en a moins : min-height posée par le moteur) et défile ; le défilement
@@ -366,7 +366,7 @@ body.parcours-actif #zone-avertissements-productions ul { display: none; }
 
 .parcours-bulle-geste {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     font-weight: 600;
     color: var(--parcours-geste);
 }
@@ -375,7 +375,7 @@ body.parcours-actif #zone-avertissements-productions ul { display: none; }
    couleur du geste, ce qui est à faire maintenant. */
 .parcours-bulle-avis {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     font-weight: 600;
     color: var(--parcours-geste);
 }
@@ -398,7 +398,7 @@ body.parcours-actif #zone-avertissements-productions ul { display: none; }
     border: 0;
     color: var(--texte-secondaire);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     text-decoration: underline;
     cursor: pointer;
 }
@@ -411,7 +411,7 @@ body.parcours-actif #zone-avertissements-productions ul { display: none; }
    qu'on ne lit pas restent dans le texte, cachées à l'œil (u-lecteur-ecran) : le lecteur d'écran lit tout. */
 .parcours-bulle-pages {
     min-width: 3ch;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--texte-secondaire);
@@ -429,7 +429,7 @@ body.parcours-actif #zone-avertissements-productions ul { display: none; }
    du texte, comme des pages de plus. Une liste : des blocs dans le paragraphe, le rang dans la marge, le titre en gras. */
 .parcours-bulle-page--liste { display: block; }
 .parcours-bulle-texte[hidden] { display: none; }
-.parcours-bulle-item { display: block; position: relative; padding-left: 1.5em; font-size: 13.5px; line-height: 1.45; }
+.parcours-bulle-item { display: block; position: relative; padding-left: 1.5em; font-size: var(--taille-controle); line-height: 1.45; }
 .parcours-bulle-item + .parcours-bulle-item { margin-top: 2px; }
 .parcours-bulle-item--seul { padding-left: 0; }
 .parcours-bulle-item-rang { position: absolute; left: 0; top: 0; font-weight: 600; color: var(--texte-secondaire); font-variant-numeric: tabular-nums; }
@@ -451,7 +451,7 @@ body.parcours-actif #zone-avertissements-productions ul { display: none; }
     border: 1px solid var(--bordure-moyenne);
     border-radius: var(--radius-moyen, 8px);
     font: inherit;
-    font-size: 16px;
+    font-size: var(--taille-base);
     line-height: 1;
     cursor: pointer;
 }
@@ -593,7 +593,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 
 .assistance-intro {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     line-height: 1.5;
     opacity: 0.85;
 }
@@ -612,7 +612,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     line-height: 1.45;
 }
 
@@ -633,12 +633,12 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     min-width: 0;
 }
 
-.assistance-temps-mots { margin: 4px 0 0; font-size: 11px; line-height: 1.35; opacity: 0.8; }
+.assistance-temps-mots { margin: 4px 0 0; font-size: var(--taille-micro); line-height: 1.35; opacity: 0.8; }
 
 .assistance-temps > button { width: 100%; padding: 0 8px; }
 
 .assistance-modele-etat {
-    font-size: 12px;
+    font-size: var(--taille-petit);
     font-weight: 600;
     white-space: nowrap;
     opacity: 0.8;
@@ -685,7 +685,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     min-height: 44px;
     padding: 0 12px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     color: inherit;
     background: transparent;
     border: 1px solid var(--assistance-trait);
@@ -698,7 +698,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 
 .assistance-intitule {
     margin: 4px 0 0;
-    font-size: 11px;
+    font-size: var(--taille-micro);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     font-weight: 600;
@@ -708,7 +708,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 /* Les parcours fermés (15 nov. 2026) : la mention « À venir », à la place de la liste. */
 .assistance-a-venir {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     line-height: 1.5;
     opacity: 0.85;
 }
@@ -791,7 +791,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 }
 
 .assistance-parcours-etat {
-    font-size: 12px;
+    font-size: var(--taille-petit);
     font-weight: 600;
     white-space: nowrap;
     opacity: 0.8;
@@ -803,14 +803,14 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 
 .assistance-parcours-ligne {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     line-height: 1.45;
     opacity: 0.8;
 }
 
 .assistance-parcours-grand-ecran {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     line-height: 1.45;
     font-weight: 600;
 }
@@ -858,7 +858,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     margin: 2px 0 0;
     padding-left: 10px;
     border-left: 3px solid var(--parcours-geste);
-    font-size: 13px;
+    font-size: var(--taille-petit);
     line-height: 1.45;
 }
 
@@ -896,7 +896,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 
 .assistance-aide-ligne {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--taille-petit);
     line-height: 1.45;
     opacity: 0.8;
 }
@@ -1016,7 +1016,7 @@ body.parcours-actif.parcours-place-sous-les-colonnes #evaluations-importer { pad
    faire maintenant pour que le bouton s'active. */
 .parcours-bulle-attente {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     font-weight: 600;
     color: var(--parcours-geste);
 }

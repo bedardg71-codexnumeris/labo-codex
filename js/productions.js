@@ -1060,7 +1060,7 @@ function peuplerEcheancesParGroupe(production) {
             if (!spanSimple) {
                 spanSimple = document.createElement('span');
                 spanSimple.className = 'info-seance-echeance';
-                spanSimple.style.cssText = 'font-size: 0.85em; color: var(--texte-secondaire, #999); display: block; margin-top: 2px;';
+                spanSimple.style.cssText = 'font-size: var(--taille-controle); color: var(--texte-secondaire, #999); display: block; margin-top: 2px;';
                 inputSimple.parentElement.appendChild(spanSimple);
             }
             const spanRef = spanSimple; // capture pour le listener
@@ -1108,7 +1108,7 @@ function peuplerEcheancesParGroupe(production) {
                 value="${dateVal}" style="width: 180px;"
                 ${dateMinTrimestre ? `min="${dateMinTrimestre}"` : ''}
                 ${dateMaxTrimestre ? `max="${dateMaxTrimestre}"` : ''}>
-            <span class="info-seance-echeance" data-gc-id="${gc.id}" style="font-size: 0.85em; color: var(--texte-secondaire, #999); white-space: nowrap;"></span>
+            <span class="info-seance-echeance" data-gc-id="${gc.id}" style="font-size: var(--taille-controle); color: var(--texte-secondaire, #999); white-space: nowrap;"></span>
         </div>`;
     }).join('');
 
@@ -1179,7 +1179,7 @@ function verifierDateHorsTrimestre(inputDate, dateMin, dateMax, labelDebut, labe
     if (horsMin || horsMax) {
         const span = document.createElement('span');
         span.className = 'warn-hors-trimestre';
-        span.style.cssText = 'color: var(--btn-annuler); font-size: 0.85em; display: block; margin-top: 2px;';
+        span.style.cssText = 'color: var(--btn-annuler); font-size: var(--taille-controle); display: block; margin-top: 2px;';
         span.innerHTML = `<span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Hors trimestre (${echapperHtml(labelDebut)} – ${echapperHtml(labelFin)})`;
         inputDate.parentElement.appendChild(span);
     }
@@ -1436,7 +1436,7 @@ function afficherEcartAvecLaCarte(inputDate, spanInfo, proposee, contexte) {
 
     const zone = document.createElement('span');
     zone.className = 'echeance-ecart-carte';
-    zone.style.cssText = 'font-size: 0.85em; color: var(--texte-secondaire, #999); display: inline-flex; align-items: center; gap: 6px; margin-left: 8px;';
+    zone.style.cssText = 'font-size: var(--taille-controle); color: var(--texte-secondaire, #999); display: inline-flex; align-items: center; gap: 6px; margin-left: 8px;';
 
     const texte = document.createElement('span');
     texte.textContent = `La carte situe cette remise le ${libelleJourEtDate(proposee)}.`;
@@ -3238,7 +3238,7 @@ async function afficherToutesLesProductionsParType() {
             <details class="production-section" open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
                      border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
-                         color: white; font-weight: 600; font-size: 1.05rem; cursor: pointer;
+                         color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
                          user-select: none; display: flex; justify-content: space-between; align-items: center;">
                     <span>Portfolio et artefacts</span>
                     <span class="prod-texte-secondaire">
@@ -3267,7 +3267,7 @@ async function afficherToutesLesProductionsParType() {
             <details class="production-section" open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
                      border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
-                         color: white; font-weight: 600; font-size: 1.05rem; cursor: pointer;
+                         color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
                          user-select: none; display: flex; justify-content: space-between; align-items: center;">
                     <span>Évaluations sommatives</span>
                     <span class="prod-texte-secondaire">
@@ -3290,7 +3290,7 @@ async function afficherToutesLesProductionsParType() {
             <details class="production-section" style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
                      border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
-                         color: white; font-weight: 600; font-size: 1.05rem; cursor: pointer;
+                         color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
                          user-select: none; display: flex; justify-content: space-between; align-items: center;">
                     <span>Évaluations formatives</span>
                     <span class="prod-texte-secondaire">

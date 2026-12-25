@@ -68,7 +68,7 @@ body.vue-simple .codex-menu {
 
 .vs-phrase-sauvegarder {
     margin: 0 0 6px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     line-height: 1.45;
     color: var(--texte-principal);
 }
@@ -108,7 +108,7 @@ body.vue-simple .codex-menu {
 }
 
 .vs-note {
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
 }
 
 .vs-etat {
@@ -170,7 +170,7 @@ body.vue-simple .codex-menu {
     background: var(--alerte-fond-attention);
     color: var(--alerte-texte-attention);
     border: 1px solid var(--alerte-bordure-attention);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .vs-refusees p {
@@ -242,14 +242,14 @@ body.vue-simple .codex-menu {
 
 .vs-etape-texte {
     margin: 4px 0 12px;
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     line-height: 1.45;
     color: var(--texte-secondaire);
 }
 
 .vs-etape-etat {
     margin: 0 0 12px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 600;
     color: var(--accent-primaire);
 }
@@ -285,7 +285,7 @@ body.vue-simple .codex-menu {
 
 .vs-famille-lignes {
     margin: 0 0 14px;
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     line-height: 1.45;
 }
 
@@ -479,7 +479,7 @@ body.vue-simple .codex-menu {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 14px;
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 
@@ -694,14 +694,14 @@ body.vue-simple .codex-menu {
 
 .vs-note-valeur {
     width: 90px;
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
 .vs-note-detail {
     color: var(--texte-secondaire);
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
 }
 
 /* La note provisoire (8 déc. 2026) : sous « En attente », en plus pâle (Grégoire). */
@@ -741,7 +741,7 @@ body.vue-simple .codex-menu {
 .tn-production-hors {
     display: block;
     margin-top: 2px;
-    font-size: 0.72rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     font-style: italic;
     color: var(--texte-secondaire);

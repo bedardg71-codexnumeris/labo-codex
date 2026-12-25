@@ -1437,7 +1437,7 @@
                 : 'Cette action est irréversible.';
         infoDiv.innerHTML = `
             <p>${phraseActe}</p>
-            <p style="font-size: 1.2rem; font-weight: bold; color: var(--accent-primaire); margin: 15px 0;">
+            <p style="font-size: var(--taille-titre-carte); font-weight: bold; color: var(--accent-primaire); margin: 15px 0;">
                 ${escapeHtml(ressource.nom)}
             </p>
             <p class="text-muted">${phrasePortee}</p>

@@ -94,7 +94,7 @@
     border-radius: 14px;
     border: 1px solid var(--bordure-moyenne);
     color: var(--texte-principal);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .tn-niveau {
@@ -118,7 +118,7 @@
 
 .tn-forfait-requis {
     color: var(--texte-secondaire);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
 }
 
 /* ---------- Le tableau ---------- */
@@ -185,7 +185,7 @@
 
 .tn-production-date {
     font-weight: 400;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
 }
 
 .tn-cellule {
@@ -330,7 +330,7 @@
 
 .tn-note-valeur {
     display: block;
-    font-size: 1.15rem;
+    font-size: var(--taille-titre-carte);
     font-weight: 700;
     color: var(--texte-principal);
     font-variant-numeric: tabular-nums;
@@ -341,7 +341,7 @@
 
 .tn-note-detail {
     display: block;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire);
 }
 
@@ -350,7 +350,7 @@
     display: flex;
     gap: 6px 18px;
     flex-wrap: wrap;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 
@@ -396,7 +396,7 @@
     background: transparent;
     color: var(--texte-principal);
     font: inherit;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     cursor: pointer;
     touch-action: manipulation;
 }
@@ -423,7 +423,7 @@
    à côté du point et de la marque de reprise. */
 .tn-case--chiffree {
     font-variant-numeric: tabular-nums;
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
 }
 
 /* L'échelle a changé depuis la saisie : un signe au coin de la case (≠), en plus de l'infobulle et du libellé lu. */
@@ -432,7 +432,7 @@
     position: absolute;
     left: 4px;
     bottom: 2px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 700;
     line-height: 1;
 }
@@ -493,7 +493,7 @@
 .tn-production-points {
     display: block;
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire);
 }
 
@@ -521,7 +521,7 @@
     position: absolute;
     top: 1px;
     right: 3px;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 400;
     line-height: 1;
 }
@@ -533,7 +533,7 @@
     background: var(--alerte-fond-erreur);
     color: var(--alerte-texte-erreur);
     border: 1px solid var(--alerte-bordure-erreur);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 /* LA ZONE DE LA CASE (amendement 6, 29 nov. 2026) : le message d'une saisie refusée et le panneau d'une case. Elle est

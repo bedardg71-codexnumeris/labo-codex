@@ -1559,12 +1559,12 @@ function genererLigneHTML(ligne) {
             <td class="td-left">${echapperHtml(ligne.prenom)}</td>
             <td class="td-left">${ligne.associationManquante
                 ? `${echapperHtml(ligne.productionNom)} ${ligne.estDoublon
-                    ? `<span style="color: var(--rouge-danger); font-size: 0.85em;" title="Doublon : ce fichier est déjà associé à ${echapperHtml(ligne.diagnosticDoublon || '')}. Suppression sécuritaire."><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Doublon</span>`
+                    ? `<span style="color: var(--rouge-danger); font-size: var(--taille-controle);" title="Doublon : ce fichier est déjà associé à ${echapperHtml(ligne.diagnosticDoublon || '')}. Suppression sécuritaire."><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Doublon</span>`
                     : (ligne.fichierId
-                        ? `<button type="button" data-stop data-action="ouvrirProprieteFichier" data-param="${echapperHtml(ligne.fichierId)}" title="${ligne.etudiantManquant ? 'Étudiant·e introuvable : le DA du fichier ne correspond à aucun·e étudiant·e inscrit·e. Clique pour associer l’étudiant·e et la production.' : 'Aucune production liée à ce travail. Clique pour l’associer à une production.'}" style="color: var(--alerte-texte-attention); font-size: 0.85em; background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline;"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Non associé ›</button>`
-                        : `<span style="color: var(--alerte-texte-attention); font-size: 0.85em;"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Non associé</span>`)}`
+                        ? `<button type="button" data-stop data-action="ouvrirProprieteFichier" data-param="${echapperHtml(ligne.fichierId)}" title="${ligne.etudiantManquant ? 'Étudiant·e introuvable : le DA du fichier ne correspond à aucun·e étudiant·e inscrit·e. Clique pour associer l’étudiant·e et la production.' : 'Aucune production liée à ce travail. Clique pour l’associer à une production.'}" style="color: var(--alerte-texte-attention); font-size: var(--taille-controle); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline;"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Non associé ›</button>`
+                        : `<span style="color: var(--alerte-texte-attention); font-size: var(--taille-controle);"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Non associé</span>`)}`
                 : ligne.fichierAutreProduction
-                    ? `${echapperHtml(ligne.productionNom)} <span style="color: var(--alerte-texte-attention); font-size: 0.85em;"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Fichier sous ${ligne.fichierAutreProductionNom ? echapperHtml(ligne.fichierAutreProductionNom) : 'autre production'}</span>`
+                    ? `${echapperHtml(ligne.productionNom)} <span style="color: var(--alerte-texte-attention); font-size: var(--taille-controle);"><span class="icone-inline icone-inline--warning" aria-hidden="true"></span>Fichier sous ${ligne.fichierAutreProductionNom ? echapperHtml(ligne.fichierAutreProductionNom) : 'autre production'}</span>`
                     : echapperHtml(ligne.productionNom)}${ligne.marque}</td>
             <td class="td-center">${badgeJeton}</td>
             <td class="td-center">${affichageNiveau}</td>
@@ -2026,7 +2026,7 @@ function ouvrirProprieteFichier(fichierId) {
                 '<option value="">\u2014 Aucune \u2014</option>' +
                 optionsEvals +
             '</select>' +
-            '<small style="display:block;color:var(--gris-moyen);margin:-12px 0 16px 0;font-size:0.75em">Lier ce fichier \u00e0 une \u00e9valuation sp\u00e9cifique (originale ou reprise).</small>' +
+            '<small style="display:block;color:var(--gris-moyen);margin:-12px 0 16px 0;font-size:var(--taille-petit)">Lier ce fichier \u00e0 une \u00e9valuation sp\u00e9cifique (originale ou reprise).</small>' +
             '<div class="modal-actions" style="display:flex;gap:8px">' +
                 '<button class="btn btn-confirmer" id="prop-fichier-btn-sauver">Enregistrer</button>' +
                 '<button class="btn btn-secondaire" data-action="fermerOverlayParent">Annuler</button>' +
@@ -2213,7 +2213,7 @@ function confirmerSuppressionFichier(fichierId, da) {
         const contexteReprise = !!fichier && _travailLieAUneReprise(evalsTrim, da, fichier.productionId);
         if (contexteReprise) {
             avertissementReprise = `
-            <p style="margin: 0 0 16px 0; padding: 10px 12px; font-size: 0.85em; background: var(--alerte-fond-attention); color: var(--alerte-texte-attention); border-left: 3px solid var(--alerte-bordure-attention); border-radius: 6px;">
+            <p style="margin: 0 0 16px 0; padding: 10px 12px; font-size: var(--taille-controle); background: var(--alerte-fond-attention); color: var(--alerte-texte-attention); border-left: 3px solid var(--alerte-bordure-attention); border-radius: 6px;">
                 Ce travail est lié à une reprise. Déplacer le fichier à la corbeille ne retire ni la reprise ni le statut « remplacée » de l'évaluation d'origine. Pour annuler la reprise, supprime plutôt l'évaluation de reprise (ou décoche le jeton de reprise dans la page d'évaluation).
             </p>`;
         }
@@ -2230,11 +2230,11 @@ function confirmerSuppressionFichier(fichierId, da) {
         <div class="modal-contenu modal-compact" style="max-width: 440px;">
             <button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
             <h3 class="modal-titre">Déplacer à la corbeille ?</h3>
-            <p style="margin: 8px 0 16px 0; font-size: 0.9em;">
+            <p style="margin: 8px 0 16px 0; font-size: var(--taille-controle);">
                 Déplacer le fichier de <strong>${echapperHtml(nomEtudiant)}</strong> à la corbeille ?<br>
-                <span style="color: var(--texte-secondaire); font-size: 0.9em;">${echapperHtml(nomFichier)}</span>
+                <span style="color: var(--texte-secondaire); font-size: var(--taille-controle);">${echapperHtml(nomFichier)}</span>
             </p>
-            <p style="margin: 0 0 16px 0; font-size: 0.85em; color: var(--texte-secondaire);">
+            <p style="margin: 0 0 16px 0; font-size: var(--taille-controle); color: var(--texte-secondaire);">
                 Le fichier pourra être restauré pendant 30 jours.
             </p>
             ${avertissementReprise}
@@ -3048,7 +3048,7 @@ function afficherVueCorbeille() {
     // des évaluations.
     let html = `<tr><td colspan="6" style="padding: 10px 12px; background: var(--surface-alt);">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <span style="font-size: 0.85em; color: var(--texte-secondaire);">Les fichiers sont supprimés automatiquement après 30 jours.</span>
+            <span style="font-size: var(--taille-controle); color: var(--texte-secondaire);">Les fichiers sont supprimés automatiquement après 30 jours.</span>
             <button class="btn btn-danger btn-sm" data-action="viderTouteCorbeille">Vider la corbeille</button>
         </div>
     </td></tr>`;
@@ -3166,10 +3166,10 @@ async function supprimerFichierDefinitivement(id) {
         <div class="modal-contenu modal-compact" style="max-width: 440px;">
             <button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
             <h3 class="modal-titre">Supprimer définitivement ?</h3>
-            <p style="margin: 8px 0 16px 0; font-size: 0.9em;">
+            <p style="margin: 8px 0 16px 0; font-size: var(--taille-controle);">
                 ${phrasePortee}
             </p>
-            <p style="margin: 0 0 16px 0; font-size: 0.85em; color: var(--alerte-texte-attention);">
+            <p style="margin: 0 0 16px 0; font-size: var(--taille-controle); color: var(--alerte-texte-attention);">
                 Cette action est irréversible.
             </p>
             <div class="modal-actions">
@@ -3251,7 +3251,7 @@ async function viderTouteCorbeille() {
     const nbEvalsLiees = db.getSync(cle('evaluationsSauvegardees'), [])
         .filter(function(ev) { return corbeille.some(function(f) { return estDuCoupleDuFichier(ev, f); }); }).length;
     const phraseEvalsLiees = nbEvalsLiees > 0 ? `
-            <p style="margin: 0 0 16px 0; font-size: 0.9em;">
+            <p style="margin: 0 0 16px 0; font-size: var(--taille-controle);">
                 ${nbEvalsLiees} ${pluriel(nbEvalsLiees, 'évaluation liée à ces fichiers partira', 'évaluations liées à ces fichiers partiront')} avec eux.
             </p>` : '';
 
@@ -3265,10 +3265,10 @@ async function viderTouteCorbeille() {
         <div class="modal-contenu modal-compact" style="max-width: 440px;">
             <button title="Fermer" aria-label="Fermer" class="modal-fermer" data-action="fermerOverlayParent"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
             <h3 class="modal-titre">Vider la corbeille ?</h3>
-            <p style="margin: 8px 0 16px 0; font-size: 0.9em;">
+            <p style="margin: 8px 0 16px 0; font-size: var(--taille-controle);">
                 Supprimer définitivement les <strong>${corbeille.length}</strong> fichier(s) de la corbeille ?
             </p>${phraseEvalsLiees}
-            <p style="margin: 0 0 16px 0; font-size: 0.85em; color: var(--alerte-texte-attention);">
+            <p style="margin: 0 0 16px 0; font-size: var(--taille-controle); color: var(--alerte-texte-attention);">
                 Cette action est irréversible.
             </p>
             <div class="modal-actions">
