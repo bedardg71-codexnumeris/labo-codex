@@ -1,0 +1,66 @@
+# Rapport : suivi longitudinal borné, lot B (fermer et anonymiser)
+
+**25 décembre 2026.** Feu vert de Grégoire : 25 déc., 14 h 24 (« Oui »). Cadrage : `CADRAGE-2026-12-25-suivi-longitudinal-borne-et-anonymise.md` (§ 3.3, 3.4). Lot A : `RAPPORT-2026-12-25-suivi-longitudinal-borne-lot-a.md`.
+
+## Ce que le lot fait
+
+- Labo › Suivi longitudinal : une zone « Suivis à fermer » paraît quand au moins un suivi est « à fermer » (toutes les notes là, ou délai passé). Elle est vide sinon.
+- Le geste « Fermer ces suivis » : (1) offre un fichier anonymisé, un seul pour tous les suivis à fermer ; (2) demande d'écrire « fermer » ; (3) efface ces fiches du registre (dossiers, résultats, règle propre), purge les grilles et échelles devenues orphelines ; (4) laisse une trace sans nom : la date, le nombre, fichier ou non.
+- Le fichier (`suivis-anonymes-AAAA-MM-JJ.json`, format `suivis-longitudinaux-anonymes` v1) : par suivi, un identifiant et un surnom tirés au hasard pour ce fichier, les dossiers d'origine (évaluations, présences, interventions, captures, indices, portfolio), puis les notes sous chaque cours visé. Même moteur que le codex data anonymisé : liste blanche, relecture des passages douteux, sceau qui refuse un nom ou un DA resté.
+- Rien n'est fermé si l'on quitte l'offre ou la confirmation, si le fichier échoue, ou si le moteur d'anonymisation est absent.
+
+Source et stock. Le lot n'écrit que `registreLongitudinal`, au geste. Un registre d'avant n'a pas de trace : elle naît à la première fermeture. Aucun trimestre n'est touché (vérifié octet pour octet au banc et dans Chromium). Un fichier déjà enregistré n'est jamais repris.
+
+## Décisions techniques prises seul (dites ici)
+
+- Les fenêtres du geste (offre, pseudonyme, relecture, confirmation) portent la classe `ui-dialogue--hors-trimestre`, que la garde du mode archive (`index.html`) laisse passer. **Mesuré dans Chromium** : sans cela, dans un trimestre clos, le champ, les choix et le bouton rouge d'une fenêtre ne recevaient aucun toucher. Les autres fenêtres restent gardées.
+- Le bouton de la page n'est pas rouge (`.btn-secondaire`) : la garde ferme tout `.btn-supprimer` dans un trimestre clos. Le rouge est sur le bouton de la confirmation.
+- La conversation du pseudonyme et de la relecture est celle du dossier d'aide (`DossierAnonyme.faire`), partagée plutôt que recopiée ; ses mots (A6 à A12) sont déjà validés.
+- Aucun codex « à part » n'est proposé avant la fermeture (il garderait les noms), comme à « Clore définitivement ».
+
+## Mots à valider par Grégoire
+
+| N° | Où | Texte |
+|---|---|---|
+| F1 | Titre de la zone | Suivis à fermer |
+| F2 | Sous le titre | 1 suivi est à fermer. Fermer un suivi efface de Luciole le dossier gardé sous le nom de l'étudiant·e. Avant, tu peux en garder un fichier anonymisé. (Au pluriel : « 3 suivis sont à fermer. ») |
+| F3 | Bouton | Fermer ce suivi / Fermer ces suivis |
+| F4 | Fenêtre 1, titre | Garder un fichier anonymisé ? |
+| F5 | Fenêtre 1, question | Avant de fermer, tu peux garder un fichier anonymisé de ces suivis : sans nom, sans DA, chaque étudiant·e sous un surnom tiré au hasard. Ce fichier suit chaque personne sur plusieurs trimestres : moins il compte de suivis, plus quelqu'un qui connaît ces étudiant·es pourrait les reconnaître. |
+| F6 | Fenêtre 1, choix | Enregistrer un fichier anonymisé, puis fermer / Fermer sans garder de fichier |
+| F7 | Fenêtre 2, titre | Fermer 2 suivis ? (Fermer 1 suivi ?) |
+| F8 | Fenêtre 2, qui | Suivis fermés : Absent, Boréal ; Assidu, Alice. (Suivi fermé : Assidu, Alice.) |
+| F9 | Fenêtre 2, ce qui part | Les dossiers gardés sous leur nom, leurs résultats ultérieurs et leur inscription au registre seront effacés de Luciole. Ce geste ne se défait pas. (Au singulier : Le dossier gardé sous son nom, ses résultats ultérieurs et son inscription au registre…) |
+| F10 | Fenêtre 2, vieux codex | Un codex enregistré avant aujourd'hui contient encore ces suivis : si tu l'ouvres, ils reviennent. |
+| F11 | Fenêtre 2, le mot | Pour confirmer, écris « fermer ». Refus : Écris « fermer » pour confirmer. |
+| F12 | Refus | Le fichier porte encore un nom ou un DA : il n'a pas été enregistré, et aucun suivi n'est fermé. |
+| F13 | Refus | Le fichier n'a pas pu être fait. Aucun suivi n'est fermé. |
+| F14 | Titre de la trace | Suivis déjà fermés |
+| F15 | Ligne de la trace | 2026-12-25 : 2 suivis fermés, avec un fichier anonymisé. / … 1 suivi fermé, sans fichier. |
+| F16 | Dans le fichier, « limites » | Chaque suivi raconte le parcours d'UNE personne sur plusieurs trimestres : quelqu'un qui la connaît peut la reconnaître à ce parcours, même sans son nom, surtout si le fichier compte peu de suivis. · Les textes libres ont été relus par une personne : un nom que les listes ne connaissaient pas peut y rester. · Les dates, les trimestres et les codes de cours sont ceux d'origine. |
+
+## Suppositions à valider par Grégoire
+
+| N° | Supposition |
+|---|---|
+| S1 | Le geste ferme d'un coup TOUS les suivis à fermer, complets ou au délai passé. Pour en garder un plus longtemps, on lui donne une règle propre avec une attente plus longue. |
+| S2 | La confirmation est forte : il faut écrire « fermer », comme « détruire » pour un dossier d'aide. |
+| S3 | D'une intervention, le fichier garde la date, le type, le niveau, le titre et la note individuelle de l'élève. Les textes écrits pour tout le sous-groupe (description, analyse, observations) ne partent pas : ils nomment d'autres élèves que Luciole ne connaît plus. |
+| S4 | Ne partent pas : le programme, le groupe d'origine, la date d'inscription au suivi. Restent : les dates, les trimestres et les codes de cours réels. |
+| S5 | Le nom d'un·e autre élève que Luciole connaît encore devient « [élève] » dans les textes ; son DA est retiré. |
+| S6 | Aucun codex nominatif n'est proposé avant de fermer (contrairement à « Retirer du registre »). |
+| S7 | La trace ne garde que la date, le nombre de suivis et « avec » ou « sans » fichier. |
+| S8 | Luciole ne retient pas qui a été fermé : tant que son trimestre existe, un·e élève peut être réinscrit·e. |
+
+## Vérifié
+
+- Vitest complet : 15 941 verts, 0 rouge. Bancs neufs : `tests/unit/suivi-longitudinal-borne-lot-b-2026-12-25.test.js` (23 essais, dont 3 témoins sur source mutée).
+- Chromium, 768 px, trimestre actif clos : essai R7 neuf vert (vraies fenêtres, vrai téléchargement, fichier relu). Témoin vu rouge sans l'exception de la garde.
+- Non vu : Safari, iPad (l'enregistrement du fichier sur iPad), mode sombre, mode anonymisation dans la fenêtre de confirmation.
+
+## Trouvailles (inscrites, pas corrigées)
+
+1. Dans un trimestre clos, la garde du mode archive ferme le champ, les choix et le bouton rouge de TOUTE fenêtre de `uiDialogues` qui ne porte pas la classe neuve. « Détruire ce dossier » (services d'aide) et « Clore définitivement » (PR 262) passent par ces fenêtres : à vérifier dans Safari. Inscrire et continuer.
+2. Le champ de `demanderSaisie` n'a pas de style (petit, collé au texte) : partout, pas seulement ici. Inscrire et continuer.
+3. La fusion de deux codex ne réunit ni les règles ni la trace des fermetures : lot C.
+4. Chromium, rouges aussi sur `main` sans ce lot : R5 du registre, `annotation-tampon-premier-toucher-1209`, un essai de `palette-evaluation-compacte`.

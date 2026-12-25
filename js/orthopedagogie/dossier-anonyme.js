@@ -8,6 +8,7 @@
 
    API (window.DossierAnonyme)
      offrir(service, dossier, typeService) → Promise<'fichier' | 'sans' | null>
+     faire(construireAvec) → Promise<document scellé | null> : pseudonyme, relecture, sceau (sert aussi aux suivis longitudinaux)
        'fichier' : le fichier est scellé et son téléchargement lancé ; 'sans' : refus exprès ; null : on arrête tout.
    Mots A1 à A14 : VALIDÉS par Grégoire le 24 déc. 2026, 6 h 43 (Toronto).
    =============================== */
@@ -34,6 +35,10 @@ var MOTS = {
     nomFichier: function(id, jour) { return 'dossier-aide-anonyme-' + id + '-' + jour + '.json'; }
 };
 
+// 25 déc. 2026 : ces fenêtres n'écrivent dans aucun trimestre ; elles restent utilisables quand le trimestre actif est clos
+// (la garde CSS du mode archive, index.html, fermait leur champ et leurs choix).
+var HORS_TRIMESTRE = 'ui-dialogue--hors-trimestre';
+
 function _dialogues() { return window.uiDialogues; }
 function _lireGlobale(nom) { try { return (typeof db !== 'undefined' && db.getSync) ? db.getSync(nom, null) : null; } catch (e) { return null; } }
 
@@ -42,7 +47,7 @@ async function _pseudonyme() {
     var garde = _lireGlobale('pseudonymeCodexData');
     if (typeof garde === 'string' && garde.trim().length >= 2) return garde.trim();
     var saisi = await _dialogues().demanderSaisie({
-        titre: MOTS.pseudoTitre, message: MOTS.pseudoQuestion, texteConfirmer: MOTS.continuer,
+        titre: MOTS.pseudoTitre, message: MOTS.pseudoQuestion, texteConfirmer: MOTS.continuer, classe: HORS_TRIMESTRE,
         valider: function(v) { return String(v || '').trim().length >= 2 ? '' : MOTS.pseudoCourt; }
     });
     return saisi === null ? null : String(saisi).trim();
@@ -56,7 +61,7 @@ async function _relire(passages) {
         var options = [{ valeur: 'original', libelle: MOTS.relireLaisser }];
         if (p.propose) options.push({ valeur: 'remplace', libelle: MOTS.relireRemplacer(p) });
         options.push({ valeur: 'masque', libelle: MOTS.relireRetirer });
-        var c = await _dialogues().demanderChoix({ titre: MOTS.relireTitre(i + 1, passages.length), message: MOTS.relireQuestion(p), choix: options, texteConfirmer: MOTS.continuer });
+        var c = await _dialogues().demanderChoix({ titre: MOTS.relireTitre(i + 1, passages.length), message: MOTS.relireQuestion(p), choix: options, texteConfirmer: MOTS.continuer, classe: HORS_TRIMESTRE });
         if (c === null) return null;
         choix[p.id] = c;
     }
@@ -70,22 +75,26 @@ function _construire(service, dossier, typeService, pseudonyme) {
     }, { pseudonyme: pseudonyme, profilEnseignant: _lireGlobale('profilEnseignant'), enseignants: _lireGlobale('enseignants') });
 }
 
-/** Du pseudonyme au fichier scellé. Rend le document, ou null si la personne arrête en chemin. */
-async function _faire(service, dossier, typeService) {
+/**
+ * Du pseudonyme au fichier scellé. Rend le document, ou null si la personne arrête en chemin.
+ * `construireAvec(pseudonyme)` rend la session du moteur : le fichier d'un dossier d'aide ici, celui des suivis
+ * longitudinaux dans js/registre-longitudinal.js (25 déc. 2026) : une seule conversation pour les deux.
+ */
+async function faire(construireAvec) {
     var session = null;
     while (!session) {
         var pseudonyme = await _pseudonyme();
         if (pseudonyme === null) return null;
-        try { session = _construire(service, dossier, typeService, pseudonyme); }
+        try { session = construireAvec(pseudonyme); }
         catch (e) {
             if (!e || e.code !== 'pseudonyme-identifiant') throw e;
             // Le pseudonyme gardé par la clôture porte un nom de CE dossier : on en demande un autre, sans rien écrire.
             var autre = await _dialogues().demanderSaisie({
-                titre: MOTS.pseudoTitre, message: MOTS.pseudoNom, texteConfirmer: MOTS.continuer,
+                titre: MOTS.pseudoTitre, message: MOTS.pseudoNom, texteConfirmer: MOTS.continuer, classe: HORS_TRIMESTRE,
                 valider: function(v) { return String(v || '').trim().length >= 2 ? '' : MOTS.pseudoCourt; }
             });
             if (autre === null) return null;
-            try { session = _construire(service, dossier, typeService, String(autre).trim()); }
+            try { session = construireAvec(String(autre).trim()); }
             catch (e2) { if (!e2 || e2.code !== 'pseudonyme-identifiant') throw e2; }
         }
     }
@@ -103,7 +112,7 @@ async function offrir(service, dossier, typeService) {
     });
     if (reponse !== 'fichier') return reponse;
     try {
-        var doc = await _faire(service, dossier, typeService);
+        var doc = await faire(function(pseudonyme) { return _construire(service, dossier, typeService, pseudonyme); });
         if (!doc) return null;
         var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
         window.FichierSortant.telecharger(blob, MOTS.nomFichier(doc.dossier_aide.id, doc.metadata.date_extraction));
@@ -115,6 +124,6 @@ async function offrir(service, dossier, typeService) {
     }
 }
 
-window.DossierAnonyme = { MOTS: MOTS, offrir: offrir };
+window.DossierAnonyme = { MOTS: MOTS, offrir: offrir, faire: faire };
 
 })();
