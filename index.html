@@ -6332,6 +6332,9 @@
                                      que le bouton (ses statistiques ont déménagé depuis longtemps). -->
                                 <!-- #369 : avertissements de cohérence NON bloquants (validerCadreTrimestre),
                                      masqués quand la saisie est cohérente. -->
+                                <!-- #378 (lot A de la 1.299) : ce qu'un nouveau calendrier change, dit sans rien déplacer
+                                     (js/calendrier-changements.js). Masqué quand il n'y a rien à signaler. -->
+                                <div id="v2-changementsCalendrier" class="alerte alerte-information u-hide u-mt-15" role="status" aria-live="polite" style="text-align: left;"></div>
                                 <div id="v2-avertissementsCadre" class="alerte alerte-attention u-hide u-mt-15" style="text-align: left;"></div>
                                 <div class="u-mt-15 u-text-right">
                                     <button id="v2-btnAnnulerCreationTrimestre" class="btn btn-secondaire btn-tres-compact u-hide" data-action="annulerCreationTrimestreV2">Annuler</button>
@@ -11819,6 +11822,7 @@
     <script src="js/productions-namespace-garde.js?v=20261005a" type="text/luciole"></script> <!-- E2 (4 oct.) : seul le trimestre qu'on fait revenir, le temps du geste, n'est pas jugé · #340 : garde-fou anti-contamination productions inter-trimestres (db.set/setSync) -->
     <script src="js/horaire-fusion.js?v=20260821a" type="text/luciole"></script> <!-- CT-04 : source unique de la fusion entités horaires → horaireHebdo (dédup par jour ET heure) -->
     <script src="js/trimestre.js?v=20261012a" type="text/luciole"></script> <!-- #368 relais : numérotation paquet de 5, golden master officiel (5 août) -->
+    <script src="js/calendrier-changements.js?v=20261224a" type="text/luciole"></script> <!-- #378 (24 déc.) : ce qu'un nouveau calendrier change, signalé sans rien déplacer -->
     <script src="js/chaine-etapes.js?v=20261107b" type="text/luciole"></script> <!-- #1149, lot 3a (24 oct.) : la chaîne des étapes d'un outil, un composant pour la barre du Trimestre et la chaîne des grilles ; CHARGÉ AVANT trimestre-v2.js, preferences-v2.js et grilles.js, qui l'appellent -->
     <script src="js/trimestre-v2.js?v=20261128a" type="text/luciole"></script> <!-- #1152, lot 5 (29 oct.) : allerVersAide retiré (code mort) · etapesDuCadre exportée pour le parcours « Mettre ta classe en place », l’export d’ouvrirAccordeonDeLEtape retiré (9 nov.) · #366+#369+#374 relais : stats, validations, clé unique (5 août) -->
     <script src="js/trimestre-v2-init.js?v=20261225b" type="text/luciole"></script> <!-- #975 suite (7 oct.) : « Annuler » quitte la création · #1006 (4 oct.) : n'appelle plus la liste retirée · Fusion #374 : jeu unique de fonctions Journées sans cours (5 août) -->

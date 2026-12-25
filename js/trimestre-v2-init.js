@@ -438,6 +438,13 @@ function chargerCadreCalendrierV2() {
         }
     }
 
+    // #378 : nouvelle visite ou autre trimestre. La comparaison repart de zéro ; il ne reste que ce qui se recalcule
+    // (une remise assignée sur un congé). Ce chargement ne compare JAMAIS deux calendriers.
+    if (window.ChangementsCalendrier) {
+        window.ChangementsCalendrier.oublier();
+        window.ChangementsCalendrier.afficher();
+    }
+
     // Si pas de cadre, redessiner la ligne du trimestre et sortir. #1253 (27 nov. 2026) : cette branche n'écrivait
     // que dans des spans masqués ; la ligne visible gardait les chiffres d'avant (la démo quittée sans trimestre).
     if (!cadre) {
@@ -490,6 +497,7 @@ function sauvegarderCadreCalendrierV2(options) {
         semaineExamensFin: document.getElementById('v2-semaineExamensFin')?.value || ''
     };
     const discret = !!(options && options.discret);
+    const calendrierAvant = _calendrierAvantGeste();   // #378
     if (!sauvegarderDonneesSelonMode('cadreCalendrier', cadre, { geste: 'Modifier le cadre du trimestre', discret })) return false;
 
     if (cadre.dateDebut && cadre.finCours && cadre.finTrimestre) {
@@ -501,6 +509,7 @@ function sauvegarderCadreCalendrierV2(options) {
     } else {
         db.removeSync(cle('calendrierComplet'));
     }
+    _apresNouveauCalendrier(calendrierAvant);   // #378
 
     // Rafraîchir la vue calendaire si visible (sinon stale jusqu'au prochain changement d'onglet)
     if (typeof afficherCalendrierScolaire === 'function') {
@@ -540,6 +549,7 @@ function reinitialiserBornesTrimestreV2() {
     cadre.finCours = '';
     cadre.finTrimestre = '';
     cadre.remiseNotes = '';
+    const calendrierAvant = _calendrierAvantGeste();   // #378
     // Lot E2 (D3) : par le témoin commun, qui dit le succès comme l'échec.
     if (!sauvegarderDonneesSelonMode('cadreCalendrier', cadre, { geste: 'Réinitialiser les bornes' })) return;
 
@@ -548,6 +558,7 @@ function reinitialiserBornesTrimestreV2() {
     // régénérer ici : genererCalendrierComplet a des dates de repli en dur et
     // fabriquerait un calendrier fantôme sur des bornes vides.
     db.removeSync(cle('calendrierComplet'));
+    _apresNouveauCalendrier(calendrierAvant);   // #378
     if (typeof afficherCalendrierScolaire === 'function') {
         afficherCalendrierScolaire();
     }
@@ -582,6 +593,7 @@ function reinitialiserSemainesSpecialesV2() {
     cadre.semainePlanificationFin = '';
     cadre.semaineExamensDebut = '';
     cadre.semaineExamensFin = '';
+    const calendrierAvant = _calendrierAvantGeste();   // #378
     // Lot E2 (D3) : par le témoin commun, qui dit le succès comme l'échec.
     if (!sauvegarderDonneesSelonMode('cadreCalendrier', cadre, { geste: 'Réinitialiser les semaines spéciales' })) return;
 
@@ -591,10 +603,44 @@ function reinitialiserSemainesSpecialesV2() {
     if (typeof genererCalendrierComplet === 'function') {
         genererCalendrierComplet();
     }
+    _apresNouveauCalendrier(calendrierAvant);   // #378
     if (typeof afficherCalendrierScolaire === 'function') {
         afficherCalendrierScolaire();
     }
     window.afficherStatistiquesTrimestreV2();
+}
+
+/**
+ * #378 (lot A de la 1.299, 24 déc. 2026) — le calendrier tel qu'il est juste AVANT l'un des trois gestes qui le
+ * régénèrent (dates du trimestre, semaines spéciales, journées sans cours). Lu avant l'écriture : après, il n'existe plus.
+ */
+function _calendrierAvantGeste() {
+    return db.getSync(cle('calendrierComplet'), null);
+}
+
+/**
+ * #378 — APRÈS UN NOUVEAU CALENDRIER, par l'un des trois gestes. Point unique.
+ *
+ * 1. Les séances du groupe-cours actif et les taux d'assiduité suivent tout de suite. Mesuré le 24 déc. 2026 : les
+ *    présences d'un jour devenu congé ne sont pas effacées, et le calcul retire ce jour du numérateur COMME du
+ *    dénominateur (il ne lit que les séances du calendrier). Mais deux des trois gestes (dates, semaines spéciales)
+ *    ne régénéraient pas les séances, et aucun ne recalculait les taux gardés (`indicesAssiduite`) : le profil et le
+ *    tableau de bord montraient le taux d'avant jusqu'au rechargement ou à la prochaine saisie de présences.
+ *    Sans trimestre actif, rien : `genererSeancesCompletes` écrirait une clé nue (#749 lot 3).
+ * 2. La liste « Ce que le nouveau calendrier change » (js/calendrier-changements.js) : elle dit, sans rien déplacer.
+ *
+ * @param {Object|null} calendrierAvant - rendu par `_calendrierAvantGeste`
+ */
+function _apresNouveauCalendrier(calendrierAvant) {
+    if (db.getSync('trimestreActif', null)) {
+        try {
+            if (typeof genererSeancesCompletes === 'function') genererSeancesCompletes();
+            if (typeof calculerEtSauvegarderIndicesAssiduite === 'function') calculerEtSauvegarderIndicesAssiduite();
+        } catch (e) {
+            console.warn('[Trimestre V2] Séances ou assiduité non recalculées après le nouveau calendrier :', e);
+        }
+    }
+    if (window.ChangementsCalendrier) window.ChangementsCalendrier.signaler(calendrierAvant);
 }
 
 /**
@@ -844,12 +890,11 @@ function supprimerEvenementV2(id) {
  * changement dans les journées sans cours (point unique, ex-dupliqué ×3).
  */
 function rafraichirApresChangementEvenementV2(messageSucces) {
+    const calendrierAvant = _calendrierAvantGeste();   // #378 : la journée est écrite, le calendrier pas encore refait
     if (typeof genererCalendrierComplet === 'function') {
         genererCalendrierComplet();
     }
-    if (typeof genererSeancesCompletes === 'function') {
-        genererSeancesCompletes();
-    }
+    _apresNouveauCalendrier(calendrierAvant);   // #378 : séances, taux d'assiduité, liste de ce qui change
     if (typeof afficherCalendrierScolaire === 'function') {
         afficherCalendrierScolaire();
     }
