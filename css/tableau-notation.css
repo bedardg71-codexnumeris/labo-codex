@@ -148,7 +148,7 @@
     background: var(--surface-carte);
     color: var(--texte-secondaire);
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 .tn-col-eleve,

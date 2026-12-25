@@ -420,7 +420,7 @@ body.vue-simple .codex-menu {
 }
 
 .vs-table thead th {
-    font-size: 0.82rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     color: var(--texte-secondaire);
 }

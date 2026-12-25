@@ -1398,7 +1398,7 @@ function traiterDonneesImportV2(contenu) {
         const nbEcartees = jugees.length - nbAImporter;
 
         let html = `
-            <table class="tableau-blanc" style="width: 100%; font-size: 0.85rem;">
+            <table class="tableau-blanc" style="width: 100%; font-size: var(--taille-controle);">
                 <thead>
                     <tr>
                         <th>DA</th><th>Groupe</th><th>Nom</th><th>Prénom</th><th>Programme</th><th>SA</th><th>À l'import</th>

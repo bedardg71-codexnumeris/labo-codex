@@ -35,7 +35,7 @@
 .ta-tableau .ta-critere th {
     background: var(--surface-conteneur);
     color: var(--texte-secondaire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 600;
 }
 
