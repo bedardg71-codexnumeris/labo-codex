@@ -738,6 +738,41 @@ git commit -m "fix(<scope>): rollback fichier.js vers <SHA>"
 git push origin main
 ```
 
+### 5.5 Arrêt d'urgence de la réserve hors ligne (1.292, 23 déc. 2026)
+
+Depuis la 1.292, un service worker (`sw.js`, écrit à la publication par
+`scripts/construire-publication.mjs` à partir de `scripts/sw-gabarit.js`) garde
+les fichiers de l'application et les sert **avant** le réseau. Un rollback
+ordinaire (§ 5.2, § 5.3) suffit quand le défaut est dans l'application : le
+`sw.js` de la version remise en ligne change, et les navigateurs installent sa
+réserve, puis montrent le bandeau « Recharger ».
+
+L'arrêt d'urgence sert quand c'est **la réserve elle-même** qui sert mal
+(application figée sur une vieille version, page blanche servie de la réserve).
+Il publie, à la place de `sw.js`, un remplaçant (`scripts/sw-arret-urgence.js`)
+qui vide toutes les réserves et se désinscrit. L'application repasse alors par
+le réseau, comme avant la 1.292. Aucune donnée n'est touchée.
+
+1. Netlify › Site configuration › Environment variables : ajouter
+   `LUCIOLE_SW` = `arret`.
+2. Deploys › Trigger deploy › Deploy site. Le journal du build doit dire
+   « ARRÊT D'URGENCE du service worker ».
+3. Vérifier : `https://app.luciole.education/sw.js` ne contient plus de liste
+   de fichiers, seulement la vingtaine de lignes de l'arrêt.
+4. Chez les gens, l'arrêt prend effet à la prochaine ouverture ou au prochain
+   retour en ligne de l'onglet (le navigateur redemande `sw.js`, jamais gardé
+   en cache). Un appareil resté hors ligne garde sa réserve jusque-là.
+5. Une fois la cause corrigée : retirer la variable `LUCIOLE_SW`, redéployer.
+
+⚠ **Ne jamais remettre en ligne un déploiement d'avant la 1.292 par le
+rollback Netlify (§ 5.2).** Il n'a pas de `sw.js` : le navigateur reçoit un 404,
+garde le service worker en place, et les gens restent sur la version de leur
+réserve sans que rien ne le dise. Pour revenir aussi loin, publier l'arrêt
+d'urgence d'abord.
+
+Essayé avant la mise en ligne par
+`tests/integration/reserve-hors-ligne-lot-a.spec.js` (essai 6), sous Chromium.
+
 ---
 
 ## 6. Récupération en cas de perte d'accès
