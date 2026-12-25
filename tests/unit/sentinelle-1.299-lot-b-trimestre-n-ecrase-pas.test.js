@@ -146,6 +146,15 @@ describe('1.299 B · 4 — réunir deux codex : le travail d\'avant tout trimest
         expect(analyse.conflits.filter((c) => c.cle === 'h2031_groupeEtudiants')).toEqual([]);
         expect(analyse.importees).not.toContain('h2031_groupeEtudiants');
     });
+    // Rejeu de l'audit sur 19bc436 : les élèves de l'autre codex, nés de la démo, portent un `id` EN PLUS du DA ; ceux
+    // d'ici (formulaire) n'en ont pas. Break-test : `_estListeADa` qui refuse une fiche à `id` → rouge.
+    it('les élèves, fiches à `id` dans l\'autre codex et sans `id` ici : réunis par DA quand même', () => {
+        const autre = Object.assign({}, AUTRE, { h2031_groupeEtudiants: [{ id: 'E2', da: '9000002', nom: 'Essai' }, { id: 'E3', da: '9000003', nom: 'Banc' }] });
+        const v = Codex._verserLeTravailSansTrimestre({ groupeEtudiants: [{ da: '9000001', nom: 'Fictif' }] }, autre);
+        expect(v.local.h2031_groupeEtudiants.map((e) => e.da)).toEqual(['9000002', '9000003', '9000001']);
+        const analyse = Codex._retirerLesRangeesDuTravailVerse(Codex._analyserFusion(v.local, autre), v);
+        expect(analyse.conflits.filter((c) => c.cle === 'h2031_groupeEtudiants')).toEqual([]);
+    });
     it('les élèves, avec un trimestre actif ici qui en a déjà : réunis par DA dans celui-là', () => {
         const ici = { trimestres: [{ id: 'a2030', nom: 'Automne 2030', actif: true }], groupeEtudiants: [{ da: '9000001' }],
             a2030_groupeEtudiants: [{ da: '9000004' }] };

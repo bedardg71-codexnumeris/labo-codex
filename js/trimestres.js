@@ -1666,19 +1666,19 @@
             db.setSync(nouvelleCle, valeur);
             return 'copie';
         }
-        if (_estListeAId(valeur) && _estListeAId(cible)) {
-            const dejaLa = new Set(cible.map(e => e.id));
-            const neufs = valeur.filter(e => !dejaLa.has(e.id));
+        // Les élèves : leur identité est le DA, que la fiche porte un `id` ou non (audit d'intégrité, 25 déc. 2026).
+        // Cette clé seulement : d'autres listes portent un DA sans qu'il soit leur identité (les présences).
+        if (nomCle === 'groupeEtudiants' && _estListeADa(valeur) && _estListeADa(cible)) {
+            const dejaLa = new Set(cible.map(_daDe));
+            const neufs = valeur.filter(e => !dejaLa.has(_daDe(e)));
             if (neufs.length === 0) return 'rien';
             // security-ok: réunion de deux listes DÉJÀ stockées (le résidu nu et la clé du trimestre), aucune donnée externe.
             db.setSync(nouvelleCle, cible.concat(neufs));
             return 'union';
         }
-        // Les élèves n'ont pas d'`id` : leur liste se réunit par DA (audit d'intégrité, 25 déc. 2026).
-        // Cette clé seulement : d'autres listes portent un DA sans qu'il soit leur identité (les présences).
-        if (nomCle === 'groupeEtudiants' && _estListeADa(valeur) && _estListeADa(cible)) {
-            const dejaLa = new Set(cible.map(_daDe));
-            const neufs = valeur.filter(e => !dejaLa.has(_daDe(e)));
+        if (_estListeAId(valeur) && _estListeAId(cible)) {
+            const dejaLa = new Set(cible.map(e => e.id));
+            const neufs = valeur.filter(e => !dejaLa.has(e.id));
             if (neufs.length === 0) return 'rien';
             // security-ok: réunion de deux listes DÉJÀ stockées (le résidu nu et la clé du trimestre), aucune donnée externe.
             db.setSync(nouvelleCle, cible.concat(neufs));

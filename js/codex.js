@@ -977,11 +977,12 @@ function _daDe(e) {
 }
 
 /**
- * Une liste d'élèves : non vide, chaque fiche porte un DA et aucune ne porte d'`id`. Les fiches du formulaire et de
- * l'import (trimestre-v2-etudiants.js) n'ont pas d'`id` : `_estListeAId` les refuse.
+ * Une liste d'élèves : non vide, chaque fiche porte un DA. Les fiches du formulaire et de l'import
+ * (trimestre-v2-etudiants.js) n'ont pas d'`id` ; celles nées de la démo en portent un EN PLUS du DA. Le DA est leur
+ * identité dans les deux cas (rejeu de l'audit, 25 déc. 2026 : une liste sans `id` ici, avec `id` dans l'autre codex).
  */
 function _estListeADa(v) {
-    return Array.isArray(v) && v.length > 0 && v.every(function(e) { return _daDe(e) !== '' && !_aUnId(e); });
+    return Array.isArray(v) && v.length > 0 && v.every(function(e) { return _daDe(e) !== ''; });
 }
 
 /** Deux listes d'élèves : ceux de `nue` dont le DA n'est pas dans `cible` y sont ajoutés (la cible gagne). */
@@ -996,8 +997,8 @@ var CLE_DES_ELEVES = 'groupeEtudiants';
 
 /** Réunit `nue` à `cible` élément par élément quand les deux listes s'y prêtent (à `id`, ou d'élèves) ; sinon undefined. */
 function _unirLeTravail(nomCle, cible, nue) {
-    if (_estListeAId(cible) && _estListeAId(nue)) return _unirParId(cible, nue);
     if (nomCle === CLE_DES_ELEVES && _estListeADa(cible) && _estListeADa(nue)) return _unirParDa(cible, nue);
+    if (_estListeAId(cible) && _estListeAId(nue)) return _unirParId(cible, nue);
     return undefined;
 }
 

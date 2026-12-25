@@ -133,7 +133,8 @@ test.describe('1.299, lot B — le travail fait avant tout trimestre', () => {
         test.setTimeout(180000);
         // Un chemin sans accent : le dossier de sortie reprend le titre de l'essai, et Chromium rend alors un fichier nul.
         const fichier = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lot-b-eleves-')), 'codex-de-l-autre-appareil.zip');
-        const eleves = [1, 2, 3].map((n) => ({ da: '900000' + n, nom: 'Essai', prenom: 'Élève ' + n, groupe: '00001' }));
+        // Deux fiches sans `id` (formulaire) et une avec (née de la démo) : le DA reste l'identité.
+        const eleves = [1, 2, 3].map((n) => Object.assign({ da: '900000' + n, nom: 'Essai', prenom: 'Élève ' + n, groupe: '00001' }, n === 3 ? { id: 'ELEVE_3' } : {}));
         await fabriquerLAutreCodex(browser, fichier, { [T + '_groupeEtudiants']: eleves });
         await demarrer(page);
         expect(await page.evaluate(() => cle('groupeEtudiants')), 'témoin : sans trimestre, la clé est nue').toBe('groupeEtudiants');
