@@ -67,7 +67,7 @@ const ANNONCES = {
     'js/productions-liste.js': 1,   // #1080 (3.17, 23 déc. 2026) : −1, `dupliquerProduction` passe par le témoin (`modifierEtAnnoncer`)
     'js/productions.js': 4,
     'js/profil-etudiant-rapport.js': 1,
-    'js/registre-longitudinal.js': 4,
+    'js/registre-longitudinal.js': 6,   // ↻ lot A de la borne (25 déc. 2026) : + fixerRegle, fixerRegleEleve
     'js/rencontres.js': 2,   // 1.290, lot B : « Remettre ce service » (la fiche d'un service supprimé) annonce aussi
     'js/repertoires-bibliotheque.js': 1,
     'js/saisie-presences.js': 1,

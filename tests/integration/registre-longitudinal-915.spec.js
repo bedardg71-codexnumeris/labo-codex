@@ -492,3 +492,54 @@ test.describe('#915 lot 2 — Suivi longitudinal, 768 px, trimestre actif archiv
         expect(erreurs).toEqual([]);
     });
 });
+
+// LOT A DE LA BORNE (25 déc. 2026) — la règle d'un cours d'origine, sur le vrai écran, trimestre actif clos.
+// Décisions de Grégoire (24 et 25 déc.) : cours visés et durée d'attente dits une fois par cours d'origine ; un suivi
+// devient « à fermer » quand toutes les notes sont là ou que le délai est passé ; ce lot ne ferme ni ne détruit rien.
+test.describe('Suivi longitudinal borné, lot A — 768 px, trimestre actif clos', () => {
+    test('R6 · la règle se saisit sous la garde du mode archive, l\'état de l\'élève suit, les trimestres ne bougent pas', async ({ page }) => {
+        const erreurs = await monter(page);
+        await ouvrirLeSousOnglet(page);
+        await chercher(page, 'gag');
+        await page.waitForFunction(() => !!document.querySelector('.rl-resultat-bouton'));
+        await cliquer(page, '.rl-resultat-bouton');
+        await cliquer(page, '#rl-inscrire');
+        await page.waitForFunction(() => !!document.querySelector('.rl-zone-regles .rl-regle'));
+        const avant = await stockDesTrimestres(page);
+
+        // Le stock : aucune règle, l'écran le dit et ne ferme rien.
+        expect(await page.evaluate(() => document.querySelector('.rl-eleve .rl-etat').textContent)).toBe(await page.evaluate(() => window.MOTS_REGISTRE_LONGITUDINAL.etatSansRegle));
+        expect(await page.evaluate(() => document.querySelector('.rl-zone-regles').textContent)).toContain('601-101-MQ');
+
+        // Les champs de la règle restent ouverts sous la garde CSS, et les cibles font 44 px.
+        const mesures = await page.evaluate(() => Array.from(document.querySelectorAll('.rl-zone-regles .rl-regle .rl-champ, .rl-zone-regles .rl-regle .rl-cible')).map((el) => {
+            const cs = getComputedStyle(el);
+            return { pointer: cs.pointerEvents, disabled: !!el.disabled, hauteur: Math.round(el.getBoundingClientRect().height) };
+        }));
+        expect(mesures).toHaveLength(3);
+        mesures.forEach((m) => { expect(m.pointer).not.toBe('none'); expect(m.disabled).toBe(false); expect(m.hauteur).toBeGreaterThanOrEqual(44); });
+
+        // Un refus d'abord (aucun cours), puis la règle.
+        await page.evaluate(() => { const f = document.querySelector('.rl-zone-regles .rl-regle'); f.elements.trimestresDAttente.value = '4'; f.querySelector('button').click(); });
+        await page.waitForFunction(() => (document.querySelector('.rl-zone-regles .rl-refus') || {}).textContent === window.MOTS_REGISTRE_LONGITUDINAL.refusCoursVises);
+        expect(await page.evaluate(() => (window.db.getSync('registreLongitudinal', {}).regles || {})['601-101-MQ'])).toBeUndefined();
+        await page.evaluate(() => { const f = document.querySelector('.rl-zone-regles .rl-regle'); f.elements.coursVises.value = '601-102-MQ, 601-103-MQ'; f.elements.trimestresDAttente.value = '4'; f.querySelector('button').click(); });
+        await page.waitForFunction(() => /^En attente de 601-102-MQ, 601-103-MQ, jusqu'au \d{4}-\d{2}-\d{2}\.$/.test((document.querySelector('.rl-eleve .rl-etat') || {}).textContent || ''));
+        expect(await page.evaluate(() => window.db.getSync('registreLongitudinal', {}).regles)).toEqual({ '601-101-MQ': { coursVises: ['601-102-MQ', '601-103-MQ'], trimestresDAttente: 4 } });
+
+        // Les deux notes saisies : le suivi est dit complet, et l'élève est toujours au registre.
+        for (const [cours, note] of [['601-102-MQ', '70'], ['601-103-MQ', '66']]) {
+            await page.evaluate(({ cours, note }) => { const f = document.querySelector('#rl-zone-saisie form'); f.elements.cours.value = cours; f.elements.trimestre.value = 'H2027'; f.elements.note.value = note; f.querySelector('button').click(); }, { cours, note });
+            await page.waitForFunction((cours) => (document.querySelector('.rl-resultats-ulterieurs') || { textContent: '' }).textContent.includes(cours), cours);
+        }
+        const mots = await page.evaluate(() => ({ complet: window.MOTS_REGISTRE_LONGITUDINAL.etatComplet, aFermer: window.MOTS_REGISTRE_LONGITUDINAL.etatAFermer }));
+        expect(await page.evaluate(() => document.querySelector('.rl-eleve .rl-etat').textContent)).toBe(mots.complet + ' ' + mots.aFermer);
+        expect(await page.evaluate((da) => !!window.db.getSync('registreLongitudinal', {}).eleves[da], DA1)).toBe(true);
+
+        // Rien ne déborde à 768 px, et les trimestres sont identiques octet pour octet.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        expect(await stockDesTrimestres(page)).toEqual(avant);
+        expect(erreurs).toEqual([]);
+        await page.locator('#registre-longitudinal-conteneur').screenshot({ path: path.join(racineProjet, 'tests', 'test-results', 'suivi-borne-lot-a.png') });
+    });
+});
