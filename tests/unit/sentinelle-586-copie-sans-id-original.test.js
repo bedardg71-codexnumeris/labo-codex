@@ -31,9 +31,11 @@ describe('#586 · A — chaque copie qui retire `auteurOriginal` retire aussi `i
         });
     });
 
-    it('A.a les huit sites recensés le 11 oct. sont tous trouvés', () => {
+    // ↻ #479 (1.296) : neuf. La copie d'une échelle d'un autre trimestre (`forgerCopieEchelleDepuisTrimestre`,
+    // echelles.js) retire les deux champs, comme les huit autres.
+    it('A.a les huit sites recensés le 11 oct., et celui de #479, sont tous trouvés', () => {
         expect(sites.map((s) => s.f).sort()).toEqual([
-            'bibliotheque-ui.js', 'bibliotheque-ui.js', 'cartouches.js', 'echelles.js',
+            'bibliotheque-ui.js', 'bibliotheque-ui.js', 'cartouches.js', 'echelles.js', 'echelles.js',
             'grilles.js', 'pratiques-gestion.js', 'pratiques-gestion.js', 'productions-liste.js'
         ]);
     });

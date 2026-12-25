@@ -44,6 +44,9 @@ const PORTES = [
     { g: 'P18-19 (cartouches à déplacer)', f: 'js/grilles.js', sig: 'async function supprimerGrilleAvecPorteDeSortie(', cle: "'grille'", question: 'if (!confirm(message)) {', efface: 'await deplacerCartouchesVersAutreGrille(grilleId' },
     { g: 'P18-19', f: 'js/grilles.js', sig: 'async function supprimerGrilleAvecPorteDeSortie(', cle: "'grille'", question: 'if (!confirm(`Supprimer la grille « ${nomGrille} » ?${phraseBibliotheque}`))', efface: 'const supprimee = await _retirerGrilleDeLaListe(grilleId, options);\n    if (supprimee) {\n        if (typeof options.apres === \'function\') await options.apres();\n        notifications.succes(`Grille « ${nomGrille} » supprimée`);' },
     { g: 'P20', f: 'js/grilles.js', sig: 'async function supprimerGrilleDeBibliothequePartagee(', cle: "'grilleBibliotheque'", question: 'if (!confirm(`Supprimer définitivement «', efface: 'await retirerGrilleDeLaBibliotheque(id)' },
+    // #291 (1.296, lot A) : « Réunir » n'efface rien, mais déplace des évaluations et des productions d'une grille sur
+    // l'autre : le codex est proposé avant, puis tout est relu après les fenêtres (`_planProuve`).
+    { g: 'P20b (réunir)', f: 'js/grilles.js', sig: 'async function reunirGrilles(', cle: "'reunirGrilles'", question: 'const accord = await uiDialogues.confirmerAction({', efface: 'await _ecrireLaReunion(plan, donnees' },
     { g: 'P22', f: 'js/grilles.js', sig: 'async function supprimerCollectionProjection(', cle: "'collection'", question: 'if (!confirm(`Supprimer la collection', efface: 'collectionsProjection.supprimer(id)' },
     // #1155 (25 oct. 2026) — RÉANCRÉS : la question porte la phrase « Son exemplaire de ta bibliothèque
     // reste. » (`+ phraseBibliotheque`), et la suppression d'une cartouche ne retire plus l'exemplaire de
@@ -119,7 +122,8 @@ const RELECTURES = [
     { g: 'P8', relit: "evaluations = db.getSync(cle('evaluationsSauvegardees'), []);" },
     { g: 'P37b', relit: 'index = window.planificationDonnees.getIndex();' },
     // Lot 2a-2 : la séance affichée a changé pendant l'attente → rien n'est réinitialisé.
-    { g: 'P5', relit: "document.getElementById('date-cours').value !== dateStr" }
+    { g: 'P5', relit: "document.getElementById('date-cours').value !== dateStr" },
+    { g: 'P20b (réunir)', relit: 'donnees = await _lireTrimestrePourReunion();' }
 ];
 
 /** Le corps d'une fonction : de sa signature à l'accolade fermante posée à la même indentation. */

@@ -520,8 +520,10 @@ describe('barème 1 · I — aucun calcul ne lit le barème', () => {
         // des affichages ; seuls les points entrent dans le champ, puis dans la note, comme avant. `evaluation-calcul.js`
         // n'y est toujours pas (I.c, et la sentinelle du lot 3 : `bareme-3-evaluer.test.js`).
         // ↻ Lot « points i » (2 déc. 2026) : la fiche « i » `grille-bareme` est partie : le catalogue des fiches ne nomme plus le barème.
+        // #291 (1.296, lot A) : la fenêtre « Comparer » NOMME le champ (`comparer-exemplaires.js`, le libellé « Barème »
+        // d'une ligne comparée) : un affichage, aucun calcul.
         expect(lecteurs.sort()).toEqual(['accompagnement-contenu-hover.js', 'accompagnement-contenu-terme.js',
-            'bareme.js', 'evaluation-chargement.js', 'evaluation-retroaction.js', 'evaluation.js', 'export-pdf.js', 'grilles.js',
+            'bareme.js', 'comparer-exemplaires.js', 'evaluation-chargement.js', 'evaluation-retroaction.js', 'evaluation.js', 'export-pdf.js', 'grilles.js',
             'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-schemas.js', 'partage-validation.js',
             'synthese-retroaction-data.js']);
     });
@@ -541,7 +543,9 @@ describe('barème 1 · I — aucun calcul ne lit le barème', () => {
         // bibliothèque l'échelle de la grille d'une production gardée en démo ; il ne calcule ni note ni bilan.
         // ↻ 10 déc. 2026 (#1163) : `cartouches-bibliotheque.js` lit `descripteurs.echelleId` pour EMPORTER dans la
         // bibliothèque, puis DÉPOSER à l'arrivée, l'échelle de la grille d'une cartouche gardée ; il ne calcule ni note ni bilan.
-        expect(lecteurs.sort()).toEqual(['bareme.js', 'cartouches-bibliotheque.js', 'export-pdf.js', 'grilles.js', 'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-format.js', 'productions-bibliotheque-ui.js']);
+        // ↻ 24 déc. 2026 (#1091, 1.296 lot C) : `partage-export.js` COMPTE les textes de `descripteurs.parNiveau` pour dire,
+        // avant la fenêtre de partage, qu'un critère en porte plus que le fichier n'en transporte ; il ne calcule ni note ni bilan.
+        expect(lecteurs.sort()).toEqual(['bareme.js', 'cartouches-bibliotheque.js', 'export-pdf.js', 'grilles.js', 'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-export.js', 'partage-format.js', 'productions-bibliotheque-ui.js']);
     });
 
     it('I.c mêmes points, même note : la portée d’une évaluation enregistrée, avec et sans barème', () => {

@@ -32076,6 +32076,105 @@ body.mode-clair {
     margin: 20px 0 6px 0;
 }
 
+/* #291 (1.296 lot A) — la fenêtre « Comparer » de deux exemplaires du même nom (bibliotheque-ui.js, comparerDoublons).
+   Le tableau défile dans la fenêtre, jamais la page. Une différence se lit par un mot (« Différent ») et un trait à
+   gauche, pas par la seule couleur. Le menu et les boutons ont 44 px au doigt. */
+/* Ouverte DEPUIS une bibliothèque (z-index 10000) : au-dessus d'elle, sous une confirmation (10005). */
+#overlay-comparer-doublons {
+    z-index: 10002;
+}
+
+.modal-contenu.comparer-modal {
+    max-width: 980px;
+    width: calc(100% - 32px);
+    margin: 40px auto;
+    max-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.comparer-modal .modal-section {
+    overflow-y: auto;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.comparer-choix {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 0 0 12px 0;
+}
+
+.comparer-menu {
+    min-height: 44px;
+    max-width: 100%;
+}
+
+.comparer-verdict {
+    margin: 0 0 12px 0;
+    padding: 10px 12px;
+    border-left: 4px solid var(--bleu-clair);
+    border-radius: var(--radius-moyen);
+    font-weight: 600;
+}
+
+.comparer-verdict--differentes {
+    border-left-color: var(--alerte-bordure-attention);
+    background: var(--alerte-fond-attention);
+    color: var(--alerte-texte-attention);
+}
+
+.comparer-defile {
+    overflow-x: auto;
+    margin: 0 0 12px 0;
+}
+
+.comparer-tableau {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.comparer-tableau th[scope="row"] {
+    width: 24%;
+    text-align: left;
+    font-weight: 600;
+}
+
+.comparer-tableau td {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    vertical-align: top;
+}
+
+.comparer-tableau .comparer-marque,
+.comparer-tableau thead th:last-child {
+    width: 96px;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.comparer-ligne--differente th[scope="row"] {
+    border-left: 4px solid var(--alerte-bordure-attention);
+}
+
+.comparer-vide {
+    color: var(--gris-moyen);
+    font-style: italic;
+}
+
+.comparer-pareil > summary {
+    padding: 12px 0;
+    cursor: pointer;
+    color: var(--gris-moyen);
+}
+
+.comparer-modal .modal-actions .btn {
+    min-height: 44px;
+}
+
 /* 28 nov. 2026 — la fenêtre de saisie (`uiDialogues.demanderSaisie`) : le refus sous le champ, et les notes
    qui disent ce que le geste emporte (Renommer une pratique depuis la bibliothèque). */
 .ui-dialogue-refus {
@@ -32408,7 +32507,14 @@ body.mode-clair {
 #listeCriteres .go-type { color: var(--texte-secondaire); font-size: 0.78rem; white-space: nowrap; }
 #listeCriteres .grille-attendu { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--bordure-claire); display: flex; flex-direction: column; gap: 8px; }
 #listeCriteres .grille-attendu-titre { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--texte-secondaire); }
-#listeCriteres .grille-attendu-niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+#listeCriteres .grille-attendu-niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+/* #1294 (1.296, lot D) : les cases de niveau s'arrêtent où s'arrêtent les champs du critère. Mesuré à 820, 1 024,
+   1 180 et 1 440 px : la rangée dépassait la colonne des champs de 140 px, la place que `.critere-rangee` laisse aux
+   chevrons et à la corbeille (son `padding-right`), et finissait à 16 px du bord de la carte. Même retrait ici, pour
+   la rangée des cases, la case de la question de vérification et les textes gardés d'une autre échelle. Le minimum
+   d'une case passe de 180 à 160 px : à 1 180 px, les cinq niveaux de l'échelle de départ restent côte à côte.
+   Le filet, le titre, les sous-critères et le barème gardent leur largeur. */
+#listeCriteres .grille-attendu > .grille-attendu-niveaux, #listeCriteres .grille-attendu > .grille-attendu-niveau, #listeCriteres .grille-attendu > .grille-attendu-hors { margin-right: 140px; }
 /* ↻ 19 nov. 2026 (décision de Cowork) : plus de cadre, un filet à gauche — la case vit dans la carte du critère,
    et un cadre y faisait une carte dans une carte (pages-sans-emboitement). */
 #listeCriteres .grille-attendu-niveau { padding: 4px 0 4px 10px; border-left: 2px solid var(--bordure-claire); min-width: 0; }

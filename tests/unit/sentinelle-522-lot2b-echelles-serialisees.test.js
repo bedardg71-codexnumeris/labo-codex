@@ -318,7 +318,10 @@ describe('#522 lot 2b · C — la course ne peut pas se rouvrir en silence', () 
         // #467 (9 oct. 2026) : 19 → 18. `importerDansEchelleActive` est partie :
         // aucun déclencheur (inventaire du lot F, 29 sept. : « code mort »), et un
         // import JSON brut de moins. Aucune écriture directe de plus.
-        expect(parLaFile, 'lot 2b, lot 4, les conversions antérieures, le semis IDME, et le cœur #648, moins ajouterEchellesABibliotheque (#469, 12 oct.)').toBe(17);
+        // #479 (1.296, 23 déc. 2026) : 17 → 18. `copierEchelleDepuisTrimestre` écrit la copie d'une échelle d'un
+        // autre trimestre dans le trimestre actif, par la file et par le témoin (`modifierEtAnnoncer`). L'ancien
+        // geste écrivait dans la bibliothèque (`bibliothequeEchelles`) et ne comptait pas ici.
+        expect(parLaFile, 'lot 2b, lot 4, les conversions antérieures, le semis IDME, le cœur #648, moins ajouterEchellesABibliotheque (#469, 12 oct.), plus la copie d\'un autre trimestre (#479)').toBe(18);
     });
 
     it('C.d les trois fenêtres d\'attente humaine lisent hors file et écrivent DANS la file', () => {

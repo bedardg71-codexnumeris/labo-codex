@@ -11576,8 +11576,8 @@
                     <!-- Carte: Partager tes ressources pédagogiques (#1152, lot 2d, 28 oct. 2026 : ce qui rassure (fichier signé, licence, rien
                          de confidentiel ; partage-export.js, partage-format.js:46-47) ; le mode d'emploi renvoie à `collaboration` ;
                          le repli par trimestre là où il est : au pied de « Dans ce trimestre » pour les grilles, cartouches et pratiques
-                         (grilles.js:2444, cartouches.js, pratiques-gestion.js), de « Dans ta bibliothèque » pour les échelles
-                         et les productions, où la copie arrive (echelles.js, productions-bibliotheque-ui.js). Le nom de fichier
+                         (grilles.js:2444, cartouches.js, pratiques-gestion.js), et pour les échelles depuis #479 (1.296, echelles.js) ;
+                         de « Dans ta bibliothèque » pour les productions, où la copie arrive (productions-bibliotheque-ui.js). Le nom de fichier
                          figé, l'échéance d'une production (retirée du paquet) et les « communs éducatifs » partent. Remesure du 27 oct. ;
                          audit du 24 oct., verdict final de `partage` ; consigne du lot 2d, §2, entrée 8). -->
                     <div class="carte accordeon" id="accordeon-aide-partage">
@@ -11589,7 +11589,7 @@
                         <div class="accordeon-contenu">
                             <p>Cinq ressources se partagent entre collègues&nbsp;: grilles, échelles, cartouches, productions et pratiques de notation. Le fichier, un <code>.luciole</code>, est signé de ta clé et publié sous licence CC BY-NC-SA 4.0&nbsp;; il ne contient aucune donnée confidentielle (ni noms d'étudiant·es, ni notes, ni présences). Le mode d'emploi est dans «&nbsp;Collaboration entre collègues&nbsp;».</p>
 
-                            <p>Ton propre matériel d'un autre trimestre se reprend par le repli «&nbsp;Importer depuis un autre trimestre&nbsp;», qui en fait une copie&nbsp;: au pied de «&nbsp;Dans ce trimestre&nbsp;» pour les grilles, les cartouches et les pratiques&nbsp;; au pied de «&nbsp;Dans ta bibliothèque&nbsp;» pour les échelles et les productions, où la copie arrive.</p>
+                            <p>Ton propre matériel d'un autre trimestre se reprend par le repli «&nbsp;Importer depuis un autre trimestre&nbsp;», qui en fait une copie&nbsp;: au pied de «&nbsp;Dans ce trimestre&nbsp;» pour les grilles, les échelles, les cartouches et les pratiques&nbsp;; au pied de «&nbsp;Dans ta bibliothèque&nbsp;» pour les productions, où la copie arrive.</p>
                         </div>
                     </div>
 
@@ -11926,6 +11926,7 @@
 
     <script src="js/gabarits-utils.js?v=20261222f" type="text/luciole"></script> <!-- #1363 (22 déc.) : les gabarits attendent la base (db-ready) · #1154 (25 oct.) : genererBadgeComposition parti avec la bibliothèque des grilles en deux colonnes · Beta 95 : Module utilitaire gabarits + filtres pratique -->
     <script src="js/identite-item.js?v=20261222c" type="text/luciole"></script> <!-- #291/#476 : source unique de l'identite d'un item de bibliotheque (analyserDoublons) — remplace les 5 detecteurs copies-colles -->
+    <script src="js/comparer-exemplaires.js?v=20261223a" type="text/luciole"></script> <!-- #291 (1.296 lot A) : comparer deux exemplaires du même nom, réunir deux grilles identiques ; fonctions pures (contenu, règle « identique », plan de réunion avec refus). Lu à l'appel par bibliotheque-ui.js (comparerDoublons) et grilles.js (reunirGrilles) -->
     <script src="js/bibliotheque-ui.js?v=20261224b" type="text/luciole"></script> <!-- #1298 (19 nov.) : la copie ne partage plus ses sous-objets avec la source · #1159, retouche (25 oct.) : formaterMetadonnees, formaterAttribution et la branche onclick de _btnAttrs retirés · #1159 (25 oct.) : creerFenetreListe, la fenêtre à une seule liste ; creerModal, renderCarteSelection et renderCarteDisponible retirés · #1158 (25 oct.) : le ⋮ d’un intertitre de groupe (menusGroupe), l’image d’un aperçu (sourceImageApercu) · #1157 (25 oct.) : une rangée sans aperçu, la ligne d’import sans « Tout importer » et avec « Même cours », renderRangeesImport · #1156 (25 oct.) : la ligne d’import à deux menus (productions) ; la zone « Mes dossiers » et la ligne-select des dossiers retirées · #1155 (25 oct.) : la relation unique lieeAExemplaire, les intertitres de groupe et « Filtrer par grille » · #1154 (25 oct.) : creerFenetreDeuxColonnes, la fenêtre en deux colonnes · Beta 99.40 b0510-1500 : Phase C #267 (menu ⋮ kebab + refactor renderCarte) · #522 lot 4 : le contrat du helper passe de lireListe/ecrireListe à modifierListe(mutateur), sérialisé par db.modifier -->
     <script src="js/menu-selection.js?v=20261025a" type="text/luciole"></script> <!-- #1147 (24 oct.) : la sélection des bibliothèques de la Conception, en menu déroulant au-dessus de la fiche ; un composant pour les cinq écrans -->
     <script src="js/repertoires-bibliotheque.js?v=20261006a" type="text/luciole"></script> <!-- #320 L0 : répertoires de classement (couche par-dessus les biblios) -->

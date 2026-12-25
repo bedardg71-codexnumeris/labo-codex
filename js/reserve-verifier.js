@@ -737,6 +737,8 @@ window.ReserveVerifier = {
     MOTS: MOTS,
     lireRepertoireZip: lireRepertoireZip,
     lireTexteDeLEntree: _texteDeLEntree,
+    // #992 : l'ouverture d'un codex lit ses productions par les mêmes tranches, une à la fois.
+    blobDeLEntree: _blobDeLEntree,
     sourceFichier: sourceFichier,
     sourceDossier: sourceDossier,
     verifierArchive: verifierArchive,

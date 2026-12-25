@@ -281,6 +281,7 @@ async function afficherBibliothequeProductions() {
         ],
         champsFichier: [{ id: 'fichier-import-productions-modal', accept: '.json', onChange: 'importerProductions' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {
+            famille: 'productions',
             itemsSelection: data.productionsDansSelection,
             mots: { selection: 'Dans ce trimestre', bibliotheque: 'Dans ta bibliothèque', retirer: 'Retirer de ce trimestre (données conservées)' },
             actions: {

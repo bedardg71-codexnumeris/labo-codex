@@ -59,6 +59,12 @@
     // Clés racine d'un package. Toute clé hors liste = rejet (niveau 1).
     partageSchemas.CLES_RACINE = ['format', 'manifest', 'entites', 'references', 'medias'];
 
+    // #840 (1.296, lot C) — les natures de contexte qu'un manifeste peut porter (`manifest.natureContexte`).
+    // Des CODES : 'cours' et 'service' sont les valeurs de `cours.nature` en base, 'centre-aide' celle de
+    // `cours.typeService`. Les mots (« Enseignement », « Orthopédagogie », « Centre d'aide ») vivent dans
+    // js/mots-nature.js, et nulle part ailleurs.
+    partageSchemas.NATURES_CONTEXTE = ['cours', 'service', 'centre-aide'];
+
     // Types d'entités partageables (singulier = item_principal.type / references)
     // et clés correspondantes du dictionnaire `entites` (pluriel).
     partageSchemas.TYPES_ENTITES = ['grille', 'echelle', 'cartouche', 'production', 'pratique'];
@@ -187,6 +193,14 @@
             // absent d'un paquet sans cartouche, d'un ré-export de « Partagés », et de
             // tout fichier émis avant ce lot. Format `v1` prolongé (décision du 25 sept.).
             trimestreCartouches: { type: 'chaine', max: 200 },
+            // #840 (1.296, lot C) — LA NATURE du contexte d'où part le fichier : enseignement, orthopédagogie
+            // (services adaptés) ou centre d'aide. Un CODE de la liste fermée `NATURES_CONTEXTE`, jamais un mot :
+            // le mot affiché vient de `js/mots-nature.js` chez qui reçoit (`partageFormat.motNatureContexte`).
+            // Posé par `construirePackage` d'après le contexte actif ; un ré-export de « Partagés » reprend la
+            // nature d'ORIGINE, mémorisée au registre d'import. Absent d'un fichier émis avant ce lot, ou parti
+            // sans cours actif : rien ne s'affiche alors. ⚠ Le manifeste est FERMÉ : une Luciole d'avant ce lot
+            // refuse un fichier qui porte ce champ (« recharge la page »).
+            natureContexte: { type: 'chaine', valeurs: partageSchemas.NATURES_CONTEXTE },
             // Bloc signature (D2) — présent dès la v1 pour éviter un format v2
             // au lot F (zéro-dette appliqué au format). null accepté tant que
             // la signature n'est pas câblée.
