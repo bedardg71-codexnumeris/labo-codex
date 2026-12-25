@@ -1291,7 +1291,8 @@
             return window.AccueilOrtho.construire(service, range, { esc, decalage: _semaine, nom: (d) => nomDuDossier(d, range.dossiers.indexOf(d) + 1),
                 centreAide: _estCentreAide(), trimestreId: _trimestreCale(), texte: T,
                 agenda: _agenda, decalageMois: _mois, jour: _jour, rencontres: _rencontresDuMois(range),
-                calendrier: window.AccueilAujourdhui && window.AccueilAujourdhui.contexteCalendrier ? window.AccueilAujourdhui.contexteCalendrier('service') : null });
+                calendrier: window.AccueilAujourdhui && window.AccueilAujourdhui.contexteCalendrier ? window.AccueilAujourdhui.contexteCalendrier('service') : null,
+                salutation: window.AccueilAujourdhui && window.AccueilAujourdhui._salutation ? window.AccueilAujourdhui._salutation(new Date()) : '' });
         }
         const ecrans = { dossier: () => _ecranDossierHTML(service, range), processus: () => _ecranProcessusHTML(range), echelle: () => _ecranEchelleHTML(range), codes: () => _ecranCodesHTML(range),
             interventions: () => _ecranInterventionsHTML(range), cours: () => _ecranCoursHTML(range),
