@@ -2,7 +2,10 @@
  * #333, LOT 3 (lot B de la 1.293, 23 déc. 2026) — LE BILAN D'UNE PAGE REMIS À L'ÉLÈVE.
  *
  * Décidé le 15 oct. 2026 : une page, nominative ; le nom de la pratique (sans sa description), la note, la phrase de
- * construction ; ni détail par production, ni indices A, C ou P.
+ * construction ; ni indices A, C ou P.
+ * ↻ 25 déc. 2026 (Grégoire, 14 h 33, « Oui pour la note de chaque production ») : le calcul vient sous la phrase, avec
+ * la note de chaque production COMPTÉE ; « sans détail par production » (15 oct.) est remplacé. Les productions
+ * écartées de la sélection restent absentes. Le tableau a son banc : bilan-calcul-de-la-note-333-2026-12-25.test.js.
  *
  * L'ESSAI OBLIGATOIRE DE LA CONSIGNE : LE PDF ET LE CSV NE SE CONTREDISENT PAS. Sur les modules RÉELS du calcul (le
  * bac du banc #738 : cumulative, hybride, spécifications), la note et le statut du bilan sont ceux de la ligne de la
@@ -20,7 +23,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { tranche } from './_helpers/tranche.js';
-import { DA, banc, marquer, PRODUCTIONS_SOM, COPIES_SOM, pratiqueSOM, PRODUCTIONS_SPE, COPIES_SPE, PRATIQUE_SPE,
+import { monter, fauxExportPDF, texteDuPDF as texteDuPDFLu } from './_helpers/bac-bilan-333.js';
+import { DA, marquer, PRODUCTIONS_SOM, COPIES_SOM, pratiqueSOM, PRODUCTIONS_SPE, COPIES_SPE, PRATIQUE_SPE,
     productionsSTD, COPIES_STD, pratiqueSTD, CATEGORIES } from './_helpers/banc-non-recu-evaluee-738.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -30,20 +34,6 @@ const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
 const ALICE = { da: DA.ALICE, nom: 'Assidue', prenom: 'Alice', groupe: '01' };
 const BOREAL = { da: DA.BOREAL, nom: 'Boréal', prenom: 'Bruno', groupe: '01' };
 const NOTE = 8, STATUT = 9, FIXEE = 11;
-
-/** Le module de l'export chargé dans le bac du calcul réel ; rend `{ B, X, ctx(plus) }`. */
-function monter({ pratique, productions, evaluations }) {
-    const b = banc({ pratique, productions, evaluations });
-    const pourcent = new Function('window', lire('js/note-pourcentage.js') + '\nreturn window;')({});
-    Object.assign(b.win, { formaterPourcentage: pourcent.formaterPourcentage, arrondirNoteAuDixieme: pourcent.arrondirNoteAuDixieme });
-    new Function('window', 'db', 'cle', 'simulerIndices', 'formaterPourcentage', 'arrondirNoteAuDixieme', 'echapperHtml',
-        lire('js/export-resultats-finaux.js'))(b.win, { getSync: () => ({}) }, (k) => k, b.win.simulerIndices,
-        pourcent.formaterPourcentage, pourcent.arrondirNoteAuDixieme, (t) => String(t));
-    const ctx = (plus) => Object.assign({ cours: 'Écriture et littérature', trimestre: 'Automne 2026', pratiqueId: pratique.id,
-        pratiqueNom: pratique.nom, notesFinales: !!(pratique.configuration && pratique.configuration.notesFinales),
-        cumulative: b.win.familleDeduiteParId(pratique.id).type === 'sommative' }, plus || {});
-    return { b, B: b.win.BilanFinDeTrimestre, X: b.win._exportResultats, ctx, simuler: b.win.simulerIndices };
-}
 
 const JEUX = {
     cumulative: () => ({ pratique: pratiqueSOM(null), productions: PRODUCTIONS_SOM, evaluations: COPIES_SOM }),
@@ -173,21 +163,7 @@ describe('#333 · la phrase de construction suit ce que le calcul a fait', () =>
 });
 
 describe('#333 · ce que la page contient, et ce qu\'elle ne contient pas', () => {
-    const { jsPDF } = require(path.join(RACINE, 'libs/jspdf.umd.min.js'));
-    /** Un faux `ExportPDF` réduit à ce que le bilan lit : mêmes marges et couleurs que l'outil, sans le logo. */
-    const fauxExportPDF = () => ({
-        config: { marges: { haut: 20, bas: 20, gauche: 20, droite: 20 }, couleurs: { titreSection: [3, 46, 92], textePrincipal: [30, 30, 30], texteSecondaire: [90, 90, 90], bordure: [200, 200, 200] } },
-        creerDocument: () => new jsPDF({ unit: 'mm', format: 'letter', compress: false }),
-        ajouterEntete: (doc, titre) => { doc.setFontSize(16); doc.text(titre, 20, 28); return 40; },
-        finaliser: (doc, o) => { doc.setFontSize(8); doc.text(o.enseignant, 20, 270); },
-        nomEnseignant: () => 'Enseignante Fictive'
-    });
-    const texteDuPDF = (doc) => {
-        const brut = doc.output();
-        const morceaux = [];
-        brut.replace(/\(((?:\\.|[^\\)])*)\)\s*Tj/g, (_, t) => { morceaux.push(t.replace(/\\([()\\])/g, '$1')); return ''; });
-        return morceaux.join(' ');
-    };
+    const texteDuPDF = texteDuPDFLu;
     const pdfDe = (m, eleve, ctx) => {
         m.b.win.ExportPDF = fauxExportPDF();
         return m.B.versPDF(m.B.construire(eleve, ctx || m.ctx({ groupe: '01' }), m.simuler));
@@ -208,16 +184,18 @@ describe('#333 · ce que la page contient, et ce qu\'elle ne contient pas', () =
         }
     });
 
-    it('ni détail par production, ni indice A, C ou P, ni description de la pratique', () => {
+    it('ni production écartée de la sélection, ni indice A, C ou P, ni description de la pratique (décision du 25 déc. : les comptées, elles, y sont)', () => {
         const jeu = JEUX.hybride();
         jeu.pratique.description = 'DESCRIPTION-ECRITE-PAR-L-ENSEIGNANTE';
         const m = monter(jeu);
         const texte = texteDuPDF(pdfDe(m, ALICE));
-        for (const p of productionsSTD()) expect(texte, p.titre).not.toContain(p.titre);
+        // Alice : trois retenues sur six (92, 88, 80) ; les trois autres sont écartées et ne paraissent pas.
+        for (const titre of ['Artefact 4', 'Artefact 3', 'Artefact 6']) expect(texte, titre).toContain(titre);
+        for (const titre of ['Artefact 1', 'Artefact 2', 'Artefact 5']) expect(texte, titre).not.toContain(titre);
         expect(texte).not.toMatch(/Indice|Assiduit|Compl[ée]tion|Performance/);
         expect(texte).not.toContain('DESCRIPTION-ECRITE');
         expect(Object.keys(m.B.construire(ALICE, m.ctx(), m.simuler)).sort()).toEqual(
-            ['construction', 'da', 'eleve', 'note', 'pratique', 'sousTitre', 'statut', 'texteNote', 'titre', 'titreNote']);
+            ['calcul', 'construction', 'da', 'eleve', 'note', 'pratique', 'sousTitre', 'statut', 'texteNote', 'titre', 'titreNote']);
     });
 
     it('le pied porte le nom de l\'enseignant·e, sans la licence (le document d\'un·e élève)', () => {

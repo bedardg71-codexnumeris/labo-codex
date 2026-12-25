@@ -233,7 +233,7 @@ describe('B · le vrai moteur : la pratique née de la vue simple, les résultat
         const b = banc({ pratique: hybride({ reprise: false, methode: 'meilleurs', nombre: '2' }), productions: [PX, PY, PZ], evaluations: EV });
         const sel = b.win.calculerDetailsNoteFinale(DA.ALICE, b.pratiqueId).portfolio.blocs.selection;
         expect(sel).toMatchObject({ repartition: 'ponderation', diviseur: 50, moyenne: 68 });
-        expect(sel.termes).toEqual([{ note: 100, poids: 10 }, { note: 60, poids: 40 }]);
+        expect(sel.termes).toEqual([{ productionId: 'PX', note: 100, poids: 10 }, { productionId: 'PY', note: 60, poids: 40 }]);   // `productionId` : 25 déc. 2026, le bilan d'une page nomme chaque retenue
         const somme = sel.termes.reduce((s, t) => s + t.note * t.poids, 0);
         expect(somme / sel.diviseur).toBe(sel.moyenne);
     });

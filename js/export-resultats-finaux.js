@@ -271,7 +271,9 @@ function exporterSyntheseResultatsCSV() {
 // =========================================================================
 //
 // Décidé le 15 oct. 2026 : une page par élève, nominative ; le nom de la pratique (sans sa description), la note, la
-// phrase de construction. Ni détail par production, ni indices A, C ou P.
+// phrase de construction. Ni indices A, C ou P.
+// ↻ 25 déc. 2026 (Grégoire, 14 h 33, « Oui pour la note de chaque production ») : LE CALCUL LUI-MÊME vient sous la
+// phrase, en tableau (`_calculDeLaNote`). Cela remplace « sans détail par production » du 15 oct. ; la page reste unique.
 //
 // LE PDF ET LE CSV NE PEUVENT PAS SE CONTREDIRE : le bilan lit la LIGNE DE LA SYNTHÈSE de l'élève
 // (`construireLignesSynthese`, la même fonction, le même contexte, la même simulation) : note finale, statut, note
@@ -321,6 +323,19 @@ var MOTS_BILAN = {
     specifications: function(palier) { return 'Ta note est celle du palier « ' + palier + ' », le plus haut que tu as atteint.'; },
     denotation: 'Ta note a été posée par ton enseignant·e, selon les cibles d\'apprentissage que tu as atteintes.',
     fixee: 'Ta note a été fixée par ton enseignant·e.',
+    // Le tableau du calcul (25 déc. 2026). Le modèle (colonnes, « Tes productions retenues », « Tes productions
+    // obligatoires », « non remise ») est approuvé par Grégoire ; les autres mots sont PROPOSÉS (rapport du 25 déc.).
+    colNote: 'Note', colPoids: 'Poids', colPoints: 'Points',
+    blocRetenues: 'Tes productions retenues', blocObligatoires: 'Tes productions obligatoires',
+    blocPortfolio: 'Ton portfolio', blocTerminale: 'Ta production terminale',
+    nonRemise: function(titre) { return titre + ' (non remise)'; },
+    plafond: function(manquantes, echec) {
+        var n = manquantes > 1 ? manquantes + ' productions' : '1 production';
+        return (echec ? 'Minimum de productions non atteint : il te manque ' : 'Note plafonnée : il te manque ') + n;
+    },
+    arrondi: 'Les points sont arrondis au dixième : leur somme peut s\'écarter de ta note d\'un dixième.',
+    terminaleAVenir: 'Ta production terminale n\'est pas encore comptée.',
+    tropLong: 'Le détail par production ne tient pas sur cette page.',
     // La fenêtre (lue par l'enseignant·e)
     bouton: 'Bilans d\'une page (PDF)',
     fenetre: 'Bilans de fin de trimestre',
@@ -372,6 +387,134 @@ function _phraseDeConstruction(r) {
     return type ? PHRASE_PAR_TYPE[type](r, recit) : '';
 }
 
+// =========================================================================
+// LE CALCUL SOUS LA PHRASE (25 déc. 2026)
+// =========================================================================
+//
+// Un tableau : une ligne par bloc (sa moyenne, son poids dans la note, ses points) et, dessous, la note de chaque
+// production comptée ; la cumulative : une ligne par production, avec son poids et ses points. Les nombres sont ceux
+// que le calcul a additionnés (`details.portfolio.blocs`, `terminal`, `plafonnement` ; le récit de la cumulative) :
+// aucune moyenne n'est refaite ici. Les POINTS d'une ligne sont sa note × son poids ; le POIDS est celui que le calcul
+// a RÉELLEMENT employé (un seul bloc avec des copies : tout le poids ; une terminale pas encore comptée : aucun).
+// ⮕ LE TABLEAU NE PARAÎT QUE SI SON ADDITION REDONNE LA NOTE DU CALCUL (`_additionJuste`) : sinon, la phrase seule.
+// Par standards, spécifications, dénotation, note fixée par l'enseignant·e : la phrase seule (`CALCUL_PAR_TYPE`).
+
+function _ligneDuCalcul(genre, libelle, note, poids, points, compte) {
+    return { genre: genre, libelle: String(libelle), note: note, poids: poids, points: points, compte: !!compte };
+}
+
+/** Cumulative : une ligne par évaluation comptée du récit, à sa part (en %) des évaluations comptées. */
+function _calculCumulative(r, recit) {
+    var comptees = (recit.resultats || []).filter(function(x) { return x.sort === 'compte'; });
+    var lisibles = comptees.every(function(x) { return typeof x.note === 'number' && typeof x.poids === 'number'; });
+    if (!comptees.length || !lisibles) return null;
+    return {
+        reference: r.P, tolerance: 0.05,   // `P` est déjà au dixième : l'addition exacte s'en écarte d'un demi-dixième au plus
+        lignes: comptees.map(function(x) {
+            return _ligneDuCalcul('production', x.nonRemise ? MOTS_BILAN.nonRemise(x.label) : x.label, x.note, x.poids, x.note * x.poids / 100, true);
+        }),
+        notes: []
+    };
+}
+
+/** Les lignes d'un bloc de l'Hybride : son en-tête, puis ses productions (poids et points seulement à parts inégales). */
+function _lignesDuBloc(bloc, libelle, poidsDuBloc, titres, sousPlafond) {
+    var inegal = bloc.repartition === 'ponderation' && bloc.diviseur > 0;
+    var lignes = [_ligneDuCalcul('bloc', libelle, bloc.moyenne, poidsDuBloc, sousPlafond ? null : bloc.moyenne * poidsDuBloc / 100, !sousPlafond)];
+    (bloc.termes || []).forEach(function(t) {
+        var titre = titres[t.productionId] || '';
+        var poids = inegal ? poidsDuBloc * t.poids / bloc.diviseur : null;
+        lignes.push(_ligneDuCalcul('production', t.absente ? MOTS_BILAN.nonRemise(titre) : titre, t.note, poids,
+            (poids === null || sousPlafond) ? null : t.note * poids / 100, false));
+    });
+    return lignes;
+}
+
+/** Les parts (0 à 1) du pool et de la terminale dans la note, telles que le calcul les a employées. */
+function _partsPoolEtTerminale(portfolio, terminal) {
+    var comptee = !!(terminal && terminal.present && typeof terminal.note === 'number');
+    var total = Number(portfolio.ponderation) + Number(terminal ? terminal.ponderation : 0);
+    if (!comptee || !(total > 0)) return { pool: 1, terminale: 0 };
+    return { pool: portfolio.ponderation / total, terminale: terminal.ponderation / total };
+}
+
+/** Les blocs de l'Hybride qui ont additionné quelque chose : `{ sel, obl, deuxBlocs }` (`deuxBlocs` : le modèle en range deux). */
+function _blocsActifs(blocs) {
+    var actif = function(b) { return (b && typeof b.moyenne === 'number') ? b : null; };
+    return { sel: actif(blocs.selection), obl: actif(blocs.obligatoires), deuxBlocs: !!(blocs.selection && blocs.obligatoires) };
+}
+
+/** Les lignes du plafond et de la terminale, quand le calcul les a appliqués. */
+function _lignesHorsBlocs(p, terminal, parts, plafond) {
+    var lignes = [];
+    // Plafonnée : les blocs gardent leur note et leur poids, sans points ; la ligne du plafond porte ce qui compte.
+    if (plafond) lignes.push(_ligneDuCalcul('bloc', MOTS_BILAN.plafond(plafond.deficit, plafond.echec), p.moyenne, 100 * parts.pool, p.moyenne * parts.pool, true));
+    if (parts.terminale > 0) lignes.push(_ligneDuCalcul('bloc', MOTS_BILAN.blocTerminale, terminal.note, 100 * parts.terminale, terminal.note * parts.terminale, true));
+    return lignes;
+}
+
+function _terminaleAttendue(terminal) {
+    return !!(terminal && terminal.present && typeof terminal.note !== 'number' && terminal.ponderation > 0);
+}
+
+/** Le nom de chaque bloc : les deux du modèle approuvé, ou, pour un seul bloc, le mot du pool (comme la phrase). */
+function _nomsDesBlocs(p, deuxBlocs) {
+    var pool = p.avecArtefacts ? MOTS_BILAN.blocPortfolio : MOTS_BILAN.blocRetenues;
+    return deuxBlocs ? { sel: MOTS_BILAN.blocRetenues, obl: MOTS_BILAN.blocObligatoires } : { sel: pool, obl: pool };
+}
+
+/** Hybride : un ou deux blocs, le plafond s'il s'applique, la terminale si elle est comptée. */
+function _calculHybride(r) {
+    var d = r.details || {};
+    var p = d.portfolio;
+    if (!p || !p.blocs || typeof d.noteFinale !== 'number') return null;
+    var a = _blocsActifs(p.blocs);
+    var noms = _nomsDesBlocs(p, a.deuxBlocs);
+    var parts = _partsPoolEtTerminale(p, d.terminal);
+    var sommeDesPoids = (a.sel && a.obl) ? a.sel.poids + a.obl.poids : 0;
+    // Un seul bloc a des copies : le calcul lui donne tout le poids du pool (`calculerNoteDeuxBlocs`).
+    var poidsDe = function(b) { return 100 * parts.pool * (sommeDesPoids > 0 ? b.poids / sommeDesPoids : 1); };
+    var plafond = (p.plafonnement && p.plafonnement.actif) ? p.plafonnement : null;
+    var titres = p.titresDesProductions || {};
+    var lignes = [];
+    if (a.sel) lignes = lignes.concat(_lignesDuBloc(a.sel, noms.sel, poidsDe(a.sel), titres, !!plafond));
+    if (a.obl) lignes = lignes.concat(_lignesDuBloc(a.obl, noms.obl, poidsDe(a.obl), titres, !!plafond));
+    return { reference: d.noteFinale, tolerance: 1e-6, lignes: lignes.concat(_lignesHorsBlocs(p, d.terminal, parts, plafond)),
+        notes: _terminaleAttendue(d.terminal) ? [MOTS_BILAN.terminaleAVenir] : [] };
+}
+
+var CALCUL_PAR_TYPE = { sommative: _calculCumulative, standards: _calculHybride };
+
+function _sommeDesPoints(lignes, arrondir) {
+    return lignes.filter(function(l) { return l.compte; })
+        .reduce(function(somme, l) { return somme + (arrondir ? arrondirNoteAuDixieme(l.points) : l.points); }, 0);
+}
+
+/** L'addition des lignes comptées redonne la note du calcul, à la tolérance du calcul près. */
+function _additionJuste(calcul) {
+    return typeof calcul.reference === 'number' && Math.abs(_sommeDesPoints(calcul.lignes, false) - calcul.reference) <= calcul.tolerance + 1e-9;
+}
+
+/**
+ * Le tableau du calcul d'une note CALCULÉE : `{ lignes, notes }`, ou null (famille sans tableau, calcul illisible,
+ * addition qui ne redonne pas la note). `lignes` : `{ genre: 'bloc'|'production'|'total', libelle, note, poids, points }`
+ * (un nombre, ou null pour une case vide) ; la dernière est le total : la note affichée, sous son titre.
+ * `notes` : les phrases sous le tableau. Les points s'affichent au dixième : quand leur somme affichée n'est pas la
+ * note affichée, une phrase le dit (jamais une addition fausse sans le dire).
+ */
+function _calculDeLaNote(r, note, titreNote) {
+    var recit = r ? (r.recit || (r.details && r.details.recit)) : null;
+    if (!recit || typeof window.obtenirCodePratique !== 'function') return null;
+    var type = Object.keys(CALCUL_PAR_TYPE).filter(function(t) { return window.obtenirCodePratique(t) === recit.famille; })[0];
+    var calcul = type ? CALCUL_PAR_TYPE[type](r, recit) : null;
+    if (!calcul || !_additionJuste(calcul)) return null;
+    var notes = calcul.notes.slice();
+    if (arrondirNoteAuDixieme(_sommeDesPoints(calcul.lignes, true)) !== note) notes.push(MOTS_BILAN.arrondi);
+    var lignes = calcul.lignes.map(function(l) { return { genre: l.genre, libelle: l.libelle, note: l.note, poids: l.poids, points: l.points }; });
+    lignes.push({ genre: 'total', libelle: titreNote, note: null, poids: null, points: note });
+    return { lignes: lignes, notes: notes };
+}
+
 /**
  * Le titre du bloc de la note. « finale » : la règle du Statut du CSV ; une note fixée sans note calculée suit la case
  * « Notes finales ». Sinon : « note provisoire » en pratique alternative, « note du cours à ce jour » dans une
@@ -383,13 +526,16 @@ function _titreDeLaNote(note, statut, ctx) {
     return ctx.cumulative === true ? MOTS_BILAN.titreNoteACeJour : MOTS_BILAN.titreNoteProvisoire;
 }
 
-/** Le texte du bloc de la note et la phrase de construction : `{ texteNote, construction }`. */
-function _noteEtConstruction(note, fixee, ctx, r) {
+/** Le texte du bloc de la note, la phrase de construction et le tableau du calcul : `{ texteNote, construction, calcul }`. */
+function _noteEtConstruction(note, fixee, ctx, r, titreNote) {
     if (note === null) {
         var cause = (ctx.pratiqueId && r) ? r.causeNonConstructible : null;
-        return { texteNote: MOTS_BILAN.sansNote(cause || null), construction: '' };
+        return { texteNote: MOTS_BILAN.sansNote(cause || null), construction: '', calcul: null };
     }
-    return { texteNote: MOTS_BILAN.note(note), construction: fixee ? MOTS_BILAN.fixee : _phraseDeConstruction(r) };
+    // Une note fixée par l'enseignant·e n'est pas celle du calcul : la phrase seule, sans tableau.
+    if (fixee) return { texteNote: MOTS_BILAN.note(note), construction: MOTS_BILAN.fixee, calcul: null };
+    var construction = _phraseDeConstruction(r);
+    return { texteNote: MOTS_BILAN.note(note), construction: construction, calcul: construction ? _calculDeLaNote(r, note, titreNote) : null };
 }
 
 /**
@@ -399,7 +545,7 @@ function _noteEtConstruction(note, fixee, ctx, r) {
  *        est celui d'une cumulative (le titre d'une note non finale en dépend)
  * @param {function} simuler - `simulerIndices`
  * @returns {{da:string, eleve:string, titre:string, sousTitre:string, pratique:string, titreNote:string,
- *            note:?number, texteNote:string, construction:string, statut:string}}
+ *            note:?number, texteNote:string, construction:string, calcul:?{lignes:Array, notes:string[]}, statut:string}}
  */
 function construireBilan(etudiant, contexte, simuler) {
     var ctx = contexte || {};
@@ -409,16 +555,88 @@ function construireBilan(etudiant, contexte, simuler) {
     var statut = String(ligne[COL.statut]);
     var eleve = ((etudiant.prenom || '') + ' ' + (etudiant.nom || '')).trim();
     var groupe = ctx.groupe || etudiant.groupe || '';
-    var textes = _noteEtConstruction(note, ligne[COL.retenue] === 'oui', ctx, r);
+    var titreNote = _titreDeLaNote(note, statut, ctx);
+    var textes = _noteEtConstruction(note, ligne[COL.retenue] === 'oui', ctx, r, titreNote);
     return {
         da: String(etudiant.da), eleve: eleve,
         titre: MOTS_BILAN.titre(ctx.cours),
         sousTitre: [eleve, MOTS_BILAN.da + ' ' + etudiant.da, groupe ? MOTS_BILAN.groupe + ' ' + groupe : '', ctx.trimestre || '']
             .filter(Boolean).join(' \u00b7 '),
         pratique: ctx.pratiqueNom || (ctx.pratiqueId ? '' : MOTS_BILAN.sansPratique),
-        titreNote: _titreDeLaNote(note, statut, ctx),
-        note: note, texteNote: textes.texteNote, construction: textes.construction, statut: statut
+        titreNote: titreNote,
+        note: note, texteNote: textes.texteNote, construction: textes.construction, calcul: textes.calcul, statut: statut
     };
+}
+
+var TABLEAU = { taille: 10, rang: 5, tailleMin: 6.5, colonne: 24, retrait: 4, note: 4.2 };   // mm et points du tableau du calcul
+
+/**
+ * Les lignes que la page peut porter : toutes si elles tiennent (au besoin en plus petit, jusqu'à `tailleMin`) ; sinon
+ * les productions sont retirées et une phrase le dit. Rend `{ lignes, notes, echelle }`. LA PAGE RESTE UNIQUE.
+ */
+function _tableauQuiTient(calcul, hauteurLibre) {
+    var notes = calcul.notes.slice();
+    var mesurer = function(lignes) { return (lignes.length + 1) * TABLEAU.rang + notes.length * TABLEAU.note + 4; };
+    var echelle = Math.min(1, hauteurLibre / mesurer(calcul.lignes));
+    if (echelle * TABLEAU.taille >= TABLEAU.tailleMin) return { lignes: calcul.lignes, notes: notes, echelle: echelle };
+    var sans = calcul.lignes.filter(function(l) { return l.genre !== 'production'; });
+    notes.push(MOTS_BILAN.tropLong);
+    return { lignes: sans, notes: notes, echelle: Math.min(1, hauteurLibre / mesurer(sans)) };
+}
+
+/**
+ * Le texte coupé à la largeur donnée (une ligne du tableau reste sur une ligne). Trois points : la police du PDF
+ * (Helvetica de base) n'écrit pas le caractère des points de suspension.
+ */
+function _couper(doc, texte, largeurMax) {
+    if (doc.getTextWidth(texte) <= largeurMax) return texte;
+    var t = texte;
+    while (t.length > 1 && doc.getTextWidth(t + '...') > largeurMax) t = t.slice(0, -1);
+    return t.trimEnd() + '...';
+}
+
+/** Dessine le tableau du calcul à partir de `y` ; rend le `y` suivant. Notes et poids en %, points au dixième. */
+function _dessinerLeCalcul(doc, calcul, gauche, largeur, y, C) {
+    var bas = doc.internal.pageSize.getHeight() - C.marges.bas - 4;
+    var t = _tableauQuiTient(calcul, bas - y);
+    var k = t.echelle;
+    var rang = TABLEAU.rang * k;
+    var droite = gauche + largeur;
+    var x = { note: droite - 2 * TABLEAU.colonne, poids: droite - TABLEAU.colonne, points: droite };
+    // L'espace insécable devient une espace simple : jsPDF la mesure trop large, et la case alignée à droite reculait.
+    var simple = function(t) { return t.replace(/\u00a0/g, ' '); };
+    var pct = function(n) { return n === null ? '' : simple(formaterPourcentage(arrondirNoteAuDixieme(n))); };
+    var cases = function(note, poids, points) {
+        if (note) doc.text(note, x.note, y, { align: 'right' });
+        if (poids) doc.text(poids, x.poids, y, { align: 'right' });
+        if (points) doc.text(points, x.points, y, { align: 'right' });
+    };
+    var trait = function() {
+        doc.setDrawColor.apply(doc, C.couleurs.bordure);
+        doc.setLineWidth(0.2);
+        doc.line(gauche, y - rang * 0.72, droite, y - rang * 0.72);
+    };
+    doc.setFontSize(TABLEAU.taille * k);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor.apply(doc, C.couleurs.texteSecondaire);
+    cases(MOTS_BILAN.colNote, MOTS_BILAN.colPoids, MOTS_BILAN.colPoints);
+    y += rang;
+    t.lignes.forEach(function(l) {
+        var production = l.genre === 'production';
+        if (!production) trait();
+        doc.setFont('helvetica', production ? 'normal' : 'bold');
+        doc.setTextColor.apply(doc, C.couleurs.textePrincipal);
+        var retrait = production ? TABLEAU.retrait : 0;
+        doc.text(_couper(doc, l.libelle, x.note - TABLEAU.colonne - gauche - retrait), gauche + retrait, y);
+        if (l.genre === 'total') cases('', '', simple(formaterPourcentage(l.points)));
+        else cases(pct(l.note), pct(l.poids), l.points === null ? '' : formaterNombre(arrondirNoteAuDixieme(l.points), 1));
+        y += rang;
+    });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(Math.max(TABLEAU.tailleMin, 9 * k));
+    doc.setTextColor.apply(doc, C.couleurs.texteSecondaire);
+    t.notes.forEach(function(n) { doc.text(n, gauche, y); y += TABLEAU.note; });
+    return y;
 }
 
 /**
@@ -446,20 +664,21 @@ function bilanVersPDF(bilan, options) {
         });
         y += apres;
     };
-    var bloc = function(titre, texte, tailleTexte, grasTexte) {
+    var bloc = function(titre, texte, tailleTexte, grasTexte, apres) {
         doc.setDrawColor.apply(doc, C.couleurs.bordure);
         doc.setLineWidth(0.2);
         doc.line(gauche, y, gauche + largeur, y);
         y += 8;
         ecrire(titre, 12, true, C.couleurs.titreSection, 3);
         if (tailleTexte > 14) y += tailleTexte * 0.22;   // la note en grand : sa ligne de base descend de sa hauteur
-        ecrire(texte, tailleTexte || 11, !!grasTexte, C.couleurs.textePrincipal, 9);
+        ecrire(texte, tailleTexte || 11, !!grasTexte, C.couleurs.textePrincipal, apres === undefined ? 9 : apres);
     };
     ecrire(bilan.sousTitre, 12, true, C.couleurs.textePrincipal, 8);
     bloc(MOTS_BILAN.titrePratique, bilan.pratique);
     if (bilan.note !== null) bloc(bilan.titreNote, bilan.texteNote, 26, true);
     else bloc(bilan.titreNote, bilan.texteNote);
-    if (bilan.construction) bloc(MOTS_BILAN.titreConstruction, bilan.construction);
+    if (bilan.construction) bloc(MOTS_BILAN.titreConstruction, bilan.construction, undefined, false, bilan.calcul ? 5 : 9);
+    if (bilan.calcul) _dessinerLeCalcul(doc, bilan.calcul, gauche, largeur, y, C);
     E.finaliser(doc, { inclureEnseignant: true, enseignant: E.nomEnseignant(), inclureLicence: false });
     return doc;
 }

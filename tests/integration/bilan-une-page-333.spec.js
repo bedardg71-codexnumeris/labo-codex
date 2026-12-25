@@ -85,3 +85,55 @@ test('tout le groupe : un .zip de dix PDF, un par élève, chacun d\'une page', 
     expect(pages).toEqual(Array(10).fill(1));
     expect(erreurs).toEqual([]);
 });
+
+// ↻ 25 déc. 2026 (Grégoire, 14 h 33 : « Oui pour la note de chaque production ») — LE CALCUL SOUS LA PHRASE. Le PDF de
+// chaque élève de la démo est relu tel que l'outil l'écrit (chaque texte posé dans le document, avec sa position) :
+// les trois colonnes, chaque ligne du tableau, la note au bas ; l'addition des points redonne la note ; rien ne
+// descend sous le pied de page. Les neuf cas de la consigne ont leur banc Vitest (bilan-calcul-de-la-note-333).
+test('le calcul sous la phrase : le PDF de chaque élève porte le tableau, son addition donne la note, la page reste unique', async ({ page }) => {
+    test.setTimeout(120000);
+    const erreurs = await entrerDansLaDemo(page);
+    const lus = await page.evaluate(() => {
+        const B = window.BilanFinDeTrimestre;
+        const E = window.ExportPDF;
+        return B.duGroupe().map(({ bilan }) => {
+            const doc = E.creerDocument();
+            const ecrits = [];
+            const texte = doc.text.bind(doc);
+            doc.text = (t, x, y, o) => { [].concat(t).forEach((ligne) => ecrits.push({ t: String(ligne).replace(/\u00a0/g, ' '), y })); return texte(t, x, y, o); };
+            B.versPDF(bilan, { doc });
+            return {
+                note: bilan.note, texteNote: bilan.texteNote.replace(/\u00a0/g, ' '), construction: bilan.construction.replace(/\u00a0/g, ' '), calcul: bilan.calcul, ecrits,
+                pages: doc.getNumberOfPages(), bas: doc.internal.pageSize.getHeight() - E.config.marges.bas
+            };
+        });
+    });
+    expect(lus.length).toBe(10);
+    const avecTableau = lus.filter((b) => b.calcul);
+    expect(avecTableau.length).toBeGreaterThan(0);   // sinon ce banc ne lirait aucun tableau
+    for (const b of lus) {
+        const textes = b.ecrits.map((e) => e.t);
+        expect(b.pages).toBe(1);
+        if (!b.calcul) { expect(textes).not.toContain('Points'); continue; }
+        const titre = textes.indexOf('Comment ta note est construite');
+        expect(titre).toBeGreaterThan(0);
+        const tableau = textes.slice(titre + 1);
+        expect(tableau[0]).toBe(b.construction);   // la phrase reste, le tableau vient dessous
+        for (const mot of ['Note', 'Poids', 'Points']) expect(tableau, mot).toContain(mot);
+        for (const ligne of b.calcul.lignes) {
+            expect(tableau.some((t) => t === ligne.libelle || (t.endsWith('...') && ligne.libelle.startsWith(t.slice(0, -3)))), ligne.libelle).toBe(true);
+        }
+        const total = b.calcul.lignes[b.calcul.lignes.length - 1];
+        expect(total.points).toBe(b.note);
+        expect(tableau[tableau.lastIndexOf(total.libelle) + 1]).toBe(b.texteNote);   // au bas du tableau, la note écrite en grand plus haut
+        // L'addition : les blocs (ou, sans bloc, les productions d'une cumulative) redonnent la note.
+        const blocs = b.calcul.lignes.filter((l) => l.genre === 'bloc' && l.points !== null);
+        const comptees = blocs.length ? blocs : b.calcul.lignes.filter((l) => l.genre === 'production');
+        expect(Math.abs(comptees.reduce((s, l) => s + l.points, 0) - b.note)).toBeLessThanOrEqual(0.05 + 1e-9);
+        // Rien du tableau ne descend sous la marge du bas.
+        const plusBas = Math.max(...b.ecrits.slice(titre).filter((e) => tableau.includes(e.t) && e.y < b.bas + 3).map((e) => e.y));
+        expect(plusBas).toBeLessThanOrEqual(b.bas);
+        expect(b.ecrits.slice(titre + 1).filter((e) => e.y > b.bas).length).toBeLessThanOrEqual(2);   // le pied de page seul (enseignant·e, date)
+    }
+    expect(erreurs).toEqual([]);
+});
