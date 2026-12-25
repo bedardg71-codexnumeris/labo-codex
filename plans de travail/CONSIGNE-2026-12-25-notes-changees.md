@@ -1,6 +1,6 @@
 # Consigne de codage : dire quelles notes ont changé
 
-Écrite le 25 déc. 2026 (Opus). Codage : Fable, règle du projet. Version à choisir, en janvier, et en ligne avant l'audit du printemps. **Feu vert de codage : pas encore donné.**
+Écrite le 25 déc. 2026 (Opus). Codage : Fable, règle du projet. Version à choisir, en janvier, et en ligne avant l'audit du printemps. **Feu vert de codage : 25 déc., 13 h 38, à lancer une fois la 1.302 codée.**
 PR en BROUILLON ; ni fusion, ni release, ni ligne dans `js/changelog-data.js`. Skills à lire : `pratiques-notation`, `integrite-globaux`, `design-interface`.
 « Lu » = lu sur `main` (73627a9, 1.292.0). Rien n'a été joué pour cette consigne ; relire sur la base du jour.
 
