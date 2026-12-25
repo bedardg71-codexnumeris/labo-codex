@@ -2619,10 +2619,12 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     align-items: end;
 }
 
-/* 1.296 — SOLO éteint (le défaut depuis la 1.288), la rangée n'a que quatre champs : sans ce gabarit, « Description »
-   prenait la colonne de 150 px du menu SOLO et laissait la sienne vide. */
+/* 1.297 — sans le champ « SOLO » (éteint par défaut depuis la 1.288), la rangée n'a que quatre champs : la
+   « Description » tombait dans la colonne de 150 px du SOLO et 281 px restaient vides à droite (mesuré à 1 440 px
+   à la réunion du 25 déc. 2026, banc cases-de-niveau-largeur-1294 rouge). Quatre champs, quatre colonnes.
+   Au-dessus de 1 180 px seulement : en dessous, la rangée garde ses trois colonnes de l'iPad (#1095). */
 @media (min-width: 1181px) {
-    #listeCriteres .critere-rangee:not(:has(> .groupe-form:nth-child(5))) {
+    #listeCriteres .critere-rangee:not(:has(> :nth-child(5))) {
         grid-template-columns: minmax(0, 3fr) 140px 90px minmax(0, 2fr);
     }
 }
