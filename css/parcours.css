@@ -765,7 +765,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 .assistance-parcours-item[data-etat="fait"] .assistance-pastille {
     background: var(--vert-leger);
     border-color: var(--vert-leger);
-    color: #fff;
+    color: var(--texte-sur-vif);
 }
 
 .assistance-parcours-corps {

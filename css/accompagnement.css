@@ -792,7 +792,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 .glossaire-filtre.actif {
     background: var(--accent-primaire, #2da9d7);
     border-color: var(--accent-primaire, #2da9d7);
-    color: #fff;
+    color: var(--texte-sur-accent);
 }
 
 .glossaire-liste {

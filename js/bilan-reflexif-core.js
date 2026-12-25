@@ -179,7 +179,7 @@ function injecterStyles() {
 
         /* Boutons */
         '.bilan-btn{padding:8px 16px;border:none;border-radius:var(--radius-moyen,6px);cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:all .2s}',
-        '.bilan-btn-principal{background:var(--bleu-clair,#6aacb8);color:#fff}',
+        '.bilan-btn-principal{background:var(--bleu-clair,#6aacb8);color:var(--texte-sur-accent,#fff)}',
         '.bilan-btn-principal:hover{filter:brightness(1.1)}',
         '.bilan-btn-secondaire{background:var(--bleu-pale,#1a3040);color:var(--texte-principal,#d0e0e4)}',
         '.bilan-btn-secondaire:hover{background:var(--bleu-carte,#1a3a48)}',

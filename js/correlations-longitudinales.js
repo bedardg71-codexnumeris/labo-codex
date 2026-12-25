@@ -806,7 +806,7 @@ function creerGraphiqueCorrelationsLongitudinales(canvasId) {
                 var coulChk = estCtrl ? '#4CAF50' : (COULEURS_INTERV[cb] || COULEURS_INTERV[0]);
                 var labelChk = estCtrl ? 'P contrôle' : ('P · ' + courbeChk.titre);
                 var lbl = document.createElement('label');
-                lbl.style.cssText = 'display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:' + coulChk + ';font-size:0.78rem;';
+                lbl.style.cssText = 'display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--texte-principal);font-size:0.78rem;';
                 var inp = document.createElement('input');
                 inp.type = 'checkbox';
                 inp.checked = true;

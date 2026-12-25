@@ -452,6 +452,47 @@
             </div>
         </div>
 
+        <h3 class="guide-component-title">Textes lisibles sur la couleur (1.297 — règle du 23 déc. 2026)</h3>
+        <p class="guide-component-text">
+            <strong>Sur un fond vif, le texte est foncé et le fond reste. Un texte coloré posé sur une surface prend la teinte
+            « texte » de sa famille.</strong> Jamais de blanc sur <code>--vert-succes</code>, la turquoise, l'ambre de
+            <code>--btn-annuler</code> ni sur l'accent : <code>var(--texte-sur-vif)</code> (le même dans les deux modes) ou
+            <code>var(--texte-sur-accent)</code> (foncé en sombre, blanc en clair, comme l'accent s'inverse). Un chiffre vert, bleu
+            ou rouge posé sur une carte lit <code>--texte-vert</code>, <code>--texte-bleu</code>, <code>--texte-rouge</code>, et non
+            la couleur de la barre ou de la pastille. Seuil : 4,5 pour 1, tenu dans les quatre palettes par
+            <code>tests/unit/sentinelle-contrastes-1.297.test.js</code>. Les variables vivent dans <code>styles.css</code>
+            (<code>:root</code> et <code>.mode-clair</code>) et, en double, dans le <code>&lt;style&gt;</code> d'<code>index.html</code>.
+            Exception connue : <code>--zone-signale-texte</code> en clair (décision du 30 oct. 2026, le jaune loin de l'orange).
+        </p>
+        <div class="ref-dual">
+            <div class="ref-panel ref-panel-sombre">
+                <div class="ref-panel-label">Mode sombre</div>
+                <div class="ref-swatch-grid">
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#34c759;color:#10231a;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-sur-vif<br>#10231a sur vert-succes</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#a9d46f;color:#10231a;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-sur-accent<br>#10231a sur l'accent</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#34c759;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-vert<br>#34c759</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#6cb8ee;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-bleu<br>#6cb8ee</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#ff8a80;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-rouge<br>#ff8a80</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#a9d46f;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-1-texte<br>l'accent</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#a5b0fb;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-2-texte<br>#a5b0fb</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#b9a2f7;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-3-texte<br>#b9a2f7</div></div>
+                </div>
+            </div>
+            <div class="ref-panel ref-panel-clair mode-clair">
+                <div class="ref-panel-label">Mode clair</div>
+                <div class="ref-swatch-grid">
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#34c759;color:#10231a;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-sur-vif<br>#10231a sur vert-succes</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#4a7318;color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-sur-accent<br>#ffffff sur l'accent</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#17702f;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-vert<br>#17702f</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#0b5c8f;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-bleu<br>#0b5c8f</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#b3261e;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-rouge<br>#b3261e</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#3d5f12;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-1-texte<br>#3d5f12</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#4338ca;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-2-texte<br>#4338ca</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#5b33b8;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-3-texte<br>#5b33b8</div></div>
+                </div>
+            </div>
+        </div>
+
         <h3 class="guide-component-title">Couleurs par grande section de navigation (Lot J phase 2 — 26 mai 2026)</h3>
         <p class="guide-component-text">
             Cinq couleurs identifiant les sections de navigation qui ont une <strong>sous-navigation</strong>

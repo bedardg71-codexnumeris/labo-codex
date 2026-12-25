@@ -49,6 +49,22 @@
             --vert-doux: #2a5a4a;
             --vert-leger: #3aaa8a;
             --vert-succes: #34c759;
+            /* Textes lisibles (1.297) : double de styles.css, à l'identique */
+            --texte-sur-vif: #10231a;
+            --texte-sur-accent: #10231a;
+            --texte-sur-bandeau: #ffffff;
+            --texte-vert: #34c759;
+            --texte-bleu: #6cb8ee;
+            --texte-rouge: #ff8a80;
+            --rai-1-texte: var(--bleu-clair);
+            --rai-2-texte: #a5b0fb;
+            --rai-3-texte: #b9a2f7;
+            --zone-pourquoi-texte: #7fb0ff;
+            --zone-quoi-texte: #fb923c;
+            --zone-comment-texte: #4ade80;
+            --zone-verifier-texte: #e879f9;
+            --zone-structure-texte: #c084fc;
+            --zone-explicite-texte: #22d3ee;
 
             /* === COULEURS PRATIQUES D'ÉVALUATION (codes 3 lettres) === */
             --som-orange: #ff6f00;    /* Sommative */
@@ -219,6 +235,21 @@
         body.mode-clair {
             --bleu-carte: #e8f2fd;
             --table-hover: rgba(3, 46, 92, 0.06);
+            /* Textes lisibles (1.297) : double de styles.css, à l'identique */
+            --texte-sur-accent: #ffffff;
+            --texte-sur-bandeau: #10231a;
+            --texte-vert: #17702f;
+            --texte-bleu: #0b5c8f;
+            --texte-rouge: #b3261e;
+            --rai-1-texte: #3d5f12;
+            --rai-2-texte: #4338ca;
+            --rai-3-texte: #5b33b8;
+            --zone-pourquoi-texte: #1d4ed8;
+            --zone-quoi-texte: #9a4a06;
+            --zone-comment-texte: #166534;
+            --zone-verifier-texte: #a21caf;
+            --zone-structure-texte: #7e22ce;
+            --zone-explicite-texte: #0e6377;
         }
 
 
@@ -459,7 +490,7 @@
 
         .bandeau-demo {
             background: var(--vert-doux, #2d6a4f);
-            color: white;
+            color: var(--texte-sur-bandeau);
             padding: 3px 16px;
             text-align: center;
             font-size: 0.85rem;
@@ -485,8 +516,8 @@
 
         .bandeau-demo-btn {
             background: rgba(255, 255, 255, 0.2);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: inherit;
+            border: 1px solid currentColor;
             padding: 2px 12px;
             border-radius: var(--radius-moyen);
             font-size: 0.8rem;
@@ -509,7 +540,7 @@
 
         .bandeau-demo-btn:hover {
             background: rgba(255, 255, 255, 0.35);
-            border-color: white;
+            border-color: currentColor;
         }
 
         body.mode-demo {
@@ -3649,7 +3680,7 @@
 
         .badge-jeton-plagiat {
             background-color: var(--conge-bg);
-            color: #c62828;
+            color: var(--texte-rouge);
             border: 1px solid #ef5350;
         }
 
@@ -7603,7 +7634,7 @@
                         </button>
                     </div>
 
-                    <p id="tdb-horodatage" class="text-muted u-text-right" style="font-size: 0.72rem; opacity: 0.6; margin-top: 1.5rem"></p>
+                    <p id="tdb-horodatage" class="text-muted u-text-right" style="font-size: 0.72rem; margin-top: 1.5rem"></p>
 
             </div><!-- FIN sous-section suivi-groupe -->
 
@@ -7774,7 +7805,7 @@
                                         <th></th><th></th><th></th><th></th><th></th><th></th>
                                         <th id="corr-a" class="td-center entete-stat-cell">—</th>
                                         <th id="corr-c" class="td-center entete-stat-cell">—</th>
-                                        <th class="td-center entete-stat-cell" style="opacity: 0.4;">ref</th>
+                                        <th class="td-center entete-stat-cell" style="opacity: 0.75;">ref</th>
                                         <th id="corr-pattern" class="td-center entete-stat-cell">—</th>
                                         <th id="corr-rai" class="td-center entete-stat-cell">—</th>
                                         <th id="corr-interv" class="td-center entete-stat-cell">—</th>
@@ -7902,7 +7933,7 @@
                         <div id="compteur-presences" class="u-mb-15 u-texte-moyen u-texte-medium u-texte-gris u-flex-col" style="padding: 0 0 0 12px; display: flex; gap: 4px; border-left: 4px solid var(--accent-primaire)">
                             <div id="message-etat-presences" class="u-hide u-texte-italic" style="color: var(--texte-secondaire)"></div>
                             <div id="bloc-normal-presences" class="u-flex-col" style="display: flex; gap: 4px">
-                                <div id="info-seance" class="u-hide u-texte-petit" style="opacity: 0.8"></div>
+                                <div id="info-seance" class="u-hide u-texte-petit text-muted"></div>
                                 <div class="u-flex-wrap u-align-center" style="display: flex; gap: 30px">
                                     <span>Présents : <span id="nb-presents">0</span></span>
                                     <span>Absents : <span id="nb-absents">0</span></span>
@@ -8380,8 +8411,8 @@
                         <span>Évaluations</span>
                         <span id="stats-evaluations" class="badge-compteur-header u-flex-gap-15" style="align-items: baseline">
                             <span id="compteur-evaluations">Chargement…</span>
-                            <span id="moyenne-evaluations" style="opacity: 0.8;"></span>
-                            <span id="nb-productions" style="opacity: 0.8;"></span>
+                            <span id="moyenne-evaluations"></span>
+                            <span id="nb-productions"></span>
                         </span>
                     </h3>
 
@@ -9144,10 +9175,10 @@
                         <div class="u-texte-petit u-mb-8" style="display: flex; flex-direction: column; gap: 6px;">
                             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                                 <span style="color: var(--texte-muted); font-size: 0.75rem; min-width: 70px;">Corrélations :</span>
-                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #4FC3F7; font-size: 0.78rem;">
+                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: 0.78rem;">
                                     <input type="checkbox" checked data-on-change="toggleCorrelation" data-param="AP"><svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke="#4FC3F7" stroke-width="2"/></svg> A ↔ P
                                 </label>
-                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #FF7043; font-size: 0.78rem;">
+                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: 0.78rem;">
                                     <input type="checkbox" checked data-on-change="toggleCorrelation" data-param="CP"><svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke="#FF7043" stroke-width="2"/></svg> C ↔ P
                                 </label>
                                 <span style="color: var(--texte-muted); margin-left: 4px;">│</span>
@@ -9155,13 +9186,13 @@
                             </div>
                             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                                 <span style="color: var(--texte-muted); font-size: 0.75rem; min-width: 70px;">Moyennes :</span>
-                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #4FC3F7; font-size: 0.78rem;">
+                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: 0.78rem;">
                                     <input type="checkbox" data-on-change="toggleOverlayMoyenne" data-param="A"><svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke="#4FC3F7" stroke-width="1.5"/></svg> Moy. A
                                 </label>
-                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #FF7043; font-size: 0.78rem;">
+                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: 0.78rem;">
                                     <input type="checkbox" data-on-change="toggleOverlayMoyenne" data-param="C"><svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke="#FF7043" stroke-width="1.5"/></svg> Moy. C
                                 </label>
-                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #4CAF50; font-size: 0.78rem;">
+                                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: 0.78rem;">
                                     <input type="checkbox" data-on-change="toggleOverlayMoyenne" data-param="P"><svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke="#4CAF50" stroke-width="1.5"/></svg> Moy. P
                                 </label>
                             </div>
@@ -9184,10 +9215,10 @@
                             </div>
                         </h3>
                         <div class="u-texte-petit u-mb-8" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                            <label style="display: inline-flex; align-items: center; gap: 4px; color: #FF9800; font-size: 0.78rem;">
+                            <label style="display: inline-flex; align-items: center; gap: 4px; color: var(--texte-principal); font-size: 0.78rem;">
                                 <svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke="#FF9800" stroke-width="2.5"/></svg> P avec jetons
                             </label>
-                            <label style="display: inline-flex; align-items: center; gap: 4px; color: #4FC3F7; font-size: 0.78rem;">
+                            <label style="display: inline-flex; align-items: center; gap: 4px; color: var(--texte-principal); font-size: 0.78rem;">
                                 <svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke="#4FC3F7" stroke-width="2.5"/></svg> P sans jetons
                             </label>
                             <span style="color: var(--texte-muted); font-size: 0.72rem; margin-left: 8px;">☐ sans jeton · ◼ avec jeton</span>

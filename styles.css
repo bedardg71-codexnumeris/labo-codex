@@ -68,6 +68,26 @@
     --rouge-erreur: #e84057;
     --rouge-danger: #dc3545;      /* Rouge Bootstrap — badges, bordures danger */
 
+    /* === TEXTES LISIBLES (1.297, règle 3 de Grégoire, 23 déc. 2026) ===
+       Sur un fond vif, le texte est foncé et le fond reste ; un texte coloré posé sur une surface prend la teinte
+       « texte » de sa famille. Mêmes noms dans `.mode-clair` et dans le <style> d'index.html (relais #297).
+       Contrastes tenus par `sentinelle-contrastes-1.297`. */
+    --texte-sur-vif: #10231a;          /* sur le vert du succès, la turquoise, l'ambre : fonds vifs dans les deux modes */
+    --texte-sur-accent: #10231a;       /* sur les aplats d'accent et de gris, clairs en sombre et foncés en clair */
+    --texte-sur-bandeau: #ffffff;      /* sur le bandeau de la démo (--vert-doux), foncé en sombre et vif en clair */
+    --texte-vert: #34c759;
+    --texte-bleu: #6cb8ee;
+    --texte-rouge: #ff8a80;
+    --rai-1-texte: var(--bleu-clair);
+    --rai-2-texte: #a5b0fb;
+    --rai-3-texte: #b9a2f7;
+    --zone-pourquoi-texte: #7fb0ff;
+    --zone-quoi-texte: #fb923c;
+    --zone-comment-texte: #4ade80;
+    --zone-verifier-texte: #e879f9;
+    --zone-structure-texte: #c084fc;
+    --zone-explicite-texte: #22d3ee;
+
     /* La zone sous le seuil de A, C et P : orange brûlé, 4,5:1 au moins. Les barres : #CC5500 (`COULEUR_BANDE`). */
     --zone-bas-texte: #F07E33;
     --zone-bas-pastille-texte: #FF9A5C;
@@ -241,7 +261,7 @@
 
     /* === BADGES PATTERN D'APPRENTISSAGE === */
     --badge-pattern-critique-fond: rgba(79, 116, 243, 0.15);
-    --badge-pattern-critique-texte: #7a9cff;
+    --badge-pattern-critique-texte: #94b0ff;
     --badge-pattern-emergent-fond: rgba(41, 148, 238, 0.15);
     --badge-pattern-emergent-texte: #5ab4ff;
     --badge-pattern-defi-fond: rgba(17, 174, 197, 0.15);
@@ -258,7 +278,7 @@
     --jetons-delai-titre: #ffab40;
 
     /* === CALENDRIER - COULEURS TEXTE/BORDURE === */
-    --calendrier-weekend-texte: #757575;
+    --calendrier-weekend-texte: #9aa59c;   /* 1.297 : #757575 faisait 3,2 pour 1 sur la carte sombre */
     --calendrier-examens-bordure: #f06292;
     --calendrier-planification-bordure: #ba68c8;
     --calendrier-conge-texte: #f06878;
@@ -518,6 +538,22 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
 .mode-clair {
     color-scheme: light;
 
+    /* Textes lisibles (1.297) : voir `:root`. */
+    --texte-sur-accent: #ffffff;
+    --texte-sur-bandeau: #10231a;
+    --texte-vert: #17702f;
+    --texte-bleu: #0b5c8f;
+    --texte-rouge: #b3261e;
+    --rai-1-texte: #3d5f12;
+    --rai-2-texte: #4338ca;
+    --rai-3-texte: #5b33b8;
+    --zone-pourquoi-texte: #1d4ed8;
+    --zone-quoi-texte: #9a4a06;
+    --zone-comment-texte: #166534;
+    --zone-verifier-texte: #a21caf;
+    --zone-structure-texte: #7e22ce;
+    --zone-explicite-texte: #0e6377;
+
     /* Bleus — Palette originale Mode Normal */
     --bleu-principal: #032e5c;
     --bleu-fonce: #0f1e3a;
@@ -689,11 +725,11 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
     --badge-pattern-critique-fond: #dbeafe;
     --badge-pattern-critique-texte: #3b5dc9;
     --badge-pattern-emergent-fond: #dbeafe;
-    --badge-pattern-emergent-texte: #1e74c0;
+    --badge-pattern-emergent-texte: #17609f;
     --badge-pattern-defi-fond: #cffafe;
-    --badge-pattern-defi-texte: #0d8a9e;
+    --badge-pattern-defi-texte: #0a6a7a;
     --badge-pattern-stable-fond: #d1fae5;
-    --badge-pattern-stable-texte: #15875e;
+    --badge-pattern-stable-texte: #12684c;
 
     /* Jetons profil étudiant */
     --jetons-reprise-fond: #f3e5f5;
@@ -3249,7 +3285,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 /* Message de débordement horizontal du tableau */
 .eval-msg-debordement {
     font-size: 0.8rem;
-    color: var(--orange-attention, #e8a838);
+    color: var(--alerte-texte-attention);
     padding: 6px 12px;
     margin-bottom: 4px;
     border-left: 3px solid var(--orange-attention, #e8a838);
@@ -3474,7 +3510,7 @@ input.saisie-absence-motivee {
 input.saisie-present {
     background-color: rgba(52, 199, 89, 0.12) !important;
     border-color: rgba(52, 199, 89, 0.3) !important;
-    color: #5ae080 !important;
+    color: var(--texte-vert) !important;
     font-weight: 600;
 }
 
@@ -3763,7 +3799,7 @@ input[type="number"].controle-form {
     flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bleu-moyen);
     display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: transparent;
 }
-.atelier-algo-etape--reglee .atelier-algo-etape-noeud { background: var(--vert-succes, #4caf50); border-color: var(--vert-succes, #4caf50); color: #fff; }
+.atelier-algo-etape--reglee .atelier-algo-etape-noeud { background: var(--vert-succes, #4caf50); border-color: var(--vert-succes, #4caf50); color: var(--texte-sur-vif); }
 .atelier-algo-etape-titres { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
 .atelier-algo-etape-nom { font-size: 1rem; font-weight: 700; }
 .atelier-algo-etape-resume { font-size: 0.84rem; color: var(--texte-secondaire); overflow-wrap: anywhere; }
@@ -4310,7 +4346,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     line-height: 1.2;
     background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
-    color: var(--bleu-clair);
+    color: var(--rai-1-texte);
     transition: all 0.2s ease;
 }
 
@@ -4322,7 +4358,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     font-weight: 600;
     line-height: 1.2;
     background: rgba(99, 102, 241, 0.15);
-    color: var(--rai-niveau-2);
+    color: var(--rai-2-texte);
     transition: all 0.2s ease;
 }
 
@@ -4334,7 +4370,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     font-weight: 600;
     line-height: 1.2;
     background: rgba(124, 58, 237, 0.15);
-    color: var(--rai-niveau-3);
+    color: var(--rai-3-texte);
     transition: all 0.2s ease;
 }
 
@@ -4466,7 +4502,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
 
 .badge-intervention-vert .badge-analyse-count {
     background: var(--vert-succes);
-    color: white;
+    color: var(--texte-sur-vif);
 }
 
 /* === CARTES EN COLONNES (Interventions) === */
@@ -4929,12 +4965,12 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
 }
 
 .zone-danger-header h3 {
-    color: #c62828;
+    color: var(--texte-rouge);
     margin: 0;
 }
 
 .zone-danger-header .accordeon-chevron {
-    color: #c62828;
+    color: var(--texte-rouge);
 }
 
 /* ===============================
@@ -6258,7 +6294,7 @@ body:not(.mode-clair) .badge-source--partage {
 
 .btn-annuler {
     background: var(--btn-annuler);
-    color: white;
+    color: var(--texte-sur-vif);
 }
 
 .btn-annuler:hover:not(:disabled) {
@@ -6273,7 +6309,7 @@ body:not(.mode-clair) .badge-source--partage {
 
 .btn-neutre:hover:not(:disabled) {
     background: var(--gris-moyen);
-    color: white;
+    color: var(--texte-sur-accent);
 }
 
 .btn-supprimer {
@@ -6347,7 +6383,7 @@ body:not(.mode-clair) .badge-source--partage {
 
 .btn-reinit {
     background: var(--btn-annuler);
-    color: white;
+    color: var(--texte-sur-vif);
 }
 
 .btn-reinit:hover:not(:disabled) {
@@ -7272,7 +7308,7 @@ body.chaines-etapes-masquees .barre-convergence {
        2026. Consolider sans la préserver aurait changé en silence la teinte de
        tous les toasts de succès et d'info, que personne n'a demandé de changer. */
     background: var(--vert-succes);
-    color: white;
+    color: var(--texte-sur-vif);
     border-radius: var(--radius-grand);
     box-shadow: var(--shadow-prononce);
     /* Au-dessus de toutes les modales (modal-js-overlay 10000, import 10001) — sinon
@@ -9197,7 +9233,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 
 .calendrier-legende-astuce {
     margin-top: 15px;
-    color: var(--bleu-moyen);
+    color: var(--texte-secondaire);
     font-size: 0.9rem;
     font-style: italic;
 }
@@ -9539,7 +9575,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 .portfolio-note-valeur {
-    color: #28a745;
+    color: var(--texte-vert);
     font-size: 1.3rem;
 }
 
@@ -10151,7 +10187,7 @@ body.mode-clair .bloc-rlo-separateur {
 
 .tb-texte-mini-bleu-std {
     font-size: 0.7rem;
-    color: var(--std-bleu);
+    color: var(--texte-bleu);
 }
 
 .tb-valeur-grande-orange {
@@ -11427,7 +11463,7 @@ pre.apercu-skill-ia-texte {
 /* Badge statut */
 .badge-actif {
     background: var(--vert-succes);
-    color: white;
+    color: var(--texte-sur-vif);
     padding: 4px 12px;
     border-radius: var(--radius-pill);
     font-size: 0.8rem;
@@ -12284,9 +12320,8 @@ summary.rl-tuile-entete::after {
 /* Score original affiché dans le badge reprise */
 .badge-jeton-original {
     font-size: 0.65rem;
-    opacity: 0.7;
     font-weight: 400;
-    color: var(--texte-principal, var(--texte-principal));
+    color: var(--texte-principal);
 }
 
 /* Numéro d'artefact dans le badge jeton */
@@ -12753,7 +12788,7 @@ summary.rl-tuile-entete::after {
 
 .badge-intervention-rai .badge-absence-heures {
     background: var(--vert-succes);
-    color: white;
+    color: var(--texte-sur-vif);
     padding: 2px 8px;
     border-radius: var(--radius-moyen);
     font-weight: 600;
@@ -13291,7 +13326,7 @@ summary.rl-tuile-entete::after {
 /* Ligne/badge grisé pour évaluations remplacées */
 #corps-tableau-evaluations tr.eval-remplacee {
     background-color: var(--surface-carte, var(--surface-element));
-    opacity: 0.7;
+    opacity: 0.85;   /* 1.297 : à 0,7 la pastille « Évalué » de la ligne tombait à 3,5 pour 1 */
 }
 .annot-badge.eval-remplacee {
     opacity: 0.5;
@@ -13942,14 +13977,14 @@ label:has(+ textarea:disabled) {
     font-size: 0.75rem;
     border: 1px solid var(--bordure-legere, #d0d5dd);
     border-radius: 6px;
-    background: white;
+    background: var(--surface-carte);
     color: var(--texte-secondaire, #555);
     cursor: pointer;
     transition: background 0.2s;
 }
 
 .btn-toggle-suivi:hover {
-    background: #f0f4ff;
+    background: var(--surface-element);
 }
 
 /* Bouton Prioritaire actif — fond rouge */
@@ -14175,7 +14210,7 @@ label:has(+ textarea:disabled) {
     height: 28px;
     border-radius: 50%;
     background: var(--accent-primaire);
-    color: white;
+    color: var(--texte-sur-accent);
     font-weight: 700;
     font-size: 0.95rem;
 }
@@ -14941,7 +14976,7 @@ label:has(+ textarea:disabled) {
 
 /* Badge de pondération */
 .note-finale-ponderation {
-    color: white;
+    color: var(--texte-sur-accent);
     padding: 4px 12px;
     border-radius: var(--radius-pill);
     font-size: 0.85rem;
@@ -15563,7 +15598,7 @@ label:has(+ textarea:disabled) {
 /* Bouton « Créer une grille de base » (état vide grille-critères) */
 .wizard-v2-btn-demo-grille {
     background: var(--accent-primaire);
-    color: #fff;
+    color: var(--texte-sur-accent);
     border: none;
     padding: 8px 16px;
     border-radius: 6px;
@@ -15655,7 +15690,7 @@ label:has(+ textarea:disabled) {
     padding: 2px 8px;
     border-radius: var(--radius-grand);
     background: var(--texte-muted, var(--bordure-pleine));
-    color: white;
+    color: var(--texte-sur-accent);
     font-weight: bold;
     text-align: center;
 }
@@ -16147,7 +16182,7 @@ tr.ligne-import-ecartee td {
 
 #calendrier-trimestre .btn-annuler {
     background: var(--btn-annuler);
-    color: white;
+    color: var(--texte-sur-vif);
     border: none;
 }
 
@@ -16178,7 +16213,7 @@ tr.ligne-import-ecartee td {
     padding: 3px 8px;
     background: var(--bleu-tres-pale);
     border-radius: var(--radius-pill);
-    color: var(--bleu-moyen);
+    color: var(--texte-secondaire);
 }
 
 /* 🆕 FIX (1er fév 2026) : Responsive iPad pour section Trimestre */
@@ -17535,11 +17570,11 @@ tr.ligne-import-ecartee td {
 
 /* Accordéon Maintenance - texte rouge foncé visible */
 #accordeon-maintenance > .accordeon-header h3 {
-    color: #c62828;
+    color: var(--texte-rouge);
 }
 
 #accordeon-maintenance > .accordeon-header .accordeon-chevron {
-    color: #c62828;
+    color: var(--texte-rouge);
 }
 
 /* Section Gestion avancée des ressources */
@@ -17993,7 +18028,7 @@ tr.ligne-import-ecartee td {
 }
 .prep-btn-zoom.actif {
     background: var(--accent-primaire);
-    color: #fff;
+    color: var(--texte-sur-accent);
     border-color: var(--accent-primaire);
 }
 .prep-zoom-info {
@@ -18146,12 +18181,12 @@ tr.ligne-import-ecartee td {
 }
 .prep-btn.actif {
     background: var(--accent-primaire);
-    color: #fff;
+    color: var(--texte-sur-accent);
     border-color: var(--accent-primaire);
 }
 .prep-btn.prep-btn-appliquer {
     background: var(--accent-primaire);
-    color: #fff;
+    color: var(--texte-sur-accent);
     font-weight: 600;
 }
 
@@ -18202,7 +18237,7 @@ tr.ligne-import-ecartee td {
     border: none;
     border-radius: 8px;
     background: var(--accent-primaire);
-    color: #fff;
+    color: var(--texte-sur-accent);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
@@ -19750,11 +19785,11 @@ tr.ligne-import-ecartee td {
 }
 .travaux-badge-facsimile {
     background: var(--btn-annuler, #e67e22);
-    color: #fff;
+    color: var(--texte-sur-vif);
 }
 .travaux-badge-exporte {
     background: var(--bleu-clair, #3498db);
-    color: #fff;
+    color: var(--texte-sur-accent);
 }
 .travaux-badge-manquant {
     background: var(--rouge-danger, #dc3545);
@@ -19794,7 +19829,7 @@ tr.ligne-import-ecartee td {
     height: 28px;
     border-radius: 50%;
     background: var(--bleu-clair);
-    color: #fff;
+    color: var(--texte-sur-accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -19849,12 +19884,12 @@ tr.ligne-import-ecartee td {
 
 .pipeline-badge-identifie {
     background: var(--bleu-clair);
-    color: #fff;
+    color: var(--texte-sur-accent);
 }
 
 .pipeline-badge-specifique {
     background: var(--orange-fond, #f59e0b);
-    color: #fff;
+    color: var(--texte-sur-vif);
     font-size: 0.65rem;
     padding: 1px 6px;
     border-radius: 3px;
@@ -20567,7 +20602,7 @@ tr.ligne-import-ecartee td {
 
 .pipeline-toggle-btn.actif {
     background: var(--bleu-clair, #3b82f6);
-    color: #fff;
+    color: var(--texte-sur-accent);
     border-color: var(--bleu-clair, #3b82f6);
 }
 
@@ -21126,7 +21161,7 @@ tr.ligne-import-ecartee td {
 
 .btn-petit.actif {
     background: var(--bleu-clair);
-    color: white;
+    color: var(--texte-sur-accent);
     border-color: var(--bleu-clair);
 }
 
@@ -21212,7 +21247,7 @@ tr.ligne-import-ecartee td {
 }
 .travaux-btn-action.actif {
     background: var(--planif-couleur-selection, var(--accent-primaire));
-    color: #fff;
+    color: var(--texte-sur-accent);
     border-color: var(--planif-couleur-selection, var(--accent-primaire));
 }
 
@@ -21228,7 +21263,7 @@ tr.ligne-import-ecartee td {
 }
 .travaux-btn-action-vert.actif {
     background: var(--vert-succes, #28a745);
-    color: #fff;
+    color: var(--texte-sur-vif);
     border-color: var(--vert-succes, #28a745);
 }
 
@@ -21586,7 +21621,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 .travaux-btn-outil.actif {
     background: var(--bleu-clair);
-    color: white;
+    color: var(--texte-sur-accent);
     border-color: var(--bleu-clair);
 }
 .travaux-btn-outil.actif img {
@@ -22116,7 +22151,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .travaux-autocollant-item.actif {
     background: var(--bleu-clair);
-    color: white;
+    color: var(--texte-sur-accent);
 }
 .travaux-autocollant-sans-image {
     font-size: 24px;
@@ -23426,13 +23461,13 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     font-weight: 600;
     background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-sequence) 25%, transparent);
-    color: var(--planif-couleur-sequence);
+    color: var(--texte-principal);
     flex-shrink: 0;
 }
 .planif-som-pill-duree {
     background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-lecon) 25%, transparent);
-    color: var(--planif-couleur-lecon);
+    color: var(--texte-principal);
 }
 .planif-som-vide {
     font-size: 11.5px;
@@ -24151,12 +24186,12 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-palette-categorie[data-zone="structure"] { background: rgba(147, 51, 234, 0.06); }
 .planif-palette-categorie[data-zone="explicite"] { background: rgba(6, 182, 212, 0.06); }
 
-.planif-palette-categorie[data-zone="pourquoi"]  .planif-palette-zone-label { color: #3b82f6; }
-.planif-palette-categorie[data-zone="quoi"]      .planif-palette-zone-label { color: #f97316; }
-.planif-palette-categorie[data-zone="comment"]   .planif-palette-zone-label { color: #16a34a; }
-.planif-palette-categorie[data-zone="verifier"]  .planif-palette-zone-label { color: #D946EF; }
-.planif-palette-categorie[data-zone="structure"] .planif-palette-zone-label { color: #9333ea; }
-.planif-palette-categorie[data-zone="explicite"] .planif-palette-zone-label { color: #0891b2; }
+.planif-palette-categorie[data-zone="pourquoi"]  .planif-palette-zone-label { color: var(--zone-pourquoi-texte); }
+.planif-palette-categorie[data-zone="quoi"]      .planif-palette-zone-label { color: var(--zone-quoi-texte); }
+.planif-palette-categorie[data-zone="comment"]   .planif-palette-zone-label { color: var(--zone-comment-texte); }
+.planif-palette-categorie[data-zone="verifier"]  .planif-palette-zone-label { color: var(--zone-verifier-texte); }
+.planif-palette-categorie[data-zone="structure"] .planif-palette-zone-label { color: var(--zone-structure-texte); }
+.planif-palette-categorie[data-zone="explicite"] .planif-palette-zone-label { color: var(--zone-explicite-texte); }
 
 /* #444 (10 août 2026) : l'étiquette de famille est devenue un BOUTON
    d'accordéon — la palette compte 18 pastilles en 6 familles et dépassait la
@@ -28548,7 +28583,7 @@ body.mode-clair {
 /* Non reçu — gris neutre */
 .travaux-badge-pill.non-recu {
     background: var(--gris-moyen, var(--texte-secondaire));
-    color: #fff;
+    color: var(--texte-sur-accent);
 }
 
 /* Reçu — bleu pâle */
@@ -28560,19 +28595,19 @@ body.mode-clair {
 /* Importé — turquoise (neutre) */
 .travaux-badge-pill.importe {
     background: var(--turquoise-500, #2da89e);
-    color: #fff;
+    color: var(--texte-sur-vif);
 }
 
 /* Annoté — bleu */
 .travaux-badge-pill.annote {
     background: var(--bleu-clair, var(--accent-primaire));
-    color: #fff;
+    color: var(--texte-sur-accent);
 }
 
 /* Évalué — vert succès */
 .travaux-badge-pill.evalue {
     background: var(--vert-succes, #28a745);
-    color: #fff;
+    color: var(--texte-sur-vif);
 }
 
 /* Reprise en attente de réévaluation ; #927 — évaluation non enregistrée ; statut « Incomplet ; travail en cours »
@@ -28941,9 +28976,9 @@ body.mode-clair {
     font-weight: 600;
     vertical-align: middle;
 }
-.travaux-compteur-pill.evalue { background: var(--vert-succes, #28a745); color: #fff; }
-.travaux-compteur-pill.annote { background: var(--bleu-clair, var(--accent-primaire)); color: #fff; }
-.travaux-compteur-pill.importe { background: var(--turquoise-500, #2da89e); color: #fff; }
+.travaux-compteur-pill.evalue { background: var(--vert-succes, #28a745); color: var(--texte-sur-vif); }
+.travaux-compteur-pill.annote { background: var(--bleu-clair, var(--accent-primaire)); color: var(--texte-sur-accent); }
+.travaux-compteur-pill.importe { background: var(--turquoise-500, #2da89e); color: var(--texte-sur-vif); }
 .travaux-compteur-pill.incomplet { background: var(--pastille-attention-fond); color: var(--pastille-attention-texte); }   /* statut incomplet (25 oct. 2026) */
 .travaux-compteur-pill.non-enregistree { background: var(--pastille-attention-fond); color: var(--pastille-attention-texte); }   /* non verrouillée, vue Archivage (16 nov. 2026) */
 
@@ -29624,7 +29659,7 @@ body.mode-clair {
 }
 .annot-tuile.actif {
     background: var(--bleu-clair);
-    color: white;
+    color: var(--texte-sur-accent);
 }
 /* Éteinte, la tuile garde son fond opaque : collée au bas de la palette, elle passe sur le contenu qui défile. */
 .annot-tuile:disabled {
@@ -30005,7 +30040,7 @@ body.mode-clair {
 .annot-barre2 .barre2-btn.actif {
     background: var(--bleu-clair);
     border-color: var(--bleu-clair);
-    color: white;
+    color: var(--texte-sur-accent);
 }
 .mode-clair .annot-barre2 .barre2-btn.actif .outil-svg-icon {
     filter: brightness(0) invert(1);
@@ -30183,7 +30218,7 @@ body.mode-clair {
 }
 .barre2-pop .annot-tuile.actif {
     background: var(--bleu-clair);
-    color: white;
+    color: var(--texte-sur-accent);
 }
 .mode-clair .barre2-pop .annot-tuile.actif .outil-svg-icon {
     filter: brightness(0) invert(1);

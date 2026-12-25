@@ -2441,8 +2441,8 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
 
     // La couleur de la zone où tombe la moyenne
     const couleurMoyenne = (moyenneAffichee !== null && !tousEnAttente)
-        ? zoneDeLaValeur(zonesBarre, moyenneAffichee / 100).couleur
-        : zonesBarre[zonesBarre.length - 1].couleur;
+        ? window.couleurTexteDeLaZone(zoneDeLaValeur(zonesBarre, moyenneAffichee / 100).zone)
+        : window.couleurTexteDeLaZone(zonesBarre[zonesBarre.length - 1].zone);
 
     // HTML de la moyenne positionnée au-dessus de la barre avec couleur dynamique
     let moyennePositionneeHTML = '';
@@ -2761,10 +2761,10 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
                 ${lignesPAN}
             </div>
             <div class="distribution-legende tb-barre-distribution">
-                <span style="position: absolute; left: 12.5%; transform: translateX(-50%); color: #1bbd7e; font-weight: 600; text-align: center;">${labelStable}</span>
-                <span style="position: absolute; left: 37.5%; transform: translateX(-50%); color: #11aec5; font-weight: 600; text-align: center;">${labelDefi}</span>
-                <span style="position: absolute; left: 62.5%; transform: translateX(-50%); color: #2994ee; font-weight: 600; text-align: center;">${labelEmergent}</span>
-                <span style="position: absolute; left: 87.5%; transform: translateX(-50%); color: #4f74f3; font-weight: 600; text-align: center;">${labelCritique}</span>
+                <span style="position: absolute; left: 12.5%; transform: translateX(-50%); color: var(--badge-pattern-stable-texte); font-weight: 600; text-align: center;">${labelStable}</span>
+                <span style="position: absolute; left: 37.5%; transform: translateX(-50%); color: var(--badge-pattern-defi-texte); font-weight: 600; text-align: center;">${labelDefi}</span>
+                <span style="position: absolute; left: 62.5%; transform: translateX(-50%); color: var(--badge-pattern-emergent-texte); font-weight: 600; text-align: center;">${labelEmergent}</span>
+                <span style="position: absolute; left: 87.5%; transform: translateX(-50%); color: var(--badge-pattern-critique-texte); font-weight: 600; text-align: center;">${labelCritique}</span>
             </div>
             ${interpretation ? `<div class="interpretation-barre" style="margin-top: 8px;">${interpretation}</div>` : ''}
         </div>
@@ -2797,7 +2797,7 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
                     <div class="barre-rai-overlay"></div>
                 </div>
                 <div class="distribution-legende tb-barre-distribution">
-                    <span style="position: absolute; left: 16.5%; transform: translateX(-50%); color: var(--bleu-clair); font-weight: 600; text-align: center;">Niveau 1<br>Universel<br><span class="tb-texte-mini" style="color: var(--texte-muted);">0 (0\u00a0%)</span></span>
+                    <span style="position: absolute; left: 16.5%; transform: translateX(-50%); color: var(--rai-1-texte); font-weight: 600; text-align: center;">Niveau 1<br>Universel<br><span class="tb-texte-mini" style="color: var(--texte-muted);">0 (0\u00a0%)</span></span>
                     <span style="position: absolute; left: 49.5%; transform: translateX(-50%); color: var(--jetons-reprise-titre); font-weight: 600; text-align: center;">Niveau 2<br>Préventif<br><span class="tb-texte-mini" style="color: var(--texte-muted);">0 (0\u00a0%)</span></span>
                     <span style="position: absolute; left: 83%; transform: translateX(-50%); color: var(--den-violet); font-weight: 600; text-align: center;">Niveau 3<br>Intensif<br><span class="tb-texte-mini" style="color: var(--texte-muted);">0 (0\u00a0%)</span></span>
                 </div>
@@ -2992,9 +2992,9 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
                 ${lignesPAN}
             </div>
             <div class="distribution-legende tb-barre-distribution">
-                <span style="position: absolute; left: 16.5%; transform: translateX(-50%); color: var(--bleu-clair); font-weight: 600; text-align: center;">${labelNiveau1}</span>
-                <span style="position: absolute; left: 49.5%; transform: translateX(-50%); color: #6366f1; font-weight: 600; text-align: center;">${labelNiveau2}</span>
-                <span style="position: absolute; left: 83%; transform: translateX(-50%); color: #7c3aed; font-weight: 600; text-align: center;">${labelNiveau3}</span>
+                <span style="position: absolute; left: 16.5%; transform: translateX(-50%); color: var(--rai-1-texte); font-weight: 600; text-align: center;">${labelNiveau1}</span>
+                <span style="position: absolute; left: 49.5%; transform: translateX(-50%); color: var(--rai-2-texte); font-weight: 600; text-align: center;">${labelNiveau2}</span>
+                <span style="position: absolute; left: 83%; transform: translateX(-50%); color: var(--rai-3-texte); font-weight: 600; text-align: center;">${labelNiveau3}</span>
             </div>
             ${interpretation ? `<div class="interpretation-barre" style="margin-top: 8px;">${interpretation}</div>` : ''}
         </div>
