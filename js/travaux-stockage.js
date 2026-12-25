@@ -940,6 +940,30 @@
     }
 
     /**
+     * L'application rouvrirait-elle sans réseau ? LIT l'état de la réserve hors ligne, vérifié par le service
+     * worker (js/reserve-hors-ligne.js) : « oui » seulement quand la réserve est complète (1.292, lot B).
+     * @returns {Promise<boolean|null>} `null` là où la réserve n'a pas sa place (file://, aperçu, navigateur sans service worker)
+     */
+    async function lireOuvertureSansReseau() {
+        const reserve = window.reserveHorsLigne;
+        if (!reserve || typeof reserve.etat !== 'function') return null;
+        try {
+            const etat = await reserve.etat();
+            return etat ? etat.complet === true : null;
+        } catch (e) {
+            console.warn('[Travaux-Stockage] état de la réserve hors ligne illisible :', e && e.message);
+            return null;
+        }
+    }
+
+    /** La ligne « S'ouvre sans réseau » de l'encadré « Espace de stockage ». Chaîne vide quand l'état est inconnu. */
+    function direOuvertureSansReseau(etat) {
+        if (etat === true) return 'S\'ouvre sans réseau : oui';
+        if (etat === false) return 'S\'ouvre sans réseau : pas encore. Garde Luciole ouverte en ligne un moment.';
+        return '';
+    }
+
+    /**
      * Compte le nombre total de fichiers et leur taille
      * @returns {Object} {nombre, tailleTotale, tailleFormatee}
      */
@@ -1558,6 +1582,8 @@
         estimerQuota: estimerQuota,
         lireStockageProtege: lireStockageProtege,
         direStockageProtege: direStockageProtege,
+        lireOuvertureSansReseau: lireOuvertureSansReseau,
+        direOuvertureSansReseau: direOuvertureSansReseau,
         statistiquesFichiers: statistiquesFichiers,
         // Annotations
         obtenirAnnotations: obtenirAnnotations,

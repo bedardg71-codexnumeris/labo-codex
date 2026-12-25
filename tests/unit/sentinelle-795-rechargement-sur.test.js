@@ -41,6 +41,28 @@ function monter({ protocol = 'https:', sonde }) {
     return { fauxWindow, journal };
 }
 
+describe('1.292 · sans serveur, la réserve hors ligne complète rend le rechargement sûr', () => {
+    const sansServeur = () => { throw new TypeError('Failed to fetch'); };
+
+    it('réserve complète : la page se recharge, sans fenêtre', async () => {
+        const { fauxWindow, journal } = monter({ sonde: sansServeur });
+        fauxWindow.reserveHorsLigne = { etat: async () => ({ complet: true }) };
+        await expect(fauxWindow.rechargerSiLeServeurRepond()).resolves.toBe(true);
+        expect(journal.reloads).toBe(1);
+        expect(journal.dialogues).toHaveLength(0);
+    });
+
+    it('réserve incomplète, absente ou illisible : le refus reste', async () => {
+        for (const reserve of [{ etat: async () => ({ complet: false }) }, { etat: async () => null }, { etat: async () => { throw new Error('muet'); } }, undefined]) {
+            const { fauxWindow, journal } = monter({ sonde: sansServeur });
+            fauxWindow.reserveHorsLigne = reserve;
+            await expect(fauxWindow.rechargerSiLeServeurRepond()).resolves.toBe(false);
+            expect(journal.reloads).toBe(0);
+            expect(journal.dialogues).toHaveLength(1);
+        }
+    });
+});
+
 describe('#795 · la sonde décide du rechargement', () => {
     it('serveur qui répond : la page se recharge', async () => {
         const { fauxWindow, journal } = monter({ sonde: () => ({ ok: true, status: 200 }) });

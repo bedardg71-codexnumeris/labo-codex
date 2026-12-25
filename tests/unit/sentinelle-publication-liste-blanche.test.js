@@ -77,9 +77,10 @@ describe('rien ne déborde : la publication ne contient que la liste blanche', (
         // ⚠ ESSAI SEULEMENT (`essai/police-luciole`, 7 déc. 2026) : `fonts/`, la police Luciole.
         // 12 déc. 2026 (Grégoire) : `Logo/`, mais seulement ses fichiers « luciole-* » (logos et icônes de Luciole).
         // 22 déc. 2026 : `effacer.html`, la page à part de « Effacer Luciole de cet appareil » (sans elle, le geste donnerait 404).
+        // 23 déc. 2026 (1.292) : `reconnexion.html`, le détour par le réseau de « Me reconnecter » (session expirée).
         // 23 déc. 2026 (1.292) : `sw.js`, le service worker de la réserve hors ligne, ÉCRIT par le script (il n'est pas au dépôt).
         expect(racinePubliee).toEqual(['Logo', 'autocollants', 'css', 'departs', 'departs.html', 'effacer.html', 'fonts', 'icons', 'img', 'index.html', 'js', 'libs',
-            'styles.css', 'sw.js', 'version.js', 'version.json']);
+            'reconnexion.html', 'styles.css', 'sw.js', 'version.js', 'version.json']);
         expect([...fichiers].filter((f) => f.startsWith('Logo/') && !/^Logo\/luciole-[^/]+$/.test(f))).toEqual([]);
     });
 

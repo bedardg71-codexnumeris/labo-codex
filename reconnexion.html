@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <!-- LE DÉTOUR DE « Me reconnecter » (1.292, lot B, 23 déc. 2026).
+         L'application est servie par sa réserve hors ligne : la page de connexion de Cloudflare Access ne paraît
+         plus à l'ouverture. Cette page-ci n'est JAMAIS en réserve (scripts/construire-publication.mjs, AU_RESEAU) :
+         la demander passe par le réseau, donc par la page de connexion quand la session a expiré. Une fois
+         servie, elle ramène aussitôt à l'application. Aucun script, aucune donnée. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'">
+    <meta http-equiv="refresh" content="0; url=./">
+    <title>Luciole</title>
+</head>
+<body>
+    <a href="./">Luciole</a>
+</body>
+</html>
