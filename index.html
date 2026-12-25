@@ -1114,7 +1114,11 @@
         /* Le bouton qui confirme, dans une fenêtre de l'application (`#overlay-ui-dialogue`, variante « danger »), porte
            `.btn-supprimer` : gelé, « Retirer l'appréciation » ne pouvait pas se confirmer. Une fenêtre de confirmation
            répond à un geste déjà offert, et l'écriture reste gardée par le refus de js/modes.js. */
-        body.mode-archive:not(.mode-ecriture-temp) .btn-supprimer:not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *),
+        /* 25 déc. 2026, MESURÉ dans Chromium (trimestre actif clos, vrais touchers) : le champ et les choix de ces
+           fenêtres étaient gelés aussi, et, dans la fenêtre de clôture (`#overlay-cloture-trimestre`), le nom à
+           retaper et le bouton « Clore définitivement » d'un AUTRE trimestre clos. Même raison : ces fenêtres
+           répondent à un geste déjà offert. Leurs champs et leurs boutons sont dégelés ; rien d'autre ne l'est. */
+        body.mode-archive:not(.mode-ecriture-temp) .btn-supprimer:not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *),
         body.mode-archive:not(.mode-ecriture-temp) .btn-modifier:not(.ouvert-au-trimestre-clos *),
         body.mode-archive:not(.mode-ecriture-temp) .btn-ajouter:not(.ouvert-au-trimestre-clos *) {
             opacity: 0.5;
@@ -1122,9 +1126,9 @@
             cursor: not-allowed;
         }
 
-        body.mode-archive:not(.mode-ecriture-temp) input:not([type="search"]):not([id^="recherche-"]):not([id^="inclure-"]):not([id^="checkbox-"]):not([id^="v2-"]):not(#prenomTesteur):not(.rl-champ):not(.ouvert-au-trimestre-clos *),
-        body.mode-archive:not(.mode-ecriture-temp) textarea:not([id^="textarea-rapport-"]):not(#descriptionBug):not(.ouvert-au-trimestre-clos *),
-        body.mode-archive:not(.mode-ecriture-temp) select:not(#selectTrimestreActif):not([id^="filtre-"]):not([id^="v2-"]):not(#select-rappel-backup):not([id^="selecteur"]):not([id^="selectTri"]):not(.eval-actions-select):not(.rl-champ):not(.ouvert-au-trimestre-clos *) {
+        body.mode-archive:not(.mode-ecriture-temp) input:not([type="search"]):not([id^="recherche-"]):not([id^="inclure-"]):not([id^="checkbox-"]):not([id^="v2-"]):not(#prenomTesteur):not(.rl-champ):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *),
+        body.mode-archive:not(.mode-ecriture-temp) textarea:not([id^="textarea-rapport-"]):not(#descriptionBug):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *),
+        body.mode-archive:not(.mode-ecriture-temp) select:not(#selectTrimestreActif):not([id^="filtre-"]):not([id^="v2-"]):not(#select-rappel-backup):not([id^="selecteur"]):not([id^="selectTri"]):not(.eval-actions-select):not(.rl-champ):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *) {
             pointer-events: none;
             opacity: 0.7;
             background-color: var(--surface-carte, #1a3a48);

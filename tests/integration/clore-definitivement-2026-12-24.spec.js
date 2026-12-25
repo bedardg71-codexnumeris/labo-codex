@@ -39,13 +39,13 @@ async function ouvrir(page, options) {
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
     await attendreApplication(page);
-    await page.evaluate(async ({ CLOS, ACTIF, FICHIER, sansFichier }) => {
+    await page.evaluate(async ({ CLOS, ACTIF, FICHIER, sansFichier, actifClos }) => {
         const clos = { id: CLOS, nom: 'Automne 2031', archive: true, dateFin: '2031-12-20' };
         if (!sansFichier) clos.codexDataAnonyme = { nom: FICHIER, date: '2031-12-20' };
         // Clos par la fenêtre d'aujourd'hui : les notes livrées sont inscrites. `sansFichier` : un trimestre clos AVANT, sans elles.
         if (!sansFichier) await db.set(CLOS + '_notesLivrees', { '2031001': { note: 71, retenue: false }, '2031002': { note: null, retenue: false } });
         await db.set(CLOS + '_indicesCP', { '2031001': { actuel: { C: 80, P: 71 } } });
-        await db.set('trimestres', [{ id: ACTIF, nom: 'Hiver 2032', actif: true }, clos]);
+        await db.set('trimestres', [Object.assign({ id: ACTIF, nom: 'Hiver 2032', actif: true }, actifClos ? { archive: true, dateFin: '2032-05-20' } : {}), clos]);
         await db.set('trimestreActif', ACTIF);
         await db.set('cours', [{ id: 'C1', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature' }]);
         await db.set(CLOS + '_groupesCours', [{ id: 'GC_A1', coursId: 'C1', groupeNum: '00001', nom: 'A2031-601-101-MQ-00001' }]);
@@ -58,7 +58,14 @@ async function ouvrir(page, options) {
         ]);
         await db.set(CLOS + '_presences', [{ date: '2031-09-03', da: '2031002', statut: 'present' }]);
         await db.set(ACTIF + '_groupeEtudiants', [{ id: 11, da: '2032011', prenom: 'Florence', nom: 'Gauthier', groupe: '00001', sa: '', caf: '' }]);
-    }, { CLOS, ACTIF, FICHIER, sansFichier: !!options.sansFichier });
+    }, { CLOS, ACTIF, FICHIER, sansFichier: !!options.sansFichier, actifClos: !!options.actifClos });
+    if (options.actifClos) {
+        // Le trimestre ACTIF est clos lui aussi : la page se recharge pour que la garde du mode archive soit posée.
+        await page.evaluate(async () => { if (db.flush) await db.flush(); });
+        await page.reload();
+        await page.waitForLoadState('domcontentloaded');
+        await attendreApplication(page);
+    }
 }
 
 /** Tout ce que le navigateur garde, en un seul texte : IndexedDB, localStorage et cache mémoire. */
@@ -133,6 +140,46 @@ test.describe('Clore définitivement un trimestre clos', () => {
         expect(etat.traces[0]).toMatchObject({ id: CLOS, nom: 'Automne 2031', eleves: 2, fichier: FICHIER });
         // La bibliothèque redessinée dit la trace.
         await expect(page.locator('#modalBibliothequeTrimestres')).toContainText('Trimestre clos définitivement : Automne 2031.');
+    });
+
+    // 25 déc. 2026 — MESURÉ : quand le trimestre ACTIF est clos (entre deux trimestres), la garde du mode archive
+    // (index.html) gelait le nom à retaper et le bouton rouge de cette fenêtre : le geste ne se menait pas au bout au
+    // toucher. Ce banc passe par de VRAIS touchers (`click()` de Playwright vérifie que l'élément reçoit le pointeur ;
+    // `dispatchEvent` et `fill` ne le vérifient pas, et c'est ainsi que le défaut avait passé).
+    test('⭐ trimestre actif clos : le geste se mène au bout au toucher, du rappel de l\'accueil au bouton rouge', async ({ page }) => {
+        await ouvrir(page, { actifClos: true });
+        expect(await page.evaluate(() => document.body.classList.contains('mode-archive'))).toBe(true);
+        await page.locator('.accueil-rappel-cloture [data-action="confirmerClotureDefinitive"]').click();
+        const fenetre = page.locator('#overlay-cloture-trimestre');
+        await expect(fenetre).toBeVisible();
+        // Rien de ce qui se touche dans la fenêtre n'est gelé.
+        expect(await fenetre.evaluate((el) => Array.from(el.querySelectorAll('input, select, textarea, button'))
+            .filter((x) => x.offsetParent !== null && getComputedStyle(x).pointerEvents === 'none').map((x) => x.id || x.getAttribute('data-cloture') || x.className))).toEqual([]);
+        const clore = fenetre.locator('[data-cloture="clore"]');
+        await fenetre.locator('#cloture-nom-retape').click();
+        await page.keyboard.type('Automne 2031');
+        await expect(clore).toBeEnabled();
+        await clore.click();
+        await expect(fenetre).toHaveCount(0);
+        const reste = await toutLeStockage(page);
+        NOMS.forEach((n) => expect(reste, n).not.toContain(n));
+        expect(await page.evaluate(() => db.getSync('trimestres', []).map((t) => t.id))).toEqual([ACTIF]);
+
+        // Les fenêtres de l'application : le champ, les choix et le bouton rouge reçoivent le toucher aussi.
+        const choisi = page.evaluate(() => window.uiDialogues.demanderChoix({ titre: 'Essai', message: 'Essai', choix: [{ valeur: 'a', libelle: 'A' }, { valeur: 'b', libelle: 'B' }] }));
+        await page.locator('#ui-dialogue-choix-1').click();
+        await page.locator('#overlay-ui-dialogue .modal-actions .btn-principal').click();
+        expect(await choisi).toBe('b');
+        const saisi = page.evaluate(() => window.uiDialogues.demanderSaisie({ titre: 'Essai', message: 'Essai', variante: 'danger', texteConfirmer: 'Confirmer' }));
+        await page.locator('#ui-dialogue-saisie').click();
+        await page.keyboard.type('mot');
+        await page.locator('#overlay-ui-dialogue .modal-actions .btn-supprimer').click();
+        expect(await saisi).toBe('mot');
+        // Hors de ces fenêtres, la garde tient : un champ ordinaire de la page reste gelé.
+        expect(await page.evaluate(() => {
+            const champ = document.createElement('input'); champ.type = 'text'; document.body.appendChild(champ);
+            const gele = getComputedStyle(champ).pointerEvents; champ.remove(); return gele;
+        })).toBe('none');
     });
 
     test('⭐ correction à S9 : une liste revue ET corrigée est réécrite, et le fichier fait à « Clore » est à refaire', async ({ page }) => {
