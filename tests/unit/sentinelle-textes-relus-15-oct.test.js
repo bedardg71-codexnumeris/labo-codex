@@ -196,7 +196,7 @@ describe('Blocs 6, 7, 8 — le profil et le réglage décrivent, ils ne prescriv
         const carte = tranche(lire('js/profil-etudiant-sections-affichage.js'), 'function genererSectionMobilisation(da) {', '\nfunction ');
         expect(carte).not.toContain('<span class="profil-indicateur-label">Mobilisation (M)</span>');
         expect(carte).not.toContain('${indices.M}');
-        const retour = tranche(lire('js/indices.js'), '    return {\n        A: (A === null) ? null : Math.round(A * 100),', '\n    };');
+        const retour = tranche(lire('js/indices.js'), '        A: (A === null) ? null : Math.round(Math.round(A * 100 * 1e6) / 1e6),', '\n    };');
         expect(retour, 'calculerTousLesIndices rend de nouveau M').not.toMatch(/\bM:/);
         // Les branches de la prose lisent A et C, pas M : `interpreterMobilisation` reste, et a d'autres lecteurs.
         expect(carte).toContain('interpreterMobilisation(A, C)');

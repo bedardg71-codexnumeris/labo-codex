@@ -132,12 +132,11 @@ diagnostiquerSuiviApprentissage(da)  →  profil-etudiant.js (lignes 5377+)
 | IPB | Direction | Diagnostic |
 |-----|-----------|------------|
 | 0 | — | Maitrise acquise |
-| 1 | ↗ | Difficulte resolue |
 | 1 | → ou ↘ | Difficulte recente |
 | 2 | ↗ | Progression |
 | 2 | → | Plateau |
 | 2 | ↘ | Difficulte constante |
-| >= 3 | ↗ | Progression lente |
+| >= 3 | ↗ | En consolidation |
 | >= 3 | → ou ↘ | Difficulte persistante |
 
 > **#744 (17 sept. 2026)** : ce diagnostic decrit la PERSISTANCE et ne rend plus de palier. Le palier

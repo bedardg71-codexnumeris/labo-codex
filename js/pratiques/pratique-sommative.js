@@ -113,14 +113,15 @@ class PratiqueSommative {
         const productions = this._lireProductions();
         // #1176 : une copie non recevable que la règle écarte sort comme une copie non remise ; gardée, elle vaut 0.
         const regle = this._sortCopieNonRecevable();
-        // #738 : un travail non remis sort du calcul si la pratique le dit ; sinon il y entre avec sa note, comme avant.
+        // #738 : un travail non remis sort du calcul si la pratique le dit ; sinon il y entre à 0, même si sa copie
+        // porte encore la note d'une évaluation faite avant « Non reçu » (décision du 22 déc. 2026).
         const regleNonRemis = this._sortNonRemis();
         const copies = this._lireEvaluations().filter(e =>
             e.etudiantDA === da && window.evaluationEntreDansLaNote(e) && !window.copieNonRecevableEcartee(e, regle)
             && !window.nonRemisEcarte(e, regleNonRemis)
         );
         const { moyennePortfolio, blocs } = window.calculerNoteDeuxBlocs(window.lireModeleCumulatif(), {
-            copies, productions, idsPool: [], terminalId: null, estFinale: false, regleNonRecevable: regle
+            copies, productions, idsPool: [], terminalId: null, estFinale: false, regleNonRecevable: regle, regleNonRemis
         });
         return {
             // ⚠ La note passe par l'indice (÷ 100) : le récit la relit × 100, et le banc d'équivalence fige ce chiffre.
@@ -164,6 +165,13 @@ class PratiqueSommative {
         // Le récit ne refiltre pas les copies et ne relit aucune pondération. #1176 : une copie non recevable écartée
         // n'est pas nommée, comme une copie non remise (le calcul ne l'a pas reçue).
         const regle = this._sortCopieNonRecevable();
+        // #738, le reste (22 déc. 2026) : une copie « Non reçu » qui porte encore la note de son évaluation, comptée 0
+        // par la règle « zero », se dit à 0, sans le niveau de l'évaluation gardée (il n'a pas servi au calcul). Un
+        // non-remis déjà noté 0 garde sa ligne d'avant (le banc d'équivalence du 4 déc. la fige).
+        const regleNonRemisDuCalcul = this._sortNonRemis();
+        const nonRemiseAZero = (e) => regleNonRemisDuCalcul === 'zero' && window.evaluationNonRemise(e)
+            && !window.valeurCopieNonRecevable(e, regle) && e.noteFinale !== 0;
+        const noteDuCalcul = (e) => (window.noteRetenueParLeCalcul(e, regle, regleNonRemisDuCalcul) ?? null);
         const { indiceP, termes } = this.calculerDetailsPerformance(da);
         const poidsDeLaCopie = new Map(termes.map(t => [t.copie, t.poids]));
         const pondProd = (e) => poidsDeLaCopie.get(e);
@@ -193,16 +201,16 @@ class PratiqueSommative {
                 productionId: e.productionId,
                 echelleId: e.echelleId ?? null,
                 date: e.dateEvaluation || null,
-                niveau: niveauDuRecit(e),   // code BRUT — traduit par l'échelle à la vue ; #941 lot S1 : aucun en points
+                niveau: nonRemiseAZero(e) ? null : niveauDuRecit(e),   // code BRUT — traduit par l'échelle à la vue ; #941 lot S1 : aucun en points
                 enPoints: estEnPoints(e),
-                note: (window.noteRetenueParLeCalcul(e, regle) ?? null),   // la note que calculerPerformance retient (parité)
+                note: noteDuCalcul(e),   // la note que calculerPerformance retient (parité)
                 sort: 'compte',
                 // #921 — le poids en NOMBRE, pour qui écrit la ligne de calcul (profil) : `ponderation` est le poids que
                 // le calcul a donné à la copie (la pondération de sa production, 1 par défaut), `poids` sa part en %
                 // des copies comptées.
                 ponderation: pondProd(e),
                 poids: poidsPct(e),
-                detail: 'comptée une fois · poids ' + formaterPourcentage(poidsPct(e), 0)
+                detail: (nonRemiseAZero(e) ? 'non remise · comptée 0 · poids ' : 'comptée une fois · poids ') + formaterPourcentage(poidsPct(e), 0)
             });
         });
 
@@ -213,7 +221,7 @@ class PratiqueSommative {
                 date: e.dateEvaluation || null,
                 niveau: niveauDuRecit(e),
                 enPoints: estEnPoints(e),
-                note: (window.noteRetenueParLeCalcul(e, regle) ?? null),
+                note: noteDuCalcul(e),
                 sort: 'ecarte',
                 detail: 'pondération 0 · non comptée'
             });

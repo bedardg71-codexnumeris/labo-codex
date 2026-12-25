@@ -288,7 +288,9 @@ describe('#626 · M2 / D5 — les clés mortes ne sont plus lues', () => {
         // ↻ 11 oct. 2026 (#634) : l'aperçu ne lit plus `pratiquesConfigurables` lui-même ; il
         // passe par la résolution de la note, qui la lit (pratique-registre.js). Tenu par
         // `sentinelle-634-seuil-p-comme-la-note`, sur les modules réels.
-        expect(code('js/tableau-bord-apercu.js')).toContain('obtenirConfigPratiqueActive()');
+        // ↻ 23 déc. 2026 (#1206) : le seuil se lit par `minimumDeLaPratiqueActive` (profil-etudiant-calculs.js), la même
+        // lecture que la fiche Performance ; l'aperçu ne lit plus la configuration lui-même.
+        expect(code('js/tableau-bord-apercu.js')).toContain('window.minimumDeLaPratiqueActive()');
     });
 });
 

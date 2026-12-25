@@ -147,7 +147,8 @@ class PratiquePANStandards {
             e.etudiantDA === da &&
             artefactsIds.includes(e.productionId) &&
             window.evaluationEntreDansLaNote(e) &&
-            !window.copieNonRecevableEcartee(e, regle)
+            !window.copieNonRecevableEcartee(e, regle) &&
+            !window.copieNonRemiseHorsDuCalcul(e, null)   // #738 (22 déc. 2026) : évaluée puis « Non reçu », elle manque au pool
         );
     }
 
@@ -265,7 +266,8 @@ class PratiquePANStandards {
             e.etudiantDA === da &&
             e.productionId === terminalId &&
             window.evaluationEntreDansLaNote(e) &&
-            !window.copieNonRecevableEcartee(e, regle)
+            !window.copieNonRecevableEcartee(e, regle) &&
+            !window.copieNonRemiseHorsDuCalcul(e, null)   // #738 : une terminale « Non reçu » manque (`terminaleManquante`)
         );
         if (evalTerminale) return window.noteRetenueParLeCalcul(evalTerminale, regle);
         const manqueAuxNotesFinales = config.notesFinales && window.terminaleManquante(evaluations, da, terminalId, regle);

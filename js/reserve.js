@@ -102,7 +102,9 @@ var CLES_FILTRER_PAR_DA = [
     // seules celles des élèves du groupe partent avec lui.
     'inscriptionsCibles',
     // La note retenue (8 déc. 2026) : un objet { [da]: entrée } ; celles des élèves du groupe partent avec lui.
-    'notesRetenues'
+    'notesRetenues',
+    // Les notes livrées (24 déc. 2026), inscrites à « Clore » : un objet { [da]: { note, retenue } } ; celles des élèves du groupe partent avec lui.
+    'notesLivrees'
 ];
 
 // Clés à NE PAS filtrer (partagées entre groupes du même cours/trimestre)
@@ -975,6 +977,25 @@ async function _collecterDonnees(trimestre, gc, onProg) {
     };
 
     return { donnees: donnees, stats: stats };
+}
+
+/**
+ * 1.293 (lot D) : ce qu'un groupe-cours d'un trimestre NOMMÉ tient en base, dans la forme qu'une archive
+ * rend à sa lecture (`{ meta, donnees, dossier }`). Le geste de clôture en tire le codex data anonymisé
+ * sans passer par un fichier. Tout se lit par `<trimestre>_…` : jamais par le trimestre actif, puisqu'on
+ * clôt toujours un trimestre qu'on a quitté. Lecture seule ; les copies (blobs) ne sont pas lues.
+ * @returns {Promise<{meta: Object, donnees: Object, dossier: string, nombreEtudiants: number}|null>} null si le groupe-cours est inconnu
+ */
+async function lireGroupeCoursEnBase(trimestre, groupeCoursId) {
+    var gc = _resoudreGroupeCours(trimestre, groupeCoursId);
+    if (!gc) return null;
+    var collecte = await _collecterDonnees(trimestre, gc, function() {});
+    return {
+        meta: { trimestre: trimestre, cours: gc.codeCours || '', groupe: gc.groupe },
+        donnees: collecte.donnees,
+        dossier: _nomDossier(trimestre, gc),
+        nombreEtudiants: collecte.stats.nombreEtudiants
+    };
 }
 
 /* ===============================
@@ -2069,6 +2090,8 @@ window.Reserve = {
     hydrateDepuisFSAPI: _hydrateManifesteDepuisFSAPI,
     // #1021 : la règle de chaque clé du trimestre (le banc la demande pour tout le registre).
     classerCleTrimestre: _classerCleTrimestre,
+    // 1.293 (lot D) : la lecture d'un groupe-cours en base, pour le codex data anonymisé de la clôture.
+    lireGroupeCoursEnBase: lireGroupeCoursEnBase,
     // E1 (#1022) : l'archive d'un trimestre entier (reserve-trimestre.js) passe par le même
     // dépôt et les mêmes empreintes.
     deposerArchive: _deposerArchive,

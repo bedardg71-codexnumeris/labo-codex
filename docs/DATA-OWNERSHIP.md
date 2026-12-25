@@ -41,6 +41,7 @@ ci-dessous.
 | `evaluationsSauvegardees` | NS | `evaluation-sauvegarde.js` (post-refactor 21 mai) | liste-evaluations, profil-etudiant-*, travaux-resolution, export-pdf (36 lecteurs) | **7 contourneurs : echelles, evaluation-jetons, evaluation-chargement, evaluation, liste-evaluations, migration-diagnostic, travaux-ui** (violation #2 ci-dessous) | ~1.2 Mo (IDB) |
 | `presences` | NS | `saisie-presences.js` | indices, profil-etudiant, presences-apercu (7 lecteurs) | — (corrigé Tier 6.4, avril 2026) | < 200 Ko |
 | `notesRetenues` | NS | `note-retenue.js` (8 déc. 2026 : la note finale fixée par l'enseignant·e, objet `{ [da]: {note, calculeeAuMoment, date} }`, par le témoin) | profil-etudiant-sections-affichage, tableau-notation, export-resultats-finaux, synthese-retroaction-data | — | < 200 Ko |
+| `notesLivrees` | NS | `cloture-trimestre.js` (24 déc. 2026 : la note finale de chaque élève, inscrite à « Clore », objet `{ [da]: {note, retenue} }` ; `note` null = aucune note livrée ; `retenue` = fixée par l'enseignant·e) | codex-data-anonyme.js (fichier sans nom), portrait de fin de trimestre (à venir) ; nommée par `CLES_TRIMESTRE`, la Réserve, `CorrectionDA.FAMILLES`, `vue-simple-donnees.js` | — | < 200 Ko |
 | `fichiersTravaux` | NS | `travaux-stockage.js` | travaux-ui, travaux-export-pdf | `migration-diagnostic.js` (rétention IDB) | ~3.8 Mo (IDB) |
 | `annotationsTravaux` | NS | `travaux-stockage.js` | travaux-ui, travaux-export-pdf | `modelisation.js` (cas particulier outils) | < 200 Ko |
 | `corbeilleFichiers` | NS | `travaux-stockage.js` | travaux-ui | `migration-diagnostic.js` (rétention) | < 200 Ko |
@@ -143,6 +144,7 @@ ci-dessous.
 | `travaux-fond-canvas` | G | `travaux-ui.js` (rubrique « Fond du canevas » du menu « Annoter » / « Évaluer ») | `travaux-ui.js` seul | Même forme que `planif-fond-canvas`, clé distincte : la copie annotée et la carte gardent chacune leur fond. Inscrite au registre le 8 oct. 2026 (même trouvaille). |
 | `modeApplication` | G | `modes.js` | tous les modules via `obtenirDonneesSelonMode` | **2 écrivains : demo-activation, modes** (violation mineure héritée — demo-activation force le mode au démarrage). Valeurs : `'normal'` ou `'anonymisation'` |
 | `seuilsInterpretation` | G | `interpretation-config.js` (cible) | preferences-v2, profil-etudiant-*, indices | **2 écrivains : interpretation-config, preferences-v2** (violation mineure #16 — découverte 22 mai) |
+| `pseudonymeCodexData` | G | `cloture-trimestre.js` (seul écrivain, par un geste de la personne : un codex data anonymisé enregistré à la clôture d'un trimestre) | `cloture-trimestre.js` seul (le champ « Ton pseudonyme dans le fichier » est prérempli) | Chaîne. Le pseudonyme que l'enseignant·e s'est choisi : il remplace son nom dans le codex data anonymisé et reste le même d'un fichier à l'autre. Écrit seulement quand le fichier est confirmé enregistré. Inscrite le 23 déc. 2026 (1.293, lot D). |
 | `rapportsBugArchives` | G | `rapport-bug.js` | main (audit AQPC seuil 20) | Phase 6.2 AQPC 22 mai : seuil 50 → 20 + migration idempotente |
 
 ---

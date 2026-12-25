@@ -7597,6 +7597,10 @@
                         <button class="btn btn-secondaire" data-action="exporterSyntheseResultatsCSV">
                             Exporter la synthèse (CSV)
                         </button>
+                        <!-- #333, lot 3 (23 déc. 2026) : le bilan d'une page remis à l'élève, un PDF ou un .zip pour le groupe -->
+                        <button class="btn btn-secondaire" data-action="ouvrirBilansFinDeTrimestre">
+                            Bilans d'une page (PDF)
+                        </button>
                     </div>
 
                     <p id="tdb-horodatage" class="text-muted u-text-right" style="font-size: 0.72rem; opacity: 0.6; margin-top: 1.5rem"></p>
@@ -10300,7 +10304,19 @@
                         <div class="accordeon-contenu">
                             <p>Clore un trimestre le fige en lecture seule, une fois terminé. Clore ne libère aucun espace.</p>
 
-                            <p class="mt-10"><strong>Comment clore :</strong> dans Cadre › Trimestre, accordéon Trimestre, « Consulter la bibliothèque » ; sur la rangée d'un trimestre ouvert, ⋮ › « Clore », puis confirme. Le trimestre actif ne se clôt pas (sa rangée n'a pas de ⋮) : il faut d'abord en activer un autre.</p>
+                            <p class="mt-10"><strong>Comment clore :</strong> dans Cadre › Trimestre, accordéon Trimestre, « Consulter la bibliothèque » ; sur la rangée d'un trimestre ouvert, ⋮ › « Clore ». Le trimestre actif ne se clôt pas (sa rangée n'a pas de ⋮) : il faut d'abord en activer un autre.</p>
+
+                            <!-- 1.293 (lot D, 23 déc. 2026) : les trois étapes de la fenêtre de clôture. Mots validés par Grégoire le 23 déc., 18 h 06 (rapport du lot, D-T25). -->
+                            <p class="mt-10"><strong>La fenêtre propose trois étapes, dans cet ordre :</strong></p>
+                            <ol class="mt-5">
+                                <li><strong>Garder un codex data anonymisé.</strong> Un fichier pour la recherche : les évaluations, les rétroactions et les indices du trimestre, sans nom ni DA. Tu choisis un pseudonyme, tu relis les mots qui sont peut-être des noms, puis tu enregistres le fichier. Tu peux aussi ne pas en garder.</li>
+                                <li><strong>Effacer les services adaptés et la mesure d'aide</strong> des fiches des élèves de ce trimestre. La case est cochée d'avance ; tu peux la décocher.</li>
+                                <li><strong>Clore.</strong> Rien n'est changé dans le trimestre avant ce bouton : « Annuler » le laisse comme il était.</li>
+                            </ol>
+
+                            <p class="mt-10"><strong>Ce que l'effacement ne touche pas :</strong> les codex et les archives déjà enregistrés gardent ces renseignements, et les dossiers des services d'aide restent tels quels. Rouvrir le trimestre ne ramène pas ce qui est effacé.</p>
+
+                            <p class="mt-10"><strong>Anonymisé ne veut pas dire sans risque.</strong> Un texte peut désigner quelqu'un sans le nommer, et dans un petit groupe une combinaison rare peut suffire à le reconnaître. Relis le fichier avant de le partager.</p>
 
                             <p class="mt-10">Un trimestre clos passe en bas de la liste, dans le repli « Clos (n) » ; « Rouvrir » le rend de nouveau modifiable. Quand tu le consultes, son bandeau offre « Permission d'écriture », pour une correction ponctuelle.</p>
 
@@ -11034,7 +11050,6 @@
                                 </thead>
                                 <tbody>
                                     <tr><td>0</td><td>—</td><td>Maîtrise acquise</td></tr>
-                                    <tr><td>1</td><td>↗</td><td>Difficulté résolue</td></tr>
                                     <tr><td>1</td><td>→ ou ↘</td><td>Difficulté récente</td></tr>
                                     <tr><td>2</td><td>↗</td><td>Progression</td></tr>
                                     <tr><td>2</td><td>→</td><td>Plateau</td></tr>
@@ -11883,6 +11898,8 @@
     <script src="js/trimestre-v2-init.js?v=20261128a"></script> <!-- #975 suite (7 oct.) : « Annuler » quitte la création · #1006 (4 oct.) : n'appelle plus la liste retirée · Fusion #374 : jeu unique de fonctions Journées sans cours (5 août) -->
     <script src="js/trimestre-v2-enseignants.js?v=20261128a"></script> <!-- #1075, point 8 (22 oct.) : « mon profil » supprimé emporte sa copie · #306 Lot 1 (3 juil.) : bascule Créer/Enregistrer du bouton profil -->
     <script src="js/trimestre-v2-horaires.js?v=20261214c"></script> <!-- #478 (13 sept.) : « Groupe associé » vide dit où naît un groupe, le geste d'abord (porte 2.3b) ; son rafraîchisseur exporté -->
+    <!-- 1.293 (lot D) : le geste de clôture en trois étapes, ouvert par « Clore » de la bibliothèque des trimestres. -->
+    <script src="js/cloture-trimestre.js?v=20261223d"></script>
     <script src="js/trimestre-v2-liste.js?v=20261224b"></script> <!-- #1159 (25 oct.) : la bibliothèque des trimestres en une seule liste, « Clos (n) » replié · #1028 (5 oct.) : les copies aux archives · E3 (5 oct.) : « Renvoyer aux archives… » au menu d'un trimestre clos non actif · #1006 (4 oct.) : la liste aux trois boutons « Exporter », sans conteneur, retirée · E1 (4 oct.) : « Archiver le trimestre… » au menu d'un trimestre clos · Lot I bis (1er oct.) : la confirmation de suppression dit jusqu'où le codex sert de filet (mots de Grégoire) · Lot I bis (30 sept.) : la suppression d'un trimestre exige un codex à jour, plus de téléchargement · #478 (13 sept.) : sans trimestre actif, le trimestre créé est activé sans demander -->
     <script src="js/trimestre-v2-cours.js?v=20261211b"></script> <!-- #1063 (10 déc.) : modifier ou activer le cours actif garde le groupe-cours actif dans infoCours · consigne du 12 sept. 2026 (les étiquettes) : le menu Nature et ses libellés viennent de js/mots-nature.js -->
     <script src="js/trimestre-v2-etudiants.js?v=20261222b"></script> <!-- #1038 (26 oct.) : repartitionGroupeParCoursV2, libelleCoursParIdV2 · 12 oct. : « Colle des données à importer. » (#678, tutoiement) · #976 : « Corriger le DA… », les globales suivent · Refactor étape 3 session B (17 mai 2026) : extrait de trimestre-v2.js (lignes 119-1014 + handlers 2188-2200, zone 4) -->
@@ -12066,6 +12083,7 @@
     <script src="js/reserve-reglages.js?v=20261222b"></script> <!-- #1028 (5 oct.) : les copies aux archives · E3 (5 oct.) : « Terminer le renvoi » sur l'archive d'un trimestre au renvoi inachevé · E2 (4 oct.) : bouton « Emprunter » sur l'archive vérifiée d'un trimestre · E1 (4 oct.) : la ligne d'une archive de trimestre · Lot A3 (4 oct.) : bouton « Faire revenir » sur une archive vérifiée · Lot A2 (30 sept.) : colonne « Vérification » et bouton « Vérifier » · #259 : strings UI Réserve → Archives -->
     <script src="js/securite-prefs.js?v=2026050613"></script> <!-- Beta 99.36 b0506-1335 : Défense D — toggle persistance FSAPI -->
     <script src="js/codex-data.js?v=20261211b"></script> <!-- Beta 99.41 : #264 progression sur extraction codex data -->
+    <script src="js/codex-data-anonyme.js?v=20261223d"></script> <!-- 1.293, lot C (23 déc.) : le moteur du codex data anonymisé (liste blanche, surnoms au hasard, relecture, sceau) ; aucun écran -->
     <script src="js/codex-data-ui.js?v=20261017a"></script> <!-- #251 : UI Réglages > Données carte 3 -->
     <script src="js/labo-codex-data.js?v=2026050603"></script> <!-- #252 : loader codex data dans le Labo -->
     <script src="js/travaux-preparation.js?v=20261216b"></script> <!-- lot/perspective-coins (17 nov.) : « Perspective » pose les poignées sur les coins trouvés ; #1248 : « Annuler », « Réinit. » et le fichier suivant remettent les curseurs de la palette -->
@@ -12210,6 +12228,7 @@
     <script src="js/orthopedagogie/accueil-ortho.js?v=20261224b"></script> <!-- (8 déc.) : l’accueil de la vue d’orthopédagogie, en lecture seule  -->
     <script src="js/orthopedagogie/bilan-centre-aide.js?v=20261224b"></script> <!-- 14 déc. : la ligne « Rencontres sans nom », les rencontres ponctuelles comptées · Centre d’aide, lot G (11 déc.) : le bilan du trimestre, en lecture seule -->
     <script src="js/orthopedagogie/bilan-individuel.js?v=20261224b"></script> <!-- Lot F (14 déc.) : le bilan individuel d’un épisode, à copier-coller, en lecture seule (les deux types) -->
+    <script src="js/orthopedagogie/dossier-anonyme.js?v=20261223a"></script> <!-- 23 déc. : le fichier anonymisé offert avant de détruire un dossier d'aide -->
     <script src="js/orthopedagogie/vue-orthopedagogie.js?v=20261224b"></script> <!-- 17 déc. (1.280, lot 4) : la porte « Observer » sur l’écran des dossiers, l’origine et les tampons d’une trace · 14 déc. : les rencontres ponctuelles (centre d’aide) et « Copier le bilan » d’un épisode (lot F) · Lot 4 (10 déc.) : l’écran « Codes », « Relever une copie », « Copies relevées » · Lot 3, navigation et menu (7 déc.) : les onglets dans le bandeau, la deuxième rangée, l’écran « Interventions » · 2 déc. : le type du formulaire ouvert, pour le journal de « Signaler » · Lot 2 (3 déc.) : l’épisode et l’intervention à l’écran, le menu « Niveau » sans choix, le DA provisoire · Orthopédagogie, lot 1 (2 déc. 2026) : la vue, montée dans son hôte -->
     <script src="js/orthopedagogie/hote-orthopedagogie.js?v=20261211b"></script> <!-- Lot 3, navigation et menu (7 déc.) : les deux rangées du bandeau, l’Aide ouverte depuis la vue et son retour · Lot ortho-3 (2 déc.) : l’offre du parcours sur l’écran des trois questions · Amendement (2 déc.) : la ligne du menu toujours offerte ; sans service, les trois questions dans l’hôte · Orthopédagogie, lot 1 (2 déc. 2026) : l’hôte ; la vue se déduit du contexte ; APRÈS vue-simple.js, qui pose sa vue d’abord -->
     <script src="js/orthopedagogie/parcours-orthopedagogie.js?v=20261224c"></script> <!-- Lot 3, navigation et menu (7 déc.) : les repères dans le bandeau, l’échelle sur son écran, l’entrée par « Assistance » · Lot ortho-3 (2 déc. 2026) : le parcours « Ouvrir ton service d'orthopédagogie », un seul temps ; hors du panneau « Assistance » -->

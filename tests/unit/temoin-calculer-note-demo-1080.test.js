@@ -76,6 +76,9 @@ function calculer(e) {
     };
 }
 
+/** 74,7 % ne touche pas le plancher de « M » (75) ; l'arrondi à l'entier d'avant donnait 75, donc « M ». */
+const NIVEAUX_AU_DIXIEME = { EVAL_1763825379770: { note: '74,7\u00a0%', avant: 'M', apres: 'D' } };
+
 describe('#1080 (3.114) · témoin : calculerNote rend la même note après la sortie du calcul', () => {
     const obtenu = PACK.evaluationsSauvegardees.map(calculer);
 
@@ -92,6 +95,14 @@ describe('#1080 (3.114) · témoin : calculerNote rend la même note après la s
     });
 
     it('chaque note, chaque niveau, chaque ligne à copier et chaque portée sont ceux d\'avant', () => {
-        expect(obtenu).toEqual(reference);
+        // ↻ Le niveau au dixième (24 déc. 2026, demande n° 253, validé par Grégoire le 23 déc.) : UN niveau change, nommé
+        // ici, et aucune note. La référence n'est pas régénérée : tout autre écart reste rouge.
+        const attendu = reference.map((r) => {
+            const change = NIVEAUX_AU_DIXIEME[r.id];
+            if (!change) return r;
+            expect([r.ecranNote, r.ecranNiveau]).toEqual([change.note, change.avant]);
+            return Object.assign({}, r, { ecranNiveau: change.apres });
+        });
+        expect(obtenu).toEqual(attendu);
     });
 });

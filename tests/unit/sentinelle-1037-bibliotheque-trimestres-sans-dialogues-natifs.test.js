@@ -47,7 +47,7 @@ describe('#1037 · les mots de Grégoire (11 oct., 18 h 02)', () => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // « Clore » et « Rouvrir », joués : ce que la fenêtre demande, ce que le geste fait, ce que l'écran dit.
-function banc({ repondre = true, archiver, desarchiver, modaleOuverte = true } = {}) {
+function banc({ repondre = true, archiver, desarchiver, modaleOuverte = true, issueCloture = { clos: true, effaces: 0 } } = {}) {
     const journal = { dialogues: [], notes: [], appels: [] };
     const win = chargerScript('js/trimestre-v2-liste.js', {
         obtenirTrimestres: () => [{ id: 'h2099', nom: 'Hiver fictif 2099' }],
@@ -63,39 +63,41 @@ function banc({ repondre = true, archiver, desarchiver, modaleOuverte = true } =
         echapperHtml: (s) => String(s)
     });
     win.populerDropdownTrimestreV2 = () => {};
+    // ↻ 1.293, lot D (23 déc. 2026) : « Clore » ouvre la fenêtre en trois étapes (`js/cloture-trimestre.js`), jugée par
+    // unit/cloture-trimestre.test.js et integration/cloture-trimestre-1293.spec.js. Ici, son double : il rend l'issue.
+    // Les MOTS sont ceux du vrai module (lus dans sa source, pas recopiés).
+    const cloture = {};
+    new Function('window', readFileSync(path.join(racine, 'js', 'cloture-trimestre.js'), 'utf8'))(cloture);
+    win.ClotureTrimestre = {
+        MOTS: cloture.ClotureTrimestre.MOTS,
+        ouvrir: async (id) => { journal.appels.push(['fenetre-de-cloture', id]); return issueCloture; }
+    };
     return { win, journal };
 }
 
-describe('14 oct. 2026 · « Clore » par la fenêtre de l\'application, mots d\'avant', () => {
-    it('la fenêtre dit les mots d\'avant ; le bouton dit « Clore »', async () => {
+describe('« Clore » ouvre la fenêtre de clôture en trois étapes (1.293, lot D)', () => {
+    it('le geste ouvre la fenêtre de clôture, plus la confirmation à une question', async () => {
         const { win, journal } = banc();
         await win.confirmerArchivage('h2099');
-        expect(journal.dialogues).toHaveLength(1);
-        const d = journal.dialogues[0];
-        expect(d.titre).toBe('Clore le trimestre "Hiver fictif 2099" ?');
-        expect(d.message).toBe('Un trimestre clos passe en lecture seule et ne peut plus être modifié.\n' +
-            'Cette action est réversible par le bouton « Rouvrir ».');
-        expect(d.preformate).toBe(true);
-        expect(d.texteConfirmer).toBe('Clore');
-        expect(d.variante).toBeUndefined();
+        expect(journal.dialogues).toEqual([]);
+        expect(journal.appels[0]).toEqual(['fenetre-de-cloture', 'h2099']);
     });
-    it('confirmé : le trimestre est clos, la notification le dit, la bibliothèque se redessine', async () => {
+    it('clos : la notification le dit, la bibliothèque se redessine', async () => {
         const { win, journal } = banc();
         await win.confirmerArchivage('h2099');
-        expect(journal.appels).toEqual([['archiver', 'h2099'], ['redessiner']]);
-        expect(journal.notes).toEqual([['succes', 'Trimestre "Hiver fictif 2099" clos.']]);
+        expect(journal.appels).toEqual([['fenetre-de-cloture', 'h2099'], ['redessiner']]);
+        expect(journal.notes).toEqual([['succes', 'Trimestre « Hiver fictif 2099 » clos.']]);
     });
-    it('annulé : rien n\'est clos, rien n\'est dit', async () => {
-        const { win, journal } = banc({ repondre: false });
+    it('clos avec effacement : la notification dit combien de fiches', async () => {
+        const { win, journal } = banc({ issueCloture: { clos: true, effaces: 2 } });
         await win.confirmerArchivage('h2099');
-        expect(journal.appels).toEqual([]);
+        expect(journal.notes).toEqual([['succes', 'Trimestre « Hiver fictif 2099 » clos. Services adaptés et mesure d\'aide effacés de 2 fiches.']]);
+    });
+    it('fenêtre fermée sans clore : rien n\'est dit, la bibliothèque ne bouge pas', async () => {
+        const { win, journal } = banc({ issueCloture: { clos: false } });
+        await win.confirmerArchivage('h2099');
+        expect(journal.appels).toEqual([['fenetre-de-cloture', 'h2099']]);
         expect(journal.notes).toEqual([]);
-    });
-    it('refusé : le motif est dit, la bibliothèque ne bouge pas', async () => {
-        const { win, journal } = banc({ archiver: { success: false, error: 'Impossible de clore le trimestre actif. Change de trimestre d\'abord.' } });
-        await win.confirmerArchivage('h2099');
-        expect(journal.appels).toEqual([['archiver', 'h2099']]);
-        expect(journal.notes).toEqual([['erreur', 'Erreur: Impossible de clore le trimestre actif. Change de trimestre d\'abord.']]);
     });
     it('trimestre introuvable : « Trimestre non trouvé », sans fenêtre', async () => {
         const { win, journal } = banc();
@@ -139,6 +141,7 @@ describe('14 oct. 2026 · « Rouvrir » par la fenêtre de l\'application, mots 
 // ─────────────────────────────────────────────────────────────────────────────
 // JOURNAL DES BREAK-TESTS (14 octobre 2026) — copie de référence, mutation, restauration (empreinte identique).
 //   M1 « Rouvrir » remis sur desarchiverTrimestre (sans confirmation)                                   → 1 rouge
+//   (↻ 23 déc. 2026, 1.293 lot D : M2 ne s'applique plus, la fenêtre de « Clore » est celle de cloture-trimestre.js.)
 //   M2 un mot de la fenêtre de « Clore » changé (« modifié. » → « modifié ! »)                            → 1 rouge
 //   M3 « Clore » ne redessine plus la bibliothèque                                                       → 1 rouge
 //   M4 le refus de « Rouvrir » remis en alert()                                                          → 2 rouges

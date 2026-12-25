@@ -200,10 +200,12 @@ describe('SOM — les cas qui changent la note', () => {
     it('SOM-C1 non remis SANS copie : 90 (la Dissertation sort de la moyenne)', () => {
         expect(avec(retirer(COPIES_SOM, DA.ALICE, 'P1')).P).toBe(90);
     });
-    it('SOM-C2 non remis, copie « non-recu » sans critère (portée 0) : 90 ; « non-recu » avec une note portée 100 (0) : 54', () => {
+    // ↻ #738, le reste (23 déc. 2026, décision de Grégoire du 22 déc.) : une copie évaluée puis « Non reçu » ne garde pas
+    // sa note (80) au calcul ; sans règle écrite, elle vaut 0 comme un non-remis. Avant : 86.
+    it('SOM-C2 non remis, copie « non-recu » sans critère (portée 0) : 90 ; « non-recu » avec une note portée 100 (0 ou 80) : 54', () => {
         expect(avec(remplacer(COPIES_SOM, DA.ALICE, 'P1', { statutRemise: 'non-recu', noteFinale: 0, ponderationCouverte: 0 })).P).toBe(90);
         expect(avec(remplacer(COPIES_SOM, DA.ALICE, 'P1', { statutRemise: 'non-recu', noteFinale: 0 })).P).toBe(54);
-        expect(avec(remplacer(COPIES_SOM, DA.ALICE, 'P1', { statutRemise: 'non-recu', noteFinale: 80 })).P).toBe(86);
+        expect(avec(remplacer(COPIES_SOM, DA.ALICE, 'P1', { statutRemise: 'non-recu', noteFinale: 80 })).P).toBe(54);
     });
     it('SOM-C3 non recevable (Plagiat) : 0 × 40 + 90 × 60 → 54', () => {
         expect(avec(remplacer(COPIES_SOM, DA.ALICE, 'P1', { statutIntegrite: 'plagiat' })).P).toBe(54);
@@ -354,8 +356,9 @@ describe('STD — les cas qui changent la note', () => {
     it('STD-C1 artefact non remis SANS copie (A4) : hors pool → 88, 80, 75 → 81,4', () => {
         expect(avec(retirer(COPIES_STD, DA.ALICE, 'A4')).profil).toBe(81.4);
     });
-    it('STD-C2 artefact « non-recu » qui porte une note (A4, 92, portée 100) : il RESTE au pool → 84,8', () => {
-        expect(avec(remplacer(COPIES_STD, DA.ALICE, 'A4', { statutRemise: 'non-recu' })).profil).toBe(84.8);
+    // ↻ #738, le reste (23 déc. 2026) : la copie manque au pool, comme une production sans copie. Avant : elle restait (84,8).
+    it('STD-C2 artefact « non-recu » qui porte une note (A4, 92, portée 100) : il MANQUE au pool → 81,4', () => {
+        expect(avec(remplacer(COPIES_STD, DA.ALICE, 'A4', { statutRemise: 'non-recu' })).profil).toBe(81.4);
     });
     // ↻ #1176 (9 nov. 2026) : sans règle écrite, une standards ÉCARTE la copie non recevable (décision 5) ; la terminale
     // écartée laisse la note provisoire pendant le trimestre (décision 4). Avant : 0 tout de suite (52).
