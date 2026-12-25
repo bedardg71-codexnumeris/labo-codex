@@ -2922,7 +2922,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     background: color-mix(in srgb, var(--accent-primaire) 18%, transparent);
     padding: 2px 10px;
     border-radius: 12px;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
 }
 
 .carte ul,
@@ -3054,7 +3054,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     padding: 4px 10px;
     background: var(--surface-carte, var(--surface-carte));
     border-radius: var(--radius-moyen);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--accent-primaire);
 }
 
@@ -3096,7 +3096,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 .badge-statut {
     padding: 4px 8px;
     border-radius: var(--radius-moyen);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 .etudiant-details {
@@ -3569,7 +3569,7 @@ input[type="number"].controle-form {
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-moyen);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     white-space: nowrap;
 }
@@ -3581,7 +3581,7 @@ input[type="number"].controle-form {
     color: var(--accent-primaire);
     padding: 4px 12px;
     border-radius: var(--radius-grand);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 500;
 }
 
@@ -3590,7 +3590,7 @@ input[type="number"].controle-form {
     display: inline-block;
     padding: 2px 8px;
     border-radius: var(--radius-petit);
-    font-size: 0.72rem;
+    font-size: var(--taille-micro);
     font-weight: 500;
     margin-left: 6px;
     vertical-align: middle;
@@ -3646,7 +3646,7 @@ input[type="number"].controle-form {
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-grand);
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     margin-left: 10px;
 }
@@ -4292,7 +4292,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-moyen);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     background: var(--badge-pattern-critique-fond);
     color: var(--badge-pattern-critique-texte);
@@ -4306,7 +4306,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-moyen);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     background: var(--badge-pattern-emergent-fond);
     color: var(--badge-pattern-emergent-texte);
@@ -4320,7 +4320,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-moyen);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     background: var(--badge-pattern-defi-fond);
     color: var(--badge-pattern-defi-texte);
@@ -4348,7 +4348,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-moyen);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     background: var(--badge-pattern-stable-fond);
     color: var(--badge-pattern-stable-texte);
@@ -4364,7 +4364,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: var(--padding-compact);
     border-radius: var(--radius-petit);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     font-weight: 600;
     line-height: 1.2;
     background: transparent;
@@ -4377,7 +4377,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: var(--padding-compact);
     border-radius: var(--radius-petit);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     font-weight: 600;
     line-height: 1.2;
     background: rgba(99, 102, 241, 0.15);
@@ -4389,7 +4389,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: var(--padding-compact);
     border-radius: var(--radius-petit);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     font-weight: 600;
     line-height: 1.2;
     background: rgba(124, 58, 237, 0.15);
@@ -4405,7 +4405,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     border-radius: var(--radius-petit);
     padding: var(--padding-compact);
     font-weight: 600;
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     line-height: 1.2;
     transition: all 0.2s ease;
 }
@@ -4415,7 +4415,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     padding: 2px 6px;
     border-radius: var(--radius-petit);  /* 5px - badge Tetris */
     font-weight: 600;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     color: white;
 }
 
@@ -4465,7 +4465,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-moyen);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     background: var(--bleu-tres-pale);
     color: var(--accent-primaire);
@@ -4476,7 +4476,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-moyen);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     background: #e3f2fd;
     color: var(--bleu-clair);
@@ -4486,7 +4486,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-moyen);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     background: #fff3e0;
     color: #f57c00;
@@ -4496,7 +4496,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: inline-block;
     padding: 4px 10px;
     border-radius: var(--radius-moyen);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     background: #e8f5e9;
     color: #388e3c;
@@ -4513,7 +4513,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     background: #e8f5e9;
     color: #2e7d32;
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -5148,7 +5148,7 @@ textarea {
 .badge-source {
     padding: 2px 6px;
     border-radius: 3px;
-    font-size: 0.75em;
+    font-size: var(--taille-petit);
     font-weight: 600;
     margin-left: 6px;
     display: inline-block;
@@ -5199,7 +5199,7 @@ body:not(.mode-clair) .badge-source--partage {
     border-color: var(--bordure-moyenne);
     border-color: color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     font-family: monospace;
-    font-size: 0.7em;
+    font-size: var(--taille-micro);
 }
 
 /* Modals JS — remplace inline style="position: fixed; top: 0; ..." */
@@ -5363,7 +5363,7 @@ body:not(.mode-clair) .badge-source--partage {
 .cc-meta-compteur {
     display: block;
     color: var(--texte-secondaire);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     margin-top: 5px;
 }
 .cc-meta-textarea {
@@ -7179,13 +7179,13 @@ body.chaines-etapes-masquees .barre-convergence {
 }
 
 .cc-badge-auteur {
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--gris-fonce);
     margin: 4px 0;
 }
 
 .cc-badge-contributeurs {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--gris-moyen);
     margin: 8px 0 0 0;
     padding-left: 20px;
@@ -7212,7 +7212,7 @@ body.chaines-etapes-masquees .barre-convergence {
 
 .cc-badge-conditions li {
     margin: 4px 0;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     line-height: 1.4;
 }
 
@@ -7240,7 +7240,7 @@ body.chaines-etapes-masquees .barre-convergence {
     margin-top: 10px;
     color: var(--accent-primaire);
     text-decoration: none;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 .cc-badge-lien:hover {
@@ -7922,7 +7922,7 @@ body.chaines-etapes-masquees .barre-convergence {
 .badge-statut {
     padding: 4px 10px;
     border-radius: var(--radius-grand);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 500;
     display: inline-block;
     border: 1px solid;
@@ -8206,7 +8206,7 @@ body.chaines-etapes-masquees .barre-convergence {
     gap: 8px;
     padding: 12px 16px;
     border-radius: var(--radius-grand);
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     margin-bottom: 20px;
     border-left: 4px solid;
@@ -8927,7 +8927,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 
 .codex-statut-pastille {
     display: inline;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     margin-right: 2px;
     vertical-align: middle;
 }
@@ -9096,7 +9096,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     min-width: 14px;
     padding: 0 4px;
     border-radius: 7px;
-    font-size: 0.65rem;
+    font-size: var(--taille-micro);
     line-height: 14px;
     font-weight: 700;
     color: #fff;
@@ -9134,7 +9134,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     min-width: 14px;
     padding: 0 4px;
     border-radius: 3px;
-    font-size: 0.65rem;
+    font-size: var(--taille-micro);
     line-height: 14px;
     font-weight: 700;
     color: #fff;
@@ -9302,7 +9302,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     align-items: center;
 }
 
@@ -9862,7 +9862,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 .profil-encadre-jetons-compteur {
     color: var(--gris-encadre-jetons);
     font-weight: bold;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .profil-encadre-jetons-barre {
@@ -10534,7 +10534,7 @@ body.mode-clair .bloc-rlo-separateur {
 .sous-criteres-compteur {
     font-weight: normal;
     color: var(--texte-muted, var(--bordure-pleine));
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 .sous-criteres-liste-conteneur {
@@ -10845,7 +10845,7 @@ body.mode-clair .bloc-rlo-separateur {
     color: white;
     padding: 2px 8px;
     border-radius: var(--radius-pill);
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 500;
     line-height: 1.3;
     text-transform: lowercase;
@@ -10879,7 +10879,7 @@ body.mode-clair .bloc-rlo-separateur {
     padding: 1px 6px;
     border: 1.5px solid #1a1a1a;
     border-radius: var(--radius-petit);  /* 5px - badge Tetris */
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: bold;
     line-height: 1.3;
     text-transform: uppercase;
@@ -10901,7 +10901,7 @@ body.mode-clair .bloc-rlo-separateur {
     color: white;
     padding: 2px 8px;
     border-radius: var(--radius-pill);
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 500;
     line-height: 1.3;
     text-transform: lowercase;
@@ -10933,7 +10933,7 @@ td .marque-diagnostique { margin-left: 6px; }
     color: var(--acc-texte);
     padding: 2px 8px;
     border-radius: var(--radius-pill);
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     line-height: 1.3;
 }
@@ -11489,7 +11489,7 @@ pre.apercu-skill-ia-texte {
     color: var(--texte-sur-vif);
     padding: 4px 12px;
     border-radius: var(--radius-pill);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
 }
 
@@ -11498,7 +11498,7 @@ pre.apercu-skill-ia-texte {
     color: white;
     padding: 4px 12px;
     border-radius: var(--radius-pill);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
 }
 
@@ -11563,7 +11563,7 @@ pre.apercu-skill-ia-texte {
     border: 1px solid var(--bordure-moyenne);
     padding: 2px 6px;
     border-radius: var(--radius-moyen);
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
 }
 
@@ -12342,7 +12342,7 @@ summary.rl-tuile-entete::after {
 
 /* Score original affiché dans le badge reprise */
 .badge-jeton-original {
-    font-size: 0.65rem;
+    font-size: var(--taille-micro);
     font-weight: 400;
     color: var(--texte-principal);
 }
@@ -12352,7 +12352,7 @@ summary.rl-tuile-entete::after {
     padding: 2px 8px;
     border-radius: var(--radius-moyen);
     font-weight: 600;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     color: white;
 }
 
@@ -12637,7 +12637,7 @@ summary.rl-tuile-entete::after {
     color: #1a1a1a;
     border: 1.5px solid #1a1a1a;
     border-radius: var(--radius-pill);
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     line-height: 1.2;
     margin-left: 12px;
@@ -12660,7 +12660,7 @@ summary.rl-tuile-entete::after {
     color: #1a1a1a;
     border: 1.5px solid #1a1a1a;
     border-radius: var(--radius-grand);
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     line-height: 1.2;
     margin-left: 8px;
@@ -12691,7 +12691,7 @@ summary.rl-tuile-entete::after {
     padding: 2px 8px;
     border-radius: var(--radius-grand);
     border: 1.5px solid;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     line-height: 1.2;
     margin-left: 8px;
@@ -12703,7 +12703,7 @@ summary.rl-tuile-entete::after {
     display: inline-block;
     padding: 4px 6px;
     border-radius: var(--radius-moyen);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 500;
     margin-bottom: 15px;
 }
@@ -12715,7 +12715,7 @@ summary.rl-tuile-entete::after {
     gap: 6px;
     border-radius: var(--radius-petit);
     padding: var(--padding-compact);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     line-height: 1.2;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -12751,7 +12751,7 @@ summary.rl-tuile-entete::after {
 
 .badge-absence-date {
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 /* #942 — La leçon manquée : sous la date et les périodes, sur sa propre ligne (flex-basis 100 %),
@@ -12767,7 +12767,7 @@ summary.rl-tuile-entete::after {
 .badge-absence-compensee,
 .badge-absence-lecon {
     flex-basis: 100%;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 500;
     color: var(--texte-principal);
     overflow-wrap: anywhere;
@@ -12777,7 +12777,7 @@ summary.rl-tuile-entete::after {
     padding: 2px 8px;
     border-radius: var(--radius-moyen);
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
 }
 
 /* Badge heures pour absences complètes (rouge) */
@@ -12824,7 +12824,7 @@ summary.rl-tuile-entete::after {
     gap: 6px;
     border-radius: var(--radius-petit);
     padding: var(--padding-compact);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     line-height: 1.2;
     border-width: 2px;
     border-style: solid;
@@ -12859,7 +12859,7 @@ summary.rl-tuile-entete::after {
     padding: 2px 8px;
     border-radius: var(--radius-moyen);
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: white;
 }
 
@@ -12870,7 +12870,7 @@ summary.rl-tuile-entete::after {
     display: inline-block;
     padding: 1px 8px;
     border-radius: var(--radius-moyen);
-    font-size: 0.78rem;
+    font-size: var(--taille-petit);
     font-style: italic;
     font-weight: 500;
     color: var(--texte-muted, var(--texte-muted));
@@ -12888,7 +12888,7 @@ summary.rl-tuile-entete::after {
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 20%, transparent);
     border-radius: var(--radius-petit);
     padding: var(--padding-compact);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     line-height: 1.2;
     opacity: 0.6;
     cursor: pointer;
@@ -12910,7 +12910,7 @@ summary.rl-tuile-entete::after {
     border: 2px solid #28a745;
     border-radius: var(--radius-petit);
     padding: var(--padding-compact);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     line-height: 1.2;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -12932,7 +12932,7 @@ summary.rl-tuile-entete::after {
     border: 2px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: var(--radius-petit);
     padding: var(--padding-compact);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     line-height: 1.2;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -12959,7 +12959,7 @@ summary.rl-tuile-entete::after {
     padding: 2px 8px;
     border-radius: var(--radius-moyen);
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
 }
 
 .badge-completion-remis .badge-completion-numero {
@@ -12982,7 +12982,7 @@ summary.rl-tuile-entete::after {
     border: 2px solid var(--rouge-danger);
     border-radius: var(--radius-petit);
     padding: var(--padding-compact);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     line-height: 1.2;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -13052,7 +13052,7 @@ summary.rl-tuile-entete::after {
     gap: 4px;
     padding: 4px 6px;
     border-radius: var(--radius-moyen);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 600;
     background: var(--bleu-tres-pale);
     color: var(--accent-primaire);
@@ -13369,7 +13369,7 @@ summary.rl-tuile-entete::after {
 .badge-jeton {
     padding: var(--padding-compact);
     border-radius: var(--radius-petit);
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     font-weight: 600;
     line-height: 1.2;
     color: white;
@@ -14853,7 +14853,7 @@ label:has(+ textarea:disabled) {
 
 /* Badge provisoire (legacy — gardé pour compat éventuelle) */
 .note-finale-badge-provisoire {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     color: var(--orange-accent);
     font-weight: normal;
 }
@@ -15585,7 +15585,7 @@ label:has(+ textarea:disabled) {
     padding: 6px 16px;
     border-radius: 20px;
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     letter-spacing: 1px;
 }
 .wizard-v2-recap-badge-label {
@@ -16001,7 +16001,7 @@ tr.ligne-import-ecartee td {
     display: inline-block;
     margin-bottom: 0;
     padding: 2px 8px;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     color: var(--alerte-texte-succes);
     background: var(--alerte-fond-succes);
@@ -16232,7 +16232,7 @@ tr.ligne-import-ecartee td {
 
 /* Badges compteurs dans les en-têtes accordéon */
 #calendrier-trimestre .badge-compteur {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     padding: 3px 8px;
     background: var(--bleu-tres-pale);
     border-radius: var(--radius-pill);
@@ -17008,7 +17008,7 @@ tr.ligne-import-ecartee td {
 /* Compteur générique */
 .outil-compteur {
     margin-top: 15px;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire, var(--texte-secondaire));
 }
 
@@ -17120,7 +17120,7 @@ tr.ligne-import-ecartee td {
 .tirage-compteur {
     margin-top: 20px;
     color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
 }
 
 #tirage-nb-restants {
@@ -17175,7 +17175,7 @@ tr.ligne-import-ecartee td {
 .tirage-badge-tire {
     background: var(--bleu-pale, var(--bleu-pale));
     color: var(--accent-primaire, var(--accent-primaire));
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     padding: 2px 8px;
     border-radius: 4px;
 }
@@ -17314,7 +17314,7 @@ tr.ligne-import-ecartee td {
     color: var(--accent-primaire, var(--accent-primaire));
     padding: 4px 12px;
     border-radius: 20px;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     cursor: pointer;
     transition: all 0.2s;
     border: 2px solid transparent;
@@ -17348,7 +17348,7 @@ tr.ligne-import-ecartee td {
     display: inline-block;
     background: var(--bleu-pale, var(--bleu-pale));
     color: var(--accent-primaire, var(--accent-primaire));
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     padding: 4px 12px;
     border-radius: 20px;
@@ -17565,7 +17565,7 @@ tr.ligne-import-ecartee td {
 .question-badge-posee {
     background: var(--bleu-pale, var(--bleu-pale));
     color: var(--accent-primaire, var(--accent-primaire));
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     padding: 2px 6px;
     border-radius: 4px;
 }
@@ -18675,7 +18675,7 @@ tr.ligne-import-ecartee td {
 
 /* Badge ALGORITHMIQUE */
 .eval-badge-algo {
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     color: var(--orange-accent);
     font-weight: bold;
     margin-left: 6px;
@@ -18969,7 +18969,7 @@ tr.ligne-import-ecartee td {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     color: var(--gris-moyen);
     pointer-events: none;
 }
@@ -19656,7 +19656,7 @@ tr.ligne-import-ecartee td {
     background: transparent;
     border: 1.5px solid var(--texte-secondaire, var(--texte-secondaire));
     color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: 0.65rem;
+    font-size: var(--taille-micro);
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -19689,7 +19689,7 @@ tr.ligne-import-ecartee td {
 
 /* Badge raccourci clavier (codes + tampons) */
 .raccourci-badge {
-    font-size: 0.55rem;
+    font-size: var(--taille-micro);
     background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     border-radius: 3px;
@@ -19800,7 +19800,7 @@ tr.ligne-import-ecartee td {
     position: absolute;
     bottom: 2px;
     right: 2px;
-    font-size: 0.6rem;
+    font-size: var(--taille-micro);
     font-weight: 700;
     padding: 1px 4px;
     border-radius: 3px;
@@ -19869,7 +19869,7 @@ tr.ligne-import-ecartee td {
 
 .pipeline-etape-compteur {
     margin-left: auto;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire);
 }
 
@@ -19887,7 +19887,7 @@ tr.ligne-import-ecartee td {
     gap: 4px;
     padding: 2px 8px;
     border-radius: 20px;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 700;
     line-height: 1.4;
     white-space: nowrap;
@@ -19913,7 +19913,7 @@ tr.ligne-import-ecartee td {
 .pipeline-badge-specifique {
     background: var(--orange-fond, #f59e0b);
     color: var(--texte-sur-vif);
-    font-size: 0.65rem;
+    font-size: var(--taille-micro);
     padding: 1px 6px;
     border-radius: 3px;
     font-weight: 600;
@@ -20913,7 +20913,7 @@ tr.ligne-import-ecartee td {
 }
 
 .travaux-chrono-badge {
-    font-size: 0.8em;
+    font-size: var(--taille-petit);
     padding: 2px 8px;
     color: var(--texte-secondaire);
     white-space: nowrap;
@@ -20974,7 +20974,7 @@ tr.ligne-import-ecartee td {
 .rythme-lot-complet { opacity: .6; }
 .rythme-badge-termine {
     color: var(--succes, #2e7d32);
-    font-size: .8em;
+    font-size: var(--taille-petit);
 }
 .rythme-cours-info { font-style: italic; }
 /* Préférences rythme */
@@ -22979,7 +22979,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 .planif-recherche-compteur {
     flex: 0 0 auto;
-    font-size: 10px;
+    font-size: var(--taille-micro);
     font-variant-numeric: tabular-nums;
     color: var(--texte-muted, var(--bordure-pleine));
     white-space: nowrap;
@@ -23480,7 +23480,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-som-pill {
     padding: 1px 6px;
     border-radius: 10px;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     background: transparent;
     background: color-mix(in srgb, var(--planif-couleur-sequence) 25%, transparent);
@@ -23824,7 +23824,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    radius 3px / padding 0 4px — trois valeurs inventées sur place, hors barème. */
 .export-perso-badge-generique {
     display: inline-block;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     line-height: 1.2;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -25012,7 +25012,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: var(--taille-micro);
     line-height: 1;
     color: white;
     font-weight: 700;
@@ -25029,7 +25029,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     position: absolute;
     top: 3px;
     right: 22px;
-    font-size: 11px;
+    font-size: var(--taille-micro);
     cursor: help;
     z-index: 5;
     color: #F59E0B;
@@ -25042,7 +25042,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-btn-cloner { width: 100%; padding: 8px; margin-bottom: 6px; border: 1px solid var(--bordure-moyenne); border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent); border-radius: 6px; background: var(--surface-carte, var(--surface-element)); cursor: pointer; font-size: var(--taille-petit); }
 .planif-btn-cloner:hover { background: var(--surface-carte, var(--surface-element)); }
 .planif-btn-cloner:disabled { opacity: 0.4; cursor: not-allowed; }
-.planif-clone-compteur { font-size: 12px; color: #7c3aed; }
+.planif-clone-compteur { font-size: var(--taille-petit); color: #7c3aed; }
 .planif-clone-lien { font-size: 11px; color: #7c3aed; }
 /* Décloner (3 sept. 2026) : l'annonce des instances et sa sortie sur une même ligne de l'Inspecteur. */
 #planif-panneau-clone-info { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 10px 0 8px; }
@@ -26501,7 +26501,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     position: absolute;
     bottom: 2px;
     right: 6px;
-    font-size: 9px;
+    font-size: var(--taille-micro);
     color: var(--texte-muted, var(--bordure-pleine));
     opacity: 0.7;
     pointer-events: none;
@@ -26647,7 +26647,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    qu'un objectif peut être posé ; coloré, qu'il en existe un. */
 .planif-badge-objectif {
     margin-left: auto;
-    font-size: 12px;
+    font-size: var(--taille-petit);
     line-height: 1;
     cursor: pointer;
     opacity: 0.9;
@@ -26727,7 +26727,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     outline-offset: 1px;
 }
 .planif-badge-objectif__glyphe {
-    font-size: 15px;
+    font-size: var(--taille-base);
     color: var(--planif-couleur-lecon);
 }
 .planif-badge-objectif--vide .planif-badge-objectif__glyphe {
@@ -26966,7 +26966,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: var(--taille-micro);
     line-height: 1;
     font-style: normal;
     font-weight: 700;
@@ -27066,7 +27066,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     display: flex;
     align-items: flex-start;
     gap: 7px;
-    font-size: 12.5px;
+    font-size: var(--taille-petit);
     line-height: 1.35;
 }
 
@@ -28462,7 +28462,7 @@ body.mode-clair {
 }
 .annot-toolbar-outils .travaux-chrono-badge {
     padding: 0;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     font-variant-numeric: tabular-nums;
 }
 
@@ -28559,7 +28559,7 @@ body.mode-clair {
     border-radius: var(--radius-petit);
     background: var(--surface-carte, #1e293b);
     cursor: pointer;
-    font-size: var(--font-compact);
+    font-size: var(--taille-petit);
     line-height: 1.2;
     white-space: nowrap;
     flex-shrink: 0;
@@ -28596,7 +28596,7 @@ body.mode-clair {
 .travaux-badge-pill {
     padding: 2px 8px;
     border-radius: var(--radius-moyen);
-    font-size: 0.72rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -28701,7 +28701,7 @@ body.mode-clair {
 }
 
 .travaux-badge-verrou {
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     margin-left: 2px;
     vertical-align: middle;
     cursor: default;
@@ -28761,7 +28761,7 @@ body.mode-clair {
     border-width: 2px;
 }
 .travaux-fichiers-compact .annot-badge-nom {
-    font-size: 14px;
+    font-size: var(--taille-controle);
 }
 .travaux-fichiers-compact .annot-badge.actif .annot-badge-nom {
     font-weight: 600;
@@ -28856,7 +28856,7 @@ body.mode-clair {
     content: '!';
     inset: 0;
     color: var(--symbole);
-    font-size: 10px;
+    font-size: var(--taille-micro);
     font-weight: 700;
     line-height: 11px;
     text-align: center;
@@ -28868,7 +28868,7 @@ body.mode-clair {
     border: none;
     cursor: pointer;
     padding: 0 2px;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     opacity: 0.6;
     transition: opacity 0.15s;
     display: inline-flex;
@@ -28968,7 +28968,7 @@ body.mode-clair {
     border: none;
     color: var(--texte-secondaire, #a0b0c0);
     cursor: pointer;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     padding: 0 2px;
     line-height: 1;
     opacity: 0.5;
@@ -28995,7 +28995,7 @@ body.mode-clair {
     display: inline-block;
     padding: 1px 6px;
     border-radius: var(--radius-moyen);
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     vertical-align: middle;
 }
@@ -29264,7 +29264,7 @@ body.mode-clair {
     font-size: var(--taille-controle);
 }
 .fusion-compteur {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire, #a0b0c0);
     white-space: nowrap;
 }
@@ -29399,7 +29399,7 @@ body.mode-clair {
     align-items: flex-start;
     gap: 8px;
     margin: -6px 0 12px 0;
-    font-size: 0.85em;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
     cursor: pointer;
 }
@@ -29427,7 +29427,7 @@ body.mode-clair {
 }
 
 .pipeline-groupe-badge {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     color: #fff;
 }
@@ -29729,7 +29729,7 @@ body.mode-clair {
     top: 1px;
     right: 1px;
     padding: 0 2px;
-    font-size: 0.45rem;
+    font-size: var(--taille-micro);
     line-height: 1.3;
 }
 /* La ligne qui donne son trait à la forme fermée active, comme en compacte. */
@@ -29860,7 +29860,7 @@ body.mode-clair {
     top: 0;
     right: 0;
     padding: 0 2px;
-    font-size: 0.45rem;
+    font-size: var(--taille-micro);
     line-height: 1.3;
 }
 /* Douze carrés soudés. Le double liseré est en dur, blanc puis foncé : il doit se voir sur chacune des douze
@@ -30250,7 +30250,7 @@ body.mode-clair {
     font-size: 0.7rem;
 }
 .barre2-pop .annot-tuile .raccourci-badge--coin {
-    font-size: 0.55rem;
+    font-size: var(--taille-micro);
 }
 /* Douze couleurs en deux rangées de six, chacune à 44 pt. */
 .barre2-pop .annot-couleurs.annot-couleurs-2-rangees {
@@ -30637,7 +30637,7 @@ body.mode-clair {
     border-radius: 8px;
     background: var(--bleu-moyen, var(--surface-element));
     color: #fff;
-    font-size: 10.5px;
+    font-size: var(--taille-micro);
     font-weight: 700;
     letter-spacing: 0;
     line-height: 15px;
@@ -30719,7 +30719,7 @@ body.mode-clair {
     border-radius: 6px;
     background: rgba(8, 16, 26, 0.78);
     color: #fff;
-    font-size: 9.5px;
+    font-size: var(--taille-micro);
     line-height: 13px;
     pointer-events: none;
 }
@@ -30784,7 +30784,7 @@ body.mode-clair {
 
 
 .model-compteur-fichiers {
-    font-size: 0.85em;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire, #a0b0c0);
     white-space: nowrap;
 }
@@ -31724,7 +31724,7 @@ body.mode-clair {
     margin-bottom: 8px;
 }
 .td-pattern-badge {
-    font-size: 0.78rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire);
     font-style: italic;
 }
@@ -31773,7 +31773,7 @@ body.mode-clair {
     background: var(--vert-pale);
     color: var(--vert-leger);
     border-radius: 8px;
-    font-size: 0.72rem;
+    font-size: var(--taille-micro);
     font-weight: 500;
 }
 
@@ -31789,7 +31789,7 @@ body.mode-clair {
     display: inline-block;
     padding: 2px 8px;
     border-radius: 12px;
-    font-size: 0.85em;
+    font-size: var(--taille-controle);
     font-weight: 500;
 }
 .badge-mode-fsapi {
@@ -31811,7 +31811,7 @@ body.mode-clair {
     display: inline-block;
     padding: 2px 8px;
     border-radius: 12px;
-    font-size: 0.85em;
+    font-size: var(--taille-controle);
     font-weight: 500;
     white-space: nowrap;
 }

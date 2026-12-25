@@ -24,7 +24,7 @@
 .auj-jour-nom { font-size: 0.78rem; color: var(--texte-secondaire); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .auj-jour--aujourdhui .auj-jour-nom { color: var(--texte-principal); font-weight: 600; }
 .auj-pill {
-    font-size: 0.8rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--bordure-moyenne);
+    font-size: var(--taille-petit); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--bordure-moyenne);
     color: var(--texte-principal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .auj-pill--prochaine { border-color: var(--accent-primaire); font-weight: 600; }

@@ -752,7 +752,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     font-weight: 600;
 }
 

@@ -1298,7 +1298,7 @@ function _casesDesCibles(intervention, lignes) {
         // l'intervention, il n'est simplement pas étiqueté. #740 (16 sept.) : il n'est jamais PROPOSÉ — ni compté
         // « en défi » ni pré-coché. #1117 (19 oct. 2026) : observation SOLO désactivée, pas de badge non plus.
         var badgeSolo = niveauLabel && soloActive
-            ? '<span class="badge-sys" style="font-size: 0.75rem; padding: 2px 6px; opacity: 0.7;">' + echapperHtml(niveauLabel) + '</span>'
+            ? '<span class="badge-sys" style="font-size: var(--taille-petit); padding: 2px 6px; opacity: 0.7;">' + echapperHtml(niveauLabel) + '</span>'
             : '';
         return '<label style="display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer;">' +
             '<input type="checkbox" class="critere-cible-cb" value="' + echapperHtml(c.nom) + '" ' + checked + ' style="width: auto; margin: 0;">' +
@@ -1311,7 +1311,7 @@ function _casesDesCibles(intervention, lignes) {
             '<input type="checkbox" class="objectif-cible-cb" value="' + echapperHtml(o.cle) + '" data-libelle="' + echapperHtml(o.etiquette) + '" data-criteres="' + echapperHtml(o.criteres.join('|')) + '" ' +
                 (dejaObjectifs.has(o.cle) ? 'checked' : '') + ' style="width: auto; margin: 3px 0 0;">' +
             '<span><span>' + echapperHtml(o.etiquette) + '</span> ' +
-                '<span class="badge-sys" style="font-size: 0.75rem; padding: 2px 6px; opacity: 0.7;">' + echapperHtml(MOTS_CIBLES.objectif) + '</span> ' + compteur +
+                '<span class="badge-sys" style="font-size: var(--taille-petit); padding: 2px 6px; opacity: 0.7;">' + echapperHtml(MOTS_CIBLES.objectif) + '</span> ' + compteur +
                 (o.criteres.length ? '<span class="cible-objectif-criteres">' + echapperHtml(MOTS_CIBLES.criteres(o.criteres.join(', '))) + '</span>' : '') +
             '</span></label>';
     }).join('');
