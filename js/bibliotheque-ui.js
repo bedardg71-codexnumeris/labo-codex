@@ -1161,6 +1161,25 @@
     };
 
     /**
+     * #1081 (4.184) — LE MENU DES DOSSIERS, DANS LES CINQ FAMILLES. Depuis les fenêtres en deux colonnes (#1154 à
+     * #1159), le « dossier replié » est ce menu : réglé sur un dossier (ou sur « Non classées »), il ne montre pas
+     * ce qui vient d'arriver ailleurs. La phrase nomme le réglage qui est à l'écran et le geste qui le lève ; sans
+     * menu, ou réglé sur « Tous les dossiers », rien n'est dit (on ne renvoie pas à un réglage absent).
+     * @param {?Element} modal - la fenêtre de bibliothèque redessinée
+     * @returns {string|null}
+     */
+    function _phraseMenuDesDossiers(modal) {
+        var menu = (modal && typeof modal.querySelector === 'function')
+            ? modal.querySelector('select[data-on-change="BibliothequeUI.choisirDossier"]') : null;
+        if (!menu || !menu.value || menu.value === '__tous__') return null;
+        var choisie = menu.options && menu.options[menu.selectedIndex];
+        var nom = choisie ? String(choisie.textContent || '').trim() : '';
+        return 'Aucune n\'apparaît dans la liste : le menu des dossiers montre '
+            + (nom ? '« ' + nom + ' »' : 'un seul dossier')
+            + '. Choisis « Tous les dossiers » pour les voir.';
+    }
+
+    /**
      * #793 (11 oct. 2026) — APRÈS UN IMPORT, CONDUIRE L'ŒIL AU RÉSULTAT, pour les cinq
      * familles. Le geste des grilles (rapport testeur du 8 sept.) : la bibliothèque ouverte
      * est redessinée, puis les cartes importées sont pointées. Si l'écriture a réussi mais
@@ -1194,6 +1213,8 @@
                 : 'Masquer les éléments déjà dans ta sélection';
             return 'Aucune n\'apparaît dans la liste : décoche « ' + libelleCase + ' » pour les voir.';
         }
+        var phraseDossier = _phraseMenuDesDossiers(modal);   // #1081 (4.184) : dans les cinq familles
+        if (phraseDossier) return phraseDossier;
         return (options && options.repliFiltre)
             ? 'Aucune n\'apparaît dans la liste : un filtre d\'affichage les masque ici.'
             : null;

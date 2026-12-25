@@ -102,7 +102,7 @@ function verifier() {
     }
     var grille = (typeof w.obtenirGrilleReferenceDepistage === 'function') ? w.obtenirGrilleReferenceDepistage() : null;
     if (!grille || !Array.isArray(grille.criteres) || !grille.criteres.length) {
-        console.warn('[#1322] Aucune grille de dépistage dans ce trimestre (Labo › Outils d\'observation) : rien à mesurer.');
+        console.warn('[#1322] Aucune grille de dépistage dans ce trimestre (Suivi › Dépistage) : rien à mesurer.');
         return null;
     }
     var evaluations = w.obtenirDonneesSelonMode('evaluationsSauvegardees') || [];

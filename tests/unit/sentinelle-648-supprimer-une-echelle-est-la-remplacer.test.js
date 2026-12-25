@@ -102,7 +102,9 @@ function charger(store, { confirmReponse = true, promptReponse = null, archive =
         cle: (k) => 'a2026_' + k,
         confirm: (q) => { appels.confirms.push(q); return confirmReponse; },
         prompt: (q) => { appels.prompts.push(q); return promptReponse; },
-        alert: (m) => { appels.alertes.push(m); },
+        alert: () => { throw new Error('alert() natif appelé (#678)'); },
+        // #678 (1.288) : les deux refus passent par la fenêtre d'information de l'application ; `alertes` lit son titre et son message.
+        uiDialogues: { informer: async (o) => { appels.alertes.push(o.titre + '\n\n' + o.message); } },
         document: {
             getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],
             createElement: () => ({ style: {}, classList: { add() {}, remove() {} }, appendChild() {} }),

@@ -67,7 +67,7 @@ describe('#1195 · A — l\'ordre de lecture', () => {
         const d = win.diagnostiquerGrilleReferenceDepistage();
         expect(d.grille).toBeNull();
         expect(d.raison).toBe('aucune-grille-dans-ce-trimestre');
-        expect(d.message).toBe('Aucune grille n\'est choisie pour le dépistage dans ce trimestre. Choisis-en une dans Labo › Outils d\'observation.');
+        expect(d.message).toBe('Aucune grille n\'est choisie pour le dépistage dans ce trimestre. Choisis-en une dans Suivi › Dépistage.');
         expect(d.message, 'la grille vit ailleurs : elle n\'a pas été supprimée').not.toMatch(/supprim/);
         expect(win.lienChoisirGrilleDepistage(d)).toContain('data-action="ouvrirReferenceSoloAccompagnement"');
         expect(win.lienChoisirGrilleDepistage(d)).toContain('>Choisir une grille</button>');

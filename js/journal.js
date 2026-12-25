@@ -31,7 +31,8 @@ var ACTIONS = {
     RETROACTION_GENEREE: 'retroaction_generee',
     EXPORT: 'export',
     VERROUILLAGE: 'verrouillage',
-    DEVERROUILLAGE: 'deverrouillage'
+    DEVERROUILLAGE: 'deverrouillage',
+    NOTE_RECALCULEE: 'note_recalculee'   // #1080 (3.114) : la note d'une évaluation verrouillée, recalculée sur accord (notes-echelle-corrigee.js)
 };
 
 var LABELS_ACTIONS = {
@@ -45,7 +46,8 @@ var LABELS_ACTIONS = {
     'retroaction_generee': 'Rétroaction générée',
     'export': 'Export',
     'verrouillage': 'Verrouillage',
-    'deverrouillage': 'Déverrouillage'
+    'deverrouillage': 'Déverrouillage',
+    'note_recalculee': 'Note recalculée'
 };
 
 var COULEURS_ACTIONS = {
@@ -59,7 +61,8 @@ var COULEURS_ACTIONS = {
     'retroaction_generee': 'var(--succes)',
     'export': 'var(--info)',
     'verrouillage': 'var(--texte-secondaire)',
-    'deverrouillage': 'var(--texte-secondaire)'
+    'deverrouillage': 'var(--texte-secondaire)',
+    'note_recalculee': 'var(--alerte-bordure-attention)'
 };
 
 // ============================================
@@ -225,6 +228,7 @@ function formaterEntreeJournal(entree) {
             }
             break;
 
+        case ACTIONS.NOTE_RECALCULEE:   // #1080 (3.114) : même lecture, l'avant et l'après
         case ACTIONS.MODIFICATION_POST_REPRISE:
             if (d.avant && d.apres) {
                 if (d.avant.noteFinale !== d.apres.noteFinale) {

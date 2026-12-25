@@ -82,8 +82,13 @@ const configurationsOnglets = {
         { id: 'interventions', label: 'Interventions' },
         // Cadrage « Rencontres » (12 sept. 2026, autorisation de Grégoire pour cette zone protégée) :
         // les rencontres d'un service — ou d'un groupe-cours — tenues dans l'app, vocabulaire « rencontre ».
-        { id: 'rencontres', label: 'Services d’aide' }
+        { id: 'rencontres', label: 'Services d’aide' },
         // « Animation » a quitté Suivi pour Labo le 23 déc. 2026 (voir `labo`, plus bas).
+        // 1.288, lot D (Grégoire, 23 déc. 2026, 8 h 36 et 8 h 37 ; autorisation de toucher cette zone protégée pour ce
+        // seul déplacement) : « Observation » quitte Labo et devient le dernier sous-onglet de Suivi, sous le nom
+        // « Dépistage ». La page garde son contenu ; son identifiant, qui était « labo » suivi de « -accompagnement »,
+        // devient `suivi-depistage`.
+        { id: 'depistage', label: 'Dépistage' }
     ],
     'evaluations': [
         { id: 'importer', label: 'Préparer' },
@@ -98,7 +103,8 @@ const configurationsOnglets = {
         { id: 'rythme', label: 'Rythme' }
     ],
     'labo': [
-        { id: 'accompagnement', label: 'Observation' },
+        // « Observation » a quitté Labo pour Suivi le 23 déc. 2026, sous le nom « Dépistage » (voir `suivi`, plus haut).
+        // « Animation » est donc la page qui s'ouvre avec l'onglet Labo.
         // #1237, 23 déc. 2026 (Grégoire, 7 h 45 et 8 h 01 ; autorisation de toucher cette zone protégée pour ce déplacement) :
         // « Animation » quitte Suivi et prend ici la place de « Modélisation », qui devient un outil de la page Animation
         // (js/boite-outils.js, `changerOutilAnimation`) et n'a plus d'onglet à elle.

@@ -33,7 +33,7 @@ describe('fiche 7 · les aides du seuil de défi', () => {
         // critère à la fois et compare son NIVEAU au seuil de maîtrise ; le réglage « Progression des artefacts » est retiré.
         expect(nb('où un même critère reste sous le seuil de maîtrise de ton échelle')).toBe(1);   // l'IPB
         expect(nb('il compare le niveau de chacun au seuil de maîtrise de ton échelle')).toBe(1);   // la grille de dépistage
-        expect(nb(DEPART + ', réglable dans Labo → Observation)')).toBe(0);   // le profil : parti avec C-A3
+        expect(nb(DEPART + ', réglable dans Suivi › Dépistage)')).toBe(0);   // le profil : parti avec C-A3
         expect(nb('un critère est un défi quand son dernier niveau est sous le seuil minimal de réussite de l\'échelle')).toBe(1);   // la RàI (C-A4)
         expect(nb('classe chaque critère du cours par son dernier niveau')).toBe(1);   // le profil (C-A3)
         expect(html.replace(/\u00a0/g, ' ')).not.toMatch(/Seuil de défi spécifique » \(70 % par défaut/);

@@ -264,7 +264,15 @@ var CLES = [
     { nom: 'questionnaireBilan', schema: V },
     { nom: 'resultatsBilan', schema: V },
     { nom: 'parcoursBilan', schema: V },
-    { nom: 'autoreflexionBilan', schema: V }
+    { nom: 'autoreflexionBilan', schema: V },
+    // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : l'appréciation de l'enseignement d'un groupe-cours (des comptes
+    // par question et les commentaires gardés à la relecture ; aucun DA, aucun numéro de bulletin). Ses textes passent par le
+    // nettoyage des noms. Le nom du fichier importé (`source`) et les choix de l'écran d'import (`forme`) ne partent pas.
+    { nom: 'appreciationEnseignement_gc_', prefixe: true, schema: OBJET({
+        version: V, groupeCoursId: GC, dateImport: V, nbBulletins: V, nbBulletinsSansAvis: V, echelle: V, sections: V, commentaires: V
+    }) },
+    // « Ce que je retiens de ce groupe » : quelques lignes de l'enseignant·e, par groupe-cours. Texte nettoyé.
+    { nom: 'portraitGroupe_gc_', prefixe: true, schema: OBJET({ version: V, retenu: V, dateModification: V }) }
 ];
 
 /** Les clés qu'on sait nommer et qu'on laisse EXPRÈS (le rapport dit pourquoi) ; toute autre clé est « inconnue ». */
@@ -1451,6 +1459,19 @@ async function sceller(session) {
     return doc;
 }
 
+/**
+ * Le nom, dans `document.groupes`, du groupe d'une lecture (`meta` : { trimestre, cours, groupe }) : sa lettre est
+ * tirée au hasard, seul l'appel qui a construit la session la connaît. `null` si la session ne porte pas ce groupe.
+ * Pour le portrait de fin de trimestre, qui lit UN groupe d'un fichier préparé pour tout le trimestre.
+ */
+function dossierDuGroupe(session, meta) {
+    if (!session || !session._secret || !meta) throw new Error('Session inconnue');
+    var lettre = session._secret.secret.lettres[_normaliserGroupe(meta.groupe)];
+    if (!lettre) return null;
+    var dossier = meta.trimestre + '-' + String(meta.cours || 'cours').replace(/[^\p{L}\p{N}-]+/gu, '-') + '-gr' + lettre;
+    return session.document.groupes[dossier] ? dossier : null;
+}
+
 window.CodexDataAnonyme = {
     VERSION_ANONYMISATION: VERSION_ANONYMISATION,
     MASQUES: MASQUES,
@@ -1459,6 +1480,7 @@ window.CodexDataAnonyme = {
     appliquerRelecture: appliquerRelecture,
     controler: controler,
     sceller: sceller,
+    dossierDuGroupe: dossierDuGroupe,
     // Pour les bancs et pour le rapport : la liste blanche telle qu'elle est.
     clesPermises: function() { return CLES.map(function(c) { return c.nom; }); },
     surnomsPossibles: function() { return { animaux: ANIMAUX.slice(), qualites: QUALITES.slice() }; }

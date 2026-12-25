@@ -6,7 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
 // UNE SEULE SOURCE PAR FAMILLE DE SEUILS (décision de Grégoire, 30 oct. 2026), dans un vrai WebKit, sur le pack de
-// démo : A et C suivent les champs de Labo › Outils d'observation, P suit les repères de l'échelle.
+// démo : A et C suivent les champs de Suivi › Dépistage, P suit les repères de l'échelle.
 
 async function demo(page, avant) {
     page.on('dialog', (d) => d.dismiss().catch(() => {}));

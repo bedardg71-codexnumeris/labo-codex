@@ -120,7 +120,10 @@ const LOT_B_MODELE = [
 ];
 const LOT_B_PRATIQUE = [
     { avant: 'pour chaque critère ciblé, les résultats avant et après, puis « Objectif atteint ? » et « Suite envisagée ».',
-      apres: "pour chaque critère ou objectif ciblé, puis pour l'assiduité et la complétion, les résultats avant et après et l'écart avec le reste du groupe ; ensuite, « Objectif atteint ? » et « Suite envisagée »." }
+      apres: "pour chaque critère ou objectif ciblé, puis pour l'assiduité et la complétion, les résultats avant et après et l'écart avec le reste du groupe ; ensuite, « Objectif atteint ? » et « Suite envisagée »." },
+    // 1.288, lot D (23 déc. 2026) : le lien de la carte RàI s'appelle « Régler le dépistage » (validé par Grégoire, 8 h 42) ; la
+    // bulle 5, qui le cite, suit.
+    { avant: "Régler les outils d'observation", apres: 'Régler le dépistage' }
 ];
 function avecLeLotB(bulles, retouches) {
     const r = appliquerRetouches(bulles, retouches);

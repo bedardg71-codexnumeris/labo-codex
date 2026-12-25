@@ -61,6 +61,10 @@ test('#555 · l\'éditeur d\'échelle rend les deux repères, et l\'aperçu dit 
             ]
         };
 
+        // ↻ 1.288, lot A (#1118) : SOLO est éteint au départ dans une installation
+        // neuve, et le champ SOLO de l'éditeur suit la case. Ce banc mesure ce
+        // champ : il allume la case lui-même.
+        window.definirPreference('afficherDescriptionsSOLO', true);
         window.afficherNiveauxEchelle(echelle);
 
         const editeur = document.getElementById('tableauNiveauxEchelle');
@@ -290,6 +294,10 @@ test('#555 · en fenêtre large, les sept champs d\'un niveau tiennent sur UNE r
                 n.style.display = 'block';
             });
 
+        // ↻ 1.288, lot A (#1118) : SOLO est éteint au départ dans une installation
+        // neuve, et le champ SOLO de l'éditeur suit la case. Ce banc mesure ce
+        // champ : il allume la case lui-même.
+        window.definirPreference('afficherDescriptionsSOLO', true);
         window.afficherNiveauxEchelle({
             id: 'ECH_SPEC_555_LARGE', nom: 'Deux niveaux',
             seuilSuffisance: 'I', seuilMaitrise: 'M',

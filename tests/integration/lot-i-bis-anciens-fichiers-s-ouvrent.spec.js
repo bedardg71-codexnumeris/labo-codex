@@ -117,6 +117,18 @@ function verifierProductionsSansLeDemo(r) {
     expect(JSON.parse(r.apres.productions).map((p) => p.id), 'T2 : aucune production du démo n\'entre').toEqual(['PROD_BANC_1']);
 }
 
+// #1118 (1.288, 23 déc. 2026) — LA RÉFÉRENCE N'EST PAS RÉAJUSTÉE NON PLUS. RàI et SOLO sont éteints au départ dans une
+// installation neuve ; ouvrir un fichier d'avant les garde allumés. L'ouverture écrit donc `preferencesUtilisateur`, et les
+// patterns du groupe se calculent comme à 1.172.0 (sans cette règle, leur empreinte manquait : trouvé à l'assemblage). La
+// clé sort de la comparaison, et `verifierRaiEtSoloAllumes` dit ce qui doit y être.
+const sauf1118 = (empreintes) => Object.fromEntries(Object.entries(empreintes).filter(([c]) => c !== 'preferencesUtilisateur'));
+function verifierRaiEtSoloAllumes(r) {
+    const avant = JSON.parse(r.avant.preferencesUtilisateur || '{}');
+    const apres = JSON.parse(r.apres.preferencesUtilisateur);
+    expect('activerRai' in avant || 'afficherDescriptionsSOLO' in avant, '#1118 : aucun choix avant l\'ouverture').toBe(false);
+    expect(apres, '#1118 : rien d\'autre ne change dans les préférences').toEqual({ ...avant, activerRai: true, afficherDescriptionsSOLO: true });
+}
+
 function empreintesDeLEcart(avant, apres) {
     const ecart = {};
     for (const c of Object.keys(apres)) if (avant[c] !== apres[c]) ecart[c] = sha(apres[c]);
@@ -209,8 +221,9 @@ test.describe('Lot I bis — une ancienne copie de secours s\'ouvre encore, par 
         }
         // (2) Empreintes : tout ce que l'ouverture a écrit, comme à 1.172.0.
         expect(Object.keys(REFERENCE.json.empreintes).length, 'la référence n\'est pas vide').toBeGreaterThan(5);
-        expect(saufLot3(saufT2(r.empreintes))).toEqual(saufLot3(saufT2(sauf1012(REFERENCE.json.empreintes))));
+        expect(sauf1118(saufLot3(saufT2(r.empreintes)))).toEqual(saufLot3(saufT2(sauf1012(REFERENCE.json.empreintes))));
         verifierProductionsSansLeDemo(r);
+        verifierRaiEtSoloAllumes(r);
         verifierGrillesEntieres(r);
         expect(r.avant.demo_groupeEtudiants, '#1012 : l\'espace neuf a un groupe démo').toBeDefined();
         expect(r.apres.demo_groupeEtudiants, '#1012 : le groupe démo de l\'espace n\'est pas vidé').toBe(r.avant.demo_groupeEtudiants);
@@ -250,8 +263,9 @@ test.describe('Lot I bis — une ancienne copie de secours s\'ouvre encore, par 
         expect(JSON.parse(r.apres['a2031_fichiersTravaux']).map((f) => f.id)).toEqual(['FT_BANC_1']);
         // (2) Empreintes : comme à 1.172.0.
         expect(Object.keys(REFERENCE.zip.empreintes).length, 'la référence n\'est pas vide').toBeGreaterThan(5);
-        expect(saufLot3(saufT2(r.empreintes))).toEqual(saufLot3(saufT2(sauf1012(REFERENCE.zip.empreintes))));
+        expect(sauf1118(saufLot3(saufT2(r.empreintes)))).toEqual(saufLot3(saufT2(sauf1012(REFERENCE.zip.empreintes))));
         verifierProductionsSansLeDemo(r);
+        verifierRaiEtSoloAllumes(r);
         verifierGrillesEntieres(r);
         expect(r.avant.demo_groupeEtudiants, '#1012 : l\'espace neuf a un groupe démo').toBeDefined();
         expect(r.apres.demo_groupeEtudiants, '#1012 : le groupe démo de l\'espace n\'est pas vidé').toBe(r.avant.demo_groupeEtudiants);

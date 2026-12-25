@@ -1858,6 +1858,82 @@ function _niveauColorable(niveauGlobal, enPoints) {
     return niveauGlobal !== '--' && !enPoints && !nonRecevable;
 }
 
+/**
+ * #1080 (3.114), 1.289 lot A — LA NOTE D'UNE PORTÉE, SANS ÉCRAN. La part de `calculerNote` qui ne touche
+ * pas au DOM, sortie telle quelle : moyenne pondérée des critères comptés, plafond d'une reprise ciblée
+ * (`plafondNoteCiblee`), niveau global par la règle unique (#701, `niveauDuPourcentage`). `calculerNote`
+ * l'appelle pour la copie de l'écran ; `noteDuCalculActuel` pour une évaluation déjà en base. Pure.
+ *
+ * #674 — une portée incomplète retient le niveau global (« -- ») ; le pourcentage reste rendu, avec
+ * `calculable` pour qui doit savoir si une moyenne existe (aucun critère compté : 0 et `false`).
+ *
+ * @param {Object} portee - ce que rend `calculerPortee` ou `porteeDepuisEvaluation`
+ * @param {Array}  niveaux - les niveaux de l'échelle (vide pour une grille en points sans échelle)
+ * @param {string} [plafondCode] - le code du niveau plafond d'une reprise ciblée
+ * @returns {{pourcentage: number, niveauGlobal: string, notesCriteres: Array, calculable: boolean}}
+ */
+function noteDepuisPortee(portee, niveaux, plafondCode) {
+    let noteTotal = 0;
+    let ponderationTotal = 0;
+    const notesCriteres = [];
+    portee.criteresComptes.forEach(({ critere, niveau, valeur }) => {
+        const ponderation = (critere.ponderation || 0) / 100;
+        noteTotal += valeur * ponderation;
+        ponderationTotal += ponderation;
+        notesCriteres.push(niveau);   // le niveau du critère (ou ses points), pour la ligne à copier
+    });
+
+    let pourcentage = 0;
+    let niveauGlobal = '--';
+    if (ponderationTotal > 0) {
+        pourcentage = noteTotal / ponderationTotal;   // la moyenne pondérée est directement en pourcentage
+        if (plafondCode) {
+            const niveauPlafond = (niveaux || []).find(n => n.code === plafondCode);
+            if (niveauPlafond && pourcentage > niveauPlafond.max) pourcentage = niveauPlafond.max;
+        }
+        niveauGlobal = niveauDuPourcentage(pourcentage, niveaux) || '--';
+    }
+    if (portee.incomplete) niveauGlobal = '--';
+    return { pourcentage, niveauGlobal, notesCriteres, calculable: ponderationTotal > 0 };
+}
+
+/**
+ * #1080 (3.114), 1.289 lot A — LA NOTE QUE LE CALCUL ACTUEL DONNE À UNE ÉVALUATION DÉJÀ EN BASE, par les
+ * règles du calcul : `porteeDepuisEvaluation` (critère algorithmique : son pourcentage enregistré ;
+ * analytique : ses points), puis `noteDepuisPortee`. N'écrit rien ; l'appelant résout la grille et
+ * l'échelle (`resoudreEchelleEvaluation`, forme `pratique-<id>` comprise).
+ *
+ * ▣ La portée est RELUE, pas reprise de `evaluation.ponderationCouverte` : c'est le calcul d'aujourd'hui
+ *   qu'on demande, pas celui du jour de l'enregistrement.
+ * ▣ Un critère algorithmique dont le niveau a été choisi À LA MAIN (jeton de reprise ciblée) vaut la valeur
+ *   de ce niveau, comme à l'écran (`_valeurCritereEnCours`). En base, la trace de ce choix est l'écart entre
+ *   `criteres[].niveauSelectionne` et `donneesAlgorithmiques[id].niveau` (le niveau calculé).
+ *
+ * @returns {{calculable: boolean, raison: string|null, pourcentage: number|null, niveauGlobal: string,
+ *   portee: Object|null}} raison : 'grille', 'echelle', 'vide' (aucun critère compté) ou 'incomplete'
+ */
+function noteDuCalculActuel(evaluation, grille, echelle) {
+    const rien = (raison, portee) => ({ calculable: false, raison, pourcentage: null, niveauGlobal: '--', portee: portee || null });
+    if (!evaluation || !grille) return rien('grille');
+    const enPoints = typeof grilleEntierementEnPoints === 'function' && grilleEntierementEnPoints(grille);
+    const niveaux = (echelle && Array.isArray(echelle.niveaux)) ? echelle.niveaux : [];
+    if (niveaux.length === 0 && !enPoints) return rien('echelle');
+
+    const relue = Object.assign({}, evaluation, { ponderationCouverte: undefined });
+    const algo = Object.assign({}, evaluation.donneesAlgorithmiques || {});
+    (Array.isArray(evaluation.criteres) ? evaluation.criteres : []).forEach(c => {
+        const d = c && algo[c.critereId];
+        if (d && d.niveau && c.niveauSelectionne && String(d.niveau) !== String(c.niveauSelectionne)) delete algo[c.critereId];
+    });
+    relue.donneesAlgorithmiques = algo;
+
+    const portee = porteeDepuisEvaluation(relue, grille, niveaux);
+    const calcul = noteDepuisPortee(portee, niveaux, evaluation.plafondNoteCiblee);
+    if (!calcul.calculable) return rien('vide', portee);
+    if (portee.incomplete) return rien('incomplete', portee);
+    return { calculable: true, raison: null, pourcentage: calcul.pourcentage, niveauGlobal: calcul.niveauGlobal, portee };
+}
+
 function calculerNote() {
     if (!evaluationEnCours) return;
     window.porteeCalculeeCourante = null;   // #674 — inconnue tant qu'elle n'est pas calculée
@@ -1931,48 +2007,15 @@ function calculerNote() {
         (critere, niveau) => _valeurCritereEnCours(critere, niveau, valeurs)
     );
 
-    let noteTotal = 0;
-    let ponderationTotal = 0;
-    const notesCriteres = []; // Pour collecter les notes à copier-coller
-
-    portee.criteresComptes.forEach(({ critere, niveau, valeur }) => {
-        const ponderation = (critere.ponderation || 0) / 100;
-        noteTotal += valeur * ponderation;
-        ponderationTotal += ponderation;
-        // Collecter le niveau IDME du critère pour l'export (ex: M, D, E, I)
-        notesCriteres.push(niveau);
-    });
-
-    let pourcentage = 0;
-    let niveauGlobal = '--';
-
-    if (ponderationTotal > 0) {
-        // La moyenne pondérée est directement en pourcentage
-        pourcentage = noteTotal / ponderationTotal;
-
-        // APPLIQUER LE PLAFOND (CEILING) si c'est une reprise ciblée
-        if (evaluationEnCours.plafondNoteCiblee) {
-            const niveauPlafond = niveaux.find(n => n.code === evaluationEnCours.plafondNoteCiblee);
-            if (niveauPlafond && pourcentage > niveauPlafond.max) {
-                pourcentage = niveauPlafond.max;
-            }
-        }
-
-        // #701 — le niveau global par la règle unique : pourcentage arrondi à l'entier,
-        // puis niveau le plus proche s'il reste un trou. Le repli vivait ici, seul.
-        niveauGlobal = niveauDuPourcentage(pourcentage, niveaux) || '--';
-
-    }
+    // #1080 (3.114) — la moyenne pondérée, le plafond d'une reprise ciblée et le niveau global : la part
+    // sans écran, `noteDepuisPortee`, que le recalcul d'une échelle corrigée appelle aussi. Une seule règle.
     // #941 lot S1 — en points, le niveau général ne s'AFFICHE nulle part (case masquée ici,
     // `niveauFinalAffichable` ailleurs). Il reste CALCULÉ et écrit quand une échelle est là
-    // (décision A : « en coulisse »). (La méthode citée ici, `calculerParConversionNiveaux`,
-    // n'avait aucun appelant : retirée le 11 oct. 2026, #469.) Sans échelle,
-    // `niveauDuPourcentage` n'a rien à rendre : « -- ».
-
-    // #674 — L'ÉCRAN RETIENT LA CONCLUSION QUAND LA PORTÉE EST INCOMPLÈTE, ET DIT
-    // POURQUOI. Un « 95,0 % » calculé sur 80 % de la grille n'est pas une note sur
-    // 100 : il ne s'affiche plus comme telle. Le niveau global est retenu avec elle.
-    if (portee.incomplete) niveauGlobal = '--';
+    // (décision A : « en coulisse »). Sans échelle, `niveauDuPourcentage` n'a rien à rendre : « -- ».
+    const calcul = noteDepuisPortee(portee, niveaux, evaluationEnCours.plafondNoteCiblee);
+    let pourcentage = calcul.pourcentage;
+    let niveauGlobal = calcul.niveauGlobal;
+    const notesCriteres = calcul.notesCriteres; // les niveaux à copier-coller
 
     // #1173 — UNE COPIE VERROUILLÉE AFFICHE LA NOTE REMISE, celle que la base garde et que
     // l'étudiant·e a reçue. La note du calcul actuel n'est que DITE, dans la ligne sous la note :
@@ -2159,6 +2202,8 @@ window.ecrireLigneNoteRemise = _ecrireLigneNoteRemise;   // les remises à zéro
 window.calculerPortee = calculerPortee;
 window.ponderationAbsente = ponderationAbsente;   // lot 9 de la dissection — la règle de l'absence, lue aussi par Grilles de critères
 window.porteeDepuisEvaluation = porteeDepuisEvaluation;
+window.noteDepuisPortee = noteDepuisPortee;       // #1080 (3.114) — la part sans écran de `calculerNote`
+window.noteDuCalculActuel = noteDuCalculActuel;   // #1080 (3.114) — lue par notes-echelle-corrigee.js
 window.criteresAjoutesDepuis = criteresAjoutesDepuis;   // #705 — lue par evaluation-chargement.js (le signalement à l'écran)
 window.verifierPorteeAvantSauvegarde = verifierPorteeAvantSauvegarde;
 window.texteCriteresHorsNote = texteCriteresHorsNote;

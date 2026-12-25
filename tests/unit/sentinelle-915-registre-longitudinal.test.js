@@ -55,7 +55,8 @@ describe('#915 lot 1 — le septième sous-onglet du Labo', () => {
         const labo = tranche(lire('js/config.js'), "'labo': [", "'aide': [");
         const ids = Array.from(labo.matchAll(/id: '([a-z-]+)'/g)).map((m) => m[1]);
         // ↻ 23 déc. 2026 (#1237) : « Animation » à la place de « Modélisation », « Rythme » parti dans Évaluation ; six entrées.
-        expect(ids).toEqual(['accompagnement', 'animation', 'comparateur', 'etudes', 'bilan', 'longitudinal']);
+        // ↻ 1.288, lot D (23 déc. 2026) : « Observation » (`accompagnement`) partie dans Suivi sous le nom « Dépistage » ; cinq entrées.
+        expect(ids).toEqual(['animation', 'comparateur', 'etudes', 'bilan', 'longitudinal']);
         expect(labo).toMatch(/id: 'longitudinal', label: 'Suivi longitudinal'/);
     });
 

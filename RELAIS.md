@@ -7,6 +7,48 @@
 
 ---
 
+## 24 DÉC. 2026, 7 H 06 (Claude Code, nuage) : **1.289.0 SUR `main` ET EN LIGNE (DEMANDES 228, 240, 242, 252 ET 259)** — verdict WebKit complet du Mac VERT sur `37d526d01`
+
+Mandat : `plans de travail/MANDAT-2026-12-24-assemblage-1.289.0.md` (Grégoire, 24 déc., 3 h 45, carte : « Oui, si tout est vert » ; textes validés à 3 h 48). **`assemblage/1.289.0-2026-12-24` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-24-assemblage-1.289.0.md`. ⚠ Les lots des versions 1.290 et suivantes, codés en brouillon, partent d'avant : ils doivent reprendre ce `main`.
+
+- **Contenu** : revoir les notes d'une échelle corrigée (242) et les écarts du matériel (240) : #1080 et #1081, qui restent ouvertes ; les descripteurs suivent leur échelle à l'import (228 : #1096) ; le diagnostic retiré du profil, et l'enregistré effacé (252 : #1383) ; la Modélisation reçoit la barre d'Annoter (259 : #1382).
+- **Bancs** : Vitest 15 562 / 15 562. Verdict : 2 449 essais, 2 400 verts, 28 au second essai, 21 rouges tous à la base, 0 neuf, 80 sautés. Aucune délégation.
+- **En ligne** : Netlify `6b2d0a909424abc7184b484d`, production, prêt à 7 h 06, `commit_ref` `239760634`, version 1.289.0 (build 1224-0348). Fichiers servis non comparés (hôte fermé à la session).
+- **Méthode** : un seul redémarrage du Mac, le balayage WebKit de GitHub départagé AVANT le verdict. 5a et 6a figés une fois chacun, rejoués par la commande directe.
+- **Reste** : essais à la main de Grégoire sur l'iPad (la barre d'Annoter dans la Modélisation ; les notes d'une échelle corrigée).
+
+---
+
+## 24 DÉC. 2026, 0 H 27 (Claude Code, nuage) : **1.288.0 SUR `main` ET EN LIGNE (DEMANDES 223, 224, 225, 226, 233 ET 238)** — verdict WebKit complet du Mac VERT sur `70183a090`
+
+Mandat : `plans de travail/MANDAT-2026-12-23-assemblage-1.288.0.md` (Grégoire, 23 déc., 20 h 22, carte : « Oui, si tout est vert »). **`assemblage/1.288.0-2026-12-23` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-23-assemblage-1.288.0.md`. ⚠ Les lots des versions 1.289 et suivantes, codés en brouillon, partent d'avant : ils doivent reprendre ce `main`.
+
+- **Contenu** : SOLO et RàI éteints au départ (238 : #1118) ; Observation devient Suivi › Dépistage (226 : #1381) ; 123 alertes du navigateur remplacées (233 : #678, reste ouverte) ; étiqueter un geste à la fois (225 : #1281) ; bandeau « navigateur trop ancien » (224) ; six fenêtres au compteur (223).
+- **Trouvé à l'assemblage, corrigé (#1118)** : une copie de secours d'avant la 1.173, ouverte dans une installation neuve, laissait RàI et SOLO éteints. `garderAllumePourUnTrimestreDAvant` (preferences.js) sert maintenant à la migration et à l'import.
+- **Bancs** : Vitest 15 487 / 15 487. Verdict : 2 439 essais, 2 392 verts, 26 au second essai, 21 rouges tous à la base, 0 neuf, 80 sautés. Aucune délégation.
+- **Vu, pas corrigé** : `presences-lot-d-enregistrement:126` (« séance jamais saisie ») est rouge 8 fois sur 8 joué seul, sur la 1.287.0 comme sur la 1.288.0, et vert au rejeu dans la suite : le témoin « Enregistré » n'y est pas vu, les données en base sont justes. À lire avant de l'inscrire aux intermittentes.
+- **En ligne** : Netlify `6b2cad0e1ff86f27483ef773`, production, prêt à 0 h 27, `commit_ref` `1e284300a`, version 1.288.0 (build 1223-2121). Fichiers servis non comparés (hôte fermé à la session).
+- **Méthode** : lancer le balayage WebKit de GitHub AVANT le verdict du Mac, et attendre qu'il soit départagé : ici il a trouvé le défaut une fois le verdict parti, donc un verdict rejoué et un redémarrage de plus.
+- **Reste** : essais à la main de Grégoire (les sept onglets de Suivi sur l'iPad en portrait ; l'exercice d'étiquetage au doigt ; la fenêtre de refus à la suppression d'une grille utilisée).
+
+---
+
+## 23 DÉC. 2026, 20 H 05 (Claude Code, nuage) : **1.287.0 SUR `main` ET EN LIGNE (DEMANDES 214 À 222)** — verdict WebKit complet du Mac VERT sur `8f95f0335`
+
+Mandat : `plans de travail/MANDAT-2026-12-23-assemblage-1.287.0.md` (Grégoire, 23 déc., 14 h 57, carte : « Oui, si tout est vert »). **`assemblage/1.287.0-2026-12-23` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-23-assemblage-1.287.0.md`. ⚠ Des lots des versions 1.288 à 1.295 sont codés en brouillon, hors de `main`.
+
+- **Contenu** : le Stylo (214, 215, 217 : #1375, #1376, #1377) ; la note après une reprise retirée (216 : #1064) ; les rencontres d'un service au calendrier (218 : #1084, 7.92) ; un critère relié à un objectif et le bilan d'une intervention (219, 221 : #1259, #1261) ; Animation et Modélisation dans Labo, Rythme dans Évaluation (220 : #1237, #1378) ; la phrase du minimum (222 : #1367) ; relecture du BACKLOG du 23 déc.
+- **Trouvé à l'assemblage, corrigé (#1380)** : dans la Modélisation, la zone d'annotation était sous le document, pas dessus ; en ligne ainsi avant la 1.287.
+- **Bancs** : Vitest 15 393 / 15 393. Verdict : 2 423 essais, 2 374 verts, 27 au second essai, 22 rouges tous à la base, 0 neuf, 72 sautés. Aucune délégation.
+- **Banc changé de sens** : `solo-suit-le-reglage-1117` attendait « Rigueur » et « Plausibilité » ; le tableau de bord nomme l'objectif qu'elles évaluent (#1259).
+- **En ligne** : Netlify `6b2c6fcd5b7b7f3ca84b05f7`, production, `commit_ref` `7332e194c`, version 1.287.0 (build 1223-1457). Fichiers servis non comparés (hôte fermé à la session).
+- **Demandes 215, 216, 217 et 221** : empilées, GitHub les dit fermées sans fusion ; leurs sommets sont bien dans `main`.
+- **Méthode** : deux redémarrages du Mac ; jouer le verdict TOUT DE SUITE après un redémarrage, le balayage court mange la mémoire (17 points, surtout `je-regarde-lire-ta-classe`). 8b lent sur le Mac (648 s) : dans le nuage, mêmes durées que la 1.286.0, banc par banc.
+- **Inscrit** : #1379 (le mois des séances, lot D de la 1.290).
+- **Reste** : essais à la main de Grégoire (Pencil dans Annoter sur l'iPad ; ouvrir un document dans la Modélisation et écrire dessus, dans Safari ; le calendrier d'un service). Aucun banc WebKit n'ouvre de fichier rangé en base dans la Modélisation.
+
+---
+
 ## 23 DÉC. 2026, 12 H 26 (Claude Code, nuage) : **1.286.0 SUR `main` ET EN LIGNE (DEMANDES 212 ET 213)** — verdict WebKit complet du Mac VERT sur `cc817c996`
 
 Mandat : `plans de travail/MANDAT-2026-12-23-assemblage-1.286.0.md` (Grégoire, 23 déc., 7 h 44, carte : « Oui, si tout est vert »). **Aucun travail en avance : `assemblage/1.286.0-2026-12-23` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-23-assemblage-1.286.0.md`.

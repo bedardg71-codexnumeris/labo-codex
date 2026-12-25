@@ -28,9 +28,12 @@
  * après « Automne 2026 ». Un trimestre sans année lisible (la démonstration) va à la fin, dans son ordre.
  * Rend une COPIE : le registre stocké n'est jamais réordonné.
  * @param {Array<{id:string, annee?:number, session?:string}>} trimestres
+ * @param {{recentDAbord?: boolean}} [options]
  * @returns {Array}
  */
-function trierTrimestresChronologique(trimestres) {
+function trierTrimestresChronologique(trimestres, options) {
+    // #1081 (4.142) : `recentDAbord` rend le plus récent en tête ; un trimestre sans année lisible reste à la fin.
+    const sens = (options && options.recentDAbord) ? -1 : 1;
     const RANG_SESSION = { H: 0, E: 1, A: 2 };
     const moment = (t) => {
         const parId = /^([ahe])(\d{4})$/i.exec(String((t && t.id) || ''));
@@ -46,7 +49,7 @@ function trierTrimestresChronologique(trimestres) {
                 if (a.moment === b.moment) return a.index - b.index;
                 return a.moment === null ? 1 : -1;
             }
-            return (a.moment - b.moment) || (a.index - b.index);
+            return (sens * (a.moment - b.moment)) || (a.index - b.index);
         })
         .map((x) => x.t);
 }

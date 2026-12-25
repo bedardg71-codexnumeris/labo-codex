@@ -2136,7 +2136,7 @@
         if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('fichiersTravaux'), 'Réimporter la production reçue')) return;
         const fichier = travauxStockage.obtenirFichierParId(fichierId);
         if (!fichier) {
-            alert('Fichier introuvable.');
+            notifications.erreur('Fichier introuvable.');
             return;
         }
 
@@ -2149,7 +2149,7 @@
 
             const nouveauFichier = input.files[0];
             if (!estTypeAccepte(nouveauFichier)) {
-                alert('Type de fichier non accepte.');
+                notifications.erreur('Type de fichier non accepté.');
                 return;
             }
 
@@ -2159,7 +2159,7 @@
             // deguise (ex: HTML renomme en .pdf) sur un fichier deja accepte.
             const magicOk = await validerMagicBytes(nouveauFichier);
             if (!magicOk) {
-                alert('Le contenu du fichier ne correspond pas a son extension. Reimport refuse.');
+                notifications.erreur('Le contenu du fichier ne correspond pas à son extension.', 'Réimport refusé.');
                 return;
             }
 
@@ -2214,7 +2214,7 @@
                 }
             } catch (e) {
                 console.error('[Travaux-Import] Erreur reimport:', e);
-                alert('Erreur lors du reimport: ' + e.message);
+                notifications.erreur('Erreur lors du réimport : ' + e.message);
             }
         });
 

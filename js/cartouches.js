@@ -37,8 +37,6 @@
    - #matriceContainer : Conteneur de la matrice
    - #matriceRetroaction : Conteneur global de la matrice
    - #listeCartouchesExistants : Conteneur liste
-   - #zoneImportCommentaires : Zone d'import
-   - #commentairesColles : Textarea d'import
    - #chaineCartouche : la chaîne des étapes (#1149, lot 3b ; elle a remplacé les métriques, absentes de la page)
    
    LocalStorage utilisé:
@@ -415,7 +413,7 @@ async function initialiserNouveauCartouche(grilleId) {
     const grille = grilles.find(g => g.id === grilleId);
     
     if (!grille) {
-        alert('Grille introuvable');
+        notifications.erreur('Grille introuvable');
         return;
     }
     
@@ -599,7 +597,6 @@ async function chargerMatriceRetroaction(cartoucheIdParam = null, grilleIdParam 
  * UTILISÉ PAR:
  * - await initialiserNouveauCartouche()
  * - await chargerMatriceRetroaction()
- * - importerCommentaires()
  * 
  * FORMAT CLÉS:
  * - Clé commentaire: "CRIT001_E" (critère + niveau)
@@ -1133,7 +1130,7 @@ async function sauvegarderCartouche() {
 
     let nom = document.getElementById('nomCartouche').value.trim();
     if (!nom) {
-        alert('Donne un nom à la cartouche.');
+        notifications.warning('Donne un nom à la cartouche.');
         return false;
     }
 
@@ -1255,125 +1252,9 @@ async function sauvegarderCartouche() {
    IMPORT DE COMMENTAIRES
    =============================== */
 
-/**
- * Annule l'import et retourne à la matrice
- * Efface le contenu du textarea d'import
- * 
- * UTILISÉ PAR:
- * - Bouton «Annuler» dans la zone d'import
- */
-function annulerImportCommentaires() {
-    document.getElementById('zoneImportCommentaires').classList.add('u-hide');
-    document.getElementById('matriceRetroaction').classList.remove('u-hide');
-    document.getElementById('commentairesColles').value = '';
-}
-
-/**
- * Parse et importe les commentaires depuis un texte Markdown
- * 
- * FONCTIONNEMENT:
- * 1. Récupère le texte collé
- * 2. Parse ligne par ligne
- * 3. Détecte les sections: ## CRITÈRE
- * 4. Détecte les commentaires: **CRITÈRE (NIVEAU)** : Texte
- * 5. Associe au bon critère et niveau
- * 6. Met à jour cartoucheActuel.commentaires
- * 7. Rafraîchit la matrice
- * 
- * UTILISÉ PAR:
- * - Bouton «Importer les commentaires»
- * 
- * FORMAT ATTENDU:
- * ## NOM_DU_CRITÈRE
- * 
- * **NOM_DU_CRITÈRE (I)** : Commentaire...
- * **NOM_DU_CRITÈRE (D)** : Commentaire...
- * **NOM_DU_CRITÈRE (M)** : Commentaire...
- * **NOM_DU_CRITÈRE (E)** : Commentaire...
- * 
- * REGEX:
- * - Section: /^##/
- * - Commentaire: /^\*\*(.+?)\s*\(([IDME])\)\*\*\s*:\s*(.+)$/
- * 
- * VALIDATION:
- * - Vérifie que le critère existe
- * - Vérifie que le niveau existe
- * - Compte les imports réussis
- * - Alerte si aucun import
- * 
- * RETOUR:
- * - Notification avec nombre de commentaires importés
- * - Retour automatique à la matrice
- */
-async function importerCommentaires() {
-    const texte = document.getElementById('commentairesColles').value.trim();
-    
-    if (!texte) {
-        alert('Colle tes commentaires');
-        return;
-    }
-    
-    if (!cartoucheActuel) {
-        alert('Aucune cartouche active');
-        return;
-    }
-    
-    try {
-        // Parser le texte
-        const lignes = texte.split('\n');
-        let critereActuel = null;
-        let compteur = 0;
-        
-        lignes.forEach(ligne => {
-            ligne = ligne.trim();
-            
-            // Détecter un titre de critère : ## CRITÈRE
-            if (ligne.startsWith('##')) {
-                critereActuel = ligne.replace('##', '').trim().toUpperCase();
-                return;
-            }
-            
-            // Détecter un commentaire : **CRITÈRE (NIVEAU)** : Texte...
-            // #531 — les codes viennent de l'ÉCHELLE de la cartouche ouverte,
-            // plus d'une classe `[IDME]` qui rejetait le niveau 0 en silence.
-            const lu = lireLigneCommentaire(ligne, cartoucheActuel && cartoucheActuel.niveaux);
-            if (lu && critereActuel) {
-                const nomCritere = lu.critere.toUpperCase();
-                const niveau = lu.niveau;
-                const commentaire = lu.commentaire;
-                
-                // Vérifier que le critère correspond
-                if (nomCritere === critereActuel) {
-                    // Trouver le critère correspondant dans la cartouche
-                    const critere = cartoucheActuel.criteres.find(c =>
-                        c.nom.toUpperCase() === critereActuel
-                    );
-                    
-                    if (critere) {
-                        const key = `${critere.id}_${niveau}`;
-                        cartoucheActuel.commentaires[key] = commentaire;
-                        compteur++;
-                    }
-                }
-            }
-        });
-        
-        if (compteur === 0) {
-            alert('Aucun commentaire n\'a pu être importé. Vérifie le format.');
-            return;
-        }
-
-        // Rafraîchir l'affichage
-        await afficherMatriceRetroaction();
-        annulerImportCommentaires();
-        
-        notifications.succes(`${compteur} commentaire(s) importé(s) avec succès !`);
-        
-    } catch (error) {
-        console.error('Erreur d\'import:', error);
-        alert('Erreur lors de l\'import. Vérifie le format de tes données.');
-    }
-}
+// #678 (1.288) — `annulerImportCommentaires` et `importerCommentaires` sont retirés : aucun appelant, et leur
+// zone (#zoneImportCommentaires, #commentairesColles) n'existe plus dans index.html. L'import d'une cartouche
+// passe par `importerCartoucheDepuisTxt`.
 
 /* ===============================
    LA CHAÎNE DES ÉTAPES (#1149, lot 3b, 24 oct. 2026)
@@ -1785,9 +1666,9 @@ async function exporterCartouches() {
 
     if (Object.keys(cartouches).length === 0) {
         if (nbExclues > 0) {
-            alert(`Aucune cartouche personnelle à exporter.\n\n${nbExclues} cartouche(s) exclue(s) car elles proviennent du matériel démo ou d'imports de collègues.`);
+            notifications.warning(`Aucune cartouche personnelle à exporter.`, `${nbExclues} cartouche(s) exclue(s) car elles proviennent du matériel démo ou d'imports de collègues.`);
         } else {
-            alert('Aucune cartouche à exporter.');
+            notifications.info('Aucune cartouche à exporter.');
         }
         return;
     }
@@ -1921,7 +1802,7 @@ async function importerCartouches(eventOuEl) {
 
         } catch (error) {
             console.error('Erreur lors de l\'import:', error);
-            alert('Erreur lors de la lecture du fichier.\n' + error.message);
+            notifications.erreur('Erreur lors de la lecture du fichier.', error.message);
         }
     };
 
@@ -2068,7 +1949,7 @@ window.confirmerImportCartouches = async function(donnees) {
 
     } catch (error) {
         console.error('Erreur lors de l\'import:', error);
-        alert('Erreur lors de l\'import.\n' + error.message);
+        notifications.erreur('Erreur lors de l\'import.', error.message);
     }
 };
 
@@ -2284,7 +2165,7 @@ function importerCartoucheDepuisTxt(eventOuEl) {
     if (!file) return;
 
     if (!cartoucheActuel) {
-        alert('Sélectionne d\'abord une grille, puis crée ou choisis une cartouche.');
+        notifications.warning('Sélectionne d\'abord une grille, puis crée ou choisis une cartouche.');
         target.value = '';
         return;
     }
@@ -2298,7 +2179,7 @@ function importerCartoucheDepuisTxt(eventOuEl) {
             const texte = String(e.target.result || '').trim();
 
             if (!texte) {
-                alert('Le fichier est vide');
+                notifications.warning('Le fichier est vide');
                 return;
             }
 
@@ -2307,7 +2188,8 @@ function importerCartoucheDepuisTxt(eventOuEl) {
             const compteur = lu.nbReconnus;
 
             if (compteur === 0) {
-                alert('Aucun commentaire n\'a pu être importé. Vérifie que :\n- Le fichier est au format Markdown attendu\n- Les noms de critères correspondent à ceux de la grille sélectionnée');
+                uiDialogues.informer({ titre: 'Aucun commentaire n\'a pu être importé.', preformate: true, message:
+                    'Vérifie que :\n- Le fichier est au format Markdown attendu\n- Les noms de critères correspondent à ceux de la grille sélectionnée' });
                 return;
             }
 
@@ -2344,7 +2226,7 @@ function importerCartoucheDepuisTxt(eventOuEl) {
 
         } catch (error) {
             console.error('Erreur d\'import depuis .txt:', error);
-            alert('Erreur lors de l\'import du fichier. Vérifie le format.');
+            notifications.erreur('Erreur lors de l\'import du fichier. Vérifie le format.');
         }
     };
 
@@ -2570,7 +2452,7 @@ async function telechargerModeleCartouche() {
     // utile, et l'exiger casserait un usage qui fonctionne depuis le 26 août.
     const idProduction = (document.getElementById('selectProductionCartouche') || {}).value;
     if (!idGrille || !idEchelle) {
-        alert('Choisis d\'abord une grille et une échelle : le modèle est construit à partir des deux.');
+        notifications.warning('Choisis d\'abord une grille et une échelle : le modèle est construit à partir des deux.');
         return;
     }
 
@@ -2579,14 +2461,14 @@ async function telechargerModeleCartouche() {
     const grille = grilles.find(g => g.id === idGrille);
     const echelle = echelles.find(e => e.id === idEchelle);
     if (!grille || !echelle) {
-        alert('Grille ou échelle introuvable.');
+        notifications.erreur('Grille ou échelle introuvable.');
         return;
     }
 
     const criteres = grille.criteres || [];
     const niveaux = echelle.niveaux || [];
     if (criteres.length === 0 || niveaux.length === 0) {
-        alert('Cette grille n\'a pas de critères, ou cette échelle pas de niveaux : il n\'y a pas de matrice à décrire.');
+        notifications.warning('Cette grille n\'a pas de critères, ou cette échelle pas de niveaux : il n\'y a pas de matrice à décrire.');
         return;
     }
 
@@ -2625,7 +2507,7 @@ async function telechargerModeleCartouche() {
 
 async function exporterCartoucheEnTexte() {
     if (!cartoucheActuel) {
-        alert('Aucune cartouche active à exporter');
+        notifications.info('Aucune cartouche active à exporter');
         return;
     }
 
@@ -2754,7 +2636,7 @@ async function ajouterCartoucheAGrille(grilleId) {
  */
 async function dupliquerCartoucheActive() {
     if (!cartoucheActuel || !cartoucheActuel.id || !cartoucheActuel.grilleId) {
-        alert('Aucune cartouche à dupliquer');
+        notifications.info('Aucune cartouche à dupliquer');
         return;
     }
     await dupliquerCartouche(cartoucheActuel.id, cartoucheActuel.grilleId);
@@ -2765,7 +2647,7 @@ async function dupliquerCartoucheActive() {
  */
 async function exporterCartoucheActive() {
     if (!cartoucheActuel || !cartoucheActuel.id || !cartoucheActuel.grilleId) {
-        alert('Aucune cartouche à exporter');
+        notifications.info('Aucune cartouche à exporter');
         return;
     }
 
@@ -2777,7 +2659,7 @@ async function exporterCartoucheActive() {
     const cartouche = cartouches.find(c => c.id === cartoucheId);
 
     if (!cartouche) {
-        alert('Cartouche introuvable');
+        notifications.erreur('Cartouche introuvable');
         return;
     }
 
@@ -2828,7 +2710,7 @@ async function exporterCartoucheActive() {
  */
 async function supprimerCartoucheActive() {
     if (!cartoucheActuel || !cartoucheActuel.id || !cartoucheActuel.grilleId) {
-        alert('Aucune cartouche à supprimer');
+        notifications.info('Aucune cartouche à supprimer');
         return;
     }
     await supprimerCartoucheConfirm(cartoucheActuel.id, cartoucheActuel.grilleId);
@@ -3082,7 +2964,6 @@ window.lignesMatriceCartouche = lignesMatriceCartouche;                     // #
 window.parserMarkdownCartouche = parserMarkdownCartouche;                   // #531 — l'aller-retour est testé
 window.composerModeleCartouche = composerModeleCartouche;                   // #549
 window.telechargerModeleCartouche = telechargerModeleCartouche;             // #531
-window.importerCommentaires = importerCommentaires;
 window.initialiserModuleCartouches = initialiserModuleCartouches;
 window.assurerCartoucheDeDepart = assurerCartoucheDeDepart;   // #683 : la bascule de trimestre sème (trimestre-v2-liste.js)
 
@@ -3396,6 +3277,17 @@ window.grilleEstAnalytique = grilleEstAnalytique;
 window.libellePalier = libellePalier;
 window.LIBELLES_PALIERS = LIBELLES_PALIERS;
 
+/**
+ * #1081 (4.5) — une cartouche dont la grille ou l'échelle n'existe plus. Aucune option n'est retenue
+ * (ni par `id`, ni par `idOriginal`) : la référence est posée par `poserReferenceSelect` (productions.js),
+ * qui l'ajoute comme option « ⚠ … introuvable (id) ». Enregistrer ne l'efface pas : `sauvegarderCartouche`
+ * lit `cartoucheActuel`, pas ces menus, et le menu garde désormais la valeur au lieu de rendre ''.
+ */
+function direReferenceIntrouvable(select, id, libelle) {
+    if (!select || !id || select.value) return;
+    if (typeof window.poserReferenceSelect === 'function') window.poserReferenceSelect(select, id, libelle);
+}
+
 async function populerDropdownsCartouche(grilleId = '', echelleId = '', disabled = false) {
     const selectGrille = document.getElementById('selectGrilleCartouche');
     const selectEchelle = document.getElementById('selectEchelleCartouche');
@@ -3416,6 +3308,9 @@ async function populerDropdownsCartouche(grilleId = '', echelleId = '', disabled
             optionsHtml += `<option value="${echapperHtml(grille.id)}" ${selected}>${echapperHtml(grille.nom)} (${nbCriteres} crit.)</option>`;
         });
         selectGrille.innerHTML = optionsHtml;
+        // #1081 (4.5) — grille disparue : le menu ne retombe plus sur « -- Grille -- ». La référence
+        // est montrée telle quelle, « ⚠ grille introuvable (id) », comme dans la fiche d'une production.
+        direReferenceIntrouvable(selectGrille, grilleId, 'grille');
         // Grille toujours modifiable — les commentaires compatibles sont préservés
         selectGrille.disabled = false;
     }
@@ -3435,6 +3330,7 @@ async function populerDropdownsCartouche(grilleId = '', echelleId = '', disabled
             optionsHtml += `<option value="${echapperHtml(echelle.id)}" ${selected}>${echapperHtml(echelle.nom)} (${nbNiveaux} niv.)</option>`;
         });
         selectEchelle.innerHTML = optionsHtml;
+        direReferenceIntrouvable(selectEchelle, echelleId, 'échelle');   // #1081 (4.5)
         // Ne pas désactiver si aucune échelle n'est matchée (permet la correction manuelle)
         selectEchelle.disabled = disabled && echelleMatchee;
     }
@@ -3600,7 +3496,8 @@ async function copierCartouchePourGrille(source, grilleId) {
     if (!copie) {
         // Mots de Cowork (verdict du 24 oct., § 2). ⚠ `sur` est faux aussi quand une clé réécrite tomberait
         // sur un commentaire orphelin déjà là (aucun critère de la cartouche ne le revendique) : soumis à Cowork.
-        alert('Copie impossible : dans la grille choisie, deux critères de cette cartouche tomberaient sur le même critère, et leurs commentaires se mêleraient. L\'originale reste telle quelle. Pour cette grille, crée une cartouche avec « + Nouvelle cartouche ».');
+        notifications.warning('Copie impossible : dans la grille choisie, deux critères de cette cartouche tomberaient sur le même critère, et leurs commentaires se mêleraient.',
+            'L\'originale reste telle quelle. Pour cette grille, crée une cartouche avec « + Nouvelle cartouche ».');
         return null;
     }
     // Le menu d'abord (la copie doit y être), puis la fiche : `chargerCartouchePourModif` la marque.
@@ -3680,12 +3577,12 @@ async function creerNouvelleCartouche() {
     const echelles = await db.get(cle('echellesTemplates')) || [];
 
     if (grilles.length === 0) {
-        alert('Tu dois d\'abord créer au moins une grille de critères dans la section « Grilles de critères »');
+        notifications.warning('Tu dois d\'abord créer au moins une grille de critères dans la section « Grilles de critères »');
         return;
     }
 
     if (echelles.length === 0) {
-        alert('Tu dois d\'abord créer au moins une échelle de performance dans la section « Échelles de performance »');
+        notifications.warning('Tu dois d\'abord créer au moins une échelle de performance dans la section « Échelles de performance »');
         return;
     }
 
@@ -3756,7 +3653,7 @@ function definirCartoucheActive(cartoucheId) {
 
 /**
  * Parse le markdown et retourne un objet {cle: commentaire}
- * Réutilise la logique existante de la fonction importerCommentaires()
+ * (La fonction dont elle reprenait la logique, importerCommentaires(), est retirée : #678.)
  *
  * @param {string} markdown - Texte markdown à parser
  * @returns {Object} Objet avec clés critère_niveau
@@ -4355,17 +4252,17 @@ async function afficherCartouchesTrimestreModal() {
  */
 async function importerUneCartoucheTrimestre(srcId, grilleId, cartoucheId) {
     if (window.estTrimestreArchive && window.estTrimestreArchive()) {
-        alert('Import impossible : le trimestre actif est clos (consultation). Active un trimestre courant pour importer des cartouches.');
+        notifications.warning('Import impossible : le trimestre actif est clos (consultation). Active un trimestre courant pour importer des cartouches.');
         return;
     }
 
     const grilles = await db.get(cleSource('grillesTemplates', srcId)) || [];
     const grilleSource = grilles.find(g => g && g.id === grilleId);
-    if (!grilleSource) { alert('Grille introuvable dans le trimestre source.'); return; }
+    if (!grilleSource) { notifications.erreur('Grille introuvable dans le trimestre source.'); return; }
 
     const cartouches = await lireCartouchesDuTrimestre(srcId, grilleId);
     const cartoucheSource = cartouches.find(c => c && c.id === cartoucheId);
-    if (!cartoucheSource) { alert('Cartouche introuvable dans le trimestre source.'); return; }
+    if (!cartoucheSource) { notifications.erreur('Cartouche introuvable dans le trimestre source.'); return; }
 
     // L'import reconstruit le modal : sans capture/restauration, le trimestre
     // choisi, l'aperçu déplié et le défilement disparaissent avec l'ancien DOM.
@@ -4398,12 +4295,12 @@ async function importerUneCartoucheTrimestre(srcId, grilleId, cartoucheId) {
  */
 async function importerToutCartouchesTrimestreModal() {
     if (window.estTrimestreArchive && window.estTrimestreArchive()) {
-        alert('Import impossible : le trimestre actif est clos (consultation). Active un trimestre courant pour importer des cartouches.');
+        notifications.warning('Import impossible : le trimestre actif est clos (consultation). Active un trimestre courant pour importer des cartouches.');
         return;
     }
 
     const select = document.getElementById('selectTrimestreImportCartouches');
-    if (!select || !select.value) { alert('Sélectionne d\'abord un trimestre.'); return; }
+    if (!select || !select.value) { notifications.warning('Sélectionne d\'abord un trimestre.'); return; }
 
     const srcId = select.value;
     const trimestres = (typeof obtenirTrimestres === 'function') ? (obtenirTrimestres() || []) : [];
@@ -4415,7 +4312,7 @@ async function importerToutCartouchesTrimestreModal() {
     const lots = await lotsCartouchesDuTrimestre(srcId);
 
     const total = lots.reduce((n, lot) => n + lot.cartouches.length, 0);
-    if (total === 0) { alert('Aucune cartouche à importer dans ce trimestre.'); return; }
+    if (total === 0) { notifications.info('Aucune cartouche à importer dans ce trimestre.'); return; }
 
     const etatSection = etatImportCartouches();
 
@@ -4538,15 +4435,15 @@ async function ajouterCartoucheIndividuelle(id, grilleId) {
             // #1163 — depuis que la grille se dépose à l'arrivée, ce cas veut dire qu'elle n'est nulle part.
             // Validé par Grégoire le 10 déc. 2026 (15 h 59), mot pour mot. Texte d'avant : « Importe d'abord la grille
             // associée depuis la bibliothèque de grilles. », devenu faux (elle n'y est pas).
-            alert('La grille de cette cartouche n\'est ni dans ce trimestre ni dans ta bibliothèque. La cartouche ne peut pas être utilisée ici sans elle.');
+            notifications.warning('La grille de cette cartouche n\'est ni dans ce trimestre ni dans ta bibliothèque. La cartouche ne peut pas être utilisée ici sans elle.');
             return;
         }
         if (nomEnConflit) {
-            alert(`« ${nomEnConflit} » est déjà dans ce trimestre.\n\nPour en avoir un second exemplaire, utilise « Dupliquer ».`);
+            notifications.warning(`« ${nomEnConflit} » est déjà dans ce trimestre.`, `Pour en avoir un second exemplaire, utilise « Dupliquer ».`);
             return;
         }
         if (sourceIntrouvable) {
-            alert('Cartouche introuvable');
+            notifications.erreur('Cartouche introuvable');
             return;
         }
         if (!cartouche) return;
@@ -4560,14 +4457,14 @@ async function ajouterCartoucheIndividuelle(id, grilleId) {
 
         if (!verifCartouche.some(c => c.id === cartouche.id)) {
             console.error('[cartouches] Écriture non confirmée —', cartouche.id, 'absente après db.set.');
-            alert(`« ${cartouche.nom || 'Cartouche'} » n'a PAS pu être ajoutée.\n\nL'enregistrement a été refusé. Ouvre la console pour la raison.`);
+            notifications.erreur(`« ${cartouche.nom || 'Cartouche'} » n'a PAS pu être ajoutée.`, `L'enregistrement a été refusé. Ouvre la console pour la raison.`);
             return;
         }
 
         notifications.succes('Cartouche ajoutée à ce trimestre !');
     } catch (error) {
         console.error('Erreur lors de l\'ajout:', error);
-        alert('Erreur lors de l\'ajout de la cartouche');
+        notifications.erreur('Erreur lors de l\'ajout de la cartouche');
     }
 }
 
@@ -4582,7 +4479,7 @@ async function garderCartoucheDansBibliotheque(id, grilleId) {
     try {
         const cartouche = (await db.get(cle(`cartouches_${grilleId}`)) || []).find(c => c && c.id === id);
         if (!cartouche) {
-            alert('Cartouche introuvable');
+            notifications.erreur('Cartouche introuvable');
             return;
         }
         const resultat = await window.garderCartoucheMat(cartouche);
@@ -4597,7 +4494,7 @@ async function garderCartoucheDansBibliotheque(id, grilleId) {
         }
     } catch (error) {
         console.error('Erreur lors de l\'ajout à la bibliothèque:', error);
-        alert('Erreur lors de l\'ajout de la cartouche à la bibliothèque.');
+        notifications.erreur('Erreur lors de l\'ajout de la cartouche à la bibliothèque.');
     }
 }
 
@@ -4751,7 +4648,7 @@ async function supprimerCartoucheDeBibliothequePartagee(id) {
 async function dupliquerEtEditerCartouche(id) {
     const grilleId = (cartoucheActuel && cartoucheActuel.grilleId) || '';
     if (!grilleId) {
-        alert('Grille introuvable pour cette cartouche');
+        notifications.erreur('Grille introuvable pour cette cartouche');
         return;
     }
     // #476 volet 2 — séquence partagée. Les cartouches sont la seule famille
@@ -4776,7 +4673,7 @@ async function dupliquerCartoucheBibliotheque(id, grilleId) {
         modifierListe: (mutateur) => db.modifier(cle(`cartouches_${grilleId}`), mutateur, []), // security-ok: la liste écrite est la collection lue en stockage, augmentée d'une copie forgée localement — aucune source externe
         nommerLaCopie: (copie, source, liste) => { copie.nom = nommerCopie(source.nom, liste); },
         forgerProvenance: (source) => BibliothequeUI.forgerInspireDe(source),
-        siIntrouvable: () => alert('Cartouche introuvable'),
+        siIntrouvable: () => notifications.erreur('Cartouche introuvable'),
         rafraichirUI: async () => {
             fermerModalBibliothequeCartouches();
             await afficherBanqueCartouches();

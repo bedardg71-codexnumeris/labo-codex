@@ -5414,7 +5414,7 @@ function afficherMenuLien(x, y, sourceId, cibleId) {
     menuLien.style.display = 'block';
 }
 
-function afficherToastLien(message) {
+function afficherToastLien(message, duree) {
     var toast = document.createElement('div');
     toast.className = 'planif-toast-lien';
     toast.textContent = message;
@@ -5423,8 +5423,25 @@ function afficherToastLien(message) {
     setTimeout(function() {
         toast.classList.remove('planif-toast-visible');
         setTimeout(function() { toast.remove(); }, 300);
-    }, 3000);
+    }, duree || 3000);
 }
+
+/**
+ * #1081 (4.111) — le message des liens passés à « se réactive dans » NOMME les liens, au lieu d'en donner
+ * le seul compte. Au-delà de quatre, le reste est compté (« et 3 autres ») : le message reste lisible et
+ * la console garde la liste entière. Pur : rend le texte, sans rien afficher.
+ * @param {Array<{de: string, vers: string}>} paires - les liens, par les titres de leurs deux nœuds
+ * @returns {string}
+ */
+var MAX_LIENS_NOMMES = 4;
+function messageLiensReactives(paires) {
+    var n = paires.length;
+    var nommes = paires.slice(0, MAX_LIENS_NOMMES).map(function(p) { return p.de + ' \u2192 ' + p.vers; });
+    var reste = n - nommes.length;
+    return n + ' lien' + (n > 1 ? 's' : '') + ' mis à jour, « se réactive dans » : ' + nommes.join(' ; ')
+        + (reste > 0 ? ' ; et ' + reste + ' autre' + (reste > 1 ? 's' : '') : '') + '.';
+}
+window.messageLiensReactives = messageLiensReactives;
 
 function afficherMenuLienExistant(x, y, lienId) {
     var lien = etat.liens.get(lienId);
@@ -6807,13 +6824,14 @@ function chargerCarte(carteId) {
     if (reactives.length) {
         console.warn('[Planif-Carte] ' + reactives.length + ' lien(s) passés de'
             + ' « s\'acquiert par » à « se réactive dans » (Ouverture / Révision) :');
-        reactives.forEach(function(l) {
+        var paires = reactives.map(function(l) {
             var a = etat.noeuds.get(l.source), b = etat.noeuds.get(l.cible);
-            console.warn('   · ' + ((a && a.titre) || l.source) + '  →  ' + ((b && b.titre) || l.cible));
+            return { de: (a && a.titre) || l.source, vers: (b && b.titre) || l.cible };
         });
+        paires.forEach(function(p) { console.warn('   · ' + p.de + '  →  ' + p.vers); });
         if (typeof afficherToastLien === 'function') {
-            afficherToastLien(reactives.length + ' lien' + (reactives.length > 1 ? 's' : '')
-                + ' mis à jour : « se réactive dans »');
+            // #1081 (4.111) : les liens sont nommés ; le message reste à l'écran le temps de les lire.
+            afficherToastLien(messageLiensReactives(paires), 4000 + 2000 * Math.min(paires.length, MAX_LIENS_NOMMES));
         }
     }
 
@@ -11517,9 +11535,8 @@ function ajouterOffreDeReprise(hote) {
     bouton.className = 'planif-btn-carte';
 
     // UN seul candidat : on le nomme, le geste est direct.
-    // PLUSIEURS : on ouvre le choix plutôt que d'en élire un — l'ordre des
-    // trimestres n'est pas chronologique (cf. listerReprisesPourCours), donc
-    // « le plus récent » serait une devinette.
+    // PLUSIEURS : on ouvre le choix plutôt que d'en élire un. Depuis #1081 (4.142),
+    // la liste suit le calendrier, la session la plus récente d'abord.
     if (reprises.length === 1) {
         var r = reprises[0];
         bouton.textContent = 'Reprendre « ' + r.carte.nom + ' » (' + r.trimestreNom + ')';

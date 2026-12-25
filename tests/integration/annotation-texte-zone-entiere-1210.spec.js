@@ -29,17 +29,15 @@ async function monter(page, texte = { id: 'TXT_1', x: 0.1, y: 0.1, text: DIX_LIG
         window.travauxOutils = {
             getOutilActif: () => ({ id: 'texte' }), getAutocollantActif: () => null,
             getTailleTexte: () => 20, getCouleurActive: () => '#ff0000', getEpaisseurActive: () => 2,
-            getFlechePointes: () => 'aucune', RESOLUTION_REFERENCE: 1000,
-            genererHTMLPalette: () => '<div id="travaux-palette-flottante"></div>', configurerDragPalette() {}
+            getFlechePointes: () => 'aucune', RESOLUTION_REFERENCE: 1000
         };
-        window.travauxVisionneuse = { getFichierActuel: () => ({ id: 'F1' }), getCanvas: () => canvas, getPageActuelle: () => 1 };
+        window.travauxVisionneuse = { cadreAffiche: () => ({ conteneur: document.getElementById('travaux-conteneur-document') }), /* 1.289 : où Texte pose sa zone */ getFichierActuel: () => ({ id: 'F1' }), getCanvas: () => canvas, getPageActuelle: () => 1 };
         window.travauxStockage = { obtenirAnnotationFichier: () => annotation, sauvegarderAnnotation() {} };
         window.__annotation = annotation;
     }, texte);
     await page.addScriptTag({ content: SOURCE });
     await page.evaluate(() => {
-        const conteneur = document.getElementById('travaux-conteneur-document');
-        travauxAnnotation.setContext({ canvasAnnotation: document.getElementById('travaux-canvas-annotation'), conteneurPalette: conteneur });
+        travauxAnnotation.setContext({ canvasAnnotation: document.getElementById('travaux-canvas-annotation') });
         travauxAnnotation.activerAnnotation();
     });
     return erreurs;

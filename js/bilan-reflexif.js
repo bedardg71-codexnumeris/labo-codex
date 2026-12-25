@@ -111,12 +111,15 @@ function rendreInterface() {
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="reflexion">Auto-r\u00e9flexion</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="import">Importer les r\u00e9sultats</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="rapport"' + (hasResultats ? '' : ' disabled') + '>Rapport d\u2019analyse</button>',
+            // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : le portrait du groupe se produit d'ici en tout temps.
+            '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="portrait">Portrait du groupe</button>',
         '</div>',
         '<div id="bilan-vue-editeur" class="bilan-vue"></div>',
         '<div id="bilan-vue-parcours" class="bilan-vue"></div>',
         '<div id="bilan-vue-reflexion" class="bilan-vue"></div>',
         '<div id="bilan-vue-import" class="bilan-vue"></div>',
         '<div id="bilan-vue-rapport" class="bilan-vue"></div>',
+        '<div id="bilan-vue-portrait" class="bilan-vue"><div id="portrait-zone"></div></div>',
         '<div id="bilan-toast" class="bilan-toast"></div>'
     ].join('');
 }
@@ -166,6 +169,7 @@ function afficherVue(nomVue) {
     else if (nomVue === 'reflexion') BilanReflexifReflexion.rendreReflexion();
     else if (nomVue === 'import') BilanReflexifCSV.rendreImport();
     else if (nomVue === 'rapport' && etat.resultats) BilanReflexifRapport.rendreRapport();
+    else if (nomVue === 'portrait' && window.PortraitTrimestreEcran) window.PortraitTrimestreEcran.rendre();
 }
 
 

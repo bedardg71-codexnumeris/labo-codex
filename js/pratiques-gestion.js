@@ -2708,7 +2708,11 @@ async function questionsAvantDEcrireMat(typeCanon) {
     // composant). La liste reste à l'écran telle quelle : c'est là qu'on ajoute la cible.
     const motif = window.EditeurCibles.motifRefus(cibles);
     if (motif) {
-        notifications.erreur('Aucune cible', motif);
+        // #1081 (4.31) — le refus est dit par le témoin, là où « Enregistré » aurait paru, et il reste
+        // affiché jusqu'à la première cible enregistrée (même clé). Les mots du motif ne changent pas.
+        const raison = typeof window.raisonPourTemoin === 'function' ? window.raisonPourTemoin(motif) : motif;
+        if (window.temoinEnregistrement) window.temoinEnregistrement.nonEnregistre(raison, 'Modifier la pratique', cle('pratiquesConfigurables'));
+        else notifications.erreur('Aucune cible', motif);
         return false;
     }
     if (!(await window.EditeurCibles.confirmerRetraits(pratiqueEnEditionMateriel, anciennes, cibles))) {
@@ -3194,7 +3198,7 @@ function afficherTypesTravauxMat(typesTravaux) {
                 <td><input type="text" class="controle-form" value="${echapperHtml(t.nom || '')}" data-on-change="modifierTypeTravailMatHandler" data-mat-index="${index}" data-champ="nom"></td>
                 <td><input type="text" class="controle-form" value="${echapperHtml(t.description || '')}" data-on-change="modifierTypeTravailMatHandler" data-mat-index="${index}" data-champ="description"></td>
                 <td style="text-align: center;">
-                    <button data-action="supprimerTypeTravailMat" data-param="${index}" class="btn btn-supprimer btn-tres-compact" title="Supprimer ce type de travail" aria-label="Supprimer ce type de travail"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
+                    ${corbeilleMat('supprimerTypeTravailMat', index, 'Supprimer ce type de travail')}
                 </td>
             </tr>
         `;
@@ -3265,6 +3269,15 @@ async function modifierTypeTravailMat(indexType, propriete, valeur) {
         types[indexType][propriete] = valeur;
         return configurations;
     }, [], { geste: 'Modifier la pratique' });
+}
+
+/**
+ * #1081 (4.169) — la corbeille commune (`boutonRetirerBloc`, ui-blocs.js) dans les deux tableaux du matériel
+ * (types de travaux, ensembles), à la place du bouton rouge plein. Même garde que `grilles.js`.
+ */
+function corbeilleMat(action, index, titre) {
+    return (typeof window.boutonRetirerBloc === 'function')
+        ? window.boutonRetirerBloc({ action: action, param: index, titre: titre }) : '';
 }
 
 /**
@@ -3341,7 +3354,7 @@ function afficherForfaitsMat(forfaits, typesTravaux) {
             html += `<td><input type="number" class="controle-form" value="${quantite}" style="width: 50px;" min="0" data-on-change="modifierTravailForfaitMatHandler" data-mat-index="${index}" data-type-id="${t.id}"></td>`;
         });
 
-        html += `<td style="text-align: center;"><button data-action="supprimerForfaitMat" data-param="${index}" class="btn btn-supprimer btn-tres-compact" title="Supprimer cet ensemble" aria-label="Supprimer cet ensemble"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button></td></tr>`;
+        html += `<td style="text-align: center;">${corbeilleMat('supprimerForfaitMat', index, 'Supprimer cet ensemble')}</td></tr>`;
     });
 
     html += '</tbody></table>';
@@ -4295,6 +4308,20 @@ window.afficherListePratiquesMateriel = afficherListePratiquesMateriel;
 // 🆕 #466/CO-16 (21 août 2026) : appelé par changerTrimestreActifV2 (même patron
 // que grilles/échelles) — le pointeur d'édition ne survit pas à la bascule
 // (l'auto-save avalait ses échecs en console.warn : modifications perdues).
+/**
+ * #1081 (4.29) — « Fermer » de la fiche d'une pratique, comme les fiches Grille et Échelle. Une pratique
+ * s'enregistre à chaque champ (lot E1) : il n'y a rien à confirmer, rien à perdre. L'accueil revient et
+ * le menu « Pratique ouverte » se remet à « Aucune pratique ouverte ».
+ */
+function fermerFichePratique() {
+    pratiqueEnEditionMateriel = null;
+    const conteneurEdition = document.getElementById('conteneurEditionPratique');
+    const accueil = document.getElementById('accueilPratiques');
+    if (conteneurEdition) conteneurEdition.classList.add('u-hide');
+    if (accueil) accueil.classList.remove('u-hide');
+    MenuSelection.marquer('menuPratiques', null);
+}
+window.fermerFichePratique = fermerFichePratique;
 function reinitialiserEditeurPratiquesApresBascule() {
     pratiqueEnEditionMateriel = null;
     // #1079 (2.11, 2.21) : l'éditeur ouvert se ferme aussi ; l'accueil revient (comme après une suppression).
@@ -4395,6 +4422,9 @@ window.mettreAJourDisciplinePratique = mettreAJourDisciplinePratique;
 // Fonctions bibliothèque (manquantes avant Phase 5)
 window.dupliquerPratiqueBibliotheque = dupliquerPratiqueBibliotheque;
 window.renommerPratiqueDepuisBibliotheque = renommerPratiqueDepuisBibliotheque;
+// Portrait de fin de trimestre, lot 2 (24 déc. 2026) : la famille d'une pratique EN MOTS (nom et résumé validés), lue par
+// le portrait du groupe (js/portrait-trimestre.js) pour écrire la pratique sans recopier ces mots.
+window.familleDeLaPratique = familleDeLaPratique;
 // Brique C namespacing pas 5 — import inter-trimestre de pratiques (modèle COPIE).
 window.listerTrimestresAvecPratiques = listerTrimestresAvecPratiques;
 window.afficherPratiquesTrimestreModal = afficherPratiquesTrimestreModal;

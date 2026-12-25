@@ -21,6 +21,39 @@
 
     var CHANGELOG = [
         {
+            // 1.289 (24 déc. 2026 : demandes n° 228, 240, 242, 252 et 259, réunies à l'assemblage du 24 déc., Toronto)
+            // Titre et lignes proposés par le fil « Assembler la version 1.289.0 », validés par Grégoire le 24 déc. 2026 à 3 h 48 (Toronto).
+            version: '1.289',
+            couleur: 'vert',
+            titre: 'Corriger son matériel sans surprise',
+            items: [
+                'Échelles&nbsp;: quand tu corriges une échelle, sa fiche te dit combien d’évaluations verrouillées gardent une note différente du calcul actuel. Tu choisis lesquelles recalculer&nbsp;; aucune note ne change sans ton geste.',
+                'Modélisation&nbsp;: la page reçoit la barre d’outils d’Annoter. Les palettes Codes et Tampons, l’outil Texte, la couleur de fond, le plein écran et «&nbsp;Optimiser l’espace&nbsp;» y fonctionnent comme dans Annoter.',
+                'Informations confidentielles&nbsp;: Luciole ne garde plus le diagnostic des étudiant·es et efface ceux qui étaient enregistrés sur ton appareil. Tes anciens fichiers codex et tes archives le contiennent encore&nbsp;: mets ton codex à jour, puis supprime-les.',
+                'Rétroaction en PDF&nbsp;: en notation sommative, quand une évaluation affiche seulement le niveau de performance, le bloc de la note du cours montre lui aussi des niveaux, sans moyenne ni note chiffrée.',
+                'Partage&nbsp;: avant de créer le fichier, Luciole nomme chaque grille, échelle ou cartouche qu’il contient.',
+                'Importation&nbsp;: dans une grille importée, les descripteurs de chaque niveau restent liés à la bonne échelle. Importer deux fois le même fichier n’ajoute plus d’échelle en double.',
+                'Carte d’alignement&nbsp;: sur l’iPad, la recherche et le guide se touchent plus facilement. Tes anciennes cartes sont classées de la plus récente à la plus ancienne.',
+                'Corrections&nbsp;: une cartouche dont la grille ou l’échelle a disparu le signale. La fiche d’une pratique a un bouton «&nbsp;Fermer&nbsp;».'
+            ]
+        },
+        {
+            // 1.288 (23 déc. 2026 : demandes n° 223, 224, 225, 226, 233 et 238, réunies à l'assemblage du 23 déc., Toronto)
+            // Titre et lignes proposés par le fil « Assembler la version 1.288.0 », validés par Grégoire le 23 déc. 2026 à 20 h 31 (Toronto).
+            version: '1.288',
+            couleur: 'vert',
+            titre: 'Des premiers pas plus simples',
+            items: [
+                'Nouvelle installation&nbsp;: le dépistage RàI et les niveaux SOLO sont maintenant éteints au départ. Luciole te les présente dans Suivi et tu les allumes quand tu en as besoin. Si tu as déjà un trimestre, tes réglages ne changent pas.',
+                'Navigation&nbsp;: la page Observation quitte Labo. Elle s’appelle maintenant Dépistage et se trouve à la fin de Suivi.',
+                'Profil&nbsp;: l’onglet Accompagnement reste maintenant visible quand le dépistage RàI est éteint. Tu y gardes tes interventions.',
+                'Étiqueter une grille&nbsp;: dans l’exemple, Luciole demande une seule étiquette à la fois, dans l’ordre. Une fois la première section faite, «&nbsp;Voir la suite de l’exemple&nbsp;» pose les autres.',
+                'Messages&nbsp;: dans les grilles, les échelles, les cartouches et les productions, les messages d’erreur et de refus s’affichent maintenant dans Luciole plutôt que dans une fenêtre du navigateur.',
+                'Navigateur trop ancien&nbsp;: si le tien ne peut pas afficher Luciole correctement, l’accueil te le dit.',
+                'Compteur de pages&nbsp;: il compte maintenant aussi l’ouverture de six fenêtres, comme la Bibliothèque IA ou le relevé par cible. Il ne reçoit toujours que leur nom.'
+            ]
+        },
+        {
             // 1.287 (23 déc. 2026 : demandes n° 214 à 222, réunies à l'assemblage du 23 déc., Toronto)
             // Titre et lignes proposés par le fil « Assembler la version 1.287.0 », validés par Grégoire le 23 déc. 2026 à 14 h 46 (Toronto) ; phrase de la Modélisation validée à 14 h 57.
             version: '1.287',

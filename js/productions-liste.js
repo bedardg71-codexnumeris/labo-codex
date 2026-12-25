@@ -277,43 +277,48 @@ async function creerNouvelleProduction() {
  */
 async function dupliquerProduction(id) {
     let copieCreee = null;
-    const ecritLotF = await db.modifier(getCleProductions(), (lues) => {
-        const productions = lues || [];
-        const production = productions.find(p => p.id === id);
+    // #1080 (3.17) — l'écriture passe par le témoin : un échec (quota, trimestre clos, garde)
+    // est dit « Non enregistré », avec le geste nommé, au lieu de laisser croire à une copie.
+    try {
+        await modifierEtAnnoncer(getCleProductions(), (lues) => {
+            const productions = lues || [];
+            const production = productions.find(p => p.id === id);
 
-        if (!production) return undefined;
+            if (!production) return undefined;
 
-        // Créer une copie avec un nouvel ID. La copie devient un nouvel original
-        // de l'utilisateur ; trace d'origine `inspireDe` (respect CC BY).
-        // ✅ D2 + D4 + D5 (arbitrage du 24 août) — ON RENOMME CE QUE L'UTILISATEUR VOIT.
-        // Avant, le `titre` — le champ affiché dans la liste — restait IDENTIQUE à
-        // celui de la source : rien ne distinguait la copie de l'originale. Ce sont
-        // `activiteApprentissage` et `description` qui recevaient « (copie) », et la
-        // description était ÉCRASÉE par l'activité au passage, perdant son texte sans
-        // avertissement. Désormais : le titre passe par `nommerCopie`, les deux autres
-        // champs sont laissés intacts, la provenance est complète et les métadonnées
-        // de partage de la source sont retirées.
-        // ⚠⚠ #1298 (19 nov. 2026) — copie PROFONDE : l'étalement partageait les sous-objets
-        // (`echeancesParGroupe`, `titresBlocs`, `champsPersonnalises`…) avec la source, et
-        // IndexedDB gardait ce partage (mesuré au navigateur). Voir `dupliquerGrilleDepuisSidebar`.
-        const copie = {
-            ...JSON.parse(JSON.stringify(production)),
-            id: genererIdUnique('PROD_'),
-            titre: nommerCopie(production.titre, productions),
-            auteur: BibliothequeUI.obtenirAuteurActif(),
-            isDemo: false,
-            inspireDe: BibliothequeUI.forgerInspireDe(production)
-        };
-        delete copie.verrouille;   // #489 : le verrou d'une production n'existe plus, la copie ne le porte pas
-        delete copie.metadata_cc;
-        delete copie.auteurOriginal;
-        delete copie.idOriginal;   // #586 : la copie ne répond pas à l'identifiant de sa source
+            // Créer une copie avec un nouvel ID. La copie devient un nouvel original
+            // de l'utilisateur ; trace d'origine `inspireDe` (respect CC BY).
+            // ✅ D2 + D4 + D5 (arbitrage du 24 août) — ON RENOMME CE QUE L'UTILISATEUR VOIT.
+            // Avant, le `titre` — le champ affiché dans la liste — restait IDENTIQUE à
+            // celui de la source : rien ne distinguait la copie de l'originale. Ce sont
+            // `activiteApprentissage` et `description` qui recevaient « (copie) », et la
+            // description était ÉCRASÉE par l'activité au passage, perdant son texte sans
+            // avertissement. Désormais : le titre passe par `nommerCopie`, les deux autres
+            // champs sont laissés intacts, la provenance est complète et les métadonnées
+            // de partage de la source sont retirées.
+            // ⚠⚠ #1298 (19 nov. 2026) — copie PROFONDE : l'étalement partageait les sous-objets
+            // (`echeancesParGroupe`, `titresBlocs`, `champsPersonnalises`…) avec la source, et
+            // IndexedDB gardait ce partage (mesuré au navigateur). Voir `dupliquerGrilleDepuisSidebar`.
+            const copie = {
+                ...JSON.parse(JSON.stringify(production)),
+                id: genererIdUnique('PROD_'),
+                titre: nommerCopie(production.titre, productions),
+                auteur: BibliothequeUI.obtenirAuteurActif(),
+                isDemo: false,
+                inspireDe: BibliothequeUI.forgerInspireDe(production)
+            };
+            delete copie.verrouille;   // #489 : le verrou d'une production n'existe plus, la copie ne le porte pas
+            delete copie.metadata_cc;
+            delete copie.auteurOriginal;
+            delete copie.idOriginal;   // #586 : la copie ne répond pas à l'identifiant de sa source
 
-        productions.push(copie);
-        copieCreee = copie;
-        return productions;
-    }, []);
-    if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(getCleProductions());   // lot F : geste hors témoin (dupliquerProduction)
+            productions.push(copie);
+            copieCreee = copie;
+            return productions;
+        }, [], { geste: 'Dupliquer la production' });
+    } catch (erreur) {
+        return;   // le témoin a déjà dit l'échec ; rien n'a été écrit, rien à redessiner
+    }
 
     if (!copieCreee) return;
     const copie = copieCreee;

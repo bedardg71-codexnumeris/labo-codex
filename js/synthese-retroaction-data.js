@@ -962,8 +962,9 @@
         // « Points récurrents » dit lesquels reviennent d'une copie à l'autre.
         const aTravailler = criteresATravailler(evaluation);
 
-        const note = construireNoteProvisoire(da, affichageNiveauxSeulement(evaluation))
-                     || construireNoteSommative(da);
+        const niveauxSeuls = affichageNiveauxSeulement(evaluation);
+        const note = construireNoteProvisoire(da, niveauxSeuls)
+                     || construireNoteSommative(da, niveauxSeuls);
         // #941 lot S3 (D5, relecture de Cowork du lot S1, § 2) — la mention sous la note ne parle
         // de jetons que si la pratique en déclare : la MÊME règle que le bloc « Jetons utilisés ».
         if (note) note.sansJetons = !(typeof jetonsDeclares === 'function' && jetonsDeclares());
@@ -1403,7 +1404,7 @@
      * pour que le rendu garde un seul bloc. Rend null hors sommative, sans rien à compter, ou
      * sous une note différée (#321 : l'élève ne la lit pas avant la date).
      */
-    function construireNoteSommative(da) {
+    function construireNoteSommative(da, niveauxSeulement) {
         if (!da || typeof simulerIndices !== 'function') return null;
         if (typeof noteDiffereeActive === 'function' && noteDiffereeActive()) return null;
         const idActif = (typeof obtenirIdPratiqueActive === 'function') ? obtenirIdPratiqueActive() : null;
@@ -1441,6 +1442,28 @@
                 activite: prod.activiteApprentissage || prod.description || '',
                 echeance: echeanceDe(prod)
             }));
+        // #1081 (4.36), tranché par Grégoire le 22 déc. 2026 : en « Niveau de performance », SEULEMENT les niveaux, même
+        // règle que le portfolio (#882). Ni moyenne ni note chiffrée ne quittent ce module ; chaque production donne son
+        // niveau dans SON échelle (le nom du niveau, à défaut son code), jamais un « % ». Une production en points n'a
+        // pas de niveau : elle reste chiffrée, comme sa propre copie (`affichageNiveauxSeulement`, #941 lot S1).
+        if (niveauxSeulement) {
+            return {
+                sommative:        true,
+                niveauxSeulement: true,
+                estHybride:       false,
+                estFinale:        !!(cfg && cfg.notesFinales),
+                selection:        comptees.map(r => ({
+                    titre: r.label || 'Production',
+                    niveau: r.enPoints ? null : (nomDuNiveauDansSonEchelle(r.echelleId, r.niveau) || '?'),
+                    note: r.enPoints ? r.note : null,
+                    activite: ''
+                })),
+                nombreSelection:  comptees.length,
+                moyenne:          null,
+                plafonnement:     null,
+                avenir:           avenir
+            };
+        }
         return {
             sommative:       true,
             estHybride:      false,
@@ -1451,6 +1474,13 @@
             plafonnement:    null,
             avenir:          avenir
         };
+    }
+
+    /** #1081 (4.36) — le nom d'un niveau dans l'échelle de SA production ; le code tel quel si l'échelle ne le connaît plus. */
+    function nomDuNiveauDansSonEchelle(echelleId, code) {
+        if (!code) return '';
+        const niveau = lireEchelle(echelleId).find(n => n.code === code);
+        return (niveau && niveau.label) || code;
     }
 
     /** Le bloc Obligatoires tel que le calcul l'a additionné (`portfolio.blocs`) ; vide hors d'une pratique à deux blocs. */

@@ -139,8 +139,8 @@ async function caracteriser(page, spec) {
         window.notifications = {
             succes: (m) => msgs.push(['succes', String(m)]),
             erreur: (m) => msgs.push(['erreur', String(m)]),
-            info: () => {},
-            avertissement: () => {}
+            info: (m) => msgs.push(['info', String(m)]),          // #678 (1.288) : « Aucune cartouche à dupliquer » passe par là
+            warning: (m) => msgs.push(['warning', String(m)])
         };
 
         if (avant) { try { await window[avant[0]](...avant[1]); } catch (e) { /* état d'éditeur best-effort */ } }
@@ -582,7 +582,7 @@ test.describe('#476 volet 2 · caractérisation — cartouches', () => {
             appel: ['dupliquerEtEditerCartouche', ['CART_SRC']]
         });
         expect(sansEtat.n).toBe(1);
-        expect(sansEtat.msgs).toEqual([['alert', 'Grille introuvable pour cette cartouche']]);
+        expect(sansEtat.msgs).toEqual([['erreur', 'Grille introuvable pour cette cartouche']]);
 
         const avecEtat = await caracteriser(page, {
             cleBrute: 'cartouches_GR_X', amorces: AMORCE_CARTOUCHES(),
@@ -606,7 +606,7 @@ test.describe('#476 volet 2 · caractérisation — cartouches', () => {
             appel: ['dupliquerCartoucheActive', []]
         });
         expect(sansEtat.n).toBe(1);
-        expect(sansEtat.msgs).toEqual([['alert', 'Aucune cartouche à dupliquer']]);
+        expect(sansEtat.msgs).toEqual([['info', 'Aucune cartouche à dupliquer']]);
 
         const avecEtat = await caracteriser(page, {
             cleBrute: 'cartouches_GR_X', amorces: AMORCE_CARTOUCHES(),
@@ -975,14 +975,15 @@ test.describe('#476 volet 2 · caractérisation — CO-24, la chaîne des copies
 // Ajouté APRÈS la fusion des deux moteurs (#476 volet 2, Lots C et D) : le
 // chemin « source introuvable » avait été refactorisé sans être couvert. Le
 // message d'absence n'est pas un détail — il diffère d'une famille à l'autre
-// (quatre `alert`, un `notifications.erreur`), et rien ne le verrouillait.
+// (quatre `alert`, un `notifications.erreur` ; depuis #678, lot B de la 1.288 : grilles, échelles et
+// cartouches passent par `notifications.erreur`, seule la pratique garde son `alert`), et rien ne le verrouillait.
 // Une fusion qui uniformiserait ces messages par inadvertance passerait
 // inaperçue.
 
 test.describe('#476 volet 2 · caractérisation — source absente', () => {
     const CAS = [
-        ['dupliquerGrilleBibliotheque',     'grillesTemplates',       GRILLE_SOURCE,     [],       ['alert', 'Grille introuvable']],
-        ['dupliquerEchelleBibliotheque',    'echellesTemplates',      ECHELLE_SOURCE,    [],       ['alert', 'Échelle introuvable']],
+        ['dupliquerGrilleBibliotheque',     'grillesTemplates',       GRILLE_SOURCE,     [],       ['erreur', 'Grille introuvable']],     // #678 (1.288) : avis de l'application
+        ['dupliquerEchelleBibliotheque',    'echellesTemplates',      ECHELLE_SOURCE,    [],       ['erreur', 'Échelle introuvable']],    // #678 (1.288)
         ['dupliquerProductionBibliotheque', 'productions',            PRODUCTION_SOURCE, [],       ['erreur', 'Production introuvable']],
         ['dupliquerPratiqueBibliotheque',   'pratiquesConfigurables', PRATIQUE_SOURCE,   [],       ['alert', 'Pratique introuvable']]
     ];
@@ -1009,7 +1010,7 @@ test.describe('#476 volet 2 · caractérisation — source absente', () => {
         expect(r.erreur).toBeNull();
         expect(r.n).toBe(1);
         expect(r.copie).toBeNull();
-        expect(r.msgs).toEqual([['alert', 'Cartouche introuvable']]);
+        expect(r.msgs).toEqual([['erreur', 'Cartouche introuvable']]);
     });
 });
 

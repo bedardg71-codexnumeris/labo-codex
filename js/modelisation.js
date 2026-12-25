@@ -4,7 +4,14 @@
    Labo › Animation (js/boite-outils.js, `changerOutilAnimation`) : il n'a plus d'onglet à lui. Il s'allume
    quand on le choisit dans la rangée, et se nettoie quand on choisit un autre outil ou qu'on quitte la page.
    Reutilise travaux-visionneuse, travaux-annotation, travaux-outils
-   Palette d'annotation partagee via travauxUI.creerLayoutAnnotation()
+
+   PAGE JUMELLE D'ANNOTER (1.289, retour de Grégoire du 23 déc. 2026). Son cadre est bâti des mêmes pièces que celui
+   d'Annoter (`.annot-toolbar`, `.annot-barre2`, `.barre2-outils`, `.travaux-zone-canvas`, `.travaux-canvas-container`),
+   et ce sont les mêmes fonctions qui le remplissent : la deuxième barre et sa palette détachée, Codes, Tampons, Texte,
+   le fond, le plein écran, « Optimiser l'espace ». Elles trouvent le cadre par `travauxVisionneuse.cadreAffiche()`,
+   que `setContext({ conteneur })` désigne ici. Ce que la Modélisation n'a pas : Évaluer, Verrouiller, la production
+   de référence, le chronomètre, l'élève. Le banc `modelisation-jumelle-d-annoter.spec.js` joue les mêmes gestes dans
+   les deux pages : un outil ajouté à Annoter sans arriver ici le fait rougir.
 
    DEPENDANCES:
    - travaux-stockage.js (stockage blobs IndexedDB)
@@ -85,7 +92,7 @@
                             '<button class="model-btn-ouvrir-compact" data-action="modelisation.ouvrirFichierLocal" title="Ouvrir un fichier : PDF, JPG, PNG ; HEIC selon le navigateur">+ Ouvrir</button>' +
                             '<div id="model-carrousel-badges" class="annot-toolbar-badges-zone"></div>' +
                         '</div>' +
-                        travauxOutils.genererHTMLBandePalettes() +
+                        travauxOutils.genererHTMLBandePalettes('model-') +
                         '<div class="annot-toolbar-separateur"></div>' +
                         // #1044 (Grégoire, 9 déc. 2026) : « Largeur » et « Hauteur » en mots ; les infobulles prennent leurs accents.
                         '<div class="annot-toolbar-outils">' +
@@ -100,27 +107,45 @@
                             '<button class="travaux-btn-zoom" data-action="travauxVisionneuse.zoomPleineLargeur" title="Ajuster \u00e0 la largeur">Largeur</button>' +
                             '<button class="travaux-btn-zoom" data-action="travauxVisionneuse.zoomPleineHauteur" title="Ajuster \u00e0 la hauteur">Hauteur</button>' +
                             '<button class="travaux-btn-zoom" data-action="travauxVisionneuse.zoom100" title="Zoom 100\u00a0%">100\u00a0%</button>' +
+                            '<div class="annot-bande-soudee">' +
+                                '<button class="travaux-btn-nav" id="model-btn-plein-ecran" data-action="travauxUI.togglePleinEcran" title="Plein \u00e9cran"><img src="icons/luciole/plein-ecran.svg" alt="" class="nav-seq-icon"></button>' +
+                                travauxDisposition.htmlBouton('model-btn-optimiser') +
+                            '</div>' +
                             '<span class="travaux-separateur"></span>' +
                             '<button class="travaux-btn-action" data-action="modelisation.fermerVisionneuse" title="Fermer le fichier">Fermer</button>' +
                         '</div>' +
                     '</div>' +
 
-                    '<!-- Canvas container -->' +
-                    '<div class="travaux-canvas-container" id="model-canvas-container" style="display:none;">' +
-                        '<div class="travaux-canvas-wrapper" id="model-canvas-wrapper">' +
-                            '<canvas id="model-canvas-document"></canvas>' +
-                            '<canvas id="model-canvas-surligneur" class="u-hide" style="pointer-events:none;"></canvas>' +
-                            '<canvas id="model-canvas-annotation" class="u-hide" style="pointer-events:none;"></canvas>' +
+                    // La deuxième barre, comme dans Annoter : `travauxOutils.monterOutilsAnnotation` la remplit quand un
+                    // fichier s'ouvre. Pas de mode à choisir ici : le premier bouton ne porte que le fond du canevas.
+                    '<div class="annot-barre2 u-hide" id="model-barre2" data-sans-evaluation="1">' +
+                        '<div class="actions-menu">' +
+                            '<button class="travaux-btn-action barre2-btn-mode" id="model-btn-fond" aria-haspopup="true">Fond <span class="barre2-fleche" aria-hidden="true">\u25BE</span></button>' +
+                            '<div class="actions-dropdown" id="model-fond-dropdown">' + travauxUI.htmlFondCanevas('model-fond-swatches') + '</div>' +
                         '</div>' +
+                        '<div class="barre2-outils" id="model-barre2-outils"></div>' +
                     '</div>' +
 
-                    '<!-- Placeholder -->' +
-                    '<div class="model-placeholder" id="model-placeholder-vide">' +
-                        '<p>Cliquer sur « + Ouvrir » pour importer un fichier.</p>' +
+                    '<!-- Zone du canevas : les palettes flottantes s\u2019y posent -->' +
+                    '<div class="travaux-zone-canvas" id="model-zone-canvas">' +
+                        '<div class="travaux-canvas-container" id="model-canvas-container" style="display:none;">' +
+                            '<div class="travaux-canvas-wrapper" id="model-canvas-wrapper">' +
+                                '<canvas id="model-canvas-document"></canvas>' +
+                                '<canvas id="model-canvas-surligneur" class="u-hide" style="pointer-events:none;"></canvas>' +
+                                '<canvas id="model-canvas-annotation" class="travaux-canvas-annotation u-hide" style="pointer-events:none;"></canvas>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="model-placeholder" id="model-placeholder-vide">' +
+                            '<p>Cliquer sur « + Ouvrir » pour importer un fichier.</p>' +
+                        '</div>' +
                     '</div>' +
 
                 '</div>' +
             '</div>';
+
+        var cadre = document.getElementById('model-conteneur-document');
+        travauxUI.configurerMenuDeroulant(document.getElementById('model-btn-fond'), document.getElementById('model-fond-dropdown'));
+        travauxUI.initialiserFondCanvas(cadre);
 
         window.addEventListener('travaux-page-rendue', onPageRendue);
     }
@@ -168,14 +193,13 @@
     function mettreAJourPlaceholder() {
         var placeholder = document.getElementById('model-placeholder-vide');
         var canvas = document.getElementById('model-canvas-container');
+        var barre = document.getElementById('model-barre2');
+        var ouvert = !!fichierOuvertId;
 
-        if (fichierOuvertId) {
-            if (placeholder) placeholder.style.display = 'none';
-            if (canvas) canvas.style.display = '';
-        } else {
-            if (placeholder) placeholder.style.display = '';
-            if (canvas) canvas.style.display = 'none';
-        }
+        if (placeholder) placeholder.style.display = ouvert ? 'none' : '';
+        if (canvas) canvas.style.display = ouvert ? '' : 'none';
+        // Sans fichier, il n'y a rien à annoter : la barre des outils n'occupe pas l'écran.
+        if (barre) barre.classList.toggle('u-hide', !ouvert);
     }
 
     function tronquerNom(nom, max) {
@@ -322,29 +346,30 @@
             return;
         }
 
-        // Si un fichier est deja ouvert, sauvegarder et detruire le layout annotation
+        // Si un fichier est deja ouvert, le sauvegarder. Les outils restent en place : la barre et les palettes
+        // (ouvertes, fermées, déplacées) ne changent pas d'un fichier à l'autre.
         if (fichierOuvertId && fichierOuvertId !== id) {
             if (travauxAnnotation.estActif()) {
                 travauxAnnotation.desactiverAnnotation();
             }
             travauxVisionneuse.fermerFichier();
-            if (typeof travauxUI !== 'undefined' && travauxUI.detruireLayoutAnnotation) {
-                travauxUI.detruireLayoutAnnotation('model-conteneur-document');
-            }
         }
 
-        // Injecter le contexte dans les modules
+        // Injecter le contexte dans les modules : `conteneur` fait de ce cadre la visionneuse affichée.
+        var conteneurDoc = document.getElementById('model-conteneur-document');
         travauxVisionneuse.setContext({
-            canvasDocument: document.getElementById('model-canvas-document')
+            canvasDocument: document.getElementById('model-canvas-document'),
+            conteneur: conteneurDoc
         });
         travauxAnnotation.setContext({
             canvasAnnotation: document.getElementById('model-canvas-annotation'),
-            canvasSurligneur: document.getElementById('model-canvas-surligneur'),
-            conteneurPalette: document.getElementById('model-conteneur-document')
+            canvasSurligneur: document.getElementById('model-canvas-surligneur')
         });
 
-        var conteneurDoc = document.getElementById('model-conteneur-document');
         travauxVisionneuse.setConteneur(conteneurDoc);
+        travauxUI.appliquerFondCanvas(conteneurDoc);   // le fond a pu être changé depuis Annoter
+        // Les Codes d'un document projeté ne viennent d'aucune grille : ceux de la dernière copie d'Annoter ne restent pas.
+        travauxOutils.oublierGrilleCourante();
 
         var canvasContainer = document.getElementById('model-canvas-container');
         travauxVisionneuse.configurerGestesZoom(canvasContainer);
@@ -362,23 +387,16 @@
         mettreAJourPlaceholder();
         await travauxVisionneuse.ouvrirDepuisBlob(blob, metadata);
 
-        // Activer l'annotation
+        // Activer l'annotation : elle monte la deuxième barre, Codes et Tampons (`travauxUI.creerLayoutAnnotation`).
         travauxAnnotation.activerAnnotation();
-
-        // Creer le layout annotation partage (palette outils + tampons, sans codes)
-        if (typeof travauxUI !== 'undefined' && travauxUI.creerLayoutAnnotation) {
-            travauxUI.creerLayoutAnnotation({
-                conteneurDocId: 'model-conteneur-document',
-                canvasContainerId: 'model-canvas-container',
-                afficherCodes: false
-            });
-        }
+        travauxDisposition.reappliquer('annoter');
 
         // Ajuster le zoom apres que le layout flex ait ses dimensions
-        // Double rAF pour attendre le reflow complet du layout flex
+        // Double rAF pour attendre le reflow complet du layout flex. Palettes rangées (« Optimiser l'espace »), le
+        // document prend la largeur libre, comme une copie d'Annoter ; sinon sa hauteur.
         requestAnimationFrame(function() {
             requestAnimationFrame(function() {
-                travauxVisionneuse.zoomPleineHauteur();
+                travauxDisposition.recadrerCopie('annoter');
                 setTimeout(function() { travauxVisionneuse.scrollerEnHaut(); }, 150);
             });
         });
@@ -395,18 +413,12 @@
             travauxAnnotation.desactiverAnnotation();
         }
 
-        if (typeof travauxUI !== 'undefined' && travauxUI.detruireLayoutAnnotation) {
-            travauxUI.detruireLayoutAnnotation('model-conteneur-document');
-        }
+        travauxUI.quitterPleinEcran();
+        travauxUI.detruireLayoutAnnotation('model-conteneur-document');
 
         travauxVisionneuse.fermerFichier();
         fichierOuvertId = null;
         sessionStorage.removeItem(SESSION_KEY_FICHIER);
-
-        var palette = document.getElementById('travaux-palette-flottante');
-        if (palette && palette.closest('#model-conteneur-document')) {
-            palette.remove();
-        }
 
         travauxVisionneuse.setContext(null);
         travauxAnnotation.setContext(null);
@@ -494,18 +506,15 @@
             travauxAnnotation.desactiverAnnotation();
         }
 
-        if (typeof travauxUI !== 'undefined' && travauxUI.detruireLayoutAnnotation) {
+        if (typeof travauxUI !== 'undefined') {
+            travauxUI.quitterPleinEcran();
             travauxUI.detruireLayoutAnnotation('model-conteneur-document');
         }
 
         if (fichierOuvertId && typeof travauxVisionneuse !== 'undefined') {
             travauxVisionneuse.fermerFichier();
             fichierOuvertId = null;
-        }
-
-        var palette = document.getElementById('travaux-palette-flottante');
-        if (palette && palette.closest('#model-conteneur-document')) {
-            palette.remove();
+            mettreAJourPlaceholder();
         }
 
         if (typeof travauxVisionneuse !== 'undefined') {

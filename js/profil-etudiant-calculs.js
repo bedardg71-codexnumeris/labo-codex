@@ -1795,7 +1795,7 @@ function calculerProgressionEleve(da) {
 /**
  * Identifie le défi spécifique (critère SRPNF le plus faible) sur les N derniers artefacts
  * Le nombre N et le seuil viennent tous deux des seuils d'interprétation
- * (interpretation-config.js) et se règlent dans Labo > Outils d'observation :
+ * (interpretation-config.js) et se règlent dans Suivi › Dépistage :
  * « Fenêtre d'analyse des patterns » et « Seuil de défi spécifique » (défaut 70 %).
  * #817 — la mention « défaut: 71.25% » qui vivait ici était fausse : ce nombre
  * n'apparaît nulle part dans interpretation-config.js. Il venait des deux copies
@@ -2749,7 +2749,7 @@ window.determinerNiveauRaiPedagogique = determinerNiveauRaiPedagogique;
 window.aucuneDonneeDeSuivi = aucuneDonneeDeSuivi;
 window.classerNiveauAuCritere = classerNiveauAuCritere;         // lot 3 des seuils : la règle nue
 window.repartitionDuGroupe = repartitionDuGroupe;               // la carte « La réponse du groupe »
-window.ceQueTesSeuilsDonnent = ceQueTesSeuilsDonnent;           // Labo › Outils d'observation
+window.ceQueTesSeuilsDonnent = ceQueTesSeuilsDonnent;           // Suivi › Dépistage
 window.phraseHorsDesPourcentages = phraseHorsDesPourcentages;
 window.phraseDuSeuilDuGroupe = phraseDuSeuilDuGroupe;
 window.noteDuCoursAffichee = noteDuCoursAffichee;               // la carte RàI lit la même note affichée que le niveau

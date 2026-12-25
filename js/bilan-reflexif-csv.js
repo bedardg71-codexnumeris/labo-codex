@@ -12,6 +12,7 @@
    - BILAN_REFLEXIF_DATA : ECHELLE_LIKERT4, MAPPING_LIKERT,
      COLONNES_IGNOREES_PATTERNS
    - Globaux projet : echapperHtml, db, window.cle
+   - AppreciationEnseignementEcran (lookup tardif, dans rendreImport) : la zone du fichier de l'établissement
    - window.BilanReflexif (lookup tardif) : rendreInterface, afficherVue —
      appelées à la fin de confirmerImport et de chargerResultatsDemo pour
      rafraîchir la vue, jamais au load.
@@ -49,12 +50,18 @@ function rendreImport() {
 
     var html = [];
 
+    // Portrait de fin de trimestre, lot 1 (24 déc. 2026) : l'appréciation de l'enseignement remise par
+    // l'établissement se lit sans questionnaire dans Luciole (appreciation-enseignement-ecran.js).
+    html.push('<div id="' + AppreciationEnseignementEcran.ID_ZONE + '"></div>');
+    html.push('<h3 class="appreciation-titre appreciation-titre--suite">R\u00e9ponses \u00e0 ton questionnaire</h3>');
+
     if (!etat.questionnaire || obtenirToutesLesQuestions().length === 0) {
         html.push('<div class="bilan-vide">');
         html.push('<div class="bilan-vide-icone">\u270D</div>');
         html.push('<p>Cr\u00e9e d\u2019abord un questionnaire dans l\u2019onglet \u00ab\u00a0Questionnaire\u00a0\u00bb.</p>');
         html.push('</div>');
         vue.innerHTML = html.join('');
+        AppreciationEnseignementEcran.rendre();
         return;
     }
 
@@ -84,6 +91,7 @@ function rendreImport() {
     html.push('</div>');
 
     vue.innerHTML = html.join('');
+    AppreciationEnseignementEcran.rendre();
 
     // Attacher l'event listener au file input
     var fileInput = document.getElementById('bilan-file-input');
@@ -779,9 +787,14 @@ function _collecterAutres(colsAutres, donnees) {
 
 function convertirLikert(valeur) {
     if (!valeur) return 0;
-    var norm = valeur.toLowerCase().trim();
+    // Portrait de fin de trimestre, lot 1 (24 déc. 2026) : l'apostrophe droite vaut la courbe. Avant,
+    // « Tout à fait d'accord » et « Plutôt d'accord » tapés avec une apostrophe droite valaient 0 et
+    // la réponse n'était pas comptée, sans un mot.
+    var norm = valeur.toLowerCase().trim().replace(/[\u2018\u02bc']/g, '\u2019').replace(/\s+/g, ' ');
     var mapping = BILAN_REFLEXIF_DATA.MAPPING_LIKERT;
     if (mapping.hasOwnProperty(norm)) return mapping[norm];
+    var droite = norm.replace(/\u2019/g, '\'');
+    if (mapping.hasOwnProperty(droite)) return mapping[droite];
 
     // Tentative numérique
     var n = parseFloat(norm);

@@ -690,11 +690,11 @@ function ecrireGrilleDepistageDuTrimestre(grilleId) {
  *   nulle quand une grille utilisable est désignée.
  */
 function diagnostiquerGrilleReferenceDepistage() {
-    // Le chemin de réglage est cité tel qu'il s'écrit à l'écran : « Labo →
-    // Outils d'observation », section « Grille de critères pour le dépistage »
+    // Le chemin de réglage est cité tel qu'il s'écrit à l'écran : « Suivi ›
+    // Dépistage », section « Grille de critères pour le dépistage »
     // (`index.html`). Un message qui envoie vers un libellé périmé est pire
     // qu'un message absent — il fait chercher.
-    const OU = 'Labo → Outils d\'observation → « Grille de critères pour le dépistage »';
+    const OU = 'Suivi › Dépistage › « Grille de critères pour le dépistage »';
 
     // #1195 : le choix se lit par trimestre, en un seul endroit.
     const choix = lireGrilleDepistageDuTrimestre();
@@ -728,7 +728,7 @@ function diagnostiquerGrilleReferenceDepistage() {
             grille: null,
             raison: 'aucune-grille-dans-ce-trimestre',
             message: 'Aucune grille n\'est choisie pour le dépistage dans ce trimestre. '
-                + 'Choisis-en une dans Labo › Outils d\'observation.',
+                + 'Choisis-en une dans Suivi › Dépistage.',
             lien: 'ouvrirReferenceSoloAccompagnement'
         };
     }
@@ -821,9 +821,87 @@ function diagnostiquerGrilleReferenceDepistage() {
 function lienChoisirGrilleDepistage(lecture) {
     if (!lecture || !lecture.lien) return '';
     return ' <button type="button" class="lien-reglages" data-action="' + lecture.lien + '" '
-        + 'title="Ouvrir Labo › Outils d\'observation, à « Grille de critères pour le dépistage »">'
+        + 'title="Ouvrir Suivi › Dépistage, à « Grille de critères pour le dépistage »">'
         + 'Choisir une grille</button>';
 }
+
+// =============================================================================
+// #1118 (1.288, lot A) — LES DEUX INVITATIONS : RàI ET SOLO SONT ÉTEINTS AU DÉPART
+// =============================================================================
+//
+// Une invitation est une porte vers LE réglage de Suivi › Dépistage, jamais un second réglage (Grégoire, 19 oct.
+// 2026). RàI : dans la carte « Observation globale des besoins d'intervention » du Suivi du groupe, à la place
+// des barres. SOLO : dans profil › Accompagnement, à la place de la carte SOLO. Mots VALIDÉS par Grégoire le
+// 22 déc. 2026, 21 h 47 : ne pas les changer. « Ne plus proposer » : une préférence par invitation.
+const INVITATIONS_OUTILS = {
+    rai: {
+        preference: 'activerRai',
+        masquee: 'invitationRaiMasquee',
+        caseDuReglage: 'v2-pref-rai',
+        texte: 'Luciole peut repérer les étudiant·es qui auraient besoin d\'aide, d\'après leur note du cours à ce jour et leurs critères en difficulté. Ce dépistage adapte le modèle de la Réponse à l\'intervention (RàI). L\'activer ne change aucune note.',
+        versLesGrilles: false
+    },
+    solo: {
+        preference: 'afficherDescriptionsSOLO',
+        masquee: 'invitationSoloMasquee',
+        caseDuReglage: 'v2-pref-solo',
+        texte: 'Luciole peut décrire comment l\'étudiant·e relie ses idées dans ses productions, d\'après la taxonomie SOLO. L\'activer ajoute un menu à chaque critère de tes grilles. Les critères créés avant portent « Aucun » : le dépistage ne les surveillera plus tant que tu n\'auras pas choisi leur niveau.',
+        versLesGrilles: true
+    }
+};
+
+/**
+ * L'invitation est-elle à montrer ? Oui quand l'outil est éteint et que « Ne plus proposer » n'a pas été touché.
+ * Jamais sur un service (supposition du lot) : ses mots parlent de la note du cours et des grilles d'un cours.
+ * @param {'rai'|'solo'} sorte
+ * @returns {boolean}
+ */
+function invitationOutilAProposer(sorte) {
+    const def = INVITATIONS_OUTILS[sorte];
+    if (!def || typeof obtenirPreference !== 'function') return false;
+    if (typeof contexteActifEstService === 'function' && contexteActifEstService()) return false;
+    return obtenirPreference(def.preference) === false && obtenirPreference(def.masquee) !== true;
+}
+
+/**
+ * Le HTML d'une invitation, ou '' quand elle n'est pas à montrer.
+ * @param {'rai'|'solo'} sorte
+ * @returns {string} HTML sûr (aucune donnée d'utilisateur)
+ */
+function invitationOutilHTML(sorte) {
+    if (!invitationOutilAProposer(sorte)) return '';
+    const def = INVITATIONS_OUTILS[sorte];
+    return '<div class="invitation-outil" data-invitation="' + sorte + '">'
+        + '<p class="invitation-outil-texte">' + echapperHtml(def.texte) + '</p>'
+        + '<div class="invitation-outil-actions">'
+        + '<button type="button" class="btn btn-secondaire btn-compact" data-action="ouvrirOutilsObservation" data-param="' + def.caseDuReglage + '">Voir le réglage</button>'
+        + (def.versLesGrilles
+            ? '<button type="button" class="btn btn-secondaire btn-compact" data-action="naviguerVers" data-param="conception" data-param2="grille-criteres">Voir mes grilles</button>'
+            : '')
+        + '<button type="button" class="btn-lien-discret invitation-outil-fermer" data-action="nePlusProposerOutil" data-param="' + sorte + '">Ne plus proposer</button>'
+        + '</div></div>';
+}
+
+/**
+ * « Ne plus proposer » : écrit la préférence de l'invitation et la retire de l'écran (avec sa carte, dans le
+ * profil, où elle est seule dans la sienne). Une écriture refusée la laisse en place.
+ * @param {'rai'|'solo'} sorte
+ * @returns {boolean} false si rien n'a été écrit
+ */
+function nePlusProposerOutil(sorte) {
+    const def = INVITATIONS_OUTILS[sorte];
+    if (!def || typeof definirPreference !== 'function') return false;
+    if (definirPreference(def.masquee, true) === false) return false;
+    document.querySelectorAll('.invitation-outil[data-invitation="' + sorte + '"]').forEach(function (invitation) {
+        const carte = invitation.closest('.profil-carte-invitation');
+        (carte || invitation).remove();
+    });
+    return true;
+}
+
+window.invitationOutilAProposer = invitationOutilAProposer;
+window.invitationOutilHTML = invitationOutilHTML;
+window.nePlusProposerOutil = nePlusProposerOutil;
 
 /**
  * Obtient la grille de référence configurée pour le dépistage

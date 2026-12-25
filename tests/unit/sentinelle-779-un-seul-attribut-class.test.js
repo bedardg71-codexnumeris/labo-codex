@@ -58,7 +58,7 @@ function signaturesDoubleClass() {
 
 /** La dette connue au 7 septembre 2026, après la réparation de #779.
  *  ↻ 11 sept. 2026 : trois cas de moins — les trois curseurs de seuils de
- *  Labo › Outils d'observation (`input|controle-form|u-w-100`) sont devenus des
+ *  Suivi › Dépistage (`input|controle-form|u-w-100`) sont devenus des
  *  champs chiffrés à un seul `class` (forme de l'écran, 1.130.0).
  *  ↻ 13 sept. 2026 : six cas de moins (19 → 13) — ils vivaient dans le bloc
  *  « ANCIEN SYSTÈME » masqué des échelles, retiré par #520 : les deux

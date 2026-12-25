@@ -198,6 +198,7 @@
         // #1140 : trimestre clos, refusé avant l'appareil photo (l'import le refuserait à la fin).
         if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle('fichiersTravaux'), 'Photographier une production')) return;
 
+        window.MesureUsage?.fenetreOuverte('photographier-une-production');
         const photos = [];
         const focusPrecedent = document.activeElement;
         const f = construireFenetre(MOTS.titrePhoto);
@@ -342,6 +343,7 @@
         const titreProduction = production ? (production.titre || production.nom || '') : '';
         const focusPrecedent = document.activeElement;
 
+        window.MesureUsage?.fenetreOuverte('envoyer-les-productions');
         const f = construireFenetre(MOTS.titreEnvoi);
         const etat = creer('p', '', MOTS.preparation(0, 0));
         etat.setAttribute('aria-live', 'polite');
