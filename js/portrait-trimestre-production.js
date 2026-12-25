@@ -115,6 +115,7 @@ function _notesDuGroupe(fiches, notes) {
  * @param {Object} [options]
  * @param {Object} [options.notes] - les notes livrées que la fenêtre « Clore » vient de confirmer ({ [da]: { note, retenue } }) :
  *        la base ne les reçoit qu'à « Clore ».
+ * @param {boolean} [options.inclureCommentaires] - faux : les commentaires d'élèves ne paraîtront pas, leurs passages ne se relisent pas
  * @param {Object} [options.session] - la session du fichier anonymisé qui vient d'être préparé et relu dans la fenêtre :
  *        elle est reprise, avec sa relecture, plutôt qu'une neuve.
  * @returns {Promise<{trimestreId, groupeCoursId, session, dossier, passages: Array, reprise: boolean, groupe: Object}>}
@@ -145,7 +146,7 @@ async function preparer(trimestreId, groupeCoursId, options) {
     var dossier = Object.keys(session.document.groupes)[0];
     return Object.assign(base, {
         session: session, dossier: dossier, reprise: false,
-        passages: session.rapport.passages.filter(function(p) { return window.PortraitTrimestre.passageLu(p, dossier); })
+        passages: session.rapport.passages.filter(function(p) { return window.PortraitTrimestre.passageLu(p, dossier, { inclureCommentaires: o.inclureCommentaires }); })
     });
 }
 
@@ -170,8 +171,11 @@ function composer(preparation, options) {
     };
     var contenu = window.PortraitTrimestre.contenu({
         document: p.session.document, dossier: p.dossier, trimestre: p.trimestreId, entete: entete,
-        // L'appréciation telle qu'elle a été gardée à l'import : ses commentaires ont été relus un à un (SP2).
-        appreciation: window.AppreciationEnseignement ? window.AppreciationEnseignement.lire(p.groupeCoursId, p.trimestreId) : null,
+        // L'appréciation telle qu'elle a été gardée à l'import : ses commentaires ont été relus un à un (SP2). Seul un nom
+        // de tiers que la relecture (celle du portrait, ou celle du fichier repris) a fait retirer en est retiré.
+        appreciation: window.PortraitTrimestre.commentairesRelus(
+            window.AppreciationEnseignement ? window.AppreciationEnseignement.lire(p.groupeCoursId, p.trimestreId) : null,
+            p.session.rapport.passages, p.dossier),
         inclureCommentaires: o.inclureCommentaires !== false
     });
     return { contenu: contenu, nom: window.PortraitTrimestre.nomDuFichier(entete, p.trimestreId, maintenant.toISOString().split('T')[0]) };

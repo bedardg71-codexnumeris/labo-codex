@@ -814,12 +814,57 @@ function cheminsLus() {
         'productions', 'ensemblesCibles', 'bibliotheques.grilles', 'bibliotheques.echelles', 'bibliotheques.pratiques'];
 }
 
-/** Ce passage douteux paraîtrait-il dans le portrait de CE groupe ? */
-function passageLu(passage, dossier) {
+/**
+ * Noms de tiers (25 déc. 2026, décision de Grégoire) — une suite « Prénom Nom » inconnue dans un commentaire d'élève.
+ * Les commentaires du portrait restent ceux gardés à l'import, mot pour mot (SP2) : seul ce motif s'y relit, et seul
+ * un passage que la personne a choisi de retirer y est retiré.
+ */
+var MOTIF_TIERS = 'tiers-possible';
+var MOT_RETIRE = '[retiré]';
+
+function _tiersDeCommentaire(passage, dossier) {
+    if (!passage || passage.motif !== MOTIF_TIERS) return false;
+    if (passage.dossier && dossier && passage.dossier !== dossier) return false;
+    return String(passage.chemin || '').indexOf('appreciationEnseignement_gc_') === 0;
+}
+
+/**
+ * Ce passage douteux paraîtrait-il dans le portrait de CE groupe ?
+ * @param {Object} [options] - { inclureCommentaires: boolean } : sans les commentaires, leurs passages ne se relisent pas
+ */
+function passageLu(passage, dossier, options) {
     if (!passage) return false;
     if (passage.dossier && dossier && passage.dossier !== dossier) return false;
+    if (_tiersDeCommentaire(passage, dossier)) return !(options && options.inclureCommentaires === false);
     var chemin = String(passage.chemin || '');
     return cheminsLus().some(function(c) { return chemin.indexOf(c) === 0; });
+}
+
+/**
+ * L'appréciation gardée à l'import, où les noms de tiers que la relecture a fait retirer le sont. Rien d'autre n'y
+ * change, et l'enregistrement reçu n'est pas touché. Un passage se retrouve par le texte qui le précède.
+ * @param {Object|null} appreciation - l'enregistrement de l'appréciation
+ * @param {Array} passages - `session.rapport.passages`, avec le choix fait pour chacun
+ * @param {string} dossier - le dossier du groupe dans le document anonymisé
+ */
+function commentairesRelus(appreciation, passages, dossier) {
+    var textes = appreciation && appreciation.commentaires && appreciation.commentaires.textes;
+    if (!Array.isArray(textes)) return appreciation;
+    var aRetirer = _liste(passages).filter(function(p) { return _tiersDeCommentaire(p, dossier) && p.choix && p.choix !== 'original'; });
+    if (aRetirer.length === 0) return appreciation;
+    var relus = textes.slice();
+    // Du dernier au premier : le texte qui précède un passage porte encore, tel quel, les passages d'avant lui.
+    aRetirer.slice().reverse().forEach(function(p) {
+        var avant = String(p.avant || '').replace(/^…/, '');
+        var cible = avant + p.mot;
+        for (var i = 0; i < relus.length; i++) {
+            var ou = typeof relus[i] === 'string' ? relus[i].indexOf(cible) : -1;
+            if (ou === -1) continue;
+            relus[i] = relus[i].substring(0, ou + avant.length) + MOT_RETIRE + relus[i].substring(ou + cible.length);
+            return;
+        }
+    });
+    return Object.assign({}, appreciation, { commentaires: Object.assign({}, appreciation.commentaires, { textes: relus }) });
 }
 
 window.PortraitTrimestre = {
@@ -830,7 +875,8 @@ window.PortraitTrimestre = {
     nomDuFichier: nomDuFichier,
     tranchesDeNotes: tranchesDeNotes,
     cheminsLus: cheminsLus,
-    passageLu: passageLu
+    passageLu: passageLu,
+    commentairesRelus: commentairesRelus
 };
 
 })();
