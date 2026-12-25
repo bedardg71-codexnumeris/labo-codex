@@ -4,7 +4,7 @@
 
 - **Demande de Grégoire** (25 déc., 7 h 46) : des cartes qui tiennent compte du moment, pour « accompagner l'utilisateur et lui donner l'information dont il a besoin pour agir ou prendre des décisions dans la semaine ».
 - **Maquette approuvée** pour l'enseignement (7 h 54), puis pour les deux services (8 h) : https://claude.ai/artifact/81UUjkwoq3jH5fs5BrjSAb ; source `/mnt/project-files/accueil-cartes-semaine/maquette-1/index.html`. Elle fait foi pour la disposition et les mots, sauf ce que la section « Ce que le code change à la maquette » corrige.
-- **Feu vert de codage : DONNÉ par Grégoire le 25 déc., 8 h 13 (carte), pour la version 1.304.** Lots A, B et C maintenant ; lot D après la 1.303. D1 et D2 (§ 5) ne sont pas encore tranchées : coder selon l'option recommandée.
+- **Feu vert de codage : DONNÉ par Grégoire le 25 déc., 8 h 13 (carte), pour la version 1.304.** Lots A, B et C maintenant ; lot D après la 1.303. D1 et D2 sont tranchées (§ 5).
 - Codage avec Fable, une PR en brouillon par lot. Ni fusion ni mise en ligne.
 
 Lu au code sur `essai/reunion-provisoire-1.293-1.296-2026-12-25` (`ca2ecff57`). Ce qui a été mesuré ou reproduit le dit ; le reste est lu ou inféré.
@@ -49,7 +49,7 @@ Module neuf et pur, `js/accueil-moment.js` : reçoit la date, le cadre du calend
 5. **Une carte vide le dit** en une phrase ; elle ne disparaît pas et n'invente rien.
 6. Échéances lues par `obtenirEcheanceEffective` (js/productions.js), en écartant le repli sur la date commune quand des dates par groupe existent sans entrée pour ce groupe (lecture stricte du calendrier).
 7. **Mode anonymisé** : tout nom passe par le chemin déjà utilisé par ces cartes ; dans les services, `o.nom` et `o.texte`.
-8. Un seul groupe-cours, l'actif, sauf si D1 dit autrement.
+8. Un seul groupe-cours, l'actif (D1).
 9. Services : `seancesActives` reste le seul lecteur des séances. « Étudiant·e » et « besoin » au centre d'aide ; « élève » et « processus » dans les services adaptés. Ni note ni bilan collectif dans les services adaptés.
 10. Aucun emoji. Aucune variable CSS hors palette. Tailles, hauteurs et contrastes : ceux des 1.297 et 1.298, relire ces deux consignes avant de toucher `css/accueil-aujourdhui.css`.
 11. Le dépôt est public : données fictives seulement, aucun nom réel dans un essai ou une capture.
@@ -64,6 +64,7 @@ Module neuf et pur, `js/accueil-moment.js` : reçoit la date, le cadre du calend
 ### Lot B (laborieux) : l'enseignement, trois premiers moments. Empilé sur A
 - `cours` : au programme (`leconDeLaSeance`), « Tes productions » (s'en vient cette semaine ; à évaluer, avec le temps), « À surveiller ».
 - `sans-cours` : date de retour, productions, les deux prochaines leçons.
+- **Corriger d'abord `leconDeLaSeance`** (ajouté le 25 déc., 8 h 25). Quand deux cartes d'alignement du même cours sont dans le trimestre, elle prend la première de l'index, donc l'ancienne version, même si la nouvelle est active. Reproduit dans la démo par le fil du skill de planification (main `7a89a2c`, Chromium) ; relu au code sur la base. Règle : la carte `index.active` si elle est de ce cours ; sinon, la plus récente de ce cours (`dateCreation`, à défaut la dernière de l'index). `index.active` est la dernière carte ouverte, tous cours confondus : elle peut être celle d'un autre cours, d'où la seconde règle. Essai qui rougit sur le code d'aujourd'hui, avec trois cas : nouvelle carte active, ancienne carte rouverte, carte active d'un autre cours. Fiche au BACKLOG. `carteDuModele` (js/parcours-cours.js) lit de la même façon, mais pour un parcours dans la démo : ne pas y toucher, le dire dans la fiche.
 - `fin` : jours restants ; temps total et temps par jour ; « Notes à regarder avant la remise ». Temps par jour = temps total ÷ jours restants, aujourd'hui compris, arrondi aux 5 minutes ; muet si une production n'a pas de temps connu ou s'il reste zéro jour.
 - « Notes à regarder » : non remis de tout le trimestre, et note du cours à trois points ou moins du seuil, de part et d'autre. La note retenue prime si elle existe ; aucune ligne si la note ne s'affiche pas ailleurs (`noteDuCoursAffichee` rend `null`).
 
@@ -83,10 +84,10 @@ Module neuf et pur, `js/accueil-moment.js` : reçoit la date, le cadre du calend
 
 **Vérification de chaque lot** : Vitest des fichiers touchés, puis la suite une fois ; Playwright des accueils existants (`accueil-epure`, `accueil-porte-entree-640`, `anonymisation-accueil-ce-qui-ressort`, et les essais ortho de l'accueil) ; captures à 1180 et 820 px, clair et sombre, de chaque moment. La démo est à l'automne 2025 : régler l'horloge du navigateur au 29 oct. 2025 (`cours`), au 14 oct. 2025 (`sans-cours`), au 17 déc. 2025 (`fin`) et au 5 janv. 2026 (`entre`). Le centre d'aide n'a pas de démo : jeu fictif dans les essais. Safari et l'iPad restent à voir par Grégoire, jamais son codex dans un aperçu Netlify.
 
-## 5. À trancher par Grégoire
+## 5. Tranché par Grégoire
 
-- **D1. Un groupe ou tous ?** Les cartes ne regardent que le groupe actif. Avec deux groupes, l'agenda et la charge de correction sont partiels. Recommandé : garder le groupe actif dans cette version, puis traiter « tous mes groupes » à part. C'est aussi l'hypothèse de la consigne.
-- **D2. « Noter ce que tu retiens »** dans les services : il faudrait un champ neuf, donc une donnée de plus à garder, exporter et fusionner. Recommandé : le retirer de cette version.
+- **D1. TRANCHÉE par Grégoire le 25 déc., 8 h 31 (carte) : le groupe actif, pour la 1.304.** « Tous mes groupes » se traitera à part, plus tard.
+- **D2. TRANCHÉE par Grégoire le 25 déc., 8 h 33 (carte) : « Noter ce que tu retiens » est RETIRÉ de la 1.304** dans les deux services. La maquette le montre encore : ne pas le coder. Idée à inscrire au BACKLOG, sans version.
 
 ## 6. Suppositions à confirmer (après le codage, en une fois)
 
@@ -98,6 +99,7 @@ Module neuf et pur, `js/accueil-moment.js` : reçoit la date, le cadre du calend
 - S6. Avant l'activation de l'hiver, « Clore l'automne » reste affichée, sans bouton, avec sa raison.
 - S7. Dans les services, sans séance inscrite d'avance, « Pour le retour » montre les dossiers à relancer.
 - S8. Sans dates de trimestre, les cartes d'aujourd'hui restent.
+- S9. Avec deux cartes d'alignement du même cours, l'accueil suit la carte ouverte en dernier ; si c'est celle d'un autre cours, la plus récente de ce cours.
 
 ## 7. Textes à valider (après le codage, en une fois)
 
@@ -147,4 +149,4 @@ Les mots de la maquette, approuvée en général mais pas mot à mot. Entre croc
 - **Base** : la réunion provisoire `ca2ecff57`, ou l'assemblage le plus récent au moment du codage. Les accueils y sont identiques à la 1.292.
 - 1.297 et 1.298 réécrivent des feuilles de style ; 1.302 aussi. Garder le CSS neuf au minimum et le regrouper en un seul endroit.
 - 1.299 lot A et 1.300 lot B ne touchent aucun fichier d'accueil ni de calendrier (vérifié sur leurs branches) ; la 1.300 lot B modifie `contexte-qualification.js`, d'où vient le seuil : relire `ligneDeReussite` à la réunion.
-- Le format des données ne change pas : aucune clé neuve, sauf si D2 est retenu.
+- Le format des données ne change pas : aucune clé neuve.

@@ -19,6 +19,11 @@
        (accueil-moment.js, pur) reçoit le cadre, le calendrier et les trimestres LUS ici ; l'agenda
        nomme les congés et les journées particulières, dit « Semaine sans cours », montre les
        échéances de la semaine ; samedi et dimanche, il montre la semaine qui vient ;
+     - les trois cartes selon le moment (25 déc. 2026, lot B) : en semaine de cours, en congé ou en semaine sans
+       cours, et de la fin des cours à la remise des notes, ce module LIT et `AccueilCartesEnseignement`
+       (accueil-cartes-enseignement.js) écrit les cartes ; entre deux trimestres, sans dates, sans groupe actif ou
+       sans horaire, les trois cartes d'avant restent ;
+     - la leçon d'une séance vient de la carte d'alignement OUVERTE de ce cours, sinon de la plus récente (#1393) ;
      - « Tes outils » : huit outils, dans l'ordre du trimestre.
    =================================== */
 
@@ -161,12 +166,26 @@
     }
 
     /* ---------- La leçon d'une séance : la carte du cours, même semaine, même rang ---------- */
+    /**
+     * La carte d'alignement que l'accueil lit pour ce cours (25 déc. 2026, #1393). Avant : la première de l'index ;
+     * avec deux cartes du même cours dans le trimestre, l'accueil montrait les leçons de l'ancienne version, même si
+     * la nouvelle était ouverte. Règle : la carte `index.active` si elle est de ce cours ; sinon la plus récente de
+     * ce cours (`dateCreation`, à défaut la dernière de l'index). `index.active` est la dernière carte ouverte, tous
+     * cours confondus : elle peut être celle d'un autre cours, d'où la seconde règle.
+     */
+    function carteDuCours(index, coursId) {
+        const duCours = index.cartes.filter((c) => c && c.coursId === coursId);
+        if (!duCours.length) return null;
+        return duCours.find((c) => c.id === index.active)
+            || duCours.reduce((choisie, c) => ((c.dateCreation || '') >= (choisie.dateCreation || '') ? c : choisie));
+    }
+
     function leconDeLaSeance(gc, seance) {
         const pd = window.planificationDonnees;
         if (!pd || !gc || !seance) return null;
         const index = pd.getIndex && pd.getIndex();
         if (!index || !Array.isArray(index.cartes)) return null;
-        const carte = index.cartes.find((c) => c && c.coursId === gc.coursId);
+        const carte = carteDuCours(index, gc.coursId);
         if (!carte) return null;
         const contenu = pd.chargerCarte(carte.id);
         if (!contenu || !Array.isArray(contenu.noeuds)) return null;
@@ -324,19 +343,24 @@
         }
     }
 
-    function genererEnAttente(donnees, gc) {
-        const tete = '<h3 class="auj-bloc-titre" id="auj-b2">En attente</h3>';
-        if (!donnees) return tete + '<p class="auj-attenue">Rien à afficher.</p>';
+    /** Les travaux reçus et pas encore évalués, par production : [{ n, titre, ms }], les plus nombreux d'abord. */
+    function travauxEnAttente(donnees, gc) {
         const parProduction = new Map();
         donnees.lignes.forEach((l) => {
             if (!['importe', 'annote', 'recu'].includes(l._workflow)) return;
             parProduction.set(l.productionId, (parProduction.get(l.productionId) || 0) + 1);
         });
         const temps = parProduction.size ? tempsParProduction(gc) : null;
-        const items = [...parProduction.entries()].map(([id, n]) => {
+        return [...parProduction.entries()].map(([id, n]) => {
             const p = donnees.productions.find((x) => x.id === id) || {};
             return { n, titre: p.titre || p.nom || 'Production', ms: temps ? (temps.get(id) || 0) : 0 };
         }).sort((a, b) => b.n - a.n);
+    }
+
+    function genererEnAttente(donnees, gc) {
+        const tete = '<h3 class="auj-bloc-titre" id="auj-b2">En attente</h3>';
+        if (!donnees) return tete + '<p class="auj-attenue">Rien à afficher.</p>';
+        const items = travauxEnAttente(donnees, gc);
         if (!items.length) return tete + '<p class="auj-attenue">Aucun travail reçu n’attend d’évaluation.</p>';
         const duree = (ms) => esc(window.Rythme.formaterDureeTexte(ms));
         const html = items.slice(0, MAX_LIGNES).map((it) =>
@@ -362,6 +386,12 @@
         return window.AccueilMoment ? window.AccueilMoment.echeanceStricte(p, gc ? gc.id : null) : null;
     }
 
+    /** Les présences saisies pour les élèves de ce groupe, jusqu'à aujourd'hui, sans les séances facultatives. */
+    function presencesDuGroupe(gc, parDA, isoAuj) {
+        return lire('presences', []).filter((p) => p && parDA.has(p.da) && p.date <= isoAuj
+            && (!p.coursId || !gc || p.coursId === gc.coursId) && p.facultatif !== true);
+    }
+
     function genererCeQuiRessort(gc, donnees, aujourdhui) {
         const tete = '<h3 class="auj-bloc-titre" id="auj-b3">Ce qui ressort cette semaine</h3>';
         const etudiants = donnees ? donnees.etudiants : (typeof obtenirEtudiantsCoursActif === 'function' ? obtenirEtudiantsCoursActif() : []);
@@ -370,8 +400,7 @@
         const items = [];
 
         // Absent·es aux deux dernières dates saisies pour ce groupe.
-        const presences = lire('presences', []).filter((p) => p && parDA.has(p.da) && p.date <= isoAuj
-            && (!p.coursId || !gc || p.coursId === gc.coursId) && p.facultatif !== true);
+        const presences = presencesDuGroupe(gc, parDA, isoAuj);
         const dates = [...new Set(presences.map((p) => p.date))].sort().slice(-2);
         if (dates.length === 2) {
             const absents = [];
@@ -438,17 +467,68 @@
     }
 
     /* ---------------------------- Assemblage ---------------------------- */
+    /* ---------- Les cartes selon le moment (25 déc. 2026, lot B) : ce module LIT, `AccueilCartesEnseignement` écrit ---------- */
+    /**
+     * La note du cours d'un·e élève telle qu'elle se montre ailleurs : la note retenue si l'enseignant·e en a fixé une ;
+     * sinon la note affichée (`noteDuCoursAffichee`), null quand elle ne s'affiche pas. Rien n'est recalculé ici.
+     */
+    function noteDuCours(da) {
+        try {
+            const retenue = window.NoteRetenue ? window.NoteRetenue.pour(da, null) : null;
+            if (retenue && retenue.retenue && typeof retenue.note === 'number') return retenue.note;
+            if (typeof window.calculerTousLesIndices !== 'function' || typeof window.noteDuCoursAffichee !== 'function') return null;
+            return window.noteDuCoursAffichee(da, window.calculerTousLesIndices(da));
+        } catch (e) { console.warn('[Aujourd’hui] note du cours illisible', e); return null; }
+    }
+
+    /** Le seuil minimal de réussite que l'enseignant·e a posé (`ligneDeReussite`) ; null s'il ne se lit pas. */
+    function seuilDeReussite() {
+        try { return typeof window.ligneDeReussite === 'function' ? window.ligneDeReussite() : null; }
+        catch (e) { return null; }
+    }
+
+    /** Tout ce que les cartes du moment demandent, LU ici (lecture seule) ; voir accueil-cartes-enseignement.js. */
+    function lireLeMoment(gc, seancesParDate, donnees, aujourdhui, moment) {
+        const isoAuj = iso(aujourdhui);
+        const etudiants = donnees.etudiants || [];
+        return {
+            moment, isoAuj, lundi: moment.lundi, gcId: gc.id, groupe: etiquetteGroupe(gc),
+            seances: listeSeances(seancesParDate), lecon: (seance) => leconDeLaSeance(gc, seance),
+            productions: donnees.productions, lignes: donnees.lignes, etudiants,
+            attente: travauxEnAttente(donnees, gc),
+            presences: presencesDuGroupe(gc, new Map(etudiants.map((e) => [e.da, e])), isoAuj),
+            evaluations: lire('evaluationsSauvegardees', []),
+            seuil: seuilDeReussite(), noteDuCours
+        };
+    }
+
+    /**
+     * Les trois cartes selon le moment du trimestre : [aujourd'hui, deuxième, troisième], ou null pour garder les cartes
+     * d'avant (aucun groupe actif, horaire pas encore calculé, données illisibles ; `entre` : lot D ; `inconnu` : S8).
+     */
+    function cartesDuMoment(gc, seancesParDate, donnees, aujourdhui) {
+        const C = window.AccueilCartesEnseignement;
+        if (!C || !gc || !donnees || !Object.keys(seancesParDate).length) return null;
+        const moment = momentDuTrimestre(aujourdhui);
+        if (!moment || !C.couvre(moment.moment)) return null;
+        const cartes = C.construire(lireLeMoment(gc, seancesParDate, donnees, aujourdhui, moment));
+        const tete = `<p class="auj-salutation">${esc(salutation(new Date()))}</p><h3 class="auj-bloc-titre" id="auj-b1">Aujourd’hui</h3><div class="auj-date">${esc(dateLongue(aujourdhui))}</div>`;
+        return [tete + cartes[0], cartes[1], cartes[2]];
+    }
+
     function genererAujourdhui() {
         const aujourdhui = new Date();
         const gc = groupeActif();
         const seancesParDate = seancesDuGroupe(gc);
         const donnees = lignesEvaluations();
+        const cartes = cartesDuMoment(gc, seancesParDate, donnees, aujourdhui)
+            || [genererBlocAujourdhui(gc, seancesParDate, aujourdhui), genererEnAttente(donnees, gc), genererCeQuiRessort(gc, donnees, aujourdhui)];
         return `<div id="auj-racine" class="auj">
             ${genererAgenda(gc, seancesParDate, aujourdhui)}
             <section class="auj-blocs" aria-label="Où tu en es">
-                <section class="auj-bloc" aria-labelledby="auj-b1">${genererBlocAujourdhui(gc, seancesParDate, aujourdhui)}</section>
-                <section class="auj-bloc" aria-labelledby="auj-b2">${genererEnAttente(donnees, gc)}</section>
-                <section class="auj-bloc" aria-labelledby="auj-b3">${genererCeQuiRessort(gc, donnees, aujourdhui)}</section>
+                <section class="auj-bloc" aria-labelledby="auj-b1">${cartes[0]}</section>
+                <section class="auj-bloc" aria-labelledby="auj-b2">${cartes[1]}</section>
+                <section class="auj-bloc" aria-labelledby="auj-b3">${cartes[2]}</section>
             </section>
             ${genererOutils()}
         </div>`;
@@ -463,6 +543,6 @@
     }
 
     window.AccueilAujourdhui = { generer: genererAujourdhui, semaine: semaine, _leconDeLaSeance: leconDeLaSeance, _formuleSelonHeure: formuleSelonHeure, _salutation: salutation, _genererEnAttente: genererEnAttente,
-        _genererAgenda: genererAgenda, _genererCeQuiRessort: genererCeQuiRessort, _momentDuTrimestre: momentDuTrimestre,
+        _genererAgenda: genererAgenda, _genererCeQuiRessort: genererCeQuiRessort, _momentDuTrimestre: momentDuTrimestre, _cartesDuMoment: cartesDuMoment, _carteDuCours: carteDuCours,
         contexteCalendrier: contexteCalendrier };   // lu aussi par la vue des services, pour son propre accueil
 })();
