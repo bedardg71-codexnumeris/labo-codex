@@ -2,7 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
-> **Dernier ID utilisé : #1385** (24 déc. 2026, `assemblage/1.291.0-2026-12-24` — #1384 : « Approche : undefined » au récapitulatif de l'assistant de pratique ; #1385 : des bulles de parcours au texte coupé ; mesuré sur toutes les branches : #1386 à #1388 libres, #1389 et #1390 pris)
+> **Dernier ID utilisé : #1386** (24 déc. 2026, `assemblage/1.291.0-2026-12-24` — #1386 : `parcours-fleches`, zoom au pincement ; #1387 et #1388 libres ; avant : #1385, 24 déc. 2026, `assemblage/1.291.0-2026-12-24` — #1384 : « Approche : undefined » au récapitulatif de l'assistant de pratique ; #1385 : des bulles de parcours au texte coupé ; mesuré sur toutes les branches : #1386 à #1388 libres, #1389 et #1390 pris)
 > **Dernier ID utilisé : #1383** (24 déc. 2026, `assemblage/1.289.0-2026-12-24` — #1383 : le diagnostic retiré des informations confidentielles ; #1390 pris par la 1.292, `lot/reserve-sans-reseau-c`)
 > **Dernier ID utilisé : #1382** (23 déc. 2026, `lot/modelisation-barre-annoter-2026-12-23` — #1382 : la Modélisation, page jumelle d'Annoter ; #1381 : le Dépistage dans Suivi)
 > **Dernier ID utilisé : #1379** (23 déc. 2026, `assemblage/1.287.0-2026-12-23` — #1379 : le mois des séances dans la vue des services, lot D de la 1.290 ; #1369 à #1374 restent libres)
@@ -156,6 +156,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1386 · Au zoom par pincement, la bulle d'un parcours couvre plus qu'il ne faut, 24 décembre 2026 (vu au verdict Safari de la 1.291.0 ; inscrit sans code)
+
+- [ ] **#1386 – `parcours-fleches-2026-11-10.spec.js:425` (« sous le zoom au pincement, rien ne se replace ») : joué seul dans Safari, rouge 10 fois sur 10.** Non vécu par Grégoire. Même taux et même écart sur `main` (1.290.0) et sur la 1.291.0 : à « Évaluer (6 sur 8, 590 × 410) », la bulle couvre 56 154 px² de la zone quand une autre place n'en couvrirait que 39 314. Dans la suite entière, il passe au second essai (1.290.0 et 1.291.0). Cause non cherchée : défaut du placement ou course du banc. Mesure : `plans de travail/RAPPORT-2026-12-24-assemblage-1.291.0.md`, « Second verdict ».
 
 ### #1385 · Des bulles de parcours au texte coupé, 24 décembre 2026 (relevé des parcours, 1.291 ; inscrit sans code)
 
