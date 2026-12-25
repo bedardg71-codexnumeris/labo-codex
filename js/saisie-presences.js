@@ -1237,7 +1237,7 @@ function confirmerSeancePresences() {
 }
 
 /**
- * LA COPIE DE SECOURS D'UNE ÉCRITURE FAITE À LA FERMETURE (24 déc. 2026).
+ * LE DOUBLE D'UNE ÉCRITURE FAITE À LA FERMETURE (24 déc. 2026).
  *
  * Mesuré ce jour-là sur le code de la 1.290, sous Chromium, dans la démo : une note tapée, puis la page rechargée
  * dans la seconde et demie, est perdue 9 fois sur 12. L'écriture part bien au `pagehide`, mais au-delà du seuil de
@@ -1263,7 +1263,7 @@ function _ficheDeLAppel(presences, dateStr, da, coursId) {
 }
 
 /**
- * Remet dans `presences` les fiches d'une copie de secours que la base n'a pas reçues. Fonction pure.
+ * Remet dans `presences` les fiches d'un double de fermeture que la base n'a pas reçues. Fonction pure.
  * @param {Array} presences - le tableau en base
  * @param {Array<{avant: Object|null, apres: Object}>} paires
  * @returns {{presences: Array, remises: number}}
@@ -1304,7 +1304,7 @@ function _viderALaFermeture() {
     try {
         localStorage.setItem(CLE_SECOURS_PRESENCES, JSON.stringify({ marque, cle: cleStockage, paires }));
     } catch (e) {
-        console.warn('[Présences] copie de secours non posée :', e && e.message);
+        console.warn('[Présences] double de fermeture non posé :', e && e.message);
         return;
     }
     // La page a survécu et la base confirme : la copie n'a plus d'objet (si une autre l'a remplacée, on la laisse).
@@ -1317,7 +1317,7 @@ function _viderALaFermeture() {
 }
 
 /**
- * À l'ouverture : remet les fiches d'une copie de secours que la base n'a pas reçues, puis retire la copie.
+ * À l'ouverture : remet les fiches d'un double de fermeture que la base n'a pas reçues, puis retire la copie.
  * Une copie d'un autre trimestre (ou de la démo) que celui qui est ouvert attend son tour, sans rien écrire.
  * @returns {number} le nombre de fiches remises
  */
@@ -1346,7 +1346,7 @@ function reprendreSecoursPresences() {
 }
 
 // La page qui se cache ou se décharge emporte l'écriture en attente (même trio que `db.js`), et en garde une
-// copie de secours : `_viderALaFermeture`.
+// double de fermeture : `_viderALaFermeture`.
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     window.addEventListener('pagehide', _viderALaFermeture);
     window.addEventListener('beforeunload', _viderALaFermeture);

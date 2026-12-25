@@ -114,7 +114,7 @@ test('jamais par-dessus une valeur plus récente : la base a changé depuis la c
     expect(cas).toEqual({ recue: 0, remise: 'neuve', laissee: 'autre', sansFiche: 1, autreCours: 0 });
 });
 
-test('la page se cache puis revient : la base confirme, la copie de secours est retirée', async ({ page }) => {
+test('la page se cache puis revient : la base confirme, le double de fermeture est retiré', async ({ page }) => {
     test.setTimeout(90000);
     const { date, da } = await ouvrirSaisieDemo(page);
     await page.locator(`#notes_${da}`).fill('revenue après la pause');
