@@ -856,6 +856,170 @@ async function _drapeau684SuitLeCodex(donnees) {
 }
 
 /**
+ * 1.299, lot B (#1194) : le drapeau de la migration des grilles et des échelles suit le codex, comme celui de #684.
+ * Un codex d'avant cette migration (juin 2026) les porte encore sous leur ancienne clé commune ; l'appareil, lui, a déjà
+ * posé son drapeau. Sans ce retrait la migration ne rejouait pas : seul le trimestre actif recevait ces modèles (par la
+ * boucle des résidus nus), les autres trimestres du fichier n'en avaient aucun. Retiré seulement quand le fichier porte
+ * vraiment l'ancienne clé : la migration est additive et rejoue au démarrage suivant.
+ * @param {Object} donnees - les entrées du codex ouvert
+ */
+async function _drapeauDesModelesSuitLeCodex(donnees) {
+    var drapeau = 'migration_modeles_namespacees_done';
+    if (_a(donnees, drapeau)) return;
+    var ancienneCle = ['grillesTemplates', 'echellesTemplates'].some(function(c) { return Array.isArray(donnees[c]) && donnees[c].length > 0; });
+    if (ancienneCle) await db.remove(drapeau);
+}
+
+/* ----- 1.299, lot B : le travail fait avant tout trimestre (décisions de Grégoire, 23 déc. 2026) ----- */
+
+// Les mots de ce travail, comptés. Le reste est dit « d'autres réglages ». Mots PROPOSÉS (rapport du lot B, 25 déc. 2026).
+var MOTS_DU_TRAVAIL_SANS_TRIMESTRE = {
+    grillesTemplates: ['grille', 'grilles'],
+    echellesTemplates: ['échelle', 'échelles'],
+    cartouches: ['cartouche de rétroaction', 'cartouches de rétroaction'],
+    productions: ['production à évaluer', 'productions à évaluer'],
+    pratiquesConfigurables: ['pratique de notation', 'pratiques de notation'],
+    groupeEtudiants: ['élève', 'élèves'],
+    groupesCours: ['groupe', 'groupes'],
+    evaluationsSauvegardees: ['évaluation', 'évaluations'],
+    interventions: ['intervention', 'interventions'],
+    presences: ['présence', 'présences'],
+    fichiersTravaux: ['fichier de production', 'fichiers de production']
+};
+
+/** Le travail d'avant tout trimestre d'un espace (trimestres.js en tient la règle) ; `donnees` omis : le stockage. */
+function _travailSansTrimestre(donnees) {
+    return typeof window.travailSansTrimestre === 'function' ? window.travailSansTrimestre(donnees) : [];
+}
+
+/** « 2 grilles, 1 intervention et d'autres réglages » ; '' si rien. */
+function _direLeTravailSansTrimestre(travail) {
+    var comptes = {};
+    var autres = false;
+    travail.forEach(function(t) {
+        var base = t.cle.indexOf('cartouches_') === 0 ? 'cartouches' : t.cle;
+        if (_a(MOTS_DU_TRAVAIL_SANS_TRIMESTRE, base)) comptes[base] = (comptes[base] || 0) + t.nombre;
+        else autres = true;
+    });
+    var parties = Object.keys(MOTS_DU_TRAVAIL_SANS_TRIMESTRE).filter(function(k) { return comptes[k] > 0; }).map(function(k) {
+        return comptes[k] + ' ' + MOTS_DU_TRAVAIL_SANS_TRIMESTRE[k][comptes[k] > 1 ? 1 : 0];
+    });
+    if (autres) parties.push(parties.length ? 'd\'autres réglages' : 'des réglages');
+    if (parties.length <= 1) return parties.join('');
+    return parties.slice(0, -1).join(', ') + ' et ' + parties[parties.length - 1];
+}
+
+/** Ce que l'écran dit AVANT d'ouvrir un codex quand du travail d'avant tout trimestre va disparaître (fonction pure). */
+function _fenetreTravailSansTrimestre(travail) {
+    return {
+        titre: 'Ouvrir ce codex',
+        message: 'Tu as du travail fait ici avant d\'avoir un trimestre : ' + _direLeTravailSansTrimestre(travail) + '.\n\n' +
+            'Ouvrir ce codex remplace ton espace : ce travail disparaîtra.\n\n' +
+            'Pour le garder, annule, puis enregistre-le d\'abord dans un codex (menu Codex, « Mettre à jour le codex »). ' +
+            'Tu pourras ensuite réunir les deux avec « Fusionner avec un codex ».',
+        texteConfirmer: 'Ouvrir quand même'
+    };
+}
+
+/**
+ * Avant d'ouvrir : dit le travail d'avant tout trimestre qui va disparaître et attend la réponse. « Annuler » lève
+ * l'annulation de l'ouverture (rien n'est écrit). Rien à dire : aucune fenêtre.
+ * @returns {Promise<Array>} le travail annoncé, à effacer une fois le codex écrit (`_effacerLeTravailAnnonce`)
+ */
+async function _direLeTravailQuiVaDisparaitre(fichierZip) {
+    var travail = _travailSansTrimestre();
+    if (travail.length === 0) return travail;
+    _masquerProgression();
+    var fenetre = _fenetreTravailSansTrimestre(travail);
+    var oui = await uiDialogues.confirmerAction({
+        titre: fenetre.titre, message: fenetre.message, texteConfirmer: fenetre.texteConfirmer, variante: 'danger', preformate: true
+    });
+    if (!oui) throw new Error('Import annulé : ton espace de travail n\'a pas été modifié.');
+    _afficherProgression('Ouverture du codex', fichierZip && fichierZip.name);
+    _majProgression(15, 'Extraction des données…');
+    return travail;
+}
+
+/**
+ * Une fois le codex écrit : le travail annoncé est effacé, sauf une clé que le codex porte lui-même (la boucle
+ * d'ouverture vient de l'écrire). Avant ce lot, il restait sous sa clé nue et le démarrage suivant le versait dans le
+ * trimestre actif du codex ouvert, ou le purgeait sans le dire.
+ */
+async function _effacerLeTravailAnnonce(travail, donnees) {
+    for (var i = 0; i < travail.length; i++) {
+        if (!_a(donnees, travail[i].cle)) await db.remove(travail[i].cle);
+    }
+}
+
+/** Ouvrir ou réunir un codex écrit des listes entières à bon droit : la garde du trimestre quitté n'a rien à y juger. */
+function _oublierLeTrimestreQuitte() {
+    if (window.GardeTrimestreQuitte) window.GardeTrimestreQuitte.oublier();
+}
+
+/** Le trimestre actif d'un espace lu (clé → valeur), sinon null. */
+function _trimestreActifDe(donnees) {
+    var liste = Array.isArray(donnees && donnees.trimestres) ? donnees.trimestres : [];
+    var actif = liste.filter(function(t) { return t && t.id && t.actif === true && t.id !== 'demo' && t.isDemo !== true; })[0];
+    return actif || null;
+}
+
+/** Deux listes dont chaque élément porte un `id` : ceux de `nue` absents de `cible` y sont ajoutés (la cible gagne). */
+function _unirParId(cible, nue) {
+    var dejaLa = {};
+    cible.forEach(function(e) { dejaLa[e.id] = true; });
+    return cible.concat(nue.filter(function(e) { return !dejaLa[e.id]; }));
+}
+
+/**
+ * Réunir deux codex : le travail d'avant tout trimestre ENTRE dans le trimestre actif (le sien s'il y en a un, sinon celui
+ * de l'autre codex). Fonction pure : rend l'espace d'ici tel qu'il sera une fois ce travail versé, et ce qui est versé.
+ * La fusion compare ensuite cet espace à l'autre codex : un élément seulement ici est gardé, un même id qui diffère est
+ * une rangée de la fenêtre. Une valeur nue qui n'est pas une liste à `id` et dont la clé du trimestre est déjà occupée
+ * ici n'est pas versée (elle reste où elle est).
+ * @returns {{local: Object, verses: Array<{cle: string, vers: string, nombre: number}>, trimestre: Object|null}}
+ */
+function _verserLeTravailSansTrimestre(local, externe) {
+    var trimestre = _trimestreActifDe(local) || _trimestreActifDe(externe);
+    var travail = trimestre ? _travailSansTrimestre(local) : [];
+    if (travail.length === 0) return { local: local, verses: [], trimestre: trimestre };
+    var apres = Object.assign({}, local);
+    var verses = [];
+    travail.forEach(function(t) {
+        var vers = trimestre.id + '_' + t.cle;
+        var cible = _a(apres, vers) ? apres[vers] : null;
+        if (cible === null || cible === undefined || _estVide(cible)) apres[vers] = t.valeur;
+        else if (_estListeAId(cible) && _estListeAId(t.valeur)) apres[vers] = _unirParId(cible, t.valeur);
+        else return;
+        delete apres[t.cle];
+        verses.push({ cle: t.cle, vers: vers, nombre: t.nombre });
+    });
+    return { local: apres, verses: verses, trimestre: trimestre };
+}
+
+/** Écrit ce que `_verserLeTravailSansTrimestre` a prévu : chaque clé dans sa file, puis la clé nue est retirée. */
+async function _ecrireLeTravailVerse(verses) {
+    for (var i = 0; i < verses.length; i++) {
+        var nue = await db.get(verses[i].cle, null);
+        if (nue === null) continue;
+        await db.modifier(verses[i].vers, function(lue) {
+            if (lue === null || lue === undefined || _estVide(lue)) return nue;
+            return (_estListeAId(lue) && _estListeAId(nue)) ? _unirParId(lue, nue) : undefined;
+        }, null);
+        await db.remove(verses[i].cle);
+    }
+}
+
+/** La phrase de la fenêtre de réunion et du bilan qui montre ce travail ; '' si rien n'est versé. */
+function _direLeTravailVerse(versement, fait) {
+    if (!versement || versement.verses.length === 0) return '';
+    var quoi = _direLeTravailSansTrimestre(versement.verses.map(function(v) { return { cle: v.cle, nombre: v.nombre }; }));
+    var ou = versement.trimestre.nom || versement.trimestre.id;
+    return fait
+        ? 'Ce que tu avais fait ici avant d\'avoir un trimestre (' + quoi + ') est maintenant dans ' + ou + '.'
+        : 'Ce que tu as fait ici avant d\'avoir un trimestre (' + quoi + ') entrera dans ' + ou + '.';
+}
+
+/**
  * #1312 — hors de la démo, rien. Dans la démo, la quitte (la vraie sortie, js/demo-activation.js).
  * @returns {Promise<boolean>} false si la démo est restée ouverte
  */
@@ -1009,6 +1173,10 @@ async function chargerCodex(fichierZip) {
         _majProgression(15, 'Extraction des données…');
     }
 
+    // 2 ter. 1.299, lot B (décision de Grégoire, 23 déc. 2026) : le travail fait avant tout trimestre disparaît à
+    // l'ouverture, et l'application le dit AVANT d'ouvrir. Annuler sort comme la garde de modèle antérieur : rien d'écrit.
+    var travailDAvant = await _direLeTravailQuiVaDisparaitre(fichierZip);
+
     // #1012 (1er oct. 2026) : à partir d'ici, l'espace change. Le fichier d'origine
     // tenu jusque-là portait les données d'AVANT : l'application l'oublie, pour que
     // « Mettre à jour le codex » ne puisse y écrire ni les données d'un autre codex,
@@ -1027,6 +1195,7 @@ async function chargerCodex(fichierZip) {
         throw new Error('Import annulé : ton espace de travail n\'a pas été modifié.');
     }
     _fileHandle = null;
+    _oublierLeTrimestreQuitte();
 
     // #1118 (1.288, lot A) : un codex d'avant les défauts éteints garde RàI et SOLO allumés.
     _garderRaiEtSoloDUnCodexDAvant(donnees, manifeste, await db.get('preferencesUtilisateur', null));
@@ -1072,6 +1241,8 @@ async function chargerCodex(fichierZip) {
         }
     }
     await _drapeau684SuitLeCodex(donnees);
+    await _drapeauDesModelesSuitLeCodex(donnees);
+    await _effacerLeTravailAnnonce(travailDAvant, donnees);
 
     // 3. Synchroniser le cache localStorage
     _majProgression(35, 'Synchronisation du cache…');
@@ -3696,6 +3867,8 @@ function _phrasesDeLaFusion(analyse, externe) {
         : 'Rien de neuf ne viendra de l\'autre codex sans question.'];
     if (entre.versLaCorbeille) fort.push('Iront à la corbeille, comme dans l\'autre codex : ' + entre.versLaCorbeille + '.');
     var fin = ['Rien n\'est effacé : ce qui n\'est qu\'ici est gardé.'];
+    var verse = _direLeTravailVerse(analyse.travailVerse, false);   // 1.299, lot B
+    if (verse) fin.push(verse);
     if (analyse.auxArchives > 0) fin.push('Les productions aux archives ici ne sont pas reprises.');
     if (analyse.calculees.length > 0) fin.push('Les indices seront recalculés après la fusion.');
     _direLesDossiers(analyse).forEach(function(l) { fin.push(l); });   // 1.290, lot B
@@ -5220,6 +5393,8 @@ function _direLaFinDeLaFusion(nomExterne, analyse, externe, choix, statsTravaux,
         lignes.push('Les productions aux archives ici n\'ont pas été reprises de l\'autre codex.');
     }
     _direLesDossiers(analyse).forEach(function(l) { lignes.push(l); });   // 1.290, lot B
+    var verse = _direLeTravailVerse(analyse.travailVerse, true);   // 1.299, lot B
+    if (verse) lignes.push(verse);
     lignes.push('');
     lignes.push((recalcule ? 'Les indices ont été recalculés. ' : '') + 'Pense à mettre à jour le codex pour y garder la fusion.');
     return lignes.join('\n');
@@ -5300,11 +5475,19 @@ async function actionFusionner() {
         }
     }
 
+    // 4 bis. 1.299, lot B (décision de Grégoire, 23 déc. 2026) : le travail fait avant tout trimestre est GARDÉ. L'espace
+    // d'ici se compare tel qu'il sera une fois ce travail versé dans le trimestre actif ; il y est écrit après la
+    // confirmation, avant les données de l'autre codex. Avant ce lot, il restait sous sa clé nue et le démarrage suivant
+    // le purgeait dès que le trimestre portait déjà quelque chose (constat 1 de l'audit d'intégrité, 24 déc. 2026).
+    var versement = _verserLeTravailSansTrimestre(donneesLocales, externe.donnees);
+    donneesLocales = versement.local;
+
     // 5. Analyser, élément par élément (#1182)
     _majProgression(35, 'Analyse des différences…');
     await _yield();
     var auxArchives = _copiesAuxArchivesIci();
     var analyse = _analyserFusion(donneesLocales, externe.donnees, { auxArchives: auxArchives });
+    analyse.travailVerse = versement;
 
     _masquerProgression();
 
@@ -5321,6 +5504,12 @@ async function actionFusionner() {
         notifications.warning('Fusion annulée', 'Ton espace de travail n\'a pas été modifié.');
         return;
     }
+
+    // 6 ter. 1.299, lot B : le travail d'avant tout trimestre entre dans le trimestre actif, avant les données de l'autre
+    // codex (chaque clé de la fusion relit ce qui est en place au moment d'écrire). Réunir écrit des listes entières à
+    // bon droit : la garde du trimestre quitté n'a rien à y juger.
+    _oublierLeTrimestreQuitte();
+    await _ecrireLeTravailVerse(versement.verses);
 
     // 7. Les fichiers des copies prises de l'autre codex, avant leurs fiches : une fiche dont le
     //    fichier n'a pas pu venir est écrite « manquante ». Jamais une copie aux archives ici.
@@ -5919,6 +6108,12 @@ window.Codex = {
     // Internes exposés pour les tests Vitest (#1182 — la fusion copie par copie ;
     // #335 C — vérification de persistance post-import ; #336 D — purge)
     _analyserFusion: _analyserFusion,
+    // 1.299, lot B : le travail fait avant tout trimestre (fonctions pures, pour la sentinelle)
+    _verserLeTravailSansTrimestre: _verserLeTravailSansTrimestre,
+    _direLeTravailSansTrimestre: _direLeTravailSansTrimestre,
+    _direLeTravailVerse: _direLeTravailVerse,
+    _fenetreTravailSansTrimestre: _fenetreTravailSansTrimestre,
+    _phrasesDeLaFusion: _phrasesDeLaFusion,
     _valeurApresFusion: _valeurApresFusion,
     _clesAEcrire: _clesAEcrire,
     _copiesPrisesDeLAutre: _copiesPrisesDeLAutre,

@@ -707,6 +707,9 @@
                 const valeur = await this.get(key, defaut);
                 const resultat = await mutateur(valeur);
                 if (resultat === undefined) return undefined;
+                // 1.299, lot B : une écriture refusée par une garde (#340) n'a rien écrit. L'appelant
+                // reçoit `undefined`, comme pour un mutateur qui renonce : il n'annonce pas un succès.
+                if (!this._ecritureAutorisee(key, resultat)) return undefined;
                 await this.set(key, resultat);
                 return resultat;
             });
