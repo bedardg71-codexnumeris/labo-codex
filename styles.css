@@ -6328,7 +6328,10 @@ body:not(.mode-clair) .badge-source--partage {
 }
 
 .btn-neutre {
-    background: var(--surface-element);
+    /* `transparent`, et non un gris : la variable nommée ici n'existait pas (--gris-leger), la
+       déclaration était annulée et le bouton a toujours été un contour sans fond. C'est l'apparence
+       que tout le monde connaît (les huit boutons de l'accueil) ; la 1.302 la garde, en le disant. */
+    background: transparent;
     color: var(--gris-fonce);
     border: 1px solid var(--gris-moyen);
 }
