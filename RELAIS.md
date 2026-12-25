@@ -7,6 +7,21 @@
 
 ---
 
+## 24 DÉC. 2026, 23 H 30 (Claude Code, nuage) : **1.291.0 SUR `main` ET EN LIGNE (DEMANDE 260)** — verdict WebKit complet du Mac VERT sur `d7c342494`
+
+Mandat : `plans de travail/MANDAT-2026-12-24-assemblage-1.291.0.md` (Grégoire, 24 déc., 6 h 56 : « J'approuve d'avance les mises en ligne jusqu'à 1.299 quand safari est vert » ; Nouvelles validées à 15 h 05). **`assemblage/1.291.0-2026-12-24` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-24-assemblage-1.291.0.md`. ⚠ Les lots des versions 1.292 et suivantes partent d'avant : ils doivent reprendre ce `main`, dont la correction de #1299 (`d7c342494`).
+
+- **Contenu** : les parcours assistés à jour (260). La demande visait une réunion d'essai : son commit est reporté par cherry-pick, et GitHub la dit « fermée », pas « fusionnée ».
+- **Corrigé à l'assemblage** : le premier verdict (`de5f1daad`) a rougi pour vrai (`parcours-4` ligne 345). Dans « Recevoir », sans fichier, la garde de l'étape 1 comptait la Liste pour un état vide, puis prenait les niveaux de l'évaluation précédente (environ 200 ms à l'écran) pour ceux de la nouvelle. Présent aussi sur la 1.290.0, en course serrée.
+- **Bancs** : Vitest 15 635 / 15 635. Verdict : 2 455 essais, 2 406 verts, 28 au second essai, 21 rouges tous à la base, 0 neuf, 80 sautés. Aucune délégation.
+- **Complexité** (1.290.0 → 1.291.0) : inchangée (419, somme 10 625 ; au-dessus de 30, 73 ; fichiers au-dessus de 1 000 lignes, 52).
+- **En ligne** : Netlify `6b2df147f9eaff3f5a355dd0`, production, prêt à 23 h 30, `commit_ref` `4d8074a9b`, version 1.291.0 (build 1224-1854). Fichiers servis non comparés (hôte fermé à la session).
+- **Méthode** : le même titre rouge des deux côtés ne suffit pas pour écarter un rouge, il faut la même LIGNE. Les bancs figent `Date` : une durée se mesure avec `performance.now()`. Deux verdicts sans redémarrage entre eux : la mémoire du Mac a cédé au second.
+- **Inscrit** : #1384, #1385, #1386.
+- **Reste** : essai à la main de Grégoire sur l'iPad (les bulles des parcours).
+
+---
+
 ## 24 DÉC. 2026, 14 H 51 (Claude Code, nuage) : **1.290.0 SUR `main` ET EN LIGNE (DEMANDES 229, 235, 236 ET 237)** — verdict WebKit complet du Mac VERT sur `e741af7e4`
 
 Mandat : `plans de travail/MANDAT-2026-12-24-assemblage-1.290.0.md` (Grégoire, 24 déc., 6 h 56 : « J'approuve d'avance les mises en ligne jusqu'à 1.299 quand safari est vert » ; Nouvelles validées à 7 h 40). **`assemblage/1.290.0-2026-12-24` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-24-assemblage-1.290.0.md`. ⚠ Les lots des versions 1.291 et suivantes, codés en brouillon ou réunis à l'essai, partent d'avant : ils doivent reprendre ce `main`, dont la correction de #1286 (`171c9a841`).
