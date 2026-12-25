@@ -30,6 +30,11 @@
 .auj-pill--prochaine { border-color: var(--accent-primaire); font-weight: 600; }
 .auj-pill--passee { opacity: 0.55; }
 .auj-pill--vide { border: none; color: var(--texte-secondaire); padding-left: 0; }
+/* Le moment du trimestre (25 déc. 2026, lot A des cartes de l'accueil) : un congé ou une journée particulière se
+   dit en mots, sans cadre ; une échéance porte un cadre en tirets. Les deux peuvent tenir sur deux lignes. */
+.auj-pill--note { border-color: transparent; color: var(--texte-secondaire); padding-left: 0; white-space: normal; }
+.auj-pill--echeance { border-style: dashed; white-space: normal; }
+.auj-agenda-invite { text-align: center; margin-top: 8px; }
 
 /* Le mois des séances (1.290, lot D, 23 déc. 2026) : le choix « Semaine » / « Mois », puis sept colonnes de dimanche à samedi.
    Même sobriété que la semaine : des filets, aucun fond ; aujourd'hui porte le même trait de luciole. */

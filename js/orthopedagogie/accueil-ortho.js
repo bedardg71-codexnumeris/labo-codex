@@ -19,6 +19,10 @@
  *   decalageMois   → le mois affiché, en mois depuis le mois en cours ; jour → le jour choisi dans le mois (AAAA-MM-JJ)
  *   rencontres     → au centre d'aide, les rencontres ponctuelles NON annulées, dans les mots de l'écran :
  *                    [{ date, nom, sous }] (la vue gère l'anonymisation) ; elles ne paraissent qu'au mois
+ *   calendrier     → (25 déc. 2026, lot A des cartes de l'accueil) le cadre, le calendrier et les trimestres du
+ *                    trimestre actif, lus par la vue : { type: 'service', cadre, jours, trimestres }. La semaine nomme
+ *                    alors les congés et les journées particulières, dit « Semaine sans cours », et, samedi et
+ *                    dimanche, montre la semaine qui vient (`AccueilMoment`, accueil-moment.js). Sans lui : comme avant.
  */
 (function () {
     'use strict';
@@ -91,28 +95,59 @@
         return window.MoisSeances.construire(o, entrees, aujourdhui, '· ' + compteDesSuivis(o, range));
     }
 
+    /**
+     * Les congés et les journées particulières d'un jour, nommés (25 déc. 2026). Un jour sans séance d'une semaine sans
+     * cours le dit (« Sans séance ») ; un jour qui a une séance ne le dit jamais.
+     */
+    function notesDuJourHTML(o, lue, i, aUneSeance) {
+        const AM = window.AccueilMoment;
+        let notes = AM.notesDuJour(lue.jours[i], o.calendrier);
+        if (aUneSeance) notes = notes.filter((n) => n !== AM.MOTS.sansSeance);
+        else if (lue.nature === 'sans-cours' && !notes.length) notes = [AM.MOTS.sansSeance];
+        return notes.map((n) => `<div class="auj-pill auj-pill--note">${o.esc(n)}</div>`).join('');
+    }
+
+    /**
+     * Le titre de la semaine : « Semaine 9 » (la semaine du calendrier), « Semaine sans cours », « Semaine d'examens »,
+     * « Entre l'automne et l'hiver » ; sinon, et sans calendrier, « Semaine du… ».
+     */
+    function titreDeLaSemaine(o, lue, moment, lundi) {
+        const autre = lue ? window.AccueilMoment.titreDeSemaine(lue, moment) : null;
+        if (autre) return `<strong>${o.esc(autre.fort)}</strong>${o.esc(autre.suite)}`;
+        if (lue && lue.numeroSemaine) return `<strong>Semaine ${o.esc(lue.numeroSemaine)}</strong>`;
+        return `<strong>Semaine du ${o.esc(jourDuMois(lundi))} ${o.esc(MOIS[lundi.getMonth()])}</strong>`;
+    }
+
     function agenda(o, range, seances, aujourdhui) {
         if (o.agenda === 'mois' && window.MoisSeances) return agendaDuMois(o, range, seances, aujourdhui);
-        const lundi = new Date(aujourdhui);
-        lundi.setDate(aujourdhui.getDate() - ((aujourdhui.getDay() + 6) % 7) + 7 * (o.decalage || 0));
+        const AM = window.AccueilMoment;
         const isoAuj = iso(aujourdhui);
+        // Samedi et dimanche, la semaine qui vient ; les flèches décalent à partir d'elle.
+        const lundi = (AM && dateDe(AM.lundiRegarde(isoAuj))) || new Date(aujourdhui);
+        if (!AM) lundi.setDate(aujourdhui.getDate() - ((aujourdhui.getDay() + 6) % 7));
+        lundi.setDate(lundi.getDate() + 7 * (o.decalage || 0));
+        const lue = (AM && o.calendrier) ? AM.decrireSemaine(iso(lundi), o.calendrier) : null;
         const cols = [0, 1, 2, 3, 4].map((i) => {
             const d = new Date(lundi); d.setDate(lundi.getDate() + i);
             const di = iso(d);
             const estAuj = di === isoAuj;
-            const pills = seances.filter((x) => x.seance.date === di)
-                .map((x) => `<div class="auj-pill${di < isoAuj ? ' auj-pill--passee' : ''}">${o.esc(o.nom(x.dossier))}</div>`).join('')
+            const duJour = seances.filter((x) => x.seance.date === di)
+                .map((x) => `<div class="auj-pill${di < isoAuj ? ' auj-pill--passee' : ''}">${o.esc(o.nom(x.dossier))}</div>`).join('');
+            const pills = ((lue ? notesDuJourHTML(o, lue, i, !!duJour) : '') + duJour)
                 || '<div class="auj-pill auj-pill--vide" aria-hidden="true">—</div>';
             return `<div class="auj-jour${estAuj ? ' auj-jour--aujourdhui' : ''}"${estAuj ? ' aria-current="date"' : ''}>
                 <div class="auj-jour-nom">${o.esc(majuscule(JOURS[d.getDay()]).slice(0, 3))}. ${o.esc(jourDuMois(d))}${estAuj ? ' · aujourd’hui' : ''}</div>${pills}</div>`;
         }).join('');
+        const moment = lue ? AM.calculer(Object.assign({ aujourdhui }, o.calendrier)) : null;
+        const titre = titreDeLaSemaine(o, lue, moment, lundi);
+        const invite = (moment && moment.moment === 'inconnu') ? `<p class="auj-attenue auj-agenda-invite">${o.esc(AM.MOTS.poserLesDates)}</p>` : '';
         return `<section class="auj-agenda" aria-labelledby="ortho-auj-semaine">
-            <h2 id="ortho-auj-semaine" class="auj-semaine"><strong>Semaine du ${o.esc(jourDuMois(lundi))} ${o.esc(MOIS[lundi.getMonth()])}</strong> <span class="auj-attenue">· ${o.esc(compteDesSuivis(o, range))}</span></h2>
+            <h2 id="ortho-auj-semaine" class="auj-semaine">${titre} <span class="auj-attenue">· ${o.esc(compteDesSuivis(o, range))}</span></h2>
             <div class="auj-agenda-rangee">
                 <button type="button" class="auj-fleche" data-action="VueOrthopedagogie.semaine" data-param="-1" aria-label="Semaine précédente">‹</button>
                 <div class="auj-agenda-jours">${cols}</div>
                 <button type="button" class="auj-fleche" data-action="VueOrthopedagogie.semaine" data-param="1" aria-label="Semaine suivante">›</button>
-            </div>
+            </div>${invite}
         </section>`;
     }
 
