@@ -41,6 +41,9 @@ function mesurer() {
         // var(--x) fermé DIRECTEMENT par ')' : pas de valeur de repli.
         for (const m of s.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*\)/g)) nu.set(m[1], (nu.get(m[1]) || 0) + 1);
         for (const m of s.matchAll(/(^|[\s;{])(--[a-zA-Z0-9_-]+)\s*:/g)) defined.add(m[2]);
+        // Une variable posée sur l'élément lui-même, dans un `style="--x: …"` écrit par le script, est
+        // définie là où elle sert (1.302 : `--critere-couleur`, la couleur d'un critère coché).
+        for (const m of s.matchAll(/style="(--[a-zA-Z0-9_-]+)\s*:/g)) defined.add(m[1]);
     }
     const fantomes = {}, fantomesSansRepli = {};
     for (const [k, n] of used) if (!defined.has(k)) fantomes[k] = n;
@@ -50,19 +53,12 @@ function mesurer() {
 
 // Liste fermée au 29 août 2026 (#595) : variable → usages tolérés.
 const TOLEREES = {
-    "--accent": 5,
-    "--accent-primaire-hover": 1,
-    "--accent-principal": 5,
     "--blanc": 1,
-    "--critere-couleur": 4,
     "--fond-carte": 1,
     "--fond-surface": 2,
     "--fond-surface-clair": 1,
     "--fond-survol": 1,
     "--fond-survol-clair": 1,
-    "--lien": 1,
-    "--primaire": 2,
-    "--primary-500": 3,
     "--rayon-moyen": 2,
     "--shadow-elevee": 1,
     "--surface-0": 1,
@@ -74,8 +70,7 @@ const TOLEREES = {
     "--surface-secondaire": 4,
     "--surface-sureleve": 2,
     "--surface-survol": 2,
-    "--surface-tertiaire": 1,
-    "--violet-jeton": 1
+    "--surface-tertiaire": 1
     // "--violet-pale" : son seul usage était la Banque d'évaluations, retirée par #489 (15 oct. 2026).
 };
 
@@ -114,10 +109,8 @@ describe('#595 · cliquet — aucune variable fantôme nouvelle, aucun usage de 
 // qui disparaît, une bordure qui n'existe plus, un texte qui hérite de son parent.
 // C'est la moitié dangereuse de #595, et elle ne doit plus grossir d'une seule ligne.
 const SANS_REPLI_TOLERES = {
-    "--accent-principal": 1,
     "--blanc": 1,
     "--fond-surface": 1,
-    "--primaire": 2,
     "--surface-alt": 1
 };
 

@@ -4588,7 +4588,6 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
 }
 #btn-cours-precedent:hover:not(:disabled),
 #btn-cours-suivant:hover:not(:disabled) {
-    background: var(--accent-primaire-hover, var(--accent-primaire));
     filter: brightness(1.1);
 }
 
@@ -8740,7 +8739,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 .progression-barre {
     height: 100%;
     width: 0%;
-    background: var(--accent-principal, var(--accent-primaire));
+    background: var(--accent-primaire);
     border-radius: 6px;
     transition: width 0.3s ease;
 }
@@ -20923,7 +20922,7 @@ tr.ligne-import-ecartee td {
     white-space: nowrap;
 }
 .travaux-chrono-badge.actif {
-    color: var(--accent-principal);
+    color: var(--accent-primaire);
 }
 .travaux-chrono-badge.pause {
     color: var(--alerte-texte-attention);
@@ -28579,7 +28578,7 @@ body.mode-clair {
 .annot-badge:hover {
     transform: translateY(-1px);
     box-shadow: var(--shadow-normal);
-    border-color: var(--accent-principal, #3b82f6);
+    border-color: var(--accent-primaire);
 }
 
 .annot-badge.actif {
@@ -29080,7 +29079,7 @@ body.mode-clair {
     padding: 10px 14px;
     border-radius: 8px;
     background: var(--surface-sureleve, #1e293b);
-    border-left: 3px solid var(--accent-principal, #3b82f6);
+    border-left: 3px solid var(--accent-primaire);
     font-size: var(--taille-controle);
     color: var(--texte-secondaire, #a0b0c0);
     margin: 12px 0;
@@ -29304,7 +29303,7 @@ body.mode-clair {
     flex-shrink: 0;
     width: 18px;
     height: 18px;
-    accent-color: var(--accent, #5ba0d0);
+    accent-color: var(--accent-primaire);
 }
 .fusion-fichier-thumb {
     width: 40px;
@@ -29420,7 +29419,7 @@ body.mode-clair {
    =============================== */
 
 .pipeline-groupe-encadre {
-    border: 2px solid var(--accent, #4a90d9);
+    border: 2px solid var(--accent-primaire);
     border-radius: var(--radius-moyen);
     margin: 4px 0;
     padding: 0;
@@ -29432,20 +29431,21 @@ body.mode-clair {
     align-items: center;
     justify-content: space-between;
     padding: 4px 8px;
-    background: var(--accent, #4a90d9);
+    background: var(--accent-primaire);
     border-radius: var(--radius-moyen) var(--radius-moyen) 0 0;
 }
 
 .pipeline-groupe-badge {
     font-size: var(--taille-petit);
     font-weight: 600;
-    color: #fff;
+    color: var(--texte-sur-accent);
 }
 
 .pipeline-groupe-defaire {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--texte-sur-accent);
+    opacity: 0.7;
     font-size: var(--taille-base);
     cursor: pointer;
     padding: 0 4px;
@@ -29453,7 +29453,7 @@ body.mode-clair {
 }
 
 .pipeline-groupe-defaire:hover {
-    color: #fff;
+    opacity: 1;
 }
 
 .pipeline-fichier-groupe {
@@ -29516,11 +29516,11 @@ body.mode-clair {
     margin: 0 4px 0 0;
     cursor: pointer;
     flex-shrink: 0;
-    accent-color: var(--accent, #4a90d9);
+    accent-color: var(--accent-primaire);
 }
 
 .annot-badge-fusion-selectionne {
-    outline: 2px solid var(--accent, #4a90d9);
+    outline: 2px solid var(--accent-primaire);
     outline-offset: -1px;
     background: var(--surface-elevee, rgba(74, 144, 217, 0.08));
 }
@@ -30778,8 +30778,8 @@ body.mode-clair {
     padding: 6px 14px;
     border: none;
     border-radius: 6px;
-    background: var(--accent-principal, #3b82f6);
-    color: #fff;
+    background: var(--accent-primaire);
+    color: var(--texte-sur-accent);
     font-size: var(--taille-petit);
     font-weight: 500;
     cursor: pointer;
@@ -30889,7 +30889,7 @@ body.mode-clair {
 
 .travaux-retro-modal .travaux-retro-textarea:focus {
     outline: none;
-    border-color: var(--primary-500, #3b82f6);
+    border-color: var(--accent-primaire);
     box-shadow: var(--focus-ring), 0 0 0 2px rgba(59, 130, 246, 0.15);
 }
 
@@ -30919,7 +30919,7 @@ body.mode-clair {
     opacity: 0.35;
 }
 .travaux-retro-drag-over {
-    box-shadow: 0 -3px 0 0 var(--primary-500, #3b82f6);
+    box-shadow: 0 -3px 0 0 var(--accent-primaire);
 }
 .travaux-retro-drag-handle {
     cursor: grab;
@@ -30952,7 +30952,7 @@ body.mode-clair {
 
 .travaux-retro-nom-input:focus {
     outline: none;
-    border-color: var(--primary-500, #3b82f6);
+    border-color: var(--accent-primaire);
     box-shadow: var(--focus-ring), 0 0 0 2px rgba(59, 130, 246, 0.15);
 }
 .travaux-retro-btn-supprimer {

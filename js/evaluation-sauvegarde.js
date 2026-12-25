@@ -986,7 +986,7 @@ function afficherBadgesJetons() {
     const estNouvelleReprise = evaluation.jetonRepriseApplique || evaluation.repriseDeId || evaluation.id.startsWith('EVAL_REPRISE_');
     if (estNouvelleReprise) {
         badges.push(`
-            <span class="statut-badge" style="background: var(--violet-jeton, #9c27b0); color: white; padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); display: inline-flex; align-items: center; gap: 8px;">
+            <span class="statut-badge" style="background: var(--jetons-reprise-bordure); color: white; padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); display: inline-flex; align-items: center; gap: 8px;">
                 <span>★ Reprise</span>
                 <button class="btn-jeton-retirer" data-action="retirerJetonDepuisSidebar" data-param="${evaluation.id}" data-param2="reprise"
                         title="Retirer le jeton de reprise"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>

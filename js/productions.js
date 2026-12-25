@@ -1446,7 +1446,7 @@ function afficherEcartAvecLaCarte(inputDate, spanInfo, proposee, contexte) {
     bouton.type = 'button';
     bouton.className = 'btn-lien-echeance-carte';
     bouton.textContent = 'Utiliser cette date';
-    bouton.style.cssText = 'background: none; border: none; padding: 0; font-size: inherit; color: var(--lien, #0066cc); text-decoration: underline; cursor: pointer;';
+    bouton.style.cssText = 'background: none; border: none; padding: 0; font-size: inherit; color: var(--texte-bleu); text-decoration: underline; cursor: pointer;';
     bouton.addEventListener('click', () => {
         inputDate.value = proposee;
         if (spanInfo) afficherInfoSeanceEcheance(spanInfo, proposee, contexte);

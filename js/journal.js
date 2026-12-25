@@ -54,10 +54,10 @@ var LABELS_ACTIONS = {
 
 var COULEURS_ACTIONS = {
     'import': 'var(--alerte-bordure-information)',
-    'evaluation_debut': 'var(--primaire)',
+    'evaluation_debut': 'var(--accent-primaire)',
     'evaluation_fin': 'var(--succes)',
     'tampons': 'var(--alerte-bordure-attention)',
-    'codes_idme': 'var(--primaire)',
+    'codes_idme': 'var(--accent-primaire)',
     'jeton_applique': 'var(--alerte-bordure-information)',
     'modification_post_reprise': 'var(--alerte-bordure-attention)',
     'retroaction_generee': 'var(--succes)',
