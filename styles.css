@@ -24248,8 +24248,11 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     font-size: var(--taille-micro);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
+    /* 1.298 — de 9 à 11,2 px (plancher de l'échelle) : « TYPES DE CONNAISSANCES » sortait de la palette. Sans
+       interlettrage, et sur deux lignes plutôt que rogné si la palette est étroite. */
+    letter-spacing: 0;
+    line-height: 1.15;
+    white-space: normal;
 }
 .planif-palette-zone-label:hover { opacity: 0.8; }
 .planif-palette-zone-label:focus-visible {
