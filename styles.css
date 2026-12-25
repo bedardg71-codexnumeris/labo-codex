@@ -699,7 +699,7 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
     --zone-bas-pastille-fond: rgba(204, 85, 0, 0.14);
 
     /* La zone « signalée » : ici, c'est le fond de la pastille qui la sépare de l'orange */
-    --zone-signale-texte: #ca8a04;
+    --zone-signale-texte: #855a00;
     --zone-signale-pastille-texte: #5f5200;
     --zone-signale-pastille-fond: rgba(250, 204, 21, 0.45);
 
@@ -28027,7 +28027,7 @@ body.mode-clair {
         --zone-bas-texte: #A84400;
         --zone-bas-pastille-texte: #943C00;
         --zone-bas-pastille-fond: rgba(204, 85, 0, 0.14);
-        --zone-signale-texte: #ca8a04;
+        --zone-signale-texte: #855a00;
         --zone-signale-pastille-texte: #5f5200;
         --zone-signale-pastille-fond: rgba(250, 204, 21, 0.45);
     }

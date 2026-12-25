@@ -118,8 +118,7 @@ const COUPLES = [
         ['var(--texte-vert)', [s]],
         ['var(--texte-bleu)', [s]],
         ['var(--texte-rouge)', [s]],
-        // `--zone-signale-texte` n'est PAS ici : en clair, #ca8a04 fait 2,9 pour 1. Décision de Grégoire du 30 oct. 2026
-        // (sentinelle-jaune-signale) ; aucun jaune assez foncé ne reste distinct de l'orange en simulation. Question posée le 25 déc.
+        ['var(--zone-signale-texte)', [s]],   // foncé en clair : décision de Grégoire du 25 déc. 2026 (voir sentinelle-jaune-signale)
         ['var(--zone-bas-texte)', [s]],
         ['var(--alerte-texte-attention)', [s]],
         ['var(--badge-pattern-stable-texte)', [s]],
