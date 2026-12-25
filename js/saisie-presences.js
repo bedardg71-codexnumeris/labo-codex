@@ -50,6 +50,10 @@ function initialiserModuleSaisiePresences() {
         return;
     }
 
+    // 24 déc. 2026 : une écriture faite à la fermeture et que la base n'a pas reçue est remise ici, avant tout
+    // dessin (`reprendreSecoursPresences`). Ce module ne démarre qu'une fois la base lisible (main.js, `auDbPret`).
+    reprendreSecoursPresences();
+
     // 🆕 FIX (16 fév 2026) : Régénérer le calendrier pour s'assurer qu'il reflète
     // tous les groupes-cours (synchronisation horaireHebdo incluse)
     if (typeof genererCalendrierComplet === 'function') {
@@ -1232,14 +1236,126 @@ function confirmerSeancePresences() {
     ecrirePresencesSeance(dateStr, { touches: _prendreTouchesEnAttente(dateStr) });
 }
 
-// La page qui se cache ou se décharge emporte l'écriture en attente (même trio que `db.js`).
+/**
+ * LA COPIE DE SECOURS D'UNE ÉCRITURE FAITE À LA FERMETURE (24 déc. 2026).
+ *
+ * Mesuré ce jour-là sur le code de la 1.290, sous Chromium, dans la démo : une note tapée, puis la page rechargée
+ * dans la seconde et demie, est perdue 9 fois sur 12. L'écriture part bien au `pagehide`, mais au-delà du seuil de
+ * `db.js` (25 Ki caractères, vite atteint par les présences d'un groupe) elle ne va qu'en IndexedDB, de façon
+ * asynchrone, et la page meurt avant la fin. `localStorage`, lui, écrit sur-le-champ.
+ *
+ * Donc : quand la page se cache ou se décharge avec une écriture en attente, les fiches écrites sont AUSSI posées
+ * dans `localStorage`, chacune avec la fiche qu'elle remplace (`avant`). À l'ouverture suivante,
+ * `reprendreSecoursPresences` les remet si la base ne les a pas reçues.
+ *   · JAMAIS PAR-DESSUS UNE VALEUR PLUS RÉCENTE : une fiche n'est remise que si la base porte encore, pour cet
+ *     élève et cette séance, exactement la fiche d'`avant`. Autre chose (un autre onglet, un codex ouvert entre
+ *     les deux) : la base est laissée telle quelle.
+ *   · Si la page survit (onglet caché puis rouvert), la copie est retirée dès que la base confirme l'écriture.
+ *   · Une seule copie, hors de l'inventaire Données et de tout export ; « Effacer Luciole de cet appareil »
+ *     l'emporte avec le reste de `localStorage`. Elle contient des DA et des notes de présence, comme `presences`.
+ */
+const CLE_SECOURS_PRESENCES = 'presencesSecoursFermeture';
+
+/** La fiche de l'appel (jamais une compensation, #978) d'un élève pour une séance et un cours. */
+function _ficheDeLAppel(presences, dateStr, da, coursId) {
+    return presences.find(p => p.date === dateStr && p.da === da
+        && (!p.coursId || !coursId || p.coursId === coursId) && !estCompensationIntervention(p)) || null;
+}
+
+/**
+ * Remet dans `presences` les fiches d'une copie de secours que la base n'a pas reçues. Fonction pure.
+ * @param {Array} presences - le tableau en base
+ * @param {Array<{avant: Object|null, apres: Object}>} paires
+ * @returns {{presences: Array, remises: number}}
+ */
+function fusionnerSecoursPresences(presences, paires) {
+    const resultat = Array.isArray(presences) ? presences.slice() : [];
+    let remises = 0;
+    (Array.isArray(paires) ? paires : []).forEach(paire => {
+        const apres = paire && paire.apres;
+        if (!apres || !apres.date || !apres.da) return;
+        const enBase = _ficheDeLAppel(resultat, apres.date, apres.da, apres.coursId);
+        const texte = (f) => (f ? JSON.stringify(f) : null);
+        if (texte(enBase) === texte(apres)) return;                    // la base l'a reçue
+        if (texte(enBase) !== texte(paire.avant || null)) return;      // la base a changé depuis : on n'y touche pas
+        if (enBase) resultat[resultat.indexOf(enBase)] = apres;
+        else resultat.push(apres);
+        remises++;
+    });
+    return { presences: resultat, remises };
+}
+
+/** L'écriture en attente part ; ce qu'elle écrit est aussi posé dans `localStorage`. */
+function _viderALaFermeture() {
+    const attente = _presencesEnAttente;
+    if (!attente) return;
+    const cleStockage = cle('presences');
+    const coursId = typeof obtenirCoursActifId === 'function' ? obtenirCoursActifId() : null;
+    const lire = () => { const p = db.getSync(cleStockage, []); return Array.isArray(p) ? p : []; };
+    const das = Array.from(attente.touches);
+    const avant = lire();
+    if (viderEnregistrementPresences() !== true) return;
+    const apres = lire();
+    const paires = das
+        .map(da => ({ avant: _ficheDeLAppel(avant, attente.dateStr, da, coursId), apres: _ficheDeLAppel(apres, attente.dateStr, da, coursId) }))
+        .filter(paire => paire.apres);
+    if (paires.length === 0) return;
+    const marque = String(Date.now()) + ':' + paires.length;
+    try {
+        localStorage.setItem(CLE_SECOURS_PRESENCES, JSON.stringify({ marque, cle: cleStockage, paires }));
+    } catch (e) {
+        console.warn('[Présences] copie de secours non posée :', e && e.message);
+        return;
+    }
+    // La page a survécu et la base confirme : la copie n'a plus d'objet (si une autre l'a remplacée, on la laisse).
+    Promise.resolve(typeof db.flush === 'function' ? db.flush() : null).then(() => {
+        try {
+            const posee = JSON.parse(localStorage.getItem(CLE_SECOURS_PRESENCES) || 'null');
+            if (posee && posee.marque === marque) localStorage.removeItem(CLE_SECOURS_PRESENCES);
+        } catch (e) { /* une copie illisible est retirée à la reprise */ }
+    }, () => { /* écriture non confirmée : la copie reste pour l'ouverture suivante */ });
+}
+
+/**
+ * À l'ouverture : remet les fiches d'une copie de secours que la base n'a pas reçues, puis retire la copie.
+ * Une copie d'un autre trimestre (ou de la démo) que celui qui est ouvert attend son tour, sans rien écrire.
+ * @returns {number} le nombre de fiches remises
+ */
+function reprendreSecoursPresences() {
+    let copie = null;
+    try {
+        const brut = localStorage.getItem(CLE_SECOURS_PRESENCES);
+        if (!brut) return 0;
+        copie = JSON.parse(brut);
+    } catch (e) {
+        try { localStorage.removeItem(CLE_SECOURS_PRESENCES); } catch (ex) { /* rien à retirer */ }
+        return 0;
+    }
+    if (!copie || !Array.isArray(copie.paires) || typeof copie.cle !== 'string') {
+        localStorage.removeItem(CLE_SECOURS_PRESENCES);
+        return 0;
+    }
+    if (copie.cle !== cle('presences')) return 0;
+    const fusion = fusionnerSecoursPresences(db.getSync(copie.cle, []), copie.paires);
+    if (fusion.remises > 0) {
+        if (sauvegarderDonneesSelonMode('presences', fusion.presences, { geste: GESTE_PRESENCES }) !== true) return 0;
+        if (typeof calculerEtSauvegarderIndicesAssiduite === 'function') calculerEtSauvegarderIndicesAssiduite();
+    }
+    localStorage.removeItem(CLE_SECOURS_PRESENCES);
+    return fusion.remises;
+}
+
+// La page qui se cache ou se décharge emporte l'écriture en attente (même trio que `db.js`), et en garde une
+// copie de secours : `_viderALaFermeture`.
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('pagehide', viderEnregistrementPresences);
-    window.addEventListener('beforeunload', viderEnregistrementPresences);
+    window.addEventListener('pagehide', _viderALaFermeture);
+    window.addEventListener('beforeunload', _viderALaFermeture);
+    window.fusionnerSecoursPresences = fusionnerSecoursPresences;
+    window.reprendreSecoursPresences = reprendreSecoursPresences;
 }
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') viderEnregistrementPresences();
+        if (document.visibilityState === 'hidden') _viderALaFermeture();
     });
 }
 
