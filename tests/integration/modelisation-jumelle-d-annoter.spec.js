@@ -136,7 +136,12 @@ async function jouerLesGestes(page, racine) {
 
     // Le plein écran, et Échap pour en sortir.
     await page.locator(racine + ' [data-action="travauxUI.togglePleinEcran"]').click();
-    m.pleinEcran = await lire((r) => document.querySelector(r).classList.contains('travaux-plein-ecran') && document.querySelector(r).getBoundingClientRect().top === 0);
+    // Le cadre va du haut AU BAS de l'écran (25 déc. 2026, capture de Grégoire sur iPad : la Modélisation gardait sa
+    // hauteur de page, `100vh - 208px`, et laissait une bande vide sous le document).
+    m.pleinEcran = await lire((r) => {
+        const cadre = document.querySelector(r), b = cadre.getBoundingClientRect();
+        return cadre.classList.contains('travaux-plein-ecran') && b.top === 0 && Math.abs(b.bottom - window.innerHeight) <= 1;
+    });
     await page.keyboard.press('Escape');
     m.pleinEcranQuitte = await lire((r) => !document.querySelector(r).classList.contains('travaux-plein-ecran'));
 
