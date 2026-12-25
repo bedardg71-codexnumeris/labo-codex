@@ -922,12 +922,22 @@ function _fenetreTravailSansTrimestre(travail) {
 }
 
 /**
+ * Un trimestre réel (pas celui de la démo) existe-t-il ici ? « Avant d'avoir un trimestre » ne se dit que sinon. Avec un
+ * trimestre, une clé sans préfixe est un reste d'une ancienne version (les cartouches d'avant #623, par exemple) :
+ * l'ouverture d'un codex ne l'a jamais touché (#1313, banc codex-1281) et ne le touche toujours pas.
+ */
+function _aUnTrimestreReelIci() {
+    var liste = db.getSync('trimestres', []);
+    return Array.isArray(liste) && liste.some(function(t) { return t && t.id && t.id !== 'demo' && t.isDemo !== true; });
+}
+
+/**
  * Avant d'ouvrir : dit le travail d'avant tout trimestre qui va disparaître et attend la réponse. « Annuler » lève
  * l'annulation de l'ouverture (rien n'est écrit). Rien à dire : aucune fenêtre.
  * @returns {Promise<Array>} le travail annoncé, à effacer une fois le codex écrit (`_effacerLeTravailAnnonce`)
  */
 async function _direLeTravailQuiVaDisparaitre(fichierZip) {
-    var travail = _travailSansTrimestre();
+    var travail = _aUnTrimestreReelIci() ? [] : _travailSansTrimestre();
     if (travail.length === 0) return travail;
     _masquerProgression();
     var fenetre = _fenetreTravailSansTrimestre(travail);

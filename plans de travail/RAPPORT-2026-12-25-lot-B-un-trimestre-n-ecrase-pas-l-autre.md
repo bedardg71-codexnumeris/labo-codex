@@ -69,6 +69,10 @@ Résultat mesuré sous Chromium : sept grilles, trois utilisées dans le trimest
 
 **Limite inscrite, non corrigée (code étranger à ce lot, #1182).** Mesuré sur `_analyserFusion` : deux codex ordinaires dont la liste d'élèves du même trimestre diffère donnent UNE rangée pour la liste entière, à prendre d'un côté ou de l'autre ; les présences de même. Aucun choix ne réunit les deux listes. Ce n'est pas une perte silencieuse (la rangée montre les deux comptes), mais le nom affiché est technique et l'union n'est pas offerte. Décider d'une réunion par DA pour toute fusion touche ce qu'une suppression d'élève veut dire d'un appareil à l'autre : à Grégoire. Reste aussi : des présences saisies avant tout trimestre versées sur un trimestre qui en a déjà restent une rangée en bloc (chemin d'écran non trouvé).
 
+## Reprise du 25 déc., suite : l'avis d'ouverture ne vaut que sans trimestre
+
+**Défaut de ce lot, trouvé en rejouant un banc voisin que je n'avais pas joué (`codex-1281-lot-a-demo-et-ouverture`, vert sur la base, rouge avec le lot).** L'avis « Tu as du travail fait ici avant d'avoir un trimestre » paraissait aussi quand un trimestre existait déjà ici et qu'une clé sans préfixe traînait (les cartouches d'avant #623, par exemple) ; « Ouvrir quand même » effaçait alors ce reste, que l'ouverture d'un codex n'avait jamais touché (#1313). Sur un espace réel d'ancienne version, cela aurait effacé du stock. **Corrigé** : l'avis et l'effacement ne jouent que si aucun trimestre réel n'existe ici (`_aUnTrimestreReelIci`), ce que disent ses mots. Avec un trimestre, l'ouverture se comporte comme avant le lot. Banc 1281 vert de nouveau (WebKit du nuage), essais du lot verts.
+
 ## Trouvailles, inscrites et laissées
 - La fenêtre de réunion nomme encore des clés techniques : « « grillesTemplates » (1) et « trimestres » (1) ». Mots à écrire, hors du lot.
 - Une installation neuve et un codex écrit par une autre installation neuve diffèrent sur `bibliothequeAlignements` (une rangée « différent des deux côtés » sans différence visible). Hors du lot.
