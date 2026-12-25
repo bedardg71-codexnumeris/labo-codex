@@ -144,3 +144,7 @@ Grégoire (11 h 06) : « En S9, en effet, c'est discutable. Peut-on faire autrem
 - F30 (nouvelle). À « Clore définitivement », les étapes sont toujours : « 1. Les notes finales », « 2. Garder un codex data anonymisé », « 3. Ce qui est détruit, et ce qui ne l'est pas ».
 
 Vérifié : Vitest complet 15 506 verts plus le rouge connu ; Chromium, clôture et clôture définitive verts. Non vu : Safari, iPad. La demande n° 274 (portrait), empilée sur cette fenêtre, n'a pas été relue ici.
+
+## Validation
+
+**VALIDÉ par Grégoire le 25 déc. 2026, 11 h 18 (« Oui ») : F1 à F30 et S1 à S10, avec S9, S10, F29 et F30 dans leur forme du 25 déc.** Reste à valider à part : le tableau « conservé / détruit » du texte de l'Aide.

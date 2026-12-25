@@ -28,9 +28,11 @@ La clôture définitive ne laisse pas une simple liste de noms codés. Le fichie
 | **Les évaluations** | Chaque évaluation : la production, la grille, le niveau obtenu à chaque critère, la note, les jetons utilisés, les dates | Rien de plus |
 | **Les rétroactions et les annotations** | Le texte des rétroactions. Sur chaque copie : le texte que tu as tapé, les tampons posés (nom, phrase, catégorie) et les codes posés (numéro, nom, rétroaction), tels que l'élève les a lus. Les noms y sont remplacés ou retirés après ta relecture | Les dessins des tampons, le tracé à la main, les formes et leur position sur la copie |
 | **Les cibles et le suivi** | Les inscriptions aux cibles, les indices (assiduité, complétion, performance), les captures de chaque semaine, les niveaux de besoin | Rien de plus |
-| **Les notes** | La note de chaque évaluation, l'indice de performance calculé par ta pratique, et la note retenue quand tu l'as fixée toi-même | Rien de plus |
+| **Les notes** | La note finale de chaque élève telle que tu l'as livrée dans Léa (la liste confirmée à la clôture), la note de chaque évaluation, l'indice de performance calculé par ta pratique, et la note retenue quand tu l'as fixée toi-même | Rien de plus |
 | **Les présences et les interventions** | Les présences par séance, les interventions et ce qu'elles visaient | Les horaires et les locaux |
 | **Ton matériel et tes réglages** | Les productions, les grilles, les échelles, les cartouches, les cibles et ta pratique de notation. La fiche du cours (code, titre, discipline, compétence et ses éléments, heures, pondération). Ta palette de tampons au complet (nom, phrase, catégorie), ta liste de codes (numéro, nom, rétroaction) et tes seuils d'interprétation du suivi | Rien : ton matériel reste aussi dans ta bibliothèque. La fiche du cours ne porte ni ton nom ni celui de l'établissement |
+| **L'appréciation de l'enseignement** (1.303) | Par groupe : le nombre de bulletins, les questions, le compte des réponses à chacune et les commentaires que tu as gardés à l'import. Ton nom y devient ton pseudonyme, le nom d'un élève du trimestre devient son surnom, un courriel ou un téléphone est retiré | Le nom du fichier importé et tes choix d'import |
+| **Ce que tu retiens du groupe** (1.303) | Ton texte, avec les mêmes remplacements | Rien de plus |
 | **Les copies des élèves** | Rien | Les fichiers des copies (PDF, images) et leurs fiches |
 
 Trois précisions.
@@ -68,3 +70,7 @@ Ces fichiers portent encore les noms. Après « Clore définitivement », mets t
 ## Ce que ce texte ne dit pas
 
 Il ne dit pas que « Luciole respecte la Loi 25 ». Une application ne respecte pas une loi à la place d'un organisme : elle rend possibles, ou impossibles, les gestes que la loi demande. Luciole est conçue pour qu'il ne reste aucun nom dans l'application après la clôture définitive. Le reste appartient à ton cégep et à toi.
+
+---
+
+**Validation.** Le tableau « conservé / détruit » (huit lignes, dont la note livrée dans Léa et les quatre ajouts de la ligne « Ton matériel et tes réglages ») : VALIDÉ par Grégoire le 25 déc. 2026, 11 h 20 (« C'est bon »). Les deux lignes de la 1.303 (l'appréciation de l'enseignement, « Ce que tu retiens du groupe ») : VALIDÉES le 25 déc. 2026, 11 h 40. Reste à valider : le reste du texte. Limite mesurée le 25 déc., à dire dans le texte ou à durcir : le nom d'une personne qui n'est ni l'enseignant·e ni un élève du trimestre part tel quel, sans être proposé à la relecture.
