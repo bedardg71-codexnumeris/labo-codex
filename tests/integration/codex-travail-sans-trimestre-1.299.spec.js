@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import fs from 'node:fs';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -46,7 +47,7 @@ async function recharger(page) {
 }
 
 /** Le codex de l'autre appareil, par le vrai `Codex.generer`, dans un contexte à part. */
-async function fabriquerLAutreCodex(browser, chemin) {
+async function fabriquerLAutreCodex(browser, chemin, enPlus) {
     const contexte = await browser.newContext();
     const page = await contexte.newPage();
     await demarrer(page);
@@ -59,7 +60,7 @@ async function fabriquerLAutreCodex(browser, chemin) {
         let binaire = '';
         for (let i = 0; i < o.length; i += 0x8000) binaire += String.fromCharCode.apply(null, o.subarray(i, i + 0x8000));
         return btoa(binaire);
-    }, AUTRE);
+    }, Object.assign({}, AUTRE, enPlus || {}));
     fs.writeFileSync(chemin, Buffer.from(b64, 'base64'));
     await contexte.close();
 }
@@ -122,6 +123,47 @@ test.describe('1.299, lot B — le travail fait avant tout trimestre', () => {
         await attendu();
         await recharger(page);
         await attendu();
+    });
+
+    // Audit d'intégrité, 25 déc. 2026 (rejeu sur la PR 280) : les fiches d'élèves n'ont pas d'`id`. Un élève ajouté sans
+    // trimestre devenait la rangée « groupeEtudiants : 1 élément ici, 24 dans l'autre codex » : « Tout prendre de l'autre
+    // codex » le faisait disparaître, « Tout garder d'ici » refusait les élèves de l'autre codex.
+    // Break-test : la branche `surLAutre` retirée, cet essai rougit (la rangée revient, ou l'élève d'ici n'est plus là).
+    test('réunir deux codex : un élève ajouté avant tout trimestre rejoint ceux de l\'autre codex, quel que soit le choix des rangées', async ({ page, browser }) => {
+        test.setTimeout(180000);
+        // Un chemin sans accent : le dossier de sortie reprend le titre de l'essai, et Chromium rend alors un fichier nul.
+        const fichier = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lot-b-eleves-')), 'codex-de-l-autre-appareil.zip');
+        const eleves = [1, 2, 3].map((n) => ({ da: '900000' + n, nom: 'Essai', prenom: 'Élève ' + n, groupe: '00001' }));
+        await fabriquerLAutreCodex(browser, fichier, { [T + '_groupeEtudiants']: eleves });
+        await demarrer(page);
+        expect(await page.evaluate(() => cle('groupeEtudiants')), 'témoin : sans trimestre, la clé est nue').toBe('groupeEtudiants');
+        await page.evaluate(async () => {
+            await db.modifier(cle('groupeEtudiants'), (l) => (l || []).concat([{ da: '9000009', nom: 'Fictif', prenom: 'Alix', groupe: '00001' }]), []);
+            db.setSync('_codex_etat', { actif: true, nom: 'Codex d\'ici', derniereSauvegarde: new Date().toISOString(), modificationsDepuis: null, manifeste: null, temoinFiable: true });
+            await db.flush();
+        });
+        await recharger(page);
+
+        await page.locator('#btn-codex').click();
+        const item = page.locator('#codex-menu-fusionner');
+        const [choix] = await Promise.all([page.waitForEvent('filechooser'), item.click()]);
+        await choix.setFiles(fichier);
+        const fenetre = page.locator('#fusion-codex-fenetre');
+        await expect(fenetre.locator('.fusion2-fenetre')).toBeVisible({ timeout: 30000 });
+        await expect(fenetre.locator('.fusion2-resume-fin')).toContainText('Ce que tu as fait ici avant d\'avoir un trimestre (1 élève) entrera dans Hiver 2031.');
+        await expect(fenetre, 'les élèves ne sont pas une rangée à trancher').not.toContainText('groupeEtudiants');
+        // Le choix le plus dur pour le travail d'ici : tout prendre de l'autre codex.
+        const prendre = fenetre.getByRole('button', { name: 'Tout prendre de l\'autre codex' });
+        if (await prendre.count() && await fenetre.locator('[data-fusion="fusionner"]').isDisabled()) await prendre.click();
+        await fenetre.locator('[data-fusion="fusionner"]').click();
+        await expect(dialogue(page)).toContainText('Fusion terminée.', { timeout: 60000 });
+        await dialogue(page).getByRole('button', { name: 'Fermer', exact: true }).click();
+
+        const das = () => page.evaluate(async (k) => ((await db.get(k, null)) || []).map((e) => e.da).sort(), T + '_groupeEtudiants');
+        expect(await das()).toEqual(['9000001', '9000002', '9000003', '9000009']);
+        await recharger(page);
+        expect(await das(), 'tient au rechargement').toEqual(['9000001', '9000002', '9000003', '9000009']);
+        expect(await page.evaluate(() => db.get('groupeEtudiants', null)) || [], 'plus rien sous la clé nue').toEqual([]);
     });
 
     test('ouvrir un codex : l\'écran le dit avant ; annuler ne touche à rien ; ouvrir l\'efface sans le verser dans le trimestre du codex', async ({ page, browser }) => {

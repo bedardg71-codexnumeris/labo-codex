@@ -970,13 +970,49 @@ function _unirParId(cible, nue) {
     return cible.concat(nue.filter(function(e) { return !dejaLa[e.id]; }));
 }
 
+/** Le DA d'une fiche d'élève, en texte ; '' si elle n'en porte pas. */
+function _daDe(e) {
+    if (!e || typeof e !== 'object' || Array.isArray(e) || e.da === undefined || e.da === null) return '';
+    return String(e.da).trim();
+}
+
+/**
+ * Une liste d'élèves : non vide, chaque fiche porte un DA et aucune ne porte d'`id`. Les fiches du formulaire et de
+ * l'import (trimestre-v2-etudiants.js) n'ont pas d'`id` : `_estListeAId` les refuse.
+ */
+function _estListeADa(v) {
+    return Array.isArray(v) && v.length > 0 && v.every(function(e) { return _daDe(e) !== '' && !_aUnId(e); });
+}
+
+/** Deux listes d'élèves : ceux de `nue` dont le DA n'est pas dans `cible` y sont ajoutés (la cible gagne). */
+function _unirParDa(cible, nue) {
+    var dejaLa = {};
+    cible.forEach(function(e) { dejaLa[_daDe(e)] = true; });
+    return cible.concat(nue.filter(function(e) { return !dejaLa[_daDe(e)]; }));
+}
+
+/** La liste des élèves : la seule que le DA identifie (les présences portent un DA aussi, plusieurs fois le même). */
+var CLE_DES_ELEVES = 'groupeEtudiants';
+
+/** Réunit `nue` à `cible` élément par élément quand les deux listes s'y prêtent (à `id`, ou d'élèves) ; sinon undefined. */
+function _unirLeTravail(nomCle, cible, nue) {
+    if (_estListeAId(cible) && _estListeAId(nue)) return _unirParId(cible, nue);
+    if (nomCle === CLE_DES_ELEVES && _estListeADa(cible) && _estListeADa(nue)) return _unirParDa(cible, nue);
+    return undefined;
+}
+
 /**
  * Réunir deux codex : le travail d'avant tout trimestre ENTRE dans le trimestre actif (le sien s'il y en a un, sinon celui
  * de l'autre codex). Fonction pure : rend l'espace d'ici tel qu'il sera une fois ce travail versé, et ce qui est versé.
  * La fusion compare ensuite cet espace à l'autre codex : un élément seulement ici est gardé, un même id qui diffère est
- * une rangée de la fenêtre. Une valeur nue qui n'est pas une liste à `id` et dont la clé du trimestre est déjà occupée
- * ici n'est pas versée (elle reste où elle est).
- * @returns {{local: Object, verses: Array<{cle: string, vers: string, nombre: number}>, trimestre: Object|null}}
+ * une rangée de la fenêtre. Une valeur nue qui ne se réunit pas élément par élément et dont la clé du trimestre est déjà
+ * occupée ici n'est pas versée (elle reste où elle est).
+ *
+ * Les ÉLÈVES (audit d'intégrité, 25 déc. 2026) : leur liste n'a pas d'`id`, et la fusion la compare en bloc. Un élève
+ * ajouté avant tout trimestre devenait la rangée « 1 élément ici, 24 dans l'autre codex » : aucun choix ne gardait les
+ * 25. Quand le trimestre n'a pas encore d'élèves ici, les élèves versés rejoignent donc ceux de l'autre codex (par DA,
+ * l'autre codex gagne) et le versement le note (`surLAutre`) : cette clé n'est plus une rangée.
+ * @returns {{local: Object, verses: Array<{cle: string, vers: string, nombre: number, surLAutre?: boolean, valeur?: Array}>, trimestre: Object|null}}
  */
 function _verserLeTravailSansTrimestre(local, externe) {
     var trimestre = _trimestreActifDe(local) || _trimestreActifDe(externe);
@@ -987,13 +1023,36 @@ function _verserLeTravailSansTrimestre(local, externe) {
     travail.forEach(function(t) {
         var vers = trimestre.id + '_' + t.cle;
         var cible = _a(apres, vers) ? apres[vers] : null;
-        if (cible === null || cible === undefined || _estVide(cible)) apres[vers] = t.valeur;
-        else if (_estListeAId(cible) && _estListeAId(t.valeur)) apres[vers] = _unirParId(cible, t.valeur);
-        else return;
+        var verse = { cle: t.cle, vers: vers, nombre: t.nombre };
+        if (cible === null || cible === undefined || _estVide(cible)) {
+            var labas = externe && _a(externe, vers) ? externe[vers] : null;
+            if (t.cle === CLE_DES_ELEVES && _estListeADa(t.valeur) && _estListeADa(labas)) {
+                apres[vers] = _unirParDa(labas, t.valeur);
+                verse.surLAutre = true;
+                verse.valeur = apres[vers];
+            } else {
+                apres[vers] = t.valeur;
+            }
+        } else {
+            var unie = _unirLeTravail(t.cle, cible, t.valeur);
+            if (unie === undefined) return;
+            apres[vers] = unie;
+        }
         delete apres[t.cle];
-        verses.push({ cle: t.cle, vers: vers, nombre: t.nombre });
+        verses.push(verse);
     });
     return { local: apres, verses: verses, trimestre: trimestre };
+}
+
+/**
+ * Les élèves versés sur ceux de l'autre codex (`surLAutre`) : l'espace d'ici porte déjà les deux listes réunies. La
+ * différence en bloc que l'analyse en tire n'est pas une question à poser : elle est retirée des rangées.
+ */
+function _retirerLesRangeesDuTravailVerse(analyse, versement) {
+    var reunies = {};
+    versement.verses.forEach(function(v) { if (v.surLAutre) reunies[v.vers] = true; });
+    analyse.conflits = analyse.conflits.filter(function(c) { return !(c.id === undefined && reunies[c.cle]); });
+    return analyse;
 }
 
 /** Écrit ce que `_verserLeTravailSansTrimestre` a prévu : chaque clé dans sa file, puis la clé nue est retirée. */
@@ -1001,9 +1060,11 @@ async function _ecrireLeTravailVerse(verses) {
     for (var i = 0; i < verses.length; i++) {
         var nue = await db.get(verses[i].cle, null);
         if (nue === null) continue;
+        var prevue = verses[i].valeur;
+        var cleNue = verses[i].cle;
         await db.modifier(verses[i].vers, function(lue) {
-            if (lue === null || lue === undefined || _estVide(lue)) return nue;
-            return (_estListeAId(lue) && _estListeAId(nue)) ? _unirParId(lue, nue) : undefined;
+            if (lue === null || lue === undefined || _estVide(lue)) return prevue || nue;
+            return _unirLeTravail(cleNue, lue, nue);
         }, null);
         await db.remove(verses[i].cle);
     }
@@ -3900,7 +3961,9 @@ function _modeleDeLaFenetre(analyse, local, externe, manifesteExterne) {
  * @returns {Promise<{choix: Object<string, 'local'|'externe'>, annule: boolean}>}
  */
 async function _resoudreConflits(analyse, donneesLocales, donneesExternes, manifesteExterne) {
-    if (analyse.conflits.length === 0 && _clesAEcrire(analyse, {}).length === 0) {
+    // 1.299, lot B : du travail d'avant tout trimestre à verser, c'est quelque chose à fusionner.
+    var aVerser = !!analyse.travailVerse && analyse.travailVerse.verses.length > 0;
+    if (analyse.conflits.length === 0 && _clesAEcrire(analyse, {}).length === 0 && !aVerser) {
         // 1.290, lot B : des dossiers d'aide qu'on ne sait pas lire ne se mélangent pas, et ça se dit (les codex ne sont pas « identiques »).
         var sansMelange = _direLesDossiers(analyse);
         notifications.info(sansMelange.length ? 'Rien à fusionner. ' + sansMelange.join(' ') : 'Les deux codex sont identiques. Rien à fusionner.');
@@ -5488,6 +5551,7 @@ async function actionFusionner() {
     var auxArchives = _copiesAuxArchivesIci();
     var analyse = _analyserFusion(donneesLocales, externe.donnees, { auxArchives: auxArchives });
     analyse.travailVerse = versement;
+    _retirerLesRangeesDuTravailVerse(analyse, versement);
 
     _masquerProgression();
 
@@ -6110,6 +6174,7 @@ window.Codex = {
     _analyserFusion: _analyserFusion,
     // 1.299, lot B : le travail fait avant tout trimestre (fonctions pures, pour la sentinelle)
     _verserLeTravailSansTrimestre: _verserLeTravailSansTrimestre,
+    _retirerLesRangeesDuTravailVerse: _retirerLesRangeesDuTravailVerse,
     _direLeTravailSansTrimestre: _direLeTravailSansTrimestre,
     _direLeTravailVerse: _direLeTravailVerse,
     _fenetreTravailSansTrimestre: _fenetreTravailSansTrimestre,

@@ -55,6 +55,18 @@ Résultat mesuré sous Chromium : sept grilles, trois utilisées dans le trimest
 - Une valeur nue qui n'est pas une liste (un réglage) et dont la clé du trimestre est déjà occupée reste perdante, comme avant : le trimestre gagne, la console le dit.
 - Entre la création du premier trimestre et le rechargement suivant, le travail d'avant reste invisible (il est versé au démarrage). Inchangé.
 
+## Reprise du 25 déc. (rejeu de l'audit d'intégrité) : les élèves
+
+**Défaut de ce lot, reproduit puis corrigé.** Les fiches d'élèves (formulaire et import, `trimestre-v2-etudiants.js`) portent un DA mais pas d'`id`. Un élève ajouté avant tout trimestre, réuni à un codex dont le trimestre actif avait déjà des élèves, devenait la rangée « groupeEtudiants : 1 élément ici, 3 dans l'autre codex » : « Tout prendre de l'autre codex » le faisait disparaître, « Tout garder d'ici » refusait les élèves de l'autre codex, alors que la fenêtre disait « Rien n'est effacé ». Reproduit par l'écran sous Chromium (essai rouge sur `cdf6212`).
+
+**Correction.** La liste des élèves, et elle seule, se réunit par DA (`CLE_DES_ELEVES`) : les élèves versés rejoignent ceux de l'autre codex (même DA : la fiche de l'autre codex), cette clé n'est plus une rangée, et le résultat tient quel que soit le choix des autres rangées. Même règle au démarrage (`_verserResiduDansTrimestre`) et quand le trimestre actif d'ici a déjà des élèves. Une réunion qui n'a rien d'autre à faire que ce versement n'est plus dite « identique, rien à fusionner » (garde ajoutée, non jouée par un essai : je n'ai pas trouvé de chemin d'écran qui y mène). Aucun texte nouveau.
+
+**Piège rencontré.** Les présences portent aussi un DA, plusieurs fois le même : une réunion « par DA » de toute liste les aurait amputées (rouge du banc #464, corrigé avant de pousser en limitant la règle à la liste des élèves).
+
+**Essais.** Unitaires : trois cas neufs (21 au total). Par l'écran : un troisième essai dans `codex-travail-sans-trimestre-1.299.spec.js`, qui choisit « Tout prendre de l'autre codex » et attend les quatre élèves, au rechargement aussi. Break-test : sur le code d'avant, l'essai d'écran et le cas unitaire du démarrage rougissent. Vitest entier : 16 024, un rouge (le piège ci-dessus), vert rejoué avec les 64 fichiers voisins. WebKit et Chromium du nuage : bancs de réunion verts.
+
+**Limite inscrite, non corrigée (code étranger à ce lot, #1182).** Mesuré sur `_analyserFusion` : deux codex ordinaires dont la liste d'élèves du même trimestre diffère donnent UNE rangée pour la liste entière, à prendre d'un côté ou de l'autre ; les présences de même. Aucun choix ne réunit les deux listes. Ce n'est pas une perte silencieuse (la rangée montre les deux comptes), mais le nom affiché est technique et l'union n'est pas offerte. Décider d'une réunion par DA pour toute fusion touche ce qu'une suppression d'élève veut dire d'un appareil à l'autre : à Grégoire. Reste aussi : des présences saisies avant tout trimestre versées sur un trimestre qui en a déjà restent une rangée en bloc (chemin d'écran non trouvé).
+
 ## Trouvailles, inscrites et laissées
 - La fenêtre de réunion nomme encore des clés techniques : « « grillesTemplates » (1) et « trimestres » (1) ». Mots à écrire, hors du lot.
 - Une installation neuve et un codex écrit par une autre installation neuve diffèrent sur `bibliothequeAlignements` (une rangée « différent des deux côtés » sans différence visible). Hors du lot.

@@ -54,6 +54,18 @@ describe('1.299 B · 1 — un résidu nu se réunit au trimestre, sans rien écr
         expect(store.h2031_grillesTemplates).toEqual([{ id: 'G1', nom: 'version du trimestre' }]);
         expect(store.h2031_modalitesEvaluation).toEqual({ pratique: 'du trimestre' });
     });
+    // Audit d'intégrité, 25 déc. 2026 : les fiches d'élèves n'ont pas d'`id` (un DA). Break-test : la branche « DA » de
+    // `_verserResiduDansTrimestre` retirée → rouge (l'élève d'ici est purgé sans copie).
+    it('une liste d\'élèves (un DA, pas d\'id) se réunit par DA ; un même DA garde la fiche du trimestre', () => {
+        const store = { trimestres: DEUX, groupeEtudiants: [{ da: '9000001', nom: 'Fictif', prenom: 'Alix' }, { da: 9000002, nom: 'nue' }],
+            h2031_groupeEtudiants: [{ da: '9000002', nom: 'du trimestre' }, { da: '9000003', nom: 'Essai' }] };
+        const win = chargerTrimestres(store);
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        win.forcerMigration('h2031');
+        expect(store.h2031_groupeEtudiants.map((e) => String(e.da))).toEqual(['9000002', '9000003', '9000001']);
+        expect(store.h2031_groupeEtudiants[0].nom).toBe('du trimestre');
+        expect('groupeEtudiants' in store).toBe(false);
+    });
     it('cible vide : copie telle quelle (règle de #464, inchangée) ; l\'autre trimestre n\'est pas touché', () => {
         const store = { trimestres: DEUX, interventions: [{ id: 'INT_ICI' }], a2030_interventions: [{ id: 'INT_A' }] };
         const win = chargerTrimestres(store);
@@ -119,6 +131,27 @@ describe('1.299 B · 4 — réunir deux codex : le travail d\'avant tout trimest
         const phrases = Codex._phrasesDeLaFusion(analyse, AUTRE);
         expect(phrases.fin).toContain('Rien n\'est effacé : ce qui n\'est qu\'ici est gardé.');
         expect(phrases.fin).toContain('Ce que tu as fait ici avant d\'avoir un trimestre (1 grille et 1 intervention) entrera dans Hiver 2031.');
+    });
+    // Audit d'intégrité, 25 déc. 2026 : un élève ajouté sans trimestre, réuni à un codex dont le trimestre a déjà des
+    // élèves, devenait la rangée « 1 élément ici, 24 là-bas » ; aucun choix ne gardait tout le monde.
+    // Break-test : la branche `surLAutre` de `_verserLeTravailSansTrimestre` retirée → rouge (une rangée en bloc reste).
+    it('les élèves (pas d\'id) : l\'élève d\'ici rejoint ceux de l\'autre codex, sans rangée à trancher', () => {
+        const autre = Object.assign({}, AUTRE, { h2031_groupeEtudiants: [{ da: '9000002', nom: 'Essai' }, { da: '9000003', nom: 'Banc' }] });
+        const ici = { groupeEtudiants: [{ da: '9000001', nom: 'Fictif', prenom: 'Alix' }, { da: '9000002', nom: 'version d\'ici' }] };
+        const v = Codex._verserLeTravailSansTrimestre(ici, autre);
+        expect(v.local.h2031_groupeEtudiants.map((e) => e.da)).toEqual(['9000002', '9000003', '9000001']);
+        expect(v.local.h2031_groupeEtudiants[0].nom, 'même DA : la fiche de l\'autre codex').toBe('Essai');
+        expect(v.verses[0].surLAutre).toBe(true);
+        const analyse = Codex._retirerLesRangeesDuTravailVerse(Codex._analyserFusion(v.local, autre), v);
+        expect(analyse.conflits.filter((c) => c.cle === 'h2031_groupeEtudiants')).toEqual([]);
+        expect(analyse.importees).not.toContain('h2031_groupeEtudiants');
+    });
+    it('les élèves, avec un trimestre actif ici qui en a déjà : réunis par DA dans celui-là', () => {
+        const ici = { trimestres: [{ id: 'a2030', nom: 'Automne 2030', actif: true }], groupeEtudiants: [{ da: '9000001' }],
+            a2030_groupeEtudiants: [{ da: '9000004' }] };
+        const v = Codex._verserLeTravailSansTrimestre(ici, AUTRE);
+        expect(v.local.a2030_groupeEtudiants.map((e) => e.da)).toEqual(['9000004', '9000001']);
+        expect(v.verses[0].surLAutre).toBeUndefined();
     });
     it('avec un trimestre actif ici : il entre dans celui-là, réuni par id à ce qui s\'y trouve', () => {
         const ici = { trimestres: [{ id: 'a2030', nom: 'Automne 2030', actif: true }], interventions: [{ id: 'INT_ICI' }, { id: 'INT_DEJA' }],

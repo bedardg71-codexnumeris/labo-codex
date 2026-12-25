@@ -1635,11 +1635,23 @@
         return Array.isArray(v) && v.length > 0 && v.every(e => e && typeof e === 'object' && e.id !== undefined && e.id !== null && e.id !== '');
     }
 
+    /** Le DA d'une fiche d'élève, en texte ; '' si elle n'en porte pas. */
+    function _daDe(e) {
+        if (!e || typeof e !== 'object' || Array.isArray(e) || e.da === undefined || e.da === null) return '';
+        return String(e.da).trim();
+    }
+
+    /** Une liste d'élèves : non vide, chaque fiche porte un DA (les fiches d'élèves n'ont pas d'`id`). */
+    function _estListeADa(v) {
+        return Array.isArray(v) && v.length > 0 && v.every(e => _daDe(e) !== '');
+    }
+
     /**
      * 1.299, lot B — verse un résidu nu dans la clé d'un trimestre, SANS RIEN PERDRE NI ÉCRASER.
      *  - cible absente ou liste vide : le résidu y est copié tel quel (règle de #464, inchangée) ;
      *  - cible et résidu sont deux listes à `id` : les éléments du résidu dont l'id n'est pas dans la cible y sont
      *    AJOUTÉS ; un même id garde la version de la cible ;
+     *  - cible et résidu sont deux listes d'élèves (un DA, pas d'`id`) : même réunion, par DA ;
      *  - sinon (deux objets, deux valeurs) : la cible reste, le résidu n'est pas copié (règle de #464, inchangée).
      * Avant ce lot, le deuxième cas tombait dans le troisième : une liste nue était purgée sans copie dès que la cible
      * portait un seul élément. Reproduit le 24 déc. 2026 (audit d'intégrité, constat 1 : une intervention saisie avant
@@ -1657,6 +1669,16 @@
         if (_estListeAId(valeur) && _estListeAId(cible)) {
             const dejaLa = new Set(cible.map(e => e.id));
             const neufs = valeur.filter(e => !dejaLa.has(e.id));
+            if (neufs.length === 0) return 'rien';
+            // security-ok: réunion de deux listes DÉJÀ stockées (le résidu nu et la clé du trimestre), aucune donnée externe.
+            db.setSync(nouvelleCle, cible.concat(neufs));
+            return 'union';
+        }
+        // Les élèves n'ont pas d'`id` : leur liste se réunit par DA (audit d'intégrité, 25 déc. 2026).
+        // Cette clé seulement : d'autres listes portent un DA sans qu'il soit leur identité (les présences).
+        if (nomCle === 'groupeEtudiants' && _estListeADa(valeur) && _estListeADa(cible)) {
+            const dejaLa = new Set(cible.map(_daDe));
+            const neufs = valeur.filter(e => !dejaLa.has(_daDe(e)));
             if (neufs.length === 0) return 'rien';
             // security-ok: réunion de deux listes DÉJÀ stockées (le résidu nu et la clé du trimestre), aucune donnée externe.
             db.setSync(nouvelleCle, cible.concat(neufs));
