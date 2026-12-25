@@ -83,7 +83,7 @@ Aucun cas 1 ni cas 2 exercé. Un cas 3 : le rouge neuf ci-dessus.
 
 ## En une ligne
 
-**Verdict SUSPENDU par la garde de mémoire à 17 demi-morceaux sur 40 : pas de jeton.** Aucun rouge neuf jusque-là. Le correctif de `parcours-4:345` tient (5 verts sur 5). Il faut un redémarrage du Mac pour reprendre ; l'état est gardé et se reprend à 9b tant que le sommet local reste `d7c342494`.
+**JETON VERT sur `d7c342494` (code 0), après reprise à 9b une fois le Mac redémarré : voir la section 7.** D'abord suspendu par la garde de mémoire à 17 demi-morceaux sur 40, sans rouge neuf jusque-là. Le correctif de `parcours-4:345` tient (5 verts sur 5). Il faut un redémarrage du Mac pour reprendre ; l'état est gardé et se reprend à 9b tant que le sommet local reste `d7c342494`.
 
 ## 1. Ouverture (sans écart)
 
@@ -130,3 +130,19 @@ Faits de comparaison : le premier verdict, parti à 79 % à 15 h, a tenu entre 7
 - `../labo-codex-1.291.0-rapport` : arbre à part pour ce rapport.
 - `../labo-codex-1.291.0-temoin-main` : témoin sur `274444d7c`, laissé comme demandé.
 - Rien sur `main`, aucune demande de fusion touchée, aucun processus arrêté, base et bancs intacts.
+
+## 7. Reprise après redémarrage et jugement (24 déc., 21 h 43 à 23 h 30)
+
+Mac redémarré par Grégoire à 21 h 43. À la reprise : aucun playwright ni vitest, `../labo-codex-1.291.0` propre sur `d7c342494`, 17 passages gardés, aucun demi-morceau coupé (9b n'avait pas commencé). Attente que la charge du démarrage retombe (201 → 4,8 en cinq minutes), mémoire libre 87 %.
+
+Joués, un à la fois, sous `caffeinate -i` : 9b à 19a par `tour.sh`, 19b et 20b par `direct.sh`. Mémoire libre entre 82 et 85 % du premier au dernier passage, compresseur sous 0,8 Go : la garde n'a plus rien refusé.
+
+**`juger 20` : jeton écrit, `d7c34249`, code 0.** 2 455 essais en 20 morceaux : **2 406 verts, 28 au second essai, 21 rouges, tous connus de la base, 80 sautés.** Aucun rouge neuf.
+
+Rouges de la reprise, tous de `echecsConnus` : `groupe-nomme-son-cours-872b` (9b), `je-regarde-commentaires` ×2 (11a), `accueil-epure` pied de page et `perspective-coins` A2 (13a), `pied-de-page-et-assistance` ×4 et `je-regarde-lire-ta-classe` ×2 (15a), `je-regarde-recevoir` ×2 (16a), `profil-942-lecon-manquee` (20a).
+
+`parcours-fleches-2026-11-10:425` : **vert au second essai dans la suite**, donc instable et non rouge, comme au premier verdict et à la 1.290.0. Toujours ni à la base ni au BACKLOG ; non inscrit par moi.
+
+Verts au second essai hors base relevés à la reprise, à verser au suivi des instables : `palette-retroaction-compacte` « décocher Contexte » (9b), `entree-demo-2026-11-30` ×4 (13a : ordinateur, iPad portrait, iPad couché, aide éteinte), `parcours-5-monter-ton-cours` « sans production, le refus » (20b). Fait : les quatre essais d'`entree-demo` ont rougi au premier essai dans le même passage ; je n'en ai pas mesuré la cause.
+
+État laissé : `../labo-codex-1.291.0` sur `d7c342494`, propre, 40 demi-morceaux et le jeton dans `pw-morceaux` ; les deux autres arbres inchangés. Rien sur `main`, aucune demande de fusion touchée, aucun processus arrêté, base et bancs intacts, garde jamais forcée.
