@@ -142,11 +142,10 @@ var MOTS = {
         dejaFait: function(nom, date) { return 'Fichier anonymisé enregistré à la clôture, le ' + date + ' : ' + nom; },
         dejaFaitAide: 'Vérifie que tu as encore ce fichier. Un nouveau fichier donnerait d\'autres identifiants aux mêmes élèves : n\'en garde qu\'un des deux.',
         refaire: 'Préparer un nouveau fichier',
-        // Un trimestre clos AVANT que « Clore » inscrive les notes (24 déc. 2026) : la liste se fait ici, et les étapes se décalent.
-        notesAide: 'Ce trimestre a été clos avant que Luciole inscrive les notes finales. Inscris pour chaque élève la note que tu as livrée dans Léa. Chaque champ part de la note que tu avais fixée ou, sinon, de la dernière note que Luciole a calculée. Laisse le champ vide si aucune note n\'a été livrée. Le trimestre est clos : cette liste est gardée telle quelle, sans toucher aux notes retenues.',
-        etape1SansNotes: '1. Garder un codex data anonymisé',
-        etape2: '2. Ce qui est détruit, et ce qui ne l\'est pas',
-        etape2ApresNotes: '3. Ce qui est détruit, et ce qui ne l\'est pas',
+        // La liste des notes à « Clore définitivement » : à faire (trimestre clos avant le 24 déc. 2026) ou à revoir.
+        // Correction à S9 (25 déc. 2026) : une liste confirmée se revoit et se corrige tant que le trimestre n'est pas détruit.
+        notesAide: 'Inscris pour chaque élève la note que tu as livrée dans Léa, ou corrige celle qui est déjà inscrite. Laisse le champ vide si aucune note n\'a été livrée. Le trimestre est clos : cette liste est gardée telle quelle, sans toucher aux notes retenues. Tu peux la revoir tant que le trimestre n\'est pas détruit.',
+        etape2: '3. Ce qui est détruit, et ce qui ne l\'est pas',
         detruit: 'Détruit dans Luciole : les fiches des élèves, les évaluations, les rétroactions, les présences, les interventions, les productions et leurs copies, la corbeille et les copies de sécurité de ce trimestre.',
         resteDehors: 'Luciole ne peut pas détruire tes fichiers : les codex déjà enregistrés, les archives et les fichiers exportés de ce trimestre portent encore les noms. Après ce geste, mets ton codex à jour, puis supprime toi-même les anciens fichiers.',
         resteDedans: 'Ne sont pas touchés : les élèves inscrits au suivi d\'un trimestre à l\'autre et les dossiers des services d\'aide.',
@@ -459,6 +458,18 @@ function tracesGardees() {
     return Array.isArray(t) ? t : [];
 }
 
+/** Ce que la fenêtre dit d'une liste déjà inscrite : combien d'élèves, de notes fixées, de champs vides. */
+function _compteDesNotes(livrees) {
+    var compte = { eleves: 0, fixees: 0, vides: 0 };
+    Object.keys(livrees || {}).forEach(function(da) {
+        var n = livrees[da] || {};
+        compte.eleves++;
+        if (n.retenue) compte.fixees++;
+        if (_nombre(n.note) === null) compte.vides++;
+    });
+    return compte;
+}
+
 /** Les notes livrées de ce trimestre sont-elles déjà inscrites ? (Un trimestre clos avant le 24 déc. 2026 n'en a pas.) */
 function notesInscrites(id) {
     var n = window.db.getSync(id + '_' + CLE_NOTES, null);
@@ -625,6 +636,8 @@ async function _gesteConfirmerNotes(r, etat) {
             etat.livrees = res.livrees;
             etat.compteNotes = res.compte;
             etat.notes = 'confirmees';
+            // Clore définitivement : une liste revue SANS changement laisse valable le fichier fait à « Clore ».
+            if (etat.dejaFait && _memesNotes(res.livrees, etat.inscrites)) etat.fichier = 'deja';
         } catch (e) {
             console.error('[Clôture] Notes livrées :', e);
             etat.messageNotes = MOTS.notes.refus;
@@ -632,7 +645,26 @@ async function _gesteConfirmerNotes(r, etat) {
         etat.occupe = false;
     }
     _dessiner(r, etat);
-    if (etat.notes === 'confirmees') r.pseudonyme.focus();
+    if (etat.notes === 'confirmees') _focusApresLesNotes(r, etat);
+}
+
+/** Où la fenêtre s'ouvre : sur le rappel d'appréciation s'il y en a un, sinon en haut quand des étapes précèdent le fichier. */
+function _focusAOuverture(r, o) {
+    var rappel = r.overlay.querySelector('[data-cloture="ajouter-appreciation"]');
+    if (rappel) rappel.focus();
+    else if (o.avecNotes || o.portraitDAbord) r.btnAnnuler.focus();
+    else (o.deja ? r.nomRetape : r.pseudonyme).focus();
+}
+
+/** Lot 3 du portrait : à « Clore définitivement », l'étape qui suit les notes est le portrait, pas le fichier. */
+function _focusApresLesNotes(r, etat) {
+    var suite = etat.definitif && r.portraitLignes ? r.portraitLignes.querySelector('[data-portrait="produire"]') : null;
+    (suite || (etat.fichier === 'deja' ? r.nomRetape : r.pseudonyme)).focus();
+}
+
+function _memesNotes(a, b) {
+    var trie = function(o) { return JSON.stringify(Object.keys(o || {}).sort().map(function(da) { return [da, _nombre(o[da].note), !!o[da].retenue]; })); };
+    return !!a && !!b && trie(a) === trie(b);
 }
 
 /** « Revoir les notes » : la liste est relue en base, et le fichier, qui porte les notes, est à refaire. */
@@ -659,7 +691,7 @@ async function _chargerLesNotes(r, etat) {
 
 function _construireEtape1(r, mode) {
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '1' });
-    bloc.appendChild(_el('h4', 'cloture-etape-titre', mode.notes ? MOTS.etape1 : MOTS.definitif.etape1SansNotes));
+    bloc.appendChild(_el('h4', 'cloture-etape-titre', MOTS.etape1));
     bloc.appendChild(_el('p', 'cloture-aide', mode.definitif ? MOTS.definitif.etape1Aide : MOTS.etape1Aide));
     // Clore définitivement : le fichier préparé maintenant ne porte plus ce que « Clore » a effacé. Dit seulement
     // quand un fichier se prépare (pas à côté du rappel d'un fichier déjà fait, qui, lui, les porte).
@@ -785,7 +817,7 @@ function _construireEtape2(r) {
 function _construireEtape2Definitive(r, trimestre, mode) {
     var D = MOTS.definitif;
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '2' });
-    bloc.appendChild(_el('h4', 'cloture-etape-titre', mode.notes ? D.etape2ApresNotes : D.etape2));
+    bloc.appendChild(_el('h4', 'cloture-etape-titre', D.etape2));
     bloc.appendChild(_el('p', 'cloture-aide', D.detruit));
     bloc.appendChild(_el('p', 'cloture-aide', D.resteDehors));
     bloc.appendChild(_el('p', 'cloture-aide', D.resteDedans));
@@ -810,9 +842,9 @@ function _construire(trimestre, mode) {
     var corps = _el('div', 'modal-section');
     corps.appendChild(_el('p', null, mode.definitif ? MOTS.definitif.intro : MOTS.intro));
     // L'ordre (consigne du portrait, § 3.2). « Clore » : notes, fichier, portrait, services effacés. « Clore
-    // définitivement » : rappel d'appréciation, notes, portrait, fichier, destruction.
+    // définitivement » : rappel d'appréciation, notes (à faire ou à revoir), portrait, fichier, destruction.
     if (mode.sansAppreciation && mode.sansAppreciation.length > 0) corps.appendChild(_construireRappelAppreciation(r, mode.sansAppreciation));
-    if (mode.notes) corps.appendChild(_construireEtapeNotes(r, mode));
+    corps.appendChild(_construireEtapeNotes(r, mode));
     if (mode.portrait && mode.definitif) corps.appendChild(_construireEtapePortrait(r));
     corps.appendChild(_construireEtape1(r, mode));
     if (mode.portrait && !mode.definitif) corps.appendChild(_construireEtapePortrait(r));
@@ -1036,18 +1068,20 @@ function ouvrir(id, options) {
     return new Promise(function(resolve) {
         var focusAvant = document.activeElement;
         var deja = definitif && trimestre.codexDataAnonyme && trimestre.codexDataAnonyme.nom ? trimestre.codexDataAnonyme : null;
-        // La liste des notes : toujours à « Clore » ; à « Clore définitivement », seulement si elle n'a jamais été inscrite.
-        var avecNotes = !definitif || !notesInscrites(id);
+        // La liste des notes : à faire à « Clore » ; à « Clore définitivement », à faire si elle n'a jamais été inscrite,
+        // sinon déjà confirmée et à revoir au besoin (« Revoir les notes »).
+        var inscrites = definitif && notesInscrites(id) ? window.db.getSync(id + '_' + CLE_NOTES, {}) : null;
+        var avecNotes = !inscrites;
         var groupesPortrait = _groupesDuPortrait(id);
         var r = _construire(trimestre, {
-            definitif: definitif, mesures: definitif && mesuresEncoreLa(id), notes: avecNotes, portrait: groupesPortrait.length > 0,
+            definitif: definitif, mesures: definitif && mesuresEncoreLa(id), portrait: groupesPortrait.length > 0,
             // Lot 3 : à « Clore définitivement », les groupes-cours sans appréciation sont rappelés avant tout.
             sansAppreciation: definitif ? groupesPortrait.filter(function(g) { return !g.aAppreciation; }) : []
         });
         var etat = {
             id: id, fichier: deja ? 'deja' : 'saisie', session: null, nomFichier: '', message: '', occupe: false,
             definitif: definitif, dejaFait: deja, nomTrimestre: String(trimestre.nom || trimestre.id).trim(), detruit: false,
-            notes: avecNotes ? 'chargement' : 'confirmees', liste: [], livrees: null, compteNotes: null, messageNotes: '',
+            notes: avecNotes ? 'chargement' : 'confirmees', liste: [], livrees: inscrites, inscrites: inscrites, compteNotes: inscrites ? _compteDesNotes(inscrites) : null, messageNotes: '',
             portraits: {}, groupesPortrait: groupesPortrait
         };
         _poserLesPortraits(r, etat, groupesPortrait, function() { _dessiner(r, etat); });
@@ -1091,11 +1125,8 @@ function ouvrir(id, options) {
         _dessiner(r, etat);
         // Le focus fait défiler la fenêtre : il se pose sur la PREMIÈRE chose à lire. Lot 3 du portrait : à « Clore
         // définitivement », le rappel d'appréciation puis le portrait passent avant le fichier.
-        var rappel = r.overlay.querySelector('[data-cloture="ajouter-appreciation"]');
-        if (avecNotes) { (rappel || r.btnAnnuler).focus(); _chargerLesNotes(r, etat); }
-        else if (rappel) rappel.focus();
-        else if (definitif && groupesPortrait.length > 0) r.btnAnnuler.focus();
-        else (deja ? r.nomRetape : r.pseudonyme).focus();
+        _focusAOuverture(r, { avecNotes: avecNotes, portraitDAbord: definitif && groupesPortrait.length > 0, deja: deja });
+        if (avecNotes) _chargerLesNotes(r, etat);
     });
 }
 

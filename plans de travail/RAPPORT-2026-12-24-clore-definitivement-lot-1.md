@@ -133,3 +133,14 @@ Suppositions à confirmer :
 - S9. Une liste confirmée puis une fenêtre annulée : la liste reste inscrite et ne se représente pas.
 
 Vérifié : Vitest complet 15 506 verts plus le rouge connu ; Chromium 7 essais verts (clôture et clôture définitive). Non vu : Safari, iPad, un vrai trimestre.
+
+## Correction du 25 déc., 11 h 06 : une liste confirmée se revoit (S9 remplacée)
+
+Grégoire (11 h 06) : « En S9, en effet, c'est discutable. Peut-on faire autrement ? » S9 est REMPLACÉE :
+
+- S9 (nouvelle). À « Clore définitivement », la liste des notes paraît toujours. Déjà inscrite, elle s'affiche confirmée avec le bouton « Revoir les notes » : elle se corrige tant que le trimestre n'est pas détruit.
+- S10. Une liste revue SANS changement laisse valable le fichier sans nom fait à « Clore ». Une liste corrigée le rend périmé : la fenêtre demande d'en refaire un (ou de le refuser).
+- F29 (nouvelle). « Inscris pour chaque élève la note que tu as livrée dans Léa, ou corrige celle qui est déjà inscrite. Laisse le champ vide si aucune note n'a été livrée. Le trimestre est clos : cette liste est gardée telle quelle, sans toucher aux notes retenues. Tu peux la revoir tant que le trimestre n'est pas détruit. »
+- F30 (nouvelle). À « Clore définitivement », les étapes sont toujours : « 1. Les notes finales », « 2. Garder un codex data anonymisé », « 3. Ce qui est détruit, et ce qui ne l'est pas ».
+
+Vérifié : Vitest complet 15 506 verts plus le rouge connu ; Chromium, clôture et clôture définitive verts. Non vu : Safari, iPad. La demande n° 274 (portrait), empilée sur cette fenêtre, n'a pas été relue ici.

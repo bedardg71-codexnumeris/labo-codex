@@ -190,7 +190,8 @@ test.describe('Portrait, lot 3 — la fenêtre « Clore définitivement »', () 
         await expect(rappel).toBeInViewport();
         await capturer(page, 'clore-definitivement-rappel');
         // 2-4. Les notes sont en base (inscrites à « Clore ») : le portrait d'abord, puis le fichier, puis la destruction.
-        await expect(fenetre.locator('.cloture-etape-titre')).toHaveText(['1. Le portrait du groupe', '2. Garder un codex data anonymisé', '3. Ce qui est détruit, et ce qui ne l\'est pas']);
+        // Depuis le 25 déc. 2026 (PR 262), la liste des notes paraît toujours : déjà inscrite, elle s'affiche confirmée.
+        await expect(fenetre.locator('.cloture-etape-titre')).toHaveText(['1. Les notes finales', '2. Le portrait du groupe', '3. Garder un codex data anonymisé', '4. Ce qui est détruit, et ce qui ne l\'est pas']);
         const etape = fenetre.locator('[data-etape="portrait"]');
         await expect(etape.locator('[data-portrait-groupe]')).toHaveCount(2);
         await expect(etape.locator('[data-portrait="produire"]').first()).toBeVisible();
@@ -248,6 +249,32 @@ test.describe('Portrait, lot 3 — la fenêtre « Clore définitivement »', () 
         const reste = await page.evaluate(async (T) => (await db.keys()).concat(Object.keys(localStorage)).filter((k) => k.indexOf(T) !== -1), F.T);
         expect(reste).toEqual([]);
         expect(await page.evaluate(() => db.getSync('trimestres', []).map((t) => t.id))).toEqual([F.ACTIF]);
+        expect(erreurs).toEqual([]);
+    });
+
+    test('une note corrigée par « Revoir les notes » est celle que le portrait porte', async ({ page }) => {
+        const erreurs = await monter(page);
+        const fenetre = await ouvrirDefinitif(page);
+        const etape = fenetre.locator('[data-etape="portrait"]');
+        const bouton = etape.locator('[data-portrait-groupe="' + F.GC1 + '"] [data-portrait="produire"]');
+        await expect(bouton).toBeVisible();
+        // Revoir : tant que la liste n'est pas confirmée de nouveau, le portrait attend.
+        await fenetre.locator('[data-cloture="revoir-notes"]').click();
+        await expect(etape.locator('.cloture-attente')).toBeVisible();
+        await expect(bouton).toBeHidden();
+        // Rose passe de 72 à 91 : la tranche « 70 à 79 % » se vide, « 90 à 100 % » en gagne une.
+        await fenetre.locator('input[data-cloture-note-da="2031001"]').fill('91');
+        await fenetre.locator('[data-cloture="confirmer-notes"]').click();
+        await expect(bouton).toBeVisible();
+        const telechargement = page.waitForEvent('download');
+        await bouton.click();
+        const fichier = await telechargement;
+        const chemin = test.info().outputPath('portrait-notes-corrigees.pdf');
+        await fichier.saveAs(chemin);
+        await page.locator('#overlay-ui-dialogue button', { hasText: 'Il y est' }).click();
+        const texte = await texteDuPdf(page, chemin);
+        expect(texte).toMatch(/70 à 79\s%\s+0\n/);
+        expect(texte).toMatch(/90 à 100\s%\s+1\n/);
         expect(erreurs).toEqual([]);
     });
 
