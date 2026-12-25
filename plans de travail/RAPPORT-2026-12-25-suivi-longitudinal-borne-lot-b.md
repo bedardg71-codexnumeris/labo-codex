@@ -64,3 +64,12 @@ Source et stock. Le lot n'écrit que `registreLongitudinal`, au geste. Un regist
 2. Le champ de `demanderSaisie` n'a pas de style (petit, collé au texte) : partout, pas seulement ici. Inscrire et continuer.
 3. La fusion de deux codex ne réunit ni les règles ni la trace des fermetures : lot C.
 4. Chromium, rouges aussi sur `main` sans ce lot : R5 du registre, `annotation-tampon-premier-toucher-1209`, un essai de `palette-evaluation-compacte`.
+
+## Ajout du 25 déc., 15 h : « Détruire ce dossier » dans un trimestre actif clos
+
+Décision de Grégoire (25 déc., 14 h 58, « oui ») : le geste reste possible quand le trimestre actif est clos.
+Mesuré avant : le bouton de la page était gelé par la garde du mode archive. Corrigé : le bloc du bouton porte
+`ouvert-au-trimestre-clos` (`js/orthopedagogie/vue-orthopedagogie.js`). Banc par de vrais touchers, mené au bout
+(dossier parti, trace sans nom posée), vu rouge sans le correctif :
+`tests/integration/detruire-dossier-trimestre-clos-2026-12-25.spec.js`. Chromium seulement ; WebKit, Safari et iPad
+non vus. Source ou stock : aucune donnée déjà écrite n'est touchée, le correctif ouvre un geste.
