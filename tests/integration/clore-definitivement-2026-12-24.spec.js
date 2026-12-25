@@ -92,6 +92,15 @@ test.describe('Clore définitivement un trimestre clos', () => {
         await expect(fenetre.locator('#cloture-titre')).toHaveText('Clore définitivement le trimestre « Automne 2031 »');
         await expect(fenetre.locator('.cloture-etat')).toHaveText('Fichier anonymisé enregistré à la clôture, le 20 décembre 2031 : ' + FICHIER);
         await expect(fenetre.locator('[data-cloture="revenir"]')).toHaveText('Préparer un nouveau fichier');
+
+        // Correction à S9 (25 déc. 2026) : la liste inscrite à « Clore » se revoit tant que le trimestre n'est pas détruit.
+        await expect(fenetre.locator('[data-cloture-note="notes-confirmees"]')).toHaveText('Notes confirmées : 2 élèves, dont 0 note fixée par toi et 1 sans note.');
+        await fenetre.locator('[data-cloture="revoir-notes"]').click();
+        await expect(fenetre.locator('input[data-cloture-note-da="2031001"]')).toHaveValue('71');   // ce qui est inscrit
+        // Revue sans changement : le fichier fait à « Clore » reste valable.
+        await fenetre.locator('[data-cloture="confirmer-notes"]').click();
+        await expect(fenetre.locator('.cloture-etat')).toHaveText('Fichier anonymisé enregistré à la clôture, le 20 décembre 2031 : ' + FICHIER);
+
         await expect(fenetre.locator('#cloture-pseudonyme')).toBeHidden();
         // Le fichier rappelé porte les deux renseignements : la note « ne les porte pas » ne vaut que pour un fichier NEUF.
         await expect(fenetre.locator('[data-cloture-note="sans-mesures"]')).toBeHidden();
@@ -122,12 +131,25 @@ test.describe('Clore définitivement un trimestre clos', () => {
         await expect(page.locator('#modalBibliothequeTrimestres')).toContainText('Trimestre clos définitivement : Automne 2031.');
     });
 
+    test('⭐ correction à S9 : une liste revue ET corrigée est réécrite, et le fichier fait à « Clore » est à refaire', async ({ page }) => {
+        await ouvrir(page);
+        const fenetre = await ouvrirLaFenetre(page);
+        // Revue avec une correction : la liste est réécrite, et le fichier, qui porte les notes, est à refaire.
+        await fenetre.locator('[data-cloture="revoir-notes"]').click();
+        await fenetre.locator('input[data-cloture-note-da="2031001"]').fill('75');
+        await fenetre.locator('[data-cloture="confirmer-notes"]').click();
+        expect(await page.evaluate((CLOS) => db.getSync(CLOS + '_notesLivrees', null), CLOS))
+            .toEqual({ '2031001': { note: 75, retenue: true }, '2031002': { note: null, retenue: false } });
+        await expect(fenetre.locator('#cloture-pseudonyme')).toBeVisible();
+        await expect(fenetre.locator('#cloture-nom-retape')).toBeDisabled();
+    });
+
     test('sans fichier fait à « Clore » : il faut décider du fichier avant ; annuler ou Échap ne détruit rien', async ({ page }) => {
         await ouvrir(page, { sansFichier: true });
         const fenetre = await ouvrirLaFenetre(page);
         const clore = fenetre.locator('[data-cloture="clore"]');
         // Un trimestre clos AVANT que « Clore » inscrive les notes : la liste se fait ici, d'abord.
-        await expect(fenetre.locator('[data-etape="notes"]')).toContainText('Ce trimestre a été clos avant que Luciole inscrive les notes finales');
+        await expect(fenetre.locator('[data-etape="notes"]')).toContainText('Le trimestre est clos : cette liste est gardée telle quelle, sans toucher aux notes retenues.');
         await expect(fenetre.locator('.cloture-etape-titre')).toHaveText(['1. Les notes finales', '2. Garder un codex data anonymisé', '3. Ce qui est détruit, et ce qui ne l\'est pas']);
         await expect(fenetre.locator('#cloture-pseudonyme')).toBeHidden();
         await expect(fenetre.locator('input[data-cloture-note-da="2031001"]')).toHaveValue('71');
