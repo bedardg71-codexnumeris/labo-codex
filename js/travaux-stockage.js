@@ -1010,6 +1010,13 @@
         try {
             while (_refection.file.length > 0) {
                 var repere = _refection.file.shift();
+                // Section cachée depuis (`display:none`) : WebKit peut prévenir l'observateur après nous. On ne refait
+                // rien, et on se remet à observer : revenir à l'écran, même sans nouveau rendu, reprend la file.
+                if (repere.isConnected && !repere.getClientRects().length) {
+                    _refection.observateur.unobserve(repere);
+                    _refection.observateur.observe(repere);
+                    continue;
+                }
                 var el = _refection.emplacements.get(repere);
                 _oublier(repere);
                 var id = el ? el.getAttribute('data-thumbnail-id') : '';

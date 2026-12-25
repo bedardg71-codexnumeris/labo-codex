@@ -1,6 +1,6 @@
 // MESURE — la mémoire quand 394 vignettes sont refaites (#1026, lot C de la 1.295, 23 déc. 2026).
 //
-// Usage, depuis tests/ :   node mesures/vignettes-394.mjs [mode] [racine d'un arbre] [nombre]
+// Usage, depuis tests/ :   node mesures/vignettes-394.mjs [mode] [racine d'un arbre] [nombre] [chromium|webkit]
 //   mode   : « affichage » (défaut) : 394 productions sans vignette dans une grille, qu'on fait défiler écran par
 //            écran ; la file de `chargerThumbnailsConteneur` refait ce qui est visible.
 //            « tout » : `genererMiniaturePDF` appelée 394 fois d'affilée, comme le faisait l'essai du 4 oct.
@@ -16,7 +16,7 @@
 // ⚠ Chromium sans écran, sous Linux : un indice. Le défaut d'origine a été mesuré dans le processus graphique de
 // WebKit, sur le Mac ; seule une mesure là-bas tranche.
 
-import { chromium } from '@playwright/test';
+import { chromium, webkit } from '@playwright/test';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,23 +24,29 @@ import path from 'node:path';
 const mode = process.argv[2] || 'affichage';
 const racine = path.resolve(process.argv[3] || '..');
 const nombre = Number(process.argv[4] || 394);
+const moteur = process.argv[5] || 'chromium';
 const executable = '/opt/pw-browsers/chromium';
 
-const navigateur = await chromium.launch(fs.existsSync(executable) ? { executablePath: executable } : {});
+const navigateur = moteur === 'webkit' ? await webkit.launch()
+    : await chromium.launch(fs.existsSync(executable) ? { executablePath: executable } : {});
 const contexte = await navigateur.newContext({ viewport: { width: 1180, height: 820 } });
 const page = await contexte.newPage();
 page.on('dialog', (d) => d.dismiss().catch(() => {}));
-const cdp = await contexte.newCDPSession(page);
-await cdp.send('Performance.enable');
-await cdp.send('HeapProfiler.enable');
+const cdp = moteur === 'webkit' ? null : await contexte.newCDPSession(page);   // WebKit : mémoire résidente seulement
+if (cdp) {
+    await cdp.send('Performance.enable');
+    await cdp.send('HeapProfiler.enable');
+}
+// Sous WebKit, seuls les processus du WebKit de Playwright (graphique compris), jamais ceux de Safari.
+const DU_BANC = moteur === 'webkit' ? /(ms-playwright|pw-browsers)[^ ]*webkit/i : /chrom/i;
 
 function residentMo() {
-    const lignes = execSync('ps -eo rss,args').toString().split('\n').filter((l) => /chrom/i.test(l) && !/ps -eo/.test(l));
+    const lignes = execSync('ps -eo rss,args').toString().split('\n').filter((l) => DU_BANC.test(l) && !/ps -eo/.test(l));
     return Math.round(lignes.reduce((s, l) => s + Number(l.trim().split(/\s+/)[0] || 0), 0) / 1024);
 }
 async function lire(etiquette) {
-    const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
-    const ligne = { etape: etiquette, residentMo: residentMo(), tasJsMo: Math.round(m.JSHeapUsedSize / 1048576) };
+    const m = !cdp ? {} : Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
+    const ligne = { etape: etiquette, residentMo: residentMo(), tasJsMo: cdp ? Math.round(m.JSHeapUsedSize / 1048576) : null };
     console.log(JSON.stringify(ligne));
     return ligne;
 }
@@ -135,11 +141,11 @@ if (mode === 'tout') {
 
 const duree = Date.now() - debut;
 const fin = await lire('fin');
-await cdp.send('HeapProfiler.collectGarbage');
+if (cdp) await cdp.send('HeapProfiler.collectGarbage');
 await page.waitForTimeout(3000);
 const repos = await lire('fin, après le ramasse-miettes');
 console.log(JSON.stringify({
-    mode, racine, nombre, dureeMs: duree,
+    moteur, mode, racine, nombre, dureeMs: duree,
     residentMo: { depart: depart.residentMo, pic: Math.max(pic, fin.residentMo), repos: repos.residentMo, retenu: repos.residentMo - depart.residentMo },
     tasJsMo: { depart: depart.tasJsMo, repos: repos.tasJsMo }
 }));

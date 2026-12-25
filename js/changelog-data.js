@@ -23,8 +23,8 @@
         {
             // 1.296 (25 déc. 2026 : les versions 1.295 et 1.296 publiées ensemble, sous un seul numéro ; demandes n° 230, 245 et 246,
             // puis 248, 249, 250 et 251). Il n'y a pas d'entrée 1.295.
-            // Titre et lignes PROPOSÉS par le fil « Assembler les versions 1.295 et 1.296 » ; la ligne « Codex » est validée par Grégoire
-            // depuis le 23 déc. 2026.
+            // Titre et lignes proposés par le fil « Assembler les versions 1.295 et 1.296 », validés par Grégoire le 25 déc. 2026 à
+            // 14 h 22 (Toronto).
             version: '1.296',
             couleur: 'vert',
             titre: 'Rouvrir un gros codex et faire le ménage dans son matériel',
