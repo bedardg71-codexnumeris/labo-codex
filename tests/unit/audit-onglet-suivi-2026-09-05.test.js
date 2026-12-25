@@ -469,7 +469,8 @@ describe('A · les présences saisies deviennent l\'indice A', () => {
         noter('A6', { parMode, directes });
         // ↻ Lot E3 (D0 point 2, 28 sept. 2026) : `modifierNotesPresence` (le volet confidentiel) passe au témoin commun.
         // ↻ #978 (lot R de la 1.279, 17 déc. 2026) : la compensation d'une absence s'écrit et se retire ici aussi, par le mode.
-        expect(parMode).toBe(5);   // ecrirePresencesSeance, modifierNotesPresence, ecrireCompensationAbsence, retirerCompensationAbsence, retirerCompensationsDeLIntervention
+        // ↻ 24 déc. 2026 : `reprendreSecoursPresences` remet, par le mode, une écriture faite à la fermeture que la base n'a pas reçue.
+        expect(parMode).toBe(6);   // ecrirePresencesSeance, reprendreSecoursPresences, modifierNotesPresence, ecrireCompensationAbsence, retirerCompensationAbsence, retirerCompensationsDeLIntervention
         // ↻ 23 nov. 2026 : `ajouterPresencesIntervention` est retiré avec la case « Reporter les présences… » (#1304).
         expect(directes).toBe(0);
     });

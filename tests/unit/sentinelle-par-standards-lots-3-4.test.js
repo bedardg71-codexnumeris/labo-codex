@@ -587,9 +587,11 @@ describe('R13b · la liste des étudiant·es : « — » seulement en « Par sta
 /* ================================================================ R14 — la pondération des productions */
 describe('R14 · en « Par standards », le formulaire des productions n\'exige aucune pondération (trouvaille du lot 2)', () => {
     const src = lire('js/productions.js');
-    const debut = src.indexOf('function raisonChampsObligatoiresProduction(d) {');
+    // ↻ #1178 (23 déc. 2026) : la règle vit dans `ponderationExigeePourLeType`, lue par le refus ET par l'astérisque.
+    const debut = src.indexOf('function ponderationExigeePourLeType(type) {');
     const corps = src.substring(debut, src.indexOf('\nfunction validerChampsObligatoiresProduction', debut));
     const regle = (famille) => new Function('window', corps + '\nreturn raisonChampsObligatoiresProduction;')({ obtenirTypePratiqueActive: () => famille });
+    const exigee = (famille) => new Function('window', corps + '\nreturn ponderationExigeePourLeType;')({ obtenirTypePratiqueActive: () => famille });
     const sansPoids = (type) => ({ titre: 'Laboratoire 4', type, ponderation: 0 });
     it('« cibles » : à 0 %, aucun type n\'est refusé — la terminale et le conteneur compris', () => {
         for (const type of ['laboratoire', 'examen', 'terminale', 'portfolio', 'artefact-portfolio']) expect(regle('cibles')(sansPoids(type)), type).toBe('');
@@ -600,6 +602,19 @@ describe('R14 · en « Par standards », le formulaire des productions n\'exige 
         expect(regle('standards')(sansPoids('terminale'))).toBe(REFUS);
         expect(regle('standards')(sansPoids('examen'))).toBe('');
         expect(regle('sommative')(sansPoids('examen'))).toBe(REFUS);
+    });
+    // #1178, reste (c) (23 déc. 2026) : avant, l'astérisque ne partait qu'en « Par standards » ; il restait sur un travail
+    // d'une pratique par productions retenues, que l'enregistrement accepte à 0 %.
+    it('#1178 (c) · l\'astérisque « Champ obligatoire » suit la même règle que le refus, type par type', () => {
+        const TYPES = ['laboratoire', 'examen', 'terminale', 'portfolio', 'artefact-portfolio'];
+        for (const famille of ['standards', 'sommative', 'specifications', 'denotation', 'cibles']) {
+            for (const type of TYPES) {
+                expect(exigee(famille)(type), famille + ' ' + type).toBe(regle(famille)(sansPoids(type)) !== '');
+            }
+        }
+        expect(TYPES.filter(exigee('standards'))).toEqual(['terminale', 'portfolio']);
+        expect(TYPES.filter(exigee('sommative'))).toEqual(['laboratoire', 'examen', 'terminale', 'portfolio']);
+        expect(src).toContain("asterisquePonderation.classList.toggle('u-hide', !ponderationExigeePourLeType(type));");
     });
 });
 

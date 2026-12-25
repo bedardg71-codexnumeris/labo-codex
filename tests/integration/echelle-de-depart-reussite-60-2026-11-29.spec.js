@@ -52,7 +52,7 @@ async function ouvrirApp(page, stock) {
 const echelleDeDepart = (page) => page.evaluate((id) => db.getSync(cle('echellesTemplates'), []).find((e) => e.id === id), ID_DEPART);
 const deduire = (page, pourcentages) => page.evaluate(({ id, pourcentages }) => {
     const n = db.getSync(cle('echellesTemplates'), []).find((e) => e.id === id).niveaux;
-    return pourcentages.map((p) => window.niveauDuPourcentage(p, n, { sansNiveauZero: true }));
+    return pourcentages.map((p) => window.niveauDuPourcentage(p, n));
 }, { id: ID_DEPART, pourcentages });
 
 test('réussite à 60 % · un trimestre neuf : « I » de 0 à 59,99, « D » de 60 à 74,99 (valeur 60) ; 59 % donne « I », 60 % donne « D »', async ({ page }) => {

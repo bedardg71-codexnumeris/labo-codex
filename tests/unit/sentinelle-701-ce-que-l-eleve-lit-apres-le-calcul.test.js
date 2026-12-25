@@ -2,10 +2,13 @@
  * #701 · #702 · #704 · #686 — CE QUE L'ÉLÈVE LIT UNE FOIS SA NOTE CALCULÉE
  * (décisions de Grégoire du 17 sept. 2026 ; consigne de Cowork du 19 sept.)
  *
- *   #701 — le pourcentage est ARRONDI À L'ENTIER avant de chercher le niveau, par UNE fonction
- *          (`niveauDuPourcentage`) que lisent les trois chemins : global, algorithmique, analytique.
+ *   #701 — le niveau se cherche par UNE fonction (`niveauDuPourcentage`) que lisent les trois chemins :
+ *          global, algorithmique, analytique.
+ *          ↻ 24 déc. 2026 (décision de Grégoire, 23 déc., 20 h 26 et 20 h 28) : la recherche se fait sur la NOTE
+ *          AU DIXIÈME, et le niveau est le plus haut dont le plancher est atteint. Elle remplace l'arrondi à
+ *          l'entier du 17 sept. (74,5 → M), qui affichait un niveau réussi devant 59,5 à 59,9.
  *   #702 — « -- » n'entre plus dans `evaluationEnCours.criteres`, donc plus en base ; sur une échelle
- *          aux bornes espacées, l'algorithmique prend le niveau le plus proche, comme le global.
+ *          aux bornes espacées, l'algorithmique prend le même niveau que le global.
  *   #704 — zéro erreur donne la note complète dans les deux modes ; seule la copie sans texte reste
  *          sans résultat.
  *   #686 — grille introuvable : le registre des énoncés reçoit le nom que l'évaluation porte.
@@ -55,7 +58,7 @@ function chargerCalculSeul() {
     return win;
 }
 
-describe('#701 · le pourcentage est arrondi à l\'entier avant de chercher le niveau', () => {
+describe('#701 · le niveau se cherche sur la note au dixième, par le plus haut plancher atteint', () => {
     const win = chargerCalculSeul();
     const n = (p, niveaux, o) => win.niveauDuPourcentage(p, niveaux, o);
 
@@ -65,50 +68,89 @@ describe('#701 · le pourcentage est arrondi à l\'entier avant de chercher le n
         expect(src).toContain('max: 74.99');
     });
 
-    it('bornes entières : 74,4 reste D ; 74,5 monte à M ; 89,5 → E ; 59,5 → D ; 59,4 reste I', () => {
-        expect([74.4, 74.5, 89.5, 59.5, 59.4, 89.4].map((p) => n(p, ENTIERES))).toEqual(['D', 'M', 'E', 'D', 'I', 'M']);
+    it('bornes entières : 74,5 et 74,9 restent D ; 89,5 reste M ; 59,5 et 59,9 restent I (avant : M, E, D) ; 75, 90 et 60 montent', () => {
+        expect([74.4, 74.5, 74.9, 89.5, 59.5, 59.9, 59.4, 89.4].map((p) => n(p, ENTIERES))).toEqual(['D', 'D', 'D', 'M', 'I', 'I', 'I', 'M']);
+        expect([75, 90, 60].map((p) => n(p, ENTIERES))).toEqual(['M', 'E', 'D']);
     });
 
-    it('bornes en « ,99 » : 74,4 reste D ; 74,5 monte à M ; 84,5 → E ; 64,5 → D ; et 74,995 (l\'ancien trou d\'un centième) → M', () => {
-        expect([74.4, 74.5, 84.5, 64.5, 64.4, 74.995].map((p) => n(p, EN_99))).toEqual(['D', 'M', 'E', 'D', 'I', 'M']);
+    it('la note AFFICHÉE décide : 59,95 s\'affiche 60,0 et donne D ; 59,94 s\'affiche 59,9 et reste I', () => {
+        expect([59.94, 59.95, 74.94, 74.95, 89.94, 89.95].map((p) => n(p, ENTIERES))).toEqual(['I', 'D', 'D', 'M', 'M', 'E']);
     });
 
-    it('le bruit de la virgule flottante ne fait pas tomber d\'un niveau : 74,49999999999999 (ce que rend 20 − 51/5000×500, en %) se lit 74,5', () => {
-        const bruite = (20 - 51 / 5000 * 500) / 20 * 100;
-        expect(bruite).not.toBe(74.5);
-        expect(bruite).toBeCloseTo(74.5, 10);
-        expect(n(bruite, ENTIERES)).toBe('M');
+    it('bornes en « ,99 » : 74,5 reste D ; 84,5 reste M ; 64,5 reste I (avant : M, E, D) ; et 74,995 (l\'ancien trou d\'un centième) → M', () => {
+        expect([74.4, 74.5, 84.5, 64.5, 64.4, 74.995].map((p) => n(p, EN_99))).toEqual(['D', 'D', 'M', 'I', 'I', 'M']);
     });
 
-    it('L\'ARRONDI FERME TOUS LES TROUS des deux jeux de bornes : de 0 à 100 par centième, jamais le repli « le plus proche »', () => {
+    it('le bruit de la virgule flottante ne fait pas tomber d\'un niveau : 74,99999999999999 se lit 75 (M), et 74,94999999999999 se lit 74,95, donc 75,0 (M)', () => {
+        expect(n(74.99999999999999, ENTIERES)).toBe('M');
+        expect(74.94999999999999).not.toBe(74.95);
+        expect(n(74.94999999999999, ENTIERES)).toBe('M');
+        expect(n(74.9499, ENTIERES)).toBe('D');   // un vrai 74,9 : pas du bruit
+    });
+
+    it('PARITÉ avec `arrondirNoteAuDixieme` (#1076) : de 0 à 100 par millième, le niveau est celui du plus haut plancher sous la note affichée', () => {
+        const { arrondirNoteAuDixieme } = chargerScript('js/note-pourcentage.js');
+        for (const niveaux of [ENTIERES, EN_99]) {
+            const planchers = niveaux.slice().sort((a, b) => b.min - a.min);
+            for (let m = 0; m <= 100000; m++) {
+                const p = m / 1000;
+                const attendu = planchers.find((x) => arrondirNoteAuDixieme(p) >= x.min).code;
+                if (n(p, niveaux) !== attendu) expect(p + ' → ' + n(p, niveaux)).toBe(p + ' → ' + attendu);
+            }
+        }
+    });
+
+    it('LE PLANCHER NE LAISSE AUCUN TROU, bornes entières, en « ,99 » ou espacées : de 0 à 100 par centième, toujours un niveau, jamais un avertissement', () => {
         const avertir = vi.spyOn(console, 'warn').mockImplementation(() => {});
         try {
-            for (const niveaux of [ENTIERES, EN_99]) {
+            for (const niveaux of [ENTIERES, EN_99, ESPACEE]) {
                 for (let c = 0; c <= 10000; c++) expect(n(c / 100, niveaux)).toMatch(/^[IDME]$/);
             }
             expect(avertir).not.toHaveBeenCalled();
         } finally { avertir.mockRestore(); }
     });
 
-    it('TROU RÉSIDUEL sur des bornes espacées : le niveau le plus proche (milieu de plage), jamais « -- » ni rien', () => {
+    it('BORNES ESPACÉES : entre deux plages, le niveau du BAS, dont le plancher est atteint (avant : le plus proche par le milieu de plage)', () => {
         const avertir = vi.spyOn(console, 'warn').mockImplementation(() => {});
         try {
-            expect(n(72, ESPACEE)).toBe('D');    // milieu de D = 65 (à 7), milieu de M = 82 (à 10)
-            expect(n(74, ESPACEE)).toBe('M');    // 9 contre 8
-            expect(n(57, ESPACEE)).toBe('D');    // milieu de I = 27,5 (à 29,5), milieu de D = 65 (à 8)
-            expect(avertir).toHaveBeenCalledTimes(3);
-            for (let c = 0; c <= 10000; c += 7) expect(n(c / 100, ESPACEE)).toMatch(/^[IDME]$/);
+            expect(n(72, ESPACEE)).toBe('D');
+            expect(n(74, ESPACEE)).toBe('D');    // avant : M (9 contre 8 au milieu de plage)
+            expect(n(57, ESPACEE)).toBe('I');    // avant : D
+            expect(n(74.95, ESPACEE)).toBe('M');
+            expect(avertir).not.toHaveBeenCalled();
         } finally { avertir.mockRestore(); }
     });
 
-    it('le niveau « 0 » (non recevable) ne se déduit jamais d\'un chiffre quand l\'appelant le demande', () => {
+    it('SOUS LE PLUS BAS PLANCHER (une échelle qui commence à 40, devant 12) : le niveau le plus bas, avec un avertissement, jamais « -- » ni rien', () => {
+        const avertir = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            const tardive = [{ code: 'B', min: 70, max: 100 }, { code: 'A', min: 40, max: 69 }];
+            expect([12, 39.94, 39.95, 40].map((p) => n(p, tardive))).toEqual(['A', 'A', 'A', 'A']);
+            expect(avertir).toHaveBeenCalledTimes(2);
+        } finally { avertir.mockRestore(); }
+    });
+
+    it('un niveau SANS AUCUN SEUIL (ajouté en vue simple) n\'a pas de plancher : il ne reçoit rien, même sous le premier seuil', () => {
+        const avertir = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        try {
+            const avecNu = [{ code: 'X', min: null, max: '' }, { code: 'X2' }, { code: 'A', min: 40, max: 69 }, { code: 'B', min: 70, max: 100 }];
+            expect([0, 12, 55, 88].map((p) => n(p, avecNu))).toEqual(['A', 'A', 'A', 'B']);
+        } finally { avertir.mockRestore(); }
+    });
+
+    it('deux niveaux au même plancher (échelle mal saisie) : le premier dont la plage contient la note, sinon la plage qui monte le plus haut', () => {
+        const doublee = [{ code: 'A', min: 0, max: 59 }, { code: 'B', min: 60, max: 69 }, { code: 'C', min: 60, max: 100 }];
+        expect([59.9, 60, 65, 70, 100].map((p) => n(p, doublee))).toEqual(['A', 'B', 'B', 'C', 'C']);
+    });
+
+    it('le niveau « 0 » (non recevable) ne se déduit JAMAIS d\'un chiffre : une production à 0 % est au niveau le plus bas (revue des calculs, point 9, 23 déc. 2026 ; avant : « 0 » au niveau global)', () => {
         const avecZero = [{ code: '0', min: 0, max: 0, valeurCalcul: 0 }].concat(ENTIERES);
-        expect(n(0, avecZero)).toBe('0');
-        expect(n(0, avecZero, { sansNiveauZero: true })).toBe('I');
+        expect([0, 0.04, 0.3, 12].map((p) => n(p, avecZero))).toEqual(['I', 'I', 'I', 'I']);
+        expect(n(0, [{ code: 0, min: 0, max: 0 }].concat(EN_99))).toBe('I');
     });
 
     it('rien ne se déduit de rien : pourcentage absent, échelle absente ou vide → undefined, jamais « -- »', () => {
-        expect([n(null, ENTIERES), n(undefined, ENTIERES), n('', ENTIERES), n(NaN, ENTIERES), n(80, null), n(80, []), n(80, [{ code: '0', min: 0, max: 0 }], { sansNiveauZero: true })])
+        expect([n(null, ENTIERES), n(undefined, ENTIERES), n('', ENTIERES), n(NaN, ENTIERES), n(80, null), n(80, []), n(80, [{ code: '0', min: 0, max: 0 }])])
             .toEqual([undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
     });
 
@@ -174,8 +216,8 @@ function monter({ grille, niveaux = ENTIERES, echelleEnBase = true, chaine = fal
 const simple = (h, erreurs, mots) => { h.ecran.eval_erreurs_a1.value = erreurs; h.ecran.eval_mots_a1.value = mots; h.win.calculerNoteAlgorithmiqueSimple('a1', 20, 500); };
 const categories = (h, codes, mots) => { h.ecran.eval_categories_a1.value = codes; h.ecran.eval_mots_a1.value = mots; h.win.calculerNoteAlgorithmiqueAvecCategories('a1', 20, 500, 'a1'); };
 
-describe('#701 · les trois chemins donnent le MÊME niveau à 74,5 %', () => {
-    it('global : deux critères à 50 %, E (95) et I (54) — la moyenne fait 74,5 : M, et la note affichée reste 74,5 %', () => {
+describe('#701 · les trois chemins donnent le MÊME niveau à 74,5 % — ↻ 24 déc. 2026 : D, celui de la note au dixième (avant : M)', () => {
+    it('global : deux critères à 50 %, E (95) et I (54) — la moyenne fait 74,5 : D, et la note affichée reste 74,5 %', () => {
         const grille = { id: 'G5', nom: '50/50', criteres: [{ id: 'c1', nom: 'A', ponderation: 50 }, { id: 'c2', nom: 'B', ponderation: 50 }] };
         const niveaux = [{ code: 'I', min: 0, max: 59, valeurCalcul: 54 }, { code: 'D', min: 60, max: 74, valeurCalcul: 65 },
             { code: 'M', min: 75, max: 89, valeurCalcul: 84 }, { code: 'E', min: 90, max: 100, valeurCalcul: 95 }];
@@ -183,23 +225,34 @@ describe('#701 · les trois chemins donnent le MÊME niveau à 74,5 %', () => {
         h.ecran.eval_c2 = elementDom(); h.ec.criteres = { c1: 'E', c2: 'I' };   // (95 + 54) / 2 = 74,5
         h.win.calculerNote();
         expect(h.ecran.noteProduction1.textContent).toBe('74,5\u00A0%');   // la NOTE garde son pourcentage exact
-        expect(h.ecran.niveauProduction1.textContent).toBe('M');
+        expect(h.ecran.niveauProduction1.textContent).toBe('D');
     });
-    it('algorithmique : 51 erreurs / 5000 mots = 74,5 % → M, à l\'écran, dans l\'évaluation en cours et dans la mémoire', () => {
+    it('global, une production à 0 % : le niveau le plus bas (I), jamais « 0 » — revue des calculs, point 9 (avant : « 0 »)', () => {
+        const grille = { id: 'G5', nom: '50/50', criteres: [{ id: 'c1', nom: 'A', ponderation: 50 }, { id: 'c2', nom: 'B', ponderation: 50 }] };
+        const niveaux = [{ code: '0', min: 0, max: 0, valeurCalcul: 0 }, { code: 'I', min: 0, max: 59.99, valeurCalcul: 40 }, { code: 'D', min: 60, max: 74.99, valeurCalcul: 60 },
+            { code: 'M', min: 75, max: 84.99, valeurCalcul: 75 }, { code: 'E', min: 85, max: 100, valeurCalcul: 100 }];
+        const h = monter({ grille, niveaux });
+        h.ecran.eval_c2 = elementDom(); h.ec.criteres = { c1: '0', c2: '0' };
+        h.win.calculerNote();
+        expect(h.ecran.noteProduction1.textContent).toBe('0\u00A0%');
+        expect(h.ecran.niveauProduction1.textContent).toBe('I');
+    });
+    it('algorithmique : 51 erreurs / 5000 mots = 74,5 % → D, à l\'écran, dans l\'évaluation en cours et dans la mémoire', () => {
         const h = monter({ grille: GRILLE_SIMPLE });
         simple(h, '51', '5000');
         expect(h.ecran.pct_algo_a1.textContent).toBe('74,5');
-        expect([h.ecran.niveau_algo_a1.textContent, h.ec.criteres.a1, h.ec.donneesAlgorithmiques.a1.niveau]).toEqual(['M', 'M', 'M']);
+        expect([h.ecran.niveau_algo_a1.textContent, h.ec.criteres.a1, h.ec.donneesAlgorithmiques.a1.niveau]).toEqual(['D', 'D', 'D']);
     });
-    it('analytique : 22,35 points sur 30 = 74,5 % → M', () => {
+    it('analytique : 22,35 points sur 30 = 74,5 % → D ; 22,5 points = 75 % → M', () => {
         const h = monter({ grille: GRILLE_ANALYTIQUE });
-        expect(h.win.niveauDeduitDesPoints(GRILLE_ANALYTIQUE.criteres[1], 22.35, ENTIERES)).toBe('M');
+        expect(h.win.niveauDeduitDesPoints(GRILLE_ANALYTIQUE.criteres[1], 22.35, ENTIERES)).toBe('D');
+        expect(h.win.niveauDeduitDesPoints(GRILLE_ANALYTIQUE.criteres[1], 22.5, ENTIERES)).toBe('M');
         expect(h.win.niveauDeduitDesPoints(GRILLE_ANALYTIQUE.criteres[1], 22.2, ENTIERES)).toBe('D');   // 74,0 %
     });
 });
 
 describe('#702 · « -- » n\'entre plus dans l\'évaluation, ni en base', () => {
-    it('bornes espacées, 72 % : l\'algorithmique prend le plus proche (D), comme le global — avant : « -- »', () => {
+    it('bornes espacées, 72 % : l\'algorithmique prend le niveau dont le plancher est atteint (D), comme le global — avant #702 : « -- »', () => {
         const avertir = vi.spyOn(console, 'warn').mockImplementation(() => {});
         try {
             const h = monter({ grille: GRILLE_SIMPLE, niveaux: ESPACEE });

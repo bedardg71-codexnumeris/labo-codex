@@ -94,6 +94,34 @@
         } catch (e) { return false; }
     }
 
+    /**
+     * 24 déc. 2026 (« la note livrée dans Léa EST la note retenue », Grégoire, 9 h 54) — fixe ou retire PLUSIEURS notes
+     * retenues d'un trimestre NOMMÉ, en une écriture : la liste de la fenêtre « Clore », qui porte sur un trimestre
+     * qu'on a quitté (`cle()` rendrait l'actif). Même forme d'entrée que `fixer` ; même témoin.
+     * @param {string} trimestreId
+     * @param {Object} changements - { [da]: { note: (number|null), calculee: (number|null) } } ; `note` null retire l'entrée
+     * @returns {Promise<boolean>} true si écrit
+     */
+    async function fixerPlusieurs(trimestreId, changements) {
+        const das = Object.keys(changements || {});
+        if (!trimestreId || das.length === 0) return das.length === 0;
+        const date = new Date().toISOString();
+        let ecrit = false;
+        try {
+            await modifierEtAnnoncer(String(trimestreId) + '_' + CLE, (lues) => {
+                const toutes = Object.assign({}, lues && typeof lues === 'object' && !Array.isArray(lues) ? lues : {});
+                das.forEach((da) => {
+                    const c = changements[da] || {};
+                    if (typeof c.note !== 'number' || !isFinite(c.note)) delete toutes[da];
+                    else toutes[da] = { note: c.note, calculeeAuMoment: typeof c.calculee === 'number' && isFinite(c.calculee) ? c.calculee : null, date };
+                });
+                ecrit = true;
+                return toutes;
+            }, {}, { geste: 'Fixer les notes livrées' });
+            return ecrit;
+        } catch (e) { return false; }
+    }
+
     /** Le champ du profil (`data-on-change`) : lit, refuse ce qui n'est pas une note, fixe ou retire, redessine. */
     async function fixerNoteRetenueDepuisProfil(el) {
         const da = el && el.dataset ? el.dataset.da : null;
@@ -108,5 +136,5 @@
     }
     window.fixerNoteRetenueDepuisProfil = fixerNoteRetenueDepuisProfil;
 
-    window.NoteRetenue = { CLE, lireSaisie, lire, appliquer, pour, fixer, noteCalculee };
+    window.NoteRetenue = { CLE, lireSaisie, lire, appliquer, pour, fixer, fixerPlusieurs, noteCalculee };
 })();

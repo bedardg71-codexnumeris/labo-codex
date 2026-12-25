@@ -429,6 +429,14 @@ déjà engendré et enregistré avec la copie, garde la phrase du moment.
 - **STD** (`calculerDetailsNoteFinale`) : sélectionne `nombreARetenir` artefacts (méthode
   configurée) parmi les `type === 'artefact-portfolio'`, moyenne le portfolio, agrège avec
   la terminale selon pondérations. Reprises = le dernier essai non remplacé est retenu.
+  - **Sélection SANS les deux blocs, méthode « toutes », « Notes finales » cochée : une production manquante est
+    IGNORÉE, pas comptée 0** (revue des calculs du 24 déc. 2026, point 6 ; établi par banc). La moyenne se fait sur
+    les productions remises. Exemple : 2 productions remises sur 6, sans terminale, donnent 39 ; elles donneraient 26
+    si les manquantes valaient 0. Aucune règle écrite ne couvrait ce choix. **Question posée à Grégoire le 24 déc.
+    2026, non tranchée** : ne pas changer ce calcul sans sa réponse.
+- **Complétion (C) : un formatif à pondération 0 COMPTE** parmi les travaux attendus tant qu'il n'est pas marqué
+  facultatif (revue des calculs du 24 déc. 2026, point 8 ; gardé tel quel par Grégoire, 23 déc.). La pondération dit
+  ce qu'un travail pèse dans la note, pas s'il est attendu.
 - **SPE** (fn `calculerPerformance`, `pratique-pan-specifications.js`) : compte les travaux **acceptables** par type
   (`_estTravailAcceptable` = `noteFinale >= seuilAcceptable`, défaut 60), puis trouve le
   palier le plus élevé dont **tous** les `requis` sont satisfaits (logique tout-ou-rien).

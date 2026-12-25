@@ -345,16 +345,13 @@ calcul.
   photographie, pas un pronostic ni la note finale.
 **Dans le code :** `indicesAssiduite` (par trimestre, `js/indices.js`) ; `indicesCP` (par
 trimestre, propriétaire `js/portfolio.js`, calcul délégué à la pratique).
-**Attention :** la fenêtre des trois dernières productions pour P est une règle de l'auteur
-(ADR-006). L'ancien indice E (engagement) est retiré, mais d'anciennes données et certains
-textes le citent encore.
-
-### Mobilisation (M)
-**Définition.** Une lecture combinée de A et C : l'élève est-il là et fait-il le travail ?
-**À l'écran :** « Engagement ACP » dans le profil ; colonne « M » de la liste des élèves.
+**Attention :** P est la note du cours, calculée par la pratique active sur toutes les productions
+qu'elle retient, au dixième. La fenêtre des trois dernières productions (ADR-006) ne sert plus
+qu'au dépistage. L'ancien indice E (engagement) et l'indice M (mobilisation, moyenne de A et C)
+sont retirés ; d'anciennes données et certains textes les citent encore.
 
 ### Seuils d'interprétation
-**Définition.** Les bornes qui colorent les colonnes A, C, P et M (« Fragile », « Acceptable »,
+**Définition.** Les bornes qui colorent les colonnes A, C et P (« Fragile », « Acceptable »,
 « Bon », « Excellent »). Elles ne touchent ni la note ni l'échelle.
 **Dans le code :** `seuilsInterpretation` (commune), valeurs par défaut dans
 `SEUILS_PAR_DEFAUT` (`js/interpretation-config.js`).

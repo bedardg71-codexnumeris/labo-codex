@@ -61,7 +61,7 @@ async function monter(page, { trimestre = T } = {}) {
         window.db.setSync(trimestre + '_grillesTemplates', [grille]);
         window.db.setSync(trimestre + '_echellesTemplates', [{ id: 'E1142s', nom: 'IDME', niveaux }]);
         const pct = (n) => window.formulesAlgo.calculer(c2, { ponderation: 20, erreurs: n, mots: MOTS }).pctBorne;
-        const niveau = (n) => window.niveauDuPourcentage(pct(n), niveaux, { sansNiveauZero: true });
+        const niveau = (n) => window.niveauDuPourcentage(pct(n), niveaux);
         const evals = [], fichiers = [], annotations = [];
         COPIES.forEach((c) => {
             const da = 'TEST' + c.id;
@@ -190,7 +190,7 @@ test('#1142 stock · un calcul composé qui lit le compte brut redonne à la ré
         const aLEvaluation = window.formulesAlgo.calculer(c2, { ponderation: 20, erreurs: 2, compte: 1, mots: MOTS });
         const evals = window.db.getSync(T + '_evaluationsSauvegardees', []).filter(e => e.id === 'EV_DEC1');
         evals[0].noteFinale = 0.8 * 80 + 0.2 * aLEvaluation.pctBorne;
-        evals[0].criteres[1].niveauSelectionne = window.niveauDuPourcentage(aLEvaluation.pctBorne, window.db.getSync(T + '_echellesTemplates')[0].niveaux, { sansNiveauZero: true });
+        evals[0].criteres[1].niveauSelectionne = window.niveauDuPourcentage(aLEvaluation.pctBorne, window.db.getSync(T + '_echellesTemplates')[0].niveaux);
         window.db.setSync(T + '_evaluationsSauvegardees', evals);
         window.Codex.estAJour = () => true;
         const rapport = await window.ComptesErreurs.verifier({ reparer: true });

@@ -171,7 +171,7 @@ describe('un seul temps, ouvert, à la place de l\'ancien neuvième parcours', (
         expect(existsSync(path.join(RACINE, 'js/parcours-notation-alternative.js'))).toBe(false);
         const html = lire('index.html');
         expect(html).not.toContain('parcours-notation-alternative');
-        expect(html).toMatch(/<script src="js\/parcours-cibles\.js\?v=[^"]+"><\/script>/);
+        expect(html).toMatch(/<script src="js\/parcours-cibles\.js\?v=[^"]+" type="text\/luciole"><\/script>/);
         expect(lire('js/preferences.js')).not.toMatch(/^\s*parcoursNotationAlternative:/m);
     });
 

@@ -627,7 +627,11 @@ function calculerTousLesIndices(da, _cacheIndicesA, _cacheIndicesCP) {
     // « Mobilisation (M) » du profil, retiré avec lui. A et C se lisent séparément.
 
     return {
-        A: (A === null) ? null : Math.round(A * 100),
+        // L'assiduité s'arrondit comme la complétion (décision de Grégoire, 23 déc. 2026, revue des calculs, point 2) :
+        // une fraction exactement en ,5 monte. 23 périodes sur 40 valent 57,5 %, que la virgule flottante rend
+        // 57,49999999999999 : `Math.round` seul donnait 57, là où la complétion donne 58. Même expression
+        // qu'`arrondirIndiceSurCent` (portfolio.js), recopiée parce que les deux fichiers se chargent séparément.
+        A: (A === null) ? null : Math.round(Math.round(A * 100 * 1e6) / 1e6),
         C: completionConstructible ? Math.round(C * 100) : null,
         P: arrondirNoteAuDixieme(P * 100),   // #1076 (8 déc. 2026) : la note au dixième
         pratique: pratique,

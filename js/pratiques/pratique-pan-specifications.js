@@ -382,6 +382,7 @@ class PratiquePanSpecifications {
                     // Lot N4 (#713) : sans palier, la cause — la même que lisent les autres écrans.
                     : (this.expliquerNoteNonConstructible(da) || 'aucun palier atteint'),
                 noteFinale: noteFinale,
+                palier: palierAtteint ? labelPalier(palierAtteint) : null,   // #333 (23 déc. 2026) : lu par le bilan d'une page
                 plafonnement: null               // les spécifications ne plafonnent pas
             }
         };
@@ -788,6 +789,7 @@ class PratiquePanSpecifications {
         const regle = this._sortCopieNonRecevable();
         return evaluations.filter(e =>
             e.etudiantDA === da && window.evaluationCompteEnSpecifications(e) && !window.copieNonRecevableEcartee(e, regle)
+            && !window.copieNonRemiseHorsDuCalcul(e, null)   // #738 (22 déc. 2026) : évaluée puis « Non reçu », aucune copie
         );
     }
 
