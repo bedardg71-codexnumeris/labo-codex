@@ -1,6 +1,6 @@
 # Ce que Luciole fait des noms de tes élèves, et ce que la loi demande
 
-**Ébauche du 24 décembre 2026, à valider par Grégoire avant toute publication.** Ce texte s'adresse à l'enseignant·e qui utilise Luciole. Il est destiné à l'Aide de Luciole, avec un lien depuis la fenêtre de clôture. Il décrit la version qui contient « Clore définitivement » : rien de ce qu'il affirme n'est vrai des versions d'avant.
+**Texte du 24 décembre 2026, VALIDÉ par Grégoire le 25 décembre 2026 (voir la note au bas).** Ce texte s'adresse à l'enseignant·e qui utilise Luciole. Il est destiné à l'Aide de Luciole, avec un lien depuis la fenêtre de clôture. Il décrit la version qui contient « Clore définitivement » : rien de ce qu'il affirme n'est vrai des versions d'avant.
 
 Ce texte n'est pas un avis juridique. Il dit ce que l'application fait, et à quel article cela répond. Les articles cités sont ceux de la Loi sur l'accès aux documents des organismes publics et sur la protection des renseignements personnels (chapitre A-2.1), à jour au 15 octobre 2026, celle qui s'applique à un cégep.
 
@@ -62,6 +62,10 @@ Luciole n'a accès qu'à ce qui est dans ton navigateur. Elle ne peut pas efface
 
 Ces fichiers portent encore les noms. Après « Clore définitivement », mets ton codex à jour, puis supprime toi-même les anciens.
 
+## Les noms que Luciole ne connaît pas
+
+Luciole ne connaît que ton nom et ceux des élèves du trimestre. Dans les commentaires de l'appréciation et dans « Ce que tu retiens du groupe », elle te propose à la relecture les suites de mots qui ressemblent à un nom. Ailleurs, le nom d'une autre personne reste dans le fichier : relis tes textes avant de l'enregistrer.
+
 ## Deux exceptions, voulues
 
 - **Le suivi d'un élève d'un trimestre à l'autre.** Si tu as inscrit un élève à ce suivi, son dossier survit à la clôture définitive, sous son nom, le temps d'obtenir ses résultats dans les cours que tu as nommés. *(À venir : la borne de ce suivi et son anonymisation à la fin ne sont pas encore codées. Aujourd'hui, le suivi garde le dossier tant que tu ne le retires pas.)*
@@ -73,4 +77,4 @@ Il ne dit pas que « Luciole respecte la Loi 25 ». Une application ne respecte 
 
 ---
 
-**Validation.** Le tableau « conservé / détruit » (huit lignes, dont la note livrée dans Léa et les quatre ajouts de la ligne « Ton matériel et tes réglages ») : VALIDÉ par Grégoire le 25 déc. 2026, 11 h 20 (« C'est bon »). Les deux lignes de la 1.303 (l'appréciation de l'enseignement, « Ce que tu retiens du groupe ») : VALIDÉES le 25 déc. 2026, 11 h 40. Reste à valider : le reste du texte. Limite mesurée le 25 déc., à dire dans le texte ou à durcir : le nom d'une personne qui n'est ni l'enseignant·e ni un élève du trimestre part tel quel, sans être proposé à la relecture.
+**Validation.** Le tableau « conservé / détruit » (huit lignes, dont la note livrée dans Léa et les quatre ajouts de la ligne « Ton matériel et tes réglages ») : VALIDÉ par Grégoire le 25 déc. 2026, 11 h 20 (« C'est bon »). Les deux lignes de la 1.303 (l'appréciation de l'enseignement, « Ce que tu retiens du groupe ») : VALIDÉES le 25 déc. 2026, 11 h 40. Le reste du texte (points 1 à 16 du lot présenté dans le fil, dont la section « Les noms que Luciole ne connaît pas » et la section « Ce que ce texte ne dit pas » telle quelle) : VALIDÉ le 25 déc. 2026, 12 h 56 (« Validé »). La proposition à la relecture des noms de tiers est codée dans la PR 296 (1.303).
