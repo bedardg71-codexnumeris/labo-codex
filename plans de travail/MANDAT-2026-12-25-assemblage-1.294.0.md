@@ -38,6 +38,8 @@ Toutes requises : verdict vert ; audit de l'intégrité des données (FAIT le 25
 - `notes-demo-inchangees-1.286-lot-b` : référence relevée de nouveau ; deux écarts seuls, un champ ajouté (`avecArtefacts`) et le niveau de la production à 74,7 %. Aucune note.
 - `release.mjs` tourne sur les balises inertes (295, toutes en forme après la release).
 - Mise à jour réelle, Chromium et WebKit de Linux : la 1.292.0 de `main` ouverte avec la démo, la 1.294.0 publiée par-dessus, reçue par « Recharger », données identiques, puis rouverte serveur arrêté.
+- Balayage WebKit de Linux sur GitHub (passage 51798396460, sur `539e49d43`) : 2 499 essais, 49 rouges. Cinq n'étaient pas dans le balayage de la 1.292 ; tous rejoués. `parcours-je-regarde-2026-11-16:448`, `planif-modele-ia-963:85` et `tampons-observation-lot-1-regler:242` rougissent aussi sur `main` ; `photographier-une-copie:235`, vert deux fois sur la branche, est instable sur `main`.
+- Le cinquième, `cloture-trimestre-1293:97` (« garder le fichier, effacer, clore »), n'a pas d'équivalent sur `main`. Cause mesurée : la lecture d'un groupe attend au moins deux images de l'écran (`_yield`, js/reserve.js) ; sous WebKit de Linux, une image prend environ 1 s à 820 × 1180 (60 ms sous Chromium), donc la liste des notes vient en 4 à 4,5 s, tout près du délai de 5 s. La base, elle, répond en quelques millisecondes. Avec des délais de 60 s, l'essai est vert deux fois sur deux. **Sur le Mac il doit être VERT du premier coup** : un rouge y serait un vrai défaut, arrêt et rapport.
 
 ## Ce que ce verdict ne couvre pas
 
