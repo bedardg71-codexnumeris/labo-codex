@@ -14,7 +14,7 @@
 // Les textes du 8 nov. (et leurs corrections du 9 nov.) sont remplacés.
 // Break-test (19 nov.) : voir le rapport du lot (plans de travail/RAPPORT-2026-11-19-nous-faisons-recevoir.md).
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { suiteEcrite, sectionDeLaConsigne } from './_helpers/fin-des-parcours-2026-11-20.js';
 import { readFileSync } from 'node:fs';
 import { retoucherLotC } from './_helpers/textes-2026-12-15-deux-barres.js';
@@ -140,20 +140,29 @@ describe('« Recevoir les productions, rendre tes rétroactions », « Nous fais
     ];
     it.each(CAS)('voie %s, bulle %i (n° %i) : la confirmation, le lieu, chaque forme ligne par ligne', (voie, i, n, formes) => {
         const b = bulle(n, voie);
-        // E3 (20 nov. 2026, essai de Grégoire sur l'iPad ; consigne du 20 nov.) : là où la bulle parle du « Stylo », dans les
-        // deux temps, une explication de plus. Elle suit la ligne du « Stylo » du relais du 19 nov.
-        const STYLO = "L'outil « Stylo » sera raffiné dans une mise à jour ultérieure.";
-        const k = b.formes[0].findIndex((l) => l.texte.startsWith('Garde le « Stylo »'));
-        if (k !== -1 && !b.formes[0].some((l) => l.texte === STYLO)) {
-            expect(sectionDeLaConsigne('E3.')).toContain('dans les deux temps : ajoute l\'explication « ' + STYLO + ' »');
-            b.formes[0].splice(k + 1, 0, Object.assign({}, b.formes[0][k], { texte: STYLO }));
-        }
+        // E3 (20 nov. 2026) ajoutait, après la ligne du « Stylo », « L'outil « Stylo » sera raffiné dans une mise à jour
+        // ultérieure. ». RETIRÉE par Grégoire le 23 déc. 2026, 9 h 01 (1.291) : la bulle suit de nouveau le relais du 19 nov.,
+        // et la phrase n'est plus nulle part dans le parcours.
+        expect(lire('js/parcours-recevoir.js')).not.toContain('sera raffiné');
         // LA SUITE DU 22 NOV. 2026 (15 h ; CONSIGNE-2026-11-22-parcours-6-7-8-suite.md, 4) : la première bulle dit, après la phrase
         // des données (« Cette fois, ce sont les productions de ton groupe… »), une phrase de plus, relue dans cette consigne.
+        // LA 1.291 (24 déc. 2026 ; mots M1, M2 et M3 validés par Grégoire le 23 déc., 21 h 50) : cette phrase renvoie au
+        // parcours 9 ; le ZIP se dépose tel quel (1.282) ; la photo a sa phrase, et « Rien à importer » garde l'exposé, la
+        // performance et l'entrevue. Chaque retouche doit trouver sa ligne dans le relais, une fois.
         if (n === 1 && voie === 'fichiers') {
             const P4 = citations(ligneDeLaSuite('4.'))[1];
+            expect(P4).toContain('la rétroaction par cible viendra dans une prochaine version.');
+            const P3 = P4.replace('la rétroaction par cible viendra dans une prochaine version.', 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».');
             expect(b.formes[0][0].texte).toMatch(/^Cette fois, ce sont les productions de ton groupe/);
-            b.formes[0].splice(1, 0, { genre: 'E', texte: P4, jamaisGrise: false });
+            b.formes[0].splice(1, 0, { genre: 'E', texte: P3, jamaisGrise: false });
+            const zip = b.formes[0].findIndex((l) => l.texte === "S'ils arrivent dans un fichier ZIP, décompresse-le (la zone ne prend que des PDF et des images)");
+            expect(zip, 'la ligne du ZIP du relais').toBeGreaterThan(-1);
+            b.formes[0][zip] = Object.assign({}, b.formes[0][zip], { texte: "S'ils arrivent dans un fichier ZIP, dépose-le tel quel : l'application l'ouvre et nomme les fichiers qu'elle écarte" });
+            const papier = b.formes[0].findIndex((l) => l.texte === "Ta production est sur papier, ou c'est un exposé, une performance, une entrevue ? « Rien à importer » te mène directement à l'évaluation.");
+            expect(papier, 'la ligne « sur papier » du relais').toBeGreaterThan(-1);
+            b.formes[0].splice(papier, 1,
+                Object.assign({}, b.formes[0][papier], { texte: 'Leur travail est sur papier ? « Photographier une production », sous la zone, te permet de le prendre en photo, une page à la fois.' }),
+                Object.assign({}, b.formes[0][papier], { texte: "Ta production est un exposé, une performance, une entrevue ? « Rien à importer » te mène directement à l'évaluation." }));
         }
         const etapeDe = (ouvert) => charger(null, ouvert).api.voies()[voie][i];
         const etape = etapeDe([]);
@@ -283,7 +292,12 @@ describe('« Recevoir les productions, rendre tes rétroactions » : la garde de
 
     // #1299 (10 déc. 2026) : l'évaluation est complète dès l'entrée (aucun état non rempli vu) ; la garde attend donc
     // douze passages, et non plus trois (sentinelle-1299-garde-etape-6-recevoir.test.js). Le compte repart de zéro.
-    const douze = (etape6) => Array.from({ length: 12 }, () => etape6.atteint());
+    // 24 déc. 2026 : la garde compte des passages espacés (PASSAGE_MS) ; l'horloge avance donc du pas de la sonde.
+    const douze = (etape6) => {
+        let t = performance.now();
+        const horloge = vi.spyOn(performance, 'now').mockImplementation(() => (t += 120));
+        try { return Array.from({ length: 12 }, () => etape6.atteint()); } finally { horloge.mockRestore(); }
+    };
     const ATTENDU = [...Array(11).fill(false), true];
     it.each(['fichiers', 'sans-fichier'])('voie %s : douze sondes à la première entrée, douze de nouveau à la suivante', async (voieChoisie) => {
         const etape6 = sonde(voieChoisie);

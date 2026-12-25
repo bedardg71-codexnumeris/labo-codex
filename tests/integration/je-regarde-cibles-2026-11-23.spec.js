@@ -338,7 +338,10 @@ for (const [L, H] of TAILLES) {
         b = await lire(page);
         expect(b.titre).toBe('Ton groupe, cible par cible');
         expect(b.confirme).toBe(sansInsecable(await page.evaluate(() => ParcoursCibles.textes[11].confirme)));
-        expect(b.lignes).toEqual([['n', sansInsecable(fin.explication)], ['c', 'Touche « Voir le parcours 6 », ou « Terminer »']]);
+        // 1.291 (M11) : une seconde explication nomme « Relevés du groupe », le PDF par étudiant·e de la 1.285.
+        expect(b.lignes).toEqual([['n', sansInsecable(fin.explication)],
+            ['n', 'Pour dire à chacun·e où il ou elle en est, « Relevés du groupe » prépare un PDF par étudiant·e, sans note ni pourcentage.'],
+            ['c', 'Touche « Voir le parcours 6 », ou « Terminer »']]);
         expect(b.atteint).toBe(sansInsecable(fin.atteint));
         expect(b.suite).toBe('Suite suggérée : le parcours 6, « Mettre tes données à l\'abri ».');
         expect(b.dansLEcran).toBe(true);

@@ -38,8 +38,20 @@ const vuDeLaConsigne = (c, premiere) => ({
     lignes: c.lignes, puis: c.puis ? c.puis.lignes : null
 });
 
+/**
+ * LA 1.291 (24 déc. 2026 ; mot M5 validé par Grégoire le 23 déc., 21 h 50 ; rapport du lot dans plans de travail/) :
+ * à la bulle 1 des deux temps, « … les commentaires par cible viendront dans une prochaine version » renvoie au
+ * parcours 9. La retouche doit trouver sa ligne, une fois par temps.
+ */
+const PARCOURS_9 = { avant: 'les commentaires par cible viendront dans une prochaine version.', apres: 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».' };
+function avecLa1291(bulles) {
+    const r = appliquerRetouches(bulles, [PARCOURS_9]);
+    expect(r.faites, 'la retouche de la 1.291 a trouvé sa ligne').toEqual([1]);
+    return r.bulles;
+}
+
 describe('§ 4.2 · « Nous faisons », bulle par bulle', () => {
-    const consigne = bullesDu('4.2');
+    const consigne = avecLa1291(bullesDu('4.2'));
     const bulles = consigne.filter((b) => b.rang);
     const variante = consigne.find((b) => b.variante);
 
@@ -100,7 +112,7 @@ function bullesDuModele() {
     const R = retouchesDeLaRelease();
     const r = appliquerRetouches(out, [R.b, R.c]);
     expect(r.faites, 'les retouches 1b et 1c de la release ont trouvé leur ligne').toEqual([1, 1]);
-    return r.bulles;
+    return avecLa1291(r.bulles);
 }
 
 describe('§ 4.1 · « Je regarde », bulle par bulle', () => {

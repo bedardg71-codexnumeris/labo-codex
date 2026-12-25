@@ -127,7 +127,6 @@ describe('Le modèle de « Recevoir » : le matériel de la consigne', () => {
         const E = versProduction(['E1.', 'E2.', 'E3.', 'E4.'].map(sectionDeLaConsigne).join('\n')).replace(/\u00a0/g, ' ');
         const DU_20_NOV = {
             'TEXTES.etape6.devient.lignes[1]': 'Fais défiler la fenêtre pour parcourir tous les tampons et leur classement',
-            'TEXTES.etape7.lignes[3]': "L'outil « Stylo » sera raffiné dans une mise à jour ultérieure",
             'TEXTES.etape9.lignes[4]': 'Fais défiler chaque vue pour lire tout son contenu',
             'TEXTES.etape10.lignes[0]': 'Ici, une seule rétroaction part, celle de Loutre Enjouée, pour que tu voies le résultat tout de suite',
             'TEXTES.etape10.lignes[1]': 'Elle reçoit un PDF : sa production annotée, suivie de sa synthèse',
@@ -140,8 +139,14 @@ describe('Le modèle de « Recevoir » : le matériel de la consigne', () => {
         };
         // LA SUITE DU 22 NOV. 2026 (15 h ; plans de travail/CONSIGNE-2026-11-22-parcours-6-7-8-suite.md, 4) : une phrase à la
         // première bulle, relue dans cette consigne.
-        const DE_LA_SUITE = { 'TEXTES.etape1.phraseStandards': citations(ligneDeLaSuite('4.'))[1] };
-        expect(DE_LA_SUITE['TEXTES.etape1.phraseStandards']).toMatch(/^Ce parcours suit des productions évaluées\. /);
+        // LA 1.291 (24 déc. 2026 ; mot M3 validé par Grégoire le 23 déc., 21 h 50) : cette phrase renvoie au parcours 9, le
+        // relevé par cible existant depuis la 1.285. Et E3, « L'outil « Stylo » sera raffiné… », est RETIRÉE (Grégoire,
+        // 23 déc., 9 h 01) : elle n'est plus dans TEXTES, ni nulle part dans le modèle.
+        const DE_LA_SUITE_22_NOV = citations(ligneDeLaSuite('4.'))[1];
+        expect(DE_LA_SUITE_22_NOV).toMatch(/^Ce parcours suit des productions évaluées\. /);
+        expect(DE_LA_SUITE_22_NOV).toContain('la rétroaction par cible viendra dans une prochaine version.');
+        const DE_LA_SUITE = { 'TEXTES.etape1.phraseStandards': DE_LA_SUITE_22_NOV.replace('la rétroaction par cible viendra dans une prochaine version.', 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».') };
+        expect(src).not.toContain('sera raffiné');
         const vus = new Set();
         for (const [ou, texte] of textes) {
             if (DE_LA_SUITE[ou]) { vus.add(ou); expect(texte, ou).toBe(DE_LA_SUITE[ou]); continue; }

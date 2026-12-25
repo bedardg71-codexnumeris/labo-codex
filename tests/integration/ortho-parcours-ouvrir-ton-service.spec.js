@@ -296,7 +296,10 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             await vue(page).getByRole('button', { name: 'Ajouter l\'intervention' }).click();
 
             // 7. Une séance, rattachée à l'intervention.
-            await bulleN(page, 7, 'Une séance', { ...o, contour: true, confirme: 'C\'est fait : l\'intervention est ajoutée.' });
+            m = await bulleN(page, 7, 'Une séance', { ...o, contour: true, confirme: 'C\'est fait : l\'intervention est ajoutée.' });
+            // 1.291, lot B (M18) : une séance se corrige ou se retire (1.290) ; en services adaptés, la bulle dit « élève ».
+            expect(m.texte).toContain('Une séance est un moment de travail avec l\'élève.');
+            expect(m.texte).toContain('Une erreur ? Tu pourras corriger la séance ou la retirer : retirée, elle reste au dossier, barrée. Tu peux la reprendre.');
             await vue(page).getByRole('button', { name: 'Inscrire une séance' }).click();
             m = await tientEtNeCouvrePas(page, true);
             expect(m.texte).toContain('Écris ce qui s\'est fait, par exemple « Appliquer des stratégies de relecture ciblée sur un paragraphe »');
@@ -327,6 +330,9 @@ for (const cas of [{ nom: '1180 × 820 (iPad couché)', width: 1180, height: 820
             // 10. La fin : l'objectif atteint, « Terminer » seul, aucune suite.
             m = await bulleN(page, 10, 'Ton dossier, relu', { ...o, confirme: 'C\'est fait : la trace est ouverte.' });
             expect(m.texte).toContain(`Objectif atteint : tu es en mesure ${OBJECTIF}.`);
+            // 1.291, lot B (M16, validé par Grégoire le 23 déc. 2026) : où trouver la suite, en services adaptés.
+            expect(m.texte).toContain('Pour la suite : le bilan se prépare depuis le dossier et tes codes d\'observation se règlent sous « Réglages du service », à « Codes ».');
+            expect(m.texte).not.toMatch(/Rencontres ponctuelles|étudiant·e/);
             expect(m.texte).toContain('Pour revoir une étape, clique sur « 10 sur 10 ».');
             expect(m.texte).not.toMatch(/choisis la suite|Suite suggérée|Voir le parcours/);
             expect(m.boutons).toEqual(['Terminer']);

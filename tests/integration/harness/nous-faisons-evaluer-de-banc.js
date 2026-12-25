@@ -115,7 +115,11 @@ export async function bulle1(page, { voie, cap }) {
     }, 'bulle 1, la page');
     const vu = await lire(page);
     expect(vu.ordre.slice(0, 3), 'bulle 1 : le parcours, la poignée, puis le titre').toEqual(['parcours-bulle-identite', 'parcours-bulle-aide', 'parcours-bulle-tete']);
-    expect(vu.notes.length, 'bulle 1 : cinq explications').toBe(5);
+    // 1.291 (M19) : une sixième explication, la dernière, dit où trouver le guide à remettre à une IA. Elle n'est là
+    // que parce que la zone « Préparer ta pratique avec une IA » est à l'écran : le banc le vérifie avec elle.
+    await expect(page.locator('#accueilSkillPratique')).toBeVisible();
+    expect(vu.notes.length, 'bulle 1 : six explications, dont celle des guides pour une IA').toBe(6);
+    expect(vu.notes[5], 'bulle 1 : la phrase des guides, la dernière').toBe("Tu veux d'abord y réfléchir avec une IA ? « Préparer ta pratique avec une IA », dans cette page, te donne un guide à lui remettre. L'application n'envoie rien. Tu trouveras les guides de l'échelle, de la grille et de la cartouche dans leurs propres pages.");
     await contourSur(page, '#conception-pratiques-notation [data-action="creerNouvellePratique"]');
     await capture(page, DOSSIER, `nf3-01-${cap}`);
     await page.click('#conception-pratiques-notation [data-action="creerNouvellePratique"]');
@@ -360,7 +364,7 @@ export async function bulle5Composer(page, { cap }) {
     const G = ['Donne un nom à ta grille', 'Nomme ton premier critère, décris-le en une phrase et donne sa pondération',
         'Touche « + Ajouter un critère » pour chacun des suivants (la pondération totale doit atteindre 100 %)'];
     await bulleDit(page, { confirme: '', lieu: '', gestes: G, faites: [], consignes: ['Touche « Créer la grille »'] }, 'bulle 5, la fiche d’une grille');
-    expect((await lire(page)).notes.length, 'bulle 5, la fiche : quatre explications').toBe(4);
+    expect((await lire(page)).notes.length, 'bulle 5, la fiche : trois explications (1.291 : celle de « Complexité SOLO », caché depuis la 1.288, est retirée)').toBe(3);
     await contourSur(page, '#btnCreerGrille');
     await capture(page, DOSSIER, `nf3-05-fiche-${cap}`);
     const critere = (k, champ) => champ === 'ponderation'
@@ -623,4 +627,12 @@ export async function leTroisiemeParcoursFait(page, { cap = 'p3', largeur = 1180
     await expect(bulle(page)).toHaveCount(0);
     await expect(page.locator('#panneau-assistance')).toHaveCount(0);
     expect(await page.evaluate(() => Assistance.etatDe('evaluer').etat)).toBe('fait');
+}
+
+/** L'évaluation ouverte est celle de cet·te étudiant·e et aucun de ses critères n'a encore de niveau (voie sans fichier). */
+export async function attendreEvaluationNeuve(page, da) {
+    await expect.poll(() => page.evaluate(() => [
+        document.getElementById('selectEtudiantEval').value,
+        [...document.querySelectorAll('#listeCriteresGrille1 select[id^="eval_"]')].every((x) => x.value === '')
+    ]), { timeout: 15000 }).toEqual([da, true]);
 }

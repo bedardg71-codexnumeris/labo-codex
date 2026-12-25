@@ -21,6 +21,20 @@
 
     var CHANGELOG = [
         {
+            // 1.291 (24 déc. 2026 : demande n° 260, reportée sur la 1.290.0 à l'assemblage du 24 déc., Toronto)
+            // Titre et lignes proposés par le fil « Assembler la version 1.291.0 », validés par Grégoire le 24 déc. 2026 à 15 h 05 (Toronto).
+            version: '1.291',
+            couleur: 'bleu',
+            titre: 'Des parcours assistés à jour',
+            items: [
+                'Parcours assistés&nbsp;: les bulles suivent les écrans d’aujourd’hui. «&nbsp;Recevoir les productions&nbsp;» dit de déposer le ZIP de Léa tel quel et montre où photographier un travail sur papier.',
+                '«&nbsp;Par standards&nbsp;»&nbsp;: les parcours qui suivent des productions évaluées te renvoient au parcours 9, «&nbsp;Suivre ton groupe par cibles&nbsp;». Celui-ci présente aussi le choix de la règle du niveau retenu et les relevés à remettre aux étudiant·es.',
+                'Services d’aide&nbsp;: «&nbsp;Ouvrir ton service&nbsp;» emploie les mots de ton service, rappelle qu’une séance se corrige ou se retire et dit où trouver la suite.',
+                'Aide&nbsp;: une nouvelle carte, «&nbsp;Préparer ton matériel avec une IA&nbsp;», explique comment remettre un guide à l’IA de ton choix, où importer le résultat et ce qu’il ne faut pas y écrire.',
+                'Correction&nbsp;: pendant un parcours, ce que la bulle décrit reste à l’écran avec le bouton à toucher, quand l’espace le permet.'
+            ]
+        },
+        {
             // 1.290 (24 déc. 2026 : demandes n° 229, 235, 236 et 237, réunies à l'assemblage du 24 déc., Toronto)
             // Titre et lignes proposés par le fil « Assembler la version 1.290.0 », validés par Grégoire le 24 déc. 2026 à 7 h 40 (Toronto).
             version: '1.290',

@@ -52,7 +52,7 @@
             lieuSuite: ": c'est là que tu composes tes grilles.",
             lignes: [
                 ['n', "Cette fois, c'est ton propre matériel : ta grille et les productions de ton groupe."],
-                ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », les commentaires par cible viendront dans une prochaine version."],
+                ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
                 ['n', "Tu comptes déjà certaines choses quand tu corriges : des erreurs de français, ou des unités oubliées dans des calculs. Un critère algorithmique garde ce compte, en tire sa note et écrit le commentaire qui convient."],
                 ['n', "Il prend place dans une grille, seul ou à côté de tes autres critères."],
                 ['n', "Prends la grille d'une production que tu n'as pas encore évaluée. Les évaluations déjà enregistrées garderaient leur note sans ce critère : tes étudiant·es ne seraient pas tou·tes évalué·es sur les mêmes critères."],
@@ -1038,7 +1038,7 @@
                 lieuSuite: ": c'est là que tu composes tes grilles.",
                 lignes: [
                     ['n', "Dans la démo, tu reprends la grille de ton deuxième groupe, avec le matériel de l'exemple. Rien ne touche à tes données."],
-                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », les commentaires par cible viendront dans une prochaine version."],
+                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
                     ['n', "Tu comptes déjà certaines choses quand tu corriges : des erreurs de français, ou des unités oubliées dans des calculs. Ici, l'application garde ce compte et en tire la note d'un critère."],
                     ['n', "Ce critère est dit algorithmique : sa note se calcule à partir de ce que tu comptes, selon une règle que tu fixes une seule fois. Les autres critères, eux, reçoivent le niveau que tu choisis."],
                     ['n', "Il écrit aussi le commentaire qui convient à chaque compte. C'est ce que veut dire « automatiser tes commentaires »."],

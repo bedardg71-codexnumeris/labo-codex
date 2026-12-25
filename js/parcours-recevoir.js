@@ -224,14 +224,24 @@
      * Vrai quand `condition` l'est trois passages de suite de la sonde (environ 360 ms), après un état non rempli (#1299, ci-dessous). Au passage en mode Évaluer,
      * l'écran et l'évaluation gardent un instant les niveaux de la copie précédente (mesuré sous Chromium : l'étape 6
      * avançait sans aucun niveau choisi) ; ils tiennent parfois plus de trois passages (#1299).
+     * `condition` rend `null` tant que l'écran de l'évaluation n'est pas là : ce n'est pas « un état non rempli », et tout
+     * repart de zéro. Mesuré le 24 déc. 2026 (WebKit, voie sans fichier) : la Liste comptait pour un état non rempli, et
+     * les niveaux de l'évaluation précédente, à l'écran environ 200 ms, faisaient les étapes 1 et 2.
+     * La sonde passe aussi à chaque défilement : un passage à moins de PASSAGE_MS du précédent ne compte pas.
      */
-    function tenu(condition) {
+    function tenu(condition, horloge) {
+        var maintenant = horloge || function () { return performance.now(); };   // une durée : l'heure de l'appareil peut changer
         var suite = 0;
         var vuFaux = false;
+        var dernier = 0;
         var garde = function () {
             var ok = condition();
-            if (!ok) vuFaux = true;
-            suite = ok ? suite + 1 : 0;
+            if (ok === null) { suite = 0; vuFaux = false; return false; }
+            if (!ok) { vuFaux = true; suite = 0; return false; }
+            var t = maintenant();
+            if (suite > 0 && t - dernier < PASSAGE_MS) return false;
+            dernier = t;
+            suite++;
             // #1299 : les niveaux de la copie précédente tiennent parfois plus de trois passages (mesuré sous Chromium :
             // « S, S, S, S » environ 800 ms, puis les menus se vident). Trois passages suffisent donc seulement après
             // un état non rempli vu depuis l'entrée dans l'étape (les niveaux sont choisis ici) ; sinon, l'évaluation
@@ -244,6 +254,7 @@
         return garde;
     }
     var PASSAGES_SANS_VIDE = 12;
+    var PASSAGE_MS = 60;   // la moitié du pas de la sonde (SONDE_MS, parcours-moteur.js)
 
     function critereAAttribuer() {
         return champsDesCriteres().find(function (c) { return vis(c) && String(c.value || '').trim() === ''; }) || null;
@@ -470,10 +481,12 @@
             return [
                 note("Cette fois, ce sont les productions de ton groupe : chacune se rangera sous le nom de son étudiant·e, dans ton application."),
                 // Validée par Grégoire le 22 nov. 2026, 15 h 11 à 15 h 15 (CONSIGNE-2026-11-22-parcours-6-7-8-suite.md, 4).
-                note("Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », la rétroaction par cible viendra dans une prochaine version."),
+                note("Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."),
                 sansTemoin("Télécharge dans un dossier les fichiers que tes étudiant·es t'ont remis en ligne, sans les renommer (leur nom porte le DA de l'étudiant·e : l'application s'en sert pour trouver à qui est chaque production)"),
-                sansTemoin("S'ils arrivent dans un fichier ZIP, décompresse-le (la zone ne prend que des PDF et des images)"),
-                note("Ta production est sur papier, ou c'est un exposé, une performance, une entrevue ? « Rien à importer » te mène directement à l'évaluation."),
+                sansTemoin("S'ils arrivent dans un fichier ZIP, dépose-le tel quel : l'application l'ouvre et nomme les fichiers qu'elle écarte"),
+                // 1.291 (M2, validé par Grégoire le 23 déc. 2026) : la photo a sa phrase ; « Rien à importer » garde l'exposé, la performance, l'entrevue.
+                note("Leur travail est sur papier ? « Photographier une production », sous la zone, te permet de le prendre en photo, une page à la fois."),
+                note("Ta production est un exposé, une performance, une entrevue ? « Rien à importer » te mène directement à l'évaluation."),
                 consigne("Dépose les fichiers dans la zone, ou touche « Rien à importer »")
             ];
         },
@@ -623,8 +636,6 @@
                 note("Tu annotes déjà les productions ; ici, ton étudiant·e retrouvera tes marques dans le PDF que tu lui rendras."),
                 note("Pour un commentaire, prends l'outil « Texte » : tu tapes un paragraphe lisible, qui reste d'un seul tenant."),
                 note("Garde le « Stylo » pour encercler, souligner ou tracer une flèche : chaque trait y devient un élément à part."),
-                // Grégoire, 20 nov. 2026 (essai sur l'iPad), dans les deux temps.
-                note("L'outil « Stylo » sera raffiné dans une mise à jour ultérieure."),
                 note("Un tampon montre l'endroit sur la production ; dans la rétroaction, sa phrase dit ce que tu as observé, et combien de fois."),
                 { texte: "Annote la production", fait: marquePosee },
                 { texte: "Pose tes tampons là où tu observes quelque chose", fait: tamponPose },
@@ -647,7 +658,7 @@
     }
 
     var critereTenu = tenu(chaqueCritereAttribue);
-    var critereTenuSansFichier = tenu(function () { return ecranEvaluationVisible() && chaqueCritereAttribue(); });
+    var critereTenuSansFichier = tenu(function () { return ecranEvaluationVisible() ? chaqueCritereAttribue() : null; });
 
     // Les deux voies disent la même chose de la grille, de l'échelle et de la cartouche ; avec une production
     // ouverte, elles sont dans le menu « Paramètres » de la deuxième barre (1.276, lot C : la palette « Paramètres »

@@ -746,8 +746,19 @@
         await attendre(function () { return sousSectionVisible('conception-pratiques-notation'); }, 2000);
     }
 
+    /* 1.291, lot C (M19, validé par Grégoire le 23 déc. 2026) : la zone « Préparer ta pratique avec une IA » de la page
+       (js/skills/skills-ia.js, `#accueilSkillPratique`). La phrase ne se dit que si la zone est à l'écran : décochée dans
+       « Skills IA », elle est `hidden`, et la bulle ne nomme pas ce qu'on ne voit pas. */
+    var PHRASE_SKILLS = "Tu veux d'abord y réfléchir avec une IA ? « Préparer ta pratique avec une IA », dans cette page, te donne un guide à lui remettre. L'application n'envoie rien. Tu trouveras les guides de l'échelle, de la grille et de la cartouche dans leurs propres pages.";
+    function zoneSkillPratiqueALEcran() {
+        if (typeof document === 'undefined') return false;
+        var z = document.getElementById('accueilSkillPratique');
+        return !!(z && !z.hidden && z.offsetParent !== null);
+    }
+
     // Les mots des bulles à deux voies ou à plusieurs formes, lus aussi par la sentinelle.
     var NOUS = {
+        phraseSkills: PHRASE_SKILLS,
         objectif: 'À la fin de ce parcours, tu seras en mesure ' + EN_MESURE_NOUS + '.',
         objectifAtteint: 'Objectif atteint : tu es en mesure ' + EN_MESURE_NOUS + '.',
         bulle1: {
@@ -757,9 +768,10 @@
                     note("Tu additionnes des points d'un travail à l'autre, selon leur pondération ? C'est une pratique de notation, la plus répandue : la notation cumulative, qu'on appelle aussi sommative."),
                     note("Ici, « sommative » ne parle pas du moment de l'évaluation (en fin d'apprentissage, par opposition à formative) mais de la façon dont la note se construit : par le « cumul » des points, ou leur « somme »."),
                     note("Il en existe d'autres, dites alternatives : la note s'y construit à partir de niveaux de maîtrise plutôt que de points."),
-                    note("Ta pratique, c'est l'ensemble des règles que l'application suivra pour établir la note de l'étudiant·e."),
+                    note("Ta pratique, c'est l'ensemble des règles que l'application suivra pour établir la note de l'étudiant·e.")
+                ].concat(zoneSkillPratiqueALEcran() ? [note(PHRASE_SKILLS)] : [], [
                     consigne("Touche « + Nouvelle pratique »")
-                ];
+                ]);
             },
             assistant: function () {
                 return [
@@ -949,7 +961,6 @@
                     note("En haut, ce qui identifie ta grille : son nom et sa description. Dessous, un bloc par critère."),
                     note("Le « Type » d'un critère dit comment tu l'évalues. « Holistique » : tu lui donnes un niveau de ton échelle, d'un seul regard. « Analytique » : tu lui donnes des points, élément par élément."),
                     note("« Ce qui est attendu à chaque niveau » est facultatif : tu peux y décrire chaque niveau pour ce critère, maintenant ou plus tard."),
-                    note("« Complexité SOLO » peut rester tel quel pour l'instant."),
                     { texte: "Donne un nom à ta grille", champs: function () { return [el('nomGrilleTemplate')]; } },
                     { texte: "Nomme ton premier critère, décris-le en une phrase et donne sa pondération", fait: premierCritereDecrit },
                     { texte: "Touche « + Ajouter un critère » pour chacun des suivants (la pondération totale doit atteindre 100\u00a0%)", fait: ponderationComplete },

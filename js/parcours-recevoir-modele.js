@@ -82,7 +82,7 @@
             phrase: "Dans la démo, trois étudiant·es du deuxième groupe t'ont remis leur production. Rien ne touche à tes données.",
             // Validée par Grégoire le 22 nov. 2026, 15 h 11 à 15 h 15 (plans de travail/CONSIGNE-2026-11-22-parcours-6-7-8-suite.md,
             // 4) : après la phrase qui dit dans quelles données on travaille, comme aux parcours 7 et 8.
-            phraseStandards: "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », la rétroaction par cible viendra dans une prochaine version.",
+            phraseStandards: "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».",
             lignes: ["Avec ta classe, elles viennent de Léa : tu les télécharges, puis tu les déposes ici"],
             consignes: ["Regarde-les arriver : touche « Remplir »"]
         },
@@ -162,8 +162,6 @@
                 "Les couleurs et les notes déjà sur la production sont celles de Loutre Enjouée : sa tâche était d'annoter le texte avec trois stratégies de lecture",
                 "Pour un commentaire, prends l'outil « Texte » : tu tapes un paragraphe lisible, qui reste d'un seul tenant",
                 "Garde le « Stylo » pour encercler, souligner ou tracer une flèche : écrit à la main, chaque trait devient un élément à part sur la page",
-                // Grégoire, 20 nov. 2026 (essai sur l'iPad), dans les deux temps.
-                "L'outil « Stylo » sera raffiné dans une mise à jour ultérieure",
                 "Ici, on essaie les outils (texte, stylo, tampons), l'endroit importe peu. Loutre retrouvera tes marques dans le PDF que tu lui rendras"
             ],
             consignes: ["Quand tu as fini, touche « Annoter ▾ », puis choisis « Évaluer »"]
