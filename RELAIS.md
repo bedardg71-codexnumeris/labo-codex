@@ -7,6 +7,24 @@
 
 ---
 
+## 25 DÉC. 2026, 8 H 58 (Claude Code, nuage) : **1.292.0 SUR `main` ET EN LIGNE (DEMANDES 232, 239 ET 243)** — verdict WebKit complet du Mac VERT sur `f1dc72775`
+
+Mandat : `plans de travail/MANDAT-2026-12-25-assemblage-1.292.0.md` (Grégoire, 24 déc., 6 h 56 : « J'approuve d'avance les mises en ligne jusqu'à 1.299 quand safari est vert » ; les cinq lignes des Nouvelles validées le 25 déc. à 0 h 06). **`assemblage/1.292.0-2026-12-25` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-25-assemblage-1.292.0.md`. ⚠ Les lots des versions 1.293 et suivantes, réunis à l'essai, partent d'avant : ils doivent reprendre ce `main`.
+
+- **Contenu** : rouvrir Luciole sans réseau (#1390) : le service worker et sa réserve par version (232), la mise à jour et la session expirée (239), les textes et documents (243).
+- **⛔ Jamais de retour arrière Netlify vers une version d'avant la 1.292** : les appareils garderaient leur service worker. L'arrêt d'urgence est `LUCIOLE_SW=arret` dans Netlify, puis une publication.
+- **Corrigé à l'assemblage** : les fichiers qu'`index.html` ne nomme pas étaient demandés sous leur chemin nu, servis « immuables un an » ; un cache devant Netlify aurait pu remettre un vieux fichier à une réserve neuve (déduit des en-têtes, pas mesuré chez Cloudflare). Chacun porte l'empreinte de son contenu (`?r=`) ; essai 9 du lot B, rouge sans la correction.
+- **Bancs** : Vitest 15 657 / 15 657. Verdict : 2 473 essais, 2 422 verts, 29 au second essai, 22 rouges tous à la base, 0 neuf, 80 sautés. Les 18 essais de la réserve verts au premier essai sur le Mac. Aucune délégation.
+- **Second essai regardé** : Q8 (« Stockage protégé ») a échoué une fois sur le Mac dans la préparation du banc (la création du cours, `deux-temps-de-banc.js:156`), pas sur la ligne éprouvée ; 5 verts sur 5 sous WebKit de Linux.
+- **À surveiller** : l'essai 5 du lot A (rouvrir, serveur arrêté) a échoué une fois sur GitHub (« Connection refused »), puis 32 verts sur 32 ; cause inconnue.
+- **Mise à jour éprouvée** (nuage, Chromium et WebKit) : une 1.291.0 ouverte reçoit la 1.292.0, puis deux versions suivantes simulées, données gardées. Limite : si la réserve d'une version neuve ne se remplit jamais, l'appareil reste sur l'ancienne sans bandeau.
+- **Complexité** (1.291.0 → 1.292.0) : inchangée (419, somme 10 625 ; au-dessus de 30, 73 ; fichiers au-dessus de 1 000 lignes, 52).
+- **En ligne** : Netlify `6b2e765cece69d8530173f2f`, production, prêt à 8 h 58, `commit_ref` `e4a554c49`, version 1.292.0 (build 1224-2340), `reconnexion.html` publié. Fichiers servis non comparés (hôte fermé à la session).
+- **Méthode** : la mémoire du Mac a cédé à 17 demi-morceaux sur 40, faute de redémarrage depuis la 1.291 ; après redémarrage, 82 à 86 % jusqu'au bout. Redémarrer AVANT chaque verdict.
+- **Non couvert par le verdict** : Safari réel et l'iPad, une vraie session Cloudflare Access. **Reste** : ces essais à la main de Grégoire, puis cocher #1390.
+
+---
+
 ## 24 DÉC. 2026, 23 H 30 (Claude Code, nuage) : **1.291.0 SUR `main` ET EN LIGNE (DEMANDE 260)** — verdict WebKit complet du Mac VERT sur `d7c342494`
 
 Mandat : `plans de travail/MANDAT-2026-12-24-assemblage-1.291.0.md` (Grégoire, 24 déc., 6 h 56 : « J'approuve d'avance les mises en ligne jusqu'à 1.299 quand safari est vert » ; Nouvelles validées à 15 h 05). **`assemblage/1.291.0-2026-12-24` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-24-assemblage-1.291.0.md`. ⚠ Les lots des versions 1.292 et suivantes partent d'avant : ils doivent reprendre ce `main`, dont la correction de #1299 (`d7c342494`).
