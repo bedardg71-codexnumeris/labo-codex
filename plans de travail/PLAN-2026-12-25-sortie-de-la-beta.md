@@ -39,7 +39,7 @@ Le tri du 24 décembre remettait 17 d'entre elles après l'hiver, surtout parce 
 
 ### Ce que les engagements exigent
 
-- **La liste des notes changées** (engagement 3) : à cadrer, puis à coder. Aucune fiche n'existe encore et l'ampleur n'est pas mesurée. Elle doit être en ligne avant l'audit du printemps, qui peut corriger des calculs.
+- **La liste des notes changées** (engagement 3) : cadrée le 25 décembre (`CONSIGNE-2026-12-25-notes-changees.md`), à coder. Un lot de taille moyenne, à l'estime ; aucune fiche au BACKLOG encore. Elle doit être en ligne avant l'audit du printemps, qui peut corriger des calculs.
 - **Les anciens codex** (engagement 4) : ajouter au banc de l'audit d'intégrité des codex des versions 1.0 à 1.153. Il part aujourd'hui de la 1.154.1, avec des données fictives et dans Chromium. Le faire dès janvier laisse le temps de corriger une perte.
 
 ### Le risque de janvier
