@@ -92,6 +92,9 @@ test.describe('Clore définitivement un trimestre clos', () => {
         await expect(fenetre.locator('#cloture-titre')).toHaveText('Clore définitivement le trimestre « Automne 2031 »');
         await expect(fenetre.locator('.cloture-etat')).toHaveText('Fichier anonymisé enregistré à la clôture, le 20 décembre 2031 : ' + FICHIER);
         await expect(fenetre.locator('[data-cloture="revenir"]')).toHaveText('Préparer un nouveau fichier');
+        // Lot 3 du portrait : la fenêtre s'ouvre sur sa première chose à lire, ici le rappel d'appréciation (ce groupe
+        // fictif n'en a pas), et non plus sur le nom à retaper, qui est tout en bas.
+        await expect(fenetre.locator('[data-cloture="ajouter-appreciation"]')).toBeFocused();
 
         // Correction à S9 (25 déc. 2026) : la liste inscrite à « Clore » se revoit tant que le trimestre n'est pas détruit.
         await expect(fenetre.locator('[data-cloture-note="notes-confirmees"]')).toHaveText('Notes confirmées : 2 élèves, dont 0 note fixée par toi et 1 sans note.');
@@ -104,7 +107,8 @@ test.describe('Clore définitivement un trimestre clos', () => {
         await expect(fenetre.locator('#cloture-pseudonyme')).toBeHidden();
         // Le fichier rappelé porte les deux renseignements : la note « ne les porte pas » ne vaut que pour un fichier NEUF.
         await expect(fenetre.locator('[data-cloture-note="sans-mesures"]')).toBeHidden();
-        await expect(fenetre.locator('#cloture-nom-retape')).toBeFocused();
+        // Lot 3 du portrait : après les notes, l'étape qui suit est le portrait, pas le nom à retaper tout en bas.
+        await expect(fenetre.locator('[data-etape="portrait"] [data-portrait="produire"]').first()).toBeFocused();
         await expect(clore).toHaveText('Clore définitivement');
         await expect(clore).toBeDisabled();
         await page.screenshot({ path: test.info().outputPath('clore-definitivement.png'), fullPage: false });
@@ -150,7 +154,7 @@ test.describe('Clore définitivement un trimestre clos', () => {
         const clore = fenetre.locator('[data-cloture="clore"]');
         // Un trimestre clos AVANT que « Clore » inscrive les notes : la liste se fait ici, d'abord.
         await expect(fenetre.locator('[data-etape="notes"]')).toContainText('Le trimestre est clos : cette liste est gardée telle quelle, sans toucher aux notes retenues.');
-        await expect(fenetre.locator('.cloture-etape-titre')).toHaveText(['1. Les notes finales', '2. Garder un codex data anonymisé', '3. Ce qui est détruit, et ce qui ne l\'est pas']);
+        await expect(fenetre.locator('.cloture-etape-titre')).toHaveText(['1. Les notes finales', '2. Le portrait du groupe', '3. Garder un codex data anonymisé', '4. Ce qui est détruit, et ce qui ne l\'est pas']);   // lot 3 du portrait : il passe avant le fichier
         await expect(fenetre.locator('#cloture-pseudonyme')).toBeHidden();
         await expect(fenetre.locator('input[data-cloture-note-da="2031001"]')).toHaveValue('71');
         await fenetre.locator('input[data-cloture-note-da="2031001"]').fill('73');

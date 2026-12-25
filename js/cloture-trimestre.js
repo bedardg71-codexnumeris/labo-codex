@@ -106,14 +106,18 @@ var MOTS = {
 
     // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : une étape facultative après le fichier, une ligne par
     // groupe-cours. Elle ne retient jamais « Clore ». Ses autres mots : js/portrait-trimestre-ecran.js.
+    // Le chiffre d'un titre d'étape n'est qu'un défaut : `_numeroterLesEtapes` écrit le rang réel dans la fenêtre.
     portrait: {
         etape: '3. Le portrait du groupe',
         aide: 'Facultatif. Un PDF par groupe-cours, qui se lit sans Luciole : ta configuration, les résultats du groupe, tes rétroactions, l\'appréciation des élèves et ton bilan. Aucun élève n\'y est nommé.',
-        attente: 'Confirme d\'abord les notes : le portrait les porte.'
+        attente: 'Confirme d\'abord les notes : le portrait les porte.',
+        // Lot 3 (24 déc. 2026), fenêtre « Clore définitivement ». Mots À VALIDER (P11, P12, P14 de la consigne).
+        sansAppreciation: function(groupes) { return 'Aucune appréciation de l\'enseignement n\'est ajoutée pour : ' + groupes.join(', ') + '. Après la clôture définitive, tu ne pourras plus l\'ajouter.'; },
+        ajouterAppreciation: 'Ajouter une appréciation',
+        nonProduit: function(groupes) { return 'Portrait non produit pour : ' + groupes.join(', ') + '. Il ne pourra plus l\'être après ce geste.'; }
     },
 
     etape2: '3. Les services adaptés et la mesure d\'aide sont effacés',
-    etape2ApresPortrait: '4. Les services adaptés et la mesure d\'aide sont effacés',
     effacerDOffice: 'Clore efface ces deux renseignements des fiches des élèves de ce trimestre. Ils servent pendant le trimestre ; une fois le trimestre clos, Luciole ne les garde pas.',
     effacerSansFichier: 'Tu ne gardes pas de fichier anonymisé : ces deux renseignements ne seront gardés nulle part.',
     effacerAide: 'Les codex et les archives déjà enregistrés gardent ces renseignements. Les dossiers des services d\'aide ne sont pas touchés. Rouvrir le trimestre ne ramène pas ce qui est effacé.',
@@ -641,7 +645,21 @@ async function _gesteConfirmerNotes(r, etat) {
         etat.occupe = false;
     }
     _dessiner(r, etat);
-    if (etat.notes === 'confirmees') (etat.fichier === 'deja' ? r.nomRetape : r.pseudonyme).focus();
+    if (etat.notes === 'confirmees') _focusApresLesNotes(r, etat);
+}
+
+/** Où la fenêtre s'ouvre : sur le rappel d'appréciation s'il y en a un, sinon en haut quand des étapes précèdent le fichier. */
+function _focusAOuverture(r, o) {
+    var rappel = r.overlay.querySelector('[data-cloture="ajouter-appreciation"]');
+    if (rappel) rappel.focus();
+    else if (o.avecNotes || o.portraitDAbord) r.btnAnnuler.focus();
+    else (o.deja ? r.nomRetape : r.pseudonyme).focus();
+}
+
+/** Lot 3 du portrait : à « Clore définitivement », l'étape qui suit les notes est le portrait, pas le fichier. */
+function _focusApresLesNotes(r, etat) {
+    var suite = etat.definitif && r.portraitLignes ? r.portraitLignes.querySelector('[data-portrait="produire"]') : null;
+    (suite || (etat.fichier === 'deja' ? r.nomRetape : r.pseudonyme)).focus();
 }
 
 function _memesNotes(a, b) {
@@ -734,15 +752,43 @@ function _construireEtapePortrait(r) {
     return bloc;
 }
 
+/**
+ * Lot 3 (24 déc. 2026) — « Clore définitivement » : le rappel des groupes-cours sans appréciation, en tête. Il ne
+ * retient rien : on peut passer outre. « Ajouter une appréciation » ferme la fenêtre ; l'appelant ouvre le trimestre.
+ */
+function _construireRappelAppreciation(r, groupes) {
+    var bloc = _el('section', 'cloture-etape', null, { 'data-etape': 'appreciation' });
+    bloc.appendChild(_el('p', 'cloture-avis', MOTS.portrait.sansAppreciation(_nomsDesGroupes(groupes)), { 'data-cloture-note': 'sans-appreciation' }));
+    bloc.appendChild(_el('button', 'btn btn-neutre', MOTS.portrait.ajouterAppreciation, { type: 'button', 'data-cloture': 'ajouter-appreciation' }));
+    return bloc;
+}
+
+/** « groupe 00001 » ; le cours devant quand deux groupes-cours portent le même numéro. */
+function _nomsDesGroupes(groupes) {
+    return groupes.map(function(g) {
+        var jumeaux = groupes.filter(function(x) { return x.groupe === g.groupe; }).length > 1;
+        return (!g.groupe || jumeaux) ? g.titre : 'groupe ' + g.groupe;
+    });
+}
+
+/** Les étapes se numérotent dans l'ordre où elles paraissent : le chiffre écrit dans `MOTS` n'est qu'un défaut. */
+function _numeroterLesEtapes(corps) {
+    var n = 0;
+    Array.prototype.forEach.call(corps.querySelectorAll('.cloture-etape-titre'), function(titre) {
+        n++;
+        titre.textContent = titre.textContent.replace(/^\d+\. /, n + '. ');
+    });
+}
+
 /** Les lignes du portrait lisent, au clic, les notes confirmées et le fichier déjà relu de la fenêtre. */
-function _poserLesPortraits(r, etat, groupes) {
+function _poserLesPortraits(r, etat, groupes, surProduit) {
     if (!r.portraitLignes) return;
     groupes.forEach(function(g) {
         r.portraitLignes.appendChild(window.PortraitTrimestreEcran.ligneDuGroupe(etat.id, g, {
             niveauTitre: 'h5',
             notes: function() { return etat.livrees; },
             session: function() { return etat.fichier === 'enregistre' ? etat.session : null; },
-            surProduit: function(groupeCoursId, nom) { etat.portraits[groupeCoursId] = nom; }
+            surProduit: function(groupeCoursId, nom) { etat.portraits[groupeCoursId] = nom; if (surProduit) surProduit(); }
         }));
     });
     r.portraitLignes.appendChild(_el('p', 'cloture-aide', window.PortraitTrimestreEcran.MOTS.avertissement, { 'data-portrait': 'avertissement' }));
@@ -754,9 +800,9 @@ function _groupesDuPortrait(id) {
     try { return window.PortraitTrimestreProduction.groupes(id); } catch (e) { console.error('[Clôture] Groupes du portrait :', e); return []; }
 }
 
-function _construireEtape2(r, mode) {
+function _construireEtape2(r) {
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '2' });
-    bloc.appendChild(_el('h4', 'cloture-etape-titre', mode.portrait ? MOTS.etape2ApresPortrait : MOTS.etape2));
+    bloc.appendChild(_el('h4', 'cloture-etape-titre', MOTS.etape2));
     // 24 déc. 2026 : plus de case. L'effacement est d'office ; l'étape le DIT, elle ne le demande plus.
     bloc.appendChild(_el('p', 'cloture-aide', MOTS.effacerDOffice, { 'data-cloture-note': 'efface-d-office' }));
     bloc.appendChild(_el('p', 'ui-dialogue-case-aide', MOTS.effacerAide));
@@ -777,6 +823,11 @@ function _construireEtape2Definitive(r, trimestre, mode) {
     bloc.appendChild(_el('p', 'cloture-aide', D.resteDedans));
     r.sansFichierDefinitif = _el('p', 'cloture-avis', D.sansFichier, { 'data-cloture-note': 'rien-ne-reste' });
     bloc.appendChild(r.sansFichierDefinitif);
+    // Lot 3 du portrait : avant la destruction, dire les portraits non produits. La phrase n'exige rien.
+    if (mode.portrait) {
+        r.portraitsNonProduits = _el('p', 'cloture-avis', '', { 'data-cloture-note': 'portraits-non-produits' });
+        bloc.appendChild(r.portraitsNonProduits);
+    }
     bloc.appendChild(_el('label', 'cloture-libelle', D.saisie(trimestre.nom || trimestre.id), { 'for': 'cloture-nom-retape' }));
     r.nomRetape = _el('input', 'controle-form', null, { type: 'text', id: 'cloture-nom-retape', autocomplete: 'off', 'data-cloture-saisie': 'nom' });
     bloc.appendChild(r.nomRetape);
@@ -790,10 +841,15 @@ function _construire(trimestre, mode) {
     modal.appendChild(_el('h3', 'modal-titre', mode.definitif ? MOTS.definitif.titre(trimestre.nom) : MOTS.titre(trimestre.nom), { id: 'cloture-titre' }));
     var corps = _el('div', 'modal-section');
     corps.appendChild(_el('p', null, mode.definitif ? MOTS.definitif.intro : MOTS.intro));
+    // L'ordre (consigne du portrait, § 3.2). « Clore » : notes, fichier, portrait, services effacés. « Clore
+    // définitivement » : rappel d'appréciation, notes (à faire ou à revoir), portrait, fichier, destruction.
+    if (mode.sansAppreciation && mode.sansAppreciation.length > 0) corps.appendChild(_construireRappelAppreciation(r, mode.sansAppreciation));
     corps.appendChild(_construireEtapeNotes(r, mode));
+    if (mode.portrait && mode.definitif) corps.appendChild(_construireEtapePortrait(r));
     corps.appendChild(_construireEtape1(r, mode));
-    if (mode.portrait) corps.appendChild(_construireEtapePortrait(r));
-    corps.appendChild(mode.definitif ? _construireEtape2Definitive(r, trimestre, mode) : _construireEtape2(r, mode));
+    if (mode.portrait && !mode.definitif) corps.appendChild(_construireEtapePortrait(r));
+    corps.appendChild(mode.definitif ? _construireEtape2Definitive(r, trimestre, mode) : _construireEtape2(r));
+    _numeroterLesEtapes(corps);
     modal.appendChild(corps);
     var actions = _el('div', 'modal-actions');
     r.btnAnnuler = _el('button', 'btn btn-neutre', MOTS.annuler, { type: 'button', 'data-cloture': 'annuler' });
@@ -882,6 +938,11 @@ function _dessinerEtape1(r, etat, decide, notees) {
 /** Clore définitivement : le nom à retaper attend le fichier, le bouton attend le nom juste. */
 function _dessinerFinDefinitive(r, etat, decide) {
     _montrer(r.sansFichierDefinitif, etat.fichier === 'refuse');
+    if (r.portraitsNonProduits) {
+        var restants = etat.groupesPortrait.filter(function(g) { return !etat.portraits[g.id]; });
+        r.portraitsNonProduits.textContent = restants.length > 0 ? MOTS.portrait.nonProduit(_nomsDesGroupes(restants)) : '';
+        _montrer(r.portraitsNonProduits, restants.length > 0);
+    }
     r.nomRetape.disabled = !decide || etat.occupe;
     r.btnClore.disabled = !decide || etat.occupe || !_nomRetapeJuste(r, etat);
     r.btnClore.textContent = etat.detruit ? MOTS.definitif.enCours : MOTS.definitif.clore;
@@ -1011,15 +1072,19 @@ function ouvrir(id, options) {
         // sinon déjà confirmée et à revoir au besoin (« Revoir les notes »).
         var inscrites = definitif && notesInscrites(id) ? window.db.getSync(id + '_' + CLE_NOTES, {}) : null;
         var avecNotes = !inscrites;
-        var groupesPortrait = definitif ? [] : _groupesDuPortrait(id);
-        var r = _construire(trimestre, { definitif: definitif, mesures: definitif && mesuresEncoreLa(id), portrait: groupesPortrait.length > 0 });
+        var groupesPortrait = _groupesDuPortrait(id);
+        var r = _construire(trimestre, {
+            definitif: definitif, mesures: definitif && mesuresEncoreLa(id), portrait: groupesPortrait.length > 0,
+            // Lot 3 : à « Clore définitivement », les groupes-cours sans appréciation sont rappelés avant tout.
+            sansAppreciation: definitif ? groupesPortrait.filter(function(g) { return !g.aAppreciation; }) : []
+        });
         var etat = {
             id: id, fichier: deja ? 'deja' : 'saisie', session: null, nomFichier: '', message: '', occupe: false,
             definitif: definitif, dejaFait: deja, nomTrimestre: String(trimestre.nom || trimestre.id).trim(), detruit: false,
             notes: avecNotes ? 'chargement' : 'confirmees', liste: [], livrees: inscrites, inscrites: inscrites, compteNotes: inscrites ? _compteDesNotes(inscrites) : null, messageNotes: '',
-            portraits: {}
+            portraits: {}, groupesPortrait: groupesPortrait
         };
-        _poserLesPortraits(r, etat, groupesPortrait);
+        _poserLesPortraits(r, etat, groupesPortrait, function() { _dessiner(r, etat); });
         r.pseudonyme.value = pseudonymeGarde();
 
         function fermer(issue) {
@@ -1044,6 +1109,7 @@ function ouvrir(id, options) {
             revenir: function() { etat.fichier = 'saisie'; etat.message = ''; _dessiner(r, etat); r.pseudonyme.focus(); },
             enregistrer: function() { _gesteEnregistrer(r, etat); },
             annuler: function() { fermer({ clos: false }); },
+            'ajouter-appreciation': function() { fermer({ clos: false, ajouterAppreciation: true }); },
             clore: function() { _gesteClore(r, etat, fermer); }
         };
         r.overlay.addEventListener('click', function(e) {
@@ -1057,8 +1123,10 @@ function ouvrir(id, options) {
         document.addEventListener('keydown', surTouche, true);
         document.body.appendChild(r.overlay);
         _dessiner(r, etat);
-        if (avecNotes) { r.btnAnnuler.focus(); _chargerLesNotes(r, etat); }
-        else (deja ? r.nomRetape : r.pseudonyme).focus();
+        // Le focus fait défiler la fenêtre : il se pose sur la PREMIÈRE chose à lire. Lot 3 du portrait : à « Clore
+        // définitivement », le rappel d'appréciation puis le portrait passent avant le fichier.
+        _focusAOuverture(r, { avecNotes: avecNotes, portraitDAbord: definitif && groupesPortrait.length > 0, deja: deja });
+        if (avecNotes) _chargerLesNotes(r, etat);
     });
 }
 

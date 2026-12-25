@@ -138,6 +138,14 @@ async function confirmerClotureDefinitive(id) {
         notifications.warning(issue.erreur);
         return;
     }
+    // Lot 3 du portrait (24 déc. 2026) : « Ajouter une appréciation » ouvre ce trimestre clos en consultation, à
+    // Labo › Bilan, où l'appréciation s'ajoute encore. Le geste se reprend ensuite depuis le trimestre en cours.
+    if (issue && issue.ajouterAppreciation) {
+        fermerModalBibliothequeTrimestres();
+        changerTrimestreActifV2(id);
+        if (window.BilanReflexif && typeof window.BilanReflexif.arriverPourLAppreciation === 'function') window.BilanReflexif.arriverPourLAppreciation();
+        return;
+    }
     if (!issue || !issue.clos) return;
     const mots = window.ClotureTrimestre.MOTS.definitif;
     const f = issue.fichiers || { echecs: 0, nonVerifie: false };

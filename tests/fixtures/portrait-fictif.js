@@ -247,7 +247,7 @@ const GROUPES_COURS = (variante) => [
 export function clesEnBase(variante, sans) {
     const s = sans || {};
     const cles = {
-        trimestres: [{ id: ACTIF, nom: 'Hiver 2032', actif: true }, { id: T, nom: 'Automne 2031' }],
+        trimestres: [{ id: ACTIF, nom: 'Hiver 2032', annee: 2032, session: 'H', actif: true }, { id: T, nom: 'Automne 2031', annee: 2031, session: 'A' }],
         trimestreActif: ACTIF,
         cours: [{ id: 'C1', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature' }],
         profilEnseignant: { prenom: 'Camille', nom: 'Bergeron', institution: 'Cégep fictif des Érables' },

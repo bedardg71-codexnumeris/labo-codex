@@ -319,14 +319,25 @@ function CLE_REFLEXION()     { return window.cle ? window.cle('autoreflexionBila
 // Lot F (D4) : l'éditeur et le parcours écrivent ici, hors du témoin commun ; ce point le
 // dit au codex. L'initialisation (questionnaire de démo, parcours vide, migration) passe
 // `{ discret: true }`.
+// Portrait de fin de trimestre, lot 3 (24 déc. 2026) : ces deux écritures passaient par `db.setSync`, hors du refus d'un
+// trimestre clos (#1140). Elles le demandent maintenant : le questionnaire et le parcours d'un trimestre clos ne changent
+// plus (SP5), et l'ouverture de Labo › Bilan n'y écrit rien (le refus est alors discret). Rend faux si refusé.
+function _refuseAuTrimestreClos(cleCible, geste, options) {
+    return !!(window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cleCible, geste, !!(options && options.discret)));
+}
+
 function sauvegarderQuestionnaire(options) {
+    if (_refuseAuTrimestreClos(CLE_QUESTIONNAIRE(), 'Modifier le questionnaire', options)) return false;
     db.setSync(CLE_QUESTIONNAIRE(), etat.questionnaire);
     if (!(options && options.discret)) if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(CLE_QUESTIONNAIRE());
+    return true;
 }
 
 function sauvegarderParcours(options) {
+    if (_refuseAuTrimestreClos(CLE_PARCOURS(), 'Modifier le parcours', options)) return false;
     db.setSync(CLE_PARCOURS(), etat.parcours);
     if (!(options && options.discret)) if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(CLE_PARCOURS());
+    return true;
 }
 
 // Lot E3 (D0 point 2, 28 sept. 2026) : l'auto-réflexion s'écrit par le témoin commun (même clé :

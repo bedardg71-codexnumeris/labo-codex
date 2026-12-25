@@ -662,6 +662,8 @@ function detruireGraphiques() {
  * Rien de lu n'est réécrit : la clé est retirée.
  */
 async function supprimerResultats() {
+    // Lot 3 du portrait (24 déc. 2026) : la clé se retirait par `db.removeSync`, hors du refus d'un trimestre clos.
+    if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(CLE_RESULTATS(), 'Supprimer les résultats')) return;
     if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('resultatsBilan'))) return;
     if (!confirm('Supprimer les r\u00e9sultats import\u00e9s ?')) return;
     etat.resultats = null;

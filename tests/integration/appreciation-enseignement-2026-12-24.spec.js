@@ -16,7 +16,9 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // Captures (facultatives) : CAPTURES=/un/dossier [LARGEUR=820] npx playwright test -c playwright.chromium.config.js <ce fichier>
 
 // `net::ERR_FAILED` : le masque CSS d'une icône (styles.css), que Chromium refuse sous file:// ; WebKit ne le dit pas.
-const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i, /net::ERR_FAILED/i];
+const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i, /net::ERR_FAILED/i,
+    // WebKit sous file:// le dit pour la même ressource que Chromium refuse en silence (vu le 24 déc. 2026, WebKit de Linux).
+    /Access-Control-Allow-Origin/i];
 const T = 'h2031';
 const CAPTURES = process.env.CAPTURES || '';
 
@@ -156,10 +158,18 @@ test('sans groupe-cours choisi, rien n\'est enregistré ; un fichier qui n\'est 
     expect(erreurs).toEqual([]);
 });
 
-test('un trimestre clos n\'offre pas l\'import', async ({ page }) => {
+// Lot 3 du portrait (24 déc. 2026, décision 5 du cadrage) : l'appréciation arrive souvent APRÈS la clôture. Le lot 1
+// refusait l'import dans un trimestre clos ; il s'offre maintenant, et le fichier s'y lit et s'y range. Le reste du
+// trimestre clos est jugé par tests/integration/portrait-trimestres-clos-2026-12-24.spec.js.
+test('un trimestre clos offre encore l\'import, et le fichier s\'y range', async ({ page }) => {
     const erreurs = await ouvrir(page, { clos: true });
     const zone = page.locator('#appreciation-zone');
-    await expect(zone).toContainText('Ce trimestre est clos');
-    await expect(zone.getByRole('button', { name: 'Importer un fichier d\u2019appréciation' })).toHaveCount(0);
+    expect(await page.evaluate(() => window.estTrimestreArchive())).toBe(true);
+    await expect(zone).not.toContainText('Ce trimestre est clos');
+    await expect(zone.getByRole('button', { name: 'Importer un fichier d\u2019appréciation' })).toBeVisible();
+    await deposer(page);
+    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await expect(zone.locator('.appreciation-message')).toHaveText('Appréciation enregistrée\u00a0: 6\u00a0bulletins.');
+    expect((await lue(page, 'GC_A')).nbBulletins).toBe(6);
     expect(erreurs).toEqual([]);
 });
