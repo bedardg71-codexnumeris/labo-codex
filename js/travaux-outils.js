@@ -4151,7 +4151,7 @@
             var raccourci = obtenirRaccourciPourItem(id) || '';
             return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">' +
                 '<span style="width:120px; font-size:0.9rem;">' + echapperHtml(outil.nom) + '</span>' +
-                '<input type="text" class="travaux-retro-raccourci-input" data-raccourci-id="' + id + '" value="' + echapperHtml(raccourci) + '" maxlength="1" placeholder="\u2328" title="Raccourci clavier (1 touche)" style="width:36px; text-align:center; font-size:0.9rem; padding:4px;">' +
+                '<input type="text" class="travaux-retro-raccourci-input" data-raccourci-id="' + id + '" value="' + echapperHtml(raccourci) + '" maxlength="1" placeholder="\u2328" title="Raccourci clavier (1 touche)" style="width:36px; text-align:center; font-size:var(--taille-controle); padding:4px;">' +
                 '</div>';
         }).join('');
 

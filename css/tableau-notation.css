@@ -507,7 +507,7 @@
     background: var(--surface-carte);
     color: var(--texte-principal);
     font: inherit;
-    font-size: 16px;
+    font-size: var(--taille-base);
     font-weight: 700;
     text-align: center;
 }

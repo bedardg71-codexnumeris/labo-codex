@@ -947,7 +947,7 @@ function ouvrirIntervention(interventionId, options) {
                 </label>
                 <textarea id="note-${etudiant.da}" class="controle-form" rows="1"
                           ${_attributsTexteLibre('Note individuelle…')}
-                          style="font-size: 0.85rem; resize: vertical;">${_valeurTexteLibre(noteExistante)}</textarea>
+                          style="font-size: var(--taille-controle); resize: vertical;">${_valeurTexteLibre(noteExistante)}</textarea>
                 <span class="${niveauBadge ? `badge-rai-${niveauBadge}` : 'badge-attente'}">${niveauBadge ? `Niveau ${niveauBadge}` : 'En attente'}</span>
             </div>
         `;

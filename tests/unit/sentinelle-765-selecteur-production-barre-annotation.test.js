@@ -60,7 +60,12 @@ describe('#765 · le sélecteur de production de la barre d\'annotation laisse s
     it('la boîte laisse au texte au moins 1,2 fois sa police, même sous le .controle-form du bloc inline', () => {
         expect(regle).not.toBeNull();
         const hauteur = parseFloat(prop(regle, 'height'));
-        const police = parseFloat(prop(regle, 'font-size'));
+        // 1.298 — la taille passe par l'échelle : `var(--taille-…)` se lit dans `:root` (rem → px, base 16).
+        const brute = prop(regle, 'font-size');
+        const parEchelle = /var\((--taille-[a-z-]+)\)/.exec(brute || '');
+        const police = parEchelle
+            ? parseFloat(css.match(new RegExp(parEchelle[1] + ':\\s*([\\d.]+)rem'))[1]) * 16
+            : parseFloat(brute);
         expect(hauteur).toBeGreaterThan(0);
         expect(police).toBeGreaterThan(0);
         // Padding effectif : celui de la règle si elle en déclare un, sinon celui que le bloc inline impose.

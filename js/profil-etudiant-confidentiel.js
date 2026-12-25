@@ -186,7 +186,7 @@ function chargerNotesPresencesConfidentiel(da) {
                     data-date="${echapperHtml(p.date)}"
                     data-da="${echapperHtml(da)}"
                     rows="1"
-                    style="flex: 1; resize: vertical; font-size: 0.8rem; padding: 4px 8px;"
+                    style="flex: 1; resize: vertical; font-size: var(--taille-petit); padding: 4px 8px;"
                 >${escapeHtml(p.notes)}</textarea>
             </div>
         `;

@@ -811,7 +811,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 

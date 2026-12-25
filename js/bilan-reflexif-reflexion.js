@@ -164,7 +164,7 @@ function rendreQuestionMiroirLikertHTML(question, modeApres) {
         }
 
         // Commentaire
-        html.push('<textarea class="bilan-ajout-input" data-reflexion-field="commentaire-' + question.id + '" placeholder="Commentaire (optionnel)" style="margin-top:6px;min-height:32px;resize:vertical;font-size:12px">' + echapperHtml(question.commentaire || '') + '</textarea>');
+        html.push('<textarea class="bilan-ajout-input" data-reflexion-field="commentaire-' + question.id + '" placeholder="Commentaire (optionnel)" style="margin-top:6px;min-height:32px;resize:vertical;font-size:var(--taille-petit)">' + echapperHtml(question.commentaire || '') + '</textarea>');
     }
 
     html.push('</div>');
@@ -202,9 +202,9 @@ function rendreActiviteReflexionHTML(activite, blocB, modeApres) {
             html.push('<button class="bilan-preview-option" style="cursor:pointer;' + (ouiNon.oui === true ? 'background:var(--bleu-clair);color:#fff;border-color:var(--bleu-clair)' : '') + '" data-action="BilanReflexif.repondreReflexionOuiNon" data-param="' + activite.id + '" data-param2="' + q.id + '" data-param3="1">Oui</button>');
             html.push('<button class="bilan-preview-option" style="cursor:pointer;' + (ouiNon.oui === false ? 'background:var(--bleu-clair);color:#fff;border-color:var(--bleu-clair)' : '') + '" data-action="BilanReflexif.repondreReflexionOuiNon" data-param="' + activite.id + '" data-param2="' + q.id + '" data-param3="0">Non</button>');
             html.push('</div>');
-            html.push('<input type="text" class="bilan-ajout-input" data-reflexion-field="blocB-' + activite.id + '-' + q.id + '-texte" value="' + echapperHtml(ouiNon.texte || '') + '" placeholder="Pr\u00e9cise\u2026" style="font-size:12px">');
+            html.push('<input type="text" class="bilan-ajout-input" data-reflexion-field="blocB-' + activite.id + '-' + q.id + '-texte" value="' + echapperHtml(ouiNon.texte || '') + '" placeholder="Pr\u00e9cise\u2026" style="font-size:var(--taille-petit)">');
         } else {
-            html.push('<input type="text" class="bilan-ajout-input" data-reflexion-field="blocB-' + activite.id + '-' + q.id + '" value="' + echapperHtml(typeof val === 'string' ? val : '') + '" placeholder="Ta r\u00e9ponse\u2026" style="font-size:12px">');
+            html.push('<input type="text" class="bilan-ajout-input" data-reflexion-field="blocB-' + activite.id + '-' + q.id + '" value="' + echapperHtml(typeof val === 'string' ? val : '') + '" placeholder="Ta r\u00e9ponse\u2026" style="font-size:var(--taille-petit)">');
         }
 
         if (valAutre && (typeof valAutre === 'string' ? valAutre : (valAutre.texte || ''))) {

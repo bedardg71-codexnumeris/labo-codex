@@ -1456,7 +1456,7 @@
 }
 
 .rc-champ-nom {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 600;
     color: var(--texte-secondaire);
 }

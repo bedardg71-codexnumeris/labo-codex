@@ -655,7 +655,7 @@
             border: 1px solid rgba(255, 255, 255, 0.35);
             border-radius: var(--radius-petit);
             padding: 3px 8px;
-            font-size: 0.82rem;
+            font-size: var(--taille-petit);
             cursor: pointer;
         }
 
@@ -1488,7 +1488,7 @@
             padding: 8px;
             border: 1px solid var(--bordure-claire);
             border-radius: var(--radius-moyen);
-            font-size: 0.95rem;
+            font-size: var(--taille-base);
             transition: border-color 0.2s;
         }
 
@@ -2758,7 +2758,7 @@
             padding: 6px 10px;
             border-radius: var(--radius-moyen);
             border: 1px solid var(--bordure-moyenne);
-            font-size: 0.95rem;
+            font-size: var(--taille-base);
             margin-right: 10px;
         }
         .w-45 { width: 45%; }
@@ -2769,7 +2769,7 @@
         .select-full-bleu {
             width: 100%;
             padding: 12px 40px 12px 15px;
-            font-size: 1rem;
+            font-size: var(--taille-base);
             border: 2px solid var(--bleu-moyen);
             border-radius: var(--radius-grand);
             outline: none;
@@ -12589,7 +12589,7 @@
                     <!-- Notes personnelles -->
                     <fieldset style="border: 1px solid var(--bordure-legere); border-radius: var(--radius-moyen); padding: 8px 10px; margin: 0;">
                         <legend class="u-texte-petit u-texte-gras" style="color: var(--bleu-fonce); padding: 0 6px">Notes personnelles</legend>
-                        <textarea id="confidentiel-notes" class="controle-form" rows="3" placeholder="Notes confidentielles..." style="resize: vertical; font-size: 0.8rem;"></textarea>
+                        <textarea id="confidentiel-notes" class="controle-form" rows="3" placeholder="Notes confidentielles..." style="resize: vertical; font-size: var(--taille-petit);"></textarea>
                     </fieldset>
                 </div>
 
@@ -12798,7 +12798,7 @@
             <p id="codex-comparer-resume" class="u-mb-10" style="color: var(--texte-secondaire); font-size: 0.85rem;"></p>
 
             <textarea id="codex-comparer-rapport" aria-labelledby="titre-codex-comparer" readonly
-                      style="flex: 1; min-height: 320px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.82rem; line-height: 1.5; padding: 10px; border: 1px solid var(--bordure-legere); border-radius: var(--radius-moyen); background: var(--surface-input); color: var(--texte-principal); resize: vertical;"></textarea>
+                      style="flex: 1; min-height: 320px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--taille-petit); line-height: 1.5; padding: 10px; border: 1px solid var(--bordure-legere); border-radius: var(--radius-moyen); background: var(--surface-input); color: var(--texte-principal); resize: vertical;"></textarea>
 
             <div class="footer-border-top" style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
                 <button class="btn btn-annuler" data-action="Codex.fermerModalComparer">Fermer</button>
@@ -12866,7 +12866,7 @@
                         <span class="text-muted u-texte-petit">— ou choisis un ou plusieurs fichiers ZIP (<code>.reserve.zip</code>).</span>
                     </div>
                     <input type="file" id="codex-data-input-zip" accept=".zip" multiple
-                           data-on-change="CodexDataUI.onChangerFichiersZIP" style="font-size: 0.8rem;">
+                           data-on-change="CodexDataUI.onChangerFichiersZIP" style="font-size: var(--taille-petit);">
 
                     <div id="codex-data-source-resume" class="text-muted u-texte-petit"
                          style="margin-top: 8px;"></div>
@@ -12880,7 +12880,7 @@
                         Description (optionnel)
                     </label>
                     <textarea id="codex-data-description" rows="1"
-                              class="controle-form" style="width: 100%; resize: vertical; font-size: 0.85rem; min-height: 30px;"
+                              class="controle-form" style="width: 100%; resize: vertical; font-size: var(--taille-controle); min-height: 30px;"
                               placeholder="Ex : Cohorte H2026 vs A2025 &mdash; comparaison longitudinale"></textarea>
                 </div>
 
