@@ -243,7 +243,8 @@ for (const largeur of [1440, 820]) {
             expect(await ligne(rangeeId(fen, 'h2032'))).toBe('Clos');
             expect(gc.bouton).toMatchObject({ label: 'Rouvrir', action: 'confirmerDesarchivage', param: 'h2032' });
             expect(gc.menu.map(m => m === '—' ? m : [m.label, m.action])).toEqual([
-                ...mots, '—', ['Supprimer…', 'confirmerSuppressionTrimestre']
+                ...mots, '—', ['Clore définitivement…', 'confirmerClotureDefinitive']   // 24 déc. 2026 : un trimestre clos ne se « supprime » plus
+
             ]);
 
             const tout = await texte(fen);

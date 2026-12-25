@@ -12,6 +12,13 @@
         (décision de Grégoire, 24 déc. 2026, 8 h 40 : la case à décocher du 23 déc. est retirée) ;
      3. clore.
 
+   « CLORE DÉFINITIVEMENT » (24 déc. 2026) — le second temps, sur un trimestre déjà clos, une fois passé
+   le délai de révision de notes. La même fenêtre, en mode `definitif` : le fichier anonymisé est offert
+   une dernière fois (ou rappelé, s'il a été fait à « Clore »), puis le trimestre est DÉTRUIT dans
+   Luciole (`supprimerTrimestre` : ses clés, ses copies de sécurité, sa corbeille, ses fichiers). Il n'en
+   reste qu'une trace sans nom dans `trimestresClosDefinitivement`. Ce geste ne passe PAS par le codex à
+   part de « Supprimer… » (#1007) : ce filet est nominatif, il garderait ce qu'on détruit.
+
    CE QUI TIENT L'ORDRE
    - On clôt toujours un trimestre qu'on a QUITTÉ (`archiverTrimestre` refuse le trimestre actif). Rien
      ici ne lit donc par `cle()` ni par un calcul : tout se lit par `<id>_…` (`Reserve.lireGroupeCoursEnBase`).
@@ -27,20 +34,24 @@
    enregistré quand il était ouvert (`indicesCP`, `notesRetenues`). Voir le rapport du lot.
 
    Dépendances : db.js, trimestres.js (obtenirTrimestres, archiverTrimestre), reserve.js
-   (listerGroupesVersables, lireGroupeCoursEnBase), codex-data-anonyme.js, fichier-sortant.js, taille-fichier.js, ui-dialogues.js.
-   Globale écrite : `pseudonymeCodexData` (le pseudonyme de l'enseignant·e, gardé d'un fichier à l'autre).
-   Au registre `trimestres`, le champ `codexDataAnonyme` d'un trimestre clos dit quel fichier a été enregistré à « Clore ».
+   (listerGroupesVersables, lireGroupeCoursEnBase), codex-data-anonyme.js, fichier-sortant.js, taille-fichier.js, ui-dialogues.js,
+   date-en-lettres.js.
+   Globales écrites : `pseudonymeCodexData` (le pseudonyme de l'enseignant·e, gardé d'un fichier à l'autre) ;
+   `trimestresClosDefinitivement` (la trace sans nom des trimestres détruits). Au registre `trimestres`,
+   le champ `codexDataAnonyme` d'un trimestre clos dit quel fichier a été enregistré à « Clore ».
 */
 (function() {
 'use strict';
 
 var CLE_PSEUDONYME = 'pseudonymeCodexData';
+var CLE_TRACES = 'trimestresClosDefinitivement';
 
 /* ===============================
    LES MOTS DE L'ÉCRAN — validés par Grégoire le 23 déc. 2026, 18 h 06 (rapport du lot D, D-T1 à D-T24)
    `notes` et les numéros des étapes (la liste des notes est devenue l'étape 1) : validés par Grégoire le
    24 déc. 2026, 10 h 21 (rapport des notes livrées, N1 à N12 et N-S1 à N-S7).
-   `etape2`, `effacerDOffice`, `effacerSansFichier` : validés par Grégoire le 25 déc. 2026, 11 h 18 (F1 à F3).
+   `etape2`, `effacerDOffice`, `effacerSansFichier`, tout `definitif` et `rappel` : validés par Grégoire le
+   25 déc. 2026, 11 h 18 (rapport du lot « Clore définitivement », F1 à F30 et S1 à S10).
    =============================== */
 var MOTS = {
     titre: function(nom) { return 'Clore le trimestre « ' + nom + ' »'; },
@@ -105,6 +116,42 @@ var MOTS = {
     clos: function(nom) { return 'Trimestre « ' + nom + ' » clos.'; },
     closEtEfface: function(nom, n) {
         return 'Trimestre « ' + nom + ' » clos. Services adaptés et mesure d\'aide effacés de ' + n + (n > 1 ? ' fiches.' : ' fiche.');
+    },
+
+    definitif: {
+        menu: 'Clore définitivement…',
+        menuTitre: 'Détruire ce trimestre dans Luciole, une fois le délai de révision de notes passé',
+        titre: function(nom) { return 'Clore définitivement le trimestre « ' + nom + ' »'; },
+        intro: 'Clore définitivement détruit ce trimestre dans Luciole : ses élèves, leurs évaluations, leurs présences, leurs productions et leurs copies. Il ne pourra plus être rouvert ni consulté. Ce geste ne se défait pas. Après lui, les résultats du trimestre ne vivent plus que dans le fichier anonymisé de l\'étape 1.',
+        etape1Aide: 'Ce fichier garde les résultats du trimestre, sans nom ni DA : les évaluations avec les niveaux par critère et les notes, les rétroactions, les cibles, les présences, les interventions et les indices de suivi, avec tes grilles, tes échelles et ta pratique de notation. Il ne garde pas les copies des élèves. Chaque élève y porte un identifiant tiré au hasard, que rien ne relie à sa fiche.',
+        sansFichier: 'Tu ne gardes pas de fichier : après ce geste, il ne restera rien de ce trimestre, ni résultats, ni notes, ni rétroactions.',
+        etape1SansMesures: 'Les services adaptés et la mesure d\'aide ont été effacés quand ce trimestre a été clos : un fichier préparé maintenant ne les porte pas.',
+        dejaFait: function(nom, date) { return 'Fichier anonymisé enregistré à la clôture, le ' + date + ' : ' + nom; },
+        dejaFaitAide: 'Vérifie que tu as encore ce fichier. Un nouveau fichier donnerait d\'autres identifiants aux mêmes élèves : n\'en garde qu\'un des deux.',
+        refaire: 'Préparer un nouveau fichier',
+        // La liste des notes à « Clore définitivement » : à faire (trimestre clos avant le 24 déc. 2026) ou à revoir.
+        // Correction à S9 (25 déc. 2026) : une liste confirmée se revoit et se corrige tant que le trimestre n'est pas détruit.
+        notesAide: 'Inscris pour chaque élève la note que tu as livrée dans Léa, ou corrige celle qui est déjà inscrite. Laisse le champ vide si aucune note n\'a été livrée. Le trimestre est clos : cette liste est gardée telle quelle, sans toucher aux notes retenues. Tu peux la revoir tant que le trimestre n\'est pas détruit.',
+        etape2: '3. Ce qui est détruit, et ce qui ne l\'est pas',
+        detruit: 'Détruit dans Luciole : les fiches des élèves, les évaluations, les rétroactions, les présences, les interventions, les productions et leurs copies, la corbeille et les copies de sécurité de ce trimestre.',
+        resteDehors: 'Luciole ne peut pas détruire tes fichiers : les codex déjà enregistrés, les archives et les fichiers exportés de ce trimestre portent encore les noms. Après ce geste, mets ton codex à jour, puis supprime toi-même les anciens fichiers.',
+        resteDedans: 'Ne sont pas touchés : les élèves inscrits au suivi d\'un trimestre à l\'autre et les dossiers des services d\'aide.',
+        saisie: function(nom) { return 'Pour clore définitivement, retape le nom du trimestre (« ' + nom + ' ») :'; },
+        clore: 'Clore définitivement',
+        enCours: 'Destruction en cours…',
+        fait: function(nom) { return 'Trimestre « ' + nom + ' » clos définitivement. Il ne reste aucun nom de ce trimestre dans Luciole.'; },
+        faitSuite: 'Mets ton codex à jour, puis supprime les anciens fichiers de ce trimestre.',
+        fichiersRestes: 'Des fichiers de ses productions sont restés dans ce navigateur. Réglages › Données › Maintenance les retrouve.',
+        nonClos: 'Ce trimestre n\'est pas clos. Clos-le d\'abord.',
+        actif: 'Ce trimestre est ouvert à l\'écran. Active un autre trimestre d\'abord.',
+        traces: function(noms) {
+            return (noms.length > 1 ? 'Trimestres clos définitivement : ' : 'Trimestre clos définitivement : ') + noms.join(', ') + '.';
+        }
+    },
+    rappel: {
+        ligne: function(nom, date) { return 'Le trimestre « ' + nom + ' » est clos depuis le ' + date + '. Il contient encore les noms des élèves.'; },
+        aide: 'Une fois le délai de révision de notes passé, clos-le définitivement.',
+        bouton: 'Clore définitivement…'
     },
 
     erreurs: {
@@ -173,6 +220,7 @@ async function listeDesNotes(id) {
         var d = l.donnees || {};
         var indices = d[id + '_indicesCP'] || {};
         var retenues = d[id + '_notesRetenues'] || {};
+        var livrees = d[id + '_' + CLE_NOTES] || {};
         var fiches = Array.isArray(d[id + '_groupeEtudiants']) ? d[id + '_groupeEtudiants'] : [];
         return {
             dossier: l.dossier,
@@ -183,7 +231,9 @@ async function listeDesNotes(id) {
                     da: da,
                     nom: [f.prenom, f.nom].filter(Boolean).join(' ') || da,
                     calculee: _noteCalculeeGardee(indices, da),
-                    retenue: _nombre(retenues[da] && retenues[da].note)
+                    retenue: _nombre(retenues[da] && retenues[da].note),
+                    // La note déjà inscrite à une clôture d'avant (absente : `undefined` ; « aucune note livrée » : null).
+                    livree: livrees[da] ? _nombre(livrees[da].note) : undefined
                 };
             })
         };
@@ -227,9 +277,16 @@ function notesLivreesDe(liste, saisies) {
 /**
  * Confirme la liste : les notes corrigées deviennent des notes retenues (par leur propriétaire, `note-retenue.js`).
  * La liste elle-même ne s'écrit qu'à « Clore » (`clore`, `options.notes`).
+ * `options.clos` : le trimestre est déjà clos (clôture définitive) : aucune note retenue n'est écrite, la liste est rangée.
  */
-async function confirmerNotes(id, liste, saisies) {
+async function confirmerNotes(id, liste, saisies, options) {
     var r = notesLivreesDe(liste, saisies);
+    if (options && options.clos) {
+        // Trimestre DÉJÀ clos (clôture définitive) : il ne s'écrit plus, la note retenue n'est donc pas touchée.
+        // La liste, elle, est rangée tout de suite : le portrait de fin de trimestre la lit avant la destruction.
+        window.db.setSync(id + '_' + CLE_NOTES, r.livrees);
+        return r;
+    }
     if (Object.keys(r.changements).length > 0) {
         var ok = await window.NoteRetenue.fixerPlusieurs(id, r.changements);
         if (!ok) throw _erreur('notes-refusees');
@@ -372,6 +429,100 @@ function clore(id, options) {
 }
 
 /* ===============================
+   CLORE DÉFINITIVEMENT (24 déc. 2026) — la logique
+   =============================== */
+
+function estLaDemo(t) { return !!t && (t.id === 'demo' || t.isDemo === true); }
+
+/** Les fiches de ce trimestre portent-elles encore `sa` ou `caf` ? (Un trimestre clos avant la 1.293 les garde.) */
+function mesuresEncoreLa(id) {
+    var fiches = window.db.getSync(id + '_groupeEtudiants', null);
+    return Array.isArray(fiches) && _fichesSansMesures(fiches).touchees > 0;
+}
+
+function tracesGardees() {
+    var t = window.db.getSync(CLE_TRACES, []);
+    return Array.isArray(t) ? t : [];
+}
+
+/** Ce que la fenêtre dit d'une liste déjà inscrite : combien d'élèves, de notes fixées, de champs vides. */
+function _compteDesNotes(livrees) {
+    var compte = { eleves: 0, fixees: 0, vides: 0 };
+    Object.keys(livrees || {}).forEach(function(da) {
+        var n = livrees[da] || {};
+        compte.eleves++;
+        if (n.retenue) compte.fixees++;
+        if (_nombre(n.note) === null) compte.vides++;
+    });
+    return compte;
+}
+
+/** Les notes livrées de ce trimestre sont-elles déjà inscrites ? (Un trimestre clos avant le 24 déc. 2026 n'en a pas.) */
+function notesInscrites(id) {
+    var n = window.db.getSync(id + '_' + CLE_NOTES, null);
+    return !!n && typeof n === 'object' && !Array.isArray(n);
+}
+
+/** Pourquoi ce trimestre ne peut pas être clos définitivement, ou `null`. */
+function refusDefinitif(id) {
+    var t = _trimestre(id);
+    if (!t) return MOTS.erreurs.introuvable;
+    if (!t.archive) return MOTS.definitif.nonClos;
+    // « Consulter » un trimestre clos le rend actif : `supprimerTrimestre` le refuserait de toute façon.
+    if (t.actif) return MOTS.definitif.actif;
+    return null;
+}
+
+/**
+ * Détruit dans Luciole un trimestre DÉJÀ CLOS, et n'en garde qu'une trace sans nom.
+ * La trace s'écrit APRÈS la destruction réussie : un refus ne laisse rien derrière lui.
+ * @returns {Promise<Object>} le résultat de `supprimerTrimestre`, plus `trace`
+ */
+async function cloreDefinitivement(id, options) {
+    var refus = refusDefinitif(id);
+    if (refus) return { success: false, error: refus };
+    var t = _trimestre(id);
+    var fiches = window.db.getSync(id + '_groupeEtudiants', null);
+    var trace = {
+        id: id,
+        nom: t.nom || id,
+        dateFin: t.dateFin || null,
+        closDefinitivementLe: new Date().toISOString().split('T')[0],
+        eleves: Array.isArray(fiches) ? fiches.length : 0,
+        fichier: (options && options.fichier) || (t.codexDataAnonyme && t.codexDataAnonyme.nom) || null
+    };
+    var resultat = await window.supprimerTrimestre(id);
+    if (!resultat || !resultat.success) return Object.assign({ success: false }, resultat);
+    window.db.setSync(CLE_TRACES, tracesGardees().filter(function(x) { return x && x.id !== id; }).concat([trace]));
+    if (typeof window.db.flush === 'function') await window.db.flush();
+    resultat.trace = trace;
+    return resultat;
+}
+
+/** Une date `AAAA-MM-JJ` en lettres, par le seul formateur de l'application (« 1er décembre 2031 »). */
+function _dateLongue(iso) {
+    return window.dateEnLettres(String(iso) + 'T12:00:00') || String(iso || '');
+}
+
+/** Les trimestres clos qui portent encore des noms : ceux que l'accueil rappelle. Jamais la démo, jamais l'actif. */
+function trimestresARappeler() {
+    var liste = typeof window.obtenirTrimestres === 'function' ? window.obtenirTrimestres() : [];
+    return (liste || []).filter(function(t) { return t && t.archive === true && !t.actif && !estLaDemo(t); });
+}
+
+/** Le rappel de l'accueil, en HTML (les noms de trimestre sont échappés). Vide s'il n'y a rien à rappeler. */
+function genererRappel() {
+    var e = window.echapperHtml;
+    var lignes = trimestresARappeler().map(function(t) {
+        return '<div class="accueil-rappel-cloture" role="note">'
+            + '<p class="accueil-rappel-cloture-texte">' + e(MOTS.rappel.ligne(t.nom || t.id, _dateLongue(t.dateFin))) + ' ' + e(MOTS.rappel.aide) + '</p>'
+            + '<button type="button" class="btn btn-neutre" data-action="confirmerClotureDefinitive" data-param="' + e(t.id) + '">' + e(MOTS.rappel.bouton) + '</button>'
+            + '</div>';
+    });
+    return lignes.join('');
+}
+
+/* ===============================
    LA FENÊTRE
    =============================== */
 
@@ -389,11 +540,11 @@ function _montrer(el, oui) { el.hidden = !oui; }
 function _noteEnMots(n) { return window.formaterNoteNombre(n); }
 
 /** L'étape des notes : la liste se remplit quand elle est lue (`_dessinerListeDesNotes`). */
-function _construireEtapeNotes(r) {
+function _construireEtapeNotes(r, mode) {
     var N = MOTS.notes;
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': 'notes' });
     bloc.appendChild(_el('h4', 'cloture-etape-titre', N.etape));
-    bloc.appendChild(_el('p', 'cloture-aide', N.aide));
+    bloc.appendChild(_el('p', 'cloture-aide', mode.definitif ? MOTS.definitif.notesAide : N.aide));
     r.notesSaisie = _el('div', 'cloture-notes');
     r.notesListe = _el('div', 'cloture-notes-liste', N.chargement);
     r.btnConfirmerNotes = _el('button', 'btn btn-principal', N.confirmer, { type: 'button', 'data-cloture': 'confirmer-notes' });
@@ -409,23 +560,25 @@ function _construireEtapeNotes(r) {
     return bloc;
 }
 
-function _ligneDeNote(e) {
+function _ligneDeNote(e, definitif) {
     var N = MOTS.notes;
     var ligne = _el('div', 'cloture-note-ligne');
     ligne.appendChild(_el('span', 'cloture-note-nom', e.nom));
     ligne.appendChild(_el('span', 'cloture-note-calculee', e.calculee === null ? N.sansCalcul : N.calculee(_noteEnMots(e.calculee))));
     var champ = _el('input', 'controle-form cloture-note-champ', null, { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'data-cloture-note-da': e.da, 'aria-label': N.champ(e.nom) });
     var depart = e.retenue !== null ? e.retenue : e.calculee;
+    // Clore définitivement : une liste déjà confirmée dans cette fenêtre repart de ce qui a été inscrit.
+    if (definitif && e.livree !== undefined) depart = e.livree;
     champ.value = depart === null ? '' : _noteEnMots(depart);
     ligne.appendChild(champ);
     return ligne;
 }
 
-function _dessinerListeDesNotes(r, liste) {
+function _dessinerListeDesNotes(r, liste, definitif) {
     r.notesListe.textContent = '';
     liste.forEach(function(g) {
         if (liste.length > 1 || g.titre) r.notesListe.appendChild(_el('h5', 'cloture-notes-groupe', g.titre));
-        g.eleves.forEach(function(e) { r.notesListe.appendChild(_ligneDeNote(e)); });
+        g.eleves.forEach(function(e) { r.notesListe.appendChild(_ligneDeNote(e, definitif)); });
     });
 }
 
@@ -445,6 +598,8 @@ function _saisiesLues(r, liste) {
 }
 
 function _dessinerNotes(r, etat) {
+    // Clore définitivement, notes déjà inscrites à « Clore » : pas de liste.
+    if (!r.notesSaisie) { _montrer(r.attenteNotes, false); return true; }
     var confirmees = etat.notes === 'confirmees';
     _montrer(r.notesSaisie, !confirmees);
     _montrer(r.etatNotes, confirmees);
@@ -464,10 +619,12 @@ async function _gesteConfirmerNotes(r, etat) {
         etat.occupe = true;
         _dessiner(r, etat);
         try {
-            var res = await confirmerNotes(etat.id, etat.liste, lues.saisies);
+            var res = await confirmerNotes(etat.id, etat.liste, lues.saisies, { clos: !!etat.definitif });
             etat.livrees = res.livrees;
             etat.compteNotes = res.compte;
             etat.notes = 'confirmees';
+            // Clore définitivement : une liste revue SANS changement laisse valable le fichier fait à « Clore ».
+            if (etat.dejaFait && _memesNotes(res.livrees, etat.inscrites)) etat.fichier = 'deja';
         } catch (e) {
             console.error('[Clôture] Notes livrées :', e);
             etat.messageNotes = MOTS.notes.refus;
@@ -475,7 +632,12 @@ async function _gesteConfirmerNotes(r, etat) {
         etat.occupe = false;
     }
     _dessiner(r, etat);
-    if (etat.notes === 'confirmees') r.pseudonyme.focus();
+    if (etat.notes === 'confirmees') (etat.fichier === 'deja' ? r.nomRetape : r.pseudonyme).focus();
+}
+
+function _memesNotes(a, b) {
+    var trie = function(o) { return JSON.stringify(Object.keys(o || {}).sort().map(function(da) { return [da, _nombre(o[da].note), !!o[da].retenue]; })); };
+    return !!a && !!b && trie(a) === trie(b);
 }
 
 /** « Revoir les notes » : la liste est relue en base, et le fichier, qui porte les notes, est à refaire. */
@@ -495,15 +657,21 @@ async function _chargerLesNotes(r, etat) {
         console.error('[Clôture] Lecture des notes :', e);
         etat.liste = [];
     }
-    _dessinerListeDesNotes(r, etat.liste);
+    _dessinerListeDesNotes(r, etat.liste, etat.definitif);
     etat.notes = 'saisie';
     _dessiner(r, etat);
 }
 
-function _construireEtape1(r) {
+function _construireEtape1(r, mode) {
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '1' });
     bloc.appendChild(_el('h4', 'cloture-etape-titre', MOTS.etape1));
-    bloc.appendChild(_el('p', 'cloture-aide', MOTS.etape1Aide));
+    bloc.appendChild(_el('p', 'cloture-aide', mode.definitif ? MOTS.definitif.etape1Aide : MOTS.etape1Aide));
+    // Clore définitivement : le fichier préparé maintenant ne porte plus ce que « Clore » a effacé. Dit seulement
+    // quand un fichier se prépare (pas à côté du rappel d'un fichier déjà fait, qui, lui, les porte).
+    if (mode.definitif && !mode.mesures) {
+        r.sansMesures = _el('p', 'cloture-aide', MOTS.definitif.etape1SansMesures, { 'data-cloture-note': 'sans-mesures' });
+        bloc.appendChild(r.sansMesures);
+    }
 
     r.attenteNotes = _el('p', 'ui-dialogue-case-aide cloture-attente', MOTS.notes.attente);
     bloc.appendChild(r.attenteNotes);
@@ -532,9 +700,11 @@ function _construireEtape1(r) {
     bloc.appendChild(r.relecture);
 
     r.etat1 = _el('p', 'cloture-etat', null, { role: 'status' });
+    r.aideDeja = _el('p', 'cloture-aide', MOTS.definitif.dejaFaitAide);
+    bloc.appendChild(r.etat1);
+    bloc.appendChild(r.aideDeja);
     r.btnRevenir = _el('button', 'btn btn-neutre', MOTS.revenir, { type: 'button', 'data-cloture': 'revenir' });
     r.message = _el('p', 'cloture-refus', null, { role: 'alert' });
-    bloc.appendChild(r.etat1);
     bloc.appendChild(r.btnRevenir);
     bloc.appendChild(r.message);
     return bloc;
@@ -553,20 +723,36 @@ function _construireEtape2(r) {
     return bloc;
 }
 
-function _construire(trimestre) {
+/** Clore définitivement : ce qui part, ce qui reste hors de portée, et le nom à retaper. */
+function _construireEtape2Definitive(r, trimestre, mode) {
+    var D = MOTS.definitif;
+    var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '2' });
+    bloc.appendChild(_el('h4', 'cloture-etape-titre', D.etape2));
+    bloc.appendChild(_el('p', 'cloture-aide', D.detruit));
+    bloc.appendChild(_el('p', 'cloture-aide', D.resteDehors));
+    bloc.appendChild(_el('p', 'cloture-aide', D.resteDedans));
+    r.sansFichierDefinitif = _el('p', 'cloture-avis', D.sansFichier, { 'data-cloture-note': 'rien-ne-reste' });
+    bloc.appendChild(r.sansFichierDefinitif);
+    bloc.appendChild(_el('label', 'cloture-libelle', D.saisie(trimestre.nom || trimestre.id), { 'for': 'cloture-nom-retape' }));
+    r.nomRetape = _el('input', 'controle-form', null, { type: 'text', id: 'cloture-nom-retape', autocomplete: 'off', 'data-cloture-saisie': 'nom' });
+    bloc.appendChild(r.nomRetape);
+    return bloc;
+}
+
+function _construire(trimestre, mode) {
     var r = {};
     r.overlay = _el('div', 'modal-overlay actif', null, { id: 'overlay-cloture-trimestre', role: 'presentation' });
     var modal = _el('div', 'modal-contenu modal-cloture', null, { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cloture-titre' });
-    modal.appendChild(_el('h3', 'modal-titre', MOTS.titre(trimestre.nom), { id: 'cloture-titre' }));
+    modal.appendChild(_el('h3', 'modal-titre', mode.definitif ? MOTS.definitif.titre(trimestre.nom) : MOTS.titre(trimestre.nom), { id: 'cloture-titre' }));
     var corps = _el('div', 'modal-section');
-    corps.appendChild(_el('p', null, MOTS.intro));
-    corps.appendChild(_construireEtapeNotes(r));
-    corps.appendChild(_construireEtape1(r));
-    corps.appendChild(_construireEtape2(r));
+    corps.appendChild(_el('p', null, mode.definitif ? MOTS.definitif.intro : MOTS.intro));
+    corps.appendChild(_construireEtapeNotes(r, mode));
+    corps.appendChild(_construireEtape1(r, mode));
+    corps.appendChild(mode.definitif ? _construireEtape2Definitive(r, trimestre, mode) : _construireEtape2(r));
     modal.appendChild(corps);
     var actions = _el('div', 'modal-actions');
     r.btnAnnuler = _el('button', 'btn btn-neutre', MOTS.annuler, { type: 'button', 'data-cloture': 'annuler' });
-    r.btnClore = _el('button', 'btn btn-principal', MOTS.clore, { type: 'button', 'data-cloture': 'clore' });
+    r.btnClore = _el('button', mode.definitif ? 'btn btn-supprimer' : 'btn btn-principal', mode.definitif ? MOTS.definitif.clore : MOTS.clore, { type: 'button', 'data-cloture': 'clore' });
     actions.appendChild(r.btnAnnuler);
     actions.appendChild(r.btnClore);
     modal.appendChild(actions);
@@ -619,25 +805,55 @@ function _choixLus(r) {
     return choix;
 }
 
-/** L'écran suit l'état : 'saisie' → 'relecture' → 'enregistre', ou 'refuse'. */
-function _dessiner(r, etat) {
-    var notees = _dessinerNotes(r, etat);
-    var decide = notees && (etat.fichier === 'enregistre' || etat.fichier === 'refuse');
+function _nomRetapeJuste(r, etat) {
+    return !!r.nomRetape && r.nomRetape.value.trim() === etat.nomTrimestre;
+}
+
+/** Ce que l'étape 1 dit une fois le fichier décidé : enregistré, refusé, ou déjà fait à « Clore ». */
+function _motDuFichier(etat) {
+    if (etat.fichier === 'enregistre') return MOTS.fichierEnregistre(etat.nomFichier);
+    if (etat.fichier === 'refuse') return MOTS.fichierRefuse;
+    if (etat.fichier === 'deja') return MOTS.definitif.dejaFait(etat.dejaFait.nom, _dateLongue(etat.dejaFait.date));
+    return '';
+}
+
+function _dessinerEtape1(r, etat, decide, notees) {
     _montrer(r.saisie, notees && etat.fichier === 'saisie');
     _montrer(r.relecture, etat.fichier === 'relecture');
     _montrer(r.etat1, decide);
-    _montrer(r.btnRevenir, etat.fichier === 'refuse');
-    r.etat1.textContent = etat.fichier === 'enregistre' ? MOTS.fichierEnregistre(etat.nomFichier)
-        : (etat.fichier === 'refuse' ? MOTS.fichierRefuse : '');
+    _montrer(r.aideDeja, etat.fichier === 'deja');
+    _montrer(r.btnRevenir, etat.fichier === 'refuse' || etat.fichier === 'deja');
+    r.btnRevenir.textContent = etat.fichier === 'deja' ? MOTS.definitif.refaire : MOTS.revenir;
+    r.etat1.textContent = _motDuFichier(etat);
     r.message.textContent = etat.message || '';
     _montrer(r.message, !!etat.message);
-    _montrer(r.sansFichier, etat.fichier === 'refuse');
-    _montrer(r.attente, !decide);
-    r.btnClore.disabled = !decide || etat.occupe;
+    if (r.sansMesures) _montrer(r.sansMesures, etat.fichier === 'saisie' || etat.fichier === 'relecture');
     r.btnPreparer.disabled = etat.occupe;
     r.btnRefuser.disabled = etat.occupe;
     r.btnEnregistrer.disabled = etat.occupe;
     r.btnPreparer.textContent = etat.occupe && etat.fichier === 'saisie' ? MOTS.preparation : MOTS.preparer;
+}
+
+/** Clore définitivement : le nom à retaper attend le fichier, le bouton attend le nom juste. */
+function _dessinerFinDefinitive(r, etat, decide) {
+    _montrer(r.sansFichierDefinitif, etat.fichier === 'refuse');
+    r.nomRetape.disabled = !decide || etat.occupe;
+    r.btnClore.disabled = !decide || etat.occupe || !_nomRetapeJuste(r, etat);
+    r.btnClore.textContent = etat.detruit ? MOTS.definitif.enCours : MOTS.definitif.clore;
+}
+
+/**
+ * L'écran suit l'état : 'saisie' → 'relecture' → 'enregistre', ou 'refuse'. Clore définitivement part de
+ * 'deja' quand un fichier a été enregistré à « Clore » : il est rappelé, pas refait d'office.
+ */
+function _dessiner(r, etat) {
+    var notees = _dessinerNotes(r, etat);
+    var decide = notees && (etat.fichier === 'enregistre' || etat.fichier === 'refuse' || etat.fichier === 'deja');
+    _dessinerEtape1(r, etat, decide, notees);
+    if (etat.definitif) { _dessinerFinDefinitive(r, etat, decide); return; }
+    _montrer(r.sansFichier, etat.fichier === 'refuse');
+    _montrer(r.attente, !decide);
+    r.btnClore.disabled = !decide || etat.occupe;
 }
 
 function _motDeLErreur(e) {
@@ -692,10 +908,34 @@ async function _gesteEnregistrer(r, etat) {
     }
     etat.occupe = false;
     _dessiner(r, etat);
-    if (etat.fichier === 'enregistre') r.btnClore.focus();
+    if (etat.fichier === 'enregistre') (r.nomRetape || r.btnClore).focus();
+}
+
+async function _gesteCloreDefinitivement(r, etat, fermer) {
+    if (!_nomRetapeJuste(r, etat)) return;
+    etat.occupe = true;
+    etat.detruit = true;
+    etat.message = '';
+    _dessiner(r, etat);
+    var resultat;
+    try {
+        resultat = await cloreDefinitivement(etat.id, { fichier: etat.fichier === 'enregistre' ? etat.nomFichier : null });
+    } catch (e) {
+        console.error('[Clôture] Clôture définitive :', e);
+        resultat = { success: false, error: (e && e.message) || 'erreur' };
+    }
+    if (resultat && resultat.success) {
+        fermer({ clos: true, definitif: true, fichiers: resultat.fichiers || null });
+        return;
+    }
+    etat.occupe = false;
+    etat.detruit = false;
+    etat.message = 'Erreur : ' + ((resultat && (resultat.error || resultat.message)) || 'clôture refusée');
+    _dessiner(r, etat);
 }
 
 function _gesteClore(r, etat, fermer) {
+    if (etat.definitif) { _gesteCloreDefinitivement(r, etat, fermer); return; }
     var resultat = clore(etat.id, { fichier: etat.fichier === 'enregistre' ? etat.nomFichier : null, notes: etat.livrees });
     if (resultat && resultat.success) {
         fermer({ clos: true, effaces: resultat.effaces || 0 });
@@ -710,15 +950,26 @@ function _gesteClore(r, etat, fermer) {
  * Ouvre la fenêtre de clôture. Rend une promesse : `{ clos: true, effaces }` si le trimestre est clos,
  * `{ clos: false }` si la fenêtre est fermée sans clore.
  */
-function ouvrir(id) {
+function ouvrir(id, options) {
     var trimestre = _trimestre(id);
     if (!trimestre) return Promise.resolve({ clos: false, erreur: MOTS.erreurs.introuvable });
+    var definitif = !!(options && options.definitif);
+    if (definitif) {
+        var refus = refusDefinitif(id);
+        if (refus) return Promise.resolve({ clos: false, erreur: refus });
+    }
     return new Promise(function(resolve) {
         var focusAvant = document.activeElement;
-        var r = _construire(trimestre);
+        var deja = definitif && trimestre.codexDataAnonyme && trimestre.codexDataAnonyme.nom ? trimestre.codexDataAnonyme : null;
+        // La liste des notes : à faire à « Clore » ; à « Clore définitivement », à faire si elle n'a jamais été inscrite,
+        // sinon déjà confirmée et à revoir au besoin (« Revoir les notes »).
+        var inscrites = definitif && notesInscrites(id) ? window.db.getSync(id + '_' + CLE_NOTES, {}) : null;
+        var avecNotes = !inscrites;
+        var r = _construire(trimestre, { definitif: definitif, mesures: definitif && mesuresEncoreLa(id) });
         var etat = {
-            id: id, fichier: 'saisie', session: null, nomFichier: '', message: '', occupe: false,
-            notes: 'chargement', liste: [], livrees: null, compteNotes: null, messageNotes: ''
+            id: id, fichier: deja ? 'deja' : 'saisie', session: null, nomFichier: '', message: '', occupe: false,
+            definitif: definitif, dejaFait: deja, nomTrimestre: String(trimestre.nom || trimestre.id).trim(), detruit: false,
+            notes: avecNotes ? 'chargement' : 'confirmees', liste: [], livrees: inscrites, inscrites: inscrites, compteNotes: inscrites ? _compteDesNotes(inscrites) : null, messageNotes: ''
         };
         r.pseudonyme.value = pseudonymeGarde();
 
@@ -732,7 +983,7 @@ function ouvrir(id) {
         }
         function surTouche(e) {
             // Une fenêtre de l'application ouverte par-dessus (« Téléchargement lancé ») répond d'abord.
-            if (e.key !== 'Escape' || document.getElementById('overlay-ui-dialogue')) return;
+            if (e.key !== 'Escape' || document.getElementById('overlay-ui-dialogue') || etat.detruit) return;
             e.preventDefault();
             fermer({ clos: false });
         }
@@ -740,7 +991,7 @@ function ouvrir(id) {
             'confirmer-notes': function() { _gesteConfirmerNotes(r, etat); },
             'revoir-notes': function() { _gesteRevoirNotes(r, etat); },
             preparer: function() { _gestePreparer(r, etat); },
-            refuser: function() { etat.fichier = 'refuse'; etat.session = null; etat.message = ''; _dessiner(r, etat); r.btnClore.focus(); },
+            refuser: function() { etat.fichier = 'refuse'; etat.session = null; etat.message = ''; _dessiner(r, etat); (r.nomRetape || r.btnClore).focus(); },
             revenir: function() { etat.fichier = 'saisie'; etat.message = ''; _dessiner(r, etat); r.pseudonyme.focus(); },
             enregistrer: function() { _gesteEnregistrer(r, etat); },
             annuler: function() { fermer({ clos: false }); },
@@ -752,21 +1003,30 @@ function ouvrir(id) {
             var geste = gestes[bouton.getAttribute('data-cloture')];
             if (geste) geste();
         });
+        // Le nom retapé allume ou éteint « Clore définitivement » à chaque frappe.
+        if (r.nomRetape) r.nomRetape.addEventListener('input', function() { _dessiner(r, etat); });
         document.addEventListener('keydown', surTouche, true);
         document.body.appendChild(r.overlay);
         _dessiner(r, etat);
-        r.btnAnnuler.focus();
-        _chargerLesNotes(r, etat);
+        if (avecNotes) { r.btnAnnuler.focus(); _chargerLesNotes(r, etat); }
+        else (deja ? r.nomRetape : r.pseudonyme).focus();
     });
 }
 
 window.ClotureTrimestre = {
     CLE_PSEUDONYME: CLE_PSEUDONYME,
+    CLE_TRACES: CLE_TRACES,
     MOTS: MOTS,
     ouvrir: ouvrir,
+    cloreDefinitivement: cloreDefinitivement,
+    refusDefinitif: refusDefinitif,
+    tracesGardees: tracesGardees,
+    trimestresARappeler: trimestresARappeler,
+    genererRappel: genererRappel,
     CLE_NOTES: CLE_NOTES,
     listeDesNotes: listeDesNotes,
     notesLivreesDe: notesLivreesDe,
+    notesInscrites: notesInscrites,
     confirmerNotes: confirmerNotes,
     preparerFichier: preparerFichier,
     reglagesDeLaPratique: reglagesDeLaPratique,

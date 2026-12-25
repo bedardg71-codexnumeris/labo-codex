@@ -231,6 +231,19 @@ function genererTache(t) {
  *
  * Aucun style= inline — tout passe par les classes CSS de index.html.
  */
+/**
+ * « Clore définitivement » (24 déc. 2026) : un trimestre clos qui porte encore des noms est rappelé en tête de
+ * l'accueil (décision de Grégoire, 8 h 41). Luciole ne détruit rien d'elle-même : le rappel offre le geste.
+ */
+function rappelDeCloture() {
+    try {
+        return window.ClotureTrimestre ? window.ClotureTrimestre.genererRappel() : '';
+    } catch (e) {
+        console.warn('[Accueil] rappel de clôture indisponible', e);
+        return '';
+    }
+}
+
 function afficherAccueilContenu(conteneur) {
     const version = window.VERSION_MAJEURE || '';
     // Le build à côté de la version (Grégoire, 11 nov. 2026 : « c'est le lieu le plus rapide pour l'identifier »), lu de
@@ -256,8 +269,11 @@ function afficherAccueilContenu(conteneur) {
         console.warn('[Accueil] bloc d’arrivée indisponible', e);
     }
 
+    const rappelCloture = rappelDeCloture();
+
     conteneur.innerHTML = `
         ${arrivee}
+        ${rappelCloture}
         ${aujourdhui ? aujourdhui : `${genererBanniereBienvenue()}
 
         <div class="accueil-section-label">Tâches</div>
