@@ -416,13 +416,16 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
     // Réinitialiser le filtre groupe local (redondant avec le dropdown entête)
     const filtreGroupe = document.getElementById('filtre-groupe-liste');
     if (filtreGroupe) filtreGroupe.value = '';
+    // 1.294, lot B (#470) : comme au démarrage (js/main.js), un onglet du Suivi ne se redessine ici que s'il est à
+    // l'écran ; caché, il se dessine en s'ouvrant (js/navigation.js). Ce que le Suivi du groupe PRÉPARE (séances,
+    // indices A, C et P, patterns) reste fait dans tous les cas pour le groupe qui vient d'être activé.
     if (typeof afficherListeEtudiantsConsultation === 'function') {
-        afficherListeEtudiantsConsultation();
+        window.dessinerSiALEcran('suivi-liste', afficherListeEtudiantsConsultation);
     }
 
     // 🆕 BETA 95.6 : Rafraîchir le tableau de bord aperçu (badges nb étudiants)
     if (typeof chargerTableauBordApercu === 'function') {
-        chargerTableauBordApercu();
+        window.actualiserSuiviGroupe();
     }
 
     // 🆕 BETA 95.6 : Rafraîchir le profil étudiant si affiché
