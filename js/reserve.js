@@ -1856,7 +1856,7 @@ async function _afficherEstimation() {
     try {
         var est = await estimerVersement(trimestre, groupeId);
         if (est.erreur) {
-            apercu.innerHTML = '<span style="color: var(--rouge);">' + _echapper(est.erreur) + '</span>';
+            apercu.innerHTML = '<span style="color: var(--texte-rouge);">' + _echapper(est.erreur) + '</span>';   // security-ok: _echapper() passe par echapperHtml (défini plus haut dans ce fichier)
             return;
         }
 
@@ -1868,7 +1868,7 @@ async function _afficherEstimation() {
                 ' (~' + _echapper(window.TailleFichier.dire(est.tailleEstimee)) + ')</div>';
     } catch (e) {
         console.warn('[Archives] Erreur estimation:', e);
-        apercu.innerHTML = '<span style="color: var(--rouge);">Erreur : ' + _echapper(e.message || e) + '</span>';
+        apercu.innerHTML = '<span style="color: var(--texte-rouge);">Erreur : ' + _echapper(e.message || e) + '</span>';   // security-ok: _echapper() passe par echapperHtml (défini plus haut dans ce fichier)
     }
 }
 

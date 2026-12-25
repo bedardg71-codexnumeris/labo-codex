@@ -732,7 +732,7 @@ function rendreBlocsConsignes() {
             const a = bloc.ancre;
             return `
         <div class="champ-perso champ-perso-ancre" data-champ-id="${echapperHtml(a.cle)}" data-ancre="${echapperHtml(a.cle)}"
-             style="border: 1px solid var(--bordure-moyenne, #ccc); border-radius: var(--rayon-moyen, 6px); padding: 12px;">
+             style="border: 1px solid var(--bordure-moyenne, #ccc); border-radius: var(--radius-moyen); padding: 12px;">
             <!-- L'infobulle du bloc : sur la rangée du titre (survol, appui long) et sur la phrase d'en dessous, qu'un doigt
                  ouvre d'un toucher bref : la rangée ne porte que des contrôles (lot « points i », 2 déc. 2026). -->
             <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 4px;" data-tooltip="${echapperHtml(a.tooltip)}">
@@ -748,7 +748,7 @@ function rendreBlocsConsignes() {
 
         return `
         <div class="champ-perso" data-champ-id="${echapperHtml(bloc.ref)}"
-             style="border: 1px solid var(--bordure-moyenne, #ccc); border-radius: var(--rayon-moyen, 6px); padding: 12px;">
+             style="border: 1px solid var(--bordure-moyenne, #ccc); border-radius: var(--radius-moyen); padding: 12px;">
             <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
                 <input type="text" class="controle-form champ-perso-titre" style="flex: 1;"
                     placeholder="Nom du champ — ex : Remise du travail"
@@ -1446,7 +1446,7 @@ function afficherEcartAvecLaCarte(inputDate, spanInfo, proposee, contexte) {
     bouton.type = 'button';
     bouton.className = 'btn-lien-echeance-carte';
     bouton.textContent = 'Utiliser cette date';
-    bouton.style.cssText = 'background: none; border: none; padding: 0; font-size: inherit; color: var(--lien, #0066cc); text-decoration: underline; cursor: pointer;';
+    bouton.style.cssText = 'background: none; border: none; padding: 0; font-size: inherit; color: var(--texte-bleu); text-decoration: underline; cursor: pointer;';
     bouton.addEventListener('click', () => {
         inputDate.value = proposee;
         if (spanInfo) afficherInfoSeanceEcheance(spanInfo, proposee, contexte);
@@ -3235,7 +3235,7 @@ async function afficherToutesLesProductionsParType() {
     // Section 1: Portfolio + Artefacts
     if (portfolio || artefacts.length > 0) {
         html += `
-            <details class="production-section" open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
+            <details open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
                      border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
                          color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
@@ -3264,7 +3264,7 @@ async function afficherToutesLesProductionsParType() {
     // Section 2: Évaluations sommatives
     if (sommatives.length > 0) {
         html += `
-            <details class="production-section" open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
+            <details open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
                      border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
                          color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
@@ -3287,7 +3287,7 @@ async function afficherToutesLesProductionsParType() {
     // Section 3: Évaluations formatives
     if (formatives.length > 0) {
         html += `
-            <details class="production-section" style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
+            <details style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
                      border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
                          color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;

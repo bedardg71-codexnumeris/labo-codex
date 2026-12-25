@@ -1212,11 +1212,13 @@ async function copierRapportBug(btn) {
         if (btn) {
             const texteOriginal = btn.textContent;
             btn.innerHTML = '<span class="icone-inline icone-inline--check" aria-hidden="true"></span>Copié !';
-            btn.style.background = 'var(--vert-positif)';
+            btn.style.background = 'var(--vert-succes)';
+            btn.style.color = 'var(--texte-sur-vif)';
 
             setTimeout(() => {
                 btn.textContent = texteOriginal;
                 btn.style.background = '';
+                btn.style.color = '';
             }, 2000);
         }
     } catch (err) {
@@ -1287,10 +1289,12 @@ async function telechargerRapportTxt(btn) {
     if (btn && succes) {
         const texteOriginal = btn.textContent;
         btn.innerHTML = '<span class="icone-inline icone-inline--check" aria-hidden="true"></span>Enregistré !';
-        btn.style.background = 'var(--vert-positif)';
+        btn.style.background = 'var(--vert-succes)';
+        btn.style.color = 'var(--texte-sur-vif)';
         setTimeout(() => {
             btn.textContent = texteOriginal;
             btn.style.background = '';
+            btn.style.color = '';
         }, 2000);
     }
 }
@@ -1372,8 +1376,9 @@ function envoyerRapportParCourriel(btn) {
             if (btn) {
                 var texteOrig = btn.textContent;
                 btn.textContent = 'Rapport copié — colle-le dans le courriel';
-                btn.style.background = 'var(--vert-positif)';
-                setTimeout(function() { btn.textContent = texteOrig; btn.style.background = ''; }, 3000);
+                btn.style.background = 'var(--vert-succes)';
+                btn.style.color = 'var(--texte-sur-vif)';
+                setTimeout(function() { btn.textContent = texteOrig; btn.style.background = ''; btn.style.color = ''; }, 3000);
             }
             return;
         }
@@ -1382,8 +1387,9 @@ function envoyerRapportParCourriel(btn) {
         if (btn) {
             var texteOriginal = btn.textContent;
             btn.innerHTML = '<span class="icone-inline icone-inline--check" aria-hidden="true"></span>Envoyé !';
-            btn.style.background = 'var(--vert-positif)';
-            setTimeout(function() { btn.textContent = texteOriginal; btn.style.background = ''; }, 2000);
+            btn.style.background = 'var(--vert-succes)';
+            btn.style.color = 'var(--texte-sur-vif)';
+            setTimeout(function() { btn.textContent = texteOriginal; btn.style.background = ''; btn.style.color = ''; }, 2000);
         }
 
         // Ouvrir le client courriel

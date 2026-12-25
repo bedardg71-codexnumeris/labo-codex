@@ -931,7 +931,7 @@
 
         const div = document.createElement('div');
         div.id = 'resolution-avertissement';
-        div.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;padding:10px 16px;background:var(--couleur-attention,#f0ad4e);color:var(--couleur-texte-sombre,#333);font-size:var(--taille-controle);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)';
+        div.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;padding:10px 16px;background:var(--pastille-attention-fond);color:var(--pastille-attention-texte);font-size:var(--taille-controle);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)';
         div.textContent = msg;
         div.title = 'Clique pour fermer';
         div.addEventListener('click', () => div.remove());
@@ -2329,7 +2329,7 @@
         let colGauche = '<div class="pipeline-col-originaux">';
         colGauche += '<div class="pipeline-col-titre">Originaux</div>';
         if (queue.length >= 2) {
-            colGauche += `<button type="button" class="btn btn-secondaire btn-sm pipeline-btn-reunir" data-action="travauxUI.reunirCopiePipeline" ${selectionReunir.size < 2 ? 'disabled' : ''}>R\u00e9unir en une production</button>`;
+            colGauche += `<button type="button" class="btn btn-secondaire pipeline-btn-reunir" data-action="travauxUI.reunirCopiePipeline" ${selectionReunir.size < 2 ? 'disabled' : ''}>R\u00e9unir en une production</button>`;
         }
         queue.forEach((f, index) => {
             const thumb = f.thumbnailDataUrl || travauxStockage.obtenirThumbnailSync(f.id);
@@ -2467,9 +2467,9 @@
         // Alerte globale : blobs manquants après restauration session
         const nbBlobsManquants = queue.filter(f => !f.fichier && !f.reglagesEnRejeu).length;
         if (nbBlobsManquants > 0) {
-            colCentre += `<div class="pipeline-alerte-blobs" style="margin-top:8px; padding:8px 10px; background: var(--alerte-fond-attention)); border-radius: var(--radius-moyen); border-left: 3px solid var(--alerte-texte-attention);">
+            colCentre += `<div style="margin-top:8px; padding:8px 10px; background: var(--alerte-fond-attention)); border-radius: var(--radius-moyen); border-left: 3px solid var(--alerte-texte-attention);">
                 <p class="u-texte-petit" style="margin:0 0 6px 0; color: var(--alerte-texte-attention);"><strong>${nbBlobsManquants} fichier${nbBlobsManquants > 1 ? 's' : ''}</strong> ${nbBlobsManquants > 1 ? 'doivent' : 'doit'} \u00eatre re-d\u00e9pos\u00e9${nbBlobsManquants > 1 ? 's' : ''} (session restaur\u00e9e).</p>
-                <button class="btn btn-secondaire btn-sm" data-action="travauxUI.redeposerFichiers">Re-d\u00e9poser les fichiers</button>
+                <button class="btn btn-secondaire" data-action="travauxUI.redeposerFichiers">Re-d\u00e9poser les fichiers</button>
             </div>`;
         }
 
@@ -5200,7 +5200,7 @@
                         '<h3 style="margin-top:0">Doublon d\u00e9tect\u00e9' + echapperHtml(compteur) + '</h3>' +
                         '<p>Un fichier existe d\u00e9j\u00e0 pour <strong>' + echapperHtml(nomEtudiant) + '</strong> \u2014 <strong>' + echapperHtml(nomProd) + '</strong>.</p>' +
                         explicationCritere +
-                        '<p style="font-size:var(--taille-petit);color:var(--couleur-texte-secondaire)">' +
+                        '<p style="font-size:var(--taille-petit);color:var(--texte-secondaire)">' +
                             'Existant\u00a0: ' + echapperHtml(typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(d.fichierExistant.nomFichier, d.fichierExistant.etudiantDA) : d.fichierExistant.nomFichier) + '<br>' +
                             'Nouveau\u00a0: ' + echapperHtml(typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(d.fichierPrepare.nomFichier, d.fichierPrepare.etudiantDA) : d.fichierPrepare.nomFichier) +
                         '</p>' +

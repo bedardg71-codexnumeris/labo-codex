@@ -1283,7 +1283,7 @@ async function afficherStatutSnapshots() {
         const infoCours = db.getSync('infoCours', null);
         if (!infoCours) {
             elemContexteGC.textContent = 'Aucun groupe-cours actif';
-            elemContexteGC.style.color = 'var(--orange-attention, #ff9800)';
+            elemContexteGC.style.color = 'var(--alerte-texte-attention)';
         } else {
             const sigle = infoCours.codeCours || infoCours.sigle || '';
             const groupeNumBrut = infoCours.groupe;

@@ -2449,8 +2449,8 @@ function afficherMessageCompteurPresences(message) {
     if (!compteur || !zoneMessage || !blocNormal) return;
 
     // Changer le style pour indiquer un état spécial
-    compteur.style.borderLeftColor = 'var(--jaune-principal, #f0ad4e)';
-    compteur.style.background = 'var(--jaune-tres-pale, #fff8e1)';
+    compteur.style.borderLeftColor = 'var(--alerte-bordure-attention)';
+    compteur.style.background = 'var(--alerte-fond-attention)';
     compteur.style.padding = '12px 16px';
 
     // #782 (7 sept. 2026) : `textContent`, plus `innerHTML` + echapperHtml().

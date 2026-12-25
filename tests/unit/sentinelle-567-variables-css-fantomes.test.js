@@ -41,6 +41,9 @@ function mesurer() {
         // var(--x) fermé DIRECTEMENT par ')' : pas de valeur de repli.
         for (const m of s.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*\)/g)) nu.set(m[1], (nu.get(m[1]) || 0) + 1);
         for (const m of s.matchAll(/(^|[\s;{])(--[a-zA-Z0-9_-]+)\s*:/g)) defined.add(m[2]);
+        // Une variable posée sur l'élément lui-même, dans un `style="--x: …"` écrit par le script, est
+        // définie là où elle sert (1.302 : `--critere-couleur`, la couleur d'un critère coché).
+        for (const m of s.matchAll(/style="(--[a-zA-Z0-9_-]+)\s*:/g)) defined.add(m[1]);
     }
     const fantomes = {}, fantomesSansRepli = {};
     for (const [k, n] of used) if (!defined.has(k)) fantomes[k] = n;
@@ -49,68 +52,10 @@ function mesurer() {
 }
 
 // Liste fermée au 29 août 2026 (#595) : variable → usages tolérés.
-const TOLEREES = {
-    "--accent": 5,
-    "--accent-primaire-hover": 1,
-    "--accent-principal": 5,
-    "--avertissement": 2,
-    "--avertissement-fond": 1,
-    "--blanc": 1,
-    "--bordure": 23,
-    "--bordure-discrete": 4,
-    "--bordure-douce": 6,
-    "--bordure-legere": 12,
-    "--bordure-subtile": 8,
-    "--couleur-attention": 2,
-    "--couleur-texte-secondaire": 1,
-    "--couleur-texte-sombre": 1,
-    "--critere-couleur": 4,
-    "--danger-500": 1,
-    "--erreur": 1,
-    "--fond-carte": 2,
-    "--fond-surface": 2,
-    "--fond-surface-clair": 1,
-    "--fond-survol": 1,
-    "--fond-survol-clair": 1,
-    "--gris-bordure": 5,
-    "--gris-leger": 5,
-    "--gris-pale": 12,
-    "--gris-texte": 10,
-    "--gris-texte-pale": 7,
-    "--info": 3,
-    "--jaune-clair": 1,
-    "--jaune-moyen": 1,
-    "--jaune-principal": 1,
-    "--jaune-tres-pale": 1,
-    "--lien": 1,
-    "--orange-attention": 15,
-    "--orange-fond": 1,
-    "--primaire": 2,
-    "--primary-500": 3,
-    "--rayon-moyen": 2,
-    "--rouge": 7,
-    "--shadow-elevee": 1,
-    "--surface-0": 1,
-    "--surface-1": 2,
-    "--surface-2": 3,
-    "--surface-alt": 1,
-    "--surface-elevee": 2,
-    "--surface-fond": 1,
-    "--surface-secondaire": 4,
-    "--surface-sureleve": 2,
-    "--surface-survol": 2,
-    "--surface-tertiaire": 1,
-    "--texte": 5,
-    "--texte-clair": 4,
-    "--texte-primaire": 6,
-    "--texte-principal-clair": 1,
-    "--turquoise-500": 2,
-    "--vert-fonce": 2,
-    "--vert-positif": 6,
-    "--vert-valide": 1,
-    "--violet-jeton": 3
-    // "--violet-pale" : son seul usage était la Banque d'évaluations, retirée par #489 (15 oct. 2026).
-};
+// 1.302 (25 déc. 2026) : la liste est VIDE. Les 59 noms et 181 usages qui restaient ont été remplacés,
+// famille par famille, par des variables de la palette ; aucun n'a été défini après coup sous son nom.
+// Le cliquet est devenu un interdit : toute variable employée doit être définie.
+const TOLEREES = {};
 
 describe('#567 · les quatre variables de l\'audit n\'existent plus nulle part', () => {
     it('--attention, --orange, --orange-pale, --radius : zéro usage', () => {
@@ -146,29 +91,8 @@ describe('#595 · cliquet — aucune variable fantôme nouvelle, aucun usage de 
 // SANS valeur de repli. Ceux-là ne dégradent pas : ils ANNULENT la déclaration. Un fond
 // qui disparaît, une bordure qui n'existe plus, un texte qui hérite de son parent.
 // C'est la moitié dangereuse de #595, et elle ne doit plus grossir d'une seule ligne.
-const SANS_REPLI_TOLERES = {
-    "--accent-principal": 1,
-    "--avertissement": 2,
-    "--blanc": 1,
-    "--bordure": 5,
-    "--bordure-douce": 6,
-    "--bordure-legere": 11,
-    "--couleur-texte-secondaire": 1,
-    "--fond-surface": 1,
-    "--gris-bordure": 4,
-    "--gris-leger": 5,
-    "--gris-pale": 8,
-    "--gris-texte": 10,
-    "--gris-texte-pale": 7,
-    "--info": 3,
-    "--primaire": 2,
-    "--rouge": 4,
-    "--surface-alt": 1,
-    "--texte-primaire": 6,
-    "--vert-fonce": 1,
-    "--vert-positif": 6,
-    "--vert-valide": 1
-};
+// 1.302 (25 déc. 2026) : vide aussi (21 noms, 67 usages remplacés).
+const SANS_REPLI_TOLERES = {};
 
 describe('#811 · cliquet — une variable fantôme SANS REPLI ne s\'ajoute plus', () => {
     it('aucun nom neuf employé sans valeur de repli', () => {

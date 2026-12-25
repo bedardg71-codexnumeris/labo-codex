@@ -740,7 +740,7 @@ function injecterModaleImport() {
         '<textarea id="bilan-import-textarea" placeholder="Colle ici le texte du questionnaire\u2026" ',
         'style="width:100%;flex:1;min-height:240px;padding:10px 12px;border:1px solid rgba(106,172,184,.2);border-radius:var(--radius-moyen,6px);background:var(--bleu-tres-pale,#142428);color:var(--texte-principal,#d0e0e4);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--taille-petit);line-height:1.45;resize:vertical;"></textarea>',
         '<div id="bilan-import-erreurs" style="margin-top:10px;font-size:var(--taille-petit);color:var(--rouge-erreur,#e84057);max-height:140px;overflow-y:auto;"></div>',
-        '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;border-top:1px solid var(--bordure,rgba(106,172,184,.15));padding-top:10px;">',
+        '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;border-top:1px solid var(--bordure-moyenne);padding-top:10px;">',
         '<button class="bilan-btn bilan-btn-secondaire" data-action="BilanReflexif.fermerModaleImport">Annuler</button>',
         '<button class="bilan-btn bilan-btn-principal" data-action="BilanReflexif.appliquerImport">Importer</button>',
         '</div>',

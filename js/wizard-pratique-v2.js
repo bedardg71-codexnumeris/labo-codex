@@ -1942,7 +1942,7 @@ function genererChampRow(champ) {
     }).join('');
 
     return `
-        <div class="wizard-v2-row" style="display: flex; gap: 15px;">
+        <div style="display: flex; gap: 15px;">
             ${champsHTML}
         </div>
     `;
