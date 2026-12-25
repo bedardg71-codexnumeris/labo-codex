@@ -1421,6 +1421,25 @@
         </div>
         <p class="guide-section-intro">Table de conversion des anciennes valeurs : 9 à 11,5 px → micro ; 12 à 13,1 → petit ; 13,3 à 14,4 → contrôle ; 14,7 à 16 → base ; 16,8 à 19,2 → titre de carte ; 20 à 28,8 → titre d'écran.</p>
 
+        <h3 class="guide-component-title">La hauteur des contrôles : 44 px, 32 px en zone dense (1.298 — règle du 23 déc. 2026)</h3>
+        <p class="guide-section-intro">Un bouton, un menu, un champ ou une zone de texte fait au moins <code>var(--hauteur-controle)</code>, soit 44 px. Dans une zone dense, la variable vaut <code>var(--hauteur-controle-dense)</code>, soit 32 px : barres d'outils, tableaux, carte d'alignement, bande du haut (sous-onglets, sélecteur de groupe, bandeaux minces). Pour une case à cocher ou un bouton radio, c'est l'étiquette qui porte la hauteur. Une zone dense neuve s'ajoute à la liste du bloc « hauteur des contrôles », à la fin de <code>styles.css</code>, pas par un <code>min-height</code> en dur. Restent plus petits, par choix : les contrôles posés dans un nœud de la carte, les cases sans étiquette d'une ligne de tableau, les liens dans une phrase. La vue simple garde son plancher de 46 px.</p>
+        <div class="ref-dual">
+            <div class="ref-panel ref-panel-sombre">
+                <div class="ref-panel-label">Mode sombre</div>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+                    <button type="button" class="btn btn-principal">44 px</button>
+                    <span class="sous-navigation" style="display:inline-flex; position:static; padding:0; border:0; background:none"><button type="button" class="btn btn-principal">32 px, zone dense</button></span>
+                </div>
+            </div>
+            <div class="ref-panel ref-panel-clair mode-clair">
+                <div class="ref-panel-label">Mode clair</div>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+                    <button type="button" class="btn btn-principal">44 px</button>
+                    <span class="sous-navigation" style="display:inline-flex; position:static; padding:0; border:0; background:none"><button type="button" class="btn btn-principal">32 px, zone dense</button></span>
+                </div>
+            </div>
+        </div>
+
         <h3 class="guide-component-title">Hiérarchie des titres</h3>
         <div class="ref-dual">
             <div class="ref-panel ref-panel-sombre">

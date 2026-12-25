@@ -21618,6 +21618,9 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 .travaux-palette-label {
     font-size: var(--taille-micro);
+    /* 1.298 — de 9,5 à 11,2 px (plancher de l'échelle) : l'interligne serré rend à la palette d'annotation les
+       pixels pris, pour qu'elle tienne encore entière en plein écran (banc palettes-une-famille). */
+    line-height: 1.15;
     text-transform: uppercase;
     color: var(--gris-moyen);
     letter-spacing: 0.5px;
@@ -25968,7 +25971,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 8px 14px;
     cursor: pointer;
     font-size: var(--taille-controle);
-    min-height: 36px;
+    min-height: var(--hauteur-controle);
 }
 .comparateur-exporter:hover { background: var(--surface-element, transparent); background: var(--surface-element, color-mix(in srgb, var(--accent-primaire) 8%, transparent)); }
 
@@ -33212,3 +33215,107 @@ body.mode-clair {
     background: var(--btn-principal, #032e5c);
 }
 .demarrage-base-muette-bouton:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* ===========================================================================
+   HAUTEUR DES CONTRÔLES — 1.298, lot 4 (règle 4 de Grégoire, 23 déc. 2026)
+   44 px au moins ; 32 px au moins dans les zones denses. Liste des zones denses arrêtée par Grégoire le 25 déc. :
+   barres d'outils, tableaux, carte d'alignement, et la bande du haut (sous-onglets, sélecteur de groupe, bandeaux
+   minces). Les palettes d'outils flottantes comptent comme des barres d'outils.
+
+   Comment ça tient : UNE variable, `--hauteur-controle`, vaut 44 px ; une zone dense la redéfinit à 32 px, et tout
+   ce qu'elle contient en hérite. La règle de base est écrite à spécificité minimale (éléments, `:where`) : une
+   classe qui déclare son propre `min-height` garde la main, et se corrige chez elle.
+
+   Ce que la règle ne touche pas : les cases à cocher et les boutons radio (leur zone touchable est leur étiquette,
+   plus bas), les curseurs, les liens dans une phrase, et les boutons dessinés comme un lien (`[class*="lien"]`).
+   Mesuré le 25 déc. 2026 sur les 40 écrans de la démo (Chromium, 1 180 px), après le lot 3 : 887 contrôles, 537
+   sous leur seuil.
+   =========================================================================== */
+:root {
+    --hauteur-controle: 44px;
+    --hauteur-controle-dense: 32px;
+}
+
+table,
+header,
+.sous-navigation,
+.barre-convergence,
+.annot-toolbar,
+.annot-barre2,
+.planif-header-toolbar,
+.palette-flottante,
+.planif-palette-flottante,
+.travaux-palette-flottante,
+.bande-groupe,
+.bandeau-mise-a-jour,
+.bandeau-demenagement,
+#conception-carte {
+    --hauteur-controle: var(--hauteur-controle-dense);
+}
+
+/* Deux endroits où le DESSIN ne grandit pas :
+   · les bandeaux minces du bas (30 px, décision du 16 déc. 2026) : la zone touchable de leurs boutons prend déjà
+     toute la hauteur du bandeau par un pseudo-élément (`.bandeau-demo-btn::after`) ;
+   · l'intérieur d'un nœud de la carte : agrandir ses menus changerait la taille des nœuds, donc la disposition des
+     cartes déjà dessinées. Ses petits menus restent tels quels ; c'est dit au rapport du lot. */
+.bandeau-demo,
+.bandeau-anonymisation,
+.bandeau-archive,
+.planif-noeud {
+    --hauteur-controle: 0px;
+}
+
+button,
+select,
+textarea,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+:where(a.btn) {
+    min-height: var(--hauteur-controle);
+}
+
+/* Un bouton dessiné comme un lien reste dans sa phrase : pas de hauteur imposée. */
+button:where([class*="lien"]) {
+    min-height: 0;
+}
+
+/* Cases à cocher et boutons radio : la zone touchable est l'ÉTIQUETTE qui les enveloppe, pas le dessin de la case.
+   Spécificité nulle (`:where`) : une étiquette qui règle déjà son alignement le garde. Une étiquette restée
+   « inline » dans une phrase n'est pas agrandie (la hauteur minimale ne s'y applique pas). */
+:where(label:has(> input[type="checkbox"]), label:has(> input[type="radio"])) {
+    min-height: var(--hauteur-controle);
+    align-items: center;
+    align-content: center;
+}
+
+/* Le titre cliquable d'un bloc repliable (<summary>) : même hauteur, le texte centré. */
+:where(summary) {
+    min-height: var(--hauteur-controle);
+    align-content: center;
+}
+
+/* La barre de titre d'une palette flottante : ses petits boutons (replier, version, réglages) gardent leur DESSIN,
+   la barre garde sa hauteur ; c'est leur zone touchable qui prend 32 px, par un pseudo-élément. Sans cela, la
+   barre passait de 33 à 45 px et le champ de la Rétroaction perdait autant (bancs palettes-une-famille et
+   palette-retroaction-compacte). */
+.palette-flottante-barre,
+.planif-palette-barre {
+    --hauteur-controle: 0px;
+}
+:where(.palette-flottante-barre, .planif-palette-barre) button {
+    position: relative;
+}
+:where(.palette-flottante-barre, .planif-palette-barre) button::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: var(--hauteur-controle-dense);
+    transform: translateY(-50%);   /* en hauteur seulement : plus large, elle faisait défiler la barre (barre-outils-compacte) */
+}
+
+/* La vue simple tient son propre plancher, 46 px partout (deux de plus : l'arrondi de WebKit), tableaux compris. */
+body.vue-simple {
+    --hauteur-controle: 46px;
+    --hauteur-controle-dense: 46px;
+}

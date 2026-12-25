@@ -98,7 +98,8 @@ for (const [nom, viewport] of [['iPad couché', { width: 1180, height: 740 }], [
                     expect(m.memoHorsDeLaListe, '« Mémo » est au pied, hors de la liste qui défile').toBe(true);
                     expect(m.memoHauteur).toBeGreaterThanOrEqual(44);
                     expect(m.petits, 'chaque nœud fait au moins 32 px de haut sur 100 de large (retour de Grégoire à l\'iPad : 44 était trop gros)').toEqual([]);
-                    expect(m.hauteurs, 'et pas plus de 34 : la taille demandée, pas une plus grosse').toBeLessThanOrEqual(34);
+                    // ↻ 1.298 : le plancher de l'échelle (11,2 px au lieu de 10) porte un nom sur deux lignes à 35 px.
+                    expect(m.hauteurs, 'et pas plus de 36 : la taille demandée, pas une plus grosse').toBeLessThanOrEqual(36);
                     expect(m.titres).toBe(28);
                     expect(m.coupes, 'aucun nom coupé').toEqual([]);
                     expect(m.colonnes).toBe(version === 'compacte' ? 2 : 1);
