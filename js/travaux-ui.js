@@ -1497,21 +1497,21 @@
                     <p class="texte-muted">Évaluations en JSON + productions en PDF</p>
                     <div class="travaux-archivage-filtres">
                         <div class="groupe-form">
-                            <label>Production</label>
+                            <label for="travaux-archivage-production">Production</label>
                             <select id="travaux-archivage-production" class="controle-form">
                                 <option value="">— Toutes —</option>
                                 ${productions.map(p => `<option value="${echapperHtml(p.id)}">${echapperHtml(p.titre || p.nom || p.id)}</option>`).join('')}
                             </select>
                         </div>
                         <div class="groupe-form">
-                            <label>Étudiant·e</label>
+                            <label for="travaux-archivage-etudiant">Étudiant·e</label>
                             <select id="travaux-archivage-etudiant" class="controle-form">
                                 <option value="">— Tous —</option>
                                 ${[...etudiants].sort((a,b) => (a.nom||'').localeCompare(b.nom||'')).map(e => `<option value="${echapperHtml(e.da)}">${e.nom ? echapperHtml(e.nom + ', ' + e.prenom) : echapperHtml(e.prenom)} (${e.daAffichage || e.da})</option>`).join('')}
                             </select>
                         </div>
                         <div class="groupe-form">
-                            <label>Dossiers</label>
+                            <label for="travaux-archivage-forme">Dossiers</label>
                             <select id="travaux-archivage-forme" class="controle-form">
                                 <option value="etudiant-production">Par étudiant·e et production</option>
                                 <option value="etudiant">Par étudiant·e</option>
@@ -1539,14 +1539,14 @@
                     <p class="texte-muted">Production annotée + évaluation (note et rétroaction) en PDF pour téléversement dans Léa</p>
                     <div class="travaux-archivage-filtres">
                         <div class="groupe-form">
-                            <label>Production</label>
+                            <label for="travaux-archivage-lea-production">Production</label>
                             <select id="travaux-archivage-lea-production" class="controle-form" data-on-change="travauxUI.mettreAJourCompteurLea">
                                 <option value="">— Choisir —</option>
                                 ${productions.map(p => `<option value="${echapperHtml(p.id)}">${echapperHtml(p.titre || p.nom || p.id)}</option>`).join('')}
                             </select>
                         </div>
                         <div class="groupe-form">
-                            <label>Étudiant·e</label>
+                            <label for="travaux-archivage-lea-etudiant">Étudiant·e</label>
                             <select id="travaux-archivage-lea-etudiant" class="controle-form" data-on-change="travauxUI.mettreAJourCompteurLea">
                                 <option value="">— Tous —</option>
                                 ${[...etudiants].sort((a,b) => (a.nom||'').localeCompare(b.nom||'')).map(e => `<option value="${echapperHtml(e.da)}">${e.nom ? echapperHtml(e.nom + ', ' + e.prenom) : echapperHtml(e.prenom)} (${e.daAffichage || e.da})</option>`).join('')}

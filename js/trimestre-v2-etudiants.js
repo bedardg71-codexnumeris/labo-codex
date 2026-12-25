@@ -437,7 +437,7 @@ async function chargerListeEtudiantsV2() {
                 <td>${echapperHtml(e.prenom || '—')}</td>
                 <td style="text-align: center;">${sa}</td>
                 <td style="text-align: center;">
-                    <select class="controle-form controle-form-compact" data-on-change="actionEtudiantV2Handler" data-da="${echapperHtml(e.da)}">
+                    <select class="controle-form controle-form-compact" data-on-change="actionEtudiantV2Handler" data-da="${echapperHtml(e.da)}" aria-label="${echapperHtml(_libelleMenuEtudiantV2('Actions pour', e, daVisible))}">
                         <!-- Mots de Grégoire (19 sept. 2026). La valeur reste vide : option neutre, pour que « Modifier » déclenche toujours change. -->
                         <option value="">Choisir…</option>
                         <option value="editer">Modifier</option>
@@ -445,7 +445,7 @@ async function chargerListeEtudiantsV2() {
                     </select>
                 </td>
                 <td style="text-align: center;">
-                    <select class="controle-form controle-form-compact" data-on-change="remarqueEtudiantV2Handler" data-da="${echapperHtml(e.da)}">
+                    <select class="controle-form controle-form-compact" data-on-change="remarqueEtudiantV2Handler" data-da="${echapperHtml(e.da)}" aria-label="${echapperHtml(_libelleMenuEtudiantV2('Remarque pour', e, daVisible))}">
                         <!-- Valeur vide = aucune remarque : la choisir efface le statut. -->
                         <option value=""${!statut ? ' selected' : ''}>Aucune</option>
                         <option value="inactif"${statut === 'inactif' ? ' selected' : ''}>Inactivité</option>
@@ -1660,6 +1660,11 @@ function planChangerDeCoursV2(etudiants, dasCoches, coursCibleId, evaluations, p
 /** #1170 : le nom lu de la case d'une rangée (lecteur d'écran) ; en anonymisation, le pseudonyme. */
 function _libelleCaseEtudiantV2(e, daVisible) {
     return 'Choisir ' + (_nomAfficheV2(e) || daVisible || '');
+}
+
+/** 1.297 — le nom lu des deux menus d'une ligne (« Actions pour… », « Remarque pour… ») : le nom affiché, donc l'anonymisé en mode anonymisé. */
+function _libelleMenuEtudiantV2(amorce, e, daVisible) {
+    return amorce + ' ' + (_nomAfficheV2(e) || daVisible || '');
 }
 
 /** Le menu du cours d'arrivée : les cours offerts (comme l'import) ; caché s'il n'y en a pas deux. */

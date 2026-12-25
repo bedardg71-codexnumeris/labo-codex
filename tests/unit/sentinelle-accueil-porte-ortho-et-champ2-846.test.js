@@ -99,7 +99,7 @@ describe('A · #846 — le champ 2 du groupe-cours dit le même mot sur un servi
 
     it('index.html : le libellé du champ 2, son option vide et l\'élément de la liste disent « Cours ou service », sans marque data-mot-nature', () => {
         const html = lire('index.html');
-        expect(html).toContain('<label>2. ' + CHAMP2 + ' <span class="champ-requis">*</span></label>');
+        expect(html).toContain('<label for="v2-gc-cours">2. ' + CHAMP2 + ' <span class="champ-requis">*</span></label>');
         expect(html).toMatch(new RegExp('<select id="v2-gc-cours"[^>]*>\\s*<option value="">' + CHAMP2_VIDE + '</option>'));
         expect(html).toContain('<li><strong>' + CHAMP2 + '</strong></li>');
         expect(html).not.toContain('data-mot-nature="objetGroupeCours"');

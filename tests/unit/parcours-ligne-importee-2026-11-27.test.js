@@ -138,6 +138,6 @@ describe('la Liste rendue ici est celle de js/liste-evaluations.js', () => {
     });
     it('le menu « Actions… » offre « Annoter » par une option `annoter|fichier|production`', () => {
         expect(LISTE).toContain('<option value="annoter|${echapperHtml(fichierId)}|${echapperHtml(prodId)}">Annoter</option>');
-        expect(LISTE).toContain('<select class="eval-actions-select" data-on-change="executerActionEval">');
+        expect(LISTE).toContain('<select class="eval-actions-select" data-on-change="executerActionEval" aria-label="${echapperHtml(nomDuMenu)}">');
     });
 });

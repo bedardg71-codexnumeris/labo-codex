@@ -4554,7 +4554,7 @@
                                     <span class="planif-palette-titre"><span class="palette-grip" aria-hidden="true" title="Glisser pour déplacer">⠿</span>Planificateur<span class="planif-palette-dates" id="planif-dates-trimestre"></span></span>
                                 </div>
                                 <div class="planif-palette-poignee" role="separator" aria-label="Redimensionner le planificateur" title="Glisser pour redimensionner · double-clic pour revenir à la taille par défaut"></div>
-                                <div class="planif-palette-contenu planif-nav-contenu">
+                                <div class="planif-palette-contenu planif-nav-contenu" role="region" aria-label="Planificateur" tabindex="0">
                                     <!-- Lot 2 du chantier de la carte (8 oct. 2026), mots de Grégoire. Remplace
                                          l'avis « Semaines dérivées des leçons… (Réglages) ». -->
                                     <p class="planif-grille-avis" id="planif-invitation-dates" hidden>Les dates du trimestre ne sont pas entrées. Ajoute-les dans <a href="#" class="planif-lien-cadre" data-action="planificationCarte.ouvrirCadreTrimestre" data-prevent>Cadre › Trimestre</a>.</p>
@@ -4732,7 +4732,7 @@
                                 </p>
                                 <div class="u-flex-gap-20 u-mb-20 u-flex-wrap" style="align-items: flex-start">
                                     <div class="groupe-form u-flex-1" style="min-width: 300px; margin: 0">
-                                        <label>Nom de la production <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
+                                        <label for="productionTitre">Nom de la production <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
                                         <input type="text" id="productionTitre" class="controle-form"
                                             placeholder="Ex: Analyse #1">
                                     </div>
@@ -4747,7 +4747,7 @@
                                 <!-- Ligne 2 : Type + Description -->
                                 <div class="u-mb-15" style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px">
                                     <div class="groupe-form">
-                                        <label data-tooltip="cn-prod-type">Type <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
+                                        <label for="productionType" data-tooltip="cn-prod-type">Type <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
                                         <select id="productionType" class="controle-form"
                                             data-on-change="gererChangementTypeProduction">
                                             <option value="">— Sélectionner —</option>
@@ -4772,7 +4772,7 @@
                                         </select>
                                     </div>
                                     <div class="groupe-form">
-                                        <label data-tooltip="cn-prod-activite">Activité d'apprentissage <span class="champ-recommande" title="Recommandé : sans ce champ, l'en-tête des rétroactions perd cette ligne, en silence">*</span>
+                                        <label for="productionActivite" data-tooltip="cn-prod-activite">Activité d'apprentissage <span class="champ-recommande" title="Recommandé : sans ce champ, l'en-tête des rétroactions perd cette ligne, en silence">*</span>
                                         </label>
                                         <input type="text" id="productionActivite" class="controle-form"
                                             placeholder="Ex: Rédaction">
@@ -4815,7 +4815,7 @@
                                     <div style="display: flex; flex-direction: column; gap: 15px">
                                         <div id="champPonderation" style="display: grid; grid-template-columns: 150px 1fr; gap: 15px; align-items: start;">
                                             <div class="groupe-form" style="margin: 0;">
-                                                <label data-tooltip="cn-prod-ponderation">Pondération (%) <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
+                                                <label for="productionPonderation" data-tooltip="cn-prod-ponderation">Pondération (%) <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
                                                 <input type="number" id="productionPonderation" class="controle-form" min="0"
                                                     max="100" placeholder="Ex: 20">
                                             </div>
@@ -4854,20 +4854,20 @@
                                              styles.css, qui pousse le sélecteur au pied de sa colonne. -->
                                         <div id="champGrille" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; align-items: stretch;">
                                             <div class="groupe-form" style="margin: 0;">
-                                                <label data-tooltip="cn-prod-grille">Grille de critères d'évaluation
+                                                <label for="productionGrille" data-tooltip="cn-prod-grille">Grille de critères d'évaluation
                                                 </label>
                                                 <select id="productionGrille" class="controle-form">
                                                     <option value="">Aucune</option>
                                                 </select>
                                             </div>
                                             <div class="groupe-form" style="margin: 0;">
-                                                <label>Échelle de performance</label>
+                                                <label for="productionEchelle">Échelle de performance</label>
                                                 <select id="productionEchelle" class="controle-form">
                                                     <option value="">Aucune</option>
                                                 </select>
                                             </div>
                                             <div class="groupe-form" style="margin: 0;">
-                                                <label>Cartouche de rétroaction</label>
+                                                <label for="productionCartouche">Cartouche de rétroaction</label>
                                                 <select id="productionCartouche" class="controle-form">
                                                     <option value="">Aucune</option>
                                                 </select>
@@ -5051,7 +5051,7 @@
                                      d'un critère ; trop étroite (iPad en long), la ligne passe à la suivante. -->
                                 <div class="u-flex-gap-20 u-mb-20 u-flex-wrap" style="align-items: flex-start">
                                     <div class="groupe-form u-flex-1" style="min-width: 240px; margin: 0">
-                                        <label>Nom de la grille <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
+                                        <label for="nomGrilleTemplate">Nom de la grille <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
                                         <input type="text" id="nomGrilleTemplate" class="controle-form"
                                             placeholder="Ex: Grille analyse littéraire" data-on-change="sauvegarderNomGrille">
                                     </div>
@@ -5187,14 +5187,14 @@
                                 <!-- Nom (les cases « Pratiques compatibles » sont parties le 3 sept. 2026, volet C) -->
                                 <div class="u-flex-gap-20 u-mb-20 u-flex-wrap" style="align-items: flex-start">
                                     <div class="groupe-form u-flex-1" style="min-width: 300px; margin: 0">
-                                        <label data-tooltip="cn-echelle-modifier">Nom de l'échelle <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
+                                        <label for="nomEchelleTemplate" data-tooltip="cn-echelle-modifier">Nom de l'échelle <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
                                         <input type="text" id="nomEchelleTemplate" class="controle-form"
                                             placeholder="Ex: Échelle standard A-F" data-on-change="sauvegarderNomEchelle">
                                     </div>
                                 </div>
 
                                 <div class="groupe-form u-mb-20">
-                                    <label>Description (optionnel) :</label>
+                                    <label for="descriptionEchelle">Description (optionnel) :</label>
                                     <input type="text" id="descriptionEchelle" class="controle-form"
                                         placeholder="Ex: Échelle basée sur la taxonomie SOLO" data-on-change="sauvegarderNomEchelle">
                                 </div>
@@ -5332,12 +5332,12 @@
                                  Grégoire au vu du rendu. -->
                             <div data-tooltip="cn-cartouche-selectors" class="u-flex-gap-15 u-mb-20 u-flex-wrap" style="align-items: flex-start">
                                 <div class="groupe-form u-flex-1" style="min-width: 250px; margin: 0">
-                                    <label>Nom de la cartouche <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
+                                    <label for="nomCartouche">Nom de la cartouche <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
                                     <input type="text" id="nomCartouche" class="controle-form" data-on-change="sauvegarderNomCartouche"
                                         placeholder="Ex: Dissertation argumentative - H2026">
                                 </div>
                                 <div class="groupe-form" style="flex: 0 0 200px; margin: 0;">
-                                    <label>Grille (critères) <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :
+                                    <label for="selectGrilleCartouche">Grille (critères) <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :
                                     </label>
                                     <select id="selectGrilleCartouche" class="controle-form" data-on-change="onChangeSelectionCartouche">
                                         <option value="">— Grille —</option>
@@ -5345,7 +5345,7 @@
                                     </select>
                                 </div>
                                 <div class="groupe-form" style="flex: 0 0 200px; margin: 0;">
-                                    <label><span id="motEchelleCartouche">Échelle (niveaux)</span> <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
+                                    <label for="selectEchelleCartouche"><span id="motEchelleCartouche">Échelle (niveaux)</span> <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span> :</label>
                                     <select id="selectEchelleCartouche" class="controle-form" data-on-change="onChangeSelectionCartouche">
                                         <option value="">— Échelle —</option>
                                         <!-- Options générées par JS -->
@@ -5356,7 +5356,7 @@
                                      apporte plutôt que par ce qu'elle est : on choisit d'où
                                      viennent les consignes, pas un objet de plus. -->
                                 <div class="groupe-form" style="flex: 0 0 200px; margin: 0;">
-                                    <label>Consignes du travail :</label>
+                                    <label for="selectProductionCartouche">Consignes du travail :</label>
                                     <select id="selectProductionCartouche" class="controle-form">
                                         <option value="">— aucune —</option>
                                         <!-- Options générées par JS -->
@@ -5392,7 +5392,7 @@
                                  qui sert à la rétroaction vient après elle.
                                  ═══════════════════════════════════════════════════════════ -->
                             <div class="groupe-form">
-                                <label data-tooltip="cn-cartouche-contexte">Contexte de la rétroaction générale (optionnel) :</label>
+                                <label for="contexteCartouche" data-tooltip="cn-cartouche-contexte">Contexte de la rétroaction générale (optionnel) :</label>
                                 <textarea id="contexteCartouche" class="controle-form" rows="3"
                                     data-on-change="sauvegarderContexteCartouche"
                                     placeholder="Ex: Le commentaire associé à ton évaluation est général. Contextualise-le en fonction de ta production."></textarea>
@@ -5400,7 +5400,7 @@
                             </div>
 
                             <div class="groupe-form">
-                                <label>Contexte de la rétroaction spécifique (optionnel) :</label>
+                                <label for="contexteSpecifiqueCartouche">Contexte de la rétroaction spécifique (optionnel) :</label>
                                 <textarea id="contexteSpecifiqueCartouche" class="controle-form" rows="3"
                                     data-on-change="sauvegarderContexteSpecifiqueCartouche"
                                     placeholder="Ex: Les tampons et codes d'erreur ci-dessous identifient des points précis dans ta production."></textarea>
@@ -6299,7 +6299,7 @@
                                     <h5 class="sous-titre-section u-mb-12" style="margin-top: 0" data-tooltip="reglages-trim-identification">Identification du trimestre</h5>
                                     <div class="grille-identification">
                                         <div class="groupe-form">
-                                            <label>Session <span class="champ-requis u-texte-medium">*</span></label>
+                                            <label for="v2-sessionTrimestre">Session <span class="champ-requis u-texte-medium">*</span></label>
                                             <select class="controle-form" id="v2-sessionTrimestre" data-on-change="sauvegarderIdentificationTrimestreV2">
                                                 <option value="">— Sélectionner —</option>
                                                 <option value="automne">Automne</option>
@@ -6308,7 +6308,7 @@
                                             </select>
                                         </div>
                                         <div class="groupe-form">
-                                            <label>Année <span class="champ-requis u-texte-medium">*</span></label>
+                                            <label for="v2-anneeTrimestre">Année <span class="champ-requis u-texte-medium">*</span></label>
                                             <input type="number" class="controle-form" id="v2-anneeTrimestre" min="2020" max="2050" placeholder="2026" data-on-input="afficherNomTrimestreV2" data-on-change="sauvegarderIdentificationTrimestreV2">
                                         </div>
                                         <div class="groupe-form">
@@ -6330,19 +6330,19 @@
                                         <h5 class="sous-titre-section" style="margin-top: 0;" data-tooltip="reglages-trim-bornes">Bornes du trimestre</h5>
                                         <div class="grille-2col-gap15">
                                             <div class="groupe-form">
-                                                <label class="u-texte-medium">Début du trimestre <span class="champ-requis" title="Champ obligatoire">*</span> :</label>
+                                                <label for="v2-debutTrimestre" class="u-texte-medium">Début du trimestre <span class="champ-requis" title="Champ obligatoire">*</span> :</label>
                                                 <input type="date" class="controle-form controle-form-compact" id="v2-debutTrimestre" required data-on-change="sauvegarderCadreCalendrierV2">
                                             </div>
                                             <div class="groupe-form">
-                                                <label class="u-texte-medium">Fin des cours réguliers <span class="champ-requis" title="Champ obligatoire">*</span> :</label>
+                                                <label for="v2-finCours" class="u-texte-medium">Fin des cours réguliers <span class="champ-requis" title="Champ obligatoire">*</span> :</label>
                                                 <input type="date" class="controle-form controle-form-compact" id="v2-finCours" required data-on-change="sauvegarderCadreCalendrierV2">
                                             </div>
                                             <div class="groupe-form">
-                                                <label class="u-texte-medium">Fin du trimestre <span class="champ-requis" title="Champ obligatoire">*</span> :</label>
+                                                <label for="v2-finTrimestre" class="u-texte-medium">Fin du trimestre <span class="champ-requis" title="Champ obligatoire">*</span> :</label>
                                                 <input type="date" class="controle-form controle-form-compact" id="v2-finTrimestre" required data-on-change="sauvegarderCadreCalendrierV2">
                                             </div>
                                             <div class="groupe-form">
-                                                <label class="u-texte-medium">Remise des notes :</label>
+                                                <label for="v2-remiseNotes" class="u-texte-medium">Remise des notes :</label>
                                                 <input type="date" class="controle-form controle-form-compact" id="v2-remiseNotes" data-on-change="sauvegarderCadreCalendrierV2">
                                             </div>
                                         </div>
@@ -6358,31 +6358,31 @@
                                         <div class="pile-semaines-speciales">
                                             <!-- Semaine de planification -->
                                             <div>
-                                                <label class="u-texte-medium">Semaine de planification</label>
+                                                <label class="u-texte-medium" id="etiquette-v2-semainePlanification">Semaine de planification</label>
                                                 <div class="d-flex-gap-10-center">
                                                     <div class="groupe-form flex-1">
-                                                        <label>Du :</label>
-                                                        <input type="date" class="controle-form controle-form-compact" id="v2-semainePlanificationDebut" data-on-change="sauvegarderCadreCalendrierV2">
+                                                        <label for="v2-semainePlanificationDebut" id="etiquette-v2-semainePlanification-du">Du :</label>
+                                                        <input type="date" class="controle-form controle-form-compact" id="v2-semainePlanificationDebut" aria-labelledby="etiquette-v2-semainePlanification etiquette-v2-semainePlanification-du" data-on-change="sauvegarderCadreCalendrierV2">
                                                     </div>
-                                                    <span style="padding-top: 15px; font-size: 0.8rem;">au</span>
+                                                    <span id="etiquette-v2-semainePlanification-au" style="padding-top: 15px; font-size: 0.8rem;">au</span>
                                                     <div class="groupe-form flex-1">
                                                         <label>&nbsp;</label>
-                                                        <input type="date" class="controle-form controle-form-compact" id="v2-semainePlanificationFin" data-on-change="sauvegarderCadreCalendrierV2">
+                                                        <input type="date" class="controle-form controle-form-compact" id="v2-semainePlanificationFin" aria-labelledby="etiquette-v2-semainePlanification etiquette-v2-semainePlanification-au" data-on-change="sauvegarderCadreCalendrierV2">
                                                     </div>
                                                 </div>
                                             </div>
                                             <!-- Semaine d'examens -->
                                             <div>
-                                                <label class="u-texte-medium">Semaine d'examens</label>
+                                                <label class="u-texte-medium" id="etiquette-v2-semaineExamens">Semaine d'examens</label>
                                                 <div class="d-flex-gap-10-center">
                                                     <div class="groupe-form flex-1">
-                                                        <label>Du :</label>
-                                                        <input type="date" class="controle-form controle-form-compact" id="v2-semaineExamensDebut" data-on-change="sauvegarderCadreCalendrierV2">
+                                                        <label for="v2-semaineExamensDebut" id="etiquette-v2-semaineExamens-du">Du :</label>
+                                                        <input type="date" class="controle-form controle-form-compact" id="v2-semaineExamensDebut" aria-labelledby="etiquette-v2-semaineExamens etiquette-v2-semaineExamens-du" data-on-change="sauvegarderCadreCalendrierV2">
                                                     </div>
-                                                    <span style="padding-top: 15px; font-size: 0.8rem;">au</span>
+                                                    <span id="etiquette-v2-semaineExamens-au" style="padding-top: 15px; font-size: 0.8rem;">au</span>
                                                     <div class="groupe-form flex-1">
                                                         <label>&nbsp;</label>
-                                                        <input type="date" class="controle-form controle-form-compact" id="v2-semaineExamensFin" data-on-change="sauvegarderCadreCalendrierV2">
+                                                        <input type="date" class="controle-form controle-form-compact" id="v2-semaineExamensFin" aria-labelledby="etiquette-v2-semaineExamens etiquette-v2-semaineExamens-au" data-on-change="sauvegarderCadreCalendrierV2">
                                                     </div>
                                                 </div>
                                             </div>
@@ -6407,16 +6407,16 @@
                                         <button data-action="annulerFormEvenementV2" class="btn-fermer" title="Annuler"><img src="icons/icon-close-window.svg" alt="" class="modal-close-icon"></button>
                                         <div class="u-mb-8" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
                                             <div class="groupe-form">
-                                                <label>Date <span class="champ-requis u-texte-medium">*</span></label>
+                                                <label for="v2-dateEvenement">Date <span class="champ-requis u-texte-medium">*</span></label>
                                                 <input type="date" id="v2-dateEvenement" class="controle-form controle-form-compact">
                                             </div>
                                             <div class="groupe-form">
-                                                <label>Description <span class="champ-requis u-texte-medium">*</span></label>
+                                                <label for="v2-descriptionEvenement">Description <span class="champ-requis u-texte-medium">*</span></label>
                                                 <input type="text" id="v2-descriptionEvenement" class="controle-form controle-form-compact" placeholder="Ex: Fête du travail, tempête, maladie">
                                             </div>
                                         </div>
                                         <div class="u-mb-8 groupe-form">
-                                            <label class="u-texte-medium">Nature</label>
+                                            <label for="v2-categorieEvenement" class="u-texte-medium">Nature</label>
                                             <select id="v2-categorieEvenement" class="controle-form controle-form-compact" data-on-change="majAffichageRepriseV2">
                                                 <option value="institutionnel">Institutionnel (collège)</option>
                                                 <option value="ferie">Férié (collège fermé)</option>
@@ -6425,7 +6425,7 @@
                                         </div>
                                         <div class="u-mb-8" id="v2-blocReprise" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
                                             <div class="groupe-form">
-                                                <label class="u-texte-medium">Horaire de reprise</label>
+                                                <label for="v2-horaireReprise" class="u-texte-medium">Horaire de reprise</label>
                                                 <select id="v2-horaireReprise" class="controle-form controle-form-compact">
                                                     <option value="">— Aucune —</option>
                                                     <option value="Lundi">Horaire du lundi</option>
@@ -6436,7 +6436,7 @@
                                                 </select>
                                             </div>
                                             <div class="groupe-form">
-                                                <label class="u-texte-medium">Date de reprise</label>
+                                                <label for="v2-dateReprise" class="u-texte-medium">Date de reprise</label>
                                                 <input type="date" id="v2-dateReprise" class="controle-form controle-form-compact">
                                             </div>
                                         </div>
@@ -6510,7 +6510,7 @@
                                         <!-- Nature (cadrage « Rencontres », 12 sept. 2026) : un service EST un cours,
                                              sans code, sans discipline, sans compétence. Seul le nom est requis. -->
                                         <div class="groupe-form u-mb-15">
-                                            <label>Nature</label>
+                                            <label for="v2-natureCours">Nature</label>
                                             <select id="v2-natureCours" class="controle-form" data-on-change="changerNatureFicheCoursV2">
                                                 <!-- Les libellés viennent de js/mots-nature.js (changerNatureCoursV2 les pose) : aucun mot en dur ici. -->
                                                 <option value="cours"></option>
@@ -6531,11 +6531,11 @@
                                         <!-- Informations générales -->
                                         <div class="grille-form-2col u-mb-15">
                                             <div class="groupe-form" id="v2-champCodeCours">
-                                                <label>Code du cours <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
+                                                <label for="v2-codeCours">Code du cours <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
                                                 <input type="text" id="v2-codeCours" class="controle-form" placeholder="Ex: 601-101-MQ" data-on-change="sauvegarderChampCoursV2">
                                             </div>
                                             <div class="groupe-form">
-                                                <label id="v2-labelNomCours">Nom du cours</label>
+                                                <label for="v2-nomCours" id="v2-labelNomCours">Nom du cours</label>
                                                 <input type="text" id="v2-nomCours" class="controle-form" placeholder="Ex: Écriture et littérature" data-on-change="sauvegarderChampCoursV2">
                                             </div>
                                         </div>
@@ -6547,23 +6547,23 @@
 
                                         <div class="grille-form-2col u-mb-15" id="v2-ligneCompetence" data-tooltip="reglages-cours-competence">
                                             <div class="groupe-form">
-                                                <label>N° de la compétence</label>
+                                                <label for="v2-numeroCompetence">N° de la compétence</label>
                                                 <input type="text" id="v2-numeroCompetence" class="controle-form" placeholder="Ex: 4EF0" data-on-change="sauvegarderChampCoursV2">
                                             </div>
                                             <div class="groupe-form">
-                                                <label>Compétence</label>
+                                                <label for="v2-competence">Compétence</label>
                                                 <input type="text" id="v2-competence" class="controle-form" placeholder="Ex: Analyser des textes littéraires" data-on-change="sauvegarderChampCoursV2">
                                             </div>
                                         </div>
 
                                         <div class="grille-form-2col u-mb-15" id="v2-lignePonderation">
                                             <div class="groupe-form">
-                                                <label data-tooltip="reglages-cours-ponderation-heures">Pondération <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
+                                                <label for="v2-ponderation" data-tooltip="reglages-cours-ponderation-heures">Pondération <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
                                                 <input type="text" id="v2-ponderation" class="controle-form" placeholder="Ex: 2-2-3" data-on-input="proposerHeuresEnseignementDepuisPonderation" data-on-change="changerPonderationCoursV2">
                                                 <span id="v2-repereUnites" class="u-texte-075 u-texte-gris"></span>
                                             </div>
                                             <div class="groupe-form">
-                                                <label data-tooltip="reglages-cours-ponderation-heures">Heures d'enseignement</label>
+                                                <label for="v2-heuresEnseignement" data-tooltip="reglages-cours-ponderation-heures">Heures d'enseignement</label>
                                                 <input type="number" id="v2-heuresEnseignement" class="controle-form" placeholder="Ex: 60" min="0" step="1" data-on-change="sauvegarderChampCoursV2">
                                                 <span class="u-texte-075 u-texte-gris">Total d'heures d'enseignement (RREC). Sert à vérifier la conformité.</span>
                                                 <span id="v2-repereHeures" class="u-texte-075 u-texte-gris"></span>
@@ -6572,7 +6572,7 @@
 
                                         <div class="grille-form-2col u-mb-15" id="v2-ligneDiscipline">
                                             <div class="groupe-form">
-                                                <label>Discipline <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
+                                                <label for="v2-disciplineCours">Discipline <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
                                                 <select id="v2-disciplineCours" class="controle-form" data-on-change="sauvegarderChampCoursV2">
                                                     <option value="">— Sélectionner —</option>
                                                     <optgroup label="Sciences de la santé et techniques (100)">
@@ -6718,7 +6718,7 @@
                                                 </select>
                                             </div>
                                             <div class="groupe-form" data-tooltip="reglages-cours-elements">
-                                                <label>Éléments de compétence</label>
+                                                <label for="v2-elementsCompetence">Éléments de compétence</label>
                                                 <textarea id="v2-elementsCompetence" class="controle-form" rows="2" data-on-change="sauvegarderChampCoursV2"
                                                     placeholder="• Reconnaître le propos du texte&#10;• Repérer et classer des thèmes"></textarea>
                                             </div>
@@ -6790,33 +6790,33 @@
 
                                 <div class="grille-form-2col u-mb-15">
                                     <div class="groupe-form">
-                                        <label>Prénom <span class="champ-requis">*</span></label>
+                                        <label for="v2-ens-prenom">Prénom <span class="champ-requis">*</span></label>
                                         <input type="text" id="v2-ens-prenom" class="controle-form" placeholder="Ex: Marie" data-on-change="sauvegarderChampEnseignantV2">
                                     </div>
                                     <div class="groupe-form">
-                                        <label>Nom <span class="champ-requis">*</span></label>
+                                        <label for="v2-ens-nom">Nom <span class="champ-requis">*</span></label>
                                         <input type="text" id="v2-ens-nom" class="controle-form" placeholder="Ex: Tremblay" data-on-change="sauvegarderChampEnseignantV2">
                                     </div>
                                 </div>
 
                                 <div class="groupe-form u-mb-15">
-                                    <label>Courriel <span class="champ-requis">*</span></label>
+                                    <label for="v2-ens-courriel">Courriel <span class="champ-requis">*</span></label>
                                     <input type="email" id="v2-ens-courriel" class="controle-form" placeholder="Ex: marie.tremblay@cegep.qc.ca" data-on-change="sauvegarderChampEnseignantV2">
                                 </div>
 
                                 <div class="grille-form-2col u-mb-15">
                                     <div class="groupe-form">
-                                        <label>Institution <span class="champ-requis">*</span></label>
+                                        <label for="v2-ens-institution">Institution <span class="champ-requis">*</span></label>
                                         <input type="text" id="v2-ens-institution" class="controle-form" placeholder="Ex: Cégep de Drummondville" data-on-change="sauvegarderChampEnseignantV2">
                                     </div>
                                     <div class="groupe-form">
-                                        <label>Département</label>
+                                        <label for="v2-ens-departement">Département</label>
                                         <input type="text" id="v2-ens-departement" class="controle-form" placeholder="Ex: Littérature et communication" data-on-change="sauvegarderChampEnseignantV2">
                                     </div>
                                 </div>
 
                                 <div class="groupe-form u-mb-15">
-                                    <label>Discipline</label>
+                                    <label for="v2-ens-discipline">Discipline</label>
                                     <select id="v2-ens-discipline" class="controle-form" data-on-change="sauvegarderChampEnseignantV2">
                                         <option value="">— Sélectionner —</option>
                                         <optgroup label="Sciences de la santé et techniques (100)">
@@ -6963,7 +6963,7 @@
                                 </div>
 
                                 <div class="groupe-form u-mb-15">
-                                    <label>Site web personnel <span style="color: var(--gris-texte-pale); font-weight: normal;">(optionnel)</span></label>
+                                    <label for="v2-ens-siteWeb">Site web personnel <span style="color: var(--gris-texte-pale); font-weight: normal;">(optionnel)</span></label>
                                     <input type="url" id="v2-ens-siteWeb" class="controle-form" placeholder="Ex: https://monsite.com" data-on-change="sauvegarderChampEnseignantV2">
                                 </div>
 
@@ -7064,7 +7064,7 @@
                                     <p class="texte-aide u-mb-10" id="v2-ajoutRattachement"></p>
                                     <div class="grille-ajout-etudiant">
                                         <div class="groupe-form">
-                                            <label>DA <span class="champ-requis">*</span></label>
+                                            <label for="v2-etudiantDA">DA <span class="champ-requis">*</span></label>
                                             <input type="text" id="v2-etudiantDA" class="controle-form controle-form-compact" placeholder="1234567" inputmode="numeric" data-on-change="suivreSaisieAjoutEtudiantV2">
                                             <!-- Lot E2 (28 sept. 2026) : le DA d'une fiche existante ne se modifie pas au clavier ; #976 : mots de Grégoire du 8 oct. (14 h 50). -->
                                             <p id="v2-etudiantDAAide" class="texte-aide u-mt-5 u-hide">Le DA relie les évaluations et les présences de l'étudiant·e. Pour corriger une coquille, utilise «&nbsp;Corriger le DA…&nbsp;» : ses données suivent.</p>
@@ -7072,23 +7072,23 @@
                                             <button type="button" class="btn btn-neutre btn-sm u-mt-5 u-hide" id="v2-btnCorrigerDA" data-action="corrigerDAEtudiantV2">Corriger le DA…</button>
                                         </div>
                                         <div class="groupe-form">
-                                            <label>Nom <span class="champ-requis">*</span></label>
+                                            <label for="v2-etudiantNom">Nom <span class="champ-requis">*</span></label>
                                             <input type="text" id="v2-etudiantNom" class="controle-form controle-form-compact" placeholder="Tremblay" data-on-change="sauvegarderChampEtudiantV2">
                                         </div>
                                         <div class="groupe-form">
-                                            <label>Prénom <span class="champ-requis">*</span></label>
+                                            <label for="v2-etudiantPrenom">Prénom <span class="champ-requis">*</span></label>
                                             <input type="text" id="v2-etudiantPrenom" class="controle-form controle-form-compact" placeholder="Marie" data-on-change="sauvegarderChampEtudiantV2">
                                         </div>
                                         <div class="groupe-form">
-                                            <label>Groupe</label>
+                                            <label for="v2-etudiantGroupe">Groupe</label>
                                             <input type="text" id="v2-etudiantGroupe" class="controle-form controle-form-compact" placeholder="00001" data-on-change="sauvegarderChampEtudiantV2">
                                         </div>
                                         <div class="groupe-form">
-                                            <label>Programme</label>
+                                            <label for="v2-etudiantProgramme">Programme</label>
                                             <input type="text" id="v2-etudiantProgramme" class="controle-form controle-form-compact" placeholder="200.B0" list="liste-programmes-etudes" data-on-change="sauvegarderChampEtudiantV2">
                                         </div>
                                         <div class="groupe-form" data-tooltip="reglages-etudiants-sa">
-                                            <label>SA</label>
+                                            <label for="v2-etudiantSA">SA</label>
                                             <select id="v2-etudiantSA" class="controle-form controle-form-compact" data-on-change="sauvegarderChampEtudiantV2">
                                                 <option value="">Non</option>
                                                 <option value="Oui">Oui</option>
@@ -7125,7 +7125,7 @@
                                     <div class="grille-import-2col">
                                         <!-- Colonne 1 : Coller -->
                                         <div class="import-option">
-                                            <label class="label-compact">Coller les données :</label>
+                                            <label for="v2-donneesCollees" class="label-compact">Coller les données :</label>
                                             <textarea id="v2-donneesCollees" class="controle-form" rows="3"
                                                 placeholder="Copiée de ton tableur..."></textarea>
                                             <button class="btn btn-secondaire btn-sm" data-action="previsualiserDonneesV2">
@@ -7135,9 +7135,9 @@
 
                                         <!-- Colonne 2 : Fichier -->
                                         <div class="import-option">
-                                            <label class="label-compact">Fichier CSV/TSV :</label>
+                                            <label class="label-compact" id="etiquette-v2-fichierCsvEntree">Fichier CSV/TSV :</label>
                                             <input type="file" id="v2-fichierCsvEntree" class="controle-form input-fichier-compact" accept=".csv,.tsv,.txt"
-                                                data-on-change="importerFichierEtudiantsV2FromEl">
+                                                data-on-change="importerFichierEtudiantsV2FromEl" aria-labelledby="etiquette-v2-fichierCsvEntree">
                                             <p class="texte-aide" style="font-size: 0.75rem; margin-top: 8px;">
                                                 Format : DA, Groupe, Nom, Prénom, Programme, (vide), SA
                                             </p>
@@ -7205,7 +7205,7 @@
 
                                     <!-- Groupe associé (obligatoire) -->
                                     <div class="groupe-form u-mb-15">
-                                        <label>Groupe associé <span class="champ-requis">*</span></label>
+                                        <label for="v2-hor-groupeAssocie">Groupe associé <span class="champ-requis">*</span></label>
                                         <select id="v2-hor-groupeAssocie" class="controle-form" data-on-change="sauvegarderChampHoraireV2">
                                             <option value="">— Sélectionner un groupe —</option>
                                         </select>
@@ -7213,13 +7213,13 @@
                                     </div>
 
                                     <div class="groupe-form u-mb-15">
-                                        <label>Nom de l'horaire <span class="champ-requis">*</span></label>
+                                        <label for="v2-hor-nom">Nom de l'horaire <span class="champ-requis">*</span></label>
                                         <input type="text" id="v2-hor-nom" class="controle-form" placeholder="Ex: Lun-Mer 10h" data-on-change="sauvegarderChampHoraireV2">
                                     </div>
 
                                     <div class="grille-form-2col u-mb-15" data-tooltip="reglages-horaire-periodes">
                                         <div class="groupe-form">
-                                            <label>Séances par semaine</label>
+                                            <label for="v2-hor-nbSeances">Séances par semaine</label>
                                             <select id="v2-hor-nbSeances" class="controle-form" data-on-change="changerFormatSeancesHoraireV2">
                                                 <option value="1">1 séance</option>
                                                 <option value="2" selected>2 séances</option>
@@ -7340,13 +7340,13 @@
                                     <!-- Ligne 1: Trimestre + Cours -->
                                     <div class="grille-form-2col u-mb-15">
                                         <div class="groupe-form">
-                                            <label>1. Trimestre <span class="champ-requis">*</span></label>
+                                            <label for="v2-gc-trimestre">1. Trimestre <span class="champ-requis">*</span></label>
                                             <select id="v2-gc-trimestre" class="controle-form" data-on-change="changerChampGroupeCoursV2">
                                                 <option value="">— Choisir un trimestre —</option>
                                             </select>
                                         </div>
                                         <div class="groupe-form">
-                                            <label>2. Cours ou service <span class="champ-requis">*</span></label>
+                                            <label for="v2-gc-cours">2. Cours ou service <span class="champ-requis">*</span></label>
                                             <select id="v2-gc-cours" class="controle-form" data-on-change="changerChampGroupeCoursV2">
                                                 <option value="">— Choisir un cours ou un service —</option>
                                             </select>
@@ -7356,13 +7356,13 @@
                                     <!-- Ligne 2: Groupe + Horaire -->
                                     <div class="grille-form-2col u-mb-15">
                                         <div class="groupe-form">
-                                            <label>3. Numéro de groupe <span class="champ-requis">*</span></label>
+                                            <label for="v2-gc-groupe">3. Numéro de groupe <span class="champ-requis">*</span></label>
                                             <select id="v2-gc-groupe" class="controle-form" data-on-change="changerChampGroupeCoursV2">
                                                 <option value="">— Choisir un groupe —</option>
                                             </select>
                                         </div>
                                         <div class="groupe-form">
-                                            <label>4. Horaire <span class="champ-requis" id="v2-gc-horaireRequis">*</span> <span class="u-texte-075 u-texte-gris u-hide" id="v2-gc-horaireFacultatif">(facultatif pour un service)</span></label>
+                                            <label for="v2-gc-horaire">4. Horaire <span class="champ-requis" id="v2-gc-horaireRequis">*</span> <span class="u-texte-075 u-texte-gris u-hide" id="v2-gc-horaireFacultatif">(facultatif pour un service)</span></label>
                                             <select id="v2-gc-horaire" class="controle-form" data-on-change="changerChampGroupeCoursV2">
                                                 <option value="">— Choisir un horaire —</option>
                                             </select>
@@ -7372,13 +7372,13 @@
                                     <!-- Ligne 3: Enseignant + Pratique -->
                                     <div class="grille-form-2col u-mb-15">
                                         <div class="groupe-form">
-                                            <label>5. <span data-mot-nature="Personne">Enseignant·e</span> <span class="champ-requis">*</span></label>
+                                            <label for="v2-gc-enseignant">5. <span data-mot-nature="Personne">Enseignant·e</span> <span class="champ-requis">*</span></label>
                                             <select id="v2-gc-enseignant" class="controle-form" data-on-change="changerChampGroupeCoursV2">
                                                 <option value="" data-mot-nature="choisirPersonneGC">— Choisir un enseignant —</option>
                                             </select>
                                         </div>
                                         <div class="groupe-form" data-tooltip="reglages-gc-pratique">
-                                            <label>6. Pratique de notation (facultatif)</label>
+                                            <label for="v2-gc-pratique">6. Pratique de notation (facultatif)</label>
                                             <select id="v2-gc-pratique" class="controle-form" data-on-change="changerChampGroupeCoursV2">
                                                 <option value="">— À compléter quand configurée —</option>
                                             </select>
@@ -7531,7 +7531,7 @@
                             </div>
                             <div class="u-texte-09 u-flex-wrap u-align-center" style="display: flex; gap: 1rem; font-weight: normal">
                                 <div class="u-align-center" style="display: flex; gap: 0.5rem">
-                                    <label style="color: rgba(255,255,255,0.8);" data-tooltip="tdb-selecteur-indice">Mesure :</label>
+                                    <label for="selecteur-indice-acp" style="color: rgba(255,255,255,0.8);" data-tooltip="tdb-selecteur-indice">Mesure :</label>
                                     <select id="selecteur-indice-acp" data-on-change="rafraichirGraphiqueSpaghettiACP" class="controle-form-header">
                                         <option value="A" selected style="color: var(--gris-fonce);">Assiduité (A)</option>
                                         <option value="C" style="color: var(--gris-fonce);">Complétion (C)</option>
@@ -7539,7 +7539,7 @@
                                     </select>
                                 </div>
                                 <div class="u-align-center" style="display: flex; gap: 0.5rem">
-                                    <label style="color: rgba(255,255,255,0.8);" data-tooltip="tdb-selecteur-eleve-groupe">Étudiant·e en relief :</label>
+                                    <label for="selecteur-etudiant-acp" style="color: rgba(255,255,255,0.8);" data-tooltip="tdb-selecteur-eleve-groupe">Étudiant·e en relief :</label>
                                     <select id="selecteur-etudiant-acp" data-on-change="selectionnerEtudiantACP" class="controle-form-header">
                                         <option value="" style="color: var(--gris-fonce);">— Sélectionner —</option>
                                     </select>
@@ -7755,7 +7755,7 @@
 
                         <!-- TABLEAU DES ÉTUDIANTS -->
                         <div id="tableEtudiantsListe"
-                            class="overflow-xy-600">
+                            class="overflow-xy-600" role="region" aria-label="Liste des étudiant·es" tabindex="0">
                             <table class="tableau">
                                 <thead class="thead-sticky-bleu">
                                     <tr>
@@ -8664,14 +8664,14 @@
                             <!-- Configuration de l'évaluation -->
                             <hr class="separateur-horizontal">
                                 <div class="groupe-form" id="groupeGrilleEval">
-                                    <label class="label-formulaire" data-tooltip="eval-grille">Grille d'évaluation :</label>
+                                    <label for="selectGrille1" class="label-formulaire" data-tooltip="eval-grille">Grille d'évaluation :</label>
                                     <select id="selectGrille1" class="controle-form" data-on-change="chargerGrilleSelectionnee">
                                         <option value="">— Choisir une grille —</option>
                                     </select>
                                 </div>
 
                                 <div class="groupe-form" id="groupeEchelleEval">
-                                    <label class="label-formulaire" data-tooltip="eval-echelle">Échelle de performance :</label>
+                                    <label for="selectEchelle1" class="label-formulaire" data-tooltip="eval-echelle">Échelle de performance :</label>
                                     <select id="selectEchelle1" class="controle-form"
                                         data-on-change="changerEchelleEvaluation" data-param="1">
                                         <option value="">— Choisir une échelle —</option>
@@ -8679,7 +8679,7 @@
                                 </div>
 
                                 <div class="groupe-form" id="groupeCartoucheEval">
-                                    <label class="label-formulaire" data-tooltip="eval-cartouche">Cartouche de rétroaction :</label>
+                                    <label for="selectCartoucheEval" class="label-formulaire" data-tooltip="eval-cartouche">Cartouche de rétroaction :</label>
                                     <select id="selectCartoucheEval" class="controle-form"
                                         data-on-change="choisirCartoucheEval">
                                         <option value="">— Choisir une cartouche —</option>
@@ -8687,7 +8687,7 @@
                                 </div>
 
                                 <div class="groupe-form u-hide" id="groupeStatutRemiseEval">
-                                    <label class="label-formulaire" data-tooltip="eval-statut-remise">Statut :</label>
+                                    <label for="remiseProduction1" class="label-formulaire" data-tooltip="eval-statut-remise">Statut :</label>
                                     <select id="remiseProduction1" class="controle-form" data-on-change="changerStatutRemise" data-param="1">
                                         <option value="non-recu">Non reçu</option>
                                         <option value="recu">Reçu</option>
@@ -8698,7 +8698,7 @@
                                 </div>
 
                                 <div class="groupe-form" id="groupeIntegriteEval">
-                                    <label class="label-formulaire" data-tooltip="eval-integrite">Intégrité académique :</label>
+                                    <label for="statutIntegrite" class="label-formulaire" data-tooltip="eval-integrite">Intégrité académique :</label>
                                     <select id="statutIntegrite" class="controle-form" data-on-change="changerStatutIntegrite">
                                         <option value="recevable">Recevable</option>
                                         <option value="soupcon">Soupçon à vérifier</option>
@@ -8726,7 +8726,7 @@
                                 </div>
 
                                 <div id="divNotesIntegrite" class="groupe-form u-hide">
-                                    <label class="label-formulaire">Notes (optionnel) :</label>
+                                    <label for="notesIntegrite" class="label-formulaire">Notes (optionnel) :</label>
                                     <textarea id="notesIntegrite" class="controle-form" rows="3" placeholder="Détails du cas, preuves, références…" data-on-input="notesIntegriteModifiees"></textarea>
                                 </div>
 
@@ -8903,34 +8903,34 @@
                             <h3>Planification</h3>
                             <div class="rythme-prefs-grille">
                                 <div class="groupe-form">
-                                    <label class="label-formulaire">Date objectif (remise)</label>
+                                    <label for="rythme-pref-date-objectif" class="label-formulaire">Date objectif (remise)</label>
                                     <div style="display:flex;gap:6px;align-items:center">
                                         <input type="date" id="rythme-pref-date-objectif" class="controle-form" style="width:160px"
                                             data-on-change="Rythme.sauvegarderPreferences">
-                                        <input type="time" id="rythme-pref-heure-objectif" class="controle-form" style="width:100px"
+                                        <input type="time" id="rythme-pref-heure-objectif" aria-label="Heure objectif (remise)" class="controle-form" style="width:100px"
                                             data-on-change="Rythme.sauvegarderPreferences">
                                     </div>
                                 </div>
                                 <div class="groupe-form">
-                                    <label class="label-formulaire">Journée libre</label>
+                                    <label for="rythme-pref-heures-jour" class="label-formulaire">Journée libre</label>
                                     <input type="number" id="rythme-pref-heures-jour" class="controle-form" min="1" max="10" value="6" style="width:70px"
                                         data-on-input="Rythme.sauvegarderPreferences">
                                     <small class="u-texte-secondaire">heures</small>
                                 </div>
                                 <div class="groupe-form">
-                                    <label class="label-formulaire">Demi-journée</label>
+                                    <label for="rythme-pref-heures-demi" class="label-formulaire">Demi-journée</label>
                                     <input type="number" id="rythme-pref-heures-demi" class="controle-form" min="1" max="6" value="3" style="width:70px"
                                         data-on-input="Rythme.sauvegarderPreferences">
                                     <small class="u-texte-secondaire">heures</small>
                                 </div>
                                 <div class="groupe-form">
-                                    <label class="label-formulaire">Soirée</label>
+                                    <label for="rythme-pref-heures-soir" class="label-formulaire">Soirée</label>
                                     <input type="number" id="rythme-pref-heures-soir" class="controle-form" min="0" max="4" value="2" style="width:70px"
                                         data-on-input="Rythme.sauvegarderPreferences">
                                     <small class="u-texte-secondaire">heures</small>
                                 </div>
                                 <div class="groupe-form">
-                                    <label class="label-formulaire">Marge</label>
+                                    <label for="rythme-pref-marge" class="label-formulaire">Marge</label>
                                     <select id="rythme-pref-marge" class="controle-form" style="width:90px"
                                         data-on-change="Rythme.sauvegarderPreferences">
                                         <option value="1.15">+15&nbsp;%</option>
@@ -8961,15 +8961,15 @@
                             <p class="u-texte-secondaire">Rappels doux pendant l'évaluation – rien n'est obligatoire, tout est désactivable.</p>
                             <div class="rythme-prefs-grille u-mt-10">
                                 <div class="groupe-form">
-                                    <label class="rythme-hygiene-label">
+                                    <label class="rythme-hygiene-label" id="etiquette-rythme-pref-pause-minutes">
                                         <input type="checkbox" id="rythme-pref-rappel-pause" checked
                                             data-on-change="Rythme.sauvegarderPreferences">
                                         Rappel de pause après
                                     </label>
                                     <div class="rythme-hygiene-detail">
-                                        <input type="number" id="rythme-pref-pause-minutes" class="controle-form" min="15" max="120" value="45" style="width:60px"
+                                        <input type="number" id="rythme-pref-pause-minutes" aria-labelledby="etiquette-rythme-pref-pause-minutes unite-rythme-pref-pause-minutes" class="controle-form" min="15" max="120" value="45" style="width:60px"
                                             data-on-input="Rythme.sauvegarderPreferences">
-                                        <small class="u-texte-secondaire">minutes</small>
+                                        <small class="u-texte-secondaire" id="unite-rythme-pref-pause-minutes">minutes</small>
                                     </div>
                                 </div>
                                 <div class="groupe-form">
@@ -8980,27 +8980,27 @@
                                     </label>
                                 </div>
                                 <div class="groupe-form">
-                                    <label class="rythme-hygiene-label">
+                                    <label class="rythme-hygiene-label" id="etiquette-rythme-pref-heure-soir">
                                         <input type="checkbox" id="rythme-pref-alerte-soir" checked
                                             data-on-change="Rythme.sauvegarderPreferences">
                                         Signaler l'évaluation tardive après
                                     </label>
                                     <div class="rythme-hygiene-detail">
-                                        <input type="number" id="rythme-pref-heure-soir" class="controle-form" min="18" max="23" value="21" style="width:60px"
+                                        <input type="number" id="rythme-pref-heure-soir" aria-labelledby="etiquette-rythme-pref-heure-soir unite-rythme-pref-heure-soir" class="controle-form" min="18" max="23" value="21" style="width:60px"
                                             data-on-input="Rythme.sauvegarderPreferences">
-                                        <small class="u-texte-secondaire">h</small>
+                                        <small class="u-texte-secondaire" id="unite-rythme-pref-heure-soir">h</small>
                                     </div>
                                 </div>
                                 <div class="groupe-form">
-                                    <label class="rythme-hygiene-label">
+                                    <label class="rythme-hygiene-label" id="etiquette-rythme-pref-tampon-minutes">
                                         <input type="checkbox" id="rythme-pref-tampon-cours" checked
                                             data-on-change="Rythme.sauvegarderPreferences">
                                         Signaler un cours à venir dans
                                     </label>
                                     <div class="rythme-hygiene-detail">
-                                        <input type="number" id="rythme-pref-tampon-minutes" class="controle-form" min="10" max="60" value="30" style="width:60px"
+                                        <input type="number" id="rythme-pref-tampon-minutes" aria-labelledby="etiquette-rythme-pref-tampon-minutes unite-rythme-pref-tampon-minutes" class="controle-form" min="10" max="60" value="30" style="width:60px"
                                             data-on-input="Rythme.sauvegarderPreferences">
-                                        <small class="u-texte-secondaire">minutes</small>
+                                        <small class="u-texte-secondaire" id="unite-rythme-pref-tampon-minutes">minutes</small>
                                     </div>
                                 </div>
                             </div>
@@ -9078,7 +9078,7 @@
 
                         <!-- Filtre par catégorie -->
                         <div class="questions-filtre">
-                            <select id="questions-filtre-categorie" class="form-select" data-on-change="changerFiltreCategorieFromEl">
+                            <select id="questions-filtre-categorie" aria-label="Filtrer par catégorie" class="form-select" data-on-change="changerFiltreCategorieFromEl">
                                 <option value="">Toutes les catégories</option>
                                 <!-- Options ajoutées dynamiquement -->
                             </select>
@@ -9616,8 +9616,7 @@
                         </p>
 
                         <div id="partage-zone-depot" class="carte-bleu-pale-p15" style="text-align: center; border: 2px dashed var(--gris-moyen); cursor: pointer;"
-                             data-action="partageImport.ouvrirSelecteurFichier" role="button" tabindex="0"
-                             aria-label="Importer un fichier .luciole (glisser-déposer ou sélection)">
+                             data-action="partageImport.ouvrirSelecteurFichier">
                             <p class="u-mb-10"><strong>Dépose un fichier .luciole ici</strong></p>
                             <p class="u-mb-15 u-texte-09" style="color: var(--gris-moyen)">ou</p>
                             <button class="btn btn-principal" type="button" data-action="partageImport.ouvrirSelecteurFichier">
@@ -9869,7 +9868,7 @@
 
                             <!-- Confirmation par nom -->
                             <div id="suppression-confirmation" class="u-hide u-mt-20">
-                                <label class="u-mb-10 u-texte-bold" style="display: block">
+                                <label for="input-confirmation-nom" class="u-mb-10 u-texte-bold" style="display: block">
                                     Pour confirmer, tape le nom de la ressource :
                                 </label>
                                 <input type="text" id="input-confirmation-nom" class="input-champ u-mb-10 u-w-100"
@@ -12400,8 +12399,8 @@
                      décision de Grégoire du 25 août. Un cran sans matière est désactivé
                      et DIT pourquoi (title) plutôt que de disparaître. -->
                 <div class="u-flex-gap-8 u-align-center">
-                    <span class="u-texte-medium" style="color: var(--gris-moyen)">Contenu :</span>
-                    <select id="apercuPDF-cran" class="controle-form u-texte-petit" style="width: auto; padding: 4px 8px" data-on-change="rafraichirApercuPDF">
+                    <span class="u-texte-medium" id="etiquette-apercuPDF-cran" style="color: var(--gris-moyen)">Contenu :</span>
+                    <select id="apercuPDF-cran" aria-labelledby="etiquette-apercuPDF-cran" class="controle-form u-texte-petit" style="width: auto; padding: 4px 8px" data-on-change="rafraichirApercuPDF">
                         <option value="consignes">Consignes</option>
                         <option value="evaluation">+ Évaluation</option>
                         <option value="retroaction">+ Rétroaction</option>
@@ -12413,8 +12412,8 @@
                      papier. « Deux colonnes » reprend le format de son Manuel, bandeaux
                      compris ; la page d'évaluation reste pleine largeur dans les deux cas. -->
                 <div class="u-flex-gap-8 u-align-center">
-                    <span class="u-texte-medium" style="color: var(--gris-moyen)">Disposition :</span>
-                    <select id="apercuPDF-disposition" class="controle-form u-texte-petit" style="width: auto; padding: 4px 8px" data-on-change="rafraichirApercuPDF">
+                    <span class="u-texte-medium" id="etiquette-apercuPDF-disposition" style="color: var(--gris-moyen)">Disposition :</span>
+                    <select id="apercuPDF-disposition" aria-labelledby="etiquette-apercuPDF-disposition" class="controle-form u-texte-petit" style="width: auto; padding: 4px 8px" data-on-change="rafraichirApercuPDF">
                         <option value="continu">Continu</option>
                         <option value="deux-colonnes">Deux colonnes</option>
                     </select>
@@ -12422,8 +12421,8 @@
 
                 <!-- Orientation -->
                 <div class="u-flex-gap-8 u-align-center">
-                    <span class="u-texte-medium" style="color: var(--gris-moyen)">Orientation :</span>
-                    <select id="apercuPDF-orientation" class="controle-form u-texte-petit" style="width: auto; padding: 4px 8px" data-on-change="rafraichirApercuPDF">
+                    <span class="u-texte-medium" id="etiquette-apercuPDF-orientation" style="color: var(--gris-moyen)">Orientation :</span>
+                    <select id="apercuPDF-orientation" aria-labelledby="etiquette-apercuPDF-orientation" class="controle-form u-texte-petit" style="width: auto; padding: 4px 8px" data-on-change="rafraichirApercuPDF">
                         <option value="portrait">Portrait</option>
                         <option value="paysage">Paysage</option>
                     </select>
@@ -12787,10 +12786,10 @@
                 <img src="icons/icon-close-window.svg" alt="" class="modal-close-icon">
             </button>
 
-            <h2 class="modal-titre">Comparaison de codex</h2>
+            <h2 class="modal-titre" id="titre-codex-comparer">Comparaison de codex</h2>
             <p id="codex-comparer-resume" class="u-mb-10" style="color: var(--texte-secondaire); font-size: 0.85rem;"></p>
 
-            <textarea id="codex-comparer-rapport" readonly
+            <textarea id="codex-comparer-rapport" aria-labelledby="titre-codex-comparer" readonly
                       style="flex: 1; min-height: 320px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.82rem; line-height: 1.5; padding: 10px; border: 1px solid var(--bordure-legere); border-radius: var(--radius-moyen); background: var(--surface-input); color: var(--texte-principal); resize: vertical;"></textarea>
 
             <div class="footer-border-top" style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">

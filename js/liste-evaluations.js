@@ -1752,7 +1752,9 @@ function genererDropdownActions(ligne, fichierResolu) {
         return '<span class="texte-muted">-</span>';
     }
 
-    return `<select class="eval-actions-select" data-on-change="executerActionEval">
+    // 1.297 — le menu porte un nom : celui de sa ligne, tel qu'elle l'affiche (anonymisé en mode anonymisé).
+    const nomDuMenu = ('Actions pour la production ' + (ligne.productionNom ? '«\u00a0' + ligne.productionNom + '\u00a0» ' : '') + 'de ' + (ligne.prenom || '') + ' ' + (ligne.nom || '')).trim();
+    return `<select class="eval-actions-select" data-on-change="executerActionEval" aria-label="${echapperHtml(nomDuMenu)}">
         <option value="">Actions...</option>
         ${options.join('')}
     </select>`;
