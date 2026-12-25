@@ -512,7 +512,7 @@ const TOOLTIPS = {
     // ↻ Productions : « dans ta bibliothèque », texte corrigé par Grégoire le 25 oct. 2026 (leur import écrit
     // dans la bibliothèque, pas dans le trimestre actif ; #1156, consigne du lot 3, § 3.2).
     // ↻ #479 (1.296) : l'import des échelles écrit désormais dans le trimestre actif, comme celui des grilles ;
-    // sa bulle reprend leurs mots. Texte PROPOSÉ, à valider par Grégoire.
+    // sa bulle reprend leurs mots. Texte validé par Grégoire le 23 déc. 2026.
     'import-trimestre-tout-grilles':
         'Copie toutes les grilles de ce trimestre dans ton trimestre actif, avec leurs rétroactions. Les originales restent intactes.',
     'import-trimestre-tout-echelles':

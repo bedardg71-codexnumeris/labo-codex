@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.296 (25 déc. 2026 : les versions 1.295 et 1.296 publiées ensemble, sous un seul numéro ; demandes n° 230, 245 et 246,
+            // puis 248, 249, 250 et 251). Il n'y a pas d'entrée 1.295.
+            // Titre et lignes PROPOSÉS par le fil « Assembler les versions 1.295 et 1.296 » ; la ligne « Codex » est validée par Grégoire
+            // depuis le 23 déc. 2026.
+            version: '1.296',
+            couleur: 'vert',
+            titre: 'Rouvrir un gros codex et faire le ménage dans son matériel',
+            items: [
+                'Codex&nbsp;: un codex de plus de 2&nbsp;Go se rouvre maintenant, jusqu’à 4&nbsp;Go, et son ouverture demande beaucoup moins de mémoire. Attention&nbsp;: un codex de plus de 2&nbsp;Go ne s’ouvrira pas dans une version plus ancienne de Luciole.',
+                'Doublons&nbsp;: quand deux grilles, échelles, cartouches, productions ou pratiques portent le même nom, «&nbsp;Comparer&nbsp;» les montre côte à côte et marque ce qui diffère.',
+                'Grilles identiques&nbsp;: «&nbsp;Réunir&nbsp;» fait passer les évaluations et les productions de l’une sur l’autre. Aucune note ne change. La grille libérée reste dans ta bibliothèque&nbsp;: tu pourras la supprimer.',
+                'Échelles&nbsp;: tu peux de nouveau copier une échelle d’un autre trimestre. La copie arrive dans ton trimestre actif et l’originale reste intacte.',
+                'Fichier partagé&nbsp;: il dit maintenant de quel contexte il vient (enseignement, orthopédagogie ou centre d’aide). Pour l’ouvrir, la personne qui le reçoit doit avoir cette version&nbsp;: si Luciole refuse le fichier, elle recharge la page.',
+                'Corrections&nbsp;: une production dont le fichier revient avec un codex n’est plus marquée «&nbsp;manquante&nbsp;», les vignettes absentes se refont à l’affichage et les cases de niveau de l’éditeur de grilles ne débordent plus.'
+            ]
+        },
+        {
             // 1.294 (25 déc. 2026 : les versions 1.293 et 1.294 publiées ensemble, sous un seul numéro ; demandes n° 234, 241, 244,
             // 247, 253, 254, 256, 258, 261 et 263, puis 227, 231, 277, 278 et 279). Il n'y a pas d'entrée 1.293.
             // Titre et lignes proposés par le fil « Assembler les versions 1.293 et 1.294 », validés par Grégoire le 25 déc. 2026 à 9 h 29 (Toronto).
