@@ -4647,7 +4647,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     line-height: 1.6;
 }
 .den-cibles {
-    border: 1px solid var(--bordure-legere);
+    border: 1px solid var(--bordure-claire);
     border-radius: var(--radius-moyen);
     padding: 12px 16px 16px;
     margin: 0 0 16px 0;
@@ -11484,7 +11484,7 @@ pre.apercu-skill-ia-texte {
     display: flex;
     gap: 10px;
     padding-top: 15px;
-    border-top: 1px solid var(--gris-bordure);
+    border-top: 1px solid var(--bordure-moyenne);
 }
 
 /* Badge statut */
@@ -12879,7 +12879,7 @@ summary.rl-tuile-entete::after {
     font-weight: 500;
     color: var(--texte-muted, var(--texte-muted));
     background: var(--surface-survol, rgba(128, 160, 176, 0.12));
-    border: 1px solid var(--bordure-subtile, rgba(128, 160, 176, 0.30));
+    border: 1px solid var(--bordure-moyenne);
 }
 
 /* Badge artefact non remis (gris) */
@@ -14002,7 +14002,7 @@ label:has(+ textarea:disabled) {
 .btn-toggle-suivi {
     padding: 3px 10px;
     font-size: var(--taille-petit);
-    border: 1px solid var(--bordure-legere, #d0d5dd);
+    border: 1px solid var(--bordure-claire);
     border-radius: 6px;
     background: var(--surface-carte);
     color: var(--texte-secondaire, #555);
@@ -15616,7 +15616,7 @@ label:has(+ textarea:disabled) {
 .wizard-v2-recap-nom-input {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid var(--bordure, var(--bleu-clair));
+    border: 1px solid var(--bleu-clair);
     border-radius: 6px;
     font-size: var(--taille-base);
     box-sizing: border-box;
@@ -23527,7 +23527,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     display: flex;
     align-items: flex-start;
     gap: 6px;
-    border-top: 1px solid var(--bordure-discrete, rgba(128,128,128,.15));
+    border-top: 1px solid var(--bordure-claire);
     padding: 3px 0;
 }
 .planif-grille-num {
@@ -23586,7 +23586,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 3px 7px;
     gap: 4px;
     border-radius: 10px;
-    border-color: var(--bordure-discrete, rgba(128,128,128,.22));
+    border-color: var(--bordure-claire);
     background: var(--surface-element, rgba(128,128,128,.06));
 }
 .planif-grille-bloc > .planif-som-item:hover {
@@ -23686,7 +23686,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-grille-nonplanifie {
     margin-top: 8px;
-    border-top: 2px solid var(--bordure-discrete, rgba(128,128,128,.25));
+    border-top: 2px solid var(--bordure-claire);
     padding-top: 4px;
 }
 .planif-grille-nonplanifie-titre {
@@ -23808,7 +23808,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     font-size: var(--taille-petit);
     padding: 4px 6px;
     border-radius: 6px;
-    border: 1px solid var(--bordure-subtile, rgba(127, 127, 127, 0.3));
+    border: 1px solid var(--bordure-moyenne);
     background: var(--surface-element, var(--surface-element));
     color: var(--planif-couleur-texte);
 }
@@ -23836,7 +23836,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--texte-muted, var(--bordure-pleine));
-    border: 1px solid var(--bordure-subtile, rgba(127, 127, 127, 0.3));
+    border: 1px solid var(--bordure-moyenne);
     border-radius: var(--radius-petit, 5px);
     padding: 3px 8px;
     margin-left: 6px;
@@ -23848,7 +23848,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     min-height: 32px;
     padding: 4px 6px;
     border-radius: var(--radius-moyen, 6px);
-    border: 1px solid var(--bordure-subtile, rgba(127, 127, 127, 0.3));
+    border: 1px solid var(--bordure-moyenne);
     background: var(--surface-element, var(--surface-element));
     color: var(--planif-couleur-texte);
 }
@@ -23910,7 +23910,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     min-height: 34px;
     padding: 3px 8px;
     font-size: var(--taille-petit);
-    border: 1px solid var(--bordure-subtile, rgba(127, 127, 127, 0.3));
+    border: 1px solid var(--bordure-moyenne);
     border-radius: var(--radius-petit, 5px);
     background: var(--surface-element, var(--surface-element));
     transition: border-color 0.15s, background 0.15s;
@@ -24045,7 +24045,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     flex: 1;
     margin-top: 8px;
     padding: 10px 12px;
-    border: 1px solid var(--bordure, #2a4a58);
+    border: 1px solid var(--bordure-moyenne);
     border-radius: 8px;
     background: var(--surface-page, var(--surface-page));
     color: var(--texte, #d6e4ea);
@@ -24949,7 +24949,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 1px 3px;
     width: auto;
     min-width: 34px;
-    border: 1px solid var(--bordure-subtile, rgba(127,127,127,0.3));
+    border: 1px solid var(--bordure-moyenne);
     border-radius: 4px;
     background: transparent;
     color: var(--texte-secondaire, var(--accent-primaire));
@@ -24986,7 +24986,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 1px 3px;
     width: auto;
     min-width: 26px;
-    border: 1px solid var(--bordure-subtile, rgba(127,127,127,0.3));
+    border: 1px solid var(--bordure-moyenne);
     border-radius: 4px;
     background: transparent;
     color: var(--texte-secondaire, var(--accent-primaire));
@@ -25542,7 +25542,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .exploration-noeud .exploration-arbre-liste {
     margin-left: 18px;
     padding-left: 12px;
-    border-left: 2px solid var(--bordure-legere);
+    border-left: 2px solid var(--bordure-claire);
 }
 .exploration-noeud {
     margin: 6px 0;
@@ -25579,7 +25579,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--texte-secondaire);
-    border: 1px solid var(--bordure-legere);
+    border: 1px solid var(--bordure-claire);
     border-radius: 4px;
     padding: 1px 6px;
 }
@@ -26639,7 +26639,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .planif-noeud-type-select:hover,
 .planif-noeud-visee:hover {
-    border-color: var(--bordure-subtile, rgba(127, 127, 127, 0.3));
+    border-color: var(--bordure-moyenne);
     background: var(--surface-element, var(--surface-element));
 }
 .mode-clair .planif-noeud-type-select:hover,
@@ -29033,7 +29033,7 @@ body.mode-clair {
 .transfert-liste-fichiers {
     max-height: 300px;
     overflow-y: auto;
-    border: 1px solid var(--bordure, #2d3748);
+    border: 1px solid var(--bordure-moyenne);
     border-radius: 8px;
     margin: 12px 0;
 }
@@ -29043,7 +29043,7 @@ body.mode-clair {
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
-    border-bottom: 1px solid var(--bordure, #2d3748);
+    border-bottom: 1px solid var(--bordure-moyenne);
     cursor: pointer;
     margin: 0;
 }
@@ -29070,7 +29070,7 @@ body.mode-clair {
     gap: 8px;
     padding: 8px 12px;
     background: var(--surface-sureleve, #1e293b);
-    border-bottom: 2px solid var(--bordure, #2d3748);
+    border-bottom: 2px solid var(--bordure-moyenne);
     font-weight: 500;
     cursor: pointer;
     margin: 0;
@@ -29268,7 +29268,7 @@ body.mode-clair {
     min-width: 160px;
     padding: 6px 8px;
     border-radius: var(--radius-petit);
-    border: 1px solid var(--bordure, #2a3a4a);
+    border: 1px solid var(--bordure-moyenne);
     background: var(--surface-1, #1a2332);
     color: var(--texte, #e0e8f0);
     font-size: var(--taille-controle);
@@ -29281,7 +29281,7 @@ body.mode-clair {
 .fusion-editeur-liste {
     overflow-y: auto;
     max-height: 45vh;
-    border: 1px solid var(--bordure, #2a3a4a);
+    border: 1px solid var(--bordure-moyenne);
     border-radius: var(--radius-petit);
     background: var(--surface-1, #1a2332);
 }
@@ -29291,7 +29291,7 @@ body.mode-clair {
     gap: 10px;
     padding: 8px 12px;
     cursor: pointer;
-    border-bottom: 1px solid var(--bordure, #2a3a4a);
+    border-bottom: 1px solid var(--bordure-moyenne);
     transition: background 0.15s;
 }
 .fusion-fichier-item:last-child {
@@ -29315,7 +29315,7 @@ body.mode-clair {
     flex-shrink: 0;
 }
 .fusion-fichier-thumb-vide {
-    border: 1px dashed var(--bordure, #2a3a4a);
+    border: 1px dashed var(--bordure-moyenne);
 }
 .fusion-fichier-info {
     display: flex;
@@ -30565,7 +30565,7 @@ body.mode-clair {
     margin-bottom: 12px;
     font-size: var(--taille-controle);
     background: var(--fond-surface);
-    border: 1px solid var(--bordure);
+    border: 1px solid var(--bordure-moyenne);
     border-radius: 6px;
 }
 .travaux-errfr-reglage-label {
@@ -30809,7 +30809,7 @@ body.mode-clair {
 /* Mode clair — badges unifies */
 .mode-clair .annot-badge {
     background: var(--surface-carte, #ffffff);
-    border-color: var(--gris-bordure, #d1d5db);
+    border-color: var(--bordure-moyenne);
 }
 
 .mode-clair .annot-badge.actif {
