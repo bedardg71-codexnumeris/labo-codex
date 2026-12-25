@@ -165,6 +165,8 @@ function ligneDuGroupe(trimestreId, groupe, options) {
         occuper(false);
     }
 
+    // La case change ce qui se relit (les noms de tiers des commentaires) : une relecture ouverte est à refaire.
+    if (caseCommentaires) caseCommentaires.addEventListener('change', function() { if (!occupe) fermerRelecture(); });
     bouton.addEventListener('click', function() {
         geste(async function() {
             // Le champ qui a le focus s'écrit à sa sortie : un clic direct sur le bouton l'écrit d'abord.
@@ -172,6 +174,7 @@ function ligneDuGroupe(trimestreId, groupe, options) {
             fermerRelecture();
             preparation = await P.preparer(trimestreId, groupe.id, {
                 notes: typeof o.notes === 'function' ? o.notes() : null,
+                inclureCommentaires: !caseCommentaires || caseCommentaires.checked,
                 session: typeof o.session === 'function' ? o.session() : null
             });
             if (preparation.passages.length > 0) { montrerRelecture(); return; }

@@ -370,3 +370,96 @@ describe('Portrait, lot 2 — « Ce que je retiens de ce groupe » (le rangement
         expect(annonces).toEqual([]);
     });
 });
+
+// =====================================================================
+// NOMS DE TIERS (25 déc. 2026, PR 296) — une suite « Prénom Nom » inconnue se relit AVANT le portrait
+// =====================================================================
+// Décision de Grégoire (25 déc. 2026, 12 h 23) : dans les commentaires d'élèves et « Ce que je retiens », le nom
+// d'une personne que Luciole ne connaît pas est proposé à la relecture, laissé par défaut. Le portrait garde les
+// commentaires mot pour mot (SP2) : seul le passage que la personne fait retirer l'est. Noms inventés.
+describe('Portrait — les noms de tiers se relisent, et le portrait suit le choix', () => {
+    const TIERS = 'Zacharie Ouellet';
+    const COMMENTAIRE = 'Merci à ' + TIERS + ' du centre d\u2019aide. ' + TIERS + ' m\u2019a aidée deux fois.';
+
+    function monterTiers(win) {
+        const lecture = F.lecture('cumulative');
+        const cleAppr = Object.keys(lecture.donnees).find((k) => k.includes('appreciationEnseignement_gc_'));
+        const cleRetenu = Object.keys(lecture.donnees).find((k) => k.includes('portraitGroupe_gc_'));
+        const appr = F.appreciation(F.GC1);
+        appr.commentaires.textes = appr.commentaires.textes.concat([COMMENTAIRE]);
+        lecture.donnees[cleAppr] = JSON.parse(JSON.stringify(appr));
+        lecture.donnees[cleRetenu] = Object.assign({}, lecture.donnees[cleRetenu], { retenu: 'Bravo à ' + TIERS + ' pour l\u2019atelier.' });
+        const session = win.CodexDataAnonyme.construire([lecture], { pseudonyme: '[enseignant\u00b7e]', annotations: F.LECTEURS });
+        const dossier = Object.keys(session.document.groupes)[0];
+        const tiers = session.rapport.passages.filter((p) => p.motif === 'tiers-possible');
+        return { session, dossier, appr, tiers };
+    }
+    function contenuDe(win, m, inclure) {
+        const c = win.PortraitTrimestre.contenu({
+            document: m.session.document, trimestre: F.T, entete: F.ENTETE, inclureCommentaires: inclure, regles: REGLES,
+            appreciation: win.PortraitTrimestre.commentairesRelus(m.appr, m.session.rapport.passages, m.dossier)
+        });
+        return win.PortraitTrimestre.enTexte(sansInsecable(c));
+    }
+
+    it('le filtre du portrait garde les trois passages (deux dans le commentaire, un dans « Ce que je retiens »)', () => {
+        const win = monter();
+        const m = monterTiers(win);
+        expect(m.tiers.map((p) => p.chemin.split('_gc_')[0])).toEqual(['appreciationEnseignement', 'appreciationEnseignement', 'portraitGroupe']);
+        expect(m.tiers.every((p) => p.choix === 'original' && p.mot === TIERS)).toBe(true);
+        expect(m.tiers.every((p) => win.PortraitTrimestre.passageLu(p, m.dossier))).toBe(true);
+        // Sans les commentaires, leurs passages ne se relisent pas ; celui du bilan, toujours.
+        expect(m.tiers.map((p) => win.PortraitTrimestre.passageLu(p, m.dossier, { inclureCommentaires: false }))).toEqual([false, false, true]);
+        // Le passage d'un autre groupe n'est pas le sien.
+        expect(win.PortraitTrimestre.passageLu(m.tiers[0], 'un-autre-dossier')).toBe(false);
+        // Un autre motif dans un commentaire ne se relit pas avant le portrait : les commentaires y restent mot pour mot (SP2).
+        expect(win.PortraitTrimestre.passageLu(Object.assign({}, m.tiers[0], { motif: 'mot-courant' }), m.dossier)).toBe(false);
+    });
+
+    it('laissé (le défaut) : le nom paraît tel quel, dans le commentaire et dans le bilan', () => {
+        const win = monter();
+        const m = monterTiers(win);
+        win.CodexDataAnonyme.appliquerRelecture(m.session, {});
+        const texte = contenuDe(win, m, true);
+        expect(texte).toContain(COMMENTAIRE);
+        expect(texte).toContain('Bravo à ' + TIERS + ' pour l\u2019atelier.');
+    });
+
+    it('retiré : chaque passage suit SON choix, et l\'enregistrement de l\'appréciation n\'est pas touché', () => {
+        const win = monter();
+        const m = monterTiers(win);
+        // Le second du commentaire et celui du bilan sont retirés ; le premier est laissé.
+        win.CodexDataAnonyme.appliquerRelecture(m.session, { [m.tiers[1].id]: 'masque', [m.tiers[2].id]: 'masque' });
+        const texte = contenuDe(win, m, true);
+        expect(texte).toContain('Merci à ' + TIERS + ' du centre d\u2019aide. [retiré] m\u2019a aidée deux fois.');
+        expect(texte).toContain('Bravo à [retiré] pour l\u2019atelier.');
+        expect(m.appr.commentaires.textes[m.appr.commentaires.textes.length - 1]).toBe(COMMENTAIRE);
+        // Les autres commentaires restent mot pour mot.
+        expect(texte).toContain('Le cours était bien structuré.');
+
+        // Les deux retirés : plus une trace du nom dans la partie de l'appréciation.
+        const m2 = monterTiers(win);
+        win.CodexDataAnonyme.appliquerRelecture(m2.session, { [m2.tiers[0].id]: 'masque', [m2.tiers[1].id]: 'masque' });
+        const texte2 = contenuDe(win, m2, true);
+        expect(texte2).toContain('Merci à [retiré] du centre d\u2019aide. [retiré] m\u2019a aidée deux fois.');
+        expect(texte2).toContain('Bravo à ' + TIERS);
+    });
+
+    it('Contre-épreuve — sans l\'application du choix, le nom retiré à la relecture resterait dans le portrait', () => {
+        const win = monter((code) => code.replace("if (aRetirer.length === 0) return appreciation;", "return appreciation;"));
+        const m = monterTiers(win);
+        win.CodexDataAnonyme.appliquerRelecture(m.session, { [m.tiers[0].id]: 'masque', [m.tiers[1].id]: 'masque' });
+        expect(contenuDe(win, m, true)).toContain(COMMENTAIRE);
+    });
+
+    it('Contre-épreuve — l\'ancien filtre ne montrait pas les passages des commentaires', () => {
+        const win = monter((code) => code.replace("if (_tiersDeCommentaire(passage, dossier)) return !(options && options.inclureCommentaires === false);", ''));
+        const m = monterTiers(win);
+        expect(m.tiers.map((p) => win.PortraitTrimestre.passageLu(p, m.dossier))).toEqual([false, false, true]);
+    });
+
+    it('la production passe la case au filtre et le choix au contenu (lu dans la source)', () => {
+        expect(SOURCE_PRODUCTION).toMatch(/passageLu\(p, dossier, \{ inclureCommentaires: o\.inclureCommentaires \}\)/);
+        expect(SOURCE_PRODUCTION).toMatch(/commentairesRelus\(\s*window\.AppreciationEnseignement[^;]*p\.session\.rapport\.passages, p\.dossier\)/);
+    });
+});

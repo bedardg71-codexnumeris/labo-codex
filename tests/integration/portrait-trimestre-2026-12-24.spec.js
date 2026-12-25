@@ -207,6 +207,45 @@ test.describe('Portrait, lot 2 — Labo › Bilan › « Portrait du groupe »',
         expect(erreurs).toEqual([]);
     });
 
+    // Noms de tiers (25 déc. 2026, PR 296) : « Prénom Nom » inconnu, dans un commentaire d'élève et dans « Ce que je retiens ».
+    test('un nom de tiers se relit avant le portrait ; le PDF suit le choix, passage par passage', async ({ page }) => {
+        const TIERS = 'Zacharie Ouellet';
+        const appr = F.appreciation(F.GC1);
+        appr.commentaires.textes = appr.commentaires.textes.concat(['Merci à ' + TIERS + ' du centre d\u2019aide.']);
+        const erreurs = await monter(page, { actif: F.T, plus: {
+            [F.T + '_appreciationEnseignement_gc_' + F.GC1]: appr,
+            [F.T + '_portraitGroupe_gc_' + F.GC1]: { version: 1, retenu: 'Bravo à ' + TIERS + ' pour l\u2019atelier.', dateModification: '2031-12-19T10:00:00.000Z' }
+        } });
+        const zone = await ouvrirLaboBilan(page);
+        const g1 = zone.locator('[data-portrait-groupe="' + F.GC1 + '"]');
+        await g1.locator('[data-portrait="produire"]').click();
+        const passages = g1.locator('.cloture-passage').filter({ has: page.locator('mark', { hasText: TIERS }) });
+        await expect(passages).toHaveCount(2);
+        await expect(passages.first().locator('label')).toHaveText('Ces mots ressemblent au nom d\'une personne que Luciole ne connaît pas. Si c\'en est une, retire-les.');
+        // Laissé par défaut. Le commentaire : retiré ; « Ce que je retiens » : laissé.
+        await expect(passages.nth(0).locator('select')).toHaveValue('original');
+        const duCommentaire = passages.filter({ hasText: 'du centre' });
+        const duBilan = passages.filter({ hasText: 'atelier' });
+        await duCommentaire.locator('select').selectOption('masque');
+        await capturer(g1, 'portrait-relecture-tiers');
+        const pdf = await produire(page, g1.locator('[data-portrait="continuer"]'), 'portrait-tiers.pdf');
+        expect(pdf.texte).toContain('Merci à [retiré] du centre d\u2019aide.');
+        expect(pdf.texte).toContain('Bravo à ' + TIERS + ' pour l\u2019atelier.');
+        // Rien n'est changé en base : le commentaire gardé à l'import porte encore le nom.
+        expect(await page.evaluate((k) => db.getSync(k, null).commentaires.textes.slice(-1)[0], F.T + '_appreciationEnseignement_gc_' + F.GC1)).toContain(TIERS);
+
+        // Sans les commentaires : seul le passage du bilan se relit ; retiré, il l'est dans le PDF.
+        await g1.locator('input[type="checkbox"]').uncheck();
+        await g1.locator('[data-portrait="produire"]').click();
+        await expect(g1.locator('.cloture-passage')).toHaveCount(1);
+        await g1.locator('.cloture-passage select').selectOption('masque');
+        const sans = await produire(page, g1.locator('[data-portrait="continuer"]'), 'portrait-tiers-sans.pdf');
+        expect(sans.texte).toContain('Bravo à [retiré] pour l\u2019atelier.');
+        expect(sans.texte).not.toContain(TIERS);
+        expect(await duBilan.count()).toBe(0);
+        expect(erreurs).toEqual([]);
+    });
+
     for (const variante of F.VARIANTES) {
         test('pratique ' + variante + ' : le portrait se produit et ne nomme personne', async ({ page }) => {
             const erreurs = await monter(page, { variante, actif: F.T });
