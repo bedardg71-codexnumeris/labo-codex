@@ -168,7 +168,7 @@
         duCadre: 'saisi dans le Cadre',
         enAttenteTitre: 'Ces étudiant·es ont des résultats saisis dans le Cadre, avant que le registre existe :',
         enAttenteAide: 'Inscris-les pour retrouver leurs résultats sous leur nom. D\'ici là, rien n\'est perdu : ils restent dans leur trimestre et dans l\'export de recherche.',
-        // La borne du suivi (lot A, 25 déc. 2026). Mots À VALIDER par Grégoire (L1 à L16 du rapport du lot).
+        // La borne du suivi (lot A, 25 déc. 2026). Mots VALIDÉS par Grégoire le 25 déc. 2026, 14 h 21 (L1 à L16 du rapport du lot).
         reglesTitre: 'Jusqu\'où tu suis ces étudiant·es',
         reglesAide: 'Un suivi garde un dossier sous un nom : il lui faut une fin. Pour chaque cours d\'origine, dis dans quels cours tu attends une note et pendant combien de trimestres. Chaque étudiant·e inscrit·e de ce cours suit cette règle.',
         reglesSansInscrit: 'Inscris d\'abord un·e étudiant·e : la règle se donne par cours d\'origine.',

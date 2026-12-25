@@ -13,7 +13,9 @@
 
 Source et stock. Un registre écrit avant ce lot n'a pas de règles : il se lit tel quel, l'écran dit « suivi sans fin » et demande la règle ; rien n'est écrit à l'ouverture, rien n'est fermé d'office (décision du 25 déc., 13 h 54).
 
-## Mots à valider par Grégoire
+## Mots validés par Grégoire
+
+**VALIDÉS par Grégoire le 25 déc. 2026, 14 h 21 (« Validé ») : les mots L1 à L16 et les suppositions S1 à S8.**
 
 | N° | Où | Texte |
 |---|---|---|
