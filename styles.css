@@ -33397,3 +33397,30 @@ body.vue-simple {
     margin-bottom: var(--espacement-moyen);
     box-shadow: var(--shadow-normal);
 }
+
+/* Les notes changées par une correction de Luciole (25 déc. 2026, `js/notes-changees.js`) : une fenêtre, un tableau
+   de quatre colonnes qui s'empile sous 600 px. Aucune couleur neuve ; les cibles tactiles tiennent 44 px. */
+.modal-contenu.modal-notes-changees { max-width: 720px; }
+.notes-changees-intro { line-height: 1.5; }
+.notes-changees-cadre { max-height: 46vh; overflow-y: auto; margin: 12px 0; }
+.notes-changees-table { width: 100%; border-collapse: collapse; }
+.notes-changees-table th, .notes-changees-table td { padding: 8px 10px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--bordure-claire); }
+.notes-changees-table thead th { font-size: var(--taille-controle); font-weight: 600; color: var(--gris-moyen); }
+.notes-changees-nom { font-weight: 400; overflow-wrap: anywhere; }
+.notes-changees-ligne--seuil .notes-changees-nom { font-weight: 700; }
+.notes-changees-note { font-variant-numeric: tabular-nums; }
+.notes-changees-seuil { font-weight: 600; }
+.notes-changees-geste { text-align: right; }
+.notes-changees-geste .btn { min-height: 44px; white-space: nowrap; }
+.notes-changees-gardee { font-size: var(--taille-controle); font-weight: 600; }
+.notes-changees-avis { margin: 8px 0 0; color: var(--rouge-erreur); font-size: var(--taille-controle); }
+.notes-changees-avis[hidden] { display: none; }
+.notes-changees-reserve { margin: 8px 0 0; color: var(--gris-moyen); font-size: var(--taille-controle); line-height: 1.5; }
+.modal-notes-changees .modal-actions .btn { min-height: 44px; }
+@media (max-width: 600px) {
+    .notes-changees-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+    .notes-changees-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--bordure-claire); }
+    .notes-changees-table th, .notes-changees-table td { padding: 2px 0; border-bottom: 0; }
+    .notes-changees-nom { flex: 1 1 100%; }
+    .notes-changees-geste { flex: 1 1 100%; text-align: left; }
+}

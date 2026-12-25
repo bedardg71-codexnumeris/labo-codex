@@ -245,6 +245,8 @@ var CLES = [
     { nom: 'notesRetenues', schema: PAR_DA(OBJET({ note: V, calculeeAuMoment: V, date: V })) },
     // 24 déc. 2026 : la note finale de chaque élève, inscrite à « Clore » (`retenue` : fixée par l'enseignant·e, pas la calculée).
     { nom: 'notesLivrees', schema: PAR_DA(OBJET({ note: V, retenue: V })) },
+    // 25 déc. 2026 : les notes changées par une correction de Luciole (js/notes-changees.js) ; des nombres, un id de pratique, une version.
+    { nom: 'notesChangees', schema: PAR_DA(OBJET({ avant: V, maintenant: V, pratique: V, correction: V, date: V, vu: V, gardee: V })) },
     { nom: 'objectifsAssignes', schema: PAR_DA(V) },
     { nom: 'jugementsDenotation', schema: { type: 'parPratique', de: PAR_DA(V) } },
     { nom: 'jugementsDenotation_gc_', prefixe: true, schema: { type: 'parPratique', de: PAR_DA(V) } },

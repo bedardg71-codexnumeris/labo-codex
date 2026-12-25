@@ -371,6 +371,16 @@ function _annoncerContexteActive(message) {
 }
 
 /**
+ * Consigne du 25 déc. 2026 — le groupe-cours qui devient actif est vérifié à son tour : ses notes rangées avant une
+ * correction de calcul de Luciole sont recalculées, et la fenêtre « Des notes ont changé » s'ouvre s'il y a lieu
+ * (js/notes-changees.js). Sans correction déclarée par la version, cet appel ne fait rien.
+ */
+function _verifierLesNotesChangees() {
+    const suivi = window.NotesChangees;
+    if (suivi && typeof suivi.auChangementDeGroupe === 'function') suivi.auChangementDeGroupe();
+}
+
+/**
  * (Helper privé) Rafraîchit toutes les vues dépendantes du contexte
  * groupe-cours/cours actif : entête, calendrier, étudiants, tableau de
  * bord, profil étudiant, boîte à outils, saisie présences, évaluations,
@@ -401,6 +411,9 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
 
     // 13 déc. 2026 : l'accueil (agenda, « En attente », « Ce qui ressort ») lit le groupe actif ; il suit le changement.
     if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
+
+    // Consigne du 25 déc. 2026 (js/notes-changees.js) : les notes d'un groupe ne se comparent qu'à SON calcul.
+    _verifierLesNotesChangees();
 
     // Mode GROUPE-COURS uniquement : régénérer le calendrier avec les bons jours
     if (regenererCalendrier && typeof genererCalendrierComplet === 'function') {
