@@ -487,6 +487,12 @@
         catch (e) { return null; }
     }
 
+    /** La note de passage du cours, sur 100 (`reperesPerformance().passage`) ; null si elle ne se lit pas. */
+    function noteDePassage() {
+        try { return typeof window.reperesPerformance === 'function' ? window.reperesPerformance().passage : null; }
+        catch (e) { return null; }
+    }
+
     /** Tout ce que les cartes du moment demandent, LU ici (lecture seule) ; voir accueil-cartes-enseignement.js. */
     function lireLeMoment(gc, seancesParDate, donnees, aujourdhui, moment) {
         const isoAuj = iso(aujourdhui);
@@ -498,7 +504,7 @@
             attente: travauxEnAttente(donnees, gc),
             presences: presencesDuGroupe(gc, new Map(etudiants.map((e) => [e.da, e])), isoAuj),
             evaluations: lire('evaluationsSauvegardees', []),
-            seuil: seuilDeReussite(), noteDuCours
+            seuil: seuilDeReussite(), notePassage: noteDePassage(), noteDuCours
         };
     }
 

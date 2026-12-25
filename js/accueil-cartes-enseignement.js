@@ -22,7 +22,7 @@
 
     const MAX_LIGNES = 3;
     const JOURS_RECENTS = 7;      // « cette semaine », pour ce qui s'est passé : les sept derniers jours (S1)
-    const MARGE_DU_SEUIL = 3;     // « tout près du seuil » : trois points ou moins, de part et d'autre (S3)
+    const MARGE_DU_SEUIL = 3;     // « tout près du seuil » : trois points ou moins de la note de passage, de part et d'autre (S3)
     const PAS_EN_MINUTES = 5;     // le temps par jour, arrondi aux cinq minutes
 
     const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -250,7 +250,9 @@
 
     /* ---------------------------- Notes à regarder avant la remise ---------------------------- */
     /**
-     * Non remis de tout le trimestre, et note du cours à trois points ou moins du seuil, de part et d'autre.
+     * Non remis de tout le trimestre, et note du cours à trois points ou moins de la NOTE DE PASSAGE, de part et
+     * d'autre (`lu.notePassage` ; Grégoire, 25 déc. 2026, 10 h 35 : c'est elle qui décide de la réussite du cours, pas
+     * le seuil minimal de réussite de l'échelle, qui sert aux copies dans « À surveiller »).
      * `lu.noteDuCours(da)` : la note retenue si elle existe, sinon la note affichée ; null → aucune ligne de note.
      */
     function notesARegarder(lu) {
@@ -258,12 +260,12 @@
         const comptes = new Map();
         nonRemises(lu, null).forEach((x) => comptes.set(x.da, (comptes.get(x.da) || 0) + 1));
         comptes.forEach((n, da) => ajouter(parDA, da, { texte: MOTS.productionsNonRemises(n) }));
-        if (typeof lu.seuil === 'number' && typeof lu.noteDuCours === 'function') {
+        if (typeof lu.notePassage === 'number' && typeof lu.noteDuCours === 'function') {
             (lu.etudiants || []).forEach((e) => {
                 const note = lu.noteDuCours(e.da);
-                if (typeof note !== 'number' || Math.abs(note - lu.seuil) > MARGE_DU_SEUIL) return;
+                if (typeof note !== 'number' || Math.abs(note - lu.notePassage) > MARGE_DU_SEUIL) return;
                 // La note s'écrit par le seul formateur de l'app (note-pourcentage.js, #1137) : au dixième, à la virgule.
-                ajouter(parDA, e.da, { texte: MOTS.presDuSeuil(formaterNotePourcentage(note)), ecart: Math.abs(note - lu.seuil) });
+                ajouter(parDA, e.da, { texte: MOTS.presDuSeuil(formaterNotePourcentage(note)), ecart: Math.abs(note - lu.notePassage) });
             });
         }
         return trier(lu, parDA, (a, b) => a.ecart - b.ecart);
@@ -353,7 +355,7 @@
      * Les trois cartes du moment, en HTML : [aujourd'hui (sans sa tête : salutation, titre et date), deuxième, troisième].
      * null pour un moment que ce module ne couvre pas (`entre`, `inconnu`) : l'accueil garde alors ses cartes d'avant.
      * @param {Object} lu - ce que l'accueil a lu : { moment, isoAuj, lundi, gcId, groupe, seances, lecon(seance),
-     *   productions, lignes, etudiants, attente, presences, evaluations, seuil, noteDuCours(da) }
+     *   productions, lignes, etudiants, attente, presences, evaluations, seuil, notePassage, noteDuCours(da) }
      */
     function construire(lu) {
         const faire = lu && lu.moment ? CARTES[lu.moment.moment] : null;

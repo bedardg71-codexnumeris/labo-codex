@@ -89,7 +89,7 @@ function lu(plus = {}) {
     return Object.assign({
         isoAuj: AUJ, lundi: '2026-10-26', gcId: GC.id, groupe: 'Gr. 00042',
         etudiants: [SURICATE, CASTOR, MESANGE, LOUTRE, HIBOU], productions: [P2, P4, P5],
-        lignes: [], presences: [], evaluations: [], attente: [], seuil: 60, seances: [], lecon: () => null,
+        lignes: [], presences: [], evaluations: [], attente: [], seuil: 60, notePassage: 60, seances: [], lecon: () => null,
         moment: { moment: 'cours', lundi: '2026-10-26' }
     }, plus);
 }
@@ -241,6 +241,13 @@ describe('« Notes à regarder avant la remise »', () => {
         expect(faits(liste, 'Mésange')).toEqual(['Une production non remise', '63 %, tout près du seuil de réussite']);
     });
 
+    it('le repère est la NOTE DE PASSAGE, pas le seuil minimal de réussite de l’échelle (Grégoire, 25 déc. 2026)', () => {
+        // Échelle au seuil de 65, passage à 60 : 59,6 est tout près ; 66 (à un point du seuil de l'échelle) ne l'est pas.
+        const liste = Cartes._notesARegarder(enFin({ seuil: 65, notePassage: 60, noteDuCours: (da) => (da === CASTOR.da ? 59.6 : 66) }));
+        expect(noms(liste)).toEqual(['Castor']);
+        expect(Cartes._notesARegarder(enFin({ notePassage: null }))).toEqual([]);   // sans note de passage lisible : muet
+    });
+
     it('une note qui ne s’affiche pas ailleurs ne fait aucune ligne', () => {
         expect(Cartes._notesARegarder(enFin({ noteDuCours: () => null }))).toEqual([]);
     });
@@ -323,7 +330,7 @@ describe('l’accueil choisit ses cartes selon le moment, en lecture seule', () 
     }, plus);
     const globaux = (lignes) => ({
         _construireLignesEvaluations: () => lignes, _calculerStatutWorkflow: (l) => l._workflow,
-        ligneDeReussite: () => 60, calculerTousLesIndices: () => ({ P: 59.6 }), noteDuCoursAffichee: (da, i) => i.P
+        ligneDeReussite: () => 65, reperesPerformance: () => ({ passage: 60, suffisance: 65 }), calculerTousLesIndices: () => ({ P: 59.6 }), noteDuCoursAffichee: (da, i) => i.P
     });
     // Aucun `setSync` sur ce faux `db` : une écriture de l'accueil jetterait.
     const cartes = (s, quand, lignes = [], plus = {}, gc = GC) => {
