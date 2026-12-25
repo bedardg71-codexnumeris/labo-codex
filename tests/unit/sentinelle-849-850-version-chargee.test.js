@@ -66,6 +66,7 @@ function monter({ version, idb = {}, reponseServeur = null }) {
         },
         setInterval: () => 0,
         setTimeout: () => 0,
+        addEventListener: () => {},   // 1.292 : init-inline.js écoute `luciole:version-prete` sur window
         fetch: async () => ({ ok: true, json: async () => reponseServeur }),
         __VERSION__: version,
         db: {

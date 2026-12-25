@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1224-1854';
+window._SCRIPT_BUILD_main = '1224-2340';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -359,7 +359,15 @@ window.naviguerVersReglagesTrimestreDepuisPresences = window.naviguerVersReglage
 // #800 (niveau 3, assumé) : reload nu. Le bouton n'apparaît que si `version.json` vient de répondre
 // (le serveur vivait une seconde avant) et ne suit aucune écriture de données ; sinon : `rechargerSiLeServeurRepond`.
 // Même choix, même motif, pour les trois reloads de `reinitialiserDonnees` (import-export.js) : rien à préserver.
-window.rechargerPage = function() { window.location.reload(); };
+// 1.292 (23 déc. 2026) : avec la réserve hors ligne, recharger ne suffit plus, l'ancienne version reste servie tant
+// que la nouvelle attend. « Recharger » active d'abord la version en attente (js/reserve-hors-ligne.js).
+window.rechargerPage = function() {
+    if (window.reserveHorsLigne && typeof window.reserveHorsLigne.activerPuisRecharger === 'function') {
+        window.reserveHorsLigne.activerPuisRecharger();
+        return;
+    }
+    window.location.reload();
+};
 window.ouvrirImportTxtCartouche = function() {
     var el = document.getElementById('fichier-import-txt-cartouche');
     if (el) el.click();

@@ -1,0 +1,190 @@
+/**
+ * LA RÉSERVE HORS LIGNE, CÔTÉ PAGE (1.292, 23 déc. 2026)
+ *
+ * Inscrit le service worker (`sw.js`, écrit par scripts/construire-publication.mjs à partir de
+ * scripts/sw-gabarit.js) qui garde les fichiers de l'application : après une ouverture en ligne complète,
+ * Luciole rouvre sans réseau. Les données ne bougent pas : le service worker ne garde que le code.
+ *
+ * OÙ IL S'INSTALLE (supposition S1 de la consigne) : à l'adresse de l'application seulement, et sur
+ * `localhost` pour les bancs. Jamais en `file://` (rien à garder : les fichiers sont déjà là), jamais sur un
+ * aperçu `*.netlify.app` ni à l'ancienne adresse : une réserve y garderait une version d'essai.
+ *
+ * QUAND : après le démarrage, au repos. L'inscription ne retarde pas l'écran ; le service worker télécharge
+ * ensuite ses fichiers en arrière-plan, la plupart repris du cache du navigateur.
+ *
+ * RESTER À JOUR (lot B). Le service worker sert la réserve AVANT le réseau : recharger la page rend donc
+ * l'ancienne version tant que la nouvelle attend. Trois conséquences, tenues ici :
+ *  - une version neuve ne s'annonce (événement `luciole:version-prete`, lu par js/init-inline.js) que lorsqu'elle
+ *    est ENTIÈREMENT en réserve : alors seulement « Recharger » peut la rendre ;
+ *  - « Recharger » (`activerPuisRecharger`) active la version en attente, PUIS recharge ;
+ *  - quand un autre onglet a activé la version neuve, celui-ci garde sa page et l'annonce : jamais de
+ *    rechargement d'office, du travail peut être en cours.
+ */
+(function () {
+    'use strict';
+
+    const HOTE_RESERVE = 'app.luciole.education';   // la même adresse que le compteur de pages (js/mesure-usage.js)
+    const HOTES_DE_BANC = ['localhost'];   // les bancs de la réserve ; les autres bancs servent l'arbre du dépôt, sans sw.js, sur 127.0.0.1
+    const SERVICE_WORKER = 'sw.js';
+    const DELAI_REPONSE_MS = 3000;
+
+    /** La réserve a-t-elle sa place à cette adresse ? */
+    function estPermise(lieu) {
+        const l = lieu || window.location;
+        const hote = String(l.hostname || '').toLowerCase();
+        if (l.protocol === 'https:') return hote === HOTE_RESERVE;
+        return l.protocol === 'http:' && HOTES_DE_BANC.indexOf(hote) !== -1;
+    }
+
+    function estPossible() {
+        return 'serviceWorker' in navigator && 'caches' in window && estPermise();
+    }
+
+    /** Pose une question à un service worker ; `null` s'il ne répond pas à temps. */
+    function demander(worker, message) {
+        return new Promise(function (resolve) {
+            if (!worker) { resolve(null); return; }
+            const canal = new MessageChannel();
+            const garde = setTimeout(function () { resolve(null); }, DELAI_REPONSE_MS);
+            canal.port1.onmessage = function (evenement) {
+                clearTimeout(garde);
+                resolve(evenement.data || null);
+            };
+            try {
+                worker.postMessage(message, [canal.port2]);
+            } catch (e) {
+                clearTimeout(garde);
+                resolve(null);
+            }
+        });
+    }
+
+    async function inscription() {
+        if (!estPossible()) return null;
+        try {
+            return (await navigator.serviceWorker.getRegistration()) || null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    /**
+     * L'état de la réserve, VÉRIFIÉ par le service worker actif (il compte ses fichiers).
+     * @returns {Promise<{complet: boolean, build: (string|undefined), beta: (string|undefined)}|null>}
+     *   `null` là où la réserve n'a pas sa place (file://, aperçu, navigateur sans service worker).
+     */
+    async function etat() {
+        if (!estPossible()) return null;
+        const inscrit = await inscription();
+        const reponse = inscrit && inscrit.active ? await demander(inscrit.active, { type: 'etat' }) : null;
+        return reponse ? reponse : { complet: false };
+    }
+
+    /**
+     * Annonce une version entièrement en réserve qui n'est pas celle de la page. Le service worker interrogé est
+     * celui qui attend, ou celui qui sert déjà (activé par un autre onglet, ou installé pendant une première visite).
+     */
+    async function annoncerSiUneAutreVersionEstPrete(inscrit) {
+        if (!inscrit) return;
+        const candidats = [inscrit.waiting, inscrit.active].filter(Boolean);
+        for (let i = 0; i < candidats.length; i++) {
+            const reponse = await demander(candidats[i], { type: 'etat' });
+            if (reponse && reponse.complet && reponse.build && reponse.build !== window.BUILD_ID) {
+                window.dispatchEvent(new CustomEvent('luciole:version-prete', {
+                    detail: { beta: reponse.beta, build: reponse.build, enAttente: candidats[i] === inscrit.waiting },
+                }));
+                return;
+            }
+        }
+    }
+
+    function surveiller(inscrit) {
+        annoncerSiUneAutreVersionEstPrete(inscrit);   // une version attendait déjà à l'ouverture
+        inscrit.addEventListener('updatefound', function () {
+            const neuf = inscrit.installing;
+            if (!neuf) return;
+            neuf.addEventListener('statechange', function () {
+                if (neuf.state === 'installed' || neuf.state === 'activated') annoncerSiUneAutreVersionEstPrete(inscrit);
+            });
+        });
+    }
+
+    let rechargementDemande = false;
+
+    /**
+     * « Recharger » : active la version en attente, PUIS recharge. Sans version en attente (ou sans réserve),
+     * un rechargement simple.
+     */
+    async function activerPuisRecharger() {
+        const inscrit = await inscription();
+        const attente = inscrit && inscrit.waiting;
+        if (!attente) {
+            window.location.reload();
+            return;
+        }
+        if (rechargementDemande) return;
+        rechargementDemande = true;
+        const recharger = function () { window.location.reload(); };
+        // Le rechargement part quand la version neuve a pris la main ; la garde couvre un service worker muet.
+        const garde = setTimeout(recharger, 5000);
+        attente.addEventListener('statechange', function () {
+            if (attente.state === 'activated') { clearTimeout(garde); recharger(); }
+        });
+        attente.postMessage({ type: 'activer' });
+    }
+
+    /** Demande au navigateur de relire `sw.js`. Une version neuve s'installe en arrière-plan, puis s'annonce. */
+    async function verifier() {
+        const inscrit = await inscription();
+        if (!inscrit) return;
+        try {
+            await inscrit.update();
+        } catch (e) {
+            // Pas de réseau, ou `sw.js` refusé : la prochaine vérification réessaiera.
+        }
+    }
+
+    async function inscrire() {
+        if (!estPossible()) return null;
+        try {
+            // `updateViaCache: 'none'` : `sw.js` ne se lit jamais dans le cache HTTP (netlify.toml le sert aussi `no-cache`).
+            const inscrit = await navigator.serviceWorker.register(SERVICE_WORKER, { updateViaCache: 'none' });
+            surveiller(inscrit);
+            return inscrit;
+        } catch (e) {
+            console.warn('[Réserve] service worker non inscrit :', e && e.message);
+            return null;
+        }
+    }
+
+    if (estPossible()) {
+        // Un autre onglet a activé une version neuve : cette page garde la sienne, et le dit.
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (rechargementDemande) return;
+            inscription().then(annoncerSiUneAutreVersionEstPrete);
+        });
+    }
+
+    function inscrireAuRepos() {
+        if (!estPossible()) return;
+        const lancer = function () {
+            if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(inscrire, { timeout: 10000 });
+            else setTimeout(inscrire, 3000);   // Safari n'a pas requestIdleCallback
+        };
+        if (document.readyState === 'complete') lancer();
+        else window.addEventListener('load', lancer, { once: true });
+    }
+
+    window.reserveHorsLigne = {
+        HOTE_RESERVE: HOTE_RESERVE,
+        estPermise: estPermise,
+        estPossible: estPossible,
+        etat: etat,
+        verifier: verifier,
+        activerPuisRecharger: activerPuisRecharger,
+        _demander: demander,
+        _inscription: inscription,
+    };
+
+    inscrireAuRepos();
+})();
