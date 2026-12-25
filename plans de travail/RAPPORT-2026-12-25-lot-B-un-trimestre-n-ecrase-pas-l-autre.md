@@ -38,9 +38,9 @@ Résultat mesuré sous Chromium : sept grilles, trois utilisées dans le trimest
 **Source et stock.** Tout ce lot tarit des sources. Rien n'est réparé dans les données en place : une grille déjà purgée ne revient pas.
 
 ## Vérifié
-- Vitest : entier, vert (voir la demande de fusion pour le compte). Sentinelle neuve : `sentinelle-1.299-lot-b-trimestre-n-ecrase-pas` (18 cas). Sentinelle #358 mise à jour (l'orphelin est versé, plus conservé).
+- Vitest : entier, 16 021 verts sur 16 021. Sentinelle neuve : `sentinelle-1.299-lot-b-trimestre-n-ecrase-pas` (18 cas). Sentinelle #358 mise à jour (l'orphelin est versé, plus conservé).
 - Navigateur, bancs neufs : `codex-travail-sans-trimestre-1.299` (2 essais), `trimestre-change-pendant-ecriture-1.299` (2 essais). Verts sous Chromium et sous WebKit du conteneur (Linux).
-- Bancs voisins sous WebKit du conteneur : fusion (#1182, #1186), ouverture par la case, démo et résidus nus (#1289), refus de la garde #340 : verts.
+- Bancs voisins sous WebKit du conteneur : fusion (#1182, #1186), ouverture par la case, démo et résidus nus (#1289), refus de la garde #340 : verts. Plus large : environ 280 essais de bancs qui touchent les trimestres, le codex ou les grilles ; six rouges sous charge (trois ouvriers), tous verts rejoués seuls. La suite entière n'a pas été jouée.
 - Break-tests (le défaut remis, l'essai doit rougir) : cinq, tous rouges comme attendu (réunion des résidus, grilles sans usage, garde, réunion de deux codex, effacement à l'ouverture).
 - Captures : `plan-1.299/lot-b-captures/` (projet).
 
