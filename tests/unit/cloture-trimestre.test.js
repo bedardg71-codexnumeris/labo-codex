@@ -530,3 +530,53 @@ describe('Clore définitivement — la liste des notes d\'un trimestre déjà cl
         await expect(C.confirmerNotes(CLOS, liste, { '2031001': 73 }, { clos: true })).rejects.toMatchObject({ code: 'notes-refusees' });
     });
 });
+
+// =====================================================================
+// 1.303 (25 déc. 2026) — L'AIDE DIT LA CLÔTURE TELLE QU'ELLE EST
+// =====================================================================
+describe('1.303 : l\'Aide décrit « Clore », « Clore définitivement » et ce que Luciole fait des noms', () => {
+    const fs = require('node:fs');
+    const chemin = require('node:path');
+    const racine = chemin.resolve(__dirname, '..', '..');
+    const index = fs.readFileSync(chemin.join(racine, 'index.html'), 'utf8');
+    const texteDe = (id) => {
+        const i = index.indexOf('id="accordeon-aide-' + id + '"');
+        const j = index.indexOf('<!-- Carte', i);
+        const fin = index.indexOf('SOUS-SECTION', i);
+        return index.substring(i, j === -1 || (fin !== -1 && fin < j) ? fin : j)
+            .replace(/<!--[\s\S]*?-->/g, ' ').replace(/<\/?(?:strong|em)>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+    };
+
+    it('« Qu\'est-ce que clore un trimestre ? » ne parle plus d\'une case à décocher, et nomme « Clore définitivement »', () => {
+        const t = texteDe('archivage');
+        expect(t).not.toContain('tu peux la décocher');
+        expect(t).not.toContain('trois étapes');
+        expect(t).toContain('Les notes finales.');
+        expect(t).toContain('Les services adaptés et la mesure d\'aide sont effacés des fiches des élèves de ce trimestre.');
+        expect(t).toContain('⋮ › « Clore définitivement… »');
+    });
+
+    // Le texte validé est figé dans tests/fixtures/aide/ (copie de `plans de travail/TEXTE-2026-12-24-…`, que la CI ignore).
+    it('la carte des noms porte le texte validé, mot pour mot, lu dans le fichier TEXTE', () => {
+        const t = texteDe('noms-des-eleves');
+        const md = fs.readFileSync(chemin.join(racine, 'tests', 'fixtures', 'aide', 'TEXTE-ce-que-luciole-fait-des-noms.md'), 'utf8');
+        const corps = md.split('\n---\n')[1];
+        const phrases = corps.split('\n')
+            .filter((l) => l.trim() !== '' && !l.startsWith('|') && !l.startsWith('#'))
+            .map((l) => l.replace(/^- /, '').replace(/\*/g, '').replace(/\s+/g, ' ').trim());
+        expect(phrases.length).toBeGreaterThan(15);
+        phrases.forEach((p) => expect(t).toContain(p));
+        // Les cases des tableaux, elles aussi.
+        const cases = corps.split('\n').filter((l) => l.startsWith('|') && !/^\|[-| ]+\|$/.test(l))
+            .flatMap((l) => l.replace(/^\||\|$/g, '').split('|'))
+            .map((c) => c.replace(/\*/g, '').replace(' (1.303)', '').replace(/\s+/g, ' ').trim()).filter((c) => c !== '');
+        expect(cases.length).toBeGreaterThan(40);
+        cases.forEach((c) => expect(t).toContain(c));
+        expect(t).not.toContain('(1.303)');
+    });
+
+    it('« Avant une suppression » dit qu\'un trimestre clos se clôt définitivement, sans codex à part', () => {
+        const i = index.indexOf('<strong>Un trimestre clos ne se supprime pas ainsi.</strong>');
+        expect(i).toBeGreaterThan(index.indexOf('<strong>Avant une suppression.</strong>'));
+    });
+});
