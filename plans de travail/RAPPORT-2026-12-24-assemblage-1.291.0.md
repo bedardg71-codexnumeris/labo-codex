@@ -76,3 +76,57 @@ Aucun cas 1 ni cas 2 exercé. Un cas 3 : le rouge neuf ci-dessus.
 - `../labo-codex-1.291.0-temoin-main` : arbre témoin détaché sur `274444d7c`, créé pour la mesure. À retirer par `git worktree remove` (sans `--force`) quand il ne sert plus.
 - Outil et relevés : `~/Library/Caches/labo-codex-verdict/assemblage-1.291.0/` (jugement, rouges par demi-morceau, journaux `p4-sommet-1`, `p4-main-1` à `3`).
 - Rien sur `main`, aucune demande de fusion touchée, aucun processus arrêté.
+
+---
+
+# Second verdict (sommet `d7c342494`), 24 déc. 2026, 19 h à 20 h 45 (Toronto)
+
+## En une ligne
+
+**Verdict SUSPENDU par la garde de mémoire à 17 demi-morceaux sur 40 : pas de jeton.** Aucun rouge neuf jusque-là. Le correctif de `parcours-4:345` tient (5 verts sur 5). Il faut un redémarrage du Mac pour reprendre ; l'état est gardé et se reprend à 9b tant que le sommet local reste `d7c342494`.
+
+## 1. Ouverture (sans écart)
+
+`origin/main` `274444d7c`, `origin/assemblage/1.291.0-2026-12-24` `d7c342494` (attendus). Aucun playwright ni vitest en cours. Mémoire libre 80 %, sur secteur, Mac non redémarré depuis 8 h 19. `../labo-codex-1.291.0` avancé par `git merge --ff-only`, arbre propre. État du premier verdict mis de côté : `pw-morceaux-1.291.0-de5f1daad`.
+
+## 2. Vitest
+
+Entier : **15 635 essais verts, 1 142 fichiers.**
+
+## 3. Bancs d'abord, sans second essai
+
+- `parcours-4-recevoir-et-rendre-2026-11-09.spec.js:345`, `--repeat-each=5 --retries=0` : **5 verts sur 5** (175 s en tout). Le banc entier : 4 verts sur 4.
+- Les 27 bancs `parcours-*`, `nous-faisons-*`, `je-regarde-*`, `fin-des-parcours`, `ortho-parcours-*`, `centre-d-aide-parcours`, un à la fois, mémoire à 80 % du premier au dernier :
+  - 23 bancs verts, ou rouges de leurs seuls `echecsConnus` (9 essais : `je-regarde-commentaires` ×2, `je-regarde-lire-ta-classe` ×2, `je-regarde-recevoir` ×2, `nous-faisons-recevoir` voie des fichiers ×2, `parcours-8-commentaires` à 820 px). `nous-faisons-recevoir`, voie sans fichier : verte.
+  - `je-regarde-donnees-2026-11-22:84` : rouge au premier essai dans la préparation du harnais (`harness/deux-temps-de-banc.js:156`, le cours créé n'est pas en base après 5 s, avant tout parcours), **vert au rejeu** (13 s).
+  - `parcours-fleches-2026-11-10:425` (« sous le zoom au pincement, rien ne se replace ») : rouge, **rouge au rejeu**. Mesuré seul, `--repeat-each=10 --retries=0` :
+
+| Arbre | Résultat | Écart |
+|---|---|---|
+| Sommet `d7c342494` | rouge 10 sur 10 | « Évaluer (6 sur 8, 590 × 410) » : bulle couvrant 56 154 px², moindre recouvrement possible 39 314 px² |
+| `origin/main` `274444d7c` | rouge 10 sur 10 | le même, aux mêmes nombres |
+
+    Fait : même taux et même écart des deux côtés ; le lot ne touche pas ce banc. Dans la suite, il passait au second essai au premier verdict et à la 1.290.0. Ce n'est pas une régression du lot. Il n'est ni à la base ni au BACKLOG ; je ne l'ai pas inscrit (la fiche est annoncée par le fil d'assemblage).
+
+Arrêt signalé au fil d'assemblage après ce point ; sa consigne : lancer le verdict complet tel quel, sans toucher à la base.
+
+## 4. Verdict complet : suspendu à 17 sur 40
+
+Joués, sur `d7c342494` : 1a à 9a. **Aucun rouge hors base.** Rouges vus, tous de `echecsConnus` (7) : `aide-lot-2c-bis-1152` (1b), `base-lisible-avant-les-modules` (2b), `parcours-8-commentaires` 820 px (4a), `palette-evaluation-compacte` (5b), `lot-a-anonymisation-enregistre` R5 (8b), `nous-faisons-recevoir` voie des fichiers ×2 (9a). Verts au second essai : `copie-demo-bibliotheque-31-oct` (1b), `vue-simple` (2b), `palette-evaluation-compacte` bulle d'aide (5b, intermittent de la base), `rapprochement-criteres-1322` (8b), `carte-aide-materiel` I4 (9a).
+
+Mémoire libre, passage par passage : 80 % avant 1a, 77 % après 2a, 75 % après 3a, 72 % après 4b, 69 % après 6a, 65 % après 7b, stable à 65 % sur 8a et 8b, puis **65 → 52 % pendant 9a** (compresseur de 3,6 à 5,7 Go, 2,7 millions de pages). Quatre minutes plus tard, sans rien lancer : toujours 52 %. La garde de l'outil (60 %) refuse la suite ; je ne l'ai pas forcée.
+
+Faits de comparaison : le premier verdict, parti à 79 % à 15 h, a tenu entre 78 et 82 % sur ses 40 passages. Celui-ci est parti à 80 % après le premier verdict, le balayage des 27 bancs et 29 essais de mesure. Inférence : la mémoire compressée accumulée depuis le redémarrage de 8 h 19 ne se rend plus (même constat que les 4, 8 et 10 décembre) ; 9a porte `nous-faisons-recevoir`, déjà vu figer dans cet état.
+
+## 5. Pour reprendre
+
+1. Redémarrer le Mac (geste de Grégoire).
+2. Attendre que la charge retombe, puis, dans `~/Library/Caches/labo-codex-verdict/assemblage-1.291.0/` : `./tour.sh` reprend à 9b ; 19b et 20b par `./direct.sh` ; puis `juger 20`.
+3. Ne pas avancer `../labo-codex-1.291.0` avant le jeton : il doit rester sur `d7c342494`. Ce rapport est poussé depuis un arbre à part (`../labo-codex-1.291.0-rapport`), le sommet jugé ne bouge pas.
+
+## 6. État laissé sur le Mac
+
+- `../labo-codex-1.291.0` : `d7c342494`, propre, 17 demi-morceaux jugés dans `pw-morceaux`.
+- `../labo-codex-1.291.0-rapport` : arbre à part pour ce rapport.
+- `../labo-codex-1.291.0-temoin-main` : témoin sur `274444d7c`, laissé comme demandé.
+- Rien sur `main`, aucune demande de fusion touchée, aucun processus arrêté, base et bancs intacts.
