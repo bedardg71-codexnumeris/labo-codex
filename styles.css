@@ -30763,6 +30763,13 @@ body.mode-clair {
     height: calc(100vh - 208px);
     min-height: 400px;
 }
+/* Plein écran (25 déc. 2026, capture de Grégoire sur iPad) : le cadre est fixé aux quatre bords, mais la hauteur
+   ci-dessus l'emportait sur `bottom: 0` et laissait une bande vide sous le document. Annoter n'a pas ce défaut :
+   son cadre n'a pas de hauteur propre. */
+.model-zone-document.travaux-plein-ecran {
+    height: auto;
+    min-height: 0;
+}
 
 /* 1.289 : la barre du haut a reçu le plein écran et « Optimiser l'espace ». En portrait (820 pt), tout ne tient plus
    sur une rangée : les commandes passent à la ligne plutôt que d'écraser « + Ouvrir » et les étiquettes des fichiers. */
@@ -30778,8 +30785,8 @@ body.mode-clair {
     padding: 6px 14px;
     border: none;
     border-radius: 6px;
-    background: var(--accent-principal, #3b82f6);
-    color: #fff;
+    background: var(--accent-primaire);
+    color: var(--texte-sur-accent);
     font-size: var(--taille-petit);
     font-weight: 500;
     cursor: pointer;
@@ -30789,7 +30796,7 @@ body.mode-clair {
 }
 
 .model-btn-ouvrir-compact:hover {
-    background: var(--accent-survol, #2563eb);
+    background: var(--accent-survol, var(--accent-primaire));
 }
 
 
