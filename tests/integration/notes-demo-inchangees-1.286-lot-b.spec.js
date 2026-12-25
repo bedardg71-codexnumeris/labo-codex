@@ -18,6 +18,9 @@ const REFERENCE = path.join(__dirname, '..', 'fixtures', 'notes-demo-1.286', 'av
 // groupe-cours d'enseignement de la démo et chaque élève, le détail entier de la note finale
 // (`calculerDetailsNoteFinale`) et les indices C et P. L'essai le relève de nouveau et compare, mot pour mot.
 // L'assiduité (A) n'y est pas : elle ne dépend pas de ce lot.
+// Référence relevée de nouveau le 25 déc. 2026, à l'assemblage de la 1.294.0 : AUCUNE note, aucun indice n'y change. Deux
+// écarts, seuls : le champ `portfolio.avecArtefacts` s'ajoute au détail (demande 247), et le niveau de la production à
+// 74,7 % de DEMO010 passe de M à D (demande 253, le niveau s'accorde au dixième, validé par Grégoire).
 // Élèves fictifs de la démo ; aucun nom dans la référence (des DA du pack, des nombres).
 
 async function relever(page) {
