@@ -100,7 +100,7 @@ describe('3 · « Consulter la bibliothèque » : le même bouton partout', () =
         const boutons = [...html.matchAll(/<button[^>]*\bbtn-consulter-bibliotheque\b[^>]*>([^<]*)<\/button>/g)].map((m) => m[1].replace('&egrave;', 'è'));
         expect(boutons).toHaveLength(10);
         for (const b of boutons) expect(b).toBe('Consulter la bibliothèque');
-        expect(lire('styles.css')).toMatch(/#calendrier-trimestre \.rangee-selection > \.btn-consulter-bibliotheque \{\s*font-size: var\(--font-moyen\);\s*padding: var\(--padding-moyen\);/);
+        expect(lire('styles.css')).toMatch(/#calendrier-trimestre \.rangee-selection > \.btn-consulter-bibliotheque \{\s*font-size: var\(--taille-controle\);\s*padding: var\(--padding-moyen\);/);
     });
     it('la bibliothèque des tampons de Modélisation reste une icône d\'outil (décision de Cowork)', () => {
         expect(lire('js/modelisation.js') + html).not.toMatch(/btn-consulter-bibliotheque[^>]*tampons/);

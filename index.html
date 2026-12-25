@@ -89,6 +89,14 @@
             --radius-grand: 12px;
             --radius-pill: 20px;
 
+            /* === ÉCHELLE DES TAILLES DE TEXTE (1.298) — double de styles.css, à l'identique === */
+            --taille-micro: 0.7rem;
+            --taille-petit: 0.8rem;
+            --taille-controle: 0.875rem;
+            --taille-base: 1rem;
+            --taille-titre-carte: 1.1rem;
+            --taille-titre-ecran: 1.5rem;
+
             /* === SYSTÈME TÉTRIS (3 échelles) === */
             --padding-compact: 3px 8px;
             --font-compact: 0.75rem;
@@ -343,7 +351,7 @@
             border: 1px solid rgba(255, 255, 255, 0.5);
             padding: 4px 12px;
             border-radius: var(--radius-moyen);
-            font-size: 0.8rem;
+            font-size: var(--taille-petit);
             cursor: pointer;
             transition: all 0.2s ease;
         }
@@ -468,7 +476,7 @@
             border: none;
             padding: 5px 14px;
             border-radius: 6px;
-            font-size: 0.78rem;
+            font-size: var(--taille-petit);
             cursor: pointer;
             transition: all 0.2s ease;
             font-weight: 800;
@@ -520,7 +528,7 @@
             border: 1px solid currentColor;
             padding: 2px 12px;
             border-radius: var(--radius-moyen);
-            font-size: 0.8rem;
+            font-size: var(--taille-petit);
             cursor: pointer;
             transition: all 0.2s ease;
             position: relative;
@@ -1880,7 +1888,7 @@
         }
 
         .titre-avec-bouton-action button {
-            font-size: 0.9rem;
+            font-size: var(--taille-controle);
             padding: 8px 16px;
         }
 
@@ -2810,7 +2818,7 @@
             background: transparent;
             border: none;
             color: var(--gris-clair);
-            font-size: 1.2rem;
+            font-size: var(--taille-titre-carte);
             cursor: pointer;
             padding: 5px 10px;
             display: none;
@@ -12847,7 +12855,7 @@
                         <span class="text-muted u-texte-petit">— s&eacute;lectionne le dossier <code>~/Documents/Archives_LaboCodex/</code>, l&rsquo;app d&eacute;tectera les archives.</span>
                     </div>
                     <button class="btn btn-secondaire u-texte-petit" data-action="CodexDataUI.declencherSelectionDossier"
-                            style="padding: 3px 10px; font-size: 0.82rem;">
+                            style="padding: 3px 10px; font-size: var(--taille-petit);">
                         S&eacute;lectionner le dossier&hellip;
                     </button>
                     <input type="file" id="codex-data-input-dossier" webkitdirectory class="u-hide"

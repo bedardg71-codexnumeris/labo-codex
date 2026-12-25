@@ -1393,6 +1393,34 @@
     <p class="guide-section-intro">Hiérarchie des titres, tailles utilitaires et règle des guillemets français.</p>
 
     <div class="guide-component">
+        <h3 class="guide-component-title">L'échelle : six tailles, pas une de plus (1.298 — règles du 23 déc. 2026)</h3>
+        <p class="guide-section-intro">Toute taille de texte de l'écran passe par l'une de ces six variables. Aucun texte sous 11,2 px. Restent hors de l'échelle : l'impression, les PDF et leurs aperçus (en points), le logo, les grands chiffres décoratifs.</p>
+        <div class="ref-dual">
+            <div class="ref-panel ref-panel-sombre">
+                <div class="ref-panel-label">Mode sombre</div>
+                <div style="display:flex; flex-direction:column; gap:8px">
+                    <span style="font-size: var(--taille-titre-ecran)">--taille-titre-ecran · 1,5 rem (24 px) · titres d'écran</span>
+                    <span style="font-size: var(--taille-titre-carte)">--taille-titre-carte · 1,1 rem (17,6 px) · titres de carte</span>
+                    <span style="font-size: var(--taille-base)">--taille-base · 1 rem (16 px) · texte courant, données</span>
+                    <span style="font-size: var(--taille-controle)">--taille-controle · 0,875 rem (14 px) · boutons, champs, menus, cellules</span>
+                    <span style="font-size: var(--taille-petit)">--taille-petit · 0,8 rem (12,8 px) · texte secondaire, pastilles</span>
+                    <span style="font-size: var(--taille-micro)">--taille-micro · 0,7 rem (11,2 px) · mentions, compteurs</span>
+                </div>
+            </div>
+            <div class="ref-panel ref-panel-clair mode-clair">
+                <div class="ref-panel-label">Mode clair</div>
+                <div style="display:flex; flex-direction:column; gap:8px">
+                    <span style="font-size: var(--taille-titre-ecran)">--taille-titre-ecran · 1,5 rem (24 px) · titres d'écran</span>
+                    <span style="font-size: var(--taille-titre-carte)">--taille-titre-carte · 1,1 rem (17,6 px) · titres de carte</span>
+                    <span style="font-size: var(--taille-base)">--taille-base · 1 rem (16 px) · texte courant, données</span>
+                    <span style="font-size: var(--taille-controle)">--taille-controle · 0,875 rem (14 px) · boutons, champs, menus, cellules</span>
+                    <span style="font-size: var(--taille-petit)">--taille-petit · 0,8 rem (12,8 px) · texte secondaire, pastilles</span>
+                    <span style="font-size: var(--taille-micro)">--taille-micro · 0,7 rem (11,2 px) · mentions, compteurs</span>
+                </div>
+            </div>
+        </div>
+        <p class="guide-section-intro">Table de conversion des anciennes valeurs : 9 à 11,5 px → micro ; 12 à 13,1 → petit ; 13,3 à 14,4 → contrôle ; 14,7 à 16 → base ; 16,8 à 19,2 → titre de carte ; 20 à 28,8 → titre d'écran.</p>
+
         <h3 class="guide-component-title">Hiérarchie des titres</h3>
         <div class="ref-dual">
             <div class="ref-panel ref-panel-sombre">

@@ -415,11 +415,11 @@ function afficherListeCriteres(criteres, grilleId) {
             </div>
             <div style="white-space: nowrap; margin-left: 15px;">
                 <button class="btn btn-modifier" data-action="modifierCritere" data-param="${critere.id}"
-                        style="padding: 4px 10px; font-size: 0.8rem; margin-right: 5px;">
+                        style="padding: 4px 10px; font-size: var(--taille-petit); margin-right: 5px;">
                     Modifier
                 </button>
                 <button class="btn btn-supprimer" data-action="supprimerCritere" data-param="${critere.id}"
-                        style="padding: 4px 10px; font-size: 0.8rem;">
+                        style="padding: 4px 10px; font-size: var(--taille-petit);">
                     Supprimer
                 </button>
             </div>
@@ -1287,11 +1287,11 @@ async function afficherToutesLesGrillesCriteres() {
                 </div>
                 <div style="white-space: nowrap; margin-left: 15px;">
                     <button class="btn btn-modifier" data-action="modifierCritere" data-param="${critere.id}"
-                            style="padding: 4px 10px; font-size: 0.8rem; margin-right: 5px;">
+                            style="padding: 4px 10px; font-size: var(--taille-petit); margin-right: 5px;">
                         Modifier
                     </button>
                     <button class="btn btn-supprimer" data-action="supprimerCritere" data-param="${critere.id}"
-                            style="padding: 4px 10px; font-size: 0.8rem;">
+                            style="padding: 4px 10px; font-size: var(--taille-petit);">
                         Supprimer
                     </button>
                 </div>

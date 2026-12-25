@@ -53,6 +53,16 @@
     --radius-grand: 12px;     /* Conteneurs, cartes, modaux */
     --radius-pill: 20px;      /* Pills uniformes */
 
+    /* === ÉCHELLE DES TAILLES DE TEXTE (1.298 — règles 1 et 2 de Grégoire, 23 déc. 2026) ===
+       Six tailles, pas une de plus ; aucun texte sous 11,2 px. Toute taille de texte de l'écran passe par
+       l'une d'elles (hors impression, PDF et leurs aperçus). En double dans le <style> d'index.html. */
+    --taille-micro: 0.7rem;         /* 11,2 px — mentions, compteurs, légendes serrées */
+    --taille-petit: 0.8rem;         /* 12,8 px — texte secondaire, pastilles */
+    --taille-controle: 0.875rem;    /* 14 px — boutons, champs, menus, cellules */
+    --taille-base: 1rem;            /* 16 px — texte courant, données */
+    --taille-titre-carte: 1.1rem;   /* 17,6 px — titres de carte */
+    --taille-titre-ecran: 1.5rem;   /* 24 px — titres d'écran */
+
     /* === TAILLES TÉTRIS (SPECS_TETRIS) === */
     --padding-compact: 3px 8px;
     --font-compact: 0.75rem;
@@ -1194,7 +1204,7 @@ body.mode-clair {
     border: 0;
     border-radius: var(--radius-petit, 6px);
     color: var(--entete-nav-inactif);
-    font-size: 15px;
+    font-size: var(--taille-base);
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
@@ -1255,7 +1265,7 @@ body.mode-clair {
     min-width: 0;
     padding: 0 12px;
     border-width: 1px;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     font-weight: 600;
     line-height: 1;
 }
@@ -1437,7 +1447,7 @@ body:not(.mode-demo) #menu-demo-quitter {
     border: 0;
     border-radius: var(--radius-moyen);
     color: var(--entete-onglet-inactif);
-    font-size: 14px;
+    font-size: var(--taille-controle);
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
@@ -1758,7 +1768,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     border: 0;
     border-radius: var(--radius-petit, 6px);
     color: white;
-    font-size: 15px;
+    font-size: var(--taille-base);
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
@@ -1885,7 +1895,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     border: none;
     padding: 0;
     margin-left: 6px;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     cursor: pointer;
     vertical-align: middle;
     transition: transform 0.2s;
@@ -2677,7 +2687,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     color: var(--texte-principal);
     padding: 4px 10px;
     border-radius: 4px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -4128,11 +4138,11 @@ button.apercu-algo-segment:hover, button.apercu-algo-segment:focus-visible {
     font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texte-muted); font-weight: 600; min-width: 92px;
 }
 .calc-btn-donnee {
-    min-height: 44px; padding: 4px 10px; font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    min-height: 44px; padding: 4px 10px; font: inherit; font-size: var(--taille-controle); font-weight: 600; cursor: pointer;
     white-space: normal; overflow-wrap: anywhere; text-align: left;
 }
 .calc-btn-donnee:focus-visible, .calc-btn-op:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.calc-btn-op { min-width: 44px; min-height: 44px; font-weight: 700; font-size: 1rem; padding-inline: 0; }
+.calc-btn-op { min-width: 44px; min-height: 44px; font-weight: 700; font-size: var(--taille-base); padding-inline: 0; }
 .calc-boutons .btn, .calc-boutons .table-cas-lien { min-height: 44px; }
 .calc-nombre { max-width: 120px; min-height: 44px; }
 .calc-composeur-fin .btn[aria-disabled="true"] { opacity: 0.6; }
@@ -5216,7 +5226,7 @@ body:not(.mode-clair) .badge-source--partage {
     float: right;
     background: transparent;
     border: none;
-    font-size: 28px;
+    font-size: var(--taille-titre-ecran);
     color: var(--gris-clair);
     cursor: pointer;
     padding: 0;
@@ -5795,7 +5805,7 @@ body:not(.mode-clair) .badge-source--partage {
 .biblio2-fenetre .btn {
     min-height: 44px;
     padding: 0 14px;
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
@@ -5814,7 +5824,7 @@ body:not(.mode-clair) .badge-source--partage {
     color: var(--accent-primaire);
     font: inherit;
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -5823,7 +5833,7 @@ body:not(.mode-clair) .badge-source--partage {
 .biblio2-fenetre .biblio-menu-trigger { min-width: 44px; min-height: 44px; }
 .biblio2-fenetre .biblio-menu-trigger.biblio2-btn-fichiers {
     padding: 0 14px !important;
-    font-size: 0.88rem !important;
+    font-size: var(--taille-controle) !important;
     font-weight: 600;
     background: var(--surface-carte) !important;
     border: 1px solid var(--bordure-moyenne);
@@ -6237,7 +6247,7 @@ body:not(.mode-clair) .badge-source--partage {
     padding: var(--padding-moyen);
     border: none;
     border-radius: var(--radius-moyen);
-    font-size: var(--font-moyen);
+    font-size: var(--taille-controle);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -6337,7 +6347,7 @@ body:not(.mode-clair) .badge-source--partage {
     border: none;
     color: inherit;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     font-weight: bold;
     line-height: 1;
     padding: 0;
@@ -6359,22 +6369,22 @@ body:not(.mode-clair) .badge-source--partage {
 /* Tailles alternatives (02a-boutons) */
 .btn-large {
     padding: 12px 24px;
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
 }
 
 .btn-compact {
     padding: 6px 12px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 .btn-tres-compact {
     padding: 4px 10px;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
 }
 
 .btn-mini {
     padding: 3px 8px;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     border-radius: var(--radius-moyen);
     cursor: pointer;
@@ -6431,7 +6441,7 @@ body:not(.mode-clair) .badge-source--partage {
 [id*="liste"] .btn,
 [id*="tableau"] .btn {
     padding: 6px 12px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 /* Exception : Les boutons avec classe explicite gardent leur taille */
@@ -6441,7 +6451,7 @@ body:not(.mode-clair) .badge-source--partage {
 [id*="liste"] .btn.btn-large,
 [id*="tableau"] .btn.btn-large {
     padding: 12px 24px;
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
 }
 
 /* ===============================
@@ -6909,7 +6919,7 @@ a.soutien-action:focus {
     cursor: pointer;
     padding: 4px 8px;
     border-radius: var(--radius-petit);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire);
     transition: background 0.2s, color 0.2s;
 }
@@ -8776,7 +8786,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
     color: white;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     font-weight: 500;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -10698,18 +10708,18 @@ body.mode-clair .bloc-rlo-separateur {
 }
 
 .sous-criteres-btn-ajouter-liste {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     width: 100%;
     margin-top: 8px;
 }
 
 .sous-criteres-btn-ajouter-vide {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     width: 100%;
 }
 
 .sous-criteres-btn-defaut {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
 }
 
 /* 🆕 BETA 91: Module productions (optimisations Phase B) */
@@ -10934,7 +10944,7 @@ td .marque-diagnostique { margin-left: 6px; }
     border: none;
     border-radius: var(--radius-moyen);
     cursor: pointer;
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
     font-weight: 600;
     box-shadow: 0 2px 6px rgba(30, 90, 74, 0.3);
     transition: all 0.15s;
@@ -11681,7 +11691,7 @@ pre.apercu-skill-ia-texte {
     border: none;
     cursor: pointer;
     padding: 4px 6px;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     border-radius: var(--radius-moyen);
     transition: background-color 0.2s;
 }
@@ -13984,7 +13994,7 @@ label:has(+ textarea:disabled) {
 /* Bouton toggle suivi */
 .btn-toggle-suivi {
     padding: 3px 10px;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     border: 1px solid var(--bordure-legere, #d0d5dd);
     border-radius: 6px;
     background: var(--surface-carte);
@@ -14035,7 +14045,7 @@ label:has(+ textarea:disabled) {
 
 .prioritaire-tri-btn {
     padding: 1px 7px;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     white-space: nowrap;   /* #828 : « A ou C < 70% » ne se casse pas en deux lignes dans une rangée serrée */
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 4px;
@@ -15613,7 +15623,7 @@ label:has(+ textarea:disabled) {
     padding: 8px 16px;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     align-self: flex-start;
 }
 .wizard-v2-btn-demo-grille:hover { filter: brightness(1.05); }
@@ -15795,7 +15805,7 @@ label:has(+ textarea:disabled) {
     right: 8px;
     background: none;
     border: none;
-    font-size: 1.2rem;
+    font-size: var(--taille-titre-carte);
     cursor: pointer;
     color: var(--orange-accent);
     padding: 0;
@@ -15822,7 +15832,7 @@ label:has(+ textarea:disabled) {
     right: 5px;
     background: none;
     border: none;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     cursor: pointer;
     color: var(--rouge-erreur);
     padding: 0;
@@ -16101,7 +16111,7 @@ tr.ligne-import-ecartee td {
 /* --- Uniformisation boutons --- */
 /* Boutons primaires/secondaires dans la page */
 #calendrier-trimestre .btn {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     padding: 8px 14px;
     border-radius: var(--radius-moyen);
     transition: all 0.2s ease;
@@ -16111,7 +16121,7 @@ tr.ligne-import-ecartee td {
    Échelles, Cartouches et Pratiques (consigne). La règle de la page ci-dessus le rapetissait (0,8 rem, 185 px
    de large contre 203 ailleurs, mesuré à 1180 px). */
 #calendrier-trimestre .rangee-selection > .btn-consulter-bibliotheque {
-    font-size: var(--font-moyen);
+    font-size: var(--taille-controle);
     padding: var(--padding-moyen);
 }
 
@@ -16119,7 +16129,7 @@ tr.ligne-import-ecartee td {
 #calendrier-trimestre .btn-tres-compact,
 #calendrier-trimestre .btn-compact {
     padding: 5px 10px;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
 }
 
 /* Boutons dans les actions formulaire - Supprimer à gauche, Annuler/Enregistrer à droite */
@@ -16140,7 +16150,7 @@ tr.ligne-import-ecartee td {
 
 /* Boutons de réinitialisation dans les blocs */
 #calendrier-trimestre .btn-reset-bloc {
-    font-size: 1rem;
+    font-size: var(--taille-base);
     opacity: 0.6;
 }
 
@@ -16180,7 +16190,7 @@ tr.ligne-import-ecartee td {
     background: var(--btn-supprimer);
     color: white;
     border: none;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     padding: 8px 14px;
     border-radius: var(--radius-moyen);
 }
@@ -17563,7 +17573,7 @@ tr.ligne-import-ecartee td {
     border: none;
     cursor: pointer;
     padding: 4px;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     opacity: 0.6;
     transition: opacity 0.2s;
 }
@@ -17764,7 +17774,7 @@ tr.ligne-import-ecartee td {
 .btn-supprimer-fichier {
     background: none;
     border: none;
-    font-size: 20px;
+    font-size: var(--taille-titre-ecran);
     color: var(--rouge-erreur);
     cursor: pointer;
     padding: 4px 8px;
@@ -17845,7 +17855,7 @@ tr.ligne-import-ecartee td {
     width: 22px;
     height: 22px;
     padding: 0;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     line-height: 22px;
     text-align: center;
     border-radius: 50%;
@@ -18025,7 +18035,7 @@ tr.ligne-import-ecartee td {
     padding: 3px 8px;
     border: 1px solid transparent;
     border-radius: 4px;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 500;
     cursor: pointer;
     background: var(--surface-section, var(--surface-section));
@@ -18175,7 +18185,7 @@ tr.ligne-import-ecartee td {
     padding: 5px 8px;
     border: 1px solid transparent;
     border-radius: 6px;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 500;
     cursor: pointer;
     background: var(--surface-section, var(--surface-section));
@@ -18248,7 +18258,7 @@ tr.ligne-import-ecartee td {
     border-radius: 8px;
     background: var(--accent-primaire);
     color: var(--texte-sur-accent);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 600;
     cursor: pointer;
     z-index: 90;
@@ -18264,7 +18274,7 @@ tr.ligne-import-ecartee td {
     border: none;
     color: var(--accent-primaire);
     cursor: pointer;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     padding: 0 4px;
     opacity: 0.8;
 }
@@ -18296,7 +18306,7 @@ tr.ligne-import-ecartee td {
 .prep-palette-footer .prep-btn {
     flex: 1;
     justify-content: center;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
 }
 
 /* Palette fichiers — miniatures */
@@ -18925,7 +18935,7 @@ tr.ligne-import-ecartee td {
 /* Bouton icône compact (↺, etc.) */
 .btn-icon-compact {
     padding: 4px 10px;
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     line-height: 1;
 }
 
@@ -18981,7 +18991,7 @@ tr.ligne-import-ecartee td {
     height: 30px;
     margin-left: 0;
     padding: 0 5px;
-    font-size: 12px;
+    font-size: var(--taille-petit);
     white-space: nowrap;
 }
 .eval-retro-pied .btn-copier-tout {
@@ -19172,7 +19182,7 @@ tr.ligne-import-ecartee td {
     gap: 4px;
 }
 .travaux-panneau-lateral .btn {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     padding: 4px 8px;
 }
 .travaux-panneau-lateral .boite-note-finale {
@@ -19473,7 +19483,7 @@ tr.ligne-import-ecartee td {
 .btn-copier-retro {
     margin-left: auto;
     padding: 2px 10px;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     border-radius: var(--radius-petit, 4px);
     border: 1px solid var(--bordure-claire);
     background: var(--surface-carte);
@@ -19539,7 +19549,7 @@ tr.ligne-import-ecartee td {
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     padding: 2px 4px;
     opacity: 0.6;
     transition: opacity 0.15s;
@@ -19568,7 +19578,7 @@ tr.ligne-import-ecartee td {
     background: none;
     border: none;
     color: var(--texte-muted);
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     cursor: pointer;
     padding: 2px 0;
     text-decoration: underline;
@@ -20371,7 +20381,7 @@ tr.ligne-import-ecartee td {
     border-radius: 50%;
     background: transparent;
     color: var(--texte-secondaire);
-    font-size: 1rem;
+    font-size: var(--taille-base);
     line-height: 1;
     cursor: pointer;
     opacity: 0;
@@ -20405,7 +20415,7 @@ tr.ligne-import-ecartee td {
     border-radius: 3px;
     background: transparent;
     color: var(--texte-secondaire);
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     line-height: 1;
     cursor: pointer;
     padding: 0;
@@ -20600,7 +20610,7 @@ tr.ligne-import-ecartee td {
 .pipeline-toggle-btn {
     flex: 1;
     padding: 2px 6px;
-    font-size: 0.65rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     border: 1px solid var(--bordure-claire, #2a4a5a);
     border-radius: 3px;
@@ -20835,7 +20845,7 @@ tr.ligne-import-ecartee td {
     border-radius: 0 var(--radius-moyen) var(--radius-moyen) 0;
     background: var(--gris-tres-pale);
     cursor: pointer;
-    font-size: 10px;
+    font-size: var(--taille-micro);
     display: none;
     align-items: center;
     justify-content: center;
@@ -20922,7 +20932,7 @@ tr.ligne-import-ecartee td {
 .chrono-btn-etat {
     border: none;
     background: none;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     cursor: pointer;
     padding: 0;
     line-height: 1;
@@ -21147,7 +21157,7 @@ tr.ligne-import-ecartee td {
     border-radius: var(--radius-petit);
     padding: 4px 10px;
     cursor: pointer;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     min-width: 32px;
     min-height: 32px;
     display: flex;
@@ -21166,7 +21176,7 @@ tr.ligne-import-ecartee td {
 
 .btn-petit {
     padding: 4px 12px;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
 }
 
 .btn-petit.actif {
@@ -21192,7 +21202,7 @@ tr.ligne-import-ecartee td {
     border-radius: 6px;
     background: var(--surface-carte, var(--surface-carte));
     color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: 14px;
+    font-size: var(--taille-controle);
     cursor: pointer;
     transition: all 0.15s;
 }
@@ -21214,7 +21224,7 @@ tr.ligne-import-ecartee td {
     border-radius: 4px;
     background: var(--surface-carte, var(--surface-carte));
     color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: 11px;
+    font-size: var(--taille-micro);
     cursor: pointer;
     transition: all 0.15s;
 }
@@ -21243,7 +21253,7 @@ tr.ligne-import-ecartee td {
     border-radius: 6px;
     background: var(--surface-carte, var(--surface-carte));
     color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: 12px;
+    font-size: var(--taille-petit);
     padding: 0 10px;
     cursor: pointer;
     transition: all 0.15s;
@@ -21614,7 +21624,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-radius: 6px;
     background: var(--surface-carte, var(--surface-carte));
     cursor: pointer;
-    font-size: 11px;
+    font-size: var(--taille-micro);
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -21712,7 +21722,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-radius: var(--radius-petit, 4px);
     background: var(--fond-surface, #1e2a3a);
     color: var(--texte-principal, #e2e8f0);
-    font-size: 14px;
+    font-size: var(--taille-controle);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -22011,7 +22021,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     border-radius: 4px;
     color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 500;
     cursor: pointer;
     padding: 3px 4px;
@@ -22867,7 +22877,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-radius: 6px;
     background: var(--surface-carte, var(--surface-carte));
     cursor: pointer;
-    font-size: 16px;
+    font-size: var(--taille-base);
     color: var(--texte-secondaire, var(--texte-secondaire));
     transition: all 0.15s;
 }
@@ -22884,7 +22894,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-btn-palette {
     width: auto;
     padding: 0 10px;
-    font-size: 11px;
+    font-size: var(--taille-micro);
     font-weight: 600;
     letter-spacing: 0.3px;
     white-space: nowrap;
@@ -24282,7 +24292,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 3px 8px;
     border: 1px solid transparent;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: var(--taille-micro);
     font-weight: 500;
     cursor: grab;
     user-select: none;
@@ -25026,7 +25036,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .indicateur-clone { position: absolute; top: 4px; left: 4px; font-size: 12px; cursor: help; opacity: 0.8; z-index: 2; }
 .clone-surbrillance { animation: pulse-clone 0.8s ease-in-out 3; }
 @keyframes pulse-clone { 0%,100% { box-shadow: 0 0 0 0 rgba(139,92,246,0); } 50% { box-shadow: 0 0 0 4px rgba(139,92,246,0.4); } }
-.planif-btn-cloner { width: 100%; padding: 8px; margin-bottom: 6px; border: 1px solid var(--bordure-moyenne); border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent); border-radius: 6px; background: var(--surface-carte, var(--surface-element)); cursor: pointer; font-size: 13px; }
+.planif-btn-cloner { width: 100%; padding: 8px; margin-bottom: 6px; border: 1px solid var(--bordure-moyenne); border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent); border-radius: 6px; background: var(--surface-carte, var(--surface-element)); cursor: pointer; font-size: var(--taille-petit); }
 .planif-btn-cloner:hover { background: var(--surface-carte, var(--surface-element)); }
 .planif-btn-cloner:disabled { opacity: 0.4; cursor: not-allowed; }
 .planif-clone-compteur { font-size: 12px; color: #7c3aed; }
@@ -25437,7 +25447,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 35%, transparent);
     background: transparent;
     color: var(--texte-secondaire, var(--texte-secondaire)); cursor: pointer;
-    border-radius: 8px; font-size: 0.95rem;
+    border-radius: 8px; font-size: var(--taille-base);
 }
 .planif-guide-btn-prev:hover, .planif-guide-btn-next:hover {
     background: transparent;
@@ -26382,7 +26392,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     color: var(--alerte-texte-erreur);
     border: 1px solid rgba(232, 64, 87, 0.3);
     border-radius: 6px;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     cursor: pointer;
 }
 
@@ -26394,7 +26404,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     right: 12px;
     background: none;
     border: none;
-    font-size: 18px;
+    font-size: var(--taille-titre-carte);
     cursor: pointer;
     color: var(--texte-muted, var(--bordure-pleine));
     line-height: 1;
@@ -26835,7 +26845,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     justify-content: center;
     margin-top: 0;
     border-radius: 4px;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     line-height: 1;
     font-style: normal;
     cursor: pointer;
@@ -27185,7 +27195,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 6px 12px;
     border: none;
     background: none;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     border-radius: 4px;
     cursor: pointer;
 }
@@ -27275,7 +27285,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-radius: 6px;
     background: var(--surface-carte, var(--surface-carte));
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--taille-petit);
     padding: 0 10px;
     line-height: 1;
     color: var(--texte-secondaire, var(--texte-secondaire));
@@ -28394,7 +28404,7 @@ body.mode-clair {
 #travaux-btn-actions {
     height: 34px;
     padding: 0 6px;
-    font-size: 13px;
+    font-size: var(--taille-petit);
 }
 
 /* Pages (32, 40, 32) et zoom et plein écran (46, 32), en bandes soudées (consigne du 1er nov. 2026, partie A). Elles
@@ -28427,7 +28437,7 @@ body.mode-clair {
     padding: 0;
     border: none;
     border-radius: 0;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -29178,7 +29188,7 @@ body.mode-clair {
     background: transparent;
     color: var(--texte-secondaire, #a0b0c0);
     cursor: pointer;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -29588,7 +29598,7 @@ body.mode-clair {
 /* Boutons outils dans la palette flottante : compact */
 .palette-flottante .travaux-btn-outil {
     padding: 3px 6px;
-    font-size: 0.68rem;
+    font-size: var(--taille-micro);
     min-height: 24px;
 }
 .palette-flottante .travaux-btn-outil img,
@@ -29823,7 +29833,7 @@ body.mode-clair {
 }
 .annot-bloc .travaux-btn-outil {
     width: 25px;
-    font-size: 13px;
+    font-size: var(--taille-petit);
     color: var(--texte-principal);
 }
 .annot-bloc .travaux-btn-outil.actif {
@@ -29884,7 +29894,7 @@ body.mode-clair {
 .annot-epaisseur .travaux-btn-epaisseur-inc {
     width: 17px;
     height: 20px;
-    font-size: 11px;
+    font-size: var(--taille-micro);
 }
 .annot-epaisseur .travaux-slider-epaisseur {
     flex: 1 1 0;
@@ -29952,7 +29962,7 @@ body.mode-clair {
     height: var(--barre2-cible);
     padding: 0 10px;
     margin-right: 6px;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     font-weight: 600;
 }
 /* `flex: 1 1 0` : les outils prennent ce qui reste de la rangée et passent à la ligne ENTRE EUX ; avec `auto`, c'est
@@ -29980,7 +29990,7 @@ body.mode-clair {
     min-height: 0;
     margin: 0;
     padding: 0 10px;
-    font-size: 14px;
+    font-size: var(--taille-controle);
 }
 /* Une série de boutons semblables, soudés dans une bande arrondie : le dessin des pages et du zoom de la barre du haut
    (`.annot-bande-soudee`). Deux écarts voulus : le liseré est une ombre (les boutons gardent leurs 44 pt, la barre sa
@@ -30071,7 +30081,7 @@ body.mode-clair {
     top: 1px;
     right: 1px;
     padding: 0 2px;
-    font-size: 0.5rem;
+    font-size: var(--taille-micro);
     line-height: 1.3;
 }
 /* La ligne qui donne son trait à la forme fermée active, comme dans la palette. */
@@ -30267,7 +30277,7 @@ body.mode-clair {
 .barre2-pop .annot-epaisseur .travaux-btn-epaisseur-inc {
     width: 44px;
     height: 44px;
-    font-size: 18px;
+    font-size: var(--taille-titre-carte);
 }
 /* LA BARRE D'ÉVALUER (1.276, lot B ; maquette `MAQUETTE-deux-barres`, mode Évaluer). Les commandes de l'ancienne colonne
    « Paramètres », déplacées par `travauxBarreEvaluer` : Verrouiller, « Effacer la saisie », Intégrité, Incomplet, Jeton,
@@ -30290,7 +30300,7 @@ body.mode-clair {
     min-height: 0;
     margin: 0;
     padding: 0 10px;
-    font-size: 0.82rem;
+    font-size: var(--taille-petit);
     white-space: nowrap;
 }
 .barre2-evaluer .case-travail-en-cours {
@@ -30757,7 +30767,7 @@ body.mode-clair {
     border-radius: 6px;
     background: var(--accent-principal, #3b82f6);
     color: #fff;
-    font-size: 0.82em;
+    font-size: var(--taille-petit);
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
@@ -30939,7 +30949,7 @@ body.mode-clair {
     border: none;
     background: transparent;
     color: var(--texte-secondaire);
-    font-size: 1.2rem;
+    font-size: var(--taille-titre-carte);
     cursor: pointer;
     border-radius: var(--radius-petit);
     display: flex;
@@ -31020,7 +31030,7 @@ body.mode-clair {
     color: var(--texte-secondaire, var(--texte-secondaire));
     border: 1px solid var(--bordure-claire);
     border-radius: var(--radius-petit);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     cursor: pointer;
     transition: background 0.15s;
 }
@@ -31572,7 +31582,7 @@ body.mode-clair {
     border: 1px solid rgba(255, 255, 255, 0.3);
     background: rgba(255, 255, 255, 0.15);
     color: white;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     line-height: 1;
     cursor: pointer;
     display: inline-flex;
@@ -31601,7 +31611,7 @@ body.mode-clair {
     .btn-voir-profil {
         width: 44px;
         height: 44px;
-        font-size: 1.2rem;
+        font-size: var(--taille-titre-carte);
     }
 }
 
@@ -31681,7 +31691,7 @@ body.mode-clair {
     margin-bottom: 6px;
 }
 .td-btn-valider {
-    font-size: 0.78rem;
+    font-size: var(--taille-petit);
     padding: 3px 10px;
 }
 .td-btn-valider:disabled {
@@ -32326,7 +32336,7 @@ body.mode-clair {
     /* Cible tactile iPad : la règle du projet est 44 px, et un bouton de carte
        ne fait pas exception. */
     min-height: 44px;
-    font-size: 0.82rem;
+    font-size: var(--taille-petit);
 }
 
 /* ============================================================
@@ -32888,7 +32898,7 @@ body.mode-clair {
 .dissection-creer-nom label { font-weight: 600; }
 .dissection-creer-nom input { min-height: 44px; font-size: 1rem; width: 100%; box-sizing: border-box; }
 .dissection-creer-actions { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 16px; }
-.dissection-creer .btn-principal { min-height: 44px; font-size: 1rem; font-weight: 600; }
+.dissection-creer .btn-principal { min-height: 44px; font-size: var(--taille-base); font-weight: 600; }
 .dissection-creer-raisons, .dissection-creer-a-completer { flex: 1 1 260px; min-width: 0; margin: 0; font-size: 0.9rem; color: var(--texte-secondaire); overflow-wrap: anywhere; }
 .dissection-creer-raisons ul, .dissection-creer-a-completer ul { margin: 4px 0 0; padding-left: 1.2em; }
 /* Lot 2b : le choix (des points / des niveaux) et « Ce que vaut chaque niveau ». Cibles de 44 px, texte de 16 px. */
@@ -33063,7 +33073,7 @@ body.mode-clair {
 
 /* Calendrier › Trimestre : « Réinitialiser » en coin de bloc. Un mot ne grossit pas au survol. */
 #calendrier-trimestre .btn-reset-bloc {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -33075,12 +33085,12 @@ body.mode-clair {
     width: auto;
     padding: 0 12px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     white-space: nowrap;
 }
 @media (pointer: coarse) {
-    .btn-voir-profil { width: auto; font-size: 0.85rem; }
+    .btn-voir-profil { width: auto; font-size: var(--taille-controle); }
 }
 
 /* Importer : « Séparer » dans l'en-tête d'un regroupement. */
@@ -33094,7 +33104,7 @@ body.mode-clair {
 
 /* Annoter : « Voir le profil » près du nom de l'élève. */
 .btn-profil-rapide {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     color: var(--accent-primaire);
     text-decoration: underline;
@@ -33187,7 +33197,7 @@ body.mode-clair {
 .demarrage-base-muette-texte { margin: 0 0 20px 0; font-size: 1rem; line-height: 1.5; }
 .demarrage-base-muette-bouton {
     min-height: 44px; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer;
-    font-family: inherit; font-size: 1rem; font-weight: 600;
+    font-family: inherit; font-size: var(--taille-base); font-weight: 600;
     background: #032e5c; color: #ffffff;
     background: var(--btn-principal, #032e5c);
 }

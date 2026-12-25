@@ -183,13 +183,13 @@ function ouvrirModalRapportsArchives() {
                         <span style="color: var(--gris-moyen); font-size: 0.85rem; margin-left: 10px;">${echapperHtml(formatDate(r.date))}</span>
                     </div>
                     <button data-action="supprimerEtRafraichirArchive" data-param="${id}" style="
-                        background: none; border: none; cursor: pointer; font-size: 1.2rem;
+                        background: none; border: none; cursor: pointer; font-size: var(--taille-titre-carte);
                         padding: 0;" title="Supprimer"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
                 </div>
                 <p style="margin: 0 0 8px 0; font-size: 0.9rem; color: var(--gris-fonce);">
                     ${echapperHtml(description.substring(0, 100))}${description.length > 100 ? '…' : ''}
                 </p>
-                <button data-action="afficherRapportComplet" data-param="${id}" class="btn btn-secondaire" style="font-size: 0.8rem; padding: 4px 10px;">
+                <button data-action="afficherRapportComplet" data-param="${id}" class="btn btn-secondaire" style="font-size: var(--taille-petit); padding: 4px 10px;">
                     Voir le rapport complet
                 </button>
             </div>
@@ -1020,14 +1020,14 @@ function ouvrirModalRapportBug() {
                     <div style="display: flex; gap: 0; margin-bottom: 20px; border: 1px solid var(--bordure-claire); border-radius: var(--radius-moyen); overflow: hidden;">
                         <button id="btnModeBug" data-action="changerModeRapport" data-param="bug" style="
                             flex: 1; padding: 10px; border: none; cursor: pointer;
-                            font-family: inherit; font-size: 0.9rem; font-weight: 600;
+                            font-family: inherit; font-size: var(--taille-controle); font-weight: 600;
                             background: var(--accent-primaire); color: white;
                             transition: all 0.2s;">
                             Signaler un bug
                         </button>
                         <button id="btnModeCommentaire" data-action="changerModeRapport" data-param="commentaire" style="
                             flex: 1; padding: 10px; border: none; cursor: pointer;
-                            font-family: inherit; font-size: 0.9rem; font-weight: 600;
+                            font-family: inherit; font-size: var(--taille-controle); font-weight: 600;
                             background: transparent; color: var(--gris-fonce);
                             transition: all 0.2s;">
                             Partager un commentaire
@@ -1037,15 +1037,15 @@ function ouvrirModalRapportBug() {
                     <!-- Sélecteur de gravité (visible uniquement en mode bug) -->
                     <div id="selecteurGravite" style="display: flex; gap: 8px; margin-bottom: 15px;">
                         <button data-action="changerGravite" data-param="bloquant"
-                            class="btn btn-secondaire" style="flex:1; font-size: 0.85rem;">
+                            class="btn btn-secondaire" style="flex:1; font-size: var(--taille-controle);">
                             Bloquant
                         </button>
                         <button data-action="changerGravite" data-param="normal"
-                            class="btn btn-secondaire" id="btnGraviteNormal" style="flex:1; font-size: 0.85rem;">
+                            class="btn btn-secondaire" id="btnGraviteNormal" style="flex:1; font-size: var(--taille-controle);">
                             Gênant
                         </button>
                         <button data-action="changerGravite" data-param="mineur"
-                            class="btn btn-secondaire" style="flex:1; font-size: 0.85rem;">
+                            class="btn btn-secondaire" style="flex:1; font-size: var(--taille-controle);">
                             Mineur
                         </button>
                     </div>
@@ -1137,7 +1137,7 @@ function ouvrirModalRapportBug() {
                 <div style="text-align: center; margin-top: 10px;">
                     <button data-action="ouvrirModalRapportsArchives" style="
                         background: none; border: none; color: var(--accent-primaire);
-                        cursor: pointer; font-size: 0.85rem; text-decoration: underline;">
+                        cursor: pointer; font-size: var(--taille-controle); text-decoration: underline;">
                         Voir mes rapports archivés
                     </button>
                 </div>

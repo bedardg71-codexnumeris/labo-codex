@@ -934,7 +934,7 @@ function genererSectionAccompagnement(da) {
                         En attente de données
                     </div>
                     <p class="profil-texte-petit-gris">Le contexte sera analysé après la saisie des premières données.</p>
-                    <button data-action="ouvrirModalConfidentiel" data-param="${echapperHtml(da)}" class="btn btn-secondaire" style="margin-top: 12px; font-size: 0.85rem;" data-tooltip="profil-confidentiel">
+                    <button data-action="ouvrirModalConfidentiel" data-param="${echapperHtml(da)}" class="btn btn-secondaire" style="margin-top: 12px; font-size: var(--taille-controle);" data-tooltip="profil-confidentiel">
                         <img src="icons/luciole/confidentiel.svg" alt="" class="btn-inline-icon"> Confidentiel ${_pastilleConfidentielVisible(da) ? '<span>\u25CF</span>' : ''}
                     </button>
                 </div>
@@ -1334,7 +1334,7 @@ function genererSectionAccompagnement(da) {
                     <strong>Services adaptés :</strong> ${etudiant.caf === 'Oui' ? 'Mesure d\'aide' : ''}${etudiant.caf === 'Oui' && etudiant.sa === 'Oui' ? ', ' : ''}${etudiant.sa === 'Oui' ? 'SA' : ''} ${etudiant.caf !== 'Oui' && etudiant.sa !== 'Oui' ? 'Aucun' : ''}
                 </p>
 
-                <button data-action="ouvrirModalConfidentiel" data-param="${da}" class="btn btn-secondaire" style="margin-top: 12px; font-size: 0.85rem;" data-tooltip="profil-confidentiel">
+                <button data-action="ouvrirModalConfidentiel" data-param="${da}" class="btn btn-secondaire" style="margin-top: 12px; font-size: var(--taille-controle);" data-tooltip="profil-confidentiel">
                     <img src="icons/luciole/confidentiel.svg" alt="" class="btn-inline-icon"> Confidentiel ${_pastilleConfidentielVisible(da) ? '<span>\u25CF</span>' : ''}
                 </button>
             </div>

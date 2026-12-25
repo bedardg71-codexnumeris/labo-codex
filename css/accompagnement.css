@@ -378,7 +378,7 @@ nav [data-tooltip],
     margin-left: 8px;
     background: transparent;
     border: none;
-    font-size: 1.2rem;
+    font-size: var(--taille-titre-carte);
     line-height: 1;
     cursor: pointer;
     transition: transform 0.2s ease;
@@ -610,7 +610,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
         /* Maintenir 44px minimum même en mobile (WCAG) */
         width: 44px;
         height: 44px;
-        font-size: 16px;
+        font-size: var(--taille-base);
     }
 }
 

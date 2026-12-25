@@ -4391,7 +4391,7 @@
             html += menuCatHTML;
             html += '</div>';
         });
-        html += '<button class="btn btn-secondaire" data-action="travauxOutils.ajouterCategorieRetroObs" style="margin-top:4px;font-size:0.8rem;align-self:flex-start;">+ Ajouter une cat\u00e9gorie</button>';
+        html += '<button class="btn btn-secondaire" data-action="travauxOutils.ajouterCategorieRetroObs" style="margin-top:4px;font-size:var(--taille-petit);align-self:flex-start;">+ Ajouter une cat\u00e9gorie</button>';
         // #1158 — la phrase de Grégoire (25 oct. 2026, 16 h 47), mot pour mot : les tampons restent
         // communs à tous les trimestres, une catégorie par cours les range.
         html += '<p class="travaux-retro-cat-aide">Tu enseignes plus d\'un cours ? Cr\u00e9e une cat\u00e9gorie par cours pour y ranger ses tampons.</p>';
@@ -4493,8 +4493,8 @@
                 });
                 html += '</div>';
                 html += '<div style="display:flex; gap:8px; margin-top:8px;">';
-                html += '<button class="btn btn-secondaire" data-action="travauxOutils.ajouterSymboleRetroObs" style="font-size:0.8rem;">+ Symbole</button>';
-                html += '<button class="btn btn-secondaire" data-action="travauxOutils.ajouterTamponRetroObs" data-param="symboles" style="font-size:0.8rem;">+ Tampon image</button>';
+                html += '<button class="btn btn-secondaire" data-action="travauxOutils.ajouterSymboleRetroObs" style="font-size:var(--taille-petit);">+ Symbole</button>';
+                html += '<button class="btn btn-secondaire" data-action="travauxOutils.ajouterTamponRetroObs" data-param="symboles" style="font-size:var(--taille-petit);">+ Tampon image</button>';
                 html += '</div>';
             } else {
                 // Categorie tampons image (qualite, diagnostic, ou perso)
@@ -4506,13 +4506,13 @@
                     html += _htmlRowTampon(a, texte, imgSrc);
                 });
                 html += '</div>';
-                html += '<button class="btn btn-secondaire" data-action="travauxOutils.ajouterTamponRetroObs" data-param="' + catId + '" style="margin-top:8px;font-size:0.8rem;">+ Ajouter</button>';
+                html += '<button class="btn btn-secondaire" data-action="travauxOutils.ajouterTamponRetroObs" data-param="' + catId + '" style="margin-top:8px;font-size:var(--taille-petit);">+ Ajouter</button>';
             }
         });
 
         html += '<div style="display:flex; gap:8px; margin:16px 0 8px; border-top:1px solid var(--bordure-claire); padding-top:12px;">';
-        html += '<button class="btn btn-secondaire" data-action="travauxOutils.exporterTampons" style="font-size:0.8rem;">Exporter mes tampons</button>';
-        html += '<button class="btn btn-secondaire" data-action="travauxOutils.ouvrirFilePickerImportTampons" style="font-size:0.8rem;">Importer des tampons</button>';
+        html += '<button class="btn btn-secondaire" data-action="travauxOutils.exporterTampons" style="font-size:var(--taille-petit);">Exporter mes tampons</button>';
+        html += '<button class="btn btn-secondaire" data-action="travauxOutils.ouvrirFilePickerImportTampons" style="font-size:var(--taille-petit);">Importer des tampons</button>';
         html += '<input type="file" id="fichier-import-tampons" accept=".json" style="display:none;" data-on-change="travauxOutils.importerTampons">';
         html += '</div>';
 

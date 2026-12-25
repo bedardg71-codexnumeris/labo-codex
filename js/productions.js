@@ -3220,9 +3220,9 @@ async function afficherToutesLesProductionsParType() {
                             dernier: index === total - 1, quoi: 'cette production'
                         })}
                         <button data-action="modifierProduction" data-param="${prod.id || 'ERROR_NO_ID'}" class="btn btn-modifier"
-                                style="padding: 4px 10px; font-size: 0.8rem; margin-right: 3px;">Modifier</button>
+                                style="padding: 4px 10px; font-size: var(--taille-petit); margin-right: 3px;">Modifier</button>
                         <button data-action="supprimerProduction" data-param="${prod.id}" class="btn btn-supprimer"
-                                style="padding: 4px 10px; font-size: 0.8rem;">Supprimer</button>
+                                style="padding: 4px 10px; font-size: var(--taille-petit);">Supprimer</button>
                     </div>
                 </div>
             </div>

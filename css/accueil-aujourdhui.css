@@ -162,7 +162,7 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
    vertical), les mots passent à 13,5 px et le logo à 36 px : mesuré sous Chromium à 820, 14 px d'écart de chaque côté. */
 @media (min-width: 780px) and (max-width: 1000px) {
     .navigation-principale button,
-    .navigation-vue-ortho button { font-size: 13.5px; }
+    .navigation-vue-ortho button { font-size: var(--taille-controle); }
 }
 
 

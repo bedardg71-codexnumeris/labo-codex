@@ -672,8 +672,8 @@ function genererCarteEvenementV2(evt) {
                 ${repriseInfo}
             </div>
             <div style="display: flex; gap: 8px; flex-shrink: 0;">
-                <button data-action="modifierEvenementV2" data-param="${echapperHtml(evt.id || '')}" class="btn btn-secondaire btn-sm" style="padding: 6px 12px; font-size: 0.85rem;">Modifier</button>
-                <button data-action="supprimerEvenementV2" data-param="${echapperHtml(evt.id || '')}" class="btn btn-supprimer btn-sm" style="padding: 6px 12px; font-size: 0.85rem;">Suppr.</button>
+                <button data-action="modifierEvenementV2" data-param="${echapperHtml(evt.id || '')}" class="btn btn-secondaire btn-sm" style="padding: 6px 12px; font-size: var(--taille-controle);">Modifier</button>
+                <button data-action="supprimerEvenementV2" data-param="${echapperHtml(evt.id || '')}" class="btn btn-supprimer btn-sm" style="padding: 6px 12px; font-size: var(--taille-controle);">Suppr.</button>
             </div>
         </div>
     </div>`;
