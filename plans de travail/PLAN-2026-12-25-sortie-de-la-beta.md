@@ -19,9 +19,9 @@ Trois choses doivent être finies : les versions déjà prévues jusqu'à la 1.
 
 ### Les 46 fiches
 
-Le tri du 24 décembre remettait 17 d'entre elles après l'hiver, surtout parce que le ménage du code est risqué juste avant la rentrée. Grégoire veut maintenant qu'elles soient faites en janvier. D'où l'ordre proposé : **le plus risqué d'abord**, pour que le reste du mois serve à l'éprouver.
+Le tri du 24 décembre remettait 17 d'entre elles après l'hiver, surtout parce que le ménage du code est risqué juste avant la rentrée. Grégoire veut maintenant qu'elles soient faites en janvier. D'où l'ordre retenu avec lui (25 déc., 13 h 27) : **le plus risqué d'abord**, pour que le reste du mois serve à l'éprouver.
 
-| Lot | Quand (proposé) | Fiches | Nombre |
+| Lot | Quand | Fiches | Nombre |
 |---|---|---|---|
 | A. Ménage du code | du 4 au 15 janvier, avant les cours | #628, #469, #1368, #1128, #615, #481, #402, #629, #616, #805, #766 | 11 |
 | B. Matériel, carte et suivi | du 11 au 22 janvier | #1384, #1385, #1391, #1395, #425, #272, #1080, #1081 | 8 |
@@ -46,7 +46,7 @@ Le tri du 24 décembre remettait 17 d'entre elles après l'hiver, surtout parce 
 
 Le nombre de fiches paraît tenable : le BACKLOG a baissé d'environ cinq fiches par jour en décembre. Cette moyenne est trompeuse, car près de la moitié avaient été fermées sur simple relecture et celles qui restent comptent beaucoup de travaux longs. Le goulot sera plutôt la vérification Safari sur le Mac et les textes à valider que le codage.
 
-Si le mois déborde, l'ordre de sacrifice proposé est : le lot D, puis les essais instables sans effet pour l'utilisateur. **La période d'essai en classe ne recule pas.**
+Si le mois déborde, l'ordre de sacrifice est : le lot D, puis les essais instables sans effet pour l'utilisateur. **La période d'essai en classe ne recule pas.**
 
 ## Temps 2 – Éprouver (du 1er février à la mi-avril)
 
