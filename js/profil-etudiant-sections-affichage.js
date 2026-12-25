@@ -1508,7 +1508,7 @@ function genererSectionAccompagnement(da) {
 
                     corps += `
                 <div style="margin-bottom: ${index === blocs.length - 1 && horsEchelle.length === 0 ? '0' : '12px'};">
-                    <h4 style="color: ${couleur}; font-size: 0.9rem; margin-bottom: 10px; font-weight: 600; text-transform: uppercase;">
+                    <h4 style="color: ${couleur}; font-size: var(--taille-controle); margin-bottom: 10px; font-weight: 600; text-transform: uppercase;">
                         ${echapperHtml(titre)}
                     </h4>
                     <div style="background: ${couleur}22; border-left: 4px solid ${couleur}; padding: 10px 12px;">
@@ -1571,7 +1571,7 @@ function _historiqueInterventionsHTML(da, interventions) {
         <!-- Historique compact -->
         <div class="u-mt-15">
             <div class="u-flex-between u-mb-10">
-                <h4 style="color: var(--accent-primaire); font-size: 0.95rem; margin: 0; font-weight: 600;" data-tooltip="profil-historique">
+                <h4 style="color: var(--accent-primaire); font-size: var(--taille-base); margin: 0; font-weight: 600;" data-tooltip="profil-historique">
                     HISTORIQUE ${interventions && interventions.length > 0 ? `(${interventions.length} intervention${interventions.length > 1 ? 's' : ''})` : ''}
                 </h4>
                 <button class="btn btn-principal" data-action="naviguerVersNouvelleIntervention" data-param="${da}">+ Nouvelle intervention</button>

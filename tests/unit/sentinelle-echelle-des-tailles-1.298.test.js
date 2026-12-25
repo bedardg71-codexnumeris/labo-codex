@@ -48,10 +48,10 @@ const enDur = (texte) => (texte.replace(/\/\*[\s\S]*?\*\//g, '').match(/(?<![\w-
 
 // LE PLAFOND DU JOUR. Il ne se relève pas : il se baisse, dans le même commit que la conversion.
 const PLAFONDS = {
-    'styles.css': 956,
-    'css/': 168,
-    'index.html': 153,
-    'js/': 349,
+    'styles.css': 812,
+    'css/': 138,
+    'index.html': 135,
+    'js/': 342,
 };
 
 describe('1.298 lot 3 — l\'échelle des tailles de texte', () => {

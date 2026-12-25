@@ -195,7 +195,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 .ortho-titre {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: var(--taille-titre-ecran);
     color: var(--texte-principal);
 }
 
@@ -255,7 +255,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 }
 
 .ortho-sous-titre {
-    font-size: 1.05rem;
+    font-size: var(--taille-titre-carte);
     color: var(--texte-principal);
 }
 
@@ -482,7 +482,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 .ortho-titre-partie {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
     font-weight: 600;
     color: var(--texte-secondaire);
 }
@@ -575,7 +575,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 .ortho-formulaire-interne .ortho-titre-partie {
     color: var(--texte-principal);
-    font-size: 1.02rem;
+    font-size: var(--taille-base);
 }
 
 #orthopedagogie-hote .ortho-formulaire-interne select.controle-form,
@@ -733,7 +733,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 .ortho-journal-titre {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     color: var(--texte-principal);
 }
 

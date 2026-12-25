@@ -77,7 +77,7 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .auj-bloc + .auj-bloc { border-left: 1px solid var(--bordure-claire); }
 /* La salutation (10 déc. 2026) : au-dessus de « Aujourd'hui », dans la couleur du texte. */
 .auj-salutation { font-size: 1.3rem; font-weight: 700; line-height: 1.2; color: var(--texte-principal); margin: 0 0 10px; }
-.auj-bloc-titre { font-size: 0.78rem; text-transform: none; letter-spacing: 0.02em; font-weight: 600; color: var(--texte-secondaire); margin: 0 0 6px; }
+.auj-bloc-titre { font-size: var(--taille-petit); text-transform: none; letter-spacing: 0.02em; font-weight: 600; color: var(--texte-secondaire); margin: 0 0 6px; }
 .auj-date { font-size: 1.15rem; font-weight: 700; color: var(--texte-principal); margin-bottom: 8px; }
 .auj-heure { font-size: 1rem; font-weight: 600; color: var(--texte-principal); }
 .auj-texte { color: var(--texte-principal); font-size: 0.92rem; margin: 2px 0 0; }
@@ -88,14 +88,14 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .auj-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; }
 .auj-ligne + .auj-ligne { border-top: 1px solid var(--bordure-claire); }
 .auj-ligne-texte { min-width: 0; }
-.auj-ligne-titre { color: var(--texte-principal); font-size: 0.9rem; font-weight: 600; }
+.auj-ligne-titre { color: var(--texte-principal); font-size: var(--taille-controle); font-weight: 600; }
 .auj-ligne-bouton { flex: 0 0 auto; min-height: 44px; }
 .auj-total { margin-top: 6px; }   /* le temps estimé de tout ce qui attend (14 déc. 2026) */
 .auj-voir { margin: 6px 0 0; }
 .auj-lien { background: none; border: none; padding: 0; color: var(--accent-primaire); cursor: pointer; font: inherit; font-size: 0.85rem; min-height: 44px; }
 
 /* Les huit outils */
-.auj-section-titre { font-size: 0.78rem; font-weight: 600; color: var(--texte-secondaire); margin: 8px 0 -8px; }
+.auj-section-titre { font-size: var(--taille-petit); font-weight: 600; color: var(--texte-secondaire); margin: 8px 0 -8px; }
 .auj-outils { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .auj-outils--suite { margin-top: -12px; }
 .auj-outil {
@@ -103,7 +103,7 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
     background: var(--surface-carte, var(--surface-carte)); border: 1px solid var(--bordure-claire); border: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     border-radius: var(--radius-grand, 10px);
 }
-.auj-outil-titre { font-weight: 700; color: var(--texte-principal); font-size: 0.95rem; }
+.auj-outil-titre { font-weight: 700; color: var(--texte-principal); font-size: var(--taille-base); }
 .auj-outil-desc { color: var(--texte-secondaire); font-size: 0.84rem; line-height: 1.4; }
 .auj-outil-bouton { margin-top: auto; min-height: 44px; }
 
@@ -125,10 +125,10 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 }
 .banniere-bienvenue--quatre .banniere-bienvenue-toggle { justify-content: flex-start; gap: 8px; width: auto; min-height: 46px; margin: 0 0 6px; color: var(--texte-secondaire); }
 .banniere-bienvenue.banniere-bienvenue--quatre.est-replie .banniere-bienvenue-toggle { margin-bottom: 0; }
-.banniere-bienvenue--quatre .banniere-bienvenue-toggle .banniere-bienvenue-titre { font-size: 0.85rem; font-weight: 600; color: inherit; }
+.banniere-bienvenue--quatre .banniere-bienvenue-toggle .banniere-bienvenue-titre { font-size: var(--taille-controle); font-weight: 600; color: inherit; }
 .banniere-bienvenue--quatre .banniere-bienvenue-toggle:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 4px; }
 .mode-clair .banniere-bienvenue--quatre .apropos-intertitre,
-.banniere-bienvenue--quatre .apropos-intertitre { font-size: 0.85rem; color: var(--texte-principal); }
+.banniere-bienvenue--quatre .apropos-intertitre { font-size: var(--taille-controle); color: var(--texte-principal); }
 .banniere-bienvenue--quatre .apropos-colonnes p { color: var(--texte-secondaire); }
 .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(4, 1fr); column-gap: 28px; }
 .banniere-bienvenue--quatre .apropos-colonnes p { font-size: 0.85rem; line-height: 1.5; }

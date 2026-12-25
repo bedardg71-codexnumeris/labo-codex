@@ -170,7 +170,7 @@ body.mode-clair {
 
 .parcours-bulle-titre {
     margin: 0;
-    font-size: 17px;
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     color: var(--texte-principal);
 }
@@ -224,7 +224,7 @@ body.mode-clair {
 .parcours-bulle-etapes[hidden] { display: none; }
 .parcours-bulle.montre-etapes > :not(.parcours-bulle-tete):not(.parcours-bulle-etapes) { display: none; }
 .parcours-bulle-etapes { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.parcours-bulle-etapes-titre { margin: 0; font-size: 12px; color: var(--texte-secondaire); }
+.parcours-bulle-etapes-titre { margin: 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
 .parcours-bulle-etapes ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .parcours-bulle-etape {
     display: flex;
@@ -569,7 +569,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 
 .assistance-titre {
     margin: 0;
-    font-size: 20px;
+    font-size: var(--taille-titre-ecran);
     font-weight: 600;
     color: inherit;
 }
@@ -785,7 +785,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 
 .assistance-parcours-titre {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--taille-base);
     font-weight: 600;
     color: inherit;
 }
@@ -890,7 +890,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 
 .assistance-aide-titre {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--taille-controle);
     font-weight: 600;
 }
 
@@ -946,7 +946,7 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 /* Le rang du parcours en cours ou à venir, en petit, dans le menu. */
 .entete-menu-rang {
     flex: none;
-    font-size: 12px;
+    font-size: var(--taille-petit);
     font-weight: 600;
     color: var(--icone-aide-config);
     white-space: nowrap;

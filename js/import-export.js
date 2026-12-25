@@ -2527,7 +2527,7 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 <!-- SECTION: Ressources pédagogiques -->
                 ${analyse.totalRessources > 0 ? `
                 <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 0.9rem; color: var(--vert-succes); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: var(--taille-controle); color: var(--vert-succes); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
                         <span style="background: var(--alerte-fond-succes, #d4edda); padding: 4px 8px; border-radius: 4px;">Ressources pédagogiques</span>
                         <span style="font-size: 0.8rem; color: var(--gris-moyen); font-weight: normal;">Ajoutées à tes bibliothèques</span>
                     </h3>
@@ -2544,7 +2544,7 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 <!-- SECTION: Données du cours -->
                 ${analyse.totalDonnees > 0 ? `
                 <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 0.9rem; color: var(--gris-moyen); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: var(--taille-controle); color: var(--gris-moyen); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
                         <span style="background: var(--gris-tres-pale); padding: 4px 8px; border-radius: 4px;">Données du cours</span>
                         <span style="font-size: 0.8rem; color: var(--gris-clair); font-weight: normal;">Protégées</span>
                     </h3>
@@ -2612,7 +2612,7 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 <!-- 🆕 Beta 96.2 : SECTION: Entités structurelles -->
                 ${(analyse.entites?.groupesCours?.count > 0 || analyse.entites?.horaires?.count > 0 || analyse.entites?.enseignants?.present || analyse.entites?.calendrier?.count > 0) ? `
                 <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 0.9rem; color: var(--bleu-clair); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: var(--taille-controle); color: var(--bleu-clair); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
                         <span style="background: var(--bleu-pale); padding: 4px 8px; border-radius: 4px;">Structure du trimestre</span>
                         <span style="font-size: 0.8rem; color: var(--gris-moyen); font-weight: normal;">Groupe-cours, horaires, enseignants</span>
                     </h3>
@@ -2634,7 +2634,7 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 <!-- SECTION: Fichiers travaux (PDF annotés) + Annotations -->
                 ${analyse.fichiersTravaux.count > 0 || analyse.annotationsTravaux.count > 0 ? `
                 <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 0.9rem; color: var(--btn-annuler); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: var(--taille-controle); color: var(--btn-annuler); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
                         <span style="background: var(--alerte-fond-attention); padding: 4px 8px; border-radius: 4px;">Fichiers travaux</span>
                         <span style="font-size: 0.8rem; color: var(--gris-moyen); font-weight: normal;">PDF importés et annotés</span>
                     </h3>
@@ -3034,7 +3034,7 @@ function afficherModalPreviewConfigComplete(config) {
                 <!-- Infos auteur -->
                 <div style="background: var(--bleu-tres-pale); border-radius: 8px;
                      padding: 15px; margin-bottom: 20px;">
-                    <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; color: var(--texte-secondaire);">
+                    <h3 style="margin: 0 0 8px 0; font-size: var(--taille-titre-carte); color: var(--texte-secondaire);">
                         ${echapperHtml(meta.nom || '')}
                     </h3>
                     <p style="margin: 0; font-size: 0.9rem; color: var(--gris-moyen);">

@@ -706,14 +706,14 @@
         }
 
         .accueil-hero h1 {
-            font-size: 0.95rem;
+            font-size: var(--taille-base);
             font-weight: 300;
             color: var(--texte-secondaire);
             margin: 0 0 8px;
         }
 
         .accueil-hero .accueil-sous-titre {
-            font-size: 1.1rem;
+            font-size: var(--taille-titre-carte);
             color: var(--bleu-leger);
             font-style: italic;
             margin: 0 0 10px;
@@ -808,7 +808,7 @@
         .accueil-porte-titre {
             font-weight: 600;
             color: var(--texte-principal);
-            font-size: 0.95rem;
+            font-size: var(--taille-base);
         }
         .accueil-porte-desc {
             margin: 4px 0 12px;
@@ -937,7 +937,7 @@
             grid-area: titre;
             font-weight: 600;
             color: var(--texte-principal);
-            font-size: 0.95rem;
+            font-size: var(--taille-base);
         }
         .accueil-action-desc {
             grid-area: desc;
@@ -1107,7 +1107,7 @@
         .accueil-nouvelles-titre {
             font-weight: 600;
             color: var(--accent-primaire);
-            font-size: 0.95rem;
+            font-size: var(--taille-base);
         }
         .accueil-nouvelles-version {
             margin-left: auto;
@@ -1237,7 +1237,7 @@
         .section-export-recherche h4 {
             margin: 0 0 10px 0;
             color: var(--accent-primaire);
-            font-size: 1rem;
+            font-size: var(--taille-base);
         }
 
         .export-info-grid {
@@ -1469,7 +1469,7 @@
 
         .carte h3 {
             color: var(--accent-primaire);
-            font-size: 1.1rem;
+            font-size: var(--taille-titre-carte);
             margin-bottom: 15px;
             padding-bottom: 10px;
             border-bottom: 2px solid var(--bleu-pale);
@@ -1791,7 +1791,7 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            font-size: 1.2rem;
+            font-size: var(--taille-titre-carte);
         }
 
         /* Grilles de formulaire — `.grille-form-2col` vit dans styles.css (lot C, 5 sept. 2026 :
@@ -2027,7 +2027,7 @@
         }
 
         .titre-1-8 {
-            font-size: 1.8rem;
+            font-size: var(--taille-titre-ecran);
             color: var(--accent-primaire);
         }
 
@@ -2224,7 +2224,7 @@
             margin-bottom: 8px;
         }
         .titre-105-mt20 {
-            font-size: 1.05em;
+            font-size: var(--taille-titre-carte);
             margin-top: 20px;
         }
 
@@ -2325,7 +2325,7 @@
         }
         .titre-bleu-lg-mb8 {
             color: var(--accent-primaire);
-            font-size: 1.5rem;
+            font-size: var(--taille-titre-ecran);
             margin-bottom: 8px;
         }
         .titre-orange-mb10 {
@@ -2709,7 +2709,7 @@
             background: var(--hybride-violet);
             color: white;
             padding: 10px;
-            font-size: 0.9rem;
+            font-size: var(--taille-controle);
         }
 
         /* Zones avec overflow */
@@ -3489,13 +3489,13 @@
 
         /* Titres avec font-size et couleurs */
         .titre-11-bold-bleu-mb10 {
-            font-size: 1.1em;
+            font-size: var(--taille-titre-carte);
             font-weight: bold;
             color: var(--accent-primaire);
             margin-bottom: 10px;
         }
         .titre-11-bold-bleu-mb15 {
-            font-size: 1.1em;
+            font-size: var(--taille-titre-carte);
             font-weight: bold;
             color: var(--accent-primaire);
             margin-bottom: 15px;
@@ -5983,7 +5983,7 @@
 
                                         <!-- Types de productions -->
                                         <div class="u-p-15" style="margin-bottom: 25px; background: var(--surface-carte, #1a3040); border: 1px solid var(--gris-bordure); border-radius: 6px">
-                                            <h4 class="u-texte-bleu" style="margin: 0 0 10px 0; font-size: 1rem">Types de productions</h4>
+                                            <h4 class="u-texte-bleu" style="margin: 0 0 10px 0; font-size: var(--taille-base)">Types de productions</h4>
                                             <p class="text-muted u-mb-15 u-texte-petit">
                                                 Définis les types de productions que les étudiant·es devront compléter.
                                             </p>
@@ -5995,7 +5995,7 @@
 
                                         <!-- Table des forfaits -->
                                         <div class="u-p-15" style="background: var(--surface-carte, #1a3040); border: 1px solid var(--gris-bordure); border-radius: 6px">
-                                            <h4 class="u-texte-bleu" style="margin: 0 0 10px 0; font-size: 1rem">Ensembles de productions</h4>
+                                            <h4 class="u-texte-bleu" style="margin: 0 0 10px 0; font-size: var(--taille-base)">Ensembles de productions</h4>
                                             <p class="text-muted u-mb-15 u-texte-petit">
                                                 Chaque ensemble réunit les productions requises pour obtenir une note.
                                             </p>
@@ -6092,7 +6092,7 @@
                                 <!-- Accordéon : Système de jetons -->
                                 <div class="carte accordeon u-mt-20" id="mat-accordeon-jetons">
                                     <div class="accordeon-header">
-                                        <h3 data-tooltip="cn-pratique-jetons" style="margin: 0; font-size: 1rem;">Système de jetons</h3>
+                                        <h3 data-tooltip="cn-pratique-jetons" style="margin: 0; font-size: var(--taille-base);">Système de jetons</h3>
                                         <span class="accordeon-chevron">▼</span>
                                     </div>
                                     <div class="accordeon-contenu">
@@ -12740,7 +12740,7 @@
 
             <!-- Étape 2 : récap + sélection (rempli dynamiquement) -->
             <div id="reserve-ouvrir-etape-selection" style="display: none; flex: 1; min-height: 0; overflow-y: auto;">
-                <h3 class="u-texte-medium" data-tooltip="reserve-ouvrir-selection" style="margin: 0 0 6px 0; font-size: 0.95rem;">
+                <h3 class="u-texte-medium" data-tooltip="reserve-ouvrir-selection" style="margin: 0 0 6px 0; font-size: var(--taille-base);">
                     S&eacute;lectionne ce que tu veux r&eacute;importer
                 </h3>
 

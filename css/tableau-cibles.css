@@ -174,7 +174,7 @@
 
 .tc-section-titre {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     color: var(--texte-principal);
 }
 
@@ -809,7 +809,7 @@
 .pc-historique-titre {
     margin: 10px 0 6px 0;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 

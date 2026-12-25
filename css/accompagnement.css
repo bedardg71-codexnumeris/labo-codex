@@ -243,7 +243,7 @@ nav [data-tooltip],
     color: var(--acc-btn-prim-txt);
     padding: 15px 20px;
     border-radius: var(--radius-grand) var(--radius-grand) 0 0;
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -251,7 +251,7 @@ nav [data-tooltip],
 }
 
 .primo-popup-header .primo-icon {
-    font-size: 1.5rem;
+    font-size: var(--taille-titre-ecran);
     margin-right: 10px;
 }
 

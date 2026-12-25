@@ -21,7 +21,7 @@
 
 .tn-titre {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: var(--taille-titre-ecran);
     color: var(--texte-principal);
 }
 
@@ -82,7 +82,7 @@
 
 .tn-repere-titre {
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .tn-niveau,
@@ -385,7 +385,7 @@
 
 .tn-affichage-titre {
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .tn-affichage-choix {
