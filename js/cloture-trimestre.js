@@ -91,7 +91,9 @@ var MOTS = {
     motifs: {
         'minuscule': 'Ce mot est aussi le nom de quelqu\'un du groupe. Écrit sans majuscule, il est laissé.',
         'mot-courant': 'Ce nom est remplacé, mais il s\'écrit ailleurs comme un mot courant.',
-        'nom-possible': 'Ce mot suit une salutation : c\'est peut-être le nom de quelqu\'un.'
+        'nom-possible': 'Ce mot suit une salutation : c\'est peut-être le nom de quelqu\'un.',
+        // 25 déc. 2026 — à valider (T-1) : une suite « Prénom Nom » inconnue, dans l'appréciation ou « Ce que je retiens ».
+        'tiers-possible': 'Ces mots ressemblent au nom d\'une personne que Luciole ne connaît pas. Si c\'en est une, retire-les.'
     },
     choix: {
         original: function(mot) { return 'Laisser « ' + mot + ' »'; },

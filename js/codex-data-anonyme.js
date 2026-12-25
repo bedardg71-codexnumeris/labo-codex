@@ -268,11 +268,11 @@ var CLES = [
     // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : l'appréciation de l'enseignement d'un groupe-cours (des comptes
     // par question et les commentaires gardés à la relecture ; aucun DA, aucun numéro de bulletin). Ses textes passent par le
     // nettoyage des noms. Le nom du fichier importé (`source`) et les choix de l'écran d'import (`forme`) ne partent pas.
-    { nom: 'appreciationEnseignement_gc_', prefixe: true, schema: OBJET({
+    { nom: 'appreciationEnseignement_gc_', prefixe: true, tiers: true, schema: OBJET({
         version: V, groupeCoursId: GC, dateImport: V, nbBulletins: V, nbBulletinsSansAvis: V, echelle: V, sections: V, commentaires: V
     }) },
     // « Ce que je retiens de ce groupe » : quelques lignes de l'enseignant·e, par groupe-cours. Texte nettoyé.
-    { nom: 'portraitGroupe_gc_', prefixe: true, schema: OBJET({ version: V, retenu: V, dateModification: V }) }
+    { nom: 'portraitGroupe_gc_', prefixe: true, tiers: true, schema: OBJET({ version: V, retenu: V, dateModification: V }) }
 ];
 
 /** Les clés qu'on sait nommer et qu'on laisse EXPRÈS (le rapport dit pourquoi) ; toute autre clé est « inconnue ». */
@@ -481,6 +481,35 @@ function _chercherSalutations(texte, trouvailles) {
     }
 }
 
+/**
+ * 5. (25 déc. 2026, décision de Grégoire, 12 h 23) — une suite « Prénom Nom » que rien n'a reconnue : peut-être un
+ * TIERS (ni élève du trimestre, ni enseignant·e), que les listes ne peuvent pas connaître. Cherchée seulement dans les
+ * textes d'une règle marquée `tiers` (les commentaires d'élèves de l'appréciation, « Ce que je retiens de ce groupe ») :
+ * ce sont des textes où n'importe qui peut être nommé. Laissée telle quelle par défaut et PROPOSÉE à la relecture :
+ * un auteur ou un personnage (« Gabrielle Roy ») y ressemble, c'est à la personne de trancher.
+ * Le mot d'une salutation en tête (« Merci Zacharie Ouellet ») n'en fait pas partie.
+ */
+var SUITE_DE_NOMS = /\p{Lu}[\p{L}'’-]*(?:[ \u00A0]+\p{Lu}[\p{L}'’-]*)+/gu;
+var MOT_DE_SALUTATION = /^(?:Bonjour|Bonsoir|Salut|All[oô]|Cher|Chère|Bravo|Merci|Félicitations|Monsieur|Madame|M\.|Mme|Mlle)$/u;
+
+function _chercherTiers(texte, trouvailles) {
+    SUITE_DE_NOMS.lastIndex = 0;
+    var m;
+    while ((m = SUITE_DE_NOMS.exec(texte)) !== null) {
+        var debut = m.index;
+        // Une lettre juste avant : le milieu d'un mot (« McDonald »), pas un début de nom.
+        if (debut > 0 && /\p{L}/u.test(texte.charAt(debut - 1))) continue;
+        var premier = m[0].split(/[ \u00A0]+/)[0];
+        if (MOT_DE_SALUTATION.test(premier)) {
+            debut += m[0].indexOf(premier) + premier.length;
+            while (/[ \u00A0]/.test(texte.charAt(debut))) debut++;
+        }
+        var suite = texte.substring(debut, m.index + m[0].length);
+        if (!/[ \u00A0]/.test(suite)) continue;   // un seul mot reste : la salutation s'en charge
+        _poser(trouvailles, { debut: debut, fin: m.index + m[0].length, type: 'tiers', casse: 'maj', remplace: null });
+    }
+}
+
 function _memeNomQuiSeSuit(a, b, entre) {
     return a.type === 'nom' && b.type === 'nom' && a.casse === 'maj' && b.casse === 'maj' &&
         a.remplace === b.remplace && /^[\s\-,'’]*$/.test(entre);
@@ -502,11 +531,13 @@ function _fusionnerLesParties(texte, trouvailles) {
  * Examine un texte. Rend null s'il n'y a rien à y faire ; sinon ses morceaux : des bouts de texte gardés tels
  * quels (chaînes) et des TROUVAILLES { original, remplace, type, terme, casse }.
  */
-function _examinerTexte(texte, ctx, daDeLaFiche) {
+function _examinerTexte(texte, ctx, daDeLaFiche, tiers) {
     var trouvailles = [];
     _chercherDA(texte, ctx, trouvailles);
     _chercherMasques(texte, trouvailles);
     _chercherNoms(texte, ctx, daDeLaFiche, trouvailles);
+    // Les tiers AVANT les salutations : « Merci Zacharie Ouellet » se relit en entier, pas « Zacharie » seul.
+    if (tiers) _chercherTiers(texte, trouvailles);
     _chercherSalutations(texte, trouvailles);
     if (trouvailles.length === 0) return null;
     trouvailles.sort(function(a, b) { return a.debut - b.debut; });
@@ -537,7 +568,7 @@ function _remplacementDuTerme(terme, ctx, daDeLaFiche) {
 /** Le choix par défaut d'une trouvaille : 'remplace', ou 'original' (un mot laissé tel quel, à relire). */
 function _choixParDefaut(t) {
     if (t.type === 'da' || t.type === 'masque') return 'remplace';
-    if (t.type === 'inconnu') return 'original';
+    if (t.type === 'inconnu' || t.type === 'tiers') return 'original';
     return t.casse === 'maj' ? 'remplace' : 'original';
 }
 
@@ -557,7 +588,7 @@ function _rendreTexte(morceaux) {
 
 /** Nettoie une chaîne et l'inscrit au registre des textes si elle porte une trouvaille de nom. */
 function _nettoyerChaine(texte, ctx, lieu, parent, cleParent) {
-    var morceaux = _examinerTexte(texte, ctx, lieu.da);
+    var morceaux = _examinerTexte(texte, ctx, lieu.da, ctx.tiers === true);
     if (!morceaux) return texte;
     var aRelire = false;
     morceaux.forEach(function(m) {
@@ -1104,7 +1135,12 @@ function _traiterCle(cleComplete, donnees, g, ctx) {
     var cleSortie = (regle.prefixe && !regle.suffixeTelQuel)
         ? g.prefixe + regle.nom + _idNeutreDuGroupeCours(ctx, nomCourt.substring(regle.nom.length))
         : _nettoyerCle(cleComplete, ctx);
+    // `tiers` : les textes de cette règle peuvent nommer n'importe qui (voir `_chercherTiers`). Le moteur est synchrone.
+    ctx.tiers = regle.tiers === true;
     var nette = _nettoyerSelonLaRegle(regle, valeur, g, ctx, lieu, cleSortie);
+    // Rabattue par précaution : la clé suivante la repose de toute façon, et rien n'a montré un cas où ce qui suit
+    // les clés (bibliothèques, description) en hériterait. Sans banc, donc.
+    ctx.tiers = false;
     if (nette === ECARTE || nette === undefined) return;
     g.groupe[cleSortie] = nette;
     g.clesParties[regle.nom] = true;
@@ -1303,7 +1339,8 @@ function _bibliotheques(lectures, ctx, reglages) {
 var MOTIFS = {
     minuscule: 'minuscule',       // un nom connu écrit en minuscules : laissé, peut-être un mot courant
     motCourant: 'mot-courant',    // un nom connu remplacé, qui est aussi écrit en minuscules ailleurs : peut-être pas une personne
-    inconnu: 'nom-possible'       // un mot à majuscule après une salutation, que les listes ne connaissent pas
+    inconnu: 'nom-possible',      // un mot à majuscule après une salutation, que les listes ne connaissent pas
+    tiers: 'tiers-possible'       // une suite « Prénom Nom » inconnue, dans un texte où n'importe qui peut être nommé
 };
 
 /**
@@ -1320,8 +1357,8 @@ function _dresserPassages(session) {
     var passages = [];
     textes.forEach(function(t, iTexte) {
         t.morceaux.forEach(function(m, iMorceau) {
-            if (typeof m === 'string' || (m.type !== 'nom' && m.type !== 'inconnu')) return;
-            var motif = m.type === 'inconnu' ? MOTIFS.inconnu
+            if (typeof m === 'string' || (m.type !== 'nom' && m.type !== 'inconnu' && m.type !== 'tiers')) return;
+            var motif = m.type === 'tiers' ? MOTIFS.tiers : m.type === 'inconnu' ? MOTIFS.inconnu
                 : (m.casse === 'min' ? MOTIFS.minuscule : (estCourant(m) ? MOTIFS.motCourant : null));
             if (!motif) return;
             var avant = t.morceaux.slice(0, iMorceau).map(function(x) { return typeof x === 'string' ? x : x.original; }).join('');

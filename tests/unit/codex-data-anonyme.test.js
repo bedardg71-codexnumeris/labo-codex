@@ -190,7 +190,7 @@ describe('1.293 lot C : le codex data anonymisé', () => {
         });
 
         it('TÉMOIN : sans le remplacement des noms, le premier essai rougit', () => {
-            const mute = monter((src) => src.replace('    _chercherNoms(texte, ctx, daDeLaFiche, trouvailles);\n    _chercherSalutations', '    _chercherSalutations'));
+            const mute = monter((src) => src.replace('    _chercherNoms(texte, ctx, daDeLaFiche, trouvailles);\n', ''));
             expect(fuites(texte(construire(mute))).length).toBeGreaterThan(0);
         });
 
@@ -720,5 +720,92 @@ describe('24 déc. 2026 : la fiche du cours et les réglages communs partent dan
     it('TÉMOIN — si un tampon partait entier, son dessin y serait', () => {
         const mute = monter((src) => src.replace("biblio.tampons = _appliquer(LISTE(FICHE_TAMPON),", "biblio.tampons = _appliquer(V,"));
         expect(texte(mute.construire(avecCours(), { pseudonyme: PSEUDO, reglages: REGLAGES }))).toContain('DESSIN_TEMOIN');
+    });
+});
+
+// =====================================================================
+// 25 déc. 2026 — LES NOMS DE TIERS (décision de Grégoire, 12 h 23)
+// =====================================================================
+// Mesuré le 25 déc. : « Mon ami Zacharie Ouellet » dans un commentaire d'élève partait tel quel, sans relecture.
+// Zacharie n'est ni élève du trimestre ni enseignant : aucune liste ne le connaît.
+describe('25 déc. 2026 : une suite « Prénom Nom » inconnue est proposée à la relecture, dans l\'appréciation et « Ce que je retiens »', () => {
+    const api = monter();
+    const CLE_APPRECIATION = T + '_appreciationEnseignement_gc_GC_1';
+    const CLE_PORTRAIT = T + '_portraitGroupe_gc_GC_1';
+
+    function avecTextes(commentaires, retenu) {
+        const ls = lectures();
+        ls[0].donnees[CLE_APPRECIATION] = {
+            version: 1, groupeCoursId: 'GC_1', dateImport: '2031-12-19', nbBulletins: 20, nbBulletinsSansAvis: 0,
+            echelle: [{ valeur: 4, libelle: 'Tout à fait d\'accord', sens: 'accord' }],
+            sections: [{ id: 's1', titre: 'Le cours', questions: [{ numero: 1, texte: 'Les consignes sont claires.', comptes: { 4: 12 }, nbSansReponse: 1 }] }],
+            commentaires: { question: 'Commentaires', textes: commentaires, nbRecus: commentaires.length, nbEcartes: 0 }
+        };
+        if (retenu) ls[0].donnees[CLE_PORTRAIT] = { version: 1, retenu, dateModification: '2031-12-20' };
+        return ls;
+    }
+    const tiers = (session) => session.rapport.passages.filter((p) => p.motif === 'tiers-possible');
+    const sortie = (session, famille) => {
+        const g = Object.values(session.document.groupes).find((x) => Object.keys(x).some((k) => k.includes(famille)));
+        return g[Object.keys(g).find((k) => k.includes(famille))];
+    };
+
+    it('⭐ « Mon ami Zacharie Ouellet » est proposé à la relecture, en entier, et laissé tel quel tant que rien n\'est choisi', () => {
+        const s = api.construire(avecTextes(['Mon ami Zacharie Ouellet a aimé le cours.']), { pseudonyme: PSEUDO });
+        const p = tiers(s);
+        expect(p.map((x) => [x.mot, x.choix, x.propose, x.chemin])).toEqual([['Zacharie Ouellet', 'original', null, 'appreciationEnseignement_gc_….commentaires']]);
+        expect(sortie(s, 'appreciationEnseignement').commentaires.textes[0]).toBe('Mon ami Zacharie Ouellet a aimé le cours.');
+    });
+
+    it('⭐ « Retirer le mot » à la relecture : le nom du tiers quitte le fichier', () => {
+        const s = api.construire(avecTextes(['Mon ami Zacharie Ouellet a aimé le cours.']), { pseudonyme: PSEUDO });
+        api.appliquerRelecture(s, { [tiers(s)[0].id]: 'masque' });
+        const texteNet = sortie(s, 'appreciationEnseignement').commentaires.textes[0];
+        expect(texteNet).not.toContain('Zacharie');
+        expect(texteNet).not.toContain('Ouellet');
+        expect(texteNet).toContain('a aimé le cours.');
+    });
+
+    it('« Ce que je retiens de ce groupe » : même règle', () => {
+        const s = api.construire(avecTextes([], 'Groupe attachant. Zacharie Ouellet (auditeur libre) a porté les discussions.'), { pseudonyme: PSEUDO });
+        expect(tiers(s).map((x) => [x.mot, x.chemin])).toEqual([['Zacharie Ouellet', 'portraitGroupe_gc_….retenu']]);
+    });
+
+    it('une salutation en tête n\'entre pas dans le nom ; un prénom seul après une salutation reste « nom-possible »', () => {
+        const s = api.construire(avecTextes(['Merci Zacharie Ouellet pour l\'aide.', 'Bonjour Zacharie.']), { pseudonyme: PSEUDO });
+        expect(tiers(s).map((x) => x.mot)).toEqual(['Zacharie Ouellet']);
+        expect(s.rapport.passages.filter((p) => p.motif === 'nom-possible').map((p) => p.mot)).toContain('Zacharie');
+    });
+
+    it('un élève du trimestre ou l\'enseignante, déjà reconnus, ne sont pas proposés une deuxième fois', () => {
+        const s = api.construire(avecTextes(['Éloïse Tremblay parlait trop.', 'Camille Bergeron explique bien.']), { pseudonyme: PSEUDO });
+        expect(tiers(s)).toEqual([]);
+        const textes = sortie(s, 'appreciationEnseignement').commentaires.textes;
+        expect(textes.join(' ')).not.toMatch(/Tremblay|Bergeron/);
+    });
+
+    it('le coût dit à Grégoire : un auteur (« Gabrielle Roy ») est proposé lui aussi, et reste si on ne touche à rien', () => {
+        const s = api.construire(avecTextes(['On a lu Gabrielle Ferron en classe.']), { pseudonyme: PSEUDO });
+        expect(tiers(s).map((x) => x.mot)).toEqual(['Gabrielle Ferron']);
+        expect(sortie(s, 'appreciationEnseignement').commentaires.textes[0]).toContain('Gabrielle Ferron');
+    });
+
+    it('ailleurs (une rétroaction), rien ne change : la règle ne vaut que pour ces deux textes', () => {
+        const s = api.construire(lectures(), { pseudonyme: PSEUDO });
+        expect(tiers(s)).toEqual([]);
+    });
+
+    it('TÉMOIN — sans la marque `tiers` sur l\'appréciation, « Zacharie Ouellet » part sans être relu', () => {
+        const mute = monter((src) => src.replace("{ nom: 'appreciationEnseignement_gc_', prefixe: true, tiers: true,", "{ nom: 'appreciationEnseignement_gc_', prefixe: true,"));
+        const s = mute.construire(avecTextes(['Mon ami Zacharie Ouellet a aimé le cours.']), { pseudonyme: PSEUDO });
+        expect(s.rapport.passages.filter((p) => p.motif === 'tiers-possible')).toEqual([]);
+        expect(JSON.stringify(s.document)).toContain('Zacharie Ouellet');
+    });
+
+    const ailleurs = (session) => session.rapport.passages.filter((p) => p.motif === 'tiers-possible' && !/appreciation|portraitGroupe/.test(p.chemin));
+
+    it('TÉMOIN — si la marque valait pour toutes les règles, le reste du fichier serait relu aussi', () => {
+        const mute = monter((src) => src.replace('ctx.tiers = regle.tiers === true;', 'ctx.tiers = true;'));
+        expect(ailleurs(mute.construire(lectures(), { pseudonyme: PSEUDO })).length).toBeGreaterThan(0);
     });
 });
