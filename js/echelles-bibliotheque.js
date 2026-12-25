@@ -292,91 +292,6 @@ async function importerEchellesDansBibliotheque(echelles) {
     return { ajoutees, existantes };
 }
 
-/**
- * Migrer les échelles d'un trimestre vers la Bibliothèque
- * @param {string} cleSource - Clé source (ex: 'a2025_echelles')
- * @returns {Promise<{ajoutees: number, existantes: number}>}
- */
-async function migrerEchellesVersBibliotheque(cleSource) {
-    const echelles = db.getSync(cleSource, null);
-    if (!echelles) {
-        return { ajoutees: 0, existantes: 0 };
-    }
-    if (!Array.isArray(echelles)) {
-        return { ajoutees: 0, existantes: 0 };
-    }
-
-    return await importerEchellesDansBibliotheque(echelles);
-}
-
-/**
- * Lister tous les trimestres qui ont des échelles
- * @returns {Array<{cle: string, code: string, nom: string, nombre: number}>}
- */
-function listerTrimestresAvecEchelles() {
-    const trimestres = [];
-    const trimestreActuel = window.trimestreActif || '';
-
-    // #389 : keysSync (localStorage ∪ memoryCache) — un trimestre dont la
-    // collection a basculé hors localStorage (quota) était invisible au scan.
-    const clesStockage = db.keysSync();
-    for (let i = 0; i < clesStockage.length; i++) {
-        const cle = clesStockage[i];
-        if (cle && cle.endsWith('_echelles')) {
-            try {
-                const data = db.getSync(cle, null);
-                if (Array.isArray(data) && data.length > 0) {
-                    const codeTrimestre = cle.replace('_echelles', '');
-
-                    if (codeTrimestre !== trimestreActuel) {
-                        const nomTrimestre = formaterNomTrimestreEchelles(codeTrimestre);
-                        trimestres.push({
-                            cle: cle,
-                            code: codeTrimestre,
-                            nom: nomTrimestre,
-                            nombre: data.length
-                        });
-                    }
-                }
-            } catch (e) {
-                // Ignorer
-            }
-        }
-    }
-
-    trimestres.sort((a, b) => b.code.localeCompare(a.code));
-    return trimestres;
-}
-
-/**
- * Formater un code trimestre pour affichage
- */
-function formaterNomTrimestreEchelles(code) {
-    if (!code) return 'Inconnu';
-    const saison = code.charAt(0).toLowerCase();
-    const annee = code.substring(1);
-    const saisons = { 'a': 'Automne', 'h': 'Hiver', 'e': 'Été' };
-    return `${saisons[saison] || saison.toUpperCase()} ${annee}`;
-}
-
-/**
- * Obtenir les échelles d'un trimestre spécifique
- * @param {string} cleOuCode - Clé complète ou code trimestre
- * @returns {Array}
- */
-function obtenirEchellesTrimestre(cleOuCode) {
-    const cle = cleOuCode.includes('_') ? cleOuCode : `${cleOuCode}_echelles`;
-    try {
-        const data = db.getSync(cle, null);
-        if (data) {
-            return data;
-        }
-    } catch (e) {
-        console.error('[Bibliothèque Échelles] Erreur lecture trimestre:', e);
-    }
-    return [];
-}
-
 // ===========================
 // EXPORTS GLOBAUX
 // ===========================
@@ -385,10 +300,6 @@ window.obtenirToutesLesEchellesBibliothequeSync = obtenirToutesLesEchellesBiblio
 window.ajouterEchelleALaBibliotheque = ajouterEchelleALaBibliotheque;
 window.retirerEchelleDeLaBibliotheque = retirerEchelleDeLaBibliotheque;
 window.importerEchellesDansBibliotheque = importerEchellesDansBibliotheque;
-window.migrerEchellesVersBibliotheque = migrerEchellesVersBibliotheque;
-window.listerTrimestresAvecEchelles = listerTrimestresAvecEchelles;
-window.formaterNomTrimestreEchelles = formaterNomTrimestreEchelles;
-window.obtenirEchellesTrimestre = obtenirEchellesTrimestre;
 window.CLE_BIBLIOTHEQUE_ECHELLES = CLE_BIBLIOTHEQUE_ECHELLES;
 
 // Rétrocompatibilité: ECHELLES_BIBLIOTHEQUE vide (plus de hardcodé)

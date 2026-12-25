@@ -106,16 +106,20 @@ describe('#389 · les 7 sites à risque énumèrent via db.keysSync()', () => {
     //   productions-bibliotheque-ui.js:143, mesuré le 31 août).
     //   ⮕ NE PAS « RÉPARER » l'absence de `keysSync` dans les deux premiers en
     //     en remettant un : il n'y a rien à y énumérer.
-    const BIBLIOTHEQUES_QUI_SCANNENT = ['echelles-bibliotheque.js', 'productions-bibliotheque.js'];
-    const BIBLIOTHEQUES_SANS_SCAN = ['grilles-bibliotheque.js', 'cartouches-bibliotheque.js'];
+    //   ↻ #479 (1.296, 23 déc. 2026) : `echelles-bibliotheque.js` rejoint les deux premiers. Son scan
+    //     cherchait le suffixe `_echelles`, que rien n'écrit : il ne trouvait aucun trimestre et prenait
+    //     `partage_echelles` pour l'un d'eux. Le menu se lit maintenant dans la liste des trimestres
+    //     (`listerTrimestresAvecEchelles`, echelles.js), sans énumérer les clés.
+    const BIBLIOTHEQUES_QUI_SCANNENT = ['productions-bibliotheque.js'];
+    const BIBLIOTHEQUES_SANS_SCAN = ['grilles-bibliotheque.js', 'cartouches-bibliotheque.js', 'echelles-bibliotheque.js'];
 
-    it('les 2 scans de bibliothèques encore vivants passent par db.keysSync()', () => {
+    it('le scan de bibliothèque encore vivant passe par db.keysSync()', () => {
         for (const f of BIBLIOTHEQUES_QUI_SCANNENT) {
             expect(lire(f), f).toMatch(/const clesStockage = db\.keysSync\(\);/);
         }
     });
 
-    it('les 2 bibliothèques dont le scan est retiré (#626) n\'énumèrent plus du tout', () => {
+    it('les 3 bibliothèques dont le scan est retiré (#626, #479) n\'énumèrent plus du tout', () => {
         for (const f of BIBLIOTHEQUES_SANS_SCAN) {
             expect(lire(f), `${f} ne doit plus énumérer le stockage`).not.toMatch(/db\.keysSync\(\)/);
         }
