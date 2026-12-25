@@ -7,6 +7,25 @@
 
 ---
 
+## 25 DÉC. 2026, 14 H 05 (Claude Code, nuage) : **1.294.0 SUR `main` ET EN LIGNE (VERSIONS 1.293 ET 1.294 ENSEMBLE)** — verdict WebKit complet du Mac VERT sur `e226e0b7d`
+
+Mandat : `plans de travail/MANDAT-2026-12-25-assemblage-1.294.0.md` (Grégoire, 24 déc., 6 h 56 : « J'approuve d'avance les mises en ligne jusqu'à 1.299 quand safari est vert » ; Nouvelles et textes validés le 25 déc. à 9 h 29). **`assemblage/1.293.0-1.294.0-2026-12-25` est sur `main`** (`b97ea19db`). Il n'y a pas de 1.293.0. Rapport : `plans de travail/RAPPORT-2026-12-25-assemblage-1.294.0.md`. ⚠ Les lots des versions 1.295 et suivantes partent d'avant : ils doivent reprendre ce `main`.
+
+- **Contenu** : clore un trimestre et son fichier anonymisé (234, 241, 261, 263), des résultats justes et le bilan d'une page (244, 247), le niveau au dixième et la revue des calculs (253, 254), détruire un dossier d'aide (256, 258), la page 404 (227), l'évaluation verrouillée figée dès l'ouverture (231), le chargeur (277), les onglets du Suivi dessinés à leur ouverture (278), la note de présence au rechargement (279). Sans la 262 (1.303) ni la 169.
+- **⚠ Toute balise de script neuve dans `index.html` est inerte** (`type="text/luciole"`) : à un conflit, garder la ligne de la demande, puis `node scripts/rendre-les-balises-inertes.mjs`.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292 (arrêt d'urgence : `LUCIOLE_SW=arret`, puis une publication).
+- **Bancs** : Vitest 15 884 / 15 884. Verdict : 2 504 essais, 2 456 verts, 27 au second essai, 21 rouges tous à la base, 0 neuf, 80 sautés. Aucune délégation.
+- **Audit de l'intégrité des données** (25 déc., sur `539e49d43`) : rien de nouveau.
+- **Notes de la démo** : aucune ne bouge ; un seul niveau change (74,7 %, M devient D), voulu.
+- **WebKit de Linux** : `cloture-trimestre-1293:97` y rougit par lenteur (une image par seconde ; la lecture d'un groupe en attend au moins deux) ; vert du premier coup sur le Mac.
+- **#1363** : `base-lisible-avant-les-modules` vert deux fois sur le Mac ; une troisième le ferme et le sort de la base.
+- **Demandes** : 227 et 253 fusionnées ; les autres fermées à la main, sans la marque « fusionnée » (leur base n'était pas `main`), leur code est bien sur `main`. Le dernier commit de la 263 (`7b5cad37a`, un commentaire) n'est pas repris : `main` porte déjà la même mention.
+- **Complexité** (1.292.0 → 1.294.0) : au-dessus de 15, 419 → 418 ; somme 10 625 → 10 609 ; au-dessus de 30, 73 → 73 ; fichiers au-dessus de 1 000 lignes, 52 → 53.
+- **En ligne** : Netlify `6b2ebe4d72f341212b7251ab`, production, prêt à 14 h 05, `commit_ref` `b97ea19db`, version 1.294.0 (build 1225-0929). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad, l'enregistrement du fichier anonymisé sur l'iPad, une vraie session Cloudflare Access. **Reste** : ces essais à la main de Grégoire.
+
+---
+
 ## 25 DÉC. 2026, 8 H 58 (Claude Code, nuage) : **1.292.0 SUR `main` ET EN LIGNE (DEMANDES 232, 239 ET 243)** — verdict WebKit complet du Mac VERT sur `f1dc72775`
 
 Mandat : `plans de travail/MANDAT-2026-12-25-assemblage-1.292.0.md` (Grégoire, 24 déc., 6 h 56 : « J'approuve d'avance les mises en ligne jusqu'à 1.299 quand safari est vert » ; les cinq lignes des Nouvelles validées le 25 déc. à 0 h 06). **`assemblage/1.292.0-2026-12-25` est sur `main`.** Rapport : `plans de travail/RAPPORT-2026-12-25-assemblage-1.292.0.md`. ⚠ Les lots des versions 1.293 et suivantes, réunis à l'essai, partent d'avant : ils doivent reprendre ce `main`.
