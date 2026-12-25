@@ -462,6 +462,13 @@
         // (`options.lecteurs`) tire les siennes d'une collection plate, sans trimestre.
         // Toujours, et pas seulement quand la grille vit dans plusieurs trimestres :
         // la destinataire ne voit pas cette condition, elle ne doit pas en dépendre.
+        // #840 (1.296, lot C) — LA NATURE DU CONTEXTE. Donnée par l'appelant (`options.natureContexte` : le
+        // ré-export d'un partagé reprend celle d'origine, ou `null` s'il n'en avait pas), sinon lue du contexte
+        // actif. Jamais devinée pour un ré-export (`options.lecteurs`) : le contexte de qui retransmet n'est pas
+        // celui d'où vient le document. Rien ne s'écrit dans l'item : la nature ne vit qu'au manifeste.
+        var nature = natureAPorter(options);
+        if (nature) manifest.natureContexte = nature;
+
         var nomTrimestre = options.lecteurs ? '' : nomTrimestreActif();
         if (nomTrimestre && entites[schemas.CLES_ENTITES.cartouche].length > 0) {
             manifest.trimestreCartouches = nomTrimestre;
@@ -482,6 +489,50 @@
         var nom = actif && typeof actif.nom === 'string' ? actif.nom.trim() : '';
         return nom.slice(0, 200);
     }
+
+    /**
+     * #840 — le code de la nature du contexte actif : 'cours', 'service' ou 'centre-aide' ; '' sans cours actif
+     * (ou sans modes.js : banc qui ne le charge pas). Les tests sont ceux de modes.js, appelés tels quels.
+     * @returns {string}
+     */
+    function natureContexteActif() {
+        if (typeof window.coursDuContexteActif !== 'function' || typeof window.typeServiceDe !== 'function') return '';
+        var cours = window.coursDuContexteActif();
+        if (!cours) return '';
+        var typeService = window.typeServiceDe(cours);
+        if (typeService === null) return 'cours';
+        return typeService === 'centre-aide' ? 'centre-aide' : 'service';
+    }
+    partageFormat.natureContexteActif = natureContexteActif;
+
+    /** #840 — le code que le manifeste portera pour ces options de `construirePackage`, ou '' (rien à porter). */
+    function natureAPorter(options) {
+        var nature = options.natureContexte !== undefined ? options.natureContexte
+            : (options.lecteurs ? '' : natureContexteActif());
+        var connue = typeof nature === 'string' && window.partageSchemas.NATURES_CONTEXTE.indexOf(nature) !== -1;
+        return connue ? nature : '';
+    }
+
+    /**
+     * #840 — le MOT d'une nature de contexte portée par un manifeste (« Enseignement », « Orthopédagogie »,
+     * « Centre d'aide »), lu au point unique js/mots-nature.js. '' pour un code absent ou inconnu : l'écran
+     * ne dit alors rien.
+     * @param {string} code - `manifest.natureContexte`
+     * @returns {string}
+     */
+    partageFormat.motNatureContexte = function (code) {
+        if (typeof code !== 'string' || window.partageSchemas.NATURES_CONTEXTE.indexOf(code) === -1) return '';
+        if (typeof window.motNature !== 'function') return '';
+        if (code === 'centre-aide') return window.motNature({ nature: 'service', typeService: 'centre-aide' });
+        return window.motNature(code);
+    };
+
+    /** #840 — la ligne affichée à la réception et dans « Partagés » : « Provenance : Orthopédagogie », ou ''. */
+    partageFormat.TEXTE_PROVENANCE = 'Provenance : ';
+    partageFormat.ligneProvenance = function (code) {
+        var mot = partageFormat.motNatureContexte(code);
+        return mot ? partageFormat.TEXTE_PROVENANCE + mot : '';
+    };
 
     /**
      * Variante signée : construit le package puis le signe avec l'identité
