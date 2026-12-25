@@ -7042,6 +7042,11 @@ body.chaines-etapes-masquees .barre-convergence {
     .bc-etape { height: 44px; border-radius: 22px; }
 }
 /* L'iPad debout (820 px) : texte et marges resserrés, pour que les sept étapes de la carte tiennent. */
+/* 1.302 (#283, validé le 25 déc. 2026) : la chaîne du Calendrier › Trimestre (huit étapes) était coupée
+   aux deux bouts à 820 px, sans moyen d'atteindre le bout gauche. Elle passe sur deux lignes. */
+@media (max-width: 1024px) {
+    #barreConvergence { flex-wrap: wrap; row-gap: 4px; overflow-x: visible; }
+}
 @media (max-width: 1024px) {
     .barre-convergence { gap: 0; padding: 3px 4px; }
     .bc-etape { gap: 4px; padding: 0 6px; }
@@ -11227,6 +11232,13 @@ pre.apercu-skill-ia-texte {
 /* Les actions de la fiche (#503) restent en tête de la fiche, à droite. Sans fiche ouverte ni action
    de liste, la rangée vide disparaît au lieu de laisser un intervalle sous le menu. */
 .rangee-fiche-actions:not(:has(> :not(.u-hide))) { display: none; }
+/* 1.302 (S2, validé par Grégoire le 25 déc. 2026) : « Supprimer » se tient seul à l'autre bout de la
+   rangée, loin de « Dupliquer » et de « Fermer », pour qu'un doigt ne le touche pas par mégarde. Même
+   mot, même couleur. Les groupes intérieurs s'effacent (display: contents) pour que le bouton rejoigne
+   la rangée ; l'ordre du clavier reste celui du document. */
+.rangee-fiche-actions > [id^="actionsFiche"] { flex: 1 1 auto; justify-content: flex-end; }
+.rangee-fiche-actions > [id^="actionsFiche"] div { display: contents; }
+.rangee-fiche-actions > [id^="actionsFiche"] .btn-supprimer { order: -1; margin-right: auto; }
 /* #1148 — Là où choisir fait autre chose qu'ouvrir une fiche (activer un trimestre, filtrer les élèves), le
    libellé du menu reste visible ; ailleurs, il passe au lecteur d'écran (`u-lecteur-ecran`). */
 .rangee-selection-libelle {

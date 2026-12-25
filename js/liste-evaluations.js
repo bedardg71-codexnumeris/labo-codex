@@ -3049,7 +3049,7 @@ function afficherVueCorbeille() {
     let html = `<tr><td colspan="6" style="padding: 10px 12px; background: var(--surface-element);">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <span style="font-size: var(--taille-controle); color: var(--texte-secondaire);">Les fichiers sont supprimés automatiquement après 30 jours.</span>
-            <button class="btn btn-danger btn-sm" data-action="viderTouteCorbeille">Vider la corbeille</button>
+            <button class="btn btn-danger" data-action="viderTouteCorbeille">Vider la corbeille</button>
         </div>
     </td></tr>`;
 
@@ -3078,8 +3078,8 @@ function afficherVueCorbeille() {
             <td class="td-center">${dateAffichee}</td>
             <td class="td-center">${joursRestants} jour(s)</td>
             <td class="td-center">
-                <button class="btn btn-secondaire btn-sm" data-action="restaurerFichierCorbeille" data-param="${fichier.id}">Restaurer</button>
-                <button class="btn btn-danger btn-sm" data-action="supprimerFichierDefinitivement" data-param="${fichier.id}">Supprimer</button>
+                <button class="btn btn-secondaire" data-action="restaurerFichierCorbeille" data-param="${fichier.id}">Restaurer</button>
+                <button class="btn btn-danger" data-action="supprimerFichierDefinitivement" data-param="${fichier.id}">Supprimer</button>
             </td>
         </tr>`;
     }

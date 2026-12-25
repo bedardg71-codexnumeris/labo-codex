@@ -144,8 +144,8 @@ function chargerSeancesV2() {
                 <span style="flex: 1;">${echapperHtml(heureDebut)} (${periodes} pér.)</span>
                 <span class="text-muted" style="width: 80px;">${echapperHtml(local)}</span>
                 <div style="display: flex; gap: 5px;">
-                    <button class="btn btn-modifier btn-sm" data-action="modifierSeanceV2" data-param="${index}" title="Modifier">Modifier</button>
-                    <button class="btn btn-annuler btn-sm" data-action="supprimerSeanceV2" data-param="${index}" title="Supprimer">Suppr.</button>
+                    <button class="btn btn-modifier" data-action="modifierSeanceV2" data-param="${index}" title="Modifier">Modifier</button>
+                    <button class="btn btn-annuler" data-action="supprimerSeanceV2" data-param="${index}" title="Supprimer">Suppr.</button>
                 </div>
             </div>
         `;

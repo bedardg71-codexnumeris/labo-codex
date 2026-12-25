@@ -32,8 +32,9 @@ const fige = JSON.parse(readFileSync(path.join(racine, 'tests', 'fixtures', 'cli
 //   90 muettes du jour en trois tas. Huit reçoivent leur règle (le nom disait le style voulu : #870
 //   et cinq utilitaires) ; six étiquettes que rien ne lisait quittent le script ; six sont des
 //   crochets lus par un banc Chromium, et le tri les reconnaît maintenant (un script les lit, mais
-//   hors de js/). Restent 70, chacune avec son tas proposé au rapport.
-const MUETTES_MAX = 70;
+//   hors de js/). `btn-sm` (26 emplois, sans effet depuis les hauteurs de la 1.298) est retirée sur
+//   validation de Grégoire. Restent 69, chacune avec son tas proposé au rapport.
+const MUETTES_MAX = 69;
 const sourcesJs = (() => {
     const lister = (d) => readdirSync(path.join(racine, d), { withFileTypes: true }).flatMap((e) =>
         e.isDirectory() ? (e.name === '_archives' ? [] : lister(path.join(d, e.name))) : (e.name.endsWith('.js') ? [path.join(d, e.name)] : []));

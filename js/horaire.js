@@ -1350,9 +1350,9 @@ function genererCarteSeance(seance, index) {
         <strong class="item-carte-titre">Séance ${nomSeance}${groupeEchappe ? ` - Groupe ${groupeEchappe}` : ''}</strong>
         <div class="item-carte-actions">
             <button data-action="modifierSeanceEnPlace" data-param="${index}"
-                    class="btn btn-modifier btn-sm">Modifier</button>
+                    class="btn btn-modifier">Modifier</button>
             <button data-action="supprimerSeance" data-param="${index}"
-                    class="btn btn-supprimer btn-sm">Supprimer</button>
+                    class="btn btn-supprimer">Supprimer</button>
         </div>
     </div>
     <div style="padding: 15px 20px; color: var(--texte-principal); font-size: var(--taille-base);">
@@ -1380,8 +1380,8 @@ function genererCarteSeanceEdition(seance, index) {
     <div class="item-carte-header">
         <strong class="item-carte-titre">Séance ${nomSeance}${groupeEchappe ? ` - Groupe ${groupeEchappe}` : ''}</strong>
         <div class="item-carte-actions">
-            <button class="btn btn-annuler btn-sm" data-action="annulerEditionSeanceEnPlace">Annuler</button>
-            <button class="btn btn-confirmer btn-sm" data-action="sauvegarderEditionSeanceEnPlace" data-param="${index}">Enregistrer</button>
+            <button class="btn btn-annuler" data-action="annulerEditionSeanceEnPlace">Annuler</button>
+            <button class="btn btn-confirmer" data-action="sauvegarderEditionSeanceEnPlace" data-param="${index}">Enregistrer</button>
         </div>
     </div>
     <div class="grille-4col-form">

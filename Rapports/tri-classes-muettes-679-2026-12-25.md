@@ -13,9 +13,11 @@ Mesure refaite sur la base de la 1.298 (`0befb87`) : **90** muettes, pas 103 (le
 
 Des six classes de #870 : `u-flex-between-mb15` et `-mb20` avaient déjà leur règle (12 oct.) ; `note-presence-editable` est un crochet (lu par `profil-etudiant-confidentiel.js`) ; les trois autres reçoivent leur règle ici. `.texte-muted` a sa règle dans le `<style>` d'`index.html`.
 
-Plafond de la sentinelle : `MUETTES_MAX` 103 → **70**.
+Plafond de la sentinelle : `MUETTES_MAX` 103 → **69**.
 
-## Reste : 70 classes, tas proposé
+Validé par Grégoire le 25 déc. 2026 (13 h 32) : `btn-sm` est retirée des 26 emplois (sans effet depuis les hauteurs de la 1.298) ; `td-center` et `alerte-info` restent comme elles sont.
+
+## Reste : 69 classes, tas proposé
 
 Rien de ce qui suit n'a été touché : chaque geste change un écran ou demande la confirmation de S3.
 
@@ -48,7 +50,6 @@ Rien de ce qui suit n'a été touché : chaque geste change un écran ou demande
 
 | Classe | Fichiers | Motif |
 |---|---|---|
-| `btn-sm` | horaire.js, liste-evaluations.js, travaux-ui.js, trimestre-v2-horaires.js, trimestre-v2-init.js | 26 emplois ; « petit bouton » n'a plus de sens depuis les hauteurs de la 1.298 (44 ou 32 px selon la zone) |
 | `pipeline-etapes-groupe` | travaux-ui.js | double l'identifiant du même nom, seul lu |
 | `primo-popup-titre` | accompagnement.js | le script lit l'identifiant, pas la classe |
 | `travaux-options-fleche` | travaux-outils.js | double l'identifiant du même nom, seul lu |
@@ -106,4 +107,4 @@ Elles nomment un bloc pour le lecteur du code (colonnes de « Rythme de travail 
 | `travaux-drop-zone-contenu` | travaux-ui.js |
 | `travaux-tableau-select-prod` | travaux-ui.js |
 
-Compte : 20 + 4 + 46 = 70.
+Compte : 20 + 3 + 46 = 69.
