@@ -49,18 +49,19 @@
     const MOTS = Object.freeze({
         titre: 'Des notes ont changé',
         // Validés par Grégoire (25 déc. 2026, 13 h 34) : le pluriel, les en-têtes, « sous le seuil de réussite », la
-        // phrase du bas, « Garder l'ancienne note », « Plus tard », « J'ai vu ».
+        // phrase du bas, « Garder l'ancienne note », « Plus tard », « J'ai vu ». Les autres mots : validés le même jour,
+        // 14 h 21 (rapport du lot, M1 à M7), avec le seuil à 60 et le trimestre remplacé jamais comparé (S1, S2).
         intro: (phrases, n) => 'Cette version corrige un calcul : ' + phrases + '. ' + (n === 1
-            ? 'La note du cours a changé pour 1 étudiant·e.'   // MOT PROPOSÉ (singulier)
+            ? 'La note du cours a changé pour 1 étudiant·e.'   // singulier, validé le 25 déc. 2026, 14 h 21
             : 'La note du cours a changé pour ' + n + ' étudiant·es.'),
         colonnes: ['Étudiant·e', 'Avant', 'Maintenant'],
         sousLeSeuil: 'sous le seuil de réussite',
-        auDessusDuSeuil: 'au-dessus du seuil de réussite',   // MOT PROPOSÉ (la note passe au-dessus)
-        sansNote: '—',                                        // MOT PROPOSÉ (note absente d'un côté), lu « aucune note »
-        sansNoteLu: 'aucune note',                            // MOT PROPOSÉ (pour les lecteurs d'écran)
+        auDessusDuSeuil: 'au-dessus du seuil de réussite',   // la note passe au-dessus, validé le 25 déc. 2026, 14 h 21
+        sansNote: '—',                                        // note absente d'un côté, validé le 25 déc. 2026, 14 h 21, lu « aucune note »
+        sansNoteLu: 'aucune note',                            // pour les lecteurs d'écran, validé le 25 déc. 2026, 14 h 21
         garder: 'Garder l\'ancienne note',
-        garderPour: (nom) => 'Garder l\'ancienne note de ' + nom,   // MOT PROPOSÉ (nom du bouton pour les lecteurs d'écran)
-        gardee: 'Ancienne note gardée',                      // MOT PROPOSÉ (état après le geste)
+        garderPour: (nom) => 'Garder l\'ancienne note de ' + nom,   // nom du bouton pour les lecteurs d'écran, validé le 25 déc. 2026, 14 h 21
+        gardee: 'Ancienne note gardée',                      // état après le geste, validé le 25 déc. 2026, 14 h 21
         refus: 'L\'ancienne note n\'a pas pu être gardée. Réessaie, ou fixe-la dans le profil de l\'étudiant·e.',   // MOT PROPOSÉ
         reserve: 'Une différence peut aussi venir d\'une saisie récente que l\'ancienne note ne comptait pas encore.',
         plusTard: 'Plus tard',

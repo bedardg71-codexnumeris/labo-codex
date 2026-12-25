@@ -28,7 +28,9 @@ Base : `lot/1.302-d-classes-sans-regle` (7414cb9). PR en brouillon ; ni fusion, 
 7. **La 1.294 (#738)** est sortie avant : ses écarts ne seront pas listés. **La note d'une production** n'est pas couverte.
 8. **Safari et l'iPad** : non essayés (une vérification tournait sur le Mac).
 
-## Suppositions (décidées seul, à corriger au besoin)
+## Suppositions
+
+**Grégoire, 25 déc. 2026 : S1 validée (14 h 20, « Non, jamais »), S2 validée (14 h 21, « Oui, 60 »). S3 à S8 : gardées telles quelles, dit à Grégoire, sans objection.**
 
 - S1. **Un trimestre qu'un plus récent a remplacé n'est jamais comparé** (en plus d'un trimestre archivé) : c'est ce qui tient A2025 et H2026 hors de la liste même s'ils sont rouverts sans être clos. L'ordre vient de l'identifiant (h, e, a + année).
 - S2. **Le seuil de réussite** est la note de passage de l'application (`NOTE_DE_PASSAGE`, 60), pas un seuil de l'échelle.
@@ -39,7 +41,9 @@ Base : `lot/1.302-d-classes-sans-regle` (7414cb9). PR en brouillon ; ni fusion, 
 - S7. Si la liste ne peut pas s'écrire, l'ancienne note reste dans `indicesCP` (l'indice de ces élèves n'est pas mis à jour à ce calcul) et sera comparée au suivant.
 - S8. Une marque inconnue (codex d'une version plus récente) ne conclut rien : pas de ligne.
 
-## Mots proposés (à valider)
+## Mots
+
+**M1 à M7 validés par Grégoire le 25 déc. 2026, 14 h 21 (« Validé »).**
 
 | N° | Où | Mot |
 |---|---|---|
