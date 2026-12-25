@@ -755,7 +755,7 @@ function genererSectionMobilisationEngagement(da) {
                                         ${echapperHtml(r.niveau || '—')}
                                     </span>
                                     <span class="u-texte-petit u-texte-gris" style="font-weight: 500;">
-                                        ${(typeof noteDiffereeActive === 'function' && noteDiffereeActive()) ? badgeNoteDifferee() : `(${typeof r.note === 'number' ? formaterNombre(r.note, 1) : '—'}) · ${poidsTxt}`}
+                                        ${(typeof noteDiffereeActive === 'function' && noteDiffereeActive()) ? badgeNoteDifferee({ repereSeul: true }) : `(${typeof r.note === 'number' ? formaterNombre(r.note, 1) : '—'}) · ${poidsTxt}`}
                                     </span>
                                 </div>
                             `;
@@ -809,7 +809,7 @@ function genererSectionMobilisationEngagement(da) {
                                         ${art.niveau || '—'}
                                     </span>
                                     <span class="u-texte-petit u-texte-gris" style="font-weight: 500;">
-                                        ${(typeof noteDiffereeActive === 'function' && noteDiffereeActive()) ? badgeNoteDifferee() : `(${art.note})`}
+                                        ${(typeof noteDiffereeActive === 'function' && noteDiffereeActive()) ? badgeNoteDifferee({ repereSeul: true }) : `(${art.note})`}
                                     </span>
                                 </div>
                             `;
