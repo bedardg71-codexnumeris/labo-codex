@@ -75,10 +75,6 @@ const TOLEREES = {
     "--surface-sureleve": 2,
     "--surface-survol": 2,
     "--surface-tertiaire": 1,
-    "--turquoise-500": 2,
-    "--vert-fonce": 2,
-    "--vert-positif": 6,
-    "--vert-valide": 1,
     "--violet-jeton": 1
     // "--violet-pale" : son seul usage était la Banque d'évaluations, retirée par #489 (15 oct. 2026).
 };
@@ -122,10 +118,7 @@ const SANS_REPLI_TOLERES = {
     "--blanc": 1,
     "--fond-surface": 1,
     "--primaire": 2,
-    "--surface-alt": 1,
-    "--vert-fonce": 1,
-    "--vert-positif": 6,
-    "--vert-valide": 1
+    "--surface-alt": 1
 };
 
 describe('#811 · cliquet — une variable fantôme SANS REPLI ne s\'ajoute plus', () => {

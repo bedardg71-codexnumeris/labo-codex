@@ -1314,7 +1314,7 @@ async function afficherToutesLesGrillesCriteres() {
             couleur = 'var(--niveau-attention-critique)';
             texteStatut = 'Dépasse 100\u00a0%';
         } else {
-            couleur = 'var(--vert-valide)';
+            couleur = 'var(--texte-vert)';
             texteStatut = 'Complet';
         }
 

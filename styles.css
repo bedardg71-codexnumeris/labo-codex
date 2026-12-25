@@ -16026,7 +16026,7 @@ tr.ligne-import-ecartee td {
 }
 
 #calendrier-trimestre .score-completude.complet .score-valeur {
-    color: var(--vert-fonce);
+    color: var(--texte-vert);
 }
 
 #calendrier-trimestre .score-completude.incomplet .score-valeur {
@@ -28627,7 +28627,7 @@ body.mode-clair {
 
 /* Importé — turquoise (neutre) */
 .travaux-badge-pill.importe {
-    background: var(--turquoise-500, #2da89e);
+    background: var(--vert-leger);
     color: var(--texte-sur-vif);
 }
 
@@ -28701,7 +28701,7 @@ body.mode-clair {
 
 /* Remis — vert foncé */
 .travaux-badge-pill.remis {
-    background: var(--vert-fonce, #1b7a34);
+    background: var(--btn-confirmer);
     color: #fff;
 }
 
@@ -29011,7 +29011,7 @@ body.mode-clair {
 }
 .travaux-compteur-pill.evalue { background: var(--vert-succes, #28a745); color: var(--texte-sur-vif); }
 .travaux-compteur-pill.annote { background: var(--bleu-clair, var(--accent-primaire)); color: var(--texte-sur-accent); }
-.travaux-compteur-pill.importe { background: var(--turquoise-500, #2da89e); color: var(--texte-sur-vif); }
+.travaux-compteur-pill.importe { background: var(--vert-leger); color: var(--texte-sur-vif); }
 .travaux-compteur-pill.incomplet { background: var(--pastille-attention-fond); color: var(--pastille-attention-texte); }   /* statut incomplet (25 oct. 2026) */
 .travaux-compteur-pill.non-enregistree { background: var(--pastille-attention-fond); color: var(--pastille-attention-texte); }   /* non verrouillée, vue Archivage (16 nov. 2026) */
 
