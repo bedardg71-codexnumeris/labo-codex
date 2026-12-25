@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit de la duplication CSS entre le <style> inline d'index.html et styles.css.
 
-Sortie : Rapports/audit-duplication-css-2026-06-16.md (rapport classifié).
+Sortie : Rapports/audit-duplication-css-2026-12-25.md (rapport classifié).
 
 Parser naïf adapté à un CSS plat sans nesting (vanilla), supportant @media et
 @supports comme conteneurs (le sélecteur garde son préfixe @media-context).
@@ -31,11 +31,18 @@ from typing import Iterable
 RACINE = Path(__file__).resolve().parents[2]
 INDEX = RACINE / "index.html"
 STYLES = RACINE / "styles.css"
-SORTIE = RACINE / "Rapports" / "audit-duplication-css-2026-06-16.md"
+SORTIE = RACINE / "Rapports" / "audit-duplication-css-2026-12-25.md"
 
-# Bornes du <style> inline d'index.html
-INLINE_DEBUT_LIGNE = 16
-INLINE_FIN_LIGNE = 3825
+# Bornes du <style> inline d'index.html : LUES dans le fichier (1.302, 25 déc. 2026). Codées en dur,
+# elles ont dérivé à chaque lot (3806 en mai, 3825 en juin, 3746 en décembre).
+def _bornes_inline() -> tuple[int, int]:
+    lignes = INDEX.read_text(encoding="utf-8").split("\n")
+    debut = next(i for i, l in enumerate(lignes, 1) if l.strip() == "<style>")
+    fin = next(i for i, l in enumerate(lignes, 1) if i > debut and l.strip() == "</style>")
+    return debut, fin
+
+
+INLINE_DEBUT_LIGNE, INLINE_FIN_LIGNE = _bornes_inline()
 
 
 @dataclass

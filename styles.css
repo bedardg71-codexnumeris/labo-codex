@@ -2302,14 +2302,6 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
    =============================== */
 
 .carte {
-    background: var(--surface-carte, var(--surface-carte));
-    border: 1px solid var(--bordure-claire);
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
-    border-left: 3px solid var(--accent-primaire, var(--accent-primaire));
-    border-radius: var(--radius-grand);
-    padding: var(--espacement-moyen);
-    margin-bottom: var(--espacement-moyen);
-    box-shadow: var(--shadow-normal);
     transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
@@ -3097,12 +3089,6 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 .note-base { background: var(--niveau-attention-eleve); color: white; }
 .note-observation { background: var(--niveau-attention-critique); color: white; }
 
-.badge-statut {
-    padding: 4px 8px;
-    border-radius: var(--radius-moyen);
-    font-size: var(--taille-controle);
-}
-
 .etudiant-details {
     border-top: 1px solid var(--bleu-pale);
     animation: slideDown 0.3s ease;
@@ -3184,8 +3170,6 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
    =============================== */
 
 .tableau {
-    width: 100%;
-    border-collapse: collapse;
     margin: var(--espacement-moyen) 0;
     background: var(--bleu-tres-pale);
 }
@@ -3196,13 +3180,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 .tableau th {
-    padding: 12px;
-    text-align: left;
-    font-weight: 600;
     font-size: var(--taille-controle);
-    color: white;
-    border: 1px solid var(--bordure-moyenne);
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
 }
 
 /* Largeurs spécifiques pour le tableau des évaluations */
@@ -3404,22 +3382,13 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     background: color-mix(in srgb, var(--accent-primaire) 4%, transparent);
 }
 
-.tableau td {
-    padding: 10px 12px;
-    border: 1px solid var(--bordure-moyenne);
-    border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
-}
-
 .tableau tbody tr:hover {
     background: var(--table-hover);
 }
 
 /* Tableau avec fond blanc (utilisé pour liste étudiants, etc.) */
 .tableau-blanc {
-    width: 100%;
-    border-collapse: collapse;
     margin: var(--espacement-moyen) 0;
-    background: var(--surface-carte, var(--surface-carte));
 }
 
 .tableau-blanc thead {
@@ -5003,15 +4972,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
    FORMULAIRES
    =============================== */
 
-.groupe-form {
-    margin-bottom: var(--espacement-moyen);
-}
-
 .groupe-form label {
-    display: block;
-    margin-bottom: 5px;
-    color: var(--accent-primaire);
-    font-weight: 500;
     font-size: var(--taille-controle);
 }
 
@@ -5077,10 +5038,7 @@ textarea {
    white-space: normal force le wrap pour éviter la troncation quand le
    tableau est plus large que le viewport (cas iPhone < 500px). */
 .empty-state-center-30 {
-    text-align: center;
-    padding: 30px;
     white-space: normal;
-    color: var(--texte-secondaire, var(--texte-secondaire));
     font-style: italic;
 }
 
@@ -6363,12 +6321,6 @@ body:not(.mode-clair) .badge-source--partage {
 }
 .btn-jeton-retirer:hover {
     opacity: 0.7;
-}
-
-.btn-groupe {
-    display: flex;
-    gap: 10px;
-    margin-top: var(--espacement-moyen);
 }
 
 /* ===============================
@@ -7926,11 +7878,6 @@ body.chaines-etapes-masquees .barre-convergence {
    =============================== */
 
 .badge-statut {
-    padding: 4px 10px;
-    border-radius: var(--radius-grand);
-    font-size: var(--taille-controle);
-    font-weight: 500;
-    display: inline-block;
     border: 1px solid;
 }
 
@@ -7942,8 +7889,6 @@ body.chaines-etapes-masquees .barre-convergence {
 
 .badge-statut.non-evalue {
     background: var(--badge-non-evalue-fond);
-    color: var(--badge-non-evalue-texte);
-    border-color: var(--badge-non-evalue-bordure);
 }
 
 /* ===============================
@@ -7951,8 +7896,6 @@ body.chaines-etapes-masquees .barre-convergence {
    =============================== */
 
 .text-muted {
-    color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: var(--taille-controle);
     margin-bottom: var(--espacement-moyen);
 }
 
@@ -7967,10 +7910,6 @@ body.chaines-etapes-masquees .barre-convergence {
 
 .mt-2 {
     margin-top: 20px;
-}
-
-.mt-3 {
-    margin-top: 30px;
 }
 
 .mb-1 {
@@ -13373,22 +13312,9 @@ summary.rl-tuile-entete::after {
 
 /* === BADGES TÉTRIS : Jetons === */
 .badge-jeton {
-    padding: var(--padding-compact);
-    border-radius: var(--radius-petit);
-    font-size: var(--taille-petit);
-    font-weight: 600;
     line-height: 1.2;
     color: white;
-    margin-left: 8px;
     transition: all 0.2s ease;
-}
-
-.badge-jeton-reprise {
-    background-color: var(--den-violet);
-}
-
-.badge-jeton-delai {
-    background-color: var(--som-orange);
 }
 
 /* ===============================
@@ -13463,13 +13389,6 @@ summary.rl-tuile-entete::after {
 }
 
 /* Titres de sous-sections */
-.sous-titre-section {
-    color: var(--texte-secondaire, var(--texte-secondaire));
-    margin-bottom: 15px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--bleu-leger);
-}
-
 /* Textes descriptifs */
 .texte-desc {
     margin-bottom: 15px;
@@ -33316,4 +33235,143 @@ button:where([class*="lien"]) {
 body.vue-simple {
     --hauteur-controle: 46px;
     --hauteur-controle-dense: 46px;
+}
+
+
+/* =====================================================================================
+   RÈGLES VENUES DU <style> D'index.html (1.302, lot B, #297)
+   Ces sélecteurs existaient aux deux endroits avec des valeurs différentes. Le <style> se
+   charge après cette feuille : c'est SA version qui s'affichait. Elle est ici, et le <style>
+   ne la redit plus. Elle reste EN FIN de feuille pour garder le même rang dans la cascade
+   (après toutes les autres règles de ce fichier, avant les feuilles de css/).
+   Les propriétés que ces règles redisaient ont été retirées de l'ancienne règle, plus haut.
+   ===================================================================================== */
+
+.badge-jeton {
+    display: inline-block;
+    padding: 2px 4px;
+    border-radius: var(--radius-moyen);
+    font-size: var(--taille-petit);
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.badge-jeton-delai {
+    background-color: rgba(200, 160, 96, 0.12);
+    color: #e65100;
+    border: 1px solid #ff9800;
+}
+
+.badge-jeton-reprise {
+    background-color: #f3e5f5;
+    color: #6a1b9a;
+    border: 1px solid #9c27b0;
+}
+
+.badge-statut {
+    display: inline-block;
+    padding: 2px 4px;
+    border-radius: var(--radius-moyen);
+    font-size: var(--taille-petit);
+    font-weight: 600;
+}
+
+.badge-statut.non-evalue {
+    background-color: var(--surface-carte, #1a3a48);
+    color: #757575;
+    border: 1px solid #bdbdbd;
+}
+
+.btn-groupe {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.carte-metrique-verte {
+    background: var(--alerte-fond-succes);
+    padding: 15px;
+    border-radius: var(--radius-grand);
+    border: 2px solid var(--btn-confirmer);
+}
+
+.carte-metrique-violette {
+    background: var(--alerte-fond-information);
+    padding: 15px;
+    border-radius: var(--radius-grand);
+    border: 2px solid var(--btn-modifier);
+}
+
+.empty-state-center-30 {
+    text-align: center;
+    padding: 30px;
+    color: var(--gris-clair);
+}
+
+.groupe-form {
+    margin-bottom: 15px;
+}
+
+.groupe-form label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: var(--accent-primaire);
+}
+
+.mt-3 {
+    margin-top: 3px;
+}
+
+.section-accordeon {
+    display: none;
+    margin-top: 20px;
+}
+
+.sous-titre-section {
+    color: var(--texte-secondaire, #8aa4b0);
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--bleu-leger);
+}
+
+.tableau {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.tableau td {
+    padding: 10px;
+    border: 1px solid var(--bordure-claire);
+}
+
+.tableau th {
+    background: var(--bleu-moyen);
+    padding: 10px;
+    text-align: left;
+    border: 1px solid var(--bordure-claire);
+    font-weight: 600;
+    color: white;
+}
+
+.tableau-blanc {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface-carte, #1a3040);
+}
+
+.text-muted {
+    font-size: var(--taille-controle);
+    color: var(--gris-moyen);
+}
+
+.carte {
+    background: var(--surface-carte, #1a3040);
+    border: 1px solid rgba(106, 172, 184, 0.15);
+    border-radius: var(--radius-grand);
+    padding: var(--espacement-moyen);
+    margin-bottom: var(--espacement-moyen);
+    box-shadow: var(--shadow-normal);
 }
