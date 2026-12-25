@@ -59,6 +59,9 @@ const EMPLOIS_CONNUS = {
     // 1.293, lot C (23 déc. 2026) : la liste blanche du codex data anonymisé nomme le champ de l'échelle qui part
     // (`FICHE_ECHELLE`) : le CODE du niveau, transporté tel quel.
     'js/codex-data-anonyme.js': 1,
+    // #291 (1.296, lot A) : le libellé de la ligne comparée (« Seuil de maîtrise ») dans la fenêtre « Comparer » :
+    // le champ de l'échelle, donc le CODE de niveau.
+    'js/comparer-exemplaires.js': 1,
     // Le transport à l'import : `SCHEMAS_IMPORT.echelle.seuilMaitrise`.
     'js/import-export.js': 1,
     // #579 (8 déc. 2026) : une évaluation `pratique-<id>` reçoit les repères (CODES de niveau) de l'échelle que la

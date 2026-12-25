@@ -1187,6 +1187,7 @@ async function afficherBibliothequeEchelles() {
         ],
         champsFichier: [{ id: 'fichier-import-echelles-modal', accept: '.json', onChange: 'importerEchelles' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {
+            famille: 'echelles',
             itemsSelection: data.echellesDansBibliotheque,
             mots: { selection: 'Dans ce trimestre', bibliotheque: 'Dans ta bibliothèque', retirer: 'Retirer de ce trimestre (données conservées)' },
             actions: {

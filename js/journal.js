@@ -32,6 +32,7 @@ var ACTIONS = {
     EXPORT: 'export',
     VERROUILLAGE: 'verrouillage',
     DEVERROUILLAGE: 'deverrouillage',
+    GRILLE_REUNIE: 'grille_reunie',   // #291 (1.296 lot A) : l'évaluation est passée sur une grille identique (comparer-exemplaires.js)
     NOTE_RECALCULEE: 'note_recalculee'   // #1080 (3.114) : la note d'une évaluation verrouillée, recalculée sur accord (notes-echelle-corrigee.js)
 };
 
@@ -47,6 +48,7 @@ var LABELS_ACTIONS = {
     'export': 'Export',
     'verrouillage': 'Verrouillage',
     'deverrouillage': 'Déverrouillage',
+    'grille_reunie': 'Passée sur une grille identique',
     'note_recalculee': 'Note recalculée'
 };
 
@@ -62,6 +64,7 @@ var COULEURS_ACTIONS = {
     'export': 'var(--info)',
     'verrouillage': 'var(--texte-secondaire)',
     'deverrouillage': 'var(--texte-secondaire)',
+    'grille_reunie': 'var(--bleu-clair)',
     'note_recalculee': 'var(--alerte-bordure-attention)'
 };
 

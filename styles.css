@@ -32076,6 +32076,105 @@ body.mode-clair {
     margin: 20px 0 6px 0;
 }
 
+/* #291 (1.296 lot A) — la fenêtre « Comparer » de deux exemplaires du même nom (bibliotheque-ui.js, comparerDoublons).
+   Le tableau défile dans la fenêtre, jamais la page. Une différence se lit par un mot (« Différent ») et un trait à
+   gauche, pas par la seule couleur. Le menu et les boutons ont 44 px au doigt. */
+/* Ouverte DEPUIS une bibliothèque (z-index 10000) : au-dessus d'elle, sous une confirmation (10005). */
+#overlay-comparer-doublons {
+    z-index: 10002;
+}
+
+.modal-contenu.comparer-modal {
+    max-width: 980px;
+    width: calc(100% - 32px);
+    margin: 40px auto;
+    max-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.comparer-modal .modal-section {
+    overflow-y: auto;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.comparer-choix {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 0 0 12px 0;
+}
+
+.comparer-menu {
+    min-height: 44px;
+    max-width: 100%;
+}
+
+.comparer-verdict {
+    margin: 0 0 12px 0;
+    padding: 10px 12px;
+    border-left: 4px solid var(--bleu-clair);
+    border-radius: var(--radius-moyen);
+    font-weight: 600;
+}
+
+.comparer-verdict--differentes {
+    border-left-color: var(--alerte-bordure-attention);
+    background: var(--alerte-fond-attention);
+    color: var(--alerte-texte-attention);
+}
+
+.comparer-defile {
+    overflow-x: auto;
+    margin: 0 0 12px 0;
+}
+
+.comparer-tableau {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.comparer-tableau th[scope="row"] {
+    width: 24%;
+    text-align: left;
+    font-weight: 600;
+}
+
+.comparer-tableau td {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    vertical-align: top;
+}
+
+.comparer-tableau .comparer-marque,
+.comparer-tableau thead th:last-child {
+    width: 96px;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.comparer-ligne--differente th[scope="row"] {
+    border-left: 4px solid var(--alerte-bordure-attention);
+}
+
+.comparer-vide {
+    color: var(--gris-moyen);
+    font-style: italic;
+}
+
+.comparer-pareil > summary {
+    padding: 12px 0;
+    cursor: pointer;
+    color: var(--gris-moyen);
+}
+
+.comparer-modal .modal-actions .btn {
+    min-height: 44px;
+}
+
 /* 28 nov. 2026 — la fenêtre de saisie (`uiDialogues.demanderSaisie`) : le refus sous le champ, et les notes
    qui disent ce que le geste emporte (Renommer une pratique depuis la bibliothèque). */
 .ui-dialogue-refus {
