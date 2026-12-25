@@ -732,7 +732,7 @@ function rendreBlocsConsignes() {
             const a = bloc.ancre;
             return `
         <div class="champ-perso champ-perso-ancre" data-champ-id="${echapperHtml(a.cle)}" data-ancre="${echapperHtml(a.cle)}"
-             style="border: 1px solid var(--bordure-moyenne, #ccc); border-radius: var(--rayon-moyen, 6px); padding: 12px;">
+             style="border: 1px solid var(--bordure-moyenne, #ccc); border-radius: var(--radius-moyen); padding: 12px;">
             <!-- L'infobulle du bloc : sur la rangée du titre (survol, appui long) et sur la phrase d'en dessous, qu'un doigt
                  ouvre d'un toucher bref : la rangée ne porte que des contrôles (lot « points i », 2 déc. 2026). -->
             <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 4px;" data-tooltip="${echapperHtml(a.tooltip)}">
@@ -748,7 +748,7 @@ function rendreBlocsConsignes() {
 
         return `
         <div class="champ-perso" data-champ-id="${echapperHtml(bloc.ref)}"
-             style="border: 1px solid var(--bordure-moyenne, #ccc); border-radius: var(--rayon-moyen, 6px); padding: 12px;">
+             style="border: 1px solid var(--bordure-moyenne, #ccc); border-radius: var(--radius-moyen); padding: 12px;">
             <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
                 <input type="text" class="controle-form champ-perso-titre" style="flex: 1;"
                     placeholder="Nom du champ — ex : Remise du travail"

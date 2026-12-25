@@ -3046,7 +3046,7 @@ function afficherVueCorbeille() {
     // #606 — colspan 6 : la corbeille a SIX colonnes (Élève, Fichier,
     // Production, Supprimé le, Expire dans, Actions), pas les neuf du tableau
     // des évaluations.
-    let html = `<tr><td colspan="6" style="padding: 10px 12px; background: var(--surface-alt);">
+    let html = `<tr><td colspan="6" style="padding: 10px 12px; background: var(--surface-element);">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <span style="font-size: var(--taille-controle); color: var(--texte-secondaire);">Les fichiers sont supprimés automatiquement après 30 jours.</span>
             <button class="btn btn-danger btn-sm" data-action="viderTouteCorbeille">Vider la corbeille</button>

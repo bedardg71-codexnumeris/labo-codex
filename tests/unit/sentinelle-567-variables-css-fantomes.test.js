@@ -52,27 +52,10 @@ function mesurer() {
 }
 
 // Liste fermée au 29 août 2026 (#595) : variable → usages tolérés.
-const TOLEREES = {
-    "--blanc": 1,
-    "--fond-carte": 1,
-    "--fond-surface": 2,
-    "--fond-surface-clair": 1,
-    "--fond-survol": 1,
-    "--fond-survol-clair": 1,
-    "--rayon-moyen": 2,
-    "--shadow-elevee": 1,
-    "--surface-0": 1,
-    "--surface-1": 2,
-    "--surface-2": 3,
-    "--surface-alt": 1,
-    "--surface-elevee": 2,
-    "--surface-fond": 1,
-    "--surface-secondaire": 4,
-    "--surface-sureleve": 2,
-    "--surface-survol": 2,
-    "--surface-tertiaire": 1
-    // "--violet-pale" : son seul usage était la Banque d'évaluations, retirée par #489 (15 oct. 2026).
-};
+// 1.302 (25 déc. 2026) : la liste est VIDE. Les 59 noms et 181 usages qui restaient ont été remplacés,
+// famille par famille, par des variables de la palette ; aucun n'a été défini après coup sous son nom.
+// Le cliquet est devenu un interdit : toute variable employée doit être définie.
+const TOLEREES = {};
 
 describe('#567 · les quatre variables de l\'audit n\'existent plus nulle part', () => {
     it('--attention, --orange, --orange-pale, --radius : zéro usage', () => {
@@ -108,11 +91,8 @@ describe('#595 · cliquet — aucune variable fantôme nouvelle, aucun usage de 
 // SANS valeur de repli. Ceux-là ne dégradent pas : ils ANNULENT la déclaration. Un fond
 // qui disparaît, une bordure qui n'existe plus, un texte qui hérite de son parent.
 // C'est la moitié dangereuse de #595, et elle ne doit plus grossir d'une seule ligne.
-const SANS_REPLI_TOLERES = {
-    "--blanc": 1,
-    "--fond-surface": 1,
-    "--surface-alt": 1
-};
+// 1.302 (25 déc. 2026) : vide aussi (21 noms, 67 usages remplacés).
+const SANS_REPLI_TOLERES = {};
 
 describe('#811 · cliquet — une variable fantôme SANS REPLI ne s\'ajoute plus', () => {
     it('aucun nom neuf employé sans valeur de repli', () => {

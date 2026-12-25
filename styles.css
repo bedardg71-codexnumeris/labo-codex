@@ -3316,7 +3316,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     padding: 6px 12px;
     margin-bottom: 4px;
     border-left: 3px solid var(--alerte-bordure-attention);
-    background: var(--surface-secondaire, rgba(232, 168, 56, 0.08));
+    background: var(--alerte-fond-attention);
     border-radius: 0 4px 4px 0;
 }
 
@@ -12877,7 +12877,7 @@ summary.rl-tuile-entete::after {
     font-style: italic;
     font-weight: 500;
     color: var(--texte-muted, var(--texte-muted));
-    background: var(--surface-survol, rgba(128, 160, 176, 0.12));
+    background: var(--table-hover);
     border: 1px solid var(--bordure-moyenne);
 }
 
@@ -14880,7 +14880,7 @@ label:has(+ textarea:disabled) {
 .lien-reglages:hover,
 .lien-reglages:focus {
     background: var(--accent-primaire);
-    color: var(--surface-fond, white);
+    color: var(--texte-sur-accent);
     border-color: var(--accent-primaire);
     outline: none;
 }
@@ -20678,7 +20678,7 @@ tr.ligne-import-ecartee td {
     right: 0;
     max-height: 200px;
     overflow-y: auto;
-    background: var(--fond-carte, #1e3a4c);
+    background: var(--surface-carte);
     border: 1px solid var(--bordure-claire, #2a4a5a);
     border-radius: 4px;
     z-index: 1200;
@@ -20958,7 +20958,7 @@ tr.ligne-import-ecartee td {
 .rythme-barre-conteneur {
     width: 80px;
     height: 8px;
-    background: var(--surface-secondaire, rgba(128,128,128,.1));
+    background: var(--surface-input);
     border-radius: 4px;
     overflow: hidden;
     display: inline-block;
@@ -21008,14 +21008,14 @@ tr.ligne-import-ecartee td {
     .rythme-semaine-grille { grid-template-columns: repeat(2, 1fr); }
 }
 .rythme-jour {
-    background: var(--surface-secondaire, rgba(128,128,128,.06));
+    background: var(--surface-input);
     border-radius: var(--radius-moyen);
     padding: .75rem;
     min-height: 120px;
 }
 .rythme-jour-passe { opacity: .4; }
 .rythme-jour-conge { background: var(--alerte-fond-attention); }
-.rythme-jour-weekend { background: var(--surface-tertiaire, rgba(128,128,128,.04)); }
+.rythme-jour-weekend { background: var(--weekend-bg); }
 .rythme-jour-aujourdhui { border: 2px solid var(--bleu-principal, var(--bleu-principal)); }
 .rythme-jour-titre {
     font-weight: 600;
@@ -21122,7 +21122,7 @@ tr.ligne-import-ecartee td {
     justify-content: center;
 }
 .rythme-heatmap-vide {
-    background: var(--surface-secondaire, rgba(128,128,128,.08));
+    background: var(--surface-input);
     color: transparent;
 }
 .rythme-portrait-resume {
@@ -21729,7 +21729,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent);
     border-radius: var(--radius-petit, 4px);
-    background: var(--fond-surface, #1e2a3a);
+    background: var(--surface-element);
     color: var(--texte-principal, #e2e8f0);
     font-size: var(--taille-controle);
     cursor: pointer;
@@ -21739,15 +21739,10 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     flex-shrink: 0;
 }
 .travaux-btn-epaisseur-inc:hover {
-    background: var(--fond-survol, #2a3a4e);
+    background: var(--gris-tres-clair);
 }
 .mode-clair .travaux-btn-epaisseur-inc {
-    background: var(--fond-surface-clair, #fff);
-    color: var(--texte-principal);
     border-color: var(--bordure-claire, #d0d8e0);
-}
-.mode-clair .travaux-btn-epaisseur-inc:hover {
-    background: var(--fond-survol-clair, #f1f5f9);
 }
 
 
@@ -29052,7 +29047,7 @@ body.mode-clair {
 }
 
 .transfert-fichier-ligne:hover {
-    background: var(--surface-survol, rgba(255,255,255,0.03));
+    background: var(--table-hover);
 }
 
 .transfert-fichier-nom {
@@ -29068,7 +29063,7 @@ body.mode-clair {
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
-    background: var(--surface-sureleve, #1e293b);
+    background: var(--surface-element);
     border-bottom: 2px solid var(--bordure-moyenne);
     font-weight: 500;
     cursor: pointer;
@@ -29078,7 +29073,7 @@ body.mode-clair {
 .transfert-avertissement {
     padding: 10px 14px;
     border-radius: 8px;
-    background: var(--surface-sureleve, #1e293b);
+    background: var(--surface-element);
     border-left: 3px solid var(--accent-primaire);
     font-size: var(--taille-controle);
     color: var(--texte-secondaire, #a0b0c0);
@@ -29268,7 +29263,7 @@ body.mode-clair {
     padding: 6px 8px;
     border-radius: var(--radius-petit);
     border: 1px solid var(--bordure-moyenne);
-    background: var(--surface-1, #1a2332);
+    background: var(--surface-carte);
     color: var(--texte-principal);
     font-size: var(--taille-controle);
 }
@@ -29282,7 +29277,7 @@ body.mode-clair {
     max-height: 45vh;
     border: 1px solid var(--bordure-moyenne);
     border-radius: var(--radius-petit);
-    background: var(--surface-1, #1a2332);
+    background: var(--surface-carte);
 }
 .fusion-fichier-item {
     display: flex;
@@ -29297,7 +29292,7 @@ body.mode-clair {
     border-bottom: none;
 }
 .fusion-fichier-item:hover {
-    background: var(--surface-2, #243244);
+    background: var(--surface-element);
 }
 .fusion-fichier-check {
     flex-shrink: 0;
@@ -29310,7 +29305,7 @@ body.mode-clair {
     height: 52px;
     object-fit: contain;
     border-radius: 3px;
-    background: var(--surface-0, #0f1923);
+    background: var(--surface-page);
     flex-shrink: 0;
 }
 .fusion-fichier-thumb-vide {
@@ -29423,7 +29418,7 @@ body.mode-clair {
     border-radius: var(--radius-moyen);
     margin: 4px 0;
     padding: 0;
-    background: var(--surface-elevee, rgba(74, 144, 217, 0.05));
+    background: var(--table-hover);
 }
 
 .pipeline-groupe-entete {
@@ -29522,7 +29517,7 @@ body.mode-clair {
 .annot-badge-fusion-selectionne {
     outline: 2px solid var(--accent-primaire);
     outline-offset: -1px;
-    background: var(--surface-elevee, rgba(74, 144, 217, 0.08));
+    background: var(--table-hover);
 }
 
 .travaux-fusion-actions {
@@ -30564,7 +30559,7 @@ body.mode-clair {
     padding: 8px 12px;
     margin-bottom: 12px;
     font-size: var(--taille-controle);
-    background: var(--fond-surface);
+    background: var(--surface-carte);
     border: 1px solid var(--bordure-moyenne);
     border-radius: 6px;
 }
@@ -30972,7 +30967,7 @@ body.mode-clair {
 }
 .travaux-retro-btn-supprimer:hover {
     color: var(--texte-rouge);
-    background: var(--surface-2, #243244);
+    background: var(--surface-element);
 }
 
 /* Pastille couleur (symboles) — désormais un <summary> dans
@@ -31087,7 +31082,7 @@ body.mode-clair {
     padding: 0;
     border: 1px solid var(--bordure-claire);
     border-radius: var(--radius-petit);
-    background: var(--surface-2, #243244);
+    background: var(--surface-element);
 }
 
 /* Upload image (observations) */
