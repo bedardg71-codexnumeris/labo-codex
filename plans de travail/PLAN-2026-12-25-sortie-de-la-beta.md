@@ -31,6 +31,23 @@ Le tri du 24 décembre remettait 17 d'entre elles après l'hiver, surtout parce 
 | Gestes de Grégoire | tout le mois | #1390, #1142, #453, #342, #1229, #996, #1298 | 7 |
 | Réponse du cégep | hors de notre portée | #591 | 1 |
 
+**Ajout du 25 décembre, 14 h 15.** Dix fiches avaient encore une version quand ce tableau a été écrit et n'y étaient pas. Il en restera quelque chose une fois ces versions en ligne. Placement choisi par Claude :
+
+| Lot | Fiche | Ce qui restera |
+|---|---|---|
+| A | #470 | les fenêtres de bibliothèque se dessinent d'avance |
+| A | #393 | les clés de l'horaire, avec des décisions à prendre |
+| B | #1078 | les points de la fiche autres que « Aucun codex actif » |
+| B | #1086 | l'aide des indices et les barres à bulles de l'Accueil |
+| B | #291 | réunir, ailleurs que pour les grilles |
+| B | #465 | les jetons et une forme ancienne de pratique |
+| Essais instables | #1349 | la cause, pas encore trouvée |
+| Gestes de Grégoire | #333 | l'essai du bilan d'une page, puis la fermer |
+| Gestes de Grégoire | #1152 | la relecture du guidage de la démo |
+| Aucun travail | #1363 | se ferme à la prochaine vérification Safari verte |
+
+Le total de janvier passe donc de 46 à 56 fiches, dont 9 à éprouver par Grégoire. Si une autre version laisse un reste, il rejoint le lot du même domaine.
+
 - #628 touche la zone protégée : accord donné le 15 octobre, avec relecture croisée.
 - #1229 et #996 demandent un essai sur l'iPad ; #1390, réseau coupé ; #1298, une vérification sur le Mac. #342 demande d'abord d'écrire un outil.
 - #1395 demande une décision : ce qui gagne quand deux codex ne disent pas la même chose d'une séance.
@@ -87,6 +104,6 @@ Accepté par Grégoire (25 déc., 13 h 49). Luciole peut quand même être prés
 ## Ce qui n'est pas vérifié
 
 - Le début des cours vers le 20 janvier est une hypothèse de travail.
-- Le décompte des 46 fiches vient de la page de tri du 25 décembre, 12 h 28.
+- Le décompte des 46 fiches vient de la page de tri du 25 décembre, 12 h 28. L'état des dix fiches ajoutées vient de la page de tri d'après la 1.294.0.
 - La place du mot « bêta » a été cherchée dans le dépôt, pas sur le blogue ni sur la page de connexion.
 - L'effet juridique du retrait de l'étiquette n'a pas été étudié.
