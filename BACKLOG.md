@@ -778,7 +778,7 @@ Non inscrits, et pourquoi : le témoin « Enregistré » sur « Plus tard » et 
 
 ### Le statut « Incomplet ; travail en cours », 25 octobre 2026 (verdict de Cowork, 11 h 28 : trouvaille 3, « inscrit » ; hors du lot)
 
-- [ ] **#1162 – Les pastilles « À réévaluer », « Non verrouillée » et « Incomplet » se lisent mal.** Leur texte blanc sur l'orange d'attention n'atteint qu'environ 2,3 pour 1 de contraste (il en faut 4,5). Un seul couple de couleurs à corriger pour toute la famille (`--alerte-bordure-attention`, `styles.css`), dans les deux modes. Constat du 25 oct. 2026 : `plans de travail/DEMANDE-RELECTURE-2026-10-25-statut-incomplet.md`.
+- [x] **#1162 – Les pastilles « À réévaluer », « Non verrouillée » et « Incomplet » se lisent mal.** ✅ **FAIT** : `--pastille-attention-fond` et `--pastille-attention-texte` (4 nov. 2026) donnent au moins 4,5 pour 1 dans les deux modes ; toute la famille des textes sur couleur suit la même règle depuis la 1.297 (publiée dans la 1.298.0), tenue par `sentinelle-contrastes-1.297`. Leur texte blanc sur l'orange d'attention n'atteint qu'environ 2,3 pour 1 de contraste (il en faut 4,5). Un seul couple de couleurs à corriger pour toute la famille (`--alerte-bordure-attention`, `styles.css`), dans les deux modes. Constat du 25 oct. 2026 : `plans de travail/DEMANDE-RELECTURE-2026-10-25-statut-incomplet.md`.
 
 ### Les bibliothèques en deux colonnes, 24 octobre 2026 (décisions de Grégoire, 19 h 40 à 19 h 50 : « cette simplification est vraiment très efficace » ; plan `plans de travail/PLAN-2026-10-24-bibliotheques-deux-colonnes.md`, maquette `plans de travail/MAQUETTE-2026-10-24-bibliotheque-deux-colonnes.html`, audit `plans de travail/AUDIT-2026-10-24-apparence-des-bibliotheques.md`)
 

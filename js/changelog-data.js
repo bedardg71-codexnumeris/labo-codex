@@ -21,6 +21,20 @@
 
     var CHANGELOG = [
         {
+            // 1.298 (25 déc. 2026 : les versions 1.297 et 1.298 publiées ensemble, sous un seul numéro, à la demande de Grégoire ; demandes
+            // n° 281, 283 et 284, puis 287 à 293 et 295). Il n'y a pas d'entrée 1.297.
+            // Titre et lignes PROPOSÉS par le fil « Assembler les versions 1.297 et 1.298 », à valider par Grégoire.
+            version: '1.298',
+            couleur: 'bleu',
+            titre: 'Des textes plus lisibles et des boutons plus faciles à toucher',
+            items: [
+                'Contrastes&nbsp;: les textes posés sur une couleur (pastilles, badges, boutons, bandeaux, légendes) se lisent mieux, en mode clair comme en mode sombre.',
+                'Tailles de texte&nbsp;: Luciole n’emploie plus que six tailles. Les textes les plus petits grossissent, surtout dans la carte d’alignement et le calendrier.',
+                'Boutons, champs et menus&nbsp;: ils sont plus hauts, donc plus faciles à toucher sur l’iPad. Les barres d’outils, les tableaux et la carte d’alignement restent plus serrés.',
+                'Lecteurs d’écran&nbsp;: les menus et les champs des écrans principaux portent maintenant un nom. Dans un tableau, ce nom dit aussi la ligne, par exemple l’élève ou la production.'
+            ]
+        },
+        {
             // 1.296 (25 déc. 2026 : les versions 1.295 et 1.296 publiées ensemble, sous un seul numéro ; demandes n° 230, 245 et 246,
             // puis 248, 249, 250 et 251). Il n'y a pas d'entrée 1.295.
             // Titre et lignes proposés par le fil « Assembler les versions 1.295 et 1.296 », validés par Grégoire le 25 déc. 2026 à
