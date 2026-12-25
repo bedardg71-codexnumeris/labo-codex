@@ -1,6 +1,6 @@
 # Plan – sortir Luciole de la bêta (2.0, 3 juin 2027)
 
-Écrit le 25 décembre 2026. Les engagements et le découpage en quatre temps sont acceptés par Grégoire (25 déc., 12 h 46 à 13 h 17). Ce qui est marqué « proposé » ne l'est pas encore.
+Écrit le 25 décembre 2026. Les engagements et le découpage en quatre temps sont acceptés par Grégoire (25 déc., 12 h 46 à 13 h 17). Le reste aussi, au fil de la même conversation (jusqu'à 13 h 49).
 
 ## Le but
 
@@ -82,7 +82,7 @@ La 2.0 garde l'étiquette « bêta », ou attend, si l'une de ces conditions e
 - l'audit a trouvé un calcul faux qui n'est pas corrigé ;
 - la liste des notes changées n'est pas en ligne.
 
-*Proposé, à confirmer par Grégoire.*
+Accepté par Grégoire (25 déc., 13 h 49). Luciole peut quand même être présentée au colloque, encore en bêta.
 
 ## Ce qui n'est pas vérifié
 
