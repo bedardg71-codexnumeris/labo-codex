@@ -4656,7 +4656,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
 .den-cibles legend {
     padding: 0 6px;
     font-weight: 600;
-    color: var(--gris-texte);
+    color: var(--texte-secondaire);
 }
 .den-cible {
     display: flex;
@@ -4966,7 +4966,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     display: block;
     margin-bottom: 6px;
     font-weight: 600;
-    color: var(--gris-texte);
+    color: var(--texte-secondaire);
 }
 .den-champ .den-note {
     max-width: 140px;
@@ -5554,7 +5554,7 @@ body:not(.mode-clair) .badge-source--partage {
 
 .biblio-doublon-titre {
     font-weight: 600;
-    color: var(--texte-primaire);
+    color: var(--texte-principal);
     margin-bottom: 4px;
 }
 .biblio-doublon-explication {
@@ -5587,7 +5587,7 @@ body:not(.mode-clair) .badge-source--partage {
     flex: 1;
     min-width: 220px;
     font-size: var(--taille-controle);
-    color: var(--texte-primaire);
+    color: var(--texte-principal);
 }
 .biblio-doublon-date {
     color: var(--gris-clair);
@@ -5649,7 +5649,7 @@ body:not(.mode-clair) .badge-source--partage {
 }
 .bandeau-demo-readonly-texte {
     font-size: var(--taille-base);
-    color: var(--texte-primaire);
+    color: var(--texte-principal);
     flex: 1;
     min-width: 240px;
 }
@@ -5685,7 +5685,7 @@ body:not(.mode-clair) .badge-source--partage {
 }
 .biblio-menu-trigger {
     background: transparent !important;
-    color: var(--texte-primaire);
+    color: var(--texte-principal);
     border: 1px solid var(--bordure-claire);
     padding: 4px 10px !important;
     font-size: var(--taille-base) !important;
@@ -5725,7 +5725,7 @@ body:not(.mode-clair) .badge-source--partage {
     background: transparent;
     padding: 8px 12px;
     cursor: pointer;
-    color: var(--texte-primaire);
+    color: var(--texte-principal);
     font-size: var(--taille-controle);
     border-radius: 4px;
 }
@@ -5747,7 +5747,7 @@ body:not(.mode-clair) .badge-source--partage {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 .mode-clair .biblio-menu-trigger {
-    color: var(--texte-primaire);
+    color: var(--texte-principal);
 }
 .mode-clair .biblio-menu-trigger[aria-expanded="true"] {
     background: var(--bleu-tres-pale) !important;
@@ -6329,7 +6329,7 @@ body:not(.mode-clair) .badge-source--partage {
 }
 
 .btn-neutre {
-    background: var(--gris-leger);
+    background: var(--surface-element);
     color: var(--gris-fonce);
     border: 1px solid var(--gris-moyen);
 }
@@ -6669,7 +6669,7 @@ body:not(.mode-clair) .badge-source--partage {
     gap: 10px;
     justify-content: center;
     padding-top: 20px;
-    border-top: 1px solid var(--gris-pale);
+    border-top: 1px solid var(--bordure-claire);
     margin-top: 25px;
 }
 
@@ -7117,7 +7117,7 @@ body.chaines-etapes-masquees .barre-convergence {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: var(--gris-leger);
+    background: var(--surface-element);
     transition: background 0.3s ease, transform 0.3s ease;
 }
 
@@ -9434,7 +9434,7 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 
 .portfolio-barre-progression {
-    background: var(--gris-leger);
+    background: var(--surface-element);
     height: 10px;
     border-radius: var(--radius-moyen);
     overflow: hidden;
@@ -11452,7 +11452,7 @@ pre.apercu-skill-ia-texte {
     align-items: center;
     justify-content: center;
     min-height: 150px;
-    color: var(--gris-texte-pale);
+    color: var(--texte-muted);
     text-align: center;
 }
 
@@ -11498,8 +11498,8 @@ pre.apercu-skill-ia-texte {
 }
 
 .badge-archive {
-    background: var(--gris-texte-pale);
-    color: white;
+    background: var(--gris-moyen);
+    color: var(--texte-sur-accent);
     padding: 4px 12px;
     border-radius: var(--radius-pill);
     font-size: var(--taille-petit);
@@ -11536,7 +11536,7 @@ pre.apercu-skill-ia-texte {
 
 .resume-label {
     font-size: var(--taille-controle);
-    color: var(--gris-texte);
+    color: var(--texte-secondaire);
 }
 
 .resume-details {
@@ -11544,7 +11544,7 @@ pre.apercu-skill-ia-texte {
     flex-wrap: wrap;
     gap: 4px 12px;
     font-size: var(--taille-petit);
-    color: var(--gris-texte);
+    color: var(--texte-secondaire);
 }
 
 .resume-details-ligne {
@@ -11600,7 +11600,7 @@ pre.apercu-skill-ia-texte {
     font-size: var(--taille-controle);
     font-weight: 500;
     margin-bottom: 5px;
-    color: var(--gris-texte);
+    color: var(--texte-secondaire);
 }
 
 .input-fichier-compact {
@@ -11672,7 +11672,7 @@ pre.apercu-skill-ia-texte {
 .etat-vide-liste {
     padding: 30px;
     text-align: center;
-    color: var(--gris-texte-pale);
+    color: var(--texte-muted);
     font-style: italic;
 }
 
@@ -12145,7 +12145,7 @@ summary.rl-tuile-entete::after {
     flex-wrap: wrap;
     gap: 4px 16px;
     font-size: var(--taille-controle);
-    color: var(--gris-texte);
+    color: var(--texte-secondaire);
 }
 
 .resume-gc-details div {
@@ -12154,7 +12154,7 @@ summary.rl-tuile-entete::after {
 }
 
 .resume-gc-details .label-gc {
-    color: var(--gris-texte-pale);
+    color: var(--texte-muted);
 }
 
 .apercu-nom-groupe-cours {
@@ -13951,7 +13951,7 @@ label:has(+ textarea:disabled) {
     border-radius: 999px;
     cursor: pointer;
     font-size: var(--taille-petit);
-    color: var(--texte-clair, var(--texte-principal));
+    color: var(--texte-principal);
     background: transparent;
     background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
     backdrop-filter: blur(4px);
@@ -14057,7 +14057,7 @@ label:has(+ textarea:disabled) {
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 4px;
     background: transparent;
-    color: var(--texte-clair, #b0b8bc);
+    color: var(--texte-secondaire);
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
 }
@@ -14087,7 +14087,7 @@ label:has(+ textarea:disabled) {
     border-radius: 4px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.08);
-    color: var(--texte-clair, #c0c8cc);
+    color: var(--texte-secondaire);
     white-space: nowrap;
 }
 
@@ -14700,7 +14700,7 @@ label:has(+ textarea:disabled) {
     padding: 12px;
     background: var(--surface-carte, var(--surface-carte));
     border-radius: var(--radius-moyen);
-    border: 1px solid var(--gris-leger);
+    border: 1px solid var(--bordure-claire);
 }
 
 /* Conteneur du total des pondérations */
@@ -15297,7 +15297,7 @@ label:has(+ textarea:disabled) {
 .wizard-v2-question {
     margin: 0 0 10px 0;
     font-weight: 600;
-    color: var(--gris-texte);
+    color: var(--texte-secondaire);
     line-height: 1.5;
 }
 .wizard-v2-question + .wizard-v2-radio-cards {
@@ -21744,7 +21744,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .mode-clair .travaux-btn-epaisseur-inc {
     background: var(--fond-surface-clair, #fff);
-    color: var(--texte-principal-clair, #1e293b);
+    color: var(--texte-principal);
     border-color: var(--bordure-claire, #d0d8e0);
 }
 .mode-clair .travaux-btn-epaisseur-inc:hover {
@@ -24025,7 +24025,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .export-perso-ordre-nom {
     flex: 1;
     font-size: var(--taille-petit);
-    color: var(--texte, #d6e4ea);
+    color: var(--texte-principal);
 }
 .export-perso-monter, .export-perso-descendre {
     min-width: 32px;
@@ -24048,7 +24048,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border: 1px solid var(--bordure-moyenne);
     border-radius: 8px;
     background: var(--surface-page, var(--surface-page));
-    color: var(--texte, #d6e4ea);
+    color: var(--texte-principal);
     font-size: var(--taille-micro);
     line-height: 1.45;
     white-space: pre;
@@ -24087,7 +24087,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 
 .mode-clair .export-perso-apercu {
     background: var(--surface-page, #f6f8fa);
-    color: var(--texte, #22303a);
+    color: var(--texte-principal);
 }
 
 /* #371 (relais Cadre→Trimestre, 4 août) : semaines spéciales empilées —
@@ -29270,7 +29270,7 @@ body.mode-clair {
     border-radius: var(--radius-petit);
     border: 1px solid var(--bordure-moyenne);
     background: var(--surface-1, #1a2332);
-    color: var(--texte, #e0e8f0);
+    color: var(--texte-principal);
     font-size: var(--taille-controle);
 }
 .fusion-compteur {
@@ -29325,7 +29325,7 @@ body.mode-clair {
 }
 .fusion-fichier-nom {
     font-size: var(--taille-controle);
-    color: var(--texte, #e0e8f0);
+    color: var(--texte-principal);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -31811,7 +31811,7 @@ body.mode-clair {
     color: var(--orange-accent);
 }
 .badge-mode-inconnu {
-    background: var(--gris-pale, rgba(138, 164, 176, 0.15));
+    background: var(--surface-element);
     color: var(--texte-secondaire);
 }
 

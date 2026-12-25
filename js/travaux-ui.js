@@ -931,7 +931,7 @@
 
         const div = document.createElement('div');
         div.id = 'resolution-avertissement';
-        div.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;padding:10px 16px;background:var(--couleur-attention,#f0ad4e);color:var(--couleur-texte-sombre,#333);font-size:var(--taille-controle);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)';
+        div.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:10000;padding:10px 16px;background:var(--couleur-attention,#f0ad4e);color:var(--pastille-attention-texte);font-size:var(--taille-controle);text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)';
         div.textContent = msg;
         div.title = 'Clique pour fermer';
         div.addEventListener('click', () => div.remove());
@@ -5200,7 +5200,7 @@
                         '<h3 style="margin-top:0">Doublon d\u00e9tect\u00e9' + echapperHtml(compteur) + '</h3>' +
                         '<p>Un fichier existe d\u00e9j\u00e0 pour <strong>' + echapperHtml(nomEtudiant) + '</strong> \u2014 <strong>' + echapperHtml(nomProd) + '</strong>.</p>' +
                         explicationCritere +
-                        '<p style="font-size:var(--taille-petit);color:var(--couleur-texte-secondaire)">' +
+                        '<p style="font-size:var(--taille-petit);color:var(--texte-secondaire)">' +
                             'Existant\u00a0: ' + echapperHtml(typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(d.fichierExistant.nomFichier, d.fichierExistant.etudiantDA) : d.fichierExistant.nomFichier) + '<br>' +
                             'Nouveau\u00a0: ' + echapperHtml(typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(d.fichierPrepare.nomFichier, d.fichierPrepare.etudiantDA) : d.fichierPrepare.nomFichier) +
                         '</p>' +
