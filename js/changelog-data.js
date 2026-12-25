@@ -23,7 +23,7 @@
         {
             // 1.294 (25 déc. 2026 : les versions 1.293 et 1.294 publiées ensemble, sous un seul numéro ; demandes n° 234, 241, 244,
             // 247, 253, 254, 256, 258, 261 et 263, puis 227, 231, 277, 278 et 279). Il n'y a pas d'entrée 1.293.
-            // Titre et lignes proposés par le fil « Assembler les versions 1.293 et 1.294 ».
+            // Titre et lignes proposés par le fil « Assembler les versions 1.293 et 1.294 », validés par Grégoire le 25 déc. 2026 à 9 h 29 (Toronto).
             version: '1.294',
             couleur: 'vert',
             titre: 'Clore un trimestre et ouvrir Luciole plus vite',

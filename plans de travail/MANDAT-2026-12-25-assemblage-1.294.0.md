@@ -29,7 +29,7 @@ Contenu, sur `assemblage/1.293.0-1.294.0-2026-12-25` (sommet : le sha donné au 
 
 ## Conditions de la mise en ligne
 
-Toutes requises : verdict vert ; audit de l'intégrité des données joué sur cette branche, résultat donné par le coordinateur ; Nouvelles et textes restants validés par Grégoire. Accord : Grégoire, 24 déc. 2026, 6 h 56 (Toronto) : « J’approuve d’avance les mises en ligne jusqu’à 1.299 quand safari est vert ». Un rouge inexpliqué arrête tout.
+Toutes requises : verdict vert ; audit de l'intégrité des données (FAIT le 25 déc. sur `539e49d43` : rien de nouveau, publication non retenue) ; Nouvelles, trois phrases de « Clore » et quatre ajouts au fichier anonymisé (VALIDÉS par Grégoire le 25 déc., 9 h 29 : « Ok, c’est validé. »). Il reste donc le verdict. Accord : Grégoire, 24 déc. 2026, 6 h 56 (Toronto) : « J’approuve d’avance les mises en ligne jusqu’à 1.299 quand safari est vert ». Un rouge inexpliqué arrête tout.
 
 ## Fait dans le nuage
 
