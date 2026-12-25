@@ -68,3 +68,7 @@ Ces fichiers portent encore les noms. Après « Clore définitivement », mets t
 ## Ce que ce texte ne dit pas
 
 Il ne dit pas que « Luciole respecte la Loi 25 ». Une application ne respecte pas une loi à la place d'un organisme : elle rend possibles, ou impossibles, les gestes que la loi demande. Luciole est conçue pour qu'il ne reste aucun nom dans l'application après la clôture définitive. Le reste appartient à ton cégep et à toi.
+
+---
+
+**Validation.** Le tableau « conservé / détruit » (huit lignes, dont la note livrée dans Léa et les quatre ajouts de la ligne « Ton matériel et tes réglages ») : VALIDÉ par Grégoire le 25 déc. 2026, 11 h 20 (« C'est bon »). Restent à valider : deux lignes proposées pour la 1.303 (l'appréciation de l'enseignement, « Ce que tu retiens du groupe ») et le reste du texte.
