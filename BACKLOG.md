@@ -159,7 +159,7 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ## A faire
 
-### #1396 · « Clore » offert sur un trimestre qu'on vient d'activer, 25 décembre 2026 (vécu par Grégoire, iPad, 1.294.0 ; visé 1.298)
+### #1396 · « Clore » offert sur un trimestre qu'on vient d'activer, 25 décembre 2026 (vécu par Grégoire, iPad, 1.294.0 ; fait dans la 1.298.0)
 
 - [x] **#1396 – Après « Activer » dans la bibliothèque des trimestres, la bibliothèque ne se redessinait pas : l'ancien actif y restait « Actif », le nouveau offrait encore « Activer » et ⋮ › « Clore ».** La fenêtre de clôture se remplissait, le fichier anonymisé s'enregistrait, et le refus (« Impossible de clore le trimestre actif. Change de trimestre d'abord. ») ne venait qu'au dernier bouton. Corrigé : `changerTrimestreActifV2` redessine la bibliothèque si elle est ouverte ; `confirmerArchivage` refuse un trimestre actif avant la fenêtre, avec la même phrase (le refus de « Clore » reste, comme filet). Deux détails des mêmes captures : une fenêtre qui entre dans la page ferme l'infobulle dont elle couvre le repère (`hoverSurveillerLesFenetres`, js/accompagnement.js) ; la fenêtre de clôture pose les espaces insécables au rendu (`_typo`, js/cloture-trimestre.js). Aucun mot neuf. Source seulement : aucun stock à réparer (rien n'était écrit de travers, le refus tenait). Banc : `tests/integration/clore-un-trimestre-devenu-actif.spec.js`. Le chemin exact de l'infobulle sur l'iPad n'est pas établi (reproduit par un appui long simulé sous WebKit de Linux) : à revoir sur l'iPad.
 
