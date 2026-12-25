@@ -79,26 +79,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "EV2",
           "note": 73,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 73,
           "poids": 1
          },
          {
+          "productionId": "1765107743248",
           "note": 71.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1759719880034",
           "note": 68.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1763652231596",
           "note": 66,
           "poids": 1
          },
          {
+          "productionId": "EV3",
           "note": 65,
           "poids": 1
          }
@@ -109,6 +115,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "EV2": "Artefact 2",
+       "PROD1761667427153": "Artefact 5",
+       "1765107743248": "Artefact 8",
+       "PROD1759719880034": "Artefact 1",
+       "PROD1763652231596": "Artefact 6",
+       "EV3": "Artefact 3"
       }
      },
      "terminal": {
@@ -301,26 +315,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "PROD1763652231596",
           "note": 80.6,
           "poids": 1
          },
          {
+          "productionId": "EV2",
           "note": 80,
           "poids": 1
          },
          {
+          "productionId": "1764678245382",
           "note": 80,
           "poids": 1
          },
          {
+          "productionId": "PROD1759719880034",
           "note": 75,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 72.5,
           "poids": 1
          },
          {
+          "productionId": "EV3",
           "note": 71.5,
           "poids": 1
          }
@@ -331,6 +351,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "PROD1763652231596": "Artefact 6",
+       "EV2": "Artefact 2",
+       "1764678245382": "Artefact 7",
+       "PROD1759719880034": "Artefact 1",
+       "PROD1761667427153": "Artefact 5",
+       "EV3": "Artefact 3"
       }
      },
      "terminal": {
@@ -532,26 +560,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "PROD1765112349610",
           "note": 91.3,
           "poids": 1
          },
          {
+          "productionId": "1764678245382",
           "note": 81.3,
           "poids": 1
          },
          {
+          "productionId": "EV2",
           "note": 80,
           "poids": 1
          },
          {
+          "productionId": "PROD1759719880034",
           "note": 75,
           "poids": 1
          },
          {
+          "productionId": "EV3",
           "note": 71.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 71,
           "poids": 1
          }
@@ -562,6 +596,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "PROD1765112349610": "Artefact 9",
+       "1764678245382": "Artefact 7",
+       "EV2": "Artefact 2",
+       "PROD1759719880034": "Artefact 1",
+       "EV3": "Artefact 3",
+       "PROD1761667427153": "Artefact 5"
       }
      },
      "terminal": {
@@ -763,26 +805,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "1764678245382",
           "note": 100,
           "poids": 1
          },
          {
+          "productionId": "1765107743248",
           "note": 100,
           "poids": 1
          },
          {
+          "productionId": "PROD1765112349610",
           "note": 100,
           "poids": 1
          },
          {
+          "productionId": "EV2",
           "note": 80,
           "poids": 1
          },
          {
+          "productionId": "PROD1759762907652",
           "note": 77.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 75,
           "poids": 1
          }
@@ -793,6 +841,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "1764678245382": "Artefact 7",
+       "1765107743248": "Artefact 8",
+       "PROD1765112349610": "Artefact 9",
+       "EV2": "Artefact 2",
+       "PROD1759762907652": "Artefact 4",
+       "PROD1761667427153": "Artefact 5"
       }
      },
      "terminal": {
@@ -994,26 +1050,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "PROD1765112349610",
           "note": 96.3,
           "poids": 1
          },
          {
+          "productionId": "1765107743248",
           "note": 91.3,
           "poids": 1
          },
          {
+          "productionId": "1764678245382",
           "note": 78.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1763652231596",
           "note": 74.1,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 69,
           "poids": 1
          },
          {
+          "productionId": "PROD1759762907652",
           "note": 63.3,
           "poids": 1
          }
@@ -1024,6 +1086,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "PROD1765112349610": "Artefact 9",
+       "1765107743248": "Artefact 8",
+       "1764678245382": "Artefact 7",
+       "PROD1763652231596": "Artefact 6",
+       "PROD1761667427153": "Artefact 5",
+       "PROD1759762907652": "Artefact 4"
       }
      },
      "terminal": {
@@ -1225,26 +1295,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "PROD1765112349610",
           "note": 69.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 68.5,
           "poids": 1
          },
          {
+          "productionId": "EV2",
           "note": 68.4,
           "poids": 1
          },
          {
+          "productionId": "1765107743248",
           "note": 65,
           "poids": 1
          },
          {
+          "productionId": "PROD1763652231596",
           "note": 63.7,
           "poids": 1
          },
          {
+          "productionId": "1764678245382",
           "note": 52,
           "poids": 1
          }
@@ -1255,6 +1331,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "PROD1765112349610": "Artefact 9",
+       "PROD1761667427153": "Artefact 5",
+       "EV2": "Artefact 2",
+       "1765107743248": "Artefact 8",
+       "PROD1763652231596": "Artefact 6",
+       "1764678245382": "Artefact 7"
       }
      },
      "terminal": {
@@ -1438,26 +1522,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "PROD1765112349610",
           "note": 82.5,
           "poids": 1
          },
          {
+          "productionId": "1764678245382",
           "note": 81.3,
           "poids": 1
          },
          {
+          "productionId": "PROD1763652231596",
           "note": 75.8,
           "poids": 1
          },
          {
+          "productionId": "EV2",
           "note": 73,
           "poids": 1
          },
          {
+          "productionId": "EV3",
           "note": 71.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 70.5,
           "poids": 1
          }
@@ -1468,6 +1558,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "PROD1765112349610": "Artefact 9",
+       "1764678245382": "Artefact 7",
+       "PROD1763652231596": "Artefact 6",
+       "EV2": "Artefact 2",
+       "EV3": "Artefact 3",
+       "PROD1761667427153": "Artefact 5"
       }
      },
      "terminal": {
@@ -1669,26 +1767,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "PROD1765112349610",
           "note": 87.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1759762907652",
           "note": 75,
           "poids": 1
          },
          {
+          "productionId": "1764678245382",
           "note": 74,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 73,
           "poids": 1
          },
          {
+          "productionId": "EV3",
           "note": 71.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1763652231596",
           "note": 67.5,
           "poids": 1
          }
@@ -1699,6 +1803,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "PROD1765112349610": "Artefact 9",
+       "PROD1759762907652": "Artefact 4",
+       "1764678245382": "Artefact 7",
+       "PROD1761667427153": "Artefact 5",
+       "EV3": "Artefact 3",
+       "PROD1763652231596": "Artefact 6"
       }
      },
      "terminal": {
@@ -1918,26 +2030,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "1765107743248",
           "note": 87.5,
           "poids": 1
          },
          {
+          "productionId": "PROD1763652231596",
           "note": 75.3,
           "poids": 1
          },
          {
+          "productionId": "EV2",
           "note": 75,
           "poids": 1
          },
          {
+          "productionId": "PROD1759719880034",
           "note": 75,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 75,
           "poids": 1
          },
          {
+          "productionId": "EV3",
           "note": 75,
           "poids": 1
          }
@@ -1948,6 +2066,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "1765107743248": "Artefact 8",
+       "PROD1763652231596": "Artefact 6",
+       "EV2": "Artefact 2",
+       "PROD1759719880034": "Artefact 1",
+       "PROD1761667427153": "Artefact 5",
+       "EV3": "Artefact 3"
       }
      },
      "terminal": {
@@ -2158,26 +2284,32 @@
         "repartition": "egales",
         "termes": [
          {
+          "productionId": "1764678245382",
           "note": 100,
           "poids": 1
          },
          {
+          "productionId": "PROD1763652231596",
           "note": 82.8,
           "poids": 1
          },
          {
+          "productionId": "EV2",
           "note": 80,
           "poids": 1
          },
          {
+          "productionId": "PROD1759762907652",
           "note": 80,
           "poids": 1
          },
          {
+          "productionId": "PROD1761667427153",
           "note": 80,
           "poids": 1
          },
          {
+          "productionId": "PROD1765112349610",
           "note": 76.8,
           "poids": 1
          }
@@ -2188,6 +2320,14 @@
         "nombreARetenir": 6
        },
        "obligatoires": null
+      },
+      "titresDesProductions": {
+       "1764678245382": "Artefact 7",
+       "PROD1763652231596": "Artefact 6",
+       "EV2": "Artefact 2",
+       "PROD1759762907652": "Artefact 4",
+       "PROD1761667427153": "Artefact 5",
+       "PROD1765112349610": "Artefact 9"
       }
      },
      "terminal": {
