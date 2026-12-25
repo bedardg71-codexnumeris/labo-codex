@@ -315,3 +315,17 @@ test('8 · la ligne d\'état M2 : « pas encore » tant que la réserve n\'est p
     }, PREFIXE);
     expect(await ligne()).toBe(M2_PAS_ENCORE);
 });
+
+test('9 · derrière un cache qui garde l\'« immuable » : la réserve de N+1 reçoit les fichiers de N+1, même ceux sans jeton', async ({ page }) => {
+    serveur.placerUnRelais();
+    const temoin = () => page.evaluate(async () => (await (await fetch('js/pack-demo-10.js')).text()).match(/témoin de version (\S+)/)?.[1] ?? null);
+    await ouvrirSurLaReserve(page);
+    expect(await temoin(), 'témoin : N, sans marque').toBeNull();
+    serveur.servir(pubN1);
+    await verifier(page);
+    await expect.poll(() => bandeau(page), { timeout: 90000 }).toEqual(BANDEAU_V2);
+    await Promise.all([page.waitForEvent('load'), page.locator('#bandeau-mise-a-jour [data-action="rechargerPage"]').click()]);
+    await attendreApplication(page);
+    expect(await version(page)).toEqual([V2.build, V2.build]);
+    expect(await temoin(), 'le fichier tardif de N+1, pas celui de N gardé en route').toBe(V2.build);
+});

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,6 +60,16 @@ describe('la liste du service worker est celle de la publication', () => {
     it('les chargements tardifs sont en réserve sous leur chemin nu (retrouvés sans tenir compte du jeton)', () => {
         for (const f of ['js/pack-demo-10.js', 'js/heic-worker.js', 'libs/pdf.worker.min.js', 'js/materiel-copies-deux-rives.js']) {
             expect(reserve.fichiers, f).toContain(f);
+        }
+    });
+
+    it('une adresse ne sert jamais deux contenus : chaque fichier sans jeton porte l\'empreinte de son contenu', () => {
+        const nus = reserve.fichiers.filter((f) => f !== './' && !f.includes('?'));
+        expect(nus.length).toBeGreaterThan(100);
+        expect(Object.keys(reserve.empreintes).sort()).toEqual([...nus].sort());
+        for (const f of ['js/pack-demo-10.js', 'libs/pdf.worker.min.js']) {
+            const attendue = createHash('sha256').update(readFileSync(path.join(dest, f))).digest('hex').slice(0, 10);
+            expect(reserve.empreintes[f], f).toBe(attendue);
         }
     });
 

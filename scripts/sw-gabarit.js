@@ -80,8 +80,12 @@ async function exigerLaVersionDuServeur() {
 async function ranger(reserve, adresse) {
     const url = new URL(adresse, PORTEE);
     // Une adresse à jeton est immuable un an (netlify.toml) : la reprendre du cache HTTP quand il l'a.
-    // Sans jeton, revalider : la réserve ne doit pas hériter d'une copie périmée.
-    const reponse = await fetch(url, { cache: url.search ? 'default' : 'no-cache', redirect: 'error' });
+    // Sans jeton dans index.html : demandée avec l'empreinte de son contenu, rangée sous son chemin nu. Une adresse
+    // ne sert ainsi jamais deux contenus, même à travers un cache qui ignore la revalidation (celui de Cloudflare).
+    // Le document : toujours revalidé.
+    const demande = new URL(url);
+    if (RESERVE.empreintes[adresse]) demande.search = '?r=' + RESERVE.empreintes[adresse];
+    const reponse = await fetch(demande, { cache: demande.search ? 'default' : 'no-cache', redirect: 'error' });
     exigerReponseSaine(reponse, url);
     if (url.href === URL_DOCUMENT) {
         // Le document porte les jetons : il doit nommer exactement les adresses de cette liste.

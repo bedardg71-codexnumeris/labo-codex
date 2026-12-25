@@ -21,6 +21,20 @@
 
     var CHANGELOG = [
         {
+            // 1.292 (25 déc. 2026 : demandes n° 232, 239 et 243, réunies à l'assemblage du 24 déc. au soir, Toronto)
+            // Titre et lignes proposés par le fil « Assembler la version 1.292.0 ».
+            version: '1.292',
+            couleur: 'vert',
+            titre: 'Rouvrir Luciole sans réseau',
+            items: [
+                'Sans réseau&nbsp;: une fois ouverte en ligne, Luciole peut se rouvrir sans réseau, avec tes données, sur le même appareil et dans le même navigateur.',
+                'Pour savoir si c’est prêt&nbsp;: dans Évaluation&nbsp;› Exporter et archiver, l’encadré «&nbsp;Espace de stockage&nbsp;» affiche «&nbsp;S’ouvre sans réseau&nbsp;: oui&nbsp;».',
+                'Mises à jour&nbsp;: le bandeau qui propose de recharger paraît quand la nouvelle version est entièrement prête. Luciole vérifie aussi quand tu reviens à son onglet&nbsp;; rien ne se recharge tout seul.',
+                'Connexion expirée&nbsp;: un bandeau te le dit. Tu peux continuer à travailler ou toucher «&nbsp;Me reconnecter&nbsp;» pour recevoir de nouveau les mises à jour.',
+                'Aide&nbsp;: une nouvelle carte, «&nbsp;Travailler sans réseau&nbsp;», explique tout cela et rappelle de garder un codex à jour.'
+            ]
+        },
+        {
             // 1.291 (24 déc. 2026 : demande n° 260, reportée sur la 1.290.0 à l'assemblage du 24 déc., Toronto)
             // Titre et lignes proposés par le fil « Assembler la version 1.291.0 », validés par Grégoire le 24 déc. 2026 à 15 h 05 (Toronto).
             version: '1.291',

@@ -33,7 +33,8 @@ const dossiers = [];
  * @param {object} [o]
  * @param {{build: string, beta: string}} [o.version] une AUTRE version : `version.json`, `version.js` et leur jeton
  *   dans index.html sont réécrits, et `js/rechargement-sur.js` reçoit un témoin et un jeton neuf (un fichier
- *   qui change d'adresse, comme à une vraie release).
+ *   qui change d'adresse, comme à une vraie release). `js/pack-demo-10.js`, qu'index.html ne nomme pas, reçoit
+ *   aussi un témoin : son contenu change sans que son chemin change.
  * @param {'reserve'|'arret'} [o.serviceWorker]
  */
 export function publier({ version = null, serviceWorker = 'reserve' } = {}) {
@@ -45,6 +46,7 @@ export function publier({ version = null, serviceWorker = 'reserve' } = {}) {
         ecrire('version.json', () => JSON.stringify(version));
         ecrire('version.js', () => 'window.__VERSION__ = ' + JSON.stringify(version) + ';\n');
         ecrire('js/rechargement-sur.js', (s) => s + '\nwindow.__TEMOIN_DE_VERSION__ = ' + JSON.stringify(version.build) + ';\n');
+        ecrire('js/pack-demo-10.js', (s) => s + '\n/* témoin de version ' + version.build + ' */\n');
         const jeton = version.build.replace(/\D/g, '');
         ecrire('index.html', (s) => {
             const neuf = s
@@ -70,7 +72,7 @@ export function jeterLesPublications() {
 
 /** Démarre le serveur sur un port libre ; `arreter()` puis `demarrer()` le rouvrent à la MÊME adresse. */
 export async function ouvrirServeur(dossierInitial) {
-    const etat = { dossier: dossierInitial, surRequete: null, demandes: [] };
+    const etat = { dossier: dossierInitial, surRequete: null, demandes: [], relais: null };
     let serveur = null;
     let port = 0;
 
@@ -85,6 +87,11 @@ export async function ouvrirServeur(dossierInitial) {
             return;
         }
         res.writeHead(200, { 'Content-Type': TYPES[path.extname(fichier)] || 'application/octet-stream', 'Cache-Control': cache(chemin) });
+        if (etat.relais && /immutable/.test(cache(chemin))) {
+            if (!etat.relais.has(req.url)) etat.relais.set(req.url, readFileSync(fichier));
+            res.end(etat.relais.get(req.url));
+            return;
+        }
         createReadStream(fichier).pipe(res);
     }
 
@@ -107,6 +114,8 @@ export async function ouvrirServeur(dossierInitial) {
         oublierLesDemandes() { etat.demandes.length = 0; },
         servir(dossier) { etat.dossier = dossier; },
         detourner(fonction) { etat.surRequete = fonction; },
+        /** Imite un cache placé devant le serveur (Cloudflare) : ce qui est « immuable » n'est lu qu'une fois par adresse. */
+        placerUnRelais() { etat.relais = new Map(); },
         demarrer,
         arreter,
     };

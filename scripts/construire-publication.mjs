@@ -81,15 +81,24 @@ export function ecrireServiceWorker(destination, mode = 'reserve') {
     }
     const version = JSON.parse(readFileSync(path.join(destination, 'version.json'), 'utf8'));
     const empreinte = createHash('sha256').update(gabarit);
+    const adresses = adressesDeReserve(destination);
+    // Les fichiers qu'index.html ne nomme pas n'ont pas de jeton : le service worker les demande avec l'empreinte de
+    // leur contenu (`?r=`). Sans elle, la même adresse servirait deux contenus, sous un en-tête « immuable un an »
+    // (#825) : un cache placé entre Netlify et le navigateur pourrait remplir une réserve neuve d'un vieux fichier.
+    const sansJeton = new Set(adresses.filter((a) => a !== './' && !a.includes('?')));
+    const empreintes = {};
     for (const f of lister(destination).filter((x) => !resteAuReseau(x)).sort()) {
-        empreinte.update(f).update(createHash('sha256').update(readFileSync(path.join(destination, f))).digest());
+        const contenu = createHash('sha256').update(readFileSync(path.join(destination, f)));
+        if (sansJeton.has(f)) empreintes[f] = contenu.copy().digest('hex').slice(0, 10);
+        empreinte.update(f).update(contenu.digest());
     }
     const reserve = {
         build: version.build,
         beta: version.beta,
         empreinte: empreinte.digest('hex').slice(0, 12),
         auReseau: AU_RESEAU,
-        fichiers: adressesDeReserve(destination),
+        fichiers: adresses,
+        empreintes: empreintes,
     };
     if (!gabarit.includes("'__RESERVE_JSON__'")) throw new Error('Gabarit du service worker : repère __RESERVE_JSON__ absent');
     writeFileSync(path.join(destination, SERVICE_WORKER), gabarit.replace("'__RESERVE_JSON__'", () => JSON.stringify(reserve)));
