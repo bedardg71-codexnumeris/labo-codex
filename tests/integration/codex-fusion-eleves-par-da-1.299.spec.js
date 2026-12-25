@@ -87,12 +87,12 @@ for (const cas of [
         await expect(fenetre.locator('.fusion2-fenetre')).toBeVisible({ timeout: 30000 });
         await expect(fenetre, 'aucun nom technique pour les élèves').not.toContainText('groupeEtudiants');
         await expect(fenetre).toContainText('1 élève');
-        const rangee = fenetre.locator('.fusion2-rangee', { hasText: 'Élève — Bao Fictif' });
+        const rangee = fenetre.locator('.fusion2-rangee', { hasText: 'Élève : Bao Fictif' });
         await expect(rangee).toHaveCount(1);
         await expect(rangee).toContainText('La fiche d\'ici');
         await expect(rangee).toContainText('La fiche de l\'autre codex');
         await expect(rangee).toContainText('Diffère par : programme');
-        await expect(fenetre.locator('.fusion2-rangee', { hasText: 'Élève —' }), 'Alix (identique), Camille et Inès (d\'un seul côté) ne sont pas des rangées').toHaveCount(1);
+        await expect(fenetre.locator('.fusion2-rangee', { hasText: 'Élève : ' }), 'Alix (identique), Camille et Inès (d\'un seul côté) ne sont pas des rangées').toHaveCount(1);
         if (process.env.CAPTURES_LOT_B) await page.screenshot({ path: path.join(process.env.CAPTURES_LOT_B, 'fusion-eleves-' + cas.cote + '-1280.png') });
 
         // Les autres rangées ne sont pas l'objet du banc : tout garder d'ici, puis le choix du cas pour Bao.

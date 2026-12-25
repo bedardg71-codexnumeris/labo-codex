@@ -3948,7 +3948,7 @@ function _decrireLEleve(eIci, eLabas) {
     });
     var detail = mots.length ? 'Diffère par : ' + mots.join(', ') : '';
     return {
-        titre: 'Élève — ' + ([e.prenom, e.nom].filter(Boolean).join(' ') || _daDe(e)), qui: '',
+        titre: 'Élève : ' + ([e.prenom, e.nom].filter(Boolean).join(' ') || _daDe(e)), qui: '',
         ici: { texte: 'La fiche d\'ici', detail: detail }, autre: { texte: 'La fiche de l\'autre codex', detail: detail },
         recente: null
     };

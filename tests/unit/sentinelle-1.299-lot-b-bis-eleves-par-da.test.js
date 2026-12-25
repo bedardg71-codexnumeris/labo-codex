@@ -36,7 +36,7 @@ describe('1.299 B bis — deux listes d\'élèves se comparent élève par élè
     });
     it('la rangée nomme l\'élève et dit par quoi les fiches diffèrent, en mots d\'utilisateur', () => {
         const d = Codex._decrireLeConflit({ cle: K, id: '9000002' }, ICI, AUTRE);
-        expect(d.titre).toBe('Élève — Élève 9000002 Fictif');
+        expect(d.titre).toBe('Élève : Élève 9000002 Fictif');
         expect(d.ici).toEqual({ texte: 'La fiche d\'ici', detail: 'Diffère par : programme, services adaptés' });
         expect(d.autre.texte).toBe('La fiche de l\'autre codex');
         expect(d.titre + d.ici.texte + d.autre.texte).not.toContain('groupeEtudiants');
