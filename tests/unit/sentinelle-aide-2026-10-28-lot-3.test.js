@@ -121,7 +121,7 @@ describe('#1152 lot 3 · un seul glossaire', () => {
         expect(echelle).toContain(`« ${niveaux[0][1]} – ${niveaux[0][2]} » en tête`);
         expect(echelle, 'les bornes se lisent dans l\'échelle de chacun').not.toMatch(/%/);
 
-        const dates = [...tranche(html, 'id="calendrier-trimestre"', 'Journées sans cours').matchAll(/<label class="u-texte-medium">([^<]+) <span class="champ-requis"/g)].map((m) => m[1]);
+        const dates = [...tranche(html, 'id="calendrier-trimestre"', 'Journées sans cours').matchAll(/<label for="[^"]+" class="u-texte-medium">([^<]+) <span class="champ-requis"/g)].map((m) => m[1]);
         expect(dates).toHaveLength(3);
         for (const d of dates) expect(terme('trimestre').definition).toContain(`« ${d} »`);
     });

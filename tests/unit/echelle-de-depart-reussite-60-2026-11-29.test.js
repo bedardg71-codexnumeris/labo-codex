@@ -226,7 +226,7 @@ describe('A — l\'Aide dit les valeurs semées', () => {
         expect(bulle).toContain('crée plutôt une nouvelle échelle');
         expect(bulle).not.toMatch(/prédéfinies|Pourcentage \(5|Lettres \(5|exemplaire|Note optionnelle|Structure of Observed|65/);
         // Le repère : l'étiquette « Nom de l'échelle » ; l'étiquette « Code » des niveaux ne porte plus d'infobulle.
-        expect(lire('index.html')).toContain('<label data-tooltip="cn-echelle-modifier">Nom de l\'échelle ');
+        expect(lire('index.html')).toContain('<label for="nomEchelleTemplate" data-tooltip="cn-echelle-modifier">Nom de l\'échelle ');
         expect(lire('js/echelles.js')).not.toContain('cn-echelle-modifier');
         expect(lire('js/echelles.js').match(/<label class="echelle-texte-detail">Code /g)).toHaveLength(2);
     });

@@ -259,7 +259,7 @@ function _rendreListeArchives() {
 
         html += '<label class="codex-data-archive-item" ' +
                        'style="display: flex; align-items: center; gap: 8px; padding: 4px 8px; ' +
-                       'margin-bottom: 3px; background: var(--surface-carte); border-radius: var(--radius-moyen); cursor: pointer; font-size: 0.85rem;">' +
+                       'margin-bottom: 3px; background: var(--surface-carte); border-radius: var(--radius-moyen); cursor: pointer; font-size: var(--taille-controle);">' +
                     '<input type="checkbox" data-on-change="CodexDataUI.onChangerCochage" ' +
                            'data-uuid="' + _echapper(a.uuid) + '" ' + coche + ' ' +
                            'style="flex-shrink: 0;">' +
@@ -379,7 +379,7 @@ function _rendreListeArchivesDuDossier() {
 
         html += '<label class="codex-data-archive-item" ' +
                        'style="display: flex; align-items: center; gap: 8px; padding: 4px 8px; ' +
-                       'margin-bottom: 3px; background: var(--surface-carte); border-radius: var(--radius-moyen); cursor: pointer; font-size: 0.85rem;">' +
+                       'margin-bottom: 3px; background: var(--surface-carte); border-radius: var(--radius-moyen); cursor: pointer; font-size: var(--taille-controle);">' +
                     '<input type="checkbox" data-on-change="CodexDataUI.onChangerCochageDossier" ' +
                            'data-uuid="' + _echapper(a.uuid || '') + '" ' + coche + ' ' +
                            'style="flex-shrink: 0;">' +

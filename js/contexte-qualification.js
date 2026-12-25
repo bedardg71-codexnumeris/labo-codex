@@ -340,9 +340,14 @@ function bornesDepistage(reperes) {
    =============================== */
 
 const CLASSE_PASTILLE = { bas: ' prioritaire-indice-critique', signale: ' prioritaire-indice-attention' };
-const COULEUR_LISTE = { audela: '#0284c7', acquis: 'var(--vert-succes)', signale: 'var(--zone-signale-texte)', bas: 'var(--zone-bas-texte)', neutre: 'inherit' };
+const COULEUR_LISTE = { audela: 'var(--texte-bleu)', acquis: 'var(--texte-vert)', signale: 'var(--zone-signale-texte)', bas: 'var(--zone-bas-texte)', neutre: 'inherit' };
 // En #rrggbb : `couleurAuSeuil` les mélange.
 const COULEUR_BANDE = { audela: '#2196F3', acquis: '#28a745', signale: '#ffc107', bas: '#CC5500', neutre: '#8aa4b0' };
+
+/** La teinte « texte » d'une zone (1.297) : celle de la liste, lisible sur une surface, et non la couleur de la bande. */
+function couleurTexteDeLaZone(zone) {
+    return COULEUR_LISTE[zone] || COULEUR_LISTE.neutre;
+}
 
 function classePastilleDeLaZone(zone) {
     return CLASSE_PASTILLE[zone] || '';
@@ -585,6 +590,7 @@ window.ligneDeReussite = ligneDeReussite;
 window.SEUIL_NIVEAU_1_REPONSE_DU_GROUPE = SEUIL_NIVEAU_1_REPONSE_DU_GROUPE;
 window.REPERE_RAI_DU_GROUPE = REPERE_RAI_DU_GROUPE;
 window.classePastilleDeLaZone = classePastilleDeLaZone;
+window.couleurTexteDeLaZone = couleurTexteDeLaZone;
 window.obtenirCouleurSelonSeuils = obtenirCouleurSelonSeuils;
 window.obtenirCouleurPerformanceSelonEchelle = obtenirCouleurPerformanceSelonEchelle;
 window.zonesDeLaBarre = zonesDeLaBarre;

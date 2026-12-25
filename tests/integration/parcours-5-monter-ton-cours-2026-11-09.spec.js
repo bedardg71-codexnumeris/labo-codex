@@ -119,6 +119,9 @@ async function ecrireLentement(page, texte, champ) {
 
 async function creer(page, type, titre, { lent = false } = {}) {
     const avant = await ids(page, type);
+    // ↻ 1.298, lot 4 : un nœud de la palette fait 32 px à la souris aussi (il les faisait déjà au doigt). À 820 px de
+    // haut, la palette défile : on amène le bouton à la vue avant de le toucher, comme le ferait la main.
+    await page.evaluate((t) => document.querySelector(`#planif-palette .planif-palette-btn[data-type="${t}"]`).scrollIntoView({ block: 'nearest' }), type);
     await toucher(page, `#planif-palette .planif-palette-btn[data-type="${type}"]`);
     await expect(page.locator('.planif-noeud-titre:focus')).toHaveCount(1);
     if (lent) await ecrireLentement(page, titre, '.planif-noeud-titre');

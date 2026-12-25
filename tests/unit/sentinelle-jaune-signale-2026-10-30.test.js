@@ -3,7 +3,10 @@
  *
  *   « oui, pas de problème » : éclaircir le jaune en mode sombre, renforcer le fond de sa pastille en mode clair.
  *
- *   · Texte et pastilles lisent le jaune par jetons de thème ; la liste en clair et les barres ne bougent pas.
+ *   · Texte et pastilles lisent le jaune par jetons de thème ; les barres ne bougent pas.
+ *   · ↻ 25 déc. 2026 (1.297, décision de Grégoire, 8 h 12) : la liste en clair FONCE (#ca8a04, 2,9 pour 1 → #855a00, 6,1). Mesuré :
+ *     aucun jaune assez foncé pour se lire ne reste à 10 de l'orange en simulation (1 à 9). Dans la liste, le chiffre dit la
+ *     zone ; l'écart de couleur n'y est plus tenu pour les daltonismes rouge-vert, et il est tenu par le fond des pastilles.
  *   · Mesuré ici en simulation (repère, pas une norme : sous 10, difficile à distinguer). Aucune personne daltonienne n'a regardé.
  *   · En clair, le texte des deux pastilles se rapproche (1,9 en protanopie) : c'est leur fond qui les sépare.
  *   · tests/integration/seuils-une-source.spec.js lit les mêmes couleurs à l'écran.
@@ -56,12 +59,12 @@ describe('(b) les valeurs de la décision', () => {
         expect(CSS).toMatch(/\.mode-clair \.prioritaire-indice-attention \{\s*background: var\(--zone-signale-pastille-fond\);\s*color: var\(--zone-signale-pastille-texte\);/);
     });
 
-    it('le sombre s’éclaircit, le fond clair se renforce ; la liste en clair ne bouge pas', () => {
+    it('le sombre s’éclaircit, le fond clair se renforce ; la liste en clair est foncée (25 déc. 2026)', () => {
         expect(SOMBRE['--zone-signale-texte']).toBe('#facc15');
         expect(SOMBRE['--zone-signale-pastille-texte']).toBe('#ffe082');
         expect(CLAIR['--zone-signale-pastille-fond']).toBe('rgba(250, 204, 21, 0.45)');
         expect(CLAIR['--zone-signale-pastille-texte']).toBe('#5f5200');
-        expect(CLAIR['--zone-signale-texte']).toBe('#ca8a04');
+        expect(CLAIR['--zone-signale-texte']).toBe('#855a00');
     });
 
     it('les barres gardent leur jaune', () => {
@@ -90,7 +93,15 @@ describe('(c) les écarts avec l’orange, en simulation', () => {
     const [surfaceSombre, surfaceClaire] = [SOMBRE, CLAIR].map((m) => canauxAffiches(m['--surface-carte']));
 
     it('la liste en sombre', () => tient(ecarts(SOMBRE['--zone-signale-texte'], SOMBRE['--zone-bas-texte'])));
-    it('la liste en clair', () => tient(ecarts(CLAIR['--zone-signale-texte'], CLAIR['--zone-bas-texte'])));
+    // ↻ 25 déc. 2026 : la liste en clair ne tient plus l'écart en simulation (décision de Grégoire) ; elle tient l'écart en vision
+    // typique et 4,5 pour 1 sur la carte. Si un jaune revenait à l'écart de 10, ce banc le dirait : la décision serait à revoir.
+    it('la liste en clair : lisible, distincte en vision typique ; plus en simulation', () => {
+        const e = ecarts(CLAIR['--zone-signale-texte'], CLAIR['--zone-bas-texte']);
+        expect(e.typique).toBeGreaterThanOrEqual(REPERE);
+        expect(e.protanopie).toBeLessThan(REPERE);
+        expect(e.deuteranopie).toBeLessThan(REPERE);
+        expect(contraste(canauxAffiches(CLAIR['--zone-signale-texte']), surfaceClaire)).toBeGreaterThanOrEqual(4.5);
+    });
     it('le texte de la pastille en sombre', () => tient(ecarts(SOMBRE['--zone-signale-pastille-texte'], SOMBRE['--zone-bas-pastille-texte'])));
 
     it('le fond de la pastille en clair', () => {
@@ -116,7 +127,7 @@ describe('(c) les écarts avec l’orange, en simulation', () => {
 //   M2  la pastille sombre revient à #f0c060 ............... 3 rouges (b, c)
 //   M3  le fond clair revient à 0,12 ....................... 4 rouges (b, c)
 //   M4  le texte clair revient à #906000 ................... 4 rouges (b, c)
-//   M5  la liste en clair bouge ............................ 2 rouges (b, c)
+//   M5  la liste en clair bouge ............................ 2 rouges (b, c) ; ↻ 25 déc. 2026 : elle a bougé sur décision, de #ca8a04 à #855a00
 //   M6  la liste en dur dans le JS ......................... 4 rouges (b, et les gardes des seuils)
 //   M7  l'impression perd le fond clair .................... 1 rouge  (b)
 //   M8  le jaune des barres bouge .......................... 2 rouges (b, et la garde de l'orange)

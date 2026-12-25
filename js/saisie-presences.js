@@ -1746,6 +1746,7 @@ function chargerTableauPresences(dateStr, estVerrouille) {
             <input type="number"
                    class="controle-form input-periodes ${obtenirClasseSaisiePeriodes(periodesPresence, nombrePeriodesSeance, estFacultatif)}"
                    id="periodes_${etudiant.da}"
+                   aria-label="${echapperHtml(('Périodes de présence de ' + (etudiant.prenom || '') + ' ' + (etudiant.nom || '')).trim())}"
                    value="${periodesPresence}"
                    min="0"
                    max="${nombrePeriodesSeance}"

@@ -111,7 +111,7 @@
         };
 
         // --- Affichage console ---
-        console.group('%c[Migration] Diagnostic complet', 'font-weight:bold; font-size:14px; color:#4CAF50');
+        console.group('%c[Migration] Diagnostic complet', 'font-weight:bold; font-size:var(--taille-controle); color:#4CAF50');
 
         console.table({
             'Total': { valeur: rapport.fichiers.total },
@@ -283,7 +283,7 @@
 
         const rapport = { nbMigres, nbIncoherents, incoherents };
 
-        console.group('%c[Migration] Suppression fichierId', 'font-weight:bold; font-size:14px; color:#2196F3');
+        console.group('%c[Migration] Suppression fichierId', 'font-weight:bold; font-size:var(--taille-controle); color:#2196F3');
         if (nbIncoherents > 0) {
             console.warn(`Incohérents (NON migrés) : ${nbIncoherents}`);
             console.table(incoherents);

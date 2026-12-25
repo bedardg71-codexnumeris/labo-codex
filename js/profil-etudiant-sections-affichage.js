@@ -858,7 +858,7 @@ function _ligneDescriptionContexte(alerte) {
     if (!alerte.description) return '';
     const couleur = alerte.niveau === 'tres-favorable' || alerte.niveau === 'favorable' ? '#16a34a'
         : alerte.niveau === 'modere' ? '#ca8a04' : '#ea580c';
-    return `<p style="font-size: 0.9rem; color: ${couleur}; font-weight: 600; margin-bottom: 8px;">
+    return `<p style="font-size: var(--taille-controle); color: ${couleur}; font-weight: 600; margin-bottom: 8px;">
                     ${alerte.description}
                 </p>`;
 }
@@ -934,7 +934,7 @@ function genererSectionAccompagnement(da) {
                         En attente de données
                     </div>
                     <p class="profil-texte-petit-gris">Le contexte sera analysé après la saisie des premières données.</p>
-                    <button data-action="ouvrirModalConfidentiel" data-param="${echapperHtml(da)}" class="btn btn-secondaire" style="margin-top: 12px; font-size: 0.85rem;" data-tooltip="profil-confidentiel">
+                    <button data-action="ouvrirModalConfidentiel" data-param="${echapperHtml(da)}" class="btn btn-secondaire" style="margin-top: 12px; font-size: var(--taille-controle);" data-tooltip="profil-confidentiel">
                         <img src="icons/luciole/confidentiel.svg" alt="" class="btn-inline-icon"> Confidentiel ${_pastilleConfidentielVisible(da) ? '<span>\u25CF</span>' : ''}
                     </button>
                 </div>
@@ -1114,7 +1114,7 @@ function genererSectionAccompagnement(da) {
                      donc avant tout chiffre : il faut le lire avant de lire ce
                      qu'il disqualifie, pas après. -->
                 ${conversionAveugle ? `
-                <div style="margin: 12px 0; padding: 10px 12px; background: var(--alerte-fond-attention, rgba(232,168,56,0.10)); border-left: 3px solid var(--orange-attention, #e8a838); border-radius: 0 4px 4px 0; font-size: 0.85rem; color: var(--gris-fonce);">
+                <div style="margin: 12px 0; padding: 10px 12px; background: var(--alerte-fond-attention, rgba(232,168,56,0.10)); border-left: 3px solid var(--orange-attention, #e8a838); border-radius: 0 4px 4px 0; font-size: var(--taille-controle); color: var(--gris-fonce);">
                     <strong style="color: var(--orange-attention, #e8a838);">Dépistage incomplet</strong><br>
                     ${echapperHtml(conversionAveugle.message)}
                 </div>` : ''}
@@ -1209,7 +1209,7 @@ function genererSectionAccompagnement(da) {
                 </p>
 
                 <p class="profil-texte-paragraphe" style="margin-top: 12px;"><strong>Progression par critère :</strong> <span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal;">(moyennes sur ${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')})</span></p>
-                <ul style="margin-left: 20px; color: var(--gris-fonce); font-size: 0.9rem;">
+                <ul style="margin-left: 20px; color: var(--gris-fonce); font-size: var(--taille-controle);">
                     ${(() => {
                         // ⚠⚠ #542 lot 3, pas 3c-2 — LE NIVEAU D'UN CRITÈRE VIENT DE
                         // L'ÉCHELLE, PLUS D'UN TERNAIRE.
@@ -1298,7 +1298,7 @@ function genererSectionAccompagnement(da) {
                     if (!isNaN(aVal) && window.sousLePalierRares(aVal)) alertes.push('Assiduité ' + alerteContexte.A);
                     if (!isNaN(cVal) && window.sousLePalierRares(cVal)) alertes.push('Complétion ' + alerteContexte.C);
                     if (alertes.length === 0) return '';
-                    return '<div style="margin-top: 12px; padding: 8px 12px; background: var(--alerte-fond-attention, rgba(232,168,56,0.08)); border-left: 3px solid var(--orange-attention, #e8a838); border-radius: 0 4px 4px 0; font-size: 0.85rem; color: var(--orange-attention, #e8a838);">' +
+                    return '<div style="margin-top: 12px; padding: 8px 12px; background: var(--alerte-fond-attention, rgba(232,168,56,0.08)); border-left: 3px solid var(--orange-attention, #e8a838); border-radius: 0 4px 4px 0; font-size: var(--taille-controle); color: var(--orange-attention, #e8a838);">' +
                         '<strong>Mobilisation :</strong> ' + alertes.join(' · ') +
                         '</div>';
                 })()}
@@ -1334,7 +1334,7 @@ function genererSectionAccompagnement(da) {
                     <strong>Services adaptés :</strong> ${etudiant.caf === 'Oui' ? 'Mesure d\'aide' : ''}${etudiant.caf === 'Oui' && etudiant.sa === 'Oui' ? ', ' : ''}${etudiant.sa === 'Oui' ? 'SA' : ''} ${etudiant.caf !== 'Oui' && etudiant.sa !== 'Oui' ? 'Aucun' : ''}
                 </p>
 
-                <button data-action="ouvrirModalConfidentiel" data-param="${da}" class="btn btn-secondaire" style="margin-top: 12px; font-size: 0.85rem;" data-tooltip="profil-confidentiel">
+                <button data-action="ouvrirModalConfidentiel" data-param="${da}" class="btn btn-secondaire" style="margin-top: 12px; font-size: var(--taille-controle);" data-tooltip="profil-confidentiel">
                     <img src="icons/luciole/confidentiel.svg" alt="" class="btn-inline-icon"> Confidentiel ${_pastilleConfidentielVisible(da) ? '<span>\u25CF</span>' : ''}
                 </button>
             </div>
@@ -1508,7 +1508,7 @@ function genererSectionAccompagnement(da) {
 
                     corps += `
                 <div style="margin-bottom: ${index === blocs.length - 1 && horsEchelle.length === 0 ? '0' : '12px'};">
-                    <h4 style="color: ${couleur}; font-size: 0.9rem; margin-bottom: 10px; font-weight: 600; text-transform: uppercase;">
+                    <h4 style="color: ${couleur}; font-size: var(--taille-controle); margin-bottom: 10px; font-weight: 600; text-transform: uppercase;">
                         ${echapperHtml(titre)}
                     </h4>
                     <div style="background: ${couleur}22; border-left: 4px solid ${couleur}; padding: 10px 12px;">
@@ -1571,7 +1571,7 @@ function _historiqueInterventionsHTML(da, interventions) {
         <!-- Historique compact -->
         <div class="u-mt-15">
             <div class="u-flex-between u-mb-10">
-                <h4 style="color: var(--accent-primaire); font-size: 0.95rem; margin: 0; font-weight: 600;" data-tooltip="profil-historique">
+                <h4 style="color: var(--accent-primaire); font-size: var(--taille-base); margin: 0; font-weight: 600;" data-tooltip="profil-historique">
                     HISTORIQUE ${interventions && interventions.length > 0 ? `(${interventions.length} intervention${interventions.length > 1 ? 's' : ''})` : ''}
                 </h4>
                 <button class="btn btn-principal" data-action="naviguerVersNouvelleIntervention" data-param="${da}">+ Nouvelle intervention</button>
@@ -1582,7 +1582,7 @@ function _historiqueInterventionsHTML(da, interventions) {
     if (!interventions || interventions.length === 0) {
         html += `
             <div class="carte profil-zone-centre-fond-bleu">
-                <div class="u-texte-gris" style="font-size: 0.95rem; font-style: italic;">
+                <div class="u-texte-gris" style="font-size: var(--taille-base); font-style: italic;">
                     Aucune intervention documentée. Les interventions RàI apparaîtront ici.
                 </div>
             </div>
@@ -1626,7 +1626,7 @@ function _historiqueInterventionsHTML(da, interventions) {
                     <span class="badge-intervention-vert">
                         ${typeLibelle} · ${echapperHtml(badgeTexte)}
                     </span>
-                    <span class="u-texte-bleu" style="font-weight: 600; font-size: 0.9rem;">
+                    <span class="u-texte-bleu" style="font-weight: 600; font-size: var(--taille-controle);">
                         ${dateFormatee}
                     </span>
                     ${noteIndividuelle ? `
@@ -2902,7 +2902,7 @@ function genererSectionProductions(da) {
     if (productionsAEvaluer.length === 0) {
         return `
             <div class="profil-zone-grande-bleu">
-                <p class="u-texte-gris" style="font-size: 1.1rem;">Aucune production configurée</p>
+                <p class="u-texte-gris" style="font-size: var(--taille-titre-carte);">Aucune production configurée</p>
                 <p class="u-texte-gris-clair u-mt-10">Crée des productions dans la section Matériel → Productions</p>
             </div>
         `;
@@ -3341,7 +3341,7 @@ function genererBandeauContexteProfil() {
         }
     }
 
-    return `<span style="margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 0.78rem; color: var(--texte-muted);">
+    return `<span style="margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: var(--taille-petit); color: var(--texte-muted);">
         <span>${nomTrimestre || '—'}</span>
         <span>|</span>
         <span>${nomCours || '—'}</span>
@@ -3356,10 +3356,10 @@ function genererSectionProgression(da) {
     if (typeof obtenirSnapshotsEtudiant !== 'function') {
         return `
             <div class="profil-zone-moyenne-bleu">
-                <p class="u-texte-gris" style="font-size: 0.95rem;">
+                <p class="u-texte-gris" style="font-size: var(--taille-base);">
                     Le module de captures n'est pas encore initialisé.
                 </p>
-                <p class="u-texte-gris-clair u-mt-10" style="font-size: 0.85rem;">
+                <p class="u-texte-gris-clair u-mt-10" style="font-size: var(--taille-controle);">
                     Les graphiques de progression seront disponibles une fois que des données auront été collectées.
                 </p>
             </div>
@@ -3376,10 +3376,10 @@ function genererSectionProgression(da) {
                 <h4 class="profil-section-titre-large" style="margin-bottom: 15px;">
                     Aucune donnée de progression disponible
                 </h4>
-                <p class="u-texte-gris u-mb-10" style="font-size: 0.95rem;">
+                <p class="u-texte-gris u-mb-10" style="font-size: var(--taille-base);">
                     Les graphiques de progression afficheront l'évolution temporelle des indices A-C-P-E une fois que des données auront été collectées.
                 </p>
-                <p class="u-texte-gris-clair" style="font-size: 0.85rem;">
+                <p class="u-texte-gris-clair" style="font-size: var(--taille-controle);">
                     Les captures sont enregistrées automatiquement chaque semaine et lors d'interventions RàI terminées.
                 </p>
             </div>
@@ -3402,7 +3402,7 @@ function genererSectionProgression(da) {
 
     // Créer le HTML avec le canvas
     const checkboxSansReprises = aDesJetonsReprise ? `
-                <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--vert-succes); font-size: 0.85rem; margin-left: 8px;">
+                <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-controle); margin-left: 8px;">
                     <input type="checkbox" checked data-on-change="togglePSansReprisesIndivHandler" data-da="${da}">
                     <svg width="16" height="2"><line x1="0" y1="1" x2="16" y2="1" stroke="var(--vert-succes)" stroke-width="1.5" stroke-dasharray="4 2"/></svg>
                     P sans reprises
@@ -3413,17 +3413,17 @@ function genererSectionProgression(da) {
             <!-- Légende des indices -->
             <div style="background: var(--surface-conteneur, #142428); padding: 12px 20px; border-radius: 6px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
                 <span style="font-weight: 600; color: var(--gris-fonce);">Indices :</span>
-                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #1976D2; font-size: 0.78rem;">
+                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-petit);">
                     <input type="checkbox" checked data-on-change="toggleIndiceIndivHandler" data-label="Assiduité (A)" data-da="${da}">
                     <span style="width: 10px; height: 10px; background: #1976D2; border-radius: 50%; display: inline-block;"></span>
                     Assiduité (A)
                 </label>
-                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #FF6B35; font-size: 0.78rem;">
+                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-petit);">
                     <input type="checkbox" checked data-on-change="toggleIndiceIndivHandler" data-label="Complétion (C)" data-da="${da}">
                     <span style="width: 10px; height: 10px; background: #FF6B35; border-radius: 50%; display: inline-block;"></span>
                     Complétion (C)
                 </label>
-                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #4CAF50; font-size: 0.78rem;">
+                <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-petit);">
                     <input type="checkbox" checked data-on-change="toggleIndiceIndivHandler" data-label="Performance (P)" data-da="${da}">
                     <span style="width: 10px; height: 10px; background: #4CAF50; border-radius: 50%; display: inline-block;"></span>
                     Performance (P)
@@ -3512,7 +3512,7 @@ function _genererGraphiqueCriteresHTML(da) {
         // ET dans l'attribut : le navigateur rend le nom exact à `dataset.critere`, que la bascule compare au nom de la courbe.
         // (Avant : une barre oblique devant l'apostrophe, relue telle quelle : « Qualité de l'expression » ne se masquait pas.)
         const critereEchappe = echapperHtml(critere);
-        return `<label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: ${couleur}; font-size: 0.78rem;">
+        return `<label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--texte-principal); font-size: var(--taille-petit);">
             <input type="checkbox" checked data-on-change="toggleCritereIndivHandler" data-critere="${critereEchappe}" data-da="${da}">
             <span style="width: 10px; height: 10px; background: ${couleur}; border-radius: 50%; display: inline-block;"></span>
             ${critereEchappe}
@@ -4211,7 +4211,7 @@ function genererSectionTravaux(da) {
     if (fichiers.length === 0) {
         return `
             <div class="profil-zone-grande-bleu">
-                <p style="color: var(--gris-moyen); font-size: 1.1rem;">Aucun travail soumis</p>
+                <p style="color: var(--gris-moyen); font-size: var(--taille-titre-carte);">Aucun travail soumis</p>
                 <p style="color: var(--gris-clair); margin-top: 10px;">Importe des travaux depuis l'onglet Travaux &gt; Import</p>
             </div>
         `;

@@ -56,7 +56,7 @@ body.vue-simple #bandeau-mise-a-jour [data-action="afficherModalNouveautes"] {
 }
 
 .entete-menu-sous {
-    font-size: 12px;
+    font-size: var(--taille-petit);
     opacity: 0.75;
 }
 
@@ -68,7 +68,7 @@ body.vue-simple .codex-menu {
 
 .vs-phrase-sauvegarder {
     margin: 0 0 6px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     line-height: 1.45;
     color: var(--texte-principal);
 }
@@ -90,13 +90,13 @@ body.vue-simple .codex-menu {
 }
 
 .vs-titre {
-    font-size: 1.5rem;
+    font-size: var(--taille-titre-ecran);
     color: var(--texte-principal);
 }
 
 .vs-sous-titre {
     margin: 0 0 10px;
-    font-size: 1.05rem;
+    font-size: var(--taille-titre-carte);
     color: var(--texte-principal);
 }
 
@@ -108,7 +108,7 @@ body.vue-simple .codex-menu {
 }
 
 .vs-note {
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
 }
 
 .vs-etat {
@@ -170,7 +170,7 @@ body.vue-simple .codex-menu {
     background: var(--alerte-fond-attention);
     color: var(--alerte-texte-attention);
     border: 1px solid var(--alerte-bordure-attention);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .vs-refusees p {
@@ -235,21 +235,21 @@ body.vue-simple .codex-menu {
 
 .vs-etape-titre {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     font-weight: 600;
     color: var(--texte-principal);
 }
 
 .vs-etape-texte {
     margin: 4px 0 12px;
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     line-height: 1.45;
     color: var(--texte-secondaire);
 }
 
 .vs-etape-etat {
     margin: 0 0 12px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 600;
     color: var(--accent-primaire);
 }
@@ -278,14 +278,14 @@ body.vue-simple .codex-menu {
     border-radius: var(--radius-petit);
     background: var(--btn-principal);
     color: white;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     letter-spacing: 0.02em;
 }
 
 .vs-famille-lignes {
     margin: 0 0 14px;
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     line-height: 1.45;
 }
 
@@ -420,7 +420,7 @@ body.vue-simple .codex-menu {
 }
 
 .vs-table thead th {
-    font-size: 0.82rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     color: var(--texte-secondaire);
 }
@@ -479,7 +479,7 @@ body.vue-simple .codex-menu {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 14px;
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 
@@ -694,14 +694,14 @@ body.vue-simple .codex-menu {
 
 .vs-note-valeur {
     width: 90px;
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
 .vs-note-detail {
     color: var(--texte-secondaire);
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
 }
 
 /* La note provisoire (8 déc. 2026) : sous « En attente », en plus pâle (Grégoire). */
@@ -741,7 +741,7 @@ body.vue-simple .codex-menu {
 .tn-production-hors {
     display: block;
     margin-top: 2px;
-    font-size: 0.72rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     font-style: italic;
     color: var(--texte-secondaire);

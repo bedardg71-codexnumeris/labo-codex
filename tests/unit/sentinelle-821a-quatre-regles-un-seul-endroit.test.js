@@ -192,12 +192,12 @@ describe('Les mots et les couleurs de A et C — un seuil sur un scalaire, régl
             [85, 'Quelques absences', 'Quelques travaux manquants', 'var(--zone-signale-texte)'],
             [86, 'Quelques absences', 'Quelques travaux manquants', 'var(--zone-signale-texte)'],
             [89, 'Quelques absences', 'Quelques travaux manquants', 'var(--zone-signale-texte)'],
-            [90, 'Absences rares', 'Travaux manquants rares', 'var(--vert-succes)'],
-            [91, 'Absences rares', 'Travaux manquants rares', 'var(--vert-succes)'],
-            [94, 'Absences rares', 'Travaux manquants rares', 'var(--vert-succes)'],
-            [95, 'Aucune absence ou presque', 'Aucun travail manquant ou presque', '#0284c7'],
-            [96, 'Aucune absence ou presque', 'Aucun travail manquant ou presque', '#0284c7'],
-            [100, 'Aucune absence ou presque', 'Aucun travail manquant ou presque', '#0284c7']
+            [90, 'Absences rares', 'Travaux manquants rares', 'var(--texte-vert)'],
+            [91, 'Absences rares', 'Travaux manquants rares', 'var(--texte-vert)'],
+            [94, 'Absences rares', 'Travaux manquants rares', 'var(--texte-vert)'],
+            [95, 'Aucune absence ou presque', 'Aucun travail manquant ou presque', 'var(--texte-bleu)'],
+            [96, 'Aucune absence ou presque', 'Aucun travail manquant ou presque', 'var(--texte-bleu)'],
+            [100, 'Aucune absence ou presque', 'Aucun travail manquant ou presque', 'var(--texte-bleu)']
         ];
         for (const [v, a, c, couleur] of attendu) {
             expect(win.interpreterAssiduite(v).niveau, `A ${v}`).toBe(a);
@@ -220,8 +220,8 @@ describe('Les mots et les couleurs de A et C — un seuil sur un scalaire, régl
         expect(win.interpreterCompletion(55).niveau).toBe('Quelques travaux manquants');
         expect(win.interpreterCompletion(66).niveau).toBe('Travaux manquants rares');
         expect(win.interpreterAssiduite(77).niveau).toBe('Aucune absence ou presque');
-        expect(win.obtenirCouleurSelonSeuils(76)).toBe('var(--vert-succes)');
-        expect(win.obtenirCouleurSelonSeuils(77)).toBe('#0284c7');
+        expect(win.obtenirCouleurSelonSeuils(76)).toBe('var(--texte-vert)');
+        expect(win.obtenirCouleurSelonSeuils(77)).toBe('var(--texte-bleu)');
     });
 
     it('un `seuilsInterpretation` stocké PARTIEL est comblé par les défauts, et la valeur stockée ne bouge pas', () => {

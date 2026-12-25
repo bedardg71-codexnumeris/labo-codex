@@ -86,7 +86,7 @@ function rendreRapport() {
 
         var scoreBloc = calculerScoreBloc(qsAvecRep, res);
         if (scoreBloc.nb > 0) {
-            html.push(' <span style="font-size:14px;font-weight:400;color:var(--texte-secondaire)">\u2014 ' + formaterNombre(scoreBloc.moyenne, 2) + ' / 4</span>');
+            html.push(' <span style="font-size:var(--taille-controle);font-weight:400;color:var(--texte-secondaire)">\u2014 ' + formaterNombre(scoreBloc.moyenne, 2) + ' / 4</span>');
         }
         html.push('</div>');
 

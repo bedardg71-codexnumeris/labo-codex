@@ -773,7 +773,7 @@ function genererAffichageNotesIndividuelles(notesIndividuelles) {
         const etudiant = trouver(groupe, da);
         if (etudiant) {
             lignes += `
-                <div style="margin-bottom: 8px; font-size: 0.9rem;">
+                <div style="margin-bottom: 8px; font-size: var(--taille-controle);">
                     <strong>${echapperHtml(etudiant.prenom)} ${echapperHtml(etudiant.nom)}:</strong> ${noteAff}
                 </div>
             `;
@@ -784,7 +784,7 @@ function genererAffichageNotesIndividuelles(notesIndividuelles) {
             ? echapperHtml(fiche.prenom) + ' ' + echapperHtml(fiche.nom)
             : (enAnonymisation ? '---' : echapperHtml(da));
         lignes += `
-                <div class="etud-texte-gris-clair" style="margin-bottom: 8px; font-size: 0.9rem;">
+                <div class="etud-texte-gris-clair" style="margin-bottom: 8px; font-size: var(--taille-controle);">
                     <strong>${qui}</strong> (n'est plus dans le groupe) : ${noteAff}
                 </div>
             `;
@@ -947,7 +947,7 @@ function ouvrirIntervention(interventionId, options) {
                 </label>
                 <textarea id="note-${etudiant.da}" class="controle-form" rows="1"
                           ${_attributsTexteLibre('Note individuelle…')}
-                          style="font-size: 0.85rem; resize: vertical;">${_valeurTexteLibre(noteExistante)}</textarea>
+                          style="font-size: var(--taille-controle); resize: vertical;">${_valeurTexteLibre(noteExistante)}</textarea>
                 <span class="${niveauBadge ? `badge-rai-${niveauBadge}` : 'badge-attente'}">${niveauBadge ? `Niveau ${niveauBadge}` : 'En attente'}</span>
             </div>
         `;
@@ -1063,7 +1063,7 @@ function ouvrirIntervention(interventionId, options) {
                 <!-- Colonne gauche: Aperçu du sous-groupe (40%) -->
                 <div>
                     <h4 data-tooltip="interv-apercu-sous-groupe">${V().titreApercu}</h4>
-                    <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 15px;">
+                    <p class="text-muted" style="font-size: var(--taille-controle); margin-bottom: 15px;">
                         Cette agrégation des profils des étudiant·es vise à éclairer ta préparation.
                     </p>
                     <div id="analyseTempsReel"></div>
@@ -1072,7 +1072,7 @@ function ouvrirIntervention(interventionId, options) {
                 <!-- Colonne droite: Liste des étudiants avec notes (60%) -->
                 <div>
                     <h4 data-tooltip="interv-presences-notes">${V().titrePresences}</h4>
-                    <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 15px;">
+                    <p class="text-muted" style="font-size: var(--taille-controle); margin-bottom: 15px;">
                         ${V().aidePresences}
                     </p>
 
@@ -1086,7 +1086,7 @@ function ouvrirIntervention(interventionId, options) {
             <!-- Critères ciblés et objectif visé -->
             <div class="carte" style="margin-bottom: 20px;">
                 <h4 class="intervention-mt-0" data-tooltip="interv-criteres-cibles">${echapperHtml(lignesCiblables.objectifs.length > 0 ? MOTS_CIBLES.titreAvecObjectifs : MOTS_CIBLES.titre)}</h4>
-                <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 10px;">
+                <p class="text-muted" style="font-size: var(--taille-controle); margin-bottom: 10px;">
                     Sur quoi porte l'intervention ? Pré-cochés selon les défis communs du sous-groupe.
                 </p>
                 <div id="criteresCiblesContainer">
@@ -1096,7 +1096,7 @@ function ouvrirIntervention(interventionId, options) {
                 <hr style="margin: 15px 0; border: none; border-top: 1px solid var(--bordure-claire);">
 
                 <h4 class="intervention-mt-0" data-tooltip="interv-objectif-vise">Objectif visé</h4>
-                <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 10px;">
+                <p class="text-muted" style="font-size: var(--taille-controle); margin-bottom: 10px;">
                     Qu'espères-tu voir changer à la suite de cette intervention ?
                 </p>
                 <div style="display: flex; gap: 10px; align-items: start;">
@@ -1111,7 +1111,7 @@ function ouvrirIntervention(interventionId, options) {
             <!-- Observations générales (pleine largeur) -->
             <div class="carte" style="margin-bottom: 20px;">
                 <h4 class="intervention-mt-0">Observations générales</h4>
-                <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 10px;">
+                <p class="text-muted" style="font-size: var(--taille-controle); margin-bottom: 10px;">
                     Note tes observations durant l'intervention (stratégies à nouveau enseignées, réception du groupe...)
                 </p>
                 <!-- #733 — règle 1 : texte libre de l'enseignant (ou importé) dans du HTML → echapperHtml, comme le bilan plus bas -->
@@ -1128,7 +1128,7 @@ function ouvrirIntervention(interventionId, options) {
                 var bilan = intervention.bilan || {};
                 return '<div class="carte" style="margin-bottom: 20px;">' +
                     '<h4 class="intervention-mt-0" data-tooltip="interv-bilan">' + V().titreBilan + '</h4>' +
-                    '<p class="text-muted" style="font-size: 0.9rem; margin-bottom: 15px;">' + V().aideBilan + '</p>' +
+                    '<p class="text-muted" style="font-size: var(--taille-controle); margin-bottom: 15px;">' + V().aideBilan + '</p>' +
                     bilanTableau +
                     '<div style="margin-bottom: 15px;">' +
                         '<label class="label-formulaire">Objectif atteint ?</label>' +
@@ -1287,7 +1287,7 @@ function _casesDesCibles(intervention, lignes) {
         return '<p class="text-muted" style="font-style: italic;">' + echapperHtml(MOTS_CIBLES.sansGrille) + '</p>';
     }
     var soloActive = typeof obtenirPreference !== 'function' || obtenirPreference('afficherDescriptionsSOLO') !== false;
-    var compteur = '<span class="critere-defi-count" style="font-size: 0.8rem; color: var(--gris-moyen);"></span>';
+    var compteur = '<span class="critere-defi-count" style="font-size: var(--taille-petit); color: var(--gris-moyen);"></span>';
     var casesCriteres = lignes.criteres.map(function(l) {
         var c = l.critere;
         // 27 nov. 2026 : un nom enregistré qui ne diffère que par les majuscules, les accents ou les espaces reste coché.
@@ -1298,7 +1298,7 @@ function _casesDesCibles(intervention, lignes) {
         // l'intervention, il n'est simplement pas étiqueté. #740 (16 sept.) : il n'est jamais PROPOSÉ — ni compté
         // « en défi » ni pré-coché. #1117 (19 oct. 2026) : observation SOLO désactivée, pas de badge non plus.
         var badgeSolo = niveauLabel && soloActive
-            ? '<span class="badge-sys" style="font-size: 0.75rem; padding: 2px 6px; opacity: 0.7;">' + echapperHtml(niveauLabel) + '</span>'
+            ? '<span class="badge-sys" style="font-size: var(--taille-petit); padding: 2px 6px; opacity: 0.7;">' + echapperHtml(niveauLabel) + '</span>'
             : '';
         return '<label style="display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer;">' +
             '<input type="checkbox" class="critere-cible-cb" value="' + echapperHtml(c.nom) + '" ' + checked + ' style="width: auto; margin: 0;">' +
@@ -1311,7 +1311,7 @@ function _casesDesCibles(intervention, lignes) {
             '<input type="checkbox" class="objectif-cible-cb" value="' + echapperHtml(o.cle) + '" data-libelle="' + echapperHtml(o.etiquette) + '" data-criteres="' + echapperHtml(o.criteres.join('|')) + '" ' +
                 (dejaObjectifs.has(o.cle) ? 'checked' : '') + ' style="width: auto; margin: 3px 0 0;">' +
             '<span><span>' + echapperHtml(o.etiquette) + '</span> ' +
-                '<span class="badge-sys" style="font-size: 0.75rem; padding: 2px 6px; opacity: 0.7;">' + echapperHtml(MOTS_CIBLES.objectif) + '</span> ' + compteur +
+                '<span class="badge-sys" style="font-size: var(--taille-petit); padding: 2px 6px; opacity: 0.7;">' + echapperHtml(MOTS_CIBLES.objectif) + '</span> ' + compteur +
                 (o.criteres.length ? '<span class="cible-objectif-criteres">' + echapperHtml(MOTS_CIBLES.criteres(o.criteres.join(', '))) + '</span>' : '') +
             '</span></label>';
     }).join('');
@@ -1353,7 +1353,7 @@ function _tableauDuBilan(intervention) {
     var B = window.BilanIntervention;
     if (!B) return '';
     if (!intervention.snapshotAvant) {
-        return '<p class="text-muted" style="font-style: italic; font-size: 0.9rem;">' + echapperHtml(MOTS_CIBLES.sansDonnees) + '</p>';
+        return '<p class="text-muted" style="font-style: italic; font-size: var(--taille-controle);">' + echapperHtml(MOTS_CIBLES.sansDonnees) + '</p>';
     }
     var complet = !_surService();
     var clesGrilleBilan = clesCriteresGrilleReference();

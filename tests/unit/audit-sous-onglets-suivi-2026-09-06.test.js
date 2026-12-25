@@ -344,7 +344,7 @@ describe('5 · Interventions — gestes et écritures', () => {
         expect(bloc).toContain('Alice');
         // Constat d'origine (6 sept.) : ni « Boréal » ni « 2000002 » — sa note n'était pas rendue. Boréal a quitté le
         // trimestre : plus de fiche, donc son DA, grisé, avec la mention ; le compteur compte ses deux lignes.
-        expect(bloc).toContain('<div class="etud-texte-gris-clair" style="margin-bottom: 8px; font-size: 0.9rem;">');
+        expect(bloc).toContain('<div class="etud-texte-gris-clair" style="margin-bottom: 8px; font-size: var(--taille-controle);">');
         expect(bloc).toContain('<strong>2000002</strong> (n\'est plus dans le groupe) : b');
         expect((bloc.match(/<strong>(\d+)<\/strong>/) || [])[1]).toBe('2');
     });

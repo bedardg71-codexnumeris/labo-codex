@@ -1000,7 +1000,7 @@ async function afficherListePratiquesSidebar() {
         html += `
             <div class="sidebar-item${activeClass}" data-action="chargerConfigurationPratique" data-param="${p.id}">
                 <div class="sidebar-item-titre">${echapperHtml(nomAffiche)}</div>
-                ${auteur ? `<div style="font-size: 0.85rem; color: var(--gris-moyen); margin-top: 3px;">${echapperHtml(auteur)}</div>` : ''}
+                ${auteur ? `<div style="font-size: var(--taille-controle); color: var(--gris-moyen); margin-top: 3px;">${echapperHtml(auteur)}</div>` : ''}
                 ${estActiveSysteme ? '<div style="margin-top: 5px;"><span class="sidebar-item-badge">Active</span></div>' : ''}
             </div>
         `;

@@ -230,8 +230,8 @@
 
             <div class="modal-actions" style="flex-wrap: wrap; align-items: center">
                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-right: auto">
-                    <label for="select-rappel-backup" style="color: var(--texte-secondaire); font-size: 0.9rem">Rappel :</label>
-                    <select id="select-rappel-backup" style="padding: 0.4rem 0.6rem; border: 1px solid var(--gris-moyen); border-radius: var(--radius-moyen); font-size: 0.9rem; background: var(--surface-carte); color: var(--texte-secondaire); cursor: pointer">
+                    <label for="select-rappel-backup" style="color: var(--texte-secondaire); font-size: var(--taille-controle)">Rappel :</label>
+                    <select id="select-rappel-backup" style="padding: 0.4rem 0.6rem; border: 1px solid var(--gris-moyen); border-radius: var(--radius-moyen); font-size: var(--taille-controle); background: var(--surface-carte); color: var(--texte-secondaire); cursor: pointer">
                         <option value="7">Dans 7 jours</option>
                         <option value="14" selected>Dans 14 jours</option>
                         <option value="30">Dans 30 jours</option>

@@ -85,7 +85,10 @@ test('#703 · grille passée en « Analytique » avec des critères sans type : 
     // ⚠ 20 sept. 2026 — la spec figeait « 37 px », la hauteur du bouton standard SOUS macOS. `.btn` n'a ni `min-height`
     // ni `line-height` : sa hauteur suit la police du système, et WebKit sous Ubuntu la dessine à 36 px (run GitHub
     // 35469302437 : « Expected: >= 37, Received: 36 »). Comparé à l'étalon de la même page, le jugement ne dépend plus de la police.
-    expect(mesure.hauteurStandard, 'l\'étalon distingue les deux variantes : sans cela, la comparaison ne juge rien').toBeGreaterThan(mesure.hauteurCompacte);
+    // ↻ 1.298, lot 4 : tout bouton fait 44 px au moins hors des zones denses (#879 fermé par la règle) ; la variante
+    // compacte ne se distingue donc plus par sa hauteur. Le jugement devient direct : 44 px, et pas moins que l'étalon.
+    expect(mesure.hauteurStandard).toBeGreaterThanOrEqual(44);
+    expect(mesure.hauteurCompacte).toBeGreaterThanOrEqual(44);
     expect(mesure.hauteurBouton).toBeGreaterThanOrEqual(mesure.hauteurStandard);
 
     // LE GESTE.

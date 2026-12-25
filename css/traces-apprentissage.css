@@ -17,7 +17,7 @@
 .ta-sous-titre {
     margin: 0 0 8px;
     color: var(--texte-principal);
-    font-size: 1rem;
+    font-size: var(--taille-base);
 }
 
 .ta-tableau {
@@ -35,7 +35,7 @@
 .ta-tableau .ta-critere th {
     background: var(--surface-conteneur);
     color: var(--texte-secondaire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 600;
 }
 
@@ -69,13 +69,13 @@
 
 .ta-retire {
     color: var(--texte-secondaire);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
 }
 
 .ta-note {
     margin: 0;
     color: var(--texte-secondaire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 /* ============================================================================
@@ -90,7 +90,7 @@
 .ta-notes-critere {
     margin: 12px 0 4px;
     color: var(--texte-secondaire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 600;
 }
 
@@ -118,7 +118,7 @@
 
 .ta-note-tete {
     color: var(--texte-secondaire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 .ta-note-origine::before {
@@ -182,7 +182,7 @@
     border: 1px solid var(--texte-secondaire);
     border-radius: 999px;
     color: var(--texte-secondaire);
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
     white-space: nowrap;
 }
@@ -208,7 +208,7 @@
     gap: 8px;
     margin: 0 0 8px;
     color: var(--texte-principal);
-    font-size: 1rem;
+    font-size: var(--taille-base);
 }
 
 .os-pastille {
@@ -225,7 +225,7 @@
 
 .os-compte {
     color: var(--texte-secondaire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
 }
@@ -247,7 +247,7 @@
 .os-hors-depistage,
 .os-niveau-lu {
     color: var(--texte-secondaire);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 400;
 }
 
@@ -271,7 +271,7 @@
     margin: 4px 0 0;
     padding: 0;
     color: var(--texte-secondaire);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 400;
 }
 

@@ -1140,12 +1140,12 @@ function mettreAJourSeancesHoraireV2() {
         html += `
             <div class="seance-horaire-ligne">
                 <label>Séance ${i + 1}</label>
-                <select id="v2-hor-seance-${i}-jour" class="controle-form" data-on-change="sauvegarderChampHoraireV2">
+                <select id="v2-hor-seance-${i}-jour" aria-label="Séance ${i + 1}, jour" class="controle-form" data-on-change="sauvegarderChampHoraireV2">
                     ${jours.map(j => `<option value="${j}" ${j === jourDefaut ? 'selected' : ''}>${j}</option>`).join('')}
                 </select>
-                <input type="time" id="v2-hor-seance-${i}-debut" class="controle-form" value="${DEBUT_PAR_DEFAUT}" data-on-change="changerHeuresSeanceHoraireV2" data-param="${i}">
+                <input type="time" id="v2-hor-seance-${i}-debut" aria-label="Séance ${i + 1}, début" class="controle-form" value="${DEBUT_PAR_DEFAUT}" data-on-change="changerHeuresSeanceHoraireV2" data-param="${i}">
                 <span>à</span>
-                <input type="time" id="v2-hor-seance-${i}-fin" class="controle-form" value="${FIN_PAR_DEFAUT}" data-on-change="changerHeuresSeanceHoraireV2" data-param="${i}">
+                <input type="time" id="v2-hor-seance-${i}-fin" aria-label="Séance ${i + 1}, fin" class="controle-form" value="${FIN_PAR_DEFAUT}" data-on-change="changerHeuresSeanceHoraireV2" data-param="${i}">
                 <div class="seance-horaire-periodes">
                     <input type="number" id="v2-hor-seance-${i}-periodes" class="controle-form controle-form-compact"
                            min="1" max="8" step="1" title="Nombre de périodes de cette séance" required
@@ -1153,7 +1153,7 @@ function mettreAJourSeancesHoraireV2() {
                            data-on-input="saisirPeriodesSeanceHoraireV2" data-on-change="sauvegarderChampHoraireV2" data-param="${i}">
                     <span id="v2-hor-seance-${i}-periodes-unite" class="seance-horaire-unite">pér.</span>
                 </div>
-                <input type="text" id="v2-hor-seance-${i}-local" class="controle-form" placeholder="Local" data-on-change="sauvegarderChampHoraireV2">
+                <input type="text" id="v2-hor-seance-${i}-local" aria-label="Séance ${i + 1}, local" class="controle-form" placeholder="Local" data-on-change="sauvegarderChampHoraireV2">
             </div>
         `;
     }

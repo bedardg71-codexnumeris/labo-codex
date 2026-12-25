@@ -40,7 +40,7 @@ function blocGuidePages() {
 
 describe('Guides · A — une seule échelle, partagée par les deux familles', () => {
     it('le corps des deux familles est déclaré ENSEMBLE', () => {
-        expect(css).toMatch(/\.planif-guide-corps,\s*\.guide-pedagogique-corps\s*\{[^}]*font-size:\s*0\.9rem/);
+        expect(css).toMatch(/\.planif-guide-corps,\s*\.guide-pedagogique-corps\s*\{[^}]*font-size:\s*var\(--taille-controle\)/);
     });
 
     it('astuce et référence aussi — plus de doublon qui diverge', () => {

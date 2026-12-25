@@ -452,6 +452,48 @@
             </div>
         </div>
 
+        <h3 class="guide-component-title">Textes lisibles sur la couleur (1.297 — règle du 23 déc. 2026)</h3>
+        <p class="guide-component-text">
+            <strong>Sur un fond vif, le texte est foncé et le fond reste. Un texte coloré posé sur une surface prend la teinte
+            « texte » de sa famille.</strong> Jamais de blanc sur <code>--vert-succes</code>, la turquoise, l'ambre de
+            <code>--btn-annuler</code> ni sur l'accent : <code>var(--texte-sur-vif)</code> (le même dans les deux modes) ou
+            <code>var(--texte-sur-accent)</code> (foncé en sombre, blanc en clair, comme l'accent s'inverse). Un chiffre vert, bleu
+            ou rouge posé sur une carte lit <code>--texte-vert</code>, <code>--texte-bleu</code>, <code>--texte-rouge</code>, et non
+            la couleur de la barre ou de la pastille. Seuil : 4,5 pour 1, tenu dans les quatre palettes par
+            <code>tests/unit/sentinelle-contrastes-1.297.test.js</code>. Les variables vivent dans <code>styles.css</code>
+            (<code>:root</code> et <code>.mode-clair</code>) et, en double, dans le <code>&lt;style&gt;</code> d'<code>index.html</code>.
+            <code>--zone-signale-texte</code> en clair est foncé aussi (décision du 25 déc. 2026) : dans la liste, le chiffre dit la zone ;
+            ce sont les fonds des pastilles qui séparent le jaune de l'orange pour les daltonismes rouge-vert.
+        </p>
+        <div class="ref-dual">
+            <div class="ref-panel ref-panel-sombre">
+                <div class="ref-panel-label">Mode sombre</div>
+                <div class="ref-swatch-grid">
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#34c759;color:#10231a;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-sur-vif<br>#10231a sur vert-succes</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#a9d46f;color:#10231a;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-sur-accent<br>#10231a sur l'accent</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#34c759;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-vert<br>#34c759</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#6cb8ee;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-bleu<br>#6cb8ee</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#ff8a80;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-rouge<br>#ff8a80</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#a9d46f;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-1-texte<br>l'accent</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#a5b0fb;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-2-texte<br>#a5b0fb</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#16261c;color:#b9a2f7;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-3-texte<br>#b9a2f7</div></div>
+                </div>
+            </div>
+            <div class="ref-panel ref-panel-clair mode-clair">
+                <div class="ref-panel-label">Mode clair</div>
+                <div class="ref-swatch-grid">
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#34c759;color:#10231a;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-sur-vif<br>#10231a sur vert-succes</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#4a7318;color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-sur-accent<br>#ffffff sur l'accent</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#17702f;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-vert<br>#17702f</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#0b5c8f;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-bleu<br>#0b5c8f</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#b3261e;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">texte-rouge<br>#b3261e</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#3d5f12;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-1-texte<br>#3d5f12</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#4338ca;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-2-texte<br>#4338ca</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffffff;color:#5b33b8;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.8rem">Texte</div><div class="ref-swatch-name">rai-3-texte<br>#5b33b8</div></div>
+                </div>
+            </div>
+        </div>
+
         <h3 class="guide-component-title">Couleurs par grande section de navigation (Lot J phase 2 — 26 mai 2026)</h3>
         <p class="guide-component-text">
             Cinq couleurs identifiant les sections de navigation qui ont une <strong>sous-navigation</strong>
@@ -1333,7 +1375,7 @@
                 <div class="ref-panel-label">Mode clair</div>
                 <div class="ref-swatch-grid">
                     <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ffc107"></div><div class="ref-swatch-name">Barres<br>#ffc107</div></div>
-                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#ca8a04"></div><div class="ref-swatch-name">Texte<br>--zone-signale-texte<br>#ca8a04</div></div>
+                    <div class="ref-swatch"><div class="ref-swatch-color" style="background:#855a00"></div><div class="ref-swatch-name">Texte<br>--zone-signale-texte<br>#855a00</div></div>
                     <div class="ref-swatch"><div class="ref-swatch-color" style="background:#5f5200"></div><div class="ref-swatch-name">Pastille, texte<br>#5f5200</div></div>
                     <div class="ref-swatch"><div class="ref-swatch-color" style="background:rgba(250, 204, 21, 0.45)"></div><div class="ref-swatch-name">Pastille, fond<br>rgba(250, 204, 21, 0.45)</div></div>
                 </div>
@@ -1351,6 +1393,53 @@
     <p class="guide-section-intro">Hiérarchie des titres, tailles utilitaires et règle des guillemets français.</p>
 
     <div class="guide-component">
+        <h3 class="guide-component-title">L'échelle : six tailles, pas une de plus (1.298 — règles du 23 déc. 2026)</h3>
+        <p class="guide-section-intro">Toute taille de texte de l'écran passe par l'une de ces six variables. Aucun texte sous 11,2 px. Restent hors de l'échelle : l'impression, les PDF et leurs aperçus (en points), le logo, les grands chiffres décoratifs.</p>
+        <div class="ref-dual">
+            <div class="ref-panel ref-panel-sombre">
+                <div class="ref-panel-label">Mode sombre</div>
+                <div style="display:flex; flex-direction:column; gap:8px">
+                    <span style="font-size: var(--taille-titre-ecran)">--taille-titre-ecran · 1,5 rem (24 px) · titres d'écran</span>
+                    <span style="font-size: var(--taille-titre-carte)">--taille-titre-carte · 1,1 rem (17,6 px) · titres de carte</span>
+                    <span style="font-size: var(--taille-base)">--taille-base · 1 rem (16 px) · texte courant, données</span>
+                    <span style="font-size: var(--taille-controle)">--taille-controle · 0,875 rem (14 px) · boutons, champs, menus, cellules</span>
+                    <span style="font-size: var(--taille-petit)">--taille-petit · 0,8 rem (12,8 px) · texte secondaire, pastilles</span>
+                    <span style="font-size: var(--taille-micro)">--taille-micro · 0,7 rem (11,2 px) · mentions, compteurs</span>
+                </div>
+            </div>
+            <div class="ref-panel ref-panel-clair mode-clair">
+                <div class="ref-panel-label">Mode clair</div>
+                <div style="display:flex; flex-direction:column; gap:8px">
+                    <span style="font-size: var(--taille-titre-ecran)">--taille-titre-ecran · 1,5 rem (24 px) · titres d'écran</span>
+                    <span style="font-size: var(--taille-titre-carte)">--taille-titre-carte · 1,1 rem (17,6 px) · titres de carte</span>
+                    <span style="font-size: var(--taille-base)">--taille-base · 1 rem (16 px) · texte courant, données</span>
+                    <span style="font-size: var(--taille-controle)">--taille-controle · 0,875 rem (14 px) · boutons, champs, menus, cellules</span>
+                    <span style="font-size: var(--taille-petit)">--taille-petit · 0,8 rem (12,8 px) · texte secondaire, pastilles</span>
+                    <span style="font-size: var(--taille-micro)">--taille-micro · 0,7 rem (11,2 px) · mentions, compteurs</span>
+                </div>
+            </div>
+        </div>
+        <p class="guide-section-intro">Table de conversion des anciennes valeurs : 9 à 11,5 px → micro ; 12 à 13,1 → petit ; 13,3 à 14,4 → contrôle ; 14,7 à 16 → base ; 16,8 à 19,2 → titre de carte ; 20 à 28,8 → titre d'écran.</p>
+
+        <h3 class="guide-component-title">La hauteur des contrôles : 44 px, 32 px en zone dense (1.298 — règle du 23 déc. 2026)</h3>
+        <p class="guide-section-intro">Un bouton, un menu, un champ ou une zone de texte fait au moins <code>var(--hauteur-controle)</code>, soit 44 px. Dans une zone dense, la variable vaut <code>var(--hauteur-controle-dense)</code>, soit 32 px : barres d'outils, tableaux, carte d'alignement, bande du haut (sous-onglets, sélecteur de groupe, bandeaux minces). Pour une case à cocher ou un bouton radio, c'est l'étiquette qui porte la hauteur. Une zone dense neuve s'ajoute à la liste du bloc « hauteur des contrôles », à la fin de <code>styles.css</code>, pas par un <code>min-height</code> en dur. Restent plus petits, par choix : les contrôles posés dans un nœud de la carte, les cases sans étiquette d'une ligne de tableau, les liens dans une phrase. La vue simple garde son plancher de 46 px.</p>
+        <div class="ref-dual">
+            <div class="ref-panel ref-panel-sombre">
+                <div class="ref-panel-label">Mode sombre</div>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+                    <button type="button" class="btn btn-principal">44 px</button>
+                    <span class="sous-navigation" style="display:inline-flex; position:static; padding:0; border:0; background:none"><button type="button" class="btn btn-principal">32 px, zone dense</button></span>
+                </div>
+            </div>
+            <div class="ref-panel ref-panel-clair mode-clair">
+                <div class="ref-panel-label">Mode clair</div>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+                    <button type="button" class="btn btn-principal">44 px</button>
+                    <span class="sous-navigation" style="display:inline-flex; position:static; padding:0; border:0; background:none"><button type="button" class="btn btn-principal">32 px, zone dense</button></span>
+                </div>
+            </div>
+        </div>
+
         <h3 class="guide-component-title">Hiérarchie des titres</h3>
         <div class="ref-dual">
             <div class="ref-panel ref-panel-sombre">
@@ -1358,9 +1447,9 @@
                 <div style="display:flex; flex-direction:column; gap:8px">
                     <h1 style="margin:0">H1 —2rem (32px)</h1>
                     <h2 style="margin:0">H2 —1.5rem (24px)</h2>
-                    <h3 style="margin:0">H3 —1.2rem (19px)</h3>
+                    <h3 style="margin:0">H3 —titre de carte, 1.1rem (17,6px)</h3>
                     <h4 style="margin:0">H4 —1rem (16px)</h4>
-                    <p style="margin:0">Paragraphe —0.95rem (15px)</p>
+                    <p style="margin:0">Paragraphe —base, 1rem (16px)</p>
                     <p style="font-size:0.7rem; color:var(--texte-muted); margin:8px 0 0">Font : system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif</p>
                 </div>
             </div>
@@ -1369,9 +1458,9 @@
                 <div style="display:flex; flex-direction:column; gap:8px">
                     <h1 style="margin:0">H1 —2rem (32px)</h1>
                     <h2 style="margin:0">H2 —1.5rem (24px)</h2>
-                    <h3 style="margin:0">H3 —1.2rem (19px)</h3>
+                    <h3 style="margin:0">H3 —titre de carte, 1.1rem (17,6px)</h3>
                     <h4 style="margin:0">H4 —1rem (16px)</h4>
-                    <p style="margin:0">Paragraphe —0.95rem (15px)</p>
+                    <p style="margin:0">Paragraphe —base, 1rem (16px)</p>
                     <p style="font-size:0.7rem; color:var(--texte-muted); margin:8px 0 0">Font : system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif</p>
                 </div>
             </div>
@@ -1382,23 +1471,23 @@
             <div class="ref-panel ref-panel-sombre">
                 <div class="ref-panel-label">Mode sombre</div>
                 <div style="display:flex; flex-direction:column; gap:6px">
-                    <span class="u-texte-mini">u-texte-mini —0.7rem</span>
-                    <span class="u-texte-petit">u-texte-petit —0.85rem</span>
-                    <span class="u-texte-09">u-texte-09 —0.9rem</span>
-                    <span class="u-texte-moyen">u-texte-moyen —0.95rem</span>
-                    <span class="u-texte-11">u-texte-11 —1.1rem</span>
-                    <span class="u-texte-grand">u-texte-grand —1.2rem</span>
+                    <span class="u-texte-mini">u-texte-mini —micro, 0.7rem</span>
+                    <span class="u-texte-petit">u-texte-petit —contrôle, 0.875rem</span>
+                    <span class="u-texte-09">u-texte-09 —contrôle, 0.875rem</span>
+                    <span class="u-texte-moyen">u-texte-moyen —base, 1rem</span>
+                    <span class="u-texte-11">u-texte-11 —titre de carte, 1.1rem</span>
+                    <span class="u-texte-grand">u-texte-grand —titre de carte, 1.1rem</span>
                 </div>
             </div>
             <div class="ref-panel ref-panel-clair mode-clair">
                 <div class="ref-panel-label">Mode clair</div>
                 <div style="display:flex; flex-direction:column; gap:6px">
-                    <span class="u-texte-mini">u-texte-mini —0.7rem</span>
-                    <span class="u-texte-petit">u-texte-petit —0.85rem</span>
-                    <span class="u-texte-09">u-texte-09 —0.9rem</span>
-                    <span class="u-texte-moyen">u-texte-moyen —0.95rem</span>
-                    <span class="u-texte-11">u-texte-11 —1.1rem</span>
-                    <span class="u-texte-grand">u-texte-grand —1.2rem</span>
+                    <span class="u-texte-mini">u-texte-mini —micro, 0.7rem</span>
+                    <span class="u-texte-petit">u-texte-petit —contrôle, 0.875rem</span>
+                    <span class="u-texte-09">u-texte-09 —contrôle, 0.875rem</span>
+                    <span class="u-texte-moyen">u-texte-moyen —base, 1rem</span>
+                    <span class="u-texte-11">u-texte-11 —titre de carte, 1.1rem</span>
+                    <span class="u-texte-grand">u-texte-grand —titre de carte, 1.1rem</span>
                 </div>
             </div>
         </div>

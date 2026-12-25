@@ -173,7 +173,7 @@
     BibliothequeUI.renderToggleMasquerDejaPresent = function (refreshFnName) {
         var actif = BibliothequeUI.estMasquerDejaPresentActif();
         return '<div class="biblio-toggle-deja-present u-mb-15">' +
-            '<label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--gris-moyen); font-size: 0.9rem;">' +
+            '<label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--gris-moyen); font-size: var(--taille-controle);">' +
                 '<input type="checkbox" ' +
                     'data-on-change="BibliothequeUI.basculerMasquerDejaPresent" ' +
                     'data-refresh-fn="' + refreshFnName + '" ' +

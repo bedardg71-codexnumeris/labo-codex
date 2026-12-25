@@ -403,11 +403,11 @@ function afficherListeCriteres(criteres, grilleId) {
                 </div>
                 ${critere.description ? `
                     <details class="grille-mt-4">
-                        <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: 0.85rem; padding: 4px 0;">
+                        <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: var(--taille-controle); padding: 4px 0;">
                             Voir la description
                         </summary>
                         <div style="margin-top: 8px; padding: 8px; background: var(--bleu-tres-pale);
-                             border-radius: 4px; font-size: 0.85rem; color: var(--gris-moyen);">
+                             border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-moyen);">
                             ${echapperHtml(critere.description)}
                         </div>
                     </details>
@@ -415,11 +415,11 @@ function afficherListeCriteres(criteres, grilleId) {
             </div>
             <div style="white-space: nowrap; margin-left: 15px;">
                 <button class="btn btn-modifier" data-action="modifierCritere" data-param="${critere.id}"
-                        style="padding: 4px 10px; font-size: 0.8rem; margin-right: 5px;">
+                        style="padding: 4px 10px; font-size: var(--taille-petit); margin-right: 5px;">
                     Modifier
                 </button>
                 <button class="btn btn-supprimer" data-action="supprimerCritere" data-param="${critere.id}"
-                        style="padding: 4px 10px; font-size: 0.8rem;">
+                        style="padding: 4px 10px; font-size: var(--taille-petit);">
                     Supprimer
                 </button>
             </div>
@@ -759,12 +759,12 @@ async function afficherGrillesCriteres() {
                         </button>
                     </div>
                 </div>
-                <div style="color: var(--gris-moyen); font-size: 0.85rem;">
+                <div style="color: var(--gris-moyen); font-size: var(--taille-controle);">
                     <span class="grille-mr-20">${grille.criteres?.length || 0} critères</span>
                     <span>Pondération totale : ${texteDuTotal(grille.criteres, etatPonderation(grille.criteres).total)}</span>
                 </div>
                 <details class="u-mt-10">
-                    <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: 0.9rem;">
+                    <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: var(--taille-controle);">
                         Voir les critères
                     </summary>
                     <div style="margin-top: 10px; padding: 10px; background: var(--surface-conteneur, #162c36); border-radius: 4px;">
@@ -1275,11 +1275,11 @@ async function afficherToutesLesGrillesCriteres() {
                     </div>
                     ${critere.description ? `
                         <details class="grille-mt-4">
-                            <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: 0.85rem; padding: 4px 0;">
+                            <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: var(--taille-controle); padding: 4px 0;">
                                 Voir la description
                             </summary>
                             <div style="margin-top: 8px; padding: 8px; background: var(--bleu-tres-pale);
-                                 border-radius: 4px; font-size: 0.85rem; color: var(--gris-moyen);">
+                                 border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-moyen);">
                                 ${echapperHtml(critere.description)}
                             </div>
                         </details>
@@ -1287,11 +1287,11 @@ async function afficherToutesLesGrillesCriteres() {
                 </div>
                 <div style="white-space: nowrap; margin-left: 15px;">
                     <button class="btn btn-modifier" data-action="modifierCritere" data-param="${critere.id}"
-                            style="padding: 4px 10px; font-size: 0.8rem; margin-right: 5px;">
+                            style="padding: 4px 10px; font-size: var(--taille-petit); margin-right: 5px;">
                         Modifier
                     </button>
                     <button class="btn btn-supprimer" data-action="supprimerCritere" data-param="${critere.id}"
-                            style="padding: 4px 10px; font-size: 0.8rem;">
+                            style="padding: 4px 10px; font-size: var(--taille-petit);">
                         Supprimer
                     </button>
                 </div>
@@ -1333,10 +1333,10 @@ async function afficherToutesLesGrillesCriteres() {
             <details class="grille-section" open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
                      border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
                 <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
-                         color: white; font-weight: 600; font-size: 1.05rem; cursor: pointer;
+                         color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
                          user-select: none; display: flex; justify-content: space-between; align-items: center;">
                     <span>${echapperHtml(grille.nom)}</span>
-                    <span style="font-size: 0.9rem; font-weight: normal; opacity: 0.9;">
+                    <span style="font-size: var(--taille-controle); font-weight: normal; opacity: 0.9;">
                         ${criteres.length} critère${criteres.length > 1 ? 's' : ''} ·
                         <span style="color: ${enPoints ? 'inherit' : total === 100 ? 'var(--vert-succes)' : total < 100 ? 'var(--orange-accent)' : 'var(--rouge-erreur)'};">
                             ${texteDuTotal(criteres, total)}
@@ -3403,7 +3403,7 @@ function menuComplexiteSOLOCritere(critere, attrs) {
     if (!observationSOLOActive()) return '';
     return `
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);" data-tooltip="cn-grille-solo">Complexité SOLO du critère</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);" data-tooltip="cn-grille-solo">Complexité SOLO du critère</label>
                     <select class="controle-form"
                             ${attrs} data-champ="niveauSOLO">
                         <option value="aucun" ${critere.niveauSOLO === 'aucun' ? 'selected' : ''}>Aucun</option>
@@ -3625,7 +3625,7 @@ function afficherCriteresTemp() {
             </div>
             <div class="critere-rangee">
                 <div class="groupe-form">
-                    <label data-tooltip="cn-grille-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Nom du critère <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
+                    <label data-tooltip="cn-grille-critere" style="font-size: var(--taille-controle); color: var(--gris-moyen);">Nom du critère <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(critere.nom)}"
@@ -3634,7 +3634,7 @@ function afficherCriteresTemp() {
                            style="font-weight: 500;">
                 </div>
                 <div class="groupe-form">
-                    <label data-tooltip="cn-grille-type-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Type
+                    <label data-tooltip="cn-grille-type-critere" style="font-size: var(--taille-controle); color: var(--gris-moyen);">Type
                     </label>
                     <select class="controle-form"
                             data-on-change="modifierTypeCritereTempHandler" data-critere-index="${index}">
@@ -3644,7 +3644,7 @@ function afficherCriteresTemp() {
                     </select>
                 </div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">${ponderationEnPoints(window.tempCriteres) ? 'Points' : 'Pond. (%)'}</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">${ponderationEnPoints(window.tempCriteres) ? 'Points' : 'Pond. (%)'}</label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(critere.ponderation)}"
@@ -3654,7 +3654,7 @@ function afficherCriteresTemp() {
                 </div>
                 ${menuComplexiteSOLOCritere(critere, `data-on-change="modifierCritereTempHandler" data-critere-index="${index}"`)}
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">Description</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">Description</label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(critere.description || '')}"
@@ -4046,22 +4046,22 @@ function rendreBlocEnoncesAlgo(critere, ctx) {
     return `
             <div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">${esc(window.atelierAlgo ? window.atelierAlgo.TEXTES.modelePhrases : 'Modèle des phrases')}</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">${esc(window.atelierAlgo ? window.atelierAlgo.TEXTES.modelePhrases : 'Modèle des phrases')}</label>
                     <select class="controle-form"
                             data-on-change="${handlerModele}" ${datasCommunes}>
                         ${options}
                     </select>
                     <small class="modele-phrases-aide">Fournit le texte de départ du décompte et des deux phrases du bilan.</small>
-                    <small style="font-size: 0.78rem; color: var(--gris-clair); display: block; margin-top: 4px;">${esc(modeleCourant ? modeleCourant.description : '')}</small>
+                    <small style="font-size: var(--taille-petit); color: var(--gris-clair); display: block; margin-top: 4px;">${esc(modeleCourant ? modeleCourant.description : '')}</small>
                 </div>
                 <div style="margin-top: 10px;">
                     ${champs}
                 </div>
-                <small style="font-size: 0.78rem; color: var(--gris-clair); display: block; margin-top: 4px;">
+                <small style="font-size: var(--taille-petit); color: var(--gris-clair); display: block; margin-top: 4px;">
                     Un bloc que la phrase n'a pas à remplir disparaît proprement.
                     Une zone laissée VIDE fait taire l'énoncé.
                 </small>${e.herite && critere.modeleEnonces ? `
-                <small style="font-size: 0.78rem; color: var(--orange-accent); display: block; margin-top: 4px;">
+                <small style="font-size: var(--taille-petit); color: var(--orange-accent); display: block; margin-top: 4px;">
                     Le modèle « ${esc(critere.modeleEnonces)} » enregistré dans cette grille est inconnu de cette version. Un modèle par défaut est appliqué en attendant.
                 </small>` : ''}
             </div>`;
@@ -6069,7 +6069,7 @@ function afficherCriteresGrille(grille) {
             </div>
             <div class="critere-rangee">
                 <div class="groupe-form">
-                    <label data-tooltip="cn-grille-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Nom du critère <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
+                    <label data-tooltip="cn-grille-critere" style="font-size: var(--taille-controle); color: var(--gris-moyen);">Nom du critère <span class="champ-requis u-texte-medium" title="Champ obligatoire">*</span></label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(critere.nom)}"
@@ -6077,7 +6077,7 @@ function afficherCriteresGrille(grille) {
                            style="font-weight: 500;">
                 </div>
                 <div class="groupe-form">
-                    <label data-tooltip="cn-grille-type-critere" style="font-size: 0.85rem; color: var(--gris-moyen);">Type
+                    <label data-tooltip="cn-grille-type-critere" style="font-size: var(--taille-controle); color: var(--gris-moyen);">Type
                     </label>
                     <select class="controle-form"
                             data-on-change="modifierTypeCritereGrilleHandler" data-grille-id="${grille.id}" data-critere-index="${index}">
@@ -6087,7 +6087,7 @@ function afficherCriteresGrille(grille) {
                     </select>
                 </div>
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">${ponderationEnPoints(grille.criteres) ? 'Points' : 'Pond. (%)'}</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">${ponderationEnPoints(grille.criteres) ? 'Points' : 'Pond. (%)'}</label>
                     <input type="number"
                            class="controle-form"
                            value="${echapperHtml(critere.ponderation)}"
@@ -6097,7 +6097,7 @@ function afficherCriteresGrille(grille) {
                 </div>
                 ${menuComplexiteSOLOCritere(critere, `data-on-change="modifierCritereGrilleHandler" data-grille-id="${grille.id}" data-critere-index="${index}"`)}
                 <div class="groupe-form">
-                    <label style="font-size: 0.85rem; color: var(--gris-moyen);">Description</label>
+                    <label style="font-size: var(--taille-controle); color: var(--gris-moyen);">Description</label>
                     <input type="text"
                            class="controle-form"
                            value="${echapperHtml(critere.description || '')}"

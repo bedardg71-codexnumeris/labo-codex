@@ -897,7 +897,7 @@ function genererSvgGauss(valeurs, hauteur = 55, cassure = null) {
             ${sigma1MoinsPos > 0 ? `<line class="ligne-sigma" x1="${sigma1MoinsPos}" y1="0" x2="${sigma1MoinsPos}" y2="${hauteur}" />` : ''}
             ${sigma1PlusPos < 100 ? `<line class="ligne-sigma" x1="${sigma1PlusPos}" y1="0" x2="${sigma1PlusPos}" y2="${hauteur}" />` : ''}
         </svg>
-        <div style="position: absolute; bottom: -18px; left: ${muPos}%; transform: translateX(-50%); font-size: 0.7rem; color: var(--gris-moyen); white-space: nowrap;">
+        <div style="position: absolute; bottom: -18px; left: ${muPos}%; transform: translateX(-50%); font-size: var(--taille-micro); color: var(--gris-moyen); white-space: nowrap;">
             μ=${formaterPourcentage(Math.round(moyenne * 100))} | ±1σ: ${dans1Sigma}/${n} (${formaterPourcentage(pct1Sigma)})
         </div>
     `;
@@ -2412,7 +2412,7 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
     let indicateurAttenteHTML = '';
     const moyenneSignificative = (afficherSom && moyenneSOM > 0) || (afficherPan && moyennePAN > 0);
     if (donneesEnAttente && !tousEnAttente && !moyenneSignificative) {
-        indicateurAttenteHTML = `<span style="color: var(--texte-muted); font-size: 0.8rem; margin-left: 8px;">(${texteAttente})</span>`;
+        indicateurAttenteHTML = `<span style="color: var(--texte-muted); font-size: var(--taille-petit); margin-left: 8px;">(${texteAttente})</span>`;
     }
 
     // Si tous en attente, remplacer l'interprétation par le message d'attente
@@ -2441,8 +2441,8 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
 
     // La couleur de la zone où tombe la moyenne
     const couleurMoyenne = (moyenneAffichee !== null && !tousEnAttente)
-        ? zoneDeLaValeur(zonesBarre, moyenneAffichee / 100).couleur
-        : zonesBarre[zonesBarre.length - 1].couleur;
+        ? window.couleurTexteDeLaZone(zoneDeLaValeur(zonesBarre, moyenneAffichee / 100).zone)
+        : window.couleurTexteDeLaZone(zonesBarre[zonesBarre.length - 1].zone);
 
     // HTML de la moyenne positionnée au-dessus de la barre avec couleur dynamique
     let moyennePositionneeHTML = '';
@@ -2455,7 +2455,7 @@ function genererBarreDistribution(label, etudiantsSOM, etudiantsPAN, type, affic
             const nbSans = etudiantsRef.length - nbAvecEval;
             titreInfo = ` title="Moyenne sur ${nbAvecEval} étudiant·e·s ayant au moins 1 évaluation (${nbSans} exclu·e·s). La liste des individus inclut tous les étudiant·e·s."`;
         }
-        moyennePositionneeHTML = `<div${titreInfo} style="cursor: help; position: absolute; top: -20px; left: ${positionMoyenne}%; transform: translateX(-50%); z-index: 10; font-size: 0.9rem; font-weight: 700; color: ${couleurMoyenne};">${formaterPourcentage(moyenneAffichee)}</div>`;
+        moyennePositionneeHTML = `<div${titreInfo} style="cursor: help; position: absolute; top: -20px; left: ${positionMoyenne}%; transform: translateX(-50%); z-index: 10; font-size: var(--taille-controle); font-weight: 700; color: ${couleurMoyenne};">${formaterPourcentage(moyenneAffichee)}</div>`;
     }
 
     return `
@@ -2540,7 +2540,7 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
     // Toujours rendu : si pas de critères, le libellé est vide mais les boutons restent accessibles.
     var barreActionsSolo = `
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; flex-wrap: wrap;">
-            <div style="color: var(--texte-muted); font-size: 0.8rem; flex: 1; min-width: 0;">${libelleMulti}</div>
+            <div style="color: var(--texte-muted); font-size: var(--taille-petit); flex: 1; min-width: 0;">${libelleMulti}</div>
             <div style="display: flex; gap: 6px; flex-shrink: 0;">
                 <button type="button" class="btn btn-secondaire btn-tres-compact"
                         data-action="naviguerVers" data-param="conception" data-param2="grille-criteres"
@@ -2743,10 +2743,10 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
         if (maxArtefacts < fenetre) {
             // Aucun étudiant n'a assez de données
             const n = maxArtefacts;
-            messageFiabilite = `<div style="color: var(--texte-muted); font-style: italic; font-size: 0.8rem; margin-bottom: 4px;">Analyse préliminaire — basé sur ${n} production${n > 1 ? 's' : ''} sur ${fenetre} configurées</div>`;
+            messageFiabilite = `<div style="color: var(--texte-muted); font-style: italic; font-size: var(--taille-petit); margin-bottom: 4px;">Analyse préliminaire — basé sur ${n} production${n > 1 ? 's' : ''} sur ${fenetre} configurées</div>`;
         } else if (minArtefacts < fenetre) {
             // Données mixtes
-            messageFiabilite = `<div style="color: var(--texte-muted); font-style: italic; font-size: 0.8rem; margin-bottom: 4px;">Certains étudiants ont moins de ${fenetre} productions évaluées</div>`;
+            messageFiabilite = `<div style="color: var(--texte-muted); font-style: italic; font-size: var(--taille-petit); margin-bottom: 4px;">Certains étudiants ont moins de ${fenetre} productions évaluées</div>`;
         }
     }
 
@@ -2761,10 +2761,10 @@ function genererBarrePatterns(etudiantsSOM, etudiantsPAN, afficherSom, afficherP
                 ${lignesPAN}
             </div>
             <div class="distribution-legende tb-barre-distribution">
-                <span style="position: absolute; left: 12.5%; transform: translateX(-50%); color: #1bbd7e; font-weight: 600; text-align: center;">${labelStable}</span>
-                <span style="position: absolute; left: 37.5%; transform: translateX(-50%); color: #11aec5; font-weight: 600; text-align: center;">${labelDefi}</span>
-                <span style="position: absolute; left: 62.5%; transform: translateX(-50%); color: #2994ee; font-weight: 600; text-align: center;">${labelEmergent}</span>
-                <span style="position: absolute; left: 87.5%; transform: translateX(-50%); color: #4f74f3; font-weight: 600; text-align: center;">${labelCritique}</span>
+                <span style="position: absolute; left: 12.5%; transform: translateX(-50%); color: var(--badge-pattern-stable-texte); font-weight: 600; text-align: center;">${labelStable}</span>
+                <span style="position: absolute; left: 37.5%; transform: translateX(-50%); color: var(--badge-pattern-defi-texte); font-weight: 600; text-align: center;">${labelDefi}</span>
+                <span style="position: absolute; left: 62.5%; transform: translateX(-50%); color: var(--badge-pattern-emergent-texte); font-weight: 600; text-align: center;">${labelEmergent}</span>
+                <span style="position: absolute; left: 87.5%; transform: translateX(-50%); color: var(--badge-pattern-critique-texte); font-weight: 600; text-align: center;">${labelCritique}</span>
             </div>
             ${interpretation ? `<div class="interpretation-barre" style="margin-top: 8px;">${interpretation}</div>` : ''}
         </div>
@@ -2797,7 +2797,7 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
                     <div class="barre-rai-overlay"></div>
                 </div>
                 <div class="distribution-legende tb-barre-distribution">
-                    <span style="position: absolute; left: 16.5%; transform: translateX(-50%); color: var(--bleu-clair); font-weight: 600; text-align: center;">Niveau 1<br>Universel<br><span class="tb-texte-mini" style="color: var(--texte-muted);">0 (0\u00a0%)</span></span>
+                    <span style="position: absolute; left: 16.5%; transform: translateX(-50%); color: var(--rai-1-texte); font-weight: 600; text-align: center;">Niveau 1<br>Universel<br><span class="tb-texte-mini" style="color: var(--texte-muted);">0 (0\u00a0%)</span></span>
                     <span style="position: absolute; left: 49.5%; transform: translateX(-50%); color: var(--jetons-reprise-titre); font-weight: 600; text-align: center;">Niveau 2<br>Préventif<br><span class="tb-texte-mini" style="color: var(--texte-muted);">0 (0\u00a0%)</span></span>
                     <span style="position: absolute; left: 83%; transform: translateX(-50%); color: var(--den-violet); font-weight: 600; text-align: center;">Niveau 3<br>Intensif<br><span class="tb-texte-mini" style="color: var(--texte-muted);">0 (0\u00a0%)</span></span>
                 </div>
@@ -2975,10 +2975,10 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
         if (maxArtefacts < fenetre) {
             // Aucun étudiant n'a assez de données
             const n = maxArtefacts;
-            messageFiabilite = `<div style="color: var(--texte-muted); font-style: italic; font-size: 0.8rem; margin-bottom: 4px;">Analyse préliminaire — basé sur ${n} production${n > 1 ? 's' : ''} sur ${fenetre} configurées</div>`;
+            messageFiabilite = `<div style="color: var(--texte-muted); font-style: italic; font-size: var(--taille-petit); margin-bottom: 4px;">Analyse préliminaire — basé sur ${n} production${n > 1 ? 's' : ''} sur ${fenetre} configurées</div>`;
         } else if (minArtefacts < fenetre) {
             // Données mixtes
-            messageFiabilite = `<div style="color: var(--texte-muted); font-style: italic; font-size: 0.8rem; margin-bottom: 4px;">Certains étudiants ont moins de ${fenetre} productions évaluées</div>`;
+            messageFiabilite = `<div style="color: var(--texte-muted); font-style: italic; font-size: var(--taille-petit); margin-bottom: 4px;">Certains étudiants ont moins de ${fenetre} productions évaluées</div>`;
         }
     }
 
@@ -2992,9 +2992,9 @@ function genererBarreRaI(etudiantsSOM, etudiantsPAN, afficherSom, afficherPan, n
                 ${lignesPAN}
             </div>
             <div class="distribution-legende tb-barre-distribution">
-                <span style="position: absolute; left: 16.5%; transform: translateX(-50%); color: var(--bleu-clair); font-weight: 600; text-align: center;">${labelNiveau1}</span>
-                <span style="position: absolute; left: 49.5%; transform: translateX(-50%); color: #6366f1; font-weight: 600; text-align: center;">${labelNiveau2}</span>
-                <span style="position: absolute; left: 83%; transform: translateX(-50%); color: #7c3aed; font-weight: 600; text-align: center;">${labelNiveau3}</span>
+                <span style="position: absolute; left: 16.5%; transform: translateX(-50%); color: var(--rai-1-texte); font-weight: 600; text-align: center;">${labelNiveau1}</span>
+                <span style="position: absolute; left: 49.5%; transform: translateX(-50%); color: var(--rai-2-texte); font-weight: 600; text-align: center;">${labelNiveau2}</span>
+                <span style="position: absolute; left: 83%; transform: translateX(-50%); color: var(--rai-3-texte); font-weight: 600; text-align: center;">${labelNiveau3}</span>
             </div>
             ${interpretation ? `<div class="interpretation-barre" style="margin-top: 8px;">${interpretation}</div>` : ''}
         </div>
@@ -3322,7 +3322,7 @@ function genererCarteRaI(label, description, valeurSomPct, valeurPanPct, valeurS
                     ${valeurs.join('')}
                 </div>
             </div>
-            <div style="font-size: 0.75rem; color: var(--gris-clair); margin-top: 4px;">${texteEtudiants}</div>
+            <div style="font-size: var(--taille-petit); color: var(--gris-clair); margin-top: 4px;">${texteEtudiants}</div>
         </div>
     `;
 }

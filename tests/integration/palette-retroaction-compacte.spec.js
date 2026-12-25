@@ -501,7 +501,8 @@ test.describe('La palette Rétroaction compacte', () => {
         // ↻ 1.276, lot A (15 déc.) : la deuxième barre prend 51 px sous la barre des copies, dans les deux modes ; le champ
         // les rend, exactement (446,39 → 395,39, mesuré sur main `4d4c360` et sur le lot, à 1 180 px). C'est le prix
         // voulu de la barre (consigne du 14 déc.) : le plancher d'avant, 443, descend d'autant.
-        await expect.poll(hauteur).toBeGreaterThan(392);
+        // ↻ 1.298, lot 4 : les contrôles des barres font 32 px au moins ; le champ rend 4,5 px (395,39 → 390,89).
+        await expect.poll(hauteur).toBeGreaterThan(388);
         const plein = await hauteur();
         // ↻ Lot 4 (33ff3840f, 7 nov.) : hors plein écran, le champ remplit déjà toute la palette — 571 px avant
         // le lot, 572 après, autant qu'en plein écran (mesuré le 8 nov. à 1 180 px). Le « plus grand » strict ne

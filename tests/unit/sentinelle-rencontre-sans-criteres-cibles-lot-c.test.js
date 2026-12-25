@@ -135,7 +135,7 @@ describe('3 · le stock : sur un service, enregistrer ne touche ni aux critères
 describe('4 · le sous-titre du bilan', () => {
     it('une rencontre complétée sur un service : « Ce que tu retiens de la rencontre. », sans tableau avant/après', () => {
         const html = banc({ service: true, extra: { statut: 'completee', snapshotAvant: { 2000001: { P: 80, criteres: { structure: 0.6 } } } } }).rendre();
-        expect(html).toContain('<p class="text-muted" style="font-size: 0.9rem; margin-bottom: 15px;">Ce que tu retiens de la rencontre.</p>');
+        expect(html).toContain('<p class="text-muted" style="font-size: var(--taille-controle); margin-bottom: 15px;">Ce que tu retiens de la rencontre.</p>');
         expect(html).not.toContain('Comparaison');
         expect(html).toContain('Objectif atteint ?');
     });

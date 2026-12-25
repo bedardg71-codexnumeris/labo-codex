@@ -727,7 +727,7 @@ function injecterModaleImport() {
         '<img src="icons/icon-close-window.svg" alt="" class="modal-close-icon">',
         '</button>',
         '<h2 class="modal-titre" style="margin-bottom:6px;">Importer un questionnaire</h2>',
-        '<p style="color:var(--texte-secondaire);font-size:13px;margin:0 0 12px 0;">',
+        '<p style="color:var(--texte-secondaire);font-size:var(--taille-petit);margin:0 0 12px 0;">',
         'Colle ici un questionnaire au format texte (g\u00e9n\u00e9ralement produit par toi ou par une IA \u00e0 partir du mod\u00e8le). ',
         'L\u2019import <strong>remplace enti\u00e8rement</strong> le questionnaire actuel.',
         '</p>',
@@ -738,8 +738,8 @@ function injecterModaleImport() {
         '</div>',
         '<div id="bilan-import-aide-conteneur" style="margin-bottom:10px;"></div>',
         '<textarea id="bilan-import-textarea" placeholder="Colle ici le texte du questionnaire\u2026" ',
-        'style="width:100%;flex:1;min-height:240px;padding:10px 12px;border:1px solid rgba(106,172,184,.2);border-radius:var(--radius-moyen,6px);background:var(--bleu-tres-pale,#142428);color:var(--texte-principal,#d0e0e4);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.45;resize:vertical;"></textarea>',
-        '<div id="bilan-import-erreurs" style="margin-top:10px;font-size:13px;color:var(--rouge-erreur,#e84057);max-height:140px;overflow-y:auto;"></div>',
+        'style="width:100%;flex:1;min-height:240px;padding:10px 12px;border:1px solid rgba(106,172,184,.2);border-radius:var(--radius-moyen,6px);background:var(--bleu-tres-pale,#142428);color:var(--texte-principal,#d0e0e4);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--taille-petit);line-height:1.45;resize:vertical;"></textarea>',
+        '<div id="bilan-import-erreurs" style="margin-top:10px;font-size:var(--taille-petit);color:var(--rouge-erreur,#e84057);max-height:140px;overflow-y:auto;"></div>',
         '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;border-top:1px solid var(--bordure,rgba(106,172,184,.15));padding-top:10px;">',
         '<button class="bilan-btn bilan-btn-secondaire" data-action="BilanReflexif.fermerModaleImport">Annuler</button>',
         '<button class="bilan-btn bilan-btn-principal" data-action="BilanReflexif.appliquerImport">Importer</button>',
@@ -757,7 +757,7 @@ function injecterModaleImport() {
         aide.innerHTML = rendreAideHTML('import-format',
             'Format accept\u00e9',
             '<p>Cinq types de questions sont supportés. Le format suit la même structure que <strong>Copier les questions</strong> :</p>' +
-            '<pre style="white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--bleu-tres-pale,#142428);padding:10px;border-radius:6px;color:var(--texte-principal,#d0e0e4);margin:8px 0;">' +
+            '<pre style="white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--taille-petit);background:var(--bleu-tres-pale,#142428);padding:10px;border-radius:6px;color:var(--texte-principal,#d0e0e4);margin:8px 0;">' +
             '=== BILAN RÉFLEXIF — Mon titre ===\n\n' +
             'PRÉAMBULE :\n' +
             'Texte d’introduction multi-paragraphe.\n\n' +

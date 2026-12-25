@@ -32,7 +32,7 @@
 
 .tc-repere-marque {
     color: var(--texte-secondaire);
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
 }
 
 /* ---------- La case : le niveau retenu (lot 3) ----------
@@ -82,7 +82,7 @@
 }
 
 .tc-case-remarque {
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     font-weight: 400;
     color: var(--texte-principal);
 }
@@ -103,7 +103,7 @@
     position: absolute;
     top: 2px;
     right: 4px;
-    font-size: 0.7rem;
+    font-size: var(--taille-micro);
     font-weight: 600;
     color: var(--texte-secondaire);
     font-variant-numeric: tabular-nums;
@@ -174,7 +174,7 @@
 
 .tc-section-titre {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     color: var(--texte-principal);
 }
 
@@ -203,7 +203,7 @@
 
 .tc-aide {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
     line-height: 1.45;
 }
@@ -358,7 +358,7 @@
 }
 
 .tc-niveau-marque {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire);
 }
 
@@ -459,7 +459,7 @@
 
 .tc-entree-origine {
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .tc-entree-note {
@@ -473,7 +473,7 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-principal);
 }
 
@@ -510,7 +510,7 @@
 .tc-entree-annulation {
     flex-basis: 100%;
     margin: 0;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-principal);
 }
 
@@ -561,7 +561,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     max-width: 104px;
-    font-size: 0.72rem;
+    font-size: var(--taille-micro);
     line-height: 1.2;
     font-weight: 500;
     font-style: italic;
@@ -597,7 +597,7 @@
 
 .tc-note-detail {
     display: block;
-    font-size: 0.78rem;
+    font-size: var(--taille-petit);
     line-height: 1.3;
     color: var(--texte-secondaire);
     white-space: normal;
@@ -611,7 +611,7 @@
 .tc-note-provisoire {
     display: block;
     margin-top: 2px;
-    font-size: 0.78rem;
+    font-size: var(--taille-petit);
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
     color: var(--texte-secondaire);
@@ -682,7 +682,7 @@
     border-radius: var(--radius-pill);
     border: 1px solid var(--std-bleu);
     color: var(--texte-principal);
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
 }
 
@@ -716,7 +716,7 @@
 
 .pc-note-valeur {
     margin: 0 0 12px 0;
-    font-size: 1.15rem;
+    font-size: var(--taille-titre-carte);
     color: var(--texte-principal);
 }
 
@@ -742,7 +742,7 @@
 }
 
 .pc-terminale {
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 500;
     color: var(--texte-secondaire);
 }
@@ -768,7 +768,7 @@
 /* La note provisoire au profil (22 déc. 2026) : sous « Pas encore de note. », en plus pâle, comme au tableau. */
 .pc-note-provisoire {
     margin: 2px 0 10px;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     font-variant-numeric: tabular-nums;
     color: var(--texte-secondaire);
     opacity: 0.85;
@@ -787,7 +787,7 @@
 
 .pc-aide {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 
@@ -809,7 +809,7 @@
 .pc-historique-titre {
     margin: 10px 0 6px 0;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 
@@ -876,7 +876,7 @@
     border-left: 4px solid var(--niveau-attention-modere);
     background: var(--surface-element);
     color: var(--texte-principal);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .cibles-reglages-seuils {
@@ -889,7 +889,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-principal);
 }
 
@@ -968,7 +968,7 @@
 .oc-tuile-detail,
 .oc-position {
     color: var(--texte-secondaire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 .oc-tuile[aria-pressed="true"],
@@ -1077,7 +1077,7 @@
 
 /* Les deux marques : un mot, lisible sans survol ni couleur seule. */
 .oc-marque {
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 400;
     color: var(--texte-secondaire);
 }
@@ -1097,7 +1097,7 @@
 
 .oc-nom {
     margin: 0;
-    font-size: 1.6rem;
+    font-size: var(--taille-titre-ecran);
     line-height: 1.2;
 }
 
@@ -1106,7 +1106,7 @@
     flex: 1 0 100%;
     min-width: 0;
     margin: 0;
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
     line-height: 1.3;
     color: var(--texte-principal);
     overflow-wrap: anywhere;
@@ -1131,7 +1131,7 @@
 .oc-inscrire {
     flex: 1 1 auto;
     min-height: 56px;
-    font-size: 1.05rem;
+    font-size: var(--taille-titre-carte);
 }
 
 .oc-annonce {
@@ -1222,7 +1222,7 @@
 }
 
 .oc-tampon-lettres {
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     pointer-events: none;
 }
@@ -1238,7 +1238,7 @@
     border-radius: 50%;
     background: var(--accent-primaire);
     color: var(--surface-carte, var(--surface-carte));
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     font-weight: 700;
     line-height: 20px;
     text-align: center;
@@ -1279,7 +1279,7 @@
     border: 1px solid var(--bordure-moyenne);
     border-radius: 999px;
     color: var(--texte-principal);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     line-height: 1.4;
 }
 
@@ -1331,7 +1331,7 @@
 }
 
 .oc-fenetre--tampons .oc-deja {
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     line-height: 1.25;
 }
 
@@ -1345,7 +1345,7 @@
 }
 
 .tc-tampon-emoji {
-    font-size: 1rem;
+    font-size: var(--taille-base);
     line-height: 1;
 }
 
@@ -1380,7 +1380,7 @@
     border-radius: var(--radius-pill);
     border: 1px dashed var(--bordure-moyenne);
     color: var(--texte-secondaire);
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     font-weight: 600;
 }
 
@@ -1456,7 +1456,7 @@
 }
 
 .rc-champ-nom {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     font-weight: 600;
     color: var(--texte-secondaire);
 }
@@ -1507,7 +1507,7 @@
 .rc-regle,
 .rc-vide {
     margin: 0 0 6px 0;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 

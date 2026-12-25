@@ -2449,7 +2449,7 @@
                 if (imgSrc) {
                     html += `<img src="${imgSrc}" alt="">`;
                 } else {
-                    html += `<span style="font-size:1.2rem; display:flex; align-items:center; justify-content:center; height:100%;">${f.estPDF ? '<span class="icone-inline icone-inline--seule icone-inline--document" aria-hidden="true"></span>' : '<span class="icone-inline icone-inline--seule icone-inline--image" aria-hidden="true"></span>'}</span>`;
+                    html += `<span style="font-size:var(--taille-titre-carte); display:flex; align-items:center; justify-content:center; height:100%;">${f.estPDF ? '<span class="icone-inline icone-inline--seule icone-inline--document" aria-hidden="true"></span>' : '<span class="icone-inline icone-inline--seule icone-inline--image" aria-hidden="true"></span>'}</span>`;
                 }
                 html += '</div>';
             });
@@ -2506,8 +2506,8 @@
                         <button class="btn-icon" id="prep-btn-prec" data-action="travauxPreparation.fichierPrecedent" title="Fichier pr\u00e9c\u00e9dent" aria-label="Fichier pr\u00e9c\u00e9dent">&#x2190;</button>
                         <div class="prep-header-carousel" id="prep-header-carousel"></div>
                         <button class="btn-icon" id="prep-btn-suiv" data-action="travauxPreparation.fichierSuivant" title="Fichier suivant" aria-label="Fichier suivant">&#x2192;</button>
-                        <span id="prep-navigation" style="font-size:0.8rem; margin-left:6px;" class="texte-muted"></span>
-                        <span id="prep-nb-ops" class="texte-muted" style="font-size:0.8rem; margin-left:4px;"></span>
+                        <span id="prep-navigation" style="font-size:var(--taille-petit); margin-left:6px;" class="texte-muted"></span>
+                        <span id="prep-nb-ops" class="texte-muted" style="font-size:var(--taille-petit); margin-left:4px;"></span>
                     </div>
                     <div style="display:flex; gap:6px; align-items:center;">
                         <button class="btn btn-secondaire btn-petit" data-action="travauxPreparation.passer">Passer</button>
