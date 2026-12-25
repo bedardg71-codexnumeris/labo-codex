@@ -23,7 +23,7 @@
         {
             // 1.298 (25 déc. 2026 : les versions 1.297 et 1.298 publiées ensemble, sous un seul numéro, à la demande de Grégoire ; demandes
             // n° 281, 283 et 284, puis 287 à 293 et 295, 305, 306 et 307). Il n'y a pas d'entrée 1.297.
-            // Titre et lignes PROPOSÉS par le fil « Assembler les versions 1.297 et 1.298 », à valider par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 25 déc. 2026, 17 h 13 (« Ok pour les nouvelles »).
             version: '1.298',
             couleur: 'bleu',
             titre: 'Des textes plus lisibles et des boutons plus faciles à toucher',
@@ -32,7 +32,7 @@
                 'Tailles de texte&nbsp;: Luciole n’emploie plus que six tailles. Les textes les plus petits grossissent, surtout dans la carte d’alignement et le calendrier.',
                 'Boutons, champs et menus&nbsp;: ils sont plus hauts, donc plus faciles à toucher sur l’iPad. Les barres d’outils, les tableaux et la carte d’alignement restent plus serrés.',
                 'Lecteurs d’écran&nbsp;: les menus et les champs des écrans principaux portent maintenant un nom. Dans un tableau, ce nom dit aussi la ligne, par exemple l’élève ou la production.',
-                'Bilans d’une pageBilans d’une page&nbsp;: le calcul de la note paraît maintenant sousnbsp;: en pratique cumulative ou hybride, le calcul de la note paraît maintenant sous la phrase qui l’explique, avec la note de chaque production comptée. Le bilan tient toujours sur une page.',
+                'Bilans d’une page&nbsp;: en pratique cumulative ou hybride, le calcul de la note paraît maintenant sous la phrase qui l’explique, avec la note de chaque production comptée. Le bilan tient toujours sur une page.',
                 'Corrections&nbsp;: en plein écran, la Modélisation remplit tout l’écran, et «&nbsp;Clore&nbsp;» n’est plus offert sur le trimestre que tu viens d’activer.'
             ]
         },
