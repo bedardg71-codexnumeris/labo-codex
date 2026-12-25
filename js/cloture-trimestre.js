@@ -50,8 +50,8 @@ var CLE_TRACES = 'trimestresClosDefinitivement';
    LES MOTS DE L'ÉCRAN — validés par Grégoire le 23 déc. 2026, 18 h 06 (rapport du lot D, D-T1 à D-T24)
    `notes` et les numéros des étapes (la liste des notes est devenue l'étape 1) : validés par Grégoire le
    24 déc. 2026, 10 h 21 (rapport des notes livrées, N1 à N12 et N-S1 à N-S7).
-   ⚠ À VALIDER (24 déc. 2026) : `etape2`, `effacerDOffice`, `effacerSansFichier`, et tout `definitif` et `rappel`
-   (rapport du lot « Clore définitivement », F1 à F26).
+   `etape2`, `effacerDOffice`, `effacerSansFichier`, tout `definitif` et `rappel` : validés par Grégoire le
+   25 déc. 2026, 11 h 18 (rapport du lot « Clore définitivement », F1 à F30 et S1 à S10).
    =============================== */
 var MOTS = {
     titre: function(nom) { return 'Clore le trimestre « ' + nom + ' »'; },
