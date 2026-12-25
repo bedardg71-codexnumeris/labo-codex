@@ -132,6 +132,11 @@
       "u pourras ensuite renommer ta copie et ajuster ses réglages."
     ],
     "index.html": [
+      "ces, les productions et leurs copies, la corbeille et les copies d",
+      "des rétroactions. Sur chaque copie&nbsp;: le texte que tu as tap",
+      "ormes et leur position sur la copie</td></tr> <tr><td><strong>Les",
+      "/td></tr> <tr><td><strong>Les copies des élèves</strong></td><td>R",
+      "Rien</td><td>Les fichiers des copies (PDF, images) et leurs fiches",
       "s copies, la corbeille et les copies de sécurité. Il ne reste dans",
       "exportés&nbsp;;</li> <li>les copies que ton système de sauvegarde",
       "&eacute; &laquo;&nbsp;&mdash; copie&nbsp;&raquo;. </span> </label",
@@ -174,15 +179,7 @@
       "réglages. Elle ne fait aucune copie avant d'effacer."
     ]
   },
-  "douteux": {
-    "index.html": [
-      "ces, les productions et leurs copies, la corbeille et les copies d",
-      "des rétroactions. Sur chaque copie&nbsp;: le texte que tu as tap",
-      "ormes et leur position sur la copie</td></tr> <tr><td><strong>Les",
-      "/td></tr> <tr><td><strong>Les copies des élèves</strong></td><td>R",
-      "Rien</td><td>Les fichiers des copies (PDF, images) et leurs fiches"
-    ]
-  },
+  "douteux": {},
   "technique": {
     "js/codex.js": [
       "avertissement des copies manquantes",

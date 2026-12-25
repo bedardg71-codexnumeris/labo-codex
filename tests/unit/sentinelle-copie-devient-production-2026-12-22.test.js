@@ -10,6 +10,8 @@ import { releverJs, releverHtml } from './_helpers/releve-copie.js';
 // être dans la liste blanche (`tests/fixtures/copie-devient-production/liste-blanche.json`), sous l'une de trois
 // rubriques :
 //   - `garde`     : le sens « duplicata » (« Créer une copie », « copie d’essai », le presse-papiers), qui reste ;
+//                   et, depuis le 25 déc. 2026 (Grégoire, 13 h 27), cinq passages de la carte d'Aide « Ce que Luciole
+//                   fait des noms » où « copie » nomme le FICHIER remis, à côté de « production » (le travail demandé) ;
 //   - `douteux`   : les cas que le lot n'a pas tranchés (rapport du 22 déc., section 2), à vider à mesure que
 //                   Grégoire les tranche ;
 //   - `technique` : ce qui n'est pas lu à l'écran (noms des objectifs de la mesure d'usage, étapes d'un journal,
