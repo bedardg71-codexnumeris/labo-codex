@@ -3256,7 +3256,8 @@ var MOTS_DES_ELEMENTS = {
     corbeilleFichiers: ['production à la corbeille', 'productions à la corbeille'],
     fichiersModelisation: ['production de modélisation', 'productions de modélisation'],
     chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation'],   // #1186 : le mot de l'écran Rythme
-    dossiersService: ['dossier d\'aide', 'dossiers d\'aide']   // 1.290, lot B : une rangée par dossier qui diffère
+    dossiersService: ['dossier d\'aide', 'dossiers d\'aide'],   // 1.290, lot B : une rangée par dossier qui diffère
+    groupeEtudiants: ['élève', 'élèves']   // 1.299, lot B bis : la liste des élèves se réunit élève par élève
 };
 
 function _a(objet, nomCle) { return Object.prototype.hasOwnProperty.call(objet, nomCle); }
@@ -3406,6 +3407,12 @@ function _analyserFusion(local, externe, options) {
             continue;
         }
 
+        // 1.299, lot B bis (décision de Grégoire, 25 déc. 2026) : les élèves se réunissent par DA, « comme le reste ».
+        if (_estListeDEleves(nomCle, valeurIci, externe[nomCle])) {
+            _comparerLesEleves(nomCle, valeurIci, externe[nomCle], res);
+            continue;
+        }
+
         if (_estListeAId(valeurIci) && _estListeAId(externe[nomCle])) {
             _comparerListeAId(nomCle, valeurIci, externe[nomCle], _estListeDeFichiers(nomCle) ? auxArchives : {}, res);
             continue;
@@ -3416,6 +3423,42 @@ function _analyserFusion(local, externe, options) {
 
     _verserALaCorbeille(local, externe, res);
     return res;
+}
+
+/**
+ * 1.299, lot B bis — l'identité d'un élément pour la fusion : le DA pour une fiche d'élève (elle n'a pas toujours
+ * d'`id`), l'`id` pour tout le reste ; undefined si l'élément n'en porte pas.
+ */
+function _identDe(nomCle, e) {
+    if (_nomDeBase(nomCle) === CLE_DES_ELEVES) { var da = _daDe(e); return da === '' ? undefined : da; }
+    return _aUnId(e) ? e.id : undefined;
+}
+
+/** Les deux listes d'élèves d'un même trimestre, chacune vide ou faite de fiches à DA (une au moins non vide). */
+function _estListeDEleves(nomCle, ici, labas) {
+    if (_nomDeBase(nomCle) !== CLE_DES_ELEVES || !Array.isArray(ici) || !Array.isArray(labas)) return false;
+    return (ici.length === 0 || _estListeADa(ici)) && (labas.length === 0 || _estListeADa(labas)) && ici.length + labas.length > 0;
+}
+
+/**
+ * 1.299, lot B bis — deux listes d'élèves : un élève seulement là-bas vient ; un même DA dont la fiche diffère est la
+ * rangée de cet élève. Avant : la liste entière était UNE rangée, à prendre d'un côté ou de l'autre (mesuré le
+ * 25 déc. 2026). Un élève retiré ici et encore dans l'autre codex REVIENT : rien ne garde la trace d'un retrait
+ * (conséquence dite à Grégoire sur la carte de décision).
+ */
+function _comparerLesEleves(nomCle, ici, labas, res) {
+    var parDa = {};
+    ici.forEach(function(e) { if (!_a(parDa, _daDe(e))) parDa[_daDe(e)] = _jsonStable(e); });
+    var vus = {};
+    var ajouts = [];
+    labas.forEach(function(e) {
+        var da = _daDe(e);
+        if (_a(vus, da)) return;
+        vus[da] = true;
+        if (!_a(parDa, da)) { ajouts.push(e); return; }
+        if (parDa[da] !== _jsonStable(e)) res.conflits.push({ cle: nomCle, id: da });
+    });
+    if (ajouts.length > 0) res.ajouts[nomCle] = ajouts;
 }
 
 /**
@@ -3534,7 +3577,8 @@ function _valeurApresFusionDeLaCle(nomCle, lue, externe, analyse, choix, manquan
     if (ajouts.length === 0 && Object.keys(remplaces).length === 0 && Object.keys(retires).length === 0) return undefined;
 
     var deLAutre = {};
-    (Array.isArray(externe[nomCle]) ? externe[nomCle] : []).forEach(function(e) { if (_aUnId(e) && !_a(deLAutre, e.id)) deLAutre[e.id] = e; });
+    var idDe = function(e) { return _identDe(nomCle, e); };   // 1.299, lot B bis : le DA pour un élève
+    (Array.isArray(externe[nomCle]) ? externe[nomCle] : []).forEach(function(e) { var i = idDe(e); if (i !== undefined && !_a(deLAutre, i)) deLAutre[i] = e; });
     var fichiers = _estListeDeFichiers(nomCle);
     function venu(e) {
         if (!fichiers || !manquants[e.id]) return e;
@@ -3543,18 +3587,20 @@ function _valeurApresFusionDeLaCle(nomCle, lue, externe, analyse, choix, manquan
         return copie;
     }
 
-    var liste = (Array.isArray(lue) ? lue : []).filter(function(e) { return !(_aUnId(e) && retires[e.id]); });
+    var liste = (Array.isArray(lue) ? lue : []).filter(function(e) { var i = idDe(e); return !(i !== undefined && retires[i]); });
     var remplace = {};
     liste = liste.map(function(e) {
-        if (!_aUnId(e) || !remplaces[e.id] || remplace[e.id] || !deLAutre[e.id]) return e;
-        remplace[e.id] = true;
-        return venu(deLAutre[e.id]);
+        var i = idDe(e);
+        if (i === undefined || !remplaces[i] || remplace[i] || !deLAutre[i]) return e;
+        remplace[i] = true;
+        return venu(deLAutre[i]);
     });
     var ici = {};
-    liste.forEach(function(e) { if (_aUnId(e)) ici[e.id] = true; });
+    liste.forEach(function(e) { var i = idDe(e); if (i !== undefined) ici[i] = true; });
     ajouts.forEach(function(e) {
-        if (ici[e.id]) return;
-        ici[e.id] = true;
+        var i = idDe(e);
+        if (ici[i]) return;
+        ici[i] = true;
         liste.push(venu(e));
     });
     return liste;
@@ -3875,12 +3921,36 @@ function _coteDeLElement(nomCle, e, autre, donnees) {
 }
 
 /** #1186 — un conflit d'élément (même id, différent des deux côtés), de chaque côté. */
+/** 1.299, lot B bis — les mots des renseignements d'une fiche d'élève, pour dire par quoi deux fiches diffèrent. */
+var MOTS_DE_LA_FICHE_D_ELEVE = {
+    nom: 'nom', prenom: 'prénom', groupe: 'groupe', programme: 'programme', sa: 'services adaptés', caf: 'mesure d\'aide',
+    coursId: 'cours', dateArrivee: 'date d\'arrivée'
+};
+
+/** La rangée d'un élève dont la fiche diffère des deux côtés : son nom, et par quoi les fiches diffèrent. */
+function _decrireLEleve(eIci, eLabas) {
+    var e = eIci || eLabas;
+    var mots = [];
+    Object.keys(Object.assign({}, eIci, eLabas)).forEach(function(champ) {
+        if (_jsonStable((eIci || {})[champ]) === _jsonStable((eLabas || {})[champ])) return;
+        var mot = MOTS_DE_LA_FICHE_D_ELEVE[champ] || 'autres renseignements';
+        if (mots.indexOf(mot) === -1) mots.push(mot);
+    });
+    var detail = mots.length ? 'Diffère par : ' + mots.join(', ') : '';
+    return {
+        titre: 'Élève — ' + ([e.prenom, e.nom].filter(Boolean).join(' ') || _daDe(e)), qui: '',
+        ici: { texte: 'La fiche d\'ici', detail: detail }, autre: { texte: 'La fiche de l\'autre codex', detail: detail },
+        recente: null
+    };
+}
+
 function _decrireLElement(c, local, externe) {
     var trouver = function(liste) {
-        return (Array.isArray(liste) ? liste : []).find(function(e) { return _aUnId(e) && e.id === c.id; });
+        return (Array.isArray(liste) ? liste : []).find(function(e) { return _identDe(c.cle, e) === c.id; });
     };
     var eIci = trouver(local[c.cle]);
     var eLabas = trouver(externe[c.cle]);
+    if (_nomDeBase(c.cle) === CLE_DES_ELEVES) return _decrireLEleve(eIci, eLabas);
     var e = eIci || eLabas;
     var noms = _nomsDeLElement(c.cle, e, local);
     var mots = MOTS_DES_ELEMENTS[_nomDeBase(c.cle)];
