@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.299 (25 déc. 2026 : les versions 1.299 et 1.302 publiées ensemble, sous le numéro 1.299.0, à la demande de Grégoire ;
+            // demandes n° 255, 257, 280 et 294, puis 298 à 301). Il n'y aura pas d'entrée 1.302 pour ce contenu.
+            // Titre et lignes PROPOSÉS par le fil « Assembler les versions 1.299 et 1.302 », à valider par Grégoire.
+            version: '1.299',
+            couleur: 'vert',
+            titre: 'Changer de calendrier ou de trimestre sans rien perdre',
+            items: [
+                'Nouveau calendrier&nbsp;: quand tu changes les dates du trimestre, une semaine spéciale ou une journée sans cours, Cadre&nbsp;› Trimestre te montre les remises et les présences touchées. Luciole ne déplace rien et le taux d’assiduité se recalcule tout de suite.',
+                'Travail fait avant d’avoir un trimestre&nbsp;: Luciole te prévient maintenant si l’ouverture d’un codex doit l’effacer. Avec «&nbsp;Fusionner avec un codex&nbsp;», ce travail est gardé et entre dans ton trimestre actif.',
+                'Fusion de deux codex&nbsp;: les listes d’élèves d’un même trimestre se réunissent selon le DA. Si deux fiches diffèrent, tu choisis laquelle garder. Attention&nbsp;: un élève retiré sur un seul de tes appareils revient dans la liste.',
+                'Importer une liste d’élèves&nbsp;: si ta liste a une ligne de titres, Luciole s’en sert pour reconnaître les colonnes. Une colonne «&nbsp;Mesure d’aide&nbsp;» n’est plus prise pour des services adaptés.',
+                'Restaurer ta sauvegarde&nbsp;: un nom écrit avec une majuscule ou un accent de différence ne la bloque plus. Si les noms diffèrent vraiment, tu confirmes que le fichier est le tien.',
+                'Apparence&nbsp;: dans les fiches de Conception, «&nbsp;Supprimer&nbsp;» se tient à l’écart des autres boutons. Des couleurs et des bordures qui manquaient par endroits sont revenues.'
+            ]
+        },
+        {
             // 1.298 (25 déc. 2026 : les versions 1.297 et 1.298 publiées ensemble, sous un seul numéro, à la demande de Grégoire ; demandes
             // n° 281, 283 et 284, puis 287 à 293 et 295, 305, 306 et 307). Il n'y a pas d'entrée 1.297.
             // Titre et lignes PROPOSÉS par le fil « Assembler les versions 1.297 et 1.298 », à valider par Grégoire.

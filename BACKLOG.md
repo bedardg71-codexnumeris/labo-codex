@@ -686,7 +686,8 @@ Non inscrits, et pourquoi : le témoin « Enregistré » sur « Plus tard » et 
 - [x] **#1191 – La phrase sous la barre RàI porte 70 et 60 % au niveau 1, en dur.** Réglé par le lot 2 (30 oct. 2026) : la phrase lit le signal de groupe. Vérifié : sentinelle `sentinelle-niveau-compare-au-groupe-2026-10-30`, et phrase lue dans l'écran réel par `temoin-tous-les-groupes.mjs`.
 - [x] **#1192 – L'aide de la section dit « Progression : 5 points », le défaut est 10.** `js/accompagnement-contenu-popup.js`. ✅ **clos par la mesure (27 nov., `main` `dceb679f`) : l'aide dit « Progression : 10 points » (`js/accompagnement-contenu-popup.js:909`).**
 - [x] **#1193 – Défauts `seuilReussite: 60` et `seuilExcellence: 80` d'une pratique par spécifications.** `js/pratiques/pratique-pan-specifications.js:159` : réglage de pratique, à rapprocher de `NOTE_DE_PASSAGE`. **Codé le 14 déc. 2026 (décision de Grégoire du 10 déc., branche `lot/pratiques-sans-changer-de-note-2026-12-14`, PR en brouillon, rapport `plans de travail/RAPPORT-2026-12-14-pratiques-sans-changer-de-note.md`)** : une spécification NEUVE part des seuils de l'échelle de départ (deux champs de l'assistant, modifiables) ; les existantes gardent 60 et 80 ; aucune note ne change. ✅ **Déjà fait, coché le 22 déc. 2026 à la relecture de `main` (1.283.0)** : une spécification neuve part des seuils de l'échelle de départ (`seuilsDeDepartSpecifications`, `js/wizard-pratique-v2.js`).
-- [ ] **#1194 – H2026 a montré 3 grilles au lieu de 7 dans une mesure enchaînée.** Écritures directes et horloge figée dans un navigateur jetable ; non reproduit par une bascule simple. Cause non établie.
+- [x] **#1194 – H2026 a montré 3 grilles au lieu de 7 dans une mesure enchaînée.** Écritures directes et horloge figée dans un navigateur jetable ; non reproduit par une bascule simple. Cause non établie.
+  - **25 déc. 2026 — FAIT dans la 1.299.0 (lot B, demande n° 280)** : cause reproduite (la migration ne copiait que les grilles et les échelles utilisées, les autres étaient purgées sans copie) et corrigée : elles entrent dans le trimestre actif. Réserve : état de départ posé par écriture directe. Fiche cochée sur la validation de Grégoire du 25 déc. 2026.
 - [x] **#1195 – Un ancien trimestre rouvert ne montre aucun défi.** ✅ **CODÉ le 23 déc. 2026** (1.286, lot B, demande n° 212) : la grille de dépistage est propre à chaque trimestre (clé `<trim>_grilleDepistage`) ; un ancien trimestre sans choix le dit et mène au réglage. L'ancienne préférence n'est pas réécrite. La grille de dépistage est un réglage commun aux trimestres, et l'identifiant désigné n'existe pas dans les anciens.
 - [x] **#1196 – « Mettre tout le monde présent » marque aussi les élèves inactifs.** `tousPresents` (`js/saisie-presences.js`) remplit toute ligne non verrouillée, et la ligne d'un élève inactif ne l'est pas. Bloque la lecture du départ dans le chantier dépistage : la dernière présence d'un élève parti n'est plus une date fiable. Confirmé par Grégoire le 30 oct. 2026 : une fois l'élève signalé inactif par la direction des études, il ne prend plus sa présence ; ces « présent » ne sont donc pas des observations. Mécanisme non établi : ce bouton, ou le défaut « présent » de la saisie à cette époque. Source et stock : le stock de présences ne se réécrit pas sans Grégoire. ✅ Source tarie le 8 nov. 2026 (file des correctifs, entrée 16 : `b72e4c503`, `a24ccc799`) — les deux chemins : « Tous présents » et le premier geste d'une séance. Stock mesuré (`presences-des-exclus.mjs`, résultat donné en séance) et laissé tel quel, décision de Grégoire du 8 nov.
 - [x] **#1197 – Le défi principal entre sans `echapperHtml` à la carte du profil.** `js/profil-etudiant-sections-affichage.js:1235`, antérieur au lot 2 ; un nom de critère peut venir d'une grille importée. La CSP bloque le script, pas l'injection de HTML. Verdict du lot 2. ✅ Réglé le 3 nov. 2026 (`9114c985`), pas en ligne ; vérifié : `tests/unit/carte-rai-defi-echappe-1197.test.js` sur les modules réels (break-test fait), relecture neuve VERT.
@@ -1435,7 +1436,8 @@ Inscrite sous le n° #1090 sur la branche du verdict ; renumérotée #1111 à sa
   - **Retrait GROUPÉ, jamais isolé** : retirer du code mort fait rougir les preuves textuelles des sentinelles qui s'y ancrent (leçon de **#520**). Grep des chaînes retirées dans `tests/` avant, réancrage sur du vivant.
   - ✅ **Livré en 1.271.0 le 10 déc. 2026** (nuit du 9 au 10, session 10, lot L3 ; `e5df193`). Les neuf fonctions retirées ensemble ; bancs réancrés (#871 : 12 → 8 sites, G2-b #436 : la constante 3 ne sortait pas à l'écran) ; sentinelle `sentinelle-869-fonctions-sans-appelant-retirees`, trois mutations rouges.
 
-- [ ] 🟡 **#870** Six classes CSS que le module pose et qui ne sont définies nulle part
+- [x] 🟡 **#870** Six classes CSS que le module pose et qui ne sont définies nulle part
+  - **25 déc. 2026 — FAIT dans la 1.299.0 (lot D de la 1.302, demande n° 301)** : tri dans `Rapports/tri-classes-muettes-679-2026-12-25.md`.
   - `.u-flex-between-mb20` (`sections-affichage.js:1992` — le `<h2>` du titre de **chaque** section du profil), `.u-flex-between-mb15` (`sections-affichage.js:548`, `diagnostics.js:165`), `.profil-texte-petit-gris` (`:800`), `.u-text-center-gris` (`:2750`), `.travaux-badge-annote` (`:4343`), `.note-presence-editable` (`confidentiel.js:184`).
   - Mesure sur `styles.css` + `css/accompagnement.css` + les `<style>` d'`index.html` ; témoins : `.profil-carte` → 3 définitions, `.controle-form` → 17.
   - Même famille que **#612**, **#778**, **#865**. Les noms suivent la convention `u-*` : l'intention est lisible, seule la règle manque.
@@ -1669,7 +1671,8 @@ Inscrite sous le n° #1090 sur la branche du verdict ; renumérotée #1111 à sa
   - Trouvaille faite en chemin, **inscrite et continuée** — hors du périmètre « inscrire #811 ».
   - ⮕ **À FAIRE DANS LE MÊME PASSAGE (mesuré le 9 sept. au soir, sur le rapport HEIC de 23 h 35)** : le bloc `--- SYSTÈME ---` (`js/rapport-bug.js:628-633`) ne dit pas **sous quel protocole l'application était ouverte**. Or plusieurs textes d'interface sont conditionnels à ce protocole — `formatsAcceptesLibelle()` (`js/travaux-ui.js:852`) annonce le HEIC en `https:` et le retire en `file://`, parce qu'aucun Worker n'existe à l'origine `null`. Sans cette ligne, un rapport sur un de ces textes ne peut pas être départagé sans re-mesurer chez le testeur : c'est ce qui est arrivé le soir même. **Une ligne** — `Protocole: ${window.location.protocol}` — à côté de `Navigateur:`.
 
-- [ ] 🟡 **#813** Cent douze `var()` sans repli appellent une variable qui n'existe pas
+- [x] 🟡 **#813** Cent douze `var()` sans repli appellent une variable qui n'existe pas
+  - **25 déc. 2026 — FAIT dans la 1.299.0 (lot A de la 1.302, demande n° 298)** : plus aucune variable jamais définie, avec ou sans repli ; `sentinelle-567` a ses listes vides.
   - **Mesuré le 10 sept. en réparant #811** : sur `index.html`, `styles.css`, `js/*.js` et `css/*.css`, **29 noms jamais définis sont appelés 112 fois SANS valeur de repli**. Chacune de ces déclarations est **annulée** par le navigateur : un fond qui disparaît, une bordure qui n'existe plus, un texte qui hérite de son parent. C'est exactement ce qui a vidé le panneau du journal.
   - ⚠ **113 à l'inscription, 112 depuis 1.127.5** : #815 a retiré le `--gris-texte` de `.soutien-intro` trois heures plus tard, le même jour. Le compte du cliquet, lui, a suivi. Les plus employés : `--gris-texte` (10), `--bordure-legere` (11), `--radius-standard` (10), `--gris-pale` (8), `--vert-principal` (7), `--gris-texte-pale` (7), `--bordure-douce` (6), `--texte-primaire` (6), `--vert-positif` (6), `--bordure` (5), `--gris-leger` (5).
   - **Ce n'est pas #595, c'est sa moitié dangereuse.** #595 comptait 78 noms / 272 usages **sans distinguer** ceux qui ont un repli (bénins : la valeur en dur s'applique) de ceux qui n'en ont pas (destructeurs). C'est cette confusion qui a fait juger `--surface` anodin, avec son unique usage — le fond du journal.
@@ -5519,6 +5522,7 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   été mal nommée. La sonde du lot 0 les nomme (`await diag542()`).
 
 - [ ] **#545 — Pourquoi l'échelle `1767389426695` a-t-elle été ré-orphelinée ?**
+  - **25 déc. 2026 — PROTÉGÉE, jamais reproduite (1.299.0, lot B, demande n° 280)** : même garde que #340, étendue aux échelles. Fiche laissée ouverte (Grégoire, 25 déc. 2026).
   ⮕ **Mesure du lot 3 (10 oct. 2026) — l'import n'est PAS la cause ; fiche laissée ouverte.** Les deux écrivains d'`echellesTemplates` de l'import (`executerImportConfigComplete`, `executerImportSelectif`) lisent la liste en place et la passent par `fusionnerParIdentite`, qui ne retire jamais un élément distinct (seul un doublon interne au contenu IDENTIQUE est écarté, #454) ; et chacun n'écrit que `cle('echellesTemplates')`, le trimestre actif — il ne peut pas créer la paire h2026/a2026 à 4 ms d'écart. `executerImportLocalStorageBrut` remplace la clé entière, mais n'est atteint par aucun format (le brut part à l'import sélectif). Restent à chercher : seed au boot, migrations de trimestre.
   Créé le 26 août 2026 (soirée). **C'est le point qui rend la réparation #542 fragile** : cette échelle avait
   DÉJÀ été recréée le 5 août 2026 dans `h2026_echellesTemplates` (réparation documentée, oracle
@@ -7153,7 +7157,8 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   css-fantomes` : les quatre à zéro, leurs remplaçantes définies dans les deux thèmes, et un **cliquet à liste fermée**
   (variable → usages tolérés) qui rougit sur toute variable fantôme NEUVE, tout usage en hausse, et toute entrée devenue
   inutile. **Break-test** : 3 mutations, 3 rouges — après un faux vert : `sed '0,/…/'` (GNU) ne fait rien sous BSD.
-- [ ] **#679 — Aucune vérification ne dit qu'une classe CSS employée dans `js/` existe dans `styles.css`** 🟡 **En partie livré en 1.199.0 (11 oct. 2026, lot 19)** : un détecteur et son cliquet. Reste à trier l'inventaire figé (une partie voulue, une partie défaut)..
+- [x] **#679 — Aucune vérification ne dit qu'une classe CSS employée dans `js/` existe dans `styles.css`** 🟡 **En partie livré en 1.199.0 (11 oct. 2026, lot 19)** : un détecteur et son cliquet. Reste à trier l'inventaire figé (une partie voulue, une partie défaut)..
+  - **25 déc. 2026 — FAIT dans la 1.299.0 (lot D de la 1.302, demande n° 301)** : inventaire trié (`Rapports/tri-classes-muettes-679-2026-12-25.md`), cliquet à 69 classes muettes. Le rapport nomme les règles qui restent à juger à l'œil.
   - **12 oct. 2026 — en partie livré en 1.200.0** (en ligne à 15 h 13, Netlify `commit_ref` `239de979`, verdict complet vert sur `6ddf3531`) : lot 23, `e2983cb6` : 248 classes triées, 142 crochets lus par le JS reconnus au banc, 2 fautes de nom corrigées (boutons principaux de l'Accueil et de la visite guidée) ; cliquet 305 → 300 couples. **Reste** : 103 classes muettes, chacune un choix d'apparence.
   Ouvert le 1er septembre 2026 (issue 2 — **inscrire et continuer**, décision de Grégoire), sur un cas RÉEL
   rencontré le jour même en livrant #612 T6.4 : `travaux-ui.js` posait `class="travaux-bandeau-da-inconnu"`
@@ -7171,7 +7176,8 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   ⮕ **Même famille que [[#595]]** (78 variables CSS employées et jamais définies) : le même angle mort, un
   cran plus haut. Les traiter ensemble serait cohérent.
   ⏳ Aucun symptôme vécu par Grégoire — le seul cas connu a été corrigé le jour même.
-- [ ] **#595 — 78 variables CSS employées et jamais définies (≈270 usages).** 🟡 **En partie livré en 1.199.0 (11 oct. 2026, lot 19)** : la famille des arrondis (dix encarts du Cadre à coins carrés). Reste 68 noms (bordures, gris, orangés, accents…), chacun un choix de couleur dans la palette.
+- [x] **#595 — 78 variables CSS employées et jamais définies (≈270 usages).** 🟡 **En partie livré en 1.199.0 (11 oct. 2026, lot 19)** : la famille des arrondis (dix encarts du Cadre à coins carrés). Reste 68 noms (bordures, gris, orangés, accents…), chacun un choix de couleur dans la palette.
+  - **25 déc. 2026 — FAIT dans la 1.299.0 (lot A de la 1.302, demande n° 298)** : 59 noms et 181 emplois restants ramenés à zéro ; `sentinelle-567` a ses listes vides.
   Créé le 29 août 2026 en livrant #567. Mesure : `node` sur `index.html`, `styles.css`, `js/*.js`, `css/*.css`, commentaires
   retirés — 303 variables utilisées, 270 définies. Les plus fréquentes : `--bordure` (25), `--orange-attention` (15),
   `--gris-pale`, `--bordure-legere` (12), `--gris-texte` (11), `--radius-standard` (10), `--orange-principal`,
@@ -8025,7 +8031,8 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   cliquer « oui » sans lire — et le jour où il dit quelque chose, personne ne le voit.
   Vitest **3346/3346** (319 fichiers). Trois break-tests, trois ROUGE.
 
-- [ ] **#519 — Passe design (constats C1, C2, C3, C5).** C1 : `design-system.html` ne documente
+- [x] **#519 — Passe design (constats C1, C2, C3, C5).** C1 : `design-system.html` ne documente
+  - **25 déc. 2026 — FAIT dans la 1.299.0 (lots C et D de la 1.302, demandes n° 300 et 301)** : composants des fiches au `design-system.html` (section 27), légende des astérisques sur les cinq fiches du Cadre ; celle des Cartouches reste retirée (décision du 26 août 2026).
   aucun composant du chantier (`.btn-icone-nu`, `.bloc-reordonner`, `.champ-recommande`,
   `.legende-marques`, usage étendu de `.pipeline-btn-reorder`). C2 : la légende des deux astérisques
   n'existe que sur l'écran Production — Grilles, Échelles et Cartouches en portent SANS légende,
@@ -10164,6 +10171,7 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   - **Prévention à trancher** : faut-il assainir le registre `enseignants` (retirer/marquer la lignée test chimie) et/ou garantir un défaut d'identité CC = Grégoire quand aucun enseignant n'est marqué `actif` (plutôt que `enseignantsReels[0]` silencieux) ?
 
 - [ ] 🟡 **#340** Changement de trimestre : les productions du trimestre quitté écrasent la clé du trimestre cible (`h2026_productions` ← contenu `a2025_productions`) — créé 12 juin 2026, **SYMPTÔME RÉPARÉ (12 juin) + GARDE-FOU ACTIF LIVRÉ (15 juin, 1.17.7) ; reste CONFIRMATION TERRAIN + PREUVE DE L'ÉCRIVAIN FAUTIF** (la garde journalise la pile au prochain déclenchement). Garde-fou prouvé par break-test (audit `Rapports/AUDIT-travail-1.16-1.18-2026-06-16.md`).
+  - **25 déc. 2026 — PROTÉGÉE, jamais reproduite (1.299.0, lot B, demande n° 280)** : `window.GardeTrimestreQuitte` refuse, et le dit à l'écran, une liste de productions, de grilles ou d'échelles identique à celle du trimestre qu'on vient de quitter quand elle remplacerait un contenu différent. L'écrivain fautif n'est toujours pas trouvé : fiche laissée ouverte (Grégoire, 25 déc. 2026).
   - **Séquence déclenchante (Grégoire, 12 juin)** : session A25 avec « Permission d'écriture » (~04h-06h, saisie dans une éval) → quitter A25, revenir à H2026, hard refresh (~11h30) → `h2026_productions` contient les **11 productions d'A25** (`coursId COURS1766455789356`) dans **les deux couches** (localStorage ET IDB), à la place des 10 artefacts sains (`h2026-601-101-MQ-00001`).
   - **Symptômes en cascade (tous expliqués par la clé écrasée)** : profil « Aucune production configurée », `indicesCP non disponible`, `calculerDetailsNoteFinale` → `prov:true, pf:null, note:null` pour les 51 étudiant·es des 2 groupes. AUCUN lien avec #328 L2-b2 (S1/S2 du terrain conformes : SSOT=helper, miroir mort).
   - **Hypothèse mécanisme** (cohérente, non prouvée) : données A25 encore en mémoire persistées APRÈS la bascule de `cle()` sur le préfixe `h2026_` — patron auto-save race ([[feedback-autosave-race-condition]]) appliqué au changement de trimestre. **Ré-éclaire l'incident du 11 juin** (même clé, même contenu COURS1766455789356) : probablement le même mécanisme, pas une « résurrection IDB ».
@@ -10235,6 +10243,7 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   - Effet observé : « Note finale non calculable — Pratique active introuvable » sur un profil A2025 en consultation. Contourné en re-sélectionnant le bon groupe-cours.
 
 - [ ] 🟢 **#283** Harmonisation responsive des pages à sidebar en mobile (<1024 px)
+  - **25 déc. 2026 — EN PARTIE dans la 1.299.0 (demande n° 301)** : la chaîne des étapes de Calendrier › Trimestre passe sur deux lignes sous 1 024 px au lieu d'être coupée.
   - Pages : Conception (Productions/Grilles/Échelles/Pratiques/Cartouches), Évaluation (Liste), possiblement Calendrier.
   - Bug pré-existant, pas introduit par chrome unifié. Trois options de fix à arbitrer.
   - Lié à #284.
@@ -10277,7 +10286,8 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
 
 ### Fonctionnalités à compléter
 
-- [ ] 🟢 **#378** Recalage manuel du calendrier en cours de trimestre (relais Cadre #375, renuméroté au versement du 5 août) — créé 4 août 2026.
+- [x] 🟢 **#378** Recalage manuel du calendrier en cours de trimestre (relais Cadre #375, renuméroté au versement du 5 août) — créé 4 août 2026.
+  - **25 déc. 2026 — FAIT dans la 1.299.0 (lot A, demande n° 255)** : après un changement de dates, de semaines spéciales ou de journées sans cours, Cadre › Trimestre liste les remises et les présences que le nouveau calendrier touche, sans rien déplacer (`js/calendrier-changements.js`). Le taux d'assiduité gardé se recalcule tout de suite après ces trois gestes. Textes et suppositions validés par Grégoire le 23 déc. 2026.
   - En cas de grève/tempête, la DE réémet un calendrier ; l'app n'a rien pour l'absorber. **Décision Grégoire (4 août) : PAS d'automatisme** (« il ne faut pas coder en dur ma pratique ») — rendre le recalage manuel possible et LISIBLE. Questions ouvertes : échéances d'artefacts déjà datées ? présences déjà saisies ? signaler (sans déplacer) qu'un artefact de la semaine 8 tombe en semaine 9 ?
   - **Horizon : automne 2026.** Détail : `plans de travail/_archives/RELAIS-cadre-trimestre-2026-08-04.md` (item #375 d'origine).
 
@@ -10402,7 +10412,8 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   - **Vérif terrain** : rendu dans les deux modes (clair/sombre) + responsive (les deux colonnes doivent s'empiler proprement en étroit — cf. #283-T1 qui touche aussi cette page).
   - Fichier(s) : vue Calendrier scolaire (`index.html` section calendrier + rendu JS), `styles.css` (cartes métriques + carte légende).
 
-- [ ] 🟢 **#297** Dette technique : duplication des règles CSS entre `<style>` inline d'index.html et styles.css
+- [x] 🟢 **#297** Dette technique : duplication des règles CSS entre `<style>` inline d'index.html et styles.css
+  - **25 déc. 2026 — FAIT dans la 1.299.0 (lot B de la 1.302, demande n° 299)** : 48 sélecteurs en double ramenés à une liste fermée de 23, chacun avec sa raison (`sentinelle-297-regles-en-double`) ; styles calculés identiques avant et après.
   - **📋 Relais de cadrage prêt (15 juin 2026)** : `plans de travail/RELAIS-297-dette-css.md` — découpage Lot A (15 identiques, retrait des profondes seulement) / Lot B (33 divergentes cas par cas) / Lot C (convention + sentinelle statique), grille de décision, profil de risque (FOUC Safari `file://`, `:root` en retard de variables), vérif visuelle deux modes (session Mac).
   - **✅ ÉTAPE 0 FAITE (16 juin 2026)** : `INLINE_FIN_LIGNE` corrigée (3806 → **3825**) + date d'en-tête dans `Rapports/_outils/audit-duplication-css.py` ; audit re-généré → `Rapports/audit-duplication-css-2026-06-16.md`. **Chiffres actualisés** : bloc inline = **629 règles** (vs 625), styles.css 4176 ; **48 sélecteurs communs** dont **15 identiques** (retrait sûr) + **33 divergentes** (cas par cas). Les phases 2-3 (décision par sélecteur + retrait + convention) restent **post-AQPC / session Mac** (risque FOUC `file://`, vérif visuelle deux modes — non faisable en cloud).
   - **Phase 1 livrée 28 mai 2026 PM — audit lecture seule**.
