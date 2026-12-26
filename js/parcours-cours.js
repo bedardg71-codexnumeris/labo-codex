@@ -266,9 +266,25 @@
     var extrasTimer = null;
     var ciblesExtras = function () { return []; };
 
+    /**
+     * L'Inspecteur s'ouvre en haut, et la case à cocher peut être sous son bord (l'évaluation à 1180 × 820, mesuré le
+     * 25 déc. 2026 : la case à 793 px, l'Inspecteur fini à 770) : elle n'avait alors ni contour, ni rien à l'écran. Il
+     * défile jusqu'à elle UNE fois par ouverture ; ensuite, la personne garde la main sur le défilement.
+     */
+    var inspecteurAmene = null;
+    function amenerDansLInspecteur() {
+        var n = M().actif() ? [activiteNeuve(), evaluationNeuve()].filter(inspecteurOuvertSur)[0] : null;
+        if (!n) { inspecteurAmene = null; return; }
+        var c = qs('#planif-panneau .planif-objectifs-servis input[type="checkbox"]');
+        if (!c || !vis(c) || inspecteurAmene === n.id) return;
+        inspecteurAmene = n.id;
+        M().amenerEnHauteur(c);
+    }
+
     function majExtras() {
         // Rien sur ce que couvre une palette flottante (Grégoire, 11 nov. 2026, capture 25 : le halo de la semaine et de
         // la séance d'une leçon restée sous le « Planificateur » se dessinait par-dessus lui).
+        amenerDansLInspecteur();
         var cibles = M().actif() ? (ciblesExtras() || []).filter(function (c) { return vis(c) && M().seVoit(c); }) : [];
         while (extras.length < cibles.length) {
             var d = document.createElement('div');
