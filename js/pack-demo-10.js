@@ -15,6 +15,12 @@
  *   fondation en défi, Loyal montait au niveau 3, alors que le parcours le dit au niveau 2. Commentaires des cartouches
  *   et note du moteur (69,3 D → 66,5 D). Version du pack NON montée : une démo déjà installée garde l'ancienne copie
  *   jusqu'à « Remettre à neuf ».
+ * 26 déc. 2026 (observation de Grégoire sur la 1.298.0 : le Tableau de notation de la démo disait « Ni tes productions ni
+ *   ta pratique n'ont d'échelle… ») : chaque production évaluée nomme son échelle (`echelleId`), celle de ses évaluations.
+ *   Artefacts 3 et 5 : leurs évaluations en portent deux (8 et 1 ; 9 et 2) ; la production reçoit la majoritaire
+ *   (« IDME et niv 0 »). Les deux échelles donnent la même valeur aux niveaux I, D, M, E : aucune note ne bouge
+ *   (tests/integration/notes-demo-inchangees-1.286-lot-b.spec.js). Aucune évaluation n'est réécrite. Version du pack NON
+ *   montée : une démo déjà installée garde ses productions sans échelle jusqu'à « Remettre la démo à neuf ».
  * Source : données réelles A2025 anonymisées
  *
  * 10 étudiants • 11 productions • 101 évaluations • 313 présences
@@ -249,6 +255,7 @@ const PACK_DEMARRAGE = {
       "objectif": "Développer sa capacité à utiliser efficacement différentes stratégies de lecture et à documenter de manière claire et méthodique son processus d'analyse.",
       "tache": "Appliquer au moins trois stratégies de lecture différentes sur un texte littéraire et laisser des traces visibles et organisées de cette analyse.",
       "grilleId": "GRILLE_DEMO_1759264206489",
+      "echelleId": "ECH_DEMO_1759264511178",
       "verrouille": false,
       "id": "PROD1759719880034",
       "dansBibliotheque": true,
@@ -263,6 +270,7 @@ const PACK_DEMARRAGE = {
       "type": "artefact-portfolio",
       "ponderation": 6.67,
       "grilleId": "GRILLE_DEMO_1759243306842",
+      "echelleId": "ECH_DEMO_1759264511178",
       "objectif": "Développer ta capacité d'observation détaillée des personnages tout en renforçant ta maîtrise de la grammaire française.",
       "tache": "Décrire un personnage en observant systématiquement toutes ses dimensions et faire une analyse grammaticale complète de ton texte.",
       "verrouille": false,
@@ -278,6 +286,7 @@ const PACK_DEMARRAGE = {
       "type": "artefact-portfolio",
       "ponderation": 6.67,
       "grilleId": "GRILLE_DEMO_1759264206489",
+      "echelleId": "ECH_DEMO_1759264511178",
       "objectif": "Développer sa capacité à analyser collaborativement un texte et à représenter les relations entre objectif, mécanismes et procédés.",
       "tache": "En binôme, construire une carte mentale qui organise visuellement l'analyse du texte, en délibérant sur chaque élément pour arriver à une interprétation commune.",
       "verrouille": false,
@@ -293,6 +302,7 @@ const PACK_DEMARRAGE = {
       "objectif": "Développer ta capacité à reconnaître les intentions d'un auteur, ses stratégies d'écriture et les liens qui unissent différents récits d'une même œuvre.",
       "tache": "Analyser dix récits du recueil pour identifier leurs objectifs de communication, mécanismes littéraires et preuves textuelles, puis synthétiser les patterns observés.",
       "grilleId": "GRILLE_DEMO_1759243306842",
+      "echelleId": "ECH_DEMO_1759264511178",
       "verrouille": false,
       "id": "PROD1759762907652",
       "dansBibliotheque": true,
@@ -307,6 +317,7 @@ const PACK_DEMARRAGE = {
       "objectif": "Développer ta capacité à structurer une analyse littéraire cohérente en établissant des liens logiques clairs entre tous les éléments.",
       "tache": "Transformer ta carte mentale en plan d'analyse détaillé en organisant logiquement les idées principales, secondaires, les preuves, les mini-conclusions et la transition.",
       "grilleId": "GRILLE_DEMO_1759243306842",
+      "echelleId": "ECH_DEMO_1759264511178",
       "verrouille": false,
       "id": "PROD1761667427153",
       "dansBibliotheque": true,
@@ -321,6 +332,7 @@ const PACK_DEMARRAGE = {
       "objectif": "Démontrer ta capacité à développer une analyse littéraire structurée, argumentée et bien écrite.",
       "tache": "Rédiger une analyse littéraire à partir de ton plan détaillé.",
       "grilleId": "GRILLE_DEMO_1759529438501",
+      "echelleId": "ECH_DEMO_1759264511178",
       "verrouille": false,
       "id": "PROD1763652231596",
       "dansBibliotheque": true,
@@ -335,6 +347,7 @@ const PACK_DEMARRAGE = {
       "objectif": "Développer ta capacité à reconnaître les intentions d'un auteur, ses stratégies d'écriture et les liens qui unissent différents récits d'une même œuvre.",
       "tache": "Analyser dix récits du recueil pour identifier leurs objectifs de communication, mécanismes littéraires et preuves textuelles, puis synthétiser les patterns observés.",
       "grilleId": "GRILLE_DEMO_1759243306842",
+      "echelleId": "ECH_DEMO_1759264511178",
       "verrouille": false,
       "id": "1764678245382",
       "dansBibliotheque": true,
@@ -349,6 +362,7 @@ const PACK_DEMARRAGE = {
       "objectif": "Développer sa capacité à utiliser efficacement différentes stratégies de lecture et à documenter de manière claire et méthodique son processus d'analyse.",
       "tache": "Appliquer au moins trois stratégies de lecture différentes sur un texte littéraire et laisser des traces visibles et organisées de cette analyse.",
       "grilleId": "GRILLE_DEMO_1759264206489",
+      "echelleId": "ECH_DEMO_1762273745231",
       "verrouille": false,
       "id": "1765107743248",
       "dansBibliotheque": true,
@@ -363,6 +377,7 @@ const PACK_DEMARRAGE = {
       "objectif": "Développer sa capacité à analyser un texte et à organiser, dans un plan, les relations entre objectif, mécanismes et procédés.",
       "tache": "Construire individuellement le plan de rédaction détaillé de l'analyse du texte : hypothèse, idées principales et secondaires, preuves, mini-conclusions et transitions.",
       "grilleId": "GRILLE_DEMO_1759264206489",
+      "echelleId": "ECH_DEMO_1762273745231",
       "verrouille": false,
       "id": "PROD1765112349610",
       "dansBibliotheque": true,
@@ -377,6 +392,7 @@ const PACK_DEMARRAGE = {
       "objectif": "Démontrer ta capacité à développer une analyse littéraire structurée, argumentée et bien écrite.",
       "tache": "Rédiger une analyse littéraire à partir de ton plan détaillé.",
       "grilleId": "GRILLE_DEMO_1759529438501",
+      "echelleId": "ECH_DEMO_1759264511178",
       "dateEcheance": "2025-12-10",
       "verrouille": false,
       "dansBibliotheque": true,
