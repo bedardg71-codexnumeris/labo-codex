@@ -155,7 +155,7 @@ var MOTS = {
         clore: 'Clore définitivement',
         enCours: 'Destruction en cours…',
         // Suivi longitudinal, lot C (26 déc. 2026) : quand des élèves de ce trimestre sont suivis, « aucun nom » serait faux.
-        // `suivis` absent ou 0 : la phrase validée le 24 déc., inchangée. Mots À VALIDER par Grégoire (D1 à D3 du rapport du lot C).
+        // `suivis` absent ou 0 : la phrase validée le 24 déc., inchangée. Mots VALIDÉS par Grégoire le 26 déc. 2026, 9 h 29 (D1 à D3 du rapport du lot C ; D4 : l'Aide).
         fait: function(nom, suivis) {
             if (!(suivis > 0)) return 'Trimestre « ' + nom + ' » clos définitivement. Il ne reste aucun nom de ce trimestre dans Luciole.';
             return 'Trimestre « ' + nom + ' » clos définitivement. ' + (suivis > 1
