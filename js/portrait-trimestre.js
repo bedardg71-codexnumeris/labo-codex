@@ -48,7 +48,7 @@
 'use strict';
 
 /* ===============================
-   LES MOTS — À VALIDER par Grégoire (rapport du lot, P1 à P10 et suivants)
+   LES MOTS — VALIDÉS par Grégoire le 24 déc. 2026, 15 h 18 (rapport du lot, P1 à P10 et suivants)
    =============================== */
 var MOTS = {
     titre: 'Le portrait du groupe',

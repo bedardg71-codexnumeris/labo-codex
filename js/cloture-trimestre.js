@@ -113,7 +113,7 @@ var MOTS = {
         etape: '3. Le portrait du groupe',
         aide: 'Facultatif. Un PDF par groupe-cours, qui se lit sans Luciole : ta configuration, les résultats du groupe, tes rétroactions, l\'appréciation des élèves et ton bilan. Aucun élève n\'y est nommé.',
         attente: 'Confirme d\'abord les notes : le portrait les porte.',
-        // Lot 3 (24 déc. 2026), fenêtre « Clore définitivement ». Mots À VALIDER (P11, P12, P14 de la consigne).
+        // Lot 3 (24 déc. 2026), fenêtre « Clore définitivement ». Mots VALIDÉS par Grégoire le 24 déc. 2026, 15 h 18 (P11, P12, P14 de la consigne).
         sansAppreciation: function(groupes) { return 'Aucune appréciation de l\'enseignement n\'est ajoutée pour : ' + groupes.join(', ') + '. Après la clôture définitive, tu ne pourras plus l\'ajouter.'; },
         ajouterAppreciation: 'Ajouter une appréciation',
         nonProduit: function(groupes) { return 'Portrait non produit pour : ' + groupes.join(', ') + '. Il ne pourra plus l\'être après ce geste.'; }

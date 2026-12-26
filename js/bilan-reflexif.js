@@ -100,7 +100,7 @@ function initialiserBilanReflexif() {
     afficherVue(etat.vue);
 }
 
-// Lot 3 du portrait (24 déc. 2026). Mots À VALIDER par Grégoire (P13, P15 de la consigne).
+// Lot 3 du portrait (24 déc. 2026). Mots VALIDÉS par Grégoire le 24 déc. 2026, 15 h 18 (P13, P15 de la consigne).
 var MOT_CLOS = 'Ce trimestre est clos. Tu peux encore y ajouter l\u2019appréciation des élèves et ton bilan\u00a0; le reste ne change plus.';
 var MOT_ARRIVEE = 'Ajoute l\u2019appréciation ici, puis reviens à ton trimestre en cours pour reprendre «\u00a0Clore définitivement\u00a0».';
 var arriveePourLAppreciation = null;   // l'id du trimestre ouvert par « Ajouter une appréciation », ou rien

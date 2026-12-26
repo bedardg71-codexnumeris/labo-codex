@@ -216,6 +216,6 @@ describe('A1 · le rappel de l\'accueil', () => {
         const { RACINE } = await import('./_helpers/bac-suivi.js');
         const source = readFileSync(RACINE + '/js/accueil.js', 'utf-8');
         expect(source).toMatch(/window\.registreLongitudinal \? window\.registreLongitudinal\.genererRappel\(\) : ''/);
-        expect(source).toMatch(/\$\{arrivee\}\s+\$\{rappelSuivis\}/);
+        expect(source).toMatch(/\$\{arrivee\}\s+\$\{rappelCloture\}\s+\$\{rappelSuivis\}/);   // 1.303, assemblage : le rappel de la clôture définitive vient d'abord
     });
 });

@@ -11875,7 +11875,7 @@ pre.apercu-skill-ia-texte {
     margin: 4px 0 0;
     padding-left: 8px;
     border-left: 3px solid var(--bordure-claire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 
@@ -11916,7 +11916,7 @@ pre.apercu-skill-ia-texte {
 
 .rl-regle-propre {
     margin-top: 4px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 .rl-regle-propre summary {

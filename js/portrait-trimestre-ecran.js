@@ -24,7 +24,7 @@
 
 var ID_ZONE = 'portrait-zone';
 
-/* Les mots de l'écran — À VALIDER par Grégoire (rapport du lot : P1 à P6, et les suivants). */
+/* Les mots de l'écran — VALIDÉS par Grégoire le 24 déc. 2026, 15 h 18 (rapport du lot : P1 à P6, et les suivants). */
 var MOTS = {
     onglet: 'Portrait du groupe',
     titre: 'Le portrait du groupe',

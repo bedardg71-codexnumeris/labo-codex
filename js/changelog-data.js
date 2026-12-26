@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.303 (26 déc. 2026 : demandes n° 262, 265, 269, 274, 296, 297, 303, 304, 309 et 310). Il n'y a pas d'entrée 1.302 (voir 1.299).
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.303.0 » ; à valider par Grégoire avant la mise en ligne.
+            version: '1.303',
+            couleur: 'vert',
+            titre: 'Clore un trimestre définitivement et en garder le portrait',
+            items: [
+                'Clore définitivement&nbsp;: dans la bibliothèque des trimestres, le menu ⋮ d’un trimestre clos offre «&nbsp;Clore définitivement…&nbsp;» à la place de «&nbsp;Supprimer…&nbsp;». Luciole détruit alors le trimestre, avec les noms, les évaluations et les productions. Ce geste ne se défait pas&nbsp;: avant, tu peux garder un fichier sans nom des résultats.',
+                'Rappel à l’accueil&nbsp;: tant qu’un trimestre clos contient encore des noms, l’accueil te le dit. Attends la fin du délai de révision de notes avant de le clore définitivement. Luciole ne détruit rien d’elle-même.',
+                'Portrait du groupe&nbsp;: dans Labo&nbsp;› Bilan, produis un PDF par groupe-cours qui se lit sans Luciole. Il réunit ta configuration, les résultats du groupe, tes rétroactions, l’appréciation des élèves et ton bilan. Aucun élève n’y est nommé.',
+                'Appréciation de l’enseignement&nbsp;: Labo&nbsp;› Bilan&nbsp;› «&nbsp;Importer les résultats&nbsp;» lit maintenant le fichier CSV remis par ton établissement. Tu relis les commentaires avant de les garder. Tu peux l’ajouter même quand le trimestre est clos.',
+                'Suivi longitudinal&nbsp;: tu dis dans quels cours tu attends une note et combien de trimestres tu attends. Ensuite, Luciole te propose de fermer le suivi, avec ou sans fichier anonymisé, puis efface le dossier gardé sous le nom de l’étudiant·e.',
+                'Fusion de deux codex&nbsp;: les suivis longitudinaux se réunissent un par un. Avant, ceux d’un des deux codex remplaçaient ceux de l’autre.',
+                'Aide&nbsp;: «&nbsp;Ce que Luciole fait des noms de tes élèves, et ce que la loi demande&nbsp;» dit ce qui est gardé, ce qui est détruit et ce qui reste à faire par toi ou par ton cégep.'
+            ]
+        },
+        {
             // 1.301 (26 déc. 2026 : demandes n° 264, 266, 267, 270, 275, 311 et 312).
             // Titre et lignes VALIDÉS par Grégoire (26 déc. 2026, 16 h 41, fil « Assembler la version 1.301.0 »).
             version: '1.301',

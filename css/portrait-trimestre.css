@@ -4,7 +4,7 @@
 .portrait { max-width: 760px; }
 .portrait-titre { margin: 0 0 6px; }
 .portrait-intro { margin: 0 0 8px; line-height: 1.5; }
-.portrait-note { margin: 12px 0 0; color: var(--gris-moyen); font-size: 0.85rem; line-height: 1.5; }
+.portrait-note { margin: 12px 0 0; color: var(--gris-moyen); font-size: var(--taille-controle); line-height: 1.5; }
 .portrait-groupe {
     margin: 14px 0 0;
     padding: 12px 14px;
@@ -12,7 +12,7 @@
     border-radius: var(--radius-moyen);
     background: var(--surface-element);
 }
-.portrait-groupe-titre { margin: 0 0 8px; font-size: 1rem; }
+.portrait-groupe-titre { margin: 0 0 8px; font-size: var(--taille-base); }
 .portrait-etiquette { display: block; margin: 0 0 4px; font-weight: 600; }
 .portrait-retenu { display: block; width: 100%; min-height: 88px; margin: 0 0 10px; resize: vertical; }
 .portrait-case { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 6px; }

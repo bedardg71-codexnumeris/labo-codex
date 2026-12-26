@@ -5396,7 +5396,7 @@ var PROPOSITIONS_AVANT_SUPPRESSION = {
     registreLongitudinal:  { premiere: 'Retirer cet·te étudiant·e du registre efface pour de bon sa copie et ses résultats ultérieurs.', pronom: 'les' },
     resultatsBilan:        { premiere: 'Supprimer ces résultats les efface pour de bon.', pronom: 'les' },
     // Portrait de fin de trimestre, lot 1 (24 déc. 2026) : l'appréciation de l'enseignement d'un groupe-cours.
-    // Mots proposés, à Grégoire avant la release.
+    // Mots VALIDÉS par Grégoire le 24 déc. 2026, 10 h 23 (rapport du lot 1).
     appreciationEnseignement: { premiere: 'Retirer cette appréciation l\'efface pour de bon.', pronom: 'la', infinitif: 'retirer' },
     appreciationRemplacee: { premiere: 'Remplacer l\'appréciation de ce groupe-cours efface pour de bon celle qui s\'y trouve.', pronom: 'la', infinitif: 'remplacer' },
     // Lot 2b (3 oct. 2026) : une ligne d'éditeur, seulement si une évaluation l'emploie
