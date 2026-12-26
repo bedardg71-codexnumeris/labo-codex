@@ -9,7 +9,7 @@ Mandat : verdict WebKit de la 1.299.0. Session de Claude Code dans le dossier du
 
 Contenu, sur `assemblage/1.299.0-2026-12-25` (sommet : le sha donné au lancement), parti de `origin/main` (le sha donné au lancement : 1.298.0 en ligne). Demandes 255 (signaler ce qu'un calendrier changé déplace, #378), 257 (listes d'élèves avec en-tête, restauration de son propre fichier), 280 (un trimestre n'écrase pas l'autre, travail fait avant tout trimestre), 294 (élèves réunis par leur DA), 298 à 301 (apparence : variables, règles en double, classes sans règle). Ne refais ni la réunion ni la release.
 
-1. Ouverture : `node -v` (≥ 22.12, sinon arrêt et rapport). `git fetch` ; `origin/main` et le sommet de la branche = les sha du lancement ; `git merge-base --is-ancestor origin/main` ce sommet ; un écart : arrêt, rapport. Aucune autre vérification en cours (processus playwright, vitest) : s'il y en a une, n'arrête rien, dis-le et arrête-toi. Note mémoire libre, secteur, heure du dernier redémarrage (il doit suivre la mise en ligne de la 1.298.0, sinon arrête-toi en le disant). Mémoire libre sous 70 % : attends dix minutes sans rien lancer, remesure, et arrête-toi en le disant si elle n'est pas remontée. Attends que la charge retombe sous 8. Arbre à part : `git worktree add ../labo-codex-1.299.0 origin/assemblage/1.299.0-2026-12-25`, branche locale du même nom ; `npm ci` dans `tests/`. Mets de côté l'état du verdict de la 1.298 (`pw-morceaux` devient `pw-morceaux-1.298.0`), sans l'effacer.
+1. Ouverture : `node -v` (≥ 22.12, sinon arrêt et rapport). `git fetch` ; `origin/main` et le sommet de la branche = les sha du lancement ; `git merge-base --is-ancestor origin/main` ce sommet ; un écart : arrêt, rapport. Aucune autre vérification en cours (processus playwright, vitest) : s'il y en a une, n'arrête rien, dis-le et arrête-toi. Note mémoire libre, secteur, heure du dernier redémarrage (aucun redémarrage exigé au départ : le verdict de la 1.298.0 a fini à 78 % de mémoire libre ; la garde décide). Mémoire libre sous 70 % : attends dix minutes sans rien lancer, remesure, et arrête-toi en le disant si elle n'est pas remontée. Attends que la charge retombe sous 8. Arbre à part : `git worktree add ../labo-codex-1.299.0 origin/assemblage/1.299.0-2026-12-25`, branche locale du même nom ; `npm ci` dans `tests/`. Mets de côté l'état du verdict de la 1.298 (`pw-morceaux` devient `pw-morceaux-1.298.0-3371ac0bf`), sans l'effacer.
 
 2. Vitest entier (depuis `tests/`), vert.
 
@@ -21,9 +21,10 @@ Contenu, sur `assemblage/1.299.0-2026-12-25` (sommet : le sha donné au lancemen
    (b) Aucune donnée ne doit disparaître en ouvrant, en réunissant ou en restaurant un codex : un rouge des bancs `codex-*`, `restauration-*` ou `trimestre-*` est un arrêt tant que `main` ne dit pas le contraire, en comparant la LIGNE de l'échec.
    (c) styles.css change (couleurs, règles déplacées) : même règle pour un rouge de géométrie ou de couleur.
    (d) `parcours-5-monter-ton-cours` (1180 px, ligne 126) et `cloture-trimestre-1293:97` : rouges par moments sous WebKit de Linux ; sur le Mac ils doivent être VERTS.
-   (e) Rouges connus : `echecsConnus` et `echecsIntermittents` de scripts/playwright-baseline.json (identique à `main`). Un autre rouge se rejoue sur `main` avant de conclure (rouge pareil sur main = règle 18 ; vert sur main = arrêt, rapport). Après un rouge neuf, dis-le tout de suite, puis joue le reste en reconnaissance.
+   (e) `vue-simple-modeles-actuels-epingles:116` compare des largeurs au pixel ; sa référence a été reprise dans la 1.298.0. Il doit être VERT.
+   (f) La table des rouges connus, ligne par ligne, est au § 4 de `RAPPORT-2026-12-26-assemblage-1.298.0-troisieme-verdict.md` : compare chaque rouge à SA ligne. Rouges connus : `echecsConnus` et `echecsIntermittents` de scripts/playwright-baseline.json (identique à `main`). Un autre rouge se rejoue sur `main` avant de conclure (rouge pareil sur main = règle 18 ; vert sur main = arrêt, rapport). Après un rouge neuf, dis-le tout de suite, puis joue le reste en reconnaissance.
 
-5. Rapport `plans de travail/RAPPORT-2026-12-25-assemblage-1.299.0.md` (ouverture, Vitest, bancs du point 3, verdict, mémoire, chaque cas de délégation), poussé sur la branche d'assemblage après le jeton. Seul ce rapport change : aucun fichier servi, aucun banc.
+5. Rapport `plans de travail/RAPPORT-2026-12-25-assemblage-1.299.0.md` (ouverture, Vitest, bancs du point 3, verdict, mémoire, chaque cas de délégation), poussé sur la branche de ta session, depuis un arbre à part (le fil d'assemblage le reprend). Seul ce rapport change : aucun fichier servi, aucun banc.
 
 6. ARRÊT. La mise en ligne se fait depuis le nuage, par le fil d'assemblage. Ne pousse RIEN sur `main`. Ne touche pas aux demandes de fusion. L'arbre `../labo-codex-1.299.0` se retire (`git worktree remove`, jamais `--force`) seulement après la mise en ligne.
 ```
@@ -34,7 +35,7 @@ Verdict vert. Accord : Grégoire, 25 déc. 2026, 17 h 03 (« Oui feu vert »), p
 
 ## Fait dans le nuage
 
-- Réunion sur la branche de la 1.298.0 (`bac0bb7d`, puis `3edcd87eb`). Vitest entier vert (GitHub et avant l'envoi).
+- Réunion sur la branche de la 1.298.0 (`bac0bb7d`, puis `3edcd87eb`, puis `3371ac0bf`). Vitest entier vert (GitHub et avant l'envoi).
 - Notes de la démo : 24 personnes, 101 évaluations, aucun écart avec la 1.298.0.
 - Audit d'intégrité (Chromium, données fictives) : neuf codex, de la 1.154.1 à la 1.287.0, ouverts pareil sur les deux versions, dates à part. Travail d'avant tout trimestre : « Annuler » ne touche à rien, « Ouvrir quand même » l'efface après l'avoir dit, la réunion le garde. Volets `clore` et `detruire` non rejoués.
 - Apparence : 19 écrans, clair et sombre, comparés point par point à 1180 px. Seule différence relevée : la couleur du message « Le tableau dépasse l'écran », voulue par la demande 298.
@@ -43,6 +44,10 @@ Verdict vert. Accord : Grégoire, 25 déc. 2026, 17 h 03 (« Oui feu vert »), p
 - `bulle-et-bandeau:96` (820 × 1180) : la bulle mesurée au même endroit avec le même débordement (69 px) dans les deux versions. La page de Cadre › Trimestre est plus haute de 33 px, à cause de la chaîne d'étapes sur deux lignes, voulue par la demande 301.
 - Suite Chromium entière sur `b6a6e5fb9` : chaque rouge rejoué sur les deux versions. Aucun n'est propre à la version. `critere-algorithmique-calculs-4c:187` rougit par moments sur les deux : l'essai écrit dans un champ que l'écran vient de redessiner (tracé ; aucun enregistrement refusé).
 - Ensuite seulement : la 1.298.0 finale (`3edcd87eb`) et la 1.296.0 en ligne jointes, release refaite (build 1225-1919), Vitest entier vert (16 120), les six bancs neufs rejoués. Les suites entières n'ont pas été rejouées après cette réunion, qui n'apporte au code que les Nouvelles et les numéros de version.
+
+- LIMITE DU TRI ci-dessus : la comparaison s'est faite avec la 1.298.0 seulement. Deux rouges des guides (`je-regarde-cours:117`, `je-regarde-recevoir:160`) étaient des défauts de la 1.298.0, trouvés par Safari et corrigés depuis (`js/parcours-moteur.js`, `js/parcours-cours.js`), repris ici le 26 déc. Sur le Mac, un rouge se compare à `main` et par la LIGNE de l'échec, jamais par son titre.
+- Troisième balayage WebKit de Linux, sur `29f34da0b` (1.298.0 corrigée jointe ; passage 51961814537) : 46 rouges, autant que la 1.298.0 (51902187770) et que la 1.296.0 en ligne (51837607217). Comparés par la LIGNE aux deux : aucun propre à la version. Ceux que le balayage de la 1.296.0 n'avait pas (`codex-de-depart:51`, `exporter-des-travaux-une-carte-895`, `tampons-observation-lot-1-regler:242`) rougissent aussi sur elle, aux mêmes lignes, rejoués ici.
+- `je-regarde-recevoir`, essais « B » : NON JUGÉS dans le nuage, sur aucune version (WebKit de Linux n'enregistre pas le blob témoin, ligne 114). Sur le Mac ils sont ROUGES et à la base, à `recevoir-modele-de-banc.js:183` (rapport du troisième verdict de la 1.298.0, § 4) : même ligne = connu ; une autre ligne se rejoue sur `main`.
 
 ## Ce que ce verdict ne couvre pas
 
