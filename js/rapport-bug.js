@@ -795,6 +795,16 @@ function genererRapportBug(descriptionUtilisateur = '', prenomTesteur = '', opti
     rapport += `Nb productions: ${etatApp.nbProductions}\n`;
     rapport += `Mode: ${etatApp.modeDemo}\n\n`;
 
+    // 26 déc. 2026 : les tentatives d'installation d'une version (js/reserve-hors-ligne.js). Une installation
+    // lente, interrompue ou refusée ne se voit nulle part ailleurs.
+    const installations = window.reserveHorsLigne && typeof window.reserveHorsLigne.direLeJournal === 'function'
+        ? window.reserveHorsLigne.direLeJournal()
+        : [];
+    if (installations.length > 0) {
+        rapport += `--- MISES À JOUR TÉLÉCHARGÉES (la plus récente d'abord) ---\n`;
+        rapport += installations.join('\n') + '\n\n';
+    }
+
     // ✅ NOUVEAU : Contexte section
     if (Object.keys(contexteSection).length > 0) {
         rapport += `--- CONTEXTE SECTION ---\n`;
@@ -1000,6 +1010,10 @@ function changerModeRapport(mode) {
  * Ouvre le modal de rapport de bug
  */
 function ouvrirModalRapportBug() {
+    // Le journal des installations se lit hors du fil : relu à l'ouverture, puis le rapport est récrit avec lui.
+    if (window.reserveHorsLigne && typeof window.reserveHorsLigne.relireLeJournal === 'function') {
+        window.reserveHorsLigne.relireLeJournal().then(function (lu) { if (lu.length > 0) mettreAJourRapport(); });
+    }
     // Réinitialiser le mode
     modeRapport = 'bug';
 
