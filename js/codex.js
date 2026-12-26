@@ -2719,6 +2719,95 @@ function _direLesDossiers(analyse) {
     return lignes;
 }
 
+/*
+ * Suivi longitudinal, lot C (26 déc. 2026) — le registre se réunit ÉLÈVE PAR ÉLÈVE, avec ses règles et sa trace des
+ * fermetures. Avant : la clé venait d'un bloc, « ici » ou « l'autre ». Le calcul appartient au seul écrivain de la clé
+ * (`registreLongitudinal.fusionner`, fonction pure) ; ici, comme pour les dossiers d'aide : ce qu'il apporte, une rangée
+ * par suivi que l'autre codex porte encore et qui a pu être FERMÉ ici, et l'écriture recalculée sur la valeur LUE.
+ */
+var CLE_DU_REGISTRE = 'registreLongitudinal';
+
+/** Ce que l'écrivain de la clé ferait des deux registres ; null s'il n'est pas chargé ou ne les lit pas (règle générale). */
+function _fusionDuRegistre(ici, autre, choix) {
+    var RL = window.registreLongitudinal;
+    return (RL && typeof RL.fusionner === 'function') ? RL.fusionner(ici, autre, choix || {}) : null;
+}
+
+/** Écrit dans `res` ce que la fusion ferait du registre ; rend true si la clé est traitée ici. */
+function _poserLeRegistre(res, local, externe, horsFusion) {
+    res.registre = null;
+    if (horsFusion[CLE_DU_REGISTRE] || !(CLE_DU_REGISTRE in externe)) return false;
+    var f = _fusionDuRegistre(local[CLE_DU_REGISTRE], externe[CLE_DU_REGISTRE]);
+    if (!f) return false;
+    res.registre = f;
+    if (f.etat === 'identique') res.identiques++;
+    f.conflits.forEach(function(c) { res.conflits.push({ cle: CLE_DU_REGISTRE, id: c.id }); });
+    return true;
+}
+
+function _estConflitDuRegistre(c) { return c.cle === CLE_DU_REGISTRE && c.id !== undefined; }
+
+/** Le registre après la fusion, recalculé sur la valeur LUE dans la file ; undefined : rien à écrire. */
+function _valeurDuRegistre(lue, externe, analyse, choix) {
+    var repris = {};
+    analyse.conflits.forEach(function(c) {
+        if (_estConflitDuRegistre(c) && choix[_cleDuConflit(c)] === 'externe') repris[c.id] = 'externe';
+    });
+    var f = _fusionDuRegistre(lue, externe[CLE_DU_REGISTRE], repris);
+    return (f && f.change) ? f.valeur : undefined;
+}
+
+// Mots VALIDÉS par Grégoire le 26 déc. 2026, 9 h 29 (R1 à R9 du rapport du lot C).
+var MOTS_DU_REGISTRE = {
+    apport: {
+        eleves: ['suivi longitudinal', 'suivis longitudinaux'], dossiers: ['dossier de suivi', 'dossiers de suivi'],
+        resultats: ['résultat ultérieur', 'résultats ultérieurs'], regles: ['règle de suivi', 'règles de suivi']
+    },
+    reglesGardees: ['1 règle de suivi diffère dans l\'autre codex : celle d\'ici est gardée.', ' règles de suivi diffèrent dans l\'autre codex : celles d\'ici sont gardées.'],
+    peutEtreFermes: ['1 suivi d\'ici a peut-être été fermé dans l\'autre codex : il reste ici. Ferme-le si c\'est le cas.', ' suivis d\'ici ont peut-être été fermés dans l\'autre codex : ils restent ici. Ferme-les si c\'est le cas.'],
+    rangeeTitre: 'Suivi longitudinal',
+    rangeeIci: 'Ne pas le reprendre',
+    rangeeIciDetail: function(jour) { return 'Tu as fermé des suivis le ' + jour + ' : celui-ci en faisait peut-être partie.'; },
+    rangeeAutre: 'Le reprendre de l\'autre codex',
+    rangeeAutreDetail: function(jour) { return 'Inscrit·e le ' + jour + ', sous son nom.'; }
+};
+
+function _accorderDuRegistre(n, paire) { return n > 1 ? n + paire[1] : paire[0]; }
+
+/** Ce que le registre apporte, compté dans `venues` (« 2 suivis longitudinaux », « 1 règle de suivi »). */
+function _compterLApportDuRegistre(venues, analyse) {
+    var f = analyse.registre;
+    if (!f) return;
+    Object.keys(MOTS_DU_REGISTRE.apport).forEach(function(k) {
+        var n = f.apport[k] || 0;
+        if (n <= 0) return;
+        venues.noms.push(n + ' ' + MOTS_DU_REGISTRE.apport[k][n > 1 ? 1 : 0]);
+        venues.n += n;
+    });
+}
+
+/** Ce qui se DIT du registre, sans question. */
+function _direLeRegistre(analyse) {
+    var f = analyse.registre;
+    if (!f) return [];
+    var lignes = [];
+    if (f.aDire.reglesGardees > 0) lignes.push(_accorderDuRegistre(f.aDire.reglesGardees, MOTS_DU_REGISTRE.reglesGardees));
+    if (f.aDire.peutEtreFermesLaBas > 0) lignes.push(_accorderDuRegistre(f.aDire.peutEtreFermesLaBas, MOTS_DU_REGISTRE.peutEtreFermes));
+    return lignes;
+}
+
+/** La rangée d'un suivi que l'autre codex porte encore et qui a pu être fermé ici. */
+function _decrireLeSuivi(c, local, externe) {
+    var f = _fusionDuRegistre(local[CLE_DU_REGISTRE], externe[CLE_DU_REGISTRE]);
+    var k = ((f && f.conflits) || []).find(function(x) { return x.id === c.id; }) || {};
+    return {
+        titre: MOTS_DU_REGISTRE.rangeeTitre, qui: [k.prenom, k.nom].filter(Boolean).join(' '),
+        ici: { texte: MOTS_DU_REGISTRE.rangeeIci, detail: MOTS_DU_REGISTRE.rangeeIciDetail(k.fermeLe || '') },
+        autre: { texte: MOTS_DU_REGISTRE.rangeeAutre, detail: MOTS_DU_REGISTRE.rangeeAutreDetail(k.inscritLe || '') },
+        recente: null
+    };
+}
+
 /** « 3 déc. » pour une date AAAA-MM-JJ (le jour d'une séance, sans heure) ; '' si elle ne se lit pas. */
 function _jourCourt(ymd) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
@@ -2772,7 +2861,8 @@ var MOTS_DES_ELEMENTS = {
     corbeilleFichiers: ['production à la corbeille', 'productions à la corbeille'],
     fichiersModelisation: ['production de modélisation', 'productions de modélisation'],
     chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation'],   // #1186 : le mot de l'écran Rythme
-    dossiersService: ['dossier d\'aide', 'dossiers d\'aide']   // 1.290, lot B : une rangée par dossier qui diffère
+    dossiersService: ['dossier d\'aide', 'dossiers d\'aide'],  // 1.290, lot B : une rangée par dossier qui diffère
+    registreLongitudinal: ['suivi longitudinal', 'suivis longitudinaux']   // lot C des suivis : une rangée par suivi peut-être fermé ici
 };
 
 function _a(objet, nomCle) { return Object.prototype.hasOwnProperty.call(objet, nomCle); }
@@ -2875,13 +2965,14 @@ function _analyserFusion(local, externe, options) {
     var horsFusion = _partDuDemo(local).cles;
     var res = {
         identiques: 0, importees: [], ajouts: {}, parContenu: {}, conflits: [], vignettes: {},
-        versLaCorbeille: {}, calculees: [], appareil: [], auxArchives: 0, palette: null, dossiers: null
+        versLaCorbeille: {}, calculees: [], appareil: [], auxArchives: 0, palette: null, dossiers: null, registre: null
     };
     // #1183 : la palette des tampons d'un bloc, hors de la boucle des clés.
     // 1.290, lot B : les dossiers d'aide aussi, réunis par leur écrivain.
     var dossiersPoses = _poserLesDossiers(res, local, externe, horsFusion);
+    var registrePose = _poserLeRegistre(res, local, externe, horsFusion);   // suivi longitudinal, lot C (26 déc. 2026)
     var toutesLesCles = new Set(Object.keys(local).concat(Object.keys(externe)).filter(function(c) {
-        return !_estCleDeLaPalette(c) && !(dossiersPoses && c === CLE_DES_DOSSIERS);
+        return !_estCleDeLaPalette(c) && !(dossiersPoses && c === CLE_DES_DOSSIERS) && !(registrePose && c === CLE_DU_REGISTRE);
     }));
     _poserLaPalette(res, local, externe);
 
@@ -3026,6 +3117,7 @@ function _valeurApresFusionDeLaCle(nomCle, lue, externe, analyse, choix, manquan
     }
     // 1.290, lot B : avant la règle des clés venues entières (un dossier ouvert ici pendant la fusion n'est pas écrasé).
     if (nomCle === CLE_DES_DOSSIERS && analyse.dossiers) return _valeurDesDossiers(lue, externe, analyse, choix);
+    if (nomCle === CLE_DU_REGISTRE && analyse.registre) return _valeurDuRegistre(lue, externe, analyse, choix);   // lot C des suivis
     if (analyse.importees.indexOf(nomCle) !== -1) {
         return (lue === null || lue === undefined) ? externe[nomCle] : undefined;
     }
@@ -3089,6 +3181,7 @@ function _clesAEcrire(analyse, choix) {
     });
     analyse.palette.aEcrire[_coteDeLaPalette(analyse, choix)].forEach(function(c) { cles[c] = true; });   // #1183
     if (analyse.dossiers && analyse.dossiers.etat === 'fusion') cles[CLE_DES_DOSSIERS] = true;   // 1.290, lot B : recalculée à l'écriture
+    if (analyse.registre && analyse.registre.change) cles[CLE_DU_REGISTRE] = true;   // lot C des suivis : recalculée à l'écriture
     return Object.keys(cles).sort(function(a, b) {
         var ca = _nomDeBase(a) === 'corbeilleFichiers' ? 0 : 1;
         var cb = _nomDeBase(b) === 'corbeilleFichiers' ? 0 : 1;
@@ -3158,6 +3251,7 @@ function _direCeQuiEntre(analyse, externe, choix) {
     // #1183 : rien de réglé ici, la palette de l'autre codex vient entière, sans question.
     if (!analyse.palette.question && analyse.palette.sens === 'externe') { venues.noms.push(_libelleDeLaCle(CLE_DE_LA_PALETTE)); venues.n += 1; }
     _compterLApportDesDossiers(venues, analyse);   // 1.290, lot B
+    _compterLApportDuRegistre(venues, analyse);    // lot C des suivis
     analyse.conflits.forEach(function(c) {
         if (choix[_cleDuConflit(c)] === 'externe') _compterLaVersionRetenue(remplacees, c);
     });
@@ -3432,6 +3526,7 @@ function _decrireLaPalette(local, externe) {
 function _decrireLeConflit(c, local, externe) {
     var d = c.cle === CLE_DE_LA_PALETTE ? _decrireLaPalette(local, externe)
         : _estConflitDeDossiers(c) ? _decrireLeDossier(c, local, externe)
+        : _estConflitDuRegistre(c) ? _decrireLeSuivi(c, local, externe)
         : (c.id === undefined ? _decrireLaCle(c.cle, local[c.cle], externe[c.cle]) : _decrireLElement(c, local, externe));
     d.cle = _cleDuConflit(c);
     return d;
@@ -3448,6 +3543,7 @@ function _phrasesDeLaFusion(analyse, externe) {
     if (analyse.auxArchives > 0) fin.push('Les productions aux archives ici ne sont pas reprises.');
     if (analyse.calculees.length > 0) fin.push('Les indices seront recalculés après la fusion.');
     _direLesDossiers(analyse).forEach(function(l) { fin.push(l); });   // 1.290, lot B
+    _direLeRegistre(analyse).forEach(function(l) { fin.push(l); });    // lot C des suivis
     return { fort: fort.join(' '), fin: fin.join(' ') };
 }
 
@@ -4965,6 +5061,7 @@ function _direLaFinDeLaFusion(nomExterne, analyse, externe, choix, statsTravaux,
         lignes.push('Les productions aux archives ici n\'ont pas été reprises de l\'autre codex.');
     }
     _direLesDossiers(analyse).forEach(function(l) { lignes.push(l); });   // 1.290, lot B
+    _direLeRegistre(analyse).forEach(function(l) { lignes.push(l); });    // lot C des suivis
     lignes.push('');
     lignes.push((recalcule ? 'Les indices ont été recalculés. ' : '') + 'Pense à mettre à jour le codex pour y garder la fusion.');
     return lignes.join('\n');

@@ -11839,6 +11839,18 @@ pre.apercu-skill-ia-texte {
     padding-left: 20px;
 }
 
+/* Suivi longitudinal, lot C (26 déc. 2026) : le rappel de l'accueil. Même dessin que le rappel de clôture ; aucune couleur neuve. */
+.accueil-rappel-suivis {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+    margin: 0 0 16px; padding: 12px 14px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-element);
+}
+.accueil-rappel-suivis-texte { flex: 1 1 280px; margin: 0; line-height: 1.5; }
+.accueil-rappel-suivis .btn { min-height: 44px; }
+
+
 .rl-regle-propre {
     margin-top: 4px;
     font-size: 0.85rem;
