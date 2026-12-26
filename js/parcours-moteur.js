@@ -2714,6 +2714,7 @@
      */
     function retenirContourDOuverture(etape) {
         var c0 = contourDe(etape);
+        if (visible(c0)) amenerEnHauteur(c0);
         etat.contourSuivi = visible(c0) && aLAise(c0) ? signatureDe(c0) : '';
     }
     /** Tout entier à l'écran, sous l'en-tête, et vu (rien ne le couvre). */
@@ -2748,6 +2749,22 @@
             var droite = Math.min(rp.right, ecranGarde().largeur) - ECART, gauche = Math.max(rp.left, 0) + ECART;
             if (r.right > droite) p.scrollLeft += r.right - droite;
             else if (r.left < gauche) p.scrollLeft -= gauche - r.left;
+            return;
+        }
+    }
+    /**
+     * Le même geste, de haut en bas (1.298, verdict Safari du 25 déc. 2026) : ce qu'il faut toucher, défilé hors de son
+     * conteneur (« Leçon », au bas de la palette « Nœuds », sous « Mémo », à 1180 × 820). La fenêtre le croit à l'écran :
+     * seul le conteneur qui défile sait qu'il est rogné. Ce conteneur seul défile, du minimum ; la page ne bouge pas.
+     */
+    function amenerEnHauteur(el) {
+        for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+            var oy = getComputedStyle(p).overflowY;
+            if ((oy !== 'auto' && oy !== 'scroll') || p.scrollHeight <= p.clientHeight) continue;
+            var r = el.getBoundingClientRect(), rp = p.getBoundingClientRect();
+            // Le halo de la pulsation compris ; plus haut que son conteneur, c'est son début qui est montré.
+            if (r.top < rp.top + HALO || r.height + 2 * HALO > rp.height) p.scrollTop -= rp.top + HALO - r.top;
+            else if (r.bottom > rp.bottom - HALO) p.scrollTop += r.bottom - rp.bottom + HALO;
             return;
         }
     }
@@ -2923,6 +2940,7 @@
             await defilerVers(s.tete && visible(s.tete) ? s.tete : s.bloc);
             if (!etat) return;
             var c1 = contourDe(etape);
+            if (visible(c1)) amenerEnHauteur(c1);
             etat.contourSuivi = visible(c1) ? signatureDe(c1) : '';
             return;
         }
@@ -2933,7 +2951,7 @@
             // 820 × 1180 : haute de 585 px, elle couvrait sept des dix points dont elle parle). Sans cela, rien ne bouge.
             if (etape.amener) amenerDansLaVue(elementsVises(etape), etat.elements.bulle.offsetHeight);
             var c0 = contourDe(etape);
-            if (visible(c0)) amenerDeCote(c0);
+            if (visible(c0)) { amenerDeCote(c0); amenerEnHauteur(c0); }
             etat.contourSuivi = visible(c0) ? signatureDe(c0) : '';
             return;
         }
@@ -3120,6 +3138,7 @@
         // Utilitaires pour les définitions de parcours.
         visible: visible,
         seVoit: seVoit,
+        amenerEnHauteur: amenerEnHauteur,
         premierVisible: premierVisible,
         surTelephone: surTelephone,
         mouvementReduit: mouvementReduit,
