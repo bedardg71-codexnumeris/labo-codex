@@ -21,7 +21,8 @@ Contenu, sur `assemblage/1.299.0-2026-12-25` (sommet : le sha donné au lancemen
    (b) Aucune donnée ne doit disparaître en ouvrant, en réunissant ou en restaurant un codex : un rouge des bancs `codex-*`, `restauration-*` ou `trimestre-*` est un arrêt tant que `main` ne dit pas le contraire, en comparant la LIGNE de l'échec.
    (c) styles.css change (couleurs, règles déplacées) : même règle pour un rouge de géométrie ou de couleur.
    (d) `parcours-5-monter-ton-cours` (1180 px, ligne 126) et `cloture-trimestre-1293:97` : rouges par moments sous WebKit de Linux ; sur le Mac ils doivent être VERTS.
-   (e) Rouges connus : `echecsConnus` et `echecsIntermittents` de scripts/playwright-baseline.json (identique à `main`). Un autre rouge se rejoue sur `main` avant de conclure (rouge pareil sur main = règle 18 ; vert sur main = arrêt, rapport). Après un rouge neuf, dis-le tout de suite, puis joue le reste en reconnaissance.
+   (e) `vue-simple-modeles-actuels-epingles:116` compare des largeurs au pixel ; sa référence a été reprise dans la 1.298.0. Il doit être VERT.
+   (f) Rouges connus : `echecsConnus` et `echecsIntermittents` de scripts/playwright-baseline.json (identique à `main`). Un autre rouge se rejoue sur `main` avant de conclure (rouge pareil sur main = règle 18 ; vert sur main = arrêt, rapport). Après un rouge neuf, dis-le tout de suite, puis joue le reste en reconnaissance.
 
 5. Rapport `plans de travail/RAPPORT-2026-12-25-assemblage-1.299.0.md` (ouverture, Vitest, bancs du point 3, verdict, mémoire, chaque cas de délégation), poussé sur la branche d'assemblage après le jeton. Seul ce rapport change : aucun fichier servi, aucun banc.
 
@@ -34,7 +35,7 @@ Verdict vert. Accord : Grégoire, 25 déc. 2026, 17 h 03 (« Oui feu vert »), p
 
 ## Fait dans le nuage
 
-- Réunion sur la branche de la 1.298.0 (`bac0bb7d`, puis `3edcd87eb`). Vitest entier vert (GitHub et avant l'envoi).
+- Réunion sur la branche de la 1.298.0 (`bac0bb7d`, puis `3edcd87eb`, puis `3371ac0bf`). Vitest entier vert (GitHub et avant l'envoi).
 - Notes de la démo : 24 personnes, 101 évaluations, aucun écart avec la 1.298.0.
 - Audit d'intégrité (Chromium, données fictives) : neuf codex, de la 1.154.1 à la 1.287.0, ouverts pareil sur les deux versions, dates à part. Travail d'avant tout trimestre : « Annuler » ne touche à rien, « Ouvrir quand même » l'efface après l'avoir dit, la réunion le garde. Volets `clore` et `detruire` non rejoués.
 - Apparence : 19 écrans, clair et sombre, comparés point par point à 1180 px. Seule différence relevée : la couleur du message « Le tableau dépasse l'écran », voulue par la demande 298.
@@ -43,6 +44,8 @@ Verdict vert. Accord : Grégoire, 25 déc. 2026, 17 h 03 (« Oui feu vert »), p
 - `bulle-et-bandeau:96` (820 × 1180) : la bulle mesurée au même endroit avec le même débordement (69 px) dans les deux versions. La page de Cadre › Trimestre est plus haute de 33 px, à cause de la chaîne d'étapes sur deux lignes, voulue par la demande 301.
 - Suite Chromium entière sur `b6a6e5fb9` : chaque rouge rejoué sur les deux versions. Aucun n'est propre à la version. `critere-algorithmique-calculs-4c:187` rougit par moments sur les deux : l'essai écrit dans un champ que l'écran vient de redessiner (tracé ; aucun enregistrement refusé).
 - Ensuite seulement : la 1.298.0 finale (`3edcd87eb`) et la 1.296.0 en ligne jointes, release refaite (build 1225-1919), Vitest entier vert (16 120), les six bancs neufs rejoués. Les suites entières n'ont pas été rejouées après cette réunion, qui n'apporte au code que les Nouvelles et les numéros de version.
+
+- LIMITE DU TRI ci-dessus : la comparaison s'est faite avec la 1.298.0 seulement. Deux rouges des guides (`je-regarde-cours:117`, `je-regarde-recevoir:160`) étaient des défauts de la 1.298.0, trouvés par Safari et corrigés depuis (`js/parcours-moteur.js`, `js/parcours-cours.js`), repris ici le 26 déc. Sur le Mac, un rouge se compare à `main` et par la LIGNE de l'échec, jamais par son titre.
 
 ## Ce que ce verdict ne couvre pas
 

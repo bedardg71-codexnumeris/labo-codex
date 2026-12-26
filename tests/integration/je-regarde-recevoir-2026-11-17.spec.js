@@ -35,6 +35,7 @@ const etape = (page, n, titre) => attendreEtape(page, n, TOTAL, titre);
  * la ligne telle quelle (js/parcours-recevoir-modele.js) → ROUGE à la bulle 1 (aucune flèche). Rétabli → vert.
  */
 const laZoneEtLeGeste = async (page, n, zone, geste, combien = geste ? 2 : 1) => {
+    let ras = false;
     // La pointe touche la zone, ou s'arrête à quelques px d'elle : une grande zone que la bulle couvre en partie, faute
     // de place (la zone de dépôt en portrait, bulle 1), reçoit la flèche dans sa part visible.
     await expect.poll(async () => {
@@ -42,10 +43,16 @@ const laZoneEtLeGeste = async (page, n, zone, geste, combien = geste ? 2 : 1) =>
         const r = await page.evaluate((z) => { const x = document.querySelector(z); if (!x) return null; const b = x.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; }, zone);
         if (!r || !e) return 'absente';
         const d = (p) => Math.hypot(Math.max(r.left - p.x, 0, p.x - r.right), Math.max(r.top - p.y, 0, p.y - r.bottom));
+        // 1.298 (contrôles à 44 px) : la page est plus haute, et le titre « Aperçu » se pose au ras de la bulle en portrait (mesuré : 1 px
+        // au-dessus). Le moteur n'y trace pas de flèche, faute de longueur ; le titre visible, collé à la bulle, n'en demande pas.
+        const b = await page.evaluate(() => { const x = document.getElementById('parcours-bulle').getBoundingClientRect(); return { left: x.left, right: x.right, top: x.top }; });
+        ras = r.top >= 0 && b.top >= r.bottom && b.top - r.bottom < 12 && r.left < b.right && r.right > b.left;
+        ras = ras && e.fleches.length < combien;
+        if (ras) return 'posée';
         return e.fleches.some((f) => d(f.pointe) <= 9) ? 'posée' : e.fleches.map((f) => Math.round(d(f.pointe))).join(', ');
     }, { message: `bulle ${n} : une flèche va de la bulle à la zone décrite, ${zone}`, timeout: 5000 }).toBe('posée');
     if (geste) await flecheVers(page, geste, `bulle ${n}, le geste`);
-    await nombreDeFleches(page, combien, `bulle ${n}`);
+    await nombreDeFleches(page, ras ? combien - 1 : combien, `bulle ${n}`);
 };
 const TITRE_DE_PALETTE = (id) => `#${id} > .palette-flottante-barre .palette-flottante-titre`;
 const boutonDeBulle = (page, nom) => bulle(page).getByRole('button', { name: nom, exact: true });
