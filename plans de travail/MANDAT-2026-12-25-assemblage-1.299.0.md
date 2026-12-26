@@ -34,12 +34,15 @@ Verdict vert. Accord : Grégoire, 25 déc. 2026, 17 h 03 (« Oui feu vert »), p
 
 ## Fait dans le nuage
 
-- Réunion sur la branche de la 1.298.0 (`bac0bb7d`). Vitest entier vert (GitHub et avant l'envoi).
+- Réunion sur la branche de la 1.298.0 (`bac0bb7d`, puis `3edcd87eb`). Vitest entier vert (GitHub et avant l'envoi).
 - Notes de la démo : 24 personnes, 101 évaluations, aucun écart avec la 1.298.0.
 - Audit d'intégrité (Chromium, données fictives) : neuf codex, de la 1.154.1 à la 1.287.0, ouverts pareil sur les deux versions, dates à part. Travail d'avant tout trimestre : « Annuler » ne touche à rien, « Ouvrir quand même » l'efface après l'avoir dit, la réunion le garde. Volets `clore` et `detruire` non rejoués.
 - Apparence : 19 écrans, clair et sombre, comparés point par point à 1180 px. Seule différence relevée : la couleur du message « Le tableau dépasse l'écran », voulue par la demande 298.
 - Mise à jour réelle, Chromium et WebKit de Linux : la 1.298.0 (build 1225-1547) avec la démo, la 1.299.0 publiée par-dessus, reçue par « Recharger » : 76 clés identiques, 24 personnes sans écart de note, d'indice ni de diagnostic, puis rouverte serveur arrêté. Aucune erreur de page.
-- Suites Chromium et WebKit de Linux : À COMPLÉTER.
+- Balayage WebKit de Linux sur GitHub, joué DEUX fois sur `b6a6e5fb9` (passages 51856499876 et 51862555881) : 60 puis 49 rouges, contre 47 pour la 1.298.0. Aucun n'est propre à la version. Ceux qui reviennent deux fois sans être au balayage de la 1.298.0 (`codex-de-depart:51`, `parcours-je-regarde:448`) rougissent aussi sur la 1.298.0, rejoués ici. Beaucoup des autres viennent de la fenêtre de rappel de sauvegarde, qui paraît 1,5 s après l'ouverture et couvre l'écran quand la machine est lente ; elle est aussi dans le balayage de la 1.298.0.
+- `bulle-et-bandeau:96` (820 × 1180) : la bulle mesurée au même endroit avec le même débordement (69 px) dans les deux versions. La page de Cadre › Trimestre est plus haute de 33 px, à cause de la chaîne d'étapes sur deux lignes, voulue par la demande 301.
+- Suite Chromium entière sur `b6a6e5fb9` : chaque rouge rejoué sur les deux versions. Aucun n'est propre à la version. `critere-algorithmique-calculs-4c:187` rougit par moments sur les deux : l'essai écrit dans un champ que l'écran vient de redessiner (tracé ; aucun enregistrement refusé).
+- Ensuite seulement : la 1.298.0 finale (`3edcd87eb`) et la 1.296.0 en ligne jointes, release refaite (build 1225-1919), Vitest entier vert (16 120), les six bancs neufs rejoués. Les suites entières n'ont pas été rejouées après cette réunion, qui n'apporte au code que les Nouvelles et les numéros de version.
 
 ## Ce que ce verdict ne couvre pas
 
