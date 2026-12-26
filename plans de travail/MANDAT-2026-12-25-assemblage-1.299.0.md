@@ -30,7 +30,7 @@ Contenu, sur `assemblage/1.299.0-2026-12-25` (sommet : le sha donné au lancemen
 
 ## Conditions de la mise en ligne
 
-Verdict vert. Accord : Grégoire, 25 déc. 2026, 17 h 03 (« Oui feu vert »), pour cette version réunie seulement. Nouvelles (titre et six lignes) : SOUMISES à Grégoire, réponse attendue ; la mise en ligne attend sa validation. Un rouge inexpliqué arrête tout.
+Verdict vert. Accord : Grégoire, 25 déc. 2026, 17 h 03 (« Oui feu vert »), pour cette version réunie seulement. Nouvelles (titre et six lignes) : VALIDÉES par Grégoire (25 déc., 18 h, « Validé »). Un rouge inexpliqué arrête tout.
 
 ## Fait dans le nuage
 
