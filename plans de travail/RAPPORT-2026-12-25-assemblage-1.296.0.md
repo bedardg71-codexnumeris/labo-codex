@@ -110,7 +110,16 @@ Délégation (règle 18) : aucun cas 1, aucun cas 2, aucun arrêt.
 
 ## 6. Mémoire des vignettes (#1026)
 
-À compléter après la mesure (l'« après » seulement, faute de l'arbre de la 1.294.0).
+Pour information ; ce résultat ne retient pas la mise en ligne. Mesuré après le jeton, de 19 h 01 à 19 h 02, sous le WebKit de Playwright, sur l'arbre de la 1.296.0, 394 productions fictives, une mesure à la fois. **L'« avant » n'a pas été mesuré : l'arbre `../labo-codex-1.294.0` n'existe plus.** Il n'y a donc pas de comparaison, seulement l'état de la 1.296.0.
+
+Mémoire résidente des processus du WebKit du banc (`ps`), en Mo :
+
+| Mode | Départ | Sommet | Fin (après ramasse-miettes) | Retenu | Durée | Mémoire libre du Mac (minimum) |
+|---|---|---|---|---|---|---|
+| `affichage` (la grille défilée écran par écran) | 580 | 1 009 | 1 009 | 429 | 14,4 s | 81 % |
+| `tout` (`genererMiniaturePDF` 394 fois d'affilée) | 577 | 749 | 751 | 174 | 9,6 s | 82 % |
+
+En mode `affichage`, la mémoire monte par paliers (731 après 66, 935 après 186, 996 après 306) puis plafonne ; les 394 vignettes sont faites, le premier écran rempli en 1,1 s. La garde de 60 % n'a jamais été approchée. Ce que la mesure ne dit pas : le processus graphique de Safari lui-même, ni l'iPad.
 
 ## 7. Ce que ce verdict ne couvre pas
 
