@@ -7,6 +7,23 @@
 
 ---
 
+## 26 DÉC. 2026, 16 H 11 (Claude Code, nuage) : **1.299.0 SUR `main` ET EN LIGNE (VERSIONS 1.299 ET 1.302 ENSEMBLE)** — verdict WebKit complet du Mac VERT sur `5c98a5daf`
+
+Mandat : `plans de travail/MANDAT-2026-12-25-assemblage-1.299.0.md` (Grégoire, 25 déc., 17 h 03 : « Oui feu vert » pour la version réunie, si Safari est vert ; Nouvelles validées le 25 déc. à 18 h). **`assemblage/1.299.0-2026-12-25` est sur `main`** (`958d1f35b`). La 1.302 ne sortira pas sous son propre numéro : son contenu est ici. Rapport : `plans de travail/RAPPORT-2026-12-25-assemblage-1.299.0.md`. ⚠ Les lots des versions 1.300 et suivantes doivent reprendre ce `main`.
+
+- **Contenu** : un calendrier changé montre les remises et les présences touchées (255, #378) ; listes d'élèves avec ligne de titres, restauration de son propre fichier (257) ; un trimestre n'écrase plus l'autre, travail fait avant tout trimestre annoncé ou gardé (280) ; élèves réunis par leur DA à la réunion de deux codex (294) ; variables CSS fantômes, règles en double, classes sans règle (298 à 301).
+- **Verdict** : 2 545 essais, 2 498 verts, 27 au second essai, 20 rouges tous à la base (les mêmes que la 1.298.0), 0 neuf, 80 sautés. Vitest 16 120.
+- **Instables à suivre** : deux essais de `parcours-5-monter-ton-cours` (lignes 216 et 425) rouges puis verts dans le verdict, verts au premier essai quand le banc est joué seul ; non rejoués sur la 1.298.0. Dix instables en tout n'étaient pas au verdict précédent ; cause non établie.
+- **Chien de garde de `pas.sh`** (huit minutes) : trois demi-morceaux coupés (14a, 15a, 16a), rejoués par la commande directe.
+- **Notes de la démo** : aucun écart avec la 1.298.0. **Mise à jour réelle** de la 1.298.0 jouée sous Chromium et WebKit de Linux sur la première réunion : données et notes identiques, rouverte serveur arrêté.
+- **Mémoire du Mac** : aucun redémarrage entre les deux verdicts, jamais sous 73 % de mémoire libre. Le redémarrage se demande seulement si la garde tombe.
+- **Demandes** : 255, 257, 280, 294, 298 à 301 fusionnées.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b302d58dd62fd2c0fbb155d`, production, `commit_ref` `958d1f35b`, version 1.299.0 (build 1226-0927). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad, les couleurs vues par un œil humain, une vraie session Cloudflare Access.
+
+---
+
 ## 26 DÉC. 2026, 12 H 26 (Claude Code, nuage) : **1.298.0 SUR `main` ET EN LIGNE (VERSIONS 1.297 ET 1.298 ENSEMBLE)** — verdict WebKit complet du Mac VERT sur `3371ac0bf`
 
 Mandat : `plans de travail/MANDAT-2026-12-25-assemblage-1.298.0.md` (Grégoire, 24 déc., 6 h 56 : « J’approuve d’avance les mises en ligne jusqu’à 1.299 quand safari est vert » ; Nouvelles validées le 25 déc. à 17 h 13). **`assemblage/1.298.0-2026-12-25` est sur `main`** (`474cf0aa0`). Il n'y a pas de 1.297.0. Rapports : `RAPPORT-2026-12-25-…-premier-verdict.md`, `RAPPORT-2026-12-26-…-second-verdict.md`, `RAPPORT-2026-12-26-…-troisieme-verdict.md`. ⚠ Les lots des versions 1.299 et suivantes doivent reprendre ce `main`.

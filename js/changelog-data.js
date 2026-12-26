@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.301 (26 déc. 2026 : demandes n° 264, 266, 267, 270, 275, 311 et 312).
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.301.0 » ; à valider par Grégoire avant la mise en ligne.
+            // Titre et lignes VALIDÉS par Grégoire (26 déc. 2026, 16 h 41, fil « Assembler la version 1.301.0 »).
             version: '1.301',
             couleur: 'vert',
             titre: 'L’épreuve uniforme dans le PDF de l’élève et deux nouveaux guides',
