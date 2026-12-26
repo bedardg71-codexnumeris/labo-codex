@@ -2469,7 +2469,12 @@ function determinerAlerteContextuelle(da) {
     const cEstCalculable = indices3Derniers.nbArtefacts > 0 || C > 0;
 
     // 🆕 BETA 96.1: Si C n'est pas calculable, retourner un état "en attente"
-    if (!cEstCalculable) {
+    // #1083 (6.37, 1.300 ; validé par Grégoire le 24 déc. 2026) — LA RÈGLE DU GROUPE, LUE ICI AUSSI. « En attente »
+    // ne tient que tant que le groupe ne permet pas de juger (aucun travail dû, ou aucune copie du groupe évaluée :
+    // `depistagePeutJugerLaNonParticipation`, la règle de la barre RàI et de la carte RàI). Ensuite, l'élève qui n'a
+    // rien remis est qualifié·e avec sa complétion de 0 % : avant, sa carte disait « En attente des premières
+    // remises » à côté d'une carte RàI qui disait « Non-participation ».
+    if (!cEstCalculable && !depistagePeutJugerLaNonParticipation().possible) {
         return {
             niveau: 'attente',
             label: 'En attente',
