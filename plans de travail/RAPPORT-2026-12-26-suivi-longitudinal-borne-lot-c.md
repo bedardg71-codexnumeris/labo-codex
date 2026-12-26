@@ -45,6 +45,18 @@ paragraphe « À venir » de l'Aide de la clôture. Ils font l'objet d'une PR à
 | R11 | Accueil, bouton | Voir les suivis à fermer |
 | R12 | Aide, « Suivi longitudinal » (ajout) | Un suivi a une fin : pour chaque cours d'origine, tu dis dans quels cours tu attends une note et combien de trimestres tu attends. Quand les notes sont là, ou que le délai est passé, Luciole te propose de fermer le suivi : tu peux en garder un fichier anonymisé, puis le dossier gardé sous le nom de l'étudiant·e est effacé. |
 
+### Seconde moitié, PR 310 (pile de la 1.303) : « Clore définitivement »
+
+| N° | Où | Texte |
+|---|---|---|
+| D1 | Fenêtre, pluriel | 2 élèves de ce trimestre sont inscrits au suivi d'un trimestre à l'autre : (noms). La copie de leur dossier reste dans Luciole, sous leur nom, jusqu'à la fermeture de leur suivi. |
+| D2 | Fenêtre, singulier | 1 élève de ce trimestre est inscrit au suivi d'un trimestre à l'autre : (nom). La copie de son dossier reste dans Luciole, sous son nom, jusqu'à la fermeture de son suivi. |
+| D3 | Mot de la fin | Trimestre « (nom) » clos définitivement. Il reste dans Luciole, sous son nom, la copie du dossier de 1 élève inscrit au suivi d'un trimestre à l'autre. (Pluriel : sous leur nom, de 2 élèves inscrits.) |
+| D4 | Aide de la clôture, à la place du « À venir » | Ce suivi a une fin : quand les notes attendues sont là, ou que le délai que tu as fixé est passé, Luciole te propose de le fermer. Tu peux alors en garder un fichier anonymisé, puis le dossier gardé sous son nom est effacé. La fenêtre « Clore définitivement » nomme les élèves du trimestre qui sont suivis. |
+
+Trouvaille corrigée dans la PR 310 (elle casse la vérité du parcours livré) : le mot de la fin validé le 24 déc. disait
+« Il ne reste aucun nom de ce trimestre dans Luciole », ce qui est faux quand un élève du trimestre est suivi.
+
 ## Suppositions à valider par Grégoire
 
 | N° | Supposition |
