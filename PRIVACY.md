@@ -606,12 +606,13 @@ personnels » au sens de la Loi sur l'accès ?).
 
 ### 10.4 Hébergement à l'étranger
 
-Labo Codex utilise actuellement deux services hébergés à l'étranger :
+Labo Codex utilise actuellement trois services hébergés à l'étranger :
 
 | Service | Localisation | Données concernées | Mesures de protection |
 |---|---|---|---|
 | Netlify (frontal statique) | États-Unis / Canada (CDN distribué) | Code de l'application uniquement — **aucune donnée étudiante** | HTTPS / TLS 1.3 |
 | Cloudflare (DNS / proxy / CDN / Access) | États-Unis | Requêtes HTTP du site — **aucune donnée étudiante**. **À partir du 1er septembre 2026** : adresse courriel de chaque personne qui s'identifie, conservée **sans limite de durée**, plus IP et horaires conservés 24 h (§3.3, §8.2). Historiquement : mêmes métadonnées pour les collègues invités (janvier – mai 2026) ; aucune du 2 juin au 31 août 2026 | TLS 1.3 ; OTP par courriel |
+| Plausible Analytics (compteur de pages) | Union européenne | Nom de la page ou du geste, relayé par le site — **aucune donnée étudiante**, aucun contenu. Plausible dit ne pas conserver l'adresse IP. | HTTPS ; sans témoin (cookie) ; se coupe dans Préférences |
 
 Aucun fichier d'élève ne transite par ces services dans l'usage normal.
 Le transfert transfrontalier de renseignements personnels se limite aux

@@ -162,6 +162,7 @@ Une fois la page chargée, l'application ne requiert plus le réseau. Après une
 |---|---|---|---|
 | Netlify | Frontal statique | États-Unis / Canada | Le code de l'application uniquement |
 | Cloudflare | DNS, proxy, et contrôle d'accès à l'entrée | États-Unis | Métadonnées d'accès au site |
+| Plausible Analytics | Compteur de pages, relayé par le site | Union européenne | Nom de la page ou du geste ; Plausible dit ne pas conserver l'adresse IP |
 
 **Aucune donnée d'élève ne transite par ces services**, ni en usage normal, ni en cas d'incident : il n'existe pas de chemin technique par lequel elles pourraient le faire. Le transfert transfrontalier se limite aux métadonnées d'accès au site lui-même. Les journaux de Cloudflare ne sont pas hébergés au Canada.
 
