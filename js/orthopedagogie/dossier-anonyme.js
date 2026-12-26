@@ -8,6 +8,7 @@
 
    API (window.DossierAnonyme)
      offrir(service, dossier, typeService) → Promise<'fichier' | 'sans' | null>
+     faire(construireAvec) → Promise<document scellé | null> : pseudonyme, relecture, sceau (sert aussi aux suivis longitudinaux)
        'fichier' : le fichier est scellé et son téléchargement lancé ; 'sans' : refus exprès ; null : on arrête tout.
    Mots A1 à A14 : VALIDÉS par Grégoire le 24 déc. 2026, 6 h 43 (Toronto).
    =============================== */
@@ -29,6 +30,10 @@ var MOTS = {
     relireLaisser: 'Le laisser : ce n\'est pas un nom',                                                  // A12
     relireRemplacer: function(p) { return 'Le remplacer par « ' + p.propose + ' »'; },                   // A12
     relireRetirer: 'Le retirer',                                                                         // A12
+    // 26 déc. 2026 : un texte écrit pour tout un sous-groupe, relu en entier (fichier des suivis). Mots VALIDÉS par Grégoire le 26 déc. 2026, 7 h 46 (G1 à G3).
+    relireGroupeQuestion: function(p) { return '« ' + p.mot + ' » Ce texte a été écrit pour tout un sous-groupe. Relis-le : nomme-t-il encore quelqu\'un ?'; },   // G1
+    relireGroupeGarder: 'Le garder dans le fichier',                                                     // G2
+    relireGroupeRetirer: 'Retirer ce texte du fichier',                                                  // G3
     fuite: 'Le fichier porte encore un nom ou un DA : il n\'a pas été enregistré, et le dossier n\'est pas détruit.',   // A13
     echec: 'Le fichier n\'a pas pu être fait. Le dossier n\'est pas détruit.',                           // A14
     nomFichier: function(id, jour) { return 'dossier-aide-anonyme-' + id + '-' + jour + '.json'; }
@@ -48,17 +53,30 @@ async function _pseudonyme() {
     return saisi === null ? null : String(saisi).trim();
 }
 
+function _questionDuPassage(p, rang, total) {
+    if (p.entier) {
+        return {
+            titre: MOTS.relireTitre(rang, total), message: MOTS.relireGroupeQuestion(p), texteConfirmer: MOTS.continuer,
+            choix: [{ valeur: 'original', libelle: MOTS.relireGroupeGarder }, { valeur: 'masque', libelle: MOTS.relireGroupeRetirer }]
+        };
+    }
+    var options = [{ valeur: 'original', libelle: MOTS.relireLaisser }];
+    if (p.propose) options.push({ valeur: 'remplace', libelle: MOTS.relireRemplacer(p) });
+    options.push({ valeur: 'masque', libelle: MOTS.relireRetirer });
+    return { titre: MOTS.relireTitre(rang, total), message: MOTS.relireQuestion(p), choix: options, texteConfirmer: MOTS.continuer };
+}
+
 /** La relecture : un passage douteux à la fois. Rend les choix, ou null si la personne arrête. */
 async function _relire(passages) {
     var choix = {};
+    var retires = {};   // les textes retirés en entier : leurs mots ne sont plus demandés
     for (var i = 0; i < passages.length; i++) {
         var p = passages[i];
-        var options = [{ valeur: 'original', libelle: MOTS.relireLaisser }];
-        if (p.propose) options.push({ valeur: 'remplace', libelle: MOTS.relireRemplacer(p) });
-        options.push({ valeur: 'masque', libelle: MOTS.relireRetirer });
-        var c = await _dialogues().demanderChoix({ titre: MOTS.relireTitre(i + 1, passages.length), message: MOTS.relireQuestion(p), choix: options, texteConfirmer: MOTS.continuer });
+        if (!p.entier && retires[p._texte]) continue;
+        var c = await _dialogues().demanderChoix(_questionDuPassage(p, i + 1, passages.length));
         if (c === null) return null;
         choix[p.id] = c;
+        if (p.entier && c === 'masque') retires[p._texte] = true;
     }
     return choix;
 }
@@ -70,13 +88,17 @@ function _construire(service, dossier, typeService, pseudonyme) {
     }, { pseudonyme: pseudonyme, profilEnseignant: _lireGlobale('profilEnseignant'), enseignants: _lireGlobale('enseignants') });
 }
 
-/** Du pseudonyme au fichier scellé. Rend le document, ou null si la personne arrête en chemin. */
-async function _faire(service, dossier, typeService) {
+/**
+ * Du pseudonyme au fichier scellé. Rend le document, ou null si la personne arrête en chemin.
+ * `construireAvec(pseudonyme)` rend la session du moteur : le fichier d'un dossier d'aide ici, celui des suivis
+ * longitudinaux dans js/registre-longitudinal.js (25 déc. 2026) : une seule conversation pour les deux.
+ */
+async function faire(construireAvec) {
     var session = null;
     while (!session) {
         var pseudonyme = await _pseudonyme();
         if (pseudonyme === null) return null;
-        try { session = _construire(service, dossier, typeService, pseudonyme); }
+        try { session = construireAvec(pseudonyme); }
         catch (e) {
             if (!e || e.code !== 'pseudonyme-identifiant') throw e;
             // Le pseudonyme gardé par la clôture porte un nom de CE dossier : on en demande un autre, sans rien écrire.
@@ -85,7 +107,7 @@ async function _faire(service, dossier, typeService) {
                 valider: function(v) { return String(v || '').trim().length >= 2 ? '' : MOTS.pseudoCourt; }
             });
             if (autre === null) return null;
-            try { session = _construire(service, dossier, typeService, String(autre).trim()); }
+            try { session = construireAvec(String(autre).trim()); }
             catch (e2) { if (!e2 || e2.code !== 'pseudonyme-identifiant') throw e2; }
         }
     }
@@ -103,7 +125,7 @@ async function offrir(service, dossier, typeService) {
     });
     if (reponse !== 'fichier') return reponse;
     try {
-        var doc = await _faire(service, dossier, typeService);
+        var doc = await faire(function(pseudonyme) { return _construire(service, dossier, typeService, pseudonyme); });
         if (!doc) return null;
         var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
         window.FichierSortant.telecharger(blob, MOTS.nomFichier(doc.dossier_aide.id, doc.metadata.date_extraction));
@@ -115,6 +137,6 @@ async function offrir(service, dossier, typeService) {
     }
 }
 
-window.DossierAnonyme = { MOTS: MOTS, offrir: offrir };
+window.DossierAnonyme = { MOTS: MOTS, offrir: offrir, faire: faire };
 
 })();
