@@ -11825,6 +11825,20 @@ pre.apercu-skill-ia-texte {
     border-left-color: var(--orange-accent);
 }
 
+/* Lot B (25 déc. 2026) : la zone de fermeture des suivis. Vide tant qu'aucun suivi n'est à fermer ni fermé. */
+.rl-zone-fermeture:empty {
+    display: none;
+}
+
+.rl-zone-fermeture {
+    margin-top: 20px;
+}
+
+.rl-trace {
+    margin: 4px 0 0;
+    padding-left: 20px;
+}
+
 .rl-regle-propre {
     margin-top: 4px;
     font-size: 0.85rem;

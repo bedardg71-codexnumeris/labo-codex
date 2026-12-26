@@ -112,6 +112,7 @@ var QUALITES = [
      OBJET     une fiche ; `champs` : ses champs permis
 */
 var V = { type: 'valeur' };
+var TEXTE_DE_GROUPE = { type: 'texte-de-groupe' };   // un texte écrit pour tout un sous-groupe : relu D'OFFICE (26 déc. 2026)
 var DA = { type: 'da' };
 var DAS = { type: 'das' };
 var GROUPE = { type: 'groupe' };
@@ -521,6 +522,7 @@ function _remplacementDuTerme(terme, ctx, daDeLaFiche) {
     if (terme.type === 'enseignant') return ctx.pseudonyme;
     if (terme.type === 'collegue') return MASQUES.collegue;
     if (terme.type === 'etablissement') return MASQUES.etablissement;
+    if (terme.type === 'autre-eleve') return MASQUES.eleve;
     // Un prénom porté par deux élèves : celui de la fiche s'il en est, sinon on ne choisit pas.
     var das = terme.das;
     var da = (daDeLaFiche && das.indexOf(daDeLaFiche) !== -1) ? daDeLaFiche : (das.length === 1 ? das[0] : null);
@@ -560,6 +562,55 @@ function _nettoyerChaine(texte, ctx, lieu, parent, cleParent) {
         else aRelire = true;
     });
     if (aRelire) ctx.textes.push({ parent: parent, cle: cleParent, morceaux: morceaux, chemin: lieu.chemin, dossier: lieu.dossier, original: texte });
+    return _rendreTexte(morceaux);
+}
+
+/*
+ * UN TEXTE ÉCRIT POUR TOUT UN SOUS-GROUPE (26 déc. 2026, décision de Grégoire sur le point 19 du lot B des suivis :
+ * « il faut trouver une solution à la perte de données »). Il part dans le fichier, sous deux protections :
+ *   1. les noms connus y sont remplacés comme partout ;
+ *   2. il passe D'OFFICE à la relecture, EN ENTIER (gardé par défaut, retirable), et chaque mot à majuscule en cours de
+ *      phrase y est proposé comme un nom possible (gardé par défaut, retirable).
+ * LIMITE DITE : le nom d'une personne que les listes ne connaissent plus n'est pas repéré par la machine s'il ouvre
+ * une phrase ; c'est la relecture du texte entier qui l'attrape.
+ */
+var MOT_A_MAJUSCULE = /\p{Lu}\p{Ll}[\p{L}'’-]*/gu;
+var FIN_DE_PHRASE = /(?:^|[.!?…:;»«"“”(\n\r])[\s\u00A0–—-]*$/u;
+
+/** Coupe un bout de texte gardé tel quel autour de ses mots à majuscule en cours de phrase. `avant` : ce qui précède. */
+function _proposerLesMajuscules(bout, avant) {
+    var sortie = [];
+    var curseur = 0;
+    var m;
+    MOT_A_MAJUSCULE.lastIndex = 0;
+    while ((m = MOT_A_MAJUSCULE.exec(bout)) !== null) {
+        var precede = avant + bout.substring(0, m.index);
+        if (m[0].length < 3 || FIN_DE_PHRASE.test(precede) || /\p{L}$/u.test(precede)) continue;
+        if (m.index > curseur) sortie.push(bout.substring(curseur, m.index));
+        sortie.push({ type: 'inconnu', casse: 'maj', remplace: null, original: m[0] });
+        curseur = m.index + m[0].length;
+    }
+    if (curseur < bout.length) sortie.push(bout.substring(curseur));
+    return sortie;
+}
+
+function _nettoyerTexteDeGroupe(texte, ctx, lieu, parent, cleParent) {
+    if (typeof texte !== 'string') return ECARTE;
+    if (texte.trim() === '') return texte;
+    var morceaux = [];
+    var avant = '';
+    (_examinerTexte(texte, ctx, lieu.da) || [texte]).forEach(function(m) {
+        if (typeof m !== 'string') {
+            if (m.type === 'da') ctx.rapport.comptes.dasRemplaces++;
+            else if (m.type === 'masque') ctx.rapport.comptes.masques[m.masque]++;
+            morceaux.push(m);
+            avant += m.original;
+            return;
+        }
+        _proposerLesMajuscules(m, avant).forEach(function(x) { morceaux.push(x); });
+        avant += m;
+    });
+    ctx.textes.push({ parent: parent, cle: cleParent, morceaux: morceaux, chemin: lieu.chemin, dossier: lieu.dossier, original: texte, groupe: true });
     return _rendreTexte(morceaux);
 }
 
@@ -638,6 +689,9 @@ function _estUnObjet(valeur) {
 var TRAITEMENTS = {
     valeur: function(schema, valeur, ctx, lieu, parent, cleParent) {
         return _nettoyerValeur(valeur, ctx, lieu, parent, cleParent);
+    },
+    'texte-de-groupe': function(schema, valeur, ctx, lieu, parent, cleParent) {
+        return _nettoyerTexteDeGroupe(valeur, ctx, lieu, parent, cleParent);
     },
     da: function(schema, valeur, ctx) {
         var brut = (valeur === null || valeur === undefined) ? '' : valeur;
@@ -1019,7 +1073,9 @@ function _preparerSecret(lectures, options, source) {
             if (ne.length >= 4) inscrire(ne, 'etablissement');
             return;
         }
-        var type = p.role === 'enseignant' ? 'enseignant' : 'collegue';
+        // 'eleve' (25 déc. 2026, le fichier des suivis) : un·e élève connu·e de l'appelant et ABSENT·E du fichier. Son nom
+        // devient « [élève] » : aucun surnom, puisque rien dans le fichier ne lui correspond.
+        var type = p.role === 'enseignant' ? 'enseignant' : (p.role === 'eleve' ? 'autre-eleve' : 'collegue');
         _termesDePersonne(p.prenom, p.nom).forEach(function(t) {
             inscrire(t, type);
             if (type === 'enseignant') termesEnseignant.push(t);
@@ -1301,7 +1357,8 @@ function _bibliotheques(lectures, ctx, reglages) {
 var MOTIFS = {
     minuscule: 'minuscule',       // un nom connu écrit en minuscules : laissé, peut-être un mot courant
     motCourant: 'mot-courant',    // un nom connu remplacé, qui est aussi écrit en minuscules ailleurs : peut-être pas une personne
-    inconnu: 'nom-possible'       // un mot à majuscule après une salutation, que les listes ne connaissent pas
+    inconnu: 'nom-possible',      // un mot à majuscule après une salutation, que les listes ne connaissent pas
+    texteDeGroupe: 'texte-de-groupe'   // un texte écrit pour tout un sous-groupe, montré EN ENTIER (fichier des suivis)
 };
 
 /**
@@ -1317,6 +1374,14 @@ function _dresserPassages(session) {
     var estCourant = function(m) { return (m.termes || [m.terme]).some(function(terme) { return enMinuscules[terme]; }); };
     var passages = [];
     textes.forEach(function(t, iTexte) {
+        if (t.groupe) {
+            // Le texte entier d'abord : tel qu'il partirait. `mot` porte le texte ; « masque » le retire en entier.
+            t.passage = 'p' + (passages.length + 1);
+            passages.push({
+                id: t.passage, motif: MOTIFS.texteDeGroupe, mot: _rendreTexte(t.morceaux), chemin: t.chemin, dossier: t.dossier,
+                avant: '', apres: '', propose: null, choix: 'original', entier: true, _texte: iTexte
+            });
+        }
         t.morceaux.forEach(function(m, iMorceau) {
             if (typeof m === 'string' || (m.type !== 'nom' && m.type !== 'inconnu')) return;
             var motif = m.type === 'inconnu' ? MOTIFS.inconnu
@@ -1355,6 +1420,7 @@ function appliquerRelecture(session, choix) {
     });
     session._secret.textes.forEach(function(t) {
         var touche = false;
+        if (t.passage) { t.retire = parId[t.passage].choix === 'masque'; touche = true; }
         t.morceaux.forEach(function(m) {
             if (typeof m !== 'string' && m.passage) { m.choix = parId[m.passage].choix; touche = true; }
         });
@@ -1366,7 +1432,7 @@ function appliquerRelecture(session, choix) {
 function _ecrireTexte(t) {
     if (!t.parent) return;
     // Dans une liste que le tri par élève n'a pas touchée (une liste de textes), l'indice tient ; ailleurs la clé est un champ.
-    t.parent[t.cle] = _rendreTexte(t.morceaux);
+    t.parent[t.cle] = t.retire ? MASQUES.retire : _rendreTexte(t.morceaux);
 }
 
 /* ===============================
@@ -1406,6 +1472,7 @@ function controler(session) {
     var doc = session.document;
     var aRelire = {
         format: doc.format, groupes: doc.groupes, bibliotheques: doc.bibliotheques, dossier_aide: doc.dossier_aide,
+        suivis: doc.suivis, modeles: doc.modeles,   // le fichier des suivis (25 déc. 2026)
         metadata: Object.assign({}, doc.metadata, {
             anonymisation: { cles_ecartees: doc.metadata.anonymisation.cles_ecartees, champs_ecartes: doc.metadata.anonymisation.champs_ecartes }
         })
@@ -1609,6 +1676,180 @@ function construireDossier(entree, options) {
     return session;
 }
 
+/* ===============================
+   LE FICHIER DES SUIVIS LONGITUDINAUX (25 déc. 2026, lot B du suivi borné)
+   ===============================
+   Décisions de Grégoire (24 déc. 8 h 32 ; 25 déc. 13 h 50 à 13 h 54) : quand un suivi est à fermer, il est ANONYMISÉ dans
+   un fichier à part, UN FICHIER PAR GESTE de fermeture, qui réunit les suivis fermés ce jour-là. Un même individu y couvre
+   plusieurs trimestres sous UN code, tiré au hasard pour CE fichier : ce n'est pas celui du fichier de son trimestre, et
+   rien ne relie les deux.
+   Par suivi : la copie de son dossier d'origine (évaluations, présences, interventions, captures, indices, portfolio),
+   puis, pour chaque cours visé, les notes obtenues, ou rien.
+   Ne partent pas : nom, prénom, DA, programme, groupe d'origine, date d'inscription au suivi.
+   Des interventions, les textes écrits pour tout un sous-groupe (description, observations) PARTENT depuis le 26 déc.
+   2026 (décision de Grégoire), relus d'office : voir `_nettoyerTexteDeGroupe`. Ils peuvent nommer d'autres élèves que
+   le moteur ne connaît plus une fois leur trimestre détruit : c'est la relecture qui les attrape.
+*/
+var FORMAT_SUIVIS = 'suivis-longitudinaux-anonymes';
+
+var FICHE_INTERVENTION_DU_SUIVI = OBJET({
+    date: V, type: V, niveauRai: V, titre: V, statut: V, objectifVise: V, criteresCibles: V, objectifsCibles: V,
+    notesIndividuelles: PAR_DA(V),
+    // 26 déc. 2026 : les textes du sous-groupe partent, relus d'office ; `analyse` ne porte que des comptes.
+    description: TEXTE_DE_GROUPE, observations: TEXTE_DE_GROUPE, analyse: V
+});
+var CAPTURE_HEBDO_DU_SUIVI = OBJET({
+    da: DA, dateSeance: V, numSemaine: V, A: V, A_cumulatif: V, A_ponctuel: V, C: V, P: V, E: V, pattern: V, rai: V
+});
+var CAPTURE_INTERVENTION_DU_SUIVI = OBJET({ date: V, type: V, titre: V, avant: V, apres: V });
+var INDICES_DU_SUIVI = OBJET({ cp: V, assiduite: V, patternsRaI: V });
+
+function _cleDeCours(texte) { return String(texte === null || texte === undefined ? '' : texte).replace(/\s+/g, '').toUpperCase(); }
+
+/** Un dossier d'origine (un trimestre-cours) d'un suivi. `ici` : le lieu, qui porte le DA de l'élève. */
+function _dossierDuSuivi(d, ctx, ici, regles) {
+    function lieu(nom) { return { chemin: ici.chemin + '.' + nom, dossier: null, da: ici.da }; }
+    var sortie = { trimestre: typeof d.trimestre === 'string' ? d.trimestre : null, statut: (typeof d.statut === 'string' || typeof d.statut === 'boolean') ? d.statut : null };
+    sortie.cours_code = _nettoyerChaine(String(d.coursCode || ''), ctx, lieu('cours_code'), sortie, 'cours_code');
+    sortie.cours_nom = _nettoyerChaine(String(d.coursNom || ''), ctx, lieu('cours_nom'), sortie, 'cours_nom');
+    sortie.evaluations = _appliquer(LISTE(FICHE_EVALUATION), _preparerEvaluations(_liste(d.evaluations), [], regles), ctx, lieu('evaluations'), sortie, 'evaluations');
+    sortie.presences = _appliquer(LISTE(FICHE_PRESENCE), _liste(d.presences), ctx, lieu('presences'), sortie, 'presences');
+    sortie.interventions = _appliquer(LISTE(FICHE_INTERVENTION_DU_SUIVI), _liste(d.interventions), ctx, lieu('interventions'), sortie, 'interventions');
+    var captures = d.snapshots || {};
+    sortie.captures = {};
+    sortie.captures.hebdomadaires = _appliquer(LISTE(CAPTURE_HEBDO_DU_SUIVI), _liste(captures.hebdomadaires), ctx, lieu('captures.hebdomadaires'), sortie.captures, 'hebdomadaires');
+    sortie.captures.interventions = _appliquer(LISTE(CAPTURE_INTERVENTION_DU_SUIVI), _liste(captures.interventions), ctx, lieu('captures.interventions'), sortie.captures, 'interventions');
+    sortie.indices = _appliquer(INDICES_DU_SUIVI, d.indices || {}, ctx, lieu('indices'), sortie, 'indices') || {};
+    sortie.portfolio = _nettoyerValeur(d.portfolio === undefined ? null : d.portfolio, ctx, lieu('portfolio'), sortie, 'portfolio');
+    return sortie;
+}
+
+/** Les notes obtenues ensuite : rangées sous chaque cours visé ; un cours visé resté vide porte une liste vide. */
+function _resultatsDuSuivi(suivi, sortie, ctx, ici) {
+    function fiche(r, parent, avecCours) {
+        var f = { note: Number.isFinite(r.note) ? r.note : null };
+        f.trimestre = _nettoyerChaine(String(r.trimestre || ''), ctx, { chemin: ici.chemin + '.resultats.trimestre', dossier: null, da: ici.da }, f, 'trimestre');
+        if (avecCours) f.cours = _nettoyerChaine(String(r.cours || ''), ctx, { chemin: ici.chemin + '.resultats.cours', dossier: null, da: ici.da }, f, 'cours');
+        parent.push(f);
+    }
+    var resultats = _liste(suivi.resultats).filter(function(r) { return r && typeof r === 'object'; });
+    var pris = {};
+    sortie.cours_vises = [];
+    _liste(suivi.coursVises).forEach(function(c) {
+        var vise = { resultats: [] };
+        vise.cours = _nettoyerChaine(String(c || ''), ctx, { chemin: ici.chemin + '.cours_vises.cours', dossier: null, da: ici.da }, vise, 'cours');
+        resultats.forEach(function(r, i) { if (_cleDeCours(r.cours) === _cleDeCours(c)) { pris[i] = true; fiche(r, vise.resultats, false); } });
+        sortie.cours_vises.push(vise);
+    });
+    sortie.autres_resultats = [];
+    resultats.forEach(function(r, i) { if (!pris[i]) fiche(r, sortie.autres_resultats, true); });
+}
+
+/** Les grilles et les échelles que les dossiers de ces suivis nomment, une fois chacune, avec leur trimestre. */
+function _modelesDesSuivis(suivis, modeles, ctx) {
+    var sortie = { grilles: [], echelles: [] };
+    [['grilles', 'grillesIds', FICHE_GRILLE], ['echelles', 'echellesIds', FICHE_ECHELLE]].forEach(function(sorte) {
+        var source = (modeles && _estUnObjet(modeles[sorte[0]])) ? modeles[sorte[0]] : {};
+        var vus = {};
+        suivis.forEach(function(s) {
+            _liste(s.eleve.dossiers).forEach(function(d) {
+                _liste(d && d[sorte[1]]).forEach(function(id) {
+                    var repere = d.trimestre + ':' + id;
+                    if (vus[repere] || !_estUnObjet(source[repere])) return;
+                    vus[repere] = true;
+                    var nette = _appliquer(sorte[2], source[repere], ctx, { chemin: 'modeles.' + sorte[0], dossier: null, da: null }, sortie[sorte[0]], sortie[sorte[0]].length);
+                    if (nette && nette !== ECARTE) { nette.trimestre = d.trimestre; sortie[sorte[0]].push(nette); }
+                });
+            });
+        });
+    });
+    return sortie;
+}
+
+/**
+ * Le fichier anonymisé des suivis fermés d'un même geste. MOTEUR SEUL : rien n'est lu au stockage, rien n'est écrit.
+ * @param {{suivis: Array<{eleve:Object, coursVises:string[], resultats:Array, motif:'complet'|'delai'}>, modeles?:Object}} entree
+ *   `eleve` : la fiche du registre (da, nom, prenom, dossiers) ; `resultats` : ceux que l'écran montre ; `modeles` : ceux du registre.
+ * @param {{pseudonyme:string, autresEleves?:Array<{da, prenom, nom}>, personnes?:Array, profilEnseignant?:Object, enseignants?:Array, regles?:Object, hasard?:Function}} options
+ *   `autresEleves` : les élèves que l'appelant connaît et qui ne sont PAS dans le fichier ; leur nom devient « [élève] », leur DA est masqué.
+ * @returns session { document, rapport } : la même que `construire` (relecture, contrôle, sceau).
+ */
+function construireSuivis(entree, options) {
+    options = options || {};
+    var suivis = _liste(entree && entree.suivis).filter(function(s) { return s && s.eleve && s.eleve.da !== undefined && s.eleve.da !== null && String(s.eleve.da).trim() !== ''; });
+    if (suivis.length === 0) throw new Error('Aucun suivi à anonymiser');
+    var regles = _regles(options);
+    var dedans = {};
+    suivis.forEach(function(s) { dedans[String(s.eleve.da).trim()] = true; });
+    var autres = _liste(options.autresEleves).filter(function(e) { return e && !dedans[String(e.da).trim()]; });
+    var lecture = { meta: { trimestre: 'suivis' }, donnees: {
+        suivis_groupeEtudiants: suivis.map(function(s) { return { da: s.eleve.da, prenom: s.eleve.prenom || '', nom: s.eleve.nom || '' }; }),
+        profilEnseignant: options.profilEnseignant, enseignants: options.enseignants
+    } };
+    var secret = _preparerSecret([lecture], {
+        personnes: _liste(options.personnes).concat(autres.map(function(e) { return { prenom: e.prenom, nom: e.nom, role: 'eleve' }; })),
+        dasAMasquer: autres.map(function(e) { return String(e.da).trim(); }).filter(Boolean)
+    }, options.hasard);
+    var rapport = {
+        clesParties: [], clesEcartees: [], champsEcartes: [], passages: [], _champs: {},
+        comptes: { eleves: suivis.length, groupes: 0, dasRemplaces: 0, fichesSansEleve: 0, masques: { courriel: 0, lien: 0, numero: 0 } }
+    };
+    var ctx = { secret: secret, rapport: rapport, textes: [], pseudonyme: _validerPseudonyme(options.pseudonyme, secret) };
+
+    // L'ordre du fichier est l'ordre tiré, jamais celui du registre (alphabétique).
+    var sortis = suivis.slice().sort(function(a, b) { return _rang(ctx, String(a.eleve.da).trim()) - _rang(ctx, String(b.eleve.da).trim()); })
+        .map(function(s, n) {
+            var da = String(s.eleve.da).trim();
+            var e = secret.parDA[da];
+            var ici = { chemin: 'suivis[' + n + ']', da: da };
+            var sortie = { id: e.id, surnom: e.surnom, ferme: s.motif === 'delai' ? 'delai' : 'complet', dossiers: [] };
+            _liste(s.eleve.dossiers).slice()
+                .sort(function(a, b) { return String(a && a.trimestre) < String(b && b.trimestre) ? -1 : (String(a && a.trimestre) > String(b && b.trimestre) ? 1 : 0); })
+                .forEach(function(d, i) { if (_estUnObjet(d)) sortie.dossiers.push(_dossierDuSuivi(d, ctx, { chemin: ici.chemin + '.dossiers[' + i + ']', da: da }, regles)); });
+            _resultatsDuSuivi(s, sortie, ctx, ici);
+            return sortie;
+        });
+    var modeles = _modelesDesSuivis(suivis, entree.modeles, ctx);
+
+    rapport.champsEcartes = Object.keys(rapport._champs).sort().map(function(k) { return { champ: k.replace(/\[\d+\]/g, ''), fois: rapport._champs[k] }; });
+    delete rapport._champs;
+    var champs = {};
+    rapport.champsEcartes.forEach(function(c) { champs[_nettoyerCle(c.champ, ctx)] = true; });
+
+    var document = {
+        format: FORMAT_SUIVIS,
+        version: 1,
+        metadata: {
+            auteur: ctx.pseudonyme,
+            date_extraction: new Date().toISOString().split('T')[0],
+            anonymise: true,
+            anonymisation: {
+                version: VERSION_ANONYMISATION,
+                methode: 'Liste blanche de champs. Identifiant et surnom tirés au hasard pour ce fichier, sans lien avec le DA, le nom ni un autre fichier ; aucune table de correspondance. Noms connus remplacés dans les textes, puis relecture des passages douteux par une personne.',
+                limites: [
+                    'Chaque suivi raconte le parcours d\'UNE personne sur plusieurs trimestres : quelqu\'un qui la connaît peut la reconnaître à ce parcours, même sans son nom, surtout si le fichier compte peu de suivis.',
+                    'Les textes libres ont été relus par une personne : un nom que les listes ne connaissaient pas peut y rester.',
+                    'Les textes d\'une intervention écrits pour tout un sous-groupe ont été relus en entier par une personne : le nom d\'un·e élève que Luciole ne connaissait plus peut y rester.',
+                    'Les dates, les trimestres et les codes de cours sont ceux d\'origine.'
+                ],
+                ne_part_pas: [
+                    'nom, prénom et DA', 'programme d\'études', 'groupe d\'origine', 'date d\'inscription au suivi',
+                    'copies et fichiers remis',
+                    'nom, courriel et établissement de l\'enseignant·e'
+                ],
+                cles_ecartees: [], champs_ecartes: Object.keys(champs).sort()
+            },
+            application_version: (typeof window.VERSION_MAJEURE === 'string') ? window.VERSION_MAJEURE : 'inconnue'
+        },
+        suivis: sortis,
+        modeles: modeles
+    };
+    var session = { document: document, rapport: rapport };
+    Object.defineProperty(session, '_secret', { value: { secret: secret, textes: ctx.textes, pseudonyme: ctx.pseudonyme }, enumerable: false });
+    _dresserPassages(session);
+    return session;
+}
+
 window.CodexDataAnonyme = {
     VERSION_ANONYMISATION: VERSION_ANONYMISATION,
     MASQUES: MASQUES,
@@ -1616,6 +1857,8 @@ window.CodexDataAnonyme = {
     construire: construire,
     construireDossier: construireDossier,   // le fichier d'UN dossier d'aide (23 déc. 2026)
     FORMAT_DOSSIER: FORMAT_DOSSIER,
+    construireSuivis: construireSuivis,     // le fichier des suivis longitudinaux fermés d'un même geste (25 déc. 2026)
+    FORMAT_SUIVIS: FORMAT_SUIVIS,
     appliquerRelecture: appliquerRelecture,
     controler: controler,
     sceller: sceller,
