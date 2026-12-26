@@ -21,6 +21,8 @@ const REFERENCE = path.join(__dirname, '..', 'fixtures', 'notes-demo-1.286', 'av
 // Référence relevée de nouveau le 25 déc. 2026, à l'assemblage de la 1.294.0 : AUCUNE note, aucun indice n'y change. Deux
 // écarts, seuls : le champ `portfolio.avecArtefacts` s'ajoute au détail (demande 247), et le niveau de la production à
 // 74,7 % de DEMO010 passe de M à D (demande 253, le niveau s'accorde au dixième, validé par Grégoire).
+// Relevée encore le 25 déc. 2026, à l'assemblage de la 1.298.0 : AUCUNE valeur n'y change. Deux champs s'ajoutent, lus par le
+// calcul du bilan d'une page (demande 305) : `productionId` sur les termes du bloc Sélection et `titresDesProductions`.
 // Élèves fictifs de la démo ; aucun nom dans la référence (des DA du pack, des nombres).
 
 async function relever(page) {

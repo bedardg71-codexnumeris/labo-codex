@@ -257,7 +257,8 @@ function _decrireBlocsDuCalcul(blocs, modele, noteRetenue) {
         moyenne: blocs.selection.moyenne,
         // En points (7 déc. 2026), le calcul pondère chaque retenue par ses points : la ligne dit les poids et leur somme.
         repartition: blocs.selection.repartition,
-        termes: blocs.selection.termes.map(t => ({ note: noteRetenue(t.copie), poids: t.poids })).sort((a, b) => b.note - a.note),
+        // `productionId` (25 déc. 2026) : le bilan d'une page nomme chaque production retenue à côté de sa note.
+        termes: blocs.selection.termes.map(t => ({ productionId: t.copie.productionId, note: noteRetenue(t.copie), poids: t.poids })).sort((a, b) => b.note - a.note),
         diviseur: blocs.selection.denominateur,
         contribution: contribution(blocs.selection.moyenne, blocs.selection.poids),
         regle: modele.selection.regle,
@@ -284,6 +285,12 @@ function _decrireBlocsDuCalcul(blocs, modele, noteRetenue) {
         };
     }
     return { selection, obligatoires };
+}
+
+/** Les titres des productions des deux blocs (les copies retenues et les productions du bloc Obligatoires), par id. */
+function _titresDesDeuxBlocs(artefactsRetenus, blocs, titre) {
+    const obligatoires = blocs.obligatoires ? blocs.obligatoires.productions.map(p => p.id) : [];
+    return Object.fromEntries([...artefactsRetenus.map(e => e.productionId), ...obligatoires].map(id => [id, titre(id)]));
 }
 
 function _appliquerPlafonnementConformite(moyennePortfolio, reglesConformite, deficit) {
@@ -742,7 +749,10 @@ function calculerDetailsNoteFinale(da, pratiqueIdDemande = null) {
             artefactsRetenus: artefactsRetenus.map(e => _artefactRetenuVu(e, noteRetenue, _blocDeLaCopie(e))),
             plafonnement: plafonnement,
             // 29 nov. 2026 — les deux blocs tels que le calcul unique les a additionnés (le PDF de l'élève les lit).
-            blocs: _decrireBlocsDuCalcul(blocs, modele, noteRetenue)
+            blocs: _decrireBlocsDuCalcul(blocs, modele, noteRetenue),
+            // 25 déc. 2026 — les titres des productions des deux blocs, tels que le récit les nomme (`_titreProd`) :
+            // le tableau du calcul du bilan d'une page les lit ici, sans relire les productions.
+            titresDesProductions: _titresDesDeuxBlocs(artefactsRetenus, blocs, _titreProd)
         },
         terminal: {
             nom: productionTerminale?.titre || productionTerminale?.activiteApprentissage || productionTerminale?.description || 'Évaluation terminale',

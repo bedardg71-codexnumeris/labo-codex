@@ -173,23 +173,23 @@ function ouvrirModalRapportsArchives() {
             const couleurBordure = obtenirCouleurArchive(r);
             const opacite = estArchiveConfirme(r) ? '0.6' : '1';
             const typeBadge = r.type === 'commentaire'
-                ? '<span style="font-size: 0.75rem; background: var(--accent-primaire); color: white; padding: 1px 6px; border-radius: 4px; margin-left: 8px;">commentaire</span>'
+                ? '<span style="font-size: var(--taille-petit); background: var(--accent-primaire); color: white; padding: 1px 6px; border-radius: 4px; margin-left: 8px;">commentaire</span>'
                 : '';
             return `
             <div style="background: var(--gris-tres-pale); border-radius: 8px; padding: 12px; margin-bottom: 10px; border-left: 3px solid ${couleurBordure}; opacity: ${opacite};">
                 <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
                     <div>
                         <strong style="color: var(--accent-primaire);">${echapperHtml(r.prenom)}</strong>${typeBadge}
-                        <span style="color: var(--gris-moyen); font-size: 0.85rem; margin-left: 10px;">${echapperHtml(formatDate(r.date))}</span>
+                        <span style="color: var(--gris-moyen); font-size: var(--taille-controle); margin-left: 10px;">${echapperHtml(formatDate(r.date))}</span>
                     </div>
                     <button data-action="supprimerEtRafraichirArchive" data-param="${id}" style="
-                        background: none; border: none; cursor: pointer; font-size: 1.2rem;
+                        background: none; border: none; cursor: pointer; font-size: var(--taille-titre-carte);
                         padding: 0;" title="Supprimer"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
                 </div>
-                <p style="margin: 0 0 8px 0; font-size: 0.9rem; color: var(--gris-fonce);">
+                <p style="margin: 0 0 8px 0; font-size: var(--taille-controle); color: var(--gris-fonce);">
                     ${echapperHtml(description.substring(0, 100))}${description.length > 100 ? '…' : ''}
                 </p>
-                <button data-action="afficherRapportComplet" data-param="${id}" class="btn btn-secondaire" style="font-size: 0.8rem; padding: 4px 10px;">
+                <button data-action="afficherRapportComplet" data-param="${id}" class="btn btn-secondaire" style="font-size: var(--taille-petit); padding: 4px 10px;">
                     Voir le rapport complet
                 </button>
             </div>
@@ -1020,14 +1020,14 @@ function ouvrirModalRapportBug() {
                     <div style="display: flex; gap: 0; margin-bottom: 20px; border: 1px solid var(--bordure-claire); border-radius: var(--radius-moyen); overflow: hidden;">
                         <button id="btnModeBug" data-action="changerModeRapport" data-param="bug" style="
                             flex: 1; padding: 10px; border: none; cursor: pointer;
-                            font-family: inherit; font-size: 0.9rem; font-weight: 600;
+                            font-family: inherit; font-size: var(--taille-controle); font-weight: 600;
                             background: var(--accent-primaire); color: white;
                             transition: all 0.2s;">
                             Signaler un bug
                         </button>
                         <button id="btnModeCommentaire" data-action="changerModeRapport" data-param="commentaire" style="
                             flex: 1; padding: 10px; border: none; cursor: pointer;
-                            font-family: inherit; font-size: 0.9rem; font-weight: 600;
+                            font-family: inherit; font-size: var(--taille-controle); font-weight: 600;
                             background: transparent; color: var(--gris-fonce);
                             transition: all 0.2s;">
                             Partager un commentaire
@@ -1037,15 +1037,15 @@ function ouvrirModalRapportBug() {
                     <!-- Sélecteur de gravité (visible uniquement en mode bug) -->
                     <div id="selecteurGravite" style="display: flex; gap: 8px; margin-bottom: 15px;">
                         <button data-action="changerGravite" data-param="bloquant"
-                            class="btn btn-secondaire" style="flex:1; font-size: 0.85rem;">
+                            class="btn btn-secondaire" style="flex:1; font-size: var(--taille-controle);">
                             Bloquant
                         </button>
                         <button data-action="changerGravite" data-param="normal"
-                            class="btn btn-secondaire" id="btnGraviteNormal" style="flex:1; font-size: 0.85rem;">
+                            class="btn btn-secondaire" id="btnGraviteNormal" style="flex:1; font-size: var(--taille-controle);">
                             Gênant
                         </button>
                         <button data-action="changerGravite" data-param="mineur"
-                            class="btn btn-secondaire" style="flex:1; font-size: 0.85rem;">
+                            class="btn btn-secondaire" style="flex:1; font-size: var(--taille-controle);">
                             Mineur
                         </button>
                     </div>
@@ -1068,7 +1068,7 @@ function ouvrirModalRapportBug() {
                         <input type="text" id="prenomTesteur" placeholder="Ex: Grégoire" value="${typeof echapperHtml === 'function' ? echapperHtml(prenomSauvegarde) : ''}" style="
                             width: 100%; max-width: 250px; padding: 10px 12px;
                             border: 1px solid var(--gris-clair); border-radius: var(--radius-moyen);
-                            font-family: inherit; font-size: 0.95rem; box-sizing: border-box;
+                            font-family: inherit; font-size: var(--taille-base); box-sizing: border-box;
                         " data-on-input="sauvegarderPrenomEtMettreAJour">
                     </div>
 
@@ -1086,9 +1086,9 @@ function ouvrirModalRapportBug() {
 Évite de nommer un·e étudiant·e par son nom dans la description (utilise « l'étudiant·e A » ou « un·e étudiant·e » à la place)." style="
                             width: 100%; height: 100px; padding: 12px;
                             border: 1px solid var(--gris-clair); border-radius: var(--radius-moyen);
-                            font-family: inherit; font-size: 0.95rem; resize: vertical; box-sizing: border-box;
+                            font-family: inherit; font-size: var(--taille-base); resize: vertical; box-sizing: border-box;
                         " data-on-input="mettreAJourRapport"></textarea>
-                        <small style="display: block; margin-top: 6px; color: var(--gris-moyen); font-size: 0.85rem; line-height: 1.4;">
+                        <small style="display: block; margin-top: 6px; color: var(--gris-moyen); font-size: var(--taille-controle); line-height: 1.4;">
                             <span class="icone-inline icone-inline--confidentialite" aria-hidden="true"></span>Pour la confidentialité étudiante (Loi 25) : évite de nommer des étudiant·es nominalement dans la description. Utilise plutôt « l'étudiant·e A » ou « un·e étudiant·e du groupe X ». Les rapports sont conservés localement (max 20, rotation automatique).
                         </small>
                     </div>
@@ -1100,7 +1100,7 @@ function ouvrirModalRapportBug() {
                         </label>
                         <pre id="rapportBugTexte" style="
                             background: var(--gris-tres-pale); padding: 15px;
-                            border-radius: var(--radius-moyen); font-size: 0.75rem;
+                            border-radius: var(--radius-moyen); font-size: var(--taille-petit);
                             overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;
                             max-height: 300px; overflow-y: auto;
                             border: 1px solid var(--gris-clair); margin: 0;
@@ -1129,7 +1129,7 @@ function ouvrirModalRapportBug() {
                     iPad: <code style="background: var(--bordure-claire); padding: 2px 6px; border-radius: 4px;">Power+Vol.haut</code>
                 </div>
 
-                <div style="text-align: center; font-size: 0.85rem; color: var(--texte-secondaire); margin-top: 15px;">
+                <div style="text-align: center; font-size: var(--taille-controle); color: var(--texte-secondaire); margin-top: 15px;">
                     Consulte les <strong>Nouvelles</strong> sur la page d'accueil pour voir les corrections récentes.
                 </div>
 
@@ -1137,7 +1137,7 @@ function ouvrirModalRapportBug() {
                 <div style="text-align: center; margin-top: 10px;">
                     <button data-action="ouvrirModalRapportsArchives" style="
                         background: none; border: none; color: var(--accent-primaire);
-                        cursor: pointer; font-size: 0.85rem; text-decoration: underline;">
+                        cursor: pointer; font-size: var(--taille-controle); text-decoration: underline;">
                         Voir mes rapports archivés
                     </button>
                 </div>

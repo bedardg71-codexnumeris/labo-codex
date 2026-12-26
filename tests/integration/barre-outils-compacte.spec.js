@@ -263,7 +263,7 @@ test.describe('La barre d’outils compacte', () => {
         expect(m).toEqual({
             // 1.276, lot B : « Optimiser l'espace » rejoint la bande du zoom.
             bandes: [['travaux-btn-page-prec', 'travaux-indicateur-page', 'travaux-btn-page-suiv'], ['travaux-btn-zoom100', 'travaux-btn-plein-ecran', 'travaux-btn-optimiser']],
-            pages: [32, 40, 32], zoom: [46, 32, 32], palettes: [32, 32, 32], chronoIcone: 15, chronoPolice: '13px'
+            pages: [32, 40, 32], zoom: [46, 32, 32], palettes: [32, 32, 32], chronoIcone: 15, chronoPolice: '12.8px'
         });
     });
 

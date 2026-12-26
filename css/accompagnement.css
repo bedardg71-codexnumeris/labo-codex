@@ -23,7 +23,7 @@
     border-radius: 20px;
     background: var(--surface-carte);
     color: var(--texte-principal);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     line-height: 1.45;
     border: 1.5px solid var(--acc-fond);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -94,7 +94,7 @@
     width: 270px;
     padding: 10px 12px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: var(--taille-petit);
     font-style: italic;
     /* Ce n'est pas une aide : ni l'orange de l'accompagnement, ni son fond (ébauche `palette-evaluation-compacte-bulle`). */
     background: var(--surface-element);
@@ -160,7 +160,7 @@ nav [data-tooltip],
    d'aide contextuelle (btn-aide-contextuelle). */
 .primo-aide {
     cursor: pointer;
-    font-size: 1.2rem;
+    font-size: var(--taille-titre-carte);
     line-height: 1;
     display: inline-block;
     vertical-align: middle;
@@ -243,7 +243,7 @@ nav [data-tooltip],
     color: var(--acc-btn-prim-txt);
     padding: 15px 20px;
     border-radius: var(--radius-grand) var(--radius-grand) 0 0;
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -251,7 +251,7 @@ nav [data-tooltip],
 }
 
 .primo-popup-header .primo-icon {
-    font-size: 1.5rem;
+    font-size: var(--taille-titre-ecran);
     margin-right: 10px;
 }
 
@@ -259,7 +259,7 @@ nav [data-tooltip],
     background: none;
     border: none;
     color: var(--acc-accent);
-    font-size: 1.5rem;
+    font-size: var(--taille-titre-ecran);
     cursor: pointer;
     padding: 0;
     line-height: 1;
@@ -278,7 +278,7 @@ nav [data-tooltip],
     background: none;
     border: none;
     color: var(--acc-accent);
-    font-size: 1.5rem;
+    font-size: var(--taille-titre-ecran);
     cursor: pointer;
     padding: 0 4px;
     line-height: 1;
@@ -299,7 +299,7 @@ nav [data-tooltip],
 
 .primo-popup-body {
     padding: 20px;
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
     line-height: 1.6;
     color: var(--texte-principal);
 }
@@ -378,7 +378,7 @@ nav [data-tooltip],
     margin-left: 8px;
     background: transparent;
     border: none;
-    font-size: 1.2rem;
+    font-size: var(--taille-titre-carte);
     line-height: 1;
     cursor: pointer;
     transition: transform 0.2s ease;
@@ -558,7 +558,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 }
 
 .aide-icone {
-    font-size: 18px;
+    font-size: var(--taille-titre-carte);
     flex-shrink: 0;
 }
 
@@ -574,7 +574,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 }
 
 .aide-voir-aussi-label {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire, #666);
     margin-right: 4px;
 }
@@ -588,7 +588,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent);
     border-radius: var(--radius-petit, 4px);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -610,7 +610,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
         /* Maintenir 44px minimum même en mobile (WCAG) */
         width: 44px;
         height: 44px;
-        font-size: 16px;
+        font-size: var(--taille-base);
     }
 }
 
@@ -623,7 +623,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     border: 1px solid var(--accent-primaire, var(--accent-primaire));
     border-radius: var(--radius-moyen, 8px);
     padding: 10px 14px;
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
     max-width: 320px;
     box-shadow: var(--shadow-elevee, 0 4px 12px rgba(0,0,0,0.3));
     display: flex;
@@ -637,7 +637,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     background: none;
     border: none;
     color: var(--gris-moyen, #888);
-    font-size: 1.2rem;
+    font-size: var(--taille-titre-carte);
     cursor: pointer;
     padding: 0 4px;
     flex-shrink: 0;
@@ -691,7 +691,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     opacity: 0;
     transform: translateY(-4px);
     transition: opacity 0.15s ease, transform 0.15s ease;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     line-height: 1.5;
 }
 
@@ -742,7 +742,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     border: none;
     color: inherit;
     opacity: 0.55;
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
     cursor: pointer;
     border-radius: 50%;
     transition: background 0.15s ease, opacity 0.15s ease;
@@ -781,7 +781,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     border-radius: 999px;
     color: var(--texte-principal);
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -792,7 +792,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 .glossaire-filtre.actif {
     background: var(--accent-primaire, #2da9d7);
     border-color: var(--accent-primaire, #2da9d7);
-    color: #fff;
+    color: var(--texte-sur-accent);
 }
 
 .glossaire-liste {
@@ -824,14 +824,14 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 
 .glossaire-fiche-terme {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--taille-titre-carte);
     color: var(--accent-primaire, #2da9d7);
 }
 
 .glossaire-fiche-meta {
     display: flex;
     gap: 8px;
-    font-size: 0.8rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire, var(--texte-secondaire));
 }
 
@@ -865,7 +865,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 
 .glossaire-fiche-voir {
     margin-top: 10px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire, var(--texte-secondaire));
 }
 

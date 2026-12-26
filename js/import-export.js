@@ -2424,9 +2424,9 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
             // #463 (14 déc. 2026) : la marque de suppression du trimestre (`marquerRessourceSupprimee`) se dit ici,
             // et « tout cocher » la saute (toggleCategoryItems). Mots proposés, à relire par Grégoire.
             const supprimee = !!(item.id && typeof window.estRessourceSupprimee === 'function' && window.estRessourceSupprimee(item.id));
-            const repereSuppression = supprimee ? ' <span style="color: var(--texte-secondaire); font-size: 0.75rem;">(supprimée dans ce trimestre)</span>' : '';
+            const repereSuppression = supprimee ? ' <span style="color: var(--texte-secondaire); font-size: var(--taille-petit);">(supprimée dans ce trimestre)</span>' : '';
             // Ajouter l'auteur original si présent (échappé contre XSS)
-            const auteurInfo = item.auteurOriginal ? ` <span style="color: var(--gris-clair); font-size: 0.75rem;">(${echapperHtml(item.auteurOriginal)})</span>` : '';
+            const auteurInfo = item.auteurOriginal ? ` <span style="color: var(--gris-clair); font-size: var(--taille-petit);">(${echapperHtml(item.auteurOriginal)})</span>` : '';
 
             return `
                 <label style="display: flex; align-items: center; gap: 8px; padding: 6px 10px;
@@ -2435,7 +2435,7 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                        class="hover-bordure-succes">
                     <input type="checkbox" class="import-item import-item-${id}" data-category="${id}" data-item-id="${itemId}"${supprimee ? ' data-supprimee="1"' : ''}
                            style="transform: scale(1.1); accent-color: var(--vert-succes);">
-                    <span style="font-size: 0.85rem;">${nomAffiche}${auteurInfo}${repereSuppression}</span>
+                    <span style="font-size: var(--taille-controle);">${nomAffiche}${auteurInfo}${repereSuppression}</span>
                 </label>
             `;
         }).join('');
@@ -2452,9 +2452,9 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                            data-on-change="toggleCategoryItemsFromEl" data-param="${id}"
                            style="transform: scale(1.2); accent-color: var(--vert-succes);">
                     <div style="flex: 1;">
-                        <strong style="font-size: 0.95rem;">${label}</strong>
-                        <span style="color: var(--vert-succes); font-size: 0.85rem; margin-left: 8px;">(${count})</span>
-                        <span style="color: var(--gris-clair); font-size: 0.75rem; margin-left: 8px;">tout cocher/décocher</span>
+                        <strong style="font-size: var(--taille-base);">${label}</strong>
+                        <span style="color: var(--vert-succes); font-size: var(--taille-controle); margin-left: 8px;">(${count})</span>
+                        <span style="color: var(--gris-clair); font-size: var(--taille-petit); margin-left: 8px;">tout cocher/décocher</span>
                     </div>
                 </label>
                 <!-- Liste des items individuels -->
@@ -2476,8 +2476,8 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 <input type="checkbox" id="import-${id}"
                        style="transform: scale(1.2); accent-color: var(--gris-moyen);">
                 <div style="flex: 1;">
-                    <strong style="font-size: 0.95rem;">${label}</strong>
-                    <span style="color: var(--gris-moyen); font-size: 0.85rem; margin-left: 8px;">${info}</span>
+                    <strong style="font-size: var(--taille-base);">${label}</strong>
+                    <span style="color: var(--gris-moyen); font-size: var(--taille-controle); margin-left: 8px;">${info}</span>
                 </div>
             </label>
         `;
@@ -2498,19 +2498,19 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 <!-- Info fichier + source -->
                 <div style="background: var(--gris-tres-pale); border-radius: 8px; padding: 12px; margin-bottom: 20px;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <strong style="font-size: 0.95rem;">${echapperHtml(nomFichier)}</strong>
-                        <span style="background: ${estCollègue ? 'var(--alerte-fond-attention)' : sourceInconnue ? 'var(--gris-tres-pale)' : 'var(--alerte-fond-succes, #d4edda)'}; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">
+                        <strong style="font-size: var(--taille-base);">${echapperHtml(nomFichier)}</strong>
+                        <span style="background: ${estCollègue ? 'var(--alerte-fond-attention)' : sourceInconnue ? 'var(--gris-tres-pale)' : 'var(--alerte-fond-succes, #d4edda)'}; padding: 4px 8px; border-radius: 4px; font-size: var(--taille-petit);">
                             ${echapperHtml(sourceLabel)}
                         </span>
                     </div>
-                    <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: var(--gris-moyen);">
+                    <p style="margin: 4px 0 0 0; font-size: var(--taille-petit); color: var(--gris-moyen);">
                         ${nbCles} éléments · ~${tailleKo} Ko
                     </p>
                 </div>
 
                 ${sourceInconnue ? `
                 <div style="background: var(--gris-tres-pale); border-radius: 8px; padding: 12px; margin-bottom: 15px; border-left: 4px solid var(--gris-moyen);">
-                    <p style="margin: 0; font-size: 0.85rem; color: var(--gris-fonce);">
+                    <p style="margin: 0; font-size: var(--taille-controle); color: var(--gris-fonce);">
                         <strong>Auteur non identifié</strong><br>
                         ${!utilisateurActuel
                             ? 'Configure ton nom dans Cadre > Trimestre > Cours pour identifier tes fichiers.'
@@ -2520,16 +2520,16 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 ` : ''}
 
                 <!-- Instruction -->
-                <p style="font-size: 0.95rem; color: var(--gris-fonce); margin-bottom: 15px;">
+                <p style="font-size: var(--taille-base); color: var(--gris-fonce); margin-bottom: 15px;">
                     <strong>Coche ce que tu veux importer :</strong>
                 </p>
 
                 <!-- SECTION: Ressources pédagogiques -->
                 ${analyse.totalRessources > 0 ? `
                 <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 0.9rem; color: var(--vert-succes); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: var(--taille-controle); color: var(--vert-succes); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
                         <span style="background: var(--alerte-fond-succes, #d4edda); padding: 4px 8px; border-radius: 4px;">Ressources pédagogiques</span>
-                        <span style="font-size: 0.8rem; color: var(--gris-moyen); font-weight: normal;">Ajoutées à tes bibliothèques</span>
+                        <span style="font-size: var(--taille-petit); color: var(--gris-moyen); font-weight: normal;">Ajoutées à tes bibliothèques</span>
                     </h3>
                     <div style="background: var(--alerte-fond-succes, #f0fff4); border-radius: 8px; padding: 12px;">
                         ${genererLigneRessource('pratiques', 'Pratiques de notation', analyse.ressources.pratiques.count, analyse.ressources.pratiques.items)}
@@ -2544,9 +2544,9 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 <!-- SECTION: Données du cours -->
                 ${analyse.totalDonnees > 0 ? `
                 <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 0.9rem; color: var(--gris-moyen); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: var(--taille-controle); color: var(--gris-moyen); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
                         <span style="background: var(--gris-tres-pale); padding: 4px 8px; border-radius: 4px;">Données du cours</span>
-                        <span style="font-size: 0.8rem; color: var(--gris-clair); font-weight: normal;">Protégées</span>
+                        <span style="font-size: var(--taille-petit); color: var(--gris-clair); font-weight: normal;">Protégées</span>
                     </h3>
 
                     <!-- 🆕 Beta 96.2 : Données personnelles importables SI c'est sa propre sauvegarde ou restauration -->
@@ -2555,11 +2555,11 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                     <!-- Fichier d'un collègue : bloquer import données perso (pas de bypass possible) -->
                     <div style="background: var(--alerte-fond-erreur, #f8d7da); border-radius: 8px; padding: 15px; margin-bottom: 10px; border-left: 4px solid var(--rouge-erreur);">
                         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
-                            ${analyse.donnees.etudiants.count > 0 ? `<span style="background: var(--alerte-fond-erreur, #f5c6cb); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; color: var(--rouge-erreur);">Étudiants (${analyse.donnees.etudiants.count})</span>` : ''}
-                            ${analyse.donnees.presences.count > 0 ? `<span style="background: var(--alerte-fond-erreur, #f5c6cb); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; color: var(--rouge-erreur);">Présences (${analyse.donnees.presences.count} dates)</span>` : ''}
-                            ${analyse.donnees.evaluations.count > 0 ? `<span style="background: var(--alerte-fond-erreur, #f5c6cb); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; color: var(--rouge-erreur);">Notes (${analyse.donnees.evaluations.cles.length} ensemble(s))</span>` : ''}
+                            ${analyse.donnees.etudiants.count > 0 ? `<span style="background: var(--alerte-fond-erreur, #f5c6cb); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--rouge-erreur);">Étudiants (${analyse.donnees.etudiants.count})</span>` : ''}
+                            ${analyse.donnees.presences.count > 0 ? `<span style="background: var(--alerte-fond-erreur, #f5c6cb); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--rouge-erreur);">Présences (${analyse.donnees.presences.count} dates)</span>` : ''}
+                            ${analyse.donnees.evaluations.count > 0 ? `<span style="background: var(--alerte-fond-erreur, #f5c6cb); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--rouge-erreur);">Notes (${analyse.donnees.evaluations.cles.length} ensemble(s))</span>` : ''}
                         </div>
-                        <p style="margin: 0; font-size: 0.85rem; color: var(--rouge-erreur);">
+                        <p style="margin: 0; font-size: var(--taille-controle); color: var(--rouge-erreur);">
                             <strong>Partage impossible</strong> – Ces données appartiennent à un collègue et ne peuvent pas être importées.
                         </p>
                     </div>
@@ -2567,16 +2567,16 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                     <!-- Source inconnue : permettre bypass avec confirmation -->
                     <div id="sectionDonneesPerso" style="background: var(--alerte-fond-attention); border-radius: 8px; padding: 15px; margin-bottom: 10px; border-left: 4px solid var(--btn-annuler);">
                         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
-                            ${analyse.donnees.etudiants.count > 0 ? `<span style="background: var(--alerte-fond-attention); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; color: var(--gris-fonce);">Étudiants (${analyse.donnees.etudiants.count})</span>` : ''}
-                            ${analyse.donnees.presences.count > 0 ? `<span style="background: var(--alerte-fond-attention); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; color: var(--gris-fonce);">Présences (${analyse.donnees.presences.count} dates)</span>` : ''}
-                            ${analyse.donnees.evaluations.count > 0 ? `<span style="background: var(--alerte-fond-attention); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; color: var(--gris-fonce);">Notes (${analyse.donnees.evaluations.cles.length} ensemble(s))</span>` : ''}
+                            ${analyse.donnees.etudiants.count > 0 ? `<span style="background: var(--alerte-fond-attention); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-fonce);">Étudiants (${analyse.donnees.etudiants.count})</span>` : ''}
+                            ${analyse.donnees.presences.count > 0 ? `<span style="background: var(--alerte-fond-attention); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-fonce);">Présences (${analyse.donnees.presences.count} dates)</span>` : ''}
+                            ${analyse.donnees.evaluations.count > 0 ? `<span style="background: var(--alerte-fond-attention); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-fonce);">Notes (${analyse.donnees.evaluations.cles.length} ensemble(s))</span>` : ''}
                         </div>
-                        <p style="margin: 0 0 12px 0; font-size: 0.85rem; color: var(--gris-fonce);">
+                        <p style="margin: 0 0 12px 0; font-size: var(--taille-controle); color: var(--gris-fonce);">
                             <strong>Source non identifiée</strong> – Le fichier ne contient pas d'information sur son auteur.
                         </p>
                         <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px; background: var(--surface-conteneur, #162c36); border-radius: 6px; border: 2px solid var(--btn-annuler);">
                             <input type="checkbox" id="confirmMaSauvegarde" data-on-change="toggleDonneesPersoImportFromEl" style="width: 20px; height: 20px;">
-                            <span style="font-size: 0.9rem; color: var(--gris-fonce);"><strong>C'est mon propre fichier</strong> – Je confirme qu'il m'appartient</span>
+                            <span style="font-size: var(--taille-controle); color: var(--gris-fonce);"><strong>C'est mon propre fichier</strong> – Je confirme qu'il m'appartient</span>
                         </label>
                         <div id="checkboxesDonneesPerso" style="display: none; margin-top: 12px; padding: 12px; background: var(--alerte-fond-succes, #d4edda); border-radius: 6px;">
                             ${analyse.donnees.etudiants.count > 0 ? genererLigneDonnee('etudiants', 'Étudiants', analyse.donnees.etudiants.count + ' étudiant(s)') : ''}
@@ -2591,7 +2591,7 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                         ${analyse.donnees.presences.count > 0 ? genererLigneDonnee('presences', 'Présences', analyse.donnees.presences.count + ' date(s)') : ''}
                         ${analyse.donnees.evaluations.count > 0 ? genererLigneDonnee('evaluations', 'Notes', analyse.donnees.evaluations.cles.length + ' ensemble(s)') : ''}
                     </div>
-                    <p style="font-size: 0.75rem; color: var(--vert-succes); margin: 8px 0 0 12px;">
+                    <p style="font-size: var(--taille-petit); color: var(--vert-succes); margin: 8px 0 0 12px;">
                         <span class="icone-inline icone-inline--check" aria-hidden="true"></span>Sauvegarde personnelle détectée – tes données peuvent être restaurées
                     </p>
                     `}
@@ -2602,7 +2602,7 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                     <div style="background: var(--gris-tres-pale); border-radius: 8px; padding: 12px;">
                         ${genererLigneDonnee('configuration', 'Configuration du cours', analyse.donnees.configuration.cles.join(', '))}
                     </div>
-                    <p style="font-size: 0.75rem; color: var(--rouge-erreur); margin: 8px 0 0 12px;">
+                    <p style="font-size: var(--taille-petit); color: var(--rouge-erreur); margin: 8px 0 0 12px;">
                         Attention : cette option remplacera ta configuration actuelle
                     </p>
                     ` : ''}
@@ -2612,9 +2612,9 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 <!-- 🆕 Beta 96.2 : SECTION: Entités structurelles -->
                 ${(analyse.entites?.groupesCours?.count > 0 || analyse.entites?.horaires?.count > 0 || analyse.entites?.enseignants?.present || analyse.entites?.calendrier?.count > 0) ? `
                 <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 0.9rem; color: var(--bleu-clair); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: var(--taille-controle); color: var(--bleu-clair); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
                         <span style="background: var(--bleu-pale); padding: 4px 8px; border-radius: 4px;">Structure du trimestre</span>
-                        <span style="font-size: 0.8rem; color: var(--gris-moyen); font-weight: normal;">Groupe-cours, horaires, enseignants</span>
+                        <span style="font-size: var(--taille-petit); color: var(--gris-moyen); font-weight: normal;">Groupe-cours, horaires, enseignants</span>
                     </h3>
                     <div style="background: var(--bleu-tres-pale); border-radius: 8px; padding: 12px;">
                         ${analyse.entites.groupesCours.count > 0 ? genererLigneDonnee('groupesCours', 'Groupe-cours', analyse.entites.groupesCours.count + ' groupe(s) - ' + analyse.entites.groupesCours.cles.join(', ')) : ''}
@@ -2622,7 +2622,7 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                         ${analyse.entites.enseignants.present ? genererLigneDonnee('enseignants', 'Enseignants', analyse.entites.enseignants.count + ' profil(s)') : ''}
                         ${analyse.entites.calendrier?.count > 0 ? genererLigneDonnee('calendrier', 'Cadre du trimestre (calendrier)', analyse.entites.calendrier.count + ' clé(s) - remplace bornes, journées sans cours et séances') : ''}
                     </div>
-                    <p style="font-size: 0.75rem; color: var(--bleu-clair); margin: 8px 0 0 12px;">
+                    <p style="font-size: var(--taille-petit); color: var(--bleu-clair); margin: 8px 0 0 12px;">
                         Ces données sont essentielles pour que l'application fonctionne correctement
                     </p>
                 </div>
@@ -2634,15 +2634,15 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                 <!-- SECTION: Fichiers travaux (PDF annotés) + Annotations -->
                 ${analyse.fichiersTravaux.count > 0 || analyse.annotationsTravaux.count > 0 ? `
                 <div style="margin-bottom: 20px;">
-                    <h3 style="font-size: 0.9rem; color: var(--btn-annuler); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: var(--taille-controle); color: var(--btn-annuler); margin: 0 0 10px 0; display: flex; align-items: center; gap: 8px;">
                         <span style="background: var(--alerte-fond-attention); padding: 4px 8px; border-radius: 4px;">Fichiers travaux</span>
-                        <span style="font-size: 0.8rem; color: var(--gris-moyen); font-weight: normal;">PDF importés et annotés</span>
+                        <span style="font-size: var(--taille-petit); color: var(--gris-moyen); font-weight: normal;">PDF importés et annotés</span>
                     </h3>
                     <div style="background: var(--alerte-fond-attention); border-radius: 8px; padding: 12px;">
                         ${analyse.fichiersTravaux.count > 0 ? genererLigneDonnee('fichiersTravaux', 'Fichiers travaux', analyse.fichiersTravaux.count + ' fichier(s) PDF' + (analyse.fichiersTravaux.nbBlobsZip > 0 ? ' + ' + analyse.fichiersTravaux.nbBlobsZip + ' blob(s) dans le ZIP' : '')) : ''}
                         ${analyse.annotationsTravaux.count > 0 ? genererLigneDonnee('annotationsTravaux', 'Annotations', analyse.annotationsTravaux.count + ' annotation(s) sur les travaux') : ''}
                     </div>
-                    <p style="font-size: 0.75rem; color: var(--btn-annuler); margin: 8px 0 0 12px;">
+                    <p style="font-size: var(--taille-petit); color: var(--btn-annuler); margin: 8px 0 0 12px;">
                         Indispensable pour consulter les travaux annotés dans la visionneuse
                     </p>
                 </div>
@@ -3023,8 +3023,8 @@ function afficherModalPreviewConfigComplete(config) {
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <img src="icons/luciole/bibliotheque.svg" alt="" style="width: 32px; height: 32px;">
                         <div>
-                            <strong style="color: var(--vert-succes); font-size: 1.1rem;">Configuration pédagogique partagée</strong>
-                            <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: var(--gris-moyen);">
+                            <strong style="color: var(--vert-succes); font-size: var(--taille-titre-carte);">Configuration pédagogique partagée</strong>
+                            <p style="margin: 4px 0 0 0; font-size: var(--taille-controle); color: var(--gris-moyen);">
                                 Ce fichier contient des ressources pédagogiques prêtes à utiliser.
                             </p>
                         </div>
@@ -3034,25 +3034,25 @@ function afficherModalPreviewConfigComplete(config) {
                 <!-- Infos auteur -->
                 <div style="background: var(--bleu-tres-pale); border-radius: 8px;
                      padding: 15px; margin-bottom: 20px;">
-                    <h3 style="margin: 0 0 8px 0; font-size: 1.05rem; color: var(--texte-secondaire);">
+                    <h3 style="margin: 0 0 8px 0; font-size: var(--taille-titre-carte); color: var(--texte-secondaire);">
                         ${echapperHtml(meta.nom || '')}
                     </h3>
-                    <p style="margin: 0; font-size: 0.9rem; color: var(--gris-moyen);">
+                    <p style="margin: 0; font-size: var(--taille-controle); color: var(--gris-moyen);">
                         Par <strong>${echapperHtml(meta.auteur || '')}</strong>
                         ${Array.isArray(meta.discipline) && meta.discipline.length > 0 ? ` · ${echapperHtml(meta.discipline.join(', '))}` : ''}
                         ${meta.niveau ? ` · ${echapperHtml(meta.niveau)}` : ''}
                     </p>
                     ${meta.description
-                        ? `<p style="margin: 10px 0 0 0; font-size: 0.9rem; font-style: italic; color: var(--gris-moyen);">${echapperHtml(meta.description)}</p>`
+                        ? `<p style="margin: 10px 0 0 0; font-size: var(--taille-controle); font-style: italic; color: var(--gris-moyen);">${echapperHtml(meta.description)}</p>`
                         : ''}
                 </div>
 
                 <!-- Contenu -->
                 <div style="background: var(--gris-tres-pale); border-radius: 8px; padding: 15px; margin-bottom: 20px;">
-                    <p style="margin: 0 0 10px 0; font-size: 0.95rem; font-weight: 500;">
+                    <p style="margin: 0 0 10px 0; font-size: var(--taille-base); font-weight: 500;">
                         Ressources incluses (${totalRessources}) :
                     </p>
-                    <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.9rem;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: var(--taille-controle);">
                         ${nbEchelles > 0 ? `<span style="background: var(--surface-conteneur, #162c36); padding: 4px 10px; border-radius: 4px; border: 1px solid var(--bordure-claire);"><span class="icone-inline icone-inline--check" aria-hidden="true"></span>${nbEchelles} échelle(s)</span>` : ''}
                         ${nbGrilles > 0 ? `<span style="background: var(--surface-conteneur, #162c36); padding: 4px 10px; border-radius: 4px; border: 1px solid var(--bordure-claire);"><span class="icone-inline icone-inline--check" aria-hidden="true"></span>${nbGrilles} grille(s)</span>` : ''}
                         ${nbProductions > 0 ? `<span style="background: var(--surface-conteneur, #162c36); padding: 4px 10px; border-radius: 4px; border: 1px solid var(--bordure-claire);"><span class="icone-inline icone-inline--check" aria-hidden="true"></span>${nbProductions} production(s)</span>` : ''}
@@ -3062,7 +3062,7 @@ function afficherModalPreviewConfigComplete(config) {
 
                 <!-- Info CC -->
                 <div style="background: var(--bleu-pale); border-radius: 8px; padding: 12px; margin-bottom: 20px;">
-                    <p style="margin: 0; font-size: 0.85rem; color: var(--bleu-clair);">
+                    <p style="margin: 0; font-size: var(--taille-controle); color: var(--bleu-clair);">
                         Licence <strong>CC BY-NC-SA 4.0</strong> — Tu peux utiliser et adapter ces ressources
                         en citant l'auteur.
                     </p>

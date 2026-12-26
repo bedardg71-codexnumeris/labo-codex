@@ -2,16 +2,16 @@
    D'après la maquette « Aujourd'hui, l'agenda de la semaine » : agenda sobre en lecture seule,
    trois blocs, huit outils en deux rangées de quatre, sans boîte ni ornement. */
 .auj { display: flex; flex-direction: column; gap: 24px; margin-bottom: 32px; }
-.auj-attenue { color: var(--texte-secondaire); font-weight: 400; font-size: 0.85rem; margin: 4px 0 0; line-height: 1.4; }
+.auj-attenue { color: var(--texte-secondaire); font-weight: 400; font-size: var(--taille-controle); margin: 4px 0 0; line-height: 1.4; }
 
 /* L'agenda de la semaine */
 .auj-agenda { margin: 0; }
-.auj-semaine { text-align: center; font-size: 0.82rem; font-weight: 400; color: var(--texte-secondaire); margin: 0 0 8px; }
+.auj-semaine { text-align: center; font-size: var(--taille-petit); font-weight: 400; color: var(--texte-secondaire); margin: 0 0 8px; }
 .auj-semaine strong { color: var(--texte-principal); font-weight: 600; }
 .auj-agenda-rangee { display: flex; align-items: stretch; gap: 8px; }
 .auj-fleche {
     flex: 0 0 44px; min-height: 44px; border: 1px solid var(--bordure-claire); border-radius: 8px;
-    background: transparent; color: var(--texte-principal); font-size: 1.4rem; cursor: pointer;
+    background: transparent; color: var(--texte-principal); font-size: var(--taille-titre-ecran); cursor: pointer;
 }
 .auj-fleche:hover { border-color: var(--accent-primaire); }
 .auj-agenda-jours {
@@ -21,10 +21,10 @@
 .auj-jour { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .auj-jour + .auj-jour { border-left: 1px solid var(--bordure-claire); }
 .auj-jour--aujourdhui { border-top: 3px solid var(--accent-primaire); padding-top: 5px; }   /* un trait de luciole en haut du jour, pas une carte dans la carte */
-.auj-jour-nom { font-size: 0.78rem; color: var(--texte-secondaire); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auj-jour-nom { font-size: var(--taille-petit); color: var(--texte-secondaire); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .auj-jour--aujourdhui .auj-jour-nom { color: var(--texte-principal); font-weight: 600; }
 .auj-pill {
-    font-size: 0.8rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--bordure-moyenne);
+    font-size: var(--taille-petit); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--bordure-moyenne);
     color: var(--texte-principal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .auj-pill--prochaine { border-color: var(--accent-primaire); font-weight: 600; }
@@ -37,12 +37,12 @@
 .auj-choix-bouton { min-height: 44px; min-width: 96px; }
 .auj-choix .auj-choix-bouton[aria-pressed="true"] { border-color: var(--accent-primaire); box-shadow: inset 0 -3px 0 var(--accent-primaire); }   /* le même trait de luciole que le jour d'aujourd'hui */
 .auj-mois { flex: 1; width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; }
-.auj-mois th { font-size: 0.78rem; font-weight: 400; color: var(--texte-secondaire); text-align: left; padding: 4px 6px; }
+.auj-mois th { font-size: var(--taille-petit); font-weight: 400; color: var(--texte-secondaire); text-align: left; padding: 4px 6px; }
 .auj-mois th abbr { text-decoration: none; }
 .auj-mois td { border: 1px solid var(--bordure-claire); vertical-align: top; padding: 0; height: 76px; }
 .auj-mois-case {
     display: flex; flex-direction: column; gap: 2px; width: 100%; height: 100%; min-height: 76px; box-sizing: border-box;
-    padding: 4px 6px; font: inherit; font-size: 0.78rem; text-align: left; color: var(--texte-principal);
+    padding: 4px 6px; font: inherit; font-size: var(--taille-petit); text-align: left; color: var(--texte-principal);
     background: transparent; border: 0; border-top: 3px solid transparent;
 }
 button.auj-mois-case { cursor: pointer; }
@@ -76,11 +76,11 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .auj-bloc:last-child { padding-right: 0; }
 .auj-bloc + .auj-bloc { border-left: 1px solid var(--bordure-claire); }
 /* La salutation (10 déc. 2026) : au-dessus de « Aujourd'hui », dans la couleur du texte. */
-.auj-salutation { font-size: 1.3rem; font-weight: 700; line-height: 1.2; color: var(--texte-principal); margin: 0 0 10px; }
-.auj-bloc-titre { font-size: 0.78rem; text-transform: none; letter-spacing: 0.02em; font-weight: 600; color: var(--texte-secondaire); margin: 0 0 6px; }
-.auj-date { font-size: 1.15rem; font-weight: 700; color: var(--texte-principal); margin-bottom: 8px; }
-.auj-heure { font-size: 1rem; font-weight: 600; color: var(--texte-principal); }
-.auj-texte { color: var(--texte-principal); font-size: 0.92rem; margin: 2px 0 0; }
+.auj-salutation { font-size: var(--taille-titre-ecran); font-weight: 700; line-height: 1.2; color: var(--texte-principal); margin: 0 0 10px; }
+.auj-bloc-titre { font-size: var(--taille-petit); text-transform: none; letter-spacing: 0.02em; font-weight: 600; color: var(--texte-secondaire); margin: 0 0 6px; }
+.auj-date { font-size: var(--taille-titre-carte); font-weight: 700; color: var(--texte-principal); margin-bottom: 8px; }
+.auj-heure { font-size: var(--taille-base); font-weight: 600; color: var(--texte-principal); }
+.auj-texte { color: var(--texte-principal); font-size: var(--taille-base); margin: 2px 0 0; }
 .auj-gr { font-weight: 600; margin-right: 6px; }
 .auj-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .auj-boutons .btn { min-height: 44px; }
@@ -88,14 +88,14 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .auj-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; }
 .auj-ligne + .auj-ligne { border-top: 1px solid var(--bordure-claire); }
 .auj-ligne-texte { min-width: 0; }
-.auj-ligne-titre { color: var(--texte-principal); font-size: 0.9rem; font-weight: 600; }
+.auj-ligne-titre { color: var(--texte-principal); font-size: var(--taille-controle); font-weight: 600; }
 .auj-ligne-bouton { flex: 0 0 auto; min-height: 44px; }
 .auj-total { margin-top: 6px; }   /* le temps estimé de tout ce qui attend (14 déc. 2026) */
 .auj-voir { margin: 6px 0 0; }
-.auj-lien { background: none; border: none; padding: 0; color: var(--accent-primaire); cursor: pointer; font: inherit; font-size: 0.85rem; min-height: 44px; }
+.auj-lien { background: none; border: none; padding: 0; color: var(--accent-primaire); cursor: pointer; font: inherit; font-size: var(--taille-controle); min-height: 44px; }
 
 /* Les huit outils */
-.auj-section-titre { font-size: 0.78rem; font-weight: 600; color: var(--texte-secondaire); margin: 8px 0 -8px; }
+.auj-section-titre { font-size: var(--taille-petit); font-weight: 600; color: var(--texte-secondaire); margin: 8px 0 -8px; }
 .auj-outils { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .auj-outils--suite { margin-top: -12px; }
 .auj-outil {
@@ -103,8 +103,8 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
     background: var(--surface-carte, var(--surface-carte)); border: 1px solid var(--bordure-claire); border: 1px solid color-mix(in srgb, var(--accent-primaire) 15%, transparent);
     border-radius: var(--radius-grand, 10px);
 }
-.auj-outil-titre { font-weight: 700; color: var(--texte-principal); font-size: 0.95rem; }
-.auj-outil-desc { color: var(--texte-secondaire); font-size: 0.84rem; line-height: 1.4; }
+.auj-outil-titre { font-weight: 700; color: var(--texte-principal); font-size: var(--taille-base); }
+.auj-outil-desc { color: var(--texte-secondaire); font-size: var(--taille-controle); line-height: 1.4; }
 .auj-outil-bouton { margin-top: auto; min-height: 44px; }
 
 @media (max-width: 819px) {
@@ -125,20 +125,20 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 }
 .banniere-bienvenue--quatre .banniere-bienvenue-toggle { justify-content: flex-start; gap: 8px; width: auto; min-height: 46px; margin: 0 0 6px; color: var(--texte-secondaire); }
 .banniere-bienvenue.banniere-bienvenue--quatre.est-replie .banniere-bienvenue-toggle { margin-bottom: 0; }
-.banniere-bienvenue--quatre .banniere-bienvenue-toggle .banniere-bienvenue-titre { font-size: 0.85rem; font-weight: 600; color: inherit; }
+.banniere-bienvenue--quatre .banniere-bienvenue-toggle .banniere-bienvenue-titre { font-size: var(--taille-controle); font-weight: 600; color: inherit; }
 .banniere-bienvenue--quatre .banniere-bienvenue-toggle:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 4px; }
 .mode-clair .banniere-bienvenue--quatre .apropos-intertitre,
-.banniere-bienvenue--quatre .apropos-intertitre { font-size: 0.85rem; color: var(--texte-principal); }
+.banniere-bienvenue--quatre .apropos-intertitre { font-size: var(--taille-controle); color: var(--texte-principal); }
 .banniere-bienvenue--quatre .apropos-colonnes p { color: var(--texte-secondaire); }
 .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(4, 1fr); column-gap: 28px; }
-.banniere-bienvenue--quatre .apropos-colonnes p { font-size: 0.85rem; line-height: 1.5; }
+.banniere-bienvenue--quatre .apropos-colonnes p { font-size: var(--taille-controle); line-height: 1.5; }
 .banniere-bienvenue--quatre .apropos-colonnes p strong { font-weight: 600; } /* 12 déc. 2026 (Grégoire) : un repère en gras par colonne, dans le gris du paragraphe pour laisser les intertitres seuls en foncé */
 /* 12 déc. 2026 (ébauche) : l'aide et la communauté de pratique dans la même logique que les quatre colonnes,
    intertitre foncé, texte gris, un repère en gras ; deux colonnes doubles alignées sur la grille de quatre. */
 .banniere-bienvenue--quatre .apropos-colonnes--aide { margin-top: 16px; }
 @media (min-width: 1024px) { .banniere-bienvenue--quatre .apropos-colonnes--aide > section { grid-column: span 2; } }
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-liens { margin: 4px 0 0; }
-.banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-lien { font-size: 0.85rem; }
+.banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-lien { font-size: var(--taille-controle); }
 /* Pied de page (12 déc. 2026, ébauche, Grégoire 8 h 40) : sans le logo Luciole ; une ligne « Luciole, bêta publique,
    build » et « Nouveautés » ; dessous, le logo de Codex Numeris (lien vers le blogue) et sa devise. */
 .accueil-pied { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
@@ -148,7 +148,7 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .accueil-pied-ligne { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 16px; margin: 0; }
 .accueil-pied-codex-numeris { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-left: 0; }
 .accueil-pied-build { font-size: inherit; }   /* la taille de la version (Grégoire, 12 déc., 8 h 47) */
-.accueil-pied-version, .accueil-pied-tagline { font-size: 0.85rem; }
+.accueil-pied-version, .accueil-pied-tagline { font-size: var(--taille-controle); }
 .accueil-pied-logo-link:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 4px; border-radius: 4px; }
 /* « Par où commencer ? » (les trois métiers) au bas de la page, sous « À propos » (Grégoire, 8 déc. 2026, 19 h 13). */
 .accueil-portes-bas { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--bordure-claire); }
@@ -162,7 +162,7 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
    vertical), les mots passent à 13,5 px et le logo à 36 px : mesuré sous Chromium à 820, 14 px d'écart de chaque côté. */
 @media (min-width: 780px) and (max-width: 1000px) {
     .navigation-principale button,
-    .navigation-vue-ortho button { font-size: 13.5px; }
+    .navigation-vue-ortho button { font-size: var(--taille-controle); }
 }
 
 
@@ -175,11 +175,11 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
     background: var(--surface-element, #f4f1e6); color: var(--texte-principal, #1f2a1c);
     border-left: 4px solid #6b8f3a;
     border-left: 4px solid var(--accent-primaire, #6b8f3a);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 .bandeau-navigateur-ancien-texte { margin: 0 16px 0 0; flex: 1 1 320px; line-height: 1.45; }
 .bandeau-navigateur-ancien-fermer {
-    min-height: 44px; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; font-family: inherit;
+    min-height: 44px; padding: 6px 14px; border-radius: 8px; font-size: var(--taille-controle); cursor: pointer; font-family: inherit;
     background: transparent; color: inherit;
     border: 1px solid #5c6658;
     border: 1px solid var(--texte-secondaire, #5c6658);

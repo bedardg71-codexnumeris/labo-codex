@@ -47,7 +47,7 @@ function rendreReflexion() {
 
     // Indicateur d'état avant/après
     html.push('<div class="bilan-actions" style="align-items:center">');
-    html.push('<span style="font-size:13px;color:var(--texte-secondaire);margin-right:4px">\u00c9tat\u00a0:</span>');
+    html.push('<span style="font-size:var(--taille-petit);color:var(--texte-secondaire);margin-right:4px">\u00c9tat\u00a0:</span>');
     html.push('<button class="bilan-btn ' + (modeApres ? 'bilan-btn-secondaire' : 'bilan-btn-principal') + '" data-action="BilanReflexif.changerEtatReflexion" data-param="avant_resultats">Avant les r\u00e9sultats</button>');
     html.push('<button class="bilan-btn ' + (modeApres ? 'bilan-btn-principal' : 'bilan-btn-secondaire') + '" data-action="BilanReflexif.changerEtatReflexion" data-param="apres_resultats">Apr\u00e8s les r\u00e9sultats</button>');
     // Lot E3 (D0) : le bouton « Enregistrer » est parti — chaque réponse s'écrit au geste ou à la
@@ -160,11 +160,11 @@ function rendreQuestionMiroirLikertHTML(question, modeApres) {
         if (valeurAutre !== null && valeurAutre !== undefined) {
             var labelAutre = '';
             for (var j = 0; j < echelle.length; j++) { if (echelle[j].valeur === valeurAutre) labelAutre = echelle[j].label; }
-            html.push('<div style="font-size:11px;color:var(--texte-secondaire);margin-top:4px;font-style:italic">R\u00e9ponse ' + (modeApres ? 'avant' : 'apr\u00e8s') + '\u00a0: ' + echapperHtml(labelAutre) + '</div>');
+            html.push('<div style="font-size:var(--taille-micro);color:var(--texte-secondaire);margin-top:4px;font-style:italic">R\u00e9ponse ' + (modeApres ? 'avant' : 'apr\u00e8s') + '\u00a0: ' + echapperHtml(labelAutre) + '</div>');
         }
 
         // Commentaire
-        html.push('<textarea class="bilan-ajout-input" data-reflexion-field="commentaire-' + question.id + '" placeholder="Commentaire (optionnel)" style="margin-top:6px;min-height:32px;resize:vertical;font-size:12px">' + echapperHtml(question.commentaire || '') + '</textarea>');
+        html.push('<textarea class="bilan-ajout-input" data-reflexion-field="commentaire-' + question.id + '" placeholder="Commentaire (optionnel)" style="margin-top:6px;min-height:32px;resize:vertical;font-size:var(--taille-petit)">' + echapperHtml(question.commentaire || '') + '</textarea>');
     }
 
     html.push('</div>');
@@ -184,7 +184,7 @@ function rendreActiviteReflexionHTML(activite, blocB, modeApres) {
     var questions = blocB.questionsParDefaut || [];
 
     html.push('<div style="margin-bottom:16px;padding:10px 14px;background:var(--bleu-tres-pale);border-radius:var(--radius-moyen);border-left:3px solid var(--orange-accent)">');
-    html.push('<div style="font-size:14px;font-weight:600;color:var(--texte-principal);margin-bottom:8px">' + echapperHtml(activite.titre) + '</div>');
+    html.push('<div style="font-size:var(--taille-controle);font-weight:600;color:var(--texte-principal);margin-bottom:8px">' + echapperHtml(activite.titre) + '</div>');
 
     for (var i = 0; i < questions.length; i++) {
         var q = questions[i];
@@ -194,7 +194,7 @@ function rendreActiviteReflexionHTML(activite, blocB, modeApres) {
         var valAutre = repQ[modeApres ? 'avant' : 'apres'] || '';
 
         html.push('<div style="margin-bottom:8px">');
-        html.push('<div style="font-size:12px;font-weight:600;color:var(--texte-secondaire);margin-bottom:3px">' + echapperHtml(q.texte) + '</div>');
+        html.push('<div style="font-size:var(--taille-petit);font-weight:600;color:var(--texte-secondaire);margin-bottom:3px">' + echapperHtml(q.texte) + '</div>');
 
         if (q.type === 'oui_non_texte') {
             var ouiNon = (typeof val === 'object') ? val : { oui: false, texte: '' };
@@ -202,14 +202,14 @@ function rendreActiviteReflexionHTML(activite, blocB, modeApres) {
             html.push('<button class="bilan-preview-option" style="cursor:pointer;' + (ouiNon.oui === true ? 'background:var(--bleu-clair);color:#fff;border-color:var(--bleu-clair)' : '') + '" data-action="BilanReflexif.repondreReflexionOuiNon" data-param="' + activite.id + '" data-param2="' + q.id + '" data-param3="1">Oui</button>');
             html.push('<button class="bilan-preview-option" style="cursor:pointer;' + (ouiNon.oui === false ? 'background:var(--bleu-clair);color:#fff;border-color:var(--bleu-clair)' : '') + '" data-action="BilanReflexif.repondreReflexionOuiNon" data-param="' + activite.id + '" data-param2="' + q.id + '" data-param3="0">Non</button>');
             html.push('</div>');
-            html.push('<input type="text" class="bilan-ajout-input" data-reflexion-field="blocB-' + activite.id + '-' + q.id + '-texte" value="' + echapperHtml(ouiNon.texte || '') + '" placeholder="Pr\u00e9cise\u2026" style="font-size:12px">');
+            html.push('<input type="text" class="bilan-ajout-input" data-reflexion-field="blocB-' + activite.id + '-' + q.id + '-texte" value="' + echapperHtml(ouiNon.texte || '') + '" placeholder="Pr\u00e9cise\u2026" style="font-size:var(--taille-petit)">');
         } else {
-            html.push('<input type="text" class="bilan-ajout-input" data-reflexion-field="blocB-' + activite.id + '-' + q.id + '" value="' + echapperHtml(typeof val === 'string' ? val : '') + '" placeholder="Ta r\u00e9ponse\u2026" style="font-size:12px">');
+            html.push('<input type="text" class="bilan-ajout-input" data-reflexion-field="blocB-' + activite.id + '-' + q.id + '" value="' + echapperHtml(typeof val === 'string' ? val : '') + '" placeholder="Ta r\u00e9ponse\u2026" style="font-size:var(--taille-petit)">');
         }
 
         if (valAutre && (typeof valAutre === 'string' ? valAutre : (valAutre.texte || ''))) {
             var txt = typeof valAutre === 'string' ? valAutre : ((valAutre.oui ? 'Oui' : 'Non') + (valAutre.texte ? ' \u2014 ' + valAutre.texte : ''));
-            html.push('<div style="font-size:10px;color:var(--texte-secondaire);font-style:italic;margin-top:2px">R\u00e9ponse ' + (modeApres ? 'avant' : 'apr\u00e8s') + '\u00a0: ' + echapperHtml(txt) + '</div>');
+            html.push('<div style="font-size:var(--taille-micro);color:var(--texte-secondaire);font-style:italic;margin-top:2px">R\u00e9ponse ' + (modeApres ? 'avant' : 'apr\u00e8s') + '\u00a0: ' + echapperHtml(txt) + '</div>');
         }
 
         html.push('</div>');
@@ -236,7 +236,7 @@ function rendreQuestionSyntheseHTML(question, modeApres) {
         html.push('<textarea class="bilan-ajout-input" data-reflexion-field="blocC-' + question.id + '" placeholder="Ta r\u00e9flexion\u2026" style="margin-top:6px;min-height:60px;resize:vertical">' + echapperHtml(valeur || '') + '</textarea>');
 
         if (valeurAutre) {
-            html.push('<div style="font-size:10px;color:var(--texte-secondaire);font-style:italic;margin-top:2px">R\u00e9ponse ' + (modeApres ? 'avant' : 'apr\u00e8s') + '\u00a0: ' + echapperHtml(tronquer(valeurAutre, 100)) + '</div>');
+            html.push('<div style="font-size:var(--taille-micro);color:var(--texte-secondaire);font-style:italic;margin-top:2px">R\u00e9ponse ' + (modeApres ? 'avant' : 'apr\u00e8s') + '\u00a0: ' + echapperHtml(tronquer(valeurAutre, 100)) + '</div>');
         }
     }
 

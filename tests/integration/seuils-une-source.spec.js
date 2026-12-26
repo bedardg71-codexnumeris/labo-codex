@@ -144,7 +144,7 @@ test('la zone sous le seuil est en orange brûlé dans les deux modes, à 4,5:1 
     }
 });
 
-// Le jaune « signalé » (Grégoire, 30 oct. 2026, 22 h 55) : lu à l'écran. La liste en clair ne bouge pas : `#ca8a04` y reste sous 4,5:1, antérieur à la décision.
+// Le jaune « signalé » (Grégoire, 30 oct. 2026, 22 h 55) : lu à l'écran. ↻ 25 déc. 2026 (1.297) : la liste en clair est foncée, `#855a00`, 4,5:1 au moins.
 test('le jaune suit le mode : pastilles à 4,5:1 au moins dans les deux, liste éclaircie en sombre', async ({ page }) => {
     await demo(page);
     for (const [clair, pastille] of [[false, 'rgb(255, 224, 130)'], [true, 'rgb(95, 82, 0)']]) {
@@ -161,5 +161,6 @@ test('le jaune suit le mode : pastilles à 4,5:1 au moins dans les deux, liste �
     expect(sombre.contraste).toBeGreaterThanOrEqual(4.5);
     await basculer(page, true);
     const clair = await page.evaluate(`(${MESURER_CONTRASTE})('td strong[style*="--zone-signale-texte"]')`);
-    expect(clair.couleur).toBe('rgb(202, 138, 4)');
+    expect(clair.couleur).toBe('rgb(133, 90, 0)');
+    expect(clair.contraste).toBeGreaterThanOrEqual(4.5);
 });

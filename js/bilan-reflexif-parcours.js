@@ -199,7 +199,7 @@ function rendreQuestionParActiviteHTML(question, index, parcours) {
 
     // Sous-question conditionnelle (ex: raison de non-complétion)
     if (question.sousQuestion && question.actif) {
-        html.push('<div class="bilan-question" style="padding-left:52px;font-size:12px;color:var(--texte-secondaire)">');
+        html.push('<div class="bilan-question" style="padding-left:52px;font-size:var(--taille-petit);color:var(--texte-secondaire)">');
         html.push('<span class="bilan-question-num">\u21B3</span>');
         html.push('<span class="bilan-question-texte" style="font-style:italic">' + echapperHtml(question.sousQuestion.texte));
         html.push(' <em>(si ' + question.sousQuestion.condition.join(' ou ') + ')</em></span>');

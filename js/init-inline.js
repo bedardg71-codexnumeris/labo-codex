@@ -99,8 +99,8 @@ function definirModeExpertFromEl(el) {
 // VERSION_MAJEURE et BUILD_ID sont lus depuis version.js au chargement : la version du
 // code chargé, pas celle du serveur (#849). Les valeurs ici servent de repli si
 // version.js manque ; release.mjs les tient à jour.
-let VERSION_MAJEURE = '1.296.0';
-let BUILD_ID = '1225-1434';
+let VERSION_MAJEURE = '1.298.0';
+let BUILD_ID = '1226-0018';
 // Snapshot du build contenu dans CE fichier script (pour détecter les scripts périmés)
 const _SCRIPT_BUILD = BUILD_ID;
 
@@ -334,7 +334,7 @@ function etablirVersionChargee() {
             console.warn('[init] Scripts p\u00e9rim\u00e9s. Build attendu : ' + BUILD_ID + '. P\u00e9rim\u00e9s : ' + scriptsPerimes.join(', '));
             setTimeout(function() {
                 var bandeau = document.createElement('div');
-                bandeau.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:10px 16px;background:#e84057;color:#fff;text-align:center;z-index:99999;font-size:14px;font-family:system-ui,sans-serif';
+                bandeau.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:10px 16px;background:#e84057;color:#fff;text-align:center;z-index:99999;font-size:var(--taille-controle);font-family:system-ui,sans-serif';
                 bandeau.innerHTML = 'Scripts p\u00e9rim\u00e9s : ' + scriptsPerimes.join(', ') + ' au lieu de build ' + BUILD_ID + '. <strong>Quitter Safari (Cmd+Q) et le relancer.</strong>';
                 document.body.prepend(bandeau);
             }, 300);
@@ -786,7 +786,7 @@ function rechercherDansAide() {
     // Suggestions de synonymes
     var synonymes = trouverSynonymes(recherche);
     if (synonymes.length > 0) {
-        html += '<div style="margin-top:8px; font-size:0.8rem; color:var(--texte-secondaire, #8aa);">';
+        html += '<div style="margin-top:8px; font-size:var(--taille-petit); color:var(--texte-secondaire, #8aa);">';
         html += 'Recherches similaires : ';
         html += synonymes.map(function(s) {
             var sEchappe = s.replace(/'/g, "\\'");

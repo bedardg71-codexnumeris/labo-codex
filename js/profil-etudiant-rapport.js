@@ -240,7 +240,7 @@ function genererSectionRapport(da) {
             <div class="profil-position-relative-mt15">
                 <textarea id="textarea-rapport-${da}"
                           placeholder="Le rapport apparaîtra ici, refait à chaque ouverture avec les données du jour. Pour des notes qui restent, utilise « Mes notes » plus bas."
-                          style="width: 100%; height: 300px; padding: 15px; font-family: 'Courier New', monospace; font-size: 0.9rem; border: 2px solid var(--bleu-pale); border-radius: 6px; resize: vertical; line-height: 1.6; background: var(--surface-conteneur, #142428); overflow-y: auto;"></textarea>
+                          style="width: 100%; height: 300px; padding: 15px; font-family: 'Courier New', monospace; font-size: var(--taille-controle); border: 2px solid var(--bleu-pale); border-radius: 6px; resize: vertical; line-height: 1.6; background: var(--surface-conteneur, #142428); overflow-y: auto;"></textarea>
             </div>
 
             <!-- #866 — « Mes notes » : le SEUL texte de cette section qui est enregistré.

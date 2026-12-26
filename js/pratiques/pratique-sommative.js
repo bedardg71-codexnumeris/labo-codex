@@ -205,6 +205,8 @@ class PratiqueSommative {
                 enPoints: estEnPoints(e),
                 note: noteDuCalcul(e),   // la note que calculerPerformance retient (parité)
                 sort: 'compte',
+                // 25 déc. 2026 — le bilan d'une page dit « non remise » à côté d'une production comptée pour 0.
+                nonRemise: !!window.evaluationNonRemise(e),
                 // #921 — le poids en NOMBRE, pour qui écrit la ligne de calcul (profil) : `ponderation` est le poids que
                 // le calcul a donné à la copie (la pondération de sa production, 1 par défaut), `poids` sa part en %
                 // des copies comptées.

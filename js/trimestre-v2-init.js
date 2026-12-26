@@ -654,7 +654,7 @@ function genererCarteEvenementV2(evt) {
     // jour-là. Date d'abord, horaire entre parenthèses.
     const horaireRepris = (evt.horaireReprise || '').replace('Horaire du ', '');
     const repriseInfo = evt.dateReprise ?
-        `<div style="font-size: 0.85rem; color: var(--gris-moyen); margin-top: 4px;">
+        `<div style="font-size: var(--taille-controle); color: var(--gris-moyen); margin-top: 4px;">
             → Reprise le <strong>${echapperHtml(evt.dateReprise)}</strong>${horaireRepris ? ` (horaire du <strong>${echapperHtml(horaireRepris.toLowerCase())}</strong>)` : ''}
         </div>` : '';
 
@@ -665,15 +665,15 @@ function genererCarteEvenementV2(evt) {
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 15px;">
             <div style="flex: 1; min-width: 0;">
                 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                    <strong style="font-size: 1rem;">${echapperHtml(evt.description || '')}</strong>
+                    <strong style="font-size: var(--taille-base);">${echapperHtml(evt.description || '')}</strong>
                     ${badgeCat}
                     <span style="color: var(--accent-primaire); font-weight: 500;">${echapperHtml(evt.dateEvenement || '')}</span>
                 </div>
                 ${repriseInfo}
             </div>
             <div style="display: flex; gap: 8px; flex-shrink: 0;">
-                <button data-action="modifierEvenementV2" data-param="${echapperHtml(evt.id || '')}" class="btn btn-secondaire btn-sm" style="padding: 6px 12px; font-size: 0.85rem;">Modifier</button>
-                <button data-action="supprimerEvenementV2" data-param="${echapperHtml(evt.id || '')}" class="btn btn-supprimer btn-sm" style="padding: 6px 12px; font-size: 0.85rem;">Suppr.</button>
+                <button data-action="modifierEvenementV2" data-param="${echapperHtml(evt.id || '')}" class="btn btn-secondaire btn-sm" style="padding: 6px 12px; font-size: var(--taille-controle);">Modifier</button>
+                <button data-action="supprimerEvenementV2" data-param="${echapperHtml(evt.id || '')}" class="btn btn-supprimer btn-sm" style="padding: 6px 12px; font-size: var(--taille-controle);">Suppr.</button>
             </div>
         </div>
     </div>`;

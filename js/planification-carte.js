@@ -5391,7 +5391,7 @@ function afficherMenuLien(x, y, sourceId, cibleId) {
     // Horizontal : popup de choix de verbe
     menuLien.innerHTML = '';
     var titre = document.createElement('div');
-    titre.style.cssText = 'padding: 4px 8px 2px; font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;';
+    titre.style.cssText = 'padding: 4px 8px 2px; font-size: var(--taille-micro); color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;';
     titre.textContent = 'Type de relation';
     menuLien.appendChild(titre);
 
@@ -5482,7 +5482,7 @@ function afficherMenuLienExistant(x, y, lienId) {
 
     // Titre du menu
     var titre = document.createElement('div');
-    titre.style.cssText = 'padding: 4px 8px 2px; font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;';
+    titre.style.cssText = 'padding: 4px 8px 2px; font-size: var(--taille-micro); color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;';
     titre.textContent = verbesPertinents.length > 1 ? 'Verbes suggérés' : 'Verbe suggéré';
     menuLien.appendChild(titre);
 
@@ -5514,7 +5514,7 @@ function afficherMenuLienExistant(x, y, lienId) {
         menuLien.appendChild(sepAutres);
 
         var titreAutres = document.createElement('div');
-        titreAutres.style.cssText = 'padding: 4px 8px 2px; font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;';
+        titreAutres.style.cssText = 'padding: 4px 8px 2px; font-size: var(--taille-micro); color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;';
         titreAutres.textContent = 'Autres verbes';
         menuLien.appendChild(titreAutres);
 

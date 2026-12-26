@@ -196,7 +196,7 @@ describe('#540-B/E — l\'infobulle des deux champs dit la même règle', () => 
         expect(passage).not.toContain('compte les semaines');
         // Les deux étiquettes la portent ; la rangée, qu'un doigt ne pouvait pas ouvrir, ne la porte plus.
         const html = lire('index.html');
-        expect(html.match(/<label data-tooltip="reglages-cours-ponderation-heures">/g)).toHaveLength(2);
+        expect(html.match(/<label for="[^"]+" data-tooltip="reglages-cours-ponderation-heures">/g)).toHaveLength(2);
         expect(html).toContain('<div class="grille-form-2col u-mb-15" id="v2-lignePonderation">');
     });
 });

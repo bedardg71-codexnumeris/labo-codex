@@ -131,7 +131,7 @@ body.vue-ortho .ortho-retour-aide {
 
 .ortho-retour-aide .ortho-lien {
     min-height: 44px;
-    font-size: 1rem;
+    font-size: var(--taille-base);
 }
 
 /* 2 déc. 2026 (retouche D1, vue par Grégoire sur l'iPad) : le sous-titre « Crée ton service d'orthopédagogie » débordait
@@ -195,7 +195,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 .ortho-titre {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: var(--taille-titre-ecran);
     color: var(--texte-principal);
 }
 
@@ -236,7 +236,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 }
 
 .ortho-aide {
-    font-size: 0.88rem;
+    font-size: var(--taille-controle);
 }
 
 .ortho-bloc {
@@ -255,12 +255,12 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 }
 
 .ortho-sous-titre {
-    font-size: 1.05rem;
+    font-size: var(--taille-titre-carte);
     color: var(--texte-principal);
 }
 
 .ortho-nom-dossier {
-    font-size: 1.3rem;
+    font-size: var(--taille-titre-ecran);
     color: var(--texte-principal);
 }
 
@@ -356,7 +356,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 .ortho-ligne-detail,
 .ortho-libelle-discret {
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 /* ---------- Les processus et leurs traces ---------- */
@@ -392,7 +392,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     border-radius: 999px;
     color: var(--texte-principal);
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: var(--taille-base);
 }
 
 .ortho-niveau-aucun,
@@ -427,7 +427,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 .ortho-chevron {
     flex: 0 0 auto;
     display: inline-block;
-    font-size: 0.75rem;
+    font-size: var(--taille-petit);
     color: var(--texte-secondaire);
     transition: transform 0.15s ease;
 }
@@ -482,7 +482,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 .ortho-titre-partie {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: var(--taille-base);
     font-weight: 600;
     color: var(--texte-secondaire);
 }
@@ -519,7 +519,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 .ortho-intervention-nom {
     margin: 0;
-    font-size: 1.02rem;
+    font-size: var(--taille-base);
     color: var(--texte-principal);
     overflow-wrap: anywhere;
 }
@@ -542,7 +542,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     align-items: center;
     gap: 6px 10px;
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 /* ↻ 2 déc. 2026 : WebKit ignore la hauteur d'un menu natif (mesuré : 23 px pour 44). Les menus de la vue prennent le
@@ -575,7 +575,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 .ortho-formulaire-interne .ortho-titre-partie {
     color: var(--texte-principal);
-    font-size: 1.02rem;
+    font-size: var(--taille-base);
 }
 
 #orthopedagogie-hote .ortho-formulaire-interne select.controle-form,
@@ -629,7 +629,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 .ortho-trace-date,
 .ortho-trace-seance {
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 /* « Observer » dans la vue du service (17 déc. 2026, lot 4 de la 1.280) : l'origine et les tampons d'une trace. */
@@ -638,13 +638,13 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     border: 1px solid var(--bordure-claire);
     border-radius: 999px;
     color: var(--texte-secondaire);
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
 }
 
 .ortho-trace-tampons {
     margin: 6px 0 0;
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
     overflow-wrap: anywhere;
 }
 
@@ -682,7 +682,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     margin: 6px 0 0;
     padding-left: 18px;
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .ortho-trace-annulee .ortho-niveau,
@@ -693,7 +693,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 }
 
 .ortho-etiquette-annulee {
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 
@@ -733,7 +733,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 
 .ortho-journal-titre {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--taille-base);
     color: var(--texte-principal);
 }
 
@@ -771,7 +771,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 .ortho-criteres legend {
     padding: 0 6px;
     color: var(--texte-secondaire);
-    font-size: 0.9rem;
+    font-size: var(--taille-controle);
 }
 
 .ortho-critere {
@@ -811,7 +811,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 0.85rem;
+    font-size: var(--taille-controle);
     color: var(--texte-secondaire);
 }
 
@@ -945,7 +945,7 @@ body.vue-simple:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-vue {
 }
 
 .ortho-rapport-total {
-    font-size: 1.05rem;
+    font-size: var(--taille-titre-carte);
 }
 
 .ortho-rapport-seuil {

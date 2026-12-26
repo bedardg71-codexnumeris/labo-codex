@@ -115,8 +115,8 @@ function rendreEditeur() {
         }
     }
     html.push('<div class="bilan-ajout-form">');
-    html.push('<input type="text" class="bilan-ajout-input" id="bilan-perso-input" placeholder="Ajouter une question personnalis\u00e9e\u2026">');
-    html.push('<select class="bilan-ajout-select" id="bilan-perso-type">');
+    html.push('<input type="text" class="bilan-ajout-input" id="bilan-perso-input" aria-label="Question personnalis\u00e9e \u00e0 ajouter" placeholder="Ajouter une question personnalis\u00e9e\u2026">');
+    html.push('<select class="bilan-ajout-select" id="bilan-perso-type" aria-label="Type de question">');
     html.push('<option value="likert4">Likert (1 énoncé)</option>');
     html.push('<option value="choix_unique">Choix unique</option>');
     html.push('<option value="choix_multiple">Choix multiple</option>');
@@ -253,7 +253,7 @@ function rendreBlocHTML(bloc, indexBloc) {
     // Header
     html.push('<div class="bilan-bloc-header">');
     html.push('<div class="bilan-bloc-gauche" data-action="BilanReflexif.toggleOuverture" data-param="' + bloc.id + '">');
-    html.push('<span style="font-size:12px;color:var(--texte-secondaire)">' + (estOuvert ? '\u25BC' : '\u25B6') + '</span>');
+    html.push('<span style="font-size:var(--taille-petit);color:var(--texte-secondaire)">' + (estOuvert ? '\u25BC' : '\u25B6') + '</span>');
     html.push('<span class="bilan-bloc-titre">' + echapperHtml(bloc.titre) + '</span>');
     html.push('<span class="bilan-bloc-badge">' + nbQuestions + ' question' + (nbQuestions > 1 ? 's' : '') + '</span>');
     html.push('</div>');

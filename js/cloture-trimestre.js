@@ -375,10 +375,19 @@ function clore(id, options) {
    LA FENÊTRE
    =============================== */
 
+/**
+ * Les espaces insécables du français, posées au RENDU : dans les guillemets et devant « ; : ? ! ». Les mots validés
+ * (`MOTS`) et les bancs qui les lisent gardent leurs espaces ordinaires (même partage que `typographier`,
+ * js/parcours-moteur.js). 25 déc. 2026, vu par Grégoire sur l'iPad : « Rouvrir » perdait son guillemet ouvrant en fin de ligne.
+ */
+function _typo(t) {
+    return String(t).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([;:?!])/g, '\u00a0$1');
+}
+
 function _el(tag, classe, texte, attrs) {
     var el = document.createElement(tag);
     if (classe) el.className = classe;
-    if (texte !== undefined && texte !== null) el.textContent = String(texte);
+    if (texte !== undefined && texte !== null) el.textContent = _typo(texte);
     Object.keys(attrs || {}).forEach(function(k) { el.setAttribute(k, attrs[k]); });
     return el;
 }
@@ -449,8 +458,8 @@ function _dessinerNotes(r, etat) {
     _montrer(r.notesSaisie, !confirmees);
     _montrer(r.etatNotes, confirmees);
     _montrer(r.btnRevoirNotes, confirmees);
-    r.etatNotes.textContent = confirmees ? MOTS.notes.confirmees(etat.compteNotes) : '';
-    r.messageNotes.textContent = etat.messageNotes || '';
+    r.etatNotes.textContent = _typo(confirmees ? MOTS.notes.confirmees(etat.compteNotes) : '');
+    r.messageNotes.textContent = _typo(etat.messageNotes || '');
     _montrer(r.messageNotes, !!etat.messageNotes);
     r.btnConfirmerNotes.disabled = etat.notes !== 'saisie' || etat.occupe;
     _montrer(r.attenteNotes, !confirmees);
@@ -600,7 +609,7 @@ function _lignePassage(p) {
 function _dessinerPassages(r, session) {
     var passages = session.rapport.passages;
     var comptes = session.rapport.comptes;
-    r.bilan.textContent = MOTS.bilan(comptes.eleves, comptes.groupes);
+    r.bilan.textContent = _typo(MOTS.bilan(comptes.eleves, comptes.groupes));
     while (r.passages.firstChild) r.passages.removeChild(r.passages.firstChild);
     if (passages.length === 0) {
         r.passages.appendChild(_el('p', 'cloture-aide', MOTS.aucunPassage));
@@ -627,9 +636,9 @@ function _dessiner(r, etat) {
     _montrer(r.relecture, etat.fichier === 'relecture');
     _montrer(r.etat1, decide);
     _montrer(r.btnRevenir, etat.fichier === 'refuse');
-    r.etat1.textContent = etat.fichier === 'enregistre' ? MOTS.fichierEnregistre(etat.nomFichier)
-        : (etat.fichier === 'refuse' ? MOTS.fichierRefuse : '');
-    r.message.textContent = etat.message || '';
+    r.etat1.textContent = _typo(etat.fichier === 'enregistre' ? MOTS.fichierEnregistre(etat.nomFichier)
+        : (etat.fichier === 'refuse' ? MOTS.fichierRefuse : ''));
+    r.message.textContent = _typo(etat.message || '');
     _montrer(r.message, !!etat.message);
     _montrer(r.sansFichier, etat.fichier === 'refuse');
     _montrer(r.attente, !decide);
