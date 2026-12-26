@@ -57,7 +57,8 @@ function stock() {
         a2024_presences: [{ date: '2024-08-26', da: DA, coursId: 'C101', statut: 'present', heures: 2 }],
         a2024_interventions: [{
             id: 'INT1', date: '2024-10-02', type: 'sous-groupe', niveauRai: 2, titre: 'Atelier de relecture', etudiants: [DA, DA4],
-            description: 'Sous-groupe avec Fictive Inconnue et Damien.', analyse: 'Analyse de groupe.', observations: 'Observations de groupe.',
+            description: 'Sous-groupe avec Fictive Inconnue et Damien.', analyse: { nbEtudiants: 2, niveauxRai: { 2: 2 } },
+            observations: 'Le groupe avance. Zacharie Perdu mène la discussion avec Maude.',
             notesIndividuelles: { [DA]: 'Alice relit mieux.', [DA4]: 'Note de Damien.' }
         }]
     });
@@ -177,17 +178,63 @@ describe('E · le fichier anonymisé des suivis', () => {
         expect(boreal.cours_vises.map((c) => c.resultats)).toEqual([[], []]);
     });
 
-    it('E3 · d\'une intervention : la note de l\'élève part ; les textes écrits pour le sous-groupe et la note d\'un·e autre ne partent pas', async () => {
+    // 26 déc. 2026 — point 19 du lot, refusé par Grégoire tel quel (« il faut trouver une solution à la perte de données ») :
+    // les textes écrits pour le sous-groupe PARTENT, noms connus remplacés, et passent d'office à la relecture.
+    it('E3 · d\'une intervention : la note de l\'élève part, celle d\'un·e autre non ; les textes du sous-groupe partent, noms connus remplacés', async () => {
         const { x, options } = await entree();
         const session = moteur().construireSuivis(x.entree, options);
         const alice = session.document.suivis.find((s) => s.ferme === 'complet');
         const intervention = alice.dossiers[0].interventions[0];
-        expect(Object.keys(intervention).sort()).toEqual(['date', 'niveauRai', 'notesIndividuelles', 'titre', 'type']);
+        expect(Object.keys(intervention).sort()).toEqual(['analyse', 'date', 'description', 'niveauRai', 'notesIndividuelles', 'observations', 'titre', 'type']);
         expect(intervention.notesIndividuelles).toEqual({ [alice.id]: alice.surnom + ' relit mieux.' });
-        const brut = JSON.stringify(session.document.suivis);
-        for (const interdit of ['Fictive Inconnue', 'Analyse de groupe', 'Observations de groupe', 'Note de'])
-            expect(brut, interdit).not.toContain(interdit);
-        expect(session.document.metadata.anonymisation.champs_ecartes.join(' ')).toContain('interventions.description');
+        expect(intervention.description).toBe('Sous-groupe avec Fictive Inconnue et [élève].');   // Damien : connu de Luciole
+        expect(intervention.observations).toBe('Le groupe avance. Zacharie Perdu mène la discussion avec Maude.');
+        expect(intervention.analyse).toEqual({ nbEtudiants: 2, niveauxRai: { 2: 2 } });
+        expect(JSON.stringify(session.document.suivis)).not.toContain('Note de');
+        expect(session.document.metadata.anonymisation.limites.join(' ')).toContain('sous-groupe');
+        expect(session.document.metadata.anonymisation.ne_part_pas.join(' ')).not.toContain('sous-groupe');
+    });
+
+    it('E3b · chaque texte de sous-groupe passe D\'OFFICE à la relecture, en entier ; un mot à majuscule en cours de phrase est proposé', async () => {
+        const { x, options } = await entree();
+        const session = moteur().construireSuivis(x.entree, options);
+        const entiers = session.rapport.passages.filter((p) => p.motif === 'texte-de-groupe');
+        expect(entiers.map((p) => p.mot).sort()).toEqual([
+            'Le groupe avance. Zacharie Perdu mène la discussion avec Maude.',
+            'Sous-groupe avec Fictive Inconnue et [élève].'
+        ]);
+        entiers.forEach((p) => { expect(p.entier).toBe(true); expect(p.choix).toBe('original'); });
+        const duTexte = (p) => session.rapport.passages.filter((q) => q._texte === p._texte && !q.entier).map((q) => q.mot);
+        const observations = entiers.find((p) => p.mot.startsWith('Le groupe'));
+        const description = entiers.find((p) => p.mot.startsWith('Sous-groupe'));
+        expect(duTexte(observations)).toEqual(['Perdu', 'Maude']);     // « Zacharie » ouvre la phrase : c'est la relecture entière qui le voit
+        expect(duTexte(description)).toEqual(['Fictive', 'Inconnue']);
+        // Le texte entier vient AVANT ses mots : qui le retire n'a plus à répondre pour eux.
+        expect(session.rapport.passages.indexOf(observations)).toBeLessThan(session.rapport.passages.findIndex((q) => q.mot === 'Perdu'));
+    });
+
+    it('E3c · la relecture : retirer un mot, ou retirer le texte en entier ; le sceau passe', async () => {
+        const { x, options } = await entree();
+        const M = moteur();
+        const session = M.construireSuivis(x.entree, options);
+        const P = session.rapport.passages;
+        const choix = {};
+        P.forEach((p) => { if (p.motif !== 'texte-de-groupe' && p.motif !== 'nom-possible') choix[p.id] = 'masque'; });
+        choix[P.find((p) => p.mot === 'Perdu').id] = 'masque';
+        choix[P.find((p) => p.entier && p.mot.startsWith('Sous-groupe')).id] = 'masque';
+        M.appliquerRelecture(session, choix);
+        const intervention = session.document.suivis.find((s) => s.ferme === 'complet').dossiers[0].interventions[0];
+        expect(intervention.observations).toBe('Le groupe avance. Zacharie [retiré] mène la discussion avec Maude.');
+        expect(intervention.description).toBe('[retiré]');
+        const scelle = await M.sceller(session);
+        expect(JSON.stringify(scelle)).not.toContain('Fictive');
+    });
+
+    it('E3d · TÉMOIN : sans la marque « groupe », un texte de sous-groupe partirait sans passer devant personne', async () => {
+        const { x, options } = await entree();
+        const M = moteur(sourceMutee('js/codex-data-anonyme.js', (s) => s.replace("original: texte, groupe: true });", 'original: texte });')));
+        const session = M.construireSuivis(x.entree, options);
+        expect(session.rapport.passages.filter((p) => p.motif === 'texte-de-groupe')).toEqual([]);
     });
 
     it('E4 · les modèles : ceux que ces suivis nomment, une fois, avec leur trimestre ; pas celui d\'une élève qui reste', async () => {
@@ -303,6 +350,34 @@ describe('G · « Fermer ces suivis »', () => {
         expect(Object.keys(b.store[NOM_CLE].eleves)).toEqual([DA3]);
         expect(b.store[NOM_CLE].suivisFermes[0]).toMatchObject({ nombre: 2, fichier: true });
         expect(b.store.pseudonymeCodexData).toBeUndefined();   // le pseudonyme n'est pas écrit d'ici
+    });
+
+    it('G1b · la relecture à l\'écran : un texte de sous-groupe se montre en entier ; gardé, ses mots sont demandés ; retiré, ils ne le sont plus', async () => {
+        const jouer = async (reponseAuTexte) => {
+            const b = await preparer(banc());
+            const d = dialogues(b, { offre: 'fichier', confirmation: 'fermer' });
+            const demandes = [];
+            const base = b.win.uiDialogues.demanderChoix;
+            b.win.uiDialogues.demanderChoix = async (o) => {
+                if (o.titre === b.mots.offreTitre) return base(o);
+                demandes.push({ message: o.message, choix: o.choix.map((c) => c.valeur) });
+                return /sous-groupe/.test(o.message) ? reponseAuTexte : 'original';
+            };
+            expect(await b.win.fermerSuivisLongitudinal()).toEqual({ ok: true, nombre: 2 });
+            return { demandes, texte: await d.telecharges[0].blob.text() };
+        };
+        const garde = await jouer('original');
+        const entiers = garde.demandes.filter((q) => /écrit pour tout un sous-groupe/.test(q.message));
+        expect(entiers).toHaveLength(2);
+        entiers.forEach((q) => expect(q.choix).toEqual(['original', 'masque']));
+        expect(entiers.some((q) => q.message.includes('Zacharie Perdu mène la discussion avec Maude.'))).toBe(true);
+        expect(garde.demandes.some((q) => q.message.includes('[Perdu]'))).toBe(true);
+        expect(garde.texte).toContain('Zacharie Perdu');
+
+        const retire = await jouer('masque');
+        expect(retire.demandes.some((q) => q.message.includes('[Perdu]'))).toBe(false);
+        expect(retire.texte).not.toContain('Zacharie');
+        expect(retire.texte).not.toContain('Fictive');
     });
 
     it('G2 · sans fichier : refus exprès, confirmation, fermeture ; la trace le dit', async () => {

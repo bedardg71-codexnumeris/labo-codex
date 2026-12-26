@@ -30,6 +30,10 @@ var MOTS = {
     relireLaisser: 'Le laisser : ce n\'est pas un nom',                                                  // A12
     relireRemplacer: function(p) { return 'Le remplacer par « ' + p.propose + ' »'; },                   // A12
     relireRetirer: 'Le retirer',                                                                         // A12
+    // 26 déc. 2026 : un texte écrit pour tout un sous-groupe, relu en entier (fichier des suivis). Mots À VALIDER (G1 à G3).
+    relireGroupeQuestion: function(p) { return '« ' + p.mot + ' » Ce texte a été écrit pour tout un sous-groupe. Relis-le : nomme-t-il encore quelqu\'un ?'; },   // G1
+    relireGroupeGarder: 'Le garder dans le fichier',                                                     // G2
+    relireGroupeRetirer: 'Retirer ce texte du fichier',                                                  // G3
     fuite: 'Le fichier porte encore un nom ou un DA : il n\'a pas été enregistré, et le dossier n\'est pas détruit.',   // A13
     echec: 'Le fichier n\'a pas pu être fait. Le dossier n\'est pas détruit.',                           // A14
     nomFichier: function(id, jour) { return 'dossier-aide-anonyme-' + id + '-' + jour + '.json'; }
@@ -49,17 +53,30 @@ async function _pseudonyme() {
     return saisi === null ? null : String(saisi).trim();
 }
 
+function _questionDuPassage(p, rang, total) {
+    if (p.entier) {
+        return {
+            titre: MOTS.relireTitre(rang, total), message: MOTS.relireGroupeQuestion(p), texteConfirmer: MOTS.continuer,
+            choix: [{ valeur: 'original', libelle: MOTS.relireGroupeGarder }, { valeur: 'masque', libelle: MOTS.relireGroupeRetirer }]
+        };
+    }
+    var options = [{ valeur: 'original', libelle: MOTS.relireLaisser }];
+    if (p.propose) options.push({ valeur: 'remplace', libelle: MOTS.relireRemplacer(p) });
+    options.push({ valeur: 'masque', libelle: MOTS.relireRetirer });
+    return { titre: MOTS.relireTitre(rang, total), message: MOTS.relireQuestion(p), choix: options, texteConfirmer: MOTS.continuer };
+}
+
 /** La relecture : un passage douteux à la fois. Rend les choix, ou null si la personne arrête. */
 async function _relire(passages) {
     var choix = {};
+    var retires = {};   // les textes retirés en entier : leurs mots ne sont plus demandés
     for (var i = 0; i < passages.length; i++) {
         var p = passages[i];
-        var options = [{ valeur: 'original', libelle: MOTS.relireLaisser }];
-        if (p.propose) options.push({ valeur: 'remplace', libelle: MOTS.relireRemplacer(p) });
-        options.push({ valeur: 'masque', libelle: MOTS.relireRetirer });
-        var c = await _dialogues().demanderChoix({ titre: MOTS.relireTitre(i + 1, passages.length), message: MOTS.relireQuestion(p), choix: options, texteConfirmer: MOTS.continuer });
+        if (!p.entier && retires[p._texte]) continue;
+        var c = await _dialogues().demanderChoix(_questionDuPassage(p, i + 1, passages.length));
         if (c === null) return null;
         choix[p.id] = c;
+        if (p.entier && c === 'masque') retires[p._texte] = true;
     }
     return choix;
 }

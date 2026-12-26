@@ -73,3 +73,35 @@ Mesuré avant : le bouton de la page était gelé par la garde du mode archive. 
 (dossier parti, trace sans nom posée), vu rouge sans le correctif :
 `tests/integration/detruire-dossier-trimestre-clos-2026-12-25.spec.js`. Chromium seulement ; WebKit, Safari et iPad
 non vus. Source ou stock : aucune donnée déjà écrite n'est touchée, le correctif ouvre un geste.
+
+## Validation du 26 déc. 2026, 7 h 26 (Grégoire : « Tout est validé sauf un »)
+
+VALIDÉS : F1 à F16, S1, S2, S4 à S8. REFUSÉ tel quel : S3 (« il faut trouver une solution à la perte de données »).
+
+### S3 refaite (accord de Grégoire à 7 h 27 sur la voie proposée)
+
+Les textes d'une intervention écrits pour tout le sous-groupe (`description`, `observations`) PARTENT dans le fichier,
+et `analyse` aussi (des comptes, aucun nom). Deux protections :
+
+1. les noms que Luciole connaît encore y deviennent « [élève] », comme ailleurs ;
+2. chaque texte passe d'office à la relecture, EN ENTIER (gardé par défaut, retirable d'un geste), puis chaque mot à
+   majuscule en cours de phrase est proposé comme un nom possible (gardé par défaut, retirable).
+
+Limite dite, inscrite dans les « limites » du fichier : le nom d'une personne que Luciole ne connaît plus n'est pas
+repéré par la machine quand il ouvre une phrase ; c'est la relecture du texte entier qui l'attrape.
+
+Décisions techniques prises seul : le texte entier vient avant ses mots, et qui le retire n'a plus à répondre pour eux ;
+un mot tout en majuscules (un sigle) n'est pas proposé ; `analyse` part sans relecture.
+
+Bancs : E3, E3b, E3c, E3d (témoin par mutation), G1b (la relecture à l'écran, par les fenêtres scriptées). Vitest complet
+vert sauf l'essai connu de fin de semaine, repris de main (d47052a2a). La fenêtre de relecture d'un texte entier n'a
+été vue dans AUCUN navigateur.
+
+### Mots neufs à valider
+
+| N° | Où | Texte |
+|---|---|---|
+| G1 | Relecture d'un texte de sous-groupe | « (le texte) » Ce texte a été écrit pour tout un sous-groupe. Relis-le : nomme-t-il encore quelqu'un ? |
+| G2 | Choix | Le garder dans le fichier |
+| G3 | Choix | Retirer ce texte du fichier |
+| G4 | Dans le fichier, « limites » | Les textes d'une intervention écrits pour tout un sous-groupe ont été relus en entier par une personne : le nom d'un·e élève que Luciole ne connaissait plus peut y rester. |

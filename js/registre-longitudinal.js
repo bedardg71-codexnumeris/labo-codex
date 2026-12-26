@@ -188,7 +188,7 @@
         etatComplet: 'Suivi complet : toutes les notes attendues sont là.',
         etatDelai: (manquants, echeance) => 'Délai passé depuis le ' + echeance + ' : sans résultat pour ' + manquants + '.',
         etatAFermer: 'Ce suivi pourra être fermé et anonymisé.',
-        // La fermeture (lot B, 25 déc. 2026). Mots À VALIDER par Grégoire (F1 à F16 du rapport du lot).
+        // La fermeture (lot B, 25 déc. 2026). Mots VALIDÉS par Grégoire le 26 déc. 2026, 7 h 26 (F1 à F16 du rapport du lot).
         // Les nombres arrivent DÉJÀ accordés (accorder()) : « 1 suivi est », « 3 suivis sont », « 3 suivis ».
         fermetureTitre: 'Suivis à fermer',
         fermetureAide: (suivisSont) => suivisSont + ' à fermer. Fermer un suivi efface de Luciole le dossier gardé sous le nom de l\'étudiant·e. Avant, tu peux en garder un fichier anonymisé.',

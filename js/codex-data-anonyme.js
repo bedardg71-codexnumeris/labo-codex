@@ -112,6 +112,7 @@ var QUALITES = [
      OBJET     une fiche ; `champs` : ses champs permis
 */
 var V = { type: 'valeur' };
+var TEXTE_DE_GROUPE = { type: 'texte-de-groupe' };   // un texte écrit pour tout un sous-groupe : relu D'OFFICE (26 déc. 2026)
 var DA = { type: 'da' };
 var DAS = { type: 'das' };
 var GROUPE = { type: 'groupe' };
@@ -564,6 +565,55 @@ function _nettoyerChaine(texte, ctx, lieu, parent, cleParent) {
     return _rendreTexte(morceaux);
 }
 
+/*
+ * UN TEXTE ÉCRIT POUR TOUT UN SOUS-GROUPE (26 déc. 2026, décision de Grégoire sur le point 19 du lot B des suivis :
+ * « il faut trouver une solution à la perte de données »). Il part dans le fichier, sous deux protections :
+ *   1. les noms connus y sont remplacés comme partout ;
+ *   2. il passe D'OFFICE à la relecture, EN ENTIER (gardé par défaut, retirable), et chaque mot à majuscule en cours de
+ *      phrase y est proposé comme un nom possible (gardé par défaut, retirable).
+ * LIMITE DITE : le nom d'une personne que les listes ne connaissent plus n'est pas repéré par la machine s'il ouvre
+ * une phrase ; c'est la relecture du texte entier qui l'attrape.
+ */
+var MOT_A_MAJUSCULE = /\p{Lu}\p{Ll}[\p{L}'’-]*/gu;
+var FIN_DE_PHRASE = /(?:^|[.!?…:;»«"“”(\n\r])[\s\u00A0–—-]*$/u;
+
+/** Coupe un bout de texte gardé tel quel autour de ses mots à majuscule en cours de phrase. `avant` : ce qui précède. */
+function _proposerLesMajuscules(bout, avant) {
+    var sortie = [];
+    var curseur = 0;
+    var m;
+    MOT_A_MAJUSCULE.lastIndex = 0;
+    while ((m = MOT_A_MAJUSCULE.exec(bout)) !== null) {
+        var precede = avant + bout.substring(0, m.index);
+        if (m[0].length < 3 || FIN_DE_PHRASE.test(precede) || /\p{L}$/u.test(precede)) continue;
+        if (m.index > curseur) sortie.push(bout.substring(curseur, m.index));
+        sortie.push({ type: 'inconnu', casse: 'maj', remplace: null, original: m[0] });
+        curseur = m.index + m[0].length;
+    }
+    if (curseur < bout.length) sortie.push(bout.substring(curseur));
+    return sortie;
+}
+
+function _nettoyerTexteDeGroupe(texte, ctx, lieu, parent, cleParent) {
+    if (typeof texte !== 'string') return ECARTE;
+    if (texte.trim() === '') return texte;
+    var morceaux = [];
+    var avant = '';
+    (_examinerTexte(texte, ctx, lieu.da) || [texte]).forEach(function(m) {
+        if (typeof m !== 'string') {
+            if (m.type === 'da') ctx.rapport.comptes.dasRemplaces++;
+            else if (m.type === 'masque') ctx.rapport.comptes.masques[m.masque]++;
+            morceaux.push(m);
+            avant += m.original;
+            return;
+        }
+        _proposerLesMajuscules(m, avant).forEach(function(x) { morceaux.push(x); });
+        avant += m;
+    });
+    ctx.textes.push({ parent: parent, cle: cleParent, morceaux: morceaux, chemin: lieu.chemin, dossier: lieu.dossier, original: texte, groupe: true });
+    return _rendreTexte(morceaux);
+}
+
 /** Une clé d'objet : seul le DA y est cherché (une clé n'est pas un texte libre). */
 function _nettoyerCle(cleObjet, ctx) {
     var s = ctx.secret;
@@ -639,6 +689,9 @@ function _estUnObjet(valeur) {
 var TRAITEMENTS = {
     valeur: function(schema, valeur, ctx, lieu, parent, cleParent) {
         return _nettoyerValeur(valeur, ctx, lieu, parent, cleParent);
+    },
+    'texte-de-groupe': function(schema, valeur, ctx, lieu, parent, cleParent) {
+        return _nettoyerTexteDeGroupe(valeur, ctx, lieu, parent, cleParent);
     },
     da: function(schema, valeur, ctx) {
         var brut = (valeur === null || valeur === undefined) ? '' : valeur;
@@ -1304,7 +1357,8 @@ function _bibliotheques(lectures, ctx, reglages) {
 var MOTIFS = {
     minuscule: 'minuscule',       // un nom connu écrit en minuscules : laissé, peut-être un mot courant
     motCourant: 'mot-courant',    // un nom connu remplacé, qui est aussi écrit en minuscules ailleurs : peut-être pas une personne
-    inconnu: 'nom-possible'       // un mot à majuscule après une salutation, que les listes ne connaissent pas
+    inconnu: 'nom-possible',      // un mot à majuscule après une salutation, que les listes ne connaissent pas
+    texteDeGroupe: 'texte-de-groupe'   // un texte écrit pour tout un sous-groupe, montré EN ENTIER (fichier des suivis)
 };
 
 /**
@@ -1320,6 +1374,14 @@ function _dresserPassages(session) {
     var estCourant = function(m) { return (m.termes || [m.terme]).some(function(terme) { return enMinuscules[terme]; }); };
     var passages = [];
     textes.forEach(function(t, iTexte) {
+        if (t.groupe) {
+            // Le texte entier d'abord : tel qu'il partirait. `mot` porte le texte ; « masque » le retire en entier.
+            t.passage = 'p' + (passages.length + 1);
+            passages.push({
+                id: t.passage, motif: MOTIFS.texteDeGroupe, mot: _rendreTexte(t.morceaux), chemin: t.chemin, dossier: t.dossier,
+                avant: '', apres: '', propose: null, choix: 'original', entier: true, _texte: iTexte
+            });
+        }
         t.morceaux.forEach(function(m, iMorceau) {
             if (typeof m === 'string' || (m.type !== 'nom' && m.type !== 'inconnu')) return;
             var motif = m.type === 'inconnu' ? MOTIFS.inconnu
@@ -1358,6 +1420,7 @@ function appliquerRelecture(session, choix) {
     });
     session._secret.textes.forEach(function(t) {
         var touche = false;
+        if (t.passage) { t.retire = parId[t.passage].choix === 'masque'; touche = true; }
         t.morceaux.forEach(function(m) {
             if (typeof m !== 'string' && m.passage) { m.choix = parId[m.passage].choix; touche = true; }
         });
@@ -1369,7 +1432,7 @@ function appliquerRelecture(session, choix) {
 function _ecrireTexte(t) {
     if (!t.parent) return;
     // Dans une liste que le tri par élève n'a pas touchée (une liste de textes), l'indice tient ; ailleurs la clé est un champ.
-    t.parent[t.cle] = _rendreTexte(t.morceaux);
+    t.parent[t.cle] = t.retire ? MASQUES.retire : _rendreTexte(t.morceaux);
 }
 
 /* ===============================
@@ -1622,15 +1685,18 @@ function construireDossier(entree, options) {
    rien ne relie les deux.
    Par suivi : la copie de son dossier d'origine (évaluations, présences, interventions, captures, indices, portfolio),
    puis, pour chaque cours visé, les notes obtenues, ou rien.
-   Ne partent pas : nom, prénom, DA, programme, groupe d'origine, date d'inscription au suivi, et, des interventions, les
-   textes écrits pour tout un sous-groupe (description, analyse, observations) : ils nomment d'autres élèves que le
-   moteur ne connaît plus une fois leur trimestre détruit. La note individuelle de l'élève, elle, part.
+   Ne partent pas : nom, prénom, DA, programme, groupe d'origine, date d'inscription au suivi.
+   Des interventions, les textes écrits pour tout un sous-groupe (description, observations) PARTENT depuis le 26 déc.
+   2026 (décision de Grégoire), relus d'office : voir `_nettoyerTexteDeGroupe`. Ils peuvent nommer d'autres élèves que
+   le moteur ne connaît plus une fois leur trimestre détruit : c'est la relecture qui les attrape.
 */
 var FORMAT_SUIVIS = 'suivis-longitudinaux-anonymes';
 
 var FICHE_INTERVENTION_DU_SUIVI = OBJET({
     date: V, type: V, niveauRai: V, titre: V, statut: V, objectifVise: V, criteresCibles: V, objectifsCibles: V,
-    notesIndividuelles: PAR_DA(V)
+    notesIndividuelles: PAR_DA(V),
+    // 26 déc. 2026 : les textes du sous-groupe partent, relus d'office ; `analyse` ne porte que des comptes.
+    description: TEXTE_DE_GROUPE, observations: TEXTE_DE_GROUPE, analyse: V
 });
 var CAPTURE_HEBDO_DU_SUIVI = OBJET({
     da: DA, dateSeance: V, numSemaine: V, A: V, A_cumulatif: V, A_ponctuel: V, C: V, P: V, E: V, pattern: V, rai: V
@@ -1763,11 +1829,12 @@ function construireSuivis(entree, options) {
                 limites: [
                     'Chaque suivi raconte le parcours d\'UNE personne sur plusieurs trimestres : quelqu\'un qui la connaît peut la reconnaître à ce parcours, même sans son nom, surtout si le fichier compte peu de suivis.',
                     'Les textes libres ont été relus par une personne : un nom que les listes ne connaissaient pas peut y rester.',
+                    'Les textes d\'une intervention écrits pour tout un sous-groupe ont été relus en entier par une personne : le nom d\'un·e élève que Luciole ne connaissait plus peut y rester.',
                     'Les dates, les trimestres et les codes de cours sont ceux d\'origine.'
                 ],
                 ne_part_pas: [
                     'nom, prénom et DA', 'programme d\'études', 'groupe d\'origine', 'date d\'inscription au suivi',
-                    'textes d\'une intervention écrits pour tout un sous-groupe', 'copies et fichiers remis',
+                    'copies et fichiers remis',
                     'nom, courriel et établissement de l\'enseignant·e'
                 ],
                 cles_ecartees: [], champs_ecartes: Object.keys(champs).sort()
