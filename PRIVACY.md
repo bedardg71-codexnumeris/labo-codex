@@ -526,13 +526,14 @@ esprit et à titre volontaire**, les droits que la Loi 25 reconnaît sur les
 renseignements personnels. Vous pouvez ainsi exercer les droits suivants (les
 articles cités servent de repère) :
 
-| Droit | Article Loi 25 | Comment l'exercer |
+| Droit | Article de P-39.1 | Comment l'exercer |
 |---|---|---|
 | **Droit d'accès** — savoir si nous détenons des renseignements personnels sur vous, en obtenir une copie | art. 27 | Écrire à [labo@codexnumeris.org](mailto:labo@codexnumeris.org). Délai de réponse : 30 jours. |
 | **Droit de rectification** — corriger des renseignements inexacts ou incomplets | art. 28 | Idem. |
-| **Droit à l'effacement** — demander la suppression de vos renseignements (sous conditions Loi 25) | art. 28.1 (en vigueur depuis sept. 2023) | Idem. |
+| **Droit de faire supprimer** un renseignement dont la collecte, la communication ou la conservation n'est pas autorisée par la loi | art. 28 | Idem. |
+| **Droit de faire cesser la diffusion ou de désindexer** un renseignement diffusé en contravention à la loi | art. 28.1 (en vigueur depuis sept. 2023) | Idem. |
 | **Droit à la portabilité** — recevoir vos renseignements dans un format technologique structuré et couramment utilisé | art. 27 (depuis sept. 2024) | Idem. Labo Codex peut produire un export JSON UTF-8 conforme. |
-| **Droit de retrait du consentement** | art. 14 | À partir du 1er septembre 2026, écrire à [labo@codexnumeris.org](mailto:labo@codexnumeris.org) pour faire supprimer votre adresse de l'espace Zero Trust (§3.3). Vous pourrez continuer d'utiliser l'application : vous vous identifierez de nouveau, ce qui recréera une entrée. |
+| **Droit de retrait du consentement** | art. 8, 4° | À partir du 1er septembre 2026, écrire à [labo@codexnumeris.org](mailto:labo@codexnumeris.org) pour faire supprimer votre adresse de l'espace Zero Trust (§3.3). Vous pourrez continuer d'utiliser l'application : vous vous identifierez de nouveau, ce qui recréera une entrée. |
 | **Droit de plainte** auprès de la Commission d'accès à l'information (CAI) | art. 81 | [cai.gouv.qc.ca](https://www.cai.gouv.qc.ca) |
 
 ### 9.1 Étudiants — comment exercer vos droits
@@ -584,8 +585,8 @@ Elle **ne couvre pas** :
 
 ### 10.1 Registre des incidents
 
-Le registre des incidents de confidentialité, conforme à l'art. 63.5 de
-la Loi 25, est maintenu dans [`INCIDENTS.md`](INCIDENTS.md). Tout incident
+Le registre des incidents de confidentialité, conforme à l'art. 3.8 de
+P-39.1, est maintenu dans [`INCIDENTS.md`](INCIDENTS.md). Tout incident
 de perte, vol, divulgation ou usage non autorisé d'un renseignement
 personnel y est consigné.
 
@@ -605,12 +606,13 @@ personnels » au sens de la Loi sur l'accès ?).
 
 ### 10.4 Hébergement à l'étranger
 
-Labo Codex utilise actuellement deux services hébergés à l'étranger :
+Labo Codex utilise actuellement trois services hébergés à l'étranger :
 
 | Service | Localisation | Données concernées | Mesures de protection |
 |---|---|---|---|
 | Netlify (frontal statique) | États-Unis / Canada (CDN distribué) | Code de l'application uniquement — **aucune donnée étudiante** | HTTPS / TLS 1.3 |
 | Cloudflare (DNS / proxy / CDN / Access) | États-Unis | Requêtes HTTP du site — **aucune donnée étudiante**. **À partir du 1er septembre 2026** : adresse courriel de chaque personne qui s'identifie, conservée **sans limite de durée**, plus IP et horaires conservés 24 h (§3.3, §8.2). Historiquement : mêmes métadonnées pour les collègues invités (janvier – mai 2026) ; aucune du 2 juin au 31 août 2026 | TLS 1.3 ; OTP par courriel |
+| Plausible Analytics (compteur de pages) | Union européenne | Nom de la page ou du geste, relayé par le site — **aucune donnée étudiante**, aucun contenu. Plausible dit ne pas conserver l'adresse IP. | HTTPS ; sans témoin (cookie) ; se coupe dans Préférences |
 
 Aucun fichier d'élève ne transite par ces services dans l'usage normal.
 Le transfert transfrontalier de renseignements personnels se limite aux
@@ -674,6 +676,7 @@ PRP, collègue, étudiant, parent) de juger sur pièces.
 | Date | Version | Modification |
 |---|---|---|
 | 2026-05-22 | 1.0 DRAFT | Rédaction initiale, soumis à validation de Grégoire et du responsable PRP du Cégep |
+| 2026-12-26 | 1.3.1 | **Numéros d'articles corrigés au §9 et au §10.1** (vérifiés dans le texte officiel de P-39.1, à jour au 15 oct. 2026) : la suppression relève de l'art. 28 et non de l'art. 28.1 (cessation de diffusion, désindexation) ; le retrait du consentement, de l'art. 8, 4° et non de l'art. 14 ; le registre des incidents, de l'art. 3.8 et non de « l'art. 63.5 de la Loi 25 ». Aucun changement de fond. |
 | 2026-09-14 | 1.3 | **Correction d'une citation inexacte de P-39.1.** Le §1.1 attribuait à l'article premier, deuxième alinéa, une exclusion des renseignements collectés « à des fins exclusivement personnelles, domestiques ou artistiques » — formulation du RGPD européen, absente de la loi québécoise. Reformulé sur le texte réel : l'article 1 délimite l'objet de la loi aux renseignements traités à l'occasion de l'exploitation d'une entreprise (art. 1525 C.c.Q.). Conclusion inchangée (loi vraisemblablement inapplicable), fondement corrigé. Reste à confirmer par un juriste. Repéré en rédigeant CONFIDENTIALITE.md. |
 | 2026-08-27 | 1.2 | **Réactivation de Cloudflare Access au 1er septembre 2026, avec une porte ouverte (`Everyone`).** (a) §3.3 réécrite : distinction entre les *journaux* d'authentification (purgés à 24 h) et la *liste des identités* (`My Team → Users`, conservée sans limite et **exportée périodiquement**) ; finalité déclarée — savoir qui utilise l'application pour pouvoir joindre les utilisateurs, non pour filtrer l'entrée ; procédure de retrait. (b) §6 retitrée et §6.1 / §6.4 réécrites (durcissement éventuel, plutôt que réactivation éventuelle). (c) §8.2 : durée de session portée à un mois, ajout de la ligne de conservation des adresses. (d) §1.1, §2, §7.2, §9, §9.3, §12.4 alignés. (e) §6.2 : correction d'une affirmation de saturation du quota qui était fausse. Cf. ADR-008 révision du 27 août 2026 et DEPLOY.md v1.6. |
 | 2026-06-13 | 1.1 | Alignement sur DEPLOY.md §1.4 et ADR-008 (rév. 2 juin 2026) : régime réel précisé (Loi 25 secteur privé vraisemblablement inapplicable, §1.1) ; conditions de révision de la posture ajoutées (§1.2) ; Cloudflare Access désactivé et accès public par défaut reflétés (§2, §3.3, §4, §6, §7.2, §8.2, §10.4) ; vocabulaire « base de consentement Loi 25 » retiré ; références à la fenêtre 3-30 juin et au refermage du 1er juillet supprimées. |
