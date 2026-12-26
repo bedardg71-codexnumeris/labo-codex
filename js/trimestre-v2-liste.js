@@ -150,9 +150,9 @@ async function confirmerClotureDefinitive(id) {
     const mots = window.ClotureTrimestre.MOTS.definitif;
     const f = issue.fichiers || { echecs: 0, nonVerifie: false };
     if (f.echecs > 0 || f.nonVerifie) {
-        notifications.warning(mots.fait(trimestre.nom), mots.fichiersRestes);
+        notifications.warning(mots.fait(trimestre.nom, issue.suivis), mots.fichiersRestes);
     } else {
-        notifications.succes(mots.fait(trimestre.nom), mots.faitSuite);
+        notifications.succes(mots.fait(trimestre.nom, issue.suivis), mots.faitSuite);   // lot C des suivis : « aucun nom » serait faux s'il reste des suivis
     }
     rafraichirBibliothequeTrimestres();
     if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
