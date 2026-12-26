@@ -2,7 +2,7 @@
 
 Écrit le 25 déc. 2026 (Toronto) par le fil « Assembler les versions 1.297 et 1.298 » (Opus). Réunion, release et Vitest faits dans le nuage. Un seul numéro sort, 1.298.0 : il n'y a pas de 1.297.0.
 
-⚠ À NE LANCER qu'une fois la 1.296.0 en ligne, `main` jointe à la branche et la release refaite. Le fil d'assemblage donne alors les deux sha (sommet, `origin/main`).
+La 1.296.0 est en ligne depuis le 25 déc., 19 h 08 (`main` = `1a86dd6e`) ; `main` est jointe et la release refaite (build 1225-1909). Les deux sha (sommet, `origin/main`) se donnent au lancement.
 
 ```
 Mandat : verdict WebKit de la 1.298.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. Mémoire du Mac : 16 Go ; la garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
@@ -15,7 +15,7 @@ Contenu, sur `assemblage/1.298.0-2026-12-25` (sommet : le sha donné au lancemen
 
 3. Avant le verdict, d'un trait : `bilan-une-page-333`, `clore-un-trimestre-devenu-actif`, `modelisation-jumelle-d-annoter`, `barre-outils-compacte`, `palette-retroaction-compacte`, `planif-palette-compacte`, `chaine-carte-1172`, `en-tete-epure-2026-11-07`, `seuils-une-source`, `ce-que-l-eleve-lit-703-705`, `cases-de-niveau-largeur-1294`, `notes-demo-inchangees-1.286-lot-b`, `parcours-5-monter-ton-cours-2026-11-09`, `parcours-2-ma-classe-2026-11-09`, `codex-de-depart`, `cloture-trimestre-1293`, `reserve-hors-ligne-lot-a`, `reserve-hors-ligne-lot-b`. Un rouge : rejoue-le une fois ; encore rouge, arrêt et rapport, sauf s'il est à la base des rouges connus.
 
-4. Verdict complet sous WebKit (`pas.sh` ; un demi-morceau coupé par le chien de garde se rejoue par la commande directe `node verdict-pas-a-pas.mjs <racine> jouer <morceau> 20 <a|b>`), sous `caffeinate -i`, une seule suite à la fois, AU PREMIER PLAN, puis `juger`. Vérifie que `clore-un-trimestre-devenu-actif` (banc neuf) est bien dans les morceaux. Aucun commit sur la branche avant le jeton. Mémoire libre sous la garde : attends dix minutes, remesure ; si elle ne remonte pas, pousse le rapport depuis un arbre à part et arrête-toi en le disant. Délégation : règle 18.
+4. Verdict complet sous WebKit (`pas.sh` ; un demi-morceau coupé par le chien de garde se rejoue par la commande directe `node verdict-pas-a-pas.mjs <racine> jouer <morceau> 20 <a|b>`), sous `caffeinate -i`, une seule suite à la fois, AU PREMIER PLAN, puis `juger`. Vérifie que `clore-un-trimestre-devenu-actif` (banc neuf) est bien dans les morceaux. Aucun commit sur la branche avant le jeton. Mémoire libre sous la garde : attends dix minutes, remesure ; si elle ne remonte pas, pousse le rapport depuis un arbre à part et arrête-toi en le disant. Délégation : règle 18. Au verdict de la 1.296.0, deux demi-morceaux (13a et 17a) ont été coupés à 8 min par leur seule composition ; ce n'est pas un défaut, passe par la commande directe. Si la date change pendant le verdict (nuit, fin de semaine), note l'heure de chaque rouge.
    POINTS D'ATTENTION :
    (a) Aucune note, aucun niveau, aucun dépistage ne doit bouger. Un rouge là-dessus est un arrêt, jamais un cas 2.
    (b) styles.css change partout : tailles de texte, hauteur des boutons, des champs et des menus. Un rouge de géométrie (débordement, chevauchement, élément hors de la fenêtre) est un défaut du lot tant que `main` ne dit pas le contraire, en comparant la LIGNE de l'échec.
