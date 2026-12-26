@@ -5,11 +5,13 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
-// #1322 (14 déc. 2026, décision de Grégoire du 10 déc., 8 h 56) — `RapprochementCriteres.verifier()`
-// (js/rapprochement-criteres-mesure.js) : ce que le dépistage changerait si deux noms de critère ne se répondaient
-// plus par leur début. Lecture seule. Le banc ouvre la démo et, EN MÉMOIRE de ce navigateur jetable, renomme deux
-// critères de sa grille de dépistage : « Structure » → « Structure du texte », « Français écrit » → « Français ».
-// Les copies de la démo portent les anciens noms : chacun ne répond plus que par le début.
+// #1322 (14 déc. 2026 ; ↻ 1.300, décision de Grégoire du 24 déc., 8 h 48) — `RapprochementCriteres.verifier()`
+// (js/rapprochement-criteres-mesure.js) : ce que le dépistage ne lit plus depuis que deux noms de critère ne se
+// répondent plus par leur début. Lecture seule. Le banc ouvre la démo et, EN MÉMOIRE de ce navigateur jetable, renomme
+// deux critères de sa grille de dépistage : « Structure » → « Structure du texte », « Français écrit » → « Français ».
+// Les copies de la démo portent les anciens noms : chacun ne répondait plus que par le début, et ne répond donc plus.
+// ⮕ Le premier essai est la LISTE DE LA DÉMO demandée par la consigne de la 1.300 : sur le pack de démo tel qu'il
+// est livré, la règle de l'égalité ne change aucun défi, aucun IPB, aucune cible d'intervention.
 
 async function ouvrirLaDemo(page) {
     await page.goto(indexHtml);
@@ -22,7 +24,7 @@ async function ouvrirLaDemo(page) {
         && (window.db.getSync(window.cle('evaluationsSauvegardees'), []) || []).length > 0, null, { timeout: 60000 });
 }
 
-test('sans renommage : rien n\'est rapproché par le début, aucun élève ne change', async ({ page }) => {
+test('la démo telle qu\'elle est livrée : rien n\'y était rapproché par le début, aucun élève ne change', async ({ page }) => {
     test.setTimeout(120000);
     await ouvrirLaDemo(page);
     const r = await page.evaluate(() => window.RapprochementCriteres.verifier());
@@ -32,7 +34,7 @@ test('sans renommage : rien n\'est rapproché par le début, aucun élève ne ch
     expect(r.eleves).toEqual([]);
 });
 
-test('deux critères renommés : la liste les nomme, les élèves touchés sont rendus par DA, rien n\'est écrit et la règle revient', async ({ page }) => {
+test('deux critères renommés : la liste les nomme, les élèves touchés sont rendus par DA, rien n\'est écrit et l\'égalité reste la règle', async ({ page }) => {
     test.setTimeout(120000);
     await ouvrirLaDemo(page);
     const r = await page.evaluate(() => {
@@ -49,7 +51,7 @@ test('deux critères renommés : la liste les nomme, les élèves touchés sont 
         const evalsApres = JSON.stringify(window.db.getSync(window.cle('evaluationsSauvegardees'), []));
         const reference = window.trouverCritereDepistage('Structure', window.obtenirGrilleReferenceDepistage());
         const noms = (window.db.getSync(window.cle('groupeEtudiants'), []) || []).map((s) => (s.prenom || '') + ' ' + (s.nom || ''));
-        return { sortie, inchangees: evalsAvant === evalsApres, regleRetablie: reference && reference.nom, texte: JSON.stringify(sortie), noms };
+        return { sortie, inchangees: evalsAvant === evalsApres, regleRetablie: reference ? reference.nom : null, texte: JSON.stringify(sortie), noms };
     });
     expect(r.sortie.rapprochements.map((x) => x.critereEvalue + ' → ' + x.critereDeLaGrille).sort())
         .toEqual(['Français écrit → Français', 'Structure → Structure du texte']);
@@ -59,7 +61,7 @@ test('deux critères renommés : la liste les nomme, les élèves touchés sont 
         Object.values(l.changements).forEach((c) => expect(JSON.stringify(c.avant)).not.toBe(JSON.stringify(c.apres)));
     });
     expect(r.inchangees, 'aucune évaluation réécrite').toBe(true);
-    expect(r.regleRetablie, 'après la mesure, « Structure » répond de nouveau à « Structure du texte »').toBe('Structure du texte');
+    expect(r.regleRetablie, 'avant comme après la mesure, « Structure » ne répond pas à « Structure du texte »').toBeNull();
     r.noms.filter((n) => n.trim()).forEach((n) => expect(r.texte).not.toContain(n.trim()));
 });
 
