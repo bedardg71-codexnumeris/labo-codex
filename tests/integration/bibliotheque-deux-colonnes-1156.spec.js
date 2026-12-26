@@ -247,7 +247,8 @@ test('productions : la ligne en clair (type, pondération à la française) ; l�
     const objectif = await page.evaluate(() => (db.getSync(cle('productions'), []) || []).find(p => p.titre === 'Artefact 1').objectif);
     await expect(apercu.locator('.biblio2-apercu-texte').first()).toHaveText('Objectif : ' + objectif);
     const lignes = await apercu.locator('tr').evaluateAll(trs => trs.map(tr => [...tr.cells].map(td => td.textContent.trim())));
-    expect(lignes).toEqual([['Grille de critères d\'évaluation', 'Grille-4', '']]);
+    // ↻ 26 déc. 2026 : chaque production évaluée de la démo nomme son échelle (js/pack-demo-10.js) ; l'aperçu la dit donc aussi.
+    expect(lignes).toEqual([['Grille de critères d\'évaluation', 'Grille-4', ''], ['Échelle de performance', 'IDME et niv 0', '']]);
     await nom.click();
     await expect(apercu).toBeHidden();
 
