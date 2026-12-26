@@ -6,6 +6,8 @@ La 1.296.0 est en ligne depuis le 25 déc., 19 h 08 (`main` = `1a86dd6e`) ; `mai
 
 **Second lancement.** Le premier verdict (sommet `3edcd87e`) s'est arrêté à 8 demi-morceaux sur 40 : `je-regarde-cours-2026-11-19:158` rouge et propre à la version (« Leçon » sous le bord de la palette « Nœuds »), puis mémoire sous la garde. Corrigé dans `js/parcours-moteur.js` et `js/parcours-cours.js` : le guide fait défiler la palette et l'Inspecteur jusqu'à ce qu'il faut toucher. Le verdict repart de zéro. Rapport du premier : `RAPPORT-2026-12-25-assemblage-1.298.0-premier-verdict.md`. Les deux sha (sommet, `origin/main`) se donnent au lancement.
 
+**Troisième lancement (26 déc.).** Le second verdict (sommet `35727848e`) est allé au bout, 40 demi-morceaux sur 40, avec un seul rouge neuf : `vue-simple-modeles-actuels-epingles:116`, la largeur de la colonne des noms, 1,4 px de moins par l'effet voulu de l'échelle des tailles. Règle 18, cas 2 : la référence est reprise, aucun fichier servi ne change (rapport du second verdict, « Suite donnée »). Le verdict repart de zéro sur le nouveau sommet ; cet essai doit y être vert. La garde de mémoire tombera sans doute vers 4b ou 5b (`je-regarde-lire-ta-classe`, 2 Go) : l'arrêt est alors normal, les demi-morceaux jugés restent, et la reprise suit un redémarrage du Mac.
+
 ```
 Mandat : verdict WebKit de la 1.298.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. Mémoire du Mac : 16 Go ; la garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
 

@@ -284,3 +284,13 @@ Six de ces instables n'étaient pas au verdict de la 1.296.0. Aucun n'a été re
 ## 12. Ce que ce rapport ne couvre pas
 
 La cause exacte de l'écart de 1,4 px ; les instables, non rejoués sur la 1.296.0 ; la retouche de `je-regarde-recevoir` (flèche à 820 × 1180), que le Mac n'atteint pas ; la cause du coût en mémoire des guides rouges ; et ce que le mandat exclut déjà (Safari lui-même, l'iPad, l'œil humain sur les tailles).
+
+---
+
+## Suite donnée (26 déc. 2026, nuage)
+
+**Le rouge neuf : règle 18, cas 2.** Mesuré sous WebKit de Linux : 363,625 px sur la 1.296.0, 362,15625 px sur la 1.298.0 ; en remettant la seule feuille `css/tableau-notation.css` de la 1.296.0 sur la 1.298.0, la largeur revient à 363,625 px. La cause est donc l'échelle des tailles de texte, voulue par le lot. Précédent : la même valeur reprise le 8 déc. 2026 (police de la 1.269.0). La référence est reprise à la main (`040c19001`), une seule valeur ; aucun fichier servi ne change. L'essai est vert sous WebKit de Linux.
+
+**`palette-evaluation-compacte:309`** : rejoué 6 fois sur chaque version sous WebKit de Linux, 6 rouges sur 6 des deux côtés, tous à la ligne 350. L'arrêt du premier essai à la ligne 317 n'est pas reproduit ; la ligne du premier essai variait déjà d'une version à l'autre (329, puis 324).
+
+**Troisième verdict** : de zéro, sur le sommet qui porte cette retouche.
