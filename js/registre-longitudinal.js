@@ -195,6 +195,10 @@
         fermerUn: 'Fermer ce suivi',
         fermerPlusieurs: 'Fermer ces suivis',
         suivisSont: ['suivi est', 'suivis sont'],
+        // Le rappel de l'accueil (lot C, 26 déc. 2026). Mots À VALIDER par Grégoire (R10 et R11 du rapport du lot C).
+        rappelLigne: (suivisSont, garde) => suivisSont + ' à fermer : ' + garde + '.',
+        rappelGarde: ['son dossier est encore gardé sous son nom', 'leurs dossiers sont encore gardés sous leur nom'],
+        rappelBouton: 'Voir les suivis à fermer',
         suivis: ['suivi', 'suivis'],
         offreTitre: 'Garder un fichier anonymisé ?',
         offreQuestion: 'Avant de fermer, tu peux garder un fichier anonymisé de ces suivis : sans nom, sans DA, chaque étudiant·e sous un surnom tiré au hasard. Ce fichier suit chaque personne sur plusieurs trimestres : moins il compte de suivis, plus quelqu\'un qui connaît ces étudiant·es pourrait les reconnaître.',
@@ -669,6 +673,22 @@
             .filter((s) => s.etat.etat === 'a-fermer');
     }
 
+    /**
+     * Le rappel de l'accueil (lot C, 26 déc. 2026), en HTML : tant qu'un suivi est « à fermer », une ligne le dit et mène au
+     * Suivi longitudinal. Vide s'il n'y a rien à rappeler. Aucun nom, aucun DA : un nombre et des mots fixes. Luciole ne
+     * ferme rien d'elle-même.
+     */
+    function genererRappel() {
+        const n = suivisAFermer().length;
+        if (n === 0) return '';
+        const e = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
+        const ligne = MOTS.rappelLigne(accorder(n, MOTS.suivisSont), MOTS.rappelGarde[n >= 2 ? 1 : 0]);
+        return '<div class="accueil-rappel-suivis" role="note">'
+            + '<p class="accueil-rappel-suivis-texte">' + e(ligne) + '</p>'
+            + '<button type="button" class="btn btn-neutre" data-action="naviguerAccueilCarte" data-param="labo|labo-longitudinal">' + e(MOTS.rappelBouton) + '</button>'
+            + '</div>';
+    }
+
     /** Ce que le moteur d'anonymisation reçoit : les suivis à fermer, les modèles du registre, et les noms à masquer. */
     function entreeDuFichierDesSuivis(liste) {
         const registre = lireRegistre();
@@ -710,6 +730,147 @@
         await db.set(NOM_CLE, registre); // security-ok: le même registre, des élèves en moins et une trace sans nom (date, nombre, booléen)
         if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(NOM_CLE);   // lot F : geste hors témoin (registre)
         return { ok: true, nombre: fermes.length };
+    }
+
+    /* ---------- La réunion de deux codex (lot C, 26 déc. 2026) ----------
+       FONCTION PURE : codex.js l'appelle à l'analyse puis à l'écriture (comme `DossiersService.fusionner`). Avant, la
+       clé venait d'un bloc, « ici » ou « l'autre » : les règles, la trace et les suivis de l'autre appareil se perdaient.
+       - un·e élève des deux côtés : ses dossiers se réunissent (par trimestre-cours, la copie la plus récente), ses
+         résultats ultérieurs aussi (sans doublon) ; sa règle propre : celle d'ici, sinon celle de l'autre ;
+       - les règles par cours d'origine : celle d'ici tient ; l'autre codex apporte celles qu'ici n'a pas ;
+       - la trace des fermetures : réunie, sans doublon ;
+       - UN SUIVI FERMÉ RESTE FERMÉ (supposition dite à Grégoire le 26 déc., 9 h 14) : le registre ne retient pas QUI a
+         été fermé (trace sans nom). Un·e élève que seul l'autre codex porte, inscrit·e au plus tard le jour de la
+         dernière fermeture d'ici, est donc une QUESTION (`conflits`) : il ou elle ne revient que si on le choisit.
+       Rien de ce qui n'est qu'ici n'est retiré. */
+
+    function estUnRegistre(v) {
+        return !!v && typeof v === 'object' && v.format === FORMAT && Number(v.version) <= VERSION
+            && !!v.eleves && typeof v.eleves === 'object' && !Array.isArray(v.eleves);
+    }
+
+    function tracesDe(registre) {
+        return (Array.isArray(registre.suivisFermes) ? registre.suivisFermes : []).filter((t) => t && typeof t === 'object' && Number(t.nombre) >= 1);
+    }
+
+    function derniereFermeture(registre) {
+        return tracesDe(registre).map((t) => String(t.le || '').slice(0, 10)).sort().pop() || '';
+    }
+
+    function reunirTraces(ici, autre) {
+        const repereDe = (t) => [String(t.le || ''), Number(t.nombre), t.fichier === true].join('|');
+        const vues = new Set(ici.map(repereDe));
+        const venues = autre.filter((t) => !vues.has(repereDe(t)));
+        return { liste: ici.concat(venues).sort((a, b) => String(a.le || '').localeCompare(String(b.le || ''))), venues: venues.length };
+    }
+
+    function reunirDossiers(ici, autre) {
+        const liste = ici.slice();
+        const venus = [];
+        autre.forEach((d) => {
+            const i = liste.findIndex((x) => x.trimestre === d.trimestre && (x.coursId || '') === (d.coursId || ''));
+            if (i === -1) { liste.push(d); venus.push(d); return; }
+            if (String(d.capteLe || '') > String(liste[i].capteLe || '')) { liste[i] = d; venus.push(d); }
+        });
+        return { liste, venus };
+    }
+
+    function reunirResultats(ici, autre) {
+        const repereDe = (r) => [cleDeCours(r.cours), String(r.trimestre || '').trim().toUpperCase(), String(r.note)].join('|');
+        const vus = new Set(ici.map(repereDe));
+        const venus = autre.filter((r) => r && !vus.has(repereDe(r)));
+        return { liste: ici.concat(venus), venus: venus.length };
+    }
+
+    function listeDe(v) { return Array.isArray(v) ? v : []; }
+
+    /** Un·e élève des deux côtés. Rend la fiche réunie et ce que l'autre codex y apporte. */
+    function reunirEleve(ici, autre) {
+        const dossiers = reunirDossiers(listeDe(ici.dossiers), listeDe(autre.dossiers));
+        const resultats = reunirResultats(listeDe(ici.resultatsUlterieurs), listeDe(autre.resultatsUlterieurs));
+        const fiche = Object.assign({}, ici, { dossiers: dossiers.liste, resultatsUlterieurs: resultats.liste });
+        const dates = [ici.inscritLe, autre.inscritLe].filter(Boolean).map(String).sort();
+        if (dates.length) fiche.inscritLe = dates[0];
+        if (!fiche.regle && autre.regle) fiche.regle = autre.regle;
+        if (autre.reprise913) fiche.reprise913 = true;
+        return { fiche, dossiersVenus: dossiers.venus, resultatsVenus: resultats.venus };
+    }
+
+    /** Les modèles (grilles, échelles) que nomment des dossiers venus de l'autre codex. */
+    function reprendreModeles(valeur, autre, dossiers) {
+        const source = autre.modeles || {};
+        dossiers.forEach((d) => {
+            [['grilles', d.grillesIds], ['echelles', d.echellesIds]].forEach(([sorte, ids]) => {
+                listeDe(ids).forEach((id) => {
+                    const k = d.trimestre + ':' + id;
+                    if (source[sorte] && source[sorte][k] !== undefined) valeur.modeles[sorte][k] = source[sorte][k];
+                });
+            });
+        });
+    }
+
+    function reunirRegles(valeur, autre, bilan) {
+        const regles = (autre.regles && typeof autre.regles === 'object' && !Array.isArray(autre.regles)) ? autre.regles : {};
+        Object.keys(regles).forEach((k) => {
+            if (!regleValide(regles[k])) return;
+            if (!regleValide(valeur.regles[k])) { valeur.regles[k] = regles[k]; bilan.apport.regles++; return; }
+            if (JSON.stringify(valeur.regles[k]) !== JSON.stringify(regles[k])) bilan.aDire.reglesGardees++;
+        });
+    }
+
+    /** L'élève que seul l'autre codex porte : pris, ou QUESTION s'il a pu être fermé ici. */
+    function accueillirEleve(valeur, autre, da, bilan, fermeLe, choix) {
+        const e = autre.eleves[da];
+        const peutEtreFerme = fermeLe !== '' && String(e.inscritLe || '').slice(0, 10) <= fermeLe;
+        if (peutEtreFerme) {
+            bilan.conflits.push({ id: da, nom: String(e.nom || ''), prenom: String(e.prenom || ''), inscritLe: String(e.inscritLe || '').slice(0, 10), fermeLe });
+            if (choix[da] !== 'externe') return;
+        } else {
+            bilan.apport.eleves++;
+        }
+        valeur.eleves[da] = e;
+        reprendreModeles(valeur, autre, listeDe(e.dossiers));
+    }
+
+    function reunirEleves(valeur, autre, bilan, choix) {
+        const fermeLe = derniereFermeture(valeur);
+        Object.keys(autre.eleves).forEach((da) => {
+            const e = autre.eleves[da];
+            if (!e || typeof e !== 'object') return;
+            if (!valeur.eleves[da]) { accueillirEleve(valeur, autre, da, bilan, fermeLe, choix); return; }
+            const r = reunirEleve(valeur.eleves[da], e);
+            valeur.eleves[da] = r.fiche;
+            reprendreModeles(valeur, autre, r.dossiersVenus);
+            bilan.apport.dossiers += r.dossiersVenus.length;
+            bilan.apport.resultats += r.resultatsVenus;
+        });
+    }
+
+    /**
+     * Ce que la réunion ferait des deux registres. null : l'un des deux ne se lit pas comme un registre (la clé suit alors la
+     * règle générale de la fusion). `choix` : { [da]: 'externe' } pour reprendre un suivi peut-être fermé ici.
+     * @returns {{etat:'identique'|'fusion', change:boolean, valeur:Object, conflits:Array, apport:Object, aDire:Object}|null}
+     */
+    function fusionner(ici, autre, choix) {
+        const local = (ici === null || ici === undefined) ? registreVide() : ici;
+        if (!estUnRegistre(local) || !estUnRegistre(autre)) return null;
+        const valeur = JSON.parse(JSON.stringify(local));
+        completerRegistre(valeur);
+        const avant = JSON.stringify(valeur);
+        const bilan = { conflits: [], apport: { eleves: 0, dossiers: 0, resultats: 0, regles: 0 }, aDire: { reglesGardees: 0, fermeturesVenues: 0, peutEtreFermesLaBas: 0 } };
+        reunirEleves(valeur, autre, bilan, choix || {});
+        reunirRegles(valeur, autre, bilan);
+        const traces = reunirTraces(tracesDe(valeur), tracesDe(autre));
+        if (traces.liste.length) valeur.suivisFermes = traces.liste;
+        bilan.aDire.fermeturesVenues = traces.venues;
+        // L'inverse ne retire rien : un suivi d'ici que l'autre codex a peut-être fermé RESTE, et ça se dit.
+        const fermeLaBas = derniereFermeture(autre);
+        bilan.aDire.peutEtreFermesLaBas = fermeLaBas === '' ? 0 : Object.keys(local.eleves)
+            .filter((da) => !autre.eleves[da] && String((local.eleves[da] || {}).inscritLe || '').slice(0, 10) <= fermeLaBas).length;
+        purgerModeles(valeur);
+        const change = JSON.stringify(valeur) !== avant;
+        const identique = !change && bilan.conflits.length === 0 && JSON.stringify(local) === JSON.stringify(autre);
+        return Object.assign(bilan, { etat: identique ? 'identique' : 'fusion', change, valeur });
     }
 
     /* ---------- La capture (LECTURE SEULE sur les trimestres) ---------- */
@@ -1545,6 +1706,8 @@
         capturerDossier, inscrire, mesurerPoidsTrimestre,
         lignesIndices, libelleNiveau, resultatsDe, pseudonymes, nomAffiche, stock913, enAttenteDuCadre, ajouterResultat, retirerResultat, retirerDuRegistre, lireNote, accorder,
         coursDOrigine, lireRegle, fixerRegle, fixerRegleEleve, etatDuSuivi, echeanceDe,
-        suivisAFermer, entreeDuFichierDesSuivis, fermerSuivis, suivisFermes
+        suivisAFermer, entreeDuFichierDesSuivis, fermerSuivis, suivisFermes,
+        genererRappel,   // lot C : le rappel de l'accueil
+        fusionner   // lot C : la réunion de deux codex (fonction pure, appelée par codex.js)
     };
 })();

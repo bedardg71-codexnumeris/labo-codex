@@ -231,6 +231,19 @@ function genererTache(t) {
  *
  * Aucun style= inline — tout passe par les classes CSS de index.html.
  */
+/**
+ * Suivi longitudinal, lot C (26 déc. 2026) : tant qu'un suivi est « à fermer », l'accueil le rappelle (reformulation
+ * approuvée par Grégoire, 9 h 14). Luciole ne ferme rien d'elle-même : le rappel mène à l'écran du geste.
+ */
+function rappelDesSuivis() {
+    try {
+        return window.registreLongitudinal ? window.registreLongitudinal.genererRappel() : '';
+    } catch (e) {
+        console.warn('[Accueil] rappel des suivis indisponible', e);
+        return '';
+    }
+}
+
 function afficherAccueilContenu(conteneur) {
     const version = window.VERSION_MAJEURE || '';
     // Le build à côté de la version (Grégoire, 11 nov. 2026 : « c'est le lieu le plus rapide pour l'identifier »), lu de
@@ -256,8 +269,11 @@ function afficherAccueilContenu(conteneur) {
         console.warn('[Accueil] bloc d’arrivée indisponible', e);
     }
 
+    const rappelSuivis = rappelDesSuivis();
+
     conteneur.innerHTML = `
         ${arrivee}
+        ${rappelSuivis}
         ${aujourdhui ? aujourdhui : `${genererBanniereBienvenue()}
 
         <div class="accueil-section-label">Tâches</div>
