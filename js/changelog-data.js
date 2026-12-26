@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.300 (26 déc. 2026 : demandes n° 268, 271, 272, 273 et 276, puis 302 et 308).
-            // Titre et lignes PROPOSÉS par le fil d'assemblage, à valider par Grégoire.
+            // Titre et lignes proposés par le fil « Assembler la version 1.300.0 », validés par Grégoire le 26 déc. 2026 à 9 h 13 (Toronto).
             version: '1.300',
             couleur: 'orange',
             titre: 'Des notes et un dépistage qui suivent tes réglages',

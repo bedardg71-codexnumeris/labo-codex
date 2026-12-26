@@ -50,7 +50,7 @@
     const CORRECTIONS = Object.freeze([
         {
             // #465 (demande 273) : une variante dérivée ou une maquette adoptée, puis retouchée, calculait avec une partie de
-            // ses réglages d'origine. Première correction déclarée. PHRASE PROPOSÉE, à valider par Grégoire.
+            // ses réglages d'origine. Première correction déclarée. Phrase VALIDÉE par Grégoire (26 déc. 2026, 9 h 13).
             version: '1.300.0',
             phrase: 'une variante de pratique modifiée après sa création suit maintenant ses réglages à jour',
             concerne: (entree) => typeof window.retoucheeDepuisSonInstantane === 'function' && window.retoucheeDepuisSonInstantane(entree)

@@ -7205,7 +7205,11 @@ function _retenirLaZoneEnCours(container) {
     var vue = _vueBadgesDe(zone);
     var memo = { rang: _zonesAlgoDe(container).indexOf(zone), signature: _signatureDeZoneAlgo(zone), auFocus: auFocus, texte: null, curseur: null };
     if (auFocus && vue) {
-        memo.texte = window.composeurBadges.lire(vue);
+        // Seulement ce qui est tapé et PAS ENCORE PARTI. Un texte déjà parti est en base : le rendre remettrait, par-dessus,
+        // une version dépassée quand la base a changé autrement que par cette zone (trouvé à l'assemblage de la 1.300.0,
+        // banc `critere-algorithmique-tables-de-cas-3b` sous Chromium : le texte d'un cas revenait à sa version d'avant).
+        var tape = window.composeurBadges.lire(vue);
+        memo.texte = (tape !== (zone.dataset.composeurEcrit || '')) ? tape : null;
         memo.curseur = window.composeurBadges.curseur(vue);
     } else if (auFocus) {
         memo.curseur = { debut: zone.selectionStart, fin: zone.selectionEnd };
