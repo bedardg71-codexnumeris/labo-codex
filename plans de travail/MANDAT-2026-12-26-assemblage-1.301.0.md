@@ -32,12 +32,15 @@ Contenu, sur `assemblage/1.301.0-2026-12-26` (sommet : le sha donné au lancemen
 
 ## Conditions de la mise en ligne
 
-1.300.0 en ligne. Verdict vert. Accord de Grégoire sur la mise en ligne ET sur les Nouvelles (titre et sept lignes, proposés le 26 déc. dans le fil). Un rouge inexpliqué arrête tout. `INFO-ELEVES.md` ne porte pas la phrase sur le retrait des données (demande 310) : elle sort avec la 1.303.
+1.300.0 en ligne. Verdict vert. Accord de Grégoire sur la mise en ligne : À DEMANDER. Nouvelles (titre et sept lignes) : VALIDÉES par Grégoire (26 déc., 16 h 41). Un rouge inexpliqué arrête tout. `INFO-ELEVES.md` ne porte pas la phrase sur le retrait des données (demande 310) : elle sort avec la 1.303.
 
 ## Fait dans le nuage
 
-- Réunion sur la 1.300.0 (`e4299d2cd`), avec la 1.299.0 finale (`5c98a5daf`, qui contient `main` `b2dd510de`) jointe. La 1.300.0 finale restera à joindre.
+- Réunion sur la 1.300.0 (`e4299d2cd`), avec la 1.299.0 finale (`5c98a5daf`, qui contient `main` `b2dd510de`) jointe. Puis `78ae7c184` (la 1.300.0 refaite sur `main` `63fe673cb`, 1.299.0 en ligne), release refaite. Si la branche de la 1.300.0 bouge encore, la rejoindre.
 - Conflits tranchés à la main : `js/echelles.js` (la question de l'import des échelles d'un autre trimestre garde les mots de la 1.296 et prend la fenêtre de la demande 275) ; `js/travaux-ui.js` (mots de #1082, chemin de #1189) ; les plafonds de deux sentinelles (complexité 416 ; tailles en dur dans `js/` 89, à cause de l'encadré du PDF, hors de l'échelle des tailles).
 - Ajouts de l'assemblage : six chemins de l'accordéon « Préparer ton matériel avec une IA » et la description d'échelle du pack de la démo passent à « › » (#1189) ; le banc `1085-labo-neuf-ecarts` lit ses cinq champs d'un seul coup.
 - Une démo déjà installée garde son tableau de notation vide jusqu'à « Remettre la démo à neuf » (source, pas stock).
 - Vitest : 16 330 verts.
+- Balayage WebKit de Linux sur GitHub (passage 52001852606, sur `fe217e0bf`) : 2 514 verts, 50 rouges, 21 verts à la reprise. Suite Chromium entière sur le même commit : 2 528 verts, 64 rouges dans 44 fichiers. Chaque rouge comparé, par l'instruction qui échoue, à la 1.300.0 (rejouée sous Chromium) et aux balayages des 1.296.0, 1.298.0, 1.299.0 et 1.300.0. Aucun défaut de l'application. Les suites entières n'ont pas été rejouées après la jonction de `78ae7c184` (un banc et des documents) ; Vitest, oui.
+- Deux rouges propres à la version, deux bancs à accorder, corrigés : `import-echelles-inter-trimestre-479` (5) attendait la question du navigateur, passée à la fenêtre de l'application (demande 275) ; `exports-2026-12-01` (D) mesurait la rangée d'un critère du PDF, maintenant sous une enveloppe (demande 270).
+- Intermittents vus dans la suite Chromium, machine chargée, verts au rejeu : `deux-barres-evaluer`, `demarrage-attend-la-base-1363`, `palette-evaluation-compacte`, `retroaction-760-759`, `hors-ligne-lot-1-stockage-et-copies-depuis` (la fenêtre de rappel de sauvegarde couvre l'écran). `evaluation-882-choix-niveau-ecrit-en-base` rougit par séries : 3 fois sur 3 sur la 1.301.0 et 0 sur 3 sur la 1.300.0 dans une série, puis 1 sur 6 sur chacune dans la suivante ; cause non trouvée, vert sous WebKit, à regarder au verdict. `tampons-observation-lot-1-regler` dépasse ses 30 s sur les deux.
