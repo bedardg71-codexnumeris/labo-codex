@@ -7,6 +7,24 @@
 
 ---
 
+## 25 DÉC. 2026, 19 H 08 (Claude Code, nuage) : **1.296.0 SUR `main` ET EN LIGNE (VERSIONS 1.295 ET 1.296 ENSEMBLE)** — verdict WebKit complet du Mac VERT sur `f33e65d86`
+
+Mandat : `plans de travail/MANDAT-2026-12-25-assemblage-1.296.0.md` (Grégoire, 24 déc., 6 h 56 : « J'approuve d'avance les mises en ligne jusqu'à 1.299 quand safari est vert » ; Nouvelles validées le 25 déc. à 14 h 22). **`assemblage/1.296.0-2026-12-25` est sur `main`** (`1a86dd6e9`). Il n'y a pas de 1.295.0. Rapport : `plans de travail/RAPPORT-2026-12-25-assemblage-1.296.0.md`. ⚠ Les lots des versions 1.297 et suivantes doivent reprendre ce `main`.
+
+- **Contenu** : ouvrir un gros codex par morceaux, le type des fichiers et la production retrouvée (245, 246), les vignettes refaites à l'affichage (230), comparer et réunir deux exemplaires (251), importer une échelle d'un autre trimestre (250), un fichier partagé qui dit ce qu'il est (249), la largeur des cases de niveau (248). S'y ajoutent #1395 au BACKLOG et le plan de la 2.0.
+- **Corrigé à l'assemblage** : sous WebKit, une section cachée laissait partir une vignette de trop (`_avancerLaRefection`). La règle « Description sans SOLO » de `styles.css` vient mot pour mot de la 284 : n'en garder qu'une copie à la 1.298.0.
+- **Bancs** : Vitest 16 002 / 16 002. Verdict : 2 525 essais, 2 484 verts, 21 au second essai, 20 rouges tous à la base, 0 neuf, 80 sautés. Aucune délégation.
+- **⚠ `dossiers-d-aide-lot-a-corriger-2026-12-23` rougissait chaque samedi et chaque dimanche** (l'accueil du service montre la semaine du lundi au vendredi), sur la 1.294.0 aussi. Le banc fige maintenant un mercredi. Une branche d'avant ce `main` ne se pousse pas la fin de semaine sans ce correctif.
+- **Notes de la démo** : aucun écart avec la 1.294.0.
+- **#1363 FERMÉE** : `base-lisible-avant-les-modules` vert une troisième fois, sorti de la base des échecs connus (25 → 24). **#1026 FERMÉE** : 394 vignettes, sommet 1 009 Mo sous le WebKit du Mac ; l'« avant » n'a pas été remesuré.
+- **Demandes** : 230, 245, 246, 248, 249, 250, 251 marquées fusionnées (redirigées vers `main` avant la poussée).
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Complexité** (1.294.0 → 1.296.0) : au-dessus de 15, 418 → 418 ; somme 10 609 → 10 601 ; au-dessus de 30, 73 → 73 ; fichiers au-dessus de 1 000 lignes, 53 → 54.
+- **En ligne** : Netlify `6b2f05831d45fd470a6ab4c5`, production, `commit_ref` `1a86dd6e9`, version 1.296.0 (build 1225-1434). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad, un vrai gros codex, une vraie session Cloudflare Access.
+
+---
+
 ## 25 DÉC. 2026, 14 H 05 (Claude Code, nuage) : **1.294.0 SUR `main` ET EN LIGNE (VERSIONS 1.293 ET 1.294 ENSEMBLE)** — verdict WebKit complet du Mac VERT sur `e226e0b7d`
 
 Mandat : `plans de travail/MANDAT-2026-12-25-assemblage-1.294.0.md` (Grégoire, 24 déc., 6 h 56 : « J'approuve d'avance les mises en ligne jusqu'à 1.299 quand safari est vert » ; Nouvelles et textes validés le 25 déc. à 9 h 29). **`assemblage/1.293.0-1.294.0-2026-12-25` est sur `main`** (`b97ea19db`). Il n'y a pas de 1.293.0. Rapport : `plans de travail/RAPPORT-2026-12-25-assemblage-1.294.0.md`. ⚠ Les lots des versions 1.295 et suivantes partent d'avant : ils doivent reprendre ce `main`.
