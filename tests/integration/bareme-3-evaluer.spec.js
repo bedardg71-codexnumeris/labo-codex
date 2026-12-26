@@ -135,8 +135,20 @@ async function enregistrer(page) {
     await expect.poll(async () => (await enBase(page)).length).toBe(1);
     await page.waitForTimeout(400);
 }
+// #1349 (24 déc. 2026) : « Target page, context or browser has been closed » pendant l'export, par intermittence (1 sur 70
+// dans le nuage, 2 sur 6 sur le Mac le 5 déc.). Le code de l'export ne ferme aucune page (`window.open` est refusé plus
+// haut, l'onglet du PDF n'existe donc pas). Reste à savoir CE qui meurt : la page, le processus de rendu ou le navigateur
+// entier. L'erreur de Playwright ne le dit pas ; le banc l'ajoute à son message, pour que le prochain rouge le dise.
+const tombees = new WeakSet();
 async function pdf(page) {
-    await page.evaluate(() => window.travauxExportPDF.exporterDossierComplet('DAB3', 'PB3'));
+    page.once('crash', () => tombees.add(page));
+    try {
+        await page.evaluate(() => window.travauxExportPDF.exporterDossierComplet('DAB3', 'PB3'));
+    } catch (e) {
+        const navigateur = page.context().browser();
+        e.message += ` [#1349 : page fermée = ${page.isClosed()} ; processus de rendu tombé = ${tombees.has(page)} ; navigateur relié = ${navigateur ? navigateur.isConnected() : 'inconnu'}]`;
+        throw e;
+    }
     await expect.poll(() => page.evaluate(() => window._pdfB3.length), { timeout: 15000 }).toBe(1);
     return page.evaluate(() => window._htmlB3[window._htmlB3.length - 1]);
 }

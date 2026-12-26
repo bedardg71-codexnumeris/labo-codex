@@ -3601,6 +3601,7 @@ function afficherCriteresTemp() {
     const container = document.getElementById('listeCriteres');
     if (!container) return;
     capturerPlisGabaritAlgo(container);
+    const zoneEnCoursTemp = _retenirLaZoneEnCours(container);   // la phrase qu'on vient de toucher survit au redessin
 
     if (!window.tempCriteres || window.tempCriteres.length === 0) {
         container.innerHTML = '<p style="color: var(--gris-clair); font-style: italic;">Aucun critère défini</p>';
@@ -3676,6 +3677,7 @@ function afficherCriteresTemp() {
     ajusterHauteursAuto(container);
     monterVuesBadges(container, window.tempCriteres);
     if (window.atelierAlgo) window.atelierAlgo.monter(container, window.tempCriteres, { mode: 'temp' });   // #1150 : chaîne et aperçu
+    _rendreLaZoneEnCours(container, zoneEnCoursTemp);
 }
 
 /**
@@ -6042,6 +6044,7 @@ function afficherCriteresGrille(grille) {
     const container = document.getElementById('listeCriteres');
     if (!container) return;
     capturerPlisGabaritAlgo(container);
+    const zoneEnCours = _retenirLaZoneEnCours(container);   // la phrase qu'on vient de toucher survit au redessin
 
     if (!grille.criteres || grille.criteres.length === 0) {
         container.innerHTML = '<p style="color: var(--gris-clair); font-style: italic;">Aucun critère défini</p>';
@@ -6120,6 +6123,7 @@ function afficherCriteresGrille(grille) {
     ajusterHauteursAuto(container);
     monterVuesBadges(container, grille.criteres);
     if (window.atelierAlgo) window.atelierAlgo.monter(container, grille.criteres, { mode: 'grille', grilleId: grille.id });   // #1150 : chaîne et aperçu
+    _rendreLaZoneEnCours(container, zoneEnCours);
 
     // Calculer et afficher le total de pondération
     calculerEtAfficherTotalPonderation(grille);
@@ -7157,6 +7161,94 @@ function _suivreAtelier(index) {
         if (window.atelierAlgo && grille && grille.criteres && grille.criteres[index]) window.atelierAlgo.suivre(index, grille.criteres[index]);
         return grille;
     };
+}
+
+/* ===============================
+   LA PHRASE QU'ON VIENT DE TOUCHER SURVIT AU REDESSIN (24 déc. 2026, trouvé en cherchant #1365)
+   ===============================
+   Quitter une phrase modifiée fait partir son `change` : le critère s'écrit, puis se redessine EN ENTIER. La phrase
+   qu'on venait de toucher pour continuer était remplacée par une neuve, le curseur retombait sur la page, et ce qu'on
+   tapait partait dans le vide : il fallait toucher une seconde fois (mesuré sous WebKit et Chromium, à chaque passage).
+   Le redessin retient donc la zone où l'on est (ou celle qu'on vient de toucher, quand le redessin passe AVANT que le
+   focus n'y arrive : c'est le cas d'une grille pas encore enregistrée, redessinée dans le `focusout` même), puis lui
+   rend le focus, le curseur, et ce qu'on y avait déjà tapé. Rien n'est écrit en base ici : le texte rendu à la zone
+   partira par son propre `change`, quand on la quittera. */
+var _dernierToucherDeZoneAlgo = null;
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('pointerdown', function(e) {
+        var z = _zoneDeFocus(e.target);
+        _dernierToucherDeZoneAlgo = (z && _estZoneAlgo(z)) ? { zone: z, quand: Date.now() } : null;
+    }, true);
+}
+
+function _zonesAlgoDe(container) {
+    return Array.prototype.slice.call(container.querySelectorAll('textarea[data-enonce-cle], textarea[data-palier-index], textarea[data-table-cas]'));
+}
+
+/** Ce qui dit qu'une zone d'après le redessin est bien celle d'avant : ses attributs, hors ceux que l'écran pose en chemin. */
+function _signatureDeZoneAlgo(zone) {
+    var d = Object.assign({}, zone.dataset);
+    delete d.composeur; delete d.composeurEcrit; delete d.curseurVu;
+    return JSON.stringify(Object.keys(d).sort().map(function(k) { return [k, d[k]]; }));
+}
+
+/** Avant le redessin : la zone où est le curseur, sinon celle qu'on vient de toucher (moins d'une seconde). */
+function _retenirLaZoneEnCours(container) {
+    if (!container || typeof document === 'undefined') return null;
+    var zone = _zoneDeFocus(document.activeElement);
+    var auFocus = !!(zone && _estZoneAlgo(zone) && container.contains(zone));
+    if (!auFocus) {
+        var t = _dernierToucherDeZoneAlgo;
+        zone = (t && Date.now() - t.quand < 1000 && container.contains(t.zone)) ? t.zone : null;
+    }
+    if (!zone) return null;
+    var vue = _vueBadgesDe(zone);
+    var memo = { rang: _zonesAlgoDe(container).indexOf(zone), signature: _signatureDeZoneAlgo(zone), auFocus: auFocus, texte: null, curseur: null };
+    if (auFocus && vue) {
+        memo.texte = window.composeurBadges.lire(vue);
+        memo.curseur = window.composeurBadges.curseur(vue);
+    } else if (auFocus) {
+        memo.curseur = { debut: zone.selectionStart, fin: zone.selectionEnd };
+    }
+    return memo;
+}
+
+/** Le curseur (et le texte déjà tapé) revient dans une zone qui vient de reprendre le focus. */
+function _rendreCurseurEtTexte(zone, vue, memo) {
+    if (!vue) {
+        if (memo.curseur && typeof zone.setSelectionRange === 'function') zone.setSelectionRange(memo.curseur.debut, memo.curseur.fin);
+        return;
+    }
+    var fin = memo.curseur ? memo.curseur.fin : null;
+    if (memo.texte !== null && memo.texte !== zone.value) {
+        window.composeurBadges.ecrire(vue, memo.texte, fin === null ? memo.texte.length : fin);
+        zone.value = memo.texte;   // `data-composeur-ecrit` garde la valeur de la base : le `change` partira à la sortie
+    } else {
+        window.composeurBadges.placerCaret(vue, fin === null ? window.composeurBadges.lire(vue).length : fin);
+    }
+}
+
+/** Le focus est-il allé ailleurs, à dessein, pendant le redessin ? */
+function _focusAlleAilleurs(zone) {
+    var actif = document.activeElement;
+    return !!(actif && actif !== document.body && document.contains(actif) && _zoneDeFocus(actif) !== zone);
+}
+
+/** Après le redessin : le focus, le curseur et le texte déjà tapé reviennent à la zone de même rang, si c'est bien la même. */
+function _rendreLaZoneEnCours(container, memo) {
+    if (!memo || memo.rang < 0) return;
+    var poser = function() {
+        var zone = _zonesAlgoDe(container)[memo.rang];
+        if (!zone || _signatureDeZoneAlgo(zone) !== memo.signature || _focusAlleAilleurs(zone)) return;
+        var vue = _vueBadgesDe(zone);
+        var cible = vue || zone;
+        if (cible.offsetParent === null) return;   // son étape est repliée : rien à rendre
+        try { cible.focus({ preventScroll: true }); } catch (err) { return; }
+        _rendreCurseurEtTexte(zone, vue, memo);
+        zone.dataset.curseurVu = '1';
+    };
+    // Touchée mais pas encore au focus : le navigateur finit d'abord son geste (il vise la zone d'avant, retirée).
+    if (memo.auFocus) poser(); else setTimeout(poser, 0);
 }
 
 /** La vue (composeur-badges) posée sur une zone, s'il y en a une. */

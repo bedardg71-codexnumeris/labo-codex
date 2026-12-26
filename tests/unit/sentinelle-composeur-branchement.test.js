@@ -286,7 +286,9 @@ describe('branchement · D — un point de montage par rendu, le jeton', () => {
         const code = source('js/grilles.js');
         expect((code.match(/function monterVuesBadges\(/g) || []).length).toBe(1);
         expect((code.match(/^\s*monterVuesBadges\(container, (window\.tempCriteres|grille\.criteres)\);/gm) || []).length).toBe(2);
-        expect((code.match(/_zoneDeFocus\(/g) || []).length).toBe(3);
+        // ↻ 24 déc. 2026 (lot E de la 1.300) : 3 → 6. Le redessin du critère rend le focus à la phrase qu'on vient de
+        // toucher (`_retenirLaZoneEnCours`, `_focusAlleAilleurs`, l'écouteur du toucher) : trois lectures de plus, même fonction.
+        expect((code.match(/_zoneDeFocus\(/g) || []).length).toBe(6);
         expect(code).toMatch(/window\.composeurBadges\.ecrire\(vue, r\.texte, r\.curseur\)/);
         // ↻ 19 sept. 2026 (1.150.0) — le motif d'origine (« 20260905[d-z] | 2026090[6-9] | 20261… ») ne couvrait
         // pas le 10 au 30 septembre : il a rougi au premier bump de grilles.js passé le 9. Ce qu'il veut dire
