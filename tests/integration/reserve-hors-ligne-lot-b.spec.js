@@ -329,3 +329,51 @@ test('9 · derrière un cache qui garde l\'« immuable » : la réserve de N+1 r
     expect(await version(page)).toEqual([V2.build, V2.build]);
     expect(await temoin(), 'le fichier tardif de N+1, pas celui de N gardé en route').toBe(V2.build);
 });
+
+// 26 déc. 2026. Le 25, un iPad est resté quatre heures sur l'ancienne version sans que rien ne dise pourquoi : une
+// installation lente, interrompue ou refusée ne laissait aucune trace. Le service worker note maintenant chaque
+// tentative ; la page la lit et la met au rapport de bug.
+test('10 · le journal des installations : une tentative complète, une refusée avec son motif, et le rapport de bug les porte', async ({ page }) => {
+    await ouvrirSurLaReserve(page);
+    const journal = () => page.evaluate(() => window.reserveHorsLigne.journal());
+    const total = reserveDe(pubN).fichiers.length;
+
+    let lu = await journal();
+    expect(lu).toHaveLength(1);
+    expect(lu[0]).toMatchObject({ build: reserveDe(pubN).build, issue: 'complete', ranges: total, sur: total });
+    expect(lu[0].fin).toBeGreaterThanOrEqual(lu[0].debut);
+
+    // N+1 publiée, un fichier refusé : l'installation échoue, et le journal dit sur quel fichier.
+    serveur.servir(pubN1);
+    serveur.detourner((req, res, chemin) => {
+        if (chemin !== '/js/pack-demo-10.js') return false;
+        res.writeHead(500); res.end(); return true;
+    });
+    await verifier(page);
+    await expect.poll(async () => (await journal()).length, { timeout: 60000 }).toBe(2);
+    await expect.poll(async () => (await journal())[1].issue, { timeout: 60000 }).toBe('echec');
+    lu = await journal();
+    expect(lu[1]).toMatchObject({ build: V2.build, beta: V2.beta, issue: 'echec', sur: reserveDe(pubN1).fichiers.length });
+    expect(lu[1].motif).toContain('/js/pack-demo-10.js refusé (réponse 500)');
+    expect(lu[1].ranges).toBeLessThan(lu[1].sur);
+    expect(await nomsDesReserves(page), 'le journal n\'est pas une réserve : `activer` ne le jette pas').toEqual([nomDe(pubN)]);
+
+    // Le rapport de bug : la plus récente d'abord.
+    // (La fenêtre du rapport relit le journal en s'ouvrant, puis récrit son texte.)
+    await page.evaluate(() => window.ouvrirModalRapportBug());
+    const titre = '--- MISES À JOUR TÉLÉCHARGÉES (la plus récente d\'abord) ---\n';
+    await expect.poll(() => page.locator('#rapportBugTexte').textContent(), { timeout: 15000 }).toContain(V2.build + ' (' + V2.beta + ')');
+    const rapport = await page.locator('#rapportBugTexte').textContent();
+    const section = rapport.split(titre)[1].split('\n\n')[0].split('\n');
+    expect(section).toHaveLength(2);
+    expect(section[0]).toMatch(new RegExp('^build ' + V2.build + ' \\(' + V2.beta.replace(/\./g, '\\.') + '\\), .* : échec après \\d+ s, \\d+ fichiers sur ' + lu[1].sur + ' \\(.*pack-demo-10\\.js refusé'));
+    expect(section[1]).toMatch(new RegExp('^build ' + reserveDe(pubN).build + ' .* : complète en '));
+
+    // Une tentative que le navigateur a interrompue reste « en cours » : la page le dit, sans confondre avec la dernière.
+    const lignes = await page.evaluate(() => window.reserveHorsLigne.direLeJournal([
+        { build: 'a', beta: '1.0.0', debut: 1000, sur: 600, ranges: 150, issue: 'en cours' },
+        { build: 'a', beta: '1.0.0', debut: 61000, sur: 600, ranges: 50, issue: 'en cours' },
+    ], 61000 + 125000));
+    expect(lignes[0]).toMatch(/ : en cours ou interrompue, 50 fichiers sur 600, commencée il y a 2 min 5 s$/);
+    expect(lignes[1]).toMatch(/ : interrompue, 150 fichiers sur 600$/);
+});
