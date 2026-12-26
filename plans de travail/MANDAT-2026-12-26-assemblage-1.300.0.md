@@ -31,7 +31,7 @@ Contenu, sur `assemblage/1.300.0-2026-12-26` (sommet : le sha donné au lancemen
 
 ## Conditions de la mise en ligne
 
-Verdict vert ET accord de Grégoire. ⛔ Cet accord n'est PAS donné au 26 déc. 2026 : l'approbation d'avance s'arrête à la 1.299.0. Nouvelles (titre et sept lignes) et phrase de la fenêtre « Des notes ont changé » : VALIDÉES par Grégoire (26 déc., 9 h 13, « Validé »). Un rouge inexpliqué arrête tout.
+Verdict vert. Accord : Grégoire, 26 déc. 2026, 10 h 20 (carte, « Oui, si Safari est vert »), pour cette version seulement. Nouvelles (titre et sept lignes) et phrase de la fenêtre « Des notes ont changé » : VALIDÉES par Grégoire (26 déc., 9 h 13, « Validé »). Un rouge inexpliqué arrête tout.
 
 ## Fait dans le nuage
 
