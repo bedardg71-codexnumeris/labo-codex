@@ -307,7 +307,7 @@ describe('descripteurs · G — les gestes', () => {
         const aucune = monter({ echelles: [] });
         expect(aucune.cases(0)).toHaveLength(0);
         expect(aucune.carte(0).querySelector('.grille-attendu-mention').textContent).toBe(
-            'Aucune échelle dans ce trimestre : crée-en une dans Conception → Échelles de performance pour décrire ses niveaux.');
+            'Aucune échelle dans ce trimestre : crée-en une dans Conception › Échelles de performance pour décrire ses niveaux.');
     });
 
     it('G.i l’échelle posée a disparu : le menu le dit, ses textes restent par leur code ; en choisir une les replace', async () => {

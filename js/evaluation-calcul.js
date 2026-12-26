@@ -1401,7 +1401,7 @@ function phrasesPorteeIncomplete(portee) {
     if (sansValeur.length) {
         phrases.push('Pas de note : ' + (sansValeur.length > 1 ? 'les niveaux choisis n\'ont pas de valeur' : 'le niveau choisi n\'a pas de valeur')
             + ' dans l\'échelle — ' + sansValeur.map(c => c.nom + ' (' + c.niveau + ')').join(', ')
-            + '. Donne une valeur ponctuelle à chaque niveau (Conception → Échelles de performance).');
+            + '. Donne une valeur ponctuelle à chaque niveau (Conception › Échelles de performance).');
     }
     // Lot 9b de la dissection, validé G. 18 oct. 20 h 08 : « ses points » en points, « sa pondération » sinon.
     const aCompleter = hors.filter(c => c.motif === 'ponderation-a-completer');
@@ -1411,7 +1411,7 @@ function phrasesPorteeIncomplete(portee) {
             ? (plusieurs ? 'leur leurs points' : 'lui ses points')
             : (plusieurs ? 'leur leur pondération' : 'lui sa pondération');
         phrases.push('Pas de note tant qu\'un critère n\'a pas ' + (portee.enPoints ? 'ses points' : 'sa pondération') + ' : '
-            + aCompleter.map(c => c.nom).join(', ') + '. Donne-' + quoi + ' dans Conception → Grilles de critères.');
+            + aCompleter.map(c => c.nom).join(', ') + '. Donne-' + quoi + ' dans Conception › Grilles de critères.');
     }
     return phrases;
 }

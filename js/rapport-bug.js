@@ -958,7 +958,7 @@ function mettreAJourModeRapport() {
     if (textarea && !textarea.value) {
         textarea.placeholder = modeRapport === 'commentaire'
             ? "Dis-nous ce que tu penses de l'app.\n- Ce qui fonctionne bien\n- Ce qui pourrait être amélioré\n- Tes suggestions"
-            : "Exemple :\n- J'étais dans la section Cadre > Trimestre\n- J'ai cliqué sur le bouton «Ajouter un cours»\n- Rien ne s'est passé (ou message d'erreur...)\n- Je m'attendais à voir le formulaire de création";
+            : "Exemple :\n- J'étais dans la section Cadre › Trimestre\n- J'ai cliqué sur le bouton «Ajouter un cours»\n- Rien ne s'est passé (ou message d'erreur...)\n- Je m'attendais à voir le formulaire de création";
     }
 
     // Masquer/afficher le sélecteur de gravité selon le mode
@@ -1092,7 +1092,7 @@ function ouvrirModalRapportBug() {
                             Décris le problème rencontré :
                         </label>
                         <textarea id="descriptionBug" placeholder="Exemple :
-- J'étais dans la section Cadre > Trimestre
+- J'étais dans la section Cadre › Trimestre
 - J'ai cliqué sur le bouton «Ajouter un cours»
 - Rien ne s'est passé (ou message d'erreur...)
 - Je m'attendais à voir le formulaire de création

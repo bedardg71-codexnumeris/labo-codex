@@ -164,7 +164,7 @@ describe('#1002 — l\'état gelé d\'un trimestre se dit « clos »', () => {
         // relit une archive copie par copie… », « …d'un groupe-cours archivé ? »). Elles ne vivent dans aucune infobulle :
         // celles de la carte ne portent que les colonnes et « Retirer ». Reste l'interdit : la fiche ne revient pas.
         expect(lire('js', 'accompagnement-contenu-popup.js')).not.toContain('\'reglages-reserve\'');
-        expect(index).toContain('→ <em>Archiver…</em>.');
+        expect(index).toContain('› <em>Archiver…</em>.');   // ↻ #1189 (24 déc. 2026) : le chemin du menu porte « › »
         expect(index).not.toContain('Archiver dans les archives');
     });
 });

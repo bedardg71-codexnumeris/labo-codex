@@ -403,7 +403,7 @@ async function extraireDepuisArchivesFSAPI(uuids, options) {
     }
 
     var handle = await Reserve.obtenirHandle();
-    if (!handle) throw new Error('Aucun dossier Archives lié. Lie d\'abord un dossier dans Réglages > Données > Archives.');
+    if (!handle) throw new Error('Aucun dossier Archives lié. Lie d\'abord un dossier dans Réglages › Données › Archives.');
 
     // Résoudre uuid → dossier via le manifeste local
     var manifeste = Reserve.lireManifesteLocal();

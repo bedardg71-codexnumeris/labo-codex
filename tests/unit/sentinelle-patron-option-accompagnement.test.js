@@ -101,7 +101,9 @@ describe('Patron `.option-accompagnement` — aucune règle sans porteur', () =>
         // qui n'avaient plus de style. Une sous-chaîne ne prouve pas une classe.
         expect(css).toContain('.option-accompagnement-guide-btn');
         const boutons = html.match(/class="option-accompagnement-guide-btn"/g) || [];
-        expect(boutons.length).toBe(3);
+        // ↻ #439 (1.301, 24 déc. 2026) : quatre. Le guide du cadre réglementaire (RREC) a son bouton dans
+        // Conception › Pratiques de notation, hors d'un en-tête de carte (le correctif du mode clair `:not(.carte-titre-bleu *)` le sert).
+        expect(boutons.length).toBe(4);
     });
 
     it('le mode clair garde ses trois correctifs de contraste sur ce bouton', () => {

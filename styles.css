@@ -2866,6 +2866,12 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     flex: 1 1 auto;
 }
 
+/* #1085, 8.2 : les champs chiffrés vont deux par rangée, comme les options ; l'écart vertical tient
+   compte de l'aide et des étiquettes que chacun porte dessous (8.3, 8.8). */
+.carte-pilier .grille-reglages-chiffres {
+    row-gap: 16px;
+}
+
 /* Champ chiffré avec son unité à droite — la seule grammaire de seuil */
 .champ-unite {
     display: flex;
@@ -12874,6 +12880,20 @@ summary.rl-tuile-entete::after {
     color: var(--texte-muted, var(--texte-muted));
     background: var(--table-hover);
     border: 1px solid var(--bordure-moyenne);
+}
+/* #1085, 8.30 : le repère est un bouton qui mène au réglage (Suivi › Dépistage). Même allure que le <span> ;
+   seuls le curseur, le soulignement au survol et le contour au clavier disent qu'il se clique. */
+.badge-note-differee-lien {
+    font-family: inherit;
+    line-height: inherit;
+    cursor: pointer;
+}
+.badge-note-differee-lien:hover {
+    text-decoration: underline;
+}
+.badge-note-differee-lien:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
 }
 
 /* Badge artefact non remis (gris) */

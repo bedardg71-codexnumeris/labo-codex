@@ -203,7 +203,7 @@ const GLOSSAIRE = {
         terme: 'Cartouche de rétroaction',
         categorie: 'Structure',
         etape: 'numerisation',
-        definition: 'Matrice de commentaires généraux automatiques que tu prépares une fois : un commentaire par combinaison critère × niveau de performance. Lors de l\'évaluation, l\'application assemble automatiquement une rétroaction personnalisée à partir de ces commentaires.',
+        definition: 'Matrice de commentaires que tu prépares une fois : un commentaire par combinaison critère × niveau de performance. Lors de l\'évaluation, l\'application assemble la rétroaction à partir de ces commentaires, selon les niveaux que tu poses.',
         voir: 'Conception › Cartouches'
     },
 
@@ -335,7 +335,7 @@ const GLOSSAIRE = {
         terme: 'Niveau RàI',
         categorie: 'Tableau de bord',
         etape: 'observation',
-        definition: 'Le niveau de soutien attribué à un·e étudiant·e selon les signaux du tableau de bord. Niveau 1 : aucune intervention spécifique nécessaire. Niveau 2 : note du cours à ce jour sous le seuil minimal de réussite (celui de l’échelle, la note de passage sans ce seuil), ou « Difficulté persistante » — intervention préventive recommandée. Niveau 3 : sous ce seuil avec une difficulté sur un critère de fondation, ou « Non-participation » — accompagnement intensif recommandé. Tant que la note du cours ne s’affiche pas, un signalement diagnostique fixe le niveau que son palier porte. Quand la moyenne du groupe, pour la note du cours à ce jour, est sous ce seuil, une phrase vise l’enseignement universel. Le pattern des derniers artefacts (3 par défaut) nomme le besoin. Quand l’observation SOLO est activée, le pattern lit tous les critères de la grille du dépistage, sauf ceux marqués « Aucun » ; sinon, tous. L’indice de persistance (IPB) nomme la cible de l’intervention ; il ne fixe pas le niveau.',
+        definition: 'Le niveau de soutien attribué à un·e étudiant·e selon les signaux du Suivi. Niveau 1 (universel) : aucun signal. Niveau 2 (préventif) : note du cours à ce jour sous le seuil minimal de réussite (celui de l’échelle, la note de passage sans ce seuil), ou « Difficulté persistante ». Niveau 3 (intensif) : sous ce seuil avec une difficulté sur un critère de fondation, ou « Non-participation ». Tant que la note du cours ne s’affiche pas, un signalement diagnostique fixe le niveau que son palier porte. Quand la moyenne du groupe, pour la note du cours à ce jour, est sous ce seuil, une phrase vise l’enseignement universel. Le pattern des derniers artefacts (3 par défaut) nomme le besoin. Quand l’observation SOLO est activée, le pattern lit tous les critères de la grille du dépistage, sauf ceux marqués « Aucun » ; sinon, tous. L’indice de persistance (IPB) nomme la cible de l’intervention ; il ne fixe pas le niveau.',
         voir: 'Suivi › Interventions'
     },
 
@@ -439,7 +439,8 @@ const GLOSSAIRE = {
         categorie: 'Planification',
         etape: 'competence',
         definition: 'Structure pédagogique en cinq étapes pour organiser une leçon : Ouverture (capter l\'attention, justifier l\'objectif, vérifier les préalables), Modélisation (démontrer), Pratique guidée (accompagner), Pratique autonome (laisser faire seul·e), Clôture (synthétiser). Les cinq blocs sont dans la palette de la carte, dans leur propre zone — ce sont des activités à part entière, et rien ne t\'oblige à les utiliser.',
-        voir: 'Conception › Alignement'
+        voir: 'Conception › Alignement',
+        guide: 'enseignement-explicite'   // #439 (1.301) : « Ouvrir le guide », comme SOLO, ACP et RàI
     },
 
     'som-sommative': {
@@ -477,7 +478,7 @@ const GLOSSAIRE = {
         terme: 'SPE — Par spécifications',
         categorie: 'Pratiques de notation',
         etape: 'transversal',
-        definition: 'Pratique alternative de notation qui fonctionne par contrat : chaque production est réussie ou non selon des critères prédéfinis. C\'est l\'ensemble des cibles atteintes qui détermine la note finale, pas une moyenne.',
+        definition: 'Pratique alternative de notation qui fonctionne par contrat : chaque production est réussie ou non selon des critères prédéfinis. La note finale est celle du plus haut ensemble de productions atteint, pas une moyenne.',
         voir: 'Conception › Pratiques'
     },
 

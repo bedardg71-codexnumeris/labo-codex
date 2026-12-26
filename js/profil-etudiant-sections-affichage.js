@@ -777,7 +777,7 @@ function genererSectionMobilisationEngagement(da) {
                                         ${echapperHtml(r.niveau || '—')}
                                     </span>
                                     <span class="u-texte-petit u-texte-gris" style="font-weight: 500;">
-                                        ${(typeof noteDiffereeActive === 'function' && noteDiffereeActive()) ? badgeNoteDifferee() : `(${typeof r.note === 'number' ? formaterNombre(r.note, 1) : '—'}) · ${poidsTxt}`}
+                                        ${(typeof noteDiffereeActive === 'function' && noteDiffereeActive()) ? badgeNoteDifferee({ repereSeul: true }) : `(${typeof r.note === 'number' ? formaterNombre(r.note, 1) : '—'}) · ${poidsTxt}`}
                                     </span>
                                 </div>
                             `;
@@ -831,7 +831,7 @@ function genererSectionMobilisationEngagement(da) {
                                         ${art.niveau || '—'}
                                     </span>
                                     <span class="u-texte-petit u-texte-gris" style="font-weight: 500;">
-                                        ${(typeof noteDiffereeActive === 'function' && noteDiffereeActive()) ? badgeNoteDifferee() : `(${art.note})`}
+                                        ${(typeof noteDiffereeActive === 'function' && noteDiffereeActive()) ? badgeNoteDifferee({ repereSeul: true }) : `(${art.note})`}
                                     </span>
                                 </div>
                             `;
@@ -2904,7 +2904,7 @@ function genererSectionProductions(da) {
         return `
             <div class="profil-zone-grande-bleu">
                 <p class="u-texte-gris" style="font-size: var(--taille-titre-carte);">Aucune production configurée</p>
-                <p class="u-texte-gris-clair u-mt-10">Crée des productions dans la section Matériel → Productions</p>
+                <p class="u-texte-gris-clair u-mt-10">Crée des productions dans Conception › Productions</p>
             </div>
         `;
     }
@@ -4213,7 +4213,7 @@ function genererSectionTravaux(da) {
         return `
             <div class="profil-zone-grande-bleu">
                 <p style="color: var(--gris-moyen); font-size: var(--taille-titre-carte);">Aucun travail soumis</p>
-                <p style="color: var(--gris-clair); margin-top: 10px;">Importe des travaux depuis l'onglet Travaux &gt; Import</p>
+                <p style="color: var(--gris-clair); margin-top: 10px;">Importe des travaux depuis Évaluation › Préparer</p>
             </div>
         `;
     }

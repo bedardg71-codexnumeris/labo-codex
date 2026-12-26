@@ -983,7 +983,7 @@
             ? 'Le dossier choisi est mémorisé d\'une session à l\'autre.'
             // #1082 (5.85, 24 déc. 2026) : le texte visible dit que c'est un réglage de sécurité.
             : 'Par sécurité, l\'accès au dossier sera redemandé à chaque démarrage. Pour le mémoriser : '
-              + 'Réglages > Préférences > Sécurité.';
+              + 'Réglages › Préférences › Sécurité.';
     }
 
     /**

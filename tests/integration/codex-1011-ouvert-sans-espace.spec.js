@@ -310,7 +310,7 @@ test.describe('#1011 — un codex ouvert sans assez d\'espace va jusqu\'à son b
             const etat = await etatDeLEspace(neuf.page);
             const [message] = etat.messages;
             expect({ sorte: message.sorte, titre: message.titre }).toEqual({ sorte: 'erreur', titre: 'Le codex n\'a pas pu être ouvert' });
-            const texte = /^Espace insuffisant pour ouvrir ce codex\. Il a besoin d'environ .+?, mais le navigateur n'accorde que .+? à l'application\. Libère environ .+? sur l'appareil, puis réessaie\. Sur un iPad : Réglages → Général → Stockage iPad\.(.*)$/;
+            const texte = /^Espace insuffisant pour ouvrir ce codex\. Il a besoin d'environ .+?, mais le navigateur n'accorde que .+? à l'application\. Libère environ .+? sur l'appareil, puis réessaie\. Sur un iPad : Réglages › Général › Stockage iPad\.(.*)$/;
             expect(message.detail).toMatch(texte);
             const suite = message.detail.match(texte)[1];
             expect(suite, 'la phrase de la navigation privée, seulement quand peu d\'espace est accordé')

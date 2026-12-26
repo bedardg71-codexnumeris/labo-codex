@@ -3,7 +3,7 @@
 **Auteur :** Grégoire Bédard
 **Projet :** Système de monitorage pédagogique (Application web)
 **Date de création :** 27 octobre 2025
-**Dernière modification :** 16 octobre 2026
+**Dernière modification :** 24 décembre 2026
 
 ---
 
@@ -54,25 +54,49 @@ Ce projet utilise une **double licence** pour distinguer le code technique du co
 
 ## Quel dossier relève de quelle licence
 
-Le tableau dit la licence de chaque dossier du dépôt. Trois règles passent avant lui :
+Le tableau dit la licence de chaque dossier du dépôt. Deux règles passent avant lui :
 
 - **Le contenu pédagogique relève de CC BY-NC-SA 4.0 même quand il vit dans un fichier de code.** C'est le cas des textes de l'aide intégrée, des cartouches et des grilles, échelles et gabarits fournis avec l'application (section 2).
 - **Les logos et les noms « Labo Codex » et « Codex Numeris » sont protégés : tous droits réservés, où qu'ils se trouvent.** Ni l'AGPL v3 ni CC BY-NC-SA ne s'y appliquent, y compris quand ils figurent dans un fichier de code ou dans une ressource sous l'une de ces licences. Cela vaut pour les fichiers de `Logo/` et `img/logo-codex-numeris.svg`, et pour les logos intégrés au code.
-- **Les icônes d'Icons8 restent sous la licence d'Icons8** (<https://icons8.com>), pas sous les nôtres. Ce sont les fichiers `icons8-*` de `icons/` et d'`autocollants/`.
 
 | Dossiers et fichiers | Licence |
 |---|---|
 | `index.html`, `design-system.html`, `styles.css`, `css/`, `js/`, `version.js`, `version.json`, `noms_stables.json`, `netlify.toml` | AGPL v3 (code de l'application) |
-| `icons/`, `img/` | AGPL v3 (ressources graphiques de l'interface), **sauf** les fichiers `icons8-*` (licence d'Icons8) et le logo `img/logo-codex-numeris.svg` (tous droits réservés) |
+| `icons/`, `img/` | AGPL v3 (ressources graphiques de l'interface), **sauf** le logo `img/logo-codex-numeris.svg` (tous droits réservés) |
 | `scripts/`, `tests/`, `.github/` | AGPL v3 (outillage, bancs d'essai, intégration continue) |
 | `Design system - Modules/`, `design_handoff_synthese_B/` | AGPL v3 (maquettes HTML, CSS et JSX) |
 | `docs/`, `plans de travail/`, `Rapports/`, `audit/`, `audit annuel/`, `Plan Accompagnement/`, `Retours des testeurs/`, `références tableur/` | CC BY-NC-SA 4.0 (documentation, plans, rapports) |
 | `.claude/`, `.claude-plugin/`, `plugins/` et les fichiers `.md` et `.txt` de la racine | CC BY-NC-SA 4.0 (guides méthodologiques) |
 | `Logo/` | **Tous droits réservés** (logos du projet) |
-| `autocollants/` | CC BY-NC-SA 4.0, **sauf** les fichiers `icons8-*` (licence d'Icons8) |
+| `autocollants/` | CC BY-NC-SA 4.0, **sauf** les quatorze dessins repris de tiers, qui gardent la licence de leurs auteurs (section « Dessins de tiers » plus bas) |
 | `libs/` | **Licences de chaque bibliothèque** (MIT, Apache 2.0), inventoriées dans [`libs/VERSIONS.md`](libs/VERSIONS.md). Ni l'AGPL v3 ni CC BY-NC-SA ne s'y appliquent. |
 
 Les documents de tiers reproduits dans le dépôt (calendrier scolaire du collège, extraits cités, badges Creative Commons de `icons/`) restent sous les droits de leurs auteurs.
+
+---
+
+## Dessins de tiers dans `autocollants/`
+
+Quatorze dessins de tampons viennent de SVG Repo (<https://www.svgrepo.com>). Ils ont été **adaptés** : tracé d'origine conservé, trait ramené à 1,2, couleur remplacée par `currentColor`, et pour deux d'entre eux une grille de 48 ramenée à 24. Provenance relevée le 24 décembre 2026, par comparaison des tracés avec les fichiers du site ; les numéros sont ceux de SVG Repo.
+
+| Fichier | Dessin d'origine | Collection, auteur | Licence |
+|---|---|---|---|
+| `analyse/approfondir.svg` | circle-plus (532925) | Dazzle Line Icons, Dazzle UI | CC BY (Attribution) |
+| `analyse/inexact.svg` | circle-xmark (532927) | Dazzle Line Icons, Dazzle UI | CC BY (Attribution) |
+| `signalement/a-reviser.svg` | circle-dashed (532923) | Dazzle Line Icons, Dazzle UI | CC BY (Attribution) |
+| `revision/revise.svg` | shield-alt-1 (532328) | Dazzle Line Icons, Dazzle UI | CC BY (Attribution) |
+| `revision/non-revise.svg` | shield-slash-alt-1 (532338) | Dazzle Line Icons, Dazzle UI | CC BY (Attribution) |
+| `analyse/transition.svg` | link-chain (457050) | Atlas Variety Line Icons, Vectopus | MIT |
+| `analyse/rupture.svg` | link-select (457052) | Atlas Variety Line Icons, Vectopus | MIT |
+| `analyse/detour.svg` | cycle-movement (335881) | Arrow Icons, IconPark | MIT |
+| `analyse/repetition.svg` | repeat-04 (471828) | UI Oval Interface Icons | SVG Repo License |
+| `revision/objectif.svg` | check-circle (471154) | UI Oval Interface Icons | SVG Repo License |
+| `revision/correction.svg` | check-verified-01 (471162) | UI Oval Interface Icons | SVG Repo License |
+| `revision/modification.svg` | check-verified-02 (471161) | UI Oval Interface Icons | SVG Repo License |
+| `revision/amelioration.svg` | check-verified-03 (471163) | UI Oval Interface Icons | SVG Repo License |
+| `analyse/confusion.svg` | provenance non retrouvée sur SVG Repo | inconnue | non établie |
+
+Les licences telles que SVG Repo les présente : <https://www.svgrepo.com/page/licensing/>. La licence est celle que le site affiche pour la collection ; elle a été lue sur la page d'un dessin par collection, pas sur les quatorze.
 
 ---
 
@@ -210,5 +234,6 @@ Les contributions sont les bienvenues ! Veuillez soumettre des pull requests ou 
 - **26 novembre 2025** : AGPL v3 + CC BY-NC-SA 4.0 (protection enseignants, usage non-commercial)
 - **14 avril 2026** : Ajout de l'avis d'usage commercial et précision du statut de commun éducatif
 - **16 octobre 2026** : Aucune licence ne change. Le titre de la section 2 dit enfin « BY-NC-SA », comme le reste. Ajout du tableau des dossiers, de la mention des bibliothèques tierces et du texte complet de l'AGPL v3 (`LICENSE`). Les logos et les noms Labo Codex et Codex Numeris sont « tous droits réservés » (décision de l'auteur), et les icônes d'Icons8 restent sous leur licence
+- **24 décembre 2026** : Aucune licence ne change. Les fichiers `icons8-*` sont retirés du dépôt (plus aucun écran ne les chargeait) ; la règle et les deux exceptions qui les nommaient partent avec eux. Ajout de la section « Dessins de tiers » : provenance et licence des quatorze dessins de tampons repris de SVG Repo.
 
-**Dernière mise à jour :** 16 octobre 2026
+**Dernière mise à jour :** 24 décembre 2026

@@ -90,7 +90,7 @@ describe('#1152 lot 2d · la forme des trois parties', () => {
         // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
         const onglets = titresDesPagesDansLOrdre(lire('js', 'config.js'), 'labo').map(auxLibellesCourts);
         expect(onglets).toHaveLength(5);   // ↻ 23 déc. 2026 : Animation à la place de Modélisation, Rythme parti dans Évaluation ; ↻ 1.288, lot D : Observation partie dans Suivi
-        const rangs = idsDe('labo').map((id) => texteDe(id).match(/Navigation : Labo → (.+?)(?:,|$| [A-ZÀ-Ý«])/))
+        const rangs = idsDe('labo').map((id) => texteDe(id).match(/Navigation : Labo › (.+?)(?:,|$| [A-ZÀ-Ý«])/))
             .filter(Boolean)
             .map((m) => onglets.findIndex((o) => m[1].startsWith(o)));
         expect(rangs).toHaveLength(3);     // ↻ 23 déc. 2026 : plus l'entrée de l'Animation ; ↻ 1.288, lot D : moins les deux entrées de l'Observation, passées dans l'Aide du Suivi
@@ -238,7 +238,7 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(lire('js', 'comparateur-pratiques.js')).toMatch(/ConstructionAttributs\.PARAMETRES/);
         expect([...entree('pan').querySelectorAll('ol > li')].map((li) => net(li.textContent))).toEqual(libelles);
         const t = texteDe('pan');
-        expect(t).toContain('Navigation : Labo → Exploration');
+        expect(t).toContain('Navigation : Labo › Exploration');
         expect(t).not.toMatch(/Quatre familles|Les trois dernières sont des PAN|PAN – Spécifications|PAN – Dénotation/);
     });
 
@@ -401,9 +401,9 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
     it('ressources : la bibliographie seule, entière ; ses liens s\'ouvrent sans donner accès à la page', () => {
         const t = texteDe('ressources');
         expect(t).not.toMatch(/Double licence|AGPL|LICENSE|Approche systémique|codexnumeris\.org\/apropos/);
-        expect(entree('ressources').querySelectorAll('.text-09-lh16-pl20-indent > p')).toHaveLength(14);
+        expect(entree('ressources').querySelectorAll('.text-09-lh16-pl20-indent > p')).toHaveLength(24);   // 14 + quatre textes officiels + cinq ouvrages cités par les guides (24 déc. 2026)
         const liens = [...entree('ressources').querySelectorAll('a[target="_blank"]')];
-        expect(liens.length).toBe(4);
+        expect(liens.length).toBe(11);   // 4 + cinq liens officiels + le DOI de Girouard-Gagné et coll. (24 déc. 2026)
         expect(liens.filter((a) => a.getAttribute('rel') !== 'noopener noreferrer')).toEqual([]);
         // Le renvoi aux licences suit la carte.
         expect(net(doc.getElementById('aide-renvoi-a-propos').textContent)).toContain('Réglages › À propos');
