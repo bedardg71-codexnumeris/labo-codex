@@ -232,6 +232,10 @@
     };
     var ORDRE_DEPENDANCES = ['grilles', 'echelles', 'cartouches', 'productions', 'pratiques'];
 
+    // #696 (1.296, lot C) — texte PROPOSÉ (T8 de la consigne du 23 déc. 2026), à valider par Grégoire.
+    var TEXTE_COPIE_PARTAGEE = 'La personne reçoit une copie. Ce qu\'elle en fait ne change rien à ton original.';
+    partageExport.TEXTE_COPIE_PARTAGEE = TEXTE_COPIE_PARTAGEE;
+
     /**
      * #1081 (4.186) — ce que le fichier emporte EN PLUS de l'item, une ligne par ressource : « Grille : « Nom » ».
      * Lu dans `dependances.entites`, la liste même que `construirePackage` verse dans le fichier. Pur.
@@ -320,6 +324,12 @@
             carte.appendChild(el('p', null,
                 'Le fichier est signé avec ta clé : la personne qui l\'importe '
                 + 'pourra vérifier qu\'il vient bien de toi et qu\'il n\'a pas été modifié.'));
+
+            // #696 (1.296, lot C) : partager, c'est donner une COPIE. Dit ici, jamais dans une fenêtre de
+            // suppression (décision du 3 sept. 2026).
+            var blocCopie = el('p', null, TEXTE_COPIE_PARTAGEE);
+            blocCopie.id = 'partage-export-copie';
+            carte.appendChild(blocCopie);
 
             var actions = el('div', 'modal-actions-centre');
             var btnAnnuler = el('button', 'btn btn-annuler', 'Annuler');
@@ -451,6 +461,102 @@
             + m.donne + ' dans « Grilles de critères », puis partage ' + la + '.';
     };
 
+    // ------------------------------------------------------------------
+    // #1091 (1.296, lot C) — trop de niveaux pour le fichier : le dire AVANT la fenêtre de partage
+    // ------------------------------------------------------------------
+
+    /** Une borne du schéma de partage, lue à sa source (jamais recopiée) ; `defaut` si le schéma manque (banc). */
+    function borneSchema(lecture, defaut) {
+        try {
+            var v = lecture(window.partageSchemas.SCHEMA_ENTITE);
+            return (typeof v === 'number' && v > 0) ? v : defaut;
+        } catch (e) { return defaut; }
+    }
+    function maxNiveauxDescripteurs() {
+        return borneSchema(function (s) { return s.grille.champs.criteres.schema.descripteurs.schema.parNiveau.maxCles; }, 20);
+    }
+    function maxNiveauxEchelle() {
+        return borneSchema(function (s) { return s.echelle.champs.niveaux.max; }, 10);
+    }
+
+    /**
+     * Les critères d'une grille dont les descripteurs dépassent la borne du fichier. Compte ce que la projection
+     * emporterait (`projeterValeur`, « dictionnaire-chaines ») : les clés à texte, hors clés internes `_…`.
+     * @returns {string[]} leurs noms, dans l'ordre de la grille
+     */
+    function criteresTropDeNiveaux(grille) {
+        var max = maxNiveauxDescripteurs();
+        var criteres = (grille && Array.isArray(grille.criteres)) ? grille.criteres : [];
+        return criteres.filter(function (c) {
+            var par = c && c.descripteurs && c.descripteurs.parNiveau;
+            if (!par || typeof par !== 'object' || Array.isArray(par)) return false;
+            return Object.keys(par).filter(function (k) {
+                return k.charAt(0) !== '_' && typeof par[k] === 'string';
+            }).length > max;
+        }).map(function (c) { return String(c.nom || c.id || ''); });
+    }
+
+    function entreGuillemets(noms) {
+        var cites = noms.map(function (n) { return '« ' + n + ' »'; });
+        if (cites.length <= 1) return cites.join('');
+        return cites.slice(0, -1).join(', ') + ' et ' + cites[cites.length - 1];
+    }
+
+    /**
+     * #1091 (consigne du 23 déc. 2026) — ce qui a trop de niveaux pour voyager, nommé AVANT la fenêtre de partage.
+     * Jusqu'ici l'export s'arrêtait à l'auto-contrôle, avec un message qui renvoyait à la console. La saisie
+     * n'est pas bridée : seul le partage attend. Textes PROPOSÉS (T10 de la consigne, et ses variantes).
+     *   · grille (seule, ou emportée par une cartouche ou une production) : le ou les critères dont les
+     *     descripteurs couvrent plus de niveaux que le fichier n'en porte (20) ;
+     *   · échelle (seule, ou emportée par une pratique) : plus de niveaux que le fichier n'en porte (10).
+     *     L'échelle des descripteurs d'une grille ne bloque rien : trop longue, elle ne part pas, et la grille
+     *     part sans elle (`echellePeutVoyager`, partage-format.js).
+     * @param {Object} entite
+     * @param {string} type
+     * @param {Object} [lecteurs] - ceux de l'export (`options.lecteurs`), sinon ceux de l'utilisateur·trice
+     * @returns {string} le message de refus, ou ''
+     */
+    partageExport.messageTropDeNiveaux = function (entite, type, lecteurs) {
+        if (!entite) return '';
+        if (type === 'grille') return messageGrilleTropDeNiveaux(entite, false);
+        if (type === 'cartouche' || type === 'production') {
+            return messageGrilleTropDeNiveaux(lireParLecteur(lecteurs, 'grilleParId', entite.grilleId), true);
+        }
+        if (type === 'echelle') return messageEchelleTropDeNiveaux(entite);
+        if (type === 'pratique') {
+            return messageEchelleTropDeNiveaux(
+                lireParLecteur(lecteurs, 'echelleParId', entite.configuration && entite.configuration.echelleId));
+        }
+        return '';
+    };
+
+    var FIN_TROP_DE_NIVEAUX = ' Retire ceux qui ne servent plus avant de partager.';
+
+    /** Lit une dépendance par les lecteurs de l'export s'ils savent la lire, sinon par ceux de l'utilisateur·trice. */
+    function lireParLecteur(lecteurs, methode, id) {
+        if (!id) return null;
+        var parDefaut = (window.partageFormat && window.partageFormat.LECTEURS_UTILISATEUR) || {};
+        var lire = (lecteurs && typeof lecteurs[methode] === 'function') ? lecteurs : parDefaut;
+        return typeof lire[methode] === 'function' ? lire[methode](id) : null;
+    }
+
+    /** @param {boolean} emportee - la grille part avec une cartouche ou une production : elle est nommée. */
+    function messageGrilleTropDeNiveaux(grille, emportee) {
+        var noms = criteresTropDeNiveaux(grille);
+        if (!noms.length) return '';
+        var un = noms.length === 1;
+        var sujet = (un ? 'le critère ' : 'les critères ') + entreGuillemets(noms) + (un ? ' a' : ' ont');
+        var phrase = (emportee ? 'Dans la grille « ' + (grille.nom || grille.id) + ' », ' : '')
+            + sujet + ' des descripteurs pour plus de ' + maxNiveauxDescripteurs() + ' niveaux.';
+        return phrase.charAt(0).toUpperCase() + phrase.slice(1) + FIN_TROP_DE_NIVEAUX;
+    }
+
+    function messageEchelleTropDeNiveaux(echelle) {
+        var max = maxNiveauxEchelle();
+        if (!echelle || !Array.isArray(echelle.niveaux) || echelle.niveaux.length <= max) return '';
+        return 'L\'échelle « ' + (echelle.nom || echelle.id) + ' » a plus de ' + max + ' niveaux.' + FIN_TROP_DE_NIVEAUX;
+    }
+
     partageExport.exporterEntite = function (entite, type, options) {
         options = options || {};
         if (window.BibliothequeUI && BibliothequeUI.estItemDemo && BibliothequeUI.estItemDemo(entite)) {
@@ -461,6 +567,11 @@
             : partageExport.messageGrilleEmporteeACompleter(entite, type, options.lecteurs);   // #1110
         if (aCompleter) {
             alert(aCompleter);
+            return Promise.resolve(false);
+        }
+        var tropDeNiveaux = partageExport.messageTropDeNiveaux(entite, type, options.lecteurs);   // #1091
+        if (tropDeNiveaux) {
+            alert(tropDeNiveaux);
             return Promise.resolve(false);
         }
 
@@ -474,6 +585,8 @@
             if (options.lecteurs) optionsPackage.lecteurs = options.lecteurs;
             if (options.chaineAttribution) optionsPackage.chaineAttribution = options.chaineAttribution;
             if (options.identiteAuteur) optionsPackage.identiteAuteur = options.identiteAuteur;
+            // #840 : la nature d'origine d'un partagé (ou `null` : il n'en avait pas). Absente : le contexte actif.
+            if (options.natureContexte !== undefined) optionsPackage.natureContexte = options.natureContexte;
 
             return window.partageFormat.construirePackageSigne(entite, optionsPackage)
                 .then(function (pkgSigne) {

@@ -658,6 +658,23 @@
         return chaine;
     };
 
+    /**
+     * #840 — le code de la nature du contexte d'origine d'un item partagé, lu au registre d'import
+     * (`natureContexte` de son package), ou null : package reçu avant ce lot, ou fichier qui ne la portait pas.
+     * @returns {string|null}
+     */
+    partageSection.natureContextePour = function (item) {
+        var entree = item ? importDOrigine(item.id) : null;
+        return (entree && typeof entree.natureContexte === 'string') ? entree.natureContexte : null;
+    };
+
+    /** #840 — « par Auteur·e », suivi de « Provenance : … » quand le package d'origine la porte. */
+    function ligneAuteurEtProvenance(item) {
+        var provenance = (window.partageFormat && window.partageFormat.ligneProvenance)
+            ? window.partageFormat.ligneProvenance(partageSection.natureContextePour(item)) : '';
+        return 'par ' + auteurDe(item) + (provenance ? ' · ' + provenance : '');
+    }
+
     /** data-action="partageSection.exporterPourPartager" param=type param2=id */
     partageSection.exporterPourPartager = function (type, id) {
         var item = trouverPartage(type, id);
@@ -675,7 +692,10 @@
 
         return window.partageExport.exporterEntite(item, type, {
             lecteurs: lecteursPartage(),
-            chaineAttribution: partageSection.chaineAttributionPour(item, auteurExport)
+            chaineAttribution: partageSection.chaineAttributionPour(item, auteurExport),
+            // #840 : la nature d'ORIGINE repart telle quelle ; `null` quand le document n'en portait pas
+            // (jamais celle du contexte de qui retransmet).
+            natureContexte: partageSection.natureContextePour(item)
         });
     };
 
@@ -774,7 +794,7 @@
                 return {
                     id: item.id,
                     nom: window.BibliothequeUI.formaterTitre(nomDe(item)),
-                    ligne: 'par ' + auteurDe(item),
+                    ligne: ligneAuteurEtProvenance(item),
                     apercu: { paragraphes: [descriptionPour(type, item)] },
                     passage: {
                         label: type === 'cartouche' ? 'Dupliquer avec sa grille' : 'Dupliquer vers ce trimestre',

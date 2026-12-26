@@ -401,6 +401,11 @@
     // validerPackage — les 6 niveaux
     // ------------------------------------------------------------------
 
+    /** #840 — le code de la nature du contexte que porte un manifeste (déjà validé sur sa liste fermée), ou ''. */
+    function natureContexteDe(manifest) {
+        return typeof manifest.natureContexte === 'string' ? manifest.natureContexte : '';
+    }
+
     partageValidation.validerPackage = function (pkgObj) {
         var schemas = window.partageSchemas;
         var erreurs = [];
@@ -687,6 +692,8 @@
                 // prévisualisation ne dit alors rien, plutôt qu'une phrase inventée.
                 trimestreCartouches: (nbEntites[schemas.CLES_ENTITES.cartouche] > 0
                     && typeof manifest.trimestreCartouches === 'string') ? manifest.trimestreCartouches : '',
+                // #840 — le code de la nature du contexte d'origine ; '' pour un fichier qui n'en porte pas.
+                natureContexte: natureContexteDe(manifest),
                 avertissements: avertissements.map(function (a) { return a.message; })
             },
             avertissements: avertissements,

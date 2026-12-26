@@ -2208,12 +2208,14 @@ async function afficherBibliothequeGrilles() {
         ],
         champsFichier: [{ id: 'fichier-import-grilles-modal', accept: '.json', onChange: 'importerGrilles' }],
         avantColonnes: BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {
+            famille: 'grilles',
             itemsSelection: data.grillesDansBibliotheque,
             mots: { selection: 'Dans ce trimestre', bibliotheque: 'Dans ta bibliothèque', retirer: 'Retirer de ce trimestre (données conservées)' },
             actions: {
                 retirer: 'retirerGrilleDeBibliotheque',
                 supprimer: 'supprimerGrilleDefinitivement',
-                supprimerPartagee: 'supprimerGrilleDeBibliothequePartagee'
+                supprimerPartagee: 'supprimerGrilleDeBibliothequePartagee',
+                reunir: 'reunirGrilles'   // #291 (1.296 lot A) : offert par la fenêtre « Comparer », deux grilles identiques
             }
         }),
         trimestre: {
@@ -2721,6 +2723,216 @@ async function deplacerCartouchesVersAutreGrille(ancienneGrilleId, nouvelleGrill
 
     return { nbDeplacees: remappees.length, orphelins, sansCritere };
 }
+
+/* ===============================
+   #291 (1.296 lot A) — RÉUNIR DEUX GRILLES IDENTIQUES
+   =============================== */
+
+/** Les mots du geste. PROPOSÉS, à valider par Grégoire (consigne du 23 déc. 2026, T4 à T6, et ceux du lot). */
+const MOTS_REUNIR = {
+    geste: 'Réunir deux grilles',
+    titre: 'Réunir ces deux grilles ?',
+    confirmer: 'Réunir',
+    message: 'Les évaluations et les productions de l\'autre grille passeront sur celle-ci. Aucune note ne change. L\'autre grille reste dans ta bibliothèque : tu pourras la supprimer.',
+    compte: (nbEvaluations, nbProductions, idCourt) => `${nbEvaluations} évaluation${nbEvaluations > 1 ? 's' : ''} et ${nbProductions} production${nbProductions > 1 ? 's' : ''} passeront sur la grille #${idCourt}, celle qui porte le plus d'évaluations.`,
+    differentes: 'Ces deux grilles sont différentes. Chaque évaluation reste sur la sienne.',
+    cartouches: 'Les commentaires de ces deux grilles sont différents. Elles ne peuvent pas être réunies.',
+    criteres: 'Les critères de ces deux grilles ne se laissent pas apparier un à un. Elles ne peuvent pas être réunies.',
+    citeAilleurs: (ou) => `L'autre grille est citée ailleurs dans ce trimestre (${ou}). Ces deux grilles ne peuvent pas être réunies pour l'instant. Rien n'a été changé.`,
+    evaluationOuverte: 'Une évaluation est ouverte avec une de ces grilles. Ferme-la d\'abord, puis reviens les réunir.',
+    rienAReunir: 'Aucune évaluation ni production n\'emploie l\'autre grille. Tu peux la supprimer.',
+    calculChange: (n) => `Le calcul de la note de ${n} évaluation${n > 1 ? 's' : ''} ne serait plus le même sur la grille gardée. Ces deux grilles ne peuvent pas être réunies. Rien n'a été changé.`,
+    change: 'Tes données ont changé pendant le geste. Rien n\'a été réuni : recommence.',
+    echec: 'Les grilles n\'ont pas été réunies. Tout est revenu à l\'état d\'avant.',
+    echecRetour: 'Les grilles n\'ont été réunies qu\'en partie, et le retour à l\'état d\'avant a échoué. Rouvre ton dernier codex.',
+    fait: (nbEvaluations, nbProductions) => `${nbEvaluations} évaluation${nbEvaluations > 1 ? 's' : ''} et ${nbProductions} production${nbProductions > 1 ? 's' : ''} sont passées sur la grille gardée. Aucune note n'a changé. Tu peux supprimer l'autre grille.`
+};
+
+/** Toutes les clés du trimestre actif, par leur nom nu : la matière du relevé de `planifierReunion`. */
+async function _lireTrimestrePourReunion() {
+    const cleGrilles = cle('grillesTemplates');
+    const prefixe = cleGrilles.slice(0, cleGrilles.length - 'grillesTemplates'.length);
+    if (!prefixe) return null;   // sans trimestre, pas de relevé fiable : le geste refuse
+    const noms = new Set([...(await db.keys()), ...db.keysSync()]);
+    const donnees = {};
+    for (const nom of noms) {
+        if (typeof nom !== 'string' || nom.indexOf(prefixe) !== 0) continue;
+        donnees[nom.slice(prefixe.length)] = await db.get(nom);
+    }
+    return donnees;
+}
+
+function _planDeReunion(donnees, idA, idB) {
+    const grilles = Array.isArray(donnees.grillesTemplates) ? donnees.grillesTemplates : [];
+    const dansLeMenu = grilles.filter(g => g && g.dansBibliotheque !== false);
+    const a = dansLeMenu.filter(g => g.id === idA);
+    const b = dansLeMenu.filter(g => g.id === idB);
+    // Un identifiant porté deux fois (collision) ne désigne pas une grille : on ne réunit pas.
+    if (a.length !== 1 || b.length !== 1) return { possible: false, refus: [{ code: 'differentes', detail: 'introuvable' }] };
+    return window.ComparerExemplaires.planifierReunion({ a: a[0], b: b[0], donnees });
+}
+
+function _phraseDuRefus(plan) {
+    const codes = plan.refus.map(r => r.code);
+    if (codes.includes('differentes')) return MOTS_REUNIR.differentes;
+    if (codes.includes('criteres')) return MOTS_REUNIR.criteres;
+    if (codes.includes('cartouches')) return MOTS_REUNIR.cartouches;
+    const ou = [];
+    plan.refus.forEach(r => {
+        const mot = r.code === 'cite-ailleurs' ? r.detail : (r.code === 'champ-production' ? 'productions' : 'évaluations') + ', ' + r.detail;
+        if (!ou.includes(mot)) ou.push(mot);
+    });
+    return MOTS_REUNIR.citeAilleurs(ou.slice(0, 3).join(' ; '));
+}
+
+/**
+ * LA PREUVE, À CHAQUE RÉUNION : pour chaque évaluation que le plan déplace, la note que le calcul actuel lui donne
+ * (`noteDuCalculActuel`, la règle de #1080) est la même sur l'autre grille, avant, et sur la grille gardée, après.
+ *
+ * ⚠ POURQUOI DEUX GRILLES IDENTIQUES PEUVENT CALCULER AUTREMENT (mesuré le 23 déc. 2026 sur la démo). L'identifiant
+ * d'un critère porte sa date de naissance (`_naissanceDuCritere`, evaluation-calcul.js), et le calcul s'en sert :
+ * un critère que l'évaluation ne porte pas est « ajouté depuis » s'il est né APRÈS elle (il sort du calcul), « sauté »
+ * s'il est né AVANT (l'évaluation est incomplète). Les critères d'une copie naissent le jour de la copie : la même
+ * évaluation, posée sur l'original ou sur sa copie, peut donc tomber d'un côté ou de l'autre. La note remise
+ * (`noteFinale`) ne bouge pas, mais tout ce qui recalcule (rouvrir l'évaluation, #1080) verrait autre chose.
+ * Dans ce cas on ne réunit pas.
+ *
+ * @returns {number} le nombre d'évaluations dont le calcul changerait ; -1 si le calcul n'est pas disponible
+ */
+function _evaluationsDontLeCalculChangerait(plan, donnees) {
+    if (typeof window.noteDuCalculActuel !== 'function' || typeof window.resoudreEchelleEvaluation !== 'function') return -1;
+    const resume = (r) => {
+        const p = (r && r.portee) || {};
+        const noms = (liste) => (Array.isArray(liste) ? liste : []).map(c => [c.nom, c.motif || '', c.ponderation]);
+        return JSON.stringify([r.calculable, r.raison, r.pourcentage, r.niveauGlobal, p.ponderationCouverte, p.ponderationGrille,
+            p.incomplete, p.nbCriteresAvecNiveau, noms(p.criteresHorsNote), noms(p.criteresNonCouverts)]);
+    };
+    const avant = Array.isArray(donnees.evaluationsSauvegardees) ? donnees.evaluationsSauvegardees : [];
+    const apres = plan.ecritures.evaluationsSauvegardees || [];
+    let nb = 0;
+    avant.forEach((ev, i) => {
+        if (!ev || ev.grilleId !== plan.autreId) return;
+        const echelle = window.resoudreEchelleEvaluation(ev.echelleId);
+        if (resume(window.noteDuCalculActuel(ev, plan.autre, echelle)) !== resume(window.noteDuCalculActuel(apres[i], plan.gardee, echelle))) nb++;
+    });
+    return nb;
+}
+
+/** Le plan, puis la preuve par le calcul : rend le plan, ou la phrase du refus. */
+function _planProuve(donnees, idA, idB) {
+    const plan = donnees ? _planDeReunion(donnees, idA, idB) : null;
+    if (!plan) return { refus: MOTS_REUNIR.change };
+    if (!plan.possible) return { refus: _phraseDuRefus(plan) };
+    const nb = _evaluationsDontLeCalculChangerait(plan, donnees);
+    if (nb !== 0) return { refus: MOTS_REUNIR.calculChange(Math.max(nb, plan.bilan.evaluations)) };
+    return { plan };
+}
+
+/** Les refus d'entrée de la réunion : rien à comparer, trimestre clos, évaluation ouverte sur l'une des deux grilles. */
+function _reunionRecevable(idA, idB, cleEvaluations) {
+    if (!idA || !idB || idA === idB || !window.ComparerExemplaires) return false;
+    if (typeof window.refuserSiTrimestreClos === 'function' && window.refuserSiTrimestreClos(cleEvaluations, MOTS_REUNIR.geste)) return false;
+    const ouverte = window.evaluationEnCours;
+    if (ouverte && (ouverte.grilleId === idA || ouverte.grilleId === idB)) {
+        notifications.erreur(MOTS_REUNIR.evaluationOuverte);
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Les deux écritures de la réunion, tout ou rien : chacune seulement si la collection est encore celle que le plan
+ * a lue ; si la seconde est refusée, la première revient à l'état d'avant.
+ * @returns {Promise<boolean>} true si tout est écrit
+ */
+async function _ecrireLaReunion(plan, donnees, cleEvaluations, cleProductions) {
+    const pareil = (x, y) => JSON.stringify(x === undefined ? null : x) === JSON.stringify(y === undefined ? null : y);
+    const avant = { evaluations: donnees.evaluationsSauvegardees, productions: donnees.productions };
+    let evaluationsEcrites = false;
+    const ecrire = async (cleEffective, lueParLePlan, neuve) => {
+        // `undefined` : la collection a changé depuis le plan, ou une garde de `db` a refusé l'écriture.
+        const ecrit = await modifierEtAnnoncer(cleEffective, (lues) => (pareil(lues, lueParLePlan) ? neuve : undefined),
+            null, { geste: MOTS_REUNIR.geste, discret: true });
+        return ecrit !== undefined;
+    };
+    try {
+        if (plan.ecritures.evaluationsSauvegardees) {
+            evaluationsEcrites = await ecrire(cleEvaluations, avant.evaluations, plan.ecritures.evaluationsSauvegardees); // security-ok: la collection relue en stockage, ses évaluations ramenées sur une grille identique — aucune source externe
+            if (!evaluationsEcrites) { notifications.erreur(MOTS_REUNIR.change); return false; }
+        }
+        if (plan.ecritures.productions) {
+            const faites = await ecrire(cleProductions, avant.productions, plan.ecritures.productions); // security-ok: la collection relue en stockage, `grilleId` de ses productions ramené sur une grille identique — aucune source externe
+            if (!faites) throw new Error('productions non écrites');
+        }
+    } catch (erreur) {
+        // Tout ou rien : les évaluations déjà écrites reviennent à l'état d'avant.
+        let revenu = !evaluationsEcrites;
+        if (evaluationsEcrites) {
+            try {
+                revenu = await ecrire(cleEvaluations, plan.ecritures.evaluationsSauvegardees, avant.evaluations); // security-ok: retour à la collection lue avant le geste
+            } catch (e) { revenu = false; }
+        }
+        console.error('[Grilles] Réunion non faite :', erreur && erreur.name);
+        notifications.erreur(revenu ? MOTS_REUNIR.echec : MOTS_REUNIR.echecRetour);
+        return false;
+    }
+    return true;
+}
+
+/**
+ * RÉUNIR DEUX GRILLES IDENTIQUES DU TRIMESTRE ACTIF (décision de Grégoire du 15 oct. 2026).
+ *
+ * On garde celle qui porte le plus d'évaluations ; les évaluations et les productions de l'autre passent
+ * dessus, critère pour critère ; l'autre grille RESTE (c'est l'enseignant qui la supprime). Aucune note ne
+ * change : la preuve est dans tests/unit/comparer-exemplaires-291.test.js et
+ * tests/integration/reunir-grilles-291.spec.js.
+ *
+ * Tout le jugement est dans `ComparerExemplaires.planifierReunion` (pur) : ici, on lit, on demande, on écrit.
+ *   · refus AVANT toute question : trimestre clos, évaluation ouverte, grilles différentes, cartouches
+ *     différentes, citation qu'on ne sait pas traiter, calcul d'une note qui changerait (`_planProuve`) ;
+ *   · le plan est REFAIT après les fenêtres (motif de #650 : ce qui s'enregistre pendant un dialogue) ;
+ *   · deux écritures au plus (évaluations, puis productions), chacune seulement si la collection est encore
+ *     celle que le plan a lue ; si la seconde est refusée, la première revient à l'état d'avant.
+ *
+ * @param {string} idA
+ * @param {string} idB
+ * @returns {Promise<boolean>} true si les grilles sont réunies (ou s'il n'y avait rien à déplacer)
+ */
+async function reunirGrilles(idA, idB) {
+    const cleEvaluations = cle('evaluationsSauvegardees');
+    const cleProductions = cle('productions');
+    if (!_reunionRecevable(idA, idB, cleEvaluations)) return false;
+
+    let donnees = await _lireTrimestrePourReunion();
+    let prouve = _planProuve(donnees, idA, idB);
+    if (prouve.refus) { notifications.erreur(prouve.refus); return false; }
+    let plan = prouve.plan;
+    if (plan.bilan.evaluations === 0 && plan.bilan.productions === 0) { notifications.info(MOTS_REUNIR.rienAReunir); return true; }
+
+    if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('reunirGrilles'))) return false;
+    const accord = await uiDialogues.confirmerAction({
+        titre: MOTS_REUNIR.titre,
+        message: MOTS_REUNIR.message + ' ' + MOTS_REUNIR.compte(plan.bilan.evaluations, plan.bilan.productions, BibliothequeUI.genererIdCourt(plan.gardeeId)),
+        texteConfirmer: MOTS_REUNIR.confirmer
+    });
+    if (!accord) return false;
+
+    // Les fenêtres sont passées : on relit tout et on refait le plan.
+    donnees = await _lireTrimestrePourReunion();
+    prouve = _planProuve(donnees, idA, idB);
+    if (prouve.refus) { notifications.erreur(prouve.refus); return false; }
+    plan = prouve.plan;
+
+    if (!(await _ecrireLaReunion(plan, donnees, cleEvaluations, cleProductions))) return false;
+
+    notifications.succes(MOTS_REUNIR.fait(plan.bilan.evaluations, plan.bilan.productions));
+    fermerModalBibliothequeGrilles();
+    await afficherListeGrilles();
+    await afficherBibliothequeGrilles();
+    return true;
+}
+window.reunirGrilles = reunirGrilles;
+window.MOTS_REUNIR = MOTS_REUNIR;
 
 /**
  * LE CHEMIN UNIQUE DE SUPPRESSION D'UNE GRILLE — bloque, NOMME, et offre l'issue.

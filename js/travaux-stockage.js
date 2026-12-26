@@ -696,7 +696,9 @@
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, w, h);
 
-                resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY_THUMBNAIL));
+                const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY_THUMBNAIL);
+                _libererCanevas(canvas);   // #1026
+                resolve(dataUrl);
             };
 
             img.onerror = () => {
@@ -709,7 +711,21 @@
     }
 
     /**
+     * #1026 — rend au navigateur la mémoire d'un canevas de travail. Un canevas qu'on lâche sans le
+     * vider garde sa surface jusqu'au passage du ramasse-miettes ; sous WebKit, 394 vignettes d'affilée
+     * laissaient 1,36 Go au processus graphique (mesuré le 4 oct. 2026). Le ramener à 0 × 0 la rend tout de suite.
+     * @param {HTMLCanvasElement} canevas
+     */
+    function _libererCanevas(canevas) {
+        if (!canevas) return;
+        canevas.width = 0;
+        canevas.height = 0;
+    }
+
+    /**
      * Genere une miniature pour la premiere page d'un PDF
+     * #1026 : le document PDF.js, sa page et les deux canevas sont libérés avant de rendre la main,
+     * que le rendu ait réussi ou non.
      * @param {Blob} blob - Le blob PDF
      * @returns {Promise<{thumbnail: string, nombrePages: number}>}
      */
@@ -719,35 +735,46 @@
         }
 
         const arrayBuffer = await blob.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        const page = await pdf.getPage(1);
+        const tache = pdfjsLib.getDocument({ data: arrayBuffer });
+        let page = null;
+        let canvas = null;
+        let thumbCanvas = null;
+        try {
+            const pdf = await tache.promise;
+            page = await pdf.getPage(1);
 
-        const viewport = page.getViewport({ scale: 0.5 });
-        const canvas = document.createElement('canvas');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+            const viewport = page.getViewport({ scale: 0.5 });
+            canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
 
-        const ctx = canvas.getContext('2d');
-        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+            const ctx = canvas.getContext('2d');
+            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
 
-        // Redimensionner la miniature
-        const thumbCanvas = document.createElement('canvas');
-        let w = viewport.width;
-        let h = viewport.height;
+            // Redimensionner la miniature
+            thumbCanvas = document.createElement('canvas');
+            let w = viewport.width;
+            let h = viewport.height;
 
-        if (w > MAX_THUMBNAIL_WIDTH) {
-            h = h * (MAX_THUMBNAIL_WIDTH / w);
-            w = MAX_THUMBNAIL_WIDTH;
+            if (w > MAX_THUMBNAIL_WIDTH) {
+                h = h * (MAX_THUMBNAIL_WIDTH / w);
+                w = MAX_THUMBNAIL_WIDTH;
+            }
+
+            thumbCanvas.width = w;
+            thumbCanvas.height = h;
+            thumbCanvas.getContext('2d').drawImage(canvas, 0, 0, w, h);
+
+            return {
+                thumbnail: thumbCanvas.toDataURL('image/jpeg', JPEG_QUALITY_THUMBNAIL),
+                nombrePages: pdf.numPages
+            };
+        } finally {
+            _libererCanevas(canvas);
+            _libererCanevas(thumbCanvas);
+            try { if (page && typeof page.cleanup === 'function') page.cleanup(); } catch (e) { /* déjà libérée */ }
+            try { if (tache && typeof tache.destroy === 'function') await tache.destroy(); } catch (e) { /* déjà détruit */ }
         }
-
-        thumbCanvas.width = w;
-        thumbCanvas.height = h;
-        thumbCanvas.getContext('2d').drawImage(canvas, 0, 0, w, h);
-
-        return {
-            thumbnail: thumbCanvas.toDataURL('image/jpeg', JPEG_QUALITY_THUMBNAIL),
-            nombrePages: pdf.numPages
-        };
     }
 
     /* ===============================
@@ -823,8 +850,39 @@
     }
 
     /**
+     * Pose une vignette dans son emplacement (`<img data-thumbnail-id>` ou conteneur `<div>`).
+     * @param {Element} el
+     * @param {string} url - data URL de la vignette
+     */
+    function _poserVignette(el, url) {
+        if (el.tagName === 'IMG') {
+            el.src = url;
+            el.style.display = '';
+        } else {
+            // Conteneur div : creer une img a l'interieur via DOM API
+            // plutot que innerHTML pour eviter une injection XSS si
+            // l'URL d'un thumbnail importe contenait des guillemets et
+            // un attribut event-handler. element.src = url assigne la
+            // chaine telle quelle sans la parser comme HTML.
+            el.textContent = '';
+            var img = document.createElement('img');
+            img.src = url;
+            img.alt = '';
+            img.style.maxWidth = '100%';
+            img.style.maxHeight = '100%';
+            el.appendChild(img);
+        }
+        // Masquer le placeholder frere
+        var placeholder = el.nextElementSibling;
+        if (placeholder && placeholder.tagName === 'SPAN') {
+            placeholder.style.display = 'none';
+        }
+    }
+
+    /**
      * Charge les thumbnails manquantes dans un conteneur DOM
      * Cherche les elements avec data-thumbnail-id et remplit leur src depuis IDB
+     * #1026 : un emplacement resté sans vignette est confié à la file qui la refait à l'affichage.
      * @param {Element} conteneur - Element DOM parent
      */
     async function chargerThumbnailsConteneur(conteneur) {
@@ -849,30 +907,139 @@
             var el = elements[k];
             var thumbId = el.getAttribute('data-thumbnail-id');
             var url = thumbnailCache.get(thumbId);
-            if (url) {
-                if (el.tagName === 'IMG') {
-                    el.src = url;
-                    el.style.display = '';
+            if (url) _poserVignette(el, url);
+            else if (thumbId) _surveillerPourRefaire(el, thumbId);
+        }
+    }
+
+    /* ===============================
+       #1026 — REFAIRE À L'AFFICHAGE LES VIGNETTES QUI MANQUENT
+
+       Les vignettes ne voyagent pas dans l'archive d'un trimestre : une production revenue par
+       « Faire revenir » montrait pour toujours l'icône de son type. Les refaire toutes au retour
+       coûtait une minute et 1,36 Go retenus (394 PDF, WebKit, 4 oct. 2026). Ici :
+         - seulement ce qui est À L'ÉCRAN (IntersectionObserver), une vignette à la fois ;
+         - l'icône du type reste en place tant que la vignette n'est pas prête ;
+         - un échec est retenu pour la durée de la page : il ne se retente pas en boucle ;
+         - jamais pour une production aux archives, exportée, manquante, ou d'un type sans aperçu ;
+         - un emplacement qui quitte l'écran (défilement, changement de section, rendu refait)
+           sort de la file : quitter l'écran l'arrête.
+       La vignette refaite est rangée comme à l'import (`thumbnail_<id>`, clé globale) : elle n'est
+       donc refaite qu'une fois. Sans IntersectionObserver, rien n'est refait.
+       =============================== */
+
+    const _refection = {
+        observateur: null,
+        file: [],                 // repères visibles en attente, dans l'ordre d'arrivée
+        emplacements: new WeakMap(),   // repère observé → emplacement `[data-thumbnail-id]` à remplir
+        enCours: false,
+        echecs: new Set(),        // ids dont la réfection a échoué depuis le chargement de la page
+        ecartees: new Set()       // ids qui n'ont pas droit à une vignette refaite (lu une fois)
+    };
+
+    /** Une production dont on peut refaire la vignette ? Rend sa fiche, ou null. */
+    function _ficheARefaire(id) {
+        if (_refection.echecs.has(id) || _refection.ecartees.has(id)) return null;
+        var fiche = obtenirFichierParId(id);
+        var type = fiche ? String(fiche.typeMIME || '') : '';
+        var refuse = !fiche
+            || fiche.blobStatut === 'exporte' || fiche.blobStatut === 'manquant'
+            || (window.ReserveCopies && typeof window.ReserveCopies.estAuxArchives === 'function'
+                && window.ReserveCopies.estAuxArchives(id))
+            || !(type === 'application/pdf' || type.indexOf('image/') === 0);
+        if (refuse) { _refection.ecartees.add(id); return null; }
+        return fiche;
+    }
+
+    function _retirerDeLaFile(el) {
+        var rang = _refection.file.indexOf(el);
+        if (rang !== -1) _refection.file.splice(rang, 1);
+    }
+
+    function _observateurDeRefection() {
+        if (_refection.observateur || typeof IntersectionObserver !== 'function') return _refection.observateur;
+        _refection.observateur = new IntersectionObserver(function(entrees) {
+            entrees.forEach(function(entree) {
+                var el = entree.target;
+                if (entree.isIntersecting) {
+                    if (_refection.file.indexOf(el) === -1) _refection.file.push(el);
                 } else {
-                    // Conteneur div : creer une img a l'interieur via DOM API
-                    // plutot que innerHTML pour eviter une injection XSS si
-                    // l'URL d'un thumbnail importe contenait des guillemets et
-                    // un attribut event-handler. element.src = url assigne la
-                    // chaine telle quelle sans la parser comme HTML.
-                    el.textContent = '';
-                    var img = document.createElement('img');
-                    img.src = url;
-                    img.alt = '';
-                    img.style.maxWidth = '100%';
-                    img.style.maxHeight = '100%';
-                    el.appendChild(img);
+                    _retirerDeLaFile(el);
+                    if (!el.isConnected) _oublier(el);
                 }
-                // Masquer le placeholder frere
-                var placeholder = el.nextElementSibling;
-                if (placeholder && placeholder.tagName === 'SPAN') {
-                    placeholder.style.display = 'none';
+            });
+            _avancerLaRefection();
+        });
+        return _refection.observateur;
+    }
+
+    function _oublier(repere) {
+        _refection.observateur.unobserve(repere);
+        _refection.emplacements.delete(repere);
+    }
+
+    /**
+     * Met un emplacement sans vignette sous surveillance : il entre dans la file quand il est à l'écran.
+     * Une `<img>` vide est rendue en `display:none` : elle n'a pas de boîte, on observe donc son parent
+     * (la case qui montre l'icône du type).
+     */
+    function _surveillerPourRefaire(el, id) {
+        if (!_ficheARefaire(id)) return;
+        var repere = el.tagName === 'IMG' ? el.parentElement : el;
+        var observateur = _observateurDeRefection();
+        if (!repere || !observateur) return;
+        _refection.emplacements.set(repere, el);
+        observateur.observe(repere);
+    }
+
+    /** Refait UNE vignette et la range. Lève une erreur si elle n'a pas pu être faite. */
+    async function _refaireUneVignette(id, fiche) {
+        var blob = await recupererBlob(id);
+        if (!blob) throw new Error('fichier absent');
+        var url = fiche.typeMIME === 'application/pdf'
+            ? (await genererMiniaturePDF(blob)).thumbnail
+            : await genererMiniatureImage(blob);
+        if (!url) throw new Error('vignette vide');
+        stockerThumbnail(id, url);
+        return url;
+    }
+
+    async function _avancerLaRefection() {
+        if (_refection.enCours) return;
+        _refection.enCours = true;
+        try {
+            while (_refection.file.length > 0) {
+                var repere = _refection.file.shift();
+                // Section cachée depuis (`display:none`) : WebKit peut prévenir l'observateur après nous. On ne refait
+                // rien, et on se remet à observer : revenir à l'écran, même sans nouveau rendu, reprend la file.
+                if (repere.isConnected && !repere.getClientRects().length) {
+                    _refection.observateur.unobserve(repere);
+                    _refection.observateur.observe(repere);
+                    continue;
                 }
+                var el = _refection.emplacements.get(repere);
+                _oublier(repere);
+                var id = el ? el.getAttribute('data-thumbnail-id') : '';
+                if (!el || !el.isConnected || !id) continue;
+                // Faite entre-temps (import en cours, même production affichée deux fois) : la poser, sans la refaire.
+                var url = await obtenirThumbnail(id);
+                if (!url) {
+                    var fiche = _ficheARefaire(id);
+                    if (!fiche) continue;
+                    try {
+                        url = await _refaireUneVignette(id, fiche);
+                    } catch (e) {
+                        _refection.echecs.add(id);
+                        console.warn('[Travaux-Stockage] Vignette non refaite:', id, e && e.name);
+                        continue;
+                    }
+                }
+                if (el.isConnected) _poserVignette(el, url);
+                // Rendre la main au navigateur entre deux vignettes : l'écran reste vif, la mémoire se rend.
+                await new Promise(function(suite) { setTimeout(suite, 0); });
             }
+        } finally {
+            _refection.enCours = false;
         }
     }
 

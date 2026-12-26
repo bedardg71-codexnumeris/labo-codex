@@ -116,14 +116,20 @@ test('échelles · « Voir les échelles » d\'un autre trimestre rend l\'aperç
             return { erreur: 'pré-requis absents' };
         }
 
-        window.trimestreActif = 'h2026';
+        // ↻ #479 (1.296) : les échelles d'un trimestre vivent sous `<trimestre>_echellesTemplates`, et le menu
+        // se lit dans la liste des trimestres. L'ancien décor semait `a2025_echelles`, une clé que rien n'écrit.
+        window.db.setSync('trimestres', [
+            { id: 'h2026', nom: 'Hiver 2026', annee: 2026, session: 'H', actif: true },
+            { id: 'a2025', nom: 'Automne 2025', annee: 2025, session: 'A', actif: false }
+        ]);
+        window.db.setSync('trimestreActif', 'h2026');
         await window.db.set('bibliothequeEchelles', []);
         window.db.setSync('repertoiresBibliotheques', []);
 
-        localStorage.setItem('a2025_echelles', JSON.stringify([
+        window.db.setSync('a2025_echellesTemplates', [
             { id: 'ECH_SRC_1', nom: 'Échelle source A25', discipline: 'Français',
               niveaux: [{ label: 'N1' }, { label: 'N2' }] }
-        ]));
+        ]);
 
         await window.afficherBibliothequeEchelles();
 
@@ -131,8 +137,8 @@ test('échelles · « Voir les échelles » d\'un autre trimestre rend l\'aperç
         const preview = document.getElementById('previewEchellesTrimestre');
         if (!select || !preview) return { erreur: 'modale/section import absente' };
 
-        const optionPresente = !!select.querySelector('option[value="a2025_echelles"]');
-        select.value = 'a2025_echelles';
+        const optionPresente = !!select.querySelector('option[value="a2025"]');
+        select.value = 'a2025';
 
         window.afficherEchellesTrimestreModal();
 

@@ -408,7 +408,8 @@ test('productions : « Importer depuis un autre trimestre » au pied de « Dans 
     expect(await page.evaluate(() => JSON.stringify(window.accompagnement.obtenirEntree('import-trimestre-tout-productions'))))
         .toContain('Copie toutes les productions de ce trimestre dans ta bibliothèque. Les originales restent intactes.');
     expect(await page.evaluate(() => JSON.stringify(window.accompagnement.obtenirEntree('import-trimestre-tout-echelles'))))
-        .toContain('Copie toutes les échelles de ce trimestre dans ta bibliothèque. Les originales restent intactes.');
+        // ↻ #479 (1.296) : l'import des échelles écrit dans le trimestre actif, comme celui des grilles ; sa bulle le dit.
+        .toContain('Copie toutes les échelles de ce trimestre dans ton trimestre actif. Les originales restent intactes.');
 
     // Le trimestre choisi remplit le filtre de cours, qui paraît ; « Voir » puis « Importer ».
     await page.locator('#selectTrimestreImport').selectOption('a2025_productions');

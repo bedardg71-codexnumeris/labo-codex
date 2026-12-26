@@ -522,6 +522,7 @@ async function afficherBibliothequePratiques() {
         champsFichier: [{ id: 'fichier-import-pratiques-modal', accept: '.json', onChange: 'importerPratiquesUtilisateur' }],
         avantColonnes: noteMaquettesBibliotheque(data.nbMaquettes) +
             BibliothequeUI.renderAvertissementDoublons(data.doublonsDetectes, {
+                famille: 'pratiques',
                 itemsSelection: data.pratiquesDansBibliotheque,
                 mots: { selection: 'Dans ce trimestre', bibliotheque: 'Dans ta bibliothèque', retirer: 'Retirer de ce trimestre (données conservées)' },
                 actions: {

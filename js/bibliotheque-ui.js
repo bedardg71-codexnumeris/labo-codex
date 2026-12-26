@@ -904,6 +904,9 @@
        la catégorie est calculée et affichée, jamais laissée à un interrupteur.
        =========================================================== */
 
+    /** #291 (1.296 lot A) — les groupes du dernier bandeau rendu, par famille (`comparerDoublons` les lit). */
+    var _doublonsAffiches = {};
+
     var _CATEGORIES_DOUBLON = {
         'collision-id': {
             puce: '<span class="biblio-doublon-puce biblio-doublon-puce--collision" aria-hidden="true"></span>',
@@ -971,6 +974,10 @@
      *        {retirer, supprimer, supprimerPartagee, champParam2}
      *        `champParam2` nomme le champ de l'item à passer en 2e paramètre
      *        (cartouches : 'grilleId'). On ne crée aucune action neuve.
+     *        #291 (1.296 lot A) : `reunir`, le geste de la famille qui réunit deux exemplaires
+     *        identiques (grilles seulement), offert depuis la fenêtre de comparaison.
+     * @param {string} [opts.famille] - #291 (1.296 lot A) : une clé de `ComparerExemplaires.FAMILLES` ;
+     *        avec elle, chaque exemplaire reçoit « Comparer ».
      * @param {Object} [opts.mots] - #1154 : {selection, bibliotheque, retirer}, les mots d'une
      *        fenêtre en deux colonnes (les titres de ses colonnes) ; les autres gardent les leurs.
      * @returns {string} HTML du bandeau ('' si rien à signaler)
@@ -984,6 +991,9 @@
         var lieuBibliotheque = mots.bibliotheque || 'Bibliothèque';
         var titreRetirer = mots.retirer || 'Retirer de ta sélection (données conservées)';
         var selection = Array.isArray(opts.itemsSelection) ? opts.itemsSelection : [];
+        // #291 (1.296 lot A) — « Comparer » : la famille nommée par l'appelant, et les groupes gardés tels
+        // qu'ils sont affichés, pour que la fenêtre compare ce que le bandeau montre.
+        var famille = (opts.famille && window.ComparerExemplaires && window.ComparerExemplaires.FAMILLES[opts.famille]) ? opts.famille : '';
 
         function estDansSelection(item) {
             if (!item) return false;
@@ -993,7 +1003,19 @@
             });
         }
 
-        var blocsHTML = groupes.map(function (groupe) {
+        if (famille) {
+            _doublonsAffiches[famille] = {
+                mots: { selection: lieuSelection, bibliotheque: lieuBibliotheque },
+                reunir: actions.reunir || '',
+                groupes: groupes.map(function (g) {
+                    return g.exemplaires.map(function (ex) {
+                        return { item: ex.item || {}, id: ex.id, nomAffiche: ex.nomAffiche, dansSelection: estDansSelection(ex.item) };
+                    });
+                })
+            };
+        }
+
+        var blocsHTML = groupes.map(function (groupe, rangGroupe) {
             var meta = _CATEGORIES_DOUBLON[groupe.categorie] || _CATEGORIES_DOUBLON.homonymes;
 
             // Un numéro de lignée n'a de sens que s'il y en a plusieurs à
@@ -1001,7 +1023,7 @@
             // qu'un chiffre de plus à lire.
             var nbLignees = new Set(groupe.exemplaires.map(function (e) { return e.lignee; })).size;
 
-            var lignesHTML = groupe.exemplaires.map(function (ex) {
+            var lignesHTML = groupe.exemplaires.map(function (ex, rangExemplaire) {
                 var item = ex.item || {};
                 var dansSelection = estDansSelection(item);
                 var param2 = actions.champParam2 ? item[actions.champParam2] : null;
@@ -1013,6 +1035,18 @@
                     classe: 'btn-secondaire',
                     title: 'Aller à cette carte dans la liste et la mettre en évidence'
                 }];
+                // L'exemplaire est désigné par son RANG, pas par son identifiant : dans une collision,
+                // deux exemplaires portent le même.
+                if (famille) {
+                    boutons.push({
+                        label: 'Comparer',
+                        action: 'BibliothequeUI.comparerDoublons',
+                        param: famille,
+                        param2: rangGroupe + ':' + rangExemplaire,
+                        classe: 'btn-secondaire',
+                        title: 'Comparer cet exemplaire avec un autre du même nom'
+                    });
+                }
 
                 if (dansSelection && actions.retirer) {
                     boutons.push({
@@ -1108,6 +1142,214 @@
                     'Vide le champ de recherche ou les filtres, puis réessaie.');
             }
         }
+    };
+
+    /* ===========================================================
+       #291 (1.296 lot A) — COMPARER DEUX EXEMPLAIRES DU MÊME NOM
+       ===========================================================
+       Lecture seule. Nom, date, provenance, lieu, puis le contenu, les différences marquées par un mot
+       (« Différent ») et pas seulement par une couleur. Un groupe de plus de deux exemplaires se compare
+       deux à la fois : un menu choisit le second. La comparaison est calculée par
+       `ComparerExemplaires.comparerContenus` (js/comparer-exemplaires.js), jamais ici.
+       « Réunir » ne s'offre que pour deux GRILLES identiques, toutes deux dans le trimestre, hors d'un
+       trimestre clos ; le geste appartient à la famille (`actions.reunir`, grilles.js).
+       =========================================================== */
+
+    var MOTS_COMPARER = {
+        titre: function (f) { return 'Comparer deux ' + f.pluriel; },
+        avec: 'Comparer avec',
+        nom: 'Nom', date: 'Modifié le', provenance: 'Origine', lieu: 'Où',
+        sansDate: 'Date inconnue', sansProvenance: 'Aucune origine notée',
+        identiques: function (f) { return 'Ces deux ' + f.pluriel + ' sont identiques.'; },
+        differentes: function (f) { return 'Ces deux ' + f.pluriel + ' sont différentes.'; },
+        chacuneLaSienne: 'Chaque évaluation reste sur la sienne.',
+        memeExemplaire: 'Ces deux lignes portent le même identifiant : c\'est une anomalie de données, pas deux exemplaires à comparer.',
+        colonneChamp: 'Champ', different: 'Différent',
+        pareil: function (n) { return n > 1 ? 'Voir les ' + n + ' lignes pareilles' : 'Voir la ligne pareille'; },
+        vide: '(vide)',
+        reunir: 'Réunir', fermer: 'Fermer'
+    };
+    BibliothequeUI.MOTS_COMPARER = MOTS_COMPARER;
+
+    function _el(tag, classe, texte) {
+        var el = document.createElement(tag);
+        if (classe) el.className = classe;
+        if (texte != null) el.textContent = String(texte);
+        return el;
+    }
+
+    /** La provenance d'un exemplaire, en mots : « Inspiré de… », sinon son auteur, sinon rien de noté. */
+    function _provenanceEnMots(item) {
+        var inspire = BibliothequeUI.formaterInspireDe(item);
+        if (inspire) return inspire;
+        var auteur = BibliothequeUI.resoudreAuteurSource(item);
+        if (auteur && auteur !== 'Inconnu') return BibliothequeUI.auteurAffiche(auteur) || auteur;
+        return MOTS_COMPARER.sansProvenance;
+    }
+
+    function _ligneComparee(libelle, a, b, different) {
+        var tr = _el('tr', different ? 'comparer-ligne comparer-ligne--differente' : 'comparer-ligne');
+        var th = _el('th', null, libelle);
+        th.setAttribute('scope', 'row');
+        tr.appendChild(th);
+        [a, b].forEach(function (v) {
+            tr.appendChild(_el('td', v === '' ? 'comparer-vide' : null, v === '' ? MOTS_COMPARER.vide : v));
+        });
+        tr.appendChild(_el('td', 'comparer-marque', different ? MOTS_COMPARER.different : ''));
+        return tr;
+    }
+
+    /** La phrase du haut de la fenêtre : même exemplaire (anomalie), identiques, ou différentes. */
+    function _phraseDuVerdict(famille, f, memeId, identiques) {
+        if (memeId) return MOTS_COMPARER.memeExemplaire;
+        if (identiques) return MOTS_COMPARER.identiques(f);
+        return MOTS_COMPARER.differentes(f) + (famille === 'grilles' ? ' ' + MOTS_COMPARER.chacuneLaSienne : '');
+    }
+
+    function _trimestreClosSansPermission() {
+        if (typeof window.estTrimestreArchive !== 'function' || !window.estTrimestreArchive()) return false;
+        return !(document.body && document.body.classList.contains('mode-ecriture-temp'));
+    }
+
+    /**
+     * Ouvre la comparaison d'un exemplaire du bandeau avec un autre de son groupe.
+     * @param {string} famille - 'grilles', 'echelles', 'cartouches', 'productions' ou 'pratiques'
+     * @param {string} repere - « rang du groupe:rang de l'exemplaire », tels que le bandeau les a rendus
+     */
+    BibliothequeUI.comparerDoublons = function (famille, repere) {
+        var etat = _doublonsAffiches[famille];
+        var f = window.ComparerExemplaires && window.ComparerExemplaires.FAMILLES[famille];
+        var rangs = String(repere || '').split(':').map(Number);
+        var groupe = etat && etat.groupes[rangs[0]];
+        if (!f || !groupe || !groupe[rangs[1]] || groupe.length < 2) return;
+        var premier = groupe[rangs[1]];
+        var autres = groupe.filter(function (ex, k) { return k !== rangs[1]; });
+        var focusPrecedent = document.activeElement || null;
+
+        var ancien = document.getElementById('overlay-comparer-doublons');
+        if (ancien) ancien.remove();
+        var fond = _el('div', 'modal-overlay actif');
+        fond.id = 'overlay-comparer-doublons';
+        fond.setAttribute('role', 'presentation');
+        var modal = _el('div', 'modal-contenu comparer-modal');
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'comparer-doublons-titre');
+        var titre = _el('h3', 'modal-titre', MOTS_COMPARER.titre(f));
+        titre.id = 'comparer-doublons-titre';
+        modal.appendChild(titre);
+        var section = _el('div', 'modal-section');
+        modal.appendChild(section);
+        var actions = _el('div', 'modal-actions');
+        modal.appendChild(actions);
+        fond.appendChild(modal);
+
+        function fermer() {
+            document.removeEventListener('keydown', surTouche, true);
+            fond.remove();
+            if (focusPrecedent && typeof focusPrecedent.focus === 'function') { try { focusPrecedent.focus(); } catch (e) { /* détaché */ } }
+        }
+        function surTouche(e) { if (e.key === 'Escape') { e.preventDefault(); fermer(); } }
+
+        function etiquette(ex) {
+            var date = _dateItem(ex.item);
+            return ex.nomAffiche + ' #' + BibliothequeUI.genererIdCourt(ex.id) + (date ? ', ' + date : '');
+        }
+
+        function peindre(second) {
+            section.textContent = '';
+            actions.textContent = '';
+
+            if (autres.length > 1) {
+                var choix = _el('label', 'comparer-choix');
+                choix.appendChild(_el('span', null, MOTS_COMPARER.avec));
+                var menu = _el('select', 'comparer-menu');
+                autres.forEach(function (ex, k) {
+                    var option = _el('option', null, etiquette(ex));
+                    option.value = String(k);
+                    if (ex === second) option.selected = true;
+                    menu.appendChild(option);
+                });
+                menu.addEventListener('change', function () { peindre(autres[Number(menu.value)] || autres[0]); });
+                choix.appendChild(menu);
+                section.appendChild(choix);
+            }
+
+            var memeId = premier.id !== '' && premier.id === second.id;
+            var resultat = window.ComparerExemplaires.comparerContenus(famille, premier.item, second.item);
+            var verdict = _el('p', 'comparer-verdict ' + (resultat.identiques ? 'comparer-verdict--identiques' : 'comparer-verdict--differentes'));
+            verdict.setAttribute('role', 'status');
+            verdict.textContent = _phraseDuVerdict(famille, f, memeId, resultat.identiques);
+            section.appendChild(verdict);
+
+            var enveloppe = _el('div', 'comparer-defile');
+            var table = _el('table', 'tableau comparer-tableau');
+            var thead = _el('thead');
+            var tr = _el('tr');
+            [MOTS_COMPARER.colonneChamp, '#' + BibliothequeUI.genererIdCourt(premier.id), '#' + BibliothequeUI.genererIdCourt(second.id), ''].forEach(function (t, k) {
+                var th = _el('th', null, t);
+                th.setAttribute('scope', 'col');
+                if (k === 3) th.setAttribute('aria-label', MOTS_COMPARER.different);
+                tr.appendChild(th);
+            });
+            thead.appendChild(tr);
+            table.appendChild(thead);
+
+            var tbody = _el('tbody');
+            var lieu = function (ex) { return ex.dansSelection ? etat.mots.selection : etat.mots.bibliotheque; };
+            var dateDe = function (ex) { return _dateItem(ex.item) || MOTS_COMPARER.sansDate; };
+            var entete = [
+                [MOTS_COMPARER.date, dateDe(premier), dateDe(second)],
+                [MOTS_COMPARER.provenance, _provenanceEnMots(premier.item), _provenanceEnMots(second.item)],
+                [MOTS_COMPARER.lieu, lieu(premier), lieu(second)]
+            ];
+            entete.forEach(function (l) { tbody.appendChild(_ligneComparee(l[0], l[1], l[2], l[1] !== l[2])); });
+            // Le nom fait partie du contenu (`comparerContenus` le rend en tête) : il n'est pas répété ici.
+            resultat.lignes.filter(function (l) { return l.different; }).forEach(function (l) {
+                tbody.appendChild(_ligneComparee(l.libelle, l.a, l.b, true));
+            });
+            table.appendChild(tbody);
+            enveloppe.appendChild(table);
+            section.appendChild(enveloppe);
+
+            var pareilles = resultat.lignes.filter(function (l) { return !l.different; });
+            if (pareilles.length) {
+                var pli = _el('details', 'comparer-pareil');
+                pli.appendChild(_el('summary', null, MOTS_COMPARER.pareil(pareilles.length)));
+                var enveloppe2 = _el('div', 'comparer-defile');
+                var table2 = _el('table', 'tableau comparer-tableau');
+                var tbody2 = _el('tbody');
+                pareilles.forEach(function (l) { tbody2.appendChild(_ligneComparee(l.libelle, l.a, l.b, false)); });
+                table2.appendChild(tbody2);
+                enveloppe2.appendChild(table2);
+                pli.appendChild(enveloppe2);
+                section.appendChild(pli);
+            }
+
+            var btnFermer = _el('button', 'btn btn-neutre', MOTS_COMPARER.fermer);
+            btnFermer.type = 'button';
+            btnFermer.addEventListener('click', fermer);
+            actions.appendChild(btnFermer);
+
+            var reunissable = famille === 'grilles' && etat.reunir && !memeId && resultat.identiques
+                && premier.dansSelection && second.dansSelection && !_trimestreClosSansPermission()
+                && typeof window[etat.reunir] === 'function';
+            if (reunissable) {
+                var btnReunir = _el('button', 'btn btn-principal', MOTS_COMPARER.reunir);
+                btnReunir.type = 'button';
+                btnReunir.addEventListener('click', function () {
+                    fermer();
+                    window[etat.reunir](premier.id, second.id);
+                });
+                actions.appendChild(btnReunir);
+            }
+        }
+
+        peindre(autres[0]);
+        document.body.appendChild(fond);
+        document.addEventListener('keydown', surTouche, true);
+        var aFocaliser = actions.querySelector('button');
+        if (aFocaliser) aFocaliser.focus();
     };
 
     /**
