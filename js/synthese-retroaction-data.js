@@ -175,7 +175,7 @@
     /** Les critères d'une copie non recevable gardent leur nom et leur commentaire ; ni niveau, ni points, ni calcul. */
     function sansNiveauxDesCriteres(criteres, nonRecevable) {
         if (!nonRecevable) return criteres;
-        return criteres.map(c => Object.assign({}, c, { code: '', points: null, tranche: '', algo: null }));
+        return criteres.map(c => Object.assign({}, c, { code: '', points: null, tranche: '', algo: null, projection: null }));
     }
 
     /**
@@ -631,6 +631,27 @@
         return window.bareme.texteAtteint(def, points);
     }
 
+    /**
+     * #668, lot 6 (24 déc. 2026) — L'ENCADRÉ DE L'ÉPREUVE UNIFORME, SOUS LE CRITÈRE QUI PORTE LA PROJECTION.
+     * Construit depuis les NOMBRES (`erreurs`, `mots`) par le registre (`projectionAlgo.encadre`), jamais depuis
+     * le commentaire gelé : une production déjà évaluée, ou sans erreur, le reçoit aussi. `null` : pas d'encadré.
+     * Les noms des paliers, le service et le lien sont tapés par l'enseignant·e : ils passent par
+     * l'anonymisation, comme les rétroactions (#566).
+     */
+    function encadreDeLaProjection(def, erreurs, mots, da) {
+        const P = (typeof window !== 'undefined') ? window.projectionAlgo : null;
+        if (!P || typeof P.encadre !== 'function') return null;
+        const e = P.encadre(def, { erreurs: erreurs, mots: mots });
+        if (!e) return null;
+        const anonyme = (t) => (t && typeof anonymiserTexteRetroaction === 'function') ? anonymiserTexteRetroaction(t, da) : t;
+        return Object.assign({}, e, {
+            paliers: e.paliers.map(p => Object.assign({}, p, { libelle: anonyme(p.libelle) })),
+            service: anonyme(e.service),
+            lien: anonyme(e.lien),
+            ligneService: anonyme(e.ligneService)
+        });
+    }
+
     function construireCriteres(evaluation, grille, cartouche) {
         const criteres = Array.isArray(evaluation.criteres) ? evaluation.criteres : [];
         const grilleCriteres = (grille && Array.isArray(grille.criteres)) ? grille.criteres : [];
@@ -716,7 +737,9 @@
                 points:  points,
                 tranche: tranche,
                 comment: commentaire,
-                algo:    algo
+                algo:    algo,
+                // #668, lot 6 : l'encadré naît des mêmes nombres que la ligne compacte ; sans elle, pas d'encadré.
+                projection: algo ? encadreDeLaProjection(def, algo.erreurs, algo.mots, evaluation.etudiantDA) : null
             };
         });
     }
