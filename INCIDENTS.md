@@ -145,9 +145,10 @@ incluent :
 
 ### 4.2 Décision
 
-L'évaluation est documentée dans l'entrée du registre (§7). En cas
-d'incertitude sur la qualification de « risque sérieux », l'auteur
-**consulte le responsable PRP du Cégep** avant de décider.
+L'évaluation est documentée dans l'entrée du registre (§7). Si l'incident
+touche des renseignements d'élèves, l'enseignant·e **en avise sans attendre
+le responsable de la protection des renseignements personnels de son
+cégep**. C'est le cégep qui évalue le risque et qui décide des avis à donner.
 
 ### 4.3 Si « risque sérieux de préjudice » est constaté
 
@@ -175,7 +176,8 @@ Obligations cumulatives (P-39.1, art. 3.5 ; A-2.1, art. 63.8) :
   1er septembre 2026, cf. `DEPLOY.md` §3.6 —, fermer temporairement le repo).
 - **Documenter** : capture d'écran, copie de logs, état exact au moment
   de la découverte.
-- **Informer** les personnes habilitées (PRP du Cégep si pertinent).
+- **Aviser** le responsable de la protection des renseignements personnels
+  du cégep dès qu'un renseignement d'élève est touché.
 
 ### 5.2 Court terme (premières semaines)
 
