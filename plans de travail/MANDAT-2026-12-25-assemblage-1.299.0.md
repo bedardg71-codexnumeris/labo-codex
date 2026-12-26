@@ -46,6 +46,8 @@ Verdict vert. Accord : Grégoire, 25 déc. 2026, 17 h 03 (« Oui feu vert »), p
 - Ensuite seulement : la 1.298.0 finale (`3edcd87eb`) et la 1.296.0 en ligne jointes, release refaite (build 1225-1919), Vitest entier vert (16 120), les six bancs neufs rejoués. Les suites entières n'ont pas été rejouées après cette réunion, qui n'apporte au code que les Nouvelles et les numéros de version.
 
 - LIMITE DU TRI ci-dessus : la comparaison s'est faite avec la 1.298.0 seulement. Deux rouges des guides (`je-regarde-cours:117`, `je-regarde-recevoir:160`) étaient des défauts de la 1.298.0, trouvés par Safari et corrigés depuis (`js/parcours-moteur.js`, `js/parcours-cours.js`), repris ici le 26 déc. Sur le Mac, un rouge se compare à `main` et par la LIGNE de l'échec, jamais par son titre.
+- Troisième balayage WebKit de Linux, sur `29f34da0b` (1.298.0 corrigée jointe ; passage 51961814537) : 46 rouges, autant que la 1.298.0 (51902187770) et que la 1.296.0 en ligne (51837607217). Comparés par la LIGNE aux deux : aucun propre à la version. Ceux que le balayage de la 1.296.0 n'avait pas (`codex-de-depart:51`, `exporter-des-travaux-une-carte-895`, `tampons-observation-lot-1-regler:242`) rougissent aussi sur elle, aux mêmes lignes, rejoués ici.
+- `je-regarde-recevoir`, essais « B » : NON JUGÉS dans le nuage, sur aucune version (WebKit de Linux n'enregistre pas le blob témoin, ligne 114). Sur le Mac, ils doivent être VERTS.
 
 ## Ce que ce verdict ne couvre pas
 
