@@ -58,6 +58,11 @@ import { attendreApplication } from './harness/attendre-application.js';
 // ↻ 23 déc. 2026 (assemblage de la 1.288.0) — l'écran « accueil » SEUL repris, à la main : le lien « Guides pédagogiques »
 // mène à `suivi|suivi-depistage` (avant : la page Observation de Labo ; lot D, #1381). Seul écart mesuré sous WebKit Linux.
 //
+// ↻ 26 déc. 2026 (assemblage de la 1.298.0, règle 18 cas 2) — l'écran « résultats » de « Par spécifications » SEUL repris, à la
+// main : --tn-fixe-gauche passe de 363,59375 à 362,15625 px, la valeur mesurée sous WebKit sur le Mac et sous Linux (1.296.0 sous
+// Linux : 363,625). L'échelle des tailles de texte (1.298) resserre la colonne des noms de 1,4 px, comme la police l'avait élargie
+// le 8 déc. Tout le reste de l'écran est identique.
+//
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.
 
