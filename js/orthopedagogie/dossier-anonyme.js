@@ -30,7 +30,7 @@ var MOTS = {
     relireLaisser: 'Le laisser : ce n\'est pas un nom',                                                  // A12
     relireRemplacer: function(p) { return 'Le remplacer par « ' + p.propose + ' »'; },                   // A12
     relireRetirer: 'Le retirer',                                                                         // A12
-    // 26 déc. 2026 : un texte écrit pour tout un sous-groupe, relu en entier (fichier des suivis). Mots À VALIDER (G1 à G3).
+    // 26 déc. 2026 : un texte écrit pour tout un sous-groupe, relu en entier (fichier des suivis). Mots VALIDÉS par Grégoire le 26 déc. 2026, 7 h 46 (G1 à G3).
     relireGroupeQuestion: function(p) { return '« ' + p.mot + ' » Ce texte a été écrit pour tout un sous-groupe. Relis-le : nomme-t-il encore quelqu\'un ?'; },   // G1
     relireGroupeGarder: 'Le garder dans le fichier',                                                     // G2
     relireGroupeRetirer: 'Retirer ce texte du fichier',                                                  // G3

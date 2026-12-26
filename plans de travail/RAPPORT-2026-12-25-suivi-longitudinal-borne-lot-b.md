@@ -97,7 +97,7 @@ Bancs : E3, E3b, E3c, E3d (témoin par mutation), G1b (la relecture à l'écran,
 vert sauf l'essai connu de fin de semaine, repris de main (d47052a2a). La fenêtre de relecture d'un texte entier n'a
 été vue dans AUCUN navigateur.
 
-### Mots neufs à valider
+### Mots neufs : VALIDÉS par Grégoire le 26 déc. 2026, 7 h 46 (« Validé »), avec la S3 refaite
 
 | N° | Où | Texte |
 |---|---|---|
