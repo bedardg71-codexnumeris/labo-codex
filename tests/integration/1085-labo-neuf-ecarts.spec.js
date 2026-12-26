@@ -54,10 +54,11 @@ async function allerA(page, onglet, sousOnglet) {
 }
 
 const CHAMPS = ['v2-pref-fenetre-patterns', 'v2-seuil-risque', 'v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon'];
-const boite = (page, id) => page.evaluate((i) => {
+// Une seule lecture pour les cinq champs : lus un à un, la page pouvait finir de se poser entre deux (849 puis 841 px, 26 déc. 2026).
+const boites = (page) => page.evaluate((ids) => Object.fromEntries(ids.map((i) => {
     const r = document.getElementById(i).closest('.groupe-form').getBoundingClientRect();
-    return { haut: Math.round(r.top + window.scrollY), gauche: Math.round(r.left), droite: Math.round(r.right), largeur: Math.round(r.width) };
-}, id);
+    return [i, { haut: Math.round(r.top + window.scrollY), gauche: Math.round(r.left), droite: Math.round(r.right), largeur: Math.round(r.width) }];
+})), CHAMPS);
 
 for (const [largeur, hauteur] of [[1180, 900], [820, 1180]]) {
     test(`#1085 · 8.2, 8.3, 8.8 — Suivi › Dépistage à ${largeur} px : les réglages en rangées, plage et étiquettes sous chacun`, async ({ page }) => {
@@ -67,8 +68,7 @@ for (const [largeur, hauteur] of [[1180, 900], [820, 1180]]) {
         await ouvrir(page, largeur, hauteur);
         await allerA(page, 'suivi', 'suivi-depistage');
 
-        const b = {};
-        for (const id of CHAMPS) b[id] = await boite(page, id);
+        const b = await boites(page);
         if (largeur > 850) {
             // Deux par rangée : la fenêtre et la sensibilité côte à côte ; deux seuils côte à côte, le troisième dessous.
             expect(b['v2-seuil-risque'].haut).toBe(b['v2-pref-fenetre-patterns'].haut);
