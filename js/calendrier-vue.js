@@ -558,7 +558,10 @@ function dessinerCalendrierScolaire(cadreCalendrier) {
 
     // Déterminer les mois à afficher selon la session (3 sessions : H/E/A)
     // Hiver = janvier–avril, Été = mai–juillet, Automne = août–décembre
-    const dateDebut = cadreCalendrier.dateDebut || '2025-08-21';
+    // #393 (24 déc. 2026) : plus de date de repli de 2025 ; `direCalendrierSansDates` a déjà parlé pour un
+    // trimestre sans dates, et l'ancien nom `debutTrimestre` est lu comme elle le lit.
+    const dateDebut = cadreCalendrier.dateDebut || cadreCalendrier.debutTrimestre;
+    if (!dateDebut) return;
     const moisDebut = parseInt(dateDebut.split('-')[1], 10);
     const session = window.sessionDepuisMois ? window.sessionDepuisMois(moisDebut)
                   : ((moisDebut >= 1 && moisDebut <= 6) ? 'H' : 'A');

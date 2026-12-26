@@ -1867,6 +1867,56 @@ function fusionnerDonneesPersoImportees(valeurEspace, valeurFichier, famille) {
 }
 
 /**
+ * #393 (24 déc. 2026) — le nom de l'auteur d'un fichier, pour la COMPARAISON seulement : sans majuscules,
+ * sans accents, sans espaces. « Élise  Côté » et « elise cote » sont la même personne ; avant, une
+ * majuscule ou un accent de différence faisait passer sa propre sauvegarde pour celle d'un collègue.
+ * Pure.
+ * @param {string} nom
+ * @returns {string}
+ */
+function cleNomAuteurFichier(nom) {
+    return String(nom || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
+}
+
+/**
+ * #393 (24 déc. 2026) — la case « Enseignants » AJOUTE les profils du fichier à ceux de l'espace ; avant,
+ * elle remplaçait toute la liste. Un profil du fichier est « déjà là » s'il a l'identifiant d'un profil de
+ * l'espace, sinon son courriel (`cleNaturelle` : ni casse ni espaces). Le profil de l'espace reste tel
+ * quel : rien n'est retiré, rien n'est réécrit (skill integrite-globaux, § 3.2 : ajouter sans remplacer).
+ * Deux profils du fichier de même identité n'entrent qu'une fois. Pure.
+ * @param {*} valeurEspace - la liste `enseignants` de l'espace
+ * @param {*} valeurFichier - celle du fichier
+ * @returns {{valeur: Array, ecrire: boolean, entrees: number}}
+ */
+function fusionnerEnseignantsImportes(valeurEspace, valeurFichier) {
+    const base = Array.isArray(valeurEspace) ? valeurEspace : [];
+    if (!Array.isArray(valeurFichier)) return { valeur: base, ecrire: false, entrees: 0 };
+    const cleCourriel = (e) => String((e && e.courriel) || '').trim().replace(/\s+/g, ' ').toUpperCase();
+    const ids = new Set();
+    const courriels = new Set();
+    const retenir = (e) => {
+        if (e.id !== undefined && e.id !== null && e.id !== '') ids.add(String(e.id));
+        if (cleCourriel(e)) courriels.add(cleCourriel(e));
+    };
+    base.forEach(e => { if (e && typeof e === 'object') retenir(e); });
+    const nouveaux = [];
+    valeurFichier.forEach(e => {
+        if (!e || typeof e !== 'object' || Array.isArray(e)) return;
+        const aId = e.id !== undefined && e.id !== null && e.id !== '';
+        if (aId && ids.has(String(e.id))) return;
+        if (cleCourriel(e) && courriels.has(cleCourriel(e))) return;
+        if (!aId && !cleCourriel(e)) {
+            // Ni identifiant ni courriel : seul un profil identique en tout point est « déjà là ».
+            const contenu = JSON.stringify(e);
+            if (base.concat(nouveaux).some(x => JSON.stringify(x) === contenu)) return;
+        }
+        retenir(e);
+        nouveaux.push(e);
+    });
+    return { valeur: base.concat(nouveaux), ecrire: nouveaux.length > 0, entrees: nouveaux.length };
+}
+
+/**
  * #1012, les mots (décision de Grégoire, 2 oct. 2026, 15 h 05) — « N date(s) de présences »
  * compte des DATES distinctes (une date de cours, tous élèves confondus), et non des fiches
  * (une par élève et par jour). Une valeur qui n'est pas une liste (un ancien format, rangé
@@ -2332,6 +2382,33 @@ window.toggleDonneesPersoImportFromEl = function(el) {
     toggleDonneesPersoImport(el.checked);
 };
 
+/**
+ * #393 (24 déc. 2026) : les profils du fichier S'AJOUTENT à la liste `enseignants` (par identifiant, sinon
+ * par courriel) ; avant, la case remplaçait toute la liste. Lu et écrit dans la file de la clé.
+ * @param {*} enseignantsFichier
+ * @returns {Promise<number>} le nombre de profils entrés
+ */
+async function _importerEnseignants(enseignantsFichier) {
+    if (!Array.isArray(enseignantsFichier) || enseignantsFichier.length === 0) return 0;
+    let resultat = { entrees: 0 };
+    await db.modifier('enseignants', function(lus) {
+        resultat = fusionnerEnseignantsImportes(lus, enseignantsFichier);
+        return resultat.ecrire ? resultat.valeur : undefined;
+    }, []);
+    return resultat.entrees;
+}
+
+/** #393 : le nom de l'auteur·e d'un fichier tel qu'il y est écrit (casse et accents gardés), pour l'affichage. */
+function _nomAuteurTelQuEcrit(infoCoursBrut) {
+    let info = infoCoursBrut;
+    if (typeof info === 'string') { try { info = JSON.parse(info); } catch (e) { return ''; } }
+    if (!info || typeof info !== 'object') return '';
+    if (info.prenomEnseignant || info.nomEnseignant) return `${info.prenomEnseignant || ''} ${info.nomEnseignant || ''}`.trim();
+    if (typeof info.enseignant === 'string') return info.enseignant.trim();
+    if (info.enseignant && (info.enseignant.prenom || info.enseignant.nom)) return `${info.enseignant.prenom || ''} ${info.enseignant.nom || ''}`.trim();
+    return '';
+}
+
 function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
     const cles = Object.keys(config);
     const nbCles = cles.length;
@@ -2386,8 +2463,10 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
         } catch (e) { console.warn('[Import-Export] auteur import extraction skipped:', e.message || e); }
     }
 
-    // Déterminer si c'est un collègue (auteurs différents ET non vides)
-    const estCollègue = auteurImport && utilisateurActuel && auteurImport !== utilisateurActuel;
+    // Déterminer si c'est un collègue (auteurs différents ET non vides).
+    // #393 : la comparaison ignore les majuscules, les accents et les espaces (cleNomAuteurFichier).
+    const estCollègue = !!(auteurImport && utilisateurActuel
+        && cleNomAuteurFichier(auteurImport) !== cleNomAuteurFichier(utilisateurActuel));
 
     // 🆕 Beta 96.2 : Logique améliorée pour la source
     // - Si auteur identifié dans fichier mais pas de profil local → restauration sur nouvel appareil (OK)
@@ -2409,6 +2488,8 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
 
     // Stocker pour utilisation dans executerImportSelectif
     analyseImportEnCours.estCollègue = estCollègue;
+    // Le nom tel qu'il est écrit dans le fichier, pour la phrase de confirmation (#393).
+    const nomAuteurAffiche = _nomAuteurTelQuEcrit(config.infoCours) || auteurImport;
     analyseImportEnCours.auteurImport = auteurImport;
     analyseImportEnCours.sourceInconnue = sourceInconnue;
     analyseImportEnCours.restaurationNouvelAppareil = restaurationNouvelAppareil;
@@ -2551,20 +2632,10 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
 
                     <!-- 🆕 Beta 96.2 : Données personnelles importables SI c'est sa propre sauvegarde ou restauration -->
                     ${(analyse.donnees.etudiants.count > 0 || analyse.donnees.presences.count > 0 || analyse.donnees.evaluations.count > 0) ? `
-                    ${estCollègue ? `
-                    <!-- Fichier d'un collègue : bloquer import données perso (pas de bypass possible) -->
-                    <div style="background: var(--alerte-fond-erreur, #f8d7da); border-radius: 8px; padding: 15px; margin-bottom: 10px; border-left: 4px solid var(--rouge-erreur);">
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
-                            ${analyse.donnees.etudiants.count > 0 ? `<span style="background: var(--alerte-fond-erreur, #f5c6cb); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--rouge-erreur);">Étudiants (${analyse.donnees.etudiants.count})</span>` : ''}
-                            ${analyse.donnees.presences.count > 0 ? `<span style="background: var(--alerte-fond-erreur, #f5c6cb); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--rouge-erreur);">Présences (${analyse.donnees.presences.count} dates)</span>` : ''}
-                            ${analyse.donnees.evaluations.count > 0 ? `<span style="background: var(--alerte-fond-erreur, #f5c6cb); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--rouge-erreur);">Notes (${analyse.donnees.evaluations.cles.length} ensemble(s))</span>` : ''}
-                        </div>
-                        <p style="margin: 0; font-size: var(--taille-controle); color: var(--rouge-erreur);">
-                            <strong>Partage impossible</strong> – Ces données appartiennent à un collègue et ne peuvent pas être importées.
-                        </p>
-                    </div>
-                    ` : (sourceInconnue && !restaurationNouvelAppareil) ? `
-                    <!-- Source inconnue : permettre bypass avec confirmation -->
+                    ${(estCollègue || (sourceInconnue && !restaurationNouvelAppareil)) ? `
+                    <!-- Source inconnue, ou nom d'auteur·e différent (#393, 24 déc. 2026) : les données des élèves
+                         restent fermées tant que la case de confirmation n'est pas cochée. Avant, un nom différent
+                         les bloquait sans recours : une faute de frappe dans son propre nom fermait sa sauvegarde. -->
                     <div id="sectionDonneesPerso" style="background: var(--alerte-fond-attention); border-radius: 8px; padding: 15px; margin-bottom: 10px; border-left: 4px solid var(--btn-annuler);">
                         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
                             ${analyse.donnees.etudiants.count > 0 ? `<span style="background: var(--alerte-fond-attention); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-fonce);">Étudiants (${analyse.donnees.etudiants.count})</span>` : ''}
@@ -2572,7 +2643,9 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                             ${analyse.donnees.evaluations.count > 0 ? `<span style="background: var(--alerte-fond-attention); padding: 4px 10px; border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-fonce);">Notes (${analyse.donnees.evaluations.cles.length} ensemble(s))</span>` : ''}
                         </div>
                         <p style="margin: 0 0 12px 0; font-size: var(--taille-controle); color: var(--gris-fonce);">
-                            <strong>Source non identifiée</strong> – Le fichier ne contient pas d'information sur son auteur.
+                            ${estCollègue
+                                ? `Ce fichier porte le nom de ${echapperHtml(nomAuteurAffiche)}. Si c'est bien ta sauvegarde, confirme-le pour restaurer les données des élèves.`
+                                : `<strong>Source non identifiée</strong> – Le fichier ne contient pas d'information sur son auteur.`}
                         </p>
                         <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px; background: var(--surface-conteneur, #162c36); border-radius: 6px; border: 2px solid var(--btn-annuler);">
                             <input type="checkbox" id="confirmMaSauvegarde" data-on-change="toggleDonneesPersoImportFromEl" style="width: 20px; height: 20px;">
@@ -3764,9 +3837,11 @@ async function executerImportSelectif() {
         // Les autres cases remplacent encore (inscrit sous #1012).
         // 🆕 Beta 96.2 : Bloquer import données perso SEULEMENT si collègue ou source vraiment inconnue
         // Permettre si : sauvegarde personnelle OU restauration sur nouvel appareil OU confirmation utilisateur
+        // #393 (24 déc. 2026) : la confirmation lève aussi le refus d'un nom d'auteur·e différent.
         const bloquerDonneesPerso = analyseImportEnCours &&
+            !analyseImportEnCours.confirmeMaSauvegarde &&
             (analyseImportEnCours.estCollègue ||
-             (analyseImportEnCours.sourceInconnue && !analyseImportEnCours.restaurationNouvelAppareil && !analyseImportEnCours.confirmeMaSauvegarde));
+             (analyseImportEnCours.sourceInconnue && !analyseImportEnCours.restaurationNouvelAppareil));
 
         // Étudiants
         if (isChecked('etudiants') && !bloquerDonneesPerso) {
@@ -3904,15 +3979,12 @@ async function executerImportSelectif() {
             }
         }
 
-        // Enseignants (clé globale)
-        if (isChecked('enseignants')) {
-            if (donnees.enseignants) {
-                var enseignants = parseValeur(donnees.enseignants);
-                if (Array.isArray(enseignants) && enseignants.length > 0) {
-                    await db.set('enseignants', enseignants);
-                    compteurs.donnees++;
-                    details.push(`${enseignants.length} enseignant(s)`);
-                }
+        // Enseignants (clé globale) — #393 : ajoutés, jamais remplacés (_importerEnseignants).
+        if (isChecked('enseignants') && donnees.enseignants) {
+            const nbEnseignants = await _importerEnseignants(parseValeur(donnees.enseignants));
+            if (nbEnseignants > 0) {
+                compteurs.donnees++;
+                details.push(`${nbEnseignants} enseignant(s)`);
             }
         }
 
@@ -4313,6 +4385,8 @@ window.verifierUniciteIds = verifierUniciteIds; // #292 : exposé pour chargerCo
 window.fusionnerParIdentite = fusionnerParIdentite; // #448
 window.rebrancherReferences = rebrancherReferences; // #627 : aussi pour reserve-ouvrir.js et partage-import.js
 window.fusionnerCopiesImportees = fusionnerCopiesImportees; // #1012 : exposé pour ses essais
+window.cleNomAuteurFichier = cleNomAuteurFichier;   // #393 : exposées pour leurs essais
+window.fusionnerEnseignantsImportes = fusionnerEnseignantsImportes;
 window.fusionnerDonneesPersoImportees = fusionnerDonneesPersoImportees; // #1012, les quatre cases : exposé pour ses essais
 window.dasElevesEcartes = dasElevesEcartes; // #1012, l'élève désinscrit : exposé pour ses essais
 window.ecarterElevesDesinscrits = ecarterElevesDesinscrits; // #1012, l'élève désinscrit : exposé pour ses essais

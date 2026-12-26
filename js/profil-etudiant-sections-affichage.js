@@ -1114,8 +1114,8 @@ function genererSectionAccompagnement(da) {
                      donc avant tout chiffre : il faut le lire avant de lire ce
                      qu'il disqualifie, pas après. -->
                 ${conversionAveugle ? `
-                <div style="margin: 12px 0; padding: 10px 12px; background: var(--alerte-fond-attention, rgba(232,168,56,0.10)); border-left: 3px solid var(--orange-attention, #e8a838); border-radius: 0 4px 4px 0; font-size: var(--taille-controle); color: var(--gris-fonce);">
-                    <strong style="color: var(--orange-attention, #e8a838);">Dépistage incomplet</strong><br>
+                <div style="margin: 12px 0; padding: 10px 12px; background: var(--alerte-fond-attention, rgba(232,168,56,0.10)); border-left: 3px solid var(--alerte-bordure-attention); border-radius: 0 4px 4px 0; font-size: var(--taille-controle); color: var(--gris-fonce);">
+                    <strong style="color: var(--alerte-texte-attention);">Dépistage incomplet</strong><br>
                     ${echapperHtml(conversionAveugle.message)}
                 </div>` : ''}
 
@@ -1298,7 +1298,7 @@ function genererSectionAccompagnement(da) {
                     if (!isNaN(aVal) && window.sousLePalierRares(aVal)) alertes.push('Assiduité ' + alerteContexte.A);
                     if (!isNaN(cVal) && window.sousLePalierRares(cVal)) alertes.push('Complétion ' + alerteContexte.C);
                     if (alertes.length === 0) return '';
-                    return '<div style="margin-top: 12px; padding: 8px 12px; background: var(--alerte-fond-attention, rgba(232,168,56,0.08)); border-left: 3px solid var(--orange-attention, #e8a838); border-radius: 0 4px 4px 0; font-size: var(--taille-controle); color: var(--orange-attention, #e8a838);">' +
+                    return '<div style="margin-top: 12px; padding: 8px 12px; background: var(--alerte-fond-attention, rgba(232,168,56,0.08)); border-left: 3px solid var(--alerte-bordure-attention); border-radius: 0 4px 4px 0; font-size: var(--taille-controle); color: var(--alerte-texte-attention);">' +
                         '<strong>Mobilisation :</strong> ' + alertes.join(' · ') +
                         '</div>';
                 })()}

@@ -625,7 +625,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     padding: 10px 14px;
     font-size: var(--taille-controle);
     max-width: 320px;
-    box-shadow: var(--shadow-elevee, 0 4px 12px rgba(0,0,0,0.3));
+    box-shadow: var(--shadow-prononce);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -683,8 +683,8 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     padding: 12px 14px;
     background: var(--surface-carte);
     color: var(--texte-principal);
-    border: 1px solid var(--bordure, var(--bordure-moyenne));
-    border: 1px solid var(--bordure, color-mix(in srgb, var(--accent-primaire) 25%, transparent));
+    border: 1px solid var(--bordure-moyenne);
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-left: 3px solid var(--acc-fond);
     border-radius: 6px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
@@ -716,7 +716,7 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
     justify-content: space-between;
     gap: 8px;
     margin-top: 6px;
-    border-top: 1px solid var(--bordure, rgba(127, 127, 127, 0.15));
+    border-top: 1px solid var(--bordure-moyenne);
     padding-top: 8px;
 }
 
@@ -776,8 +776,8 @@ body.aide-contextuelle-active .btn-aide-contextuelle,
 .glossaire-filtre {
     padding: 6px 14px;
     background: transparent;
-    border: 1px solid var(--bordure, var(--bordure-moyenne));
-    border: 1px solid var(--bordure, color-mix(in srgb, var(--accent-primaire) 25%, transparent));
+    border: 1px solid var(--bordure-moyenne);
+    border: 1px solid color-mix(in srgb, var(--accent-primaire) 25%, transparent);
     border-radius: 999px;
     color: var(--texte-principal);
     cursor: pointer;

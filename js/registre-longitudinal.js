@@ -880,7 +880,7 @@
         note.setAttribute('inputmode', 'decimal');
         note.setAttribute('maxlength', '5');
         // Ni .btn-ajouter ni .btn-supprimer sur cet écran : la garde du mode archive les ferme, et le registre n'est pas un trimestre.
-        const bouton = poser(formulaire, 'button', 'btn btn-confirmer btn-sm rl-cible', MOTS.ajouter);
+        const bouton = poser(formulaire, 'button', 'btn btn-confirmer rl-cible', MOTS.ajouter);
         bouton.type = 'submit';
         bouton.setAttribute('data-action', 'ajouterResultatLongitudinal');
         bouton.setAttribute('data-prevent', '');
@@ -935,7 +935,7 @@
             const resultats = resultatsDe(e);
             // Geste RARE de réparation, répété à chaque rangée : .btn-neutre (gris du design system) — mesuré le 18 sept. à 768 px,
             // .btn-annuler (orange) et .btn-secondaire (bleu plein) dominaient la liste.
-            const retrait = poser(entete, 'button', 'btn btn-neutre btn-sm rl-cible', MOTS.retirerDuRegistre);
+            const retrait = poser(entete, 'button', 'btn btn-neutre rl-cible', MOTS.retirerDuRegistre);
             retrait.type = 'button';
             retrait.setAttribute('data-action', 'retirerEleveLongitudinal');
             retrait.dataset.da = da;
@@ -950,7 +950,7 @@
             resultats.forEach((r, i) => {
                 const ligne = poser(sousListe, 'li', 'rl-resultat-ulterieur');
                 poser(ligne, 'span', '', libelleResultat(r) + (r.origine === 'cadre' ? ' — ' + MOTS.duCadre : ''));
-                const bouton = poser(ligne, 'button', 'btn btn-annuler btn-sm rl-cible', MOTS.retirer);
+                const bouton = poser(ligne, 'button', 'btn btn-annuler rl-cible', MOTS.retirer);
                 bouton.type = 'button';
                 bouton.setAttribute('data-action', 'retirerResultatLongitudinal');
                 bouton.dataset.da = da;

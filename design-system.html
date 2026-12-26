@@ -3288,6 +3288,105 @@
     </div>
 </section>
 
+<section id="marques-et-coin-outils" class="guide-section">
+    <h2 class="guide-section-title">27. Marques de champ et coin d'outils d'un bloc</h2>
+    <p class="guide-section-intro">Composants nés du chantier des fiches de la Conception (#504, #507, août et septembre 2026), inscrits ici par la 1.302 (#519, constat C1) : la marque « recommandé » et sa légende, le bouton d'icône nu, les chevrons de réordonnancement et le coin d'outils qui les réunit.</p>
+
+    <div class="guide-component">
+        <h3 class="guide-component-title">Spécimens</h3>
+        <div class="ref-dual">
+            <div class="ref-panel ref-panel-sombre">
+                <div class="ref-panel-label">Mode sombre</div>
+                <div style="display:flex;flex-direction:column;gap:14px;font-size:0.875rem">
+                    <p class="legende-marques">
+                        <span class="champ-requis">*</span> Champ obligatoire — l'enregistrement est refusé sans lui.
+                        &nbsp;·&nbsp;
+                        <span class="champ-recommande">*</span> Recommandé — l'application fonctionne sans, mais une information disparaît ailleurs.
+                    </p>
+                    <div class="groupe-form" style="margin:0">
+                        <label>Nom de la production <span class="champ-requis" title="Champ obligatoire">*</span></label>
+                        <input type="text" class="controle-form" value="Analyse littéraire" aria-label="Spécimen : nom">
+                    </div>
+                    <div class="groupe-form" style="margin:0">
+                        <label>Activité d'apprentissage <span class="champ-recommande" title="Recommandé">*</span></label>
+                        <input type="text" class="controle-form" value="" aria-label="Spécimen : activité">
+                    </div>
+                    <div class="carte" style="position:relative;margin:0;padding:14px 150px 14px 14px">
+                        <strong>Critère 2 · Rigueur</strong>
+                        <div class="bloc-coin-outils">
+                            <button type="button" class="pipeline-btn-reorder" title="Monter" aria-label="Monter le critère"><img src="icons/luciole/haut.svg" alt=""></button>
+                            <button type="button" class="pipeline-btn-reorder" title="Descendre" aria-label="Descendre le critère"><img src="icons/luciole/bas.svg" alt=""></button>
+                            <button type="button" class="btn-mini btn-icone-nu" title="Retirer le critère" aria-label="Retirer le critère"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div class="pipeline-reorder-btns">
+                            <button type="button" class="pipeline-btn-reorder" title="Monter" disabled><img src="icons/luciole/haut.svg" alt=""></button>
+                            <button type="button" class="pipeline-btn-reorder" title="Descendre"><img src="icons/luciole/bas.svg" alt=""></button>
+                        </div>
+                        <span>copie-01.pdf (une ligne de l'import, chevrons empilés)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="ref-panel ref-panel-clair mode-clair">
+                <div class="ref-panel-label">Mode clair</div>
+                <div style="display:flex;flex-direction:column;gap:14px;font-size:0.875rem">
+                    <p class="legende-marques">
+                        <span class="champ-requis">*</span> Champ obligatoire — l'enregistrement est refusé sans lui.
+                        &nbsp;·&nbsp;
+                        <span class="champ-recommande">*</span> Recommandé — l'application fonctionne sans, mais une information disparaît ailleurs.
+                    </p>
+                    <div class="groupe-form" style="margin:0">
+                        <label>Nom de la production <span class="champ-requis" title="Champ obligatoire">*</span></label>
+                        <input type="text" class="controle-form" value="Analyse littéraire" aria-label="Spécimen : nom">
+                    </div>
+                    <div class="groupe-form" style="margin:0">
+                        <label>Activité d'apprentissage <span class="champ-recommande" title="Recommandé">*</span></label>
+                        <input type="text" class="controle-form" value="" aria-label="Spécimen : activité">
+                    </div>
+                    <div class="carte" style="position:relative;margin:0;padding:14px 150px 14px 14px">
+                        <strong>Critère 2 · Rigueur</strong>
+                        <div class="bloc-coin-outils">
+                            <button type="button" class="pipeline-btn-reorder" title="Monter" aria-label="Monter le critère"><img src="icons/luciole/haut.svg" alt=""></button>
+                            <button type="button" class="pipeline-btn-reorder" title="Descendre" aria-label="Descendre le critère"><img src="icons/luciole/bas.svg" alt=""></button>
+                            <button type="button" class="btn-mini btn-icone-nu" title="Retirer le critère" aria-label="Retirer le critère"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div class="pipeline-reorder-btns">
+                            <button type="button" class="pipeline-btn-reorder" title="Monter" disabled><img src="icons/luciole/haut.svg" alt=""></button>
+                            <button type="button" class="pipeline-btn-reorder" title="Descendre"><img src="icons/luciole/bas.svg" alt=""></button>
+                        </div>
+                        <span>copie-01.pdf (une ligne de l'import, chevrons empilés)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="guide-specs">
+        <div class="guide-specs-title">Les deux astérisques (<code>.champ-requis</code>, <code>.champ-recommande</code>, <code>.legende-marques</code>)</div>
+        <ul>
+            <li><code>.champ-requis</code> : l'enregistrement est refusé sans le champ. <code>.champ-recommande</code> (<code>--gris-moyen</code>, gras, curseur d'aide) : rien n'est refusé, mais une information disparaît ailleurs.</li>
+            <li>Deux astérisques de couleurs différentes forment un code à apprendre : la légende (<code>.legende-marques</code>, <code>--taille-petit</code>, <code>--gris-moyen</code>) se pose en tête de la fiche dès qu'elle porte les deux marques. Productions porte les deux phrases ; Grilles, Échelles et Cadre &gt; Cours, la seule phrase de l'obligatoire.</li>
+            <li>Exception décidée (Grégoire, 26 août 2026) : Cartouches n'a pas de légende. Ses trois champs marqués sont sur une seule ligne et tous obligatoires.</li>
+        </ul>
+        <div class="guide-specs-title">Le bouton d'icône nu (<code>.btn-icone-nu</code>)</div>
+        <ul>
+            <li>Un retrait local, dans un bloc : l'icône porte le sens, sans fond ni bordure. Rendu par <code>UIBlocs</code> (<code>js/ui-blocs.js</code>) avec <code>.btn-mini</code> et l'image <code>.btn-delete-icon</code>. Survol : un voile gris à 18 %.</li>
+            <li>Ne remplace pas <code>.btn-supprimer</code> (la suppression d'une fiche entière) ni <code>.btn-annuler</code> (l'abandon d'un formulaire).</li>
+            <li>Cible : 44 × 44 px dans un coin d'outils, dans une cellule de tableau et sur un répertoire de bibliothèque.</li>
+        </ul>
+        <div class="guide-specs-title">Les chevrons (<code>.pipeline-btn-reorder</code>) et le coin d'outils (<code>.bloc-coin-outils</code>)</div>
+        <ul>
+            <li>Monter, descendre : deux boutons à image (<code>haut.svg</code>, <code>bas.svg</code>, 11 px, teinte du texte secondaire) ; le premier et le dernier bloc ont le leur éteint (35 %).</li>
+            <li>Dans un bloc de fiche (critère, niveau, sous-critère) : <code>.bloc-coin-outils</code>, en haut à droite du bloc (<code>position: relative</code> sur le bloc), les deux chevrons puis la corbeille sur une ligne, chacun à 44 × 44 px. Mesuré le 25 déc. 2026 dans Grilles et Échelles, à 1 180 et à 820 px.</li>
+            <li>Dans une ligne de l'import des travaux : empilés dans <code>.pipeline-reorder-btns</code>, 20 × 16 px. Choix du 5 sept. 2026, gardé : deux cibles de 32 px empilées doubleraient la hauteur de chaque ligne de la file.</li>
+            <li><code>.bloc-reordonner</code> (colonne de deux chevrons) est définie dans <code>styles.css</code> mais plus aucun écran ne la pose.</li>
+        </ul>
+    </div>
+</section>
+
 </div><!-- /guide-container -->
 </body>
 </html>

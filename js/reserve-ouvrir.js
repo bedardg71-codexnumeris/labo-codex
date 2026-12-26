@@ -602,7 +602,7 @@ function _afficherChoixDossier() {
         '<p style="margin-top: 12px; font-size: var(--taille-petit); color: var(--texte-secondaire); line-height: 1.5;">' +
         'Pas encore de dossier configur&eacute; sur ce navigateur.' +
         '</p>' +
-        '<div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--bordure-douce);">' +
+        '<div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--bordure-claire);">' +
         '<button data-action="ReserveOuvrir.declencherInput" class="btn btn-secondaire u-texte-petit">' +
         'ou choisir un fichier ZIP&hellip;</button>' +
         '</div>' +
@@ -653,7 +653,7 @@ async function _afficherListeVersements() {
             var p = v.patch || {};
             html += '<li class="reserve-ouvrir-versement-item" ' +
                 'data-action="ReserveOuvrir.onChoisirVersement" data-param="' + idx + '" ' +
-                'style="padding: 8px 10px; border: 1px solid var(--bordure-douce); border-radius: var(--radius-moyen); margin-bottom: 6px; cursor: pointer; font-size: var(--taille-controle);">' +
+                'style="padding: 8px 10px; border: 1px solid var(--bordure-claire); border-radius: var(--radius-moyen); margin-bottom: 6px; cursor: pointer; font-size: var(--taille-controle);">' +
                 '<strong>' + _echapper(v.dossier) + '</strong>';
             var details = [];
             if (p.date_archive) details.push(_echapper(_formaterDate(p.date_archive)));
@@ -674,7 +674,7 @@ async function _afficherListeVersements() {
 
     html += '<input type="file" id="reserve-ouvrir-input" accept=".zip,.reserve.zip" ' +
         'style="display: none" data-on-change="ReserveOuvrir.onFichierChoisi">';
-    html += '<div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bordure-douce); text-align: center;">' +
+    html += '<div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bordure-claire); text-align: center;">' +
         '<button data-action="ReserveOuvrir.declencherInput" class="btn btn-secondaire u-texte-petit">' +
         'Choisir un fichier ZIP&hellip;</button>' +
         ' <button data-action="ReserveOuvrir.actionChoisirDossier" class="btn btn-secondaire u-texte-petit" style="margin-left: 6px;">' +
@@ -832,7 +832,7 @@ function _construirePanneauContenu(contenu, anonymiser) {
     ].filter(function(s) { return s.valeur > 0; });
 
     var htmlStats = lignesStats.map(function(s) {
-        return '<div style="display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--bordure-douce);">' +
+        return '<div style="display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--bordure-claire);">' +
                     '<span>' + _echapper(s.libelle) + '</span>' +
                     '<strong>' + s.valeur + '</strong>' +
                 '</div>';
@@ -866,7 +866,7 @@ function _construirePanneauContenu(contenu, anonymiser) {
     }
 
     return '' +
-        '<div style="border: 1px solid var(--bordure-douce); border-radius: var(--radius-moyen); padding: 10px 12px; background: var(--bleu-tres-pale);">' +
+        '<div style="border: 1px solid var(--bordure-claire); border-radius: var(--radius-moyen); padding: 10px 12px; background: var(--bleu-tres-pale);">' +
             '<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">' +
                 '<strong style="font-size: var(--taille-controle);">Contenu de l’archive</strong>' +
             '</div>' +
@@ -899,7 +899,7 @@ function _construireSection(typeRessource, libelle, items) {
         return it._refGrilleManquante || it._refEchelleManquante;
     }).length;
 
-    var html = '<div class="u-mb-10" style="border: 1px solid var(--bordure-douce); border-radius: var(--radius-moyen); overflow: hidden;">';
+    var html = '<div class="u-mb-10" style="border: 1px solid var(--bordure-claire); border-radius: var(--radius-moyen); overflow: hidden;">';
     html += '<div style="background: var(--surface-carte); padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: var(--taille-controle);">';
     html += '<strong>' + _echapper(libelle) + '</strong>';
     html += '<span style="color: var(--texte-secondaire); font-size: var(--taille-petit);">' + items.length + ' &eacute;l&eacute;ment(s)';

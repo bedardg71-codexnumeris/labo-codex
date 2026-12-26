@@ -597,6 +597,11 @@
             return false;
         }
 
+        // 1.299, lot B (#340, #545, #1194) : le trimestre qu'on quitte est dit à la garde (productions-namespace-garde.js),
+        // qui refuse ensuite qu'une liste de ce trimestre remplace celle du trimestre où l'on arrive.
+        const quitte = obtenirTrimestreId();
+        if (window.GardeTrimestreQuitte && quitte !== id) window.GardeTrimestreQuitte.noter(quitte, id);
+
         // Désactiver tous les trimestres
         trimestres.forEach(t => t.actif = false);
 
@@ -1263,6 +1268,22 @@
             );
             const orphelins = globalModeles.filter(m => m && m.id && !captures.has(m.id));
             const retires = globalModeles.length - orphelins.length;
+            // 1.299, lot B (#1194, reproduit le 25 déc. 2026) : les modèles que rien n'utilise restaient ici, dans une clé
+            // que plus aucun écran ne lit, puis les boucles des résidus nus (`grillesTemplates` est au registre) les
+            // purgeaient sans copie : sept grilles dont trois utilisées en montraient trois. Ils entrent maintenant dans
+            // le trimestre ACTIF (ajout par id, rien d'écrasé), où la bibliothèque les montre. Sans trimestre réel actif
+            // (aucun trimestre, ou la démo ouverte), ils attendent ici comme avant : c'est du travail d'avant tout trimestre.
+            const actif = obtenirTrimestreActif();
+            if (orphelins.length > 0 && actif && actif.id && !estLeTrimestreDeLaDemo(actif)) {
+                const cleActive = `${actif.id}_${nomCle}`;
+                const enPlace = db.getSync(cleActive, []) || [];
+                // security-ok: réunion de deux listes DÉJÀ stockées (l'ancienne clé globale et la clé du trimestre actif).
+                db.setSync(cleActive, enPlace.concat(orphelins));
+                db.removeSync(nomCle);
+                console.warn(`[Migration modèles #358] ${nomCle} : ${orphelins.length} modèle(s) sans usage versé(s) dans ${cleActive} : ` +
+                    JSON.stringify(orphelins.map(m => m.id)));
+                return { retires, conserves: 0, orphelins: [], verses: orphelins.map(m => m.id) };
+            }
             if (orphelins.length === 0) {
                 db.removeSync(nomCle);
             } else {
@@ -1606,6 +1627,101 @@
         return !!t && (t.id === 'demo' || t.isDemo === true);
     }
 
+    /**
+     * 1.299, lot B (25 déc. 2026) — une liste dont chaque élément porte un `id` (grilles, échelles, productions,
+     * interventions…). Seules ces listes se réunissent élément par élément.
+     */
+    function _estListeAId(v) {
+        return Array.isArray(v) && v.length > 0 && v.every(e => e && typeof e === 'object' && e.id !== undefined && e.id !== null && e.id !== '');
+    }
+
+    /** Le DA d'une fiche d'élève, en texte ; '' si elle n'en porte pas. */
+    function _daDe(e) {
+        if (!e || typeof e !== 'object' || Array.isArray(e) || e.da === undefined || e.da === null) return '';
+        return String(e.da).trim();
+    }
+
+    /** Une liste d'élèves : non vide, chaque fiche porte un DA (les fiches d'élèves n'ont pas d'`id`). */
+    function _estListeADa(v) {
+        return Array.isArray(v) && v.length > 0 && v.every(e => _daDe(e) !== '');
+    }
+
+    /**
+     * 1.299, lot B — verse un résidu nu dans la clé d'un trimestre, SANS RIEN PERDRE NI ÉCRASER.
+     *  - cible absente ou liste vide : le résidu y est copié tel quel (règle de #464, inchangée) ;
+     *  - cible et résidu sont deux listes à `id` : les éléments du résidu dont l'id n'est pas dans la cible y sont
+     *    AJOUTÉS ; un même id garde la version de la cible ;
+     *  - cible et résidu sont deux listes d'élèves (un DA, pas d'`id`) : même réunion, par DA ;
+     *  - sinon (deux objets, deux valeurs) : la cible reste, le résidu n'est pas copié (règle de #464, inchangée).
+     * Avant ce lot, le deuxième cas tombait dans le troisième : une liste nue était purgée sans copie dès que la cible
+     * portait un seul élément. Reproduit le 24 déc. 2026 (audit d'intégrité, constat 1 : une intervention saisie avant
+     * tout trimestre, perdue après « Fusionner ») et le 25 déc. (#1194 : sept grilles, trois utilisées, les quatre
+     * autres purgées). La purge du résidu reste à l'appelant.
+     * @returns {'copie'|'union'|'rien'|'refus'} ce qui a été fait (`rien` : union sans élément neuf)
+     */
+    function _verserResiduDansTrimestre(nomCle, valeur, nouvelleCle) {
+        const cible = db.getSync(nouvelleCle, null);
+        const cibleVide = cible === null || (Array.isArray(cible) && cible.length === 0);
+        if (cibleVide) {
+            db.setSync(nouvelleCle, valeur);
+            return 'copie';
+        }
+        // Les élèves : leur identité est le DA, que la fiche porte un `id` ou non (audit d'intégrité, 25 déc. 2026).
+        // Cette clé seulement : d'autres listes portent un DA sans qu'il soit leur identité (les présences).
+        if (nomCle === 'groupeEtudiants' && _estListeADa(valeur) && _estListeADa(cible)) {
+            const dejaLa = new Set(cible.map(_daDe));
+            const neufs = valeur.filter(e => !dejaLa.has(_daDe(e)));
+            if (neufs.length === 0) return 'rien';
+            // security-ok: réunion de deux listes DÉJÀ stockées (le résidu nu et la clé du trimestre), aucune donnée externe.
+            db.setSync(nouvelleCle, cible.concat(neufs));
+            return 'union';
+        }
+        if (_estListeAId(valeur) && _estListeAId(cible)) {
+            const dejaLa = new Set(cible.map(e => e.id));
+            const neufs = valeur.filter(e => !dejaLa.has(e.id));
+            if (neufs.length === 0) return 'rien';
+            // security-ok: réunion de deux listes DÉJÀ stockées (le résidu nu et la clé du trimestre), aucune donnée externe.
+            db.setSync(nouvelleCle, cible.concat(neufs));
+            return 'union';
+        }
+        return 'refus';
+    }
+
+    // 1.299, lot B — les clés du registre que l'application écrit ou recalcule d'elle-même : jamais « du travail ».
+    // Une installation sans trimestre pose les cinq premières à son démarrage (mesuré le 24 déc. 2026, audit d'intégrité).
+    const CLES_NUES_SANS_TRAVAIL = ['calendrierComplet', 'seancesCompletes', 'indicesAssiduite', 'indicesCP', 'indicesAssiduiteDetailles',
+        'indicesPatternsRaI'];
+
+    /**
+     * 1.299, lot B (décisions de Grégoire, 23 déc. 2026) — LE TRAVAIL FAIT AVANT TOUT TRIMESTRE : ce qui est rangé sous
+     * une clé du registre SANS préfixe de trimestre (`cle()` rend la clé nue tant qu'aucun trimestre n'est actif) et qui
+     * porte quelque chose. Les clés que l'application écrit seule et les anciennes clés gardées en place (#1043) n'en
+     * sont pas ; les cartouches (`cartouches_<grilleId>`) en sont.
+     * Fonction PURE quand `donnees` est donné (un espace lu, clé → valeur) ; sinon elle lit le stockage.
+     * Lue par l'ouverture d'un codex (elle le dit avant d'ouvrir, puis l'efface) et par la réunion de deux codex (elle le
+     * verse dans le trimestre actif et le montre).
+     * @param {Object} [donnees]
+     * @returns {Array<{cle: string, valeur: *, nombre: number}>} `nombre` : les éléments d'une liste, sinon 1
+     */
+    function travailSansTrimestre(donnees) {
+        const lire = donnees
+            ? (k) => (Object.prototype.hasOwnProperty.call(donnees, k) ? donnees[k] : null)
+            : (k) => db.getSync(k, null);
+        const toutes = donnees ? Object.keys(donnees) : (db.keysSync() || []);
+        const noms = CLES_NAMESPACEES
+            .filter(k => !CLES_SANS_RAPATRIEMENT.includes(k) && !CLES_NUES_SANS_TRAVAIL.includes(k))
+            .concat(toutes.filter(k => typeof k === 'string' && k.startsWith('cartouches_')));
+        const travail = [];
+        noms.forEach(nomCle => {
+            const v = lire(nomCle);
+            if (v === null || v === undefined || v === '') return;
+            if (Array.isArray(v)) { if (v.length > 0) travail.push({ cle: nomCle, valeur: v, nombre: v.length }); return; }
+            if (typeof v === 'object') { if (Object.keys(v).length > 0) travail.push({ cle: nomCle, valeur: v, nombre: 1 }); return; }
+            travail.push({ cle: nomCle, valeur: v, nombre: 1 });
+        });
+        return travail;
+    }
+
     function forcerMigration(trimestreId) {
 
         // 🔧 #464/CO-10 (21 août 2026) : l'écriture était INCONDITIONNELLE — tout
@@ -1615,18 +1731,17 @@
         // est purgé dans TOUS les cas (copie faite, ou refus journalisé) : la purge
         // auto-éteint le déclencheur — pas besoin de flag, et la capture bénéfique
         // du travail pré-trimestre (reproductible) est préservée.
+        // 1.299, lot B : deux listes à `id` se RÉUNISSENT (voir `_verserResiduDansTrimestre`) ; rien n'est écrasé.
         let clesMigrees = 0;
         CLES_NAMESPACEES.forEach(nomCle => {
             if (CLES_SANS_RAPATRIEMENT.includes(nomCle)) return;   // #1043 : l'ancienne clé reste en place
             const valeur = db.getSync(nomCle, null);
             if (valeur !== null) {
                 const nouvelleCle = `${trimestreId}_${nomCle}`;
-                const cible = db.getSync(nouvelleCle, null);
-                const cibleVide = cible === null || (Array.isArray(cible) && cible.length === 0);
-                if (cibleVide) {
-                    db.setSync(nouvelleCle, valeur);
+                const issue = _verserResiduDansTrimestre(nomCle, valeur, nouvelleCle);
+                if (issue === 'copie' || issue === 'union') {
                     clesMigrees++;
-                } else {
+                } else if (issue === 'refus') {
                     console.warn(`[Trimestres] forcerMigration : résidu nu « ${nomCle} » NON copié (la cible ${nouvelleCle} porte déjà des données) — résidu purgé sans copie.`);
                 }
                 db.removeSync(nomCle);
@@ -1672,13 +1787,11 @@
             const valeur = db.getSync(nomCle, null);
             if (valeur === null) return;
             const nouvelleCle = `${actif.id}_${nomCle}`;
-            const cible = db.getSync(nouvelleCle, null);
-            const cibleVide = cible === null || (Array.isArray(cible) && cible.length === 0);
-            if (cibleVide) {
-                db.setSync(nouvelleCle, valeur);
+            const issue = _verserResiduDansTrimestre(nomCle, valeur, nouvelleCle);   // 1.299, lot B : deux listes à `id` se réunissent
+            if (issue === 'copie' || issue === 'union') {
                 rapatriees++;
                 console.warn(`[Trimestres] #464 : résidu nu « ${nomCle} » rapatrié vers ${nouvelleCle}.`);
-            } else {
+            } else if (issue === 'refus') {
                 console.warn(`[Trimestres] #464 : résidu nu « ${nomCle} » NON copié (${nouvelleCle} porte déjà des données) — purgé sans copie.`);
             }
             db.removeSync(nomCle);
@@ -3130,6 +3243,7 @@
     window.creerTrimestre = creerTrimestre;
     window.changerTrimestreActif = changerTrimestreActif;
     window.forcerMigration = forcerMigration;
+    window.travailSansTrimestre = travailSansTrimestre;   // 1.299, lot B : lu par codex.js (ouvrir, réunir)
     window.migrerResidusClesNues = migrerResidusClesNues;   // #464 (testabilité + relance console si besoin)
     window.migrerVersMultiTrimestres = migrerVersMultiTrimestres;
     window.initialiserModuleTrimestres = initialiserModuleTrimestres;

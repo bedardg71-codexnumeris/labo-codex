@@ -199,7 +199,20 @@ describe('#524 · D — un astérisque sans légende est une énigme', () => {
         // cartouche ci-dessus.
         const html = lire('index.html');
         const legendes = html.match(/class="legende-marques"/g) || [];
-        expect(legendes.length, 'production, grille, échelle, cours').toBe(4);
+        //
+        // ⮕ NEUF depuis la 1.302 (25 déc. 2026, validé par Grégoire à 13 h 48) : les cinq
+        // autres fiches du Cadre portaient des astérisques sans légende (Trimestre,
+        // Enseignant·e, Groupe d'étudiant·es, Horaire, Groupe-cours). Chacune mêle des
+        // champs obligatoires et des champs libres : la légende y distingue quelque chose.
+        // La cartouche reste dispensée (D.d).
+        expect(legendes.length, 'production, grille, échelle, cours, et cinq fiches du Cadre').toBe(9);
+        for (const id of ['v2-finTrimestre', 'v2-ens-institution', 'v2-formEtudiant', 'v2-formulaireHoraire', 'v2-formulaireGroupeCours']) {
+            const i = html.indexOf('id="' + id + '"');
+            expect(i, id).toBeGreaterThan(-1);
+            const suivante = html.indexOf('class="carte accordeon', i);   // la fiche suivante ; -1 après la dernière
+            const fin = suivante > -1 ? suivante : html.indexOf('Calendrier scolaire', i);
+            expect(html.slice(i, fin), 'légende dans la fiche de ' + id).toContain('class="legende-marques"');
+        }
     });
 
     it('D.d l\'écran cartouche garde ses astérisques, et son ordre de champs', () => {

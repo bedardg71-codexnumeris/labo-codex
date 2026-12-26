@@ -211,16 +211,28 @@ describe('#358 G4 — vidage de la clé globale héritée (préservation des orp
         };
     }
 
-    it('retire les redondants, CONSERVE l’orphelin non capturé (break-test préservation)', () => {
+    // 1.299, lot B (25 déc. 2026, #1194) : l'orphelin ne reste plus dans la clé globale, que plus aucun écran ne lit et
+    // que les boucles des résidus nus purgeaient ensuite ; il entre dans le trimestre ACTIF, où la bibliothèque le montre.
+    it('retire les redondants, VERSE l’orphelin non capturé dans le trimestre actif (break-test préservation)', () => {
         const store = storeMigre();
         const win = chargerScript('js/trimestres.js', { db: dbAvecRemove(store) });
         const rapport = win.viderModelesGlobalHerite();
 
         expect(rapport.grilles.retires).toBe(2);     // G1, G2 capturés
-        expect(rapport.grilles.conserves).toBe(1);   // GORPH
-        expect(rapport.grilles.orphelins).toEqual(['GORPH']);
-        // L'orphelin SURVIT dans le global — un drop dur (removeSync inconditionnel)
+        expect(rapport.grilles.verses).toEqual(['GORPH']);
+        // L'orphelin SURVIT, dans le trimestre actif — un drop dur (removeSync inconditionnel)
         // le perdrait → cette assertion rougirait.
+        expect(store.h2026_grillesTemplates).toEqual([{ id: 'G1', nom: 'h2026' }, { id: 'GORPH', nom: 'orpheline' }]);
+        expect('grillesTemplates' in store).toBe(false);
+    });
+
+    it('sans trimestre actif, l’orphelin est CONSERVÉ dans le global, comme avant', () => {
+        const store = storeMigre();
+        store.trimestres = [{ id: 'h2026', actif: false }, { id: 'a2025', archive: true }];
+        const win = chargerScript('js/trimestres.js', { db: dbAvecRemove(store) });
+        const rapport = win.viderModelesGlobalHerite();
+        expect(rapport.grilles.conserves).toBe(1);
+        expect(rapport.grilles.orphelins).toEqual(['GORPH']);
         expect(store.grillesTemplates).toEqual([{ id: 'GORPH', nom: 'orpheline' }]);
     });
 
