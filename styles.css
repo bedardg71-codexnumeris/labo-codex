@@ -10873,7 +10873,7 @@ body.mode-clair .bloc-rlo-separateur {
     display: inline-block;
     background: #fff;
     color: #1a1a1a;
-    padding: 1px 6px;
+    padding: 2px 6px 0;   /* 26 déc. 2026 : même hauteur, les capitales au centre (elles montaient d'un pixel) */
     border: 1.5px solid #1a1a1a;
     border-radius: var(--radius-petit);  /* 5px - badge Tetris */
     font-size: var(--taille-petit);
@@ -26214,10 +26214,12 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     }
 }
 
+/* 26 déc. 2026 (observation de Grégoire) : le titre d'un bloc s'écrit en maigre. Il demandait 600 ; la police Luciole
+   n'a que 400 et 700, et 600 se rendait donc en gras, sur chaque bloc de la carte. Le type du bloc, dans l'en-tête, reste en gras. */
 .planif-noeud-titre {
     padding: 2px 10px 8px;
     font-size: var(--taille-petit);
-    font-weight: 600;
+    font-weight: 400;
     outline: none;
     min-height: 18px;
     word-wrap: break-word;
@@ -27310,8 +27312,15 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .planif-segments .planif-btn-palette:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
 /* Une seule rangée (esquisse 67) : au-dessus de 1000 px, la barre ne passe plus à la ligne ; c'est le
    nom de la carte qui cède la place (points de suspension), jusqu'à 150 px. En dessous (iPad debout), la
-   rangée de droite peut descendre : elle ne tient pas sans retirer des mots. */
-@media (min-width: 1001px) {
+   rangée de droite peut descendre : elle ne tient pas sans retirer des mots.
+   ↻ « Au-dessus de 1000 px » : voir le seuil corrigé ci-dessous. */
+/* 26 déc. 2026 (observation de Grégoire sur la 1.298.0, iPad couché) : le seuil de 1001 px était trop bas. À 1180 px, la
+   rangée n'a que 1057 px et il lui en faut 1148 au doigt (icônes de 44 px), 1092 à la souris, le nom de la carte déjà
+   réduit à 150 px : le menu de la carte débordait de sa bande et passait sous « Actions » (75 px au doigt, 19 px à la
+   souris). La rangée unique ne s'impose plus que là où elle tient ; en dessous, la rangée de droite descend, comme sur
+   l'iPad debout, et le nom de la carte se lit en entier. Seuils : largeur de la rangée + 123 px de marges, arrondis au-dessus.
+   Banc : tests/integration/observations-2026-12-26.spec.js. */
+@media (min-width: 1280px), (min-width: 1220px) and (pointer: fine) {
     .planif-header-toolbar { flex-wrap: nowrap; }
 }
 .planif-toolbar-gauche { flex: 0 1 auto; min-width: 0; }
@@ -28592,8 +28601,15 @@ body.mode-clair {
     text-overflow: ellipsis;
 }
 
+/* 26 déc. 2026 (observation de Grégoire) : les capitales se lisent au centre de la pastille. Élément en ligne, son fond
+   suivait la boîte du texte : dans la police Luciole, les capitales y montent jusqu'au bord et l'accent d'un « É » en
+   sortait. La pastille devient un bloc en ligne à l'interligne de 1 ; le haut reçoit 3 px de plus que le bas, la mesure
+   de ce que la police laisse sous la ligne de base (capitales à 4 px des deux bords, accent à 1,5 px du haut).
+   Hauteur : 18 px au lieu de 16. */
 .travaux-badge-pill {
-    padding: 2px 8px;
+    display: inline-block;
+    padding: 5px 8px 2px;
+    line-height: 1;
     border-radius: var(--radius-moyen);
     font-size: var(--taille-micro);
     font-weight: 600;
