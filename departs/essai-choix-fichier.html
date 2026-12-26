@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';">
+    <meta name="robots" content="noindex">
+    <title>Essai : choisir un fichier</title>
+    <style>
+        body { font: 18px/1.5 -apple-system, system-ui, sans-serif; max-width: 40em; margin: 2em auto; padding: 0 1em; }
+        h1 { font-size: 1.3em; }
+        button, input { font: inherit; margin: 0.4em 0; }
+        button { padding: 0.5em 1em; }
+        #journal { white-space: pre-wrap; background: #f2f2f2; color: #111; padding: 1em; border-radius: 8px; min-height: 6em; }
+    </style>
+</head>
+<body>
+    <h1>Essai : choisir un fichier, sans rien ranger</h1>
+    <p>Cette page ne range rien : ni base de données, ni stockage local. Elle garde seulement en main le fichier choisi, comme le fait l'ouverture d'un codex. Essai du 18 déc. 2026, à retirer avant toute fusion.</p>
+    <p><input type="file" id="choix"></p>
+    <p>
+        <button type="button" id="lire-debut">Lire les 16 premiers octets</button>
+        <button type="button" id="lire-tout">Lire le fichier en entier</button>
+        <button type="button" id="lacher">Lâcher le fichier</button>
+    </p>
+    <h1>Ranger des copies fabriquées sur place</h1>
+    <p>Aucun fichier n'est choisi : la page fabrique 20 copies de 10 Mo en mémoire et les range dans une base de cette adresse, une par une, comme le fait l'ouverture d'un codex. Touché une deuxième fois, le bouton les remplace par-dessus.</p>
+    <p><button type="button" id="ranger">Ranger 200 Mo de copies fabriquées</button></p>
+    <h1>Vider cette adresse</h1>
+    <p>Efface tout ce que Luciole a rangé à cette adresse d'aperçu (bases de données, stockage local, caches), et rien ailleurs. Ferme d'abord les autres onglets ouverts à cette adresse.</p>
+    <p><button type="button" id="vider">Vider l'espace de cette adresse</button></p>
+    <div id="journal" aria-live="polite">Aucun fichier choisi.</div>
+    <script src="essai-choix-fichier.js"></script>
+</body>
+</html>
