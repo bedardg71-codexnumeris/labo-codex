@@ -4,7 +4,7 @@
 
 ⚠ À NE LANCER qu'une fois la 1.300.0 en ligne, `main` jointe à la branche, la release refaite et Vitest vert. Le fil d'assemblage donne alors les deux sha (sommet, `origin/main`).
 
-⛔ MISE EN LIGNE PAS APPROUVÉE par Grégoire. Un verdict vert ne suffit pas.
+Mise en ligne : acceptée d'avance par Grégoire si Safari est vert (carte, 26 déc. 2026, 17 h 08), pour cette version seulement. Elle se fait depuis le nuage, pas par la session du Mac.
 
 ```
 Mandat : verdict WebKit de la 1.301.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. Mémoire du Mac : 16 Go ; la garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
@@ -27,12 +27,12 @@ Contenu, sur `assemblage/1.301.0-2026-12-26` (sommet : le sha donné au lancemen
 
 5. Rapport `plans de travail/RAPPORT-<date>-assemblage-1.301.0.md` (ouverture, Vitest, bancs du point 3, verdict, mémoire, chaque cas de délégation), poussé sur la branche d'assemblage après le jeton. Seul ce rapport change.
 
-6. ARRÊT. La mise en ligne se fait depuis le nuage, par le fil d'assemblage, après l'accord de Grégoire. Ne pousse RIEN sur `main`. Ne touche pas aux demandes de fusion. L'arbre `../labo-codex-1.301.0` se retire (`git worktree remove`, jamais `--force`) seulement après la mise en ligne.
+6. ARRÊT. La mise en ligne se fait depuis le nuage, par le fil d'assemblage, si le verdict est vert. Ne pousse RIEN sur `main`. Ne touche pas aux demandes de fusion. L'arbre `../labo-codex-1.301.0` se retire (`git worktree remove`, jamais `--force`) seulement après la mise en ligne.
 ```
 
 ## Conditions de la mise en ligne
 
-1.300.0 en ligne. Verdict vert. Accord de Grégoire sur la mise en ligne : À DEMANDER. Nouvelles (titre et sept lignes) : VALIDÉES par Grégoire (26 déc., 16 h 41). Un rouge inexpliqué arrête tout. `INFO-ELEVES.md` ne porte pas la phrase sur le retrait des données (demande 310) : elle sort avec la 1.303.
+1.300.0 en ligne. Verdict vert. Accord : Grégoire, 26 déc. 2026, 17 h 08 (carte, « Oui, si Safari est vert »), pour cette version seulement. Nouvelles (titre et sept lignes) : VALIDÉES par Grégoire (26 déc., 16 h 41). Un rouge inexpliqué arrête tout. `INFO-ELEVES.md` ne porte pas la phrase sur le retrait des données (demande 310) : elle sort avec la 1.303.
 
 ## Fait dans le nuage
 
