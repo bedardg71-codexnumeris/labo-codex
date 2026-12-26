@@ -54,7 +54,7 @@ Le caractère « 100 % hors-ligne » **ne dispense pas** de la Loi 25. Il dépla
 
 ### 3. Évaluation des facteurs relatifs à la vie privée (ÉFVP)
 
-**Exigence** (art. 3.3 LCCJTI, applicable depuis 2024) : « tout projet d'acquisition, de développement ou de refonte de système d'information ou de prestation électronique de services impliquant des renseignements personnels » doit faire l'objet d'une ÉFVP.
+**Exigence** (P-39.1, art. 3.3 ; pour un organisme public, A-2.1, art. 63.5) : « tout projet d'acquisition, de développement ou de refonte de système d'information ou de prestation électronique de services impliquant des renseignements personnels » doit faire l'objet d'une ÉFVP.
 
 **Pour Labo Codex** :
 - Une ÉFVP simplifiée doit être réalisée avant déploiement institutionnel.
@@ -72,7 +72,7 @@ Le caractère « 100 % hors-ligne » **ne dispense pas** de la Loi 25. Il dépla
 **Pour Labo Codex** :
 - L'enseignant est l'utilisateur primaire — son consentement est implicite à l'usage.
 - Les élèves dont les données sont saisies n'utilisent pas l'application — c'est l'enseignant qui consent à utiliser un outil pédagogique.
-- Toutefois, **les élèves doivent être informés** que des micro-données sont collectées sur leur progression (transparence éducative, art. 8 LCCJTI sur la transparence algorithmique).
+- Toutefois, **les élèves doivent être informés** que des micro-données sont collectées sur leur progression (information à la collecte : A-2.1, art. 65 ; P-39.1, art. 8).
 
 **Action** : prévoir un texte type « information aux élèves » à intégrer dans le plan de cours, fourni avec Labo Codex.
 
@@ -110,7 +110,7 @@ Le caractère « 100 % hors-ligne » **ne dispense pas** de la Loi 25. Il dépla
 
 ### 7. Décisions automatisées
 
-**Exigence** (art. 12.1 Loi 25) : si une décision exclusivement automatisée est prise, la personne doit en être informée et pouvoir présenter des observations.
+**Exigence** (P-39.1, art. 12.1 ; A-2.1, art. 65.2) : si une décision exclusivement automatisée est prise, la personne doit en être informée et pouvoir présenter des observations.
 
 **Pour Labo Codex** : **aucune décision automatisée ne devrait être prise par l'application**. L'application produit des indices ; c'est l'enseignant qui décide.
 
@@ -149,7 +149,7 @@ Le caractère « 100 % hors-ligne » **ne dispense pas** de la Loi 25. Il dépla
 
 ### 10. Transparence algorithmique
 
-**Exigence** (art. 12.1 Loi 25) : si un système utilise un traitement automatisé qui influence une décision, la personne concernée doit pouvoir comprendre les principes du raisonnement.
+**Exigence** (P-39.1, art. 12.1 ; A-2.1, art. 65.2) : si un système utilise un traitement automatisé qui influence une décision, la personne concernée doit pouvoir comprendre les principes du raisonnement.
 
 **Pour Labo Codex** : c'est exactement le rôle du blog Codex Numeris et de la documentation. **Atout réel** : la transparence du raisonnement (IDME, A-C-P, blocage) est documentée publiquement.
 

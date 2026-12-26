@@ -162,6 +162,7 @@ Une fois la page chargée, l'application ne requiert plus le réseau. Après une
 |---|---|---|---|
 | Netlify | Frontal statique | États-Unis / Canada | Le code de l'application uniquement |
 | Cloudflare | DNS, proxy, et contrôle d'accès à l'entrée | États-Unis | Métadonnées d'accès au site |
+| Plausible Analytics | Compteur de pages, relayé par le site | Union européenne | Nom de la page ou du geste ; Plausible dit ne pas conserver l'adresse IP |
 
 **Aucune donnée d'élève ne transite par ces services**, ni en usage normal, ni en cas d'incident : il n'existe pas de chemin technique par lequel elles pourraient le faire. Le transfert transfrontalier se limite aux métadonnées d'accès au site lui-même. Les journaux de Cloudflare ne sont pas hébergés au Canada.
 
@@ -203,7 +204,7 @@ Les rapports produits par la fonction de signalement intégrée sont archivés *
 
 Le responsable du traitement est Grégoire Bédard, enseignant en littérature au Cégep de Drummondville, joignable à labo@codexnumeris.org.
 
-Les droits reconnus par la Loi 25 – accès, rectification, effacement, portabilité, retrait du consentement – sont honorés sur simple demande à cette adresse, avec un délai de réponse de 30 jours.
+Les droits reconnus par la Loi 25 – accès, rectification, suppression de ce qui n'a plus à être conservé, portabilité, retrait du consentement – sont honorés sur simple demande à cette adresse, avec un délai de réponse de 30 jours.
 
 **Note sur le régime formel.** La [*Loi sur la protection des renseignements personnels dans le secteur privé*](https://www.legisquebec.gouv.qc.ca/fr/document/lc/p-39.1) encadre, selon son article 1, les renseignements personnels qu'une personne recueille, détient, utilise ou communique « à l'occasion de l'exploitation d'une entreprise au sens de l'article 1525 du Code civil » – soit l'exercice d'une activité économique organisée. Labo Codex est conduit à titre personnel, hors d'une telle exploitation ; la loi ne trouve donc vraisemblablement pas application. *Cette lecture reste à confirmer par un juriste.* Elle ne change rien à ce qui précède : les droits sont honorés volontairement, et l'architecture décrite ici va au-delà de ce qu'un service hébergé aurait à garantir.
 
