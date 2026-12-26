@@ -11,7 +11,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 const CAPTURES = process.env.CAPTURES_NOTES_CHANGEES || '';
 
 // Les notes changées par une correction de Luciole (consigne du 25 déc. 2026), DANS LA VRAIE PAGE, sur la démo.
-// La première correction réelle n'existe pas : le banc en déclare une FICTIVE (`NotesChangees._pourEssai`, qui laisse
+// Le banc en déclare une FICTIVE (`NotesChangees._pourEssai`, qui laisse
 // aussi suivre la démo, où vivent les bancs par l'écran). Les notes d'« avant » sont posées dans `indicesCP`, sans
 // marque, comme chez les gens ; les notes de « maintenant » sont celles que le VRAI calcul de la démo rend.
 // Le banc FAIT LES GESTES : « Plus tard », rechargement, « Garder l'ancienne note », « J'ai vu », rechargement.
@@ -82,8 +82,9 @@ test('des notes ont changé : la liste, « Plus tard », « Garder l\'ancienne n
     // Une version ordinaire : la fenêtre ne s'ouvre pas, même avec une note en retard.
     const m = await poserAnciennesNotes(page);
     expect(m.marqueAvant).toBe(false);
-    await verifier(page);
-    await page.waitForTimeout(400);
+    await page.evaluate(() => { NotesChangees._pourEssai({ corrections: [], demo: true }); });
+    // Le passage complet, attendu jusqu'au bout : il ne finit que si aucune fenêtre ne s'ouvre (sinon il attend sa réponse).
+    expect(await page.evaluate(() => NotesChangees.verifier())).toBeNull();
     await expect(fenetre(page)).toHaveCount(0);
     expect(await page.evaluate(() => db.getSync(cle('notesChangees'), null))).toBeNull();
 
@@ -130,8 +131,8 @@ test('des notes ont changé : la liste, « Plus tard », « Garder l\'ancienne n
     await fenetre(page).getByRole('button', { name: 'J\'ai vu' }).click();
     await expect(fenetre(page)).toHaveCount(0);
     await recharger(page);
-    await verifier(page);
-    await page.waitForTimeout(400);
+    // Le passage complet, attendu jusqu'au bout : il ne finit que si aucune fenêtre ne s'ouvre (sinon il attend sa réponse).
+    expect(await page.evaluate(() => NotesChangees.verifier())).toBeNull();
     await expect(fenetre(page)).toHaveCount(0);
 
     // Après le rechargement, la note retenue tient : au profil, au tableau de notation et à l'export.

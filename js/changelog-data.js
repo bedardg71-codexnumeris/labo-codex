@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.300 (26 déc. 2026 : demandes n° 268, 271, 272, 273 et 276, puis 302 et 308).
+            // Titre et lignes PROPOSÉS par le fil d'assemblage, à valider par Grégoire.
+            version: '1.300',
+            couleur: 'orange',
+            titre: 'Des notes et un dépistage qui suivent tes réglages',
+            items: [
+                'Variante d’une pratique&nbsp;: si tu as dérivé une variante ou adopté une maquette, puis changé ses réglages, la note suit maintenant ces changements. Avant, une partie des réglages d’origine restait en vigueur. Des notes peuvent donc changer dans un groupe qui emploie une telle variante.',
+                'Notes changées&nbsp;: quand une correction comme celle-là change des notes, Luciole te nomme les élèves touchés, avec l’ancienne note et la nouvelle. Tu peux garder l’ancienne, élève par élève.',
+                'Dépistage, productions notées en points&nbsp;: elles n’apportent plus les seuils d’une échelle qu’elles n’emploient pas. Le dépistage se fie alors à la note de passage, 60&nbsp;%. Des niveaux RàI peuvent changer dans un groupe qui a de telles productions, mais pas la note du cours.',
+                'Dépistage, critères&nbsp;: un critère compte seulement s’il porte le même nom que dans ta grille de dépistage, sans égard aux majuscules, aux accents et aux espaces. «&nbsp;Structure&nbsp;» n’est plus pris pour «&nbsp;Structure du texte&nbsp;».',
+                'Jetons&nbsp;: Luciole te dit maintenant quand un jeton de reprise ou de délai n’a pas pu être appliqué, et pourquoi. Avant, elle se taisait.',
+                'Profil d’un·e élève&nbsp;: la carte Contexte ne dit plus «&nbsp;En attente&nbsp;» pour qui n’a rien remis alors qu’un travail était dû et que des productions du groupe sont évaluées.',
+                'Corrections&nbsp;: une pratique ouverte dès ton arrivée sur la page ne se referme plus toute seule. Dans un critère algorithmique, tu passes d’une phrase à l’autre sans perdre le curseur.'
+            ]
+        },
+        {
             // 1.299 (25 déc. 2026 : les versions 1.299 et 1.302 publiées ensemble, sous le numéro 1.299.0, à la demande de Grégoire ;
             // demandes n° 255, 257, 280 et 294, puis 298 à 301). Il n'y aura pas d'entrée 1.302 pour ce contenu.
             // Titre et lignes VALIDÉS par Grégoire (25 déc. 2026, 18 h).

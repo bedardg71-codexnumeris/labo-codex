@@ -476,6 +476,23 @@ function _calculNotePorte(pratiqueData) {
 }
 
 /**
+ * Assemblage de la 1.300.0 (26 déc. 2026) — LA CORRECTION DE #465 CHANGE-T-ELLE LA LECTURE DE CETTE PRATIQUE ?
+ * Vrai seulement quand elle porte un instantané `.config` et qu'un de ses réglages en diffère : une variante dérivée ou
+ * une maquette adoptée, PUIS retouchée. Lu par `js/notes-changees.js` (`CORRECTIONS`, 1.300.0) : la liste des notes
+ * changées ne s'ouvre que pour elle, pas pour une note qui a bougé pour une autre raison. Pure, n'écrit rien.
+ * @param {Object|null} pratiqueData - une entrée de `pratiquesConfigurables`
+ * @returns {boolean}
+ */
+function retoucheeDepuisSonInstantane(pratiqueData) {
+    const instantane = pratiqueData && pratiqueData.config;
+    if (!instantane || typeof instantane !== 'object') return false;
+    const differe = (avant, maintenant) => !!avant && JSON.stringify(avant) !== JSON.stringify(maintenant);
+    return differe(instantane.type && normaliserIdPratique(instantane.type), normaliserIdPratique(_typeEcrit(pratiqueData)))
+        || differe(instantane.calcul_note, _calculNotePorte(pratiqueData))
+        || ['seuils', 'portfolio', 'objectifs'].some((champ) => differe(instantane[champ], _champEcrit(pratiqueData, champ)));
+}
+
+/**
  * #465 (24 déc. 2026, résiduel #326) — LA FORME ANCIENNE SE RELIT COMME LE MOTEUR LA LIT.
  * Une pratique de forme ancienne ne porte que `.config` (copies d'avant le 21 juin 2026, anciens imports) : ni `type`
  * ni `configuration` à la racine. Le moteur la résout (#712 : `configuration` se lit `.configuration`, sinon `.config`),
@@ -2418,6 +2435,7 @@ window.initialiserRegistrePratiques = initialiserRegistrePratiques;
 // + racine du wizard) — la SSOT de résolution, pas une relecture à l'aveugle.
 window.construireConfigComplete = construireConfigComplete;
 window.formeCanoniqueDeLaPratique = formeCanoniqueDeLaPratique;   // #465 : l'assistant relit une forme ancienne
+window.retoucheeDepuisSonInstantane = retoucheeDepuisSonInstantane;   // 1.300.0 : js/notes-changees.js
 window.methodeDeCalculDeLaPratique = methodeDeCalculDeLaPratique;   // #1149, lot 3b : la chaîne de la pratique
 window.METHODE_PAR_FAMILLE = METHODE_PAR_FAMILLE;
 

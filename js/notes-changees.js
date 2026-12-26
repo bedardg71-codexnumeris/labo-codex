@@ -42,9 +42,20 @@
      *                                                    // que celle des Nouvelles, validée par Grégoire
      *     familles: ['SOM', 'STD'] }          // les codes des familles touchées (`obtenirCode()` de la pratique :
      *                                         // SOM, STD, SPE, DEN, CIB) ; absent : toutes
+     *     concerne: (entree) => true|false }  // facultatif : la correction touche-t-elle CETTE pratique (l'entrée brute de
+     *                                         // `pratiquesConfigurables`) ? Sans elle, une note qui a bougé pour une autre
+     *                                         // raison serait mise au compte de la correction. Absent : toutes
      * ⚠ On AJOUTE à la fin, on ne retire ni ne réordonne : la marque rangée chez les gens est un numéro de cette liste.
      */
-    const CORRECTIONS = Object.freeze([]);
+    const CORRECTIONS = Object.freeze([
+        {
+            // #465 (demande 273) : une variante dérivée ou une maquette adoptée, puis retouchée, calculait avec une partie de
+            // ses réglages d'origine. Première correction déclarée. PHRASE PROPOSÉE, à valider par Grégoire.
+            version: '1.300.0',
+            phrase: 'une variante de pratique modifiée après sa création suit maintenant ses réglages à jour',
+            concerne: (entree) => typeof window.retoucheeDepuisSonInstantane === 'function' && window.retoucheeDepuisSonInstantane(entree)
+        }
+    ]);
 
     const MOTS = Object.freeze({
         titre: 'Des notes ont changé',
@@ -81,18 +92,25 @@
 
     function _derniere() { return _corrections.length ? _corrections[_corrections.length - 1] : null; }
 
-    /** Les corrections déclarées APRÈS le rang donné qui touchent la famille (`code`). */
-    function _correctionsDepuis(rang, code) {
-        return _corrections.slice(rang + 1).filter((c) => !Array.isArray(c.familles) || c.familles.indexOf(code) !== -1);
+    /** Les corrections déclarées APRÈS le rang donné qui touchent la famille (`code`) et cette pratique (`entree`). */
+    function _correctionsDepuis(rang, code, entree) {
+        return _corrections.slice(rang + 1).filter((c) => (!Array.isArray(c.familles) || c.familles.indexOf(code) !== -1)
+            && (typeof c.concerne !== 'function' || c.concerne(entree)));
+    }
+
+    /** L'entrée brute d'une pratique, telle qu'elle est enregistrée, ou null. */
+    function _entreeDePratique(id) {
+        const pratiques = id ? db.getSync(cle('pratiquesConfigurables'), []) : [];
+        return (Array.isArray(pratiques) ? pratiques : []).find((p) => p && p.id === id) || null;
     }
 
     /**
      * Une correction déclarée sépare-t-elle un calcul marqué `marque` du calcul d'aujourd'hui, pour cette famille ?
      * Une marque inconnue (rangée par une version plus récente que celle-ci) : on ne conclut pas, donc non.
      */
-    function _unCorrectifLesSepare(marque, code) {
+    function _unCorrectifLesSepare(marque, code, entree) {
         const rangAvant = _rang(marque);
-        return rangAvant !== null && rangAvant < _corrections.length - 1 && _correctionsDepuis(rangAvant, code).length > 0;
+        return rangAvant !== null && rangAvant < _corrections.length - 1 && _correctionsDepuis(rangAvant, code, entree).length > 0;
     }
 
     function _noteRetenueFixee(da) {
@@ -164,6 +182,7 @@
         if (!derniere || !_trimestreSuivi() || _contexteEstService()) return null;
         const pratique = contexte && contexte.pratique;
         const code = pratique && typeof pratique.obtenirCode === 'function' ? pratique.obtenirCode() : null;
+        const entree = _entreeDePratique(contexte && contexte.pratiqueId);
         const liste = _lire();
         const anciennes = {};   // { [da]: l'entrée d'indicesCP d'avant }, pour la remettre si la liste ne s'écrit pas
         let change = false;
@@ -194,7 +213,7 @@
                     return;
                 }
                 const maintenant = _noteDe(nouvelle);
-                if (!_unCorrectifLesSepare(ancienne.correction, code)) {
+                if (!_unCorrectifLesSepare(ancienne.correction, code, entree)) {
                     if (enAttente) _suivre(cleDA, enAttente, maintenant);
                     return;
                 }
@@ -522,7 +541,7 @@
     }
 
     /**
-     * POUR LES BANCS SEULEMENT. La première correction réelle n'existe pas encore : les bancs en déclarent une fictive,
+     * POUR LES BANCS SEULEMENT. Les bancs déclarent une correction fictive,
      * qui ne part jamais dans `CORRECTIONS`. `demo: true` laisse suivre la démo, où vivent les bancs par l'écran.
      */
     function _pourEssai(options) {

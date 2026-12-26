@@ -43,7 +43,7 @@ test('une variante dérivée dont on retire une cible dans la fiche : le moteur 
 
     // La fiche : retirer « Écrire » (vrai clic).
     await page.evaluate(() => { window.afficherSection('conception'); window.afficherSousSection('conception-pratiques-notation'); });
-    await page.waitForTimeout(300);
+    await expect(page.locator('#conception-pratiques-notation')).toBeVisible();
     await page.evaluate((id) => window.chargerPratiquePourModif(id), idVariante);
     const liste = page.locator('#mat-den-cibles');
     await expect(liste.locator('.editeur-cibles-ligne')).toHaveCount(2);

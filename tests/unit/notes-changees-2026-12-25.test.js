@@ -2,7 +2,7 @@
  * Les notes changées par une correction de Luciole (consigne du 25 déc. 2026, js/notes-changees.js).
  *
  * Le VRAI `js/portfolio.js` (seul écrivain d'`indicesCP`) et le VRAI `js/notes-changees.js`, sur un faux magasin.
- * La première correction réelle n'existe pas encore : les bancs en déclarent une FICTIVE par `_pourEssai`, qui ne
+ * Les bancs déclarent une correction FICTIVE par `_pourEssai`, qui ne
  * part jamais dans `CORRECTIONS` (bloc « la liste publiée »). Les notes d'« après » sont celles que rend la pratique
  * du banc ; celles d'« avant » sont rangées dans `indicesCP`, sans marque, comme chez les gens aujourd'hui.
  *
@@ -132,8 +132,7 @@ describe('1 · une correction déclarée : l\'ancienne et la nouvelle note, pour
 
 describe('2 · une version sans correction déclarée, avec une note en retard : rien', () => {
     it('rien ne s\'affiche, rien de plus ne s\'écrit, aucune marque', () => {
-        const b = monter({ store: STOCK(), notes: NOTES, corrections: null });
-        expect(b.NC.CORRECTIONS.length).toBe(0);   // la version du banc EST une version ordinaire
+        const b = monter({ store: STOCK(), notes: NOTES, corrections: [] });
         b.calculer();
         expect(b.store.a2026_notesChangees).toBeUndefined();
         expect(b.NC.aMontrer()).toEqual([]);
@@ -311,6 +310,24 @@ describe('5 · la liste qui ne s\'écrit pas', () => {
         const b2 = monter({ store: b.store, notes: NOTES });
         b2.calculer();
         expect(Object.keys(b2.store.a2026_notesChangees)).toEqual(['2390001', '2390002']);
+    });
+});
+
+describe('5 bis · une correction qui ne touche que certaines pratiques (`concerne`, 1.300.0)', () => {
+    const avecPratique = (entree) => Object.assign(STOCK(), { a2026_pratiquesConfigurables: [Object.assign({ id: 'p1' }, entree)] });
+    const CIBLEE = [Object.assign({ concerne: (e) => !!(e && e.config) }, FICTIVE)];
+
+    it('la pratique touchée : l\'écart est rangé', () => {
+        const b = monter({ store: avecPratique({ config: {} }), notes: NOTES, corrections: CIBLEE });
+        b.calculer();
+        expect(Object.keys(b.store.a2026_notesChangees)).toContain('2390001');
+    });
+
+    it('une autre pratique, dont la note était en retard : la marque, jamais la liste', () => {
+        const b = monter({ store: avecPratique({}), notes: NOTES, corrections: CIBLEE });
+        b.calculer();
+        expect(b.store.a2026_notesChangees).toBeUndefined();
+        expect(b.store.a2026_indicesCP['2390001'].actuel.correction).toBe('9.9.1');
     });
 });
 

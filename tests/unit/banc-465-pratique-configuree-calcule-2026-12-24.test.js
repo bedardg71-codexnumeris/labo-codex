@@ -331,3 +331,23 @@ describe('#465 · 7 — l\'assistant relit une pratique de forme ancienne (CORRI
         expect(JSON.stringify(p)).toBe(avant);
     });
 });
+
+// Assemblage de la 1.300.0 : ce prédicat décide pour QUI la liste des notes changées s'ouvre (js/notes-changees.js).
+describe('retoucheeDepuisSonInstantane : seulement une copie à instantané dont un réglage a changé', () => {
+    const { retoucheeDepuisSonInstantane: retouchee } = chargerScript('js/pratiques/pratique-registre.js', { normaliserIdPratique: undefined }, {});
+    const cibles = [{ id: 'c1' }, { id: 'c2' }];
+    const naissante = () => clone({ id: 'V', type: 'denotation', calcul_note: { methode: 'jugement_global' }, configuration: { type: 'denotation', objectifs: cibles },
+        config: { type: 'denotation', calcul_note: { methode: 'jugement_global' }, objectifs: cibles } });
+
+    it('sans instantané, ou copie jamais retouchée, ou forme ancienne qui n\'a que lui : non', () => {
+        const sans = naissante(); delete sans.config;
+        expect([null, sans, naissante(), { id: 'F', config: naissante().config }].map(retouchee)).toEqual([false, false, false, false]);
+    });
+
+    it('cible retirée, type changé ou portfolio changé : oui', () => {
+        const cible = naissante(); cible.configuration.objectifs.pop();
+        const type = naissante(); type.type = 'sommative'; type.calcul_note = { methode: 'moyenne' };
+        const portfolio = naissante(); portfolio.config.portfolio = { nombreARetenir: 2 }; portfolio.configuration.portfolio = { nombreARetenir: 4 };
+        expect([cible, type, portfolio].map(retouchee)).toEqual([true, true, true]);
+    });
+});
