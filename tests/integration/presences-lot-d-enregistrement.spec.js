@@ -148,11 +148,14 @@ test('(b)(a) séance jamais saisie : rien d’écrit ; une absence puis « Suiva
     await page.evaluate(() => { window.__enregistre = 0; });
     await changerPeriodes(page, das[0], 0);
     await page.click('#btn-cours-suivant');
-    const a = await page.evaluate((d) => ({ fiches: window.__fiches(d), temoin: window.__enregistre }), date);
+    const a = await page.evaluate((d) => ({ fiches: window.__fiches(d) }), date);
     expect(a.fiches.find((p) => p.da === das[0])?.periodesPresentes).toBe(0);
     expect(a.fiches.length).toBe(das.length);
     expect(a.fiches.filter((p) => p.da !== das[0]).every((p) => p.periodesPresentes > 0)).toBe(true);
-    expect(a.temoin, 'le témoin a dit « Enregistré »').toBeGreaterThan(0);
+    // Le témoin parle APRÈS l'écriture : js/modes.js regroupe les annonces d'un geste (FENETRE_LOT_MS, #982) puis attend le
+    // commit. Mesuré le 26 déc. 2026 (WebKit, 24 passages, 1.299.0 et 1.300.0) : 9 à 46 ms après cette lecture ; lu une
+    // seule fois, tout de suite, il rendait 0 selon la vitesse de la machine. On l'attend.
+    await expect.poll(() => page.evaluate(() => window.__enregistre), { message: 'le témoin a dit « Enregistré »' }).toBeGreaterThan(0);
 
     // Retour : l'écran relit la base.
     await page.click('#btn-cours-precedent');
