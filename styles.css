@@ -33498,3 +33498,15 @@ body.vue-simple {
     .notes-changees-nom { flex: 1 1 100%; }
     .notes-changees-geste { flex: 1 1 100%; text-align: left; }
 }
+
+/* « Clore définitivement » (24 déc. 2026) : le nom à retaper, et le rappel de l'accueil. Aucune couleur neuve. */
+.cloture-etape > .controle-form { width: 100%; min-height: 44px; }
+.accueil-rappel-cloture {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+    margin: 0 0 16px; padding: 12px 14px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-element);
+}
+.accueil-rappel-cloture-texte { flex: 1 1 280px; margin: 0; line-height: 1.5; }
+.accueil-rappel-cloture .btn { min-height: 44px; }

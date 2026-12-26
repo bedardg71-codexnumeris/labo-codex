@@ -116,9 +116,12 @@ const NEUVES_1291 = ['materiel-ia'];
 // ↻ 1.292 (23 déc. 2026) : `sans-reseau`, neuve, après `qui-est-responsable` (la réserve hors ligne ; texte soumis à Grégoire,
 // plans de travail/RAPPORT-2026-12-23-rouvrir-sans-reseau.md, T2 à T6).
 const NEUVES_1292 = ['sans-reseau'];
+// ↻ 1.303 (25 déc. 2026) : `noms-des-eleves`, neuve, après `archivage` (« Ce que Luciole fait des noms de tes élèves, et ce que la loi
+// demande », texte validé par Grégoire le 25 déc. ; plans de travail/TEXTE-2026-12-24-ce-que-luciole-fait-des-noms.md).
+const NEUVES_1303 = ['noms-des-eleves'];
 const PLACES = {
     commencer: ['presentation', 'prise-en-main', 'demo', 'modes', 'bibliotheque', 'chaines-etapes', 'preferences'],
-    cadre: ['etapes-config', 'cours', 'horaire', 'etudiants', 'presences-calendrier', 'archivage'],
+    cadre: ['etapes-config', 'cours', 'horaire', 'etudiants', 'presences-calendrier', 'archivage', 'noms-des-eleves'],
     conception: ['pratique', 'construction-note', 'materiel-ia', 'creer-productions', 'lecons', 'creer-grilles', 'apporter-grille', 'bareme', 'sous-criteres', 'creer-echelles', 'solo', 'creer-cartouches'],
     evaluation: ['preparer-importer', 'liste-evaluations', 'annoter-evaluer', 'jetons-reprise', 'irrecevables', 'exporter-archiver', 'rythme'],
     suivi: ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres', 'rai-solo', 'grille-depistage'],
@@ -134,8 +137,8 @@ describe('#1152 lot 1 · la forme de l\'Aide', () => {
         expect(ONGLETS).toHaveLength(8);
         expect(Object.keys(PLACES)).toEqual(ONGLETS.map((o) => o.id));
         expect(COUPEES).toHaveLength(14);
-        expect(GARDEES).toHaveLength(61 - ABSORBEES_2A.length + NEUVES_2A.length - ABSORBEES_2B.length - ABSORBEES_2C.length + NEUVES_2C.length - ABSORBEES_2C_BIS.length - ABSORBEES_2D.length - ABSORBEES_3.length + NEUVES_4.length + NEUVES_1278.length + NEUVES_1287.length + NEUVES_1291.length + NEUVES_1292.length);
-        const NEUVES = [...NEUVES_2A, ...NEUVES_2C, ...NEUVES_4, ...NEUVES_1278, ...NEUVES_1287, ...NEUVES_1291, ...NEUVES_1292];
+        expect(GARDEES).toHaveLength(61 - ABSORBEES_2A.length + NEUVES_2A.length - ABSORBEES_2B.length - ABSORBEES_2C.length + NEUVES_2C.length - ABSORBEES_2C_BIS.length - ABSORBEES_2D.length - ABSORBEES_3.length + NEUVES_4.length + NEUVES_1278.length + NEUVES_1287.length + NEUVES_1291.length + NEUVES_1292.length + NEUVES_1303.length);
+        const NEUVES = [...NEUVES_2A, ...NEUVES_2C, ...NEUVES_4, ...NEUVES_1278, ...NEUVES_1287, ...NEUVES_1291, ...NEUVES_1292, ...NEUVES_1303];
         expect(new Set([...COUPEES, ...GARDEES.filter((id) => !NEUVES.includes(id)), ...ABSORBEES_2A, ...ABSORBEES_2B, ...ABSORBEES_2C, ...ABSORBEES_2C_BIS, ...ABSORBEES_2D, ...ABSORBEES_3]).size).toBe(75);
     });
 
