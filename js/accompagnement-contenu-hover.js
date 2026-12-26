@@ -386,7 +386,7 @@ const TOOLTIPS = {
     'eval-filtre-production':
         'Filtre les évaluations par production. Permet de voir les résultats d\'un seul travail à la fois.',
     'eval-filtre-statut':
-        'Filtre par statut de progression : non reçu, reçu, importé, annoté, évalué, non verrouillée (ne compte pas encore dans la note) — ou par type de jeton.',
+        'Filtre par statut de progression : non reçue, reçue, importée, annotée, évaluée, non verrouillée (ne compte pas encore dans la note) — ou par type de jeton.',
 
     // --- Interface d'évaluation ---
 

@@ -67,10 +67,25 @@ describe('contenuApercuAbsent — un signe par état', () => {
     });
 
     // 16 déc. 2026 : la page en emoji est devenue le dessin icons/luciole/document.svg (aucun emoji à l'écran).
-    it('un PDF garde son dessin de document, sauf en échec', () => {
+    // #1082 (5.88, 24 déc. 2026) : un PDF suit les signes des photos. Il ne garde son dessin de document que
+    // là où rien ne se calcule (une copie en stock, sans `fichier` en main, dont la miniature n'est pas là).
+    it('un PDF en stock, lisible et sans miniature, garde son dessin de document', () => {
         const DOCUMENT = '<span class="icone-inline icone-inline--seule icone-inline--document" aria-hidden="true"></span>';
-        expect(contenuApercuAbsent({ estPDF: true, fichier: {} })).toBe(DOCUMENT);
         expect(contenuApercuAbsent({ typeMIME: 'application/pdf' }, { etat: 'attente' })).toBe(DOCUMENT);
+    });
+
+    it('un PDF de la file dont la miniature se calcule montre des points', () => {
+        const html = contenuApercuAbsent({ estPDF: true, fichier: {} });
+        expect(html).toContain('pipeline-apercu-points');
+        expect(html).toContain('aria-label="Aperçu en cours…"');
+    });
+
+    it('un PDF sans rien à lire (à re-déposer, manquant) montre le cercle barré', () => {
+        expect(contenuApercuAbsent({ estPDF: true })).toContain('icons/luciole/vide.svg');
+        expect(contenuApercuAbsent({ typeMIME: 'application/pdf', blobStatut: 'manquant' }, { etat: 'absent' })).toContain('icons/luciole/vide.svg');
+    });
+
+    it('un PDF en échec montre le triangle', () => {
         expect(contenuApercuAbsent({ estPDF: true }, { etat: 'echec' })).toContain('luciole/avertissement.svg');
     });
 
