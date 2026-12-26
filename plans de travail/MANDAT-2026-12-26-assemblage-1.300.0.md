@@ -42,7 +42,7 @@ Verdict vert ET accord de Grégoire. ⛔ Cet accord n'est PAS donné au 26 déc.
 - Trois rouges étaient propres à la version :
   - `lot-i-bis-anciens-fichiers-s-ouvrent` : la marque `correction` change l'empreinte des indices. L'essai compare maintenant sans elle et vérifie la marque à part.
   - `variante-retouchee-465` : l'essai ouvrait la fiche avant l'arrivée dans la page (#1350). Réparé, 4 sur 4 sous WebKit.
-  - `critere-algorithmique-tables-de-cas-3b` : DÉFAUT RÉEL du curseur gardé (demande 276). Après un redessin, le texte affiché dans la phrase pouvait se remettre par-dessus un texte plus récent en base. Corrigé dans `js/grilles.js` : seul ce qui est tapé et pas encore parti revient. Avant, rouge à chaque passage sous Chromium ; après, vert 9 fois sur 9 (les deux bancs joués ensemble), puis 6 sur 6.
+  - `critere-algorithmique-tables-de-cas-3b` : DÉFAUT RÉEL du curseur gardé (demande 276). Après un redessin, le texte affiché dans la phrase pouvait se remettre par-dessus un texte plus récent en base. Corrigé dans `js/grilles.js` : seul ce qui est tapé et pas encore parti revient. Avant, rouge dans la suite, au tri et dans une série de huit sous Chromium ; après, vert 10 fois sur 10.
 - Après ces corrections, seize bancs de critères algorithmiques et huit bancs touchés par la version, rejoués sous les deux moteurs : les rouges restants rougissent autant sur les 1.299.0 et 1.296.0 (`lot4-gabarit-algo-cartes`, `texte-troue-badges-dans-la-phrase`, `critere-algorithmique-calculs-4a`, `critere-algorithmique-palette`, `critere-algorithmique-tables-de-cas-3b` 1 fois sur 7 sous WebKit). Les suites entières n'ont pas été rejouées.
 
 ## Ce que ce verdict ne couvre pas
