@@ -62,6 +62,17 @@
    aucun calcul neuf, aucun graphique (cadrage § 5.3) : arrondir un pourcentage pour l'écrire n'est pas un calcul d'indice.
    Les interventions et les instantanés hebdomadaires sont dans la copie mais pas encore à l'écran (rendu minimal du § 5.3).
 
+   LA BORNE DU SUIVI (lot A, 25 déc. 2026 ; décisions de Grégoire, 24 déc. 8 h 32 et 25 déc. 13 h 50 à 13 h 54) —
+   un suivi est une EXCEPTION bornée : le dossier reste sous un nom le temps d'obtenir les notes des cours visés,
+   pas au-delà. La règle se dit UNE FOIS par cours d'origine (`regles: { ['601-101-MQ']: { coursVises: [...],
+   trimestresDAttente: 4 } }`) ; chaque inscrit·e en hérite par le `coursCode` de ses dossiers, et peut porter la
+   sienne (`eleve.regle`, même forme). `etatDuSuivi` LIT et ne décide rien : « sans-regle », « en-attente », ou
+   « a-fermer » (toutes les notes des cours visés sont là, ou le délai est passé). CE LOT NE FERME RIEN ET NE
+   DÉTRUIT RIEN : le geste de fermeture et le fichier anonymisé sont le lot B. Cadrage : `plans de travail/
+   CADRAGE-2026-12-25-suivi-longitudinal-borne-et-anonymise.md`.
+   Supposition NOMMÉE (S1 du rapport) : un trimestre d'attente vaut six mois, comptés de la date d'inscription ;
+   l'écran écrit la date d'échéance, pour que la supposition se voie.
+
    ÉCRAN — Labo › Suivi longitudinal (config.js, navigation.js, index.html). Rendu bâti par
    le DOM (textContent) : les mots viennent de MOTS, les noms d'élèves du stock. Les champs
    de saisie portent `.rl-champ` : l'exception NOMMÉE de la garde CSS du mode archive
@@ -78,6 +89,10 @@
     const LONGUEUR_MAX_TEXTE = 40;
     const MAX_RESULTATS_RECHERCHE = 30;
     const CLES_BLOBS = ['fichiersTravaux', 'annotationsTravaux', 'corbeilleFichiers', 'archivesBundles'];
+    // La borne (lot A, 25 déc. 2026). Un trimestre d'attente = six mois (supposition S1, dite à l'écran par la date).
+    const MOIS_PAR_TRIMESTRE_D_ATTENTE = 6;
+    const MAX_COURS_VISES = 6;
+    const MAX_TRIMESTRES_D_ATTENTE = 12;
 
     // Les mots de l'écran, en UN seul endroit. Supposition nommée : proposés par Claude Code,
     // lus par l'enseignant·e seulement — aucun élève ne les voit. La phrase de pérennité est
@@ -153,6 +168,26 @@
         duCadre: 'saisi dans le Cadre',
         enAttenteTitre: 'Ces étudiant·es ont des résultats saisis dans le Cadre, avant que le registre existe :',
         enAttenteAide: 'Inscris-les pour retrouver leurs résultats sous leur nom. D\'ici là, rien n\'est perdu : ils restent dans leur trimestre et dans l\'export de recherche.',
+        // La borne du suivi (lot A, 25 déc. 2026). Mots VALIDÉS par Grégoire le 25 déc. 2026, 14 h 21 (L1 à L16 du rapport du lot).
+        reglesTitre: 'Jusqu\'où tu suis ces étudiant·es',
+        reglesAide: 'Un suivi garde un dossier sous un nom : il lui faut une fin. Pour chaque cours d\'origine, dis dans quels cours tu attends une note et pendant combien de trimestres. Chaque étudiant·e inscrit·e de ce cours suit cette règle.',
+        reglesSansInscrit: 'Inscris d\'abord un·e étudiant·e : la règle se donne par cours d\'origine.',
+        regleCoursVises: 'Cours visés',
+        regleExempleCours: '601-102-MQ, 601-103-MQ',
+        regleDuree: 'Trimestres d\'attente',
+        regleEnregistrer: 'Enregistrer',
+        regleAbsente: 'Aucune règle pour ce cours : le suivi de ses étudiant·es est sans fin.',
+        refusCoursVises: 'Nomme au moins un cours visé (six au plus), séparés par des virgules.',
+        refusDuree: 'La durée est un nombre entier de trimestres, de 1 à 12.',
+        reglePropre: 'Règle propre à cet·te étudiant·e',
+        reglePropreAide: 'Elle remplace la règle du cours pour cet·te étudiant·e seulement.',
+        regleRevenir: 'Revenir à la règle du cours',
+        etatSansRegle: 'Suivi sans fin : aucune règle ne dit quels cours tu attends.',
+        // `manquants` : les cours, déjà réunis par des virgules.
+        etatEnAttente: (manquants, echeance) => 'En attente de ' + manquants + ', jusqu\'au ' + echeance + '.',
+        etatComplet: 'Suivi complet : toutes les notes attendues sont là.',
+        etatDelai: (manquants, echeance) => 'Délai passé depuis le ' + echeance + ' : sans résultat pour ' + manquants + '.',
+        etatAFermer: 'Ce suivi pourra être fermé et anonymisé.',
         // Décision 3.1 (Grégoire, 18 sept. 2026) : retirer du registre « pour corriger une erreur » — un geste de
         // réparation : il confirme, et il DIT ce qu'il emporte.
         retirerDuRegistre: 'Retirer du registre',
@@ -183,7 +218,16 @@
     /* ---------- Lecture du registre ---------- */
 
     function registreVide() {
-        return { format: FORMAT, version: VERSION, eleves: {}, modeles: { grilles: {}, echelles: {} } };
+        return { format: FORMAT, version: VERSION, eleves: {}, modeles: { grilles: {}, echelles: {} }, regles: {} };
+    }
+
+    /** Les compartiments qu'un registre plus ancien n'a pas : posés EN MÉMOIRE, écrits seulement au premier geste. */
+    function completerRegistre(brut) {
+        if (!brut.modeles || typeof brut.modeles !== 'object') brut.modeles = { grilles: {}, echelles: {} };
+        if (!brut.modeles.grilles || typeof brut.modeles.grilles !== 'object') brut.modeles.grilles = {};
+        if (!brut.modeles.echelles || typeof brut.modeles.echelles !== 'object') brut.modeles.echelles = {};
+        // Lot A (25 déc. 2026) : un registre d'avant la borne n'a pas de règles.
+        if (!brut.regles || typeof brut.regles !== 'object' || Array.isArray(brut.regles)) brut.regles = {};
     }
 
     /** Lit le registre tel qu'il est rangé ; une valeur absente, étrangère ou d'un autre format se lit comme vide, sans rien écrire. */
@@ -193,9 +237,7 @@
             || !brut.eleves || typeof brut.eleves !== 'object' || Array.isArray(brut.eleves)) {
             return registreVide();
         }
-        if (!brut.modeles || typeof brut.modeles !== 'object') brut.modeles = { grilles: {}, echelles: {} };
-        if (!brut.modeles.grilles || typeof brut.modeles.grilles !== 'object') brut.modeles.grilles = {};
-        if (!brut.modeles.echelles || typeof brut.modeles.echelles !== 'object') brut.modeles.echelles = {};
+        completerRegistre(brut);
         return brut;
     }
 
@@ -453,6 +495,136 @@
         return { ok: true };
     }
 
+    /* ---------- La borne du suivi (lot A, 25 déc. 2026) ---------- */
+
+    /** « 601-102-mq » et « 601-102-MQ » sont le même cours : la comparaison ignore la casse et les espaces. */
+    function cleDeCours(texte) {
+        return String(texte == null ? '' : texte).replace(/\s+/g, '').toUpperCase();
+    }
+
+    /** Lit une règle saisie : `{ ok, regle }` ou `{ ok: false, refus }`. Les cours : texte séparé par des virgules, ou tableau. */
+    function lireRegle(saisie) {
+        const brut = saisie && saisie.coursVises;
+        const morceaux = Array.isArray(brut) ? brut : String(brut == null ? '' : brut).split(/[,;\n]/);
+        const vus = new Set();
+        const coursVises = [];
+        morceaux.map(nettoyerTexte).forEach((c) => {
+            if (!c || vus.has(cleDeCours(c))) return;
+            vus.add(cleDeCours(c));
+            coursVises.push(c);
+        });
+        if (!coursVises.length || coursVises.length > MAX_COURS_VISES) return { ok: false, refus: MOTS.refusCoursVises };
+        const duree = String(saisie && saisie.trimestresDAttente != null ? saisie.trimestresDAttente : '').trim();
+        if (!/^\d{1,2}$/.test(duree) || Number(duree) < 1 || Number(duree) > MAX_TRIMESTRES_D_ATTENTE) return { ok: false, refus: MOTS.refusDuree };
+        return { ok: true, regle: { coursVises, trimestresDAttente: Number(duree) } };
+    }
+
+    function regleValide(r) {
+        return !!r && typeof r === 'object' && Array.isArray(r.coursVises) && r.coursVises.length > 0 && Number(r.trimestresDAttente) >= 1;
+    }
+
+    /** Les cours d'origine des inscrit·es (le `coursCode` de leurs dossiers), triés : c'est par eux que la règle se donne. */
+    function coursDOrigine() {
+        const codes = {};
+        elevesInscrits().forEach((e) => (Array.isArray(e.dossiers) ? e.dossiers : []).forEach((d) => {
+            if (d && d.coursCode) codes[cleDeCours(d.coursCode)] = String(d.coursCode);
+        }));
+        return Object.keys(codes).sort().map((k) => codes[k]);
+    }
+
+    /** Les règles qui valent pour cet·te élève : la sienne si elle existe, sinon celles des cours d'origine de ses dossiers. */
+    function reglesDe(eleve, regles) {
+        if (eleve && regleValide(eleve.regle)) return [eleve.regle];
+        const trouvees = [];
+        const vus = new Set();
+        (eleve && Array.isArray(eleve.dossiers) ? eleve.dossiers : []).forEach((d) => {
+            const k = cleDeCours(d && d.coursCode);
+            if (!k || vus.has(k)) return;
+            vus.add(k);
+            if (regleValide(regles && regles[k])) trouvees.push(regles[k]);
+        });
+        return trouvees;
+    }
+
+    /** La date d'inscription + n trimestres d'attente, au format AAAA-MM-JJ. Une date illisible donne ''. */
+    function echeanceDe(inscritLe, trimestres) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(inscritLe || ''));
+        if (!m) return '';
+        const mois = (Number(m[2]) - 1) + trimestres * MOIS_PAR_TRIMESTRE_D_ATTENTE;
+        const annee = Number(m[1]) + Math.floor(mois / 12);
+        const dernierJour = new Date(Date.UTC(annee, (mois % 12) + 1, 0)).getUTCDate();
+        const jour = Math.min(Number(m[3]), dernierJour);
+        return annee + '-' + String((mois % 12) + 1).padStart(2, '0') + '-' + String(jour).padStart(2, '0');
+    }
+
+    /**
+     * Où en est le suivi d'un·e inscrit·e. LIT, ne décide rien, n'écrit rien.
+     * @param {Object} eleve - une fiche du registre
+     * @param {Object} regles - `registre.regles`
+     * @param {string} aujourdhui - AAAA-MM-JJ
+     * @returns {{etat: 'sans-regle'|'en-attente'|'a-fermer', motif?: 'complet'|'delai', coursVises: string[], manquants: string[], echeance: string}}
+     */
+    function etatDuSuivi(eleve, regles, aujourdhui) {
+        const applicables = reglesDe(eleve, regles);
+        if (!applicables.length) return { etat: 'sans-regle', coursVises: [], manquants: [], echeance: '' };
+        const vus = new Set();
+        const coursVises = [];
+        applicables.forEach((r) => r.coursVises.forEach((c) => {
+            if (vus.has(cleDeCours(c))) return;
+            vus.add(cleDeCours(c));
+            coursVises.push(String(c));
+        }));
+        // Deux cours d'origine, deux règles : le suivi attend la plus longue.
+        const trimestres = Math.max.apply(null, applicables.map((r) => Number(r.trimestresDAttente)));
+        const echeance = echeanceDe(eleve.inscritLe, trimestres);
+        const obtenus = new Set(resultatsDe(eleve).map((r) => cleDeCours(r.cours)));
+        const manquants = coursVises.filter((c) => !obtenus.has(cleDeCours(c)));
+        if (!manquants.length) return { etat: 'a-fermer', motif: 'complet', coursVises, manquants, echeance };
+        // Une date d'inscription illisible ne ferme rien : sans échéance, le suivi attend.
+        if (echeance && String(aujourdhui || '') > echeance) return { etat: 'a-fermer', motif: 'delai', coursVises, manquants, echeance };
+        return { etat: 'en-attente', coursVises, manquants, echeance };
+    }
+
+    function aujourdhui() {
+        return new Date(Date.now()).toISOString().slice(0, 10);
+    }
+
+    function phraseDEtat(etat) {
+        if (etat.etat === 'sans-regle') return MOTS.etatSansRegle;
+        if (etat.etat === 'en-attente') return MOTS.etatEnAttente(etat.manquants.join(', '), etat.echeance || '…');
+        return (etat.motif === 'complet' ? MOTS.etatComplet : MOTS.etatDelai(etat.manquants.join(', '), etat.echeance)) + ' ' + MOTS.etatAFermer;
+    }
+
+    /** Pose la règle d'un cours d'origine. Seule écriture : `registreLongitudinal`. */
+    async function fixerRegle(coursCode, saisie) {
+        const k = cleDeCours(coursCode);
+        if (!k || !coursDOrigine().some((c) => cleDeCours(c) === k)) return { ok: false, refus: '' };
+        const lue = lireRegle(saisie);
+        if (!lue.ok) return lue;
+        const registre = lireRegistre();
+        registre.regles[k] = lue.regle;
+        await db.set(NOM_CLE, registre); // security-ok: codes de cours tapés par l'enseignant·e, bornés à 40 caractères, rendus par textContent
+        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(NOM_CLE);
+        return { ok: true };
+    }
+
+    /** Pose la règle propre d'un·e inscrit·e ; `null` la retire (l'élève revient à la règle de son cours). */
+    async function fixerRegleEleve(da, saisie) {
+        da = String(da || '');
+        const registre = lireRegistre();
+        const eleve = da ? registre.eleves[da] : null;
+        if (!eleve) return { ok: false, refus: MOTS.refusEleve };
+        if (saisie === null) delete eleve.regle;
+        else {
+            const lue = lireRegle(saisie);
+            if (!lue.ok) return lue;
+            eleve.regle = lue.regle;
+        }
+        await db.set(NOM_CLE, registre); // security-ok: même saisie bornée que fixerRegle
+        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(NOM_CLE);
+        return { ok: true };
+    }
+
     /* ---------- La capture (LECTURE SEULE sur les trimestres) ---------- */
 
     function copie(x) {
@@ -582,6 +754,7 @@
             resultatsUlterieurs: existant && Array.isArray(existant.resultatsUlterieurs) ? existant.resultatsUlterieurs : []
         };
         if (existant && existant.reprise913) registre.eleves[da].reprise913 = true;
+        if (existant && existant.regle) registre.eleves[da].regle = existant.regle;   // lot A : la règle propre survit à « Refaire la copie »
         // Lot 3 : ce que le Cadre (#913) avait rangé pour ce DA est recopié ici, une fois ; l'ancienne clé ne bouge pas.
         reprendreStock913(registre.eleves[da]);
         await db.set(NOM_CLE, registre); // security-ok: copie de données déjà rangées par l'app, aucune source externe ; rendu par textContent
@@ -888,6 +1061,69 @@
         zoneRefus.setAttribute('role', 'alert');
     }
 
+    /** Un formulaire de règle : [ Cours visés ] [ Trimestres d'attente ] [ Enregistrer ]. `cible` : { cours } ou { da }. */
+    function rendreFormulaireRegle(parent, cible, regle, refus) {
+        const formulaire = poser(parent, 'form', 'rl-saisie rl-regle');
+        formulaire.setAttribute('novalidate', '');
+        if (cible.cours) formulaire.dataset.cours = cible.cours;
+        if (cible.da) formulaire.dataset.da = cible.da;
+        const cours = champSaisie(formulaire, MOTS.regleCoursVises, 'input', 'coursVises');
+        cours.setAttribute('maxlength', '200');
+        cours.setAttribute('placeholder', MOTS.regleExempleCours);
+        cours.value = regle ? regle.coursVises.join(', ') : '';
+        const duree = champSaisie(formulaire, MOTS.regleDuree, 'input', 'trimestresDAttente');
+        duree.setAttribute('inputmode', 'numeric');
+        duree.setAttribute('maxlength', '2');
+        duree.value = regle ? String(regle.trimestresDAttente) : '';
+        const bouton = poser(formulaire, 'button', 'btn btn-confirmer btn-sm rl-cible', MOTS.regleEnregistrer);
+        bouton.type = 'submit';
+        bouton.setAttribute('data-action', 'enregistrerRegleLongitudinal');
+        bouton.setAttribute('data-prevent', '');
+        const zoneRefus = poser(parent, 'p', 'rl-refus', refus || '');
+        zoneRefus.setAttribute('role', 'alert');
+        return formulaire;
+    }
+
+    /** La zone des règles : une ligne par cours d'origine. Rend, n'écrit rien. `refus` : { cible: 'cours:…', texte }. */
+    function rendreRegles(zone, refus) {
+        zone.textContent = '';
+        poser(zone, 'h3', 'rl-titre', MOTS.reglesTitre);
+        poser(zone, 'p', 'texte-aide', MOTS.reglesAide);
+        const cours = coursDOrigine();
+        if (!cours.length) {
+            poser(zone, 'p', 'etat-vide-liste', MOTS.reglesSansInscrit);
+            return;
+        }
+        const regles = lireRegistre().regles;
+        cours.forEach((code) => {
+            const bloc = poser(zone, 'div', 'rl-regle-cours');
+            bloc.dataset.cours = code;
+            poser(bloc, 'p', 'rl-nom', code);
+            const regle = regleValide(regles[cleDeCours(code)]) ? regles[cleDeCours(code)] : null;
+            if (!regle) poser(bloc, 'p', 'rl-meta rl-etat-sans-regle', MOTS.regleAbsente);
+            rendreFormulaireRegle(bloc, { cours: code }, regle, refus && refus.cible === 'cours:' + code ? refus.texte : '');
+        });
+    }
+
+    /** Sous un·e inscrit·e : où en est son suivi, et sa règle propre (repliée). */
+    function rendreEtatDuSuivi(li, eleve, regles, refus) {
+        const etat = etatDuSuivi(eleve, regles, aujourdhui());
+        const ligne = poser(li, 'p', 'rl-etat rl-etat-' + etat.etat, phraseDEtat(etat));
+        ligne.dataset.etat = etat.etat;
+        const repli = poser(li, 'details', 'rl-regle-propre');
+        poser(repli, 'summary', '', MOTS.reglePropre);
+        poser(repli, 'p', 'texte-aide', MOTS.reglePropreAide);
+        const propre = regleValide(eleve.regle) ? eleve.regle : null;
+        const monRefus = refus && refus.cible === 'da:' + eleve.da ? refus.texte : '';
+        if (monRefus) repli.setAttribute('open', '');
+        rendreFormulaireRegle(repli, { da: String(eleve.da) }, propre, monRefus);
+        if (!propre) return;
+        const retour = poser(repli, 'button', 'btn btn-neutre btn-sm rl-cible', MOTS.regleRevenir);
+        retour.type = 'button';
+        retour.setAttribute('data-action', 'retirerRegleEleveLongitudinal');
+        retour.dataset.da = String(eleve.da);
+    }
+
     function rendreEnAttente(zone) {
         const enAttente = enAttenteDuCadre();
         if (!enAttente.length) return;
@@ -907,7 +1143,7 @@
         poser(bloc, 'p', 'texte-aide', MOTS.enAttenteAide);
     }
 
-    function rendreInscrits(zone) {
+    function rendreInscrits(zone, refus) {
         zone.textContent = '';
         poser(zone, 'h3', 'rl-titre', MOTS.inscritsTitre);
         const inscrits = elevesInscrits();
@@ -917,7 +1153,8 @@
             return;
         }
         const liste = poser(zone, 'ul', 'rl-eleves');
-        const modeles = lireRegistre().modeles;
+        const registre = lireRegistre();
+        const modeles = registre.modeles;
         const pseudos = pseudonymes();
         inscrits.forEach((e) => {
             const da = String(e.da || '');
@@ -944,6 +1181,7 @@
             retrait.setAttribute('data-question', MOTS.confirmerRetrait(nomComplet, accorder(dossiers.length, MOTS.dossiers), formaterDate(derniere),
                 resultats.map(libelleResultat), resultats.filter((r) => r.origine === 'cadre').length));
 
+            rendreEtatDuSuivi(li, e, registre.regles, refus);
             rendreDossier(li, e, modeles, pseudos);
             if (!resultats.length) return;
             const sousListe = poser(li, 'ul', 'rl-resultats-ulterieurs');
@@ -970,6 +1208,10 @@
         recherche.id = 'rl-zone-recherche';
         rendreRecherche(recherche);
         // La saisie AVANT la liste : la liste grandit (et le lot 4 y déplie les dossiers), la ligne de saisie ne doit pas s'éloigner.
+        // Lot A (25 déc. 2026) : les règles AVANT la saisie — un suivi se borne avant de s'alimenter.
+        const regles = poser(conteneur, 'section', 'rl-zone-regles');
+        regles.id = 'rl-zone-regles';
+        rendreRegles(regles);
         const saisie = poser(conteneur, 'section', 'rl-zone-saisie');
         saisie.id = 'rl-zone-saisie';
         rendreSaisie(saisie);
@@ -979,11 +1221,13 @@
     }
 
     /** Après un geste qui change le registre : la saisie (son sélecteur d'élèves) et la liste, sans toucher à la recherche en cours. */
-    function rafraichirSaisieEtInscrits(refus) {
+    function rafraichirSaisieEtInscrits(refus, refusRegle) {
+        const regles = document.getElementById('rl-zone-regles');
+        if (regles) rendreRegles(regles, refusRegle);
         const saisie = document.getElementById('rl-zone-saisie');
         if (saisie) rendreSaisie(saisie, refus);
         const inscrits = document.getElementById('rl-zone-inscrits');
-        if (inscrits) rendreInscrits(inscrits);
+        if (inscrits) rendreInscrits(inscrits, refusRegle);
     }
 
     /** Hook d'affichage du sous-onglet (navigation.js). Lit, rend, n'écrit rien. */
@@ -1039,6 +1283,25 @@
         return issue;
     }
 
+    /** « Enregistrer » d'un formulaire de règle : celle d'un cours d'origine (`data-cours`) ou celle d'un·e élève (`data-da`). */
+    async function enregistrerRegleLongitudinal(el) {
+        const formulaire = el && el.closest ? el.closest('form') : null;
+        if (!formulaire) return;
+        const saisie = { coursVises: formulaire.elements.coursVises.value, trimestresDAttente: formulaire.elements.trimestresDAttente.value };
+        const da = formulaire.dataset.da || '';
+        const cours = formulaire.dataset.cours || '';
+        const issue = da ? await fixerRegleEleve(da, saisie) : await fixerRegle(cours, saisie);
+        rafraichirSaisieEtInscrits('', issue.ok ? null : { cible: da ? 'da:' + da : 'cours:' + cours, texte: issue.refus });
+        return issue;
+    }
+
+    async function retirerRegleEleveLongitudinal(el) {
+        const da = el && el.dataset ? String(el.dataset.da || '') : '';
+        const issue = await fixerRegleEleve(da, null);
+        if (issue.ok) rafraichirSaisieEtInscrits();
+        return issue;
+    }
+
     async function retirerResultatLongitudinal(el) {
         const da = el && el.dataset ? String(el.dataset.da || '') : '';
         const issue = await retirerResultat(da, Number(el.dataset.index));
@@ -1073,12 +1336,15 @@
     window.ajouterResultatLongitudinal = ajouterResultatLongitudinal;
     window.retirerResultatLongitudinal = retirerResultatLongitudinal;
     window.retirerEleveLongitudinal = retirerEleveLongitudinal;
+    window.enregistrerRegleLongitudinal = enregistrerRegleLongitudinal;
+    window.retirerRegleEleveLongitudinal = retirerRegleEleveLongitudinal;
     // Pour les bancs : tout sans passer par le DOM. (L'export de recherche, lui, lit la CLÉ — trimestres.js.)
     window.registreLongitudinal = {
         NOM_CLE, FORMAT, VERSION,
         lire: lireRegistre, inscrits: elevesInscrits,
         trimestres: trimestresRepertories, eleves: elevesDeTousLesTrimestres, rechercher: rechercherEleves,
         capturerDossier, inscrire, mesurerPoidsTrimestre,
-        lignesIndices, libelleNiveau, resultatsDe, pseudonymes, nomAffiche, stock913, enAttenteDuCadre, ajouterResultat, retirerResultat, retirerDuRegistre, lireNote, accorder
+        lignesIndices, libelleNiveau, resultatsDe, pseudonymes, nomAffiche, stock913, enAttenteDuCadre, ajouterResultat, retirerResultat, retirerDuRegistre, lireNote, accorder,
+        coursDOrigine, lireRegle, fixerRegle, fixerRegleEleve, etatDuSuivi, echeanceDe
     };
 })();

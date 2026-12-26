@@ -91,7 +91,8 @@ describe('#915 lot 1 — ouvrir le sous-onglet lit, et n\'écrit rien', () => {
         for (const brut of [[], { format: 'codex-data', version: 1, groupes: {} }, { format: 'autre', version: 1, eleves: { '2000001': { da: '2000001', nom: 'X', prenom: 'Y' } } }, { format: 'registre-longitudinal', version: 1 }, 'texte', 42]) {
             const store = Object.assign(storeBase(), { [NOM_CLE]: brut });
             const b = banc(store);
-            expect(b.api.lire()).toEqual({ format: 'registre-longitudinal', version: 1, eleves: {}, modeles: { grilles: {}, echelles: {} } });
+            // ↻ lot A de la borne (25 déc. 2026) : le registre vide porte aussi `regles`.
+            expect(b.api.lire()).toEqual({ format: 'registre-longitudinal', version: 1, eleves: {}, modeles: { grilles: {}, echelles: {} }, regles: {} });
             b.win.initialiserRegistreLongitudinal();
             expect(b.journal).toEqual([]);
             expect(b.store[NOM_CLE]).toEqual(brut);

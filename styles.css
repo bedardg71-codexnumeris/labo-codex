@@ -11858,6 +11858,53 @@ pre.apercu-skill-ia-texte {
     }
 }
 
+/* La borne du suivi (lot A, 25 déc. 2026) : la zone des règles, une ligne par cours d'origine, et l'état sous chaque inscrit·e. */
+.rl-zone-regles {
+    margin-top: 16px;
+}
+
+.rl-regle-cours {
+    margin-top: 10px;
+}
+
+.rl-saisie.rl-regle {
+    grid-template-columns: minmax(0, 2fr) 140px auto;
+}
+
+.rl-etat {
+    margin: 4px 0 0;
+    padding-left: 8px;
+    border-left: 3px solid var(--bordure-claire);
+    font-size: 0.85rem;
+    color: var(--texte-secondaire);
+}
+
+.rl-etat-a-fermer {
+    border-left-color: var(--vert-succes);
+    color: var(--texte-principal);
+}
+
+.rl-etat-sans-regle {
+    border-left-color: var(--orange-accent);
+}
+
+.rl-regle-propre {
+    margin-top: 4px;
+    font-size: 0.85rem;
+}
+
+.rl-regle-propre summary {
+    padding: 12px 0;   /* la cible fait 44 px sans retirer le triangle du <summary> */
+    cursor: pointer;
+    color: var(--texte-secondaire);
+}
+
+@media (max-width: 600px) {
+    .rl-saisie.rl-regle {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
 .rl-refus {
     margin: 4px 0 0;
     font-size: var(--taille-petit);
