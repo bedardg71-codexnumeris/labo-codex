@@ -10283,7 +10283,7 @@ const PACK_DEMARRAGE = {
     "echelle": {
       "id": "ECH_DEMO_STD",
       "nom": "Échelle de départ – Par standards",
-      "description": "Cinq niveaux, de 0 à 4, qui valent 0, 25, 50, 75 et 100 %. Le niveau 0 dit « sans donnée ». Les noms et les valeurs sont un point de départ : modifie-les dans Conception → Échelles de performance.",
+      "description": "Cinq niveaux, de 0 à 4, qui valent 0, 25, 50, 75 et 100 %. Le niveau 0 dit « sans donnée ». Les noms et les valeurs sont un point de départ : modifie-les dans Conception › Échelles de performance.",
       "niveaux": [
         { "code": "0", "nom": "Données insuffisantes", "description": "Pas encore de trace valable : cible pas encore évaluée, ou travail très incomplet.", "min": 0, "max": 12.49, "valeurCalcul": 0, "couleur": "var(--gris-moyen)" },
         { "code": "1", "nom": "En apprentissage", "description": "Aucun critère n'est encore respecté.", "min": 12.5, "max": 37.49, "valeurCalcul": 25, "couleur": "var(--niveau-attention-critique)" },

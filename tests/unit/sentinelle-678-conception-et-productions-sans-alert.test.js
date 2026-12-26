@@ -191,8 +191,9 @@ describe('#678 · lot A (1.301) — plus aucun confirm() ni prompt() dans les si
             expect(choix.length).toBeGreaterThanOrEqual(nbChoix);
             for (const appel of [...questions, ...saisies, ...choix]) {
                 expect(appel.avant, 'rien ne s\'exécute avant la réponse : ' + appel.options.slice(0, 60)).toMatch(/await $/);
-                // Le bouton : un verbe écrit sur place, ou la variable qui le porte (`verbe`, cartouche de la Bibliothèque).
-                expect(appel.options, 'bouton sans verbe : ' + appel.options.slice(0, 60)).toMatch(/texteConfirmer: ('[A-ZÉ][^']+'|verbe)/);
+                // Le bouton : un verbe écrit sur place, ou la variable qui le porte (`verbe`, cartouche de la Bibliothèque ;
+                // `MOTS_REUNIR.confirmer`, « Réunir » deux grilles, 1.296 : rien n'est effacé, donc pas de rouge).
+                expect(appel.options, 'bouton sans verbe : ' + appel.options.slice(0, 60)).toMatch(/texteConfirmer: ('[A-ZÉ][^']+'|verbe|MOTS_REUNIR\.confirmer)/);
                 expect(appel.options).not.toMatch(/texteConfirmer: '(Confirmer|OK|Oui)'/);
             }
         });
@@ -201,6 +202,7 @@ describe('#678 · lot A (1.301) — plus aucun confirm() ni prompt() dans les si
     it('S4 : la question qui supprime ou remplace a un bouton rouge ; celle qui continue, importe ou ajoute ne l\'a pas', () => {
         for (const fichier of Object.keys(QUESTIONS)) {
             for (const { options } of appelsDe(horsCommentaires(lire(fichier)), 'confirmerAction')) {
+                if (/texteConfirmer: MOTS_REUNIR\.confirmer/.test(options)) continue;   // « Réunir » n'efface rien
                 const verbe = (options.match(/texteConfirmer: '([^']+)'/) || [])[1] || 'verbe';
                 const rouge = /variante: 'danger'/.test(options);
                 if (/^(Supprimer|Supprimer les deux|verbe)$/.test(verbe)) expect(rouge, fichier + ' · ' + verbe).toBe(true);

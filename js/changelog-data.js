@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.301 (26 déc. 2026 : demandes n° 264, 266, 267, 270, 275, 311 et 312).
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.301.0 » ; à valider par Grégoire avant la mise en ligne.
+            version: '1.301',
+            couleur: 'vert',
+            titre: 'L’épreuve uniforme dans le PDF de l’élève et deux nouveaux guides',
+            items: [
+                'PDF de rétroaction&nbsp;: si ta grille projette le résultat à l’épreuve uniforme de français, un encadré le montre maintenant sous le critère, avec les paliers et, au besoin, le service d’aide que tu as indiqué. La page s’allonge un peu. Une production déjà évaluée reçoit l’encadré à son prochain PDF.',
+                'Deux nouveaux guides&nbsp;: «&nbsp;Cadre réglementaire&nbsp;», dans Conception&nbsp;› Pratiques, présente les articles du règlement qui touchent l’évaluation des apprentissages. «&nbsp;Enseignement explicite&nbsp;» s’ouvre à partir de ce terme, dans le glossaire de l’Aide.',
+                'Questions avant un geste&nbsp;: pour une grille, une échelle, une cartouche ou une production, la question paraît maintenant dans une fenêtre de Luciole et le bouton nomme le geste, par exemple «&nbsp;Supprimer&nbsp;». Tu choisis dans une liste au lieu de taper un numéro.',
+                'Carte d’alignement&nbsp;: les titres des blocs ne sont plus en gras. Sur l’iPad couché, la barre d’outils prend deux rangées et «&nbsp;Actions&nbsp;» ne cache plus le menu de la carte.',
+                'Suivi&nbsp;› Dépistage&nbsp;: chaque réglage dit, juste sous son champ, où il agit. La pastille «&nbsp;note différée&nbsp;» mène au réglage qui la fait paraître.',
+                'Évaluation&nbsp;› Rythme&nbsp;: une production paraît dès que tu as des copies à évaluer, même si Luciole n’a encore mesuré aucune durée.',
+                'Démo&nbsp;: le tableau de notation du groupe en pratique hybride n’est plus vide. Si tu as déjà installé la démo, choisis «&nbsp;Remettre la démo à neuf&nbsp;» pour le voir.'
+            ]
+        },
+        {
             // 1.300 (26 déc. 2026 : demandes n° 268, 271, 272, 273 et 276, puis 302 et 308).
             // Titre et lignes proposés par le fil « Assembler la version 1.300.0 », validés par Grégoire le 26 déc. 2026 à 9 h 13 (Toronto).
             version: '1.300',

@@ -156,9 +156,8 @@ describe('B · la pratique « Par standards » du groupe', () => {
     it('l\'échelle est l\'« Échelle de départ – Par standards » de l\'assistant, niveau pour niveau', () => {
         const win = chargerScript('js/pratiques/ensembles-cibles.js', { db: { getSync: () => [] }, cle: (k) => k });
         const depart = win.EnsemblesCibles.echelleDeDepart('X');
-        // ↻ #1189 (24 déc. 2026) : l'assistant écrit le chemin avec « › ». Le pack de la démo ne change qu'avec une
-        // release (#825) : sa description garde « → » jusqu'à sa prochaine régénération. Seul ce signe est toléré.
-        const garder = (e) => ({ nom: e.nom, description: e.description.replace('Conception → Échelles', 'Conception › Échelles'), niveaux: e.niveaux });
+        // ↻ #1189 : depuis la 1.301.0, le pack écrit lui aussi le chemin avec « › ».
+        const garder = (e) => ({ nom: e.nom, description: e.description, niveaux: e.niveaux });
         expect(depart.description).toContain('Conception › Échelles de performance');
         expect(garder(BLOC.echelle)).toEqual(garder(depart));
         expect(win.EnsemblesCibles.motifsRefus({ cibles: BLOC.ensembleCibles.cibles, echelle: BLOC.echelle, niveauSansDonnee: '0' }),
