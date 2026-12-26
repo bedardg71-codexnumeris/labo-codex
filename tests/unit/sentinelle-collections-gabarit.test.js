@@ -34,6 +34,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { jetonAuMoins } from './_helpers/jeton-anticache.js';
+import { dialoguesDuBanc } from './_helpers/dialogues-du-banc.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
 const source = (rel) => readFileSync(path.join(racine, rel), 'utf8');
@@ -99,6 +100,7 @@ function monter(grilles, collections, opts) {
         echapperHtml: echapper,
         genererIdUnique: (p) => (p || 'ID_') + Math.random().toString(36).slice(2, 8),
         alert() {}, confirm: (m) => { confirmations.push(m); return !(opts && opts.refuser); },
+        uiDialogues: dialoguesDuBanc({ confirm: (m) => { confirmations.push(m); return !(opts && opts.refuser); } }),
         notifications: { succes: (m, d) => notes.push(['succes', m, d]), erreur: (m, d) => notes.push(['erreur', m, d]), info: (m) => notes.push(['info', m]), warning: (m, d) => notes.push(['warning', m, d]) }, // lot E1 : la VRAIE méthode (warning) ; « avertissement » n'existe pas
         BibliothequeUI: { obtenirAuteurActif: () => 'banc', forgerInspireDe: () => null,
                           filtrerParModeDemo: (l) => l, repertoires: { rendre() {} } },

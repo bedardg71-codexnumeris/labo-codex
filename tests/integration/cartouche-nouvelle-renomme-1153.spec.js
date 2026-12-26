@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -31,7 +32,7 @@ async function ouvrir(page) {
     const erreurs = [];
     const dialogues = [];
     page.on('pageerror', (e) => erreurs.push('pageerror: ' + e.message));
-    page.on('dialog', async (d) => { dialogues.push(d.message()); await d.accept(); });
+    await ecouterDialoguesEtQuestions(page, async (d) => { dialogues.push(d.message()); await d.accept(); });
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     await attendreApplication(page);

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 // Sentinelle #522 lot 2c (30 août 2026) — LA COLLECTION DES GRILLES.
 //
@@ -108,7 +109,7 @@ function fauxDocument() {
 
 async function monterGrilles() {
     const db = await monterDb();
-    const win = chargerScript('js/grilles.js', {
+    const win = chargerScript('js/grilles.js', avecDialogues({
         db,
         cle: (k) => 'a2026_' + k,
         echapperHtml: (t) => String(t == null ? '' : t),
@@ -122,7 +123,7 @@ async function monterGrilles() {
         // grilles.js en production. Sans elle, la seule LECTURE lève une
         // ReferenceError — ce serait un rouge de banc, pas un défaut.
         grilleTemplateActuelle: null
-    });
+    }));
     // Ces deux-là sont appelées en `window.*` : les poser sur le sandbox rendu,
     // pas dans les globaux, sinon le script ne les voit pas.
     win.estRessourceSupprimee = () => false;

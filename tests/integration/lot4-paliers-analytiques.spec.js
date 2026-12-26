@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
@@ -64,7 +65,7 @@ const LIRE = `() => {
 }`;
 
 test('lot 4 · A — une grille analytique a ses paliers : le champ, l\'échelle de départ préremplie, les colonnes par les bornes', async ({ page }) => {
-    page.on('dialog', (d) => d.accept().catch(() => {}));   // « Changer de grille va reconfigurer la matrice » : oui
+    await ecouterDialoguesEtQuestions(page, (d) => d.accept().catch(() => {}));   // « Changer de grille va reconfigurer la matrice » : oui
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     await attendreApplication(page);

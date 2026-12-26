@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { attendreRepos, suivreLesReactions } from './harness/attendre-repos.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -32,9 +33,9 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 
 const pause = (page, ms) => page.waitForTimeout(ms);
 
-function brancher(page) {
+async function brancher(page) {
     const ecran = [];
-    page.on('dialog', async (d) => { ecran.push(d.type() + ': ' + d.message()); await d.accept(); });
+    await ecouterDialoguesEtQuestions(page, async (d) => { ecran.push(d.type() + ': ' + d.message()); await d.accept(); });
     return ecran;
 }
 
@@ -92,7 +93,7 @@ const grilleAvecSousCriteres = () => {
 
 test('#957 — critère : « + Ajouter un critère » puis « Enregistrer » garde le critère en base', async ({ page }) => {
     test.setTimeout(90000);
-    brancher(page);
+    await brancher(page);
     await ouvrirDemo(page);
     const id = await ouvrirGrille(page, premiereGrille);
     const avant = (await lireGrille(page, id)).criteres.length;
@@ -111,7 +112,7 @@ test('#957 — critère : « + Ajouter un critère » puis « Enregistrer » gar
 
 test('#957 — sous-critères : ajouter, modifier, supprimer, puis « Enregistrer » — rien n\'est défait', async ({ page }) => {
     test.setTimeout(120000);
-    brancher(page);
+    await brancher(page);
     await ouvrirDemo(page);
     const id = await ouvrirGrille(page, grilleAvecSousCriteres);
     const idx = await page.evaluate(() => window.__idx);
@@ -144,7 +145,7 @@ test('#957 — sous-critères : ajouter, modifier, supprimer, puis « Enregistre
 
 test('#957 — la liste du français écrit (codes 1 à 10), puis « Enregistrer » : les dix restent', async ({ page }) => {
     test.setTimeout(90000);
-    brancher(page);
+    await brancher(page);
     await ouvrirDemo(page);
     const id = await ouvrirGrille(page, premiereGrille);
     await cliquer(page, `[data-action="ajouterCritereGrille"][data-param="${id}"]`);
@@ -162,7 +163,7 @@ test('#957 — la liste du français écrit (codes 1 à 10), puis « Enregistrer
 
 test('#957 — témoin : le changement du nom écrit encore le nom tapé dans le formulaire', async ({ page }) => {
     test.setTimeout(90000);
-    brancher(page);
+    await brancher(page);
     await ouvrirDemo(page);
     const id = await ouvrirGrille(page, premiereGrille);
     // Valeur posée SANS `change` : c'est le `change` du champ, et lui seul, qui doit l'écrire.
@@ -174,7 +175,7 @@ test('#957 — témoin : le changement du nom écrit encore le nom tapé dans le
 
 test('#957 — un geste qui passait par l\'objet mémoire (type de la grille) ne défait plus un ajout', async ({ page }) => {
     test.setTimeout(90000);
-    brancher(page);
+    await brancher(page);
     await ouvrirDemo(page);
     const id = await ouvrirGrille(page, premiereGrille);
     const avant = (await lireGrille(page, id)).criteres.length;
@@ -194,7 +195,7 @@ test('#957 — un geste qui passait par l\'objet mémoire (type de la grille) ne
 
 test('#957 — le principe : une écriture inconnue en base survit à « Enregistrer » (grille et échelle)', async ({ page }) => {
     test.setTimeout(120000);
-    brancher(page);
+    await brancher(page);
     await ouvrirDemo(page);
 
     // Grille

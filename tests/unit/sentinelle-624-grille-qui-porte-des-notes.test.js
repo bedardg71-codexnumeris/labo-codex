@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 // =====================================================================
 // #624 — UNE GRILLE QUI PORTE DES NOTES NE PART PAS (11 oct. 2026)
@@ -37,7 +38,7 @@ function fauxDb(initial) {
 function monter(contenu) {
     const db = fauxDb(Object.assign({ [cle('grillesTemplates')]: [{ id: 'GR_1', nom: 'Grille fictive', criteres: [] }, { id: 'GR_2', nom: 'Autre grille', criteres: [] }] }, contenu));
     const alertes = []; const questions = [];
-    const win = chargerScript('js/grilles.js', {
+    const win = chargerScript('js/grilles.js', avecDialogues({
         db, cle, echapperHtml: (t) => String(t == null ? '' : t),
         genererIdUnique: (p) => p + 'NEUF',
         alert: () => { throw new Error('alert() natif appelé (#678)'); },
@@ -49,7 +50,7 @@ function monter(contenu) {
             body: { insertAdjacentHTML() {} }, createElement: () => ({ setAttribute() {}, appendChild() {}, style: {}, classList: { add() {}, remove() {} } }) },
         BibliothequeUI: { obtenirAuteurActif: () => 'banc', forgerInspireDe: () => null, repertoires: { rendre() {} } },
         obtenirIdentiteCCUtilisateur: () => 'banc', grilleTemplateActuelle: null
-    });
+    }));
     win.estRessourceSupprimee = () => false;
     win.marquerRessourceSupprimee = () => {};
     win.IDS_GABARITS_HARDCODES = [];

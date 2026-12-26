@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -35,7 +36,7 @@ async function fixtureDeuxCours(page) {
     });
     await page.reload();
     await page.waitForFunction(() => window.travauxUI && window.travauxStockage && typeof window.db !== 'undefined', null, { timeout: 30000 });
-    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await ecouterDialoguesEtQuestions(page, (d) => d.accept().catch(() => {}));
     await page.evaluate(() => {
         const k = (b) => cle(b);
         // security-ok: fixtures littérales du banc, aucune source externe.

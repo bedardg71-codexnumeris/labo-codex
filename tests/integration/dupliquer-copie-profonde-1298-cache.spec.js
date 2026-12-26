@@ -89,6 +89,9 @@ const fairePuisMesurer = (page, [, src, source, dest, fn, args]) => page.evaluat
     window.alert = () => {};
     window.confirm = () => true;
     window.prompt = (q, d) => d || 'Nom fictif';
+    // #678 (lot A de la 1.301) : grilles.js et echelles.js demandent le nom par la fenêtre de saisie de l'application ;
+    // le faux `prompt` du banc y répond aussi.
+    window.uiDialogues.demanderSaisie = async (o) => window.prompt(o.message, o.valeurInitiale);
     window.demanderEchelleAdoption = async () => ({ adopter: true, echelleId: null });
     const cleDest = dest || src;
     const grilles = (k) => k === A + 'grillesTemplates' || k === H + 'grillesTemplates';

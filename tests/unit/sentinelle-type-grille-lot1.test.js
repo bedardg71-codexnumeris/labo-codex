@@ -31,6 +31,7 @@
  */
 import { describe, it, expect, beforeAll } from 'vitest';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -80,7 +81,7 @@ function monter(grilles) {
         }
     };
     const document = fauxDocument();
-    const win = chargerScript('js/grilles.js', {
+    const win = chargerScript('js/grilles.js', avecDialogues({
         db, document,
         cle: (k) => 'a2026_' + k,
         echapperHtml: (t) => String(t == null ? '' : t),
@@ -93,7 +94,7 @@ function monter(grilles) {
         nommerCopie: (n) => n + ' (copie)',
         // Déclarée dans js/config.js en production, avant grilles.js.
         grilleTemplateActuelle: null
-    });
+    }));
     win.bareme = chargerScript('js/bareme.js').bareme;   // #1120, lot 1 : la lecture du barème, que la liste des critères appelle
     win.estRessourceSupprimee = () => false;
     win.marquerRessourceSupprimee = () => {};
