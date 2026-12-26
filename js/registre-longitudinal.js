@@ -195,7 +195,7 @@
         fermerUn: 'Fermer ce suivi',
         fermerPlusieurs: 'Fermer ces suivis',
         suivisSont: ['suivi est', 'suivis sont'],
-        // Le rappel de l'accueil (lot C, 26 déc. 2026). Mots À VALIDER par Grégoire (R10 et R11 du rapport du lot C).
+        // Le rappel de l'accueil (lot C, 26 déc. 2026). Mots VALIDÉS par Grégoire le 26 déc. 2026, 9 h 29 (R10 et R11 du rapport du lot C).
         rappelLigne: (suivisSont, garde) => suivisSont + ' à fermer : ' + garde + '.',
         rappelGarde: ['son dossier est encore gardé sous son nom', 'leurs dossiers sont encore gardés sous leur nom'],
         rappelBouton: 'Voir les suivis à fermer',

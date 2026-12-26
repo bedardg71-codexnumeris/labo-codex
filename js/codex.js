@@ -2757,7 +2757,7 @@ function _valeurDuRegistre(lue, externe, analyse, choix) {
     return (f && f.change) ? f.valeur : undefined;
 }
 
-// Mots À VALIDER par Grégoire (R1 à R9 du rapport du lot C).
+// Mots VALIDÉS par Grégoire le 26 déc. 2026, 9 h 29 (R1 à R9 du rapport du lot C).
 var MOTS_DU_REGISTRE = {
     apport: {
         eleves: ['suivi longitudinal', 'suivis longitudinaux'], dossiers: ['dossier de suivi', 'dossiers de suivi'],

@@ -79,3 +79,7 @@ Trouvaille corrigée dans la PR 310 (elle casse la vérité du parcours livré) 
 
 Source seulement. Rien n'est écrit dans un registre existant hors d'une fusion demandée. Un codex fusionné AVANT ce lot a
 pu perdre les suivis d'un des deux côtés (le bloc) : ce lot ne les retrouve pas.
+
+## Validation
+
+Grégoire, 26 déc. 2026, 9 h 29 : « Validé » = les 20 points (R1 à R12, D1 à D4, S1 à S4). Les dates des points R6 et R8 restent sous la forme AAAA-MM-JJ (question posée, non relevée).
