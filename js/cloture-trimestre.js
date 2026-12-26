@@ -154,7 +154,20 @@ var MOTS = {
         saisie: function(nom) { return 'Pour clore définitivement, retape le nom du trimestre (« ' + nom + ' ») :'; },
         clore: 'Clore définitivement',
         enCours: 'Destruction en cours…',
-        fait: function(nom) { return 'Trimestre « ' + nom + ' » clos définitivement. Il ne reste aucun nom de ce trimestre dans Luciole.'; },
+        // Suivi longitudinal, lot C (26 déc. 2026) : quand des élèves de ce trimestre sont suivis, « aucun nom » serait faux.
+        // `suivis` absent ou 0 : la phrase validée le 24 déc., inchangée. Mots VALIDÉS par Grégoire le 26 déc. 2026, 9 h 29 (D1 à D3 du rapport du lot C ; D4 : l'Aide).
+        fait: function(nom, suivis) {
+            if (!(suivis > 0)) return 'Trimestre « ' + nom + ' » clos définitivement. Il ne reste aucun nom de ce trimestre dans Luciole.';
+            return 'Trimestre « ' + nom + ' » clos définitivement. ' + (suivis > 1
+                ? 'Il reste dans Luciole, sous leur nom, la copie du dossier de ' + suivis + ' élèves inscrits au suivi d\'un trimestre à l\'autre.'
+                : 'Il reste dans Luciole, sous son nom, la copie du dossier de 1 élève inscrit au suivi d\'un trimestre à l\'autre.');   // D3
+        },
+        suivisNommes: function(n, noms) {
+            var qui = noms ? ' : ' + noms : '';
+            return n > 1
+                ? n + ' élèves de ce trimestre sont inscrits au suivi d\'un trimestre à l\'autre' + qui + '. La copie de leur dossier reste dans Luciole, sous leur nom, jusqu\'à la fermeture de leur suivi.'   // D1
+                : '1 élève de ce trimestre est inscrit au suivi d\'un trimestre à l\'autre' + qui + '. La copie de son dossier reste dans Luciole, sous son nom, jusqu\'à la fermeture de son suivi.';             // D2
+        },
         faitSuite: 'Mets ton codex à jour, puis supprime les anciens fichiers de ce trimestre.',
         fichiersRestes: 'Des fichiers de ses productions sont restés dans ce navigateur. Réglages › Données › Maintenance les retrouve.',
         nonClos: 'Ce trimestre n\'est pas clos. Clos-le d\'abord.',
@@ -453,6 +466,28 @@ function estLaDemo(t) { return !!t && (t.id === 'demo' || t.isDemo === true); }
 function mesuresEncoreLa(id) {
     var fiches = window.db.getSync(id + '_groupeEtudiants', null);
     return Array.isArray(fiches) && _fichesSansMesures(fiches).touchees > 0;
+}
+
+/**
+ * Suivi longitudinal, lot C (26 déc. 2026) — les élèves de CE trimestre inscrits au suivi d'un trimestre à l'autre : la
+ * copie de leur dossier survit, sous leur nom, à la clôture définitive (décision de Grégoire, 24 déc. 8 h 32). Lu dans la
+ * clé globale `registreLongitudinal` (les modules ne se parlent pas) ; rien n'y est écrit. Triés par nom.
+ */
+function suivisDuTrimestre(id) {
+    var registre = window.db.getSync('registreLongitudinal', null);
+    var eleves = (registre && registre.eleves && typeof registre.eleves === 'object' && !Array.isArray(registre.eleves)) ? registre.eleves : {};
+    return Object.keys(eleves).map(function(da) { return eleves[da]; })
+        .filter(function(e) { return e && Array.isArray(e.dossiers) && e.dossiers.some(function(d) { return d && d.trimestre === id; }); })
+        .map(function(e) { return { nom: String(e.nom || ''), prenom: String(e.prenom || '') }; })
+        .sort(function(a, b) { return (a.nom + ' ' + a.prenom).localeCompare(b.nom + ' ' + b.prenom, 'fr'); });
+}
+
+/** La phrase qui les nomme ; sans noms en mode anonymisation (l'écran peut être projeté). '' s'il n'y en a pas. */
+function _phraseDesSuivis(suivis) {
+    if (!suivis.length) return '';
+    var anonyme = typeof window.estModeAnonymisation === 'function' && window.estModeAnonymisation();
+    var noms = anonyme ? '' : suivis.map(function(e) { return (e.prenom + ' ' + e.nom).trim(); }).join(', ');
+    return MOTS.definitif.suivisNommes(suivis.length, noms);
 }
 
 function tracesGardees() {
@@ -823,6 +858,9 @@ function _construireEtape2Definitive(r, trimestre, mode) {
     bloc.appendChild(_el('p', 'cloture-aide', D.detruit));
     bloc.appendChild(_el('p', 'cloture-aide', D.resteDehors));
     bloc.appendChild(_el('p', 'cloture-aide', D.resteDedans));
+    // Lot C des suivis (26 déc. 2026) : qui, de ce trimestre, reste sous son nom.
+    var phraseSuivis = _phraseDesSuivis(mode.suivis || []);
+    if (phraseSuivis) bloc.appendChild(_el('p', 'cloture-avis', phraseSuivis, { 'data-cloture-note': 'suivis-nominatifs' }));
     r.sansFichierDefinitif = _el('p', 'cloture-avis', D.sansFichier, { 'data-cloture-note': 'rien-ne-reste' });
     bloc.appendChild(r.sansFichierDefinitif);
     // Lot 3 du portrait : avant la destruction, dire les portraits non produits. La phrase n'exige rien.
@@ -1034,7 +1072,7 @@ async function _gesteCloreDefinitivement(r, etat, fermer) {
         resultat = { success: false, error: (e && e.message) || 'erreur' };
     }
     if (resultat && resultat.success) {
-        fermer({ clos: true, definitif: true, fichiers: resultat.fichiers || null });
+        fermer({ clos: true, definitif: true, fichiers: resultat.fichiers || null, suivis: etat.suivis || 0 });
         return;
     }
     etat.occupe = false;
@@ -1075,7 +1113,9 @@ function ouvrir(id, options) {
         var inscrites = definitif && notesInscrites(id) ? window.db.getSync(id + '_' + CLE_NOTES, {}) : null;
         var avecNotes = !inscrites;
         var groupesPortrait = _groupesDuPortrait(id);
+        var suivis = suivisDuTrimestre(id);   // lot C des suivis : nommés avant la destruction (seule la fenêtre définitive les montre)
         var r = _construire(trimestre, {
+            suivis: suivis,
             definitif: definitif, mesures: definitif && mesuresEncoreLa(id), portrait: groupesPortrait.length > 0,
             // Lot 3 : à « Clore définitivement », les groupes-cours sans appréciation sont rappelés avant tout.
             sansAppreciation: definitif ? groupesPortrait.filter(function(g) { return !g.aAppreciation; }) : []
@@ -1084,7 +1124,7 @@ function ouvrir(id, options) {
             id: id, fichier: deja ? 'deja' : 'saisie', session: null, nomFichier: '', message: '', occupe: false,
             definitif: definitif, dejaFait: deja, nomTrimestre: String(trimestre.nom || trimestre.id).trim(), detruit: false,
             notes: avecNotes ? 'chargement' : 'confirmees', liste: [], livrees: inscrites, inscrites: inscrites, compteNotes: inscrites ? _compteDesNotes(inscrites) : null, messageNotes: '',
-            portraits: {}, groupesPortrait: groupesPortrait
+            portraits: {}, groupesPortrait: groupesPortrait, suivis: suivis.length
         };
         _poserLesPortraits(r, etat, groupesPortrait, function() { _dessiner(r, etat); });
         r.pseudonyme.value = pseudonymeGarde();
@@ -1141,6 +1181,7 @@ window.ClotureTrimestre = {
     cloreDefinitivement: cloreDefinitivement,
     refusDefinitif: refusDefinitif,
     tracesGardees: tracesGardees,
+    suivisDuTrimestre: suivisDuTrimestre,
     trimestresARappeler: trimestresARappeler,
     genererRappel: genererRappel,
     CLE_NOTES: CLE_NOTES,

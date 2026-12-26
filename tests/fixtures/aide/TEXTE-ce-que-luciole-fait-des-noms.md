@@ -68,7 +68,7 @@ Luciole ne connaît que ton nom et ceux des élèves du trimestre. Dans les comm
 
 ## Deux exceptions, voulues
 
-- **Le suivi d'un élève d'un trimestre à l'autre.** Si tu as inscrit un élève à ce suivi, son dossier survit à la clôture définitive, sous son nom, le temps d'obtenir ses résultats dans les cours que tu as nommés. *(À venir : la borne de ce suivi et son anonymisation à la fin ne sont pas encore codées. Aujourd'hui, le suivi garde le dossier tant que tu ne le retires pas.)*
+- **Le suivi d'un élève d'un trimestre à l'autre.** Si tu as inscrit un élève à ce suivi, son dossier survit à la clôture définitive, sous son nom, le temps d'obtenir ses résultats dans les cours que tu as nommés. Ce suivi a une fin : quand les notes attendues sont là, ou que le délai que tu as fixé est passé, Luciole te propose de le fermer. Tu peux alors en garder un fichier anonymisé, puis le dossier gardé sous son nom est effacé. La fenêtre « Clore définitivement » nomme les élèves du trimestre qui sont suivis.
 - **Les dossiers des services d'aide.** Ils vivent hors des trimestres et ont leur propre geste, « Détruire ce dossier », qui offre lui aussi un fichier sans nom.
 
 ## Ce que ce texte ne dit pas

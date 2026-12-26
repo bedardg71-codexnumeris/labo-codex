@@ -199,6 +199,52 @@ describe('Clore définitivement — le rappel de l\'accueil', () => {
     });
 });
 
+// Suivi longitudinal, lot C (26 déc. 2026) : la fenêtre nomme les élèves de ce trimestre dont le dossier survit sous leur nom.
+describe('Clore définitivement — les élèves suivis d\'un trimestre à l\'autre sont nommés', () => {
+    const REGISTRE = {
+        format: 'registre-longitudinal', version: 1, eleves: {
+            2031002: { da: '2031002', prenom: 'Éloïse', nom: 'Tremblay', dossiers: [{ trimestre: CLOS, coursId: 'C1' }] },
+            2031001: { da: '2031001', prenom: 'Rose', nom: 'Latulipe', dossiers: [{ trimestre: CLOS, coursId: 'C1' }, { trimestre: ACTIF, coursId: 'C1' }] },
+            2032011: { da: '2032011', prenom: 'Florence', nom: 'Gauthier', dossiers: [{ trimestre: ACTIF, coursId: 'C1' }] }
+        }
+    };
+
+    it('⭐ ceux de CE trimestre seulement, triés par nom ; rien n\'est écrit', () => {
+        const store = base();
+        store.registreLongitudinal = REGISTRE;
+        const { C, journal } = monter({ store });
+        expect(C.suivisDuTrimestre(CLOS)).toEqual([{ nom: 'Latulipe', prenom: 'Rose' }, { nom: 'Tremblay', prenom: 'Éloïse' }]);
+        expect(C.suivisDuTrimestre(ACTIF).map((e) => e.nom)).toEqual(['Gauthier', 'Latulipe']);
+        expect(C.suivisDuTrimestre(OUVERT)).toEqual([]);
+        expect(journal).toEqual([]);
+    });
+
+    it('sans registre, ou avec un registre abîmé : personne', () => {
+        expect(monter().C.suivisDuTrimestre(CLOS)).toEqual([]);
+        const store = base();
+        store.registreLongitudinal = { eleves: ['abîmé'] };
+        expect(monter({ store }).C.suivisDuTrimestre(CLOS)).toEqual([]);
+    });
+
+    it('les mots : la phrase validée le 24 déc. tient sans suivi ; avec des suivis, « aucun nom » n\'est plus dit', () => {
+        const D = monter().C.MOTS.definitif;
+        expect(D.fait('Automne 2031')).toBe('Trimestre « Automne 2031 » clos définitivement. Il ne reste aucun nom de ce trimestre dans Luciole.');
+        expect(D.fait('Automne 2031', 0)).toBe(D.fait('Automne 2031'));
+        expect(D.fait('Automne 2031', 1)).not.toContain('aucun nom');
+        expect(D.fait('Automne 2031', 1)).toContain('1 élève inscrit');
+        expect(D.fait('Automne 2031', 2)).toContain('2 élèves inscrits');
+        expect(D.suivisNommes(2, 'Rose Latulipe, Éloïse Tremblay')).toContain('2 élèves de ce trimestre sont inscrits au suivi d\'un trimestre à l\'autre : Rose Latulipe, Éloïse Tremblay.');
+        expect(D.suivisNommes(1, '')).toMatch(/^1 élève de ce trimestre est inscrit au suivi d'un trimestre à l'autre\. /);
+    });
+
+    it('la fenêtre pose la phrase par textContent, sans les noms en mode anonymisation, et dit le compte à la fin', () => {
+        expect(SOURCE).toMatch(/_el\('p', 'cloture-avis', phraseSuivis, \{ 'data-cloture-note': 'suivis-nominatifs' \}\)/);
+        expect(SOURCE).toMatch(/var noms = anonyme \? '' : /);
+        expect(SOURCE).toMatch(/suivis: etat\.suivis \|\| 0/);
+        expect(readFileSync(path.join(racine, 'js/trimestre-v2-liste.js'), 'utf8').match(/mots\.fait\(trimestre\.nom, issue\.suivis\)/g)).toHaveLength(2);
+    });
+});
+
 describe('Clore définitivement — contre-épreuves (chaque garde peut rougir)', () => {
     it('TÉMOIN — sans la garde « clos », un trimestre OUVERT est détruit', async () => {
         const { C, store } = monter({ source: muter('if (!t.archive) return MOTS.definitif.nonClos;', '') });

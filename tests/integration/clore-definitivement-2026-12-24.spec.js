@@ -142,6 +142,29 @@ test.describe('Clore définitivement un trimestre clos', () => {
         await expect(page.locator('#modalBibliothequeTrimestres')).toContainText('Trimestre clos définitivement : Automne 2031.');
     });
 
+    // Suivi longitudinal, lot C (26 déc. 2026) : la fenêtre NOMME les élèves de ce trimestre inscrits au suivi d'un trimestre
+    // à l'autre, et le mot de la fin ne dit plus « aucun nom » : la copie de leur dossier reste, sous leur nom, au registre.
+    test('⭐ un élève suivi d\'un trimestre à l\'autre est nommé avant la destruction, et le mot de la fin le compte', async ({ page }) => {
+        await ouvrir(page);
+        await page.evaluate(async ({ CLOS }) => {
+            await db.set('registreLongitudinal', {
+                format: 'registre-longitudinal', version: 1, modeles: { grilles: {}, echelles: {} }, regles: {},
+                eleves: { 2031001: { da: '2031001', prenom: 'Rose', nom: 'Latulipe', inscritLe: '2031-12-21', dossiers: [{ trimestre: CLOS, coursId: 'C1', coursCode: '601-101-MQ' }], resultatsUlterieurs: [] } }
+            });
+        }, { CLOS });
+        const fenetre = await ouvrirLaFenetre(page);
+        const phrase = fenetre.locator('[data-cloture-note="suivis-nominatifs"]');
+        await expect(phrase).toHaveText('1 élève de ce trimestre est inscrit au suivi d\'un trimestre à l\'autre : Rose Latulipe. La copie de son dossier reste dans Luciole, sous son nom, jusqu\'à la fermeture de son suivi.');
+        await phrase.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: 'test-results/cloture-definitive-suivis-nommes.png', fullPage: false });
+        await fenetre.locator('#cloture-nom-retape').fill('Automne 2031');
+        await fenetre.locator('[data-cloture="clore"]').click();
+        await expect(fenetre).toHaveCount(0);
+        await expect(page.locator('body')).toContainText('Il reste dans Luciole, sous son nom, la copie du dossier de 1 élève inscrit au suivi d\'un trimestre à l\'autre.');
+        // Le registre n'a pas bougé : c'est l'exception bornée.
+        expect(await page.evaluate(() => Object.keys(db.getSync('registreLongitudinal', {}).eleves))).toEqual(['2031001']);
+    });
+
     // 25 déc. 2026 — MESURÉ : quand le trimestre ACTIF est clos (entre deux trimestres), la garde du mode archive
     // (index.html) gelait le nom à retaper et le bouton rouge de cette fenêtre : le geste ne se menait pas au bout au
     // toucher. Ce banc passe par de VRAIS touchers (`click()` de Playwright vérifie que l'élément reçoit le pointeur ;

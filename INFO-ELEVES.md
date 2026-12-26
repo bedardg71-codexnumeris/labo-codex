@@ -109,9 +109,10 @@ Vous avez le droit de :
 2. **Demander une copie** de vos données dans un format lisible.
 3. **Demander la correction** d'une donnée inexacte (une note mal saisie,
    une présence mal cochée).
-4. **Demander la suppression** de vos données après la fin de la session,
-   sauf si la loi m'oblige à les conserver (cas des notes officielles
-   transmises au cégep).
+4. **Demander le retrait** d'une donnée qui n'a pas à être conservée.
+   Dans tous les cas, une fois le trimestre terminé et le délai de
+   révision de notes passé, vos données sont détruites ou rendues
+   anonymes dans mon outil. Les notes officielles, elles, restent au cégep.
 5. **Refuser** que certaines de vos données soient utilisées à des fins
    de recherche pédagogique anonymisée (voir plus bas).
 6. **Vous plaindre** à la Commission d'accès à l'information (CAI) si
