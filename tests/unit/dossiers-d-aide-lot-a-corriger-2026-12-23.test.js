@@ -22,12 +22,19 @@
  *
  * Élèves, besoins et interventions fictifs. BREAK-TEST : journal au rapport (/mnt/project-files/plan-1.290/RAPPORT-2026-12-23-dossiers-d-aide.md, copié dans plans de travail/).
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { chargerScript } from './_helpers/charger-script.js';
 import { dbBanc } from './_helpers/bac-suivi.js';
 import { fonctionsDeLEchelle } from './_helpers/moteur-cibles.js';
 import { vraieRemplacerPrenomEntier } from './_helpers/remplacer-prenom.js';
+
+// L'accueil du service montre la semaine de cours, du lundi au vendredi : une séance d'un samedi n'y a pas de pastille. Sans
+// jour fixe, R1 rougissait chaque fin de semaine (vu le 26 déc. 2026). Seule la date est figée, un mercredi à midi.
+const MERCREDI = new Date(2026, 11, 23, 12, 0, 0);
+vi.useFakeTimers({ toFake: ['Date'], now: MERCREDI });
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: MERCREDI }); });
+afterEach(() => { vi.useRealTimers(); });
 
 const COURS = 'COURS_service_fictif';
 const iso = (d) => { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
