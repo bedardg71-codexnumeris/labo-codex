@@ -65,7 +65,7 @@ const ANNONCES = {
     'js/productions-bibliotheque.js': 2,
     'js/productions-import-export.js': 1,
     'js/productions-liste.js': 1,   // #1080 (3.17, 23 déc. 2026) : −1, `dupliquerProduction` passe par le témoin (`modifierEtAnnoncer`)
-    'js/productions.js': 2,   // 1.306 (27 déc. 2026) : −2, monter et descendre une production n'existaient que dans le tableau caché, retiré
+    'js/productions.js': 1,   // 1.306 (27 déc. 2026) : −1, `supprimerProduction`, sans bouton, est retirée · −2, monter et descendre une production n'existaient que dans le tableau caché, retiré
     'js/profil-etudiant-rapport.js': 2,   // ↻ 1 → 2 (#1083, 6.5, 1.300) : les cases « Inclure… » du rapport du profil annoncent aussi
     'js/registre-longitudinal.js': 7,   // ↻ lots A et B de la borne (25 déc. 2026) : + fixerRegle, fixerRegleEleve, fermerSuivis
     'js/rencontres.js': 2,   // 1.290, lot B : « Remettre ce service » (la fiche d'un service supprimé) annonce aussi

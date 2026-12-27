@@ -38,18 +38,27 @@ Environ 800 lignes de `js/` en moins.
 
 ### Le registre des noms protégés
 
-Sept lignes sortent de `noms_stables.json` : `afficherListeCriteres` et `supprimerCritere` (accordé le 27 décembre, 12 h 03), et cinq noms des productions (`afficherTableauProductions`, `monterEvaluation`, `descendreEvaluation`, `mettreAJourPonderationTotale`, `mettreAJourResumeTypes`), accordés par Grégoire dans le fil de la 1.306 le même jour, 14 h 01.
+Sept lignes sortent d'abord de `noms_stables.json` : `afficherListeCriteres` et `supprimerCritere` (accordé le 27 décembre, 12 h 03), et cinq noms des productions (`afficherTableauProductions`, `monterEvaluation`, `descendreEvaluation`, `mettreAJourPonderationTotale`, `mettreAJourResumeTypes`), accordés par Grégoire dans le fil de la 1.306 le même jour, 14 h 01. Cinq autres suivent (section plus bas).
+
+## Les cinq derniers noms sans bouton (27 déc., après-midi)
+
+Accordés par Grégoire à 15 h 51 (quatre) et 15 h 53 (`afficherChampFormule`), preuve d'abord.
+
+**La preuve.** Sous Chromium, dans la démo, les cinq fonctions enveloppées d'un compteur : les 13 productions ouvertes une à une, une production du banc supprimée par le bouton de la fiche, les 3 grilles ouvertes, chaque menu et chaque champ de la fiche d'une grille touché, un critère ajouté puis retiré par les boutons. 343 gestes, 35 454 attributs de la page lus : **0 appel, aucun bouton ne nomme l'une des cinq.** La trace des 110 bancs donnait déjà 0 entrée pour `afficherFormCritere`, `modifierCritere` et `calculerTotalPonderationCriteres`.
+
+**Retirés.** `js/productions.js` : `supprimerProduction` (le geste de l'écran est `supprimerProductionActive`, qui porte les mêmes gardes : refus d'une production employée, codex proposé, marque de suppression). `js/grilles.js` : `afficherFormCritere`, `modifierCritere`, `afficherChampFormule`, `calculerTotalPonderationCriteres`, et l'état `critereEnEdition` qui ne servait qu'à elles. `index.html` : le dernier bloc « Conteneurs cachés pour compatibilité » (`formAjoutCritere`, `totalPonderationCriteres`, `statutPonderationCriteres`). Cinq lignes sortent de `noms_stables.json` : douze en tout pour la 1.306.
+
+**Après le retrait.** Les mêmes 343 gestes rejoués : aucune erreur de page, la production du banc part par le bouton. Notes de la démo identiques. Seize essais Chromium verts (fiche d'une grille, barème, type, descripteurs, productions, cartouche).
 
 ## Ce qui reste en place, et pourquoi
 
-- **Le bloc caché des grilles** (`formAjoutCritere`, `totalPonderationCriteres`, `statutPonderationCriteres`) et quatre fonctions de `js/grilles.js` que plus rien n'atteint à l'écran : `afficherFormCritere`, `modifierCritere`, `calculerTotalPonderationCriteres`, et peut-être `afficherChampFormule` (non mesurée). Ce sont des noms protégés : leur retrait demande l'accord de Grégoire. *Disposition : inscrit, #628.*
-- **`supprimerProduction`** (`js/productions.js`), nom protégé : ses boutons n'existaient que dans les vues cachées. Le geste de l'écran est `supprimerProductionActive`. *Disposition : inscrit, #628.*
 - **`totalPonderationProductions`** : vivante, lue par la chaîne d'étapes de la pratique.
+- Vu en passant, non touché : `modifierProduction` figure encore à la liste des exports de `js/productions.js` tenue par `refactor-productions.test.js` ; non mesurée. *Disposition : commenté ici.*
 
 ## Trouvailles
 
 1. **La phrase de l'Aide sur la pondération n'est pas tenue par l'écran.** « Conception › Productions affiche le total et dit ce qui manque ou ce qui est en trop, sans bloquer. » Ce total et ces mots ne s'écrivaient que dans le bloc caché, donc jamais à l'écran, avant ce lot comme après. Le total se lit à l'étape « Pondération » de la chaîne de la pratique, sans les mots « manquant » ni « en trop ». *Disposition : corrigé. Grégoire a choisi de corriger la phrase (27 déc., 14 h 05) et a validé ses mots (15 h 44) : « Dans Conception › Pratiques, l'étape « Pondération » de ta pratique affiche le total de tes productions. Elle reste à régler tant que le total n'est pas 100 %, et se signale en couleur s'il le dépasse. Rien n'est bloqué. » Le banc `sentinelle-aide-2026-10-28-lot-2d` lit la phrase et le code de l'étape.*
-2. **L'ordre des productions ne se change plus à l'écran.** Les flèches monter et descendre n'existaient que dans le tableau caché. *Disposition : inscrit, sans symptôme vécu connu ; à Grégoire de dire s'il en a besoin.*
+2. **L'ordre des productions ne se change plus à l'écran.** Les flèches monter et descendre n'existaient que dans le tableau caché. *Disposition : refusé. Grégoire, 27 déc., 15 h 51 : « Non, pas besoin ».*
 3. **Après la suppression d'une production, la zone « À vérifier » n'est pas redessinée.** Comportement inchangé (l'ancien appel visait une autre fonction). *Disposition : commenté ici, non touché.*
 4. **Après la suppression d'une cartouche, la fiche montre une cartouche neuve et vide, bouton « Supprimer » compris.** Comportement inchangé, vu à la comparaison d'écran. *Disposition : inscrit.*
 
@@ -65,13 +74,13 @@ Relevé de la démo (tous les indices, le détail de la note, la cible et le niv
 
 | Essai | Résultat |
 |---|---|
-| Sentinelle neuve `sentinelle-menage-1.306-conteneurs-caches` (6 essais) | verte ; **vue rouge, les six, sur le départ `38ff97bd0`** |
+| Sentinelle neuve `sentinelle-menage-1.306-conteneurs-caches` (7 essais) | verte ; **vue rouge sur le départ `38ff97bd0`** (les six premiers), puis sur `ac59839a` (le septième et le registre) |
 | Vitest entier, depuis `tests/` | 1 204 fichiers, 16 690 essais, tous verts |
 | Bancs Chromium retouchés (`cartouche-enregistrer-reste-ouverte`, `lot-f-gestes-hors-temoin`, `standards-sans-portfolio-lot-3`) | verts |
 | Écran des cartouches, avant et après (ouvrir, créer pour une autre grille, supprimer ; zone « À vérifier ») | identique |
 | WebKit, Safari, iPad | **non joués** |
 
-Essais accordés, parce qu'ils exerçaient ce qui est retiré : `sentinelle-522-lot3a` et `lot3b`, `refactor-productions`, `sentinelle-573`, `578`, `678`, `524`, `509`, `1007`, `1055`, `1075`, `sentinelle-noms-des-champs-1.297`, `sentinelle-menage-1.305-lot-a`, `sentinelle-bibliotheque-ia` (réancrée). Cliquets descendus : `sentinelle-467` (productions.js 11 → 8), `sentinelle-contenir-complexite` (415 → 412), `sentinelle-lot-F-gestes-hors-temoin` (productions.js 4 → 2).
+Essais accordés, parce qu'ils exerçaient ce qui est retiré : `sentinelle-522-lot3a` et `lot3b`, `refactor-productions`, `sentinelle-573`, `578`, `678`, `524`, `509`, `1007`, `1055`, `1075`, `sentinelle-noms-des-champs-1.297`, `sentinelle-menage-1.305-lot-a`, `sentinelle-bibliotheque-ia` (réancrée). Cliquets descendus : `sentinelle-467` (productions.js 11 → 8), `sentinelle-contenir-complexite` (415 → 412), `sentinelle-lot-F-gestes-hors-temoin` (productions.js 4 → 1). Pour les cinq derniers noms : `sentinelle-1075` et `sentinelle-522-lot3a` passent par la suppression de l'écran ; `sentinelle-463`, `1007`, `626`, `1052`, `refactor-productions` et la sentinelle du lot E de la 1.305 perdent ce qui nommait les fonctions retirées.
 
 ## Suppositions
 

@@ -23,7 +23,6 @@
    
    Variables du module 01-config.js:
    - grilleTemplateActuelle : Grille actuellement en édition
-   - critereEnEdition : ID du critère en cours d'édition (variable globale locale)
    - echapperHtml() : Fonction de sécurité XSS (si utilisée)
    
    Variables globales locales:
@@ -36,9 +35,6 @@
    Éléments HTML requis:
    - #nomGrilleTemplate : Input du nom
    - #listeCriteres : Liste des critères
-   - #formAjoutCritere : Formulaire de critère
-   - #totalPonderationCriteres : Total pondération
-   - #statutPonderationCriteres : Statut pondération
    - Tous les champs du formulaire (critereNom, critereDescription, etc.)
    
    LocalStorage utilisé:
@@ -49,128 +45,6 @@
    🔄 VARIABLE GLOBALE MODULE
    Critère en cours d'édition
    =============================== */
-
-/**
- * ID du critère actuellement en cours d'édition
- * null si création d'un nouveau critère
- * 
- * Note: Déclarée ici car spécifique à ce module
- */
-let critereEnEdition = null;
-
-/* ===============================
-   ✅ AJOUT (28 janvier 2026) : DÉTECTION DES DOUBLONS
-   Fonctions pour identifier les grilles avec des noms similaires
-   =============================== */
-
-/* ===============================
-   FONCTION: CHARGER LISTE GRILLES
-   Charge les grilles dans le select
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-
-/* ===============================
-   FONCTION: CHARGER GRILLE TEMPLATE
-   Charge une grille pour édition
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-
-/* ===============================
-   FONCTION: AFFICHER FORMULAIRE CRITÈRE
-   Affiche le formulaire d'ajout/modification
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Affiche et configure le formulaire de critère
- * 
- * @param {string} id - ID du critère à modifier (null pour création)
- * 
- * UTILISÉ PAR:
- * - Bouton "+ Ajouter un critère"
- * - modifierCritere(id) pour édition
- * 
- * FONCTIONNEMENT:
- * 1. Affiche le formulaire
- * 2. Cache le bouton d'ajout
- * 3. Si id fourni : mode modification
- *    - Charge les données du critère
- *    - Remplit les champs
- * 4. Sinon : mode création
- *    - Vide les champs
- */
-function afficherFormCritere(id = null) {
-    const form = document.getElementById('formAjoutCritere');
-    const btnAjouter = document.getElementById('btnAjouterCritere');
-    const btnTexte = document.getElementById('btnTexteCritere');
-
-    if (!form || !btnAjouter) return;
-
-    form.classList.remove('u-hide');
-    btnAjouter.classList.add('u-hide');
-
-    if (id) {
-        // Mode édition
-        let critere = null;
-        if (grilleTemplateActuelle) {
-            critere = grilleTemplateActuelle.criteres.find(c => c.id === id);
-        } else if (window.tempCriteres) {
-            critere = window.tempCriteres.find(c => c.id === id);
-        }
-
-        if (critere) {
-            critereEnEdition = id;
-            if (btnTexte) btnTexte.textContent = 'Sauvegarder';
-            document.getElementById('critereNom').value = critere.nom;
-            document.getElementById('criterePonderation').value = critere.ponderation || '';
-            document.getElementById('critereDescription').value = critere.description || '';
-            document.getElementById('critereType').value = critere.type;
-            document.getElementById('critereFormule').value = critere.formule || '';
-            afficherChampFormule();
-        }
-    } else {
-        // Mode ajout
-        critereEnEdition = null;
-        if (btnTexte) btnTexte.textContent = 'Ajouter et continuer';
-        document.getElementById('critereNom').value = '';
-        document.getElementById('criterePonderation').value = '';
-        document.getElementById('critereDescription').value = '';
-        document.getElementById('critereType').value = typeCritereParDefautEnCours();
-        document.getElementById('critereFormule').value = '';
-        afficherChampFormule();
-    }
-}
-
-/* ===============================
-   FONCTION: MODIFIER CRITÈRE
-   Lance la modification d'un critère
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Lance la modification d'un critère existant
- * 
- * @param {string} id - ID du critère à modifier
- * 
- * UTILISÉ PAR:
- * - Bouton "Modifier" dans la liste des critères
- * 
- * FONCTIONNEMENT:
- * 1. Vérifie qu'une grille est active
- * 2. Trouve le critère
- * 3. Vérifie qu'il n'est pas verrouillé
- * 4. Appelle afficherFormCritere(id)
- */
-function modifierCritere(id) {
-    if (!grilleTemplateActuelle && (!window.tempCriteres || window.tempCriteres.length === 0)) {
-        notifications.info('Aucune grille en cours de modification');
-        return;
-    }
-
-    afficherFormCritere(id);
-}
 
 /**
  * #1007, lot 2b — la ligne qu'on retire porte-t-elle des notes ? (lecture seule,
@@ -189,32 +63,6 @@ function _critereEnBase(grilleId, critereIndex) {
 /** #1007, lot 2b — après l'attente, la ligne à cet index est-elle encore celle qu'on a lue ? */
 function _memeCritere(c, lu) {
     return !lu || !!(c && (lu.id ? c.id === lu.id : (!c.id && c.nom === lu.nom)));
-}
-
-/* ===============================
-   🎯 FONCTION: AFFICHER CHAMP FORMULE
-   Gère l'affichage conditionnel du champ formule
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Affiche ou masque le champ formule selon le type
- * 
- * UTILISÉ PAR:
- * - Select "Type de critère" (événement onchange)
- * - afficherFormCritere() lors du chargement
- * 
- * FONCTIONNEMENT:
- * Si type = "algorithmique" : affiche le champ formule
- * Sinon : masque le champ
- */
-function afficherChampFormule() {
-    const type = document.getElementById('critereType')?.value;
-    const champFormule = document.getElementById('champFormule');
-
-    if (!champFormule) return;
-
-    toggleDisplay(champFormule, type === 'algorithmique');
 }
 
 /* ===============================
@@ -406,7 +254,7 @@ async function sauvegarderGrilleTemplate(silencieux = false, appliquer = null) {
     // #483 (11 oct. 2026) — des pondérations qui ne font pas 100 % : le geste explicite
     // (créer, « Sauvegarder la grille ») le CONFIRME, sans bloquer. L'éditeur montrait déjà
     // le total en couleur ; rien ne le disait au moment d'enregistrer. Même somme que
-    // `calculerTotalPonderationCriteres`. Les sauvegardes automatiques se taisent.
+    // celle de l'éditeur (`etatPonderation`). Les sauvegardes automatiques se taisent.
     // Relecture de Cowork (11 oct.) : « Supprimer un critère » passe aussi ici, non silencieux,
     // AVEC une modification à appliquer ; il ne doit pas confirmer un total (l'ajout et le
     // changement de pondération se taisent). Le geste explicite, lui, n'en apporte aucune :
@@ -700,53 +548,6 @@ function getTypeCritereLabel(type) {
 }
 
 /* ===============================
-   FONCTION: CALCULER TOTAL PONDÉRATION
-   Calcule et affiche le total des pondérations
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Calcule la pondération totale et met à jour l'affichage
- * 
- * @param {Array} criteres - Liste des critères
- * 
- * FONCTIONNEMENT:
- * 1. Calcule la somme des pondérations
- * 2. Affiche le total
- * 3. Affiche un statut coloré :
- *    - Vert si = 100%
- *    - Orange si < 100%
- *    - Rouge si > 100%
- */
-function calculerTotalPonderationCriteres(criteres) {
-    const total = etatPonderation(criteres).total;
-    const totalSpan = document.getElementById('totalPonderationCriteres');
-    const statutSpan = document.getElementById('statutPonderationCriteres');
-
-    if (!totalSpan || !statutSpan) return;
-
-    if (ponderationEnPoints(criteres)) {
-        totalSpan.textContent = texteDuTotal(criteres, total);
-        totalSpan.style.color = '';
-        statutSpan.textContent = '';
-        return;
-    }
-
-    totalSpan.textContent = formaterPourcentage(total);
-
-    if (total === 100) {
-        totalSpan.style.color = 'var(--niveau-attention-minimal)';
-        statutSpan.innerHTML = '<span class="grille-texte-minimal"><span class="icone-inline icone-inline--check" aria-hidden="true"></span>Pondération complète</span>';
-    } else if (total < 100) {
-        totalSpan.style.color = 'var(--niveau-attention-modere)';
-        statutSpan.innerHTML = `<span class="grille-texte-modere">${formaterPourcentage(100 - total)} manquant</span>`;   // security-ok: formaterPourcentage ne rend que chiffres, virgule, U+00A0 et « % » (ou '')
-    } else {
-        totalSpan.style.color = 'var(--niveau-attention-critique)';
-        statutSpan.innerHTML = `<span class="grille-texte-critique">${formaterPourcentage(total - 100)} en trop</span>`;   // security-ok: formaterPourcentage ne rend que chiffres, virgule, U+00A0 et « % » (ou '')
-    }
-}
-
-/* ===============================
    NOUVELLE VUE HIÉRARCHIQUE
    Affichage toutes les grilles avec leurs critères
    =============================== */
@@ -891,7 +692,7 @@ async function initialiserModuleGrilles() {
 
 /*
  * DÉPENDANCES DE CE MODULE:
- * - 01-config.js (grilleTemplateActuelle, critereEnEdition)
+ * - 01-config.js (grilleTemplateActuelle)
  * - 02-navigation.js (afficherSection, afficherSousSection)
  * - 14-utilitaires.js (notifications - optionnel)
  * 
@@ -908,13 +709,9 @@ async function initialiserModuleGrilles() {
  * - window.tempCriteres : Array temporaire pour nouvelle grille (pas persisté)
  * 
  * FONCTIONS EXPORTÉES (accessibles globalement):
- * - afficherFormCritere(id)
- * - modifierCritere(id)
- * - afficherChampFormule()
  * - sauvegarderGrilleTemplate(silencieux)
  * - sauvegarderNomGrille()
  * - getTypeCritereLabel(type)
- * - calculerTotalPonderationCriteres(criteres)
  * - initialiserModuleGrilles()
  * 
  * STRUCTURE D'UN CRITÈRE:
@@ -1202,9 +999,6 @@ window.confirmerImportGrilles = async function(donnees) {
 // Exports des nouvelles fonctions hiérarchiques
 
 // Exports des fonctions existantes (pour compatibilité)
-window.afficherFormCritere = afficherFormCritere;
-window.modifierCritere = modifierCritere;
-window.afficherChampFormule = afficherChampFormule;
 window.sauvegarderGrilleTemplate = sauvegarderGrilleTemplate;
 // 🆕 #466/CO-16 (21 août 2026) : appelé par changerTrimestreActifV2 — le pointeur
 // d'édition ne survit pas à la bascule (sinon : « sauvegardée ! » sans écriture,
@@ -1232,7 +1026,6 @@ window.verifierUtilisationGrille = verifierUtilisationGrille;
 window.deplacerCartouchesVersAutreGrille = deplacerCartouchesVersAutreGrille;
 window.supprimerGrilleAvecPorteDeSortie = supprimerGrilleAvecPorteDeSortie;
 window.getTypeCritereLabel = getTypeCritereLabel;
-window.calculerTotalPonderationCriteres = calculerTotalPonderationCriteres;
 
 // Export/Import avec licence CC
 window.exporterGrilles = exporterGrilles;
