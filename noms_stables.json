@@ -28,7 +28,6 @@
         { "nom": "sauvegarderProduction", "type": "async function", "ligne": 805, "role": "Persiste une production (création ou modification)" },
         { "nom": "annulerFormProduction", "type": "function", "ligne": 1075, "role": "Annule le formulaire de production et réinitialise l'état" },
         { "nom": "modifierProduction", "type": "async function", "ligne": 1108, "role": "Ouvre une production existante en édition" },
-        { "nom": "supprimerProduction", "type": "async function", "ligne": 1134, "role": "Supprime une production après confirmation" },
         { "nom": "gererChangementTypeProduction", "type": "function", "ligne": 1298, "role": "Adapte le formulaire selon le type de production sélectionné" },
         { "nom": "getTypeLabel", "type": "function", "ligne": 1614, "role": "Retourne le libellé d'un type de production" }
       ]
@@ -36,13 +35,9 @@
     "js/grilles.js": {
       "description": "Module Grilles (templates de critères, sauvegarde, duplication)",
       "noms": [
-        { "nom": "afficherFormCritere", "type": "function", "ligne": 247, "role": "Affiche le formulaire d'ajout/modification d'un critère" },
-        { "nom": "modifierCritere", "type": "function", "ligne": 468, "role": "Lance la modification d'un critère existant" },
-        { "nom": "afficherChampFormule", "type": "function", "ligne": 606, "role": "Gère l'affichage conditionnel du champ formule" },
         { "nom": "sauvegarderGrilleTemplate", "type": "async function", "ligne": 639, "role": "Enregistre la grille complète" },
         { "nom": "sauvegarderNomGrille", "type": "function", "ligne": 767, "role": "Sauvegarde automatique du nom de la grille" },
-        { "nom": "getTypeCritereLabel", "type": "function", "ligne": 1185, "role": "Retourne le libellé d'un type de critère" },
-        { "nom": "calculerTotalPonderationCriteres", "type": "function", "ligne": 1216, "role": "Calcule et affiche le total des pondérations" }
+        { "nom": "getTypeCritereLabel", "type": "function", "ligne": 1185, "role": "Retourne le libellé d'un type de critère" }
       ]
     }
   }

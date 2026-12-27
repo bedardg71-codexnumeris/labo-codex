@@ -119,7 +119,6 @@ describe('productions — régression refactoring 2026-mai (pures publiques)', (
             'sauvegarderProduction',
             'annulerFormProduction',
             'modifierProduction',
-            'supprimerProduction',
             'gererChangementTypeProduction',
             'getTypeLabel',
             'initialiserModuleProductions',

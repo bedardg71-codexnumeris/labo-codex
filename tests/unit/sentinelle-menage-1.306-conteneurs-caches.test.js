@@ -17,11 +17,11 @@ import { tranche } from './_helpers/tranche.js';
 //     seule partie vivante, la zone « À vérifier », a sa fonction (`rafraichirAvertissementsProductions`).
 //   · GRILLES — `afficherListeCriteres` et `supprimerCritere`, que plus rien n'atteignait depuis la 1.305.
 //
-// Sept de ces noms étaient au registre des noms protégés : deux accordés par Grégoire le 27 déc. 2026 à
-// 12 h 03, cinq (productions) accordés le même jour à 14 h 01, dans le fil de la 1.306.
+// Douze de ces noms étaient au registre des noms protégés : deux accordés par Grégoire le 27 déc. 2026 à
+// 12 h 03, cinq (productions) à 14 h 01, les cinq derniers à 15 h 51 et 15 h 53, dans le fil de la 1.306.
 // Les commentaires ne comptent pas : l'histoire peut nommer ce qui est parti.
 //
-// BREAK-TEST (27 déc. 2026) : jouée sur le sommet de la 1.305 (38ff97bd0), les six essais rougissent.
+// BREAK-TEST (27 déc. 2026) : jouée sur le sommet de la 1.305 (38ff97bd0), les essais rougissent.
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sansCommentaires = (code) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '')
@@ -39,15 +39,19 @@ const FONCTIONS = {
     retroactions: ['chargerSelectGrillesRetroaction', 'chargerCartouchesRetroaction'],
     productions: ['afficherTableauProductions', 'afficherToutesLesProductionsParType', 'ajouterProductionAuType',
         'mettreAJourPonderationTotale', 'mettreAJourResumeTypes', 'monterEvaluation', 'descendreEvaluation'],
-    grilles: ['afficherListeCriteres', 'supprimerCritere']
+    grilles: ['afficherListeCriteres', 'supprimerCritere'],
+    // Les cinq derniers noms que plus rien n'atteignait (accord de Grégoire, 27 déc. 2026, 15 h 51 et 15 h 53).
+    derniers: ['supprimerProduction', 'afficherFormCritere', 'modifierCritere', 'calculerTotalPonderationCriteres', 'afficherChampFormule']
 };
 const CONTENEURS = {
     retroactions: ['selectGrilleRetroaction', 'selectCartouche', 'aucuneEvalRetroaction', 'listeCartouchesExistants'],
     productions: ['champsPortfolio', 'vueProductionsParType', 'tableauEvaluationsContainer', 'nombreEvaluations',
-        'ponderationTotale', 'statutPonderation', 'typesEvaluations']
+        'ponderationTotale', 'statutPonderation', 'typesEvaluations'],
+    grilles: ['formAjoutCritere', 'totalPonderationCriteres', 'statutPonderationCriteres']
 };
 const PROTEGES_RETIRES = ['afficherListeCriteres', 'supprimerCritere', 'afficherTableauProductions',
-    'mettreAJourPonderationTotale', 'mettreAJourResumeTypes', 'monterEvaluation', 'descendreEvaluation'];
+    'mettreAJourPonderationTotale', 'mettreAJourResumeTypes', 'monterEvaluation', 'descendreEvaluation',
+    ...FONCTIONS.derniers];
 
 // Le nom entier : `afficherTableauProductionsV2` (donnees-v2.js) et `supprimerCritereGrille`, vivants, ne sont pas visés.
 const nomPresent = (code, nom) => new RegExp('(^|[^A-Za-z0-9_$])' + nom + '($|[^A-Za-z0-9_$])').test(code);
@@ -109,6 +113,16 @@ describe('1.306 · les conteneurs cachés des rétroactions et des productions n
         expect(survivants(FONCTIONS.grilles, nomPresent)).toEqual([]);
         // Le bouton vivant, lui, est là.
         expect(source('js/grilles.js')).toMatch(/^async function supprimerCritereGrille\(/m);
+    });
+
+    it('7. les cinq derniers noms sans bouton et le bloc caché des grilles ne reviennent pas', () => {
+        expect(survivants(FONCTIONS.derniers, nomPresent)).toEqual([]);
+        expect(survivants(CONTENEURS.grilles, idPresent)).toEqual([]);
+        // Plus aucun bloc « Conteneurs cachés pour compatibilité » dans la page.
+        expect(readFileSync(path.join(racine, 'index.html'), 'utf8')).not.toContain('Conteneurs cachés pour compatibilité');
+        // Les gestes de l'écran, eux, sont là.
+        expect(source('js/productions-liste.js')).toMatch(/async function supprimerProductionActive\(/);
+        expect(source('js/grilles.js')).toMatch(/^async function ajouterCritereGrille\(|^function ajouterCritereGrille\(/m);
     });
 
     it('6. le registre des noms protégés ne les exige plus, et reste un JSON lisible', () => {

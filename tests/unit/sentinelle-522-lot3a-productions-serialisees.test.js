@@ -125,10 +125,10 @@ function fauxDocument() {
     };
 }
 
-async function monterProductions() {
+async function monterProductions({ productionEnEdition = null } = {}) {
     const db = await monterDb();
     const win = chargerScript('js/pratiques/pratique-registre.js', { db, cle: (k) => 'a2026_' + k });
-    chargerScript('js/productions.js', {
+    const globaux = {
         db,
         cle: (k) => 'a2026_' + k,
         echapperHtml: (t) => String(t == null ? '' : t),
@@ -146,7 +146,13 @@ async function monterProductions() {
         afficherListeProductions: async () => {},
         chargerProductionPourModif: async () => {},
         annulerFormProduction: () => {}
-    }, win);
+    };
+    chargerScript('js/productions.js', globaux, win);
+    // La suppression de l'écran vit dans productions-liste.js : chargée quand un cas ouvre une fiche.
+    if (productionEnEdition) {
+        chargerScript('js/productions-liste.js', { ...globaux, productionEnEdition,
+            productionSupprimable: win.productionSupprimable, getCleProductions: win.getCleProductions }, win);
+    }
 
     // Aides d'affichage appelées par les rafraîchissements : hors sujet ici,
     // mais leur absence ferait un rouge de BANC, pas un défaut.
@@ -154,7 +160,7 @@ async function monterProductions() {
     win.calculerEtStockerIndicesCP = () => {};
     win.afficherListeProductions = async () => {};
 
-    for (const f of ['supprimerProduction', 'typerProductionCommeTerminale']) {
+    for (const f of ['typerProductionCommeTerminale']) {
         if (typeof win[f] !== 'function') throw new Error(f + ' absent du sandbox');
     }
     return { db, win };
@@ -179,12 +185,14 @@ describe('#522 lot 3a · A — deux gestes en rafale gardent LEURS DEUX effets',
     // A.b et A.d gardent leur course, avec un autre geste en face.
 
     it('A.d un typage et une suppression concurrents s\'appliquent tous les deux', async () => {
-        const { db, win } = await monterProductions();
+        // ↻ 1.306 (#628) : la suppression en face est celle de l'écran (`supprimerProductionActive`,
+        // productions-liste.js) ; `supprimerProduction`, sans bouton, est retirée.
+        const { db, win } = await monterProductions({ productionEnEdition: 'P3' });
         await db.set(CLE, PRODUCTIONS());   // security-ok: littéral de banc, aucune source externe
 
         await Promise.all([
             win.typerProductionCommeTerminale('P1').catch(() => {}),
-            win.supprimerProduction('P3')
+            win.supprimerProductionActive()
         ]);
 
         const liste = await db.get(CLE);
@@ -203,7 +211,9 @@ describe('#522 lot 3a · B — le geste impossible REFUSE, et ne détruit RIEN',
         // survit AUSSI sur le code cassé — le témoin ne le fait pas rougir. Ce
         // qu'il verrouille, c'est le GARDE « une seule terminale » rejoué DANS le
         // mutateur : la mutation qui le retire, elle, le fait rougir.
-        const { db, win } = await monterProductions();
+        // ↻ 1.306 (#628) : la suppression en face est celle de l'écran (`supprimerProductionActive`,
+        // productions-liste.js) ; `supprimerProduction`, sans bouton, est retirée.
+        const { db, win } = await monterProductions({ productionEnEdition: 'P3' });
         await db.set(CLE, PRODUCTIONS());   // security-ok: littéral de banc, aucune source externe
 
         await Promise.all([

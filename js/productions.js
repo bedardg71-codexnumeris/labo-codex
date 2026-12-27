@@ -2895,7 +2895,6 @@ window.peuplerEcheancesParGroupe = peuplerEcheancesParGroupe;
 window.reinitialiserFormulaireProduction = reinitialiserFormulaireProduction;
 window.annulerFormProduction = annulerFormProduction;
 window.modifierProduction = modifierProduction;
-window.supprimerProduction = supprimerProduction;
 window.compterEmploisProduction = compterEmploisProduction;   // #1075, point 3 : lue par productions-liste.js et son banc
 window.productionSupprimable = productionSupprimable;
 window.gererDoublonProduction = gererDoublonProduction;
@@ -2988,7 +2987,6 @@ window.typerProductionCommeTerminale = typerProductionCommeTerminale;
  * - sauvegarderProduction()
  * - annulerFormProduction()
  * - modifierEvaluation(id)
- * - supprimerProduction(id)
  * - gererChangementTypeProduction()
  * - getTypeLabel(type)
  * - initialiserModuleProductions()
@@ -3081,57 +3079,6 @@ async function peuplerEchellesProduction() {
     const echelles = await db.get(cle('echellesTemplates')) || [];
     selectEchelle.innerHTML = '<option value="">Aucune</option>' +
         echelles.map(e => `<option value="${echapperHtml(e.id)}">${echapperHtml(e.nom)}</option>`).join('');
-}
-
-
-/**
- * Supprime une production après confirmation.
- *
- * ⚠ NE PAS RENOMMER - Référencé dans noms_stables.json
- *
- * UTILISÉ PAR : bouton « Supprimer » de la liste (data-action).
- *
- * #626 (31 août 2026) — couche unique (constat M4). Il existait plus haut dans
- * ce fichier une SECONDE définition, plus ancienne, que ce bloc écrasait sur
- * `window` sans jamais l'appeler : elle filtrait la collection HORS de la file,
- * c'est-à-dire le motif que #522 a précisément retiré. C'est elle qui est
- * partie ; la version dans la file est celle qui reste.
- */
-async function supprimerProduction(id) {
-    // #1075, point 3 : une production employée ne part pas ; le refus vient avant le codex.
-    const cible = (db.getSync(getCleProductions(), []) || []).find(p => p && p.id === id);
-    if (cible && !productionSupprimable(id, cible.titre)) return;
-    // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
-    if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('production'))) return;
-    if (!confirm('Supprimer cette production ?')) return;
-
-    // ⚠ L'index est recalculé DANS la file : celui d'avant la confirmation ne
-    // vaut plus rien.
-    let supprimee = false;
-    const ecritLotF = await db.modifier(getCleProductions(), (lues) => {
-        const productions = lues || [];
-        const index = productions.findIndex(p => p.id === id);
-        if (index === -1) return undefined;
-
-        productions.splice(index, 1);
-        supprimee = true;
-        return productions;
-    }, []);
-    if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(getCleProductions());   // lot F : geste hors témoin (supprimerProduction)
-
-    if (!supprimee) return;
-    // #463 : la marque de suppression du trimestre (à l'import par cases, la production revient décochée).
-    if (typeof window.marquerRessourceSupprimee === 'function') window.marquerRessourceSupprimee(id);
-
-    // Recharger la sidebar
-    await afficherListeProductions();
-
-    // Masquer le formulaire si c'était la production affichée
-    if (productionEnEdition === id) {
-        annulerFormProduction();
-    }
-
-    notifications.succes('Production supprimée');
 }
 
 

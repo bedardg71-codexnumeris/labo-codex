@@ -50,7 +50,8 @@ describe('1.305, lot E · l\'ancien éditeur de grilles ne revient pas', () => {
         expect(survivants).toEqual([]);
         // Le chemin vivant, lui, garde ses points d'ancrage : la sentinelle ne passe pas sur une page vidée.
         const index = SOURCES.find((s) => s.fichier === 'index.html').code;
-        for (const id of ['listeCriteres', 'nomGrilleTemplate', 'formAjoutCritere']) expect(index, id).toContain(`id="${id}"`);
+        for (const id of ['listeCriteres', 'nomGrilleTemplate'])   // ↻ 1.306 : `formAjoutCritere`, dernier bloc caché des grilles, est retiré
+        expect(index, id).toContain(`id="${id}"`);
     });
 
     it('3. le registre des noms protégés ne les exige plus, et reste un JSON lisible', () => {
