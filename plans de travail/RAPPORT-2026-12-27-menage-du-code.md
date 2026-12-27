@@ -261,3 +261,17 @@ Relevé de la démo comparé octet pour octet à celui de la 1.304.0 : identique
 1. **Aucune fenêtre ne demande plus le nom d'une copie de grille.** Celle de l'ancienne `dupliquerGrille` (« Dupliquer la grille ») n'était atteinte par aucun écran ; « Dupliquer » nomme la copie « … (copie) », comme avant.
 2. **Les identifiants de critères d'une copie** restent ceux de la source : c'est le comportement de la duplication vivante depuis #1298, pas un changement de ce lot.
 
+## Lot F. Supprimer une carte supprime ses notes de séance
+
+Branche `lot/1.305-f-carte-supprimee-et-ses-notes`, sur le lot E. Ajouté après coup : la consigne laissait la question de côté, Grégoire l'a tranchée le 27 déc. 2026 à 12 h 03 (« oui, on supprime »).
+
+**Le défaut.** Les notes d'une leçon vivent hors de la carte, dans `planification_seances`, sous `<carte>::<leçon>`. Supprimer une carte les laissait en base, où plus aucun écran ne pouvait les montrer ni les retirer.
+
+**Le correctif** (`js/planification-donnees.js`) : `supprimerCarte` retire aussi les entrées de cette carte, par préfixe exact (`carte_1::` ne touche pas `carte_10::`), dans le trimestre actif seulement. Si la suppression est refusée (trimestre clos), rien ne part.
+
+**Rien ne change à l'écran.** La question « Supprimer définitivement la carte … de ce trimestre ? » garde ses mots, et le codex reste proposé avant, comme aujourd'hui.
+
+**Source, pas stock** : les notes des cartes supprimées avant ce lot restent en base. Rien n'est nettoyé d'office chez personne.
+
+**Banc neuf** : `sentinelle-menage-1.305-lot-f-carte-supprimee-et-ses-notes` (quatre essais ; trois vus rouges sans le correctif, le quatrième tient le refus du trimestre clos).
+

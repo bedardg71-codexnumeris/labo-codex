@@ -222,7 +222,32 @@ function supprimerCarte(carteId) {
     const donnees = getDonnees();
     if (!donnees || !donnees.cartes) return;
     delete donnees.cartes[carteId];
-    setDonnees(donnees);
+    // Refusé (trimestre clos, #1140) : la carte reste, ses notes aussi.
+    if (setDonnees(donnees) === false) return;
+    supprimerSeancesDeLaCarte(carteId);
+}
+
+/**
+ * 1.305, lot F (décision de Grégoire, 27 déc. 2026 : « oui, on supprime ») — LES NOTES DE
+ * SÉANCE PARTENT AVEC LEUR CARTE. Elles vivent hors de la carte, dans `planification_seances`,
+ * sous `<carte>::<leçon>` (#367). Supprimer la carte les laissait en base, invisibles :
+ * aucun écran ne pouvait plus les montrer ni les retirer.
+ * Source seulement : les notes des cartes supprimées AVANT ce lot restent où elles sont.
+ * Seules les entrées de CETTE carte partent (préfixe exact `<carteId>::`), jamais celles
+ * d'une carte dont l'id commence pareil (`carte_1` et `carte_10`).
+ */
+function supprimerSeancesDeLaCarte(carteId) {
+    try {
+        const seances = db.getSync(cle('planification_seances'), null);
+        if (!seances || typeof seances !== 'object') return;
+        const prefixe = carteId + '::';
+        const aRetirer = Object.keys(seances).filter(k => k.indexOf(prefixe) === 0);
+        if (aRetirer.length === 0) return;
+        aRetirer.forEach(k => { delete seances[k]; });
+        db.setSync(cle('planification_seances'), seances); // security-ok: retrait de données locales demandé par le geste « Supprimer la carte », aucune source externe
+    } catch (e) {
+        console.warn('[Planification] Retrait des notes de séance échoué :', e);
+    }
 }
 
 /**
