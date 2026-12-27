@@ -1046,11 +1046,14 @@
     }
 
     /** Détruire un dossier (23 déc. 2026) : offert seulement quand aucun épisode n'est en cours, et hors d'un formulaire. */
+    // 25 déc. 2026 (décision de Grégoire, 14 h 58) : le geste reste offert quand le trimestre actif est clos. Un dossier
+    // d'aide n'est pas une donnée du trimestre ; `ouvert-au-trimestre-clos` sort son bouton de la garde du mode archive
+    // (index.html). Banc au toucher : tests/integration/detruire-dossier-trimestre-clos-2026-12-25.spec.js.
     function _detruireHTML(range, dossierId) {
         if (_formulaire || DS().motifsRefusDestruction(range, dossierId, _calage()).length) return '';
         return `<section class="ortho-bloc" id="ortho-detruire-dossier" aria-labelledby="ortho-t-detruire"><h3 id="ortho-t-detruire" class="ortho-sous-titre">${esc(M().titreDetruire)}</h3>
             <p class="ortho-intro">${esc(M().aideDetruire)}</p>
-            <div class="ortho-gestes"><button type="button" class="btn btn-supprimer" id="ortho-btn-detruire-dossier" data-action="VueOrthopedagogie.detruireDossier">${esc(M().boutonDetruire)}</button></div></section>`;
+            <div class="ortho-gestes ouvert-au-trimestre-clos"><button type="button" class="btn btn-supprimer" id="ortho-btn-detruire-dossier" data-action="VueOrthopedagogie.detruireDossier">${esc(M().boutonDetruire)}</button></div></section>`;
     }
 
     /* ---------- Lot F (14 déc. 2026) : le bilan individuel, à copier-coller ---------- */

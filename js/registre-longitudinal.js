@@ -62,6 +62,17 @@
    aucun calcul neuf, aucun graphique (cadrage § 5.3) : arrondir un pourcentage pour l'écrire n'est pas un calcul d'indice.
    Les interventions et les instantanés hebdomadaires sont dans la copie mais pas encore à l'écran (rendu minimal du § 5.3).
 
+   LA BORNE DU SUIVI (lot A, 25 déc. 2026 ; décisions de Grégoire, 24 déc. 8 h 32 et 25 déc. 13 h 50 à 13 h 54) —
+   un suivi est une EXCEPTION bornée : le dossier reste sous un nom le temps d'obtenir les notes des cours visés,
+   pas au-delà. La règle se dit UNE FOIS par cours d'origine (`regles: { ['601-101-MQ']: { coursVises: [...],
+   trimestresDAttente: 4 } }`) ; chaque inscrit·e en hérite par le `coursCode` de ses dossiers, et peut porter la
+   sienne (`eleve.regle`, même forme). `etatDuSuivi` LIT et ne décide rien : « sans-regle », « en-attente », ou
+   « a-fermer » (toutes les notes des cours visés sont là, ou le délai est passé). CE LOT NE FERME RIEN ET NE
+   DÉTRUIT RIEN : le geste de fermeture et le fichier anonymisé sont le lot B. Cadrage : `plans de travail/
+   CADRAGE-2026-12-25-suivi-longitudinal-borne-et-anonymise.md`.
+   Supposition NOMMÉE (S1 du rapport) : un trimestre d'attente vaut six mois, comptés de la date d'inscription ;
+   l'écran écrit la date d'échéance, pour que la supposition se voie.
+
    ÉCRAN — Labo › Suivi longitudinal (config.js, navigation.js, index.html). Rendu bâti par
    le DOM (textContent) : les mots viennent de MOTS, les noms d'élèves du stock. Les champs
    de saisie portent `.rl-champ` : l'exception NOMMÉE de la garde CSS du mode archive
@@ -78,6 +89,10 @@
     const LONGUEUR_MAX_TEXTE = 40;
     const MAX_RESULTATS_RECHERCHE = 30;
     const CLES_BLOBS = ['fichiersTravaux', 'annotationsTravaux', 'corbeilleFichiers', 'archivesBundles'];
+    // La borne (lot A, 25 déc. 2026). Un trimestre d'attente = six mois (supposition S1, dite à l'écran par la date).
+    const MOIS_PAR_TRIMESTRE_D_ATTENTE = 6;
+    const MAX_COURS_VISES = 6;
+    const MAX_TRIMESTRES_D_ATTENTE = 12;
 
     // Les mots de l'écran, en UN seul endroit. Supposition nommée : proposés par Claude Code,
     // lus par l'enseignant·e seulement — aucun élève ne les voit. La phrase de pérennité est
@@ -153,6 +168,63 @@
         duCadre: 'saisi dans le Cadre',
         enAttenteTitre: 'Ces étudiant·es ont des résultats saisis dans le Cadre, avant que le registre existe :',
         enAttenteAide: 'Inscris-les pour retrouver leurs résultats sous leur nom. D\'ici là, rien n\'est perdu : ils restent dans leur trimestre et dans l\'export de recherche.',
+        // La borne du suivi (lot A, 25 déc. 2026). Mots VALIDÉS par Grégoire le 25 déc. 2026, 14 h 21 (L1 à L16 du rapport du lot).
+        reglesTitre: 'Jusqu\'où tu suis ces étudiant·es',
+        reglesAide: 'Un suivi garde un dossier sous un nom : il lui faut une fin. Pour chaque cours d\'origine, dis dans quels cours tu attends une note et pendant combien de trimestres. Chaque étudiant·e inscrit·e de ce cours suit cette règle.',
+        reglesSansInscrit: 'Inscris d\'abord un·e étudiant·e : la règle se donne par cours d\'origine.',
+        regleCoursVises: 'Cours visés',
+        regleExempleCours: '601-102-MQ, 601-103-MQ',
+        regleDuree: 'Trimestres d\'attente',
+        regleEnregistrer: 'Enregistrer',
+        regleAbsente: 'Aucune règle pour ce cours : le suivi de ses étudiant·es est sans fin.',
+        refusCoursVises: 'Nomme au moins un cours visé (six au plus), séparés par des virgules.',
+        refusDuree: 'La durée est un nombre entier de trimestres, de 1 à 12.',
+        reglePropre: 'Règle propre à cet·te étudiant·e',
+        reglePropreAide: 'Elle remplace la règle du cours pour cet·te étudiant·e seulement.',
+        regleRevenir: 'Revenir à la règle du cours',
+        etatSansRegle: 'Suivi sans fin : aucune règle ne dit quels cours tu attends.',
+        // `manquants` : les cours, déjà réunis par des virgules.
+        etatEnAttente: (manquants, echeance) => 'En attente de ' + manquants + ', jusqu\'au ' + echeance + '.',
+        etatComplet: 'Suivi complet : toutes les notes attendues sont là.',
+        etatDelai: (manquants, echeance) => 'Délai passé depuis le ' + echeance + ' : sans résultat pour ' + manquants + '.',
+        etatAFermer: 'Ce suivi pourra être fermé et anonymisé.',
+        // La fermeture (lot B, 25 déc. 2026). Mots VALIDÉS par Grégoire le 26 déc. 2026, 7 h 26 (F1 à F16 du rapport du lot).
+        // Les nombres arrivent DÉJÀ accordés (accorder()) : « 1 suivi est », « 3 suivis sont », « 3 suivis ».
+        fermetureTitre: 'Suivis à fermer',
+        fermetureAide: (suivisSont) => suivisSont + ' à fermer. Fermer un suivi efface de Luciole le dossier gardé sous le nom de l\'étudiant·e. Avant, tu peux en garder un fichier anonymisé.',
+        fermerUn: 'Fermer ce suivi',
+        fermerPlusieurs: 'Fermer ces suivis',
+        suivisSont: ['suivi est', 'suivis sont'],
+        // Le rappel de l'accueil (lot C, 26 déc. 2026). Mots VALIDÉS par Grégoire le 26 déc. 2026, 9 h 29 (R10 et R11 du rapport du lot C).
+        rappelLigne: (suivisSont, garde) => suivisSont + ' à fermer : ' + garde + '.',
+        rappelGarde: ['son dossier est encore gardé sous son nom', 'leurs dossiers sont encore gardés sous leur nom'],
+        rappelBouton: 'Voir les suivis à fermer',
+        suivis: ['suivi', 'suivis'],
+        offreTitre: 'Garder un fichier anonymisé ?',
+        offreQuestion: 'Avant de fermer, tu peux garder un fichier anonymisé de ces suivis : sans nom, sans DA, chaque étudiant·e sous un surnom tiré au hasard. Ce fichier suit chaque personne sur plusieurs trimestres : moins il compte de suivis, plus quelqu\'un qui connaît ces étudiant·es pourrait les reconnaître.',
+        offreFichier: 'Enregistrer un fichier anonymisé, puis fermer',
+        offreSans: 'Fermer sans garder de fichier',
+        continuer: 'Continuer',
+        confirmerTitre: (suivis) => 'Fermer ' + suivis + ' ?',
+        // Formes [un suivi, plusieurs] : toute la phrase s'accorde, accorder() ne suffit pas.
+        confirmerQui: ['Suivi fermé :', 'Suivis fermés :'],
+        confirmerCompte: [
+            'Le dossier gardé sous son nom, ses résultats ultérieurs et son inscription au registre seront effacés de Luciole. Ce geste ne se défait pas.',
+            'Les dossiers gardés sous leur nom, leurs résultats ultérieurs et leur inscription au registre seront effacés de Luciole. Ce geste ne se défait pas.'
+        ],
+        confirmerVieuxCodex: [
+            'Un codex enregistré avant aujourd\'hui contient encore ce suivi : si tu l\'ouvres, il revient.',
+            'Un codex enregistré avant aujourd\'hui contient encore ces suivis : si tu l\'ouvres, ils reviennent.'
+        ],
+        confirmerSaisie: 'Pour confirmer, écris « fermer ».',
+        confirmerRefus: 'Écris « fermer » pour confirmer.',
+        fermetureFuite: 'Le fichier porte encore un nom ou un DA : il n\'a pas été enregistré, et aucun suivi n\'est fermé.',
+        fermetureEchec: 'Le fichier n\'a pas pu être fait. Aucun suivi n\'est fermé.',
+        traceTitre: 'Suivis déjà fermés',
+        traceAvec: (jour, suivis) => jour + ' : ' + suivis + ', avec un fichier anonymisé.',
+        traceSans: (jour, suivis) => jour + ' : ' + suivis + ', sans fichier.',
+        suivisFermes: ['suivi fermé', 'suivis fermés'],
+        nomFichierSuivis: (jour) => 'suivis-anonymes-' + jour + '.json',
         // Décision 3.1 (Grégoire, 18 sept. 2026) : retirer du registre « pour corriger une erreur » — un geste de
         // réparation : il confirme, et il DIT ce qu'il emporte.
         retirerDuRegistre: 'Retirer du registre',
@@ -186,7 +258,16 @@
     /* ---------- Lecture du registre ---------- */
 
     function registreVide() {
-        return { format: FORMAT, version: VERSION, eleves: {}, modeles: { grilles: {}, echelles: {} } };
+        return { format: FORMAT, version: VERSION, eleves: {}, modeles: { grilles: {}, echelles: {} }, regles: {} };
+    }
+
+    /** Les compartiments qu'un registre plus ancien n'a pas : posés EN MÉMOIRE, écrits seulement au premier geste. */
+    function completerRegistre(brut) {
+        if (!brut.modeles || typeof brut.modeles !== 'object') brut.modeles = { grilles: {}, echelles: {} };
+        if (!brut.modeles.grilles || typeof brut.modeles.grilles !== 'object') brut.modeles.grilles = {};
+        if (!brut.modeles.echelles || typeof brut.modeles.echelles !== 'object') brut.modeles.echelles = {};
+        // Lot A (25 déc. 2026) : un registre d'avant la borne n'a pas de règles.
+        if (!brut.regles || typeof brut.regles !== 'object' || Array.isArray(brut.regles)) brut.regles = {};
     }
 
     /** Lit le registre tel qu'il est rangé ; une valeur absente, étrangère ou d'un autre format se lit comme vide, sans rien écrire. */
@@ -196,9 +277,7 @@
             || !brut.eleves || typeof brut.eleves !== 'object' || Array.isArray(brut.eleves)) {
             return registreVide();
         }
-        if (!brut.modeles || typeof brut.modeles !== 'object') brut.modeles = { grilles: {}, echelles: {} };
-        if (!brut.modeles.grilles || typeof brut.modeles.grilles !== 'object') brut.modeles.grilles = {};
-        if (!brut.modeles.echelles || typeof brut.modeles.echelles !== 'object') brut.modeles.echelles = {};
+        completerRegistre(brut);
         return brut;
     }
 
@@ -456,6 +535,347 @@
         return { ok: true };
     }
 
+    /* ---------- La borne du suivi (lot A, 25 déc. 2026) ---------- */
+
+    /** « 601-102-mq » et « 601-102-MQ » sont le même cours : la comparaison ignore la casse et les espaces. */
+    function cleDeCours(texte) {
+        return String(texte == null ? '' : texte).replace(/\s+/g, '').toUpperCase();
+    }
+
+    /** Lit une règle saisie : `{ ok, regle }` ou `{ ok: false, refus }`. Les cours : texte séparé par des virgules, ou tableau. */
+    function lireRegle(saisie) {
+        const brut = saisie && saisie.coursVises;
+        const morceaux = Array.isArray(brut) ? brut : String(brut == null ? '' : brut).split(/[,;\n]/);
+        const vus = new Set();
+        const coursVises = [];
+        morceaux.map(nettoyerTexte).forEach((c) => {
+            if (!c || vus.has(cleDeCours(c))) return;
+            vus.add(cleDeCours(c));
+            coursVises.push(c);
+        });
+        if (!coursVises.length || coursVises.length > MAX_COURS_VISES) return { ok: false, refus: MOTS.refusCoursVises };
+        const duree = String(saisie && saisie.trimestresDAttente != null ? saisie.trimestresDAttente : '').trim();
+        if (!/^\d{1,2}$/.test(duree) || Number(duree) < 1 || Number(duree) > MAX_TRIMESTRES_D_ATTENTE) return { ok: false, refus: MOTS.refusDuree };
+        return { ok: true, regle: { coursVises, trimestresDAttente: Number(duree) } };
+    }
+
+    function regleValide(r) {
+        return !!r && typeof r === 'object' && Array.isArray(r.coursVises) && r.coursVises.length > 0 && Number(r.trimestresDAttente) >= 1;
+    }
+
+    /** Les cours d'origine des inscrit·es (le `coursCode` de leurs dossiers), triés : c'est par eux que la règle se donne. */
+    function coursDOrigine() {
+        const codes = {};
+        elevesInscrits().forEach((e) => (Array.isArray(e.dossiers) ? e.dossiers : []).forEach((d) => {
+            if (d && d.coursCode) codes[cleDeCours(d.coursCode)] = String(d.coursCode);
+        }));
+        return Object.keys(codes).sort().map((k) => codes[k]);
+    }
+
+    /** Les règles qui valent pour cet·te élève : la sienne si elle existe, sinon celles des cours d'origine de ses dossiers. */
+    function reglesDe(eleve, regles) {
+        if (eleve && regleValide(eleve.regle)) return [eleve.regle];
+        const trouvees = [];
+        const vus = new Set();
+        (eleve && Array.isArray(eleve.dossiers) ? eleve.dossiers : []).forEach((d) => {
+            const k = cleDeCours(d && d.coursCode);
+            if (!k || vus.has(k)) return;
+            vus.add(k);
+            if (regleValide(regles && regles[k])) trouvees.push(regles[k]);
+        });
+        return trouvees;
+    }
+
+    /** La date d'inscription + n trimestres d'attente, au format AAAA-MM-JJ. Une date illisible donne ''. */
+    function echeanceDe(inscritLe, trimestres) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(inscritLe || ''));
+        if (!m) return '';
+        const mois = (Number(m[2]) - 1) + trimestres * MOIS_PAR_TRIMESTRE_D_ATTENTE;
+        const annee = Number(m[1]) + Math.floor(mois / 12);
+        const dernierJour = new Date(Date.UTC(annee, (mois % 12) + 1, 0)).getUTCDate();
+        const jour = Math.min(Number(m[3]), dernierJour);
+        return annee + '-' + String((mois % 12) + 1).padStart(2, '0') + '-' + String(jour).padStart(2, '0');
+    }
+
+    /**
+     * Où en est le suivi d'un·e inscrit·e. LIT, ne décide rien, n'écrit rien.
+     * @param {Object} eleve - une fiche du registre
+     * @param {Object} regles - `registre.regles`
+     * @param {string} aujourdhui - AAAA-MM-JJ
+     * @returns {{etat: 'sans-regle'|'en-attente'|'a-fermer', motif?: 'complet'|'delai', coursVises: string[], manquants: string[], echeance: string}}
+     */
+    function etatDuSuivi(eleve, regles, aujourdhui) {
+        const applicables = reglesDe(eleve, regles);
+        if (!applicables.length) return { etat: 'sans-regle', coursVises: [], manquants: [], echeance: '' };
+        const vus = new Set();
+        const coursVises = [];
+        applicables.forEach((r) => r.coursVises.forEach((c) => {
+            if (vus.has(cleDeCours(c))) return;
+            vus.add(cleDeCours(c));
+            coursVises.push(String(c));
+        }));
+        // Deux cours d'origine, deux règles : le suivi attend la plus longue.
+        const trimestres = Math.max.apply(null, applicables.map((r) => Number(r.trimestresDAttente)));
+        const echeance = echeanceDe(eleve.inscritLe, trimestres);
+        const obtenus = new Set(resultatsDe(eleve).map((r) => cleDeCours(r.cours)));
+        const manquants = coursVises.filter((c) => !obtenus.has(cleDeCours(c)));
+        if (!manquants.length) return { etat: 'a-fermer', motif: 'complet', coursVises, manquants, echeance };
+        // Une date d'inscription illisible ne ferme rien : sans échéance, le suivi attend.
+        if (echeance && String(aujourdhui || '') > echeance) return { etat: 'a-fermer', motif: 'delai', coursVises, manquants, echeance };
+        return { etat: 'en-attente', coursVises, manquants, echeance };
+    }
+
+    function aujourdhui() {
+        return new Date(Date.now()).toISOString().slice(0, 10);
+    }
+
+    function phraseDEtat(etat) {
+        if (etat.etat === 'sans-regle') return MOTS.etatSansRegle;
+        if (etat.etat === 'en-attente') return MOTS.etatEnAttente(etat.manquants.join(', '), etat.echeance || '…');
+        return (etat.motif === 'complet' ? MOTS.etatComplet : MOTS.etatDelai(etat.manquants.join(', '), etat.echeance)) + ' ' + MOTS.etatAFermer;
+    }
+
+    /** Pose la règle d'un cours d'origine. Seule écriture : `registreLongitudinal`. */
+    async function fixerRegle(coursCode, saisie) {
+        const k = cleDeCours(coursCode);
+        if (!k || !coursDOrigine().some((c) => cleDeCours(c) === k)) return { ok: false, refus: '' };
+        const lue = lireRegle(saisie);
+        if (!lue.ok) return lue;
+        const registre = lireRegistre();
+        registre.regles[k] = lue.regle;
+        await db.set(NOM_CLE, registre); // security-ok: codes de cours tapés par l'enseignant·e, bornés à 40 caractères, rendus par textContent
+        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(NOM_CLE);
+        return { ok: true };
+    }
+
+    /** Pose la règle propre d'un·e inscrit·e ; `null` la retire (l'élève revient à la règle de son cours). */
+    async function fixerRegleEleve(da, saisie) {
+        da = String(da || '');
+        const registre = lireRegistre();
+        const eleve = da ? registre.eleves[da] : null;
+        if (!eleve) return { ok: false, refus: MOTS.refusEleve };
+        if (saisie === null) delete eleve.regle;
+        else {
+            const lue = lireRegle(saisie);
+            if (!lue.ok) return lue;
+            eleve.regle = lue.regle;
+        }
+        await db.set(NOM_CLE, registre); // security-ok: même saisie bornée que fixerRegle
+        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(NOM_CLE);
+        return { ok: true };
+    }
+
+    /* ---------- La fermeture (lot B, 25 déc. 2026) ---------- */
+
+    /** Les suivis que Luciole propose de fermer aujourd'hui : notes toutes là, ou délai passé. LIT, n'écrit rien. */
+    function suivisAFermer() {
+        const registre = lireRegistre();
+        const jour = aujourdhui();
+        return elevesInscrits()
+            .map((eleve) => ({ eleve, etat: etatDuSuivi(eleve, registre.regles, jour) }))
+            .filter((s) => s.etat.etat === 'a-fermer');
+    }
+
+    /**
+     * Le rappel de l'accueil (lot C, 26 déc. 2026), en HTML : tant qu'un suivi est « à fermer », une ligne le dit et mène au
+     * Suivi longitudinal. Vide s'il n'y a rien à rappeler. Aucun nom, aucun DA : un nombre et des mots fixes. Luciole ne
+     * ferme rien d'elle-même.
+     */
+    function genererRappel() {
+        const n = suivisAFermer().length;
+        if (n === 0) return '';
+        const e = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
+        const ligne = MOTS.rappelLigne(accorder(n, MOTS.suivisSont), MOTS.rappelGarde[n >= 2 ? 1 : 0]);
+        return '<div class="accueil-rappel-suivis" role="note">'
+            + '<p class="accueil-rappel-suivis-texte">' + e(ligne) + '</p>'
+            + '<button type="button" class="btn btn-neutre" data-action="naviguerAccueilCarte" data-param="labo|labo-longitudinal">' + e(MOTS.rappelBouton) + '</button>'
+            + '</div>';
+    }
+
+    /** Ce que le moteur d'anonymisation reçoit : les suivis à fermer, les modèles du registre, et les noms à masquer. */
+    function entreeDuFichierDesSuivis(liste) {
+        const registre = lireRegistre();
+        const dedans = new Set(liste.map((s) => String(s.eleve.da)));
+        // Les autres élèves que Luciole connaît (inscrit·es qui restent, élèves des trimestres vivants) : leur nom est masqué.
+        const autres = new Map();
+        elevesInscrits().concat(elevesDeTousLesTrimestres()).forEach((e) => {
+            const da = String(e.da || '');
+            if (da && !dedans.has(da) && !autres.has(da)) autres.set(da, { da, prenom: e.prenom, nom: e.nom });
+        });
+        return {
+            entree: {
+                suivis: liste.map((s) => ({ eleve: s.eleve, coursVises: s.etat.coursVises, resultats: resultatsDe(s.eleve), motif: s.etat.motif })),
+                modeles: registre.modeles
+            },
+            autresEleves: Array.from(autres.values())
+        };
+    }
+
+    /** La trace sans nom des fermetures : une date, un nombre, fichier ou non. Jamais un DA, jamais un nom. */
+    function suivisFermes() {
+        const trace = lireRegistre().suivisFermes;
+        return (Array.isArray(trace) ? trace : []).filter((t) => t && typeof t === 'object' && Number(t.nombre) >= 1);
+    }
+
+    /**
+     * Ferme les suivis de ces DA : efface leur fiche (dossiers, résultats, règle propre), purge les modèles orphelins, laisse
+     * la trace sans nom. SANS RETOUR. Un DA dont le suivi n'est pas « à fermer » aujourd'hui est laissé. Seule écriture : `registreLongitudinal`.
+     */
+    async function fermerSuivis(das, avecFichier) {
+        const registre = lireRegistre();
+        const jour = aujourdhui();
+        const fermes = (Array.isArray(das) ? das : []).map(String)
+            .filter((da, i, tous) => tous.indexOf(da) === i && registre.eleves[da] && etatDuSuivi(registre.eleves[da], registre.regles, jour).etat === 'a-fermer');
+        if (!fermes.length) return { ok: false, refus: '' };
+        fermes.forEach((da) => { delete registre.eleves[da]; });
+        purgerModeles(registre);
+        registre.suivisFermes = (Array.isArray(registre.suivisFermes) ? registre.suivisFermes : []).concat([{ le: jour, nombre: fermes.length, fichier: avecFichier === true }]);
+        await db.set(NOM_CLE, registre); // security-ok: le même registre, des élèves en moins et une trace sans nom (date, nombre, booléen)
+        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(NOM_CLE);   // lot F : geste hors témoin (registre)
+        return { ok: true, nombre: fermes.length };
+    }
+
+    /* ---------- La réunion de deux codex (lot C, 26 déc. 2026) ----------
+       FONCTION PURE : codex.js l'appelle à l'analyse puis à l'écriture (comme `DossiersService.fusionner`). Avant, la
+       clé venait d'un bloc, « ici » ou « l'autre » : les règles, la trace et les suivis de l'autre appareil se perdaient.
+       - un·e élève des deux côtés : ses dossiers se réunissent (par trimestre-cours, la copie la plus récente), ses
+         résultats ultérieurs aussi (sans doublon) ; sa règle propre : celle d'ici, sinon celle de l'autre ;
+       - les règles par cours d'origine : celle d'ici tient ; l'autre codex apporte celles qu'ici n'a pas ;
+       - la trace des fermetures : réunie, sans doublon ;
+       - UN SUIVI FERMÉ RESTE FERMÉ (supposition dite à Grégoire le 26 déc., 9 h 14) : le registre ne retient pas QUI a
+         été fermé (trace sans nom). Un·e élève que seul l'autre codex porte, inscrit·e au plus tard le jour de la
+         dernière fermeture d'ici, est donc une QUESTION (`conflits`) : il ou elle ne revient que si on le choisit.
+       Rien de ce qui n'est qu'ici n'est retiré. */
+
+    function estUnRegistre(v) {
+        return !!v && typeof v === 'object' && v.format === FORMAT && Number(v.version) <= VERSION
+            && !!v.eleves && typeof v.eleves === 'object' && !Array.isArray(v.eleves);
+    }
+
+    function tracesDe(registre) {
+        return (Array.isArray(registre.suivisFermes) ? registre.suivisFermes : []).filter((t) => t && typeof t === 'object' && Number(t.nombre) >= 1);
+    }
+
+    function derniereFermeture(registre) {
+        return tracesDe(registre).map((t) => String(t.le || '').slice(0, 10)).sort().pop() || '';
+    }
+
+    function reunirTraces(ici, autre) {
+        const repereDe = (t) => [String(t.le || ''), Number(t.nombre), t.fichier === true].join('|');
+        const vues = new Set(ici.map(repereDe));
+        const venues = autre.filter((t) => !vues.has(repereDe(t)));
+        return { liste: ici.concat(venues).sort((a, b) => String(a.le || '').localeCompare(String(b.le || ''))), venues: venues.length };
+    }
+
+    function reunirDossiers(ici, autre) {
+        const liste = ici.slice();
+        const venus = [];
+        autre.forEach((d) => {
+            const i = liste.findIndex((x) => x.trimestre === d.trimestre && (x.coursId || '') === (d.coursId || ''));
+            if (i === -1) { liste.push(d); venus.push(d); return; }
+            if (String(d.capteLe || '') > String(liste[i].capteLe || '')) { liste[i] = d; venus.push(d); }
+        });
+        return { liste, venus };
+    }
+
+    function reunirResultats(ici, autre) {
+        const repereDe = (r) => [cleDeCours(r.cours), String(r.trimestre || '').trim().toUpperCase(), String(r.note)].join('|');
+        const vus = new Set(ici.map(repereDe));
+        const venus = autre.filter((r) => r && !vus.has(repereDe(r)));
+        return { liste: ici.concat(venus), venus: venus.length };
+    }
+
+    function listeDe(v) { return Array.isArray(v) ? v : []; }
+
+    /** Un·e élève des deux côtés. Rend la fiche réunie et ce que l'autre codex y apporte. */
+    function reunirEleve(ici, autre) {
+        const dossiers = reunirDossiers(listeDe(ici.dossiers), listeDe(autre.dossiers));
+        const resultats = reunirResultats(listeDe(ici.resultatsUlterieurs), listeDe(autre.resultatsUlterieurs));
+        const fiche = Object.assign({}, ici, { dossiers: dossiers.liste, resultatsUlterieurs: resultats.liste });
+        const dates = [ici.inscritLe, autre.inscritLe].filter(Boolean).map(String).sort();
+        if (dates.length) fiche.inscritLe = dates[0];
+        if (!fiche.regle && autre.regle) fiche.regle = autre.regle;
+        if (autre.reprise913) fiche.reprise913 = true;
+        return { fiche, dossiersVenus: dossiers.venus, resultatsVenus: resultats.venus };
+    }
+
+    /** Les modèles (grilles, échelles) que nomment des dossiers venus de l'autre codex. */
+    function reprendreModeles(valeur, autre, dossiers) {
+        const source = autre.modeles || {};
+        dossiers.forEach((d) => {
+            [['grilles', d.grillesIds], ['echelles', d.echellesIds]].forEach(([sorte, ids]) => {
+                listeDe(ids).forEach((id) => {
+                    const k = d.trimestre + ':' + id;
+                    if (source[sorte] && source[sorte][k] !== undefined) valeur.modeles[sorte][k] = source[sorte][k];
+                });
+            });
+        });
+    }
+
+    function reunirRegles(valeur, autre, bilan) {
+        const regles = (autre.regles && typeof autre.regles === 'object' && !Array.isArray(autre.regles)) ? autre.regles : {};
+        Object.keys(regles).forEach((k) => {
+            if (!regleValide(regles[k])) return;
+            if (!regleValide(valeur.regles[k])) { valeur.regles[k] = regles[k]; bilan.apport.regles++; return; }
+            if (JSON.stringify(valeur.regles[k]) !== JSON.stringify(regles[k])) bilan.aDire.reglesGardees++;
+        });
+    }
+
+    /** L'élève que seul l'autre codex porte : pris, ou QUESTION s'il a pu être fermé ici. */
+    function accueillirEleve(valeur, autre, da, bilan, fermeLe, choix) {
+        const e = autre.eleves[da];
+        const peutEtreFerme = fermeLe !== '' && String(e.inscritLe || '').slice(0, 10) <= fermeLe;
+        if (peutEtreFerme) {
+            bilan.conflits.push({ id: da, nom: String(e.nom || ''), prenom: String(e.prenom || ''), inscritLe: String(e.inscritLe || '').slice(0, 10), fermeLe });
+            if (choix[da] !== 'externe') return;
+        } else {
+            bilan.apport.eleves++;
+        }
+        valeur.eleves[da] = e;
+        reprendreModeles(valeur, autre, listeDe(e.dossiers));
+    }
+
+    function reunirEleves(valeur, autre, bilan, choix) {
+        const fermeLe = derniereFermeture(valeur);
+        Object.keys(autre.eleves).forEach((da) => {
+            const e = autre.eleves[da];
+            if (!e || typeof e !== 'object') return;
+            if (!valeur.eleves[da]) { accueillirEleve(valeur, autre, da, bilan, fermeLe, choix); return; }
+            const r = reunirEleve(valeur.eleves[da], e);
+            valeur.eleves[da] = r.fiche;
+            reprendreModeles(valeur, autre, r.dossiersVenus);
+            bilan.apport.dossiers += r.dossiersVenus.length;
+            bilan.apport.resultats += r.resultatsVenus;
+        });
+    }
+
+    /**
+     * Ce que la réunion ferait des deux registres. null : l'un des deux ne se lit pas comme un registre (la clé suit alors la
+     * règle générale de la fusion). `choix` : { [da]: 'externe' } pour reprendre un suivi peut-être fermé ici.
+     * @returns {{etat:'identique'|'fusion', change:boolean, valeur:Object, conflits:Array, apport:Object, aDire:Object}|null}
+     */
+    function fusionner(ici, autre, choix) {
+        const local = (ici === null || ici === undefined) ? registreVide() : ici;
+        if (!estUnRegistre(local) || !estUnRegistre(autre)) return null;
+        const valeur = JSON.parse(JSON.stringify(local));
+        completerRegistre(valeur);
+        const avant = JSON.stringify(valeur);
+        const bilan = { conflits: [], apport: { eleves: 0, dossiers: 0, resultats: 0, regles: 0 }, aDire: { reglesGardees: 0, fermeturesVenues: 0, peutEtreFermesLaBas: 0 } };
+        reunirEleves(valeur, autre, bilan, choix || {});
+        reunirRegles(valeur, autre, bilan);
+        const traces = reunirTraces(tracesDe(valeur), tracesDe(autre));
+        if (traces.liste.length) valeur.suivisFermes = traces.liste;
+        bilan.aDire.fermeturesVenues = traces.venues;
+        // L'inverse ne retire rien : un suivi d'ici que l'autre codex a peut-être fermé RESTE, et ça se dit.
+        const fermeLaBas = derniereFermeture(autre);
+        bilan.aDire.peutEtreFermesLaBas = fermeLaBas === '' ? 0 : Object.keys(local.eleves)
+            .filter((da) => !autre.eleves[da] && String((local.eleves[da] || {}).inscritLe || '').slice(0, 10) <= fermeLaBas).length;
+        purgerModeles(valeur);
+        const change = JSON.stringify(valeur) !== avant;
+        const identique = !change && bilan.conflits.length === 0 && JSON.stringify(local) === JSON.stringify(autre);
+        return Object.assign(bilan, { etat: identique ? 'identique' : 'fusion', change, valeur });
+    }
+
     /* ---------- La capture (LECTURE SEULE sur les trimestres) ---------- */
 
     function copie(x) {
@@ -585,6 +1005,7 @@
             resultatsUlterieurs: existant && Array.isArray(existant.resultatsUlterieurs) ? existant.resultatsUlterieurs : []
         };
         if (existant && existant.reprise913) registre.eleves[da].reprise913 = true;
+        if (existant && existant.regle) registre.eleves[da].regle = existant.regle;   // lot A : la règle propre survit à « Refaire la copie »
         // Lot 3 : ce que le Cadre (#913) avait rangé pour ce DA est recopié ici, une fois ; l'ancienne clé ne bouge pas.
         reprendreStock913(registre.eleves[da]);
         await db.set(NOM_CLE, registre); // security-ok: copie de données déjà rangées par l'app, aucune source externe ; rendu par textContent
@@ -891,6 +1312,97 @@
         zoneRefus.setAttribute('role', 'alert');
     }
 
+    /** Un formulaire de règle : [ Cours visés ] [ Trimestres d'attente ] [ Enregistrer ]. `cible` : { cours } ou { da }. */
+    function rendreFormulaireRegle(parent, cible, regle, refus) {
+        const formulaire = poser(parent, 'form', 'rl-saisie rl-regle');
+        formulaire.setAttribute('novalidate', '');
+        if (cible.cours) formulaire.dataset.cours = cible.cours;
+        if (cible.da) formulaire.dataset.da = cible.da;
+        const cours = champSaisie(formulaire, MOTS.regleCoursVises, 'input', 'coursVises');
+        cours.setAttribute('maxlength', '200');
+        cours.setAttribute('placeholder', MOTS.regleExempleCours);
+        cours.value = regle ? regle.coursVises.join(', ') : '';
+        const duree = champSaisie(formulaire, MOTS.regleDuree, 'input', 'trimestresDAttente');
+        duree.setAttribute('inputmode', 'numeric');
+        duree.setAttribute('maxlength', '2');
+        duree.value = regle ? String(regle.trimestresDAttente) : '';
+        const bouton = poser(formulaire, 'button', 'btn btn-confirmer btn-sm rl-cible', MOTS.regleEnregistrer);
+        bouton.type = 'submit';
+        bouton.setAttribute('data-action', 'enregistrerRegleLongitudinal');
+        bouton.setAttribute('data-prevent', '');
+        const zoneRefus = poser(parent, 'p', 'rl-refus', refus || '');
+        zoneRefus.setAttribute('role', 'alert');
+        return formulaire;
+    }
+
+    /** La zone des règles : une ligne par cours d'origine. Rend, n'écrit rien. `refus` : { cible: 'cours:…', texte }. */
+    function rendreRegles(zone, refus) {
+        zone.textContent = '';
+        poser(zone, 'h3', 'rl-titre', MOTS.reglesTitre);
+        poser(zone, 'p', 'texte-aide', MOTS.reglesAide);
+        const cours = coursDOrigine();
+        if (!cours.length) {
+            poser(zone, 'p', 'etat-vide-liste', MOTS.reglesSansInscrit);
+            return;
+        }
+        const regles = lireRegistre().regles;
+        cours.forEach((code) => {
+            const bloc = poser(zone, 'div', 'rl-regle-cours');
+            bloc.dataset.cours = code;
+            poser(bloc, 'p', 'rl-nom', code);
+            const regle = regleValide(regles[cleDeCours(code)]) ? regles[cleDeCours(code)] : null;
+            if (!regle) poser(bloc, 'p', 'rl-meta rl-etat-sans-regle', MOTS.regleAbsente);
+            rendreFormulaireRegle(bloc, { cours: code }, regle, refus && refus.cible === 'cours:' + code ? refus.texte : '');
+        });
+    }
+
+    /** La zone de fermeture : ce qui est à fermer aujourd'hui, le geste, et la trace sans nom des fermetures passées. `refus` : un texte. */
+    function rendreFermeture(zone, refus) {
+        zone.textContent = '';
+        const aFermer = suivisAFermer();
+        const trace = suivisFermes();
+        if (!aFermer.length && !trace.length && !refus) return;
+        if (aFermer.length || refus) {
+            poser(zone, 'h3', 'rl-titre', MOTS.fermetureTitre);
+            if (aFermer.length) {
+                poser(zone, 'p', 'texte-aide', MOTS.fermetureAide(accorder(aFermer.length, MOTS.suivisSont)));
+                // Pas `.btn-supprimer` : la garde du mode archive le fermerait, et le registre n'est la donnée d'aucun trimestre.
+                // Le rouge est sur le bouton de la confirmation.
+                const bouton = poser(zone, 'button', 'btn btn-secondaire rl-cible', aFermer.length === 1 ? MOTS.fermerUn : MOTS.fermerPlusieurs);
+                bouton.type = 'button';
+                bouton.id = 'rl-btn-fermer-suivis';
+                bouton.setAttribute('data-action', 'fermerSuivisLongitudinal');
+            }
+            if (refus) poser(zone, 'p', 'rl-refus', refus).setAttribute('role', 'alert');
+        }
+        if (!trace.length) return;
+        poser(zone, 'h3', 'rl-titre', MOTS.traceTitre);
+        const liste = poser(zone, 'ul', 'rl-trace');
+        trace.forEach((t) => {
+            const suivis = accorder(Number(t.nombre), MOTS.suivisFermes);
+            poser(liste, 'li', 'rl-meta', t.fichier ? MOTS.traceAvec(formaterDate(t.le), suivis) : MOTS.traceSans(formaterDate(t.le), suivis));
+        });
+    }
+
+    /** Sous un·e inscrit·e : où en est son suivi, et sa règle propre (repliée). */
+    function rendreEtatDuSuivi(li, eleve, regles, refus) {
+        const etat = etatDuSuivi(eleve, regles, aujourdhui());
+        const ligne = poser(li, 'p', 'rl-etat rl-etat-' + etat.etat, phraseDEtat(etat));
+        ligne.dataset.etat = etat.etat;
+        const repli = poser(li, 'details', 'rl-regle-propre');
+        poser(repli, 'summary', '', MOTS.reglePropre);
+        poser(repli, 'p', 'texte-aide', MOTS.reglePropreAide);
+        const propre = regleValide(eleve.regle) ? eleve.regle : null;
+        const monRefus = refus && refus.cible === 'da:' + eleve.da ? refus.texte : '';
+        if (monRefus) repli.setAttribute('open', '');
+        rendreFormulaireRegle(repli, { da: String(eleve.da) }, propre, monRefus);
+        if (!propre) return;
+        const retour = poser(repli, 'button', 'btn btn-neutre btn-sm rl-cible', MOTS.regleRevenir);
+        retour.type = 'button';
+        retour.setAttribute('data-action', 'retirerRegleEleveLongitudinal');
+        retour.dataset.da = String(eleve.da);
+    }
+
     function rendreEnAttente(zone) {
         const enAttente = enAttenteDuCadre();
         if (!enAttente.length) return;
@@ -910,7 +1422,7 @@
         poser(bloc, 'p', 'texte-aide', MOTS.enAttenteAide);
     }
 
-    function rendreInscrits(zone) {
+    function rendreInscrits(zone, refus) {
         zone.textContent = '';
         poser(zone, 'h3', 'rl-titre', MOTS.inscritsTitre);
         const inscrits = elevesInscrits();
@@ -920,7 +1432,8 @@
             return;
         }
         const liste = poser(zone, 'ul', 'rl-eleves');
-        const modeles = lireRegistre().modeles;
+        const registre = lireRegistre();
+        const modeles = registre.modeles;
         const pseudos = pseudonymes();
         inscrits.forEach((e) => {
             const da = String(e.da || '');
@@ -947,6 +1460,7 @@
             retrait.setAttribute('data-question', MOTS.confirmerRetrait(nomComplet, accorder(dossiers.length, MOTS.dossiers), formaterDate(derniere),
                 resultats.map(libelleResultat), resultats.filter((r) => r.origine === 'cadre').length));
 
+            rendreEtatDuSuivi(li, e, registre.regles, refus);
             rendreDossier(li, e, modeles, pseudos);
             if (!resultats.length) return;
             const sousListe = poser(li, 'ul', 'rl-resultats-ulterieurs');
@@ -974,6 +1488,14 @@
         recherche.id = 'rl-zone-recherche';
         rendreRecherche(recherche);
         // La saisie AVANT la liste : la liste grandit (et le lot 4 y déplie les dossiers), la ligne de saisie ne doit pas s'éloigner.
+        // Lot A (25 déc. 2026) : les règles AVANT la saisie — un suivi se borne avant de s'alimenter.
+        const regles = poser(conteneur, 'section', 'rl-zone-regles');
+        regles.id = 'rl-zone-regles';
+        rendreRegles(regles);
+        // Lot B (25 déc. 2026) : ce qui est à fermer, juste sous les règles qui le décident.
+        const fermeture = poser(conteneur, 'section', 'rl-zone-fermeture');
+        fermeture.id = 'rl-zone-fermeture';
+        rendreFermeture(fermeture);
         const saisie = poser(conteneur, 'section', 'rl-zone-saisie');
         saisie.id = 'rl-zone-saisie';
         rendreSaisie(saisie);
@@ -983,11 +1505,15 @@
     }
 
     /** Après un geste qui change le registre : la saisie (son sélecteur d'élèves) et la liste, sans toucher à la recherche en cours. */
-    function rafraichirSaisieEtInscrits(refus) {
+    function rafraichirSaisieEtInscrits(refus, refusRegle) {
+        const regles = document.getElementById('rl-zone-regles');
+        if (regles) rendreRegles(regles, refusRegle);
+        const fermeture = document.getElementById('rl-zone-fermeture');
+        if (fermeture) rendreFermeture(fermeture);
         const saisie = document.getElementById('rl-zone-saisie');
         if (saisie) rendreSaisie(saisie, refus);
         const inscrits = document.getElementById('rl-zone-inscrits');
-        if (inscrits) rendreInscrits(inscrits);
+        if (inscrits) rendreInscrits(inscrits, refusRegle);
     }
 
     /** Hook d'affichage du sous-onglet (navigation.js). Lit, rend, n'écrit rien. */
@@ -1043,6 +1569,25 @@
         return issue;
     }
 
+    /** « Enregistrer » d'un formulaire de règle : celle d'un cours d'origine (`data-cours`) ou celle d'un·e élève (`data-da`). */
+    async function enregistrerRegleLongitudinal(el) {
+        const formulaire = el && el.closest ? el.closest('form') : null;
+        if (!formulaire) return;
+        const saisie = { coursVises: formulaire.elements.coursVises.value, trimestresDAttente: formulaire.elements.trimestresDAttente.value };
+        const da = formulaire.dataset.da || '';
+        const cours = formulaire.dataset.cours || '';
+        const issue = da ? await fixerRegleEleve(da, saisie) : await fixerRegle(cours, saisie);
+        rafraichirSaisieEtInscrits('', issue.ok ? null : { cible: da ? 'da:' + da : 'cours:' + cours, texte: issue.refus });
+        return issue;
+    }
+
+    async function retirerRegleEleveLongitudinal(el) {
+        const da = el && el.dataset ? String(el.dataset.da || '') : '';
+        const issue = await fixerRegleEleve(da, null);
+        if (issue.ok) rafraichirSaisieEtInscrits();
+        return issue;
+    }
+
     async function retirerResultatLongitudinal(el) {
         const da = el && el.dataset ? String(el.dataset.da || '') : '';
         const issue = await retirerResultat(da, Number(el.dataset.index));
@@ -1067,6 +1612,83 @@
         return issue;
     }
 
+    /** Le mot à écrire pour confirmer : « fermer », sans égard aux majuscules. */
+    function saisieDeFermeture(valeur) {
+        return String(valeur == null ? '' : valeur).trim().toLocaleLowerCase('fr') === 'fermer';
+    }
+
+    /** Le fichier anonymisé des suivis : pseudonyme, relecture, sceau, téléchargement. Rend true, ou false si la personne arrête. */
+    async function enregistrerFichierDesSuivis(liste) {
+        const { entree, autresEleves } = entreeDuFichierDesSuivis(liste);
+        const doc = await window.DossierAnonyme.faire((pseudonyme) => window.CodexDataAnonyme.construireSuivis(entree, {
+            pseudonyme, autresEleves,
+            profilEnseignant: db.getSync('profilEnseignant', null), enseignants: db.getSync('enseignants', null)
+        }));
+        if (!doc) return false;
+        const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
+        window.FichierSortant.telecharger(blob, MOTS.nomFichierSuivis(doc.metadata.date_extraction));
+        return true;
+    }
+
+    function direRefusDeFermeture(texte) {
+        const zone = document.getElementById('rl-zone-fermeture');
+        if (zone) rendreFermeture(zone, texte);
+    }
+
+    /** L'offre du fichier anonymisé. Rend 'fichier' (enregistré), 'sans' (refus exprès), null (on arrête), ou `{ refus }` (le fichier n'a pas pu être fait). */
+    async function offrirLeFichierDesSuivis(D, liste) {
+        const choix = await D.demanderChoix({
+            titre: MOTS.offreTitre, message: MOTS.offreQuestion, texteConfirmer: MOTS.continuer,
+            choix: [{ valeur: 'fichier', libelle: MOTS.offreFichier }, { valeur: 'sans', libelle: MOTS.offreSans }]
+        });
+        if (choix === 'sans') return 'sans';
+        if (choix !== 'fichier') return null;
+        try {
+            return (await enregistrerFichierDesSuivis(liste)) ? 'fichier' : null;
+        } catch (e) {
+            console.error('[suivis anonymisés]', e && e.code ? e.code : e);
+            return { refus: (e && e.code === 'fuite') ? MOTS.fermetureFuite : MOTS.fermetureEchec };
+        }
+    }
+
+    /** La confirmation forte : les suivis nommés, ce qui part, et le mot « fermer » à écrire. Rend true si confirmé. */
+    async function confirmerLaFermeture(D, liste) {
+        const pseudos = pseudonymes();
+        const forme = liste.length === 1 ? 0 : 1;
+        const noms = liste.map((s) => nomAffiche(s.eleve, pseudos)).join(' ; ');
+        const saisie = await D.demanderSaisie({
+            titre: MOTS.confirmerTitre(accorder(liste.length, MOTS.suivis)),
+            message: [MOTS.confirmerQui[forme] + ' ' + noms + '.', MOTS.confirmerCompte[forme], MOTS.confirmerVieuxCodex[forme], MOTS.confirmerSaisie].join('\n\n'),
+            preformate: true, variante: 'danger', texteConfirmer: forme === 0 ? MOTS.fermerUn : MOTS.fermerPlusieurs,
+            valider: (v) => (saisieDeFermeture(v) ? '' : MOTS.confirmerRefus)
+        });
+        return saisie !== null && saisie !== undefined;
+    }
+
+    /**
+     * « Fermer ces suivis » (lot B, 25 déc. 2026) : l'offre du fichier anonymisé, la confirmation forte, puis la fermeture.
+     * SANS RETOUR. Aucun codex « à part » n'est proposé avant (comme à « Clore définitivement ») : il garderait les noms.
+     */
+    async function fermerSuivisLongitudinal() {
+        const D = window.uiDialogues;
+        const liste = suivisAFermer();
+        if (!liste.length || !D) return { ok: false, refus: '' };
+        // Sans le moteur, aucun fichier ne peut être offert : le geste s'arrête là plutôt que de détruire sans l'offre.
+        if (!window.CodexDataAnonyme || !window.DossierAnonyme || !window.FichierSortant) {
+            direRefusDeFermeture(MOTS.fermetureEchec);
+            return { ok: false, refus: MOTS.fermetureEchec };
+        }
+        const offre = await offrirLeFichierDesSuivis(D, liste);
+        if (offre === null) return { ok: false, refus: '' };
+        if (typeof offre === 'object') { direRefusDeFermeture(offre.refus); return { ok: false, refus: offre.refus }; }
+        if (!(await confirmerLaFermeture(D, liste))) return { ok: false, refus: '' };
+        const issue = await fermerSuivis(liste.map((s) => String(s.eleve.da)), offre === 'fichier');
+        if (dernierResume && liste.some((s) => String(s.eleve.da) === dernierResume.da)) dernierResume = null;
+        rendreChoix();
+        rafraichirSaisieEtInscrits();
+        return issue;
+    }
+
     window.MOTS_REGISTRE_LONGITUDINAL = MOTS;
     window.initialiserRegistreLongitudinal = initialiserRegistreLongitudinal;
     window.afficherRegistreLongitudinal = afficherRegistreLongitudinal;
@@ -1077,12 +1699,19 @@
     window.ajouterResultatLongitudinal = ajouterResultatLongitudinal;
     window.retirerResultatLongitudinal = retirerResultatLongitudinal;
     window.retirerEleveLongitudinal = retirerEleveLongitudinal;
+    window.enregistrerRegleLongitudinal = enregistrerRegleLongitudinal;
+    window.retirerRegleEleveLongitudinal = retirerRegleEleveLongitudinal;
+    window.fermerSuivisLongitudinal = fermerSuivisLongitudinal;
     // Pour les bancs : tout sans passer par le DOM. (L'export de recherche, lui, lit la CLÉ — trimestres.js.)
     window.registreLongitudinal = {
         NOM_CLE, FORMAT, VERSION,
         lire: lireRegistre, inscrits: elevesInscrits,
         trimestres: trimestresRepertories, eleves: elevesDeTousLesTrimestres, rechercher: rechercherEleves,
         capturerDossier, inscrire, mesurerPoidsTrimestre,
-        lignesIndices, libelleNiveau, resultatsDe, pseudonymes, nomAffiche, stock913, enAttenteDuCadre, ajouterResultat, retirerResultat, retirerDuRegistre, lireNote, accorder
+        lignesIndices, libelleNiveau, resultatsDe, pseudonymes, nomAffiche, stock913, enAttenteDuCadre, ajouterResultat, retirerResultat, retirerDuRegistre, lireNote, accorder,
+        coursDOrigine, lireRegle, fixerRegle, fixerRegleEleve, etatDuSuivi, echeanceDe,
+        suivisAFermer, entreeDuFichierDesSuivis, fermerSuivis, suivisFermes,
+        genererRappel,   // lot C : le rappel de l'accueil
+        fusionner   // lot C : la réunion de deux codex (fonction pure, appelée par codex.js)
     };
 })();

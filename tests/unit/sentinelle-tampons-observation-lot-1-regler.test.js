@@ -239,7 +239,10 @@ describe('F · les registres, un seul écrivain, aucune lecture sans appelant', 
     });
     it('aucun autre écran ne lit ces réglages dans ce lot', () => {
         const lecteurs = fichiersJs.filter((f) => /critereDuTampon|declarerCritereTampon|obtenirCategoriesObservation/.test(lire(f))).sort();
-        expect(lecteurs).toEqual(['js/tampons-bibliotheque.js', 'js/travaux-outils.js']);
+        // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : le portrait du groupe LIT le critère qu'un tampon déclare
+        // (`travauxOutils.critereDuTampon`, le lecteur unique), pour écrire une rétroaction à côté de son critère. Il n'écrit rien.
+        expect(lecteurs).toEqual(['js/portrait-trimestre.js', 'js/tampons-bibliotheque.js', 'js/travaux-outils.js']);
+        expect(lire('js/portrait-trimestre.js')).not.toMatch(/declarerCritereTampon|personnalisationObservations/);
     });
     it('rien en dur : le code neuf ne nomme aucune catégorie fournie ni aucun tampon', () => {
         const outils = lire('js/travaux-outils.js');

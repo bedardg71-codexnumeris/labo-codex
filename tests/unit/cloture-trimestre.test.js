@@ -493,3 +493,90 @@ describe('1.293 lot D — contre-épreuves (chaque garde peut rougir)', () => {
         expect(Object.keys(session.document.groupes).every((d) => d.indexOf(ACTIF + '-') === 0)).toBe(true);
     });
 });
+
+// 24 déc. 2026 — « Clore définitivement » d'un trimestre clos AVANT que « Clore » inscrive les notes : la liste se fait là.
+describe('Clore définitivement — la liste des notes d\'un trimestre déjà clos', () => {
+    const dejaClos = () => {
+        const store = baseDeDeuxTrimestres();
+        store.trimestres[0].archive = true;
+        store[CLOS + '_notesRetenues'] = { '2031003': { note: 90, calculeeAuMoment: 88, date: '2031-12-18T10:00:00.000Z' } };
+        return store;
+    };
+
+    it('⭐ la liste est rangée tout de suite, et la note retenue du trimestre clos n\'est PAS écrite', async () => {
+        const { C, win, db, store } = monter({ store: dejaClos() });
+        win.NoteRetenue = { fixerPlusieurs: () => { throw new Error('un trimestre clos ne s\'écrit pas'); } };
+        expect(C.notesInscrites(CLOS)).toBe(false);
+        const liste = await C.listeDesNotes(CLOS);
+        db.ecritures.length = 0;
+        const r = await C.confirmerNotes(CLOS, liste, { '2031001': 73, '2031002': null, '2031003': 90 }, { clos: true });
+        expect(db.ecritures).toEqual([CLOS + '_notesLivrees']);
+        expect(store[CLOS + '_notesLivrees']).toEqual({
+            '2031001': { note: 73, retenue: true }, '2031002': { note: null, retenue: false }, '2031003': { note: 90, retenue: true }
+        });
+        expect(store[CLOS + '_notesRetenues']).toEqual(dejaClos()[CLOS + '_notesRetenues']);
+        expect(r.compte).toEqual({ eleves: 3, fixees: 2, vides: 1 });
+        expect(C.notesInscrites(CLOS)).toBe(true);
+        // Relue, la liste dit ce qui a été inscrit.
+        const relue = await C.listeDesNotes(CLOS);
+        expect(relue.flatMap((g) => g.eleves).map((e) => e.livree)).toEqual([73, null, 90]);
+    });
+
+    it('TÉMOIN — sans la voie du trimestre clos, la confirmation passerait par la note retenue et serait refusée', async () => {
+        const source = muter('if (options && options.clos) {', 'if (false) {');
+        const { C, win } = monter({ store: dejaClos(), source });
+        win.NoteRetenue = { fixerPlusieurs: async () => false };
+        const liste = await C.listeDesNotes(CLOS);
+        await expect(C.confirmerNotes(CLOS, liste, { '2031001': 73 }, { clos: true })).rejects.toMatchObject({ code: 'notes-refusees' });
+    });
+});
+
+// =====================================================================
+// 1.303 (25 déc. 2026) — L'AIDE DIT LA CLÔTURE TELLE QU'ELLE EST
+// =====================================================================
+describe('1.303 : l\'Aide décrit « Clore », « Clore définitivement » et ce que Luciole fait des noms', () => {
+    const fs = require('node:fs');
+    const chemin = require('node:path');
+    const racine = chemin.resolve(__dirname, '..', '..');
+    const index = fs.readFileSync(chemin.join(racine, 'index.html'), 'utf8');
+    const texteDe = (id) => {
+        const i = index.indexOf('id="accordeon-aide-' + id + '"');
+        const j = index.indexOf('<!-- Carte', i);
+        const fin = index.indexOf('SOUS-SECTION', i);
+        return index.substring(i, j === -1 || (fin !== -1 && fin < j) ? fin : j)
+            .replace(/<!--[\s\S]*?-->/g, ' ').replace(/<\/?(?:strong|em)>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+    };
+
+    it('« Qu\'est-ce que clore un trimestre ? » ne parle plus d\'une case à décocher, et nomme « Clore définitivement »', () => {
+        const t = texteDe('archivage');
+        expect(t).not.toContain('tu peux la décocher');
+        expect(t).not.toContain('trois étapes');
+        expect(t).toContain('Les notes finales.');
+        expect(t).toContain('Les services adaptés et la mesure d\'aide sont effacés des fiches des élèves de ce trimestre.');
+        expect(t).toContain('⋮ › « Clore définitivement… »');
+    });
+
+    // Le texte validé est figé dans tests/fixtures/aide/ (copie de `plans de travail/TEXTE-2026-12-24-…`, que la CI ignore).
+    it('la carte des noms porte le texte validé, mot pour mot, lu dans le fichier TEXTE', () => {
+        const t = texteDe('noms-des-eleves');
+        const md = fs.readFileSync(chemin.join(racine, 'tests', 'fixtures', 'aide', 'TEXTE-ce-que-luciole-fait-des-noms.md'), 'utf8');
+        const corps = md.split('\n---\n')[1];
+        const phrases = corps.split('\n')
+            .filter((l) => l.trim() !== '' && !l.startsWith('|') && !l.startsWith('#'))
+            .map((l) => l.replace(/^- /, '').replace(/\*/g, '').replace(/\s+/g, ' ').trim());
+        expect(phrases.length).toBeGreaterThan(15);
+        phrases.forEach((p) => expect(t).toContain(p));
+        // Les cases des tableaux, elles aussi.
+        const cases = corps.split('\n').filter((l) => l.startsWith('|') && !/^\|[-| ]+\|$/.test(l))
+            .flatMap((l) => l.replace(/^\||\|$/g, '').split('|'))
+            .map((c) => c.replace(/\*/g, '').replace(' (1.303)', '').replace(/\s+/g, ' ').trim()).filter((c) => c !== '');
+        expect(cases.length).toBeGreaterThan(40);
+        cases.forEach((c) => expect(t).toContain(c));
+        expect(t).not.toContain('(1.303)');
+    });
+
+    it('« Avant une suppression » dit qu\'un trimestre clos se clôt définitivement, sans codex à part', () => {
+        const i = index.indexOf('<strong>Un trimestre clos ne se supprime pas ainsi.</strong>');
+        expect(i).toBeGreaterThan(index.indexOf('<strong>Avant une suppression.</strong>'));
+    });
+});

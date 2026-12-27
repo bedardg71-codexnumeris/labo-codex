@@ -1251,6 +1251,27 @@ const RAISONS_NON_ENREGISTRE = {
  * @param {string} cleEffective - la clé namespacée qui serait écrite
  * @returns {boolean} true si l'écriture doit être refusée
  */
+/**
+ * Portrait de fin de trimestre, lot 3 (24 déc. 2026, décision 5 du cadrage) — CE QU'UN TRIMESTRE CLOS LAISSE ENCORE
+ * ÉCRIRE, sans « Permission d'écriture » : l'appréciation des élèves (elle arrive souvent après la clôture), l'auto-
+ * réflexion et « Ce que je retiens de ce groupe ». LA LISTE EST FERMÉE ET VIT ICI, NULLE PART AILLEURS : trois noms,
+ * par leur nom court (sans le préfixe du trimestre). `parGroupeCours` : une famille `<nom><groupe-cours>` ; le nom seul,
+ * sans groupe-cours, n'ouvre rien. Tout le reste d'un trimestre clos reste refusé. La classe CSS qui dégèle les champs
+ * correspondants est `.ouvert-au-trimestre-clos` (index.html). Banc : tests/unit/portrait-trimestres-clos.test.js.
+ */
+const CLES_OUVERTES_AU_TRIMESTRE_CLOS = Object.freeze([
+    Object.freeze({ nom: 'appreciationEnseignement_gc_', parGroupeCours: true }),
+    Object.freeze({ nom: 'autoreflexionBilan', parGroupeCours: false }),
+    Object.freeze({ nom: 'portraitGroupe_gc_', parGroupeCours: true })
+]);
+
+/** Le nom court d'une clé du trimestre est-il de la liste fermée ? */
+function _ouverteAuTrimestreClos(nomCourt) {
+    return CLES_OUVERTES_AU_TRIMESTRE_CLOS.some(function(e) {
+        return e.parGroupeCours ? (nomCourt.indexOf(e.nom) === 0 && nomCourt.length > e.nom.length) : nomCourt === e.nom;
+    });
+}
+
 function _trimestreClosRefuse(cleEffective) {
     if (typeof window.estTrimestreArchive !== 'function' || !window.estTrimestreArchive()) return false;
     // #1140 (14 déc. 2026) — LE PRÉFIXE VIENT DE L'ID DU TRIMESTRE, PLUS D'UNE SONDE. L'ancienne sonde `cle('§')`
@@ -1258,6 +1279,7 @@ function _trimestreClosRefuse(cleEffective) {
     // ne se déclenchait JAMAIS hors des bancs, dont le faux `cle` namespace tout. Mesuré en Chromium le 14 déc.
     const trimestreId = typeof window.obtenirTrimestreId === 'function' ? window.obtenirTrimestreId() : null;
     if (!trimestreId || String(cleEffective).indexOf(trimestreId + '_') !== 0) return false;
+    if (_ouverteAuTrimestreClos(String(cleEffective).slice(trimestreId.length + 1))) return false;
     const corps = typeof document !== 'undefined' ? document.body : null;
     return !(corps && corps.classList && corps.classList.contains('mode-ecriture-temp'));
 }
@@ -1967,6 +1989,7 @@ window.definirOptionAffichageDA = definirOptionAffichageDA;
 window.definirOptionAffichageDADepuisCheckbox = function(el) { definirOptionAffichageDA(el.checked); };
 window.reinitialiserMappingAnonyme = reinitialiserMappingAnonyme;
 window.obtenirDAAffichage = obtenirDAAffichage;
+window.CLES_OUVERTES_AU_TRIMESTRE_CLOS = CLES_OUVERTES_AU_TRIMESTRE_CLOS;   // lot 3 du portrait : lue par les bancs, jamais recopiée
 window.refuserSiTrimestreClos = _refuserSiTrimestreClos;   // #1075, point 2 : l'annotation écrit hors des deux fonctions
 window.estModeClair = estModeClair;
 window.definirTheme = definirTheme;

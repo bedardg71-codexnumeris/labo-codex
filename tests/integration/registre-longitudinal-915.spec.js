@@ -492,3 +492,150 @@ test.describe('#915 lot 2 — Suivi longitudinal, 768 px, trimestre actif archiv
         expect(erreurs).toEqual([]);
     });
 });
+
+// LOT A DE LA BORNE (25 déc. 2026) — la règle d'un cours d'origine, sur le vrai écran, trimestre actif clos.
+// Décisions de Grégoire (24 et 25 déc.) : cours visés et durée d'attente dits une fois par cours d'origine ; un suivi
+// devient « à fermer » quand toutes les notes sont là ou que le délai est passé ; ce lot ne ferme ni ne détruit rien.
+test.describe('Suivi longitudinal borné, lot A — 768 px, trimestre actif clos', () => {
+    test('R6 · la règle se saisit sous la garde du mode archive, l\'état de l\'élève suit, les trimestres ne bougent pas', async ({ page }) => {
+        const erreurs = await monter(page);
+        await ouvrirLeSousOnglet(page);
+        await chercher(page, 'gag');
+        await page.waitForFunction(() => !!document.querySelector('.rl-resultat-bouton'));
+        await cliquer(page, '.rl-resultat-bouton');
+        await cliquer(page, '#rl-inscrire');
+        await page.waitForFunction(() => !!document.querySelector('.rl-zone-regles .rl-regle'));
+        const avant = await stockDesTrimestres(page);
+
+        // Le stock : aucune règle, l'écran le dit et ne ferme rien.
+        expect(await page.evaluate(() => document.querySelector('.rl-eleve .rl-etat').textContent)).toBe(await page.evaluate(() => window.MOTS_REGISTRE_LONGITUDINAL.etatSansRegle));
+        expect(await page.evaluate(() => document.querySelector('.rl-zone-regles').textContent)).toContain('601-101-MQ');
+
+        // Les champs de la règle restent ouverts sous la garde CSS, et les cibles font 44 px.
+        const mesures = await page.evaluate(() => Array.from(document.querySelectorAll('.rl-zone-regles .rl-regle .rl-champ, .rl-zone-regles .rl-regle .rl-cible')).map((el) => {
+            const cs = getComputedStyle(el);
+            return { pointer: cs.pointerEvents, disabled: !!el.disabled, hauteur: Math.round(el.getBoundingClientRect().height) };
+        }));
+        expect(mesures).toHaveLength(3);
+        mesures.forEach((m) => { expect(m.pointer).not.toBe('none'); expect(m.disabled).toBe(false); expect(m.hauteur).toBeGreaterThanOrEqual(44); });
+
+        // Un refus d'abord (aucun cours), puis la règle.
+        await page.evaluate(() => { const f = document.querySelector('.rl-zone-regles .rl-regle'); f.elements.trimestresDAttente.value = '4'; f.querySelector('button').click(); });
+        await page.waitForFunction(() => (document.querySelector('.rl-zone-regles .rl-refus') || {}).textContent === window.MOTS_REGISTRE_LONGITUDINAL.refusCoursVises);
+        expect(await page.evaluate(() => (window.db.getSync('registreLongitudinal', {}).regles || {})['601-101-MQ'])).toBeUndefined();
+        await page.evaluate(() => { const f = document.querySelector('.rl-zone-regles .rl-regle'); f.elements.coursVises.value = '601-102-MQ, 601-103-MQ'; f.elements.trimestresDAttente.value = '4'; f.querySelector('button').click(); });
+        await page.waitForFunction(() => /^En attente de 601-102-MQ, 601-103-MQ, jusqu'au \d{4}-\d{2}-\d{2}\.$/.test((document.querySelector('.rl-eleve .rl-etat') || {}).textContent || ''));
+        expect(await page.evaluate(() => window.db.getSync('registreLongitudinal', {}).regles)).toEqual({ '601-101-MQ': { coursVises: ['601-102-MQ', '601-103-MQ'], trimestresDAttente: 4 } });
+
+        // Les deux notes saisies : le suivi est dit complet, et l'élève est toujours au registre.
+        for (const [cours, note] of [['601-102-MQ', '70'], ['601-103-MQ', '66']]) {
+            await page.evaluate(({ cours, note }) => { const f = document.querySelector('#rl-zone-saisie form'); f.elements.cours.value = cours; f.elements.trimestre.value = 'H2027'; f.elements.note.value = note; f.querySelector('button').click(); }, { cours, note });
+            await page.waitForFunction((cours) => (document.querySelector('.rl-resultats-ulterieurs') || { textContent: '' }).textContent.includes(cours), cours);
+        }
+        const mots = await page.evaluate(() => ({ complet: window.MOTS_REGISTRE_LONGITUDINAL.etatComplet, aFermer: window.MOTS_REGISTRE_LONGITUDINAL.etatAFermer }));
+        expect(await page.evaluate(() => document.querySelector('.rl-eleve .rl-etat').textContent)).toBe(mots.complet + ' ' + mots.aFermer);
+        expect(await page.evaluate((da) => !!window.db.getSync('registreLongitudinal', {}).eleves[da], DA1)).toBe(true);
+
+        // Rien ne déborde à 768 px, et les trimestres sont identiques octet pour octet.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        expect(await stockDesTrimestres(page)).toEqual(avant);
+        expect(erreurs).toEqual([]);
+        await page.locator('#registre-longitudinal-conteneur').screenshot({ path: path.join(racineProjet, 'tests', 'test-results', 'suivi-borne-lot-a.png') });
+    });
+});
+
+// LOT B DE LA BORNE (25 déc. 2026) — « Fermer ces suivis », sur le vrai écran et dans les vraies fenêtres.
+// Décisions de Grégoire (24 et 25 déc.) : Luciole propose, l'enseignant·e confirme ; un fichier anonymisé par geste, offert
+// AVANT ; puis le dossier gardé sous un nom est effacé du registre, et il reste une trace sans nom.
+test.describe('Suivi longitudinal borné, lot B — 768 px, trimestre actif clos', () => {
+    const titre = (page) => page.evaluate(() => { const t = document.querySelector('#overlay-ui-dialogue #ui-dialogue-titre'); return t ? t.textContent : null; });
+    const attendreFenetre = (page, debut) => page.waitForFunction((debut) => { const t = document.querySelector('#overlay-ui-dialogue #ui-dialogue-titre'); return !!t && t.textContent.startsWith(debut); }, debut, { timeout: 10000 });
+    const valider = (page) => page.evaluate(() => { const b = document.querySelectorAll('#overlay-ui-dialogue .modal-actions button'); b[b.length - 1].click(); });
+    // Sous la garde du mode archive (trimestre actif clos) : le champ, les choix et les boutons de la fenêtre reçoivent le toucher.
+    const touchables = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#overlay-ui-dialogue input, #overlay-ui-dialogue .modal-actions button')).map((el) => getComputedStyle(el).pointerEvents));
+
+    test('R7 · le fichier anonymisé d\'abord, « fermer » ensuite : le suivi quitte le registre, la trace reste, les trimestres ne bougent pas', async ({ page }) => {
+        const erreurs = await monter(page);
+        await ouvrirLeSousOnglet(page);
+        await chercher(page, 'gag');
+        await page.waitForFunction(() => !!document.querySelector('.rl-resultat-bouton'));
+        await cliquer(page, '.rl-resultat-bouton');
+        await cliquer(page, '#rl-inscrire');
+        await page.waitForFunction(() => !!document.querySelector('.rl-zone-regles .rl-regle'));
+        const avant = await stockDesTrimestres(page);
+
+        // Rien à fermer : la zone est vide et ne prend aucune place.
+        expect(await page.evaluate(() => { const z = document.getElementById('rl-zone-fermeture'); return [z.textContent, Math.round(z.getBoundingClientRect().height)]; })).toEqual(['', 0]);
+
+        // La règle et la note attendue : le suivi est complet, Luciole propose de le fermer.
+        await page.evaluate(() => { const f = document.querySelector('.rl-zone-regles .rl-regle'); f.elements.coursVises.value = '601-102-MQ'; f.elements.trimestresDAttente.value = '2'; f.querySelector('button').click(); });
+        await page.waitForFunction(() => /^En attente de 601-102-MQ/.test((document.querySelector('.rl-eleve .rl-etat') || {}).textContent || ''));
+        await page.evaluate(() => { const f = document.querySelector('#rl-zone-saisie form'); f.elements.cours.value = '601-102-MQ'; f.elements.trimestre.value = 'H2027'; f.elements.note.value = '70'; f.querySelector('button').click(); });
+        await page.waitForFunction(() => !!document.getElementById('rl-btn-fermer-suivis'), null, { timeout: 10000 });
+        const bouton = await page.evaluate(() => { const b = document.getElementById('rl-btn-fermer-suivis'); const cs = getComputedStyle(b); return { texte: b.textContent, pointer: cs.pointerEvents, disabled: b.disabled, hauteur: Math.round(b.getBoundingClientRect().height) }; });
+        expect(bouton.texte).toBe('Fermer ce suivi');
+        expect(bouton.pointer).not.toBe('none');
+        expect(bouton.disabled).toBe(false);
+        expect(bouton.hauteur).toBeGreaterThanOrEqual(44);
+        expect(await page.evaluate(() => document.getElementById('rl-zone-fermeture').textContent)).toContain('1 suivi est à fermer.');
+        await page.locator('#rl-zone-fermeture').screenshot({ path: path.join(racineProjet, 'tests', 'test-results', 'suivi-borne-lot-b-a-fermer.png') });
+
+        // L'offre : le fichier anonymisé.
+        await cliquer(page, '#rl-btn-fermer-suivis');
+        await attendreFenetre(page, 'Garder un fichier anonymisé');
+        expect(await page.evaluate(() => document.body.classList.contains('mode-archive'))).toBe(true);
+        expect(await touchables(page)).toEqual(['auto', 'auto', 'auto', 'auto']);
+        await page.evaluate(() => { document.getElementById('ui-dialogue-choix-0').click(); });
+        const telechargement = page.waitForEvent('download', { timeout: 20000 });
+        await valider(page);
+        // Le pseudonyme, puis les passages à relire s'il y en a (tous retirés).
+        await attendreFenetre(page, 'Ton pseudonyme');
+        expect(await touchables(page)).toEqual(['auto', 'auto', 'auto']);
+        await page.evaluate(() => { document.getElementById('ui-dialogue-saisie').value = 'Harfang du Nord'; });
+        await valider(page);
+        await page.waitForFunction(() => { const t = document.querySelector('#overlay-ui-dialogue #ui-dialogue-titre'); return !!t && !t.textContent.startsWith('Ton pseudonyme'); }, null, { timeout: 10000 });
+        while (String(await titre(page)).startsWith('Passage à relire')) {
+            const actuel = await titre(page);
+            await page.evaluate(() => { const r = document.querySelectorAll('#overlay-ui-dialogue input[type=radio]'); r[r.length - 1].click(); });
+            await valider(page);
+            await page.waitForFunction((actuel) => { const t = document.querySelector('#overlay-ui-dialogue #ui-dialogue-titre'); return !!t && t.textContent !== actuel; }, actuel, { timeout: 10000 });
+        }
+        const fichier = await telechargement;
+        expect(fichier.suggestedFilename()).toMatch(/^suivis-anonymes-\d{4}-\d{2}-\d{2}\.json$/);
+        const flux = await fichier.createReadStream();
+        const morceaux = [];
+        for await (const m of flux) morceaux.push(m);
+        const texte = Buffer.concat(morceaux).toString('utf8');
+        const doc = JSON.parse(texte);
+        expect(doc.format).toBe('suivis-longitudinaux-anonymes');
+        expect(doc.suivis).toHaveLength(1);
+        expect(doc.suivis[0].cours_vises).toEqual([{ resultats: [{ note: 70, trimestre: 'H2027' }], cours: '601-102-MQ' }]);
+        for (const interdit of [DA1, DA2, 'Gagnon', 'Léa', 'Roy']) expect(texte, interdit).not.toContain(interdit);
+
+        // La confirmation forte : le fichier est fait, RIEN n'est encore fermé ; un autre mot est refusé.
+        await attendreFenetre(page, 'Fermer 1 suivi');
+        expect(await touchables(page)).toEqual(['auto', 'auto', 'auto']);   // dont le bouton rouge
+        expect(await page.evaluate((da) => !!window.db.getSync('registreLongitudinal', {}).eleves[da], DA1)).toBe(true);
+        expect(await page.evaluate(() => document.querySelector('#overlay-ui-dialogue label').textContent)).toContain('Gagnon, Léa');
+        await page.evaluate(() => { document.getElementById('ui-dialogue-saisie').value = 'oui'; });
+        await valider(page);
+        expect(await page.evaluate((da) => !!window.db.getSync('registreLongitudinal', {}).eleves[da], DA1)).toBe(true);
+        await page.locator('#overlay-ui-dialogue .modal-contenu').screenshot({ path: path.join(racineProjet, 'tests', 'test-results', 'suivi-borne-lot-b-confirmation.png') });
+        await page.evaluate(() => { document.getElementById('ui-dialogue-saisie').value = 'fermer'; });
+        await valider(page);
+
+        // Fermé : plus de fiche, une trace sans nom, l'écran le dit, les trimestres sont identiques octet pour octet.
+        await page.waitForFunction((da) => !window.db.getSync('registreLongitudinal', { eleves: {} }).eleves[da], DA1, { timeout: 10000 });
+        const registre = await page.evaluate(() => window.db.getSync('registreLongitudinal', {}));
+        expect(Object.keys(registre.eleves)).toEqual([]);
+        expect(registre.suivisFermes).toHaveLength(1);
+        expect(registre.suivisFermes[0]).toMatchObject({ nombre: 1, fichier: true });
+        expect(JSON.stringify(registre)).not.toContain('Gagnon');
+        await page.waitForFunction(() => document.getElementById('rl-zone-fermeture').textContent.includes('1 suivi fermé, avec un fichier anonymisé.'));
+        expect(await page.evaluate(() => !!document.getElementById('rl-btn-fermer-suivis'))).toBe(false);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        expect(await stockDesTrimestres(page)).toEqual(avant);
+        expect(erreurs).toEqual([]);
+        await page.locator('#rl-zone-fermeture').screenshot({ path: path.join(racineProjet, 'tests', 'test-results', 'suivi-borne-lot-b-trace.png') });
+    });
+});
