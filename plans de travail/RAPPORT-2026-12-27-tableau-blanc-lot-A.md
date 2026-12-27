@@ -95,3 +95,31 @@ Les bancs #1140 et #1021 n'ont rien demandé : la règle de l'archive d'un group
 - `Supprimer` un document ne retirait pas sa vignette : **corrigé** (la fonction est retouchée, S6).
 - Ouvrir un document pose aussitôt une fiche d'annotation vide dans le trimestre : **commenté** dans le banc, sans conséquence (la règle « annotation réelle » l'ignore).
 - L'outil garde trois `alert`/`confirm` du navigateur (#678) : **hors du lot**, déjà suivi par #678.
+
+## Ajout du 27 déc., 18 h 50 : le codex d'avant ouvert PAR L'ÉCRAN perdait ses documents (corrigé)
+
+**Trouvé en préparant l'essai de Grégoire** (un petit codex fictif écrit par la 1.304.0, trois documents dont deux
+annotés à l'automne, ouvert par Réglages › Données dans la version du lot, sous Chromium).
+
+- **Le défaut.** `chargerCodex` synchronise le cache à son étape 3, ce qui rejoue le gestionnaire du démarrage
+  (`auDbReady`), donc la reprise. Elle rangeait la liste dans `a2026_fichiersModelisation` et retirait l'ancienne clé ;
+  la purge de l'espace précédent (5 ter) retirait ensuite cette liste rangée, que le fichier ne porte pas. Résultat
+  mesuré : plus aucune liste, trois documents invisibles (les fichiers et les annotations restaient).
+- **Pourquoi le banc ne le voyait pas.** L'essai « un codex d'avant, ouvert » écrivait son codex sans les fichiers au
+  magasin : codex incomplet, donc pas de purge à l'ouverture. Le rapport disait vrai en notant « réunion et ouverture
+  par l'écran non jouées » ; l'ouverture complète ne l'était pas non plus.
+- **Le correctif.** `TableauBlancRangement.suspendre(true|false)` : l'ouverture d'un codex suspend la reprise avant sa
+  première écriture, la rend juste avant l'étape 5 quater (après la purge), et la rend aussi si elle échoue. Suspendue,
+  la reprise ne lit ni n'écrit rien.
+- **Preuves.** Le banc Chromium, corrigé pour porter ses fichiers : rouge sans le correctif (`a2026: null`), vert avec.
+  Deux essais Vitest de plus (la suspension ; la place des trois appels dans `chargerCodex`). Vitest entier : 16 734
+  verts. Rejoué par l'écran avec le codex fictif : trois documents à l'automne, liste vide à l'hiver, « Reprendre… »
+  offre les trois, la copie se pose à l'hiver, les traits de l'automne sont intacts.
+- **Source ou stock ?** Source seulement : rien de ce lot n'a été mis en ligne, aucun espace n'a pu perdre sa liste.
+- **Vu au passage, non corrigé (issue 2, inscrit ici, sans numéro au BACKLOG faute de symptôme vécu).** Changer de
+  trimestre pendant qu'un document du tableau blanc est ouvert le ferme (voulu), et la fermeture enregistre sa fiche
+  d'annotation sous la clé du trimestre d'ARRIVÉE (`desactiverAnnotation`, code d'Annoter). Mesuré : une fiche vide
+  de plus à l'automne pour un document de l'hiver, sans effet visible. Un trait posé moins d'un délai de sauvegarde
+  avant le changement irait de même au mauvais trimestre : non mesuré.
+- **Rouges Chromium qui ne sont pas du lot.** `codex-1011-ouvert-sans-espace.spec.js`, quatre essais : rouges aussi
+  sans le correctif, et rouges sur `main` (1.304.0) sous Chromium. WebKit non joué ici.

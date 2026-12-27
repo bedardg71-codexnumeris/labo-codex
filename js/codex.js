@@ -992,6 +992,11 @@ async function _rangerLesDocumentsDuTableauBlanc() {
     if (window.TableauBlancRangement) await window.TableauBlancRangement.rangerSansEchec();
 }
 
+/** Suspend ou rend la reprise des documents du tableau blanc, le temps d'une ouverture de codex. */
+function _suspendreLeRangementDuTableauBlanc(oui) {
+    if (window.TableauBlancRangement) window.TableauBlancRangement.suspendre(oui);
+}
+
 /** Deux listes dont chaque élément porte un `id` : ceux de `nue` absents de `cible` y sont ajoutés (la cible gagne). */
 function _unirParId(cible, nue) {
     var dejaLa = {};
@@ -1168,6 +1173,11 @@ async function chargerCodex(fichierZip) {
     await _yield(); // laisser le navigateur peindre l'overlay
 
     try {
+
+    // Tableau blanc, lot A : la reprise attend la fin de l'ouverture. La synchronisation du cache (étape 3) rejoue le
+    // démarrage, qui rangeait l'ancienne liste AVANT la purge (5 ter) : la purge retirait alors les listes rangées, que
+    // le fichier ne porte pas, et les documents étaient perdus (mesuré le 27 déc. 2026, codex d'avant ouvert par l'écran).
+    _suspendreLeRangementDuTableauBlanc(true);
 
     // 1. Valider le ZIP
     const validation = await validerCodex(fichierZip);
@@ -1496,6 +1506,7 @@ async function chargerCodex(fichierZip) {
     }
 
     // 5 quater. Tableau blanc, lot A : après la purge (elle retirerait les listes par trimestre que le fichier ne porte pas).
+    _suspendreLeRangementDuTableauBlanc(false);
     await _rangerLesDocumentsDuTableauBlanc();
 
     // 6. Mettre à jour l'état
@@ -1536,6 +1547,7 @@ async function chargerCodex(fichierZip) {
     return { manifeste, stats, nomHabituel: nomHabituel };
 
     } catch (erreur) {
+        _suspendreLeRangementDuTableauBlanc(false);
         _masquerProgression();
         throw erreur;
     }

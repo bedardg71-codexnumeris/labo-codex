@@ -201,6 +201,10 @@ test.describe('tableau blanc · la reprise de l\'ancienne liste commune, au dém
 
     test('un codex d\'avant, ouvert : ses documents sont répartis dès l\'ouverture', async ({ page, browser }) => {
         // L'espace d'avant ce lot, écrit par le vrai `Codex.generer` : la liste est sous l'ancienne clé.
+        // ⚠ Les fichiers DOIVENT être au magasin : sans eux le codex est incomplet, son ouverture ne purge pas, et le
+        // banc ne voyait pas le défaut du 27 déc. 2026 (l'ouverture rejoue le démarrage, qui rangeait la liste avant la
+        // purge ; la purge retirait la liste rangée, que le fichier ne porte pas : documents perdus).
+        await poserLeMagasin(page, ['FM_AUT', 'FM_NU']);
         const b64 = await page.evaluate(async ({ donnees }) => {
             Object.keys(donnees).forEach((k) => db.setSync(k, donnees[k]));
             await db.flush();
@@ -209,6 +213,8 @@ test.describe('tableau blanc · la reprise de l\'ancienne liste commune, au dém
             const zip = await JSZip.loadAsync(await codex.blob.arrayBuffer());
             const cles = Object.keys(JSON.parse(await zip.file('donnees.json').async('string')));
             if (cles.indexOf('fichiersModelisation') === -1) throw new Error('le codex du banc ne porte pas l\'ancienne clé');
+            const portes = Object.keys(zip.files).filter((n) => n.indexOf('travaux/FM_') === 0);
+            if (portes.length !== 2) throw new Error('le codex du banc ne porte pas ses deux fichiers : ' + portes.join(', '));
             const o = new Uint8Array(await codex.blob.arrayBuffer());
             let binaire = '';
             for (let i = 0; i < o.length; i += 0x8000) binaire += String.fromCharCode.apply(null, o.subarray(i, i + 0x8000));

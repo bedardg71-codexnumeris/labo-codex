@@ -246,6 +246,29 @@ describe('tableau blanc · la reprise écrite (écrire, vider la file, relire, r
         expect((await R.ranger()).raison).toBe('regle-absente');
         expect(cles.has('fichiersModelisation')).toBe(true);
     });
+
+    // 27 déc. 2026 : l'ouverture d'un codex rejoue le démarrage AVANT sa purge ; la reprise rangeait, la purge retirait
+    // les listes rangées (le fichier ne les porte pas) : documents perdus. L'ouverture suspend donc la reprise.
+    it('suspendue (ouverture d\'un codex en cours) : rien n\'est lu ni écrit ; rendue, elle range', async () => {
+        monter(DEPART);
+        const avant = JSON.stringify(Array.from(cles.entries()));
+        R.suspendre(true);
+        expect((await R.ranger()).raison).toBe('suspendue');
+        expect((await R.rangerSansEchec()).raison).toBe('suspendue');
+        expect(JSON.stringify(Array.from(cles.entries()))).toBe(avant);
+        R.suspendre(false);
+        expect(await R.ranger()).toMatchObject({ raison: null, ajoutes: 3, ancienneCleRetiree: true });
+        expect(cles.has('fichiersModelisation')).toBe(false);
+    });
+
+    it('l\'ouverture d\'un codex suspend la reprise avant sa première écriture et la rend avant de ranger, et aussi si elle échoue (source lue)', () => {
+        const corps = tranche(readFileSync(path.join(racine, 'js/codex.js'), 'utf8'), 'async function chargerCodex(fichierZip)', '\n}\n');
+        const avantLaPremiereEtape = tranche(corps, 'try {', '// 1. Valider le ZIP');
+        expect(avantLaPremiereEtape).toContain('_suspendreLeRangementDuTableauBlanc(true);');
+        const apresLaPurge = tranche(corps, 'await _executerPurgeEspace(planPurge)', '// 6. Mettre à jour l\'état');
+        expect(apresLaPurge).toContain('_suspendreLeRangementDuTableauBlanc(false);\n    await _rangerLesDocumentsDuTableauBlanc();');
+        expect(tranche(corps, '} catch (erreur) {', 'throw erreur;')).toContain('_suspendreLeRangementDuTableauBlanc(false);');
+    });
 });
 
 describe('tableau blanc · ce qu\'un groupe voit (fonction pure)', () => {

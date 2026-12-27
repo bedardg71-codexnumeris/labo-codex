@@ -143,6 +143,14 @@ function planDeReprise(donnees, options) {
 }
 
 var _enCours = null;
+var _suspendue = false;
+
+/**
+ * Suspend la reprise (`true`) ou la rend (`false`). L'ouverture d'un codex la suspend : elle rejoue le démarrage avant
+ * sa purge, qui retirerait les listes rangées que le fichier ne porte pas. Suspendue, la reprise ne lit ni n'écrit rien :
+ * l'ancienne liste reste en place, et l'appel suivant la range.
+ */
+function suspendre(oui) { _suspendue = oui === true; }
 
 /**
  * LA REPRISE : écrit le plan. Ordre strict (modèle : `migrerCartouchesVersNamespace`) : écrire, vider la file, relire
@@ -160,6 +168,7 @@ function ranger() {
 
 async function _ranger() {
     var rapport = { raison: null, documents: 0, ajoutes: 0, echecs: [], ancienneCleRetiree: false };
+    if (_suspendue) { rapport.raison = 'suspendue'; return rapport; }
     var db = window.db;
     var ancienne = db ? db.getSync(NOM, null) : null;
     if (ancienne === null || ancienne === undefined) { rapport.raison = 'absente'; return rapport; }
@@ -306,6 +315,7 @@ window.TableauBlancRangement = {
     planDeReprise: planDeReprise,
     ranger: ranger,
     rangerSansEchec: rangerSansEchec,
+    suspendre: suspendre,
     estCommun: estCommun,
     groupeAEcrire: groupeAEcrire,
     documentsAffiches: documentsAffiches,
