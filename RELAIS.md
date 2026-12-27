@@ -7,6 +7,23 @@
 
 ---
 
+## 27 DÉC. 2026, 0 H 39 (Claude Code, nuage) : **1.301.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `6cf714c50`
+
+Mandat : `plans de travail/MANDAT-2026-12-26-assemblage-1.301.0.md` (Grégoire, 26 déc., 17 h 08 : « Oui, si Safari est vert », pour cette version seulement ; Nouvelles validées à 16 h 41). **`assemblage/1.301.0-2026-12-26` est sur `main`** (`d625b95d2`). Rapport : `plans de travail/RAPPORT-2026-12-26-assemblage-1.301.0.md`. ⚠ La 1.303 doit reprendre ce `main`.
+
+- **Contenu** : demandes 264 (Labo, #1085), 266 (deux guides, #439), 267 (séparateur « › », Aide, dessins Icons8 retirés, #1189, #1089), 270 (encadré de l'épreuve uniforme, #668), 275 (questions dans les fenêtres de l'application, #678), 311 (numéros d'articles de loi) et 312 (carte, pastilles, démo).
+- **Verdict** : 2 590 essais, 2 538 verts, 31 au second essai, 21 rouges, 0 neuf au jugement, 80 sautés. Vitest 16 330.
+- **Demi-morceau 4a joué DEUX fois, avec l'accord de Grégoire** (26 déc., 21 h 35) : `bulle-fixe-2026-11-19:28` (ligne 57), hors base, rouge aux deux essais au premier passage, rouge puis vert au second, vert 3 fois sur 3 seul ; déjà instable à la même ligne au verdict de la 1.300.0. Cause non établie ; pas inscrit à la base.
+- **Deux bancs accordés, aucun fichier servi changé** : `439-guides-manquants` (avant le verdict : sous WebKit du Mac, un clic ne donne pas le focus à un bouton, mesuré ; le guide s'ouvre au clavier) ; `grilles-sous-criteres-condense` (APRÈS le verdict, posé avec la mise en ligne : il attendait la question du navigateur ; vert sous WebKit du nuage, pas rejoué sur le Mac).
+- **⚠ Leçon** : ce second banc a passé pour « connu » au nuage et à `juger`, parce que son titre est aux intermittentes pour une AUTRE instruction. Comparer l'instruction, jamais le titre.
+- **#1349** : rouge aux deux essais en 18a. Seul, dans le nuage : 0 sur 5 en 1.301.0, 1 sur 5 en 1.300.0. `js/travaux-export-pdf.js` n'a pas changé dans la version (la synthèse qu'il imprime, `synthese-retroaction-rendu.js`, oui). Cinq passages par version : trop peu pour comparer des fréquences. Fiche ouverte.
+- **Pour le prochain verdict** : la commande directe d'emblée pour 2b, 4a, 4b, 5b, 7b, 14a, 15a, 16a et 20a.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b30a474948beb8cc47f6c49`, production, `commit_ref` `d625b95d2`, version 1.301.0 (build 1226-2013). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad.
+
+---
+
 ## 26 DÉC. 2026, 20 H 12 (Claude Code, nuage) : **1.300.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `78ae7c184`
 
 Mandat : `plans de travail/MANDAT-2026-12-26-assemblage-1.300.0.md` (Grégoire, 26 déc., 10 h 20 : « Oui, si Safari est vert », pour cette version seulement ; Nouvelles validées à 9 h 13). **`assemblage/1.300.0-2026-12-26` est sur `main`** (`0ed3b8c98`). Rapport : `plans de travail/RAPPORT-2026-12-26-assemblage-1.300.0.md`. ⚠ Les lots des versions 1.301 et suivantes doivent reprendre ce `main`.
