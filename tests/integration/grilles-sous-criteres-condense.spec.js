@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
@@ -53,7 +54,7 @@ test.describe('iPad', () => {
         const erreurs = [];
         page.on('pageerror', (e) => erreurs.push(e.message));
         const questions = [];
-        page.on('dialog', (d) => { questions.push(d.message()); d.accept(); });
+        await ecouterDialoguesEtQuestions(page, (d) => { questions.push(d.message()); return d.accept(); });
         await ouvrir(page);
 
         // Le critère holistique, sans sous-critère : la section se montre, vide, avec son bouton.

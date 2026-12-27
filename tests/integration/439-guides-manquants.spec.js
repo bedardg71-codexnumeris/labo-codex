@@ -47,7 +47,10 @@ test('#439 · Conception › Pratiques : « Cadre réglementaire » ouvre le gui
     const bouton = page.locator('#conception-pratiques-notation [data-action="ouvrirGuidePedagogique"]');
     await expect(bouton).toHaveCount(1);
     await expect(bouton).toHaveText(/Cadre réglementaire/);
-    await bouton.click();
+    // Ouvert au CLAVIER : le retour du focus, jugé plus bas, sert à qui navigue ainsi. Sous Safari du Mac, un clic de
+    // souris ne donne pas le focus à un bouton : il n'y a alors rien à rendre (rouge au verdict du 26 déc. 2026).
+    await bouton.focus();
+    await page.keyboard.press('Enter');
 
     const panneau = page.locator(PANNEAU);
     await expect(panneau).toBeVisible();

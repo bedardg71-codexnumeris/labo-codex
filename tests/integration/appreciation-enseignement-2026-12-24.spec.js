@@ -87,10 +87,14 @@ test('le fichier est lu, confirmé, relu, puis rangé dans son groupe-cours', as
     await zone.locator('#appreciation-section-2').dispatchEvent('change');
     const premier = zone.locator('#appreciation-commentaire-0');
     await premier.getByRole('button', { name: 'Mme', exact: true }).click();
-    await premier.getByRole('button', { name: 'Tremblay-Fictive', exact: true }).click();
+    // Au CLAVIER : le focus gardé après le redessin sert à qui navigue ainsi. Sous Safari du Mac, un clic de souris ne donne
+    // pas le focus à un bouton : il n'y a alors rien à garder (même mesure que `439-guides-manquants`, 26 déc. 2026).
+    await premier.getByRole('button', { name: 'Tremblay-Fictive', exact: true }).focus();
+    await page.keyboard.press('Enter');
     await expect(premier.getByRole('button', { name: 'Tremblay-Fictive', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(premier.getByRole('button', { name: 'Tremblay-Fictive', exact: true })).toBeFocused();
-    await zone.locator('#appreciation-commentaire-1').getByRole('button', { name: 'Écarter ce commentaire' }).click();
+    await zone.locator('#appreciation-commentaire-1').getByRole('button', { name: 'Écarter ce commentaire' }).focus();
+    await page.keyboard.press('Enter');
     await expect(zone.locator('#appreciation-commentaire-1').getByRole('button', { name: 'Garder ce commentaire' })).toBeFocused();
     await capturer(page, '3-relecture');
 

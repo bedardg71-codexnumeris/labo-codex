@@ -2,7 +2,7 @@
 
 Écrit le 26 déc. 2026 (Toronto) par le fil « Assembler la version 1.301.0 » (Opus). Réunion, release et Vitest faits dans le nuage.
 
-⚠ À NE LANCER qu'une fois la 1.300.0 en ligne, `main` jointe à la branche, la release refaite et Vitest vert. Le fil d'assemblage donne alors les deux sha (sommet, `origin/main`).
+Joint le 26 déc., 20 h 20 : `main` `16c2cdb09` (1.300.0 en ligne et son relais), release refaite (build 1226-2013), Vitest vert (16 330). Prêt à lancer ; le fil d'assemblage donne les deux sha (sommet, `origin/main`).
 
 Mise en ligne : acceptée d'avance par Grégoire si Safari est vert (carte, 26 déc. 2026, 17 h 08), pour cette version seulement. Elle se fait depuis le nuage, pas par la session du Mac.
 
@@ -23,7 +23,8 @@ Contenu, sur `assemblage/1.301.0-2026-12-26` (sommet : le sha donné au lancemen
    (b) Les suppressions, remplacements et copies de grilles, échelles, cartouches et productions passent par les fenêtres de l'application. Un banc qui attend encore une question du navigateur (`page.on('dialog')`) rougit pour cette raison : dis-le, c'est un banc à accorder, pas un défaut. Un geste exécuté SANS réponse, lui, est un arrêt.
    (c) Aucune donnée ne doit disparaître : même règle pour les bancs `codex-*`, `presences-*`, `restauration-*` et `trimestre-*`.
    (d) Compare toujours l'INSTRUCTION qui échoue, pas le titre de l'essai ni son numéro de ligne, et contre la version EN LIGNE.
-   (e) Rouges connus : `echecsConnus` et `echecsIntermittents` de scripts/playwright-baseline.json. Un autre rouge se rejoue sur `main` avant de conclure (rouge pareil sur main = règle 18 ; vert sur main = arrêt, rapport). Après un rouge neuf, dis-le tout de suite, puis joue le reste en reconnaissance.
+   (e) `pas.sh` coupe à huit minutes 2b, 4a, 4b, 14a, 15a et 16a : prends d'emblée la commande directe. #1336 et #1365 sont sorties de la base le 26 déc. : un rouge y est neuf. Des instables tombent à la mise en place commune `harness/deux-temps-de-banc.js:157` (#1344) : si un essai y rougit deux fois de suite, rejoue-le seul trois fois et dis-le avant de conclure. `evaluation-882-choix-niveau-ecrit-en-base` a rougi par moments sous Chromium, 1.300.0 comprise.
+   (f) Rouges connus : `echecsConnus` et `echecsIntermittents` de scripts/playwright-baseline.json. Un autre rouge se rejoue sur `main` avant de conclure (rouge pareil sur main = règle 18 ; vert sur main = arrêt, rapport). Après un rouge neuf, dis-le tout de suite, puis joue le reste en reconnaissance.
 
 5. Rapport `plans de travail/RAPPORT-<date>-assemblage-1.301.0.md` (ouverture, Vitest, bancs du point 3, verdict, mémoire, chaque cas de délégation), poussé sur la branche d'assemblage après le jeton. Seul ce rapport change.
 
@@ -36,7 +37,7 @@ Contenu, sur `assemblage/1.301.0-2026-12-26` (sommet : le sha donné au lancemen
 
 ## Fait dans le nuage
 
-- Réunion sur la 1.300.0 (`e4299d2cd`), avec la 1.299.0 finale (`5c98a5daf`, qui contient `main` `b2dd510de`) jointe. Puis `78ae7c184` (la 1.300.0 refaite sur `main` `63fe673cb`, 1.299.0 en ligne), release refaite. Si la branche de la 1.300.0 bouge encore, la rejoindre.
+- Réunion sur la 1.300.0 (`e4299d2cd`), avec la 1.299.0 finale (`5c98a5daf`, qui contient `main` `b2dd510de`) jointe. Puis la 1.300.0 en ligne (`16c2cdb09`), release refaite.
 - Conflits tranchés à la main : `js/echelles.js` (la question de l'import des échelles d'un autre trimestre garde les mots de la 1.296 et prend la fenêtre de la demande 275) ; `js/travaux-ui.js` (mots de #1082, chemin de #1189) ; les plafonds de deux sentinelles (complexité 416 ; tailles en dur dans `js/` 89, à cause de l'encadré du PDF, hors de l'échelle des tailles).
 - Ajouts de l'assemblage : six chemins de l'accordéon « Préparer ton matériel avec une IA » et la description d'échelle du pack de la démo passent à « › » (#1189) ; le banc `1085-labo-neuf-ecarts` lit ses cinq champs d'un seul coup.
 - Une démo déjà installée garde son tableau de notation vide jusqu'à « Remettre la démo à neuf » (source, pas stock).
