@@ -48,7 +48,7 @@ Sept lignes sortent de `noms_stables.json` : `afficherListeCriteres` et `supprim
 
 ## Trouvailles
 
-1. **La phrase de l'Aide sur la pondération n'est pas tenue par l'écran.** « Conception › Productions affiche le total et dit ce qui manque ou ce qui est en trop, sans bloquer. » Ce total et ces mots ne s'écrivaient que dans le bloc caché, donc jamais à l'écran, avant ce lot comme après. Le total se lit à l'étape « Pondération » de la chaîne de la pratique, sans les mots « manquant » ni « en trop ». *Disposition : inscrit, à trancher par Grégoire (corriger la phrase, ou amener le total à l'écran des Productions). Le banc `sentinelle-aide-2026-10-28-lot-2d` dit ce qu'il ne prouve plus.*
+1. **La phrase de l'Aide sur la pondération n'est pas tenue par l'écran.** « Conception › Productions affiche le total et dit ce qui manque ou ce qui est en trop, sans bloquer. » Ce total et ces mots ne s'écrivaient que dans le bloc caché, donc jamais à l'écran, avant ce lot comme après. Le total se lit à l'étape « Pondération » de la chaîne de la pratique, sans les mots « manquant » ni « en trop ». *Disposition : corrigé. Grégoire a choisi de corriger la phrase (27 déc., 14 h 05) et a validé ses mots (15 h 44) : « Dans Conception › Pratiques, l'étape « Pondération » de ta pratique affiche le total de tes productions. Elle reste à régler tant que le total n'est pas 100 %, et se signale en couleur s'il le dépasse. Rien n'est bloqué. » Le banc `sentinelle-aide-2026-10-28-lot-2d` lit la phrase et le code de l'étape.*
 2. **L'ordre des productions ne se change plus à l'écran.** Les flèches monter et descendre n'existaient que dans le tableau caché. *Disposition : inscrit, sans symptôme vécu connu ; à Grégoire de dire s'il en a besoin.*
 3. **Après la suppression d'une production, la zone « À vérifier » n'est pas redessinée.** Comportement inchangé (l'ancien appel visait une autre fonction). *Disposition : commenté ici, non touché.*
 4. **Après la suppression d'une cartouche, la fiche montre une cartouche neuve et vide, bouton « Supprimer » compris.** Comportement inchangé, vu à la comparaison d'écran. *Disposition : inscrit.*
@@ -77,4 +77,4 @@ Essais accordés, parce qu'ils exerçaient ce qui est retiré : `sentinelle-522-
 
 1. Le lot ne porte ni numéro ni ligne aux Nouvelles : rien ne change à l'écran.
 2. Les neuf fichiers de `js/` touchés reçoivent un jeton de cache du jour ; `scripts/release.mjs` les reposera à l'assemblage.
-3. La phrase de l'Aide est laissée telle quelle : ses mots reviennent à Grégoire.
+3. Aucune ligne aux Nouvelles pour la phrase de l'Aide corrigée.
