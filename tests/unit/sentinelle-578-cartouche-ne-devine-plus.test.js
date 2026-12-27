@@ -74,7 +74,6 @@ function monter({ echelleChoisie = '' } = {}) {
         querySelector: () => null, querySelectorAll: () => [], addEventListener() {},
         createElement: () => elementFictif()
     };
-    els['selectGrilleRetroaction'] = elementFictif('G1');
     els['selectEchelleCartouche'] = elementFictif(echelleChoisie);
 
     const globaux = {

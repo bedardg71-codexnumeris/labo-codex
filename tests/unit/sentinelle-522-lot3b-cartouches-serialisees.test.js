@@ -147,7 +147,6 @@ async function monterCartouches() {
         calculerPourcentageComplete: async () => {},
         chargerCartouchePourModif: async () => {},
         afficherBanqueCartouches: async () => {},
-        chargerCartouchesRetroaction: async () => {},
         definirCartoucheActive: () => {}
     }));
     win.estRessourceSupprimee = () => false;

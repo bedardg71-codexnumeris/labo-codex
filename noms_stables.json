@@ -43,8 +43,6 @@
       "noms": [
         { "nom": "afficherFormCritere", "type": "function", "ligne": 247, "role": "Affiche le formulaire d'ajout/modification d'un critère" },
         { "nom": "modifierCritere", "type": "function", "ligne": 468, "role": "Lance la modification d'un critère existant" },
-        { "nom": "supprimerCritere", "type": "async function", "ligne": 499, "role": "Supprime un critère après confirmation" },
-        { "nom": "afficherListeCriteres", "type": "function", "ligne": 539, "role": "Affiche tous les critères d'une grille" },
         { "nom": "afficherChampFormule", "type": "function", "ligne": 606, "role": "Gère l'affichage conditionnel du champ formule" },
         { "nom": "sauvegarderGrilleTemplate", "type": "async function", "ligne": 639, "role": "Enregistre la grille complète" },
         { "nom": "sauvegarderNomGrille", "type": "function", "ligne": 767, "role": "Sauvegarde automatique du nom de la grille" },

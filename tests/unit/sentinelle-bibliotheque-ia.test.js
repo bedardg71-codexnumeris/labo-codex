@@ -549,7 +549,7 @@ describe('Bibliothèque IA · dans index.html et dans la navigation', () => {
         ['pratique', 'id="accueilPratiques"', 'id="conteneurEditionPratique"', 'Choisis une pratique dans le menu ou crée une nouvelle pratique'],
         ['echelle', 'id="accueilEchelles"', 'id="conteneurEditionEchelle"', 'Choisis une échelle dans le menu ou crée une nouvelle échelle'],
         ['grille', 'id="accueilGrilles"', '<!-- Formulaire d\'édition de grille -->', 'Choisis une grille dans le menu ou crée une nouvelle grille'],
-        ['cartouche', 'id="messageAccueilCartouche"', '<!-- ANCIEN SYSTÈME', 'Choisis une cartouche dans le menu ou crée une nouvelle cartouche']
+        ['cartouche', 'id="messageAccueilCartouche"', '<!-- Informations de la cartouche -->', 'Choisis une cartouche dans le menu ou crée une nouvelle cartouche']
     ];
 
     for (const [section, debut, fin, phrase] of ACCUEILS) {

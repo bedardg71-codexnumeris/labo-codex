@@ -87,7 +87,7 @@ const PORTES = [
     // Lot 2b (3 oct. 2026) : une ligne d'éditeur, seulement si elle porte des notes
     // (`porteDesNotes`, lu juste avant l'appel ; tests/unit/sentinelle-1007-lignes-notes.test.js
     // juge le comportement, famille par famille).
-    { g: 'Critère (liste)', f: 'js/grilles.js', sig: 'async function supprimerCritere(id)', cle: "'critere'", question: "if (await uiDialogues.confirmerAction({ message: 'Es-tu sûr de vouloir supprimer ce critère ?'", efface: 'g.criteres = (g.criteres || []).filter(c => c.id !== id);' },
+    // ↻ 1.306 (#628) : la porte « Critère (liste) » est partie avec la liste compacte de l'ancien éditeur.
     { g: 'Critère (zone d\'édition)', f: 'js/grilles.js', sig: 'async function supprimerCritereGrille(', cle: "'critere'", question: "if (!(await uiDialogues.confirmerAction({ message: 'Es-tu sûr de vouloir supprimer ce critère ?'", efface: 'g.criteres.splice(critereIndex, 1);' },
     { g: 'Sous-critère', f: 'js/grilles.js', sig: 'async function supprimerSousCritere(', cle: "'sousCritere'", question: "if (!(await uiDialogues.confirmerAction({ message: 'Supprimer ce sous-critère ?'", efface: '.sousCriteres.splice(sousCritereIndex, 1);' },
     { g: 'Niveau d\'échelle', f: 'js/echelles.js', sig: 'async function supprimerNiveauEchelle(', cle: "'niveau'", question: "if (!(await uiDialogues.confirmerAction({ message: 'Supprimer ce niveau ?'", efface: 'echelle.niveaux.splice(index, 1);' },

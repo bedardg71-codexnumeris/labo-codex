@@ -28,8 +28,9 @@ const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
 const html = lire('index.html').replace(/<!--[\s\S]*?-->/g, '');
 
-// Les cinq menus de service, dans un bloc caché (`u-hide`), que les scripts lisent et que personne ne voit.
-const CACHES = ['selectGrilleRetroaction', 'selectCartouche', 'selectGroupeEval', 'selectEtudiantEval', 'selectProduction1'];
+// Les trois menus de service, dans un bloc caché (`u-hide`), que les scripts lisent et que personne ne voit.
+// ↻ 1.306 (#628) : ils étaient cinq ; les deux des rétroactions sont retirés avec leur bloc.
+const CACHES = ['selectGroupeEval', 'selectEtudiantEval', 'selectProduction1'];
 
 describe('1.297 lot 2 — les noms des menus et des champs', () => {
     it('A — aucun champ visible d\'index.html n\'est sans nom', () => {

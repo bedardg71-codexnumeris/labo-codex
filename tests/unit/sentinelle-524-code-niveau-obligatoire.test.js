@@ -221,9 +221,11 @@ describe('#524 · D — un astérisque sans légende est une énigme', () => {
         const html = lire('index.html');
         const i = html.indexOf('Nom + Grille + Échelle sur une seule ligne');
         expect(i, 'le bloc réordonné existe').toBeGreaterThan(-1);
-        // Borne : la liste (désactivée) des cartouches, qui suit l'en-tête — le
-        // conteneur des cases « Pratiques compatibles » est parti (3 sept. 2026, volet C).
-        const bloc = html.slice(i, html.indexOf('listeCartouchesExistants', i));
+        // Borne : la matrice, qui suit l'en-tête. ↻ 1.306 (#628) : la liste désactivée des
+        // cartouches, l'ancienne borne, est retirée ; un témoin dit que la borne existe.
+        const fin = html.indexOf('MATRICE DE RÉTROACTION', i);
+        expect(fin, 'la borne du bloc existe').toBeGreaterThan(i);
+        const bloc = html.slice(i, fin);
         expect(bloc, 'pas de légende sur cet écran').not.toContain('legende-marques');
         const ordre = ['nomCartouche', 'selectGrilleCartouche', 'selectEchelleCartouche']
             .map(id => bloc.indexOf(id));

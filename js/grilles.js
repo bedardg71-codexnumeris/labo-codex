@@ -192,128 +192,6 @@ function _memeCritere(c, lu) {
 }
 
 /* ===============================
-   FONCTION: SUPPRIMER CRITÈRE
-   Supprime un critère après confirmation
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Supprime un critère de la grille
- * 
- * @param {string} id - ID du critère à supprimer
- * 
- * UTILISÉ PAR:
- * - Bouton "Supprimer" dans la liste
- * 
- * FONCTIONNEMENT:
- * 1. Vérifie qu'une grille est active
- * 2. Trouve le critère
- * 3. Vérifie qu'il n'est pas verrouillé
- * 4. Demande confirmation
- * 5. Filtre le critère de la liste
- * 6. Sauvegarde et rafraîchit
- */
-async function supprimerCritere(id) {
-    if (!grilleTemplateActuelle && (!window.tempCriteres || window.tempCriteres.length === 0)) {
-        notifications.info('Aucune grille en cours de modification');
-        return;
-    }
-
-    // #1007, lot 2b : un critère qu'une évaluation emploie porte des notes ; le codex est
-    // proposé avant la question. Une grille neuve (`tempCriteres`) ne propose jamais rien.
-    const critereLu = grilleTemplateActuelle ? (grilleTemplateActuelle.criteres || []).find(c => c.id === id) : null;
-    const porteDesNotes = !!critereLu && _lignePorteDesNotes({ grilleId: grilleTemplateActuelle.id, critere: critereLu });
-    if (porteDesNotes && typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('critere'))) return;
-    if (await uiDialogues.confirmerAction({ message: 'Es-tu sûr de vouloir supprimer ce critère ?', texteConfirmer: 'Supprimer', variante: 'danger' })) {
-        if (grilleTemplateActuelle) {
-            // #957 : retiré de la version en base, pas de l'objet mémoire.
-            await sauvegarderGrilleTemplate(false, (g) => {
-                g.criteres = (g.criteres || []).filter(c => c.id !== id);
-            });
-            afficherListeCriteres(grilleTemplateActuelle.criteres, grilleTemplateActuelle.id);
-        } else {
-            window.tempCriteres = window.tempCriteres.filter(c => c.id !== id);
-            afficherListeCriteres(window.tempCriteres, null);
-        }
-    }
-}
-
-/* ===============================
-   FONCTION: AFFICHER LISTE CRITÈRES
-   Affiche tous les critères d'une grille
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Affiche la liste complète des critères
- * 
- * @param {Array} criteres - Liste des critères
- * @param {string} grilleId - ID de la grille (ou null)
- * 
- * UTILISÉ PAR:
- * - chargerGrillePourModif() après chargement
- * - supprimerCritere() après suppression
- * 
- * FONCTIONNEMENT:
- * 1. Si liste vide : affiche message
- * 2. Sinon : génère le HTML pour chaque critère
- * 3. Calcule le total des pondérations
- */
-function afficherListeCriteres(criteres, grilleId) {
-    const container = document.getElementById('listeCriteres');
-
-    if (!container) return;
-
-    if (!criteres || criteres.length === 0) {
-        container.innerHTML = '<p class="text-muted grille-italic">Aucun critère défini pour cette grille.</p>';
-        const totalSpan = document.getElementById('totalPonderationCriteres');
-        const statutSpan = document.getElementById('statutPonderationCriteres');
-        if (totalSpan) totalSpan.textContent = '0\u00a0%';
-        if (statutSpan) statutSpan.textContent = '';
-        return;
-    }
-
-    const enPoints = ponderationEnPoints(criteres);
-    container.innerHTML = criteres.map(critere => `
-        <div class="item-liste" style="margin-bottom: 8px; padding: 12px 15px;
-             border-left: 4px solid var(--accent-primaire);
-             display: flex; justify-content: space-between; align-items: center;">
-            <div class="grille-flex-1">
-                <div style="font-weight: 600; color: var(--accent-primaire); margin-bottom: 2px;">
-                    ${echapperHtml(critere.nom)} (${texteDePonderationDuCritere(critere, enPoints)}) • ${getTypeCritereLabel(critere.type)}${critere.type === 'algorithmique' && critere.formule ? ` • ${echapperHtml(critere.formule)}` : ''}
-                </div>
-                ${critere.description ? `
-                    <details class="grille-mt-4">
-                        <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: var(--taille-controle); padding: 4px 0;">
-                            Voir la description
-                        </summary>
-                        <div style="margin-top: 8px; padding: 8px; background: var(--bleu-tres-pale);
-                             border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-moyen);">
-                            ${echapperHtml(critere.description)}
-                        </div>
-                    </details>
-                ` : ''}
-            </div>
-            <div style="white-space: nowrap; margin-left: 15px;">
-                <button class="btn btn-modifier" data-action="modifierCritere" data-param="${critere.id}"
-                        style="padding: 4px 10px; font-size: var(--taille-petit); margin-right: 5px;">
-                    Modifier
-                </button>
-                <button class="btn btn-supprimer" data-action="supprimerCritere" data-param="${critere.id}"
-                        style="padding: 4px 10px; font-size: var(--taille-petit);">
-                    Supprimer
-                </button>
-            </div>
-        </div>
-    `).join('');
-
-    calculerTotalPonderationCriteres(criteres);
-    // #1103 (10 déc. 2026) : le total sous les critères suit aussi une grille CHARGÉE. Il ne suivait que les critères en
-    // création (`tempCriteres`) : une grille existante affichait « 0 % », quel que soit son total (mesuré sous Chromium).
-    afficherTotalPonderation(criteres);
-}
-
-/* ===============================
    🎯 FONCTION: AFFICHER CHAMP FORMULE
    Gère l'affichage conditionnel du champ formule
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
@@ -680,9 +558,6 @@ async function compterPorteursHomonymesGrille(homonymes) {
  * @param {string} type - Code du type
  * @returns {string} - Libellé du type
  * 
- * UTILISÉ PAR:
- * - afficherListeCriteres() pour l'affichage
- * 
  * TYPES DISPONIBLES:
  * - holistique : Holistique (jugement global)
  * - analytique : Analytique (points par élément)
@@ -834,9 +709,6 @@ function getTypeCritereLabel(type) {
  * Calcule la pondération totale et met à jour l'affichage
  * 
  * @param {Array} criteres - Liste des critères
- * 
- * UTILISÉ PAR:
- * - afficherListeCriteres() après affichage
  * 
  * FONCTIONNEMENT:
  * 1. Calcule la somme des pondérations
@@ -1038,8 +910,6 @@ async function initialiserModuleGrilles() {
  * FONCTIONS EXPORTÉES (accessibles globalement):
  * - afficherFormCritere(id)
  * - modifierCritere(id)
- * - supprimerCritere(id)
- * - afficherListeCriteres(criteres, grilleId)
  * - afficherChampFormule()
  * - sauvegarderGrilleTemplate(silencieux)
  * - sauvegarderNomGrille()
@@ -1334,8 +1204,6 @@ window.confirmerImportGrilles = async function(donnees) {
 // Exports des fonctions existantes (pour compatibilité)
 window.afficherFormCritere = afficherFormCritere;
 window.modifierCritere = modifierCritere;
-window.supprimerCritere = supprimerCritere;
-window.afficherListeCriteres = afficherListeCriteres;
 window.afficherChampFormule = afficherChampFormule;
 window.sauvegarderGrilleTemplate = sauvegarderGrilleTemplate;
 // 🆕 #466/CO-16 (21 août 2026) : appelé par changerTrimestreActifV2 — le pointeur

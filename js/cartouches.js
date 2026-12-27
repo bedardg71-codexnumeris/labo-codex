@@ -30,13 +30,10 @@
    - echapperHtml() (depuis 01-config.js)
    
    Éléments HTML requis:
-   - #selectGrilleRetroaction : Select pour choisir la grille
-   - #selectCartouche : Select pour choisir/créer cartouche
    - #nomCartouche : Input pour le nom
    - #contexteCartouche : Textarea pour le contexte
    - #matriceContainer : Conteneur de la matrice
    - #matriceRetroaction : Conteneur global de la matrice
-   - #listeCartouchesExistants : Conteneur liste
    - #chaineCartouche : la chaîne des étapes (#1149, lot 3b ; elle a remplacé les métriques, absentes de la page)
    
    LocalStorage utilisé:
@@ -65,7 +62,7 @@
  * 
  * FONCTIONNEMENT:
  * 1. Vérifie que les éléments DOM existent (section active)
- * 2. Charge les grilles dans le select
+ * 2. Remplit le menu des cartouches
  * 
  * RETOUR:
  * - Sortie silencieuse si les éléments n'existent pas
@@ -80,12 +77,6 @@ async function initialiserModuleCartouches() {
     // NOUVELLE INTERFACE (Beta 80.2): Banque + import unifiés
     await chargerFiltreGrillesCartouche();
     await afficherBanqueCartouches();
-
-    // Charger aussi l'ancien système pour compatibilité interne (caché)
-    const selectGrille = document.getElementById('selectGrilleRetroaction');
-    if (selectGrille) {
-        await chargerSelectGrillesRetroaction();
-    }
 
     // Gestionnaire d'événements pour le bouton d'export global (Beta 92 - fix async)
     const btnExporter = document.getElementById('btnExporterToutesCartouches');
@@ -233,115 +224,37 @@ async function migrerCartouchesVersBibliotheque() {
 }
 
 /* ===============================
-   📂 CHARGEMENT DES GRILLES ET CARTOUCHES
+   📂 OUVERTURE D'UNE CARTOUCHE
    =============================== */
 
 /**
- * Charge les grilles de critères dans le select
- * 
- * FONCTIONNEMENT:
- * 1. Récupère les grilles depuis localStorage
- * 2. Remplit le select avec les options
- * 
- * UTILISÉ PAR:
- * - initialiserModuleCartouches()
- * 
- * CLÉ LOCALSTORAGE:
- * - 'grillesTemplates' : Array des grilles créées dans module 05
- */
-async function chargerSelectGrillesRetroaction() {
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-    const select = document.getElementById('selectGrilleRetroaction');
-    
-    if (!select) return;
-    
-    select.innerHTML = '<option value="">-- Choisir une grille --</option>' +
-        grilles.map(grille => `<option value="${echapperHtml(grille.id)}">${echapperHtml(grille.nom)}</option>`).join('');
-}
-
-/**
- * Charge les cartouches d'une grille sélectionnée
- * Appelée lors du changement de sélection dans #selectGrilleRetroaction
- * 
- * FONCTIONNEMENT:
- * 1. Récupère l'ID de la grille sélectionnée
- * 2. Si aucune grille: affiche message et masque interface
- * 3. Sinon: charge les cartouches de cette grille
- * 4. Affiche la liste des cartouches existantes
- * 5. Initialise une nouvelle cartouche par défaut
- * 
- * GÈRE:
- * - Changement d'événement sur #selectGrilleRetroaction
- */
-/**
- * #573 — `cartoucheIdAGarder` : la cartouche à ROUVRIR après le rafraîchissement.
+ * #573 — APRÈS « CRÉER LA CARTOUCHE », LA FICHE ROUVRE CE QU'ELLE VIENT D'ENREGISTRER.
  *
- * ⚠⚠ SANS CE PARAMÈTRE, « ENREGISTRER » FERMAIT CE QU'IL VENAIT D'ENREGISTRER.
- * Cette fonction se termine par `initialiserNouveauCartouche(grilleId)`, qui
- * remplace `cartoucheActuel` par une cartouche NEUVE (`CART_xxx` jamais écrit),
- * vide le nom et le contexte, et re-rend la matrice. `sauvegarderCartouche`
- * l'appelait sans rien pouvoir conserver : l'utilisateur voyait un message de
- * succès, puis un écran vide.
- *
- * ⮕ ET LA SUITE ÉTAIT SILENCIEUSE. La cellule tapée ensuite passait par
+ * ⚠⚠ SANS CETTE RELECTURE, LA FRAPPE SUIVANTE POUVAIT SE PERDRE SANS UN MOT. Le
+ * rafraîchissement d'après enregistrement initialisait une cartouche NEUVE
+ * (`CART_xxx` jamais écrit) ; la cellule tapée ensuite passait par
  * `persisterCartouchePartielle` (#517), qui cherche la cartouche EN BASE par
- * `cartoucheActuel.id` — l'id neuf, absent — et rendait `false`. Aucun des deux
- * appelants ne lisait ce verdict. **La frappe était perdue sans un mot.** C'est
- * le candidat désigné par l'audit du 27 août au symptôme rapporté par Grégoire,
+ * `cartoucheActuel.id` — l'id neuf, absent — et rendait `false`. C'est le
+ * candidat désigné par l'audit du 27 août au symptôme rapporté par Grégoire,
  * « des fois ça enregistre, des fois non ».
  *
- * ⚠ APRÈS UNE SUPPRESSION (`:1646`), l'appel reste SANS argument, et c'est
- * voulu : la cartouche ouverte n'existe plus, en rouvrir une neuve est le bon
- * geste. Le défaut n'était pas d'initialiser — c'était de le faire aussi quand
- * l'objet venait d'être enregistré.
+ * ⮕ #628, seconde moitié (1.306) — LA GRILLE EST CELLE DE LA CARTOUCHE, PAS CELLE
+ * D'UN MENU CACHÉ. Cette relecture vivait dans une fonction de l'ancien écran, qui
+ * lisait la grille dans un `<select>` du bloc caché d'`index.html` (retirés tous
+ * les deux) : la grille de la DERNIÈRE cartouche ouverte, pas forcément celle
+ * de la cartouche enregistrée. L'appelant la connaît (`cartoucheActuel.grilleId`,
+ * la clé même de l'écriture) : il la passe.
  *
- * @param {string} [cartoucheIdAGarder] - id à rouvrir ; sinon, cartouche neuve.
+ * La relecture passe par `chargerMatriceRetroaction`, le chemin d'ouverture DÉJÀ
+ * existant : il rétablit `cartoucheActuel`, `window.cartoucheActuel`, les champs
+ * et la matrice.
+ *
+ * @param {string} cartoucheId - la cartouche qui vient d'être enregistrée.
+ * @param {string} grilleId - sa grille.
  */
-async function chargerCartouchesRetroaction(cartoucheIdAGarder = null) {
-    const grilleId = document.getElementById('selectGrilleRetroaction').value;
-    const selectCartouche = document.getElementById('selectCartouche');
-    
-    if (!grilleId) {
-        // Aucune grille sélectionnée
-        document.getElementById('aucuneEvalRetroaction').classList.remove('u-hide');
-        document.getElementById('infoCartouche').classList.add('u-hide');
-        document.getElementById('matriceRetroaction').classList.add('u-hide');
-        document.getElementById('listeCartouchesExistants').classList.add('u-hide');
-        return;
-    }
-    
-    // Charger les cartouches existantes pour cette grille
-    let cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-
-    // ✅ CORRECTION (30 déc 2025): Gérer le cas où cartouches est un objet unique
-    if (cartouches && !Array.isArray(cartouches)) {
-        cartouches = [cartouches];
-    }
-
-    selectCartouche.innerHTML = '<option value="">-- Nouvelle cartouche --</option>' +
-        cartouches.map(cartouche => `<option value="${echapperHtml(cartouche.id)}">${echapperHtml(cartouche.nom)}</option>`).join('');
-
-    document.getElementById('aucuneEvalRetroaction').classList.add('u-hide');
+async function rouvrirCartoucheEnregistree(cartoucheId, grilleId) {
     document.getElementById('infoCartouche').classList.remove('u-hide');
-
-
-    // Toujours masquer l'ancienne liste (Beta 80.5+)
-    const listeAncienne = document.getElementById('listeCartouchesExistants');
-    if (listeAncienne) listeAncienne.classList.add('u-hide');
-    
-    // #573 — rouvrir la cartouche demandée plutôt que d'en initialiser une neuve.
-    // La relecture passe par `chargerMatriceRetroaction`, le chemin d'ouverture
-    // DÉJÀ existant : il rétablit `cartoucheActuel`, `window.cartoucheActuel`,
-    // les champs et la matrice. En écrire un second aurait été le patron des
-    // chemins parallèles qui divergent.
-    if (cartoucheIdAGarder) {
-        selectCartouche.value = cartoucheIdAGarder;
-        await chargerMatriceRetroaction(cartoucheIdAGarder, grilleId);
-        return;
-    }
-
-    // Initialiser une nouvelle cartouche par défaut
-    await initialiserNouveauCartouche(grilleId);
+    await chargerMatriceRetroaction(cartoucheId, grilleId);
 }
 
 /* ===============================
@@ -363,8 +276,8 @@ async function chargerCartouchesRetroaction(cartoucheIdAGarder = null) {
  * @param {string} grilleId - ID de la grille de critères
  * 
  * UTILISÉ PAR:
- * - await chargerCartouchesRetroaction() (création par défaut)
- * - await chargerMatriceRetroaction() (si aucune cartouche sélectionnée)
+ * - supprimerCartoucheConfirm() : après une suppression, une fiche neuve pour la même grille
+ * - await chargerMatriceRetroaction() (si aucune cartouche n'est nommée)
  * 
  * STRUCTURE CARTOUCHE:
  * {
@@ -488,34 +401,17 @@ async function initialiserNouveauCartouche(grilleId) {
 
 /**
  * Charge une cartouche existante pour modification
- * Appelée lors du changement de sélection dans #selectCartouche
  * 
  * FONCTIONNEMENT:
- * 1. Récupère l'ID de la cartouche sélectionnée
- * 2. Si vide: initialise une nouvelle cartouche
- * 3. Sinon: charge la cartouche depuis localStorage
- * 4. Remplit les champs (nom, contexte)
- * 5. Affiche la matrice avec les commentaires
- * 6. Calcule le pourcentage de complétion
- * 
- * GÈRE:
- * - Changement d'événement sur #selectCartouche
+ * 1. Sans cartouche nommée : initialise une nouvelle cartouche pour la grille
+ * 2. Sinon : charge la cartouche depuis le stockage
+ * 3. Remplit les champs (nom, contexte)
+ * 4. Affiche la matrice avec les commentaires
+ *
+ * @param {string} cartoucheId - la cartouche à ouvrir.
+ * @param {string} grilleId - sa grille (la clé `cartouches_<grilleId>`).
  */
-async function chargerMatriceRetroaction(cartoucheIdParam = null, grilleIdParam = null) {
-
-
-    // Si appelé avec paramètres (nouvelle interface sidebar), utiliser directement
-    let grilleId = grilleIdParam;
-    let cartoucheId = cartoucheIdParam;
-
-    // Sinon, lire depuis les selects (ancienne interface, compatibilité)
-    if (!cartoucheId || !grilleId) {
-        const selectGrille = document.getElementById('selectGrilleRetroaction');
-        const selectCartouche = document.getElementById('selectCartouche');
-
-        grilleId = grilleId || selectGrille?.value;
-        cartoucheId = cartoucheId || selectCartouche?.value;
-    }
+async function chargerMatriceRetroaction(cartoucheId = null, grilleId = null) {
 
     if (!cartoucheId) {
         // Nouvelle cartouche
@@ -1186,18 +1082,9 @@ async function sauvegarderCartouche() {
     await afficherBanqueCartouches();
     definirCartoucheActive(cartoucheActuel.id);
 
-    // Rafraîchir l'interface (ancien système - compatibilité)
-    // ⚠ #573 — L'ID EST CAPTURÉ AVANT L'APPEL. `chargerCartouchesRetroaction`
-    // réassigne `cartoucheActuel` ; lire `cartoucheActuel.id` APRÈS rendait l'id
-    // de la cartouche NEUVE, que le `<select>` ne contient pas — il retombait
-    // donc sur « -- Nouvelle cartouche -- ».
-    // ⚠ La ligne `selectCartouche.value = cartoucheActuel.id` qui suivait cet
-    // appel est RETIRÉE, et pas par économie : `chargerCartouchesRetroaction`
-    // pose désormais elle-même la valeur, au moment où elle rouvre. La garder
-    // aurait été une seconde écriture du même champ, à un endroit où
-    // `cartoucheActuel` a déjà changé de sens — exactement le genre de doublon
-    // qui survit à un correctif et le contredit un jour.
-    await chargerCartouchesRetroaction(cartoucheActuel.id);
+    // #573 — la fiche rouvre la cartouche qu'elle vient d'enregistrer, sous SA grille
+    // (`grilleId`, lu plus haut dans `cartoucheActuel` : la clé de l'écriture).
+    await rouvrirCartoucheEnregistree(cartoucheActuel.id, grilleId);
 
     // Rafraîchir la banque sidebar (Beta 80.5+)
     if (typeof afficherBanqueCartouches === 'function') {
@@ -1407,12 +1294,6 @@ async function chargerCartouchePourModif(cartoucheId, grilleId) {
 
 
     if (cartouche) {
-        // Mettre à jour les selects cachés pour compatibilité (ancienne interface)
-        const selectGrille = document.getElementById('selectGrilleRetroaction');
-        const selectCartouche = document.getElementById('selectCartouche');
-        if (selectGrille) selectGrille.value = grilleId;
-        if (selectCartouche) selectCartouche.value = cartoucheId;
-
         // NOUVEAU (Beta 95): Peupler et désactiver les dropdowns grille ET échelle (mode édition)
         const echelleId = cartouche.echelleId || '';
         await populerDropdownsCartouche(grilleId, echelleId, true);
@@ -1548,8 +1429,11 @@ async function supprimerCartoucheConfirm(cartoucheId, grilleId) {
         // NOUVELLE INTERFACE (Beta 80.2): Rafraîchir la banque
         await afficherBanqueCartouches();
 
-        // Ancien système (compatibilité)
-        await chargerCartouchesRetroaction();
+        // La cartouche ouverte n'existe plus : la fiche en présente une neuve, pour la même
+        // grille. ⚠ #573 : voulu ici, et ici seulement (jamais après un enregistrement).
+        // #628 (1.306) : la grille est celle de la cartouche supprimée, plus celle d'un menu caché.
+        document.getElementById('infoCartouche').classList.remove('u-hide');
+        await initialiserNouveauCartouche(grilleId);
 
         // Rafraîchir la banque sidebar (Beta 80.5+)
         if (typeof afficherBanqueCartouches === 'function') {
@@ -2788,7 +2672,6 @@ window.niveauxDeLaMatrice = niveauxDeLaMatrice;
 window.rendreChaineCartouche = rendreChaineCartouche;
 window.dupliquerCartouche = dupliquerCartouche;
 window.supprimerCartoucheConfirm = supprimerCartoucheConfirm;
-window.chargerCartouchesRetroaction = chargerCartouchesRetroaction;
 window.sauvegarderCartouche = sauvegarderCartouche;
 window.compterPorteursCartoucheDans = compterPorteursCartoucheDans;                     // #967
 window.compterPorteursHomonymesCartouche = compterPorteursHomonymesCartouche;         // #967

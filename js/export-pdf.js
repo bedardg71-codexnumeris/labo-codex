@@ -809,26 +809,12 @@ async function exporterProductionsEnPDF() {
  */
 async function exporterCartoucheSelectionneeEnPDF() {
     try {
-        // Utiliser la cartouche active en priorite (nouvelle interface sidebar)
-        let cartouche = window.cartoucheActuel || null;
-
-        // Fallback : anciens selects caches (compatibilite)
-        if (!cartouche) {
-            const grilleId = document.getElementById('selectGrilleRetroaction')?.value;
-            const cartoucheId = document.getElementById('selectCartouche')?.value;
-
-            if (!grilleId || !cartoucheId) {
-                alert('Veuillez d\'abord s\u00e9lectionner une cartouche.');
-                return;
-            }
-
-            let cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-            if (!Array.isArray(cartouches)) cartouches = [cartouches];
-            cartouche = cartouches.find(c => c.id === cartoucheId);
-        }
+        // La cartouche ouverte dans la fiche. #628 (1.306) : le repli sur les deux menus du
+        // bloc caché est retiré avec eux ; le bouton ne paraît que sur une cartouche ouverte.
+        const cartouche = window.cartoucheActuel || null;
 
         if (!cartouche) {
-            alert('Cartouche introuvable.');
+            alert('Veuillez d\'abord s\u00e9lectionner une cartouche.');
             return;
         }
 
