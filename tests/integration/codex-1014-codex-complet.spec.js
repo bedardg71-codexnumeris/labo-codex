@@ -132,9 +132,10 @@ test.describe('#1014 — le codex emporte la corbeille et la Modélisation', () 
 
     test('une copie à la corbeille et un fichier de Modélisation partent dans le codex et reviennent, lisibles', async ({ page, browser }) => {
         const codex = await fabriquerCodex(page);
-        // Mesuré le 2 oct. 2026 : `fichiersModelisation` passe par cle() mais n'est pas au registre de
-        // trimestres.js ; la clé reste nue, donc globale. Le codex l'emporte sous les deux formes.
-        expect(codex.cles.modelisation, 'la Modélisation est une clé globale (nue)').toBe('fichiersModelisation');
+        // ↻ 27 déc. 2026 (tableau blanc, lot A) : `fichiersModelisation` est maintenant au registre de trimestres.js,
+        // rangée par trimestre. Ce banc tourne sur un espace SANS trimestre, où `cle()` rend toute clé nue : la liste y
+        // reste sous son nom seul. Le codex l'emporte sous les deux formes (préfixée : fichiers-restes-1077).
+        expect(codex.cles.modelisation, 'sans trimestre, la liste est sous son nom seul').toBe('fichiersModelisation');
         expect(codex.entrees, 'les trois fichiers sont dans le codex').toEqual([
             'travaux/' + MODELE + '.png', 'travaux/' + JETEE + '.png', 'travaux/' + ACTIVE + '.png'
         ].sort());

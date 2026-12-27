@@ -351,7 +351,10 @@ function _clesDesListesDeFichiers(cles, listes) {
  * Les listes du démo dont les ids désignent des fichiers : copies, corbeille, annotations
  * (celles-ci par `fichierId`).
  */
-var LISTES_DU_DEMO = ['demo_fichiersTravaux', 'demo_corbeilleFichiers', 'demo_annotationsTravaux'];
+// Tableau blanc, lot A (27 déc. 2026) : `demo_fichiersModelisation`, les documents ouverts au tableau blanc pendant la
+// démo. Avant ce lot, leur liste était commune aux trimestres et à la démo ; sans ce nom, un document ouvert en démo ne
+// serait plus reconnu comme étant du démo.
+var LISTES_DU_DEMO = ['demo_fichiersTravaux', 'demo_corbeilleFichiers', 'demo_annotationsTravaux', 'demo_fichiersModelisation'];
 
 function _estCleDuDemo(cle) {
     return typeof cle === 'string' && cle.indexOf('demo_') === 0;
@@ -884,7 +887,8 @@ var MOTS_DU_TRAVAIL_SANS_TRIMESTRE = {
     evaluationsSauvegardees: ['évaluation', 'évaluations'],
     interventions: ['intervention', 'interventions'],
     presences: ['présence', 'présences'],
-    fichiersTravaux: ['fichier de production', 'fichiers de production']
+    fichiersTravaux: ['fichier de production', 'fichiers de production'],
+    fichiersModelisation: ['document du tableau blanc', 'documents du tableau blanc']   // tableau blanc, lot A (mots à valider)
 };
 
 /** Le travail d'avant tout trimestre d'un espace (trimestres.js en tient la règle) ; `donnees` omis : le stockage. */
@@ -973,6 +977,21 @@ function _trimestreActifDe(donnees) {
     return actif || null;
 }
 
+/** Un trimestre réel (pas celui de la démo) figure-t-il dans cet espace lu ? */
+function _aUnTrimestreReelDans(donnees) {
+    var liste = Array.isArray(donnees && donnees.trimestres) ? donnees.trimestres : [];
+    return liste.some(function(t) { return t && t.id && t.id !== 'demo' && t.isDemo !== true; });
+}
+
+/**
+ * Tableau blanc, lot A (27 déc. 2026) — un codex d'avant ce lot, ouvert ou réuni, ramène l'ancienne liste commune des
+ * documents du tableau blanc : elle est répartie entre les trimestres (js/tableau-blanc-rangement.js). Sans cette
+ * liste, rien n'est fait. Ne fait jamais échouer l'ouverture ni la réunion : le démarrage suivant réessaie.
+ */
+async function _rangerLesDocumentsDuTableauBlanc() {
+    if (window.TableauBlancRangement) await window.TableauBlancRangement.rangerSansEchec();
+}
+
 /** Deux listes dont chaque élément porte un `id` : ceux de `nue` absents de `cible` y sont ajoutés (la cible gagne). */
 function _unirParId(cible, nue) {
     var dejaLa = {};
@@ -1028,6 +1047,11 @@ function _unirLeTravail(nomCle, cible, nue) {
 function _verserLeTravailSansTrimestre(local, externe) {
     var trimestre = _trimestreActifDe(local) || _trimestreActifDe(externe);
     var travail = trimestre ? _travailSansTrimestre(local) : [];
+    // Tableau blanc, lot A (27 déc. 2026) : quand un trimestre réel existe déjà ici, une liste nue des documents du
+    // tableau blanc n'est pas du travail d'avant tout trimestre : c'est l'ancienne liste commune. Elle ne se verse pas
+    // dans le trimestre actif ; `TableauBlancRangement.ranger` la répartit après la réunion, chaque document avec ses
+    // annotations.
+    if (_aUnTrimestreReelDans(local)) travail = travail.filter(function(t) { return t.cle !== 'fichiersModelisation'; });
     if (travail.length === 0) return { local: local, verses: [], trimestre: trimestre };
     var apres = Object.assign({}, local);
     var verses = [];
@@ -1470,6 +1494,9 @@ async function chargerCodex(fichierZip) {
             console.warn('[Codex] #336 purge de l\'espace précédent impossible :', ePurge.message || ePurge);
         }
     }
+
+    // 5 quater. Tableau blanc, lot A : après la purge (elle retirerait les listes par trimestre que le fichier ne porte pas).
+    await _rangerLesDocumentsDuTableauBlanc();
 
     // 6. Mettre à jour l'état
     _majProgression(98, 'Finalisation…');
@@ -3353,7 +3380,7 @@ var MOTS_DES_ELEMENTS = {
     annotationsTravaux: ['annotation', 'annotations'],
     fichiersTravaux: ['production', 'productions'],
     corbeilleFichiers: ['production à la corbeille', 'productions à la corbeille'],
-    fichiersModelisation: ['production de modélisation', 'productions de modélisation'],
+    fichiersModelisation: ['document du tableau blanc', 'documents du tableau blanc'],   // tableau blanc, lot A (27 déc. 2026)
     chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation'],   // #1186 : le mot de l'écran Rythme
     dossiersService: ['dossier d\'aide', 'dossiers d\'aide'],   // 1.290, lot B : une rangée par dossier qui diffère
     groupeEtudiants: ['élève', 'élèves'],   // 1.299, lot B bis : la liste des élèves se réunit élève par élève
@@ -5779,6 +5806,9 @@ async function actionFusionner() {
         function(pct, msg) {
             _majProgression(50 + Math.round(pct * 0.4), 'Écriture des données…', msg);
         });
+
+    // 8 bis. Tableau blanc, lot A : l'autre codex a pu ramener l'ancienne liste commune des documents.
+    await _rangerLesDocumentsDuTableauBlanc();
 
     // 9. Synchroniser le cache localStorage
     _majProgression(90, 'Synchronisation du cache…');

@@ -97,7 +97,8 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         // ↻ 1.288, lot D (23 déc. 2026) : `nav-labo` perd « observation », la page étant passée dans Suivi sous le nom « Dépistage »
         // (réécriture soumise à Grégoire au rapport du lot).
         contient('js/accompagnement-contenu-hover.js', 'Analyser ta démarche et animer ta classe : animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.');
-        contient('js/accompagnement-contenu-hover.js', 'Questions flash, tirage au sort, formation d\\\'équipes et modélisation pour l\\\'animation en classe.');
+        // ↻ 27 déc. 2026 (tableau blanc, lot A) : « modélisation » y nommait l'outil, devenu « Tableau blanc » (mot soumis à Grégoire).
+        contient('js/accompagnement-contenu-hover.js', 'Questions flash, tirage au sort, formation d\\\'équipes et tableau blanc pour l\\\'animation en classe.');
         contient('js/accompagnement-contenu-hover.js', '\'nav-labo-animation\':');
         contient('js/accompagnement-contenu-hover.js', '\'nav-eval-rythme\':');
         contient('js/accompagnement-contenu-hover.js', '\'outil-modelisation\':');

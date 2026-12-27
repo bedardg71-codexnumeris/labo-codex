@@ -886,6 +886,11 @@ function demarrerLApplication() {
             }
         }
 
+        // Tableau blanc, lot A (27 déc. 2026) : l'ancienne liste commune des documents du tableau blanc est répartie
+        // entre les trimestres, chaque document avec ses annotations (js/tableau-blanc-rangement.js). Pas de drapeau :
+        // la présence de l'ancienne clé déclenche la reprise, et un échec la laisse en place pour le démarrage suivant.
+        await window.TableauBlancRangement.rangerSansEchec();
+
         // #684 (15 oct. 2026) : les anciens noms du matériel de départ, une fois. APRÈS la
         // migration des cartouches : elle lit `<trim>_cartouches_GRILLE_GENERIQUE`. Le
         // drapeau voyage avec le codex : un codex qui ne le porte pas le retire à

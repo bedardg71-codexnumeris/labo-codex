@@ -863,7 +863,7 @@ const TOOLTIPS = {
         'Inscris le dossier d\'un·e étudiant·e au registre, et retrouve ses résultats dans les cours suivants.',
     // #1237 (23 déc. 2026) : « Animation » vient de Suivi (ex-`nav-suivi-animation`) et gagne la modélisation. Texte validé par Grégoire le 23 déc. 2026, 14 h 16, comme celui de `nav-labo` (14 h 15).
     'nav-labo-animation':
-        'Questions flash, tirage au sort, formation d\'équipes et modélisation pour l\'animation en classe.',
+        'Questions flash, tirage au sort, formation d\'équipes et tableau blanc pour l\'animation en classe.',
 
     // --- Labo > Études ---
 
