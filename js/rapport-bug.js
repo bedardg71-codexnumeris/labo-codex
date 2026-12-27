@@ -511,6 +511,7 @@ function noterEcran() {
     enregistrerAction('écran', ecran);
     // 1.278 : le compteur de pages lit le même écran, par sa table fermée (js/mesure-usage.js).
     window.MesureUsage?.pageOuverte(ecran);
+    window.AccueilOutils?.ecranOuvert(ecran);   // « Tes outils » (27 déc. 2026) : les deux cartes récentes de l'accueil
 }
 
 /** Pose l'observateur unique : la classe du <body>, celle de chaque section et sous-section, et l'hôte de la vue d'orthopédagogie. */

@@ -286,6 +286,9 @@
         // hors de lui. Son nom ne contient l'id d'aucun trimestre : `supprimerTrimestre` ne l'atteint pas.
         // Seul écrivain : js/cloture-trimestre.js.
         'trimestresClosDefinitivement',
+        // « Tes outils » (27 déc. 2026) : le choix des cartes de l'accueil, `{ version: 1, cartes: [identifiants] }`. Il ne
+        // change pas d'un trimestre à l'autre. Seul écrivain : js/accueil-outils.js.
+        'outilsAccueil',
         // Orthopédagogie, lot 1 (2 déc. 2026, décision de Grégoire) : le magasin d'un service vit HORS trimestre. Un dossier
         // par élève, ouvert en permanence, qui traverse les années : global, jamais préfixé ; survit à supprimerTrimestre.
         // Seul écrivain : js/orthopedagogie/dossiers-service.js. Schéma : docs/orthopedagogie/SCHEMA-dossiers-service.md.

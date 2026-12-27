@@ -2,6 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
+> **Dernier ID utilisé : #1415** (27 déc. 2026, `lot/1.307-tes-outils-a-composer` — #1415 : « Tes outils », à composer soi-même, visé pour la 1.307 ; #1398 à #1414 pris sur les branches de la 1.305 et d'autres lots)
 > **Dernier ID utilisé : #1397** (26 déc. 2026, `assemblage/1.300.0-2026-12-26` — #1397 : le curseur perdu d'une phrase à l'autre dans un critère algorithmique, corrigé ; #1396 pris par la 1.298.0, #1392 et #1393 par des branches de la 1.304)
 > **Dernier ID utilisé : #1391** (24 déc. 2026, `lot/1.300-b-reperes-et-depistage-2026-12-24` — #1391 : un critère qui ressemble à un critère de la grille de dépistage sans lui être égal sort du suivi sans avis ; mesuré sur les branches des 23 et 24 déc. : #1391 libre, à revérifier à l'assemblage)
 > **Dernier ID utilisé : #1395** (25 déc. 2026, `docs/backlog-1395-presences-2026-12-25` — #1395 : les présences à la réunion de deux codex ; #1391 à #1394 pris sur des branches de la 1.300 et de la 1.304)
@@ -160,6 +161,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1415 · « Tes outils », à composer soi-même, 27 décembre 2026 (demandé par Grégoire ; visé pour la 1.307)
+
+- [x] **#1415 – Les huit outils fixes de l'accueil deviennent des raccourcis qu'on choisit.** Demandé par Grégoire le 27 déc. 2026 (maquette approuvée à 12 h 06, feu vert à 12 h 28, version choisie à 12 h 31 : la 1.307, après le ménage du code). En tête, deux cartes récentes placées toutes seules ; ensuite les cartes choisies, dans l'ordre et le nombre voulus, prises dans une banque d'une carte par sous-onglet de Cadre, Conception, Évaluation, Suivi et Labo. Réglage par la petite icône des palettes (« Personnaliser ») ou un appui long : « − », glisser, « + », « Annuler », « Cartes de départ », « Terminé » ; au clavier, flèches, Suppr, Échap. Le choix se range dans `outilsAccueil` (clé globale, dans le codex) ; les récentes, dans le `localStorage` de l'appareil. Module `js/accueil-outils.js`. Bancs : `tests/unit/accueil-outils-2026-12-27.test.js`, `tests/integration/accueil-tes-outils-2026-12-27.spec.js` (Chromium dans le nuage). **Reste à Grégoire** : Safari et l'iPad (appui long, glisser, balayage qui défile), les suppositions et les textes du rapport (`plans de travail/RAPPORT-2026-12-27-tes-outils-a-composer.md`), dont trois descriptions à revoir (une nomme une minuterie introuvable) et la réponse de l'Aide. Hors du lot : l'accueil des services, la vue simple, la carte « Tableau blanc ».
 
 ### #1396 · « Clore » offert sur un trimestre qu'on vient d'activer, 25 décembre 2026 (vécu par Grégoire, iPad, 1.294.0 ; fait dans la 1.298.0)
 

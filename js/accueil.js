@@ -19,6 +19,8 @@
 function afficherAccueil() {
     const conteneur = document.getElementById('accueil-contenu');
     if (!conteneur) return;
+    // « Tes outils » (27 déc. 2026) : pendant qu'une carte est tenue ou glissée, le redessin attend le lâcher.
+    if (window.AccueilOutils && window.AccueilOutils.remettreLeRedessin(afficherAccueil)) return;
 
     afficherAccueilContenu(conteneur);
 }
