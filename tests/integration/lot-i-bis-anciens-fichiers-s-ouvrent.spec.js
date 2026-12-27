@@ -129,6 +129,23 @@ function verifierRaiEtSoloAllumes(r) {
     expect(apres, '#1118 : rien d\'autre ne change dans les préférences').toEqual({ ...avant, activerRai: true, afficherDescriptionsSOLO: true });
 }
 
+// 1.300.0 (26 déc. 2026) — LA RÉFÉRENCE N'EST PAS RÉAJUSTÉE NON PLUS. Depuis la première correction de calcul déclarée
+// (js/notes-changees.js), chaque note gardée dit la correction sous laquelle elle a été calculée (`actuel.correction`).
+// L'empreinte des indices se compare donc sans cette marque, et `verifierMarqueDeCorrection` dit ce que la marque doit être :
+// un indice qui bougerait pour une autre raison rougirait encore.
+const CLE_DES_INDICES = 'a2031_indicesCP';
+const sansMarque1300 = (empreintes, r) => {
+    const indices = JSON.parse(r.apres[CLE_DES_INDICES]);
+    Object.values(indices).forEach((e) => { if (e && e.actuel) delete e.actuel.correction; });
+    return { ...empreintes, [CLE_DES_INDICES]: sha(JSON.stringify(stable(indices))) };
+};
+async function verifierMarqueDeCorrection(page, r) {
+    const declaree = await page.evaluate(() => window.NotesChangees.CORRECTIONS.at(-1).version);
+    const marques = Object.values(JSON.parse(r.apres[CLE_DES_INDICES])).filter((e) => e && e.actuel).map((e) => e.actuel.correction);
+    expect(marques.length, 'le fichier porte au moins une note').toBeGreaterThan(0);
+    marques.forEach((m) => expect(m, '1.300.0 : chaque note dit la correction de son calcul').toBe(declaree));
+}
+
 function empreintesDeLEcart(avant, apres) {
     const ecart = {};
     for (const c of Object.keys(apres)) if (avant[c] !== apres[c]) ecart[c] = sha(apres[c]);
@@ -221,9 +238,10 @@ test.describe('Lot I bis — une ancienne copie de secours s\'ouvre encore, par 
         }
         // (2) Empreintes : tout ce que l'ouverture a écrit, comme à 1.172.0.
         expect(Object.keys(REFERENCE.json.empreintes).length, 'la référence n\'est pas vide').toBeGreaterThan(5);
-        expect(sauf1118(saufLot3(saufT2(r.empreintes)))).toEqual(saufLot3(saufT2(sauf1012(REFERENCE.json.empreintes))));
+        expect(sansMarque1300(sauf1118(saufLot3(saufT2(r.empreintes))), r)).toEqual(saufLot3(saufT2(sauf1012(REFERENCE.json.empreintes))));
         verifierProductionsSansLeDemo(r);
         verifierRaiEtSoloAllumes(r);
+        await verifierMarqueDeCorrection(page, r);
         verifierGrillesEntieres(r);
         expect(r.avant.demo_groupeEtudiants, '#1012 : l\'espace neuf a un groupe démo').toBeDefined();
         expect(r.apres.demo_groupeEtudiants, '#1012 : le groupe démo de l\'espace n\'est pas vidé').toBe(r.avant.demo_groupeEtudiants);
@@ -263,9 +281,10 @@ test.describe('Lot I bis — une ancienne copie de secours s\'ouvre encore, par 
         expect(JSON.parse(r.apres['a2031_fichiersTravaux']).map((f) => f.id)).toEqual(['FT_BANC_1']);
         // (2) Empreintes : comme à 1.172.0.
         expect(Object.keys(REFERENCE.zip.empreintes).length, 'la référence n\'est pas vide').toBeGreaterThan(5);
-        expect(sauf1118(saufLot3(saufT2(r.empreintes)))).toEqual(saufLot3(saufT2(sauf1012(REFERENCE.zip.empreintes))));
+        expect(sansMarque1300(sauf1118(saufLot3(saufT2(r.empreintes))), r)).toEqual(saufLot3(saufT2(sauf1012(REFERENCE.zip.empreintes))));
         verifierProductionsSansLeDemo(r);
         verifierRaiEtSoloAllumes(r);
+        await verifierMarqueDeCorrection(page, r);
         verifierGrillesEntieres(r);
         expect(r.avant.demo_groupeEtudiants, '#1012 : l\'espace neuf a un groupe démo').toBeDefined();
         expect(r.apres.demo_groupeEtudiants, '#1012 : le groupe démo de l\'espace n\'est pas vidé').toBe(r.avant.demo_groupeEtudiants);

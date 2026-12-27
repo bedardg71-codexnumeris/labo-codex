@@ -21,7 +21,7 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
 
 const PROD = 'PROD_1';
-const LIBELLES = { importe: 'Importé', annote: 'Annoté', evalue: 'Évalué', 'non-recu': 'Non reçu' };
+const LIBELLES = { importe: 'Importée', annote: 'Annotée', evalue: 'Évaluée', 'non-recu': 'Non reçue' };
 
 /** Une ligne de la Liste, comme `genererLigneEvaluation` l'écrit : sa pastille de statut et, s'il a un fichier, son menu. */
 function ligne(da, statut, { fichier, production = PROD } = {}) {
@@ -132,9 +132,9 @@ describe('« Automatiser tes commentaires », « Poser tes codes » : aligné', 
 
 describe('la Liste rendue ici est celle de js/liste-evaluations.js', () => {
     const LISTE = lire('js/liste-evaluations.js');
-    it('la pastille du statut porte l’identifiant du statut en classe, et « importe » se dit « Importé »', () => {
+    it('la pastille du statut porte l’identifiant du statut en classe, et « importe » se dit « Importée »', () => {
         expect(LISTE).toContain('<span class="travaux-badge-pill ${echapperHtml(statutW)}"');
-        expect(LISTE).toContain("'importe': 'Importé'");
+        expect(LISTE).toContain("'importe': 'Importée'");
     });
     it('le menu « Actions… » offre « Annoter » par une option `annoter|fichier|production`', () => {
         expect(LISTE).toContain('<option value="annoter|${echapperHtml(fichierId)}|${echapperHtml(prodId)}">Annoter</option>');

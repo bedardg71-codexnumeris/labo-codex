@@ -221,6 +221,10 @@
         // 🆕 Les notes livrées (24 déc. 2026) : la note finale de chaque élève, inscrite à « Clore », un objet { [da]: { note, retenue } }.
         // Propriétaire : js/cloture-trimestre.js. Nommée aussi par CorrectionDA, la Réserve et le retrait d'un groupe.
         'notesLivrees',
+        // 🆕 Les notes changées par une correction de Luciole (25 déc. 2026) : l'ancienne et la nouvelle note du cours, un objet
+        // { [da]: { avant, maintenant, pratique, correction, date, vu, gardee } }. Propriétaire : js/notes-changees.js.
+        // Nommée aussi par CorrectionDA et la Réserve.
+        'notesChangees',
         // 🆕 #1043 (10 déc. 2026) : les jetons et les jugements de dénotation, par trimestre ET par groupe-cours (règle
         // de Grégoire, 9 déc. 2026 : « Les jetons ne sont pas transmissibles d'un trimestre à l'autre ou d'un cours à
         // l'autre. » ; groupe-cours plutôt que cours : sa décision du 10 déc.). Clé RÉELLE composée :

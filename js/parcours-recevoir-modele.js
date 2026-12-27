@@ -130,7 +130,7 @@
             confirme: "C'est fait : les trois productions sont importées.",
             lieuSuite: ": c'est là que tu vois où en est chaque production de ton groupe.",
             lignes: [
-                "Loutre Enjouée, Tapir Doux et Antilope Vaillante : « Importé ». Leur production attend d'être annotée et évaluée",
+                "Loutre Enjouée, Tapir Doux et Antilope Vaillante : « Importée ». Leur production attend d'être annotée et évaluée",
                 "Les sept autres étudiant·es ont déjà leur évaluation, posée par l'exemple, sans fichier : l'export, à la fin, portera ainsi sur une classe entière"
             ],
             consignes: ["Sur la ligne de Loutre Enjouée, touche « Actions › Annoter »"],

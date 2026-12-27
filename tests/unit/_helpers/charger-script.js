@@ -211,6 +211,16 @@ export function poserObjetSuiviParDefaut(fauxWindow, cheminRelatifProjet) {
     if (/(^|\/)interventions\.js$/.test(String(cheminRelatifProjet)) && !fauxWindow.BilanIntervention) {
         new Function('window', readFileSync(path.join(racineProjet, 'js/interventions-bilan.js'), 'utf8'))(fauxWindow);
     }
+    // #1201 (1.300, lot B) : `js/contexte-qualification.js` demande à la copie si elle est en points
+    // (`grilleEntierementEnPoints`, `evaluationEnPoints`, js/gabarits-utils.js, chargé avant lui par index.html).
+    // Les VRAIS, quand le banc ne les donne pas, lus dans un bac jetable : le module sème aussi les gabarits de départ
+    // quand la page est prête, ce qu'une page restée « en chargement » ne déclenche jamais.
+    if (/(^|\/)contexte-qualification\.js$/.test(String(cheminRelatifProjet)) && !fauxWindow.grilleEntierementEnPoints) {
+        const utils = {};
+        new Function('window', 'document', readFileSync(path.join(racineProjet, 'js/gabarits-utils.js'), 'utf8'))(utils, { readyState: 'loading', addEventListener() {} });
+        fauxWindow.grilleEntierementEnPoints = utils.grilleEntierementEnPoints;
+        if (!fauxWindow.evaluationEnPoints) fauxWindow.evaluationEnPoints = utils.evaluationEnPoints;
+    }
     if (!String(cheminRelatifProjet).endsWith('profil-etudiant-calculs.js')) return;
     for (const [nom, fichier] of [['CriteresDuCours', 'js/pratiques/criteres-du-cours.js'], ['ObjectifsDesCriteres', 'js/pratiques/objectifs-des-criteres.js'], ['ObjetSuivi', 'js/pratiques/objet-suivi.js']]) {
         if (fauxWindow[nom]) continue;

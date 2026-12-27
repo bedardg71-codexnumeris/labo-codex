@@ -552,7 +552,7 @@
         lieuSuite: ": c'est là que tu vois où en est chaque production de ton groupe.",
         lignes: function () {
             return [
-                note("Chaque production est rangée sous le nom de son étudiant·e, avec le statut « Importé ». Qui n'a rien remis reste « Non reçu » : tu vois d'un coup d'œil qui relancer."),
+                note("Chaque production est rangée sous le nom de son étudiant·e, avec le statut « Importée ». Qui n'a rien remis reste « Non reçue » : tu vois d'un coup d'œil qui relancer."),
                 note("Une production est sous le mauvais nom ? « Actions › Réassigner » la déplace."),
                 consigne("Sur la ligne d'une production importée, touche « Actions › Annoter »")
             ];

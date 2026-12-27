@@ -483,6 +483,8 @@ function sauvegarderPreferencesRapport(da) {
     };
 
     db.setSync(cle('preferencesRapport'), preferences);
+    // #1083 (6.5, 1.300) : le geste sur une case « Inclure… » écrivait sans rien dire. Même annonce que « Mes notes ».
+    if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(cle('preferencesRapport'));   // lot F : geste hors témoin (sauvegarderPreferencesRapport)
 }
 
 /**

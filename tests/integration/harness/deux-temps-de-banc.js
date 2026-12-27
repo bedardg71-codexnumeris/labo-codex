@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './attendre-application.js';
 import { flecheVers } from './fleches-de-banc.js';
+import { saisir } from './classe-de-banc.js';
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..', '..'), 'index.html');
@@ -141,28 +142,28 @@ export async function peuplerUnTrimestreReel(page) {
     await ouvrirBloc(page, 'accordeon-gestion-trimestres', null);
     // Le nom du trimestre s'écrit seul, de la session et de l'année (essai novice, lot 1a) : il ne se tape plus.
     await page.selectOption('#v2-sessionTrimestre', 'automne');
-    await page.fill('#v2-anneeTrimestre', '2026');
-    await page.fill('#v2-debutTrimestre', '2026-08-24');
-    await page.fill('#v2-finCours', '2026-12-11');
-    await page.fill('#v2-finTrimestre', '2026-12-21');
+    await saisir(page, '#v2-anneeTrimestre', '2026');
+    await saisir(page, '#v2-debutTrimestre', '2026-08-24');
+    await saisir(page, '#v2-finCours', '2026-12-11');
+    await saisir(page, '#v2-finTrimestre', '2026-12-21');
     await page.click('#v2-btnCreerTrimestre');
     await expect.poll(() => page.evaluate(() => db.getSync('trimestreActif', null))).toBe('a2026');
     await ouvrirBloc(page, 'accordeon-cours', 'nouveauCoursV2');
-    await page.fill('#v2-codeCours', '601-101-MQ');
-    await page.fill('#v2-nomCours', 'Écriture et littérature');
+    await saisir(page, '#v2-codeCours', '601-101-MQ');
+    await saisir(page, '#v2-nomCours', 'Écriture et littérature');
     await page.selectOption('#v2-disciplineCours', '601 Français (langue et littérature)');
-    await page.fill('#v2-ponderation', '2-2-3');
+    await saisir(page, '#v2-ponderation', '2-2-3');
     await page.click('#v2-btnCreerCours');
     await expect.poll(() => page.evaluate(() => (db.getSync('cours', []) || []).length)).toBe(1);
     await ouvrirBloc(page, 'accordeon-enseignant', 'nouveauProfilEnseignantV2');
-    await page.fill('#v2-ens-prenom', 'Camille');
-    await page.fill('#v2-ens-nom', 'Fictive');
-    await page.fill('#v2-ens-courriel', 'camille@exemple.org');
-    await page.fill('#v2-ens-institution', 'Cégep imaginaire');
+    await saisir(page, '#v2-ens-prenom', 'Camille');
+    await saisir(page, '#v2-ens-nom', 'Fictive');
+    await saisir(page, '#v2-ens-courriel', 'camille@exemple.org');
+    await saisir(page, '#v2-ens-institution', 'Cégep imaginaire');
     await page.click('#v2-btnCreerEnseignant');
     await expect.poll(() => page.evaluate(() => (db.getSync('enseignants', []) || []).length)).toBe(1);
     await ouvrirBloc(page, 'accordeon-groupe-etudiants', null);
-    await page.fill('#v2-donneesCollees', ['2390001\t00001\tAlpaga\tAlix', '2390002\t00001\tBaobab\tBasile', '2390003\t00001\tCormoran\tCléo'].join('\n'));
+    await saisir(page, '#v2-donneesCollees', ['2390001\t00001\tAlpaga\tAlix', '2390002\t00001\tBaobab\tBasile', '2390003\t00001\tCormoran\tCléo'].join('\n'));
     // 13 nov. 2026 : « Prévisualiser », touché avant que le bloc ait fini de s'ouvrir, n'ouvrait parfois pas l'aperçu
     // (un essai resté sept minutes sur « Confirmer ») : on le retouche jusqu'à ce que l'aperçu soit là.
     await expect(async () => {
@@ -173,12 +174,12 @@ export async function peuplerUnTrimestreReel(page) {
     await expect.poll(() => page.evaluate(() => (db.getSync(cle('groupeEtudiants'), []) || []).length)).toBe(3);
     await ouvrirBloc(page, 'accordeon-horaire', 'nouveauHoraireV2');
     await page.selectOption('#v2-hor-groupeAssocie', '00001');
-    await page.fill('#v2-hor-nom', 'Jeudi matin');
+    await saisir(page, '#v2-hor-nom', 'Jeudi matin');
     await page.selectOption('#v2-hor-nbSeances', '1');
     await page.selectOption('#v2-hor-seance-0-jour', 'Jeudi');
-    await page.fill('#v2-hor-seance-0-debut', '08:00');
-    await page.fill('#v2-hor-seance-0-fin', '12:00');
-    await page.fill('#v2-hor-seance-0-periodes', '4');
+    await saisir(page, '#v2-hor-seance-0-debut', '08:00');
+    await saisir(page, '#v2-hor-seance-0-fin', '12:00');
+    await saisir(page, '#v2-hor-seance-0-periodes', '4');
     await page.click('#v2-btnCreerHoraire');
     await expect.poll(() => page.evaluate(() => (db.getSync(cle('horaires'), []) || []).length)).toBe(1);
     await ouvrirBloc(page, 'accordeon-groupe-cours', 'nouveauGroupeCoursV2');
@@ -407,7 +408,6 @@ export async function faireLaModelisation(page, { capturer = '', surRemplir = nu
         const x = (da) => { const e = bloc.querySelector('.barre-etudiant[data-da="' + da + '"]'); return e ? Math.round(e.getBoundingClientRect().left) : null; };
         const tous = [...bloc.querySelectorAll('.barre-etudiant[data-da]')];
         const ecart = p.absents.concat([p.retard]);
-        ecart.forEach((da, k) => bloc.querySelector('.barre-etudiant[data-da="' + da + '"]').setAttribute('data-banc', 'point-' + k));
         return { ecart: ecart.map(x), autres: tous.filter((e) => !ecart.includes(e.dataset.da)).map((e) => Math.round(e.getBoundingClientRect().left)) };
     }, m.presences);
     expect(points.autres).toHaveLength(7);
@@ -432,13 +432,22 @@ export async function faireLaModelisation(page, { capturer = '', surRemplir = nu
     //     exiger une flèche qui n'est pas due : 5 rouges sur 8 dès que le banc ne s'enregistre plus en trace. Le banc
     //     attend deux lectures à 400 ms d'écart où la bulle n'a pas bougé de plus de 2 px. Les points, eux, flottent
     //     sans arrêt de haut en bas, et la bulle les suit à 1 px : une égalité stricte ne se produit jamais.
-    const lireGeo = () => page.evaluate(() => {
+    //   · LES POINTS SE DÉSIGNENT PAR CE QU'ILS SONT (#1344, 24 déc. 2026) : le banc les marquait d'un attribut à lui
+    //     (`data-banc`), que la bande emportait quand elle se repeignait une seconde fois ; la lecture trouvait alors
+    //     `null` (2 rouges sur 5, l'essai joué seul, WebKit du nuage). Un point se lit maintenant par son bloc et son DA,
+    //     qui survivent à tout repeint ; et une lecture tombée pendant un repeint se refait au lieu de casser l'essai.
+    const lePoint = (k) => '#section-suivi *:has(> h4[data-tooltip="tdb-assiduite"]) .barre-etudiant[data-da="' + m.presences.absents.concat([m.presences.retard])[k] + '"]';
+    const lireGeo = () => page.evaluate((selecteurs) => {
         const r = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; };
-        return { bulle: r(document.getElementById('parcours-bulle')), points: [0, 1, 2].map((k) => r(document.querySelector('[data-banc="point-' + k + '"]'))) };
-    });
+        const noeuds = [document.getElementById('parcours-bulle')].concat(selecteurs.map((s) => document.querySelector(s)));
+        if (noeuds.some((n) => !n)) return null;
+        return { bulle: r(noeuds[0]), points: noeuds.slice(1).map(r) };
+    }, [0, 1, 2].map(lePoint));
     let geo = null, avant = null;
     await expect.poll(async () => {
-        geo = await lireGeo();
+        const lue = await lireGeo();
+        if (!lue) { avant = null; return false; }   // la bande se repeint : on relira
+        geo = lue;
         const posee = !!avant && Math.abs(geo.bulle.left - avant.left) <= 2 && Math.abs(geo.bulle.top - avant.top) <= 2;
         avant = geo.bulle;
         return posee;
@@ -454,7 +463,7 @@ export async function faireLaModelisation(page, { capturer = '', surRemplir = nu
         groupe.forEach((j) => vus.add(j));
         const pres = Math.min(...groupe.map((j) => ecartEntre(geo.points[j], geo.bulle)));
         if (pres >= 30) {
-            await flecheVers(page, groupe.map((j) => `[data-banc="point-${j}"]`), 'étape 8, un point à l’écart');
+            await flecheVers(page, groupe.map(lePoint), 'étape 8, un point à l’écart');
         } else {
             expect(pres, 'étape 8 : un point trop près de la bulle pour sa flèche reste à découvert').toBeGreaterThan(0);
             expect(groupe, 'étape 8 : seul le point du retard peut rester sans flèche, et seulement à 1180 px de large').toEqual([2]);

@@ -2558,7 +2558,8 @@ function afficherProfilComplet(daOuEl) {
     // 1. Résolution étudiant + état pivot atomique
     const { da, etudiants, eleve } = _resoudreEtudiantProfil(daOuEl);
     if (!eleve) {
-        alert('Étudiant·e introuvable');
+        // #1083 (6.53, 1.300 ; mots validés par Grégoire le 24 déc. 2026) : avant, « Étudiant·e introuvable ».
+        alert('N\'est plus dans le groupe.');
         return;
     }
 

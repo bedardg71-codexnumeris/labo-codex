@@ -70,7 +70,7 @@ test('#1347 : « Dénotation » sans cible, l\'écran dit aussitôt qu\'il en fa
     // une notification. Les mots du motif sont ceux du 23 sept. ; le témoin les amorce en minuscule, comme ses autres raisons.
     const avis = page.locator('#temoin-enregistrement .temoin-enregistrement-echec-texte');
     await expect(avis, 'l\'avis paraît aussitôt').toBeVisible();
-    await expect(avis).toHaveText('Non enregistré – Modifier la pratique : ajoute au moins une cible : sans cible, aucune note ne peut dépasser 59.');
+    await expect(avis).toHaveText('Non enregistré – Modifier la pratique : la dénotation attend au moins une cible. Sans cible, aucune note ne peut dépasser 59.');
     await expect(page.locator('.notification-erreur')).toHaveCount(0);
     await expect(page.locator('#mat-config-denotation')).toBeVisible();
     await expect(page.locator('#mat-den-cibles .editeur-cibles-nom')).toHaveCount(1);

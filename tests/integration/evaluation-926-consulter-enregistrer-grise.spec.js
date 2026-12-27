@@ -103,7 +103,7 @@ test('#927 · la liste nomme l\'évaluation non enregistrée, et le filtre « No
     expect(await page.evaluate(() => document.querySelector('tr[data-evaluation-id="EVAL926B"] .travaux-badge-pill').title),
         'lot C : l\'aide courte').toBe('Non verrouillée : ne compte pas encore dans la note.');
     expect(await badges()).toEqual([
-        { id: 'EVAL926A', badge: 'Évalué', classe: 'evalue' },
+        { id: 'EVAL926A', badge: 'Évaluée', classe: 'evalue' },   // #1082 (5.20, suite) : au féminin, comme le filtre
         { id: 'EVAL926B', badge: 'Non verrouillée', classe: 'non-enregistree' }   // lot C (D1)
     ]);
 

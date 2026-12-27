@@ -369,7 +369,7 @@ describe('#717 · sentinelle : aucun id de cible positionnel dans js/', () => {
    Mesuré au lot N5 (`aa7007e9`) : la gestion enregistrait zéro cible, et toutes les notes étaient alors plafonnées à 59.
    --------------------------------------------------------------------------------------------- */
 // Mot pour mot, VALIDÉ par Grégoire le 23 sept. 2026 ; l'ancienne version proposée ne doit plus paraître.
-const MOTIF_N6 = 'Ajoute au moins une cible : sans cible, aucune note ne peut dépasser 59.';
+const MOTIF_N6 = 'La dénotation attend au moins une cible. Sans cible, aucune note ne peut dépasser 59.';
 
 describe('lot N6 · zéro cible : refusé par la règle du composant, dans les deux écrans', () => {
     it('le composant : zéro cible → le motif, mot pour mot ; une cible → rien à redire', () => {
@@ -392,7 +392,7 @@ describe('lot N6 · zéro cible : refusé par la règle du composant, dans les d
         g.win.raisonPourTemoin = (t) => t.charAt(0).toLowerCase() + t.slice(1);
         expect(await g.win.sauvegarderConfigPratiqueMat()).toBe(false);
         expect(g.store.test_pratiquesConfigurables).toEqual(avant);
-        expect(temoin).toEqual([['ajoute au moins une cible : sans cible, aucune note ne peut dépasser 59.', 'Modifier la pratique', 'test_pratiquesConfigurables']]);
+        expect(temoin).toEqual([['la dénotation attend au moins une cible. Sans cible, aucune note ne peut dépasser 59.', 'Modifier la pratique', 'test_pratiquesConfigurables']]);
         expect(g.notifs).toEqual([]);
         expect(g.questions).toEqual([]);                                   // refusé AVANT la question des coches
         // Lot E1 : « Enregistrer la pratique » est retiré (D0 point 3) ; le refus au changement de champ suffit.

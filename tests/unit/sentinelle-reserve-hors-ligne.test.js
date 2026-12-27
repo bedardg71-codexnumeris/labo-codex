@@ -118,6 +118,12 @@ describe('le gabarit et son entourage', () => {
         const prefixe = gabarit.match(/const PREFIXE = '([^']+)'/)[1];
         expect(arret).toContain("'" + prefixe + "'");
         expect(arret).toMatch(/registration\.unregister\(\)/);
+        // 26 déc. 2026 : le journal des installations porte le même nom dans le gabarit, la page et l'arrêt d'urgence,
+        // hors du préfixe des réserves (`activer` jetterait une réserve du préfixe qui n'est pas une version).
+        const journal = gabarit.match(/const RESERVE_JOURNAL = '([^']+)'/)[1];
+        expect(journal.startsWith(prefixe)).toBe(false);
+        expect(arret).toContain("'" + journal + "'");
+        expect(lire('js', 'reserve-hors-ligne.js')).toContain("const RESERVE_JOURNAL = '" + journal + "'");
         expect(arret).not.toMatch(/addEventListener\('fetch'/);
         const urgence = mkdtempSync(path.join(os.tmpdir(), 'reserve-arret-'));
         try {

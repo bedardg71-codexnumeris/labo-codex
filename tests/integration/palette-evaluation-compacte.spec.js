@@ -129,8 +129,23 @@ const centreNom = (page, nom) => page.evaluate(({ id, nom }) => {
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }, { id: EVALUATION, nom });
 
+// ↻ #1336 (24 déc. 2026), LE BANC REFERMAIT SA PROPRE BULLE. `centreNom` amène le nom à l'écran (`scrollIntoView`) ;
+// l'évènement `scroll` de ce déplacement ne part qu'à la prochaine image du navigateur, donc APRÈS le toucher quand
+// celui-ci suit aussitôt. Or le défilement ferme la bulle, à dessein : elle s'ouvrait au toucher et se refermait dans la
+// foulée (journal des évènements, WebKit du nuage : `click` à 356 ms, bulle ouverte à 369, fermée à 375, `scroll` à 377 ;
+// 19 passages rouges sur 40). Attendre un silence ne suffit pas : sans image à dessiner, l'évènement reste en attente
+// (mesuré : aucun `scroll` en 300 ms, puis il part avec le toucher). Le banc attend donc DEUX images : les `scroll` en
+// attente partent avant les rappels d'une image, le second rappel les sait donc passés. Le doigt d'une personne, lui,
+// ne fait pas défiler la palette en touchant un nom.
+const defilementPasse = (page) => page.evaluate(() => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))));
 const toucherNom = async (page, nom) => {
-    const { x, y } = await centreNom(page, nom);
+    await centreNom(page, nom);
+    await defilementPasse(page);
+    // Le nom est relu là où il est, SANS le ramener : un second `scrollIntoView` relancerait un défilement.
+    const { x, y } = await page.evaluate(({ id, nom }) => {
+        const r = [...document.querySelectorAll(`#${id} .eval-critere-header strong`)].find((s) => s.textContent === nom).getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }, { id: EVALUATION, nom });
     await page.touchscreen.tap(x, y);
 };
 
@@ -344,6 +359,10 @@ test.describe('La palette Évaluation compacte', () => {
         expect(await page.evaluate(() => document.querySelectorAll('.eval-critere-nom-bouton[aria-expanded="true"]').length)).toBe(0);
 
         // Le défilement de la palette la ferme aussi : elle vit dans `body`, elle resterait sur place.
+        // pause-gardee : la grâce du toucher (`HOVER_GRACE_TOUCHER`, 500 ms) ouverte plus haut par le toucher qui a
+        // fermé « Rigueur » : tant qu'elle court, un défilement ne ferme rien, et aucune trace ne dit qu'elle est passée
+        // (#1336 : trois gestes en moins d'une demi-seconde, ce qu'aucun doigt ne fait).
+        await page.evaluate(() => new Promise((r) => setTimeout(r, 600)));
         await toucherNom(page, 'Structure');
         await page.waitForFunction(() => document.getElementById('tooltip-bulle').classList.contains('tooltip-visible'));
         await page.evaluate((id) => document.querySelector(`#${id} > .palette-flottante-contenu`).dispatchEvent(new Event('scroll')), EVALUATION);

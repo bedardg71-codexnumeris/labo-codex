@@ -17,6 +17,12 @@
  *    (message « activer ») ou quand plus aucun onglet n'est ouvert. Jamais de rechargement d'office.
  *  - l'ancienne réserve survit à UNE activation : les onglets restés sur l'ancienne page y trouvent encore
  *    leurs chargements tardifs (démo, HEIC, PDF).
+ *
+ * LE JOURNAL DES INSTALLATIONS (26 déc. 2026). Une installation qui traîne, s'interrompt ou échoue ne se voyait
+ * nulle part : le 25 déc., un iPad est resté quatre heures sur l'ancienne version sans qu'on puisse dire pourquoi.
+ * Chaque tentative laisse maintenant une ligne (début, fin, fichiers rangés, motif du refus) dans une réserve à
+ * part, que la page lit pour le rapport de bug (js/reserve-hors-ligne.js). Aucune donnée de l'utilisateur n'y entre.
+ * Le journal ne fait jamais échouer une installation.
  */
 'use strict';
 
@@ -30,6 +36,11 @@ const URL_ETAT = new URL('__reserve/etat', PORTEE).href;
 const URL_ANCIENS = new URL('__reserve/anciens', PORTEE).href;
 const URL_DOCUMENT = new URL('./', PORTEE).href;
 const EN_PARALLELE = 6;
+// Le journal : hors du préfixe des réserves (`activer` jette toute réserve du préfixe qui n'est pas une version).
+const RESERVE_JOURNAL = 'luciole-journal-des-installations';
+const URL_JOURNAL = new URL('__reserve/journal', PORTEE).href;
+const JOURNAL_MAX = 12;       // les douze dernières tentatives
+const PAS_DU_JOURNAL = 50;    // l'avancement s'écrit tous les cinquante fichiers
 
 const TYPES_ATTENDUS = {
     js: /javascript/,
@@ -110,14 +121,52 @@ async function nombreDeFichiers(nomReserve) {
     return cles.filter((r) => !r.url.startsWith(new URL('__reserve/', PORTEE).href)).length;
 }
 
+let fileDuJournal = Promise.resolve();   // une écriture à la fois : lire, modifier, récrire
+
+/** Écrit ou complète la ligne de CETTE tentative (reconnue à son build et à son début). */
+function noterAuJournal(debut, champs) {
+    fileDuJournal = fileDuJournal.then(async () => {
+        const lu = await lireJson(RESERVE_JOURNAL, URL_JOURNAL);
+        const tentatives = Array.isArray(lu) ? lu : [];
+        let tentative = tentatives.find((t) => t && t.build === RESERVE.build && t.debut === debut);
+        if (!tentative) {
+            tentative = { build: RESERVE.build, beta: RESERVE.beta, debut: debut, sur: RESERVE.fichiers.length };
+            tentatives.push(tentative);
+        }
+        Object.assign(tentative, champs);
+        await (await caches.open(RESERVE_JOURNAL)).put(URL_JOURNAL, reponseJson(tentatives.slice(-JOURNAL_MAX)));
+    }).catch(() => {});
+    return fileDuJournal;
+}
+
 async function installer() {
     const debut = Date.now();
+    let ranges = 0;
+    // « en cours » d'abord : une installation que le navigateur interrompt ne passe jamais par le `catch`.
+    await noterAuJournal(debut, { issue: 'en cours', ranges: 0 });
+    try {
+        await remplirLaReserve(debut, () => {
+            ranges++;
+            if (ranges % PAS_DU_JOURNAL === 0) noterAuJournal(debut, { ranges: ranges });
+        });
+        await noterAuJournal(debut, { issue: 'complete', fin: Date.now(), ranges: ranges });
+    } catch (erreur) {
+        const motif = String((erreur && erreur.message) || erreur).slice(0, 200);
+        await noterAuJournal(debut, { issue: 'echec', fin: Date.now(), ranges: ranges, motif: motif });
+        throw erreur;
+    }
+}
+
+async function remplirLaReserve(debut, unDePlus) {
     await exigerLaVersionDuServeur();
     await caches.delete(NOM);   // le reste d'un essai interrompu
     const reserve = await caches.open(NOM);
     try {
         await reserve.put(URL_ETAT, reponseJson({ complet: false, debut: debut }));
-        await parLots(RESERVE.fichiers, EN_PARALLELE, (adresse) => ranger(reserve, adresse));
+        await parLots(RESERVE.fichiers, EN_PARALLELE, async (adresse) => {
+            await ranger(reserve, adresse);
+            unDePlus();
+        });
         await exigerLaVersionDuServeur();
         const compte = await nombreDeFichiers(NOM);
         if (compte !== RESERVE.fichiers.length) {

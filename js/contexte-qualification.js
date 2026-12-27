@@ -149,6 +149,23 @@ function _signatureDesPlages(echelle) {
 }
 
 /**
+ * #1201 (1.300) — UNE COPIE QUI NE DIT RIEN D'UNE ÉCHELLE. Le critère est la copie, pas la famille de la pratique :
+ *   · sa grille est entièrement en points (`grilleEntierementEnPoints`, la règle de l'évaluation, #941 S1), même si
+ *     la copie porte encore l'échelle posée d'office avant le 24 sept. ;
+ *   · sa grille est introuvable (supprimée, autre poste) : la copie elle-même le dit (`evaluationEnPoints`) ;
+ *   · elle n'a ni grille ni critère (tableau de notation) et ne désigne aucune échelle.
+ * Sans cette garde, `obtenirEchelleResolue(null)` prêterait à une copie en points la seule échelle de la bibliothèque.
+ * Une copie à niveaux restée sans échelle désignée garde cette lecture-là, dans toutes les pratiques.
+ */
+function _copieSansEchelle(evaluation, grilles) {
+    const grille = evaluation.grilleId ? grilles.find((g) => g && g.id === evaluation.grilleId) : null;
+    if (grille) return window.grilleEntierementEnPoints(grille);
+    if (window.evaluationEnPoints(evaluation)) return true;
+    const sansCritere = !Array.isArray(evaluation.criteres) || evaluation.criteres.filter(Boolean).length === 0;
+    return sansCritere && !evaluation.echelleId;
+}
+
+/**
  * L'échelle dans laquelle se lit la performance du groupe : celle des copies qui comptent, pas celle
  * rangée dans la bibliothèque du trimestre (une bibliothèque peut en contenir plusieurs, sans qu'aucune
  * ne serve). DÉCISION DE GRÉGOIRE (30 oct. 2026, 11 h 33) : dans TOUTES les pratiques, quand cette échelle
@@ -160,10 +177,6 @@ function _signatureDesPlages(echelle) {
 function _echelleDeLaPerformance() {
     const designation = (typeof designerPratiqueActive === 'function') ? designerPratiqueActive() : null;
     if (!designation || designation.etat !== 'ok') return { echelle: null, raison: 'sans-pratique' };
-    // Une copie en points n'a pas d'échelle, et rien ne change pour elle. Sans cette garde, `obtenirEchelleResolue(null)`
-    // lui prêterait la seule échelle de la bibliothèque. Standards et dénotation gardent leur lecture de toujours.
-    const sansEchelleSiNonDesignee = designation.famille === 'sommative' || designation.famille === 'specifications';
-
     const toutes = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
     const productions = obtenirDonneesSelonMode('productions') || [];
     const diag = window.ProductionDiagnostique;
@@ -175,10 +188,10 @@ function _echelleDeLaPerformance() {
         : null;
     const copies = (diag ? diag.filtrerEvaluations(toutes, productions) : toutes)
         .filter((e) => e && (!dasDuGroupe || dasDuGroupe.has(String(e.etudiantDA))) && window.evaluationEntreDansLaNote(e));
+    const grilles = db.getSync(cle('grillesTemplates'), []) || [];
 
     const parSignature = new Map();
-    new Set(copies.map((e) => e.echelleId || '')).forEach((id) => {
-        if (!id && sansEchelleSiNonDesignee) return;
+    new Set(copies.filter((e) => !_copieSansEchelle(e, grilles)).map((e) => e.echelleId || '')).forEach((id) => {
         const echelle = window.obtenirEchelleResolue(id || null);
         if (!echelle) return;
         const signature = _signatureDesPlages(echelle);

@@ -3772,7 +3772,9 @@ var LIBELLES_DES_CLES = {
     // La note retenue (8 déc. 2026) : un objet { [da]: entrée }. Mots PROPOSÉS (rapport du 8 déc.).
     notesRetenues: { nom: 'les notes que tu as fixées', unite: 'note' },
     // Les notes livrées (24 déc. 2026), inscrites à « Clore » : un objet { [da]: entrée }. Mots validés par Grégoire le 24 déc. 2026, 10 h 21 (rapport du lot E, N12).
-    notesLivrees: { nom: 'les notes finales livrées', unite: 'note' }
+    notesLivrees: { nom: 'les notes finales livrées', unite: 'note' },
+    // Les notes changées par une correction de Luciole (25 déc. 2026) : un objet { [da]: entrée }. Mot validé par Grégoire le 25 déc. 2026, 14 h 21 (rapport du lot, M7).
+    notesChangees: { nom: 'la liste des notes changées par une correction', unite: 'note' }
 };
 
 function _majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }

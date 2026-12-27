@@ -26,6 +26,23 @@ export const ELEVES = [
 
 export const bulle = (page) => page.locator('#parcours-bulle');
 
+/**
+ * UNE SAISIE QUI A PRIS (#1344, #1345 ; 24 déc. 2026). `page.fill` pose le focus sur le champ, puis insère le texte là où
+ * EST le focus. Or, à l'arrivée d'une étape, le moteur donne le focus à la bulle (`allerA`, js/parcours-moteur.js), jusqu'à
+ * 300 ms après que la bulle a changé de texte ; et « Nouveau cours » ou « Nouveau profil » le donnent à leur premier champ.
+ * Quand l'un des deux tombait entre le focus et l'insertion du banc, le texte partait dans le vide : le champ restait
+ * vide, « Créer » ou « Prévisualiser » refusait, et la mise en place attendait une suite qui ne venait pas (journal des
+ * évènements, WebKit du nuage : `focusin v2-ens-courriel`, `FOCUS() parcours-bulle` 12 ms plus tard, aucun `input` ;
+ * 3 mises en place rouges sur 15). Une personne ne tape pas dans les 300 ms qui suivent son propre « Créer ».
+ * Le banc relit donc le champ, et refait sa saisie tant qu'il ne porte pas la valeur.
+ */
+export async function saisir(page, selecteur, valeur) {
+    await expect(async () => {
+        await page.fill(selecteur, valeur);
+        expect(await page.inputValue(selecteur)).toBe(valeur);
+    }).toPass({ timeout: 10000 });
+}
+
 export async function ouvrirEspaceVide(page, largeur, { hauteur = 900, horloge = HORLOGE } = {}) {
     page.on('dialog', (d) => d.accept().catch(() => {}));
     await page.clock.setFixedTime(horloge);
@@ -160,40 +177,40 @@ export async function mettreLeCadreEnPlace(page, eleves = ELEVES) {
     await page.evaluate(() => Assistance.parcours().find((p) => p.id === 'classe').lancer(0));
     await attendreEtape(page, 1, 8, 'Ton trimestre', { focus: false });
     await page.selectOption('#v2-sessionTrimestre', 'automne');
-    await page.fill('#v2-anneeTrimestre', '2026');
-    await page.fill('#v2-debutTrimestre', '2026-08-24');
-    await page.fill('#v2-finCours', '2026-12-11');
-    await page.fill('#v2-finTrimestre', '2026-12-21');
+    await saisir(page, '#v2-anneeTrimestre', '2026');
+    await saisir(page, '#v2-debutTrimestre', '2026-08-24');
+    await saisir(page, '#v2-finCours', '2026-12-11');
+    await saisir(page, '#v2-finTrimestre', '2026-12-21');
     await page.click('#v2-btnCreerTrimestre');
 
     await attendreEtape(page, 2, 8, 'Ton cours', { focus: false });
-    await page.fill('#v2-codeCours', '601-101-MQ');
-    await page.fill('#v2-nomCours', 'Écriture et littérature');
+    await saisir(page, '#v2-codeCours', '601-101-MQ');
+    await saisir(page, '#v2-nomCours', 'Écriture et littérature');
     const discipline = await page.evaluate(() => [...document.querySelectorAll('#v2-disciplineCours option')].map((o) => o.value).find(Boolean));
     await page.selectOption('#v2-disciplineCours', discipline);
-    await page.fill('#v2-ponderation', '2-2-3');
+    await saisir(page, '#v2-ponderation', '2-2-3');
     await page.click('#v2-btnCreerCours');
 
     await attendreEtape(page, 3, 8, 'Ton profil', { focus: false });
-    await page.fill('#v2-ens-prenom', 'Camille');
-    await page.fill('#v2-ens-nom', 'Fictive');
-    await page.fill('#v2-ens-courriel', 'camille@exemple.org');
-    await page.fill('#v2-ens-institution', 'Cégep imaginaire');
+    await saisir(page, '#v2-ens-prenom', 'Camille');
+    await saisir(page, '#v2-ens-nom', 'Fictive');
+    await saisir(page, '#v2-ens-courriel', 'camille@exemple.org');
+    await saisir(page, '#v2-ens-institution', 'Cégep imaginaire');
     await page.click('#v2-btnCreerEnseignant');
 
     await attendreEtape(page, 4, 8, 'Ta classe', { focus: false });
-    await page.fill('#v2-donneesCollees', eleves);
+    await saisir(page, '#v2-donneesCollees', eleves);
     await page.click('#accordeon-groupe-etudiants [data-action="previsualiserDonneesV2"]');
     await page.click('#v2-btnConfirmerImport');
 
     await attendreEtape(page, 5, 8, 'Ton horaire', { focus: false });
     await page.selectOption('#v2-hor-groupeAssocie', '00001');
-    await page.fill('#v2-hor-nom', 'Mardi matin');
+    await saisir(page, '#v2-hor-nom', 'Mardi matin');
     await page.selectOption('#v2-hor-nbSeances', '1');
     await page.selectOption('#v2-hor-seance-0-jour', 'Mardi');
-    await page.fill('#v2-hor-seance-0-debut', '08:00');
-    await page.fill('#v2-hor-seance-0-fin', '10:00');
-    await page.fill('#v2-hor-seance-0-periodes', '2');
+    await saisir(page, '#v2-hor-seance-0-debut', '08:00');
+    await saisir(page, '#v2-hor-seance-0-fin', '10:00');
+    await saisir(page, '#v2-hor-seance-0-periodes', '2');
     await page.click('#v2-btnCreerHoraire');
 
     await attendreEtape(page, 6, 8, 'Ton groupe-cours', { focus: false });

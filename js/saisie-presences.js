@@ -1165,8 +1165,9 @@ function _armerEnregistrementPresences(dateStr, das) {
 /**
  * VIDAGE : l'écriture en attente part maintenant. Appelé avant tout nouveau rendu du tableau
  * (date, séance, sous-groupe, tri, retour à l'onglet, verrou), et quand la page se cache ou se
- * décharge. Quitter vers « Liste » ne vide pas : la minuterie écrit dans la seconde et demie
- * (mesuré le 21 oct. 2026, `presences-lot-d-enregistrement.spec.js`). Les pertes mesurées par l'inventaire du 26 sept. (A1 : saisie
+ * décharge. Quitter vers « Liste » vide aussi, depuis la 1.300 (#1083, 6.107 : `_viderSiOnQuitteLaSaisie`) ;
+ * avant, la minuterie écrivait dans la seconde et demie (mesuré le 21 oct. 2026,
+ * `presences-lot-d-enregistrement.spec.js`). Les pertes mesurées par l'inventaire du 26 sept. (A1 : saisie
  * puis séance suivante, puis `naviguerVers`) venaient du rendu qui écrasait la saisie.
  */
 function viderEnregistrementPresences() {
@@ -1356,6 +1357,31 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') _viderALaFermeture();
+    });
+}
+
+/**
+ * #1083 (6.107, 1.300) — QUITTER LA SAISIE DANS L'APPLICATION VIDE L'ATTENTE SUR-LE-CHAMP. Avant, seul le
+ * déchargement de la page le faisait ; un passage à « Liste », au profil ou à une autre section laissait la
+ * minuterie écrire dans la seconde et demie, et l'écran d'arrivée se dessinait sur l'assiduité d'avant.
+ *   · un clic hors de `#suivi-saisie` (onglet, sous-onglet, en-tête) : en phase de capture, donc AVANT que la
+ *     navigation dessine l'écran d'arrivée ;
+ *   · `sectionAffichee` (navigation.js) vers une autre sous-section : filet pour la navigation sans clic
+ *     (`naviguerVers`, parcours, raccourci).
+ * Sans écriture en attente, rien ne se passe. Banc : `tests/unit/presences-quitter-vide-l-attente-1083.test.js`.
+ */
+function _viderSiOnQuitteLaSaisie(cible) {
+    if (!_presencesEnAttente) return;
+    const saisie = document.getElementById('suivi-saisie');
+    if (saisie && cible && typeof saisie.contains === 'function' && saisie.contains(cible)) return;
+    viderEnregistrementPresences();
+}
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('click', (e) => _viderSiOnQuitteLaSaisie(e.target), true);
+}
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('sectionAffichee', (e) => {
+        if (e && e.detail && e.detail.idSousSection !== 'suivi-saisie') _viderSiOnQuitteLaSaisie(null);
     });
 }
 

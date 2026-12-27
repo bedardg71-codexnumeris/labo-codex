@@ -494,8 +494,8 @@
         return confirm(message);
     }
 
-    // Mots VALIDÉS par Grégoire le 23 sept. 2026 (option B, raccourci proposé par Cowork).
-    const MOTIF_AUCUNE_CIBLE = 'Ajoute au moins une cible : sans cible, aucune note ne peut dépasser 59.';
+    // Mots VALIDÉS par Grégoire le 24 déc. 2026 (#1347, T1 de la 1.300) ; ils remplacent ceux du 23 sept.
+    const MOTIF_AUCUNE_CIBLE = 'La dénotation attend au moins une cible. Sans cible, aucune note ne peut dépasser 59.';
 
     /**
      * Lot N6 (23 sept. 2026) — UNE DÉNOTATION A AU MOINS UNE CIBLE. Sans cible, aucune ne

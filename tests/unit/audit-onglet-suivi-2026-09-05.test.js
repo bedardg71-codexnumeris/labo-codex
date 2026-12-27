@@ -692,14 +692,17 @@ describe('C · le palier que chaque écran rend, et l\'échelle qu\'il lit', () 
    D · DIAGNOSTIC CROISÉ ET CIBLE D'INTERVENTION — l'élève dont on ne sait rien
    ============================================================================================= */
 describe('D · quel palier pour celui dont on ne sait rien', () => {
-    it('D1 · Silence (présent partout, rien remis alors que quatre travaux sont évalués) : niveau 3 « Non-participation » ; contexte « En attente »', () => {
-        // À la main : nbArtefacts 0 et A > 0 → « Non-participation », niveau 3 (RàI et cible) ; determinerAlerteContextuelle
-        // juge C non calculable (nbArtefacts 0, C 0) → « En attente ». Ici les quatre productions ONT été évaluées : le signal est fondé.
+    it('D1 · Silence (présent partout, rien remis alors que quatre travaux sont évalués) : niveau 3 « Non-participation » ; contexte qualifié avec C = 0 (#1083, 6.37 ; avant la 1.300 : « En attente »)', () => {
+        // À la main : nbArtefacts 0 et A > 0 → « Non-participation », niveau 3 (RàI et cible). Ici les quatre productions ONT été
+        // évaluées : le signal est fondé. ↻ 1.300 (#1083, 6.37, validé par Grégoire le 24 déc. 2026) : la carte Contexte suit la
+        // même règle du groupe. Le groupe permet de juger, donc elle qualifie avec la complétion de 0 % (palier le plus bas) ;
+        // avant, elle disait « En attente » à côté de « Non-participation ». Le cas « En attente » est tenu par D2.
         const b = monter(jeuBase()); b.calculerTout();
         const p = noter('D1', portrait(b, DA.SILENCE));
         expect(p.rai).toMatchObject({ niveau: 3, label: 'Non-participation' });
         expect(p.cible).toMatchObject({ niveau: 3, cible: 'Non-participation' });
-        expect(p.contexte).toMatchObject({ niveau: 'attente', label: 'En attente' });
+        expect(p.contexte).toMatchObject({ niveau: 'fragile' });
+        expect(p.contexte.label).not.toBe('En attente');
         expect(p.suivi).toBeNull();
     });
 
@@ -720,6 +723,8 @@ describe('D · quel palier pour celui dont on ne sait rien', () => {
         expect(niveaux).toEqual(['En attente', 'En attente', 'En attente']);        // avant : trois « Non-participation »
         expect(cibles).toEqual(['En attente', 'En attente', 'En attente']);         // avant : trois « Non-participation »
         expect(inserts.length).toBe(0);                                              // avant : « 3 étudiants présents sans aucun travail remis »
+        // #1083 (6.37, 1.300) : la carte Contexte suit la même règle ; tant que le groupe ne permet pas de juger, « En attente ».
+        expect(b.win.determinerAlerteContextuelle(DA.SILENCE)).toMatchObject({ niveau: 'attente', label: 'En attente' });
     });
 
     it('D3 · ZÉRO DONNÉE (ni présence ni évaluation) : A est INCONNU (null, #743 — avant le lot D : 100 par défaut), et le palier reste « En attente » — avant #731 : « Non-participation » dès le premier calcul', () => {

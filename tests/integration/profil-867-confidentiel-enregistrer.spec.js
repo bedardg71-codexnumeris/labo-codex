@@ -111,7 +111,7 @@ test('Porte #867 · un profil vraiment introuvable ne détruit pas celui qui est
     const pivot = await page.evaluate(() => window.profilActuelDA);
 
     // L'alerte reste due : c'est un vrai cas d'erreur, et elle nomme le problème.
-    expect(dialogues).toEqual(['Étudiant·e introuvable']);
+    expect(dialogues).toEqual(['N\'est plus dans le groupe.']);   // ↻ 1.300 (#1083, 6.53) : avant, « Étudiant·e introuvable »
     // Mais l'élève ouvert reste l'élève ouvert : l'état pivot n'est pas écrasé par un DA refusé.
     expect(pivot).toBe(DA);
 });

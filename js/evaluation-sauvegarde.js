@@ -1197,9 +1197,12 @@ function gererChangementCheckboxJetonDelai() {
     const evaluationId = window.evaluationEnCours?.idModification;
 
     if (!evaluationId) {
-        // Nouvelle évaluation : on laisse la checkbox cochée
-        // Le jeton sera appliqué lors de la sauvegarde
+        // #1082 (5.146, 24 déc. 2026) — sans évaluation, le délai parle comme la reprise. Mesuré le
+        // 24 déc. (Chromium) : la case cochée se décochait toute seule au redessin suivant, aucun jeton
+        // n'était appliqué, et rien ne le disait. Les mots sont ceux de la reprise (acceptés le 27 sept. 2026).
         if (checkbox.checked) {
+            checkbox.checked = false;
+            notifications.erreur('Erreur', 'Choisis d\'abord un niveau : l\'évaluation n\'existe pas encore.');
         }
         return;
     }

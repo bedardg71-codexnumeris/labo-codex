@@ -981,7 +981,8 @@
             && window.db.getFSAPIPersistance();
         return memorise
             ? 'Le dossier choisi est mémorisé d\'une session à l\'autre.'
-            : 'L\'accès au dossier sera redemandé à chaque démarrage. Pour le mémoriser : '
+            // #1082 (5.85, 24 déc. 2026) : le texte visible dit que c'est un réglage de sécurité.
+            : 'Par sécurité, l\'accès au dossier sera redemandé à chaque démarrage. Pour le mémoriser : '
               + 'Réglages > Préférences > Sécurité.';
     }
 
@@ -1883,8 +1884,12 @@
      *  · 'echec'   — HEIC non décodé, aperçu en erreur : triangle d'avertissement ;
      *  · 'absent'  — rien à lire (fichier à re-déposer, manquant) : cercle barré ;
      *  · 'attente' — miniature en cours de calcul : points de suspension.
-     * Un PDF garde son 📄, sauf en échec. Rend le CONTENU seulement : chaque
-     * site garde son enveloppe et sa taille. N'y entrent que des constantes.
+     * #1082 (5.88, 24 déc. 2026) — un PDF suit les mêmes signes : cercle barré
+     * quand il n'y a rien à lire, points pendant que la file calcule sa
+     * miniature (`f.fichier` présent). Il garde son dessin de document là où
+     * rien ne se calcule : une copie en stock lisible, sans miniature.
+     * Rend le CONTENU seulement : chaque site garde son enveloppe et sa
+     * taille. N'y entrent que des constantes.
      */
     const SIGNES_APERCU_ABSENT = {
         echec:   { icone: 'icons/luciole/avertissement.svg',   texte: 'Aperçu impossible' },
@@ -1907,7 +1912,7 @@
             else etat = 'absent';
         }
         const estPDF = !!(f && (f.estPDF || f.typeMIME === 'application/pdf'));
-        if (estPDF && etat !== 'echec') return ICONE_DOCUMENT;
+        if (estPDF && etat === 'attente' && !f.fichier) return ICONE_DOCUMENT;
         const signe = SIGNES_APERCU_ABSENT[etat] || SIGNES_APERCU_ABSENT.absent;
         const marque = signe.icone
             ? '<img class="pipeline-icone-placeholder-img" src="' + signe.icone + '" alt="">'
@@ -2418,7 +2423,8 @@
         // Jetons de reprise : vérifier si le système est actif
         const configJetons = (typeof obtenirConfigJetons === 'function') ? obtenirConfigJetons() : null;
         const jetonsActifs = configJetons && configJetons.actif;
-        const modeJetonActif = queue.some(f => f.estReprise);
+        // #1082 (5.77) : un jeton choisi sur un seul fichier n'est pas le mode du lot (même règle que #313 plus haut).
+        const modeJetonActif = queue.some(f => f.estReprise && !f.productionIdParFichier);
 
         const colGauche = genererColonneOriginaux(queue);
 
@@ -2441,7 +2447,7 @@
         </div>`;
         // Sous-sélecteur : quelle production le jeton cible-t-il ?
         if (prodActuelle === '__jeton_reprise__' || modeJetonActif) {
-            const prodJeton = queue.find(f => f.estReprise && f.productionId)?.productionId
+            const prodJeton = queue.find(f => f.estReprise && f.productionId && !f.productionIdParFichier)?.productionId
                 || sessionStorage.getItem(cleSession('travaux-jeton-production'))
                 || '';
             colCentre += `<div class="pipeline-jeton-sous-select" id="pipeline-jeton-production">
@@ -3086,8 +3092,12 @@
         // Mode jeton de reprise : ne pas associer directement, marquer comme reprise
         // Le choix explicite "Jeton" par l'utilisateur prime sur l'identification LEA
         if (productionId === '__jeton_reprise__') {
+            // #1082 (5.77, 24 déc. 2026) — comme pour une production (#313), le choix global ne
+            // touche pas un fichier réglé à la main dans « Production de ce fichier » : il remettait
+            // sa production à vide, et l'écran promet le contraire sous ce sélecteur.
             const queue = travauxImport.obtenirFileDAttente();
             queue.forEach(f => {
+                if (f.productionIdParFichier) return;
                 f.estReprise = true;
                 f.productionId = ''; // sera défini par le sous-sélecteur
                 f.productionIdParLea = false; // l'utilisateur a explicitement choisi jeton
@@ -3102,7 +3112,9 @@
         queue.forEach(f => {
             // #313 : un choix PAR-FICHIER divergent (« Modifier ») est préservé —
             // le global ne l'écrase plus silencieusement.
-            if (f.productionIdParFichier && f.productionId && f.productionId !== productionId) {
+            // #1082 (5.77) : un jeton de reprise choisi pour ce fichier est préservé lui aussi,
+            // même quand sa production visée est celle du lot (il redevenait une remise ordinaire).
+            if (f.productionIdParFichier && (f.estReprise || (f.productionId && f.productionId !== productionId))) {
                 return;
             }
             // Sélecteur global explicite : prime sur parseLea (intention utilisateur forte).
@@ -3130,7 +3142,8 @@
         var productionId = (typeof productionIdOuEl === 'object' && productionIdOuEl !== null) ? productionIdOuEl.value : productionIdOuEl;
         const queue = travauxImport.obtenirFileDAttente();
         queue.forEach(f => {
-            if (f.estReprise) {
+            // #1082 (5.77) : la production visée par un jeton choisi sur un fichier précis reste la sienne.
+            if (f.estReprise && !f.productionIdParFichier) {
                 f.productionId = productionId;
             }
         });
@@ -5115,6 +5128,21 @@
      * @param {string} productionId
      * @returns {boolean} true si un jeton de reprise peut être accordé
      */
+    /**
+     * #1082 (5.69) — Un doublon peut-il être une reprise ? Seulement si le NOUVEAU fichier porte
+     * le même élève que l'existant, et une production. Un doublon reconnu aux octets (« même nom,
+     * même taille », #610) n'a ni l'un ni l'autre : c'est le même document re-déposé, pas une reprise.
+     * @param {Object} d - doublon rendu par `travauxImport.importerFichier`
+     * @returns {boolean}
+     */
+    function _doublonPeutEtreUneReprise(d) {
+        if (!d || !d.fichierExistant || !d.fichierPrepare) return false;
+        if (d.critere === 'nom-taille') return false;
+        return !!d.productionId
+            && !!d.fichierPrepare.etudiantDA
+            && d.fichierPrepare.etudiantDA === d.fichierExistant.etudiantDA;
+    }
+
     function _jetonRepriseOffrable(etudiantDA, productionId) {
         if (!etudiantDA) return false;
         if (typeof verifierDisponibiliteJeton !== 'function') return false;
@@ -5181,8 +5209,12 @@
                 : '';
 
             // Vérifier si un jeton de reprise est disponible pour cet élève
+            // #1082 (5.69, 24 déc. 2026) — jamais pour un fichier sans élève : la garde lisait l'élève du
+            // fichier EXISTANT. Un nouveau fichier sans DA, reconnu par « même nom, même taille » face à
+            // une copie rattachée, se voyait offrir le jeton de cet élève : il entrait comme reprise sans
+            // élève, et le jeton partait quand même.
             var boutonJeton = '';
-            if (jetonsActifs && d.fichierExistant.etudiantDA) {
+            if (jetonsActifs && _doublonPeutEtreUneReprise(d)) {
                 // #608 — les DEUX bornes : jetons restants ET maximum par production.
                 if (_jetonRepriseOffrable(d.fichierExistant.etudiantDA, d.productionId)) {
                     boutonJeton = '<button class="btn btn-secondaire" data-choix="jeton" style="border-color:var(--alerte-texte-attention);">Appliquer comme jeton de reprise' +
@@ -5371,7 +5403,7 @@
     /**
      * Applique automatiquement les jetons de reprise pour les fichiers importés comme reprises.
      * Cherche l'évaluation active correspondante, crée la nouvelle éval, et lie les fichiers.
-     * @returns {{jetons: number, rattaches: string[], originaux: string[]}} #608 — les jetons RÉELLEMENT
+     * @returns {{jetons: number, rattaches: string[], originaux: string[], refuses: string[]}} #608 — les jetons RÉELLEMENT
      *   accordés d'un côté, les fichiers seulement rattachés à une reprise déjà
      *   accordée de l'autre. Jamais additionnés : ils ne disent pas la même chose.
      */
@@ -5385,7 +5417,10 @@
         // 6 bis (3 nov. 2026, décision de Grégoire) — `originaux` : les élèves
         // dont la copie remise avec un jeton est devenue l'original, faute
         // d'évaluation à reprendre.
-        var bilan = { jetons: 0, rattaches: [], originaux: [] };
+        // #1082 (5.70, 24 déc. 2026) — `refuses` : les élèves dont la reprise est entrée SANS jeton,
+        // parce que `appliquerJetonReprise` l'a refusé (jetons épuisés, maximum par production). Le
+        // balayage se taisait ; la fenêtre de doublon, elle, le disait déjà (#608).
+        var bilan = { jetons: 0, rattaches: [], originaux: [], refuses: [] };
         if (typeof travauxStockage === 'undefined' || typeof appliquerJetonReprise !== 'function') return bilan;
 
         // Trouver les fichiers marqués comme reprises sans evaluationId
@@ -5484,7 +5519,8 @@
             var nouvelleEval = await appliquerJetonReprise(evaluation.id, null, optsJeton);
             if (optsJeton.codexRefuse) break;
             if (!nouvelleEval) {
-                // Ne pas notifier si c'est juste une limite — le fichier est importé quand même
+                // Le fichier est importé quand même, comme reprise et sans jeton : dit plus bas (5.70).
+                bilan.refuses.push(nomEtudiant);
                 continue;
             }
 
@@ -5513,7 +5549,27 @@
             );
         }
 
+        // #1082 (5.70) — les mots de la fenêtre de doublon (#608), pour tout le lot en un seul avis.
+        if (bilan.refuses.length > 0) {
+            notifications.erreur('Jeton non appliqu\u00e9', phraseJetonsRefuses(bilan.refuses));
+        }
+
         return bilan;
+    }
+
+    /**
+     * #1082 (5.70) — La phrase de l'avis « Jeton non appliqué » du balayage d'après import.
+     * Non échappée : `notifications` écrit ses messages en texte.
+     * @param {string[]} noms - élèves dont la reprise est entrée sans jeton
+     * @returns {string}
+     */
+    function phraseJetonsRefuses(noms) {
+        var plusieurs = noms.length > 1;
+        return (plusieurs ? 'Les fichiers de ' : 'Le fichier de ') + noms.join(', ')
+            + (plusieurs ? ' sont import\u00e9s comme reprises' : ' est import\u00e9 comme reprise')
+            + ', mais aucun jeton n\u2019a \u00e9t\u00e9 consomm\u00e9 '
+            + '(jetons \u00e9puis\u00e9s ou maximum de reprises atteint pour cette production). '
+            + '\u00c0 v\u00e9rifier dans la liste des \u00e9valuations.';
     }
 
     /**
@@ -7141,7 +7197,9 @@
                 estReprise: true,
                 productionId: '', // sera défini par le sous-sélecteur
                 productionIdParLea: false,
-                productionIdParFichier: false
+                // #1082 (5.77) : un jeton choisi sur ce fichier est un choix par fichier, protégé
+                // du sélecteur commun comme l'est une production (#313).
+                productionIdParFichier: true
             });
             rafraichirPipelineUI();
             return;
@@ -8452,6 +8510,7 @@
         // enfouis dans une modale et dans un balayage post-import, que Vitest ne
         // peut atteindre autrement.
         _jetonRepriseOffrable: _jetonRepriseOffrable,
+        _doublonPeutEtreUneReprise: _doublonPeutEtreUneReprise,
         _appliquerJetonsReprisePostImport: appliquerJetonsReprisePostImport,
         // Sous-sections
         afficherImport: afficherImport,

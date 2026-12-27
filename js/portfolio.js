@@ -324,6 +324,14 @@ function _calculerEtStockerIndicesCPInterne() {
     const { pratiqueId, pratique, etat } = _resoudrePratiqueDesIndicesCP();
     const dateCalcul = new Date().toISOString();
 
+    // Les notes changées par une correction de Luciole (consigne du 25 déc. 2026, js/notes-changees.js) : ICI l'ancienne
+    // note se perd, donc ici elle se compare. `suivi` est null tant qu'aucune version ne déclare de correction (et dans
+    // la démo, un trimestre clos ou remplacé, un service) : rien de plus ne s'écrit alors. Sinon chaque entrée reçoit
+    // la marque `correction`, et l'écart se range AVANT l'écriture de l'indice (`suivi.ranger`).
+    const suivi = (etat !== 'registre-absent' && etat !== 'illisible' && window.NotesChangees
+        && typeof window.NotesChangees.ouvrirLeCalcul === 'function')
+        ? window.NotesChangees.ouvrirLeCalcul({ pratiqueId, pratique }) : null;
+
     if (etat === 'registre-absent' || etat === 'illisible') {
         // Ne rien écrire sur une ignorance : « le registre n'a pas chargé » n'est pas « aucune pratique »,
         // et une pratique assignée dont l'instance ne se construit pas (stock de #898) non plus — comme avant ce lot.
@@ -346,19 +354,20 @@ function _calculerEtStockerIndicesCPInterne() {
         // ⚠ `noteConstructible: false` SEUL ne dit PAS cela : une Standards au portfolio incomplet
         // a un P non constructible et un C bien réel.
         (etudiants || []).forEach(etudiant => {
-            indicesCP[etudiant.da] = {
-                actuel: {
-                    date: dateCalcul,
-                    pratique: null,
-                    C: 0,
-                    P: 0,
-                    noteConstructible: false,
-                    completionConstructible: false,
-                    details: { calculViaPratique: false, pratiqueActive: etat }
-                }
+            const entreeSansPratique = {
+                date: dateCalcul,
+                pratique: null,
+                C: 0,
+                P: 0,
+                noteConstructible: false,
+                completionConstructible: false,
+                details: { calculViaPratique: false, pratiqueActive: etat }
             };
+            if (suivi) suivi.comparer(etudiant.da, indicesCP[etudiant.da] && indicesCP[etudiant.da].actuel, entreeSansPratique);
+            indicesCP[etudiant.da] = { actuel: entreeSansPratique };
         });
         indicesCP.dateCalcul = dateCalcul;
+        if (suivi) suivi.ranger(indicesCP);
         db.setSyncSiChange(cleIndices, indicesCP, ['dateCalcul', 'date']);   // #1040 : l'horodatage seul ne réécrit pas
         return indicesCP;
     }
@@ -411,8 +420,12 @@ function _calculerEtStockerIndicesCPInterne() {
         // grossissait toute la session, rendu prioritaires 44 → 203 ms mesuré).
         // L'entrée du DA est réécrite SANS le champ : purge progressive au recalcul,
         // aucune migration de données.
+        if (suivi) suivi.comparer(da, indicesCP[da] && indicesCP[da].actuel, entreeActuelle);
         indicesCP[da] = { actuel: entreeActuelle };
     });
+
+    // L'écart d'abord, l'indice ensuite : si la liste ne s'écrit pas, l'ancienne note reste dans `indicesCP`.
+    if (suivi) suivi.ranger(indicesCP);
 
     // Ajouter la date de calcul globale
     indicesCP.dateCalcul = dateCalcul;

@@ -1,25 +1,28 @@
 /* ===============================
-   MODULE RAPPROCHEMENT-CRITERES-MESURE — #1322 : ce qui changerait si « Structure » et « Structure du texte »
-   n'étaient plus le même critère pour le dépistage (14 déc. 2026)
+   MODULE RAPPROCHEMENT-CRITERES-MESURE — #1322 : ce que le dépistage ne lit plus depuis que « Structure » et
+   « Structure du texte » ne sont plus le même critère (outil du 14 déc. 2026, retourné à la 1.300)
 
-   LA RÈGLE D'AUJOURD'HUI. Le dépistage (`trouverCritereDepistage`) et l'IPB (`calculerIPB`) rapprochent deux noms de
-   critère quand l'un commence par l'autre, une fois les majuscules, les accents et les espaces retirés
-   (js/profil-etudiant-calculs.js, `_nomsDeCritereSeRepondent`). La règle des noms du suivi (27 nov. 2026, fiche 3)
-   ne tient que l'égalité. Décision de Grégoire (10 déc. 2026, 8 h 56) : MESURER sur ses vraies grilles ce que le
-   retrait du rapprochement par le début changerait, puis décider sur la liste. Rien n'est changé d'ici là.
+   LA RÈGLE. Jusqu'à la 1.299, le dépistage (`trouverCritereDepistage`) et le suivi des fondations (`calculerIPB`)
+   rapprochaient deux noms de critère quand l'un commençait par l'autre, une fois les majuscules, les accents et les
+   espaces retirés. Depuis la 1.300 (décision de Grégoire du 24 déc. 2026, 8 h 48), seule l'égalité tient, comme pour
+   la règle des noms du suivi (27 nov. 2026, fiche 3) : js/profil-etudiant-calculs.js, `_nomsDeCritereSeRepondent`.
+   Rien n'a été réécrit dans les données : cet outil dit, sur un trimestre, ce que le changement de règle a déplacé.
 
    À LA CONSOLE de l'onglet, sur le modèle de `ComptesErreurs.verifier()` (#1142), dans le groupe-cours actif :
      RapprochementCriteres.verifier()     → la liste ; n'écrit RIEN, n'a pas d'option d'écriture
 
    CE QUI EST RENDU
-     rapprochements  les noms de critère des évaluations du trimestre qui ne répondent à un critère de la grille de
-                     dépistage QUE par le début du nom : { critereEvalue, critereDeLaGrille, copies }
-     eleves          pour chaque élève du groupe-cours actif dont un résultat changerait, par DA (aucun nom) :
+     rapprochements  les noms de critère des évaluations du trimestre qui ne répondaient à un critère de la grille de
+                     dépistage QUE par le début du nom, et qui ne lui répondent donc plus :
+                     { critereEvalue, critereDeLaGrille, copies }
+     eleves          pour chaque élève du groupe-cours actif dont un résultat a changé, par DA (aucun nom) :
                      les défis (et le défi principal), le défi spécifique, l'IPB (valeur et critères en défi), le
-                     diagnostic du suivi des fondations et la cible d'intervention, AVANT (règle d'aujourd'hui) et
-                     APRÈS (égalité seule). Un résultat qui ne change pas n'est pas rendu.
-   Les deux calculs passent par les VRAIES fonctions du profil ; le second tourne sous
-   `mesurerSansRapprochementParLeDebut`, qui rétablit la règle à la fin, même sur une erreur.
+                     diagnostic du suivi des fondations et la cible d'intervention, AVANT (l'ancienne règle, celle de
+                     la 1.299) et APRÈS (l'égalité seule, la règle en vigueur). Un résultat inchangé n'est pas rendu.
+   Les deux calculs passent par les VRAIES fonctions du profil ; le premier tourne sous
+   `mesurerAvecRapprochementParLeDebut`, qui retire l'ancienne règle à la fin, même sur une erreur.
+
+   À RETIRER avec `mesurerAvecRapprochementParLeDebut` quand la fiche #1322 se ferme.
 
    ⛔ TRIMESTRE ACTIF SEULEMENT, et jamais A2025 ni H2026 (décision du 1er sept. 2026 : ces notes ne sont pas
    rouvertes). Banc : tests/integration/rapprochement-criteres-1322.spec.js.
@@ -34,7 +37,7 @@ function _normaliser(nom) {
     return String(nom || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '');
 }
 
-/** Les noms d'évaluation qui ne répondent à un critère de la grille que par le début du nom, avec leur nombre de copies. */
+/** Les noms d'évaluation qui ne répondaient à un critère de la grille que par le début du nom, avec leur nombre de copies. */
 function rapprochementsParLeDebut(evaluations, grille) {
     if (!grille || !Array.isArray(grille.criteres)) return [];
     var refs = grille.criteres.filter(function(c) { return c && c.nom; })
@@ -62,7 +65,7 @@ function _noms(liste) { return (liste || []).map(function(c) { return c && (c.no
 function lectureDeLEleve(da) {
     var w = window;
     // Lot C des traces (16 déc. 2026) : forces et défis viennent de l'objet suivi, reconnu par `cleCritere` (le nom
-    // entier) ; ils ne passent plus par le rapprochement « par le début ». L'IPB, le suivi et la cible le lisent encore.
+    // entier) ; ils ne sont jamais passés, depuis, par le rapprochement « par le début ». L'IPB, le suivi et la cible, si.
     var diag = w.diagnostiquerForcesChallenges(da);
     var ipb = w.calculerIPB(da);
     var suivi = w.diagnostiquerSuiviApprentissage(da);
@@ -115,16 +118,16 @@ function verifier() {
         var da = s && (s.da || s.DA);
         if (!da) return;
         examines++;
-        var avant = lectureDeLEleve(da);
-        var apres = w.mesurerSansRapprochementParLeDebut(function() { return lectureDeLEleve(da); });
+        var avant = w.mesurerAvecRapprochementParLeDebut(function() { return lectureDeLEleve(da); });
+        var apres = lectureDeLEleve(da);
         var diff = ecarts(avant, apres);
         if (diff) eleves.push({ da: da, changements: diff });
     });
 
     var sortie = { trimestre: trimestre, grille: grille.nom || grille.id, rapprochements: rapprochements, elevesExamines: examines, eleves: eleves };
     console.warn('[#1322] Grille de dépistage « ' + sortie.grille + ' » (' + trimestre + ') : ' + rapprochements.length
-        + ' nom(s) de critère rapproché(s) par le début seulement ; ' + eleves.length + ' élève(s) sur ' + examines + ' dont un résultat changerait. Rien n\'est écrit.');
-    rapprochements.forEach(function(r) { console.warn('[#1322] « ' + r.critereEvalue + ' » → « ' + r.critereDeLaGrille + ' » (' + r.copies + ' critère(s) évalué(s))'); });
+        + ' nom(s) de critère qui n\'étaient rapprochés que par le début ; ' + eleves.length + ' élève(s) sur ' + examines + ' dont un résultat a changé avec la règle de l\'égalité. Rien n\'est écrit.');
+    rapprochements.forEach(function(r) { console.warn('[#1322] « ' + r.critereEvalue + ' » ne répond plus à « ' + r.critereDeLaGrille + ' » (' + r.copies + ' critère(s) évalué(s))'); });
     eleves.forEach(function(l) {
         Object.keys(l.changements).forEach(function(k) {
             console.warn('[#1322] ' + l.da + ' · ' + k + ' : ' + JSON.stringify(l.changements[k].avant) + ' → ' + JSON.stringify(l.changements[k].apres));

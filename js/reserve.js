@@ -104,7 +104,9 @@ var CLES_FILTRER_PAR_DA = [
     // La note retenue (8 déc. 2026) : un objet { [da]: entrée } ; celles des élèves du groupe partent avec lui.
     'notesRetenues',
     // Les notes livrées (24 déc. 2026), inscrites à « Clore » : un objet { [da]: { note, retenue } } ; celles des élèves du groupe partent avec lui.
-    'notesLivrees'
+    'notesLivrees',
+    // Les notes changées par une correction de Luciole (25 déc. 2026) : un objet { [da]: entrée } ; celles des élèves du groupe partent avec lui.
+    'notesChangees'
 ];
 
 // Clés à NE PAS filtrer (partagées entre groupes du même cours/trimestre)

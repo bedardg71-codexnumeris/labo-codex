@@ -46,6 +46,11 @@ async function espaceNeuf(page) {
     await page.waitForFunction(() => window.VueSimple.vueCourante() === 'etendue');
     await page.locator('button[data-onglet="conception"]').click();
     await page.getByRole('button', { name: 'Pratiques', exact: true }).first().click();
+    // ↻ #1350 (24 déc. 2026) : l'arrivée dans la page (`initialiserModulePratiquesMateriel`, lancée 100 ms après le
+    // toucher par js/navigation.js) remet l'accueil. Le banc ouvrait sa pratique sans l'attendre : sur une machine
+    // occupée, l'arrivée passait APRÈS l'ouverture et refermait la fiche (14 rouges sur 15 sous charge, WebKit du
+    // nuage ; l'écran à l'échec : l'accueil, la fiche cachée). Le menu des pratiques dessiné dit que l'arrivée est passée.
+    await expect(page.locator('#selectionPratiques > *').first()).toBeAttached();
     return erreurs;
 }
 const enBase = (page) => page.evaluate(() => JSON.stringify(db.getSync(cle('pratiquesConfigurables'), [])));
@@ -100,5 +105,27 @@ test('une pratique restée en méthode du jugement : la fiche le dit, n\'écrit 
     await ouvrir(page, SAINE);
     await ouvrir(page, reparee);
     await expect(page.locator(AVERTISSEMENT)).toBeHidden();
+    expect(erreurs).toEqual([]);
+});
+
+// #1350 (24 déc. 2026), LE DÉFAUT QUE LE BANC INSTABLE CACHAIT. L'arrivée dans la page attendait sa liste AVANT de
+// remettre l'accueil : une pratique ouverte pendant cette attente voyait sa fiche se refermer. Le lien « Réglages de la
+// pratique » du profil ouvre la sienne 50 ms après l'arrivée : il suffisait que la liste prenne plus de 50 ms.
+// BREAK-TEST (24 déc. 2026, arbre restauré ensuite) : l'accueil remis APRÈS la liste, comme avant → rouge (« hidden »).
+test('une pratique ouverte pendant que la page des pratiques arrive reste ouverte, et le menu la montre', async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: 1180, height: 820 });
+    const erreurs = await espaceNeuf(page);
+    await page.evaluate(async (pratiques) => {
+        db.setSync(cle('pratiquesConfigurables'), (db.getSync(cle('pratiquesConfigurables'), []) || []).concat(pratiques));   // security-ok: pratiques fictives forgées par le banc
+        // L'arrivée part, et la pratique s'ouvre aussitôt, sans attendre que l'arrivée ait fini.
+        const arrivee = window.initialiserModulePratiquesMateriel();
+        await window.chargerPratiquePourModif('p-saine');
+        await arrivee;
+    }, [SAINE]);
+    await expect(page.locator('#mat-titre-pratique')).toHaveText(SAINE.nom);
+    await expect(page.locator('#conteneurEditionPratique')).toBeVisible();
+    await expect(page.locator('#accueilPratiques')).toBeHidden();
+    expect(await page.evaluate(() => document.getElementById('menuPratiques').dataset.ouvert), 'le menu montre la pratique ouverte').toBe('p-saine');
     expect(erreurs).toEqual([]);
 });

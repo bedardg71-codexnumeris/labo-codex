@@ -4381,12 +4381,14 @@ function fermerWizardV2() {
  */
 function chargerPratiqueExistante(pratiqueId) {
     const pratiques = db.getSync(cle('pratiquesConfigurables'), null) || [];
-    const pratique = pratiques.find(p => p.id === pratiqueId);
+    const enregistree = pratiques.find(p => p.id === pratiqueId);
 
-    if (!pratique) {
+    if (!enregistree) {
         console.warn('[WizardV2] Pratique non trouvée:', pratiqueId);
         return;
     }
+    // #465 (24 déc. 2026) : une pratique de forme ancienne (`.config` seul) se relit comme le moteur la lit. Lecture seule.
+    const pratique = _formeRelue(enregistree);
 
     // Les réponses que la création lit, puis celles du parcours du 29 nov. (la reprise, la règle, l'inscription).
     wizardState.reponses = Object.assign(reponsesDepuisPratique(pratique), _reponsesDuParcoursDepuisPratique(pratique));
@@ -4401,6 +4403,11 @@ function chargerPratiqueExistante(pratiqueId) {
     }
 }
 
+/** #465 : la vue canonique d'une pratique de forme ancienne (`formeCanoniqueDeLaPratique`, registre) ; l'entrée telle quelle sinon. */
+function _formeRelue(pratique) {
+    return (typeof window.formeCanoniqueDeLaPratique === 'function') ? window.formeCanoniqueDeLaPratique(pratique) : pratique;
+}
+
 /**
  * Les réponses de l'assistant relues d'une pratique ENREGISTRÉE — le geste de « Modifier » (`chargerPratiqueExistante`),
  * extrait le 21 nov. 2026 pour que l'Exploration des pratiques (Labo) rende la même section « Configuration » que le récapitulatif
@@ -4409,6 +4416,7 @@ function chargerPratiqueExistante(pratiqueId) {
  * @returns {Object} réponses
  */
 function reponsesDepuisPratique(pratique) {
+    pratique = _formeRelue(pratique);   // #465 : sans elle, une forme ancienne s'ouvrait sans type ni portfolio
     // Mapper les données vers les réponses du wizard.
     // Normalisation défensive à la lecture : pratique.type peut être stocké en
     // legacy ('standards'…) dans d'anciennes données ; normaliserIdPratique
