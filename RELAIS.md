@@ -7,6 +7,23 @@
 
 ---
 
+## 27 DÉC. 2026, 10 H 02 (Claude Code, nuage) : **1.304.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `c1054153e`
+
+Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.304.0.md` (Grégoire, 27 déc., 4 h 00 : « après 1.303, on passe à 1.304 (feu vert pour coder et publier) » ; lot D et Nouvelles validés à 7 h 38). **`assemblage/1.304.0-2026-12-27` est sur `main`** (`9edeb4eda`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.304.0.md`. ⚠ La 1.305 doit partir de ce `main`.
+
+- **Contenu** : demandes 282 (moment du trimestre, agenda, échéance par groupe), 285 (cartes de l'enseignement), 286 (cartes des services d'aide) et 313 (entre deux trimestres). Fiches #1392 et #1393 cochées ; #1394 reste ouverte.
+- **Verdict** : 2 629 essais, 2 575 verts, 35 au second essai, 19 rouges connus (les mêmes qu'à la 1.303.0), 0 neuf, 80 sautés. Vitest 16 667.
+- **Joué en deux temps** : arrêté à 20 demi-morceaux sur 40 sur la mémoire du Mac (54 % libre), repris après son redémarrage ; aucun demi-morceau reçu n'a été rejoué. Après le redémarrage : 82 à 87 % libre.
+- **Instables** : 18 des 35 ne l'étaient pas à la 1.303.0, dont quatre délais d'essai dans la moitié où la mémoire baissait. Aucun ne touche l'accueil. Ni rejoués ni mesurés sur `main` : cause non établie.
+- **Trouvé à l'assemblage, corrigé avant le verdict** : à 820 px, entre deux trimestres, un mot long débordait de sa ligne ; le bouton passe maintenant dessous (`css/accueil-aujourdhui.css`).
+- **Un banc accordé avant le verdict** : `fermer-la-notation-temoin-enregistre-2026-12-04` (l'accueil sans dates est plus haut de 27 px ; le témoin n'a pas changé).
+- **Pour le prochain verdict** : redémarrer le Mac AVANT. Après un redémarrage en cours de route, Grégoire écrit dans le fil d'assemblage lui-même : la session du Mac ne reçoit que ces messages-là.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b312859133879c7539d2003`, production, `commit_ref` `9edeb4eda`, version 1.304.0 (build 1227-0559). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad. Suite Chromium entière non jouée (66 bancs de l'accueil, oui).
+
+---
+
 ## 27 DÉC. 2026, 5 H 55 (Claude Code, nuage) : **1.303.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `95c55b36b`
 
 Mandat : `plans de travail/MANDAT-2026-12-26-assemblage-1.303.0.md` (Grégoire, 26 déc., 20 h 14 : « Oui, si Safari est vert », pour cette version seulement ; Nouvelles validées à 18 h 30). **`assemblage/1.303.0-2026-12-26` est sur `main`** (`4b10ce6bc`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.303.0.md`. ⚠ La 1.304 doit reprendre ce `main`.
