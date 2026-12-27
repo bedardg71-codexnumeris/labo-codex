@@ -11,7 +11,7 @@ import { chargerScript } from './_helpers/charger-script.js';
 // une classe EN DUR, et pas la même :
 //     importerCartoucheDepuisTxt  →  ([IDME0])   le zéro passe
 //     importerCommentaires        →  ([IDME])    le zéro est REJETÉ
-//     parserMarkdownCartouche     →  ([IDME])    le zéro est REJETÉ
+//     parserMarkdownCartouche     →  ([IDME])    le zéro est REJETÉ   (retirée depuis : #469, 1.305)
 // L'échelle de Grégoire est « 0-IDME (5 niv.) » : selon le bouton emprunté, ses
 // commentaires de niveau 0 revenaient ou disparaissaient en silence. Un modèle
 // livré sans corriger cela aurait été un fichier que l'application ne sait pas
@@ -42,6 +42,18 @@ const CRITERES = [
     { id: 'CR_2', nom: 'Rigueur' }
 ];
 
+// ↻ #469 (1.305, 27 déc. 2026) : `lireLigneCommentaire` et `parserMarkdownCartouche`, sans appelant dans
+// l'application, sont retirées. La règle que ce banc tient (les codes viennent de l'échelle, un modèle rempli
+// se relit en entier) passe désormais par le CHEMIN VIVANT : `lireCommentairesTexte`, la lecture unique des
+// deux imports de texte (dans une cartouche ouverte et depuis la bibliothèque). Elle range par id de critère.
+function lireUneLigne(win, ligne, niveaux) {
+    const lu = win.lireCommentairesTexte(ligne, CRITERES, niveaux);
+    const cles = Object.keys(lu.commentaires);
+    if (cles.length !== 1) return null;
+    const critere = CRITERES.find(c => cles[0].startsWith(c.id + '_'));
+    return { critere: critere.nom, niveau: cles[0].slice(critere.id.length + 1), commentaire: lu.commentaires[cles[0]] };
+}
+
 /* --------------------------------- A — les codes viennent de l'échelle */
 
 describe('#531 · A — la lecture s\'adapte à l\'échelle, quelle qu\'elle soit', () => {
@@ -49,7 +61,7 @@ describe('#531 · A — la lecture s\'adapte à l\'échelle, quelle qu\'elle soi
     it('A.a LE CAS DE GRÉGOIRE : le niveau « 0 » de son échelle 0-IDME est lu', () => {
         const win = monter();
         const niveaux = [{ code: '0' }, { code: 'I' }, { code: 'D' }, { code: 'M' }, { code: 'E' }];
-        const lu = win.lireLigneCommentaire('**Structure (0)** : Rien de déposé.', niveaux);
+        const lu = lireUneLigne(win, '**Structure (0)** : Rien de déposé.', niveaux);
         expect(lu, 'avant #531, la classe [IDME] rejetait le zéro').toBeTruthy();
         expect(lu.niveau).toBe('0');
         expect(lu.commentaire).toBe('Rien de déposé.');
@@ -58,7 +70,7 @@ describe('#531 · A — la lecture s\'adapte à l\'échelle, quelle qu\'elle soi
     it('A.b une échelle A/B/C/D est lue aussi — aucun chemin ne la lisait avant', () => {
         const win = monter();
         const niveaux = [{ code: 'A' }, { code: 'B' }, { code: 'C' }, { code: 'D' }];
-        const lu = win.lireLigneCommentaire('**Rigueur (B)** : Bien, avec des écarts.', niveaux);
+        const lu = lireUneLigne(win, '**Rigueur (B)** : Bien, avec des écarts.', niveaux);
         expect(lu).toBeTruthy();
         expect(lu.niveau).toBe('B');
     });
@@ -68,20 +80,22 @@ describe('#531 · A — la lecture s\'adapte à l\'échelle, quelle qu\'elle soi
         // aurait tronqué ; l'alternance est triée par longueur décroissante.
         const win = monter();
         const niveaux = [{ code: 'M' }, { code: 'M+' }];
-        const lu = win.lireLigneCommentaire('**Structure (M+)** : Au-delà de la maîtrise.', niveaux);
+        const lu = lireUneLigne(win, '**Structure (M+)** : Au-delà de la maîtrise.', niveaux);
         expect(lu.niveau).toBe('M+');
     });
 
     it('A.d un code contenant un caractère de regex est échappé', () => {
         const win = monter();
-        expect(win.lireLigneCommentaire('**Structure (A.1)** : ok', [{ code: 'A.1' }]).niveau).toBe('A.1');
+        expect(lireUneLigne(win, '**Structure (A.1)** : ok', [{ code: 'A.1' }]).niveau).toBe('A.1');
         // et « A.1 » ne doit pas se faire passer pour « AX1 »
-        expect(win.lireLigneCommentaire('**Structure (AX1)** : ok', [{ code: 'A.1' }])).toBeNull();
+        expect(lireUneLigne(win, '**Structure (AX1)** : ok', [{ code: 'A.1' }])).toBeNull();
+        expect(win.lireCommentairesTexte('**Structure (AX1)** : ok', CRITERES, [{ code: 'A.1' }]).niveauxInconnus).toEqual(['AX1']);
     });
 
-    it('A.e sans niveaux, on ne devine pas : la lecture rend null', () => {
+    it('A.e sans niveaux, `codesNiveauxPourLecture` ne devine pas : elle rend null, et l\'appelant décide', () => {
         const win = monter();
-        expect(win.lireLigneCommentaire('**Structure (I)** : ok', [])).toBeNull();
+        // ↻ #469 : l'ancien lecteur d'une ligne rendait null sans niveaux. Le lecteur vivant, lui, décide de se
+        // replier sur les codes du français (« IDME0 », #1059) : c'est écrit chez lui, pas dans cette fonction.
         expect(win.codesNiveauxPourLecture([])).toBeNull();
     });
 });
@@ -103,12 +117,11 @@ describe('#531 · B — un modèle rempli se relit ENTIÈREMENT', () => {
         };
         // On écrit la matrice avec la MÊME fonction que le modèle et l'export.
         const texte = win.lignesMatriceCartouche(CRITERES, niveaux, commentaires).join('\n');
-        const relu = win.parserMarkdownCartouche(texte, niveaux);
+        const relu = win.lireCommentairesTexte(texte, CRITERES, niveaux).commentaires;
 
-        // Le parseur indexe par NOM de critère en majuscules, pas par id.
-        expect(relu['STRUCTURE_0']).toBe('Rien de déposé.');
-        expect(relu['STRUCTURE_M']).toBe('Structure claire.');
-        expect(relu['RIGUEUR_0'], 'le niveau 0 revient').toBe('Sans objet.');
+        // Le lecteur vivant range par id de critère : ce qui revient est la matrice de départ, case pour case.
+        expect(relu).toEqual(commentaires);
+        expect(relu['CR_2_0'], 'le niveau 0 revient').toBe('Sans objet.');
         expect(Object.keys(relu), 'les six cases').toHaveLength(6);
     });
 
@@ -117,7 +130,7 @@ describe('#531 · B — un modèle rempli se relit ENTIÈREMENT', () => {
         const niveaux = [{ code: 'I' }, { code: 'M' }];
         const texte = win.lignesMatriceCartouche(CRITERES, niveaux, {}).join('\n');
         expect(texte, 'les lignes existent, prêtes à remplir').toContain('**Structure (I)** : ');
-        expect(Object.keys(win.parserMarkdownCartouche(texte, niveaux)),
+        expect(Object.keys(win.lireCommentairesTexte(texte, CRITERES, niveaux).commentaires),
                'mais rien n\'est importé').toEqual([]);
     });
 

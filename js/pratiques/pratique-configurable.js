@@ -817,68 +817,11 @@ class PratiqueConfigurable {
     // DÉTECTION DES DÉFIS
     // ========================================================================
 
-    /**
-     * Détecte les défis de l'étudiant selon les seuils configurés
-     * @param {string} da - DA de l'étudiant
-     * @returns {Array<string>} Liste des défis détectés
-     */
-    detecterDefis(da) {
-        const defis = [];
-
-        const indicesCP = db.getSync(cle('indicesCP'), {});
-        const donneesEtudiant = indicesCP[da];
-
-        if (!donneesEtudiant || !donneesEtudiant.actuel) {
-            return defis;
-        }
-
-        // === PRATIQUE TRADITIONNELLE (critères) ===
-        // #395/#396 : store PLAT (Beta 95.5) — l'aiguillage dual SOM/PAN est retiré.
-        const donnees = donneesEtudiant.actuel;
-
-        if (!donnees) {
-            return defis;
-        }
-
-        // Seuils configurés
-        const seuils = this.config.seuils || {};
-        const seuilFragile = seuils.grande_difficulte || 55;
-
-        // Vérifier chaque critère
-        if (donnees.details && donnees.details.moyennesCriteres) {
-            const moyennes = donnees.details.moyennesCriteres;
-
-            for (const [critere, valeur] of Object.entries(moyennes)) {
-                if (valeur < seuilFragile) {
-                    defis.push(critere);
-                }
-            }
-        }
-
-        return defis;
-    }
 
     // ========================================================================
     // IDENTIFICATION DES PATTERNS
     // ========================================================================
 
-    /**
-     * Identifie le pattern actuel de l'étudiant
-     * @param {string} da - DA de l'étudiant
-     * @returns {string} Pattern identifié ('stable', 'fragile', 'difficulte', etc.)
-     */
-    identifierPattern(da) {
-        const defis = this.detecterDefis(da);
-
-        // Logique simplifiée basée sur le nombre de défis
-        if (defis.length === 0) {
-            return 'stable';
-        } else if (defis.length <= 2) {
-            return 'fragile';
-        } else {
-            return 'difficulte';
-        }
-    }
 
     // ========================================================================
     // CALCUL DE LA NOTE FINALE — grappe RETIRÉE (#469, 11 oct. 2026)
@@ -946,55 +889,11 @@ class PratiqueConfigurable {
     // INTERPRÉTATION DES NIVEAUX
     // ========================================================================
 
-    /**
-     * Interprète le niveau de risque selon les seuils du profil
-     * @param {number} valeur - Valeur à interpréter (note ou indice)
-     * @param {string} typeIndice - 'performance', 'assiduite', 'completion', etc.
-     * @returns {string} 'bon', 'acceptable', 'fragile'
-     */
-    interpreterNiveau(valeur, typeIndice = null) {
-        if (this.config.seuils.type === 'aucun') {
-            return null;
-        }
-
-        // Déterminer les seuils à utiliser
-        let seuils;
-        if (typeIndice && this.config.seuils.seuils_par_indice?.[typeIndice]) {
-            seuils = this.config.seuils.seuils_par_indice[typeIndice];
-        } else {
-            seuils = {
-                va_bien: this.config.seuils.va_bien,
-                difficulte: this.config.seuils.difficulte,
-                grande_difficulte: this.config.seuils.grande_difficulte
-            };
-        }
-
-        // Interpréter
-        if (valeur >= seuils.va_bien) return 'bon';
-        if (valeur >= seuils.difficulte) return 'acceptable';
-        return 'fragile';
-    }
 
     // ========================================================================
     // CIBLES D'INTERVENTION RÀI
     // ========================================================================
 
-    /**
-     * Génère une cible d'intervention personnalisée
-     * @param {string} da - DA de l'étudiant
-     * @returns {object} Cible d'intervention
-     */
-    genererCibleIntervention(da) {
-        const defis = this.detecterDefis(da);
-        const pattern = this.identifierPattern(da);
-
-        return {
-            niveau: defis.length <= 2 ? 2 : 3,
-            cibles: defis,
-            pattern: pattern,
-            recommandation: `Intervenir sur : ${defis.join(', ')}`
-        };
-    }
 }
 
 // ============================================================================
@@ -1003,7 +902,6 @@ class PratiqueConfigurable {
 
 window.PratiqueConfigurable = PratiqueConfigurable;
 window.METHODES_AVEC_ECHELLE = METHODES_AVEC_ECHELLE;   // #1149, lot 3b : la chaîne de la pratique
-
 
 
 })();

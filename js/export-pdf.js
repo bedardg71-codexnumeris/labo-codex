@@ -644,81 +644,6 @@ async function exporterEchellePDF(echelle, options = {}) {
     doc.save(options.nomFichier || `echelle-${echelle.id || 'export'}.pdf`);
 }
 
-/**
- * Exporte toutes les echelles en un seul PDF
- */
-async function exporterToutesEchellesPDF(options = {}) {
-    const echelles = await db.get(cle('echellesTemplates')) || [];
-    if (echelles.length === 0) {
-        alert('Aucune echelle a exporter.');
-        return;
-    }
-
-    const doc = creerDocumentPDF();
-    let premierePage = true;
-
-    for (const echelle of echelles) {
-        if (!premierePage) {
-            doc.addPage();
-        }
-        premierePage = false;
-
-        let posY = ajouterEntetePage(doc, echelle.nom || 'Echelle de performance');
-
-        const largeurPage = doc.internal.pageSize.getWidth();
-        const largeurContenu = largeurPage - PDF_CONFIG.marges.gauche - PDF_CONFIG.marges.droite;
-
-        // Seuil de reussite
-        if (echelle.config?.seuilReussite) {
-            doc.setFontSize(PDF_CONFIG.polices.texteNormal);
-            doc.setTextColor(...PDF_CONFIG.couleurs.texteSecondaire);
-            doc.text(`Seuil de reussite : ${formaterPourcentage(echelle.config.seuilReussite)}`, PDF_CONFIG.marges.gauche, posY);
-            posY += 8;
-        }
-
-        // Tableau des niveaux
-        if (echelle.niveaux && echelle.niveaux.length > 0) {
-            const donnees = echelle.niveaux.map(n => [
-                n.code || '—',
-                n.nom || '—',
-                n.description || '—',
-                plageDuNiveau(n)
-            ]);
-
-            doc.autoTable({
-                startY: posY,
-                head: [['Code', 'Niveau', 'Description', 'Plage']],
-                body: donnees,
-                theme: 'grid',
-                headStyles: {
-                    fillColor: PDF_CONFIG.couleurs.titreSection,
-                    textColor: [255, 255, 255],
-                    fontStyle: 'bold'
-                },
-                bodyStyles: {
-                    fontSize: PDF_CONFIG.polices.textePetit
-                },
-                columnStyles: {
-                    0: { cellWidth: largeurContenu * 0.10, halign: 'center', fontStyle: 'bold' },
-                    1: { cellWidth: largeurContenu * 0.25 },
-                    2: { cellWidth: largeurContenu * 0.45 },
-                    3: { cellWidth: largeurContenu * 0.20, halign: 'center' }
-                },
-                didParseCell: function(data) {
-                    if (data.section === 'body' && data.column.index === 0) {
-                        const code = data.cell.raw;
-                        const couleur = PDF_CONFIG.couleurs.textePrincipal;   // #593 : même gris pour tout code, quelle que soit l'échelle
-                        data.cell.styles.textColor = couleur;
-                    }
-                },
-                margin: { left: PDF_CONFIG.marges.gauche, right: PDF_CONFIG.marges.droite }
-            });
-        }
-    }
-
-    finaliserDocument(doc);
-    doc.save(options.nomFichier || 'echelles-performance.pdf');
-}
 
 // =============================================================================
 // EXPORT DES CARTOUCHES DE RETROACTION
@@ -845,7 +770,6 @@ window.ExportPDF = {
 
     // Echelles
     exporterEchelle: exporterEchellePDF,
-    exporterToutesEchelles: exporterToutesEchellesPDF,
 
     // Cartouches
     exporterCartouche: exporterCartouchePDF,
@@ -3268,8 +3192,6 @@ window.blocsInfoHTML = blocsInfoHTML;
 window.blocEcheance = blocEcheance;                                         // #498 — la date de remise, toujours dans les consignes
 window.datesDeRemise = datesDeRemise;                             // #497 étape 3 — les consignes seules sur leur page
 window.restaurerReglagesPDF = restaurerReglagesPDF;                         // #496 — la sentinelle doit pouvoir prouver que les réglages sont posés
-
-
 
 
 })();

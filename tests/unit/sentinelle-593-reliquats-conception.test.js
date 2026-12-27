@@ -3,6 +3,15 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { chargerAvecInterne } from './_helpers/bac-suivi.js';
+// ↻ #469 (1.305, 27 déc. 2026) : `ajouterCartoucheAGrille`, sans appelant, est retirée. Ce banc passe par ce qu'elle
+// appelait et que le chemin vivant appelle toujours (`chargerMatriceRetroaction` sans cartouche choisie) :
+// `initialiserNouveauCartouche`, interne au module, exposée ici par le harnais.
+function chargerCartouchesAvecInitialiseur(globaux, win) {
+    const w = chargerAvecInterne('js/cartouches.js', globaux, win || {}, ['initialiserNouveauCartouche']);
+    w.initialiserNouveauCartouche = (grilleId) => w.__audit['cartouches.js'].initialiserNouveauCartouche(grilleId);
+    return w;
+}
 
 // SENTINELLE #593 (29 août 2026) — LES RELIQUATS CONCEPTION DE LA SECONDE PASSE.
 //
@@ -121,8 +130,8 @@ describe("#593 · 3 — l'écriture d'une cellule atterrit dans la cartouche qui
             cartoucheActuel: A,
             document: { getElementById: (id) => (els[id] || (els[id] = elementFictif())), querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => elementFictif() }
         };
-        const win = chargerScript('js/cartouches.js', globaux);
-        basculer = async () => { await win.ajouterCartoucheAGrille('G1'); };
+        const win = chargerCartouchesAvecInitialiseur(globaux);
+        basculer = async () => { await win.initialiserNouveauCartouche('G1'); };
 
         await win.sauvegarderCommentaire('CR_W');
 

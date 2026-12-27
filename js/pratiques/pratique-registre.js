@@ -389,10 +389,10 @@ function enregistrerPratique(id, instance) {
         'obtenirDescription',
         'calculerPerformance',
         'calculerCompletion',
-        'calculerDetailsCompletion',   // #871 : { remis, total } — calculerCompletion en découle, l'affichage le lit
-        'detecterDefis',
-        'identifierPattern',
-        'genererCibleIntervention'
+        'calculerDetailsCompletion'    // #871 : { remis, total } — calculerCompletion en découle, l'affichage le lit
+        // #1368 (1.305, 27 déc. 2026) : `detecterDefis`, `identifierPattern` et `genererCibleIntervention` sortent du
+        // contrat. Aucun écran ne les lisait depuis #551 ; le dépistage vivant passe par `determinerCibleIntervention`
+        // et `identifierPatternActuel` (js/profil-etudiant-calculs.js).
     ];
 
     for (const methode of methodesRequises) {

@@ -29,6 +29,10 @@ test.beforeEach(async ({ page }) => {
 // `supprimerGrilleDefinitivement` portait déjà la garde ; `supprimerGrilleDepuisSidebar`
 // — le chemin le plus utilisé — ne l'avait jamais reçue.
 //
+// ↻ #469 (1.305, 27 déc. 2026) : `supprimerGrilleDepuisSidebar`, que plus aucun bouton n'appelait, est retirée. Les
+// gestes de ce banc passent par une porte VIVANTE du même chemin unique : `supprimerGrilleDefinitivement` (le bouton
+// « Supprimer » de la fenêtre des grilles).
+//
 // ⚠⚠ MIS À JOUR le 31 août 2026 (#624) — LE RÉGIME A CHANGÉ, PAS L'INVARIANT.
 // Les quatre portes délèguent désormais à `supprimerGrilleAvecPorteDeSortie`, et
 // « un blocage sans issue n'est pas une garde » : au lieu de refuser sèchement, le
@@ -68,7 +72,7 @@ test('PREUVE · supprimer une grille PORTEUSE de cartouches est refusé, et le d
 
     const r = await page.evaluate(async (semer) => {
         await eval(semer)();
-        await supprimerGrilleDepuisSidebar('GR_AVEC');
+        await supprimerGrilleDefinitivement('GR_AVEC');
         await new Promise(res => setTimeout(res, 400));
         return {
             grilles: (await db.get('a2026_grillesTemplates') || []).map(g => g.id),
@@ -119,7 +123,7 @@ test('PREUVE · sans grille d\'accueil, le refus redevient sec — et il dit quo
         await db.set(cle('cartouches_GR_SEULE'), [{ id: 'C9', nom: 'Grille orpheline A26', grilleId: 'GR_SEULE' }]);
         // #678 (1.288) : le refus s'ouvre dans la fenêtre de l'application, et le geste ATTEND qu'on la ferme.
         window.__gesteFini = false;
-        supprimerGrilleDepuisSidebar('GR_SEULE').then(() => { window.__gesteFini = true; });
+        supprimerGrilleDefinitivement('GR_SEULE').then(() => { window.__gesteFini = true; });
     });
     const fenetre = page.locator('#overlay-ui-dialogue [role="dialog"]');
     await expect(fenetre).toBeVisible();
@@ -152,7 +156,7 @@ test('PREUVE · une grille SANS cartouche se supprime toujours normalement', asy
 
     const r = await page.evaluate(async (semer) => {
         await eval(semer)();
-        await supprimerGrilleDepuisSidebar('GR_SANS');
+        await supprimerGrilleDefinitivement('GR_SANS');
         await new Promise(res => setTimeout(res, 400));
         return { grilles: (await db.get('a2026_grillesTemplates') || []).map(g => g.id) };
     }, SEMER);

@@ -78,22 +78,22 @@ describe('#824 · les chemins morts sous les réglages du dépistage', () => {
         }
     });
 
-    it('3. ce qui devait rester est resté : identifierDefiSpecifique, detecterDefis, et les cinq identifierPattern de #551', () => {
+    // ↻ #1368 (1.305, 27 déc. 2026) : `detecterDefis`, les `identifierPattern` gardés par #551 et
+    // `_diagnostiquerForcesChallenges` de la pratique « standards » sont retirés à leur tour (aucun lecteur, sortis du
+    // contrat). Ce qui devait rester et reste : `identifierDefiSpecifique`, le chemin procédural du profil.
+    it('3. ce qui devait rester est resté : identifierDefiSpecifique ; les méthodes d\'analyse des pratiques sont parties (#1368)', () => {
         const calculs = SOURCES.find((s) => s.fichier === 'js/profil-etudiant-calculs.js').code;
         expect(calculs).toMatch(/^function identifierDefiSpecifique\(da\)/m);
         expect(calculs).toMatch(/window\.identifierDefiSpecifique\s*=\s*identifierDefiSpecifique/);
+        expect(calculs).toMatch(/^function identifierPatternActuel\(/m);
         // L'appel au résultat non lu, lui, est parti : plus aucun `identifierDefiSpecifique(da)` hors de sa définition et de son export.
         const affichage = SOURCES.find((s) => s.fichier === 'js/profil-etudiant-sections-affichage.js').code;
         expect(affichage.includes('identifierDefiSpecifique('), 'l\'appel mort est revenu dans le profil').toBe(false);
 
         const pratiques = SOURCES.filter((s) => s.fichier.startsWith('js/pratiques/'));
-        const detecterDefis = pratiques.filter((s) => /^\s*detecterDefis\(da\)\s*\{/m.test(s.code)).length;
-        const identifierPattern = pratiques.filter((s) => /^\s*identifierPattern\(da\)\s*\{/m.test(s.code)).length;
-        // #469 (lot 12, 11 oct. 2026) : 5 → 4, la pratique factice « test » (`pratique-test.js`) est retirée.
-        expect(detecterDefis, 'des `detecterDefis` de pratiques ont disparu').toBeGreaterThanOrEqual(4);
-        expect(identifierPattern, 'les `identifierPattern` gardés par #551 ont bougé').toBe(4);
-        const standards = pratiques.find((s) => s.fichier.endsWith('pratique-pan-standards.js')).code;
-        expect(standards).toMatch(/_diagnostiquerForcesChallenges\(moyennes\)\s*\{/);
+        expect(pratiques.length).toBeGreaterThan(4);
+        const revenues = pratiques.filter((s) => /\b(detecterDefis|identifierPattern|genererCibleIntervention|_diagnostiquerForcesChallenges)\s*\(/.test(s.code)).map((s) => s.fichier);
+        expect(revenues, 'une méthode d\'analyse sans lecteur est revenue').toEqual([]);
     });
 
     it('4. le canevas des moyennes du groupe a toujours un dessinateur — le spaghetti, pas la fonction retirée', () => {

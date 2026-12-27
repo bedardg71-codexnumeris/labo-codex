@@ -2942,7 +2942,7 @@ window.MOTS_REUNIR = MOTS_REUNIR;
  * QUATRE portes pour le même geste, sous DEUX politiques opposées :
  *   · `supprimerGrille` (:948)              — aucune garde, orphelinage silencieux
  *   · `supprimerGrilleDefinitivement`(:2702)— bloque avec un alert
- *   · `supprimerGrilleDepuisSidebar` (:3876)— bloque (garde ajoutée le 24 août)
+ *   · `supprimerGrilleDepuisSidebar` (:3876)— bloque (garde ajoutée le 24 août) ; sans appelant, retirée (#469, 1.305)
  *   · `supprimerGrilleActive` (:3968)       — aucune garde, orphelinage silencieux
  * Trois boutons réels de l'interface menaient aux deux portes nues. Même geste,
  * quatre portes, deux issues — et l'enseignant ne pouvait pas savoir laquelle il
@@ -6508,30 +6508,6 @@ async function dupliquerGrilleDepuisSidebar(id) {
     notifications.succes('Grille "' + copie.nom + '" dupliquée !');
 }
 
-async function supprimerGrilleDepuisSidebar(id) {
-    // #624 — LA GARDE D'ORPHELINAGE DU 24 AOUT EST CONSERVEE, ET ELLE A MAINTENANT
-    // UNE ISSUE.
-    //
-    // Les cartouches ne vivent pas DANS la grille : elles sont ancrees a part, sous
-    // `cartouches_{grilleId}`. Retirer la grille sans toucher a cette cle ne detruit
-    // rien — mais plus personne ne peut lire ce qu'elle contient, la barre laterale
-    // et la bibliotheque n'enumerant que les cartouches des grilles PRESENTES.
-    // Le diagnostic du 24 aout de Gregoire a retrouve « Carte mentale A26 », « Plan
-    // de redaction A26 » et « Strategies de lecture A26 » vivantes dans des cles dont
-    // la grille avait disparu de son trimestre.
-    //
-    // Ce chemin avait recu la garde ce jour-la ; deux des quatre ne l'avaient jamais
-    // eue. Les quatre passent maintenant par le meme corps, et le refus s'accompagne
-    // d'une porte de sortie — « un blocage sans issue n'est pas une garde » (#624).
-    await supprimerGrilleAvecPorteDeSortie(id, {
-        apres: async () => {
-            await afficherListeGrilles();
-            document.getElementById('conteneurEditionGrille').classList.add('u-hide');
-            // Note: optionsImportExportGrilles supprime en Beta 92
-            document.getElementById('accueilGrilles').classList.remove('u-hide');
-        }
-    });
-}
 
 /**
  * Annule l'édition de grille et retourne à l'accueil
@@ -6671,7 +6647,6 @@ window.deplacerCritereGrilleHaut = deplacerCritereGrilleHaut;
 window.deplacerCritereGrilleBas = deplacerCritereGrilleBas;
 window.chargerGrillePourModif = chargerGrillePourModif;
 window.dupliquerGrilleDepuisSidebar = dupliquerGrilleDepuisSidebar;
-window.supprimerGrilleDepuisSidebar = supprimerGrilleDepuisSidebar;
 window.annulerFormGrille = annulerFormGrille;
 window.fermerFicheGrille = fermerFicheGrille;
 window.ouvrirGrilleDepuisListe = ouvrirGrilleDepuisListe;

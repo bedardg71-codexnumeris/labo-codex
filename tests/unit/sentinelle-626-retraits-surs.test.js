@@ -249,8 +249,13 @@ describe('#626 · M5 — les écrivains morts sur DOM disparu sont retirés', ()
         const registre = readFileSync(path.join(racine, 'js', 'pratiques', 'pratique-registre.js'), 'utf8');
         const bloc = tranche(registre, 'const methodesRequises = [', undefined, { longueurMin: 200 });
         const liste = tranche(bloc, 'const methodesRequises = [', '];', { longueurMin: 100 });
-        for (const methode of ['obtenirNom', 'obtenirId', 'calculerPerformance', 'calculerCompletion', 'detecterDefis', 'identifierPattern', 'genererCibleIntervention']) {
+        // ↻ #1368 (1.305, 27 déc. 2026) : `detecterDefis`, `identifierPattern` et `genererCibleIntervention`, sans
+        // lecteur, sont sorties du contrat (et des quatre pratiques). Le contrat vivant garde les six autres.
+        for (const methode of ['obtenirNom', 'obtenirId', 'obtenirDescription', 'calculerPerformance', 'calculerCompletion', 'calculerDetailsCompletion']) {
             expect(liste, methode).toContain(`'${methode}'`);
+        }
+        for (const methode of ['detecterDefis', 'identifierPattern', 'genererCibleIntervention']) {
+            expect(liste.replace(/\/\/.*$/gm, ''), methode).not.toContain(methode);
         }
         expect(bloc).toMatch(/doit implémenter la méthode/);
     });
@@ -327,17 +332,18 @@ describe('#626 · M11 — menus résidus', () => {
         expect(c).not.toMatch(/window\.onChangeGrilleCartouche\s*=/);
     });
 
-    it('`exporterCartoucheActive` n\'est plus exposée deux fois', () => {
+    // ↻ #469 (1.305, 27 déc. 2026) : `exporterCartoucheActive`, sans appelant, est retirée : plus aucune pose.
+    it('`exporterCartoucheActive` n\'est plus exposée du tout : la fonction est retirée', () => {
         const c = code('js/cartouches.js');
         const poses = c.match(/(?:^|\n)\s*window\.exporterCartoucheActive\s*=/g) || [];
-        expect(poses.length, 'exactement une pose attendue').toBe(1);
+        expect(poses.length).toBe(0);
+        expect(c).not.toMatch(/function\s+exporterCartoucheActive\s*\(/);
     });
 
     // TÉMOIN — la fonction elle-même, et la nouvelle unifiée vers laquelle
     // l'obsolète redirigeait, restent.
-    it('TÉMOIN · `exporterCartoucheActive` et `onChangeSelectionCartouche` restent définies', () => {
+    it('TÉMOIN · `onChangeSelectionCartouche` reste définie', () => {
         const c = code('js/cartouches.js');
-        expect(c).toMatch(/function\s+exporterCartoucheActive\s*\(/);
         expect(c).toMatch(/function\s+onChangeSelectionCartouche\s*\(/);
         expect(c).toMatch(/window\.onChangeSelectionCartouche\s*=/);
     });

@@ -100,9 +100,12 @@ describe('PS · un niveau comme les autres, le zéro compris (le stock du 27 oct
             notifications: { succes() {}, erreur() {}, info() {}, avertissement() {}, warning() {} },
             BibliothequeUI: { obtenirAuteurActif: () => 'banc', filtrerParModeDemo: (l) => l, repertoires: { rendre() {} } },
             alert() {}, confirm: () => true, genererIdUnique: (p) => (p || '') + 'X' });
-        expect(C.lireLigneCommentaire('**Analyse (PS)** : Texte fictif.', niveaux)).toEqual({ critere: 'Analyse', niveau: 'PS', commentaire: 'Texte fictif.' });
-        expect(C.parserMarkdownCartouche('## Analyse\n**Analyse (PS)** : Texte fictif.\n**Analyse (I)** : Autre texte.', niveaux))
-            .toMatchObject({ ANALYSE_PS: 'Texte fictif.', ANALYSE_I: 'Autre texte.' });
+        // ↻ #469 (1.305) : par le lecteur vivant des deux imports de texte (`lireCommentairesTexte`) ; les deux lecteurs
+        // sans appelant qui servaient ici (`lireLigneCommentaire`, `parserMarkdownCartouche`) sont retirés.
+        const criteres = [{ id: 'CR_A', nom: 'Analyse' }];
+        expect(C.lireCommentairesTexte('**Analyse (PS)** : Texte fictif.', criteres, niveaux).commentaires).toEqual({ CR_A_PS: 'Texte fictif.' });
+        expect(C.lireCommentairesTexte('## Analyse\n**Analyse (PS)** : Texte fictif.\n**Analyse (I)** : Autre texte.', criteres, niveaux).commentaires)
+            .toEqual({ CR_A_PS: 'Texte fictif.', CR_A_I: 'Autre texte.' });
     });
 
     it('la valeur ponctuelle de PS est un VRAI zéro, pour la note et pour PAN-Standards', () => {

@@ -71,7 +71,7 @@ test.describe('#678 · lot A (1.301) — les questions de la Conception, dans le
         const { natives, erreurs } = await ouvrir(page, 'grille-criteres', { grillesTemplates: [GRILLE] });
 
         // Le refus.
-        await page.evaluate((id) => { window.__fin678 = supprimerGrilleDepuisSidebar(id); }, GRILLE.id);
+        await page.evaluate((id) => { window.__fin678 = supprimerGrilleDefinitivement(id); }, GRILLE.id);
         await passerLaPropositionDuCodex(page);
         await expect(fenetre(page).locator('.modal-section p')).toHaveText('Supprimer la grille « Grille fictive 678 » ?');
         await expect(bouton(page, 'Supprimer')).toHaveClass(/btn-supprimer/);
@@ -84,7 +84,7 @@ test.describe('#678 · lot A (1.301) — les questions de la Conception, dans le
         expect(await idsDe(page, 'grillesTemplates')).toContain(GRILLE.id);
 
         // Échap vaut un refus.
-        await page.evaluate((id) => { window.__fin678 = supprimerGrilleDepuisSidebar(id); }, GRILLE.id);
+        await page.evaluate((id) => { window.__fin678 = supprimerGrilleDefinitivement(id); }, GRILLE.id);
         await passerLaPropositionDuCodex(page);
         await expect(bouton(page, 'Supprimer')).toBeVisible();
         await page.keyboard.press('Escape');
@@ -92,7 +92,7 @@ test.describe('#678 · lot A (1.301) — les questions de la Conception, dans le
         expect(await idsDe(page, 'grillesTemplates')).toContain(GRILLE.id);
 
         // L'accord.
-        await page.evaluate((id) => { window.__fin678 = supprimerGrilleDepuisSidebar(id); }, GRILLE.id);
+        await page.evaluate((id) => { window.__fin678 = supprimerGrilleDefinitivement(id); }, GRILLE.id);
         await passerLaPropositionDuCodex(page);
         await bouton(page, 'Supprimer').click();
         await page.evaluate(() => window.__fin678);

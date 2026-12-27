@@ -1,0 +1,67 @@
+# Rapport : 1.305, le ménage du code (lot A de janvier)
+
+27 décembre 2026. Consigne : `plans de travail/CONSIGNE-2026-12-27-menage-du-code.md`. Feu vert de codage de Grégoire le 27 décembre, 7 h 45. **Rien n'est fusionné ni en ligne : cinq PR en brouillon, empilées.**
+
+**Dernier relais.** Départ : `main` à `9edeb4e` (1.304.0 en ligne). Branches, dans l'ordre de la pile : `lot/1.305-a-code-sans-appelant`, `lot/1.305-b-import-et-doublons`, `lot/1.305-c-cles-et-routage`, `lot/1.305-d-carte-et-bibliotheques`, `lot/1.305-e-ancien-editeur-de-grilles`. Chaque section ci-dessous est écrite par la PR de son lot.
+
+**Ce qui est établi et ce qui ne l'est pas.** Les recherches de la consigne, faites sur la 1.303.0, ont été refaites sur la 1.304.0. « Sans appelant » veut dire ici : aucune mention du nom, hors commentaires, dans `js/` ni dans les pages HTML, sous aucune forme (identifiant, chaîne, gabarit, `data-action`), ailleurs que dans sa définition, son exposition sur `window` et les fonctions elles-mêmes retirées (les cycles comptés comme morts). La mesure est faite sur l'arbre syntaxique, pas par plage de lignes. Les essais au navigateur sont joués sous Chromium, dans le nuage : WebKit n'y existe pas. **Le verdict Safari du Mac et l'essai sur l'iPad restent à faire à l'assemblage.**
+
+## Lot A. Code sans appelant (#469, #1128, #1368)
+
+### Ce qui est retiré
+
+| Fichier | Retiré | Preuve |
+|---|---|---|
+| `js/export-pdf.js` | `exporterToutesEchellesPDF` et l'entrée `ExportPDF.exporterToutesEchelles` (#1128) | aucune lecture de l'entrée |
+| `js/grilles.js` | `supprimerGrilleDepuisSidebar` | aucun bouton, aucune chaîne |
+| `js/cartouches.js` | `obtenirCartouchesGrille`, `lireLigneCommentaire`, `ajouterCartoucheAGrille`, `exporterCartoucheActive`, `parserMarkdownCartouche` | `lireLigneCommentaire` n'était appelée que par `parserMarkdownCartouche` |
+| `js/productions.js` | `synchroniserGrilles`, `gererPortfolio`, `chargerArtefactsDisponibles` | deux noms protégés, retrait accordé le 27 déc. ; leurs deux lignes sortent de `noms_stables.json` |
+| `js/import-export.js` | `previsualiserConfigComplete` | **[à prouver] levé** : la fenêtre `modalPreviewConfigComplete` est dessinée par `afficherModalPreviewConfigComplete` et `afficherModalPreviewLocalStorageBrut`, toutes deux appelées par `previsualiserImport` (vivante, branchée sur `#fichierImport`) ; la fonction retirée n'en était qu'une troisième entrée, sans appelant |
+| `js/horaire.js` | l'ancien formulaire de séances : `afficherFormulaireSeancesDynamique`, `genererFormulaireSeance`, `rafraichirFormulairesSeances`, `ajouterFormulaireSeance`, `supprimerFormulaireSeance`, `annulerAjoutSeance`, `confirmerSeances`, `genererOptionsGroupes`, `genererOptionsHeureDebut`, `genererOptionsHeureFin`, `genererOptionsDuree`, `calculerHeureFinPeriodes`, la variable `seancesEnCours` (environ 420 lignes) | **[à prouver] levé** : le groupe ne s'appelle que lui-même ; son seul bouton est dessiné par lui ; l'élément `#formAjoutSeance` qu'il ouvre n'existe pas dans la page (le formulaire vivant est `#v2-formAjoutSeance`, `trimestre-v2-horaires.js`) |
+| `js/pratiques/` (#1368) | du contrat (`pratique-registre.js`) et des quatre pratiques : `detecterDefis`, `identifierPattern`, `genererCibleIntervention` ; puis ce qui ne servait qu'à elles : cumulative `_calculerTendance`, `_calculerStatistiques` ; « Par standards » `_calculerMoyennesCriteresRecents`, `_diagnostiquerForcesChallenges`, `_calculerIndicesTroisDerniersArtefacts`, `_identifierPatternActuel`, `_determinerCibleIntervention`, `_lireArtefactsPortfolio`, `_obtenirInterventionConfiguree`, `_obtenirTableConversionNiveaux`, `_convertirNiveauEnScore`, `_obtenirSeuil`, `_obtenirGrilleReference` ; « Par spécifications » `calculerNiveauRai`, `determinerCibleIntervention` (la méthode, pas la fonction du profil), `obtenirDonneesProfil`, `_obtenirDescriptionPalier` ; configurable `interpreterNiveau` | le piège de la consigne : `obtenirDonneesProfil` appelait `detecterDefis`, mais personne ne l'appelait |
+
+Environ 2 300 lignes de `js/` en moins.
+
+### Ce qui reste en place, et pourquoi
+
+- `lignesMatriceCartouche` : **vivante**, appelée par le modèle de cartouche (`composerModeleCartouche`) et par l'export en texte.
+- `ajouterCartoucheALaBibliotheque` : **vivante** (le **[à prouver]** de la consigne penchait de ce côté), appelée par `garderCartoucheMat`.
+- `appliquerDoubleVerrou` (configurable) : **vivante**, appelée par les verrous de la cumulative.
+- `dupliquerEchelle`, `supprimerEchelle` (décisions #476 et #586), et les trois outils de console `_sonder574`, `_diagnostiquerEchellesGrilles`, `_sonderEchellesDisciplinaires` : gardés, comme la consigne le demande.
+- Vu en passant, non touché (hors de la liste, sans effet) : `_modalites` de « Par standards » et `niveauVersPourcentage` de la configurable n'avaient déjà aucun appelant avant ce lot.
+
+### La trace au navigateur
+
+Une copie de la 1.304.0 où chaque fonction et méthode de la liste écrit une trace à son entrée (`tracer.mjs`, 68 points, lots A, B et E ensemble) a été ouverte sous Chromium : démarrage, démo, puis les 117 visites de sous-sections (toutes les sections, pour les trois groupes-cours de la démo) et trois profils d'élève par groupe. **Aucune fonction du lot A n'a tourné.** Seules traces vues : `chargerListeGrillesTemplates` et `afficherToutesLesGrillesCriteres` au démarrage (attendues, lot E) et `determinerCibleIntervention`, la fonction vivante du profil (54 fois ; la méthode homonyme de « Par spécifications », elle, jamais).
+
+### Aucune note ne change
+
+Relevé de la démo avant (1.304.0) et après le lot, comparé octet pour octet : pour chaque élève des trois groupes-cours, tous les indices (`calculerTousLesIndices`), le détail entier de la note (`calculerDetailsNoteFinale`), la cible et le niveau RàI du profil, puis la simulation de chacune des six pratiques (`simulerIndices` : standards, sommative, spécifications et les trois pratiques configurées de la démo). **Identique.**
+
+### Les bancs
+
+Règle de la consigne : un banc qui protège une règle encore vraie passe par le chemin vivant ; il n'est pas supprimé. Aucun banc n'est supprimé.
+
+| Banc | Ce qui change |
+|---|---|
+| `sentinelle-531-modele-cartouche`, `sentinelle-echelle-depart-prestructurel-1152` | les codes viennent de l'échelle et un modèle rempli se relit en entier : par `lireCommentairesTexte`, la lecture unique des deux imports de texte |
+| `sentinelle-578`, `sentinelle-593`, `sentinelle-lot4-A` | la cartouche neuve : par `initialiserNouveauCartouche`, que le chemin vivant appelle toujours |
+| `grilles-suppression-orphelinage.spec`, `questions-de-l-application-678.spec` | la suppression gardée : par `supprimerGrilleDefinitivement`, porte vivante du même chemin unique |
+| `sentinelle-cumulative-classe-selon-l-echelle-2026-12-09` | les deux seuils de l'échelle sont les bornes : par `identifierPatternActuel`, la règle du dépistage, seule lue à l'écran. Break-test rejoué (bornes fixes remises : trois rouges) |
+| `statut-incomplet-travail-en-cours` | la copie incomplète mise de côté : par `_compterTravauxAcceptables`, que la note appelle |
+| `sentinelle-551`, `-626`, `-824`, `banc-465`, `sentinelle-555`, `sentinelle-lot-A-737…`, `sentinelle-1195`, `sentinelle-522` (lots 2c et 3b), `niveau-sans-seuils`, `sentinelle-t2-codex-sans-le-demo` | les témoins qui exigeaient la présence des fonctions retirées disent maintenant leur absence ; le contrat et les pratiques restent tenus ensemble (essai 4 de 551) |
+| `fixtures/cliquets/masquages-cle-642.json` | le cliquet descend d'un cran (« Par standards ») |
+| **neuf** : `sentinelle-menage-1.305-lot-a-code-sans-appelant` | aucun des noms ne revient ; le contrat allégé accepte six méthodes et refuse s'il en manque une. **Vue rouge** sur la 1.304.0 (trois essais sur trois) |
+
+### Suppositions faites
+
+1. **Le classement de la cumulative.** `identifierPattern` de la cumulative portait depuis le 9 décembre un rangement en quatre profils, noté « à valider par Grégoire avant fusion ». Aucun écran ne le lisait. Il part avec la méthode ; la règle qu'il appliquait (les deux seuils de l'échelle) reste celle du dépistage, qui est ce que l'écran montre.
+2. **Le repli #358 de « Par standards »** (lire l'ancienne préférence de la grille de dépistage) vivait dans une aide qui ne servait qu'aux méthodes retirées. Il part avec elle. Le lecteur du profil (`lireGrilleDepistageDuTrimestre`) n'est pas touché.
+3. **Un lecteur sans niveaux.** L'ancien lecteur d'une ligne rendait « rien » sans niveaux ; le lecteur vivant se replie sur I, D, M, E et 0 (#1059). Le banc dit maintenant ce que fait le vivant.
+
+### Fiches relues (documents seulement)
+
+- **#805** : close. Le skill est ancré dans le rapport PAREA et à jour sur les quatre points nommés ; seul le journal du § 12 n'est pas compacté.
+- **#481** : réduite à son reste réel. ⚠ La consigne demandait de vérifier que `event` est un paramètre dans `grilles.js:1821`, `cartouches.js` (aujourd'hui l. 1771) et `echelles.js:898`. **Il ne l'est pas** : le paramètre s'appelle `eventOuEl`, et la ligne lit le global `event`. Inscrit comme reste, non corrigé ici.
+- **#402** : reste ouverte ; `estDansPlage` (`trimestre.js:276`) ignore toujours une plage à une seule borne.
+- **#393** : relue au lot C.

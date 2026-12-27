@@ -383,8 +383,10 @@ describe('#522 lot 2c · C — la course ne peut pas se rouvrir en silence', () 
         // doivent atteindre la file PAR le chemin unique. Sans cette assertion, une
         // porte qui cesserait de déléguer — en redevenant nue, le défaut d'origine —
         // laisserait la boucle ci-dessus parfaitement verte.
+        // ↻ #469 (1.305, 27 déc. 2026) : `supprimerGrilleDepuisSidebar`, sans appelant, est retirée ; trois portes.
+        expect(src, 'une porte retirée est revenue').not.toMatch(/function supprimerGrilleDepuisSidebar\(/);
         for (const nom of ['supprimerGrille', 'supprimerGrilleDefinitivement',
-                           'supprimerGrilleDepuisSidebar', 'supprimerGrilleActive']) {
+                           'supprimerGrilleActive']) {
             const debut = src.indexOf('function ' + nom + '(');
             expect(debut, `${nom} : introuvable`).toBeGreaterThan(-1);
             const corps = src.slice(debut, debut + 5000);

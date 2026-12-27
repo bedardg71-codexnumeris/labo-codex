@@ -283,10 +283,13 @@ describe('#465 · 6 — diagnostics : la clé morte n\'est plus lue ; aucun écr
     const JS = path.join(RACINE, 'js');
     const fichiers = (dossier) => readdirSync(dossier, { withFileTypes: true }).flatMap(f =>
         f.isDirectory() ? (f.name === 'libs' ? [] : fichiers(path.join(dossier, f.name))) : (f.name.endsWith('.js') ? [path.join(dossier, f.name)] : []));
-    it('la pratique cumulative ne lit plus `indicesAssiduiteDetailles` (elle classe par `identifierPatternActuel`, 9 déc.)', () => {
+    // ↻ #1368 (1.305, 27 déc. 2026) : la cumulative ne classe plus du tout (son `identifierPattern` est retirée) ; le
+    // classement vivant est `identifierPatternActuel`, dans les calculs du profil.
+    it('la pratique cumulative ne lit plus `indicesAssiduiteDetailles` et ne classe plus elle-même', () => {
         const som = readFileSync(path.join(JS, 'pratiques/pratique-sommative.js'), 'utf8');
         expect(som).not.toMatch(/indicesAssiduiteDetailles/);
-        expect(som).toMatch(/identifierPatternActuel/);
+        expect(som).not.toMatch(/identifierPattern\s*\(/);
+        expect(readFileSync(path.join(JS, 'profil-etudiant-calculs.js'), 'utf8')).toMatch(/^function identifierPatternActuel\(/m);
     });
     it('hors du dossier des pratiques, personne n\'appelle `identifierPattern` ni `genererCibleIntervention` d\'une pratique', () => {
         // Tant que c'est vrai, l'écart de forme de « Par spécifications » (un mot là où les autres rendent un objet, une

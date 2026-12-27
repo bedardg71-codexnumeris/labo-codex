@@ -3,6 +3,15 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { chargerAvecInterne } from './_helpers/bac-suivi.js';
+// ↻ #469 (1.305, 27 déc. 2026) : `ajouterCartoucheAGrille`, sans appelant, est retirée. Ce banc passe par ce qu'elle
+// appelait et que le chemin vivant appelle toujours (`chargerMatriceRetroaction` sans cartouche choisie) :
+// `initialiserNouveauCartouche`, interne au module, exposée ici par le harnais.
+function chargerCartouchesAvecInitialiseur(globaux, win) {
+    const w = chargerAvecInterne('js/cartouches.js', globaux, win || {}, ['initialiserNouveauCartouche']);
+    w.initialiserNouveauCartouche = (grilleId) => w.__audit['cartouches.js'].initialiserNouveauCartouche(grilleId);
+    return w;
+}
 
 // SENTINELLE #578 (29 août 2026) — LA CARTOUCHE NEUVE NE DEVINE PLUS SON ÉCHELLE.
 //
@@ -93,7 +102,7 @@ function monter({ echelleChoisie = '' } = {}) {
         cartoucheActuel: null,
         document: doc
     };
-    const win = chargerScript('js/cartouches.js', globaux);
+    const win = chargerCartouchesAvecInitialiseur(globaux);
     return { win, store, els };
 }
 
@@ -106,7 +115,7 @@ function texteMetriquesSansNaN(els) {
 describe('#578 · A — sans échelle choisie, la cartouche neuve n\'invente aucune colonne', () => {
     it('niveaux vides, echelleId vide, et la matrice dit pourquoi', async () => {
         const { win, els } = monter({ echelleChoisie: '' });
-        await win.ajouterCartoucheAGrille('G1');
+        await win.initialiserNouveauCartouche('G1');
 
         const c = win.cartoucheActuel;
         expect(c).toBeTruthy();
@@ -124,7 +133,7 @@ describe('#578 · A — sans échelle choisie, la cartouche neuve n\'invente auc
 
     it('le formulaire reflète l\'absence : liste d\'échelle sans option marquée', async () => {
         const { win, els } = monter({ echelleChoisie: '' });
-        await win.ajouterCartoucheAGrille('G1');
+        await win.initialiserNouveauCartouche('G1');
         // populerDropdownsCartouche a régénéré les options sans en marquer aucune.
         expect(els['selectEchelleCartouche'].innerHTML).toContain('<option value="">-- Échelle --</option>');
         expect(els['selectEchelleCartouche'].innerHTML).not.toContain(' selected');
@@ -137,7 +146,7 @@ describe('#578 · A — sans échelle choisie, la cartouche neuve n\'invente auc
 describe('#578 · B — avec une échelle choisie, ce sont SES niveaux, et son id est écrit', () => {
     it('la seconde échelle du trimestre, pas la première', async () => {
         const { win, els } = monter({ echelleChoisie: 'ECH_2' });
-        await win.ajouterCartoucheAGrille('G1');
+        await win.initialiserNouveauCartouche('G1');
 
         const c = win.cartoucheActuel;
         expect(c.echelleId).toBe('ECH_2');
@@ -156,7 +165,7 @@ describe('#578 · B — avec une échelle choisie, ce sont SES niveaux, et son i
 describe('#578 · C — une échelle désignée par idOriginal est résolue', () => {
     it('ORIG_9 → ECH_3, et c\'est l\'id canonique qui est écrit', async () => {
         const { win } = monter({ echelleChoisie: 'ORIG_9' });
-        await win.ajouterCartoucheAGrille('G1');
+        await win.initialiserNouveauCartouche('G1');
         const c = win.cartoucheActuel;
         expect(c.echelleId).toBe('ECH_3');
         expect(c.niveaux.map(n => n.code)).toEqual(['K']);
@@ -164,7 +173,7 @@ describe('#578 · C — une échelle désignée par idOriginal est résolue', ()
 
     it('un id qui ne résout nulle part ne fabrique rien', async () => {
         const { win, els } = monter({ echelleChoisie: 'FANTOME' });
-        await win.ajouterCartoucheAGrille('G1');
+        await win.initialiserNouveauCartouche('G1');
         expect(win.cartoucheActuel.niveaux).toEqual([]);
         expect(win.cartoucheActuel.echelleId).toBe('');
         expect(els['matriceContainer'].innerHTML).toContain('pas encore d\'échelle');
