@@ -96,6 +96,9 @@ test('rien sous le témoin : il reste en bas à gauche, sa place de toujours ; u
     await page.setViewportSize({ width: 1180, height: 820 });
     await page.goto(indexHtml);   // sous un banc, l'application s'ouvre en vue étendue
     await attendreApplication(page);
+    // La page dessous est vidée : ce banc pose lui-même ses boutons. Depuis la 1.304, sans dates de trimestre, l'accueil porte
+    // une ligne de plus (« Pose les dates… ») et le bouton « Importer des travaux » descend sous la place de droite.
+    await page.evaluate(() => { document.querySelector('.accueil-page').style.visibility = 'hidden'; });
     const lire = () => page.evaluate(async () => {
         window.temoinEnregistrement.enregistre('fermer-la-notation-banc');
         await new Promise((r) => setTimeout(r, 200));
