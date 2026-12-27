@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
 import { predicatsTableauNotation } from './_helpers/predicats-copie.js';
+import { dialoguesDuBanc } from './_helpers/dialogues-du-banc.js';
 
 // SENTINELLE #932 (22 sept. 2026) — UN SEUL GESTE RÉASSIGNE UNE COPIE, IL LA MONTRE,
 // ET IL PASSE PAR LA PORTE.
@@ -102,7 +103,7 @@ describe('#932 · S — un seul écrivain de l\'association d\'une copie', () =>
 
     it('S.d dans reassignerCopie, la porte précède l\'écriture', () => {
         const corps = corpsDe(ui, 'reassignerCopie');
-        const posPorte = corps.indexOf('confirm(');
+        const posPorte = corps.indexOf('uiDialogues.confirmerAction(');
         const posEcrit = corps.indexOf('ecrireReassignation(');
         expect(posPorte).toBeGreaterThan(-1);
         expect(posEcrit).toBeGreaterThan(posPorte);
@@ -182,6 +183,7 @@ function monterUI({ fichiers, reponse = true, elements = {}, anonymisation = fal
         echapperHtml: (t) => String(t == null ? '' : t),
         obtenirDonneesSelonMode: (k) => (k === 'productions' ? PRODUCTIONS : []),
         confirm: (q) => { journal.questions.push(q); return reponse; },
+        uiDialogues: dialoguesDuBanc({ confirm: (q) => { journal.questions.push(q); return reponse; } }),
         alert: () => {},
         setTimeout: () => 0, clearTimeout: () => {},
         notifications: { succes() {}, erreur() {}, warning() {}, info: (t, d) => journal.notifs.push([t, d]) },

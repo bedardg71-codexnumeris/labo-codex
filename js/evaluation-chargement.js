@@ -305,7 +305,7 @@ function chargerEchellePerformance() {
         // n'a pas d'échelle. Le vocabulaire employé ici est celui du reste de
         // l'app (`index.html` : « Gérer les échelles dans Conception → Échelles
         // de performance »).
-        select.innerHTML = '<option value="">Aucune échelle configurée — Conception → Échelles de performance</option>';
+        select.innerHTML = '<option value="">Aucune échelle configurée — Conception › Échelles de performance</option>';
         document.getElementById('noteProduction1').textContent = '--';
         document.getElementById('niveauProduction1').textContent = '--';
         return;
@@ -850,7 +850,7 @@ function messageEchelleManquante() {
     const echellePratique = _resoudreEchellePratique();
     const aucuneEchelle = (!Array.isArray(echelles) || echelles.length === 0) && !echellePratique;
     return aucuneEchelle
-        ? 'Grille chargée. Aucune échelle de performance n’existe encore : crée-la dans Conception → Échelles de performance. Sans échelle, les critères ne peuvent pas apparaître.'
+        ? 'Grille chargée. Aucune échelle de performance n’existe encore : crée-la dans Conception › Échelles de performance. Sans échelle, les critères ne peuvent pas apparaître.'
         : 'Grille chargée. Choisis maintenant une échelle de performance : sans elle, les critères ne peuvent pas apparaître.';
 }
 

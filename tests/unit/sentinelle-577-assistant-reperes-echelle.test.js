@@ -145,7 +145,7 @@ describe('#577 · l\'assistant pose les repères de maîtrise de l\'échelle cho
         // L'avertissement dit ce que l'absence coûte, et où poser plus tard.
         const texte = texteVisible(html);
         expect(texte).toContain('Sans ces deux seuils');   // ↻ 19 nov. 2026 : noms des seuils (décision de Grégoire)
-        expect(texte).toContain('Conception → Échelles de performance');
+        expect(texte).toContain('Conception › Échelles de performance');
         // Le bloc vient après la liste des échelles.
         expect(html.indexOf('Seuils de réussite et de maîtrise')).toBeGreaterThan(html.indexOf('name="echelleId"'));
     });
@@ -179,7 +179,7 @@ describe('#577 · l\'assistant pose les repères de maîtrise de l\'échelle cho
         const html = etape(win);
         expect(html).not.toContain('data-champ="seuilMaitrise"');
         expect(texteVisible(html)).toContain('n\'est pas lisible');
-        expect(texteVisible(html)).toContain('Conception → Échelles de performance');
+        expect(texteVisible(html)).toContain('Conception › Échelles de performance');
     });
 
     it('le handler ÉCRIT le repère sur l\'échelle, par la même transaction que l\'éditeur', async () => {

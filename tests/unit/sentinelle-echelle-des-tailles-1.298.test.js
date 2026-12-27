@@ -51,7 +51,8 @@ const PLAFONDS = {
     'styles.css': 51,
     'css/': 1,
     'index.html': 3,
-    'js/': 83,
+    'js/': 89,   // 83 au 25 déc. ; +6 à l'assemblage de la 1.301.0 (26 déc. 2026) : l'encadré de l'épreuve uniforme (#668, lot 6),
+                 // dans js/synthese-retroaction-rendu.js, un document PDF à tailles fixes que l'échelle ne couvre pas (voir plus haut).
 };
 
 describe('1.298 lot 3 — l\'échelle des tailles de texte', () => {

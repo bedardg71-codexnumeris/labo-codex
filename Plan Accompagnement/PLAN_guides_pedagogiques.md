@@ -427,92 +427,12 @@ Talbert, R. <em>Grading for Growth: Toward More Humane, Authentic, and Trustwort
 
 ### 5.2 Contenu des 4 pages
 
-#### Page 1 — Qu'est-ce que la Pratique Alternative de Notation ?
+**Retiré le 24 déc. 2026 (#439, lot D de la 1.301).** Les quatre pages PAN écrites ici le 23 mai ont été remplacées :
 
-```html
-<p>La <strong>Pratique Alternative de Notation (PAN)</strong> est une approche d'évaluation qui s'interroge sur ce que la note finale d'un trimestre devrait représenter : la <em>moyenne du parcours</em> de l'élève, ou son <em>niveau de maîtrise atteint à la fin</em> ?</p>
+- le cadre réglementaire, par `Plan Accompagnement/PLAN_guide_PAN_refonte_RREC.md` (§ 3), posé dans l'application sous la clé `pan-rrec` ;
+- les modalités, par `Plan Accompagnement/PLAN_guide_PAN_pedagogique_CSE.md`, posé sous la clé `pan` (#302).
 
-<p>La pratique sommative traditionnelle additionne et moyenne toutes les notes obtenues depuis le début du trimestre. Une note faible obtenue au début pèse autant qu'une note solide obtenue à la fin, même si l'élève a appris entre les deux. Cette logique pénalise l'apprentissage initial – ce qui est paradoxal, puisque c'est précisément le moment où l'erreur est attendue et formative.</p>
-
-<p>Le PAN propose une alternative : <strong>sélectionner les meilleures preuves de compétence</strong> plutôt que d'additionner toutes les tentatives. La note finale devient une <em>certification du niveau atteint</em>, pas une <em>moyenne du parcours</em>.</p>
-
-<p>Dans Labo Codex, plusieurs variantes de PAN sont disponibles :</p>
-<ul>
-    <li><strong>PAN-Maîtrise</strong> : sélection des N meilleurs artefacts (la note représente la maîtrise démontrée)</li>
-    <li><strong>PAN-Portfolio</strong> : structure mixte avec un portfolio de meilleurs artefacts (par exemple 65 %) et des artefacts terminaux obligatoires (35 %)</li>
-    <li><strong>Sommative classique</strong> : moyenne traditionnelle, offerte pour les contextes où c'est la pratique officielle</li>
-</ul>
-
-<p>Le PAN s'accompagne en général d'un <strong>système de jetons</strong> qui permet la reprise d'artefacts, soutenant le droit à l'erreur et l'engagement de maîtrise.</p>
-```
-
-#### Page 2 — Validité certificative et inertie négative
-
-```html
-<h4>L'inertie négative de la moyenne traditionnelle</h4>
-<p>Imagine une élève qui obtient 40 % au premier travail (premier essai sur une compétence nouvelle), puis progresse régulièrement pour finir le trimestre à 85 % de maîtrise. Quelle note représente le mieux ce qu'elle <em>sait faire</em> à la fin ?</p>
-<p>La moyenne pondérée des tentatives donne une note tirée vers le bas par les premiers essais. La sélection des meilleures preuves donne une note proche de ce qu'elle maîtrise effectivement.</p>
-
-<h4>Validité certificative</h4>
-<p>Une note doit <em>certifier un niveau de compétence</em>. Si à la fin du trimestre l'élève fonctionne au niveau de la compétence visée, la certification doit le refléter, indépendamment du parcours pour y arriver.</p>
-
-<h4>Implications pédagogiques</h4>
-<p>Le PAN change la nature des évaluations initiales : elles deviennent formatives par défaut – des occasions d'apprendre sans le coût d'une note qui restera dans la moyenne. Les évaluations terminales restent certificatives.</p>
-
-<div class="guide-pedagogique-astuce">Cette logique s'aligne avec ce que la recherche en évaluation appelle l'évaluation pour l'apprentissage (assessment for learning) : on évalue pour faire progresser, pas seulement pour sanctionner.</div>
-```
-
-#### Page 3 — Le système de jetons et le droit à la reprise
-
-```html
-<p>Le <strong>système de jetons</strong> de Labo Codex permet à l'élève de reprendre certains artefacts. Chaque élève dispose d'un nombre fini de jetons par trimestre – tu en configures les règles dans le module de notation.</p>
-
-<h4>Pourquoi des jetons ?</h4>
-<ul>
-    <li><strong>Droit à l'erreur structuré</strong> — l'élève peut reprendre, mais pas indéfiniment. La contrainte préserve l'effort initial.</li>
-    <li><strong>Motivation de maîtrise</strong> — l'élève qui obtient une note insatisfaisante peut décider de la travailler plutôt que de s'y résigner. Cela favorise l'engagement.</li>
-    <li><strong>Distinction entre soupçon et difficulté</strong> — un jeton peut signaler un soupçon de plagiat (l'élève reprend pour démontrer sa compétence) ou une simple difficulté d'apprentissage. Les badges du module évaluation distinguent ces cas.</li>
-</ul>
-
-<h4>Types de jetons</h4>
-<p>Plusieurs types peuvent être configurés selon ton contexte :</p>
-<ul>
-    <li><strong>Jeton de reprise</strong> — pour reprendre un artefact qui n'a pas atteint le seuil de maîtrise</li>
-    <li><strong>Jeton de délai</strong> — pour remettre un artefact en retard sans pénalité</li>
-    <li><strong>Jeton de plagiat / soupçon</strong> — flag pédagogique sur un artefact à clarifier</li>
-</ul>
-
-<p>Le module <strong>Conception → Pratiques de notation</strong> permet de configurer le nombre de jetons par trimestre, les règles de reprise, et les types disponibles.</p>
-```
-
-#### Page 4 — PAN en pratique dans Labo Codex
-
-```html
-<h4>Choisir une pratique de notation</h4>
-<p>Va dans <strong>Conception → Pratiques de notation</strong>. Tu peux y créer ou choisir une pratique parmi les modèles fournis :</p>
-<ul>
-    <li>PAN-Maîtrise (N meilleurs)</li>
-    <li>PAN-Portfolio (structure mixte)</li>
-    <li>Sommative classique (moyenne pondérée)</li>
-    <li>Tes pratiques personnalisées</li>
-</ul>
-
-<h4>Conséquences sur l'évaluation</h4>
-<p>La pratique choisie détermine comment Labo Codex calcule la note finale du trimestre à partir des artefacts évalués. Tu peux changer de pratique à tout moment – la note se recalcule automatiquement, sans modifier les évaluations individuelles.</p>
-
-<h4>Découplage Performance / Niveau d'attention</h4>
-<p>Dans Réglages → Accompagnement, l'option <strong>Découpler Performance (P) et Niveau d'attention (N)</strong> permet une nuance importante : la note officielle (P) suit la pratique que tu as choisie, mais le système de dépistage (N) regarde toujours les N dernières productions, indépendamment de la note. Tu peux ainsi avoir une note PAN-Maîtrise valorisant le progrès, tout en gardant un dépistage fiable basé sur la tendance récente.</p>
-
-<h4>Compatibilité avec les autres cadres</h4>
-<p>Le PAN s'articule bien avec :</p>
-<ul>
-    <li><strong>L'échelle IDME</strong> (Insuffisant, Développement, Maîtrisé, Étendu) qui décrit qualitativement les niveaux de maîtrise</li>
-    <li><strong>La RàI</strong> qui guide le moment et l'intensité de l'intervention</li>
-    <li><strong>L'enseignement explicite</strong> qui structure les leçons pour maximiser la chance d'atteindre la maîtrise</li>
-</ul>
-
-<div class="guide-pedagogique-astuce">Le PAN est une pratique d'évaluation, pas une magie. Il fonctionne mieux quand il est articulé à des dispositifs d'apprentissage solides (enseignement explicite, dépistage, rétroaction). Seul, il peut donner l'impression d'une notation laxiste ; intégré, il devient un système d'évaluation pédagogiquement défendable.</div>
-```
+La seule source du texte affiché est `js/guides-pedagogiques.js`. Les pages de mai restent dans l'historique git de ce fichier.
 
 ---
 

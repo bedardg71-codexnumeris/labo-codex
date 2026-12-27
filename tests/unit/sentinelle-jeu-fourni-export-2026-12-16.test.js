@@ -12,7 +12,7 @@
 //
 // Le jeu « Opérations » et ses cas (a) à (g) : sentinelle-jeu-fourni-operations-2026-11-25.test.js.
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { chargerScript } from './_helpers/charger-script.js';
 import { RACINE } from './_helpers/bac-suivi.js';
@@ -95,9 +95,13 @@ describe('Le jeu fourni : 35 tampons en 4 catégories, ceux de l\'export', () =>
         }
         expect(new Set(JEU.map((t) => t[3])).size, 'un fichier par tampon').toBe(35);
     });
-    it('aucun dessin fourni ne s\'appelle plus `icons8-*` : LICENSE.md dit ces fichiers sous la licence d\'Icons8', () => {
+    // ↻ 24 déc. 2026 (lot E de la 1.301, Grégoire : « Oui, on retire ») : les fichiers `icons8-*` sont sortis du dépôt, LICENSE.md ne les nomme plus.
+    it('aucun dessin fourni ne s\'appelle `icons8-*`, et le dépôt n\'en garde aucun', () => {
         expect(JEU.filter((t) => /icons8/.test(t[3]))).toEqual([]);
-        expect(lire('LICENSE.md')).toContain('`icons8-*`');
+        expect(lire('LICENSE.md')).not.toContain('sous la licence d\'Icons8');
+        for (const d of ['autocollants', 'icons', 'icons/inutilisees']) {
+            expect(readdirSync(path.join(RACINE, d)).filter((n) => /icons8/i.test(n)), d).toEqual([]);
+        }
     });
     it('rien n\'est écrit : le jeu fourni se lit, il ne se range chez personne', () => {
         expect(ecritures).toEqual([]);

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -262,10 +263,12 @@ test('#479 · 5 · « Tout importer » copie ce qui manque et compte ce qui est 
         await window.afficherBibliothequeEchelles();
         document.getElementById('selectTrimestreImportEchelles').value = 'a2098';
     });
-    // La question posée (fenêtre du navigateur) est acceptée par l'écouteur de `brancherErreurs`.
-    const question = page.waitForEvent('dialog');
+    // La question posée (fenêtre de l'application, #678) est acceptée ici.
+    const questions = [];
+    await ecouterDialoguesEtQuestions(page, (d) => { questions.push(d.message()); return d.accept().catch(() => {}); });
     await page.evaluate(() => { window.importerToutEchellesTrimestreModal(); });
-    expect((await question).message()).toContain('Veux-tu importer les 2 échelle(s) de Automne 2098 dans ce trimestre ?');
+    await expect.poll(() => questions.length).toBe(1);
+    expect(questions[0]).toContain('Veux-tu importer les 2 échelle(s) de Automne 2098 dans ce trimestre ?');
 
     await expect(page.locator('body')).toContainText('1 échelle(s) copiée(s) • 1 déjà dans ce trimestre.');
     const noms = await page.evaluate(() => db.getSync('h2099_echellesTemplates').map((e) => e.nom));

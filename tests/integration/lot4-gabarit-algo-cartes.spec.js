@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
@@ -89,7 +90,7 @@ const frapper = (page, sel, valeur) => page.evaluate(({ s, v }) => {
 }, { s: sel, v: valeur });
 
 test('lot 4 · C — sous-critères en tête, cartes nommées, et la carte reste où on l\'a laissée quand on tape', async ({ page }) => {
-    page.on('dialog', (d) => d.accept().catch(() => {}));   // « Supprimer ce sous-critère ? » : oui (retouche c)
+    await ecouterDialoguesEtQuestions(page, (d) => d.accept().catch(() => {}));   // « Supprimer ce sous-critère ? » : oui (retouche c)
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     // ↻ Lot A (5 sept.) : prêt quand la base l'est (comme les specs du texte troué), plus un délai fixe.

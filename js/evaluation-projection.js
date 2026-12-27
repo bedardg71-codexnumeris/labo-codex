@@ -815,6 +815,109 @@ function _resultat(base, x) {
 }
 
 // ---------------------------------------------------------------------
+// L'ENCADRÉ DU PDF — #668, lot 6 (24 déc. 2026)
+// ---------------------------------------------------------------------
+
+/**
+ * La projection au dixième, pour l'affichage (« environ 9,4 »). Décision de Grégoire (15 oct. 2026,
+ * 15 h 31) : une décimale, pour qu'elle ne contredise jamais le palier. L'arrondi seul peut encore
+ * franchir une borne (9,04 se lirait « 9 » sous « Très bien », dont le voisin dit « 9 ou moins ») :
+ * la valeur affichée reste donc du côté de la borne où la valeur exacte se trouve.
+ */
+function _projectionAuDixieme(valeur, bornes) {
+    var d = Math.round(valeur * 10) / 10;
+    bornes.forEach(function(b) {
+        if (valeur > b && d <= b) d = (Math.floor(b * 10 + 1e-9) + 1) / 10;
+        else if (valeur <= b && d > b) d = Math.floor(b * 10 + 1e-9) / 10;
+    });
+    return d;
+}
+
+/**
+ * #668, lot 6 — CE QUE L'ENCADRÉ DU PDF DE L'ÉLÈVE DIT, EN NOMBRES. Voie (b), décidée par Grégoire le
+ * 15 oct. 2026 : le commentaire du critère garde le verdict ; l'encadré porte la mesure, la rangée des
+ * paliers et le service. Il se construit ICI, depuis `erreurs` et `mots`, par le même `calculer` que la
+ * phrase du commentaire : jamais depuis le texte gelé, jamais depuis `facteurNormalisation`.
+ *
+ * Rend `null` quand il n'y a rien à encadrer : projection éteinte, mots absents, limite incomplète,
+ * palier « zéro erreur » absent (les raisons de `calculer`).
+ * ⚠ Rend `null` aussi pour un critère NEUF (`estNeuf`) : les mots de l'encadré, acceptés le 15 oct.,
+ * nomment l'épreuve uniforme de français, et un critère neuf ne porte aucune discipline (lot 3a,
+ * 26 oct.). Lui écrire « épreuve uniforme de français » serait faux. Des mots neutres restent à valider.
+ *
+ * @param {object} critere - le critère de grille
+ * @param {object} donnees - {erreurs, mots}
+ * @returns {null|{titre, mesure, paliers, cadrage, ligneService, sansErreur, erreurs, mots, longueur, seuil,
+ *   projection, service, lien}} `titre`, `mesure`, `cadrage`, `ligneService` : les phrases que l'élève lit ;
+ *   `paliers` = [{libelle, borne, courant}] ; les nombres sont des chaînes prêtes à lire (virgule décimale) ;
+ *   `service` et `ligneService` : seulement au palier qui porte une recommandation (`texteAide`), sinon vides.
+ */
+// LES MOTS DE L'ENCADRÉ, ACCEPTÉS PAR GRÉGOIRE le 15 oct. 2026 (15 h 31, `TEXTES-A-RELIRE-2026-10-15.md` § 4).
+// Ses élèves les lisent : ils ne se réécrivent pas sans lui. Ils vivent ICI, à côté des paliers de migration
+// qui nomment déjà l'épreuve, et pas dans le rendu du PDF, qui ne porte aucune discipline (sentinelle #581).
+// ↻ 24 déc. 2026, deux suppositions dites au rapport : « Ta production » au titre, où le texte du 15 oct.
+// disait « Ta copie » (règle du 20 déc., « production » partout) ; « 1 erreur a été comptée » au singulier.
+var ENCADRE_TITRE = 'Ta production et l’épreuve uniforme de français';
+var ENCADRE_CADRAGE = 'Ce repère te situe face à l’épreuve uniforme, une condition pour obtenir ton diplôme. '
+    + 'Il ne change pas ta note dans ce cours : ta note se calcule autrement.';
+
+/** La mesure ; sur une production sans erreur, la phrase du palier « zéro erreur », sans projection. */
+function _mesureDeLEncadre(e) {
+    if (e.sansErreur) return 'Aucune erreur n’a été comptée sur tes ' + e.mots + ' mots.';
+    var compte = e.pluriel ? e.erreurs + ' erreurs ont été comptées' : e.erreurs + ' erreur a été comptée';
+    return 'Sur tes ' + e.mots + ' mots, ' + compte + '. À ce rythme, un texte de ' + e.longueur
+        + ' mots en compterait environ ' + e.projection + '. L’épreuve en tolère ' + e.seuil + '.';
+}
+
+function encadre(critere, donnees) {
+    if (estNeuf(critere)) return null;
+    var r = calculer(critere, donnees);
+    if (!r.applicable) return null;
+    var erreurs = Number(donnees.erreurs), mots = Number(donnees.mots);
+    var tolerance = Number(r.params.erreursTolerees), longueur = Number(r.params.motsReference);
+
+    // Les bornes des paliers, en erreurs sur la longueur de référence (0,3 × 30 = 9). Ramenées au
+    // centième : 0,3 × 30 vaut 9,000000000000002 en binaire.
+    var enErreurs = function(ratioMax) { return Math.round(ratioMax * tolerance * 100) / 100; };
+    var bornes = r.paliers.filter(function(p) { return !p.sansErreur && p.ratioMax !== null; })
+        .map(function(p) { return enErreurs(p.ratioMax); });
+    var derniere = bornes.length ? bornes[bornes.length - 1] : null;
+
+    var paliers = r.paliers.map(function(p) {
+        var borne = '';
+        if (!p.sansErreur) {
+            if (p.ratioMax !== null) borne = _nb(enErreurs(p.ratioMax)) + ' ou moins';
+            else if (derniere !== null) borne = 'plus de ' + _nb(derniere);
+        }
+        return { libelle: p.libelle || p.cle, borne: borne, courant: p === r.palier };
+    });
+
+    var sansErreur = r.palier.sansErreur === true;
+    var nom = (typeof r.params.nomServiceAide === 'string') ? r.params.nomServiceAide.trim() : '';
+    // Le service ne paraît qu'au palier qui porte une recommandation (« Risqué » et « Échec » dans le
+    // gabarit d'origine) : la règle de la phrase du commentaire, choix de Grégoire du 15 oct.
+    var recommande = !!(r.palier.texteAide && String(r.palier.texteAide).trim()) && !!nom;
+    var e = {
+        sansErreur: sansErreur,
+        erreurs: _nb(erreurs),
+        pluriel: Math.abs(erreurs) >= 2,
+        mots: _nb(mots),
+        longueur: _nb(longueur),
+        seuil: _nb(tolerance),
+        projection: sansErreur ? '' : _formaterNombre(_projectionAuDixieme(longueur * erreurs / mots, bornes)),
+        paliers: paliers,
+        service: recommande ? nom : '',
+        lien: recommande ? r.lienServiceAide : ''
+    };
+    e.titre = ENCADRE_TITRE;
+    e.mesure = _mesureDeLEncadre(e);
+    e.cadrage = ENCADRE_CADRAGE;
+    // Le lien suit le nom, seulement s'il existe : une mention de service sans lien est le cas normal.
+    e.ligneService = e.service ? 'Pour t’aider à réduire tes erreurs : ' + e.service + '.' + (e.lien ? ' ' + e.lien : '') : '';
+    return e;
+}
+
+// ---------------------------------------------------------------------
 // Libellés pour le gabarit
 // ---------------------------------------------------------------------
 
@@ -1025,6 +1128,7 @@ var api = {
     obtenirModele: obtenirModele,
     normaliser: normaliser,
     calculer: calculer,
+    encadre: encadre,
     libelleSeuil: libelleSeuil,
     motsParErreurDuRatio: motsParErreurDuRatio,
     appliquerAuCritere: appliquerAuCritere,

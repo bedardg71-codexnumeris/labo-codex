@@ -951,7 +951,7 @@
      */
     async function importerFichier(fichierPrepare, productionId) {
         if (!fichierPrepare.fichier) {
-            throw new Error('Le fichier original n\'est plus disponible (session expirée). Veuillez re-déposer le fichier.');
+            throw new Error('Le fichier original n\'est plus disponible (session expirée). Re-dépose le fichier.');
         }
 
         // Filet : la file peut contenir un HEIC non converti si la génération de

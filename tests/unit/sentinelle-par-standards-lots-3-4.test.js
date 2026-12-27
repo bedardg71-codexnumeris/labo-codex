@@ -254,7 +254,7 @@ describe('R6 · l\'ordre vient de `ordonnerNiveauxParPlage` ; ordre illisible : 
         const e = m.eleve(ZOE);
         expect(e.retenue.ordre.ok).toBe(false);
         expect(e.retenue.ordre.motif).toBe('L’ordre des niveaux est illisible : « Acquis » n’a pas de borne « Min ». '
-            + 'Aucun niveau n’est retenu tant que l’échelle ne dit pas l’ordre de ses niveaux (Conception → Échelles de performance).');
+            + 'Aucun niveau n’est retenu tant que l’échelle ne dit pas l’ordre de ses niveaux (Conception › Échelles de performance).');
         expect(e.retenue.lignes.every(l => l.retenu === null)).toBe(true);
         expect(e.note).toMatchObject({ etat: 'non-calculable', note: null, motif: e.retenue.ordre.motif });
     });
@@ -455,7 +455,7 @@ describe('R12 · une valeur ponctuelle manquante : « non calculable », avec so
         const n6 = monter({ echelle: ech, inscriptions: [I(ZOE, 'cib-a', '4', '2026-10-01'), I(ZOE, 'cib-b', '3', '2026-10-01'), I(ZOE, 'cib-c', '4', '2026-10-01')] }).eleve(ZOE).note;
         expect(n6).toMatchObject({ etat: 'non-calculable', note: null, moyenne: null });
         expect(n6.motif).toBe('Note non calculable : le niveau « Acquis », retenu pour la cible « Structurer », n’a pas de valeur ponctuelle. '
-            + 'Donne-lui une valeur dans Conception → Échelles de performance.');
+            + 'Donne-lui une valeur dans Conception › Échelles de performance.');
     });
     it('le récit au profil : chaque cible, son niveau, sa valeur, son poids, sa part ; la moyenne ; le second seuil allumé et ce qu\'il fait', () => {
         const conf = Object.assign({}, CONF, { doubleSeuil: { actif: true, seuil: 60, plafond: 55 } });

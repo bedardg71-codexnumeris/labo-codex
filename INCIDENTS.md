@@ -1,7 +1,8 @@
 # Registre et procédure des incidents de confidentialité — Labo Codex
 
 > **Version** : 1.0 (DRAFT du 22 mai 2026, soumis à validation)
-> **Cadre légal** : Loi 25, art. 63.5 — obligation de tenir un registre
+> **Cadre légal** : P-39.1, art. 3.8 (pour un organisme public : A-2.1,
+> art. 63.11) — obligation de tenir un registre
 > des incidents de confidentialité.
 > **Documents apparentés** : [`PRIVACY.md`](PRIVACY.md), [`DEPLOY.md`](DEPLOY.md)
 
@@ -13,7 +14,7 @@ Ce document a deux fonctions :
 
 ## 1. Cadre légal et portée
 
-### 1.1 Article 63.5 de la Loi 25 (Québec)
+### 1.1 Article 3.8 de P-39.1 (pour un organisme public : article 63.11 de A-2.1)
 
 > *Toute personne qui exploite une entreprise [...] doit tenir un registre
 > des incidents de confidentialité. Ce registre doit être communiqué à la
@@ -51,7 +52,7 @@ Ce registre couvre les incidents qui touchent :
 
 ## 2. Qu'est-ce qu'un incident de confidentialité ?
 
-Au sens de la Loi 25 (art. 3.6 et suivants), un incident de confidentialité
+Au sens de P-39.1 (art. 3.6 ; A-2.1, art. 63.9), un incident de confidentialité
 est :
 
 > *L'accès non autorisé par la loi à un renseignement personnel,
@@ -118,14 +119,14 @@ Pour permettre une évaluation rapide :
 | Évaluation préliminaire (gravité, risque) | **72 heures** après accusé |
 | Première réponse au signalant | **7 jours** après évaluation |
 | Inscription au registre | **Avant** la première réponse |
-| Notification à la CAI (si « risque sérieux de préjudice ») | **Dans les meilleurs délais** (art. 63.7 Loi 25) |
-| Notification aux personnes concernées (si risque sérieux) | **Dans les meilleurs délais** (art. 63.7 Loi 25) |
+| Notification à la CAI (si « risque sérieux de préjudice ») | **Dans les meilleurs délais** (P-39.1, art. 3.5 ; A-2.1, art. 63.8) |
+| Notification aux personnes concernées (si risque sérieux) | **Dans les meilleurs délais** (P-39.1, art. 3.5 ; A-2.1, art. 63.8) |
 
 ---
 
 ## 4. Évaluation du risque sérieux de préjudice
 
-L'article 63.7 de la Loi 25 distingue les incidents qui présentent un
+L'article 3.7 de P-39.1 (A-2.1, art. 63.10) distingue les incidents qui présentent un
 « risque sérieux de préjudice » des autres. Cette distinction conditionne
 les obligations de notification.
 
@@ -144,13 +145,14 @@ incluent :
 
 ### 4.2 Décision
 
-L'évaluation est documentée dans l'entrée du registre (§7). En cas
-d'incertitude sur la qualification de « risque sérieux », l'auteur
-**consulte le responsable PRP du Cégep** avant de décider.
+L'évaluation est documentée dans l'entrée du registre (§7). Si l'incident
+touche des renseignements d'élèves, l'enseignant·e **en avise sans attendre
+le responsable de la protection des renseignements personnels de son
+cégep**. C'est le cégep qui évalue le risque et qui décide des avis à donner.
 
 ### 4.3 Si « risque sérieux de préjudice » est constaté
 
-Obligations cumulatives (Loi 25 art. 63.7-63.8) :
+Obligations cumulatives (P-39.1, art. 3.5 ; A-2.1, art. 63.8) :
 
 1. **Notifier la CAI** sans délai déraisonnable, via le [formulaire en
    ligne CAI](https://www.cai.gouv.qc.ca/) — incident de confidentialité.
@@ -159,7 +161,7 @@ Obligations cumulatives (Loi 25 art. 63.7-63.8) :
    - Les renseignements concernés
    - Les mesures prises pour réduire le risque
    - Les mesures qu'elles peuvent prendre elles-mêmes
-   - Comment exercer leurs droits (art. 27, 28, 28.1 — voir [`PRIVACY.md`](PRIVACY.md) §9)
+   - Comment exercer leurs droits (art. 27 et 28 — voir [`PRIVACY.md`](PRIVACY.md) §9)
 3. **Conserver** copie des notifications dans le registre.
 
 ---
@@ -174,7 +176,8 @@ Obligations cumulatives (Loi 25 art. 63.7-63.8) :
   1er septembre 2026, cf. `DEPLOY.md` §3.6 —, fermer temporairement le repo).
 - **Documenter** : capture d'écran, copie de logs, état exact au moment
   de la découverte.
-- **Informer** les personnes habilitées (PRP du Cégep si pertinent).
+- **Aviser** le responsable de la protection des renseignements personnels
+  du cégep dès qu'un renseignement d'élève est touché.
 
 ### 5.2 Court terme (premières semaines)
 

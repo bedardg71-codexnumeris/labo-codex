@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 import { auxLibellesCourts } from './_helpers/titres-longs.js';
 import { versProduction } from './_helpers/copie-devient-production.js';   // ↻ 22 déc. 2026 : « copie » devient « production »
 
@@ -142,10 +143,10 @@ function monterEditeur() {
     const w = { echapperHtml };
     chargerScript('js/ui-blocs.js', { document }, w);
     chargerScript('js/bareme.js', {}, w);
-    chargerScript('js/grilles.js', {
+    chargerScript('js/grilles.js', avecDialogues({
         db, cle: (k) => 'a2032_' + k, document, echapperHtml, confirm: (m) => { journal.push(m); return false; },
         genererIdUnique: (p) => p + 'banc', notifications: { succes() {}, erreur() {}, info() {} }, grilleTemplateActuelle: null
-    }, w);
+    }), w);
     w.afficherCriteresGrille(JSON.parse(JSON.stringify(grille)));
     return { w, document, journal, carte: document.querySelector('#listeCriteres .item-liste') };
 }

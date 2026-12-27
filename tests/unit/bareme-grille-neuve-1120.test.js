@@ -26,6 +26,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
@@ -80,14 +81,14 @@ function monter({ grilles = [] } = {}) {
     chargerScript('js/atelier-algo.js', { document }, win);
     const predicats = {};   // la question de sortie commune (ui-dialogues.js) : le prédicat que grilles.js déclare
     win.uiDialogues = { declarerFicheEnCreation: (genre, p) => { predicats[genre] = p; }, quitterCreationSiConfirme: async () => true };
-    chargerScript('js/grilles.js', {
+    chargerScript('js/grilles.js', avecDialogues({
         db, cle, document, echapperHtml, alert() {}, confirm: () => true,
         genererIdUnique: (p) => p + 'banc' + (++n),
         notifications: { succes() {}, erreur() {}, info() {}, avertissement() {}, warning() {} },
         BibliothequeUI: { obtenirAuteurActif: () => 'banc', filtrerParModeDemo: (l) => l, repertoires: { rendre() {} } },
         obtenirIdentiteCCUtilisateur: () => 'banc',
         grilleTemplateActuelle: null
-    }, win);
+    }), win);
     win.estRessourceSupprimee = () => false;
     win.IDS_GABARITS_HARDCODES = [];
     const ecritures = () => journal.filter(e => e[0] === 'ecrit' && e[1] === K).length;

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { dialoguesDuBanc } from './_helpers/dialogues-du-banc.js';
 
 // SENTINELLE #555 (28 août 2026) — LES DEUX REPÈRES DE MAÎTRISE D'UNE ÉCHELLE.
 //
@@ -75,6 +76,7 @@ function monter({ echelles = ECHELLE() } = {}) {
         alert: () => {}, confirm: () => true,
         // `dupliquerEchelle` demande le nom de la copie.
         prompt: (_q, defaut) => defaut || 'Copie',
+        uiDialogues: dialoguesDuBanc({ prompt: (_q, defaut) => defaut || 'Copie', confirm: () => true }),
         genererIdUnique: (p) => p + 'COPIE',
         nommerCopie: (nom) => nom + ' (copie)',
         BibliothequeUI: new Proxy({}, { get: () => (() => '') }),

@@ -83,7 +83,7 @@ function normaliserConfigurationSpecifications(configuration) {
  * seconde reprend les mots du récapitulatif de l'assistant (#899), avec la flèche « → » de l'application.
  */
 const CAUSE_AUCUN_FORFAIT_ATTEINT = 'Ta pratique ne dit pas quelle note donner quand aucun ensemble n\'est atteint.';
-const CAUSE_SANS_TYPES_NI_FORFAITS = 'Ta pratique n\'a pas encore ses types de productions et ses ensembles : aucune note ne peut être calculée. Règle-les dans Conception → Pratiques de notation (clique sur la pratique).';
+const CAUSE_SANS_TYPES_NI_FORFAITS = 'Ta pratique n\'a pas encore ses types de productions et ses ensembles : aucune note ne peut être calculée. Règle-les dans Conception › Pratiques de notation (clique sur la pratique).';
 
 /** Sans casse ni accents ni espaces : « Présentation » ↔ `presentation`. */
 function _cleNom(valeur) {

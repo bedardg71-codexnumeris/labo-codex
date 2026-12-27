@@ -131,7 +131,7 @@
             var ps = cats.selection.ponderation, po = cats.obligatoires.ponderation;
             if (ps != null && po != null) return 'Sélection ' + formaterPourcentage(ps) + ' / Obligatoires ' + formaterPourcentage(po);
         }
-        if (famille === 'sommative') return 'Par production (réglée dans Conception → Productions)';
+        if (famille === 'sommative') return 'Par production (réglée dans Conception › Productions)';
         if (famille === 'denotation') return 's.o. (note = jugement)';
         var se = _lire(config, 'structure_evaluations') || {};
         if (se.ponderation && String(se.ponderation).toLowerCase() !== 'egale') return 'Inégale';
@@ -226,7 +226,7 @@
      * EST PUR, il ne touche ni au DOM ni au stockage.
      */
     function _temporaliteNote() {
-        return 'Réglage global (note différée), dans Réglages → Préférences';
+        return 'Réglage global (note différée), dans Réglages › Préférences';
     }
 
     /**

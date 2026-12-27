@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 import { tranche } from './_helpers/tranche.js';
 
 // =======================================================================
@@ -98,7 +99,7 @@ function magasinDuBanc() {
 }
 
 function monter(fichier, db, codex, questions) {
-    const win = chargerScript(fichier, {
+    const win = chargerScript(fichier, avecDialogues({
         db, cle, Codex: codex, notifications, document: fauxDocument(),
         echapperHtml: (t) => String(t == null ? '' : t),
         genererIdUnique: (p) => (p || 'ID_') + Math.random().toString(36).slice(2, 8),
@@ -107,7 +108,7 @@ function monter(fichier, db, codex, questions) {
         BibliothequeUI: { obtenirAuteurActif: () => 'banc', forgerInspireDe: () => null, repertoires: { rendre() {} } },
         obtenirIdentiteCCUtilisateur: () => 'banc', obtenirIdentiteUtilisateur: () => 'banc',
         grilleTemplateActuelle: null
-    });
+    }));
     win.ligneEmployeeParUneEvaluation = lectureSur(db);
     win.estRessourceSupprimee = () => false;
     win.marquerRessourceSupprimee = () => {};

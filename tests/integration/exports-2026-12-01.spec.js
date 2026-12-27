@@ -149,7 +149,8 @@ test('D — « Rétroaction par critère » du PDF de synthèse : une chaîne de
         const titre = [...pagePdf.querySelectorAll('section')].find((s) => s.textContent.includes('Rétroaction par critère'));
         const cadre = titre.querySelector('div[style*="overflow: hidden"]');
         const droiteCadre = cadre.getBoundingClientRect().right;
-        const lignes = [...cadre.children];
+        // #668, lot 6 : chaque critère est un bloc (la rangée, puis l'encadré s'il y en a un) ; on mesure la rangée.
+        const lignes = [...cadre.children].map((bloc) => bloc.firstElementChild);
         return {
             largeurPage: pagePdf.getBoundingClientRect().width,
             defilementPage: pagePdf.scrollWidth,

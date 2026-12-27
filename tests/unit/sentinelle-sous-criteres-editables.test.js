@@ -22,6 +22,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
@@ -52,11 +53,11 @@ function monter(grilles = []) {
     };
     const win = chargerScript('js/bareme.js');
     chargerScript('js/materiel-assistant.js', {}, win);
-    chargerScript('js/grilles.js', {
+    chargerScript('js/grilles.js', avecDialogues({
         db, cle, document: dom.window.document, echapperHtml: vraiEchapperHtml(dom.window.document),
         notifications: { succes() {}, erreur() {}, info() {} }, grilleTemplateActuelle: null, confirm: () => true,
         genererIdUnique: (p) => p + Math.random().toString(36).slice(2, 8)
-    }, win);
+    }), win);
     win.boutonsReordonnerBloc = (o) => `<button data-action="${o.actionHaut}" data-param3="${o.param3}"></button><button data-action="${o.actionBas}" data-param3="${o.param3}"></button>`;
     win.boutonRetirerBloc = (o) => `<button data-action="${o.action}" data-param3="${o.param3}"></button>`;
     const temoin = [];

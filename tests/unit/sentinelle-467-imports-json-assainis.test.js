@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { dialoguesDuBanc } from './_helpers/dialogues-du-banc.js';
 
 // Sentinelle #467 (CO-39, 9 oct. 2026) — UN FICHIER JSON IMPORTÉ DANS UNE
 // BIBLIOTHÈQUE N'Y ENTRE PLUS BRUT.
@@ -69,6 +70,7 @@ function monter(fichier) {
         genererIdUnique: (p) => (p || 'ID_') + Math.random().toString(36).slice(2, 8),
         alert: (m) => alertes.push(String(m)),
         confirm: () => true,
+        uiDialogues: dialoguesDuBanc({ confirm: () => true }),
         notifications: { succes() {}, erreur() {}, info() {}, avertissement() {} },
         document: fauxDocument(),
         BibliothequeUI: { obtenirAuteurActif: () => 'banc', forgerInspireDe: () => null, repertoires: { rendre() {} },

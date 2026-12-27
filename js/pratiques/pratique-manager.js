@@ -64,7 +64,7 @@ const PratiqueManager = {
     async changerPratiqueActive(pratiqueId) {
         const gcActif = db.getSync('groupeCoursActif', null);
         if (!gcActif || !gcActif.id) {
-            throw new Error('Aucun groupe-cours actif : assemble d\'abord un groupe-cours (Cadre → Groupes-cours) avant d\'activer une pratique.');
+            throw new Error('Aucun groupe-cours actif : assemble d\'abord un groupe-cours (Cadre › Groupes-cours) avant d\'activer une pratique.');
         }
 
         const groupesCours = db.getSync(cle('groupesCours'), []);

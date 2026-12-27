@@ -118,7 +118,10 @@ test('carte d\'alignement : la loupe ouvre la recherche sous elle, Échap sur un
     await page.keyboard.press('Escape');
     await expect(zone).toBeHidden();
     await expect(page.locator('#planif-btn-rechercher')).toBeFocused();
-    expect(await page.evaluate(() => document.querySelector('.planif-header-toolbar').offsetHeight), 'une rangée').toBeLessThanOrEqual(60);
+    // ↻ 26 déc. 2026 : « une rangée » (hauteur de 60 px au plus) n'est plus jugée ici. À 1180 px, la rangée unique ne tenait
+    // qu'en laissant le menu de la carte passer sous « Actions » (19 px à la souris, 75 px au doigt ; observation de
+    // Grégoire sur la 1.298.0). Elle ne s'impose plus qu'à partir de 1220 px (souris) ou 1280 px (doigt) :
+    // tests/integration/observations-2026-12-26.spec.js juge les deux états, et qu'aucun bouton n'en recouvre un autre.
 });
 
 // ─── Captures pour Grégoire (CAPTURES_LOT3=<dossier>) ─────────────────────────────────────

@@ -215,7 +215,7 @@ describe('Les réglages de la pratique, l\'avis du formulaire et l\'Aide — mot
             + 'en « N meilleures », ce 0 ne compte que s\'il manque des productions. '
             + 'En dénotation, ta note est ton jugement : la production n\'y entre pas par calcul. '
             + 'Une pratique créée avant ce choix, tant que tu ne choisis pas sa règle, lit : 0 en cumulative, un travail non satisfaisant en '
-            + 'spécifications, « L\'écarter » en hybride. Tu changes sa règle dans Conception → Pratiques. Une reprise remplace la production non '
+            + 'spécifications, « L\'écarter » en hybride. Tu changes sa règle dans Conception › Pratiques. Une reprise remplace la production non '
             + 'recevable, quel que soit son sort.');
     });
 

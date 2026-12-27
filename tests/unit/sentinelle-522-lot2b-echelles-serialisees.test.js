@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 // Sentinelle #522 lot 2b (30 août 2026) — LA COLLECTION DES ÉCHELLES.
 //
@@ -106,7 +107,7 @@ function fauxDocument() {
 
 async function monterEchelles() {
     const db = await monterDb();
-    const win = chargerScript('js/echelles.js', {
+    const win = chargerScript('js/echelles.js', avecDialogues({
         db,
         cle: (k) => 'a2026_' + k,
         echapperHtml: (t) => String(t == null ? '' : t),
@@ -116,7 +117,7 @@ async function monterEchelles() {
         document: fauxDocument(),
         BibliothequeUI: { obtenirAuteurActif: () => 'banc', forgerInspireDe: () => null, repertoires: { rendre() {} } },
         obtenirIdentiteUtilisateur: () => 'banc'
-    });
+    }));
     for (const f of ['ajouterNiveauEchelle', 'supprimerNiveauEchelle',
                      'deplacerNiveauEchelleHaut', 'deplacerNiveauEchelleBas']) {
         if (typeof win[f] !== 'function') throw new Error(f + ' absent du sandbox');

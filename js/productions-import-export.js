@@ -213,7 +213,7 @@ window.confirmerImportProductions = async function(donnees) {
                 `Tu peux continuer l'import, mais ces productions ne fonctionneront correctement qu'après avoir importé les grilles manquantes.\n\n` +
                 `Continuer quand même ?`;
 
-            if (!confirm(message)) {
+            if (!(await uiDialogues.confirmerAction({ message: message, preformate: true, texteConfirmer: 'Continuer' }))) {
                 return;
             }
 

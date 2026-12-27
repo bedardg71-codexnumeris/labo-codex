@@ -158,6 +158,9 @@
         retirerDuRegistre: 'Retirer du registre',
         // Mode anonymisation (bogue signalé par Grégoire le 28 sept. 2026) : le nom d'élève que l'écran peut dire.
         pseudonyme: (rang) => 'Élève R' + rang,
+        // #1085, 8.36 (24 déc. 2026) : l'écran dit d'où vient le R. Affichée en mode anonymisé seulement, le seul
+        // où les pseudonymes paraissent. Mots proposés (T2 de la consigne 1.301), à la validation de Grégoire.
+        aidePseudonyme: 'En mode anonymisé, les étudiant·es du registre s\'appellent « Élève R1 », « Élève R2 », et ainsi de suite : le R vient de « registre ».',
         // Texte de Grégoire (1.146.1). L'accord « Son résultat… sera effacé » / « Ses N résultats… seront effacés » porte sur
         // toute la phrase : accorder() ne suffit pas ici, d'où les deux formes écrites.
         confirmerRetrait: (nomComplet, texteDossiers, dateCopie, resultats, nbDuCadre) => 'Retirer ' + nomComplet + ' du registre ? '
@@ -966,6 +969,7 @@
         conteneur.textContent = '';
         poser(conteneur, 'p', 'text-muted', MOTS.sousTitre);
         poser(conteneur, 'p', 'texte-aide', MOTS.perennite);
+        if (anonymisation()) poser(conteneur, 'p', 'texte-aide', MOTS.aidePseudonyme).id = 'rl-aide-pseudonyme';
         const recherche = poser(conteneur, 'section', 'rl-zone-recherche');
         recherche.id = 'rl-zone-recherche';
         rendreRecherche(recherche);

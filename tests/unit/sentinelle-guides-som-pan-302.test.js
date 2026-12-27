@@ -23,7 +23,7 @@ describe('#302 · guides som/pan : texte gardé, portes retirées (21 nov. 2026)
     it('le guide « som » reste défini avec son préfixe CSS partagé', () => {
         expect(moduleGuides).toContain('som: {');
         expect(moduleGuides).toContain("cssPrefix: 'guide-som'");
-        expect(moduleGuides).toContain('Comprendre sa pratique sommative');
+        expect(moduleGuides).toContain('La pratique cumulative');
     });
 
     it('le guide « pan » reste défini avec son préfixe CSS partagé', () => {

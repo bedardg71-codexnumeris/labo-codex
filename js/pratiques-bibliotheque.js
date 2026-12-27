@@ -844,7 +844,7 @@ const QUESTION_ECHELLE_ADOPTION = 'Ce modèle a besoin d\'une échelle de perfor
  * pourquoi et où aller, et l'adoption n'a pas lieu. Les mots de Grégoire (17 sept. 2026) ;
  * le nom d'écran est celui de la navigation (« Conception → Échelles de performance »).
  */
-const PHRASE_AUCUNE_ECHELLE_ADOPTION = 'Ce modèle a besoin d\'une échelle de performance pour calculer la note, et ce trimestre n\'en a aucune. Crée une échelle dans Conception → Échelles de performance, puis reviens adopter ce modèle.';
+const PHRASE_AUCUNE_ECHELLE_ADOPTION = 'Ce modèle a besoin d\'une échelle de performance pour calculer la note, et ce trimestre n\'en a aucune. Crée une échelle dans Conception › Échelles de performance, puis reviens adopter ce modèle.';
 
 /**
  * Vrai pour un modèle de la famille Standards qui ne porte AUCUNE échelle — ni

@@ -140,20 +140,21 @@ describe('lot N6 · #935 — un réglage, un nom', () => {
     });
 });
 
-describe('lot N6 · #899 — la flèche des pratiques de notation', () => {
+// ↻ #1189 (24 déc. 2026, lot E de la 1.301) : un seul séparateur de chemin, « › ». Le « → » de #899 était un choix de lot,
+// pas une décision de Grégoire ; ces chemins passent à « › » avec les autres (sentinelle-1189-separateur-de-chemin).
+describe('lot N6 · #899, puis #1189 — le séparateur des chemins des pratiques de notation', () => {
     const CHEMINS = {
-        'js/wizard-pratique-v2.js': ['Conception → Pratiques de notation (clique sur la pratique)'],
-        'js/pratiques/construction-attributs.js': ['Par production (réglée dans Conception → Productions)', 'Réglage global (note différée), dans Réglages → Préférences'],
-        'js/pratiques-gestion.js': ['<strong>Labo → Exploration des pratiques</strong>'],   // ↻ #1152, retouche du lot 5 (29 oct. 2026) : plans de travail/VERDICT-RELECTURE-2026-10-29-aide-lot-5.md.
-        'js/comparateur-pratiques.js': ['<strong>Conception → Échelles</strong>'],
+        'js/wizard-pratique-v2.js': ['Conception › Pratiques de notation (clique sur la pratique)'],
+        'js/pratiques/construction-attributs.js': ['Par production (réglée dans Conception › Productions)', 'Réglage global (note différée), dans Réglages › Préférences'],
+        'js/pratiques-gestion.js': ['<strong>Labo › Exploration des pratiques</strong>'],   // ↻ #1152, retouche du lot 5 (29 oct. 2026) : plans de travail/VERDICT-RELECTURE-2026-10-29-aide-lot-5.md.
+        'js/comparateur-pratiques.js': ['<strong>Conception › Échelles</strong>'],
         // ↻ 8 déc. 2026 : la note A-C-P du Suivi (et son chemin) est partie avec son « i » ; il reste à js/etudiants.js de n'avoir aucun « › ».
         'js/etudiants.js': []
     };
     for (const [f, phrases] of Object.entries(CHEMINS)) {
-        it(`${f} : « → », et plus aucun « › » dans son code`, () => {
+        it(`${f} : « › », et plus aucun chemin en « → » dans son code`, () => {
             for (const p of phrases) expect(CODE[f], p).toContain(p);
-            // Le texte 5 du lot 5 des standards (validé par Grégoire le 29 oct., 21 h 39) est posé mot pour mot, avec son « › ».
-            expect(CODE[f].replace('dans Conception › Pratiques de notation.', '').includes('›'), f).toBe(false);
+            expect(/(Conception|Réglages|Labo|Suivi|Cadre|Évaluation) → /.test(CODE[f]), f).toBe(false);
         });
     }
 });

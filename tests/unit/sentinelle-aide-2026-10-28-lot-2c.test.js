@@ -61,13 +61,13 @@ describe('#1152 lot 2c · l\'Évaluation', () => {
         expect(net(entree('liste-evaluations').querySelector('h3').textContent).replace(/^▼ /, '')).toBe('La liste des évaluations');
     });
 
-    it('les entrées qui nomment un sous-onglet (« Navigation : Évaluation → … ») suivent l\'ordre des sous-onglets de config.js', () => {
+    it('les entrées qui nomment un sous-onglet (« Navigation : Évaluation › … ») suivent l\'ordre des sous-onglets de config.js', () => {
         // Verdict de relecture du 28 oct. 2026, retouche 1 : l'ordre de l'écran est celui de config.js, LU ici.
         // ↻ « L'en-tête épuré » (7 nov. 2026) : les onglets sont courts ; l'Aide nomme les pages par leur titre long, dans l'ordre des onglets.
         // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
         const onglets = titresDesPagesDansLOrdre(lire('js', 'config.js'), 'evaluations').map(auxLibellesCourts);
         expect(onglets.slice(0, 2)).toEqual(['Préparer', 'Liste']);
-        const rangs = [...evaluation.querySelectorAll(':scope > .carte.accordeon')].map((c) => net(c.textContent).match(/Navigation : Évaluation → ([^,]+?)(?:,| La | Une | «|$)/))
+        const rangs = [...evaluation.querySelectorAll(':scope > .carte.accordeon')].map((c) => net(c.textContent).match(/Navigation : Évaluation › ([^,]+?)(?:,| La | Une | «|$)/))
             .filter(Boolean)
             .map((m) => onglets.findIndex((o) => m[1].startsWith(o)));
         expect(rangs.length).toBeGreaterThanOrEqual(4);

@@ -55,9 +55,9 @@ describe('#426 · l’onglet porte son nouveau nom, partout où il est nommé', 
 
     it('les chemins de navigation cités en prose mènent au bon onglet', () => {
         // Aide (accordéon « Planifier les leçons ») et popup des verbes actifs.
-        expect(sourceIndex).toContain('Conception → Alignement');   // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
-        expect(sourceIndex).not.toContain('Conception → Alignement pédagogique');
-        expect(sourcePopup).not.toContain('Conception → Alignement pédagogique');
+        expect(sourceIndex).toContain('Conception › Alignement');   // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
+        expect(sourceIndex).not.toContain('Conception › Alignement pédagogique');
+        expect(sourcePopup).not.toContain('Conception › Alignement pédagogique');
     });
 
     it('le glossaire renvoie à Conception, plus à la section « Planification » disparue', () => {

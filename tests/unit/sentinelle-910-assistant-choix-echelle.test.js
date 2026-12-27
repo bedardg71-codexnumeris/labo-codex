@@ -165,7 +165,7 @@ describe('#910 · la liste « échelle » de l\'assistant de pratique', () => {
         const html = rendre();
         expect(html).not.toContain('<select');
         expect(texteVisible(html)).toContain(
-            'Aucune échelle de performance n\'a été créée. Tu pourras en créer une dans Conception → Échelles de performance.');
+            'Aucune échelle de performance n\'a été créée. Tu pourras en créer une dans Conception › Échelles de performance.');
     });
 
     it('tout est retiré SAUF que l\'une est la choisie : la liste, pas le message', () => {

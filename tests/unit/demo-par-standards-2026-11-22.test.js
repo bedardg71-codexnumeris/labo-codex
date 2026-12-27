@@ -156,7 +156,9 @@ describe('B · la pratique « Par standards » du groupe', () => {
     it('l\'échelle est l\'« Échelle de départ – Par standards » de l\'assistant, niveau pour niveau', () => {
         const win = chargerScript('js/pratiques/ensembles-cibles.js', { db: { getSync: () => [] }, cle: (k) => k });
         const depart = win.EnsemblesCibles.echelleDeDepart('X');
+        // ↻ #1189 : depuis la 1.301.0, le pack écrit lui aussi le chemin avec « › ».
         const garder = (e) => ({ nom: e.nom, description: e.description, niveaux: e.niveaux });
+        expect(depart.description).toContain('Conception › Échelles de performance');
         expect(garder(BLOC.echelle)).toEqual(garder(depart));
         expect(win.EnsemblesCibles.motifsRefus({ cibles: BLOC.ensembleCibles.cibles, echelle: BLOC.echelle, niveauSansDonnee: '0' }),
             'la pratique passerait les refus de l\'assistant').toEqual([]);

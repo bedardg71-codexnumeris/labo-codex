@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { attendreRepos, suivreLesReactions } from './harness/attendre-repos.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -62,7 +63,7 @@ const ANCIENS_BOUTONS = [
 ];
 
 async function ouvrirDemo(page, largeur, hauteur) {
-    page.on('dialog', async (d) => { await d.accept(); });
+    await ecouterDialoguesEtQuestions(page, async (d) => { await d.accept(); });
     await page.setViewportSize({ width: largeur, height: hauteur });
     await suivreLesReactions(page);
     await page.goto(indexHtml);
@@ -178,6 +179,9 @@ test('les passages : ← Utiliser, Garder →, Tout garder, et l’état calme q
     await expect(toutGarder).toBeVisible();
     await toutGarder.click();
     await expect(colonne(page, 'trimestre').locator('.biblio2-liste > .biblio2-rangee .biblio2-passage')).toHaveCount(0);
+    // #678 (lot A de la 1.301) : la question « Veux-tu ajouter tes … grille(s) » est une fenêtre de l'application ;
+    // sa réponse et le redessin arrivent un instant plus tard. On attend les états, on ne les lit pas au vol.
+    await expect(colonne(page, 'trimestre').locator('.biblio2-liste > .biblio2-rangee .biblio2-etat')).toHaveCount(nbTrimestre + 1);
     const etats = await colonne(page, 'trimestre').locator('.biblio2-liste > .biblio2-rangee .biblio2-etat').allTextContents();
     expect(etats.length).toBe(nbTrimestre + 1);
     for (const e of etats) expect(e).toBe('✓ Aussi dans ta bibliothèque');
@@ -272,7 +276,7 @@ test('« Supprimer définitivement » : l’exemplaire de la bibliothèque reste
     test.setTimeout(120000);
     await ouvrirDemo(page, 1440, 900);
     const questions = [];
-    page.on('dialog', (d) => { if (/^(Supprimer la grille|La grille « )/.test(d.message())) questions.push(d.message()); });
+    await ecouterDialoguesEtQuestions(page, (d) => { if (/^(Supprimer la grille|La grille « )/.test(d.message())) questions.push(d.message()); });
 
     const DEUX = 'Grille fictive des deux colonnes';
     const SEULE = 'Grille fictive du trimestre seul';

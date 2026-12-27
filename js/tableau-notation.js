@@ -706,7 +706,11 @@
         const niveaux = D().niveauxSaisissables(ctx.echelle).map(n =>
             `<span class="tn-niveau" style="--tn-couleur: ${esc(couleurSure(n.couleur))}" title="${esc(n.nom)}"><span class="tn-niveau-code">${esc(n.code)}</span> ${esc(String(n.valeur))}</span>`).join('');
         const nom = ctx.echelle && ctx.echelle.echelle_nom ? `Échelle « ${esc(ctx.echelle.echelle_nom)} » :` : 'Échelle :';
-        return `<div class="tn-repere"><span class="tn-repere-titre">${nom}</span>${niveaux}${_reglerRepereHTML()}</div>`;
+        const regler = _reglerRepereHTML();
+        // 26 déc. 2026 : la pratique n'a pas d'échelle à montrer et chaque colonne lit celle de sa production (la démo) ;
+        // « Échelle : » restait seul sur sa ligne. Le repère ne s'écrit que s'il a quelque chose à dire.
+        if (!niveaux && !regler) return '';
+        return `<div class="tn-repere"><span class="tn-repere-titre">${nom}</span>${niveaux}${regler}</div>`;
     }
 
     function _forfaitsHTML(ctx) {

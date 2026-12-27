@@ -43,7 +43,7 @@ describe('T — les mots de la garde, en points ou en pondération', () => {
         const p = portee([critere('C1', 'Idées fictives', 'analytique', 24), critere('C2', 'Nuances fictives', 'analytique', null, true)], { C1: 'M' });
         expect(p.enPoints).toBe(true);
         expect(phrasesPorteeIncomplete(p)).toEqual(['Pas de note tant qu\'un critère n\'a pas ses points : Nuances fictives. '
-            + 'Donne-lui ses points dans Conception → Grilles de critères.']);
+            + 'Donne-lui ses points dans Conception › Grilles de critères.']);
         expect(calcul.texteCriteresHorsNote(p)).toBe('sans points : Nuances fictives');
     });
 
@@ -51,7 +51,7 @@ describe('T — les mots de la garde, en points ou en pondération', () => {
         const p = portee([critere('C1', 'Idées fictives', 'analytique', 24), critere('C2', 'A fictif', 'analytique', null, true),
             critere('C3', 'B fictif', 'analytique', null, true)], { C1: 'M' });
         expect(phrasesPorteeIncomplete(p)).toEqual(['Pas de note tant qu\'un critère n\'a pas ses points : A fictif, B fictif. '
-            + 'Donne-leur leurs points dans Conception → Grilles de critères.']);
+            + 'Donne-leur leurs points dans Conception › Grilles de critères.']);
         expect(calcul.texteCriteresHorsNote(p)).toBe('sans points : A fictif, B fictif');
     });
 
@@ -59,12 +59,12 @@ describe('T — les mots de la garde, en points ou en pondération', () => {
         const un = portee([critere('C1', 'Idées fictives', 'holistique', 60), critere('C2', 'Nuances fictives', 'holistique', null, true)], { C1: 'M' });
         expect(un.enPoints).toBe(false);
         expect(phrasesPorteeIncomplete(un)).toEqual(['Pas de note tant qu\'un critère n\'a pas sa pondération : Nuances fictives. '
-            + 'Donne-lui sa pondération dans Conception → Grilles de critères.']);
+            + 'Donne-lui sa pondération dans Conception › Grilles de critères.']);
         expect(calcul.texteCriteresHorsNote(un)).toBe('sans pondération : Nuances fictives');
         const deux = portee([critere('C1', 'Idées fictives', 'holistique', 60), critere('C2', 'A fictif', 'holistique', null, true),
             critere('C3', 'B fictif', 'holistique', null, true)], { C1: 'M' });
         expect(phrasesPorteeIncomplete(deux)).toEqual(['Pas de note tant qu\'un critère n\'a pas sa pondération : A fictif, B fictif. '
-            + 'Donne-leur leur pondération dans Conception → Grilles de critères.']);
+            + 'Donne-leur leur pondération dans Conception › Grilles de critères.']);
     });
 
     it('T.d — une grille mixte n’est pas une grille en points : elle dit « pondération »', () => {

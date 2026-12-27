@@ -233,8 +233,10 @@
 
         productions.forEach(function (prod) {
             var activite = prod.activiteApprentissage || prod.description || '';
-            var stats = statsMap[activite];
-            if (!stats) return;
+            // #1085, 8.65 (24 déc. 2026) : une production dont l'activité n'a aucune durée mesurée (copies seulement
+            // importées, ou évaluées sans chronomètre) PARAÎT quand même, sans moyenne ni temps estimé. L'écarter ici
+            // cachait du travail en main. `estimerPourLot` la marque `sansMesure`.
+            var stats = statsMap[activite] || null;
 
             var echeances = prod.echeancesParGroupe || {};
             var gcIds = Object.keys(echeances);
@@ -305,7 +307,13 @@
         var nbImportes = Object.keys(dasImportes).length;
         if (copiesRestantes === 0 && evalsFaites === 0) return null;
 
-        var tempsEstimeMs = copiesRestantes * stats.moyenne;
+        // #1085, 8.65 : sans durée mesurée, aucun temps ne s'invente. 0 (et non null) : les sommes et le tri du
+        // planning restent des nombres ; `sansMesure` dit à l'affichage d'écrire « — ».
+        var sansMesure = !stats;
+        // Seules les copies EN MAIN la font paraître (#1009) : un lot terminé dont l'activité n'a jamais été
+        // chronométrée n'apprend rien ici, et la démo en compterait dix. Il reste absent, comme avant.
+        if (sansMesure && copiesRestantes === 0) return null;
+        var tempsEstimeMs = sansMesure ? 0 : copiesRestantes * stats.moyenne;
         var tempsTotal = tempsEstimeMs * prefs.marge;
 
         var nomLot = prod.titre + (activite ? ' — ' + activite : '');
@@ -319,8 +327,9 @@
             totalCopies: nbImportes,
             copiesFaites: evalsFaites,
             copiesRestantes: copiesRestantes,
-            moyenneMs: stats.moyenne,
+            moyenneMs: sansMesure ? null : stats.moyenne,
             tempsEstimeMs: tempsTotal,
+            sansMesure: sansMesure,
             dateRemise: ''
         };
     }
@@ -365,7 +374,9 @@
     /** #1235 — Mots proposés, à Grégoire en fin de file avec les Nouvelles. */
     var MOTS_RYTHME = {
         ligneReprises: '↳ Reprises',
-        repriseSeule: '(reprises)'
+        repriseSeule: '(reprises)',
+        // #1085, 8.65 — sous le tableau de la charge, quand une ligne n'a pas de temps. Mots proposés (T2, 1.301).
+        sansMesure: 'Une production dont l\'activité n\'a encore aucune durée mesurée paraît sans temps estimé (« — »).'
     };
 
     function afficherRythme() {
@@ -380,6 +391,8 @@
                     'Aucune donnée de durée disponible.<br>' +
                     'Active le chronomètre dans les préférences (Réglages) pour commencer à mesurer.' +
                 '</div>';
+            // #1085, 8.65 : les copies en main se comptent même sans aucune durée ; pas de planning sans temps.
+            afficherEstimationCharge({});
             return;
         }
 
@@ -478,7 +491,17 @@
 
         conteneur.innerHTML = html;
 
-        // Estimation de la charge
+        afficherEstimationCharge(statsMap);
+
+        // Phase 4 : portrait temporel
+        construirePortrait(entrees);
+    }
+
+    /**
+     * Le tableau « Estimation de la charge » et, à sa suite, le planning. Sorti d'`afficherRythme` (#1085, 8.65)
+     * pour servir aussi quand aucune durée n'est mesurée : `statsMap` est alors vide, et chaque lot est `sansMesure`.
+     */
+    function afficherEstimationCharge(statsMap) {
         var estimations = estimerCharge(statsMap);
         var sectionEstimation = document.getElementById('rythme-estimation');
         var contenuEstimation = document.getElementById('rythme-estimation-contenu');
@@ -525,23 +548,23 @@
                 htmlEst += '<td class="rythme-col-t2-remise rythme-col-centre"' + (prefsCol2.remise === false ? ' hidden' : '') + '>' + (est.dateRemise ? formaterDateCourte(est.dateRemise) : '—') + '</td>';
                 htmlEst += '<td class="rythme-col-t2-evaluees rythme-col-centre"' + (prefsCol2.evaluees === false ? ' hidden' : '') + '>' + est.copiesFaites + '</td>';
                 htmlEst += '<td class="rythme-col-t2-restantes rythme-col-centre"' + (prefsCol2.restantes === false ? ' hidden' : '') + '>' + (estComplet ? '—' : est.copiesRestantes) + '</td>';
-                htmlEst += '<td class="rythme-col-t2-moy2 rythme-col-centre"' + (prefsCol2.moy2 === false ? ' hidden' : '') + '>' + formaterDuree(est.moyenneMs) + '</td>';
-                htmlEst += '<td class="rythme-col-t2-temps rythme-col-centre"' + (prefsCol2.temps === false ? ' hidden' : '') + '><strong>' + (estComplet ? '—' : formaterDureeTexte(est.tempsEstimeMs)) + '</strong></td>';
+                htmlEst += '<td class="rythme-col-t2-moy2 rythme-col-centre"' + (prefsCol2.moy2 === false ? ' hidden' : '') + '>' + (est.sansMesure ? '—' : formaterDuree(est.moyenneMs)) + '</td>';
+                htmlEst += '<td class="rythme-col-t2-temps rythme-col-centre"' + (prefsCol2.temps === false ? ' hidden' : '') + '><strong>' + ((estComplet || est.sansMesure) ? '—' : formaterDureeTexte(est.tempsEstimeMs)) + '</strong></td>';
                 htmlEst += '</tr>';
             });
 
             htmlEst += '</tbody></table>';
+            if (estimations.some(function (e) { return e.sansMesure; })) {
+                htmlEst += '<p class="u-texte-petit u-texte-secondaire u-mt-10" id="rythme-note-sans-mesure">' + MOTS_RYTHME.sansMesure + '</p>';
+            }
             contenuEstimation.innerHTML = htmlEst;
             sectionEstimation.style.display = '';
 
-            // Phase 3 : planning hebdomadaire (exclure les lots terminés)
-            var estimationsActives = estimations.filter(function (e) { return e.copiesRestantes > 0; });
+            // Phase 3 : planning hebdomadaire (exclure les lots terminés, et ceux sans temps à placer : #1085, 8.65)
+            var estimationsActives = estimations.filter(function (e) { return e.copiesRestantes > 0 && !e.sansMesure; });
             _dernieresEstimations = estimationsActives;
             afficherPlanning(estimationsActives);
         }
-
-        // Phase 4 : portrait temporel
-        construirePortrait(entrees);
     }
 
     /* ===============================

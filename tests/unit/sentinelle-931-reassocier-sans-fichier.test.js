@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 // Sentinelle #931 (22 sept. 2026) — « RÉASSOCIER » NE DEVINE PLUS LE FICHIER.
 //
@@ -97,7 +98,7 @@ describe('#931 · P — « Remplacer l\'existant ? » nomme le fichier qui part 
         const questions = [];
         const corbeille = [];
         const reassocies = [];
-        const win = chargerScript('js/travaux-ui.js', {
+        const win = chargerScript('js/travaux-ui.js', avecDialogues({
             db: { get: async () => null, getSync: (k, d) => (d !== undefined ? d : null), set: async () => {}, setSync: () => {} },
             cle: (k) => 'test_' + k,
             echapperHtml: (t) => String(t == null ? '' : t),
@@ -117,7 +118,7 @@ describe('#931 · P — « Remplacer l\'existant ? » nomme le fichier qui part 
                 },
                 deplacerEnCorbeille: (id) => corbeille.push(id)
             }
-        }, { addEventListener: () => {}, removeEventListener: () => {} });
+        }), { addEventListener: () => {}, removeEventListener: () => {} });
         return { win, questions, corbeille, reassocies };
     }
 

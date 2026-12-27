@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -38,7 +39,7 @@ const SEMER = `async () => {
 }`;
 
 async function ouvrir(page) {
-    page.on('dialog', (d) => d.dismiss().catch(() => {}));
+    await ecouterDialoguesEtQuestions(page, (d) => d.dismiss().catch(() => {}));
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     await attendreApplication(page);
@@ -193,7 +194,7 @@ test('PREUVE · réimporter la même cartouche ne crée pas de doublon', async (
 test('PREUVE · « Tout importer » copie le lot entier sous UNE seule grille', async ({ page }) => {
     // Ce cas-ci ACCEPTE la confirmation native, au lieu de la rejeter comme
     // `ouvrir()` : c'est le geste réel de l'enseignant qui dit oui.
-    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await ecouterDialoguesEtQuestions(page, (d) => d.accept().catch(() => {}));
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     await attendreApplication(page);

@@ -58,11 +58,11 @@ describe('lot 29 · #901 — quatre phrases de l\'Aide disent ce que fait le cod
 describe('lot 29 · #899 — le récapitulatif d\'une spécification dit où régler types et ensembles', () => {
     it('la ligne est dans le code, mot pour mot', () => {
         const src = mots(lire('js/wizard-pratique-v2.js'));
-        // Lot N6 (#899, la flèche) : « → », comme les autres chemins des pratiques de notation ; le reste mot pour mot.
-        expect(src).toContain('<strong>Types de productions et ensembles :</strong> à régler après la création, dans Conception → Pratiques de notation (clique sur la pratique). Tant qu\\\'ils manquent, aucune note ne peut être calculée.');
+        // Lot N6 (#899) avait posé « → » ; #1189 (24 déc. 2026) ramène tous les chemins à « › » ; le reste mot pour mot.
+        expect(src).toContain('<strong>Types de productions et ensembles :</strong> à régler après la création, dans Conception › Pratiques de notation (clique sur la pratique). Tant qu\\\'ils manquent, aucune note ne peut être calculée.');
         // ↻ 4 déc. 2026 (l'assistant repensé) : le seul « › » de ce chemin, le texte 5 du lot 5 des standards (l'aide de
         // « Deux blocs »), est parti avec la question qu'il accompagnait — les deux blocs se règlent dans la fiche.
-        expect(src.split('Conception › Pratiques de notation')).toHaveLength(1);
+        expect(src).not.toContain('Conception → Pratiques de notation');
     });
 
     it('le chemin qu\'elle promet existe : section « Pratiques de notation » sous Conception, et les deux titres de l\'éditeur', () => {

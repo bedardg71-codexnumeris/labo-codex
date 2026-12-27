@@ -1006,12 +1006,11 @@ Cartouches de rétroaction : ${stats.nbCartouches}
 COMMENT UTILISER CETTE CONFIGURATION
 -------------------------------------------
 
-1. Téléchargez le fichier config-xxx.json
-2. Dans l'application, allez dans Paramètres > Import/Export
-3. Clique sur "Importer une configuration complète"
-4. Sélectionne le fichier téléchargé
-5. L'application importera automatiquement toutes les ressources
-6. Tu pourras ensuite modifier la configuration selon tes besoins
+1. Télécharge le fichier config-xxx.json.
+2. Dans l'application, va dans Réglages › Données.
+3. Clique sur « Ouvrir un Codex… » et choisis ce fichier : l'application reconnaît une configuration partagée.
+4. Confirme l'import.
+5. Modifie ensuite les ressources selon tes besoins.
 
 -------------------------------------------
 BESOIN D'AIDE ?

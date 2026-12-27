@@ -306,7 +306,10 @@
     const AUTOCOLLANTS = [
         // JEU FOURNI DU 16 DÉC. 2026 (1.278, décision de Grégoire : « Oui, tout l'export ») : 35 tampons en 4 catégories,
         // repris de son export « tampons-601-101-mq » (noms, dessins, phrases). Dessins de Grégoire Bédard ou repris de
-        // SVG Repo, ramenés au format maison (grille de 24, trait 1,5, `currentColor`). Les identifiants déjà fournis
+        // SVG Repo, ramenés au format maison (grille de 24, trait 1,2 depuis le 16 déc., `currentColor`). Quatorze viennent
+        // de SVG Repo, tracé d'origine conservé (mesuré le 24 déc. 2026) : cinq de Dazzle Line Icons (Dazzle UI, CC BY),
+        // trois sous MIT (Vectopus, IconPark), cinq sous SVG Repo License, un de provenance non retrouvée (Confusion).
+        // Le détail par fichier est dans LICENSE.md, section « Dessins de tiers ». Les identifiants déjà fournis
         // ne changent pas : une copie déjà tamponnée retrouve son tampon, avec le nouveau dessin. Rien de ceci n'écrit
         // chez personne : ce sont les valeurs lues quand l'utilisateur n'a rien rangé pour cet identifiant.
         // --- Opérations (8) ---

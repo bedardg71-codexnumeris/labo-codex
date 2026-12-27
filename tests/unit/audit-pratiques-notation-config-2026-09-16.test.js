@@ -51,7 +51,7 @@ function diff(a, b, ignorer = ['dateCreation']) {
 }
 
 /** Lot N4 (#713) — le statut d'export d'une spécification sans types ni forfaits (la cause, nommée). */
-const STATUT_SANS_TYPES_NI_FORFAITS = 'non constructible – Ta pratique n\'a pas encore ses types de productions et ses ensembles : aucune note ne peut être calculée. Règle-les dans Conception → Pratiques de notation (clique sur la pratique).';
+const STATUT_SANS_TYPES_NI_FORFAITS = 'non constructible – Ta pratique n\'a pas encore ses types de productions et ses ensembles : aucune note ne peut être calculée. Règle-les dans Conception › Pratiques de notation (clique sur la pratique).';
 const DA = { SOM: '1000001', STD: '1000002', SPE: '1000003', DEN: '1000004' };
 const ETUDIANTS = [
     { da: DA.SOM, nom: 'Sommative', prenom: 'Alice', groupe: '01', coursId: 'GC1' },

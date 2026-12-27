@@ -31,7 +31,7 @@ const r2 = (x) => (typeof x === 'number' ? Math.round(x * 100) / 100 : x);
 
 const QUESTION = 'Ce modèle a besoin d\'une échelle de performance pour calculer la note. Choisis-la :';
 // #909 — la phrase de Grégoire (17 sept. 2026), nom d'écran de la navigation.
-const PHRASE_AUCUNE_ECHELLE = 'Ce modèle a besoin d\'une échelle de performance pour calculer la note, et ce trimestre n\'en a aucune. Crée une échelle dans Conception → Échelles de performance, puis reviens adopter ce modèle.';
+const PHRASE_AUCUNE_ECHELLE = 'Ce modèle a besoin d\'une échelle de performance pour calculer la note, et ce trimestre n\'en a aucune. Crée une échelle dans Conception › Échelles de performance, puis reviens adopter ce modèle.';
 const DA = '1000002';
 const ETUDIANTS = [{ da: DA, nom: 'Standards', prenom: 'Boréal', groupe: '01', coursId: 'GC1' }];
 

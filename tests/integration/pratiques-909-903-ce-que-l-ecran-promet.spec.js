@@ -22,7 +22,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 //
 // ⚠ Stockage vidé UNE fois, avant le reload (pas en addInitScript : il se rejouerait au reload).
 
-const PHRASE = 'Ce modèle a besoin d\'une échelle de performance pour calculer la note, et ce trimestre n\'en a aucune. Crée une échelle dans Conception → Échelles de performance, puis reviens adopter ce modèle.';
+const PHRASE = 'Ce modèle a besoin d\'une échelle de performance pour calculer la note, et ce trimestre n\'en a aucune. Crée une échelle dans Conception › Échelles de performance, puis reviens adopter ce modèle.';
 
 async function ouvrirPackDemo(page) {
     await page.setViewportSize({ width: 768, height: 1024 });

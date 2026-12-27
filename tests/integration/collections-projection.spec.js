@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ecouterDialoguesEtQuestions } from './harness/questions-de-l-application.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
@@ -58,7 +59,7 @@ const choisir = (page, valeur) => menu(page).evaluate((el, v) => { el.value = v;
 const grilleEnBase = (page, id) => page.evaluate(async (g) => ((await db.get(cle('grillesTemplates'))) || []).find((x) => x.id === g), id);
 
 test('collections · enregistrer « EUF » sur une grille, la retrouver et la copier dans une autre, la supprimer sans rien changer', async ({ page }) => {
-    page.on('dialog', (d) => d.accept().catch(() => {}));   // « Supprimer la collection « EUF » ? » : oui
+    await ecouterDialoguesEtQuestions(page, (d) => d.accept().catch(() => {}));   // « Supprimer la collection « EUF » ? » : oui
     await page.goto(indexHtml);
     await page.waitForLoadState('domcontentloaded');
     await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });

@@ -1046,7 +1046,7 @@ async function reconstruireSnapshotsHistoriques() {
             return {
                 succes: false,
                 nbSnapshots: 0,
-                message: 'Aucune séance configurée. Configure d\'abord l\'horaire du groupe dans Cadre → Trimestre → Horaire.'
+                message: 'Aucune séance configurée. Configure d\'abord l\'horaire du groupe dans Cadre › Trimestre › Horaire.'
             };
         }
 
@@ -1244,7 +1244,7 @@ function obtenirSnapshotsInterventions() {
 }
 
 /* ===============================
-   FONCTIONS UI (Réglages → Données — bloc « Captures de progression »)
+   FONCTIONS UI (Réglages › Données — bloc « Captures de progression »)
    =============================== */
 
 /**

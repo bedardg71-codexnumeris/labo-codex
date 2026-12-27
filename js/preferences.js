@@ -771,8 +771,15 @@
     function noteDiffereeActive() {
         return obtenirPreference('noteDifferee') === true;
     }
-    function badgeNoteDifferee() {
-        return '<span class="badge-note-differee" title="Note différée : la rétroaction passe d\'abord. Réglage dans Suivi › Dépistage.">note différée</span>';
+    // #1085, 8.30 (24 déc. 2026) : le repère MÈNE au réglage (Suivi › Dépistage, la case elle-même), au lieu de
+    // seulement le nommer dans une infobulle que l'iPad ne montre pas. `repereSeul` garde le <span> inerte là où
+    // le repère vit déjà dans un élément cliquable (les pastilles de production du profil, qui ouvrent la copie).
+    function badgeNoteDifferee(options) {
+        var titre = 'Note différée : la rétroaction passe d\'abord. Réglage dans Suivi › Dépistage.';
+        if (options && options.repereSeul === true) {
+            return '<span class="badge-note-differee" title="' + titre + '">note différée</span>';
+        }
+        return '<button type="button" class="badge-note-differee badge-note-differee-lien" data-action="ouvrirOutilsObservation" data-param="v2-pref-note-differee" title="' + titre + '">note différée</button>';
     }
     window.noteDiffereeActive = noteDiffereeActive;
     window.badgeNoteDifferee = badgeNoteDifferee;

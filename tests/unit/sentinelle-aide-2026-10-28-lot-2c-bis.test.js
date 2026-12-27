@@ -85,7 +85,7 @@ describe('#1152 lot 2c bis · le Suivi', () => {
         expect(onglets).toContain('Profils');
         // Note (#1152, lot 2d, 28 oct. 2026) : cet essai lit l'ordre de la constante SUIVI, pas celui de la page ; l'essai
         // précédent, qui lit la page, couvre l'ordre. Sans conséquence aujourd'hui.
-        const rangs = SUIVI.map((id) => texteDe(id).match(/Navigation : Suivi → (.+?)(?:,|$| [A-ZÀ-Ý«])/))
+        const rangs = SUIVI.map((id) => texteDe(id).match(/Navigation : Suivi › (.+?)(?:,|$| [A-ZÀ-Ý«])/))
             .filter(Boolean)
             .map((m) => onglets.findIndex((o) => m[1].startsWith(net(o))));   // ↻ 10 déc. 2026 : « Services d’aide » porte une apostrophe, que `net` ramène comme dans le texte de l'Aide
         expect(rangs.length).toBeGreaterThanOrEqual(6);
@@ -313,7 +313,7 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         const t = texteDe('tableau-bord');
         expect(t).toContain('Les filtres sur P, sur A ou C, « Suivi » et « RàI 2-3 » se combinent');
         expect(t).toContain('Le filtre sur P part du « Seuil minimal de réussite » de ton échelle, ou de la note de passage sans ce seuil ; celui sur A ou C, du palier le plus bas réglé dans Suivi › Dépistage.');   // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
-        expect(t).toContain('Navigation : Suivi → Groupe');
+        expect(t).toContain('Navigation : Suivi › Groupe');
         // Les mots de Grégoire (28 oct., 12 h 07) ⟷ le tri de `appliquerFiltres` : sans filtre, l'ordre alphabétique ; avec
         // filtres, un score qui s'ADDITIONNE d'un filtre à l'autre (« cumulent ») et range le plus grand en tête.
         const filtrer = tranche(tdb, 'function appliquerFiltres(', '\nfunction ');

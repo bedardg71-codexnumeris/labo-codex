@@ -358,9 +358,12 @@ function populerDropdownsAssemblageV2() {
         // Les pratiques sont stockées dans 'pratiquesConfigurables' (module pratiques-gestion.js)
         const toutesPratiques = db.getSync(cle('pratiquesConfigurables'), null) || [];
         // Filtrer pour n'afficher que les pratiques dans la sidebar
-        const pratiques = enDemoLegacy
+        // #1085, 8.53 (24 déc. 2026) : une maquette du Comparateur reste hors de ce menu tant qu'elle n'est pas
+        // adoptée. Elle porte `dansBibliotheque: true` (dupliquerPratique) : seul `estMaquette` la distingue.
+        const pratiques = (enDemoLegacy
             ? toutesPratiques.filter(p => p.dansBibliotheque !== false)
-            : toutesPratiques.filter(p => p.dansBibliotheque !== false && !p.isDemo);
+            : toutesPratiques.filter(p => p.dansBibliotheque !== false && !p.isDemo)
+        ).filter(p => p.estMaquette !== true);
 
         let html = '<option value="">— À compléter quand configurée —</option>';
         pratiques.forEach(p => {

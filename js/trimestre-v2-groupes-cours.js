@@ -657,7 +657,21 @@ function editerGroupeCoursV2(gc) {
     if (selectGroupe) selectGroupe.value = gc.groupeNum || '';
     if (selectHoraire) selectHoraire.value = gc.horaireId || '';
     if (selectEnseignant) selectEnseignant.value = gc.enseignantId || '';
-    if (selectPratique) selectPratique.value = gc.pratiqueId || '';  // Beta 95.3
+    if (selectPratique) {
+        selectPratique.value = gc.pratiqueId || '';  // Beta 95.3
+        // #1085, 8.53 : le menu n'offre plus les maquettes. Un groupe-cours qui en porte déjà une (stock d'avant
+        // le filtre) la garde à l'écran : sans cette option, enregistrer la fiche viderait sa pratique en silence.
+        if (gc.pratiqueId && selectPratique.value !== gc.pratiqueId) {
+            const enBase = (db.getSync(cle('pratiquesConfigurables'), null) || []).find(p => p && p.id === gc.pratiqueId);
+            if (enBase) {
+                const option = document.createElement('option');
+                option.value = enBase.id;
+                option.textContent = enBase.nom || enBase.id;
+                selectPratique.appendChild(option);
+                selectPratique.value = enBase.id;
+            }
+        }
+    }
     // #925 : l'étape 3 a été peuplée avant que le cours soit posé ; son compte suit maintenant ce cours
     // (le numéro choisi est gardé : la liste des numéros ne change pas).
     if (typeof window.populerDropdownGroupesAssemblageV2 === 'function') window.populerDropdownGroupesAssemblageV2();

@@ -31,6 +31,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
@@ -86,11 +87,11 @@ function monter({ grilles = [grilleFictive()], confirme = true } = {}) {
     win.temoinEnregistrement = { enregistre() {}, fermer() {}, nonEnregistre: (raison, geste, k) => journal.push(['nonEnregistre', raison, k]) };
     chargerScript('js/ui-blocs.js', { document }, win);                // la vraie corbeille
     chargerScript('js/bareme.js', {}, win);
-    chargerScript('js/grilles.js', {
+    chargerScript('js/grilles.js', avecDialogues({
         db, cle, document, echapperHtml, confirm: (m) => { journal.push(['confirm', m]); return confirme; },
         genererIdUnique: (p) => p + 'banc' + (++n),
         notifications: { succes() {}, erreur() {}, info() {} }, grilleTemplateActuelle: null
-    }, win);
+    }), win);
     const rendre = () => { win.afficherCriteresGrille(JSON.parse(JSON.stringify(store[K][0]))); };
     rendre();
     const critere = (i) => store[K][0].criteres[i];

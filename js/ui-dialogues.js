@@ -342,7 +342,10 @@
             const base = _construireBase(options);
 
             if (options.message) {
-                base.section.appendChild(_creer('p', { id: 'ui-dialogue-question', texte: options.message }));
+                const question = _creer('p', { id: 'ui-dialogue-question', texte: options.message });
+                // #678 (lot A de la 1.301) : `preformate`, comme dans les trois autres fenêtres (question en paragraphes).
+                if (options.preformate && question.style) question.style.whiteSpace = 'pre-wrap';
+                base.section.appendChild(question);
             }
 
             const btnAnnuler = _creer('button', { className: 'btn btn-neutre', texte: options.texteAnnuler || 'Annuler' });

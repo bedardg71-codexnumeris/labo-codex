@@ -8,8 +8,9 @@
 
 ## Pourquoi ce document ?
 
-La Loi 25 (Québec, 2021) sur la protection des renseignements personnels
-vous donne le droit de **savoir** quelles données sont conservées sur
+Au Québec, la Loi sur l'accès aux documents des organismes publics et sur
+la protection des renseignements personnels, modernisée en 2021 par la
+Loi 25, vous donne le droit de **savoir** quelles données sont conservées sur
 vous, **pourquoi**, et **comment exercer vos droits** à ce sujet.
 
 Dans ce cours, j'utilise un outil informatique appelé **Labo Codex**
@@ -101,7 +102,7 @@ Vos données **ne sont pas** stockées sur :
 
 ---
 
-## Vos droits (Loi 25)
+## Vos droits
 
 Vous avez le droit de :
 
@@ -157,8 +158,8 @@ prévue pour les données de cette session.
   (document technique destiné aux collègues et au responsable PRP).
 - **Code source de l'application** : [github.com/bedardg71-codexnumeris/Monitorage_v6](https://github.com/bedardg71-codexnumeris/Monitorage_v6)
   (vous pouvez vérifier vous-même comment l'application traite vos données).
-- **Loi 25 (texte officiel)** : [Loi modernisant des dispositions législatives
-  en matière de protection des renseignements personnels (Québec, 2021)](https://www.legisquebec.gouv.qc.ca/fr/document/lc/P-39.1)
+- **Loi sur l'accès (texte officiel)** : [Loi sur l'accès aux documents des organismes publics
+  et sur la protection des renseignements personnels](https://www.legisquebec.gouv.qc.ca/fr/document/lc/A-2.1)
 
 ---
 
