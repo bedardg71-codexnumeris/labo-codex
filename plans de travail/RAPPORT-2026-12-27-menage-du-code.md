@@ -65,3 +65,43 @@ Règle de la consigne : un banc qui protège une règle encore vraie passe par l
 - **#481** : réduite à son reste réel. ⚠ La consigne demandait de vérifier que `event` est un paramètre dans `grilles.js:1821`, `cartouches.js` (aujourd'hui l. 1771) et `echelles.js:898`. **Il ne l'est pas** : le paramètre s'appelle `eventOuEl`, et la ligne lit le global `event`. Inscrit comme reste, non corrigé ici.
 - **#402** : reste ouverte ; `estDansPlage` (`trimestre.js:276`) ignore toujours une plage à une seule borne.
 - **#393** : relue au lot C.
+
+---
+
+## Lot B. Import et doublons (#615)
+
+Branche : `lot/1.305-b-import-et-doublons`, empilée sur le lot A.
+
+### Ce qui est retiré
+
+- **« Renommer pour distinguer »** (décision D3 = A) : le champ et son bouton « Appliquer » dans la fenêtre « Confirmer l'import », `renommerDoublon` (`travaux-ui.js`), `renommerFichierDansFile` (`travaux-import.js`), leurs deux expositions, les règles `.travaux-doublon-renommer` et `.travaux-doublon-feedback`. L'Aide n'en parlait pas (cherché dans `index.html`).
+- **L'ancien chemin d'import** : `lancerImport`, `genererBoutonsActions`, le bloc de `rafraichirImportUI` qui cherchait `.travaux-import-actions`, la règle d'apparence de cette classe. Aucun code ne crée cet élément : le bloc ne s'exécutait jamais, donc le bouton qui menait à `lancerImport` n'était jamais dessiné.
+- **`ouvrirPreparation`** : son seul bouton était dessiné par `genererBoutonsActions`. Devenue sans appelant par ce lot, elle part avec lui (`ouvrirPreparationFichier`, celle du bouton des réglages, n'est pas touchée).
+- **La copie de `livrableAdditionnel`** dans les métadonnées passées au stockage : `travauxStockage` ne la gardait pas, personne ne la lisait. Le drapeau reste, lu aux deux endroits qui évitent de crier au doublon.
+
+### Ce qui est corrigé
+
+- **Une reprise est reconnue à son drapeau.** La carte « Plusieurs fichiers » ne lisait que le suffixe « _-_Jeton_ » du nom ; une reprise créée par le bouton « Jeton de reprise » n'a pas ce suffixe. `_detecterPattern` lit maintenant `estReprise`, et le relevé des cas (`travaux-resolution.js`) transporte le drapeau jusqu'à la carte, ce qu'il ne faisait pas. Le suffixe reste lu.
+- **Le bilan de l'import devient orange dès qu'un fichier a échoué (#678).** Cette règle n'existait que sur l'ancien chemin, jamais atteint : le chemin vivant annonçait toujours en vert. La garde de `sentinelle-678` suit le chemin vivant, et le chemin vivant applique enfin la règle.
+- **`docs/DATA-OWNERSHIP.md`** : le seuil d'aiguillage vers IndexedDB est 25 Ki caractères (`SEUIL_IDB_FIRST`), pas 200 Ko. Les « < 200 Ko » des lignes du registre sont des tailles estimées de clés, laissées telles quelles. `CLAUDE.md` (ligne « Stockage ») dit encore 200 Ko : inscrit ici, non touché (hors de la consigne).
+
+### La preuve au navigateur
+
+Sur la copie tracée de la 1.304.0, les quatre bancs Chromium qui importent des copies de bout en bout (`import-bandeaux-612`, `reunir-en-une-copie-1231`, `nous-faisons-recevoir`, `parcours-4-recevoir-et-rendre` : 17 essais, tous verts) n'ont fait tourner ni `lancerImport`, ni `genererBoutonsActions`, ni `renommerFichierDansFile`. Le parcours de toutes les sections (lot A) non plus.
+
+### Aucune note ne change
+
+Relevé de la démo comparé octet pour octet à celui de la 1.304.0 : identique.
+
+### Les bancs
+
+| Banc | Ce qui change |
+|---|---|
+| `sentinelle-678-conception-et-productions-sans-alert` | la garde « orange dès qu'un fichier a échoué » lit `executerImportPipeline` ; le compte des questions de `travaux-ui.js` passe de 6 à 5 (celle de l'ancien chemin) |
+| **neuf** : `sentinelle-menage-1.305-lot-b-import-et-doublons` | rien de retiré ne revient ; la carte classe « jeton » sur le drapeau, garde le suffixe, et ne se trompe pas sans l'un ni l'autre ; le relevé transporte le drapeau ; le drapeau `livrableAdditionnel` reste lu ; le bilan orange. **Vue rouge** sur la 1.304.0 (cinq essais sur cinq) |
+
+### Suppositions faites
+
+1. **Le bilan orange est un changement visible**, petit : un import où un fichier échoue se termine par un message orange qui reste jusqu'à « OK », au lieu d'un message vert qui s'efface. Les mots du message ne changent pas.
+2. **La phrase d'aide de la fenêtre perd sa fin** : « Pour distinguer les deux fichiers, renomme celui en cours d'import ci-dessus avant de confirmer. » décrivait le champ retiré.
+3. **Source, pas stock** : les fichiers déjà renommés par l'ancien champ gardent leur nom ; rien n'est réécrit chez personne.

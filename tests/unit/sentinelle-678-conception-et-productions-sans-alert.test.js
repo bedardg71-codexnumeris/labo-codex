@@ -80,8 +80,9 @@ describe('#678 · lot B — là où la suite dépendait de la lecture, le code a
     });
 
     it('l\'import des fichiers en attente dit son bilan : vert sans erreur, orange dès qu\'un fichier a échoué', () => {
-        const corps = tranche(lire('js/travaux-ui.js'), 'async function lancerImport(', 'async function ouvrirFichier(');
-        expect(corps).toContain("notifications[resultat.erreurs > 0 ? 'warning' : 'succes'](`Import terminé : ");
+        // 1.305, lot B (27 déc. 2026) : l'ancien chemin `lancerImport` est retiré ; la garde suit le chemin vivant.
+        const corps = tranche(lire('js/travaux-ui.js'), 'async function executerImportPipeline(', 'async function traiterDoublonsImport(');
+        expect(corps).toContain("notifications[resultat.erreurs > 0 ? 'warning' : 'succes'](msg, details.join(");
     });
 });
 
@@ -148,7 +149,8 @@ describe('#678 · lot B — joué dans grilles.js', () => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LOT A DE LA 1.301 — plus aucune question du navigateur dans ces six fichiers.
-const QUESTIONS = { 'js/cartouches.js': [7, 0, 0], 'js/grilles.js': [10, 1, 1], 'js/echelles.js': [5, 1, 1], 'js/travaux-ui.js': [6, 0, 0], 'js/productions-import-export.js': [1, 0, 0] };
+const QUESTIONS = { 'js/cartouches.js': [7, 0, 0], 'js/grilles.js': [10, 1, 1], 'js/echelles.js': [5, 1, 1], 'js/travaux-ui.js': [5, 0, 0], 'js/productions-import-export.js': [1, 0, 0] };
+// 1.305, lot B (27 déc. 2026) : travaux-ui.js passe de 6 à 5, la question de l'ancien chemin `lancerImport` étant retirée avec lui.
 
 /** Les options d'un appel `uiDialogues.<methode>({ … })`, de son accolade ouvrante à celle qui la ferme. */
 function appelsDe(code, methode) {

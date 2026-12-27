@@ -306,6 +306,7 @@
                 fichiers: lot.map((f, i) => ({
                     id: f.id,
                     nomFichier: f.nomFichier || '?',
+                    estReprise: f.estReprise === true,   // lu par la carte « Plusieurs fichiers » (#615)
                     typeMIME: f.typeMIME || '?',
                     tailleOctets: f.tailleFichier || null,
                     dateAjout: f.dateAjout || null,

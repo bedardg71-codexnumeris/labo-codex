@@ -2821,6 +2821,9 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   **D3 = A** : « Renommer pour distinguer » retiré avec `renommerDoublon` et `renommerFichierDansFile`.
   Plus : `_detecterPattern` lit `estReprise` · sort du chemin legacy `lancerImport` s'il est
   inatteignable · `livrableAdditionnel` persisté ou retiré · `DATA-OWNERSHIP.md` corrigé à 25 Ki.
+  ⮕ **Codé le 27 déc. 2026 (1.305, lot B du ménage)**, en brouillon : les cinq points sont faits ; la copie
+  sans lecteur de `livrableAdditionnel` est retirée, le drapeau gardé ; le bilan orange de #678 passe sur le
+  chemin vivant. À cocher à la mise en ligne. Rapport : `plans de travail/RAPPORT-2026-12-27-menage-du-code.md`.
 
 
 ### Plan « modèle d'objets de l'onglet Conception » — identifiants réservés le 30 août 2026

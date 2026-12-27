@@ -282,11 +282,11 @@ Source : `plans de travail/TRIAGE-audits-2026-08-21.md`, lignes D1 et D2 (#471, 
 ## Architecture de stockage
 
 ```
-Petites clés (< 200 Ko)
+Petites clés (jusqu'à 25 Ki caractères, `SEUIL_IDB_FIRST`)
   localStorage = source de vérité
   IDB = backup asynchrone
 
-Grosses clés (> 200 Ko) : fichiersTravaux, evaluationsSauvegardees
+Grosses clés (au-delà de 25 Ki caractères) : fichiersTravaux, evaluationsSauvegardees, et toute clé qui dépasse le seuil
   IDB + memoryCache = source de vérité
   localStorage = cache synchrone (si quota le permet)
 
@@ -301,7 +301,7 @@ Namespacing par trimestre :
 
 ### Seuil IDB-first (`SEUIL_IDB_FIRST`, #334 D)
 
-Constante **unique** (`js/db.js`, top de l'IIFE, 200 Ko), consommée par `set()`,
+Constante **unique** (`js/db.js`, top de l'IIFE, **25 Ki caractères** depuis l'abaissement mesuré dans la table qui la précède ; elle valait 200 Ko avant, et à 200 aucune clé ne basculait), consommée par `set()`,
 `setSync()` et `syncToLocalStorageCache()`. Au-delà du seuil, une valeur va
 directement dans `memoryCache` + IndexedDB **sans tenter localStorage** — évite
 un `QuotaExceededError` systématique sur les grosses clés. `set()` et `setSync()`

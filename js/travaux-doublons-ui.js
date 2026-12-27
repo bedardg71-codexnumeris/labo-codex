@@ -110,8 +110,8 @@
     //
     // Deux familles seulement, pour ne pas pré-juger des cas que l'app ne peut
     // pas trancher avec certitude :
-    //   - jeton : suffixe « _-_Jeton_ » dans le nom (convention reconnue de
-    //     reprise) → recommandé garder les deux
+    //   - jeton : drapeau `estReprise` du fichier, ou suffixe « _-_Jeton_ »
+    //     dans le nom (convention plus ancienne) → recommandé garder les deux
     //   - plusieurs-fichiers : tout le reste → décision manuelle
     //
     // Les autres signaux (PDF + image, mêmes noms, dates proches, statuts
@@ -119,10 +119,13 @@
     // =========================================================================
 
     function _detecterPattern(d) {
-        var nomsAvecJeton = d.fichiers.some(function(f) {
-            return (f.nomFichier || '').indexOf('_-_Jeton_') !== -1;
+        // Une reprise se reconnaît à son drapeau `estReprise` (posé par le bouton
+        // « Jeton de reprise » de l'import, quel que soit le nom du fichier) ; le
+        // suffixe « _-_Jeton_ » reste lu pour les fichiers importés avant le drapeau.
+        var aUneReprise = d.fichiers.some(function(f) {
+            return f.estReprise === true || (f.nomFichier || '').indexOf('_-_Jeton_') !== -1;
         });
-        if (nomsAvecJeton) return 'jeton';
+        if (aUneReprise) return 'jeton';
         return 'plusieurs-fichiers';
     }
 
