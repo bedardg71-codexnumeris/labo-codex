@@ -37,7 +37,7 @@ Contenu, sur `assemblage/1.304.0-2026-12-27` (sommet : le sha donné au lancemen
 
 ## Fait dans le nuage
 
-- `main` `4b10ce6bc` (1.303.0 en ligne) jointe : elle n'apportait que `BACKLOG.md` et le rapport du verdict ; aucun fichier servi, aucun banc.
+- `main` `4b10ce6bc` (1.303.0 en ligne), puis `d6cba5c04` (son relais), jointes : elles n’apportaient que `BACKLOG.md`, `RELAIS.md` et le rapport du verdict ; aucun fichier servi, aucun banc.
 - Branche partie de la demande 313, qui porte la 1.303.0 réunie (`95c55b36b`) et les quatre lots ; release 1.304.0 ; Vitest 16 667 verts.
 - Mise à jour réelle, reçue par « Recharger », de la 1.303.0 à la 1.304.0, sous Chromium et WebKit de Linux : aucune note ne change, aucune donnée ne disparaît ; rouverte serveur arrêté, sans erreur.
 - Ajout de l'assemblage (`css/accueil-aujourdhui.css`) : iPad debout, entre deux trimestres, « l'appréciation » débordait de sa colonne vers le bouton « Importer » ; le bouton passe sous le texte quand le plus long mot ne tient pas. Les neuf autres vues comparées (cinq moments, 820 et 1180 px, WebKit de Linux) sont identiques au pixel.
