@@ -57,7 +57,9 @@ Rien n'est écrit chez personne à la mise à jour : sans `outilsAccueil`, l'éc
 - « Dépistage » : « Repérer qui a besoin d'aide ». L'écran porte les réglages du dépistage (la grille suivie, les seuils, SOLO et RàI). Proposé : « Les réglages du dépistage ».
 - « Bilan » : « Ton retour sur le trimestre ». L'écran compose un bilan réflexif auprès des étudiant·es. Proposé : « Le bilan réflexif de fin de trimestre ».
 - « Animation » : « Équipes, minuterie et autres outils ». L'infobulle nomme les questions flash, le tirage au sort, les équipes et la modélisation ; aucune minuterie n'a été trouvée dans la page (cherché par grep dans `js/boite-outils.js` et dans la section d'`index.html`, pas à l'écran). Proposé : « Questions flash, tirage au sort, équipes ».
-Les autres concordent. Aucune n'a été changée : ce sont ses mots.
+Les autres concordent.
+
+**Accepté par Grégoire le 27 déc. 2026, 13 h 01** (« j'accepte les remplacements ») : les trois descriptions proposées sont codées (« Les réglages du dépistage », « Le bilan réflexif de fin de trimestre », « Questions flash, tirage au sort, équipes »).
 
 **T6, proposition pour l'Aide** (non codée) : « Comment changer les cartes de "Tes outils" ? » Réponse : « Sur l'accueil, touche la petite icône de réglage à droite de "Tes outils", ou garde le doigt sur une carte. Le "−" retire une carte, glisser la déplace, et la banque, dessous, en ajoute. Les deux premières cartes, marquées "Récent", sont les derniers écrans ouverts : le "+" en garde une. "Terminé" referme le réglage. »
 

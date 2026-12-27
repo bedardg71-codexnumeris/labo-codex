@@ -70,11 +70,11 @@
         'suivi-profil': ['profil', 'Le portrait d’un·e étudiant·e'],
         'suivi-interventions': ['interventions', 'Soutien et rencontres de suivi'],
         'suivi-rencontres': ['rencontres', 'Les rencontres des services'],
-        'suivi-depistage': ['processus', 'Repérer qui a besoin d’aide'],
-        'labo-animation': ['lecture', 'Équipes, minuterie et autres outils'],
+        'suivi-depistage': ['processus', 'Les réglages du dépistage'],
+        'labo-animation': ['lecture', 'Questions flash, tirage au sort, équipes'],
         'labo-comparateur': ['cible', 'Comparer des façons de noter'],
         'labo-etudes': ['guide', 'Tes données, vues autrement'],
-        'labo-bilan': ['succes', 'Ton retour sur le trimestre'],
+        'labo-bilan': ['succes', 'Le bilan réflexif de fin de trimestre'],
         'labo-longitudinal': ['suivant', 'D’un trimestre à l’autre']
     };
 
