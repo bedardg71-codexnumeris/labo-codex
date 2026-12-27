@@ -14,7 +14,16 @@
      - « En attente » : les travaux reçus et pas encore évalués, par production, avec le temps
        estimé de « Rythme de travail » (Évaluation › Rythme), lu tel quel, et leur total (14 déc. 2026) ;
      - « Ce qui ressort » : absent·es aux deux dernières dates de présences saisies, travaux
-       non remis après l'échéance ;
+       non remis après l'échéance (celle du groupe, lue comme le calendrier la lit : 25 déc. 2026) ;
+     - le moment du trimestre (25 déc. 2026, lot A des cartes de l'accueil) : `AccueilMoment`
+       (accueil-moment.js, pur) reçoit le cadre, le calendrier et les trimestres LUS ici ; l'agenda
+       nomme les congés et les journées particulières, dit « Semaine sans cours », montre les
+       échéances de la semaine ; samedi et dimanche, il montre la semaine qui vient ;
+     - les trois cartes selon le moment (25 déc. 2026, lot B) : en semaine de cours, en congé ou en semaine sans
+       cours, et de la fin des cours à la remise des notes, ce module LIT et `AccueilCartesEnseignement`
+       (accueil-cartes-enseignement.js) écrit les cartes ; entre deux trimestres, sans dates, sans groupe actif ou
+       sans horaire, les trois cartes d'avant restent ;
+     - la leçon d'une séance vient de la carte d'alignement OUVERTE de ce cours, sinon de la plus récente (#1393) ;
      - « Tes outils » : huit outils, dans l'ordre du trimestre.
    =================================== */
 
@@ -98,6 +107,49 @@
         return formuleSelonHeure(maintenant.getHours()) + (nom ? ' ' + nom : '') + '\u202f!';
     }
 
+    /* ---------- Le moment du trimestre (25 déc. 2026) : ce module LIT, `AccueilMoment` calcule ---------- */
+    /**
+     * Le cadre, le calendrier et les trimestres, lus sans rien générer (jamais `genererCalendrierComplet`, qui écrit).
+     * Le cadre d'un trimestre non actif se lit à sa clé. La démo ne voisine pas les vrais trimestres : dans la démo,
+     * elle seule ; hors de la démo, sans elle.
+     */
+    function contexteCalendrier(type) {
+        const cadre = lire('cadreCalendrier', {}) || {};
+        const jours = lire('calendrierComplet', {}) || {};
+        let trimestres = [];
+        let notesLivrees = false;
+        try {
+            const estDemo = (t) => !!t && (t.id === 'demo' || t.isDemo === true);
+            const liste = (db.getSync('trimestres', []) || []).filter((t) => t && t.id);
+            const actif = liste.find((t) => t.actif) || null;
+            trimestres = liste.filter((t) => (actif && estDemo(actif)) ? t === actif : !estDemo(t))
+                .map((t) => ({ id: t.id, nom: t.nom || '', actif: !!t.actif, archive: !!t.archive,
+                    cadre: t.actif ? cadre : (db.getSync(t.id + '_cadreCalendrier', {}) || {}) }));
+            const livrees = db.getSync(cle('notesLivrees'), null);
+            notesLivrees = !!livrees && typeof livrees === 'object' && Object.keys(livrees).length > 0;
+        } catch (e) { console.warn('[Aujourd’hui] trimestres illisibles', e); }
+        return { type: type || 'enseignement', cadre, jours, trimestres, notesLivrees };
+    }
+
+    /** Le moment du trimestre à cette date (voir accueil-moment.js) ; null si le module manque. */
+    function momentDuTrimestre(aujourdhui, contexte) {
+        if (!window.AccueilMoment) return null;
+        return window.AccueilMoment.calculer(Object.assign({ aujourdhui }, contexte || contexteCalendrier()));
+    }
+
+    /** Les échéances du groupe actif, par date : { 'AAAA-MM-JJ': [titre…] }. Lecture stricte (`echeanceStricte`). */
+    function echeancesParDate(gc) {
+        const parDate = {};
+        if (!gc || !window.AccueilMoment) return parDate;
+        const productions = lire('productions', []);
+        (Array.isArray(productions) ? productions : []).forEach((p) => {
+            const date = window.AccueilMoment.echeanceStricte(p, gc.id);
+            if (!date) return;
+            (parDate[date] = parDate[date] || []).push(p.titre || p.nom || 'Production');
+        });
+        return parDate;
+    }
+
     function seancesDuGroupe(gc) {
         if (!gc || typeof window.obtenirSeancesCompletesDuGroupe !== 'function') return {};
         return window.obtenirSeancesCompletesDuGroupe(gc.id) || {};
@@ -114,12 +166,26 @@
     }
 
     /* ---------- La leçon d'une séance : la carte du cours, même semaine, même rang ---------- */
+    /**
+     * La carte d'alignement que l'accueil lit pour ce cours (25 déc. 2026, #1393). Avant : la première de l'index ;
+     * avec deux cartes du même cours dans le trimestre, l'accueil montrait les leçons de l'ancienne version, même si
+     * la nouvelle était ouverte. Règle : la carte `index.active` si elle est de ce cours ; sinon la plus récente de
+     * ce cours (`dateCreation`, à défaut la dernière de l'index). `index.active` est la dernière carte ouverte, tous
+     * cours confondus : elle peut être celle d'un autre cours, d'où la seconde règle.
+     */
+    function carteDuCours(index, coursId) {
+        const duCours = index.cartes.filter((c) => c && c.coursId === coursId);
+        if (!duCours.length) return null;
+        return duCours.find((c) => c.id === index.active)
+            || duCours.reduce((choisie, c) => ((c.dateCreation || '') >= (choisie.dateCreation || '') ? c : choisie));
+    }
+
     function leconDeLaSeance(gc, seance) {
         const pd = window.planificationDonnees;
         if (!pd || !gc || !seance) return null;
         const index = pd.getIndex && pd.getIndex();
         if (!index || !Array.isArray(index.cartes)) return null;
-        const carte = index.cartes.find((c) => c && c.coursId === gc.coursId);
+        const carte = carteDuCours(index, gc.coursId);
         if (!carte) return null;
         const contenu = pd.chargerCarte(carte.id);
         if (!contenu || !Array.isArray(contenu.noeuds)) return null;
@@ -132,9 +198,29 @@
     }
 
     /* ---------------------------- L'agenda ---------------------------- */
+    /** Une semaine avec des séances garde « Semaine N sur M » ; sinon le calendrier dit ce qu'elle est. */
+    function titreAgenda(numeroSemaine, total, semaine, moment, lundi) {
+        if (numeroSemaine) return `<strong>Semaine ${esc(numeroSemaine)}</strong>${total ? ` <span class="auj-attenue">sur ${esc(total)}</span>` : ''}`;
+        const autre = semaine ? window.AccueilMoment.titreDeSemaine(semaine, moment) : null;
+        if (autre) return `<strong>${esc(autre.fort)}</strong>${esc(autre.suite)}`;
+        return `<strong>Semaine du ${esc(jourDuMois(lundi))} ${esc(MOIS[lundi.getMonth()])}</strong>`;
+    }
+
+    const notesHTML = (jourLu, contexte) => window.AccueilMoment.notesDuJour(jourLu, contexte)
+        .map((n) => `<div class="auj-pill auj-pill--note">${esc(n)}</div>`).join('');
+    const remisesHTML = (titres) => (titres || [])
+        .map((t) => `<div class="auj-pill auj-pill--echeance">${esc(window.AccueilMoment.MOTS.aRemettre(t))}</div>`).join('');
+
     function genererAgenda(gc, seancesParDate, aujourdhui) {
-        const lundi = new Date(aujourdhui);
-        lundi.setDate(lundi.getDate() - ((lundi.getDay() + 6) % 7) + 7 * decalageSemaines);
+        const AM = window.AccueilMoment;
+        const contexte = contexteCalendrier();
+        // Samedi et dimanche, la semaine qui vient (`lundiRegarde`) ; les flèches décalent à partir d'elle.
+        const lundi = AM ? dateDe(AM.lundiRegarde(iso(aujourdhui))) : new Date(aujourdhui);
+        if (!AM) lundi.setDate(lundi.getDate() - ((lundi.getDay() + 6) % 7));
+        lundi.setDate(lundi.getDate() + 7 * decalageSemaines);
+        const moment = momentDuTrimestre(aujourdhui, contexte);
+        const semaine = AM ? AM.decrireSemaine(iso(lundi), contexte) : null;
+        const echeances = echeancesParDate(gc);
         const jours = [];
         for (let i = 0; i < 5; i++) { const d = new Date(lundi); d.setDate(lundi.getDate() + i); jours.push(d); }
         const isoAuj = iso(aujourdhui);
@@ -144,12 +230,10 @@
         jours.forEach((d) => (seancesParDate[iso(d)] || []).forEach((s) => { if (numeroSemaine === null && s.numeroSemaine) numeroSemaine = s.numeroSemaine; }));
         const prevues = (gc && typeof window.seancesPrevuesDuGroupeCours === 'function') ? window.seancesPrevuesDuGroupeCours(gc) : null;
         const total = prevues && prevues.semaines ? prevues.semaines : null;
-        const titre = numeroSemaine
-            ? `<strong>Semaine ${esc(numeroSemaine)}</strong>${total ? ` <span class="auj-attenue">sur ${esc(total)}</span>` : ''}`
-            : `<strong>Semaine du ${esc(jourDuMois(lundi))} ${esc(MOIS[lundi.getMonth()])}</strong>`;
+        const titre = titreAgenda(numeroSemaine, total, semaine, moment, lundi);
 
         const prochaine = listeSeances(seancesParDate).find((s) => s.date > isoAuj || (s.date === isoAuj && (s.fin || s.debut || '') >= maintenant));
-        const cols = jours.map((d) => {
+        const cols = jours.map((d, i) => {
             const di = iso(d);
             const estAuj = di === isoAuj;
             const pills = (seancesParDate[di] || []).map((s) => {
@@ -157,10 +241,15 @@
                 const proch = prochaine && prochaine.date === di && prochaine.debut === s.debut;
                 const cls = proch ? 'auj-pill auj-pill--prochaine' : (passe ? 'auj-pill auj-pill--passee' : 'auj-pill');
                 return `<div class="${cls}">${esc(heure(s.debut))} · ${esc(etiquetteGroupe(gc))}</div>`;
-            }).join('') || '<div class="auj-pill auj-pill--vide" aria-hidden="true">—</div>';
+            }).join('');
+            // Les congés et les journées particulières, nommés ; puis les séances ; puis les échéances du groupe ce jour-là.
+            const notes = semaine ? notesHTML(semaine.jours[i], contexte) : '';
+            const contenu = (notes + pills + remisesHTML(echeances[di])) || '<div class="auj-pill auj-pill--vide" aria-hidden="true">—</div>';
             return `<div class="auj-jour${estAuj ? ' auj-jour--aujourdhui' : ''}"${estAuj ? ' aria-current="date"' : ''}>
-                <div class="auj-jour-nom">${esc(majuscule(JOURS[d.getDay()]).slice(0, 3))}. ${esc(jourDuMois(d))}${estAuj ? ' · aujourd’hui' : ''}</div>${pills}</div>`;
+                <div class="auj-jour-nom">${esc(majuscule(JOURS[d.getDay()]).slice(0, 3))}. ${esc(jourDuMois(d))}${estAuj ? ' · aujourd’hui' : ''}</div>${contenu}</div>`;
         }).join('');
+        // Sans dates de trimestre, les cartes restent celles d'avant, et une ligne invite à les poser.
+        const invite = (moment && moment.moment === 'inconnu') ? `<p class="auj-attenue auj-agenda-invite">${esc(AM.MOTS.poserLesDates)}</p>` : '';
 
         return `<section class="auj-agenda" aria-labelledby="auj-semaine">
             <h2 id="auj-semaine" class="auj-semaine">${titre}</h2>
@@ -168,7 +257,7 @@
                 <button type="button" class="auj-fleche" data-action="AccueilAujourdhui.semaine" data-param="-1" aria-label="Semaine précédente">‹</button>
                 <div class="auj-agenda-jours">${cols}</div>
                 <button type="button" class="auj-fleche" data-action="AccueilAujourdhui.semaine" data-param="1" aria-label="Semaine suivante">›</button>
-            </div>
+            </div>${invite}
         </section>`;
     }
 
@@ -254,19 +343,24 @@
         }
     }
 
-    function genererEnAttente(donnees, gc) {
-        const tete = '<h3 class="auj-bloc-titre" id="auj-b2">En attente</h3>';
-        if (!donnees) return tete + '<p class="auj-attenue">Rien à afficher.</p>';
+    /** Les travaux reçus et pas encore évalués, par production : [{ n, titre, ms }], les plus nombreux d'abord. */
+    function travauxEnAttente(donnees, gc) {
         const parProduction = new Map();
         donnees.lignes.forEach((l) => {
             if (!['importe', 'annote', 'recu'].includes(l._workflow)) return;
             parProduction.set(l.productionId, (parProduction.get(l.productionId) || 0) + 1);
         });
         const temps = parProduction.size ? tempsParProduction(gc) : null;
-        const items = [...parProduction.entries()].map(([id, n]) => {
+        return [...parProduction.entries()].map(([id, n]) => {
             const p = donnees.productions.find((x) => x.id === id) || {};
             return { n, titre: p.titre || p.nom || 'Production', ms: temps ? (temps.get(id) || 0) : 0 };
         }).sort((a, b) => b.n - a.n);
+    }
+
+    function genererEnAttente(donnees, gc) {
+        const tete = '<h3 class="auj-bloc-titre" id="auj-b2">En attente</h3>';
+        if (!donnees) return tete + '<p class="auj-attenue">Rien à afficher.</p>';
+        const items = travauxEnAttente(donnees, gc);
         if (!items.length) return tete + '<p class="auj-attenue">Aucun travail reçu n’attend d’évaluation.</p>';
         const duree = (ms) => esc(window.Rythme.formaterDureeTexte(ms));
         const html = items.slice(0, MAX_LIGNES).map((it) =>
@@ -285,9 +379,17 @@
         return (e.prenom || '') + (e.nom ? ' ' + e.nom.charAt(0) + '.' : '');
     }
 
+    /* L'échéance du groupe actif (25 déc. 2026). Avant, l'entrée du groupe ({ date, assignee }) était rendue telle
+       quelle au lieu de sa date : la comparaison échouait, et un travail non remis n'était jamais signalé quand
+       l'échéance était posée par groupe. Lecture stricte, celle du calendrier (`AccueilMoment.echeanceStricte`). */
     function echeance(p, gc) {
-        const parGroupe = gc && p.echeancesParGroupe ? p.echeancesParGroupe[gc.id] : null;
-        return parGroupe || p.dateEcheance || p.echeance || null;
+        return window.AccueilMoment ? window.AccueilMoment.echeanceStricte(p, gc ? gc.id : null) : null;
+    }
+
+    /** Les présences saisies pour les élèves de ce groupe, jusqu'à aujourd'hui, sans les séances facultatives. */
+    function presencesDuGroupe(gc, parDA, isoAuj) {
+        return lire('presences', []).filter((p) => p && parDA.has(p.da) && p.date <= isoAuj
+            && (!p.coursId || !gc || p.coursId === gc.coursId) && p.facultatif !== true);
     }
 
     function genererCeQuiRessort(gc, donnees, aujourdhui) {
@@ -298,8 +400,7 @@
         const items = [];
 
         // Absent·es aux deux dernières dates saisies pour ce groupe.
-        const presences = lire('presences', []).filter((p) => p && parDA.has(p.da) && p.date <= isoAuj
-            && (!p.coursId || !gc || p.coursId === gc.coursId) && p.facultatif !== true);
+        const presences = presencesDuGroupe(gc, parDA, isoAuj);
         const dates = [...new Set(presences.map((p) => p.date))].sort().slice(-2);
         if (dates.length === 2) {
             const absents = [];
@@ -321,7 +422,7 @@
                 const p = donnees.productions.find((x) => x.id === l.productionId);
                 if (!p) return;
                 const ech = echeance(p, gc);
-                if (!ech || String(ech).slice(0, 10) >= isoAuj) return;
+                if (!ech || ech >= isoAuj) return;
                 const da = l.da || l.etudiantDA;
                 if (!nonRemis.has(da)) nonRemis.set(da, []);
                 nonRemis.get(da).push(p.titre || p.nom || 'un travail');
@@ -366,17 +467,74 @@
     }
 
     /* ---------------------------- Assemblage ---------------------------- */
+    /* ---------- Les cartes selon le moment (25 déc. 2026, lot B) : ce module LIT, `AccueilCartesEnseignement` écrit ---------- */
+    /**
+     * La note du cours d'un·e élève telle qu'elle se montre ailleurs : la note retenue si l'enseignant·e en a fixé une ;
+     * sinon la note affichée (`noteDuCoursAffichee`), null quand elle ne s'affiche pas. Rien n'est recalculé ici.
+     */
+    function noteDuCours(da) {
+        try {
+            const retenue = window.NoteRetenue ? window.NoteRetenue.pour(da, null) : null;
+            if (retenue && retenue.retenue && typeof retenue.note === 'number') return retenue.note;
+            if (typeof window.calculerTousLesIndices !== 'function' || typeof window.noteDuCoursAffichee !== 'function') return null;
+            return window.noteDuCoursAffichee(da, window.calculerTousLesIndices(da));
+        } catch (e) { console.warn('[Aujourd’hui] note du cours illisible', e); return null; }
+    }
+
+    /** Le seuil minimal de réussite que l'enseignant·e a posé (`ligneDeReussite`) ; null s'il ne se lit pas. */
+    function seuilDeReussite() {
+        try { return typeof window.ligneDeReussite === 'function' ? window.ligneDeReussite() : null; }
+        catch (e) { return null; }
+    }
+
+    /** La note de passage du cours, sur 100 (`reperesPerformance().passage`) ; null si elle ne se lit pas. */
+    function noteDePassage() {
+        try { return typeof window.reperesPerformance === 'function' ? window.reperesPerformance().passage : null; }
+        catch (e) { return null; }
+    }
+
+    /** Tout ce que les cartes du moment demandent, LU ici (lecture seule) ; voir accueil-cartes-enseignement.js. */
+    function lireLeMoment(gc, seancesParDate, donnees, aujourdhui, moment) {
+        const isoAuj = iso(aujourdhui);
+        const etudiants = donnees.etudiants || [];
+        return {
+            moment, isoAuj, lundi: moment.lundi, gcId: gc.id, groupe: etiquetteGroupe(gc),
+            seances: listeSeances(seancesParDate), lecon: (seance) => leconDeLaSeance(gc, seance),
+            productions: donnees.productions, lignes: donnees.lignes, etudiants,
+            attente: travauxEnAttente(donnees, gc),
+            presences: presencesDuGroupe(gc, new Map(etudiants.map((e) => [e.da, e])), isoAuj),
+            evaluations: lire('evaluationsSauvegardees', []),
+            seuil: seuilDeReussite(), notePassage: noteDePassage(), noteDuCours
+        };
+    }
+
+    /**
+     * Les trois cartes selon le moment du trimestre : [aujourd'hui, deuxième, troisième], ou null pour garder les cartes
+     * d'avant (aucun groupe actif, horaire pas encore calculé, données illisibles ; `entre` : lot D ; `inconnu` : S8).
+     */
+    function cartesDuMoment(gc, seancesParDate, donnees, aujourdhui) {
+        const C = window.AccueilCartesEnseignement;
+        if (!C || !gc || !donnees || !Object.keys(seancesParDate).length) return null;
+        const moment = momentDuTrimestre(aujourdhui);
+        if (!moment || !C.couvre(moment.moment)) return null;
+        const cartes = C.construire(lireLeMoment(gc, seancesParDate, donnees, aujourdhui, moment));
+        const tete = `<p class="auj-salutation">${esc(salutation(new Date()))}</p><h3 class="auj-bloc-titre" id="auj-b1">Aujourd’hui</h3><div class="auj-date">${esc(dateLongue(aujourdhui))}</div>`;
+        return [tete + cartes[0], cartes[1], cartes[2]];
+    }
+
     function genererAujourdhui() {
         const aujourdhui = new Date();
         const gc = groupeActif();
         const seancesParDate = seancesDuGroupe(gc);
         const donnees = lignesEvaluations();
+        const cartes = cartesDuMoment(gc, seancesParDate, donnees, aujourdhui)
+            || [genererBlocAujourdhui(gc, seancesParDate, aujourdhui), genererEnAttente(donnees, gc), genererCeQuiRessort(gc, donnees, aujourdhui)];
         return `<div id="auj-racine" class="auj">
             ${genererAgenda(gc, seancesParDate, aujourdhui)}
             <section class="auj-blocs" aria-label="Où tu en es">
-                <section class="auj-bloc" aria-labelledby="auj-b1">${genererBlocAujourdhui(gc, seancesParDate, aujourdhui)}</section>
-                <section class="auj-bloc" aria-labelledby="auj-b2">${genererEnAttente(donnees, gc)}</section>
-                <section class="auj-bloc" aria-labelledby="auj-b3">${genererCeQuiRessort(gc, donnees, aujourdhui)}</section>
+                <section class="auj-bloc" aria-labelledby="auj-b1">${cartes[0]}</section>
+                <section class="auj-bloc" aria-labelledby="auj-b2">${cartes[1]}</section>
+                <section class="auj-bloc" aria-labelledby="auj-b3">${cartes[2]}</section>
             </section>
             ${genererOutils()}
         </div>`;
@@ -390,5 +548,7 @@
         racine.outerHTML = genererAgenda(gc, seancesDuGroupe(gc), new Date());
     }
 
-    window.AccueilAujourdhui = { generer: genererAujourdhui, semaine: semaine, _leconDeLaSeance: leconDeLaSeance, _formuleSelonHeure: formuleSelonHeure, _salutation: salutation, _genererEnAttente: genererEnAttente };
+    window.AccueilAujourdhui = { generer: genererAujourdhui, semaine: semaine, _leconDeLaSeance: leconDeLaSeance, _formuleSelonHeure: formuleSelonHeure, _salutation: salutation, _genererEnAttente: genererEnAttente,
+        _genererAgenda: genererAgenda, _genererCeQuiRessort: genererCeQuiRessort, _momentDuTrimestre: momentDuTrimestre, _cartesDuMoment: cartesDuMoment, _carteDuCours: carteDuCours,
+        contexteCalendrier: contexteCalendrier };   // lu aussi par la vue des services, pour son propre accueil
 })();

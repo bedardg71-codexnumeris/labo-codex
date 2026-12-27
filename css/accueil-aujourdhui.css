@@ -30,6 +30,11 @@
 .auj-pill--prochaine { border-color: var(--accent-primaire); font-weight: 600; }
 .auj-pill--passee { opacity: 0.55; }
 .auj-pill--vide { border: none; color: var(--texte-secondaire); padding-left: 0; }
+/* Le moment du trimestre (25 déc. 2026, lot A des cartes de l'accueil) : un congé ou une journée particulière se
+   dit en mots, sans cadre ; une échéance porte un cadre en tirets. Les deux peuvent tenir sur deux lignes. */
+.auj-pill--note { border-color: transparent; color: var(--texte-secondaire); padding-left: 0; white-space: normal; }
+.auj-pill--echeance { border-style: dashed; white-space: normal; }
+.auj-agenda-invite { text-align: center; margin-top: 8px; }
 
 /* Le mois des séances (1.290, lot D, 23 déc. 2026) : le choix « Semaine » / « Mois », puis sept colonnes de dimanche à samedi.
    Même sobriété que la semaine : des filets, aucun fond ; aujourd'hui porte le même trait de luciole. */
@@ -90,6 +95,10 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .auj-ligne-texte { min-width: 0; }
 .auj-ligne-titre { color: var(--texte-principal); font-size: var(--taille-controle); font-weight: 600; }
 .auj-ligne-bouton { flex: 0 0 auto; min-height: 44px; }
+/* Les cartes selon le moment (25 déc. 2026, lot B) : un second titre dans la première carte (« Au programme »),
+   et le mot au-dessus d'une ligne (« S'en vient », « À évaluer »). Rien d'autre de neuf : les classes d'avant. */
+.auj-bloc-titre--suite { margin-top: 14px; }
+.auj-ligne-sur { margin: 0; font-size: 0.78rem; }
 .auj-total { margin-top: 6px; }   /* le temps estimé de tout ce qui attend (14 déc. 2026) */
 .auj-voir { margin: 6px 0 0; }
 .auj-lien { background: none; border: none; padding: 0; color: var(--accent-primaire); cursor: pointer; font: inherit; font-size: var(--taille-controle); min-height: 44px; }
