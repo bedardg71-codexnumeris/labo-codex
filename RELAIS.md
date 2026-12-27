@@ -7,6 +7,23 @@
 
 ---
 
+## 27 DÉC. 2026, 5 H 55 (Claude Code, nuage) : **1.303.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `95c55b36b`
+
+Mandat : `plans de travail/MANDAT-2026-12-26-assemblage-1.303.0.md` (Grégoire, 26 déc., 20 h 14 : « Oui, si Safari est vert », pour cette version seulement ; Nouvelles validées à 18 h 30). **`assemblage/1.303.0-2026-12-26` est sur `main`** (`4b10ce6bc`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.303.0.md`. ⚠ La 1.304 doit reprendre ce `main`.
+
+- **Contenu** : demandes 262 (« Clore définitivement »), 265, 269, 274 et 296 (portrait de fin de trimestre), 297 (Aide sur les noms et la clôture), 303, 304 et 309 (suivi longitudinal : borné, fermé avec un fichier anonymisé, rappels et fusion), 310 (« Clore définitivement » nomme les élèves suivis) ; droit n° 4 d'`INFO-ELEVES.md`.
+- **Verdict** : 2 618 essais, 2 566 verts, 33 au second essai, 19 rouges connus, 0 neuf, 80 sautés. Vitest 16 529.
+- **Joué en deux temps** : arrêté à 19 demi-morceaux sur 40 sur la mémoire du Mac (45 % libre), repris après son redémarrage ; aucun demi-morceau reçu n'a été rejoué. Après le redémarrage : 81 à 88 % libre jusqu'au bout.
+- **Un banc accordé avant le verdict, aucun fichier servi changé** : `appreciation-enseignement-2026-12-24` juge le focus au clavier.
+- **#1344** : neuf instables en série en 14a, verts à la reprise ; `js/trimestre-v2-cours.js` n'a pas changé dans la version. Comparaison dans le nuage tentée, sans résultat (trop lente). Fiches #1344, #1345 et #1349 ouvertes.
+- **Pour le prochain verdict** : redémarrer le Mac avant, si un verdict s'est déjà joué depuis le dernier démarrage ; la commande directe pour tous les demi-morceaux (à 582 bancs, les longs ont changé de place).
+- **Vu, non corrigé, déjà en ligne avant** : « 1 différence gardée telles qu'ici » au bilan de la fusion (`js/codex.js`).
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b30eea73339c40b64b7da81`, production, `commit_ref` `4b10ce6bc`, version 1.303.0 (build 1227-0050). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad.
+
+---
+
 ## 27 DÉC. 2026, 0 H 39 (Claude Code, nuage) : **1.301.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `6cf714c50`
 
 Mandat : `plans de travail/MANDAT-2026-12-26-assemblage-1.301.0.md` (Grégoire, 26 déc., 17 h 08 : « Oui, si Safari est vert », pour cette version seulement ; Nouvelles validées à 16 h 41). **`assemblage/1.301.0-2026-12-26` est sur `main`** (`d625b95d2`). Rapport : `plans de travail/RAPPORT-2026-12-26-assemblage-1.301.0.md`. ⚠ La 1.303 doit reprendre ce `main`.
