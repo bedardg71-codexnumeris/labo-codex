@@ -3013,7 +3013,10 @@ var REGLAGES_DE_L_APPAREIL = [
     'fsapi_persistance_handles',
     // Vue simple (10 nov. 2026) : la vue d'où le fichier a été enregistré. Elle sert au démarrage d'un appareil sans choix ;
     // une fusion ne l'importe pas et ne la met pas en conflit (relecture neuve).
-    'vueDuFichier'
+    'vueDuFichier',
+    // « Tes outils » (27 déc. 2026) : les cartes de l'accueil. À la fusion de deux codex, celles de l'appareil restent, sans
+    // question ; à l'OUVERTURE d'un codex, elles arrivent avec lui (du Mac à l'iPad).
+    'outilsAccueil'
 ];
 
 /*

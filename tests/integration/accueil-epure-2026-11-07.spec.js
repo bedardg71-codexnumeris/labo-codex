@@ -157,73 +157,11 @@ test('« Explorer » entre dans la démo ; « Quitter la démo », dans le bande
     await expect(page.locator('#parcours-bulle')).toHaveCount(0);
 });
 
-// ↻ 8 déc. 2026 : les neuf tâches deviennent huit outils, en deux rangées de quatre dans l'ordre du trimestre ; chaque
-// outil a un titre (un nom), une phrase et un bouton (un verbe) qui mène où il le dit.
-const OUTILS_ATTENDUS = [
-    ['Préparation', 'Préparer mon cours'],
-    ['Listes', 'Voir mes listes'],
-    ['Pratique de notation', 'Régler ma pratique'],
-    ['Travaux', 'Importer des travaux'],
-    ['Évaluations', 'Annoter et évaluer'],
-    ['Suivi du groupe', 'Observer mon groupe'],
-    ['Suivi individuel', 'Consulter un profil'],
-    ['Résultats', 'Voir mes résultats']
-];
-
-test('huit outils : deux rangées de quatre à 1180, deux colonnes à 390 ; icônes d’une seule couleur', async ({ page }) => {
-    await ouvrirAccueilVide(page, 1180);
-    const lire = () => page.evaluate(() => {
-        const cartes = [...document.querySelectorAll('.auj-outil')];
-        return {
-            cartes: cartes.map((c) => [c.querySelector('.auj-outil-titre').textContent.trim(), c.querySelector('button').textContent.trim()]),
-            colonnes: new Set(cartes.map((c) => Math.round(c.getBoundingClientRect().left))).size,
-            icones: [...new Set(cartes.map((c) => getComputedStyle(c.querySelector('.accueil-icone-mask')).backgroundColor))]
-        };
-    });
-    const l1180 = await lire();
-    expect(l1180.cartes).toEqual(OUTILS_ATTENDUS);
-    expect(l1180.colonnes).toBe(4);
-    expect(l1180.icones, 'une seule couleur d\'icône').toHaveLength(1);
-    await page.setViewportSize({ width: 390, height: 844 });
-    expect((await lire()).colonnes).toBe(2);
-});
-
-const DESTINATIONS = [
-    ['Préparer mon cours', 'conception-carte'],
-    ['Voir mes listes', 'calendrier-trimestre'],
-    ['Importer des travaux', 'evaluations-importer'],
-    ['Annoter et évaluer', 'evaluations-annoter'],
-    ['Observer mon groupe', 'suivi-groupe'],
-    ['Consulter un profil', 'suivi-profil'],
-    ['Voir mes résultats', 'evaluations-tableau']
-];
-
-test('chaque outil mène où il le dit', async ({ page }) => {
-    test.setTimeout(90000);
-    await ouvrirAccueilVide(page, 1180);
-    await page.evaluate(() => window.activerModeDemo());
-    await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
-    for (const [bouton, sousSection] of DESTINATIONS) {
-        await page.evaluate(() => { window.afficherSection('accueil'); window.afficherAccueil(); });
-        await page.locator('.auj-outil button', { hasText: bouton }).click();
-        await page.waitForFunction((id) => {
-            const el = document.getElementById(id);
-            return el && el.classList.contains('active');
-        }, sousSection, { timeout: 5000 });
-    }
-});
-
-test('« Régler ma pratique » mène à Conception › Pratiques et y ouvre l\'assistant ; le fermer laisse sur cette page', async ({ page }) => {
-    await ouvrirAccueilVide(page, 1180);
-    await page.locator('.auj-outil button', { hasText: 'Régler ma pratique' }).click();
-    await page.waitForFunction(() => document.getElementById('conception-pratiques-notation').classList.contains('active'), null, { timeout: 5000 });
-    const fenetre = page.locator('.modal-overlay.actif').first();
-    await expect(fenetre).toBeVisible();
-    await page.evaluate(() => window.fermerWizardV2());   // le geste de son bouton de fermeture
-    await expect(fenetre).toBeHidden();
-    expect(await page.evaluate(() => document.getElementById('conception-pratiques-notation').classList.contains('active'))).toBe(true);
-    expect(await page.evaluate(() => document.getElementById('section-accueil').classList.contains('active'))).toBe(false);
-});
+// ↻ 8 déc. 2026 : les neuf tâches deviennent huit outils, en deux rangées de quatre dans l'ordre du trimestre.
+// ↻ 27 déc. 2026 (« Tes outils », à composer soi-même, visé pour la 1.307) : les huit outils deviennent des cartes-raccourcis
+// qu'on choisit ; toute la carte est le bouton, sous le nom de son onglet, et « Pratiques » n'ouvre plus l'assistant
+// (décision 4 de la consigne). Les trois essais d'ici (les huit outils, leurs destinations, « Régler ma pratique ») ont
+// leur suite dans accueil-tes-outils-2026-12-27.spec.js, qui garde la vérification de CHAQUE destination.
 
 test('pied de page : deux moitiés symétriques autour d\'un filet, logos à la même hauteur ; « Nouveautés » ouvre les nouveautés', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);

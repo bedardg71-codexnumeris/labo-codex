@@ -3,8 +3,9 @@
 
    La maquette « Aujourd'hui, l'agenda de la semaine » (page de design), dans l'application.
 
-   Ce module LIT seulement : aucune écriture, aucune génération de cache. Le groupe-cours
-   actif seul (essai en un groupe, décision de Grégoire du 8 déc., 6 h 10).
+   Ce module LIT seulement : aucune écriture, aucune génération de cache. L'accueil écrit une seule chose, le choix
+   des cartes de « Tes outils », et c'est `AccueilOutils` (accueil-outils.js) qui l'écrit ; aucune note n'est
+   calculée ici. Le groupe-cours actif seul (essai en un groupe, décision de Grégoire du 8 déc., 6 h 10).
 
      - l'agenda de la semaine (lundi-vendredi), en lecture : obtenirSeancesCompletesDuGroupe
        (lecture stricte, jamais de génération) ; « Semaine N sur M » : numeroSemaine des
@@ -27,7 +28,7 @@
        module lit ce qui prouve qu'un geste est fait (auto-réflexion du bilan, appréciation rangée) dans le trimestre
        terminé, actif ou non ;
      - la leçon d'une séance vient de la carte d'alignement OUVERTE de ce cours, sinon de la plus récente (#1393) ;
-     - « Tes outils » : huit outils, dans l'ordre du trimestre.
+     - « Tes outils » : des raccourcis à composer soi-même (27 déc. 2026), dessinés par `AccueilOutils`.
    =================================== */
 
 (function () {
@@ -443,30 +444,11 @@
     }
 
     /* ---------------------------- Tes outils ---------------------------- */
-    const OUTILS = [
-        { param: 'conception|conception-carte', icone: 'ico-acc-planifier', titre: 'Préparation', desc: 'Alignement constructif des objectifs, leçons et évaluations.', bouton: 'Préparer mon cours' },
-        { param: 'calendrier|calendrier-trimestre', icone: 'ico-acc-groupe', titre: 'Listes', desc: 'Inscrire tes groupes et tenir les listes à jour en cours de session.', bouton: 'Voir mes listes' },
-        { action: 'ouvrirWizardPratique', icone: 'ico-acc-pratique', titre: 'Pratique de notation', desc: 'Construction de la note du cours, cumulative ou alternative.', bouton: 'Régler ma pratique' },
-        { param: 'evaluations|evaluations-importer', icone: 'ico-acc-importer', titre: 'Travaux', desc: 'Fichiers PDF ou images des travaux d’étudiant·es.', bouton: 'Importer des travaux' },
-        { param: 'evaluations|evaluations-annoter', icone: 'ico-acc-annoter', titre: 'Évaluations', desc: 'Annotation, niveaux ou note par critère, rétroaction automatisée.', bouton: 'Annoter et évaluer' },
-        { param: 'suivi|suivi-groupe', icone: 'ico-acc-observer', titre: 'Suivi du groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés.', bouton: 'Observer mon groupe' },
-        { param: 'suivi|suivi-profil', icone: 'ico-acc-profil', titre: 'Suivi individuel', desc: 'Engagement, travaux, progression et accompagnement.', bouton: 'Consulter un profil' },
-        { param: 'evaluations|evaluations-tableau', icone: 'ico-acc-resultats', titre: 'Résultats', desc: 'Le tableau des résultats et la note finale, prête pour ton relevé.', bouton: 'Voir mes résultats' }
-    ];
-
+    /* Les cartes de « Tes outils » (27 déc. 2026) : `AccueilOutils` (accueil-outils.js) les dessine, les range et porte
+       leurs gestes. Ce module ne fait que leur donner leur place. */
     function genererOutils() {
-        const outil = (t) => {
-            const action = t.action ? `data-action="${t.action}"` : `data-action="naviguerAccueilCarte" data-param="${t.param}"`;
-            return `<li class="auj-outil">
-                <div class="accueil-action-icone"><span class="accueil-icone-mask ${t.icone}"></span></div>
-                <div class="auj-outil-titre">${t.titre}</div>
-                <div class="auj-outil-desc">${t.desc}</div>
-                <button type="button" class="btn btn-neutre auj-outil-bouton" ${action}>${t.bouton}</button>
-            </li>`;
-        };
-        return `<h2 class="auj-section-titre">Tes outils</h2>
-            <ol class="auj-outils">${OUTILS.slice(0, 4).map(outil).join('')}</ol>
-            <ol class="auj-outils auj-outils--suite">${OUTILS.slice(4).map(outil).join('')}</ol>`;
+        try { return window.AccueilOutils ? window.AccueilOutils.generer() : ''; }
+        catch (e) { console.warn('[Aujourd’hui] « Tes outils » indisponible', e); return ''; }
     }
 
     /* ---------------------------- Assemblage ---------------------------- */
