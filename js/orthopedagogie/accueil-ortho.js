@@ -23,6 +23,19 @@
  *                    trimestre actif, lus par la vue : { type: 'service', cadre, jours, trimestres }. La semaine nomme
  *                    alors les congés et les journées particulières, dit « Semaine sans cours », et, samedi et
  *                    dimanche, montre la semaine qui vient (`AccueilMoment`, accueil-moment.js). Sans lui : comme avant.
+ *   salutation     → (25 déc. 2026, lot C) la salutation de l'enseignement (« Bon matin Grégoire ! »), calculée par la vue
+ *                    avec la même fonction ; absente : aucune.
+ *
+ * LES CARTES SUIVENT LE MOMENT DU TRIMESTRE (25 déc. 2026, lot C des cartes de l'accueil, visé pour la 1.304 ; consigne :
+ * plans de travail/CONSIGNE-2026-12-25-cartes-de-l-accueil.md). Avec `calendrier`, les trois cartes changent selon le
+ * moment (`AccueilMoment.calculer`) et le type de service ; les faits viennent d'`AccueilOrthoFaits`
+ * (accueil-ortho-faits.js), qui lit sans rien écrire :
+ *   cours       les séances du jour et la séance d'avant (sinon la dernière séance), « Interventions en cours », « À relancer » ;
+ *   sans-cours  le congé et le retour, « Dossiers à compléter », « Pour le retour » ;
+ *   fin         les jours restants ; centre d'aide : « Avant de faire ton bilan », « Ton trimestre en chiffres » ;
+ *               services adaptés : « Épisodes à fermer ou à poursuivre », « Le chemin parcouru ».
+ * Entre deux trimestres (lot D, à venir), sans dates ou sans `calendrier` : les trois cartes d'avant, inchangées.
+ * Aucun bouton n'écrit : chacun ouvre un dossier ou un écran. Mots PROPOSÉS (C1 à C5, A1 à A4 de la consigne).
  */
 (function () {
     'use strict';
@@ -58,6 +71,61 @@
     const jourDuMois = (d) => (window.dateEnLettres ? window.dateEnLettres.jourEnLettres(d.getDate()) : String(d.getDate()));
     const dateLongue = (d) => `${majuscule(JOURS[d.getDay()])} ${jourDuMois(d)} ${MOIS[d.getMonth()]}`;
     const dateCourte = (d) => `${jourDuMois(d)} ${MOIS[d.getMonth()]}`;
+    /** « lundi 19 octobre » et « 5 octobre », depuis 'AAAA-MM-JJ' ; la chaîne telle quelle si elle n'est pas une date. */
+    const jourDit = (s) => { const d = dateDe(s); return d ? dateLongue(d).toLowerCase() : String(s || ''); };
+    const dateDite = (s) => { const d = dateDe(s); return d ? dateCourte(d) : String(s || ''); };
+    const compte = (n, un, plusieurs) => `${n} ${n === 1 ? un : plusieurs}`;
+    const LONGUEUR_RAPPEL = 140;
+    const court = (t) => (t.length > LONGUEUR_RAPPEL ? t.slice(0, LONGUEUR_RAPPEL - 1).trimEnd() + '…' : t);
+    const F = () => window.AccueilOrthoFaits;
+
+    // Les mots des cartes selon le moment (lot C, 25 déc. 2026). PROPOSÉS, à relire par Grégoire.
+    const C = Object.freeze({
+        inscrire: 'Inscrire une séance',
+        voirDossier: 'Voir le dossier', voir: 'Voir', ouvrir: 'Ouvrir', decider: 'Décider',
+        rang: (n, centre) => `${n === 1 ? 'Première' : n + 'e'} séance ${centre ? 'du trimestre' : 'de l’épisode'}`,
+        besoin: (nom) => `Besoin : ${nom}`,
+        aLaDerniere: (date, texte) => `À la dernière séance, le ${date}${texte ? ' : ' + texte : ''}`,
+        conge: (motif) => (motif ? `Congé : ${motif}.` : 'Congé.'),
+        retour: 'Les cours reprennent ',
+        prochaine: 'Prochaine séance inscrite : ',
+        termines: 'Les cours sont terminés.',
+        reste: (n) => `Il reste ${compte(n, 'jour', 'jours')}`,
+        avantLaFin: (date) => ` avant la fin du trimestre, le ${date}.`,
+        finAujourdhui: 'Le trimestre finit aujourd’hui.',
+        enCours: 'Interventions en cours', aucuneEnCours: 'Aucune intervention en cours.',
+        seancesDepuis: (n, date) => (n ? compte(n, 'séance', 'séances') : 'en cours') + (date ? ` depuis le ${date}` : ''),
+        aRelancer: 'À relancer cette semaine', rien: 'Rien de particulier pour l’instant.',
+        sansSeanceDepuis: (date) => (date ? `Aucune séance depuis le ${date}` : 'Aucune séance depuis l’ouverture du dossier'),
+        memeNiveau: 'Même niveau aux trois dernières observations',
+        baisse: (nom) => `Processus « ${nom} » : niveau en baisse`,
+        aCompleter: 'Dossiers à compléter', rienACompleter: 'Aucun dossier à compléter.',
+        sansCours: (n) => compte(n, 'dossier sans cours', 'dossiers sans cours'),
+        sansBesoin: (n) => compte(n, 'intervention sans besoin', 'interventions sans besoin'),
+        sansIntervention: (n) => compte(n, 'dossier sans intervention', 'dossiers sans intervention'),
+        sansSeance: (n) => compte(n, 'intervention sans séance', 'interventions sans séance'),
+        pourLeRetour: 'Pour le retour',
+        seanceInscrite: (date) => `Séance inscrite ${date}`,
+        avantLeBilan: 'Avant de faire ton bilan', rienNeManque: 'Rien ne manque à ton bilan.',
+        etudiantsSansCours: (n) => compte(n, 'étudiant·e sans cours', 'étudiant·es sans cours'),
+        pourLaRepartition: 'À préciser pour la répartition par cours',
+        pourLesBesoins: 'À rattacher pour le tableau des besoins',
+        sansFin: (n) => compte(n, 'intervention sans fin', 'interventions sans fin'),
+        termineesOuNon: 'Terminées, ou à reprendre ?',
+        enChiffres: 'Ton trimestre en chiffres', aucunChiffre: 'Aucune séance inscrite ce trimestre.',
+        differents: (n) => compte(n, 'étudiant·e différent·e', 'étudiant·es différent·es'),
+        seancesDont: (n, sansNom) => compte(n, 'séance', 'séances') + (sansNom ? `, dont ${compte(sansNom, 'rencontre sans nom', 'rencontres sans nom')}` : ''),
+        besoinFrequent: 'Besoin le plus fréquent',
+        besoinCompte: (nom, n) => `${nom}, ${compte(n, 'étudiant·e', 'étudiant·es')}`,
+        voirLeBilan: 'Voir le bilan collectif',
+        episodes: 'Épisodes à fermer ou à poursuivre', aucunEpisode: 'Aucun épisode ouvert.',
+        ouvertLe: (date, n) => `Ouvert le ${date} · ${compte(n, 'séance', 'séances')}`,
+        chemin: 'Le chemin parcouru', aucunChemin: 'Pas encore deux observations d’un même processus.',
+        deA: (nom, de, a) => `« ${nom} » : de ${de} à ${a}`,
+        sansChangement: (nom) => `« ${nom} » : sans changement`,
+        etAutresProcessus: (n) => `et ${compte(n, 'autre processus', 'autres processus')}`,
+        etAutres: (n) => `et ${compte(n, 'autre', 'autres')}`
+    });
 
     /** Toutes les séances du service QUI COMPTENT (sans les retirées, 1.290, lot A), chacune avec son dossier : [{ seance, dossier }], par date. */
     function seancesDuService(range) {
@@ -151,9 +219,15 @@
         </section>`;
     }
 
+    /** La tête de la première carte : la salutation (celle de l'enseignement, calculée par la vue), « Aujourd'hui », la date. */
+    function teteAujourdhui(o, aujourdhui) {
+        return (o.salutation ? `<p class="auj-salutation">${o.esc(o.salutation)}</p>` : '')
+            + `<h3 class="auj-bloc-titre" id="ortho-auj-b1">Aujourd’hui</h3><div class="auj-date">${o.esc(dateLongue(aujourdhui))}</div>`;
+    }
+
     function blocAujourdhui(o, seances, aujourdhui) {
         const isoAuj = iso(aujourdhui);
-        const tete = `<h3 class="auj-bloc-titre" id="ortho-auj-b1">Aujourd’hui</h3><div class="auj-date">${o.esc(dateLongue(aujourdhui))}</div>`;
+        const tete = teteAujourdhui(o, aujourdhui);
         const duJour = seances.filter((x) => x.seance.date === isoAuj);
         if (duJour.length) {
             return tete + `<ul class="auj-liste">${duJour.map((x) => ligne(o, o.nom(x.dossier), o.texte(x.seance.description) || 'Séance inscrite', 'Voir le dossier', x.dossier.id)).join('')}</ul>`;
@@ -201,6 +275,179 @@
             + (items.length > MAX_LIGNES ? `<p class="auj-attenue">Et ${o.esc(items.length - MAX_LIGNES)} autre${items.length - MAX_LIGNES > 1 ? 's' : ''}.</p>` : '');
     }
 
+    /* ------------------------------------------------------------------ Les cartes selon le moment (lot C, 25 déc. 2026) */
+
+    /** Une ligne : un titre, une ou plusieurs lignes atténuées, et un bouton qui ouvre un dossier ou un écran (aucun n'écrit). */
+    function ligneVers(o, titre, sous, bouton, vers) {
+        const geste = !vers ? '' : vers.dossierId
+            ? `<button type="button" class="btn btn-neutre auj-ligne-bouton" data-action="VueOrthopedagogie.relire" data-param="${o.esc(vers.dossierId)}">${o.esc(bouton)}</button>`
+            : `<button type="button" class="btn btn-neutre auj-ligne-bouton" data-action="VueOrthopedagogie.aller" data-param="${o.esc(vers.ecran)}">${o.esc(bouton)}</button>`;
+        return `<li class="auj-ligne"><div class="auj-ligne-texte"><div class="auj-ligne-titre">${o.esc(titre)}</div>${[].concat(sous).filter(Boolean).map((t) => `<div class="auj-attenue">${o.esc(t)}</div>`).join('')}</div>
+            ${geste}</li>`;
+    }
+
+    /** Trois lignes au plus, puis « Et N autres. » */
+    function listeBornee(o, items, rendu) {
+        const reste = items.length - MAX_LIGNES;
+        return `<ul class="auj-liste">${items.slice(0, MAX_LIGNES).map(rendu).join('')}</ul>`
+            + (reste > 0 ? `<p class="auj-attenue">Et ${o.esc(reste)} autre${reste > 1 ? 's' : ''}.</p>` : '');
+    }
+
+    const titreDeCarte = (o, n, mot) => `<h3 class="auj-bloc-titre" id="ortho-auj-b${n}">${o.esc(mot)}</h3>`;
+    const phraseVide = (o, mot) => `<p class="auj-attenue">${o.esc(mot)}</p>`;
+
+    /** Les noms de quelques dossiers, à la suite : trois au plus, puis « et N autres ». Un dossier nommé deux fois ne l'est qu'une. */
+    function nomsDe(o, items) {
+        const noms = Array.from(new Set(items.map((x) => o.nom(x.dossier))));
+        return noms.slice(0, MAX_LIGNES).join(', ') + (noms.length > MAX_LIGNES ? ', ' + C.etAutres(noms.length - MAX_LIGNES) : '');
+    }
+
+    /** Où mène « Voir » pour un groupe de dossiers : le dossier s'il est seul, sinon la liste des dossiers. */
+    function versLesDossiers(items) {
+        const ids = Array.from(new Set(items.map((x) => x.dossier.id)));
+        return ids.length === 1 ? { dossierId: ids[0] } : { ecran: 'dossiers' };
+    }
+
+    /** Les séances du jour : l'élève, le rang de la séance (au centre d'aide, son cours et son besoin), et la séance d'avant. */
+    function seancesDuJourHTML(o, duJour) {
+        return `<ul class="auj-liste">${duJour.map((x) => {
+            const sous = [o.centreAide ? x.cours : '', C.rang(x.rang, o.centreAide), (o.centreAide && x.besoin) ? C.besoin(x.besoin) : ''].filter(Boolean).join(' · ');
+            const avant = x.precedente ? C.aLaDerniere(dateDite(x.precedente.date), court(o.texte(x.precedente.description))) : '';
+            // Le rappel de la séance d'avant prend toute la largeur de la carte, sous la ligne et son bouton.
+            return ligneVers(o, o.nom(x.dossier), sous, C.voirDossier, { dossierId: x.dossier.id })
+                + (avant ? `<li class="auj-ligne auj-ligne--suite"><div class="auj-attenue">${o.esc(avant)}</div></li>` : '');
+        }).join('')}</ul>`;
+    }
+
+    const boutonInscrire = (o) => `<button type="button" class="btn btn-principal" data-action="VueOrthopedagogie.aller" data-param="dossiers">${o.esc(C.inscrire)}</button>`;
+
+    /** Une semaine de cours : les séances du jour, chacune avec la séance d'avant ; sinon la dernière séance. Toujours « Inscrire une séance ». */
+    function aujourdhuiEnCours(o, range, aujourdhui) {
+        const jour = iso(aujourdhui);
+        const duJour = F().seancesDuJour(range, jour);
+        const tete = teteAujourdhui(o, aujourdhui);
+        if (duJour.length) return tete + seancesDuJourHTML(o, duJour) + `<div class="auj-boutons">${boutonInscrire(o)}</div>`;
+        const derniere = F().derniereSeance(range, jour);
+        if (!derniere) return tete + phraseVide(o, 'Aucune séance inscrite pour l’instant.') + `<div class="auj-boutons">${boutonInscrire(o)}</div>`;
+        return tete + phraseVide(o, 'Aucune séance inscrite aujourd’hui.')
+            + `<p class="auj-texte">Dernière séance : ${o.esc(o.nom(derniere.dossier))}, ${o.esc(jourDit(derniere.seance.date))}.</p>
+            <div class="auj-boutons">${boutonInscrire(o)}<button type="button" class="btn btn-neutre" data-action="VueOrthopedagogie.relire" data-param="${o.esc(derniere.dossier.id)}">${o.esc(C.voirDossier)}</button></div>`;
+    }
+
+    /** Un congé ou une semaine sans cours : le congé nommé, le retour des cours, les séances du jour s'il y en a, la prochaine séance inscrite. */
+    function aujourdhuiSansCours(o, range, aujourdhui, moment) {
+        const jour = iso(aujourdhui);
+        const duJour = F().seancesDuJour(range, jour);
+        const prochaine = F().seancesAVenir(range, jour)[0];
+        return teteAujourdhui(o, aujourdhui)
+            + (moment.conge ? `<p class="auj-texte">${o.esc(C.conge(moment.conge.motif))}</p>` : '')
+            + (moment.retour ? `<p class="auj-texte">${o.esc(C.retour)}<strong>${o.esc(jourDit(moment.retour))}</strong>.</p>` : '')
+            + (duJour.length ? seancesDuJourHTML(o, duJour) : '')
+            + (prochaine ? `<p class="auj-texte">${o.esc(C.prochaine)}<strong>${o.esc(o.nom(prochaine.dossier))}, ${o.esc(jourDit(prochaine.seance.date))}</strong>.</p>` : '');
+    }
+
+    /** La fin du trimestre : les cours sont terminés, les jours qui restent, les séances du jour s'il y en a. */
+    function aujourdhuiEnFin(o, range, aujourdhui, moment) {
+        const duJour = F().seancesDuJour(range, iso(aujourdhui));
+        const reste = moment.joursRestants > 0
+            ? `<p class="auj-texte"><strong>${o.esc(C.reste(moment.joursRestants))}</strong>${o.esc(C.avantLaFin(jourDit(moment.limite)))}</p>`
+            : `<p class="auj-texte">${o.esc(C.finAujourdhui)}</p>`;
+        return teteAujourdhui(o, aujourdhui) + `<p class="auj-texte">${o.esc(C.termines)}</p>` + reste + (duJour.length ? seancesDuJourHTML(o, duJour) : '');
+    }
+
+    function carteInterventionsEnCours(o, range) {
+        const items = F().interventionsEnCours(range, o);
+        if (!items.length) return titreDeCarte(o, 2, C.enCours) + phraseVide(o, C.aucuneEnCours);
+        return titreDeCarte(o, 2, C.enCours) + listeBornee(o, items, (x) => ligneVers(o, o.texte(x.intervention.nom) || 'Intervention',
+            `${o.nom(x.dossier)} · ${C.seancesDepuis(x.seances, dateDe(x.intervention.debut) ? dateDite(x.intervention.debut) : '')}`, C.voir, { dossierId: x.dossier.id }));
+    }
+
+    /** Un fait de « À relancer », dit tel quel. */
+    function faitDit(fait) {
+        if (fait.type === 'sans-seance') return C.sansSeanceDepuis(fait.depuis ? dateDite(fait.depuis) : '');
+        return fait.type === 'meme-niveau' ? C.memeNiveau : C.baisse(fait.processus);
+    }
+
+    const lignesARelancer = (o, items) => listeBornee(o, items, (x) => ligneVers(o, o.nom(x.dossier), x.faits.map(faitDit).join(' · '), C.ouvrir, { dossierId: x.dossier.id }));
+
+    function carteARelancer(o, range, jour) {
+        const items = F().aRelancer(range, { jour, trimestreId: o.trimestreId, centreAide: o.centreAide });
+        return titreDeCarte(o, 3, C.aRelancer) + (items.length ? lignesARelancer(o, items) : phraseVide(o, C.rien));
+    }
+
+    function carteACompleter(o, range) {
+        const f = F().aCompleter(range, o);
+        const lignes = [[f.sansCours, C.sansCours], [f.sansBesoin, C.sansBesoin], [f.sansIntervention, C.sansIntervention], [f.sansSeance, C.sansSeance]]
+            .filter(([items]) => items.length)
+            .map(([items, mot]) => ligneVers(o, mot(items.length), nomsDe(o, items), C.voir, versLesDossiers(items)));
+        return titreDeCarte(o, 2, C.aCompleter) + (lignes.length ? `<ul class="auj-liste">${lignes.join('')}</ul>` : phraseVide(o, C.rienACompleter));
+    }
+
+    /** « Pour le retour » : les séances inscrites d'avance ; s'il n'y en a aucune, les dossiers à relancer. */
+    function cartePourLeRetour(o, range, jour) {
+        const tete = titreDeCarte(o, 3, C.pourLeRetour);
+        const aVenir = F().seancesAVenir(range, jour);
+        if (aVenir.length) return tete + listeBornee(o, aVenir, (x) => ligneVers(o, o.nom(x.dossier), C.seanceInscrite(jourDit(x.seance.date)), C.voir, { dossierId: x.dossier.id }));
+        const items = F().aRelancer(range, { jour, trimestreId: o.trimestreId, centreAide: o.centreAide });
+        return tete + (items.length ? lignesARelancer(o, items) : phraseVide(o, C.rien));
+    }
+
+    /** Centre d'aide, fin du trimestre : ce qui manque au bilan collectif, lu dans le bilan lui-même, et les interventions sans fin. */
+    function carteAvantLeBilan(o, range, bilan) {
+        const sansCours = bilan ? ((bilan.parCours.find((c) => c.nom === '') || {}).eleves || 0) : 0;
+        const sansBesoin = bilan ? bilan.sansBesoin : 0;
+        const sansFin = F().interventionsEnCours(range, o);
+        const lignes = [
+            sansCours ? ligneVers(o, C.etudiantsSansCours(sansCours), C.pourLaRepartition, C.voir, { ecran: 'dossiers' }) : '',
+            sansBesoin ? ligneVers(o, C.sansBesoin(sansBesoin), C.pourLesBesoins, C.voir, { ecran: 'dossiers' }) : '',
+            sansFin.length ? ligneVers(o, C.sansFin(sansFin.length), C.termineesOuNon, C.voir, versLesDossiers(sansFin)) : ''
+        ].join('');
+        return titreDeCarte(o, 2, C.avantLeBilan) + (lignes ? `<ul class="auj-liste">${lignes}</ul>` : phraseVide(o, C.rienNeManque));
+    }
+
+    /** Centre d'aide, fin du trimestre : les chiffres du bilan collectif, tels qu'il les calcule. */
+    function carteEnChiffres(o, bilan) {
+        const tete = titreDeCarte(o, 3, C.enChiffres);
+        if (!bilan || !bilan.seances) return tete + phraseVide(o, C.aucunChiffre);
+        const premier = bilan.besoins[0];
+        return tete + `<ul class="auj-liste">${ligneVers(o, C.differents(bilan.eleves), C.seancesDont(bilan.seances, bilan.sansNom))}${
+            premier ? ligneVers(o, C.besoinFrequent, C.besoinCompte(premier.nom, premier.eleves)) : ''}</ul>
+            <div class="auj-boutons"><button type="button" class="btn btn-neutre" data-action="VueOrthopedagogie.aller" data-param="bilan">${o.esc(C.voirLeBilan)}</button></div>`;
+    }
+
+    function carteEpisodes(o, range) {
+        const items = F().episodesOuverts(range);
+        return titreDeCarte(o, 2, C.episodes) + (items.length
+            ? listeBornee(o, items, (x) => ligneVers(o, o.nom(x.dossier), C.ouvertLe(dateDite(x.episode.debut), x.seances), C.decider, { dossierId: x.dossier.id }))
+            : phraseVide(o, C.aucunEpisode));
+    }
+
+    function carteChemin(o, range) {
+        const items = F().cheminParcouru(range, o);
+        const dit = (x) => x.processus.slice(0, 2).map((p) => (p.change ? C.deA(p.nom, p.de, p.a) : C.sansChangement(p.nom)))
+            .concat(x.processus.length > 2 ? [C.etAutresProcessus(x.processus.length - 2)] : []).join(' ; ');
+        return titreDeCarte(o, 3, C.chemin) + (items.length
+            ? listeBornee(o, items, (x) => ligneVers(o, o.nom(x.dossier), dit(x), C.voir, { dossierId: x.dossier.id }))
+            : phraseVide(o, C.aucunChemin));
+    }
+
+    /**
+     * Les trois cartes du moment : [aujourd'hui, la deuxième, la troisième] ; null quand le moment n'a pas les siennes
+     * (entre deux trimestres, dates absentes, pas de calendrier) : les cartes d'avant restent.
+     */
+    function cartesDuMoment(o, range, aujourdhui) {
+        const AM = window.AccueilMoment;
+        if (!AM || !o.calendrier || !F()) return null;
+        const moment = AM.calculer(Object.assign({ aujourdhui }, o.calendrier));
+        const jour = iso(aujourdhui);
+        if (moment.moment === 'cours') return [aujourdhuiEnCours(o, range, aujourdhui), carteInterventionsEnCours(o, range), carteARelancer(o, range, jour)];
+        if (moment.moment === 'sans-cours') return [aujourdhuiSansCours(o, range, aujourdhui, moment), carteACompleter(o, range), cartePourLeRetour(o, range, jour)];
+        if (moment.moment !== 'fin') return null;
+        if (!o.centreAide) return [aujourdhuiEnFin(o, range, aujourdhui, moment), carteEpisodes(o, range), carteChemin(o, range)];
+        const bilan = F().bilanCollectif(range, o.trimestreId);
+        return [aujourdhuiEnFin(o, range, aujourdhui, moment), carteAvantLeBilan(o, range, bilan), carteEnChiffres(o, bilan)];
+    }
+
     function outils(o) {
         const carte = (t) => `<li class="auj-outil">
                 <div class="accueil-action-icone"><span class="accueil-icone-mask ${t.icone}"></span></div>
@@ -215,12 +462,13 @@
         const o = Object.assign({ esc: (t) => String(t), nom: () => '', texte: (t) => String(t == null ? '' : t), decalage: 0 }, options || {});
         const aujourdhui = o.aujourdhui || new Date();
         const seances = seancesDuService(range);
+        const cartes = cartesDuMoment(o, range, aujourdhui) || [blocAujourdhui(o, seances, aujourdhui), blocEnAttente(o, range), blocCeQuiRessort(o, range, aujourdhui)];
         return `<div class="auj ortho-accueil">
             <div class="auj-agenda-bloc">${window.MoisSeances ? window.MoisSeances.choixHTML(o, o.agenda === 'mois' ? 'mois' : 'semaine') : ''}${agenda(o, range, seances, aujourdhui)}</div>
             <section class="auj-blocs" aria-label="Où tu en es">
-                <section class="auj-bloc" aria-labelledby="ortho-auj-b1">${blocAujourdhui(o, seances, aujourdhui)}</section>
-                <section class="auj-bloc" aria-labelledby="ortho-auj-b2">${blocEnAttente(o, range)}</section>
-                <section class="auj-bloc" aria-labelledby="ortho-auj-b3">${blocCeQuiRessort(o, range, aujourdhui)}</section>
+                <section class="auj-bloc" aria-labelledby="ortho-auj-b1">${cartes[0]}</section>
+                <section class="auj-bloc" aria-labelledby="ortho-auj-b2">${cartes[1]}</section>
+                <section class="auj-bloc" aria-labelledby="ortho-auj-b3">${cartes[2]}</section>
             </section>
             ${outils(o)}
             ${typeof window.genererBanniereBienvenue === 'function' ? window.genererBanniereBienvenue({ quatreColonnes: true, portes: false, id: 'ortho-apropos', classe: 'ortho-apropos' }) : ''}
