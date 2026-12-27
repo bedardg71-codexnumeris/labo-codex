@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 // l'orthopédagogie, décision 3.1). Trois gardes :
 // 16 déc. 2026 : cinq dessins s'ajoutent pour remplacer des emoji (document, image, cible,
 // lecture, pause), validés par Grégoire le 16 déc. à 9 h 57.
-//   1. les 68 fichiers de icons/luciole/ suivent les normes arrêtées : grille 24 × 24,
+// 27 déc. 2026 : la gomme d'Annoter (`gomme.svg`), dessin soumis à Grégoire avec le lot.
+//   1. les 69 fichiers de icons/luciole/ suivent les normes arrêtées : grille 24 × 24,
 //      trait de 2, bouts et angles arrondis, aucune couleur dans le fichier (currentColor) ;
 //   2. chaque copie base64 d'un masque (accueil, en-tête, aide) est le fichier source à
 //      l'octet près : une copie retouchée à la main dériverait sans que rien ne le dise ;
@@ -66,8 +67,8 @@ const COPIES = {
 describe('icônes de Luciole — normes, copies base64, chemins', () => {
     const fichiers = readdirSync(dossierLuciole).filter((n) => n.endsWith('.svg')).sort();
 
-    it('les 68 dessins sont rangés dans icons/luciole/', () => {
-        expect(fichiers.length).toBe(68);
+    it('les 69 dessins sont rangés dans icons/luciole/', () => {
+        expect(fichiers.length).toBe(69);
     });
 
     it('chaque dessin suit les normes : 24 × 24, trait de 2, arrondi, currentColor seulement, un titre', () => {

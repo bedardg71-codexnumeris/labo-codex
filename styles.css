@@ -29866,6 +29866,10 @@ body.mode-clair {
 .annot-bloc {
     display: flex;
 }
+/* La bande du haut de la palette détachée, depuis la Gomme (27 déc. 2026) : quatre boutons. */
+.annot-bande-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .annot-rangee {
     display: flex;
     gap: 6px;
@@ -30199,14 +30203,14 @@ body.mode-clair {
     color: var(--texte-principal);
     white-space: nowrap;
 }
-.annot-barre2 .barre2-effacer {
-    align-self: center;
-    height: calc(var(--barre2-cible) - 4px);
-    padding: 0 10px;
+/* « Effacer la page », dans le menu de la Gomme (27 déc. 2026) : une cible entière, sur une ligne. */
+.barre2-pop .annot-effacer {
+    align-self: stretch;
+    min-height: var(--barre2-cible);
+    padding: 0 12px;
     border-radius: 8px;
     font-size: var(--taille-petit);
     white-space: nowrap;
-    flex-shrink: 0;
 }
 /* « Rattacher à la barre », en haut de la palette détachée : un mot, pas une icône (aucune convention hors de l'app). */
 .annot-rattacher {

@@ -125,7 +125,8 @@ describe('#1152 lot 2c · ce que les entrées affirment, lu dans le code', () =>
         const t = texteDe('annoter-evaluer');
         expect(t).toContain('La complétion (C) et la performance (P) viennent de tes évaluations : la pratique de notation active les calcule.');
         expect(t).not.toMatch(/% d'artefacts remis|Qualité moyenne|Comptage erreurs|Temps estimé/);
-        expect(t).not.toMatch(/gomme/i);
+        // La gomme est revenue le 27 déc. 2026 (elle avait quitté l'Aide avec #1124) : elle n'enlève que le Stylo, et l'Aide le dit.
+        expect(t).toContain('« Gomme » enlève, en entier, chaque trait de stylo qu\'elle touche, et rien d\'autre');
     });
 
     it('jetons-reprise : le plafond par défaut est celui des deux champs de la pratique (jetons séparés, 7 déc. 2026)', () => {
