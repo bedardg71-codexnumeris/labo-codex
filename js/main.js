@@ -1033,8 +1033,8 @@ function demarrerLApplication() {
         if (typeof chargerListeEtudiants === 'function') {
             window.dessinerSiALEcran('suivi-liste', chargerListeEtudiants);
         }
-        if (typeof afficherTableauProductions === 'function') {
-            await afficherTableauProductions();
+        if (typeof rafraichirAvertissementsProductions === 'function') {
+            await rafraichirAvertissementsProductions();
         }
         // ✅ NOUVEAU (29 déc 2025): Recharger le tableau de bord après synchronisation IndexedDB
         if (typeof chargerTableauBordApercu === 'function') {

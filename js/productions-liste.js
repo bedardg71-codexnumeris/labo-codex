@@ -18,8 +18,8 @@
    Dépendances (toutes via globales/window) :
    - getCleProductions (productions.js)
    - afficherFormProduction, annulerFormProduction, gererChangementTypeProduction,
-     chargerGrillesDisponiblesPourProduction, afficherToutesLesProductionsParType,
-     mettreAJourPonderationTotale, obtenirEcheancePlusTot (productions.js)
+     chargerGrillesDisponiblesPourProduction, obtenirEcheancePlusTot,
+     reinitialiserFormulaireProduction, aucuneEcheanceAssignee (productions.js)
    - Helpers globaux : db, cle, echapperHtml, genererIdUnique, BibliothequeUI,
      GabaritsUtils, productionEnEdition (config.js)
    =============================== */
@@ -385,8 +385,6 @@ async function supprimerProductionActive() {
 
     // Recharger la liste
     await afficherListeProductions();
-    await afficherToutesLesProductionsParType();
-    await mettreAJourPonderationTotale();
 
     // Mettre à jour le select des productions dans le module Évaluation
     if (typeof window.chargerProductionsDansSelect === 'function') {

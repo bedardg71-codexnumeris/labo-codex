@@ -38,7 +38,9 @@ describe('#1052 · les noms morts de grilles.js sont partis', () => {
 
     it('le registre garde les noms vivants de grilles.js', () => {
         expect(nomsDuRegistre.length).toBeGreaterThan(10);
-        expect(nomsDuRegistre).toContain('modifierCritere');
-        expect(nomsDuRegistre).toContain('calculerTotalPonderationCriteres');
+        // ↻ 1.306 (#628) : `modifierCritere` et `calculerTotalPonderationCriteres`, que plus rien n'atteignait,
+        // sont sortis du registre à leur tour (accord de Grégoire, 27 déc. 2026).
+        expect(nomsDuRegistre).toContain('sauvegarderGrilleTemplate');
+        expect(nomsDuRegistre).toContain('getTypeCritereLabel');
     });
 });

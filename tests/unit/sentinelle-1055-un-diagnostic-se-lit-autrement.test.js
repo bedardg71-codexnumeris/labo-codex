@@ -88,7 +88,7 @@ function chargerFormulaire() {
     const els = {};
     ['productionActivite', 'productionTitre', 'productionType', 'productionPonderation', 'productionGrille',
      'productionEchelle', 'productionCartouche', 'titreFormEvaluation', 'accueilProductions', 'formulaireProduction',
-     'btnDupliquerProduction', 'btnSupprimerProduction', 'panneauMetadonneesProduction', 'champsPortfolio',
+     'btnDupliquerProduction', 'btnSupprimerProduction', 'panneauMetadonneesProduction',
      'productionDateEcheance', 'productionContexte', 'champsPersonnalisesListe', 'checkboxesPratiquesProduction',
      'portfolioNombreRetenir', 'portfolioMinimumCompleter'].forEach((id) => { els[id] = champ(); });
     // La fiche précédente était une production diagnostique : la case est restée cochée à l'écran.
@@ -119,18 +119,18 @@ describe('#1055 · B — une fiche neuve ne reprend jamais la case de la précé
         expect(els.productionDiagnostique.checked).toBe(false);
     });
 
-    it('la remise à neuf commune (fiche d\'ajout, ajout par type) : la case revient décochée', () => {
+    it('la remise à neuf commune (fiche d\'ajout) : la case revient décochée', () => {
         const { win, els } = chargerFormulaire();
         win.reinitialiserFormulaireProduction();
         expect(els.productionDiagnostique.checked).toBe(false);
     });
 
+    // ↻ 1.306 (#628) : l'ajout par type n'avait de bouton que dans le bloc caché ; il est retiré avec lui.
     it('les deux chemins d\'ajout passent par la même remise à neuf, et elle seule porte la liste des champs', () => {
         const nouvelle = corps('js/productions-liste.js', 'creerNouvelleProduction');
         expect(nouvelle).toContain('window.reinitialiserFormulaireProduction()');
         expect(nouvelle, 'une liste de champs propre à ce chemin est revenue').not.toMatch(/getElementById\('production\w+'\)\.value = ''/);
         expect(corps('js/productions.js', 'afficherFormProduction')).toContain('reinitialiserFormulaireProduction();');
-        expect(corps('js/productions.js', 'ajouterProductionAuType')).toContain('await afficherFormProduction(null);');
         expect(corps('js/productions.js', 'reinitialiserFormulaireProduction')).toMatch(/getElementById\('productionDiagnostique'\)[\s\S]*\.checked = false/);
     });
 });

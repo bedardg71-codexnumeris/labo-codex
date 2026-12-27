@@ -20,7 +20,7 @@
    - Résidu productions.js : getCleProductions,
      getTypeLabel (tous exposés sur window)
    - Autres sous-modules : afficherListeProductions (productions-liste.js),
-     afficherTableauProductions, mettreAJourPonderationTotale (productions.js)
+     rafraichirAvertissementsProductions (productions.js)
    - Globaux : BibliothequeUI, db, echapperHtml, genererIdUnique, toggleDisplay
    =============================== */
 
@@ -1014,8 +1014,7 @@ async function ajouterProductionsABibliotheque() {
 
         fermerModalBibliothequeProductions();
         await afficherListeProductions();
-        await afficherTableauProductions();
-        await mettreAJourPonderationTotale();
+        await rafraichirAvertissementsProductions();
 
         if (ajoutees > 0) {
             notifications.succes(`${ajoutees} ${window.pluriel(ajoutees, 'production ajoutée', 'productions ajoutées')}.`);

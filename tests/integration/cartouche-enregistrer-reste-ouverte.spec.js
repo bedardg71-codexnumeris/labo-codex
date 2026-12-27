@@ -45,11 +45,13 @@ test('#573 · enregistrer, puis taper : la frappe atteint la base', async ({ pag
     await attendreApplication(page);
 
     const resultat = await page.evaluate(async () => {
-        // ⚠ `chargerMatriceRetroaction` n'est PAS exportée sur `window` : la
-        // cartouche s'ouvre ici par `chargerCartouchesRetroaction(id)`, qui l'est
-        // — et qui est justement le chemin corrigé par #573.
+        // ↻ 1.306 (#628, seconde moitié) : la cartouche s'ouvre par le chemin du menu
+        // (`chargerCartouchePourModif`). L'ancienne fonction de rafraîchissement, qui lisait
+        // la grille dans un menu du bloc caché, est retirée avec lui ; la fiche neuve d'après
+        // suppression se joue par le bouton « Supprimer », question acceptée.
         if (typeof window.sauvegarderCartouche !== 'function'
-            || typeof window.chargerCartouchesRetroaction !== 'function'
+            || typeof window.chargerCartouchePourModif !== 'function'
+            || typeof window.supprimerCartoucheConfirm !== 'function'
             || typeof window.sauvegarderCommentaire !== 'function') {
             return { erreur: 'pré-requis absents' };
         }
@@ -79,14 +81,8 @@ test('#573 · enregistrer, puis taper : la frappe atteint la base', async ({ pag
         await window.db.set(window.cle('grillesTemplates'), [grille]);     // security-ok: fixture littérale de ce fichier, aucune source externe
         await window.db.set('cartouches_G_SPEC_573', [cartouche]);         // security-ok: fixture littérale de ce fichier, aucune source externe
 
-        const selectGrille = document.getElementById('selectGrilleRetroaction');
-        if (selectGrille) {
-            selectGrille.innerHTML = '<option value="G_SPEC_573">Grille de la spec</option>';
-            selectGrille.value = 'G_SPEC_573';
-        }
-
         // Ouvrir la cartouche par le chemin réel.
-        await window.chargerCartouchesRetroaction('CART_SPEC_573');
+        await window.chargerCartouchePourModif('CART_SPEC_573', 'G_SPEC_573');
         const idAvant = window.cartoucheActuel && window.cartoucheActuel.id;
 
         const champNom = document.getElementById('nomCartouche');
@@ -100,7 +96,6 @@ test('#573 · enregistrer, puis taper : la frappe atteint la base', async ({ pag
         // décrit CELLE-LÀ. Une mesure prise au mauvais moment décrit un autre
         // objet et le dit avec aplomb.
         const nomApres = window.cartoucheActuel && window.cartoucheActuel.nom;
-        const valeurSelect = (document.getElementById('selectCartouche') || {}).value;
 
         // LA SUITE : taper dans une cellule, comme après un enregistrement.
         let cellule = document.getElementById('comm_CR_1_W');
@@ -121,12 +116,18 @@ test('#573 · enregistrer, puis taper : la frappe atteint la base', async ({ pag
         // d'assertion trouvé au break-test — la mutation qui remettait les plages
         // de Grégoire laissait cette spec verte.
         await window.db.set(window.cle('echellesTemplates'), []);          // security-ok: tableau vide, aucune donnée écrite
-        await window.chargerCartouchesRetroaction();
+        const selectEchelle = document.getElementById('selectEchelleCartouche');
+        if (selectEchelle) selectEchelle.value = '';
+        window.uiDialogues.confirmerAction = async () => true;
+        Codex.proposerAvantSuppression = async () => true;   // la fenêtre du codex (#1007) a ses propres bancs
+        await window.supprimerCartoucheConfirm('CART_SPEC_573', 'G_SPEC_573');
+        const idNeuve = window.cartoucheActuel && window.cartoucheActuel.id;
+        const grilleNeuve = window.cartoucheActuel && window.cartoucheActuel.grilleId;
         const codesCartoucheNeuve =
             ((window.cartoucheActuel && window.cartoucheActuel.niveaux) || []).map((n) => n.code);
 
         return {
-            idAvant, idApres, valeurSelect,
+            idAvant, idApres, idNeuve, grilleNeuve,
             commentaireEnBase: enBase ? enBase.commentaires['CR_1_W'] : null,
             nomEnMemoire: nomApres,
             codesCartoucheNeuve
@@ -138,7 +139,6 @@ test('#573 · enregistrer, puis taper : la frappe atteint la base', async ({ pag
     // La cartouche enregistrée reste ouverte — c'est la cause du symptôme.
     expect(resultat.idAvant).toBe('CART_SPEC_573');
     expect(resultat.idApres).toBe('CART_SPEC_573');
-    expect(resultat.valeurSelect).toBe('CART_SPEC_573');
     expect(resultat.nomEnMemoire).toBe('Cartouche de la spec');
 
     // ⮕ LE SYMPTÔME LUI-MÊME : la frappe suivante atteint la base.
@@ -146,6 +146,8 @@ test('#573 · enregistrer, puis taper : la frappe atteint la base', async ({ pag
 
     // Sans échelle, une cartouche neuve n'invente AUCUNE colonne — les plages
     // I/D/M/E de Grégoire ne deviennent pas la structure du document d'un autre.
+    expect(resultat.idNeuve, 'après la suppression, la fiche présente une cartouche neuve').not.toBe('CART_SPEC_573');
+    expect(resultat.grilleNeuve, 'pour la grille de la cartouche supprimée').toBe('G_SPEC_573');
     expect(resultat.codesCartoucheNeuve).toEqual([]);
 
     expect(erreurs).toEqual([]);

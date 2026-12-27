@@ -35,7 +35,6 @@ const PORTES = [
     { g: 'P3',  f: 'js/trimestre-v2-enseignants.js', sig: 'async function supprimerProfilEnseignantV2(', cle: "'enseignant'", question: 'const confirme = confirm(', efface: "sauvegarderDonneesSelonMode('enseignants', nouvellesListe" },
     { g: 'P4',  f: 'js/trimestre-v2-horaires.js', sig: 'async function supprimerHoraireV2(', cle: "'horaire'", question: "if (!confirm(`Supprimer l'horaire", efface: 'db.setSync(cleHoraires, horaires)' },
     { g: 'P7a', f: 'js/productions-liste.js', sig: 'async function supprimerProductionActive(', cle: "'production'", question: "if (!confirm('Es-tu sûr de vouloir supprimer cette production ?'))", efface: 'db.modifier(getCleProductions()' },
-    { g: 'P7b', f: 'js/productions.js', sig: 'async function supprimerProduction(id)', cle: "'production'", question: "if (!confirm('Supprimer cette production ?'))", efface: 'db.modifier(getCleProductions()' },
     { g: 'P8',  f: 'js/liste-evaluations.js', sig: 'async function supprimerEvaluation(', cle: "'evaluation'", question: 'if (!confirm(`Veux-tu vraiment supprimer ${quoi}', efface: "sauvegarderDonneesSelonMode('evaluationsSauvegardees', evaluationsFiltered" },
     { g: 'P9',  f: 'js/travaux-ui.js', sig: 'async function proposerNettoyage(', cle: "'copiesExportees'", question: "afficherModalePipeline('Libérer de l\\'espace'", efface: 'nettoyerFichiersArchives(ids)' },
     { g: 'P15', f: 'js/interventions.js', sig: 'async function supprimerInterventionEtRafraichir(', cle: "_enVueRencontres() ? 'rencontre' : 'intervention'", question: 'if (confirm(questionDeSuppression(interventionId)))', efface: 'supprimerIntervention(interventionId);' },
@@ -87,7 +86,7 @@ const PORTES = [
     // Lot 2b (3 oct. 2026) : une ligne d'éditeur, seulement si elle porte des notes
     // (`porteDesNotes`, lu juste avant l'appel ; tests/unit/sentinelle-1007-lignes-notes.test.js
     // juge le comportement, famille par famille).
-    { g: 'Critère (liste)', f: 'js/grilles.js', sig: 'async function supprimerCritere(id)', cle: "'critere'", question: "if (await uiDialogues.confirmerAction({ message: 'Es-tu sûr de vouloir supprimer ce critère ?'", efface: 'g.criteres = (g.criteres || []).filter(c => c.id !== id);' },
+    // ↻ 1.306 (#628) : la porte « Critère (liste) » est partie avec la liste compacte de l'ancien éditeur.
     { g: 'Critère (zone d\'édition)', f: 'js/grilles.js', sig: 'async function supprimerCritereGrille(', cle: "'critere'", question: "if (!(await uiDialogues.confirmerAction({ message: 'Es-tu sûr de vouloir supprimer ce critère ?'", efface: 'g.criteres.splice(critereIndex, 1);' },
     { g: 'Sous-critère', f: 'js/grilles.js', sig: 'async function supprimerSousCritere(', cle: "'sousCritere'", question: "if (!(await uiDialogues.confirmerAction({ message: 'Supprimer ce sous-critère ?'", efface: '.sousCriteres.splice(sousCritereIndex, 1);' },
     { g: 'Niveau d\'échelle', f: 'js/echelles.js', sig: 'async function supprimerNiveauEchelle(', cle: "'niveau'", question: "if (!(await uiDialogues.confirmerAction({ message: 'Supprimer ce niveau ?'", efface: 'echelle.niveaux.splice(index, 1);' },

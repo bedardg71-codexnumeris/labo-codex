@@ -375,9 +375,16 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(t).not.toMatch(/«Actif»|«Abandon»|exactement 100 %|présence physique et cognitive/);
         const productions = lire('js', 'productions.js');
         expect(productions).toMatch(/\.filter\(p => p && p\.type !== 'artefact-portfolio'\)/);
-        expect(productions).toMatch(/en trop`/);
-        expect(productions).toMatch(/manquant`/);
-        expect(t).toContain('affiche le total et dit ce qui manque ou ce qui est en trop, sans bloquer');
+        // 1.306 (27 déc. 2026) — LA PHRASE DIT L'ÉCRAN. L'ancienne (« Conception › Productions affiche le total
+        // et dit ce qui manque ou ce qui est en trop ») n'était tenue que par un bloc CACHÉ de la page, retiré.
+        // Le total se lit à l'étape « Pondération » de la chaîne de la pratique : à régler sous 100 %, critique
+        // au-dessus. Phrase validée par Grégoire le 27 déc. 2026, 15 h 44.
+        const gestion = lire('js', 'pratiques-gestion.js');
+        expect(gestion).toMatch(/libelle: 'Pondération', reglee: total === 100/);
+        expect(gestion).toMatch(/info: formaterPourcentage\(total\), ton: total > 100 \? 'critique' : ''/);
+        expect(t).toContain('l\'étape « Pondération » de ta pratique affiche le total de tes productions');
+        expect(t).toContain('Elle reste à régler tant que le total n\'est pas 100 %, et se signale en couleur s\'il le dépasse. Rien n\'est bloqué.');
+        expect(t).not.toContain('dit ce qui manque ou ce qui est en trop');
     });
 
     it('problemes : le calendrier se construit à partir des trois dates obligatoires, à chaque changement', () => {

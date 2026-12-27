@@ -20,6 +20,14 @@ import { chargerScript } from './_helpers/charger-script.js';
 //      qui cherche la cartouche EN BASE par cet id absent et rend `false`.
 //      **Les deux appelants ignoraient ce verdict.** La frappe était perdue.
 //
+// ↻ 1.306 (27 déc. 2026, #628, seconde moitié) : `chargerCartouchesRetroaction` et les
+// deux menus du bloc caché qu'elle lisait (la grille, la cartouche) sont retirés. Après
+// un enregistrement, la fiche rouvre la cartouche sous SA grille
+// (`rouvrirCartoucheEnregistree`) ; après une suppression, elle en présente une neuve
+// pour la même grille. Les cas qui passaient par l'ancienne fonction pour atteindre
+// `initialiserNouveauCartouche` passent par le geste vivant qui y mène : supprimer la
+// cartouche ouverte (`ficheNeuveParSuppression`). Le cas du `<select>` caché part avec lui.
+//
 // ⮕ CE BANC EXÉCUTE LA SÉQUENCE COMPLÈTE — enregistrer, puis taper — plutôt que
 // de constater l'état intermédiaire. C'est la seule forme qui prouve le symptôme
 // tel que Grégoire l'a vécu.
@@ -67,9 +75,6 @@ function monter({ cartouches = [], echelles = [], grilles = null, cartoucheOuver
         querySelector: () => null, querySelectorAll: () => [], addEventListener() {},
         createElement: () => elementFictif()
     };
-    els['selectGrilleRetroaction'] = elementFictif('G1');
-    els['selectCartouche'] = elementFictif('');
-
     const globaux = {
         db: {
             get: async (k, d) => (k in store ? JSON.parse(JSON.stringify(store[k])) : (d !== undefined ? d : null)),
@@ -87,6 +92,13 @@ function monter({ cartouches = [], echelles = [], grilles = null, cartoucheOuver
         cle: (k) => PREFIXE_TRIMESTRE + k,
         echapperHtml: (t) => String(t == null ? '' : t),
         alert: () => {}, confirm: () => true,
+        uiDialogues: { confirmerAction: async () => true },
+        // La file avec le témoin (js/modes.js) : ici, la file seule.
+        modifierEtAnnoncer: async (k, mutateur, defaut) => {
+            const resultat = await mutateur(k in store ? JSON.parse(JSON.stringify(store[k])) : defaut);
+            if (resultat !== undefined) store[k] = resultat;
+            return resultat;
+        },
         verifierEtGererDoublon: async () => null,
         notifications: {
             succes: () => {}, erreur: () => {}, info: () => {},
@@ -130,6 +142,12 @@ const ECHELLE = [{
     ]
 }];
 
+// Le seul geste vivant qui mène à une fiche NEUVE pour une grille donnée : supprimer la
+// cartouche ouverte (bouton « Supprimer » de la fiche, question acceptée).
+async function ficheNeuveParSuppression(win) {
+    await win.supprimerCartoucheConfirm('CART_EXISTANTE', 'G1');
+}
+
 const CARTOUCHE = () => ({
     id: 'CART_EXISTANTE', nom: 'Ma cartouche', grilleId: 'G1',
     contexte: 'Contexte initial', description: '',
@@ -168,22 +186,14 @@ describe('#573 · « Enregistrer » ne ferme plus la cartouche qu\'il enregistre
         expect(win.cartoucheActuel.nom).toBe('Ma cartouche');
     });
 
-    it('le sélecteur porte l\'id enregistré, pas « -- Nouvelle cartouche -- »', async () => {
-        const { win, els } = monter({ cartouches: [CARTOUCHE()], echelles: ECHELLE, cartoucheOuverte: CARTOUCHE() });
-        els['nomCartouche'] = elementFictif('Ma cartouche');
-        els['contexteCartouche'] = elementFictif('Contexte initial');
-
-        await win.sauvegarderCartouche();
-
-        expect(els['selectCartouche'].value).toBe('CART_EXISTANTE');
-    });
-
     it('APRÈS SUPPRESSION, une cartouche neuve EST bien initialisée', async () => {
         // Le correctif ne doit pas déborder : là, l'objet ouvert n'existe plus,
-        // et en rouvrir un neuf est le geste juste. L'appel reste sans argument.
-        const { win } = monter({ cartouches: [], echelles: ECHELLE });
-        await win.chargerCartouchesRetroaction();
+        // et en rouvrir un neuf est le geste juste.
+        const { win, store } = monter({ cartouches: [CARTOUCHE()], echelles: ECHELLE, cartoucheOuverte: CARTOUCHE() });
+        await ficheNeuveParSuppression(win);
+        expect(store[CLE_CART], 'la cartouche est bien partie').toEqual([]);
         expect(win.cartoucheActuel).toBeTruthy();
+        expect(win.cartoucheActuel.grilleId, 'neuve pour la grille de la cartouche supprimée').toBe('G1');
         expect(win.cartoucheActuel.id.startsWith('CART_')).toBe(true);
         expect(win.cartoucheActuel.nom).toBe('');
     });
@@ -244,7 +254,7 @@ describe('#573 · « Enregistrer » ne ferme plus la cartouche qu\'il enregistre
         expect(avertissements).toHaveLength(1);
 
         // Une cartouche neuve s'initialise : le drapeau doit repartir de zéro.
-        await win.chargerCartouchesRetroaction();
+        await ficheNeuveParSuppression(win);
         await win.sauvegarderCommentaire('CR_1_W');
         expect(avertissements).toHaveLength(2);
     });
@@ -268,7 +278,7 @@ describe('#573 · « Enregistrer » ne ferme plus la cartouche qu\'il enregistre
         // ⚠ `initialiserNouveauCartouche` n'est pas exportée sur `window` : on
         // l'atteint par son appelant, ce qui rejoue au passage le chemin réel.
         const { win } = monter({ cartouches: [], echelles: [] });
-        await win.chargerCartouchesRetroaction();
+        await ficheNeuveParSuppression(win);
 
         expect(win.cartoucheActuel.niveaux).toEqual([]);
         expect(JSON.stringify(win.cartoucheActuel.niveaux)).not.toMatch(/Incomplet|Développement|Maîtrisé|Étendu/);
@@ -281,7 +291,7 @@ describe('#573 · « Enregistrer » ne ferme plus la cartouche qu\'il enregistre
         // seulement, et passait grâce à la devinette `find(...) || echelles[0]`.
         const { win, els } = monter({ cartouches: [], echelles: ECHELLE });
         els['selectEchelleCartouche'] = elementFictif('ECH_1');
-        await win.chargerCartouchesRetroaction();
+        await ficheNeuveParSuppression(win);
         expect(win.cartoucheActuel.niveaux.map(n => n.code)).toEqual(['W', 'Y']);
         expect(win.cartoucheActuel.echelleId).toBe('ECH_1');
     });

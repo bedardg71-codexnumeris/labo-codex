@@ -34,14 +34,9 @@
    - afficherSousSection(idSousSection)
    
    Éléments HTML requis:
-   - #tableauEvaluationsContainer : Conteneur de la liste
-   - #aucuneEvaluation : Message si vide
    - #formulaireProduction : Formulaire d'ajout/modification
    - #btnajouterProduction : Bouton d'ajout
-   - #nombreEvaluations : Compteur
-   - #ponderationTotale : Total pondération
-   - #statutPonderation : Statut de la pondération
-   - #typesEvaluations : Résumé des types
+   - #zone-avertissements-productions : Zone « À vérifier »
    - Tous les champs du formulaire (productionTitre, productionActivite, etc.)
    
    LocalStorage utilisé:
@@ -218,113 +213,6 @@ function trierListeProductions() {
 // retirés : plus aucun lecteur depuis les rangées en deux colonnes (#1156).
 
 /* ===============================
-   FONCTION: AFFICHER TABLEAU DES PRODUCTIONS
-   Affiche toutes les productions avec leurs détails
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Affiche la liste complète des productions/évaluations
- * 
- * UTILISÉ PAR:
- * - initialiserModuleProductions() au chargement
- * - sauvegarderProduction() après ajout/modification
- * - supprimerProduction() après suppression
- * - monterEvaluation() et descendreEvaluation() après réorganisation
- * - afficherSousSection() quand on arrive sur reglages-productions
- * 
- * FONCTIONNEMENT:
- * 1. Charge les productions depuis localStorage ('productions')
- * 2. Charge les grilles depuis localStorage ('grillesTemplates')
- * 3. Si liste vide : affiche un message
- * 4. Sinon : génère le HTML pour chaque production
- * 5. Met à jour les statistiques (nombre, types)
- * 6. Gère l'affichage spécial pour les portfolios
- */
-async function afficherTableauProductions() {
-    const evaluations = await db.get(getCleProductions()) || [];
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-    const container = document.getElementById('tableauEvaluationsContainer');
-
-    if (evaluations.length === 0) {
-        container.innerHTML = '<p class="text-muted prod-italic">Aucune évaluation définie.</p>';
-        document.getElementById('typesEvaluations').innerHTML =
-            '<span class="prod-texte-bleu-leger">Aucune évaluation configurée</span>';
-        document.getElementById('nombreEvaluations').textContent = '0';
-        afficherAvertissementsProductions([]); // #394 : zone « À vérifier » muette
-        return;
-    }
-
-    container.innerHTML = evaluations.map((prod, index) => {
-        const grilleAssociee = grilles.find(g => g.id === prod.grilleId);
-        const nomGrille = grilleAssociee ? grilleAssociee.nom : 'Aucune grille';
-
-        // Style spécial pour Portfolio
-        const estPortfolio = prod.type === 'portfolio';
-        const bgColor = estPortfolio ? 'var(--bleu-carte)' : 'var(--bleu-tres-pale)';
-        const borderColor = estPortfolio ? 'var(--bleu-moyen)' : 'var(--bleu-leger)';
-
-        return `
-        <div class="item-liste" style="background: ${bgColor}; border-color: ${borderColor}; border-width: 2px;">
-            <div class="production-header">
-                <strong class="production-titre">
-                    ${echapperHtml(prod.titre)}${(prod.activiteApprentissage || prod.description) ? ' - ' + echapperHtml(prod.activiteApprentissage || prod.description) : ''}
-                </strong>
-                <div class="production-actions">
-                    ${window.boutonsReordonnerBloc({
-                        actionHaut: 'monterEvaluation', actionBas: 'descendreEvaluation',
-                        param: prod.id, premier: index === 0,
-                        dernier: index === evaluations.length - 1, quoi: 'cette production'
-                    })}
-                    <button data-action="modifierProduction" data-param="${prod.id}" class="btn btn-modifier">Modifier</button>
-                    <button data-action="supprimerProduction" data-param="${prod.id}" class="btn btn-supprimer">Supprimer</button>
-                </div>
-            </div>
-            <div class="production-champs-grille ${prod.type === 'artefact-portfolio' ? 'production-champs-grille-2col' : 'production-champs-grille-3col'}">
-                <div>
-                    <label class="production-champ-label">Type</label>
-                    <input type="text" value="${getTypeLabel(prod.type)}" class="controle-form production-champ-input" readonly>
-                </div>
-                ${prod.type !== 'artefact-portfolio' ? `
-                <div>
-                    <label class="production-champ-label">Pondération</label>
-                    <input type="text" value="${formaterPourcentage(prod.ponderation)}" class="controle-form production-champ-input-bold" readonly>
-                </div>
-                ` : ''}
-                ${!estPortfolio ? `
-                <div>
-                    <label class="production-champ-label">Grilles de critères</label>
-                    <input type="text" value="${echapperHtml(nomGrille)}" class="controle-form ${!grilleAssociee ? 'production-champ-input-placeholder' : 'production-champ-input'}" readonly>
-                </div>
-                ` : ''}
-            </div>
-            ${estPortfolio && prod.artefactsIds && prod.artefactsIds.length > 0 ? `
-                <div class="production-portfolio-info">
-                    <strong>
-                        ${prod.artefactsIds.length} artefacts sélectionnés
-                    </strong> ·
-                    ${prod.regles.nombreARetenir} à retenir pour note finale ·
-                    Min. ${prod.regles.minimumCompletion} complétés requis
-                </div>
-            ` : ''}
-            ${prod.objectif || prod.tache ? `
-                <div class="production-details">
-                    ${prod.objectif ? `<p><strong>Objectif:</strong> ${echapperHtml(prod.objectif)}</p>` : ''}
-                    ${prod.tache ? `<p><strong>Tâche:</strong> ${echapperHtml(prod.tache)}</p>` : ''}
-                </div>
-            ` : ''}
-        </div>
-        `;
-    }).join('');
-
-    document.getElementById('nombreEvaluations').textContent = evaluations.length;
-    mettreAJourResumeTypes(evaluations);
-
-    // #394 : avertissements de cohérence STD (zone « À vérifier », patron #369)
-    afficherAvertissementsProductions(evaluations);
-}
-
-/* ===============================
    #394 — AVERTISSEMENTS DE COHÉRENCE STD (patron #369, non bloquants)
    Décision D1 (Grégoire, 5 août 2026), règles 3 et 5 :
    - transparence : production pondérée non participante et pondération obtenue
@@ -430,6 +318,20 @@ function _pratiqueActiveEstStd() {
 }
 
 /**
+ * Relit les productions du trimestre et redessine la zone « À vérifier ».
+ *
+ * #628, seconde moitié (1.306) — c'était la seule partie VIVANTE de l'ancien tableau des
+ * productions, qui dessinait tout le reste dans le bloc caché d'`index.html`. Le tableau et
+ * le bloc sont retirés ; la zone garde les appelants qu'elle avait : l'arrivée sur la section, la
+ * création, la modification, l'ajout depuis la bibliothèque, l'import et « Typer comme terminale »
+ * (pas la suppression : elle ne passait pas par l'ancien tableau, et rien n'est changé là).
+ */
+async function rafraichirAvertissementsProductions() {
+    const productions = await db.get(getCleProductions()) || [];
+    afficherAvertissementsProductions(productions);
+}
+
+/**
  * Rend la zone « À vérifier » de la section Productions (patron #369) :
  * silencieuse quand la saisie est cohérente ou que la pratique active
  * n'est pas STD (les rôles pool/terminale ne s'appliquent qu'à elle).
@@ -487,7 +389,7 @@ async function typerProductionCommeTerminale(productionId) {
     // Recalculer les indices avec le nouveau rôle, puis rafraîchir la vue.
     if (typeof calculerEtStockerIndicesCP === 'function') calculerEtStockerIndicesCP();
     if (typeof afficherListeProductions === 'function') afficherListeProductions();
-    await afficherTableauProductions();
+    await rafraichirAvertissementsProductions();
 }
 
 /* ===============================
@@ -1737,8 +1639,6 @@ function reinitialiserFormulaireProduction() {
     if (productionContexte) productionContexte.value = '';
     const panneauMeta = document.getElementById('panneauMetadonneesProduction');
     if (panneauMeta) panneauMeta.innerHTML = '';
-    const champsPortfolio = document.getElementById('champsPortfolio');
-    if (champsPortfolio) champsPortfolio.classList.add('u-hide');
 
     // #790 — une fiche neuve n'hérite pas du marqueur de la précédente.
     const caseDiagnostiqueNeuve = document.getElementById('productionDiagnostique');
@@ -2223,12 +2123,11 @@ function construireProductionData(d, evaluations, idEnEdition) {
 
 /**
  * Lot E3 (D3) — après une modification enregistrée : le menu de la sélection (le titre),
- * le total et les avertissements STD suivent. La fiche reste ouverte,
+ * et les avertissements STD suivent. La fiche reste ouverte,
  * telle quelle : aucune réouverture, qui déplacerait le curseur.
  */
 async function rafraichirApresModificationProduction() {
-    await afficherTableauProductions();
-    await mettreAJourPonderationTotale();
+    await rafraichirAvertissementsProductions();
     // Le menu redessiné montre encore la fiche ouverte (afficherListeProductions lit `productionEnEdition`).
     await afficherListeProductions();
     if (typeof window.chargerProductionsDansSelect === 'function') window.chargerProductionsDansSelect();
@@ -2550,9 +2449,7 @@ async function sauvegarderProduction() {
 
     // La fiche fermée d'abord (plus rien « en création »), puis rouverte : elle existe.
     annulerFormProduction();
-    await afficherTableauProductions();
-    await afficherToutesLesProductionsParType();
-    await mettreAJourPonderationTotale();
+    await rafraichirAvertissementsProductions();
     if (typeof window.chargerProductionsDansSelect === 'function') window.chargerProductionsDansSelect();
     if (typeof window.rechargerFiltreProduction === 'function') window.rechargerFiltreProduction();
 
@@ -2639,91 +2536,6 @@ async function modifierProduction(id) {
 }
 
 /* ===============================
-   FONCTION: MONTER ÉVALUATION
-   Déplace une production vers le haut
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Monte une production d'une position dans la liste
- * 
- * @param {string} id - ID de la production
- * 
- * UTILISÉ PAR:
- * - Chevron « monter » dans la liste
- * 
- * FONCTIONNEMENT:
- * 1. Charge la liste des productions
- * 2. Trouve l'index de la production
- * 3. Si pas en première position : échange avec la précédente
- * 4. Sauvegarde dans localStorage
- * 5. Rafraîchit l'affichage
- */
-async function monterEvaluation(id) {
-    let deplacee = false;
-    await db.modifier(getCleProductions(), (lues) => {
-        const evaluations = lues || [];
-        const index = evaluations.findIndex(e => e.id === id);
-        if (index <= 0) return undefined;
-
-        [evaluations[index - 1], evaluations[index]] = [evaluations[index], evaluations[index - 1]];
-        deplacee = true;
-        return evaluations;
-    }, []);
-    if (deplacee && window.annoncerEcritureUsager) window.annoncerEcritureUsager(getCleProductions());   // lot F : geste hors témoin (monterEvaluation)
-
-    if (deplacee) {
-        await afficherTableauProductions();
-        await afficherToutesLesProductionsParType();
-    }
-}
-
-/* ===============================
-   FONCTION: DESCENDRE ÉVALUATION
-   Déplace une production vers le bas
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Descend une production d'une position dans la liste
- * 
- * @param {string} id - ID de la production
- * 
- * UTILISÉ PAR:
- * - Chevron « descendre » dans la liste
- * 
- * FONCTIONNEMENT:
- * 1. Charge la liste des productions
- * 2. Trouve l'index de la production
- * 3. Si pas en dernière position : échange avec la suivante
- * 4. Sauvegarde dans localStorage
- * 5. Rafraîchit l'affichage
- */
-async function descendreEvaluation(id) {
-    let deplacee = false;
-    const ecritLotF = await db.modifier(getCleProductions(), (lues) => {
-        const evaluations = lues || [];
-        const index = evaluations.findIndex(e => e.id === id);
-
-        // ⚠ `index === -1` PASSAIT ce test : la condition `index < length - 1`
-        // est vraie pour -1. L'échange écrivait alors `evaluations[0] = undefined`
-        // et l'enregistrait. Non atteignable depuis les chevrons (l'id vient de
-        // la ligne affichée), donc latent — mais destructeur. Fermé ici.
-        if (index === -1 || index >= evaluations.length - 1) return undefined;
-
-        [evaluations[index], evaluations[index + 1]] = [evaluations[index + 1], evaluations[index]];
-        deplacee = true;
-        return evaluations;
-    }, []);
-    if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(getCleProductions());   // lot F : geste hors témoin (descendreEvaluation)
-
-    if (deplacee) {
-        await afficherTableauProductions();
-        await afficherToutesLesProductionsParType();
-    }
-}
-
-/* ===============================
    🎯 FONCTION: GÉRER CHANGEMENT TYPE
    Adapte l'UI selon le type de production
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
@@ -2785,9 +2597,6 @@ function gererChangementTypeProduction() {
     const asterisqueDateEcheance = document.getElementById('asterisqueDateEcheance');
     const noteExplicativeDateEcheance = document.getElementById('noteExplicativeDateEcheance');
 
-    // Ancien élément (compatibilité)
-    const champsPortfolio = document.getElementById('champsPortfolio');
-
     // ═══════════════════════════════════════════════════════════
     // RÉINITIALISER : affichage par défaut
     // ═══════════════════════════════════════════════════════════
@@ -2833,8 +2642,6 @@ function gererChangementTypeProduction() {
     if (noteExplicativeDateEcheance) {
         noteExplicativeDateEcheance.innerHTML = 'Cette date fixe les indices <strong>C</strong> (Complétion) et <strong>P</strong> (Performance) pour les suivis longitudinaux. Facultative, et posable d\'avance : elle ne compte qu\'une fois les consignes transmises.';
     }
-
-    if (champsPortfolio) champsPortfolio.classList.add('u-hide');
 
     // ═══════════════════════════════════════════════════════════
     // AFFICHER LA DÉFINITION si un type est sélectionné
@@ -2930,90 +2737,15 @@ function poserPonderationParStandards(type, groupePonderation, notePonderation) 
    =============================== */
 
 
-/* ===============================
-   FONCTION: METTRE À JOUR PONDÉRATION TOTALE
-   Calcule et affiche la pondération totale
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Calcule la pondération totale et met à jour l'affichage
- * 
- * UTILISÉ PAR:
- * - afficherTableauProductions() après chargement
- * - sauvegarderProduction() après ajout/modification
- * - supprimerProduction() après suppression
- * 
- * FONCTIONNEMENT:
- * 1. Charge toutes les productions
- * 2. Filtre les artefacts-portfolio (ne comptent pas)
- * 3. Calcule la somme des pondérations
- * 4. Affiche le total
- * 5. Affiche un statut coloré :
- *    - Vert si = 100%
- *    - Rouge si > 100%
- *    - Orange si < 100%
- */
 /**
  * La somme des pondérations des productions — les artefacts-portfolio exclus (ils font partie du
- * portfolio). #1149, lot 3b : extraite telle quelle de `mettreAJourPonderationTotale`, pour que l'étape
- * « Pondération » d'une pratique sommative lise la même somme. Fonction pure.
+ * portfolio). #1149, lot 3b : l'étape « Pondération » d'une pratique sommative lit cette somme.
+ * Fonction pure.
  */
 function totalPonderationProductions(productions) {
     return (productions || [])
         .filter(p => p && p.type !== 'artefact-portfolio')
         .reduce((sum, prod) => sum + (prod.ponderation || 0), 0);
-}
-
-async function mettreAJourPonderationTotale() {
-    const productions = await db.get(getCleProductions()) || [];
-    const total = totalPonderationProductions(productions);
-
-    document.getElementById('ponderationTotale').textContent = formaterPourcentage(total);
-
-    const statut = document.getElementById('statutPonderation');
-    if (total === 100) {
-        statut.innerHTML = '<span class="icone-inline icone-inline--check" aria-hidden="true"></span>Pondération correcte';
-        statut.style.color = 'var(--vert-succes)';
-    } else if (total > 100) {
-        statut.textContent = `${formaterPourcentage(total - 100)} en trop`;
-        statut.style.color = 'var(--rouge-erreur)';
-    } else {
-        statut.textContent = `${formaterPourcentage(100 - total)} manquant`;
-        statut.style.color = 'var(--btn-annuler)';
-    }
-}
-
-/* ===============================
-   📈 FONCTION: METTRE À JOUR RÉSUMÉ TYPES
-   Génère le résumé des types de productions
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-/**
- * Génère un résumé textuel des types de productions
- * 
- * @param {Array} evaluations - Liste des productions
- * 
- * UTILISÉ PAR:
- * - afficherTableauProductions() après affichage
- * 
- * FONCTIONNEMENT:
- * 1. Compte les occurrences de chaque type
- * 2. Génère un texte du type "2 examens, 1 portfolio, 3 travaux"
- * 3. Affiche dans l'élément #typesEvaluations
- */
-function mettreAJourResumeTypes(evaluations) {
-    const compteurTypes = {};
-    evaluations.forEach(prod => {
-        compteurTypes[prod.type] = (compteurTypes[prod.type] || 0) + 1;
-    });
-
-    const resume = Object.entries(compteurTypes)
-        .map(([type, count]) => `${count} ${getTypeLabel(type).toLowerCase()}${count > 1 ? 's' : ''}`)
-        .join(', ');
-
-    document.getElementById('typesEvaluations').textContent = resume || 'Aucune évaluation';
 }
 
 /* ===============================
@@ -3027,10 +2759,6 @@ function mettreAJourResumeTypes(evaluations) {
  * 
  * @param {string} type - Code du type
  * @returns {string} - Libellé du type
- * 
- * UTILISÉ PAR:
- * - afficherTableauProductions() pour l'affichage
- * - mettreAJourResumeTypes() pour le résumé
  * 
  * TYPES DISPONIBLES:
  * - examen : Examen
@@ -3049,230 +2777,6 @@ function getTypeLabel(type) {
     const t = typeProduction(type);
     if (!t) return type;  // Type inconnu : on rend l'entrée telle quelle.
     return t.libelleLong || t.libelle;
-}
-
-/* ===============================
-   📁 FONCTION: GÉRER PORTFOLIO (PLACEHOLDER)
-   Fonctionnalité à développer
-   ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
-   =============================== */
-
-
-/* ===============================
-   NOUVELLE VUE HIÉRARCHIQUE
-   Affichage groupé par type de production
-   =============================== */
-
-/**
- * Affiche toutes les productions regroupées par type
- *
- * GROUPES:
- * 1. Portfolio + artefacts (portfolio et artefact-portfolio)
- * 2. Évaluations sommatives (examen, travail, quiz, presentation, autre)
- * 3. Évaluations formatives (types avec '-formatif')
- *
- * FONCTIONNEMENT:
- * - Utilise <details> pour sections repliables
- * - Chaque section affiche ses productions
- * - Bouton contextuel pour ajouter une production au type
- */
-async function afficherToutesLesProductionsParType() {
-    const container = document.getElementById('vueProductionsParType');
-    if (!container) return;
-
-    const productions = await db.get(getCleProductions()) || [];
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-
-    if (productions.length === 0) {
-        container.innerHTML = `
-            <div class="production-vide">
-                <p>Aucune production définie</p>
-                <small>Ajoute une production en utilisant les boutons ci-dessous</small>
-            </div>
-        `;
-        return;
-    }
-
-    // Grouper les productions
-    const portfolio = productions.find(p => p.type === 'portfolio');
-    const artefacts = productions.filter(p => p.type === 'artefact-portfolio');
-    const sommatives = productions.filter(p =>
-        !p.type.includes('formatif') &&
-        p.type !== 'portfolio' &&
-        p.type !== 'artefact-portfolio'
-    );
-    const formatives = productions.filter(p => p.type.includes('formatif'));
-
-    /**
-     * Fonction helper pour générer le HTML d'une production (format compact optimisé)
-     */
-    function genererHtmlProduction(prod, index, total) {
-        // Debug: vérifier si la production a un ID
-        if (!prod.id) {
-            console.error('❌ Production sans ID détectée:', prod);
-            console.error('   Titre:', prod.titre);
-            console.error('   Type:', prod.type);
-        }
-
-        const grilleAssociee = grilles.find(g => g.id === prod.grilleId);
-        const nomGrille = grilleAssociee ? grilleAssociee.nom : 'Aucune grille';
-        const estPortfolio = prod.type === 'portfolio';
-        const estArtefact = prod.type === 'artefact-portfolio';
-        const bgColor = estPortfolio ? 'var(--bleu-carte)' : 'white';
-        const borderColor = estPortfolio ? 'var(--accent-primaire)' : estArtefact ? 'var(--bleu-leger)' : 'var(--orange-accent)';
-
-        return `
-            <div class="item-liste" style="background: ${bgColor}; margin-bottom: 8px; padding: 12px 15px;
-                 border-left: 4px solid ${borderColor};">
-                <div class="production-compact-header">
-                    <div class="prod-flex-1">
-                        <div class="production-compact-titre">
-                            ${echapperHtml(prod.titre)}${(prod.activiteApprentissage || prod.description) ? ' - ' + echapperHtml(prod.activiteApprentissage || prod.description) : ''}
-                        </div>
-                        <div class="production-compact-meta">
-                            ${getTypeLabel(prod.type)}
-                            ${!estArtefact ? `<span class="production-separateur">•</span>
-                            <strong class="production-ponderation">${formaterPourcentage(prod.ponderation)}</strong>` : ''}
-                            ${!estPortfolio && nomGrille !== 'Aucune grille' ? `<span class="production-separateur">•</span>
-                            ${echapperHtml(nomGrille)}` : ''}
-                        </div>
-                        ${estPortfolio && prod.artefactsIds && prod.artefactsIds.length > 0 ? `
-                            <div class="production-compact-meta u-mt-6">
-                                ${prod.artefactsIds.length} artefacts • ${prod.regles.nombreARetenir} à retenir • Min. ${prod.regles.minimumCompletion} complétés
-                            </div>
-                        ` : ''}
-                        ${prod.objectif || prod.tache ? `
-                            <div class="production-compact-meta u-mt-6">
-                                ${prod.objectif ? `<span class="icone-info-aide taille-inline" aria-hidden="true"></span> ${echapperHtml(prod.objectif)}` : ''}
-                                ${prod.objectif && prod.tache ? ' • ' : ''}
-                                ${prod.tache ? `<span class="icone-inline icone-inline--stylo" aria-hidden="true"></span>${echapperHtml(prod.tache)}` : ''}
-                            </div>
-                        ` : ''}
-                    </div>
-                    <div style="white-space: nowrap; margin-left: 15px;">
-                        ${window.boutonsReordonnerBloc({
-                            actionHaut: 'monterEvaluation', actionBas: 'descendreEvaluation',
-                            param: prod.id, premier: index === 0,
-                            dernier: index === total - 1, quoi: 'cette production'
-                        })}
-                        <button data-action="modifierProduction" data-param="${prod.id || 'ERROR_NO_ID'}" class="btn btn-modifier"
-                                style="padding: 4px 10px; font-size: var(--taille-petit); margin-right: 3px;">Modifier</button>
-                        <button data-action="supprimerProduction" data-param="${prod.id}" class="btn btn-supprimer"
-                                style="padding: 4px 10px; font-size: var(--taille-petit);">Supprimer</button>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-
-    // Construire le HTML
-    let html = '';
-
-    // Section 1: Portfolio + Artefacts
-    if (portfolio || artefacts.length > 0) {
-        html += `
-            <details open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
-                     border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
-                <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
-                         color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
-                         user-select: none; display: flex; justify-content: space-between; align-items: center;">
-                    <span>Portfolio et artefacts</span>
-                    <span class="prod-texte-secondaire">
-                        ${portfolio ? '1 portfolio' : ''}${portfolio && artefacts.length > 0 ? ' · ' : ''}${artefacts.length > 0 ? `${artefacts.length} artefact${artefacts.length > 1 ? 's' : ''}` : ''}
-                    </span>
-                </summary>
-                <div class="prod-p-15">
-                    ${portfolio ? genererHtmlProduction(portfolio, 0, 1) : ''}
-                    ${artefacts.map((art, idx) => genererHtmlProduction(art, idx, artefacts.length)).join('')}
-                    ${!portfolio ? `
-                        <button class="btn btn-confirmer u-mt-10" data-action="ajouterProductionAuType" data-param="portfolio">
-                            + Ajouter un portfolio
-                        </button>
-                    ` : ''}
-                    <button class="btn btn-confirmer" data-action="ajouterProductionAuType" data-param="artefact-portfolio" style="margin-top: 10px; margin-left: 10px;">
-                        + Ajouter un artefact
-                    </button>
-                </div>
-            </details>
-        `;
-    }
-
-    // Section 2: Évaluations sommatives
-    if (sommatives.length > 0) {
-        html += `
-            <details open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
-                     border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
-                <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
-                         color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
-                         user-select: none; display: flex; justify-content: space-between; align-items: center;">
-                    <span>Évaluations sommatives</span>
-                    <span class="prod-texte-secondaire">
-                        ${sommatives.length} évaluation${sommatives.length > 1 ? 's' : ''}
-                    </span>
-                </summary>
-                <div class="prod-p-15">
-                    ${sommatives.map((prod, idx) => genererHtmlProduction(prod, idx, sommatives.length)).join('')}
-                    <button class="btn btn-confirmer u-mt-10" data-action="ajouterProductionAuType" data-param="examen">
-                        + Ajouter une évaluation sommative
-                    </button>
-                </div>
-            </details>
-        `;
-    }
-
-    // Section 3: Évaluations formatives
-    if (formatives.length > 0) {
-        html += `
-            <details style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
-                     border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
-                <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
-                         color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
-                         user-select: none; display: flex; justify-content: space-between; align-items: center;">
-                    <span>Évaluations formatives</span>
-                    <span class="prod-texte-secondaire">
-                        ${formatives.length} évaluation${formatives.length > 1 ? 's' : ''}
-                    </span>
-                </summary>
-                <div class="prod-p-15">
-                    ${formatives.map((prod, idx) => genererHtmlProduction(prod, idx, formatives.length)).join('')}
-                    <button class="btn btn-confirmer u-mt-10" data-action="ajouterProductionAuType" data-param="examen-formatif">
-                        + Ajouter une évaluation formative
-                    </button>
-                </div>
-            </details>
-        `;
-    }
-
-    container.innerHTML = html;
-}
-
-/**
- * Ajoute une production du type spécifié
- *
- * @param {string} type - Type de production à créer
- *
- * FONCTIONNEMENT:
- * 1. Ouvre le formulaire
- * 2. Pré-sélectionne le type
- * 3. Scroll vers le formulaire
- */
-async function ajouterProductionAuType(type) {
-    // Ouvrir le formulaire d'ajout
-    await afficherFormProduction(null);
-
-    // Pré-sélectionner le type
-    const selectType = document.getElementById('productionType');
-    if (selectType) {
-        selectType.value = type;
-        // Déclencher l'événement change pour adapter l'interface
-        gererChangementTypeProduction();
-    }
-
-    // Scroll vers le formulaire
-    const form = document.getElementById('formulaireProduction');
-    if (form) {
-        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
 }
 
 /* ===============================
@@ -3335,11 +2839,10 @@ function initialiserModuleProductions() {
     // comme pour les autres sections (Cours, Grilles, Échelles, Cartouches)
     if (document.getElementById('selectionProductions')) afficherListeProductions();
 
-    // Afficher aussi l'ancienne vue si on est sur la page productions
+    // La zone « À vérifier », si on est sur la page des productions
     const sousSection = document.querySelector('#conception-productions');
     if (sousSection && sousSection.classList.contains('active')) {
-        afficherTableauProductions();
-        mettreAJourPonderationTotale();
+        rafraichirAvertissementsProductions();
     }
 
     // Troisième parcours d'assistance (9 nov. 2026) : une fiche restée ouverte retrouve les cartouches créées entre-temps.
@@ -3371,9 +2874,7 @@ async function rafraichirCartouchesDeLaFiche() {
    EXPORT DES FONCTIONS GLOBALES
    =============================== */
 
-window.afficherTableauProductions = afficherTableauProductions;
-window.afficherToutesLesProductionsParType = afficherToutesLesProductionsParType;
-window.ajouterProductionAuType = ajouterProductionAuType;
+window.rafraichirAvertissementsProductions = rafraichirAvertissementsProductions;
 window.afficherFormProduction = afficherFormProduction;
 window.sauvegarderProduction = sauvegarderProduction;
 // Lot E3 (D3) : créer ou modifier.
@@ -3394,14 +2895,10 @@ window.peuplerEcheancesParGroupe = peuplerEcheancesParGroupe;
 window.reinitialiserFormulaireProduction = reinitialiserFormulaireProduction;
 window.annulerFormProduction = annulerFormProduction;
 window.modifierProduction = modifierProduction;
-window.supprimerProduction = supprimerProduction;
 window.compterEmploisProduction = compterEmploisProduction;   // #1075, point 3 : lue par productions-liste.js et son banc
 window.productionSupprimable = productionSupprimable;
 window.gererDoublonProduction = gererDoublonProduction;
-window.monterEvaluation = monterEvaluation;
-window.descendreEvaluation = descendreEvaluation;
 window.gererChangementTypeProduction = gererChangementTypeProduction;
-window.mettreAJourPonderationTotale = mettreAJourPonderationTotale;
 window.totalPonderationProductions = totalPonderationProductions;   // #1149, lot 3b : l'étape « Pondération » des pratiques
 window.etapesChaineProduction = etapesChaineProduction;             // #1149, lot 3b
 window.rendreChaineProduction = rendreChaineProduction;
@@ -3485,17 +2982,12 @@ window.typerProductionCommeTerminale = typerProductionCommeTerminale;
  * - 'grillesTemplates' : Array des grilles de critères (pour association)
  * 
  * FONCTIONS EXPORTÉES (accessibles globalement):
- * - afficherTableauProductions()
+ * - rafraichirAvertissementsProductions()
  * - afficherFormProduction(id)
  * - sauvegarderProduction()
  * - annulerFormProduction()
  * - modifierEvaluation(id)
- * - supprimerProduction(id)
- * - monterEvaluation(id)
- * - descendreEvaluation(id)
  * - gererChangementTypeProduction()
- * - mettreAJourPonderationTotale()
- * - mettreAJourResumeTypes(evaluations)
  * - getTypeLabel(type)
  * - initialiserModuleProductions()
  * 
@@ -3587,57 +3079,6 @@ async function peuplerEchellesProduction() {
     const echelles = await db.get(cle('echellesTemplates')) || [];
     selectEchelle.innerHTML = '<option value="">Aucune</option>' +
         echelles.map(e => `<option value="${echapperHtml(e.id)}">${echapperHtml(e.nom)}</option>`).join('');
-}
-
-
-/**
- * Supprime une production après confirmation.
- *
- * ⚠ NE PAS RENOMMER - Référencé dans noms_stables.json
- *
- * UTILISÉ PAR : bouton « Supprimer » de la liste (data-action).
- *
- * #626 (31 août 2026) — couche unique (constat M4). Il existait plus haut dans
- * ce fichier une SECONDE définition, plus ancienne, que ce bloc écrasait sur
- * `window` sans jamais l'appeler : elle filtrait la collection HORS de la file,
- * c'est-à-dire le motif que #522 a précisément retiré. C'est elle qui est
- * partie ; la version dans la file est celle qui reste.
- */
-async function supprimerProduction(id) {
-    // #1075, point 3 : une production employée ne part pas ; le refus vient avant le codex.
-    const cible = (db.getSync(getCleProductions(), []) || []).find(p => p && p.id === id);
-    if (cible && !productionSupprimable(id, cible.titre)) return;
-    // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
-    if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('production'))) return;
-    if (!confirm('Supprimer cette production ?')) return;
-
-    // ⚠ L'index est recalculé DANS la file : celui d'avant la confirmation ne
-    // vaut plus rien.
-    let supprimee = false;
-    const ecritLotF = await db.modifier(getCleProductions(), (lues) => {
-        const productions = lues || [];
-        const index = productions.findIndex(p => p.id === id);
-        if (index === -1) return undefined;
-
-        productions.splice(index, 1);
-        supprimee = true;
-        return productions;
-    }, []);
-    if (ecritLotF !== undefined && window.annoncerEcritureUsager) window.annoncerEcritureUsager(getCleProductions());   // lot F : geste hors témoin (supprimerProduction)
-
-    if (!supprimee) return;
-    // #463 : la marque de suppression du trimestre (à l'import par cases, la production revient décochée).
-    if (typeof window.marquerRessourceSupprimee === 'function') window.marquerRessourceSupprimee(id);
-
-    // Recharger la sidebar
-    await afficherListeProductions();
-
-    // Masquer le formulaire si c'était la production affichée
-    if (productionEnEdition === id) {
-        annulerFormProduction();
-    }
-
-    notifications.succes('Production supprimée');
 }
 
 
