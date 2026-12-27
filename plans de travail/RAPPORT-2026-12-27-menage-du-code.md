@@ -152,3 +152,50 @@ Relevé de la démo comparé octet pour octet à celui de la 1.304.0 : identique
 
 1. **Retirer plutôt que rediriger `migrerDonneesSeances`** (voir la preuve ci-dessus). Source, pas stock : un résidu d'ancien format reste où il est, lisible.
 2. **Une nuance de calcul, sans cas connu** : la conversion arrondissait la durée d'une séance au dixième d'heure (13 h à 14 h 50 donnait 1,8) ; lue sans conversion, la même séance donne sa durée exacte. Elle ne valait que pour la clé nue, que plus aucun calcul ne lit.
+
+---
+
+## Lot D. La carte dupliquée et les bibliothèques (#629 M7, #470)
+
+Branche : `lot/1.305-d-carte-et-bibliotheques`, empilée sur le lot C.
+
+### La carte dupliquée garde ses notes de séance (#629, M7)
+
+Les notes d'une leçon (Notes, activités de la séance) vivent hors de la carte, sous `<carte>::<leçon>`. « Dupliquer » gardait les ids des leçons et donnait un id de carte neuf : la copie cherchait ses notes là où rien n'était écrit, et s'ouvrait avec des leçons vides. Les objectifs, rangés dans la carte depuis le 6 août, suivaient déjà.
+
+- `planification-donnees.js` : la copie des notes d'un trimestre à l'autre (`copierSeancesLecons`) et celle du même trimestre (`copierSeancesLeconsDuTrimestreActif`, neuve) passent par un seul corps. Lue sous `<carte source>::<leçon>`, écrite sous `<copie>::<leçon>`, sans rien écraser.
+- `planification-carte.js` : `dupliquerCarte` l'appelle avant de charger la copie. Si le trimestre est clos, la carte n'est pas enregistrée (#1140) : rien d'autre ne s'écrit et la fonction rend `null`.
+- **Le nom se demande dans la fenêtre de l'application** (`uiDialogues.demanderSaisie`), plus dans celle du navigateur. `dupliquerCarte` rend donc une promesse ; son seul appelant (`planification-bibliotheque.js`) l'attend.
+
+**Mots neufs** (écran de l'enseignant·e, aucun mot lu par les élèves) : titre « Dupliquer la carte », libellé « Nom de la copie » (c'était « Nom de la copie : »), bouton « Dupliquer » (c'était « OK »), « Annuler » inchangé. Le nom proposé reste « <nom> (copie) ».
+
+Vu en passant, **inscrit et non touché** : deux autres fenêtres du navigateur restent dans la Carte (« Nom de la nouvelle carte : », « Nouveau nom de la carte : », `planification-carte.js`). Hors de la consigne.
+
+**Laissé de côté, comme la consigne le dit** : supprimer une carte ne supprime pas ses notes de séance. À demander à Grégoire.
+
+### Les bibliothèques gardent leur place (#470, CT-18) : mesuré, déjà tenu
+
+La consigne demandait de garder le défilement et les sections ouvertes après un geste, dans sept endroits de trois fichiers. **Mesuré au navigateur sur la 1.304.0 avant de coder : c'est déjà le cas.** Depuis #1159 (lot 6, 25 oct. 2026), les trois bibliothèques (trimestres, groupes-cours, cours) passent par `BibliothequeUI.creerFenetreListe`, et `BibliothequeUI.fermerModal` retient le défilement, les aperçus dépliés et les groupes ouverts d'une fenêtre que le code ferme pour la redessiner. Les sept endroits ferment et rouvrent par ce chemin.
+
+Aucun code n'est changé. Un banc Chromium neuf le tient pour les trois fenêtres (`bibliotheques-liste-gardent-leur-place-470.spec.js`) : vert sur la 1.304.0, vu rouge en neutralisant la ligne qui retient l'état. **Reste à voir sous WebKit puis sur l'iPad**, comme la consigne le demande : le défilement rendu à une fenêtre redessinée est le genre de chose que Safari peut faire autrement.
+
+Une nuance mesurée, qui n'est pas un défaut : un groupe du bas qui n'existait pas avant le geste (premier « Mettre de côté ») apparaît replié.
+
+### Aucune note ne change
+
+Relevé de la démo comparé octet pour octet à celui de la 1.304.0 : identique.
+
+### Les bancs
+
+| Banc | Ce qui change |
+|---|---|
+| `sentinelle-memos-canevas` (essai 5) | le harnais offre la fenêtre de l'application à la place de celle du navigateur ; l'essai attend la promesse |
+| `planif-barre-lot3.spec`, `planif-memos-canevas.spec`, `bibliotheque-deux-colonnes-1157.spec` | les bancs répondent à la fenêtre de l'application comme une personne (attendre, écrire le nom, confirmer) ; `planif-barre-lot3` vérifie en plus le titre et le nom proposé. 37 essais verts sous Chromium |
+| **neuf** : `sentinelle-menage-1.305-lot-d-carte-dupliquee` | notes et objectifs dans la copie, original et autres cartes intacts ; modifier la copie ne touche pas l'original ; les mots de la fenêtre ; rien d'écrit si la question est annulée ou si le trimestre est clos ; deux copies de suite. **Vue rouge** sur la 1.304.0 (cinq essais sur cinq) |
+| **neuf** : `bibliotheques-liste-gardent-leur-place-470.spec` | voir ci-dessus |
+
+### Suppositions faites
+
+1. **Les mots de la fenêtre « Dupliquer la carte »** (ci-dessus) : choisis par moi, à valider.
+2. **Source, pas stock** : les cartes déjà dupliquées avant ce lot restent sans notes ; rien n'est recopié après coup chez personne. Les notes de l'original, elles, n'ont jamais été perdues.
+3. **Une copie de copie** emporte les notes de la copie dont elle part, pas celles de l'original.

@@ -613,8 +613,25 @@ function importerCarteDepuisTrimestre(trimestreSourceId, carteId) {
  * du trimestre actif.
  */
 function copierSeancesLecons(trimestreSourceId, carteSourceId, nouvelleCarteId, contenuCarte) {
+    _copierSeancesLeconsDepuis(trimestreSourceId + '_planification_seances', carteSourceId, nouvelleCarteId, contenuCarte);
+}
+
+/**
+ * #629, M7 (1.305, lot D) — DUPLIQUER UNE CARTE DANS LE MÊME TRIMESTRE.
+ * La copie garde les ids de ses leçons et reçoit un id de carte neuf : ses notes
+ * de séance (Objectif, Notes, activités) se cherchaient donc sous `<copie>::<leçon>`,
+ * où rien n'était écrit. La carte dupliquée s'ouvrait avec des leçons vides.
+ * Même copie que d'un trimestre à l'autre, la source étant le trimestre actif :
+ * lue sous `<carte source>::<leçon>`, écrite sous `<copie>::<leçon>`, sans rien
+ * écraser, l'original jamais touché.
+ */
+function copierSeancesLeconsDuTrimestreActif(carteSourceId, nouvelleCarteId, contenuCarte) {
+    _copierSeancesLeconsDepuis(cle('planification_seances'), carteSourceId, nouvelleCarteId, contenuCarte);
+}
+
+function _copierSeancesLeconsDepuis(cleStockageSource, carteSourceId, nouvelleCarteId, contenuCarte) {
     try {
-        const seancesSource = db.getSync(trimestreSourceId + '_planification_seances', {}) || {};
+        const seancesSource = db.getSync(cleStockageSource, {}) || {};
         const idsLecons = (contenuCarte.noeuds || []).filter(n => n.type === 'lecon').map(n => n.id);
         if (idsLecons.length === 0) return;
         const cible = db.getSync(cle('planification_seances'), {}) || {};
@@ -656,6 +673,7 @@ window.planificationDonnees = {
     // #1259 (1.287) : le contenu de toutes les cartes du trimestre, par identifiant, en lecture seule (les objectifs des critères).
     lireCartes: function () { const d = getDonnees(); return (d && d.cartes && typeof d.cartes === 'object') ? d.cartes : {}; },
     supprimerCarte: supprimerCarte,
+    copierSeancesLeconsDuTrimestreActif: copierSeancesLeconsDuTrimestreActif,   // #629, M7 : la carte dupliquée garde ses notes de séance
     initialiserSiNecessaire: initialiserSiNecessaire,
     migrerDonneesProto: migrerDonneesProto,
     importerDepuisBibliotheque: importerDepuisBibliotheque,

@@ -59,7 +59,8 @@ function monter(cartes) {
         cleSource: (k, t) => t + '_' + k,
         echapperHtml: (t) => String(t ?? ''),
         requestAnimationFrame: (fn) => { fn(); return 0; },
-        prompt: (q, defaut) => defaut,
+        // 1.305, lot D : `dupliquerCarte` demande le nom dans la fenêtre de l'application, qui rend une promesse.
+        uiDialogues: { demanderSaisie: async (o) => o.valeurInitiale },
         Blob: function (parts) { blobs.push(parts.join('')); },
         URL: { createObjectURL: () => 'blob:banc', revokeObjectURL() {} },
         document: {
@@ -199,8 +200,8 @@ describe('Mémos · les sites qui EMPORTENT', () => {
         expect(b.carte.etat.memos.has(MEMO.id)).toBe(false);
     });
 
-    it('5. dupliquerCarte — la copie a les mémos, indépendants de l\'original', () => {
-        const id = b.carte.dupliquerCarte('carte_1');
+    it('5. dupliquerCarte — la copie a les mémos, indépendants de l\'original', async () => {
+        const id = await b.carte.dupliquerCarte('carte_1');
         expect(id).toBe('carte_2');
         expect(enregistree(b, 'carte_2').memos).toEqual([MEMO]);
         b.carte.etat.memos.get(MEMO.id).texte = 'dans la copie';

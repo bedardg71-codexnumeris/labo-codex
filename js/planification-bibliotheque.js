@@ -593,7 +593,7 @@ async function importerCarteTrimestreVersActif(trimestreId, carteId) {
  */
 async function dupliquerAlignementDuTrimestre(carteId) {
     if (!window.planificationCarte || typeof window.planificationCarte.dupliquerCarte !== 'function') return;
-    var nouvelId = window.planificationCarte.dupliquerCarte(carteId);
+    var nouvelId = await window.planificationCarte.dupliquerCarte(carteId);   // 1.305, lot D : la question du nom est une fenêtre de l'application
     if (!nouvelId) return;
     fermerModalBibliothequeAlignements();
     await afficherBibliothequeAlignements();

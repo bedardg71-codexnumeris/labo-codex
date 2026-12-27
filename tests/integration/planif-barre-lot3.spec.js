@@ -29,6 +29,20 @@ const patternsAttendus = [
 ];
 const estErreurAttendue = (msg) => patternsAttendus.some((re) => re.test(msg));
 
+// 1.305, lot D (27 déc. 2026) : « Dupliquer » demande le nom dans la fenêtre de l'application, plus dans celle du
+// navigateur. Le banc y répond comme une personne : il attend la fenêtre, écrit le nom s'il en a un, confirme.
+async function repondreNomDeLaCopie(page, nom) {
+    await page.locator('#ui-dialogue-saisie').waitFor({ state: 'visible', timeout: 10000 });
+    if (nom != null) await page.locator('#ui-dialogue-saisie').fill(nom);
+    await page.locator('#overlay-ui-dialogue .btn-principal').click();
+    await page.locator('#overlay-ui-dialogue').waitFor({ state: 'detached', timeout: 10000 });
+}
+async function dupliquerCarteActive(page, nom) {
+    const promesse = page.evaluate(() => window.planificationCarte.dupliquerCarte(window.planificationDonnees.getIndex().active));
+    await repondreNomDeLaCopie(page, nom);
+    return promesse;
+}
+
 async function ouvrirCarte(page, { reponsePrompt = null } = {}) {
     const erreurs = [];
     page.on('pageerror', (e) => {
@@ -165,6 +179,9 @@ test('Bibliothèque ▸ ⋮ ▸ Dupliquer : une copie, l’original intact', asy
     await page.click('#planif-btn-bibliotheque');
     const menu = await ouvrirMenuCarte(page, original.id);
     await menu.locator('.biblio-menu-item', { hasText: 'Dupliquer' }).click();
+    await expect(page.locator('#ui-dialogue-titre')).toHaveText('Dupliquer la carte');
+    expect(await page.locator('#ui-dialogue-saisie').inputValue()).toMatch(/ \(copie\)$/);
+    await repondreNomDeLaCopie(page, 'Carte Zêta (copie)');
     await page.waitForTimeout(500);
 
     const apres = await indexCartes(page);
@@ -229,7 +246,7 @@ test('Bibliothèque ▸ ⋮ ▸ Exporter : un fichier JSON de la carte', async (
 test('Bibliothèque ▸ ⋮ ▸ Supprimer : la carte quitte le trimestre actif', async ({ page }) => {
     const erreurs = await ouvrirCarte(page, { reponsePrompt: 'Carte Kappa à supprimer' });
     // Une seconde carte d'abord : la dernière carte ne se supprime pas.
-    await page.evaluate(() => window.planificationCarte.dupliquerCarte(window.planificationDonnees.getIndex().active));
+    await dupliquerCarteActive(page, 'Carte Kappa à supprimer');
     await page.waitForTimeout(300);
     const avant = await indexCartes(page);
     const cible = avant.cartes.find((c) => c.nom === 'Carte Kappa à supprimer');
