@@ -18,10 +18,10 @@ import { tranche } from './_helpers/tranche.js';
 //   · GRILLES — `afficherListeCriteres` et `supprimerCritere`, que plus rien n'atteignait depuis la 1.305.
 //
 // Sept de ces noms étaient au registre des noms protégés : deux accordés par Grégoire le 27 déc. 2026 à
-// 12 h 03, cinq (productions) demandés le même jour dans le fil de la 1.306.
+// 12 h 03, cinq (productions) accordés le même jour à 14 h 01, dans le fil de la 1.306.
 // Les commentaires ne comptent pas : l'histoire peut nommer ce qui est parti.
 //
-// BREAK-TEST (27 déc. 2026) : jouée sur le sommet de la 1.305 (38ff97bd0), les essais rougissent.
+// BREAK-TEST (27 déc. 2026) : jouée sur le sommet de la 1.305 (38ff97bd0), les six essais rougissent.
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sansCommentaires = (code) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '')
@@ -46,7 +46,8 @@ const CONTENEURS = {
     productions: ['champsPortfolio', 'vueProductionsParType', 'tableauEvaluationsContainer', 'nombreEvaluations',
         'ponderationTotale', 'statutPonderation', 'typesEvaluations']
 };
-const PROTEGES_RETIRES = ['afficherListeCriteres', 'supprimerCritere'];
+const PROTEGES_RETIRES = ['afficherListeCriteres', 'supprimerCritere', 'afficherTableauProductions',
+    'mettreAJourPonderationTotale', 'mettreAJourResumeTypes', 'monterEvaluation', 'descendreEvaluation'];
 
 // Le nom entier : `afficherTableauProductionsV2` (donnees-v2.js) et `supprimerCritereGrille`, vivants, ne sont pas visés.
 const nomPresent = (code, nom) => new RegExp('(^|[^A-Za-z0-9_$])' + nom + '($|[^A-Za-z0-9_$])').test(code);
@@ -85,7 +86,24 @@ describe('1.306 · les conteneurs cachés des rétroactions et des productions n
         expect(exportPdf).toContain('const cartouche = window.cartoucheActuel || null;');
     });
 
-    // Les essais 3 et 4 (productions) arrivent avec le commit des productions.
+    it('3. productions : ni les sept fonctions de l\'ancien tableau, ni ses sept conteneurs cachés', () => {
+        expect(survivants(FONCTIONS.productions, nomPresent)).toEqual([]);
+        expect(survivants(CONTENEURS.productions, idPresent)).toEqual([]);
+        for (const id of ['selectionProductions', 'formulaireProduction', 'zone-avertissements-productions']) {
+            expect(source('index.html'), id).toContain(`id="${id}"`);
+        }
+    });
+
+    it('4. productions : la zone « À vérifier » garde chacun de ses appelants', () => {
+        const appels = (fichier) => (source(fichier).match(/rafraichirAvertissementsProductions\(\)/g) || []).length;
+        // productions.js : la définition, puis l'arrivée sur la section, la création, la modification et
+        // « Typer comme terminale ».
+        expect(appels('js/productions.js')).toBe(5);
+        expect(appels('js/productions-bibliotheque-ui.js'), 'ajout depuis la bibliothèque').toBe(1);
+        expect(appels('js/productions-import-export.js'), 'assistant des catégories').toBe(1);
+        expect(appels('js/main.js'), 'après la lecture de la base').toBe(1);
+        expect(source('js/productions.js')).toMatch(/async function rafraichirAvertissementsProductions\(\) \{\s*const productions = await db\.get\(getCleProductions\(\)\) \|\| \[\];\s*afficherAvertissementsProductions\(productions\);\s*\}/);
+    });
 
     it('5. grilles : la liste compacte de l\'ancien éditeur et son bouton « Supprimer » ne reviennent pas', () => {
         expect(survivants(FONCTIONS.grilles, nomPresent)).toEqual([]);

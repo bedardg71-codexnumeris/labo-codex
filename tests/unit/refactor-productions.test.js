@@ -114,16 +114,13 @@ describe('productions — régression refactoring 2026-mai (pures publiques)', (
         // Si une fonction disparaît silencieusement de l'export, ce test
         // attrape la rupture du contrat avec le dispatcher data-action.
         const exportsAttendus = [
-            'afficherTableauProductions',
+            'rafraichirAvertissementsProductions',
             'afficherFormProduction',
             'sauvegarderProduction',
             'annulerFormProduction',
             'modifierProduction',
             'supprimerProduction',
-            'monterEvaluation',
-            'descendreEvaluation',
             'gererChangementTypeProduction',
-            'mettreAJourPonderationTotale',
             'getTypeLabel',
             'initialiserModuleProductions',
             'exporterProductions',

@@ -1772,7 +1772,7 @@
             afficherTableauEchelles();
         }
         // #587 (12 oct. 2026) : la branche « productions » est partie avec sa fonction, dont le
-        // conteneur n'existe pas ; `window.afficherTableauProductions` est celle de productions.js.
+        // conteneur n'existe pas (celle de productions.js, du même nom sur `window`, est partie en 1.306).
     }
 
     // Écouter les événements d'ouverture d'accordéon

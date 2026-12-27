@@ -375,8 +375,12 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(t).not.toMatch(/«Actif»|«Abandon»|exactement 100 %|présence physique et cognitive/);
         const productions = lire('js', 'productions.js');
         expect(productions).toMatch(/\.filter\(p => p && p\.type !== 'artefact-portfolio'\)/);
-        expect(productions).toMatch(/en trop`/);
-        expect(productions).toMatch(/manquant`/);
+        // 1.306 (27 déc. 2026) — CE QUE CE BANC NE PROUVE PLUS. Les deux lignes qui suivaient lisaient
+        // « en trop » et « manquant » dans productions.js : ces mots n'étaient écrits que dans un bloc CACHÉ
+        // de la page (retiré par la 1.306), jamais à l'écran. La phrase de l'Aide ci-dessous n'est donc pas
+        // tenue par l'écran des Productions : le total ne se lit que dans la chaîne d'étapes de la pratique
+        // (étape « Pondération »). Inscrit au rapport de la 1.306 ; la phrase est à trancher par Grégoire.
+        expect(lire('js', 'pratiques-gestion.js')).toMatch(/libelle: 'Pondération', reglee: total === 100/);
         expect(t).toContain('affiche le total et dit ce qui manque ou ce qui est en trop, sans bloquer');
     });
 

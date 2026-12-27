@@ -75,7 +75,8 @@ describe('1.305, lot A · le code sans appelant ne revient pas', () => {
         expect(noms).not.toContain('gererPortfolio');
         expect(noms).not.toContain('chargerArtefactsDisponibles');
         // Témoin : les autres noms protégés des productions y sont toujours, et leur fonction existe.
-        expect(noms).toContain('afficherTableauProductions');
+        // ↻ 1.306 : le témoin était `afficherTableauProductions`, sortie du registre à son tour (accord de Grégoire).
+        expect(noms).toContain('sauvegarderProduction');
         const productions = readFileSync(path.join(racine, 'js', 'productions.js'), 'utf8');
         for (const nom of noms) expect(productions, nom).toMatch(new RegExp('function ' + nom + '\\('));
     });

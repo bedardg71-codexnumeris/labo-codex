@@ -131,16 +131,26 @@ test.describe('Lot F — gestes hors témoin raccordés au codex', () => {
             await retirerCoursDeBibliotheque(c.id);
         })).toBeGreaterThan(0);
 
-        // Productions : descendre la première (monter la deuxième).
-        expect(await signauxPendant(page, async () => {
+        // Productions : supprimer la production ouverte dans la fiche (une production posée par le banc).
+        // ↻ 1.306 (#628) : le geste éprouvé était un chevron de l'ancien tableau caché, retiré avec lui.
+        await page.evaluate(async () => {
             const prods = db.getSync(cle('productions'), []) || [];
-            await monterEvaluation(prods[1].id);
-        })).toBeGreaterThan(0);
-        // Monter la première ne change rien : aucun signal.
+            prods.push({ id: 'P_BANC_LOT_F', titre: 'Production du banc', type: 'travail', ponderation: 0 });
+            db.setSync(cle('productions'), prods);   // security-ok: littéral de banc, aucune source externe
+            Codex.proposerAvantSuppression = async () => true;   // la fenêtre du codex (#1007) a ses propres bancs
+        });
+        // Question refusée : rien n'est écrit, aucun signal.
         expect(await signauxPendant(page, async () => {
-            const prods = db.getSync(cle('productions'), []) || [];
-            await monterEvaluation(prods[0].id);
+            productionEnEdition = 'P_BANC_LOT_F';
+            window.confirm = () => false;
+            await supprimerProductionActive();
         })).toBe(0);
+        expect(await signauxPendant(page, async () => {
+            productionEnEdition = 'P_BANC_LOT_F';
+            window.confirm = () => true;
+            await supprimerProductionActive();
+        })).toBeGreaterThan(0);
+        expect(await page.evaluate(() => (db.getSync(cle('productions'), []) || []).some((p) => p.id === 'P_BANC_LOT_F'))).toBe(false);
 
         // Pratiques et modalités. (`definirPratiqueParDefaut` est partie avec l'îlot de
         // pratiques.js, #469, 12 oct. 2026 : aucun geste ne l'atteignait.)

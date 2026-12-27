@@ -20,11 +20,12 @@ import { chargerScript } from './_helpers/charger-script.js';
 // `supprimerProductionDefinitivement` (une confirmation). La collection lue AVANT
 // la question écrasait tout ce qui s'était enregistré pendant.
 //
-// ⮕ ET UN DÉFAUT DESTRUCTEUR, LATENT, FERMÉ ICI : `descendreEvaluation` testait
-// `index < evaluations.length - 1`. Pour un id introuvable, `index` vaut -1 et
-// ce test est VRAI : l'échange écrivait `evaluations[0] = undefined`, puis
-// l'enregistrait. Non atteignable depuis les chevrons (l'id vient de la ligne
-// affichée), donc jamais vu — mais il détruisait une production.
+// ↻ 1.306 (27 déc. 2026, #628, seconde moitié) : les deux chevrons de l'ancien tableau
+// des productions (monter, descendre) sont retirés avec lui ; ils n'étaient dessinés que
+// dans le bloc caché d'`index.html`. Leurs cas (A.b, A.c, B.a à B.c, C.d) partent avec
+// eux, dont le défaut destructeur que ce lot avait fermé dans la descente (un id
+// introuvable écrivait `evaluations[0] = undefined`). A.d garde sa course, avec la
+// suppression en face du typage.
 //
 // ⚠⚠ LE BANC : chemin IndexedDB rétabli ET clone structuré. Sans le clone, deux
 // lecteurs partagent le même tableau et le break-test refuse de rougir.
@@ -144,8 +145,7 @@ async function monterProductions() {
         productionEnEdition: null,
         afficherListeProductions: async () => {},
         chargerProductionPourModif: async () => {},
-        annulerFormProduction: () => {},
-        mettreAJourPonderationTotale: async () => {}
+        annulerFormProduction: () => {}
     }, win);
 
     // Aides d'affichage appelées par les rafraîchissements : hors sujet ici,
@@ -154,8 +154,7 @@ async function monterProductions() {
     win.calculerEtStockerIndicesCP = () => {};
     win.afficherListeProductions = async () => {};
 
-    for (const f of ['monterEvaluation', 'descendreEvaluation', 'supprimerProduction',
-                     'typerProductionCommeTerminale']) {
+    for (const f of ['supprimerProduction', 'typerProductionCommeTerminale']) {
         if (typeof win[f] !== 'function') throw new Error(f + ' absent du sandbox');
     }
     return { db, win };
@@ -179,78 +178,24 @@ describe('#522 lot 3a · A — deux gestes en rafale gardent LEURS DEUX effets',
     // retiré. A.a (deux verrouillages) et B.d (verrou sur un id absent) partent avec lui ;
     // A.b et A.d gardent leur course, avec un autre geste en face.
 
-    it('A.b un déplacement et une suppression concurrents ne s\'écrasent pas', async () => {
-        const { db, win } = await monterProductions();
-        await db.set(CLE, PRODUCTIONS());   // security-ok: littéral de banc, aucune source externe
-
-        await Promise.all([win.monterEvaluation('P2'), win.supprimerProduction('P3')]);
-
-        const liste = await db.get(CLE);
-        expect(idsDe(liste), 'le déplacement et la suppression tiennent').toBe('P2,P1');
-    });
-
-    it('A.c une descente et une suppression concurrentes s\'appliquent toutes les deux', async () => {
-        const { db, win } = await monterProductions();
-        await db.set(CLE, PRODUCTIONS());   // security-ok: littéral de banc, aucune source externe
-
-        await Promise.all([win.descendreEvaluation('P1'), win.supprimerProduction('P3')]);
-
-        const liste = await db.get(CLE);
-        expect(idsDe(liste), 'les deux effets survivent').toBe('P2,P1');
-        expect(liste.every((p) => p && p.id), 'aucune entrée `undefined`').toBe(true);
-    });
-
-    it('A.d un typage et un déplacement concurrents s\'appliquent tous les deux', async () => {
+    it('A.d un typage et une suppression concurrents s\'appliquent tous les deux', async () => {
         const { db, win } = await monterProductions();
         await db.set(CLE, PRODUCTIONS());   // security-ok: littéral de banc, aucune source externe
 
         await Promise.all([
             win.typerProductionCommeTerminale('P1').catch(() => {}),
-            win.monterEvaluation('P3')
+            win.supprimerProduction('P3')
         ]);
 
         const liste = await db.get(CLE);
         expect(liste.find((p) => p.id === 'P1').type, 'le typage tient').toBe('terminale');
-        expect(idsDe(liste), 'le déplacement tient').toBe('P1,P3,P2');
+        expect(idsDe(liste), 'la suppression tient').toBe('P1,P2');
     });
 });
 
 /* ------------------------------------------------------------ B — les refus */
 
 describe('#522 lot 3a · B — le geste impossible REFUSE, et ne détruit RIEN', () => {
-
-    it('B.a descendreEvaluation sur un id INTROUVABLE ne détruit plus la première production', async () => {
-        // ⚠ LE DÉFAUT FERMÉ PAR CE LOT. `index` valait -1, la condition
-        // `index < length - 1` était VRAIE, et l'échange écrivait
-        // `evaluations[0] = undefined` avant d'enregistrer.
-        const { db, win } = await monterProductions();
-        await db.set(CLE, PRODUCTIONS());   // security-ok: littéral de banc, aucune source externe
-
-        await win.descendreEvaluation('P_FANTOME');
-
-        const liste = await db.get(CLE);
-        expect(JSON.stringify(liste), 'la collection est intacte').toBe(JSON.stringify(PRODUCTIONS()));
-        expect(liste[0], 'la première production n\'est pas devenue `undefined`').toBeTruthy();
-    });
-
-    it('B.b descendreEvaluation sur la DERNIÈRE ne réécrit rien', async () => {
-        const { db, win } = await monterProductions();
-        await db.set(CLE, PRODUCTIONS());   // security-ok: littéral de banc, aucune source externe
-
-        await win.descendreEvaluation('P3');
-
-        expect(JSON.stringify(await db.get(CLE))).toBe(JSON.stringify(PRODUCTIONS()));
-    });
-
-    it('B.c monterEvaluation sur la PREMIÈRE et sur un id absent ne réécrit rien', async () => {
-        const { db, win } = await monterProductions();
-        await db.set(CLE, PRODUCTIONS());   // security-ok: littéral de banc, aucune source externe
-
-        await win.monterEvaluation('P1');
-        await win.monterEvaluation('P_FANTOME');
-
-        expect(JSON.stringify(await db.get(CLE))).toBe(JSON.stringify(PRODUCTIONS()));
-    });
 
     it('B.e deux typages concurrents ne créent QU\'UNE terminale', async () => {
         // ⚠ CE CAS NE MESURE PAS LA COURSE, et c'est assumé : privée de sa file,
@@ -330,16 +275,6 @@ describe('#522 lot 3a · C — la course ne peut pas se rouvrir en silence', () 
         expect(src.slice(debut, debut + 3000)).toMatch(/db\.setSync\(/);
     });
 
-    it('C.d descendreEvaluation refuse explicitement l\'index -1', () => {
-        // La condition `index < length - 1` seule était VRAIE pour -1. Le refus
-        // doit être écrit, pas déduit.
-        const src = lire('js/productions.js');
-        const debut = src.indexOf('function descendreEvaluation(');
-        expect(debut, 'descendreEvaluation introuvable').toBeGreaterThan(-1);
-        const corps = src.slice(debut, debut + 1500);
-        expect(corps, 'le refus de l\'index -1 n\'est pas écrit').toMatch(/index === -1/);
-    });
-
     it('C.e les trois fenêtres d\'attente humaine écrivent DANS la file', () => {
         const cas = {
             'js/productions.js': 'sauvegarderProduction',
@@ -351,8 +286,10 @@ describe('#522 lot 3a · C — la course ne peut pas se rouvrir en silence', () 
             const debut = src.indexOf('function ' + nom + '(');
             expect(debut, `${nom} : introuvable`).toBeGreaterThan(-1);
             const corps = src.slice(debut, debut + 5000);
+            // ↻ 1.306 : `sauvegarderProduction` écrit par `modifierEtAnnoncer` (la file, avec le témoin).
+            // Le motif `db.modifier(` seul ne tenait, pour elle, que par le corps d'une voisine pris dans la tranche.
             expect(corps, `${nom} : n'écrit pas par la file`)
-                .toMatch(/db\.modifier\(/);
+                .toMatch(/(?:db\.modifier|modifierEtAnnoncer)\(/);
         }
     });
 });

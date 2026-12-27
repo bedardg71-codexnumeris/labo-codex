@@ -55,7 +55,7 @@ function charger() {
     ['productionActivite', 'productionTitre', 'productionType', 'productionPonderation',
      'productionGrille', 'btnTexteEvaluation', 'accueilProductions', 'formulaireProduction',
      'btnDupliquerProduction', 'btnSupprimerProduction', 'panneauMetadonneesProduction',
-     'champsPortfolio', 'productionDateEcheance', 'productionContexte',
+     'productionDateEcheance', 'productionContexte',
      'checkboxesPratiquesProduction'].forEach(id => { els[id] = champ(); });
     els['champsPersonnalisesListe'] = conteneurBlocs();
 

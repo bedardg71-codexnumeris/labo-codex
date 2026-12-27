@@ -62,8 +62,7 @@ function monter({ evaluations = [], fichiers = [], verifierEtGererDoublon } = {}
         document: { getElementById: () => elementInerte(), querySelector: () => null, querySelectorAll: () => [], body: elementInerte(), createElement: elementInerte, addEventListener() {} },
         obtenirDonneesSelonMode: () => null,
         Codex: { proposerAvantSuppression: async (g) => { codex.push(g); return true; } },
-        afficherListeProductions: async () => {}, annulerFormProduction: () => {}, mettreAJourPonderationTotale: async () => {},
-        afficherToutesLesProductionsParType: async () => {},
+        afficherListeProductions: async () => {}, annulerFormProduction: () => {},
         productionEnEdition: null,
         ...(verifierEtGererDoublon ? { verifierEtGererDoublon } : {})
     };

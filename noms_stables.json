@@ -24,17 +24,12 @@
     "js/productions.js": {
       "description": "Module Productions (CRUD + tableau + portfolio + verrouillage)",
       "noms": [
-        { "nom": "afficherTableauProductions", "type": "async function", "ligne": 177, "role": "Rend le tableau principal des productions" },
         { "nom": "peuplerEcheancesParGroupe", "type": "function", "ligne": 268, "role": "Peuple les champs d'échéance par groupe-cours" },
         { "nom": "sauvegarderProduction", "type": "async function", "ligne": 805, "role": "Persiste une production (création ou modification)" },
         { "nom": "annulerFormProduction", "type": "function", "ligne": 1075, "role": "Annule le formulaire de production et réinitialise l'état" },
         { "nom": "modifierProduction", "type": "async function", "ligne": 1108, "role": "Ouvre une production existante en édition" },
         { "nom": "supprimerProduction", "type": "async function", "ligne": 1134, "role": "Supprime une production après confirmation" },
-        { "nom": "monterEvaluation", "type": "async function", "ligne": 1229, "role": "Réordonne (monter) une évaluation dans la liste" },
-        { "nom": "descendreEvaluation", "type": "async function", "ligne": 1262, "role": "Réordonne (descendre) une évaluation dans la liste" },
         { "nom": "gererChangementTypeProduction", "type": "function", "ligne": 1298, "role": "Adapte le formulaire selon le type de production sélectionné" },
-        { "nom": "mettreAJourPonderationTotale", "type": "async function", "ligne": 1534, "role": "Recalcule la somme des pondérations et l'affiche" },
-        { "nom": "mettreAJourResumeTypes", "type": "function", "ligne": 1576, "role": "Met à jour le résumé visuel des types d'évaluation" },
         { "nom": "getTypeLabel", "type": "function", "ligne": 1614, "role": "Retourne le libellé d'un type de production" }
       ]
     },
