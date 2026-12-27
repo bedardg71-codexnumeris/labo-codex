@@ -10460,15 +10460,6 @@ body.mode-clair .bloc-rlo-separateur {
 }
 
 /* 🆕 BETA 91: Module grilles (optimisations Phase B) */
-.grille-texte-bleu-leger {
-    color: var(--bleu-leger);
-}
-
-.grille-nowrap {
-    white-space: nowrap;
-}
-
-
 .grille-mt-4 {
     margin-top: 4px;
 }
@@ -10479,17 +10470,6 @@ body.mode-clair .bloc-rlo-separateur {
 
 .grille-flex-1 {
     flex: 1;
-}
-
-.grille-flex-between-mb10 {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-}
-
-.grille-mr-20 {
-    margin-right: 20px;
 }
 
 .grille-texte-critique {

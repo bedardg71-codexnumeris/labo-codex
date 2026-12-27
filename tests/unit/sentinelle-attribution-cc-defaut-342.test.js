@@ -68,7 +68,10 @@ describe('#342 — attribution CC : pas de nom deviné, défaut « Utilisateur·
         const racine = path.resolve(__dirname, '..', '..', 'js');
         const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
         // Aucun autre fichier n'écrit le mot (ni son ancêtre) : ils lisent le point unique.
-        for (const f of ['partage-format.js', 'codex-data.js', 'bibliotheque-ui.js', 'partage-section.js', 'grilles.js',
+        // 1.305, lot E (27 déc. 2026) : `grilles.js` sort de la liste. Son seul site était l'ancienne `dupliquerGrille`,
+        // retirée sans appelant ; les duplications vivantes prennent l'auteur par `BibliothequeUI.obtenirAuteurActif`.
+        expect(lire('grilles.js'), 'grilles.js').not.toMatch(/Utilisateur(·rice)? de Luciole'|'Inconnu'/);
+        for (const f of ['partage-format.js', 'codex-data.js', 'bibliotheque-ui.js', 'partage-section.js',
             'cartouches-bibliotheque.js', 'echelles-bibliotheque.js', 'grilles-bibliotheque.js', 'pratiques-bibliotheque.js', 'productions-bibliotheque.js']) {
             expect(lire(f), f).not.toMatch(/Utilisateur(·rice)? de Luciole'/);
             expect(lire(f), f).toContain("typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu'");

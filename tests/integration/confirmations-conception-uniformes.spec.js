@@ -99,7 +99,6 @@ test('PREUVE · grille · même forme, même coin que l\'échelle', async ({ pag
         await db.set('a2026_grillesTemplates', [{
             id: 'GR_T', nom: 'Grille témoin', criteres: [], dansBibliotheque: true
         }]);
-        await chargerListeGrillesTemplates();
         await creerNouvelleGrille();
         await new Promise(res => setTimeout(res, 400));
         document.getElementById('nomGrilleTemplate').value = 'Grille témoin neuve';

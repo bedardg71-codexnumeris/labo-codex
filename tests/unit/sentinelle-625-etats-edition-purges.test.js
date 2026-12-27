@@ -20,10 +20,13 @@ const racineProjet = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 // plus étroit que son titre.
 //
 // ⮕ CE QUE CE BANC PROUVE, EN EXÉCUTANT LES VRAIS `grilles.js` ET `echelles.js` :
-//   · A — `retourVueHierarchique` (l'« abandon » d'une création de grille) vide
-//     `tempCriteres`, comme `annulerFormEchelle` vide déjà les siens. Le contraste
-//     entre les deux éditeurs est CE constat, et le patron à recopier existait
-//     donc déjà dans le fichier voisin ;
+//   · A — l'« abandon » d'une création de grille ne laisse aucun critère à la grille
+//     suivante. ⚠ 1.305, lot E (27 déc. 2026) : ce cas passait par `retourVueHierarchique`,
+//     l'abandon de l'ANCIEN éditeur, qu'aucun écran n'atteignait et qui est retiré (#628).
+//     La purge de #625 y avait été posée ; l'abandon vivant, « Fermer » (`annulerFormGrille`),
+//     ne vide pas le tampon lui-même : c'est la porte d'entrée en création
+//     (`creerNouvelleGrille`) qui repart de zéro. Les cas A et E éprouvent donc la règle
+//     par son effet, sur le chemin vivant : fermer, créer, enregistrer ;
 //   · B et C — les deux resets de bascule vident les tampons EN PLUS du pointeur ;
 //   · D — LE CAS QUI PORTE LE SENS, et il ne se lit que sur les données : après
 //     une bascule, la branche création du save reste armée (`grilleTemplateActuelle`
@@ -47,7 +50,7 @@ const racineProjet = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 // vérifié — trois faux rouges et un faux vert dans la première version de ce
 // fichier. Le pointeur ne se teste que par son EFFET : en mode édition le save
 // réécrit la grille pointée, en mode création il en ajoute une. C'est ce que font
-// A.b, B.b et C.b, et c'est pour cela qu'ils passent par `chargerGrilleTemplate` /
+// A.b, B.b et C.b, et c'est pour cela qu'ils passent par `chargerGrillePourModif` /
 // `chargerEchellePourModif` au lieu de poser l'état à la main.
 
 /* ------------------------------------------------------------------ harnais */
@@ -58,8 +61,11 @@ function faireDom() {
     const element = (id) => {
         if (!elements[id]) {
             elements[id] = {
-                id, value: '', innerHTML: '', textContent: '', style: {},
-                classList: { add() {}, remove() {}, contains: () => false },
+                id, value: '', innerHTML: '', textContent: '', style: {}, dataset: {},
+                classList: { add() {}, remove() {}, contains: () => false, toggle() {} },
+                // 1.305, lot E : les portes vivantes (`creerNouvelleGrille`, `chargerGrillePourModif`) dessinent davantage.
+                setAttribute() {}, removeAttribute() {}, getAttribute: () => null, appendChild() {},
+                querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, closest: () => null,
                 scrollIntoView() {}, focus() {}, click() {}
             };
         }
@@ -68,6 +74,7 @@ function faireDom() {
     return { element };
 }
 
+const avis = [];   // les avertissements de l'application, pour les lire quand un essai échoue
 function globauxCommuns(store, { element }) {
     return {
         db: {
@@ -86,7 +93,8 @@ function globauxCommuns(store, { element }) {
         echapperHtml: (t) => String(t == null ? '' : t),
         alert: () => {},
         confirm: () => true,
-        notifications: { succes: () => {}, erreur: () => {}, info: () => {}, avertissement: () => {} },
+        notifications: { succes: () => {}, erreur: () => {}, info: () => {}, avertissement: () => {}, warning: (m, d) => { avis.push([m, d]); } },
+        obtenirToutesLesGrillesBibliotheque: () => [],   // 1.305, lot E : lue par la fiche d'une grille ouverte en modification
         genererIdUnique: (p) => p + 'NEUF',
         obtenirIdentiteCCUtilisateur: () => 'test',
         // #1147 : les filtres rendent la liste (le menu la parcourt) ; le reste, du vide.
@@ -115,7 +123,9 @@ function monterGrilles(store = {}) {
         GabaritsUtils: { lirePratiquesSelectionnees: () => [] },
         ajouterContributeurSiNecessaire: (g) => g
     };
-    const win = chargerScript('js/grilles.js', globaux);
+    // 1.305, lot E : monté sur `ui-blocs.js`, comme l'application et comme `monterEchelles` (les portes vivantes dessinent les critères).
+    const win = chargerScript('js/ui-blocs.js', globaux);
+    chargerScript('js/grilles.js', globaux, win);
     return { win, store, element: dom.element, basculer: (t) => { trimestre = t; } };
 }
 
@@ -160,26 +170,32 @@ const DEUX_NIVEAUX = () => ([
 
 /* ---------------------------------------- A — l'abandon d'une création de grille */
 
-describe('#625 · A — « Retour à la vue d\'ensemble » ne laisse aucun critère fantôme', () => {
+describe('#625 · A — fermer une grille en création ne laisse aucun critère fantôme à la suivante', () => {
 
-    it('A.a LE CAS QUI PORTE LE SENS : trois critères saisis, puis abandon → le tampon est vide', () => {
-        const { win } = monterGrilles({ h2026_grillesTemplates: [] });
+    it('A.a LE CAS QUI PORTE LE SENS : trois critères saisis, « Fermer », une grille neuve enregistrée → aucun des trois n\'y est', async () => {
+        const store = { h2026_grillesTemplates: [] };
+        const { win, element } = monterGrilles(store);
         win.tempCriteres = TROIS_CRITERES();
 
-        win.retourVueHierarchique();
+        win.annulerFormGrille();            // « Fermer » : l'abandon vivant
+        await win.creerNouvelleGrille();    // puis la grille suivante
+        element('nomGrilleTemplate').value = 'Grille suivante';
+        await win.sauvegarderGrilleTemplate();
 
-        // Avant #625 : les trois critères survivaient à l'abandon, et
-        // repartaient dans la grille suivante créée par le chemin « select ».
-        expect(win.tempCriteres || [], 'l\'abandon doit vider les critères temporaires').toEqual([]);
+        // Avant #625, par l'ancien éditeur : les trois critères survivaient à l'abandon et
+        // repartaient dans la grille suivante. Par le chemin vivant, elle ne porte que le sien.
+        expect(store.h2026_grillesTemplates).toHaveLength(1);
+        const noms = store.h2026_grillesTemplates[0].criteres.map((c) => c.nom);
+        expect(noms, 'aucun critère de la grille abandonnée').toEqual(['']);
     });
 
     it('A.b l\'abandon purge AUSSI le pointeur d\'édition — les deux moitiés, pas une', async () => {
         const store = { h2026_grillesTemplates: [GRILLE_EXISTANTE()] };
         const { win, element } = monterGrilles(store);
 
-        // Grégoire ouvre G1 en édition, puis abandonne, puis crée autre chose.
-        await win.chargerGrilleTemplate('G1');
-        win.retourVueHierarchique();
+        // Grégoire ouvre G1 en édition, puis ferme, puis crée autre chose.
+        await win.chargerGrillePourModif('G1');
+        win.annulerFormGrille();
         win.tempCriteres = TROIS_CRITERES();
         element('nomGrilleTemplate').value = 'Grille neuve';
         await win.sauvegarderGrilleTemplate();
@@ -224,7 +240,7 @@ describe('#625 · B — la bascule de trimestre vide le tampon de critères', ()
         const { win, element, basculer } = monterGrilles(store);
 
         // G1 ouverte en édition sous H2026, puis bascule sur A2026.
-        await win.chargerGrilleTemplate('G1');
+        await win.chargerGrillePourModif('G1');
         basculer('a2026');
         win.reinitialiserEditeurGrillesApresBascule();
 
@@ -279,29 +295,32 @@ describe('#625 · C — la bascule de trimestre vide les tampons d\'échelle', (
     });
 });
 
-/* ------------- E — T7.3 : la porte « select », présumée morte mais inoffensive */
+/* ------------- E — la porte d'entrée en création repart de zéro */
+// 1.305, lot E (27 déc. 2026) : ce bloc éprouvait la porte « select » de l'ancien éditeur
+// (`chargerGrilleTemplate()` sans id), présumée morte le 31 août, prouvée morte au navigateur le
+// 27 décembre, retirée (#628). La règle reste vraie et se joue sur la porte vivante.
 
-describe('#625 · E — la porte d\'entrée « select » repart de zéro si jamais on l\'atteint', () => {
+describe('#625 · E — la porte d\'entrée en création repart de zéro', () => {
 
-    it('E.a entrer en création par `chargerGrilleTemplate()` ne ressuscite aucun résidu', async () => {
+    it('E.a entrer en création par `creerNouvelleGrille()` ne ressuscite aucun résidu', async () => {
         const { win } = monterGrilles({ h2026_grillesTemplates: [] });
 
-        // Un tampon plein, et l'entrée en création par la porte « select »
-        // (aucun id, `select.value` vide) — le seul chemin qui PRÉSERVAIT le
-        // résidu avant #625, par un `window.tempCriteres = window.tempCriteres || []`.
+        // Un tampon plein, et l'entrée en création : un seul critère, neuf et vide.
         win.tempCriteres = TROIS_CRITERES();
-        await win.chargerGrilleTemplate();
+        await win.creerNouvelleGrille();
 
-        expect(win.tempCriteres, 'une porte d\'ENTRÉE en création remet à zéro').toEqual([]);
+        expect(win.tempCriteres, 'une porte d\'ENTRÉE en création remet à zéro').toHaveLength(1);
+        expect(win.tempCriteres[0].nom).toBe('');
+        expect(TROIS_CRITERES().map((c) => c.id)).not.toContain(win.tempCriteres[0].id);
     });
 
-    it('E.b et elle n\'abîme pas le mode ÉDITION — le témoin qui borne E.a', async () => {
+    it('E.b et l\'entrée en ÉDITION n\'abîme rien — le témoin qui borne E.a', async () => {
         const store = { h2026_grillesTemplates: [GRILLE_EXISTANTE()] };
         const { win } = monterGrilles(store);
 
-        // Avec un id, on n'entre PAS dans la branche création : la grille
-        // existante se charge, et ses critères ne sont pas balayés.
-        await win.chargerGrilleTemplate('G1');
+        // Avec un id, on n'entre PAS en création : la grille existante se charge,
+        // et ses critères ne sont pas balayés.
+        await win.chargerGrillePourModif('G1');
 
         expect(store.h2026_grillesTemplates[0].criteres).toHaveLength(1);
         expect(store.h2026_grillesTemplates[0].criteres[0].nom).toBe('Critère d\'origine');

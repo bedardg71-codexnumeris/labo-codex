@@ -11,7 +11,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 //   · SUPPRIMER  — une grille sans cartouche : la question d'avant, un bouton rouge « Supprimer », le focus sur « Annuler » ;
 //   · REMPLACER  — une échelle qu'une production emploie : l'échelle de remplacement se COCHE (plus de numéro à taper),
 //                  « Remplacer » reste inerte tant que rien n'est coché ;
-//   · NOMMER     — dupliquer une grille : le nom proposé est dans le champ, « Dupliquer » l'écrit.
+//   · NOMMER     — retiré à la 1.305 (lot E) : la question « Dupliquer la grille » appartenait à une fonction sans appelant.
 // Dans chaque essai, une fenêtre du navigateur (`dialog`) qui s'ouvrirait fait échouer l'essai.
 //
 // ▣ BREAK-TEST (fait au lot, voir `plans de travail/RAPPORT-2026-12-24-questions-du-navigateur-678.md`) : remettre
@@ -138,28 +138,6 @@ test.describe('#678 · lot A (1.301) — les questions de la Conception, dans le
         expect(erreurs).toEqual([]);
     });
 
-    test('NOMMER la copie d\'une grille : le nom proposé est dans le champ ; refusée, aucune copie ; acceptée, la copie porte le nom saisi', async ({ page }) => {
-        const { natives, erreurs } = await ouvrir(page, 'grille-criteres', { grillesTemplates: [GRILLE] });
-        const noms = () => page.evaluate(async () => ((await db.get(cle('grillesTemplates'))) || []).map((g) => g.nom));
-
-        // Le refus.
-        await page.evaluate((id) => { window.__fin678 = dupliquerGrille(id); }, GRILLE.id);
-        await expect(fenetre(page)).toBeVisible();
-        await expect(fenetre(page).locator('.modal-titre')).toHaveText('Dupliquer la grille');
-        const champ = fenetre(page).locator('#ui-dialogue-saisie');
-        await expect(champ).toHaveValue('Grille fictive 678 (copie)');
-        await bouton(page, 'Annuler').click();
-        await page.evaluate(() => window.__fin678);
-        expect((await noms()).filter((n) => /678/.test(n))).toEqual(['Grille fictive 678']);
-
-        // L'accord, avec un nom saisi.
-        await page.evaluate((id) => { window.__fin678 = dupliquerGrille(id); }, GRILLE.id);
-        await fenetre(page).locator('#ui-dialogue-saisie').fill('Grille fictive 678, seconde');
-        await bouton(page, 'Dupliquer').click();
-        await page.evaluate(() => window.__fin678);
-        expect((await noms()).filter((n) => /678/.test(n)).sort()).toEqual(['Grille fictive 678', 'Grille fictive 678, seconde']);
-
-        expect(natives, 'aucune fenêtre du navigateur').toEqual([]);
-        expect(erreurs).toEqual([]);
-    });
+    // 1.305, lot E (27 déc. 2026) : l'essai « NOMMER la copie d'une grille » jouait `dupliquerGrille`, seule à demander un
+    // nom, et que rien n'appelait dans l'application. Retirée avec l'ancien éditeur ; « Dupliquer » nomme la copie seul.
 });

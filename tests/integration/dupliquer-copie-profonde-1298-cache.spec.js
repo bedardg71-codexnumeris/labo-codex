@@ -13,7 +13,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 //     partageaient leurs sous-objets EN MÉMOIRE ; modifier l'une modifiait l'autre, et la prochaine écriture de la
 //     clé de l'original l'enregistrait ;
 //   · dans la même clé, deux gestes qui reconstruisent la copie mais reprenaient un sous-objet tel quel :
-//     `dupliquerGrille` (les sous-objets de chaque critère) et `dupliquerPratique` (`calcul_note`).
+//     `dupliquerGrille` (les sous-objets de chaque critère ; retirée à la 1.305, sans appelant) et `dupliquerPratique` (`calcul_note`).
 // Un essai par geste : la collection est GROSSIE pour passer par le cache, le geste est fait, et aucun objet de la
 // copie n'est un objet de l'original (relus par `db.get`, là où le partage vivait). Puis un scénario d'effet de bout
 // en bout pour la grille.
@@ -48,7 +48,9 @@ const GESTES = [
     ['« Utiliser dans ce trimestre » une cartouche', 'bibliothequeCartouches', CARTOUCHE, A + `cartouches_${GRILLE.id}`, 'ajouterCartoucheIndividuelle', [CARTOUCHE.id, GRILLE.id]],
     ['« Utiliser dans ce trimestre » une pratique', 'bibliothequePratiques', PRATIQUE, A + 'pratiquesConfigurables', 'ajouterPratiqueALaSelection', [PRATIQUE.id]],
     ['importer une cartouche d’un autre trimestre', H + `cartouches_${GRILLE.id}`, CARTOUCHE, A + `cartouches_${GRILLE.id}`, 'importerUneCartoucheTrimestre', ['h2032', GRILLE.id, CARTOUCHE.id]],
-    ['dupliquerGrille (reconstruite, critères étalés)', A + 'grillesTemplates', GRILLE, null, 'dupliquerGrille', [GRILLE.id]],
+    // 1.305, lot E (27 déc. 2026) : `dupliquerGrille` (reconstruite, critères étalés) est retirée, sans appelant ; la porte
+    // vivante de la liste prend sa ligne.
+    ['« Dupliquer » une grille depuis la liste', A + 'grillesTemplates', GRILLE, null, 'dupliquerGrilleDepuisSidebar', [GRILLE.id]],
     ['dupliquerPratique (reconstruite, `calcul_note` repris)', A + 'pratiquesConfigurables', PRATIQUE, null, 'dupliquerPratique', [PRATIQUE.id]]
 ];
 

@@ -199,3 +199,65 @@ Relevé de la démo comparé octet pour octet à celui de la 1.304.0 : identique
 1. **Les mots de la fenêtre « Dupliquer la carte »** (ci-dessus) : choisis par moi, à valider.
 2. **Source, pas stock** : les cartes déjà dupliquées avant ce lot restent sans notes ; rien n'est recopié après coup chez personne. Les notes de l'original, elles, n'ont jamais été perdues.
 3. **Une copie de copie** emporte les notes de la copie dont elle part, pas celles de l'original.
+
+## Lot E. L'ancien éditeur de grilles (#628, première moitié)
+
+Branche `lot/1.305-e-ancien-editeur-de-grilles`, sur le lot D.
+
+### La preuve au navigateur, AVANT le retrait
+
+Sept des noms visés étaient au registre des noms protégés ; Grégoire a accordé leur retrait le 27 déc. 2026, « preuve au navigateur d'abord ». La preuve : une copie de la 1.304.0 où chacune des dix fonctions écrit une ligne quand elle tourne, puis 58 essais Chromium des gestes sur les grilles (créer, ouvrir, modifier, ajouter un critère, enregistrer, dupliquer, supprimer, bibliothèque à deux colonnes, garder en bibliothèque, retirer).
+
+| Fonction | Fois vue | Ce qu'elle faisait |
+|---|---|---|
+| `afficherToutesLesGrillesCriteres` | 96 | écrivait dans `#vueGrillesCriteres`, un conteneur du bloc caché d'`index.html` : jamais vu à l'écran |
+| `chargerListeGrillesTemplates` | 96 | écrivait dans `#selectGrilleTemplate`, un `<div>` caché du même bloc : jamais vu à l'écran |
+| les huit autres | 0 | rien : aucun écran ne les atteint |
+
+Les deux fonctions qui tournaient ne produisaient donc rien de visible. La recherche de chaque nom (js/, pages HTML, `data-action`, chaînes, `window.`) ne trouve aucun autre appelant.
+
+### Ce qui est retiré
+
+- `js/grilles.js` : `chargerListeGrillesTemplates`, `chargerGrilleTemplate`, `chargerGrilleEnEdition`, `dupliquerGrille`, `supprimerGrille`, `fermerModalGrilles`, `afficherGrillesCriteres`, `afficherToutesLesGrillesCriteres`, `ajouterCritereAGrille`, `retourVueHierarchique`, leurs expositions sur `window`, et leurs appels dans l'enregistrement, l'initialisation et l'import.
+- `index.html` : les cinq conteneurs cachés `vueGrillesCriteres`, `selectGrilleTemplate`, `nomGrilleContainer`, `aucuneEvalSelectionnee`, `criteresContainer`.
+- `noms_stables.json` : sept lignes (les sept noms accordés pour ce lot ; les deux autres sont partis au lot A).
+- `styles.css` : quatre règles que seul ce code employait (`grille-texte-bleu-leger`, `grille-nowrap`, `grille-flex-between-mb10`, `grille-mr-20`).
+
+### Ce qui reste en place, et pourquoi
+
+- **`afficherListeCriteres` et `supprimerCritere`** : la liste compacte de l'ancien éditeur et son bouton « Supprimer ». Depuis ce lot, plus rien n'ouvre cette liste, donc plus rien n'atteint ces deux fonctions. Je ne les retire pas : `afficherListeCriteres` est au registre des noms protégés et n'était pas dans les neuf noms accordés. **À demander à Grégoire** (un dixième nom), pour la 1.306 qui porte la seconde moitié de #628.
+- `js/config.js`, lignes 233 et 234 : deux commentaires nomment encore l'ancien éditeur. Fichier protégé, non touché.
+- `#formAjoutCritere` et les deux totaux de pondération : lus par le chemin vivant.
+
+### Une trouvaille, sans effet observable
+
+La purge de #625 (les critères saisis puis abandonnés ne reviennent pas dans une grille neuve) vivait dans `retourVueHierarchique`, que rien n'appelait. Le bouton « Fermer » vivant (`annulerFormGrille`) ne purge pas ; c'est `creerNouvelleGrille` qui remet tout à zéro en entrant. Le résultat pour la personne est le même, et `sentinelle-625` le tient désormais par ce chemin (vue rouge en retirant la remise à zéro). Rien de changé dans le code vivant.
+
+### Aucune note ne change
+
+Relevé de la démo comparé octet pour octet à celui de la 1.304.0 : identique.
+
+### Les bancs
+
+| Banc | Ce qui change |
+|---|---|
+| `sentinelle-625-etats-edition-purges` | les cas qui passaient par l'ancien éditeur passent par « Fermer », « Créer une grille » et l'ouverture d'une grille en modification ; revus rouges un à un |
+| `sentinelle-678-conception…` | l'avis « Grille introuvable » se joue par « Garder dans ma bibliothèque » ; `grilles.js` n'a plus de fenêtre de saisie (celle de l'ancienne duplication) |
+| `sentinelle-522-lot2c` | 18 écritures par la file → 17 ; la duplication surveillée devient celle de la liste ; deux portes de suppression au lieu de trois |
+| `sentinelle-contenir-complexite` | 416 → 415 |
+| `sentinelle-467-affichage-echappe` | 123 interpolations nues dans `grilles.js` → 120 |
+| `sentinelle-attribution-cc-defaut-342` | `grilles.js` sort de la liste des fichiers qui lisent le mot du « sans profil » : son seul site était l'ancienne duplication |
+| `sentinelle-type-grille-lot1` (C.i), `carac-476-volet2-duplication` (un essai), `questions-de-l-application-678` (« NOMMER ») | essais retirés : leur seul sujet était `dupliquerGrille` |
+| `grille-mixte-en-points-1103.spec` | lisait « (10 points) » dans la liste compacte de l'ancien éditeur ; lit maintenant le champ « Points » de la fiche vivante |
+| `objectifs-des-criteres-1259.spec` (C) | l'ancienne duplication donnait des identifiants neufs aux critères ; la duplication vivante garde ceux de la source, et l'essai le constate |
+| `ecrans-et-bilan-1259-1261.spec`, `dupliquer-copie-profonde-1298-cache.spec`, `confirmations-conception-uniformes.spec` | passent par la duplication de la liste ; un appel sans effet retiré |
+| quatre harnais (`critere-algorithmique-etape-0`, `-noms`, `bareme-grille-neuve-1120`, `sentinelle-505`) | n'offrent plus les conteneurs retirés |
+| **neuf** : `sentinelle-menage-1.305-lot-e-ancien-editeur-de-grilles` | aucun des dix noms ni des cinq identifiants dans `js/`, `index.html`, `noms_stables.json`. **Vue rouge 3 sur 3 sur la 1.304.0.** |
+
+72 essais Chromium verts sur les huit bancs touchés. Vitest entier depuis `tests/` : 1 202 fichiers, 16 686 verts, 2 rouges (les deux compteurs ci-dessus), accordés puis rejoués seuls, verts.
+
+### Suppositions faites
+
+1. **Aucune fenêtre ne demande plus le nom d'une copie de grille.** Celle de l'ancienne `dupliquerGrille` (« Dupliquer la grille ») n'était atteinte par aucun écran ; « Dupliquer » nomme la copie « … (copie) », comme avant.
+2. **Les identifiants de critères d'une copie** restent ceux de la source : c'est le comportement de la duplication vivante depuis #1298, pas un changement de ce lot.
+

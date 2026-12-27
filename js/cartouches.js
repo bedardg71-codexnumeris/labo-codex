@@ -3965,8 +3965,8 @@ async function copierCartoucheDepuisTrimestre(srcId, grilleSource, cartoucheSour
     // commentaire disait qu'une grille dupliquée en reçoit de neufs. C'est faux depuis #1298 et la
     // décision du 19 nov. : « Dupliquer » (éditeur, barre latérale, bibliothèque) et `copiePropre`
     // (partage, copie d'un autre trimestre) GARDENT les ids des critères, et le rattachement les
-    // retrouve par id. Les ids peuvent différer quand même : une copie faite par `dupliquerGrille`
-    // (grilles.js), qui les régénère mais qu'aucun écran n'atteint plus (mesuré le 19 nov.), ou des
+    // retrouve par id. Les ids peuvent différer quand même : une copie faite par l'ancienne
+    // `dupliquerGrille` (grilles.js), qui les régénérait (aucun écran ne l'atteignait plus le 19 nov. ; retirée, #628, 1.305), ou des
     // critères refaits depuis. Rangée telle quelle, la copie gardait alors les ids de la source, et
     // l'évaluation affichait ses critères à la place de ceux de la grille. Rattachée ici, par id puis par nom.
     const copie = {
