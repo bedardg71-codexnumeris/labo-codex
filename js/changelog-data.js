@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.307 (27 déc. 2026 : demandes n° 319, 321 et 323). Il n'y a pas d'entrée 1.306 : le ménage (n° 321) sort dans cette version et ne change rien à l'écran.
-            // Titre et lignes PROPOSÉS par le fil « Assembler les versions 1.306 et 1.307 », à valider par Grégoire.
+            // Titre et lignes proposés par le fil « Assembler les versions 1.306 et 1.307 », VALIDÉS par Grégoire le 27 déc. 2026, 16 h 39 (Toronto).
             version: '1.307',
             couleur: 'vert',
             titre: 'Un accueil à ta main et une gomme dans Annoter',

@@ -70,6 +70,21 @@ const centre = async (page, selecteur) => {
     return [b.x + b.width / 2, b.y + b.height / 2];
 };
 
+/**
+ * Le centre, une fois la page posée : après un défilement, l'en-tête se resserre et tout remonte de 32 px un instant
+ * plus tard. Sous WebKit chargé, l'appui tombait à côté de la carte (mesuré à l'assemblage de la 1.307.0, 27 déc. 2026).
+ */
+const centreStable = async (page, selecteur) => {
+    let avant = null, suite = 0;
+    await expect.poll(async () => {
+        const c = await centre(page, selecteur);
+        suite = avant && avant[0] === c[0] && avant[1] === c[1] ? suite + 1 : 0;
+        avant = c;
+        return suite;
+    }, { intervals: [120] }).toBeGreaterThanOrEqual(4);
+    return avant;
+};
+
 /** Un `PointerEvent` de doigt, envoyé à l'élément sous le point (comme le ferait le navigateur). */
 const doigt = (page, type, x, y) => page.evaluate(([t, px, py]) => {
     const cible = document.elementFromPoint(px, py) || document.body;
@@ -239,7 +254,7 @@ test('à la souris : glisser une carte d\'un trait ; le clic qui suit ne compte 
 
     // Depuis la banque : la carte se pose où on la lâche. (Une carte de « Cadre », la grille encore à l'écran.)
     await page.locator('#auj-to .auj-to-puce[data-id="calendrier-vue"]').evaluate((n) => n.scrollIntoView({ block: 'end' }));
-    const puce = await centre(page, '#auj-to .auj-to-puce[data-id="calendrier-vue"]');
+    const puce = await centreStable(page, '#auj-to .auj-to-puce[data-id="calendrier-vue"]');
     const cible = await centre(page, '#auj-to .auj-to-case[data-id="calendrier-trimestre"] .auj-to-carte');
     expect(cible[1], 'témoin : la carte visée est à l\'écran').toBeGreaterThan(90);
     await page.mouse.move(puce[0], puce[1]);
@@ -314,7 +329,7 @@ test('au doigt, depuis la banque : la page défile au bord, la carte se pose dan
     await page.locator('#auj-to .auj-to-puce[data-id="labo-etudes"]').scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollBy(0, 200));
     const avant = await page.evaluate(() => window.scrollY);
-    const puce = await centre(page, '#auj-to .auj-to-puce[data-id="labo-etudes"]');
+    const puce = await centreStable(page, '#auj-to .auj-to-puce[data-id="labo-etudes"]');
     await glisserAuDoigt(page, puce, [puce[0], 30]);
     // Tenu au bord du haut : la page remonte, image après image.
     await page.waitForFunction((y) => window.scrollY < y - 100, avant, { timeout: 5000 });
