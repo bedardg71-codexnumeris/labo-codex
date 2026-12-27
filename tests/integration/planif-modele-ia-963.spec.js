@@ -114,8 +114,9 @@ test.describe('#963 · faire relire sa carte par une IA', () => {
         // réécriture à l'identique passerait l'instantané (M5 du banc Vitest).
         await page.evaluate(() => {
             window.__ecritures = [];
+            // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
             const poser = Storage.prototype.setItem;
-            Storage.prototype.setItem = function (k, v) { window.__ecritures.push(k); return poser.call(this, k, v); };
+            Storage.prototype.setItem = function (k, v) { if (k !== 'laboCodex.outilsRecents') window.__ecritures.push(k); return poser.call(this, k, v); };
             ['set', 'setSync'].forEach((m) => {
                 const orig = window.db[m];
                 window.db[m] = function (k, ...r) { window.__ecritures.push(k); return orig.call(this, k, ...r); };

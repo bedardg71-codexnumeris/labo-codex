@@ -119,8 +119,8 @@ export async function releve(page) {
     });
 }
 export const DE_LA_DEMO = /^(db|ls):demo_/;
-// Hors des données : le choix du matériel et l'état des modélisations, sur l'appareil (comme `laboCodex.vue`).
-export const DE_L_APPAREIL = /^ls:laboCodex\.assistance$/;
+// Hors des données : le choix du matériel et l'état des modélisations, sur l'appareil (comme `laboCodex.vue`) ; les écrans récents de « Tes outils » (1.307).
+export const DE_L_APPAREIL = /^(ls:laboCodex\.assistance|(db|ls):laboCodex\.outilsRecents)$/;
 export function ecarts(a, b, garder) {
     return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(garder).filter((k) => a[k] !== b[k]).sort()
         .map((k) => `${k} : ${(a[k] ?? '∅').slice(0, 90)} → ${(b[k] ?? '∅').slice(0, 90)}`);

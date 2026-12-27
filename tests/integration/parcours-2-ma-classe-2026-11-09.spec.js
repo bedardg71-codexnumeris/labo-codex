@@ -383,7 +383,8 @@ test('de « Découvrir » à sa propre classe : « Commencer avec ma classe », 
     // 14 nov. 2026 (essai novice, lot 2b) — vécu par Grégoire : « Refaire » menait droit à la bulle 8 sur 8 ; on ne
     // pouvait ni revoir le parcours, ni le montrer à quelqu'un. Il se rejoue maintenant depuis sa première bulle, EN
     // VISITE : chaque étape déjà réglée se montre avec « Continuer », rien n'avance seul, rien ne s'écrit.
-    const avant = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
+    // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
+    const avant = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k !== 'laboCodex.outilsRecents').sort().map((k) => [k, localStorage.getItem(k)])));
     await item.locator('.assistance-parcours-bouton').click();
     const TITRES = ['Ton trimestre', 'Ton cours', 'Ton profil', 'Ta classe', 'Ton horaire', 'Ton groupe-cours'];
     for (let k = 0; k < TITRES.length; k++) {
@@ -406,7 +407,7 @@ test('de « Découvrir » à sa propre classe : « Commencer avec ma classe », 
     await attendreEtape(page, 8, "Ta classe d'un coup d'œil", { focus: false });
     // Rien ne s'est écrit pendant la visite : le parcours est resté « fait », les données sont les mêmes.
     expect(await page.evaluate(() => Assistance.etatDe('classe'))).toEqual({ etat: 'fait', etape: 0 });
-    expect(await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)]))), 'la visite n\'écrit rien').toBe(avant);
+    expect(await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k !== 'laboCodex.outilsRecents').sort().map((k) => [k, localStorage.getItem(k)]))), 'la visite n\'écrit rien').toBe(avant);
     await bulle(page).getByRole('button', { name: 'Terminer' }).click();
 });
 

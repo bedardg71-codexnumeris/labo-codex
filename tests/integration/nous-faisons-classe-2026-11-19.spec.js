@@ -332,9 +332,10 @@ for (const taille of TAILLES) {
 test('mesure (a) : lancé dans la démo, « Nous faisons » en sort avant sa première bulle ; rien de la démo n’entre dans les vraies données', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirEspaceVide(page, TAILLES[0]);
+    // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
     const reelles = () => page.evaluate(() => {
         const o = {};
-        Object.keys(localStorage).forEach((k) => { if (!/^demo_/.test(k)) o[k] = localStorage.getItem(k); });
+        Object.keys(localStorage).forEach((k) => { if (!/^demo_/.test(k) && k !== 'laboCodex.outilsRecents') o[k] = localStorage.getItem(k); });
         return o;
     });
     const avant = await reelles();

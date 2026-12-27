@@ -264,7 +264,8 @@ test.describe('Bibliothèque IA · les zones de section suivent la case et l\'é
     test('les deux gestes d\'une zone n\'écrivent rien dans le stockage', async ({ page, context, browserName }) => {
         await ouvrir(page, 'conception-pratiques-notation');
         if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-        const photo = () => page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
+        // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
+        const photo = () => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k !== 'laboCodex.outilsRecents').sort().map((k) => [k, localStorage.getItem(k)])));
         // L'ouverture de l'application écrit encore un moment (migrations, démo) : on attend que le stockage se taise,
         // sans quoi une écriture de l'ouverture serait prise pour une écriture du geste.
         let avant = await photo();

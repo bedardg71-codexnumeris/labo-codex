@@ -406,11 +406,12 @@ test.describe('#1229 — la copie de référence', () => {
             window.__ecritures1229 = [];
             const setSync = window.db.setSync.bind(window.db);
             window.db.setSync = function (cle, v) { window.__ecritures1229.push('db:' + cle); return setSync(cle, v); };
+            // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
             const setItem = Storage.prototype.setItem;
-            Storage.prototype.setItem = function (cle, v) { window.__ecritures1229.push('ls:' + cle); return setItem.call(this, cle, v); };
+            Storage.prototype.setItem = function (cle, v) { if (cle !== 'laboCodex.outilsRecents') window.__ecritures1229.push('ls:' + cle); return setItem.call(this, cle, v); };
             const photo = () => {
                 const o = {};
-                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o['ls:' + k] = localStorage.getItem(k); }
+                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== 'laboCodex.outilsRecents') o['ls:' + k] = localStorage.getItem(k); }
                 for (const k of ['annotationsTravaux', 'fichiersTravaux', 'evaluationsSauvegardees']) o['db:' + k] = JSON.stringify(window.db.getSync(window.cle(k)));
                 return o;
             };

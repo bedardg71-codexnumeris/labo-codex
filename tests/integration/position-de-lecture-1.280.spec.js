@@ -220,11 +220,12 @@ test.describe('Position de lecture dans la visionneuse (1.280, lot 1)', () => {
     });
 
     test('la mémoire est celle de la séance : rien n’est écrit chez l’utilisateur', async ({ page }) => {
-        const avant = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+        // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
+        const avant = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k !== 'laboCodex.outilsRecents').sort()));
         await lireA(page, 0.6);
         await versPage(page, 'pageSuivante');
         await ouvrir(page, 'FTPOSB');
-        const apres = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+        const apres = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k !== 'laboCodex.outilsRecents').sort()));
         expect(apres).toBe(avant);
     });
 });
