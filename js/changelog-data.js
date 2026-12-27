@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.305 (27 déc. 2026 : demandes n° 314, 315, 316, 317, 318 et 320).
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.305.0 », à valider par Grégoire.
+            // Titre et lignes proposés par le fil « Assembler la version 1.305.0 », VALIDÉS par Grégoire le 27 déc. 2026, 14 h (Toronto).
             version: '1.305',
             couleur: 'orange',
             titre: 'Des cartes d’alignement dupliquées avec leurs notes de séance',
