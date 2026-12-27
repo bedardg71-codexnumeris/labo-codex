@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.304 (27 déc. 2026 : demandes n° 282, 285, 286 et 313).
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.304.0 », à valider par Grégoire.
+            version: '1.304',
+            couleur: 'vert',
+            titre: 'Un accueil qui suit ton trimestre',
+            items: [
+                'Accueil&nbsp;: les trois cartes changent maintenant selon le moment du trimestre&nbsp;: semaine de cours, semaine sans cours, fin des cours, puis entre deux trimestres. Elles suivent les dates que tu as posées dans Cadre&nbsp;› Trimestre.',
+                'Semaine de cours&nbsp;: tu vois la leçon du jour et son objectif, les productions à remettre et à évaluer, puis les élèves à surveiller&nbsp;: absences aux deux derniers cours, travail non remis, résultat récent sous le seuil minimal de réussite.',
+                'Semaine sans cours et fin des cours&nbsp;: l’accueil donne la date du retour et tes deux prochaines leçons. Ensuite, il compte les jours avant la remise des notes, estime le temps d’évaluation par jour et montre les notes tout près du seuil de réussite.',
+                'Entre deux trimestres&nbsp;: une carte rappelle ce qu’il reste à terminer (bilan, appréciation, clôture) et une autre ce qu’il faut préparer. Ce qui est déjà fait porte la mention «&nbsp;Fait&nbsp;».',
+                'Agenda de l’accueil&nbsp;: les congés, les journées particulières et les échéances de la semaine y sont nommés. Le samedi et le dimanche, il montre la semaine qui vient.',
+                'Services d’aide&nbsp;: l’accueil du centre d’aide et celui des services adaptés suivent aussi le trimestre&nbsp;: dossiers à relancer, dossiers à compléter, puis bilans à préparer.',
+                'Deux corrections à l’accueil&nbsp;: un travail non remis est signalé même si son échéance est posée par groupe, et la leçon du jour vient de la carte d’alignement que tu as ouverte, pas d’une ancienne version.'
+            ]
+        },
+        {
             // 1.303 (26 déc. 2026 : demandes n° 262, 265, 269, 274, 296, 297, 303, 304, 309 et 310). Il n'y a pas d'entrée 1.302 (voir 1.299).
             // Titre et lignes VALIDÉS par Grégoire le 26 déc. 2026, 18 h 30.
             version: '1.303',
