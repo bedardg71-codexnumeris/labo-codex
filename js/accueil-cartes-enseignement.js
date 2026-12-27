@@ -7,7 +7,11 @@
      cours       « Aujourd'hui » et « Au programme » · « Tes productions » · « À surveiller cette semaine » ;
      sans-cours  le congé et la date de retour · « Tes productions » · « Pour le retour » (les deux prochaines leçons) ;
      fin         les jours qui restent · « Ce qu'il reste à évaluer » · « Notes à regarder avant la remise ».
-   `entre` et `inconnu` gardent les cartes d'avant (accueil-aujourdhui.js) ; `entre` est le lot D.
+     entre       (lot D, 27 déc. 2026) le trimestre terminé et le début du suivant · « Pour terminer l'automne »
+                 (bilan, appréciation, clore) · « Pour préparer l'hiver » (créer le trimestre, productions, pratique).
+                 Un geste fait se marque « Fait » quand une donnée le prouve ; aucun bouton ne clôt ni ne crée :
+                 chacun ouvre l'écran concerné.
+   `inconnu` garde les cartes d'avant (accueil-aujourdhui.js), et `entre` aussi avant le tout premier trimestre.
 
    Module SANS LECTURE : il ne touche ni `db` ni le document. L'accueil (accueil-aujourdhui.js) lit, et lui passe
    ce qu'il a lu (`lu`) ; ce module trie, compte et écrit le HTML. Il n'écrit aucune donnée, ne recalcule aucune
@@ -74,7 +78,24 @@
         productionsNonRemises: (n) => (n > 1 ? `${n} productions non remises` : 'Une production non remise'),
         presDuSeuil: (note) => `${note}, tout près du seuil de réussite`,
         aucuneNoteARegarder: 'Aucune production non remise, et aucune note tout près du seuil de réussite.',
-        voirMesResultats: 'Voir mes résultats'
+        voirMesResultats: 'Voir mes résultats',
+        /* Entre deux trimestres (lot D ; E6, E15 à E20 de la consigne), PROPOSÉS, à relire par Grégoire. */
+        trimestreTermine: (deSaison) => (deSaison ? `Ton trimestre ${deSaison} est terminé.` : 'Ton trimestre est terminé.'),
+        commenceDans: (saison) => `${saison || 'Le prochain trimestre'} commence dans `,
+        commenceAujourdhui: (saison) => `${saison || 'Le prochain trimestre'} commence aujourd’hui.`,
+        pourTerminer: (saison) => `Pour terminer ${saison || 'le trimestre'}`,
+        pourPreparer: (saison) => `Pour préparer ${saison || 'le prochain trimestre'}`,
+        fait: 'Fait',
+        ouvrir: 'Ouvrir', importer: 'Importer', clore: 'Clore', creer: 'Créer',
+        faireTonBilan: 'Faire ton bilan', bilanSous: 'Ce qui a bien été, ce qui a moins bien été',
+        ajouterAppreciation: 'Ajouter l’appréciation', appreciationSous: 'Les réponses de tes élèves sur ton enseignement',
+        appreciationPartielle: (faites, groupes) => `Faite pour ${faites} groupe${faites > 1 ? 's' : ''} sur ${groupes}`,
+        dansCeTrimestre: 'Se fait dans ce trimestre, à rouvrir dans Cadre › Trimestre',
+        cloreLeTrimestre: 'Clore le trimestre', cloreSous: 'À faire en dernier',
+        cloreApres: (saison) => `Possible une fois ${saison || 'le prochain trimestre'} créé et activé`,
+        creerLeTrimestre: 'Créer le trimestre', creerSous: 'Dates, congés, horaire et groupes',
+        revoirProductions: 'Revoir tes productions', productionsSous: 'Celles à garder, à changer ou à retirer',
+        revoirPratique: 'Revoir ta pratique', pratiqueSous: 'La façon dont la note se construit'
     };
 
     const pad = (n) => String(n).padStart(2, '0');
@@ -96,14 +117,19 @@
     /* ---------------------------- Le HTML commun ---------------------------- */
     const NAV = {
         presences: 'suivi|suivi-saisie', carte: 'conception|conception-carte', productions: 'conception|conception-productions',
-        evaluer: 'evaluations|evaluations-liste', profil: 'suivi|suivi-profil', groupe: 'suivi|suivi-groupe', resultats: 'evaluations|evaluations-tableau'
+        evaluer: 'evaluations|evaluations-liste', profil: 'suivi|suivi-profil', groupe: 'suivi|suivi-groupe', resultats: 'evaluations|evaluations-tableau',
+        bilan: 'labo|labo-bilan', trimestre: 'calendrier|calendrier-trimestre', pratique: 'conception|conception-pratiques-notation'
     };
     const bouton = (mot, param, classes) => `<button type="button" class="btn ${classes || 'btn-neutre'}" data-action="naviguerAccueilCarte" data-param="${param}">${esc(mot)}</button>`;
 
-    /** Une ligne de carte : { sur, titre, sous, bouton, param } ; tout est échappé ici. */
+    /**
+     * Une ligne de carte : { sur, titre, sous, bouton, param } ; tout est échappé ici. `fait` (lot D) : la marque
+     * « Fait » à la place du bouton ; sans `bouton` ni `fait`, la ligne n'a pas de geste.
+     */
     function ligne(l) {
+        const geste = l.fait ? `<span class="auj-fait">${esc(MOTS.fait)}</span>` : (l.bouton ? bouton(l.bouton, l.param, 'btn-neutre auj-ligne-bouton') : '');
         return `<li class="auj-ligne"><div class="auj-ligne-texte">${l.sur ? `<div class="auj-attenue auj-ligne-sur">${esc(l.sur)}</div>` : ''}<div class="auj-ligne-titre">${esc(l.titre)}</div><div class="auj-attenue">${esc(l.sous)}</div></div>
-            ${bouton(l.bouton, l.param, 'btn-neutre auj-ligne-bouton')}</li>`;
+            ${geste}</li>`;
     }
 
     const titreDeCarte = (id, mot) => `<h3 class="auj-bloc-titre" id="${id}">${esc(mot)}</h3>`;
@@ -345,17 +371,82 @@
         return `<p class="auj-texte">${esc(MOTS.coursTermines)}</p><p class="auj-texte">${reste}</p>`;
     }
 
+    /* ---------------------------- Entre deux trimestres (lot D) ---------------------------- */
+    const majuscule = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+    /** « d’automne », « de printemps », depuis « l’automne », « le printemps » ; '' sans saison reconnue. */
+    const deSaison = (saison) => (saison ? (saison.startsWith('le ') ? 'de ' + saison.slice(3) : 'd’' + saison.slice(2)) : '');
+    const jours = (n) => (n > 1 ? `${n} jours` : '1 jour');
+
+    /** Le trimestre est terminé ; le suivant commence dans N jours (E15, E6). Un congé saisi ce jour-là est nommé. */
+    function aujourdhuiEntre(lu) {
+        const m = lu.moment;
+        const s = m.suivant;
+        const debut = !s ? '' : (s.dansJours >= 1
+            ? `<p class="auj-texte">${esc(MOTS.commenceDans(majuscule(s.saison)))}<strong>${esc(jours(s.dansJours))}</strong>, le ${esc(jourEtMois(s.dateDebut))}.</p>`
+            : `<p class="auj-texte">${esc(MOTS.commenceAujourdhui(majuscule(s.saison)))}</p>`);
+        return (m.conge ? `<p class="auj-texte">${esc(MOTS.conge(m.conge.motif))}</p>` : '')
+            + `<p class="auj-texte">${esc(MOTS.trimestreTermine(deSaison(m.termine.saison)))}</p>` + debut;
+    }
+
+    /**
+     * Un geste qui se fait DANS le trimestre terminé (bilan, appréciation) : « Fait » si une donnée le prouve ; son
+     * bouton tant que ce trimestre est l'actif ; ensuite (l'hiver est activé), la ligne dit où il se fait encore.
+     */
+    function gesteDuTrimestre(termine, fait, titre, sous, mot) {
+        if (fait) return { titre, sous, fait: true };
+        if (termine.actif) return { titre, sous, bouton: mot, param: NAV.bilan };
+        return { titre, sous: MOTS.dansCeTrimestre, bouton: MOTS.voir, param: NAV.trimestre };
+    }
+
+    /**
+     * « Clore le trimestre » : on ne clôt jamais un trimestre actif (`archiverTrimestre`). Tant qu'il l'est, la ligne
+     * dit ce qu'elle attend, sans bouton (E19, S6) ; ensuite son bouton ouvre Cadre › Trimestre, où se trouve « Clore ».
+     */
+    function ligneClore(m) {
+        if (m.termine.archive) return { titre: MOTS.cloreLeTrimestre, sous: MOTS.cloreSous, fait: true };
+        if (m.termine.actif) return { titre: MOTS.cloreLeTrimestre, sous: MOTS.cloreApres(m.suivant && m.suivant.saison) };
+        return { titre: MOTS.cloreLeTrimestre, sous: MOTS.cloreSous, bouton: MOTS.clore, param: NAV.trimestre };
+    }
+
+    /** « Pour terminer l'automne » : le bilan, l'appréciation, la clôture. `lu.entre` : { bilanFait, appreciation: { faites, groupes } }. */
+    function cartePourTerminer(lu) {
+        const m = lu.moment;
+        const a = lu.entre.appreciation || { faites: 0, groupes: 0 };
+        const toutes = a.groupes > 0 && a.faites >= a.groupes;
+        const appreciation = gesteDuTrimestre(m.termine, toutes, MOTS.ajouterAppreciation, MOTS.appreciationSous, MOTS.importer);
+        if (!toutes && a.faites > 0 && m.termine.actif) appreciation.sous = MOTS.appreciationPartielle(a.faites, a.groupes);
+        return titreDeCarte('auj-b2', MOTS.pourTerminer(m.termine.saison)) + liste([
+            gesteDuTrimestre(m.termine, !!lu.entre.bilanFait, MOTS.faireTonBilan, MOTS.bilanSous, MOTS.ouvrir),
+            appreciation, ligneClore(m)]);
+    }
+
+    /** « Pour préparer l'hiver » : créer le trimestre (« Fait » dès qu'un trimestre à venir existe), les productions, la pratique. */
+    function cartePourPreparer(lu) {
+        const s = lu.moment.suivant;
+        return titreDeCarte('auj-b3', MOTS.pourPreparer(s && s.saison)) + liste([
+            s ? { titre: MOTS.creerLeTrimestre, sous: MOTS.creerSous, fait: true }
+                : { titre: MOTS.creerLeTrimestre, sous: MOTS.creerSous, bouton: MOTS.creer, param: NAV.trimestre },
+            { titre: MOTS.revoirProductions, sous: MOTS.productionsSous, bouton: MOTS.voir, param: NAV.productions },
+            { titre: MOTS.revoirPratique, sous: MOTS.pratiqueSous, bouton: MOTS.voir, param: NAV.pratique }]);
+    }
+
+    /** Entre deux trimestres ; null avant le tout premier trimestre (rien n'est terminé) : les cartes d'avant restent. */
+    const cartesEntre = (lu) => ((lu.entre && lu.moment.termine) ? [aujourdhuiEntre(lu), cartePourTerminer(lu), cartePourPreparer(lu)] : null);
+
     const CARTES = {
         'cours': (lu) => [aujourdhuiEnCours(lu), carteProductions(lu, false), carteASurveiller(lu)],
         'sans-cours': (lu) => [aujourdhuiSansCours(lu), carteProductions(lu, true), cartePourLeRetour(lu)],
-        'fin': (lu) => [aujourdhuiEnFin(lu), carteResteAEvaluer(lu), carteNotesARegarder(lu)]
+        'fin': (lu) => [aujourdhuiEnFin(lu), carteResteAEvaluer(lu), carteNotesARegarder(lu)],
+        'entre': cartesEntre
     };
 
     /**
      * Les trois cartes du moment, en HTML : [aujourd'hui (sans sa tête : salutation, titre et date), deuxième, troisième].
-     * null pour un moment que ce module ne couvre pas (`entre`, `inconnu`) : l'accueil garde alors ses cartes d'avant.
+     * null pour un moment que ce module ne couvre pas (`inconnu`, et `entre` avant le tout premier trimestre) : l'accueil
+     * garde alors ses cartes d'avant.
      * @param {Object} lu - ce que l'accueil a lu : { moment, isoAuj, lundi, gcId, groupe, seances, lecon(seance),
-     *   productions, lignes, etudiants, attente, presences, evaluations, seuil, notePassage, noteDuCours(da) }
+     *   productions, lignes, etudiants, attente, presences, evaluations, seuil, notePassage, noteDuCours(da) } ;
+     *   entre deux trimestres : { moment, isoAuj, entre: { bilanFait, appreciation: { faites, groupes } } }
      */
     function construire(lu) {
         const faire = lu && lu.moment ? CARTES[lu.moment.moment] : null;

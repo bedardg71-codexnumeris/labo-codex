@@ -312,10 +312,10 @@ describe('la première carte et « Pour le retour »', () => {
         expect(c).toBe('Pour le retour Aucune séance à venir dans l’horaire de ce groupe.');
     });
 
-    it('`entre` et `inconnu` : ce module ne rend rien, l’accueil garde ses cartes d’avant', () => {
+    it('`inconnu`, et `entre` sans trimestre terminé : ce module ne rend rien, l’accueil garde ses cartes d’avant (lot D : `entre` a ses cartes, voir accueil-entre-deux-trimestres-2026-12-27)', () => {
         expect(Cartes.construire(lu({ moment: { moment: 'entre' } }))).toBeNull();
         expect(Cartes.construire(lu({ moment: { moment: 'inconnu' } }))).toBeNull();
-        expect(['cours', 'sans-cours', 'fin', 'entre', 'inconnu'].map(Cartes.couvre)).toEqual([true, true, true, false, false]);
+        expect(['cours', 'sans-cours', 'fin', 'entre', 'inconnu'].map(Cartes.couvre)).toEqual([true, true, true, true, false]);
     });
 });
 
@@ -356,8 +356,8 @@ describe('l’accueil choisit ses cartes selon le moment, en lecture seule', () 
         expect(avecRetenue).toContain('Castor L. 59,6 %');
     });
 
-    it('entre deux trimestres, sans dates, sans groupe ou sans horaire : null, les cartes d’avant restent', () => {
-        expect(cartes(store(), '2027-01-05')).toBeNull();                                   // entre
+    it('entre deux trimestres sans trimestre terminé au registre, sans dates, sans groupe ou sans horaire : null, les cartes d’avant restent', () => {
+        expect(cartes(store(), '2027-01-05')).toBeNull();                                   // entre, le registre des trimestres est vide
         expect(cartes(store({ a2026_cadreCalendrier: {} }), '2026-10-28')).toBeNull();      // inconnu
         expect(cartes(store({ seances: {} }), '2026-10-28')).toBeNull();                    // horaire pas calculé
         expect(cartes(store(), '2026-10-28', [], {}, null)).toBeNull();                      // aucun groupe actif

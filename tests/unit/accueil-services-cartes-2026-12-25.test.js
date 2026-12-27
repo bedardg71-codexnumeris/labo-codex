@@ -308,10 +308,11 @@ describe('R · les règles', () => {
         }
     });
 
-    it('entre deux trimestres, sans dates ou sans calendrier : les cartes d’avant restent', async () => {
+    it('entre deux trimestres sans trimestre terminé au registre, sans dates ou sans calendrier : les cartes d’avant restent (lot D : `entre` a ses cartes)', async () => {
         const s = await serviceAdapte();
         const sansDates = Object.assign({}, CALENDRIER, { cadre: {} });
-        for (const a of [accueil(s.m, '2027-01-05'), accueil(s.m, '2026-10-28', { calendrier: sansDates }), accueil(s.m, '2026-10-28', { calendrier: null })]) {
+        const sansRegistre = Object.assign({}, CALENDRIER, { trimestres: [] });
+        for (const a of [accueil(s.m, '2027-01-05', { calendrier: sansRegistre }), accueil(s.m, '2026-10-28', { calendrier: sansDates }), accueil(s.m, '2026-10-28', { calendrier: null })]) {
             expect(a.texte(1)).toContain('En attente');
             expect(a.texte(2)).toContain('Ce qui ressort cette semaine');
         }

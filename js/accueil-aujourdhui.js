@@ -21,8 +21,11 @@
        échéances de la semaine ; samedi et dimanche, il montre la semaine qui vient ;
      - les trois cartes selon le moment (25 déc. 2026, lot B) : en semaine de cours, en congé ou en semaine sans
        cours, et de la fin des cours à la remise des notes, ce module LIT et `AccueilCartesEnseignement`
-       (accueil-cartes-enseignement.js) écrit les cartes ; entre deux trimestres, sans dates, sans groupe actif ou
-       sans horaire, les trois cartes d'avant restent ;
+       (accueil-cartes-enseignement.js) écrit les cartes ; sans dates, sans groupe actif ou sans horaire, les trois
+       cartes d'avant restent ;
+     - entre deux trimestres (27 déc. 2026, lot D) : « Pour terminer l'automne » et « Pour préparer l'hiver » ; ce
+       module lit ce qui prouve qu'un geste est fait (auto-réflexion du bilan, appréciation rangée) dans le trimestre
+       terminé, actif ou non ;
      - la leçon d'une séance vient de la carte d'alignement OUVERTE de ce cours, sinon de la plus récente (#1393) ;
      - « Tes outils » : huit outils, dans l'ordre du trimestre.
    =================================== */
@@ -508,16 +511,54 @@
         };
     }
 
+    /* ---------- Entre deux trimestres (27 déc. 2026, lot D) : ce qui prouve qu'un geste est fait, LU ici ---------- */
+    /** Une donnée du trimestre terminé : par le chemin habituel s'il est l'actif, sinon à sa clé (`<id>_…`). */
+    function lireDuTrimestre(t, nom, defaut) {
+        if (t.actif) return lire(nom, defaut);
+        try { const v = db.getSync(t.id + '_' + nom, defaut); return v == null ? defaut : v; }
+        catch (e) { return defaut; }
+    }
+
+    const rempli = (v) => v != null && (typeof v === 'object' ? Object.values(v).some(rempli) : String(v).trim() !== '');
+
+    /** L'auto-réflexion du bilan (`autoreflexionBilan`) porte-t-elle au moins une réponse ou un commentaire ? */
+    function reflexionRemplie(r) {
+        if (!r || typeof r !== 'object') return false;
+        const questions = (bloc) => ((bloc && Array.isArray(bloc.questions)) ? bloc.questions : []).filter(Boolean);
+        return questions(r.blocA).some((q) => rempli(q.reponses) || rempli(q.commentaire))
+            || rempli(r.blocB && r.blocB.reponses)
+            || questions(r.blocC).some((q) => rempli(q.reponses));
+    }
+
+    /** Les groupes-cours du trimestre terminé, et combien ont leur appréciation rangée (`AppreciationEnseignement.lire`). */
+    function appreciationsDuTrimestre(t) {
+        const A = window.AppreciationEnseignement;
+        const groupes = lireDuTrimestre(t, 'groupesCours', []);
+        const liste = (Array.isArray(groupes) ? groupes : []).filter((g) => g && g.id);
+        const faites = (A && typeof A.lire === 'function') ? liste.filter((g) => !!(t.actif ? A.lire(g.id) : A.lire(g.id, t.id))).length : 0;
+        return { faites, groupes: liste.length };
+    }
+
+    /** Ce que les cartes d'entre deux trimestres demandent ; sans trimestre terminé, `entre` est null (cartes d'avant). */
+    function lireEntre(aujourdhui, moment) {
+        const t = moment.termine;
+        return { moment, isoAuj: iso(aujourdhui),
+            entre: t ? { bilanFait: reflexionRemplie(lireDuTrimestre(t, 'autoreflexionBilan', null)), appreciation: appreciationsDuTrimestre(t) } : null };
+    }
+
     /**
      * Les trois cartes selon le moment du trimestre : [aujourd'hui, deuxième, troisième], ou null pour garder les cartes
-     * d'avant (aucun groupe actif, horaire pas encore calculé, données illisibles ; `entre` : lot D ; `inconnu` : S8).
+     * d'avant (aucun groupe actif, horaire pas encore calculé, données illisibles ; `inconnu` : S8). Entre deux
+     * trimestres (lot D), ni groupe ni horaire ne sont demandés : le trimestre qui vient peut n'en avoir aucun.
      */
     function cartesDuMoment(gc, seancesParDate, donnees, aujourdhui) {
         const C = window.AccueilCartesEnseignement;
-        if (!C || !gc || !donnees || !Object.keys(seancesParDate).length) return null;
-        const moment = momentDuTrimestre(aujourdhui);
+        const moment = C ? momentDuTrimestre(aujourdhui) : null;
         if (!moment || !C.couvre(moment.moment)) return null;
-        const cartes = C.construire(lireLeMoment(gc, seancesParDate, donnees, aujourdhui, moment));
+        const pret = !!gc && !!donnees && Object.keys(seancesParDate).length > 0;
+        const lu = moment.moment === 'entre' ? lireEntre(aujourdhui, moment) : (pret ? lireLeMoment(gc, seancesParDate, donnees, aujourdhui, moment) : null);
+        const cartes = lu ? C.construire(lu) : null;
+        if (!cartes) return null;
         const tete = `<p class="auj-salutation">${esc(salutation(new Date()))}</p><h3 class="auj-bloc-titre" id="auj-b1">Aujourd’hui</h3><div class="auj-date">${esc(dateLongue(aujourdhui))}</div>`;
         return [tete + cartes[0], cartes[1], cartes[2]];
     }
@@ -549,6 +590,6 @@
     }
 
     window.AccueilAujourdhui = { generer: genererAujourdhui, semaine: semaine, _leconDeLaSeance: leconDeLaSeance, _formuleSelonHeure: formuleSelonHeure, _salutation: salutation, _genererEnAttente: genererEnAttente,
-        _genererAgenda: genererAgenda, _genererCeQuiRessort: genererCeQuiRessort, _momentDuTrimestre: momentDuTrimestre, _cartesDuMoment: cartesDuMoment, _carteDuCours: carteDuCours,
+        _genererAgenda: genererAgenda, _genererCeQuiRessort: genererCeQuiRessort, _momentDuTrimestre: momentDuTrimestre, _cartesDuMoment: cartesDuMoment, _carteDuCours: carteDuCours, _reflexionRemplie: reflexionRemplie,
         contexteCalendrier: contexteCalendrier };   // lu aussi par la vue des services, pour son propre accueil
 })();

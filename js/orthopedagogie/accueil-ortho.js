@@ -34,8 +34,12 @@
  *   sans-cours  le congé et le retour, « Dossiers à compléter », « Pour le retour » ;
  *   fin         les jours restants ; centre d'aide : « Avant de faire ton bilan », « Ton trimestre en chiffres » ;
  *               services adaptés : « Épisodes à fermer ou à poursuivre », « Le chemin parcouru ».
- * Entre deux trimestres (lot D, à venir), sans dates ou sans `calendrier` : les trois cartes d'avant, inchangées.
- * Aucun bouton n'écrit : chacun ouvre un dossier ou un écran. Mots PROPOSÉS (C1 à C5, A1 à A4 de la consigne).
+ *   entre       (lot D, 27 déc. 2026) le trimestre terminé et le début du suivant, « Pour terminer l'automne », « Pour
+ *               préparer l'hiver » : centre d'aide, les bilans à copier, le trimestre à créer, les listes à revoir, les
+ *               interventions à reprendre ; services adaptés, les bilans d'épisode, les épisodes qui se poursuivent,
+ *               les processus et les codes. Une ligne faite se marque « Fait » quand une donnée le prouve.
+ * Sans dates, sans `calendrier`, ou avant le tout premier trimestre : les trois cartes d'avant, inchangées.
+ * Aucun bouton n'écrit, ne copie ni ne crée : chacun ouvre un dossier ou un écran. Mots PROPOSÉS (C1 à C6, A1 à A5 de la consigne).
  */
 (function () {
     'use strict';
@@ -124,7 +128,27 @@
         deA: (nom, de, a) => `« ${nom} » : de ${de} à ${a}`,
         sansChangement: (nom) => `« ${nom} » : sans changement`,
         etAutresProcessus: (n) => `et ${compte(n, 'autre processus', 'autres processus')}`,
-        etAutres: (n) => `et ${compte(n, 'autre', 'autres')}`
+        etAutres: (n) => `et ${compte(n, 'autre', 'autres')}`,
+        // Entre deux trimestres (lot D ; C6 et A5 de la consigne). PROPOSÉS, à relire par Grégoire.
+        trimestreTermine: (deSaison) => (deSaison ? `Le trimestre ${deSaison} est terminé.` : 'Le trimestre est terminé.'),
+        commenceDans: (saison) => `${saison || 'Le prochain trimestre'} commence dans `,
+        commenceAujourdhui: (saison) => `${saison || 'Le prochain trimestre'} commence aujourd’hui.`,
+        pourTerminer: (saison) => `Pour terminer ${saison || 'le trimestre'}`,
+        pourPreparer: (saison) => `Pour préparer ${saison || 'le prochain trimestre'}`,
+        fait: 'Fait', copier: 'Copier',
+        copierLeBilan: 'Copier le bilan collectif', pourLaDirection: 'Pour ton département ou ta direction',
+        dansCeTrimestre: 'Se copie dans ce trimestre, à rouvrir dans la vue étendue, sous Cadre',
+        copierLesBilans: 'Copier les bilans individuels', pourLesEtudiants: 'Pour les étudiant·es qui le demandent',
+        creerLeTrimestre: 'Créer le trimestre', datesEtConges: 'Dates et congés, dans la vue étendue, sous Cadre',
+        revoirCoursEtBesoins: 'Revoir les cours et les besoins', listesDuCentre: 'Les listes de ton centre d’aide',
+        etudiantsARevoir: 'Étudiant·es à revoir',
+        aReprendre: (n, mois) => (n ? compte(n, 'intervention à reprendre', 'interventions à reprendre') + (mois ? ` en ${mois}` : '') : 'Aucune intervention à reprendre'),
+        copierLesBilansDEpisode: 'Copier les bilans d’épisode',
+        episodesFermes: (n) => (n ? compte(n, 'épisode fermé ce trimestre', 'épisodes fermés ce trimestre') : 'Aucun épisode fermé ce trimestre'),
+        sePoursuivent: (n) => (n === 1 ? '1 épisode se poursuit' : n ? `${n} épisodes se poursuivent` : 'Aucun épisode ne se poursuit'),
+        aReprendreDes: (mois) => (mois ? `À reprendre dès ${mois}` : 'À reprendre au prochain trimestre'),
+        revoirProcessus: 'Revoir tes processus', processusSous: 'Ceux que tu observes et leurs critères',
+        revoirCodes: 'Revoir tes codes', codesSous: 'Tes codes d’erreurs et de processus'
     });
 
     /** Toutes les séances du service QUI COMPTENT (sans les retirées, 1.290, lot A), chacune avec son dossier : [{ seance, dossier }], par date. */
@@ -277,9 +301,12 @@
 
     /* ------------------------------------------------------------------ Les cartes selon le moment (lot C, 25 déc. 2026) */
 
-    /** Une ligne : un titre, une ou plusieurs lignes atténuées, et un bouton qui ouvre un dossier ou un écran (aucun n'écrit). */
+    /**
+     * Une ligne : un titre, une ou plusieurs lignes atténuées, et un bouton qui ouvre un dossier ou un écran (aucun n'écrit).
+     * `vers` : { dossierId } ou { ecran } ; { fait: true } (lot D) : la marque « Fait » à la place du bouton ; absent : aucun geste.
+     */
     function ligneVers(o, titre, sous, bouton, vers) {
-        const geste = !vers ? '' : vers.dossierId
+        const geste = !vers ? '' : vers.fait ? `<span class="auj-fait">${o.esc(C.fait)}</span>` : vers.dossierId
             ? `<button type="button" class="btn btn-neutre auj-ligne-bouton" data-action="VueOrthopedagogie.relire" data-param="${o.esc(vers.dossierId)}">${o.esc(bouton)}</button>`
             : `<button type="button" class="btn btn-neutre auj-ligne-bouton" data-action="VueOrthopedagogie.aller" data-param="${o.esc(vers.ecran)}">${o.esc(bouton)}</button>`;
         return `<li class="auj-ligne"><div class="auj-ligne-texte"><div class="auj-ligne-titre">${o.esc(titre)}</div>${[].concat(sous).filter(Boolean).map((t) => `<div class="auj-attenue">${o.esc(t)}</div>`).join('')}</div>
@@ -431,9 +458,77 @@
             : phraseVide(o, C.aucunChemin));
     }
 
+    /* ------------------------------------------------------------------ Entre deux trimestres (lot D, 27 déc. 2026) */
+    const deSaison = (saison) => (saison ? (saison.startsWith('le ') ? 'de ' + saison.slice(3) : 'd’' + saison.slice(2)) : '');
+    const moisDe = (s) => { const d = dateDe(s); return d ? MOIS[d.getMonth()] : ''; };
+
+    /** Le trimestre est terminé ; le suivant commence dans N jours. Les séances du jour, s'il y en a. */
+    function aujourdhuiEntre(o, range, aujourdhui, moment) {
+        const s = moment.suivant;
+        const saison = s && s.saison ? majuscule(s.saison) : '';
+        const debut = !s ? '' : (s.dansJours >= 1
+            ? `<p class="auj-texte">${o.esc(C.commenceDans(saison))}<strong>${o.esc(compte(s.dansJours, 'jour', 'jours'))}</strong>, le ${o.esc(jourDit(s.dateDebut))}.</p>`
+            : `<p class="auj-texte">${o.esc(C.commenceAujourdhui(saison))}</p>`);
+        const duJour = F().seancesDuJour(range, iso(aujourdhui));
+        return teteAujourdhui(o, aujourdhui)
+            + (moment.conge ? `<p class="auj-texte">${o.esc(C.conge(moment.conge.motif))}</p>` : '')
+            + `<p class="auj-texte">${o.esc(C.trimestreTermine(deSaison(moment.termine.saison)))}</p>` + debut
+            + (duJour.length ? seancesDuJourHTML(o, duJour) : '');
+    }
+
+    const carteDeLignes = (o, n, mot, lignes) => titreDeCarte(o, n, mot) + `<ul class="auj-liste">${lignes.join('')}</ul>`;
+
+    /**
+     * Centre d'aide. Le bilan collectif se copie à son écran, qui montre le trimestre ACTIF : tant que le trimestre
+     * terminé l'est, le bouton l'ouvre ; ensuite, la ligne dit où il se copie encore. Les bilans individuels se copient
+     * dans chaque dossier, où les trimestres précédents restent lisibles.
+     */
+    function cartePourTerminerCentre(o, moment) {
+        const t = moment.termine;
+        return carteDeLignes(o, 2, C.pourTerminer(t.saison), [
+            t.actif ? ligneVers(o, C.copierLeBilan, C.pourLaDirection, C.copier, { ecran: 'bilan' }) : ligneVers(o, C.copierLeBilan, C.dansCeTrimestre),
+            ligneVers(o, C.copierLesBilans, C.pourLesEtudiants, C.voir, { ecran: 'dossiers' })]);
+    }
+
+    /** « Créer le trimestre » : « Fait » dès qu'un trimestre à venir existe ; sinon la ligne dit où il se crée (la vue des services n'y mène pas). */
+    const ligneCreer = (o, moment) => ligneVers(o, C.creerLeTrimestre, C.datesEtConges, '', moment.suivant ? { fait: true } : null);
+
+    function cartePourPreparerCentre(o, range, moment) {
+        const s = moment.suivant;
+        const aReprendre = F().interventionsEnCours(range, { trimestreId: moment.termine.id });
+        return carteDeLignes(o, 3, C.pourPreparer(s && s.saison), [
+            ligneCreer(o, moment),
+            ligneVers(o, C.revoirCoursEtBesoins, C.listesDuCentre, C.voir, { ecran: 'cours' }),
+            ligneVers(o, C.etudiantsARevoir, C.aReprendre(aReprendre.length, s ? moisDe(s.dateDebut) : ''), C.voir, aReprendre.length ? versLesDossiers(aReprendre) : { ecran: 'dossiers' })]);
+    }
+
+    /** Services adaptés : ni note ni bilan collectif ; les bilans d'épisode se copient dans chaque dossier. */
+    function cartePourTerminerAdaptes(o, range, moment, jour) {
+        const fermes = F().episodesFermes(range, moment.termine.dateDebut, jour);
+        return carteDeLignes(o, 2, C.pourTerminer(moment.termine.saison), [
+            ligneVers(o, C.copierLesBilansDEpisode, C.episodesFermes(fermes), C.voir, { ecran: 'dossiers' })]);
+    }
+
+    function cartePourPreparerAdaptes(o, range, moment) {
+        const s = moment.suivant;
+        const ouverts = F().episodesOuverts(range);
+        return carteDeLignes(o, 3, C.pourPreparer(s && s.saison), [
+            ligneVers(o, C.sePoursuivent(ouverts.length), ouverts.length ? C.aReprendreDes(s ? moisDe(s.dateDebut) : '') : '', C.voir, ouverts.length ? versLesDossiers(ouverts) : null),
+            ligneVers(o, C.revoirProcessus, C.processusSous, C.voir, { ecran: 'processus' }),
+            ligneVers(o, C.revoirCodes, C.codesSous, C.voir, { ecran: 'codes' })]);
+    }
+
+    /** Entre deux trimestres ; null avant le tout premier trimestre (rien n'est terminé) : les cartes d'avant restent. */
+    function cartesEntre(o, range, aujourdhui, moment) {
+        if (!moment.termine) return null;
+        const tete = aujourdhuiEntre(o, range, aujourdhui, moment);
+        if (o.centreAide) return [tete, cartePourTerminerCentre(o, moment), cartePourPreparerCentre(o, range, moment)];
+        return [tete, cartePourTerminerAdaptes(o, range, moment, iso(aujourdhui)), cartePourPreparerAdaptes(o, range, moment)];
+    }
+
     /**
      * Les trois cartes du moment : [aujourd'hui, la deuxième, la troisième] ; null quand le moment n'a pas les siennes
-     * (entre deux trimestres, dates absentes, pas de calendrier) : les cartes d'avant restent.
+     * (dates absentes, pas de calendrier, avant le tout premier trimestre) : les cartes d'avant restent.
      */
     function cartesDuMoment(o, range, aujourdhui) {
         const AM = window.AccueilMoment;
@@ -442,6 +537,7 @@
         const jour = iso(aujourdhui);
         if (moment.moment === 'cours') return [aujourdhuiEnCours(o, range, aujourdhui), carteInterventionsEnCours(o, range), carteARelancer(o, range, jour)];
         if (moment.moment === 'sans-cours') return [aujourdhuiSansCours(o, range, aujourdhui, moment), carteACompleter(o, range), cartePourLeRetour(o, range, jour)];
+        if (moment.moment === 'entre') return cartesEntre(o, range, aujourdhui, moment);
         if (moment.moment !== 'fin') return null;
         if (!o.centreAide) return [aujourdhuiEnFin(o, range, aujourdhui, moment), carteEpisodes(o, range), carteChemin(o, range)];
         const bilan = F().bilanCollectif(range, o.trimestreId);

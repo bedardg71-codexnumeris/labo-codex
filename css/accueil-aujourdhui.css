@@ -100,7 +100,8 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 /* Les cartes selon le moment (25 déc. 2026, lot B) : un second titre dans la première carte (« Au programme »),
    et le mot au-dessus d'une ligne (« S'en vient », « À évaluer »). Rien d'autre de neuf : les classes d'avant. */
 .auj-bloc-titre--suite { margin-top: 14px; }
-.auj-ligne-sur { margin: 0; font-size: 0.78rem; }
+.auj-ligne-sur { margin: 0; font-size: var(--taille-petit); }   /* à l’échelle des tailles de la 1.298 (réunion du lot B, 27 déc.) */
+.auj-fait { flex: 0 0 auto; font-size: var(--taille-controle); font-weight: 600; color: var(--texte-secondaire); }   /* 1.304, lot D : un geste fait, à la place de son bouton */
 .auj-total { margin-top: 6px; }   /* le temps estimé de tout ce qui attend (14 déc. 2026) */
 .auj-voir { margin: 6px 0 0; }
 .auj-lien { background: none; border: none; padding: 0; color: var(--accent-primaire); cursor: pointer; font: inherit; font-size: var(--taille-controle); min-height: 44px; }

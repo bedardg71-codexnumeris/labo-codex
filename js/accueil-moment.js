@@ -14,7 +14,7 @@
                  reprise, et aujourd'hui n'est pas un congé ;
      sans-cours  entre ces dates, un jour de congé, ou une semaine sans aucun jour de cours ;
      fin         de `finCours` (exclu) à `remiseNotes` en enseignement, à `finTrimestre` dans les services ;
-     entre       après cette date, ou avant `dateDebut` ;
+     entre       après cette date, ou avant `dateDebut` ; `termine` nomme alors le trimestre que l'on vient de finir ;
      inconnu     aucune date saisie.
 
    Samedi et dimanche, on regarde la semaine qui vient.
@@ -141,10 +141,25 @@
         const actifFini = finis.find((x) => x.t.actif) || null;
         const dernierFini = finis.slice().sort((a, b) => a.dates.limite.localeCompare(b.dates.limite)).pop() || null;
         const aTerminer = actifFini || dernierFini;
-        const forme = (x) => (x ? { id: x.t.id, nom: x.t.nom || '', saison: nomDeSaison(x.t), actif: !!x.t.actif, dateDebut: x.dates.dateDebut, limite: x.dates.limite } : null);
+        const forme = (x) => (x ? { id: x.t.id, nom: x.t.nom || '', saison: nomDeSaison(x.t), actif: !!x.t.actif, archive: !!x.t.archive, dateDebut: x.dates.dateDebut, limite: x.dates.limite } : null);
         const suivant = forme(aVenir);
         if (suivant) suivant.dansJours = ecartEnJours(isoJour, suivant.dateDebut);
-        return { suivant, aTerminer: forme(aTerminer) };
+        // Le dernier trimestre fini, clos ou non (lot D) : une fois clos, il n'est plus « à terminer », mais la carte
+        // « Pour terminer » le montre encore, avec ses gestes faits.
+        const dernier = liste.filter((x) => x.dates.limite && x.dates.limite < isoJour)
+            .sort((a, b) => a.dates.limite.localeCompare(b.dates.limite)).pop() || null;
+        return { suivant, aTerminer: forme(aTerminer), dernierFini: forme(dernier), actif: forme(liste.find((x) => x.t.actif) || null) };
+    }
+
+    /**
+     * Le trimestre que l'on vient de finir, entre deux trimestres (lot D des cartes de l'accueil) : l'actif s'il est
+     * fini (sa date limite est passée, ou ses notes livrées sont rangées) ; sinon le dernier trimestre fini, clos ou
+     * non (l'hiver est déjà activé). null hors du moment `entre`, et avant le tout premier trimestre.
+     */
+    function trimestreTermine(moment, jour, dates, autour) {
+        if (moment !== 'entre') return null;
+        const actifFini = !!dates.dateDebut && jour >= dates.dateDebut;
+        return (actifFini && autour.actif) || autour.dernierFini;
     }
 
     /** Lequel des cinq moments, à ce jour ('AAAA-MM-JJ'), pour ces dates (`datesDuCadre`). */
@@ -186,7 +201,7 @@
             moment, type, aujourdhui: jour, finDeSemaine, lundi, semaine, conge, retour,
             dateDebut: dates.dateDebut, finCours: dates.finCours, limite: dates.limite, natureLimite: dates.natureLimite,
             joursRestants: (moment === 'fin' && dates.limite) ? ecartEnJours(jour, dates.limite) : null,
-            suivant: autour.suivant, aTerminer: autour.aTerminer
+            suivant: autour.suivant, aTerminer: autour.aTerminer, termine: trimestreTermine(moment, jour, dates, autour)
         };
     }
 

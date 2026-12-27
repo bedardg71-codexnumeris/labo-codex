@@ -11,7 +11,7 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 // =======================================================================
 //
 // Dans la démo (automne 2025), l'horloge du navigateur posée à chacun des moments : les trois cartes sous l'agenda
-// changent de titre ; entre deux trimestres, les cartes d'avant restent (lot D). L'accueil n'écrit rien. À la fin des
+// changent de titre, entre deux trimestres aussi (lot D, 27 déc. 2026). L'accueil n'écrit rien. À la fin des
 // cours, « Notes à regarder » nomme des élèves : à la bascule en anonymisation, plus aucun de ces prénoms.
 // Les règles et les mots sont éprouvés par tests/unit/accueil-cartes-enseignement-2026-12-25.test.js.
 
@@ -34,7 +34,8 @@ const MOMENTS = [
     ['une semaine de cours (29 oct. 2025)', '2025-10-29T10:00:00', ['Aujourd’hui', 'Tes productions', 'À surveiller cette semaine']],
     ['une semaine sans cours (14 oct. 2025)', '2025-10-14T10:00:00', ['Aujourd’hui', 'Tes productions', 'Pour le retour']],
     ['de la fin des cours à la remise des notes (17 déc. 2025)', '2025-12-17T10:00:00', ['Aujourd’hui', 'Ce qu’il reste à évaluer', 'Notes à regarder avant la remise']],
-    ['entre deux trimestres (5 janv. 2026) : les cartes d’avant', '2026-01-05T10:00:00', ['Aujourd’hui', 'En attente', 'Ce qui ressort cette semaine']]
+    // Lot D (27 déc. 2026). Le trimestre de la démo ne dit pas sa saison dans son nom : des mots sans saison.
+    ['entre deux trimestres (5 janv. 2026)', '2026-01-05T10:00:00', ['Aujourd’hui', 'Pour terminer le trimestre', 'Pour préparer le prochain trimestre']]
 ];
 
 for (const [nom, quand, attendus] of MOMENTS) {
@@ -51,6 +52,20 @@ for (const [nom, quand, attendus] of MOMENTS) {
         expect(erreurs).toEqual([]);
     });
 }
+
+test('entre deux trimestres : « Clore » attend sans bouton, et « Faire ton bilan » ouvre Labo › Bilan sans rien écrire', async ({ page }) => {
+    await ouvrirLaDemo(page, '2026-01-05T10:00:00');
+    expect(await carte(page, 'auj-b1')).toContain('Ton trimestre est terminé.');
+    const terminer = page.locator('.auj-bloc').nth(1);
+    await expect(terminer.locator('.auj-ligne-titre')).toHaveText(['Faire ton bilan', 'Ajouter l’appréciation', 'Clore le trimestre']);
+    await expect(terminer.locator('.auj-ligne').nth(2)).toContainText('Possible une fois le prochain trimestre créé et activé');
+    await expect(terminer.locator('.auj-ligne').nth(2).locator('button')).toHaveCount(0);
+    const trimestres = () => page.evaluate(() => JSON.stringify(window.db.getSync('trimestres')));
+    const avant = await trimestres();
+    await terminer.getByRole('button', { name: 'Ouvrir' }).click();
+    await expect(page.locator('#section-labo')).toBeVisible();
+    expect(await trimestres()).toBe(avant);
+});
 
 test('une semaine de cours : la séance du jour, « Au programme » et les présences', async ({ page }) => {
     await ouvrirLaDemo(page, '2025-10-29T10:00:00');

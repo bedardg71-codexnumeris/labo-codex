@@ -196,8 +196,21 @@
         return (B && trimestreId) ? B.calculer(range, trimestreId) : null;
     }
 
+    /**
+     * Entre deux trimestres (lot D, 27 déc. 2026), services adaptés : combien d'épisodes ont été fermés pendant le
+     * trimestre terminé (de `debut` à `jour`, bornes comprises). Lecture seule.
+     */
+    function episodesFermes(range, debut, jour) {
+        let n = 0;
+        ((range && range.dossiers) || []).forEach((dossier) => ((dossier && dossier.episodes) || []).forEach((e) => {
+            const fin = e && e.fin ? String(e.fin) : '';
+            if (fin && fin <= jour && (!debut || fin >= debut)) n += 1;
+        }));
+        return n;
+    }
+
     window.AccueilOrthoFaits = Object.freeze({
         JOURS_SANS_SEANCE, suivis, seancesDuService, seancesDuJour, derniereSeance, seancesAVenir, observationsCourantes,
-        aRelancer, interventionsEnCours, aCompleter, episodesOuverts, cheminParcouru, bilanCollectif
+        aRelancer, interventionsEnCours, aCompleter, episodesOuverts, cheminParcouru, bilanCollectif, episodesFermes
     });
 })();
