@@ -21,6 +21,20 @@
 
     var CHANGELOG = [
         {
+            // 1.305 (27 déc. 2026 : demandes n° 314, 315, 316, 317, 318 et 320).
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.305.0 », à valider par Grégoire.
+            version: '1.305',
+            couleur: 'orange',
+            titre: 'Des cartes d’alignement dupliquées avec leurs notes de séance',
+            items: [
+                'Carte d’alignement&nbsp;: quand tu dupliques une carte, la copie garde maintenant les notes et les activités de chaque leçon. Avant, ses leçons s’ouvraient vides. Une copie faite avant cette version reste sans notes, mais tu peux dupliquer de nouveau l’originale.',
+                'Carte d’alignement&nbsp;: supprimer une carte supprime aussi les notes de séance de ses leçons. Avant, elles restaient dans tes données sans que tu puisses les voir.',
+                'Importation&nbsp;: si un fichier n’a pas pu être importé, le bilan paraît en orange et reste à l’écran jusqu’à ce que tu choisisses «&nbsp;OK&nbsp;». Avant, il paraissait en vert, puis s’effaçait.',
+                'Importation&nbsp;: un fichier que tu as désigné comme «&nbsp;Jeton de reprise&nbsp;» est maintenant reconnu comme une reprise quand Luciole te signale deux fichiers pour une même production.',
+                'Doublons à l’importation&nbsp;: le champ qui servait à renommer un fichier est retiré. Tu peux toujours importer le fichier quand même ou annuler.'
+            ]
+        },
+        {
             // 1.304 (27 déc. 2026 : demandes n° 282, 285, 286 et 313).
             // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.304.0 », à valider par Grégoire.
             version: '1.304',
