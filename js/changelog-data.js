@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.303 (26 déc. 2026 : demandes n° 262, 265, 269, 274, 296, 297, 303, 304, 309 et 310). Il n'y a pas d'entrée 1.302 (voir 1.299).
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.303.0 » ; à valider par Grégoire avant la mise en ligne.
+            // Titre et lignes VALIDÉS par Grégoire le 26 déc. 2026, 18 h 30.
             version: '1.303',
             couleur: 'vert',
             titre: 'Clore un trimestre définitivement et en garder le portrait',
