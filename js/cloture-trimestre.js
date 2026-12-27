@@ -100,7 +100,8 @@ var MOTS = {
         remplace: function(propose) { return 'Remplacer par « ' + propose + ' »'; },
         masque: 'Retirer le mot'
     },
-    limites: 'Anonymisé ne veut pas dire sans risque : un texte peut désigner quelqu\'un sans le nommer, et dans un petit groupe une combinaison rare peut suffire à le reconnaître. Relis le fichier avant de le partager.',
+    // 26 déc. 2026 (Grégoire) : la phrase finale est celle de l'Aide, plus prudente que « Relis le fichier avant de le partager ».
+    limites: 'Anonymisé ne veut pas dire sans risque : un texte peut désigner quelqu\'un sans le nommer, et dans un petit groupe une combinaison rare peut suffire à le reconnaître. Garde ce fichier pour toi.',
     enregistrer: 'Enregistrer le fichier',
     fichierEnregistre: function(nom) { return 'Fichier enregistré : ' + nom; },
     fichierRefuse: 'Aucun fichier gardé : c\'est ton choix.',

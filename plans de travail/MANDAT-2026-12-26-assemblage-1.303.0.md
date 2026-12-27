@@ -4,7 +4,7 @@
 
 ⚠ À NE LANCER qu'une fois la 1.301.0 en ligne, `main` jointe à la branche, la release refaite et Vitest vert. Le fil d'assemblage donne alors les deux sha (sommet, `origin/main`).
 
-Mise en ligne : PAS approuvée par Grégoire. L'accord est à lui demander. Elle se fait depuis le nuage, pas par la session du Mac.
+Mise en ligne : acceptée d'avance par Grégoire si Safari est vert (carte, 26 déc. 2026, 20 h 14), pour cette version seulement. Elle se fait depuis le nuage, pas par la session du Mac.
 
 ```
 Mandat : verdict WebKit de la 1.303.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. Mémoire du Mac : 16 Go ; la garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
@@ -32,7 +32,7 @@ Contenu, sur `assemblage/1.303.0-2026-12-26` (sommet : le sha donné au lancemen
 
 ## Conditions de la mise en ligne
 
-1.301.0 en ligne. Verdict vert. Accord de Grégoire : À DEMANDER. Nouvelles (titre et sept lignes) : VALIDÉES par Grégoire (26 déc., 18 h 30). Un rouge inexpliqué arrête tout. Les demandes 303, 304, 309 et 310 sortent ensemble, jamais séparées : l'Aide décrit la fermeture des suivis.
+1.301.0 en ligne. Verdict vert. Accord : Grégoire, 26 déc. 2026, 20 h 14 (carte, « Oui, si Safari est vert »), pour cette version seulement. Nouvelles (titre et sept lignes) : VALIDÉES par Grégoire (26 déc., 18 h 30). Un rouge inexpliqué arrête tout. Les demandes 303, 304, 309 et 310 sortent ensemble, jamais séparées : l'Aide décrit la fermeture des suivis.
 
 ## Fait dans le nuage
 
@@ -45,4 +45,5 @@ Contenu, sur `assemblage/1.303.0-2026-12-26` (sommet : le sha donné au lancemen
 - Essais sur la page réelle, données fictives, Chromium et WebKit de Linux : « Clore » puis « Clore définitivement » un trimestre de 24 élèves aux noms marqués, plus un nom ni un numéro dans la base, le stockage local, la mémoire ou les fichiers, et l'autre trimestre intact ; fermeture d'un suivi avec relecture des textes de sous-groupe, aucun nom connu dans le fichier ; fusion avec un codex d'avant la fermeture, la rangée « Suivi longitudinal » paraît et ses deux réponses tiennent après rechargement.
 - Mise à jour réelle, reçue par « Recharger », de la 1.301.0 à la 1.303.0, sous Chromium et WebKit de Linux : aucune note ne change, aucune donnée ne disparaît ; rouverte serveur arrêté, sans erreur.
 - Neuf anciens codex fictifs (1.154.1 à 1.287.0, plus un jeu réuni) ouverts par la 1.301.0 et par la 1.303.0 : mêmes données et mêmes fichiers.
-- Vus en route, déjà en ligne, non corrigés : le bilan de la fusion écrit « 1 différence gardée telles qu'ici » (accord, `js/codex.js`). Dans la version : la fenêtre de clôture dit « Relis le fichier avant de le partager », l'Aide dit « Garde ce fichier pour toi ».
+- Après les suites : la fenêtre de clôture dit « Garde ce fichier pour toi », comme l'Aide (choix de Grégoire, 26 déc., 20 h 14). Une phrase seule ; les suites entières n'ont pas été rejouées, Vitest et `clore-definitivement-2026-12-24` et `cloture-trimestre-1293`, oui.
+- Vu en route, déjà en ligne, non corrigé : le bilan de la fusion écrit « 1 différence gardée telles qu'ici » (accord, `js/codex.js`).
