@@ -128,8 +128,9 @@ test.describe('La deuxième barre d’Annoter', () => {
             return { boutons: boutons.map((x) => x.id || x.dataset.outil).join(' '), rayon: s.borderTopLeftRadius === haut.borderTopLeftRadius, lisere: s.boxShadow !== 'none',
                 soudes: boutons.every((x, i) => i === 0 || Math.round(x.getBoundingClientRect().left - boutons[i - 1].getBoundingClientRect().right) === 1) };
         }));
-        expect(bandes.map((b) => b.boutons)).toEqual(['position selection travaux-btn-dupliquer', 'stylo surligneur texte', 'travaux-barre2-formes travaux-barre2-lignes',
-            'travaux-barre2-couleur travaux-barre2-epaisseur', 'travaux-btn-undo travaux-btn-supprimer travaux-btn-redo', 'travaux-btn-reglages-annotation travaux-btn-detacher-barre']);
+        // L'ordre du 27 déc. 2026 (Grégoire, 13 h 01) : Supprimer et la Gomme rejoignent la Sélection, Annuler et Rétablir les suivent.
+        expect(bandes.map((b) => b.boutons)).toEqual(['position selection travaux-btn-dupliquer travaux-btn-supprimer travaux-barre2-gomme', 'travaux-btn-undo travaux-btn-redo',
+            'stylo surligneur texte', 'travaux-barre2-formes travaux-barre2-lignes', 'travaux-barre2-couleur travaux-barre2-epaisseur', 'travaux-btn-reglages-annotation travaux-btn-detacher-barre']);
         for (const b of bandes) expect(b, b.boutons).toMatchObject({ rayon: true, lisere: true, soudes: true });
         expect(await page.locator('#travaux-barre2 .barre2-sep').count()).toBe(0);
         // Un menu s'ouvre depuis sa bande, entier : la tuile du bout se touche.
@@ -177,14 +178,18 @@ test.describe('La deuxième barre d’Annoter', () => {
                 mode: document.getElementById('travaux-btn-actions').textContent,
                 paletteFlottante: !!document.getElementById('travaux-palette-flottante'),
                 libre: window.travauxOutils.mesurerPlaceLibreBarre(),
-                effacer: getComputedStyle(barre.querySelector('.annot-effacer')).borderTopColor
+                effacerDansLeMenuDeLaGomme: !!barre.querySelector('#travaux-barre2-pop-gomme .annot-effacer'),
+                effacerAilleurs: barre.querySelectorAll('.annot-effacer').length - 1
             };
         });
         expect(m.coarse).toBe(true); // témoin : sans lui, les cibles font 36 px et ce test ne dit rien de l'iPad
         expect(m.sousLaBarreDesCopies).toBe(0);
-        expect(m.ordre).toEqual(['travaux-btn-actions', 'travaux-annot-btn-verrou', 'position', 'selection', 'travaux-btn-dupliquer', 'stylo', 'surligneur', 'texte',
-            'travaux-barre2-formes', 'travaux-barre2-lignes', 'travaux-barre2-couleur', 'travaux-barre2-epaisseur',
-            'travaux-btn-undo', 'travaux-btn-supprimer', 'travaux-btn-redo', 'annot-effacer', 'travaux-btn-reglages-annotation', 'travaux-btn-detacher-barre']);
+        expect(m.ordre).toEqual(['travaux-btn-actions', 'travaux-annot-btn-verrou', 'position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'travaux-barre2-gomme',
+            'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur', 'texte',
+            'travaux-barre2-formes', 'travaux-barre2-lignes', 'travaux-barre2-couleur', 'travaux-barre2-epaisseur', 'travaux-btn-reglages-annotation', 'travaux-btn-detacher-barre']);
+        // « Effacer la page » n'est plus dans la rangée : il loge dans le menu de la Gomme, et nulle part ailleurs.
+        expect(m.effacerDansLeMenuDeLaGomme).toBe(true);
+        expect(m.effacerAilleurs).toBe(0);
         expect(m.coupes).toEqual([]);
         expect(m.rangees).toBe(1);
         expect(m.sous44).toEqual([]);
@@ -193,9 +198,39 @@ test.describe('La deuxième barre d’Annoter', () => {
         expect(m.modeDansLaBarreDuHaut).toBe(false);
         expect(m.mode).toBe('Annoter ▾');
         expect(m.paletteFlottante).toBe(false);
-        expect(m.libre).toBeGreaterThan(0);
+        // Mesuré au cadrage du 27 déc. : 110 px libres avec cet ordre (30 avant). Le plancher laisse une marge aux polices.
+        expect(m.libre).toBeGreaterThan(80);
         expect(await doublons(page)).toEqual([]);
         if (process.env.CAPTURES === '1') await page.screenshot({ path: process.env.DOSSIER_CAPTURES + '/deux-barres-annoter-1180.png' });
+    });
+
+    test('Gomme : un toucher la prend, un second ouvre « Effacer la page », qui referme le menu et demande avant d’effacer', async ({ page }) => {
+        await ouvrirAnnoter(page);
+        const gomme = page.locator('#travaux-barre2-gomme');
+        await expect(gomme).toHaveAttribute('title', 'Gomme [e]');
+        await gomme.tap();
+        expect(await outilActif(page)).toBe('gomme');
+        expect(await menuOuvert(page, 'gomme')).toBe(false);
+        await expect(gomme).toHaveClass(/actif/);
+        await gomme.tap();
+        expect(await menuOuvert(page, 'gomme')).toBe(true);
+        await expect(gomme).toHaveAttribute('aria-expanded', 'true');
+        const effacer = page.locator('#travaux-barre2-pop-gomme .annot-effacer');
+        await expect(effacer).toHaveText('Effacer la page');
+        const cible = await effacer.boundingBox();
+        expect(cible.height, 'une cible entière au doigt').toBeGreaterThanOrEqual(44);
+        // Une annotation sur la page, pour que le geste ait quelque chose à demander.
+        await page.evaluate(() => { window.travauxAnnotation.getAnnotationCourante().pages[0] = { strokes: [{ id: 'S_1', tool: 'stylo', color: '#000', lineWidth: 2, points: [{ x: 0.2, y: 0.2 }, { x: 0.3, y: 0.3 }] }], textAnnotations: [], shapes: [], stickers: [] }; });
+        await effacer.tap();
+        expect(await menuOuvert(page, 'gomme'), 'le choix referme le menu').toBe(false);
+        await expect(page.locator('#ui-dialogue-titre')).toHaveText("Effacer l'annotation de cette page ?");
+        expect(await outilActif(page), 'la gomme reste en main').toBe('gomme');
+        // Un autre outil la pose ; la touche E la reprend.
+        await page.locator('#overlay-ui-dialogue button', { hasText: 'Annuler' }).tap();
+        await page.locator('#travaux-barre2-annoter [data-outil="stylo"]').tap();
+        expect(await outilActif(page)).toBe('stylo');
+        await page.keyboard.press('e');
+        expect(await outilActif(page)).toBe('gomme');
     });
 
     test('Formes : un toucher reprend la dernière choisie, un second ouvre trois tuiles nommées ; le choix referme et se retient', async ({ page }) => {

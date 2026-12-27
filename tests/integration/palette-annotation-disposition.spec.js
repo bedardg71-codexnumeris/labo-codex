@@ -24,7 +24,7 @@ async function ouvrirCompacte(page) {
 }
 
 test.describe('La palette d’annotation', () => {
-    test('188 px, tout y tient, en clair et en sombre, avec les badges des dix outils (une installation neuve)', async ({ page }) => {
+    test('188 px, tout y tient, en clair et en sombre, avec les badges des onze outils (une installation neuve)', async ({ page }) => {
         const suivi = await ouvrirCompacte(page);
         for (const clair of [true, false]) {
             const mesure = await page.evaluate((clair) => {
@@ -47,7 +47,7 @@ test.describe('La palette d’annotation', () => {
             expect(mesure.deborde).toBe(false);
             expect(mesure.dehors).toBe(0);
             expect(mesure.badgesHorsCoin).toBe(0);
-            expect(mesure.badges).toBe(10);        // témoin : le cas le plus large est bien celui qu'on mesure
+            expect(mesure.badges).toBe(11);        // témoin : le cas le plus large est bien celui qu'on mesure
             expect(mesure.hauteursBlocs).toEqual([27]); // une seule hauteur : aucun bloc n'a passé à la ligne
         }
         expect(suivi.erreurs).toEqual([]);
@@ -69,7 +69,7 @@ test.describe('La palette d’annotation', () => {
                 basCollee: bas ? getComputedStyle(bas).position : null };
         });
         expect(d.bandes).toEqual([
-            ['position', 'selection', 'travaux-btn-dupliquer'],
+            ['position', 'selection', 'travaux-btn-dupliquer', 'gomme'],   // la Gomme, 27 déc. 2026
             ['travaux-btn-undo', 'travaux-btn-supprimer', 'travaux-btn-redo']
         ]);
         expect(d.groupes).toEqual([

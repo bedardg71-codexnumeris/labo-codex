@@ -195,6 +195,16 @@
             opacite: 0.5,
             composite: 'multiply'
         },
+        // La gomme (27 déc. 2026, Grégoire) : elle enlève le trait entier du Stylo qu'elle touche, et rien d'autre
+        // (`traitToucheParLaGomme`, plus bas ; le geste est dans travaux-annotation.js). Rayon fixe, à l'écran.
+        gomme: {
+            id: 'gomme',
+            nom: 'Gomme',
+            icone: '<img src="' + ICONS_DIR + 'luciole/gomme.svg" alt="Gomme" class="outil-svg-icon">',
+            curseur: 'crosshair',
+            type: 'gomme',
+            rayon: 12
+        },
         texte: {
             id: 'texte',
             nom: 'Texte',
@@ -2169,6 +2179,7 @@
         stylo: 'd',        // D = dessiner
         surligneur: 'h',   // H = highlight
         texte: 't',        // T = texte
+        gomme: 'e',        // E = effacer (eraser)
         cercle: 'o',       // O = ovale
         rectangle: 'r',    // R = rectangle
         fleche: 'l',       // L = ligne
@@ -3001,6 +3012,23 @@
         return url;
     }
 
+    /** Le curseur de la Gomme : un cercle à son rayon, pour voir ce qu'elle touchera (souris ; le Pencil n'en montre pas). */
+    function genererCurseurGomme() {
+        if (_curseurCache.gomme) return _curseurCache.gomme;
+        const rayon = OUTILS.gomme.rayon;
+        const taille = 2 * rayon + 4;
+        const c = document.createElement('canvas');
+        c.width = taille; c.height = taille;
+        const ctx = c.getContext('2d');
+        // Deux cercles, blanc puis foncé : lisible sur la page comme sur un trait, dans les deux modes.
+        ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(taille / 2, taille / 2, rayon, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1; ctx.strokeStyle = '#333344';
+        ctx.beginPath(); ctx.arc(taille / 2, taille / 2, rayon, 0, Math.PI * 2); ctx.stroke();
+        _curseurCache.gomme = 'url(' + c.toDataURL() + ') ' + (taille / 2) + ' ' + (taille / 2) + ', crosshair';
+        return _curseurCache.gomme;
+    }
+
     function invaliderCacheCurseurs() {
         _curseurCache = {};
     }
@@ -3079,6 +3107,72 @@
             b.y1 = Math.min(b.y1, p.y); b.y2 = Math.max(b.y2, p.y);
         }
         return b;
+    }
+
+    /* ===============================
+       LA GOMME (27 dec. 2026)
+       =============================== */
+
+    /** Distance d'un point au segment [a, b], dans leurs unites. */
+    function _distancePointSegment(p, a, b) {
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const l2 = dx * dx + dy * dy;
+        const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+        return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+    }
+
+    /** Les segments [a, b] et [c, d] se croisent-ils ? (croisement franc ; les bouts qui se touchent passent par la distance) */
+    function _segmentsSeCroisent(a, b, c, d) {
+        const cote = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+        const d1 = cote(a, b, c), d2 = cote(a, b, d), d3 = cote(c, d, a), d4 = cote(c, d, b);
+        return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+    }
+
+    /**
+     * Distance entre deux segments, dans leurs unites : 0 s'ils se croisent, sinon la plus petite distance d'un bout
+     * a l'autre segment. Un segment peut n'etre qu'un point (ses deux bouts confondus). Fonction pure.
+     */
+    function distanceEntreSegments(a, b, c, d) {
+        if (_segmentsSeCroisent(a, b, c, d)) return 0;
+        return Math.min(_distancePointSegment(a, c, d), _distancePointSegment(b, c, d),
+            _distancePointSegment(c, a, b), _distancePointSegment(d, a, b));
+    }
+
+    /**
+     * La gomme n'enleve que l'ecriture au Stylo (Gregoire, 27 dec. 2026) : un trait de la page qui n'est pas un ancien
+     * trait de surligneur (`tool: 'surligneur'`, d'avant les surlignages en forme). Les traits d'avant le 23 dec. 2026,
+     * sans `mot` ni `largeurAuTrace`, en sont.
+     */
+    function estTraitDeStylo(trait) {
+        return !!trait && trait.tool !== 'surligneur' && Array.isArray(trait.points) && trait.points.length > 0;
+    }
+
+    /**
+     * Le passage de la gomme de `a` a `b` touche-t-il ce trait ? Fonction pure. La mesure se fait en pixels d'ecran,
+     * segment contre segment : un geste rapide ne saute pas un trait fin, et un trait d'un seul point (le point du i)
+     * compte. `a`, `b` sont en pixels de la page affichee (`w` x `h`) ; les points du trait, en fractions de page.
+     * @param {Object} trait - Le trait (`points`)
+     * @param {{x:number, y:number}} a - Le point precedent de la gomme (le meme que `b` au premier contact)
+     * @param {{x:number, y:number}} b - Le point courant de la gomme
+     * @param {number} w - Largeur de la page affichee, en pixels d'ecran
+     * @param {number} h - Hauteur de la page affichee, en pixels d'ecran
+     * @param {number} portee - Rayon de la gomme plus la demi-epaisseur du trait, en pixels d'ecran
+     * @returns {boolean}
+     */
+    function traitToucheParLaGomme(trait, a, b, w, h, portee) {
+        const boite = boiteDesPoints(trait.points);
+        if (!boite) return false;
+        if (Math.max(a.x, b.x) < boite.x1 * w - portee || Math.min(a.x, b.x) > boite.x2 * w + portee
+            || Math.max(a.y, b.y) < boite.y1 * h - portee || Math.min(a.y, b.y) > boite.y2 * h + portee) return false;
+        const pts = trait.points;
+        let p = { x: pts[0].x * w, y: pts[0].y * h };
+        if (pts.length === 1) return distanceEntreSegments(a, b, p, p) <= portee;
+        for (let i = 1; i < pts.length; i++) {
+            const q = { x: pts[i].x * w, y: pts[i].y * h };
+            if (distanceEntreSegments(a, b, p, q) <= portee) return true;
+            p = q;
+        }
+        return false;
     }
 
     /**
@@ -3321,9 +3415,10 @@
     function _contenuAnnotationCompacte() {
         let html = _htmlRattacherBarre();
 
-        html += '<div class="annot-bande">';
+        html += '<div class="annot-bande annot-bande-4">';
         html += _boutonOutilAnnot('position') + _boutonOutilAnnot('selection');
         html += '<button class="travaux-btn-outil" id="travaux-btn-dupliquer" data-action="travauxAnnotation.dupliquerSelection" title="Dupliquer la sélection"><img src="' + ICONS_DIR + 'luciole/copier.svg" alt="Dupliquer" class="outil-svg-icon"></button>';
+        html += _boutonOutilAnnot('gomme');
         html += '</div>';
 
         html += '<hr class="separateur-horizontal">';
@@ -3370,7 +3465,7 @@
        et `travauxAnnotation` les tiennent sans savoir quelle version est affichée. Les noms des tuiles sont les mots de
        la consigne ; la bulle garde le nom de l'outil et sa touche. */
     const NOMS_TUILES_ANNOTATION = {
-        position: 'Déplacer', selection: 'Sélection', stylo: 'Stylo', surligneur: 'Surligneur', texte: 'Texte',
+        position: 'Déplacer', selection: 'Sélection', gomme: 'Gomme', stylo: 'Stylo', surligneur: 'Surligneur', texte: 'Texte',
         cercle: 'Cercle', rectangle: 'Rectangle', polygone: 'Polygone', fleche: 'Droite', pointille: 'Pointillée', ondule: 'Ondulée'
     };
 
@@ -3401,9 +3496,9 @@
         const icone = (fichier) => '<img src="' + ICONS_DIR + fichier + '" alt="" class="outil-svg-icon">';
         let html = _htmlRattacherBarre();
 
-        html += '<div class="annot-tuiles annot-tuiles-3">' + _tuileOutilAnnot('position') + _tuileOutilAnnot('selection')
+        html += '<div class="annot-tuiles annot-tuiles-4">' + _tuileOutilAnnot('position') + _tuileOutilAnnot('selection')
             + _tuileAnnot({ classe: 'travaux-btn-outil', reste: ' id="travaux-btn-dupliquer" data-action="travauxAnnotation.dupliquerSelection" title="Dupliquer la sélection"' }, icone('luciole/copier.svg'), 'Dupliquer')
-            + '</div>';
+            + _tuileOutilAnnot('gomme') + '</div>';
 
         html += _groupeTuilesAnnot('Outils', ['stylo', 'surligneur', 'texte'].map(_tuileOutilAnnot));
         html += _groupeTuilesAnnot('Formes', ['cercle', 'rectangle', 'polygone'].map(_tuileOutilAnnot));
@@ -3536,6 +3631,22 @@
             + (supplement || '') + '</div></div>';
     }
 
+    /**
+     * La Gomme de la barre : un bouton qui prend l'outil, et son menu, où loge « Effacer la page » (Grégoire, 27 déc.
+     * 2026 : un seul bouton pour les deux). Le geste de Formes et de Lignes : un second toucher ouvre le menu.
+     */
+    function _htmlGommeBarre() {
+        const raccourci = obtenirRaccourciPourItem('gomme');
+        const titre = OUTILS.gomme.nom + (raccourci ? ' [' + raccourci + ']' : '');
+        return '<div class="barre2-ancre">'
+            + '<button class="barre2-btn barre2-famille travaux-btn-outil' + (outilActif === 'gomme' ? ' actif' : '') + '" id="travaux-barre2-gomme" data-outil="gomme" data-action="travauxOutils.toucherGommeBarre"'
+            + ' aria-haspopup="true" aria-expanded="false" title="' + echapperHtml(titre) + '" aria-label="' + echapperHtml(titre) + '">'
+            + '<span class="barre2-famille-icone">' + OUTILS.gomme.icone + '</span><span class="barre2-coin" aria-hidden="true">\u25BE</span></button>'
+            + '<div class="barre2-pop" id="travaux-barre2-pop-gomme" data-menu="gomme">'
+            + '<button class="annot-effacer" data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page">Effacer la page</button>'
+            + '</div></div>';
+    }
+
     /** Un bouton d'action de la barre (Dupliquer, Annuler, Supprimer, Rétablir) : l'icône seule, son nom en bulle. */
     function _boutonActionBarre(id, action, fichier, titre, eteint) {
         return '<button class="barre2-btn' + (id === 'travaux-btn-dupliquer' ? ' travaux-btn-outil' : '') + '" id="' + id + '" data-action="' + action + '"' + (eteint ? ' disabled' : '')
@@ -3565,8 +3676,13 @@
         }
         html += '<div class="barre2-annoter" id="' + ID_BARRE_ANNOTER + '">';
         // Les boutons d'une même série tiennent dans une bande arrondie, comme les pages et le zoom de la barre du haut.
+        // L'ordre du 27 déc. 2026 (Grégoire) : ce qui reprend ou défait un geste est à gauche, à côté de la Sélection.
         html += _bandeBarre(_boutonOutilBarre('position') + _boutonOutilBarre('selection')
-            + _boutonActionBarre('travaux-btn-dupliquer', 'travauxAnnotation.dupliquerSelection', 'luciole/copier.svg', 'Dupliquer la sélection', false));
+            + _boutonActionBarre('travaux-btn-dupliquer', 'travauxAnnotation.dupliquerSelection', 'luciole/copier.svg', 'Dupliquer la sélection', false)
+            + _boutonActionBarre('travaux-btn-supprimer', 'travauxAnnotation.supprimerSelection', 'luciole/supprimer.svg', 'Supprimer la sélection (Delete)', true)
+            + _htmlGommeBarre());
+        html += _bandeBarre(_boutonActionBarre('travaux-btn-undo', 'travauxAnnotation.annuler', 'luciole/annuler.svg', 'Annuler (Ctrl+Z)', true)
+            + _boutonActionBarre('travaux-btn-redo', 'travauxAnnotation.retablir', 'luciole/retablir.svg', 'Rétablir (Ctrl+Y)', true));
         html += _bandeBarre(['stylo', 'surligneur', 'texte'].map(_boutonOutilBarre).join(''));
         html += _bandeBarre(_htmlFamilleBarre('formes') + _htmlFamilleBarre('lignes', _groupeTuilesAnnot('Extrémités', MODES_POINTES.map(m => _tuileAnnot(
             { classe: 'travaux-btn-outil' + (flechePointes === m.val ? ' actif' : ''), reste: ' data-pointes="' + m.val + '" data-action="travauxOutils.setFlechePointes" data-param="' + m.val + '" title="' + echapperHtml(m.titre) + '"' },
@@ -3588,10 +3704,6 @@
             + '<button class="travaux-btn-epaisseur-inc" data-action="travauxOutils.incrementerEpaisseur" title="Plus épais" aria-label="Plus épais">+</button>'
             + '</div></div></div>';
         html += _bandeBarre(reglagesTrait);
-        html += _bandeBarre(_boutonActionBarre('travaux-btn-undo', 'travauxAnnotation.annuler', 'luciole/annuler.svg', 'Annuler (Ctrl+Z)', true)
-            + _boutonActionBarre('travaux-btn-supprimer', 'travauxAnnotation.supprimerSelection', 'luciole/supprimer.svg', 'Supprimer la sélection (Delete)', true)
-            + _boutonActionBarre('travaux-btn-redo', 'travauxAnnotation.retablir', 'luciole/retablir.svg', 'Rétablir (Ctrl+Y)', true));
-        html += '<button class="annot-effacer barre2-effacer" data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page">Effacer la page</button>';
         html += '<span class="barre2-libre" id="travaux-barre2-libre" aria-hidden="true"></span>';
         // Les raccourcis des outils (la roue de l'en-tête de la palette) et Détacher, au bout de la barre.
         html += _bandeBarre('<button class="barre2-btn" id="travaux-btn-reglages-annotation" data-action="travauxOutils.afficherRaccourcis" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'luciole/reglages.svg" alt="" class="outil-svg-icon"></button>'
@@ -3636,6 +3748,13 @@
         setOutilActif(dernierDeFamille[famille]);
     }
 
+    /** Le toucher de la Gomme : le premier la prend ; un second, quand elle est déjà en main, ouvre son menu. */
+    function toucherGommeBarre() {
+        if (outilActif === 'gomme') { basculerMenuBarre('gomme'); return; }
+        fermerMenusBarre();
+        setOutilActif('gomme');
+    }
+
     /** L'état des boutons propres à la barre : la forme et la ligne montrées, la pastille. Appelée par `rafraichirPalette`. */
     function _rafraichirBarreAnnotation() {
         Object.keys(FAMILLES_BARRE).forEach(function(famille) {
@@ -3671,9 +3790,9 @@
         barre.innerHTML = genererHTMLBarreAnnotation(); // security-ok: HTML de l'application ; les noms d'outils sont échappés
         if (!barre.dataset.ecoute) {
             barre.dataset.ecoute = '1';
-            // Un choix dans un menu le referme (outil, couleur) ; les extrémités et l'épaisseur se règlent menu ouvert.
+            // Un choix dans un menu le referme (outil, couleur, « Effacer la page ») ; les extrémités et l'épaisseur se règlent menu ouvert.
             barre.addEventListener('click', function(e) {
-                if (e.target.closest('.barre2-pop [data-outil], .barre2-pop .travaux-btn-couleur')) fermerMenusBarre();
+                if (e.target.closest('.barre2-pop [data-outil], .barre2-pop .travaux-btn-couleur, .barre2-pop .annot-effacer')) fermerMenusBarre();
             });
         }
         if (typeof window.mettreAJourVerrouAnnotation === 'function') window.mettreAJourVerrouAnnotation();
@@ -3818,6 +3937,8 @@
                 canvas.style.cursor = genererCurseurTampon(autocollantActif);
             } else if (outilActif.startsWith('errfr_')) {
                 canvas.style.cursor = genererCurseurErrFr(outilActif);
+            } else if (outilActif === 'gomme') {
+                canvas.style.cursor = genererCurseurGomme();
             } else {
                 const outil = getOutilActif();
                 canvas.style.cursor = outil.curseur || 'crosshair';
@@ -4146,7 +4267,7 @@
         var existant = document.getElementById('modal-raccourcis-outils');
         if (existant) existant.remove();
 
-        var outilsIds = ['position', 'selection', 'stylo', 'surligneur', 'texte',
+        var outilsIds = ['position', 'selection', 'gomme', 'stylo', 'surligneur', 'texte',
                          'cercle', 'rectangle', 'polygone', 'fleche', 'pointille', 'ondule'];
 
         var lignes = outilsIds.map(function(id) {
@@ -5997,6 +6118,10 @@
         basculerVersionPalette: basculerVersionPalette,
         poserEvaluationContreRetroaction: poserEvaluationContreRetroaction,
         afficherRaccourcis: afficherRaccourcis,
+        toucherGommeBarre: toucherGommeBarre,
+        distanceEntreSegments: distanceEntreSegments,
+        estTraitDeStylo: estTraitDeStylo,
+        traitToucheParLaGomme: traitToucheParLaGomme,
         // Raccourcis clavier annotation
         obtenirRaccourcisAnnotation: obtenirRaccourcisAnnotation,
         definirRaccourci: definirRaccourci,
