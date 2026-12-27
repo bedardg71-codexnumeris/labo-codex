@@ -256,6 +256,15 @@ window.lancerMigrationNomsMateriel684 = async function() {
 // de tout le monde. ⚠ Ce qui reste dans cette liste est VIVANT : chacun de ces
 // identifiants est semé par un `assurer*()`, et l'y retirer rendrait une
 // suppression réversible. La sentinelle #464, cas D, garde nommément les cinq.
+//
+// ⚠ UNE GARDE QUI SE TAIT (#629, relue au ménage 1.305, lot C). Les lecteurs de cette
+// liste (grilles.js, cartouches.js, echelles.js, donnees-v2.js, parcours-evaluer.js)
+// écrivent tous `window.IDS_GABARITS_HARDCODES && window.IDS_GABARITS_HARDCODES.includes(id)`.
+// Si la liste manque, la condition est fausse SANS UN MOT : la suppression se fait,
+// la marque « supprimée » n'est pas écrite, et le modèle semé revient au démarrage
+// suivant. La liste ne peut manquer que si ce fichier n'a pas été exécuté ; elle est
+// posée ici, au chargement, avant tout geste. Qui déplace cette déclaration, ou la rend
+// tardive, rend réversibles les suppressions de modèles semés, sans erreur à l'écran.
 window.IDS_GABARITS_HARDCODES = [
     'ECHELLE_GENERIQUE',
     'GRILLE_GENERIQUE', 'CART_GENERIQUE',

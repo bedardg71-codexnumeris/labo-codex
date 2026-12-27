@@ -204,9 +204,7 @@ function calculerTotalSeances() {
     try {
         const calendrier = db.getSync(cle('calendrierComplet'), {});
         // 🆕 BETA 96 FIX: Utiliser obtenirSeancesHoraire() pour le bon namespace
-        const seancesHoraire = typeof obtenirSeancesHoraire === 'function'
-            ? obtenirSeancesHoraire()
-            : db.getSync('seancesHoraire', []);
+        const seancesHoraire = obtenirSeancesHoraire();   // #393 : plus de repli sur la clé nue `seancesHoraire`
 
         // 🆕 BETA 95.6 : Normaliser les jours en minuscules pour éviter problèmes de casse
         // Obtenir les jours de la semaine où il y a cours (ex: ["lundi", "mercredi"])
@@ -295,9 +293,7 @@ function calculerProchaineSeance() {
     try {
         const calendrier = db.getSync(cle('calendrierComplet'), {});
         // 🆕 BETA 96 FIX: Utiliser obtenirSeancesHoraire() pour le bon namespace
-        const seancesHoraire = typeof obtenirSeancesHoraire === 'function'
-            ? obtenirSeancesHoraire()
-            : db.getSync('seancesHoraire', []);
+        const seancesHoraire = obtenirSeancesHoraire();   // #393 : plus de repli sur la clé nue `seancesHoraire`
 
         // 🆕 BETA 95.6 : Normaliser les jours en minuscules pour éviter problèmes de casse
         // Obtenir la liste des jours de la semaine où il y a cours (ex: ["lundi", "mercredi"])

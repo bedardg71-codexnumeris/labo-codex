@@ -105,3 +105,50 @@ Relevé de la démo comparé octet pour octet à celui de la 1.304.0 : identique
 1. **Le bilan orange est un changement visible**, petit : un import où un fichier échoue se termine par un message orange qui reste jusqu'à « OK », au lieu d'un message vert qui s'efface. Les mots du message ne changent pas.
 2. **La phrase d'aide de la fenêtre perd sa fin** : « Pour distinguer les deux fichiers, renomme celui en cours d'import ci-dessus avant de confirmer. » décrivait le champ retiré.
 3. **Source, pas stock** : les fichiers déjà renommés par l'ancien champ gardent leur nom ; rien n'est réécrit chez personne.
+
+---
+
+## Lot C. Clés et routage (#629 M1, #393)
+
+Branche : `lot/1.305-c-cles-et-routage`, empilée sur le lot B. Deux commits : l'aiguillage seul, puis le reste.
+
+### L'aiguillage des clés (#629, M1), commit isolé
+
+`cle()` et `cleSource()` testaient chacune, avant le routage général, si la clé était l'un des trois modèles de `CLES_TEMPLATES_ARCHIVES` et si sa copie `<id>_<clé>` existait en base, pour rendre `<id>_<clé>`. Depuis #358, ces trois clés sont dans `CLES_NAMESPACEES` : le routage général rend la même clé, copie ou non. Les deux tests sont retirés ; la constante reste (lue par `purgerCopiesModelesArchive`).
+
+**La preuve.** `cles.mjs` charge le vrai `trimestres.js` et relève ce que rendent `cle` et `cleSource` (vers cinq trimestres source et vers une source vide) pour toutes les clés des trois registres, une famille composée (`cartouches_…`), une clé inconnue et la clé vide ; avec un trimestre actif, archivé, clos, et sans trimestre ; les copies d'archive absentes, présentes, puis vides. **6 972 résolutions, identiques octet pour octet entre la 1.304.0 et le lot.**
+
+### La garde muette `IDS_GABARITS_HARDCODES` (#629)
+
+Un commentaire à la déclaration (`main.js`), aucun changement de comportement : il dit ce qui arrive si la liste manque (la suppression d'un modèle semé redevient réversible, sans un mot) et pourquoi elle ne manque pas aujourd'hui.
+
+### L'horaire sans la clé nue (#393)
+
+- Les **sept lectures de secours** de la clé nue `seancesHoraire` (`calendrier-vue.js`, `presences-apercu.js` × 2, `saisie-presences.js` × 4) appellent `obtenirSeancesHoraire()` directement. Le secours n'était pris que si la fonction n'existait pas ; elle existe toujours (`horaire.js` est chargé par la page, et les mêmes fichiers l'appellent déjà sans garde ailleurs).
+- **`migrerDonneesSeances` est retirée**, plutôt que redirigée. Ce que la consigne demandait de prouver :
+  1. elle ne lisait et n'écrivait que la clé nue ;
+  2. `migrerResidusClesNues` (#464) verse ce résidu dans le trimestre actif au démarrage, puis purge la clé nue : après elle, la fonction ne trouvait plus rien ;
+  3. quand le résidu reste (aucun trimestre réel actif), les seuls lecteurs de la clé nue sont les deux migrations de `migrations.js` (lignes 266 et 665, gardées) : la seconde ne lit que `jour`, `heureDebut`, `heureFin`, que la conversion ne touchait pas ; la première recopie la liste telle quelle ;
+  4. la conversion (`nom` vers `lettre`, `fin` vers `duree`) n'est requise par aucun lecteur vivant : ils lisent les deux formes (`seance.nom || seance.lettre`, `seance.fin || … calculerHeureFin(debut, duree)`, `mesurerDureeSeance`). Le banc neuf le joue : une séance d'ancien format rend son début, sa fin et son nom.
+  La faire écrire dans la clé du trimestre aurait écrit dans des données vivantes ce que personne ne lit ; écartée.
+- Les lectures de `migrations.js:266` et `:665` restent, comme demandé. `profil-etudiant-sections-affichage.js:1851` lit la clé **du trimestre** en secours : hors de la liste, non touché.
+
+### Anciens codex
+
+Les quatre bancs Chromium qui ouvrent des fichiers de la 1.172.0 (`lot-i-bis-anciens-fichiers-s-ouvrent`, `lot-i-bis-la-case-ouvre-un-codex`, `codex-1012-ancien-zip-par-la-case`, `restauration-393-nom-different`) : résultat au bas de ce rapport, avec les suites complètes.
+
+### Aucune note ne change
+
+Relevé de la démo comparé octet pour octet à celui de la 1.304.0 : identique.
+
+### Les bancs
+
+| Banc | Ce qui change |
+|---|---|
+| **neuf** : `sentinelle-menage-1.305-lot-c-aiguillage-des-cles` | la condition du retrait (chaque modèle est une clé du trimestre, jamais globale), le résultat dans les trois états, et l'aiguillage qui ne lit plus la base. **Vue rouge** sur la 1.304.0 (essai 3) ; essai 1 éprouvé à part (une clé déplacée dans les globales le fait rougir) |
+| **neuf** : `sentinelle-menage-1.305-lot-c-seances-sans-cle-nue` | plus aucune lecture ni écriture de la clé nue hors les deux migrations ; générer les séances ne la réécrit plus ; l'ancien format se lit sans conversion. **Vue rouge** sur la 1.304.0 (essais 1 et 2) |
+
+### Suppositions faites
+
+1. **Retirer plutôt que rediriger `migrerDonneesSeances`** (voir la preuve ci-dessus). Source, pas stock : un résidu d'ancien format reste où il est, lisible.
+2. **Une nuance de calcul, sans cas connu** : la conversion arrondissait la durée d'une séance au dixième d'heure (13 h à 14 h 50 donnait 1,8) ; lue sans conversion, la même séance donne sa durée exacte. Elle ne valait que pour la clé nue, que plus aucun calcul ne lit.

@@ -183,9 +183,7 @@ function obtenirStatutJour(dateStr, calendrierComplet) {
 
     // 🆕 BETA 95.6 : Vérifier si c'est un jour de cours avec horaire du GROUPE-COURS ACTIF
     // Chaque groupe peut avoir un horaire différent (Lun-Jeu vs Mar-Ven)
-    const seances = typeof obtenirSeancesHoraire === 'function'
-        ? obtenirSeancesHoraire()
-        : db.getSync('seancesHoraire', []);
+    const seances = obtenirSeancesHoraire();   // #393 : plus de repli sur la clé nue `seancesHoraire`
     // Comparer en minuscules (seance.jour = "lundi", infosJour.jourSemaine = "Lundi")
     const jourSemaineLower = infosJour.jourSemaine ? infosJour.jourSemaine.toLowerCase() : '';
     const estCoursReel = seances.some(function(seance) {

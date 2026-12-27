@@ -413,64 +413,6 @@ function formaterDuree(nombrePeriodes, mode = 'periodes') {
    MIGRATION DES DONNÉES
    =============================== */
 
-/**
- * Migre les anciennes séances vers le nouveau format
- * ANCIEN: {nom: 'A', debut: '13:00', fin: '15:00'}
- * NOUVEAU: {lettre: 'A', debut: '13:00', duree: 2.0}
- *
- * FONCTIONNEMENT:
- * 1. Lit seancesHoraire depuis localStorage
- * 2. Pour chaque séance:
- *    - Ajoute 'lettre' si manquant (copie depuis 'nom')
- *    - Calcule 'duree' depuis 'debut' et 'fin' si manquant
- *    - Supprime 'fin' si 'duree' existe
- * 3. Sauvegarde le nouveau format
- *
- * RETOUR:
- * - true si migration effectuée, false sinon
- */
-function migrerDonneesSeances() {
-    const seancesHoraire = db.getSync('seancesHoraire', []);
-
-    if (seancesHoraire.length === 0) {
-        return false;
-    }
-
-    let migrationNecessaire = false;
-
-    seancesHoraire.forEach(seance => {
-        // Ajouter 'lettre' si manquant (copier depuis 'nom')
-        if (!seance.lettre && seance.nom) {
-            seance.lettre = seance.nom;
-            migrationNecessaire = true;
-        }
-
-        // Calculer 'duree' si manquant mais 'fin' présent
-        if (!seance.duree && seance.debut && seance.fin) {
-            // Convertir heures en format numérique (ex: "13:00" -> 13.0)
-            const debutParts = seance.debut.split(':');
-            const finParts = seance.fin.split(':');
-
-            const debutHeures = parseInt(debutParts[0]) + parseInt(debutParts[1]) / 60;
-            const finHeures = parseInt(finParts[0]) + parseInt(finParts[1]) / 60;
-
-            seance.duree = parseFloat((finHeures - debutHeures).toFixed(1));
-            migrationNecessaire = true;
-        }
-
-        // Supprimer 'fin' si 'duree' existe (nettoyage)
-        if (seance.duree && seance.fin) {
-            delete seance.fin;
-            migrationNecessaire = true;
-        }
-    });
-
-    if (migrationNecessaire) {
-        db.setSync('seancesHoraire', seancesHoraire);
-    }
-
-    return migrationNecessaire;
-}
 
 /* ===============================
    GÉNÉRATION DES SÉANCES COMPLÈTES
@@ -511,9 +453,6 @@ function migrerDonneesSeances() {
  */
 function genererSeancesCompletes(coursId = null) {
     const idCours = coursId || (typeof obtenirCoursActifId === 'function' ? obtenirCoursActifId() : null);
-
-    // Migrer les anciennes données si nécessaire
-    migrerDonneesSeances();
 
     // 🆕 BETA 95 : Lire les séances horaire du cours spécifique
     const seancesHoraire = obtenirSeancesHoraire(idCours);
