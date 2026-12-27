@@ -36,7 +36,7 @@ Dans l'application, une transition héritée s'applique aux cases : `order` s'an
 2. Annonce neuve pour le clavier : « Trimestre : position 3 sur 8 » (la consigne veut chaque geste annoncé ; la maquette n'avait pas ce texte).
 3. L'avis (« Présences : ajoutée ») s'affiche au bas de l'écran comme dans la maquette, et sert aussi d'annonce au lecteur d'écran. Le témoin « Enregistré » de l'application paraît en plus, à chaque geste.
 4. En réglage, un clic qui suit un lâcher ne compte pas pendant 350 ms (comme la maquette) : « Annuler » touché dans ce tiers de seconde est ignoré.
-5. Aide (T6) : aucune réponse codée. Proposition plus bas.
+5. Aide (T6) : réponse acceptée par Grégoire le 27 déc. 2026 (13 h 14, Toronto) et posée dans Aide › Questions fréquentes, « Questions sur l'utilisation » (index.html), sans la virgule devant « et la banque ».
 
 ## Stock et source
 
@@ -61,7 +61,7 @@ Les autres concordent.
 
 **Accepté par Grégoire le 27 déc. 2026, 13 h 01** (« j'accepte les remplacements ») : les trois descriptions proposées sont codées (« Les réglages du dépistage », « Le bilan réflexif de fin de trimestre », « Questions flash, tirage au sort, équipes »).
 
-**T6, proposition pour l'Aide** (non codée) : « Comment changer les cartes de "Tes outils" ? » Réponse : « Sur l'accueil, touche la petite icône de réglage à droite de "Tes outils", ou garde le doigt sur une carte. Le "−" retire une carte, glisser la déplace, et la banque, dessous, en ajoute. Les deux premières cartes, marquées "Récent", sont les derniers écrans ouverts : le "+" en garde une. "Terminé" referme le réglage. »
+**T6, réponse de l'Aide** (acceptée et codée le 27 déc.) : « Comment changer les cartes de "Tes outils" ? » Réponse : « Sur l'accueil, touche la petite icône de réglage à droite de "Tes outils", ou garde le doigt sur une carte. Le "−" retire une carte, glisser la déplace, et la banque, dessous, en ajoute. Les deux premières cartes, marquées "Récent", sont les derniers écrans ouverts : le "+" en garde une. "Terminé" referme le réglage. »
 
 **Dessins partagés** (aucune icône neuve dessinée) : `groupe` sert à « Trimestre » et à « Étudiant·es » ; `presences` à « Calendrier » et à « Présences ».
 
@@ -72,3 +72,11 @@ Les autres concordent.
 - Fiche #1415 au BACKLOG (dernier numéro vu : #1414 sur les branches de la 1.305) ; à renuméroter si collision.
 - Les Nouvelles de la 1.307 doivent nommer l'icône de réglage : elle est discrète.
 - Portes de Grégoire sur l'iPad : appui long, glisser, balayage qui défile, glisser depuis la banque, Safari en clair et en sombre.
+
+## Ce que Grégoire a validé le 27 déc. 2026 (heure de Toronto)
+
+- 13 h 01 : les trois descriptions de cartes (Dépistage, Bilan, Animation). Codées.
+- 13 h 14 : la réponse de l'Aide (T6). Codée dans Aide › Questions fréquentes ; la sentinelle du lot 2d de l'Aide nomme la question neuve et vérifie que les mots cités sont ceux de l'écran.
+- 13 h 15 : S1 à S8, présentées en huit points par le coordinateur (« c'est bon »). Aucun changement de code.
+- NON présentés, gardés tels quels : S9 et S10 (détails internes), les textes T1 à T4 (déjà vus dans la maquette approuvée). Ce ne sont donc pas des validations explicites.
+- Reste : l'essai sur Safari et sur iPad. La mise en ligne n'est pas approuvée ; l'assemblage de la 1.307 vient après la 1.306.
