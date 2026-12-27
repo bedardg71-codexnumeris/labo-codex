@@ -7,6 +7,22 @@
 
 ---
 
+## 26 DÉC. 2026, 20 H 12 (Claude Code, nuage) : **1.300.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `78ae7c184`
+
+Mandat : `plans de travail/MANDAT-2026-12-26-assemblage-1.300.0.md` (Grégoire, 26 déc., 10 h 20 : « Oui, si Safari est vert », pour cette version seulement ; Nouvelles validées à 9 h 13). **`assemblage/1.300.0-2026-12-26` est sur `main`** (`0ed3b8c98`). Rapport : `plans de travail/RAPPORT-2026-12-26-assemblage-1.300.0.md`. ⚠ Les lots des versions 1.301 et suivantes doivent reprendre ce `main`.
+
+- **Contenu** : demandes 268, 271, 272, 273, 276 (les cinq lots de la 1.300), 302 (la fenêtre « Des notes ont changé ») et 308 (le journal des téléchargements de mise à jour).
+- **Verdict** : 2 557 essais, 2 503 verts, 35 au second essai, 19 rouges tous à la base, 0 neuf, 80 sautés. Vitest 16 241.
+- **Règle 18, cas 2** : `presences-lot-d-enregistrement:126` lisait le témoin « Enregistré » une seule fois, 9 à 46 ms avant qu'il paraisse (même chose sur la 1.299.0). Le banc l'attend ; aucun fichier servi changé ; verdict joué de zéro sur ce sommet.
+- **Trouvé à l'assemblage, corrigé avant la mise en ligne** : le curseur gardé des phrases d'un critère (demande 276) pouvait remettre un texte dépassé sur la phrase d'une table de cas.
+- **Base** : #1336 et #1365 fermées, trois essais retirés de `playwright-baseline.json`. #1344, #1345 et #1349 restent ouvertes (raisons dans leurs fiches).
+- **Instables à suivre** : 35 contre 27 ; huit à la même mise en place, `deux-temps-de-banc.js:157` (#1344). Cause non établie, à mesurer à froid avant la 1.301.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b3065f8ebf23b9154f97459`, production, `commit_ref` `0ed3b8c98`, version 1.300.0 (build 1226-1616). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad.
+
+---
+
 ## 26 DÉC. 2026, 16 H 11 (Claude Code, nuage) : **1.299.0 SUR `main` ET EN LIGNE (VERSIONS 1.299 ET 1.302 ENSEMBLE)** — verdict WebKit complet du Mac VERT sur `5c98a5daf`
 
 Mandat : `plans de travail/MANDAT-2026-12-25-assemblage-1.299.0.md` (Grégoire, 25 déc., 17 h 03 : « Oui feu vert » pour la version réunie, si Safari est vert ; Nouvelles validées le 25 déc. à 18 h). **`assemblage/1.299.0-2026-12-25` est sur `main`** (`958d1f35b`). La 1.302 ne sortira pas sous son propre numéro : son contenu est ici. Rapport : `plans de travail/RAPPORT-2026-12-25-assemblage-1.299.0.md`. ⚠ Les lots des versions 1.300 et suivantes doivent reprendre ce `main`.
