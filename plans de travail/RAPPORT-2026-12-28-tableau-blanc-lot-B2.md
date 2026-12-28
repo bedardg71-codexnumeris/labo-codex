@@ -52,15 +52,19 @@ Rien d'écrit avant ce lot ne change de forme : un tableau du lot B1 (des traits
 ## 6. Les preuves
 
 - **Annoter inchangé à l'image** : empreinte des canevas d'Annoter (20 formes, 2 textes, 1 jeton) identique avant et après le déplacement du dessin, et différente dès qu'un angle de pointe est changé.
-- **Vitest entier** : @@VITEST@@.
+- **Vitest entier** : 16 865 verts.
 - **Banc neuf** `tests/integration/tableau-blanc-objets.spec.js` : 17 essais verts sous Chromium. Banc du lot B1 : 22 verts (deux essais mis à jour : la barre montre plus d'outils ; l'aller-retour par le codex porte maintenant une forme et une ligne).
 - **Douze protections retirées une à une**, chacune fait rougir un essai : taille minimale d'une forme, glisser avec un code, décalage de la copie, copies prises, texte vidé retiré, zone vide, texte rouvert, bout d'une ligne, sélection gardée après déplacement, trimestre clos, sorte inconnue ni touchée ni prise par le rectangle. S'y ajoutent quatre protections du contenu jugées en Vitest (déplacement, rang, courbe, texte).
-- **Bancs d'Annoter sous Chromium** : @@ANNOTER@@.
+- **Bancs d'Annoter sous Chromium** : 326 essais, 20 rouges, aucun du lot. Treize venaient des trois bancs à montage nu (§ 5), verts une fois le module monté (15 sur 15). Cinq étaient déjà rouges sur la base (`annotation-formes-fermees-polygone:108`, `annotation-tampon-premier-toucher-1209:31`, `tampons-masques-bibliotheque-1216:273` et `:325`, `tampons-observation-lot-1-regler:504`). Un sixième, `reserve-hors-ligne-lot-b:336`, est rouge aussi sur la base, rejoué seul (`955893a`). Le dernier, `hors-ligne-lot-1-stockage-et-copies-depuis:92`, est vert rejoué seul (charge).
 - **Pas joué** : iPad et Pencil ; Safari (le WebKit du nuage plante à toute lecture de canevas depuis le 28 déc.) ; le clavier de l'iPad sur la zone de texte ; la sélection au doigt (seul un code posé au doigt est joué) ; un tampon en mots (jeton) sur le tableau ; le mode sombre autrement que par les captures.
 
 ## 7. Mesures
 
-@@MESURE@@
+Chromium du nuage, page neuve. WebKit et iPad : pas mesurés.
+
+**Le lot B1 rejoué sur cette branche** (`mesure-lot-b1.mjs`, 41 tableaux, 28,7 Mo) : démarrage 983 ms (933 au lot B1), mémoire 42 Mo au démarrage et 49 Mo après deux tableaux (38 et 49), ouverture d'un tableau de 650 traits 147 ms, de 3 000 traits 126 ms (150 et 140). Rien ne bouge au-delà du bruit de la mesure.
+
+**Un tableau de 650 objets du lot B2** (`mesure-lot-b2.mjs` : 300 formes et lignes, 100 codes, 150 textes, 100 tampons) : ouverture 96 ms, redessin à 100 % 30 ms, redessin « Tout voir » 5 ms, un pas de déplacement de la vue 10 ms. Les 650 pris d'un seul glisser puis déplacés : dix pas en 359 ms, pilotage du navigateur compris.
 
 ## 8. À valider par Grégoire
 
