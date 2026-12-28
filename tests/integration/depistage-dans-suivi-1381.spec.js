@@ -73,7 +73,7 @@ test('#1381 · la page s’ouvre depuis Suivi, la dernière ; elle a quitté Lab
 
     // Labo : cinq sous-onglets, « Animation » d'abord, et c'est elle qui s'ouvre.
     await page.locator('[data-onglet="labo"]').first().click();
-    expect(await sousOnglets(page)).toEqual(['Animation', 'Exploration', 'Études', 'Bilan', 'Suivi longitudinal']);
+    expect(await sousOnglets(page)).toEqual(['Animation', 'Comparaison', 'Études', 'Bilan', 'Suivi longitudinal']);
     await expect(page.locator('#labo-animation')).toBeVisible();
     await expect(page.locator(PAGE)).toBeHidden();
     // L'ancien identifiant est parti avec la page (aucun alias), et la navigation le refuse.

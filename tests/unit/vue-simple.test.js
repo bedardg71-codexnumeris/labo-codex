@@ -112,7 +112,7 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         evaluations: ['importer:Préparer', 'liste:Liste', 'tableau:Tableau de notation', 'annoter:Annoter', 'exporter:Exporter', 'rythme:Rythme'],
         // 1.288, lot D (Grégoire, 23 déc. 2026, 8 h 36 et 8 h 37 ; zone protégée ouverte par lui pour ce seul déplacement) : « Observation »
         // quitte Labo et devient « Dépistage », dernier sous-onglet de Suivi.
-        labo: ['animation:Animation', 'comparateur:Exploration', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Suivi longitudinal'],
+        labo: ['animation:Animation', 'comparateur:Comparaison', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Suivi longitudinal'],
         aide: ['commencer:Commencer', 'cadre:Cadre', 'conception:Conception', 'evaluation:Évaluation', 'suivi:Suivi', 'labo:Labo', 'codex-archives:Codex et archives', 'reference:Référence'],
         reglages: ['preferences:Préférences', 'donnees:Données', 'a-propos:À propos']
     };
@@ -147,7 +147,9 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // Bases précédentes : config 691036c5…, navigation 2a38d8c9….
         // Réempreintes pour la 1.288, lot D : « Observation » passe de Labo à la fin de Suivi sous le nom « Dépistage » (autorisation
         // de Grégoire, 23 déc. 2026, 8 h 37, pour ce déplacement seulement). Bases précédentes : config 29f4b35a…, navigation 1ae4fe65….
-        expect(empreinte('js/config.js')).toBe('19c07bd282ba9517858d3396edc318f54340905bfab4912bf1297c3fbc56fd8d');
+        // Réempreinte de config.js le 28 déc. 2026 : le libellé « Exploration » devient « Comparaison » (choix de Grégoire sur
+        // une carte, 28 déc., 10 h 40, pour ce libellé seulement). Base précédente : config 19c07bd2….
+        expect(empreinte('js/config.js')).toBe('c6a5978d1c70ebbf48fe61044903bdc01873e0178adf300cc6fe46c877e1d03d');
         expect(empreinte('js/navigation.js')).toBe('589b040a71192a154f6fc2bd5de066e5dca2a45869a0b00ee1fe03346200f70c');
     });
 

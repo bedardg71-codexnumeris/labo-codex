@@ -109,7 +109,7 @@ const configurationsOnglets = {
         // « Animation » quitte Suivi et prend ici la place de « Modélisation », qui devient un outil de la page Animation
         // (js/boite-outils.js, `changerOutilAnimation`) et n'a plus d'onglet à elle.
         { id: 'animation', label: 'Animation' },
-        { id: 'comparateur', label: 'Exploration' },
+        { id: 'comparateur', label: 'Comparaison' },
         { id: 'etudes', label: 'Études' },
         { id: 'bilan', label: 'Bilan' },
         { id: 'longitudinal', label: 'Suivi longitudinal' } // #915 — nom tranché par Grégoire le 17 sept. 2026 ; entrée autorisée par lui le même soir

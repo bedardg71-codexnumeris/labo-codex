@@ -146,7 +146,7 @@ describe('lot N6 · #899, puis #1189 — le séparateur des chemins des pratique
     const CHEMINS = {
         'js/wizard-pratique-v2.js': ['Conception › Pratiques de notation (clique sur la pratique)'],
         'js/pratiques/construction-attributs.js': ['Par production (réglée dans Conception › Productions)', 'Réglage global (note différée), dans Réglages › Préférences'],
-        'js/pratiques-gestion.js': ['<strong>Labo › Exploration des pratiques</strong>'],   // ↻ #1152, retouche du lot 5 (29 oct. 2026) : plans de travail/VERDICT-RELECTURE-2026-10-29-aide-lot-5.md.
+        'js/pratiques-gestion.js': ['<strong>Labo › Comparaison des pratiques</strong>'],   // ↻ #1152, retouche du lot 5 (29 oct. 2026) : plans de travail/VERDICT-RELECTURE-2026-10-29-aide-lot-5.md.
         'js/comparateur-pratiques.js': ['<strong>Conception › Échelles</strong>'],
         // ↻ 8 déc. 2026 : la note A-C-P du Suivi (et son chemin) est partie avec son « i » ; il reste à js/etudiants.js de n'avoir aucun « › ».
         'js/etudiants.js': []

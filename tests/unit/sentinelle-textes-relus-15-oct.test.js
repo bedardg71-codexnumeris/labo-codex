@@ -52,13 +52,13 @@ describe('Bloc 1 — l\'aide de l\'Exploration, en deux infobulles', () => {
     });
 
     it('les trois termes du glossaire, et ni « souche » ni « pratique aboutie »', () => {
-        for (const [cle, terme] of [['comparateur-pratiques', 'Exploration des pratiques'], ['maquette-pratique', 'Maquette (de pratique)'], ['deriver-maquette', 'Dériver une maquette']]) {
+        for (const [cle, terme] of [['comparateur-pratiques', 'Comparaison des pratiques'], ['maquette-pratique', 'Maquette (de pratique)'], ['deriver-maquette', 'Dériver une maquette']]) {
             const e = entree(TERME, cle);
             expect(e).toContain(`terme: '${terme}'`);
             expect(e).toContain("categorie: 'Pratiques de notation'");
             // ↻ #1152, lot 3 (28 oct. 2026) : le libellé de js/config.js, « Exploration des pratiques » (consigne du lot 3, §2.1).
             // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : les renvois d'onglet passent au libellé court.
-            expect(e).toContain("voir: 'Labo › Exploration'");
+            expect(e).toContain("voir: 'Labo › Comparaison'");
             expect(e, `${cle} : un mot du code`).not.toMatch(/souche|pratique aboutie/i);
         }
         expect(entree(TERME, 'maquette-pratique')).toContain('« dormant »');
