@@ -397,6 +397,25 @@ function _verifierLesNotesChangees() {
  * @param {boolean} regenererCalendrier true en mode GROUPE-COURS (regen
  *   calendrier complet pour les bons jours), false en mode COURS.
  */
+/**
+ * Les outils de l'onglet Animation suivent le groupe qu'on vient d'activer. Extrait de `_rafraichirVuesContextDependantes`
+ * le 27 déc. 2026 (tableau blanc, lot A), pour y ajouter le tableau blanc sans alourdir la fonction.
+ */
+function _rafraichirOutilsAnimation() {
+    // 🆕 BETA 96.1 : Rafraîchir la boîte à outils si visible
+    if (typeof window.initialiserTirage === 'function') {
+        window.initialiserTirage();
+    }
+    if (typeof window.initialiserQuestions === 'function') {
+        window.initialiserQuestions();
+    }
+    // Tableau blanc, lot A (27 déc. 2026) : ses documents sont rangés par groupe. S'il est à l'écran, sa liste est
+    // relue, et un document ouvert qui n'est pas du groupe qu'on vient d'activer est fermé.
+    if (window.modelisation && typeof window.modelisation.surChangementDeContexte === 'function') {
+        window.modelisation.surChangementDeContexte();
+    }
+}
+
 function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, regenererCalendrier) {
     const selectHeader = document.getElementById('selectGroupeCoursHeader');
     if (selectHeader) selectHeader.value = valeurHeader || '';
@@ -444,13 +463,7 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
     // 🆕 BETA 95.6 : Rafraîchir le profil étudiant si affiché
     _rafraichirProfilEtudiantSiVisible();
 
-    // 🆕 BETA 96.1 : Rafraîchir la boîte à outils si visible
-    if (typeof window.initialiserTirage === 'function') {
-        window.initialiserTirage();
-    }
-    if (typeof window.initialiserQuestions === 'function') {
-        window.initialiserQuestions();
-    }
+    _rafraichirOutilsAnimation();
 
     // 🆕 FIX (3 fév 2026) : Rafraîchir le module de saisie des présences si visible
     // Les dates de séances dépendent de l'horaire du groupe-cours actif

@@ -71,10 +71,10 @@ test('#1381 · la page s’ouvre depuis Suivi, la dernière ; elle a quitté Lab
     // L'infobulle de l'onglet : sa clé (le texte validé par Grégoire est tenu mot pour mot par la sentinelle Vitest).
     await expect(page.locator(ONGLET)).toHaveAttribute('data-tooltip', 'nav-suivi-depistage');
 
-    // Labo : cinq sous-onglets, « Animation » d'abord, et c'est elle qui s'ouvre.
+    // ↻ 27 déc. 2026 (onglet Animation) : Labo a quatre sous-onglets, « Exploration » d'abord, et c'est elle qui s'ouvre.
     await page.locator('[data-onglet="labo"]').first().click();
-    expect(await sousOnglets(page)).toEqual(['Animation', 'Comparaison', 'Études', 'Bilan', 'Suivi longitudinal']);
-    await expect(page.locator('#labo-animation')).toBeVisible();
+    expect(await sousOnglets(page)).toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);
+    await expect(page.locator('#labo-comparateur')).toBeVisible();
     await expect(page.locator(PAGE)).toBeHidden();
     // L'ancien identifiant est parti avec la page (aucun alias), et la navigation le refuse.
     expect(await page.evaluate(() => !!document.getElementById('labo-accompagnement'))).toBe(false);
@@ -206,7 +206,7 @@ for (const largeur of [1180, 820]) {
             await expect(page.locator('#suivi-groupe [data-action="ouvrirOutilsObservation"]')).toBeVisible();
             await page.screenshot({ path: path.join(CAPTURES, `suivi-groupe-${suffixe}.png`) });
             await page.evaluate(() => { afficherSection('labo'); });
-            await expect(page.locator('#labo-animation')).toBeVisible();
+            await expect(page.locator('#labo-comparateur')).toBeVisible();
             await page.screenshot({ path: path.join(CAPTURES, `labo-${suffixe}.png`) });
         });
     }

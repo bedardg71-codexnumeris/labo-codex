@@ -88,17 +88,20 @@ describe('en-tête épuré · la bande du haut', () => {
     it('la navigation principale : sept mots, sans icône, dans l\'en-tête', () => {
         const nav = tranche(entete, '<nav class="navigation-principale">', '</nav>');
         const mots = [...nav.matchAll(/<span class="nav-label">([^<]+)<\/span>/g)].map((m) => m[1]);
-        expect(mots).toEqual(['Accueil', 'Cadre', 'Conception', '&Eacute;valuation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026
+        expect(mots).toEqual(['Accueil', 'Cadre', 'Conception', 'Animation', '&Eacute;valuation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026 ; « Animation », septième mot, le 27 déc. 2026 (décision de Grégoire)
         expect(nav).not.toMatch(/<img|header-icon|nav-icon/);
     });
-    it('à droite, dans l\'ordre : Codex, le thème, le menu (aria-label « Menu », aria-expanded)', () => {
+    // ↻ 27 déc. 2026 (onglet Animation) : le bouton du thème a quitté la barre pour le menu (décision de Grégoire), où il précède « Réglages ».
+    it('à droite, dans l\'ordre : Codex, le menu (aria-label « Menu », aria-expanded) ; le thème est DANS le menu', () => {
         const actions = tranche(entete, '<div class="entete-actions">');
         const iCodex = actions.indexOf('id="codex-controle"');
         const iTheme = actions.indexOf('id="btn-toggle-theme-nav"');
         const iMenu = actions.indexOf('id="entete-menu-bouton"');
         expect(iCodex).toBeGreaterThan(-1);
-        expect(iCodex).toBeLessThan(iTheme);
-        expect(iTheme).toBeLessThan(iMenu);
+        expect(iCodex).toBeLessThan(iMenu);
+        expect(iMenu).toBeLessThan(iTheme);
+        expect(html.match(/id="btn-toggle-theme-nav"/g)).toHaveLength(1);
+        expect(tranche(entete, '<div id="entete-menu-panneau"', '</div>')).toMatch(/id="btn-toggle-theme-nav" class="entete-menu-item" data-action="basculerTheme"/);
         expect(actions).toMatch(/id="entete-menu-bouton"[^>]*aria-label="Menu" aria-expanded="false" aria-controls="entete-menu-panneau"/);
     });
     it('le menu : ses lignes dans l\'ordre de la consigne (Réglages en dernier), chacune avec son icône actuelle', () => {
@@ -112,6 +115,8 @@ describe('en-tête épuré · la bande du haut', () => {
         // voit (styles.css, « mode-demo ») ; même icône, mêmes gestes que la porte de l'accueil et que le bandeau vert.
         expect(lignes).toEqual([['Assistance', 'ico-assistance'], ['Explorer la démo', 'ico-demo'], ['Quitter la démo', 'ico-demo'],
             ['Aide', 'ico-aide-cercle'], ['Signaler', 'ico-bug'], ['Soutenir', 'ico-coeur'], ['R&eacute;glages', 'ico-tune']]);
+        // ↻ 27 déc. 2026 (onglet Animation) : la ligne du thème, juste avant « Réglages », qui reste le dernier. Son mot porte un identifiant (js/modes.js l'écrit).
+        expect(menu).toMatch(/<span class="header-icon ico-theme" aria-hidden="true"><\/span><span id="btn-toggle-theme-mot" class="entete-menu-mot">Mode sombre<\/span><\/button>\s*<button data-action="afficherSection" data-param="reglages"/);
         expect(menu).toMatch(/id="menu-demo-explorer" class="entete-menu-item" data-action="explorerDonneesDemo"/);
         expect(menu).toMatch(/id="menu-demo-quitter" class="entete-menu-item" data-action="desactiverModeDemo"/);
         expect(menu).toMatch(/id="btn-assistance-menu"[^>]*data-action="ouvrirPanneauAssistance"[^>]*>.*<span id="assistance-menu-rang" class="entete-menu-rang"><\/span><\/button>/);
@@ -144,7 +149,9 @@ describe('en-tête épuré · navigation secondaire et bande pâle', () => {
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
         // ↻ 1.288, lot D (Grégoire, 23 déc. 2026, 8 h 36 et 8 h 37) : « Observation » quitte Labo et devient « Dépistage », à la fin de Suivi.
         expect(labelsDe('suivi')).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage']);
-        expect(labelsDe('labo')).toEqual(['Animation', 'Comparaison', 'Études', 'Bilan', 'Suivi longitudinal']);
+        // ↻ 27 déc. 2026 (onglet Animation) : « Animation », onglet principal, ses quatre outils pour sous-onglets ; « Suivi longitudinal » devient « Cheminement ».
+        expect(labelsDe('animation')).toEqual(['Tableau blanc', 'Questions flash', 'Tirage au sort', 'Équipes']);
+        expect(labelsDe('labo')).toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);
         // le repli de bilan-reflexif.js (config.js en cache) dit le même mot
         expect(lire('js/bilan-reflexif.js')).toContain("_labo.push({ id: 'bilan', label: 'Bilan' });");
     });

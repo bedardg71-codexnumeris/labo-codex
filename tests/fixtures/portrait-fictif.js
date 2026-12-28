@@ -72,7 +72,9 @@ const PRATIQUES = {
     cumulative: { id: 'PR-CUM', nom: 'Ma pratique cumulative', type: 'sommative', auteur: 'Camille Bergeron', pratiques: ['SOM'],
         configuration: { type: 'sommative', methodeCalcul: 'moyenne-ponderee' } },
     hybride: { id: 'PR-HYB', nom: 'Mes deux meilleures productions', type: 'standards', auteur: 'Camille Bergeron', pratiques: ['STD'],
-        configuration: { type: 'standards', portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 2, minimumCompletion: 2 } } },
+        // ↻ 27 déc. 2026 : la pratique nomme son échelle, comme l'adoption d'un modèle Standards l'exige depuis #898. Sans elle,
+        // « Exploration » (redevenue la page qui s'ouvre avec Labo, « Animation » étant partie) signalait une pratique non constructible.
+        configuration: { type: 'standards', echelleId: 'E1', portfolio: { methodeSelection: 'meilleurs', nombreARetenir: 2, minimumCompletion: 2 } } },
     standards: { id: 'PR-CIB', nom: 'Mes cibles du cours', type: 'cibles', auteur: 'Camille Bergeron', pratiques: ['CIB'],
         configuration: { type: 'cibles', ensembleCiblesId: 'ENS1', echelleId: 'E1', niveauRetenu: 'meilleur', niveauSansDonnee: '' } },
     specifications: { id: 'PR-SPE', nom: 'Mes ensembles de travaux', type: 'specifications', auteur: 'Camille Bergeron', pratiques: ['SPE'],

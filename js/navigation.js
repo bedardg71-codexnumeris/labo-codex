@@ -43,7 +43,7 @@
  * Affiche une section principale et met à jour la navigation
  * 
  * @param {string} nomSection - Identifiant de la section à afficher
- *                             Valeurs: 'accueil' | 'apercu' | 'conception' | 'calendrier' |
+ *                             Valeurs: 'accueil' | 'conception' | 'calendrier' | 'animation' |
  *                                     'suivi' | 'evaluations' | 'labo' | 'aide' | 'reglages'
  * 
  * UTILISÉ PAR:
@@ -115,7 +115,7 @@ function afficherSection(nomSection) {
  * Affiche la sous-navigation pour une section donnée
  * 
  * @param {string} nomOnglet - Identifiant de la section parent
- *                            Valeurs: 'accueil' | 'apercu' | 'conception' | 'calendrier' |
+ *                            Valeurs: 'accueil' | 'conception' | 'calendrier' | 'animation' |
  *                                    'suivi' | 'evaluations' | 'labo' | 'aide' | 'reglages'
  * 
  * UTILISÉ PAR:
@@ -179,8 +179,12 @@ const TOOLTIPS_SOUS_NAV = {
     'evaluations-annoter': 'nav-eval-annoter',
     'evaluations-exporter': 'nav-eval-exporter',
     'evaluations-rythme': 'nav-eval-rythme',   // 23 déc. 2026 : « Rythme » vient de Labo (autorisation de Grégoire, 7 h 48)
-    // Boîte à outils
-    'labo-animation': 'nav-labo-animation',   // #1237, 23 déc. 2026 : « Animation » vient de Suivi, à la place de « Modélisation » (autorisation de Grégoire, 8 h 01)
+    // Animation, onglet principal (27 déc. 2026 ; autorisation de Grégoire pour ce déplacement, 19 h 33) : chaque
+    // sous-onglet porte la bulle de son outil, celle que portait son bouton ou sa carte dans l'ancienne page.
+    'animation-tableau-blanc': 'outil-modelisation',
+    'animation-questions': 'outil-questions-flash',
+    'animation-tirage': 'outil-tirage',
+    // Labo
     'labo-comparateur': 'nav-labo-comparateur',   // #1152, lot 5 (texte n° 9) : autorisation de Grégoire, 28 oct. 2026, 14 h 36
     'labo-etudes': 'nav-labo-etudes',
     'labo-bilan': 'nav-labo-bilan',
@@ -331,21 +335,33 @@ const INITIALISATEURS_SOUS_SECTION = {
         }
     },
 
-    // === BOÎTE À OUTILS ===
-    // #1237 (23 déc. 2026) : la page Animation, venue de Suivi. Modélisation y est un outil : elle ne se rallume que si
-    // c'est l'outil affiché (`outilAnimationAffiche`, js/boite-outils.js), pour rouvrir le document laissé ouvert.
-    'labo-animation': function () {
-        if (typeof initialiserTirage === 'function') {
-            setTimeout(initialiserTirage, 100);
-        }
-        if (typeof initialiserQuestions === 'function') {
-            setTimeout(initialiserQuestions, 100);
-        }
-        if (typeof outilAnimationAffiche === 'function' && outilAnimationAffiche() === 'modelisation'
-            && typeof initialiserModelisation === 'function') {
-            setTimeout(initialiserModelisation, 100);
+    // === ANIMATION ===
+    // Onglet principal depuis le 27 déc. 2026 (autorisation de Grégoire pour ce déplacement, 19 h 33) : un initialisateur
+    // par outil. Le tableau blanc s'allume en s'ouvrant et rouvre le document laissé ouvert (js/modelisation.js) ; il
+    // s'éteint en quittant son sous-onglet (`_eteindreTableauBlancEnQuittant`, plus bas).
+    'animation-tableau-blanc': function () {
+        if (typeof initialiserModelisation === 'function') {
+            initialiserModelisation();
         }
     },
+    'animation-questions': function () {
+        if (typeof initialiserQuestions === 'function') {
+            initialiserQuestions();
+        }
+    },
+    // `initialiserTirage` rafraîchit aussi le panneau des équipes (js/boite-outils.js).
+    'animation-tirage': function () {
+        if (typeof initialiserTirage === 'function') {
+            initialiserTirage();
+        }
+    },
+    'animation-equipes': function () {
+        if (typeof initialiserEquipes === 'function') {
+            initialiserEquipes();
+        }
+    },
+
+    // === LABO ===
     'labo-comparateur': function () {
         if (typeof initialiserComparateurPratiques === 'function') {
             setTimeout(initialiserComparateurPratiques, 100);
@@ -439,11 +455,26 @@ function _poserBoutonsSousNav(conteneurSousNav, nomOnglet, configuration, idActi
     });
 }
 
+/**
+ * Le tableau blanc (js/modelisation.js) s'éteint dès qu'on quitte son sous-onglet : annotation éteinte, document fermé.
+ * Un seul chemin depuis le 27 déc. 2026 (autorisation de Grégoire pour ce déplacement, 19 h 33) : vers un autre outil de
+ * l'Animation, vers une autre section, ou vers une section sans sous-onglet (l'accueil, la vue simple).
+ * `nettoyer()` ne fait rien si le tableau n'est pas allumé.
+ */
+function _eteindreTableauBlancEnQuittant(idSousSectionSuivante) {
+    if (sousSectionActive === 'animation-tableau-blanc' && idSousSectionSuivante !== 'animation-tableau-blanc') {
+        if (typeof window.modelisation !== 'undefined') {
+            window.modelisation.nettoyer();
+        }
+    }
+}
+
 function afficherSousNavigation(nomOnglet) {
     const conteneurSousNav = document.getElementById('sous-navigation');
     const configuration = _configurationVisible(nomOnglet);
 
     if (!configuration || configuration.length === 0) {
+        _eteindreTableauBlancEnQuittant(null);
         // Pas de sous-navigation pour cette section — masquer le conteneur
         conteneurSousNav.innerHTML = '';
         conteneurSousNav.className = 'sous-navigation vide';
@@ -587,13 +618,7 @@ function afficherSousSection(idSousSection) {
     // NETTOYAGE DES MODULES EN QUITTANT
     // ============================================
 
-    // Nettoyer la Modelisation quand on quitte la page Animation, où elle est un outil (#1237, 23 déc. 2026).
-    // `nettoyer()` ne fait rien si l'outil n'a pas été ouvert (js/modelisation.js).
-    if (sousSectionActive === 'labo-animation' && idSousSection !== 'labo-animation') {
-        if (typeof window.modelisation !== 'undefined') {
-            window.modelisation.nettoyer();
-        }
-    }
+    _eteindreTableauBlancEnQuittant(idSousSection);
 
     // Extraire la section parente depuis configurationsOnglets
     // (évite le parsing fragile par split qui ne gère pas les sections composées)

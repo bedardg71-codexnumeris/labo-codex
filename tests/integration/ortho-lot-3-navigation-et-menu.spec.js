@@ -153,7 +153,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
 
             // Le menu de la vue : cinq lignes, dans l'ordre décidé.
             await ouvrirLeMenu(page);
-            await expect(lignesDuMenu(page)).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+            await expect(lignesDuMenu(page)).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
             await expect(page.locator('#menu-ortho-filet')).toBeVisible();
             await expect(page.locator('#assistance-menu-rang')).toBeHidden();
 

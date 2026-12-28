@@ -26,7 +26,7 @@ const boite = (page, sel) => page.evaluate((s) => {
     return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
 }, sel);
 
-test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la page, Codex · thème · menu à droite', async ({ page }) => {
+test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la page, Codex · menu à droite', async ({ page }) => {
     const erreurs = [];
     await ouvrirDemo(page, 1440, erreurs);
     await page.evaluate(() => window.afficherSection('suivi'));
@@ -42,7 +42,7 @@ test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la p
         const vu = b.cloneNode(true); vu.querySelectorAll('.u-lecteur-ecran').forEach((e) => e.remove());
         const s = getComputedStyle(b); return { mot: vu.textContent.trim(), h: b.getBoundingClientRect().height, taille: s.fontSize, graisse: s.fontWeight, icones: b.querySelectorAll('.nav-icon, img').length };
     }));
-    expect(mots.map((m) => m.mot)).toEqual(['Accueil', 'Cadre', 'Conception', 'Évaluation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026
+    expect(mots.map((m) => m.mot)).toEqual(['Accueil', 'Cadre', 'Conception', 'Animation', 'Évaluation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026 ; « Animation » entrée le 27 déc. 2026
     for (const m of mots) {
         expect(m.h).toBeGreaterThanOrEqual(44);
         expect(m.taille).toBe('16px');
@@ -60,9 +60,10 @@ test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la p
         return { onglet: b.getAttribute('data-onglet'), couleur: getComputedStyle(b).color, trait: a.height, fond: a.backgroundColor };
     });
     expect(actif).toEqual({ onglet: 'suivi', couleur: 'rgb(255, 255, 255)', trait: '2px', fond: 'rgb(169, 212, 111)' });   // le jaune-vert de la luciole (8 déc. 2026)
-    // À droite, dans l'ordre : Codex, thème, menu
+    // À droite, dans l'ordre : Codex, menu. ↻ 27 déc. 2026 : le bouton du thème a quitté la barre pour le menu (décision de Grégoire).
     const ordre = await page.evaluate(() => [...document.querySelector('.entete-actions').children].map((e) => e.id));
-    expect(ordre).toEqual(['codex-controle', 'btn-toggle-theme-nav', '']);
+    expect(ordre).toEqual(['codex-controle', '']);
+    expect(await page.evaluate(() => document.getElementById('btn-toggle-theme-nav').parentElement.id)).toBe('entete-menu-panneau');
     expect(await page.locator('#entete-menu-bouton').getAttribute('aria-label')).toBe('Menu');
     expect(await page.locator('#entete-menu-bouton').getAttribute('aria-expanded')).toBe('false');
     // Navigation secondaire : 48 px, centrée ; bande pâle : 56 px, groupe centré sur la page
@@ -164,14 +165,14 @@ test('iPhone (390) : la liste des sept sections, l\'active marquée ; un choix c
     expect(await page.locator('#entete-sections-liste .entete-sections-item').evaluateAll((items) => items.map((i) => {
         const vu = i.cloneNode(true); vu.querySelectorAll('.u-lecteur-ecran').forEach((e) => e.remove()); return vu.textContent.trim();
     })))
-        .toEqual(['Accueil', 'Cadre', 'Conception', 'Évaluation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026
+        .toEqual(['Accueil', 'Cadre', 'Conception', 'Animation', 'Évaluation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026 ; « Animation » entrée le 27 déc. 2026
     expect(await page.locator('#entete-sections-liste [aria-current="true"]').textContent()).toBe('Suivi');
     await page.locator('#entete-sections-liste [data-param="labo"]').click();
     await expect(page.locator('#entete-sections-liste')).toBeHidden();
     await expect(page.locator('#entete-section-bouton')).toHaveText('Labo');
     expect(await page.evaluate(() => sectionActive)).toBe('labo');
     expect(await page.locator('#sous-navigation button').allTextContents())
-        .toEqual(['Animation', 'Comparaison', 'Études', 'Bilan', 'Suivi longitudinal']);   // ↻ 1.288, lot D : « Observation » partie dans Suivi (« Dépistage »)   // ↻ 23 déc. 2026 (#1237) : Animation à la place de Modélisation, Rythme dans Évaluation
+        .toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);   // ↻ 27 déc. 2026 : Animation devenue un onglet principal ; « Suivi longitudinal » nommé « Cheminement »   // ↻ 1.288, lot D : « Observation » partie dans Suivi (« Dépistage »)   // ↻ 23 déc. 2026 (#1237) : Animation à la place de Modélisation, Rythme dans Évaluation
 });
 
 test('le menu : cinq lignes dans l\'ordre, Réglages en dernier, puis « Vue simple » sous un filet ; Échap, clic extérieur et choix le ferment ; le focus revient au bouton', async ({ page }) => {
@@ -182,7 +183,7 @@ test('le menu : cinq lignes dans l\'ordre, Réglages en dernier, puis « Vue sim
     await expect(panneau).toBeVisible();
     await expect(bouton).toHaveAttribute('aria-expanded', 'true');
     expect(await panneau.locator('.entete-menu-item:not(.entete-menu-vue) .entete-menu-mot').allTextContents())
-        .toEqual(['Assistance', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Réglages']); // ↻ lot « Les deux parcours », 8 nov. ; la démo dans le menu, 16 nov. (#1283)
+        .toEqual(['Assistance', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages']);   // ↻ 27 déc. 2026 : le thème, venu de la barre, avant « Réglages » // ↻ lot « Les deux parcours », 8 nov. ; la démo dans le menu, 16 nov. (#1283)
     // Ce banc est en démo : des deux lignes de la démo, seule « Quitter la démo » se voit.
     await expect(panneau.locator('#menu-demo-quitter')).toBeVisible();
     await expect(panneau.locator('#menu-demo-explorer')).toBeHidden();

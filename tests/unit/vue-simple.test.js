@@ -112,11 +112,14 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         evaluations: ['importer:Préparer', 'liste:Liste', 'tableau:Tableau de notation', 'annoter:Annoter', 'exporter:Exporter', 'rythme:Rythme'],
         // 1.288, lot D (Grégoire, 23 déc. 2026, 8 h 36 et 8 h 37 ; zone protégée ouverte par lui pour ce seul déplacement) : « Observation »
         // quitte Labo et devient « Dépistage », dernier sous-onglet de Suivi.
-        labo: ['animation:Animation', 'comparateur:Comparaison', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Suivi longitudinal'],
+        // 27 déc. 2026 (Grégoire, 18 h 34 à 19 h 11, feu vert à 19 h 33 ; zone protégée ouverte par lui pour ces déplacements) : « Animation »
+        // quitte Labo et devient un onglet principal, ses quatre outils pour sous-onglets ; « Suivi longitudinal » s'appelle « Cheminement ».
+        animation: ['tableau-blanc:Tableau blanc', 'questions:Questions flash', 'tirage:Tirage au sort', 'equipes:Équipes'],
+        labo: ['comparateur:Comparaison', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Cheminement'],
         aide: ['commencer:Commencer', 'cadre:Cadre', 'conception:Conception', 'evaluation:Évaluation', 'suivi:Suivi', 'labo:Labo', 'codex-archives:Codex et archives', 'reference:Référence'],
         reglages: ['preferences:Préférences', 'donnees:Données', 'a-propos:À propos']
     };
-    const BARRE_FIGEE = ['accueil:Accueil', 'calendrier:Cadre', 'conception:Conception', 'evaluations:Évaluation', 'suivi:Suivi', 'labo:Labo'];
+    const BARRE_FIGEE = ['accueil:Accueil', 'calendrier:Cadre', 'conception:Conception', 'animation:Animation', 'evaluations:Évaluation', 'suivi:Suivi', 'labo:Labo'];
     const html = lire('index.html');
 
     it('configurationsOnglets : mêmes sections, même ordre, mêmes sous-sections', () => {
@@ -147,10 +150,14 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // Bases précédentes : config 691036c5…, navigation 2a38d8c9….
         // Réempreintes pour la 1.288, lot D : « Observation » passe de Labo à la fin de Suivi sous le nom « Dépistage » (autorisation
         // de Grégoire, 23 déc. 2026, 8 h 37, pour ce déplacement seulement). Bases précédentes : config 29f4b35a…, navigation 1ae4fe65….
+        // Réempreintes le 27 déc. 2026 : « Animation » quitte Labo et devient un onglet principal, ses quatre outils pour sous-onglets ;
+        // « Suivi longitudinal » s'appelle « Cheminement » ; le tableau blanc s'éteint en quittant son sous-onglet (autorisation de
+        // Grégoire, 27 déc. 2026, 18 h 34 à 19 h 11, feu vert à 19 h 33, pour ces déplacements seulement). Bases précédentes :
+        // config 19c07bd2…, navigation 589b040a….
         // Réempreinte de config.js le 28 déc. 2026 : le libellé « Exploration » devient « Comparaison » (choix de Grégoire sur
-        // une carte, 28 déc., 10 h 40, pour ce libellé seulement). Base précédente : config 19c07bd2….
-        expect(empreinte('js/config.js')).toBe('c6a5978d1c70ebbf48fe61044903bdc01873e0178adf300cc6fe46c877e1d03d');
-        expect(empreinte('js/navigation.js')).toBe('589b040a71192a154f6fc2bd5de066e5dca2a45869a0b00ee1fe03346200f70c');
+        // une carte, 28 déc., 10 h 40, pour ce libellé seulement). Base précédente : config 10a5f91b….
+        expect(empreinte('js/config.js')).toBe('1706bf099afff4007144465c904f30ffb22466454c592a4cd7152a9c8424b1eb');
+        expect(empreinte('js/navigation.js')).toBe('474e3d836e86d586aabbe9ea34f596c3d637ecc6678567ea7af851c4ffd2c8ae');
     });
 
     const decoder = (t) => t.replace(/&Eacute;/g, 'É').replace(/&eacute;/g, 'é');
@@ -180,7 +187,9 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         const menu = html.match(/<div id="entete-menu-panneau"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/)[1];
         const lignes = [...menu.matchAll(/<button [^>]*data-action="([A-Za-z.]+)"(?: data-param="([a-z]+)")?/g)].map((m) => [m[1], m[2]].filter(Boolean).join(':'));
         // ↻ 16 nov. 2026 (#1283) : les deux lignes de la démo, après « Assistance » ; la vue simple les masque comme les autres.
-        expect(lignes).toEqual(['ouvrirPanneauAssistance', 'explorerDonneesDemo', 'desactiverModeDemo', 'afficherSection:aide', 'ouvrirModalRapportBug', 'ouvrirModalSoutien', 'afficherSection:reglages', 'VueSimple.basculer:simple', 'VueSimple.basculer:etendue',
+        expect(lignes).toEqual(['ouvrirPanneauAssistance', 'explorerDonneesDemo', 'desactiverModeDemo', 'afficherSection:aide', 'ouvrirModalRapportBug', 'ouvrirModalSoutien',
+            'basculerTheme',   // ↻ 27 déc. 2026 : le thème, venu de la barre du haut, juste avant « Réglages » (décision de Grégoire)
+            'afficherSection:reglages', 'VueSimple.basculer:simple', 'VueSimple.basculer:etendue',
             // ↻ 2 déc. 2026 (orthopédagogie, lot 1) : après un second filet, les deux lignes de la vue d'orthopédagogie ; une seule se voit,
             // et seulement sur un service (css/orthopedagogie.css). Les lignes d'avant n'ont pas bougé.
             'HoteOrthopedagogie.versVue', 'HoteOrthopedagogie.versEtendue']);

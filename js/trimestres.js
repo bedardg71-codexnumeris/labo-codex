@@ -241,7 +241,13 @@
         // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : « Ce que je retiens de ce groupe ». Clé RÉELLE composée :
         // `<trim>_portraitGroupe_gc_<groupeCoursId>`, une par groupe-cours (portrait-trimestre-production.js) ; le nom seul
         // n'est jamais écrit. Clé neuve, sans ancienne forme nue.
-        'portraitGroupe'
+        'portraitGroupe',
+        // Tableau blanc, lot A (27 déc. 2026) : la liste des documents du tableau blanc (l'ancienne « Modélisation »).
+        // Avant, le nom manquait ici : `cle()` le rendait nu, une seule liste pour tous les trimestres et la démo,
+        // alors que leurs annotations sont rangées par trimestre. Le groupe est un champ de la fiche (`groupeCoursId`).
+        // L'ancienne liste commune se répartit à part : voir CLES_A_REPARTITION_PROPRE ci-dessous.
+        // Propriétaires : js/modelisation.js (les gestes) et js/tableau-blanc-rangement.js (la répartition).
+        'fichiersModelisation'
     ];
 
     // #1043 (10 déc. 2026) — LES CLÉS DU REGISTRE DONT L'ANCIENNE CLÉ NUE RESTE EN PLACE. Les trois boucles du
@@ -251,6 +257,15 @@
     // Grégoire du 15 oct. 2026 : rien n'est effacé ni réécrit). Les boucles les sautent ; leurs propriétaires lisent
     // l'ancienne clé en repli, sans jamais l'écrire.
     const CLES_SANS_RAPATRIEMENT = ['jetonsEtudiants', 'jugementsDenotation'];
+
+    // Tableau blanc, lot A (27 déc. 2026) — LES CLÉS DU REGISTRE DONT L'ANCIENNE LISTE NUE SE RÉPARTIT ENTRE LES
+    // TRIMESTRES. Les trois mêmes boucles la verseraient entière dans le trimestre actif ; or chaque document du
+    // tableau blanc doit rejoindre le trimestre qui porte ses annotations (mesuré le 27 déc. 2026 : versés à l'hiver,
+    // les documents de l'automne y arrivaient sans leurs traits). Les boucles la sautent ;
+    // `TableauBlancRangement.ranger` (js/tableau-blanc-rangement.js) la répartit puis la retire.
+    // ⚠ Liste DISTINCTE de CLES_SANS_RAPATRIEMENT, exprès : cette clé-ci reste dans `travailSansTrimestre`, qui
+    // avertit avant qu'un codex ouvert n'efface le travail fait sans trimestre.
+    const CLES_A_REPARTITION_PROPRE = ['fichiersModelisation'];
 
     // 🆕 #464/CT-26 : clés inconnues déjà signalées (un seul warn par clé et par
     // session — cle() est la primitive la plus appelée de l'app).
@@ -1736,6 +1751,7 @@
         let clesMigrees = 0;
         CLES_NAMESPACEES.forEach(nomCle => {
             if (CLES_SANS_RAPATRIEMENT.includes(nomCle)) return;   // #1043 : l'ancienne clé reste en place
+            if (CLES_A_REPARTITION_PROPRE.includes(nomCle)) return;   // tableau blanc : répartie à part, par trimestre
             const valeur = db.getSync(nomCle, null);
             if (valeur !== null) {
                 const nouvelleCle = `${trimestreId}_${nomCle}`;
@@ -1785,6 +1801,7 @@
         CLES_NAMESPACEES.forEach(nomCle => {
             if (nomCle === 'dureePeriode') return;
             if (CLES_SANS_RAPATRIEMENT.includes(nomCle)) return;   // #1043 : l'ancienne clé reste en place
+            if (CLES_A_REPARTITION_PROPRE.includes(nomCle)) return;   // tableau blanc : répartie à part, par trimestre
             const valeur = db.getSync(nomCle, null);
             if (valeur === null) return;
             const nouvelleCle = `${actif.id}_${nomCle}`;
@@ -1881,6 +1898,7 @@
         let clesMigrees = 0;
         CLES_NAMESPACEES.forEach(nomCle => {
             if (CLES_SANS_RAPATRIEMENT.includes(nomCle)) return;   // #1043 : l'ancienne clé reste en place
+            if (CLES_A_REPARTITION_PROPRE.includes(nomCle)) return;   // tableau blanc : répartie à part, par trimestre
             const valeur = db.getSync(nomCle, null);
             if (valeur !== null) {
                 const nouvelleCle = `${trimestreId}_${nomCle}`;
@@ -3359,6 +3377,7 @@
     window.CLES_NAMESPACEES = CLES_NAMESPACEES;
     window.CLES_GLOBALES = CLES_GLOBALES;
     window.CLES_SANS_RAPATRIEMENT = CLES_SANS_RAPATRIEMENT;   // #1043
+    window.CLES_A_REPARTITION_PROPRE = CLES_A_REPARTITION_PROPRE;   // tableau blanc, lot A
 
     /**
      * #1043, règle B (décision de Grégoire, 10 déc. 2026) — L'ANCIEN STOCK N'EST LU QUE DANS LE TRIMESTRE DE SA DATE.

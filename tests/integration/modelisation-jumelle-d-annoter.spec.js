@@ -24,10 +24,8 @@ async function ouvrirModelisation(page) {
         const avant = window.travauxStockage.recupererBlob;
         window.travauxStockage.stockerBlob = async (id, blob) => { blobs[id] = blob; };
         window.travauxStockage.recupererBlob = async function (id) { return blobs[id] || avant.apply(this, arguments); };
-        window.afficherSection('labo');
-        window.afficherSousSection('labo-animation');
+        window.afficherSection('animation');   // ↻ 27 déc. 2026 : le tableau blanc est le premier sous-onglet de l'onglet Animation, il s'ouvre avec lui
     });
-    await page.locator('#labo-animation .rangee-selection-section[data-param="modelisation"]').click();
     const png = Buffer.from((await page.evaluate(() => {
         const c = document.createElement('canvas');
         c.width = 600; c.height = 800;

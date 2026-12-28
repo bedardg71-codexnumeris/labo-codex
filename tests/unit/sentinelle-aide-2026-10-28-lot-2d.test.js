@@ -89,11 +89,11 @@ describe('#1152 lot 2d · la forme des trois parties', () => {
         // ↻ « L'en-tête épuré » (7 nov. 2026) : les onglets sont courts ; l'Aide nomme les pages par leur titre long, dans l'ordre des onglets.
         // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
         const onglets = titresDesPagesDansLOrdre(lire('js', 'config.js'), 'labo').map(auxLibellesCourts);
-        expect(onglets).toHaveLength(5);   // ↻ 23 déc. 2026 : Animation à la place de Modélisation, Rythme parti dans Évaluation ; ↻ 1.288, lot D : Observation partie dans Suivi
+        expect(onglets).toHaveLength(4);   // ↻ 27 déc. 2026 : Animation devient un onglet principal ; ↻ 23 déc. 2026 : Animation à la place de Modélisation, Rythme parti dans Évaluation ; ↻ 1.288, lot D : Observation partie dans Suivi
         const rangs = idsDe('labo').map((id) => texteDe(id).match(/Navigation : Labo › (.+?)(?:,|$| [A-ZÀ-Ý«])/))
             .filter(Boolean)
             .map((m) => onglets.findIndex((o) => m[1].startsWith(o)));
-        expect(rangs).toHaveLength(3);     // ↻ 23 déc. 2026 : plus l'entrée de l'Animation ; ↻ 1.288, lot D : moins les deux entrées de l'Observation, passées dans l'Aide du Suivi
+        expect(rangs).toHaveLength(2);     // ↻ 27 déc. 2026 : l'entrée de l'Animation dit « Navigation : Animation » ; ↻ 23 déc. 2026 : plus l'entrée de l'Animation ; ↻ 1.288, lot D : moins les deux entrées de l'Observation, passées dans l'Aide du Suivi
         expect(rangs).not.toContain(-1);
         expect(rangs).toEqual([...rangs].sort((x, y) => x - y));
     });

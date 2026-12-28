@@ -56,7 +56,7 @@ for (const largeur of [1180, 820, 390]) {
         // l'orthopédagogie, 6055e53a7 ; jugée par ortho-menu-vue-orthopedagogie). Les lignes de la démo ne bougent pas.
         // Hors démo : « Explorer la démo », entre « Assistance » et « Aide » ; « Quitter la démo » ne se voit pas.
         let lignes = await ouvrirMenu(page);
-        expect(lignes).toEqual(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Réglages', 'Vue simple', 'Vue des services d’aide']);
+        expect(lignes).toEqual(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages', 'Vue simple', 'Vue des services d’aide']);
         const ligne = await page.locator('#menu-demo-explorer').boundingBox();
         expect(ligne.height, 'la ligne se touche du doigt').toBeGreaterThanOrEqual(40);
         expect(ligne.x + ligne.width, 'la ligne tient dans l’écran').toBeLessThanOrEqual(largeur);
@@ -75,7 +75,7 @@ for (const largeur of [1180, 820, 390]) {
 
         // En démo : la ligne dit « Quitter la démo », à la même place ; « Explorer la démo » ne se voit plus.
         lignes = await ouvrirMenu(page);
-        expect(lignes).toEqual(['Assistance', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Réglages', 'Vue simple', 'Vue des services d’aide']);
+        expect(lignes).toEqual(['Assistance', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages', 'Vue simple', 'Vue des services d’aide']);
 
         // Le geste du bandeau vert, par le menu : on sort, le bandeau part, la ligne redevient « Explorer la démo ».
         await page.click('#menu-demo-quitter');
@@ -95,7 +95,7 @@ test('vue simple : le menu ne porte aucune des deux lignes de la démo, hors dé
     await ouvrirEspaceVide(page, 1180, erreurs);
     await page.evaluate(() => window.VueSimple.basculer('simple'));
     await expect(page.locator('body')).toHaveClass(/vue-simple/);
-    expect(await ouvrirMenu(page)).toEqual(['Vue étendue', 'Vue des services d’aide']);
+    expect(await ouvrirMenu(page)).toEqual(['Mode sombre', 'Vue étendue', 'Vue des services d’aide']);
     await page.click('#entete-menu-bouton');
 
     // En démo (entrée en vue étendue, puis bascule) : toujours une seule ligne ; on sort par le bandeau.
@@ -107,7 +107,7 @@ test('vue simple : le menu ne porte aucune des deux lignes de la démo, hors dé
     await explorerSeul(page);
     await page.evaluate(() => window.VueSimple.basculer('simple'));
     await expect(page.locator('body')).toHaveClass(/vue-simple/);
-    expect(await ouvrirMenu(page)).toEqual(['Vue étendue', 'Vue des services d’aide']);
+    expect(await ouvrirMenu(page)).toEqual(['Mode sombre', 'Vue étendue', 'Vue des services d’aide']);
     await expect(page.locator('#bandeau-demo [data-action="desactiverModeDemo"]')).toBeVisible();
     expect(erreurs, 'aucune erreur de page').toEqual([]);
 });

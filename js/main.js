@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1227-1633';
+window._SCRIPT_BUILD_main = '1228-0735';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -885,6 +885,11 @@ function demarrerLApplication() {
                 console.error('[migration_cartouches_namespacees] erreur —  drapeau non posé, réessai au prochain démarrage :', e);
             }
         }
+
+        // Tableau blanc, lot A (27 déc. 2026) : l'ancienne liste commune des documents du tableau blanc est répartie
+        // entre les trimestres, chaque document avec ses annotations (js/tableau-blanc-rangement.js). Pas de drapeau :
+        // la présence de l'ancienne clé déclenche la reprise, et un échec la laisse en place pour le démarrage suivant.
+        await window.TableauBlancRangement.rangerSansEchec();
 
         // #684 (15 oct. 2026) : les anciens noms du matériel de départ, une fois. APRÈS la
         // migration des cartouches : elle lit `<trim>_cartouches_GRILLE_GENERIQUE`. Le
