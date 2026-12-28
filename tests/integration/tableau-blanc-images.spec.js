@@ -149,6 +149,11 @@ async function toucher(page, x, y) {
     await page.mouse.down();
     await page.mouse.up();
 }
+/** Laisse passer ce que le geste a lancé (deux images de l'écran, puis la file d'écriture), sans délai fixe. */
+const souffler = (page) => page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await db.flush();
+});
 const erreurDite = (page) => page.locator('.notification-erreur').last();
 
 test.beforeEach(async ({ page }) => {
@@ -245,7 +250,7 @@ test.describe('images du tableau · poser une photo', () => {
         await Promise.all([page.waitForEvent('filechooser'), page.locator('#model-image-photo').click()]);
         expect(await page.locator('input.tableau-pose-fichier').count(), 'le sélecteur est ouvert').toBe(1);
         await page.evaluate(() => document.querySelector('input.tableau-pose-fichier').dispatchEvent(new Event('cancel')));
-        await page.waitForTimeout(300);
+        await expect(page.locator('input.tableau-pose-fichier')).toHaveCount(0);
         expect((await images(page)).length).toBe(1);
         expect(await page.locator('input.tableau-pose-fichier').count(), 'le champ caché est retiré').toBe(0);
         expect(erreurs).toEqual([]);
@@ -282,7 +287,7 @@ test.describe('images du tableau · poser une photo', () => {
         page.on('filechooser', () => { selecteurs++; });
         await page.locator('#model-btn-image').click();
         await page.locator('#model-image-photo').click();
-        await page.waitForTimeout(400);
+        await souffler(page);
         expect(selecteurs, 'le sélecteur ne s\'ouvre même pas').toBe(0);
         await choisir(page, 'selection');
         await glisser(page, [300, 150], [400, 250]);
@@ -444,6 +449,37 @@ test.describe('images du tableau · écrire dessus, déplacer, agrandir', () => 
         expect((await objets(page))[0].x).toBeCloseTo(image.x + 100, 0);
         expect(erreurs).toEqual([]);
     });
+
+    // Leçon de l'essai iPad de B2 (28 déc.) : un vrai contact tremble de quelques pixels avant de se lever.
+    for (const source of ['pen', 'touch']) {
+        test('⭐ ' + (source === 'pen' ? 'au Pencil' : 'au doigt') + ', un contact qui tremble : le Texte s\'ouvre SUR l\'image et lui est attaché ; le trait commencé dessus aussi', async ({ page }) => {
+            const { image, erreurs } = await unePhoto(page);
+            const contact = (type, x, y) => page.evaluate(([type, source, x, y]) => {
+                const sc = document.getElementById('model-tableau-scene'); const r = sc.getBoundingClientRect();
+                (type === 'pointerdown' ? sc : window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 41, pointerType: source, isPrimary: true, clientX: r.left + x, clientY: r.top + y, pressure: type === 'pointerup' ? 0 : 0.4, button: 0, buttons: type === 'pointerup' ? 0 : 1 }));
+            }, [type, source, x, y]);
+            if (source === 'touch') await page.evaluate(() => window.modelisation.tableauOuvert().moteur.definirEcrireAuDoigt(true));
+            await choisir(page, 'texte');
+            const x = image.x + 80, y = image.y + 70;
+            await contact('pointerdown', x, y);
+            await contact('pointermove', x + 5, y + 4);
+            await contact('pointermove', x + 7, y + 6);
+            await contact('pointerup', x + 7, y + 6);
+            const zone = page.locator(SCENE + ' .tableau-zone-texte');
+            await expect(zone).toHaveCount(1);
+            await zone.click();
+            await page.keyboard.type('Mot fictif');
+            await choisir(page, 'stylo');
+            await contact('pointerdown', x + 100, y + 60);
+            for (let i = 1; i <= 6; i++) await contact('pointermove', x + 100 + i * 12 + (i % 2), y + 60 + (i % 3));
+            await contact('pointerup', x + 172, y + 60);
+            const o = await objets(page);
+            expect(o.map((k) => [k.k, k.sur || null])).toEqual([['image', null], ['texte', image.id], ['trait', image.id]]);
+            expect(o[1].text).toBe('Mot fictif');
+            expect(o[1].x, 'le texte est compté depuis le coin de l\'image').toBeLessThan(image.l);
+            expect(erreurs).toEqual([]);
+        });
+    }
 
     test('⭐ un coin agrandit l\'image sans la déformer ; l\'écriture attachée grandit avec elle, épaisseur comprise', async ({ page }) => {
         const { image, erreurs } = await unePhoto(page);
@@ -626,7 +662,7 @@ test.describe('images du tableau · ce que deviennent les fichiers', () => {
         };
         await supprimerTableau(id);
         await expect.poll(async () => (await rangement(page)).fiches.length).toBe(1);
-        await page.waitForTimeout(300);
+        await souffler(page);
         expect(await fichierPresent(page, a.img), 'la copie le désigne encore').toBe(true);
         expect((await rangement(page)).liste.length).toBe(1);
         // La copie s'ouvre et montre l'image.

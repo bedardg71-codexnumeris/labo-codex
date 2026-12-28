@@ -1042,6 +1042,26 @@ async function _collecterDonnees(trimestre, gc, onProg) {
 }
 
 /**
+ * Tableau blanc, lot C (28 déc. 2026) — combien de tableaux du groupe portent des images. Leurs fichiers ne partent pas
+ * dans l'archive (`CLES_EXCLUES_ARCHIVE`) : la fenêtre le dit avant qu'on archive.
+ * @param {Array} fiches - la liste `tableauxBlancs` du trimestre
+ * @param {string} groupeCoursId
+ * @returns {number}
+ */
+function _tableauxAvecImages(fiches, groupeCoursId) {
+    return (Array.isArray(fiches) ? fiches : []).filter(function(f) {
+        return f && f.groupeCoursId === groupeCoursId && Array.isArray(f.images) && f.images.length > 0;
+    }).length;
+}
+
+/** La phrase de la fenêtre d'archive sur les images des tableaux ; vide quand aucun tableau du groupe n'en porte. */
+function _direLesImagesDesTableaux(n) {
+    if (!(n > 0)) return '';
+    return (n === 1 ? '1 tableau de ce groupe porte des images' : n + ' tableaux de ce groupe portent des images') +
+        '\u00a0: elles ne partent pas dans l\u2019archive. Elles restent sur cet appareil et dans le codex.';
+}
+
+/**
  * 1.293 (lot D) : ce qu'un groupe-cours d'un trimestre NOMMÉ tient en base, dans la forme qu'une archive
  * rend à sa lecture (`{ meta, donnees, dossier }`). Le geste de clôture en tire le codex data anonymisé
  * sans passer par un fichier. Tout se lit par `<trimestre>_…` : jamais par le trimestre actif, puisqu'on
@@ -1158,6 +1178,7 @@ async function estimerVersement(trimestre, groupeCoursId) {
         nombreEtudiants: etudiantsFiltres.length,
         nombreFichiers: fichiersFiltres.length,
         tailleEstimee: tailleTravaux,
+        tableauxAvecImages: _tableauxAvecImages(db.getSync(prefixe + NOM_LISTE_TABLEAUX, []), groupeCoursId),
         gc: gc,
         dossier: _nomDossier(trimestre, gc)
     };
@@ -1927,7 +1948,8 @@ async function _afficherEstimation() {
             '<div><strong>Étudiants :</strong> ' + est.nombreEtudiants + '</div>' +
             '<div><strong>Clés trimestre :</strong> ' + est.nombreCles + '</div>' +
             '<div><strong>Fichiers travaux :</strong> ' + est.nombreFichiers +
-                ' (~' + _echapper(window.TailleFichier.dire(est.tailleEstimee)) + ')</div>';
+                ' (~' + _echapper(window.TailleFichier.dire(est.tailleEstimee)) + ')</div>' +
+            (est.tableauxAvecImages > 0 ? '<div id="reserve-images-tableaux">' + _echapper(_direLesImagesDesTableaux(est.tableauxAvecImages)) + '</div>' : '');   // security-ok: _echapper() passe par echapperHtml
     } catch (e) {
         console.warn('[Archives] Erreur estimation:', e);
         apercu.innerHTML = '<span style="color: var(--texte-rouge);">Erreur : ' + _echapper(e.message || e) + '</span>';   // security-ok: _echapper() passe par echapperHtml (défini plus haut dans ce fichier)
@@ -2152,6 +2174,9 @@ window.Reserve = {
     hydrateDepuisFSAPI: _hydrateManifesteDepuisFSAPI,
     // #1021 : la règle de chaque clé du trimestre (le banc la demande pour tout le registre).
     classerCleTrimestre: _classerCleTrimestre,
+    // Tableau blanc, lot C : ce que la fenêtre d'archive dit des images des tableaux (jugé en Vitest).
+    _tableauxAvecImages: _tableauxAvecImages,
+    _direLesImagesDesTableaux: _direLesImagesDesTableaux,
     // 1.293 (lot D) : la lecture d'un groupe-cours en base, pour le codex data anonymisé de la clôture.
     lireGroupeCoursEnBase: lireGroupeCoursEnBase,
     // E1 (#1022) : l'archive d'un trimestre entier (reserve-trimestre.js) passe par le même

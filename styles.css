@@ -30954,9 +30954,9 @@ body.mode-clair {
 .tableau-menu-image { display: inline-flex; }
 .tableau-menu-image .actions-dropdown { white-space: nowrap; }
 .tableau-btn-bascule[aria-pressed="true"] {
-    background: var(--bleu-principal);
-    border-color: var(--bleu-principal);
-    color: #ffffff;
+    background: var(--bleu-clair);
+    border-color: var(--bleu-clair);
+    color: var(--texte-sur-accent);
 }
 /* Ce qui se pose SUR le tableau, en haut à droite : « Cacher ce qui est écrit », toujours ; « Mettre devant » et
    « Mettre derrière », quand une image est prise. La barre du haut n'a plus de place à 1180 px. */
@@ -30976,7 +30976,7 @@ body.mode-clair {
     background: var(--surface-carte, #ffffff);
     box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
 }
-.tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-principal); }
+.tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-clair); }
 .tableau-ordre { display: flex; gap: 6px; }
 /* Le sélecteur de fichiers du système s'ouvre par un champ que l'on ne voit pas. */
 .tableau-pose-fichier { display: none; }
@@ -30986,7 +30986,7 @@ body.mode-clair {
 .tableau-pages-sources { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .tableau-pages-sous-titre { margin: 4px 0 0; font-weight: 600; }
 .tableau-pages-documents { align-self: stretch; max-height: 160px; overflow-y: auto; }
-.tableau-pages-documents .actif { outline: 2px solid var(--bleu-principal); outline-offset: -2px; }
+.tableau-pages-documents .actif { outline: 2px solid var(--bleu-clair); outline-offset: -2px; }
 .tableau-pages-etat { min-height: 1.4em; margin: 8px 0; }
 .tableau-pages-annotations { display: flex; align-items: center; gap: 6px; margin: 8px 0; min-height: 44px; }
 .tableau-pages-grille {
@@ -31007,9 +31007,16 @@ body.mode-clair {
     font: inherit;
     cursor: pointer;
 }
+/* Une page cochée : le vert de l'outil choisi, qui se voit en clair comme en sombre. */
 .tableau-pages-page[aria-pressed="true"] {
-    border-color: var(--bleu-principal);
-    box-shadow: 0 0 0 2px var(--bleu-principal);
+    border-color: var(--bleu-clair);
+    box-shadow: 0 0 0 2px var(--bleu-clair);
+}
+.tableau-pages-page[aria-pressed="true"] .tableau-pages-numero {
+    background: var(--bleu-clair);
+    color: var(--texte-sur-accent);
+    border-radius: 4px;
+    padding: 0 8px;
 }
 .tableau-pages-vignette {
     width: 100%;

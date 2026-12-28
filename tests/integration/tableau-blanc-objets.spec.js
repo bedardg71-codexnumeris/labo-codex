@@ -537,7 +537,7 @@ test.describe('tableau blanc · retours de l\'essai iPad du 28 déc.', () => {
         test.skip(browserName !== 'chromium', 'les contacts fabriqués ne sont joués que sous Chromium');
         await tableauNeuf(page);
         const vifAutourDe = (x, y) => page.evaluate(([x, y]) => {
-            const c = document.querySelectorAll('#model-tableau-scene canvas')[3];
+            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[3];
             const k = c.width / c.getBoundingClientRect().width;
             const d = c.getContext('2d').getImageData(Math.round((x - 20) * k), Math.round((y - 20) * k), Math.round(40 * k), Math.round(40 * k)).data;
             let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
