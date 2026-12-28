@@ -69,10 +69,11 @@ async function ouvrirLOutil(page) {
 }
 
 /** Ce que la base porte : les fiches du trimestre, et le contenu de chaque tableau. */
-const base = (page, trimestre = 'h2027') => page.evaluate((t) => {
+const base = (page, trimestre = 'h2027') => page.evaluate(async (t) => {
     const fiches = db.getSync(t + '_tableauxBlancs', null);
     const contenus = {};
-    db.keysSync().filter((k) => k.indexOf(t + '_tableauBlanc_') === 0).forEach((k) => { contenus[k.slice((t + '_tableauBlanc_').length)] = db.getSync(k, null); });
+    // Le contenu d'un tableau est une clé à la demande : `getSync` ne la voit pas, elle se lit par `get`.
+    for (const k of db.keysSync().filter((c) => c.indexOf(t + '_tableauBlanc_') === 0)) contenus[k.slice((t + '_tableauBlanc_').length)] = await db.get(k, null);
     return { fiches, contenus };
 }, trimestre);
 
@@ -727,6 +728,129 @@ test.describe('tableau vide · à côté d\'un document', () => {
     });
 });
 
+test.describe('tableau vide · chargé à la demande', () => {
+    /** Ce que les couches synchrones de `db` tiennent d'un contenu de tableau, et ce qu'elles savent de sa clé. */
+    const couches = (page, cle) => page.evaluate((k) => ({
+        memoire: db.memoryCache.has(k),
+        local: localStorage.getItem(k) !== null,
+        getSync: db.getSync(k, null),
+        connue: db.keysSync().indexOf(k) !== -1
+    }), cle);
+
+    test('⭐ au démarrage, aucun contenu de tableau n\'est en mémoire : il se lit à l\'ouverture, et repart après l\'écriture', async ({ page }) => {
+        await demarrer(page);
+        await ouvrirLOutil(page);
+        // Un petit tableau (sous le seuil de localStorage) et un gros (au-dessus) : aucun des deux ne doit rester.
+        const petit = await nouveauTableau(page);
+        await outil(page, 'stylo').click();
+        await tracer(page, ligne(200, 150, 500, 260));
+        await attendreEnregistre(page);
+        const gros = await nouveauTableau(page);
+        await page.evaluate(async (id) => {
+            const p = [];
+            for (let i = 0; i < 300; i++) p.push(i, (i * 7) % 400, 50);
+            const objets = [];
+            for (let n = 0; n < 60; n++) objets.push({ id: 'banc' + n, k: 'trait', o: 'stylo', c: '#111111', e: 2, p: p.map((v, i) => (i % 3 === 1 ? v + n : v)) });
+            await window.TableauBlancTableaux.enregistrerContenu('h2027', id, { version: 1, objets });
+        }, gros);
+        const clePetit = 'h2027_tableauBlanc_' + petit, cleGros = 'h2027_tableauBlanc_' + gros;
+        expect(JSON.stringify((await base(page)).contenus[gros]).length, 'le gros dépasse le seuil de 25 600 caractères').toBeGreaterThan(25600);
+
+        await recharger(page);
+        // La page n'a pas encore ouvert l'outil : rien n'a été lu.
+        for (const cle of [clePetit, cleGros]) {
+            expect(await couches(page, cle), cle).toEqual({ memoire: false, local: false, getSync: null, connue: true });
+        }
+        // Ouvrir le gros : ses 60 traits sont là, lus à ce moment ; la base, elle, ne le garde toujours pas.
+        await ouvrirLOutil(page);
+        await page.locator('#model-btn-tableaux').click();
+        await page.locator('#model-tableaux-dropdown [data-action="modelisation.ouvrirTableau"][data-param="' + gros + '"]').first().click();
+        await expect.poll(async () => { const o = await ouvert(page); return o && o.id === gros ? o.objets : null; }).toBe(60);
+        expect((await couches(page, cleGros)).memoire).toBe(false);
+        // Un trait de plus : écrit, puis la mémoire de la base le relâche ; le petit n'a jamais été lu.
+        await outil(page, 'stylo').click();
+        await tracer(page, ligne(220, 420, 520, 440));
+        expect((await ouvert(page)).objets).toBe(61);
+        await attendreEnregistre(page);
+        expect((await base(page)).contenus[gros].objets.length).toBe(61);
+        expect(await couches(page, cleGros)).toEqual({ memoire: false, local: false, getSync: null, connue: true });
+        expect(await couches(page, clePetit)).toEqual({ memoire: false, local: false, getSync: null, connue: true });
+    });
+
+    test('⭐ une écriture synchrone ne reste en mémoire que jusqu\'à son commit ; supprimer retire la clé, même après rechargement', async ({ page }) => {
+        await demarrer(page);
+        const cle = 'h2027_tableauBlanc_banc-direct';
+        // Juste après `setSync` : la mémoire la porte (la lecture reste juste avant le commit).
+        const pendant = await page.evaluate(async (k) => {
+            db.setSync(k, { version: 1, objets: [] });
+            const enMemoire = db.memoryCache.has(k);
+            const lue = await db.get(k, null);
+            return { enMemoire, lue };
+        }, cle);
+        expect(pendant).toEqual({ enMemoire: true, lue: { version: 1, objets: [] } });
+        await page.evaluate(() => db.flush());
+        await expect.poll(() => couches(page, cle)).toEqual({ memoire: false, local: false, getSync: null, connue: true });
+        expect(await page.evaluate((k) => db.get(k, null), cle)).toEqual({ version: 1, objets: [] });
+
+        await recharger(page);
+        expect(await couches(page, cle)).toEqual({ memoire: false, local: false, getSync: null, connue: true });
+        await page.evaluate(async (k) => { db.removeSync(k); await db.flush(); }, cle);
+        expect((await couches(page, cle)).connue).toBe(false);
+        await recharger(page);
+        expect((await couches(page, cle)).connue).toBe(false);
+        expect(await page.evaluate((k) => db.get(k, null), cle)).toBeNull();
+    });
+
+    test('⭐ la lecture échoue : le tableau ne s\'ouvre pas, c\'est dit, et rien n\'est écrit à sa place', async ({ page }) => {
+        await demarrer(page);
+        await ouvrirLOutil(page);
+        const id = await nouveauTableau(page);
+        await outil(page, 'stylo').click();
+        await tracer(page, ligne(200, 150, 500, 260));
+        await attendreEnregistre(page);
+        const autre = await nouveauTableau(page);
+        // La base refuse de lire le premier tableau.
+        await page.evaluate((id) => {
+            const lire = db.get.bind(db);
+            window.__lire = lire;
+            db.get = async (k, d) => { if (k === 'h2027_tableauBlanc_' + id) { const e = new Error('banc'); e.name = 'InvalidStateError'; throw e; } return lire(k, d); };
+        }, id);
+        await page.locator('#model-btn-tableaux').click();
+        await page.locator('#model-tableaux-dropdown [data-action="modelisation.ouvrirTableau"][data-param="' + id + '"]').first().click();
+        await expect(page.locator('body')).toContainText('Tableau non ouvert');
+        expect(await ouvert(page), 'aucun tableau n\'est ouvert : surtout pas un tableau vide').toBeNull();
+        // La lecture revenue, le tableau s'ouvre avec son trait.
+        await page.evaluate(() => { db.get = window.__lire; });
+        expect((await base(page)).contenus[id].objets.length).toBe(1);
+        await page.locator('#model-btn-tableaux').click();
+        await page.locator('#model-tableaux-dropdown [data-action="modelisation.ouvrirTableau"][data-param="' + id + '"]').first().click();
+        await expect.poll(async () => { const o = await ouvert(page); return o && o.id === id ? o.objets : null; }).toBe(1);
+        expect(autre).not.toBe(id);
+    });
+
+    test('⭐ fermer un tableau dont l\'écriture traîne et le rouvrir aussitôt : le dernier trait est là, un seul tableau est monté', async ({ page }) => {
+        await demarrer(page);
+        await ouvrirLOutil(page);
+        const a = await nouveauTableau(page);
+        const b = await nouveauTableau(page);
+        const couchesDUnTableau = await page.locator(SCENE + ' canvas').count();
+        // L'écriture d'un contenu traîne (un iPad chargé) : elle ne part vers la base qu'après un délai.
+        await page.evaluate(() => {
+            const ecrire = db.set.bind(db);
+            db.set = async (k, v) => { if (/_tableauBlanc_/.test(k)) await new Promise((r) => setTimeout(r, 1200)); return ecrire(k, v); };
+        });
+        await outil(page, 'stylo').click();
+        await tracer(page, ligne(200, 150, 500, 260));
+        expect((await ouvert(page)).aEnregistrer, 'le trait n\'est pas encore écrit').toBe(true);
+        // Passer à l'autre tableau, puis revenir, sans rien attendre entre les deux.
+        await page.evaluate(([a, b]) => { window.modelisation.ouvrirTableau(a); return window.modelisation.ouvrirTableau(b); }, [a, b]);
+        await expect.poll(async () => { const o = await ouvert(page); return o && o.id === b ? o.objets : null; }).toBe(1);
+        expect(await page.locator(SCENE + ' canvas').count(), 'l\'ouverture abandonnée (l\'autre tableau) n\'a rien monté').toBe(couchesDUnTableau);
+        expect((await base(page)).contenus[b].objets.length).toBe(1);
+        expect((await base(page)).contenus[a].objets.length, 'l\'autre tableau n\'a rien reçu').toBe(0);
+    });
+});
+
 // BREAK-TESTS (28 déc. 2026) — chaque protection retirée, l'essai nommé rougit :
 //   - `planifierEnregistrement` vidé (js/modelisation.js) → « un tableau écrit, la page rechargée » ;
 //   - l'enregistrement retiré de la fermeture → « quitter l'onglet en plein délai » ;
@@ -740,3 +864,9 @@ test.describe('tableau vide · à côté d\'un document', () => {
 //     (js/tableau-blanc-moteur.js, `morceauxDuStylo`) → « un trait épais… est plein » ;
 //   - `pagehide` qui n'enregistre plus (js/modelisation.js) → « la page cachée en plein trait » ;
 //   - la clé de la place sans son préfixe `_codex_` → « codex enregistré » et « la page rechargée ».
+//   - CHARGÉ À LA DEMANDE (28 déc., js/db.js) : `CLE_A_LA_DEMANDE` qui ne reconnaît plus rien → « au démarrage, aucun
+//     contenu de tableau n'est en mémoire » ; la libération après le commit retirée de `_trackWrite` → « une écriture
+//     synchrone ne reste en mémoire que jusqu'à son commit » ; `_clesALaDemande` oublié de `keysSync` → les deux ;
+//     le `try` de l'ouverture qui ouvre un tableau vide sur un échec → « la lecture échoue » ;
+//     `await derniereFermeture` retiré de `ouvrirTableau`, ou le rang d'ouverture qui n'abandonne plus la demande
+//     dépassée → « fermer un tableau dont l'écriture traîne et le rouvrir aussitôt ».

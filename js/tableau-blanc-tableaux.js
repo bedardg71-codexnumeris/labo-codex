@@ -121,9 +121,12 @@ function _idNeuf() {
 
 /**
  * Le contenu d'un tableau, en COPIE sûre à manier (`TableauBlancContenu.normaliser`). Une clé absente : un contenu vide.
+ * Lu dans la base À LA DEMANDE : ces clés ne sont pas chargées au démarrage (`CLE_A_LA_DEMANDE`, js/db.js), et
+ * `getSync` ne les voit pas. ⛔ Une lecture qui échoue REJETTE : l'appelant n'ouvre pas un tableau vide à la place.
+ * @returns {Promise<Object>}
  */
-function lireContenu(trimestreId, id) {
-    return window.TableauBlancContenu.normaliser(window.db.getSync(cleContenu(trimestreId, id), null));
+async function lireContenu(trimestreId, id) {
+    return window.TableauBlancContenu.normaliser(await window.db.get(cleContenu(trimestreId, id), null));
 }
 
 /**
@@ -179,14 +182,15 @@ function renommer(trimestreId, id, nom) {
 
 /**
  * Duplique un tableau dans le groupe affiché : son contenu tel qu'il est ENREGISTRÉ, sous un id neuf.
- * @returns {Object|null} la fiche de la copie
+ * @returns {Promise<Object|null>} la fiche de la copie
  */
-function dupliquer(trimestreId, id, options) {
+async function dupliquer(trimestreId, id, options) {
     var source = lireListe(trimestreId).filter(function (f) { return f.id === id; })[0];
     if (!source) return null;
+    var contenu = await lireContenu(trimestreId, id);
     return creer(trimestreId, {
         groupeActif: options && options.groupeActif,
-        contenu: lireContenu(trimestreId, id),
+        contenu: contenu,
         nom: nomDeLaCopie(lireListe(trimestreId), source.nom),
         fond: source.fond
     });

@@ -456,8 +456,9 @@
             console.error('[Modelisation] Fichier introuvable:', id);
             return;
         }
-        // Un tableau et un document s'excluent : le tableau ouvert est enregistré, puis fermé.
-        if (tableau) fermerTableau();
+        // Un tableau et un document s'excluent : le tableau ouvert est enregistré, puis fermé (et une ouverture de
+        // tableau encore en lecture est abandonnée).
+        fermerTableau();
 
         // Si un fichier est deja ouvert, le sauvegarder. Les outils restent en place : la barre et les palettes
         // (ouvertes, fermées, déplacées) ne changent pas d'un fichier à l'autre.
@@ -780,7 +781,8 @@
         renommer: { titre: 'Renommer le tableau', message: 'Nom du tableau', confirmer: 'Renommer', vide: 'Donne un nom au tableau.' },
         supprimer: { message: 'Tout ce qui y est \u00e9crit sera effac\u00e9 pour de bon.', confirmer: 'Supprimer' },
         effacer: { titre: 'Effacer tout ce qui est \u00e9crit sur ce tableau\u00a0?', message: 'Tu pourras le r\u00e9tablir avec la fl\u00e8che de retour arri\u00e8re.', confirmer: 'Effacer' },
-        echec: ['Tableau non enregistr\u00e9', 'Ce tableau n\u2019a pas pu \u00eatre enregistr\u00e9 sur cet appareil. Il reste \u00e0 l\u2019\u00e9cran\u00a0: Luciole r\u00e9essaie toute seule.']
+        echec: ['Tableau non enregistr\u00e9', 'Ce tableau n\u2019a pas pu \u00eatre enregistr\u00e9 sur cet appareil. Il reste \u00e0 l\u2019\u00e9cran\u00a0: Luciole r\u00e9essaie toute seule.'],
+        echecOuverture: ['Tableau non ouvert', 'Ce tableau n\u2019a pas pu \u00eatre lu sur cet appareil. Il n\u2019a pas \u00e9t\u00e9 chang\u00e9\u00a0: essaie de l\u2019ouvrir de nouveau.']
     };
 
     /** Le trimestre affiché, ou null : sans trimestre, pas de tableau (js/tableau-blanc-tableaux.js). */
@@ -978,15 +980,43 @@
     /**
      * Ouvre un tableau de la liste affichée. Le document ou le tableau déjà ouvert est enregistré, puis fermé.
      */
+    var rangDOuverture = 0;                       // la dernière ouverture demandée gagne
+    var derniereFermeture = Promise.resolve();    // l'écriture du dernier tableau fermé
+
+    /**
+     * Le contenu du tableau à ouvrir, lu dans la base (il n'est pas en mémoire : clé à la demande, js/db.js).
+     * L'écriture du tableau qu'on vient de fermer est attendue d'abord. Rend null quand on n'ouvre pas : un autre
+     * geste a pris la place pendant la lecture, ou la lecture a échoué (c'est dit ; jamais un tableau vide à la
+     * place du vrai, que le premier trait écraserait).
+     */
+    async function lireLeTableauAOuvrir(trimestreId, id) {
+        var demande = ++rangDOuverture;
+        var contenu;
+        try {
+            await derniereFermeture;
+            contenu = await window.TableauBlancTableaux.lireContenu(trimestreId, id);
+        } catch (e) {
+            console.error('[Tableau blanc] Le tableau n\'a pas pu être lu :', e && e.name);
+            if (demande === rangDOuverture && typeof notifications !== 'undefined') notifications.erreur(MOTS_TABLEAU.echecOuverture[0], MOTS_TABLEAU.echecOuverture[1]);
+            return null;
+        }
+        if (demande !== rangDOuverture || tableau || fichierOuvertId) return null;
+        if (trimestreAffiche() !== trimestreId || !ficheDuTableau(id)) return null;
+        return contenu;
+    }
+
     async function ouvrirTableau(id) {
         var fiche = ficheDuTableau(id);
         var trimestreId = trimestreAffiche();
         if (!fiche || !trimestreId) return;
         if (tableau && tableau.id === id && tableau.trimestreId === trimestreId) return;
-        if (tableau) fermerTableau();
+        fermerTableau();
         if (fichierOuvertId) fermerVisionneuse();
 
         var T = window.TableauBlancTableaux;
+        var contenu = await lireLeTableauAOuvrir(trimestreId, id);
+        if (!contenu) return;
+
         var conteneurDoc = document.getElementById('model-conteneur-document');
         var barre = document.getElementById('model-barre2');
         var scene = document.getElementById('model-tableau-scene');
@@ -1012,7 +1042,7 @@
         marquerOutilSurLaScene();
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
 
-        moteur.ouvrir(T.lireContenu(trimestreId, id), { fond: fiche.fond, vue: lireVues()[cleDeLaVue(tableau)] });
+        moteur.ouvrir(contenu, { fond: fiche.fond, vue: lireVues()[cleDeLaVue(tableau)] });
         window.TableauBlancMenu.marquerMotif(moteur.fond());
         sessionStorage.setItem(SESSION_KEY_TABLEAU, id);
         sessionStorage.removeItem(SESSION_KEY_FICHIER);
@@ -1027,13 +1057,14 @@
      *   retour dans l'outil ; `sansEnregistrer` : le tableau vient d'être supprimé
      */
     function fermerTableau(options) {
+        rangDOuverture++;   // une ouverture encore en lecture est abandonnée : on vient de demander autre chose
         var t = tableau;
         if (!t) return;
         options = options || {};
         clearTimeout(t.minuterieVue);
         if (options.sansEnregistrer) clearTimeout(t.minuterie);
         else {
-            enregistrerTableau(t);
+            derniereFermeture = enregistrerTableau(t).catch(function() { return false; });
             ecrireVue(t, t.moteur.vue());
         }
         tableau = null;
@@ -1104,7 +1135,7 @@
         if (!ficheDuTableau(id) || !trimestreId) return;
         if (refuseAuTrimestreClos(T.cleListe(trimestreId), MOTS_TABLEAU.gesteDupliquer)) return;
         if (tableau && tableau.id === id && !(await enregistrerTableau(tableau))) return;
-        var copie = T.dupliquer(trimestreId, id, { groupeActif: db.getSync('groupeCoursActif', null) });
+        var copie = await T.dupliquer(trimestreId, id, { groupeActif: db.getSync('groupeCoursActif', null) });
         if (!copie) return;
         annoncerLesCles([T.cleContenu(trimestreId, copie.id), T.cleListe(trimestreId)], MOTS_TABLEAU.gesteDupliquer);
         chargerFichiers();
@@ -1190,7 +1221,7 @@
         outilAffiche = false;
 
         // Le tableau ouvert est enregistré et fermé ; il se rouvrira au retour (`rouvrirLeDernierTableau`).
-        if (tableau) fermerTableau({ garderLeDernier: true });
+        fermerTableau({ garderLeDernier: true });
 
         if (typeof travauxAnnotation !== 'undefined' && travauxAnnotation.estActif()) {
             travauxAnnotation.desactiverAnnotation();

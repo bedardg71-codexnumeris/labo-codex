@@ -23,8 +23,14 @@ let pannes;
 function monter(donnees = {}) {
     pannes = {};
     cles = new Map(Object.entries(JSON.parse(JSON.stringify(donnees))));
+    // Comme js/db.js : le contenu d'un tableau (clé à la demande) n'est PAS vu par `getSync` ; il se lit par `get`.
+    const aLaDemande = (k) => /(^|_)tableauBlanc_./.test(k);
     const db = {
-        getSync: (k, def = null) => (cles.has(k) ? cles.get(k) : def),
+        getSync: (k, def = null) => (cles.has(k) && !aLaDemande(k) ? cles.get(k) : def),
+        get: async (k, def = null) => {
+            if (pannes.lecture) { const e = new Error('base fermée (banc)'); e.name = 'InvalidStateError'; throw e; }
+            return cles.has(k) ? cles.get(k) : def;
+        },
         setSync: (k, v) => { cles.set(k, JSON.parse(JSON.stringify(v))); },
         removeSync: (k) => { cles.delete(k); },
         set: async (k, v) => {
@@ -211,12 +217,23 @@ describe('tableau blanc · le rangement : une liste et une clé par tableau', ()
     it('dupliquer copie le contenu ENREGISTRÉ sous un id neuf ; écrire sur la copie ne touche pas l\'original', async () => {
         const source = T.creer(TRIM, { groupeActif: GROUPE_A, nom: 'Schéma' });
         await T.enregistrerContenu(TRIM, source.id, { version: 1, objets: [trait('a')] });
-        const copie = T.dupliquer(TRIM, source.id, { groupeActif: GROUPE_A });
+        const copie = await T.dupliquer(TRIM, source.id, { groupeActif: GROUPE_A });
         expect(copie.id).not.toBe(source.id);
         expect(copie.nom).toBe('Schéma (copie)');
         await T.enregistrerContenu(TRIM, copie.id, { version: 1, objets: [trait('a'), trait('b')] });
-        expect(T.lireContenu(TRIM, source.id).objets.length).toBe(1);
-        expect(T.lireContenu(TRIM, copie.id).objets.length).toBe(2);
+        expect((await T.lireContenu(TRIM, source.id)).objets.length).toBe(1);
+        expect((await T.lireContenu(TRIM, copie.id)).objets.length).toBe(2);
+    });
+
+    it('⭐ le contenu se lit À LA DEMANDE (`get`), jamais par `getSync` ; une lecture qui échoue REJETTE (pas de tableau vide à la place)', async () => {
+        const fiche = T.creer(TRIM, { groupeActif: GROUPE_A });
+        await T.enregistrerContenu(TRIM, fiche.id, { version: 1, objets: [trait('a'), trait('b')] });
+        expect(win.db.getSync(T.cleContenu(TRIM, fiche.id), null)).toBe(null);
+        expect((await T.lireContenu(TRIM, fiche.id)).objets.length).toBe(2);
+        pannes.lecture = true;
+        await expect(T.lireContenu(TRIM, fiche.id)).rejects.toThrow();
+        await expect(T.dupliquer(TRIM, fiche.id, { groupeActif: GROUPE_A })).rejects.toThrow();
+        expect(T.lireListe(TRIM).length).toBe(1);
     });
 
     it('⭐ supprimer retire la fiche ET le contenu : aucune clé du tableau ne reste', () => {

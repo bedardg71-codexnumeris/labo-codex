@@ -76,7 +76,7 @@ Lot neuf : aucun stock chez personne. Les deux clés n'existaient pas avant. Rie
 |---|---|---|
 | Démarrage, sans tableau | 750 ms | 925 ms |
 | Démarrage, avec les 41 tableaux | 1 214 ms | 1 610 ms |
-| Mémoire, sans / avec | 61 Mo / 468 Mo | non mesurable |
+| Mémoire, sans / avec | 61 Mo / 468 Mo (FAUX par la méthode : voir § 7 ter) | non mesurable |
 | Enregistrement du codex, sans / avec | 0,8 s / 7,3 s (10,9 Mo) | 2,9 s / 11,1 s (10,9 Mo) |
 | Ouverture d'un tableau de 650 traits | 245 ms | 191 ms |
 | Ouverture d'un tableau de 3 000 traits | 63 ms | 112 ms |
@@ -94,6 +94,34 @@ Grégoire, au Pencil : des éclats blancs dans les traits du stylo, surtout épa
 **Pas vérifié sous WebKit** : depuis le redémarrage de la machine du nuage, le WebKit de Playwright plante à toute lecture d'un canevas, y compris sur le commit qui y passait le matin. La preuve sous WebKit est l'essai de Grégoire sur l'iPad.
 
 **Suite (8 h 25 et 8 h 51).** Deux autres captures de Grégoire montrent encore des éclats, surtout aux bouts : l'union de quadrilatères et de disques, pleine sous Chromium, reste trouée sous Safari de l'iPad (cause dans WebKit non établie ; le jeton `?v=` du moteur avait aussi été oublié à la première correction). **Méthode changée** (`morceauxDuStylo`) : le trait n'est plus rempli, il est TRACÉ par morceaux d'une même épaisseur (au quart de pixel), bouts et jointures ronds. Un tracé ne dépend d'aucune règle de remplissage. Redessin à 100 % : 24 ms pour 650 traits, 25 ms pour 3 000 (Chromium) ; un pas de déplacement dans « Tout voir » sur 3 000 traits : 109 ms. Les chiffres du premier paragraphe de cette section ne valent plus.
+
+## 7 ter. Chargement à la demande (28 déc., décidé par Grégoire à 9 h 21 : « Oui, avant B2 »)
+
+**Ce qui change.** Le contenu d'un tableau (`<trimestre>_tableauBlanc_<id>`) ne vit plus que dans IndexedDB. Au démarrage, `db` ne le lit pas ; sa clé reste connue (`keysSync`), donc supprimer un trimestre l'emporte toujours. Il est lu quand on ouvre le tableau, un seul à la fois, et la mémoire de `db` le relâche dès que son écriture est faite. Le codex, la réunion de deux codex et l'archive d'un groupe le lisaient déjà un à un (`await db.get`) : rien à y changer.
+
+**Où.** `js/db.js` (`CLE_A_LA_DEMANDE`, `_getAllIndexedDB` lit par tranches sans ces clés, `_trackWrite` relâche après le commit) ; `js/tableau-blanc-tableaux.js` (`lireContenu` et `dupliquer` attendent la base) ; `js/modelisation.js` (`lireLeTableauAOuvrir`).
+
+**Deux protections ajoutées, parce que la lecture attend maintenant la base.**
+- Une lecture qui échoue n'ouvre PAS un tableau vide à la place du vrai (le premier trait l'aurait écrasé) : rien ne s'ouvre, et c'est dit.
+- Deux ouvertures demandées coup sur coup : la dernière gagne, l'autre ne monte rien ; l'écriture du tableau qu'on quitte est attendue avant de lire.
+
+**Mesure corrigée.** Les 61 et 468 Mo du § 7 étaient FAUX par la méthode : mémoire lue sans ramasse-miettes, sur la page qui venait de semer les données (elle en gardait ~80 Mo). Le script mesure maintenant sur une page neuve, après ramasse-miettes forcé. Même stock (41 tableaux, 28,7 Mo), Chromium du nuage, avant (884485b) et après :
+
+| | Sans tableau | Avant | Après |
+|---|---|---|---|
+| Mémoire au démarrage | 38 à 42 Mo | 89 Mo | 38 Mo |
+| Mémoire après codex et deux tableaux ouverts | | 109 Mo | 49 Mo |
+| Démarrage (médiane de 3) | 820 à 1 050 ms | 1 365 ms | 933 ms |
+| Enregistrer le codex | 0,8 s | 9,0 s | 8,9 s |
+| Ouvrir 650 traits / 3 000 traits | | 124 / 80 ms | 150 / 140 ms |
+
+**Lecture.** Le démarrage et la mémoire reviennent à ceux d'un espace sans tableau. L'enregistrement du codex ne change pas : il doit porter tous les tableaux. Ouvrir un tableau coûte une lecture du disque (quelques dizaines de ms de plus). Le gain réel de mémoire est de ~50 Mo sur ce stock, pas de 400 : l'alerte du § 7 était grossie par la mesure. PAS mesuré : Safari de l'iPad (WebKit du nuage en panne).
+
+**Source et stock.** Un petit tableau écrit par l'aperçu d'avant avait une copie dans localStorage : au démarrage elle est retirée, IndexedDB fait foi (il a toujours reçu la même écriture). Sans IndexedDB, rien ne change : la clé se range comme les autres.
+
+**Preuves.** Vitest entier : 16 834 verts. Banc du lot sous Chromium : 22 essais verts (5 neufs), plus les 5 du banc des documents. Six protections retirées, chacune rougit un essai (liste au pied du banc). WebKit : pas joué.
+
+**Mot neuf à valider** : « Tableau non ouvert » / « Ce tableau n'a pas pu être lu sur cet appareil. Il n'a pas été changé : essaie de l'ouvrir de nouveau. »
 
 ## 8. À valider par Grégoire, un point à la fois
 
