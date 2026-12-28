@@ -151,7 +151,7 @@ describe('en-tête épuré · navigation secondaire et bande pâle', () => {
         expect(labelsDe('suivi')).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage']);
         // ↻ 27 déc. 2026 (onglet Animation) : « Animation », onglet principal, ses quatre outils pour sous-onglets ; « Suivi longitudinal » devient « Cheminement ».
         expect(labelsDe('animation')).toEqual(['Tableau blanc', 'Questions flash', 'Tirage au sort', 'Équipes']);
-        expect(labelsDe('labo')).toEqual(['Exploration', 'Études', 'Bilan', 'Cheminement']);
+        expect(labelsDe('labo')).toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);
         // le repli de bilan-reflexif.js (config.js en cache) dit le même mot
         expect(lire('js/bilan-reflexif.js')).toContain("_labo.push({ id: 'bilan', label: 'Bilan' });");
     });

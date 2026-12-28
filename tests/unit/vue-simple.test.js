@@ -115,7 +115,7 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // 27 déc. 2026 (Grégoire, 18 h 34 à 19 h 11, feu vert à 19 h 33 ; zone protégée ouverte par lui pour ces déplacements) : « Animation »
         // quitte Labo et devient un onglet principal, ses quatre outils pour sous-onglets ; « Suivi longitudinal » s'appelle « Cheminement ».
         animation: ['tableau-blanc:Tableau blanc', 'questions:Questions flash', 'tirage:Tirage au sort', 'equipes:Équipes'],
-        labo: ['comparateur:Exploration', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Cheminement'],
+        labo: ['comparateur:Comparaison', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Cheminement'],
         aide: ['commencer:Commencer', 'cadre:Cadre', 'conception:Conception', 'evaluation:Évaluation', 'suivi:Suivi', 'labo:Labo', 'codex-archives:Codex et archives', 'reference:Référence'],
         reglages: ['preferences:Préférences', 'donnees:Données', 'a-propos:À propos']
     };
@@ -154,7 +154,9 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // « Suivi longitudinal » s'appelle « Cheminement » ; le tableau blanc s'éteint en quittant son sous-onglet (autorisation de
         // Grégoire, 27 déc. 2026, 18 h 34 à 19 h 11, feu vert à 19 h 33, pour ces déplacements seulement). Bases précédentes :
         // config 19c07bd2…, navigation 589b040a….
-        expect(empreinte('js/config.js')).toBe('10a5f91b464dc76113834689d6e02e975be5a5de3c88d42378a6772750e3ab28');
+        // Réempreinte de config.js le 28 déc. 2026 : le libellé « Exploration » devient « Comparaison » (choix de Grégoire sur
+        // une carte, 28 déc., 10 h 40, pour ce libellé seulement). Base précédente : config 10a5f91b….
+        expect(empreinte('js/config.js')).toBe('1706bf099afff4007144465c904f30ffb22466454c592a4cd7152a9c8424b1eb');
         expect(empreinte('js/navigation.js')).toBe('474e3d836e86d586aabbe9ea34f596c3d637ecc6678567ea7af851c4ffd2c8ae');
     });
 
