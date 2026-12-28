@@ -1,19 +1,103 @@
-# Rapport : verdict WebKit de la 1.307.0 — NON RENDU (arrêt de la garde de mémoire)
+# Rapport : verdict WebKit de la 1.307.0 — VERT sur `57d4efa28` (jeton écrit)
 
-Écrit le 28 déc. 2026, 0 h 02 (heure du Mac), par la session de Claude Code du Mac. Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.307.0.md`.
+Mis à jour le 28 déc. 2026, 5 h 40 (heure du Mac), par la session de Claude Code du Mac. Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.307.0.md`.
 
-**Aucun jeton n'est écrit et `juger` n'a pas été lancé.** Le verdict a été repris de zéro deux fois sur trois sommets successifs ; le dernier passage, sur `adf03d953`, est suspendu après 3 demi-morceaux sur 40, la mémoire libre étant passée sous la garde (58 %) sans remonter en trois attentes. Rien n'a été forcé. Aucun rouge propre à la version n'est établi ; un vrai défaut du moteur des parcours, présent aussi dans la 1.305.0 en ligne, a été trouvé par le premier passage et corrigé dans le nuage.
+**Le verdict est rendu : jeton `57d4efa2`, code 0.** 2 647 essais en 20 morceaux (40 demi-morceaux, tous joués une seule fois) : 2 604 verts, 24 verts au second essai, 19 rouges, 81 sautés. Les 19 rouges sont connus à la base (`juger` : « nouveaux : [] »). Aucun rouge neuf.
 
-Rien n'est poussé sur `main`, aucune fusion, aucune mise en ligne. Ce rapport est sur `claude/project-thread-mh5w1y`, parti du sommet `adf03d953` ; la branche d'assemblage n'a reçu aucun commit de cette session.
+Rien n'est poussé sur `main`, aucune fusion, aucune mise en ligne depuis ce Mac. Ce rapport est sur `claude/project-thread-mh5w1y` (partie d'`adf03d953` ; le sommet jugé `57d4efa28` n'y est pas fusionné, il est sur la branche d'assemblage, qui n'a reçu aucun commit de cette session).
 
-**Réserve pour Grégoire.** Les sommets `85e28a4eb` puis `adf03d953` changent un fichier de l'application (`js/parcours-moteur.js`, et son jeton dans `index.html`). Le point 3 bis du mandat prévoyait « rapport et arrêt » pour un tel changement ; il a été décidé par le fil d'assemblage et le coordinateur, après l'accord de mise en ligne de 18 h 18. Les essais joués ici sont locaux ; ils ne valent pas approbation de ce correctif.
+**Réserve levée.** Le correctif de `js/parcours-moteur.js` (sommets `85e28a4eb`, `adf03d953`, `57d4efa28`) était signalé comme ajouté après l'accord de 18 h 18. Grégoire a répondu « Oui, avec le correctif » à la carte de décision le 28 déc. à 2 h 32.
 
-## 0. La suite proposée
+Les § 1 à 8 racontent la nuit d'avant le redémarrage et restent tels quels ; le § 8 (« Non fait ») est périmé par ce § 0, sauf le rejeu à la base, toujours non fait et devenu sans objet (aucun rouge neuf).
 
-1. Redémarrer le Mac (décision de Grégoire) : le compresseur tient 4,5 Go qu'aucun processus ne détient (§ 6), et ne les rend pas.
-2. Juste après le redémarrage, charge retombée, jouer le verdict de zéro sur le sommet du moment, d'un trait, sans banc ciblé avant (les bancs du point 3 et ceux des correctifs sont déjà joués, § 3 et § 5).
-3. Ne rejouer aucun banc de parcours seul avant ce verdict : `parcours-5-monter-ton-cours` seul a coûté 18 points de mémoire sur `85e28a4eb` (§ 6).
-4. Surveiller 2a au prochain passage : s'il coûte de nouveau plus de dix points sur `adf03d953`, c'est le correctif du moteur qu'il faut regarder, pas la machine.
+## 0. Troisième passage, sur `57d4efa28` (28 déc., 2 h 39 à 5 h 36) : le verdict
+
+**Départ.** Mac redémarré à 2 h 33 (mesuré). Mémoire libre 88 %, compresseur 0,1 Go, secteur, aucune autre vérification. Charge du démarrage attendue jusqu'à 2 h 39. État du second passage rangé sans rien effacer (`pw-morceaux-1.307.0-passage-2-adf03d953`, `assemblage-1.307.0/passage-2/`). `git fetch` : sommet `57d4efa28ff31727de7e8068f003b2c6c3d709a4`, `adf03d953` en est l'ancêtre, écart de deux fichiers (`js/parcours-moteur.js`, `index.html`), `origin/main` inchangée (`81d95a8de`), `merge --ff-only`. Aucun banc joué avant ; Vitest non rejoué (vert sur `e8f685432`, § 2).
+
+**Mémoire.** 88 % au départ, 81 % à la fin ; compresseur de 0,2 à 0,8 Go. La garde n'a jamais approché son seuil. Une pause de 4 minutes avant 10a : la charge est montée à 7,3 (sauvegarde Time Machine et XProtect du système, aucun processus à moi), la garde de charge a refusé le lancement, repris à 4,8.
+
+**2a, la comparaison demandée.** 275 s, mémoire 86 → 86 %, compresseur 597 → 616 Mo. Premier passage : 275 s, 1 point. Les 497 s et 12 points du second passage (sur `adf03d953`, compresseur déjà à 4,6 Go) ne se reproduisent pas : le signal venait de l'état du Mac, pas du correctif.
+
+**Le rouge neuf du premier passage ne revient pas.** 14b, qui porte `nous-faisons-evaluer-ce-qui-existe-1273`, est vert (57 verts, 2 instables connus). `juger` range en « réparées » quatre essais rouges à la base et verts ici : `nous-faisons-evaluer-2026-11-20` (1180 × 820), `demo-deja-ouverte-troisieme-groupe-2026-11-23` (deux formats), `carte-aide-materiel-2026-11-13` I1.
+
+### Les 19 rouges, tous connus à la base
+
+| Demi | Banc | Instruction |
+|---|---|---|
+| 3a | `perspective-coins-2026-11-17:81` | :155 |
+| 6a | `pied-de-page-et-assistance-2026-11-10:42` (quatre formats) | :53 (#1354) |
+| 8b | `aide-lot-2c-bis-1152:38` | :52 |
+| 12a | `groupe-nomme-son-cours-872b:22` | :202 |
+| 13a | `lot-a-anonymisation-enregistre:416` | :437 |
+| 13b | `parcours-8-commentaires-2026-11-09:623` | :237 |
+| 14a | `profil-942-lecon-manquee:122` | :212 |
+| 15b | `je-regarde-commentaires-2026-11-22:79` (deux formats) | `deux-temps-de-banc.js:88` |
+| 15b | `nous-faisons-recevoir-2026-11-19:130` (deux formats) | `classe-de-banc.js:77` |
+| 18a | `accueil-epure-2026-11-07:166` | :168 (pied de page, #1354 ; déjà rouge au point 3) |
+| 19b | `je-regarde-lire-ta-classe-2026-11-22:62` (deux formats) | `deux-temps-de-banc.js:88` |
+| 20b | `je-regarde-recevoir-2026-11-17:106` (deux formats) | `recevoir-modele-de-banc.js:183` |
+
+Une observation, non mesurée plus loin : les rouges de 15b et 19b disent tous qu'une bulle n'avance pas d'une étape (« 4 sur 10 » attendu « 5 sur 10 », « 2 sur 9 » attendu « 3 sur 9 »). Ils sont rouges à la base aux mêmes instructions, donc hors de cette version ; le correctif du clic perdu ne les a pas rendus verts.
+
+### Les 24 verts au second essai
+
+La liste est celle de `juger` (bloc « instables »). Huit n'ont pas de ligne dans les résumés du verdict de la 1.305.0 : `bareme-3-evaluer:274` (page fermée, famille #1349), `ortho-menu-vue-orthopedagogie:117`, `nous-faisons-classe-2026-11-19:285` (délai d'attente de l'application), `je-regarde-donnees-2026-11-22:84` (820 × 1180), `codex-1281-lot-a-demo-et-ouverture:264`, `deux-temps-modelisation-2026-11-12:293`, `carte-aide-materiel-2026-11-13:579`, `hors-ligne-lot-1-stockage-et-copies-depuis:40`. Quatre d'entre eux tombent sur la même instruction de harnais, `deux-temps-de-banc.js:157`. Aucun n'a été rejoué (aucun second passage d'un demi-morceau jugé).
+
+### Points d'attention du mandat
+
+Aucun écart de note ou de niveau, aucune erreur nommant un nom retiré, rien sur la gomme ni sur « Tes outils » dans les 40 demi-morceaux.
+
+### Durées et mémoire par demi-morceau
+
+| Demi | Fin | Durée (s) | Mémoire libre |
+|---|---|---|---|
+| 1a | 02:42 | 164 | 87 → 86 % |
+| 1b | 02:45 | 153 | 86 → 85 % |
+| 2a | 02:49 | 275 | 86 → 86 % |
+| 2b | 02:53 | 188 | 86 → 86 % |
+| 3a | 02:58 | 345 | 86 → 86 % |
+| 3b | 03:04 | 304 | 86 → 86 % |
+| 4a | 03:07 | 158 | 86 → 86 % |
+| 4b | 03:09 | 109 | 86 → 86 % |
+| 5a | 03:10 | 111 | 86 → 86 % |
+| 5b | 03:16 | 325 | 86 → 86 % |
+| 6a | 03:20 | 217 | 86 → 86 % |
+| 6b | 03:23 | 197 | 86 → 86 % |
+| 7a | 03:26 | 151 | 86 → 86 % |
+| 7b | 03:30 | 255 | 86 → 85 % |
+| 8a | 03:33 | 138 | 84 → 85 % |
+| 8b | 03:37 | 279 | 86 → 86 % |
+| 9a | 03:40 | 170 | 85 → 85 % |
+| 9b | 03:46 | 309 | 85 → 85 % |
+| 10a | 03:52 | 148 | 83 → 82 % |
+| 10b | 03:55 | 183 | 82 → 82 % |
+| 11a | 04:00 | 250 | 83 → 82 % |
+| 11b | 04:03 | 164 | 83 → 83 % |
+| 12a | 04:06 | 208 | 83 → 83 % |
+| 12b | 04:10 | 224 | 83 → 83 % |
+| 13a | 04:13 | 177 | 83 → 83 % |
+| 13b | 04:20 | 395 | 83 → 83 % |
+| 14a | 04:24 | 254 | 83 → 83 % |
+| 14b | 04:28 | 181 | 83 → 83 % |
+| 15a | 04:34 | 393 | 83 → 83 % |
+| 15b | 04:45 | 612 | 83 → 82 % |
+| 16a | 04:49 | 243 | 82 → 82 % |
+| 16b | 04:54 | 297 | 82 → 82 % |
+| 17a | 04:58 | 212 | 82 → 82 % |
+| 17b | 05:02 | 238 | 82 → 82 % |
+| 18a | 05:07 | 303 | 83 → 82 % |
+| 18b | 05:16 | 524 | 82 → 82 % |
+| 19a | 05:21 | 252 | 83 → 82 % |
+| 19b | 05:29 | 490 | 82 → 82 % |
+| 20a | 05:32 | 157 | 82 → 82 % |
+| 20b | 05:36 | 226 | 80 → 81 % |
+
+### Disposition des constats (ce passage)
+
+- Rouges connus : rien à inscrire, ils sont déjà à la base.
+- Huit instables sans précédent à la 1.305.0, dont quatre sur `deux-temps-de-banc.js:157` : *inscrire et continuer* ; je ne l'ai pas inscrit au BACKLOG (aucun symptôme vécu par Grégoire), le fil d'assemblage en dispose.
+- Bulles qui n'avancent pas (15b, 19b) : même disposition.
+- À faire après la mise en ligne seulement : retirer l'arbre `../labo-codex-1.307.0` (sans `--force`).
 
 ## 1. Ouverture (27 déc., 20 h 02)
 
