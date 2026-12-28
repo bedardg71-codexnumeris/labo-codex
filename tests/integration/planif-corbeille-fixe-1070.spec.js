@@ -52,13 +52,17 @@ test('#1070 — glissé jusqu\'à la corbeille et relâché, le bloc est supprim
     const depart = await page.evaluate(() => {
         const api = window.planificationCarte;
         const corb = document.getElementById('planif-corbeille').getBoundingClientRect();
+        const hautDeLaZone = document.getElementById('planif-zone-travail').getBoundingClientRect().top;
         // Un bloc sans parent, visible, loin de la corbeille, et que rien ne recouvre.
         for (const [id, nd] of api.etat.noeuds) {
             if (nd.parent) continue;
             const el = document.getElementById(id);
             if (!el) continue;
             const r = el.getBoundingClientRect();
-            const x = r.left + Math.min(20, r.width / 2), y = r.top + Math.min(12, r.height / 2);
+            // Assemblage de la 1.309.0 (#425 D) : le constat sous la chaîne prend 57 px à la zone de travail, et le haut du bloc
+            // passe 14 px au-dessus d'elle. On saisit le bloc à 12 px sous le haut de sa partie VISIBLE, pas de sa boîte.
+            const x = r.left + Math.min(20, r.width / 2), y = Math.max(r.top, hautDeLaZone) + Math.min(12, r.height / 2);
+            if (y > r.bottom) continue;
             if (r.width === 0 || y > corb.top - 80 || y < 0 || x < 0 || x > innerWidth) continue;
             const dessus = document.elementFromPoint(x, y);
             if (!dessus || !el.contains(dessus)) continue;
