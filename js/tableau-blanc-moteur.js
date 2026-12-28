@@ -43,7 +43,12 @@ var MARGE_TOUT_VOIR = 48;   // px d'écran autour de ce que « Tout voir » mont
 var OPACITE_SURLIGNEUR = 0.5;
 var COULEUR_MOTIF = 'rgba(120, 138, 156, 0.5)';
 var OUTILS_QUI_ECRIVENT = ['stylo', 'surligneur', 'gomme'];
-var OUTILS_DU_LOT = ['position', 'stylo', 'surligneur', 'gomme'];
+var OUTILS_DU_MOTEUR = ['position', 'stylo', 'surligneur', 'gomme'];
+
+/** Un outil de la barre que le tableau sait porter : ceux du moteur, et ceux des objets (js/tableau-blanc-objets.js). */
+function porte(outil) {
+    return !!outil && (OUTILS_DU_MOTEUR.indexOf(outil.id) !== -1 || window.TableauBlancObjets.prend(outil));
+}
 
 function borner(v, min, max) { return Math.min(max, Math.max(min, v)); }
 
@@ -54,6 +59,7 @@ function borner(v, min, max) { return Math.min(max, Math.max(min, v)); }
  * @param {function(): boolean} [options.peutEcrire] - faux : le trimestre est clos, on se déplace sans écrire
  * @param {function(): void} [options.surModification] - le contenu vient de changer (trait posé, gomme, annuler…)
  * @param {function(): void} [options.surVue] - la place ou l'agrandissement vient de changer
+ * @param {function(): void} [options.surSelection] - ce qui est pris vient de changer (Dupliquer et Supprimer)
  * @param {function(): void} [options.surStylet] - un stylet vient d'être reconnu (« Écrire au doigt » s'éteint)
  */
 function creer(scene, options) {
@@ -103,6 +109,21 @@ function creer(scene, options) {
     var ctxEncre = canevasEncre.getContext('2d');
     var ctxVif = canevasVif.getContext('2d');
     var canevas = [canevasFond, canevasSurligneur, canevasEncre, canevasVif];
+
+    // Formes, lignes, tampons, codes, texte et sélection (lot B2) : un module à part, qui reçoit ce qu'il lui faut.
+    var objets = window.TableauBlancObjets.creer({
+        scene: scene,
+        objets: function () { return contenu.objets; },
+        historique: function () { return historique; },
+        vue: function () { return vue; },
+        versTableau: versTableau,
+        demander: demander,
+        modifie: modifie,
+        idNeuf: idNeuf,
+        peindreObjet: peindreObjet,
+        finesse: function () { return ratio * vue.z; },
+        surSelection: function () { if (options.surSelection) options.surSelection(); }
+    });
 
     function tailler() {
         if (ferme) return;
@@ -230,6 +251,12 @@ function creer(scene, options) {
 
     function contexteDe(trait) { return trait.o === 'surligneur' ? ctxSurligneur : ctxEncre; }
 
+    /** Peint un objet quel qu'il soit, sur un contexte déjà placé (un objet en main, sur le canevas du trait en cours). */
+    function peindreObjet(ctx, o) {
+        if (C.estTrait(o)) peindreTrait(ctx, o, formeDe(o));
+        else objets.peindre(ctx, o);
+    }
+
     /* ----- la peinture ----- */
 
     function demander(quoi) {
@@ -308,13 +335,15 @@ function creer(scene, options) {
         poserTransformation(ctxEncre);
         poserTransformation(ctxSurligneur);
         var x0 = vue.x, y0 = vue.y, x1 = vue.x + largeur / vue.z, y1 = vue.y + hauteur / vue.z;
-        var objets = contenu.objets;
-        for (var i = 0; i < objets.length; i++) {
-            var o = objets[i];
-            if (!C.estTrait(o)) continue;   // un type inconnu reste dans le contenu et n'est pas dessiné
-            var b = C.boite(o), m = o.e;
+        var liste = contenu.objets;
+        for (var i = 0; i < liste.length; i++) {
+            var o = liste[i];
+            if (!C.estConnu(o) || objets.estCache(o)) continue;   // un type inconnu reste dans le contenu et n'est pas dessiné
+            var trait = C.estTrait(o);
+            var b = trait ? C.boite(o) : C.boiteDe(o, objets.mesurer), m = C.margeDe(o);
             if (b[2] + m < x0 || b[0] - m > x1 || b[3] + m < y0 || b[1] - m > y1) continue;
-            peindreTrait(contexteDe(o), o, formeGardee(o));
+            if (trait) peindreTrait(contexteDe(o), o, formeGardee(o));
+            else objets.peindre(ctxEncre, o);
         }
         coutEncre = performance.now() - debut;
     }
@@ -330,7 +359,14 @@ function creer(scene, options) {
     /** Le trait en cours, seul sur son canevas : rien d'autre n'est redessiné pendant qu'on écrit. */
     function peindreVif() {
         effacerCanevas(ctxVif);
-        if (!geste || geste.type !== 'trait' || geste.trait.p.length === 0) return;
+        if (!geste || geste.type !== 'trait') {
+            // La forme glissée, les objets en main, le cadre de ce qui est pris (js/tableau-blanc-objets.js).
+            canevasVif.style.opacity = '';
+            poserTransformation(ctxVif);
+            objets.peindreVif(ctxVif);
+            return;
+        }
+        if (geste.trait.p.length === 0) return;
         canevasVif.style.opacity = geste.trait.o === 'surligneur' ? String(OPACITE_SURLIGNEUR) : '';
         poserTransformation(ctxVif);
         peindreTrait(ctxVif, geste.trait, formeDe(geste.trait));
@@ -339,7 +375,8 @@ function creer(scene, options) {
     /* ----- la vue ----- */
 
     function vueChangee() {
-        demander({ fond: true, vue: true });
+        demander({ fond: true, vue: true, vif: true });
+        objets.surVue();
         if (options.surVue) options.surVue();
     }
 
@@ -354,7 +391,7 @@ function creer(scene, options) {
     }
 
     function toutVoir() {
-        var b = C.etendue(contenu.objets);
+        var b = C.etendue(contenu.objets, objets.mesurer);
         if (!b) { vue.x = 0; vue.y = 0; vue.z = 1; vueChangee(); return; }
         var z = borner(Math.min(
             (largeur - 2 * MARGE_TOUT_VOIR) / Math.max(1, b[2] - b[0]),
@@ -379,7 +416,7 @@ function creer(scene, options) {
 
     function outilCourant() {
         var o = outils().getOutilActif();
-        return o && OUTILS_DU_LOT.indexOf(o.id) !== -1 ? o : { id: 'position' };
+        return porte(o) ? o : { id: 'position' };
     }
 
     function commencerDeplacement(e, x, y, source) {
@@ -441,26 +478,34 @@ function creer(scene, options) {
     }
 
     function surAppui(e) {
-        if (ferme) return;
+        if (ferme || objets.estLaZoneDeSaisie(e.target)) return;
+        objets.validerTexte();   // l'appui est retenu (preventDefault) : la zone de saisie ne perdrait pas le curseur seule
         cadreScene = scene.getBoundingClientRect();
         var pos = positionDe(e), x = pos[0], y = pos[1];
         var source = e.pointerType;
         if (source === 'touch' ? appuiDuDoigt(e, x, y) : appuiDuStyletOuDeLaSouris(e, x, y, source)) return;
 
         var outil = outilCourant();
-        if (OUTILS_QUI_ECRIVENT.indexOf(outil.id) === -1 || (options.peutEcrire && !options.peutEcrire())) {
+        var pourLesObjets = window.TableauBlancObjets.prend(outil);
+        if ((!pourLesObjets && OUTILS_QUI_ECRIVENT.indexOf(outil.id) === -1) || (options.peutEcrire && !options.peutEcrire())) {
             commencerDeplacement(e, x, y, source);
             return;
         }
         e.preventDefault();
         capter(e);
+        // Un déplacement lourd a pu laisser l'encre glissée : elle reprend sa place avant qu'on agisse dessus.
+        if (canevasEncre.style.transform) peindreEncre();
+        if (pourLesObjets) {
+            geste = objets.commencer(outil, x, y, source);
+            geste.id = e.pointerId;
+            return;
+        }
+        objets.deselectionner();
         if (outil.id === 'gomme') {
             geste = { type: 'gomme', source: source, id: e.pointerId, rayon: outil.rayon || 12, origine: contenu.objets.slice(), retires: [], dernier: null };
             gommer(x, y);
             return;
         }
-        // Un déplacement lourd a pu laisser l'encre glissée : elle reprend sa place avant qu'on écrive dessus.
-        if (canevasEncre.style.transform) peindreEncre();
         geste = { type: 'trait', source: source, id: e.pointerId, avecPression: source === 'pen', dernier: null,
             trait: C.nouveauTrait({ id: idNeuf(), outil: outil.id, couleur: outils().getCouleurActive(), epaisseur: outils().getEpaisseurActive() }) };
         ajouterPoint(x, y, e.pressure);
@@ -512,6 +557,8 @@ function creer(scene, options) {
             evenementsFondus(e).forEach(function (c) { var p = positionDe(c); ajouterPoint(p[0], p[1], c.pressure); });
         } else if (geste.type === 'gomme') {
             evenementsFondus(e).forEach(function (c) { var p = positionDe(c); gommer(p[0], p[1]); });
+        } else if (geste.type === 'objets') {
+            objets.mouvement(geste, x, y);
         } else if (geste.type === 'deplacement') {
             geste.distance = Math.max(geste.distance, Math.hypot(x - geste.x, y - geste.y));
             vue.x = geste.depart.x - (x - geste.x) / vue.z;
@@ -555,7 +602,7 @@ function creer(scene, options) {
         var g = geste;
         geste = null;
         scene.classList.remove('tableau-en-deplacement');
-        if (!g) return;
+        if (!g) { objets.validerTexte(); return; }   // un texte en cours de saisie est gardé (Annuler, enregistrer, page cachée)
         if (g.type === 'trait') {
             effacerCanevas(ctxVif);
             if (g.trait.p.length === 0) return;
@@ -573,6 +620,8 @@ function creer(scene, options) {
             if (g.retires.length === 0) return;
             historique.noter({ type: 'retrait', rangs: g.retires.map(function (o) { return { rang: g.origine.indexOf(o), objet: o }; }) });
             modifie();
+        } else if (g.type === 'objets') {
+            objets.terminer(g);
         }
     }
 
@@ -583,6 +632,7 @@ function creer(scene, options) {
         scene.classList.remove('tableau-en-deplacement');
         if (!g) return;
         if (g.type === 'trait') effacerCanevas(ctxVif);
+        else if (g.type === 'objets') objets.abandonner();
         else if (g.type === 'gomme' && g.retires.length > 0) {
             contenu.objets.length = 0;
             g.origine.forEach(function (o) { contenu.objets.push(o); });
@@ -635,15 +685,24 @@ function creer(scene, options) {
         return true;
     }
 
+    /** Suppr ou Retour arrière retire ce qui est pris ; Échap le lâche. Rend true si la touche a servi. */
+    function toucheDeSelection(e, touche) {
+        if (objets.selection().length === 0) return false;
+        if (touche === 'delete' || touche === 'backspace') { e.preventDefault(); supprimerSelection(); return true; }
+        if (touche === 'escape') { e.preventDefault(); objets.deselectionner(); return true; }
+        return false;
+    }
+
     function surTouche(e) {
         if (!clavierPourLeTableau(e)) return;
         var commande = e.ctrlKey || e.metaKey;
         var touche = String(e.key || '').toLowerCase();
         if (commande) { toucheDHistorique(e, touche); return; }
-        // Les raccourcis d'Annoter, pour les outils de ce lot.
+        if (toucheDeSelection(e, touche)) return;
+        // Les raccourcis d'Annoter, pour les outils que le tableau porte.
         if (e.altKey || touche.length !== 1 || !outils().obtenirItemParTouche) return;
         var item = outils().obtenirItemParTouche(e.key);
-        if (item && OUTILS_DU_LOT.indexOf(item) !== -1 && outils().activerItemParId(item)) e.preventDefault();
+        if (item && item !== 'polygone' && outils().activerItemParId(item)) e.preventDefault();
     }
 
     scene.addEventListener('pointerdown', surAppui);
@@ -667,7 +726,8 @@ function creer(scene, options) {
     function annuler() {
         terminerGeste();
         if (!historique.annuler(contenu.objets)) return false;
-        demander({ encre: true });
+        objets.purger();
+        demander({ encre: true, vif: true });
         modifie();
         return true;
     }
@@ -675,7 +735,8 @@ function creer(scene, options) {
     function retablir() {
         terminerGeste();
         if (!historique.retablir(contenu.objets)) return false;
-        demander({ encre: true });
+        objets.purger();
+        demander({ encre: true, vif: true });
         modifie();
         return true;
     }
@@ -686,9 +747,20 @@ function creer(scene, options) {
         var g = C.toutEffacer(contenu.objets);
         if (!g) return false;
         historique.noter(g);
-        demander({ encre: true });
+        objets.purger();
+        demander({ encre: true, vif: true });
         modifie();
         return true;
+    }
+
+    function supprimerSelection() {
+        terminerGeste();
+        return (!options.peutEcrire || options.peutEcrire()) && objets.supprimerSelection();
+    }
+
+    function dupliquerSelection() {
+        terminerGeste();
+        return (!options.peutEcrire || options.peutEcrire()) && objets.dupliquerSelection();
     }
 
     /**
@@ -698,6 +770,8 @@ function creer(scene, options) {
      */
     function ouvrir(nouveau, reglages) {
         abandonnerGeste();
+        objets.validerTexte();
+        objets.deselectionner();
         contenu = nouveau;
         historique = C.creerHistorique();
         fond = C.fondConnu(reglages && reglages.fond);
@@ -711,6 +785,7 @@ function creer(scene, options) {
 
     function fermer() {
         abandonnerGeste();
+        objets.fermer();
         ferme = true;
         clearTimeout(minuterieGlisse);
         if (observateur) observateur.disconnect();
@@ -742,9 +817,13 @@ function creer(scene, options) {
         annuler: annuler,
         retablir: retablir,
         toutEffacer: toutEffacer,
+        selection: function () { return objets.selection(); },
+        supprimerSelection: supprimerSelection,
+        dupliquerSelection: dupliquerSelection,
+        saisieEnCours: function () { return objets.saisieEnCours(); },
         peutAnnuler: function () { return historique.peutAnnuler(); },
         peutRetablir: function () { return historique.peutRetablir(); },
-        gesteEnCours: function () { return !!geste; },
+        gesteEnCours: function () { return !!geste || objets.saisieEnCours(); },
         terminerGeste: terminerGeste,
         ecritAuDoigt: function () { return ecrireAuDoigt; },
         definirEcrireAuDoigt: function (oui) { ecrireAuDoigt = oui === true; },
@@ -764,7 +843,7 @@ window.TableauBlancMoteur = {
     creer: creer,
     ZOOM_MIN: ZOOM_MIN,
     ZOOM_MAX: ZOOM_MAX,
-    OUTILS_DU_LOT: OUTILS_DU_LOT
+    porte: porte
 };
 
 })();

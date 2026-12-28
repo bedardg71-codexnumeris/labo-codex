@@ -1625,45 +1625,15 @@
         const w = largeurLogique();
         const h = hauteurLogique();
 
-        const sx = sticker.x * w;
-        const sy = sticker.y * h;
-        const sw = sticker.width * w;
-        const sh = sticker.height * h;
-
-        const estModeSombre = !document.body.classList.contains('mode-clair');
-
-        // Teinte de categorie : dessiner l'image coloree
+        // Le dessin (teinte de catégorie, mode sombre) vit dans js/annotation-dessin.js, partagé avec le tableau blanc.
         // #1244 : un tampon fait d'un emoji garde ses couleurs (ni teinte, même posée avant, ni inversion en mode sombre).
-        var gardeCouleurs = _outils().tamponGardeSesCouleurs(sticker.autocollantId, fige);
-        var tint = _outils().teinteDuTampon(sticker.autocollantId, sticker.tint, fige);
-        if (tint) {
-            // Canvas temporaire pour coloriser l'image noire
-            var tmpCanvas = document.createElement('canvas');
+        _dessin().tamponImage(ctxAnnotation, img, sticker.x * w, sticker.y * h, sticker.width * w, sticker.height * h, {
+            teinte: _outils().teinteDuTampon(sticker.autocollantId, sticker.tint, fige),
+            gardeCouleurs: _outils().tamponGardeSesCouleurs(sticker.autocollantId, fige),
+            sombre: !document.body.classList.contains('mode-clair'),
             // A la finesse du canevas : sans elle, un tampon teinte serait flou a cote des autres sur un ecran 2x.
-            const finesseTampon = (finesseDe(canvasAnnotation) || { finesse: 1 }).finesse;
-            tmpCanvas.width = Math.round(sw * finesseTampon) || 1;
-            tmpCanvas.height = Math.round(sh * finesseTampon) || 1;
-            var tmpCtx = tmpCanvas.getContext('2d');
-
-            // 1. Dessiner l'image (noir + alpha)
-            if (estModeSombre) tmpCtx.filter = 'invert(1)';
-            tmpCtx.drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
-            tmpCtx.filter = 'none';
-
-            // 2. Remplacer la couleur des pixels par la teinte, en gardant l'alpha
-            tmpCtx.globalCompositeOperation = 'source-in';
-            tmpCtx.fillStyle = tint;
-            tmpCtx.fillRect(0, 0, tmpCanvas.width, tmpCanvas.height);
-
-            ctxAnnotation.drawImage(tmpCanvas, sx, sy, sw, sh);
-        } else if (estModeSombre && !gardeCouleurs) {
-            ctxAnnotation.save();
-            ctxAnnotation.filter = 'invert(1)';
-            ctxAnnotation.drawImage(img, sx, sy, sw, sh);
-            ctxAnnotation.restore();
-        } else {
-            ctxAnnotation.drawImage(img, sx, sy, sw, sh);
-        }
+            finesse: (finesseDe(canvasAnnotation) || { finesse: 1 }).finesse
+        });
     }
 
     /** #240 — le tampon JETON en mots (ROUGE MAJUSCULE) : dessin dans js/annotation-dessin.js. */

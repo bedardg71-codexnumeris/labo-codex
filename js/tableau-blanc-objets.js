@@ -1,0 +1,528 @@
+/* ===============================
+   MODULE TABLEAU-BLANC-OBJETS — formes, lignes, tampons, codes, texte et sélection du tableau (lot B2, 28 déc. 2026)
+
+   Le moteur (js/tableau-blanc-moteur.js) tient le canevas, la vue, le Stylo, le Surligneur et la Gomme. Ce module
+   porte le reste de la barre d'Annoter sur le tableau sans bord :
+   - Formes et Lignes : on glisse d'un coin à l'autre, d'un bout à l'autre ;
+   - Tampons, symboles et Codes : posés d'un toucher ;
+   - Texte : un toucher ouvre une zone de saisie ; toucher un texte avec l'outil Texte le rouvre ;
+   - Sélection : toucher un objet le prend, glisser dans le vide en prend plusieurs ; on déplace, on agrandit par les
+     coins (une ligne : par ses deux bouts), on duplique, on supprime ; la couleur et l'épaisseur de la barre
+     s'appliquent à ce qui est pris.
+
+   CE QUI EST PARTAGÉ AVEC ANNOTER, jamais recopié : le dessin (js/annotation-dessin.js, js/annotation-formes.js) et
+   ce que la barre sait (`travauxOutils` : outil, couleur, épaisseur, pointes, tampon choisi, images des tampons).
+   La forme des objets et leur géométrie sont dans js/tableau-blanc-contenu.js (pur).
+
+   UN GESTE NE CHANGE JAMAIS UN OBJET POSÉ : déplacer ou agrandir remplace l'objet par une copie changée, à son rang
+   (`TableauBlancContenu.echanger`) ; Annuler remet l'ancien. Pendant le geste, les objets pris sont retirés de
+   l'encre et peints seuls sur le canevas du trait en cours : rien d'autre n'est redessiné.
+
+   Il ne connaît ni la base ni les trimestres. Le moteur lui passe ce dont il a besoin (`env`) :
+     scene, objets() → la liste, historique() , vue() → { x, y, z }, versTableau(x, y) → [x, y], demander(quoi),
+     modifie(), idNeuf(), peindreObjet(ctx, o), finesse() → pixels de canevas par unité du tableau,
+     surSelection() → la sélection vient de changer.
+
+   Banc : tests/integration/tableau-blanc-objets.spec.js.
+   =============================== */
+
+(function () {
+'use strict';
+
+var TOLERANCE = 6;          // px d'écran autour d'un objet pour le toucher à la souris ou au stylet
+var TOLERANCE_DOIGT = 14;   // au doigt
+var POIGNEE = 5;            // demi-côté d'une poignée dessinée, en px d'écran
+var GLISSER_MIN = 4;        // px d'écran avant qu'un appui devienne un glisser
+var DECALAGE_COPIE = 16;    // unités du tableau : où se pose une copie par rapport à l'original
+var TAILLE_MIN = 6;         // unités du tableau : en dessous, une forme glissée n'est pas posée
+var COULEUR_CADRE = '#2f7f8f';
+var COINS = [[0, 1], [2, 1], [2, 3], [0, 3]];   // les quatre coins d'une boîte [x1, y1, x2, y2] : indices de x et de y
+
+/**
+ * Ce module prend-il l'appui, avec l'outil choisi ? (Le Stylo, le Surligneur, la Gomme et Position : le moteur.)
+ * Le Polygone d'Annoter se trace sommet par sommet : il n'est pas de ce lot.
+ */
+function prend(outil) {
+    if (!outil) return false;
+    if (window.travauxOutils.getAutocollantActif()) return true;
+    return outil.id === 'selection' || outil.id === 'texte' || outil.type === 'symbole' || (outil.type === 'forme' && outil.id !== 'polygone');
+}
+
+function creer(env) {
+    var C = window.TableauBlancContenu;
+    var D = function () { return window.annotationDessin; };
+    var outils = function () { return window.travauxOutils; };
+    var scene = env.scene;
+
+    var selection = [];     // les objets pris (des références dans la liste)
+    var enMain = null;      // pendant un déplacement ou un agrandissement : { avant: [objets], apres: [copies] }
+    var forme = null;       // la forme en train d'être glissée
+    var rectangle = null;   // le rectangle de sélection en cours : [x1, y1, x2, y2]
+    var editeur = null;     // { zone, objet (texte rouvert) | null, x, y }
+    var ctxMesure = document.createElement('canvas').getContext('2d');
+
+    function reperes() { return D().reperesDe(outils(), window.codesAnnotation || null); }
+
+    /* ----- mesurer, peindre ----- */
+
+    /** La taille d'un texte tel qu'il est dessiné (coupé à sa largeur s'il en a une). */
+    function mesurer(texte) {
+        var taille = texte.fontSize || 14;
+        ctxMesure.font = taille + 'px sans-serif';
+        var lignes = [];
+        String(texte.text || '').split('\n').forEach(function (l) {
+            if (texte.width > 0) D().couperLigne(ctxMesure, l, texte.width).forEach(function (x) { lignes.push(x); });
+            else lignes.push(l);
+        });
+        var large = texte.width > 0 ? texte.width : lignes.reduce(function (m, l) { return Math.max(m, ctxMesure.measureText(l).width); }, taille / 2);
+        return { largeur: large, hauteur: lignes.length * taille * 1.3 };
+    }
+
+    function peindreTampon(ctx, o) {
+        if (o.texteTampon) { D().tamponTexte(ctx, o, 1, 1, 1); return; }
+        var img = outils().getImageAutocollant(o.autocollantId);
+        if (!img) return;
+        if (!img.complete) {
+            img.addEventListener('load', function () { env.demander({ encre: true, vif: true }); }, { once: true });
+            return;
+        }
+        // Le papier du tableau garde sa couleur en mode sombre : le tampon n'est jamais inversé ici.
+        D().tamponImage(ctx, img, o.x, o.y, o.width, o.height, {
+            teinte: outils().teinteDuTampon(o.autocollantId, o.tint),
+            gardeCouleurs: outils().tamponGardeSesCouleurs(o.autocollantId),
+            sombre: false,
+            finesse: env.finesse()
+        });
+    }
+
+    /** Peint une forme, un texte ou un tampon sur un contexte déjà placé en unités du tableau. */
+    function peindre(ctx, o) {
+        if (C.estForme(o)) D().forme(ctx, o, 1, 1, 1, reperes());
+        else if (C.estTexte(o)) D().texte(ctx, o, 1, 1, 1);
+        else if (C.estTampon(o)) peindreTampon(ctx, o);
+    }
+
+    /** Un objet que l'encre ne doit pas peindre : il est en main, ou son texte est en cours de saisie. */
+    function estCache(o) {
+        return (!!enMain && enMain.avant.indexOf(o) !== -1) || (!!editeur && editeur.objet === o);
+    }
+
+    /* ----- la sélection ----- */
+
+    function prendre(objets) {
+        selection = objets.slice();
+        env.demander({ vif: true });
+        if (env.surSelection) env.surSelection();
+    }
+
+    function deselectionner() {
+        if (selection.length) prendre([]);
+    }
+
+    /** Après Annuler, Rétablir, la gomme ou « Effacer le tableau » : ne garder que ce qui est encore sur le tableau. */
+    function purger() {
+        var liste = env.objets();
+        var restent = selection.filter(function (o) { return liste.indexOf(o) !== -1; });
+        if (restent.length !== selection.length) prendre(restent);
+    }
+
+    function boiteAvecMarge(o) {
+        var b = C.boiteDe(o, mesurer), m = C.margeDe(o);
+        return [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
+    }
+
+    /** Les poignées de l'objet pris seul : deux bouts pour une ligne, quatre coins sinon ; aucune pour un texte. */
+    function poigneesDe(o) {
+        if (C.estTexte(o)) return [];
+        if (C.estLigne(o)) return [{ bout: 1, x: o.x1, y: o.y1 }, { bout: 2, x: o.x2, y: o.y2 }];
+        var b = C.boiteDe(o, mesurer);
+        return COINS.map(function (c, i) { return { coin: i, x: b[c[0]], y: b[c[1]] }; });
+    }
+
+    function poigneeAuPoint(x, y, tolerance) {
+        if (selection.length !== 1) return null;
+        var trouvee = null;
+        poigneesDe(selection[0]).forEach(function (p) {
+            if (Math.abs(p.x - x) <= tolerance && Math.abs(p.y - y) <= tolerance) trouvee = p;
+        });
+        return trouvee;
+    }
+
+    /* ----- ce que la barre fait de la sélection ----- */
+
+    function noter(geste) {
+        if (!geste) return false;
+        env.historique().noter(geste);
+        env.demander({ encre: true, vif: true });
+        env.modifie();
+        return true;
+    }
+
+    function supprimerSelection() {
+        if (!selection.length) return false;
+        var g = C.retirer(env.objets(), selection);
+        selection = [];
+        if (env.surSelection) env.surSelection();
+        return noter(g);
+    }
+
+    function dupliquerSelection() {
+        if (!selection.length) return false;
+        var copies = selection.map(function (o) {
+            var c = C.decale(o, DECALAGE_COPIE, DECALAGE_COPIE);
+            c.id = env.idNeuf();
+            return c;
+        });
+        var g = C.ajouter(env.objets(), copies);
+        prendre(copies);
+        return noter(g);
+    }
+
+    /** Remplace chaque objet pris par ce que `changer` en rend (ou le garde, si `changer` rend null). */
+    function changerLaSelection(changer) {
+        var paires = [];
+        selection.forEach(function (o) {
+            var apres = changer(o);
+            if (apres) paires.push({ avant: o, apres: apres });
+        });
+        if (!paires.length) return false;
+        var g = C.echanger(env.objets(), paires);
+        selection = selection.map(function (o) {
+            var p = paires.filter(function (x) { return x.avant === o; })[0];
+            return p ? p.apres : o;
+        });
+        return noter(g);
+    }
+
+    function copieAvec(o, champs) { return Object.assign(JSON.parse(JSON.stringify(o)), champs); }
+
+    function estMarque(o) { return C.estForme(o) && !C.estLigne(o) && !outils().estFormeFermee(o.type); }   // symbole ou code
+
+    function surCouleur(e) {
+        var couleur = e && e.detail && e.detail.couleur ? e.detail.couleur : outils().getCouleurActive();
+        changerLaSelection(function (o) {
+            if (C.estTrait(o)) return o.c === couleur ? null : copieAvec(o, { c: couleur });
+            if (C.estTampon(o)) return null;
+            return o.color === couleur ? null : copieAvec(o, { color: couleur });
+        });
+    }
+
+    function surEpaisseur(e) {
+        var epaisseur = e && e.detail && e.detail.epaisseur > 0 ? e.detail.epaisseur : outils().getEpaisseurActive();
+        changerLaSelection(function (o) {
+            if (C.estTrait(o)) return o.e === epaisseur ? null : copieAvec(o, { e: epaisseur });
+            if (C.estForme(o) && !estMarque(o)) return o.lineWidth === epaisseur ? null : copieAvec(o, { lineWidth: epaisseur });
+            return null;
+        });
+    }
+
+    window.addEventListener('travaux-couleur-change', surCouleur);
+    window.addEventListener('travaux-epaisseur-change', surEpaisseur);
+
+    /* ----- poser d'un toucher : tampon, symbole, code ----- */
+
+    function tamponNeuf(autocollantId, x, y) {
+        var def = outils().getAutocollant ? outils().getAutocollant(autocollantId) : null;
+        if (def && def.texteTampon) {
+            return { id: env.idNeuf(), k: 'tampon', autocollantId: autocollantId, texteTampon: def.texteTampon, x: x, y: y - 11, width: def.texteTampon.length * 14, height: 26 };
+        }
+        var img = outils().getImageAutocollant(autocollantId);
+        var proportion = img && img.naturalWidth && img.naturalHeight ? img.naturalHeight / img.naturalWidth : 1;
+        var large = 0.04 * outils().RESOLUTION_REFERENCE;   // la taille d'un tampon d'Annoter sur une page de référence
+        var haut = large * proportion;
+        var o = { id: env.idNeuf(), k: 'tampon', autocollantId: autocollantId, x: x - large / 2, y: y - haut / 2, width: large, height: haut };
+        var teinte = outils().obtenirCouleurCategorieAutocollant(autocollantId);
+        if (teinte) o.tint = teinte;
+        return o;
+    }
+
+    function marqueNeuve(outil, x, y) {
+        var demi = (outil.taille || 30) / 2;
+        var o = { id: env.idNeuf(), k: 'forme', type: outil.id, color: outil.couleurBouton || '#888888', lineWidth: 3, x1: x - demi, y1: y - demi, x2: x + demi, y2: y + demi };
+        if (outil.icone && !/^errfr_/.test(outil.id)) o.icone = outil.icone;
+        return o;
+    }
+
+    function poser(g) {
+        var id = outils().getAutocollantActif();
+        var o = id ? tamponNeuf(id, g.m[0], g.m[1]) : marqueNeuve(g.outil, g.m[0], g.m[1]);
+        noter(C.ajouter(env.objets(), [o]));
+    }
+
+    /* ----- le texte ----- */
+
+    function placerEditeur() {
+        if (!editeur) return;
+        var v = env.vue();
+        var taille = editeur.taille * v.z;
+        editeur.zone.style.left = ((editeur.x - v.x) * v.z) + 'px';
+        editeur.zone.style.top = ((editeur.y - editeur.taille - v.y) * v.z) + 'px';
+        editeur.zone.style.fontSize = taille + 'px';
+        editeur.zone.style.lineHeight = (taille * 1.3) + 'px';
+        if (editeur.largeur > 0) editeur.zone.style.width = (editeur.largeur * v.z) + 'px';
+        ajusterEditeur();
+    }
+
+    function ajusterEditeur() {
+        var z = editeur.zone;
+        z.style.height = 'auto';
+        z.style.height = z.scrollHeight + 'px';
+        if (!(editeur.largeur > 0)) {
+            z.style.width = 'auto';
+            z.style.width = Math.max(z.scrollWidth + 4, 40) + 'px';
+        }
+    }
+
+    /** Ouvre la zone de saisie : sur un texte existant (`objet`), ou au point touché. */
+    function ouvrirEditeur(objet, x, y) {
+        validerTexte();
+        var zone = document.createElement('textarea');
+        zone.className = 'tableau-zone-texte';
+        zone.setAttribute('aria-label', 'Texte du tableau');
+        zone.rows = 1;
+        zone.wrap = objet && objet.width > 0 ? 'soft' : 'off';
+        zone.value = objet ? objet.text : '';
+        zone.style.color = objet ? (objet.color || '') : outils().getCouleurActive();
+        editeur = {
+            zone: zone, objet: objet || null,
+            x: objet ? objet.x : x, y: objet ? objet.y : y,
+            taille: objet ? (objet.fontSize || 14) : (outils().getTailleTexte() || 14),
+            largeur: objet && objet.width > 0 ? objet.width : 0
+        };
+        zone.addEventListener('input', ajusterEditeur);
+        zone.addEventListener('blur', validerTexte);
+        zone.addEventListener('keydown', function (e) {
+            e.stopPropagation();
+            if (e.key === 'Escape') { e.preventDefault(); validerTexte(); }
+        });
+        scene.appendChild(zone);
+        placerEditeur();
+        if (objet) env.demander({ encre: true });   // le texte rouvert sort de l'encre le temps de la saisie
+        zone.focus();
+    }
+
+    /** Ferme la zone de saisie et garde ce qui y est écrit. Un texte vidé est retiré ; Annuler le remet. */
+    function validerTexte() {
+        var e = editeur;
+        if (!e) return;
+        editeur = null;
+        var ecrit = e.zone.value.replace(/\s+$/, '');
+        e.zone.removeEventListener('blur', validerTexte);
+        e.zone.remove();
+        var liste = env.objets();
+        if (e.objet) {
+            if (liste.indexOf(e.objet) === -1 || ecrit === e.objet.text) { env.demander({ encre: true }); return; }
+            noter(ecrit ? C.echanger(liste, [{ avant: e.objet, apres: copieAvec(e.objet, { text: ecrit }) }]) : C.retirer(liste, [e.objet]));
+            purger();
+            return;
+        }
+        if (!ecrit) return;
+        noter(C.ajouter(liste, [{ id: env.idNeuf(), k: 'texte', x: Math.round(e.x * 10) / 10, y: Math.round(e.y * 10) / 10, text: ecrit, fontSize: e.taille, color: outils().getCouleurActive() }]));
+    }
+
+    function toucherPourLeTexte(g) {
+        var touche = C.objetAuPoint(env.objets(), g.m[0], g.m[1], g.tolerance, mesurer);
+        if (touche && C.estTexte(touche)) ouvrirEditeur(touche);
+        else ouvrirEditeur(null, g.m[0], g.m[1] + (outils().getTailleTexte() || 14) / 2);
+    }
+
+    /* ----- les gestes ----- */
+
+    function formeNeuve(outil, m) {
+        var o = { id: env.idNeuf(), k: 'forme', type: outil.id, color: outils().getCouleurActive(), lineWidth: outils().getEpaisseurActive(), x1: m[0], y1: m[1], x2: m[0], y2: m[1] };
+        var trait = outils().traitPourFormeFermee(outil);
+        if (trait) o.trait = trait;
+        if (outil.id === 'ondule') { o.amplitude = 6; o.wavelength = 30; }
+        if (outil.id === 'pointille') o.tirets = outil.tirets || [6, 4];
+        if (outil.id === 'fleche' || outil.id === 'ondule' || outil.id === 'pointille') o.pointes = outils().getFlechePointes();
+        return o;
+    }
+
+    /**
+     * Commence un geste au point d'écran (x, y). Rend le geste, que le moteur garde et repasse à `mouvement`,
+     * `terminer` ou `abandonner`.
+     */
+    function commencer(outil, x, y, source) {
+        validerTexte();
+        var m = env.versTableau(x, y);
+        var z = env.vue().z;
+        var g = { objets: true, type: 'objets', source: source, outil: outil, x: x, y: y, m: m, glisse: false, tolerance: (source === 'touch' ? TOLERANCE_DOIGT : TOLERANCE) / z };
+        if (outils().getAutocollantActif() || outil.type === 'symbole') { g.mode = 'poser'; return g; }
+        if (outil.id === 'texte') { g.mode = 'texte'; return g; }
+        if (outil.type === 'forme') {
+            deselectionner();
+            g.mode = 'forme';
+            forme = formeNeuve(outil, m);
+            return g;
+        }
+        var poignee = poigneeAuPoint(m[0], m[1], Math.max(g.tolerance, (POIGNEE + 3) / z));
+        if (poignee) {
+            g.mode = 'agrandir';
+            g.poignee = poignee;
+            g.boite = C.boiteDe(selection[0], mesurer);
+            return g;
+        }
+        var touche = C.objetAuPoint(env.objets(), m[0], m[1], g.tolerance, mesurer);
+        if (touche) {
+            if (selection.indexOf(touche) === -1) prendre([touche]);
+            g.mode = 'deplacer';
+            return g;
+        }
+        g.mode = 'rectangle';
+        return g;
+    }
+
+    function prendreEnMain() {
+        enMain = { avant: selection.slice(), apres: selection.slice() };
+        env.demander({ encre: true });   // l'encre est repeinte une fois, sans les objets pris
+    }
+
+    /** La boîte d'après, quand le coin `coin` de `boite` est tiré en (x, y). Symbole, code, tampon : proportions gardées. */
+    function boiteTiree(boite, coin, x, y, proportionnelle) {
+        var c = COINS[coin], oppose = COINS[(coin + 2) % 4];
+        var fx = boite[oppose[0]], fy = boite[oppose[1]];
+        var sensX = boite[c[0]] >= fx ? 1 : -1, sensY = boite[c[1]] >= fy ? 1 : -1;
+        var l = Math.max(TAILLE_MIN, (x - fx) * sensX), h = Math.max(TAILLE_MIN, (y - fy) * sensY);
+        if (proportionnelle) {
+            var l0 = boite[2] - boite[0] || 1, h0 = boite[3] - boite[1] || 1;
+            var f = Math.max(l / l0, h / h0);
+            l = l0 * f; h = h0 * f;
+        }
+        var b = boite.slice();
+        b[c[0]] = fx + l * sensX; b[c[1]] = fy + h * sensY;
+        return [Math.min(b[0], b[2]), Math.min(b[1], b[3]), Math.max(b[0], b[2]), Math.max(b[1], b[3])];
+    }
+
+    function mouvement(g, x, y) {
+        if (!g.glisse && Math.hypot(x - g.x, y - g.y) < GLISSER_MIN) return;
+        var premier = !g.glisse;
+        g.glisse = true;
+        var m = env.versTableau(x, y);
+        if (g.mode === 'forme') {
+            forme.x2 = Math.round(m[0] * 10) / 10;
+            forme.y2 = Math.round(m[1] * 10) / 10;
+        } else if (g.mode === 'rectangle') {
+            rectangle = [g.m[0], g.m[1], m[0], m[1]];
+        } else if (g.mode === 'deplacer') {
+            if (premier) prendreEnMain();
+            var dx = m[0] - g.m[0], dy = m[1] - g.m[1];
+            enMain.apres = enMain.avant.map(function (o) { return C.decale(o, dx, dy); });
+        } else if (g.mode === 'agrandir') {
+            if (premier) prendreEnMain();
+            var o = enMain.avant[0];
+            if (g.poignee.bout) enMain.apres = [C.boutDeplace(o, g.poignee.bout, m[0], m[1])];
+            else enMain.apres = [C.agrandi(o, g.boite, boiteTiree(g.boite, g.poignee.coin, m[0], m[1], estMarque(o) || C.estTampon(o)))];
+        } else return;
+        env.demander({ vif: true });
+    }
+
+    function terminer(g) {
+        var m = g.mode;
+        if (m === 'poser') { if (!g.glisse) poser(g); return; }
+        if (m === 'texte') { if (!g.glisse) toucherPourLeTexte(g); return; }
+        if (m === 'forme') {
+            var f = forme;
+            forme = null;
+            env.demander({ vif: true });
+            if (!g.glisse || Math.hypot(f.x2 - f.x1, f.y2 - f.y1) < TAILLE_MIN) return;
+            noter(C.ajouter(env.objets(), [f]));
+            return;
+        }
+        if (m === 'rectangle') {
+            var r = rectangle;
+            rectangle = null;
+            prendre(r ? C.objetsDansLeRectangle(env.objets(), r, mesurer) : []);
+            env.demander({ vif: true });
+            return;
+        }
+        var main = enMain;
+        enMain = null;
+        if (!main) return;   // un toucher sans glisser : l'objet reste pris, rien ne bouge
+        var paires = main.avant.map(function (o, i) { return { avant: o, apres: main.apres[i] }; }).filter(function (p) { return p.avant !== p.apres; });
+        var geste = C.echanger(env.objets(), paires);
+        selection = main.apres.slice();
+        if (!noter(geste)) env.demander({ encre: true, vif: true });
+    }
+
+    function abandonner() {
+        forme = null;
+        rectangle = null;
+        if (enMain) { enMain = null; env.demander({ encre: true }); }
+        env.demander({ vif: true });
+    }
+
+    /* ----- ce qui se peint par-dessus l'encre : la forme glissée, les objets en main, le cadre de ce qui est pris ----- */
+
+    function tracerCadre(ctx, b, z) {
+        ctx.save();
+        ctx.strokeStyle = COULEUR_CADRE;
+        ctx.lineWidth = 1.5 / z;
+        ctx.setLineDash([5 / z, 4 / z]);
+        ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+        ctx.restore();
+    }
+
+    function tracerPoignee(ctx, p, z) {
+        var d = POIGNEE / z;
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = COULEUR_CADRE;
+        ctx.lineWidth = 1.5 / z;
+        ctx.beginPath();
+        if (p.bout) ctx.arc(p.x, p.y, d, 0, Math.PI * 2);
+        else ctx.rect(p.x - d, p.y - d, d * 2, d * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    /** Sur le canevas du trait en cours, déjà placé en unités du tableau. Rend vrai si quelque chose est peint. */
+    function peindreVif(ctx) {
+        var z = env.vue().z;
+        var montres = enMain ? enMain.apres : selection;
+        if (forme) peindre(ctx, forme);
+        if (enMain) enMain.apres.forEach(function (o) { env.peindreObjet(ctx, o); });
+        montres.forEach(function (o) { tracerCadre(ctx, boiteAvecMarge(o), z); });
+        if (montres.length === 1) poigneesDe(montres[0]).forEach(function (p) { tracerPoignee(ctx, p, z); });
+        if (rectangle) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(47, 127, 143, 0.12)';
+            ctx.fillRect(rectangle[0], rectangle[1], rectangle[2] - rectangle[0], rectangle[3] - rectangle[1]);
+            ctx.restore();
+            tracerCadre(ctx, rectangle, z);
+        }
+        return !!forme || !!rectangle || montres.length > 0;
+    }
+
+    function fermer() {
+        validerTexte();
+        window.removeEventListener('travaux-couleur-change', surCouleur);
+        window.removeEventListener('travaux-epaisseur-change', surEpaisseur);
+    }
+
+    return {
+        commencer: commencer,
+        mouvement: mouvement,
+        terminer: terminer,
+        abandonner: abandonner,
+        peindre: peindre,
+        peindreVif: peindreVif,
+        estCache: estCache,
+        mesurer: mesurer,
+        selection: function () { return selection.slice(); },
+        prendre: prendre,
+        deselectionner: deselectionner,
+        purger: purger,
+        supprimerSelection: supprimerSelection,
+        dupliquerSelection: dupliquerSelection,
+        validerTexte: validerTexte,
+        saisieEnCours: function () { return !!editeur; },
+        estLaZoneDeSaisie: function (el) { return !!editeur && el === editeur.zone; },
+        surVue: placerEditeur,
+        fermer: fermer
+    };
+}
+
+window.TableauBlancObjets = { creer: creer, prend: prend };
+
+})();

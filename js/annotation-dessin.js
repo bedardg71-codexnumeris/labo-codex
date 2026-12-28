@@ -5,7 +5,7 @@
    Annoter (js/travaux-annotation.js) ET le tableau blanc (js/tableau-blanc-moteur.js). Sorti d'Annoter tel quel :
    un déplacement de code, même image avant et après. Les formes fermées restent dans js/annotation-formes.js.
 
-   PUR : aucune base, aucun écran, sauf le contexte de dessin reçu. Tout ce qui dépend de la page est un argument :
+   PUR : aucune base, aucun écran, sauf le contexte de dessin reçu (et un canevas de travail pour teinter un tampon). Tout ce qui dépend de la page est un argument :
    - `w`, `h` : ce par quoi les coordonnées de la forme se multiplient (la page d'Annoter ; 1 et 1 pour le tableau,
      dont les objets sont déjà en unités du tableau) ;
    - `ratio` : ce par quoi l'épaisseur se multiplie (la résolution de la page ; 1 pour le tableau) ;
@@ -419,6 +419,41 @@
         ctx.restore();
     }
 
+    /**
+     * Dessine l'image d'un tampon : teintée de la couleur de sa catégorie, ou inversée en mode sombre, ou telle quelle.
+     * @param {HTMLImageElement} img - chargée
+     * @param {{teinte: (string|null), gardeCouleurs: boolean, sombre: boolean, finesse: number}} options
+     */
+    function tamponImage(ctx, img, sx, sy, sw, sh, options) {
+        var tint = options.teinte;
+        if (tint) {
+            // Canvas temporaire pour coloriser l'image noire
+            var tmpCanvas = document.createElement('canvas');
+            tmpCanvas.width = Math.round(sw * options.finesse) || 1;
+            tmpCanvas.height = Math.round(sh * options.finesse) || 1;
+            var tmpCtx = tmpCanvas.getContext('2d');
+
+            // 1. Dessiner l'image (noir + alpha)
+            if (options.sombre) tmpCtx.filter = 'invert(1)';
+            tmpCtx.drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
+            tmpCtx.filter = 'none';
+
+            // 2. Remplacer la couleur des pixels par la teinte, en gardant l'alpha
+            tmpCtx.globalCompositeOperation = 'source-in';
+            tmpCtx.fillStyle = tint;
+            tmpCtx.fillRect(0, 0, tmpCanvas.width, tmpCanvas.height);
+
+            ctx.drawImage(tmpCanvas, sx, sy, sw, sh);
+        } else if (options.sombre && !options.gardeCouleurs) {
+            ctx.save();
+            ctx.filter = 'invert(1)';
+            ctx.drawImage(img, sx, sy, sw, sh);
+            ctx.restore();
+        } else {
+            ctx.drawImage(img, sx, sy, sw, sh);
+        }
+    }
+
     window.annotationDessin = {
         normaliserPointes: normaliserPointes,
         reperesDe: reperesDe,
@@ -427,6 +462,7 @@
         forme: forme,
         couperLigne: couperLigne,
         texte: texte,
-        tamponTexte: tamponTexte
+        tamponTexte: tamponTexte,
+        tamponImage: tamponImage
     };
 })();

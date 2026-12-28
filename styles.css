@@ -30949,20 +30949,32 @@ body.mode-clair {
     display: none;
 }
 
-/* B1 : les outils que le tableau ne porte pas encore ne sont pas montrés (Sélection, Dupliquer, Supprimer, Texte,
-   Formes, Lignes, Codes, Tampons, bibliothèque de tampons). La barre est celle d'Annoter : rien n'y est retiré, ces
-   boutons sont seulement cachés tant qu'un tableau est ouvert. B2 retire cette règle. */
-#model-conteneur-document.tableau-ouvert .annot-bande-palettes,
-#model-conteneur-document.tableau-ouvert #travaux-btn-dupliquer,
-#model-conteneur-document.tableau-ouvert #travaux-btn-supprimer,
-#model-conteneur-document.tableau-ouvert #travaux-btn-tampons,
-#model-conteneur-document.tableau-ouvert .barre2-ancre:has(> [data-famille]),
-#model-conteneur-document.tableau-ouvert .barre2-bande:has(> .barre2-ancre > [data-famille]),
-#model-conteneur-document.tableau-ouvert .annot-groupe:has([data-outil="cercle"]),
-#model-conteneur-document.tableau-ouvert .annot-groupe:has([data-outil="fleche"]),
-#model-conteneur-document.tableau-ouvert [data-outil]:not([data-outil="position"]):not([data-outil="stylo"]):not([data-outil="surligneur"]):not([data-outil="gomme"]) {
+/* B2 : le tableau porte toute la barre d'Annoter, sauf le Polygone (il se trace sommet par sommet : pas de ce lot). */
+#model-conteneur-document.tableau-ouvert [data-outil="polygone"] {
     display: none;
 }
+
+/* La zone de saisie d'un texte, posée sur le tableau à l'endroit touché (js/tableau-blanc-objets.js). Sa taille et
+   sa place suivent l'agrandissement ; elle n'a ni cadre plein ni fond, pour qu'on voie le texte tel qu'il sera. */
+.tableau-zone-texte {
+    position: absolute;
+    z-index: 5;
+    margin: 0;
+    padding: 0;
+    border: 1px dashed var(--bleu-moyen, #2f7f8f);
+    border-radius: 2px;
+    background: transparent;
+    font-family: sans-serif;
+    resize: none;
+    overflow: hidden;
+    white-space: pre;
+    outline: none;
+    min-width: 40px;
+    touch-action: auto;
+}
+.tableau-zone-texte[wrap="soft"] { white-space: pre-wrap; }
+.tableau-scene[data-outil="selection"] { cursor: default; }
+.tableau-scene[data-outil="texte"] { cursor: text; }
 
 /* « Écrire au doigt », au bout de la barre d'un tableau : un mot, enfoncé quand un doigt seul écrit. */
 .barre2-btn.barre2-mot {

@@ -855,6 +855,8 @@
         if (!cadre) return;
         cadre.querySelectorAll('#travaux-btn-undo').forEach(function(b) { b.disabled = !tableau.moteur.peutAnnuler(); });
         cadre.querySelectorAll('#travaux-btn-redo').forEach(function(b) { b.disabled = !tableau.moteur.peutRetablir(); });
+        var rienDePris = tableau.moteur.selection().length === 0;
+        cadre.querySelectorAll('#travaux-btn-supprimer, #travaux-btn-dupliquer').forEach(function(b) { b.disabled = rienDePris; });
     }
 
     /** « Effacer le tableau » : la fenêtre de Luciole, puis tout part ; Annuler le remet. */
@@ -876,11 +878,12 @@
         t.moteur.toutEffacer();
     }
 
-    // Ce que la barre d'Annoter sait demander à un moteur (`travauxAnnotation.setContext({ moteur })`). Ce qui n'y est
-    // pas (Dupliquer et Supprimer la sélection) ne fait rien dans ce lot : leurs boutons ne sont pas montrés.
+    // Ce que la barre d'Annoter sait demander à un moteur (`travauxAnnotation.setContext({ moteur })`).
     var moteurPourLaBarre = {
         annuler: function() { if (tableau) tableau.moteur.annuler(); },
         retablir: function() { if (tableau) tableau.moteur.retablir(); },
+        dupliquerSelection: function() { if (tableau) tableau.moteur.dupliquerSelection(); },
+        supprimerSelection: function() { if (tableau) tableau.moteur.supprimerSelection(); },
         effacerPage: effacerLeTableau,
         mettreAJourBoutonsHistorique: mettreAJourBoutonsDuTableau
     };
@@ -1029,6 +1032,7 @@
             peutEcrire: tableauPeutEcrire,
             surModification: surTableauModifie,
             surVue: surVueChangee,
+            surSelection: mettreAJourBoutonsDuTableau,
             surStylet: function() { marquerEcrireAuDoigt(false); }
         });
         tableau = { id: id, trimestreId: trimestreId, moteur: moteur, aEnregistrer: false, minuterie: 0, minuterieVue: 0, enCours: null, refusDit: false, echecDit: false, ferme: false };
@@ -1036,8 +1040,8 @@
 
         mettreAJourPlaceholder();
         appliquerCouleurAuTableau();
-        // Un outil que ce lot ne porte pas (laissé par Annoter) : le Stylo le remplace.
-        if (window.TableauBlancMoteur.OUTILS_DU_LOT.indexOf(travauxOutils.getOutilActif().id) === -1) travauxOutils.setOutilActif('stylo');
+        // Un outil que le tableau ne porte pas (le Polygone, laissé par Annoter) : le Stylo le remplace.
+        if (!window.TableauBlancMoteur.porte(travauxOutils.getOutilActif())) travauxOutils.setOutilActif('stylo');
         travauxUI.monterBarreSeule();
         marquerOutilSurLaScene();
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
