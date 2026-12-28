@@ -149,39 +149,33 @@ function creer(scene, options) {
             forme.arc(trace.point.x, trace.point.y, Math.max(0.5, trace.point.rayon), 0, Math.PI * 2);
             return forme;
         }
-        var gauche = [], droite = [];
-        var premier = null, dernier = null;
+        // Chaque segment est un quadrilatère, chaque jointure un disque, TOUS tournés dans le même sens : le remplissage
+        // (règle « non nul ») en fait l'union. Un seul contour gauche-puis-droite se recoupait dans les courbes serrées,
+        // et les zones tournées à l'envers restaient blanches (vu par Grégoire sur l'iPad, 28 déc. 2026).
+        var peint = false;
         trace.segments.forEach(function (s) {
             var dx = s.x2 - s.x1, dy = s.y2 - s.y1;
             var longueur = Math.hypot(dx, dy);
+            var demi = Math.max(0.25, s.epaisseur / 2);
+            if (!peint) disque(forme, s.x1, s.y1, demi);
+            peint = true;
             if (!(longueur > 0)) return;
-            var demi = s.epaisseur / 2;
             var nx = -dy / longueur * demi, ny = dx / longueur * demi;
-            if (!premier) {
-                premier = s;
-                gauche.push(s.x1 + nx, s.y1 + ny);
-                droite.push(s.x1 - nx, s.y1 - ny);
-            }
-            gauche.push(s.x2 + nx, s.y2 + ny);
-            droite.push(s.x2 - nx, s.y2 - ny);
-            dernier = s;
+            forme.moveTo(s.x1 + nx, s.y1 + ny);
+            forme.lineTo(s.x2 + nx, s.y2 + ny);
+            forme.lineTo(s.x2 - nx, s.y2 - ny);
+            forme.lineTo(s.x1 - nx, s.y1 - ny);
+            forme.closePath();
+            disque(forme, s.x2, s.y2, demi);
         });
-        if (!premier) {   // tous les segments sont nuls : un point
-            var seul = trace.segments[0];
-            if (seul) forme.arc(seul.x1, seul.y1, Math.max(0.5, seul.epaisseur / 2), 0, Math.PI * 2);
-            return forme;
-        }
-        var i;
-        forme.moveTo(gauche[0], gauche[1]);
-        for (i = 2; i < gauche.length; i += 2) forme.lineTo(gauche[i], gauche[i + 1]);
-        for (i = droite.length - 2; i >= 0; i -= 2) forme.lineTo(droite[i], droite[i + 1]);
-        forme.closePath();
-        // Les deux bouts ronds.
-        forme.moveTo(premier.x1 + premier.epaisseur / 2, premier.y1);
-        forme.arc(premier.x1, premier.y1, premier.epaisseur / 2, 0, Math.PI * 2);
-        forme.moveTo(dernier.x2 + dernier.epaisseur / 2, dernier.y2);
-        forme.arc(dernier.x2, dernier.y2, dernier.epaisseur / 2, 0, Math.PI * 2);
         return forme;
+    }
+
+    /** Un disque ajouté à une forme, tourné dans le sens des quadrilatères de `contourDuStylo`. */
+    function disque(forme, x, y, rayon) {
+        forme.moveTo(x + rayon, y);
+        forme.arc(x, y, rayon, 0, Math.PI * 2, true);
+        forme.closePath();
     }
 
     /** L'axe d'un trait du Surligneur : une courbe qui passe par les milieux, tracée d'une épaisseur constante. */

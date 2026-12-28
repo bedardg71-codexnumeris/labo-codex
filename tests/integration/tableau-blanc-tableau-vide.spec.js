@@ -280,6 +280,46 @@ test.describe('tableau vide · les outils du lot', () => {
         expect((await base(page)).contenus[id].objets.length).toBe(3);
     });
 
+    // Vu par Grégoire sur l'iPad (28 déc. 2026) : des éclats blancs DANS les traits épais, surtout agrandis. Le contour
+    // d'un trait était une seule forme qui se recoupait dans les courbes serrées.
+    test('⭐ un trait épais qui revient sur lui-même et tourne serré est plein : aucun trou dans son épaisseur', async ({ page }) => {
+        const p = [], boucle = [];
+        for (let x = 200; x <= 500; x += 10) p.push(x, 300, 0.9);          // l'aller
+        for (let x = 500; x >= 200; x -= 10) p.push(x, 306, 0.9);          // le retour, presque par-dessus
+        for (let i = 0; i <= 60; i++) boucle.push(350 + Math.cos(i / 3) * 6, 420 + Math.sin(i / 3) * 6, 0.9);   // une boucle plus serrée que l'épaisseur
+        await demarrer(page, Object.assign({}, ESPACE, {
+            h2027_tableauxBlancs: [{ id: 'TB_PLEIN', nom: 'Tableau du banc', fond: 'vierge', dateCreation: '2026-12-28T10:00:00.000Z', dateModification: '2026-12-28T10:00:00.000Z', groupeCoursId: 'GC_A' }],
+            h2027_tableauBlanc_TB_PLEIN: { version: 1, objets: [{ id: 'o1', k: 'trait', o: 'stylo', c: '#2563eb', e: 24, p }, { id: 'o2', k: 'trait', o: 'stylo', c: '#2563eb', e: 24, p: boucle }] }
+        }));
+        await ouvrirLOutil(page);
+        await page.locator('#model-btn-tableaux').click();
+        await page.locator('#model-tableaux-dropdown [data-action="modelisation.ouvrirTableau"]').click();
+        await expect.poll(async () => (await ouvert(page))?.id).toBe('TB_PLEIN');
+        await page.locator('[data-action="modelisation.tableauToutVoir"]').click();
+        await expect.poll(() => encre(page, 2)).toBeGreaterThan(500);
+        // Sur l'axe de l'aller-retour et au cœur de la boucle, chaque point du tableau est de l'encre.
+        const trous = await page.evaluate(() => {
+            const t = { vue: window.modelisation.tableauOuvert().moteur.vue() };
+            const c = document.querySelectorAll('#model-tableau-scene canvas')[2];
+            const k = c.width / c.getBoundingClientRect().width;
+            const x = c.getContext('2d');
+            const points = [];
+            for (let px = 230; px <= 470; px += 3) for (const py of [298, 303, 308]) points.push([px, py]);
+            // Tout le disque que la boucle recouvre (rayon 6, demi-épaisseur d'environ 10) : sondé point par point.
+            for (let dx = -9; dx <= 9; dx += 0.5) for (let dy = -9; dy <= 9; dy += 0.5) if (Math.hypot(dx, dy) <= 9) points.push([350 + dx, 420 + dy]);
+            let vus = 0;
+            const blancs = points.filter(([bx, by]) => {
+                const ex = (bx - t.vue.x) * t.vue.z * k, ey = (by - t.vue.y) * t.vue.z * k;
+                if (ex < 0 || ey < 0 || ex >= c.width || ey >= c.height) return false;
+                vus++;
+                return x.getImageData(Math.round(ex), Math.round(ey), 1, 1).data[3] < 250;
+            });
+            return { vus, blancs: blancs.length, ou: blancs.slice(0, 6).map((q) => q.map(Math.round).join(',')).join(' ') };
+        });
+        expect(trous.vus, 'les points sondés sont à l\'écran').toBeGreaterThan(1000);
+        expect(trous.blancs, 'points blancs dans l\'épaisseur du trait, en ' + trous.ou).toBe(0);
+    });
+
     test('au toucher : deux doigts déplacent sans écrire ; « Écrire au doigt » éteint, un doigt seul déplace', async ({ page, browserName }) => {
         test.skip(browserName !== 'chromium', 'gestes tactiles envoyés par le protocole de Chromium');
         await demarrer(page);
@@ -694,5 +734,6 @@ test.describe('tableau vide · à côté d\'un document', () => {
 //   - le filtre par groupe retiré de `documentsAffiches` (js/tableau-blanc-rangement.js) → « le tableau d'un groupe n'est pas montré à l'autre » ;
 //   - `#model-toolbar` ramené sous la deuxième barre (z-index, styles.css) → « chaque geste du menu est visible et prend le toucher » ;
 //   - l'enregistrement fait sous le trimestre AFFICHÉ au lieu de celui d'ouverture → « changer de trimestre, trait pas encore enregistré » ;
+//   - le contour d'un trait refait en une seule forme gauche-puis-droite (js/tableau-blanc-moteur.js) → « un trait épais… est plein » ;
 //   - `pagehide` qui n'enregistre plus (js/modelisation.js) → « la page cachée en plein trait » ;
 //   - la clé de la place sans son préfixe `_codex_` → « codex enregistré » et « la page rechargée ».

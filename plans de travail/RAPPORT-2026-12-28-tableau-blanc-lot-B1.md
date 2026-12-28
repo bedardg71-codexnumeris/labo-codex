@@ -85,6 +85,14 @@ Lot neuf : aucun stock chez personne. Les deux clés n'existaient pas avant. Rie
 
 **Lecture.** Écrire et se déplacer ne coûtent rien de visible. **Le coût est ailleurs : `db` charge tous les tableaux au démarrage.** Avec ce stock (gros : quarante tableaux pleins), la mémoire passe de 61 à 468 Mo et l'enregistrement du codex de moins d'une seconde à sept. La consigne (§ 4) le prévoyait : **je propose un chargement à la demande avant B2** (les contenus hors de la mémoire tant que le tableau n'est pas ouvert ; le codex les lit un à un). Ce n'est pas codé. Les 0 à 1 ms du redessin « Tout voir » ne sont pas fiables (la mesure tombe hors du tracé) : ne pas les citer.
 
+## 7 bis. Retour de l'essai iPad (28 déc., 7 h 34) : éclats blancs dans le trait
+
+Grégoire, au Pencil : des éclats blancs dans les traits du stylo, surtout épais et agrandis. **Cause** : le contour d'un trait était une seule forme (côté gauche, puis côté droit) ; dans une courbe plus serrée que l'épaisseur, elle se recoupait et la zone tournée à l'envers n'était pas remplie. **Correction** (`contourDuStylo`) : un quadrilatère par segment et un disque par jointure, tous tournés dans le même sens ; le remplissage en fait l'union. Essai neuf (« un trait épais… est plein »), rouge sur l'ancien dessin (10 points blancs), vert sur le nouveau. Banc du lot : 18 verts sous Chromium ; Vitest entier 16 833 verts.
+
+**Prix** (Chromium sans carte graphique) : le redessin à 100 % passe de 52 à 66 ms pour 650 traits et de 23 à 110 ms pour 3 000 ; un pas de déplacement reste à 0-3 ms (l'encre glisse).
+
+**Pas vérifié sous WebKit** : depuis le redémarrage de la machine du nuage, le WebKit de Playwright plante à toute lecture d'un canevas, y compris sur le commit qui y passait le matin. La preuve sous WebKit est l'essai de Grégoire sur l'iPad.
+
 ## 8. À valider par Grégoire, un point à la fois
 
 **Mots** : « + Tableau », « Tableaux », « Tableau du [date] », « Tout voir », « Écrire au doigt » et sa bulle, Vierge, Ligné, Quadrillé, Pointillé, « Effacer le tableau » et sa fenêtre, « Renommer le tableau », la fenêtre de suppression (« Tout ce qui y est écrit sera effacé pour de bon. »), l'échec (« Tableau non enregistré. Ce tableau n'a pas pu être enregistré sur cet appareil. Il reste à l'écran : Luciole réessaie toute seule. »), « Aucun tableau pour ce groupe. », la phrase sans trimestre (D3), l'écran vide (« Ouvre un tableau vide, ou un fichier à annoter. »), et au compte rendu de réunion : « tableau(x) du tableau blanc », « Modifié le ». Motif au fichier anonymisé : « les tableaux du tableau blanc portent des noms et de l'écriture à la main ; ils ne partent pas ».
