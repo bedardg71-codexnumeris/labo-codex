@@ -56,7 +56,7 @@
     // est expérimental ; invite à signaler les anomalies pour contribuer à son
     // amélioration. (Le recentrage anti-palmarès reste porté par le paragraphe de
     // finalité en tête : « un écart entre des points n’est ni un bonus ni une erreur ».)
-    var LIGNE_GARDE = 'L’Exploration des pratiques est un outil expérimental et peut présenter des erreurs. Partage tes observations et participe à son amélioration en utilisant l’icône « Signaler un bug », en haut à droite de l’en-tête.';
+    var LIGNE_GARDE = 'La Comparaison des pratiques est un outil expérimental et peut présenter des erreurs. Partage tes observations et participe à son amélioration en utilisant l’icône « Signaler un bug », en haut à droite de l’en-tête.';
 
     // Note « outil en développement » (demande Grégoire, 17 juin) — placée EN TÊTE du
     // banc, distincte de la garde « expérimental » de bas de page. Cadre la lecture
@@ -66,7 +66,7 @@
     // affiche alors 0. Ce n'est pas nécessairement une erreur : c'est un état attendu
     // d'un outil encore en construction.
     var NOTE_DEV_TITRE = 'Outil en développement';
-    var NOTE_DEV_TEXTE = 'L’Exploration des pratiques est en construction. Pour certaines pratiques — surtout « Hybride » — une note peut s’afficher à 0 : le plus souvent, cela veut dire que la note ne peut pas être construite à partir des paramètres choisis et des résultats réels disponibles, pas qu’il y a forcément une erreur. Lis les résultats avec prudence.';
+    var NOTE_DEV_TEXTE = 'La Comparaison des pratiques est en construction. Pour certaines pratiques — surtout « Hybride » — une note peut s’afficher à 0 : le plus souvent, cela veut dire que la note ne peut pas être construite à partir des paramètres choisis et des résultats réels disponibles, pas qu’il y a forcément une erreur. Lis les résultats avec prudence.';
 
     /* ── Source de données du banc (#326 R4) ───────────────────
        'fictif' (défaut) = profils-types GÉNÉRÉS depuis l'échelle de l'utilisateur
@@ -688,6 +688,45 @@
         _rafraichirArbre();
     }
 
+    /* ── Le choix du mode (D8, 28 déc. 2026) ───────────────── */
+    // 'pratiques' (l'écran d'avant) ou 'trimestres' (comparateur-trimestres.js). Gardé dans la mémoire de la
+    // visite seulement : rien n'est écrit. Sans le module des trimestres, le choix ne paraît pas.
+    var _mode = 'pratiques';
+
+    function _modeTrimestresPresent() {
+        return !!(window.ComparateurTrimestres && typeof window.ComparateurTrimestres.rendre === 'function');
+    }
+
+    function _choixDuMode() {
+        if (!_modeTrimestresPresent()) return '';
+        var bouton = function(mode, texte, etiquette) {
+            return '<button type="button" class="comparaison-mode" data-comparaison-mode="' + mode + '" aria-pressed="'
+                + (_mode === mode ? 'true' : 'false') + '">' + texte
+                + (etiquette ? ' <span class="comparaison-mode-etiquette">' + etiquette + '</span>' : '') + '</button>';
+        };
+        return '<div class="comparaison-modes" role="group" aria-label="Ce que l’écran compare">'
+            + '<span class="comparaison-modes-libelle">Comparer</span>'
+            + bouton('pratiques', 'Des pratiques', '')
+            + bouton('trimestres', 'Des trimestres', 'en développement')
+            + '</div>';
+    }
+
+    // Délégué sur l'hôte de la sous-section, qui survit aux re-rendus : un seul écouteur.
+    function _attacherChoixDuMode(hote) {
+        if (hote._comparaisonModeAttache) return;
+        hote._comparaisonModeAttache = true;
+        hote.addEventListener('click', function(e) {
+            var b = e.target.closest ? e.target.closest('[data-comparaison-mode]') : null;
+            if (!b) return;
+            var mode = b.getAttribute('data-comparaison-mode');
+            if (mode === _mode) return;
+            _mode = (mode === 'trimestres') ? 'trimestres' : 'pratiques';
+            rendreComparateur();
+            var actif = hote.querySelector('[data-comparaison-mode="' + _mode + '"]');
+            if (actif) actif.focus();
+        });
+    }
+
     // Rend (ou re-rend) le contenu de la sous-section. Appelée par la
     // navigation à chaque affichage de Labo › Comparateur, et après
     // activation de la démo. Entrée fraîche = on repart de la matrice.
@@ -704,9 +743,19 @@
         _sourceDonnees = 'fictif';
         _corpusCache = null;    // corpus régénéré (échelle active courante)
 
+        // D8 (28 déc. 2026) : un même écran, deux modes. « Des trimestres » est rendu par son module
+        // (comparateur-trimestres.js) ; « Des pratiques » est l'écran d'avant, inchangé sous le choix du mode.
+        _attacherChoixDuMode(hote);
+        if (_mode === 'trimestres' && _modeTrimestresPresent()) {
+            hote.innerHTML = _choixDuMode() + '<div id="comparaison-trimestres-hote"></div>'; // security-ok: _choixDuMode ne rend que des textes fixes, aucune donnée
+            window.ComparateurTrimestres.rendre(document.getElementById('comparaison-trimestres-hote'));
+            return;
+        }
+
         // #326 D-2 : l'Exploration a deux régions — l'ARBRE des variantes d'essai
         // (pratiques réelles, toujours visible) puis la COMPARAISON (matrice démo).
         hote.innerHTML = '<div id="exploration-arbre-hote"></div><div id="exploration-comparaison"></div>';
+        hote.insertAdjacentHTML('afterbegin', _choixDuMode());   // le choix du mode, au-dessus de l'écran d'avant
         _construireArbre(document.getElementById('exploration-arbre-hote'));
         var comp = document.getElementById('exploration-comparaison');
 
@@ -730,8 +779,8 @@
         return '<div class="comparateur-header">' +
                     '<div>' +
                         // Lot 3 (7 nov. 2026) : le titre de la page, qui répète son onglet, ne reste que pour les lecteurs d'écran.
-                        '<h2 class="comparateur-titre' + (titre === 'Exploration des pratiques' ? ' titre-page-controles' : '') + '" id="comparateur-titre-texte" tabindex="-1">' +
-                            (titre === 'Exploration des pratiques' ? '<span class="titre-page-texte-masque">' + titre + '</span>' : titre) +
+                        '<h2 class="comparateur-titre' + (titre === 'Comparaison des pratiques' ? ' titre-page-controles' : '') + '" id="comparateur-titre-texte" tabindex="-1">' +
+                            (titre === 'Comparaison des pratiques' ? '<span class="titre-page-texte-masque">' + titre + '</span>' : titre) +
                         '</h2>' +
                     '</div>' +
                 '</div>';
@@ -741,9 +790,9 @@
     function construireInvitationEchelle(panel) {
         panel.innerHTML =
             '<div class="comparateur-contenu carte" role="region" aria-labelledby="comparateur-titre-texte">' +
-                entete('Exploration des pratiques') +
+                entete('Comparaison des pratiques') +
                 '<div class="comparateur-corps">' +
-                    '<p>L’Exploration des pratiques s’appuie sur des <strong>profils-types fictifs</strong> générés ' +
+                    '<p>La Comparaison des pratiques s’appuie sur des <strong>profils-types fictifs</strong> générés ' +
                     'depuis ton <strong>échelle de performance</strong> — pour comparer ce que chaque ' +
                     'pratique ferait de la même trajectoire d’apprentissage, avant d’en adopter une.</p>' +
                     '<p>Crée d’abord une échelle dans <strong>Conception › Échelles</strong>, puis reviens ici.</p>' +
@@ -1108,7 +1157,7 @@
     function construireVue(panel) {
         panel.innerHTML =
             '<div class="comparateur-contenu carte" role="region" aria-labelledby="comparateur-titre-texte">' +
-                entete('Exploration des pratiques') +
+                entete('Comparaison des pratiques') +
                 '<div class="comparateur-corps">' +
                     '<p class="comparateur-finalite">Des pratiques différentes mesurent des choses ' +
                     'différentes. Un écart entre des points n’est ni un bonus ni une erreur. Le ' +

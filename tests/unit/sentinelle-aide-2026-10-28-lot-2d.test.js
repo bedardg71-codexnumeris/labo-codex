@@ -238,7 +238,7 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(lire('js', 'comparateur-pratiques.js')).toMatch(/ConstructionAttributs\.PARAMETRES/);
         expect([...entree('pan').querySelectorAll('ol > li')].map((li) => net(li.textContent))).toEqual(libelles);
         const t = texteDe('pan');
-        expect(t).toContain('Navigation : Labo › Exploration');
+        expect(t).toContain('Navigation : Labo › Comparaison');
         expect(t).not.toMatch(/Quatre familles|Les trois dernières sont des PAN|PAN – Spécifications|PAN – Dénotation/);
     });
 
