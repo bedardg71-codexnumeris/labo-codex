@@ -51,12 +51,15 @@ describe('1.299 B bis — deux listes d\'élèves se comparent élève par élè
         const autre = { trimestres: TR, [K]: [Object.assign(e('9000001'), { da: 9000001 })] };
         expect(Codex._analyserFusion(ICI, autre).ajouts[K]).toBeUndefined();
     });
-    it('deux listes identiques : rien à dire ; les présences (un DA aussi, plusieurs fois) restent une rangée en bloc', () => {
+    // #1395 (28 déc. 2026) : les présences ne sont plus une rangée en bloc ; elles ont leur règle (date et groupe-cours),
+    // pas celle des élèves : deux dates du même DA sont deux présences.
+    it('deux listes identiques : rien à dire ; les présences (un DA aussi, plusieurs fois) ne suivent pas la règle des élèves', () => {
         const a = Codex._analyserFusion(ICI, ICI);
         expect(a.conflits).toEqual([]);
         const p = Codex._analyserFusion({ trimestres: TR, h2031_presences: [{ da: '9000001', date: '2031-01-10', statut: 'P' }] },
             { trimestres: TR, h2031_presences: [{ da: '9000001', date: '2031-01-12', statut: 'A' }] });
-        expect(p.conflits).toEqual([{ cle: 'h2031_presences' }]);
+        expect(p.conflits).toEqual([]);
+        expect(p.ajouts.h2031_presences.length).toBe(1);
     });
 });
 
