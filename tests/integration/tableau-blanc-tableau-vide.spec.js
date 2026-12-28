@@ -432,7 +432,8 @@ test.describe('tableau vide · le menu des tableaux et les fonds', () => {
                 const touche = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
                 return { nom: (b.textContent || b.title).trim().slice(0, 14), l: Math.round(r.width), h: Math.round(r.height), atteint: touche === b || b.contains(touche), dansLEcran: r.left >= 0 && r.right <= innerWidth };
             }));
-            expect(gestes.length, '« + Tableau », puis quatre gestes par tableau').toBe(1 + 2 * 4);
+            // ↻ lot C2-a : « Bibliothèque de tableaux… » en haut, et « Garder dans la bibliothèque » sur chaque rangée.
+            expect(gestes.length, '« + Tableau » et la bibliothèque, puis cinq gestes par tableau').toBe(2 + 2 * 5);
             for (const g of gestes) {
                 expect(g.atteint, g.nom + ' prend le toucher').toBe(true);
                 expect(g.dansLEcran, g.nom + ' est dans l\'écran').toBe(true);
