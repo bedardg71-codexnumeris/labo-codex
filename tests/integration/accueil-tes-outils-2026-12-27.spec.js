@@ -350,7 +350,7 @@ test('au doigt, depuis la banque : la page défile au bord, la carte se pose dan
     await expect(page.locator('#auj-to .auj-to-puce[data-id="labo-etudes"]')).toHaveAttribute('aria-disabled', 'true');
 });
 
-test('au clavier : flèches pour déplacer, Suppr pour retirer, Échap pour sortir ; le focus suit, chaque geste est annoncé', async ({ page }) => {
+test('au clavier : flèches pour déplacer, Suppr pour retirer, Échap pour sortir ; le focus suit, chaque geste est annoncé', async ({ page, browserName }) => {
     await ouvrirAccueilVide(page, 1180);
     await page.locator('#auj-to [data-to="reglage"]').focus();
     await page.keyboard.press('Enter');
@@ -380,8 +380,9 @@ test('au clavier : flèches pour déplacer, Suppr pour retirer, Échap pour sort
     await expect(page.locator('#auj-to .auj-to-avis')).toHaveText('Trimestre : retirée');
     expect(await focus(), 'après un retrait, le focus va à la suivante').toBe('conception-carte');
 
-    // La pastille « − » se prend au clavier.
-    await page.keyboard.press('Tab');
+    // La pastille « − » se prend au clavier. WebKit, comme Safari par défaut, ne tabule entre les boutons
+    // qu'avec Option (même geste que bareme-3-evaluer) ; `Delete` sur la carte fait la même chose sans tabuler.
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
     expect(await focus()).toBe('conception-carte (pastille)');
 
     await page.keyboard.press('Escape');
