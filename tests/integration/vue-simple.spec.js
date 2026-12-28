@@ -1627,12 +1627,12 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
         expect(erreurs).toEqual([]);
     });
 
-    test('aucun parcours ne se lance ni ne se propose ; le menu ne porte que « Vue étendue » et « Vue d’orthopédagogie »', async ({ page }) => {
+    test('aucun parcours ne se lance ni ne se propose ; le menu ne porte que le thème, « Vue étendue » et « Vue d’orthopédagogie »', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await page.locator('#entete-menu-bouton').click();
         // ↻ 2 déc. 2026 (1.264.0) : la ligne « Vue d’orthopédagogie » ferme le menu, toujours offerte (6055e53a7 ; jugée par
         // ortho-menu-vue-orthopedagogie). Rien d'autre : ni parcours, ni démo, ni Assistance.
-        await expect(page.locator('#entete-menu-panneau > button:visible')).toHaveText([/^\s*Vue étendue\s*Toutes les fonctions\s*$/, /^\s*Vue des services d’aide\s*Crée ton service d’aide\s*$/]);   // ↻ 10 déc. 2026 (services d'aide, S3 et S5)
+        await expect(page.locator('#entete-menu-panneau > button:visible')).toHaveText([/^\s*Mode sombre\s*$/, /^\s*Vue étendue\s*Toutes les fonctions\s*$/, /^\s*Vue des services d’aide\s*Crée ton service d’aide\s*$/]);   // ↻ 27 déc. 2026 : le thème est une ligne du menu   // ↻ 10 déc. 2026 (services d'aide, S3 et S5)
         await expect(page.locator('#entete-menu-panneau > :visible:not(button):not([role="separator"])')).toHaveCount(0);
         await expect(page.locator('#btn-assistance-menu')).toBeHidden();
         await page.keyboard.press('Escape');
@@ -1647,7 +1647,7 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
         // En vue étendue, le menu habituel, puis sous un filet, « Vue simple » ; l'Assistance y est toujours.
         await basculer(page, 'etendue');
         await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Réglages/, /Vue simple\s*Ta notation seulement/, /Vue des services d’aide/]);   // ↻ 2 déc. 2026 : la ligne toujours offerte ; ↻ 10 déc. : son nom (S3)
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Mode sombre/, /Réglages/, /Vue simple\s*Ta notation seulement/, /Vue des services d’aide/]);   // ↻ 2 déc. 2026 : la ligne toujours offerte ; ↻ 10 déc. : son nom (S3)
         await expect(page.locator('#entete-menu-panneau .entete-menu-filet:visible')).toHaveCount(2);   // ↻ 2 déc. 2026 : le filet des vues et celui de l'orthopédagogie
         expect(await page.evaluate(() => window.accompagnement.estActif())).toBe(true);
         expect(erreurs).toEqual([]);
@@ -1661,7 +1661,7 @@ test.describe('Vue simple · le passage vers la vue étendue', () => {
         await novice(page);
         await basculer(page, 'etendue');
         const sections = await page.evaluate(() => Object.entries(configurationsOnglets).map(([s, items]) => [s, items.map((i) => i.id)]));
-        expect(sections.map((s) => s[0])).toEqual(['accueil', 'conception', 'calendrier', 'suivi', 'evaluations', 'labo', 'aide', 'reglages']);
+        expect(sections.map((s) => s[0])).toEqual(['accueil', 'conception', 'calendrier', 'suivi', 'evaluations', 'animation', 'labo', 'aide', 'reglages']);   // ↻ 27 déc. 2026 : « Animation », onglet principal
         const muettes = [];
         for (const [section, items] of sections) {
             for (const item of (items.length ? items : [null])) {

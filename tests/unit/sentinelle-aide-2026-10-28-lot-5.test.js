@@ -92,14 +92,19 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         // réécrites et validées par Grégoire le 23 déc. 2026 (14 h 15 et 14 h 16) ; les six autres restent mot pour mot, sous leur clé d'aujourd'hui.
         const lignes = section(9).split('\n').filter((l) => /^- (`nav-|\*\*neuve\*\*)/.test(l));
         expect(lignes).toHaveLength(8);
-        const bulles = lignes.filter((l) => !/^- `nav-(labo|suivi-animation)` /.test(l)).map((l) => l.match(/ : « (.*) »$/)[1]);
-        expect(bulles).toHaveLength(6);
+        // ↻ 27 déc. 2026 (onglet Animation) : une troisième bulle est réécrite, celle du Suivi longitudinal, devenu « Cheminement » (« d'un cours à l'autre », accepté
+        // par Grégoire à 19 h 11) ; `nav-labo` perd « animer ta classe » et l'ex-`nav-labo-animation` devient `nav-animation`, la bulle de l'onglet
+        // principal, le tableau blanc en tête (textes A1 à A3, soumis à Grégoire). Les cinq autres restent mot pour mot.
+        const bulles = lignes.filter((l) => !/^- (`nav-(labo|suivi-animation)` |\*\*neuve\*\*, Suivi longitudinal)/.test(l)).map((l) => l.match(/ : « (.*) »$/)[1]);
+        expect(bulles).toHaveLength(5);
         // ↻ 1.288, lot D (23 déc. 2026) : `nav-labo` perd « observation », la page étant passée dans Suivi sous le nom « Dépistage »
         // (réécriture soumise à Grégoire au rapport du lot).
-        contient('js/accompagnement-contenu-hover.js', 'Analyser ta démarche et animer ta classe : animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.');
+        contient('js/accompagnement-contenu-hover.js', 'Analyser ta démarche : exploration des pratiques, études, bilan réflexif et cheminement des étudiant·es.');
+        contient('js/accompagnement-contenu-hover.js', 'Inscris le dossier d\\\'un·e étudiant·e au registre et retrouve ses résultats d\\\'un cours à l\\\'autre.');
         // ↻ 27 déc. 2026 (tableau blanc, lot A) : « modélisation » y nommait l'outil, devenu « Tableau blanc » (mot soumis à Grégoire).
-        contient('js/accompagnement-contenu-hover.js', 'Questions flash, tirage au sort, formation d\\\'équipes et tableau blanc pour l\\\'animation en classe.');
-        contient('js/accompagnement-contenu-hover.js', '\'nav-labo-animation\':');
+        contient('js/accompagnement-contenu-hover.js', 'Tableau blanc, questions flash, tirage au sort et formation d\\\'équipes pour l\\\'animation en classe.');
+        contient('js/accompagnement-contenu-hover.js', '\'nav-animation\':');
+        expect(lire('js/accompagnement-contenu-hover.js')).not.toContain('\'nav-labo-animation\':');
         contient('js/accompagnement-contenu-hover.js', '\'nav-eval-rythme\':');
         contient('js/accompagnement-contenu-hover.js', '\'outil-modelisation\':');
         for (const b of bulles) contient('js/accompagnement-contenu-hover.js', b);

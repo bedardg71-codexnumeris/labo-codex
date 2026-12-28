@@ -398,7 +398,7 @@ function _verifierLesNotesChangees() {
  *   calendrier complet pour les bons jours), false en mode COURS.
  */
 /**
- * Les outils de Labo › Animation suivent le groupe qu'on vient d'activer. Extrait de `_rafraichirVuesContextDependantes`
+ * Les outils de l'onglet Animation suivent le groupe qu'on vient d'activer. Extrait de `_rafraichirVuesContextDependantes`
  * le 27 déc. 2026 (tableau blanc, lot A), pour y ajouter le tableau blanc sans alourdir la fonction.
  */
 function _rafraichirOutilsAnimation() {

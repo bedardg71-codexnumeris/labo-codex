@@ -88,8 +88,7 @@ const etat = (page) => page.evaluate(() => {
 });
 
 async function ouvrirLOutil(page) {
-    await page.evaluate(() => { afficherSection('labo'); afficherSousSection('labo-animation'); });
-    await page.locator('#labo-animation .rangee-selection-section[data-param="modelisation"]').click();
+    await page.evaluate(() => { afficherSection('animation'); });   // ↻ 27 déc. 2026 : le tableau blanc est le premier sous-onglet de l'onglet Animation, il s'ouvre avec lui
     await expect(page.locator('#model-toolbar')).toBeVisible();
 }
 

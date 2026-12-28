@@ -49,9 +49,10 @@ afterEach(() => { vi.useRealTimers(); });
 
 /* ------------------------------------------------------------------ 1. La banque */
 describe('la banque se lit dans la configuration des onglets', () => {
-    it('une carte par sous-onglet de Cadre, Conception, Évaluation, Suivi et Labo ; ni l’Aide ni les Réglages', () => {
-        expect(BANQUE.map((g) => g.onglet)).toEqual(['calendrier', 'conception', 'evaluations', 'suivi', 'labo']);
-        const attendues = ['calendrier', 'conception', 'evaluations', 'suivi', 'labo'].flatMap((o) => CONFIG[o].map((i) => `${o}-${i.id}`));
+    it('une carte par sous-onglet de Cadre, Conception, Animation, Évaluation, Suivi et Labo ; ni l’Aide ni les Réglages', () => {
+        // ↻ 27 déc. 2026 (onglet Animation) : « Animation » est un onglet principal, à sa place dans la barre, entre Conception et Évaluation.
+        expect(BANQUE.map((g) => g.onglet)).toEqual(['calendrier', 'conception', 'animation', 'evaluations', 'suivi', 'labo']);
+        const attendues = ['calendrier', 'conception', 'animation', 'evaluations', 'suivi', 'labo'].flatMap((o) => CONFIG[o].map((i) => `${o}-${i.id}`));
         expect([...PAR_ID.keys()]).toEqual(attendues);
         expect([...PAR_ID.keys()].some((id) => /^(aide|reglages|accueil)-/.test(id))).toBe(false);
     });
@@ -82,10 +83,14 @@ describe('la banque se lit dans la configuration des onglets', () => {
         expect(c).toMatchObject({ titre: 'Écran neuf', icone: 'document', desc: '', complete: false });
     });
 
-    it('« Exploration » suit COMPARATEUR_VISIBLE ; le tableau blanc n’est pas dans la banque', () => {
+    it('« Exploration » suit COMPARATEUR_VISIBLE ; les quatre outils de l’Animation ont chacun leur carte', () => {
         expect(PAR_ID.has('labo-comparateur')).toBe(true);
         expect(P.index(P.banque(CONFIG, { comparateurVisible: false })).has('labo-comparateur')).toBe(false);
-        expect([...PAR_ID.keys()].some((id) => /tableau-blanc/.test(id))).toBe(false);
+        // ↻ 27 déc. 2026 (onglet Animation) : le tableau blanc, qui n'était qu'un outil de la page Labo › Animation, a son écran et sa carte.
+        expect([...PAR_ID.keys()].filter((id) => id.startsWith('animation-'))).toEqual(['animation-tableau-blanc', 'animation-questions', 'animation-tirage', 'animation-equipes']);
+        expect(PAR_ID.has('labo-animation')).toBe(false);
+        expect(['animation-tableau-blanc', 'animation-questions', 'animation-tirage', 'animation-equipes'].map((id) => PAR_ID.get(id).desc))
+            .toEqual(['Montrer et annoter un document', 'Une question tirée de ta banque', 'Un nom au hasard', 'Des équipes de 2, 3 ou 4']);
     });
 
     it('les huit cartes de départ sont les huit outils d’avant, dans leur ordre, et existent toutes', () => {
@@ -126,6 +131,42 @@ describe('ce qui est rangé', () => {
 
     it('ranger sans rien de rangé avant : la liste montrée, version 1', () => {
         expect(P.ranger(['suivi-saisie'], null, PAR_ID)).toEqual({ version: 1, cartes: ['suivi-saisie'] });
+    });
+});
+
+/* ------------------------------------------------------------------ 2 bis. L'ancienne page Labo › Animation */
+// 27 déc. 2026 (onglet Animation) : la 1.307 a pu ranger la carte `labo-animation`. La page n'existe plus : la carte est
+// LUE comme le tableau blanc, premier outil de l'onglet. Sans cette traduction, elle disparaîtrait sans bruit.
+describe('une carte rangée sous l’ancien nom `labo-animation`', () => {
+    it('devient « Tableau blanc », à la même place', () => {
+        expect(A.ANCIENS).toEqual({ 'labo-animation': 'animation-tableau-blanc' });
+        const visibles = P.choisies({ version: 1, cartes: ['suivi-saisie', 'labo-animation', 'suivi-profil'] }, PAR_ID);
+        expect(visibles).toEqual(['suivi-saisie', 'animation-tableau-blanc', 'suivi-profil']);
+        expect(PAR_ID.get('animation-tableau-blanc').titre).toBe('Tableau blanc');
+    });
+
+    it('sans doublon quand le tableau blanc est déjà choisi, avant ou après', () => {
+        expect(P.choisies({ version: 1, cartes: ['labo-animation', 'animation-tableau-blanc', 'suivi-profil'] }, PAR_ID)).toEqual(['animation-tableau-blanc', 'suivi-profil']);
+        expect(P.choisies({ version: 1, cartes: ['animation-tableau-blanc', 'suivi-profil', 'labo-animation'] }, PAR_ID)).toEqual(['animation-tableau-blanc', 'suivi-profil']);
+    });
+
+    it('dans les récentes aussi : traduite, sans doublon, jamais en double d’une carte choisie', () => {
+        expect(P.recentesAffichees(['labo-animation', 'animation-tableau-blanc', 'labo-bilan'], [], PAR_ID)).toEqual(['animation-tableau-blanc', 'labo-bilan']);
+        expect(P.recentesAffichees(['labo-animation', 'labo-bilan'], ['animation-tableau-blanc'], PAR_ID)).toEqual(['labo-bilan']);
+        expect(P.noterRecent(['labo-animation', 'suivi-liste'], 'animation-tableau-blanc')).toEqual(['animation-tableau-blanc', 'suivi-liste']);
+    });
+
+    it('RIEN ne s’écrit à la seule ouverture ; le nouveau nom se range au prochain geste', () => {
+        const range = { version: 1, cartes: ['suivi-saisie', 'labo-animation'] };
+        const m = charger({ store: { outilsAccueil: range }, local: { 'laboCodex.outilsRecents': JSON.stringify(['labo-animation']) } });
+        const html = m.A.generer();
+        expect(html).toContain('data-id="animation-tableau-blanc"');
+        expect(html).not.toContain('data-id="labo-animation"');
+        expect(m.ecritures).toEqual([]);
+        expect(m.store.outilsAccueil).toBe(range);
+        expect(m.local['laboCodex.outilsRecents']).toBe(JSON.stringify(['labo-animation']));
+        // Au prochain rangement, la liste part sous le nouveau nom, et l'ancien ne revient pas.
+        expect(P.ranger(P.choisies(range, PAR_ID), range, PAR_ID)).toEqual({ version: 1, cartes: ['suivi-saisie', 'animation-tableau-blanc'] });
     });
 });
 

@@ -52,7 +52,8 @@ async function tientDansLaLargeur(page) {
 
 async function creerLeServiceEtLeDossier(page, sombre) {
     await expect(page.locator('body')).toHaveClass(/vue-simple/);
-    if (sombre) { await page.locator('#btn-toggle-theme-nav').click(); await expect(page.locator('body')).not.toHaveClass(/mode-clair/); }
+    // ↻ 27 déc. 2026 : le thème est une ligne du menu (il a quitté la barre du haut) ; le choix referme le menu.
+    if (sombre) { await page.locator('#entete-menu-bouton').click(); await page.locator('#btn-toggle-theme-nav').click(); await expect(page.locator('body')).not.toHaveClass(/mode-clair/); }
     await page.locator('#entete-menu-bouton').click();
     await page.locator('#menu-vue-etendue').click();
     await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();

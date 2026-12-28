@@ -3301,7 +3301,7 @@ var MOTS_DU_REGISTRE = {
     },
     reglesGardees: ['1 règle de suivi diffère dans l\'autre codex : celle d\'ici est gardée.', ' règles de suivi diffèrent dans l\'autre codex : celles d\'ici sont gardées.'],
     peutEtreFermes: ['1 suivi d\'ici a peut-être été fermé dans l\'autre codex : il reste ici. Ferme-le si c\'est le cas.', ' suivis d\'ici ont peut-être été fermés dans l\'autre codex : ils restent ici. Ferme-les si c\'est le cas.'],
-    rangeeTitre: 'Suivi longitudinal',
+    rangeeTitre: 'Cheminement',   // le nom de la page depuis le 27 déc. 2026 (avant : « Suivi longitudinal »)
     rangeeIci: 'Ne pas le reprendre',
     rangeeIciDetail: function(jour) { return 'Tu as fermé des suivis le ' + jour + ' : celui-ci en faisait peut-être partie.'; },
     rangeeAutre: 'Le reprendre de l\'autre codex',

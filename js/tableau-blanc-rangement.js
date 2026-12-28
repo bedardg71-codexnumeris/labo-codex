@@ -1,7 +1,7 @@
 /* ===============================
    MODULE TABLEAU-BLANC-RANGEMENT — les documents du tableau blanc, par trimestre et par groupe (27 déc. 2026)
 
-   LE DÉFAUT. Jusqu'à ce lot, la liste des documents du tableau blanc (l'ancienne « Modélisation », Labo › Animation)
+   LE DÉFAUT. Jusqu'à ce lot, la liste des documents du tableau blanc (l'ancienne « Modélisation », aujourd'hui Animation › Tableau blanc)
    vivait sous la clé `fichiersModelisation`, sans préfixe : une seule liste pour tous les trimestres et pour la démo.
    Leurs annotations, elles, sont rangées par trimestre (`<trimestre>_annotationsTravaux`). Au passage à l'hiver, les
    documents de l'automne restaient affichés, sans leurs traits.

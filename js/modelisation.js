@@ -1,5 +1,5 @@
 /* ===============================
-   MODULE: MODELISATION — l'outil « Tableau blanc » de Labo › Animation
+   MODULE: MODELISATION — l'outil « Tableau blanc », premier sous-onglet de l'onglet Animation
    Outil d'annotation en projection. Tableau blanc, lot A (27 déc. 2026) : l'outil s'appelle « Tableau blanc » à l'écran
    (« Modélisation » reste le nom de l'étape de l'enseignement explicite, ailleurs) ; les noms du code ne changent pas.
    Ses documents sont rangés par trimestre (`<trimestre>_fichiersModelisation`) et par groupe (`groupeCoursId` sur la
@@ -7,9 +7,9 @@
    vivent dans js/tableau-blanc-rangement.js.
    ⚠ `fichiers` est la liste ENTIÈRE du trimestre, `affiches` ce que le groupe actif en voit. On n'écrit jamais
    `affiches`, et on relit la liste avant chaque écriture (`modifierListe`).
- Depuis le 23 déc. 2026 (#1237), c'est le quatrième outil de la page
-   Labo › Animation (js/boite-outils.js, `changerOutilAnimation`) : il n'a plus d'onglet à lui. Il s'allume
-   quand on le choisit dans la rangée, et se nettoie quand on choisit un autre outil ou qu'on quitte la page.
+ Depuis le 27 déc. 2026, c'est le premier sous-onglet de l'onglet Animation (`animation-tableau-blanc`,
+   js/config.js) : il s'allume quand son sous-onglet s'ouvre, donc à chaque ouverture de l'onglet, et se nettoie quand
+   on le quitte (js/navigation.js, `_eteindreTableauBlancEnQuittant`).
    Reutilise travaux-visionneuse, travaux-annotation, travaux-outils
 
    PAGE JUMELLE D'ANNOTER (1.289, retour de Grégoire du 23 déc. 2026). Son cadre est bâti des mêmes pièces que celui
@@ -750,8 +750,7 @@
        =============================== */
 
     function nettoyerModelisation() {
-        // #1237 : la page Animation se quitte aussi depuis un autre outil. Sans Modélisation à l'écran, il n'y a
-        // rien à éteindre, et le contexte de la visionneuse n'est pas le sien.
+        // Sans le tableau blanc à l'écran, il n'y a rien à éteindre, et le contexte de la visionneuse n'est pas le sien.
         if (!outilAffiche) return;
         outilAffiche = false;
 
