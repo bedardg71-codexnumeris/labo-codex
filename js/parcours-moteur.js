@@ -654,14 +654,15 @@
      * partait sous le pointeur et le clic se perdait (« + Ajouter un critère », la pondération à peine tapée : 59 clics
      * perdus sur 60 pour un appui de 100 ms). La page ne défile plus d'elle-même entre l'appui et le `click`, qui suit le
      * lâcher et libère aussitôt : l'étape que ce clic ouvre s'amène sans délai. Sans `click` (un glisser, un balayage),
-     * le lâcher libère peu après ; un lâcher qui n'arrive jamais (hors de la fenêtre) ne retient rien longtemps.
+     * le lâcher libère peu après ; un lâcher qui n'arrive jamais (hors de la fenêtre) ne retient rien longtemps. Compté à
+     * `performance.now()` : l'heure du système peut reculer, ou être figée par un banc.
      */
     var APPUI_MAX_MS = 1500, APRES_APPUI_MS = 300;
     function suivreAppui(ev) {
         if (!etat) return;
-        etat.appuiJusqua = ev.type === 'click' ? 0 : Date.now() + (ev.type === 'pointerdown' ? APPUI_MAX_MS : APRES_APPUI_MS);
+        etat.appuiJusqua = ev.type === 'click' ? 0 : performance.now() + (ev.type === 'pointerdown' ? APPUI_MAX_MS : APRES_APPUI_MS);
     }
-    function appuiEnCours() { return Date.now() < etat.appuiJusqua; }
+    function appuiEnCours() { return performance.now() < etat.appuiJusqua; }
 
     /** La largeur du téléphone : la fenêtre, pas l'appareil (l'iPad en écran partagé étroit en est). */
     function surTelephone() {
