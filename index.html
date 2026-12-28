@@ -323,7 +323,9 @@
            =============================== */
         .bandeau-archive {
             background: var(--bleu-clair, #065dbb);
-            color: white;
+            /* 28 déc. 2026 : le fond est clair en sombre (#a9d46f) et foncé en clair (#4a7318). En blanc fixe, le texte
+               tombait à 1,7:1 en sombre ; `--texte-sur-accent` suit le fond (9,6:1 en sombre, 5,6:1 en clair). */
+            color: var(--texte-sur-accent, white);
             padding: 10px;
             text-align: center;
             font-weight: bold;
@@ -347,6 +349,13 @@
             font-size: var(--taille-titre-carte);
         }
 
+        /* L'icône suit le texte : foncée sur le fond clair du mode sombre, claire sur le fond foncé du mode clair. */
+        /* Les étiquettes et le bouton reçoivent ailleurs leur propre couleur : ils reprennent ici celle du bandeau. */
+        #bandeau-archive label,
+        #bandeau-archive .bandeau-archive-btn { color: var(--texte-sur-accent, white); }
+        .bandeau-archive .btn-inline-icon { filter: brightness(0) invert(0.1); }
+        body.mode-clair .bandeau-archive .btn-inline-icon { filter: brightness(0) invert(1); }
+
         .bandeau-archive-texte {
             font-size: var(--taille-controle);
         }
@@ -357,9 +366,9 @@
         }
 
         .bandeau-archive-btn {
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: color-mix(in srgb, currentColor 14%, transparent);
+            color: inherit;
+            border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
             padding: 4px 12px;
             border-radius: var(--radius-moyen);
             font-size: var(--taille-petit);
@@ -368,8 +377,8 @@
         }
 
         .bandeau-archive-btn:hover {
-            background: rgba(255, 255, 255, 0.35);
-            border-color: white;
+            background: color-mix(in srgb, currentColor 26%, transparent);
+            border-color: currentColor;
         }
 
         /* Espace en bas pour ne pas cacher le contenu sous le bandeau */
@@ -1176,9 +1185,12 @@
             cursor: not-allowed;
         }
 
+        /* 28 déc. 2026 : `#selectGroupeCoursHeader` sort du gel. Ce menu est transparent par-dessus le libellé à deux
+           tons de l'en-tête (styles.css, `.groupe-selecteur select`) : l'opacité de 0,7 le faisait reparaître, d'où un
+           libellé en double, et changer de groupe (une consultation, pas une écriture) était bloqué. */
         body.mode-archive:not(.mode-ecriture-temp) input:not([type="search"]):not([id^="recherche-"]):not([id^="inclure-"]):not([id^="checkbox-"]):not([id^="v2-"]):not(#prenomTesteur):not(.rl-champ):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *),
         body.mode-archive:not(.mode-ecriture-temp) textarea:not([id^="textarea-rapport-"]):not(#descriptionBug):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *),
-        body.mode-archive:not(.mode-ecriture-temp) select:not(#selectTrimestreActif):not([id^="filtre-"]):not([id^="v2-"]):not(#select-rappel-backup):not([id^="selecteur"]):not([id^="selectTri"]):not(.eval-actions-select):not(.rl-champ):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *) {
+        body.mode-archive:not(.mode-ecriture-temp) select:not(#selectTrimestreActif):not(#selectGroupeCoursHeader):not([id^="filtre-"]):not([id^="v2-"]):not(#select-rappel-backup):not([id^="selecteur"]):not([id^="selectTri"]):not(.eval-actions-select):not(.rl-champ):not(.ouvert-au-trimestre-clos *):not(#overlay-ui-dialogue *):not(#overlay-cloture-trimestre *) {
             pointer-events: none;
             opacity: 0.7;
             background-color: var(--surface-carte, #1a3a48);
