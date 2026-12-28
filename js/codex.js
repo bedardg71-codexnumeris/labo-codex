@@ -548,10 +548,22 @@ function _marquerLaVue(donnees) {
     donnees[window.VueSimpleDonnees.CLE_MARQUE] = window.VueSimple.vueCourante();
 }
 
+/**
+ * Tableau blanc, lot B (28 déc. 2026) : un tableau ouvert s'enregistre en différé, après la dernière touche. Le dernier
+ * trait est écrit ici, avant la lecture des clés, pour que le codex le porte.
+ */
+async function _ecrireLeTableauOuvert() {
+    if (!window.modelisation || typeof window.modelisation.enregistrerTableau !== 'function') return;
+    await window.modelisation.enregistrerTableau();
+    await db.flush();
+}
+
 async function genererCodex(options = {}) {
     if (typeof JSZip === 'undefined') {
         throw new Error('JSZip non disponible. Impossible de générer le codex.');
     }
+
+    await _ecrireLeTableauOuvert();
 
     var compteurAuDebut = _compteurModifications;
 
@@ -888,7 +900,8 @@ var MOTS_DU_TRAVAIL_SANS_TRIMESTRE = {
     interventions: ['intervention', 'interventions'],
     presences: ['présence', 'présences'],
     fichiersTravaux: ['fichier de production', 'fichiers de production'],
-    fichiersModelisation: ['document du tableau blanc', 'documents du tableau blanc']   // tableau blanc, lot A (mots à valider)
+    fichiersModelisation: ['document du tableau blanc', 'documents du tableau blanc'],   // tableau blanc, lot A (mots à valider)
+    tableauxBlancs: ['tableau du tableau blanc', 'tableaux du tableau blanc']   // tableau blanc, lot B (mots à valider)
 };
 
 /** Le travail d'avant tout trimestre d'un espace (trimestres.js en tient la règle) ; `donnees` omis : le stockage. */
@@ -3396,6 +3409,7 @@ var MOTS_DES_ELEMENTS = {
     fichiersTravaux: ['production', 'productions'],
     corbeilleFichiers: ['production à la corbeille', 'productions à la corbeille'],
     fichiersModelisation: ['document du tableau blanc', 'documents du tableau blanc'],   // tableau blanc, lot A (27 déc. 2026)
+    tableauxBlancs: ['tableau du tableau blanc', 'tableaux du tableau blanc'],   // tableau blanc, lot B (28 déc. 2026, mots à valider)
     chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation'],   // #1186 : le mot de l'écran Rythme
     dossiersService: ['dossier d\'aide', 'dossiers d\'aide'],   // 1.290, lot B : une rangée par dossier qui diffère
     groupeEtudiants: ['élève', 'élèves'],   // 1.299, lot B bis : la liste des élèves se réunit élève par élève
@@ -3509,7 +3523,9 @@ function _analyserFusion(local, externe, options) {
     var dossiersPoses = _poserLesDossiers(res, local, externe, horsFusion);
     var registrePose = _poserLeRegistre(res, local, externe, horsFusion);   // suivi longitudinal, lot C (26 déc. 2026)
     var toutesLesCles = new Set(Object.keys(local).concat(Object.keys(externe)).filter(function(c) {
-        return !_estCleDeLaPalette(c) && !(dossiersPoses && c === CLE_DES_DOSSIERS) && !(registrePose && c === CLE_DU_REGISTRE);
+        // Tableau blanc, lot B : le contenu d'un tableau ne se décide jamais seul, il suit sa fiche (_lierLesTableaux).
+        return !_estCleDeLaPalette(c) && !(dossiersPoses && c === CLE_DES_DOSSIERS) && !(registrePose && c === CLE_DU_REGISTRE)
+            && !_estContenuDeTableau(c);
     }));
     _poserLaPalette(res, local, externe);
 
@@ -3565,7 +3581,75 @@ function _analyserFusion(local, externe, options) {
     }
 
     _verserALaCorbeille(local, externe, res);
+    _lierLesTableaux(local, externe, res, horsFusion);
     return res;
+}
+
+/* ----- Tableau blanc, lot B (28 déc. 2026) : la fiche d'un tableau et son contenu voyagent ENSEMBLE ----- */
+
+var NOM_LISTE_TABLEAUX = 'tableauxBlancs';
+var PREFIXE_CONTENU_TABLEAU = 'tableauBlanc_';
+
+/** `<trimestre>_tableauBlanc_<id>` : le contenu d'un tableau (jamais la liste `tableauxBlancs`). */
+function _estContenuDeTableau(nomCle) {
+    return _nomDeBase(nomCle).indexOf(PREFIXE_CONTENU_TABLEAU) === 0;
+}
+
+/** La clé du contenu du tableau `id` rangé dans la liste `cleListe` (même trimestre). */
+function _cleDuContenuDeTableau(cleListe, id) {
+    return cleListe.slice(0, cleListe.length - NOM_LISTE_TABLEAUX.length) + PREFIXE_CONTENU_TABLEAU + id;
+}
+
+/**
+ * Le contenu d'un tableau vit dans sa propre clé ; sa fiche, dans la liste du trimestre. La fusion décide de la FICHE
+ * (elle vient, ou sa rangée est tranchée) et le contenu SUIT, jamais l'inverse :
+ *   - une fiche venue de l'autre codex amène son contenu ; si l'autre codex n'a pas ce contenu, la fiche ne vient pas ;
+ *   - un tableau des deux côtés dont le contenu diffère est UNE rangée (celle de la fiche), même si les deux fiches
+ *     sont identiques ; le contenu prend le côté choisi pour elle.
+ * Un contenu sans fiche, d'un côté ou de l'autre, n'est ni écrit ni retiré. Écrit `res.tableaux` : par clé de contenu,
+ * `{ liste, id, venu }` (`venu` : la fiche vient sans question).
+ */
+function _lierLesTableaux(local, externe, res, horsFusion) {
+    res.tableaux = {};
+    Object.keys(externe).forEach(function(cleListe) {
+        if (_nomDeBase(cleListe) !== NOM_LISTE_TABLEAUX || _estCleDuDemo(cleListe) || horsFusion[cleListe]) return;
+        if (!Array.isArray(externe[cleListe])) return;
+        var ici = {};
+        (Array.isArray(local[cleListe]) ? local[cleListe] : []).forEach(function(e) { if (_aUnId(e)) ici[e.id] = true; });
+        // La liste absente d'ici et sans élément à id là-bas serait venue entière (`importees`) : elle suit la même règle.
+        var venues = res.ajouts[cleListe] || [];
+        var gardees = venues.filter(function(e) {
+            var cleContenu = _cleDuContenuDeTableau(cleListe, e.id);
+            if (!_a(externe, cleContenu) || externe[cleContenu] === null) return false;   // jamais une fiche sans contenu
+            res.tableaux[cleContenu] = { liste: cleListe, id: e.id, venu: true };
+            return true;
+        });
+        if (gardees.length !== venues.length) {
+            if (gardees.length > 0) res.ajouts[cleListe] = gardees; else delete res.ajouts[cleListe];
+        }
+        externe[cleListe].forEach(function(e) {
+            if (!_aUnId(e) || !ici[e.id]) return;
+            var cleContenu = _cleDuContenuDeTableau(cleListe, e.id);
+            if (!_a(externe, cleContenu) || externe[cleContenu] === null) {
+                // L'autre codex n'a pas le contenu : sa fiche ne peut pas remplacer celle d'ici.
+                res.conflits = res.conflits.filter(function(c) { return !(c.cle === cleListe && c.id === e.id); });
+                return;
+            }
+            var differe = !_a(local, cleContenu) || _jsonStable(local[cleContenu]) !== _jsonStable(externe[cleContenu]);
+            var enConflit = res.conflits.some(function(c) { return c.cle === cleListe && c.id === e.id; });
+            if (!differe && !enConflit) return;
+            if (differe && !enConflit) res.conflits.push({ cle: cleListe, id: e.id });
+            if (differe) res.tableaux[cleContenu] = { liste: cleListe, id: e.id, venu: false };
+        });
+    });
+}
+
+/** La valeur du contenu d'un tableau après la fusion : celle de l'autre codex si sa fiche en vient, sinon rien. */
+function _valeurDuContenuDeTableau(nomCle, lue, externe, analyse, choix) {
+    var lien = analyse.tableaux && analyse.tableaux[nomCle];
+    if (!lien) return undefined;
+    if (lien.venu) return (lue === null || lue === undefined) ? externe[nomCle] : undefined;
+    return choix[_cleDuConflit({ cle: lien.liste, id: lien.id })] === 'externe' ? externe[nomCle] : undefined;
 }
 
 /**
@@ -3697,6 +3781,7 @@ function _valeurApresFusionDeLaCle(nomCle, lue, externe, analyse, choix, manquan
     // 1.290, lot B : avant la règle des clés venues entières (un dossier ouvert ici pendant la fusion n'est pas écrasé).
     if (nomCle === CLE_DES_DOSSIERS && analyse.dossiers) return _valeurDesDossiers(lue, externe, analyse, choix);
     if (nomCle === CLE_DU_REGISTRE && analyse.registre) return _valeurDuRegistre(lue, externe, analyse, choix);   // lot C des suivis
+    if (_estContenuDeTableau(nomCle)) return _valeurDuContenuDeTableau(nomCle, lue, externe, analyse, choix);   // tableau blanc, lot B
     if (analyse.importees.indexOf(nomCle) !== -1) {
         return (lue === null || lue === undefined) ? externe[nomCle] : undefined;
     }
@@ -3764,11 +3849,14 @@ function _clesAEcrire(analyse, choix) {
     analyse.palette.aEcrire[_coteDeLaPalette(analyse, choix)].forEach(function(c) { cles[c] = true; });   // #1183
     if (analyse.dossiers && analyse.dossiers.etat === 'fusion') cles[CLE_DES_DOSSIERS] = true;   // 1.290, lot B : recalculée à l'écriture
     if (analyse.registre && analyse.registre.change) cles[CLE_DU_REGISTRE] = true;   // lot C des suivis : recalculée à l'écriture
-    return Object.keys(cles).sort(function(a, b) {
-        var ca = _nomDeBase(a) === 'corbeilleFichiers' ? 0 : 1;
-        var cb = _nomDeBase(b) === 'corbeilleFichiers' ? 0 : 1;
-        return ca - cb;
+    // Tableau blanc, lot B : le contenu d'un tableau s'écrit avec sa fiche, et AVANT elle (une fiche n'apparaît jamais
+    // sans son contenu, même si l'écriture s'arrête entre les deux).
+    Object.keys(analyse.tableaux || {}).forEach(function(c) {
+        var lien = analyse.tableaux[c];
+        if (lien.venu || choix[_cleDuConflit({ cle: lien.liste, id: lien.id })] === 'externe') cles[c] = true;
     });
+    var rang = function(c) { return _nomDeBase(c) === 'corbeilleFichiers' || _estContenuDeTableau(c) ? 0 : 1; };
+    return Object.keys(cles).sort(function(a, b) { return rang(a) - rang(b); });
 }
 
 /* ----- Les mots ----- */
@@ -4065,6 +4153,7 @@ function _coteDeLElement(nomCle, e, autre, donnees) {
     }
     var note = (_nomDeBase(nomCle) === 'evaluationsSauvegardees' && autre && autre.noteFinale !== e.noteFinale)
         ? 'Note : ' + _valeurCourte(e.noteFinale) : '';
+    if (_nomDeBase(nomCle) === NOM_LISTE_TABLEAUX) return { texte: 'Modifié le ' + _dateCourte(_dateDe(e)), detail: '' };   // un tableau
     return { texte: 'Modifiée le ' + _dateCourte(_dateDe(e)), detail: note };
 }
 
@@ -5418,6 +5507,8 @@ var PROPOSITIONS_AVANT_SUPPRESSION = {
     copieCorbeille:        { premiere: 'Supprimer cette production l\'efface pour de bon.', pronom: 'la' },
     corbeille:             { premiere: 'Vider la corbeille efface pour de bon ces productions.', pronom: 'les' },
     fichierModelisation:   { premiere: 'Supprimer ce fichier l\'efface pour de bon.', pronom: 'le' },
+    // Tableau blanc, lot B (28 déc. 2026) : un tableau vide et tout ce qui y est écrit. Mots proposés, à Grégoire.
+    tableauBlanc:          { premiere: 'Supprimer ce tableau l\'efface pour de bon.', pronom: 'le' },
     // Configuration (`enseignants`, `modalitesEvaluation` seulement)
     parametre:             { premiere: 'Supprimer ce paramètre l\'efface pour de bon.', pronom: 'le' },
     // Lot 2a-2 (3 oct. 2026) : les gestes qui demandaient un travail de structure
@@ -6414,6 +6505,7 @@ window.Codex = {
     _direLaFinDeLaFusion: _direLaFinDeLaFusion,
     _modeleDeLaFenetre: _modeleDeLaFenetre,   // #1186 — ce que la fenêtre de fusion montre
     _decrireLeConflit: _decrireLeConflit,
+    _direCeQuiEntre: _direCeQuiEntre,   // tableau blanc, lot B : jugé par tests/unit/tableau-blanc-tableaux.test.js
     _ecrireLaFusion: _ecrireLaFusion,
     _recalculerApresFusion: _recalculerApresFusion,
     _familleDeLaCle: _familleDeLaCle,

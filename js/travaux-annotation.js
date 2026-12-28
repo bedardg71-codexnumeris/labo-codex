@@ -3900,10 +3900,28 @@
         contextExterne = ctx || null;
     }
 
+    /**
+     * Tableau blanc, lot B (28 déc. 2026) — LE MOTEUR POSÉ PAR `setContext({ moteur })`. La barre d'Annoter sert aussi
+     * au tableau vide (js/modelisation.js), qui a son propre moteur (js/tableau-blanc-moteur.js). Ses boutons appellent
+     * les fonctions publiques d'ici : quand un moteur est posé, elles lui passent la main ; sinon, rien ne change.
+     * Le moteur n'a pas à tout savoir faire : un geste qu'il ne porte pas ne fait rien.
+     */
+    function _moteurPose() {
+        return contextExterne && contextExterne.moteur ? contextExterne.moteur : null;
+    }
+
+    function _versLeMoteur(nom, ici) {
+        return function() {
+            const moteur = _moteurPose();
+            if (!moteur) return ici.apply(null, arguments);
+            return typeof moteur[nom] === 'function' ? moteur[nom].apply(moteur, arguments) : undefined;
+        };
+    }
+
     window.travauxAnnotation = {
         initialiser: initialiserAnnotation,
         // La palette Annotation régénère son contenu (version, raccourcis) : Annuler, Rétablir et Supprimer reprennent l'état.
-        mettreAJourBoutonsHistorique: function() { mettreAJourBoutonsUndoRedo(); mettreAJourBoutonSupprimer(); },
+        mettreAJourBoutonsHistorique: _versLeMoteur('mettreAJourBoutonsHistorique', function() { mettreAJourBoutonsUndoRedo(); mettreAJourBoutonSupprimer(); }),
         setContext: setContext,
         // Mode
         activerAnnotation: activerAnnotation,
@@ -3911,14 +3929,14 @@
         basculerAnnotation: basculerAnnotation,
         estActif: estActif,
         // Undo/Redo
-        annuler: annulerGeste,
-        retablir: retablir,
+        annuler: _versLeMoteur('annuler', annulerGeste),
+        retablir: _versLeMoteur('retablir', retablir),
         // Actions
-        dupliquerSelection: dupliquerSelection,
+        dupliquerSelection: _versLeMoteur('dupliquerSelection', dupliquerSelection),
         copierSelection: copierSelection,
         collerAnnotations: collerAnnotations,
-        supprimerSelection: supprimerSelection,
-        effacerPage: effacerPage,
+        supprimerSelection: _versLeMoteur('supprimerSelection', supprimerSelection),
+        effacerPage: _versLeMoteur('effacerPage', effacerPage),
         sauvegarderAnnotation: sauvegarderAnnotation,
         // Accesseurs
         getAnnotationCourante: getAnnotationCourante,

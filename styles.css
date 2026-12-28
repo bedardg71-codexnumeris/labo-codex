@@ -30816,6 +30816,10 @@ body.mode-clair {
 #model-toolbar {
     flex-wrap: wrap;
     row-gap: 4px;
+    /* Lot B (28 déc. 2026) : le menu des tableaux s'ouvre SOUS cette barre, par-dessus la deuxième (`.annot-barre2`,
+       z-index 100, placée après elle). Sans ce rang, la deuxième barre couvrait la liste et prenait ses touchers. */
+    position: relative;
+    z-index: 101;
 }
 #model-toolbar .annot-toolbar-fichiers {
     min-width: 220px;
@@ -30901,6 +30905,164 @@ body.mode-clair {
     overflow-wrap: anywhere;
 }
 
+
+/* ===============================
+   TABLEAU BLANC, lot B (28 déc. 2026) : le tableau vide
+   Le tableau occupe la zone du canevas ; ses quatre canevas (fond, surligneur, encre, trait en cours) restent à la
+   taille de l'écran (js/tableau-blanc-moteur.js). Sans couleur choisie au menu « Fond », un tableau est blanc, en
+   clair comme en sombre : c'est un tableau blanc.
+   =============================== */
+.tableau-scene-hote {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #ffffff;
+}
+/* Posée par le moteur tant qu'un tableau est ouvert : aucun geste du navigateur (défilement, sélection, loupe). */
+.tableau-scene {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    cursor: crosshair;
+}
+.tableau-scene[data-outil="position"] { cursor: grab; }
+.tableau-scene.tableau-en-deplacement { cursor: grabbing; }
+.tableau-couche {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+/* Ce qui ne vaut que pour un document, ce qui ne vaut que pour un tableau (js/modelisation.js). */
+.model-doc-seul,
+.model-tableau-seul {
+    display: contents;
+}
+#model-conteneur-document.tableau-ouvert .model-doc-seul,
+#model-conteneur-document:not(.tableau-ouvert) .model-tableau-seul,
+#model-conteneur-document:not(.tableau-ouvert) .tableau-motifs {
+    display: none;
+}
+
+/* B1 : les outils que le tableau ne porte pas encore ne sont pas montrés (Sélection, Dupliquer, Supprimer, Texte,
+   Formes, Lignes, Codes, Tampons, bibliothèque de tampons). La barre est celle d'Annoter : rien n'y est retiré, ces
+   boutons sont seulement cachés tant qu'un tableau est ouvert. B2 retire cette règle. */
+#model-conteneur-document.tableau-ouvert .annot-bande-palettes,
+#model-conteneur-document.tableau-ouvert #travaux-btn-dupliquer,
+#model-conteneur-document.tableau-ouvert #travaux-btn-supprimer,
+#model-conteneur-document.tableau-ouvert #travaux-btn-tampons,
+#model-conteneur-document.tableau-ouvert .barre2-ancre:has(> [data-famille]),
+#model-conteneur-document.tableau-ouvert .barre2-bande:has(> .barre2-ancre > [data-famille]),
+#model-conteneur-document.tableau-ouvert .annot-groupe:has([data-outil="cercle"]),
+#model-conteneur-document.tableau-ouvert .annot-groupe:has([data-outil="fleche"]),
+#model-conteneur-document.tableau-ouvert [data-outil]:not([data-outil="position"]):not([data-outil="stylo"]):not([data-outil="surligneur"]):not([data-outil="gomme"]) {
+    display: none;
+}
+
+/* « Écrire au doigt », au bout de la barre d'un tableau : un mot, enfoncé quand un doigt seul écrit. */
+.barre2-btn.barre2-mot {
+    width: auto;
+    padding: 0 10px;
+    font-size: var(--taille-petit);
+    white-space: nowrap;
+}
+.barre2-btn.barre2-mot[aria-pressed="true"] {
+    background: var(--accent-primaire);
+    color: var(--texte-sur-accent);
+}
+
+/* Le menu des tableaux : une rangée par tableau, son nom puis ses trois gestes (cibles de 44 px). */
+.tableau-menu {
+    position: relative;
+    flex: 0 0 auto;
+    margin-right: 6px;
+}
+.tableau-menu-bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 260px;
+}
+/* En portrait (820 pt), le nom du tableau cède la place : la barre du haut tient sur UNE rangée, tableau ouvert. */
+@media (max-width: 900px) {
+    .tableau-menu-bouton { max-width: 170px; }
+    #model-conteneur-document.tableau-ouvert #model-toolbar .annot-toolbar-fichiers { min-width: 190px; }
+}
+.tableau-menu-nom-courant {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tableau-menu-liste {
+    min-width: 320px;
+    max-width: min(440px, 92vw);
+    max-height: 60vh;
+    overflow-y: auto;
+}
+.tableau-menu-nouveau {
+    font-weight: 600;
+    min-height: 44px;
+}
+.tableau-menu-nouveau:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.tableau-menu-aucun {
+    margin: 0;
+    padding: 8px 14px;
+    color: var(--texte-secondaire);
+    font-size: var(--taille-petit);
+}
+.tableau-menu-rangee {
+    display: flex;
+    align-items: stretch;
+    border-top: 1px solid var(--bordure-claire);
+}
+.tableau-menu-rangee.actif {
+    background: rgba(74, 110, 20, 0.1);
+    background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
+}
+.tableau-menu-nom {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+}
+.tableau-menu-geste {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: none;
+    background: none;
+    color: var(--texte-principal);
+    font-size: var(--taille-petit);
+    cursor: pointer;
+}
+.tableau-menu-geste:hover,
+.tableau-menu-geste:focus-visible {
+    background: rgba(74, 110, 20, 0.1);
+    background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
+}
+.tableau-motif[aria-pressed="true"] {
+    font-weight: 600;
+    background: rgba(74, 110, 20, 0.12);
+    background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
+}
+
+/* L'écran sans rien d'ouvert : les deux gestes, côte à côte ; l'un sous l'autre si la place manque. */
+.tableau-vide-gestes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
 
 .model-compteur-fichiers {
     font-size: var(--taille-controle);

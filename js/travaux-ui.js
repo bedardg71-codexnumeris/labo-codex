@@ -667,14 +667,23 @@
      * rien n'est refait si les outils y sont déjà.
      */
     function creerLayoutAnnotation() {
-        const cadre = travauxVisionneuse.cadreAffiche();
-        if (!cadre || !cadre.barreOutils) return;
-        _libererAutresCadres(cadre.conteneur);
-        if (!_monterDeuxiemeBarre(cadre.conteneur, cadre.barreOutils)) return;
+        if (!monterBarreSeule()) return;
 
         // Ouvrir les palettes Codes et Tampons par défaut
         if (!document.getElementById('travaux-palette-erreurs-fr')) travauxOutils.togglePaletteErreursFrancais();
         if (!document.getElementById('travaux-palette-tampons')) travauxOutils.togglePaletteAutocollants();
+    }
+
+    /**
+     * Monte la deuxième barre (ou la palette détachée) dans la visionneuse affichée, SANS ouvrir Codes ni Tampons.
+     * Le tableau vide (lot B, 28 déc. 2026) s'en sert seule : ses outils de ce lot n'ont ni codes ni tampons.
+     * @returns {boolean} vrai si la barre vient d'être montée ; faux si elle y était déjà, ou sans visionneuse
+     */
+    function monterBarreSeule() {
+        const cadre = travauxVisionneuse.cadreAffiche();
+        if (!cadre || !cadre.barreOutils) return false;
+        _libererAutresCadres(cadre.conteneur);
+        return _monterDeuxiemeBarre(cadre.conteneur, cadre.barreOutils);
     }
 
     /** Retire les outils d'annotation d'une visionneuse : sa barre se vide, ses palettes se ferment (la Modélisation, en fermant un fichier). */
@@ -8504,6 +8513,7 @@
         ouvrirModalTransfert: ouvrirModalTransfert,
         // Layout annotation ancré
         creerLayoutAnnotation: creerLayoutAnnotation,
+        monterBarreSeule: monterBarreSeule,
         detruireLayoutAnnotation: detruireLayoutAnnotation,
         // Wrappers délégation (Phase 5)
         annulerImport: annulerImport,

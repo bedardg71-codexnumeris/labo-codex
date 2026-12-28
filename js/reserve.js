@@ -177,8 +177,17 @@ var CLES_SANS_FILTRE = [
 var CLES_FILTRER_PAR_GC = [
     'corbeilleFichiers',
     'fichiersTravaux_backup_v1',
-    'corbeilleFichiers_backup_v1'
+    'corbeilleFichiers_backup_v1',
+    // Tableau blanc, lot B (28 déc. 2026) : les fiches des tableaux. Un tableau porte le travail d'un groupe et n'a
+    // aucun fichier à côté : ceux du groupe archivé partent avec lui ; les tableaux communs (sans `groupeCoursId`) ne
+    // partent pas. Le contenu de chacun vit dans sa propre clé : voir `PREFIXE_CONTENU_TABLEAU`.
+    'tableauxBlancs'
 ];
+
+// Tableau blanc, lot B : `tableauBlanc_<id>`, le contenu d'un tableau. Il part si, et seulement si, la fiche de ce
+// tableau part (règle 'tableau') : jamais une fiche sans son contenu, jamais un contenu sans sa fiche.
+var NOM_LISTE_TABLEAUX = 'tableauxBlancs';
+var PREFIXE_CONTENU_TABLEAU = 'tableauBlanc_';
 
 // #1021 + #829 : familles composées `<nom><groupeCoursId>` — seule celle du groupe archivé part.
 var PREFIXES_PAR_GC = [
@@ -216,6 +225,9 @@ var CLES_EXCLUES_ARCHIVE = [
     'appreciationEnseignement',
     // De même pour `portraitGroupe` : seule `portraitGroupe_gc_<id>` est écrite.
     'portraitGroupe',
+    // Tableau blanc, lot B (28 déc. 2026) : le nom seul de `tableauBlanc` n'est jamais écrit ; le contenu d'un tableau
+    // vit dans `tableauBlanc_<id>` (règle 'tableau').
+    'tableauBlanc',
     // Tableau blanc, lot A (27 déc. 2026) : les documents du tableau blanc ne voyagent pas dans l'archive d'un groupe,
     // comme avant ce lot (leur liste était alors hors du trimestre). Leurs fichiers n'y sont pas non plus.
     'fichiersModelisation'
@@ -223,7 +235,7 @@ var CLES_EXCLUES_ARCHIVE = [
 
 /**
  * #1021 — La règle d'une clé du trimestre (sans son préfixe) dans l'archive d'un groupe :
- * 'eleves', 'copies', 'annotations', 'groupe', 'par-gc', 'suffixe-gc', 'par-da',
+ * 'eleves', 'copies', 'annotations', 'groupe', 'par-gc', 'suffixe-gc', 'par-da', 'tableau',
  * 'sans-filtre', 'exclue' ; `null` pour une clé que personne n'a classée. Une clé `null`
  * ne part pas (elle partait entière avant le lot) : le banc exige une règle pour chaque
  * nom du registre des trimestres (CLES_NAMESPACEES).
@@ -234,6 +246,7 @@ function _classerCleTrimestre(nomCourt) {
     if (nomCourt === 'annotationsTravaux') return 'annotations';
     if (nomCourt === 'groupesCours') return 'groupe';
     if (nomCourt.indexOf('jetonsEtudiants_') === 0) return 'exclue';   // #1043 : stock sans lecteur, ne voyage plus
+    if (nomCourt.indexOf(PREFIXE_CONTENU_TABLEAU) === 0) return 'tableau';   // lot B : suit la fiche de son tableau
     if (PREFIXES_PAR_GC.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'suffixe-gc';
     // #1043 : par élève aussi ; `_filtrerParDA` ne garde que la clé du cours du groupe, et connaît la forme par pratique.
     if (PREFIXES_PAR_COURS.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'par-da';
@@ -245,6 +258,31 @@ function _classerCleTrimestre(nomCourt) {
     if (CLES_SANS_FILTRE.indexOf(nomCourt) !== -1) return 'sans-filtre';
     if (CLES_EXCLUES_ARCHIVE.indexOf(nomCourt) !== -1) return 'exclue';
     return null;
+}
+
+/**
+ * Tableau blanc, lot B (28 déc. 2026) — les tableaux du groupe archivé : la fiche (liste `tableauxBlancs`, par son
+ * `groupeCoursId`) et le contenu (`tableauBlanc_<id>`) partent ENSEMBLE. Un contenu ne part que pour une fiche du
+ * groupe ; une fiche dont le contenu manque ne part pas. Les tableaux communs (sans groupe) ne partent pas.
+ * Écrit dans `donnees` ; rend les clés du trimestre SANS celles des tableaux, que la boucle n'a plus à classer.
+ */
+async function _collecterLesTableaux(prefixe, clesTrimestre, groupeCoursId, donnees) {
+    var cleListe = prefixe + NOM_LISTE_TABLEAUX;
+    var fiches = clesTrimestre.indexOf(cleListe) !== -1 ? await db.get(cleListe, null) : null;
+    var duGroupe = [];
+    for (var i = 0; Array.isArray(fiches) && i < fiches.length; i++) {
+        var fiche = fiches[i];
+        if (!fiche || !fiche.id || fiche.groupeCoursId !== groupeCoursId) continue;
+        var cleContenu = prefixe + PREFIXE_CONTENU_TABLEAU + fiche.id;
+        var contenu = await db.get(cleContenu, null);
+        if (contenu === null || contenu === undefined) continue;
+        duGroupe.push(fiche);
+        donnees[cleContenu] = contenu;
+    }
+    if (duGroupe.length > 0) donnees[cleListe] = duGroupe;
+    return clesTrimestre.filter(function(c) {
+        return c !== cleListe && c.indexOf(prefixe + PREFIXE_CONTENU_TABLEAU) !== 0;
+    });
 }
 
 /** `{ [da]: … }` → la part des DA du groupe, ou null. */
@@ -858,6 +896,10 @@ async function _collecterDonnees(trimestre, gc, onProg) {
             }
         }
     }
+
+    // 2 bis) Tableau blanc, lot B : les tableaux du groupe, fiche et contenu ensemble, pris AVANT la boucle ; leurs
+    //    clés en sortent (l'ordre des clés n'est pas garanti).
+    clesTrimestre = await _collecterLesTableaux(prefixe, clesTrimestre, groupeCoursId, donnees);
 
     // 3) Itérer les autres clés du trimestre
     for (var i = 0; i < clesTrimestre.length; i++) {
