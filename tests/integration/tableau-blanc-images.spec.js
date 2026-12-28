@@ -439,7 +439,8 @@ test.describe('images du tableau · écrire dessus, déplacer, agrandir', () => 
         expect(o[0].y).toBeCloseTo(image.y + 60, 0);
         expect(JSON.stringify([o[1], o[3]]), 'ce qui est attaché n\'est pas réécrit').toBe(attaches);
         expect(JSON.stringify(o[2]), 'le trait libre n\'a pas bougé').toBe(libre);
-        expect(await peint(page, 'encre'), 'l\'encre est repeinte, toute').toBeGreaterThan(avant * 0.9);
+        // Le moteur repeint à l'image d'écran suivante : la lecture du canevas l'attend (lue trop tôt, elle était intermittente).
+        await expect.poll(() => peint(page, 'encre'), 'l\'encre est repeinte, toute').toBeGreaterThan(avant * 0.9);
         // Toucher l'écriture attachée à sa NOUVELLE place la prend ; à l'ancienne, c'est l'image.
         await toucher(page, cx + 100 + 55, cy + 60 - 60);   // le bord haut du rectangle, déplacé
         expect(await pris(page)).toEqual([o[3].id]);
@@ -507,8 +508,9 @@ test.describe('images du tableau · écrire dessus, déplacer, agrandir', () => 
         expect(grande.y + grande.l * grande.r).toBeCloseTo(image.y + image.l * image.r, 0);
         expect(JSON.stringify(trait), 'le trait n\'est pas réécrit').toBe(trait0);
         const k = grande.l / image.l;
+        // Même attente : le trait est repeint à l'image d'écran suivante.
+        await expect.poll(async () => Math.abs((await boite()).l / petit.l - k), 'le trait s\'allonge comme l\'image').toBeLessThan(0.05);
         const grand = await boite();
-        expect(grand.l / petit.l, 'le trait s\'allonge comme l\'image').toBeCloseTo(k, 1);
         expect(grand.h / petit.h, 'son épaisseur suit').toBeGreaterThan(1 + (k - 1) * 0.5);
         await annuler(page);
         expect((await objets(page))[0]).toEqual(image);
