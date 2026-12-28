@@ -168,8 +168,9 @@ describe('tableau blanc · les noms et le fond d\'un tableau neuf', () => {
         expect(T.nomDeLaCopie([{ id: 'x', nom: 'Schéma (copie)' }], 'Schéma (copie)')).toBe('Schéma (copie 2)');
     });
 
-    it('S3 : un tableau neuf prend le fond du dernier tableau CRÉÉ ; vierge la première fois, et pour un fond inconnu', () => {
-        expect(T.fondInitial([])).toBe('vierge');
+    it('S3 : un tableau neuf prend le fond du dernier tableau CRÉÉ ; pointillé la première fois (28 déc.) ; vierge pour un fond inconnu', () => {
+        expect(T.fondInitial([])).toBe('pointille');
+        expect(T.fondInitial([{ id: 'a', fond: 'vierge', dateCreation: '2031-01-01T10:00:00Z' }]), 'un vierge choisi est repris').toBe('vierge');
         expect(T.fondInitial([
             { id: 'a', fond: 'ligne', dateCreation: '2031-01-01T10:00:00Z' },
             { id: 'b', fond: 'pointille', dateCreation: '2031-02-01T10:00:00Z' }

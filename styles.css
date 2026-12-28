@@ -33884,3 +33884,55 @@ body.vue-simple {
 }
 .accueil-rappel-cloture-texte { flex: 1 1 280px; margin: 0; line-height: 1.5; }
 .accueil-rappel-cloture .btn { min-height: 44px; }
+
+/* ===============================
+   MOTIF DU FOND des canevas qui défilent (28 déc. 2026, js/fond-canevas.js) : Annoter, le document du tableau blanc,
+   la carte d'alignement. Même gris et même écart que le tableau vide (js/tableau-blanc-moteur.js). `local` : le motif
+   défile avec le contenu. ⛔ L'attribut reste dans le sélecteur : `.mode-clair .travaux-canvas-container { background }`,
+   plus fort qu'une classe seule, remettait l'écart à `auto` (vu au banc fond-canevas).
+   =============================== */
+.canevas-a-motif {
+    --canevas-trait: rgba(120, 138, 156, 0.5);
+    --canevas-pas: 40px;   /* la carte y écrit l'écart de son zoom (suivreLeZoom) */
+}
+.canevas-a-motif[data-canevas-motif] {
+    background-size: var(--canevas-pas) var(--canevas-pas);
+    background-attachment: local;
+}
+.canevas-a-motif[data-canevas-motif="ligne"] {
+    background-image: linear-gradient(to bottom, var(--canevas-trait) 1px, transparent 1px);
+}
+.canevas-a-motif[data-canevas-motif="quadrille"] {
+    background-image: linear-gradient(to bottom, var(--canevas-trait) 1px, transparent 1px), linear-gradient(to right, var(--canevas-trait) 1px, transparent 1px);
+}
+.canevas-a-motif[data-canevas-motif="pointille"] {
+    background-image: radial-gradient(circle, var(--canevas-trait) 1.2px, transparent 1.7px);
+}
+
+.canevas-motifs {
+    display: flex;
+    gap: 4px;
+    padding: 2px 12px 6px;
+}
+.canevas-motif {
+    flex: 1 0 auto;
+    min-height: 28px;   /* comme les pastilles de couleur : 28 px à la souris, 44 px au doigt */
+    padding: 0 8px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: 6px;
+    background: none;
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: var(--taille-petit);
+    cursor: pointer;
+}
+@media (pointer: coarse) {
+    .canevas-motif { min-height: 44px; }
+}
+.canevas-motif[aria-pressed="true"] {
+    font-weight: 600;
+    border-color: var(--accent-primaire);
+    background: rgba(74, 110, 20, 0.12);
+    background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
+}
+#model-conteneur-document.tableau-ouvert .model-motifs-du-document { display: none; }

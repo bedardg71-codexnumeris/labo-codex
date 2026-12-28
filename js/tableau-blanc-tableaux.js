@@ -107,14 +107,19 @@ function nomDeLaCopie(liste, nom) {
     return base + ' (copie ' + n + ')';
 }
 
-/** Le fond d'un tableau neuf (fonction pure) : celui du dernier tableau CRÉÉ dans le trimestre ; vierge la première fois. */
+/**
+ * Le fond d'un tableau neuf (fonction pure) : celui du dernier tableau CRÉÉ dans le trimestre ; POINTILLÉ la première
+ * fois (demande de Grégoire, 28 déc. 2026 : le fond pointillé par défaut). Un fond inconnu sur la dernière fiche
+ * reste lu comme vierge : les tableaux déjà écrits ne changent pas.
+ */
+var FOND_DU_PREMIER_TABLEAU = 'pointille';
 function fondInitial(liste) {
     var C = window.TableauBlancContenu;
     var dernier = _fiches(liste).slice().sort(function (a, b) {
         var da = String(a.dateCreation || ''), db_ = String(b.dateCreation || '');
         return da < db_ ? 1 : (da > db_ ? -1 : 0);
     })[0];
-    return C.fondConnu(dernier ? dernier.fond : null);
+    return C.fondConnu(dernier ? dernier.fond : FOND_DU_PREMIER_TABLEAU);
 }
 
 /* ----- la base ----- */

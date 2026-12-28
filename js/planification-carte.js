@@ -3013,6 +3013,7 @@ function appliquerZoom() {
     espace.style.transform = 'scale(' + etat.zoom + ')';
     espaceWrapper.style.width = (ESPACE_W * etat.zoom) + 'px';
     espaceWrapper.style.height = (ESPACE_H * etat.zoom) + 'px';
+    if (window.FondCanevas) window.FondCanevas.suivreLeZoom(zoneTravail, etat.zoom);
 }
 
 function zoomer(clientX, clientY, facteur) {
@@ -13120,6 +13121,18 @@ initialiserPaletteRaccourcis();
         var zone = document.getElementById('planif-zone-wrapper');
         if (zone) zone.style.background = fondSauve;
     }
+})();
+
+// === MOTIF DU FOND (28 déc. 2026, js/fond-canevas.js) : pointillé d'office, à côté de la couleur dans « Vue ». ===
+// Posé sur la zone qui défile, transparente : la couleur est derrière elle, sur `#planif-zone-wrapper`.
+(function() {
+    var FC = window.FondCanevas;
+    var menu = document.getElementById('planif-fond-motifs');
+    var zone = document.getElementById('planif-zone-travail');
+    if (!FC || !menu || !zone) return;
+    menu.innerHTML = FC.html();
+    FC.brancher(menu, zone, FC.CLE_CARTE);
+    FC.appliquer(zone, FC.CLE_CARTE);
 })();
 
 var _planifPleinEcran = false;
