@@ -648,6 +648,19 @@
         t.addEventListener('touchcancel', fin, { capture: true, passive: true });
     }
 
+    /**
+     * L'APPUI EN COURS (27 déc. 2026, verdict Safari de la 1.307.0) : toucher un bouton fait quitter le champ où l'on
+     * tapait ; la sonde croyait alors la saisie finie et amenait le geste suivant ENTRE l'appui et le lâcher. Le bouton
+     * partait sous le pointeur et le clic se perdait (« + Ajouter un critère », la pondération à peine tapée : 59 clics
+     * perdus sur 60 pour un appui de 100 ms). La page ne défile plus d'elle-même tant qu'on appuie, ni juste après
+     * (le `click` suit le lâcher). Un lâcher qui n'arrive jamais (glisser hors de la fenêtre) ne retient rien longtemps.
+     */
+    var APPUI_MAX_MS = 1500, APRES_APPUI_MS = 300;
+    function suivreAppui(ev) {
+        if (etat) etat.appuiJusqua = Date.now() + (ev.type === 'pointerdown' ? APPUI_MAX_MS : APRES_APPUI_MS);
+    }
+    function appuiEnCours() { return Date.now() < etat.appuiJusqua; }
+
     /** La largeur du téléphone : la fenêtre, pas l'appareil (l'iPad en écran partagé étroit en est). */
     function surTelephone() {
         return ecranGarde().largeur <= SEUIL_TELEPHONE;   // sous le zoom, l'écran d'avant (pas la partie visible)
@@ -1324,7 +1337,7 @@
         // Le geste suivant vient à l'écran quand la personne a fini de taper, pas à sa première lettre (relecture
         // croisée du 14 nov. 2026 : une ligne est faite dès que son champ n'est plus vide, et la page défilait sous
         // les doigts, clavier ouvert).
-        if (etat.gesteAAmener && !sousLeZoom() && !saisieEnCours()) { etat.gesteAAmener = false; amenerLeGesteSuivant(); }
+        if (etat.gesteAAmener && !sousLeZoom() && !saisieEnCours() && !appuiEnCours()) { etat.gesteAAmener = false; amenerLeGesteSuivant(); }
     }
 
     /** La personne tape dans un champ de la page (le curseur y est encore). */
@@ -2810,7 +2823,7 @@
         var vise = designe(etape);
         var zones = vise.zones;
         var contourEl = contourDe(etape);
-        if (!zoom) suivreContour(contourEl);
+        if (!zoom && !appuiEnCours()) suivreContour(contourEl);
         etat.vus = { zones: zones, contourEl: contourEl, vise: vise };
         etat.passages = (etat.passages || 0) + 1;
 
@@ -3050,7 +3063,7 @@
                  telephone: surTelephone(), replie: false, reglerJusqua: 0, texte: '', pages: [], page: 0, largeurPages: 0,
                  deplacee: null, glisse: null, vus: null, sectionActuelle: null, doigts: 0, hauteurGardee: 0, pageDite: null,
                  contourSuivi: '', complement: [], signatureComplement: '[]', pageComplement: -1,
-                 lignes: [], signatureLignes: null, gesteAAmener: false, enAttente: false, entreesDuLieu: [], boutons: [], visite: !!(opts && opts.visite), enVisite: false,
+                 lignes: [], signatureLignes: null, gesteAAmener: false, appuiJusqua: 0, enAttente: false, entreesDuLieu: [], boutons: [], visite: !!(opts && opts.visite), enVisite: false,
                  plusLoin: 0, toutFait: false };
         document.body.classList.add('parcours-actif');
         signaler();
@@ -3064,6 +3077,7 @@
         }
         ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, arreterReglage, { passive: true, capture: true }); });
         ['touchstart', 'touchend', 'touchcancel'].forEach(function (t) { window.addEventListener(t, compterDoigts, { passive: true, capture: true }); });
+        ['pointerdown', 'pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, suivreAppui, { passive: true, capture: true }); });
         etat.timer = setInterval(sonder, SONDE_MS);
         var depuis = Math.max(0, Math.min((opts && opts.depuis) || 0, def.etapes.length - 1));
         // Jusqu'où le parcours est déjà fait : ce que dit la définition (`acquis`), sinon l'étape de départ.
@@ -3085,6 +3099,7 @@
         }
         ['wheel', 'touchstart', 'keydown'].forEach(function (t) { window.removeEventListener(t, arreterReglage, { passive: true, capture: true }); });
         ['touchstart', 'touchend', 'touchcancel'].forEach(function (t) { window.removeEventListener(t, compterDoigts, { passive: true, capture: true }); });
+        ['pointerdown', 'pointerup', 'pointercancel'].forEach(function (t) { window.removeEventListener(t, suivreAppui, { passive: true, capture: true }); });
         marquerSectionActuelle(null);
         marquerLieu(null);
         oublierLeRempli();
