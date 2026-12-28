@@ -22858,6 +22858,63 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     border-radius: 0;
 }
 
+/* #425, direction D (28 déc. 2026) — le constat sous la chaîne : une ligne, puis deux listes quand on la déplie.
+   Il ne se compresse pas ; déplié, il ne prend jamais plus de 40 % de la hauteur (le canevas garde la sienne). */
+#section-conception .planif-constat {
+    flex-shrink: 0;
+    max-height: 40vh;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--planif-couleur-bordure);
+    background: var(--surface-carte);
+    font-size: var(--taille-petit);
+    color: var(--texte-secondaire);
+}
+#section-conception .planif-constat-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 6px 16px;
+}
+#section-conception .planif-constat-ligne strong { color: var(--texte-principal); font-weight: 600; }
+#section-conception .planif-constat-bouton {
+    margin-left: auto;
+    min-height: 44px;
+    padding: 4px 14px;
+    background: none;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen);
+    font: inherit;
+    font-weight: 600;
+    color: var(--texte-principal);
+    cursor: pointer;
+}
+#section-conception .planif-constat-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 28px;
+    padding: 10px 16px 14px;
+    border-top: 1px solid var(--bordure-claire);
+    color: var(--texte-principal);
+}
+#section-conception .planif-constat-detail h4 { margin: 0 0 4px; font-size: var(--taille-petit); font-weight: 700; }
+#section-conception .planif-constat-detail ul { margin: 0; padding-left: 18px; }
+#section-conception .planif-constat-detail li { margin-bottom: 2px; }
+#section-conception .planif-constat-lien {
+    min-height: 32px;
+    padding: 0;
+    background: none;
+    border: none;
+    font: inherit;
+    color: var(--accent-primaire);
+    text-decoration: underline;
+    cursor: pointer;
+}
+#section-conception .planif-constat-detail p { grid-column: 1 / -1; margin: 6px 0 0; color: var(--texte-secondaire); }
+@media (max-width: 900px) {
+    #section-conception .planif-constat-detail { grid-template-columns: 1fr; }
+}
+
 /* === BARRE SUPÉRIEURE === */
 #section-conception .planif-header {
     display: flex;
