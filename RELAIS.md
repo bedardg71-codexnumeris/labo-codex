@@ -7,6 +7,21 @@
 
 ---
 
+## 28 DÉC. 2026, 5 H 45 (Claude Code, nuage) : **1.307.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `57d4efa28`
+
+Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.307.0.md` (Grégoire, 27 déc., 18 h 18 : « Oui, si Safari est vert » ; 28 déc., 2 h 32 : « Oui, avec le correctif », pour cette version seulement ; Nouvelles validées le 27 à 16 h 39). **`assemblage/1.307.0-2026-12-27` est sur `main`** (`866ae743a`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.307.0.md`. ⚠ La 1.308 doit reprendre ce `main`. Pas de 1.306 : ses changements sont dans la 1.307.0.
+
+- **Contenu** : la suite du ménage (demande 321), la gomme d'Annoter (323), « Tes outils » à composer (319, #1415 cochée). #628 reste ouverte (section des échelles).
+- **Défaut trouvé par le verdict et corrigé, déjà vrai en 1.305.0** : dans un parcours guidé, la page défilait entre l'appui et le lâcher d'un bouton touché en sortant d'un champ, et le clic se perdait (« + Ajouter un critère » : 59 fois sur 60 pour un appui de 100 ms). `js/parcours-moteur.js` attend maintenant le `click` (`suivreAppui`, `appuiEnCours`). C'est la réponse, pour ce bouton, à la question posée au relais de la 1.305.0. L'instabilité de la palette de l'Alignement (`parcours-5:425`, ligne 123) demeure : non mesurée après le correctif.
+- **Leçon** : Playwright clique en 0 ms ; un banc de clic gagne à appuyer 100 ms (`click(sel, { delay: 100 })`). Un compte de durée se fait à `performance.now()` : trente-cinq bancs figent `Date.now()`.
+- **Verdict** : 2 647 essais, 2 604 verts, 24 au second essai, 19 rouges connus, 0 neuf, 81 sautés. Vitest 16 731. Un second passage s'était arrêté sur la mémoire ; repris de zéro après un redémarrage du Mac.
+- **Bancs** : `laboCodex.outilsRecents` s'écrit après cinq secondes d'affichage ; tout banc qui compare tout le stockage doit la mettre de côté. Sous WebKit du Mac, Tab ne s'arrête pas sur un bouton (`Alt+Tab`).
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b323d5386abf6b54c7f6bde`, production, version 1.307.0 (build 1227-1633). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel, l'iPad et le Pencil (essais de Grégoire, à la fin du mandat).
+
+---
+
 ## 27 DÉC. 2026, 19 H 58 (Claude Code, nuage) : **1.305.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `a7337d4b5`
 
 Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.305.0.md` (Grégoire, 27 déc., 14 h 35, par carte : « Oui, si Safari est vert », pour cette version seulement ; Nouvelles validées à 14 h). **`assemblage/1.305.0-2026-12-27` est sur `main`** (`549c5dd40`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.305.0.md`. ⚠ La 1.306 doit reprendre ce `main`.
