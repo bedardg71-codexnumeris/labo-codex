@@ -140,45 +140,45 @@ function creer(scene, options) {
 
     /* ----- le dessin d'un trait ----- */
 
-    /** Le contour d'un trait du Stylo : le tracé lissé d'Annoter (épaisseur selon la pression), en une seule forme. */
-    function contourDuStylo(trait) {
+    /**
+     * Le dessin d'un trait du Stylo : le tracé lissé d'Annoter (épaisseur selon la pression), découpé en MORCEAUX
+     * d'une même épaisseur, chacun TRACÉ (bouts et jointures ronds), jamais rempli.
+     * ⚠ Ne pas revenir à un contour rempli. Deux essais sur l'iPad de Grégoire (28 déc. 2026) ont laissé des éclats
+     * blancs dans le trait : un contour unique se recoupe dans les courbes serrées, et l'union de quadrilatères et de
+     * disques, pleine sous Chromium, restait trouée sous Safari. Un tracé ne dépend d'aucune règle de remplissage.
+     * @returns {Array<{largeur: number, chemin: Path2D}>}
+     */
+    function morceauxDuStylo(trait) {
         var trace = outils().calculerTraceLisse(
             { points: C.pointsPourAnnoter(trait), tool: 'stylo', lineWidth: trait.e, largeurAuTrace: 1 }, 1, 1);
-        var forme = new Path2D();
-        if (trace.point) {
-            disque(forme, trace.point.x, trace.point.y, Math.max(0.5, trace.point.rayon));
-            return forme;
-        }
-        // Chaque segment est un quadrilatère, chaque jointure un disque, TOUS tournés dans le même sens : le remplissage
-        // (règle « non nul ») en fait l'union. Un seul contour gauche-puis-droite se recoupait dans les courbes serrées,
-        // et les zones tournées à l'envers restaient blanches (vu par Grégoire sur l'iPad, 28 déc. 2026).
-        var peint = false;
+        if (trace.point) return [unPoint(trace.point.x, trace.point.y, trace.point.rayon * 2)];
+        var morceaux = [];
+        var courant = null, finX = 0, finY = 0;
         trace.segments.forEach(function (s) {
-            var dx = s.x2 - s.x1, dy = s.y2 - s.y1;
-            var longueur = Math.hypot(dx, dy);
-            var demi = Math.max(0.25, s.epaisseur / 2);
-            if (!peint) disque(forme, s.x1, s.y1, demi);
-            peint = true;
-            if (!(longueur > 0)) return;
-            var nx = -dy / longueur * demi, ny = dx / longueur * demi;
-            forme.moveTo(s.x1 + nx, s.y1 + ny);
-            forme.lineTo(s.x2 + nx, s.y2 + ny);
-            forme.lineTo(s.x2 - nx, s.y2 - ny);
-            forme.lineTo(s.x1 - nx, s.y1 - ny);
-            forme.closePath();
-            disque(forme, s.x2, s.y2, demi);
+            var largeur = Math.max(0.5, Math.round(s.epaisseur * PAS_PAR_PIXEL) / PAS_PAR_PIXEL);
+            if (!courant || courant.largeur !== largeur) {
+                courant = { largeur: largeur, chemin: new Path2D() };
+                morceaux.push(courant);
+                courant.chemin.moveTo(s.x1, s.y1);
+            } else if (s.x1 !== finX || s.y1 !== finY) {
+                courant.chemin.moveTo(s.x1, s.y1);
+            }
+            // Un segment nul ne trace rien : un cheveu le rend visible (le bout rond fait le point).
+            if (s.x2 === s.x1 && s.y2 === s.y1) courant.chemin.lineTo(s.x2 + 0.01, s.y2);
+            else courant.chemin.lineTo(s.x2, s.y2);
+            finX = s.x2; finY = s.y2;
         });
-        return forme;
+        return morceaux;
     }
 
-    /** Un disque ajouté à une forme, tourné dans le sens des quadrilatères de `contourDuStylo`. */
-    function disque(forme, x, y, rayon) {
-        // Deux demi-tours, chacun sans équivoque : un tour complet « de 0 à 2π à rebours » n'est pas lu de la même façon
-        // par tous les moteurs (un arc nul pour la norme), et un disque tourné à l'envers troue le trait.
-        forme.moveTo(x + rayon, y);
-        forme.arc(x, y, rayon, 0, -Math.PI, true);
-        forme.arc(x, y, rayon, -Math.PI, -2 * Math.PI, true);
-        forme.closePath();
+    /** L'épaisseur d'un morceau est arrondie au quart de pixel : au-delà, l'œil ne voit pas la marche. */
+    var PAS_PAR_PIXEL = 4;
+
+    function unPoint(x, y, largeur) {
+        var chemin = new Path2D();
+        chemin.moveTo(x, y);
+        chemin.lineTo(x + 0.01, y);
+        return { largeur: Math.max(1, largeur), chemin: chemin };
     }
 
     /** L'axe d'un trait du Surligneur : une courbe qui passe par les milieux, tracée d'une épaisseur constante. */
@@ -197,7 +197,7 @@ function creer(scene, options) {
         return forme;
     }
 
-    function formeDe(trait) { return trait.o === 'surligneur' ? axeDuSurligneur(trait) : contourDuStylo(trait); }
+    function formeDe(trait) { return trait.o === 'surligneur' ? axeDuSurligneur(trait) : morceauxDuStylo(trait); }
 
     /** La forme d'un trait POSÉ, calculée une fois. */
     function formeGardee(trait) {
@@ -218,8 +218,13 @@ function creer(scene, options) {
             ctx.lineJoin = 'round';
             ctx.stroke(forme);
         } else {
-            ctx.fillStyle = trait.c;
-            ctx.fill(forme);
+            ctx.strokeStyle = trait.c;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            for (var i = 0; i < forme.length; i++) {
+                ctx.lineWidth = forme[i].largeur;
+                ctx.stroke(forme[i].chemin);
+            }
         }
     }
 

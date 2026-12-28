@@ -736,6 +736,7 @@ test.describe('tableau vide · à côté d\'un document', () => {
 //   - le filtre par groupe retiré de `documentsAffiches` (js/tableau-blanc-rangement.js) → « le tableau d'un groupe n'est pas montré à l'autre » ;
 //   - `#model-toolbar` ramené sous la deuxième barre (z-index, styles.css) → « chaque geste du menu est visible et prend le toucher » ;
 //   - l'enregistrement fait sous le trimestre AFFICHÉ au lieu de celui d'ouverture → « changer de trimestre, trait pas encore enregistré » ;
-//   - le contour d'un trait refait en une seule forme gauche-puis-droite (js/tableau-blanc-moteur.js) → « un trait épais… est plein » ;
+//   - le trait du stylo REMPLI (contour unique gauche-puis-droite, ou disques tournés à l'envers) au lieu d'être tracé
+//     (js/tableau-blanc-moteur.js, `morceauxDuStylo`) → « un trait épais… est plein » ;
 //   - `pagehide` qui n'enregistre plus (js/modelisation.js) → « la page cachée en plein trait » ;
 //   - la clé de la place sans son préfixe `_codex_` → « codex enregistré » et « la page rechargée ».
