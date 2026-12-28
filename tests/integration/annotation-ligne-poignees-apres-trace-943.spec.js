@@ -20,6 +20,9 @@ const racineProjet = path.resolve(__dirname, '..', '..');
 // minimales de travauxOutils / travauxVisionneuse / travauxStockage. Canvas de 800 × 1000 px.
 
 const SOURCE = readFileSync(path.join(racineProjet, 'js', 'travaux-annotation.js'), 'utf8');
+// ↻ 28 déc. 2026 (tableau blanc, lot B2) : le dessin des formes, du texte et des tampons vit dans js/annotation-dessin.js,
+// partagé avec le tableau. Le vrai module est monté avec Annoter : ce banc juge toujours le vrai dessin.
+const DESSIN = readFileSync(path.join(racineProjet, 'js', 'annotation-dessin.js'), 'utf8');
 
 async function monter(page) {
     const erreurs = [];
@@ -39,6 +42,7 @@ async function monter(page) {
         window.travauxStockage = { obtenirAnnotationFichier: () => annotation, sauvegarderAnnotation() {} };
         window.__annotation = annotation;
     });
+    await page.addScriptTag({ content: DESSIN });
     await page.addScriptTag({ content: SOURCE });
     await page.evaluate(() => {
         travauxAnnotation.setContext({ canvasAnnotation: document.getElementById('travaux-canvas-annotation') });

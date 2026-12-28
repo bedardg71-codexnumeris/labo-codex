@@ -215,7 +215,7 @@ test.describe('tableau blanc · poser des objets', () => {
     test('une forme glissée de moins de six unités n\'est pas posée ; un glisser avec un code ne pose rien', async ({ page }) => {
         await tableauNeuf(page);
         await choisir(page, 'rectangle');
-        await glisser(page, [100, 100], [103, 102]);
+        await glisser(page, [100, 100], [104, 103]);   // cinq unités : un glisser, trop court pour une forme
         await toucher(page, 200, 200);
         await choisir(page, 'errfr_2');
         await glisser(page, [300, 300], [380, 300]);
@@ -490,24 +490,44 @@ test.describe('tableau blanc · le texte', () => {
 
 test.describe('tableau blanc · ce qui ne doit pas se perdre', () => {
     test('⭐ un objet d\'un type à venir reste dans le tableau, à son rang, après un déplacement, une suppression et un rechargement', async ({ page }) => {
-        const { id } = await tableauNeuf(page);
+        const { id, erreurs } = await tableauNeuf(page);
         await page.evaluate(async (id) => {
             await window.TableauBlancTableaux.enregistrerContenu('h2027', id, { version: 1, objets: [
                 { id: 'f1', k: 'forme', type: 'rectangle', color: '#111111', lineWidth: 2, x1: 100, y1: 100, x2: 300, y2: 200 },
-                { id: 'v1', k: 'video', src: 'film-du-lot-C', x: 100, y: 100, l: 400, h: 300 },
+                { id: 'v1', k: 'video', src: 'film-du-lot-C', x: 100, y: 100, width: 400, height: 300 },
                 { id: 'f2', k: 'forme', type: 'ligne', color: '#111111', lineWidth: 2, x1: 400, y1: 100, x2: 600, y2: 200 }] });
         }, id);
         await recharger(page);
         await ouvrirLOutil(page);
         await expect.poll(async () => { const o = await ouvert(page); return o ? o.objets : 0; }).toBe(3);
         await choisir(page, 'selection');
+        // Ni le rectangle de sélection ni le toucher ne prennent ce que le tableau ne sait pas dessiner.
+        await glisser(page, [50, 50], [650, 420]);
+        expect((await pris(page)).sort()).toEqual(['f1', 'f2']);
+        await toucher(page, 250, 300);   // dans la vidéo, hors des deux formes
+        expect(await pris(page)).toEqual([]);
         await glisser(page, [200, 100], [220, 140]);
         await toucher(page, 500, 150);
         await page.keyboard.press('Delete');
         await attendreEnregistre(page);
         const ecrits = (await base(page)).contenus[id].objets;
         expect(ecrits.map((o) => o.id)).toEqual(['f1', 'v1']);
-        expect(ecrits[1]).toEqual({ id: 'v1', k: 'video', src: 'film-du-lot-C', x: 100, y: 100, l: 400, h: 300 });
+        expect(ecrits[1]).toEqual({ id: 'v1', k: 'video', src: 'film-du-lot-C', x: 100, y: 100, width: 400, height: 300 });
         expect(ecrits[0].x1).toBe(120);
+        expect(erreurs, 'le type inconnu ne fait tomber ni le dessin ni la sélection').toEqual([]);
     });
 });
+
+// BREAK-TESTS (28 déc. 2026, Chromium) — chaque protection retirée fait rougir l'essai nommé :
+//   N1  la taille minimale d'une forme (`TAILLE_MIN`)                  → « une forme glissée de moins de six unités… »
+//   N2  un glisser avec un code ne pose rien                           → même essai
+//   N3  la copie décalée (`DECALAGE_COPIE`)                            → « glisser dans le vide prend tout… Dupliquer copie… »
+//   N4  les copies prises après « Dupliquer »                          → même essai
+//   N5  un texte vidé est retiré                                       → « toucher un texte… le rouvre… »
+//   N6  une zone validée vide ne pose rien                             → même essai
+//   N7  toucher un texte le rouvre                                     → même essai
+//   N8  le bout d'une ligne se déplace seul                            → « un coin agrandit une forme ; un bout… »
+//   N9  ce qui est déplacé reste pris                                  → « toucher prend l'objet… »
+//   N10 le trimestre clos refuse aussi les objets                      → « trimestre clos : rien ne se pose… »
+//   N11 une sorte inconnue ne se touche pas                            → « un objet d'un type à venir… »
+//   N12 une sorte inconnue n'est pas prise par le rectangle            → même essai

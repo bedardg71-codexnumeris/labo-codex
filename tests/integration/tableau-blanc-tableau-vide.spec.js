@@ -643,6 +643,12 @@ test.describe('tableau vide · le codex', () => {
         const id = await nouveauTableau(page);
         await outil(page, 'stylo').click();
         await tracer(page, ligne(200, 150, 500, 260));
+        // ↻ lot B2 : une forme et une ligne voyagent comme les traits.
+        await page.evaluate(() => window.travauxOutils.setOutilActif('rectangle'));
+        await tracer(page, ligne(600, 150, 700, 250));
+        await page.evaluate(() => window.travauxOutils.setOutilActif('fleche'));
+        await tracer(page, ligne(600, 300, 700, 380));
+        await outil(page, 'stylo').click();
         await attendreEnregistre(page);
         // Une place prise à l'écran, gardée sur l'appareil.
         await page.locator('[data-action="modelisation.tableauZoomPlus"]').click();
@@ -663,7 +669,8 @@ test.describe('tableau vide · le codex', () => {
         expect(rendu.cles.sort()).toEqual(['h2027_tableauBlanc_' + id, 'h2027_tableauxBlancs']);
         expect(rendu.aLaPlace, 'S4 : la place à l\'écran ne voyage pas').toBe(false);
         const ici = await base(page);
-        expect(ici.contenus[id].objets.length, 'le dernier trait a été écrit avant la lecture des clés').toBe(2);
+        expect(ici.contenus[id].objets.length, 'le dernier trait a été écrit avant la lecture des clés').toBe(4);
+        expect(ici.contenus[id].objets.map((o) => o.type || o.k)).toEqual(['trait', 'rectangle', 'fleche', 'trait']);
 
         const contexte = await browser.newContext({ viewport: { width: 1180, height: 820 } });
         const ailleurs = await contexte.newPage();
@@ -686,7 +693,7 @@ test.describe('tableau vide · le codex', () => {
         await ouvrirLOutil(ailleurs);
         await ailleurs.locator('#model-btn-tableaux').click();
         await ailleurs.locator('#model-tableaux-dropdown [data-action="modelisation.ouvrirTableau"]').click();
-        await expect.poll(async () => (await ouvert(ailleurs))?.objets).toBe(2);
+        await expect.poll(async () => (await ouvert(ailleurs))?.objets).toBe(4);
         await expect.poll(() => encre(ailleurs, 2), 'l\'encre venue du codex est peinte').toBeGreaterThan(50);
         await contexte.close();
     });

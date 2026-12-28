@@ -16,6 +16,9 @@ const racineProjet = path.resolve(__dirname, '..', '..');
 // LE BANC : celui de #889, le module seul dans une page nue.
 
 const SOURCE = readFileSync(path.join(racineProjet, 'js', 'travaux-annotation.js'), 'utf8');
+// ↻ 28 déc. 2026 (tableau blanc, lot B2) : le dessin des formes, du texte et des tampons vit dans js/annotation-dessin.js,
+// partagé avec le tableau. Le vrai module est monté avec Annoter : ce banc juge toujours le vrai dessin.
+const DESSIN = readFileSync(path.join(racineProjet, 'js', 'annotation-dessin.js'), 'utf8');
 const DIX_LIGNES = Array.from({ length: 10 }, (_, i) => 'Ligne numéro ' + (i + 1) + ' du commentaire dicté').join('\n');
 
 async function monter(page, texte = { id: 'TXT_1', x: 0.1, y: 0.1, text: DIX_LIGNES, fontSize: 20, color: '#ff0000', width: 0.6 }) {
@@ -35,6 +38,7 @@ async function monter(page, texte = { id: 'TXT_1', x: 0.1, y: 0.1, text: DIX_LIG
         window.travauxStockage = { obtenirAnnotationFichier: () => annotation, sauvegarderAnnotation() {} };
         window.__annotation = annotation;
     }, texte);
+    await page.addScriptTag({ content: DESSIN });
     await page.addScriptTag({ content: SOURCE });
     await page.evaluate(() => {
         travauxAnnotation.setContext({ canvasAnnotation: document.getElementById('travaux-canvas-annotation') });

@@ -26,8 +26,8 @@
    (js/tableau-blanc-tableaux.js), le canevas et les gestes (js/tableau-blanc-moteur.js), ce qu'on voit du menu
    (js/tableau-blanc-menu.js). Un tableau et un document s'excluent : ouvrir l'un ferme l'autre après l'avoir
    enregistré. La barre est celle d'Annoter ; ses boutons arrivent au tableau par `travauxAnnotation.setContext({ moteur })`.
-   Les outils que ce lot ne porte pas encore (Sélection, Texte, Formes, Lignes, Codes, Tampons) ne sont pas montrés
-   tant qu'un tableau est ouvert (`.tableau-ouvert`, styles.css).
+   Lot B2 : le tableau porte toute la barre, palettes Codes et Tampons comprises (js/tableau-blanc-objets.js) ; seul le
+   Polygone n'y est pas montré (`.tableau-ouvert`, styles.css).
 
    DEPENDANCES:
    - travaux-stockage.js (stockage blobs IndexedDB)
