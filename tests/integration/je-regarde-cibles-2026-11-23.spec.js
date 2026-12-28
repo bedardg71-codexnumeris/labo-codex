@@ -297,6 +297,13 @@ for (const [L, H] of TAILLES) {
         expect(await caseDeMarmotte(page).getAttribute('title')).toContain('niveau retenu Acquis, 3 inscriptions, dont 1 trace sans niveau');
         await caseDeMarmotte(page).click();
         await bulleEst(page, 8, 0, { contour: true });
+        // #1385 (28 déc. 2026) : « Fermer », que la bulle demande de toucher, et la ligne « Niveau retenu », qu'elle cite,
+        // sont ensemble à l'écran. Avant, « Fermer » sortait de 68 px par le haut à 1180 × 820.
+        await expect.poll(() => page.evaluate(() => {
+            const f = document.querySelector('.tc-fenetre, [data-tc-bloc]');
+            const dans = (el) => { if (!el) return 'absent'; const r = el.getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 ? 'vu' : 'hors (' + Math.round(r.top) + ')'; };
+            return [dans(document.querySelector('[data-tc-bloc] .modal-actions [data-tc="fermer"]')), dans(document.querySelector('.tc-historique .tc-retenu'))].join(' / ') + (f ? '' : ' sans fenêtre');
+        }), { message: '« Fermer » et « Niveau retenu » à l\'écran, à ' + L + ' × ' + H, timeout: 5000 }).toBe('vu / vu');
         expect(await texte(fenetre(page).locator('.tc-retenu .tc-retenu-ligne').first())).toBe('Niveau retenu : 3 · Acquis, inscrit le 1er octobre 2025.');
         expect((await fenetre(page).locator('.tc-historique-liste .tc-entree-tete').allTextContents()).map(sansInsecable)).toEqual([
             '1er octobre 2025 3 · Acquis niveau retenu Production : Stratégies de lecture sur « Marine »',

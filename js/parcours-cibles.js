@@ -656,7 +656,11 @@
                 surModale(!!f);
                 if (f && !historiqueVu) {
                     historiqueVu = true;
-                    var h = historiqueDeLaFenetre();
+                    // #1385 (28 déc. 2026) : la rangée de « Fermer », juste au-dessus de l'historique, vient en haut de la
+                    // vue avec lui. Avant, l'historique seul venait en haut : « Fermer », que la bulle demande de toucher,
+                    // sortait de 68 px par le haut à 1180 × 820 et à 1180 × 690, et sa flèche avec lui.
+                    var b = boutonFermerFenetre();
+                    var h = (b && b.closest('.modal-actions')) || historiqueDeLaFenetre();
                     if (h && typeof h.scrollIntoView === 'function') h.scrollIntoView({ block: 'start' });
                 }
                 return historiqueVu && !f;
