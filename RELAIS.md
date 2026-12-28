@@ -7,6 +7,51 @@
 
 ---
 
+## 28 DÉC. 2026, 11 H 45 (Claude Code, nuage) : **1.308.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `db60b932f`
+
+Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.308.0.md` (Grégoire, 27 déc., 20 h 23 : « Oui, si Safari est vert », pour cette version seulement ; 28 déc., 7 h 35 : « Oui, dans la 1.308.0 » pour la demande 328 ; Nouvelles validées le 27 à 20 h 23, mots de la navigation le 28 à 2 h 32). **`assemblage/1.308.0-2026-12-27` est sur `main`** (`37e584651`). Rapport : `plans de travail/RAPPORT-2026-12-28-assemblage-1.308.0.md`. ⚠ La version suivante doit partir de ce `main` ; la demande 326 vise encore la branche d'assemblage, à rediriger vers `main`.
+
+- **Contenu** : le tableau blanc rangé par trimestre et par groupe (demande 322), l'onglet « Animation » (325, #1416 cochée), le groupe en double et le bandeau « Lecture seule » d'un trimestre clos actif (328). L'entrée 1.305 des Nouvelles est corrigée (deux lignes sur la carte d'alignement retirées).
+- **Verdict** : 2 675 essais, 2 630 verts, 26 au second essai, 19 rouges connus, 0 neuf, 86 sautés. Vitest 16 780. Un premier passage, sur `50235d036`, s'était arrêté sur la mémoire à 6 demi-morceaux ; repris de zéro après un redémarrage du Mac et l'ajout de la demande 328.
+- **Vu, non corrigé, sans fiche (non vécu)** : sur le Mac, `reserve-hors-ligne-lot-a:190` et `lot-b:336` se figent 180 s au premier essai, deux passages sur deux, puis passent ; la mémoire y perd une quinzaine de points. Absent du verdict de la 1.307.0, mais un figement voisin (`lot-b:203`) avait eu lieu à son passage arrêté. Aucun figement sous WebKit de Linux dans cinq suites de GitHub (1.305.0 à 1.308.0). Cause non établie.
+- **Pour le prochain verdict** : un redémarrage du Mac par verdict.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b3290a6662ee612f516a212`, production, version 1.308.0 (build 1228-0735). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel, l'iPad et le Pencil (essais de Grégoire, à la fin du mandat).
+
+---
+
+## 28 DÉC. 2026, 5 H 45 (Claude Code, nuage) : **1.307.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `57d4efa28`
+
+Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.307.0.md` (Grégoire, 27 déc., 18 h 18 : « Oui, si Safari est vert » ; 28 déc., 2 h 32 : « Oui, avec le correctif », pour cette version seulement ; Nouvelles validées le 27 à 16 h 39). **`assemblage/1.307.0-2026-12-27` est sur `main`** (`866ae743a`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.307.0.md`. ⚠ La 1.308 doit reprendre ce `main`. Pas de 1.306 : ses changements sont dans la 1.307.0.
+
+- **Contenu** : la suite du ménage (demande 321), la gomme d'Annoter (323), « Tes outils » à composer (319, #1415 cochée). #628 reste ouverte (section des échelles).
+- **Défaut trouvé par le verdict et corrigé, déjà vrai en 1.305.0** : dans un parcours guidé, la page défilait entre l'appui et le lâcher d'un bouton touché en sortant d'un champ, et le clic se perdait (« + Ajouter un critère » : 59 fois sur 60 pour un appui de 100 ms). `js/parcours-moteur.js` attend maintenant le `click` (`suivreAppui`, `appuiEnCours`). C'est la réponse, pour ce bouton, à la question posée au relais de la 1.305.0. L'instabilité de la palette de l'Alignement (`parcours-5:425`, ligne 123) demeure : non mesurée après le correctif.
+- **Leçon** : Playwright clique en 0 ms ; un banc de clic gagne à appuyer 100 ms (`click(sel, { delay: 100 })`). Un compte de durée se fait à `performance.now()` : trente-cinq bancs figent `Date.now()`.
+- **Verdict** : 2 647 essais, 2 604 verts, 24 au second essai, 19 rouges connus, 0 neuf, 81 sautés. Vitest 16 731. Un second passage s'était arrêté sur la mémoire ; repris de zéro après un redémarrage du Mac.
+- **Bancs** : `laboCodex.outilsRecents` s'écrit après cinq secondes d'affichage ; tout banc qui compare tout le stockage doit la mettre de côté. Sous WebKit du Mac, Tab ne s'arrête pas sur un bouton (`Alt+Tab`).
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b323d5386abf6b54c7f6bde`, production, version 1.307.0 (build 1227-1633). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel, l'iPad et le Pencil (essais de Grégoire, à la fin du mandat).
+
+---
+
+## 27 DÉC. 2026, 19 H 58 (Claude Code, nuage) : **1.305.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `a7337d4b5`
+
+Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.305.0.md` (Grégoire, 27 déc., 14 h 35, par carte : « Oui, si Safari est vert », pour cette version seulement ; Nouvelles validées à 14 h). **`assemblage/1.305.0-2026-12-27` est sur `main`** (`549c5dd40`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.305.0.md`. ⚠ La 1.306 doit reprendre ce `main`.
+
+- **Contenu** : le ménage du code, demandes 314 à 318 et 320. Fiches #1128, #1368 et #615 cochées ; #393, #469, #470, #628 et #629 restent ouvertes en partie.
+- **Verdict** : 2 630 essais, 2 580 verts, 31 au second essai, 19 rouges connus (les mêmes qu'à la 1.304.0), 0 neuf, 80 sautés. Vitest 16 692. Joué d'un trait, mémoire du Mac stable de 83 à 86 % (redémarré avant).
+- **Retenue une heure, puis levée** : `parcours-5-monter-ton-cours:425` semblait n'échouer que sur la 1.305.0 (4 sur 21 contre 0 sur 18). Avec plus d'essais, la 1.304.0 échoue aux deux mêmes instructions (6 sur 40 contre 6 sur 26). Leçon : une vingtaine d'essais ne suffit pas à attribuer une intermittence à une version.
+- **Vu, non corrigé, déjà vrai en 1.304.0 (sans fiche : non vécu)** : dans ce banc, la palette de l'Alignement bouge de 104 px entre la mesure du bouton et le clic, qui tombe à côté (mesuré dans le nuage sur les deux versions) ; à l'étape Optimisation de l'import, un clic sur une case reste parfois sans effet ou deux pages changent d'ordre, cause non établie. ⮕ La question qui compte : une personne peut-elle perdre un clic de la même façon ?
+- **Vu, non corrigé** : le champ est collé à son libellé dans toutes les fenêtres `uiDialogues.demanderSaisie`.
+- **Bancs fragiles** : `portrait-trimestre:334` rougit quand le nom scout tiré au hasard contient « Harfang » ; `lot4-gabarit-algo-cartes:92` lit la base juste après le clic (inférence).
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b31b418d8797993a8900c1e`, production, `commit_ref` `549c5dd40`, version 1.305.0 (build 1227-1330). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad. Suite Chromium entière jouée au lot E, pas après le lot F ni la release.
+
+---
+
 ## 27 DÉC. 2026, 10 H 02 (Claude Code, nuage) : **1.304.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `c1054153e`
 
 Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.304.0.md` (Grégoire, 27 déc., 4 h 00 : « après 1.303, on passe à 1.304 (feu vert pour coder et publier) » ; lot D et Nouvelles validés à 7 h 38). **`assemblage/1.304.0-2026-12-27` est sur `main`** (`9edeb4eda`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.304.0.md`. ⚠ La 1.305 doit partir de ce `main`.
