@@ -305,6 +305,8 @@ test.describe('tableau vide · les outils du lot', () => {
             const x = c.getContext('2d');
             const points = [];
             for (let px = 230; px <= 470; px += 3) for (const py of [298, 303, 308]) points.push([px, py]);
+            // Les deux bouts ronds de l'aller-retour (Grégoire, 8 h 25 : « particulièrement aux extrémités »).
+            for (let dx = -6; dx <= 6; dx += 0.5) for (let dy = -6; dy <= 6; dy += 0.5) if (Math.hypot(dx, dy) <= 3) { points.push([200 + dx, 303 + dy]); points.push([489 + dx, 303 + dy]); }
             // Tout le disque que la boucle recouvre (rayon 6, demi-épaisseur d'environ 10) : sondé point par point.
             for (let dx = -9; dx <= 9; dx += 0.5) for (let dy = -9; dy <= 9; dy += 0.5) if (Math.hypot(dx, dy) <= 9) points.push([350 + dx, 420 + dy]);
             let vus = 0;

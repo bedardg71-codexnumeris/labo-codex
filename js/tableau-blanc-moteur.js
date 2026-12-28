@@ -146,7 +146,7 @@ function creer(scene, options) {
             { points: C.pointsPourAnnoter(trait), tool: 'stylo', lineWidth: trait.e, largeurAuTrace: 1 }, 1, 1);
         var forme = new Path2D();
         if (trace.point) {
-            forme.arc(trace.point.x, trace.point.y, Math.max(0.5, trace.point.rayon), 0, Math.PI * 2);
+            disque(forme, trace.point.x, trace.point.y, Math.max(0.5, trace.point.rayon));
             return forme;
         }
         // Chaque segment est un quadrilatère, chaque jointure un disque, TOUS tournés dans le même sens : le remplissage
@@ -173,8 +173,11 @@ function creer(scene, options) {
 
     /** Un disque ajouté à une forme, tourné dans le sens des quadrilatères de `contourDuStylo`. */
     function disque(forme, x, y, rayon) {
+        // Deux demi-tours, chacun sans équivoque : un tour complet « de 0 à 2π à rebours » n'est pas lu de la même façon
+        // par tous les moteurs (un arc nul pour la norme), et un disque tourné à l'envers troue le trait.
         forme.moveTo(x + rayon, y);
-        forme.arc(x, y, rayon, 0, Math.PI * 2, true);
+        forme.arc(x, y, rayon, 0, -Math.PI, true);
+        forme.arc(x, y, rayon, -Math.PI, -2 * Math.PI, true);
         forme.closePath();
     }
 
