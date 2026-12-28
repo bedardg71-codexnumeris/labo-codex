@@ -181,6 +181,7 @@
             }
             grilleReference.value = grilleRefId;
         }
+        _rendreAvisCriteresVoisins();   // #1391 : sous le sélecteur, les critères voisins de la grille lue
 
         // Fenêtre d'analyse des patterns.
         // #823 (10 sept. 2026) — LE CHAMP LISAIT UNE PRÉFÉRENCE QUE PERSONNE NE
@@ -283,6 +284,11 @@
         }
     }
 
+    /** #1391 : l'avis des critères voisins (js/depistage-criteres-voisins.js), en lecture seule. */
+    function _rendreAvisCriteresVoisins() {
+        if (window.CriteresVoisinsDepistage) window.CriteresVoisinsDepistage.rendre();
+    }
+
     function _estEnDemo() {
         return typeof estEnModeDemo === 'function' && estEnModeDemo();
     }
@@ -323,6 +329,7 @@
         // grille actuellement désignée, et l'utilisateur a quand même choisi de
         // la retirer. Sinon on ne touche pas à ce qu'il a réglé.
         resultats.push(_sauvegarderGrilleReferenceSiFiable() !== false);
+        _rendreAvisCriteresVoisins();   // #1391 : l'avis suit la grille qui vient d'être choisie
 
         definir('depistageAcp', document.getElementById('v2-pref-depistage-acp')?.checked !== false);
         definir('afficherGraphiques', document.getElementById('v2-pref-graphiques')?.checked !== false);

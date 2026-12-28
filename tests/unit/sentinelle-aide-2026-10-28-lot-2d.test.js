@@ -193,9 +193,9 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(normaliser).toMatch(/replace\(\/\\s\+\/g, ''\)/);
         // #1322 : une seule fonction. ↻ 1.300 (décision de Grégoire du 24 déc. 2026) : l'égalité seule ; le rapprochement
         // par le début est éteint, et seul l'outil de mesure le rallume, en lecture seule. L'Aide le disait déjà (plus bas).
-        expect(tranche(calculs, 'function _nomsDeCritereSeRepondent(', '\n}')).toMatch(/if \(nomA === nomB\) return true;\s*return _rapprochementParLeDebut && \(nomA\.startsWith\(nomB\) \|\| nomB\.startsWith\(nomA\)\);/);
-        expect(calculs).toMatch(/let _rapprochementParLeDebut = false;/);
-        expect(calculs).not.toMatch(/_rapprochementParLeDebut = true;(?!\s*try \{ return fn\(\); \})/);
+        // ↻ lot B de janvier (28 déc. 2026, #1391) : l'outil de mesure et son rappel de l'ancienne règle sont partis.
+        expect(tranche(calculs, 'function _nomsDeCritereSeRepondent(', '\n}')).toMatch(/\{\s*return nomA === nomB;\s*$/);
+        expect(calculs).not.toMatch(/startsWith\(nomB\)|_rapprochementParLeDebut/);
         expect(calculs).toMatch(/return !!nomRef && _nomsDeCritereSeRepondent\(nomRef, nomEval\);/);
         expect(calculs).toContain('#739 : les points d\'abord, le\n * niveau sinon');
         // ↻ 1.278 (lot C des traces, 16 déc. 2026) : le tri « au score, la pondération à un point près » est parti avec

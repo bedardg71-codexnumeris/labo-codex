@@ -262,7 +262,7 @@ describe('B-RAI · le pattern, la cible et le palier RàI lisent le dernier nive
         expect(calculs.match(/diagnostiquerForcesChallenges\(da(, \{ mode: 'criteres' \})?\)/g).length).toBeGreaterThanOrEqual(3);
         expect(calculs).not.toMatch(/diagnostiquerForcesChallenges\(moyennes/);
         expect(sansCommentaires(source('js/interventions.js'))).toContain("diagnostiquerForcesChallenges(da, { mode: 'criteres' }).defis");
-        expect(sansCommentaires(source('js/rapprochement-criteres-mesure.js'))).toContain('diagnostiquerForcesChallenges(da)');
+        // ↻ lot B de janvier (28 déc. 2026, #1391) : l'outil de console qui l'appelait aussi est parti avec son fichier.
         // Le lecteur pur ne lit ni le stockage ni un seuil en pourcentage.
         const pur = sansCommentaires(source('js/pratiques/objet-suivi.js'));
         expect(pur).not.toMatch(/\bdb\.|obtenirDonneesSelonMode|obtenirSeuil|localStorage|document\./);
