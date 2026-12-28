@@ -21,6 +21,18 @@
 
     var CHANGELOG = [
         {
+            // 1.308 (27 déc. 2026 : demande n° 322, lot A du tableau blanc).
+            // Titre et lignes VALIDÉS par Grégoire le 27 déc. 2026, 19 h 23 (Toronto).
+            version: '1.308',
+            couleur: 'vert',
+            titre: 'Le tableau blanc, rangé par groupe et par trimestre',
+            items: [
+                'Tableau blanc&nbsp;: dans Labo&nbsp;› Animation, l’outil «&nbsp;Modélisation&nbsp;» s’appelle maintenant «&nbsp;Tableau blanc&nbsp;». Il sert à montrer et à annoter un document devant le groupe, à tout moment du cours.',
+                'Par groupe et par trimestre&nbsp;: chaque document reste avec le groupe et le trimestre où tu l’as ouvert. Tes documents d’avant sont rangés d’eux-mêmes dans le trimestre où tu les as annotés, avec leurs annotations.',
+                'Reprendre…&nbsp;: ce bouton pose dans le groupe affiché un document d’un autre groupe ou d’un autre trimestre, sans ses annotations. Celui d’origine ne change pas.'
+            ]
+        },
+        {
             // 1.307 (27 déc. 2026 : demandes n° 319, 321 et 323). Il n'y a pas d'entrée 1.306 : le ménage (n° 321) sort dans cette version et ne change rien à l'écran.
             // Titre et lignes proposés par le fil « Assembler les versions 1.306 et 1.307 », VALIDÉS par Grégoire le 27 déc. 2026, 16 h 39 (Toronto).
             version: '1.307',
