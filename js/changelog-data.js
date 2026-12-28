@@ -21,6 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.309 (28 déc. 2026 : demandes n° 329, 334, 335, 339, 340 et 343).
+            // Titre et lignes proposés par le fil « Assembler les versions 1.309 et 1.310 », soumis à Grégoire le 28 déc. 2026.
+            version: '1.309',
+            couleur: 'vert',
+            titre: 'Un toucher ne change plus une note',
+            items: [
+                'Tableau de notation&nbsp;: toucher une case ouvre maintenant un menu. Une case vide s’inscrit dès ton choix&nbsp;; remplacer ou retirer un résultat demande une confirmation. «&nbsp;Annuler&nbsp;» paraît ensuite au bas de l’écran.',
+                'Trimestre clos&nbsp;: sans «&nbsp;Permission d’écriture&nbsp;», les cases du tableau ne répondent plus au toucher.',
+                'Réunion de deux codex&nbsp;: les présences des deux appareils se réunissent. Si une séance n’a pas la même saisie des deux côtés, tu choisis laquelle garder.',
+                'Carte d’alignement&nbsp;: sous la chaîne des étapes, «&nbsp;Ce que la carte ne relie pas&nbsp;» nomme les productions sans bloc Évaluation et les blocs sans production.',
+                'Suivi › Dépistage&nbsp;: un avis nomme les critères évalués que le dépistage ne lit pas, parce que leur nom ressemble à celui d’un critère de la grille sans être le même.',
+                'Pratiques&nbsp;: modifier la fiche d’une pratique créée dans une ancienne version ne lui retire plus son échelle, sa règle ni sa note.'
+            ]
+        },
+        {
             // 1.308 (27 déc. 2026 : demande n° 322, lot A du tableau blanc, et la nouvelle navigation).
             // Titre et lignes VALIDÉS par Grégoire le 27 déc. 2026, 20 h 23 (Toronto).
             version: '1.308',
