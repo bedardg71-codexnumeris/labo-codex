@@ -54,8 +54,8 @@
         sansEchelle: 'Ni tes productions ni ta pratique n’ont d’échelle dont les niveaux portent une valeur : aucun niveau ne peut être saisi.',
         legendeStd: ['Plein : compte dans la note', 'Contour : évaluée, non retenue', 'Pointillé : à saisir', 'Point : évaluée avec une grille'],
         legendeSpe: ['✓ Acceptable', '✗ Non acceptable', 'Pointillé : à saisir', 'Point : évaluée avec une grille'],
-        aideStd: 'Touche une case pour changer le niveau. Au clavier : la lettre du niveau, Retour arrière pour vider, les flèches pour se déplacer.',
-        aideSpe: 'Touche une case pour changer le résultat. Au clavier : A ou N, Retour arrière pour vider, les flèches pour se déplacer.',
+        aideStd: 'Touche une case pour choisir le niveau. Au clavier : la lettre du niveau, Retour arrière pour vider, les flèches pour se déplacer.',
+        aideSpe: 'Touche une case pour choisir le résultat. Au clavier : A ou N, Retour arrière pour vider, les flèches pour se déplacer.',
         // Le raccourci du poste (Cowork, 9 nov. 2026, 16 h 21) : ⌘Z sur Mac et iPad, Ctrl+Z ailleurs ; le reste de la phrase validée ne bouge pas.
         annulerAuClavier: (raccourci) => `${raccourci} annule le dernier geste.`,
         palierEchec: 'palier d’échec',
@@ -80,6 +80,16 @@
         legendeReprise: '↻ : une reprise est inscrite. Touche la case pour voir les deux résultats.',
         repriseInscrite: 'une reprise est inscrite',
         fermer: 'Fermer',
+        /* LE MENU AU TOUCHER (28 déc. 2026, demande de Grégoire : un toucher ne change plus une note ; il ouvre un menu,
+           et remplacer ou retirer un résultat qui existe se confirme). PROPOSÉS par Claude Code, à relire par Grégoire :
+           `retirerCeResultat`, `remplacerPar`, `retirerQuestion`, `remplacer`, `retirer`, `neRienChanger`. `aideStd` et
+           `aideSpe` disent maintenant « choisir » au lieu de « changer ». */
+        retirerCeResultat: 'Retirer ce résultat',
+        remplacerPar: (avant, apres) => `Remplacer « ${avant} » par « ${apres} » ?`,
+        retirerQuestion: (avant) => `Retirer le résultat « ${avant} » ?`,
+        remplacer: 'Remplacer',
+        retirer: 'Retirer',
+        neRienChanger: 'Ne rien changer',
         /* NIVEAU OU NOTE CHIFFRÉE (20 déc. 2026). Mots de Grégoire (8 h 57 : « une simple option d'affichage : niveau ou
            note chiffrée » ; 9 h 03 : un niveau est aussi une note, il n'est simplement pas chiffré ; « Afficher : Niveau |
            Note chiffrée » accepté). `noteChiffreeDite` (ce que le lecteur d'écran lit d'une case) est PROPOSÉ. */
@@ -803,8 +813,11 @@
         const deux = paire ? `<p class="tn-panneau-resultats">${esc(MOTS.deuxResultats(_resultatEnMots(paire.premiere, production, ctx), _resultatEnMots(paire.reprise, production, ctx)))}</p>` : '';
         const bouton = (geste, mot, plus) => `<button type="button" class="btn btn-neutre" data-tn-geste="${esc(geste)}"${plus || ''}>${esc(mot)}</button>`;
         let gestes;
+        if (_panneau.confirmer !== undefined && !ctx.points) return _confirmationHTML(ctx, production, titre, bouton);
         if (_panneau.pour && !ctx.points) {
-            gestes = D().niveauxSaisissables(_echelleDe(ctx, production.id)).map(n => bouton('niveau', `${n.code} ${n.nom}`, ` data-valeur="${esc(n.code)}"`)).join('');
+            // Les valeurs de la colonne (les niveaux de son échelle, ou acceptable et non acceptable) ; celle que la case
+            // porte est marquée. Une case qui porte un seul résultat offre aussi de le retirer.
+            gestes = _menuDesValeursHTML(ctx, production, bouton, !paire);
         } else {
             // Deux résultats : chaque bouton dit lequel il modifie (amendement 6). Un seul : « Modifier ce résultat ».
             gestes = paire ? bouton('premiere', MOTS.modifierPremier) + bouton('laReprise', MOTS.modifierReprise)
@@ -812,6 +825,43 @@
         }
         return `<div class="tn-panneau" role="group" aria-label="${esc(titre)}"><p class="tn-panneau-titre">${esc(titre)}</p>${deux}
             <p class="tn-panneau-gestes">${gestes}${bouton('fermer', MOTS.fermer)}</p></div>`;
+    }
+
+    /**
+     * La valeur que le geste du panneau remplacerait : celle de la copie visée (le premier résultat, la reprise, ou la
+     * seule copie de la case). `null` : rien n'est remplacé (une case vide, ou une reprise à inscrire).
+     */
+    function _copieVisee(ctx, p) {
+        if (p.pour === 'reprise') return null;
+        const paire = D().paireDeLaCase(ctx.evaluations, p.da, p.production);
+        return (paire ? (p.pour === 'premiere' ? paire.premiere : paire.reprise) : D().copieDeLaCase(ctx.evaluations, p.da, p.production)) || null;
+    }
+
+    function _valeurVisee(ctx, p) {
+        const copie = _copieVisee(ctx, p);
+        const valeur = copie ? D().etatDeLaCase(copie, ctx.famille, false).valeur : '';
+        return valeur === '' || valeur == null ? null : String(valeur);
+    }
+
+    /** Le menu d'une case : une valeur par bouton, celle de la case marquée, et « Retirer ce résultat » s'il y a lieu. */
+    function _menuDesValeursHTML(ctx, production, bouton, seule) {
+        const actuelle = _valeurVisee(ctx, _panneau);
+        const motDe = (v) => (ctx.famille === 'SPE' ? _motDeLaValeur(v, ctx, production.id) : `${v} ${_motDeLaValeur(v, ctx, production.id)}`);
+        const valeurs = _cycleDe(ctx, production.id).filter(v => v !== '')
+            .map(v => bouton('niveau', motDe(v), ` data-valeur="${esc(v)}" aria-pressed="${v === actuelle ? 'true' : 'false'}"`)).join('');
+        return valeurs + (actuelle !== null && _panneau.pour === 'modifier' && seule ? bouton('vider', MOTS.retirerCeResultat) : '');
+    }
+
+    /** Remplacer ou retirer un résultat qui existe se confirme : la question dit ce qui part et ce qui vient. */
+    function _confirmationHTML(ctx, production, titre, bouton) {
+        // Le résultat qui part se nomme par l'échelle sous laquelle il a été saisi, si la colonne en a changé depuis.
+        const copie = _copieVisee(ctx, _panneau);
+        const avant = _motDeLaValeur(_valeurVisee(ctx, _panneau) || '', ctx, production.id, (copie && copie.echelleId) || null);
+        const retrait = _panneau.confirmer === '';
+        const question = retrait ? MOTS.retirerQuestion(avant) : MOTS.remplacerPar(avant, _motDeLaValeur(_panneau.confirmer, ctx, production.id));
+        return `<div class="tn-panneau" role="group" aria-label="${esc(titre)}"><p class="tn-panneau-titre">${esc(titre)}</p>
+            <p class="tn-panneau-resultats" role="alert">${esc(question)}</p>
+            <p class="tn-panneau-gestes">${bouton('confirmer', retrait ? MOTS.retirer : MOTS.remplacer)}${bouton('fermer', MOTS.neRienChanger)}</p></div>`;
     }
 
     /** Le raccourci que la légende affiche : celui du poste. Le code, lui, accepte ⌘Z et Ctrl+Z partout. */
@@ -1216,15 +1266,10 @@
         }, DELAI_INDICES_MS);
     }
 
-    function _valeurActuelle(bouton, ctx) {
-        const ev = D().copieDeLaCase(ctx.evaluations, bouton.dataset.da, bouton.dataset.production);
-        return ev ? D().etatDeLaCase(ev, ctx.famille, false).valeur : '';
-    }
-
-    function _appliquer(bouton, valeurOuSuivante) {
+    /** La valeur qu'une touche du clavier a désignée s'inscrit dans la case. */
+    function _appliquer(bouton, valeur) {
         const ctx = construireContexte();
         if (ctx.etat !== 'ok') return;
-        const valeur = (valeurOuSuivante === null) ? D().valeurSuivante(_cycleDe(ctx, bouton.dataset.production), _valeurActuelle(bouton, ctx)) : valeurOuSuivante;
         const focus = { da: bouton.dataset.da, production: bouton.dataset.production };
         ecrireCase(focus.da, focus.production, valeur);
         rendre(focus);
@@ -1292,6 +1337,33 @@
         rendre(focus);
     }
 
+    /** Le panneau inscrit la valeur choisie (ou confirmée), se ferme, et la note est annoncée. */
+    function _ecrireDuPanneau(p, valeur, focus) {
+        _panneau = null;
+        ecrireCase(p.da, p.production, valeur, { pour: p.pour === 'modifier' ? undefined : p.pour });
+        rendre(focus);
+        _annoncerNote(p.da);
+    }
+
+    /** Une valeur choisie au menu. Un résultat qui existe ne se remplace ni ne se retire sans confirmation ; le même
+        niveau ne change rien ; une case vide s'inscrit tout de suite. */
+    function _surChoixDuMenu(p, valeur, ctx, focus) {
+        const actuelle = _valeurVisee(ctx, p);
+        if (valeur === (actuelle === null ? '' : actuelle)) { _panneau = null; rendre(focus); return; }
+        if (actuelle !== null) { _panneau = Object.assign({}, p, { confirmer: valeur, neuf: true }); rendre(focus); return; }
+        _ecrireDuPanneau(p, valeur, focus);
+    }
+
+    /**
+     * Un trimestre clos sans « Permission d'écriture » : les cases ne répondent plus (28 déc. 2026, cas vécu par Grégoire :
+     * une case frôlée affichait « Non enregistré », et laissait croire à une note changée). L'écriture reste gardée par
+     * js/modes.js ; ici, on ne l'offre simplement pas. Une case évaluée avec une grille s'ouvre toujours : elle se lit.
+     */
+    function _lectureSeule() {
+        if (typeof window.estTrimestreArchive !== 'function' || !window.estTrimestreArchive()) return false;
+        return !document.body.classList.contains('mode-ecriture-temp');
+    }
+
     /** Un geste du panneau d'une case : « Modifier ce résultat », « Inscrire une reprise », un niveau, « Fermer ». */
     function _surGesteDuPanneau(bouton) {
         const p = _panneau;
@@ -1299,12 +1371,10 @@
         const geste = bouton.dataset.tnGeste;
         const focus = { da: p.da, production: p.production };
         const ctx = construireContexte();
-        if (geste === 'fermer' || ctx.etat !== 'ok') { _panneau = null; rendre(focus); return; }
-        if (geste === 'niveau') {
-            _panneau = null;
-            ecrireCase(p.da, p.production, bouton.dataset.valeur, { pour: p.pour });
-            rendre(focus);
-            _annoncerNote(p.da);
+        if (geste === 'fermer' || ctx.etat !== 'ok' || _lectureSeule()) { _panneau = null; rendre(focus); return; }
+        if (geste === 'niveau' || geste === 'vider') { _surChoixDuMenu(p, geste === 'vider' ? '' : bouton.dataset.valeur, ctx, focus); return; }
+        if (geste === 'confirmer') {
+            if (p.confirmer !== undefined) _ecrireDuPanneau(p, p.confirmer, focus);
             return;
         }
         if (ctx.points) { _ouvrirSaisie(p.da, p.production, geste); return; }
@@ -1328,6 +1398,7 @@
 
     /** Un toucher sur une case qu'on peut écrire : le panneau, le champ de nombre, ou le niveau suivant. */
     function _toucherLaCase(da, production) {
+        if (_lectureSeule()) return;
         const ctx = construireContexte();
         if (ctx.etat !== 'ok') return;
         // Une case qui porte déjà ses deux résultats, ou un résultat dans une pratique qui offre la reprise : le panneau
@@ -1341,7 +1412,12 @@
             return;
         }
         if (ctx.points) { _ouvrirSaisie(da, production, 'modifier'); return; }
-        _appliquer({ dataset: { da, production } }, null);
+        // 28 déc. 2026 : un toucher ne passe plus au niveau suivant (un frôlement changeait une note). Il ouvre le menu
+        // des valeurs de la colonne ; une case vide s'inscrit au choix, une case qui porte un résultat demande de confirmer.
+        _saisie = null;
+        _messageSaisie = '';
+        _panneau = { da, production, pour: 'modifier', neuf: true };
+        rendre({ da, production });
     }
 
     /* Un toucher sur une AUTRE case pendant qu'un champ est ouvert : le champ perd le curseur, s'inscrit, et le tableau est
@@ -1402,7 +1478,7 @@
         // (une case faite avec une grille) : laissée au navigateur, elle ramenait à la page précédente sous WebKit
         // (mesuré le 9 nov. au banc, groupe 3). Safari la désactive par défaut depuis sa version 10 ; d'autres réglages non.
         if (e.key === 'Backspace' || e.key === 'Delete') e.preventDefault();
-        if (bouton.dataset.evaluation) return;
+        if (bouton.dataset.evaluation || _lectureSeule()) return;
         const ctx = construireContexte();
         if (ctx.etat !== 'ok') return;
         if (ctx.points) { _surToucheEnPoints(e, bouton, ctx); return; }

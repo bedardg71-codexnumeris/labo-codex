@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { choisirAuMenu } from './harness/menu-du-tableau.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -114,11 +115,16 @@ test.describe('Tableau de notation · sa sous-section (11 nov. 2026)', () => {
 });
 
 test.describe('Tableau de notation · standards', () => {
-    test('toucher une case fait le tour des niveaux et écrit un résultat sans grille ; la note suit, comme à l\'export', async ({ page }) => {
+    // ↻ 28 déc. 2026 : le toucher ouvrait le niveau suivant ; il ouvre maintenant le menu des niveaux de la colonne.
+    test('toucher une case ouvre le menu des niveaux ; le choix écrit un résultat sans grille ; la note suit, comme à l\'export', async ({ page }) => {
         const erreurs = await monter(page, 'STD', [COPIE_GRILLE]);
         await expect(page.locator('#tableau-notation-hote .tn-case')).toHaveCount(4 * 5);
         await expect(page.locator('#evaluations-liste'), 'la Liste n\'est pas à l\'écran').toBeHidden();
-        for (let i = 0; i < 4; i++) await kase(page, 1, 1).click();   // '' → PS → I → D → M
+        await kase(page, 1, 1).click();
+        await expect(page.locator('.tn-panneau [data-tn-geste="niveau"]')).toHaveText(['PS Préstructurel', 'I Incomplet', 'D Développement', 'M Maîtrise', 'E Étendu']);
+        expect(await sansGrilleDe(page, '9990010', 'P1'), 'le toucher seul n\'écrit rien').toBeUndefined();
+        await page.locator('.tn-panneau [data-tn-geste="niveau"][data-valeur="M"]').click();
+        await expect(page.locator('.tn-panneau')).toHaveCount(0);
         await expect(kase(page, 1, 1)).toHaveText('M');
         expect(await sansGrilleDe(page, '9990010', 'P1')).toMatchObject({ sansGrille: true, grilleId: null, criteres: [], niveauFinal: 'M', noteFinale: 75, echelleId: 'E_TN', verrouillee: true });
         await expect(note(page, 1)).toHaveText('75');
@@ -346,12 +352,15 @@ test.describe('Tableau de notation · la consigne', () => {
         }, T);
         await expect(page.locator('#tableau-notation-hote thead th').nth(3)).toContainText('Échelle de la production');
         await kase(page, 1, 3).click();
+        await expect(page.locator('.tn-panneau [data-tn-geste="niveau"]'), 'le menu offre les niveaux de l\'échelle de la production').toHaveText(['R À reprendre', 'A Atteint']);
+        await page.locator('.tn-panneau [data-tn-geste="fermer"]').click();
+        await choisirAuMenu(page, kase(page, 1, 3), 'R');
         await expect(kase(page, 1, 3)).toHaveText('R');
-        await kase(page, 1, 3).click();
+        await choisirAuMenu(page, kase(page, 1, 3), 'A');
         await expect(kase(page, 1, 3)).toHaveText('A');
         expect(await sansGrilleDe(page, '9990010', 'P3')).toMatchObject({ niveauFinal: 'A', noteFinale: 90, echelleId: 'E_P3' });
-        // Un niveau saisi AVANT que la production reçoive son échelle (M, sous celle de la pratique) : un toucher repart du
-        // premier niveau de la colonne, il n'efface pas le résultat (relecture neuve) ; la case le nomme d'ici là.
+        // Un niveau saisi AVANT que la production reçoive son échelle (M, sous celle de la pratique) : le menu offre les
+        // niveaux de la colonne, et la question nomme le résultat qui part par son échelle d'origine (↻ 28 déc. 2026).
         await page.evaluate((T) => {
             const evals = window.db.getSync(T + '_evaluationsSauvegardees', []);
             evals.push({ id: 'SG-AVANT', etudiantDA: '9990011', productionId: 'P3', sansGrille: true, grilleId: null, criteres: [], niveauFinal: 'M', noteFinale: 75,
@@ -362,10 +371,14 @@ test.describe('Tableau de notation · la consigne', () => {
         await expect(kase(page, 2, 3)).toHaveText('M');
         await expect(kase(page, 2, 3)).toHaveAttribute('aria-label', /Maîtrise/);
         await kase(page, 2, 3).click();
+        await page.locator('.tn-panneau [data-tn-geste="niveau"][data-valeur="R"]').click();
+        await expect(page.locator('.tn-panneau .tn-panneau-resultats')).toHaveText('Remplacer « Maîtrise » par « À reprendre » ?');
+        expect(await sansGrilleDe(page, '9990011', 'P3'), 'rien n\'est écrit avant la confirmation').toMatchObject({ niveauFinal: 'M' });
+        await page.locator('.tn-panneau [data-tn-geste="confirmer"]').click();
         await expect(kase(page, 2, 3)).toHaveText('R');
         expect(await sansGrilleDe(page, '9990011', 'P3')).toMatchObject({ id: 'SG-AVANT', niveauFinal: 'R', noteFinale: 50, echelleId: 'E_P3' });
         // Une autre colonne garde l'échelle de la pratique.
-        await kase(page, 1, 1).click();
+        await choisirAuMenu(page, kase(page, 1, 1), 'PS');
         await expect(kase(page, 1, 1)).toHaveText('PS');
         expect(await sansGrilleDe(page, '9990010', 'P1')).toMatchObject({ echelleId: 'E_TN', noteFinale: 0 });
 
@@ -399,12 +412,12 @@ test.describe('Tableau de notation · la consigne', () => {
         await expect(annuler).toBeDisabled();
         const raccourci = process.platform === 'darwin' ? 'Meta+z' : 'Control+z';
 
-        // E (le dernier niveau), puis le toucher de trop : la case se vide, la note part.
+        // E, puis le retrait par le menu (confirmé) : la case se vide, la note part.
         await kase(page, 1, 1).focus();
         await page.keyboard.press('e');
         const saisi = await sansGrilleDe(page, '9990010', 'P1');
         await expect(note(page, 1)).toHaveText('100');
-        await kase(page, 1, 1).click();
+        await choisirAuMenu(page, kase(page, 1, 1), '');
         await expect(kase(page, 1, 1)).toHaveText('+');
         expect(await sansGrilleDe(page, '9990010', 'P1')).toBeUndefined();
         // Le bouton : le résultat revient, le même, et la note avec lui.
@@ -423,7 +436,7 @@ test.describe('Tableau de notation · la consigne', () => {
         await expect(kase(page, 1, 1)).toHaveText('E');
         expect(await sansGrilleDe(page, '9990010', 'P1')).toEqual(saisi);
         // Une case remplie par erreur, défaite : elle redevient vide et la copie part.
-        await kase(page, 1, 3).click();
+        await choisirAuMenu(page, kase(page, 1, 3), 'PS');
         await expect(kase(page, 1, 3)).toHaveText('PS');
         await page.keyboard.press(raccourci);
         await expect(kase(page, 1, 3)).toHaveText('+');
