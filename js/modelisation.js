@@ -1,8 +1,15 @@
 /* ===============================
-   MODULE: MODELISATION
-   Outil d'annotation en projection. Depuis le 23 déc. 2026 (#1237), c'est le quatrième outil de la page
-   Labo › Animation (js/boite-outils.js, `changerOutilAnimation`) : il n'a plus d'onglet à lui. Il s'allume
-   quand on le choisit dans la rangée, et se nettoie quand on choisit un autre outil ou qu'on quitte la page.
+   MODULE: MODELISATION — l'outil « Tableau blanc », premier sous-onglet de l'onglet Animation
+   Outil d'annotation en projection. Tableau blanc, lot A (27 déc. 2026) : l'outil s'appelle « Tableau blanc » à l'écran
+   (« Modélisation » reste le nom de l'étape de l'enseignement explicite, ailleurs) ; les noms du code ne changent pas.
+   Ses documents sont rangés par trimestre (`<trimestre>_fichiersModelisation`) et par groupe (`groupeCoursId` sur la
+   fiche) : la règle de ce qu'un groupe voit, la répartition de l'ancienne liste commune et ce que « Reprendre… » offre
+   vivent dans js/tableau-blanc-rangement.js.
+   ⚠ `fichiers` est la liste ENTIÈRE du trimestre, `affiches` ce que le groupe actif en voit. On n'écrit jamais
+   `affiches`, et on relit la liste avant chaque écriture (`modifierListe`).
+ Depuis le 27 déc. 2026, c'est le premier sous-onglet de l'onglet Animation (`animation-tableau-blanc`,
+   js/config.js) : il s'allume quand son sous-onglet s'ouvre, donc à chaque ouverture de l'onglet, et se nettoie quand
+   on le quitte (js/navigation.js, `_eteindreTableauBlancEnQuittant`).
    Reutilise travaux-visionneuse, travaux-annotation, travaux-outils
 
    PAGE JUMELLE D'ANNOTER (1.289, retour de Grégoire du 23 déc. 2026). Son cadre est bâti des mêmes pièces que celui
@@ -28,7 +35,8 @@
        ETAT DU MODULE
        =============================== */
 
-    let fichiers = [];              // Liste des fichiers modelisation
+    let fichiers = [];              // La liste ENTIÈRE du trimestre actif (jamais la liste filtrée)
+    let affiches = [];              // Ce que le groupe actif en voit : ses documents et les documents communs
     let fichierOuvertId = null;     // ID du fichier actuellement ouvert
     let moduleInitialise = false;
     let outilAffiche = false;       // vrai entre l'allumage de l'outil et son nettoyage (#1237)
@@ -47,9 +55,10 @@
             afficherCarrousel();
             // Restaurer le fichier ouvert si on revient d'une autre section
             var dernierFichier = sessionStorage.getItem(SESSION_KEY_FICHIER);
-            if (dernierFichier && !fichierOuvertId && fichiers.some(function(f) { return f.id === dernierFichier; })) {
+            if (dernierFichier && !fichierOuvertId && affiches.some(function(f) { return f.id === dernierFichier; })) {
                 ouvrirFichierModelisation(dernierFichier);
             }
+            rangerAncienneListe();
             return;
         }
 
@@ -69,6 +78,22 @@
         afficherCarrousel();
 
         moduleInitialise = true;
+        rangerAncienneListe();
+    }
+
+    /**
+     * L'ancienne liste commune (clé sans préfixe) est-elle encore là ? Si oui, elle est répartie entre les trimestres,
+     * puis l'écran est refait. Le démarrage l'a déjà fait dans le cas courant ; ce rappel couvre la sortie de la démo
+     * et un rangement qui a échoué.
+     */
+    function rangerAncienneListe() {
+        var R = window.TableauBlancRangement;
+        if (!R || cle(CLE_FICHIERS) === CLE_FICHIERS || db.getSync(CLE_FICHIERS, null) === null) return;
+        R.rangerSansEchec().then(function(rapport) {
+            if (!rapport || rapport.ajoutes === 0 || !outilAffiche) return;
+            chargerFichiers();
+            afficherCarrousel();
+        });
     }
 
     /* ===============================
@@ -90,6 +115,7 @@
                     '<div class="annot-toolbar" id="model-toolbar">' +
                         '<div class="annot-toolbar-fichiers">' +
                             '<button class="model-btn-ouvrir-compact" data-action="modelisation.ouvrirFichierLocal" title="Ouvrir un fichier : PDF, JPG, PNG ; HEIC selon le navigateur">+ Ouvrir</button>' +
+                            '<button class="model-btn-ouvrir-compact model-btn-reprendre" id="model-btn-reprendre" data-action="modelisation.reprendreDocument" disabled>Reprendre\u2026</button>' +
                             '<div id="model-carrousel-badges" class="annot-toolbar-badges-zone"></div>' +
                         '</div>' +
                         travauxOutils.genererHTMLBandePalettes('model-') +
@@ -158,22 +184,27 @@
         var zone = document.getElementById('model-carrousel-badges');
         if (!zone) return;
 
-        if (fichiers.length === 0) {
+        mettreAJourBoutonReprendre();
+
+        if (affiches.length === 0) {
             zone.innerHTML = '';
             mettreAJourPlaceholder();
             mettreAJourCompteurFichiers();
             return;
         }
 
+        // Le nom du fichier vient de l'appareil de la personne (ou d'un codex ouvert) : il est échappé, l'id aussi.
         var html = '';
-        fichiers.forEach(function(f) {
+        affiches.forEach(function(f) {
             var actif = f.id === fichierOuvertId ? ' actif' : '';
             var statut = determinerStatutModelisation(f);
+            var id = echapperHtml(String(f.id));
+            var nom = String(f.nomFichier || '');
             html +=
-                '<div class="annot-badge' + actif + '" data-id="' + f.id + '" data-action="modelisation.ouvrirFichier" data-param="' + f.id + '" title="' + f.nomFichier + '">' +
-                    '<span class="annot-badge-nom">' + tronquerNom(f.nomFichier, 22) + '</span>' +
+                '<div class="annot-badge' + actif + '" data-id="' + id + '" data-action="modelisation.ouvrirFichier" data-param="' + id + '" title="' + echapperHtml(nom) + '">' +
+                    '<span class="annot-badge-nom">' + echapperHtml(tronquerNom(nom, 22)) + '</span>' +
                     '<span class="travaux-badge-pill ' + statut.classe + '">' + statut.texte + '</span>' +
-                    '<button class="annot-badge-supprimer" data-stop data-action="modelisation.supprimerFichier" data-param="' + f.id + '" title="Supprimer"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>' +
+                    '<button class="annot-badge-supprimer" data-stop data-action="modelisation.supprimerFichier" data-param="' + id + '" title="Supprimer"><img src="icons/luciole/supprimer.svg" alt="" class="btn-delete-icon"></button>' +
                 '</div>';
         });
         zone.innerHTML = html;
@@ -219,17 +250,17 @@
        =============================== */
 
     function fichierPrecedent() {
-        if (!fichierOuvertId || fichiers.length <= 1) return;
-        var idx = fichiers.findIndex(function(f) { return f.id === fichierOuvertId; });
+        if (!fichierOuvertId || affiches.length <= 1) return;
+        var idx = affiches.findIndex(function(f) { return f.id === fichierOuvertId; });
         if (idx <= 0) return;
-        ouvrirFichierModelisation(fichiers[idx - 1].id);
+        ouvrirFichierModelisation(affiches[idx - 1].id);
     }
 
     function fichierSuivant() {
-        if (!fichierOuvertId || fichiers.length <= 1) return;
-        var idx = fichiers.findIndex(function(f) { return f.id === fichierOuvertId; });
-        if (idx < 0 || idx >= fichiers.length - 1) return;
-        ouvrirFichierModelisation(fichiers[idx + 1].id);
+        if (!fichierOuvertId || affiches.length <= 1) return;
+        var idx = affiches.findIndex(function(f) { return f.id === fichierOuvertId; });
+        if (idx < 0 || idx >= affiches.length - 1) return;
+        ouvrirFichierModelisation(affiches[idx + 1].id);
     }
 
     function mettreAJourCompteurFichiers() {
@@ -237,36 +268,67 @@
         var btnPrec = document.getElementById('model-btn-fichier-prec');
         var btnSuiv = document.getElementById('model-btn-fichier-suiv');
 
-        if (!fichierOuvertId || fichiers.length === 0) {
+        if (!fichierOuvertId || affiches.length === 0) {
             if (compteur) compteur.textContent = '';
             if (btnPrec) btnPrec.disabled = true;
             if (btnSuiv) btnSuiv.disabled = true;
             return;
         }
 
-        var idx = fichiers.findIndex(function(f) { return f.id === fichierOuvertId; });
+        var idx = affiches.findIndex(function(f) { return f.id === fichierOuvertId; });
         if (idx < 0) return;
 
-        if (compteur) compteur.textContent = (idx + 1) + ' / ' + fichiers.length;
+        if (compteur) compteur.textContent = (idx + 1) + ' / ' + affiches.length;
         if (btnPrec) btnPrec.disabled = idx <= 0;
-        if (btnSuiv) btnSuiv.disabled = idx >= fichiers.length - 1;
+        if (btnSuiv) btnSuiv.disabled = idx >= affiches.length - 1;
     }
 
     /* ===============================
        GESTION DES FICHIERS
        =============================== */
 
+    /** Le groupe actif et les groupes du trimestre : ce qui décide de ce qui est affiché. */
+    function contexteDuGroupe() {
+        var groupes = db.getSync(cle('groupesCours'), []);
+        return { groupeActif: db.getSync('groupeCoursActif', null), groupes: Array.isArray(groupes) ? groupes : [] };
+    }
+
     function chargerFichiers() {
         try {
-            fichiers = db.getSync(cle(CLE_FICHIERS), []);
+            var lue = db.getSync(cle(CLE_FICHIERS), []);
+            fichiers = Array.isArray(lue) ? lue : [];
         } catch (e) {
             fichiers = [];
         }
+        affiches = window.TableauBlancRangement.documentsAffiches(fichiers, contexteDuGroupe());
     }
 
-    function sauvegarderFichiers() {
-        db.setSync(cle(CLE_FICHIERS), fichiers);
-        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(cle(CLE_FICHIERS));   // lot F : geste hors témoin (modélisation : ouvrir un fichier, supprimer)
+    /**
+     * Toute écriture de la liste passe ici : la liste ENTIÈRE du trimestre est RELUE, changée, écrite. Sans la
+     * relecture, la liste gardée en mémoire (celle de l'automne, celle d'avant une réunion de codex) s'écrirait sur
+     * celle qui est en place.
+     * @param {function(Array): Array} mutateur - reçoit la liste relue, rend la liste à écrire
+     */
+    function modifierListe(mutateur) {
+        var cleListe = cle(CLE_FICHIERS);
+        var lue = db.getSync(cleListe, []);
+        db.setSync(cleListe, mutateur(Array.isArray(lue) ? lue.slice() : []));
+        if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(cleListe);   // lot F : geste hors témoin (ouvrir, reprendre, supprimer un document)
+        chargerFichiers();
+    }
+
+    /**
+     * Le groupe ou le trimestre vient de changer (`_rafraichirVuesContextDependantes`, js/trimestre-v2-orchestre.js).
+     * Si l'outil est à l'écran : la liste est relue, et un document qui n'est plus de la liste affichée est fermé.
+     */
+    function surChangementDeContexte() {
+        if (!outilAffiche || !moduleInitialise) return;
+        chargerFichiers();
+        if (fichierOuvertId && !affiches.some(function(f) { return f.id === fichierOuvertId; })) {
+            fermerVisionneuse();
+            return;
+        }
+        afficherCarrousel();
     }
 
     /* ===============================
@@ -274,7 +336,7 @@
        =============================== */
 
     function ouvrirFichierLocal() {
-        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_FICHIERS), 'Ouvrir un fichier de modélisation')) return;   // #1140 : trimestre clos
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_FICHIERS), 'Ouvrir un document du tableau blanc')) return;   // #1140 : trimestre clos
         var input = document.createElement('input');
         input.type = 'file';
         // #597 : ce sélecteur annonce le .heic, que ce chemin ne convertit pas (le blob est rangé tel quel,
@@ -312,6 +374,9 @@
                     thumbnailDataUrl: '',
                     dateImport: new Date().toISOString()
                 };
+                // Le document est rangé avec le groupe actif. En mode cours ou sans groupe : rien n'est écrit, il est commun.
+                var groupe = window.TableauBlancRangement.groupeAEcrire(db.getSync('groupeCoursActif', null));
+                if (groupe) metadata.groupeCoursId = groupe;
 
                 // Stocker la thumbnail dans IDB (pas dans les metadonnees)
                 if (thumbnailDataUrl) {
@@ -319,8 +384,7 @@
                 }
 
                 await travauxStockage.stockerBlob(id, blob, '', '');
-                fichiers.push(metadata);
-                sauvegarderFichiers();
+                modifierListe(function(liste) { liste.push(metadata); return liste; });
                 afficherCarrousel();
                 await ouvrirFichierModelisation(id);
             } catch (err) {
@@ -340,7 +404,7 @@
        =============================== */
 
     async function ouvrirFichierModelisation(id) {
-        var metadata = fichiers.find(function(f) { return f.id === id; });
+        var metadata = affiches.find(function(f) { return f.id === id; });
         if (!metadata) {
             console.error('[Modelisation] Fichier introuvable:', id);
             return;
@@ -432,7 +496,7 @@
        =============================== */
 
     async function supprimerFichierModelisation(id) {
-        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_FICHIERS), 'Supprimer un fichier de modélisation')) return;   // #1140 : avant le blob
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_FICHIERS), 'Supprimer un document du tableau blanc')) return;   // #1140 : avant le blob
         // #1007 : le codex proposé s'il n'est pas à jour, avant la question habituelle.
         if (typeof Codex !== 'undefined' && !(await Codex.proposerAvantSuppression('fichierModelisation'))) return;
         if (!confirm('Supprimer ce fichier et ses annotations ?')) return;
@@ -441,11 +505,8 @@
             fermerVisionneuse();
         }
 
-        try {
-            await travauxStockage.supprimerBlob(id);
-        } catch (e) {
-            console.warn('[Modelisation] Erreur suppression blob:', e);
-        }
+        // La fiche d'abord : c'est elle qui dit, juste après, si une autre liste désigne encore le fichier.
+        modifierListe(function(liste) { return liste.filter(function(f) { return !f || f.id !== id; }); });
 
         try {
             var annotations = travauxStockage.obtenirAnnotations();
@@ -457,10 +518,202 @@
             console.warn('[Modelisation] Erreur suppression annotations:', e);
         }
 
-        fichiers = fichiers.filter(function(f) { return f.id !== id; });
-        sauvegarderFichiers();
-        afficherCarrousel();
+        // Le même document peut être rangé dans deux trimestres sous le même id (la répartition de l'ancienne liste
+        // l'y a mis s'il était annoté dans les deux) : son fichier et sa vignette ne partent que si plus aucune liste
+        // ne le désigne. Dans le doute (règle du codex absente), ils restent.
+        if (plusAucuneListeNeDesigne(id)) {
+            try {
+                await travauxStockage.supprimerBlob(id);
+                await travauxStockage.supprimerThumbnail(id);
+            } catch (e) {
+                console.warn('[Modelisation] Erreur suppression blob:', e);
+            }
+        }
 
+        afficherCarrousel();
+    }
+
+    /** Vrai si aucune liste de fichiers (tous trimestres, démo comprise) ne désigne plus cet id. Règle : js/codex.js. */
+    function plusAucuneListeNeDesigne(id) {
+        var C = window.Codex;
+        if (!C || typeof C.idsReferencesParLesListes !== 'function' || typeof C.cleReferenceDesFichiers !== 'function') return false;
+        var donnees = {};
+        (db.keysSync() || []).forEach(function(k) {
+            if (C.cleReferenceDesFichiers(k)) donnees[k] = db.getSync(k, null);
+        });
+        return !C.idsReferencesParLesListes(donnees)[id];
+    }
+
+    /* ===============================
+       REPRENDRE UN DOCUMENT (d'un autre groupe ou d'un autre trimestre)
+       =============================== */
+
+    var MOTS_REPRISE = {
+        // Mots proposés (consigne du lot A, § 5 bis), à valider par Grégoire.
+        bulle: 'Reprendre un document d\u2019un autre groupe ou trimestre, sans ses annotations',
+        bulleInactif: 'Aucun document \u00e0 reprendre\u00a0: les autres groupes et trimestres n\u2019en ont pas.',
+        titre: 'Reprendre un document',
+        message: 'Le document choisi sera repris ici, sans ses annotations. Celui d\u2019origine et ses annotations ne changent pas.',
+        commun: 'Tous les groupes',
+        geste: 'Reprendre un document au tableau blanc',
+        absent: ['Document introuvable', 'Le fichier de ce document n\u2019est plus sur cet appareil\u00a0: rien n\u2019a \u00e9t\u00e9 repris.'],
+        espace: ['Espace insuffisant', 'Le document n\u2019a pas pu \u00eatre copi\u00e9\u00a0: rien n\u2019a \u00e9t\u00e9 repris. Lib\u00e8re de l\u2019espace, puis r\u00e9essaie.']
+    };
+
+    /** Ce que « Reprendre… » offre maintenant : par trimestre, puis par groupe (js/tableau-blanc-rangement.js). */
+    function autresDocuments() {
+        var trimestreId = typeof window.obtenirTrimestreId === 'function' ? window.obtenirTrimestreId() : '';
+        if (!trimestreId) return [];
+        var donnees = { trimestres: db.getSync('trimestres', []) };
+        (Array.isArray(donnees.trimestres) ? donnees.trimestres : []).forEach(function(t) {
+            if (!t || !t.id) return;
+            donnees[t.id + '_' + CLE_FICHIERS] = db.getSync(t.id + '_' + CLE_FICHIERS, []);
+            donnees[t.id + '_groupesCours'] = db.getSync(t.id + '_groupesCours', []);
+        });
+        return window.TableauBlancRangement.autresDocuments(donnees, { trimestreId: trimestreId, affiches: affiches });
+    }
+
+    function mettreAJourBoutonReprendre() {
+        var bouton = document.getElementById('model-btn-reprendre');
+        if (!bouton) return;
+        var rien = autresDocuments().length === 0;
+        bouton.disabled = rien;
+        bouton.title = rien ? MOTS_REPRISE.bulleInactif : MOTS_REPRISE.bulle;
+    }
+
+    /** « 601-101 · gr. 00007 » comme dans l'en-tête (nom d'insecte en mode anonymisé), ou « Tous les groupes ». */
+    function libelleDuGroupe(groupe, groupesDuTrimestre) {
+        if (!groupe) return MOTS_REPRISE.commun;
+        var cours = (db.getSync('cours', []) || []).filter(function(c) { return c && c.id === groupe.coursId; })[0] || null;
+        var sigle = cours ? (cours.codeCours || cours.code || cours.sigle || (cours.nature === 'service' ? cours.nomCours : null)) : null;
+        var numero = groupe.groupeNum || '00001';
+        if (typeof window._libellePrincipalGroupeEntete === 'function') {
+            return window._libellePrincipalGroupeEntete(sigle, numero, groupesDuTrimestre);
+        }
+        return sigle ? sigle + ' \u00b7 gr. ' + numero : 'Groupe ' + numero;
+    }
+
+    /**
+     * La fenêtre « Reprendre un document » : un bouton par document, sous son trimestre et son groupe, avec sa vignette.
+     * Bâtie au DOM (aucun nom de fichier ne passe par innerHTML). Échap, « Annuler » et le clic dehors ne reprennent rien.
+     * @returns {Promise<Object|null>} la fiche choisie
+     */
+    function demanderLeDocumentAReprendre(autres) {
+        return new Promise(function(resolve) {
+            var focusPrecedent = document.activeElement;
+            var creer = function(balise, classe, texte) {
+                var el = document.createElement(balise);
+                if (classe) el.className = classe;
+                if (texte !== undefined) el.textContent = texte;
+                return el;
+            };
+            var fond = creer('div', 'modal-overlay actif');
+            fond.id = 'overlay-model-reprise';
+            fond.setAttribute('role', 'presentation');
+            var fenetre = creer('div', 'modal-contenu modal-compact');
+            fenetre.setAttribute('role', 'dialog');
+            fenetre.setAttribute('aria-modal', 'true');
+            fenetre.setAttribute('aria-labelledby', 'model-reprise-titre');
+            var titre = creer('h3', 'modal-titre', MOTS_REPRISE.titre);
+            titre.id = 'model-reprise-titre';
+            fenetre.appendChild(titre);
+            var section = creer('div', 'modal-section model-reprise-liste');
+            section.appendChild(creer('p', '', MOTS_REPRISE.message));
+
+            var termine = false;
+            function repondre(doc) {
+                if (termine) return;
+                termine = true;
+                document.removeEventListener('keydown', surTouche, true);
+                fond.remove();
+                if (focusPrecedent && typeof focusPrecedent.focus === 'function') { try { focusPrecedent.focus(); } catch (e) { /* élément détaché */ } }
+                resolve(doc);
+            }
+            function surTouche(e) { if (e.key === 'Escape') { e.preventDefault(); repondre(null); } }
+
+            var premier = null;
+            autres.forEach(function(bloc) {
+                var groupesDuTrimestre = db.getSync(bloc.trimestre.id + '_groupesCours', []);
+                section.appendChild(creer('h4', 'model-reprise-trimestre', bloc.trimestre.nom || bloc.trimestre.id));
+                bloc.groupes.forEach(function(g) {
+                    section.appendChild(creer('p', 'model-reprise-groupe', libelleDuGroupe(g.groupe, groupesDuTrimestre)));
+                    var liste = creer('div', 'ui-dialogue-choix');
+                    g.documents.forEach(function(doc) {
+                        var ligne = creer('button', 'ui-dialogue-choix-ligne model-reprise-ligne');
+                        ligne.type = 'button';
+                        ligne.setAttribute('data-id', String(doc.id));
+                        var vignette = creer('img', 'model-reprise-vignette');
+                        vignette.alt = '';
+                        ligne.appendChild(vignette);
+                        ligne.appendChild(creer('span', 'model-reprise-nom', String(doc.nomFichier || '')));
+                        ligne.addEventListener('click', function() { repondre(doc); });
+                        liste.appendChild(ligne);
+                        if (!premier) premier = ligne;
+                        travauxStockage.obtenirThumbnail(doc.id).then(function(url) { if (url) vignette.src = url; });
+                    });
+                    section.appendChild(liste);
+                });
+            });
+            fenetre.appendChild(section);
+
+            var actions = creer('div', 'modal-actions');
+            var annuler = creer('button', 'btn btn-neutre', 'Annuler');
+            annuler.type = 'button';
+            annuler.addEventListener('click', function() { repondre(null); });
+            actions.appendChild(annuler);
+            fenetre.appendChild(actions);
+            fond.appendChild(fenetre);
+            fond.addEventListener('click', function(e) { if (e.target === fond) repondre(null); });
+            document.addEventListener('keydown', surTouche, true);
+            document.body.appendChild(fond);
+            (premier || annuler).focus();
+        });
+    }
+
+    /**
+     * « Reprendre… » : pose dans le groupe affiché une COPIE SANS ANNOTATIONS d'un document d'un autre groupe ou d'un
+     * autre trimestre, puis l'ouvre. La copie a son id, son fichier et sa vignette : l'original et ses annotations ne
+     * changent pas, et supprimer l'un laisse l'autre. Le fichier d'abord, la fiche ensuite ; fichier absent ou espace
+     * insuffisant : on le dit, rien n'est créé. Un trimestre clos peut être la source, jamais la destination.
+     */
+    async function reprendreDocument() {
+        if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_FICHIERS), MOTS_REPRISE.geste)) return;
+        var autres = autresDocuments();
+        if (autres.length === 0) { mettreAJourBoutonReprendre(); return; }
+        var source = await demanderLeDocumentAReprendre(autres);
+        if (!source) return;
+
+        var blob = null;
+        try { blob = await travauxStockage.recupererBlob(source.id); } catch (e) { blob = null; }
+        if (!blob) {
+            notifications.erreur(MOTS_REPRISE.absent[0], MOTS_REPRISE.absent[1]);
+            return;
+        }
+        var id = genererIdUnique(PREFIXE_ID);
+        try {
+            await travauxStockage.stockerBlob(id, blob, '', '', { notifier: false });
+        } catch (e) {
+            notifications.erreur(MOTS_REPRISE.espace[0], MOTS_REPRISE.espace[1]);
+            return;
+        }
+        var vignette = await travauxStockage.obtenirThumbnail(source.id);
+        if (vignette) travauxStockage.stockerThumbnail(id, vignette);
+
+        var copie = {
+            id: id,
+            nomFichier: source.nomFichier,
+            typeMIME: source.typeMIME || blob.type || 'application/pdf',
+            tailleFichier: source.tailleFichier !== undefined ? source.tailleFichier : blob.size,
+            source: 'modelisation',
+            thumbnailDataUrl: '',
+            dateImport: new Date().toISOString(),
+            repriseDe: source.id
+        };
+        var groupe = window.TableauBlancRangement.groupeAEcrire(db.getSync('groupeCoursActif', null));
+        if (groupe) copie.groupeCoursId = groupe;
+        modifierListe(function(liste) { liste.push(copie); return liste; });
+        afficherCarrousel();
+        await ouvrirFichierModelisation(id);
     }
 
     /* ===============================
@@ -497,8 +750,7 @@
        =============================== */
 
     function nettoyerModelisation() {
-        // #1237 : la page Animation se quitte aussi depuis un autre outil. Sans Modélisation à l'écran, il n'y a
-        // rien à éteindre, et le contexte de la visionneuse n'est pas le sien.
+        // Sans le tableau blanc à l'écran, il n'y a rien à éteindre, et le contexte de la visionneuse n'est pas le sien.
         if (!outilAffiche) return;
         outilAffiche = false;
 
@@ -537,7 +789,9 @@
         fermerVisionneuse: fermerVisionneuse,
         nettoyer: nettoyerModelisation,
         fichierPrecedent: fichierPrecedent,
-        fichierSuivant: fichierSuivant
+        fichierSuivant: fichierSuivant,
+        reprendreDocument: reprendreDocument,
+        surChangementDeContexte: surChangementDeContexte
     };
 
 

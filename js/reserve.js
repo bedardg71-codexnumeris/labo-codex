@@ -215,7 +215,10 @@ var CLES_EXCLUES_ARCHIVE = [
     // (`appreciationEnseignement_gc_<id>`, PREFIXES_PAR_GC).
     'appreciationEnseignement',
     // De même pour `portraitGroupe` : seule `portraitGroupe_gc_<id>` est écrite.
-    'portraitGroupe'
+    'portraitGroupe',
+    // Tableau blanc, lot A (27 déc. 2026) : les documents du tableau blanc ne voyagent pas dans l'archive d'un groupe,
+    // comme avant ce lot (leur liste était alors hors du trimestre). Leurs fichiers n'y sont pas non plus.
+    'fichiersModelisation'
 ];
 
 /**

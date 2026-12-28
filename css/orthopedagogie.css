@@ -25,7 +25,7 @@ body.vue-ortho .entete:has(#entete-menu-panneau:not([hidden])) {
 }
 
 /* LE MENU DE LA VUE (lot 3, 7 déc. 2026, décidé par Grégoire le 2 déc.) : « Assistance », « Aide », « Signaler »,
-   « Soutenir », un filet, « Vue étendue ». Les mêmes lignes, les mêmes icônes et les mêmes fenêtres qu'en vue étendue.
+   « Soutenir », le thème (« Mode sombre » ou « Mode clair », venu de la barre du haut le 27 déc. 2026), un filet, « Vue étendue ». Les mêmes lignes, les mêmes icônes et les mêmes fenêtres qu'en vue étendue.
    Le `:not(#menu-vue-etendue)` ne change rien à ce qui est visé : il donne à la règle le poids qu'il faut pour
    l'emporter sur celle de la vue simple, quand la vue s'est ouverte par-dessus elle. Le rang des parcours de
    l'enseignant·e (« 2 sur 9 ») ne se montre pas ici : « Assistance » n'y offre que le parcours de la vue (js/assistance.js). */
@@ -33,6 +33,7 @@ body.vue-ortho #entete-menu-panneau > #btn-assistance-menu:not(#menu-vue-etendue
 body.vue-ortho #entete-menu-panneau > [data-action="afficherSection"][data-param="aide"]:not(#menu-vue-etendue),
 body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalRapportBug"]:not(#menu-vue-etendue),
 body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalSoutien"]:not(#menu-vue-etendue),
+body.vue-ortho #entete-menu-panneau > #btn-toggle-theme-nav:not(#menu-vue-etendue),
 body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue {
     display: flex !important;
 }

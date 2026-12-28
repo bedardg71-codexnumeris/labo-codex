@@ -132,7 +132,12 @@ const FONCTION = ['input', 'select', 'textarea', 'button', 'table', 'thead', 'tb
 // personnalisés, la fenêtre du choix de couleur, la zone de dépôt du partage.
 const RESTENT = /^(div\.calendrier-conteneur|h3\.calendrier-titre-mois|div\.outil-carte-header|div\.bilan-bloc-header|div#v2-listeEtudiants|div#tableEtudiantsListe|div\.champ-perso|div\.travaux-retro-couleur-popover|div#partage-zone-depot|div  ⊂  div#apercuEchelleNiveaux)/;
 const EMBOITEES = ['evaluations/evaluations-liste', 'evaluations/evaluations-exporter', 'calendrier/calendrier-trimestre', 'calendrier/calendrier-vue',
-    'suivi/suivi-liste', 'suivi/suivi-saisie', 'suivi/suivi-profil', 'labo/labo-animation', 'suivi/suivi-depistage', 'labo/labo-comparateur',
+    'suivi/suivi-liste', 'suivi/suivi-saisie', 'suivi/suivi-profil', 'animation/animation-questions', 'animation/animation-tirage', 'suivi/suivi-depistage',
+    // ↻ 27 déc. 2026 : la page Labo › Animation n'existe plus ; l'inventaire y mesurait l'outil ouvert à l'arrivée (Questions flash). Il mesure
+    // maintenant Questions flash et Tirage au sort, chacun sur son écran. « Équipes » N'EST PAS dans l'inventaire : son choix de la taille
+    // (fieldset.equipes-groupe) est un cadre dans la carte de l'outil, jamais mesuré parce que l'outil était caché à l'arrivée. Trouvé en
+    // chemin, hors du lot (aucune retouche des outils) : inscrit au BACKLOG avec la fiche de l'onglet Animation.
+    'labo/labo-comparateur',
     'labo/labo-bilan', 'reglages/reglages-preferences', 'reglages/reglages-donnees', 'conception/conception-productions',
     'conception/conception-grille-criteres', 'conception/conception-echelle-performance', 'conception/conception-pratiques-notation',
     'aide/aide-codex-archives', 'accueil/section-accueil'];
@@ -265,7 +270,9 @@ const TOUTES = [
     ...['suivi-groupe', 'suivi-liste', 'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'suivi-rencontres', 'suivi-depistage'].map((ss) => ['suivi', ss]),   // ↻ 1.288, lot D : « Dépistage » vient de Labo
     // ↻ 23 déc. 2026 (#1237) : « Animation » est passée de Suivi à Labo, à la place de « Modélisation » (devenue un de ses outils) ; « Rythme », de Labo à Évaluation.
     ...['evaluations-liste', 'evaluations-importer', 'evaluations-annoter', 'evaluations-exporter', 'evaluations-rythme'].map((ss) => ['evaluations', ss]),
-    ...['labo-animation', 'labo-comparateur', 'labo-etudes', 'labo-bilan', 'labo-longitudinal'].map((ss) => ['labo', ss]),
+    // ↻ 27 déc. 2026 : « Animation » est un onglet principal, un écran par outil.
+    ...['animation-tableau-blanc', 'animation-questions', 'animation-tirage', 'animation-equipes'].map((ss) => ['animation', ss]),
+    ...['labo-comparateur', 'labo-etudes', 'labo-bilan', 'labo-longitudinal'].map((ss) => ['labo', ss]),
     ...['reglages-preferences', 'reglages-donnees', 'reglages-a-propos'].map((ss) => ['reglages', ss]),
     ...['aide-commencer', 'aide-cadre', 'aide-conception', 'aide-evaluation', 'aide-suivi', 'aide-labo', 'aide-codex-archives', 'aide-reference'].map((ss) => ['aide', ss])
 ];

@@ -51,13 +51,15 @@ describe('#915 lot 1 — la clé est globale, et reconnue comme telle', () => {
 });
 
 describe('#915 lot 1 — le septième sous-onglet du Labo', () => {
-    it('config.js : « Suivi longitudinal », id longitudinal, DERNIÈRE entrée de la section labo, après bilan', () => {
+    it('config.js : « Cheminement », id longitudinal, DERNIÈRE entrée de la section labo, après bilan', () => {
         const labo = tranche(lire('js/config.js'), "'labo': [", "'aide': [");
         const ids = Array.from(labo.matchAll(/id: '([a-z-]+)'/g)).map((m) => m[1]);
         // ↻ 23 déc. 2026 (#1237) : « Animation » à la place de « Modélisation », « Rythme » parti dans Évaluation ; six entrées.
         // ↻ 1.288, lot D (23 déc. 2026) : « Observation » (`accompagnement`) partie dans Suivi sous le nom « Dépistage » ; cinq entrées.
-        expect(ids).toEqual(['animation', 'comparateur', 'etudes', 'bilan', 'longitudinal']);
-        expect(labo).toMatch(/id: 'longitudinal', label: 'Suivi longitudinal'/);
+        // ↻ 27 déc. 2026 (onglet Animation) : « Animation » est un onglet principal ; quatre entrées. La page s'appelle « Cheminement » (Grégoire, 19 h 11),
+        // sous le même identifiant.
+        expect(ids).toEqual(['comparateur', 'etudes', 'bilan', 'longitudinal']);
+        expect(labo).toMatch(/id: 'longitudinal', label: 'Cheminement'/);
     });
 
     it('navigation.js : labo-longitudinal a son initialisateur dans la table, comme les six autres', () => {

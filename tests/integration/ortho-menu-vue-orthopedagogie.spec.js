@@ -97,7 +97,7 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         // ligne « Parcours guidé » est retirée (le parcours est offert par « Assistance »).
         // « Vue étendue » ramène ; la ligne « Vue d'orthopédagogie » y est, avec son autre sous-titre.
         await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
         await expect(lignesDuMenu(page)).toHaveText(['Vue étendue']);
         await page.locator('#menu-ortho-etendue').click();
         await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
@@ -189,7 +189,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // D1 — le menu de la vue simple : « Vue étendue » et « Vue d'orthopédagogie », son sous-titre en entier.
             await page.locator('#entete-menu-bouton').click();
             await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Crée ton service d’aide');
-            expect(await menuTient(page)).toBe(2);
+            expect(await menuTient(page)).toBe(3);   // ↻ 27 déc. 2026 : « Mode sombre » est une ligne du menu
             const sousTitre = await ligneOrtho(page).locator('.entete-menu-sous').evaluate((el) => ({ lignes: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight || '15')), ligne: Math.round(el.closest('button').getBoundingClientRect().height) }));
             expect(sousTitre.ligne).toBeGreaterThanOrEqual(44);
 
@@ -200,8 +200,8 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
 
             // D1 — le menu de l'écran des trois questions (la vue est posée). ↻ Lot 3 (7 déc. 2026) : le menu de la vue.
             await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
-            expect(await menuTient(page)).toBe(6);   // ↻ 14 déc. 2026 : « Explorer la démo »
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+            expect(await menuTient(page)).toBe(7);   // ↻ 14 déc. 2026 : « Explorer la démo » ; 27 déc. : « Mode sombre »
             await page.keyboard.press('Escape');
 
             // D3 — par la carte de l'accueil (vue étendue) : la phrase d'avant, inchangée.
@@ -222,11 +222,11 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // aussi ; « Réglages », « Explorer la démo » et « Vue simple », non.
             await page.locator('#ortho-navigation').getByRole('button', { name: 'Réglages du service' }).click();
             await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
             await expect(page.locator('#entete-menu-panneau > [data-param="reglages"]')).toBeHidden();
             await expect(page.locator('#menu-demo-explorer')).toBeVisible();   // ↻ 14 déc. 2026 (Grégoire) : la démo s'ouvre depuis la vue
             await expect(page.locator('#menu-vue-simple')).toBeHidden();
-            expect(await menuTient(page)).toBe(6);   // ↻ 14 déc. 2026 : « Explorer la démo »
+            expect(await menuTient(page)).toBe(7);   // ↻ 14 déc. 2026 : « Explorer la démo » ; 27 déc. : « Mode sombre »
             await page.locator('#entete-menu-panneau > [data-action="ouvrirModalRapportBug"]').click();
             await expect(page.locator('#modalRapportBug')).toBeVisible();
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);

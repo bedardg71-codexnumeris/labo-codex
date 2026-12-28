@@ -40,7 +40,7 @@
 
     /* Les onglets de la banque, dans l'ordre de la navigation. Le nom se lit sur le bouton de l'onglet (index.html) ;
        celui-ci ne sert que si le bouton manque (un banc sans page). */
-    const ONGLETS = [['calendrier', 'Cadre'], ['conception', 'Conception'], ['evaluations', 'Évaluation'], ['suivi', 'Suivi'], ['labo', 'Labo']];
+    const ONGLETS = [['calendrier', 'Cadre'], ['conception', 'Conception'], ['animation', 'Animation'], ['evaluations', 'Évaluation'], ['suivi', 'Suivi'], ['labo', 'Labo']];
 
     /* Les huit outils d'avant ce lot, dans leur ordre : personne ne perd une carte à la mise à jour. */
     const DEPART = ['conception-carte', 'calendrier-trimestre', 'conception-pratiques-notation', 'evaluations-importer',
@@ -58,6 +58,10 @@
         'conception-retroactions': ['texte', 'Tes commentaires par critère et par niveau'],
         'conception-pratiques-notation': ['pratique', 'La façon dont la note se construit'],
         'conception-skills-ia': ['assistance', 'Les consignes à donner à une IA'],
+        'animation-tableau-blanc': ['stylo', 'Montrer et annoter un document'],
+        'animation-questions': ['aide', 'Une question tirée de ta banque'],
+        'animation-tirage': ['pivoter', 'Un nom au hasard'],
+        'animation-equipes': ['groupe', 'Des équipes de 2, 3 ou 4'],
         'evaluations-importer': ['importer', 'Importer les travaux reçus'],
         'evaluations-liste': ['selection', 'Toutes tes évaluations'],
         'evaluations-tableau': ['resultats', 'Les résultats de tout le groupe'],
@@ -71,7 +75,6 @@
         'suivi-interventions': ['interventions', 'Soutien et rencontres de suivi'],
         'suivi-rencontres': ['rencontres', 'Les rencontres des services'],
         'suivi-depistage': ['processus', 'Les réglages du dépistage'],
-        'labo-animation': ['lecture', 'Questions flash, tirage au sort, équipes'],
         'labo-comparateur': ['cible', 'Comparer des façons de noter'],
         'labo-etudes': ['guide', 'Tes données, vues autrement'],
         'labo-bilan': ['succes', 'Le bilan réflexif de fin de trimestre'],
@@ -124,7 +127,14 @@
         return parId;
     }
 
-    const sansDoublons = (liste) => liste.filter((id, i) => typeof id === 'string' && id !== '' && liste.indexOf(id) === i);
+    /* « Animation » est devenue un onglet le 27 déc. 2026 : la page Labo › Animation n'existe plus, ses quatre outils ont
+       chacun leur écran. Une carte rangée sous l'ancien nom (1.307) ou un écran récent sont LUS comme le tableau blanc,
+       premier outil de l'onglet. Rien n'est réécrit à la seule lecture : le nouveau nom se range au prochain geste. */
+    const ANCIENS = { 'labo-animation': 'animation-tableau-blanc' };
+
+    /** Une liste rangée, relue : les anciens noms traduits, puis les doublons et les valeurs vides retirés. */
+    const sansDoublons = (liste) => liste.map((id) => (typeof id === 'string' && ANCIENS[id]) || id)
+        .filter((id, i, traduite) => typeof id === 'string' && id !== '' && traduite.indexOf(id) === i);
 
     /** Ce qui est rangé, relu : la liste des identifiants, ou null si la clé est absente ou illisible. */
     function nettoyer(valeur) {
@@ -669,7 +679,7 @@
 
     window.AccueilOutils = {
         generer, ecranOuvert, remettreLeRedessin,
-        CLE, CLE_RECENTS, DELAI_RECENT, DEPART, FICHES, MOTS,
+        CLE, CLE_RECENTS, DELAI_RECENT, DEPART, FICHES, MOTS, ANCIENS,
         pur: { banque, index, nettoyer, choisies, recentesAffichees, deplacer, retirer, ajouter, ranger, noterRecent, idDeLEcran, estLAccueil }
     };
 })();

@@ -45,7 +45,8 @@ describe('Aide — elle n\'annonce pas ce que le code ne fait pas', () => {
         const i = AIDE.indexOf('id="accordeon-aide-tirage-sort"');
         expect(i).toBeGreaterThan(-1);
         const carte = AIDE.slice(i, AIDE.indexOf('accordeon-aide-', i + 30));
-        expect(carte).toContain('Modélisation');
+        // ↻ 27 déc. 2026 (tableau blanc, lot A) : l'outil s'appelle « Tableau blanc ».
+        expect(carte).toContain('Tableau blanc');
         expect(carte).not.toMatch(/en (?:cours de )?développement/i);
         // Le module est bien vivant : il réutilise la chaîne d'annotation.
         const mod = lire('js/modelisation.js');
