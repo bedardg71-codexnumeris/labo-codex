@@ -54,19 +54,20 @@ const ANCIEN = [
     /Outils d(?:\\)?['’]observation/
 ];
 
-describe('#1381 · 1. config.js : « Dépistage » ferme Suivi, Labo s\'ouvre sur « Animation »', () => {
+describe('#1381 · 1. config.js : « Dépistage » ferme Suivi, Labo s\'ouvre sur « Exploration »', () => {
     it('Suivi : sept entrées, `depistage` la dernière, libellé « Dépistage »', () => {
         const suivi = entrees('suivi');
         expect(suivi).toHaveLength(7);
         expect(suivi[suivi.length - 1]).toBe('depistage:Dépistage');
         expect(suivi.slice(0, 6)).toEqual(['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Services d’aide']);
     });
-    it('Labo : plus d\'« Observation » ; la première page, celle qui s\'ouvre avec l\'onglet, est « Animation »', () => {
+    // ↻ 27 déc. 2026 (onglet Animation) : « Animation » a quitté Labo pour devenir un onglet principal ; Labo s'ouvre sur « Exploration », quatre entrées.
+    it('Labo : plus d\'« Observation » ; la première page, celle qui s\'ouvre avec l\'onglet, est « Exploration »', () => {
         const labo = entrees('labo');
         expect(labo.map((e) => e.split(':')[0])).not.toContain('accompagnement');
         expect(labo.map((e) => e.split(':')[1])).not.toContain('Observation');
-        expect(labo[0]).toBe('animation:Animation');
-        expect(labo).toHaveLength(5);
+        expect(labo[0]).toBe('comparateur:Exploration');
+        expect(labo).toHaveLength(4);
     });
     it('aucune autre section ne porte une entrée `depistage` ou `accompagnement`', () => {
         const toutes = [...tranche(config, 'const configurationsOnglets').matchAll(/\{ id: '([^']+)', label:/g)].map((m) => m[1]);
@@ -103,7 +104,7 @@ describe('#1381 · 3. index.html : la page est dans Suivi, la dernière, sous so
         expect(html).not.toContain('id="labo-accompagnement"');
         const labo = tranche(html, '<section id="section-labo"', 'fin section-labo', { longueurMin: 5000 });
         expect(labo).not.toContain('v2-pref-grille-reference');
-        expect([...labo.matchAll(/<div id="(labo-[a-z-]+)" class="sous-section/g)].map((m) => m[1])[0]).toBe('labo-animation');
+        expect([...labo.matchAll(/<div id="(labo-[a-z-]+)" class="sous-section/g)].map((m) => m[1])[0]).toBe('labo-comparateur');   // ↻ 27 déc. 2026 : « Animation » a sa section à elle
     });
     it('le titre masqué de la page dit « Dépistage » ; le contenu a suivi (la grille, les seuils, SOLO, RàI)', () => {
         const page = tranche(suivi, '<div id="suivi-depistage"', undefined, { longueurMin: 5000 });
@@ -204,10 +205,11 @@ describe('#1381 · 7. l\'Aide suit la page', () => {
         expect(cartes('aide-suivi').slice(-3)).toEqual(['rencontres', 'rai-solo', 'grille-depistage']);
         expect(cartes('aide-labo')).toEqual(['labo', 'tirage-sort', 'pan', 'bilan-reflexif']);
     });
-    it('la vue d\'ensemble du Labo compte cinq sous-onglets et ne nomme plus « Observation »', () => {
+    // ↻ 27 déc. 2026 (onglet Animation) : quatre sous-onglets, « Animation » étant devenue un onglet principal.
+    it('la vue d\'ensemble du Labo compte quatre sous-onglets et ne nomme plus « Observation »', () => {
         const carte = sansCommentairesHtml(tranche(html, 'id="accordeon-aide-labo"', 'id="accordeon-aide-tirage-sort"', { longueurMin: 500 }));
-        expect(carte).toContain('<p>Le Labo a cinq sous-onglets.</p>');
-        expect(carte.match(/<li><strong>/g)).toHaveLength(5);
+        expect(carte).toContain('<p>Le Labo a quatre sous-onglets.</p>');
+        expect(carte.match(/<li><strong>/g)).toHaveLength(4);
         expect(carte).not.toContain('Observation');
     });
 });

@@ -114,14 +114,14 @@ describe('3 · la table des pages suit l’application', () => {
 
     it('vue étendue : chaque sous-section d’index.html est dans la table, et la table ne nomme que celles-là (plus l’accueil)', () => {
         const sections = [...html.matchAll(/<(?:section|div) id="section-([a-z-]+)" class="section"/g)].map((m) => m[1]);
-        expect(sections).toEqual(expect.arrayContaining(['accueil', 'conception', 'calendrier', 'suivi', 'evaluations', 'labo', 'reglages', 'aide']));
+        expect(sections).toEqual(expect.arrayContaining(['accueil', 'conception', 'calendrier', 'animation', 'suivi', 'evaluations', 'labo', 'reglages', 'aide']));
         const attendues = ['etendue|accueil'];
         for (const m of html.matchAll(/<div id="([a-z-]+)" class="sous-section"/g)) {
             const section = sections.filter((s) => m[1].startsWith(s + '-')).sort((a, b) => b.length - a.length)[0];
             expect(section, m[1]).toBeTruthy();
             attendues.push('etendue|' + section + '|' + m[1]);
         }
-        expect(attendues.length).toBe(40);   // 39 sous-sections et l'accueil (22 déc. 2026 : +1, Conception › Skills IA ; 23 déc. 2026 : -1, Modélisation devient un outil de Labo › Animation)
+        expect(attendues.length).toBe(43);   // 42 sous-sections et l'accueil (27 déc. 2026 : +3, la page Labo › Animation devient quatre écrans de l'onglet Animation ; 22 déc. 2026 : +1, Conception › Skills IA ; 23 déc. 2026 : -1, Modélisation devient un outil de Labo › Animation)
         expect(cles.filter((c) => c.startsWith('etendue|')).sort()).toEqual(attendues.sort());
     });
 

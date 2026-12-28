@@ -420,7 +420,7 @@ test('une carte devient récente après cinq secondes affichée ; un passage plu
 test('la démo montre les mêmes cartes, n\'inscrit aucune récente, et les rend intactes à la sortie', async ({ page }) => {
     test.setTimeout(120000);
     await ouvrirAccueilVide(page, 1180);
-    const choix = ['suivi-saisie', 'evaluations-annoter', 'labo-animation'];
+    const choix = ['suivi-saisie', 'evaluations-annoter', 'animation-tableau-blanc'];   // ↻ 27 déc. 2026 : la page Labo › Animation n'existe plus ; le tableau blanc a son écran
     await page.evaluate((c) => { db.setSync('outilsAccueil', { version: 1, cartes: c }); }, choix);
     await page.evaluate(() => window.activerModeDemo());
     await page.waitForFunction(() => window.estEnModeDemo() && window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
@@ -433,7 +433,7 @@ test('la démo montre les mêmes cartes, n\'inscrit aucune récente, et les rend
     expect(await page.evaluate(() => localStorage.getItem('laboCodex.outilsRecents'))).toBeNull();
     await versLAccueil(page);
     await page.locator('#auj-to [data-to="reglage"]').click();
-    await page.locator('#auj-to .auj-to-case[data-id="labo-animation"] [data-to="retirer"]').click();
+    await page.locator('#auj-to .auj-to-case[data-id="animation-tableau-blanc"] [data-to="retirer"]').click();
     await page.locator('#auj-to [data-to="reglage"]').click();
     expect((await range(page)).cartes, 'rangées au même endroit').toEqual(choix.slice(0, 2));
     await page.evaluate(() => window.desactiverModeDemo());

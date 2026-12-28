@@ -16877,18 +16877,6 @@ tr.ligne-import-ecartee td {
    Beta 96.1
    =============================== */
 
-/* L'Animation (Labo › Animation, 23 déc. 2026, #1237) : la rangée des outils, sur le modèle de la rangée des sections
-   du profil (#1151), remplace la barre latérale de #1039. Une seule ligne : pas de filet au-dessus des boutons.
-   Un outil affiché à la fois, sur toute la largeur. */
-.rangee-selection-animation .rangee-selection-sections {
-    padding-top: 0;
-    border-top: 0;
-}
-
-.outil-carte[hidden] {
-    display: none;
-}
-
 /* Panneau Équipes (#1039) */
 .equipes-contenu {
     width: 100%;
@@ -30809,10 +30797,10 @@ body.mode-clair {
 }
 
 /* --- Modelisation : zone document pleine largeur ---
-   #1237 (23 déc. 2026) : outil de Labo › Animation, sous la rangée des outils (88 px avec sa marge) ; la zone
-   rend cette hauteur, pour finir au même endroit que du temps de son onglet. */
+   27 déc. 2026 : premier sous-onglet de l'onglet Animation. La rangée des outils (88 px avec sa marge), qui le
+   surmontait dans Labo › Animation, n'existe plus : la zone reprend cette hauteur. */
 .model-zone-document {
-    height: calc(100vh - 208px);
+    height: calc(100vh - 120px);
     min-height: 400px;
 }
 /* Plein écran (25 déc. 2026, capture de Grégoire sur iPad) : le cadre est fixé aux quatre bords, mais la hauteur

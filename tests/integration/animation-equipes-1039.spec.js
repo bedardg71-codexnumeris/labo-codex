@@ -9,7 +9,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 
 // #1039 (7 oct. 2026) — LE GÉNÉRATEUR D'ÉQUIPES, DANS LA VRAIE PAGE, PAR LE GESTE.
 //
-// Suivi › Animation : la barre latérale montre UN outil à la fois (modèle du profil) ; l'outil Équipes
+// Animation › Équipes (un sous-onglet par outil depuis le 27 déc. 2026 ; une barre latérale à l'origine) : l'outil Équipes
 // écarte l'absent du jour (fiche du jour à 0 période posée par le banc : le pack démo n'a pas de séance
 // « aujourd'hui »), DEMANDE le reste avant de former, et place chaque présent dans une et une seule équipe.
 // ⚠ Stockage vidé UNE fois, avant le reload (pas en addInitScript : il se rejouerait au reload).
@@ -46,23 +46,24 @@ test('#1039 · barre latérale, absent du jour écarté, reste demandé, chaque 
         const presences = obtenirDonneesSelonMode('presences') || [];
         presences.push({ da: absent.da, date: window.dateLocaleYMD(), periodesPresentes: 0, notes: '', coursId });
         sauvegarderDonneesSelonMode('presences', presences, { geste: 'banc #1039' });
-        afficherSection('labo');
-        afficherSousSection('labo-animation');   // ↻ 23 déc. 2026 (#1237) : la page est dans Labo
+        afficherSection('animation');   // ↻ 27 déc. 2026 : « Animation » est un onglet principal, chaque outil a son sous-onglet
         return { das: eleves.map((e) => e.da), absent: absent.da };
     });
     await page.waitForTimeout(600);
 
-    // Un seul outil visible à la fois ; Questions flash par défaut.
-    await expect(page.locator('#questions-container')).toBeVisible();
+    // Un seul outil visible à la fois ; le tableau blanc, premier sous-onglet, s'ouvre avec l'onglet.
+    await expect(page.locator('#animation-tableau-blanc')).toBeVisible();
+    await expect(page.locator('#questions-container')).toBeHidden();
     await expect(page.locator('#tirage-container')).toBeHidden();
     await expect(page.locator('#equipes-container')).toBeHidden();
 
-    // ↻ 23 déc. 2026 : la rangée de boutons du profil remplace la barre latérale ; le bouton plein porte `aria-current`.
-    await page.locator('#labo-animation .rangee-selection-section[data-param="equipes"]').click();
+    // ↻ 27 déc. 2026 : les sous-onglets remplacent la rangée de boutons de la page ; le sous-onglet ouvert porte « actif ».
+    await page.locator('#sous-navigation button[data-sous-onglet="animation-equipes"]').click();
     await expect(page.locator('#equipes-container')).toBeVisible();
     await expect(page.locator('#questions-container')).toBeHidden();
-    await expect(page.locator('#labo-animation .rangee-selection-section[data-param="equipes"]')).toHaveAttribute('aria-current', 'true');
-    await expect(page.locator('#labo-animation .rangee-selection-section[aria-current="true"]')).toHaveCount(1);
+    await expect(page.locator('#animation-tableau-blanc')).toBeHidden();
+    await expect(page.locator('#sous-navigation button[data-sous-onglet="animation-equipes"]')).toHaveClass(/actif/);
+    await expect(page.locator('#sous-navigation button.actif')).toHaveCount(1);
 
     const presents = prep.das.length - 1;
     await expect(page.locator('.equipes-constat')).toContainText(`${presents} étudiant·es présent·es aujourd'hui ; 1 absence écartée d'après les présences.`);

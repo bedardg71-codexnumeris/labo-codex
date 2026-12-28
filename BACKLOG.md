@@ -2,7 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
-> **Dernier ID utilisé : #1415** (27 déc. 2026, `lot/1.307-tes-outils-a-composer` — #1415 : « Tes outils », à composer soi-même, visé pour la 1.307 ; #1398 à #1414 pris sur les branches de la 1.305 et d'autres lots)
+> **Dernier ID utilisé : #1416** (27 déc. 2026, `lot/navigation-onglet-animation-1.308` — #1416 : « Animation » devient un onglet principal, visé pour la 1.308 ; #1415 : « Tes outils », à composer soi-même, visé pour la 1.307 ; #1398 à #1414 pris sur les branches de la 1.305 et d'autres lots)
 > **Dernier ID utilisé : #1397** (26 déc. 2026, `assemblage/1.300.0-2026-12-26` — #1397 : le curseur perdu d'une phrase à l'autre dans un critère algorithmique, corrigé ; #1396 pris par la 1.298.0, #1392 et #1393 par des branches de la 1.304)
 > **Dernier ID utilisé : #1391** (24 déc. 2026, `lot/1.300-b-reperes-et-depistage-2026-12-24` — #1391 : un critère qui ressemble à un critère de la grille de dépistage sans lui être égal sort du suivi sans avis ; mesuré sur les branches des 23 et 24 déc. : #1391 libre, à revérifier à l'assemblage)
 > **Dernier ID utilisé : #1395** (25 déc. 2026, `docs/backlog-1395-presences-2026-12-25` — #1395 : les présences à la réunion de deux codex ; #1391 à #1394 pris sur des branches de la 1.300 et de la 1.304)
@@ -161,6 +161,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1416 · « Animation » devient un onglet principal, 27 décembre 2026 (décidé par Grégoire ; visé pour la 1.308)
+
+- [ ] **#1416 – « Animation » quitte le Labo et devient le quatrième onglet de la barre.** Décidé par Grégoire le 27 déc. 2026 (18 h 34 à 19 h 11, feu vert de codage à 19 h 33). Barre : Accueil, Cadre, Conception, Animation, Évaluation, Suivi, Labo. Sous-onglets : Tableau blanc (ouvert d'office), Questions flash, Tirage au sort, Équipes. Le bouton clair/sombre passe dans le menu, avant « Réglages » (« Mode sombre » / « Mode clair »), visible aussi dans la vue simple et la vue des services. « Suivi longitudinal » s'appelle « Cheminement » et reste dans Labo (identifiant et adresse au compteur inchangés). Une carte d'accueil rangée `labo-animation` (1.307) se lit « Tableau blanc », sans réécriture du codex à l'ouverture. Compteur : quatre adresses `/etendue/animation/…` partent de zéro, `/etendue/labo/animation` s'arrête. **Codé** sur `lot/navigation-onglet-animation-1.308` ; Vitest vert, banc neuf `onglet-animation-2026-12-27.spec.js` vert sous Chromium et WebKit Linux. **Reste** : les mots A1 à A7 et les suppositions S1 à S5 à valider par Grégoire, le verdict Safari, son essai sur l'iPad ; proposition non codée de relever le seuil de la liste mobile (2 px de marge à 780 px). Rapport : `plans de travail/RAPPORT-2026-12-27-onglet-animation.md`. (Numéro à reprendre s'il est pris sur une autre branche.)
 
 ### #1415 · « Tes outils », à composer soi-même, 27 décembre 2026 (demandé par Grégoire ; visé pour la 1.307)
 

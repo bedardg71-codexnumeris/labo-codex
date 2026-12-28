@@ -1661,7 +1661,7 @@ test.describe('Vue simple · le passage vers la vue étendue', () => {
         await novice(page);
         await basculer(page, 'etendue');
         const sections = await page.evaluate(() => Object.entries(configurationsOnglets).map(([s, items]) => [s, items.map((i) => i.id)]));
-        expect(sections.map((s) => s[0])).toEqual(['accueil', 'conception', 'calendrier', 'suivi', 'evaluations', 'labo', 'aide', 'reglages']);
+        expect(sections.map((s) => s[0])).toEqual(['accueil', 'conception', 'calendrier', 'suivi', 'evaluations', 'animation', 'labo', 'aide', 'reglages']);   // ↻ 27 déc. 2026 : « Animation », onglet principal
         const muettes = [];
         for (const [section, items] of sections) {
             for (const item of (items.length ? items : [null])) {
