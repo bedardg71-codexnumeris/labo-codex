@@ -34,6 +34,7 @@
 - **Le tableau blanc s'éteint par un seul chemin**, `_eteindreTableauBlancEnQuittant` dans `navigation.js` : vers un autre sous-onglet, une autre section, ou une section sans sous-onglet. ⚠ Ce dernier cas (vers l'Accueil ou la vue simple) ne nettoyait rien avant ce lot : c'est corrigé ici, parce que l'onglet est maintenant à un toucher de l'Accueil.
 - **Le changement de groupe ferme toujours le document de l'autre groupe** (demande 322) : `tableau-blanc-rangement.spec.js`, 22 verts.
 - **Labo avec `COMPARATEUR_VISIBLE` à faux** : vérifié à la lecture seulement (`_configurationVisible` retire « Exploration », le premier sous-onglet devient « Études »). La constante vaut vrai et n'est pas réglable de l'extérieur : pas de banc.
+- **Labo s'ouvre de nouveau sur « Exploration »** (comme avant le 23 déc.), puisque « Animation » n'y est plus le premier sous-onglet.
 - **Sur un service** : la barre de la vue étendue garde « Animation » ; la vue des services a sa propre barre, inchangée.
 
 ## 3. Les cartes de l'accueil (« Tes outils », 1.307)
@@ -81,12 +82,18 @@
 - **Vitest complet** : 16 780 essais verts (1 207 fichiers). Onze fichiers de sentinelles adaptés à la nouvelle disposition, aucun désactivé ; quatre essais neufs sur la traduction de `labo-animation`.
 - **Banc neuf** `tests/integration/onglet-animation-2026-12-27.spec.js` : 10 essais, verts sous Chromium et sous WebKit Linux. Il porte les six points de la consigne, plus « Cheminement » dans Labo.
 - **Break-tests joués** : sans l'appel à `nettoyer()`, le point 2 rougit ; sans la table `ANCIENS`, le point 5 ; sans l'exception de `css/vue-simple.css`, puis sans celle de `css/orthopedagogie.css`, le point 4. (Une première forme du point 5 restait verte sans `ANCIENS` : elle a été réécrite.)
-- **Bancs adaptés** (WebKit Linux) : 19 fichiers, dont cinq qui listent les lignes du menu (« Mode sombre » s'y ajoute). Détail des bancs voisins rejoués : voir la description de la demande de fusion.
+- **Bancs adaptés** : 22 fichiers, dont huit qui listent ou mesurent les lignes du menu (« Mode sombre » s'y ajoute). Aucun désactivé.
+- **Bancs voisins rejoués sous WebKit Linux** (26 fichiers qui touchent la barre, le menu ou Labo) : 198 verts, 6 rouges au premier passage. Quatre venaient du lot et sont réglés (trois dans `vue-simple.spec.js`, un dans `portrait-trimestre`, voir § 10). **Deux étaient déjà rouges sur le sommet de départ** (`ccc5e7c`, rejoué à part) : `parcours-je-regarde-2026-11-16.spec.js:297` et `registre-longitudinal-915.spec.js:368` (R5). Ils ne sont pas touchés.
+- **Sous Chromium** : le banc neuf et les bancs du tableau blanc sont verts. Trois essais de `en-tete-epure-2026-11-07.spec.js` y sont rouges, sur le sommet de départ aussi (banc réglé pour WebKit).
+- **La suite Playwright complète n'a PAS été jouée** dans le nuage : c'est le verdict du Mac.
 - **Captures** : 24 images dans `/mnt/project-files/navigation-animation/captures/` (1180 et 820 px, clair et sombre, menu ouvert compris). `CAPTURES_ANIMATION=<dossier>` les refait.
 
 ## 10. Trouvailles en chemin
 
 - **Commenter et oublier** : dans Équipes, un cadre (`fieldset.equipes-groupe`) est emboîté dans la carte de l'outil. Le banc « pages sans emboîtement » ne l'avait jamais mesuré, parce qu'Équipes était caché à l'ouverture de la page. Aucun symptôme vécu : Équipes est laissé hors de la liste du banc, avec un commentaire. La consigne interdit de retoucher les outils.
+- **Corrigé maintenant** (dans le parcours livré) : toucher « Animation » puis repartir aussitôt laissait une erreur dans la console, sous Chromium (`rendreImage` de `js/travaux-visionneuse.js` dessinait sur un canevas déjà rendu, quand l'image du document finissait de charger après le départ). Rien ne s'affichait de travers et rien ne s'écrivait. Une garde d'une ligne ; `navigation-animation-rythme-1237.spec.js` le couvre (il rougissait sans elle).
+- **Corrigé maintenant** (banc) : la pratique hybride fictive de `tests/fixtures/portrait-fictif.js` ne nommait pas son échelle. « Exploration », redevenue la page d'ouverture de Labo, la signalait comme non constructible. La fiction nomme maintenant son échelle, comme l'application l'exige depuis #898.
+- **Vue simple** : la ligne du thème y mesure 46 px de haut (le plancher des cibles de cette vue), 44 ailleurs.
 - **Inscrire** : rien d'autre.
 
 ## 11. Ce qui attend

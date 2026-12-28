@@ -24,6 +24,7 @@ body.vue-simple #bandeau-mise-a-jour [data-action="afficherModalNouveautes"] {
    poids que la règle ci-dessus : c'est l'ordre qui tranche. */
 body.vue-simple #entete-menu-panneau > #btn-toggle-theme-nav {
     display: flex !important;
+    min-height: 46px;   /* le plancher des cibles de la vue simple (44 px ailleurs dans le menu) */
 }
 
 /* Sous le seuil où la barre principale se retire (779 px), la barre de la vue simple passe sur une seconde rangée. */
