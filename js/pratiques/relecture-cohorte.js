@@ -25,8 +25,8 @@
      profils-types-generateur.js) et rend dans ses résultats l'identifiant du fichier. Rien n'est écrit nulle part.
 
    API (window.RelectureCohorte)
-     simulerCohorteDepuisCodexData(document, dossierDuGroupe, pratiqueId?) → { ok, motif, groupe, pratique, eleves,
-                                                                                lecturesAbsentes, champsEcartesLus }
+     simulerCohorteDepuisCodexData(document, dossierDuGroupe, pratiqueId?, echelleId?) → { ok, motif, groupe, pratique,
+                                              eleves, echellesDuFichier, lecturesAbsentes, champsEcartesLus }
      dossiers(document) → les noms des groupes du document
    =============================== */
 
@@ -338,30 +338,30 @@ function _formeDuJugement(pratique) {
 /* ------------------------------------------------------------------ Étage 3 : la note devant les deux seuils */
 
 /**
- * L'échelle devant laquelle situer la note, sans deviner : celle que la pratique désigne ; sinon celle que
- * `obtenirEchelleResolue()` rend sans désignation (elle ne répond que s'il n'y en a qu'UNE utilisable) ; sinon la
- * seule que les évaluations du groupe emploient. Sinon aucune : la note est rendue « sans repère », avec la raison.
+ * L'échelle devant laquelle situer la note. C'est l'utilisateur qui tranche, pas Luciole (Grégoire, 28 déc. 2026) :
+ * celle que l'appelant DÉSIGNE ; sinon celle que la pratique désigne (un réglage de l'enseignant·e) ; sinon la seule du
+ * fichier, quand il n'y en a qu'une (rien à choisir : `obtenirEchelleResolue()` ne répond sans désignation que dans ce
+ * cas). Sinon aucune : la note est rendue « sans repère », raison « echelle-non-designee ». Rien n'est déduit des
+ * évaluations du groupe.
  */
-function _echelleDeLaNote(pratique, evaluations) {
+function _echelleDeLaNote(pratique, echelleDesignee) {
     var resoudre = window.obtenirEchelleResolue;
     if (typeof resoudre !== 'function') return { echelle: null, raison: 'lecteur-absent' };
-    var designee = pratique.configuration && pratique.configuration.echelleId;
+    var parQui = echelleDesignee ? 'utilisateur' : 'pratique';
+    var designee = echelleDesignee || (pratique.configuration && pratique.configuration.echelleId);
     if (designee) {
         var e = resoudre(designee);
-        return e ? { echelle: e, raison: null, par: 'pratique' } : { echelle: null, raison: 'echelle-introuvable' };
+        return e ? { echelle: e, raison: null, par: parQui } : { echelle: null, raison: 'echelle-introuvable' };
     }
     var seule = resoudre(null);
     if (seule) return { echelle: seule, raison: null, par: 'seule-echelle' };
-    // Plusieurs échelles au fichier : si les évaluations du groupe qui portent une échelle portent toutes LA MÊME,
-    // c'est elle (SUPPOSÉ, dit au rapport). Deux échelles employées : aucune n'est choisie.
-    var employees = {};
-    _liste(evaluations).forEach(function(e) { if (e && e.echelleId) employees[e.echelleId] = true; });
-    var ids = Object.keys(employees);
-    if (ids.length === 1) {
-        var unique = resoudre(ids[0]);
-        if (unique) return { echelle: unique, raison: null, par: 'echelle-des-evaluations' };
-    }
     return { echelle: null, raison: 'echelle-non-designee' };
+}
+
+/** Les échelles du fichier, pour qu'un écran puisse demander laquelle situe la note. */
+function _echellesDuFichier() {
+    return _liste(window.db.getSync(window.cle('echellesTemplates'), [])).filter(function(e) { return e && e.id; })
+        .map(function(e) { return { id: String(e.id), nom: e.nom || null }; });
 }
 
 function _positionDeLaNote(note, choix) {
@@ -415,6 +415,7 @@ function _champsEcartesQueLeCalculLit(document) {
  * @param {Object} document - un codex data (anonymisé ou non), tel que lu du fichier
  * @param {string} dossierDuGroupe - le nom du groupe dans `document.groupes`
  * @param {string} [pratiqueId] - absente : la pratique du groupe-cours ; sinon une pratique de `bibliotheques.pratiques`
+ * @param {string} [echelleId] - l'échelle que l'utilisateur désigne pour situer la note devant les deux seuils
  * @returns {{ok:boolean, motif:?string, groupe:?Object, pratique:?Object, eleves:Array, lecturesAbsentes:Object, champsEcartesLus:Array<string>}}
  */
 function _moteurPresent() {
@@ -501,15 +502,16 @@ function _relireSousSourceFermee(fermee, p) {
             grilles: _liste(window.db.getSync(window.cle('grillesTemplates'), [])),
             inscriptions: (lecteurDesCibles && typeof lecteurDesCibles.lireToutes === 'function') ? lecteurDesCibles.lireToutes() : []
         },
-        echelle: _echelleDeLaNote(pratique, evaluations)
+        echelle: _echelleDeLaNote(pratique, p.echelleId)
     };
     var lignes = eleves.filter(function(e) { return e && e.da; }).map(function(e) { return _ligneDeLEleve(e, c); });
-    return { ok: true, motif: null, groupe: p.decritGroupe, pratique: pratique, eleves: lignes };
+    return { ok: true, motif: null, groupe: p.decritGroupe, pratique: pratique, eleves: lignes, echellesDuFichier: _echellesDuFichier() };
 }
 
-function simulerCohorteDepuisCodexData(document, dossierDuGroupe, pratiqueId) {
+function simulerCohorteDepuisCodexData(document, dossierDuGroupe, pratiqueId, echelleId) {
     var p = _preparerLaRelecture(document, dossierDuGroupe, pratiqueId);
     if (p.echec) return p.echec;
+    p.echelleId = echelleId ? String(echelleId) : null;
     var fermee = { lectures: p.pretee.lectures, globales: p.pretee.globales, prefixeDuFichier: p.source.prefixe, absentes: {} };
     var sortie;
     try {

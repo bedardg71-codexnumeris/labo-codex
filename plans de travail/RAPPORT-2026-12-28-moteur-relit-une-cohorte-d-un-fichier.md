@@ -28,10 +28,10 @@ Elle rend aussi `lecturesAbsentes` (ce que le calcul a demandé et que le fichie
 
 | Vérification | Résultat |
 |---|---|
-| Banc neuf `tests/integration/relecture-cohorte-depuis-codex-data-2026-12-28.spec.js` (4 essais) | vert sous Chromium et sous WebKit du conteneur |
+| Banc neuf `tests/integration/relecture-cohorte-depuis-codex-data-2026-12-28.spec.js` (5 essais, dont l'échelle désignée) | vert sous Chromium et sous WebKit du conteneur |
 | Avant le lot | la fonction n'existe pas ; la mesure du matin (état des lieux, § 6) donnait le groupe Par standards à 0 partout depuis le fichier |
 | Notes, démo, hybride (10 élèves) et Par standards (10 élèves) | identiques à celles de l'application, élève par élève, avec un autre trimestre vide ouvert et sans aucun trimestre ouvert |
-| Break-tests (4) | couture neutralisée : 4 rouges ; identifiants non prêtés : rouge ; cache de lot relu : rouge ; sans `finally` : rouge. Tout remis. |
+| Break-tests (5 ; le cinquième : échelle désignée ignorée, rouge) | couture neutralisée : 4 rouges ; identifiants non prêtés : rouge ; cache de lot relu : rouge ; sans `finally` : rouge. Tout remis. |
 | Vitest entier | 16 732 verts sur 16 733 à la dernière passe complète ; la dernière rouge (`sentinelle-642`, un paramètre nommé `cle`) corrigée et rejouée seule, verte |
 | Sentinelles de parité de `simulerIndices` | vertes, aucune retouchée |
 | Bancs navigateur voisins (Comparateur, construction de la note, Par standards, tableau de notation), Chromium | voir § 6 |
@@ -45,7 +45,7 @@ Sentinelles de FORME touchées par mon propre lot (pas des sentinelles de parit�
 1. La couture est unique, dans `db.getSync`, plutôt qu'un détournement site par site.
 2. La pratique simulée devient, le temps du calcul, la pratique « active » du groupe relu.
 3. Le lecteur PRÊTE à chaque élève un identifiant de sept caractères le temps du calcul, et rend ceux du fichier à la sortie (voir constat 5).
-4. Échelle devant laquelle situer la note : celle que la pratique désigne ; sinon la seule du fichier ; sinon la seule que les évaluations du groupe emploient ; sinon aucune, et la note est rendue « sans repère ».
+4. ~~Échelle déduite des évaluations du groupe.~~ **TRANCHÉ par Grégoire le 28 déc. 2026 (11 h et 11 h 38)** : « c'est l'utilisateur qui doit trancher sur l'échelle, pas Luciole ». La fonction reçoit un quatrième argument, `echelleId`, l'échelle que l'utilisateur désigne. Sans lui : celle que la pratique désigne ; sinon la seule du fichier, prise d'office quand il n'y en a qu'une ; sinon aucune, et la note est rendue « sans repère » (`echelle-non-designee`). Plus rien n'est déduit des évaluations. La sortie rend `echellesDuFichier`, pour qu'un écran puisse poser la question.
 5. Une pratique qui n'est pas dans le fichier se lit dans celles que l'application fournit ; la sortie dit laquelle des deux sources a servi.
 
 ## 4. Constats — chacun avec son issue
@@ -60,7 +60,7 @@ Aucun n'est corrigé ici : la liste blanche de l'anonymisation est une décision
 | 4 | La liste blanche écarte des champs que le moteur lit quand ils existent : sur la pratique, `config`, `reglesSpeciales`, `structure_evaluations`, `systeme_reprises`, `gestion_criteres`, `seuils`, `portfolio`, `objectifs`, `variante`, `nbEvaluationsPrevues` ; sur l'évaluation, `pointsAnalytiques`. | lu au code ; effet sur une note NON mesuré | à décider par Grégoire ; la sortie les nomme (`champsEcartesLus`) |
 | 5 | Le moteur refuse un identifiant d'élève qui n'a pas sept caractères (neuf endroits) ; ceux du fichier en ont dix. Contourné par le prêt d'identifiants. | mesuré | à inscrire |
 | 6 | Lectures que le calcul fait et que le fichier ne porte pas (elles reçoivent le défaut) : `fichiersTravaux` (les copies), `planification_mindmap`, `devisMinisteriels`, `preferencesUtilisateur`, et `grilleDepistage` quand le trimestre n'en a pas. | mesuré | assumé ; nommées dans `lecturesAbsentes` |
-| 7 | Position devant les deux seuils : le groupe hybride de la démo emploie deux échelles, donc « sans repère » ; l'échelle Par standards de la démo n'a pas de seuils, donc « sans repère » aussi, comme dans l'application. | mesuré | question à Grégoire : quelle échelle situe une note cumulative ou hybride |
+| 7 | Position devant les deux seuils : le groupe hybride de la démo emploie deux échelles, donc « sans repère » ; l'échelle Par standards de la démo n'a pas de seuils, donc « sans repère » aussi, comme dans l'application. | mesuré | TRANCHÉ le 28 déc. : l'utilisateur la désigne (supposition 4) |
 | 8 | `indicesCP` manque au fichier pour un groupe jamais ouvert (vu sur le groupe Par standards de la démo). La relecture ne s'en sert pas : elle recalcule. | vu une fois, non revérifié après ouverture | sans conséquence ici |
 | 9 | Dénotation : `ObjetSuivi` ne la nomme pas ; la relecture rend les objets en mode « critères » et, comme jugement, la note saisie et les cibles confirmées. | lu et joué sur une pratique de banc | à confirmer par Grégoire |
 | 10 | Une pratique prédéfinie (par exemple `sommative-traditionnelle`) n'est pas résolue par `obtenirPratiqueParId` : la relecture rend « pratique introuvable ». | mesuré | à inscrire |

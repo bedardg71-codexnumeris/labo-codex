@@ -454,4 +454,42 @@ test.describe('le moteur relit une cohorte depuis un codex data anonymisé', () 
         expect(r.lectureOrdinaire).toEqual({ a: 1 });
         await ailleurs.contexte.close();
     });
+
+    // Grégoire, 28 déc. 2026 : « c'est l'utilisateur qui doit trancher sur l'échelle, pas Luciole ». Le groupe hybride de
+    // la démo emploie plus d'une échelle et sa pratique n'en désigne aucune : sans désignation, la note n'est située
+    // devant rien ; désignée par l'appelant, elle l'est devant CETTE échelle ; une seule échelle au fichier se prend d'office.
+    test('l\'échelle qui situe la note : désignée par l\'utilisateur, sinon la seule du fichier, jamais déduite', async ({ page, browser }) => {
+        await entrerDansLaDemo(page);
+        const { texte } = await releverPuisFabriquer(page);
+        const ailleurs = await ouvrirAilleurs(browser, { trimestre: true });
+        const r = await ailleurs.page.evaluate((texte) => {
+            const document = JSON.parse(texte);
+            const dossier = RelectureCohorte.dossiers(document).find((d) => d.indexOf('601-101-MQ') !== -1);
+            const positions = (res) => res.eleves.filter((e) => e.noteConstructible).map((e) => e.note.position);
+            const sans = RelectureCohorte.simulerCohorteDepuisCodexData(document, dossier);
+            const echelles = sans.echellesDuFichier;
+            const parEchelle = {};
+            echelles.forEach((e) => { parEchelle[e.id] = positions(RelectureCohorte.simulerCohorteDepuisCodexData(document, dossier, undefined, e.id)); });
+            const inconnue = positions(RelectureCohorte.simulerCohorteDepuisCodexData(document, dossier, undefined, 'ECH-QUI-N-EXISTE-PAS'));
+            // Le même fichier, réduit à UNE échelle : elle se prend d'office.
+            const une = JSON.parse(texte);
+            const gardee = une.bibliotheques.echelles[0];
+            une.bibliotheques.echelles = [gardee];
+            const seule = positions(RelectureCohorte.simulerCohorteDepuisCodexData(une, dossier));
+            return { echelles, sans: positions(sans), notes: sans.eleves.map((e) => e.P), notesAvec: echelles.map((e) => RelectureCohorte.simulerCohorteDepuisCodexData(document, dossier, undefined, e.id).eleves.map((x) => x.P)), parEchelle, inconnue, seule, gardee: String(gardee.id) };
+        }, texte);
+        expect(r.echelles.length).toBeGreaterThan(1);
+        expect(r.sans.length).toBeGreaterThan(0);
+        r.sans.forEach((p) => { expect(p.etat).toBe('sansRepere'); expect(p.raison).toBe('echelle-non-designee'); expect(p.echelleId).toBeNull(); });
+        r.echelles.forEach((e) => {
+            expect(r.parEchelle[e.id].length).toBe(r.sans.length);
+            r.parEchelle[e.id].forEach((p) => { expect(p.echelleId).toBe(e.id); expect(p.echelleChoisiePar).toBe('utilisateur'); });
+        });
+        // Désigner une échelle situe la note ; cela ne la change pas.
+        r.notesAvec.forEach((notes) => expect(notes).toEqual(r.notes));
+        r.inconnue.forEach((p) => { expect(p.etat).toBe('sansRepere'); expect(p.raison).toBe('echelle-introuvable'); });
+        r.seule.forEach((p) => { expect(p.echelleId).toBe(r.gardee); expect(p.echelleChoisiePar).toBe('seule-echelle'); });
+        expect(ailleurs.erreurs).toEqual([]);
+        await ailleurs.contexte.close();
+    });
 });
