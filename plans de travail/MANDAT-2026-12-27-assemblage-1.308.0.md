@@ -37,6 +37,7 @@ Contenu, sur `assemblage/1.308.0-2026-12-27` (sommet : le sha donné au lancemen
 ## Fait dans le nuage
 
 - Branche partie de `assemblage/1.307.0-2026-12-27` (`ec8be3428`, puis `89fafbc47`) ; demandes 322 (`50ed454f3`) et 325 (`9fcccdfd4`). Conflits : jetons de cache d'`index.html` seulement. Release 1.308.0 refaite (`950b0474d`, build 1227-2115) ; Vitest vert au crochet.
+- 28 déc., 0 h 19 : correctif du clic perdu dans les parcours guidés repris de la 1.307.0 (`85e28a4eb` et `adf03d953`, ensemble : le premier seul fait échouer le parcours d'orthopédagogie). Release refaite (build 1228-0019) ; Vitest 16 780 verts.
 - Entrée 1.305 des Nouvelles corrigée (accord de Grégoire, 20 h 46) : deux lignes sur la carte d'alignement retirées, nouveau titre. À garder en joignant `main`.
 - Mise à jour réelle, reçue par « Recharger », de la 1.307.0 à la 1.308.0, sous Chromium et WebKit de Linux. Codex fictif : seules `fichiersModelisation` (retirée) et `a2026_fichiersModelisation` (créée) changent, les annotations sont identiques. Démo : 78 clés identiques, dix élèves, aucun écart de note. Une carte `labo-animation` rangée en 1.307.0 paraît « Tableau blanc », sans être réécrite. Rouverte serveur arrêté, sans erreur.
 - Limite : WebKit de Linux refuse d'enregistrer les fichiers dans un contexte éphémère, en 1.307.0 aussi. Le document annoté rouvert n'est vu que sous Chromium, et par Grégoire sur l'iPad (lot A seul).
