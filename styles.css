@@ -30905,6 +30905,33 @@ body.mode-clair {
     overflow-wrap: anywhere;
 }
 
+/* Lot C-b : « Reprendre… » offre aussi les tableaux, à part des documents. */
+.model-reprise-part {
+    margin: 20px 0 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire);
+    font-size: var(--taille-controle);
+    color: var(--texte-principal);
+}
+
+.model-reprise-part:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.model-reprise-case {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.model-reprise-tableau {
+    min-height: 44px;
+}
+
 
 /* ===============================
    TABLEAU BLANC, lot B (28 déc. 2026) : le tableau vide

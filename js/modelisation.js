@@ -606,36 +606,59 @@
        =============================== */
 
     var MOTS_REPRISE = {
-        // Mots proposés (consigne du lot A, § 5 bis), à valider par Grégoire.
+        // Mots du lot A (validés) ; ceux des tableaux (lot C-b, consigne § 6) sont proposés, à valider par Grégoire.
         bulle: 'Reprendre un document d\u2019un autre groupe ou trimestre, sans ses annotations',
+        bulleAvecTableaux: 'Reprendre un document ou un tableau d\u2019un autre groupe ou trimestre',
         bulleInactif: 'Aucun document \u00e0 reprendre\u00a0: les autres groupes et trimestres n\u2019en ont pas.',
         titre: 'Reprendre un document',
+        titreTableau: 'Reprendre un tableau',
+        titreLesDeux: 'Reprendre un document ou un tableau',
         message: 'Le document choisi sera repris ici, sans ses annotations. Celui d\u2019origine et ses annotations ne changent pas.',
+        partDocuments: 'Documents',
+        partTableaux: 'Tableaux',
+        messageTableau: 'Le tableau choisi sera copi\u00e9 ici. Celui d\u2019origine ne change pas.',
+        avecEcrit: 'Avec ce qui est \u00e9crit',
         commun: 'Tous les groupes',
         geste: 'Reprendre un document au tableau blanc',
+        gesteTableau: 'Reprendre un tableau',
         absent: ['Document introuvable', 'Le fichier de ce document n\u2019est plus sur cet appareil\u00a0: rien n\u2019a \u00e9t\u00e9 repris.'],
+        tableauAbsent: ['Tableau introuvable', 'Ce tableau n\u2019est plus l\u00e0\u00a0: rien n\u2019a \u00e9t\u00e9 repris.'],
         espace: ['Espace insuffisant', 'Le document n\u2019a pas pu \u00eatre copi\u00e9\u00a0: rien n\u2019a \u00e9t\u00e9 repris. Lib\u00e8re de l\u2019espace, puis r\u00e9essaie.']
     };
+
+    /** Les listes de tous les trimestres sous ce nom, avec leurs groupes : ce que la règle de « Reprendre… » lit. */
+    function donneesDesTrimestres(nomDeLaListe) {
+        var donnees = { trimestres: db.getSync('trimestres', []) };
+        (Array.isArray(donnees.trimestres) ? donnees.trimestres : []).forEach(function(t) {
+            if (!t || !t.id) return;
+            donnees[t.id + '_' + nomDeLaListe] = db.getSync(t.id + '_' + nomDeLaListe, []);
+            donnees[t.id + '_groupesCours'] = db.getSync(t.id + '_groupesCours', []);
+        });
+        return donnees;
+    }
 
     /** Ce que « Reprendre… » offre maintenant : par trimestre, puis par groupe (js/tableau-blanc-rangement.js). */
     function autresDocuments() {
         var trimestreId = typeof window.obtenirTrimestreId === 'function' ? window.obtenirTrimestreId() : '';
         if (!trimestreId) return [];
-        var donnees = { trimestres: db.getSync('trimestres', []) };
-        (Array.isArray(donnees.trimestres) ? donnees.trimestres : []).forEach(function(t) {
-            if (!t || !t.id) return;
-            donnees[t.id + '_' + CLE_FICHIERS] = db.getSync(t.id + '_' + CLE_FICHIERS, []);
-            donnees[t.id + '_groupesCours'] = db.getSync(t.id + '_groupesCours', []);
-        });
-        return window.TableauBlancRangement.autresDocuments(donnees, { trimestreId: trimestreId, affiches: affiches });
+        return window.TableauBlancRangement.autresDocuments(donneesDesTrimestres(CLE_FICHIERS), { trimestreId: trimestreId, affiches: affiches });
+    }
+
+    /** Les tableaux des autres groupes et des autres trimestres, rangés comme les documents (lot C-b). */
+    function autresTableaux() {
+        var trimestreId = typeof window.obtenirTrimestreId === 'function' ? window.obtenirTrimestreId() : '';
+        if (!trimestreId) return [];
+        var nom = window.TableauBlancTableaux.NOM_LISTE;
+        return window.TableauBlancRangement.autresDocuments(donneesDesTrimestres(nom), { trimestreId: trimestreId, affiches: tableaux, nom: nom });
     }
 
     function mettreAJourBoutonReprendre() {
         var bouton = document.getElementById('model-btn-reprendre');
         if (!bouton) return;
-        var rien = autresDocuments().length === 0;
+        var desTableaux = autresTableaux().length > 0;
+        var rien = !desTableaux && autresDocuments().length === 0;
         bouton.disabled = rien;
-        bouton.title = rien ? MOTS_REPRISE.bulleInactif : MOTS_REPRISE.bulle;
+        bouton.title = rien ? MOTS_REPRISE.bulleInactif : (desTableaux ? MOTS_REPRISE.bulleAvecTableaux : MOTS_REPRISE.bulle);
     }
 
     /** « 601-101 · gr. 00007 » comme dans l'en-tête (nom d'insecte en mode anonymisé), ou « Tous les groupes ». */
@@ -650,71 +673,113 @@
         return sigle ? sigle + ' \u00b7 gr. ' + numero : 'Groupe ' + numero;
     }
 
+    function creerElement(balise, classe, texte) {
+        var el = document.createElement(balise);
+        if (classe) el.className = classe;
+        if (texte !== undefined) el.textContent = texte;
+        return el;
+    }
+
     /**
-     * La fenêtre « Reprendre un document » : un bouton par document, sous son trimestre et son groupe, avec sa vignette.
-     * Bâtie au DOM (aucun nom de fichier ne passe par innerHTML). Échap, « Annuler » et le clic dehors ne reprennent rien.
-     * @returns {Promise<Object|null>} la fiche choisie
+     * Les lignes d'une part de la fenêtre (documents ou tableaux), sous leur trimestre et leur groupe. Bâties au DOM :
+     * aucun nom ne passe par innerHTML. `ligneDe(fiche, trimestre)` rend le bouton d'une fiche.
      */
-    function demanderLeDocumentAReprendre(autres) {
+    function ajouterLesBlocs(section, blocs, ligneDe) {
+        blocs.forEach(function(bloc) {
+            var groupesDuTrimestre = db.getSync(bloc.trimestre.id + '_groupesCours', []);
+            section.appendChild(creerElement('h4', 'model-reprise-trimestre', bloc.trimestre.nom || bloc.trimestre.id));
+            bloc.groupes.forEach(function(g) {
+                section.appendChild(creerElement('p', 'model-reprise-groupe', libelleDuGroupe(g.groupe, groupesDuTrimestre)));
+                var liste = creerElement('div', 'ui-dialogue-choix');
+                g.documents.forEach(function(fiche) { liste.appendChild(ligneDe(fiche, bloc.trimestre)); });
+                section.appendChild(liste);
+            });
+        });
+    }
+
+    function ligneDuDocument(doc, repondre) {
+        var ligne = creerElement('button', 'ui-dialogue-choix-ligne model-reprise-ligne');
+        ligne.type = 'button';
+        ligne.setAttribute('data-id', String(doc.id));
+        var vignette = creerElement('img', 'model-reprise-vignette');
+        vignette.alt = '';
+        ligne.appendChild(vignette);
+        ligne.appendChild(creerElement('span', 'model-reprise-nom', String(doc.nomFichier || '')));
+        ligne.addEventListener('click', function() { repondre({ document: doc }); });
+        travauxStockage.obtenirThumbnail(doc.id).then(function(url) { if (url) vignette.src = url; });
+        return ligne;
+    }
+
+    function ligneDuTableau(fiche, trimestre, repondre, avecEcrit) {
+        var ligne = creerElement('button', 'ui-dialogue-choix-ligne model-reprise-ligne model-reprise-tableau');
+        ligne.type = 'button';
+        ligne.setAttribute('data-tableau', String(fiche.id));
+        ligne.appendChild(creerElement('span', 'model-reprise-nom', String(fiche.nom || '')));
+        ligne.addEventListener('click', function() {
+            repondre({ tableau: fiche, trimestreId: trimestre.id, avecEcrit: avecEcrit.checked });
+        });
+        return ligne;
+    }
+
+    /** La part « Tableaux » : sa phrase, la case « Avec ce qui est écrit » (cochée), puis les tableaux. */
+    function ajouterLesTableaux(section, blocs, repondre) {
+        section.appendChild(creerElement('p', '', MOTS_REPRISE.messageTableau));
+        var etiquette = creerElement('label', 'model-reprise-case');
+        var avecEcrit = creerElement('input');
+        avecEcrit.type = 'checkbox';
+        avecEcrit.id = 'model-reprise-avec-ecrit';
+        avecEcrit.checked = true;
+        etiquette.appendChild(avecEcrit);
+        etiquette.appendChild(creerElement('span', '', MOTS_REPRISE.avecEcrit));
+        section.appendChild(etiquette);
+        ajouterLesBlocs(section, blocs, function(fiche, trimestre) { return ligneDuTableau(fiche, trimestre, repondre, avecEcrit); });
+    }
+
+    /**
+     * La fenêtre « Reprendre… » : les documents, puis à part les tableaux (lot C-b), chacun sous son trimestre et son
+     * groupe. Échap, « Annuler » et le clic dehors ne reprennent rien.
+     * @returns {Promise<{document: Object}|{tableau: Object, trimestreId: string, avecEcrit: boolean}|null>}
+     */
+    function demanderQuoiReprendre(documentsOfferts, tableauxOfferts) {
         return new Promise(function(resolve) {
             var focusPrecedent = document.activeElement;
-            var creer = function(balise, classe, texte) {
-                var el = document.createElement(balise);
-                if (classe) el.className = classe;
-                if (texte !== undefined) el.textContent = texte;
-                return el;
-            };
-            var fond = creer('div', 'modal-overlay actif');
+            var lesDeux = documentsOfferts.length > 0 && tableauxOfferts.length > 0;
+            var fond = creerElement('div', 'modal-overlay actif');
             fond.id = 'overlay-model-reprise';
             fond.setAttribute('role', 'presentation');
-            var fenetre = creer('div', 'modal-contenu modal-compact');
+            var fenetre = creerElement('div', 'modal-contenu modal-compact');
             fenetre.setAttribute('role', 'dialog');
             fenetre.setAttribute('aria-modal', 'true');
             fenetre.setAttribute('aria-labelledby', 'model-reprise-titre');
-            var titre = creer('h3', 'modal-titre', MOTS_REPRISE.titre);
+            var titre = creerElement('h3', 'modal-titre', lesDeux ? MOTS_REPRISE.titreLesDeux : (tableauxOfferts.length ? MOTS_REPRISE.titreTableau : MOTS_REPRISE.titre));
             titre.id = 'model-reprise-titre';
             fenetre.appendChild(titre);
-            var section = creer('div', 'modal-section model-reprise-liste');
-            section.appendChild(creer('p', '', MOTS_REPRISE.message));
+            var section = creerElement('div', 'modal-section model-reprise-liste');
 
             var termine = false;
-            function repondre(doc) {
+            function repondre(choix) {
                 if (termine) return;
                 termine = true;
                 document.removeEventListener('keydown', surTouche, true);
                 fond.remove();
                 if (focusPrecedent && typeof focusPrecedent.focus === 'function') { try { focusPrecedent.focus(); } catch (e) { /* élément détaché */ } }
-                resolve(doc);
+                resolve(choix);
             }
             function surTouche(e) { if (e.key === 'Escape') { e.preventDefault(); repondre(null); } }
 
-            var premier = null;
-            autres.forEach(function(bloc) {
-                var groupesDuTrimestre = db.getSync(bloc.trimestre.id + '_groupesCours', []);
-                section.appendChild(creer('h4', 'model-reprise-trimestre', bloc.trimestre.nom || bloc.trimestre.id));
-                bloc.groupes.forEach(function(g) {
-                    section.appendChild(creer('p', 'model-reprise-groupe', libelleDuGroupe(g.groupe, groupesDuTrimestre)));
-                    var liste = creer('div', 'ui-dialogue-choix');
-                    g.documents.forEach(function(doc) {
-                        var ligne = creer('button', 'ui-dialogue-choix-ligne model-reprise-ligne');
-                        ligne.type = 'button';
-                        ligne.setAttribute('data-id', String(doc.id));
-                        var vignette = creer('img', 'model-reprise-vignette');
-                        vignette.alt = '';
-                        ligne.appendChild(vignette);
-                        ligne.appendChild(creer('span', 'model-reprise-nom', String(doc.nomFichier || '')));
-                        ligne.addEventListener('click', function() { repondre(doc); });
-                        liste.appendChild(ligne);
-                        if (!premier) premier = ligne;
-                        travauxStockage.obtenirThumbnail(doc.id).then(function(url) { if (url) vignette.src = url; });
-                    });
-                    section.appendChild(liste);
-                });
-            });
+            if (documentsOfferts.length > 0) {
+                if (lesDeux) section.appendChild(creerElement('h4', 'model-reprise-part', MOTS_REPRISE.partDocuments));
+                section.appendChild(creerElement('p', '', MOTS_REPRISE.message));
+                ajouterLesBlocs(section, documentsOfferts, function(doc) { return ligneDuDocument(doc, repondre); });
+            }
+            if (tableauxOfferts.length > 0) {
+                if (lesDeux) section.appendChild(creerElement('h4', 'model-reprise-part', MOTS_REPRISE.partTableaux));
+                ajouterLesTableaux(section, tableauxOfferts, repondre);
+            }
             fenetre.appendChild(section);
 
-            var actions = creer('div', 'modal-actions');
-            var annuler = creer('button', 'btn btn-neutre', 'Annuler');
+            var actions = creerElement('div', 'modal-actions');
+            var annuler = creerElement('button', 'btn btn-neutre', 'Annuler');
             annuler.type = 'button';
             annuler.addEventListener('click', function() { repondre(null); });
             actions.appendChild(annuler);
@@ -723,8 +788,34 @@
             fond.addEventListener('click', function(e) { if (e.target === fond) repondre(null); });
             document.addEventListener('keydown', surTouche, true);
             document.body.appendChild(fond);
-            (premier || annuler).focus();
+            (section.querySelector('.model-reprise-ligne') || annuler).focus();
         });
+    }
+
+    /**
+     * « Reprendre… » un TABLEAU (lot C-b) : une copie dans le groupe affiché, avec ou sans ce qui est écrit, puis elle
+     * s'ouvre. L'original ne change pas ; les images sont partagées. Un trimestre clos n'est jamais la destination.
+     */
+    async function reprendreTableau(choix) {
+        var T = window.TableauBlancTableaux;
+        var trimestreId = trimestreAffiche();
+        if (!trimestreId) return;
+        if (refuseAuTrimestreClos(T.cleListe(trimestreId), MOTS_REPRISE.gesteTableau)) return;
+        var copie = null;
+        try {
+            copie = await T.reprendre({ deTrimestre: choix.trimestreId, versTrimestre: trimestreId, id: choix.tableau.id },
+                { groupeActif: db.getSync('groupeCoursActif', null), avecEcrit: choix.avecEcrit });
+        } catch (e) {
+            console.warn('[Tableau blanc] Le tableau \u00e0 reprendre n\u2019a pas pu \u00eatre lu\u00a0:', e && e.name);
+        }
+        if (!copie) {
+            notifications.erreur(MOTS_REPRISE.tableauAbsent[0], MOTS_REPRISE.tableauAbsent[1]);
+            return;
+        }
+        annoncerLesCles([T.cleContenu(trimestreId, copie.id), T.cleListe(trimestreId), T.cleImages(trimestreId)], MOTS_REPRISE.gesteTableau);
+        chargerFichiers();
+        afficherCarrousel();
+        await ouvrirTableau(copie.id);
     }
 
     /**
@@ -734,11 +825,15 @@
      * insuffisant : on le dit, rien n'est créé. Un trimestre clos peut être la source, jamais la destination.
      */
     async function reprendreDocument() {
+        // Un trimestre clos n'est la destination ni d'un document ni d'un tableau : le refus vient avant la fenêtre.
         if (window.refuserSiTrimestreClos && window.refuserSiTrimestreClos(cle(CLE_FICHIERS), MOTS_REPRISE.geste)) return;
         var autres = autresDocuments();
-        if (autres.length === 0) { mettreAJourBoutonReprendre(); return; }
-        var source = await demanderLeDocumentAReprendre(autres);
-        if (!source) return;
+        var lesTableaux = autresTableaux();
+        if (autres.length === 0 && lesTableaux.length === 0) { mettreAJourBoutonReprendre(); return; }
+        var choix = await demanderQuoiReprendre(autres, lesTableaux);
+        if (!choix) return;
+        if (choix.tableau) { await reprendreTableau(choix); return; }
+        var source = choix.document;
 
         var blob = null;
         try { blob = await travauxStockage.recupererBlob(source.id); } catch (e) { blob = null; }

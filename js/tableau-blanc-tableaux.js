@@ -152,7 +152,7 @@ async function lireContenu(trimestreId, id) {
 /**
  * Crée un tableau vide : le contenu d'abord, la fiche ensuite.
  * @param {string} trimestreId
- * @param {{groupeActif: Object|null, jour?: Date, contenu?: Object, nom?: string, fond?: string}} options
+ * @param {{groupeActif: Object|null, jour?: Date, contenu?: Object, nom?: string, fond?: string, repriseDe?: string}} options
  * @returns {Object|null} la fiche créée ; null sans trimestre
  */
 function creer(trimestreId, options) {
@@ -173,6 +173,7 @@ function creer(trimestreId, options) {
         };
         // Une copie partage les images de l'original : mêmes fichiers, déjà inscrits à la liste du trimestre.
         if (images.length) fiche.images = images;
+        if (options.repriseDe) fiche.repriseDe = options.repriseDe;
         var groupe = window.TableauBlancRangement.groupeAEcrire(options.groupeActif || null);
         if (groupe) fiche.groupeCoursId = groupe;
         liste.push(fiche);
@@ -216,6 +217,66 @@ async function dupliquer(trimestreId, id, options) {
         contenu: contenu,
         nom: nomDeLaCopie(lireListe(trimestreId), source.nom),
         fond: source.fond
+    });
+}
+
+/* ----- reprendre un tableau d'un autre groupe ou d'un autre trimestre (lot C-b) ----- */
+
+/**
+ * Ce que la copie reprise contient (fonction pure) : tout, ou les images seules quand « Avec ce qui est écrit » est
+ * décochée. Une image ne porte rien d'écrit ; ce qui lui était attaché (`sur`) part avec le reste de l'écriture.
+ */
+function contenuAReprendre(contenu, avecEcrit) {
+    var C = window.TableauBlancContenu;
+    var net = C.normaliser(contenu);
+    if (avecEcrit) return net;
+    net.objets = net.objets.filter(function (o) { return C.estImage(o); });
+    return net;
+}
+
+/** Le nom du tableau repris (fonction pure) : celui de l'original ; « (copie) » si le trimestre en a déjà un de ce nom. */
+function nomDeLaReprise(liste, nom) {
+    var pris = _fiches(liste).some(function (f) { return String(f.nom) === String(nom); });
+    return pris ? nomDeLaCopie(liste, nom) : String(nom);
+}
+
+/**
+ * Inscrit à la liste des images de `versTrimestre` les fiches que `deTrimestre` tient pour ces fichiers. Les FICHIERS
+ * ne sont pas copiés : deux listes désignent le même, et il ne part que lorsque plus aucune ne le désigne
+ * (`libererImages`, la recherche des fichiers restés, la suppression d'un trimestre suivent cette règle du codex).
+ */
+function _partagerLesImages(deTrimestre, versTrimestre, ids) {
+    if (deTrimestre === versTrimestre || ids.length === 0) return;
+    var voulus = {};
+    ids.forEach(function (id) { voulus[id] = true; });
+    var laCle = cleImages(versTrimestre);
+    var lue = window.db.getSync(laCle, []);
+    var liste = Array.isArray(lue) ? lue.slice() : [];
+    liste.forEach(function (f) { if (f && voulus[f.id]) delete voulus[f.id]; });
+    var neuves = lireImages(deTrimestre).filter(function (f) { return voulus[f.id]; });
+    if (neuves.length === 0) return;
+    window.db.setSync(laCle, liste.concat(neuves.map(function (f) { return Object.assign({}, f); })));
+}
+
+/**
+ * « Reprendre… » un tableau : une COPIE dans le groupe affiché de `versTrimestre`, sous un id neuf, avec son fond et
+ * `repriseDe`. L'original ne change pas. Les images sont partagées (mêmes fichiers) ; d'un autre trimestre, leurs
+ * fiches sont inscrites d'abord à la liste d'ici, puis le contenu, puis la fiche du tableau.
+ * @param {{deTrimestre: string, versTrimestre: string, id: string}} quoi
+ * @param {{groupeActif: Object|null, avecEcrit: boolean}} options
+ * @returns {Promise<Object|null>} la fiche de la copie ; null si l'original n'est plus là
+ */
+async function reprendre(quoi, options) {
+    var source = lireListe(quoi.deTrimestre).filter(function (f) { return f.id === quoi.id; })[0];
+    if (!source || !quoi.versTrimestre) return null;
+    var contenu = contenuAReprendre(await lireContenu(quoi.deTrimestre, quoi.id), !options || options.avecEcrit !== false);
+    _partagerLesImages(quoi.deTrimestre, quoi.versTrimestre, window.TableauBlancContenu.fichiersDesImages(contenu.objets));
+    return creer(quoi.versTrimestre, {
+        groupeActif: options && options.groupeActif,
+        contenu: contenu,
+        nom: nomDeLaReprise(lireListe(quoi.versTrimestre), source.nom),
+        fond: source.fond,
+        repriseDe: source.id
     });
 }
 
@@ -374,6 +435,9 @@ window.TableauBlancTableaux = {
     modifierFiche: modifierFiche,
     renommer: renommer,
     dupliquer: dupliquer,
+    contenuAReprendre: contenuAReprendre,
+    nomDeLaReprise: nomDeLaReprise,
+    reprendre: reprendre,
     supprimer: supprimer,
     enregistrerContenu: enregistrerContenu
 };

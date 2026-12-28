@@ -280,7 +280,8 @@ function documentsAffiches(liste, contexte) {
  * autres trimestres, rangés par trimestre puis par groupe. Ceux qui sont déjà affichés n'y sont pas ; un même document
  * rangé dans deux trimestres n'est offert qu'une fois. La démo et les vrais trimestres ne se voient pas l'un l'autre.
  * @param {Object} donnees - `trimestres`, et par trimestre sa liste et ses `groupesCours`
- * @param {{trimestreId: string, affiches: Array}} contexte
+ * @param {{trimestreId: string, affiches: Array, nom?: string}} contexte - `nom` : une autre liste rangée selon la même
+ *   règle (lot C-b : les tableaux, `tableauxBlancs`) ; sans lui, les documents
  * @returns {Array<{trimestre: Object, groupes: Array<{groupe: Object|null, documents: Array}>}>} `groupe` nul : commun
  */
 function autresDocuments(donnees, contexte) {
@@ -290,6 +291,7 @@ function autresDocuments(donnees, contexte) {
     if (!actuel) return [];
     var enDemo = _estLaDemo(actuel);
     var sources = [actuel].concat(trimestres.filter(function (t) { return t.id !== ici && _estLaDemo(t) === enDemo; }));
+    var nomDeLaListe = (contexte && contexte.nom) || NOM;
     var pris = {};
     _fiches(contexte && contexte.affiches).forEach(function (f) { pris[f.id] = true; });
     var resultat = [];
@@ -297,7 +299,7 @@ function autresDocuments(donnees, contexte) {
         var groupesDuTrimestre = Array.isArray(donnees[t.id + '_groupesCours']) ? donnees[t.id + '_groupesCours'] : [];
         var parGroupe = [];
         var rang = {};
-        _fiches(donnees[t.id + '_' + NOM]).forEach(function (doc) {
+        _fiches(donnees[t.id + '_' + nomDeLaListe]).forEach(function (doc) {
             if (pris[doc.id]) return;
             pris[doc.id] = true;
             var groupe = estCommun(doc, groupesDuTrimestre) ? null : _groupeDe(groupesDuTrimestre, doc.groupeCoursId);

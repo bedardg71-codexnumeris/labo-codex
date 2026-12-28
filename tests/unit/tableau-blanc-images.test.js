@@ -335,6 +335,101 @@ describe('images · le codex traite leur liste comme une liste de fichiers', () 
     });
 });
 
+describe('lot C-b · « Reprendre… » un tableau d\'un autre groupe ou d\'un autre trimestre', () => {
+    const AUTRE = 'a2030';
+    const GROUPE_B = { id: 'GC_B', coursId: 'C1', groupeNum: '00002' };
+    const ECRIT_ET_IMAGES = () => ({ version: 1, objets: [image('a'), C.attache(trait('dessus', [150, 250, 0, 300, 300, 0]), image('a')), trait('libre'), image('b')] });
+
+    async function tableauAilleurs(trimestre = AUTRE) {
+        magasin.set('TI_a', blob());
+        magasin.set('TI_b', blob());
+        cles.set(trimestre + '_imagesTableauBlanc', [{ id: 'TI_a', nomFichier: 'TI_a.jpg', largeur: 800 }, { id: 'TI_b', nomFichier: 'TI_b.jpg' }]);
+        const f = T.creer(trimestre, { groupeActif: GROUPE_B, nom: 'Analyse du plan', fond: 'quadrille' });
+        await T.enregistrerContenu(trimestre, f.id, ECRIT_ET_IMAGES());
+        journal.length = 0;
+        return T.lireListe(trimestre)[0];
+    }
+
+    it('⭐ la règle des documents range aussi les tableaux : les autres groupes, puis les autres trimestres, jamais la démo ni ce qui est affiché', () => {
+        const R = win.TableauBlancRangement;
+        const t = (id, groupe) => Object.assign({ id, nom: id }, groupe ? { groupeCoursId: groupe } : {});
+        const donnees = {
+            trimestres: [{ id: 'a2030' }, { id: 'h2031', actif: true }, { id: 'demo', isDemo: true }],
+            a2030_groupesCours: [{ id: 'GC_AUT', coursId: 'C1' }],
+            a2030_tableauxBlancs: [t('TB_AUT', 'GC_AUT')],
+            h2031_groupesCours: [{ id: 'GC_A', coursId: 'C1' }, { id: 'GC_B', coursId: 'C1' }],
+            h2031_tableauxBlancs: [t('TB_A', 'GC_A'), t('TB_B', 'GC_B'), t('TB_COMMUN')],
+            h2031_fichiersModelisation: [{ id: 'FM_B', nomFichier: 'b.pdf', groupeCoursId: 'GC_B' }],
+            demo_groupesCours: [{ id: 'GC_D', coursId: 'C9' }],
+            demo_tableauxBlancs: [t('TB_DEMO', 'GC_D')]
+        };
+        const affiches = [donnees.h2031_tableauxBlancs[0], donnees.h2031_tableauxBlancs[2]];
+        const r = R.autresDocuments(donnees, { trimestreId: 'h2031', affiches, nom: T.NOM_LISTE });
+        expect(r.map((b) => [b.trimestre.id, b.groupes.map((g) => [g.groupe ? g.groupe.id : null, g.documents.map((d) => d.id)])])).toEqual([
+            ['h2031', [['GC_B', ['TB_B']]]],
+            ['a2030', [['GC_AUT', ['TB_AUT']]]]
+        ]);
+        expect(JSON.stringify(r), 'les documents restent à part').not.toContain('FM_B');
+        // Sans `nom`, la règle rend les documents, comme au lot A.
+        expect(JSON.stringify(R.autresDocuments(donnees, { trimestreId: 'h2031', affiches: [] }))).toContain('FM_B');
+    });
+
+    it('⭐ « Avec ce qui est écrit » décochée : seules les images viennent ; cochée, tout vient ; le contenu reçu ne change pas', () => {
+        const contenu = ECRIT_ET_IMAGES();
+        expect(T.contenuAReprendre(contenu, true).objets.map((o) => o.id)).toEqual(['a', 'dessus', 'libre', 'b']);
+        expect(T.contenuAReprendre(contenu, false).objets.map((o) => o.id)).toEqual(['a', 'b']);
+        expect(contenu.objets.length).toBe(4);
+    });
+
+    it('⭐ d\'un autre trimestre : une copie sous un id neuf, dans le groupe affiché, avec son fond et `repriseDe` ; l\'original ne change pas', async () => {
+        const source = await tableauAilleurs();
+        const avant = JSON.stringify([T.lireListe(AUTRE), cles.get(T.cleContenu(AUTRE, source.id))]);
+        const copie = await T.reprendre({ deTrimestre: AUTRE, versTrimestre: TRIM, id: source.id }, { groupeActif: GROUPE, avecEcrit: true });
+        expect(copie.id).not.toBe(source.id);
+        expect(copie).toMatchObject({ nom: 'Analyse du plan', fond: 'quadrille', repriseDe: source.id, groupeCoursId: 'GC_A', images: ['TI_a', 'TI_b'] });
+        expect(cles.get(T.cleContenu(TRIM, copie.id)).objets.map((o) => o.id)).toEqual(['a', 'dessus', 'libre', 'b']);
+        expect(JSON.stringify([T.lireListe(AUTRE), cles.get(T.cleContenu(AUTRE, source.id))]), 'l\'original').toBe(avant);
+    });
+
+    it('⭐ les images sont PARTAGÉES : leurs fiches sont inscrites ici AVANT le contenu et la fiche, aucun fichier n\'est copié', async () => {
+        const source = await tableauAilleurs();
+        const copie = await T.reprendre({ deTrimestre: AUTRE, versTrimestre: TRIM, id: source.id }, { groupeActif: GROUPE, avecEcrit: false });
+        expect(journal).toEqual(['cle:' + T.cleImages(TRIM), 'cle:' + T.cleContenu(TRIM, copie.id), 'cle:' + T.cleListe(TRIM)]);
+        expect(T.lireImages(TRIM)).toEqual(T.lireImages(AUTRE));
+        expect(magasin.size).toBe(2);
+        // Une seconde reprise n'inscrit pas deux fois la même fiche.
+        await T.reprendre({ deTrimestre: AUTRE, versTrimestre: TRIM, id: source.id }, { groupeActif: GROUPE });
+        expect(T.lireImages(TRIM).map((f) => f.id)).toEqual(['TI_a', 'TI_b']);
+    });
+
+    it('⭐ l\'original supprimé, la copie garde ses fichiers ; la copie supprimée à son tour, ils partent', async () => {
+        const source = await tableauAilleurs();
+        const copie = await T.reprendre({ deTrimestre: AUTRE, versTrimestre: TRIM, id: source.id }, { groupeActif: GROUPE });
+        let r = await T.libererImages(AUTRE, T.supprimer(AUTRE, source.id));
+        expect(r.sorties.sort(), 'sorties de la liste de l\'automne').toEqual(['TI_a', 'TI_b']);
+        expect(r.retires, 'la liste d\'ici les désigne encore').toEqual([]);
+        expect(magasin.size).toBe(2);
+        r = await T.libererImages(TRIM, T.supprimer(TRIM, copie.id));
+        expect(r.retires.sort()).toEqual(['TI_a', 'TI_b']);
+        expect(magasin.size).toBe(0);
+    });
+
+    it('dans le même trimestre, d\'un autre groupe : la liste des images n\'est pas réécrite ; un nom déjà pris reçoit « (copie) »', async () => {
+        const source = await tableauAilleurs(TRIM);
+        const copie = await T.reprendre({ deTrimestre: TRIM, versTrimestre: TRIM, id: source.id }, { groupeActif: GROUPE });
+        expect(journal).toEqual(['cle:' + T.cleContenu(TRIM, copie.id), 'cle:' + T.cleListe(TRIM)]);
+        expect(copie.nom).toBe('Analyse du plan (copie)');
+        expect(T.nomDeLaReprise([], 'Analyse du plan')).toBe('Analyse du plan');
+    });
+
+    it('l\'original n\'est plus là : rien n\'est repris, rien n\'est écrit', async () => {
+        await tableauAilleurs();
+        expect(await T.reprendre({ deTrimestre: AUTRE, versTrimestre: TRIM, id: 'TB_parti' }, { groupeActif: GROUPE })).toBeNull();
+        expect(journal).toEqual([]);
+        expect(T.lireListe(TRIM)).toEqual([]);
+    });
+});
+
 describe('images · réduire et tenir en mémoire (calculs)', () => {
     const I = chargerScript('js/tableau-blanc-images.js', {}).TableauBlancImages;
 
@@ -362,3 +457,8 @@ describe('images · réduire et tenir en mémoire (calculs)', () => {
 //   - `enregistrerContenu` qui n'écrit plus `images` sur la fiche → « à chaque écriture du contenu, la fiche suit » ;
 //   - `repereDe` qui rend le repère du tableau pour un objet attaché → « attacher range l'objet », « l'image déplacée ou agrandie » ;
 //   - `reordonner` qui ne rend pas de geste → « Mettre devant ».
+//
+// BREAK-TESTS du lot C-b (28 déc. 2026), chacun rejoué puis remis, de 1 à 2 essais rouges chacun :
+//   - `contenuAReprendre` qui rend tout même case décochée ; `reprendre` sans `_partagerLesImages` ;
+//   - `creer` qui n'écrit plus `repriseDe` ; le fond non transmis ; `nomDeLaReprise` qui laisse deux noms pareils ;
+//   - `autresDocuments` qui ignore `contexte.nom` ; `_partagerLesImages` qui inscrit deux fois la même fiche.

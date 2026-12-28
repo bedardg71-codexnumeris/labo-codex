@@ -795,4 +795,149 @@ test.describe('images du tableau · le codex', () => {
     });
 });
 
+test.describe('lot C-b · « Reprendre… » un tableau', () => {
+    const GROUPES_HIVER = [GROUPES[0], { id: 'GC_B', coursId: 'C_BANC_1', groupeNum: '00002', trimestreId: 'h2027', actif: true }];
+    const fiche = (id, nom, groupe, plus = {}) => Object.assign({ id, nom, fond: 'quadrille', groupeCoursId: groupe, dateCreation: '2026-10-01T12:00:00Z', dateModification: '2026-10-01T12:00:00Z' }, plus);
+    const CONTENU_AUT = { version: 1, objets: [
+        { id: 'i1', k: 'image', img: 'TI_AUT', x: 100, y: 80, l: 600, r: 2 / 3 },
+        { id: 't1', k: 'trait', o: 'stylo', c: '#111111', e: 4, p: [50, 50, 0, 300, 200, 0], sur: 'i1', sl: 600 },
+        { id: 't2', k: 'trait', o: 'stylo', c: '#111111', e: 4, p: [800, 100, 0, 900, 300, 0] }
+    ] };
+    const ESPACE_REPRISE = {
+        trimestres: [Object.assign({}, TRIMESTRES[0], { archive: true }), TRIMESTRES[1]], trimestreActif: 'h2027', cours: COURS,
+        h2027_groupesCours: GROUPES_HIVER,
+        a2026_groupesCours: [{ id: 'GC_AUT', coursId: 'C_BANC_1', groupeNum: '00009', trimestreId: 'a2026', actif: true }],
+        a2026_tableauxBlancs: [fiche('TB_AUT', 'Analyse du plan', 'GC_AUT', { images: ['TI_AUT'] })],
+        a2026_tableauBlanc_TB_AUT: CONTENU_AUT,
+        a2026_imagesTableauBlanc: [{ id: 'TI_AUT', nomFichier: 'TI_AUT.jpg', typeMIME: 'image/jpeg', largeur: 1200, hauteur: 800, source: 'tableau-blanc' }],
+        h2027_tableauxBlancs: [fiche('TB_B', 'Tableau du groupe 2', 'GC_B')],
+        h2027_tableauBlanc_TB_B: { version: 1, objets: [] }
+    };
+    const bouton = (page) => page.locator('#model-btn-reprendre');
+    const fenetre = (page) => page.locator('#overlay-model-reprise [role="dialog"]');
+
+    async function monter(page, espace = ESPACE_REPRISE) {
+        const erreurs = [];
+        page.on('pageerror', (e) => erreurs.push(String(e)));
+        await demarrer(page, espace);
+        await page.evaluate(async (b64) => {
+            const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+            await travauxStockage.stockerBlob('TI_AUT', new Blob([octets], { type: 'image/jpeg' }), '', '', { notifier: false });
+            await window.changerGroupeCoursActifV2('GC_A');
+            await db.flush();
+        }, readFileSync(PAYSAGE).toString('base64'));
+        await ouvrirLOutil(page);
+        return erreurs;
+    }
+    const reprendre = async (page, id, avecEcrit = true) => {
+        const avant = await ouvert(page);
+        await bouton(page).click();
+        if (!avecEcrit) await fenetre(page).locator('#model-reprise-avec-ecrit').uncheck();
+        await fenetre(page).locator('.model-reprise-ligne[data-tableau="' + id + '"]').click();
+        await expect.poll(async () => { const o = await ouvert(page); return o && (!avant || o.id !== avant.id) ? o.id : null; }).not.toBeNull();
+        return (await ouvert(page)).id;
+    };
+
+    test('⭐ la fenêtre offre les tableaux des autres groupes et trimestres, la case cochée ; le tableau choisi arrive en COPIE, avec ses images et ce qui est écrit', async ({ page }) => {
+        const erreurs = await monter(page);
+        await expect(bouton(page)).toBeEnabled();
+        await expect(bouton(page)).toHaveAttribute('title', 'Reprendre un document ou un tableau d’un autre groupe ou trimestre');
+        await bouton(page).click();
+        await expect(fenetre(page).locator('.modal-titre')).toHaveText('Reprendre un tableau');
+        expect(await fenetre(page).locator('.model-reprise-part, .model-reprise-trimestre, .model-reprise-groupe, .model-reprise-ligne').allTextContents()).toEqual([
+            'Hiver 2027', '601-101 · gr. 00002', 'Tableau du groupe 2',
+            'Automne 2026', '601-101 · gr. 00009', 'Analyse du plan'
+        ]);
+        await expect(fenetre(page).locator('#model-reprise-avec-ecrit')).toBeChecked();
+        await expect(fenetre(page).locator('.model-reprise-case')).toHaveText('Avec ce qui est écrit');
+        const hauteurs = await fenetre(page).locator('.model-reprise-ligne, .model-reprise-case').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+        expect(Math.min(...hauteurs), 'une cible de 44 px au moins').toBeGreaterThanOrEqual(44);
+        await page.keyboard.press('Escape');
+        await expect(fenetre(page)).toHaveCount(0);
+        expect((await rangement(page)).fiches.length, 'Échap ne reprend rien').toBe(1);
+
+        const id = await reprendre(page, 'TB_AUT');
+        expect(id).not.toBe('TB_AUT');
+        const la = await rangement(page);
+        expect(la.fiches.find((f) => f.id === id)).toMatchObject({ nom: 'Analyse du plan', fond: 'quadrille', repriseDe: 'TB_AUT', groupeCoursId: 'GC_A', images: ['TI_AUT'] });
+        expect(la.liste.map((f) => f.id), 'la fiche de l\'image est inscrite à la liste d\'ici').toEqual(['TI_AUT']);
+        expect((await objets(page)).map((o) => [o.k, o.sur || null])).toEqual([['image', null], ['trait', 'i1'], ['trait', null]]);
+        await expect.poll(() => peint(page, 'images'), 'l\'image partagée est peinte').toBeGreaterThan(20000);
+        expect((await memoire(page)).absentes).toBe(0);
+        // La copie est affichée ici : « Reprendre… » ne l'offre pas.
+        await bouton(page).click();
+        expect(await fenetre(page).locator('.model-reprise-ligne').evaluateAll((els) => els.map((e) => e.getAttribute('data-tableau')))).toEqual(['TB_B', 'TB_AUT']);
+        await page.keyboard.press('Escape');
+        // L'original ne change pas.
+        const original = await page.evaluate(async () => ({ fiches: db.getSync('a2026_tableauxBlancs', []), contenu: await db.get('a2026_tableauBlanc_TB_AUT') }));
+        expect(original.fiches).toEqual(ESPACE_REPRISE.a2026_tableauxBlancs);
+        expect(original.contenu).toEqual(CONTENU_AUT);
+        // La page rechargée rend la copie.
+        await attendreEnregistre(page);
+        await recharger(page);
+        expect((await rangement(page)).fiches.map((f) => f.id).sort()).toEqual([id, 'TB_B'].sort());
+        expect(await page.evaluate((id) => db.get('h2027_tableauBlanc_' + id), id)).toMatchObject({ objets: [{ k: 'image' }, { k: 'trait' }, { k: 'trait' }] });
+        expect(erreurs).toEqual([]);
+    });
+
+    test('⭐ case décochée : seules les images viennent ; la copie supprimée, le fichier RESTE (l\'original le désigne), l\'original supprimé ensuite, il part', async ({ page }) => {
+        const erreurs = await monter(page);
+        const id = await reprendre(page, 'TB_AUT', false);
+        expect((await objets(page)).map((o) => o.k)).toEqual(['image']);
+        await expect.poll(() => peint(page, 'images')).toBeGreaterThan(20000);
+        expect(await peint(page, 'encre'), 'rien d\'écrit').toBe(0);
+
+        await page.locator('#model-btn-tableaux').click();
+        await page.locator('#model-tableaux-dropdown .tableau-menu-rangee').filter({ has: page.locator('[data-param="' + id + '"]') }).first().locator('[data-action="modelisation.supprimerTableau"]').click();
+        await page.getByRole('dialog').filter({ hasText: 'Supprimer le tableau' }).getByRole('button', { name: 'Supprimer' }).click();
+        await expect.poll(async () => (await rangement(page)).fiches.map((f) => f.id)).toEqual(['TB_B']);
+        await souffler(page);
+        expect((await rangement(page)).liste, 'sorti de la liste de l\'hiver').toEqual([]);
+        expect(await fichierPresent(page, 'TI_AUT'), 'la liste de l\'automne le désigne encore').toBe(true);
+        const r = await page.evaluate(async () => {
+            const T = window.TableauBlancTableaux;
+            return T.libererImages('a2026', T.supprimer('a2026', 'TB_AUT'));
+        });
+        expect(r.retires).toEqual(['TI_AUT']);
+        expect(await fichierPresent(page, 'TI_AUT')).toBe(false);
+        expect(erreurs).toEqual([]);
+    });
+
+    test('⭐ des documents ET des tableaux : deux parts nommées dans la même fenêtre ; un document se reprend comme avant', async ({ page }) => {
+        const erreurs = await monter(page, Object.assign({}, ESPACE_REPRISE, {
+            h2027_fichiersModelisation: [{ id: 'FM_B', nomFichier: 'texte-du-groupe-2.pdf', typeMIME: 'application/pdf', tailleFichier: 10, source: 'modelisation', groupeCoursId: 'GC_B', dateImport: '2026-12-01T12:00:00Z' }]
+        }));
+        await bouton(page).click();
+        await expect(fenetre(page).locator('.modal-titre')).toHaveText('Reprendre un document ou un tableau');
+        expect(await fenetre(page).locator('.model-reprise-part').allTextContents()).toEqual(['Documents', 'Tableaux']);
+        expect(await fenetre(page).locator('.model-reprise-ligne').evaluateAll((els) => els.map((e) => e.getAttribute('data-id') || 'tableau:' + e.getAttribute('data-tableau')))).toEqual(['FM_B', 'tableau:TB_B', 'tableau:TB_AUT']);
+        // Le fichier du document n'est pas sur l'appareil : la reprise du document le dit, comme au lot A.
+        await fenetre(page).locator('.model-reprise-ligne[data-id="FM_B"]').click();
+        await expect(erreurDite(page)).toContainText('Document introuvable');
+        expect((await rangement(page)).fiches.length).toBe(1);
+        expect(erreurs).toEqual([]);
+    });
+
+    test('⭐ un trimestre clos n\'est jamais la destination : « Reprendre… » n\'ouvre pas la fenêtre, aucun tableau n\'est créé', async ({ page }) => {
+        const erreurs = [];
+        page.on('pageerror', (e) => erreurs.push(String(e)));
+        await demarrer(page, Object.assign({}, ESPACE_REPRISE, {
+            trimestres: [Object.assign({}, TRIMESTRES[0], { archive: true, actif: true }), Object.assign({}, TRIMESTRES[1], { actif: false })],
+            trimestreActif: 'a2026'
+        }));
+        await ouvrirLOutil(page);
+        await page.evaluate(() => window.modelisation.reprendreDocument());
+        await souffler(page);
+        await expect(page.locator('#overlay-model-reprise')).toHaveCount(0);
+        expect((await rangement(page, 'a2026')).fiches.map((f) => f.id)).toEqual(['TB_AUT']);
+        // Même appelée sans la fenêtre, la reprise d'un tableau refuse d'écrire dans un trimestre clos.
+        expect(await page.evaluate(() => window.refuserSiTrimestreClos(window.TableauBlancTableaux.cleListe('a2026'), 'banc', true))).toBe(true);
+        expect(erreurs).toEqual([]);
+    });
+});
+
+// BREAK-TESTS du lot C-b (28 déc. 2026), rejoués un à un puis remis : la case « Avec ce qui est écrit » ignorée à
+// l'écran ; la copie rangée dans le groupe d'origine ; les tableaux déjà affichés offerts ; le refus du trimestre clos
+// retiré d'avant la fenêtre ; les deux parts non nommées. Chacun fait rougir un essai du bloc « lot C-b ».
+
 // BREAK-TESTS (28 déc. 2026), chacun rejoué sur ce banc puis remis. Voir le rapport du lot.
