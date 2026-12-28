@@ -7,6 +7,22 @@
 
 ---
 
+## 27 DÉC. 2026, 19 H 58 (Claude Code, nuage) : **1.305.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `a7337d4b5`
+
+Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.305.0.md` (Grégoire, 27 déc., 14 h 35, par carte : « Oui, si Safari est vert », pour cette version seulement ; Nouvelles validées à 14 h). **`assemblage/1.305.0-2026-12-27` est sur `main`** (`549c5dd40`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.305.0.md`. ⚠ La 1.306 doit reprendre ce `main`.
+
+- **Contenu** : le ménage du code, demandes 314 à 318 et 320. Fiches #1128, #1368 et #615 cochées ; #393, #469, #470, #628 et #629 restent ouvertes en partie.
+- **Verdict** : 2 630 essais, 2 580 verts, 31 au second essai, 19 rouges connus (les mêmes qu'à la 1.304.0), 0 neuf, 80 sautés. Vitest 16 692. Joué d'un trait, mémoire du Mac stable de 83 à 86 % (redémarré avant).
+- **Retenue une heure, puis levée** : `parcours-5-monter-ton-cours:425` semblait n'échouer que sur la 1.305.0 (4 sur 21 contre 0 sur 18). Avec plus d'essais, la 1.304.0 échoue aux deux mêmes instructions (6 sur 40 contre 6 sur 26). Leçon : une vingtaine d'essais ne suffit pas à attribuer une intermittence à une version.
+- **Vu, non corrigé, déjà vrai en 1.304.0 (sans fiche : non vécu)** : dans ce banc, la palette de l'Alignement bouge de 104 px entre la mesure du bouton et le clic, qui tombe à côté (mesuré dans le nuage sur les deux versions) ; à l'étape Optimisation de l'import, un clic sur une case reste parfois sans effet ou deux pages changent d'ordre, cause non établie. ⮕ La question qui compte : une personne peut-elle perdre un clic de la même façon ?
+- **Vu, non corrigé** : le champ est collé à son libellé dans toutes les fenêtres `uiDialogues.demanderSaisie`.
+- **Bancs fragiles** : `portrait-trimestre:334` rougit quand le nom scout tiré au hasard contient « Harfang » ; `lot4-gabarit-algo-cartes:92` lit la base juste après le clic (inférence).
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b31b418d8797993a8900c1e`, production, `commit_ref` `549c5dd40`, version 1.305.0 (build 1227-1330). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad. Suite Chromium entière jouée au lot E, pas après le lot F ni la release.
+
+---
+
 ## 27 DÉC. 2026, 10 H 02 (Claude Code, nuage) : **1.304.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `c1054153e`
 
 Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.304.0.md` (Grégoire, 27 déc., 4 h 00 : « après 1.303, on passe à 1.304 (feu vert pour coder et publier) » ; lot D et Nouvelles validés à 7 h 38). **`assemblage/1.304.0-2026-12-27` est sur `main`** (`9edeb4eda`). Rapport : `plans de travail/RAPPORT-2026-12-27-assemblage-1.304.0.md`. ⚠ La 1.305 doit partir de ce `main`.
