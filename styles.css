@@ -4598,6 +4598,23 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     color: var(--alerte-texte-information);
 }
 
+/* #1391 : l'avis des critères voisins, sous « Grille de critères pour le dépistage » (Suivi › Dépistage). */
+.avis-criteres-voisins {
+    margin: 10px 0 12px;
+    text-align: left;
+}
+.avis-criteres-voisins-intro,
+.avis-criteres-voisins-geste {
+    margin: 0;
+}
+.avis-criteres-voisins-liste {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+.avis-criteres-voisins-liste li {
+    margin-bottom: 4px;
+}
+
 /* #378 (lot A de la 1.299) : la liste « Ce que le nouveau calendrier change » de Cadre › Trimestre.
    Le titre d'une production y est un lien dans la phrase : il garde la couleur du texte de l'alerte. */
 .intro-changements-calendrier {
