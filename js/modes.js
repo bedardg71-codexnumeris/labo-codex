@@ -771,9 +771,82 @@ const _CLES_SIMULABLES = ['evaluationsSauvegardees', 'productions'];
 
 function definirContexteSimulation(donnees) {
     _contexteSimulation = donnees || null;
+    _poserOuLeverLaSourceFermee();
 }
 function effacerContexteSimulation() {
     _contexteSimulation = null;
+    _poserOuLeverLaSourceFermee();
+}
+
+// ============================================================================
+// SOURCE FERMÉE (28 déc. 2026) — relire une cohorte depuis un fichier, et rien d'autre
+// ----------------------------------------------------------------------------
+// Consigne : plans de travail/CONSIGNE-2026-12-28-moteur-relit-une-cohorte-d-un-fichier.md.
+// Le contexte ci-dessus n'injecte que les artefacts d'élèves (évaluations, productions) : la pratique, les échelles,
+// les grilles, les inscriptions aux cibles, le groupe-cours restent lus dans le trimestre OUVERT. Pour refaire la note
+// d'une cohorte gardée dans un codex data anonymisé, il faut que RIEN ne vienne du trimestre ouvert.
+//
+// Un contexte qui porte `sourceFermee: { lectures, globales, prefixeDuFichier }` ferme donc la source : tant qu'il est
+// posé, chaque lecture synchrone (`db.getSync`, où passent toutes les lectures du calcul — mesuré, rapport du 28 déc.)
+// est servie par `lectures` (clés du trimestre, SANS préfixe) ou par `globales` (clés sans trimestre : le cours actif,
+// le groupe-cours actif, les cours), et une clé que le fichier ne porte pas rend le DÉFAUT de l'appelant, jamais ce que le trimestre ouvert en dit. Ces clés absentes sont comptées dans `sourceFermee.absentes`
+// (l'appelant les rapporte). Seule exception, `_CLES_DE_L_APPAREIL` : la liste des trimestres de l'appareil, dont
+// `cle()` a besoin pour nommer ses clés ; elle ne porte aucune donnée d'un trimestre.
+//
+// Hors de ce contexte : `db._lectureDetournee` est null, rien ne change. Aucune écriture n'est détournée ni faite.
+// ============================================================================
+const _CLES_DE_L_APPAREIL = ['trimestres'];
+
+function sourceFermeeActive() {
+    return !!(_contexteSimulation && _contexteSimulation.sourceFermee);
+}
+
+/** Le cache du lot de calculs en cours, ou `null` sous source fermée (il garde ce que le trimestre OUVERT a dit). */
+function _cachePipelineHorsSourceFermee() {
+    return sourceFermeeActive() ? null : _cacheLecturePipeline;
+}
+
+/** `MODES.ANONYMISATION` quand l'écran doit anonymiser cette lecture ; `null` sous source fermée (le fichier l'est déjà). */
+function _modeAnonymiseHorsSourceFermee() {
+    return sourceFermeeActive() ? null : MODES.ANONYMISATION;
+}
+
+function _poserOuLeverLaSourceFermee() {
+    const source = _contexteSimulation && _contexteSimulation.sourceFermee;
+    if (!source) {
+        if (db._lectureDetournee !== null) db._lectureDetournee = null;
+        return;
+    }
+    // Les préfixes à ôter d'une clé demandée : celui du trimestre ouvert (ce que `cle()` pose), lu AVANT de fermer la
+    // source, et celui du trimestre du fichier.
+    const prefixes = [];
+    const ouvert = typeof window.obtenirTrimestreId === 'function' ? window.obtenirTrimestreId() : '';
+    if (ouvert) prefixes.push(ouvert + '_');
+    if (source.prefixeDuFichier && prefixes.indexOf(source.prefixeDuFichier) === -1) prefixes.push(source.prefixeDuFichier);
+    const lectures = source.lectures || {};
+    const globales = source.globales || {};
+    const porte = function(objet, k) { return Object.prototype.hasOwnProperty.call(objet, k); };
+    if (!source.absentes) source.absentes = {};
+    db._lectureDetournee = function(cleDemandee, defaut) {
+        if (_CLES_DE_L_APPAREIL.indexOf(cleDemandee) !== -1) return null;
+        const demandee = String(cleDemandee);
+        // Une clé de trimestre arrive avec un préfixe ; sans trimestre ouvert, `cle()` rend le nom nu.
+        let base = null;
+        for (let i = 0; i < prefixes.length; i++) {
+            if (demandee.indexOf(prefixes[i]) === 0) { base = demandee.substring(prefixes[i].length); break; }
+        }
+        if (base !== null) {
+            if (porte(lectures, base)) return { valeur: lectures[base] };
+        } else {
+            // Une clé sans préfixe : une clé sans trimestre (le cours actif, les cours), ou une clé de trimestre
+            // quand aucun trimestre n'est ouvert.
+            if (porte(globales, demandee)) return { valeur: globales[demandee] };
+            if (!ouvert && porte(lectures, demandee)) return { valeur: lectures[demandee] };
+        }
+        const nom = base !== null ? base : demandee;
+        source.absentes[nom] = (source.absentes[nom] || 0) + 1;
+        return { valeur: defaut };
+    };
 }
 /**
  * Lot N2 (#716, 22 sept. 2026) — LA NOTE CALCULÉE SOUS CE CONTEXTE EST PROVISOIRE, QUOI QUE DISE LA PRATIQUE.
@@ -890,8 +963,11 @@ function obtenirDonneesSelonMode(cle) {
     }
     // #397 : pendant un pipeline (lot de calculs sur N étudiants), le résultat
     // par clé est mémoïsé — mêmes données, un seul parse + filtre coursId.
-    if (_cacheLecturePipeline && Object.prototype.hasOwnProperty.call(_cacheLecturePipeline, cle)) {
-        return _cacheLecturePipeline[cle];
+    // Source fermée (28 déc. 2026) : le cache d'un lot en cours garde ce que le trimestre OUVERT a dit ; on ne le lit pas
+    // et, plus bas, on n'y range pas ce que dit le fichier.
+    const cachePipeline = _cachePipelineHorsSourceFermee();
+    if (cachePipeline && Object.prototype.hasOwnProperty.call(cachePipeline, cle)) {
+        return cachePipeline[cle];
     }
 
     // ===================================
@@ -990,13 +1066,15 @@ function obtenirDonneesSelonMode(cle) {
     }
 
     // Si mode anonymisation, anonymiser selon le type de données
-    if (mode === MODES.ANONYMISATION) {
+    // Source fermée : le fichier relu est déjà anonymisé ; le mode anonymisé de l'écran n'y ajoute rien (et son
+    // tableau de surnoms S'ÉCRIT en base : une lecture seule ne doit pas le provoquer).
+    if (mode === _modeAnonymiseHorsSourceFermee()) {
         donnees = anonymiserDonnees(cleBase, donnees);
     }
 
     // #397 : mémoïsation pour la durée du pipeline (voir demarrerCacheLecture)
-    if (_cacheLecturePipeline) {
-        _cacheLecturePipeline[cle] = donnees;
+    if (cachePipeline) {
+        cachePipeline[cle] = donnees;
     }
 
     return donnees;
@@ -1969,6 +2047,7 @@ if (typeof db !== 'undefined' && typeof db.surEchecEcriture === 'function') {
 window.definirContexteSimulation = definirContexteSimulation;
 window.effacerContexteSimulation = effacerContexteSimulation;
 window.obtenirDonneesSimulationOuNull = obtenirDonneesSimulationOuNull;
+window.sourceFermeeActive = sourceFermeeActive;   // 28 déc. 2026 — relecture d'une cohorte depuis un fichier
 window.contexteImposeNoteProvisoire = contexteImposeNoteProvisoire;   // lot N2 (#716)
 window.sauvegarderDonneesSelonMode = sauvegarderDonneesSelonMode;
 window.modifierEtAnnoncer = modifierEtAnnoncer;
