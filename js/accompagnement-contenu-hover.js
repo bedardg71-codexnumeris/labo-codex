@@ -853,17 +853,21 @@ const TOOLTIPS = {
 
     // --- Labo ---
 
-    // 1.288, lot D : « observation » retirée de l'énumération (la page est passée dans Suivi). À valider par Grégoire.
+    // 27 déc. 2026 : « Animation » est devenue un onglet principal, « Suivi longitudinal » s'appelle « Cheminement ».
+    // Texte A3 de la consigne du 27 déc. (onglet Animation), PROPOSÉ, à valider par Grégoire.
     'nav-labo':
-        'Analyser ta démarche et animer ta classe : animation, exploration des pratiques, études, bilan réflexif et suivi longitudinal.',
+        'Analyser ta démarche : exploration des pratiques, études, bilan réflexif et cheminement des étudiant·es.',
     // #1152, lot 5 (texte n° 9, validé par Grégoire le 28 oct. 2026, 14 h 36) : les deux sous-onglets sans bulle.
     'nav-labo-comparateur':
         'Ce que deux ou trois pratiques de notation feraient des mêmes parcours, sur des profils fictifs ou sur ton groupe.',
+    // 27 déc. 2026 : la page s'appelle « Cheminement ». « d'un cours à l'autre » accepté par Grégoire (19 h 11) ; la
+    // phrase entière (A1) lui a été soumise à 19 h 11, sans objection, et reste à valider.
     'nav-labo-longitudinal':
-        'Inscris le dossier d\'un·e étudiant·e au registre, et retrouve ses résultats dans les cours suivants.',
-    // #1237 (23 déc. 2026) : « Animation » vient de Suivi (ex-`nav-suivi-animation`) et gagne la modélisation. Texte validé par Grégoire le 23 déc. 2026, 14 h 16, comme celui de `nav-labo` (14 h 15).
-    'nav-labo-animation':
-        'Questions flash, tirage au sort, formation d\'équipes et modélisation pour l\'animation en classe.',
+        'Inscris le dossier d\'un·e étudiant·e au registre et retrouve ses résultats d\'un cours à l\'autre.',
+    // 27 déc. 2026 : la bulle de l'onglet principal « Animation » (ex-`nav-labo-animation`, la page de Labo). Texte A2 :
+    // celui de l'ancienne page, validé le 27 déc., l'outil principal passé en tête. PROPOSÉ, à valider par Grégoire.
+    'nav-animation':
+        'Tableau blanc, questions flash, tirage au sort et formation d\'équipes pour l\'animation en classe.',
 
     // --- Labo > Études ---
 
@@ -920,8 +924,8 @@ const TOOLTIPS = {
     'outil-tirage':
         'Désigne un·e étudiant·e au hasard pour distribuer la parole équitablement. L’engrenage règle le nombre à tirer, la remise et les exclusions.',
 
-    // #1237 (23 déc. 2026) : la bulle de l'ancien onglet « Modélisation » (ex-`nav-labo-modelisation`), mot pour mot, sur
-    // le bouton de l'outil dans la rangée de l'Animation.
+    // #1237 (23 déc. 2026) : la bulle de l'ancien onglet « Modélisation » (ex-`nav-labo-modelisation`), mot pour mot.
+    // Depuis le 27 déc. 2026, elle est sur le sous-onglet « Tableau blanc » de l'onglet Animation (js/navigation.js).
     'outil-modelisation':
         'Ouvre un document (PDF, JPG, PNG ; HEIC selon le navigateur) pour le projeter et l\'annoter devant le groupe.',
 

@@ -1963,10 +1963,14 @@ function basculerTheme() {
     _syncBtnThemeNav();
 }
 
-/** Synchroniser le titre du bouton thème dans la nav principale */
+/**
+ * La ligne du thème dans le menu à trois traits (27 déc. 2026 : le bouton a quitté la barre du haut). Son mot dit ce
+ * que le geste fera : « Mode sombre » en clair, « Mode clair » en sombre. Appelée au chargement, à la bascule et quand
+ * le thème change depuis Réglages (`appliquerMode`).
+ */
 function _syncBtnThemeNav() {
-    var btn = document.getElementById('btn-toggle-theme-nav');
-    if (btn) btn.title = estModeClair() ? 'Passer en mode sombre' : 'Passer en mode clair';
+    var mot = document.getElementById('btn-toggle-theme-mot');
+    if (mot) mot.textContent = estModeClair() ? 'Mode sombre' : 'Mode clair';
 }
 
 /**

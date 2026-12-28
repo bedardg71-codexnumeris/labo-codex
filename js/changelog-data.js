@@ -21,6 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.308 (27 déc. 2026 : demande n° 322, lot A du tableau blanc, et la nouvelle navigation).
+            // Titre et lignes VALIDÉS par Grégoire le 27 déc. 2026, 20 h 23 (Toronto).
+            version: '1.308',
+            couleur: 'vert',
+            titre: 'Un onglet Animation et un tableau blanc rangé par groupe',
+            items: [
+                'Animation&nbsp;: ce nouvel onglet est dans la barre du haut, entre Conception et Évaluation. Il réunit quatre outils pour la classe&nbsp;: Tableau blanc, Questions flash, Tirage au sort et Équipes. Avant, ils étaient dans Labo.',
+                'Tableau blanc&nbsp;: c’est le nouveau nom de l’outil «&nbsp;Modélisation&nbsp;». Il sert à montrer et à annoter un document devant le groupe, à tout moment du cours.',
+                'Par groupe et par trimestre&nbsp;: chaque document reste avec le groupe et le trimestre où tu l’as ouvert. Tes documents d’avant sont rangés d’eux-mêmes dans le trimestre où tu les as annotés, avec leurs annotations.',
+                'Reprendre…&nbsp;: ce bouton pose dans le groupe affiché un document d’un autre groupe ou d’un autre trimestre, sans ses annotations. Celui d’origine ne change pas.',
+                'Mode clair ou sombre&nbsp;: le bouton est maintenant dans le menu à trois traits, en haut à droite.',
+                'Cheminement&nbsp;: c’est le nouveau nom de «&nbsp;Suivi longitudinal&nbsp;». La page reste dans Labo.'
+            ]
+        },
+        {
             // 1.307 (27 déc. 2026 : demandes n° 319, 321 et 323). Il n'y a pas d'entrée 1.306 : le ménage (n° 321) sort dans cette version et ne change rien à l'écran.
             // Titre et lignes proposés par le fil « Assembler les versions 1.306 et 1.307 », VALIDÉS par Grégoire le 27 déc. 2026, 16 h 39 (Toronto).
             version: '1.307',
@@ -36,12 +51,11 @@
         {
             // 1.305 (27 déc. 2026 : demandes n° 314, 315, 316, 317, 318 et 320).
             // Titre et lignes proposés par le fil « Assembler la version 1.305.0 », VALIDÉS par Grégoire le 27 déc. 2026, 14 h (Toronto).
+            // 27 déc. 2026, 20 h 46 (Toronto), Grégoire : les deux lignes sur la carte d'alignement retirées (aucun écran n'écrit plus de notes de séance), titre changé.
             version: '1.305',
             couleur: 'orange',
-            titre: 'Des cartes d’alignement dupliquées avec leurs notes de séance',
+            titre: 'Une importation qui dit mieux ce qui s’est passé',
             items: [
-                'Carte d’alignement&nbsp;: quand tu dupliques une carte, la copie garde maintenant les notes et les activités de chaque leçon. Avant, ses leçons s’ouvraient vides. Une copie faite avant cette version reste sans notes, mais tu peux dupliquer de nouveau l’originale.',
-                'Carte d’alignement&nbsp;: supprimer une carte supprime aussi les notes de séance de ses leçons. Avant, elles restaient dans tes données sans que tu puisses les voir.',
                 'Importation&nbsp;: si un fichier n’a pas pu être importé, le bilan paraît en orange et reste à l’écran jusqu’à ce que tu choisisses «&nbsp;OK&nbsp;». Avant, il paraissait en vert, puis s’effaçait.',
                 'Importation&nbsp;: un fichier que tu as désigné comme «&nbsp;Jeton de reprise&nbsp;» est maintenant reconnu comme une reprise quand Luciole te signale deux fichiers pour une même production.',
                 'Doublons à l’importation&nbsp;: le champ qui servait à renommer un fichier est retiré. Tu peux toujours importer le fichier quand même ou annuler.'

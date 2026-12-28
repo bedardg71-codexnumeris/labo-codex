@@ -83,7 +83,7 @@ const configurationsOnglets = {
         // Cadrage « Rencontres » (12 sept. 2026, autorisation de Grégoire pour cette zone protégée) :
         // les rencontres d'un service — ou d'un groupe-cours — tenues dans l'app, vocabulaire « rencontre ».
         { id: 'rencontres', label: 'Services d’aide' },
-        // « Animation » a quitté Suivi pour Labo le 23 déc. 2026 (voir `labo`, plus bas).
+        // « Animation » a quitté Suivi le 23 déc. 2026 ; c'est un onglet principal depuis le 27 déc. 2026 (voir `animation`).
         // 1.288, lot D (Grégoire, 23 déc. 2026, 8 h 36 et 8 h 37 ; autorisation de toucher cette zone protégée pour ce
         // seul déplacement) : « Observation » quitte Labo et devient le dernier sous-onglet de Suivi, sous le nom
         // « Dépistage ». La page garde son contenu ; son identifiant, qui était « labo » suivi de « -accompagnement »,
@@ -102,17 +102,27 @@ const configurationsOnglets = {
         // quitte Labo et devient le dernier sous-onglet d'Évaluation, après « Exporter ». La page garde son contenu.
         { id: 'rythme', label: 'Rythme' }
     ],
+    // « Animation », onglet principal (27 déc. 2026). Décisions de Grégoire du 27 déc. 2026, 18 h 34 à 19 h 11, feu vert de
+    // codage à 19 h 33 ; son accord couvre ces seuls déplacements dans cette zone protégée (plans de travail/
+    // CONSIGNE-2026-12-27-onglet-animation.md). « Animation » quitte Labo : ses quatre outils, qui étaient des boutons dans
+    // la page, deviennent ses sous-onglets. « Tableau blanc » est le premier, donc celui qui s'ouvre avec l'onglet.
+    // Dans la barre, l'onglet se place entre Conception et Évaluation (index.html).
+    'animation': [
+        { id: 'tableau-blanc', label: 'Tableau blanc' },
+        { id: 'questions', label: 'Questions flash' },
+        { id: 'tirage', label: 'Tirage au sort' },
+        { id: 'equipes', label: 'Équipes' }
+    ],
     'labo': [
         // « Observation » a quitté Labo pour Suivi le 23 déc. 2026, sous le nom « Dépistage » (voir `suivi`, plus haut).
-        // « Animation » est donc la page qui s'ouvre avec l'onglet Labo.
-        // #1237, 23 déc. 2026 (Grégoire, 7 h 45 et 8 h 01 ; autorisation de toucher cette zone protégée pour ce déplacement) :
-        // « Animation » quitte Suivi et prend ici la place de « Modélisation », qui devient un outil de la page Animation
-        // (js/boite-outils.js, `changerOutilAnimation`) et n'a plus d'onglet à elle.
-        { id: 'animation', label: 'Animation' },
+        // « Animation » a quitté Labo le 27 déc. 2026 pour devenir un onglet principal (voir `animation`, plus haut) :
+        // « Exploration » est donc la page qui s'ouvre avec l'onglet Labo.
         { id: 'comparateur', label: 'Exploration' },
         { id: 'etudes', label: 'Études' },
         { id: 'bilan', label: 'Bilan' },
-        { id: 'longitudinal', label: 'Suivi longitudinal' } // #915 — nom tranché par Grégoire le 17 sept. 2026 ; entrée autorisée par lui le même soir
+        // #915 — entrée autorisée par Grégoire le 17 sept. 2026. Nommée « Cheminement » le 27 déc. 2026 (Grégoire, 19 h 11) ;
+        // l'identifiant ne change pas.
+        { id: 'longitudinal', label: 'Cheminement' }
     ],
     // #1152, lot 1 (audit de l'Aide du 24 oct. 2026, D11) — rangée comme l'application ; entrée autorisée par Grégoire le 24 oct., 18 h 38
     'aide': [
@@ -157,7 +167,7 @@ const COMPARATEUR_VISIBLE = true;
 
 /**
  * Section actuellement affichée
- * Valeurs possibles: 'accueil' | 'conception' | 'calendrier' | 'suivi' | 'evaluations' | 'labo' | 'aide' | 'reglages'
+ * Valeurs possibles: 'accueil' | 'conception' | 'calendrier' | 'animation' | 'suivi' | 'evaluations' | 'labo' | 'aide' | 'reglages'
  *
  * UTILISÉ PAR:
  * - afficherSection() pour mettre à jour l'état

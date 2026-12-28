@@ -144,7 +144,7 @@ describe('X1 · dans la fusion de deux codex', () => {
         const analyse = x.C._analyserFusion(x.local, x.externe);
         expect(analyse.conflits).toEqual([{ cle: CLE, id: '2000002' }]);
         const m = x.C._modeleDeLaFenetre(analyse, x.local, x.externe, {});
-        expect(m.conflits[0]).toMatchObject({ cle: x.rangee, titre: 'Suivi longitudinal', qui: 'Boréal Absent-Fictif' });
+        expect(m.conflits[0]).toMatchObject({ cle: x.rangee, titre: 'Cheminement', qui: 'Boréal Absent-Fictif' });   // ↻ 27 déc. 2026 : le nom de la page (Grégoire, 19 h 11)
         expect(m.conflits[0].ici.detail).toContain('2026-06-20');
         expect(m.conflits[0].autre.detail).toContain('2026-02-01');
         expect(m.phrases.fort).toContain('1 suivi longitudinal');

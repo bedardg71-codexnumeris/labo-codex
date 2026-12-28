@@ -482,6 +482,9 @@
      */
     function rendreImage(img) {
         initialiserCanvas();
+        // 27 déc. 2026 (onglet Animation) : l'image peut finir de charger APRÈS que l'écran a rendu la visionneuse
+        // (on touche « Animation », le tableau blanc rouvre son document, on repart aussitôt). Plus de canevas : rien à dessiner.
+        if (!canvasDocument) return;
 
         // Stocker les dimensions originales (avant zoom)
         dimensionsOriginales = { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height };

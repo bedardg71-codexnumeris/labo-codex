@@ -25,10 +25,8 @@ for (const finesse of [1, 2]) {
                 const blobs = {};
                 window.travauxStockage.stockerBlob = async (id, blob) => { blobs[id] = blob; };
                 window.travauxStockage.recupererBlob = async (id) => blobs[id];
-                afficherSection('labo');
-                afficherSousSection('labo-animation');
+                afficherSection('animation');   // ↻ 27 déc. 2026 : le tableau blanc est le premier sous-onglet de l'onglet Animation, il s'ouvre avec lui
             });
-            await page.locator('#labo-animation .rangee-selection-section[data-param="modelisation"]').click();
             const png = Buffer.from((await page.evaluate(() => {
                 const c = document.createElement('canvas');
                 c.width = 600; c.height = 800;
