@@ -110,6 +110,24 @@ async function jouerLesGestes(page, racine) {
     await page.evaluate(() => window.travauxOutils.setOutilActif('errfr_' + window.codesAnnotation.listeCodes(null)[0].code));
     m.curseurCode = await lire((r) => /^url\(/.test(document.querySelector(r + ' .travaux-canvas-annotation').style.cursor));
 
+    // La Gomme (27 déc. 2026) : un trait écrit au Stylo, puis un passage de gomme en travers ; « Annuler » le ramène.
+    {
+        const page0 = () => page.evaluate(() => ((window.travauxAnnotation.getAnnotationCourante().pages || {})[0] || { strokes: [] }).strokes.length);
+        const d = await page.locator(racine + ' .travaux-canvas-annotation').boundingBox();
+        const z = await page.locator(racine + ' .travaux-zone-canvas').boundingBox();
+        const gx = d.x + 120, gy = Math.max(d.y, z.y) + 140;
+        await page.locator(racine + ' .barre2-outils [data-outil="stylo"]').click();
+        await page.mouse.move(gx, gy); await page.mouse.down(); await page.mouse.move(gx + 60, gy, { steps: 4 }); await page.mouse.up();
+        const ecrits = await page0();
+        await page.locator(racine + ' #travaux-barre2-gomme').click();
+        m.curseurGomme = await lire((r) => /^url\(/.test(document.querySelector(r + ' .travaux-canvas-annotation').style.cursor));
+        await page.mouse.move(gx + 30, gy - 40); await page.mouse.down(); await page.mouse.move(gx + 30, gy + 40, { steps: 4 }); await page.mouse.up();
+        const restants = await page0();
+        await page.evaluate(() => window.travauxAnnotation.annuler());
+        m.gomme = [ecrits, restants, await page0()];
+        await page.evaluate(() => { window.travauxAnnotation.annuler(); });   // le trait du banc repart : la page reste vide pour la suite
+    }
+
     // Texte : un toucher sur le document ouvre la zone de saisie, dans le cadre, là où on a touché.
     await page.locator(racine + ' .barre2-outils [data-outil="texte"]').click();
     const doc = await page.locator(racine + ' .travaux-canvas-annotation').boundingBox();
@@ -170,7 +188,7 @@ const ATTENDU = {
     barre: true, codes: 'dans la zone', tampons: 'dans la zone',
     basculeCodes: ['true', 'false', 'absente', 'true', 'dans la zone'],
     basculeTampons: ['true', 'false', 'absente', 'true', 'dans la zone'],
-    curseurStylo: true, curseurCode: true, texte: 'sous le toucher',
+    curseurStylo: true, curseurCode: true, curseurGomme: true, gomme: [1, 0, 1], texte: 'sous le toucher',
     fond: 'rgb(44, 62, 80)', fondGarde: '#2c3e50',
     pleinEcran: true, pleinEcranQuitte: true,
     optimise: { presse: 'true', reserve: true, compactes: true }, retabli: 'false',

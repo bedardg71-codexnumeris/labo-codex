@@ -21,6 +21,19 @@
 
     var CHANGELOG = [
         {
+            // 1.307 (27 déc. 2026 : demandes n° 319, 321 et 323). Il n'y a pas d'entrée 1.306 : le ménage (n° 321) sort dans cette version et ne change rien à l'écran.
+            // Titre et lignes proposés par le fil « Assembler les versions 1.306 et 1.307 », VALIDÉS par Grégoire le 27 déc. 2026, 16 h 39 (Toronto).
+            version: '1.307',
+            couleur: 'vert',
+            titre: 'Un accueil à ta main et une gomme dans Annoter',
+            items: [
+                'Accueil&nbsp;: tu choisis maintenant les cartes de «&nbsp;Tes outils&nbsp;». Touche la petite icône de réglage à droite du titre, ou garde le doigt sur une carte. Le «&nbsp;−&nbsp;» retire une carte, glisser la déplace, et la banque, dessous, en ajoute. «&nbsp;Terminé&nbsp;» referme le réglage.',
+                '«&nbsp;Tes outils&nbsp;»&nbsp;: les deux premières cartes, marquées «&nbsp;Récent&nbsp;», mènent aux derniers écrans que tu as ouverts. En réglage, le «&nbsp;+&nbsp;» en garde une pour de bon.',
+                'Annoter&nbsp;: la gomme revient. Elle enlève d’un passage les traits écrits au Stylo, sans toucher aux codes, aux tampons, aux textes, aux formes ni au surligneur. «&nbsp;Annuler&nbsp;» les ramène.',
+                'Barre d’Annoter&nbsp;: Supprimer, Gomme, Annuler et Rétablir sont maintenant à gauche, près de la Sélection. «&nbsp;Effacer la page&nbsp;» est dans le menu de la Gomme&nbsp;: touche le bouton une seconde fois. La Modélisation a la même barre.'
+            ]
+        },
+        {
             // 1.305 (27 déc. 2026 : demandes n° 314, 315, 316, 317, 318 et 320).
             // Titre et lignes proposés par le fil « Assembler la version 1.305.0 », VALIDÉS par Grégoire le 27 déc. 2026, 14 h (Toronto).
             version: '1.305',

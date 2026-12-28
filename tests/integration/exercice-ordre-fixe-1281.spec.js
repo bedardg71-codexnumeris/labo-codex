@@ -21,8 +21,8 @@ const PAS = 'Touche une étiquette dans la légende.';
 
 /** Tout ce que l'application a d'écrit : le stockage local et la base (son cache en mémoire). */
 const toutLeStock = (page) => page.evaluate(() => {
-    const ls = {};
-    for (let k = 0; k < localStorage.length; k++) { const c = localStorage.key(k); ls[c] = localStorage.getItem(c); }
+    const ls = {}; // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
+    for (let k = 0; k < localStorage.length; k++) { const c = localStorage.key(k); if (c !== 'laboCodex.outilsRecents') ls[c] = localStorage.getItem(c); }
     const base = {};
     if (window.db && db.memoryCache) db.memoryCache.forEach((v, c) => { base[c] = v; });
     return JSON.stringify([ls, base]);

@@ -374,7 +374,12 @@ export async function bulle5Composer(page, { cap }) {
     await ecrire('#nomGrilleTemplate', GRILLE_DU_BANC.nom);
     await bulleDit(page, { faites: [G[0]] }, 'bulle 5, le nom donné');
     for (const [k, c] of GRILLE_DU_BANC.criteres.entries()) {
-        if (k > 0) await page.click('#conception-grille-criteres [data-action="ajouterCritereTemp"]');
+        // Un appui de 100 ms, comme un vrai doigt (27 déc. 2026) : le parcours amenait le geste suivant entre l'appui et le
+        // lâcher, et le clic se perdait (59 fois sur 60 à cette durée, 3 à 5 sur 60 pour le clic instantané de Playwright).
+        if (k > 0) {
+            await page.click('#conception-grille-criteres [data-action="ajouterCritereTemp"]', { delay: 100 });
+            await expect(page.locator(critere(k, 'nom')), 'le clic sur « + Ajouter un critère » n’est pas perdu').toBeVisible({ timeout: 5000 });
+        }
         await ecrire(critere(k, 'nom'), c[0]);
         await ecrire(critere(k, 'description'), c[1]);
         await ecrire(critere(k, 'ponderation'), c[2].replace(/\D/g, ''));

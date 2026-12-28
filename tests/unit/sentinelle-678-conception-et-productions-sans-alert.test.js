@@ -244,7 +244,9 @@ function monterGrillesAvecQuestions(reponse) {
     const store = {};
     const win = chargerScript('js/grilles.js', {
         db: { get: async (k) => store[k], getSync: (k, d) => (k in store ? store[k] : d), set: async () => {}, setSync: () => {},
-            modifier: async (k, mutateur, defaut) => { store[k] = await mutateur(k in store ? store[k] : defaut); return store[k]; } },
+            // `undefined` = rien à écrire : le contrat de la file (sans lui, une lecture sans écriture effaçait la clé).
+            modifier: async (k, mutateur, defaut) => { const r = await mutateur(k in store ? store[k] : defaut); if (r !== undefined) store[k] = r; return r; } },
+        modifierEtAnnoncer: async (k, mutateur, defaut) => { const r = await mutateur(k in store ? store[k] : defaut); if (r !== undefined) store[k] = r; return r; },
         cle: (k) => 'a2099_' + k, echapperHtml: (t) => String(t == null ? '' : t),
         alert: () => { throw new Error('alert() natif appelé (#678)'); },
         confirm: () => { throw new Error('confirm() natif appelé (#678)'); },
@@ -254,7 +256,7 @@ function monterGrillesAvecQuestions(reponse) {
         document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {},
             body: { insertAdjacentHTML() {} }, createElement: () => ({ setAttribute() {}, appendChild() {}, style: {}, classList: { add() {}, remove() {} } }) }
     });
-    return { win, questions };
+    return { win, questions, store };
 }
 
 function monterFileDImport(reponse, pendantLaQuestion) {
@@ -272,21 +274,28 @@ function monterFileDImport(reponse, pendantLaQuestion) {
 }
 
 describe('#678 · lot A (1.301) — joué : supprimer et retirer, dont le refus', () => {
-    it('supprimer un critère d\'une grille neuve : la question d\'avant, un bouton rouge « Supprimer » ; refusée, le critère reste', async () => {
-        const { win, questions } = monterGrillesAvecQuestions(false);
-        win.tempCriteres = [{ id: 'CR_1', nom: 'Critère fictif 1' }, { id: 'CR_2', nom: 'Critère fictif 2' }];
-        await win.supprimerCritere('CR_1');
+    // ↻ 1.306 (27 déc. 2026, #628) : la liste compacte de l'ancien éditeur et son bouton « Supprimer » sont
+    // retirés (plus rien ne les atteignait). Les deux cas passent par le bouton vivant, celui de la fiche
+    // d'une grille enregistrée (`supprimerCritereGrille`) : même question, même bouton rouge.
+    const grilleFictive = () => [{ id: 'GRILLE_FICTIVE', nom: 'Grille fictive',
+        criteres: [{ id: 'CR_1', nom: 'Critère fictif 1' }, { id: 'CR_2', nom: 'Critère fictif 2' }] }];
+    const idsDesCriteres = (store) => store['a2099_grillesTemplates'][0].criteres.map((c) => c.id);
+
+    it('supprimer un critère d\'une grille : la question d\'avant, un bouton rouge « Supprimer » ; refusée, le critère reste', async () => {
+        const { win, questions, store } = monterGrillesAvecQuestions(false);
+        store['a2099_grillesTemplates'] = grilleFictive();
+        await win.supprimerCritereGrille('GRILLE_FICTIVE', 0);
         expect(questions).toHaveLength(1);
         expect(questions[0]).toMatchObject({ message: 'Es-tu sûr de vouloir supprimer ce critère ?', texteConfirmer: 'Supprimer', variante: 'danger' });
-        expect(win.tempCriteres.map((c) => c.id)).toEqual(['CR_1', 'CR_2']);
+        expect(idsDesCriteres(store)).toEqual(['CR_1', 'CR_2']);
     });
 
     it('la même, acceptée : le critère part, l\'autre reste', async () => {
-        const { win, questions } = monterGrillesAvecQuestions(true);
-        win.tempCriteres = [{ id: 'CR_1', nom: 'Critère fictif 1' }, { id: 'CR_2', nom: 'Critère fictif 2' }];
-        await win.supprimerCritere('CR_1');
+        const { win, questions, store } = monterGrillesAvecQuestions(true);
+        store['a2099_grillesTemplates'] = grilleFictive();
+        await win.supprimerCritereGrille('GRILLE_FICTIVE', 0);
         expect(questions).toHaveLength(1);
-        expect(win.tempCriteres.map((c) => c.id)).toEqual(['CR_2']);
+        expect(idsDesCriteres(store)).toEqual(['CR_2']);
     });
 
     it('retirer un fichier de la file d\'import : refusé, rien ne part ; accepté, lui seul part', async () => {

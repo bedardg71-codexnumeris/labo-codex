@@ -146,7 +146,7 @@ Commentaires predéfinis par critere et niveau.
 
 ```javascript
 // Productions
-afficherTableauProductions()
+rafraichirAvertissementsProductions()
 sauvegarderProduction(production)
 
 // Evaluations

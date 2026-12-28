@@ -36,8 +36,8 @@ function caseACocher(supprimee) {
 describe('#463 · M — la suppression d\'une production pose la marque du trimestre', () => {
     const CHEMINS = [
         ['js/productions-bibliotheque-ui.js', 'async function supprimerProductionDefinitivement(id)', 'async function supprimerProductionDeBibliothequePartagee'],
-        ['js/productions-liste.js', 'async function supprimerProductionActive()', 'annulerFormProduction();'],
-        ['js/productions.js', 'async function supprimerProduction(id)', 'notifications.succes(\'Production supprimée\')']
+        // ↻ 1.306 (#628) : ils étaient trois ; `supprimerProduction` (productions.js), sans bouton, est retirée.
+        ['js/productions-liste.js', 'async function supprimerProductionActive()', 'annulerFormProduction();']
     ];
     it.each(CHEMINS)('M %s', (fichier, debut, fin) => {
         const t = tranche(lire(fichier), debut, fin);

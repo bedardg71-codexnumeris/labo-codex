@@ -81,7 +81,7 @@ const infos = (chaine) => Object.fromEntries(Object.entries(chaine.etapes).map((
 
 /** Tout le stockage lisible de façon synchrone, clé par clé (les données des modules). */
 const instantane = (page) => page.evaluate(() =>
-    JSON.stringify(db.keysSync().sort().map((k) => [k, db.getSync(k, null)])));
+    JSON.stringify(db.keysSync().filter((k) => k !== 'laboCodex.outilsRecents').sort().map((k) => [k, db.getSync(k, null)]))); // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
 
 const PAGES = {
     competence: 'Commence par le pourquoi', 'idees-maitresses': 'Ce que l’étudiant doit retenir',

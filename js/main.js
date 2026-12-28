@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1227-1330';
+window._SCRIPT_BUILD_main = '1227-1633';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -1033,8 +1033,8 @@ function demarrerLApplication() {
         if (typeof chargerListeEtudiants === 'function') {
             window.dessinerSiALEcran('suivi-liste', chargerListeEtudiants);
         }
-        if (typeof afficherTableauProductions === 'function') {
-            await afficherTableauProductions();
+        if (typeof rafraichirAvertissementsProductions === 'function') {
+            await rafraichirAvertissementsProductions();
         }
         // ✅ NOUVEAU (29 déc 2025): Recharger le tableau de bord après synchronisation IndexedDB
         if (typeof chargerTableauBordApercu === 'function') {

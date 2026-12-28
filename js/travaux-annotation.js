@@ -95,6 +95,9 @@
     let polygoneEnCours = null;  // { sommets, apercu, color, lineWidth, trait } : le polygone que l'on trace (partie H)
     const TOLERANCE_FERMETURE_PX = 14; // toucher le premier sommet à moins de ceci, à l'écran, ferme la forme
     const SOMMETS_CONFONDUS_PX = 3;    // un second toucher sur le même sommet n'en pose pas un autre
+    // La gomme (27 déc. 2026) : le passage en cours. { page, origine, dernier, retires } : `origine` est la liste des
+    // traits telle qu'au contact (pour rendre les traits si le geste est interrompu, et garder leur rang à l'annulation).
+    let gommeEnCours = null;
     let gesteAuDoigt = false;    // le geste en cours (outil Sélection) vient d'un doigt : un second doigt l'abandonne
 
     // Presse-papiers annotations : sur window pour persister entre fichiers/étudiants
@@ -671,6 +674,10 @@
      * @returns {boolean} true si l'outil actif est l'un d'eux
      */
     function poseDunGeste(outil, xNorm, yNorm) {
+        if (outil.type === 'gomme') {
+            commencerGomme(outil, { x: xNorm * largeurLogique(), y: yNorm * hauteurLogique() });
+            return true;
+        }
         if (outil.id === 'polygone') {
             poserSommetPolygone(xNorm, yNorm);
             return true;
@@ -685,6 +692,92 @@
             ajouterTexte(xNorm, yNorm);
         }
         return true;
+    }
+
+    /* ===============================
+       LA GOMME (27 déc. 2026)
+       =============================== */
+
+    // Elle enlève le trait ENTIER du Stylo qu'elle touche, et lui seul : les codes, tampons, textes, formes et
+    // surlignages restent, même traversés (Grégoire, 27 déc. 2026 : un code effacé par mégarde change le compte des
+    // erreurs). Pencil et souris seulement ; le doigt fait défiler la page, comme avec le Stylo. Un passage, du contact
+    // au lever, fait UNE entrée d'annulation (`suppression-multiple`) et UNE sauvegarde. Aucune donnée neuve.
+
+    /** Le contact : le passage s'ouvre, et ce qui est sous la gomme part déjà (le point du i, d'un seul toucher). */
+    function commencerGomme(outil, point) {
+        const donneesPage = obtenirDonneesPage();
+        gommeEnCours = { page: donneesPage, origine: donneesPage.strokes, rayon: outil.rayon, dernier: point, retires: [] };
+        enDessin = true;
+        if (passerLaGomme(point, point)) reRendreAnnotations();
+    }
+
+    /** Le mouvement : chaque point coalescé compte, pour qu'un geste rapide ne saute pas un trait fin. */
+    function suivreGomme(e, rect) {
+        const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+        let parti = false;
+        for (const ce of (events.length ? events : [e])) {
+            const point = { x: ce.clientX - rect.left, y: ce.clientY - rect.top };
+            if (passerLaGomme(gommeEnCours.dernier, point)) parti = true;
+            gommeEnCours.dernier = point;
+        }
+        // Rien n'est redessiné tant qu'aucun trait ne part.
+        if (parti) reRendreAnnotations();
+    }
+
+    /**
+     * Retire de la page les traits du Stylo que touche le passage de `a` à `b` (pixels de la page affichée).
+     * @returns {boolean} true si au moins un trait est parti
+     */
+    function passerLaGomme(a, b) {
+        const outils = _outils();
+        const w = largeurLogique(), h = hauteurLogique();
+        const page = gommeEnCours.page;
+        const restants = page.strokes.filter(function(trait) {
+            if (!outils.estTraitDeStylo(trait)) return true;
+            const portee = gommeEnCours.rayon + outils.calculerEpaisseurReelle(trait.lineWidth || 2) / 2;
+            if (!outils.traitToucheParLaGomme(trait, a, b, w, h, portee)) return true;
+            gommeEnCours.retires.push(trait);
+            return false;
+        });
+        if (restants.length === page.strokes.length) return false;
+        page.strokes = restants;
+        return true;
+    }
+
+    /**
+     * Le lever : une entrée d'annulation pour tout le passage, chaque trait avec son rang d'avant, et une sauvegarde.
+     * Geste interrompu (`pointercancel`, Safari reprend le geste) : les traits reviennent, rien ne s'empile.
+     */
+    function terminerGomme(interrompu) {
+        const passage = gommeEnCours;
+        gommeEnCours = null;
+        if (passage.retires.length === 0) return;
+        if (interrompu) {
+            passage.page.strokes = passage.origine;
+            reRendreAnnotations();
+            planifierSauvegarde();   // une sauvegarde déjà planifiée a pu partir pendant le geste, sans ces traits
+            return;
+        }
+        empilerUndo('suppression-multiple', passage.retires
+            .map(trait => ({ type: 'stroke', rang: passage.origine.indexOf(trait), data: JSON.parse(JSON.stringify(trait)) }))
+            .sort((x, y) => x.rang - y.rang));
+        planifierSauvegarde();
+    }
+
+    /**
+     * « Annuler » une suppression groupée : chaque élément revient dans sa liste. Un trait qui porte son rang d'avant
+     * (la gomme) reprend sa place parmi les autres ; sans rang (« Supprimer la sélection »), il revient à la fin.
+     */
+    function remettreLesSupprimes(donneesPage, items) {
+        const listes = { stroke: 'strokes', shape: 'shapes', text: 'textAnnotations', sticker: 'stickers' };
+        for (const item of items) {
+            const nom = listes[item.type];
+            if (!nom) continue;
+            if (!donneesPage[nom]) donneesPage[nom] = [];
+            const liste = donneesPage[nom];
+            if (Number.isInteger(item.rang) && item.rang >= 0 && item.rang <= liste.length) liste.splice(item.rang, 0, item.data);
+            else liste.push(item.data);
+        }
     }
 
     /* ===============================
@@ -1066,6 +1159,11 @@
 
         e.preventDefault();
 
+        if (gommeEnCours) {
+            suivreGomme(e, rect);
+            return;
+        }
+
         // Forme en cours
         if (formeEnCours) {
             formeEnCours.x2 = xNorm;
@@ -1163,6 +1261,11 @@
 
         enDessin = false;
 
+        if (gommeEnCours) {
+            terminerGomme(e.type === 'pointercancel');
+            return;
+        }
+
         // Forme terminee (y compris surligneur en click-drag-release)
         if (formeEnCours) {
             // Seuil minimum : ignorer les clics accidentels sans mouvement
@@ -1237,6 +1340,8 @@
 
         // Annuler une forme en cours, ou un polygone non fermé, si on change d'outil
         abandonnerTraceEnCours();
+        // Un passage de gomme en cours (raccourci tapé stylet posé) se clôt : ce qui est parti reste annulable.
+        if (gommeEnCours) { enDessin = false; terminerGomme(false); }
 
         // #943 — la sélection d'une ligne tout juste tracée appartient à l'outil Ligne : elle tombe
         // au changement d'outil, sauf vers l'outil Sélection, où elle devient une sélection ordinaire.
@@ -3497,15 +3602,7 @@
                 break;
             case 'suppression-multiple':
                 // Restaurer tous les elements supprimes
-                for (const item of action.donnees) {
-                    if (item.type === 'stroke') donneesPage.strokes.push(item.data);
-                    else if (item.type === 'shape') donneesPage.shapes.push(item.data);
-                    else if (item.type === 'text') donneesPage.textAnnotations.push(item.data);
-                    else if (item.type === 'sticker') {
-                        if (!donneesPage.stickers) donneesPage.stickers = [];
-                        donneesPage.stickers.push(item.data);
-                    }
-                }
+                remettreLesSupprimes(donneesPage, action.donnees);
                 break;
             case 'modification-multiple':
                 // Restaurer les etats avant modification

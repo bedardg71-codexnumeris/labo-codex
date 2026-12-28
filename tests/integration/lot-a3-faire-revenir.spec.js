@@ -180,9 +180,9 @@ async function preparerLesCas(page, das, fichier) {
     writeFileSync(fichier, u8);
 }
 
-/** Tout l'espace (clés de db), sauf la liste des copies, en texte. */
+/** Tout l'espace (clés de db), sauf la liste des copies et les écrans récents de « Tes outils » (1.307), en texte. */
 const instantane = (page) => page.evaluate(async () => {
-    const cles = (await db.keys()).filter((k) => k !== cle('fichiersTravaux')).sort();
+    const cles = (await db.keys()).filter((k) => k !== cle('fichiersTravaux') && k !== 'laboCodex.outilsRecents').sort();
     const paires = [];
     for (const k of cles) paires.push([k, JSON.stringify(await db.get(k))]);
     return JSON.stringify(paires);

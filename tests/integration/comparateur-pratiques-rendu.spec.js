@@ -203,9 +203,10 @@ test('#326 R4b · navigation vers la fiche d\'un profil + retour, non-destructif
 
     const res = await page.evaluate(async () => {
         const panel = document.getElementById('labo-comparateur');
+        // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
         const snapshot = () => {
             const o = {};
-            for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
+            for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== 'laboCodex.outilsRecents') o[k] = localStorage.getItem(k); }
             return JSON.stringify(o, Object.keys(o).sort());
         };
         const avant = snapshot();
@@ -284,9 +285,10 @@ test('#326 R4b · changer une colonne recalcule le banc (lecture seule)', async 
 
     const res = await page.evaluate(async () => {
         const panel = document.getElementById('labo-comparateur');
+        // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes après cinq secondes d'affichage ; ce n'est pas une écriture du geste
         const snapshot = () => {
             const o = {};
-            for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
+            for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== 'laboCodex.outilsRecents') o[k] = localStorage.getItem(k); }
             return JSON.stringify(o, Object.keys(o).sort());
         };
         const avant = snapshot();

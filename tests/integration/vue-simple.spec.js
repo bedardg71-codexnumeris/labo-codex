@@ -172,11 +172,11 @@ async function novice(page) {
 async function empreinte(page) {
     return page.evaluate(async (cleChoix) => {
         await window.db.flush();
-        const cles = (await window.db.keys()).sort();
+        const cles = (await window.db.keys()).filter((c) => c !== 'laboCodex.outilsRecents').sort();   // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes
         const base = {};
         for (const c of cles) base[c] = JSON.stringify(await window.db.get(c, null));
         const local = {};
-        Object.keys(window.localStorage).sort().forEach((k) => { if (k !== cleChoix) local[k] = window.localStorage.getItem(k); });
+        Object.keys(window.localStorage).sort().forEach((k) => { if (k !== cleChoix && k !== 'laboCodex.outilsRecents') local[k] = window.localStorage.getItem(k); });
         return { compte: cles.length, base, local };
     }, CLE_CHOIX);
 }

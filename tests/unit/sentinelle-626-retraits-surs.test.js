@@ -42,6 +42,7 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 const src = {};
 const FICHIERS = [
     'js/pratiques-gestion.js',
+    'js/productions-liste.js',
     'js/pratiques.js',
     'js/cc-license.js',
     'js/tableau-bord-apercu.js',
@@ -144,7 +145,9 @@ describe('#626 · M4 — deux des trois couches d\'override de productions.js so
     // passage un défaut latent (surlignage mort de la barre latérale après
     // suppression de la production affichée) — un correctif de comportement porte
     // son propre item, et exige un test manuel qu'un smoke console ne remplace pas.
-    const FUSIONNES = ['sauvegarderProduction', 'supprimerProduction'];
+    // ↻ 1.306 (#628) : `supprimerProduction`, sans bouton depuis la refonte de l'écran, est retirée ; le geste
+    // de l'écran est `supprimerProductionActive` (productions-liste.js). Reste une couche fusionnée à tenir.
+    const FUSIONNES = ['sauvegarderProduction'];
 
     it('plus aucune capture `…Originale` pour les deux couches fusionnées', () => {
         const c = code('js/productions.js');
@@ -152,7 +155,7 @@ describe('#626 · M4 — deux des trois couches d\'override de productions.js so
         expect(c).not.toMatch(/const\s+supprimerProductionOriginale\s*=/);
     });
 
-    it('chacun des deux noms n\'a plus qu\'UNE définition dans productions.js', () => {
+    it('le nom fusionné n\'a qu\'UNE définition dans productions.js', () => {
         const c = code('js/productions.js');
         for (const nom of FUSIONNES) {
             const definitions = c.match(new RegExp(`(?:^|\\n)\\s*(?:async\\s+)?function\\s+${nom}\\s*\\(`, 'g')) || [];
@@ -164,7 +167,7 @@ describe('#626 · M4 — deux des trois couches d\'override de productions.js so
 
     // TÉMOIN — la surface d'exports du dispatcher data-action ne bouge pas, et
     // `annulerFormProduction` reste exposé (une seule couche depuis #633).
-    it('TÉMOIN · les trois noms restent exposés, chacun atteignable depuis window', () => {
+    it('TÉMOIN · les noms restent exposés, chacun atteignable depuis window', () => {
         const c = code('js/productions.js');
         for (const nom of FUSIONNES) {
             const exports = c.match(new RegExp(`(?:^|\\n)\\s*window\\.${nom}\\s*=\\s*${nom}\\s*;`, 'g')) || [];
@@ -183,17 +186,13 @@ describe('#626 · M4 — deux des trois couches d\'override de productions.js so
         expect(corps).toContain('afficherListeProductions()');
     });
 
-    // TÉMOIN — ce que la fusion de `supprimerProduction` devait CONSERVER : la
-    // suppression dans la file (#522) du wrapper, et non le `filter` hors file de
-    // l'originale morte. Se tromper de survivant se lit ici.
-    it('TÉMOIN · la couche unique de `supprimerProduction` garde la version dans la file', () => {
-        const c = code('js/productions.js');
-        const debut = c.indexOf('async function supprimerProduction');
-        expect(debut, 'supprimerProduction doit exister').toBeGreaterThan(-1);
-        const corps = c.slice(debut, c.indexOf('\n}', debut));
+    // TÉMOIN — ce que la fusion de `supprimerProduction` devait CONSERVER, tenu depuis la 1.306 par le seul
+    // geste qui reste, `supprimerProductionActive` : la suppression DANS la file (#522), et plus aucune seconde
+    // suppression dans productions.js.
+    it('TÉMOIN · la suppression de l\'écran écrit dans la file, et productions.js n\'en porte plus', () => {
+        const corps = tranche(code('js/productions-liste.js'), 'async function supprimerProductionActive() {', '\n}\n');
         expect(corps).toContain('db.modifier(getCleProductions()');
-        expect(corps).toContain('findIndex');
-        expect(corps).not.toContain('afficherTableauProductions()');
+        expect(code('js/productions.js')).not.toMatch(/function\s+supprimerProduction\s*\(/);
     });
 
     // #633 (11 oct. 2026) — LIVRÉ : la mise à l'écart se retourne. Un seul corps, exposé une

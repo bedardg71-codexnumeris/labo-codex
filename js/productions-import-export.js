@@ -7,7 +7,7 @@
 
    Dépendances (toutes via globales/window) :
    - getCleProductions (exposé par productions.js)
-   - afficherFormProduction, afficherListeProductions, afficherTableauProductions,
+   - afficherFormProduction, afficherListeProductions, rafraichirAvertissementsProductions,
      afficherBibliothequeProductions (productions.js)
    - getTypeLabel (productions.js)
    - CLE_BIBLIOTHEQUE_PRODUCTIONS (productions-bibliotheque.js)
@@ -441,8 +441,8 @@ async function sauvegarderMigrationCategories() {
         notifications.succes(`${nbMises} catégorie(s) assignée(s)`, 'Les productions ont été mises à jour.');
 
         // Rafraîchir l'affichage si visible
-        if (typeof afficherTableauProductions === 'function') {
-            afficherTableauProductions();
+        if (typeof rafraichirAvertissementsProductions === 'function') {
+            rafraichirAvertissementsProductions();
         }
     }
 

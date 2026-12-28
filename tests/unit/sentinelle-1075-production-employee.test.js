@@ -62,8 +62,7 @@ function monter({ evaluations = [], fichiers = [], verifierEtGererDoublon } = {}
         document: { getElementById: () => elementInerte(), querySelector: () => null, querySelectorAll: () => [], body: elementInerte(), createElement: elementInerte, addEventListener() {} },
         obtenirDonneesSelonMode: () => null,
         Codex: { proposerAvantSuppression: async (g) => { codex.push(g); return true; } },
-        afficherListeProductions: async () => {}, annulerFormProduction: () => {}, mettreAJourPonderationTotale: async () => {},
-        afficherToutesLesProductionsParType: async () => {},
+        afficherListeProductions: async () => {}, annulerFormProduction: () => {},
         productionEnEdition: null,
         ...(verifierEtGererDoublon ? { verifierEtGererDoublon } : {})
     };
@@ -83,9 +82,14 @@ describe('#1075, point 3 — une production employée reste', () => {
         expect(win.compterEmploisProduction(['P1', 'P2'])).toEqual({ evaluations: 2, copies: 2, total: 4 });
     });
 
-    it('B1 — supprimerProduction refuse une production employée, avant le codex, sans écrire', async () => {
+    // ↻ 1.306 (#628) : `supprimerProduction` n'avait plus de bouton (ses boutons vivaient dans le tableau caché) ;
+    // elle est retirée. Le geste de l'écran est `supprimerProductionActive` : B1 et B3 passent par lui.
+    const surLaFiche = (e, id) => chargerScript('js/productions-liste.js', { ...e.globaux, productionEnEdition: id, productionSupprimable: e.win.productionSupprimable, getCleProductions: e.win.getCleProductions }, e.win);
+
+    it('B1 — supprimerProductionActive refuse une production employée, avant le codex, sans écrire', async () => {
         const e = monter({ evaluations: EVALS, fichiers: COPIES });
-        await e.win.supprimerProduction('P1');
+        surLaFiche(e, 'P1');
+        await e.win.supprimerProductionActive();
         expect(e.store[K('productions')].map((p) => p.id)).toEqual(['P1', 'P2']);
         expect(e.codex).toEqual([]);
         expect(e.alertes).toHaveLength(1);
@@ -93,7 +97,7 @@ describe('#1075, point 3 — une production employée reste', () => {
         expect(e.alertes[0]).toContain('2 evaluations et 1 copies');
     });
 
-    it('B2 — supprimerProductionActive refuse aussi', async () => {
+    it('B2 — supprimerProductionActive refuse aussi une production qui n\'a que des copies', async () => {
         const e = monter({ fichiers: COPIES });
         chargerScript('js/productions-liste.js', { ...e.globaux, productionEnEdition: 'P2', productionSupprimable: e.win.productionSupprimable, getCleProductions: e.win.getCleProductions }, e.win);
         await e.win.supprimerProductionActive();
@@ -104,7 +108,8 @@ describe('#1075, point 3 — une production employée reste', () => {
 
     it('B3 — une production que rien n\'emploie part comme avant', async () => {
         const e = monter({ evaluations: EVALS });
-        await e.win.supprimerProduction('P2');
+        surLaFiche(e, 'P2');
+        await e.win.supprimerProductionActive();
         expect(e.store[K('productions')].map((p) => p.id)).toEqual(['P1']);
         expect(e.codex).toEqual(['production']);
         expect(e.alertes).toEqual([]);

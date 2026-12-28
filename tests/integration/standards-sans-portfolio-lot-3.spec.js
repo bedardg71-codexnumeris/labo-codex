@@ -49,8 +49,9 @@ async function zoneAVerifier(page, productions) {
         window.afficherSection('conception');
         window.afficherSousSection('conception-productions');
     }, { T, productions });
-    // La liste rendue après les données posées (l'ouverture de la sous-section a pu la rendre avant).
-    await page.evaluate(() => window.afficherTableauProductions());
+    // La zone rendue après les données posées (l'ouverture de la sous-section a pu la rendre avant).
+    // ↻ 1.306 (#628) : l'ancien tableau caché est retiré ; la zone a sa fonction.
+    await page.evaluate(() => window.rafraichirAvertissementsProductions());
     return page.locator('#zone-avertissements-productions');
 }
 

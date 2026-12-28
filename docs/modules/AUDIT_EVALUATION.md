@@ -116,8 +116,6 @@ L'audit du module d'evaluation revele une **architecture bien structuree mais co
 |
 |           SUPPORT GRILLES: grilles.js
 |           +-- chargerGrilleTemplate()
-|           +-- afficherListeCriteres()
-|           +-- calculerTotalPonderationCriteres()
 |
 |           SUPPORT CARTOUCHES: cartouches.js
 |           +-- chargerCartouchePourModif()
