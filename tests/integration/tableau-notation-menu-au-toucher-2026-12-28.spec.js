@@ -128,6 +128,53 @@ test.describe('Tableau de notation · le menu au toucher (28 déc. 2026)', () =>
         expect(await stock(page)).toBe(avant);
     });
 
+    test('après un geste du menu, le reçu dit ce qui est écrit et porte « Annuler », au bas de l\'écran ; il part au geste suivant', async ({ page }) => {
+        await monter(page, { clos: false });
+        const avant = await stock(page);
+        const recu = page.locator('#tableau-notation-hote .tn-recu');
+        await expect(recu, 'aucun reçu avant un geste').toHaveCount(0);
+        // Une case vide inscrite : le reçu la nomme, et « Annuler » la rend vide.
+        await kase(page, 2, 1).click({ delay: 100 });
+        await niveau(page, 'M').click();
+        await expect(recu.locator('.tn-panneau-titre')).toHaveText('Boréal Baobab, Production 1');
+        await expect(recu.locator('.tn-panneau-resultats')).toHaveText('Résultat inscrit : « Maîtrise ».');
+        await expect(recu.locator('[data-tn-geste]')).toHaveText(['Annuler', 'Fermer']);
+        const boite = await recu.boundingBox();
+        expect(boite.y, 'le reçu est dans la fenêtre').toBeGreaterThan(0);
+        expect(boite.y + boite.height, 'le reçu est dans la fenêtre').toBeLessThanOrEqual(820);
+        if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, 'menu-3-recu-annuler.png') });
+        await recu.locator('[data-tn-geste="annuler"]').click({ delay: 100 });
+        await expect(kase(page, 2, 1)).toHaveText('+');
+        await expect(recu).toHaveCount(0);
+        expect(await stock(page)).toBe(avant);
+        // Un résultat remplacé : le reçu dit les deux, et « Annuler » rend le premier.
+        await kase(page, 1, 1).click({ delay: 100 });
+        await niveau(page, 'E').click();
+        await geste(page, 'confirmer').click();
+        await expect(recu.locator('.tn-panneau-resultats')).toHaveText('« Développement » remplacé par « Étendu ».');
+        await recu.locator('[data-tn-geste="annuler"]').click({ delay: 100 });
+        await expect(kase(page, 1, 1)).toHaveText('D');
+        expect(await stock(page)).toBe(avant);
+        // Un résultat retiré : « Fermer » range le reçu sans rien défaire ; le bouton du bandeau annule encore.
+        await kase(page, 1, 1).click({ delay: 100 });
+        await geste(page, 'vider').click();
+        await geste(page, 'confirmer').click();
+        await expect(recu.locator('.tn-panneau-resultats')).toHaveText('Résultat « Développement » retiré.');
+        await recu.locator('[data-tn-geste="fermerRecu"]').click();
+        await expect(recu).toHaveCount(0);
+        await expect(kase(page, 1, 1)).toHaveText('+');
+        await page.locator('#tableau-notation-hote #tn-annuler').click();
+        await expect(kase(page, 1, 1)).toHaveText('D');
+        expect(await stock(page)).toBe(avant);
+        // Le reçu part dès qu'on touche une autre case.
+        await kase(page, 2, 2).click({ delay: 100 });
+        await niveau(page, 'I').click();
+        await expect(recu).toHaveCount(1);
+        await kase(page, 2, 1).click({ delay: 100 });
+        await expect(recu).toHaveCount(0);
+        await expect(panneau(page)).toHaveCount(1);
+    });
+
     test('retirer un résultat se confirme aussi', async ({ page }) => {
         await monter(page, { clos: false });
         const avant = await stock(page);

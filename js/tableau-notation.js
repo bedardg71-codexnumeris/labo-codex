@@ -81,7 +81,8 @@
         repriseInscrite: 'une reprise est inscrite',
         fermer: 'Fermer',
         /* LE MENU AU TOUCHER (28 déc. 2026, demande de Grégoire : un toucher ne change plus une note ; il ouvre un menu,
-           et remplacer ou retirer un résultat qui existe se confirme). PROPOSÉS par Claude Code, à relire par Grégoire :
+           et remplacer ou retirer un résultat qui existe se confirme). Validés par Grégoire le 28 déc. 2026 (9 h 22), avec la
+           saisie directe au clavier, les points inchangés et le menu au bas de l'écran :
            `retirerCeResultat`, `remplacerPar`, `retirerQuestion`, `remplacer`, `retirer`, `neRienChanger`. `aideStd` et
            `aideSpe` disent maintenant « choisir » au lieu de « changer ». */
         retirerCeResultat: 'Retirer ce résultat',
@@ -90,6 +91,11 @@
         remplacer: 'Remplacer',
         retirer: 'Retirer',
         neRienChanger: 'Ne rien changer',
+        // LE REÇU D'UN GESTE DU MENU (28 déc. 2026, demande de Grégoire : « Annuler » à proximité du geste). PROPOSÉS par
+        // Claude Code, à relire par Grégoire : `recuInscrit`, `recuRemplace`, `recuRetire`.
+        recuInscrit: (apres) => `Résultat inscrit : « ${apres} ».`,
+        recuRemplace: (avant, apres) => `« ${avant} » remplacé par « ${apres} ».`,
+        recuRetire: (avant) => `Résultat « ${avant} » retiré.`,
         /* NIVEAU OU NOTE CHIFFRÉE (20 déc. 2026). Mots de Grégoire (8 h 57 : « une simple option d'affichage : niveau ou
            note chiffrée » ; 9 h 03 : un niveau est aussi une note, il n'est simplement pas chiffré ; « Afficher : Niveau |
            Note chiffrée » accepté). `noteChiffreeDite` (ce que le lecteur d'écran lit d'une case) est PROPOSÉ. */
@@ -115,6 +121,8 @@
     // du niveau) ; la phrase que l'écran dit après une saisie refusée.
     let _saisie = null;
     let _panneau = null;
+    // Le reçu d'un geste du menu (`{ da, production, phrase }`) : ce qui vient d'être écrit, avec « Annuler », au bas de l'écran.
+    let _recu = null;
     let _messageSaisie = '';
     const DELAI_INDICES_MS = 1200;
 
@@ -783,8 +791,24 @@
      * son panneau à l'écran. Vide, elle n'existe pas.
      */
     function _zoneDeLaCaseHTML(ctx) {
-        const contenu = _messageSaisieHTML() + _panneauHTML(ctx);
+        const contenu = _messageSaisieHTML() + (_panneauHTML(ctx) || _recuHTML(ctx));
         return contenu ? `<div class="tn-zone-case">${contenu}</div>` : '';
+    }
+
+    /**
+     * LE REÇU D'UN GESTE DU MENU (28 déc. 2026) : ce qui vient d'être écrit, et « Annuler » là où le doigt est déjà (le
+     * bouton du bandeau est hors de vue dans un long tableau). Il part au geste suivant, ou dès que le geste ne s'annule plus.
+     */
+    function _recuHTML(ctx) {
+        if (!_recu || !_gesteAnnulable()) return '';
+        const etudiant = ctx.etudiants.find(e => e.da === _recu.da);
+        const production = ctx.productions.find(p => p.id === _recu.production);
+        if (!etudiant || !production) return '';
+        const titre = `${`${etudiant.prenom || ''} ${etudiant.nom || ''}`.trim()}, ${production.titre || ''}`;
+        const bouton = (geste, mot) => `<button type="button" class="btn btn-neutre" data-tn-geste="${esc(geste)}">${esc(mot)}</button>`;
+        return `<div class="tn-recu" role="group" aria-label="${esc(titre)}"><p class="tn-panneau-titre">${esc(titre)}</p>
+            <p class="tn-panneau-resultats" role="status">${esc(_recu.phrase)}</p>
+            <p class="tn-panneau-gestes">${bouton('annuler', MOTS.annuler)}${bouton('fermerRecu', MOTS.fermer)}</p></div>`;
     }
 
     /** Ce que l'écran dit après une saisie refusée (« Le résultat doit être entre 0 et 20. ») ; rien sinon. */
@@ -1097,6 +1121,7 @@
      * @returns {string} l'action ('cree', 'modifie', 'retire', 'inchange', 'refuse', 'echec')
      */
     function ecrireCase(da, productionId, valeur, options) {
+        _recu = null;
         const ctx = construireContexte();
         if (ctx.etat !== 'ok') return 'refuse';
         const contexte = _contexteEcriture(da, productionId, ctx);
@@ -1195,6 +1220,7 @@
             return 'rien';
         }
         const geste = _dernierGeste;
+        _recu = null;
         const stock = db.getSync(cle('evaluationsSauvegardees'), []) || [];
         const r = geste.lot ? _defaireLot(stock, geste.lot) : (geste.paire ? D().defairePaire(stock, geste) : D().defaireSaisie(stock, geste));
         _dernierGeste = null;
@@ -1242,6 +1268,7 @@
      */
     function oublierLeDernierGeste() {
         _dernierGeste = null;
+        _recu = null;
         const hote = _hote();
         const bouton = hote && hote.querySelector('#tn-annuler');
         if (bouton) bouton.disabled = true;
@@ -1337,10 +1364,23 @@
         rendre(focus);
     }
 
+    /** La phrase du reçu, lue AVANT l'écriture : ce qui part (nommé par son échelle de saisie) et ce qui vient. */
+    function _phraseDuRecu(p, valeur) {
+        const ctx = construireContexte();
+        const copie = _copieVisee(ctx, p);
+        const actuelle = _valeurVisee(ctx, p);
+        const avant = actuelle === null ? null : _motDeLaValeur(actuelle, ctx, p.production, (copie && copie.echelleId) || null);
+        if (valeur === '') return MOTS.recuRetire(avant || '');
+        const apres = _motDeLaValeur(valeur, ctx, p.production);
+        return avant === null ? MOTS.recuInscrit(apres) : MOTS.recuRemplace(avant, apres);
+    }
+
     /** Le panneau inscrit la valeur choisie (ou confirmée), se ferme, et la note est annoncée. */
     function _ecrireDuPanneau(p, valeur, focus) {
+        const phrase = _phraseDuRecu(p, valeur);
         _panneau = null;
-        ecrireCase(p.da, p.production, valeur, { pour: p.pour === 'modifier' ? undefined : p.pour });
+        const action = ecrireCase(p.da, p.production, valeur, { pour: p.pour === 'modifier' ? undefined : p.pour });
+        if (action === 'cree' || action === 'modifie' || action === 'retire') _recu = { da: p.da, production: p.production, phrase };
         rendre(focus);
         _annoncerNote(p.da);
     }
@@ -1382,8 +1422,19 @@
         rendre(focus);
     }
 
+    /** Les deux boutons du reçu : « Annuler » défait le geste (la même fonction que le bandeau et ⌘Z), « Fermer » le range. */
+    function _surGesteDuRecu(geste) {
+        if (geste !== 'annuler' && geste !== 'fermerRecu') return false;
+        const focus = _recu ? { da: _recu.da, production: _recu.production } : null;
+        if (geste === 'annuler' && !_lectureSeule()) { annuler(); return true; }
+        _recu = null;
+        rendre(focus);
+        return true;
+    }
+
     function _surClic(e) {
         const gestePanneau = e.target.closest('[data-tn-geste]');
+        if (gestePanneau && _surGesteDuRecu(gestePanneau.dataset.tnGeste)) return;
         if (gestePanneau) { _surGesteDuPanneau(gestePanneau); return; }
         const bouton = e.target.closest('.tn-case');
         if (!bouton) return;
@@ -1399,6 +1450,7 @@
     /** Un toucher sur une case qu'on peut écrire : le panneau, le champ de nombre, ou le niveau suivant. */
     function _toucherLaCase(da, production) {
         if (_lectureSeule()) return;
+        _recu = null;
         const ctx = construireContexte();
         if (ctx.etat !== 'ok') return;
         // Une case qui porte déjà ses deux résultats, ou un résultat dans une pratique qui offre la reprise : le panneau
@@ -1517,7 +1569,7 @@
     /** Vue simple : le tableau monté dans l'hôte donné, avec sa présentation. La sous-section de la vue étendue n'est pas touchée. */
     function afficherDans(presentation) {
         _presentation = presentation;
-        _saisie = null; _panneau = null; _messageSaisie = '';
+        _saisie = null; _panneau = null; _recu = null; _messageSaisie = '';
         rendre(null);
     }
 
