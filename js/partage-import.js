@@ -88,7 +88,8 @@
         echelle: ['échelle', 'échelles'],
         cartouche: ['cartouche', 'cartouches'],
         production: ['production', 'productions'],
-        pratique: ['pratique de notation', 'pratiques de notation']
+        pratique: ['pratique de notation', 'pratiques de notation'],
+        tableau: ['tableau', 'tableaux']
     };
 
     // ------------------------------------------------------------------
@@ -387,6 +388,12 @@
      * conteneur est refusé (taille, magic bytes, sécurité ZIP, JSON).
      */
     partageImport.lirePackageDepuisFichier = function (fichier) {
+        return lireConteneur(fichier).then(function (lu) { return lu.pkg; });
+    };
+
+    /** Le paquet BRUT et son conteneur ouvert (les images d'un tableau y sont, lot C2-b) : Promise<{pkg, zip}>. */
+    function lireConteneur(fichier) {
+        var conteneur = null;
         var limites = window.partageSchemas.LIMITES;
         if (!fichier) {
             return Promise.reject(new Error('Aucun fichier reçu.'));
@@ -411,6 +418,7 @@
                 var controle = validerZipSecurite(zip);
                 if (!controle.valide) throw new Error(controle.erreur);
             }
+            conteneur = zip;
             var entree = zip.file('package.json');
             if (!entree) {
                 throw new Error('Archive sans package.json à la racine — ce n\'est pas un package de partage.');
@@ -428,12 +436,12 @@
                     + window.TailleFichier.dire(limites.tailleMaxPackageOctets, { decimales: 0 }) + ').');
             }
             try {
-                return JSON.parse(texte);
+                return { pkg: JSON.parse(texte), zip: conteneur };
             } catch (e) {
                 throw new Error('package.json illisible (JSON invalide) : ' + e.message);
             }
         });
-    };
+    }
 
     // ------------------------------------------------------------------
     // Modales (API DOM + textContent — données importées, zéro innerHTML)
@@ -555,6 +563,10 @@
     var TEXTE_COPIE_RECUE = 'C\'est une copie : ce que tu en fais ne change rien à l\'original. '
         + 'Elle reste à part, dans la section « Partagés ».';
     partageImport.TEXTE_COPIE_RECUE = TEXTE_COPIE_RECUE;
+    // Lot C2-b : un tableau reçu entre dans la bibliothèque de tableaux, pas dans « Partagés ». Mots à valider.
+    var TEXTE_TABLEAU_RECU = 'C\'est une copie : ce que tu en fais ne change rien à l\'original. '
+        + 'Elle entre dans ta bibliothèque de tableaux.';
+    partageImport.TEXTE_TABLEAU_RECU = TEXTE_TABLEAU_RECU;
 
     function formaterErreursValidation(erreurs) {
         var lignes = erreurs.map(function (e) {
@@ -582,7 +594,7 @@
 
             carte.appendChild(el('p', null,
                 (LIBELLES_TYPE[ip.type] ? LIBELLES_TYPE[ip.type][0].charAt(0).toUpperCase() + LIBELLES_TYPE[ip.type][0].slice(1) : ip.type)
-                + ' « ' + preview.nomItemPrincipal + ' », partagée par ' + manifest.auteur.nom
+                + ' « ' + preview.nomItemPrincipal + ' », ' + motPartage(pkgNettoye) + ' par ' + manifest.auteur.nom
                 + (manifest.auteur.institution ? ' (' + manifest.auteur.institution + ')' : '')
                 + ', sous licence ' + manifest.licence + '.'));
 
@@ -616,7 +628,7 @@
                 var libelles = LIBELLES_TYPE[type] || [clePluriel, clePluriel];
                 morceaux.push(nb + ' ' + (nb > 1 ? libelles[1] : libelles[0]));
             });
-            carte.appendChild(el('p', null, 'Contenu : ' + morceaux.join(', ')
+            carte.appendChild(el('p', null, 'Contenu : ' + morceaux.concat(motDesImages(pkgNettoye)).join(', ')
                 + '. Exporté le ' + formaterDate(manifest.dateExport) + '.'));
 
             // #840 — de quelle nature de contexte vient le fichier (rien pour un fichier qui ne le dit pas).
@@ -663,7 +675,7 @@
 
             // #696 (1.296, lot C) : c'est une COPIE. La phrase d'avant (« restent à part ») est complétée,
             // pas doublée ; jamais dans une fenêtre de suppression (décision du 3 sept. 2026).
-            var blocCopie = el('p', 'u-texte-09', TEXTE_COPIE_RECUE);
+            var blocCopie = el('p', 'u-texte-09', texteDeLaCopie(pkgNettoye));
             blocCopie.id = 'partage-previz-copie';
             carte.appendChild(blocCopie);
 
@@ -683,6 +695,9 @@
         });
     }
 
+    /** Où va la copie : la bibliothèque de tableaux, ou « Partagés ». */
+    function texteDeLaCopie(pkg) { return estUnTableau(pkg) ? TEXTE_TABLEAU_RECU : TEXTE_COPIE_RECUE; }
+
     function formaterDate(iso) {
         var date = new Date(iso);
         if (isNaN(date.getTime())) return String(iso || 'date inconnue').slice(0, 10);
@@ -697,13 +712,13 @@
      * Chaîne d'import complète depuis un File/Blob .lcz. Ne rejette jamais :
      * résout avec { statut, ... } —
      *   'rejete_lecture' | 'rejete_validation' | 'rejete_signature' |
-     *   'rejete_confiance' | 'refuse_cle' | 'annule' | 'importe' | 'erreur'.
+     *   'rejete_medias' | 'rejete_confiance' | 'refuse_cle' | 'annule' | 'importe' | 'erreur'.
      * Toute issue non importée laisse le storage INTACT.
      */
     partageImport.importerFichier = function (fichier) {
-        return partageImport.lirePackageDepuisFichier(fichier)
-            .then(function (pkgBrut) {
-                return partageImport.importerObjet(pkgBrut);
+        return lireConteneur(fichier)
+            .then(function (lu) {
+                return partageImport.importerObjet(lu.pkg, lu.zip);
             })
             .catch(function (e) {
                 console.error('[partage-import] Lecture du fichier refusée :', e);
@@ -713,8 +728,53 @@
             });
     };
 
-    /** Pipeline après parsing (réutilisé par le test console terrain). */
-    partageImport.importerObjet = function (pkgBrut) {
+    // ------------------------------------------------------------------
+    // Un tableau modèle (tableau blanc, lot C2-b) : ses images, et sa bibliothèque à lui
+    // ------------------------------------------------------------------
+
+    function estUnTableau(pkg) { return pkg.manifest.item_principal.type === window.partageSchemas.TYPE_A_MEDIAS; }
+
+    // Ce que la prévisualisation dit autrement d'un tableau.
+    function motPartage(pkg) { return estUnTableau(pkg) ? 'partagé' : 'partagée'; }
+    /** « 3 images », dans une liste ; liste vide sans image. */
+    function motDesImages(pkg) {
+        var n = (pkg.medias || []).length;
+        return n ? [n + (n > 1 ? ' images' : ' image')] : [];
+    }
+
+    /**
+     * Ce qu'il faut avoir en main AVANT de demander l'accord : pour un tableau, ses images lues et vérifiées
+     * (rejette si l'une est refusée, ou en démo) ; pour tout le reste, rien.
+     */
+    function preparerIntegration(pkgNettoye, zip) {
+        if (!estUnTableau(pkgNettoye)) return Promise.resolve({ existant: partageImport.trouverImportExistant(pkgNettoye.manifest) });
+        var P = window.TableauBlancPartage;
+        if (P.enDemo()) return Promise.resolve({ refus: P.MOTS.enDemo });
+        return P.lireMedias(zip, pkgNettoye).then(function (images) {
+            return { images: images, existant: P.dejaRecu(pkgNettoye) };
+        }, function (e) {
+            console.error('[partage-import] Image refusée :', e && e.message);
+            return { refus: e.message };
+        });
+    }
+
+    /** Écrit ce qui a été accepté. Promise<{idImport?, idModele?}>. */
+    function integrer(pkgNettoye, prepare, tofu) {
+        if (estUnTableau(pkgNettoye)) {
+            return window.TableauBlancPartage.ranger(pkgNettoye, prepare.images, { remplacer: prepare.existant ? prepare.existant.id : undefined })
+                .then(function (fiche) { return { idModele: fiche.id }; });
+        }
+        var entree = partageImport.integrerPackage(pkgNettoye, { statutConfiance: tofu.statut });
+        if (prepare.existant) partageImport.retirerImport(prepare.existant.idImport);
+        return Promise.resolve({ idImport: entree.idImport });
+    }
+
+    /**
+     * Pipeline après parsing (réutilisé par le test console terrain).
+     * @param {Object} pkgBrut
+     * @param {Object} [zip] - le conteneur ouvert ; sans lui, un tableau qui déclare des images est refusé
+     */
+    partageImport.importerObjet = function (pkgBrut, zip) {
         // 6 niveaux de validation — produit le packageNettoye à intégrer.
         var verdict = window.partageValidation.validerPackage(pkgBrut);
         if (!verdict.valide) {
@@ -754,31 +814,23 @@
                     return { statut: 'refuse_cle' };
                 }
                 var remplacerCle = (decision === 'faire_confiance');
-                var importExistant = partageImport.trouverImportExistant(pkgNettoye.manifest);
-
-                return afficherPrevisualisation(pkgNettoye, verdict.preview, tofu, importExistant)
-                    .then(function (accepte) {
-                        if (!accepte) return { statut: 'annule' };
-
-                        var entree = partageImport.integrerPackage(pkgNettoye, { statutConfiance: tofu.statut });
-                        if (importExistant) {
-                            partageImport.retirerImport(importExistant.idImport);
-                        }
-                        // Le « First Use » du TOFU : la clé est mémorisée ICI,
-                        // à l'acceptation — jamais avant (lot T).
-                        window.trustTofu.memoriserContact(pkgNettoye, { remplacerCle: remplacerCle });
-
-                        if (typeof notifications !== 'undefined' && notifications.succes) {
-                            notifications.succes('Package de ' + pkgNettoye.manifest.auteur.nom + ' importé');
-                        }
-                        window.mesurerGeste?.('Partage importé');
-                        partageImport.rafraichirSection();
-                        // La bibliothèque d'où part l'import reste ouverte derrière la prévisualisation : la redessiner.
-                        if (window.partageSection && window.partageSection.rafraichirFenetresOuvertes) {
-                            window.partageSection.rafraichirFenetresOuvertes();
-                        }
-                        return { statut: 'importe', idImport: entree.idImport, remplace: !!importExistant };
-                    });
+                return preparerIntegration(pkgNettoye, zip).then(function (prepare) {
+                    if (prepare.refus) {
+                        return afficherRejet('Fichier refusé', [prepare.refus])
+                            .then(function () { return { statut: 'rejete_medias', message: prepare.refus }; });
+                    }
+                    return afficherPrevisualisation(pkgNettoye, verdict.preview, tofu, prepare.existant)
+                        .then(function (accepte) {
+                            if (!accepte) return { statut: 'annule' };
+                            return integrer(pkgNettoye, prepare, tofu).then(function (ecrit) {
+                                // Le « First Use » du TOFU : la clé est mémorisée ICI,
+                                // à l'acceptation — jamais avant (lot T).
+                                window.trustTofu.memoriserContact(pkgNettoye, { remplacerCle: remplacerCle });
+                                apresImport(pkgNettoye);
+                                return Object.assign({ statut: 'importe', remplace: !!prepare.existant }, ecrit);
+                            });
+                        });
+                });
             });
         }).catch(function (e) {
             console.error('[partage-import] Échec du pipeline :', e);
@@ -786,6 +838,19 @@
                 .then(function () { return { statut: 'erreur', message: e.message }; });
         });
     };
+
+    /** L'import est écrit : le dire, et redessiner ce qui le montre. */
+    function apresImport(pkgNettoye) {
+        if (typeof notifications !== 'undefined' && notifications.succes) {
+            notifications.succes('Package de ' + pkgNettoye.manifest.auteur.nom + ' importé');
+        }
+        window.mesurerGeste?.('Partage importé');
+        partageImport.rafraichirSection();
+        // La bibliothèque d'où part l'import reste ouverte derrière la prévisualisation : la redessiner.
+        if (window.partageSection && window.partageSection.rafraichirFenetresOuvertes) {
+            window.partageSection.rafraichirFenetresOuvertes();
+        }
+    }
 
     // ------------------------------------------------------------------
     // UI de la carte (Réglages › Données)

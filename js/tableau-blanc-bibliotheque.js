@@ -7,8 +7,10 @@
 
    TROIS SORTES DE CLÉS, toutes GLOBALES (inscrites à CLES_GLOBALES, js/trimestres.js) :
    - LES FICHES, `bibliothequeTableaux` : une fiche par modèle,
-         { id, nom, fond, dateCreation, dateModification, images: [ids], vue: id|absent, source, gardeDe }
-     `source` : 'personnel' (gardé par la personne) ou 'luciole' (fourni par Luciole ; aucun n'est fourni dans ce lot).
+         { id, nom, fond, dateCreation, dateModification, images: [ids], vue: id|absent, source, gardeDe,
+           inspireDe?, attribution? }
+     `source` : 'personnel' (gardé par la personne), 'collegue' (reçu en fichier `.luciole`, lot C2-b) ou 'luciole'
+     (fourni par Luciole ; aucun n'est fourni dans ce lot). `inspireDe` et `attribution` : de qui il vient (`recevoir`).
      `gardeDe` : l'id du tableau d'où le modèle a été gardé la dernière fois (pour offrir « Remplacer le modèle »).
    - LE CONTENU, `bibliothequeTableau_<id>` : une clé PAR modèle, lue À LA DEMANDE (`CLE_A_LA_DEMANDE`, js/db.js).
      ⛔ Jamais par `getSync`, qui ne la voit pas.
@@ -43,6 +45,8 @@ var PREFIXE_ID = 'TM_';
 var PREFIXE_VUE = 'TV_';
 var SOURCE_PERSONNELLE = 'personnel';
 var SOURCE_LUCIOLE = 'luciole';
+var SOURCE_COLLEGUE = 'collegue';
+var PREFIXE_IMAGE = 'TI_';
 var TRIMESTRE_DE_LA_DEMO = 'demo';
 
 // La petite vue d'un modèle : dessinée une fois, au moment de le garder (quelques dizaines de Ko au plus).
@@ -222,10 +226,11 @@ async function garder(quoi, options) {
     var id = ancien ? ancien.id : _idNeuf(PREFIXE_ID);
     var vue = await _rangerLeContenu(id, contenu, _fichesPour(images, T.lireImages(quoi.trimestreId)), options.vue);
     var fiche = _ecrireLaFiche(id, source, {
-        nom: String(options.nom || '').trim() || String(source.nom || ''),
+        nom: _nomPour(options.nom, source),
         maintenant: (options.jour || new Date()).toISOString(),
         images: images,
-        vue: vue
+        vue: vue,
+        origine: _origineDe(ancien) || _origineDe(ficheDe(source.modele))
     });
     // Le modèle remplacé ne désigne plus ses anciens fichiers : ils partent, sauf ceux que la nouvelle fiche reprend.
     if (ancien) await libererImages(fichiersDe(ancien));
@@ -263,9 +268,89 @@ function _ecrireLaFiche(id, source, quoi) {
         f.gardeDe = source.id;
         if (quoi.images.length) f.images = quoi.images; else delete f.images;
         if (quoi.vue) f.vue = quoi.vue; else delete f.vue;
+        // Un modèle reçu que la personne remplace devient SON travail : un nouvel envoi du même tableau ne l'écrasera
+        // pas (`dejaRecu`, js/tableau-blanc-partage.js). De qui il vient reste écrit : la licence le demande.
+        f.source = SOURCE_PERSONNELLE;
+        if (quoi.origine) Object.assign(f, quoi.origine);
         if (rang === -1) liste.push(f); else liste[rang] = f;
         return [liste, f];
     });
+}
+
+/** Le nom du modèle : celui qu'on a écrit, sinon celui du tableau. */
+function _nomPour(nom, source) { return String(nom || '').trim() || String(source.nom || ''); }
+
+/** De qui vient un modèle (`inspireDe`, `attribution`), en copie ; null pour un modèle à soi, ou absent. */
+function _origineDe(fiche) {
+    if (!fiche || !fiche.inspireDe) return null;
+    var o = { inspireDe: fiche.inspireDe };
+    if (Array.isArray(fiche.attribution) && fiche.attribution.length) o.attribution = fiche.attribution;
+    return JSON.parse(JSON.stringify(o));
+}
+
+/** Range les images reçues : chaque FICHIER d'abord, noté dans `rangees` avant d'être écrit (pour défaire). */
+async function _rangerLesImagesRecues(images, rangees) {
+    var parCle = {}, fiches = [];
+    for (var i = 0; i < images.length; i++) {
+        var id = _idNeuf(PREFIXE_IMAGE), im = images[i];
+        rangees.push(id);
+        await window.travauxStockage.stockerBlob(id, im.blob, '', '', { notifier: false });
+        parCle[im.cle] = id;
+        fiches.push({
+            id: id,
+            nomFichier: id + '.jpg',
+            typeMIME: im.blob.type || 'image/jpeg',
+            tailleFichier: im.blob.size,
+            largeur: im.largeur,
+            hauteur: im.hauteur,
+            source: 'tableau-blanc',
+            dateImport: new Date().toISOString()
+        });
+    }
+    return { parCle: parCle, fiches: fiches };
+}
+
+/**
+ * Range un tableau REÇU d'un collègue comme un modèle (lot C2-b). Le contenu et les images sont déjà vérifiés
+ * (js/tableau-blanc-partage.js). Même ordre que `garder` : fichiers, fiches d'images, vue, contenu, fiche.
+ * ⛔ Un échec défait tout ce que le geste a rangé et est REJETÉ : rien à moitié.
+ * @param {{nom: string, fond: string, contenu: Object, images: Array<{cle: string, blob: Blob, largeur: number, hauteur: number}>, origine: Object, attribution: Array}} quoi
+ * @param {{remplacer?: string}} [options] - un modèle déjà reçu, que celui-ci remplace (son dossier est gardé)
+ * @returns {Promise<Object>} la fiche du modèle
+ */
+async function recevoir(quoi, options) {
+    var C = window.TableauBlancContenu;
+    var ancien = options && options.remplacer ? ficheDe(options.remplacer) : null;
+    var id = ancien ? ancien.id : _idNeuf(PREFIXE_ID);
+    var rangees = [], images, vue;
+    try {
+        images = await _rangerLesImagesRecues(quoi.images || [], rangees);
+        var contenu = C.normaliser(quoi.contenu);
+        contenu.objets.forEach(function (o) { if (C.estImage(o)) o.img = images.parCle[o.img]; });
+        var blobDeLaVue = await window.TableauBlancBibliotheque.dessinerVue(contenu, quoi.fond, function (f) { return window.travauxStockage.recupererBlob(f); });
+        vue = await _rangerLeContenu(id, contenu, images.fiches, blobDeLaVue);
+    } catch (e) {
+        await _defaire(rangees);
+        throw e;
+    }
+    var maintenant = new Date().toISOString();
+    var fiche = {
+        id: id,
+        nom: String(quoi.nom || ''),
+        fond: C.fondConnu(quoi.fond),
+        dateCreation: ancien && ancien.dateCreation ? ancien.dateCreation : maintenant,
+        dateModification: maintenant,
+        source: SOURCE_COLLEGUE,
+        inspireDe: quoi.origine
+    };
+    if (Array.isArray(quoi.attribution) && quoi.attribution.length) fiche.attribution = quoi.attribution;
+    if (rangees.length) fiche.images = rangees;
+    if (vue) fiche.vue = vue;
+    _modifierFiches(function (liste) {
+        return [liste.filter(function (f) { return !f || f.id !== id; }).concat([fiche]), fiche];
+    });
+    if (ancien) await libererImages(fichiersDe(ancien));
+    return fiche;
 }
 
 /** Défait ce qu'un `garder` raté a inscrit : la liste, puis les fichiers que plus rien ne désigne. Ne lève jamais. */
@@ -394,6 +479,7 @@ window.TableauBlancBibliotheque = {
     CLE_IMAGES: CLE_IMAGES,
     SOURCE_PERSONNELLE: SOURCE_PERSONNELLE,
     SOURCE_LUCIOLE: SOURCE_LUCIOLE,
+    SOURCE_COLLEGUE: SOURCE_COLLEGUE,
     VUE: VUE,
     cleContenu: cleContenu,
     lireFiches: lireFiches,
@@ -406,6 +492,7 @@ window.TableauBlancBibliotheque = {
     estDeLaDemo: estDeLaDemo,
     libererImages: libererImages,
     garder: garder,
+    recevoir: recevoir,
     utiliser: utiliser,
     renommer: renommer,
     supprimer: supprimer,

@@ -42,6 +42,11 @@ var MOTS = {
     renommer: 'Renommer',
     supprimer: 'Supprimer de ma biblioth\u00e8que',
     fourni: 'Fourni par Luciole',
+    par: 'par ',
+    exporter: 'Exporter pour partager',
+    bulleExporter: 'G\u00e9n\u00e9rer un fichier .luciole sign\u00e9 \u00e0 transmettre',
+    importer: 'Importer le partage d\u2019une ou d\u2019un coll\u00e8gue',
+    noteFichiers: 'Fichiers .luciole',
     dejaGarde: 'gard\u00e9 en biblioth\u00e8que',
     dejaUtilise: 'd\u00e9j\u00e0 dans ce trimestre',
     modifieLe: 'Modifi\u00e9 le ',
@@ -162,6 +167,7 @@ function menuDuModele(modele, reps, repCourant) {
     if (repCourant) menu.push({ label: 'Retirer du dossier', action: 'BibliothequeUI.repertoires.retirer', param: BIBLIO, param2: modele.id, title: 'Sortir du dossier (repasse en non class\u00e9es)' });
     if (modele.source === B().SOURCE_LUCIOLE) return menu;   // un modèle fourni ne se renomme ni ne se supprime
     if (menu.length) menu.push({ separateur: true });
+    menu.push({ label: MOTS.exporter, action: 'TableauBlancPartage.exporter', param: modele.id, title: MOTS.bulleExporter });
     menu.push({ label: MOTS.renommer, action: 'tableauBlancBibliotheque.renommer', param: modele.id });
     menu.push({ label: MOTS.supprimer, action: 'tableauBlancBibliotheque.supprimer', param: modele.id, classe: 'btn-supprimer' });
     return menu;
@@ -172,6 +178,7 @@ function rangeeDuModele(modele, ctx) {
     var repCourant = ctx.repParModele[modele.id] || null;
     var parts = [];
     if (modele.source === B().SOURCE_LUCIOLE) parts.push(MOTS.fourni);
+    if (modele.inspireDe && modele.inspireDe.auteur) parts.push(MOTS.par + String(modele.inspireDe.auteur));
     parts.push(MOTS.gardeLe + dateCourte(modele.dateModification || modele.dateCreation));
     if (nombreDImages(modele)) parts.push(motDesImages(nombreDImages(modele)));
     var dejaPresent = !!ctx.modelesUtilises[modele.id];
@@ -214,6 +221,10 @@ async function afficher() {
     UI.creerFenetreDeuxColonnes({
         modalId: ID_FENETRE,
         titre: MOTS.titre,
+        menuFichiers: [
+            { label: MOTS.importer, action: 'partageImport.ouvrirSelecteurFichier' },
+            { note: MOTS.noteFichiers }
+        ],
         trimestre: {
             titre: MOTS.colonneTrimestre,
             phrase: enDemo ? MOTS.bulleEnDemo : MOTS.phraseTrimestre,
@@ -241,6 +252,9 @@ async function afficher() {
 }
 
 function fenetreEstLa() { return !!document.getElementById(ID_FENETRE); }
+
+/** Redessine la fenêtre si elle est ouverte (un tableau vient d'arriver par un fichier). */
+function rafraichir() { return fenetreEstLa() ? afficher() : Promise.resolve(); }
 
 function fermer() { window.BibliothequeUI.fermerFenetre(ID_FENETRE); }
 
@@ -505,6 +519,7 @@ window.tableauBlancBibliotheque = {
     ouvrir: ouvrir,
     afficher: afficher,
     fermer: fermer,
+    rafraichir: rafraichir,
     garder: garder,
     utiliser: utiliser,
     renommer: renommer,

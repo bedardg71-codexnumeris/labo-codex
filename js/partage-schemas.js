@@ -67,14 +67,20 @@
 
     // Types d'entités partageables (singulier = item_principal.type / references)
     // et clés correspondantes du dictionnaire `entites` (pluriel).
-    partageSchemas.TYPES_ENTITES = ['grille', 'echelle', 'cartouche', 'production', 'pratique'];
+    // `tableau` (tableau blanc, lot C2-b, 28 déc. 2026) : un tableau modèle de la bibliothèque de tableaux. Le seul
+    // type qui porte des `medias` (ses images) ; reçu, il entre dans la bibliothèque de tableaux, pas dans `partage_*`.
+    partageSchemas.TYPES_ENTITES = ['grille', 'echelle', 'cartouche', 'production', 'pratique', 'tableau'];
     partageSchemas.CLES_ENTITES = {
         grille: 'grilles',
         echelle: 'echelles',
         cartouche: 'cartouches',
         production: 'productions',
-        pratique: 'pratiques'
+        pratique: 'pratiques',
+        tableau: 'tableaux'
     };
+    // Le seul type d'entité qui peut déclarer des médias, et le dossier du conteneur où ils sont.
+    partageSchemas.TYPE_A_MEDIAS = 'tableau';
+    partageSchemas.DOSSIER_MEDIAS = 'medias/';
 
     partageSchemas.NATURES_REFERENCE = ['utilise', 'reprend', 'derive_de'];
 
@@ -91,8 +97,18 @@
         maxReferences: 200,
         maxNiveauxChaineAttribution: 20,
         profondeurMaxObjetLibre: 10,
-        longueurMaxChaineLibre: 5000
+        longueurMaxChaineLibre: 5000,
+        // Lot C2-b (tableau modèle). Les 10 Mo de `tailleMaxPackageOctets` comptent le paquet ET ses médias.
+        // Une image du tableau blanc est un JPEG d'au plus 2 000 px de grand côté (js/tableau-blanc-images.js).
+        maxMedias: 60,
+        tailleMaxMediaOctets: 4 * 1024 * 1024,
+        coteMaxImagePixels: 2000,
+        maxObjetsTableau: 20000,
+        maxNombresParTrait: 150000,
+        maxNombresTableau: 3000000
     };
+    // Les seuls médias acceptés : des JPEG (jamais de SVG, jamais un type que le navigateur exécuterait).
+    partageSchemas.TYPES_MEDIA = ['image/jpeg'];
 
     // ------------------------------------------------------------------
     // Champs au traitement transversal (tous types d'entités)
@@ -685,8 +701,39 @@
             // `etablissement` est une donnée d'auteur (comme `auteur`) : portée
             // par manifest.auteur.institution, pas par l'entité.
             champsInterdits: ['etablissement']
+        },
+
+        // Lot C2-b (28 déc. 2026) — un tableau modèle. `contenu` est vérifié par le module du tableau lui-même
+        // (`window.TableauBlancPartage.verifierContenu`) : sortes d'objets connues, nombres finis, listes bornées.
+        // La petite vue ne voyage pas : qui reçoit la redessine. Ni `gardeDe`, ni `source`, ni dossier : états locaux.
+        tableau: {
+            champs: {
+                id: { type: 'chaine', requis: true, max: 200 },
+                nom: { type: 'chaine', requis: true, max: 200 },
+                fond: { type: 'chaine', requis: true, valeurs: ['vierge', 'ligne', 'quadrille', 'pointille'] },
+                contenu: { type: 'contenu-tableau', requis: true },
+                dateCreation: { type: 'chaine', max: 40 },
+                dateModification: { type: 'chaine', max: 40 },
+                inspireDe: { type: 'objet', schema: SCHEMA_INSPIRE_DE }
+            }
         }
     };
+
+    // Lot C2-b — un média déclaré : un fichier du dossier `medias/` du conteneur. `sha256` (hexadécimal) est couvert
+    // par la signature du paquet : une image changée après l'export ne passe pas.
+    partageSchemas.SCHEMA_MEDIA = {
+        champs: {
+            id: { type: 'chaine', requis: true, max: 80 },
+            nom: { type: 'chaine', requis: true, max: 100 },
+            type: { type: 'chaine', requis: true, valeurs: partageSchemas.TYPES_MEDIA },
+            taille: { type: 'nombre', requis: true, minValeur: 1, maxValeur: partageSchemas.LIMITES.tailleMaxMediaOctets },
+            largeur: { type: 'nombre', requis: true, minValeur: 1, maxValeur: partageSchemas.LIMITES.coteMaxImagePixels },
+            hauteur: { type: 'nombre', requis: true, minValeur: 1, maxValeur: partageSchemas.LIMITES.coteMaxImagePixels },
+            sha256: { type: 'chaine', requis: true, max: 64 }
+        }
+    };
+    partageSchemas.MOTIF_ID_MEDIA = /^[A-Za-z0-9_-]{1,80}$/;
+    partageSchemas.MOTIF_SHA256 = /^[0-9a-f]{64}$/;
 
     /**
      * #680 (25 sept. 2026) — CE QUE LE PARTAGE N'EMPORTE PAS D'UNE ÉCHELLE, ET POURQUOI.

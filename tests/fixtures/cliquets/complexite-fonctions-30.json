@@ -61,9 +61,6 @@
  "js/migration-diagnostic.js": {
   "reparerReferencesProductions": 35
  },
- "js/partage-validation.js": {
-  "validerPackage": 31
- },
  "js/planification-carte.js": {
   "migrerObjectifsVersMetadata": 35,
   "evaluerBadge": 47,

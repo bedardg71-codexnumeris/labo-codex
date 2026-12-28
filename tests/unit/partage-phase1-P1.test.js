@@ -67,9 +67,9 @@ beforeAll(() => {
 });
 
 describe('#329 P1 · partage-schemas — constantes du format', () => {
-    it('expose le format, les 5 types et les schémas fermés', () => {
+    it('expose le format, les 6 types et les schémas fermés', () => {
         expect(win.partageSchemas.FORMAT).toBe('labo-codex-partage-v1');
-        expect(win.partageSchemas.TYPES_ENTITES).toEqual(['grille', 'echelle', 'cartouche', 'production', 'pratique']);
+        expect(win.partageSchemas.TYPES_ENTITES).toEqual(['grille', 'echelle', 'cartouche', 'production', 'pratique', 'tableau']);   // tableau : lot C2-b (28 déc. 2026)
         for (const type of win.partageSchemas.TYPES_ENTITES) {
             expect(win.partageSchemas.SCHEMA_ENTITE[type]).toBeTruthy();
         }
