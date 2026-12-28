@@ -2922,22 +2922,6 @@ function poserPonderationParStandards(type, groupePonderation, notePonderation) 
     notePonderation.textContent = 'Par standards : la pondération d\u2019une production n\u2019entre pas dans la note, qui vient des niveaux retenus des cibles. Elle n\u2019est pas exigée.';
 }
 
-/**
- * Synchronise les deux selects de grille (inline et séparée)
- */
-function synchroniserGrilles() {
-    const grilleStandard = document.getElementById('productionGrille');
-    const grilleInline = document.getElementById('productionGrilleInline');
-
-    if (grilleStandard && grilleInline) {
-        // Copier les options si nécessaire
-        if (grilleInline.options.length === 1) { // Seulement "Aucune"
-            grilleInline.innerHTML = grilleStandard.innerHTML;
-        }
-        // Synchroniser la valeur sélectionnée
-        grilleInline.value = grilleStandard.value;
-    }
-}
 
 /* ===============================
    📁 FONCTION: CHARGER ARTEFACTS DISPONIBLES
@@ -2945,39 +2929,6 @@ function synchroniserGrilles() {
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
    =============================== */
 
-/**
- * Charge et affiche les artefacts disponibles pour un portfolio
- * 
- * UTILISÉ PAR:
- * - Interface de gestion de portfolio (usage futur)
- * 
- * FONCTIONNEMENT:
- * 1. Charge toutes les productions
- * 2. Filtre celles de type "artefact-portfolio"
- * 3. Si aucun : affiche un message
- * 4. Sinon : génère des checkboxes pour chaque artefact
- */
-async function chargerArtefactsDisponibles() {
-    const evaluations = await db.get(getCleProductions()) || [];
-    const artefacts = evaluations.filter(p => p.type === 'artefact-portfolio');
-    const container = document.getElementById('listeArtefactsDisponibles');
-
-    if (!container) return;
-
-    if (artefacts.length === 0) {
-        container.innerHTML = '<p class="text-muted prod-italic">Aucun artefact de type "Artefact d\'un portfolio" n\'existe encore. Crée-les d\'abord.</p>';
-        return;
-    }
-
-    container.innerHTML = artefacts.map(art => `
-        <label style="display: block; padding: 8px; margin-bottom: 5px; 
-               background: var(--bleu-tres-pale); border-radius: 4px; cursor: pointer;">
-            <input type="checkbox" name="artefactPortfolio" value="${echapperHtml(art.id)}"
-                   class="u-mr-10">
-            <strong>${echapperHtml(art.description || art.titre)}</strong>
-        </label>
-    `).join('');
-}
 
 /* ===============================
    FONCTION: METTRE À JOUR PONDÉRATION TOTALE
@@ -3106,21 +3057,6 @@ function getTypeLabel(type) {
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
    =============================== */
 
-/**
- * Gère un portfolio (fonctionnalité à venir)
- * 
- * @param {string} id - ID du portfolio
- * 
- * NOTE: Cette fonction est un placeholder pour une fonctionnalité future
- * qui permettra de gérer en détail les portfolios et leurs artefacts
- */
-function gererPortfolio(id) {
-    alert('Fonctionnalité "Gérer le portfolio" à venir.\nPortfolio ID: ' + id);
-    // TODO: Créer une interface dédiée pour gérer les portfolios
-    // - Sélectionner les artefacts inclus
-    // - Définir les règles de sélection
-    // - Gérer le mode provisoire/final
-}
 
 /* ===============================
    NOUVELLE VUE HIÉRARCHIQUE
@@ -3431,7 +3367,6 @@ async function rafraichirCartouchesDeLaFiche() {
 }
 
 
-
 /* ===============================
    EXPORT DES FONCTIONS GLOBALES
    =============================== */
@@ -3466,7 +3401,6 @@ window.gererDoublonProduction = gererDoublonProduction;
 window.monterEvaluation = monterEvaluation;
 window.descendreEvaluation = descendreEvaluation;
 window.gererChangementTypeProduction = gererChangementTypeProduction;
-window.chargerArtefactsDisponibles = chargerArtefactsDisponibles;
 window.mettreAJourPonderationTotale = mettreAJourPonderationTotale;
 window.totalPonderationProductions = totalPonderationProductions;   // #1149, lot 3b : l'étape « Pondération » des pratiques
 window.etapesChaineProduction = etapesChaineProduction;             // #1149, lot 3b
@@ -3475,7 +3409,6 @@ window.getTypeLabel = getTypeLabel;
 window.TYPES_PRODUCTION = TYPES_PRODUCTION;                                 // 25 août 2026 — table unique des types (sélecteurs, sentinelle)
 window.typeProduction = typeProduction;
 window.typePorteSaPonderation = typePorteSaPonderation;
-window.gererPortfolio = gererPortfolio;
 window.initialiserModuleProductions = initialiserModuleProductions;
 window.getCleProductions = getCleProductions; // Exposé pour sous-module productions-import-export.js
 window.poserReferenceSelect = poserReferenceSelect; // #453 §3 — exposé pour la sentinelle (tests/unit)
@@ -3561,11 +3494,9 @@ window.typerProductionCommeTerminale = typerProductionCommeTerminale;
  * - monterEvaluation(id)
  * - descendreEvaluation(id)
  * - gererChangementTypeProduction()
- * - chargerArtefactsDisponibles()
  * - mettreAJourPonderationTotale()
  * - mettreAJourResumeTypes(evaluations)
  * - getTypeLabel(type)
- * - gererPortfolio(id)
  * - initialiserModuleProductions()
  * 
  * ÉLÉMENTS HTML REQUIS:
@@ -3594,7 +3525,6 @@ function filtrerListeProductions() {
     afficherListeProductions(filtreType);
 }
 */
-
 
 
 // SUPPRIMÉ: Définition dupliquée de chargerProductionPourModif
@@ -3658,7 +3588,6 @@ async function peuplerEchellesProduction() {
     selectEchelle.innerHTML = '<option value="">Aucune</option>' +
         echelles.map(e => `<option value="${echapperHtml(e.id)}">${echapperHtml(e.nom)}</option>`).join('');
 }
-
 
 
 /**

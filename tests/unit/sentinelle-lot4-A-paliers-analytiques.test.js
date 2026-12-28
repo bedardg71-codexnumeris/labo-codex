@@ -27,6 +27,15 @@ import { chargerScript } from './_helpers/charger-script.js';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chargerAvecInterne } from './_helpers/bac-suivi.js';
+// ↻ #469 (1.305, 27 déc. 2026) : `ajouterCartoucheAGrille`, sans appelant, est retirée. Ce banc passe par ce qu'elle
+// appelait et que le chemin vivant appelle toujours (`chargerMatriceRetroaction` sans cartouche choisie) :
+// `initialiserNouveauCartouche`, interne au module, exposée ici par le harnais.
+function chargerCartouchesAvecInitialiseur(globaux, win) {
+    const w = chargerAvecInterne('js/cartouches.js', globaux, win || {}, ['initialiserNouveauCartouche']);
+    w.initialiserNouveauCartouche = (grilleId) => w.__audit['cartouches.js'].initialiserNouveauCartouche(grilleId);
+    return w;
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
@@ -97,7 +106,7 @@ function monter({ echelles = [DEPART, AUTRE], grilles = [G_ANA, G_DEDUITE, G_HOL
     const win = chargerScript('js/grilles.js', globaux);
     win.estRessourceSupprimee = () => false; win.IDS_GABARITS_HARDCODES = [];
     win.boutonRetirerBloc = () => ''; win.boutonsReordonnerBloc = () => '';
-    chargerScript('js/cartouches.js', globaux, win);
+    chargerCartouchesAvecInitialiseur(globaux, win);
     return { win, els, store, el: (id) => doc.getElementById(id) };
 }
 
@@ -262,13 +271,13 @@ describe('lot 4 · A.D — l\'éditeur titre ses colonnes par les bornes, et rie
     it('D.e le chemin « ajouter une cartouche à cette grille » (barre latérale) prérempli aussi l\'échelle de départ', async () => {
         const { win, el } = monter();
         el('selectEchelleCartouche').value = '';
-        await win.ajouterCartoucheAGrille('G_ANA');
+        await win.initialiserNouveauCartouche('G_ANA');
         expect(win.cartoucheActuel.echelleId).toBe('ECHELLE_IDME_DEPART');
         expect(el('selectEchelleCartouche').value).toBe('ECHELLE_IDME_DEPART');
         expect(el('matriceContainer').innerHTML).toContain('Critère / Palier');
         const b = monter({ echelles: [AUTRE] });
         b.el('selectEchelleCartouche').value = '';
-        await b.win.ajouterCartoucheAGrille('G_ANA');
+        await b.win.initialiserNouveauCartouche('G_ANA');
         expect(b.win.cartoucheActuel.echelleId).toBe('');
     });
 });

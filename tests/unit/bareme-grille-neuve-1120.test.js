@@ -47,7 +47,7 @@ const HTML = `<!doctype html><html><body>
     <div id="accueilGrilles"></div><div id="conteneurEditionGrille" class="u-hide">
         <input id="nomGrilleTemplate"><textarea id="descriptionGrille"></textarea>
         <select id="typeGrille"></select><p id="precisionTypeGrille"></p><span id="totalPonderationAffichage"></span>
-        <div id="panneauMetadonneesGrille"></div><div id="listeCriteres"></div><div id="vueGrillesCriteres"></div>
+        <div id="panneauMetadonneesGrille"></div><div id="listeCriteres"></div>
     </div></body></html>`;
 
 function monter({ grilles = [] } = {}) {

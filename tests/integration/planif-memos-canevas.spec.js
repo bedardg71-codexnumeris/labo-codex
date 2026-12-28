@@ -313,7 +313,11 @@ test.describe('Mémos du canevas', () => {
     test('recopie — dupliquer la carte : la copie a ses mémos, et l\'original garde les siens', async ({ page }) => {
         await poserMemo(page, DEVIS);
         const original = await page.evaluate(() => window.planificationDonnees.getIndex().active);
-        const copie = await page.evaluate((id) => window.planificationCarte.dupliquerCarte(id), original);
+        // 1.305, lot D : le nom se demande dans la fenêtre de l'application ; le banc la confirme telle quelle.
+        const promesse = page.evaluate((id) => window.planificationCarte.dupliquerCarte(id), original);
+        await page.locator('#ui-dialogue-saisie').waitFor({ state: 'visible', timeout: 10000 });
+        await page.locator('#overlay-ui-dialogue .btn-principal').click();
+        const copie = await promesse;
         expect(copie).not.toBe(original);
         const r = await page.evaluate(([a, b]) => {
             const D = window.planificationDonnees;

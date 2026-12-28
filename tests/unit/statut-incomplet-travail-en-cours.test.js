@@ -140,8 +140,11 @@ describe('Statut incomplet · le C des spécifications : la copie est mise de c�
         const b = monter(s, { modules: ['js/entites/production-diagnostique.js', { chemin: 'js/pratiques/pratique-pan-specifications.js', internes: [] }] });
         const inst = Object.create(b.win.PratiquePanSpecifications.prototype);
         inst.config = clone(CONFIG);
-        const d = inst.detecterDefis(BEA);
-        return { completion: inst.calculerDetailsCompletion(BEA), acceptables: d.travauxAcceptables, prochainPalier: d.prochainPalier };
+        // ↻ #1368 (1.305) : `detecterDefis`, sans lecteur dans l'application, est retirée. Les travaux acceptables
+        // se comptent par ce que la note de la pratique appelle toujours (`_compterTravauxAcceptables`, lue par
+        // `calculerPerformance` et `decrireCalcul`).
+        const copies = inst._lireEvaluations().filter(e => e.etudiantDA === BEA && !e.remplaceeParId);
+        return { completion: inst.calculerDetailsCompletion(BEA), acceptables: inst._compterTravauxAcceptables(BEA, copies) };
     };
 
     it('une copie incomplète laisse le C des spécifications identique à « pas de copie » (1/2), même portant une note et un verrou', () => {
@@ -156,6 +159,7 @@ describe('Statut incomplet · le C des spécifications : la copie est mise de c�
         const copie = incomplete('E_BEA_2', BEA, 'P2', { noteFinale: 90, verrouillee: true, ponderationCouverte: 100 });
         delete copie.travailEnCours;
         expect(lire(store(copie)).completion).toEqual({ remis: 2, total: 2 });
+        expect(lire(store(copie)).acceptables, 'deux travaux acceptables').not.toEqual(lire(store(null)).acceptables);
     });
 });
 

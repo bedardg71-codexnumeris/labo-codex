@@ -31,6 +31,7 @@ import { avecDialogues } from './_helpers/dialogues-du-banc.js';
 // ⮕ Son équivalent grille, lui, EST vérifié par un cas de comportement
 // (`sentinelle-522-lot2c-grilles-serialisees`, cas A.e).
 //
+// ↻ #469 (1.305) : ce site n'existe plus, `obtenirCartouchesGrille` est retirée (aucun appelant). Le texte d'origine :
 // ⚠ UN SITE N'EST PAS CONVERTI, ET C'EST DÉLIBÉRÉ. `obtenirCartouchesGrille` est
 // appelée vingt-quatre fois : sa LECTURE reste hors file — sérialiser des
 // lectures derrière la file d'écriture les ralentirait sans rien protéger. Seule
@@ -303,9 +304,11 @@ describe('#522 lot 3b · C — la course ne peut pas se rouvrir en silence', () 
     // 29 sept. : « code mort »), deux imports JSON bruts de moins.
     // ↻ #1153 (24 oct. 2026) : douze → treize. La treizième est la COPIE d'une cartouche pour
     // une autre grille (`copierCartouchePourGrille`), écrite par la file sous la grille choisie.
-    it('C.b les quatorze écritures-modifications passent par la file', () => {
+    // ↻ #469 (1.305, 27 déc. 2026) : treize → douze. La douzième partie est la RÉPARATION de forme
+    // d'`obtenirCartouchesGrille`, retirée avec la fonction : plus rien ne l'appelait.
+    it('C.b les douze écritures-modifications passent par la file', () => {
         const n = (lire('js/cartouches.js').match(/(?:db\.modifier|modifierEtAnnoncer)\(\s*(?:cle\()?\s*[`']cartouches_/g) || []).length;
-        expect(n, 'lot 3b, lot 4 et les conversions antérieures, moins la bascule retirée par #864, plus le nom (lot E1), moins les deux imports morts (#467), moins importerDepuisMarkdown et importerPartiel (#469, 12 oct.), plus la copie pour une autre grille (#1153)').toBe(13);
+        expect(n, 'lot 3b, lot 4 et les conversions antérieures, moins la bascule retirée par #864, plus le nom (lot E1), moins les deux imports morts (#467), moins importerDepuisMarkdown et importerPartiel (#469, 12 oct.), plus la copie pour une autre grille (#1153), moins la réparation d\'obtenirCartouchesGrille (#469, 27 déc.)').toBe(12);
     });
 
     it('C.c la seule écriture directe restante du dépôt est NOMMÉE, et sa raison tient', () => {
@@ -346,15 +349,12 @@ describe('#522 lot 3b · C — la course ne peut pas se rouvrir en silence', () 
         expect(posTest, 'le test de présence est absent').toBeGreaterThan(posFile);
     });
 
-    it('C.f obtenirCartouchesGrille garde sa LECTURE hors file, et sa RÉPARATION dedans', () => {
-        // Choix assumé : cette fonction est appelée vingt-quatre fois. Sérialiser
-        // des lectures derrière la file d'écriture les ralentirait sans rien
-        // protéger. Seule la réparation de forme écrit — et elle revérifie.
+    // ↻ #469 (1.305, 27 déc. 2026) : `obtenirCartouchesGrille` (lecture hors file, réparation dedans) est retirée,
+    // aucun appelant. Ce que C.f tient maintenant : elle ne revient pas, et aucune réparation de forme ne s'écrit
+    // hors de la file à sa place.
+    it('C.f obtenirCartouchesGrille est retirée, et aucune écriture directe de cartouches ne la remplace', () => {
         const src = lire('js/cartouches.js');
-        const debut = src.indexOf('function obtenirCartouchesGrille(');
-        const corps = src.slice(debut, debut + 1500);
-        expect(corps, 'la lecture doit rester directe').toMatch(/await db\.get\(\s*(?:cle\()?\s*`cartouches_/);
-        expect(corps, 'la réparation doit passer par la file').toMatch(/db\.modifier\(\s*(?:cle\()?\s*`cartouches_/);
-        expect(corps, 'la réparation doit revérifier la forme').toMatch(/Array\.isArray\(lues\)/);
+        expect(src).not.toMatch(/function obtenirCartouchesGrille\(/);
+        expect(src.match(/db\.set(?:Sync)?\(\s*(?:cle\()?\s*[`']cartouches_/g) || []).toEqual([]);
     });
 });

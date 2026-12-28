@@ -327,7 +327,7 @@ const PAR_LA_FILE = {
     // 25 → 26 le 20 octobre 2026 (#1120, lot 1) : `_modifierBaremeCritere` — le barème d'un
     // critère analytique, sur le même patron (une fonction, l'opération en paramètre). Celle des
     // réponses reste, réduite au texte par niveau des critères holistiques.
-    'js/grilles.js': 18,   // 18 nov. 2026 (lot descripteurs-grille) : 19 → 18, `_modifierReponsesCritere` part ; les descripteurs de niveau écrivent par `_modifierCritereCible`, la file commune · étape 4a (27 oct. 2026) : 21 → 19, `modifierFormuleCritereGrille` et `modifierParamFormuleCritereGrille` (#667) partent ; les gestes de « Note calculée » écrivent par `_modifierCritereCible`, la file commune · #1131 (21 oct.) : 22 → 21, les sous-critères par défaut écrivent par `_modifierCritereCible` ; #469 (12 oct. 2026) : ajouterGrillesABibliotheque partie ; #1120 (21 oct.) : 26 → 22, le barème et
+    'js/grilles.js': 17,   // 1.305, lot E (27 déc. 2026) : 18 → 17, l'ancienne `dupliquerGrille`, sans appelant, part avec l'ancien éditeur · 18 nov. 2026 (lot descripteurs-grille) : 19 → 18, `_modifierReponsesCritere` part ; les descripteurs de niveau écrivent par `_modifierCritereCible`, la file commune · étape 4a (27 oct. 2026) : 21 → 19, `modifierFormuleCritereGrille` et `modifierParamFormuleCritereGrille` (#667) partent ; les gestes de « Note calculée » écrivent par `_modifierCritereCible`, la file commune · #1131 (21 oct.) : 22 → 21, les sous-critères par défaut écrivent par `_modifierCritereCible` ; #469 (12 oct. 2026) : ajouterGrillesABibliotheque partie ; #1120 (21 oct.) : 26 → 22, le barème et
                            // les sous-critères écrivent par UNE file commune (`_modifierCritereCible`), au lieu de cinq
     'js/cartouches.js': 0,   // #469 (12 oct. 2026) : son seul site partait avec une fonction sans appelant
     // ⚰ Retiré le 1er septembre 2026 avec `js/spe-specifications.js` (#681) :
@@ -370,7 +370,10 @@ describe('#522 lot 2c · C — la course ne peut pas se rouvrir en silence', () 
         // sentinelle verte en ne surveillant plus rien. L'invariant — « toute fenêtre
         // d'attente humaine écrit DANS la file » — reste vrai ; il a changé d'adresse,
         // et le maillon de délégation est vérifié juste en dessous.
-        for (const nom of ['dupliquerGrille', 'sauvegarderGrilleTemplate',
+        // ↻ 1.305, lot E (27 déc. 2026) : `dupliquerGrille` (un nom demandé, sans appelant) est retirée ; la porte
+        // vivante qui duplique en écrivant elle-même, `dupliquerGrilleDepuisSidebar`, prend sa place dans la boucle.
+        expect(src, 'une porte retirée est revenue').not.toMatch(/function dupliquerGrille\(/);
+        for (const nom of ['dupliquerGrilleDepuisSidebar', 'sauvegarderGrilleTemplate',
                            '_retirerGrilleDeLaListe']) {
             const debut = src.indexOf('function ' + nom + '(');
             expect(debut, `${nom} : introuvable`).toBeGreaterThan(-1);
@@ -383,8 +386,12 @@ describe('#522 lot 2c · C — la course ne peut pas se rouvrir en silence', () 
         // doivent atteindre la file PAR le chemin unique. Sans cette assertion, une
         // porte qui cesserait de déléguer — en redevenant nue, le défaut d'origine —
         // laisserait la boucle ci-dessus parfaitement verte.
-        for (const nom of ['supprimerGrille', 'supprimerGrilleDefinitivement',
-                           'supprimerGrilleDepuisSidebar', 'supprimerGrilleActive']) {
+        // ↻ #469 (1.305, 27 déc. 2026) : `supprimerGrilleDepuisSidebar`, sans appelant, est retirée ; trois portes.
+        expect(src, 'une porte retirée est revenue').not.toMatch(/function supprimerGrilleDepuisSidebar\(/);
+        // ↻ 1.305, lot E : `supprimerGrille` (l'ancien éditeur) est retirée à son tour ; deux portes.
+        expect(src, 'une porte retirée est revenue').not.toMatch(/function supprimerGrille\(/);
+        for (const nom of ['supprimerGrilleDefinitivement',
+                           'supprimerGrilleActive']) {
             const debut = src.indexOf('function ' + nom + '(');
             expect(debut, `${nom} : introuvable`).toBeGreaterThan(-1);
             const corps = src.slice(debut, debut + 5000);

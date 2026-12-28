@@ -3237,26 +3237,6 @@
         }
     }
 
-    /**
-     * Genere les boutons d'action de la file d'attente (legacy, garde pour compat)
-     * Appele au rendu initial ET au rafraichissement apres drop
-     * @returns {string} HTML
-     */
-    function genererBoutonsActions() {
-        const queue = travauxImport.obtenirFileDAttente();
-        const aDesImages = queue.some(f => f.estImage);
-        return `
-            <button class="btn btn-principal" data-action="travauxUI.lancerImport">
-                Importer ${queue.length} fichier(s)
-            </button>
-            ${aDesImages ? `
-            <button class="btn btn-secondaire" data-action="travauxUI.ouvrirPreparation" title="Préparer les images avant import (rotation, crop, perspective, luminosité)">
-                Préparer les images
-            </button>` : ''}
-            <button class="btn btn-secondaire" data-action="travauxUI.annulerImport">
-                Annuler
-            </button>`;
-    }
 
     /**
      * Verifie qu'une annotation contient du contenu reel (strokes, textes, formes ou stickers)
@@ -4003,49 +3983,6 @@
         }
     }
 
-    /**
-     * Lance l'import des fichiers en attente (legacy — utilise production globale)
-     */
-    async function lancerImport() {
-        const selectProd = document.getElementById('travaux-select-production');
-        const productionId = selectProd?.value || '';
-        const queue = travauxImport.obtenirFileDAttente();
-
-        if (queue.length === 0) {
-            notifications.info('Aucun fichier à importer.');
-            return;
-        }
-
-        const nomProduction = selectProd?.selectedOptions[0]?.textContent?.trim() || '';
-        const msgProd = productionId && nomProduction
-            ? `associés à la production « ${nomProduction} »`
-            : 'sans production associée';
-        const selectGC = document.getElementById('selectGroupeCoursHeader');
-        const nomGroupe = selectGC?.selectedOptions[0]?.textContent?.trim() || '';
-        const msgGroupe = nomGroupe ? `dans le groupe « ${nomGroupe} » et ` : '';
-
-        if (!(await uiDialogues.confirmerAction({ message: `${queue.length} ${window.pluriel(queue.length, 'fichier', 'fichiers')} ${window.pluriel(queue.length, 'sera importé', 'seront importés')} ${msgGroupe}${msgProd}.\n\nConfirmer l\u2019importation ?`, preformate: true, texteConfirmer: 'Importer' }))) return;
-
-        const progression = document.getElementById('travaux-progression-import');
-        if (progression) progression.classList.remove('u-hide');
-
-        const resultat = await travauxImport.importerTous(productionId, (i, total) => {
-            const pourcent = Math.round((i / total) * 100);
-            const barre = document.getElementById('travaux-barre-progression');
-            if (barre) barre.style.width = pourcent + '%';
-            const texte = document.getElementById('travaux-texte-progression');
-            if (texte) texte.textContent = `${i}/${total} ${window.pluriel(total, 'fichier', 'fichiers')} importés...`;
-        });
-
-        if (progression) progression.classList.add('u-hide');
-        if (resultat.refuse) return;   // #1140 : trimestre clos, le témoin l'a dit ; la file reste
-
-        // Rafraichir l'affichage
-        afficherImport();
-
-        // #678 : vert sans erreur, orange (qui reste jusqu'à « OK ») dès qu'un fichier a échoué.
-        notifications[resultat.erreurs > 0 ? 'warning' : 'succes'](`Import terminé : ${resultat.importes} ${window.pluriel(resultat.importes, 'fichier', 'fichiers')} ${window.pluriel(resultat.importes, 'importé', 'importés')}, ${resultat.erreurs} ${window.pluriel(resultat.erreurs, 'erreur', 'erreurs')}`);
-    }
 
     /**
      * Ouvre un fichier dans la visionneuse
@@ -4701,27 +4638,6 @@
         }
     }
 
-    /**
-     * Ouvre le poste de preparation avec les fichiers en attente
-     */
-    function ouvrirPreparation() {
-        const queue = travauxImport.obtenirFileDAttente();
-        if (queue.length === 0) {
-            notifications.info('Aucun fichier en attente');
-            return;
-        }
-
-        // Filtrer seulement les images (pas les PDF)
-        const images = queue.filter(f => f.estImage);
-        if (images.length === 0) {
-            notifications.warning('Aucune image à préparer (les PDF ne nécessitent pas de préparation)');
-            return;
-        }
-
-        travauxPreparation.ouvrir(queue, function() {
-            rafraichirImportUI();
-        }, 0);
-    }
 
     /* ===============================
        TRAITEMENT PIPELINE (BATCH)
@@ -4910,21 +4826,13 @@
                     + '<li class="travaux-doublon-ligne">'
                     +   '<div><strong>' + nomEt + '</strong> — ' + titreProd + detail + '</div>'
                     +   '<div class="travaux-doublon-fichier u-texte-petit texte-muted">Fichier en cours d’import : <code>' + echapperHtml(nomFichierAff) + '</code></div>'
-                    +   '<div class="travaux-doublon-renommer">'
-                    +     '<label for="rename-doublon-' + idx + '" class="u-texte-petit">Renommer pour distinguer :</label>'
-                    +     '<input type="text" id="rename-doublon-' + idx + '" class="controle-form controle-form-compact" '
-                    +       'value="' + echapperHtml(nomFichierAff) + '" '
-                    +       'placeholder="Ex : Artefact 9 - Partie 2">'
-                    +     '<button class="btn btn-compact btn-secondaire" data-action="travauxUI.renommerDoublon" data-param="' + idx + '">Appliquer</button>'
-                    +     '<span class="travaux-doublon-feedback u-texte-petit" id="rename-feedback-' + idx + '"></span>'
-                    +   '</div>'
                     + '</li>';
             }).join('');
             bandeauDoublons = '<div class="travaux-bandeau-doublon">'
                 + '<p><strong>Doublon' + (doublonsDetectes.length > 1 ? 's' : '') + ' détecté' + (doublonsDetectes.length > 1 ? 's' : '') + ' :</strong></p>'
                 + '<p class="travaux-doublon-astuce u-texte-petit"><strong>Astuce</strong> : si ce fichier est une partie complémentaire d’un travail <em>déjà évalué</em>, le plus direct est d’annuler ici, d’ouvrir l’évaluation existante et d’utiliser <strong>+ Ajouter des pages</strong>. Sinon, choisis ci-dessous.</p>'
                 + '<ul>' + lignesD + '</ul>'
-                + '<p class="texte-muted u-texte-petit">Tu peux importer quand même (un second fichier sera créé) ou annuler pour gérer manuellement le fichier existant. Pour distinguer les deux fichiers, renomme celui en cours d’import ci-dessus avant de confirmer.</p>'
+                + '<p class="texte-muted u-texte-petit">Tu peux importer quand même (un second fichier sera créé) ou annuler pour gérer manuellement le fichier existant.</p>'
                 + '</div>';
         }
 
@@ -5111,7 +5019,9 @@
         // 6 bis — dit dans le toast vert, avec le bilan de l'import. (Avant #1224,
         // un toast à part était recouvert aussitôt par celui-ci ; ils s'empilent désormais.)
         if (bilanJetons.originaux.length > 0) details.push('aucune évaluation à reprendre, la production devient l\u2019originale pour : ' + bilanJetons.originaux.join(', '));
-        notifications.succes(msg, details.join(' — '));
+        // #678 : vert sans erreur, orange (qui reste jusqu'à « OK ») dès qu'un fichier a échoué.
+        // La garde vivait sur l'ancien chemin `lancerImport`, retiré au ménage 1.305 (lot B).
+        notifications[resultat.erreurs > 0 ? 'warning' : 'succes'](msg, details.join(' — '));
     }
 
     /**
@@ -5683,58 +5593,6 @@
         }
     }
 
-    /**
-     * Affiche une modale selon le design system (.modal-overlay, .modal-contenu, etc.)
-     * @param {string} titre - Titre de la modale
-     * @param {string} contenuHTML - Contenu HTML du corps
-     * @param {Array} boutons - [{label, classe, action(overlay)}]
-     */
-    /**
-     * Renomme le fichier en cours d'import depuis le bandeau « Doublon détecté »
-     * de la modale « Confirmer l'import ». Lit l'input #rename-doublon-${idx},
-     * applique le renommage via travauxImport.renommerFichierDansFile et
-     * affiche un feedback inline. Désactive l'input + bouton après application.
-     *
-     * @param {string|number} idxStr - Index du fichier dans la file d'attente
-     */
-    function renommerDoublon(idxStr) {
-        const idx = parseInt(idxStr, 10);
-        if (isNaN(idx)) return;
-        const input = document.getElementById('rename-doublon-' + idx);
-        const feedback = document.getElementById('rename-feedback-' + idx);
-        if (!input) return;
-        const nouveauNom = (input.value || '').trim();
-        if (!nouveauNom) {
-            if (feedback) {
-                feedback.textContent = 'Nom vide';
-                feedback.style.color = 'var(--rouge-erreur)';
-            }
-            return;
-        }
-        const ok = (typeof travauxImport !== 'undefined'
-            && typeof travauxImport.renommerFichierDansFile === 'function')
-            ? travauxImport.renommerFichierDansFile(idx, nouveauNom)
-            : false;
-        if (!ok) {
-            if (feedback) {
-                feedback.textContent = 'Renommage échoué';
-                feedback.style.color = 'var(--rouge-erreur)';
-            }
-            return;
-        }
-        // Récupérer le nom final (qui peut différer si l'extension a été préservée)
-        const queue = travauxImport.obtenirFileDAttente();
-        const nomFinal = queue && queue[idx] ? queue[idx].nomFichier : nouveauNom;
-        input.value = nomFinal;
-        input.disabled = true;
-        // Désactiver le bouton « Appliquer »
-        const btn = document.querySelector('[data-action="travauxUI.renommerDoublon"][data-param="' + idx + '"]');
-        if (btn) btn.disabled = true;
-        if (feedback) {
-            feedback.textContent = 'Renommé en ' + nomFinal;
-            feedback.style.color = 'var(--vert-succes)';
-        }
-    }
 
     function afficherModalePipeline(titre, contenuHTML, boutons) {
         // Retirer une modale existante si deja presente
@@ -6879,12 +6737,6 @@
             conteneurAttente.innerHTML = travauxImport.genererHTMLFileDAttente();
         }
 
-        const actions = document.querySelector('.travaux-import-actions');
-        if (actions) {
-            const queueLength = travauxImport.obtenirFileDAttente().length;
-            toggleDisplay(actions, queueLength > 0);
-            actions.innerHTML = genererBoutonsActions();
-        }
     }
 
     /**
@@ -8522,7 +8374,6 @@
         afficherArchivage: afficherArchivage,
         // Actions
         configurerFSAPI: configurerFSAPI,
-        lancerImport: lancerImport,
         ouvrirFichier: ouvrirFichier,
         filtrerParEtudiant: filtrerParEtudiant,
         toggleSidebar: toggleSidebar,
@@ -8533,7 +8384,6 @@
         mettreAJourPreviewsPipeline: mettreAJourPreviewsPipeline,
         associerEtudiantPipeline: associerEtudiantPipeline,
         associerProductionGlobale: associerProductionGlobale,
-        renommerDoublon: renommerDoublon,
         associerJetonProduction: associerJetonProduction,
         changerJetonProductionPipeline: changerJetonProductionPipeline,
         identifierAutoPipeline: identifierAutoPipeline,
@@ -8562,7 +8412,6 @@
         // Quota / nettoyage
         proposerNettoyage: proposerNettoyage,
         // Preparation
-        ouvrirPreparation: ouvrirPreparation,
         ouvrirPreparationFichier: ouvrirPreparationFichier,
         selectionnerFichierPipeline: selectionnerFichierPipeline,
         deselectionnerFichierPipeline: deselectionnerFichierPipeline,

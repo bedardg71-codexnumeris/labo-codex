@@ -16,8 +16,8 @@
    celui de chaque critère), les dates, l'auteur, la provenance, le lieu de rangement. Un champ absent et un
    champ vide ('' , null, [], {}) se valent.
 
-   ⛔ LE PIÈGE : LES IDENTIFIANTS DE CRITÈRES. `dupliquerGrille` donne un identifiant neuf à chaque critère
-   de la copie, et une évaluation cite ses critères par `critereId` dans `criteres[]`, par clé dans
+   ⛔ LE PIÈGE : LES IDENTIFIANTS DE CRITÈRES. l'ancienne `dupliquerGrille` (retirée, #628, 1.305) donnait un identifiant neuf
+   à chaque critère de la copie, et de telles copies existent ; une évaluation cite ses critères par `critereId` dans `criteres[]`, par clé dans
    `pointsAnalytiques` et `donneesAlgorithmiques`, et dans `critereRepriseCiblee`. Changer le seul
    `grilleId` laisserait des évaluations dont les critères ne se retrouvent plus. D'où :
      · `tableDesCriteres` : la correspondance par RANG, établie sur deux grilles déjà jugées identiques ;

@@ -53,6 +53,21 @@ const pause = (page, ms) => page.waitForTimeout(ms);
 const SEL = '#modalBibliothequeAlignements';
 const NOM_DEMO = 'Écriture et littérature (démo)';
 
+
+// 1.305, lot D (27 déc. 2026) : « Dupliquer » demande le nom dans la fenêtre de l'application, plus dans celle du
+// navigateur. Le banc y répond comme une personne : il attend la fenêtre, écrit le nom s'il en a un, confirme.
+async function repondreNomDeLaCopie(page, nom) {
+    await page.locator('#ui-dialogue-saisie').waitFor({ state: 'visible', timeout: 10000 });
+    if (nom != null) await page.locator('#ui-dialogue-saisie').fill(nom);
+    await page.locator('#overlay-ui-dialogue .btn-principal').click();
+    await page.locator('#overlay-ui-dialogue').waitFor({ state: 'detached', timeout: 10000 });
+}
+async function dupliquerCarteActive(page, nom) {
+    const promesse = page.evaluate(() => window.planificationCarte.dupliquerCarte(window.planificationDonnees.getIndex().active));
+    await repondreNomDeLaCopie(page, nom);
+    return promesse;
+}
+
 async function ouvrirDemo(page, largeur, hauteur) {
     page.on('dialog', async (d) => { await d.accept(); });
     await page.setViewportSize({ width: largeur, height: hauteur });
@@ -262,7 +277,7 @@ test('⋮ : les libellés et leurs actions, dans les deux colonnes', async ({ pa
     test.setTimeout(90000);
     await ouvrirDemo(page, 1440, 900);
     await semerBibliotheque(page, [carteFictive('ALI_BANC_1', 'Carte fictive Oméga', 2, 1)]);
-    await page.evaluate(() => window.planificationCarte.dupliquerCarte(window.planificationDonnees.getIndex().active));
+    await dupliquerCarteActive(page);
     await attendreRepos(page);
     await ouvrirBibliotheque(page);
     expect(await rangees(page, 'trimestre').count()).toBe(2);
@@ -416,7 +431,7 @@ test('captures pour Grégoire : la Carte, Mac 1440 clair et sombre (un aperçu e
         }),
         carteFictive('ALI_BANC_2', 'Carte fictive à un nœud', 1, 1)
     ]);
-    await page.evaluate(() => window.planificationCarte.dupliquerCarte(window.planificationDonnees.getIndex().active));
+    await dupliquerCarteActive(page);
     await attendreRepos(page);
     await ouvrirBibliotheque(page);
     // La bulle d'aide du bouton « Consulter la bibliothèque » reste sous la souris et couvrirait une rangée.

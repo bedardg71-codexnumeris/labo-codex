@@ -49,35 +49,6 @@
    🔧 FONCTION HELPER ROBUSTE
    =============================== */
 
-/**
- * Récupère les cartouches d'une grille de manière robuste
- * Gère le cas où les cartouches sont stockées comme objet unique au lieu de tableau
- * (Corrige un bug avec pack-demarrage-complet.json)
- *
- * @param {string} grilleId - L'ID de la grille
- * @returns {Promise<Array>} - Tableau des cartouches (toujours un tableau)
- */
-async function obtenirCartouchesGrille(grilleId) {
-    // ⚠ La LECTURE reste hors file, délibérément : cette fonction est appelée
-    // vingt-quatre fois, et sérialiser des lectures derrière la file d'écriture
-    // les ralentirait sans rien protéger. Seule la RÉPARATION entre dans la
-    // file — et elle y revérifie la forme, car elle a pu être corrigée
-    // entre-temps par un appel concurrent.
-    let cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-
-    // ✅ CORRECTION (30 déc 2025): Gérer le cas où cartouches est un objet unique
-    // Le pack-demarrage peut stocker un objet au lieu d'un tableau
-    if (cartouches && !Array.isArray(cartouches)) {
-        cartouches = [cartouches];
-        // Optionnel: Corriger le stockage pour les prochaines fois
-        await db.modifier(cle(`cartouches_${grilleId}`), (lues) => {
-            if (Array.isArray(lues)) return undefined;   // déjà réparé
-            return lues ? [lues] : [];
-        }, []);
-    }
-
-    return cartouches;
-}
 
 /* ===============================
    ✅ AJOUT (28 janvier 2026) : DÉTECTION DES DOUBLONS
@@ -830,7 +801,7 @@ async function persisterCartouchePartielle(appliquer, cible = cartoucheActuel) {
  * niveau d'un commentaire avec une classe de caractères EN DUR — et pas la même :
  *   · `importerCartoucheDepuisTxt`  →  ([IDME0])   le zéro passe
  *   · `importerCommentaires`        →  ([IDME])    le zéro est REJETÉ
- *   · `parserMarkdownCartouche`     →  ([IDME])    le zéro est REJETÉ
+ *   · `parserMarkdownCartouche`     →  ([IDME])    le zéro est REJETÉ (sans appelant, retirée : #469, 1.305)
  * L'échelle de Grégoire est « 0-IDME (5 niv.) » : selon le bouton d'import
  * emprunté, ses commentaires de niveau 0 revenaient ou disparaissaient EN
  * SILENCE. Et pour une échelle A/B/C/D, aucun des trois ne lisait quoi que ce soit.
@@ -856,18 +827,6 @@ function codesNiveauxPourLecture(niveaux) {
     return codes.map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
 }
 
-/**
- * #531 — la ligne « **Critère (NIVEAU)** : commentaire », lue avec les codes RÉELS.
- * Rend `null` si la ligne n'en est pas une.
- */
-function lireLigneCommentaire(ligne, niveaux) {
-    const alternance = codesNiveauxPourLecture(niveaux);
-    if (!alternance) return null;
-    const motif = new RegExp('^\\*\\*(.+?)\\s*\\((' + alternance + ')\\)\\*\\*\\s*:\\s*(.*)$');
-    const m = String(ligne || '').trim().match(motif);
-    if (!m) return null;
-    return { critere: m[1].trim(), niveau: m[2].trim(), commentaire: m[3].trim() };
-}
 
 /**
  * #517 — le CONTEXTE aussi. Il ouvre chaque rétroaction reçue par un étudiant·e :
@@ -2575,61 +2534,6 @@ async function exporterCartoucheEnTexte() {
    📌 NOTES D'UTILISATION
    =============================== */
 
-/**
- * Ajoute une cartouche à une grille spécifique
- * Utilisée par le bouton "+ Ajouter une cartouche" dans chaque section de grille
- *
- * @param {string} grilleId - ID de la grille à laquelle ajouter une cartouche
- *
- * FONCTIONNEMENT:
- * 1. Sélectionne la grille dans le select (pour compatibilité avec l'ancien système)
- * 2. Appelle await initialiserNouveauCartouche() pour créer une nouvelle cartouche
- * 3. Affiche le formulaire d'édition
- */
-async function ajouterCartoucheAGrille(grilleId) {
-    // Sélectionner la grille dans le select (si existant, pour compatibilité)
-    const selectGrille = document.getElementById('selectGrilleRetroaction');
-    if (selectGrille) {
-        selectGrille.value = grilleId;
-    }
-
-    // Masquer les boutons Dupliquer, Exporter, Importer, Supprimer, Export PDF et Export texte (mode création)
-    const btnDupliquer = document.getElementById('btnDupliquerCartouche');
-    const btnExporter = document.getElementById('btnExporterCartouche');
-    const btnImporter = document.getElementById('btnImporterCartouche');
-    const btnImporterTxt = document.getElementById('btnImporterCartoucheTxt');
-    const btnSupprimer = document.getElementById('btnSupprimerCartouche');
-    const btnExportPDFInit = document.getElementById('btnExporterPDFCartouche');
-    const btnExportTexteInit = document.getElementById('btnExporterTexteCartouche');
-    if (btnDupliquer) btnDupliquer.classList.add('u-hide');
-    if (btnExporter) btnExporter.classList.add('u-hide');
-    if (btnImporter) btnImporter.classList.add('u-hide');
-    if (btnImporterTxt) btnImporterTxt.classList.add('u-hide');
-    if (btnSupprimer) btnSupprimer.classList.add('u-hide');
-    rendreModeFicheCartouche(true);
-    if (btnExportPDFInit) btnExportPDFInit.classList.add('u-hide');
-    if (btnExportTexteInit) btnExportTexteInit.classList.add('u-hide');
-
-    // Initialiser une nouvelle cartouche pour cette grille
-    await initialiserNouveauCartouche(grilleId);
-
-    // Afficher les sections nécessaires
-    document.getElementById('aucuneEvalRetroaction').classList.add('u-hide');
-    document.getElementById('infoCartouche').classList.remove('u-hide');
-    document.getElementById('matriceRetroaction').classList.remove('u-hide');
-
-    // NOUVELLE INTERFACE (Beta 80.2): Masquer accueil, afficher zones
-    const messageAccueil = document.getElementById('messageAccueilCartouche');
-    if (messageAccueil) messageAccueil.classList.add('u-hide');
-
-    const zoneImport = document.getElementById('zoneImportUnifiee');
-    if (zoneImport) zoneImport.classList.remove('u-hide');
-
-    // Générer checklist pour import partiel
-    genererChecklistCriteresImport();
-
-    // NE PLUS faire de scroll - sidebar reste visible
-}
 
 /**
  * Duplique la cartouche actuellement en cours d'édition
@@ -2642,68 +2546,6 @@ async function dupliquerCartoucheActive() {
     await dupliquerCartouche(cartoucheActuel.id, cartoucheActuel.grilleId);
 }
 
-/**
- * Exporte la cartouche actuellement en cours d'édition
- */
-async function exporterCartoucheActive() {
-    if (!cartoucheActuel || !cartoucheActuel.id || !cartoucheActuel.grilleId) {
-        notifications.info('Aucune cartouche à exporter');
-        return;
-    }
-
-    const grilleId = cartoucheActuel.grilleId;
-    const cartoucheId = cartoucheActuel.id;
-
-    // Récupérer la cartouche
-    const cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
-    const cartouche = cartouches.find(c => c.id === cartoucheId);
-
-    if (!cartouche) {
-        notifications.erreur('Cartouche introuvable');
-        return;
-    }
-
-    // NOUVEAU (Beta 92): Demander métadonnées enrichies
-    // Beta 93: Fix - Utiliser cartouche.nom au lieu de criterenom/niveaunom qui n'existent pas
-    const nbCriteres = cartouche.criteres ? cartouche.criteres.length : 0;
-    const nbNiveaux = cartouche.niveaux ? cartouche.niveaux.length : 0;
-    const description = `${cartouche.nom || 'Cartouche'} (${nbCriteres} critères, ${nbNiveaux} niveaux)`;
-
-    const metaEnrichies = await demanderMetadonneesEnrichies(
-        'Cartouche de rétroaction',
-        description
-    );
-
-    if (!metaEnrichies) {
-        return;
-    }
-
-    // Ajouter les métadonnées CC enrichies
-    const exportAvecCC = ajouterMetadonnéesCC(
-        cartouche,
-        'cartouche-retroaction',
-        cartouche.nom || 'Cartouche',
-        metaEnrichies
-    );
-
-    // Beta 95.3 : Nommage standardisé via helper unifié (accents préservés, horodaté)
-    const nomFichier = genererNomFichierExport('cartouche', {
-        nom: cartouche.nom || 'cartouche',
-        inclureLicence: true,
-        precisionDate: 'minute'
-    });
-
-    const json = JSON.stringify(exportAvecCC, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = nomFichier;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    notifications.succes('Cartouche exportée avec succès');
-}
 
 /**
  * Supprime la cartouche actuellement en cours d'édition
@@ -2940,7 +2782,6 @@ async function _diagnostiquerEchellesGrilles() {
    =============================== */
 
 window._diagnostiquerEchellesGrilles = _diagnostiquerEchellesGrilles;   // diagnostic console (#578, lecture seule)
-window.ajouterCartoucheAGrille = ajouterCartoucheAGrille;
 window.chargerCartouchePourModif = chargerCartouchePourModif;
 window.etapesChaineCartouche = etapesChaineCartouche;   // #1149, lot 3b
 window.niveauxDeLaMatrice = niveauxDeLaMatrice;
@@ -2959,9 +2800,7 @@ window.fermerFicheCartouche = fermerFicheCartouche;                             
 window.ouvrirCartoucheDepuisListe = ouvrirCartoucheDepuisListe;                       // lot E1
 window.sauvegarderContexteCartouche = sauvegarderContexteCartouche;         // #517
 window.codesNiveauxPourLecture = codesNiveauxPourLecture;                   // #531
-window.lireLigneCommentaire = lireLigneCommentaire;                         // #531
 window.lignesMatriceCartouche = lignesMatriceCartouche;                     // #531
-window.parserMarkdownCartouche = parserMarkdownCartouche;                   // #531 — l'aller-retour est testé
 window.composerModeleCartouche = composerModeleCartouche;                   // #549
 window.telechargerModeleCartouche = telechargerModeleCartouche;             // #531
 window.initialiserModuleCartouches = initialiserModuleCartouches;
@@ -2988,7 +2827,6 @@ window.exporterCartoucheEnTexte = exporterCartoucheEnTexte;
 
 // Nouvelles fonctions Beta 90 (boutons dans formulaire)
 window.dupliquerCartoucheActive = dupliquerCartoucheActive;
-window.exporterCartoucheActive = exporterCartoucheActive;
 window.supprimerCartoucheActive = supprimerCartoucheActive;
 window.annulerFormCartouche = annulerFormCartouche;
 window.sauvegarderCartoucheComplete = sauvegarderCartoucheComplete;
@@ -3651,38 +3489,6 @@ function definirCartoucheActive(cartoucheId) {
     MenuSelection.marquer('menuCartouches', cartoucheId);
 }
 
-/**
- * Parse le markdown et retourne un objet {cle: commentaire}
- * (La fonction dont elle reprenait la logique, importerCommentaires(), est retirée : #678.)
- *
- * @param {string} markdown - Texte markdown à parser
- * @returns {Object} Objet avec clés critère_niveau
- */
-function parserMarkdownCartouche(markdown, niveaux) {
-    const commentaires = {};
-    const lignes = markdown.split('\n');
-
-    // #531 — les codes viennent de l'échelle passée par l'appelant, ou de la
-    // cartouche ouverte à défaut. Une classe `[IDME]` écrite ici rejetait le
-    // niveau 0 de l'échelle « 0-IDME » — et TOUT d'une échelle A/B/C/D.
-    const niveauxLus = niveaux || (typeof cartoucheActuel !== 'undefined'
-        && cartoucheActuel ? cartoucheActuel.niveaux : null);
-
-    lignes.forEach(ligne => {
-        const lu = lireLigneCommentaire(ligne, niveauxLus);
-        if (lu && lu.commentaire) {
-            commentaires[`${lu.critere.toUpperCase()}_${lu.niveau}`] = lu.commentaire;
-        }
-    });
-
-    return commentaires;
-}
-
-/**
- * Exporte la cartouche actuellement active en JSON
- */
-// OBSOLÈTE : Fonction dupliquée supprimée (exportait dans l'ancien format sans métadonnées CC)
-// La fonction exporterCartoucheActive() correcte est définie plus haut (ligne 1885) et utilise ajouterMetadonnéesCC()
 
 /**
  * Génère la checklist des critères pour l'import partiel
@@ -4159,8 +3965,8 @@ async function copierCartoucheDepuisTrimestre(srcId, grilleSource, cartoucheSour
     // commentaire disait qu'une grille dupliquée en reçoit de neufs. C'est faux depuis #1298 et la
     // décision du 19 nov. : « Dupliquer » (éditeur, barre latérale, bibliothèque) et `copiePropre`
     // (partage, copie d'un autre trimestre) GARDENT les ids des critères, et le rattachement les
-    // retrouve par id. Les ids peuvent différer quand même : une copie faite par `dupliquerGrille`
-    // (grilles.js), qui les régénère mais qu'aucun écran n'atteint plus (mesuré le 19 nov.), ou des
+    // retrouve par id. Les ids peuvent différer quand même : une copie faite par l'ancienne
+    // `dupliquerGrille` (grilles.js), qui les régénérait (aucun écran ne l'atteignait plus le 19 nov. ; retirée, #628, 1.305), ou des
     // critères refaits depuis. Rangée telle quelle, la copie gardait alors les ids de la source, et
     // l'évaluation affichait ses critères à la place de ceux de la grille. Rattachée ici, par id puis par nom.
     const copie = {

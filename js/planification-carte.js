@@ -8952,8 +8952,15 @@ function exporterCarte() {
  * « ⋮ » de la Bibliothèque (lot 3). La copie est profonde : l'original n'est
  * pas touché. La carte affichée est d'abord enregistrée, pour que la copie
  * prenne son dernier geste.
+ *
+ * 1.305, lot D (#629, M7) : la copie emporte les notes de séance de ses leçons
+ * (elles vivent hors de la carte, sous `<carte>::<leçon>`), et le nom se demande
+ * dans la fenêtre de l'application, plus dans celle du navigateur. La fonction
+ * rend donc une promesse.
+ *
+ * @returns {Promise<string|null>} l'id de la copie, ou null (annulé, carte introuvable, refus du trimestre clos)
  */
-function dupliquerCarte(carteId) {
+async function dupliquerCarte(carteId) {
     sauvegarder();
     var index = window.planificationDonnees.getIndex();
     if (!index) return null;
@@ -8961,8 +8968,16 @@ function dupliquerCarte(carteId) {
     var source = carteOrigine ? window.planificationDonnees.chargerCarte(carteId) : null;
     if (!source) return null;
     var nomOrigine = carteOrigine.nom || 'Sans titre';
-    var nom = prompt('Nom de la copie :', nomOrigine + ' (copie)');
+    var nom = await uiDialogues.demanderSaisie({
+        titre: 'Dupliquer la carte',
+        message: 'Nom de la copie',
+        valeurInitiale: nomOrigine + ' (copie)',
+        texteConfirmer: 'Dupliquer'
+    });
     if (nom === null) return null;
+    // La fenêtre a rendu la main : relire l'index, il a pu bouger pendant la question.
+    index = window.planificationDonnees.getIndex();
+    if (!index) return null;
     var id = 'carte_' + (++index.compteurCartes);
     index.cartes.push(window.planificationDonnees.creerEntreeIndex(id, nom.trim() || nomOrigine + ' (copie)'));
     var contenu = JSON.parse(JSON.stringify({
@@ -8974,6 +8989,10 @@ function dupliquerCarte(carteId) {
     // Mémos : la copie est la carte de l'enseignant, ils la suivent.
     window.planificationMemos.poserMemos(contenu, source.memos);
     window.planificationDonnees.sauvegarderCarte(id, contenu);
+    // Un trimestre clos refuse l'enregistrement (#1140) : sans carte écrite, rien d'autre ne s'écrit.
+    if (!window.planificationDonnees.chargerCarte(id)) return null;
+    // Les notes de séance suivent, AVANT de charger la copie : la vue d'une leçon les lit à l'ouverture.
+    window.planificationDonnees.copierSeancesLeconsDuTrimestreActif(carteId, id, contenu);
     index.active = id;
     window.planificationDonnees.sauvegarderIndex(index);
     mettreAJourListeCartes();

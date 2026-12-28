@@ -232,7 +232,7 @@
      * Retrouve l'auteur d'un item, où qu'il soit rangé (#457, 18 août 2026).
      *
      * `forgerInspireDe` ne lisait que `item.auteur`. Or ce champ racine n'existe
-     * QUE sur les copies faites par `dupliquerGrille` / `dupliquerPratique…` :
+     * QUE sur les copies faites par l'ancienne `dupliquerGrille` (retirée, 1.305) / `dupliquerPratique…` :
      * un item créé par le chemin normal (`sauvegarderGrilleTemplate` et ses
      * équivalents échelles / cartouches / pratiques) range son auteur dans
      * `metadata_cc.auteur_original`, et un item reçu d'un autre enseignant le

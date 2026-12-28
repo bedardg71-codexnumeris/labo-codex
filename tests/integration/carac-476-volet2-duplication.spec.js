@@ -247,41 +247,12 @@ test.afterEach(async ({ page }) => {
 });
 
 /* ================================================================== */
-/* FAMILLE GRILLES — 5 fonctions                                       */
+/* FAMILLE GRILLES — 4 fonctions (5 avant la 1.305)                    */
 /* ================================================================== */
 
 test.describe('#476 volet 2 · caractérisation — grilles', () => {
-    test('dupliquerGrille — invite, RECONSTRUIT l\'objet, régénère les ID de critères', async ({ page }) => {
-        const r = await caracteriser(page, {
-            cleNom: 'grillesTemplates', source: GRILLE_SOURCE,
-            appel: ['dupliquerGrille', ['GR_SRC']]
-        });
-
-        expect(r.erreur).toBeNull();
-        expect(r.n).toBe(2);
-        // L'invite propose le nom de copie normalisé (CO-24), puis le test répond.
-        expect(r.msgs[0]).toEqual(['prompt-defaut', 'Grille source (copie)']);
-        expect(r.copie.nom).toBe('NOM CHOISI');
-        expect(r.copie.prefixeId).toBe('GRILLE');
-        expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');   // profil CC absent → le mot du « sans profil » (#1079, 2.115, 11 déc. 2026 ; avant : « Inconnu »)
-        expect(r.copie.isDemo).toBe(false);
-        // ✅ CONVERGÉ (D5) — provenance complète, `sourceId` compris. AVANT :
-        // trois clés construites à la main, sans `sourceId` : on ne pouvait pas
-        // dire de QUELLE grille homonyme venait la copie.
-        expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
-        expect(r.copie.dansBibliotheque).toBe(true);
-        // ⚠ ÉCART CONSERVÉ — objet RECONSTRUIT champ par champ, pas étalé : tout
-        // ce qui n'est pas listé dans la fonction est PERDU. `verrouille: true`
-        // et `metadata_cc` de la source ne passent pas.
-        expect(r.copie.verrouille).toBeUndefined();
-        expect(r.copie.metadata_cc).toBe('absent');
-        // Les ID de critères sont RÉGÉNÉRÉS ici — seule des cinq à le faire.
-        expect(r.copie.criteresIds).toHaveLength(2);
-        expect(r.copie.criteresIds[0]).not.toBe('CR_1');
-        expect(r.copie.criteresIds[1]).not.toBe('CR_2');
-        expect(r.msgs.some(([k, m]) => k === 'succes' && m.includes('NOM CHOISI'))).toBe(true);
-        expect(r.sourceIntacte.criteresIds).toEqual(['CR_1', 'CR_2']);
-    });
+    // 1.305, lot E (27 déc. 2026) : `dupliquerGrille` (une invite, l'objet reconstruit champ par champ, des identifiants
+    // de critères neufs) est retirée avec l'ancien éditeur : rien ne l'appelait. Sa caractérisation part avec elle.
 
     test('dupliquerGrilleBibliotheque — sans invite, étale la source, retire les métadonnées de partage', async ({ page }) => {
         const r = await caracteriser(page, {
@@ -300,7 +271,7 @@ test.describe('#476 volet 2 · caractérisation — grilles', () => {
         expect(r.copie.dansBibliotheque).toBe(true);
         expect(r.copie.aDateCreation).toBe(true);
         expect(r.copie.metadata_cc).toBe('absent');         // supprimé explicitement
-        // Étalement : `verrouille` de la source SURVIT (contrairement à dupliquerGrille).
+        // Étalement : `verrouille` de la source SURVIT (contrairement à l'ancienne `dupliquerGrille`, retirée à la 1.305).
         expect(r.copie.verrouille).toBe(true);
         // Les ID de critères sont CONSERVÉS (copie superficielle du tableau).
         expect(r.copie.criteresIds).toEqual(['CR_1', 'CR_2']);
@@ -418,10 +389,7 @@ test.describe('#476 volet 2 · caractérisation — échelles', () => {
         expect(r.copie.prefixeId).toBe('ECH');
         expect(r.copie.auteur).toBe('Utilisateur·rice de Luciole');
         expect(r.copie.isDemo).toBe(false);
-        // ⚠ DIVERGENCE AVEC SA JUMELLE `dupliquerGrille` : celle-ci passe par
-        // `BibliothequeUI.forgerInspireDe` (4 clés, dont `sourceId`), là où
-        // `dupliquerGrille` construit l'objet à la main (3 clés). Même rôle,
-        // deux traces de provenance différentes.
+        // Provenance par `BibliothequeUI.forgerInspireDe` (4 clés, dont `sourceId`).
         expect(r.copie.inspireDe).toEqual(['auteur', 'date', 'nom', 'sourceId']);
         expect(r.copie.dansBibliotheque).toBe(true);
         expect(r.copie.aDateCreation).toBe(true);

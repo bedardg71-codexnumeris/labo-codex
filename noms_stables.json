@@ -33,18 +33,14 @@
         { "nom": "monterEvaluation", "type": "async function", "ligne": 1229, "role": "Réordonne (monter) une évaluation dans la liste" },
         { "nom": "descendreEvaluation", "type": "async function", "ligne": 1262, "role": "Réordonne (descendre) une évaluation dans la liste" },
         { "nom": "gererChangementTypeProduction", "type": "function", "ligne": 1298, "role": "Adapte le formulaire selon le type de production sélectionné" },
-        { "nom": "chargerArtefactsDisponibles", "type": "async function", "ligne": 1488, "role": "Charge les artefacts disponibles dans le sélecteur" },
         { "nom": "mettreAJourPonderationTotale", "type": "async function", "ligne": 1534, "role": "Recalcule la somme des pondérations et l'affiche" },
         { "nom": "mettreAJourResumeTypes", "type": "function", "ligne": 1576, "role": "Met à jour le résumé visuel des types d'évaluation" },
-        { "nom": "getTypeLabel", "type": "function", "ligne": 1614, "role": "Retourne le libellé d'un type de production" },
-        { "nom": "gererPortfolio", "type": "function", "ligne": 1641, "role": "Gère l'affichage et la logique du portfolio attaché à une production" }
+        { "nom": "getTypeLabel", "type": "function", "ligne": 1614, "role": "Retourne le libellé d'un type de production" }
       ]
     },
     "js/grilles.js": {
       "description": "Module Grilles (templates de critères, sauvegarde, duplication)",
       "noms": [
-        { "nom": "chargerListeGrillesTemplates", "type": "async function", "ligne": 127, "role": "Charge la liste des grilles dans le sélecteur" },
-        { "nom": "chargerGrilleTemplate", "type": "async function", "ligne": 162, "role": "Charge une grille spécifique pour édition" },
         { "nom": "afficherFormCritere", "type": "function", "ligne": 247, "role": "Affiche le formulaire d'ajout/modification d'un critère" },
         { "nom": "modifierCritere", "type": "function", "ligne": 468, "role": "Lance la modification d'un critère existant" },
         { "nom": "supprimerCritere", "type": "async function", "ligne": 499, "role": "Supprime un critère après confirmation" },
@@ -52,11 +48,6 @@
         { "nom": "afficherChampFormule", "type": "function", "ligne": 606, "role": "Gère l'affichage conditionnel du champ formule" },
         { "nom": "sauvegarderGrilleTemplate", "type": "async function", "ligne": 639, "role": "Enregistre la grille complète" },
         { "nom": "sauvegarderNomGrille", "type": "function", "ligne": 767, "role": "Sauvegarde automatique du nom de la grille" },
-        { "nom": "afficherGrillesCriteres", "type": "async function", "ligne": 791, "role": "Affiche le modal des grilles existantes" },
-        { "nom": "fermerModalGrilles", "type": "function", "ligne": 869, "role": "Ferme le modal des grilles" },
-        { "nom": "chargerGrilleEnEdition", "type": "async function", "ligne": 894, "role": "Charge une grille depuis le modal pour édition" },
-        { "nom": "supprimerGrille", "type": "async function", "ligne": 926, "role": "Supprime une grille après confirmation" },
-        { "nom": "dupliquerGrille", "type": "async function", "ligne": 978, "role": "Duplique une grille depuis le modal" },
         { "nom": "getTypeCritereLabel", "type": "function", "ligne": 1185, "role": "Retourne le libellé d'un type de critère" },
         { "nom": "calculerTotalPonderationCriteres", "type": "function", "ligne": 1216, "role": "Calcule et affiche le total des pondérations" }
       ]

@@ -334,16 +334,9 @@ describe('lot 1 · C — en édition : une grille d\'avant ce lot fonctionne com
         expect(sansType(grilles().find(g => g.nom === 'Toute holistique (copie)'))).toBe(true);
     });
 
-    it('C.i dupliquer par la fenêtre modale (copie reconstruite champ par champ) : le type déclaré suit aussi', async () => {
-        const { win, grilles } = monter(GRILLES_AVANT().concat([{ id: 'GT', nom: 'Déclarée', type: 'analytique', dansBibliotheque: true, criteres: [crit('1', 'analytique')] }]));
-        await win.dupliquerGrille('GT');
-        const copie = grilles().find(g => g.id !== 'GT' && g.nom === 'Copie');
-        expect(copie, 'la copie « Copie » (nom rendu par le prompt du banc) est écrite').toBeTruthy();
-        expect(copie.type).toBe('analytique');
-        expect(copie.criteres.map(c => c.type)).toEqual(['analytique']);
-        await win.dupliquerGrille('G0');
-        expect(sansType(grilles().find(g => g.id !== 'G0' && g.nom === 'Copie' && g.criteres.length === 2))).toBe(true);
-    });
+    // 1.305, lot E (27 déc. 2026) : l'essai C.i jouait `dupliquerGrille`, la copie reconstruite champ par champ de
+    // l'ancien éditeur. Rien ne l'appelait ; elle est retirée, et son essai avec elle. Les portes vivantes copient
+    // la grille entière (C.h ici, `carac-476-volet2-duplication` et `dupliquer-copie-profonde-1298` au navigateur).
 });
 
 /* ------------------------------------------------------------------ D — le transport */

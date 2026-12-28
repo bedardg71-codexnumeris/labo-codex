@@ -71,11 +71,8 @@ test.describe('1.287 lot B · les écrans et le bilan', () => {
         const grilleId = await page.evaluate(async () => {
             const avant = await db.get(cle('grillesTemplates')) || [];
             const source = avant.find((x) => (x.criteres || []).some((c) => (c.objectifs || []).length));
-            window.prompt = (q, d) => d || 'Grille fictive du banc';
-            // #678 (lot A de la 1.301) : grilles.js demande le nom par la fenêtre de saisie de l'application ;
-            // le faux `prompt` du banc y répond aussi.
-            window.uiDialogues.demanderSaisie = async (o) => window.prompt(o.message, o.valeurInitiale);
-            await window.dupliquerGrille(source.id);
+            // 1.305, lot E (27 déc. 2026) : par la porte vivante, « Dupliquer » de la liste (l'ancienne `dupliquerGrille` est retirée).
+            await window.dupliquerGrilleDepuisSidebar(source.id);
             const copie = (await db.get(cle('grillesTemplates')) || []).find((g) => !avant.some((x) => x.id === g.id));
             naviguerVers('conception', 'grille-criteres'); await chargerGrillePourModif(copie.id);
             return copie.id;
@@ -166,11 +163,8 @@ test.describe('1.287 lot B · les écrans et le bilan', () => {
             db.setSync(cleReserve, reserve);   // security-ok: banc, réserve de la démo
             const avant = await db.get(cle('grillesTemplates')) || [];
             const source = avant.find((x) => (x.criteres || []).some((c) => (c.objectifs || []).length));
-            window.prompt = (q, d) => d || 'Grille fictive du banc';
-            // #678 (lot A de la 1.301) : grilles.js demande le nom par la fenêtre de saisie de l'application ;
-            // le faux `prompt` du banc y répond aussi.
-            window.uiDialogues.demanderSaisie = async (o) => window.prompt(o.message, o.valeurInitiale);
-            await window.dupliquerGrille(source.id);
+            // 1.305, lot E (27 déc. 2026) : par la porte vivante, « Dupliquer » de la liste (l'ancienne `dupliquerGrille` est retirée).
+            await window.dupliquerGrilleDepuisSidebar(source.id);
             const copie = (await db.get(cle('grillesTemplates')) || []).find((g) => !avant.some((x) => x.id === g.id));
             naviguerVers('conception', 'grille-criteres'); await chargerGrillePourModif(copie.id);
             return copie.id;

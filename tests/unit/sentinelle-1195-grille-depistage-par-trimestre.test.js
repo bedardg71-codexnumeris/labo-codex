@@ -151,16 +151,16 @@ describe('#1195 · C — un seul lecteur, un seul écrivain', () => {
         return sortie;
     };
 
-    it('l\'ancienne préférence n\'est lue que par le lecteur, et par le repli #358 de « Par standards », gardé et dit', () => {
+    // ↻ #1368 (1.305, 27 déc. 2026) : le repli #358 de « Par standards » vivait dans `_obtenirGrilleReference`, qui ne
+    // servait qu'aux méthodes d'analyse sans lecteur ; il est retiré avec elles. Il reste UN lecteur.
+    it('l\'ancienne préférence n\'est lue que par le lecteur', () => {
         const lecteurs = {};
         for (const f of fichiersJs()) {
             const n = (sansCommentaires(f).match(LECTURE) || []).length;
             if (n) lecteurs[f] = n;
         }
-        expect(lecteurs).toEqual({ 'js/profil-etudiant-helpers.js': 1, 'js/pratiques/pratique-pan-standards.js': 1 });
-        // Le repli de « Par standards » ne joue que si ce trimestre n'a aucun choix à lui et que la grille vit ailleurs.
-        expect(sansCommentaires('js/pratiques/pratique-pan-standards.js'))
-            .toMatch(/choix\.id\s*\|\|\s*\(choix\.ancienneAilleurs \? obtenirPreference\('grilleReferenceDepistage'\) : ''\)/);
+        expect(lecteurs).toEqual({ 'js/profil-etudiant-helpers.js': 1 });
+        expect(sansCommentaires('js/pratiques/pratique-pan-standards.js')).not.toMatch(/grilleReferenceDepistage|lireGrilleDepistageDuTrimestre/);
     });
 
     it('plus personne n\'écrit l\'ancienne préférence', () => {
@@ -168,7 +168,7 @@ describe('#1195 · C — un seul lecteur, un seul écrivain', () => {
     });
 
     it('les sites d\'avant passent par le lecteur ; la clé du trimestre n\'est touchée que dans son module', () => {
-        for (const f of ['js/preferences-v2.js', 'js/grilles.js', 'js/trimestres.js', 'js/pratiques/pratique-pan-standards.js']) {
+        for (const f of ['js/preferences-v2.js', 'js/grilles.js', 'js/trimestres.js']) {
             expect(sansCommentaires(f), f).toMatch(/window\.lireGrilleDepistageDuTrimestre\(\)/);
         }
         expect(sansCommentaires('js/preferences-v2.js')).toMatch(/window\.ecrireGrilleDepistageDuTrimestre\(/);

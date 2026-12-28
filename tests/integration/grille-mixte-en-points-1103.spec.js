@@ -45,7 +45,7 @@ async function charger(page, id) {
     await page.evaluate(async (grilleId) => {
         window.afficherSection('conception');
         window.afficherSousSection('conception-grille-criteres');
-        await window.chargerGrilleEnEdition(grilleId);
+        await window.chargerGrillePourModif(grilleId);   // 1.305, lot E : la porte vivante (l'ancienne `chargerGrilleEnEdition` est retirée)
     }, id);
 }
 
@@ -55,16 +55,20 @@ test('#1103 · une grille mixte se lit en points, critère par critère ; une gr
 
     await charger(page, MIXTE.id);
     const liste = page.locator('#listeCriteres');
-    await expect(liste).toContainText('Compréhension du texte (10 points)');
-    await expect(liste).toContainText('Interprétation (15 points)');
-    await expect(liste).toContainText('Qualité de la langue (15 points)');
-    await expect(liste).not.toContainText('%');
+    // 1.305, lot E (27 déc. 2026) : l'essai lisait « Compréhension du texte (10 points) » dans la liste compacte de l'ancien
+    // éditeur, qu'aucun écran n'ouvrait. Il lit désormais la fiche vivante : le champ de chaque critère s'appelle « Points ».
+    const ponderations = liste.locator('input[data-champ="ponderation"]');
+    await expect(ponderations).toHaveCount(4);
+    expect(await ponderations.evaluateAll((champs) => champs.map((c) => [c.closest('.groupe-form').querySelector('label').textContent.trim(), c.value])))
+        .toEqual([['Points', '10'], ['Points', '10'], ['Points', '15'], ['Points', '15']]);
+    await expect(liste).not.toContainText('Pond. (%)');
     // Le total sous les critères suit la grille chargée (avant : « 0 % », quel que soit son total).
     await expect(page.locator('#totalPonderationAffichage')).toHaveText('50 points');
     if (CAPTURES) await page.locator('#conception-grille-criteres').screenshot({ path: path.join(CAPTURES, '1103-en-points-reel.png'), animations: 'disabled' });
 
     await charger(page, HOLIS.id);
-    await expect(liste).toContainText('Structure (20 %)');
-    await expect(liste).toContainText('Rigueur (30 %)');
+    await expect(ponderations).toHaveCount(2);
+    expect(await ponderations.evaluateAll((champs) => champs.map((c) => [c.closest('.groupe-form').querySelector('label').textContent.trim(), c.value])))
+        .toEqual([['Pond. (%)', '20'], ['Pond. (%)', '30']]);
     await expect(page.locator('#totalPonderationAffichage')).toHaveText(/^50\s%$/);
 });

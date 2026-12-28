@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { tranche } from './_helpers/tranche.js';
 
 // SENTINELLE #551 — `genererCarteCibleIntervention` EST RETIRÉE, ET CE QU'ELLE
 // SEULE ATTEIGNAIT DOIT RESTER EN PLACE.
@@ -103,20 +104,24 @@ describe('#551 · la carte « Cible d\'intervention » morte est retirée', () =
             .not.toContain('determinerCibleIntervention(da)');
     });
 
-    it('4. les CINQ `identifierPattern` et leur contrat IPratique n\'ont pas été emportés', () => {
-        // L'assertion qui porte le sens du geste : on a retiré la consommatrice,
-        // pas les implémentations. Si un nettoyage ultérieur les emporte, toutes
-        // les pratiques échouent à s'enregistrer — et ça doit rougir ICI.
+    // ↻ #1368 (1.305, 27 déc. 2026) : la direction est TRANCHÉE. `detecterDefis`, `identifierPattern` et
+    // `genererCibleIntervention`, sans lecteur depuis ce retrait, sortent du contrat ET des quatre pratiques, ensemble.
+    // Ce que l'essai 4 tient toujours : le contrat et les pratiques ne se séparent pas. Une méthode exigée par le
+    // registre et absente d'une pratique ferait échouer son enregistrement, et ça doit rougir ICI.
+    it('4. chaque méthode exigée par le registre est définie dans les quatre pratiques ; les trois sans lecteur n\'y sont plus', () => {
+        const registre = lireSansCommentaires(REGISTRE);
+        const liste = tranche(registre, 'const methodesRequises = [', '];', { longueurMin: 100 });
+        const exigees = (liste.match(/'([A-Za-z]+)'/g) || []).map((m) => m.slice(1, -1));
+        expect(exigees.length, 'le contrat est introuvable ou vide').toBeGreaterThanOrEqual(6);
+        for (const methode of ['detecterDefis', 'identifierPattern', 'genererCibleIntervention']) {
+            expect(exigees, `« ${methode} » est revenue au contrat`).not.toContain(methode);
+        }
         for (const fichier of PRATIQUES) {
             const code = lireSansCommentaires(fichier);
-            expect(code, `identifierPattern retirée de ${fichier}`).toMatch(/\bidentifierPattern\s*\(da\)\s*\{/);
-            expect(code, `genererCibleIntervention retirée de ${fichier}`).toMatch(/\bgenererCibleIntervention\s*\(da\)\s*\{/);
-        }
-
-        const registre = lireSansCommentaires(REGISTRE);
-        for (const methode of ['identifierPattern', 'genererCibleIntervention']) {
-            expect(registre, `« ${methode} » retirée du contrat IPratique — les pratiques ne s'enregistreront plus`)
-                .toContain(`'${methode}'`);
+            for (const methode of exigees) {
+                expect(code, `${methode} absente de ${fichier}`).toMatch(new RegExp('\\b' + methode + '\\s*\\([^)]*\\)\\s*\\{'));
+            }
+            expect(code, `une méthode sans lecteur est revenue dans ${fichier}`).not.toMatch(/\b(detecterDefis|identifierPattern|genererCibleIntervention)\s*\(/);
         }
     });
 

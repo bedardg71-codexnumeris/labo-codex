@@ -10,7 +10,7 @@ import { chargerScript } from './_helpers/charger-script.js';
  * correctif `ca7564bb` venait de le réparer — mais l'AUTEUR restait « Inconnu ».
  *
  * CAUSE : `forgerInspireDe` ne lisait que `item.auteur`. Ce champ racine n'existe
- * QUE sur les copies faites par `dupliquerGrille` / `dupliquerPratiqueBibliotheque`.
+ * QUE sur les copies faites par `dupliquerGrille` (retirée à la 1.305, sans appelant) / `dupliquerPratiqueBibliotheque`.
  * Un item créé par le chemin normal range son auteur dans
  * `metadata_cc.auteur_original` ; un item reçu d'un autre enseignant, dans
  * `auteurOriginal`. Le fallback « Inconnu » mordait donc sur tout le matériel réel.

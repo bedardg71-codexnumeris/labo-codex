@@ -34,15 +34,11 @@
    - notifications.erreur(message, details)
    
    Éléments HTML requis:
-   - #selectGrilleTemplate : Select des grilles
-   - #nomGrilleContainer : Conteneur du nom de grille
    - #nomGrilleTemplate : Input du nom
-   - #criteresContainer : Conteneur des critères
    - #listeCriteres : Liste des critères
    - #formAjoutCritere : Formulaire de critère
    - #totalPonderationCriteres : Total pondération
    - #statutPonderationCriteres : Statut pondération
-   - #modalGrilles : Modal des grilles existantes
    - Tous les champs du formulaire (critereNom, critereDescription, etc.)
    
    LocalStorage utilisé:
@@ -73,29 +69,6 @@ let critereEnEdition = null;
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
    =============================== */
 
-/**
- * Charge la liste des grilles dans le sélecteur
- * 
- * UTILISÉ PAR:
- * - initialiserModuleGrilles() au chargement
- * - sauvegarderGrilleTemplate() après sauvegarde
- * - dupliquerGrille() après duplication
- * 
- * FONCTIONNEMENT:
- * 1. Charge toutes les grilles depuis localStorage
- * 2. Génère les options du select
- * 3. Ajoute les options spéciales (nouvelle grille, créer)
- */
-async function chargerListeGrillesTemplates() {
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-    const select = document.getElementById('selectGrilleTemplate');
-
-    if (!select) return;
-
-    select.innerHTML = '<option value="">-- Nouvelle grille --</option>' +
-        '<option value="new">+ Créer une nouvelle grille</option>' +
-        grilles.map(grille => `<option value="${echapperHtml(grille.id)}">${echapperHtml(grille.nom)}</option>`).join('');
-}
 
 /* ===============================
    FONCTION: CHARGER GRILLE TEMPLATE
@@ -103,98 +76,6 @@ async function chargerListeGrillesTemplates() {
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
    =============================== */
 
-/**
- * Charge une grille de critères pour édition ou crée une nouvelle
- *
- * UTILISÉ PAR:
- * - Select "Créer ou modifier une grille" (événement onchange)
- * - chargerGrilleEnEdition() depuis le modal
- *
- * FONCTIONNEMENT:
- * 1. Récupère l'ID sélectionné
- * 2. Si vide ou "new" : mode création
- *    - Affiche champ nom
- *    - Cache bouton dupliquer
- *    - Initialise tempCriteres
- * 3. Si ID existant : mode édition
- *    - Charge la grille
- *    - Affiche ses critères
- *    - Affiche bouton dupliquer
- */
-async function chargerGrilleTemplate(grilleId) {
-    // Afficher le conteneur d'édition et cacher la vue hiérarchique
-    const conteneurEdition = document.getElementById('conteneurEditionGrille');
-    const vueHierarchique = document.getElementById('vueGrillesCriteres');
-    if (conteneurEdition) conteneurEdition.classList.remove('u-hide');
-    if (vueHierarchique) vueHierarchique.classList.add('u-hide');
-
-    // Si aucun ID fourni en paramètre, lire depuis le select
-    const select = document.getElementById('selectGrilleTemplate');
-    const selectValue = grilleId || (select ? select.value : '');
-    const nomContainer = document.getElementById('nomGrilleContainer');
-    const nomInput = document.getElementById('nomGrilleTemplate');
-    const btnDupliquer = document.getElementById('btnDupliquerGrille');
-    const criteresContainer = document.getElementById('criteresContainer');
-    const aucuneEvalDiv = document.getElementById('aucuneEvalSelectionnee');
-
-    if (!selectValue || selectValue === 'new') {
-        // Mode création nouvelle grille
-        if (nomContainer) nomContainer.classList.remove('u-hide');
-        if (nomInput) nomInput.value = '';
-        if (criteresContainer) criteresContainer.classList.remove('u-hide');
-        if (aucuneEvalDiv) aucuneEvalDiv.classList.add('u-hide');
-        if (btnDupliquer) btnDupliquer.classList.add('u-hide');
-
-        // Initialiser avec un tableau vide
-        grilleTemplateActuelle = null;
-        // 🔧 #625 (31 août 2026) — T7.3, décision C. Cette porte d'ENTRÉE en
-        // création remet à zéro, comme `creerNouvelleGrille` : elle ne PRÉSERVE
-        // plus le résidu (`|| []`), qui était précisément le chemin par lequel
-        // des critères fantômes revenaient dans une grille neuve.
-        // ⚠ CETTE BRANCHE EST PRÉSUMÉE MORTE au 31 août 2026, par MESURE
-        // STATIQUE et SANS exécution du test §4.4 : `#selectGrilleTemplate` est
-        // un `<div>` vide du bloc « Conteneurs cachés pour compatibilité »
-        // (index.html), aucun `addEventListener` n'existe dans ce fichier, et
-        // les quatre appelants de `chargerGrilleTemplate` passent tous l'id
-        // d'une grille EXISTANTE. Le JSDoc de la fonction décrit donc une UI
-        // disparue. Le retrait du div et de cette branche appartient à
-        // S10 / #628 ; cette ligne est là pour que le résidu soit inoffensif
-        // AU CAS OÙ la branche serait atteignable par un chemin que la mesure
-        // statique n'a pas vu — une inférence statique ne distingue pas
-        // « aucun chemin » de « aucun chemin que j'ai su voir ».
-        // ⮕ Ce n'est pas une ceinture sur une bretelle : la purge posée dans
-        // `retourVueHierarchique` ferme le cas où l'on abandonne puis revient ;
-        // celle-ci couvre ce qui reste, c'est-à-dire toute autre entrée par ce
-        // chemin avec un tampon encore plein.
-        window.tempCriteres = [];
-        afficherListeCriteres(window.tempCriteres, null);
-    } else {
-        // Charger la grille existante
-        const grilles = await db.get(cle('grillesTemplates')) || [];
-        const grille = grilles.find(g => g.id === selectValue);
-
-        if (grille) {
-            // Mettre à jour le select si un ID a été passé en paramètre
-            if (grilleId && select) {
-                select.value = grilleId;
-            }
-
-            grilleTemplateActuelle = grille;
-            if (nomContainer) nomContainer.classList.remove('u-hide');
-            if (nomInput) nomInput.value = grille.nom;
-            if (criteresContainer) criteresContainer.classList.remove('u-hide');
-            if (aucuneEvalDiv) aucuneEvalDiv.classList.add('u-hide');
-            if (btnDupliquer) btnDupliquer.classList.remove('u-hide');
-
-            afficherListeCriteres(grille.criteres || [], grille.id);
-
-            // Scroll vers le conteneur d'édition
-            if (conteneurEdition) {
-                conteneurEdition.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-    }
-}
 
 /* ===============================
    FONCTION: AFFICHER FORMULAIRE CRITÈRE
@@ -370,7 +251,7 @@ async function supprimerCritere(id) {
  * @param {string} grilleId - ID de la grille (ou null)
  * 
  * UTILISÉ PAR:
- * - chargerGrilleTemplate() après chargement
+ * - chargerGrillePourModif() après chargement
  * - supprimerCritere() après suppression
  * 
  * FONCTIONNEMENT:
@@ -634,20 +515,9 @@ async function sauvegarderGrilleTemplate(silencieux = false, appliquer = null) {
 
     window.mesurerGesteSi?.(isCreation, 'Grille créée');
 
-    // Recharger la liste des grilles
-    await chargerListeGrillesTemplates();
-
-    // Rafraîchir la nouvelle vue hiérarchique
-    await afficherToutesLesGrillesCriteres();
-
-    // ✅ AJOUT (8 décembre 2025) : Rafraîchir la barre latérale
+    // Rafraîchir la barre latérale. (1.305, lot E : l'ancien menu `#selectGrilleTemplate` et la
+    // « vue hiérarchique » `#vueGrillesCriteres`, redessinés ici dans un bloc caché, sont retirés.)
     await afficherListeGrilles();
-
-    // Sélectionner la grille actuelle
-    const select = document.getElementById('selectGrilleTemplate');
-    if (select && grilleTemplateActuelle) {
-        select.value = grilleTemplateActuelle.id;
-    }
 
     // Lot E1 (D3) : en modification, le témoin a dit « Enregistré » ; seul le geste
     // de création a son message.
@@ -710,79 +580,6 @@ let sauvegardeNomGrilleEnCours = null;
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
    =============================== */
 
-/**
- * Affiche le modal avec toutes les grilles disponibles
- * 
- * UTILISÉ PAR:
- * - Bouton "Voir les grilles existantes"
- * 
- * FONCTIONNEMENT:
- * 1. Charge toutes les grilles
- * 2. Si liste vide : affiche message
- * 3. Sinon : génère le HTML pour chaque grille
- * 4. Affiche le modal
- */
-async function afficherGrillesCriteres() {
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-    const listeDiv = document.getElementById('listeGrilles');
-
-    if (!listeDiv) return;
-
-    if (grilles.length === 0) {
-        listeDiv.innerHTML = `
-            <div style="padding: 20px; background: var(--bleu-tres-pale); border-radius: 6px; 
-                 text-align: center; color: var(--bleu-leger);">
-                <p>Aucune grille de critères disponible</p>
-                <small>Crée d'abord une grille de critères pour pouvoir la réutiliser</small>
-            </div>
-        `;
-    } else {
-        listeDiv.innerHTML = grilles.map(grille => `
-            <div class="item-liste" style="background: var(--bleu-tres-pale); padding: 15px; margin-bottom: 15px;">
-                <div class="grille-flex-between-mb10">
-                    <div>
-                        <strong style="color: var(--accent-primaire);">${echapperHtml(grille.nom)}</strong>
-                        <small style="color: var(--bleu-leger); margin-left: 10px;">
-                            ${new Date(grille.dateCreation).toLocaleDateString()}
-                        </small>
-                        ${grille.baseSur ? `<br><small class="grille-texte-bleu-leger">(basé sur ${echapperHtml(grille.baseSur)})</small>` : ''}
-                    </div>
-                    <div class="grille-nowrap">
-                        <button class="btn btn-principal" data-action="chargerGrilleEnEdition" data-param="${grille.id}">
-                            Charger
-                        </button>
-                        <button class="btn btn-modifier" data-action="dupliquerGrille" data-param="${grille.id}">
-                            Dupliquer
-                        </button>
-                        <button class="btn btn-supprimer" data-action="supprimerGrille" data-param="${grille.id}">
-                            Supprimer
-                        </button>
-                    </div>
-                </div>
-                <div style="color: var(--gris-moyen); font-size: var(--taille-controle);">
-                    <span class="grille-mr-20">${grille.criteres?.length || 0} critères</span>
-                    <span>Pondération totale : ${texteDuTotal(grille.criteres, etatPonderation(grille.criteres).total)}</span>
-                </div>
-                <details class="u-mt-10">
-                    <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: var(--taille-controle);">
-                        Voir les critères
-                    </summary>
-                    <div style="margin-top: 10px; padding: 10px; background: var(--surface-conteneur, #162c36); border-radius: 4px;">
-                        ${(grille.criteres || []).map(c => `
-                            <div style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--bleu-tres-pale);">
-                                <strong>${echapperHtml(c.nom)}</strong> (${texteDePonderationDuCritere(c, ponderationEnPoints(grille.criteres))} - ${getTypeCritereLabel(c.type)})
-                                ${c.description ? `<br><small style="color: var(--gris-moyen);">${echapperHtml(c.description)}</small>` : ''}
-                            </div>
-                        `).join('')}
-                    </div>
-                </details>
-            </div>
-        `).join('');
-    }
-
-    const modal = document.getElementById('modalGrilles');
-    if (modal) modal.classList.remove('u-hide');
-}
 
 /* ===============================
    ❌ FONCTION: FERMER MODAL GRILLES
@@ -790,20 +587,6 @@ async function afficherGrillesCriteres() {
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
    =============================== */
 
-/**
- * Ferme le modal des grilles existantes
- * 
- * UTILISÉ PAR:
- * - Bouton de fermeture du modal
- * - Clic en dehors du modal
- * 
- * FONCTIONNEMENT:
- * Cache simplement le modal
- */
-function fermerModalGrilles() {
-    const modal = document.getElementById('modalGrilles');
-    if (modal) modal.classList.add('u-hide');
-}
 
 /* ===============================
    FONCTION: CHARGER GRILLE EN ÉDITION
@@ -811,31 +594,6 @@ function fermerModalGrilles() {
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
    =============================== */
 
-/**
- * Charge une grille pour édition depuis le modal
- * 
- * @param {string} grilleId - ID de la grille
- * 
- * UTILISÉ PAR:
- * - Bouton "Utiliser" dans le modal
- * 
- * FONCTIONNEMENT:
- * 1. Trouve la grille
- * 2. Met à jour le select
- * 3. Appelle chargerGrilleTemplate()
- * 4. Ferme le modal
- */
-async function chargerGrilleEnEdition(grilleId) {
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-    const grille = grilles.find(g => g.id === grilleId);
-
-    if (grille) {
-        const select = document.getElementById('selectGrilleTemplate');
-        if (select) select.value = grilleId;
-        await chargerGrilleTemplate();
-        fermerModalGrilles();
-    }
-}
 
 /* ===============================
    FONCTION: SUPPRIMER GRILLE
@@ -902,23 +660,6 @@ async function compterPorteursHomonymesGrille(homonymes) {
     return nb;
 }
 
-async function supprimerGrille(grilleId) {
-    // #624 — PORTE NUE REFERMEE. Ce chemin supprimait sans vérifier AUCUNE
-    // dépendance : les cartouches ancrées sous `cartouches_<grilleId>` devenaient
-    // introuvables, sans un mot. Il passe désormais par le chemin unique, qui
-    // bloque, nomme les cartouches, et offre de les déplacer.
-    await supprimerGrilleAvecPorteDeSortie(grilleId, {
-        apres: async () => {
-
-            // Rafraîchir le modal, le select, la vue hiérarchique et la barre
-            // latérale. La notification est posée par le chemin unique.
-            await afficherGrillesCriteres();
-            await chargerListeGrillesTemplates();
-            await afficherToutesLesGrillesCriteres();
-            await afficherListeGrilles();
-        }
-    });
-}
 
 /* ===============================
    📑 FONCTION: DUPLIQUER GRILLE
@@ -926,100 +667,6 @@ async function supprimerGrille(grilleId) {
    ⚠️ NE PAS RENOMMER - Référencé dans noms_stables.json
    =============================== */
 
-/**
- * Duplique une grille existante
- * 
- * @param {string} grilleId - ID de la grille à dupliquer
- * 
- * UTILISÉ PAR:
- * - Bouton "Dupliquer" dans le modal
- *   ⚠ 19 nov. 2026 (assemblage de la release), mesuré au navigateur : AUCUN ÉCRAN n'atteint ce geste.
- *   Ses deux boutons s'écrivent dans `#listeGrilles`, absent d'index.html, et dans `#vueGrillesCriteres`,
- *   rangé sous un `div.u-hide` (« Conteneurs cachés pour compatibilité »). Seule la console y mène.
- *   Il RÉGÉNÈRE les ids des critères, à l'inverse de la règle du 19 nov. (« Dupliquer » les garde : le
- *   report d'une évaluation qui change de grille et le rattachement des cartouches passent par eux).
- *   Ne pas le rebrancher sans l'aligner sur `dupliquerGrilleDepuisSidebar`.
- *
- * FONCTIONNEMENT:
- * 1. Trouve la grille originale
- * 2. Demande un nouveau nom
- * 3. Crée une copie avec nouveaux IDs
- * 4. Sauvegarde
- * 5. Charge la nouvelle grille
- */
-async function dupliquerGrille(grilleId) {
-    // ⚠ Lecture hors file : elle sert à proposer un nom de copie. La saisie du nom
-    // ci-dessous est la plus longue fenêtre du geste — la collection est relue
-    // DANS la file au moment d'écrire.
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-    const grilleOriginale = grilles.find(g => g.id === grilleId);
-
-    if (!grilleOriginale) {
-        notifications.erreur('Grille introuvable');
-        return;
-    }
-
-    // Fermer le modal
-    fermerModalGrilles();
-
-    // Demander le nom de la nouvelle grille
-    const nouveauNom = await uiDialogues.demanderSaisie({ titre: 'Dupliquer la grille', message: 'Nom de la nouvelle grille :',
-        valeurInitiale: nommerCopie(grilleOriginale.nom, grilles), texteConfirmer: 'Dupliquer' });
-
-    if (!nouveauNom || nouveauNom.trim() === '') {
-        return;
-    }
-
-    // Auteur de l'utilisateur actif (CC BY) ; sans profil, le mot du point unique (#1079, 2.115)
-    const auteurActif = (typeof obtenirProfilAuteurActifSync === 'function'
-        ? obtenirProfilAuteurActifSync()?.auteur_original
-        : null) || (typeof AUTEUR_SANS_PROFIL === 'string' ? AUTEUR_SANS_PROFIL : 'Inconnu');
-
-    // Créer la nouvelle grille. Elle devient un nouvel original de l'utilisateur,
-    // avec trace d'origine `inspireDe` (respect CC BY quel que soit l'auteur source).
-    // Si la source était une démo, le nouvel item perd le flag isDemo.
-    const nouvelleGrille = {
-        id: genererIdUnique('GRILLE_'),
-        nom: nouveauNom.trim(),
-        // Lot 1 (3 sept. 2026) : le type déclaré suit la copie, comme ceux de ses critères.
-        ...(TYPES_GRILLE.includes(grilleOriginale.type) ? { type: grilleOriginale.type } : {}),
-        // #1298 (19 nov. 2026) : chaque critère copié EN PROFONDEUR — l'étalement `{ ...c }`
-        // partageait ses sous-objets (`descripteurs`…) avec la source, mesuré quand la
-        // collection est servie par le cache mémoire de `db` (au-delà de 25 Ki caractères).
-        criteres: grilleOriginale.criteres.map(c => ({
-            ...JSON.parse(JSON.stringify(c)),
-            id: genererIdUnique('CR_')
-        })),
-        dateCreation: new Date().toISOString(),
-        dateModification: new Date().toISOString(),
-        auteur: auteurActif,
-        isDemo: false,
-        // ✅ D5 — provenance COMPLÈTE (`sourceId` compris). Avant, l'objet était
-        // construit à la main sur trois clés : deux grilles homonymes rendaient la
-        // filiation indécidable.
-        inspireDe: BibliothequeUI.forgerInspireDe(grilleOriginale),
-        dansBibliotheque: true  // ✅ AJOUT (Beta 95.2) — la copie doit atterrir dans la bibliothèque
-    };
-
-    // Sauvegarder
-    await modifierEtAnnoncer(cle('grillesTemplates'), (lues) => {
-        const liste = lues || [];
-        liste.push(nouvelleGrille);
-        return liste;
-    }, [], { geste: 'Dupliquer la grille' });
-
-    // Charger la nouvelle grille en édition
-    grilleTemplateActuelle = nouvelleGrille;
-    await chargerListeGrillesTemplates();
-    await afficherToutesLesGrillesCriteres();
-    // ✅ AJOUT (Beta 95.2) : Rafraîchir la sidebar
-    await afficherListeGrilles();
-    const select = document.getElementById('selectGrilleTemplate');
-    if (select) select.value = nouvelleGrille.id;
-    await chargerGrilleTemplate();
-
-    notifications.succes(`Grille "${nouvelleGrille.nom}" créée à partir de "${grilleOriginale.nom}" !`);
-}
 
 /* ===============================
    FONCTION: GET TYPE CRITÈRE LABEL
@@ -1035,7 +682,6 @@ async function dupliquerGrille(grilleId) {
  * 
  * UTILISÉ PAR:
  * - afficherListeCriteres() pour l'affichage
- * - afficherGrillesCriteres() dans le modal
  * 
  * TYPES DISPONIBLES:
  * - holistique : Holistique (jugement global)
@@ -1233,185 +879,6 @@ function calculerTotalPonderationCriteres(criteres) {
    Affichage toutes les grilles avec leurs critères
    =============================== */
 
-/**
- * Affiche toutes les grilles avec leurs critères
- *
- * FONCTIONNEMENT:
- * - Utilise <details> pour sections repliables
- * - Chaque grille montre ses critères
- * - Bouton contextuel pour ajouter un critère à la grille
- * - Affiche totaux de pondération
- */
-async function afficherToutesLesGrillesCriteres() {
-    const container = document.getElementById('vueGrillesCriteres');
-    if (!container) {
-        console.error('❌ Conteneur vueGrillesCriteres introuvable');
-        return;
-    }
-
-    const grilles = await db.get(cle('grillesTemplates')) || [];
-
-    if (grilles.length === 0) {
-        container.innerHTML = `
-            <div style="padding: 20px; background: var(--bleu-tres-pale); border-radius: 6px; text-align: center;">
-                <p class="grille-texte-bleu-leger">Aucune grille définie</p>
-                <small>Crée une grille en utilisant le formulaire ci-dessous</small>
-            </div>
-        `;
-        return;
-    }
-
-    /**
-     * Fonction helper pour générer le HTML d'un critère (format compact optimisé)
-     */
-    function genererHtmlCritere(critere, grilleId, enPoints) {
-        return `
-            <div class="item-liste" style="margin-bottom: 8px; padding: 12px 15px;
-                 border-left: 4px solid var(--accent-primaire);
-                 display: flex; justify-content: space-between; align-items: center;
-                 transition: background 0.2s;">
-                <div class="grille-flex-1">
-                    <div style="font-weight: 600; color: var(--accent-primaire); margin-bottom: 2px;">
-                        ${echapperHtml(critere.nom)} (${texteDePonderationDuCritere(critere, enPoints)}) • ${getTypeCritereLabel(critere.type)}${critere.type === 'algorithmique' && critere.formule ? ` • ${echapperHtml(critere.formule)}` : ''}
-                    </div>
-                    ${critere.description ? `
-                        <details class="grille-mt-4">
-                            <summary style="cursor: pointer; color: var(--texte-secondaire); font-size: var(--taille-controle); padding: 4px 0;">
-                                Voir la description
-                            </summary>
-                            <div style="margin-top: 8px; padding: 8px; background: var(--bleu-tres-pale);
-                                 border-radius: 4px; font-size: var(--taille-controle); color: var(--gris-moyen);">
-                                ${echapperHtml(critere.description)}
-                            </div>
-                        </details>
-                    ` : ''}
-                </div>
-                <div style="white-space: nowrap; margin-left: 15px;">
-                    <button class="btn btn-modifier" data-action="modifierCritere" data-param="${critere.id}"
-                            style="padding: 4px 10px; font-size: var(--taille-petit); margin-right: 5px;">
-                        Modifier
-                    </button>
-                    <button class="btn btn-supprimer" data-action="supprimerCritere" data-param="${critere.id}"
-                            style="padding: 4px 10px; font-size: var(--taille-petit);">
-                        Supprimer
-                    </button>
-                </div>
-            </div>
-        `;
-    }
-
-    /**
-     * Fonction helper pour calculer total pondération
-     */
-    function calculerTotal(criteres) {
-        const total = etatPonderation(criteres).total;
-        let couleur = '#666';
-        let texteStatut = '';
-
-        if (total < 100) {
-            couleur = 'var(--niveau-attention-eleve)';
-            texteStatut = 'Incomplet';
-        } else if (total > 100) {
-            couleur = 'var(--niveau-attention-critique)';
-            texteStatut = 'Dépasse 100\u00a0%';
-        } else {
-            couleur = 'var(--texte-vert)';
-            texteStatut = 'Complet';
-        }
-
-        return { total, couleur, texteStatut };
-    }
-
-    // Construire le HTML
-    const html = grilles.map(grille => {
-        const criteres = grille.criteres || [];
-        const enPoints = ponderationEnPoints(criteres);
-        const { total, couleur, texteStatut } = enPoints
-            ? Object.assign(calculerTotal(criteres), { couleur: 'inherit', texteStatut: '' })
-            : calculerTotal(criteres);
-
-        return `
-            <details open style="margin-bottom: 20px; border: 2px solid var(--bleu-moyen);
-                     border-radius: 8px; background: var(--surface-conteneur, #162c36); overflow: hidden;">
-                <summary style="padding: 15px; background: linear-gradient(135deg, var(--accent-primaire) 0%, var(--bleu-moyen) 100%);
-                         color: white; font-weight: 600; font-size: var(--taille-titre-carte); cursor: pointer;
-                         user-select: none; display: flex; justify-content: space-between; align-items: center;">
-                    <span>${echapperHtml(grille.nom)}</span>
-                    <span style="font-size: var(--taille-controle); font-weight: normal; opacity: 0.9;">
-                        ${criteres.length} critère${criteres.length > 1 ? 's' : ''} ·
-                        <span style="color: ${enPoints ? 'inherit' : total === 100 ? 'var(--vert-succes)' : total < 100 ? 'var(--orange-accent)' : 'var(--rouge-erreur)'};">
-                            ${texteDuTotal(criteres, total)}
-                        </span>
-                    </span>
-                </summary>
-                <div style="padding: 15px;">
-                    ${criteres.length > 0 ? `
-                        <div class="u-mb-15">
-                            ${criteres.map(c => genererHtmlCritere(c, grille.id, enPoints)).join('')}
-                        </div>
-                        <div style="padding: 10px; background: var(--bleu-tres-pale); border-radius: 4px; margin-bottom: 15px;">
-                            <strong>Pondération totale: <span style="color: ${couleur};">${texteDuTotal(criteres, total)}</span></strong>
-                            <span style="color: ${couleur}; margin-left: 10px;">${texteStatut}</span>
-                        </div>
-                    ` : `
-                        <p style="color: var(--bleu-leger); font-style: italic; margin-bottom: 15px;">
-                            Aucun critère pour cette grille
-                        </p>
-                    `}
-
-                    <div class="u-flex-gap-10">
-                        <button class="btn btn-confirmer" data-action="ajouterCritereAGrille" data-param="${grille.id}">
-                            + Ajouter un critère à cette grille
-                        </button>
-                        <button class="btn btn-modifier" data-action="chargerGrilleTemplate" data-param="${grille.id}">
-                            Modifier la grille
-                        </button>
-                        <button class="btn btn-principal" data-action="dupliquerGrille" data-param="${grille.id}">
-                            Dupliquer
-                        </button>
-                        <button class="btn btn-supprimer" data-action="supprimerGrille" data-param="${grille.id}">
-                            Supprimer
-                        </button>
-                    </div>
-                </div>
-            </details>
-        `;
-    }).join('');
-
-    container.innerHTML = html;
-}
-
-/**
- * Ajoute un critère à une grille spécifique
- *
- * @param {string} grilleId - ID de la grille
- *
- * FONCTIONNEMENT:
- * 1. Charge la grille dans le select
- * 2. Affiche le formulaire de critère
- * 3. Scroll vers le formulaire
- */
-function ajouterCritereAGrille(grilleId) {
-    // Charger la grille dans le select
-    const select = document.getElementById('selectGrilleTemplate');
-    if (select) {
-        select.value = grilleId;
-        chargerGrilleTemplate();
-    }
-
-    // Afficher le formulaire de critère (s'il existe)
-    const formCritere = document.getElementById('formAjoutCritere');
-    if (formCritere) {
-        formCritere.classList.remove('u-hide');
-        formCritere.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // Focus sur le champ nom
-    const champNom = document.getElementById('critereNom');
-    if (champNom) {
-        setTimeout(() => champNom.focus(), 300);
-    }
-}
 
 /* ===============================
    FONCTION: RETOUR VUE HIÉRARCHIQUE
@@ -1419,52 +886,6 @@ function ajouterCritereAGrille(grilleId) {
    ⚠️ NE PAS RENOMMER - Référencé dans HTML
    =============================== */
 
-/**
- * Retourne à la vue hiérarchique des grilles
- *
- * UTILISÉ PAR:
- * - Bouton "← Retour à la vue d'ensemble"
- *
- * FONCTIONNEMENT:
- * 1. Cache le conteneur d'édition
- * 2. Réaffiche la vue hiérarchique
- * 3. Rafraîchit la vue hiérarchique
- * 4. Réinitialise le formulaire
- */
-function retourVueHierarchique() {
-    // Cacher le conteneur d'édition
-    const conteneurEdition = document.getElementById('conteneurEditionGrille');
-    const vueHierarchique = document.getElementById('vueGrillesCriteres');
-
-    if (conteneurEdition) conteneurEdition.classList.add('u-hide');
-    if (vueHierarchique) vueHierarchique.classList.remove('u-hide');
-
-    // Réinitialiser le formulaire
-    const formCritere = document.getElementById('formAjoutCritere');
-    if (formCritere) formCritere.classList.add('u-hide');
-
-    const select = document.getElementById('selectGrilleTemplate');
-    if (select) select.value = '';
-
-    // Réinitialiser l'état global
-    grilleTemplateActuelle = null;
-    critereEnEdition = null;
-    // 🔧 #625 (31 août 2026) : le TAMPON DE CRÉATION aussi, pas seulement le
-    // pointeur d'édition. Sans cette ligne, les critères saisis dans une grille
-    // abandonnée survivaient à l'abandon et repartaient dans la grille suivante
-    // (constat S3 de l'audit du 30 août). `annulerFormEchelle` (echelles.js)
-    // nettoyait déjà les siens : c'est ce contraste entre les deux éditeurs qui
-    // a révélé l'oubli.
-    window.tempCriteres = [];
-
-    // Rafraîchir la vue hiérarchique
-    afficherToutesLesGrillesCriteres();
-
-    // Scroll vers la vue hiérarchique
-    if (vueHierarchique) {
-        vueHierarchique.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-}
 
 /* ===============================
    🚀 FONCTION D'INITIALISATION
@@ -1582,16 +1003,10 @@ async function initialiserModuleGrilles() {
         await assurerGrilleDeDepart();
     }
 
-    // Charger la liste des grilles
-    await chargerListeGrillesTemplates();
-
     // Afficher la sidebar avec la liste des grilles (Beta 80.5+)
     if (typeof afficherListeGrilles === 'function') {
         await afficherListeGrilles();
     }
-
-    // Toujours afficher la vue hiérarchique (indépendamment de la section active)
-    await afficherToutesLesGrillesCriteres();
 
     // Pas d'événements globaux à attacher pour l'instant
     // Les événements sont gérés via les attributs onclick dans le HTML
@@ -1621,8 +1036,6 @@ async function initialiserModuleGrilles() {
  * - window.tempCriteres : Array temporaire pour nouvelle grille (pas persisté)
  * 
  * FONCTIONS EXPORTÉES (accessibles globalement):
- * - chargerListeGrillesTemplates()
- * - chargerGrilleTemplate()
  * - afficherFormCritere(id)
  * - modifierCritere(id)
  * - supprimerCritere(id)
@@ -1630,11 +1043,6 @@ async function initialiserModuleGrilles() {
  * - afficherChampFormule()
  * - sauvegarderGrilleTemplate(silencieux)
  * - sauvegarderNomGrille()
- * - afficherGrillesCriteres()
- * - fermerModalGrilles()
- * - chargerGrilleEnEdition(grilleId)
- * - supprimerGrille(grilleId)
- * - dupliquerGrille(grilleId)
  * - getTypeCritereLabel(type)
  * - calculerTotalPonderationCriteres(criteres)
  * - initialiserModuleGrilles()
@@ -1922,13 +1330,8 @@ window.confirmerImportGrilles = async function(donnees) {
    =============================== */
 
 // Exports des nouvelles fonctions hiérarchiques
-window.afficherToutesLesGrillesCriteres = afficherToutesLesGrillesCriteres;
-window.ajouterCritereAGrille = ajouterCritereAGrille;
-window.retourVueHierarchique = retourVueHierarchique;
 
 // Exports des fonctions existantes (pour compatibilité)
-window.chargerListeGrillesTemplates = chargerListeGrillesTemplates;
-window.chargerGrilleTemplate = chargerGrilleTemplate;
 window.afficherFormCritere = afficherFormCritere;
 window.modifierCritere = modifierCritere;
 window.supprimerCritere = supprimerCritere;
@@ -1957,14 +1360,9 @@ window.reinitialiserEditeurGrillesApresBascule = reinitialiserEditeurGrillesApre
 window.sauvegarderNomGrille = sauvegarderNomGrille;
 window.compterPorteursGrilleDans = compterPorteursGrilleDans;
 window.compterPorteursHomonymesGrille = compterPorteursHomonymesGrille;
-window.afficherGrillesCriteres = afficherGrillesCriteres;
-window.fermerModalGrilles = fermerModalGrilles;
-window.chargerGrilleEnEdition = chargerGrilleEnEdition;
-window.supprimerGrille = supprimerGrille;
 window.verifierUtilisationGrille = verifierUtilisationGrille;
 window.deplacerCartouchesVersAutreGrille = deplacerCartouchesVersAutreGrille;
 window.supprimerGrilleAvecPorteDeSortie = supprimerGrilleAvecPorteDeSortie;
-window.dupliquerGrille = dupliquerGrille;
 window.getTypeCritereLabel = getTypeCritereLabel;
 window.calculerTotalPonderationCriteres = calculerTotalPonderationCriteres;
 
@@ -2940,9 +2338,9 @@ window.MOTS_REUNIR = MOTS_REUNIR;
  *
  * ⚠⚠ POURQUOI UN SEUL CHEMIN. Avant le 31 août 2026, `js/grilles.js` portait
  * QUATRE portes pour le même geste, sous DEUX politiques opposées :
- *   · `supprimerGrille` (:948)              — aucune garde, orphelinage silencieux
+ *   · `supprimerGrille` (:948)              — aucune garde, orphelinage silencieux ; ancien éditeur, retirée (#628, 1.305)
  *   · `supprimerGrilleDefinitivement`(:2702)— bloque avec un alert
- *   · `supprimerGrilleDepuisSidebar` (:3876)— bloque (garde ajoutée le 24 août)
+ *   · `supprimerGrilleDepuisSidebar` (:3876)— bloque (garde ajoutée le 24 août) ; sans appelant, retirée (#469, 1.305)
  *   · `supprimerGrilleActive` (:3968)       — aucune garde, orphelinage silencieux
  * Trois boutons réels de l'interface menaient aux deux portes nues. Même geste,
  * quatre portes, deux issues — et l'enseignant ne pouvait pas savoir laquelle il
@@ -6508,30 +5906,6 @@ async function dupliquerGrilleDepuisSidebar(id) {
     notifications.succes('Grille "' + copie.nom + '" dupliquée !');
 }
 
-async function supprimerGrilleDepuisSidebar(id) {
-    // #624 — LA GARDE D'ORPHELINAGE DU 24 AOUT EST CONSERVEE, ET ELLE A MAINTENANT
-    // UNE ISSUE.
-    //
-    // Les cartouches ne vivent pas DANS la grille : elles sont ancrees a part, sous
-    // `cartouches_{grilleId}`. Retirer la grille sans toucher a cette cle ne detruit
-    // rien — mais plus personne ne peut lire ce qu'elle contient, la barre laterale
-    // et la bibliotheque n'enumerant que les cartouches des grilles PRESENTES.
-    // Le diagnostic du 24 aout de Gregoire a retrouve « Carte mentale A26 », « Plan
-    // de redaction A26 » et « Strategies de lecture A26 » vivantes dans des cles dont
-    // la grille avait disparu de son trimestre.
-    //
-    // Ce chemin avait recu la garde ce jour-la ; deux des quatre ne l'avaient jamais
-    // eue. Les quatre passent maintenant par le meme corps, et le refus s'accompagne
-    // d'une porte de sortie — « un blocage sans issue n'est pas une garde » (#624).
-    await supprimerGrilleAvecPorteDeSortie(id, {
-        apres: async () => {
-            await afficherListeGrilles();
-            document.getElementById('conteneurEditionGrille').classList.add('u-hide');
-            // Note: optionsImportExportGrilles supprime en Beta 92
-            document.getElementById('accueilGrilles').classList.remove('u-hide');
-        }
-    });
-}
 
 /**
  * Annule l'édition de grille et retourne à l'accueil
@@ -6671,7 +6045,6 @@ window.deplacerCritereGrilleHaut = deplacerCritereGrilleHaut;
 window.deplacerCritereGrilleBas = deplacerCritereGrilleBas;
 window.chargerGrillePourModif = chargerGrillePourModif;
 window.dupliquerGrilleDepuisSidebar = dupliquerGrilleDepuisSidebar;
-window.supprimerGrilleDepuisSidebar = supprimerGrilleDepuisSidebar;
 window.annulerFormGrille = annulerFormGrille;
 window.fermerFicheGrille = fermerFicheGrille;
 window.ouvrirGrilleDepuisListe = ouvrirGrilleDepuisListe;
@@ -7876,8 +7249,6 @@ window.importerGrillesExternes = function(nouvellesGrilles, options) {
         db.setSync(cle('grillesTemplates'), grilles);
 
         if (!options.silencieux) {
-            if (typeof chargerListeGrillesTemplates === 'function') chargerListeGrillesTemplates();
-            if (typeof afficherToutesLesGrillesCriteres === 'function') afficherToutesLesGrillesCriteres();
             if (typeof afficherListeGrilles === 'function') afficherListeGrilles();
         }
     }

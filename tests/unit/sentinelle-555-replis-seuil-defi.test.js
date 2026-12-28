@@ -85,15 +85,14 @@ describe('#555 lot 2 · le seuil de défi n\'a qu\'une source', () => {
         expect(fautifs, 'un repli local est revenu masquer la source').toEqual([]);
     });
 
-    it('3. le miroir de pratique-pan-standards porte la valeur de la source', () => {
-        const source = seuilSource();
+    // ↻ #1368 (1.305, 27 déc. 2026) : `_obtenirSeuil` de pratique-pan-standards et sa table de repli (le « miroir »)
+    // ne servaient qu'aux méthodes d'analyse sans lecteur ; elles sont retirées ensemble. Il n'y a plus de miroir à
+    // tenir aligné sur la source : ce qui est tenu, c'est qu'il ne revient pas.
+    it('3. pratique-pan-standards ne porte plus de miroir du seuil de défi', () => {
+        expect(seuilSource(), 'la source elle-même a disparu').toBeGreaterThan(0);
         const code = lireCodeSansCommentaires('js/pratiques/pratique-pan-standards.js');
-        const miroir = code.match(/['"]defiSpecifique['"]\s*:\s*([0-9.]+)/);
-        expect(miroir, 'la table de repli de `_obtenirSeuil` a disparu').not.toBeNull();
-        expect(
-            parseFloat(miroir[1]),
-            'le miroir de `_obtenirSeuil` diverge de SEUILS_PAR_DEFAUT — c\'est exactement le défaut de #555'
-        ).toBe(source);
+        expect(code).not.toMatch(/defiSpecifique/);
+        expect(code).not.toMatch(/_obtenirSeuil/);
     });
 
     // ↻ Lot C des traces (1.278, 16 déc. 2026) : les essais 4 et 5 gardaient le ternaire de chargement d'`interventions.js`

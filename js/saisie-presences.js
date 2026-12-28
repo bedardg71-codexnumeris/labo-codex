@@ -305,9 +305,7 @@ function obtenirToutesDatesCours() {
     }
 
     // 🆕 BETA 95 : Obtenir les jours de séances depuis l'horaire du cours actif
-    const seancesHoraire = typeof obtenirSeancesHoraire === 'function'
-        ? obtenirSeancesHoraire()
-        : db.getSync('seancesHoraire', []);
+    const seancesHoraire = obtenirSeancesHoraire();   // #393 : plus de repli sur la clé nue `seancesHoraire`
     // 🆕 BETA 95.6 : Normaliser en minuscules pour éviter problèmes de casse
     const joursAvecSeances = new Set();
     seancesHoraire.forEach(seance => {
@@ -398,9 +396,7 @@ const MENTION_DUREE_INCONNUE = 'durée inconnue : horaire à configurer';
 function obtenirPeriodesPrevuesParHoraire(dateStr) {
     if (!dateStr) return 0;
 
-    const seancesHoraire = typeof obtenirSeancesHoraire === 'function'
-        ? obtenirSeancesHoraire()
-        : db.getSync('seancesHoraire', []);
+    const seancesHoraire = obtenirSeancesHoraire();   // #393 : plus de repli sur la clé nue `seancesHoraire`
 
     if (!Array.isArray(seancesHoraire) || seancesHoraire.length === 0) return 0;
 
@@ -430,9 +426,7 @@ function obtenirPeriodesPrevuesParHoraire(dateStr) {
 function obtenirHeuresPrevuesParHoraire(dateStr) {
     if (!dateStr) return 0;
 
-    const seancesHoraire = typeof obtenirSeancesHoraire === 'function'
-        ? obtenirSeancesHoraire()
-        : db.getSync('seancesHoraire', []);
+    const seancesHoraire = obtenirSeancesHoraire();   // #393 : plus de repli sur la clé nue `seancesHoraire`
 
     if (!Array.isArray(seancesHoraire) || seancesHoraire.length === 0) return 0;
 
@@ -1416,9 +1410,7 @@ function verifierConfigurationFormatHoraire() {
     if (!alerteDiv) return;
 
     // 🆕 BETA 95 : Utiliser l'horaire du cours actif
-    const seancesHoraire = typeof obtenirSeancesHoraire === 'function'
-        ? obtenirSeancesHoraire()
-        : db.getSync('seancesHoraire', []);
+    const seancesHoraire = obtenirSeancesHoraire();   // #393 : plus de repli sur la clé nue `seancesHoraire`
 
     // #749 lot 3 (11 sept. 2026, S-6) : les SÉANCES COMPLÈTES du groupe-cours actif
     // comptent aussi, pas seulement l'horaire — le cache que l'appelant vient de

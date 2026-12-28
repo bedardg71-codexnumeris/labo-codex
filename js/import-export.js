@@ -2236,60 +2236,6 @@ async function reinitialiserDonnees() {
 
 let configCompleteEnAttente = null;
 
-/**
- * Prévisualise une configuration complète avant import
- * Supporte deux formats :
- * - Nouveau format (Beta 91+) : { metadata: { type: 'configuration-complete' }, contenu: {...} }
- * - Ancien format (localStorage brut) : { modalitesEvaluation: ..., bibliothequeGrilles: ..., ... }
- *
- * @param {Event} event - Événement de sélection de fichier
- */
-function previsualiserConfigComplete(event) {
-    const fichier = event.target.files[0];
-    if (!fichier) return;
-
-    // Limite de taille (TAILLE_MAX_IMPORT_OCTETS, dite par TailleFichier : #993)
-    if (fichier.size > TAILLE_MAX_IMPORT_OCTETS) {
-        alert(`Fichier trop volumineux (${window.TailleFichier.dire(fichier.size, { decimales: 1 })}).\n\nLimite : ${window.TailleFichier.dire(TAILLE_MAX_IMPORT_OCTETS, { decimales: 0 })}.`);
-        return;
-    }
-
-    const lecteur = new FileReader();
-    lecteur.onload = function(e) {
-        try {
-            const config = JSON.parse(e.target.result);
-
-            // 🆕 BETA 95.1 : Détecter le format du fichier
-            const formatDetecte = detecterFormatConfig(config);
-
-            if (formatDetecte === 'configuration-complete') {
-                // Nouveau format (Beta 91+)
-                if (!config.contenu) {
-                    alert('Fichier invalide. La structure de la configuration est incorrecte.');
-                    return;
-                }
-                configCompleteEnAttente = config;
-                configCompleteEnAttente._format = 'configuration-complete';
-                afficherModalPreviewConfigComplete(config);
-
-            } else if (formatDetecte === 'localStorage-brut') {
-                // Ancien format (export localStorage brut)
-                configCompleteEnAttente = config;
-                configCompleteEnAttente = _sansLeDemoDuFichier(configCompleteEnAttente);   // T2 (G1)
-                configCompleteEnAttente._format = 'localStorage-brut';
-                afficherModalPreviewLocalStorageBrut(configCompleteEnAttente, fichier.name);
-
-            } else {
-                alert('Fichier non reconnu.\n\nFormats acceptés :\n• Configuration complète (Beta 91+)\n• Export localStorage brut');
-            }
-
-        } catch (err) {
-            alert('Erreur lors de la lecture du fichier JSON.\n\n' + err.message);
-            console.error('Erreur parsing JSON:', err);
-        }
-    };
-    lecteur.readAsText(fichier);
-}
 
 /**
  * Détecte le format d'un fichier de configuration

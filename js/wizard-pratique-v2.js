@@ -989,8 +989,8 @@ const ETAPES_WIZARD = {
     // Bloc 9 des textes relus (15 oct. 2026, décision de Grégoire) : les étapes « Nombre
     // d'évaluations » et « Tes seuils personnels » sont retirées. Elles écrivaient
     // `nbEvaluationsPrevues` et `seuils` (va_bien, difficulte, grande_difficulte), qu'aucun écran
-    // ne lit : seules `detecterDefis` et `interpreterNiveau` de la configurable les lisent, et rien
-    // ne les appelle (#551). Les valeurs déjà enregistrées restent : la réédition les conserve
+    // ne lit : seules `detecterDefis` et `interpreterNiveau` de la configurable les lisaient, et rien
+    // ne les appelait (#551 ; les deux méthodes sont retirées depuis #1368, 1.305). Les valeurs déjà enregistrées restent : la réédition les conserve
     // (elles ne sont plus dans CHAMPS_EDITES_PAR_L_ASSISTANT).
 
     // ─────────────────────────────────────────────────────────────────────────

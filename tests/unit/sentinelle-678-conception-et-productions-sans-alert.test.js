@@ -80,8 +80,9 @@ describe('#678 · lot B — là où la suite dépendait de la lecture, le code a
     });
 
     it('l\'import des fichiers en attente dit son bilan : vert sans erreur, orange dès qu\'un fichier a échoué', () => {
-        const corps = tranche(lire('js/travaux-ui.js'), 'async function lancerImport(', 'async function ouvrirFichier(');
-        expect(corps).toContain("notifications[resultat.erreurs > 0 ? 'warning' : 'succes'](`Import terminé : ");
+        // 1.305, lot B (27 déc. 2026) : l'ancien chemin `lancerImport` est retiré ; la garde suit le chemin vivant.
+        const corps = tranche(lire('js/travaux-ui.js'), 'async function executerImportPipeline(', 'async function traiterDoublonsImport(');
+        expect(corps).toContain("notifications[resultat.erreurs > 0 ? 'warning' : 'succes'](msg, details.join(");
     });
 });
 
@@ -123,6 +124,7 @@ function monterGrilles() {
             modifier: async (k, mutateur, defaut) => { store[k] = await mutateur(k in store ? store[k] : defaut); return store[k]; }
         },
         cle: (k) => 'a2099_' + k, echapperHtml: (t) => String(t == null ? '' : t),
+        grilleTemplateActuelle: null,   // déclarée dans js/config.js en production, avant grilles.js
         alert: () => { throw new Error('alert() natif appelé (#678)'); },
         confirm: () => { throw new Error('aucune question attendue'); },
         notifications: { succes: noter('succes'), erreur: noter('erreur'), info: noter('info'), warning: noter('warning') },
@@ -133,9 +135,11 @@ function monterGrilles() {
 }
 
 describe('#678 · lot B — joué dans grilles.js', () => {
-    it('dupliquer une grille introuvable : avis d\'erreur, mots d\'avant', async () => {
+    it('garder en bibliothèque une grille introuvable : avis d\'erreur, mots d\'avant', async () => {
         const { win, vus } = monterGrilles();
-        await win.dupliquerGrille('GR_ABSENTE');
+        // 1.305, lot E (27 déc. 2026) : l'ancienne `dupliquerGrille` est retirée avec l'ancien éditeur ; le même avis
+        // se joue par une porte vivante, « Garder dans ma bibliothèque ».
+        await win.garderGrilleDansBibliotheque('GR_ABSENTE');
         expect(vus).toEqual([['erreur', 'Grille introuvable']]);
     });
 
@@ -148,7 +152,9 @@ describe('#678 · lot B — joué dans grilles.js', () => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LOT A DE LA 1.301 — plus aucune question du navigateur dans ces six fichiers.
-const QUESTIONS = { 'js/cartouches.js': [7, 0, 0], 'js/grilles.js': [10, 1, 1], 'js/echelles.js': [5, 1, 1], 'js/travaux-ui.js': [6, 0, 0], 'js/productions-import-export.js': [1, 0, 0] };
+const QUESTIONS = { 'js/cartouches.js': [7, 0, 0], 'js/grilles.js': [10, 0, 1], 'js/echelles.js': [5, 1, 1], 'js/travaux-ui.js': [5, 0, 0], 'js/productions-import-export.js': [1, 0, 0] };
+// 1.305, lot E (27 déc. 2026) : grilles.js perd sa seule saisie, le nom demandé par l'ancienne `dupliquerGrille`, retirée sans appelant.
+// 1.305, lot B (27 déc. 2026) : travaux-ui.js passe de 6 à 5, la question de l'ancien chemin `lancerImport` étant retirée avec lui.
 
 /** Les options d'un appel `uiDialogues.<methode>({ … })`, de son accolade ouvrante à celle qui la ferme. */
 function appelsDe(code, methode) {
@@ -306,5 +312,5 @@ describe('#678 · lot A (1.301) — joué : supprimer et retirer, dont le refus'
 // BREAK-TESTS VÉRIFIÉS le 23 déc. 2026 (chaque retour arrière rend le banc rouge, puis est annulé) :
 //   · un `alert('x')` remis dans js/echelles.js → « js/echelles.js : aucun alert() » rouge ;
 //   · `await` retiré devant la réserve du déplacement (grilles.js) → « supprimer une grille » rouge ;
-//   · `notifications.erreur('Grille introuvable')` remis en `alert(...)` dans `dupliquerGrille` → le banc joué
+//   · `notifications.erreur('Grille introuvable')` remis en `alert(...)` dans `garderGrilleDansBibliotheque` (refait le 27 déc. 2026, lot E de la 1.305) → le banc joué
 //     rouge (« alert() natif appelé (#678) »).

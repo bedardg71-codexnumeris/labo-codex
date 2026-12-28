@@ -438,25 +438,13 @@
         // Obtenir l'ID du trimestre actif
         const trimestreId = obtenirTrimestreId();
 
-        // ✅ AJOUT (28 janvier 2026) : Si trimestre archivé et template global,
-        // utiliser la copie archivée si elle existe
-        if (trimestreId && estTrimestreArchive()) {
-            // Cas 1: Template global (grilles, échelles, pratiques)
-            if (CLES_TEMPLATES_ARCHIVES.includes(nomCle)) {
-                const cleArchivee = `${trimestreId}_${nomCle}`;
-                // Vérifier si la copie archivée existe
-                if (db.getSync(cleArchivee, null) !== null) {
-                    return cleArchivee;
-                }
-                // Fallback vers la clé globale si pas de copie (rétrocompatibilité)
-            }
-
-            // Cas 2 (cartouches) RETIRÉ par S5/#623 : sous D2-A la famille composée
-            // `cartouches_<grilleId>` est namespacée comme toute clé namespacée, y
-            // compris hors archive. Le routage général plus bas rend la même valeur,
-            // sans le repli SILENCIEUX vers la clé globale — repli qui était la
-            // mécanique même du partage entre trimestres que ce lot referme.
-        }
+        // #629, M1 (1.305, lot C) : le test « trimestre archivé et modèle copié » qui
+        // vivait ici est RETIRÉ. Il rendait `<id>_<nomCle>` quand la copie d'archive
+        // existait ; depuis #358, les trois modèles (`CLES_TEMPLATES_ARCHIVES`) sont
+        // dans `CLES_NAMESPACEES`, et le routage général plus bas rend la même clé,
+        // copie ou non, archivé ou non. Le test lisait la base pour rien, à chaque
+        // résolution de clé. Même raisonnement que le « Cas 2 » des cartouches,
+        // retiré par S5/#623. La constante reste : `purgerCopiesModelesArchive` la lit.
 
         // Vérifier si c'est une clé globale (jamais namespacée sauf archive)
         // ⚠ S5/#623 : `cartouches_<grilleId>` N'EST PLUS ICI. Cette disjonction
@@ -524,16 +512,9 @@
             return cle(nomCle);
         }
 
-        // 1. Copie namespacée du trimestre source (templates archivés ou cartouches) :
-        //    si elle existe, c'est la version propre à ce trimestre (cas archivé, ou
-        //    futur régime hybride D-D1). Prioritaire sur la clé globale partagée.
-        if (CLES_TEMPLATES_ARCHIVES.includes(nomCle)) {
-            const cleCopie = `${trimestreSourceId}_${nomCle}`;
-            if (db.getSync(cleCopie, null) !== null) {
-                return cleCopie;
-            }
-            // Pas de copie → poursuivre le routage (globale partagée ou namespacée pure).
-        }
+        // 1. (#629, M1, 1.305 lot C) L'ancien test « copie namespacée du trimestre
+        //    source » est RETIRÉ, comme dans cle() : les trois modèles sont dans
+        //    `CLES_NAMESPACEES`, l'étape 3 rend la même clé sans lire la base.
 
         // 2. Clé globale partagée (jamais préfixée hors copie d'archivage).
         // ⚠ S5/#623 : `cartouches_<grilleId>` retirée d'ici, comme dans cle().

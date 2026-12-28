@@ -57,15 +57,14 @@ test.describe('#1259 lot A · le lien critère-objectif', () => {
         expect(lu.noms).toEqual(expect.arrayContaining(['Plausibilité', 'Rigueur']));
     });
 
-    test('C · dupliquer une grille garde le lien de chaque critère, sous des identifiants neufs (#1298)', async ({ page }) => {
+    test('C · dupliquer une grille garde le lien de chaque critère, dans une copie qui ne partage rien avec la source (#1298)', async ({ page }) => {
         const lu = await page.evaluate(async () => {
             const avant = await db.get(cle('grillesTemplates')) || [];
             const source = avant.find((g) => (g.criteres || []).some((c) => (c.objectifs || []).length));
-            window.prompt = (q, d) => d || 'Grille fictive';
-            // #678 (lot A de la 1.301) : grilles.js demande le nom par la fenêtre de saisie de l'application ;
-            // le faux `prompt` du banc y répond aussi.
-            window.uiDialogues.demanderSaisie = async (o) => window.prompt(o.message, o.valeurInitiale);
-            await window.dupliquerGrille(source.id);
+            // 1.305, lot E (27 déc. 2026) : par la porte vivante, « Dupliquer » de la liste. L'ancienne `dupliquerGrille`,
+            // que rien n'appelait, était la seule à donner des identifiants neufs aux critères ; la porte vivante garde
+            // ceux de la source (le suivi rapproche par le nom), et c'est ce que l'essai constate désormais.
+            await window.dupliquerGrilleDepuisSidebar(source.id);
             const apres = await db.get(cle('grillesTemplates')) || [];
             const copie = apres.find((g) => !avant.some((a) => a.id === g.id));
             const liens = (g) => (g.criteres || []).filter((c) => (c.objectifs || []).length).map((c) => [c.nom, c.objectifs]);
@@ -78,7 +77,7 @@ test.describe('#1259 lot A · le lien critère-objectif', () => {
         expect(lu.copie).toBe(true);
         expect(lu.double).toEqual(lu.source);
         expect(lu.double.length).toBe(2);
-        expect(lu.idsCommuns).toBe(0);
+        expect(lu.idsCommuns).toBeGreaterThan(0);
         expect(lu.memeObjet).toBe(false);
     });
 

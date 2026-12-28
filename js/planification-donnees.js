@@ -222,7 +222,32 @@ function supprimerCarte(carteId) {
     const donnees = getDonnees();
     if (!donnees || !donnees.cartes) return;
     delete donnees.cartes[carteId];
-    setDonnees(donnees);
+    // Refusé (trimestre clos, #1140) : la carte reste, ses notes aussi.
+    if (setDonnees(donnees) === false) return;
+    supprimerSeancesDeLaCarte(carteId);
+}
+
+/**
+ * 1.305, lot F (décision de Grégoire, 27 déc. 2026 : « oui, on supprime ») — LES NOTES DE
+ * SÉANCE PARTENT AVEC LEUR CARTE. Elles vivent hors de la carte, dans `planification_seances`,
+ * sous `<carte>::<leçon>` (#367). Supprimer la carte les laissait en base, invisibles :
+ * aucun écran ne pouvait plus les montrer ni les retirer.
+ * Source seulement : les notes des cartes supprimées AVANT ce lot restent où elles sont.
+ * Seules les entrées de CETTE carte partent (préfixe exact `<carteId>::`), jamais celles
+ * d'une carte dont l'id commence pareil (`carte_1` et `carte_10`).
+ */
+function supprimerSeancesDeLaCarte(carteId) {
+    try {
+        const seances = db.getSync(cle('planification_seances'), null);
+        if (!seances || typeof seances !== 'object') return;
+        const prefixe = carteId + '::';
+        const aRetirer = Object.keys(seances).filter(k => k.indexOf(prefixe) === 0);
+        if (aRetirer.length === 0) return;
+        aRetirer.forEach(k => { delete seances[k]; });
+        db.setSync(cle('planification_seances'), seances); // security-ok: retrait de données locales demandé par le geste « Supprimer la carte », aucune source externe
+    } catch (e) {
+        console.warn('[Planification] Retrait des notes de séance échoué :', e);
+    }
 }
 
 /**
@@ -613,8 +638,25 @@ function importerCarteDepuisTrimestre(trimestreSourceId, carteId) {
  * du trimestre actif.
  */
 function copierSeancesLecons(trimestreSourceId, carteSourceId, nouvelleCarteId, contenuCarte) {
+    _copierSeancesLeconsDepuis(trimestreSourceId + '_planification_seances', carteSourceId, nouvelleCarteId, contenuCarte);
+}
+
+/**
+ * #629, M7 (1.305, lot D) — DUPLIQUER UNE CARTE DANS LE MÊME TRIMESTRE.
+ * La copie garde les ids de ses leçons et reçoit un id de carte neuf : ses notes
+ * de séance (Objectif, Notes, activités) se cherchaient donc sous `<copie>::<leçon>`,
+ * où rien n'était écrit. La carte dupliquée s'ouvrait avec des leçons vides.
+ * Même copie que d'un trimestre à l'autre, la source étant le trimestre actif :
+ * lue sous `<carte source>::<leçon>`, écrite sous `<copie>::<leçon>`, sans rien
+ * écraser, l'original jamais touché.
+ */
+function copierSeancesLeconsDuTrimestreActif(carteSourceId, nouvelleCarteId, contenuCarte) {
+    _copierSeancesLeconsDepuis(cle('planification_seances'), carteSourceId, nouvelleCarteId, contenuCarte);
+}
+
+function _copierSeancesLeconsDepuis(cleStockageSource, carteSourceId, nouvelleCarteId, contenuCarte) {
     try {
-        const seancesSource = db.getSync(trimestreSourceId + '_planification_seances', {}) || {};
+        const seancesSource = db.getSync(cleStockageSource, {}) || {};
         const idsLecons = (contenuCarte.noeuds || []).filter(n => n.type === 'lecon').map(n => n.id);
         if (idsLecons.length === 0) return;
         const cible = db.getSync(cle('planification_seances'), {}) || {};
@@ -656,6 +698,7 @@ window.planificationDonnees = {
     // #1259 (1.287) : le contenu de toutes les cartes du trimestre, par identifiant, en lecture seule (les objectifs des critères).
     lireCartes: function () { const d = getDonnees(); return (d && d.cartes && typeof d.cartes === 'object') ? d.cartes : {}; },
     supprimerCarte: supprimerCarte,
+    copierSeancesLeconsDuTrimestreActif: copierSeancesLeconsDuTrimestreActif,   // #629, M7 : la carte dupliquée garde ses notes de séance
     initialiserSiNecessaire: initialiserSiNecessaire,
     migrerDonneesProto: migrerDonneesProto,
     importerDepuisBibliotheque: importerDepuisBibliotheque,

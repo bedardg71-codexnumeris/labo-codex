@@ -332,9 +332,11 @@ describe('T2 · (e) un fichier ancien ouvert par la case n\'apporte pas le démo
         expect(Object.keys(reste)).toContain('demo_presences');
     });
 
-    it('les trois entrées du format ancien passent par le retrait, avant l\'aperçu', () => {
+    // ↻ #469 (1.305, 27 déc. 2026) : trois → deux. La troisième entrée était `previsualiserConfigComplete`, sans
+    // appelant, retirée. Les deux qui restent sont celles de `previsualiserImport` (fichier .json et fichier .zip).
+    it('les deux entrées du format ancien passent par le retrait, avant l\'aperçu', () => {
         const appels = source.match(/configCompleteEnAttente = _sansLeDemoDuFichier\(configCompleteEnAttente\);[^\n]*\n\s*configCompleteEnAttente\._format = 'localStorage-brut';\n\s*afficherModalPreviewLocalStorageBrut\(configCompleteEnAttente,/g);
-        expect(appels).toHaveLength(3);
-        expect(source.match(/_format = 'localStorage-brut'/g)).toHaveLength(3);
+        expect(appels).toHaveLength(2);
+        expect(source.match(/_format = 'localStorage-brut'/g)).toHaveLength(2);
     });
 });

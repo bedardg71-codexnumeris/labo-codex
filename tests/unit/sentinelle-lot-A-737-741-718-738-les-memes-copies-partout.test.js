@@ -296,12 +296,14 @@ describe('E · complément 1.142.20 — dénominateur de C, rapport, « (sur N) 
 describe('D · un seul endroit pour chaque règle — aucun site ne recopie « non-remis », « non-recu » ni le filtre du commentaire', () => {
     const LECTEURS = ['js/profil-etudiant-calculs.js', 'js/pratiques/pratique-sommative.js', 'js/pratiques/pratique-configurable.js',
         'js/pratiques/pratique-pan-standards.js', 'js/pratiques/pratique-pan-specifications.js', 'js/snapshots.js', 'js/profil-etudiant-rapport.js'];
-    it('D1 · plus aucun filtre `e.retroactionFinale` dans les calculs du profil ni dans les familles (le lecteur dormant de STD, `_calculerMoyennesCriteresRecents`, excepté et nommé)', () => {
+    // ↻ #1368 (1.305, 27 déc. 2026) : le lecteur dormant de STD (`_calculerMoyennesCriteresRecents`), excepté et nommé
+    // jusqu'ici, est retiré avec les méthodes d'analyse sans lecteur. Il ne reste aucune exception.
+    it('D1 · plus aucun filtre `e.retroactionFinale` dans les calculs du profil ni dans les familles', () => {
         const calculs = sansCommentaires(source('js/profil-etudiant-calculs.js'));
         expect((calculs.match(/\.retroactionFinale\b/g) || []).length).toBe(0);
         const std = sansCommentaires(source('js/pratiques/pratique-pan-standards.js'));
-        const dormant = tranche(std, '    _calculerMoyennesCriteresRecents(da) {', '    _diagnostiquerForcesChallenges(moyennes) {');
-        expect((std.match(/\.retroactionFinale\b/g) || []).length).toBe((dormant.match(/\.retroactionFinale\b/g) || []).length);
+        expect((std.match(/\.retroactionFinale\b/g) || []).length).toBe(0);
+        expect(std).not.toMatch(/_calculerMoyennesCriteresRecents/);
     });
     it('D2 · les chaînes « non-remis » et « non-recu » ne sont lues que par `evaluationNonRemise`, dans le registre', () => {
         for (const f of LECTEURS) {
@@ -345,9 +347,10 @@ describe('D · un seul endroit pour chaque règle — aucun site ne recopie « n
         const affichage = sansCommentaires(source('js/profil-etudiant-sections-affichage.js'));
         expect(/evaluationEntreDansLaNote\(e\)/.test(tranche(affichage, 'function calculerDirectionsCriteres(da) {', 'const resultatParDefaut'))).toBe(true);
         expect(/const evaluationsDA = [^\n]*evaluationEntreDansLaNote\(e\)/.test(affichage)).toBe(true);
-        // Les lecteurs que ce banc n'exerce pas sous une pratique sommative : la performance des N derniers artefacts de STD
-        // (vivante : detecterDefis / genererCarte) et le compte de remises du rapport du profil.
-        expect(/evaluationEntreDansLaNote\(e\)/.test(corps('js/pratiques/pratique-pan-standards.js', '    _calculerIndicesTroisDerniersArtefacts(da) {', '        if (evaluationsEleve.length === 0) {'))).toBe(true);
+        // Le lecteur que ce banc n'exerce pas sous une pratique sommative : le compte de remises du rapport du profil.
+        // ↻ #1368 (1.305) : la performance des N derniers artefacts de STD (`_calculerIndicesTroisDerniersArtefacts`), qui
+        // n'était lue que par `detecterDefis`, est retirée avec elle ; elle ne revient pas.
+        expect(sansCommentaires(source('js/pratiques/pratique-pan-standards.js'))).not.toMatch(/_calculerIndicesTroisDerniersArtefacts|detecterDefis/);
         const rapport = sansCommentaires(source('js/profil-etudiant-rapport.js'));
         // #871, volet complétion (17 sept. 2026) : le rapport ne compte plus les remises lui-même — il lit le détail de la pratique
         // (réancré : la preuve portait sur son ancien compteur ; le compte réel est jugé par les trois complétions ci-dessus).

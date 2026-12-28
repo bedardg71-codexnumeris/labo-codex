@@ -2001,6 +2001,8 @@ function mentionCompensation(absence) {
 // peut-etre sans consommateur parce que le cablage du systeme de pratiques
 // n'est pas fini (#307), pas parce qu'elles sont perimees. Les retirer serait
 // trancher une direction d'architecture — cf. #551 au backlog.
+// ⮕ TRANCHE DEPUIS (#1368, 1.305, 27 dec. 2026) : les trois methodes sans lecteur (`detecterDefis`,
+// `identifierPattern`, `genererCibleIntervention`) sont sorties du contrat et retirees des quatre pratiques.
 //
 // ⮕ CE QU'ELLE MONTRAIT, et qui n'atteignait personne : un badge « RaI 1/2/3 »,
 // la cible d'intervention, le pattern actuel et le nombre de productions

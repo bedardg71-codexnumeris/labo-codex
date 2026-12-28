@@ -9024,10 +9024,6 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 .travaux-bandeau-doublon li.travaux-doublon-ligne:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
 .travaux-doublon-fichier { margin: 4px 0; font-style: italic; }
 .travaux-doublon-fichier code { background: rgba(0, 0, 0, 0.15); padding: 1px 6px; border-radius: var(--radius-petit); font-size: var(--taille-controle); }
-.travaux-doublon-renommer { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
-.travaux-doublon-renommer label { font-weight: 600; flex: 0 0 auto; }
-.travaux-doublon-renommer .controle-form { flex: 1 1 200px; min-width: 180px; }
-.travaux-doublon-feedback { flex: 1 1 100%; min-height: 1.2em; }
 
 /* Beta 99.30 : Bandeau d'avertissement dans la modale d'import quand la
    queue contient des fichiers correspondant à des étudiants d'un autre GC. */
@@ -10464,15 +10460,6 @@ body.mode-clair .bloc-rlo-separateur {
 }
 
 /* 🆕 BETA 91: Module grilles (optimisations Phase B) */
-.grille-texte-bleu-leger {
-    color: var(--bleu-leger);
-}
-
-.grille-nowrap {
-    white-space: nowrap;
-}
-
-
 .grille-mt-4 {
     margin-top: 4px;
 }
@@ -10483,17 +10470,6 @@ body.mode-clair .bloc-rlo-separateur {
 
 .grille-flex-1 {
     flex: 1;
-}
-
-.grille-flex-between-mb10 {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-}
-
-.grille-mr-20 {
-    margin-right: 20px;
 }
 
 .grille-texte-critique {
@@ -17857,13 +17833,6 @@ tr.ligne-import-ecartee td {
 
 .btn-supprimer-fichier:hover {
     background-color: var(--alerte-fond-erreur);
-}
-
-/* --- Import actions --- */
-.travaux-import-actions {
-    display: flex;
-    gap: 12px;
-    margin: 16px 0;
 }
 
 .travaux-select-production {
