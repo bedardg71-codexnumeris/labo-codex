@@ -91,8 +91,9 @@
         remplacer: 'Remplacer',
         retirer: 'Retirer',
         neRienChanger: 'Ne rien changer',
-        // LE REÇU D'UN GESTE DU MENU (28 déc. 2026, demande de Grégoire : « Annuler » à proximité du geste). PROPOSÉS par
-        // Claude Code, à relire par Grégoire : `recuInscrit`, `recuRemplace`, `recuRetire`.
+        // LE REÇU D'UN GESTE DU MENU (28 déc. 2026, demande de Grégoire : « Annuler » à proximité du geste). Validés par
+        // Grégoire le 28 déc. 2026 (10 h 59) : `recuInscrit`, `recuRemplace`, `recuRetire`. Les noms entre guillemets sont lus
+        // dans l'échelle de l'utilisateur (`_motDeLaValeur`) : aucun niveau n'est écrit ici.
         recuInscrit: (apres) => `Résultat inscrit : « ${apres} ».`,
         recuRemplace: (avant, apres) => `« ${avant} » remplacé par « ${apres} ».`,
         recuRetire: (avant) => `Résultat « ${avant} » retiré.`,
