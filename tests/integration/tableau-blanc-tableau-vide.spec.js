@@ -212,16 +212,19 @@ test.describe('tableau vide · écrire, quitter, retrouver', () => {
 });
 
 test.describe('tableau vide · les outils du lot', () => {
-    test('la barre d\'un tableau ne montre que Position, Gomme, Annuler, Rétablir, Stylo, Surligneur, couleur, épaisseur', async ({ page }) => {
+    test('la barre d\'un tableau montre les outils d\'Annoter dans leur ordre, sans le Polygone ; rien de ce qui ne vaut que pour un document', async ({ page }) => {
         await demarrer(page);
         await ouvrirLOutil(page);
         await nouveauTableau(page);
         const visibles = await page.evaluate((cadre) => [...document.querySelectorAll(cadre + ' .barre2-outils button')]
             .filter((b) => b.getClientRects().length > 0 && !b.closest('.barre2-pop'))
-            .map((b) => b.dataset.outil || b.id), CADRE);
-        expect(visibles).toEqual(['position', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur',
-            'travaux-barre2-couleur', 'travaux-barre2-epaisseur', 'model-btn-doigt', 'travaux-btn-reglages-annotation', 'travaux-btn-detacher-barre']);
-        // Aucune palette de Codes ou de Tampons au-dessus d'un tableau.
+            .map((b) => b.dataset.outil || b.dataset.famille || b.id), CADRE);
+        // ↻ lot B2 (28 déc. 2026) : Sélection, Dupliquer, Supprimer, Texte, Formes et Lignes ont rejoint la barre.
+        expect(visibles.filter((v) => ['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur', 'texte'].includes(v)))
+            .toEqual(['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur', 'texte']);
+        expect(visibles.slice(-5)).toEqual(['travaux-barre2-couleur', 'travaux-barre2-epaisseur', 'model-btn-doigt', 'travaux-btn-reglages-annotation', 'travaux-btn-detacher-barre']);
+        expect(visibles).not.toContain('polygone');
+        // Fermées tant qu'on ne les demande pas : aucune palette de Codes ou de Tampons au-dessus d'un tableau neuf.
         expect(await page.locator(CADRE + ' #travaux-palette-erreurs-fr:visible, ' + CADRE + ' #travaux-palette-tampons:visible').count()).toBe(0);
         // Ce qui ne vaut que pour un document n'est pas montré : pages, zoom du document.
         expect(await page.locator('#model-toolbar .model-doc-seul button:visible').count()).toBe(0);
@@ -435,8 +438,9 @@ test.describe('tableau vide · le menu des tableaux et les fonds', () => {
                 expect(g.dansLEcran, g.nom + ' est dans l\'écran').toBe(true);
                 expect(Math.min(g.l, g.h), g.nom + ' : cible de 44 px').toBeGreaterThanOrEqual(44);
             }
-            // Tableau ouvert, la barre du haut tient sur une rangée : le tableau garde sa hauteur.
-            expect(await page.evaluate(() => document.getElementById('model-toolbar').getBoundingClientRect().height)).toBeLessThan(60);
+            // Tableau ouvert, la barre du haut tient sur une rangée à 1180 px. ↻ lot B2 : à 820 px, les trois boutons des
+            // palettes (bibliothèque, Codes, Tampons) la font passer sur deux rangées, jamais plus.
+            expect(await page.evaluate(() => document.getElementById('model-toolbar').getBoundingClientRect().height)).toBeLessThan(largeur === 820 ? 100 : 60);
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'rien ne déborde en largeur').toBe(true);
         });
     }
