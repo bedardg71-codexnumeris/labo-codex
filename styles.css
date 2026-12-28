@@ -31005,6 +31005,110 @@ body.mode-clair {
 }
 .tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-clair); }
 .tableau-ordre { display: flex; gap: 6px; }
+/* Lot C3 (28 déc. 2026) : les vidéos posées sur un tableau (js/tableau-blanc-video.js). L'élément <video> est à sa place
+   dans l'ordre des couches, sous le surligneur et l'encre ; ses commandes sont au-dessus de tout, à la taille du doigt. */
+.tableau-videos {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    isolation: isolate;   /* l'ordre des vidéos entre elles ne dépasse pas leur couche */
+}
+.tableau-videos video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    background: #26323b;
+    object-fit: fill;
+}
+.tableau-videos-barres {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    pointer-events: none;
+}
+.tableau-video-barre {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+    box-shadow: 0 1px 6px rgba(10, 30, 40, 0.4);
+    pointer-events: auto;
+    touch-action: manipulation;
+    cursor: default;
+}
+.tableau-video-barre.sans-fichier { padding: 0; box-shadow: none; background: none; }
+.tableau-video-bouton {
+    flex: none;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.tableau-video-bouton img { width: 22px; height: 22px; display: block; margin: auto; filter: brightness(0) invert(0.9); }
+.mode-clair .tableau-video-bouton img { filter: brightness(0) invert(0.2); }
+.tableau-video-bouton:hover:not(:disabled) { background: rgba(127, 154, 168, 0.25); }
+.tableau-video-bouton:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: -2px; }
+.tableau-video-bouton:disabled { opacity: 0.35; cursor: default; }
+.tableau-video-choisir {
+    padding: 0 16px;
+    background: var(--surface-carte);
+    box-shadow: 0 1px 6px rgba(10, 30, 40, 0.4);
+    white-space: nowrap;
+}
+.tableau-video-choisir:hover:not(:disabled) { background: var(--surface-carte); text-decoration: underline; }
+.tableau-video-piste { position: relative; flex: 1 1 auto; min-width: 60px; height: 44px; }
+.tableau-video-piste input {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    touch-action: none;
+    cursor: pointer;
+}
+.tableau-video-piste input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(127, 154, 168, 0.55); }
+.tableau-video-piste input::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(127, 154, 168, 0.55); }
+.tableau-video-piste input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+    border: 2px solid var(--surface-carte);
+    border-radius: 50%;
+    background: var(--accent-primaire);
+}
+.tableau-video-piste input::-moz-range-thumb { width: 16px; height: 16px; border: 2px solid var(--surface-carte); border-radius: 50%; background: var(--accent-primaire); }
+/* Les repères des marqueurs. Le bouton de la barre ne va pas jusqu'aux bords : sa demi-largeur (10 px) de chaque côté. */
+.tableau-video-reperes { position: absolute; inset: 0 10px; pointer-events: none; }
+.tableau-video-reperes i {
+    position: absolute;
+    top: 5px;
+    width: 4px;
+    height: 10px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--texte-principal);
+}
+.tableau-video-heure { flex: none; padding: 0 6px; font-size: var(--taille-petit); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 /* Le sélecteur de fichiers du système s'ouvre par un champ que l'on ne voit pas. */
 .tableau-pose-fichier { display: none; }
 /* La fenêtre « Poser des pages d'un document » (js/tableau-blanc-pose.js). */

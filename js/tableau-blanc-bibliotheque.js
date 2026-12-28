@@ -440,7 +440,7 @@ async function dessinerVue(contenu, fond, lireImage) {
     document.body.appendChild(hote);
     var moteur = null;
     try {
-        moteur = M.creer(hote, { lireImage: lireImage, peutEcrire: function () { return false; } });
+        moteur = M.creer(hote, { videos: false, lireImage: lireImage, peutEcrire: function () { return false; } });
         moteur.ouvrir(C.normaliser(contenu), { fond: fond });
         moteur.toutVoir();
         // Les images se décodent après la première peinture : on attend qu'elles soient là, ou notées absentes.

@@ -33,8 +33,14 @@
    écrit dessus (js/tableau-blanc-contenu.js). « Cacher ce qui est écrit » ne peint plus que les images ; écrire le
    remontre. L'état n'est pas gardé : un tableau rouvert montre tout.
 
-   Dépendances, lues à l'appel : window.TableauBlancContenu, window.TableauBlancImages, window.travauxOutils.
-   Bancs : tests/integration/tableau-blanc-tableau-vide.spec.js, tableau-blanc-objets.spec.js, tableau-blanc-images.spec.js.
+   LES VIDÉOS (lot C3, 28 déc. 2026). Chacune est un élément de la page, entre les images et le surligneur
+   (js/tableau-blanc-video.js) ; le moteur lui donne sa place à chaque peinture. Écrire sur une vidéo l'arrête, et ce
+   qui est écrit ne se voit qu'à cet instant (`estMontre`). Sans son fichier, elle est un cadre, sur lequel on n'écrit pas.
+
+   Dépendances, lues à l'appel : window.TableauBlancContenu, window.TableauBlancImages, window.TableauBlancVideo,
+   window.travauxOutils.
+   Bancs : tests/integration/tableau-blanc-tableau-vide.spec.js, tableau-blanc-objets.spec.js, tableau-blanc-images.spec.js,
+   tableau-blanc-video.spec.js.
    =============================== */
 
 (function () {
@@ -53,6 +59,8 @@ var MARGE_DES_IMAGES = 0.5;     // en fenêtres : une image à moins d'une demi-
 var PART_DE_LA_FENETRE = 0.6;   // la largeur d'une image posée, au plus, en part de la fenêtre
 var DECALAGE_DE_POSE = 24;      // unités du tableau : l'écart d'une image posée avec la précédente
 var MOT_IMAGE_ABSENTE = 'Image absente de cet appareil';   // mot à valider par Grégoire (consigne du lot C, § 8)
+var COULEUR_CADRE_VIDEO = '#26323b';
+var COULEUR_NOM_VIDEO = '#eef3f6';
 var OUTILS_QUI_ECRIVENT = ['stylo', 'surligneur', 'gomme'];
 var OUTILS_DU_MOTEUR = ['position', 'stylo', 'surligneur', 'gomme'];
 
@@ -74,6 +82,9 @@ function borner(v, min, max) { return Math.min(max, Math.max(min, v)); }
  * @param {function(): void} [options.surStylet] - un stylet vient d'être reconnu (« Écrire au doigt » s'éteint)
  * @param {function(string): Promise<Blob|null>} [options.lireImage] - le fichier d'une image posée (lot C)
  * @param {function(): void} [options.surEcritCache] - « Cacher ce qui est écrit » vient de changer
+ * @param {boolean} [options.videos] - faux : aucune vidéo ne s'ouvre, toutes sont des cadres (la petite vue d'un modèle)
+ * @param {function(string): void} [options.choisirVideo] - « Choisir de nouveau » le fichier de la vidéo d'`id` donné
+ * @param {function(): void} [options.surVideoAbsente] - on a voulu écrire sur une vidéo dont le fichier n'est pas là
  */
 function creer(scene, options) {
     options = options || {};
@@ -145,9 +156,35 @@ function creer(scene, options) {
         idNeuf: idNeuf,
         peindreObjet: peindreObjet,
         finesse: function () { return ratio * vue.z; },
+        montre: estMontre,
+        instantDe: instantDe,
         ecritCache: function () { return ecritCache; },
         surSelection: function () { if (options.surSelection) options.surSelection(); }
     });
+
+    // Les vidéos posées (lot C3) : des éléments de la page, sous le surligneur et l'encre.
+    var videos = options.videos === false ? null : window.TableauBlancVideo.creer({
+        scene: scene,
+        dessous: canevasSurligneur,
+        objets: function () { return contenu.objets; },
+        vue: function () { return vue; },
+        telQuEnMain: objets.telQuEnMain,
+        surChange: function () { objets.purger(); demander({ encre: true, vif: true }); },
+        avantGeste: terminerGeste,
+        ecritCache: function () { return ecritCache; },
+        choisir: function (id) { if (options.choisirVideo) options.choisirVideo(id); }
+    });
+
+    /** L'objet se voit-il ? Ce qui est écrit sur une vidéo ne se voit que vidéo arrêtée à son instant. */
+    function estMontre(o) {
+        if (o.t === undefined || o.sur === undefined) return true;
+        var support = C.supportDe(contenu.objets, o.sur);
+        if (!support || !C.estVideo(support)) return true;
+        return !!videos && videos.marqueurMontre(support.id) === o.t;
+    }
+
+    /** L'instant auquel lier ce qui commence sur ce support : celui de la vidéo arrêtée ; null sur une image. */
+    function instantDe(support) { return videos && C.estVideo(support) ? videos.instantPourEcrire(support.id) : null; }
 
     function tailler() {
         if (ferme) return;
@@ -288,6 +325,8 @@ function creer(scene, options) {
      */
     function peindreObjet(ctx, o, rep) {
         if (C.estImage(o)) { peindreImage(ctx, o); return; }
+        if (C.estVideo(o)) { peindreCadreDeVideo(ctx, o); return; }
+        if (!estMontre(o)) return;
         rep = rep || C.repereDe(o, contenu.objets);
         if (!rep) return;
         var attache = rep !== C.REPERE_DU_TABLEAU;
@@ -333,6 +372,34 @@ function creer(scene, options) {
         }
     }
 
+    /* ----- le cadre d'une vidéo dont le fichier n'est pas là (lot C3) ----- */
+
+    /** Le texte, raccourci par la fin pour tenir dans `large` ; la police du contexte est déjà choisie. */
+    function raccourci(ctx, texte, large) {
+        if (ctx.measureText(texte).width <= large) return texte;
+        var n = texte.length;
+        while (n > 1 && ctx.measureText(texte.slice(0, n) + '\u2026').width > large) n--;
+        return texte.slice(0, n) + '\u2026';
+    }
+
+    /** Le cadre : le nom du fichier et le nombre de marqueurs, à la taille de l'écran. Rien quand la vidéo est ouverte. */
+    function peindreCadreDeVideo(ctx, o) {
+        if (videos && videos.aUnLecteur(o.id)) return;
+        var h = o.l * o.r, taille = Math.min(14 / vue.z, h / 4);
+        ctx.save();
+        ctx.fillStyle = COULEUR_CADRE_VIDEO;
+        ctx.fillRect(o.x, o.y, o.l, h);
+        ctx.fillStyle = COULEUR_NOM_VIDEO;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '600 ' + taille + 'px sans-serif';
+        var x = o.x + o.l / 2, y = o.y + Math.min(h / 4, 30 / vue.z);
+        ctx.fillText(raccourci(ctx, o.nom, o.l * 0.9), x, y);
+        ctx.font = taille + 'px sans-serif';
+        ctx.fillText(window.TableauBlancVideo.MOTS.marqueurs(C.marqueursDe(contenu.objets, o.id).length), x, y + taille * 1.5);
+        ctx.restore();
+    }
+
     /* ----- la peinture ----- */
 
     function demander(quoi) {
@@ -356,6 +423,7 @@ function creer(scene, options) {
         }
         if (aPeindre.encre) { aPeindre.encre = false; peindreEncre(); }
         if (aPeindre.vif) { aPeindre.vif = false; peindreVif(); }
+        if (videos) videos.placer();
     }
 
     function peindreFond() {
@@ -444,14 +512,16 @@ function creer(scene, options) {
         // Une image est tenue décodée un peu avant d'entrer dans la fenêtre ; plus loin, elle est libérée.
         var mx = MARGE_DES_IMAGES * largeur / vue.z, my = MARGE_DES_IMAGES * hauteur / vue.z;
         var fenetre = { x0: x0, y0: y0, x1: x1, y1: y1 };
-        var liste = contenu.objets;
+        var liste = contenu.objets, cadres = [];
         memoire.debutDePeinture();
         for (var i = 0; i < liste.length; i++) {
             var o = liste[i];
             if (!C.estConnu(o)) continue;   // un type inconnu reste dans le contenu et n'est pas dessiné
             if (C.estImage(o)) peindreImageProche(o, fenetre, mx, my);
-            else if (!ecritCache && !objets.estCache(o)) peindreEcrit(o, liste, fenetre);
+            else if (C.estVideo(o)) cadres.push(o);
+            else if (!ecritCache && !objets.estCache(o) && estMontre(o)) peindreEcrit(o, liste, fenetre);
         }
+        cadres.forEach(function (o) { if (!objets.estCache(o)) peindreCadreDeVideo(ctxImages, o); });   // une vidéo est au-dessus des images
         memoire.finDePeinture();
         coutEncre = performance.now() - debut;
     }
@@ -612,13 +682,37 @@ function creer(scene, options) {
         var g = { type: 'trait', source: source, id: idPointeur, avecPression: source === 'pen', dernier: null, rep: null,
             trait: C.nouveauTrait({ id: idNeuf(), outil: outil.id, couleur: outils().getCouleurActive(), epaisseur: outils().getEpaisseurActive() }) };
         var depart = versTableau(x, y);
-        var image = C.imageAuPoint(contenu.objets, depart[0], depart[1]);
+        var image = C.supportAuPoint(contenu.objets, depart[0], depart[1]);
         if (image) {
             g.trait.sur = image.id;
             g.trait.sl = image.l;
             g.rep = C.repereSur(image, image.l);
+            var instant = instantDe(image);
+            if (instant !== null) g.trait.t = instant;
         }
         return g;
+    }
+
+    /**
+     * On va écrire au point (x, y). Sur une vidéo ouverte : elle s'arrête. Sur une vidéo sans son fichier : rend faux,
+     * on n'écrit pas (ce serait lié à aucun instant).
+     */
+    function pretAEcrire(x, y) {
+        var m = versTableau(x, y);
+        var support = C.supportAuPoint(contenu.objets, m[0], m[1]);
+        if (!videos || !support || !C.estVideo(support)) return true;
+        if (!videos.estOuverte(support.id)) return false;
+        videos.arreter(support.id);
+        return true;
+    }
+
+    /** L'outil Position, un trimestre clos, une vidéo sans son fichier (c'est alors dit) : le geste déplace le tableau. */
+    function neFaitQueDeplacer(outil, x, y) {
+        var agit = window.TableauBlancObjets.prend(outil) || OUTILS_QUI_ECRIVENT.indexOf(outil.id) !== -1;
+        if (!agit || (options.peutEcrire && !options.peutEcrire())) return true;
+        if (outil.id === 'selection' || pretAEcrire(x, y)) return false;
+        if (options.surVideoAbsente) options.surVideoAbsente();
+        return true;
     }
 
     function surAppui(e) {
@@ -631,7 +725,7 @@ function creer(scene, options) {
 
         var outil = outilCourant();
         var pourLesObjets = window.TableauBlancObjets.prend(outil);
-        if ((!pourLesObjets && OUTILS_QUI_ECRIVENT.indexOf(outil.id) === -1) || (options.peutEcrire && !options.peutEcrire())) {
+        if (neFaitQueDeplacer(outil, x, y)) {
             commencerDeplacement(e, x, y, source);
             return;
         }
@@ -681,7 +775,7 @@ function creer(scene, options) {
         var touches = [];
         var liste = contenu.objets;
         liste.forEach(function (o) {
-            if (!C.estTrait(o)) return;
+            if (!C.estTrait(o) || !estMontre(o)) return;
             var rep = C.repereDe(o, liste);
             if (!rep) return;
             var da = a, db_ = b, r = rayon;
@@ -882,6 +976,7 @@ function creer(scene, options) {
     /* ----- les gestes de la barre ----- */
 
     function modifie() {
+        if (videos) videos.accorder();
         if (options.surModification) options.surModification();
     }
 
@@ -927,11 +1022,11 @@ function creer(scene, options) {
 
     /* ----- les images (lot C) ----- */
 
-    /** « Mettre devant » (vrai) ou « Mettre derrière » les images prises. Rend faux si rien ne change. */
+    /** « Mettre devant » (vrai) ou « Mettre derrière » les images et les vidéos prises. Rend faux si rien ne change. */
     function ordonnerSelection(devant) {
         terminerGeste();
         if (options.peutEcrire && !options.peutEcrire()) return false;
-        var g = C.reordonner(contenu.objets, objets.selection().filter(C.estImage), devant === true);
+        var g = C.reordonner(contenu.objets, objets.selection().filter(C.estSupport), devant === true);
         if (!g) return false;
         historique.noter(g);
         demander({ encre: true, vif: true });
@@ -939,7 +1034,7 @@ function creer(scene, options) {
         return true;
     }
 
-    /** Montre ou cache ce qui est écrit (traits, textes, formes, tampons) ; les images restent. */
+    /** Montre ou cache ce qui est écrit (traits, textes, formes, tampons) ; les images et les vidéos restent. */
     function cacherEcrit(oui) {
         oui = oui === true;
         if (ecritCache === oui) return;
@@ -948,6 +1043,32 @@ function creer(scene, options) {
         if (oui) objets.garderLesImages();   // ce qui est caché ne reste pas pris
         demander({ encre: true, vif: true });
         if (options.surEcritCache) options.surEcritCache();
+    }
+
+    /**
+     * La place d'un support neuf de `large` × `haut` pixels : au centre de ce qui est affiché, à sa taille sans dépasser
+     * une part de la fenêtre. Tant qu'un support a déjà ce centre, on décale (posés l'un sur l'autre, ils se cacheraient).
+     * @param {Array} neufs - ce qui se pose dans le même geste
+     */
+    function placeDePose(large, haut, neufs) {
+        var r = haut / large;
+        var l = Math.min(large, PART_DE_LA_FENETRE * largeur / vue.z, PART_DE_LA_FENETRE * hauteur / vue.z / r);
+        l = Math.max(24, Math.round(l * 10) / 10);
+        var cx = vue.x + largeur / vue.z / 2, cy = vue.y + hauteur / vue.z / 2;
+        var occupe = function (o) { return C.estSupport(o) && Math.abs(o.x + o.l / 2 - cx) < 1 && Math.abs(o.y + o.l * o.r / 2 - cy) < 1; };
+        while (contenu.objets.some(occupe) || neufs.some(occupe)) { cx += DECALAGE_DE_POSE; cy += DECALAGE_DE_POSE; }
+        return { x: Math.round((cx - l / 2) * 10) / 10, y: Math.round((cy - l * r / 2) * 10) / 10, l: l, r: Math.round(r * 10000) / 10000 };
+    }
+
+    /** Pose des supports neufs, tous pris. UN geste : Annuler les retire tous. */
+    function poserSupports(poses) {
+        var g = C.ajouter(contenu.objets, poses);
+        if (!g) return [];
+        historique.noter(g);
+        objets.prendre(poses);
+        demander({ encre: true, vif: true });
+        modifie();
+        return poses;
     }
 
     /**
@@ -962,26 +1083,48 @@ function creer(scene, options) {
         var posees = [];
         images.forEach(function (i) {
             if (!i || !i.img || !(i.largeur > 0) || !(i.hauteur > 0)) return;
-            var r = i.hauteur / i.largeur;
-            // À sa taille, sans dépasser une part de la fenêtre, ni en largeur ni en hauteur.
-            var l = Math.min(i.largeur, PART_DE_LA_FENETRE * largeur / vue.z, PART_DE_LA_FENETRE * hauteur / vue.z / r);
-            l = Math.max(24, Math.round(l * 10) / 10);
-            var cx = vue.x + largeur / vue.z / 2, cy = vue.y + hauteur / vue.z / 2;
-            // Une place libre : tant qu'une image a déjà ce centre, on décale (deux images de tailles différentes
-            // posées l'une sur l'autre au même centre se cacheraient).
-            var occupe = function (o) { return C.estImage(o) && Math.abs(o.x + o.l / 2 - cx) < 1 && Math.abs(o.y + o.l * o.r / 2 - cy) < 1; };
-            while (contenu.objets.some(occupe) || posees.some(occupe)) { cx += DECALAGE_DE_POSE; cy += DECALAGE_DE_POSE; }
-            var x = cx - l / 2, y = cy - l * r / 2;
-            posees.push({ id: idNeuf(), k: 'image', img: String(i.img), x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, l: l, r: Math.round(r * 10000) / 10000 });
+            posees.push(Object.assign({ id: idNeuf(), k: 'image', img: String(i.img) }, placeDePose(i.largeur, i.hauteur, posees)));
         });
-        var g = C.ajouter(contenu.objets, posees);
-        if (!g) return [];
-        historique.noter(g);
         posees.forEach(function (o) { memoire.oublier(o.img); });   // un fichier noté absent avant d'être rangé est relu
-        objets.prendre(posees);
+        return poserSupports(posees);
+    }
+
+    /* ----- les vidéos (lot C3) ----- */
+
+    /**
+     * Pose une vidéo de l'appareil, comme une image. Le fichier est retenu le temps de la page, jamais rangé.
+     * @param {File} fichier
+     * @param {{nom: string, taille: number, duree: number, largeur: number, hauteur: number}} mesures - `TableauBlancVideo.sonder`
+     * @returns {Array} l'objet posé, seul ; vide si on ne peut pas écrire
+     */
+    function poserVideo(fichier, mesures) {
+        terminerGeste();
+        if (!videos || (options.peutEcrire && !options.peutEcrire())) return [];
+        window.TableauBlancVideo.retenir(fichier);
+        return poserSupports([Object.assign({ id: idNeuf(), k: 'video', nom: mesures.nom, taille: mesures.taille, duree: mesures.duree }, placeDePose(mesures.largeur, mesures.hauteur, []))]);
+    }
+
+    /**
+     * Rend son fichier à une vidéo. Le même : rien ne change sur le tableau. Un autre, que la personne a accepté : ses
+     * nom, poids, durée et proportions remplacent les anciens, sur cette vidéo et ses copies, d'un geste que l'on peut
+     * annuler ; au trimestre clos, il s'ouvre sans rien écrire.
+     */
+    function ouvrirVideo(id, fichier, mesures) {
+        terminerGeste();
+        var o = C.supportDe(contenu.objets, id);
+        if (!videos || !o || !C.estVideo(o)) return;
+        window.TableauBlancVideo.retenir(fichier);
+        if (o.nom === mesures.nom && o.taille === mesures.taille) videos.accorder();
+        else if (options.peutEcrire && !options.peutEcrire()) videos.forcer(id, fichier);
+        else {
+            var champs = { nom: mesures.nom, taille: mesures.taille, duree: mesures.duree, r: Math.round(mesures.hauteur / mesures.largeur * 10000) / 10000 };
+            historique.noter(C.echanger(contenu.objets, contenu.objets
+                .filter(function (v) { return C.estVideo(v) && v.nom === o.nom && v.taille === o.taille; })
+                .map(function (v) { return { avant: v, apres: Object.assign({}, v, champs) }; })));
+            objets.purger();
+            modifie();
+        }
         demander({ encre: true, vif: true });
-        modifie();
-        return posees;
     }
 
     /**
@@ -1002,6 +1145,7 @@ function creer(scene, options) {
         vuePeinte = null;
         coutEncre = 0;
         tailler();
+        if (videos) videos.accorder();
         demander({ fond: true, encre: true, vif: true });
     }
 
@@ -1009,6 +1153,7 @@ function creer(scene, options) {
         abandonnerGeste();
         objets.fermer();
         ferme = true;
+        if (videos) videos.fermer();
         memoire.fermer();
         clearTimeout(minuterieGlisse);
         if (observateur) observateur.disconnect();
@@ -1045,6 +1190,9 @@ function creer(scene, options) {
         dupliquerSelection: dupliquerSelection,
         ordonnerSelection: ordonnerSelection,
         poserImages: poserImages,
+        poserVideo: poserVideo,
+        ouvrirVideo: ouvrirVideo,
+        videos: function () { return videos ? videos.etat() : []; },   // pour les bancs
         cacherEcrit: cacherEcrit,
         ecritEstCache: function () { return ecritCache; },
         saisieEnCours: function () { return objets.saisieEnCours(); },

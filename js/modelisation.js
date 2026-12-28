@@ -960,9 +960,9 @@
         var pris = tableau.moteur.selection();
         var rienDePris = pris.length === 0;
         cadre.querySelectorAll('#travaux-btn-supprimer, #travaux-btn-dupliquer').forEach(function(b) { b.disabled = rienDePris; });
-        // « Mettre devant », « Mettre derrière » : seulement quand une image est prise.
+        // « Mettre devant », « Mettre derrière » : seulement quand une image ou une vidéo est prise.
         var ordre = document.getElementById('model-tableau-ordre');
-        if (ordre) ordre.classList.toggle('u-hide', !pris.some(window.TableauBlancContenu.estImage));
+        if (ordre) ordre.classList.toggle('u-hide', !pris.some(window.TableauBlancContenu.estSupport));
     }
 
     function marquerEcritCache() {
@@ -970,7 +970,7 @@
         if (bouton) bouton.setAttribute('aria-pressed', tableau && tableau.moteur.ecritEstCache() ? 'true' : 'false');
     }
 
-    /** « Cacher ce qui est écrit » : seules les images restent ; écrire, ou un second toucher, remontre tout. */
+    /** « Cacher ce qui est écrit » : seules les images et les vidéos restent ; écrire, ou un second toucher, remontre tout. */
     function basculerEcritCache() {
         if (tableau) tableau.moteur.cacherEcrit(!tableau.moteur.ecritEstCache());
     }
@@ -1156,11 +1156,13 @@
             surSelection: mettreAJourBoutonsDuTableau,
             surStylet: function() { marquerEcrireAuDoigt(false); },
             lireImage: function(idFichier) { return travauxStockage.recupererBlob(idFichier); },
-            surEcritCache: marquerEcritCache
+            surEcritCache: marquerEcritCache,
+            choisirVideo: choisirVideoDeNouveau,
+            surVideoAbsente: direVideoAbsente
         });
         var imagesVues = {};
         window.TableauBlancContenu.fichiersDesImages(contenu.objets).forEach(function(i) { imagesVues[i] = true; });
-        tableau = { id: id, trimestreId: trimestreId, moteur: moteur, aEnregistrer: false, minuterie: 0, minuterieVue: 0, enCours: null, refusDit: false, echecDit: false, ferme: false, imagesVues: imagesVues };
+        tableau = { id: id, trimestreId: trimestreId, moteur: moteur, aEnregistrer: false, minuterie: 0, minuterieVue: 0, enCours: null, refusDit: false, echecDit: false, videoAbsenteDite: false, ferme: false, imagesVues: imagesVues };
         travauxAnnotation.setContext({ moteur: moteurPourLaBarre });
 
         mettreAJourPlaceholder();
@@ -1317,6 +1319,72 @@
         });
         if (!pages || !pages.length) return;
         await rangerPuisPoser(t, pages.map(function(p) { return function() { return Promise.resolve(p); }; }));
+    }
+
+    /* ----- les vidéos (lot C3) ----- */
+
+    // Mots proposés (consigne du lot C3, § 8), à valider par Grégoire ; ceux des commandes sont dans js/tableau-blanc-video.js.
+    var MOTS_VIDEO = {
+        illisible: ['Vid\u00e9o non pos\u00e9e', 'Ce navigateur ne sait pas lire ce fichier vid\u00e9o. Essaie un fichier MP4 (H.264).'],
+        illisibleDeNouveau: ['Vid\u00e9o non ouverte', 'Ce navigateur ne sait pas lire ce fichier vid\u00e9o. Rien n\u2019a chang\u00e9 sur le tableau.'],
+        absente: ['Fichier de la vid\u00e9o \u00e0 choisir', 'Pour \u00e9crire sur cette vid\u00e9o, touche d\u2019abord \u00ab\u00a0Choisir de nouveau\u00a0\u00bb\u00a0: ce que tu \u00e9cris se lie \u00e0 un instant du film.'],
+        autre: {
+            titre: 'Ce n\u2019est pas le m\u00eame fichier',
+            message: function(attendu, choisi) {
+                return 'Le tableau attend ' + attendu + '. Tu as choisi ' + choisi + '. Si le film n\u2019est pas le m\u00eame, ce qui est \u00e9crit dessus ne tombera pas aux bons moments.';
+            },
+            confirmer: 'Utiliser ce fichier'
+        }
+    };
+
+    /** Choisit une vidéo et la sonde. Null si on annule, ou si le navigateur ne la lit pas (dit avec `mots`). */
+    async function choisirEtSonder(mots) {
+        var fichier = await window.TableauBlancPose.choisirVideo();
+        if (!fichier) return null;
+        try {
+            return { fichier: fichier, mesures: await window.TableauBlancVideo.sonder(fichier) };
+        } catch (e) {
+            if (typeof notifications !== 'undefined') notifications.erreur(mots[0], mots[1]);
+            return null;
+        }
+    }
+
+    /** « Vidéo… » : une vidéo de l'appareil. Le fichier y reste ; seuls son nom, son poids et sa durée vont au tableau. */
+    async function poserVideo() {
+        var t = tableau;
+        if (!t || !tableauPeutEcrire()) return;
+        var choix = await choisirEtSonder(MOTS_VIDEO.illisible);
+        if (!choix || tableau !== t) return;
+        if (t.moteur.poserVideo(choix.fichier, choix.mesures).length) travauxOutils.setOutilActif('selection');
+    }
+
+    function direLeFichier(v) {
+        return '\u00ab\u00a0' + v.nom + '\u00a0\u00bb (' + window.TableauBlancVideo.minutes(v.duree) + ', ' + window.TailleFichier.dire(v.taille, { decimales: 1 }) + ')';
+    }
+
+    /** « Choisir de nouveau » : le fichier de la vidéo `id`. Un autre fichier n'est pris qu'après un avertissement. */
+    async function choisirVideoDeNouveau(id) {
+        var t = tableau;
+        var choix = t && await choisirEtSonder(MOTS_VIDEO.illisibleDeNouveau);
+        if (!choix || tableau !== t) return;
+        var attendu = window.TableauBlancContenu.supportDe(t.moteur.contenu().objets, id);
+        if (!attendu) return;
+        if (!window.TableauBlancVideo.estLeMeme(attendu, choix.mesures)) {
+            var oui = await uiDialogues.confirmerAction({
+                titre: MOTS_VIDEO.autre.titre,
+                message: MOTS_VIDEO.autre.message(direLeFichier(attendu), direLeFichier(choix.mesures)),
+                texteConfirmer: MOTS_VIDEO.autre.confirmer
+            });
+            if (!oui || tableau !== t) return;
+        }
+        t.moteur.ouvrirVideo(id, choix.fichier, choix.mesures);
+    }
+
+    /** On a voulu écrire sur une vidéo sans son fichier : dit une fois par ouverture du tableau. */
+    function direVideoAbsente() {
+        if (!tableau || tableau.videoAbsenteDite || typeof notifications === 'undefined') return;
+        tableau.videoAbsenteDite = true;
+        notifications.info(MOTS_VIDEO.absente[0], MOTS_VIDEO.absente[1]);
     }
 
     /* ----- les gestes du menu ----- */
@@ -1512,6 +1580,7 @@
         // Les images (lot C)
         poserPhotos: poserPhotos,
         poserPages: poserPages,
+        poserVideo: poserVideo,
         basculerEcritCache: basculerEcritCache,
         imageDevant: function() { if (tableau) tableau.moteur.ordonnerSelection(true); },
         imageDerriere: function() { if (tableau) tableau.moteur.ordonnerSelection(false); },

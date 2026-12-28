@@ -35,7 +35,7 @@ var PROBLEMES_MAX = 20;   // au-delà, le paquet est déjà refusé : inutile de
 var MOTIF_FORME = /^[A-Za-z0-9_-]{1,60}$/;
 // Les champs qui sont des nombres. Un nombre démesuré écrit dans le fichier (1e999) devient `null` à la copie du paquet :
 // un `null` à leur place, ou dans une liste, est donc refusé.
-var CHAMPS_NOMBRES = ['e', 'x', 'y', 'l', 'r', 'sl', 'width', 'height', 'fontSize', 'lineWidth', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'opacity', 'amplitude', 'wavelength'];
+var CHAMPS_NOMBRES = ['e', 'x', 'y', 'l', 'r', 'sl', 't', 'taille', 'duree', 'width', 'height', 'fontSize', 'lineWidth', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'opacity', 'amplitude', 'wavelength'];
 
 var MOTS = {
     rappelImages: function (n) {
@@ -43,6 +43,12 @@ var MOTS = {
             + ' Elles partent avec lui\u00a0: n\u2019y laisse aucune image qui montre un \u00e9l\u00e8ve ou son nom.';
     },
     rappelDroit: 'Assure-toi d\u2019avoir le droit de partager ces images\u00a0: le fichier est publi\u00e9 sous licence Creative Commons.',
+    // Lot C3 (28 déc. 2026), à valider par Grégoire.
+    rappelVideos: function (n) {
+        return (n === 1 ? 'Ce tableau porte une vid\u00e9o. Elle ne part pas' : 'Ce tableau porte ' + n + ' vid\u00e9os. Elles ne partent pas')
+            + '\u00a0: la personne qui importe le tableau choisira ' + (n === 1 ? 'son fichier' : 'leurs fichiers') + ' sur son appareil. '
+            + (n === 1 ? 'Le nom du fichier part\u00a0: assure-toi qu\u2019il ne nomme' : 'Les noms des fichiers partent\u00a0: assure-toi qu\u2019ils ne nomment') + ' aucun \u00e9l\u00e8ve.';
+    },
     rappelTampons: function (n) {
         return (n === 1 ? 'Ce tableau porte un tampon ou un symbole \u00e0 toi.' : 'Ce tableau porte ' + n + ' tampons ou symboles \u00e0 toi.')
             + ' La personne qui importe le tableau ne le' + (n === 1 ? '' : 's') + ' verra pas\u00a0: seuls ceux de Luciole s\u2019affichent partout.';
@@ -366,6 +372,8 @@ async function exporter(id) {
     var auteur = (window.BibliothequeUI && window.BibliothequeUI.obtenirAuteurActif) ? window.BibliothequeUI.obtenirAuteurActif() : '';
     var n = prepare.medias.length, personnels = objetsPersonnels(prepare.entite.contenu, window.travauxOutils);
     var rappels = n ? [MOTS.rappelImages(n), MOTS.rappelDroit] : [];
+    var nVideos = prepare.entite.contenu.objets.filter(C().estVideo).length;
+    if (nVideos) rappels.push(MOTS.rappelVideos(nVideos));
     if (personnels) rappels.push(MOTS.rappelTampons(personnels));
     return window.partageExport.exporterEntite(prepare.entite, TYPE, {
         medias: prepare.medias,
