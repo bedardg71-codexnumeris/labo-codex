@@ -122,7 +122,6 @@
   "onPointerDown": 47,
   "onKeyDown": 38,
   "appliquerRedimensionnement": 35,
-  "dessinerForme": 36,
   "retablir": 32
  },
  "js/travaux-export-pdf.js": {
