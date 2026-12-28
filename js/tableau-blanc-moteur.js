@@ -829,8 +829,10 @@ function creer(scene, options) {
         echelleDuGeste = e.scale;
     }
     function surGesteFin(e) { e.preventDefault(); }
-    function surToucher(e) { e.preventDefault(); }   // ni défilement de la page, ni retour arrière de Safari
-    function surMenuContextuel(e) { e.preventDefault(); }
+    // Ni défilement de la page, ni retour arrière de Safari. SAUF dans la zone de saisie d'un texte : un toucher annulé n'y
+    // place pas le curseur, n'y prend pas un mot et n'ouvre pas « Copier, Coller » (essai iPad de Grégoire, 28 déc.).
+    function surToucher(e) { if (!objets.estLaZoneDeSaisie(e.target)) e.preventDefault(); }
+    function surMenuContextuel(e) { if (!objets.estLaZoneDeSaisie(e.target)) e.preventDefault(); }
 
     /** Le clavier ne va au tableau que s'il est à l'écran, qu'on n'écrit pas dans un champ et qu'aucune fenêtre n'est ouverte. */
     function clavierPourLeTableau(e) {
