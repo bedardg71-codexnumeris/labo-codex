@@ -21,7 +21,22 @@
    Sans trimestre, pas de tableau : les boucles du démarrage rapatrient un nom du registre vers le trimestre actif,
    pas une famille de clés ; une liste écrite sans trimestre y arriverait sans ses contenus.
 
-   Dépendances, lues à l'appel : db, window.TableauBlancRangement, window.TableauBlancContenu.
+   LES IMAGES (lot C, 28 déc. 2026). Une photo ou une page posée sur un tableau est un FICHIER du magasin
+   (`travauxStockage`), jamais une valeur du contenu. Deux choses le désignent :
+   - LA LISTE DU TRIMESTRE, `<trimestre>_imagesTableauBlanc` : une fiche par fichier,
+         { id, nomFichier, typeMIME, tailleFichier, largeur, hauteur, dateImport }
+     C'est une liste de fichiers du codex (js/codex.js, LISTES_DE_FICHIERS) : le codex emporte ses fichiers, son
+     ouverture ne les retire pas, la recherche des fichiers restés ne les propose pas. ⛔ Sans fiche dans cette liste,
+     une image serait retirée sans bruit à l'ouverture d'un codex.
+   - LA FICHE DU TABLEAU, `images: [ids]` : les fichiers que SON contenu désigne, tenue à jour à chaque écriture du
+     contenu. Elle sert à savoir, sans lire les contenus, si un autre tableau du trimestre désigne encore un fichier.
+   L'ORDRE : le fichier, puis sa fiche dans la liste (`inscrireImage`), puis seulement le contenu et la fiche du
+   tableau. Un fichier n'est RETIRÉ (`libererImages`) que si plus aucun tableau du trimestre ne le désigne (sa fiche
+   sort alors de la liste), puis si plus aucune liste d'aucun trimestre ne le désigne (le fichier sort du magasin) ;
+   celui qui appelle le fait à la fermeture du tableau, jamais tant qu'Annuler peut ramener l'image.
+
+   Dépendances, lues à l'appel : db, window.TableauBlancRangement, window.TableauBlancContenu ; pour les images,
+   window.travauxStockage et window.Codex (la règle de ce qu'une liste désigne).
    Banc : tests/unit/tableau-blanc-tableaux.test.js.
    =============================== */
 
@@ -30,13 +45,18 @@
 
 var NOM_LISTE = 'tableauxBlancs';
 var NOM_CONTENU = 'tableauBlanc';
+var NOM_IMAGES = 'imagesTableauBlanc';
 var PREFIXE_ID = 'TB_';
+var PREFIXE_IMAGE = 'TI_';
 
 /** La clé de la liste des tableaux d'un trimestre. */
 function cleListe(trimestreId) { return trimestreId + '_' + NOM_LISTE; }
 
 /** La clé du contenu d'un tableau. */
 function cleContenu(trimestreId, id) { return trimestreId + '_' + NOM_CONTENU + '_' + id; }
+
+/** La clé de la liste des images posées sur les tableaux d'un trimestre. */
+function cleImages(trimestreId) { return trimestreId + '_' + NOM_IMAGES; }
 
 function _fiches(valeur) {
     return Array.isArray(valeur) ? valeur.filter(function (f) { return f && typeof f === 'object' && f.id; }) : [];
@@ -142,6 +162,7 @@ function creer(trimestreId, options) {
     var maintenant = (options.jour || new Date());
     var id = _idNeuf();
     window.db.setSync(cleContenu(trimestreId, id), options.contenu || C.vide());
+    var images = C.fichiersDesImages(options.contenu && options.contenu.objets);
     return _modifierListe(trimestreId, function (liste) {
         var fiche = {
             id: id,
@@ -150,6 +171,8 @@ function creer(trimestreId, options) {
             dateCreation: maintenant.toISOString(),
             dateModification: maintenant.toISOString()
         };
+        // Une copie partage les images de l'original : mêmes fichiers, déjà inscrits à la liste du trimestre.
+        if (images.length) fiche.images = images;
         var groupe = window.TableauBlancRangement.groupeAEcrire(options.groupeActif || null);
         if (groupe) fiche.groupeCoursId = groupe;
         liste.push(fiche);
@@ -196,12 +219,19 @@ async function dupliquer(trimestreId, id, options) {
     });
 }
 
-/** Supprime un tableau : la fiche d'abord, le contenu ensuite. */
+/**
+ * Supprime un tableau : la fiche d'abord, le contenu ensuite. Rend les fichiers d'images que sa fiche désignait :
+ * à l'appelant de les libérer (`libererImages`), une fois la fiche partie.
+ * @returns {string[]}
+ */
 function supprimer(trimestreId, id) {
+    var images = [];
     _modifierListe(trimestreId, function (liste) {
+        liste.forEach(function (f) { if (f && f.id === id && Array.isArray(f.images)) images = f.images.slice(); });
         return [liste.filter(function (f) { return !f || f.id !== id; }), true];
     });
     window.db.removeSync(cleContenu(trimestreId, id));
+    return images;
 }
 
 /**
@@ -218,8 +248,109 @@ async function enregistrerContenu(trimestreId, id, contenu) {
         console.error('[Tableau blanc] Le tableau n\'a pas pu être enregistré :', e && e.name);
         return false;
     }
-    modifierFiche(trimestreId, id, function (f) { f.dateModification = new Date().toISOString(); });
+    var images = window.TableauBlancContenu.fichiersDesImages(contenu && contenu.objets);
+    modifierFiche(trimestreId, id, function (f) {
+        f.dateModification = new Date().toISOString();
+        if (images.length) f.images = images; else delete f.images;
+    });
     return true;
+}
+
+/* ----- les images (lot C) ----- */
+
+function lireImages(trimestreId) {
+    if (!trimestreId) return [];
+    return _fiches(window.db.getSync(cleImages(trimestreId), []));
+}
+
+function idImageNeuf() {
+    if (typeof window.genererIdUnique === 'function') return window.genererIdUnique(PREFIXE_IMAGE);
+    return PREFIXE_IMAGE + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+/**
+ * Range une image : LE FICHIER D'ABORD, sa fiche dans la liste du trimestre ensuite. Un échec du fichier rejette et
+ * n'inscrit rien. Après cet appel, le fichier est désigné : le poser sur un tableau peut suivre.
+ * @param {string} trimestreId
+ * @param {Blob} blob - l'image déjà réduite (JPEG)
+ * @param {{nom?: string, largeur: number, hauteur: number}} mesures
+ * @returns {Promise<Object>} la fiche inscrite
+ */
+async function inscrireImage(trimestreId, blob, mesures) {
+    if (!trimestreId) throw new Error('sans trimestre');
+    var id = idImageNeuf();
+    await window.travauxStockage.stockerBlob(id, blob, '', '', { notifier: false });
+    var fiche = {
+        id: id,
+        nomFichier: id + '.jpg',
+        typeMIME: blob.type || 'image/jpeg',
+        tailleFichier: blob.size,
+        largeur: mesures.largeur,
+        hauteur: mesures.hauteur,
+        source: 'tableau-blanc',
+        dateImport: new Date().toISOString()
+    };
+    var laCle = cleImages(trimestreId);
+    var lue = window.db.getSync(laCle, []);
+    window.db.setSync(laCle, (Array.isArray(lue) ? lue.slice() : []).concat([fiche]));
+    return fiche;
+}
+
+/** Les fichiers que désignent les tableaux du trimestre, par leur fiche (`images`) : `{ id: true }`. */
+function imagesDesTableaux(trimestreId) {
+    var ids = {};
+    lireListe(trimestreId).forEach(function (f) {
+        (Array.isArray(f.images) ? f.images : []).forEach(function (id) { ids[id] = true; });
+    });
+    return ids;
+}
+
+/** Vrai si aucune liste de fichiers (tous trimestres, démo comprise) ne désigne plus cet id. Règle : js/codex.js. */
+function _plusAucuneListeNeDesigne(id) {
+    var C = window.Codex;
+    if (!C || typeof C.idsReferencesParLesListes !== 'function' || typeof C.cleReferenceDesFichiers !== 'function') return false;
+    var donnees = {};
+    (window.db.keysSync() || []).forEach(function (k) {
+        if (C.cleReferenceDesFichiers(k)) donnees[k] = window.db.getSync(k, null);
+    });
+    return !C.idsReferencesParLesListes(donnees)[id];
+}
+
+/**
+ * Libère des images que le tableau qu'on ferme (ou qu'on supprime) ne désigne plus. Pour chaque id :
+ *   - un tableau du trimestre le désigne encore (sa fiche) : rien ne bouge ;
+ *   - sinon sa fiche sort de la liste du trimestre ;
+ *   - puis, si plus aucune liste d'aucun trimestre ne le désigne, le fichier sort du magasin.
+ * ⛔ Dans le doute (règle du codex absente, échec), le fichier RESTE : une image de trop se retrouve, une image
+ * retirée à tort est perdue. Ne touche jamais qu'aux ids reçus.
+ * @param {string} trimestreId
+ * @param {string[]} ids - les fichiers à examiner
+ * @returns {Promise<{sorties: string[], retires: string[]}>} `sorties` : sortis de la liste ; `retires` : sortis du magasin
+ */
+async function libererImages(trimestreId, ids) {
+    var rapport = { sorties: [], retires: [] };
+    if (!trimestreId || !Array.isArray(ids) || ids.length === 0) return rapport;
+    var encore = imagesDesTableaux(trimestreId);
+    var aSortir = {};
+    ids.forEach(function (id) { if (id && !encore[id]) aSortir[id] = true; });
+    if (Object.keys(aSortir).length === 0) return rapport;
+    var laCle = cleImages(trimestreId);
+    var lue = window.db.getSync(laCle, []);
+    if (Array.isArray(lue) && lue.some(function (f) { return f && aSortir[f.id]; })) {
+        window.db.setSync(laCle, lue.filter(function (f) { return !f || !aSortir[f.id]; }));
+    }
+    rapport.sorties = Object.keys(aSortir);
+    for (var i = 0; i < rapport.sorties.length; i++) {
+        var id = rapport.sorties[i];
+        if (!_plusAucuneListeNeDesigne(id)) continue;
+        try {
+            await window.travauxStockage.supprimerBlob(id);
+            rapport.retires.push(id);
+        } catch (e) {
+            console.warn('[Tableau blanc] Une image n\'a pas pu être retirée du magasin :', e && e.name);
+        }
+    }
+    return rapport;
 }
 
 window.TableauBlancTableaux = {
@@ -227,6 +358,12 @@ window.TableauBlancTableaux = {
     NOM_CONTENU: NOM_CONTENU,
     cleListe: cleListe,
     cleContenu: cleContenu,
+    NOM_IMAGES: NOM_IMAGES,
+    cleImages: cleImages,
+    lireImages: lireImages,
+    inscrireImage: inscrireImage,
+    imagesDesTableaux: imagesDesTableaux,
+    libererImages: libererImages,
     tableauxAffiches: tableauxAffiches,
     nomPropose: nomPropose,
     nomDeLaCopie: nomDeLaCopie,

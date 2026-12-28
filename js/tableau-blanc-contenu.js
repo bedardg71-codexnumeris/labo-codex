@@ -14,8 +14,15 @@
        { id, k: 'tampon', autocollantId, x, y, width, height, tint?, texteTampon? }
    Les coordonnées sont en unités du tableau (1 = un pixel à 100 %), à une décimale. La pression va de 0 à 100 ;
    0 : le pointeur n'en donnait pas (souris, doigt). L'épaisseur est celle de la glissière d'Annoter.
-   Deux noms sont RÉSERVÉS pour les lots suivants et ne servent pas ici : `sur` (l'objet auquel un trait est attaché)
-   et `t` (l'instant d'une vidéo).
+   Lot C (photos et pages de documents) :
+       { id, k: 'image', img, x, y, l, r }   `img` : l'id du fichier au magasin ; `l` : la largeur en unités du tableau ;
+           `r` : la hauteur sur la largeur. Les images se peignent SOUS le surligneur et l'encre, dans leur ordre.
+   UN OBJET ATTACHÉ À UNE IMAGE porte `sur` (l'`id` de l'objet image) et `sl` (la largeur de l'image quand il a été
+   écrit). Ses coordonnées sont alors dans le REPÈRE DE L'IMAGE : comptées de son coin haut gauche, dans une unité qui
+   vaut `image.l / sl` unité du tableau (1 au moment d'écrire). Déplacer ou agrandir l'image ne réécrit donc aucun
+   objet attaché : il la suit, son dessin est le même, agrandi d'un bloc (allure et épaisseur comprises).
+   Un objet attaché dont l'image n'est plus dans la liste n'est ni dessiné ni touché ; il reste dans le contenu.
+   Un nom reste RÉSERVÉ pour un lot suivant : `t` (l'instant d'une vidéo).
 
    ⛔ UN TYPE INCONNU EST GARDÉ TEL QUEL. Un codex écrit par une version plus récente peut porter des objets que
    celle-ci ne sait pas dessiner : ils restent dans la liste, à leur rang, et ne sont ni dessinés ni touchés par la
@@ -76,8 +83,16 @@ function estTampon(o) {
     return !!o && o.k === 'tampon' && _nombres(o, ['x', 'y', 'width', 'height']);
 }
 
+/** Une photo ou une page de document posée sur le tableau (lot C). */
+function estImage(o) {
+    return !!o && o.k === 'image' && typeof o.img === 'string' && o.img !== '' && _nombres(o, ['x', 'y', 'l', 'r']) && o.l > 0 && o.r > 0;
+}
+
 /** Un objet que cette version sait dessiner, toucher et déplacer. */
-function estConnu(o) { return estTrait(o) || estForme(o) || estTexte(o) || estTampon(o); }
+function estConnu(o) { return estTrait(o) || estForme(o) || estTexte(o) || estTampon(o) || estImage(o); }
+
+/** Ce qui est ÉCRIT : tout objet connu qui n'est pas une image (« Cacher ce qui est écrit » le cache). */
+function estEcrit(o) { return estConnu(o) && !estImage(o); }
 
 var LIGNES = ['ligne', 'fleche', 'ondule', 'pointille', 'surligneur'];
 
@@ -198,7 +213,86 @@ function boiteDe(o, mesurer) {
         var haut = o.y - (o.fontSize || 14);
         return [o.x, haut, o.x + m.largeur, haut + m.hauteur];
     }
+    if (estImage(o)) return [o.x, o.y, o.x + o.l, o.y + o.l * o.r];
     return [o.x, o.y, o.x + o.width, o.y + o.height];
+}
+
+/* ----- le repère d'un objet attaché à une image (lot C) ----- */
+
+var REPERE_DU_TABLEAU = { x: 0, y: 0, k: 1, image: null };
+var _rangs = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+/** L'objet image d'`id` donné dans la liste, ou null. Le rang trouvé est gardé, et revérifié à chaque lecture. */
+function imageDe(liste, id) {
+    var rangs = _rangs ? _rangs.get(liste) : null;
+    if (!rangs) { rangs = {}; if (_rangs) _rangs.set(liste, rangs); }
+    var o = liste[rangs[id]];
+    if (o && o.id === id && estImage(o)) return o;
+    for (var i = 0; i < liste.length; i++) {
+        if (liste[i] && liste[i].id === id && estImage(liste[i])) { rangs[id] = i; return liste[i]; }
+    }
+    delete rangs[id];
+    return null;
+}
+
+/** Le repère que donne une image à ce qui lui est attaché avec la largeur de référence `sl`. */
+function repereSur(image, sl) {
+    return { x: image.x, y: image.y, k: sl > 0 ? image.l / sl : 1, image: image };
+}
+
+/**
+ * Le repère des coordonnées d'un objet : `{ x, y, k, image }` (un point (a, b) de l'objet est en (x + a·k, y + b·k) sur
+ * le tableau). Un objet libre : le repère du tableau. Un objet attaché dont l'image manque : null.
+ */
+function repereDe(o, liste) {
+    if (!o || o.sur === undefined || o.sur === null || estImage(o)) return REPERE_DU_TABLEAU;
+    var image = imageDe(liste, o.sur);
+    return image ? repereSur(image, o.sl) : null;
+}
+
+/** L'objet est-il attaché à l'une de ces images (objets image) ? */
+function estAttacheA(o, images) {
+    return !!o && o.sur !== undefined && o.sur !== null && !estImage(o) && images.some(function (i) { return i.id === o.sur; });
+}
+
+/** Les objets de la liste attachés à l'une de ces images. */
+function attachesA(liste, images) {
+    if (!images.length) return [];
+    return liste.filter(function (o) { return estAttacheA(o, images); });
+}
+
+/** La boîte d'un objet SUR LE TABLEAU, sans son épaisseur ; null si son image manque. */
+function boiteAuTableau(o, liste, mesurer) {
+    var rep = repereDe(o, liste);
+    if (!rep) return null;
+    var b = boiteDe(o, mesurer);
+    return rep === REPERE_DU_TABLEAU ? b : [rep.x + b[0] * rep.k, rep.y + b[1] * rep.k, rep.x + b[2] * rep.k, rep.y + b[3] * rep.k];
+}
+
+/** La demi-épaisseur d'un objet, en unités du tableau. */
+function margeAuTableau(o, liste) {
+    var rep = repereDe(o, liste);
+    return rep ? margeDe(o) * rep.k : 0;
+}
+
+/** L'image la plus haute sous le point (le dernier objet image de la liste qui le contient), ou null. */
+function imageAuPoint(liste, x, y) {
+    for (var i = liste.length - 1; i >= 0; i--) {
+        var o = liste[i];
+        if (estImage(o) && x >= o.x && x <= o.x + o.l && y >= o.y && y <= o.y + o.l * o.r) return o;
+    }
+    return null;
+}
+
+/**
+ * Attache à `image` un objet NEUF dont les coordonnées sont celles du tableau : une copie, dans le repère de l'image
+ * telle qu'elle est maintenant (une unité y vaut une unité du tableau).
+ */
+function attache(o, image) {
+    var c = decale(o, -image.x, -image.y);
+    c.sur = image.id;
+    c.sl = image.l;
+    return c;
 }
 
 function _distanceAuSegment(px, py, ax, ay, bx, by) {
@@ -244,19 +338,40 @@ function touche(o, x, y, tolerance, mesurer) {
     return x >= b[0] - tolerance && x <= b[2] + tolerance && y >= b[1] - tolerance && y <= b[3] + tolerance;
 }
 
-/** Le plus haut des objets que le point touche (le dernier de la liste), ou null. */
-function objetAuPoint(liste, x, y, tolerance, mesurer) {
-    for (var i = liste.length - 1; i >= 0; i--) if (touche(liste[i], x, y, tolerance, mesurer)) return liste[i];
-    return null;
+/** Le point du tableau (x, y) touche-t-il l'objet, là où il est dessiné (dans son repère) ? */
+function toucheAuTableau(o, liste, x, y, tolerance, mesurer) {
+    var rep = repereDe(o, liste);
+    if (!rep) return false;
+    if (rep === REPERE_DU_TABLEAU) return touche(o, x, y, tolerance, mesurer);
+    return touche(o, (x - rep.x) / rep.k, (y - rep.y) / rep.k, tolerance / rep.k, mesurer);
 }
 
-/** Les objets connus dont la boîte croise le rectangle `[x1, y1, x2, y2]`. */
-function objetsDansLeRectangle(liste, r, mesurer) {
+/**
+ * L'objet que le point touche, ou null : le plus haut de ce qui est écrit (le dernier de la liste), sinon la plus
+ * haute des images, qui sont toutes dessous. Une image ne se prend pas par sa marge : il faut la toucher.
+ * @param {{imagesSeules?: boolean}} [options] - `imagesSeules` : ce qui est écrit est caché, on ne le touche pas
+ */
+function objetAuPoint(liste, x, y, tolerance, mesurer, options) {
+    var i;
+    if (!(options && options.imagesSeules)) {
+        for (i = liste.length - 1; i >= 0; i--) {
+            if (!estImage(liste[i]) && toucheAuTableau(liste[i], liste, x, y, tolerance, mesurer)) return liste[i];
+        }
+    }
+    return imageAuPoint(liste, x, y);
+}
+
+/**
+ * Les objets connus dont la boîte croise le rectangle `[x1, y1, x2, y2]`.
+ * @param {{imagesSeules?: boolean}} [options]
+ */
+function objetsDansLeRectangle(liste, r, mesurer, options) {
     var x1 = Math.min(r[0], r[2]), y1 = Math.min(r[1], r[3]), x2 = Math.max(r[0], r[2]), y2 = Math.max(r[1], r[3]);
+    var seules = !!(options && options.imagesSeules);
     return liste.filter(function (o) {
-        if (!estConnu(o)) return false;
-        var b = boiteDe(o, mesurer);
-        return b[0] <= x2 && b[2] >= x1 && b[1] <= y2 && b[3] >= y1;
+        if (!estConnu(o) || (seules && !estImage(o))) return false;
+        var b = boiteAuTableau(o, liste, mesurer);
+        return !!b && b[0] <= x2 && b[2] >= x1 && b[1] <= y2 && b[3] >= y1;
     });
 }
 
@@ -269,6 +384,8 @@ function boiteCommune(objets, mesurer) {
     });
     return x1 === Infinity ? null : [x1, y1, x2, y2];
 }
+
+function _arrondiFin(v) { return Math.round(v * 100) / 100; }
 
 /**
  * Une COPIE de l'objet, chaque point passé par `f(x, y) → [x, y]`. L'objet reçu n'est pas changé : un geste se défait
@@ -290,6 +407,10 @@ function _transforme(o, f, facteur) {
     } else if (estTampon(o)) {
         a = f(o.x, o.y); c.x = _arrondi(a[0]); c.y = _arrondi(a[1]);
         if (facteur) { c.width = _arrondi(o.width * facteur[0]); c.height = _arrondi(o.height * facteur[1]); }
+    } else if (estImage(o)) {
+        // Une image garde ses proportions : seule sa largeur change, `r` reste.
+        a = f(o.x, o.y); c.x = _arrondi(a[0]); c.y = _arrondi(a[1]);
+        if (facteur) c.l = Math.max(1, _arrondi(o.l * facteur[0]));
     }
     return c;
 }
@@ -323,10 +444,12 @@ function boutDeplace(o, bout, x, y) {
  */
 function etendue(objets, mesurer) {
     var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
-    (objets || []).forEach(function (o) {
+    var liste = objets || [];
+    liste.forEach(function (o) {
         if (!estConnu(o)) return;
-        var b = boiteDe(o, mesurer);
-        var m = margeDe(o);
+        var b = boiteAuTableau(o, liste, mesurer);
+        if (!b) return;
+        var m = margeAuTableau(o, liste);
         if (b[0] - m < x1) x1 = b[0] - m;
         if (b[1] - m < y1) y1 = b[1] - m;
         if (b[2] + m > x2) x2 = b[2] + m;
@@ -398,6 +521,31 @@ function ajouter(liste, objets) {
     return { type: 'ajout', objets: objets.slice() };
 }
 
+/**
+ * Met des objets tout devant (`devant` vrai : à la fin de la liste) ou tout derrière (au début), dans leur ordre, et
+ * rend le geste qui le défait (null si la liste est déjà ainsi).
+ */
+function reordonner(liste, objets, devant) {
+    var pris = objets.filter(function (o) { return liste.indexOf(o) !== -1; });
+    if (!pris.length) return null;
+    var avant = liste.slice();
+    var reste = avant.filter(function (o) { return pris.indexOf(o) === -1; });
+    var dansLOrdre = avant.filter(function (o) { return pris.indexOf(o) !== -1; });
+    var apres = devant ? reste.concat(dansLOrdre) : dansLOrdre.concat(reste);
+    if (apres.every(function (o, i) { return o === avant[i]; })) return null;
+    _remplacer(liste, apres);
+    return { type: 'remplacement', avant: avant, apres: apres };
+}
+
+/** Les ids de fichier (`img`) que désignent les images d'une liste d'objets, sans doublon, dans l'ordre. */
+function fichiersDesImages(objets) {
+    var vus = {}, ids = [];
+    (Array.isArray(objets) ? objets : []).forEach(function (o) {
+        if (estImage(o) && !vus[o.img]) { vus[o.img] = true; ids.push(o.img); }
+    });
+    return ids;
+}
+
 /** Vide la liste et rend le geste qui le défait (null si elle était vide). */
 function toutEffacer(liste) {
     if (liste.length === 0) return null;
@@ -465,8 +613,23 @@ window.TableauBlancContenu = {
     estForme: estForme,
     estTexte: estTexte,
     estTampon: estTampon,
+    estImage: estImage,
+    estEcrit: estEcrit,
     estConnu: estConnu,
     estLigne: estLigne,
+    REPERE_DU_TABLEAU: REPERE_DU_TABLEAU,
+    imageDe: imageDe,
+    repereSur: repereSur,
+    repereDe: repereDe,
+    estAttacheA: estAttacheA,
+    attachesA: attachesA,
+    boiteAuTableau: boiteAuTableau,
+    margeAuTableau: margeAuTableau,
+    imageAuPoint: imageAuPoint,
+    attache: attache,
+    toucheAuTableau: toucheAuTableau,
+    reordonner: reordonner,
+    fichiersDesImages: fichiersDesImages,
     margeDe: margeDe,
     mesureEstimee: mesureEstimee,
     boiteDe: boiteDe,

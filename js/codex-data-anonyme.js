@@ -287,6 +287,8 @@ var CLES_LAISSEES = {
     // Tableau blanc, lot B (28 déc. 2026) : ni le nom d'un tableau, ni ce qu'on y a écrit à la main ne peuvent être
     // relus par une machine pour en retirer un nom d'élève. Rien ne part ; le contenu : voir PREFIXES_LAISSES.
     tableauxBlancs: 'les tableaux du tableau blanc portent des noms et de l\'écriture à la main ; ils ne partent pas',
+    // Lot C (28 déc. 2026) : une photo ou une page de document peut montrer un nom, un visage, une copie. Aucune ne part.
+    imagesTableauBlanc: 'les images posées sur les tableaux du tableau blanc ne partent pas',
     confidentielEtudiants: 'les informations confidentielles ne partent pas',
     resultatsUlterieurs: 'les résultats ultérieurs ne partent pas (#1074)',
     elevesDesinscrits: 'la trace des élèves supprimés ne part pas',

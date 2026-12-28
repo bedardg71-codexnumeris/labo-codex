@@ -112,7 +112,7 @@ async function attendreEnregistre(page) {
 
 /** La part de pixels non blancs d'une couche du tableau (0 : rien de peint). */
 const encre = (page, rang) => page.evaluate((rang) => {
-    const c = document.querySelectorAll('#model-tableau-scene canvas')[rang];
+    const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[rang];
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     let n = 0;
     for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
@@ -304,7 +304,7 @@ test.describe('tableau vide · les outils du lot', () => {
         // Sur l'axe de l'aller-retour et au cœur de la boucle, chaque point du tableau est de l'encre.
         const trous = await page.evaluate(() => {
             const t = { vue: window.modelisation.tableauOuvert().moteur.vue() };
-            const c = document.querySelectorAll('#model-tableau-scene canvas')[2];
+            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[2];
             const k = c.width / c.getBoundingClientRect().width;
             const x = c.getContext('2d');
             const points = [];

@@ -30949,6 +30949,76 @@ body.mode-clair {
     display: none;
 }
 
+/* Lot C (28 déc. 2026) : les images posées sur un tableau.
+   « Cacher ce qui est écrit » est un bouton à bascule : enfoncé, il prend la couleur d'un outil choisi. */
+.tableau-menu-image { display: inline-flex; }
+.tableau-menu-image .actions-dropdown { white-space: nowrap; }
+.tableau-btn-bascule[aria-pressed="true"] {
+    background: var(--bleu-principal);
+    border-color: var(--bleu-principal);
+    color: #ffffff;
+}
+/* Ce qui se pose SUR le tableau, en haut à droite : « Cacher ce qui est écrit », toujours ; « Mettre devant » et
+   « Mettre derrière », quand une image est prise. La barre du haut n'a plus de place à 1180 px. */
+.tableau-sur-scene {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+#model-conteneur-document:not(.tableau-ouvert) .tableau-sur-scene { display: none; }
+.tableau-sur-scene .travaux-btn-zoom {
+    min-height: 44px;
+    background: var(--surface-carte, #ffffff);
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+}
+.tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-principal); }
+.tableau-ordre { display: flex; gap: 6px; }
+/* Le sélecteur de fichiers du système s'ouvre par un champ que l'on ne voit pas. */
+.tableau-pose-fichier { display: none; }
+/* La fenêtre « Poser des pages d'un document » (js/tableau-blanc-pose.js). */
+.tableau-pages-fenetre { width: min(760px, 94vw); }
+.tableau-pages-section { max-height: 70vh; overflow-y: auto; }
+.tableau-pages-sources { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.tableau-pages-sous-titre { margin: 4px 0 0; font-weight: 600; }
+.tableau-pages-documents { align-self: stretch; max-height: 160px; overflow-y: auto; }
+.tableau-pages-documents .actif { outline: 2px solid var(--bleu-principal); outline-offset: -2px; }
+.tableau-pages-etat { min-height: 1.4em; margin: 8px 0; }
+.tableau-pages-annotations { display: flex; align-items: center; gap: 6px; margin: 8px 0; min-height: 44px; }
+.tableau-pages-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+}
+.tableau-pages-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border: 2px solid var(--bordure-claire, #c8d2da);
+    border-radius: 6px;
+    background: var(--surface-carte, #ffffff);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.tableau-pages-page[aria-pressed="true"] {
+    border-color: var(--bleu-principal);
+    box-shadow: 0 0 0 2px var(--bleu-principal);
+}
+.tableau-pages-vignette {
+    width: 100%;
+    min-height: 90px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--bordure-claire, #c8d2da);
+}
+
 /* B2 : le tableau porte toute la barre d'Annoter, sauf le Polygone (il se trace sommet par sommet : pas de ce lot). */
 #model-conteneur-document.tableau-ouvert [data-outil="polygone"] {
     display: none;

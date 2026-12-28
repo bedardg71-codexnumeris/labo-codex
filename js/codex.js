@@ -40,7 +40,10 @@ const DOSSIER_TRAVAUX = 'travaux';
 // même id que leurs métadonnées). Le codex emporte les fichiers des trois, rangés côte à côte dans
 // DOSSIER_TRAVAUX, et le manifeste les déclare (`contenu.listesDeFichiers`) : un codex d'avant
 // ne les déclare pas, et l'absence de leurs fichiers n'y est pas un manque.
-const LISTES_DE_FICHIERS = ['fichiersTravaux', 'corbeilleFichiers', 'fichiersModelisation'];
+// Tableau blanc, lot C (28 déc. 2026) : `imagesTableauBlanc`, les photos et les pages posées sur les tableaux du
+// trimestre (js/tableau-blanc-tableaux.js). Une liste de fiches à `id`, comme les trois autres : chaque règle qui lit
+// ces listes (codex écrit, ouvert, réuni ; purge ; fichiers restés ; trimestre supprimé) la lit sans rien changer.
+const LISTES_DE_FICHIERS = ['fichiersTravaux', 'corbeilleFichiers', 'fichiersModelisation', 'imagesTableauBlanc'];
 
 // Clés de stockage (non namespacées — globales)
 // Migré de _classeur_* vers _codex_* — voir _migrerClesClasseurVersCodex()
@@ -354,7 +357,8 @@ function _clesDesListesDeFichiers(cles, listes) {
 // Tableau blanc, lot A (27 déc. 2026) : `demo_fichiersModelisation`, les documents ouverts au tableau blanc pendant la
 // démo. Avant ce lot, leur liste était commune aux trimestres et à la démo ; sans ce nom, un document ouvert en démo ne
 // serait plus reconnu comme étant du démo.
-var LISTES_DU_DEMO = ['demo_fichiersTravaux', 'demo_corbeilleFichiers', 'demo_annotationsTravaux', 'demo_fichiersModelisation'];
+// Lot C (28 déc. 2026) : `demo_imagesTableauBlanc`, les images posées sur un tableau pendant la démo.
+var LISTES_DU_DEMO = ['demo_fichiersTravaux', 'demo_corbeilleFichiers', 'demo_annotationsTravaux', 'demo_fichiersModelisation', 'demo_imagesTableauBlanc'];
 
 function _estCleDuDemo(cle) {
     return typeof cle === 'string' && cle.indexOf('demo_') === 0;
@@ -901,7 +905,8 @@ var MOTS_DU_TRAVAIL_SANS_TRIMESTRE = {
     presences: ['présence', 'présences'],
     fichiersTravaux: ['fichier de production', 'fichiers de production'],
     fichiersModelisation: ['document du tableau blanc', 'documents du tableau blanc'],   // tableau blanc, lot A (mots à valider)
-    tableauxBlancs: ['tableau du tableau blanc', 'tableaux du tableau blanc']   // tableau blanc, lot B (mots à valider)
+    tableauxBlancs: ['tableau du tableau blanc', 'tableaux du tableau blanc'],   // tableau blanc, lot B (mots à valider)
+    imagesTableauBlanc: ['image du tableau blanc', 'images du tableau blanc']   // tableau blanc, lot C (mots à valider)
 };
 
 /** Le travail d'avant tout trimestre d'un espace (trimestres.js en tient la règle) ; `donnees` omis : le stockage. */
@@ -3410,6 +3415,7 @@ var MOTS_DES_ELEMENTS = {
     corbeilleFichiers: ['production à la corbeille', 'productions à la corbeille'],
     fichiersModelisation: ['document du tableau blanc', 'documents du tableau blanc'],   // tableau blanc, lot A (27 déc. 2026)
     tableauxBlancs: ['tableau du tableau blanc', 'tableaux du tableau blanc'],   // tableau blanc, lot B (28 déc. 2026, mots à valider)
+    imagesTableauBlanc: ['image du tableau blanc', 'images du tableau blanc'],   // tableau blanc, lot C (28 déc. 2026, mots à valider)
     chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation'],   // #1186 : le mot de l'écran Rythme
     dossiersService: ['dossier d\'aide', 'dossiers d\'aide'],   // 1.290, lot B : une rangée par dossier qui diffère
     groupeEtudiants: ['élève', 'élèves'],   // 1.299, lot B bis : la liste des élèves se réunit élève par élève

@@ -26,8 +26,15 @@
    Le moteur ne connaît ni la base ni les trimestres : il reçoit un contenu, le change, et prévient par
    `surModification`. Celui qui le monte (js/modelisation.js) enregistre.
 
-   Dépendances, lues à l'appel : window.TableauBlancContenu, window.travauxOutils.
-   Banc : tests/integration/tableau-blanc-moteur.spec.js.
+   LES IMAGES (lot C, 28 déc. 2026). Photos et pages de documents ont leur canevas, SOUS le surligneur et l'encre ;
+   il glisse avec eux pendant un déplacement lourd. Le moteur ne décode que les images proches de la fenêtre, à la
+   taille utile, et libère les autres (js/tableau-blanc-images.js, `creerMemoire`). Ce qui commence sur une image lui
+   est attaché (`sur`) et se dessine dans SON repère : déplacer ou agrandir l'image ne réécrit rien de ce qui est
+   écrit dessus (js/tableau-blanc-contenu.js). « Cacher ce qui est écrit » ne peint plus que les images ; écrire le
+   remontre. L'état n'est pas gardé : un tableau rouvert montre tout.
+
+   Dépendances, lues à l'appel : window.TableauBlancContenu, window.TableauBlancImages, window.travauxOutils.
+   Bancs : tests/integration/tableau-blanc-tableau-vide.spec.js, tableau-blanc-objets.spec.js, tableau-blanc-images.spec.js.
    =============================== */
 
 (function () {
@@ -42,6 +49,10 @@ var REPOS_APRES_GLISSE = 140;   // ms sans mouvement avant de redessiner l'encre
 var MARGE_TOUT_VOIR = 48;   // px d'écran autour de ce que « Tout voir » montre
 var OPACITE_SURLIGNEUR = 0.5;
 var COULEUR_MOTIF = 'rgba(120, 138, 156, 0.5)';
+var MARGE_DES_IMAGES = 0.5;     // en fenêtres : une image à moins d'une demi-fenêtre du bord est tenue décodée
+var PART_DE_LA_FENETRE = 0.6;   // la largeur d'une image posée, au plus, en part de la fenêtre
+var DECALAGE_DE_POSE = 24;      // unités du tableau : l'écart d'une image posée avec la précédente
+var MOT_IMAGE_ABSENTE = 'Image absente de cet appareil';   // mot à valider par Grégoire (consigne du lot C, § 8)
 var OUTILS_QUI_ECRIVENT = ['stylo', 'surligneur', 'gomme'];
 var OUTILS_DU_MOTEUR = ['position', 'stylo', 'surligneur', 'gomme'];
 
@@ -61,6 +72,8 @@ function borner(v, min, max) { return Math.min(max, Math.max(min, v)); }
  * @param {function(): void} [options.surVue] - la place ou l'agrandissement vient de changer
  * @param {function(): void} [options.surSelection] - ce qui est pris vient de changer (Dupliquer et Supprimer)
  * @param {function(): void} [options.surStylet] - un stylet vient d'être reconnu (« Écrire au doigt » s'éteint)
+ * @param {function(string): Promise<Blob|null>} [options.lireImage] - le fichier d'une image posée (lot C)
+ * @param {function(): void} [options.surEcritCache] - « Cacher ce qui est écrit » vient de changer
  */
 function creer(scene, options) {
     options = options || {};
@@ -87,6 +100,7 @@ function creer(scene, options) {
     var vuePeinte = null;           // la vue du dernier redessin de l'encre (pour la faire glisser)
     var minuterieGlisse = 0;
     var ferme = false;
+    var ecritCache = false;         // « Cacher ce qui est écrit » : seules les images sont peintes ; jamais gardé
 
     var chemins = typeof WeakMap === 'function' ? new WeakMap() : null;
 
@@ -100,15 +114,24 @@ function creer(scene, options) {
     }
     scene.classList.add('tableau-scene');
     var canevasFond = couche('tableau-couche-fond');
+    var canevasImages = couche('tableau-couche-images');   // lot C : photos et pages, sous le surligneur et l'encre
     var canevasSurligneur = couche('tableau-couche-surligneur');
     var canevasEncre = couche('tableau-couche-encre');
     var canevasVif = couche('tableau-couche-vif');
     canevasSurligneur.style.opacity = String(OPACITE_SURLIGNEUR);
     var ctxFond = canevasFond.getContext('2d');
+    var ctxImages = canevasImages.getContext('2d');
     var ctxSurligneur = canevasSurligneur.getContext('2d');
     var ctxEncre = canevasEncre.getContext('2d');
     var ctxVif = canevasVif.getContext('2d');
-    var canevas = [canevasFond, canevasSurligneur, canevasEncre, canevasVif];
+    var canevas = [canevasFond, canevasImages, canevasSurligneur, canevasEncre, canevasVif];
+    var glissants = [canevasImages, canevasSurligneur, canevasEncre];   // ce qui glisse d'un bloc pendant un déplacement lourd
+
+    // Les images décodées : celles qu'on voit, à la taille utile (js/tableau-blanc-images.js).
+    var memoire = window.TableauBlancImages.creerMemoire({
+        lire: function (id) { return options.lireImage ? options.lireImage(id) : Promise.resolve(null); },
+        surPrete: function () { demander({ encre: true, vif: true }); }
+    });
 
     // Formes, lignes, tampons, codes, texte et sélection (lot B2) : un module à part, qui reçoit ce qu'il lui faut.
     var objets = window.TableauBlancObjets.creer({
@@ -122,6 +145,7 @@ function creer(scene, options) {
         idNeuf: idNeuf,
         peindreObjet: peindreObjet,
         finesse: function () { return ratio * vue.z; },
+        ecritCache: function () { return ecritCache; },
         surSelection: function () { if (options.surSelection) options.surSelection(); }
     });
 
@@ -251,10 +275,62 @@ function creer(scene, options) {
 
     function contexteDe(trait) { return trait.o === 'surligneur' ? ctxSurligneur : ctxEncre; }
 
-    /** Peint un objet quel qu'il soit, sur un contexte déjà placé (un objet en main, sur le canevas du trait en cours). */
-    function peindreObjet(ctx, o) {
+    /** Place un contexte déjà en unités du tableau dans le repère d'un objet attaché. À défaire par `ctx.restore()`. */
+    function entrerDansLeRepere(ctx, rep) {
+        ctx.save();
+        ctx.translate(rep.x, rep.y);
+        ctx.scale(rep.k, rep.k);
+    }
+
+    /**
+     * Peint un objet quel qu'il soit, sur un contexte déjà placé (un objet en main, sur le canevas du trait en cours).
+     * @param {Object} [rep] - le repère où le peindre ; par défaut le sien (une image en main donne le sien à ce qui la suit)
+     */
+    function peindreObjet(ctx, o, rep) {
+        if (C.estImage(o)) { peindreImage(ctx, o); return; }
+        rep = rep || C.repereDe(o, contenu.objets);
+        if (!rep) return;
+        var attache = rep !== C.REPERE_DU_TABLEAU;
+        if (attache) entrerDansLeRepere(ctx, rep);
         if (C.estTrait(o)) peindreTrait(ctx, o, formeDe(o));
-        else objets.peindre(ctx, o);
+        else objets.peindre(ctx, o, attache ? rep.k : 1);
+        if (attache) ctx.restore();
+    }
+
+    /* ----- le dessin d'une image (lot C) ----- */
+
+    /** Le cadre gris d'une image qui n'est pas (encore) là ; `absente` : son fichier manque sur cet appareil. */
+    function peindreCadre(ctx, o, absente) {
+        var h = o.l * o.r;
+        ctx.save();
+        ctx.fillStyle = absente ? '#e3e6ea' : '#f1f3f5';
+        ctx.fillRect(o.x, o.y, o.l, h);
+        ctx.strokeStyle = '#9aa5b1';
+        ctx.lineWidth = 1 / vue.z;
+        ctx.strokeRect(o.x, o.y, o.l, h);
+        if (absente) {
+            // Le mot garde sa taille à l'écran, et rétrécit seulement pour tenir dans le cadre.
+            var taille = 14 / vue.z;
+            ctx.font = taille + 'px sans-serif';
+            var large = ctx.measureText(MOT_IMAGE_ABSENTE).width;
+            if (large > o.l * 0.9) { taille *= o.l * 0.9 / large; ctx.font = taille + 'px sans-serif'; }
+            ctx.fillStyle = '#4a5560';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(MOT_IMAGE_ABSENTE, o.x + o.l / 2, o.y + h / 2);
+        }
+        ctx.restore();
+    }
+
+    /** Peint une image sur un contexte déjà placé. Pas encore décodée : un cadre, et elle sera repeinte dès qu'elle l'est. */
+    function peindreImage(ctx, o) {
+        var e = memoire.demander(o.img, o.l * vue.z * ratio, o.r);
+        if (e.source) {
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(e.source, o.x, o.y, o.l, o.l * o.r);
+        } else {
+            peindreCadre(ctx, o, e.etat === 'absente');
+        }
     }
 
     /* ----- la peinture ----- */
@@ -325,33 +401,65 @@ function creer(scene, options) {
         ctxFond.stroke();
     }
 
+    /** Une image proche de la fenêtre : peinte, ou seulement gardée décodée quand elle est en main (peinte ailleurs). */
+    function peindreImageProche(o, f, mx, my) {
+        if (o.x + o.l < f.x0 - mx || o.x > f.x1 + mx || o.y + o.l * o.r < f.y0 - my || o.y > f.y1 + my) return;
+        if (objets.estCache(o)) memoire.demander(o.img, o.l * vue.z * ratio, o.r);
+        else peindreImage(ctxImages, o);
+    }
+
+    /** Vrai quand la boîte `b` (marge `m`), vue par le repère `rep`, est hors de la fenêtre `f`. */
+    function horsDeLaFenetre(b, m, rep, f) {
+        return rep.x + (b[2] + m) * rep.k < f.x0 || rep.x + (b[0] - m) * rep.k > f.x1 ||
+            rep.y + (b[3] + m) * rep.k < f.y0 || rep.y + (b[1] - m) * rep.k > f.y1;
+    }
+
+    /** Un objet écrit (trait, forme, texte, tampon), dans son repère : celui du tableau, ou celui de son image. */
+    function peindreEcrit(o, liste, f) {
+        var rep = C.repereDe(o, liste);
+        if (!rep) return;   // attaché à une image qui n'est plus là : gardé, pas dessiné
+        var trait = C.estTrait(o);
+        var b = trait ? C.boite(o) : C.boiteDe(o, objets.mesurer);
+        if (horsDeLaFenetre(b, C.margeDe(o), rep, f)) return;
+        var ctx = trait ? contexteDe(o) : ctxEncre;
+        var attache = rep !== C.REPERE_DU_TABLEAU;
+        if (attache) entrerDansLeRepere(ctx, rep);
+        if (trait) peindreTrait(ctx, o, formeGardee(o));
+        else objets.peindre(ctx, o, rep.k);
+        if (attache) ctx.restore();
+    }
+
     function peindreEncre() {
         var debut = performance.now();
         clearTimeout(minuterieGlisse);
-        canevasEncre.style.transform = canevasSurligneur.style.transform = '';
+        glissants.forEach(function (c) { c.style.transform = ''; });
         vuePeinte = { x: vue.x, y: vue.y, z: vue.z };
+        effacerCanevas(ctxImages);
         effacerCanevas(ctxEncre);
         effacerCanevas(ctxSurligneur);
+        poserTransformation(ctxImages);
         poserTransformation(ctxEncre);
         poserTransformation(ctxSurligneur);
         var x0 = vue.x, y0 = vue.y, x1 = vue.x + largeur / vue.z, y1 = vue.y + hauteur / vue.z;
+        // Une image est tenue décodée un peu avant d'entrer dans la fenêtre ; plus loin, elle est libérée.
+        var mx = MARGE_DES_IMAGES * largeur / vue.z, my = MARGE_DES_IMAGES * hauteur / vue.z;
+        var fenetre = { x0: x0, y0: y0, x1: x1, y1: y1 };
         var liste = contenu.objets;
+        memoire.debutDePeinture();
         for (var i = 0; i < liste.length; i++) {
             var o = liste[i];
-            if (!C.estConnu(o) || objets.estCache(o)) continue;   // un type inconnu reste dans le contenu et n'est pas dessiné
-            var trait = C.estTrait(o);
-            var b = trait ? C.boite(o) : C.boiteDe(o, objets.mesurer), m = C.margeDe(o);
-            if (b[2] + m < x0 || b[0] - m > x1 || b[3] + m < y0 || b[1] - m > y1) continue;
-            if (trait) peindreTrait(contexteDe(o), o, formeGardee(o));
-            else objets.peindre(ctxEncre, o);
+            if (!C.estConnu(o)) continue;   // un type inconnu reste dans le contenu et n'est pas dessiné
+            if (C.estImage(o)) peindreImageProche(o, fenetre, mx, my);
+            else if (!ecritCache && !objets.estCache(o)) peindreEcrit(o, liste, fenetre);
         }
+        memoire.finDePeinture();
         coutEncre = performance.now() - debut;
     }
 
     /** Pendant un déplacement lourd : l'encre déjà peinte suit le doigt, et se redessine à l'arrêt. */
     function glisserEncre() {
         var t = 'translate(' + ((vuePeinte.x - vue.x) * vue.z) + 'px,' + ((vuePeinte.y - vue.y) * vue.z) + 'px) scale(' + (vue.z / vuePeinte.z) + ')';
-        canevasEncre.style.transform = canevasSurligneur.style.transform = t;
+        glissants.forEach(function (c) { c.style.transform = t; });
         clearTimeout(minuterieGlisse);
         minuterieGlisse = setTimeout(function () { demander({ encre: true }); }, REPOS_APRES_GLISSE);
     }
@@ -369,7 +477,9 @@ function creer(scene, options) {
         if (geste.trait.p.length === 0) return;
         canevasVif.style.opacity = geste.trait.o === 'surligneur' ? String(OPACITE_SURLIGNEUR) : '';
         poserTransformation(ctxVif);
+        if (geste.rep) entrerDansLeRepere(ctxVif, geste.rep);
         peindreTrait(ctxVif, geste.trait, formeDe(geste.trait));
+        if (geste.rep) ctxVif.restore();
     }
 
     /* ----- la vue ----- */
@@ -477,6 +587,20 @@ function creer(scene, options) {
         return e.button > 0;
     }
 
+    /** Le geste d'un trait neuf. Un trait qui COMMENCE sur une image lui est attaché : ses points s'écrivent dans le repère de l'image. */
+    function commencerTrait(outil, x, y, source, idPointeur) {
+        var g = { type: 'trait', source: source, id: idPointeur, avecPression: source === 'pen', dernier: null, rep: null,
+            trait: C.nouveauTrait({ id: idNeuf(), outil: outil.id, couleur: outils().getCouleurActive(), epaisseur: outils().getEpaisseurActive() }) };
+        var depart = versTableau(x, y);
+        var image = C.imageAuPoint(contenu.objets, depart[0], depart[1]);
+        if (image) {
+            g.trait.sur = image.id;
+            g.trait.sl = image.l;
+            g.rep = C.repereSur(image, image.l);
+        }
+        return g;
+    }
+
     function surAppui(e) {
         if (ferme || objets.estLaZoneDeSaisie(e.target)) return;
         objets.validerTexte();   // l'appui est retenu (preventDefault) : la zone de saisie ne perdrait pas le curseur seule
@@ -495,6 +619,8 @@ function creer(scene, options) {
         capter(e);
         // Un déplacement lourd a pu laisser l'encre glissée : elle reprend sa place avant qu'on agisse dessus.
         if (canevasEncre.style.transform) peindreEncre();
+        // Écrire remontre ce qui est écrit ; la Sélection, elle, prend et déplace les images sans rien remontrer.
+        if (ecritCache && outil.id !== 'selection') cacherEcrit(false);
         if (pourLesObjets) {
             geste = objets.commencer(outil, x, y, source);
             geste.id = e.pointerId;
@@ -506,8 +632,7 @@ function creer(scene, options) {
             gommer(x, y);
             return;
         }
-        geste = { type: 'trait', source: source, id: e.pointerId, avecPression: source === 'pen', dernier: null,
-            trait: C.nouveauTrait({ id: idNeuf(), outil: outil.id, couleur: outils().getCouleurActive(), epaisseur: outils().getEpaisseurActive() }) };
+        geste = commencerTrait(outil, x, y, source, e.pointerId);
         ajouterPoint(x, y, e.pressure);
     }
 
@@ -520,6 +645,8 @@ function creer(scene, options) {
         if (d && Math.hypot(x - d[0], y - d[1]) < 0.7) return;   // moins d'un pixel d'écran : le capteur qui tremble
         geste.dernier = [x, y];
         var m = versTableau(x, y);
+        var r = geste.rep;
+        if (r) { m[0] -= r.x; m[1] -= r.y; }   // l'unité du repère vaut une unité du tableau au moment d'écrire
         if (C.ajouterPoint(geste.trait, m[0], m[1], geste.avecPression ? pression : 0)) demander({ vif: true });
     }
 
@@ -531,9 +658,19 @@ function creer(scene, options) {
         geste.dernier = b;
         var rayon = geste.rayon / vue.z;
         var touches = [];
-        contenu.objets.forEach(function (o) {
+        var liste = contenu.objets;
+        liste.forEach(function (o) {
             if (!C.estTrait(o)) return;
-            if (outils().traitToucheParLaGomme({ points: C.pointsPourAnnoter(o) }, a, b, 1, 1, rayon + o.e / 2)) touches.push(o);
+            var rep = C.repereDe(o, liste);
+            if (!rep) return;
+            var da = a, db_ = b, r = rayon;
+            if (rep !== C.REPERE_DU_TABLEAU) {
+                // Un trait attaché à une image : la gomme passe dans le repère de l'image.
+                da = { x: (a.x - rep.x) / rep.k, y: (a.y - rep.y) / rep.k };
+                db_ = { x: (b.x - rep.x) / rep.k, y: (b.y - rep.y) / rep.k };
+                r = rayon / rep.k;
+            }
+            if (outils().traitToucheParLaGomme({ points: C.pointsPourAnnoter(o) }, da, db_, 1, 1, r + o.e / 2)) touches.push(o);
         });
         if (touches.length === 0) return;
         C.retirer(contenu.objets, touches);
@@ -613,7 +750,9 @@ function creer(scene, options) {
             else {
                 var ctx = contexteDe(g.trait);
                 poserTransformation(ctx);
+                if (g.rep) entrerDansLeRepere(ctx, g.rep);
                 peindreTrait(ctx, g.trait, formeGardee(g.trait));
+                if (g.rep) ctx.restore();
             }
             modifie();
         } else if (g.type === 'gomme') {
@@ -763,6 +902,65 @@ function creer(scene, options) {
         return (!options.peutEcrire || options.peutEcrire()) && objets.dupliquerSelection();
     }
 
+    /* ----- les images (lot C) ----- */
+
+    /** « Mettre devant » (vrai) ou « Mettre derrière » les images prises. Rend faux si rien ne change. */
+    function ordonnerSelection(devant) {
+        terminerGeste();
+        if (options.peutEcrire && !options.peutEcrire()) return false;
+        var g = C.reordonner(contenu.objets, objets.selection().filter(C.estImage), devant === true);
+        if (!g) return false;
+        historique.noter(g);
+        demander({ encre: true, vif: true });
+        modifie();
+        return true;
+    }
+
+    /** Montre ou cache ce qui est écrit (traits, textes, formes, tampons) ; les images restent. */
+    function cacherEcrit(oui) {
+        oui = oui === true;
+        if (ecritCache === oui) return;
+        terminerGeste();
+        ecritCache = oui;
+        if (oui) objets.garderLesImages();   // ce qui est caché ne reste pas pris
+        demander({ encre: true, vif: true });
+        if (options.surEcritCache) options.surEcritCache();
+    }
+
+    /**
+     * Pose des images déjà rangées au magasin : au centre de ce qui est affiché, chacune légèrement décalée de la
+     * précédente, toutes prises. UN geste : Annuler les retire toutes.
+     * @param {Array<{img: string, largeur: number, hauteur: number}>} images - l'id du fichier, sa taille en pixels
+     * @returns {Array} les objets posés
+     */
+    function poserImages(images) {
+        terminerGeste();
+        if (!images || !images.length || (options.peutEcrire && !options.peutEcrire())) return [];
+        var posees = [];
+        images.forEach(function (i) {
+            if (!i || !i.img || !(i.largeur > 0) || !(i.hauteur > 0)) return;
+            var r = i.hauteur / i.largeur;
+            // À sa taille, sans dépasser une part de la fenêtre, ni en largeur ni en hauteur.
+            var l = Math.min(i.largeur, PART_DE_LA_FENETRE * largeur / vue.z, PART_DE_LA_FENETRE * hauteur / vue.z / r);
+            l = Math.max(24, Math.round(l * 10) / 10);
+            var cx = vue.x + largeur / vue.z / 2, cy = vue.y + hauteur / vue.z / 2;
+            // Une place libre : tant qu'une image a déjà ce centre, on décale (deux images de tailles différentes
+            // posées l'une sur l'autre au même centre se cacheraient).
+            var occupe = function (o) { return C.estImage(o) && Math.abs(o.x + o.l / 2 - cx) < 1 && Math.abs(o.y + o.l * o.r / 2 - cy) < 1; };
+            while (contenu.objets.some(occupe) || posees.some(occupe)) { cx += DECALAGE_DE_POSE; cy += DECALAGE_DE_POSE; }
+            var x = cx - l / 2, y = cy - l * r / 2;
+            posees.push({ id: idNeuf(), k: 'image', img: String(i.img), x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, l: l, r: Math.round(r * 10000) / 10000 });
+        });
+        var g = C.ajouter(contenu.objets, posees);
+        if (!g) return [];
+        historique.noter(g);
+        posees.forEach(function (o) { memoire.oublier(o.img); });   // un fichier noté absent avant d'être rangé est relu
+        objets.prendre(posees);
+        demander({ encre: true, vif: true });
+        modifie();
+        return posees;
+    }
+
     /**
      * Ouvre un contenu (déjà rendu sûr par `TableauBlancContenu.normaliser`). L'historique repart de zéro.
      * @param {Object} nouveau - `{ version, objets }`
@@ -773,6 +971,7 @@ function creer(scene, options) {
         objets.validerTexte();
         objets.deselectionner();
         contenu = nouveau;
+        ecritCache = false;   // un tableau rouvert montre toujours ce qui est écrit
         historique = C.creerHistorique();
         fond = C.fondConnu(reglages && reglages.fond);
         var v = reglages && reglages.vue;
@@ -787,6 +986,7 @@ function creer(scene, options) {
         abandonnerGeste();
         objets.fermer();
         ferme = true;
+        memoire.fermer();
         clearTimeout(minuterieGlisse);
         if (observateur) observateur.disconnect();
         scene.removeEventListener('pointerdown', surAppui);
@@ -820,6 +1020,10 @@ function creer(scene, options) {
         selection: function () { return objets.selection(); },
         supprimerSelection: supprimerSelection,
         dupliquerSelection: dupliquerSelection,
+        ordonnerSelection: ordonnerSelection,
+        poserImages: poserImages,
+        cacherEcrit: cacherEcrit,
+        ecritEstCache: function () { return ecritCache; },
         saisieEnCours: function () { return objets.saisieEnCours(); },
         peutAnnuler: function () { return historique.peutAnnuler(); },
         peutRetablir: function () { return historique.peutRetablir(); },
@@ -834,7 +1038,7 @@ function creer(scene, options) {
             aPeindre.fond = true;
             var debut = performance.now();
             peindre();
-            return { objets: contenu.objets.length, redessinMs: performance.now() - debut, encreMs: coutEncre, largeur: largeur, hauteur: hauteur, ratio: ratio, glisse: coutEncre >= LOURD };
+            return { objets: contenu.objets.length, redessinMs: performance.now() - debut, encreMs: coutEncre, largeur: largeur, hauteur: hauteur, ratio: ratio, glisse: coutEncre >= LOURD, images: memoire.etat() };
         }
     };
 }

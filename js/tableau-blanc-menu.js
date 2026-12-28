@@ -36,6 +36,18 @@ var MOTS = {
     bulleToutVoir: 'Montrer tout ce qui est \u00e9crit sur le tableau',
     ecrireAuDoigt: '\u00c9crire au doigt',
     bulleEcrireAuDoigt: 'Allum\u00e9\u00a0: un doigt seul \u00e9crit. \u00c9teint\u00a0: un doigt seul d\u00e9place le tableau, le stylet \u00e9crit.',
+    // Lot C (28 déc. 2026), mots à valider (consigne du lot C, § 8).
+    image: '+ Image',
+    bulleImage: 'Poser une photo ou une page de document sur le tableau',
+    photo: 'Photo\u2026',
+    bullePhoto: 'Poser une ou plusieurs photos\u00a0: de l\u2019appareil, ou prises sur place',
+    pages: 'Page d\u2019un document\u2026',
+    bullePages: 'Poser une ou plusieurs pages d\u2019un PDF ou d\u2019un document du tableau blanc',
+    cacherEcrit: 'Cacher ce qui est \u00e9crit',
+    bulleCacherEcrit: 'Allum\u00e9\u00a0: seules les images sont montr\u00e9es. \u00c9crire remontre ce qui est \u00e9crit.',
+    devant: 'Mettre devant',
+    derriere: 'Mettre derri\u00e8re',
+    ordre: 'Ordre de l\u2019image',
     vide: 'Ouvre un tableau vide, ou un fichier \u00e0 annoter.',
     ouvrir: '+ Ouvrir'
 };
@@ -85,6 +97,34 @@ function htmlDesCommandes() {
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.tableauZoomPlus" title="' + MOTS.zoomPlus + '" aria-label="' + MOTS.zoomPlus + '">+</button>'
         + '</div>'
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.tableauToutVoir" title="' + MOTS.bulleToutVoir + '">' + MOTS.toutVoir + '</button>';
+}
+
+/**
+ * Lot C : le bouton qui pose une image (son menu : une photo, une page de document) et « Cacher ce qui est écrit ».
+ * À la suite des commandes d'agrandissement, tableau ouvert seulement.
+ */
+function htmlDesImages() {
+    return '<div class="actions-menu tableau-menu-image">'
+        + '<button type="button" class="travaux-btn-zoom" id="model-btn-image" aria-haspopup="true" title="' + MOTS.bulleImage + '">' + MOTS.image + ' <span class="barre2-fleche" aria-hidden="true">\u25BE</span></button>'
+        + '<div class="actions-dropdown" id="model-image-dropdown">'
+        + '<button type="button" class="actions-item" id="model-image-photo" data-action="modelisation.poserPhotos" title="' + MOTS.bullePhoto + '">' + MOTS.photo + '</button>'
+        + '<button type="button" class="actions-item" id="model-image-pages" data-action="modelisation.poserPages" title="' + MOTS.bullePages + '">' + MOTS.pages + '</button>'
+        + '</div></div>';
+}
+
+/**
+ * Lot C : ce qui se pose SUR le tableau, en haut à droite. « Cacher ce qui est écrit » y est toujours (la barre du haut
+ * n'a plus de place à 1180 px, mesuré le 28 déc. 2026) ; « Mettre devant » et « Mettre derrière » s'y ajoutent quand une
+ * image est prise.
+ */
+function htmlSurLeTableau() {
+    return '<div class="tableau-sur-scene" id="model-tableau-sur">'
+        + '<div class="tableau-ordre u-hide" id="model-tableau-ordre" role="group" aria-label="' + MOTS.ordre + '">'
+        + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDevant">' + MOTS.devant + '</button>'
+        + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDerriere">' + MOTS.derriere + '</button>'
+        + '</div>'
+        + '<button type="button" class="travaux-btn-zoom tableau-btn-bascule" id="model-btn-cacher-ecrit" data-action="modelisation.basculerEcritCache" aria-pressed="false" title="' + MOTS.bulleCacherEcrit + '">' + MOTS.cacherEcrit + '</button>'
+        + '</div>';
 }
 
 /** Les quatre motifs, sous les couleurs du menu « Fond ». */
@@ -157,6 +197,8 @@ window.TableauBlancMenu = {
     MOTS: MOTS,
     htmlDuMenu: htmlDuMenu,
     htmlDesCommandes: htmlDesCommandes,
+    htmlDesImages: htmlDesImages,
+    htmlSurLeTableau: htmlSurLeTableau,
     htmlDesMotifs: htmlDesMotifs,
     htmlDeLEcranVide: htmlDeLEcranVide,
     remplir: remplir,

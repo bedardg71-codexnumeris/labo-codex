@@ -230,6 +230,10 @@ var CLES_EXCLUES_ARCHIVE = [
     'tableauBlanc',
     // Tableau blanc, lot A (27 déc. 2026) : les documents du tableau blanc ne voyagent pas dans l'archive d'un groupe,
     // comme avant ce lot (leur liste était alors hors du trimestre). Leurs fichiers n'y sont pas non plus.
+    // Tableau blanc, lot C (28 déc. 2026) : les images posées sur les tableaux. La liste est celle du TRIMESTRE (une image
+    // peut servir à deux tableaux de deux groupes) : elle ne part pas, et ses fichiers non plus. Un tableau archivé
+    // garde donc ses images sur CET appareil seulement ; ailleurs, il montre « Image absente de cet appareil ».
+    'imagesTableauBlanc',
     'fichiersModelisation'
 ];
 

@@ -99,7 +99,7 @@ async function attendreEnregistre(page) {
 
 /** La part de pixels non blancs d'une couche du tableau (0 : rien de peint). */
 const encre = (page, rang) => page.evaluate((rang) => {
-    const c = document.querySelectorAll('#model-tableau-scene canvas')[rang];
+    const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[rang];
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     let n = 0;
     for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
@@ -236,7 +236,7 @@ test.describe('tableau blanc · poser des objets', () => {
         // Ouverte en file://, la page ne laisse pas relire un canevas où une image est peinte : on compte
         // plutôt les images peintes dans la couche de l'encre.
         await page.evaluate(() => {
-            const c = document.querySelectorAll('#model-tableau-scene canvas')[2];
+            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[2];
             const ctx = c.getContext('2d'); const vrai = ctx.drawImage.bind(ctx);
             window.__imagesPeintes = 0;
             ctx.drawImage = function() { window.__imagesPeintes++; return vrai.apply(null, arguments); };
@@ -388,7 +388,7 @@ test.describe('tableau blanc · prendre, déplacer, agrandir, dupliquer, supprim
         expect((await parId(page, ids[0])).x1).toBeCloseTo(150, 0);
         // Le cadre est peint sur la couche du dessus, autour de l'objet tel qu'on le voit.
         const cadre = await page.evaluate(([x, y]) => {
-            const c = document.querySelectorAll('#model-tableau-scene canvas')[3];
+            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[3];
             const k = c.width / c.getBoundingClientRect().width;
             const d = c.getContext('2d').getImageData(Math.round(x * k) - 6, Math.round(y * k) - 6, 12, 12).data;
             let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;

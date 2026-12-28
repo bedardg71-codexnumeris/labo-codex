@@ -254,7 +254,13 @@
         // Clés neuves, sans ancienne forme nue : un tableau ne se crée pas sans trimestre.
         // Propriétaire : js/tableau-blanc-tableaux.js.
         'tableauxBlancs',
-        'tableauBlanc'
+        'tableauBlanc',
+        // Tableau blanc, lot C (28 déc. 2026) : les photos et les pages de documents posées sur les tableaux du
+        // trimestre, une fiche par fichier du magasin (`{ id, nomFichier, typeMIME, tailleFichier, dateImport }`).
+        // C'est une LISTE DE FICHIERS du codex (js/codex.js, LISTES_DE_FICHIERS) : sans elle, une image posée ne serait
+        // désignée par rien, et l'ouverture d'un codex la retirerait. Clé neuve, sans ancienne forme nue.
+        // Propriétaire : js/tableau-blanc-tableaux.js.
+        'imagesTableauBlanc'
     ];
 
     // #1043 (10 déc. 2026) — LES CLÉS DU REGISTRE DONT L'ANCIENNE CLÉ NUE RESTE EN PLACE. Les trois boucles du
