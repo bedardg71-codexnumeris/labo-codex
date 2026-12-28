@@ -81,3 +81,13 @@ Chromium du nuage, page neuve. WebKit et iPad : pas mesurés.
 Neufs : `js/annotation-dessin.js`, `js/tableau-blanc-objets.js`, `tests/unit/annotation-dessin.test.js`, `tests/unit/tableau-blanc-contenu.test.js`, `tests/integration/tableau-blanc-objets.spec.js`.
 Changés : `js/travaux-annotation.js`, `js/tableau-blanc-contenu.js`, `js/tableau-blanc-moteur.js`, `js/modelisation.js`, `styles.css`, `index.html`, `docs/DATA-OWNERSHIP.md`, des sentinelles et trois bancs d'Annoter.
 Captures (`/mnt/project-files/tableau-blanc/lot-b/captures/b2-*.png`, seize, à 820 et 1180 px, clair et sombre) et leur script rejouable `captures-lot-b2.mjs`.
+
+## 10. Retours de l'essai iPad (28 déc., 11 h 32 à 11 h 37, Chrome sur l'iPad, Pencil et doigt)
+
+Grégoire : « Le reste fonctionne bien. » Trois retours.
+
+- **L'outil Texte « fonctionne mais il est très capricieux »**. Cause lue au code : un contact qui bougeait de 4 px d'écran n'était plus compté comme un toucher, et rien ne s'ouvrait. Le Pencil et le doigt bougent presque toujours de plus. *Corrigé* : le seuil est de 16 px pour Texte, les codes et les tampons. En plus, la zone de saisie ne se valide plus quand le curseur lui échappe (une zone vide disparaissait) ; elle se valide au toucher suivant, à Échap, au changement d'outil, à l'enregistrement. Ce second point est une précaution : je n'ai pas pu établir depuis le nuage que l'iPad retire le curseur.
+- **« Je voudrais que l'on voit la forme de la gomme quand on efface (cercle) »**. *Fait* : un cercle suit le contact tant que la Gomme passe, à la taille qui efface (12 px de rayon à l'écran), et part quand le contact se lève. Réponse à sa question : la Gomme n'efface ni « le dernier trait » ni des pixels ; chaque trait de stylo ou de surligneur qu'elle touche part en entier.
+- **« Je ne suis pas capable de copier le rapport de bug »** (l'enregistrement en TXT a marché). Sous Chromium, « Copier le rapport » marche, tableau ouvert. Cause sur l'iPad non établie ; le code (`js/rapport-bug.js`) n'est pas du lot. *Inscrire et continuer*, si Grégoire confirme que la version en ligne fait pareil.
+
+Preuves : quatre essais neufs avec des contacts fabriqués qui tremblent (Pencil et doigt), 42 essais du tableau verts sous Chromium, quatre protections retirées (N13 à N16) qui font chacune rougir un essai. L'iPad n'est pas rejoué : c'est son prochain essai qui tranche.
