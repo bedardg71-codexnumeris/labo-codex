@@ -50,7 +50,7 @@ Le lot n'écrit que des clés neuves. Aucun tableau existant n'est réécrit : �
 
 ## 6. Trouvailles en chemin
 
-1. **Deux essais de `tableau-blanc-images.spec.js` (lignes 416 et 484) sont rouges sur le sommet de C-b** dans ce conteneur (« l'encre est repeinte, toute » ; « le trait s'allonge comme l'image »). Code étranger au lot. **Issue : inscrire et continuer** ; signalé au fil du cadrage, à remettre au fil de C-b.
+1. **Deux essais de `tableau-blanc-images.spec.js` (lignes 416 et 484) sont rouges sur le sommet de C-b** dans ce conteneur (« l'encre est repeinte, toute » ; « le trait s'allonge comme l'image »). Code étranger au lot. **Issue : inscrire et continuer** ; signalé au fil du cadrage, à remettre au fil de C-b. **Suite (28 déc., 15 h 13)** : le fil de C-b a trouvé une fragilité du banc (lecture du canevas avant la peinture), l'a corrigée (`a93c09f`) ; le sommet de C-b (`bf0cd09`) est fusionné ici et les deux essais sont verts.
 2. **Après la réunion de deux codex où le même modèle a été remplacé des deux côtés**, la petite vue du côté qui n'est pas retenu reste désignée par la liste de la bibliothèque (quelques dizaines de Ko, jamais montrée). **Issue : commenter et oublier** tant qu'aucun symptôme n'est vécu.
 3. **Le menu des tableaux** passait le nom d'un tableau sur trois lignes avec un quatrième geste par rangée. Mon propre lot : corrigé (menu élargi à 420 px, borné à la largeur de l'écran).
 4. À 1 180 px, dans la colonne de droite de la fenêtre, un nom de modèle long passe sur deux lignes à côté du bouton « Utiliser dans ce trimestre ». Rien ne déborde. Laissé tel quel.
