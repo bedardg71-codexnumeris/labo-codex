@@ -71,6 +71,7 @@
 
                         <section class="soutien-bloc">
                             <h4 class="soutien-bloc-titre">Avec tes moyens</h4>
+                            <p class="soutien-detail soutien-precision">L'abonnement gratuit et l'abonnement de soutien sont deux niveaux du même abonnement au blogue Codex Numeris.</p>
                             <ul class="soutien-liste">
                                 <li>
                                     <a class="soutien-action" href="https://codexnumeris.org/#/portal/signup/68d7cf7691267900011c2b4c/yearly" target="_blank" rel="noopener noreferrer">Souscrire un abonnement de soutien au blogue</a>

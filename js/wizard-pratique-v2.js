@@ -2701,7 +2701,7 @@ function genererRecapitulatif() {
     html += '</div>';
 
     // La section « Configuration – <type> » : source unique, partagée avec l'Exploration des pratiques (21 nov. 2026).
-    html += genererSectionConfiguration(r);
+    html += sectionConfigurationDuRecapitulatif(r);
 
     html += genererSectionMateriel(r);   // comparateur-synthese (21 nov. 2026) : sortie en fonction, texte inchangé
 
@@ -4589,6 +4589,20 @@ function syntheseConfigurationDePratique(pratique) {
 }
 
 /**
+ * #1384 : la section « Configuration » du récapitulatif de l'assistant. Un modèle adopté n'a pas de réponses
+ * d'assistant (l'adoption ne pose ni approche, ni portfolio, ni seuil : la ligne disait « Approche : undefined ») ;
+ * sa section se lit donc dans le gabarit qui sera recopié, comme l'Exploration des pratiques. Lecture seule :
+ * « Créer » recopie toujours `_gabaritSource` tel quel.
+ * @param {Object} r - réponses de l'assistant
+ * @returns {string} HTML
+ */
+function sectionConfigurationDuRecapitulatif(r) {
+    return (r && r._modeleAdopte && r._gabaritSource)
+        ? syntheseConfigurationDePratique(r._gabaritSource)
+        : genererSectionConfiguration(r);
+}
+
+/**
  * Lot 1 « Par standards » (21 nov. 2026) : les réponses relues d'une pratique par standards. Les cibles reviennent de
  * leur ensemble, AVEC leurs ids et ceux de leurs critères. Un ensemble introuvable (pratique importée seule) rouvre une
  * liste vide : l'enregistrer le recrée sous l'id que la pratique désigne déjà.
@@ -4630,6 +4644,7 @@ window.reponsesDepuisPratique = reponsesDepuisPratique;                 // compa
 window.seuilsDeDepartSpecifications = seuilsDeDepartSpecifications;   // #1193 (banc du 14 déc. 2026)
 window.syntheseConfigurationDePratique = syntheseConfigurationDePratique; // l'Exploration des pratiques (Labo) : « Ce que règle cette pratique »
 window.genererSectionConfiguration = genererSectionConfiguration;
+window.sectionConfigurationDuRecapitulatif = sectionConfigurationDuRecapitulatif;   // #1384 : lue par sa sentinelle
 window.calculerNbEtapes = calculerNbEtapes;
 window.calculerProgression = calculerProgression;               // #343-T4b (testabilité de l'invariant total ≥ numéro)
 window.obtenirEtapeSuivante = obtenirEtapeSuivante;

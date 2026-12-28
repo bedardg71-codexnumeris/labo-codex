@@ -6770,6 +6770,11 @@ a.soutien-action:focus {
     color: var(--texte-secondaire);
     font-size: var(--taille-base);
 }
+/* #1078 : la précision sous « Avec tes moyens » (les deux abonnements sont deux niveaux du même). */
+.soutien-precision {
+    margin: 0 0 14px 0;
+    line-height: 1.5;
+}
 
 .soutien-pied {
     margin: 22px 0 0 0;

@@ -1024,3 +1024,52 @@ describe('I · lot 5 : l\'assistant et les mots', () => {
 //   E3 pratiques-gestion.js — le patron de `decouplerPN` retiré pour `nombreTotal` (la fiche)  → 1 rouge (« les garde »)
 //   E4 wizard-pratique-v2.js — le même, côté assistant                                         → 1 rouge (« les garde »)
 //   E5 pratique-registre.js — la variante lue sur tout le trimestre (`cle('productions')`)     → 5 rouges (H, I : l'autre cours)
+
+/* ====================================================================================================================
+   #465, le reste (lot B de janvier, 28 déc. 2026) — LA FICHE RELIT UNE FORME ANCIENNE COMME L'ASSISTANT.
+   Une pratique qui ne porte que `.config` (copies d'avant le 21 juin 2026, anciens imports) calcule (#712). Ouverte dans
+   la fiche, elle paraissait vide, et le premier champ touché lui posait une `configuration` neuve, lue AVANT `.config` :
+   plus d'échelle, plus de règle, plus de note. La fiche lit maintenant `formeCanoniqueDeLaPratique`, et le geste
+   d'enregistrer pose cette forme avant d'écrire. Rangé ici pour le banc (la vraie fiche, le vrai moteur).
+   ==================================================================================================================== */
+describe('#465, le reste : enregistrer la fiche d\'une pratique de forme ancienne garde sa note', () => {
+    const ancienne = (options) => {
+        const p = std(options);
+        return { id: p.id, nom: p.nom, dansBibliotheque: true,
+            config: Object.assign({ id: p.id, nom: p.nom, type: 'standards', calcul_note: clone(p.calcul_note) }, clone(p.configuration)) };
+    };
+    const enregistrerParLaFiche = async (pratique, productions) => {
+        const f = await fiche(pratique, productions);
+        return f.interne.appliquerFormulaireDansCollection(clone(f.store.test_pratiquesConfigurables))[0];
+    };
+    for (const [nom, options] of [['3 meilleures', {}], ['toutes', { methodeSelection: 'tous' }], ['2 dernières', { methodeSelection: 'derniers', nombreARetenir: 2 }]]) {
+        it(`${nom} : la note d'après est la note d'avant, par les quatre chemins`, async () => {
+            const avant = avec(ancienne(options), prodChimie(), COPIES_CHIMIE);
+            expect(typeof avant.profil).toBe('number');           // garde : la forme ancienne calcule (#712)
+            expect(avant).toEqual(avec(std(options), prodChimie(), COPIES_CHIMIE));   // … comme sa jumelle moderne
+            const ecrite = await enregistrerParLaFiche(ancienne(options), prodChimie());
+            expect(avec(ecrite, prodChimie(), COPIES_CHIMIE)).toEqual(avant);
+            // Boréal aussi : la note de chacun, pas d'un seul.
+            expect(note(banc({ pratique: ecrite, productions: prodChimie(), evaluations: COPIES_CHIMIE }), DA.BOREAL))
+                .toEqual(note(banc({ pratique: ancienne(options), productions: prodChimie(), evaluations: COPIES_CHIMIE }), DA.BOREAL));
+        });
+    }
+    it('la forme d\'avant reste sous `.config`, intacte ; l\'échelle, la règle et le nombre sont à la racine', async () => {
+        const source = ancienne();
+        const ecrite = await enregistrerParLaFiche(source, prodChimie());
+        expect(ecrite.config).toEqual(source.config);
+        expect(ecrite.type).toBe('standards');
+        expect(ecrite.configuration.echelleId).toBe('E0');
+        expect(ecrite.configuration.portfolio).toMatchObject({ methodeSelection: 'meilleurs', nombreARetenir: 3, utiliser: true, nombreTotal: 6 });
+    });
+    it('ouvrir la fiche n\'écrit rien : le stock n\'est pas réécrit d\'office', async () => {
+        const source = ancienne();
+        const f = await fiche(source, prodChimie());
+        expect(f.store.test_pratiquesConfigurables[0]).toEqual(source);
+    });
+    it('une pratique d\'aujourd\'hui s\'enregistre comme avant (aucun `.config` ne lui vient)', async () => {
+        const ecrite = await enregistrerParLaFiche(std(), prodChimie());
+        expect(ecrite).not.toHaveProperty('config');
+        expect(avec(ecrite, prodChimie(), COPIES_CHIMIE)).toEqual(avec(std(), prodChimie(), COPIES_CHIMIE));
+    });
+});
