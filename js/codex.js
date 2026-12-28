@@ -43,7 +43,10 @@ const DOSSIER_TRAVAUX = 'travaux';
 // Tableau blanc, lot C (28 déc. 2026) : `imagesTableauBlanc`, les photos et les pages posées sur les tableaux du
 // trimestre (js/tableau-blanc-tableaux.js). Une liste de fiches à `id`, comme les trois autres : chaque règle qui lit
 // ces listes (codex écrit, ouvert, réuni ; purge ; fichiers restés ; trimestre supprimé) la lit sans rien changer.
-const LISTES_DE_FICHIERS = ['fichiersTravaux', 'corbeilleFichiers', 'fichiersModelisation', 'imagesTableauBlanc'];
+// Lot C2 (28 déc. 2026) : `imagesTableauxBibliotheque`, les fichiers que désigne la bibliothèque de tableaux modèles
+// (clé globale, hors de tout trimestre). Les mêmes fichiers peuvent être désignés par un trimestre : un fichier ne sort
+// du magasin que si plus aucune de ces listes ne le désigne.
+const LISTES_DE_FICHIERS = ['fichiersTravaux', 'corbeilleFichiers', 'fichiersModelisation', 'imagesTableauBlanc', 'imagesTableauxBibliotheque'];
 
 // Clés de stockage (non namespacées — globales)
 // Migré de _classeur_* vers _codex_* — voir _migrerClesClasseurVersCodex()
@@ -854,7 +857,8 @@ function _estBiblioPartagee(cle) {
         'bibliothequeEchelles',
         'bibliothequeCartouches',
         'bibliothequeProductions',
-        'bibliothequeSkillsIA'      // bibliothèque IA (22 déc. 2026) : les copies et les skills reçus, une liste d'objets à `id`
+        'bibliothequeSkillsIA',     // bibliothèque IA (22 déc. 2026) : les copies et les skills reçus, une liste d'objets à `id`
+        'bibliothequeTableaux'      // tableau blanc, lot C2 (28 déc. 2026) : les fiches des tableaux modèles
     ];
     if (ciblesExactes.indexOf(cleBase) !== -1) return true;
     if (cleBase.indexOf('cartouches_') === 0) return true;
@@ -3416,6 +3420,8 @@ var MOTS_DES_ELEMENTS = {
     fichiersModelisation: ['document du tableau blanc', 'documents du tableau blanc'],   // tableau blanc, lot A (27 déc. 2026)
     tableauxBlancs: ['tableau du tableau blanc', 'tableaux du tableau blanc'],   // tableau blanc, lot B (28 déc. 2026, mots à valider)
     imagesTableauBlanc: ['image du tableau blanc', 'images du tableau blanc'],   // tableau blanc, lot C (28 déc. 2026, mots à valider)
+    bibliothequeTableaux: ['tableau modèle', 'tableaux modèles'],   // tableau blanc, lot C2 (28 déc. 2026, mots à valider)
+    imagesTableauxBibliotheque: ['image d\'un tableau modèle', 'images des tableaux modèles'],   // lot C2 (mots à valider)
     chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation'],   // #1186 : le mot de l'écran Rythme
     dossiersService: ['dossier d\'aide', 'dossiers d\'aide'],   // 1.290, lot B : une rangée par dossier qui diffère
     groupeEtudiants: ['élève', 'élèves'],   // 1.299, lot B bis : la liste des élèves se réunit élève par élève
@@ -3595,15 +3601,31 @@ function _analyserFusion(local, externe, options) {
 
 var NOM_LISTE_TABLEAUX = 'tableauxBlancs';
 var PREFIXE_CONTENU_TABLEAU = 'tableauBlanc_';
+// Lot C2 (28 déc. 2026) : les tableaux MODÈLES de la bibliothèque suivent la même règle, sous leurs clés globales
+// (js/tableau-blanc-bibliotheque.js). Un modèle est une rangée à la réunion : fiche, contenu et images ensemble.
+var NOM_LISTE_MODELES = 'bibliothequeTableaux';
+var PREFIXE_CONTENU_MODELE = 'bibliothequeTableau_';
+var LISTES_A_CONTENU = [
+    { liste: NOM_LISTE_TABLEAUX, contenu: PREFIXE_CONTENU_TABLEAU },
+    { liste: NOM_LISTE_MODELES, contenu: PREFIXE_CONTENU_MODELE }
+];
 
-/** `<trimestre>_tableauBlanc_<id>` : le contenu d'un tableau (jamais la liste `tableauxBlancs`). */
-function _estContenuDeTableau(nomCle) {
-    return _nomDeBase(nomCle).indexOf(PREFIXE_CONTENU_TABLEAU) === 0;
+/** La règle (`LISTES_A_CONTENU`) d'une liste de tableaux ou de modèles, par le nom de sa clé ; undefined sinon. */
+function _regleDeLaListeAContenu(cleListe) {
+    var base = _nomDeBase(cleListe);
+    return LISTES_A_CONTENU.filter(function(r) { return r.liste === base; })[0];
 }
 
-/** La clé du contenu du tableau `id` rangé dans la liste `cleListe` (même trimestre). */
+/** `<trimestre>_tableauBlanc_<id>` ou `bibliothequeTableau_<id>` : le contenu d'un tableau (jamais sa liste). */
+function _estContenuDeTableau(nomCle) {
+    var base = _nomDeBase(nomCle);
+    return LISTES_A_CONTENU.some(function(r) { return base.indexOf(r.contenu) === 0; });
+}
+
+/** La clé du contenu du tableau `id` rangé dans la liste `cleListe` (même trimestre ; sans trimestre pour un modèle). */
 function _cleDuContenuDeTableau(cleListe, id) {
-    return cleListe.slice(0, cleListe.length - NOM_LISTE_TABLEAUX.length) + PREFIXE_CONTENU_TABLEAU + id;
+    var regle = _regleDeLaListeAContenu(cleListe);
+    return cleListe.slice(0, cleListe.length - regle.liste.length) + regle.contenu + id;
 }
 
 /**
@@ -3618,7 +3640,7 @@ function _cleDuContenuDeTableau(cleListe, id) {
 function _lierLesTableaux(local, externe, res, horsFusion) {
     res.tableaux = {};
     Object.keys(externe).forEach(function(cleListe) {
-        if (_nomDeBase(cleListe) !== NOM_LISTE_TABLEAUX || _estCleDuDemo(cleListe) || horsFusion[cleListe]) return;
+        if (!_regleDeLaListeAContenu(cleListe) || _estCleDuDemo(cleListe) || horsFusion[cleListe]) return;
         if (!Array.isArray(externe[cleListe])) return;
         var ici = {};
         (Array.isArray(local[cleListe]) ? local[cleListe] : []).forEach(function(e) { if (_aUnId(e)) ici[e.id] = true; });
@@ -3986,6 +4008,9 @@ var LIBELLES_DES_CLES = {
     // skill) ; la case « Offrir dans la section » et l'étoile « Par défaut », un OBJET (d'un bloc, ici ou l'autre).
     // Mots PROPOSÉS (RAPPORT-2026-12-22-bibliotheque-ia.md).
     bibliothequeSkillsIA: { nom: 'tes skills IA', ou: 'Conception › Skills IA', unite: 'skill' },
+    // Tableau blanc, lot C2 (28 déc. 2026) : les tableaux modèles, une liste à `id` (la fusion la traite modèle par
+    // modèle, et le contenu de chacun suit sa fiche : `_lierLesTableaux`). Mots PROPOSÉS (rapport du lot C2-a).
+    bibliothequeTableaux: { nom: 'tes tableaux modèles', ou: 'Tableau blanc › Bibliothèque de tableaux', unite: 'tableau modèle' },
     reglagesSkillsIA: { nom: 'les réglages de tes skills IA', ou: 'Conception › Skills IA', unite: 'réglage' },
     // Orthopédagogie, lot 1 (2 déc. 2026) : un OBJET (pas une liste à `id`) : la fusion le traite d'un bloc, ici ou
     // l'autre. Mots PROPOSÉS (TEXTES-2026-12-02-ortho-lot-1.md, T100 et T101).
@@ -4159,7 +4184,7 @@ function _coteDeLElement(nomCle, e, autre, donnees) {
     }
     var note = (_nomDeBase(nomCle) === 'evaluationsSauvegardees' && autre && autre.noteFinale !== e.noteFinale)
         ? 'Note : ' + _valeurCourte(e.noteFinale) : '';
-    if (_nomDeBase(nomCle) === NOM_LISTE_TABLEAUX) return { texte: 'Modifié le ' + _dateCourte(_dateDe(e)), detail: '' };   // un tableau
+    if (_regleDeLaListeAContenu(nomCle)) return { texte: 'Modifié le ' + _dateCourte(_dateDe(e)), detail: '' };   // un tableau, un modèle
     return { texte: 'Modifiée le ' + _dateCourte(_dateDe(e)), detail: note };
 }
 

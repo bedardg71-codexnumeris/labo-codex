@@ -709,7 +709,10 @@ var LISTES_DES_COPIES_DU_DEMO = ['demo_fichiersTravaux', 'demo_corbeilleFichiers
 /** Les listes qui désignent des fichiers, du démo et des trimestres réels (motif du codex). */
 function _estListeDeFichiers(c) {
     return c.indexOf('fichiersTravaux') !== -1
-        || /^(?:(?:[aeh]\d{4}|demo)_)?(?:corbeilleFichiers|fichiersModelisation|imagesTableauBlanc|annotationsTravaux)$/.test(c);
+        || /^(?:(?:[aeh]\d{4}|demo)_)?(?:corbeilleFichiers|fichiersModelisation|imagesTableauBlanc|annotationsTravaux)$/.test(c)
+        // Lot C2 : la bibliothèque de tableaux désigne des fichiers RÉELS. Un modèle utilisé en démo partage les siens
+        // avec `demo_imagesTableauBlanc` : sans cette liste, « Retirer les productions importées » les retirerait du magasin.
+        || c === 'imagesTableauxBibliotheque';
 }
 
 /**

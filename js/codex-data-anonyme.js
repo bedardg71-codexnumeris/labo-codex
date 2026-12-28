@@ -289,6 +289,9 @@ var CLES_LAISSEES = {
     tableauxBlancs: 'les tableaux du tableau blanc portent des noms et de l\'écriture à la main ; ils ne partent pas',
     // Lot C (28 déc. 2026) : une photo ou une page de document peut montrer un nom, un visage, une copie. Aucune ne part.
     imagesTableauBlanc: 'les images posées sur les tableaux du tableau blanc ne partent pas',
+    // Lot C2 (28 déc. 2026) : la bibliothèque de tableaux modèles. Mêmes raisons : rien ne part, ni nom, ni image.
+    bibliothequeTableaux: 'les tableaux modèles portent des noms et de l\'écriture à la main ; ils ne partent pas',
+    imagesTableauxBibliotheque: 'les images des tableaux modèles ne partent pas',
     confidentielEtudiants: 'les informations confidentielles ne partent pas',
     resultatsUlterieurs: 'les résultats ultérieurs ne partent pas (#1074)',
     elevesDesinscrits: 'la trace des élèves supprimés ne part pas',
@@ -328,7 +331,8 @@ var PREFIXES_LAISSES = {
     etudiantsSuivis_gc_: 'état d\'écran (les élèves épinglés au suivi du groupe)',
     migration: 'témoin de migration',
     jetonsEtudiants: 'stock sans lecteur (#1043)',
-    tableauBlanc_: 'le contenu d\'un tableau du tableau blanc (écriture à la main) ne part pas'
+    tableauBlanc_: 'le contenu d\'un tableau du tableau blanc (écriture à la main) ne part pas',
+    bibliothequeTableau_: 'le contenu d\'un tableau modèle (écriture à la main) ne part pas'
 };
 
 /* ===============================
@@ -1220,6 +1224,7 @@ function _traiterCle(cleComplete, donnees, g, ctx) {
 function _direCleEcartee(nom, clesEcartees) {
     // Tableau blanc, lot B : le contenu de chaque tableau a sa clé ; elles sont dites d'UNE ligne, sans leurs identifiants.
     if (nom.indexOf('tableauBlanc_') === 0) nom = 'tableauBlanc_\u2026';
+    if (nom.indexOf('bibliothequeTableau_') === 0) nom = 'bibliothequeTableau_\u2026';
     var motif = _motifLaisse(nom);
     if (motif === '') return;   // rangée ailleurs dans le fichier (les bibliothèques)
     clesEcartees[nom] = (motif === undefined) ? 'clé inconnue de la liste blanche' : motif;

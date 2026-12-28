@@ -1334,6 +1334,13 @@
         await ouvrirTableau(fiche.id);
     }
 
+    /** Lot C2 : un tableau vient d'être créé hors d'ici (tiré d'un modèle de la bibliothèque) ; la liste est relue, il s'ouvre. */
+    async function ouvrirTableauCree(id) {
+        chargerFichiers();
+        afficherCarrousel();
+        await ouvrirTableau(id);
+    }
+
     async function renommerTableau(id) {
         var T = window.TableauBlancTableaux;
         var trimestreId = trimestreAffiche();
@@ -1492,6 +1499,7 @@
         // Le tableau vide (lot B)
         nouveauTableau: nouveauTableau,
         ouvrirTableau: ouvrirTableau,
+        ouvrirTableauCree: ouvrirTableauCree,
         renommerTableau: renommerTableau,
         dupliquerTableau: dupliquerTableau,
         supprimerTableau: supprimerTableau,

@@ -48,6 +48,10 @@ var MOTS = {
     devant: 'Mettre devant',
     derriere: 'Mettre derri\u00e8re',
     ordre: 'Ordre de l\u2019image',
+    // Lot C2 (28 déc. 2026), mots à valider (consigne du lot C2, § 7).
+    garder: 'Garder en biblioth\u00e8que',
+    bibliotheque: 'Biblioth\u00e8que de tableaux\u2026',
+    bulleBibliotheque: 'Les tableaux mod\u00e8les gard\u00e9s pour tous tes groupes et tous tes trimestres',
     vide: 'Ouvre un tableau vide, ou un fichier \u00e0 annoter.',
     ouvrir: '+ Ouvrir'
 };
@@ -143,6 +147,7 @@ function htmlDeLEcranVide() {
         + '<div class="tableau-vide-gestes">'
         + '<button type="button" class="btn btn-principal" id="model-vide-nouveau" data-action="modelisation.nouveauTableau">' + MOTS.nouveau + '</button>'
         + '<button type="button" class="btn btn-neutre" data-action="modelisation.ouvrirFichierLocal">' + MOTS.ouvrir + '</button>'
+        + '<button type="button" class="btn btn-neutre" id="model-vide-bibliotheque" data-action="tableauBlancBibliotheque.ouvrir" title="' + MOTS.bulleBibliotheque + '">' + MOTS.bibliotheque + '</button>'
         + '</div>';
 }
 
@@ -162,6 +167,11 @@ function remplir(etat) {
     nouveau.title = etat.trimestreId ? MOTS.bulleNouveau : MOTS.sansTrimestre;
     nouveau.disabled = !etat.trimestreId;
     liste.appendChild(nouveau);
+    // Lot C2 : la bibliothèque s'ouvre d'ici, avec ou sans trimestre (on peut la consulter et la ranger).
+    var bibliotheque = bouton('actions-item tableau-menu-bibliotheque', 'tableauBlancBibliotheque.ouvrir', undefined, MOTS.bibliotheque);
+    bibliotheque.id = 'model-menu-bibliotheque';
+    bibliotheque.title = MOTS.bulleBibliotheque;
+    liste.appendChild(bibliotheque);
 
     var videNouveau = document.getElementById('model-vide-nouveau');
     if (videNouveau) {
@@ -181,6 +191,8 @@ function remplir(etat) {
         rangee.appendChild(ouvrir);
         rangee.appendChild(bouton('tableau-menu-geste tableau-menu-mot', 'modelisation.renommerTableau', f.id, MOTS.renommer));
         rangee.appendChild(boutonIcone('tableau-menu-geste', 'modelisation.dupliquerTableau', f.id, 'copier.svg', MOTS.dupliquer));
+        // Lot C2 : en démo le geste n'est pas offert (rien de la démo n'entre dans la vraie bibliothèque).
+        if (etat.trimestreId !== 'demo') rangee.appendChild(boutonIcone('tableau-menu-geste', 'tableauBlancBibliotheque.garder', f.id, 'bibliotheque.svg', MOTS.garder));
         rangee.appendChild(boutonIcone('tableau-menu-geste', 'modelisation.supprimerTableau', f.id, 'supprimer.svg', MOTS.supprimer));
         liste.appendChild(rangee);
     });

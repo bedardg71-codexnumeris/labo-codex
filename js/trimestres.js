@@ -317,6 +317,13 @@
         // « Tes outils » (27 déc. 2026) : le choix des cartes de l'accueil, `{ version: 1, cartes: [identifiants] }`. Il ne
         // change pas d'un trimestre à l'autre. Seul écrivain : js/accueil-outils.js.
         'outilsAccueil',
+        // Tableau blanc, lot C2 (28 déc. 2026) : la bibliothèque de tableaux modèles, hors de tout trimestre.
+        // `bibliothequeTableaux` : les fiches ; `imagesTableauxBibliotheque` : les fichiers qu'elles désignent (une
+        // LISTE DE FICHIERS du codex). Le contenu d'un modèle vit dans `bibliothequeTableau_<id>` (une famille, lue à
+        // la demande) : aucun de ces noms ne contient l'id d'un trimestre, `supprimerTrimestre` ne les atteint pas.
+        // Seul écrivain : js/tableau-blanc-bibliotheque.js.
+        'bibliothequeTableaux',
+        'imagesTableauxBibliotheque',
         // Orthopédagogie, lot 1 (2 déc. 2026, décision de Grégoire) : le magasin d'un service vit HORS trimestre. Un dossier
         // par élève, ouvert en permanence, qui traverse les années : global, jamais préfixé ; survit à supprimerTrimestre.
         // Seul écrivain : js/orthopedagogie/dossiers-service.js. Schéma : docs/orthopedagogie/SCHEMA-dossiers-service.md.

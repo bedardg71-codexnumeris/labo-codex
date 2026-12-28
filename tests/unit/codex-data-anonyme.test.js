@@ -848,3 +848,32 @@ describe('28 déc. 2026 : les tableaux du tableau blanc ne partent pas dans le f
         });
     });
 });
+
+// Lot C2-a (28 déc. 2026) — la bibliothèque de tableaux modèles : trois clés GLOBALES, que le fichier anonymisé laisse
+// sur l'appareil pour la même raison (un nom libre, de l'écriture à la main, des images).
+describe('28 déc. 2026 : les tableaux modèles de la bibliothèque ne partent pas dans le fichier anonymisé', () => {
+    const api = monter();
+
+    function avecUnModele() {
+        const ls = lectures();
+        ls[0].donnees.bibliothequeTableaux = [{ id: 'TM_TEMOIN', nom: 'NOM_DE_MODELE_TEMOIN Éloïse Tremblay', fond: 'uni', images: ['TI_MODELE_TEMOIN'], vue: 'TV_MODELE_TEMOIN', source: 'personnel' }];
+        ls[0].donnees.bibliothequeTableau_TM_TEMOIN = { version: 1, objets: [{ id: 'OBJET_DE_MODELE_TEMOIN', k: 'trait', o: 'stylo', c: '#abc124', e: 2, p: [1, 2, 0, 3, 4, 0] }] };
+        ls[0].donnees.imagesTableauxBibliotheque = [{ id: 'TI_MODELE_TEMOIN', nomFichier: 'TI_MODELE_TEMOIN.jpg' }, { id: 'TV_MODELE_TEMOIN', nomFichier: 'TV_MODELE_TEMOIN.jpg' }];
+        return ls;
+    }
+
+    it('⭐ ni le nom d\'un modèle, ni son contenu, ni ses images, ni sa petite vue ne sont dans le fichier', () => {
+        const json = texte(api.construire(avecUnModele(), { pseudonyme: PSEUDO }));
+        ['NOM_DE_MODELE_TEMOIN', 'OBJET_DE_MODELE_TEMOIN', 'TM_TEMOIN', 'TI_MODELE_TEMOIN', 'TV_MODELE_TEMOIN', '#abc124'].forEach((t) => expect(json, t).not.toContain(t));
+    });
+
+    it('le rapport nomme les trois clés laissées, avec leur motif (aucune n\'est « inconnue »)', () => {
+        const s = api.construire(avecUnModele(), { pseudonyme: PSEUDO });
+        const dites = s.rapport.clesEcartees.filter((c) => /ibliotheque/.test(c.cle) && /ableau/.test(c.cle));
+        expect(dites.map((c) => c.cle).sort()).toEqual(['bibliothequeTableau_\u2026', 'bibliothequeTableaux', 'imagesTableauxBibliotheque']);
+        dites.forEach((c) => {
+            expect(c.motif).not.toBe('clé inconnue de la liste blanche');
+            expect(c.motif).toContain('ne part');
+        });
+    });
+});

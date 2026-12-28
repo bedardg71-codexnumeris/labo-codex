@@ -1056,6 +1056,10 @@ function creer(scene, options) {
         ecritAuDoigt: function () { return ecrireAuDoigt; },
         definirEcrireAuDoigt: function (oui) { ecrireAuDoigt = oui === true; },
         retailler: tailler,
+        // Lot C2 : les couches peintes, pour en tirer la petite vue d'un modèle (js/tableau-blanc-bibliotheque.js).
+        couches: function () {
+            return { fond: canevasFond, images: canevasImages, surligneur: canevasSurligneur, encre: canevasEncre, opaciteSurligneur: OPACITE_SURLIGNEUR };
+        },
         // Pour les bancs et les mesures : force la peinture en attente et rend ce qu'elle a coûté.
         mesurer: function () {
             aPeindre.encre = true;

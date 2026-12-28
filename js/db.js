@@ -131,7 +131,8 @@
      * Sans IndexedDB, rien de tout cela : la clé se range comme les autres (`_estALaDemande` rend faux).
      * ⛔ N'ajouter ici qu'une famille dont AUCUN lecteur n'est synchrone.
      */
-    const CLE_A_LA_DEMANDE = /(^|_)tableauBlanc_./;
+    // Lot C2 (28 déc. 2026) : `bibliothequeTableau_<id>`, le contenu d'un tableau modèle (clé globale), de même.
+    const CLE_A_LA_DEMANDE = /(^|_)tableauBlanc_.|^bibliothequeTableau_./;
 
     const SEUIL_IDB_FIRST = 25 * 1024; // 25 Ki caractères (voir la table ci-dessus)
 

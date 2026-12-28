@@ -35,6 +35,11 @@
    sort alors de la liste), puis si plus aucune liste d'aucun trimestre ne le désigne (le fichier sort du magasin) ;
    celui qui appelle le fait à la fermeture du tableau, jamais tant qu'Annuler peut ramener l'image.
 
+   LA BIBLIOTHÈQUE (lot C2, 28 déc. 2026). Un tableau gardé hors de tout trimestre est un MODÈLE
+   (js/tableau-blanc-bibliotheque.js). Un tableau tiré d'un modèle porte `modele` (l'id du modèle) sur sa fiche. Ses
+   images sont les mêmes fichiers : leurs fiches passent d'une liste à l'autre (`inscrireFichesDImages`), et la liste de
+   la bibliothèque est une liste de fichiers de plus pour `libererImages`.
+
    Dépendances, lues à l'appel : db, window.TableauBlancRangement, window.TableauBlancContenu ; pour les images,
    window.travauxStockage et window.Codex (la règle de ce qu'une liste désigne).
    Banc : tests/unit/tableau-blanc-tableaux.test.js.
@@ -152,7 +157,7 @@ async function lireContenu(trimestreId, id) {
 /**
  * Crée un tableau vide : le contenu d'abord, la fiche ensuite.
  * @param {string} trimestreId
- * @param {{groupeActif: Object|null, jour?: Date, contenu?: Object, nom?: string, fond?: string, repriseDe?: string}} options
+ * @param {{groupeActif: Object|null, jour?: Date, contenu?: Object, nom?: string, fond?: string, repriseDe?: string, modele?: string}} options
  * @returns {Object|null} la fiche créée ; null sans trimestre
  */
 function creer(trimestreId, options) {
@@ -174,6 +179,7 @@ function creer(trimestreId, options) {
         // Une copie partage les images de l'original : mêmes fichiers, déjà inscrits à la liste du trimestre.
         if (images.length) fiche.images = images;
         if (options.repriseDe) fiche.repriseDe = options.repriseDe;
+        if (options.modele) fiche.modele = options.modele;   // lot C2 : tiré de ce modèle de la bibliothèque
         var groupe = window.TableauBlancRangement.groupeAEcrire(options.groupeActif || null);
         if (groupe) fiche.groupeCoursId = groupe;
         liste.push(fiche);
@@ -240,6 +246,36 @@ function nomDeLaReprise(liste, nom) {
     return pris ? nomDeLaCopie(liste, nom) : String(nom);
 }
 
+/** Le nom d'un tableau tiré d'un modèle (fonction pure, lot C2) : celui du modèle ; « (2) », « (3) » s'il est pris. */
+function nomDuTirage(liste, nom) {
+    var pris = {};
+    _fiches(liste).forEach(function (f) { pris[String(f.nom)] = true; });
+    var base = String(nom);
+    if (!pris[base]) return base;
+    var n = 2;
+    while (pris[base + ' (' + n + ')']) n++;
+    return base + ' (' + n + ')';
+}
+
+/**
+ * Inscrit des fiches d'images à la liste de `versTrimestre` (celles qui n'y sont pas déjà, par leur id). Les FICHIERS
+ * ne bougent pas : une liste de plus les désigne. À faire AVANT d'écrire le contenu qui les pose.
+ * @param {string} versTrimestre
+ * @param {Array<Object>} fiches - des fiches à `id` (copiées, jamais partagées)
+ */
+function inscrireFichesDImages(versTrimestre, fiches) {
+    var neuves = _fiches(fiches);
+    if (!versTrimestre || neuves.length === 0) return;
+    var laCle = cleImages(versTrimestre);
+    var lue = window.db.getSync(laCle, []);
+    var liste = Array.isArray(lue) ? lue.slice() : [];
+    var deja = {};
+    liste.forEach(function (f) { if (f && f.id) deja[f.id] = true; });
+    neuves = neuves.filter(function (f) { if (deja[f.id]) return false; deja[f.id] = true; return true; });
+    if (neuves.length === 0) return;
+    window.db.setSync(laCle, liste.concat(neuves.map(function (f) { return Object.assign({}, f); })));
+}
+
 /**
  * Inscrit à la liste des images de `versTrimestre` les fiches que `deTrimestre` tient pour ces fichiers. Les FICHIERS
  * ne sont pas copiés : deux listes désignent le même, et il ne part que lorsque plus aucune ne le désigne
@@ -249,13 +285,7 @@ function _partagerLesImages(deTrimestre, versTrimestre, ids) {
     if (deTrimestre === versTrimestre || ids.length === 0) return;
     var voulus = {};
     ids.forEach(function (id) { voulus[id] = true; });
-    var laCle = cleImages(versTrimestre);
-    var lue = window.db.getSync(laCle, []);
-    var liste = Array.isArray(lue) ? lue.slice() : [];
-    liste.forEach(function (f) { if (f && voulus[f.id]) delete voulus[f.id]; });
-    var neuves = lireImages(deTrimestre).filter(function (f) { return voulus[f.id]; });
-    if (neuves.length === 0) return;
-    window.db.setSync(laCle, liste.concat(neuves.map(function (f) { return Object.assign({}, f); })));
+    inscrireFichesDImages(versTrimestre, lireImages(deTrimestre).filter(function (f) { return voulus[f.id]; }));
 }
 
 /**
@@ -437,6 +467,9 @@ window.TableauBlancTableaux = {
     dupliquer: dupliquer,
     contenuAReprendre: contenuAReprendre,
     nomDeLaReprise: nomDeLaReprise,
+    nomDuTirage: nomDuTirage,
+    inscrireFichesDImages: inscrireFichesDImages,
+    plusAucuneListeNeDesigne: _plusAucuneListeNeDesigne,
     reprendre: reprendre,
     supprimer: supprimer,
     enregistrerContenu: enregistrerContenu

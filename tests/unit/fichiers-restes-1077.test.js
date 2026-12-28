@@ -94,7 +94,7 @@ describe('#1077 · la suppression d\'un trimestre : seuls ses fichiers propres p
     });
 
     it('la règle est celle du codex : la constante partagée nomme les trois listes', () => {
-        expect(Codex.LISTES_DE_FICHIERS).toEqual(['fichiersTravaux', 'corbeilleFichiers', 'fichiersModelisation', 'imagesTableauBlanc']);
+        expect(Codex.LISTES_DE_FICHIERS).toEqual(['fichiersTravaux', 'corbeilleFichiers', 'fichiersModelisation', 'imagesTableauBlanc', 'imagesTableauxBibliotheque']);
         expect(Object.keys(Codex.idsReferencesParLesListes({ x2020_fichiersTravaux: [{ id: 'Z' }], autre: [{ id: 'NON' }] }))).toEqual(['Z']);
     });
 });
