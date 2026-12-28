@@ -5,8 +5,8 @@
    porte le reste de la barre d'Annoter sur le tableau sans bord :
    - Formes et Lignes : on glisse d'un coin à l'autre, d'un bout à l'autre ;
    - Tampons, symboles et Codes : posés d'un toucher ;
-   - Texte : un toucher ouvre une zone de saisie ; toucher un texte avec l'outil Texte le rouvre ; la poignée du bord
-     droit règle la largeur du bloc, à la saisie et quand il est pris ;
+   - Texte : un toucher ouvre une zone de saisie ; toucher un texte avec l'outil Texte le rouvre ; ses quatre
+     coins règlent la largeur du bloc, à la saisie et quand il est pris, comme dans Annoter ;
    - Sélection : toucher un objet le prend, glisser dans le vide en prend plusieurs ; on déplace, on agrandit par les
      coins (une ligne : par ses deux bouts), on duplique, on supprime ; la couleur et l'épaisseur de la barre
      s'appliquent à ce qui est pris.
@@ -67,7 +67,7 @@ function creer(env) {
     var enMain = null;      // pendant un déplacement ou un agrandissement : { avant: [objets], apres: [copies] }
     var forme = null;       // la forme en train d'être glissée
     var rectangle = null;   // le rectangle de sélection en cours : [x1, y1, x2, y2]
-    var editeur = null;     // { zone, poignee, objet (texte rouvert) | null, x, y, taille, largeur (0 : celle du texte) }
+    var editeur = null;     // { zone, coins, objet (texte rouvert) | null, x, y, taille, largeur (0 : celle du texte) }
     var ctxMesure = document.createElement('canvas').getContext('2d');
 
     function reperes() { return D().reperesDe(outils(), window.codesAnnotation || null); }
@@ -151,13 +151,12 @@ function creer(env) {
     }
 
     /**
-     * Les poignées de l'objet pris seul, en unités du tableau : deux bouts pour une ligne, quatre coins sinon ; pour un
-     * texte, une seule, au milieu du bord droit : elle règle la largeur du bloc, jamais la taille des lettres.
+     * Les poignées de l'objet pris seul, en unités du tableau : deux bouts pour une ligne, quatre coins sinon. Ceux
+     * d'un texte règlent la largeur du bloc, jamais la taille des lettres (comme dans Annoter).
      */
     function poigneesDe(o) {
         var r = repere(o);
         var ici = function (p) { p.x = r.x + p.x * r.k; p.y = r.y + p.y * r.k; return p; };
-        if (C.estTexte(o)) { var t = C.boiteDe(o, mesurer); return [ici({ cote: true, x: t[2], y: (t[1] + t[3]) / 2 })]; }
         if (C.estLigne(o)) return [ici({ bout: 1, x: o.x1, y: o.y1 }), ici({ bout: 2, x: o.x2, y: o.y2 })];
         var b = C.boiteDe(o, mesurer);
         return COINS.map(function (c, i) { return ici({ coin: i, x: b[c[0]], y: b[c[1]] }); });
@@ -313,6 +312,14 @@ function creer(env) {
         return Math.round(Math.max(largeur, LARGEUR_TEXTE_MIN / env.vue().z / k) * 10) / 10;
     }
 
+    function estAGauche(coin) { return COINS[coin][0] === 0; }
+
+    /** Le bloc [gauche, droite] dont un coin est tiré à l'abscisse `x` : le bord opposé ne bouge pas. */
+    function blocTire(gauche, droite, aGauche, x, k) {
+        var large = largeurDeTexte(aGauche ? droite - x : x - gauche, k);
+        return { x: Math.round((aGauche ? droite - large : gauche) * 10) / 10, width: large };
+    }
+
     function placerEditeur() {
         if (!editeur) return;
         var v = env.vue();
@@ -333,30 +340,36 @@ function creer(env) {
             z.style.width = 'auto';
             z.style.width = Math.max(z.scrollWidth + 4, LARGEUR_TEXTE_MIN) + 'px';
         }
-        editeur.poignee.style.left = (z.offsetLeft + z.offsetWidth) + 'px';
-        editeur.poignee.style.top = (z.offsetTop + z.offsetHeight / 2) + 'px';
+        editeur.coins.forEach(function (p, i) {
+            p.style.left = (z.offsetLeft + (estAGauche(i) ? 0 : z.offsetWidth)) + 'px';
+            p.style.top = (z.offsetTop + (COINS[i][1] === 1 ? 0 : z.offsetHeight)) + 'px';
+        });
     }
 
     /**
-     * La poignée du bord droit de la zone de saisie : la tirer règle la largeur du bloc, et le texte s'y replie. Ses
+     * Un coin de la zone de saisie : le tirer règle la largeur du bloc, et le texte s'y replie. Ses
      * contacts ne vont pas au tableau (il validerait la saisie), et l'appui annulé laisse le curseur et le clavier en place.
      */
-    function poigneeDeLargeur() {
+    function coinDeLaZone(coin) {
         var p = document.createElement('div');
         var depart = null;
-        p.className = 'tableau-poignee-texte';
+        p.className = 'tableau-coin-texte ' + (estAGauche(coin) ? 'a-gauche' : 'a-droite') + (COINS[coin][1] === 1 ? ' en-haut' : ' en-bas');
         p.setAttribute('aria-hidden', 'true');
         p.addEventListener('pointerdown', function (e) {
             e.stopPropagation();
             e.preventDefault();
             if (!editeur || depart || e.button > 0) return;
-            depart = { id: e.pointerId, x: e.clientX, largeur: editeur.zone.clientWidth };
+            var large = editeur.zone.clientWidth / env.vue().z;
+            depart = { id: e.pointerId, x: e.clientX, gauche: editeur.x, droite: editeur.x + large };
             try { p.setPointerCapture(e.pointerId); } catch (x) { /* pointeur déjà levé */ }
         });
         p.addEventListener('pointermove', function (e) {
             if (!depart || e.pointerId !== depart.id || !editeur) return;
             e.stopPropagation();
-            editeur.largeur = largeurDeTexte((depart.largeur + e.clientX - depart.x) / env.vue().z, 1);
+            var aGauche = estAGauche(coin);
+            var bloc = blocTire(depart.gauche, depart.droite, aGauche, (aGauche ? depart.gauche : depart.droite) + (e.clientX - depart.x) / env.vue().z, 1);
+            editeur.x = bloc.x;
+            editeur.largeur = bloc.width;
             editeur.zone.wrap = 'soft';
             placerEditeur();
         });
@@ -389,8 +402,8 @@ function creer(env) {
         zone.value = objet ? objet.text : '';
         zone.style.color = objet ? (objet.color || '') : outils().getCouleurActive();
         editeur = objet ? editeurDuTexte(zone, objet) : { zone: zone, objet: null, x: x, y: y, taille: outils().getTailleTexte() || 14, largeur: 0 };
-        editeur.poignee = poigneeDeLargeur();
-        editeur.largeurAvant = editeur.largeur;
+        editeur.coins = COINS.map(function (_, i) { return coinDeLaZone(i); });
+        editeur.avant = { x: editeur.x, largeur: editeur.largeur };
         zone.addEventListener('input', ajusterEditeur);
         // PAS de validation à la perte du curseur : sur l'iPad, la zone le perd sitôt ouverte (clavier refusé au Pencil,
         // Griffonner), et une zone vide validée disparaît (essai de Grégoire, 28 déc.). Elle se valide au toucher
@@ -400,7 +413,7 @@ function creer(env) {
             if (e.key === 'Escape') { e.preventDefault(); validerTexte(); }
         });
         scene.appendChild(zone);
-        scene.appendChild(editeur.poignee);
+        editeur.coins.forEach(function (p) { scene.appendChild(p); });
         placerEditeur();
         if (objet) env.demander({ encre: true });   // le texte rouvert sort de l'encre le temps de la saisie
         zone.focus();
@@ -413,13 +426,17 @@ function creer(env) {
         editeur = null;
         var ecrit = e.zone.value.replace(/\s+$/, '');
         e.zone.remove();
-        e.poignee.remove();
-        var elargi = e.largeur !== e.largeurAvant;   // la poignée a servi
+        e.coins.forEach(function (p) { p.remove(); });
+        var elargi = e.largeur !== e.avant.largeur || e.x !== e.avant.x;   // un coin a servi
         var liste = env.objets();
         if (e.objet) {
             if (liste.indexOf(e.objet) === -1 || (ecrit === e.objet.text && !elargi)) { env.demander({ encre: true }); return; }
             var champs = { text: ecrit };
-            if (elargi) champs.width = largeurDeTexte(e.largeur / repere(e.objet).k, repere(e.objet).k);
+            if (elargi) {
+                var r = repere(e.objet);
+                champs.x = Math.round((e.x - r.x) / r.k * 10) / 10;
+                champs.width = largeurDeTexte(e.largeur / r.k, r.k);
+            }
             noter(ecrit ? C.echanger(liste, [{ avant: e.objet, apres: copieAvec(e.objet, champs) }]) : C.retirer(liste, [e.objet]));
             purger();
             return;
@@ -530,7 +547,7 @@ function creer(env) {
             if (premier) prendreEnMain();
             var o = enMain.avant[0];
             var mx = (m[0] - g.rep.x) / g.rep.k, my = (m[1] - g.rep.y) / g.rep.k;   // le point tiré, dans le repère de l'objet
-            if (g.poignee.cote) enMain.apres = [copieAvec(o, { width: largeurDeTexte(mx - o.x, g.rep.k) })];
+            if (C.estTexte(o)) enMain.apres = [copieAvec(o, blocTire(g.boite[0], g.boite[2], estAGauche(g.poignee.coin), mx, g.rep.k))];
             else if (g.poignee.bout) enMain.apres = [C.boutDeplace(o, g.poignee.bout, mx, my)];
             else enMain.apres = [C.agrandi(o, g.boite, boiteTiree(g.boite, g.poignee.coin, mx, my, estMarque(o) || C.estTampon(o) || C.estImage(o)))];
         } else return;
@@ -592,7 +609,7 @@ function creer(env) {
         ctx.strokeStyle = COULEUR_CADRE;
         ctx.lineWidth = 1.5 / z;
         ctx.beginPath();
-        if (p.bout || p.cote) ctx.arc(p.x, p.y, d, 0, Math.PI * 2);
+        if (p.bout) ctx.arc(p.x, p.y, d, 0, Math.PI * 2);
         else ctx.rect(p.x - d, p.y - d, d * 2, d * 2);
         ctx.fill();
         ctx.stroke();

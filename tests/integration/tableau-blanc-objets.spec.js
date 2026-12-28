@@ -560,16 +560,17 @@ test.describe('tableau blanc · retours de l\'essai iPad du 28 déc.', () => {
 test.describe('tableau blanc · le bloc de texte, au doigt', () => {
     test.use({ hasTouch: true });
     const ZONE = SCENE + ' .tableau-zone-texte';
-    const POIGNEE = SCENE + ' .tableau-poignee-texte';
+    const COINS = SCENE + ' .tableau-coin-texte';
 
     async function ecrire(page, texte, x = 300, y = 300) {
         await choisir(page, 'texte');
         await toucher(page, x, y);
         await page.keyboard.type(texte);
     }
-    async function tirer(page, selecteur, dx) {
-        const b = await page.locator(selecteur).boundingBox();
-        const x = b.x + 10, y = b.y + b.height / 2;
+    /** Tire un coin de la zone de saisie : 'a-gauche.en-haut', 'a-droite.en-bas'… Le carré est au coin même du bloc. */
+    async function tirer(page, coin, dx) {
+        const b = await page.locator(ZONE).boundingBox();
+        const x = b.x + (coin.includes('a-gauche') ? 0 : b.width), y = b.y + (coin.includes('en-haut') ? 0 : b.height);
         await page.mouse.move(x, y);
         await page.mouse.down();
         await page.mouse.move(x + dx / 2, y, { steps: 3 });
@@ -600,51 +601,68 @@ test.describe('tableau blanc · le bloc de texte, au doigt', () => {
         expect(await zone.evaluate((z) => z.value.slice(z.selectionStart, z.selectionEnd).trim())).toBe('un');
     });
 
-    test('⭐ la poignée règle la largeur du bloc pendant la saisie : le texte s\'y replie, la largeur est gardée, Annuler la rend', async ({ page }) => {
+    test('⭐ un coin règle la largeur du bloc pendant la saisie : le texte s\'y replie, la largeur est gardée, Annuler la rend', async ({ page }) => {
         const { id } = await tableauNeuf(page);
         await ecrire(page, 'un deux trois quatre cinq six');
         const zone = page.locator(ZONE);
         const avant = await zone.boundingBox();
-        await tirer(page, POIGNEE, -(avant.width - 80));
+        await expect(page.locator(COINS)).toHaveCount(4);
+        await tirer(page, 'a-droite.en-bas', -(avant.width - 80));
         const apres = await zone.boundingBox();
         expect(apres.width).toBeLessThan(90);
         expect(apres.height, 'le texte est sur plusieurs lignes').toBeGreaterThan(50);   // une ligne : 46 px (la hauteur minimale au doigt)
         expect(await zone.evaluate((z) => document.activeElement === z), 'le curseur et le clavier restent').toBe(true);
         await page.keyboard.press('Escape');
-        await expect(page.locator(POIGNEE)).toHaveCount(0);
+        await expect(page.locator(COINS)).toHaveCount(0);
         const [t] = await objets(page);
         expect(Math.abs(t.width - 80)).toBeLessThan(6);
 
         // Rouvert, puis élargi : même texte, nouvelle largeur ; Annuler rend l'ancienne.
-        await toucher(page, 310, 300);
-        await tirer(page, POIGNEE, 100);
+        await toucher(page, 310, 298);
+        await tirer(page, 'a-droite.en-haut', 100);
         await page.keyboard.press('Escape');
         expect(Math.abs((await objets(page))[0].width - t.width - 100)).toBeLessThan(3);
         await annuler(page);
         expect((await objets(page))[0].width).toBe(t.width);
+        // Un coin de gauche : le bord droit reste en place, le bloc commence plus à gauche.
+        await toucher(page, 310, 298);
+        await tirer(page, 'a-gauche.en-bas', -60);
+        await page.keyboard.press('Escape');
+        const [g] = await objets(page);
+        expect(Math.abs(g.x - (t.x - 60))).toBeLessThan(3);
+        expect(Math.abs((g.x + g.width) - (t.x + t.width))).toBeLessThan(3);
+        await annuler(page);
+        expect((await objets(page))[0]).toEqual(t);
         await attendreEnregistre(page);
         expect((await base(page)).contenus[id].objets[0].width).toBe(t.width);
     });
 
-    test('⭐ avec Sélection, la poignée du bord droit règle la largeur sans changer les lettres ; rouvrir un texte pris ôte son cadre', async ({ page }) => {
+    test('⭐ avec Sélection, les quatre coins règlent la largeur sans changer les lettres ; rouvrir un texte pris ôte son cadre', async ({ page }) => {
         await tableauNeuf(page);
         await ecrire(page, 'un deux trois quatre cinq six');
         await page.keyboard.press('Escape');
         const [t] = await objets(page);
-        const large = await page.evaluate(() => { const m = document.createElement('canvas').getContext('2d'); const o = window.modelisation.tableauOuvert().moteur.contenu().objets[0]; m.font = o.fontSize + 'px sans-serif'; return m.measureText(o.text).width; });
+        const boite = () => page.evaluate(() => { const o = window.modelisation.tableauOuvert().moteur.contenu().objets[0]; const m = document.createElement('canvas').getContext('2d'); m.font = o.fontSize + 'px sans-serif'; const lignes = o.width ? window.annotationDessin.couperLigne(m, o.text, o.width).length : 1; return [o.x, o.y - o.fontSize, o.x + (o.width || m.measureText(o.text).width), o.y - o.fontSize + lignes * o.fontSize * 1.3]; });
         await choisir(page, 'selection');
         await toucher(page, 320, 300);
         expect(await pris(page)).toEqual([t.id]);
-        const yMilieu = t.y - t.fontSize + t.fontSize * 0.65;
-        await glisser(page, [t.x + large, yMilieu], [t.x + 90, yMilieu]);
+        let b = await boite();
+        await glisser(page, [b[2], b[3]], [t.x + 90, b[3] + 30]);
         const [r] = await objets(page);
         expect(Math.abs(r.width - 90)).toBeLessThan(4);
-        expect([r.fontSize, r.x, r.y, r.text]).toEqual([t.fontSize, t.x, t.y, t.text]);
-        // Tirée au-delà du bord gauche : le bloc garde quarante pixels.
-        await glisser(page, [t.x + r.width, t.y - t.fontSize + t.fontSize * 1.3 * 1.5], [t.x - 200, yMilieu]);
-        expect((await objets(page))[0].width).toBeGreaterThanOrEqual(40);
+        expect([r.fontSize, r.x, r.y, r.text], 'tirer vers le bas ne grossit rien').toEqual([t.fontSize, t.x, t.y, t.text]);
+        // Un coin de gauche : le bord droit ne bouge pas.
+        b = await boite();
+        await glisser(page, [b[0], b[1]], [b[0] - 50, b[1]]);
+        const [g] = await objets(page);
+        expect(Math.abs(g.x - (r.x - 50))).toBeLessThan(4);
+        expect(Math.abs((g.x + g.width) - (r.x + r.width))).toBeLessThan(1);
+        // Tiré au-delà du bord opposé : le bloc garde quarante pixels.
+        b = await boite();
+        await glisser(page, [b[2], b[1]], [b[0] - 200, b[1]]);
+        expect((await objets(page))[0].width).toBe(40);
         await choisir(page, 'texte');
-        await toucher(page, 310, 300);
+        await toucher(page, 310, 298);
         await expect(page.locator(ZONE)).toHaveCount(1);
         expect(await pris(page)).toEqual([]);
     });
@@ -696,8 +714,9 @@ test.describe('tableau blanc · ce qui ne doit pas se perdre', () => {
 //   N13 un contact qui tremble reste un toucher (`TOUCHER_MAX`)        → « Texte, au Pencil… », « un code et un tampon… »
 //   N14 la zone de saisie vide survit à la perte du curseur            → « Texte, au Pencil… »
 //   N15 le toucher et l'appui long restent au bloc de texte          → « un toucher dans le bloc y place le curseur… »
-//   N16 la largeur tirée est gardée avec le texte                     → « la poignée règle la largeur… pendant la saisie »
-//   N17 la largeur minimale d'un bloc (`LARGEUR_TEXTE_MIN`)           → « avec Sélection, la poignée du bord droit… »
+//   N16 la largeur tirée est gardée avec le texte                     → « un coin règle la largeur… pendant la saisie »
+//   N17 la largeur minimale d'un bloc (`LARGEUR_TEXTE_MIN`)           → « avec Sélection, les quatre coins… »
 //   N18 rouvrir un texte pris le lâche                                → même essai
-//   N19 changer d'outil garde le texte en cours                        → même essai
+//   N19 changer d'outil garde le texte en cours                        → « avec Sélection, les quatre coins… »
 //   N20 le cercle de la Gomme                                          → « la Gomme montre son cercle… »
+//   N21 le bord opposé reste en place (`blocTire`)                    → « un coin règle… », « avec Sélection, les quatre coins… »

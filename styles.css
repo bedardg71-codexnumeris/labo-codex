@@ -31086,28 +31086,32 @@ body.mode-clair {
     background: transparent;
     border-color: var(--bleu-moyen, #2f7f8f);
 }
-/* La poignée de largeur : 44 px sous le doigt, un rond de 14 px à l'œil. */
-.tableau-poignee-texte {
+/* Les quatre coins de la zone : 44 px sous le doigt, surtout hors du bloc pour ne pas couvrir le texte ; à l'œil, le
+   carré de 10 px des autres poignées. */
+.tableau-coin-texte {
     position: absolute;
     z-index: 6;
     width: 44px;
     height: 44px;
-    margin: -22px 0 0 -10px;   /* surtout hors du bloc, pour ne pas couvrir la fin des lignes */
+    margin: -36px 0 0 -36px;
     touch-action: none;
     cursor: ew-resize;
 }
-.tableau-poignee-texte::before {
+.tableau-coin-texte.a-droite { margin-left: -8px; }
+.tableau-coin-texte.en-bas { margin-top: -8px; }
+.tableau-coin-texte::before {
     content: "";
     position: absolute;
-    left: 3px;
-    top: 15px;
-    width: 14px;
-    height: 14px;
+    left: 31px;
+    top: 31px;
+    width: 10px;
+    height: 10px;
     box-sizing: border-box;
-    border: 2px solid #2f7f8f;
-    border-radius: 50%;
+    border: 1.5px solid #2f7f8f;
     background: #ffffff;
 }
+.tableau-coin-texte.a-droite::before { left: 3px; }
+.tableau-coin-texte.en-bas::before { top: 3px; }
 .tableau-zone-texte[wrap="soft"] { white-space: pre-wrap; }
 .tableau-scene[data-outil="selection"] { cursor: default; }
 .tableau-scene[data-outil="texte"] { cursor: text; }
