@@ -75,6 +75,8 @@ const EMPLOIS_CONNUS = {
     // Relecture d'une cohorte depuis un codex data (28 déc. 2026) : la note est située devant le CODE du seuil de maîtrise
     // de l'échelle du fichier (`ObjetSuivi.situer`), et la position rendue répète ce code.
     'js/pratiques/relecture-cohorte.js': 4,
+    // 28 déc. 2026 : le résumé d'une cohorte relue lit le CODE du seuil de maîtrise de l'échelle (`seuilsDeLEchelle`).
+    'js/pratiques/resume-cohorte.js': 1,
     // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : le portrait écrit le NOM du niveau que ce CODE désigne
     // (« Seuil de maîtrise : Maîtrisé (M) »), lu dans l'échelle du fichier anonymisé.
     'js/portrait-trimestre.js': 1,

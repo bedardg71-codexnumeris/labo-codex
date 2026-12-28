@@ -27,6 +27,7 @@
    API (window.RelectureCohorte)
      simulerCohorteDepuisCodexData(document, dossierDuGroupe, pratiqueId?, echelleId?) → { ok, motif, groupe, pratique,
                                               eleves, echellesDuFichier, lecturesAbsentes, champsEcartesLus }
+       `pratique.construction` : la fiche des six paramètres de la pratique, lue dans le fichier.
      dossiers(document) → les noms des groupes du document
    =============================== */
 
@@ -178,8 +179,38 @@ function _decrireLaPratique(pratiqueId, instance) {
         // 'fichier' : la pratique et ses réglages viennent du document. 'application' : le fichier ne la porte pas,
         // elle vient du registre de l'application (ses réglages sont ceux de la version qui relit, pas du trimestre).
         source: fiche ? 'fichier' : 'application',
-        configuration: fiche ? _copie(fiche.configuration || fiche.config || null) : null
+        configuration: fiche ? _copie(fiche.configuration || fiche.config || null) : null,
+        // La fiche des six paramètres, pour un écran qui met des trimestres en colonnes (28 déc. 2026).
+        construction: _constructionDeLaPratique(fiche, code)
     };
+}
+
+/**
+ * La fiche des six paramètres de la pratique (`ConstructionAttributs.extraire`), lue ICI parce que la source est
+ * fermée : la configuration se résout (`construireConfigComplete`) devant les échelles et les cibles DU FICHIER, pas
+ * devant celles du trimestre ouvert. Même lecture que la Comparaison des pratiques (`_contexteExtraction`,
+ * comparateur-pratiques.js). Une pratique d'usine (sans fiche) : son seul type. null : l'extracteur n'est pas chargé.
+ */
+var TYPE_DE_LA_FAMILLE = { SOM: 'sommative', STD: 'standards', SPE: 'specifications', DEN: 'denotation' };
+
+function _contexteDesCibles(config) {
+    var conf = (config && config.configuration) || {};
+    if (String((config && config.type) || conf.type || '').toLowerCase() !== 'cibles') return undefined;
+    var EC = window.EnsemblesCibles, NC = window.NoteCibles;
+    var ensemble = EC ? EC.lireParId(conf.ensembleCiblesId) : null;
+    return {
+        cibles: ensemble ? EC.normaliserCibles(ensemble.cibles) : null,
+        doubleSeuil: NC ? NC.lireDoubleSeuil(conf) : undefined,
+        regleRetenu: NC ? NC.lireRegleRetenu(conf) : undefined
+    };
+}
+
+function _constructionDeLaPratique(fiche, code) {
+    var CA = window.ConstructionAttributs;
+    if (!CA || typeof CA.extraire !== 'function') return null;
+    var config = (fiche && typeof window.construireConfigComplete === 'function') ? window.construireConfigComplete(fiche) : fiche;
+    if (!config) config = { type: TYPE_DE_LA_FAMILLE[code] || null };
+    return _copie(CA.extraire(config, _contexteDesCibles(config)).attributs);
 }
 
 /* ------------------------------------------------------------------ Étage 2 : le jugement propre à la pratique */

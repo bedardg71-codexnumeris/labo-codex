@@ -688,6 +688,45 @@
         _rafraichirArbre();
     }
 
+    /* ── Le choix du mode (D8, 28 déc. 2026) ───────────────── */
+    // 'pratiques' (l'écran d'avant) ou 'trimestres' (comparateur-trimestres.js). Gardé dans la mémoire de la
+    // visite seulement : rien n'est écrit. Sans le module des trimestres, le choix ne paraît pas.
+    var _mode = 'pratiques';
+
+    function _modeTrimestresPresent() {
+        return !!(window.ComparateurTrimestres && typeof window.ComparateurTrimestres.rendre === 'function');
+    }
+
+    function _choixDuMode() {
+        if (!_modeTrimestresPresent()) return '';
+        var bouton = function(mode, texte, etiquette) {
+            return '<button type="button" class="comparaison-mode" data-comparaison-mode="' + mode + '" aria-pressed="'
+                + (_mode === mode ? 'true' : 'false') + '">' + texte
+                + (etiquette ? ' <span class="comparaison-mode-etiquette">' + etiquette + '</span>' : '') + '</button>';
+        };
+        return '<div class="comparaison-modes" role="group" aria-label="Ce que l’écran compare">'
+            + '<span class="comparaison-modes-libelle">Comparer</span>'
+            + bouton('pratiques', 'Des pratiques', '')
+            + bouton('trimestres', 'Des trimestres', 'en développement')
+            + '</div>';
+    }
+
+    // Délégué sur l'hôte de la sous-section, qui survit aux re-rendus : un seul écouteur.
+    function _attacherChoixDuMode(hote) {
+        if (hote._comparaisonModeAttache) return;
+        hote._comparaisonModeAttache = true;
+        hote.addEventListener('click', function(e) {
+            var b = e.target.closest ? e.target.closest('[data-comparaison-mode]') : null;
+            if (!b) return;
+            var mode = b.getAttribute('data-comparaison-mode');
+            if (mode === _mode) return;
+            _mode = (mode === 'trimestres') ? 'trimestres' : 'pratiques';
+            rendreComparateur();
+            var actif = hote.querySelector('[data-comparaison-mode="' + _mode + '"]');
+            if (actif) actif.focus();
+        });
+    }
+
     // Rend (ou re-rend) le contenu de la sous-section. Appelée par la
     // navigation à chaque affichage de Labo › Comparateur, et après
     // activation de la démo. Entrée fraîche = on repart de la matrice.
@@ -704,9 +743,19 @@
         _sourceDonnees = 'fictif';
         _corpusCache = null;    // corpus régénéré (échelle active courante)
 
+        // D8 (28 déc. 2026) : un même écran, deux modes. « Des trimestres » est rendu par son module
+        // (comparateur-trimestres.js) ; « Des pratiques » est l'écran d'avant, inchangé sous le choix du mode.
+        _attacherChoixDuMode(hote);
+        if (_mode === 'trimestres' && _modeTrimestresPresent()) {
+            hote.innerHTML = _choixDuMode() + '<div id="comparaison-trimestres-hote"></div>';
+            window.ComparateurTrimestres.rendre(document.getElementById('comparaison-trimestres-hote'));
+            return;
+        }
+
         // #326 D-2 : l'Exploration a deux régions — l'ARBRE des variantes d'essai
         // (pratiques réelles, toujours visible) puis la COMPARAISON (matrice démo).
         hote.innerHTML = '<div id="exploration-arbre-hote"></div><div id="exploration-comparaison"></div>';
+        hote.insertAdjacentHTML('afterbegin', _choixDuMode());   // le choix du mode, au-dessus de l'écran d'avant
         _construireArbre(document.getElementById('exploration-arbre-hote'));
         var comp = document.getElementById('exploration-comparaison');
 
