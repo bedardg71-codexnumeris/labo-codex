@@ -488,6 +488,73 @@ test.describe('tableau blanc · le texte', () => {
     });
 });
 
+test.describe('tableau blanc · retours de l\'essai iPad du 28 déc.', () => {
+    /** Un contact de stylet ou de doigt fabriqué, comme l'iPad en envoie : il tremble de quelques pixels avant de se lever. */
+    const contact = (page, type, source, x, y) => page.evaluate(([type, source, x, y]) => {
+        const s = document.getElementById('model-tableau-scene'); const r = s.getBoundingClientRect();
+        (type === 'pointerdown' ? s : window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 41, pointerType: source, isPrimary: true, clientX: r.left + x, clientY: r.top + y, pressure: type === 'pointerup' ? 0 : 0.5, buttons: type === 'pointerup' ? 0 : 1 }));
+    }, [type, source, x, y]);
+    async function toucherEnTremblant(page, source, x, y) {
+        await contact(page, 'pointerdown', source, x, y);
+        await contact(page, 'pointermove', source, x + 5, y + 4);
+        await contact(page, 'pointermove', source, x + 7, y + 6);
+        await contact(page, 'pointerup', source, x + 7, y + 6);
+    }
+
+    for (const source of ['pen', 'touch']) {
+        test('⭐ Texte, ' + (source === 'pen' ? 'au Pencil' : 'au doigt') + ' : un contact qui tremble ouvre la zone de saisie, et elle reste si le curseur lui échappe', async ({ page, browserName }) => {
+            test.skip(browserName !== 'chromium', 'les contacts fabriqués ne sont joués que sous Chromium');
+            await tableauNeuf(page);
+            await choisir(page, 'texte');
+            await toucherEnTremblant(page, source, 300, 300);
+            const zone = page.locator(SCENE + ' .tableau-zone-texte');
+            await expect(zone).toHaveCount(1);
+            // Sur l'iPad, la zone perd le curseur sitôt ouverte : vide, elle ne doit pas disparaître pour autant.
+            await zone.evaluate((z) => z.blur());
+            await expect(zone).toHaveCount(1);
+            await zone.click();
+            await page.keyboard.type('Écrit sur l\'iPad');
+            // Reprendre un autre outil garde ce qui est écrit.
+            await choisir(page, 'stylo');
+            await expect(zone).toHaveCount(0);
+            expect((await objets(page)).map((o) => o.text)).toEqual(['Écrit sur l\'iPad']);
+        });
+    }
+
+    test('⭐ un code et un tampon se posent aussi d\'un contact qui tremble ; un vrai glisser n\'en pose toujours pas', async ({ page, browserName }) => {
+        test.skip(browserName !== 'chromium', 'les contacts fabriqués ne sont joués que sous Chromium');
+        await tableauNeuf(page);
+        await choisir(page, 'errfr_1');
+        await toucherEnTremblant(page, 'pen', 200, 200);
+        expect((await objets(page)).map((o) => o.type)).toEqual(['errfr_1']);
+        await contact(page, 'pointerdown', 'pen', 400, 200);
+        await contact(page, 'pointermove', 'pen', 430, 200);
+        await contact(page, 'pointerup', 'pen', 430, 200);
+        expect((await objets(page)).length, 'trente pixels : un glisser').toBe(1);
+    });
+
+    test('⭐ la Gomme montre son cercle là où elle passe, à la taille qui efface ; il part quand le contact se lève', async ({ page, browserName }) => {
+        test.skip(browserName !== 'chromium', 'les contacts fabriqués ne sont joués que sous Chromium');
+        await tableauNeuf(page);
+        const vifAutourDe = (x, y) => page.evaluate(([x, y]) => {
+            const c = document.querySelectorAll('#model-tableau-scene canvas')[3];
+            const k = c.width / c.getBoundingClientRect().width;
+            const d = c.getContext('2d').getImageData(Math.round((x - 20) * k), Math.round((y - 20) * k), Math.round(40 * k), Math.round(40 * k)).data;
+            let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+            return n / (k * k);
+        }, [x, y]);
+        await choisir(page, 'gomme');
+        await contact(page, 'pointerdown', 'pen', 300, 300);
+        await contact(page, 'pointermove', 'pen', 420, 300);
+        // Un disque de 12 px de rayon : environ 450 px² ; rien n'est resté au point de départ.
+        await expect.poll(() => vifAutourDe(420, 300)).toBeGreaterThan(350);
+        expect(await vifAutourDe(420, 300)).toBeLessThan(700);
+        expect(await vifAutourDe(300, 300)).toBe(0);
+        await contact(page, 'pointerup', 'pen', 420, 300);
+        await expect.poll(() => vifAutourDe(420, 300)).toBe(0);
+    });
+});
+
 test.describe('tableau blanc · ce qui ne doit pas se perdre', () => {
     test('⭐ un objet d\'un type à venir reste dans le tableau, à son rang, après un déplacement, une suppression et un rechargement', async ({ page }) => {
         const { id, erreurs } = await tableauNeuf(page);
@@ -531,3 +598,7 @@ test.describe('tableau blanc · ce qui ne doit pas se perdre', () => {
 //   N10 le trimestre clos refuse aussi les objets                      → « trimestre clos : rien ne se pose… »
 //   N11 une sorte inconnue ne se touche pas                            → « un objet d'un type à venir… »
 //   N12 une sorte inconnue n'est pas prise par le rectangle            → même essai
+//   N13 un contact qui tremble reste un toucher (`TOUCHER_MAX`)        → « Texte, au Pencil… », « un code et un tampon… »
+//   N14 la zone de saisie vide survit à la perte du curseur            → « Texte, au Pencil… »
+//   N15 changer d'outil garde le texte en cours                        → même essai
+//   N16 le cercle de la Gomme                                          → « la Gomme montre son cercle… »

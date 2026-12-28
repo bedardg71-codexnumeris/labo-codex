@@ -999,7 +999,12 @@
         var scene = document.getElementById('model-tableau-scene');
         if (scene && typeof travauxOutils !== 'undefined') scene.dataset.outil = travauxOutils.getOutilActif().id;
     }
-    window.addEventListener('travaux-outil-change', function() { if (tableau) marquerOutilSurLaScene(); });
+    window.addEventListener('travaux-outil-change', function() {
+        if (!tableau) return;
+        marquerOutilSurLaScene();
+        // Quitter l'outil Texte garde ce qui est écrit (la zone de saisie ne se valide plus à la perte du curseur).
+        if (!tableau.ferme && travauxOutils.getOutilActif().id !== 'texte') tableau.moteur.validerTexte();
+    });
 
     /**
      * Ouvre un tableau de la liste affichée. Le document ou le tableau déjà ouvert est enregistré, puis fermé.

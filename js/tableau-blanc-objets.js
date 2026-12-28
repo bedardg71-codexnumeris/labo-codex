@@ -39,6 +39,7 @@ var TOLERANCE = 6;          // px d'écran autour d'un objet pour le toucher à 
 var TOLERANCE_DOIGT = 14;   // au doigt
 var POIGNEE = 5;            // demi-côté d'une poignée dessinée, en px d'écran
 var GLISSER_MIN = 4;        // px d'écran avant qu'un appui devienne un glisser
+var TOUCHER_MAX = 16;       // px d'écran : en deçà, un contact qui a bougé reste un toucher (le Pencil et le doigt tremblent)
 var DECALAGE_COPIE = 16;    // unités du tableau : où se pose une copie par rapport à l'original
 var TAILLE_MIN = 6;         // unités du tableau : en dessous, une forme glissée n'est pas posée
 var COULEUR_CADRE = '#2f7f8f';
@@ -350,7 +351,9 @@ function creer(env) {
         zone.style.color = objet ? (objet.color || '') : outils().getCouleurActive();
         editeur = objet ? editeurDuTexte(zone, objet) : { zone: zone, objet: null, x: x, y: y, taille: outils().getTailleTexte() || 14, largeur: 0 };
         zone.addEventListener('input', ajusterEditeur);
-        zone.addEventListener('blur', validerTexte);
+        // PAS de validation à la perte du curseur : sur l'iPad, la zone le perd sitôt ouverte (clavier refusé au Pencil,
+        // Griffonner), et une zone vide validée disparaît (essai de Grégoire, 28 déc.). Elle se valide au toucher
+        // suivant sur le tableau, à Échap, au changement d'outil et quand le tableau s'enregistre ou se ferme.
         zone.addEventListener('keydown', function (e) {
             e.stopPropagation();
             if (e.key === 'Escape') { e.preventDefault(); validerTexte(); }
@@ -367,7 +370,6 @@ function creer(env) {
         if (!e) return;
         editeur = null;
         var ecrit = e.zone.value.replace(/\s+$/, '');
-        e.zone.removeEventListener('blur', validerTexte);
         e.zone.remove();
         var liste = env.objets();
         if (e.objet) {
@@ -462,7 +464,9 @@ function creer(env) {
     }
 
     function mouvement(g, x, y) {
-        if (!g.glisse && Math.hypot(x - g.x, y - g.y) < GLISSER_MIN) return;
+        var ecart = Math.hypot(x - g.x, y - g.y);
+        if (ecart >= TOUCHER_MAX) g.loin = true;
+        if (!g.glisse && ecart < GLISSER_MIN) return;
         var premier = !g.glisse;
         g.glisse = true;
         var m = env.versTableau(x, y);
@@ -487,8 +491,10 @@ function creer(env) {
 
     function terminer(g) {
         var m = g.mode;
-        if (m === 'poser') { if (!g.glisse) poser(g); return; }
-        if (m === 'texte') { if (!g.glisse) toucherPourLeTexte(g); return; }
+        // Un toucher qui a tremblé reste un toucher : au Pencil et au doigt, le contact bouge toujours de quelques pixels,
+        // et l'outil Texte ne s'ouvrait jamais sur l'iPad (essai de Grégoire, 28 déc.). Seul un vrai glisser n'agit pas.
+        if (m === 'poser') { if (!g.loin) poser(g); return; }
+        if (m === 'texte') { if (!g.loin) toucherPourLeTexte(g); return; }
         if (m === 'forme') {
             var f = forme;
             forme = null;

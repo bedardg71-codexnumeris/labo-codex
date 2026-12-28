@@ -472,6 +472,7 @@ function creer(scene, options) {
             canevasVif.style.opacity = '';
             poserTransformation(ctxVif);
             objets.peindreVif(ctxVif);
+            if (geste && geste.type === 'gomme') peindreLaGomme();
             return;
         }
         if (geste.trait.p.length === 0) return;
@@ -480,6 +481,25 @@ function creer(scene, options) {
         if (geste.rep) entrerDansLeRepere(ctxVif, geste.rep);
         peindreTrait(ctxVif, geste.trait, formeDe(geste.trait));
         if (geste.rep) ctxVif.restore();
+    }
+
+    /**
+     * Le cercle de la Gomme, tant qu'elle passe : au Pencil et au doigt il n'y a pas de curseur, et l'on ne voyait pas
+     * ce qu'elle touchait (Grégoire, 28 déc.). Sa taille est celle qui efface : `rayon` px d'écran, à tout agrandissement.
+     */
+    function peindreLaGomme() {
+        var d = geste.dernier;
+        if (!d) return;
+        var r = geste.rayon / vue.z;
+        ctxVif.save();
+        ctxVif.beginPath();
+        ctxVif.arc(d.x, d.y, r, 0, Math.PI * 2);
+        ctxVif.fillStyle = 'rgba(255, 255, 255, 0.6)';
+        ctxVif.fill();
+        ctxVif.lineWidth = 1.5 / vue.z;
+        ctxVif.strokeStyle = 'rgba(60, 60, 60, 0.85)';
+        ctxVif.stroke();
+        ctxVif.restore();
     }
 
     /* ----- la vue ----- */
@@ -656,6 +676,7 @@ function creer(scene, options) {
         var b = { x: m[0], y: m[1] };
         var a = geste.dernier || b;
         geste.dernier = b;
+        demander({ vif: true });   // le cercle de la Gomme suit le contact
         var rayon = geste.rayon / vue.z;
         var touches = [];
         var liste = contenu.objets;
@@ -756,6 +777,7 @@ function creer(scene, options) {
             }
             modifie();
         } else if (g.type === 'gomme') {
+            demander({ vif: true });   // le cercle part avec le contact
             if (g.retires.length === 0) return;
             historique.noter({ type: 'retrait', rangs: g.retires.map(function (o) { return { rang: g.origine.indexOf(o), objet: o }; }) });
             modifie();
@@ -772,7 +794,8 @@ function creer(scene, options) {
         if (!g) return;
         if (g.type === 'trait') effacerCanevas(ctxVif);
         else if (g.type === 'objets') objets.abandonner();
-        else if (g.type === 'gomme' && g.retires.length > 0) {
+        else if (g.type === 'gomme') demander({ vif: true });
+        if (g.type === 'gomme' && g.retires.length > 0) {
             contenu.objets.length = 0;
             g.origine.forEach(function (o) { contenu.objets.push(o); });
             demander({ encre: true });
@@ -1025,6 +1048,7 @@ function creer(scene, options) {
         cacherEcrit: cacherEcrit,
         ecritEstCache: function () { return ecritCache; },
         saisieEnCours: function () { return objets.saisieEnCours(); },
+        validerTexte: function () { objets.validerTexte(); },
         peutAnnuler: function () { return historique.peutAnnuler(); },
         peutRetablir: function () { return historique.peutRetablir(); },
         gesteEnCours: function () { return !!geste || objets.saisieEnCours(); },
