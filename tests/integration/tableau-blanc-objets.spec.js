@@ -699,5 +699,5 @@ test.describe('tableau blanc · ce qui ne doit pas se perdre', () => {
 //   N16 la largeur tirée est gardée avec le texte                     → « la poignée règle la largeur… pendant la saisie »
 //   N17 la largeur minimale d'un bloc (`LARGEUR_TEXTE_MIN`)           → « avec Sélection, la poignée du bord droit… »
 //   N18 rouvrir un texte pris le lâche                                → même essai
-//   N15 changer d'outil garde le texte en cours                        → même essai
-//   N16 le cercle de la Gomme                                          → « la Gomme montre son cercle… »
+//   N19 changer d'outil garde le texte en cours                        → même essai
+//   N20 le cercle de la Gomme                                          → « la Gomme montre son cercle… »
