@@ -639,8 +639,12 @@ async function dupliquerPratique(id, options = {}) {
         // l'aveugle valait `undefined` → `JSON.parse(undefined)` LEVAIT, ce qui
         // rendait « Dupliquer » et « Dériver une variante » silencieusement sans
         // effet. Le résolveur gère les deux formes (legacy `.config` ET wizard).
+        // #465, le reste (28 déc. 2026) : une source de forme ancienne (`.config` seul) se résout par sa forme
+        // canonique. Sans elle, la copie naissait avec une `configuration` vide, lue AVANT `.config` par le moteur :
+        // la variante perdait sa règle et sa note. Une source qui porte `configuration` est lue telle quelle.
+        const originalRelu = (typeof window.formeCanoniqueDeLaPratique === 'function') ? window.formeCanoniqueDeLaPratique(original) : original;
         const configResolue = (typeof construireConfigComplete === 'function')
-            ? construireConfigComplete(original)
+            ? construireConfigComplete(originalRelu)
             : (original.config || original.configuration || {});
         const clone = (v) => JSON.parse(JSON.stringify(v));
         // FIX #326 T3 (terrain 21 juin) : la copie naît en forme CANONIQUE — les mêmes

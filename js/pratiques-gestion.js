@@ -1409,6 +1409,7 @@ async function chargerPratiquePourModif(pratiqueId) {
         console.error('[pratiques-gestion] Pratique introuvable:', pratiqueId);
         return;
     }
+    pratique = formeRelueMat(pratique);   // #465 : une forme ancienne s'ouvre remplie (lecture seule, rien n'est écrit)
 
     // Afficher le formulaire d'édition
     const conteneurEdition = document.getElementById('conteneurEditionPratique');
@@ -1645,6 +1646,31 @@ async function dupliquerEtEditerPratique(id) {
 function typeEnregistreDeLaPratique(pratique) {
     if (!pratique) return '';
     return pratique.type || (pratique.configuration && pratique.configuration.type) || '';
+}
+
+/**
+ * #465, le reste (28 déc. 2026) — LA FICHE RELIT UNE FORME ANCIENNE COMME L'ASSISTANT ET LE MOTEUR.
+ * Une pratique qui ne porte que `.config` (copies d'avant le 21 juin 2026, anciens imports) calcule (#712), mais la fiche
+ * ne lisait que la racine : elle s'ouvrait vide. Vue en lecture seule (`formeCanoniqueDeLaPratique`, registre) ; une
+ * pratique qui porte `configuration` est rendue telle quelle.
+ */
+function formeRelueMat(pratique) {
+    return (typeof window.formeCanoniqueDeLaPratique === 'function') ? window.formeCanoniqueDeLaPratique(pratique) : pratique;
+}
+
+/**
+ * #465, le reste — AU GESTE D'ENREGISTRER, la forme ancienne reçoit à la racine ce que la fiche vient de montrer
+ * (`type`, `calcul_note`, `configuration`, tirés de `.config`). Sans cela, l'enregistrement posait une `configuration`
+ * neuve, que le moteur lit AVANT `.config` : la pratique perdait son échelle, sa règle et sa note. `.config` reste tel
+ * quel. ⚠ La SOURCE seulement : aucune pratique n'est réécrite d'office, seule celle qu'on enregistre de sa main.
+ * @param {Object} pratique - l'entrée de la collection (mutée)
+ */
+function poserLaFormeCanoniqueMat(pratique) {
+    const vue = formeRelueMat(pratique);
+    if (!pratique || vue === pratique) return;
+    pratique.configuration = vue.configuration;
+    if (!pratique.type && vue.type) pratique.type = vue.type;
+    if (!pratique.calcul_note && vue.calcul_note) pratique.calcul_note = vue.calcul_note;
 }
 
 /**
@@ -2934,6 +2960,8 @@ function appliquerFormulaireDansCollection(lues) {
         console.warn('[pratiques-gestion] ⚠️ Pratique en édition introuvable:', pratiqueEnEditionMateriel);
         return undefined;
     }
+
+    poserLaFormeCanoniqueMat(configurations[index]);   // #465 : avant toute écriture
 
     const type = getValeurChamp('mat-pratique-type');
     // NB (A-2 4c) : on persiste `type` tel quel (legacy tant que le select n'est
