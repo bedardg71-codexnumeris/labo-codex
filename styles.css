@@ -25883,6 +25883,17 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comptri-seuils { margin: 6px 0 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
 .comptri-seuils--absents { font-style: italic; }
 .comptri-nombre { color: var(--texte-principal); font-weight: 600; }
+/* Ce que l'enseignant·e ajoute à la comparaison (D9, D10, D12, D13) : gardé hors des trimestres, marqué « ajouté après coup ». */
+.comptri-apres-coup { display: block; margin: 4px 0 0; font-size: var(--taille-petit); font-style: italic; color: var(--texte-secondaire); }
+.comptri-seuils-a-poser { margin: 6px 0 0; }
+.comptri-seuil-pose { display: block; margin: 6px 0 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
+.comptri-seuil-pose .comparateur-select { display: block; width: 100%; max-width: 260px; margin-top: 2px; }
+.comptri-note { display: block; margin: 6px 0 0; }
+.comptri-note-libelle { display: block; font-size: var(--taille-petit); color: var(--texte-secondaire); }
+.comptri-note-champ { width: 100%; max-width: 260px; min-height: 32px; padding: 4px 8px; border: 1px solid var(--bordure-moyenne); border-radius: 6px; background: var(--surface-carte); color: var(--texte-principal); font: inherit; }
+.comptri-libelle .btn { margin-top: 4px; }
+.comptri-ligne-proposition td { padding: 6px 12px; font-size: var(--taille-petit); color: var(--texte-secondaire); background: var(--surface-element, transparent); }
+.comptri-proposition-texte { margin-right: 8px; }
 .comptri-table .comptri-parts { list-style: none; margin: 0; padding: 0; }
 .comptri-part { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; color: var(--texte-principal); }
 .comptri-part--nulle { color: var(--texte-muted); }

@@ -13,8 +13,11 @@
    (`Reserve.lireGroupeCoursEnBase`, puis `CodexDataAnonyme.construire`) ; un fichier anonymisé chargé l'est déjà.
    Les deux sont relus par `RelectureCohorte.simulerCohorteDepuisCodexData`, et comptés par `ResumeCohorte`.
 
-   RIEN N'EST ÉCRIT. Aucune règle de calcul n'est touchée, aucun trimestre n'est modifié : ce module lit, et tient
-   son état (colonnes, fichiers chargés) dans la mémoire de la visite.
+   AUCUN TRIMESTRE N'EST MODIFIÉ, aucune règle de calcul n'est touchée. Ce module tient son état (colonnes, fichiers
+   chargés) dans la mémoire de la visite. Ce que l'enseignant·e AJOUTE (échelle choisie, seuils posés, notes libres,
+   paires confirmées : D9, D10, D12, D13) est gardé par `ComparaisonAjouts`, dans une clé hors des trimestres, et
+   paraît ici marqué « ajouté après coup » avec sa date. Des seuils posés s'appliquent à une copie en mémoire des
+   échelles du document relu, jamais à l'échelle du trimestre.
 
    API (window.ComparateurTrimestres)
      rendre(hote)   ← appelée par comparateur-pratiques.js quand le mode « Des trimestres » est choisi
@@ -51,6 +54,11 @@ var _sources = {};        // clé de source → { etat: 'lecture' | 'pret' | 'er
 var _fichiers = [];       // les fichiers anonymisés chargés pendant la visite : { cle, nom, document }
 var _relectures = {};     // mémoire des relectures : clé de groupe + échelle → résultat
 var _calculs = [];        // ce que chaque colonne a calculé au dernier rendu (lu par les bancs)
+var _ajouts = null;       // ce que l'enseignant·e a ajouté (relu de la clé gardée à chaque dessin)
+
+var NON_COUVERT = 'Non couvert par l\'application';   // le mot de ConstructionAttributs pour un paramètre que l'application ne règle pas
+var MOT_SEUILS_INVERSES = 'Le seuil de maîtrise ne peut pas être plus bas que le seuil minimal de réussite.';
+var MOT_NON_GARDE = 'Cet ajout n’a pas pu être gardé.';
 
 function _esc(s) { return window.echapperHtml(String(s === undefined || s === null ? '' : s)); }
 function _liste(v) { return Array.isArray(v) ? v : []; }
@@ -165,12 +173,48 @@ function _groupesChoisis(col) {
     return source.groupes.filter(function(g) { return col.groupes.indexOf(g.cle) !== -1; });
 }
 
+/* ── Ce que l'enseignant·e a ajouté (D13) ──────────────────── */
+
+function _lesAjouts() {
+    if (!_ajouts) _ajouts = window.ComparaisonAjouts.lire();
+    return _ajouts;
+}
+
+function _apresCoup(date) {
+    return 'Ajouté après coup, le ' + window.ComparaisonAjouts.dateLisible(date) + '.';
+}
+
+function _sourceDuGroupe(groupe) { return String(groupe.cle).split('#')[0]; }
+
+/** Les seuils posés sur les échelles de cette source : `{ [echelleId]: { suffisance, maitrise, date } }`. */
+function _seuilsPosesDe(cleSource) {
+    var poses = {};
+    var seuils = _lesAjouts().seuils;
+    var prefixe = cleSource + '|';
+    Object.keys(seuils).forEach(function(k) {
+        if (k.indexOf(prefixe) === 0) poses[k.substring(prefixe.length)] = seuils[k];
+    });
+    return poses;
+}
+
+/** Le document du groupe, ses échelles sans seuils complétées de ceux qui ont été posés (D9) : une copie en mémoire. */
+function _documentDe(groupe) {
+    return window.ResumeCohorte.avecSeuilsPoses(groupe.document, _seuilsPosesDe(_sourceDuGroupe(groupe)));
+}
+
 function _relire(groupe, echelleId) {
-    var cleMemoire = groupe.cle + '|' + (echelleId || '');
+    var cleMemoire = groupe.cle + '|' + (echelleId || '') + '|' + JSON.stringify(_seuilsPosesDe(_sourceDuGroupe(groupe)));
     if (!_relectures[cleMemoire]) {
-        _relectures[cleMemoire] = window.RelectureCohorte.simulerCohorteDepuisCodexData(groupe.document, groupe.dossier, undefined, echelleId || undefined);
+        _relectures[cleMemoire] = window.RelectureCohorte.simulerCohorteDepuisCodexData(_documentDe(groupe), groupe.dossier, undefined, echelleId || undefined);
     }
     return _relectures[cleMemoire];
+}
+
+/** L'échelle que l'enseignant·e a déjà choisie pour ces groupes, si elle est encore dans le document (D13). */
+function _echelleGardee(col, groupes) {
+    var gardee = _lesAjouts().echelles[window.ComparaisonAjouts.cleDEchelle(col.groupes)];
+    if (!gardee || !gardee.echelleId || !_echelleDuDocument(groupes[0].document, gardee.echelleId)) return null;
+    return gardee;
 }
 
 /** L'échelle devant laquelle les notes de ces relectures ont été situées (null : aucune). */
@@ -196,7 +240,12 @@ function _echelleDuDocument(document, id) {
  */
 function _relireLaColonne(col, groupes) {
     var relire = function(echelleId) { return groupes.map(function(g) { return _relire(g, echelleId); }); };
-    if (col.echelleId) return { relectures: relire(col.echelleId), echelleId: col.echelleId, choisiePar: 'enseignant' };
+    var gardee = _echelleGardee(col, groupes);
+    var choisie = col.echelleId || (gardee && gardee.echelleId);
+    if (choisie) {
+        var date = (gardee && String(gardee.echelleId) === String(choisie)) ? gardee.date : null;
+        return { relectures: relire(choisie), echelleId: choisie, choisiePar: 'enseignant', dateDuChoix: date };
+    }
     var relectures = relire(null);
     var enVigueur = _echelleEnVigueur(relectures);
     if (enVigueur) return { relectures: relectures, echelleId: enVigueur, choisiePar: 'office' };
@@ -207,6 +256,21 @@ function _relireLaColonne(col, groupes) {
         return { relectures: relire(seule[0]), echelleId: seule[0], choisiePar: 'office' };
     }
     return { relectures: relectures, echelleId: null, choisiePar: null };
+}
+
+/**
+ * Les niveaux et les seuils de l'échelle d'une colonne. Les seuils sont « posés » quand l'échelle du trimestre n'en
+ * porte pas et que l'enseignant·e en a posé ici (D9).
+ */
+function _seuilsDeLaColonne(col, groupe, echelleId) {
+    if (!echelleId) return { niveaux: [], seuils: null, seuilsPoses: null };
+    var echelle = _echelleDuDocument(_documentDe(groupe), echelleId);
+    var dOrigine = window.ResumeCohorte.seuilsDeLEchelle(_echelleDuDocument(groupe.document, echelleId));
+    var poses = dOrigine ? null : (_lesAjouts().seuils[window.ComparaisonAjouts.cleDeSeuils(col.source, echelleId)] || null);
+    return {
+        niveaux: _liste(echelle && echelle.niveaux).filter(function(n) { return n && n.code; }),
+        seuils: window.ResumeCohorte.seuilsDeLEchelle(echelle), seuilsPoses: poses
+    };
 }
 
 /** Ce qu'une colonne montre. `etat` : 'vide', 'lecture', 'erreur', 'sans-groupe', 'echec' (avec `motif`) ou 'pret'. */
@@ -221,16 +285,15 @@ function _calculerLaColonne(col) {
     var rate = lu.relectures.filter(function(r) { return !r || !r.ok; })[0];
     if (rate !== undefined) return { etat: 'echec', motif: (rate && rate.motif) || 'illisible' };
     var document = groupes[0].document;
-    var echelles = _liste(document.bibliotheques && document.bibliotheques.echelles).filter(function(e) { return e && e.id; });
-    var echelle = lu.echelleId ? _echelleDuDocument(document, lu.echelleId) : null;
-    return {
+    return Object.assign({
         etat: 'pret',
         cle: col.source,
         pratique: lu.relectures[0].pratique,
-        echelles: echelles, echelleId: lu.echelleId, echelleChoisiePar: lu.choisiePar,
-        seuils: window.ResumeCohorte.seuilsDeLEchelle(echelle),
+        echelles: _liste(document.bibliotheques && document.bibliotheques.echelles).filter(function(e) { return e && e.id; }),
+        echelleId: lu.echelleId, echelleChoisiePar: lu.choisiePar, dateDuChoix: lu.dateDuChoix || null
+    }, _seuilsDeLaColonne(col, groupes[0], lu.echelleId), {
         resume: window.ResumeCohorte.resumer(lu.relectures, { grilles: document.bibliotheques && document.bibliotheques.grilles })
-    };
+    });
 }
 
 /** La réunion de ces groupes est-elle possible (D4) ? Rend la raison du refus, ou null. */
@@ -316,6 +379,31 @@ function _seuilsHtml(seuils) {
     return '<p class="comptri-seuils">Seuil minimal de réussite : ' + dire(seuils.suffisance) + '<br>Seuil de maîtrise : ' + dire(seuils.maitrise) + '</p>';
 }
 
+function _menuDeSeuil(i, lequel, libelle, calcul, choisi) {
+    var h = '<label class="comptri-seuil-pose"><span>' + libelle + '</span> <select class="comparateur-select" data-ct-seuil="' + lequel + '" data-ct-col="' + i + '">'
+        + '<option value=""' + (choisi ? '' : ' selected') + '>Choisir un niveau</option>';
+    calcul.niveaux.forEach(function(n) {
+        h += '<option value="' + _esc(n.code) + '"' + (String(n.code) === String(choisi) ? ' selected' : '') + '>' + _esc(n.nom || n.code) + '</option>';
+    });
+    return h + '</select></label>';
+}
+
+/** D9. Sous une échelle sans seuils : les deux menus qui les posent, ou les seuils déjà posés et leur marque. */
+function _seuilsAPoserHtml(i, calcul) {
+    if (calcul.seuilsPoses && calcul.seuils) {
+        return _seuilsHtml(calcul.seuils)
+            + '<p class="comptri-apres-coup">Seuils posés ici. ' + _esc(_apresCoup(calcul.seuilsPoses.date)) + ' Le trimestre n’est pas modifié.</p>'
+            + '<button type="button" class="btn btn-tres-compact btn-secondaire" data-ct-action="retirer-seuils" data-ct-col="' + i + '">Retirer ces seuils</button>';
+    }
+    var enCours = _colonnes[i].seuilsEnCours || {};
+    var h = _seuilsHtml(null)
+        + '<div class="comptri-seuils-a-poser"><p class="comptri-seuils">Tu peux les poser ici : le trimestre n’est pas modifié.</p>'
+        + _menuDeSeuil(i, 'suffisance', 'Seuil minimal de réussite', calcul, enCours.suffisance)
+        + _menuDeSeuil(i, 'maitrise', 'Seuil de maîtrise', calcul, enCours.maitrise) + '</div>';
+    if (_colonnes[i].seuilsRefus) h += '<p class="comptri-refus" role="alert">' + _esc(_colonnes[i].seuilsRefus) + '</p>';
+    return h;
+}
+
 function _celluleDeLEchelle(i, calcul) {
     if (calcul.etat !== 'pret') return '<span class="comparateur-vide">—</span>';
     if (calcul.echelles.length === 0) return '<span class="comparateur-vide">Aucune échelle dans ce trimestre.</span>';
@@ -326,7 +414,18 @@ function _celluleDeLEchelle(i, calcul) {
     });
     h += '</select>';
     if (!calcul.echelleId) return h + '<p class="comptri-seuils comptri-seuils--absents">Sans repère tant qu’aucune échelle n’est choisie.</p>';
+    if (calcul.dateDuChoix) h += '<p class="comptri-apres-coup">Échelle choisie par toi. ' + _esc(_apresCoup(calcul.dateDuChoix)) + '</p>';
+    if (calcul.seuilsPoses || !calcul.seuils) return h + _seuilsAPoserHtml(i, calcul);
     return h + _seuilsHtml(calcul.seuils);
+}
+
+/** D12. Sous une ligne « Non couvert par l'application » : la courte note libre de l'enseignant·e, par trimestre. */
+function _noteLibreHtml(i, axe, calcul) {
+    var gardee = _lesAjouts().notes[window.ComparaisonAjouts.cleDeNote(calcul.cle, axe)];
+    return '<label class="comptri-note"><span class="comptri-note-libelle">Ta note</span>'
+        + '<input type="text" class="comptri-note-champ" maxlength="' + window.ComparaisonAjouts.NOTE_MAX + '" data-ct-note="' + i + '" data-ct-axe="' + _esc(axe) + '"'
+        + ' value="' + _esc(gardee ? gardee.texte : '') + '"></label>'
+        + '<span class="comptri-apres-coup" data-ct-marque-note>' + (gardee ? _esc(_apresCoup(gardee.date)) : '') + '</span>';
 }
 
 function _ligne(libelle, cellules, classe) {
@@ -355,11 +454,42 @@ function _lignesDeLaFiche(calculs) {
             h += _ligne(_esc(ax.libelle), extraits.map(function(parAxe, i) {
                 var a = parAxe[ax.axe];
                 if (calculs[i].etat !== 'pret') return '<span class="comparateur-vide">—</span>';
-                return a ? _esc(a.valeur) : '<span class="comparateur-vide">s.o.</span>';
+                if (!a) return '<span class="comparateur-vide">s.o.</span>';
+                return _esc(a.valeur) + (String(a.valeur) === NON_COUVERT ? _noteLibreHtml(i, ax.axe, calculs[i]) : '');
             }), 'comparateur-ligne-constr');
         });
     });
     return h;
+}
+
+/** Les paires confirmées qui tiennent cette ligne : `[{ cle, date }]` (D10). */
+function _pairesDeLaLigne(ligne, colonnes) {
+    var paires = _lesAjouts().paires;
+    var trouvees = [];
+    ligne.cellules.forEach(function(a, i) {
+        ligne.cellules.forEach(function(b, j) {
+            if (!a || !b || j <= i) return;
+            var cleDeLaPaire = window.ResumeCohorte.clePaire(colonnes[i].cle + '|' + a.id, colonnes[j].cle + '|' + b.id);
+            if (paires[cleDeLaPaire]) trouvees.push({ cle: cleDeLaPaire, date: paires[cleDeLaPaire].date });
+        });
+    });
+    return trouvees;
+}
+
+function _marqueDeLaLigne(ligne, colonnes) {
+    var paires = _pairesDeLaLigne(ligne, colonnes);
+    if (paires.length === 0) return '';
+    return '<span class="comptri-apres-coup">Alignement confirmé par toi. ' + _esc(_apresCoup(paires[0].date)) + '</span>'
+        + '<button type="button" class="btn btn-tres-compact btn-secondaire" data-ct-action="defaire-paire" data-ct-paires="' + _esc(JSON.stringify(paires.map(function(p) { return p.cle; }))) + '">Défaire</button>';
+}
+
+/** D10. Une paire que l'écran PROPOSE par le nom ; elle ne s'aligne que si l'enseignant·e la confirme. */
+function _ligneDeProposition(p, nbCol) {
+    var texte = 'Même nom, identifiant différent : «\u00a0' + _esc(p.nom) + '\u00a0», colonnes ' + (p.a.col + 1) + ' et ' + (p.b.col + 1) + '.';
+    if (p.signaux.description) texte += ' Sa description a changé.';
+    if (p.signaux.ponderation) texte += ' Sa pondération a changé.';
+    return '<tr class="comptri-ligne-proposition"><td colspan="' + (nbCol + 1) + '"><span class="comptri-proposition-texte">' + texte + '</span> '
+        + '<button type="button" class="btn btn-tres-compact btn-secondaire" data-ct-action="confirmer-paire" data-ct-paire="' + _esc(p.cle) + '">Confirmer que c’est le même</button></td></tr>';
 }
 
 function _celluleDesEleves(calcul) {
@@ -378,17 +508,20 @@ function _lignesDuResume(calculs) {
 
     // Étage 1 : l'état des objets suivis.
     h += _tete('État des objets suivis', nb, 'comparateur-parametre-tete');
-    var alignement = window.ResumeCohorte.aligner(calculs.map(function(c, i) {
+    var colonnes = calculs.map(function(c, i) {
         return { cle: prets[i] ? c.cle : 'vide-' + i, objets: prets[i] ? c.resume.objets : [] };
-    }));
+    });
+    var alignement = window.ResumeCohorte.aligner(colonnes, _lesAjouts().paires);
     if (alignement.lignes.length === 0) h += _ligne('', calculs.map(function() { return tiret; }));
     alignement.lignes.forEach(function(l) {
-        h += _ligne(_esc(l.nom), l.cellules.map(function(objet, i) {
+        h += _ligne(_esc(l.nom) + _marqueDeLaLigne(l, colonnes), l.cellules.map(function(objet, i) {
             if (!prets[i]) return tiret;
             if (!objet) return '<span class="comparateur-vide">Sans vis-à-vis</span>';
             return _partsHtml(objet.comptes, calculs[i].resume.eleves);
         }), 'comptri-ligne comptri-ligne-objet');
     });
+
+    alignement.propositions.forEach(function(p) { h += _ligneDeProposition(p, nb); });
 
     // Étage 2 : les zones des seuils.
     h += _tete('Zones des seuils', nb, 'comparateur-parametre-tete');
@@ -437,6 +570,7 @@ function _tableau(calculs) {
 
 function _dessiner() {
     if (!_hote) return;
+    _ajouts = null;   // relu de la clé gardée
     _calculs = _colonnes.map(_calculerLaColonne);
     var corps = _hote.querySelector('#comptri-corps');
     if (!corps) return;
@@ -458,7 +592,7 @@ function _dessiner() {
 
 async function _choisirLaSource(i, cleSource) {
     var col = _colonnes[i];
-    col.source = cleSource; col.groupes = []; col.echelleId = null; col.refus = null;
+    col.source = cleSource; col.groupes = []; col.echelleId = null; col.refus = null; col.seuilsEnCours = null; col.seuilsRefus = null;
     if (!cleSource) { _dessiner(); return; }
     var dejaLue = !!_sources[cleSource] && _sources[cleSource].etat !== 'lecture';
     if (!dejaLue) _dessiner();   // « Lecture du trimestre… »
@@ -482,6 +616,7 @@ function _cocherUnGroupe(i, cleGroupe, coche) {
         else col.groupes = voulus.map(function(g) { return g.cle; });
     }
     col.echelleId = null;   // l'échelle se rechoisit devant les groupes de la colonne
+    col.seuilsEnCours = null; col.seuilsRefus = null;
     _dessiner();
 }
 
@@ -535,15 +670,71 @@ function _demanderUnFichier() {
     entree.click();
 }
 
+/** Garde ou retire un ajout ; une écriture refusée se dit, et l'écran revient à ce qui est gardé. */
+function _ajouter(famille, cleEntree, valeur) {
+    var ok = (valeur === null) ? window.ComparaisonAjouts.oublier(famille, cleEntree) : window.ComparaisonAjouts.garder(famille, cleEntree, valeur);
+    _ajouts = null;
+    if (!ok) _dire('erreur', 'Non gardé', MOT_NON_GARDE);
+    return ok;
+}
+
+function _choisirLEchelle(i, echelleId) {
+    var col = _colonnes[i];
+    col.echelleId = echelleId || null;
+    col.seuilsEnCours = null; col.seuilsRefus = null;
+    if (col.echelleId && col.groupes.length > 0) _ajouter('echelles', window.ComparaisonAjouts.cleDEchelle(col.groupes), { echelleId: col.echelleId });
+    _dessiner();
+}
+
+/** D9. Un des deux menus de seuil a bougé : quand les deux niveaux sont choisis, les seuils sont posés et gardés. */
+function _choisirUnSeuil(i, lequel, code) {
+    var col = _colonnes[i];
+    var calcul = _calculs[i] || {};
+    col.seuilsEnCours = col.seuilsEnCours || {};
+    col.seuilsEnCours[lequel] = code || null;
+    col.seuilsRefus = null;
+    var s = col.seuilsEnCours;
+    if (!s.suffisance || !s.maitrise || !calcul.echelleId) return;
+    var essai = window.ResumeCohorte.seuilsDesCodes(calcul.niveaux, s.suffisance, s.maitrise);
+    if (window.ResumeCohorte.seuilsInverses(essai)) { col.seuilsRefus = MOT_SEUILS_INVERSES; _dessiner(); return; }
+    if (_ajouter('seuils', window.ComparaisonAjouts.cleDeSeuils(col.source, calcul.echelleId), { suffisance: s.suffisance, maitrise: s.maitrise })) col.seuilsEnCours = null;
+    _dessiner();
+}
+
+function _retirerLesSeuils(i) {
+    var calcul = _calculs[i] || {};
+    if (!calcul.echelleId) return;
+    _ajouter('seuils', window.ComparaisonAjouts.cleDeSeuils(_colonnes[i].source, calcul.echelleId), null);
+    _dessiner();
+}
+
+/** D12. La note s'écrit sans redessiner le tableau : seule sa marque change, pour ne pas voler le geste suivant. */
+function _ecrireUneNote(champ) {
+    var calcul = _calculs[parseInt(champ.getAttribute('data-ct-note'), 10)] || {};
+    if (!calcul.cle) return;
+    var texte = window.ComparaisonAjouts.texteDeNote(champ.value);
+    var cleDeLaNote = window.ComparaisonAjouts.cleDeNote(calcul.cle, champ.getAttribute('data-ct-axe'));
+    var ok = _ajouter('notes', cleDeLaNote, texte ? { texte: texte } : null);
+    var marque = champ.closest('td') ? champ.closest('td').querySelector('[data-ct-marque-note]') : null;
+    var gardee = _lesAjouts().notes[cleDeLaNote];
+    if (marque) marque.textContent = (ok && gardee) ? _apresCoup(gardee.date) : '';
+}
+
+function _defaireDesPaires(texte) {
+    var cles = [];
+    try { cles = JSON.parse(texte || '[]'); } catch (e) { cles = []; }
+    _liste(cles).forEach(function(k) { _ajouter('paires', k, null); });
+    _dessiner();
+}
+
 function _auChangement(e) {
     var t = e.target;
     if (!t || !t.getAttribute) return;
     if (t.hasAttribute('data-ct-source')) { _choisirLaSource(parseInt(t.getAttribute('data-ct-source'), 10), t.value); return; }
     if (t.hasAttribute('data-ct-groupe')) { _cocherUnGroupe(parseInt(t.getAttribute('data-ct-groupe'), 10), t.value, t.checked); return; }
-    if (t.hasAttribute('data-ct-echelle')) {
-        _colonnes[parseInt(t.getAttribute('data-ct-echelle'), 10)].echelleId = t.value || null;
-        _dessiner();
-    }
+    if (t.hasAttribute('data-ct-echelle')) { _choisirLEchelle(parseInt(t.getAttribute('data-ct-echelle'), 10), t.value); return; }
+    if (t.hasAttribute('data-ct-seuil')) { _choisirUnSeuil(parseInt(t.getAttribute('data-ct-col'), 10), t.getAttribute('data-ct-seuil'), t.value); return; }
+    if (t.hasAttribute('data-ct-note')) _ecrireUneNote(t);
 }
 
 function _auClic(e) {
@@ -553,6 +744,13 @@ function _auClic(e) {
     if (action === 'ajouter') _ajouterUneColonne();
     else if (action === 'retirer') _retirerUneColonne(parseInt(b.getAttribute('data-ct-col'), 10));
     else if (action === 'charger') _demanderUnFichier();
+    else _auClicDUnAjout(action, b);
+}
+
+function _auClicDUnAjout(action, b) {
+    if (action === 'retirer-seuils') _retirerLesSeuils(parseInt(b.getAttribute('data-ct-col'), 10));
+    else if (action === 'defaire-paire') _defaireDesPaires(b.getAttribute('data-ct-paires'));
+    else if (action === 'confirmer-paire') { _ajouter('paires', b.getAttribute('data-ct-paire'), {}); _dessiner(); }
 }
 
 /* ════════════════════════════════════════════════════════
@@ -560,7 +758,7 @@ function _auClic(e) {
    ════════════════════════════════════════════════════════ */
 
 function _modulesPresents() {
-    return !!(window.RelectureCohorte && window.ResumeCohorte && window.CodexDataAnonyme && window.Reserve);
+    return !!(window.RelectureCohorte && window.ResumeCohorte && window.ComparaisonAjouts && window.CodexDataAnonyme && window.Reserve);
 }
 
 /** Deux colonnes à l'ouverture : le trimestre ouvert, puis une colonne à choisir. */

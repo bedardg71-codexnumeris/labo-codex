@@ -311,6 +311,40 @@ function seuilsDeLEchelle(echelle) {
 }
 
 /**
+ * D9. Le document où les échelles SANS seuils reçoivent ceux que l'enseignant·e a posés. Le document reçu n'est pas
+ * touché : celui qui est rendu ne partage que ce qui n'a pas changé. Une échelle qui porte déjà un seuil garde les siens.
+ * @param {Object} document - un codex data
+ * @param {Object} poses - { [echelleId]: { suffisance, maitrise } } : des codes de niveau
+ * @returns {Object} le même document si rien ne s'applique, sinon une copie aux échelles complétées
+ */
+function avecSeuilsPoses(document, poses) {
+    var echelles = _liste(document && document.bibliotheques && document.bibliotheques.echelles);
+    var change = false;
+    var completees = echelles.map(function(e) {
+        var pose = e && poses ? poses[String(e.id)] : null;
+        if (!pose || seuilsDeLEchelle(e)) return e;
+        change = true;
+        var copie = Object.assign({}, e);
+        copie.seuilSuffisance = pose.suffisance;
+        copie.seuilMaitrise = pose.maitrise;
+        return copie;
+    });
+    if (!change) return document;
+    return Object.assign({}, document, { bibliotheques: Object.assign({}, document.bibliotheques, { echelles: completees }) });
+}
+
+/** Les deux seuils que donneraient ces deux codes de niveau, sur ces niveaux (avant de les poser). */
+function seuilsDesCodes(niveaux, suffisance, maitrise) {
+    return seuilsDeLEchelle({ niveaux: niveaux, seuilSuffisance: suffisance, seuilMaitrise: maitrise });
+}
+
+/** Le seuil de maîtrise est-il sous le seuil minimal de réussite (bas de plage des deux niveaux) ? */
+function seuilsInverses(seuils) {
+    if (!seuils || !seuils.suffisance || !seuils.maitrise) return false;
+    return _estNombre(seuils.suffisance.min) && _estNombre(seuils.maitrise.min) && seuils.maitrise.min < seuils.suffisance.min;
+}
+
+/**
  * Les colonnes situent-elles leurs notes devant les mêmes seuils ? Compare le bas de la plage des deux niveaux.
  * @param {Array<?Object>} listeDeSeuils - un `seuilsDeLEchelle` par colonne (null : sans seuils, hors de la comparaison)
  * @returns {boolean} vrai s'il y a un écart entre deux colonnes qui portent des seuils
@@ -332,6 +366,9 @@ var api = {
     aligner: aligner,
     clePaire: clePaire,
     seuilsDeLEchelle: seuilsDeLEchelle,
+    avecSeuilsPoses: avecSeuilsPoses,
+    seuilsInverses: seuilsInverses,
+    seuilsDesCodes: seuilsDesCodes,
     ecartDeSeuils: ecartDeSeuils
 };
 if (typeof window !== 'undefined') window.ResumeCohorte = api;

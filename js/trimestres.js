@@ -304,6 +304,10 @@
         // « Tes outils » (27 déc. 2026) : le choix des cartes de l'accueil, `{ version: 1, cartes: [identifiants] }`. Il ne
         // change pas d'un trimestre à l'autre. Seul écrivain : js/accueil-outils.js.
         'outilsAccueil',
+        // Comparaison « Des trimestres » (28 déc. 2026, D13) : ce que l'enseignant·e ajoute à la comparaison (échelle
+        // choisie, seuils posés, notes libres, paires confirmées). Hors de tout trimestre : aucun n'est modifié.
+        // Seul écrivain : js/comparaison-ajouts.js.
+        'comparaisonTrimestresAjouts',
         // Orthopédagogie, lot 1 (2 déc. 2026, décision de Grégoire) : le magasin d'un service vit HORS trimestre. Un dossier
         // par élève, ouvert en permanence, qui traverse les années : global, jamais préfixé ; survit à supprimerTrimestre.
         // Seul écrivain : js/orthopedagogie/dossiers-service.js. Schéma : docs/orthopedagogie/SCHEMA-dossiers-service.md.
