@@ -23,7 +23,8 @@ Politique de contenu : `media-src 'self' blob:` ajouté, rien d'autre. Une vidé
 
 ## 3. Preuves (Chromium du nuage)
 
-- Vitest entier : 17 007 verts et 1 rouge du lot (un nom de variable), corrigé puis rejoué seul. La suite entière n'a pas été rejouée à la main après ce renommage ; le crochet de push la rejoue.
+- Vitest entier : 17 008 verts. Une première passe avait 1 rouge du lot (un nom de variable), corrigé.
+- ⚠ Le premier envoi est parti SANS les crochets du dépôt : ils n'étaient pas installés dans la copie du nuage. Installés ensuite ; la barrière des identités et Vitest ont jugé la suite.
 - Banc neuf `tableau-blanc-video.spec.js` : 13 essais ; `tableau-blanc-video.test.js` : 14.
 - Bancs voisins (tableau, partage, politique de contenu, mode hors ligne) : verts, 4 sautés par leur propre condition, et 1 rouge par intermittence, étranger au lot : `reserve-hors-ligne-lot-b:336` (relevé avant la fin d'un ménage, machine chargée), vert deux fois sur deux rejoué seul, sur ce lot comme sur C2-b.
 - 24 protections retirées une à une font chacune rougir un essai. Deux ne mordaient pas d'abord (l'arrêt au marqueur, la page cachée : la vidéo finissait par s'arrêter seule) ; les essais ont été resserrés.
@@ -44,6 +45,8 @@ Mesures (`mesures-lot-c3-a.txt`) :
 - Une page ne peut pas rouvrir seule un fichier : il faut le choisir de nouveau après chaque rechargement (une fois pour toutes les copies de la même vidéo).
 - La petite vue d'un modèle montre le cadre, pas une image du film.
 - Les formats lus sont ceux du navigateur ; un fichier illisible est refusé avec un mot.
+
+- La barrière des identités ne connaît pas l'extension `.webm` : une vidéo de ce format ajoutée hors de `tests/fixtures/` passerait. Trouvaille inscrite ici, pas corrigée (hors du lot).
 
 ## 5. À valider par Grégoire
 
