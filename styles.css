@@ -30851,6 +30851,68 @@ body.mode-clair {
     background: var(--accent-survol, var(--accent-primaire));
 }
 
+/* Tableau blanc, lot A (27 déc. 2026) : « Reprendre… », le geste second à côté de « + Ouvrir » (le seul bouton plein de
+   la barre). Inactif quand aucun autre groupe ni trimestre n'a de document. */
+.model-btn-ouvrir-compact.model-btn-reprendre {
+    background: transparent;
+    color: var(--texte-principal);
+    border: 1px solid var(--bordure-moyenne, var(--bordure-claire));
+}
+
+.model-btn-ouvrir-compact.model-btn-reprendre:hover:not(:disabled) {
+    background: var(--bleu-tres-pale);
+}
+
+.model-btn-ouvrir-compact.model-btn-reprendre:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* La fenêtre « Reprendre un document » : la liste défile dans la fenêtre, un bouton par document (44 px au moins). */
+.model-reprise-liste {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.model-reprise-trimestre {
+    margin: 16px 0 4px;
+    font-size: var(--taille-controle);
+    color: var(--texte-principal);
+}
+
+.model-reprise-groupe {
+    margin: 12px 0 0;
+    font-size: var(--taille-petit);
+    color: var(--texte-secondaire);
+}
+
+.model-reprise-ligne {
+    width: 100%;
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    text-align: left;
+}
+
+.model-reprise-ligne:hover,
+.model-reprise-ligne:focus-visible {
+    border-color: var(--bleu-principal);
+    background: var(--bleu-tres-pale);
+}
+
+.model-reprise-vignette {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+    background: var(--bordure-claire);
+}
+
+.model-reprise-nom {
+    overflow-wrap: anywhere;
+}
+
 
 .model-compteur-fichiers {
     font-size: var(--taille-controle);

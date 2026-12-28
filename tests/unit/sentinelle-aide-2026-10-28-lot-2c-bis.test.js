@@ -329,9 +329,10 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         const titre = (id) => net(entree(id).querySelector('h3').textContent).replace(/^▼ /, '');
         // ↻ 23 déc. 2026 (#1237) : le quatrième titre validé, « Questions flash, tirage au sort et équipes », nomme maintenant
         // le quatrième outil : « … équipes et modélisation », validé par Grégoire le 23 déc. 2026, 14 h 16.
+        // ↻ 27 déc. 2026 (tableau blanc, lot A) : l'outil s'appelle « Tableau blanc » ; le titre le suit (mots soumis à Grégoire).
         expect(['tableau-bord', 'profil-etudiant', 'diagnostics', 'tirage-sort'].map(titre)).toEqual([
             'Consulter le suivi du groupe', 'Lire le profil d\'un·e étudiant·e', 'Les mots qui décrivent A et C',
-            'Questions flash, tirage au sort, équipes et modélisation',
+            'Questions flash, tirage au sort, équipes et tableau blanc',
         ]);
         for (const id of ['tableau-bord', 'profil-etudiant', 'diagnostics', 'tirage-sort']) {
             const avant = html.slice(0, html.indexOf(`id="accordeon-aide-${id}"`));

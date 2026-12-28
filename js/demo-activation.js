@@ -700,7 +700,10 @@ async function desactiverModeDemo() {
  * Rien hors des clés `demo_` et des vignettes `thumbnail_<id>` de ces ids. Les évaluations
  * ne sont pas touchées : elles tiennent à l'élève et à la production, pas à la copie.
  */
-var LISTES_DES_COPIES_DU_DEMO = ['demo_fichiersTravaux', 'demo_corbeilleFichiers', 'demo_annotationsTravaux'];
+// Tableau blanc, lot A (27 déc. 2026) : `demo_fichiersModelisation`. Les documents ouverts au tableau blanc pendant la
+// démo sont maintenant du démo (js/codex.js, LISTES_DU_DEMO) : le retrait emporte leur fichier, donc aussi leur fiche.
+// Le N du bouton ne compte toujours que les productions.
+var LISTES_DES_COPIES_DU_DEMO = ['demo_fichiersTravaux', 'demo_corbeilleFichiers', 'demo_annotationsTravaux', 'demo_fichiersModelisation'];
 
 /** Les listes qui désignent des fichiers, du démo et des trimestres réels (motif du codex). */
 function _estListeDeFichiers(c) {

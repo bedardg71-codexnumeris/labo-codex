@@ -97,7 +97,7 @@ test('#1237 · la page Animation : une rangée de quatre boutons, un outil à la
     await page.evaluate(() => { afficherSection('labo'); afficherSousSection('labo-animation'); });
     await expect(page.locator('#labo-animation')).toBeVisible();
 
-    expect(await rangee(page).allTextContents()).toEqual(['Questions flash', 'Tirage au sort', 'Équipes', 'Modélisation']);
+    expect(await rangee(page).allTextContents()).toEqual(['Questions flash', 'Tirage au sort', 'Équipes', 'Tableau blanc']);   // ↻ 27 déc. 2026 : l'outil renommé (tableau blanc, lot A)
     // La barre latérale est partie, ses classes avec elle.
     expect(await page.locator('#labo-animation .sidebar-navigation, #labo-animation .sidebar-item, #labo-animation .layout-sidebar-2col').count()).toBe(0);
     // Le bouton plein est celui de l'outil affiché : Questions flash à l'arrivée.
@@ -201,7 +201,7 @@ test('#1237 · Modélisation, quatrième outil : allumée au choix, nettoyée au
     expect(await page.evaluate(() => travauxAnnotation.estActif())).toBe(false);
     // Au retour sur la page, l'outil affiché est toujours Modélisation, et elle se rallume.
     await page.evaluate(() => { afficherSection('labo'); afficherSousSection('labo-animation'); });
-    await expect(page.locator('#labo-animation .rangee-selection-section[aria-current="true"]')).toHaveText('Modélisation');
+    await expect(page.locator('#labo-animation .rangee-selection-section[aria-current="true"]')).toHaveText('Tableau blanc');
     await expect(page.locator('#model-conteneur-document')).toBeVisible();
     await documentVisible();
 

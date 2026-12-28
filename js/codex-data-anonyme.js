@@ -283,6 +283,7 @@ var CLES = [
 var CLES_LAISSEES = {
     fichiersTravaux: 'les fiches des copies portent des noms de fichiers ; les copies ne partent pas',
     corbeilleFichiers: 'les copies ne partent pas',
+    fichiersModelisation: 'les documents du tableau blanc portent des noms de fichiers ; ils ne partent pas',
     confidentielEtudiants: 'les informations confidentielles ne partent pas',
     resultatsUlterieurs: 'les résultats ultérieurs ne partent pas (#1074)',
     elevesDesinscrits: 'la trace des élèves supprimés ne part pas',
