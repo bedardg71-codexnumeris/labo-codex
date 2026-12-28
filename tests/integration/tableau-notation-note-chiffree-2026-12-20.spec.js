@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { choisirAuMenu } from './harness/menu-du-tableau.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -113,12 +114,13 @@ test.describe('Tableau de notation · « Afficher : Niveau | Note chiffrée »',
         expect(erreurs).toEqual([]);
     });
 
-    test('en note chiffrée, toucher une case vide saisit encore un niveau : la case montre sa valeur', async ({ page }) => {
+    // ↻ 28 déc. 2026 : le niveau se choisit au menu de la case (le toucher ne passe plus au niveau suivant).
+    test('en note chiffrée, le menu d\'une case saisit encore un niveau : la case montre sa valeur', async ({ page }) => {
         const erreurs = await monter(page);
         await choix(page, 'chiffree').click();
-        await kase(page, 3, 3).click();   // '' → I
+        await choisirAuMenu(page, kase(page, 3, 3), 'I');
         await expect(kase(page, 3, 3)).toHaveText('40');
-        await kase(page, 3, 3).click();   // I → D
+        await choisirAuMenu(page, kase(page, 3, 3), 'D');   // remplacer I par D : confirmé
         await expect(kase(page, 3, 3)).toHaveText('65');
         const ecrite = await page.evaluate((T) => window.db.getSync(T + '_evaluationsSauvegardees', []).find((e) => e.etudiantDA === '9980012' && e.productionId === 'P3'), T);
         expect(ecrite).toMatchObject({ sansGrille: true, niveauFinal: 'D', noteFinale: 65 });

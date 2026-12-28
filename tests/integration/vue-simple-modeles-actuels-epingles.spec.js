@@ -67,6 +67,10 @@ import { attendreApplication } from './harness/attendre-application.js';
 // Break-test (21 nov. 2026) : journal en fin de fichier.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// ↻ 28 déc. 2026 (le menu au toucher du tableau de notation) — l'écran « résultats » SEUL repris, à la main : la légende dit
+// « Touche une case pour choisir le niveau » (ou « le résultat »), avant « changer ». Rien d'autre. Sous Chromium, ce banc
+// était déjà rouge avant ce lot (la référence porte « ⌘Z » et les largeurs de WebKit) : à rejouer au verdict du Mac.
+//
 const indexHtml = 'file://' + (process.env.INDEX_HTML || path.join(path.resolve(__dirname, '..', '..'), 'index.html'));
 const REFERENCE = path.join(__dirname, 'harness', 'vue-simple-modeles-actuels.reference.json');
 const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i];

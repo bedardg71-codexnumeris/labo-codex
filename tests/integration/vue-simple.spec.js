@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { choisirAuMenu } from './harness/menu-du-tableau.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -300,7 +301,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         // 5. Il inscrit ses résultats au tableau.
         await expect(page.locator('#vs-tableau-hote .tn-case')).toHaveCount(12);
         // ↻ 22 nov. 2026 : le premier niveau de l'échelle de départ d'un trimestre neuf est « 0 – Aucun » (avant : « PS »).
-        await caseTn(page, 1, 1).click();   // au toucher : '' → 0
+        await choisirAuMenu(page, caseTn(page, 1, 1), '0');   // ↻ 28 déc. 2026 : au menu de la case (avant : au toucher, '' → 0)
         await expect(caseTn(page, 1, 1)).toHaveText('0');
         await caseTn(page, 1, 1).focus();
         await page.keyboard.press('e');
@@ -788,8 +789,10 @@ test.describe('Vue simple · A. par standards, les niveaux se règlent', () => {
         for (const [n, d] of [['Production 1', '2026-11-02'], ['Production 2', '2026-11-09'], ['Production 3', '2026-11-16']]) await ajouterProduction(page, n, d);
         await expect(page.locator('#vs-tableau-hote .tn-repere-titre')).toHaveText('Échelle « Mes niveaux » :');
         await expect(page.locator('#vs-tableau-hote .tn-repere')).not.toContainText(/IDME|départ/i);
-        // Ada : A, C, Z → (95 + 61,5 + 30) / 3 = 62,17 → 62. Boréal : B, B → 82. Le toucher suit l'ordre réglé : vide → A.
+        // Ada : A, C, Z → (95 + 61,5 + 30) / 3 = 62,17 → 62. Boréal : B, B → 82. Le menu suit l'ordre réglé (↻ 28 déc. 2026).
         await caseTn(page, 1, 1).click();
+        await expect(page.locator('.tn-panneau [data-tn-geste="niveau"]').first()).toHaveText('A Abouti');
+        await page.locator('.tn-panneau [data-tn-geste="niveau"]').first().click();
         await expect(caseTn(page, 1, 1)).toHaveText('A');
         await caseTn(page, 1, 2).focus(); await page.keyboard.press('c');
         await caseTn(page, 1, 3).focus(); await page.keyboard.press('z');

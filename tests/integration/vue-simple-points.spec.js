@@ -443,6 +443,9 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await expect(panneau.locator('[data-tn-geste]')).toHaveText(['Modifier le premier résultat', 'Modifier la reprise', 'Fermer']);
         await panneau.locator('[data-tn-geste="premiere"]').click();
         await panneau.locator('[data-tn-geste="niveau"][data-valeur="M"]').click();
+        // ↻ 28 déc. 2026 : remplacer un résultat qui existe se confirme.
+        await expect(panneau.locator('.tn-panneau-resultats')).toHaveText('Remplacer « Étendu » par « Maîtrise » ?');
+        await panneau.locator('[data-tn-geste="confirmer"]').click();
         expect((await copies(page)).filter((c) => c.production === 'N2').map((c) => [c.niveau, c.reprise])).toEqual([['M', false], ['D', true]]);
         await page.locator('#tn-annuler').click();
         expect((await copies(page)).filter((c) => c.production === 'N2').map((c) => [c.niveau, c.reprise])).toEqual([['E', false], ['D', true]]);

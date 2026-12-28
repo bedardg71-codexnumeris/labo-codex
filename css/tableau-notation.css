@@ -554,6 +554,15 @@
     pointer-events: none;   /* seuls le panneau et le message reçoivent le toucher : le tableau, autour, reste touchable */
 }
 
+/* 28 déc. 2026, MESURÉ (Chromium, vue étendue) : la carte qui porte le tableau se soulève de 2 px au survol (`.carte:hover`,
+   par `transform`), et un ancêtre transformé devient le repère d'un élément `fixed` : la zone s'ancrait alors au bas de la
+   CARTE, hors de l'écran, au lieu du bas de l'écran. Sur l'iPad, le survol reste posé après un toucher. La carte du
+   tableau ne se soulève donc pas. */
+.carte:has(.tableau-notation),
+.carte:has(.tableau-notation):hover {
+    transform: none;
+}
+
 .tn-zone-case > * {
     pointer-events: auto;
     max-width: 1100px;
@@ -567,7 +576,9 @@
 }
 
 /* Le panneau d'une case : ses deux résultats, et ce qu'on peut y faire. Au-dessus du tableau, jamais dans la zone qui défile. */
-.tn-panneau {
+/* Le reçu d'un geste du menu (28 déc. 2026) a la même boîte : il dit ce qui vient d'être écrit et porte « Annuler ». */
+.tn-panneau,
+.tn-recu {
     margin: 8px 0 0;
     box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.18);
     padding: 10px 12px;
@@ -596,4 +607,11 @@
 
 .tn-panneau-gestes .btn {
     min-height: 44px;
+}
+
+/* Dans le menu d'une case, la valeur que la case porte déjà (28 déc. 2026). */
+.tn-panneau-gestes .btn[aria-pressed="true"] {
+    border-color: var(--accent-primaire);
+    box-shadow: inset 0 0 0 2px var(--accent-primaire);
+    font-weight: 600;
 }
