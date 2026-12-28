@@ -60,7 +60,7 @@
 var FORMAT = 'codex-data';
 var VERSION_SCHEMA = 1;
 // La version des règles d'anonymisation, écrite dans le fichier : un lecteur sait quelles règles ont fait ce qu'il lit.
-var VERSION_ANONYMISATION = '1.1';   // 1.1 (24 déc. 2026) : le surnom porte un nombre de 10 à 99
+var VERSION_ANONYMISATION = '1.2';   // 1.2 (28 déc. 2026) : la carte d'alignement, les réglages de la pratique et les témoins de calcul d'une évaluation partent ; l'identifiant du groupe-cours est remplacé dans l'ensemble « criteres: » · 1.1 (24 déc. 2026) : le surnom porte un nombre de 10 à 99
 
 var MASQUES = {
     courriel: '[courriel retiré]',
@@ -117,6 +117,7 @@ var DA = { type: 'da' };
 var DAS = { type: 'das' };
 var GROUPE = { type: 'groupe' };
 var GC = { type: 'gc' };
+var ENSEMBLE = { type: 'ensemble' };   // l'ensemble d'une inscription : « criteres:<groupe-cours> » porte un groupe-cours, remplacé (28 déc. 2026)
 var AUTEUR = { type: 'auteur' };
 function SURNOM(part) { return { type: 'surnom', part: part }; }
 function OBJET(champs) { return { type: 'objet', champs: champs }; }
@@ -148,7 +149,13 @@ var FICHE_EVALUATION = OBJET({
     repriseDeId: V, jetonRepriseApplique: V, dateApplicationJetonReprise: V,
     repriseDeIdCiblee: V, critereRepriseCiblee: V, jetonRepriseCibleeApplique: V,
     dateApplicationJetonRepriseCiblee: V, plafondNoteCiblee: V,
-    jetonDelaiApplique: V, delaiAccorde: V, dateApplicationJetonDelai: V
+    jetonDelaiApplique: V, delaiAccorde: V, dateApplicationJetonDelai: V,
+    // 28 déc. 2026 (décision de Grégoire, 11 h 43 : le fichier garde ce que la comparaison lit). Les points bruts d'un
+    // critère analytique, et les témoins que le calcul de la note lit sur une évaluation (pratique-registre.js,
+    // `_copieCompteParElleMeme`, `valeurCopieNonRecevable`, `originaleEstRemplacee`) : des nombres, des booléens et un
+    // choix entre deux mots (« zero », « ecarter »). Aucun texte libre.
+    pointsAnalytiques: V, ponderationCouverte: V, travailEnCours: V, verrouAReprendre: V,
+    reconcilieParDoublon: V, sansGrille: V, sortCopieNonRecevable: V
 });
 
 var FICHE_PRESENCE = OBJET({
@@ -165,7 +172,7 @@ var FICHE_INTERVENTION = OBJET({
 });
 
 var FICHE_INSCRIPTION = OBJET({
-    id: V, type: V, da: DA, ensembleId: V, cibleId: V, cibleNom: V, niveau: V, echelleId: V,
+    id: V, type: V, da: DA, ensembleId: ENSEMBLE, cibleId: V, cibleNom: V, niveau: V, echelleId: V,
     date: V, horodatage: V, productionId: V, origine: V, noteBreve: V, criteres: V, tampons: V,
     annule: V, inscriptionId: V, raison: V
 });
@@ -207,7 +214,12 @@ var FICHE_ECHELLE = OBJET({
 });
 var FICHE_PRATIQUE = OBJET({
     id: V, nom: V, description: V, type: V, auteur: AUTEUR, calcul_note: V, jetons: V, echelle: V,
-    configuration: V, dateCreation: V, dateModification: V, dansBibliotheque: V
+    configuration: V, dateCreation: V, dateModification: V, dansBibliotheque: V,
+    // 28 déc. 2026 (décision de Grégoire, 11 h 43) : les réglages que le moteur lit quand ils existent
+    // (`construireConfigComplete`, `_champEcrit`, pratique-registre.js). Chaque chaîne y passe par l'examen des textes,
+    // comme toute valeur permise : un nom connu y est remplacé, un passage douteux va à la relecture.
+    config: V, reglesSpeciales: V, structure_evaluations: V, systeme_reprises: V, gestion_criteres: V,
+    seuils: V, portfolio: V, objectifs: V, variante: V, nbEvaluationsPrevues: V
 });
 var FICHE_CARTOUCHE = OBJET({
     id: V, grilleId: V, nom: V, contexte: V, criteres: V, niveaux: V, commentaires: V,
@@ -259,6 +271,10 @@ var CLES = [
     { nom: 'productions', schema: LISTE(FICHE_PRODUCTION) },
     { nom: 'modalitesEvaluation', schema: V },
     { nom: 'ensemblesCibles', schema: LISTE(FICHE_ENSEMBLE_CIBLES) },
+    // 28 déc. 2026 (décision de Grégoire, 11 h 42) : la carte d'alignement part. Ses cartes et leur index seulement :
+    // la fiche de licence (`metadata_cc` : auteur, courriel, site) ne part pas. Titres et descriptions des blocs passent
+    // par l'examen des textes, comme le texte d'une annotation.
+    { nom: 'planification_mindmap', schema: OBJET({ index: V, cartes: V }) },
     { nom: 'objectifs', schema: V },
     { nom: 'grilleDepistage', schema: V },
     { nom: 'noteDePassage', schema: V },
@@ -296,8 +312,7 @@ var CLES_LAISSEES = {
     calendrierComplet: 'se recalcule du cadre du calendrier',
     seances: 'la planification des séances ne part pas dans cette version',
     seancesCompletes: 'la planification des séances ne part pas dans cette version',
-    planification_mindmap: 'la planification ne part pas dans cette version',
-    planification_seances: 'la planification ne part pas dans cette version',
+    planification_seances: 'la planification des séances ne part pas dans cette version',
     productionsPedagogiques: 'clé en extinction',
     collectionsProjection: 'réglages d\'écran',
     preferencesUtilisateur: 'réglages d\'écran',
@@ -696,6 +711,7 @@ function _nettoyerValeur(valeur, ctx, lieu, parent, cleParent) {
 }
 
 var ECARTE = {};   // la marque d'une fiche qui ne part pas (DA inconnu)
+var PREFIXE_ENSEMBLE_CRITERES = 'criteres:';   // celui de js/pratiques/inscriptions-cibles.js (`ENSEMBLE_CRITERES`)
 
 function _rang(ctx, da) {
     var e = ctx.secret.parDA[String(da)];
@@ -785,6 +801,12 @@ var TRAITEMENTS = {
     },
     groupe: function(schema, valeur, ctx) { return _lettreDuGroupe(ctx, valeur); },
     gc: function(schema, valeur, ctx) { return _idNeutreDuGroupeCours(ctx, valeur); },
+    ensemble: function(schema, valeur, ctx, lieu, parent, cleParent) {
+        if (typeof valeur === 'string' && valeur.indexOf(PREFIXE_ENSEMBLE_CRITERES) === 0) {
+            return PREFIXE_ENSEMBLE_CRITERES + _idNeutreDuGroupeCours(ctx, valeur.substring(PREFIXE_ENSEMBLE_CRITERES.length));
+        }
+        return _nettoyerValeur(valeur, ctx, lieu, parent, cleParent);
+    },
     auteur: function(schema, valeur, ctx) { return ctx.pseudonyme; },
     liste: function(schema, valeur, ctx, lieu) {
         if (!Array.isArray(valeur)) return [];
@@ -1033,6 +1055,7 @@ function _preparerEvaluations(evaluations, productions, regles) {
             copie.noteFinale = null;
             copie.niveauFinal = null;
             delete copie.donneesAlgorithmiques;
+            delete copie.pointsAnalytiques;   // les points bruts SONT les niveaux
         } else {
             copie.non_recevable = null;
         }

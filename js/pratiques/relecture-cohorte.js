@@ -75,6 +75,23 @@ function _groupeCoursDuGroupe(lues) {
 }
 
 /**
+ * UNE PRODUCTION NON RECEVABLE PART SANS SA NOTE (règle 7 du fichier anonymisé), et le calcul ne compte pas une copie
+ * sans note : relue telle quelle, elle disparaissait de la cumulative au lieu d'y valoir 0. Décision de Grégoire
+ * (28 déc. 2026, 11 h 41) : le fichier ne change pas ; la relecture la compte comme l'application, en lisant son
+ * statut. On rend donc à la copie, DANS LA LECTURE SEULEMENT (le document n'est pas touché), une note qui la fait
+ * entrer au calcul : c'est la règle de la pratique (`sortCopieNonRecevable`) qui décide ensuite, comme dans
+ * l'application, si elle vaut 0 ou si elle est écartée. La valeur rendue ne compte jamais par elle-même.
+ */
+function _rendreLeurPlaceAuxNonRecevables(evaluations) {
+    if (!Array.isArray(evaluations)) return evaluations;
+    return evaluations.map(function(e) {
+        var sansNote = _estObjet(e) && e.non_recevable && (e.noteFinale === null || e.noteFinale === undefined);
+        if (!sansNote) return e;
+        return Object.assign({}, e, { noteFinale: 0, statutIntegrite: e.statutIntegrite || e.non_recevable, noteRetireeAuFichier: true });
+    });
+}
+
+/**
  * Les lectures d'une source fermée : ce que le moteur lira à la place du trimestre ouvert.
  * `lectures` : les clés du trimestre (le groupe, puis les bibliothèques du fichier sous leur nom de clé).
  * `globales` : les trois clés sans trimestre que le calcul lit (le cours actif, le groupe-cours actif, les cours).
@@ -86,6 +103,7 @@ function _lecturesDuDocument(document, groupe, gc, pratiqueId) {
     lectures.pratiquesConfigurables = _liste(biblio.pratiques);
     lectures.echellesTemplates = _liste(biblio.echelles);
     lectures.grillesTemplates = _liste(biblio.grilles);
+    lectures.evaluationsSauvegardees = _rendreLeurPlaceAuxNonRecevables(lectures.evaluationsSauvegardees);
     var globales = {};
     if (_estObjet(biblio.cartouches)) {
         Object.keys(biblio.cartouches).forEach(function(grilleId) {
@@ -235,7 +253,7 @@ function _decrireEvaluation(e, fonds) {
         compte: _entreDansLaNote(entre, nonRecevable, diagnostique),
         diagnostique: diagnostique,
         nonRecevable: nonRecevable,
-        noteFinale: _nombre(e.noteFinale),
+        noteFinale: e.noteRetireeAuFichier ? null : _nombre(e.noteFinale),
         niveauFinal: e.niveauFinal || null,
         criteres: _liste(e.criteres).filter(Boolean).map(function(c) { return _decrireCritere(c, e, grille); })
     };

@@ -155,6 +155,12 @@ test.describe('le moteur relit une cohorte depuis un codex data anonymisé', () 
         const { app, versFichier, texte } = await releverPuisFabriquer(page);
         // Le fichier ne porte aucun DA : ses identifiants sont des lettres.
         Object.keys(versFichier).forEach((da) => { expect(texte).not.toContain(da); expect(versFichier[da]).toMatch(/^E-[A-Z]{8}$/); });
+        // Ni l'identifiant d'origine d'un groupe-cours (28 déc. 2026 : l'ensemble « criteres:<groupe-cours> » le gardait),
+        // ni la fiche de licence de la carte d'alignement (auteur, courriel, site), qui part maintenant sans elle.
+        expect(texte).not.toContain('GC_DEMO');
+        expect(texte).not.toContain('auteur_original');
+        expect(texte).not.toContain('codexnumeris.org');
+        expect(texte).toContain('_planification_mindmap');
 
         for (const trimestre of [true, false]) {
             const ailleurs = await ouvrirAilleurs(browser, { trimestre });
@@ -226,48 +232,33 @@ test.describe('le moteur relit une cohorte depuis un codex data anonymisé', () 
                     expect(lue.criteres.map((c) => [c.nom, c.donneeBrute.niveauAttribue])).toEqual(e.niveaux);
                     lue.criteres.forEach((c) => expect(['holistique', 'analytique', 'algorithmique']).toContain(c.type));
                 });
-                // Les objets suivis : un critère SANS lien vers un objectif se lit comme dans l'application.
+                // Les objets suivis, TOUS : le critère seul comme l'objectif de la carte d'alignement qui regroupe ses
+                // critères (#1259). La carte part dans le fichier depuis le 28 déc. 2026 (décision de Grégoire), et
+                // l'ensemble « criteres:<groupe-cours> » des observations suit l'identifiant neutre du groupe-cours :
+                // les observations faites à un critère s'y rattachent de nouveau.
                 expect(f.objetsSuivis.mode).toBe('criteres');
                 const parId = Object.fromEntries(f.objetsSuivis.objets.map((o) => [o.id, o]));
-                // Hors les observations faites au critère (écart connu, plus bas), et hors ce que la GRILLE DE DÉPISTAGE
-                // donne à un critère (son poids pour l'ordre, sa complexité SOLO) : en mode démo, l'application en
-                // désigne une d'office à la lecture (#749, la première grille du pack) ; le fichier, lui, n'est pas « la
-                // démo » et n'en nomme aucune. Un vrai trimestre range ce choix dans `grilleDepistage`, qui part.
-                const sansObservations = (o) => {
-                    const c = JSON.parse(JSON.stringify(o).split(da).join(versFichier[da]));
-                    delete c.traces.observations; delete c.traces.conversations; delete c.derniere;
-                    delete c.ponderation; delete c.niveauSOLO; delete c.horsDepistage;
-                    return c;
-                };
-                a.objets.objets.filter((o) => !o.objectif).forEach((o) => {
-                    expect(sansObservations(parId[o.id]), 'critère ' + o.id).toEqual(sansObservations(o));
+                // Hors ce que la GRILLE DE DÉPISTAGE donne à un critère (son poids pour l'ordre, sa complexité SOLO) :
+                // en mode démo, l'application en désigne une d'office à la lecture (#749, la première grille du pack) ;
+                // le fichier, lui, n'est pas « la démo » et n'en nomme aucune. Un vrai trimestre range ce choix dans
+                // `grilleDepistage`, qui part.
+                const sansDepistage = (o) => JSON.parse(JSON.stringify(o, (k, v) => (['ponderation', 'niveauSOLO', 'horsDepistage'].includes(k) ? undefined : v)).split(da).join(versFichier[da]));
+                expect(Object.keys(parId).sort()).toEqual(a.objets.objets.map((o) => o.id).sort());
+                expect(a.objets.objets.filter((o) => o.objectif).length).toBeGreaterThan(0);
+                a.objets.objets.forEach((o) => {
+                    expect(sansDepistage(parId[o.id]), 'objet ' + o.id).toEqual(sansDepistage(o));
                     observationsDansLApplication += o.traces.observations + o.traces.conversations;
                 });
                 f.objetsSuivis.objets.forEach((o) => { observationsDepuisLeFichier += o.traces.observations + o.traces.conversations; });
-                // ÉCART CONNU, DIT AU RAPPORT (constat 1) : dans l'application, un critère relié à un objectif de la carte
-                // d'alignement est suivi SOUS cet objectif (#1259). La carte ne part pas dans le fichier
-                // (`planification_mindmap`, laissée exprès) : depuis le fichier, ces critères se lisent un par un, chacun
-                // au niveau que l'application lui donne à l'intérieur de l'objectif. Le jour où la carte partira, cette
-                // partie de l'essai rougira : c'est voulu.
-                const objectifs = a.objets.objets.filter((o) => o.objectif);
-                expect(objectifs.length).toBeGreaterThan(0);
-                objectifs.forEach((o) => {
-                    expect(parId[o.id]).toBeUndefined();
-                    o.criteres.forEach((c) => {
-                        expect(parId[c.cle], 'critère ' + c.cle + ' de l\'objectif').toBeTruthy();
-                        expect(parId[c.cle].retenu.code).toBe(c.niveau.code);
-                        expect(parId[c.cle].etat).toBe(c.etat);
-                    });
-                });
             });
-            // ÉCART CONNU, DIT AU RAPPORT (constat 3) : une observation faite à un critère est rangée sous un ensemble
-            // nommé d'après le groupe-cours (« criteres:<groupe-cours> »). Le fichier remplace l'identifiant du
-            // groupe-cours par un identifiant neutre, mais laisse l'ancien dans le nom de l'ensemble : depuis le fichier,
-            // ces observations ne se rattachent plus à leur critère. Elles ne comptent dans aucune note.
             expect(observationsDansLApplication).toBeGreaterThan(0);
-            expect(observationsDepuisLeFichier).toBe(0);
+            expect(observationsDepuisLeFichier).toBe(observationsDansLApplication);
             // Ce que le calcul a demandé et que le fichier ne porte pas est nommé, pas tu.
-            expect(Object.keys(lu.resultats['601-101-MQ / la sienne'].lecturesAbsentes)).toContain('planification_mindmap');
+            const absentes = Object.keys(lu.resultats['601-101-MQ / la sienne'].lecturesAbsentes);
+            expect(absentes).not.toContain('planification_mindmap');
+            expect(absentes).toContain('fichiersTravaux');
+            // Le fichier ne dit plus avoir laissé un champ que le calcul lit.
+            expect(lu.resultats['601-101-MQ / la sienne'].champsEcartesLus).toEqual([]);
             expect(ailleurs.erreurs).toEqual([]);
             await ailleurs.contexte.close();
         }
@@ -295,14 +286,12 @@ test.describe('le moteur relit une cohorte depuis un codex data anonymisé', () 
                 const a = app.GC_DEMO.eleves[da][nom];
                 const f = fichier[versFichier[da]];
                 if (nom === 'cumulative' && app.GC_DEMO.eleves[da].nonRecevable) {
-                    // ÉCART CONNU, DIT AU RAPPORT (constat 2) : l'élève a une production non recevable (plagiat). Dans
-                    // l'application, la cumulative la compte pour 0. Le fichier la porte SANS sa note (règle 7 de
-                    // l'anonymisation, reprise de l'export de recherche) et le calcul ne compte pas une production sans
-                    // note : la note refaite est plus haute. Le jugement rendu la nomme, pour qu'on le voie.
-                    expect(f.P, 'cumulative ' + da).toBeGreaterThan(a.P);
-                    expect(f.jugement.valeur.filter((e) => e.nonRecevable && e.noteFinale === null).length).toBe(1);
+                    // L'élève a une production non recevable (plagiat). Le fichier la porte SANS sa note (règle 7 de
+                    // l'anonymisation) ; la relecture lit son statut et la compte comme l'application, 0 en cumulative
+                    // (décision de Grégoire, 28 déc. 2026) : la note refaite est celle de l'application, vérifiée plus bas.
+                    // Le jugement rendu la nomme toujours, sans note.
+                    expect(f.jugement.valeur.filter((e) => e.nonRecevable && e.noteFinale === null && e.compte === false).length).toBe(1);
                     nonRecevables++;
-                    return;
                 }
                 expect([f.P, f.noteConstructible], nom + ' ' + da).toEqual([a.P, a.ok]);
                 expect(f.jugement.forme).toBe(forme);
