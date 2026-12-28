@@ -2278,6 +2278,120 @@ function rendreChaineCarte() {
         libelle: 'Étapes de la carte',
         surClic: function(idEtape) { ouvrirGuide(idEtape); }
     });
+    rendreConstatCarte();   // #425 D : même point de passage que la chaîne (chaque écriture, chaque ouverture)
+}
+
+/* ----- #425, direction D (28 déc. 2026) : CE QUE LA CARTE NE RELIE PAS -----
+ * Un constat, sous la chaîne des étapes : les productions du cours qu'aucun bloc Évaluation ne désigne, et les blocs
+ * Évaluation de la carte sans production. Il lit, n'écrit rien, et ne paraît que s'il a quelque chose à dire.
+ * Maquette validée par Grégoire le 28 déc. 2026 (« Oui, sous la chaîne des étapes ») : une ligne repliée, « Voir » la déplie.
+ */
+var MOTS_CONSTAT_CARTE = {
+    titre: 'Ce que la carte ne relie pas\u00a0:',
+    productions: ['production sans bloc Évaluation', 'productions sans bloc Évaluation'],
+    blocs: ['bloc Évaluation sans production', 'blocs Évaluation sans production'],
+    voir: 'Voir', masquer: 'Masquer',
+    titreProductions: 'Productions du cours qu\u2019aucun bloc Évaluation ne désigne',
+    titreBlocs: 'Blocs Évaluation sans production',
+    blocSansTitre: 'Évaluation sans titre', productionSansTitre: 'Sans titre',
+    note: 'Un constat, pas une erreur\u00a0: une production peut rester hors de la carte par choix. Pour relier un bloc, ouvre-le dans l\u2019Inspecteur et choisis sa production.'
+};
+var _constatCarteOuvert = false;
+
+/**
+ * Le constat, fonction pure. Le portfolio (conteneur) n'est pas compté : ce sont ses artefacts qu'on évalue en classe.
+ * @param {Array<{id, titre, type}>} productions - celles du cours
+ * @param {Object<string, boolean>} designees - ids des productions qu'un bloc Évaluation des cartes du cours désigne
+ * @param {Array<{id, titre, lecon}>} blocs - blocs Évaluation de la carte ouverte sans production
+ */
+function ceQueLaCarteNeReliePas(productions, designees, blocs) {
+    return {
+        productions: (productions || []).filter(function(p) { return p && p.type !== 'portfolio' && !designees[p.id]; }),
+        blocs: (blocs || []).slice()
+    };
+}
+
+/** Les ids de production que désignent les blocs Évaluation d'une liste de nœuds, versés dans `designees`. */
+function verserLesProductionsDesignees(noeuds, designees) {
+    (noeuds || []).forEach(function(n) {
+        if (n && n.type === 'evaluation' && n.metadata && n.metadata.productionId) designees[n.metadata.productionId] = true;
+    });
+}
+
+/**
+ * Ce que le constat lit : la carte ouverte en mémoire, les AUTRES cartes du même cours au stockage (`idsCartesDuCours` :
+ * jamais la carte d'un autre cours), et les productions du cours (celles sans cours comptent, comme au sélecteur).
+ */
+function lireConstatCarte() {
+    var pd = window.planificationDonnees;
+    var index = (pd && typeof pd.getIndex === 'function') ? pd.getIndex() : null;
+    if (!index || !index.active) return { productions: [], blocs: [] };
+    var coursId = typeof pd.obtenirCoursDeCarte === 'function' ? pd.obtenirCoursDeCarte(index.active) : null;
+    var designees = {}, blocs = [];
+    var actifs = Array.from(etat.noeuds.values());
+    verserLesProductionsDesignees(actifs, designees);
+    actifs.forEach(function(n) {
+        if (!n || n.type !== 'evaluation' || (n.metadata && n.metadata.productionId)) return;
+        var lecon = leconParenteDe(n);
+        blocs.push({ id: n.id, titre: n.titre, lecon: lecon ? lecon.titre : '' });
+    });
+    idsCartesDuCours(pd, coursId).forEach(function(carteId) {
+        if (carteId === index.active) return;
+        var donnees = pd.chargerCarte(carteId);
+        if (donnees) verserLesProductionsDesignees(donnees.noeuds, designees);
+    });
+    var productions = chargerProductions().filter(function(p) { return !coursId || !p.coursId || p.coursId === coursId; });
+    return ceQueLaCarteNeReliePas(productions, designees, blocs);
+}
+
+/** Le HTML du constat (fonction pure) ; '' quand il n'a rien à dire. Les titres sont du texte libre : échappés. */
+function constatCarteHTML(constat, ouvert) {
+    var M = MOTS_CONSTAT_CARTE;
+    var nP = constat.productions.length, nB = constat.blocs.length;
+    if (nP + nB === 0) return '';
+    var compte = function(n, mots) { return n > 0 ? '<span>' + n + ' ' + mots[n > 1 ? 1 : 0] + '</span>' : ''; };
+    var html = '<div class="planif-constat-ligne"><span><strong>' + M.titre + '</strong></span>' + compte(nP, M.productions) + compte(nB, M.blocs) +
+        '<button type="button" class="planif-constat-bouton" data-action="planificationCarte.basculerConstat" aria-expanded="' + (ouvert ? 'true' : 'false') +
+        '" aria-controls="planif-constat-detail">' + (ouvert ? M.masquer : M.voir) + '</button></div>';
+    if (!ouvert) return html;
+    html += '<div class="planif-constat-detail" id="planif-constat-detail">';
+    if (nP > 0) {
+        html += '<div><h4>' + M.titreProductions + '</h4><ul>' + constat.productions.map(function(p) {
+            return '<li>' + echapperHtml((p.titre && String(p.titre).trim()) || M.productionSansTitre) + '</li>';
+        }).join('') + '</ul></div>';
+    }
+    if (nB > 0) {
+        html += '<div><h4>' + M.titreBlocs + '</h4><ul>' + constat.blocs.map(function(b) {
+            return '<li><button type="button" class="planif-constat-lien" data-action="planificationCarte.ouvrirBlocDuConstat" data-param="' + echapperHtml(b.id) + '">' +
+                echapperHtml((b.titre && String(b.titre).trim()) || M.blocSansTitre) + '</button>' +
+                // Entre parenthèses, sauf si le titre de la séance en porte déjà (« Séance 1 (2 périodes) »).
+                (b.lecon ? (String(b.lecon).indexOf('(') === -1 ? ' (' + echapperHtml(b.lecon) + ')' : ', ' + echapperHtml(b.lecon)) : '') + '</li>';
+        }).join('') + '</ul></div>';
+    }
+    return html + '<p>' + M.note + '</p></div>';
+}
+
+/** Dessine le constat sous la chaîne (`#planif-constat`) ; masqué quand il n'a rien à dire. */
+function rendreConstatCarte() {
+    var hote = document.getElementById('planif-constat');
+    if (!hote) return;
+    var html = constatCarteHTML(lireConstatCarte(), _constatCarteOuvert);
+    hote.innerHTML = html;
+    hote.classList.toggle('u-hide', html === '');
+}
+
+function basculerConstat() {
+    _constatCarteOuvert = !_constatCarteOuvert;
+    rendreConstatCarte();
+    var bouton = document.querySelector('#planif-constat .planif-constat-bouton');
+    if (bouton) bouton.focus();
+}
+
+/** Un bloc nommé par le constat : la carte y va, et l'Inspecteur s'ouvre sur lui (c'est là que sa production se choisit). */
+function ouvrirBlocDuConstat(noeudId) {
+    if (!etat.noeuds.has(noeudId)) return;
+    naviguerVers(noeudId);
+    ouvrirPanneau(noeudId);
 }
 
 function resoudreVerbe(sourceId, cibleId) {
@@ -8568,7 +8682,8 @@ function chargerProductions() {
             // production à offrir : les deux se couvraient l'un l'autre.
             // #969 — `echelleId` suit : l'échelle vit sur la production, et
             // l'export du plan la lit dans cette projection.
-            return { id: p.id, titre: p.titre, type: p.type || 'autre', ponderation: p.ponderation || 0, grilleId: p.grilleId, echelleId: p.echelleId, dateEcheance: dateEch };
+            // #425 D : `coursId` suit, pour que le constat de la carte ne compte que les productions de son cours.
+            return { id: p.id, titre: p.titre, type: p.type || 'autre', ponderation: p.ponderation || 0, grilleId: p.grilleId, echelleId: p.echelleId, dateEcheance: dateEch, coursId: p.coursId || null };
         });
     } catch(e) { return []; }
 }
@@ -12636,6 +12751,12 @@ window.planificationCarte = {
     GUIDE_PAGES: GUIDE_PAGES,
     // #1172 — la chaîne d'étapes de la carte (fonction pure, et l'ouverture du guide à une page).
     etapesChaineCarte: etapesChaineCarte,
+    // #425 D — le constat sous la chaîne (fonctions pures pour la sentinelle, et ses deux gestes).
+    ceQueLaCarteNeReliePas: ceQueLaCarteNeReliePas,
+    constatCarteHTML: constatCarteHTML,
+    MOTS_CONSTAT_CARTE: MOTS_CONSTAT_CARTE,
+    basculerConstat: basculerConstat,
+    ouvrirBlocDuConstat: ouvrirBlocDuConstat,
     rangPageGuide: rangPageGuide,
     SYMBOLES_PASTILLE_EVALUATION: SYMBOLES_PASTILLE_EVALUATION,
     LEGENDE_PASTILLES_EVALUATION: LEGENDE_PASTILLES_EVALUATION,

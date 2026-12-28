@@ -4317,6 +4317,11 @@
                              de l'étape. Dessinée par `rendreChaineCarte` (planification-carte.js). -->
                         <nav id="planif-chaine" class="barre-convergence planif-chaine" aria-label="Étapes de la carte"></nav>
 
+                        <!-- #425, direction D (28 déc. 2026) : ce que la carte ne relie pas. Une ligne repliée sous la chaîne,
+                             présente seulement quand une production du cours n'a pas de bloc Évaluation ou qu'un bloc
+                             Évaluation n'a pas de production. Dessinée par `rendreConstatCarte` (planification-carte.js). -->
+                        <div id="planif-constat" class="planif-constat u-hide" role="status" aria-live="polite"></div>
+
                         <!-- Zone de travail -->
                         <div id="planif-zone-wrapper">
                             <div id="planif-palette" class="planif-palette-flottante">
