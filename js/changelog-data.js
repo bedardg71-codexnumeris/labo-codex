@@ -21,7 +21,7 @@
 
     var CHANGELOG = [
         {
-            // 1.311 (29 déc. 2026 : demandes n° 326, 332, 337, 344, 346, 348, 350, 352, 356 à 360 et trois petits restes).
+            // 1.311 (29 déc. 2026 : demandes n° 326, 332, 337, 344, 346, 348, 350, 352, 356 à 360, 362 et trois petits restes).
             // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.311.0 » : PAS ENCORE VALIDÉS par Grégoire.
             version: '1.311',
             couleur: 'vert',
@@ -33,7 +33,8 @@
                 'Reprendre…&nbsp;: ce bouton copie aussi un tableau d’un autre groupe ou d’un autre trimestre, avec ou sans ce qui y est écrit. Celui d’origine ne change pas.',
                 'Bibliothèque de tableaux&nbsp;: garde un tableau comme modèle, utilise-le dans tous tes groupes et partage-le avec un collègue en fichier .luciole.',
                 'Fond&nbsp;: vierge, ligné, quadrillé ou pointillé, aussi dans Annoter et sur la carte d’alignement. Le pointillé est maintenant le fond de départ.',
-                'Mise à jour&nbsp;: quand une nouvelle version est prête, le bas de page le dit à côté du numéro de version, avec «&nbsp;Recharger&nbsp;».'
+                'Texte dans Annoter&nbsp;: il se manie maintenant comme au tableau blanc, avec quatre coins pour régler sa largeur. «&nbsp;Entrée&nbsp;» change de ligne et «&nbsp;Échap&nbsp;» garde ce que tu as écrit.',
+                'Mise à jour&nbsp;: quand une nouvelle version est prête, le bas de l’accueil le dit à côté du numéro de version, avec «&nbsp;Recharger&nbsp;».'
             ]
         },
         {
