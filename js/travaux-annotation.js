@@ -920,6 +920,12 @@
         luciole.commencer(e, _outils().getCouleurActive(), _outils().getEpaisseurActive());
     }
 
+    /** Déplacer la page, montrer : le geste s'arrête ici. */
+    function outilQuiNEcritPas(e, outil) {
+        if (outil.type === 'pointeur') montrerALaLuciole(e);
+        return outil.id === 'position' || outil.type === 'pointeur';
+    }
+
     /**
      * Debut du trait / interaction
      */
@@ -928,8 +934,7 @@
         if (premierTriDuPointeur(e)) return;
 
         if (modePanActif) return;
-        if (outil.id === 'position') return;
-        if (outil.type === 'pointeur') { montrerALaLuciole(e); return; }
+        if (outilQuiNEcritPas(e, outil)) return;
 
         // Mode selection : accepter touch (doigt) en plus de pen/mouse (Apple Pencil exception)
         if (outil.type === 'selection') {
