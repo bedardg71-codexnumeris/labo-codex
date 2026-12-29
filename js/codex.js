@@ -3068,8 +3068,8 @@ var REGLAGES_DE_L_APPAREIL = [
     'profilOngletDeveloppementActif', 'etatsAccordeonsV2', 'biblio_active_tab', 'biblio-masquer-deja-present',
     'filtresListeEvaluations', 'preferenceTriEvaluations', 'dernieresSelectionsEvaluation',
     'etudiantEnCours', 'exportPDF_derniersReglages', 'rythmeColonnesT1',
-    'travaux-fond-canvas', 'travaux-palette-eval-droite-pos', 'travaux-palette-eval-gauche-pos',
-    'planif-fond-canvas', 'planif-liens-contourner',
+    'travaux-fond-canvas', 'travaux-motif-canvas', 'travaux-palette-eval-droite-pos', 'travaux-palette-eval-gauche-pos',
+    'planif-fond-canvas', 'planif-motif-canvas', 'planif-liens-contourner',
     'modeApplication', 'trimestreActif', 'groupeCoursActif', 'demo-chargees', 'demo-version-installee',
     'fsapi_persistance_handles',
     // Vue simple (10 nov. 2026) : la vue d'où le fichier a été enregistré. Elle sert au démarrage d'un appareil sans choix ;

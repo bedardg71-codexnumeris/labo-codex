@@ -182,7 +182,7 @@
                     '<div class="annot-barre2 u-hide" id="model-barre2" data-sans-evaluation="1">' +
                         '<div class="actions-menu">' +
                             '<button class="travaux-btn-action barre2-btn-mode" id="model-btn-fond" aria-haspopup="true">Fond <span class="barre2-fleche" aria-hidden="true">\u25BE</span></button>' +
-                            '<div class="actions-dropdown" id="model-fond-dropdown">' + travauxUI.htmlFondCanevas('model-fond-swatches') + window.TableauBlancMenu.htmlDesMotifs() + '</div>' +
+                            '<div class="actions-dropdown" id="model-fond-dropdown">' + travauxUI.htmlFondCanevas('model-fond-swatches') + '<div class="model-motifs-du-document">' + window.FondCanevas.html() + '</div>' + window.TableauBlancMenu.htmlDesMotifs() + '</div>' +
                         '</div>' +
                         '<div class="barre2-outils" id="model-barre2-outils"></div>' +
                     '</div>' +

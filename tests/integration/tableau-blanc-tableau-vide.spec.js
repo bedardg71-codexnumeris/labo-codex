@@ -450,13 +450,18 @@ test.describe('tableau vide · le menu des tableaux et les fonds', () => {
         await demarrer(page);
         await ouvrirLOutil(page);
         const id = await nouveauTableau(page);
-        expect((await ouvert(page)).fond).toBe('vierge');
-        expect(await encre(page, 0), 'un tableau vierge n\'a aucun motif').toBe(0);
+        expect((await ouvert(page)).fond, 'le premier tableau naît pointillé (Grégoire, 28 déc.)').toBe('pointille');
+        await expect.poll(() => encre(page, 0), 'le pointillé est peint dès l\'ouverture').toBeGreaterThan(100);
+        await page.locator('#model-btn-fond').click();
+        await page.locator('#model-fond-motifs [data-motif="vierge"]').click();
+        await expect.poll(async () => (await ouvert(page)).fond).toBe('vierge');
+        await expect.poll(() => encre(page, 0), 'un tableau vierge n\'a aucun motif').toBe(0);
+        await expect(page.locator('.model-motifs-du-document'), 'les motifs des documents ne se montrent pas sur un tableau').toHaveCSS('display', 'none');
         const noms = await page.locator('#model-fond-motifs [data-motif]').evaluateAll((els) => els.map((e) => e.textContent.trim()));
         expect(noms).toEqual(['Vierge', 'Ligné', 'Quadrillé', 'Pointillé']);
 
         const peints = {};
-        for (const motif of ['ligne', 'quadrille', 'pointille']) {
+        for (const motif of ['pointille', 'ligne', 'quadrille']) {
             await page.locator('#model-btn-fond').click();
             await page.locator('#model-fond-motifs [data-motif="' + motif + '"]').click();
             await expect.poll(async () => (await ouvert(page)).fond).toBe(motif);
@@ -464,16 +469,16 @@ test.describe('tableau vide · le menu des tableaux et les fonds', () => {
             peints[motif] = await encre(page, 0);
         }
         expect(peints.quadrille, 'le quadrillé a plus de traits que le ligné').toBeGreaterThan(peints.ligne);
-        expect((await base(page)).fiches[0].fond).toBe('pointille');
+        expect((await base(page)).fiches[0].fond).toBe('quadrille');
 
         await recharger(page);
         await ouvrirLOutil(page);
         await expect.poll(async () => (await ouvert(page))?.id).toBe(id);
-        expect((await ouvert(page)).fond).toBe('pointille');
+        expect((await ouvert(page)).fond).toBe('quadrille');
         await expect.poll(() => encre(page, 0), 'le motif est repeint au rechargement').toBeGreaterThan(100);
 
         await nouveauTableau(page);
-        expect((await ouvert(page)).fond, 'S3').toBe('pointille');
+        expect((await ouvert(page)).fond, 'S3 : le dernier créé, pas le défaut').toBe('quadrille');
     });
 });
 

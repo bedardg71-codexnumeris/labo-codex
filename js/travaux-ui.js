@@ -1419,6 +1419,7 @@
                                 <!-- Retour testeur du 23 sept. 2026 — la couleur du fond quitte la barre du haut pour ce menu. -->
                                 <div class="actions-separateur"></div>
                                 ${htmlFondCanevas('travaux-fond-swatches')}
+                                ${window.FondCanevas ? window.FondCanevas.html() : ''}
                             </div>
                         </div>
                         <div class="barre2-outils" id="travaux-barre2-outils"></div>
@@ -8331,13 +8332,25 @@
             db.setSync('travaux-fond-canvas', swatch.dataset.fond);
             appliquerFondCanvas(conteneurDoc);
         });
+        var FC = window.FondCanevas;
+        var rangee = conteneurDoc.querySelector('.canevas-motifs');
+        if (FC && rangee) FC.brancher(rangee, conteneurDoc.querySelector('.travaux-canvas-container'), FC.CLE_TRAVAUX);
         appliquerFondCanvas(conteneurDoc);
     }
 
-    /** Pose sur le canevas d'une visionneuse le fond gardé (rien de gardé, ou « Défaut » : la variable CSS du thème). */
+    /**
+     * Pose sur le canevas d'une visionneuse le fond gardé : la couleur (rien de gardé, ou « Défaut » : la variable CSS
+     * du thème) et le motif (js/fond-canevas.js). ⛔ `backgroundColor`, pas `background` : le raccourci effacerait le motif.
+     */
     function appliquerFondCanvas(conteneurDoc) {
         var conteneur = conteneurDoc ? conteneurDoc.querySelector('.travaux-canvas-container') : null;
-        if (conteneur) conteneur.style.background = db.getSync('travaux-fond-canvas', null) || '';
+        if (!conteneur) return;
+        conteneur.style.backgroundColor = db.getSync('travaux-fond-canvas', null) || '';
+        var FC = window.FondCanevas;
+        if (!FC) return;
+        FC.appliquer(conteneur, FC.CLE_TRAVAUX);
+        var rangee = conteneurDoc.querySelector('.canevas-motifs');
+        if (rangee) FC.marquer(rangee, FC.CLE_TRAVAUX);   // le motif a pu changer dans l'autre visionneuse
     }
 
     /* ===============================

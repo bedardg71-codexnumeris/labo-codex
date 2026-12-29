@@ -31251,8 +31251,44 @@ body.mode-clair {
     white-space: pre;
     outline: none;
     min-width: 40px;
+    box-sizing: content-box;   /* la largeur réglée est celle du texte : il se coupe aux mêmes mots une fois posé */
     touch-action: auto;
+    -webkit-user-select: text;   /* la scène l'interdit ; ici, on place le curseur et on prend des mots */
+    user-select: text;
+    -webkit-touch-callout: default;
+    cursor: text;
 }
+/* Plus fort que `.mode-clair .contenu textarea`, qui lui donnait un fond blanc et une bordure pâle. */
+#model-tableau-scene .tableau-zone-texte {
+    background: transparent;
+    border-color: var(--bleu-moyen, #2f7f8f);
+}
+/* Les quatre coins de la zone : 44 px sous le doigt, surtout hors du bloc pour ne pas couvrir le texte ; à l'œil, le
+   carré de 10 px des autres poignées. */
+.tableau-coin-texte {
+    position: absolute;
+    z-index: 6;
+    width: 44px;
+    height: 44px;
+    margin: -36px 0 0 -36px;
+    touch-action: none;
+    cursor: ew-resize;
+}
+.tableau-coin-texte.a-droite { margin-left: -8px; }
+.tableau-coin-texte.en-bas { margin-top: -8px; }
+.tableau-coin-texte::before {
+    content: "";
+    position: absolute;
+    left: 31px;
+    top: 31px;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    border: 1.5px solid #2f7f8f;
+    background: #ffffff;
+}
+.tableau-coin-texte.a-droite::before { left: 3px; }
+.tableau-coin-texte.en-bas::before { top: 3px; }
 .tableau-zone-texte[wrap="soft"] { white-space: pre-wrap; }
 .tableau-scene[data-outil="selection"] { cursor: default; }
 .tableau-scene[data-outil="texte"] { cursor: text; }
@@ -34145,3 +34181,55 @@ body.vue-simple {
     color: var(--alerte-texte-erreur);
     font-size: var(--taille-petit);
 }
+
+/* ===============================
+   MOTIF DU FOND des canevas qui défilent (28 déc. 2026, js/fond-canevas.js) : Annoter, le document du tableau blanc,
+   la carte d'alignement. Même gris et même écart que le tableau vide (js/tableau-blanc-moteur.js). `local` : le motif
+   défile avec le contenu. ⛔ L'attribut reste dans le sélecteur : `.mode-clair .travaux-canvas-container { background }`,
+   plus fort qu'une classe seule, remettait l'écart à `auto` (vu au banc fond-canevas).
+   =============================== */
+.canevas-a-motif {
+    --canevas-trait: rgba(120, 138, 156, 0.5);
+    --canevas-pas: 40px;   /* la carte y écrit l'écart de son zoom (suivreLeZoom) */
+}
+.canevas-a-motif[data-canevas-motif] {
+    background-size: var(--canevas-pas) var(--canevas-pas);
+    background-attachment: local;
+}
+.canevas-a-motif[data-canevas-motif="ligne"] {
+    background-image: linear-gradient(to bottom, var(--canevas-trait) 1px, transparent 1px);
+}
+.canevas-a-motif[data-canevas-motif="quadrille"] {
+    background-image: linear-gradient(to bottom, var(--canevas-trait) 1px, transparent 1px), linear-gradient(to right, var(--canevas-trait) 1px, transparent 1px);
+}
+.canevas-a-motif[data-canevas-motif="pointille"] {
+    background-image: radial-gradient(circle, var(--canevas-trait) 1.2px, transparent 1.7px);
+}
+
+.canevas-motifs {
+    display: flex;
+    gap: 4px;
+    padding: 2px 12px 6px;
+}
+.canevas-motif {
+    flex: 1 0 auto;
+    min-height: 28px;   /* comme les pastilles de couleur : 28 px à la souris, 44 px au doigt */
+    padding: 0 8px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: 6px;
+    background: none;
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: var(--taille-petit);
+    cursor: pointer;
+}
+@media (pointer: coarse) {
+    .canevas-motif { min-height: 44px; }
+}
+.canevas-motif[aria-pressed="true"] {
+    font-weight: 600;
+    border-color: var(--accent-primaire);
+    background: rgba(74, 110, 20, 0.12);
+    background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
+}
+#model-conteneur-document.tableau-ouvert .model-motifs-du-document { display: none; }
