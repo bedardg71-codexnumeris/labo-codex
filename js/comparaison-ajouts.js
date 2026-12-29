@@ -1,5 +1,5 @@
 /* ============================================================
-   COMPARAISON « DES TRIMESTRES » — ce que l'enseignant·e y ajoute (28 déc. 2026)
+   COMPARAISON « DES GROUPES » — ce que l'enseignant·e y ajoute (28 déc. 2026)
    ------------------------------------------------------------
    Consigne : plans de travail/CONSIGNE-2026-12-28-ecran-comparaison-des-trimestres.md (§ 1, point 6)
    Décisions de Grégoire (28 déc. 2026) : D9 (seuils posés), D10 (paires confirmées), D12 (notes libres),
@@ -29,7 +29,7 @@
 'use strict';
 
 var CLE = 'comparaisonTrimestresAjouts';
-var GESTE = 'Comparaison des trimestres';
+var GESTE = 'Comparaison des groupes';
 var FAMILLES = ['echelles', 'seuils', 'notes', 'paires'];
 var NOTE_MAX = 280;
 

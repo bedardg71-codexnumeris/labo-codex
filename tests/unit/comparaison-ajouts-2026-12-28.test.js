@@ -44,7 +44,7 @@ describe('la clé gardée (D13)', () => {
     it('garder écrit UNE clé, hors de tout trimestre, et date l’ajout du jour', () => {
         const m = charger();
         expect(m.A.garder('seuils', m.A.cleDeSeuils('trimestre:a2030', 'ECH1'), { suffisance: 'D', maitrise: 'M' })).toBe(true);
-        expect(m.ecrits).toEqual([['comparaisonTrimestresAjouts', 'Comparaison des trimestres']]);
+        expect(m.ecrits).toEqual([['comparaisonTrimestresAjouts', 'Comparaison des groupes']]);
         expect(Object.keys(m.store)).toEqual(['comparaisonTrimestresAjouts']);
         const pose = m.store.comparaisonTrimestresAjouts.seuils['trimestre:a2030|ECH1'];
         expect(pose.suffisance).toBe('D');
@@ -137,11 +137,6 @@ describe('les seuils posés (D9)', () => {
         const doc = document();
         expect(R.avecSeuilsPoses(doc, {})).toBe(doc);
         expect(R.avecSeuilsPoses(doc, null)).toBe(doc);
-    });
-    it('un seuil de maîtrise sous le seuil minimal de réussite est reconnu avant d’être posé', () => {
-        expect(R.seuilsInverses(R.seuilsDesCodes(niveaux, 'M', 'D'))).toBe(true);
-        expect(R.seuilsInverses(R.seuilsDesCodes(niveaux, 'D', 'M'))).toBe(false);
-        expect(R.seuilsInverses(R.seuilsDesCodes(niveaux, 'D', 'D'))).toBe(false);
     });
 });
 

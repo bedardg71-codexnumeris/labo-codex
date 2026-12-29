@@ -77,8 +77,10 @@ const EMPLOIS_CONNUS = {
     'js/pratiques/relecture-cohorte.js': 4,
     // 28 déc. 2026 : le résumé d'une cohorte relue lit le CODE du seuil de maîtrise de l'échelle (`seuilsDeLEchelle`) ;
     // les seuils que l'enseignant·e pose dans la comparaison (D9) sont des CODES de niveau, posés sur une copie en
-    // mémoire de l'échelle (`avecSeuilsPoses`) et essayés avant d'être gardés (`seuilsDesCodes`).
-    'js/pratiques/resume-cohorte.js': 3,
+    // mémoire de l'échelle (`avecSeuilsPoses`). 29 déc. : le parcours de préparation lit aussi ce CODE, pour offrir de
+    // reprendre les seuils d'une échelle aux mêmes niveaux.
+    'js/pratiques/resume-cohorte.js': 2,
+    'js/comparateur-parcours.js': 1,
     // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : le portrait écrit le NOM du niveau que ce CODE désigne
     // (« Seuil de maîtrise : Maîtrisé (M) »), lu dans l'échelle du fichier anonymisé.
     'js/portrait-trimestre.js': 1,
