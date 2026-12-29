@@ -105,13 +105,15 @@ test('texte troué 3 · le badge posé s\'affiche en pastille, on tape autour, o
     console.log('LU DANS LA VUE →', JSON.stringify(lu));
     expect(lu).toBe(attendu);
     // Le badge cliqué est ÉCRIT (le chemin sans rendu de l'étape 2) ; ce qui est tapé depuis ne l'est pas encore.
-    expect((await grilleEnBase(page)).criteres[0].paliersProjection[4].texte).toBe(verdictDHier + ' {projection}');
+    await expect.poll(async () => (await grilleEnBase(page)).criteres[0].paliersProjection[4].texte).toBe(verdictDHier + ' {projection}');
 
     // 4 — quitter la zone : `change` part du textarea, la grille porte le texte brut, le gabarit se redessine avec la chip.
     await vue(page, 4, 'texte').evaluate((el) => el.blur());
     await expect(zone(page, 4, 'texte')).toHaveValue(attendu);
-    let g = await grilleEnBase(page);
-    expect(g.criteres[0].paliersProjection[4].texte).toBe(attendu);
+    // Quitter la zone écrit, mais la base ne le montre que quelques millisecondes après (12 à 16 mesurées, #1351) : on l'attend.
+    const palierEnBase = async () => (await grilleEnBase(page)).criteres[0].paliersProjection[4].texte;
+    await expect.poll(palierEnBase, { message: 'le palier 4 en base' }).toBe(attendu);
+    const g = await grilleEnBase(page);
     await expect(vue(page, 4, 'texte').locator('.composeur-chip')).toHaveCount(1);
     await expect(vue(page, 4, 'texte').locator('br')).toHaveCount(1);
     // ↻ Lot 3a : la simulation, réglée sur le palier, lit la phrase remplie, saut de ligne compris.
@@ -135,8 +137,7 @@ test('texte troué 3 · le badge posé s\'affiche en pastille, on tape autour, o
     await expect(vue(page, 4, 'texte').locator('.composeur-chip')).toHaveCount(0);
     await expect(zone(page, 4, 'texte')).toHaveValue(verdictDHier + '  erreurs\nLigne 2');
     await vue(page, 4, 'texte').evaluate((el) => el.blur());
-    g = await grilleEnBase(page);
-    expect(g.criteres[0].paliersProjection[4].texte).toBe(verdictDHier + '  erreurs\nLigne 2');
+    await expect.poll(palierEnBase, { message: 'le palier 4 en base, le badge retiré' }).toBe(verdictDHier + '  erreurs\nLigne 2');
 
     // 7 — l'effacement arrière sur un badge (le comportement natif, à confirmer à la porte iPad) : mesuré, dit.
     await caretA(vue(page, 4, 'texte'), verdictDHier.length);
@@ -149,7 +150,11 @@ test('texte troué 3 · le badge posé s\'affiche en pastille, on tape autour, o
     if (apresBackspace.chips === 0) expect(apresBackspace.texte).not.toContain('{palier}');
     // Quitter cette zone d'abord : son `change` redessine le gabarit entier (comme avant ce lot), et un
     // focus pris AVANT le redessin serait perdu avec l'élément remplacé.
-    await vue(page, 4, 'texte').evaluate((el) => el.blur());
+    // Le redessin suit l'écriture de quelques millisecondes : on l'attend (la vue d'avant n'est plus dans la page), sans quoi
+    // la frappe de l'étape 8 tombe parfois dans l'élément qui part (29 déc. 2026, #1351 : cinq passages sur six).
+    const vueDAvant = await vue(page, 4, 'texte').elementHandle();
+    await vueDAvant.evaluate((el) => el.blur());
+    if (apresBackspace.chips === 0) await expect.poll(() => vueDAvant.evaluate((el) => el.isConnected), { message: 'le gabarit se redessine' }).toBe(false);
     await expect(vue(page, 4, 'texte').locator('.composeur-chip')).toHaveCount(apresBackspace.chips);
 
     // 8 — un jeton INCONNU tapé à la main reste du texte, et la ligne orange le dit.
