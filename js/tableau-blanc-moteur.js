@@ -54,12 +54,6 @@ var PART_DE_LA_FENETRE = 0.6;   // la largeur d'une image posée, au plus, en pa
 var DECALAGE_DE_POSE = 24;      // unités du tableau : l'écart d'une image posée avec la précédente
 var MOT_IMAGE_ABSENTE = 'Image absente de cet appareil';   // mot à valider par Grégoire (consigne du lot C, § 8)
 var OUTILS_QUI_ECRIVENT = ['stylo', 'surligneur', 'gomme'];
-var OUTILS_DU_MOTEUR = ['position', 'stylo', 'surligneur', 'gomme'];
-
-/** Un outil de la barre que le tableau sait porter : ceux du moteur, et ceux des objets (js/tableau-blanc-objets.js). */
-function porte(outil) {
-    return !!outil && (OUTILS_DU_MOTEUR.indexOf(outil.id) !== -1 || window.TableauBlancObjets.prend(outil));
-}
 
 function borner(v, min, max) { return Math.min(max, Math.max(min, v)); }
 
@@ -70,7 +64,7 @@ function borner(v, min, max) { return Math.min(max, Math.max(min, v)); }
  * @param {function(): boolean} [options.peutEcrire] - faux : le trimestre est clos, on se déplace sans écrire
  * @param {function(): void} [options.surModification] - le contenu vient de changer (trait posé, gomme, annuler…)
  * @param {function(): void} [options.surVue] - la place ou l'agrandissement vient de changer
- * @param {function(): void} [options.surSelection] - ce qui est pris vient de changer (Dupliquer et Supprimer)
+ * @param {function(): void} [options.surSelection] - ce qui est pris, ou le polygone qui se trace, vient de changer (l'état des boutons)
  * @param {function(): void} [options.surStylet] - un stylet vient d'être reconnu (« Écrire au doigt » s'éteint)
  * @param {function(string): Promise<Blob|null>} [options.lireImage] - le fichier d'une image posée (lot C)
  * @param {function(): void} [options.surEcritCache] - « Cacher ce qui est écrit » vient de changer
@@ -544,11 +538,6 @@ function creer(scene, options) {
         try { scene.setPointerCapture(e.pointerId); } catch (x) { /* pointeur déjà levé */ }
     }
 
-    function outilCourant() {
-        var o = outils().getOutilActif();
-        return porte(o) ? o : { id: 'position' };
-    }
-
     function commencerDeplacement(e, x, y, source) {
         geste = { type: 'deplacement', source: source, id: e.pointerId, x: x, y: y, depart: { x: vue.x, y: vue.y, z: vue.z }, distance: 0 };
         scene.classList.add('tableau-en-deplacement');
@@ -629,7 +618,7 @@ function creer(scene, options) {
         var source = e.pointerType;
         if (source === 'touch' ? appuiDuDoigt(e, x, y) : appuiDuStyletOuDeLaSouris(e, x, y, source)) return;
 
-        var outil = outilCourant();
+        var outil = outils().getOutilActif();
         var pourLesObjets = window.TableauBlancObjets.prend(outil);
         if ((!pourLesObjets && OUTILS_QUI_ECRIVENT.indexOf(outil.id) === -1) || (options.peutEcrire && !options.peutEcrire())) {
             commencerDeplacement(e, x, y, source);
@@ -704,7 +693,10 @@ function creer(scene, options) {
         var pos = positionDe(e), x = pos[0], y = pos[1];
         var doigt = doigts.get(e.pointerId);
         if (doigt) { doigt.x = x; doigt.y = y; }
-        if (!geste) return;
+        if (!geste) {
+            if (e.pointerType !== 'touch') objets.survol(x, y);
+            return;
+        }
         if (geste.type === 'pincement') {
             var a = doigts.get(geste.id1), b = doigts.get(geste.id2);
             if (a && b) pincer(a, b);
@@ -862,11 +854,12 @@ function creer(scene, options) {
         var commande = e.ctrlKey || e.metaKey;
         var touche = String(e.key || '').toLowerCase();
         if (commande) { toucheDHistorique(e, touche); return; }
+        if (touche === 'escape' && objets.abandonnerPolygone()) { e.preventDefault(); return; }
         if (toucheDeSelection(e, touche)) return;
-        // Les raccourcis d'Annoter, pour les outils que le tableau porte.
+        // Les raccourcis d'Annoter.
         if (e.altKey || touche.length !== 1 || !outils().obtenirItemParTouche) return;
         var item = outils().obtenirItemParTouche(e.key);
-        if (item && item !== 'polygone' && outils().activerItemParId(item)) e.preventDefault();
+        if (item && outils().activerItemParId(item)) e.preventDefault();
     }
 
     scene.addEventListener('pointerdown', surAppui);
@@ -889,6 +882,7 @@ function creer(scene, options) {
 
     function annuler() {
         terminerGeste();
+        if (objets.retirerSommet()) return true;   // un polygone se trace : son dernier sommet part, pas l'objet d'avant
         if (!historique.annuler(contenu.objets)) return false;
         objets.purger();
         demander({ encre: true, vif: true });
@@ -908,6 +902,7 @@ function creer(scene, options) {
     /** « Effacer le tableau » : tout part ; Annuler le remet. Rend faux si le tableau était déjà vide. */
     function toutEffacer() {
         terminerGeste();
+        objets.abandonnerPolygone();
         var g = C.toutEffacer(contenu.objets);
         if (!g) return false;
         historique.noter(g);
@@ -947,6 +942,7 @@ function creer(scene, options) {
         if (ecritCache === oui) return;
         terminerGeste();
         ecritCache = oui;
+        objets.abandonnerPolygone();
         if (oui) objets.garderLesImages();   // ce qui est caché ne reste pas pris
         demander({ encre: true, vif: true });
         if (options.surEcritCache) options.surEcritCache();
@@ -994,6 +990,7 @@ function creer(scene, options) {
     function ouvrir(nouveau, reglages) {
         abandonnerGeste();
         objets.validerTexte();
+        objets.abandonnerPolygone();
         objets.deselectionner();
         contenu = nouveau;
         ecritCache = false;   // un tableau rouvert montre toujours ce qui est écrit
@@ -1051,7 +1048,7 @@ function creer(scene, options) {
         ecritEstCache: function () { return ecritCache; },
         saisieEnCours: function () { return objets.saisieEnCours(); },
         validerTexte: function () { objets.validerTexte(); },
-        peutAnnuler: function () { return historique.peutAnnuler(); },
+        peutAnnuler: function () { return objets.traceUnPolygone() || historique.peutAnnuler(); },
         peutRetablir: function () { return historique.peutRetablir(); },
         gesteEnCours: function () { return !!geste || objets.saisieEnCours(); },
         terminerGeste: terminerGeste,
@@ -1076,8 +1073,7 @@ function creer(scene, options) {
 window.TableauBlancMoteur = {
     creer: creer,
     ZOOM_MIN: ZOOM_MIN,
-    ZOOM_MAX: ZOOM_MAX,
-    porte: porte
+    ZOOM_MAX: ZOOM_MAX
 };
 
 })();

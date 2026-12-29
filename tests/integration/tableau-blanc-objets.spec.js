@@ -157,7 +157,7 @@ async function tableauNeuf(page) {
 }
 
 test.describe('tableau blanc · poser des objets', () => {
-    test('⭐ la barre d\'un tableau montre toute la barre d\'Annoter, sauf le Polygone ; Dupliquer et Supprimer attendent une sélection', async ({ page }) => {
+    test('⭐ la barre d\'un tableau montre toute la barre d\'Annoter, le Polygone compris ; Dupliquer et Supprimer attendent une sélection', async ({ page }) => {
         await tableauNeuf(page);
         for (const sel of ['[data-outil="selection"]', '[data-outil="texte"]', '[data-outil="stylo"]', '[data-outil="gomme"]', '#travaux-btn-dupliquer', '#travaux-btn-supprimer']) {
             await expect(page.locator(CADRE + ' .barre2-outils ' + sel).first(), sel).toBeVisible();
@@ -165,11 +165,13 @@ test.describe('tableau blanc · poser des objets', () => {
         expect(await page.locator(CADRE + ' [data-famille]').count(), 'les familles Formes et Lignes').toBeGreaterThanOrEqual(2);
         await expect(page.locator(CADRE + ' #travaux-btn-supprimer').first()).toBeDisabled();
         await expect(page.locator(CADRE + ' #travaux-btn-dupliquer').first()).toBeDisabled();
-        expect(await page.locator(CADRE + ' [data-outil="polygone"]:visible').count(), 'le Polygone n\'est pas offert').toBe(0);
-        // Laissé par Annoter, le Polygone cède au Stylo à l'ouverture d'un tableau.
-        await choisir(page, 'polygone');
-        await nouveauTableau(page);
-        expect(await page.evaluate(() => window.travauxOutils.getOutilActif().id)).toBe('stylo');
+        // Le Polygone se choisit à l'écran, dans le menu de la famille Formes (un toucher reprend la dernière forme, un second ouvre le choix).
+        const formes = page.locator(CADRE + ' [data-famille="formes"]').first();
+        const choix = page.locator(CADRE + ' [data-outil="polygone"]').first();
+        await formes.click();
+        if (!await choix.isVisible()) await formes.click();
+        await choix.click();
+        expect(await page.evaluate(() => window.travauxOutils.getOutilActif().id)).toBe('polygone');
     });
 
     test('⭐ formes, lignes, symbole, code et texte : posés, peints, écrits ; la page rechargée les rend identiques', async ({ page }) => {
@@ -296,6 +298,113 @@ test.describe('tableau blanc · poser des objets', () => {
         await doigt('pointerdown', 500, 300); await doigt('pointermove', 450, 300); await doigt('pointerup', 450, 300);
         expect((await objets(page)).length, 'aucun code de plus').toBe(1);
         expect((await ouvert(page)).vue.x).toBeGreaterThan(40);
+    });
+});
+
+test.describe('tableau blanc · le Polygone, sommet par sommet', () => {
+    const poly = async (page, points) => { for (const [x, y] of points) await toucher(page, x, y); };
+    const boutonAnnuler = (page) => page.locator(CADRE + ' #travaux-btn-undo').first();
+    const contact = (page, type, source, id, x, y) => page.evaluate(([type, source, id, x, y]) => {
+        const s = document.getElementById('model-tableau-scene'); const r = s.getBoundingClientRect();
+        (type === 'pointerdown' ? s : window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: source, isPrimary: true, clientX: r.left + x, clientY: r.top + y, pressure: type === 'pointerup' ? 0 : 0.5, buttons: type === 'pointerup' ? 0 : 1 }));
+    }, [type, source, id, x, y]);
+
+    test('⭐ un toucher par sommet, le premier ferme : posé, écrit, rendu identique ; Annuler le retire d\'un coup', async ({ page }) => {
+        const { id, erreurs } = await tableauNeuf(page);
+        await choisir(page, 'polygone');
+        await poly(page, [[200, 200], [400, 200]]);
+        await toucher(page, 203, 203);   // deux sommets : le premier ne ferme rien
+        expect(await objets(page)).toEqual([]);
+        await toucher(page, 300, 350);
+        const avant = await encre(page, 2);
+        await toucher(page, 206, 204);
+        const [p] = await objets(page);
+        expect(p).toMatchObject({ k: 'forme', type: 'polygone', x1: 200, y1: 200, x2: 400, y2: 350, sommets: [{ x: 200, y: 200 }, { x: 400, y: 200 }, { x: 300, y: 350 }] });
+        await expect.poll(() => encre(page, 2)).toBeGreaterThan(avant + 500);
+        await attendreEnregistre(page);
+        expect((await base(page)).contenus[id].objets).toEqual([p]);
+        await annuler(page);
+        expect(await objets(page)).toEqual([]);
+        await retablir(page);
+        expect(await objets(page)).toEqual([p]);
+        await recharger(page);
+        await ouvrirLOutil(page);
+        await expect.poll(async () => { const o = await ouvert(page); return o ? o.objets : 0; }).toBe(1);
+        expect(await objets(page)).toEqual([p]);
+        expect(erreurs).toEqual([]);
+    });
+
+    test('⭐ Annuler retire le dernier sommet, pas l\'objet d\'avant ; Échap et un autre outil abandonnent le tracé', async ({ page }) => {
+        await tableauNeuf(page);
+        await expect(boutonAnnuler(page)).toBeDisabled();
+        await choisir(page, 'polygone');
+        await toucher(page, 200, 200);
+        await expect(boutonAnnuler(page)).toBeEnabled();
+        await boutonAnnuler(page).click();
+        await expect(boutonAnnuler(page)).toBeDisabled();
+        await poly(page, [[200, 200], [400, 200], [400, 400], [600, 400]]);
+        await annuler(page);
+        await toucher(page, 200, 200);
+        expect((await objets(page))[0].sommets.length).toBe(3);
+        for (const quitter of [() => page.keyboard.press('Escape'), () => choisir(page, 'stylo')]) {
+            await choisir(page, 'polygone');
+            await poly(page, [[600, 100], [700, 100], [700, 200]]);
+            await quitter();
+            await choisir(page, 'polygone');
+            await toucher(page, 600, 100);   // rien à fermer : c'est un premier sommet
+            expect((await objets(page)).length).toBe(1);
+            await page.keyboard.press('Escape');
+        }
+    });
+
+    test('⭐ pris, il se déplace et s\'agrandit avec ses sommets', async ({ page }) => {
+        await tableauNeuf(page);
+        await choisir(page, 'polygone');
+        await poly(page, [[200, 200], [400, 200], [300, 300], [200, 200]]);
+        await choisir(page, 'selection');
+        await toucher(page, 300, 200);
+        await glisser(page, [300, 220], [350, 240]);
+        expect((await objets(page))[0].sommets).toEqual([{ x: 250, y: 220 }, { x: 450, y: 220 }, { x: 350, y: 320 }]);
+        await glisser(page, [450, 320], [650, 420]);
+        const [p] = await objets(page);
+        expect(p.sommets).toEqual([{ x: 250, y: 220 }, { x: 650, y: 220 }, { x: 450, y: 420 }]);
+        expect(p).toMatchObject({ x1: 250, y1: 220, x2: 650, y2: 420 });
+    });
+
+    for (const source of ['pen', 'touch']) {
+        test('⭐ ' + (source === 'pen' ? 'au Pencil' : 'au doigt') + ', contacts qui tremblent : la forme se ferme ; deux doigts déplacent le tableau entre deux sommets sans perdre le tracé', async ({ page, browserName }) => {
+            test.skip(browserName !== 'chromium', 'les contacts fabriqués ne sont joués que sous Chromium');
+            await tableauNeuf(page);
+            await choisir(page, 'polygone');
+            const tremble = async (x, y) => {
+                await contact(page, 'pointerdown', source, 41, x, y);
+                await contact(page, 'pointermove', source, 41, x + 7, y + 6);
+                await contact(page, 'pointerup', source, 41, x + 7, y + 6);
+            };
+            await tremble(200, 200);
+            await tremble(400, 200);
+            await contact(page, 'pointerdown', 'touch', 51, 500, 300);
+            await contact(page, 'pointerdown', 'touch', 52, 600, 300);
+            await contact(page, 'pointermove', 'touch', 51, 600, 300);
+            await contact(page, 'pointermove', 'touch', 52, 700, 300);
+            await contact(page, 'pointerup', 'touch', 51, 600, 300);
+            await contact(page, 'pointerup', 'touch', 52, 700, 300);
+            expect((await ouvert(page)).vue.x).toBeCloseTo(-100, 0);
+            await tremble(400, 400);
+            await tremble(310, 200);
+            const poses = await objets(page);
+            expect(poses.map((o) => o.type)).toEqual(['polygone']);
+            expect(poses[0].sommets).toEqual([{ x: 200, y: 200 }, { x: 400, y: 200 }, { x: 300, y: 400 }]);
+        });
+    }
+
+    test('⭐ commencé sur une image, il lui est attaché et la suit', async ({ page }) => {
+        await tableauNeuf(page);
+        await page.evaluate(() => { const m = window.modelisation.tableauOuvert().moteur; m.contenu().objets.push({ id: 'IMG', k: 'image', img: 'absente', x: 100, y: 100, l: 300, r: 1 }); });
+        await choisir(page, 'polygone');
+        await poly(page, [[150, 150], [250, 150], [600, 300], [150, 150]]);
+        const p = (await objets(page))[1];
+        expect(p).toMatchObject({ sur: 'IMG', sl: 300, sommets: [{ x: 50, y: 50 }, { x: 150, y: 50 }, { x: 500, y: 200 }] });
     });
 });
 

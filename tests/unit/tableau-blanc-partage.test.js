@@ -132,6 +132,14 @@ describe('partage d\'un tableau · le paquet qui entre', () => {
         expect((await verdict([image('i1', 'img1'), trait], OCTETS)).erreurs).toEqual([]);
     });
 
+    const polygone = { id: 'p', k: 'forme', type: 'polygone', color: '#111111', lineWidth: 2, x1: 0, y1: 0, x2: 90, y2: 60, sommets: [{ x: 0, y: 0 }, { x: 90, y: 0 }, { x: 40, y: 60 }] };
+
+    it('⭐ un polygone arrive avec ses sommets', async () => {
+        const v = await verdict([polygone], {});
+        expect(v.erreurs).toEqual([]);
+        expect(v.packageNettoye.entites.tableaux[0].contenu.objets[0]).toEqual(polygone);
+    });
+
     it.each([
         ['une sorte d\'objet inconnue', { id: 'z', k: 'script', src: 'x' }],
         ['un nombre non fini', { ...trait, e: Infinity }],
@@ -139,6 +147,8 @@ describe('partage d\'un tableau · le paquet qui entre', () => {
         ['une clé interne', { ...trait, _secret: 1 }],
         ['un objet sans id', { ...trait, id: '' }],
         ['une forme au nom irrégulier', { id: 'f', k: 'forme', type: '<b>', x1: 0, y1: 0, x2: 1, y2: 1 }],
+        ['un polygone de deux sommets', { ...polygone, sommets: polygone.sommets.slice(1) }],
+        ['un polygone au sommet sans nombre', { ...polygone, sommets: [...polygone.sommets.slice(1), { x: 5, y: null }] }],
         ['une chaîne trop longue', { id: 'x', k: 'texte', x: 0, y: 0, text: 'a'.repeat(5001) }],
         ['un nom d\'image qui sort du dossier', image('i2', '../../img1')],
         ['une balise script ailleurs que dans un texte', { ...trait, c: '<script>' }]

@@ -72,7 +72,12 @@ function _nombres(o, noms) { return noms.every(function (n) { return typeof o[n]
 
 /** Une forme d'Annoter posée sur le tableau (ligne, flèche, cercle, rectangle, polygone, symbole, code). */
 function estForme(o) {
-    return !!o && o.k === 'forme' && typeof o.type === 'string' && _nombres(o, ['x1', 'y1', 'x2', 'y2']);
+    return !!o && o.k === 'forme' && typeof o.type === 'string' && _nombres(o, ['x1', 'y1', 'x2', 'y2']) && (o.type !== 'polygone' || _aSesSommets(o));
+}
+
+/** Un polygone sans trois sommets chiffrés ne se dessine pas : il est gardé comme un objet inconnu, et refusé à l'import. */
+function _aSesSommets(o) {
+    return Array.isArray(o.sommets) && o.sommets.length >= 3 && o.sommets.every(function (s) { return !!s && _nombres(s, ['x', 'y']); });
 }
 
 function estTexte(o) {

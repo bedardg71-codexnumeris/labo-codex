@@ -31230,11 +31230,6 @@ body.mode-clair {
     border: 1px solid var(--bordure-claire, #c8d2da);
 }
 
-/* B2 : le tableau porte toute la barre d'Annoter, sauf le Polygone (il se trace sommet par sommet : pas de ce lot). */
-#model-conteneur-document.tableau-ouvert [data-outil="polygone"] {
-    display: none;
-}
-
 /* La zone de saisie d'un texte, posée sur le tableau à l'endroit touché (js/tableau-blanc-objets.js). Sa taille et
    sa place suivent l'agrandissement ; elle n'a ni cadre plein ni fond, pour qu'on voie le texte tel qu'il sera. */
 .tableau-zone-texte {
