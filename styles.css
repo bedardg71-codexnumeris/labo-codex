@@ -26026,7 +26026,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comptri-bascule-choix { min-height: 44px; padding: 8px 14px; border: 2px solid var(--bordure-moyenne); border-radius: 6px; background: var(--surface-carte); color: var(--texte-principal); font: inherit; font-size: var(--taille-controle); cursor: pointer; }
 .comptri-bascule-choix[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--btn-principal); color: #fff; font-weight: 700; }
 .comptri-bascule-choix:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
-.comptri-graphique-duo { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin: 0 0 12px; }
+.comptri-graphique-duo { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin: 0 0 12px; }
 .comptri-graphique-dessin { flex: 1.25 1 500px; min-width: 0; }
 .comptri-defilement-nombres { flex: 1 1 400px; min-width: 0; overflow-x: auto; }
 .comptri-graphique-duo--empile > * { flex-basis: 100%; }

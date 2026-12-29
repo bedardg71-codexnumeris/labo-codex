@@ -132,3 +132,13 @@ describe('ce qu’on sait d’un objet : avec un niveau, avec au moins deux trac
         expect([lu('tous'), lu('niveau'), lu('traces'), lu()]).toEqual([['012', 0], ['02', 1], ['12', 1], ['012', 0]]);
     });
 });
+
+/* CONTRE-ÉPREUVES (29 déc. 2026), chacune vue rouge sur une copie du dépôt :
+   ici : valeur absente lue comme zéro · axes dans l'autre sens · résumé puis nom non échappés · nom coupé au premier mot ·
+     teinte prise au rang · part comptée sur la cohorte · moitié juste refusée · « En force » qui compte la progression ·
+     critère sans vis-à-vis gardé en rayon · onze rayons au lieu de douze · choix satisfait par une seule colonne ·
+     trois traces au lieu de deux · observations oubliées · niveau compté sans niveau lu ;
+   au navigateur (comparaison-graphique-polaire-2026-12-29.spec.js) : dessin trop étroit pour ses étiquettes · étiquettes
+     toutes centrées · échelle à un seul seuil acceptée · rayons cachés sans le dire · couleur prise au rang de la colonne ·
+     écart inversé · barres raccourcies · nom hostile non échappé · mesure sans nouveau dessin · « critère » pour des
+     cibles · mesure écrite dans le stockage. */
