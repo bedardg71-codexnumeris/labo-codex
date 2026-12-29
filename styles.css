@@ -319,6 +319,13 @@
     --texte-muted: #80a0b0;       /* WCAG AA — 4.92:1 sur --surface-carte (Q11 / sous-étape A2) */
     --accent-primaire: #6aacb8;
 
+    /* === SÉRIES D'UN GRAPHIQUE (29 déc. 2026, js/graphique-polaire.js) : éprouvées sur --surface-carte ; toujours avec
+       une forme et un trait, deux paires étant proches en daltonisme. === */
+    --serie-1: #4a90e0;
+    --serie-2: #d9822b;
+    --serie-3: #2fa58c;
+    --serie-4: #c265b8;
+
     /* === FOCUS RINGS (accessibilité clavier — D-D4 + 01a:Q12 + 04b:Q1) === */
     --focus-ring-color: var(--accent-primaire);
     --focus-ring-width: 3px;
@@ -601,6 +608,12 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
 
     /* Accents — rester vifs, légèrement assombris pour contraste sur clair */
     --accent-primaire: #065dbb;
+
+    /* Séries d'un graphique : mêmes teintes, assombries pour le fond clair */
+    --serie-1: #1f66b8;
+    --serie-2: #b85c00;
+    --serie-3: #0f8a72;
+    --serie-4: #9a3f92;
 
     /* Focus rings — accent-primaire clair, autres tokens hérités du :root sombre */
     --focus-ring-color: var(--accent-primaire);
@@ -25986,6 +25999,54 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 .comptri-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .comptri-actions--haut { margin: 0 0 16px; }
+
+/* Le graphique polaire (29 déc. 2026, js/graphique-polaire.js) : un dessin que plusieurs écrans emploient. */
+.gp { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+.gp-nom { fill: var(--texte-principal); font-size: var(--taille-base); font-weight: 700; }
+.gp-sous,
+.gp-echelle { fill: var(--texte-secondaire); font-size: var(--taille-controle); }
+.gp-echelle { paint-order: stroke; stroke: var(--surface-carte); stroke-width: 5px; stroke-linejoin: round; }
+.gp-grille { fill: none; stroke: var(--bordure-moyenne); stroke-width: 1; }
+.gp-seuil { fill: none; stroke: var(--accent-primaire); stroke-width: 2; }
+.gp-seuil--tirets { stroke-dasharray: 6 5; }
+.gp-serie--1 { --gp-couleur: var(--serie-1); }
+.gp-serie--2 { --gp-couleur: var(--serie-2); }
+.gp-serie--3 { --gp-couleur: var(--serie-3); }
+.gp-serie--4 { --gp-couleur: var(--serie-4); }
+.gp-serie--texte { --gp-couleur: var(--texte-principal); }
+.gp-contour { fill: none; stroke: var(--gp-couleur); stroke-width: 2.5; stroke-linejoin: round; }
+.gp-point { fill: var(--gp-couleur); stroke: var(--surface-carte); stroke-width: 1.5; }
+.gp-signe { flex: none; width: 36px; height: 16px; }
+
+/* Le graphique de Labo › Comparaison › « Des groupes » (29 déc. 2026, js/comparateur-graphique.js). */
+.comptri-graphique { margin: 0 0 20px; padding: 16px; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen, 8px); background: var(--surface-carte); color: var(--texte-principal); }
+.comptri-graphique-titre { margin: 0 0 6px; color: var(--texte-principal); }
+.comptri-bascule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.comptri-bascule-nom { min-width: 5em; color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-bascule-choix { min-height: 44px; padding: 8px 14px; border: 2px solid var(--bordure-moyenne); border-radius: 6px; background: var(--surface-carte); color: var(--texte-principal); font: inherit; font-size: var(--taille-controle); cursor: pointer; }
+.comptri-bascule-choix[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--btn-principal); color: #fff; font-weight: 700; }
+.comptri-bascule-choix:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.comptri-graphique-duo { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin: 0 0 12px; }
+.comptri-graphique-dessin { flex: 1.25 1 500px; min-width: 0; }
+.comptri-defilement-nombres { flex: 1 1 400px; min-width: 0; overflow-x: auto; }
+.comptri-graphique-duo--empile > * { flex-basis: 100%; }
+.comptri-defilement-nombres:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+#comptri-corps .comptri-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 10px 0; padding: 0; list-style: none; font-size: var(--taille-controle); }
+.comptri-legende li { display: flex; align-items: center; gap: 8px; }
+.comptri-nombres { width: 100%; border-collapse: collapse; color: var(--texte-principal); font-size: var(--taille-controle); }
+.comptri-nombres th,
+.comptri-nombres td { padding: 8px 6px; border-bottom: 1px solid var(--bordure-moyenne); text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
+.comptri-nombres th { font-weight: 600; }
+.comptri-nombres tr > :first-child { text-align: left; overflow-wrap: break-word; }
+.comptri-nombres thead th { color: var(--texte-secondaire); font-size: var(--taille-petit); font-weight: 400; }
+.comptri-nombres thead .gp-signe { display: block; margin: 0 0 4px auto; }
+.comptri-situes { display: block; color: var(--texte-secondaire); font-size: var(--taille-petit); }
+.comptri-barres { display: grid; gap: 14px; }
+.comptri-barres-nom { display: block; margin: 0 0 4px; font-weight: 600; overflow-wrap: anywhere; }
+.comptri-barre { display: flex; align-items: center; gap: 10px; min-height: 24px; }
+.comptri-barre-piste { flex: 1 1 auto; height: 12px; border-radius: 3px; background: var(--surface-element); overflow: hidden; }
+.comptri-barre-part { display: block; height: 100%; background: var(--gp-couleur); }
+.comptri-barre-valeur { flex: none; width: 5ch; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Le parcours « Préparer la comparaison » (29 déc. 2026, js/comparateur-parcours.js) : la chaîne d'étapes commune en
    haut (`.barre-convergence`), une étape à la fois dessous. Toute cible y fait 44 px, au bureau comme sur l'iPad. */

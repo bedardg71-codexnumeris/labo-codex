@@ -122,3 +122,46 @@ export async function chargerUnFichierFictif(page, sceau, groupe, suffixe) {
         return 'fichier:' + sceau;
     }, { sceau, groupe, suffixe });
 }
+
+/**
+ * Remplace, au sortir du comptage, les objets suivis de chaque colonne par des objets fictifs : `parSuffixe['']` pour le
+ * groupe de la démo, `parSuffixe[suffixe]` pour un fichier de `chargerUnFichierFictif`. Un objet s'écrit
+ * `[nom, défi, progression, force, sans repère, { raison: compte }, { avecNiveau, deuxTraces }]` ; `eleves` est le nombre
+ * d'élèves de la colonne. Sans le dernier morceau, tout élève situé a un niveau et deux traces.
+ */
+export async function poserDesObjets(page, parSuffixe, genre) {
+    await page.evaluate(({ parSuffixe, genre }) => {
+        const vrai = window.__vraiResumer || (window.__vraiResumer = window.ResumeCohorte.resumer);
+        window.ResumeCohorte.resumer = (relectures, options) => {
+            const r = vrai(relectures, options);
+            const ids = [];
+            ((options && options.grilles) || []).forEach((g) => (g.criteres || []).forEach((c) => { if (c && c.id) ids.push(String(c.id)); }));
+            const suffixe = Object.keys(parSuffixe).filter((s) => s && ids.some((id) => id.endsWith(s)))[0] || '';
+            const pose = parSuffixe[suffixe];
+            if (!pose) return r;
+            return Object.assign({}, r, {
+                eleves: pose.eleves,
+                objets: pose.objets.map(([nom, defi, progression, force, sansRepere, raisons, su]) => Object.assign({
+                    avecNiveau: defi + progression + force, deuxTraces: defi + progression + force,
+                    id: nom, nom, genre: genre || 'critere', origines: [], ponderations: [], types: [], descriptions: [],
+                    comptes: { defi, progression, force, sansRepere }, raisons: raisons || (sansRepere ? { 'aucun-niveau': sansRepere } : {})
+                }, su))
+            });
+        };
+    }, { parSuffixe, genre });
+}
+
+/** Le tableau ouvert, avec le groupe de la démo et un fichier fictif par suffixe donné ('_b', '_c', '_d'). */
+export async function ouvrirLeTableauAvec(page, suffixes) {
+    if (await page.locator('[data-ct-action="parcours-ouvrir"]').count() > 0) await page.click('[data-ct-action="parcours-ouvrir"]');
+    else await ouvrirLeParcours(page);
+    for (let i = 0; i < suffixes.length; i++) {
+        const cle = await chargerUnFichierFictif(page, 'sceau' + suffixes[i], 'GC_DEMO', suffixes[i]);
+        const menu = page.locator('[data-ct-source="' + (i + 1) + '"]');
+        if (await menu.count() === 0) await page.click('[data-ct-action="ajouter"]');
+        await menu.selectOption(cle);
+        await page.waitForFunction((n) => window.ComparateurTrimestres._etat().calculs[n].etat === 'pret', i + 1, { timeout: 30000 });
+    }
+    await page.evaluate(() => window.ComparaisonParcours.allerA(4));
+    await page.waitForSelector('.comptri-table');
+}
