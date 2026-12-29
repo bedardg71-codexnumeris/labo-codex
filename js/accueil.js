@@ -226,7 +226,6 @@ function genererTache(t) {
  *     (28 oct. 2026 ; la porte de l'orthopédagogie, consigne du 12 sept. — Grégoire : « Je veux
  *     que l'orthopédagogue sente qu'elle entre par la porte principale. »).
  *   - Tâches : neuf cartes.
- *   - Pied de page : l'application et sa version, Nouveautés (et sa pastille, 11 nov.) ; Codex Numeris et le blogue.
  * Retirés le 7 nov. : « Utilitaires » (Ton codex, Nouveautés) et « Aide » (Assistance, Données
  * démo). Ton codex et Assistance sont dans l'en-tête et son menu ; Nouveautés, au pied de page ;
  * la démo s'ouvre par « Explorer » et se quitte par le bandeau vert.
@@ -260,12 +259,6 @@ function rappelDesSuivis() {
 }
 
 function afficherAccueilContenu(conteneur) {
-    const version = window.VERSION_MAJEURE || '';
-    // Le build à côté de la version (Grégoire, 11 nov. 2026 : « c'est le lieu le plus rapide pour l'identifier »), lu de
-    // version.js (window.BUILD_ID, établi par init-inline.js) : celui du code chargé. Insécable : il ne se coupe pas.
-    // « · 1111-1040 », le mot « build » pour le lecteur d'écran seulement : « (build …) » ne tenait pas sur la ligne de
-    // « Nouveautés » à 820 et à 390 px (mesuré sous WebKit : 36 px de trop), que Grégoire veut sur une même ligne (10 nov.).
-    const build = window.BUILD_ID || '';
     // « Aujourd'hui » (8 déc. 2026) : l'agenda de la
     // semaine, les trois blocs et les huit outils remplacent les tâches ; l'accueil d'avant (bannière, À propos) descend.
     let aujourdhui = '';
@@ -299,27 +292,7 @@ function afficherAccueilContenu(conteneur) {
         </div>`}
         ${aujourdhui ? `${genererBanniereBienvenue({ quatreColonnes: true, portes: false })}
         <section class="accueil-portes-bas">${genererPortesCommencer()}</section>` : ''}
-
-        <footer class="accueil-pied">
-            <div class="accueil-pied-luciole">
-            <img src="Logo/luciole-point-sur-sombre.svg" alt="" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--sombre" width="41" height="41"><img src="Logo/luciole-point-sur-clair.svg" alt="" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--clair" width="41" height="41">
-            <p class="accueil-pied-ligne">
-                <span class="accueil-pied-version">Luciole, bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
-                <button type="button" class="accueil-pied-lien" data-action="afficherModalNouveautes">Nouveautés<span class="pastille-nouveautes" data-annonce=" (disponibles)"></span></button>
-            </p>
-            </div>
-            <div class="accueil-pied-codex-numeris">
-                <a href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer" class="accueil-pied-logo-link">
-                    <img src="img/logo-codex-numeris.svg" alt="Codex Numeris, le blogue (s’ouvre dans un nouvel onglet)" class="accueil-pied-logo">
-                </a>
-                <span class="accueil-pied-tagline">Réfléchir, expérimenter, partager.</span>
-            </div>
-        </footer>
     `;
-
-    // 11 nov. 2026 (Grégoire, 7 h 25) : la pastille d'« Accueil » se répète à côté de « Nouveautés »,
-    // qui dit pourquoi elle est là. Le pied vient d'être redessiné : l'allumer selon l'état courant.
-    if (typeof mettreAJourPastille === 'function') mettreAJourPastille();
 }
 
 /**
@@ -330,10 +303,28 @@ function definirModeExpert(actif) {
 }
 
 /**
+ * LE BAS DE PAGE, LE MÊME SUR TOUS LES ACCUEILS (29 déc. 2026, Grégoire) : vue étendue, vue simple, orthopédagogie,
+ * centre d'aide. Il est écrit une fois dans index.html ; css/accueil-aujourdhui.css le cache sur les autres pages. Ici, on
+ * y pose la version et le build du code chargé (version.js, lus par init-inline.js), puis on le montre. La pastille des
+ * Nouveautés et « la … est prête. Recharger » y sont tenues par init-inline.js.
+ */
+function poserPiedDePage() {
+    const pied = document.getElementById('pied-de-page');
+    if (!pied) return;
+    pied.querySelector('.accueil-pied-numero').textContent = window.VERSION_MAJEURE || '';
+    const build = pied.querySelector('.accueil-pied-build');
+    build.hidden = !window.BUILD_ID;
+    build.lastElementChild.textContent = window.BUILD_ID || '';
+    pied.hidden = false;
+}
+
+/**
  * Initialise le module accueil
  * Appelé par main.js au démarrage
  */
 function initialiserAccueil() {
+    poserPiedDePage();
+
     // Charger l'état du checkbox mode expert si la section réglages est présente
     const checkbox = document.getElementById('checkbox-mode-expert');
     if (checkbox) {

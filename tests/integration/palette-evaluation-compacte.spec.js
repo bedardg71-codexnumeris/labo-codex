@@ -393,6 +393,7 @@ test.describe('La palette Évaluation compacte', () => {
         await page.evaluate(() => window.definirPreference('accompagnementActif', true));
         // En descriptions, le nom garde sa bulle (survol) : témoin qu'on n'a pas tué le mécanisme.
         const { x, y } = await centreNom(page, 'Nuance');
+        await defilementPasse(page); // #1356 : sinon le défilement du banc annule la bulle qu'il attend
         await page.mouse.move(x, y);
         await page.waitForFunction(() => document.getElementById('tooltip-bulle')?.classList.contains('tooltip-visible'), null, { timeout: 5000 });
         expect((await bulle(page)).texte).toContain('Évalue ce critère');

@@ -247,7 +247,20 @@
         // alors que leurs annotations sont rangées par trimestre. Le groupe est un champ de la fiche (`groupeCoursId`).
         // L'ancienne liste commune se répartit à part : voir CLES_A_REPARTITION_PROPRE ci-dessous.
         // Propriétaires : js/modelisation.js (les gestes) et js/tableau-blanc-rangement.js (la répartition).
-        'fichiersModelisation'
+        'fichiersModelisation',
+        // Tableau blanc, lot B (28 déc. 2026) : les tableaux vides. `tableauxBlancs` est la liste du trimestre, une fiche
+        // par tableau (le groupe est un champ de la fiche, comme pour les documents). `tableauBlanc` est le nom d'une
+        // FAMILLE : le contenu de chaque tableau a sa clé, `<trim>_tableauBlanc_<id>` ; le nom seul n'est jamais écrit.
+        // Clés neuves, sans ancienne forme nue : un tableau ne se crée pas sans trimestre.
+        // Propriétaire : js/tableau-blanc-tableaux.js.
+        'tableauxBlancs',
+        'tableauBlanc',
+        // Tableau blanc, lot C (28 déc. 2026) : les photos et les pages de documents posées sur les tableaux du
+        // trimestre, une fiche par fichier du magasin (`{ id, nomFichier, typeMIME, tailleFichier, dateImport }`).
+        // C'est une LISTE DE FICHIERS du codex (js/codex.js, LISTES_DE_FICHIERS) : sans elle, une image posée ne serait
+        // désignée par rien, et l'ouverture d'un codex la retirerait. Clé neuve, sans ancienne forme nue.
+        // Propriétaire : js/tableau-blanc-tableaux.js.
+        'imagesTableauBlanc'
     ];
 
     // #1043 (10 déc. 2026) — LES CLÉS DU REGISTRE DONT L'ANCIENNE CLÉ NUE RESTE EN PLACE. Les trois boucles du
@@ -308,6 +321,13 @@
         // choisie, seuils posés, notes libres, paires confirmées). Hors de tout trimestre : aucun n'est modifié.
         // Seul écrivain : js/comparaison-ajouts.js.
         'comparaisonTrimestresAjouts',
+        // Tableau blanc, lot C2 (28 déc. 2026) : la bibliothèque de tableaux modèles, hors de tout trimestre.
+        // `bibliothequeTableaux` : les fiches ; `imagesTableauxBibliotheque` : les fichiers qu'elles désignent (une
+        // LISTE DE FICHIERS du codex). Le contenu d'un modèle vit dans `bibliothequeTableau_<id>` (une famille, lue à
+        // la demande) : aucun de ces noms ne contient l'id d'un trimestre, `supprimerTrimestre` ne les atteint pas.
+        // Seul écrivain : js/tableau-blanc-bibliotheque.js.
+        'bibliothequeTableaux',
+        'imagesTableauxBibliotheque',
         // Orthopédagogie, lot 1 (2 déc. 2026, décision de Grégoire) : le magasin d'un service vit HORS trimestre. Un dossier
         // par élève, ouvert en permanence, qui traverse les années : global, jamais préfixé ; survit à supprimerTrimestre.
         // Seul écrivain : js/orthopedagogie/dossiers-service.js. Schéma : docs/orthopedagogie/SCHEMA-dossiers-service.md.

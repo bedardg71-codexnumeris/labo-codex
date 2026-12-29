@@ -72,7 +72,7 @@ function rendreImport() {
     html.push('<div class="bilan-import-texte"><strong>Cliquer pour s\u00e9lectionner un fichier CSV</strong><br>');
     html.push('Export\u00e9 depuis un formulaire en ligne ou un tableur</div>');
     html.push('</div>');
-    html.push('<input type="file" id="bilan-file-input" accept=".csv,.tsv,.txt" style="display:none">');
+    html.push('<input type="file" data-rechoisir id="bilan-file-input" accept=".csv,.tsv,.txt" style="display:none">');
 
     // Info résultats existants
     if (etat.resultats) {

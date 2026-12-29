@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.311 (29 déc. 2026 : demandes n° 326, 332, 337, 344, 346, 348, 350, 352, 356 à 360, 362, 364, 368 et 370).
+            // Titre et lignes validés par Grégoire le 29 déc. à 10 h 25, tels que soumis à 10 h 02 ; « Fond », « Texte dans Annoter » et « Mise à jour » ont bougé depuis.
+            version: '1.311',
+            couleur: 'vert',
+            titre: 'Un tableau vide pour écrire devant le groupe',
+            items: [
+                'Tableau blanc (Animation)&nbsp;: «&nbsp;+ Tableau&nbsp;» ouvre un tableau vide et sans bord. Tu t’y déplaces à deux doigts et «&nbsp;Tout voir&nbsp;» ramène à l’écran tout ce que tu y as mis.',
+                'Outils&nbsp;: tu y écris au stylo et au surligneur, tu y poses du texte, des formes, des lignes, des codes et des tampons. «&nbsp;Sélection&nbsp;» prend ce qui est posé pour le déplacer, l’agrandir, le dupliquer ou le supprimer.',
+                '+ Image&nbsp;: pose une photo ou des pages d’un document sur le tableau. Ce que tu écris sur une image la suit et «&nbsp;Cacher ce qui est écrit&nbsp;» ne laisse voir que les images.',
+                'Reprendre…&nbsp;: ce bouton copie aussi un tableau d’un autre groupe ou d’un autre trimestre, avec ou sans ce qui y est écrit. Celui d’origine ne change pas.',
+                'Bibliothèque de tableaux&nbsp;: garde un tableau comme modèle, utilise-le dans tous tes groupes et partage-le avec un collègue en fichier .luciole.',
+                'Fond&nbsp;: vierge, ligné, quadrillé ou pointillé, aussi sur la carte d’alignement. Le pointillé est maintenant le fond de départ.',
+                'Texte dans Annoter&nbsp;: il se manie maintenant comme au tableau blanc, avec quatre coins pour régler sa largeur. «&nbsp;Entrée&nbsp;» change de ligne et «&nbsp;Échap&nbsp;» garde ce que tu as écrit.',
+                'Mise à jour&nbsp;: quand une nouvelle version est prête, le bas de l’accueil le dit à côté du numéro de version, avec «&nbsp;Recharger&nbsp;».'
+            ]
+        },
+        {
             // 1.310 (28 déc. 2026 : demandes n° 330, 331, 336, 341 et 342).
             // Titre et lignes proposés par le fil « Assembler les versions 1.309 et 1.310 », VALIDÉS par Grégoire le 28 déc. 2026, 15 h 26 (Toronto).
             version: '1.310',

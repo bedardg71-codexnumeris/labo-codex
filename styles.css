@@ -3373,7 +3373,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     padding: 4px 6px;
     font-size: var(--taille-petit);
     border: 1px solid var(--bleu-leger);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     background: var(--surface-carte);
     color: var(--texte-principal);
     cursor: pointer;
@@ -14939,7 +14939,7 @@ label:has(+ textarea:disabled) {
     font-size: var(--taille-petit);
     font-weight: normal;
     padding: 4px 10px;
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -18627,7 +18627,7 @@ tr.ligne-import-ecartee td {
 .eval-resultat-algo {
     padding: 8px;
     background: var(--bleu-tres-pale);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     font-size: var(--taille-controle);
     color: var(--gris-moyen);
     margin-bottom: 8px;
@@ -19537,7 +19537,7 @@ tr.ligne-import-ecartee td {
     margin-left: auto;
     padding: 2px 10px;
     font-size: var(--taille-micro);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     border: 1px solid var(--bordure-claire);
     background: var(--surface-carte);
     color: var(--texte-principal);
@@ -21775,7 +21775,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 0;
     border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     background: var(--surface-element);
     color: var(--texte-principal, #e2e8f0);
     font-size: var(--taille-controle);
@@ -30993,6 +30993,10 @@ body.mode-clair {
 #model-toolbar {
     flex-wrap: wrap;
     row-gap: 4px;
+    /* Lot B (28 déc. 2026) : le menu des tableaux s'ouvre SOUS cette barre, par-dessus la deuxième (`.annot-barre2`,
+       z-index 100, placée après elle). Sans ce rang, la deuxième barre couvrait la liste et prenait ses touchers. */
+    position: relative;
+    z-index: 101;
 }
 #model-toolbar .annot-toolbar-fichiers {
     min-width: 220px;
@@ -31078,6 +31082,315 @@ body.mode-clair {
     overflow-wrap: anywhere;
 }
 
+/* Lot C-b : « Reprendre… » offre aussi les tableaux, à part des documents. */
+.model-reprise-part {
+    margin: 20px 0 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire);
+    font-size: var(--taille-controle);
+    color: var(--texte-principal);
+}
+
+.model-reprise-part:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.model-reprise-case {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.model-reprise-tableau {
+    min-height: 44px;
+}
+
+
+/* ===============================
+   TABLEAU BLANC, lot B (28 déc. 2026) : le tableau vide
+   Le tableau occupe la zone du canevas ; ses quatre canevas (fond, surligneur, encre, trait en cours) restent à la
+   taille de l'écran (js/tableau-blanc-moteur.js). Sans couleur choisie au menu « Fond », un tableau est blanc, en
+   clair comme en sombre : c'est un tableau blanc.
+   =============================== */
+.tableau-scene-hote {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #ffffff;
+}
+/* Posée par le moteur tant qu'un tableau est ouvert : aucun geste du navigateur (défilement, sélection, loupe). */
+.tableau-scene {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    cursor: crosshair;
+}
+.tableau-scene[data-outil="position"] { cursor: grab; }
+.tableau-scene.tableau-en-deplacement { cursor: grabbing; }
+.tableau-couche {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+/* Ce qui ne vaut que pour un document, ce qui ne vaut que pour un tableau (js/modelisation.js). */
+.model-doc-seul,
+.model-tableau-seul {
+    display: contents;
+}
+#model-conteneur-document.tableau-ouvert .model-doc-seul,
+#model-conteneur-document:not(.tableau-ouvert) .model-tableau-seul,
+#model-conteneur-document:not(.tableau-ouvert) .tableau-motifs {
+    display: none;
+}
+
+/* Lot C (28 déc. 2026) : les images posées sur un tableau.
+   « Cacher ce qui est écrit » est un bouton à bascule : enfoncé, il prend la couleur d'un outil choisi. */
+.tableau-menu-image { display: inline-flex; }
+.tableau-menu-image .actions-dropdown { white-space: nowrap; }
+.tableau-btn-bascule[aria-pressed="true"] {
+    background: var(--bleu-clair);
+    border-color: var(--bleu-clair);
+    color: var(--texte-sur-accent);
+}
+/* Ce qui se pose SUR le tableau, en haut à droite : « Cacher ce qui est écrit », toujours ; « Mettre devant » et
+   « Mettre derrière », quand une image est prise. La barre du haut n'a plus de place à 1180 px. */
+.tableau-sur-scene {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+#model-conteneur-document:not(.tableau-ouvert) .tableau-sur-scene { display: none; }
+.tableau-sur-scene .travaux-btn-zoom {
+    min-height: 44px;
+    background: var(--surface-carte, #ffffff);
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+}
+.tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-clair); }
+.tableau-ordre { display: flex; gap: 6px; }
+/* Le sélecteur de fichiers du système s'ouvre par un champ que l'on ne voit pas. */
+.tableau-pose-fichier { display: none; }
+/* La fenêtre « Poser des pages d'un document » (js/tableau-blanc-pose.js). */
+.tableau-pages-fenetre { width: min(760px, 94vw); }
+.tableau-pages-section { max-height: 70vh; overflow-y: auto; }
+.tableau-pages-sources { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.tableau-pages-sous-titre { margin: 4px 0 0; font-weight: 600; }
+.tableau-pages-documents { align-self: stretch; max-height: 160px; overflow-y: auto; }
+.tableau-pages-documents .actif { outline: 2px solid var(--bleu-clair); outline-offset: -2px; }
+.tableau-pages-etat { min-height: 1.4em; margin: 8px 0; }
+.tableau-pages-annotations { display: flex; align-items: center; gap: 6px; margin: 8px 0; min-height: 44px; }
+.tableau-pages-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+}
+.tableau-pages-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border: 2px solid var(--bordure-claire, #c8d2da);
+    border-radius: 6px;
+    background: var(--surface-carte, #ffffff);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+/* Une page cochée : le vert de l'outil choisi, qui se voit en clair comme en sombre. */
+.tableau-pages-page[aria-pressed="true"] {
+    border-color: var(--bleu-clair);
+    box-shadow: 0 0 0 2px var(--bleu-clair);
+}
+.tableau-pages-page[aria-pressed="true"] .tableau-pages-numero {
+    background: var(--bleu-clair);
+    color: var(--texte-sur-accent);
+    border-radius: 4px;
+    padding: 0 8px;
+}
+.tableau-pages-vignette {
+    width: 100%;
+    min-height: 90px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--bordure-claire, #c8d2da);
+}
+
+/* La zone de saisie d'un texte, posée sur le tableau à l'endroit touché (js/tableau-blanc-objets.js). Sa taille et
+   sa place suivent l'agrandissement ; elle n'a ni cadre plein ni fond, pour qu'on voie le texte tel qu'il sera. */
+.tableau-zone-texte {
+    position: absolute;
+    z-index: 5;
+    margin: 0;
+    padding: 0;
+    border: 1px dashed var(--bleu-moyen, #2f7f8f);
+    border-radius: 2px;
+    background: transparent;
+    font-family: sans-serif;
+    resize: none;
+    overflow: hidden;
+    white-space: pre;
+    outline: none;
+    min-width: 40px;
+    box-sizing: content-box;   /* la largeur réglée est celle du texte : il se coupe aux mêmes mots une fois posé */
+    touch-action: auto;
+    -webkit-user-select: text;   /* la scène l'interdit ; ici, on place le curseur et on prend des mots */
+    user-select: text;
+    -webkit-touch-callout: default;
+    cursor: text;
+}
+/* Plus fort que `.mode-clair .contenu textarea`, qui lui donnait un fond blanc et une bordure pâle. */
+#travaux-texte-inline.tableau-zone-texte,
+#model-tableau-scene .tableau-zone-texte {
+    background: transparent;
+    border-color: var(--bleu-moyen, #2f7f8f);
+}
+/* Les quatre coins de la zone : 44 px sous le doigt, surtout hors du bloc pour ne pas couvrir le texte ; à l'œil, le
+   carré de 10 px des autres poignées. */
+.tableau-coin-texte {
+    position: absolute;
+    z-index: 6;
+    width: 44px;
+    height: 44px;
+    margin: -36px 0 0 -36px;
+    touch-action: none;
+    cursor: ew-resize;
+}
+.tableau-coin-texte.a-droite { margin-left: -8px; }
+.tableau-coin-texte.en-bas { margin-top: -8px; }
+.tableau-coin-texte::before {
+    content: "";
+    position: absolute;
+    left: 31px;
+    top: 31px;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    border: 1.5px solid #2f7f8f;
+    background: #ffffff;
+}
+.tableau-coin-texte.a-droite::before { left: 3px; }
+.tableau-coin-texte.en-bas::before { top: 3px; }
+.tableau-zone-texte[wrap="soft"] { white-space: pre-wrap; }
+/* Dans Annoter, la zone et ses coins passent au-dessus de la page et de ses barres. */
+#travaux-texte-inline { z-index: 1000; }
+#travaux-texte-inline ~ .tableau-coin-texte { z-index: 1001; }
+.tableau-scene[data-outil="selection"] { cursor: default; }
+.tableau-scene[data-outil="texte"] { cursor: text; }
+
+/* « Écrire au doigt », au bout de la barre d'un tableau : un mot, enfoncé quand un doigt seul écrit. */
+.barre2-btn.barre2-mot {
+    width: auto;
+    padding: 0 10px;
+    font-size: var(--taille-petit);
+    white-space: nowrap;
+}
+.barre2-btn.barre2-mot[aria-pressed="true"] {
+    background: var(--accent-primaire);
+    color: var(--texte-sur-accent);
+}
+
+/* Le menu des tableaux : une rangée par tableau, son nom puis ses trois gestes (cibles de 44 px). */
+.tableau-menu {
+    position: relative;
+    flex: 0 0 auto;
+    margin-right: 6px;
+}
+.tableau-menu-bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 260px;
+}
+/* En portrait (820 pt), le nom du tableau cède la place : la barre du haut tient sur UNE rangée, tableau ouvert. */
+@media (max-width: 900px) {
+    .tableau-menu-bouton { max-width: 170px; }
+    #model-conteneur-document.tableau-ouvert #model-toolbar .annot-toolbar-fichiers { min-width: 190px; }
+}
+.tableau-menu-nom-courant {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tableau-menu-liste {
+    min-width: min(420px, 92vw);   /* lot C2 : un quatrième geste par rangée (« Garder en bibliothèque ») */
+    max-width: min(440px, 92vw);
+    max-height: 60vh;
+    overflow-y: auto;
+}
+.tableau-menu-nouveau {
+    font-weight: 600;
+    min-height: 44px;
+}
+.tableau-menu-nouveau:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.tableau-menu-aucun {
+    margin: 0;
+    padding: 8px 14px;
+    color: var(--texte-secondaire);
+    font-size: var(--taille-petit);
+}
+.tableau-menu-rangee {
+    display: flex;
+    align-items: stretch;
+    border-top: 1px solid var(--bordure-claire);
+}
+.tableau-menu-rangee.actif {
+    background: rgba(74, 110, 20, 0.1);
+    background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
+}
+.tableau-menu-nom {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+}
+.tableau-menu-geste {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: none;
+    background: none;
+    color: var(--texte-principal);
+    font-size: var(--taille-petit);
+    cursor: pointer;
+}
+.tableau-menu-geste:hover,
+.tableau-menu-geste:focus-visible {
+    background: rgba(74, 110, 20, 0.1);
+    background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
+}
+.tableau-motif[aria-pressed="true"] {
+    font-weight: 600;
+    background: rgba(74, 110, 20, 0.12);
+    background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
+}
+
+/* L'écran sans rien d'ouvert : les deux gestes, côte à côte ; l'un sous l'autre si la place manque. */
+.tableau-vide-gestes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
 
 .model-compteur-fichiers {
     font-size: var(--taille-controle);
@@ -32032,7 +32345,7 @@ body.mode-clair {
     gap: 12px;
     padding: 8px 10px;
     background: rgba(0, 0, 0, 0.06);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
 }
 .mode-clair .td-fichier { background: rgba(0, 0, 0, 0.03); }
 
@@ -33783,3 +34096,139 @@ body.vue-simple {
 }
 .accueil-rappel-cloture-texte { flex: 1 1 280px; margin: 0; line-height: 1.5; }
 .accueil-rappel-cloture .btn { min-height: 44px; }
+
+
+/* ===============================
+   TABLEAU BLANC, lot C2 (28 déc. 2026) : la bibliothèque de tableaux modèles
+   La fenêtre est celle des autres bibliothèques (`.biblio2-*`) ; seules s'ajoutent la petite vue d'un modèle et la
+   fenêtre « Garder en bibliothèque ».
+   =============================== */
+
+/* Le moteur hors de l'écran qui dessine la petite vue d'un modèle : à sa taille, jamais vu, jamais touché. */
+.tableau-vue-hote {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    width: 480px;
+    height: 360px;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* La petite vue, à gauche du nom et de la ligne d'un modèle. */
+#modalBibliothequeTableaux .biblio2-panneau--bibliotheque .biblio2-rangee-texte {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    align-items: center;
+}
+#modalBibliothequeTableaux .biblio2-panneau--bibliotheque .biblio2-rangee-texte > * { grid-column: 2; }
+#modalBibliothequeTableaux .biblio2-panneau--bibliotheque .biblio2-rangee-texte > .tableau-biblio-vue {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+}
+.tableau-biblio-vue {
+    display: block;
+    width: 72px;
+    height: 54px;
+    object-fit: cover;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-petit);
+    background: #ffffff;
+}
+/* L'aperçu déplié montre la même vue, en grand. */
+#modalBibliothequeTableaux .biblio2-apercu-image {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    padding: 0;
+    background: #ffffff;
+}
+
+.tableau-menu-bibliotheque {
+    min-height: 44px;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+/* La fenêtre « Garder en bibliothèque ». */
+.tableau-garder {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.tableau-garder p { margin: 0; }
+.tableau-garder-nom { font-weight: 600; }
+.tableau-garder input[type="text"] { min-height: 44px; }
+.tableau-garder-rappel {
+    padding: 8px 12px;
+    border-left: 3px solid var(--alerte-bordure-attention);
+    background: var(--alerte-fond-attention);
+    font-size: var(--taille-petit);
+}
+.tableau-garder-choix {
+    margin: 4px 0 0;
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+.tableau-garder-deja {
+    padding: 0 0 4px;
+    font-size: var(--taille-petit);
+    color: var(--texte-secondaire);
+}
+.tableau-garder-erreur {
+    color: var(--alerte-texte-erreur);
+    font-size: var(--taille-petit);
+}
+
+/* ===============================
+   MOTIF DU FOND des canevas qui défilent (28 déc. 2026, js/fond-canevas.js) : le document du tableau blanc et
+   la carte d'alignement, pas Annoter. Même gris et même écart que le tableau vide (js/tableau-blanc-moteur.js). `local` : le motif
+   défile avec le contenu. ⛔ L'attribut reste dans le sélecteur : `.mode-clair .travaux-canvas-container { background }`,
+   plus fort qu'une classe seule, remettait l'écart à `auto` (vu au banc fond-canevas).
+   =============================== */
+.canevas-a-motif {
+    --canevas-trait: rgba(120, 138, 156, 0.5);
+    --canevas-pas: 40px;   /* la carte y écrit l'écart de son zoom (suivreLeZoom) */
+}
+.canevas-a-motif[data-canevas-motif] {
+    background-size: var(--canevas-pas) var(--canevas-pas);
+    background-attachment: local;
+}
+.canevas-a-motif[data-canevas-motif="ligne"] {
+    background-image: linear-gradient(to bottom, var(--canevas-trait) 1px, transparent 1px);
+}
+.canevas-a-motif[data-canevas-motif="quadrille"] {
+    background-image: linear-gradient(to bottom, var(--canevas-trait) 1px, transparent 1px), linear-gradient(to right, var(--canevas-trait) 1px, transparent 1px);
+}
+.canevas-a-motif[data-canevas-motif="pointille"] {
+    background-image: radial-gradient(circle, var(--canevas-trait) 1.2px, transparent 1.7px);
+}
+
+.canevas-motifs {
+    display: flex;
+    gap: 4px;
+    padding: 2px 12px 6px;
+}
+.canevas-motif {
+    flex: 1 0 auto;
+    min-height: 28px;   /* comme les pastilles de couleur : 28 px à la souris, 44 px au doigt */
+    padding: 0 8px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: 6px;
+    background: none;
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: var(--taille-petit);
+    cursor: pointer;
+}
+@media (pointer: coarse) {
+    .canevas-motif { min-height: 44px; }
+}
+.canevas-motif[aria-pressed="true"] {
+    font-weight: 600;
+    border-color: var(--accent-primaire);
+    background: rgba(74, 110, 20, 0.12);
+    background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
+}
+#model-conteneur-document.tableau-ouvert .model-motifs-du-document { display: none; }

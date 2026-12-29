@@ -5,6 +5,7 @@ releverLaBulle(test);
 import { ouvrirEspaceVide, ouvrirPanneau, attendreEtape, contourSur, bulleNeCouvrePas, capture, bulle, mettreLaClasseEnPlace } from './harness/classe-de-banc.js';
 import { leTroisiemeParcoursFait, dossierDesCaptures } from './harness/nous-faisons-evaluer-de-banc.js';
 import { attendreApplication } from './harness/attendre-application.js';
+import { avecJournal } from './harness/journal-d-echec.js';
 
 // =======================================================================
 // LE CINQUIÈME PARCOURS, « MONTER TON COURS » (9 NOVEMBRE 2026)
@@ -119,8 +120,11 @@ async function ecrireLentement(page, texte, champ) {
 
 async function creer(page, type, titre, { lent = false } = {}) {
     const avant = await ids(page, type);
-    await toucher(page, `#planif-palette .planif-palette-btn[data-type="${type}"]`);
-    await expect(page.locator('.planif-noeud-titre:focus')).toHaveCount(1);
+    const touche = `#planif-palette .planif-palette-btn[data-type="${type}"]`;
+    await toucher(page, touche);
+    // #1296 : parfois aucun titre ne prend le focus, sans cause établie ; l'échec dit si le bloc est né et ce qui couvre la touche.
+    await avecJournal(page, [touche, '#planif-zone-travail'], () => expect(page.locator('.planif-noeud-titre:focus')).toHaveCount(1),
+        async () => ({ blocsAvant: avant.length, blocsApres: (await ids(page, type)).length }));
     if (lent) await ecrireLentement(page, titre, '.planif-noeud-titre');
     else await page.keyboard.type(titre);
     await quitterLeChamp(page);

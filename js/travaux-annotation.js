@@ -22,15 +22,18 @@
     // Reference locale aux modules externes (resolue au premier acces)
     function _outils() { return window.travauxOutils; }
 
-    /**
-     * Normalise la propriete pointes d'une forme fleche/ligne
-     * Retrocompatibilite : ligne → 'aucune', fleche sans pointes → 'fin', double:true → 'double'
-     */
-    function normaliserPointes(forme) {
-        if (forme.pointes) return forme.pointes;
-        if (forme.double) return 'double';
-        if (forme.type === 'ligne' || forme.type === 'ondule') return 'aucune';
-        return 'fin';
+    // Le dessin des formes, des lignes, des codes et du texte vit dans js/annotation-dessin.js (lot B2 du tableau blanc,
+    // 28 déc. 2026) : le tableau blanc dessine avec les mêmes fonctions.
+    function _dessin() { return window.annotationDessin; }
+    function normaliserPointes(forme) { return _dessin().normaliserPointes(forme); }
+
+    /** Les dimensions de la page et le ratio d'épaisseur, tels que le dessin les attend. */
+    function mesuresDuDessin() {
+        const outils = _outils();
+        const dims = (typeof travauxVisionneuse !== 'undefined' && travauxVisionneuse.getDimensionsOriginales)
+            ? travauxVisionneuse.getDimensionsOriginales() : null;
+        const largeurRef = (dims && dims.w) ? dims.w : outils.RESOLUTION_REFERENCE;
+        return { w: largeurLogique(), h: hauteurLogique(), ratio: largeurRef / outils.RESOLUTION_REFERENCE };
     }
 
     /* ===============================
@@ -959,6 +962,7 @@
                         deplacementOrigine = { x: xNorm, y: yNorm };
                         dimensionsOriginales = { ...annotationSelectionnee.bbox };
                         donneesAvantModif = clonerDonneesAnnotation(annotationSelectionnee);
+                        donneesMultiplesAvantModif = [donneesAvantModif];   // sans quoi le coin tiré n'est ni enregistré ni annulable
                         enDessin = true;
                         return;
                     }
@@ -1622,75 +1626,23 @@
         const w = largeurLogique();
         const h = hauteurLogique();
 
-        const sx = sticker.x * w;
-        const sy = sticker.y * h;
-        const sw = sticker.width * w;
-        const sh = sticker.height * h;
-
-        const estModeSombre = !document.body.classList.contains('mode-clair');
-
-        // Teinte de categorie : dessiner l'image coloree
+        // Le dessin (teinte de catégorie, mode sombre) vit dans js/annotation-dessin.js, partagé avec le tableau blanc.
         // #1244 : un tampon fait d'un emoji garde ses couleurs (ni teinte, même posée avant, ni inversion en mode sombre).
-        var gardeCouleurs = _outils().tamponGardeSesCouleurs(sticker.autocollantId, fige);
-        var tint = _outils().teinteDuTampon(sticker.autocollantId, sticker.tint, fige);
-        if (tint) {
-            // Canvas temporaire pour coloriser l'image noire
-            var tmpCanvas = document.createElement('canvas');
+        _dessin().tamponImage(ctxAnnotation, img, sticker.x * w, sticker.y * h, sticker.width * w, sticker.height * h, {
+            teinte: _outils().teinteDuTampon(sticker.autocollantId, sticker.tint, fige),
+            gardeCouleurs: _outils().tamponGardeSesCouleurs(sticker.autocollantId, fige),
+            sombre: !document.body.classList.contains('mode-clair'),
             // A la finesse du canevas : sans elle, un tampon teinte serait flou a cote des autres sur un ecran 2x.
-            const finesseTampon = (finesseDe(canvasAnnotation) || { finesse: 1 }).finesse;
-            tmpCanvas.width = Math.round(sw * finesseTampon) || 1;
-            tmpCanvas.height = Math.round(sh * finesseTampon) || 1;
-            var tmpCtx = tmpCanvas.getContext('2d');
-
-            // 1. Dessiner l'image (noir + alpha)
-            if (estModeSombre) tmpCtx.filter = 'invert(1)';
-            tmpCtx.drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
-            tmpCtx.filter = 'none';
-
-            // 2. Remplacer la couleur des pixels par la teinte, en gardant l'alpha
-            tmpCtx.globalCompositeOperation = 'source-in';
-            tmpCtx.fillStyle = tint;
-            tmpCtx.fillRect(0, 0, tmpCanvas.width, tmpCanvas.height);
-
-            ctxAnnotation.drawImage(tmpCanvas, sx, sy, sw, sh);
-        } else if (estModeSombre && !gardeCouleurs) {
-            ctxAnnotation.save();
-            ctxAnnotation.filter = 'invert(1)';
-            ctxAnnotation.drawImage(img, sx, sy, sw, sh);
-            ctxAnnotation.restore();
-        } else {
-            ctxAnnotation.drawImage(img, sx, sy, sw, sh);
-        }
+            finesse: (finesseDe(canvasAnnotation) || { finesse: 1 }).finesse
+        });
     }
 
-    /**
-     * #240 — Dessine un tampon JETON texte (ROUGE MAJUSCULE) sur le canvas.
-     * La couleur rouge est imposée (rouge sémantique du jeton) et reste lisible dans les
-     * deux modes ; l'export PDF rend ce canvas tel quel → le jeton apparaît clairement.
-     * @param {Object} sticker - Données du sticker (texteTampon, x, y, width, height)
-     */
+    /** #240 — le tampon JETON en mots (ROUGE MAJUSCULE) : dessin dans js/annotation-dessin.js. */
     function dessinerTamponTexte(sticker) {
         const w = largeurLogique();
-        const h = hauteurLogique();
         const outils = _outils();
         const scale = w / (outils && outils.RESOLUTION_REFERENCE ? outils.RESOLUTION_REFERENCE : 1000);
-        const fontSize = 22 * scale;
-
-        const sx = sticker.x * w;
-        const sy = sticker.y * h;
-
-        ctxAnnotation.save();
-        ctxAnnotation.font = 'bold ' + fontSize + 'px sans-serif';
-        ctxAnnotation.fillStyle = '#d32f2f'; // rouge jeton
-        ctxAnnotation.textAlign = 'left';
-        ctxAnnotation.textBaseline = 'top';
-        // Léger contour blanc pour rester lisible sur fonds variés (texte foncé du travail).
-        ctxAnnotation.lineWidth = Math.max(1, fontSize * 0.08);
-        ctxAnnotation.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctxAnnotation.lineJoin = 'round';
-        ctxAnnotation.strokeText(sticker.texteTampon, sx, sy);
-        ctxAnnotation.fillText(sticker.texteTampon, sx, sy);
-        ctxAnnotation.restore();
+        _dessin().tamponTexte(ctxAnnotation, sticker, w, hauteurLogique(), scale);
     }
 
     /* ===============================
@@ -1717,252 +1669,179 @@
         return cadre ? cadre.conteneur : null;
     }
 
-    /**
-     * Ajoute une annotation texte a la position
-     * @param {number} xNorm - X normalise
-     * @param {number} yNorm - Y normalise
-     */
-    function ajouterTexte(xNorm, yNorm) {
-        // Supprimer un textarea inline existant
-        const ancien = document.getElementById('travaux-texte-inline');
-        if (ancien) ancien.remove();
+    // La zone de saisie ouverte : { zone, coins, data (le texte rouvert, ou null), x, y (ligne de base) et largeur en
+    // unités de page (0 = la largeur du texte), taille, … }. Les gestes sont ceux du tableau blanc (js/tableau-blanc-objets.js,
+    // Grégoire, 29 déc. 2026 : la page « Annoter » fonctionne de la même façon).
+    let saisieTexte = null;
 
+    /** Le texte au point touché : la zone s'ouvre à la hauteur du toucher. */
+    function ajouterTexte(xNorm, yNorm) {
+        const taille = _outils().getTailleTexte();
+        ouvrirZoneTexte({ data: null, x: xNorm, y: yNorm, largeur: 0, taille: taille, couleur: _outils().getCouleurActive() });
+    }
+
+    /** Rouvre un texte existant, là où il est et à sa largeur. */
+    function editerTexte(data) {
+        ouvrirZoneTexte({ data: data, x: data.x, y: data.y, largeur: data.width || 0, taille: data.fontSize || 14, couleur: data.color || '#FF0000' });
+    }
+
+    /** La taille des lettres à l'écran, comme le dessin du texte la calcule. */
+    function tailleTexteEcran(taille) {
+        return taille * canvasAnnotation.getBoundingClientRect().width / (_outils().RESOLUTION_REFERENCE || 1000);
+    }
+
+    function creerZoneTexte(saisie) {
+        const zone = document.createElement('textarea');
+        zone.id = 'travaux-texte-inline';
+        zone.className = 'tableau-zone-texte';
+        zone.setAttribute('aria-label', 'Texte à annoter');
+        zone.rows = 1;
+        zone.value = saisie.data ? saisie.data.text : '';
+        if (!saisie.data) zone.placeholder = 'Texte…';
+        zone.style.color = saisie.couleur;
+        zone.addEventListener('input', placerZoneTexte);
+        zone.addEventListener('keydown', surToucheDuTexte);
+        return zone;
+    }
+
+    function ouvrirZoneTexte(saisie) {
+        validerZoneTexte();
         const conteneur = _conteneurAffiche();
         if (!conteneur || !canvasAnnotation) return;
-
-        const tailleCourante = _outils().getTailleTexte();
-        const couleur = _outils().getCouleurActive();
-
-        // Calculer la position pixel a partir des coordonnees normalisees
-        const canvasRect = canvasAnnotation.getBoundingClientRect();
-        const posX = xNorm * canvasRect.width + canvasRect.left - conteneur.getBoundingClientRect().left;
-        const posY = yNorm * canvasRect.height + canvasRect.top - conteneur.getBoundingClientRect().top;
-        // Taille de police CSS scalée comme sur le canvas
-        const resRef = _outils().RESOLUTION_REFERENCE || 1000;
-        const fontSizeCss = tailleCourante * canvasRect.width / resRef;
-
-        // Creer le textarea inline
-        const textarea = document.createElement('textarea');
-        textarea.id = 'travaux-texte-inline';
-        textarea.style.cssText = `
-            position: absolute;
-            left: ${posX}px;
-            top: ${posY}px;
-            min-width: 120px;
-            min-height: 32px;
-            background: transparent;
-            border: 2px dashed ${couleur};
-            border-radius: 4px;
-            color: ${couleur};
-            font-family: sans-serif;
-            font-size: ${fontSizeCss}px;
-            line-height: 1.3;
-            padding: 4px 6px;
-            resize: both;
-            outline: none;
-            z-index: 1000;
-            overflow: hidden;
-        `;
-        textarea.placeholder = 'Texte…';
-
-        conteneur.appendChild(textarea);
-        ajusterHauteurZoneTexte(textarea, conteneur);
-        textarea.addEventListener('input', () => ajusterHauteurZoneTexte(textarea, conteneur));
-
-        // Empecher que le clic de creation ne confirme immediatement
-        let pret = false;
-        setTimeout(() => { pret = true; }, 100);
-
-        textarea.focus();
-
-        function confirmerTexte() {
-            // #1210 : confirmer avec Entrée laissait l'écouteur du clic extérieur, et le clic suivant recréait le bloc.
-            document.removeEventListener('pointerdown', onClickExterieur, true);
-            const texte = textarea.value.trim();
-            // Capturer la largeur du textarea avant de le supprimer
-            const canvasRect2 = canvasAnnotation.getBoundingClientRect();
-            const largeurNorm = textarea.offsetWidth / canvasRect2.width;
-            textarea.remove();
-
-            if (!texte) return;
-
-            const ann = {
-                id: 'TXT_' + Date.now(),
-                x: xNorm,
-                y: yNorm,
-                text: texte,
-                fontSize: tailleCourante,
-                color: couleur,
-                width: largeurNorm
-            };
-
-            const donneesPage = obtenirDonneesPage();
-            donneesPage.textAnnotations.push(ann);
-            empilerUndo('ajout-texte', ann);
-            reRendreAnnotations();
-            planifierSauvegarde();
-        }
-
-        function annulerTexte() {
-            document.removeEventListener('pointerdown', onClickExterieur, true);
-            textarea.remove();
-        }
-
-        // Enter (sans Shift) : confirmer ; Shift+Enter : saut de ligne
-        textarea.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                e.stopPropagation();
-                confirmerTexte();
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                annulerTexte();
+        const zone = creerZoneTexte(saisie);
+        // Le toucher tombe au milieu de la première ligne ; `y` est la ligne de base, comme au dessin.
+        if (!saisie.data) saisie.y += tailleTexteEcran(saisie.taille) / 2 / canvasAnnotation.getBoundingClientRect().height;
+        conteneur.appendChild(zone);
+        saisie.zone = zone;
+        saisie.conteneur = conteneur;
+        saisie.coins = _dessin().coinsDeTexte(zone, {
+            prendre: () => { saisie.xPris = saisie.x; },
+            tirer: (decalage, largeur) => {
+                const w = canvasAnnotation.getBoundingClientRect().width;
+                saisie.x = saisie.xPris + decalage / w;
+                saisie.largeur = largeur / w;
+                placerZoneTexte();
             }
         });
-
-        // Clic exterieur : confirmer
-        function onClickExterieur(e) {
-            if (!pret) return;
-            if (!textarea.contains(e.target)) {
-                confirmerTexte();
-            }
+        saisieTexte = saisie;
+        placerZoneTexte();
+        // Un texte sans largeur déjà plus long que la page garde sa forme : seul un coin la change.
+        saisie.sansBord = !!saisie.data && zone.offsetWidth > placeADroite();
+        saisie.avant = { x: saisie.x, largeur: saisie.largeur };
+        document.addEventListener('pointerdown', surPointeurHorsTexte, true);
+        conteneur.addEventListener('scroll', surDefilementSousTexte, true);
+        if (saisie.data) {
+            // Rien n'est pris : le cadre resterait sous la zone, à l'ancienne largeur. Le texte rouvert sort du dessin.
+            annotationSelectionnee = null;
+            selectionsMultiples = [];
+            reRendreAnnotations();
         }
-        document.addEventListener('pointerdown', onClickExterieur, true);
+        // #1210 — rien n'est sélectionné : une lettre tapée ou dictée remplaçait le bloc entier. Le curseur va à la fin.
+        zone.focus();
+        zone.setSelectionRange(zone.value.length, zone.value.length);
+        zone.scrollTop = zone.scrollHeight;
+    }
+
+    /** La place, en px, entre le bord gauche de la zone et le bord droit de la page. Jamais moins de 120. */
+    function placeADroite() {
+        const page = canvasAnnotation.getBoundingClientRect();
+        return Math.max(120, (1 - saisieTexte.x) * page.width - 4);
     }
 
     /**
-     * Edite un texte existant en place (double-clic)
-     * @param {Object} data - L'objet textAnnotation a modifier
+     * Pose la zone exactement sur le texte dessiné. Sans largeur réglée, elle suit ce qui s'écrit ; au bord droit de la
+     * page, le texte se replie (une page a un bord, le tableau n'en a pas).
      */
-    function editerTexte(data) {
-        const ancien = document.getElementById('travaux-texte-inline');
-        if (ancien) ancien.remove();
-
-        const conteneur = _conteneurAffiche();
-        if (!conteneur || !canvasAnnotation) return;
-
-        const canvasRect = canvasAnnotation.getBoundingClientRect();
-        const conteneurRect = conteneur.getBoundingClientRect();
-        const posX = data.x * canvasRect.width + canvasRect.left - conteneurRect.left;
-        const posY = data.y * canvasRect.height + canvasRect.top - conteneurRect.top;
-        const fontSize = data.fontSize || 14;
-        const couleur = data.color || '#FF0000';
-        // Taille de police CSS scalée comme sur le canvas
-        const resRef = (_outils() && _outils().RESOLUTION_REFERENCE) || 1000;
-        const fontSizeCss = fontSize * canvasRect.width / resRef;
-        // #1210 — la zone s'ouvre à la taille du bloc : sa largeur enregistrée, sans plafond. Un bloc d'avant,
-        // sans largeur, prend celle de sa plus longue ligne (bordure et marge intérieure comprises).
-        let largeurPx;
-        if (data.width) {
-            largeurPx = data.width * canvasRect.width;
+    function placerZoneTexte() {
+        const s = saisieTexte;
+        if (!s || !canvasAnnotation) return;
+        const zone = s.zone;
+        const page = canvasAnnotation.getBoundingClientRect();
+        const cadre = s.conteneur.getBoundingClientRect();
+        const taille = tailleTexteEcran(s.taille);
+        zone.style.left = (page.left - cadre.left + s.x * page.width) + 'px';
+        zone.style.top = (page.top - cadre.top + s.y * page.height - taille) + 'px';
+        zone.style.fontSize = taille + 'px';
+        zone.style.lineHeight = (taille * 1.3) + 'px';
+        zone.style.minHeight = (taille * 1.3) + 'px';
+        if (s.largeur > 0) {
+            zone.wrap = 'soft';
+            zone.style.width = (s.largeur * page.width) + 'px';
         } else {
-            ctxAnnotation.save();
-            ctxAnnotation.font = `${fontSizeCss}px sans-serif`;
-            const lignes = (data.text || '').split('\n').map((l) => ctxAnnotation.measureText(l).width);
-            ctxAnnotation.restore();
-            largeurPx = Math.max(...lignes) + 18;
+            zone.wrap = 'off';
+            // Ce qui est écrit, mesuré à part : la largeur de départ d'une zone vide (`auto`) est plus grande sous Safari, et
+            // un mot court prenait alors toute la place jusqu'au bord de la page.
+            zone.style.width = '0px';
+            const ecrit = zone.scrollWidth + 4;
+            if (s.avant && !s.sansBord && ecrit > placeADroite()) {
+                s.largeur = placeADroite() / page.width;
+                placerZoneTexte();
+                return;
+            }
+            zone.style.width = 'auto';
+            const voulue = Math.max(zone.scrollWidth + 4, _dessin().LARGEUR_TEXTE_MIN);
+            zone.style.width = (s.sansBord ? voulue : Math.max(ecrit, Math.min(voulue, placeADroite()))) + 'px';
         }
+        ajusterHauteurZoneTexte(zone, s.conteneur);
+        s.coins.placer();
+    }
 
-        // Masquer le texte sur le canvas pendant l'edition
-        const texteOriginal = data.text;
-        data.text = '';
+    /** Entrée change de ligne ; Échap ferme et garde le texte, comme au tableau. Rien ne va aux raccourcis de la page. */
+    function surToucheDuTexte(e) {
+        e.stopPropagation();
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        validerZoneTexte();
+    }
+
+    // PAS de validation à la perte du curseur : l'iPad le perd sitôt la zone ouverte (clavier refusé au Pencil).
+    function surPointeurHorsTexte(e) {
+        const s = saisieTexte;
+        if (s && e.target !== s.zone && !s.coins.contient(e.target)) validerZoneTexte();
+    }
+
+    function surDefilementSousTexte(e) {
+        if (saisieTexte && e.target !== saisieTexte.zone) placerZoneTexte();
+    }
+
+    /** Ferme la zone de saisie et garde ce qui y est écrit. Un texte vidé est retiré ; Annuler le remet. */
+    function validerZoneTexte() {
+        const s = saisieTexte;
+        if (!s) return;
+        saisieTexte = null;
+        document.removeEventListener('pointerdown', surPointeurHorsTexte, true);
+        s.conteneur.removeEventListener('scroll', surDefilementSousTexte, true);
+        const ecrit = s.zone.value.trim();
+        s.zone.remove();
+        s.coins.retirer();
+        if (s.data) enregistrerTexteRouvert(s, ecrit);
+        else if (ecrit) enregistrerTexteNeuf(s, ecrit);
         reRendreAnnotations();
+    }
 
-        const textarea = document.createElement('textarea');
-        textarea.id = 'travaux-texte-inline';
-        textarea.value = texteOriginal;
-        textarea.style.cssText = `
-            position: absolute;
-            left: ${Math.max(0, Math.min(posX, conteneur.clientWidth - largeurPx))}px;
-            top: ${Math.max(0, posY - fontSizeCss * 1.3)}px;
-            min-height: 32px;
-            width: ${largeurPx}px;
-            background: transparent;
-            border: 2px dashed ${couleur};
-            border-radius: 4px;
-            color: ${couleur};
-            font-family: sans-serif;
-            font-size: ${fontSizeCss}px;
-            line-height: 1.3;
-            padding: 4px 6px;
-            resize: both;
-            outline: none;
-            z-index: 1000;
-            overflow: hidden;
-        `;
+    function enregistrerTexteNeuf(s, ecrit) {
+        const ann = { id: 'TXT_' + Date.now(), x: s.x, y: s.y, text: ecrit, fontSize: s.taille, color: s.couleur };
+        if (s.largeur > 0) ann.width = s.largeur;
+        obtenirDonneesPage().textAnnotations.push(ann);
+        empilerUndo('ajout-texte', ann);
+        planifierSauvegarde();
+    }
 
-        conteneur.appendChild(textarea);
-        const largeurOuverture = textarea.offsetWidth;
-        ajusterHauteurZoneTexte(textarea, conteneur);
-        textarea.addEventListener('input', () => ajusterHauteurZoneTexte(textarea, conteneur));
-
-        // Deselectionner pour ne pas voir les poignees
-        annotationSelectionnee = null;
-        selectionsMultiples = [];
-
-        let pret = false;
-        setTimeout(() => { pret = true; }, 100);
-
-        // #1210 — rien n'est sélectionné : une lettre tapée ou dictée remplaçait le bloc entier. Le curseur va
-        // à la fin ; toucher dans la zone le déplace (comportement natif).
-        textarea.focus();
-        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-        textarea.scrollTop = textarea.scrollHeight;
-
-        function confirmer() {
-            const nouveauTexte = textarea.value.trim();
-            // #1210 — la largeur enregistrée ne change que si la poignée l'a changée : un aller-retour réécrivait
-            // la largeur plafonnée, et le bloc rétrécissait pour de bon.
-            const redimensionne = textarea.offsetWidth !== largeurOuverture;
-            const nouvelleLargeur = redimensionne ? textarea.offsetWidth / canvasAnnotation.getBoundingClientRect().width : data.width;
-            textarea.remove();
-            document.removeEventListener('pointerdown', onClickExt, true);
-
-            if (!nouveauTexte) {
-                // Texte vide : restaurer l'original
-                data.text = texteOriginal;
-            } else if (nouveauTexte !== texteOriginal || redimensionne) {
-                const avant = JSON.parse(JSON.stringify(data));
-                avant.text = texteOriginal;
-                data.text = nouveauTexte;
-                data.width = nouvelleLargeur;
-                const apres = JSON.parse(JSON.stringify(data));
-                empilerUndo('modification-annotation', { type: 'text', avant: avant, apres: apres });
-                planifierSauvegarde();
-            } else {
-                data.text = texteOriginal;
-            }
-            reRendreAnnotations();
+    function enregistrerTexteRouvert(s, ecrit) {
+        const data = s.data;
+        const largeurChangee = s.largeur !== s.avant.largeur || s.x !== s.avant.x;
+        if (ecrit === data.text && !largeurChangee) return;
+        const avant = JSON.parse(JSON.stringify(data));
+        if (!ecrit) {
+            const donneesPage = obtenirDonneesPage();
+            donneesPage.textAnnotations = donneesPage.textAnnotations.filter((t) => t.id !== data.id);
+            empilerUndo('suppression-texte', avant);
+        } else {
+            data.text = ecrit;
+            if (largeurChangee) { data.x = s.x; data.width = s.largeur; }
+            empilerUndo('modification-annotation', { type: 'text', avant: avant, apres: JSON.parse(JSON.stringify(data)) });
         }
-
-        function annuler() {
-            textarea.remove();
-            document.removeEventListener('pointerdown', onClickExt, true);
-            data.text = texteOriginal;
-            reRendreAnnotations();
-        }
-
-        textarea.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                e.stopPropagation();
-                confirmer();
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                annuler();
-            }
-        });
-
-        function onClickExt(e) {
-            if (!pret) return;
-            if (!textarea.contains(e.target)) {
-                document.removeEventListener('pointerdown', onClickExt, true);
-                confirmer();
-            }
-        }
-        document.addEventListener('pointerdown', onClickExt, true);
+        planifierSauvegarde();
     }
 
     /* ===============================
@@ -2067,7 +1946,7 @@
                     const maxWidthPx = data.width * w;
                     nbLignes = 0;
                     for (const ligne of lignesBrutes) {
-                        nbLignes += wrapLigne(ctx, ligne, maxWidthPx).length;
+                        nbLignes += _dessin().couperLigne(ctx, ligne, maxWidthPx).length;
                     }
                 } else {
                     // Ancien mode : largeur automatique
@@ -2080,7 +1959,7 @@
                     nbLignes = lignesBrutes.length;
                 }
                 const totalH = (nbLignes * interligne) / h;
-                return { x1: data.x, y1: data.y - textH, x2: data.x + bboxW, y2: data.y + totalH };
+                return { x1: data.x, y1: data.y - textH, x2: data.x + bboxW, y2: data.y - textH + totalH };
             }
             case 'sticker':
                 return { x1: data.x, y1: data.y, x2: data.x + data.width, y2: data.y + data.height };
@@ -2227,6 +2106,15 @@
         clone.mot = table[clone.mot];
     }
 
+    const MARGE_TOUCHER_TEXTE_PX = 10;
+
+    /** Le point (normalisé) est dans la boîte, agrandie de `marge` px de chaque côté. */
+    function dansLaBoite(bbox, xNorm, yNorm, marge) {
+        const mx = marge / largeurLogique();
+        const my = marge / hauteurLogique();
+        return xNorm >= bbox.x1 - mx && xNorm <= bbox.x2 + mx && yNorm >= bbox.y1 - my && yNorm <= bbox.y2 + my;
+    }
+
     /**
      * Trouve l'annotation la plus proche du point (topmost first)
      * @param {number} xNorm - X normalise (0-1)
@@ -2252,7 +2140,8 @@
         for (let i = donneesPage.textAnnotations.length - 1; i >= 0; i--) {
             const texte = donneesPage.textAnnotations[i];
             const bbox = calculerBBox('text', texte);
-            if (xNorm >= bbox.x1 && xNorm <= bbox.x2 && yNorm >= bbox.y1 && yNorm <= bbox.y2) {
+            // Le cadre serre le texte : une petite ligne se touche aussi juste à côté, comme au tableau blanc.
+            if (dansLaBoite(bbox, xNorm, yNorm, MARGE_TOUCHER_TEXTE_PX)) {
                 return { type: 'text', index: i, data: texte, bbox: bbox };
             }
         }
@@ -2721,16 +2610,11 @@
                     break;
             }
         } else if (sel.type === 'text') {
-            // Ajuster la largeur du bloc texte (le texte se redistribue)
-            let newW;
-            switch (poignee) {
-                case 'ne': case 'se': newW = xNorm - bbox.x1; break;
-                case 'nw': case 'sw': newW = bbox.x2 - xNorm; sel.data.x = xNorm; break;
-                default: newW = bbox.x2 - bbox.x1;
-            }
-            if (newW > 0.02) {
-                sel.data.width = newW;
-            }
+            // Un coin règle la largeur du bloc (le texte s'y replie) ; le bord opposé ne bouge pas.
+            const aGauche = poignee === 'nw' || poignee === 'sw';
+            const largeur = Math.max(_dessin().LARGEUR_TEXTE_MIN / largeurLogique(), aGauche ? bbox.x2 - xNorm : xNorm - bbox.x1);
+            if (aGauche) sel.data.x = bbox.x2 - largeur;
+            sel.data.width = largeur;
         }
 
         sel.bbox = calculerBBox(sel.type, sel.data);
@@ -3117,13 +3001,9 @@
         if (!lisse && trait.points.length < 2) return;
         ctx = ctx || ctxAnnotation;
 
-        const w = largeurLogique();
-        const h = hauteurLogique();
         const outils = _outils();
-        const dims = (typeof travauxVisionneuse !== 'undefined' && travauxVisionneuse.getDimensionsOriginales)
-            ? travauxVisionneuse.getDimensionsOriginales() : null;
-        const largeurRef = (dims && dims.w) ? dims.w : outils.RESOLUTION_REFERENCE;
-        const ratioResolution = largeurRef / outils.RESOLUTION_REFERENCE;
+        const m = mesuresDuDessin();
+        const w = m.w, h = m.h, ratioResolution = m.ratio;
 
         ctx.save();
         ctx.globalAlpha = trait.opacity || 1.0;
@@ -3157,344 +3037,21 @@
     }
 
     /**
-     * Dessine une forme
+     * Dessine une forme (js/annotation-dessin.js)
      * @param {Object} forme - Donnees de la forme
      */
     function dessinerForme(forme, ctx) {
         if (!_outils()) return; // Module pas encore charge
-        ctx = ctx || ctxAnnotation;
-        const w = largeurLogique();
-        const h = hauteurLogique();
-        const outils = _outils();
-        const dims = (typeof travauxVisionneuse !== 'undefined' && travauxVisionneuse.getDimensionsOriginales)
-            ? travauxVisionneuse.getDimensionsOriginales() : null;
-        const largeurRef = (dims && dims.w) ? dims.w : outils.RESOLUTION_REFERENCE;
-        const ratioResolution = largeurRef / outils.RESOLUTION_REFERENCE;
-
-        ctx.save();
-        ctx.strokeStyle = forme.color;
-        ctx.lineWidth = (forme.lineWidth || 2) * ratioResolution;
-        ctx.lineCap = 'round';
-
-        const x1 = forme.x1 * w, y1 = forme.y1 * h;
-        const x2 = forme.x2 * w, y2 = forme.y2 * h;
-
-        if (_outils().estFormeFermee(forme.type)) {
-            annotationFormes.tracerFormeFermee(ctx, forme, w, h, ratioResolution);
-            ctx.restore();
-            return;
-        }
-
-        switch (forme.type) {
-            case 'ondule': {
-                const amplitude = (forme.amplitude || 6) * ratioResolution;
-                const wavelength = (forme.wavelength || 30) * ratioResolution;
-                const dx = x2 - x1;
-                const dy = y2 - y1;
-                const lineLen = Math.sqrt(dx * dx + dy * dy);
-                if (lineLen < 1) break;
-                const headLen = Math.max(12, ctx.lineWidth * 5);
-                const headAngle = Math.PI / 8;
-                const pointes = normaliserPointes(forme);
-                const pointeDebut = pointes === 'debut' || pointes === 'double';
-                const pointeFin = pointes === 'fin' || pointes === 'double';
-                // Vecteurs unitaires : tangent (along) et normal (perpendicular)
-                const tx = dx / lineLen;
-                const ty = dy / lineLen;
-                const nx = -ty;
-                const ny = tx;
-                // Raccourcir la vague aux extremites pour laisser place aux pointes
-                const startDist = pointeDebut ? headLen : 0;
-                const endDist = pointeFin ? lineLen - headLen : lineLen;
-                ctx.beginPath();
-                ctx.moveTo(x1 + tx * startDist, y1 + ty * startDist);
-                const steps = Math.max(Math.ceil(lineLen), 1);
-                for (let i = 1; i <= steps; i++) {
-                    const t = i / steps;
-                    const dist = t * lineLen;
-                    if (dist < startDist || dist > endDist) continue;
-                    const phase = (dist / wavelength) * Math.PI * 2;
-                    const offset = Math.sin(phase) * amplitude;
-                    ctx.lineTo(
-                        x1 + tx * dist + nx * offset,
-                        y1 + ty * dist + ny * offset
-                    );
-                }
-                ctx.stroke();
-                // Pointes
-                const angle = Math.atan2(dy, dx);
-                if (pointeFin) {
-                    dessinerPointeFleche(ctx, x2, y2, angle, headLen, headAngle);
-                }
-                if (pointeDebut) {
-                    dessinerPointeFleche(ctx, x1, y1, angle + Math.PI, headLen, headAngle);
-                }
-                break;
-            }
-
-            case 'pointille': {
-                var ep = (forme.lineWidth || 2) * ratioResolution;
-                var dash = ep * 3;
-                var gap = ep * 2;
-                ctx.setLineDash([dash, gap]);
-                dessinerFleche(ctx, x1, y1, x2, y2, forme);
-                ctx.setLineDash([]);
-                break;
-            }
-
-            case 'surligneur':
-                ctx.lineCap = 'butt';
-                ctx.globalAlpha = forme.opacity || 0.5;
-                ctx.beginPath();
-                ctx.moveTo(x1, y1);
-                ctx.lineTo(x2, y2);
-                ctx.stroke();
-                break;
-
-            case 'ligne': // fallthrough — rendu via dessinerFleche avec pointes='aucune'
-            case 'fleche':
-                dessinerFleche(ctx, x1, y1, x2, y2, forme);
-                break;
-
-            case 'crochet':
-            case 'croix':
-            case 'interrogation':
-                dessinerSymboleUnicode(ctx, x1, y1, x2, y2, forme.color, forme.icone || _outils().OUTILS[forme.type].icone);
-                break;
-
-            default:
-                // Erreurs de français (errfr_1 a errfr_10)
-                if (forme.type.startsWith('errfr_')) {
-                    dessinerErreurFrancais(ctx, x1, y1, x2, y2, forme.color, forme.type);
-                } else if (forme.type.startsWith('sym-') && _outils().OUTILS[forme.type]) {
-                    // Symboles Unicode personnalises
-                    dessinerSymboleUnicode(ctx, x1, y1, x2, y2, forme.color, forme.icone || _outils().OUTILS[forme.type].icone);
-                }
-                break;
-        }
-
-        ctx.restore();
-    }
-
-    /**
-     * Dessine une pointe de fleche (triangle plein)
-     * @param {CanvasRenderingContext2D} ctx
-     * @param {number} tipX - X de la pointe
-     * @param {number} tipY - Y de la pointe
-     * @param {number} angle - Angle de la direction (radians)
-     * @param {number} headLen - Longueur de la pointe
-     * @param {number} headAngle - Demi-ouverture du triangle
-     */
-    function dessinerPointeFleche(ctx, tipX, tipY, angle, headLen, headAngle) {
-        const ax = tipX - headLen * Math.cos(angle - headAngle);
-        const ay = tipY - headLen * Math.sin(angle - headAngle);
-        const bx = tipX - headLen * Math.cos(angle + headAngle);
-        const by = tipY - headLen * Math.sin(angle + headAngle);
-
-        ctx.fillStyle = ctx.strokeStyle;
-        ctx.beginPath();
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(ax, ay);
-        ctx.lineTo(bx, by);
-        ctx.closePath();
-        ctx.fill();
-    }
-
-    /**
-     * Dessine une fleche (droite ou courbe, simple ou double)
-     * @param {CanvasRenderingContext2D} ctx
-     * @param {number} x1 - Debut X pixel
-     * @param {number} y1 - Debut Y pixel
-     * @param {number} x2 - Fin X pixel
-     * @param {number} y2 - Fin Y pixel
-     * @param {Object} [forme] - Donnees de la forme (cx, cy, double)
-     */
-    function dessinerFleche(ctx, x1, y1, x2, y2, forme) {
-        const headLen = Math.max(12, ctx.lineWidth * 5);
-        const headAngle = Math.PI / 8;
-        const w = (largeurLogique() || 1);
-        const h = (hauteurLogique() || 1);
-        const pointes = normaliserPointes(forme || {});
-        const pointeDebut = pointes === 'debut' || pointes === 'double';
-        const pointeFin = pointes === 'fin' || pointes === 'double';
-        const aCourbe = forme && forme.cx != null && forme.cy != null;
-
-        if (aCourbe) {
-            // Point de controle en pixels
-            const cpx = forme.cx * w;
-            const cpy = forme.cy * h;
-
-            // Tangentes aux extremites d'une courbe quadratique B(t) = (1-t)²P0 + 2(1-t)tC + t²P1
-            // B'(0) = 2(C - P0), B'(1) = 2(P1 - C)
-            const angleEnd = Math.atan2(y2 - cpy, x2 - cpx);
-            const angleStartOut = Math.atan2(cpy - y1, cpx - x1); // tangente sortante au start
-
-            // Raccourcir la tige aux extremites pour les pointes
-            let endX = x2, endY = y2;
-            if (pointeFin) {
-                endX = x2 - headLen * Math.cos(angleEnd);
-                endY = y2 - headLen * Math.sin(angleEnd);
-            }
-
-            let startX = x1, startY = y1;
-            if (pointeDebut) {
-                startX = x1 + headLen * Math.cos(angleStartOut);
-                startY = y1 + headLen * Math.sin(angleStartOut);
-            }
-
-            // Tige courbe (quadraticCurveTo)
-            ctx.beginPath();
-            ctx.moveTo(startX, startY);
-            ctx.quadraticCurveTo(cpx, cpy, endX, endY);
-            ctx.stroke();
-
-            // Pointe a la fin
-            if (pointeFin) {
-                dessinerPointeFleche(ctx, x2, y2, angleEnd, headLen, headAngle);
-            }
-
-            // Pointe au debut
-            if (pointeDebut) {
-                dessinerPointeFleche(ctx, x1, y1, angleStartOut + Math.PI, headLen, headAngle);
-            }
-        } else {
-            // Fleche droite
-            const angle = Math.atan2(y2 - y1, x2 - x1);
-
-            let startX = x1, startY = y1;
-            if (pointeDebut) {
-                startX = x1 + headLen * Math.cos(angle);
-                startY = y1 + headLen * Math.sin(angle);
-            }
-
-            // Base de la pointe end (ou la tige s'arrete)
-            let endX = x2, endY = y2;
-            if (pointeFin) {
-                endX = x2 - headLen * Math.cos(angle);
-                endY = y2 - headLen * Math.sin(angle);
-            }
-
-            // Tige
-            ctx.beginPath();
-            ctx.moveTo(startX, startY);
-            ctx.lineTo(endX, endY);
-            ctx.stroke();
-
-            // Pointe end
-            if (pointeFin) {
-                dessinerPointeFleche(ctx, x2, y2, angle, headLen, headAngle);
-            }
-
-            // Pointe start
-            if (pointeDebut) {
-                dessinerPointeFleche(ctx, x1, y1, angle + Math.PI, headLen, headAngle);
-            }
-        }
-    }
-
-    /**
-     * Dessine un crochet (caractere ✔︎)
-     */
-    /**
-     * Dessine un symbole Unicode generique (crochet, croix, interrogation, custom)
-     */
-    function dessinerSymboleUnicode(ctx, x1, y1, x2, y2, color, icone) {
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2;
-        const size = Math.min(Math.abs(x2 - x1), Math.abs(y2 - y1));
-
-        ctx.fillStyle = color || '#888888';
-        ctx.font = 'bold ' + size + 'px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(icone || '?', mx, my);
-    }
-
-    /**
-     * Dessine un cercle numerote pour les erreurs de français
-     */
-    function dessinerErreurFrancais(ctx, x1, y1, x2, y2, color, type) {
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2;
-        const rayon = Math.min(Math.abs(x2 - x1), Math.abs(y2 - y1)) / 2;
-        // Lot 2 (3 sept. 2026) — le numéro vient de la liste de la grille de la
-        // copie ouverte (`codesAnnotation`) : le code du sous-critère sous une
-        // grille activée, la position dans l'ordre personnalisé en repli (hier).
-        // Un code que la liste ne connaît pas garde son numéro : jamais effacé.
-        let numero = type.replace('errfr_', '');
-        if (typeof codesAnnotation !== 'undefined' && typeof travauxOutils !== 'undefined' && travauxOutils.grilleCourante) {
-            numero = codesAnnotation.code(travauxOutils.grilleCourante(), type).numero;
-        }
-
-        // Cercle rempli
-        ctx.fillStyle = color || '#888888';
-        ctx.beginPath();
-        ctx.arc(mx, my, rayon, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Numero blanc au centre
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold ' + Math.round(rayon * 1.2) + 'px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(numero, mx, my);
-    }
-
-    /**
-     * Découpe une ligne de texte en sous-lignes tenant dans maxWidthPx.
-     */
-    function wrapLigne(ctx, ligne, maxWidthPx) {
-        if (!ligne) return [''];
-        const mots = ligne.split(' ');
-        const result = [];
-        let courante = '';
-        for (const mot of mots) {
-            const test = courante ? courante + ' ' + mot : mot;
-            if (ctx.measureText(test).width > maxWidthPx && courante) {
-                result.push(courante);
-                courante = mot;
-            } else {
-                courante = test;
-            }
-        }
-        if (courante) result.push(courante);
-        return result.length ? result : [''];
+        const m = mesuresDuDessin();
+        _dessin().forme(ctx || ctxAnnotation, forme, m.w, m.h, m.ratio,
+            _dessin().reperesDe(_outils(), typeof codesAnnotation !== 'undefined' ? codesAnnotation : null));
     }
 
     function dessinerTexte(texte) {
+        if (saisieTexte && saisieTexte.data === texte) return;   // rouvert, il est dans sa zone de saisie
         const w = largeurLogique();
-        const h = hauteurLogique();
         const outils = _outils();
-        const scale = w / (outils ? outils.RESOLUTION_REFERENCE : 1000);
-        const fontSize = (texte.fontSize || 14) * scale;
-
-        ctxAnnotation.save();
-        ctxAnnotation.font = `${fontSize}px sans-serif`;
-        ctxAnnotation.fillStyle = texte.color || '#FF0000';
-
-        const interligne = fontSize * 1.3;
-        const xPx = texte.x * w;
-        const yPx = texte.y * h;
-
-        // Word-wrap si une largeur est définie
-        const maxWidthPx = texte.width ? texte.width * w : 0;
-        const lignesBrutes = (texte.text || '').split('\n');
-        let lignesFinales;
-
-        if (maxWidthPx > 0) {
-            lignesFinales = [];
-            for (const ligne of lignesBrutes) {
-                lignesFinales.push(...wrapLigne(ctxAnnotation, ligne, maxWidthPx));
-            }
-        } else {
-            lignesFinales = lignesBrutes;
-        }
-
-        for (let i = 0; i < lignesFinales.length; i++) {
-            ctxAnnotation.fillText(lignesFinales[i], xPx, yPx + i * interligne);
-        }
-
-        ctxAnnotation.restore();
+        _dessin().texte(ctxAnnotation, texte, w, hauteurLogique(), w / (outils ? outils.RESOLUTION_REFERENCE : 1000));
     }
 
     /**
@@ -3900,10 +3457,28 @@
         contextExterne = ctx || null;
     }
 
+    /**
+     * Tableau blanc, lot B (28 déc. 2026) — LE MOTEUR POSÉ PAR `setContext({ moteur })`. La barre d'Annoter sert aussi
+     * au tableau vide (js/modelisation.js), qui a son propre moteur (js/tableau-blanc-moteur.js). Ses boutons appellent
+     * les fonctions publiques d'ici : quand un moteur est posé, elles lui passent la main ; sinon, rien ne change.
+     * Le moteur n'a pas à tout savoir faire : un geste qu'il ne porte pas ne fait rien.
+     */
+    function _moteurPose() {
+        return contextExterne && contextExterne.moteur ? contextExterne.moteur : null;
+    }
+
+    function _versLeMoteur(nom, ici) {
+        return function() {
+            const moteur = _moteurPose();
+            if (!moteur) return ici.apply(null, arguments);
+            return typeof moteur[nom] === 'function' ? moteur[nom].apply(moteur, arguments) : undefined;
+        };
+    }
+
     window.travauxAnnotation = {
         initialiser: initialiserAnnotation,
         // La palette Annotation régénère son contenu (version, raccourcis) : Annuler, Rétablir et Supprimer reprennent l'état.
-        mettreAJourBoutonsHistorique: function() { mettreAJourBoutonsUndoRedo(); mettreAJourBoutonSupprimer(); },
+        mettreAJourBoutonsHistorique: _versLeMoteur('mettreAJourBoutonsHistorique', function() { mettreAJourBoutonsUndoRedo(); mettreAJourBoutonSupprimer(); }),
         setContext: setContext,
         // Mode
         activerAnnotation: activerAnnotation,
@@ -3911,14 +3486,14 @@
         basculerAnnotation: basculerAnnotation,
         estActif: estActif,
         // Undo/Redo
-        annuler: annulerGeste,
-        retablir: retablir,
+        annuler: _versLeMoteur('annuler', annulerGeste),
+        retablir: _versLeMoteur('retablir', retablir),
         // Actions
-        dupliquerSelection: dupliquerSelection,
+        dupliquerSelection: _versLeMoteur('dupliquerSelection', dupliquerSelection),
         copierSelection: copierSelection,
         collerAnnotations: collerAnnotations,
-        supprimerSelection: supprimerSelection,
-        effacerPage: effacerPage,
+        supprimerSelection: _versLeMoteur('supprimerSelection', supprimerSelection),
+        effacerPage: _versLeMoteur('effacerPage', effacerPage),
         sauvegarderAnnotation: sauvegarderAnnotation,
         // Accesseurs
         getAnnotationCourante: getAnnotationCourante,

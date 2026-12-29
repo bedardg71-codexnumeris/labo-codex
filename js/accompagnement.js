@@ -434,6 +434,13 @@ function afficherHover(cible, auToucher, sansContour) {
     bulle.classList.remove('tooltip-visible');
 
     requestAnimationFrame(() => {
+        // #1356 (29 déc. 2026) : entre la préparation et cette image, un défilement (ou la fin du survol) a pu fermer la
+        // bulle, ou une autre la prendre. La montrer quand même laissait une bulle que plus rien ne tenait pour ouverte,
+        // donc que rien ne refermait.
+        if (hoverBulleActive !== bulle || hoverCibleActive !== cible) {
+            if (!hoverBulleActive) bulle.classList.remove('tooltip-mesure');
+            return;
+        }
         hoverPositionnerBulle(cible, bulle);
         bulle.classList.remove('tooltip-mesure');
         bulle.classList.add('tooltip-visible');

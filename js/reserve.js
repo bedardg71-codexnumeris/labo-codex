@@ -177,8 +177,17 @@ var CLES_SANS_FILTRE = [
 var CLES_FILTRER_PAR_GC = [
     'corbeilleFichiers',
     'fichiersTravaux_backup_v1',
-    'corbeilleFichiers_backup_v1'
+    'corbeilleFichiers_backup_v1',
+    // Tableau blanc, lot B (28 déc. 2026) : les fiches des tableaux. Un tableau porte le travail d'un groupe et n'a
+    // aucun fichier à côté : ceux du groupe archivé partent avec lui ; les tableaux communs (sans `groupeCoursId`) ne
+    // partent pas. Le contenu de chacun vit dans sa propre clé : voir `PREFIXE_CONTENU_TABLEAU`.
+    'tableauxBlancs'
 ];
+
+// Tableau blanc, lot B : `tableauBlanc_<id>`, le contenu d'un tableau. Il part si, et seulement si, la fiche de ce
+// tableau part (règle 'tableau') : jamais une fiche sans son contenu, jamais un contenu sans sa fiche.
+var NOM_LISTE_TABLEAUX = 'tableauxBlancs';
+var PREFIXE_CONTENU_TABLEAU = 'tableauBlanc_';
 
 // #1021 + #829 : familles composées `<nom><groupeCoursId>` — seule celle du groupe archivé part.
 var PREFIXES_PAR_GC = [
@@ -216,14 +225,21 @@ var CLES_EXCLUES_ARCHIVE = [
     'appreciationEnseignement',
     // De même pour `portraitGroupe` : seule `portraitGroupe_gc_<id>` est écrite.
     'portraitGroupe',
+    // Tableau blanc, lot B (28 déc. 2026) : le nom seul de `tableauBlanc` n'est jamais écrit ; le contenu d'un tableau
+    // vit dans `tableauBlanc_<id>` (règle 'tableau').
+    'tableauBlanc',
     // Tableau blanc, lot A (27 déc. 2026) : les documents du tableau blanc ne voyagent pas dans l'archive d'un groupe,
     // comme avant ce lot (leur liste était alors hors du trimestre). Leurs fichiers n'y sont pas non plus.
+    // Tableau blanc, lot C (28 déc. 2026) : les images posées sur les tableaux. La liste est celle du TRIMESTRE (une image
+    // peut servir à deux tableaux de deux groupes) : elle ne part pas, et ses fichiers non plus. Un tableau archivé
+    // garde donc ses images sur CET appareil seulement ; ailleurs, il montre « Image absente de cet appareil ».
+    'imagesTableauBlanc',
     'fichiersModelisation'
 ];
 
 /**
  * #1021 — La règle d'une clé du trimestre (sans son préfixe) dans l'archive d'un groupe :
- * 'eleves', 'copies', 'annotations', 'groupe', 'par-gc', 'suffixe-gc', 'par-da',
+ * 'eleves', 'copies', 'annotations', 'groupe', 'par-gc', 'suffixe-gc', 'par-da', 'tableau',
  * 'sans-filtre', 'exclue' ; `null` pour une clé que personne n'a classée. Une clé `null`
  * ne part pas (elle partait entière avant le lot) : le banc exige une règle pour chaque
  * nom du registre des trimestres (CLES_NAMESPACEES).
@@ -234,6 +250,7 @@ function _classerCleTrimestre(nomCourt) {
     if (nomCourt === 'annotationsTravaux') return 'annotations';
     if (nomCourt === 'groupesCours') return 'groupe';
     if (nomCourt.indexOf('jetonsEtudiants_') === 0) return 'exclue';   // #1043 : stock sans lecteur, ne voyage plus
+    if (nomCourt.indexOf(PREFIXE_CONTENU_TABLEAU) === 0) return 'tableau';   // lot B : suit la fiche de son tableau
     if (PREFIXES_PAR_GC.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'suffixe-gc';
     // #1043 : par élève aussi ; `_filtrerParDA` ne garde que la clé du cours du groupe, et connaît la forme par pratique.
     if (PREFIXES_PAR_COURS.some(function(p) { return nomCourt.indexOf(p) === 0; })) return 'par-da';
@@ -245,6 +262,31 @@ function _classerCleTrimestre(nomCourt) {
     if (CLES_SANS_FILTRE.indexOf(nomCourt) !== -1) return 'sans-filtre';
     if (CLES_EXCLUES_ARCHIVE.indexOf(nomCourt) !== -1) return 'exclue';
     return null;
+}
+
+/**
+ * Tableau blanc, lot B (28 déc. 2026) — les tableaux du groupe archivé : la fiche (liste `tableauxBlancs`, par son
+ * `groupeCoursId`) et le contenu (`tableauBlanc_<id>`) partent ENSEMBLE. Un contenu ne part que pour une fiche du
+ * groupe ; une fiche dont le contenu manque ne part pas. Les tableaux communs (sans groupe) ne partent pas.
+ * Écrit dans `donnees` ; rend les clés du trimestre SANS celles des tableaux, que la boucle n'a plus à classer.
+ */
+async function _collecterLesTableaux(prefixe, clesTrimestre, groupeCoursId, donnees) {
+    var cleListe = prefixe + NOM_LISTE_TABLEAUX;
+    var fiches = clesTrimestre.indexOf(cleListe) !== -1 ? await db.get(cleListe, null) : null;
+    var duGroupe = [];
+    for (var i = 0; Array.isArray(fiches) && i < fiches.length; i++) {
+        var fiche = fiches[i];
+        if (!fiche || !fiche.id || fiche.groupeCoursId !== groupeCoursId) continue;
+        var cleContenu = prefixe + PREFIXE_CONTENU_TABLEAU + fiche.id;
+        var contenu = await db.get(cleContenu, null);
+        if (contenu === null || contenu === undefined) continue;
+        duGroupe.push(fiche);
+        donnees[cleContenu] = contenu;
+    }
+    if (duGroupe.length > 0) donnees[cleListe] = duGroupe;
+    return clesTrimestre.filter(function(c) {
+        return c !== cleListe && c.indexOf(prefixe + PREFIXE_CONTENU_TABLEAU) !== 0;
+    });
 }
 
 /** `{ [da]: … }` → la part des DA du groupe, ou null. */
@@ -860,6 +902,10 @@ async function _collecterDonnees(trimestre, gc, onProg, options) {
         }
     }
 
+    // 2 bis) Tableau blanc, lot B : les tableaux du groupe, fiche et contenu ensemble, pris AVANT la boucle ; leurs
+    //    clés en sortent (l'ordre des clés n'est pas garanti).
+    clesTrimestre = await _collecterLesTableaux(prefixe, clesTrimestre, groupeCoursId, donnees);
+
     // 3) Itérer les autres clés du trimestre
     for (var i = 0; i < clesTrimestre.length; i++) {
         var cleComplete = clesTrimestre[i];
@@ -997,6 +1043,26 @@ async function _collecterDonnees(trimestre, gc, onProg, options) {
 }
 
 /**
+ * Tableau blanc, lot C (28 déc. 2026) — combien de tableaux du groupe portent des images. Leurs fichiers ne partent pas
+ * dans l'archive (`CLES_EXCLUES_ARCHIVE`) : la fenêtre le dit avant qu'on archive.
+ * @param {Array} fiches - la liste `tableauxBlancs` du trimestre
+ * @param {string} groupeCoursId
+ * @returns {number}
+ */
+function _tableauxAvecImages(fiches, groupeCoursId) {
+    return (Array.isArray(fiches) ? fiches : []).filter(function(f) {
+        return f && f.groupeCoursId === groupeCoursId && Array.isArray(f.images) && f.images.length > 0;
+    }).length;
+}
+
+/** La phrase de la fenêtre d'archive sur les images des tableaux ; vide quand aucun tableau du groupe n'en porte. */
+function _direLesImagesDesTableaux(n) {
+    if (!(n > 0)) return '';
+    return (n === 1 ? '1 tableau de ce groupe porte des images' : n + ' tableaux de ce groupe portent des images') +
+        '\u00a0: elles ne partent pas dans l\u2019archive. Elles restent sur cet appareil et dans le codex.';
+}
+
+/**
  * 1.293 (lot D) : ce qu'un groupe-cours d'un trimestre NOMMÉ tient en base, dans la forme qu'une archive
  * rend à sa lecture (`{ meta, donnees, dossier }`). Le geste de clôture en tire le codex data anonymisé
  * sans passer par un fichier. Tout se lit par `<trimestre>_…` : jamais par le trimestre actif, puisqu'on
@@ -1114,6 +1180,7 @@ async function estimerVersement(trimestre, groupeCoursId) {
         nombreEtudiants: etudiantsFiltres.length,
         nombreFichiers: fichiersFiltres.length,
         tailleEstimee: tailleTravaux,
+        tableauxAvecImages: _tableauxAvecImages(db.getSync(prefixe + NOM_LISTE_TABLEAUX, []), groupeCoursId),
         gc: gc,
         dossier: _nomDossier(trimestre, gc)
     };
@@ -1883,7 +1950,8 @@ async function _afficherEstimation() {
             '<div><strong>Étudiants :</strong> ' + est.nombreEtudiants + '</div>' +
             '<div><strong>Clés trimestre :</strong> ' + est.nombreCles + '</div>' +
             '<div><strong>Fichiers travaux :</strong> ' + est.nombreFichiers +
-                ' (~' + _echapper(window.TailleFichier.dire(est.tailleEstimee)) + ')</div>';
+                ' (~' + _echapper(window.TailleFichier.dire(est.tailleEstimee)) + ')</div>' +
+            (est.tableauxAvecImages > 0 ? '<div id="reserve-images-tableaux">' + _echapper(_direLesImagesDesTableaux(est.tableauxAvecImages)) + '</div>' : '');   // security-ok: _echapper() passe par echapperHtml
     } catch (e) {
         console.warn('[Archives] Erreur estimation:', e);
         apercu.innerHTML = '<span style="color: var(--texte-rouge);">Erreur : ' + _echapper(e.message || e) + '</span>';   // security-ok: _echapper() passe par echapperHtml (défini plus haut dans ce fichier)
@@ -2108,6 +2176,9 @@ window.Reserve = {
     hydrateDepuisFSAPI: _hydrateManifesteDepuisFSAPI,
     // #1021 : la règle de chaque clé du trimestre (le banc la demande pour tout le registre).
     classerCleTrimestre: _classerCleTrimestre,
+    // Tableau blanc, lot C : ce que la fenêtre d'archive dit des images des tableaux (jugé en Vitest).
+    _tableauxAvecImages: _tableauxAvecImages,
+    _direLesImagesDesTableaux: _direLesImagesDesTableaux,
     // 1.293 (lot D) : la lecture d'un groupe-cours en base, pour le codex data anonymisé de la clôture.
     lireGroupeCoursEnBase: lireGroupeCoursEnBase,
     // E1 (#1022) : l'archive d'un trimestre entier (reserve-trimestre.js) passe par le même

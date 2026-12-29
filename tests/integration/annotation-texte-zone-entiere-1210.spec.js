@@ -16,6 +16,9 @@ const racineProjet = path.resolve(__dirname, '..', '..');
 // LE BANC : celui de #889, le module seul dans une page nue.
 
 const SOURCE = readFileSync(path.join(racineProjet, 'js', 'travaux-annotation.js'), 'utf8');
+// ↻ 28 déc. 2026 (tableau blanc, lot B2) : le dessin des formes, du texte et des tampons vit dans js/annotation-dessin.js,
+// partagé avec le tableau. Le vrai module est monté avec Annoter : ce banc juge toujours le vrai dessin.
+const DESSIN = readFileSync(path.join(racineProjet, 'js', 'annotation-dessin.js'), 'utf8');
 const DIX_LIGNES = Array.from({ length: 10 }, (_, i) => 'Ligne numéro ' + (i + 1) + ' du commentaire dicté').join('\n');
 
 async function monter(page, texte = { id: 'TXT_1', x: 0.1, y: 0.1, text: DIX_LIGNES, fontSize: 20, color: '#ff0000', width: 0.6 }) {
@@ -35,6 +38,8 @@ async function monter(page, texte = { id: 'TXT_1', x: 0.1, y: 0.1, text: DIX_LIG
         window.travauxStockage = { obtenirAnnotationFichier: () => annotation, sauvegarderAnnotation() {} };
         window.__annotation = annotation;
     }, texte);
+    await page.addStyleTag({ path: path.join(racineProjet, 'styles.css') });   // la zone et ses coins tiennent leur mise en page de la feuille
+    await page.addScriptTag({ content: DESSIN });
     await page.addScriptTag({ content: SOURCE });
     await page.evaluate(() => {
         travauxAnnotation.setContext({ canvasAnnotation: document.getElementById('travaux-canvas-annotation') });
@@ -52,7 +57,7 @@ const cliquer = (page, x, y) => page.evaluate(([x, y]) => {
 const zone = (page) => page.evaluate(() => {
     const t = document.getElementById('travaux-texte-inline');
     return t && {
-        valeur: t.value, largeur: t.offsetWidth, hauteur: t.offsetHeight, clientH: t.clientHeight, scrollH: t.scrollHeight,
+        valeur: t.value, largeur: t.clientWidth, hauteur: t.offsetHeight, clientH: t.clientHeight, scrollH: t.scrollHeight,
         debut: t.selectionStart, fin: t.selectionEnd
     };
 });
@@ -95,7 +100,7 @@ test.describe('#1210 · la zone du bloc de texte', () => {
         await monter(page);
         await cliquer(page, 95, 108);
         const avant = (await zone(page)).hauteur;
-        for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+Enter');
+        for (let i = 0; i < 4; i++) await page.keyboard.press('Enter');
         const apres = await zone(page);
         expect(apres.hauteur).toBeGreaterThan(avant);
         expect(apres.scrollH).toBeLessThanOrEqual(apres.clientH);
@@ -121,19 +126,22 @@ test.describe('#1210 · la zone du bloc de texte', () => {
         const debut = await zone(page);
         expect(debut.valeur).toBe('');
         expect(await page.evaluate(() => document.getElementById('travaux-texte-inline').style.maxWidth)).toBe('');
-        for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+Enter');
+        for (let i = 0; i < 5; i++) await page.keyboard.press('Enter');
         const apres = await zone(page);
         expect(apres.hauteur).toBeGreaterThan(debut.hauteur);
         expect(apres.scrollH).toBeLessThanOrEqual(apres.clientH);
     });
 
-    test('créer un bloc avec Entrée, puis cliquer ailleurs : un seul bloc', async ({ page }) => {
+    test('Entrée change de ligne ; Échap garde le bloc, et cliquer ailleurs n’en crée pas un second', async ({ page }) => {
         await monter(page, null);
         await cliquer(page, 100, 100);
         await page.keyboard.type('Un commentaire');
         await attendrePret(page);
         await page.keyboard.press('Enter');
+        await page.keyboard.type('et sa suite');
+        await page.keyboard.press('Escape');
+        expect(await zone(page)).toBeNull();
         await cliquerDehors(page);
-        expect((await blocs(page)).map((b) => b.text)).toEqual(['Un commentaire']);
+        expect((await blocs(page)).map((b) => b.text)).toEqual(['Un commentaire\net sa suite']);
     });
 });

@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './attendre-application.js';
 import { flecheVers } from './fleches-de-banc.js';
 import { saisir } from './classe-de-banc.js';
+import { avecJournal } from './journal-d-echec.js';
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..', '..'), 'index.html');
@@ -154,7 +155,9 @@ export async function peuplerUnTrimestreReel(page) {
     await page.selectOption('#v2-disciplineCours', '601 Français (langue et littérature)');
     await saisir(page, '#v2-ponderation', '2-2-3');
     await page.click('#v2-btnCreerCours');
-    await expect.poll(() => page.evaluate(() => (db.getSync('cours', []) || []).length)).toBe(1);
+    // #1344 : parfois aucun cours n'est créé, sans cause établie ; l'échec dit ce que le formulaire portait.
+    await avecJournal(page, ['#v2-codeCours', '#v2-nomCours', '#v2-disciplineCours', '#v2-ponderation', '#v2-btnCreerCours'], () =>
+        expect.poll(() => page.evaluate(() => (db.getSync('cours', []) || []).length)).toBe(1));
     await ouvrirBloc(page, 'accordeon-enseignant', 'nouveauProfilEnseignantV2');
     await saisir(page, '#v2-ens-prenom', 'Camille');
     await saisir(page, '#v2-ens-nom', 'Fictive');

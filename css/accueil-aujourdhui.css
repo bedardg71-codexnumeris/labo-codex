@@ -162,6 +162,10 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .accueil-pied-codex-numeris { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-left: 0; }
 .accueil-pied-build { font-size: inherit; }   /* la taille de la version (Grégoire, 12 déc., 8 h 47) */
 .accueil-pied-version, .accueil-pied-tagline { font-size: var(--taille-controle); }
+/* « – la 1.311.0 est prête. Recharger » (29 déc. 2026) : reste là tant que la version attend, bandeau fermé ou manqué. */
+.accueil-pied-version-prete { font-size: var(--taille-controle); color: var(--texte-principal); }
+.accueil-pied-recharger { min-height: 32px; padding: 0; background: none; border: none; font: inherit; font-weight: 600; color: var(--accent-primaire); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.accueil-pied-recharger:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 4px; }
 .accueil-pied-logo-link:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 4px; border-radius: 4px; }
 /* « Par où commencer ? » (les trois métiers) au bas de la page, sous « À propos » (Grégoire, 8 déc. 2026, 19 h 13). */
 .accueil-portes-bas { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--bordure-claire); }
@@ -314,3 +318,13 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .ico-acc-stylo { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+U3R5bG88L3RpdGxlPjxwYXRoIGQ9Ik0xNi41IDMuNWEyLjEgMi4xIDAgMCAxIDMgM0w4IDE4bC00IDEgMS00WiIvPjxwYXRoIGQ9Ik0xNC41IDUuNWwzIDMiLz48L3N2Zz4="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+U3R5bG88L3RpdGxlPjxwYXRoIGQ9Ik0xNi41IDMuNWEyLjEgMi4xIDAgMCAxIDMgM0w4IDE4bC00IDEgMS00WiIvPjxwYXRoIGQ9Ik0xNC41IDUuNWwzIDMiLz48L3N2Zz4="); }
 .ico-acc-aide { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+QWlkZTwvdGl0bGU+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iOSIvPjxwYXRoIGQ9Ik05LjUgOS40YTIuNiAyLjYgMCAwIDEgNSAxYzAgMS43LTIuNSAyLjEtMi41IDMuN00xMiAxN2guMDEiLz48L3N2Zz4="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+QWlkZTwvdGl0bGU+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iOSIvPjxwYXRoIGQ9Ik05LjUgOS40YTIuNiAyLjYgMCAwIDEgNSAxYzAgMS43LTIuNSAyLjEtMi41IDMuN00xMiAxN2guMDEiLz48L3N2Zz4="); }
 .ico-acc-pivoter { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+UGl2b3RlcjwvdGl0bGU+PHBhdGggZD0iTTIwIDEyYTggOCAwIDEgMS0yLjMtNS42Ii8+PHBhdGggZD0iTTIwIDR2NC41aC00LjUiLz48L3N2Zz4="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+UGl2b3RlcjwvdGl0bGU+PHBhdGggZD0iTTIwIDEyYTggOCAwIDEgMS0yLjMtNS42Ii8+PHBhdGggZD0iTTIwIDR2NC41aC00LjUiLz48L3N2Zz4="); }
+
+/* LE BAS DE PAGE, LE MÊME SUR TOUS LES ACCUEILS (29 déc. 2026, Grégoire) : vue étendue, vue simple, orthopédagogie et
+   centre d'aide (l'écran « accueil » de la vue des services). Un seul élément, sous les sections (index.html,
+   #pied-de-page) ; aucune autre page ne le montre. Un navigateur sans `:has()` (« trop ancien ») le garde partout. */
+.accueil-pied { margin: 0 var(--espacement-grand); padding-bottom: 40px; }
+.accueil-page { padding-bottom: 30px; }
+.accueil-pied[hidden] { display: none; }
+.conteneur:not(:has(#section-accueil.active, #section-simple-accueil.active, #section-orthopedagogie.active [data-ortho-ecran="accueil"])) > .accueil-pied { display: none; }
+body:is(.vue-simple, .vue-ortho) :is(.accueil-pied-lien, .accueil-pied-recharger) { min-height: 44px; }   /* le plancher des cibles de ces vues */
+body:is(.vue-simple, .vue-ortho) .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13px; }   /* suit le mot, centré dans 44 px au lieu de 32 */

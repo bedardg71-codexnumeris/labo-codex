@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { jugerLePied } from './harness/pied-de-page-de-banc.js';
 
 // =======================================================================
 // « L'ACCUEIL ÉPURÉ » — 7 NOVEMBRE 2026 (consigne de Grégoire, esquisse 64)
@@ -14,7 +15,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 //   · plus d'« Utilitaires » ni d'« Aide », plus de case « Données démo » ni « Assistance » ;
 //   · neuf tâches, trois colonnes tant qu'une carte garde 260 px, chacune dit où elle mène, et
 //     y mène ; icônes d'une seule couleur, celle des liens ;
-//   · pied de page à deux moitiés symétriques, logos à la même hauteur.
+//   · pied de page centré (`harness/pied-de-page-de-banc.js`).
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -163,30 +164,10 @@ test('« Explorer » entre dans la démo ; « Quitter la démo », dans le bande
 // (décision 4 de la consigne). Les trois essais d'ici (les huit outils, leurs destinations, « Régler ma pratique ») ont
 // leur suite dans accueil-tes-outils-2026-12-27.spec.js, qui garde la vérification de CHAQUE destination.
 
-test('pied de page : deux moitiés symétriques autour d\'un filet, logos à la même hauteur ; « Nouveautés » ouvre les nouveautés', async ({ page }) => {
+// ↻ 29 déc. 2026 (#1354) : le pied est centré depuis le 13 déc. ; à 820 et 390 px, `pied-de-page-et-assistance-2026-11-10`.
+test('pied de page : la version, « Nouveautés » qui s\'ouvre, le logo de Codex Numeris et sa devise, centrés', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
-    const g = await page.evaluate(() => {
-        const r = (s) => document.querySelector(s).getBoundingClientRect();
-        const app = r('.accueil-pied-application'), cn = r('.accueil-pied-codex-numeris');
-        // 8 déc. 2026 : le logo Luciole a deux versions (claire, sombre), une seule affichée ; on lit les logos visibles.
-        const logos = [...document.querySelectorAll('.accueil-pied-logo')].map((i) => i.getBoundingClientRect()).filter((l) => l.height > 0);
-        return {
-            gauche: app.width, droite: cn.width,
-            filet: getComputedStyle(document.querySelector('.accueil-pied-application')).borderRightWidth,
-            logos: logos.map((l) => Math.round(l.height)),
-            logosAlignes: Math.abs((logos[0].top + logos[0].height / 2) - (logos[1].top + logos[1].height / 2)),
-            version: document.querySelector('.accueil-pied-version').textContent.trim(),
-            blogue: document.querySelector('.accueil-pied-codex-numeris a.accueil-pied-lien').textContent.trim()
-        };
-    });
-    expect(Math.abs(g.gauche - g.droite)).toBeLessThanOrEqual(1);
-    expect(g.filet).toBe('1px');
-    expect(g.logos).toEqual([46, 46]);   // le logo Luciole, celui de l'en-tête (8 déc. 2026), à la hauteur de Codex Numeris
-    expect(g.logosAlignes).toBeLessThanOrEqual(1);
-    expect(g.version).toMatch(/^Bêta publique \d+\.\d+\.\d+ · build \d{4}-\d{4}$/);   // le build à côté (11 nov. 2026)
-    expect(g.blogue).toBe('Le blog : codexnumeris.org (s’ouvre dans un nouvel onglet)');
-    await page.getByRole('button', { name: /^Nouveautés/ }).click();
-    await expect(page.locator('#modal-nouveautes, .modal-overlay.actif').first()).toBeVisible();
+    await jugerLePied(page, '1180 px');
 });
 
 // ↻ Lot « Les deux parcours » (8 nov. 2026) : la visite et sa bulle « Bienvenue » sont retirées ; le lien
