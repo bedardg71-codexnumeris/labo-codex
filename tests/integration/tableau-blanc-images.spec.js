@@ -11,7 +11,7 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
-import { fichiersEnBaseSousLinux } from './harness/fichiers-en-base-linux.js';
+import { fichiersEnBaseSousWebkit } from './harness/fichiers-en-base-webkit.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -44,7 +44,7 @@ async function preparer(page) {
 }
 
 async function demarrer(page, espace = ESPACE) {
-    await fichiersEnBaseSousLinux(page);
+    await fichiersEnBaseSousWebkit(page);
     await page.goto(indexHtml);
     await attendreApplication(page);
     await page.evaluate(async (donnees) => {
@@ -775,7 +775,7 @@ test.describe('images du tableau · le codex', () => {
         const ailleurs = await contexte.newPage();
         ailleurs.setDefaultTimeout(20000);
         ailleurs.on('dialog', (d) => d.accept().catch(() => {}));
-        await fichiersEnBaseSousLinux(ailleurs);
+        await fichiersEnBaseSousWebkit(ailleurs);
         await ailleurs.goto(indexHtml);
         await attendreApplication(ailleurs);
         await preparer(ailleurs);

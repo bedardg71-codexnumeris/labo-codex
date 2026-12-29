@@ -37,6 +37,6 @@ Contenu, sur `assemblage/1.311.0-2026-12-29` (sommet : le sha donné au lancemen
 ## Fait dans le nuage avant ce mandat
 
 - Vitest entier vert sur la réunion complète, Polygone compris.
-- Mise à jour réelle 1.310.0 vers 1.311.0 sous Chromium et WebKit de Linux, codex fictif et démo : aucune clé changée, aucune note changée (jouée sur la release, avant 360, 362, 364, 368 et 370).
+- Mise à jour réelle 1.310.0 vers 1.311.0 sous Chromium et WebKit de Linux, codex fictif et démo : aucune clé changée, aucune note changée (rejouée sur 243f4e74b, contenu complet).
 - Un défaut propre à Safari trouvé et corrigé (915c60f38) : dans Annoter, un mot court prenait toute la largeur jusqu'au bord de la page.
-- Bancs du tableau blanc accordés à WebKit. `harness/fichiers-en-base-linux.js` n'agit que sous Linux : sur le Mac, les photos passent par le vrai rangement de fichiers. Un rouge des bancs `tableau-blanc-images`, `-partage` ou `-bibliotheque` sur le Mac n'a donc PAS été vu avant.
+- Bancs du tableau blanc accordés à WebKit. `harness/fichiers-en-base-webkit.js` range les photos en octets sous WebKit, sur le Mac comme sous Linux : les fenêtres éphémères de Playwright refusent un Blob en base (famille A). Le verdict ne juge donc PAS le vrai rangement des photos : il a été vérifié à part, sur le Mac, dans un profil permanent et sans relais (243f4e74b) : les 36 essais des trois bancs sont verts.

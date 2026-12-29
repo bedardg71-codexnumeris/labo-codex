@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
-import { fichiersEnBaseSousLinux } from './harness/fichiers-en-base-linux.js';
+import { fichiersEnBaseSousWebkit } from './harness/fichiers-en-base-webkit.js';
 
 const JSZip = createRequire(import.meta.url)('../../libs/jszip.min.js');
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -32,7 +32,7 @@ async function appareil(page) {
     page.setDefaultTimeout(20000);
     page.erreurs = [];
     page.on('pageerror', (e) => page.erreurs.push(String(e)));
-    await fichiersEnBaseSousLinux(page);
+    await fichiersEnBaseSousWebkit(page);
     await page.goto(indexHtml);
     await attendreApplication(page);
     await page.evaluate(async (d) => { Object.keys(d).forEach((k) => db.setSync(k, d[k])); await db.flush(); }, ESPACE);

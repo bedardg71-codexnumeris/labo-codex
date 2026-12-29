@@ -20,7 +20,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
-import { fichiersEnBaseSousLinux } from './harness/fichiers-en-base-linux.js';
+import { fichiersEnBaseSousWebkit } from './harness/fichiers-en-base-webkit.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -49,7 +49,7 @@ async function preparer(page) {
 }
 
 async function demarrer(page, espace = ESPACE) {
-    await fichiersEnBaseSousLinux(page);
+    await fichiersEnBaseSousWebkit(page);
     await page.goto(indexHtml);
     await attendreApplication(page);
     await page.evaluate(async (donnees) => {
@@ -557,7 +557,7 @@ test.describe('tableau vide · par groupe et par trimestre', () => {
     });
 
     test('sans trimestre : « + Tableau » est inactif et dit pourquoi ; rien n\'est écrit', async ({ page }) => {
-        await fichiersEnBaseSousLinux(page);
+        await fichiersEnBaseSousWebkit(page);
         await page.goto(indexHtml);
         await attendreApplication(page);
         await preparer(page);
@@ -686,7 +686,7 @@ test.describe('tableau vide · le codex', () => {
         const ailleurs = await contexte.newPage();
         ailleurs.setDefaultTimeout(20000);
         ailleurs.on('dialog', (d) => d.accept().catch(() => {}));
-        await fichiersEnBaseSousLinux(ailleurs);
+        await fichiersEnBaseSousWebkit(ailleurs);
         await ailleurs.goto(indexHtml);
         await attendreApplication(ailleurs);
         await preparer(ailleurs);
