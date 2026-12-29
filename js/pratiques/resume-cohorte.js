@@ -13,7 +13,8 @@
      1. RÉUNION (D4). Plusieurs groupes se réunissent s'ils ont le même cours et la même pratique. Sinon la réunion
         est refusée, et la raison est rendue ('cours-differents', 'pratiques-differentes').
      2. ÉTAGE 1, LES OBJETS SUIVIS. Pour chaque objet (critère du cours, objectif ou cible), le nombre d'élèves dans
-        chaque état. Un élève dont la lecture ne porte pas l'objet est compté « sans repère ».
+        chaque état. Un élève dont la lecture ne porte pas l'objet est compté « sans repère ». La RAISON d'un « sans
+        repère » est celle que l'objet suivi a rendue ; elle est comptée, pas déduite (29 déc.).
      3. ÉTAGE 2, LES ZONES. La position de la note devant les deux seuils, comptée sur les notes constructibles.
      4. ÉTAGE 3, LES NOTES. Médiane, plus basse et plus haute, sur les notes constructibles. Une note « non
         constructible » est comptée À PART : elle ne vaut jamais 0.
@@ -28,6 +29,7 @@
 
    API (window.ResumeCohorte)
      cleDuNom(nom) · reunionPossible(relectures) · resumer(relectures, options) · aligner(colonnes, paires)
+     echellesEmployees(evaluations, echelles) · empreinteDeLEchelle(echelle) · grouperParEmpreinte(entrees)   (29 déc.)
      seuilsDeLEchelle(echelle) · ecartDeSeuils(listeDeSeuils) · clePaire(a, b)
    =============================== */
 
@@ -112,6 +114,8 @@ function _mediane(valeurs) {
 function _compteVide() { return { defi: 0, progression: 0, force: 0, sansRepere: 0 }; }
 function _etatConnu(etat) { return ETATS.indexOf(etat) !== -1 ? etat : 'sansRepere'; }
 
+function _compterUneRaison(raisons, raison, n) { raisons[raison] = (raisons[raison] || 0) + n; }
+
 function _compterLesObjets(eleves, grilles) {
     var origines = _originesDesCriteres(eleves);
     var ordre = [];
@@ -130,17 +134,21 @@ function _compterLesObjets(eleves, grilles) {
                     ponderations: Object.keys(source.ponderations).map(function(k) { return source.ponderations[k]; }).sort(function(a, b) { return a - b; }),
                     types: Object.keys(source.types).sort(),
                     descriptions: _descriptions(ids, grilles),
-                    comptes: _compteVide(), lus: 0
+                    comptes: _compteVide(), raisons: {}, lus: 0
                 };
                 ordre.push(id);
             }
-            parId[id].comptes[_etatConnu(o.etat)]++;
+            var etat = _etatConnu(o.etat);
+            parId[id].comptes[etat]++;
+            if (etat === 'sansRepere') _compterUneRaison(parId[id].raisons, o.raison || 'inconnue', 1);
             parId[id].lus++;
         });
     });
     return ordre.map(function(id) {
         var objet = parId[id];
-        objet.comptes.sansRepere += eleves.length - objet.lus;   // règle 2 : l'élève dont la lecture ne porte pas l'objet
+        var absents = eleves.length - objet.lus;   // règle 2 : l'élève dont la lecture ne porte pas l'objet
+        objet.comptes.sansRepere += absents;
+        if (absents > 0) _compterUneRaison(objet.raisons, 'aucun-niveau', absents);
         delete objet.lus;
         return objet;
     });
@@ -358,6 +366,63 @@ function ecartDeSeuils(listeDeSeuils) {
     return Object.keys(vus).length > 1;
 }
 
+/* ------------------------------------------------------------------ Les échelles que les évaluations emploient (29 déc.) */
+
+function _utilisable(e) { return !!e && _liste(e.niveaux).length > 0; }
+
+/** L'échelle qu'un identifiant désigne : la règle de `obtenirEchelleResolue` (profil-etudiant-calculs.js), reprise pour rester pur. */
+function _echelleCitee(id, echelles) {
+    var liste = _liste(echelles).filter(Boolean);
+    if (id) {
+        var nommee = liste.filter(function(e) { return String(e.id) === id || String(e.idOriginal || '') === id; })[0];
+        return _utilisable(nommee) ? nommee : null;
+    }
+    var utilisables = liste.filter(_utilisable);
+    return utilisables.length === 1 ? utilisables[0] : null;
+}
+
+/**
+ * Les échelles que ces évaluations emploient, chacune avec son nombre d'évaluations, la plus employée d'abord.
+ * `etat` : 'avec-seuils', 'sans-seuils', 'pratique' (l'échelle vit dans la pratique) ou 'introuvable'.
+ * @returns {Array<{id:string, echelle:?Object, compte:number, etat:string}>}
+ */
+function echellesEmployees(evaluations, echelles) {
+    var parId = {};
+    _liste(evaluations).forEach(function(evaluation) {
+        if (!evaluation) return;
+        var cite = evaluation.echelleId ? String(evaluation.echelleId) : '';
+        var echelle = _echelleCitee(cite, echelles);
+        var id = echelle ? String(echelle.id) : cite;
+        if (!parId[id]) {
+            var etat = echelle ? (seuilsDeLEchelle(echelle) ? 'avec-seuils' : 'sans-seuils') : (cite.indexOf('pratique-') === 0 ? 'pratique' : 'introuvable');
+            parId[id] = { id: id, echelle: echelle, compte: 0, etat: etat };
+        }
+        parId[id].compte++;
+    });
+    return Object.keys(parId).map(function(id) { return parId[id]; })
+        .sort(function(a, b) { return (b.compte - a.compte) || (a.id < b.id ? -1 : 1); });
+}
+
+/** Ce qui fait que deux échelles se valent pour poser des seuils : mêmes niveaux (code et nom), mêmes plages. L'ordre de saisie ne compte pas. */
+function empreinteDeLEchelle(echelle) {
+    var borne = function(v) { return (v === undefined || v === null || String(v).trim() === '') ? '' : String(Number(v)); };
+    return JSON.stringify(_liste(echelle && echelle.niveaux).filter(function(n) { return n && n.code; }).map(function(n) {
+        return [String(n.code).trim().toUpperCase(), cleDuNom(n.nom || n.code), borne(n.min), borne(n.max)];
+    }).sort(function(a, b) { return a[0] < b[0] ? -1 : 1; }));
+}
+
+/** Range des entrées qui portent une `echelle` par empreinte, dans l'ordre reçu. */
+function grouperParEmpreinte(entrees) {
+    var lots = [];
+    _liste(entrees).forEach(function(entree) {
+        var empreinte = empreinteDeLEchelle(entree.echelle);
+        var lot = lots.filter(function(l) { return l.empreinte === empreinte; })[0];
+        if (!lot) { lot = { empreinte: empreinte, echelles: [] }; lots.push(lot); }
+        lot.echelles.push(entree);
+    });
+    return lots;
+}
+
 var api = {
     ETATS: ETATS.slice(),
     cleDuNom: cleDuNom,
@@ -369,7 +434,10 @@ var api = {
     avecSeuilsPoses: avecSeuilsPoses,
     seuilsInverses: seuilsInverses,
     seuilsDesCodes: seuilsDesCodes,
-    ecartDeSeuils: ecartDeSeuils
+    ecartDeSeuils: ecartDeSeuils,
+    echellesEmployees: echellesEmployees,
+    empreinteDeLEchelle: empreinteDeLEchelle,
+    grouperParEmpreinte: grouperParEmpreinte
 };
 if (typeof window !== 'undefined') window.ResumeCohorte = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

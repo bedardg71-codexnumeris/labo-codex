@@ -19,6 +19,11 @@
    paraît ici marqué « ajouté après coup » avec sa date. Des seuils posés s'appliquent à une copie en mémoire des
    échelles du document relu, jamais à l'échelle du trimestre.
 
+   LE PARCOURS ASSISTÉ (29 déc. 2026, consigne CONSIGNE-2026-12-29-comparaison-parcours-assiste.md). Quatre étapes, sous
+   la frise commune (`ChaineEtapes`) ; `ComparaisonParcours` les décrit et rend les trois premières, ce module tient
+   l'état et les gestes. L'étape 4 est le tableau, qui garde ses propres réglages. Les colonnes se rangent d'office de la
+   plus ancienne à la plus récente (`_ranger`), tant que l'enseignant·e n'a pas changé l'ordre.
+
    API (window.ComparateurTrimestres)
      rendre(hote)   ← appelée par comparateur-pratiques.js quand le mode « Des trimestres » est choisi
      _etat()        ← pour les bancs : les colonnes et ce qu'elles ont calculé
@@ -54,10 +59,17 @@ var _sources = {};        // clé de source → { etat: 'lecture' | 'pret' | 'er
 var _fichiers = [];       // les fichiers anonymisés chargés pendant la visite : { cle, nom, document }
 var _relectures = {};     // mémoire des relectures : clé de groupe + échelle → résultat
 var _calculs = [];        // ce que chaque colonne a calculé au dernier rendu (lu par les bancs)
+var _etape = 'comparer';      // l'étape ouverte du parcours
+var _facon = 'trimestres';    // 'trimestres' ou 'groupes' (des groupes d'un même trimestre, une colonne chacun)
+var _ordreManuel = false;     // l'enseignant·e a changé l'ordre des colonnes
+var _seuilsDuLot = {};        // seuils en cours de choix, par empreinte d'échelle : { suffisance, maitrise, refus }
+var _pairesDecochees = {};    // étape 3 : les paires décochées
+var _pairesVues = {};         // étape 3 : les paires laissées de côté par un geste (mémoire de la visite)
 var _ajouts = null;       // ce que l'enseignant·e a ajouté (relu de la clé gardée à chaque dessin)
 
 var NON_COUVERT = 'Non couvert par l\'application';   // le mot de ConstructionAttributs pour un paramètre que l'application ne règle pas
 var MOT_SEUILS_INVERSES = 'Le seuil de maîtrise ne peut pas être plus bas que le seuil minimal de réussite.';
+var MOT_DEUX_NIVEAUX = 'Choisis les deux niveaux avant de poser les seuils.';
 var MOT_NON_GARDE = 'Cet ajout n’a pas pu être gardé.';
 
 function _esc(s) { return window.echapperHtml(String(s === undefined || s === null ? '' : s)); }
@@ -93,15 +105,17 @@ function _titreDuGroupe(cours, groupe) {
     return morceaux.join(', ') || 'Groupe';
 }
 
-/** Les échelles que les évaluations du groupe emploient (D6 : une seule, elle est choisie d'office). */
-function _echellesEmployees(document, dossier) {
-    var groupe = (document.groupes || {})[dossier] || {};
-    var prefixe = groupe.trimestre ? String(groupe.trimestre) + '_' : '';
-    var vues = {};
-    _liste(groupe[prefixe + 'evaluationsSauvegardees']).forEach(function(e) {
-        if (e && e.echelleId) vues[String(e.echelleId)] = true;
-    });
-    return Object.keys(vues);
+/** Les évaluations d'un groupe du document. */
+function _evaluationsDe(groupe) {
+    var fiche = (groupe.document.groupes || {})[groupe.dossier] || {};
+    var prefixe = fiche.trimestre ? String(fiche.trimestre) + '_' : '';
+    return _liste(fiche[prefixe + 'evaluationsSauvegardees']);
+}
+
+/** Les échelles que les évaluations d'un groupe emploient, seuils posés compris. */
+function _echellesEmployees(groupe) {
+    var document = _documentDe(groupe);
+    return window.ResumeCohorte.echellesEmployees(_evaluationsDe(groupe), document.bibliotheques && document.bibliotheques.echelles);
 }
 
 function _estUnService(coursId) {
@@ -126,8 +140,7 @@ async function _lireUnTrimestre(id) {
             // lui, porte une lettre tirée au hasard à chaque construction.
             cle: 'trimestre:' + id + '#' + g.id,
             titre: _titreDuGroupe(g.cours, g.groupe),
-            document: session.document, dossier: dossier,
-            echellesEmployees: _echellesEmployees(session.document, dossier)
+            document: session.document, dossier: dossier
         });
     }
     return groupes;
@@ -139,8 +152,7 @@ function _lireUnFichier(fichier) {
         return {
             cle: fichier.cle + '#' + dossier,
             titre: _titreDuGroupe(g.cours, g.groupe),
-            document: fichier.document, dossier: dossier,
-            echellesEmployees: _echellesEmployees(fichier.document, dossier)
+            document: fichier.document, dossier: dossier
         };
     });
 }
@@ -233,10 +245,31 @@ function _echelleDuDocument(document, id) {
     return _liste(document.bibliotheques && document.bibliotheques.echelles).filter(function(e) { return e && String(e.id) === String(id); })[0] || null;
 }
 
+/** La seule échelle employée par ces groupes, ou la plus employée si toutes situent la note au même endroit ; null sinon. */
+function _echelleSansAmbiguite(groupes) {
+    var parId = {};
+    groupes.forEach(function(g) {
+        _echellesEmployees(g).forEach(function(e) {
+            if (!e.id) return;   // une évaluation sans échelle nommée ne désigne rien
+            if (!parId[e.id]) parId[e.id] = { id: e.id, echelle: e.echelle, compte: 0 };
+            parId[e.id].compte += e.compte;
+        });
+    });
+    var liste = Object.keys(parId).map(function(id) { return parId[id]; }).sort(function(a, b) { return b.compte - a.compte; });
+    if (liste.length === 0 || liste.some(function(e) { return !e.echelle || !_echelleDuDocument(groupes[0].document, e.id); })) return null;
+    if (liste.length === 1) return liste[0].id;
+    var position = function(e) { return JSON.stringify(window.ResumeCohorte.seuilsDeLEchelle(e.echelle)); };
+    var memes = window.ResumeCohorte.grouperParEmpreinte(liste).length === 1
+        && position(liste[0]) !== 'null' && liste.every(function(e) { return position(e) === position(liste[0]); });
+    return memes ? liste[0].id : null;
+}
+
 /**
  * D6. L'échelle d'une colonne : celle que l'enseignant·e a choisie dans le menu ; sinon celle que le moteur prend
  * sans désignation (celle de la pratique, ou la seule du fichier) ; sinon la SEULE que les groupes de la colonne
  * ont employée. Sinon aucune : la note reste « sans repère » jusqu'au choix.
+ * 29 déc. : plusieurs échelles employées qui ont les mêmes niveaux, les mêmes plages et les mêmes seuils situent la note
+ * au même endroit ; la plus employée est prise d'office (`_echelleSansAmbiguite`).
  */
 function _relireLaColonne(col, groupes) {
     var relire = function(echelleId) { return groupes.map(function(g) { return _relire(g, echelleId); }); };
@@ -249,12 +282,8 @@ function _relireLaColonne(col, groupes) {
     var relectures = relire(null);
     var enVigueur = _echelleEnVigueur(relectures);
     if (enVigueur) return { relectures: relectures, echelleId: enVigueur, choisiePar: 'office' };
-    var employees = {};
-    groupes.forEach(function(g) { g.echellesEmployees.forEach(function(id) { employees[id] = true; }); });
-    var seule = Object.keys(employees);
-    if (seule.length === 1 && _echelleDuDocument(groupes[0].document, seule[0])) {
-        return { relectures: relire(seule[0]), echelleId: seule[0], choisiePar: 'office' };
-    }
+    var seule = _echelleSansAmbiguite(groupes);
+    if (seule) return { relectures: relire(seule), echelleId: seule, choisiePar: 'office' };
     return { relectures: relectures, echelleId: null, choisiePar: null };
 }
 
@@ -271,6 +300,19 @@ function _seuilsDeLaColonne(col, groupe, echelleId) {
         niveaux: _liste(echelle && echelle.niveaux).filter(function(n) { return n && n.code; }),
         seuils: window.ResumeCohorte.seuilsDeLEchelle(echelle), seuilsPoses: poses
     };
+}
+
+/** Les échelles devant lesquelles des cibles sont situées : celle de la pratique « Par standards », pas celle des évaluations. */
+function _echellesDesCibles(relectures) {
+    var ids = {};
+    relectures.forEach(function(r) {
+        _liste(r.eleves).forEach(function(e) {
+            var lecture = e.objetsSuivis || {};
+            if (lecture.mode !== 'cibles') return;
+            _liste(lecture.objets).forEach(function(o) { if (o && o.retenu && o.retenu.echelleId) ids[String(o.retenu.echelleId)] = true; });
+        });
+    });
+    return Object.keys(ids);
 }
 
 /** Ce qu'une colonne montre. `etat` : 'vide', 'lecture', 'erreur', 'sans-groupe', 'echec' (avec `motif`) ou 'pret'. */
@@ -292,6 +334,7 @@ function _calculerLaColonne(col) {
         echelles: _liste(document.bibliotheques && document.bibliotheques.echelles).filter(function(e) { return e && e.id; }),
         echelleId: lu.echelleId, echelleChoisiePar: lu.choisiePar, dateDuChoix: lu.dateDuChoix || null
     }, _seuilsDeLaColonne(col, groupes[0], lu.echelleId), {
+        echellesDesCibles: _echellesDesCibles(lu.relectures),
         resume: window.ResumeCohorte.resumer(lu.relectures, { grilles: document.bibliotheques && document.bibliotheques.grilles })
     });
 }
@@ -498,6 +541,13 @@ function _celluleDesEleves(calcul) {
     return '<span class="comptri-nombre">' + n + '</span> ' + (n > 1 ? 'élèves' : 'élève');
 }
 
+function _colonnesAAligner(calculs) {
+    return calculs.map(function(c, i) {
+        var pret = c.etat === 'pret';
+        return { cle: pret ? c.cle : 'vide-' + i, objets: pret ? c.resume.objets : [] };
+    });
+}
+
 /** SECTION 2 : le résumé de la cohorte, dans l'ordre de D5. */
 function _lignesDuResume(calculs) {
     var nb = calculs.length;
@@ -508,16 +558,14 @@ function _lignesDuResume(calculs) {
 
     // Étage 1 : l'état des objets suivis.
     h += _tete('État des objets suivis', nb, 'comparateur-parametre-tete');
-    var colonnes = calculs.map(function(c, i) {
-        return { cle: prets[i] ? c.cle : 'vide-' + i, objets: prets[i] ? c.resume.objets : [] };
-    });
+    var colonnes = _colonnesAAligner(calculs);
     var alignement = window.ResumeCohorte.aligner(colonnes, _lesAjouts().paires);
     if (alignement.lignes.length === 0) h += _ligne('', calculs.map(function() { return tiret; }));
     alignement.lignes.forEach(function(l) {
         h += _ligne(_esc(l.nom) + _marqueDeLaLigne(l, colonnes), l.cellules.map(function(objet, i) {
             if (!prets[i]) return tiret;
             if (!objet) return '<span class="comparateur-vide">Sans vis-à-vis</span>';
-            return _partsHtml(objet.comptes, calculs[i].resume.eleves);
+            return _partsHtml(objet.comptes, calculs[i].resume.eleves) + window.ComparaisonParcours.raisons(objet.raisons, true);
         }), 'comptri-ligne comptri-ligne-objet');
     });
 
@@ -568,22 +616,334 @@ function _tableau(calculs) {
     return h + '</tbody></table>';
 }
 
-function _dessiner() {
-    if (!_hote) return;
-    _ajouts = null;   // relu de la clé gardée
-    _calculs = _colonnes.map(_calculerLaColonne);
-    var corps = _hote.querySelector('#comptri-corps');
-    if (!corps) return;
-    var defilement = corps.querySelector('.comptri-defilement');
-    var gauche = defilement ? defilement.scrollLeft : 0;
-    corps.innerHTML = _avisDEcart(_calculs)
+/* ════════════════════════════════════════════════════════
+   LE PARCOURS ASSISTÉ (29 déc. 2026) : ce que les étapes lisent
+   ════════════════════════════════════════════════════════ */
+
+function _nomDeLaSource(cleSource) {
+    var s = _listeDesSources().filter(function(x) { return x.cle === cleSource; })[0];
+    return s ? s.nom : cleSource;
+}
+
+function _titreDeLaColonne(col) {
+    return [_nomDeLaSource(col.source)].concat(_groupesChoisis(col).map(function(g) { return g.titre; })).join(', ');
+}
+
+/** Les échelles des groupes comparés, une entrée par source et par échelle : employées, plus celle qui situe la note ou les cibles. */
+function _echellesDuParcours() {
+    var parCle = {};
+    var ordre = [];
+    var groupesVus = {};
+    var entree = function(col, e) {
+        var cleEntree = window.ComparaisonAjouts.cleDeSeuils(col.source, e.id);
+        if (!parCle[cleEntree]) {
+            parCle[cleEntree] = { cle: cleEntree, source: col.source, sourceNom: _nomDeLaSource(col.source), id: e.id, echelle: e.echelle,
+                nom: e.echelle ? String(e.echelle.nom || e.id) : e.id, etat: e.etat, compte: 0, roles: [] };
+            ordre.push(cleEntree);
+        }
+        return parCle[cleEntree];
+    };
+    _colonnes.forEach(function(col, i) {
+        var calcul = _calculs[i];
+        if (!calcul || calcul.etat !== 'pret') return;
+        var groupes = _groupesChoisis(col);
+        groupes.forEach(function(g) {
+            if (groupesVus[g.cle]) return;   // le même groupe dans deux colonnes ne compte qu'une fois
+            groupesVus[g.cle] = true;
+            _echellesEmployees(g).forEach(function(e) { entree(col, e).compte += e.compte; });
+        });
+        var document = _documentDe(groupes[0]);
+        var ajouterLeRole = function(id, role) {
+            var echelle = id ? _echelleDuDocument(document, id) : null;
+            if (!echelle) return;
+            var fiche = entree(col, { id: String(id), echelle: echelle, etat: window.ResumeCohorte.seuilsDeLEchelle(echelle) ? 'avec-seuils' : 'sans-seuils' });
+            if (fiche.roles.indexOf(role) === -1) fiche.roles.push(role);
+        };
+        ajouterLeRole(calcul.echelleId, 'note');
+        calcul.echellesDesCibles.forEach(function(id) { ajouterLeRole(id, 'cibles'); });
+    });
+    return ordre.map(function(k) { return parCle[k]; });
+}
+
+/** L'étape 2 : les lots à poser d'une seule réponse, les échelles réglées, ce qui ne se règle pas ici, les notes sans échelle. */
+function _etatDesSeuils() {
+    var echelles = _echellesDuParcours();
+    var poses = _lesAjouts().seuils;
+    var de = function(etat) { return echelles.filter(function(e) { return e.etat === etat; }); };
+    var lots = window.ResumeCohorte.grouperParEmpreinte(de('sans-seuils'));
+    lots.forEach(function(lot) {
+        var choix = _seuilsDuLot[lot.empreinte] || {};
+        lot.choix = choix;
+        lot.refus = choix.refus || null;
+        lot.niveaux = _liste(lot.echelles[0].echelle.niveaux).filter(function(n) { return n && n.code; });
+    });
+    var notes = [];
+    _calculs.forEach(function(c, i) {
+        if (c.etat === 'pret' && !c.echelleId && c.echelles.length > 0 && c.resume.notes.constructibles > 0) {
+            notes.push({ titre: _titreDeLaColonne(_colonnes[i]), menu: _celluleDeLEchelle(i, c) });
+        }
+    });
+    return {
+        lots: lots, notes: notes,
+        reglees: de('avec-seuils').map(function(e) {
+            var s = window.ResumeCohorte.seuilsDeLEchelle(e.echelle);
+            var dire = function(x) { return x ? x.nom + (x.min === null ? '' : ' (' + _note(x.min) + ')') : null; };
+            // Posés ici : l'ajout existe ET l'échelle d'origine n'a pas ses propres seuils.
+            var pose = poses[e.cle] && !_porteSesSeuils(e) ? poses[e.cle] : null;
+            return Object.assign({}, e, { suffisance: dire(s.suffisance), maitrise: dire(s.maitrise), apresCoup: pose ? _apresCoup(pose.date) : null });
+        }),
+        nonReglables: de('introuvable').concat(de('pratique'))
+    };
+}
+
+function _porteSesSeuils(e) {
+    var source = _sources[e.source];
+    return !!source && source.groupes.some(function(g) { return !!window.ResumeCohorte.seuilsDeLEchelle(_echelleDuDocument(g.document, e.id)); });
+}
+
+/** L'étape 3 : les paires de même nom à confirmer, une fois chacune, et le nombre de lignes déjà alignées par l'enseignant·e. */
+function _etatDesObjets() {
+    var alignement = window.ResumeCohorte.aligner(_colonnesAAligner(_calculs), _lesAjouts().paires);
+    var vues = {};
+    var paires = alignement.propositions.filter(function(p) {
+        if (vues[p.cle] || _pairesVues[p.cle]) return false;
+        vues[p.cle] = true;
+        return true;
+    }).map(function(p) { return Object.assign({ cochee: !_pairesDecochees[p.cle] }, p); });
+    return { paires: paires, confirmees: alignement.lignes.filter(function(l) { return l.confirmee; }).length };
+}
+
+/** L'état du parcours, relu à chaque dessin. */
+function _etatDuParcours() {
+    var pretes = _calculs.filter(function(c) { return c.etat === 'pret'; });
+    var seuils = _etatDesSeuils();
+    var objets = _etatDesObjets();
+    var modes = pretes.map(function(c) { return c.resume.mode || 'criteres'; });
+    return {
+        seuils: seuils, objets: objets, modes: modes, pretes: pretes.length,
+        etapes: window.ComparaisonParcours.etapes({
+            ouverte: _etape, pretes: pretes.length, modes: modes, pairesAVoir: objets.paires.length, notesSansEchelle: seuils.notes.length,
+            seuilsAPoser: seuils.lots.reduce(function(n, l) { return n + l.echelles.length; }, 0)
+        })
+    };
+}
+
+/** « Des groupes d'un même trimestre » ne tient que si les colonnes le disent : une seule source, un groupe par colonne. */
+function _faconEnVigueur() {
+    if (_facon !== 'groupes') return 'trimestres';
+    var tient = _colonnes.every(function(c) { return c.source === _colonnes[0].source && c.groupes.length <= 1; });
+    return tient ? 'groupes' : 'trimestres';
+}
+
+function _menuCommunHtml() {
+    var cleSource = _colonnes[0].source;
+    var h = '<select class="comparateur-select comptri-source" data-ct-source-commune aria-label="Trimestre des groupes">' + _optionsDesSources(_colonnes[0]) + '</select>';
+    if (!cleSource) return h;
+    var source = _sources[cleSource];
+    if (!source || source.etat === 'lecture') return h + '<p class="comparateur-vide" role="status">Lecture du trimestre…</p>';
+    if (source.etat === 'erreur') return h + '<p class="comparateur-vide">Ce trimestre ne se lit pas.</p>';
+    if (source.groupes.length === 0) return h + '<p class="comparateur-vide">Aucun groupe avec des élèves.</p>';
+    var coches = _colonnes.reduce(function(liste, c) { return liste.concat(c.groupes); }, []);
+    h += '<div class="comptri-groupes">' + source.groupes.map(function(g) {
+        var coche = coches.indexOf(g.cle) !== -1;
+        return '<label class="comptri-groupe"><input type="checkbox" data-ct-groupe-en-colonne value="' + _esc(g.cle) + '"' + (coche ? ' checked' : '')
+            + (!coche && coches.length >= MAX_COLONNES ? ' disabled' : '') + '> ' + _esc(g.titre) + '</label>';
+    }).join('') + '</div>';
+    if (source.groupes.length === 1) h += '<p class="comptri-aide">Ce trimestre n’a qu’un groupe avec des élèves.</p>';
+    _calculs.forEach(function(c, i) {
+        if (c.etat === 'echec') h += '<p class="comptri-refus">' + _esc(_titreDeLaColonne(_colonnes[i])) + '\u00a0: ' + _celluleDeLaPratique(c) + '</p>';
+    });
+    return h;
+}
+
+function _etapeComparerHtml(etat) {
+    var ordre = _colonnes.map(function(col, i) { return { i: i, col: col }; })
+        .filter(function(x) { return x.col.source && x.col.groupes.length > 0; })
+        .map(function(x) { return { i: x.i, titre: _titreDeLaColonne(x.col) }; });
+    return window.ComparaisonParcours.comparer({
+        facon: _faconEnVigueur(), ordreManuel: _ordreManuel, pretes: etat.pretes, ordre: ordre, menuCommun: _menuCommunHtml(), peutAjouter: _colonnes.length < MAX_COLONNES,
+        cartes: _colonnes.map(function(col, i) {
+            var calcul = _calculs[i];
+            return _enteteDeColonne(col, i) + (calcul.etat === 'vide' ? '' : _celluleDesGroupes(col, i, calcul))
+                + (calcul.etat === 'echec' ? _celluleDeLaPratique(calcul) : '');
+        })
+    });
+}
+
+function _etapeResultatHtml() {
+    return window.ComparaisonParcours.titreDuResultat() + _avisDEcart(_calculs)
         + '<div class="comptri-defilement" tabindex="0" role="region" aria-label="Trimestres comparés">' + _tableau(_calculs) + '</div>'
         + '<div class="comptri-actions">'
         + (_colonnes.length < MAX_COLONNES ? '<button type="button" class="btn btn-secondaire" data-ct-action="ajouter">Ajouter une colonne</button>' : '')
         + '<button type="button" class="btn btn-secondaire" data-ct-action="charger">Charger un fichier anonymisé</button>'
-        + '</div>';
+        + '</div>' + window.ComparaisonParcours.navigation('resultat', false);
+}
+
+/** Ce qui retrouve un contrôle après un nouveau dessin : ses attributs `data-ct-*` et, pour une case, sa valeur. */
+function _reperesDuFocus(element) {
+    if (!element || !element.attributes) return null;
+    var reperes = Array.prototype.filter.call(element.attributes, function(a) { return a.name.indexOf('data-ct-') === 0; })
+        .map(function(a) { return '[' + a.name + '="' + window.CSS.escape(a.value) + '"]'; });
+    if (reperes.length === 0) return null;
+    if (element.type === 'checkbox' || element.type === 'radio') reperes.push('[value="' + window.CSS.escape(element.value) + '"]');
+    return reperes.join('');
+}
+
+function _dessiner() {
+    if (!_hote) return;
+    var corps = _hote.querySelector('#comptri-corps');
+    if (!corps) return;
+    _ajouts = null;   // relu de la clé gardée
+    _calculs = _colonnes.map(_calculerLaColonne);
+    var etat = _etatDuParcours();
+    var defilement = corps.querySelector('.comptri-defilement');
+    var gauche = defilement ? defilement.scrollLeft : 0;
+    var focus = corps.contains(document.activeElement) ? _reperesDuFocus(document.activeElement) : null;
+    window.ChaineEtapes.dessiner(_hote.querySelector('#comptri-etapes'), etat.etapes, { libelle: 'Étapes de la comparaison', surClic: _allerALEtape });
+    var rendus = {
+        comparer: function() { return _etapeComparerHtml(etat); },
+        seuils: function() { return window.ComparaisonParcours.seuils(etat.seuils); },
+        objets: function() { return window.ComparaisonParcours.objets(Object.assign({ modes: etat.modes }, etat.objets)); },
+        resultat: _etapeResultatHtml
+    };
+    corps.innerHTML = rendus[_etape]();   // security-ok: chaque rendu échappe ses données (_esc)
     var neuf = corps.querySelector('.comptri-defilement');
     if (neuf) neuf.scrollLeft = gauche;
+    var retrouve = focus ? corps.querySelector(focus) : null;
+    if (retrouve) retrouve.focus({ preventScroll: true });
+}
+
+/** Ouvre une étape et y porte le focus : son titre, pour le clavier et le lecteur d'écran. */
+function _allerALEtape(id) {
+    if (window.ComparaisonParcours.ORDRE.indexOf(id) === -1) return;
+    _etape = id;
+    _dessiner();
+    var titre = _hote.querySelector('.comptri-etape-titre');
+    if (titre) titre.focus();
+}
+
+/* ── L'ordre des colonnes ──────────────────────────────── */
+
+/** Le trimestre d'une colonne, comme le registre le décrit ; pour un fichier, celui que son groupe nomme. */
+function _trimestreDeLaColonne(col) {
+    if (col.source.indexOf('trimestre:') === 0) {
+        var id = col.source.substring('trimestre:'.length);
+        return _trimestresPresents().filter(function(t) { return String(t.id) === id; })[0] || { id: id };
+    }
+    var g = _groupesChoisis(col)[0];
+    var fiche = g ? (g.document.groupes || {})[g.dossier] : null;
+    return { id: (fiche && fiche.trimestre) || '' };
+}
+
+/** De la plus ancienne à la plus récente (`trierTrimestresChronologique`) ; une colonne sans trimestre choisi reste à la fin. */
+function _ranger() {
+    if (_ordreManuel || typeof window.trierTrimestresChronologique !== 'function') return;
+    var choisies = _colonnes.filter(function(c) { return c.source; });
+    var fiches = choisies.map(function(col) {
+        var t = _trimestreDeLaColonne(col);
+        return { id: t.id, annee: t.annee, session: t.session, col: col };
+    });
+    _colonnes = window.trierTrimestresChronologique(fiches).map(function(f) { return f.col; }).concat(_colonnes.filter(function(c) { return !c.source; }));
+}
+
+function _deplacer(i, sens) {
+    var j = i + sens;
+    if (!_colonnes[i] || !_colonnes[j]) return;
+    _ordreManuel = true;
+    var col = _colonnes[i];
+    _colonnes[i] = _colonnes[j];
+    _colonnes[j] = col;
+    _dessiner();
+    // Le focus suit la colonne déplacée ; au bout de la liste, il passe à l'autre bouton.
+    var bouton = _hote.querySelector('[data-ct-action="deplacer"][data-ct-col="' + j + '"][data-ct-sens="' + sens + '"]:not([disabled])')
+        || _hote.querySelector('[data-ct-action="deplacer"][data-ct-col="' + j + '"]:not([disabled])');
+    if (bouton) bouton.focus();
+}
+
+/* ── Des groupes d'un même trimestre, une colonne chacun ─ */
+
+function _colonneNeuve(source, cleGroupe) {
+    return { source: source || '', groupes: cleGroupe ? [cleGroupe] : [], echelleId: null, refus: null };
+}
+
+/** Une colonne par groupe voulu, quatre au plus ; une colonne déjà réglée est gardée telle quelle. */
+function _mettreLesGroupesEnColonnes(cleSource, voulus) {
+    var gardees = _colonnes.filter(function(c) { return c.source === cleSource && c.groupes.length === 1 && voulus.indexOf(c.groupes[0]) !== -1; });
+    var neuves = voulus.filter(function(k) { return !gardees.some(function(c) { return c.groupes[0] === k; }); }).map(function(k) { return _colonneNeuve(cleSource, k); });
+    var toutes = gardees.concat(neuves);
+    if (!_ordreManuel) toutes.sort(function(a, b) { return voulus.indexOf(a.groupes[0]) - voulus.indexOf(b.groupes[0]); });
+    _colonnes = toutes.slice(0, MAX_COLONNES);
+    if (_colonnes.length === 0) _colonnes = [_colonneNeuve(cleSource)];
+}
+
+async function _choisirLaSourceCommune(cleSource) {
+    var col = _colonneNeuve(cleSource);
+    _ordreManuel = false;
+    _colonnes = [col];
+    _dessiner();
+    if (!cleSource) return;
+    var source = await _chargerSource(cleSource);
+    // Rien ne se remplace si l'enseignant·e est passé·e à autre chose pendant la lecture.
+    if (_colonnes.length === 1 && _colonnes[0] === col && _facon === 'groupes') {
+        _mettreLesGroupesEnColonnes(cleSource, source.groupes.map(function(g) { return g.cle; }));
+    }
+    _dessiner();
+}
+
+function _choisirLaFacon(facon) {
+    _facon = (facon === 'groupes') ? 'groupes' : 'trimestres';
+    var premiere = _colonnes.filter(function(c) { return c.source; })[0];
+    if (_facon === 'groupes') { _choisirLaSourceCommune(premiere ? premiere.source : ''); return; }
+    if (_colonnes.length < 2) _colonnes.push(_colonneNeuve());
+    _dessiner();
+}
+
+function _cocherUnGroupeEnColonne(cleGroupe, coche) {
+    var cleSource = _colonnes[0].source;
+    var source = _sources[cleSource];
+    if (!source) return;
+    var coches = _colonnes.reduce(function(liste, c) { return liste.concat(c.groupes); }, []);
+    _mettreLesGroupesEnColonnes(cleSource, source.groupes.map(function(g) { return g.cle; })
+        .filter(function(k) { return k === cleGroupe ? coche : coches.indexOf(k) !== -1; }));
+    _dessiner();
+}
+
+/* ── Les gestes des étapes 2 et 3 ──────────────────────── */
+
+function _choisirUnSeuilDuLot(rang, lequel, code) {
+    var lot = _etatDesSeuils().lots[rang];
+    if (!lot) return;
+    var choix = Object.assign({}, _seuilsDuLot[lot.empreinte], { refus: null });
+    choix[lequel] = code || null;
+    _seuilsDuLot[lot.empreinte] = choix;
+    _dessiner();
+}
+
+/** Une réponse, posée sur toutes les échelles du lot que l'écran vient d'énumérer. */
+function _poserLesSeuilsDuLot(rang) {
+    var lot = _etatDesSeuils().lots[rang];
+    if (!lot) return;
+    var choix = lot.choix;
+    var refus = null;
+    if (!choix.suffisance || !choix.maitrise) refus = MOT_DEUX_NIVEAUX;
+    else if (window.ResumeCohorte.seuilsInverses(window.ResumeCohorte.seuilsDesCodes(lot.niveaux, choix.suffisance, choix.maitrise))) refus = MOT_SEUILS_INVERSES;
+    if (refus) {
+        _seuilsDuLot[lot.empreinte] = Object.assign({}, choix, { refus: refus });
+        _dessiner();
+        return;
+    }
+    var tousGardes = lot.echelles.every(function(e) { return _ajouter('seuils', e.cle, { suffisance: choix.suffisance, maitrise: choix.maitrise }); });
+    if (tousGardes) delete _seuilsDuLot[lot.empreinte];
+    _allerALEtape('seuils');
+}
+
+function _confirmerLesPaires() {
+    var paires = _etatDesObjets().paires;
+    paires.forEach(function(p) {
+        if (!p.cochee) _pairesVues[p.cle] = true;
+        else _ajouter('paires', p.cle, {});
+    });
+    _allerALEtape('objets');
 }
 
 /* ════════════════════════════════════════════════════════
@@ -599,6 +959,7 @@ async function _choisirLaSource(i, cleSource) {
     var source = await _chargerSource(cleSource);
     // Le premier groupe est coché d'office, si la colonne n'a pas changé de trimestre entre-temps.
     if (col.source === cleSource && col.groupes.length === 0 && source.groupes.length > 0) col.groupes = [source.groupes[0].cle];
+    _ranger();
     _dessiner();
 }
 
@@ -622,7 +983,7 @@ function _cocherUnGroupe(i, cleGroupe, coche) {
 
 function _ajouterUneColonne() {
     if (_colonnes.length >= MAX_COLONNES) return;
-    _colonnes.push({ source: '', groupes: [], echelleId: null, refus: null });
+    _colonnes.push(_colonneNeuve());
     _dessiner();
 }
 
@@ -734,7 +1095,16 @@ function _auChangement(e) {
     if (t.hasAttribute('data-ct-groupe')) { _cocherUnGroupe(parseInt(t.getAttribute('data-ct-groupe'), 10), t.value, t.checked); return; }
     if (t.hasAttribute('data-ct-echelle')) { _choisirLEchelle(parseInt(t.getAttribute('data-ct-echelle'), 10), t.value); return; }
     if (t.hasAttribute('data-ct-seuil')) { _choisirUnSeuil(parseInt(t.getAttribute('data-ct-col'), 10), t.getAttribute('data-ct-seuil'), t.value); return; }
-    if (t.hasAttribute('data-ct-note')) _ecrireUneNote(t);
+    if (t.hasAttribute('data-ct-note')) { _ecrireUneNote(t); return; }
+    _auChangementDUneEtape(t);
+}
+
+function _auChangementDUneEtape(t) {
+    if (t.hasAttribute('data-ct-facon')) _choisirLaFacon(t.value);
+    else if (t.hasAttribute('data-ct-source-commune')) _choisirLaSourceCommune(t.value);
+    else if (t.hasAttribute('data-ct-groupe-en-colonne')) _cocherUnGroupeEnColonne(t.value, t.checked);
+    else if (t.hasAttribute('data-ct-seuil-commun')) _choisirUnSeuilDuLot(parseInt(t.getAttribute('data-ct-lot'), 10), t.getAttribute('data-ct-seuil-commun'), t.value);
+    else if (t.hasAttribute('data-ct-paire-choisie')) { _pairesDecochees[t.value] = !t.checked; _dessiner(); }
 }
 
 function _auClic(e) {
@@ -744,7 +1114,23 @@ function _auClic(e) {
     if (action === 'ajouter') _ajouterUneColonne();
     else if (action === 'retirer') _retirerUneColonne(parseInt(b.getAttribute('data-ct-col'), 10));
     else if (action === 'charger') _demanderUnFichier();
-    else _auClicDUnAjout(action, b);
+    else if (!_auClicDUneEtape(action, b)) _auClicDUnAjout(action, b);
+}
+
+/** Rend vrai si le geste était celui d'une étape. */
+function _auClicDUneEtape(action, b) {
+    var gestes = {
+        'etape-suivante': function() { _allerALEtape(window.ComparaisonParcours.suivante(_etatDuParcours().etapes, _etape)); },
+        'etape-precedente': function() { _allerALEtape(window.ComparaisonParcours.precedente(_etape)); },
+        'aller-aux-seuils': function() { _allerALEtape('seuils'); },
+        'deplacer': function() { _deplacer(parseInt(b.getAttribute('data-ct-col'), 10), parseInt(b.getAttribute('data-ct-sens'), 10)); },
+        'poser-seuils': function() { _poserLesSeuilsDuLot(parseInt(b.getAttribute('data-ct-lot'), 10)); },
+        'retirer-seuils-echelle': function() { _ajouter('seuils', b.getAttribute('data-ct-cle'), null); _allerALEtape('seuils'); },
+        'confirmer-paires': _confirmerLesPaires
+    };
+    if (!Object.prototype.hasOwnProperty.call(gestes, action)) return false;
+    gestes[action]();
+    return true;
 }
 
 function _auClicDUnAjout(action, b) {
@@ -758,16 +1144,14 @@ function _auClicDUnAjout(action, b) {
    ════════════════════════════════════════════════════════ */
 
 function _modulesPresents() {
-    return !!(window.RelectureCohorte && window.ResumeCohorte && window.ComparaisonAjouts && window.CodexDataAnonyme && window.Reserve);
+    return !!(window.RelectureCohorte && window.ResumeCohorte && window.ComparaisonAjouts && window.ComparaisonParcours && window.ChaineEtapes
+        && window.CodexDataAnonyme && window.Reserve);
 }
 
 /** Deux colonnes à l'ouverture : le trimestre ouvert, puis une colonne à choisir. */
 function _colonnesDeDepart() {
     var actif = (typeof window.obtenirTrimestreId === 'function') ? window.obtenirTrimestreId() : '';
-    return [
-        { source: '', groupes: [], echelleId: null, refus: null, _depart: actif ? 'trimestre:' + actif : '' },
-        { source: '', groupes: [], echelleId: null, refus: null }
-    ];
+    return [Object.assign(_colonneNeuve(), { _depart: actif ? 'trimestre:' + actif : '' }), _colonneNeuve()];
 }
 
 function rendre(hote) {
@@ -784,7 +1168,7 @@ function rendre(hote) {
             '<div class="comparateur-corps">' +
                 '<p class="comparateur-finalite">' + _esc(PHRASE_LIMITE) + '</p>' +
                 '<div class="comparateur-note-dev" role="note"><strong>' + _esc(NOTE_DEV_TITRE) + '</strong> ' + _esc(NOTE_DEV_TEXTE) + '</div>' +
-                (_modulesPresents() ? '<div id="comptri-corps"></div>' : '<p class="comparateur-vide">La comparaison des trimestres n’est pas disponible.</p>') +
+                (_modulesPresents() ? '<nav id="comptri-etapes"></nav><div id="comptri-corps"></div>' : '<p class="comparateur-vide">La comparaison des trimestres n’est pas disponible.</p>') +
             '</div>' +
         '</div>';
     if (!_modulesPresents()) return;
@@ -795,7 +1179,7 @@ function rendre(hote) {
     }
     _dessiner();
     // Les sources des colonnes se relisent ; à la première entrée, la première colonne reçoit le trimestre ouvert.
-    _colonnes.forEach(function(col, i) {
+    _colonnes.slice().forEach(function(col, i) {
         var depart = col._depart;
         delete col._depart;
         if (depart && !col.source) { _choisirLaSource(i, depart); return; }
@@ -806,9 +1190,13 @@ function rendre(hote) {
 window.ComparateurTrimestres = {
     MAX_COLONNES: MAX_COLONNES,
     rendre: rendre,
-    _etat: function() { return { colonnes: JSON.parse(JSON.stringify(_colonnes || [])), calculs: _calculs, fichiers: _fichiers.map(function(f) { return f.cle; }) }; },
+    _etat: function() { return { etape: _etape, colonnes: JSON.parse(JSON.stringify(_colonnes || [])), calculs: _calculs, fichiers: _fichiers.map(function(f) { return f.cle; }) }; },
     _recevoirUnFichier: _recevoirUnFichier,
-    _oublier: function() { _colonnes = null; _fichiers = []; _sources = {}; _relectures = {}; }
+    _oublier: function() {
+        _colonnes = null; _fichiers = []; _sources = {}; _relectures = {};
+        _etape = 'comparer'; _facon = 'trimestres'; _ordreManuel = false;
+        _seuilsDuLot = {}; _pairesDecochees = {}; _pairesVues = {};
+    }
 };
 
 })();

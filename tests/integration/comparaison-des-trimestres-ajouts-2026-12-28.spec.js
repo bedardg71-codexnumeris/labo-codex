@@ -30,6 +30,7 @@ async function ouvrirLesTrimestres(page) {
     await page.evaluate(() => { window.afficherSection('labo'); window.afficherSousSection('labo-comparateur'); });
     await page.waitForSelector('#labo-comparateur [data-comparaison-mode="trimestres"]');
     await page.click('[data-comparaison-mode="trimestres"]');
+    await page.click('#comptri-etapes [data-etape="resultat"]');   // 29 déc. : le parcours assisté, le tableau est à la dernière étape
     await page.waitForSelector('.comptri-ligne-mediane .comparateur-note', { timeout: 30000 });
 }
 

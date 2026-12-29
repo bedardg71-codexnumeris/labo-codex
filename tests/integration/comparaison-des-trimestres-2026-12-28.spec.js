@@ -35,6 +35,7 @@ async function ouvrirLaComparaison(page) {
 async function ouvrirLesTrimestres(page) {
     await ouvrirLaComparaison(page);
     await page.click('[data-comparaison-mode="trimestres"]');
+    await page.click('#comptri-etapes [data-etape="resultat"]');   // 29 déc. : le parcours assisté, le tableau est à la dernière étape
     await page.waitForSelector('.comptri-ligne-mediane .comparateur-note', { timeout: 30000 });
 }
 
@@ -223,7 +224,7 @@ test.describe('Labo › Comparaison, le mode « Des trimestres »', () => {
         expect(avec.csv).toBe(sans.csv);
         // Un aller-retour par « Des trimestres » ne change rien non plus.
         await page.click('[data-comparaison-mode="trimestres"]');
-        await page.waitForSelector('.comptri-table');
+        await page.waitForSelector('#comptri-etapes .bc-etape');
         await page.click('[data-comparaison-mode="pratiques"]');
         await page.waitForSelector('#comparateur-matrice table');
         const retour = await page.evaluate(() => {

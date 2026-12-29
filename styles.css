@@ -25988,6 +25988,44 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     font-size: var(--taille-controle);
 }
 .comptri-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+/* Le parcours assisté (29 déc. 2026) : la frise commune en haut (`.barre-convergence`), une étape à la fois dessous. */
+/* Un <select> natif ignore `min-height` sous WebKit (22 px mesurés) : patron de `.rangee-selection-menu`. 44 px dans une
+   étape ; dans le tableau, zone dense, 36 px comme `.comparateur-select` le demandait. L'id l'emporte sur
+   `.mode-clair .contenu select { background: white }`, qui emporterait le chevron. */
+#comptri-corps .comparateur-select {
+    height: 44px;
+    padding: 0 32px 0 12px;
+    color: var(--texte-principal);
+    background-color: var(--surface-carte);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238aa4b0' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    text-overflow: ellipsis;
+}
+#comptri-corps table .comparateur-select { height: 36px; }
+.comptri-etape-titre { margin: 0 0 12px; color: var(--texte-principal); }
+.comptri-etape-titre:focus { outline: none; }
+.comptri-etape-titre:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 4px; }
+.comptri-aide { margin: 0 0 12px; max-width: 75ch; color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-bloc { margin: 0 0 16px; padding: 12px 16px; min-width: 0; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen, 8px); color: var(--texte-principal); }
+.comptri-bloc > legend,
+.comptri-bloc-titre { margin: 0 0 8px; color: var(--texte-principal); font-weight: 600; font-size: var(--taille-controle); }
+.comptri-bloc > legend { margin: 0; padding: 0 6px; }
+.comptri-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 16px; }
+.comptri-ordre,
+.comptri-echelles { margin: 0; padding-left: 20px; }
+.comptri-ordre li,
+.comptri-echelles li { padding: 4px 0; overflow-wrap: anywhere; }
+.comptri-ordre-nom { font-weight: 600; }
+.comptri-ordre .btn { margin-left: 8px; }
+.comptri-seuils-lus { display: block; color: var(--texte-secondaire); font-size: var(--taille-petit); }
+.comptri-paires { list-style: none; }
+.comptri-signal { color: var(--alerte-texte-attention); }
+.comptri-fait { margin: 0 0 16px; color: var(--texte-principal); font-weight: 600; }
+.comptri-table .comptri-raisons { list-style: none; margin: 6px 0 0; padding: 0; color: var(--texte-secondaire); font-size: var(--taille-petit); }
 
 /* « Ce que règle cette pratique » (lot/comparateur-synthese, 21 nov. 2026) : sous le menu de chaque colonne, un
    <details> natif replié d'office. Replié, une seule ligne (la cible tactile de l'iPad, 44 px) ; ouvert, le texte se
