@@ -172,7 +172,7 @@ test('iPhone (390) : la liste des sept sections, l\'active marquée ; un choix c
     await expect(page.locator('#entete-section-bouton')).toHaveText('Labo');
     expect(await page.evaluate(() => sectionActive)).toBe('labo');
     expect(await page.locator('#sous-navigation button').allTextContents())
-        .toEqual(['Exploration', 'Études', 'Bilan', 'Cheminement']);   // ↻ 27 déc. 2026 : Animation devenue un onglet principal ; « Suivi longitudinal » nommé « Cheminement »   // ↻ 1.288, lot D : « Observation » partie dans Suivi (« Dépistage »)   // ↻ 23 déc. 2026 (#1237) : Animation à la place de Modélisation, Rythme dans Évaluation
+        .toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);   // ↻ 27 déc. 2026 : Animation devenue un onglet principal ; « Suivi longitudinal » nommé « Cheminement »   // ↻ 1.288, lot D : « Observation » partie dans Suivi (« Dépistage »)   // ↻ 23 déc. 2026 (#1237) : Animation à la place de Modélisation, Rythme dans Évaluation
 });
 
 test('le menu : cinq lignes dans l\'ordre, Réglages en dernier, puis « Vue simple » sous un filet ; Échap, clic extérieur et choix le ferment ; le focus revient au bouton', async ({ page }) => {

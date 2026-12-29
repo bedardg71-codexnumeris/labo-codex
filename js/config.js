@@ -116,8 +116,8 @@ const configurationsOnglets = {
     'labo': [
         // « Observation » a quitté Labo pour Suivi le 23 déc. 2026, sous le nom « Dépistage » (voir `suivi`, plus haut).
         // « Animation » a quitté Labo le 27 déc. 2026 pour devenir un onglet principal (voir `animation`, plus haut) :
-        // « Exploration » est donc la page qui s'ouvre avec l'onglet Labo.
-        { id: 'comparateur', label: 'Exploration' },
+        // « Comparaison » est donc la page qui s'ouvre avec l'onglet Labo.
+        { id: 'comparateur', label: 'Comparaison' },
         { id: 'etudes', label: 'Études' },
         { id: 'bilan', label: 'Bilan' },
         // #915 — entrée autorisée par Grégoire le 17 sept. 2026. Nommée « Cheminement » le 27 déc. 2026 (Grégoire, 19 h 11) ;

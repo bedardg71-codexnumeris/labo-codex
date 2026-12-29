@@ -131,6 +131,8 @@
             // Cache mémoire pour les clés trop grandes pour localStorage
             // Permet un accès synchrone même si la donnée n'est pas dans localStorage
             this.memoryCache = new Map();
+            // Lecteur posé par une « source fermée » du contexte de simulation (modes.js) ; null hors de ce contexte. Voir getSync.
+            this._lectureDetournee = null;
             // Écritures IDB en cours (pour flush dans beforeunload)
             this._pendingWrites = new Set();
             // #392 — opérations synchrones émises AVANT la fin de init() :
@@ -1646,6 +1648,17 @@
          * @returns {*} Valeur stockée ou valeur par défaut
          */
         getSync(key, defaultValue = null) {
+            // 0. LECTURE DÉTOURNÉE (28 déc. 2026, relecture d'une cohorte depuis un fichier). Quand le contexte de
+            // simulation porte une « source fermée » (modes.js, `definirContexteSimulation`), il pose ici un lecteur :
+            // toute lecture synchrone du calcul lui est d'abord présentée. Il rend `{ valeur }` (ce que dit le fichier,
+            // ou le défaut de l'appelant quand le fichier ne dit rien) ou `null` pour laisser passer. Hors de ce
+            // contexte, `_lectureDetournee` est null : une comparaison, rien d'autre ne change. Aucune écriture n'est
+            // détournée : la source fermée est une lecture seule.
+            if (this._lectureDetournee !== null) {
+                const detournee = this._lectureDetournee(key, defaultValue);
+                if (detournee) return detournee.valeur;
+            }
+
             // 1. Chercher dans le cache mémoire EN PREMIER
             // memoryCache contient la version fraîche quand les données sont trop
             // volumineuses pour localStorage (QuotaExceeded). setSync() supprime

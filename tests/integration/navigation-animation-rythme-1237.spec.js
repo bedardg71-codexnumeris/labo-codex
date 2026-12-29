@@ -66,7 +66,7 @@ test('#1237 · la navigation : Animation hors de Suivi et de Labo, Rythme après
     await page.locator('[data-onglet="labo"]').first().click();
     // ↻ 1.288, lot D (23 déc. 2026) : « Observation » a quitté Labo pour Suivi, sous le nom « Dépistage ».
     // ↻ 27 déc. 2026 : « Animation » est un onglet principal ; « Suivi longitudinal » s'appelle « Cheminement ».
-    expect(await sousOnglets(page)).toEqual(['Exploration', 'Études', 'Bilan', 'Cheminement']);
+    expect(await sousOnglets(page)).toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);
     await page.locator('[data-onglet="animation"]').first().click();
     expect(await sousOnglets(page)).toEqual(['Tableau blanc', 'Questions flash', 'Tirage au sort', 'Équipes']);
     await page.locator('[data-onglet="evaluations"]').first().click();

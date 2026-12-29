@@ -21,8 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.310 (28 déc. 2026 : demandes n° 330, 331, 336, 341 et 342).
+            // Titre et lignes proposés par le fil « Assembler les versions 1.309 et 1.310 », VALIDÉS par Grégoire le 28 déc. 2026, 15 h 26 (Toronto).
+            version: '1.310',
+            couleur: 'vert',
+            titre: 'Comparer des trimestres',
+            items: [
+                'Labo › Comparaison&nbsp;: c’est le nouveau nom d’«&nbsp;Exploration&nbsp;».',
+                '«&nbsp;Des trimestres&nbsp;» (en développement)&nbsp;: place côte à côte jusqu’à quatre trimestres et compare la construction de la note, l’état des objets suivis et les notes. Aucun nom n’est affiché et aucun trimestre n’est modifié.',
+                'Échelle et seuils&nbsp;: si l’échelle d’un trimestre passé n’a pas de seuils, tu peux les poser dans la comparaison. Tes ajouts sont datés et gardés à part.',
+                'Fichier anonymisé&nbsp;: il garde maintenant la carte d’alignement et les réglages de la pratique. Tu peux le charger dans la comparaison comme un trimestre.'
+            ]
+        },
+        {
             // 1.309 (28 déc. 2026 : demandes n° 329, 334, 335, 339, 340 et 343).
-            // Titre et lignes proposés par le fil « Assembler les versions 1.309 et 1.310 », soumis à Grégoire le 28 déc. 2026.
+            // Titre et lignes proposés par le fil « Assembler les versions 1.309 et 1.310 », VALIDÉS par Grégoire le 28 déc. 2026, 15 h 26 (Toronto).
             version: '1.309',
             couleur: 'vert',
             titre: 'Un toucher ne change plus une note',

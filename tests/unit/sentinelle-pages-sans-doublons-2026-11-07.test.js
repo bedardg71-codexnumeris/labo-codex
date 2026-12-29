@@ -65,7 +65,7 @@ describe('1 · les titres qui répètent leur onglet quittent l\'écran, pas le 
         expect(ui.split('>Annoter et évaluer</h2>')).toHaveLength(3);
         expect(ui).not.toContain('titre-page-controles');
         expect(ui).toContain('<h3 class="titre-page-masque">Exporter les travaux</h3>');
-        expect(lire('js/comparateur-pratiques.js')).toContain("titre === 'Exploration des pratiques' ? '<span class=\"titre-page-texte-masque\">'");
+        expect(lire('js/comparateur-pratiques.js')).toContain("titre === 'Comparaison des pratiques' ? '<span class=\"titre-page-texte-masque\">'");
     });
     it('la règle qui masque : celle des lecteurs d\'écran (le titre reste dans le plan de la page)', () => {
         const css = lire('styles.css');

@@ -807,7 +807,7 @@ function _nomDossier(trimestre, gc) {
  * @param {Object} gc - Résultat de _resoudreGroupeCours
  * @param {Function} onProg - callback(percent, msg, detail)
  */
-async function _collecterDonnees(trimestre, gc, onProg) {
+async function _collecterDonnees(trimestre, gc, onProg, options) {
     var prefixe = trimestre + '_';
     var groupeCoursId = gc.id;
     var donnees = {};
@@ -831,7 +831,8 @@ async function _collecterDonnees(trimestre, gc, onProg) {
     var groupeCible = _normaliserGroupe(gc.groupe);
     var etudiantsFiltres = etudiantsTous
         .filter(function(e) {
-            if (typeof window.estRessourceDemo === 'function' && window.estRessourceDemo(e, 'etudiant')) return false;
+            // `avecLaDemo` (28 déc. 2026) : la Comparaison des trimestres lit la démonstration en mémoire, sans rien verser.
+            if (!(options && options.avecLaDemo) && typeof window.estRessourceDemo === 'function' && window.estRessourceDemo(e, 'etudiant')) return false;
             return _normaliserGroupe(e.groupe) === groupeCible;
         });
 
@@ -1000,12 +1001,13 @@ async function _collecterDonnees(trimestre, gc, onProg) {
  * rend à sa lecture (`{ meta, donnees, dossier }`). Le geste de clôture en tire le codex data anonymisé
  * sans passer par un fichier. Tout se lit par `<trimestre>_…` : jamais par le trimestre actif, puisqu'on
  * clôt toujours un trimestre qu'on a quitté. Lecture seule ; les copies (blobs) ne sont pas lues.
+ * @param {{avecLaDemo?: boolean}} [options] - `avecLaDemo` : les élèves fictifs de la démonstration sont lus (ils ne sont jamais versés dans une archive)
  * @returns {Promise<{meta: Object, donnees: Object, dossier: string, nombreEtudiants: number}|null>} null si le groupe-cours est inconnu
  */
-async function lireGroupeCoursEnBase(trimestre, groupeCoursId) {
+async function lireGroupeCoursEnBase(trimestre, groupeCoursId, options) {
     var gc = _resoudreGroupeCours(trimestre, groupeCoursId);
     if (!gc) return null;
-    var collecte = await _collecterDonnees(trimestre, gc, function() {});
+    var collecte = await _collecterDonnees(trimestre, gc, function() {}, options);
     return {
         meta: { trimestre: trimestre, cours: gc.codeCours || '', groupe: gc.groupe },
         donnees: collecte.donnees,

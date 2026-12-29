@@ -73,7 +73,7 @@ test('#1381 · la page s’ouvre depuis Suivi, la dernière ; elle a quitté Lab
 
     // ↻ 27 déc. 2026 (onglet Animation) : Labo a quatre sous-onglets, « Exploration » d'abord, et c'est elle qui s'ouvre.
     await page.locator('[data-onglet="labo"]').first().click();
-    expect(await sousOnglets(page)).toEqual(['Exploration', 'Études', 'Bilan', 'Cheminement']);
+    expect(await sousOnglets(page)).toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);
     await expect(page.locator('#labo-comparateur')).toBeVisible();
     await expect(page.locator(PAGE)).toBeHidden();
     // L'ancien identifiant est parti avec la page (aucun alias), et la navigation le refuse.

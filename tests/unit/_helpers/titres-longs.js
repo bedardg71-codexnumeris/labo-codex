@@ -36,7 +36,7 @@ export const TITRES_LONGS = {
     // 1.288, lot D (23 déc. 2026) : « Outils d'observation » (`accompagnement`) a quitté Labo pour Suivi, où la page
     // s'appelle « Dépistage », comme son onglet : elle n'a plus de titre long.
     labo: {
-        comparateur: 'Exploration des pratiques',
+        comparateur: 'Comparaison des pratiques',
         bilan: 'Bilan réflexif',
     },
 };
@@ -73,7 +73,7 @@ const COURTS = {
     'Cartouches de rétroaction': 'Cartouches', 'Pratiques de notation': 'Pratiques', 'Préparer et importer': 'Préparer',
     'Liste des évaluations': 'Liste', 'Annoter et évaluer': 'Annoter', 'Exporter les travaux': 'Exporter',
     'Suivi du groupe': 'Groupe', 'Liste des étudiant·es': 'Étudiant·es', 'Saisie des présences': 'Présences',
-    'Profils individuels': 'Profils', "Outils d'observation": 'Observation', 'Exploration des pratiques': 'Exploration',
+    'Profils individuels': 'Profils', "Outils d'observation": 'Observation', 'Comparaison des pratiques': 'Comparaison',
     'Rythme de travail': 'Rythme', 'Bilan réflexif': 'Bilan',
 };
 export function auxLibellesCourts(texte) {
