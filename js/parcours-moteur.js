@@ -2910,8 +2910,9 @@
         var rects = prio.filter(visible).map(function (el) {
             return el === c ? rectDuContour(el) : trajetDe(el);
         });
-        var e = etapeCourante(), departage = (s ? rectsDe([s.bloc]) : []).concat(e && e.departage ? e.departage() : []);
-        placerBulle(rectsDePlace(autres).concat(rects.map(function (r) { return pese(r, POIDS_CONTOUR); })), departage);
+        var section = s ? rectsDe([s.bloc]) : null, etape = etapeCourante();
+        var secondaires = etape && etape.departage ? (section || []).concat(etape.departage()) : section;
+        placerBulle(rectsDePlace(autres).concat(rects.map(function (r) { return pese(r, POIDS_CONTOUR); })), secondaires);
     }
 
     /** Ce que la bulle ne couvre que faute de mieux : le contour, ce que l'étape déclare dans `aussiEviter`, le nom de sa section. */
