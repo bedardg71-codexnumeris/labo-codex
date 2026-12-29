@@ -403,6 +403,8 @@ test.describe('#915 lot 2 — Suivi longitudinal, 768 px, trimestre actif archiv
             return { nom: t.querySelector('.rl-nom').textContent, balise: t.tagName, ouvert: !!t.open, x: Math.round(r.left), y: Math.round(r.top), l: Math.round(r.width), h: Math.round(r.height),
                 entete: t.querySelector('.rl-tuile-entete').innerText.replace(/\n+/g, ' | '), critereVisible: window.__visible915(t.querySelector('.rl-criteres')) };
         }));
+        // La fiche entre en glissant (`apparition`, 0,3 s) : mesurée pendant, la voisine semble bouger ensuite (#1361).
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity), null, { timeout: 5000 });
         const tuiles = await geometrie();
         expect(tuiles.map((t) => t.nom)).toEqual(['Artefact 1', 'Artefact 2', 'Artefact 3', 'Artefact 4', 'Artefact 5']); // chronologique, malgré le désordre du stock
         expect(tuiles[0].entete).toBe('Artefact 1 | 2024-10-01 | Note : 61 · D — En Développement | SRPNF × IDME');

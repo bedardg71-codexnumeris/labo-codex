@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { avecJournal } from './harness/journal-d-echec.js';
 
 // 2 déc. 2026 — ORTHOPÉDAGOGIE, LOT 3 : LE PARCOURS « OUVRIR TON SERVICE D'ORTHOPÉDAGOGIE »
 //
@@ -128,7 +129,9 @@ async function tientEtNeCouvrePas(page, contour, relue) {
     expect.soft(m.boutons.filter((x, k) => m.boutons.indexOf(x) !== k), `la bulle « ${m.titre} » montre un bouton en double`).toEqual([]);
     if (contour) {
         expect(m.contour, `la bulle « ${m.titre} » ne désigne aucun contrôle`).toBe(true);
-        expect(m.contourALEcran, `le contrôle que désigne « ${m.titre} » est hors de l'écran`).toBe(true);
+        // #1357 : arrivé une fois, sans cause établie ; l'échec dit où était le contrôle et où la page avait défilé.
+        await avecJournal(page, ['#orthopedagogie-hote'], async () => expect(m.contourALEcran, `le contrôle que désigne « ${m.titre} » est hors de l'écran`).toBe(true),
+            async () => ({ mesure: m.signe }));
     }
     expect.soft(m.recouvre, `la bulle « ${m.titre} » recouvre le contrôle qu'elle désigne`).toBe(0);
     expect.soft(m.traverse, `une flèche de la bulle « ${m.titre} » traverse un texte`).toEqual([]);
