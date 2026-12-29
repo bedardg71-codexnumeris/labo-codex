@@ -43,6 +43,9 @@
  *          le sont porte `horsDepistage` ; celui dont une partie l'est porte `depistage`, la lecture faite sans eux, que
  *          `classer(..., { pourDepistage: true })` prend à la place.
  *        · Les observations restent rangées sous la clé du critère et se comptent avec l'objectif.
+ *  10. LES PLACES (29 déc. 2026, graphique polaire du profil). Demandées par `avecPlaces`, et seulement alors, chaque objet
+ *      au niveau lu porte `places` : son rang, celui des deux seuils et celui du dernier niveau, dans l'échelle où son
+ *      niveau a été lu. Rien d'autre ne change ; sans la demande, la lecture est celle d'avant.
  */
 (function () {
     'use strict';
@@ -98,7 +101,13 @@
         const parCode = new Map();
         ranges.forEach(n => { if (n && !parCode.has(codeNorme(n.code))) parCode.set(codeNorme(n.code), { rang: n.rang, nom: n.nom || String(n.code) }); });
         const rangDe = (code) => { const n = parCode.get(codeNorme(code)); return n ? n.rang : null; };
-        return { parCode, rangMaitrise: rangDe(echelle.seuilMaitrise), rangSuffisance: rangDe(echelle.seuilSuffisance) };
+        return { parCode, rangMaitrise: rangDe(echelle.seuilMaitrise), rangSuffisance: rangDe(echelle.seuilSuffisance), rangMax: ranges.length };
+    }
+
+    /** Règle 10 : `{ places }` à joindre à l'objet, ou rien si on ne les a pas demandées ou si aucun niveau n'est lu. */
+    function _placesDe(demandees, retenu, rangs) {
+        if (!demandees || !retenu || !rangs) return {};
+        return { places: { rang: retenu.rang, reussite: rangs.rangSuffisance, maitrise: rangs.rangMaitrise, dernier: rangs.rangMax } };
     }
 
     function _instant(e) {
@@ -156,6 +165,7 @@
      * @param {function} [q.ordonner] - absente : `ordonnerNiveauxParPlage`
      * @param {Object} [q.correspondance] - #1259 : `ObjectifsDesCriteres.creer(...)`. Avec elle, `q.criteres` est la liste
      *   de `ObjectifsDesCriteres.listerSuivis(...)` (un objectif y porte `objectif` et `sources`).
+     * @param {boolean} [q.avecPlaces] - règle 10
      */
     function _lireCriteres(q) {
         const cleDe = _cleDe(q.cleDe);
@@ -191,9 +201,9 @@
         const entreeDuNom = (e, id) => e.criteres.find(x => x && x.critereNom && cleDuNom(x.critereNom) === id
             && (!corr || corr.suivis(e, x).some(s => s.cle === id && !s.objectif))) || null;
 
-        const pieces = { copies, corr, cleDuNom, echelleLue, observations, estSurveille, critereDeReference };
+        const pieces = { copies, corr, cleDuNom, echelleLue, observations, estSurveille, critereDeReference, avecPlaces: !!q.avecPlaces };
         const lireLeCritere = (c) => {
-            let nCopies = 0, derniereCopie = '', retenu = null, situation = null, raison = RAISONS.AUCUN_NIVEAU, copieRetenue = null;
+            let nCopies = 0, derniereCopie = '', retenu = null, situation = null, raison = RAISONS.AUCUN_NIVEAU, copieRetenue = null, rangs = null;
             copies.forEach(e => {
                 const entree = entreeDuNom(e, c.id);
                 if (!entree) return;
@@ -209,6 +219,7 @@
                 situation = situer(niveau.rang, echelle.rangMaitrise, echelle.rangSuffisance);
                 retenu = { code, nom: niveau.nom, rang: niveau.rang, date: _jour(e), source: 'copie', evaluationId: e.id || null, productionId: e.productionId || null, echelleId: e.echelleId || null };
                 copieRetenue = e;
+                rangs = echelle;
             });
 
             // Le critère dans une grille. D'abord celle que l'appelant désigne pour ce critère (`critereDeReference` : la
@@ -223,7 +234,7 @@
             const ponderation = critereDeGrille ? (Number(critereDeGrille.ponderation) || 0) : 0;
             const obs = observations.get(c.id) || { observations: 0, conversations: 0, derniere: '' };
             const derniere = [derniereCopie, obs.derniere].filter(Boolean).sort().pop() || null;
-            return {
+            return Object.assign({
                 id: c.id,
                 nom: c.etiquette,
                 etat: situation ? situation.etat : ETATS.SANS_REPERE,
@@ -234,7 +245,7 @@
                 niveauSOLO,
                 ponderation,
                 horsDepistage: !!(estSurveille && critereDeGrille && !estSurveille(critereDeGrille))
-            };
+            }, _placesDe(q.avecPlaces, retenu, rangs));
         };
         return (Array.isArray(q.criteres) ? q.criteres : []).filter(c => c && c.id)
             .map(c => ((corr && c.objectif) ? _lireObjectif(c, pieces) : lireLeCritere(c)));
@@ -245,10 +256,10 @@
      * @param {Object} c - une ligne de `ObjectifsDesCriteres.listerSuivis` : `{ id, etiquette, objectif, sources }`
      * @param {Object} p - les pièces de `_lireCriteres`
      * @param {function(string): boolean} [garder] - absent : tous les critères ; sinon ceux dont la clé de nom passe
-     * @returns {{nCopies, derniereCopie, retenu, situation, raison, nourris:Array}}
+     * @returns {{nCopies, derniereCopie, retenu, situation, raison, rangs, nourris:Array}}
      */
     function _copiesDeLObjectif(c, p, garder) {
-        let nCopies = 0, derniereCopie = '', retenu = null, situation = null, raison = RAISONS.AUCUN_NIVEAU;
+        let nCopies = 0, derniereCopie = '', retenu = null, situation = null, raison = RAISONS.AUCUN_NIVEAU, rangs = null;
         const nourris = new Map();   // clé du nom → le critère à son dernier niveau lu
         p.copies.forEach(e => {
             const entrees = e.criteres.filter(x => x && x.critereNom && (!garder || garder(p.cleDuNom(x.critereNom)))
@@ -274,10 +285,11 @@
             });
             if (retenu || !plusBas) return;
             retenu = plusBas.lu;
+            rangs = plusBas.echelle;
             situation = situer(retenu.rang, plusBas.echelle.rangMaitrise, plusBas.echelle.rangSuffisance);
             duTour.forEach(n => { n.retenu = true; });   // les critères de la copie retenue
         });
-        return { nCopies, derniereCopie, retenu, situation, raison, nourris: Array.from(nourris.values()) };
+        return { nCopies, derniereCopie, retenu, situation, raison, rangs, nourris: Array.from(nourris.values()) };
     }
 
     /** Le niveau qu'une entrée de copie dit, lu dans l'échelle de cette copie : `{ lu }`, `{ raison }` s'il ne se lit pas, null sans niveau. */
@@ -316,7 +328,7 @@
             if (o.derniere > obs.derniere) obs.derniere = o.derniere;
         });
         const horsDuDepistage = new Set(sources.filter(s => !s.surveille).map(s => s.cle));
-        const objet = {
+        const objet = Object.assign({
             id: c.id,
             nom: c.etiquette,
             etat: tout.situation ? tout.situation.etat : ETATS.SANS_REPERE,
@@ -329,7 +341,7 @@
             horsDepistage,
             objectif: c.objectif,
             criteres: tout.nourris.map(n => Object.assign({}, n, { horsDepistage: horsDuDepistage.has(n.cle) }))
-        };
+        }, _placesDe(p.avecPlaces, tout.retenu, tout.rangs));
         if (partiel) {
             const lu = _copiesDeLObjectif(c, p, (cleNom) => !horsDuDepistage.has(cleNom));
             objet.depistage = { etat: lu.situation ? lu.situation.etat : ETATS.SANS_REPERE, raison: lu.situation ? lu.situation.raison : lu.raison, retenu: lu.retenu };
@@ -393,7 +405,7 @@
                     rang: l.rang, date: l.retenu.date || '', source: origine === 'production' ? 'copie' : origine,
                     evaluationId: null, productionId: l.retenu.productionId || null, echelleId: echelle.id || null };
             }
-            return {
+            return Object.assign({
                 id: l.cible.id,
                 nom: l.cible.etiquette,
                 etat: situation.etat,
@@ -404,7 +416,7 @@
                 niveauSOLO: null,       // une cible n'a pas de niveau SOLO (QD1)
                 ponderation: 0,
                 horsDepistage: false
-            };
+            }, _placesDe(q.avecPlaces, retenu, { rangMaitrise, rangSuffisance, rangMax: ordre ? ordre.rangMax : null }));
         });
     }
 
@@ -412,7 +424,7 @@
      * L'objet suivi d'un·e étudiant·e. Pure.
      * @param {Object} q - `mode` ('criteres' d'office, ou 'cibles'), puis les pièces de `_lireCriteres` ou de `_lireCibles`
      * @returns {{mode:string, objets:Array<{id, nom, etat, raison, retenu, traces, derniere, niveauSOLO, ponderation, horsDepistage}>}}
-     *   Un objectif (#1259) porte en plus `objectif`, `criteres` et parfois `depistage`.
+     *   Un objectif (#1259) porte en plus `objectif`, `criteres` et parfois `depistage`. Avec `avecPlaces`, `places` (règle 10).
      */
     function lire(q) {
         const p = q || {};
