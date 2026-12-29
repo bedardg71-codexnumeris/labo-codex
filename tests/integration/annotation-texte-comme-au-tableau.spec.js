@@ -163,6 +163,7 @@ test.describe('Annoter · le texte comme au tableau blanc', () => {
         await toucher(page, 0.4, 0.3);
         await page.keyboard.type('un deux');
         await page.keyboard.press('Escape');
+        expect((await textes(page))[0].width, 'un mot court ne prend pas toute la place jusqu’au bord de la page').toBeUndefined();
         const c = await canevas(page);
         const boite = async () => { const [t] = await textes(page); const l = await page.evaluate((t) => { const m = document.createElement('canvas').getContext('2d'); m.font = (t.fontSize * document.getElementById('travaux-canvas-annotation').getBoundingClientRect().width / 1000) + 'px sans-serif'; return m.measureText(t.text).width; }, t); const px = t.fontSize * c.width / 1000; return { t, g: c.x + t.x * c.width, d: c.x + t.x * c.width + (t.width ? t.width * c.width : l), h: c.y + t.y * c.height - px }; };
         await outil(page, 'selection');

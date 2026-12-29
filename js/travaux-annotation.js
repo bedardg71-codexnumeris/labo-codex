@@ -1769,14 +1769,18 @@
             zone.style.width = (s.largeur * page.width) + 'px';
         } else {
             zone.wrap = 'off';
-            zone.style.width = 'auto';
-            const voulue = Math.max(zone.scrollWidth + 4, _dessin().LARGEUR_TEXTE_MIN);
-            if (s.avant && !s.sansBord && voulue > placeADroite()) {
+            // Ce qui est écrit, mesuré à part : la largeur de départ d'une zone vide (`auto`) est plus grande sous Safari, et
+            // un mot court prenait alors toute la place jusqu'au bord de la page.
+            zone.style.width = '0px';
+            const ecrit = zone.scrollWidth + 4;
+            if (s.avant && !s.sansBord && ecrit > placeADroite()) {
                 s.largeur = placeADroite() / page.width;
                 placerZoneTexte();
                 return;
             }
-            zone.style.width = voulue + 'px';
+            zone.style.width = 'auto';
+            const voulue = Math.max(zone.scrollWidth + 4, _dessin().LARGEUR_TEXTE_MIN);
+            zone.style.width = (s.sansBord ? voulue : Math.max(ecrit, Math.min(voulue, placeADroite()))) + 'px';
         }
         ajusterHauteurZoneTexte(zone, s.conteneur);
         s.coins.placer();
