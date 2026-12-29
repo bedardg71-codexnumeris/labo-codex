@@ -33,7 +33,7 @@
                 'Reprendre…&nbsp;: ce bouton copie aussi un tableau d’un autre groupe ou d’un autre trimestre, avec ou sans ce qui y est écrit. Celui d’origine ne change pas.',
                 'Bibliothèque de tableaux&nbsp;: garde un tableau comme modèle, utilise-le dans tous tes groupes et partage-le avec un collègue en fichier .luciole.',
                 'Fond&nbsp;: vierge, ligné, quadrillé ou pointillé, aussi dans Annoter et sur la carte d’alignement. Le pointillé est maintenant le fond de départ.',
-                'Mise à jour&nbsp;: quand une nouvelle version est prête, le bas de l’accueil le dit à côté du numéro de version, avec «&nbsp;Recharger&nbsp;».'
+                'Mise à jour&nbsp;: quand une nouvelle version est prête, le bas de page le dit à côté du numéro de version, avec «&nbsp;Recharger&nbsp;».'
             ]
         },
         {
