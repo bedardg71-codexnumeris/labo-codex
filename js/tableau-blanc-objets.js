@@ -4,6 +4,8 @@
    Le moteur (js/tableau-blanc-moteur.js) tient le canevas, la vue, le Stylo, le Surligneur et la Gomme. Ce module
    porte le reste de la barre d'Annoter sur le tableau sans bord :
    - Formes et Lignes : on glisse d'un coin à l'autre, d'un bout à l'autre ;
+   - Polygone : un toucher par sommet, comme dans Annoter ; toucher le premier ferme la forme, Annuler retire le dernier
+     sommet, Échap ou un autre outil abandonne. Déplacer ou agrandir le tableau entre deux sommets garde le tracé ;
    - Tampons, symboles et Codes : posés d'un toucher ;
    - Texte : un toucher ouvre une zone de saisie ; toucher un texte avec l'outil Texte le rouvre ; ses quatre
      coins règlent la largeur du bloc, à la saisie et quand il est pris, comme dans Annoter ;
@@ -28,7 +30,7 @@
    Il ne connaît ni la base ni les trimestres. Le moteur lui passe ce dont il a besoin (`env`) :
      scene, objets() → la liste, historique() , vue() → { x, y, z }, versTableau(x, y) → [x, y], demander(quoi),
      modifie(), idNeuf(), peindreObjet(ctx, o), finesse() → pixels de canevas par unité du tableau,
-     surSelection() → la sélection vient de changer, ecritCache() → « Cacher ce qui est écrit » est allumé.
+     surSelection() → la sélection (ou le tracé d'un polygone) vient de changer, ecritCache() → « Cacher ce qui est écrit » est allumé.
 
    Banc : tests/integration/tableau-blanc-objets.spec.js.
    =============================== */
@@ -43,17 +45,17 @@ var GLISSER_MIN = 4;        // px d'écran avant qu'un appui devienne un glisser
 var TOUCHER_MAX = 16;       // px d'écran : en deçà, un contact qui a bougé reste un toucher (le Pencil et le doigt tremblent)
 var DECALAGE_COPIE = 16;    // unités du tableau : où se pose une copie par rapport à l'original
 var TAILLE_MIN = 6;         // unités du tableau : en dessous, une forme glissée n'est pas posée
+var FERMETURE = 14;         // px d'écran : toucher le premier sommet à moins de ceci ferme le polygone (comme dans Annoter)
+var FERMETURE_DOIGT = 22;   // au doigt, moins précis
+var SOMMETS_CONFONDUS = 3;  // px d'écran : un second toucher au même endroit n'ajoute pas de sommet
 var COULEUR_CADRE = '#2f7f8f';
 var COINS = [[0, 1], [2, 1], [2, 3], [0, 3]];   // les quatre coins d'une boîte [x1, y1, x2, y2] : indices de x et de y
 
-/**
- * Ce module prend-il l'appui, avec l'outil choisi ? (Le Stylo, le Surligneur, la Gomme et Position : le moteur.)
- * Le Polygone d'Annoter se trace sommet par sommet : il n'est pas de ce lot.
- */
+/** Ce module prend-il l'appui, avec l'outil choisi ? (Le Stylo, le Surligneur, la Gomme et Position : le moteur.) */
 function prend(outil) {
     if (!outil) return false;
     if (window.travauxOutils.getAutocollantActif()) return true;
-    return outil.id === 'selection' || outil.id === 'texte' || outil.type === 'symbole' || (outil.type === 'forme' && outil.id !== 'polygone');
+    return outil.id === 'selection' || outil.id === 'texte' || outil.type === 'symbole' || outil.type === 'forme';
 }
 
 function creer(env) {
@@ -65,6 +67,7 @@ function creer(env) {
     var selection = [];     // les objets pris (des références dans la liste)
     var enMain = null;      // pendant un déplacement ou un agrandissement : { avant: [objets], apres: [copies] }
     var forme = null;       // la forme en train d'être glissée
+    var polygone = null;    // le polygone que l'on trace : { sommets, apercu, color, lineWidth, trait }, en unités du tableau
     var rectangle = null;   // le rectangle de sélection en cours : [x1, y1, x2, y2]
     var editeur = null;     // { zone, coins, objet (texte rouvert) | null, x, y, taille, largeur (0 : celle du texte) }
     var ctxMesure = document.createElement('canvas').getContext('2d');
@@ -304,6 +307,95 @@ function creer(env) {
         noter(C.ajouter(env.objets(), [surSonImage(o, g.m[0], g.m[1])]));
     }
 
+    /* ----- le polygone, sommet par sommet ----- */
+
+    function ecartEcran(a, b) { return Math.hypot(a.x - b.x, a.y - b.y) * env.vue().z; }
+
+    function sommetEn(m) { return { x: Math.round(m[0] * 10) / 10, y: Math.round(m[1] * 10) / 10 }; }
+
+    /** Le tracé a gagné ou perdu un sommet : il se repeint, et « Annuler » suit. */
+    function traceChange() {
+        env.demander({ vif: true });
+        if (env.surSelection) env.surSelection();
+    }
+
+    /** Un contact se lève : un sommet de plus, là où il s'est posé (un vrai glisser : là où il se lève). */
+    function poserSommet(g) {
+        var s = sommetEn(g.loin ? g.fin : g.m);
+        if (!polygone) {
+            polygone = { sommets: [s], apercu: null, color: outils().getCouleurActive(), lineWidth: outils().getEpaisseurActive(), trait: outils().traitPourFormeFermee(g.outil) };
+            traceChange();
+            return;
+        }
+        polygone.apercu = null;
+        var sommets = polygone.sommets;
+        if (ecartEcran(s, sommets[0]) <= (g.source === 'touch' ? FERMETURE_DOIGT : FERMETURE)) {
+            // Moins de trois sommets : toucher le premier ne ferme rien, et n'en pose pas un autre.
+            if (sommets.length >= 3) fermerPolygone();
+            else env.demander({ vif: true });
+            return;
+        }
+        if (ecartEcran(s, sommets[sommets.length - 1]) > SOMMETS_CONFONDUS) sommets.push(s);
+        traceChange();
+    }
+
+    /** La forme est posée ; le premier sommet décide de l'image à laquelle elle s'attache. */
+    function fermerPolygone() {
+        var p = polygone;
+        polygone = null;
+        var o = Object.assign({ id: env.idNeuf(), k: 'forme', type: 'polygone', color: p.color, lineWidth: p.lineWidth, sommets: p.sommets },
+            window.annotationFormes.cadreDesSommets(p.sommets));
+        if (p.trait) o.trait = p.trait;
+        noter(C.ajouter(env.objets(), [surSonImage(o, p.sommets[0].x, p.sommets[0].y)]));
+    }
+
+    /** « Annuler » pendant le tracé retire le dernier sommet. Rend faux si aucun polygone ne se trace. */
+    function retirerSommet() {
+        if (!polygone) return false;
+        polygone.sommets.pop();
+        polygone.apercu = null;
+        if (polygone.sommets.length === 0) polygone = null;
+        traceChange();
+        return true;
+    }
+
+    /** Laisse tomber le polygone non fermé. Rend faux s'il n'y en avait pas. */
+    function abandonnerPolygone() {
+        if (!polygone) return false;
+        polygone = null;
+        traceChange();
+        return true;
+    }
+
+    /** La souris ou le stylet passe sans appuyer : le prochain côté le suit. */
+    function survol(x, y) {
+        if (!polygone) return;
+        polygone.apercu = sommetEn(env.versTableau(x, y));
+        env.demander({ vif: true });
+    }
+
+    function peindrePolygone(ctx, z) {
+        var p = polygone;
+        ctx.save();
+        ctx.strokeStyle = p.color;
+        ctx.fillStyle = p.color;
+        ctx.lineWidth = p.lineWidth;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        p.sommets.concat(p.apercu || []).forEach(function (s, i) { if (i) ctx.lineTo(s.x, s.y); else ctx.moveTo(s.x, s.y); });
+        ctx.stroke();
+        // Le premier sommet, plus gros : c'est lui qui ferme la forme.
+        ctx.beginPath();
+        ctx.arc(p.sommets[0].x, p.sommets[0].y, POIGNEE / z, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function surOutil() {
+        if (outils().getAutocollantActif() || outils().getOutilActif().id !== 'polygone') abandonnerPolygone();
+    }
+    window.addEventListener('travaux-outil-change', surOutil);
+
     /* ----- le texte ----- */
 
     /** Une largeur de bloc, dans le repère de l'objet : jamais sous LARGEUR_TEXTE_MIN px d'écran. */
@@ -452,6 +544,7 @@ function creer(env) {
         if (outil.id === 'texte') { g.mode = 'texte'; return g; }
         if (outil.type === 'forme') {
             deselectionner();
+            if (outil.id === 'polygone') { g.mode = 'sommet'; return g; }
             g.mode = 'forme';
             forme = formeNeuve(outil, m);
             return g;
@@ -511,6 +604,9 @@ function creer(env) {
         if (g.mode === 'forme') {
             forme.x2 = Math.round(m[0] * 10) / 10;
             forme.y2 = Math.round(m[1] * 10) / 10;
+        } else if (g.mode === 'sommet') {
+            g.fin = m;
+            survol(x, y);
         } else if (g.mode === 'rectangle') {
             rectangle = [g.m[0], g.m[1], m[0], m[1]];
         } else if (g.mode === 'deplacer') {
@@ -533,6 +629,7 @@ function creer(env) {
         // Un toucher qui a tremblé reste un toucher : au Pencil et au doigt, le contact bouge toujours de quelques pixels,
         // et l'outil Texte ne s'ouvrait jamais sur l'iPad (essai de Grégoire, 28 déc.). Seul un vrai glisser n'agit pas.
         if (m === 'poser') { if (!g.loin) poser(g); return; }
+        if (m === 'sommet') { poserSommet(g); return; }
         if (m === 'texte') { if (!g.loin) toucherPourLeTexte(g); return; }
         if (m === 'forme') {
             var f = forme;
@@ -561,6 +658,7 @@ function creer(env) {
     function abandonner() {
         forme = null;
         rectangle = null;
+        if (polygone) polygone.apercu = null;   // le polygone reste : deux doigts déplacent le tableau entre deux sommets
         if (enMain) { enMain = null; env.demander({ encre: true }); }
         env.demander({ vif: true });
     }
@@ -595,6 +693,7 @@ function creer(env) {
         var z = env.vue().z;
         var montres = selection;
         if (forme) peindre(ctx, forme);
+        if (polygone) peindrePolygone(ctx, z);
         if (enMain) {
             // Une image en main, puis ce qui la suit, dans le repère de l'image telle qu'elle est en main.
             enMain.apres.forEach(function (o, i) {
@@ -616,11 +715,13 @@ function creer(env) {
             ctx.restore();
             tracerCadre(ctx, rectangle, z);
         }
-        return !!forme || !!rectangle || montres.length > 0;
+        return !!forme || !!polygone || !!rectangle || montres.length > 0;
     }
 
     function fermer() {
         validerTexte();
+        abandonnerPolygone();
+        window.removeEventListener('travaux-outil-change', surOutil);
         window.removeEventListener('travaux-couleur-change', surCouleur);
         window.removeEventListener('travaux-epaisseur-change', surEpaisseur);
     }
@@ -641,6 +742,10 @@ function creer(env) {
         purger: purger,
         supprimerSelection: supprimerSelection,
         dupliquerSelection: dupliquerSelection,
+        traceUnPolygone: function () { return !!polygone; },
+        retirerSommet: retirerSommet,
+        abandonnerPolygone: abandonnerPolygone,
+        survol: survol,
         validerTexte: validerTexte,
         saisieEnCours: function () { return !!editeur; },
         estLaZoneDeSaisie: function (el) { return !!editeur && el === editeur.zone; },

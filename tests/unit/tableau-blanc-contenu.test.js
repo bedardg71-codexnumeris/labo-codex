@@ -21,6 +21,11 @@ describe('tableau blanc · reconnaître un objet', () => {
         expect(C.estConnu(tampon('s'))).toBe(true);
         expect(C.estConnu({ id: 'x', k: 'forme', type: 'ligne', x1: 0, y1: 0, x2: 'dix', y2: 0 })).toBe(false);
         expect(C.estConnu({ id: 'v', k: 'video', src: 'film' })).toBe(false);
+        const coins = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 50, y: 50 }];
+        expect(C.estConnu(forme('p', 'polygone', { sommets: coins }))).toBe(true);
+        for (const sommets of [undefined, coins.slice(1), [coins[0], coins[1], { x: 5 }], [coins[0], coins[1], null]]) {
+            expect(C.estConnu(forme('p', 'polygone', { sommets }))).toBe(false);
+        }
         const lu = C.normaliser({ version: 1, objets: [forme('f', 'ligne'), { id: 'v', k: 'video' }] });
         expect(lu.objets.map((o) => o.id)).toEqual(['f', 'v']);
     });

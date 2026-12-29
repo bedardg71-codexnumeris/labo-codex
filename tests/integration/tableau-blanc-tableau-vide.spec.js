@@ -212,7 +212,7 @@ test.describe('tableau vide · écrire, quitter, retrouver', () => {
 });
 
 test.describe('tableau vide · les outils du lot', () => {
-    test('la barre d\'un tableau montre les outils d\'Annoter dans leur ordre, sans le Polygone ; rien de ce qui ne vaut que pour un document', async ({ page }) => {
+    test('la barre d\'un tableau montre les outils d\'Annoter dans leur ordre ; rien de ce qui ne vaut que pour un document', async ({ page }) => {
         await demarrer(page);
         await ouvrirLOutil(page);
         await nouveauTableau(page);
@@ -223,7 +223,6 @@ test.describe('tableau vide · les outils du lot', () => {
         expect(visibles.filter((v) => ['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur', 'texte'].includes(v)))
             .toEqual(['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur', 'texte']);
         expect(visibles.slice(-5)).toEqual(['travaux-barre2-couleur', 'travaux-barre2-epaisseur', 'model-btn-doigt', 'travaux-btn-reglages-annotation', 'travaux-btn-detacher-barre']);
-        expect(visibles).not.toContain('polygone');
         // Fermées tant qu'on ne les demande pas : aucune palette de Codes ou de Tampons au-dessus d'un tableau neuf.
         expect(await page.locator(CADRE + ' #travaux-palette-erreurs-fr:visible, ' + CADRE + ' #travaux-palette-tampons:visible').count()).toBe(0);
         // Ce qui ne vaut que pour un document n'est pas montré : pages, zoom du document.

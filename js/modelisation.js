@@ -26,8 +26,7 @@
    (js/tableau-blanc-tableaux.js), le canevas et les gestes (js/tableau-blanc-moteur.js), ce qu'on voit du menu
    (js/tableau-blanc-menu.js). Un tableau et un document s'excluent : ouvrir l'un ferme l'autre après l'avoir
    enregistré. La barre est celle d'Annoter ; ses boutons arrivent au tableau par `travauxAnnotation.setContext({ moteur })`.
-   Lot B2 : le tableau porte toute la barre, palettes Codes et Tampons comprises (js/tableau-blanc-objets.js) ; seul le
-   Polygone n'y est pas montré (`.tableau-ouvert`, styles.css).
+   Lot B2 : le tableau porte toute la barre, palettes Codes et Tampons comprises (js/tableau-blanc-objets.js).
    Lot C : on pose sur un tableau des photos et des pages de documents (js/tableau-blanc-pose.js les prépare). Ce
    fichier range chaque image AVANT de la poser (le fichier, sa fiche dans la liste du trimestre, puis le contenu), et
    libère à la fermeture du tableau celles qu'il ne désigne plus (js/tableau-blanc-tableaux.js).
@@ -1165,8 +1164,6 @@
 
         mettreAJourPlaceholder();
         appliquerCouleurAuTableau();
-        // Un outil que le tableau ne porte pas (le Polygone, laissé par Annoter) : le Stylo le remplace.
-        if (!window.TableauBlancMoteur.porte(travauxOutils.getOutilActif())) travauxOutils.setOutilActif('stylo');
         travauxUI.monterBarreSeule();
         marquerOutilSurLaScene();
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
