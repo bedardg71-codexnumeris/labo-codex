@@ -14,12 +14,16 @@ Branche `lot/trois-restes-402-481-393`, partie de `main` 8a9f42e (1.310.0). Brou
 - **Quatre autres champs l'avaient** : la liste d'étudiant·es, « Importer des données », l'image d'un tampon, les résultats du bilan réflexif. Une liste corrigée puis rechoisie sous le même nom ne se relisait pas.
 - **Correctif** : un champ marqué `data-rechoisir` se vide au clic qui ouvre le sélecteur (un écouteur dans `main.js`). Source seulement, aucune donnée touchée.
 - **Effet de bord accepté** : ouvrir le sélecteur puis annuler efface le nom du fichier affiché ; l'aperçu déjà lu reste.
-- **Marques de suppression** : aucune borne posée. Un même élément n'est marqué qu'une fois (environ 22 octets par marque, soit 22 Ko pour mille suppressions). Depuis #463, la marque sert à dire « supprimée dans ce trimestre » à l'import ; en effacer pourrait faire revenir du matériel de départ supprimé. À trancher par Grégoire.
+- **Marques de suppression** : aucune borne posée. Un même élément n'est marqué qu'une fois (environ 22 octets par marque, soit 22 Ko pour mille suppressions). Depuis #463, la marque sert à dire « supprimée dans ce trimestre » à l'import ; en effacer pourrait faire revenir du matériel de départ supprimé. Tranché par Grégoire : aucune n'est effacée.
 
 ## #393 — documentation et ancienne forme
 
 - `METHODE-ALIGNEMENT.md` : deux notes datées disent l'ordre réel. Le code ne change pas.
-- La conversion à l'export citée par l'audit n'existe plus. L'ancienne forme (tableau creux) ne peut subsister que dans `portfoliosEleves`, réparée au chargement pour le trimestre actif. Un trimestre passé jamais rouvert peut la garder ; aucun écran ne l'affiche (#714). La convertir écrirait dans les données : à trancher par Grégoire.
+- La conversion à l'export citée par l'audit n'existe plus. L'ancienne forme (tableau creux) ne peut subsister que dans `portfoliosEleves`, réparée au chargement pour le trimestre actif. Un trimestre passé jamais rouvert peut la garder ; aucun écran ne l'affiche (#714). La convertir écrirait dans les données. Tranché par Grégoire : laissée telle quelle.
+
+## Validé
+
+Grégoire, 29 déc. 2026, 10 h 17 (Toronto) : « Validé », les quatre points (fermer #402, l'effet de bord du sélecteur, fermer #481 sans effacer de marque, fermer #393 sans convertir). Les trois fiches sont cochées.
 
 ## Vérifié
 
