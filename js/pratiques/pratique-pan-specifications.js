@@ -507,6 +507,36 @@ class PratiquePanSpecifications {
         return comptes;
     }
 
+    /**
+     * 28 déc. 2026 (relecture d'une cohorte depuis un fichier) — LE JUGEMENT, PRODUCTION PAR PRODUCTION. Ce que
+     * `_compterTravauxAcceptables` additionne, rendu sans l'additionner : pour chaque copie qui compte, le type de
+     * travail où elle est rangée, si elle est acceptable, et le seuil de ce type. LECTURE SEULE ; les mêmes prédicats
+     * (`_copiesQuiComptent`, `_productionEstDuType`, `_estTravailAcceptable`), aucune règle de plus. Une copie dont la
+     * production n'est d'aucun type configuré n'est pas rendue : le calcul ne la compte nulle part.
+     * `seuil` est celui du type (sans seuil écrit : 100, #935) ; une copie non recevable ou un « acceptable » saisi
+     * sans grille se jugent sans lui (`_estTravailAcceptable`).
+     * @param {string} da
+     * @returns {Array<{evaluation:Object, typeTravail:Object, acceptable:boolean, seuil:number}>}
+     */
+    jugerLesTravaux(da) {
+        const types = (this.config && this.config.typesTravaux) || [];
+        const valides = this._copiesQuiComptent(this._lireEvaluations() || [], da);
+        const productions = this._lireProductions();
+        const juges = [];
+        types.forEach(typeTravail => {
+            valides.forEach(evaluation => {
+                const prod = productions.find(p => p.id === evaluation.productionId);
+                if (!_productionEstDuType(prod, typeTravail)) return;
+                juges.push({
+                    evaluation, typeTravail,
+                    acceptable: this._estTravailAcceptable(evaluation, typeTravail),
+                    seuil: (typeof typeTravail.seuilAcceptable === 'number') ? typeTravail.seuilAcceptable : 100
+                });
+            });
+        });
+        return juges;
+    }
+
     /** #1176 — la règle que ce calcul applique aux copies non recevables ('ecarter' | 'zero'). */
     _sortCopieNonRecevable() {
         return this.sortCopieNonRecevable || window.sortCopieNonRecevableDeLaPratique(null, 'specifications');

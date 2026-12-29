@@ -186,7 +186,17 @@ async function inspecteurEnPlace(page) {
 }
 
 /** « Touche deux fois cette poignée » : deux appuis, comme un double toucher à la souris. */
+// 28 déc. 2026 (verdict de la 1.309.0) : un bloc lâché dans une leçon glisse encore environ 0,3 s vers sa place ; lu
+// en plein glissement, le double-clic tombait à côté de la poignée. La poignée est posée quand elle a deux fois de
+// suite la même place.
 async function deuxFois(page, sel) {
+    let avant = null;
+    await expect.poll(async () => {
+        const ici = await rect(page, sel);
+        const pose = !!ici && !!avant && ici.x === avant.x && ici.y === avant.y;
+        avant = ici;
+        return pose;
+    }, { message: 'la poignée est posée : ' + sel, intervals: [60, 60, 60, 60, 100, 150, 250] }).toBe(true);
     const r = await rect(page, sel);
     await page.mouse.click(r.x, r.y, { clickCount: 2 });
 }

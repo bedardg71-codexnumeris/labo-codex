@@ -542,11 +542,11 @@ const GLOSSAIRE = {
     // Bloc 1 des textes relus (15 oct. 2026, #364 T3) : le Comparateur et ses maquettes.
     'comparateur-pratiques': {
         cle: 'comparateur-pratiques',
-        terme: 'Exploration des pratiques',
+        terme: 'Comparaison des pratiques',
         categorie: 'Pratiques de notation',
         etape: 'transversal',
         definition: 'Un écran du Labo qui montre, côte à côte, la note que deux ou trois pratiques donneraient aux mêmes parcours d’étudiant·es. Il sert à choisir ou à ajuster une pratique avant de l’adopter. Il ne modifie aucune note.',
-        voir: 'Labo › Exploration'
+        voir: 'Labo › Comparaison'
     },
 
     'maquette-pratique': {
@@ -554,8 +554,8 @@ const GLOSSAIRE = {
         terme: 'Maquette (de pratique)',
         categorie: 'Pratiques de notation',
         etape: 'transversal',
-        definition: 'Une copie d’essai d’une de tes pratiques, faite pour être comparée. Elle reste dans l’Exploration : tu ne peux pas l’appliquer à un groupe tant que tu ne l’as pas adoptée. Une maquette dont tu ne te sers pas depuis 30 jours porte la mention « dormant ».',
-        voir: 'Labo › Exploration'
+        definition: 'Une copie d’essai d’une de tes pratiques, faite pour être comparée. Elle reste dans la Comparaison : tu ne peux pas l’appliquer à un groupe tant que tu ne l’as pas adoptée. Une maquette dont tu ne te sers pas depuis 30 jours porte la mention « dormant ».',
+        voir: 'Labo › Comparaison'
     },
 
     'deriver-maquette': {
@@ -564,7 +564,7 @@ const GLOSSAIRE = {
         categorie: 'Pratiques de notation',
         etape: 'transversal',
         definition: 'Créer une maquette à partir d’une de tes pratiques. La pratique d’origine n’est pas modifiée. On dérive d’une pratique, jamais d’une autre maquette.',
-        voir: 'Labo › Exploration'
+        voir: 'Labo › Comparaison'
     },
 
     // #1152, lot 3 (28 oct. 2026) : ce que le glossaire statique de l'Aide avait d'unique et de juste, remesuré au code,

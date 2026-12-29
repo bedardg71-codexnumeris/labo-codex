@@ -54,7 +54,7 @@ const ANCIEN = [
     /Outils d(?:\\)?['’]observation/
 ];
 
-describe('#1381 · 1. config.js : « Dépistage » ferme Suivi, Labo s\'ouvre sur « Exploration »', () => {
+describe('#1381 · 1. config.js : « Dépistage » ferme Suivi, Labo s\'ouvre sur « Comparaison »', () => {
     it('Suivi : sept entrées, `depistage` la dernière, libellé « Dépistage »', () => {
         const suivi = entrees('suivi');
         expect(suivi).toHaveLength(7);
@@ -62,11 +62,11 @@ describe('#1381 · 1. config.js : « Dépistage » ferme Suivi, Labo s\'ouvre su
         expect(suivi.slice(0, 6)).toEqual(['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Services d’aide']);
     });
     // ↻ 27 déc. 2026 (onglet Animation) : « Animation » a quitté Labo pour devenir un onglet principal ; Labo s'ouvre sur « Exploration », quatre entrées.
-    it('Labo : plus d\'« Observation » ; la première page, celle qui s\'ouvre avec l\'onglet, est « Exploration »', () => {
+    it('Labo : plus d\'« Observation » ; la première page, celle qui s\'ouvre avec l\'onglet, est « Comparaison »', () => {
         const labo = entrees('labo');
         expect(labo.map((e) => e.split(':')[0])).not.toContain('accompagnement');
         expect(labo.map((e) => e.split(':')[1])).not.toContain('Observation');
-        expect(labo[0]).toBe('comparateur:Exploration');
+        expect(labo[0]).toBe('comparateur:Comparaison');   // ↻ 28 déc. 2026 : « Exploration » renommée « Comparaison » (choix de Grégoire)
         expect(labo).toHaveLength(4);
     });
     it('aucune autre section ne porte une entrée `depistage` ou `accompagnement`', () => {

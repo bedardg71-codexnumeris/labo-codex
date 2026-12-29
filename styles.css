@@ -25891,6 +25891,104 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    note est un jugement (non simulable). Texte atténué + italique. */
 .comparateur-cellule--den { color: var(--texte-secondaire, var(--texte-muted)); font-style: italic; font-size: var(--taille-controle); }
 
+/* Labo › Comparaison, les deux modes (D8, 28 déc. 2026) : le choix en haut de l'écran, puis le mode « Des
+   trimestres » (`comptri-*`, js/comparateur-trimestres.js). La colonne des libellés reste fixe ; les colonnes des
+   trimestres défilent de côté sur écran étroit (D11). */
+.comparaison-modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+.comparaison-modes-libelle { color: var(--texte-secondaire); font-size: var(--taille-controle); margin-right: 4px; }
+.comparaison-mode {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen, 8px);
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: var(--taille-controle);
+    cursor: pointer;
+}
+.comparaison-mode[aria-pressed="true"] {
+    border-color: var(--accent-primaire);
+    background: var(--surface-element, transparent);
+    font-weight: 700;
+}
+.comparaison-mode:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.comparaison-mode-etiquette {
+    font-size: var(--taille-micro);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 400;
+    color: var(--accent-primaire);
+    border: 1px solid var(--accent-primaire);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-left: 4px;
+}
+.comptri-defilement { overflow-x: auto; max-width: 100%; }
+.comptri-defilement:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.comptri-table { width: auto; min-width: 100%; border-collapse: separate; border-spacing: 0; }
+.comptri-table .comptri-libelle {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 190px;
+    min-width: 190px;
+    max-width: 190px;
+    white-space: normal;
+    background: var(--surface-carte, var(--surface-section));
+    box-shadow: 1px 0 0 var(--bordure-moyenne);
+}
+.comptri-table .comptri-col,
+.comptri-table .comptri-cellule { min-width: 230px; }
+.comptri-table .comparateur-section-tete th,
+.comptri-table .comparateur-parametre-tete th { padding-left: 0; padding-right: 0; }
+/* Le titre d'une section reste à gauche de la zone visible quand les colonnes défilent. */
+.comptri-tete-texte { position: sticky; left: 12px; display: inline-block; padding: 0 12px; }
+.comptri-source { width: 100%; max-width: 260px; }
+.comptri-retirer { display: block; margin-top: 8px; }
+.comptri-groupes { display: flex; flex-direction: column; gap: 2px; }
+.comptri-groupe { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.comptri-groupe input { width: 20px; height: 20px; flex: none; }
+.comptri-refus { margin: 6px 0 0; color: var(--etat-erreur-texte); font-size: var(--taille-petit); }
+.comptri-motif { color: var(--texte-secondaire); font-style: italic; }
+.comptri-pratique { color: var(--texte-principal); font-weight: 600; }
+.comptri-echelle { width: 100%; max-width: 260px; }
+.comptri-seuils { margin: 6px 0 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
+.comptri-seuils--absents { font-style: italic; }
+.comptri-nombre { color: var(--texte-principal); font-weight: 600; }
+/* Ce que l'enseignant·e ajoute à la comparaison (D9, D10, D12, D13) : gardé hors des trimestres, marqué « ajouté après coup ». */
+.comptri-apres-coup { display: block; margin: 4px 0 0; font-size: var(--taille-petit); font-style: italic; color: var(--texte-secondaire); }
+.comptri-seuils-a-poser { margin: 6px 0 0; }
+.comptri-seuil-pose { display: block; margin: 6px 0 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
+.comptri-seuil-pose .comparateur-select { display: block; width: 100%; max-width: 260px; margin-top: 2px; }
+.comptri-note { display: block; margin: 6px 0 0; }
+.comptri-note-libelle { display: block; font-size: var(--taille-petit); color: var(--texte-secondaire); }
+.comptri-note-champ { width: 100%; max-width: 260px; min-height: 32px; padding: 4px 8px; border: 1px solid var(--bordure-moyenne); border-radius: 6px; background: var(--surface-carte); color: var(--texte-principal); font: inherit; }
+.comptri-libelle .btn { margin-top: 4px; }
+.comptri-ligne-proposition td { padding: 6px 12px; font-size: var(--taille-petit); color: var(--texte-secondaire); background: var(--surface-element, transparent); }
+.comptri-proposition-texte { margin-right: 8px; }
+.comptri-table .comptri-parts { list-style: none; margin: 0; padding: 0; }
+.comptri-part { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; color: var(--texte-principal); }
+.comptri-part--nulle { color: var(--texte-muted); }
+.comptri-part-valeur { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.comptri-part-compte { color: var(--texte-muted); font-size: var(--taille-petit); }
+.comptri-reserve { font-weight: 400; font-style: italic; color: var(--texte-secondaire); margin-left: 6px; }
+.comptri-ecart {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--accent-primaire);
+    background: var(--surface-element, transparent);
+    color: var(--texte-principal);
+    font-size: var(--taille-controle);
+}
+.comptri-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
 /* « Ce que règle cette pratique » (lot/comparateur-synthese, 21 nov. 2026) : sous le menu de chaque colonne, un
    <details> natif replié d'office. Replié, une seule ligne (la cible tactile de l'iPad, 44 px) ; ouvert, le texte se
    plie à la largeur de sa colonne (overflow-wrap). Le corps est la section « Configuration » du récapitulatif de

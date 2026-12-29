@@ -72,6 +72,13 @@ const EMPLOIS_CONNUS = {
     // l'échelle (la copie en mode « critères », la pratique en mode « cibles »).
     'js/pratiques/objet-suivi.js': 2,
     'js/pratiques/pratique-registre.js': 1,
+    // Relecture d'une cohorte depuis un codex data (28 déc. 2026) : la note est située devant le CODE du seuil de maîtrise
+    // de l'échelle du fichier (`ObjetSuivi.situer`), et la position rendue répète ce code.
+    'js/pratiques/relecture-cohorte.js': 4,
+    // 28 déc. 2026 : le résumé d'une cohorte relue lit le CODE du seuil de maîtrise de l'échelle (`seuilsDeLEchelle`) ;
+    // les seuils que l'enseignant·e pose dans la comparaison (D9) sont des CODES de niveau, posés sur une copie en
+    // mémoire de l'échelle (`avecSeuilsPoses`) et essayés avant d'être gardés (`seuilsDesCodes`).
+    'js/pratiques/resume-cohorte.js': 3,
     // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : le portrait écrit le NOM du niveau que ce CODE désigne
     // (« Seuil de maîtrise : Maîtrisé (M) »), lu dans l'échelle du fichier anonymisé.
     'js/portrait-trimestre.js': 1,
