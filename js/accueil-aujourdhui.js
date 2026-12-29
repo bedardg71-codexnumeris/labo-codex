@@ -552,15 +552,32 @@
         const donnees = lignesEvaluations();
         const cartes = cartesDuMoment(gc, seancesParDate, donnees, aujourdhui)
             || [genererBlocAujourdhui(gc, seancesParDate, aujourdhui), genererEnAttente(donnees, gc), genererCeQuiRessort(gc, donnees, aujourdhui)];
-        return `<div id="auj-racine" class="auj">
-            ${genererAgenda(gc, seancesParDate, aujourdhui)}
+        const semaineEtBlocs = `${genererAgenda(gc, seancesParDate, aujourdhui)}
             <section class="auj-blocs" aria-label="Où tu en es">
                 <section class="auj-bloc" aria-labelledby="auj-b1">${cartes[0]}</section>
                 <section class="auj-bloc" aria-labelledby="auj-b2">${cartes[1]}</section>
                 <section class="auj-bloc" aria-labelledby="auj-b3">${cartes[2]}</section>
-            </section>
+            </section>`;
+        return `<div id="auj-racine" class="auj">
+            ${avecLesDemarches(semaineEtBlocs, aujourdhui)}
             ${genererOutils()}
         </div>`;
+    }
+
+    /**
+     * « Tes démarches » (29 déc. 2026, `AccueilDemarches`) et la semaine. Sans démarche choisie, l'accueil d'avant. Une
+     * démarche en route se replie sous la semaine ; sinon elle est devant. Tant que le trimestre n'a pas ses dates, la semaine
+     * n'a rien à montrer : la démarche prend sa place.
+     */
+    function avecLesDemarches(semaineEtBlocs, aujourdhui) {
+        let demarches = null;
+        const moment = momentDuTrimestre(aujourdhui);
+        const datesPosees = !!moment && moment.moment !== 'inconnu';
+        try { demarches = window.AccueilDemarches ? window.AccueilDemarches.generer(datesPosees) : null; }
+        catch (e) { console.warn('[Aujourd’hui] « Tes démarches » indisponible', e); }
+        if (!demarches) return semaineEtBlocs;
+        if (!datesPosees) return demarches.html;
+        return demarches.repliee ? semaineEtBlocs + demarches.html : demarches.html + semaineEtBlocs;
     }
 
     function semaine(delta) {

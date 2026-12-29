@@ -47,7 +47,7 @@ function monter() {
     // Le faux document : chaque identifiant rend toujours le même nœud ; le banc y pose ce que la personne a coché.
     const noeuds = {};
     const noeud = (id) => (noeuds[id] = noeuds[id] || { id, innerHTML: '', value: '', checked: false, disabled: false,
-        classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, focus() {}, scrollIntoView() {}, querySelector: () => null, querySelectorAll: () => [] });
+        classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, focus() {}, scrollIntoView() {}, querySelector: () => null, querySelectorAll: () => [], setAttribute() {} });
     const saisie = { methode: 'tous' };
     const absents = new Set();   // les identifiants que l'écran n'a pas encore dessinés (le vrai DOM rendrait null)
     const document = {
@@ -74,7 +74,7 @@ function monter() {
     };
     const win = chargerScript('js/evaluation-jetons.js', globaux);
     // L'écran appelle ces chemins par `window.` : ils sont posés sur le faux window, pas seulement en globaux.
-    Object.assign(win, { modifierEtAnnoncer: globaux.modifierEtAnnoncer, genererIdUnique: globaux.genererIdUnique, PratiqueManager: globaux.PratiqueManager, scrollTo() {} });
+    Object.assign(win, { localStorage: globaux.localStorage, modifierEtAnnoncer: globaux.modifierEtAnnoncer, genererIdUnique: globaux.genererIdUnique, PratiqueManager: globaux.PratiqueManager, scrollTo() {} });
     chargerScript('js/pratiques/pratique-registre.js', globaux, win);
     const modeles = chargerScript('js/pratiques-bibliotheque.js', globaux, win).MODELES_PRATIQUES_PREDEFINIS;
     chargerScript('js/vue-simple-donnees.js', globaux, win);
@@ -86,6 +86,7 @@ function monter() {
     const pratiqueDuGroupe = () => magasin.pratiquesConfigurables.find((p) => p.id === magasin.groupesCours[0].pratiqueId) || null;
     const liberer = () => { magasin.groupesCours = magasin.groupesCours.map((g) => Object.assign({}, g, { pratiqueId: null })); };
     win.document = document;
+    VS.basculer('simple');   // ce banc juge la vue simple ; dans la vue étendue, l'écran porte aussi la chaîne d'une démarche (29 déc. 2026)
     return { win, VS, etudiants, absents, saisie, D: win.VueSimpleDonnees, magasin, ecritures, ecran, cocher, pratiqueDuGroupe, liberer, famille: (p) => win.familleDeduiteDeLaPratique(p), modeles };
 }
 

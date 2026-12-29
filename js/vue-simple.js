@@ -28,6 +28,9 @@
         // VALIDÉ par Grégoire (10 nov. 2026, 13 h 39), à la place de « Ta notation alternative ».
         titreAccueil: 'La notation alternative, simplifiée',
         boutonSauvegarder: 'Sauvegarder',
+        // DÉMARCHE « Construire une note » (accueil unique, lots A et B) : VALIDÉS par Grégoire le 29 déc. 2026, 16 h 58.
+        versLeComplet: 'Voir tous les réglages',
+        versLEssentiel: 'Revenir à l’essentiel',
         phraseSauvegarder: 'Tes données restent dans ce navigateur. Enregistre-les dans un fichier, ton codex, pour ne pas les perdre et pour les rouvrir ailleurs.',
         vueSimple: 'Vue simple',
         vueEtendue: 'Vue étendue',
@@ -369,7 +372,9 @@
      * productions, de pratiques, lignes collées. Aucun handler inline : des `data-action` (dispatcher de main.js).
      */
     function _ecrire(noeud, html) {
-        if (noeud) noeud.innerHTML = html;
+        if (!noeud) return;
+        noeud.innerHTML = html;
+        if (!estSimple() && noeud === _conteneur(_ecran)) _encadrer(noeud);
     }
 
     let _vue = null;
@@ -416,6 +421,17 @@
 
     function vueCourante() { return _vue || D().VUES.ETENDUE; }
     function estSimple() { return _vue === D().VUES.SIMPLE; }
+
+    /**
+     * Une phrase de ce module (ou de `TableauCibles.MOTS.simple`), dite pour l'endroit où elle se lit. Les écrans allégés
+     * servent aussi dans la vue étendue, comme étapes d'une démarche (29 déc. 2026) : on y est déjà « en vue étendue », et
+     * ce que la phrase nomme se trouve dans l'écran complet, à un geste (`versLeComplet`). En vue simple, rien ne change.
+     */
+    function motDuLieu(texte) {
+        if (estSimple()) return texte;
+        return String(texte).replace(/de la vue étendue/g, 'de l’écran complet').replace(/en vue étendue/g, 'dans l’écran complet')
+            .replace(/vue étendue/g, 'écran complet').replace(/dans la vue simple/g, 'dans cet écran');
+    }
 
     /** Pose la vue : la classe du `<body>`, le bouton de l'en-tête, puis l'accueil de la vue. N'écrit rien. */
     function _poser(vue, naviguer) {
@@ -576,7 +592,10 @@
 
     const RENDUS = { accueil: _rendreAccueil, classe: _rendreClasse, pratique: _rendrePratique, resultats: _rendreResultats, note: _rendreNote };
 
-    /** Affiche un écran de la vue simple (les cinq entrées de la barre, et les liens des cartes). */
+    /**
+     * Affiche un écran allégé : en vue simple (les cinq entrées de la barre, les liens des cartes) ou dans la vue étendue,
+     * comme étape d'une démarche. Dans la vue étendue, l'accueil est celui de la vue étendue.
+     */
     function aller(ecran) {
         if (D().ECRANS.indexOf(ecran) < 0) ecran = 'accueil';
         if (_ecran === 'resultats' && ecran !== 'resultats' && window.TableauNotation) window.TableauNotation.quitterPresentation();
@@ -589,12 +608,89 @@
         _creationCibles = false;
         _etapeFamille = null;
         _fermerReglage();
-        if (typeof afficherSection === 'function') afficherSection('simple-' + ecran);
-        RENDUS[ecran]();
+        _oublierLePassage();
+        const accueilEtendu = ecran === 'accueil' && !estSimple();
+        if (typeof afficherSection === 'function') afficherSection(accueilEtendu ? 'accueil' : 'simple-' + ecran);
+        if (!accueilEtendu) RENDUS[ecran]();
+        if (!estSimple()) document.querySelectorAll('.navigation-principale button[data-onglet="accueil"]').forEach((b) => b.classList.add('actif'));
         window.scrollTo(0, 0);
     }
 
-    function _rafraichir() { if (estSimple()) RENDUS[_ecran](); }
+    /** L'écran allégé `_ecran` est-il à l'écran ? Toujours en vue simple ; dans la vue étendue, quand sa section est affichée. */
+    function _montre() {
+        if (estSimple()) return true;
+        const section = document.getElementById('section-simple-' + _ecran);
+        return !!section && section.classList.contains('active');
+    }
+
+    function _rafraichir() { if (_montre()) RENDUS[_ecran](); }
+
+    /** L'en-tête de la vue étendue a changé de groupe, ou de mode (anonymisé, `modeChanged`) : l'étape affichée suit. Pas pendant un geste d'ici, qui redessine à sa fin. */
+    function suivreLEntete() { if (!estSimple() && !_enCours) _rafraichir(); }
+
+    /* ---------- Dans la vue étendue : la chaîne des étapes, et le passage entre l'écran allégé et l'écran complet ---------- */
+
+    /** L'écran complet de chaque étape. « Note finale » n'en a pas à elle : ses notes et son export sont au Tableau de notation. */
+    const COMPLETS = Object.freeze({
+        classe: ['calendrier', 'trimestre'], pratique: ['conception', 'pratiques-notation'],
+        resultats: ['evaluations', 'tableau'], note: ['evaluations', 'tableau']
+    });
+    let _passage = null;   // { ecran, cible, atteinte } : l'écran complet ouvert depuis une étape, qui offre le retour
+
+    /** Ce qui entoure un écran allégé dans la vue étendue : la chaîne des étapes au-dessus, le lien vers l'écran complet dessous. */
+    function _encadrer(hote) {
+        const nav = document.createElement('nav');
+        nav.className = 'vs-chaine vs-chaine--ecran';
+        hote.prepend(nav);
+        _dessinerChaine(nav, _etapesFaites(), _etatDesCartes(), _ecran);
+        const pied = document.createElement('p');
+        pied.className = 'vs-gestes vs-passage';
+        _ecrire(pied, `<button type="button" class="btn btn-neutre" data-action="VueSimple.voirTout">${esc(MOTS.versLeComplet)}</button>`);
+        hote.append(pied);
+    }
+
+    /** « Voir tous les réglages » : l'écran complet de l'étape affichée ; pour la pratique, la fiche de celle du groupe. */
+    function voirTout() {
+        const complet = COMPLETS[_ecran];
+        if (!complet || estSimple()) return;
+        if (window.TableauNotation) window.TableauNotation.quitterPresentation();
+        _passage = { ecran: _ecran, cible: complet.join('-'), atteinte: false };
+        const pratique = _ecran === 'pratique' && _groupeActif() ? _pratiqueDuGroupe(_groupeActif()) : null;
+        if (pratique && typeof window.ouvrirReglagesPratique === 'function') window.ouvrirReglagesPratique(pratique.id);
+        else naviguerVers(complet[0], complet[1]);
+        window.scrollTo(0, 0);
+    }
+
+    function _oublierLePassage() {
+        _passage = null;
+        document.querySelectorAll('.vs-revenir').forEach((n) => n.remove());
+    }
+
+    /** « Revenir à l'essentiel », en haut et en bas de l'écran complet, tant qu'on n'en est pas sorti. */
+    function _suivreLePassage(idSousSection) {
+        if (!_passage) return;
+        if (idSousSection !== _passage.cible) { if (_passage.atteinte) _oublierLePassage(); return; }
+        const cible = document.getElementById(idSousSection);
+        if (_passage.atteinte || !cible) return;
+        _passage.atteinte = true;
+        const bouton = () => {
+            const p = document.createElement('p');
+            p.className = 'vs-revenir';
+            _ecrire(p, `<button type="button" class="btn btn-neutre" data-action="VueSimple.aller" data-param="${esc(_passage.ecran)}">${esc(MOTS.versLEssentiel)}</button>`);
+            return p;
+        };
+        cible.prepend(bouton());
+        cible.append(bouton());
+    }
+
+    /** Le tableau des résultats est le même composant dans les deux écrans : l'étape quittée, par quelque chemin que ce soit, le rend. */
+    function _rendreLeTableauEnQuittant() {
+        const section = document.getElementById('section-simple-resultats');
+        if (!section || typeof MutationObserver !== 'function') return;
+        new MutationObserver(() => {
+            if (!section.classList.contains('active') && window.TableauNotation) window.TableauNotation.quitterPresentation();
+        }).observe(section, { attributes: true, attributeFilter: ['class'] });
+    }
 
     /** Le sélecteur de groupe : seulement s'il y a plus d'un groupe, ou aucun d'actif (décidé par Cowork). */
     function _selecteurGroupeHTML() {
@@ -608,7 +704,7 @@
             return `<option value="${esc(g.id)}"${actif && actif.id === g.id ? ' selected' : ''}>${esc(nom)}</option>`;
         }).join('');
         const vide = actif ? '' : `<option value="" selected>${esc(MOTS.groupeChoisir)}</option>`;
-        const mot = groupes.some((g) => _famille(g) === 'autre') ? `<p class="vs-note">${esc(MOTS.groupeMotAutres)}</p>` : '';
+        const mot = groupes.some((g) => _famille(g) === 'autre') ? `<p class="vs-note">${esc(motDuLieu(MOTS.groupeMotAutres))}</p>` : '';
         const id = 'vs-select-groupe-' + _ecran;   // un sélecteur par écran : les autres sections restent dans le document
         return `<div class="vs-groupe"><label for="${esc(id)}">${esc(MOTS.groupe)}</label>
             <select id="${esc(id)}" class="controle-form vs-select" data-on-change="VueSimple.changerGroupe">${vide}${options}</select></div>${mot}`;
@@ -684,22 +780,32 @@
             <nav class="vs-chaine" id="vs-chaine-accueil"></nav>
             <ol class="vs-etapes">${cartes}</ol>
             ${_aproposHTML()}`);
-        _dessinerChaineAccueil(faites, etats);
+        _dessinerChaine(document.getElementById('vs-chaine-accueil'), faites, etats);
     }
 
-    /** #1146 : la chaîne des quatre étapes de l'accueil. « Note finale » est l'arrivée ; elle n'est jamais réglée (aucune
+    /** Les quatre étapes et leur avancement, pour la démarche « Construire une note » de l'accueil (js/accueil-demarches.js). */
+    function etapes() {
+        const faites = _etapesFaites();
+        const etats = _etatDesCartes();
+        return MOTS.cartes.map((c) => ({
+            id: c.ecran, titre: c.titre, texte: c.texte, etat: etats[c.ecran] || '', faite: !!faites[c.ecran],
+            lien: (faites[c.ecran] && c.lienFait) || c.lien
+        }));
+    }
+
+    /** #1146 : la chaîne des quatre étapes. « Note finale » est l'arrivée ; elle n'est jamais réglée (aucune
      *  trace ne dit qu'elle est faite, amendement 4). Le clic ouvre l'écran de l'étape, comme le bouton de sa carte. */
-    function _dessinerChaineAccueil(faites, etats) {
-        const nav = document.getElementById('vs-chaine-accueil');
+    function _dessinerChaine(nav, faites, etats, ici) {
         if (!nav || !window.ChaineEtapes) return;
-        const etapes = MOTS.cartes.map((c, i) => ({
+        const maillons = MOTS.cartes.map((c, i) => ({
             id: c.ecran,
             libelle: MOTS.nav[c.ecran],
             info: etats[c.ecran] || '',
             reglee: !!faites[c.ecran],
+            ouverte: c.ecran === ici,
             arrivee: i === MOTS.cartes.length - 1
         }));
-        window.ChaineEtapes.dessiner(nav, etapes, { libelle: MOTS.chaineAccueil, surClic: (ecran) => aller(ecran) });
+        window.ChaineEtapes.dessiner(nav, maillons, { libelle: MOTS.chaineAccueil, surClic: (ecran) => aller(ecran) });
     }
 
     /** « À propos » : le même texte que la vue étendue, écrit une seule fois dans accueil.js (Grégoire, 8 déc. 2026,
@@ -868,8 +974,9 @@
         }
         const nomCours = _nomCoursSaisi(actif);
         // Bâtir sa classe ici vaut un choix, posé AVANT que le trimestre naisse : dès qu'un trimestre existe, l'application
-        // n'est plus « vide », et sans ce choix le prochain démarrage donnerait la vue étendue.
-        _ecrireChoix(D().VUES.SIMPLE);
+        // n'est plus « vide », et sans ce choix le prochain démarrage donnerait la vue étendue. Bâtie depuis une démarche de
+        // l'accueil (vue étendue), elle ne choisit rien : la personne n'a pas demandé à changer de vue.
+        if (estSimple()) _ecrireChoix(D().VUES.SIMPLE);
         try {
             const groupe = actif || await _naitreGroupe(nomCours);
             const r = await _inscrire(lecture.fiches, groupe);
@@ -1430,7 +1537,7 @@
 
     /** Un mot du tableau des cibles en vue simple (`TableauCibles.MOTS.simple`) : une seule source pour un même texte. */
     function _motDuTableau(cleMot) {
-        return (window.TableauCibles && window.TableauCibles.MOTS.simple[cleMot]) || '';
+        return motDuLieu((window.TableauCibles && window.TableauCibles.MOTS.simple[cleMot]) || '');
     }
 
     /** L'ensemble de cibles que la pratique désigne (lecture seule), ou null. */
@@ -1456,9 +1563,9 @@
         const lignes = cibles.map((c, i) => `<li class="vs-cible-lue" data-cible-id="${esc(c.id)}"><div class="vs-cible-lue-tete"><strong>${esc(c.etiquette)}</strong>`
             + (reglable ? `<button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.ajouterCritere" data-param="${i}">${esc(MOTS.critereAjouter)}</button>` : '')
             + `</div>${_criteresLusHTML(c)}</li>`).join('');
-        const poids = D().poidsEgaux(cibles) ? '' : `<p class="vs-note">${esc(MOTS.ciblesPoidsRegles)}</p>`;
+        const poids = D().poidsEgaux(cibles) ? '' : `<p class="vs-note">${esc(motDuLieu(MOTS.ciblesPoidsRegles))}</p>`;
         return (cibles.length ? `<ul class="vs-paliers-lus vs-cibles-lues">${lignes}</ul>` : `<p class="vs-note">${esc(MOTS.ciblesAucune)}</p>`)
-            + poids + `<p class="vs-note">${esc(MOTS.ciblesEtendue)}</p>`;
+            + poids + `<p class="vs-note">${esc(motDuLieu(MOTS.ciblesEtendue))}</p>`;
     }
 
     /** Les critères d'une cible au réglage : une ligne par critère (texte, « Critère essentiel », « Retirer ce critère »),
@@ -1486,8 +1593,8 @@
     /** La note : comment elle se fait ; le second seuil et « Notes finales » réglés en vue étendue, s'ils le sont. */
     function _noteCiblesHTML(pratique) {
         const c = pratique.configuration || {};
-        const seuil = (c.doubleSeuil && c.doubleSeuil.actif === true) ? `<p class="vs-note">${esc(MOTS.noteCiblesSeuil)}</p>` : '';
-        const finales = c.notesFinales === true ? `<p class="vs-note">${esc(MOTS.noteCiblesFinales)}</p>` : '';
+        const seuil = (c.doubleSeuil && c.doubleSeuil.actif === true) ? `<p class="vs-note">${esc(motDuLieu(MOTS.noteCiblesSeuil))}</p>` : '';
+        const finales = c.notesFinales === true ? `<p class="vs-note">${esc(motDuLieu(MOTS.noteCiblesFinales))}</p>` : '';
         return `<div class="vs-bloc" id="vs-bloc-note"><div class="vs-bloc-tete"><h3 class="vs-sous-titre">${esc(MOTS.noteCiblesTitre)}</h3></div>
             <p class="vs-valeur">${esc(MOTS.noteCibles)}</p>${seuil}${finales}</div>`;
     }
@@ -1516,7 +1623,7 @@
     function _blocsCibHTML(pratique) {
         const echelle = _echelleDeLaPratique(pratique);
         return _blocHTML('cibles', MOTS.ciblesTitre, _ciblesLuesHTML(pratique), _ciblesReglageHTML, _reglable(pratique, 'cibles'))
-            + _blocHTML('niveaux', MOTS.niveauxTitre, _niveauxLusHTML(echelle) + `<p class="vs-note">${esc(MOTS.niveauxCiblesAide)}</p>`, () => '', false)
+            + _blocHTML('niveaux', MOTS.niveauxTitre, _niveauxLusHTML(echelle) + `<p class="vs-note">${esc(motDuLieu(MOTS.niveauxCiblesAide))}</p>`, () => '', false)
             + (window.NoteCibles ? _blocHTML('retenu', window.NoteCibles.TEXTES_REGLE.question, _retenuLuHTML(pratique), _retenuReglageHTML, _reglable(pratique, 'retenu')) : '')
             + _noteCiblesHTML(pratique);
     }
@@ -1537,9 +1644,9 @@
      *  fiche) : la condition, et le geste pour en sortir tant que l'inscription n'est pas figée. Toute autre : le texte d'avant. */
     function _motPratiqueAutre(groupe) {
         const pratique = _pratiqueDuGroupe(groupe);
-        if (!pratique || !D().cumulativeSansPoints(pratique)) return MOTS.pratiqueAutre;
+        if (!pratique || !D().cumulativeSansPoints(pratique)) return motDuLieu(MOTS.pratiqueAutre);
         const I = MOTS.inscription;
-        return MOTS.pratiqueSansPoints + (_aDesResultats(pratique) ? '' : ' ' + MOTS.pratiqueSansPointsGeste(I.points, I.titre));
+        return motDuLieu(MOTS.pratiqueSansPoints + (_aDesResultats(pratique) ? '' : ' ' + MOTS.pratiqueSansPointsGeste(I.points, I.titre)));
     }
 
     /** La règle se règle ICI quand ce réglage écrit ce que le calcul lit. Deux blocs (`categories.actif`) : le calcul lit la
@@ -1567,7 +1674,7 @@
     }
 
     function _nonReglableHTML(pratique, quoi) {
-        return _reglable(pratique, quoi) ? '' : `<p class="vs-note">${esc(MOTS.regleAutre)}</p>`;
+        return _reglable(pratique, quoi) ? '' : `<p class="vs-note">${esc(motDuLieu(MOTS.regleAutre))}</p>`;
     }
 
     function _blocsStdHTML(pratique) {
@@ -1598,7 +1705,7 @@
         const noms = [nomFamille, pratique.nom].filter((x, i, t) => x && t.indexOf(x) === i).join(' · ');
         // Une pratique importée sous l'ancienne forme (`.config`) se lit en vue étendue, elle ne se règle pas ici.
         const reglable = !!pratique.configuration;
-        const blocs = !reglable ? `<p class="vs-note">${esc(MOTS.pratiqueAutre)}</p>` : (cib ? _blocsCibHTML(pratique) : (std ? _blocsStdHTML(pratique) : _blocsSpeHTML(pratique)));
+        const blocs = !reglable ? `<p class="vs-note">${esc(motDuLieu(MOTS.pratiqueAutre))}</p>` : (cib ? _blocsCibHTML(pratique) : (std ? _blocsStdHTML(pratique) : _blocsSpeHTML(pratique)));
         return `<p class="vs-intro"><span class="vs-libelle">${esc(MOTS.pratiqueModele)}</span> ${esc(noms)}</p>${_modeleFigeHTML(groupe)}
             <div id="vs-pratique-retour">${retourHTML || ''}${_questionMiseAJourHTML()}</div>${reglable ? _reglePartageeHTML(pratique) : ''}${blocs}
             <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.pratiqueSuite)}</button>${_changerModeleHTML(groupe)}</p>`;
@@ -2275,7 +2382,7 @@
         return {
             hote,
             // Une cumulative sans points : le tableau dit la même phrase que l'écran Pratique, par ces deux mots.
-            mots: Object.assign({}, MOTS.tableau, { cumulativeSansPoints: MOTS.pratiqueSansPoints, cumulativeSansPointsGeste: MOTS.pratiqueSansPointsGeste }),
+            mots: Object.assign({}, MOTS.tableau, { autreFamille: motDuLieu(MOTS.tableau.autreFamille), cumulativeSansPoints: motDuLieu(MOTS.pratiqueSansPoints), cumulativeSansPointsGeste: (enPoints, titre) => motDuLieu(MOTS.pratiqueSansPointsGeste(enPoints, titre)) }),
             aUneGrille: _aUneGrille,
             // Chaque valeur du tableau qui entre dans la note est à un geste de son réglage : la phrase de la règle, les niveaux
             // (standards), les types et les paliers (spécifications).
@@ -2561,7 +2668,7 @@
             : (cleMot === 'aucunEleve' ? MOTS.noteSansEleve : (MOTS.tableau[cleMot] || T[cleMot] || ''));
         const geste = r.etat === 'aucune-pratique' ? `<p><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="pratique">${esc(MOTS.cartes[1].lien)}</button></p>`
             : (r.etat === 'aucun-eleve' ? `<p><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="classe">${esc(MOTS.cartes[0].lien)}</button></p>` : '');
-        return `<p class="vs-etat">${esc(mot)}</p>${geste}`;
+        return `<p class="vs-etat">${esc(motDuLieu(mot))}</p>${geste}`;
     }
 
     /** « Par standards » : l'écran Note quand le tableau des cibles est vide — il dit pourquoi, et le geste qui le remplit. */
@@ -2599,7 +2706,8 @@
      * Un geste commun (« Trimestres » du bandeau d'un trimestre clos, « Quitter la démo ») affiche une section de la vue
      * étendue : en vue simple, sa barre est masquée et l'on ne pourrait plus en sortir. On revient à l'écran simple courant.
      */
-    function _surSectionEtendue() {
+    function _surSectionEtendue(e) {
+        _suivreLePassage(e && e.detail ? e.detail.idSousSection : '');
         // Lot 3 de l'orthopédagogie (7 déc. 2026) : la vue d'orthopédagogie posée par-dessus ouvre l'Aide depuis son menu, et
         // offre elle-même le retour ; la vue simple n'y reprend pas la page.
         if (window.HoteOrthopedagogie && typeof window.HoteOrthopedagogie.estPosee === 'function' && window.HoteOrthopedagogie.estPosee()) return;
@@ -2613,11 +2721,13 @@
         document.querySelectorAll('.navigation-vue-simple button[data-onglet]').forEach((b) => {
             b.addEventListener('click', () => aller(b.getAttribute('data-onglet').replace('simple-', '')));
         });
+        window.addEventListener('modeChanged', suivreLEntete);
+        _rendreLeTableauEnQuittant();
         demarrer();
     }
 
     window.VueSimple = {
-        MOTS, estSimple, vueCourante, basculer, demarrer, aller,
+        MOTS, estSimple, vueCourante, basculer, demarrer, aller, motDuLieu, etapes, voirTout, suivreLEntete,
         changerGroupe, creerClasse: _unALaFois(creerClasse),
         nouveauGroupe, annulerNouveauGroupe, creerGroupeEssai: _unALaFois(creerGroupeEssai), annulerRetraitGroupe, retirerGroupe: _unALaFois(retirerGroupe), choisirModele: _unALaFois(choisirModele),
         choisirFamille: _unALaFois(choisirFamille), retourFamilles, hybrideChange, hybrideNombre, creerHybride: _unALaFois(creerHybride),   // les trois familles (29 nov. 2026)

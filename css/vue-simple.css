@@ -843,3 +843,16 @@ body.vue-simple .entete-bouton-icone {
     width: 9.5rem;
     min-width: 9.5rem;   /* la largeur seule suffit (break-test du 10 nov. : sans ce bloc, deux productions visibles) */
 }
+
+/* ---------- Dans la vue étendue : les étapes d'une démarche de l'accueil (29 déc. 2026) ---------- */
+
+/* L'écran se redessine à chaque geste : la chaîne n'y rejoue pas son entrée. */
+.vs-chaine--ecran .bc-etape { animation: none; }
+
+.vs-passage { margin-top: 12px; }
+
+.vs-revenir { margin: 0 0 14px; }
+
+.vs-revenir:last-child { margin: 24px 0 0; }
+
+.vs-revenir .btn { min-height: 46px; }

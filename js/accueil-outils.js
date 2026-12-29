@@ -290,7 +290,8 @@
         const sections = groupes.map((g) => `<h4 class="auj-to-banque-onglet">${esc(g.nom)}</h4><div class="auj-to-puces">${g.cartes.map(puceHTML).join('')}</div>`).join('');
         return `<section class="auj-to-banque" aria-labelledby="auj-to-banque-titre"${reglage ? '' : ' hidden'}>
             <h3 class="auj-to-banque-titre" id="auj-to-banque-titre">${MOTS.banque}</h3>
-            <p class="auj-attenue">${MOTS.banqueAide}</p>${sections}</section>`;
+            ${window.AccueilDemarches ? window.AccueilDemarches.banqueHTML() : ''}
+            <p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p>${sections}</section>`;
     }
 
     function boutonReglageHTML() {

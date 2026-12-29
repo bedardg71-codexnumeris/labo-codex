@@ -3077,7 +3077,8 @@ var REGLAGES_DE_L_APPAREIL = [
     'vueDuFichier',
     // « Tes outils » (27 déc. 2026) : les cartes de l'accueil. À la fusion de deux codex, celles de l'appareil restent, sans
     // question ; à l'OUVERTURE d'un codex, elles arrivent avec lui (du Mac à l'iPad).
-    'outilsAccueil'
+    'outilsAccueil',
+    'demarchesAccueil'   // « Tes démarches » (29 déc. 2026) : même nature
 ];
 
 /*
