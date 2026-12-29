@@ -305,6 +305,7 @@ function afficherAccueilContenu(conteneur) {
             <img src="Logo/luciole-point-sur-sombre.svg" alt="" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--sombre" width="41" height="41"><img src="Logo/luciole-point-sur-clair.svg" alt="" class="accueil-pied-logo accueil-pied-logo--luciole accueil-pied-logo--clair" width="41" height="41">
             <p class="accueil-pied-ligne">
                 <span class="accueil-pied-version">Luciole, bêta publique ${version}${build ? ` <span class="accueil-pied-build">· <span class="u-lecteur-ecran">build </span>${build}</span>` : ''}</span>
+                <span class="accueil-pied-version-prete" hidden>– la <span></span> est prête. <button type="button" class="accueil-pied-recharger" data-action="rechargerPage">Recharger</button></span>
                 <button type="button" class="accueil-pied-lien" data-action="afficherModalNouveautes">Nouveautés<span class="pastille-nouveautes" data-annonce=" (disponibles)"></span></button>
             </p>
             </div>
@@ -320,6 +321,8 @@ function afficherAccueilContenu(conteneur) {
     // 11 nov. 2026 (Grégoire, 7 h 25) : la pastille d'« Accueil » se répète à côté de « Nouveautés »,
     // qui dit pourquoi elle est là. Le pied vient d'être redessiné : l'allumer selon l'état courant.
     if (typeof mettreAJourPastille === 'function') mettreAJourPastille();
+    // De même pour « la … est prête. Recharger » (29 déc. 2026) : js/init-inline.js sait si une version attend.
+    if (typeof mettreAJourMentionVersionPrete === 'function') mettreAJourMentionVersionPrete();
 }
 
 /**
