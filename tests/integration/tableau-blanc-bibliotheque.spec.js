@@ -339,6 +339,7 @@ test.describe('bibliothèque de tableaux · garder, puis utiliser', () => {
 
 test.describe('bibliothèque de tableaux · le codex', () => {
     test('⭐ codex enregistré, ouvert sur un appareil vide : le modèle y est avec sa vue et ses photos, et se laisse utiliser par l\'écran', async ({ page, browser }) => {
+        test.slow();   // deux appareils : le double de chargements
         await demarrer(page);
         const { id, a, b } = await tableauAPhotos(page);
         const modele = (await garder(page, id, { nom: 'Modèle qui voyage' })).fiches[0];

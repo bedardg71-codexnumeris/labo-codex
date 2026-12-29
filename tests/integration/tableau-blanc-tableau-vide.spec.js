@@ -644,6 +644,7 @@ test.describe('tableau vide · quand l\'écriture ne peut pas se faire', () => {
 
 test.describe('tableau vide · le codex', () => {
     test('⭐ codex enregistré, ouvert sur un appareil vide : les tableaux y sont, entiers ; la place à l\'écran n\'y est pas', async ({ page, browser }) => {
+        test.slow();   // deux appareils : le double de chargements
         await demarrer(page);
         await ouvrirLOutil(page);
         const id = await nouveauTableau(page);

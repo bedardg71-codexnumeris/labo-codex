@@ -76,8 +76,19 @@ async function nouveauTableau(page) {
     await page.locator('#model-tableaux-dropdown .tableau-menu-nouveau').click();
     await expect.poll(async () => { const o = await ouvert(page); return o && (!avant || o.id !== avant.id) ? o.id : null; }).not.toBeNull();
     await expect(page.locator(SCENE)).toBeVisible();
+    await caler(page);
     return (await ouvert(page)).id;
 }
+
+/**
+ * Cale la scène sur un pixel entier de l'écran. Safari arrondit la position d'une souris au pixel ; une scène posée à
+ * un demi-pixel décalerait donc chaque point du banc de 0,5, sans que rien ne soit faux dans l'app.
+ */
+const caler = (page) => page.evaluate((sel) => {
+    const s = document.querySelector(sel);
+    const r = s.getBoundingClientRect();
+    s.style.transform = 'translate(' + (Math.round(r.left) - r.left) + 'px,' + (Math.round(r.top) - r.top) + 'px)';
+}, SCENE);
 
 const outil = (page, nom) => page.locator(CADRE + ' .barre2-outils [data-outil="' + nom + '"]').first();
 
@@ -266,9 +277,9 @@ test.describe('tableau blanc · poser des objets', () => {
         await page.locator(CADRE + ' [data-outil="stylo"]').first().click();
         await tracer(page, ligne(100, 400, 300, 400));
         expect((await objets(page)).map((o) => o.k)).toEqual(['forme', 'tampon', 'tampon', 'trait']);
-        // Ouverte en file://, la page ne peut pas fabriquer le curseur d'un tampon (code d'Annoter, canevas relu) :
+        // Ouverte en file://, la page ne peut pas fabriquer le curseur d'un tampon (code d'Annoter, canevas relu ; Safari dit « insecure ») :
         // ce refus-là n'existe pas en ligne et n'est pas du lot.
-        expect(erreurs.filter((e) => !/Tainted canvases/.test(e))).toEqual([]);
+        expect(erreurs.filter((e) => !/Tainted canvases|SecurityError: The operation is insecure/.test(e))).toEqual([]);
     });
 
     test('au toucher : un doigt pose un code quand « Écrire au doigt » est allumé ; éteint, il déplace le tableau', async ({ page, browserName }) => {
@@ -386,15 +397,15 @@ test.describe('tableau blanc · prendre, déplacer, agrandir, dupliquer, supprim
         const de = ecran(250, 200), vers = [de[0] + 50 * v.z, de[1]];
         await glisser(page, de, vers);
         expect((await parId(page, ids[0])).x1).toBeCloseTo(150, 0);
-        // Le cadre est peint sur la couche du dessus, autour de l'objet tel qu'on le voit.
-        const cadre = await page.evaluate(([x, y]) => {
+        // Le cadre est peint sur la couche du dessus, autour de l'objet tel qu'on le voit, à la peinture qui suit le geste.
+        const cadre = () => page.evaluate(([x, y]) => {
             const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[3];
             const k = c.width / c.getBoundingClientRect().width;
-            const d = c.getContext('2d').getImageData(Math.round(x * k) - 6, Math.round(y * k) - 6, 12, 12).data;
+            const d = c.getContext('2d').getImageData(Math.round((x - 6) * k), Math.round((y - 6) * k), 12 * k, 12 * k).data;
             let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
             return n;
         }, ecran(350, 200));
-        expect(cadre, 'une poignée au coin du rectangle déplacé').toBeGreaterThan(20);
+        await expect.poll(cadre, 'une poignée au coin du rectangle déplacé').toBeGreaterThan(20);
     });
 
     test('⭐ trimestre clos : rien ne se pose, ne se prend ni ne se supprime', async ({ page }) => {

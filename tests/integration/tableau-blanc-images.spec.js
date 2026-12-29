@@ -695,7 +695,8 @@ test.describe('images du tableau · ce que deviennent les fichiers', () => {
         const gris = await page.evaluate(() => {
             const c = document.querySelector('#model-tableau-scene canvas.tableau-couche-images');
             const o = window.modelisation.tableauOuvert().moteur.contenu().objets[0];
-            const d = c.getContext('2d').getImageData(Math.round(o.x + 5), Math.round(o.y + 5), 1, 1).data;
+            const k = c.width / c.getBoundingClientRect().width;   // un écran Retina peint deux pixels par point
+            const d = c.getContext('2d').getImageData(Math.round((o.x + 5) * k), Math.round((o.y + 5) * k), 1, 1).data;
             return [d[0], d[1], d[2]];
         });
         expect(gris).toEqual([0xe3, 0xe6, 0xea]);
@@ -732,12 +733,14 @@ test.describe('images du tableau · ce que deviennent les fichiers', () => {
         await expect.poll(async () => (await memoire(page)).decodees).toBe(3);
         let m = await memoire(page);
         expect(m.connues, 'les 27 autres ne sont même pas lues').toBe(3);
-        expect(m.pixels, 'décodées au palier utile, pas à la taille du fichier').toBeLessThanOrEqual(3 * 400 * 267 * 1.1);
+        const dpr = await page.evaluate(() => window.devicePixelRatio || 1);   // sur un écran Retina, le palier utile double
+        expect(m.pixels, 'décodées au palier utile, pas à la taille du fichier').toBeLessThanOrEqual(3 * (400 * dpr) * (267 * dpr) * 1.1);
         // « Tout voir » : les trente entrent dans la fenêtre, toutes petites ; elles sont décodées petites.
         await page.evaluate(() => window.modelisation.tableauOuvert().moteur.toutVoir());
         await expect.poll(async () => (await memoire(page)).decodees, { timeout: 15000 }).toBe(30);
         m = await memoire(page);
-        expect(m.pixels).toBeLessThanOrEqual(30 * 400 * 267 * 1.1);
+        // Les trois déjà décodées gardent leur palier : seules les 27 neuves le sont au plus petit.
+        expect(m.pixels).toBeLessThanOrEqual((27 + 3 * dpr * dpr) * 400 * 267 * 1.1);
         // Revenir à 100 % : la fenêtre n'en montre plus qu'une poignée, les autres sont libérées.
         await page.evaluate(() => window.modelisation.tableauOuvert().moteur.zoomCent());
         await expect.poll(async () => (await memoire(page)).decodees).toBeLessThanOrEqual(5);
@@ -746,6 +749,7 @@ test.describe('images du tableau · ce que deviennent les fichiers', () => {
 
 test.describe('images du tableau · le codex', () => {
     test('⭐ codex enregistré, ouvert sur un appareil vide : le fichier de l\'image y est, le tableau s\'ouvre par l\'écran et la montre', async ({ page, browser }) => {
+        test.slow();   // deux appareils : le double de chargements
         const { id, erreurs } = await tableauNeuf(page);
         await poserPhotos(page, [PAYSAGE]);
         const [a] = await images(page);

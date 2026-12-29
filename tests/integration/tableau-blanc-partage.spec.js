@@ -91,6 +91,7 @@ async function refaire(octets, changer) {
 }
 
 test('⭐ aller-retour entre deux appareils : le tableau, sa photo et ses mots arrivent dans la bibliothèque, avec le nom de qui l\'a partagé', async ({ page, browser }) => {
+    test.slow();   // deux appareils : le double de chargements
     await appareil(page);
     const { id, image } = await semerUnModele(page);
     const envoi = await exporter(page, id);
