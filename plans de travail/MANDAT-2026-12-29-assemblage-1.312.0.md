@@ -41,4 +41,4 @@ Contenu, sur `assemblage/1.312.0-2026-12-29` (sommet : le sha donné au lancemen
 - Mise à jour réelle 1.311.0 vers 1.312.0 sur la démo, sous Chromium et WebKit de Linux : notes et objets suivis des trois groupes identiques. Huit clés de la démo changent au redémarrage, les mêmes que de la 1.311.0 à elle-même (témoin joué sous Chromium).
 - Superposition de deux groupes éprouvée par la vraie voie de chargement, avec un fichier anonymisé fictif.
 - Suite WebKit de GitHub (passage 52602100707) comparée à celle de `main` (52600596673) : cinq bancs rouges aux deux essais absents de `main`, tous rejoués rouges sur le code de la 1.311.0. Aucun rouge propre à la 1.312.0 trouvé.
-- Grégoire, 29 déc. : Nouvelles validées à 15 h 50 ; comparaison essayée sur son iPad à 15 h 59 et 16 h 01, nombres attendus.
+- Grégoire, 29 déc. : Nouvelles validées à 15 h 50 ; comparaison essayée sur son iPad à 15 h 59 et 16 h 01, nombres attendus. Graphique du profil essayé à 16 h 09 (« C'est très bien ») ; à sa demande, le contour de l'élève passe du noir au bleu de la comparaison (`--serie-1`, trait plein), assertion ajoutée au banc du profil et éprouvée rouge.

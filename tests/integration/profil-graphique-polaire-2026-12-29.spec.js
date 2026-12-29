@@ -100,6 +100,16 @@ test.describe('Profil › « Forces et défis » : le graphique polaire', () => 
             expect(lues.length).toBe(voulues.length);
             voulues.forEach((v, i) => (v === null ? expect(lues[i]).toBeNull() : expect(Math.abs(lues[i] - v), String(i)).toBeLessThan(0.02)));
 
+            // L'élève a sa couleur (Grégoire, 29 déc., 16 h 09) : ni celle des deux seuils, ni celle du texte ; le trait est plein.
+            const couleurs = await carte(page).locator('svg.gp').evaluate((svg) => {
+                const trait = getComputedStyle(svg.querySelector('.gp-contour'));
+                return { eleve: trait.stroke, tirets: trait.strokeDasharray, point: getComputedStyle(svg.querySelector('.gp-point')).fill,
+                    seuil: getComputedStyle(svg.querySelector('.gp-seuil')).stroke, texte: getComputedStyle(svg.querySelector('.gp-nom')).fill };
+            });
+            expect(couleurs.point).toBe(couleurs.eleve);
+            expect(couleurs.tirets).toBe('none');
+            expect([couleurs.seuil, couleurs.texte]).not.toContain(couleurs.eleve);
+
             // Le graphique retiré, l'onglet est celui d'avant ; la lecture sans la demande ne porte aucune place.
             const comparaison = await page.evaluate((d) => {
                 const rendre = () => { const e = document.createElement('div'); e.innerHTML = window.ProfilForcesDefis.html(d); return e; };

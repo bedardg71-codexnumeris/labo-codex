@@ -134,7 +134,7 @@ function _dessinHtml(lu, mots) {
     const G = window.GraphiquePolaire;
     return G.dessiner({
         axes: lu.rayons.map((r) => ({ nom: r.objet.nom, sous: _sousLeNom(r, mots) })),
-        series: [{ teinte: 'texte', valeurs: lu.rayons.map((r) => r.distance) }],
+        series: [{ teinte: 'seule', valeurs: lu.rayons.map((r) => r.distance) }],
         cercles: CERCLES,
         resume: _resumeParle(lu, mots)
     }) + '<ul class="osg-legende"><li>' + G.signeDeCercle('seuil-tirets') + '<span>Seuil de réussite</span></li><li>' + G.signeDeCercle('seuil') + '<span>Seuil de maîtrise</span></li></ul>'

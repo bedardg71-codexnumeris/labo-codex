@@ -26013,7 +26013,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .gp-serie--2 { --gp-couleur: var(--serie-2); }
 .gp-serie--3 { --gp-couleur: var(--serie-3); }
 .gp-serie--4 { --gp-couleur: var(--serie-4); }
-.gp-serie--texte { --gp-couleur: var(--texte-principal); }
+.gp-serie--seule { --gp-couleur: var(--serie-1); }
 .gp-contour { fill: none; stroke: var(--gp-couleur); stroke-width: 2.5; stroke-linejoin: round; }
 .gp-point { fill: var(--gp-couleur); stroke: var(--surface-carte); stroke-width: 1.5; }
 .gp-signe { flex: none; width: 36px; height: 16px; }

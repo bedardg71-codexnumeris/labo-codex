@@ -19,7 +19,7 @@
 
    API (window.GraphiquePolaire)
      dessiner({ axes: [{ nom, sous? }], series: [{ teinte, valeurs: [nombre|null] }], cercles?, resume }) → chaîne SVG
-        `teinte`  : 1 à 4, ou 'texte' (une seule série, à la couleur du texte)
+        `teinte`  : 1 à 4, ou 'seule' (une seule série : le bleu de la teinte 1, en trait plein)
         `cercles` : [{ distance, nom?, trace? }] ; `trace` : 'grille' (défaut), 'seuil' ou 'seuil-tirets' ;
                     `nom` s'écrit sur le cercle, entre les deux premiers axes
         `resume`  : l'`aria-label` du graphique
@@ -45,7 +45,7 @@ var TEINTES = {
     '2': { forme: 'carre', tirets: '' },
     '3': { forme: 'triangle', tirets: '2 4' },
     '4': { forme: 'losange', tirets: '12 4 2 4' },
-    'texte': { forme: 'rond', tirets: '' }
+    'seule': { forme: 'rond', tirets: '' }
 };
 // Le demi-côté des points, du premier dessiné au dernier (règle 4).
 var TAILLES = { 1: [7], 2: [8.5, 5.5], 3: [9.5, 7, 4.5], 4: [10.5, 8, 6, 4] };
