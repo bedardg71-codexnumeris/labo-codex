@@ -55,6 +55,10 @@ var MOTS = {
     garder: 'Garder en biblioth\u00e8que',
     bibliotheque: 'Biblioth\u00e8que de tableaux\u2026',
     bulleBibliotheque: 'Les tableaux mod\u00e8les gard\u00e9s pour tous tes groupes et tous tes trimestres',
+    // Lot D (29 déc. 2026), mots à valider (consigne du lot D, § 7).
+    exporter: 'Exporter\u2026',
+    bulleExporter: 'Faire du tableau ouvert un PDF ou une image, ou la planche des marqueurs d\u2019une vid\u00e9o',
+    exporterVide: 'Rien \u00e0 exporter\u00a0: ce tableau est vide.',
     vide: 'Ouvre un tableau vide, ou un fichier \u00e0 annoter.',
     ouvrir: '+ Ouvrir'
 };
@@ -157,7 +161,7 @@ function htmlDeLEcranVide() {
 
 /**
  * Met à jour le bouton et la liste.
- * @param {{fiches: Array, ouvertId: string|null, nomOuvert: string|null, trimestreId: string|null}} etat
+ * @param {{fiches: Array, ouvertId: string|null, nomOuvert: string|null, trimestreId: string|null, ouvertEstVide: boolean}} etat
  */
 function remplir(etat) {
     var nom = document.getElementById('model-nom-tableau');
@@ -176,6 +180,17 @@ function remplir(etat) {
     bibliotheque.id = 'model-menu-bibliotheque';
     bibliotheque.title = MOTS.bulleBibliotheque;
     liste.appendChild(bibliotheque);
+    // Lot D : seulement pour le tableau ouvert. Sa raison est écrite dessous : un toucher ne montre pas de bulle.
+    if (etat.ouvertId) {
+        var exporter = bouton('actions-item tableau-menu-bibliotheque', 'modelisation.exporterTableau', undefined, MOTS.exporter);
+        exporter.id = 'model-menu-exporter';
+        exporter.setAttribute('aria-describedby', 'model-menu-exporter-vide');
+        liste.appendChild(exporter);
+        var raison = creer('p', 'tableau-menu-aucun', MOTS.exporterVide);
+        raison.id = 'model-menu-exporter-vide';
+        liste.appendChild(raison);
+        marquerExporter(etat.ouvertEstVide);
+    }
 
     var videNouveau = document.getElementById('model-vide-nouveau');
     if (videNouveau) {
@@ -202,6 +217,15 @@ function remplir(etat) {
     });
 }
 
+/** « Exporter… » est sans effet sur un tableau vide ; la raison se lit alors sous le geste. */
+function marquerExporter(vide) {
+    var exporter = document.getElementById('model-menu-exporter');
+    if (!exporter) return;
+    exporter.disabled = vide;
+    exporter.title = vide ? MOTS.exporterVide : MOTS.bulleExporter;
+    document.getElementById('model-menu-exporter-vide').classList.toggle('u-hide', !vide);
+}
+
 /** Marque le motif du tableau ouvert dans le menu « Fond ». */
 function marquerMotif(fond) {
     document.querySelectorAll('#model-fond-motifs [data-motif]').forEach(function (b) {
@@ -218,6 +242,7 @@ window.TableauBlancMenu = {
     htmlDesMotifs: htmlDesMotifs,
     htmlDeLEcranVide: htmlDeLEcranVide,
     remplir: remplir,
+    marquerExporter: marquerExporter,
     marquerMotif: marquerMotif
 };
 

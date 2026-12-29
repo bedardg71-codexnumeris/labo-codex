@@ -36,7 +36,8 @@ export async function ouvrirLOutil(page) {
     await expect(page.locator('#model-toolbar')).toBeVisible();
 }
 
-export async function tableauNeuf(page) {
+/** `adresse` : servie en http pour un banc qui relit un canevas où un SVG est peint (ouverte en file://, la page le refuse). */
+export async function tableauNeuf(page, adresse = indexHtml) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(String(e)));
     // Les adresses blob: des fichiers choisis (les seules faites d'un File) : créées, libérées.
@@ -47,7 +48,7 @@ export async function tableauNeuf(page) {
         URL.revokeObjectURL = function (u) { vives.delete(u); return liberer.call(URL, u); };
         window.__blobsVives = () => vives.size;
     });
-    await page.goto(indexHtml);
+    await page.goto(adresse);
     await attendreApplication(page);
     await page.evaluate(async (d) => { Object.keys(d).forEach((k) => db.setSync(k, d[k])); await db.flush(); }, ESPACE);
     await recharger(page);

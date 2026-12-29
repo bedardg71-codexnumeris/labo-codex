@@ -525,6 +525,11 @@ function creer(env) {
         aUnLecteur: function (id) { var l = lecteurs.get(id); return !!l && !!l.el; },
         /** L'instant où en est la vidéo ; null tant que son image n'est pas connue. */
         instant: function (id) { var l = lecteurs.get(id); return pret(l) ? instantDuLecteur(l) : null; },
+        /** Pour l'exportation (lot D) : l'élément, son fichier, et le marqueur qu'il montre ; null si rien n'est à montrer. */
+        lecteurDe: function (id) {
+            var l = lecteurs.get(id);
+            return pret(l) ? { el: l.el, fichier: l.fichier, marqueur: marqueurMontre(id) } : null;
+        },
         joue: function (id) { var l = lecteurs.get(id); return pret(l) && joue(l); },
         vitesse: function (id) { var l = lecteurs.get(id); return l && l.el ? l.el.playbackRate : 1; },
         arreter: function (id) { var l = lecteurs.get(id); if (l && l.el) { arreter(l); actualiser(l); } },
@@ -565,6 +570,8 @@ window.TableauBlancVideo = {
     MOTS: MOTS,
     creer: creer,
     sonder: sonder,
+    allumer: allumer,
+    eteindre: eteindre,
     retenir: function (fichier) { connus.set(cleDe(String(fichier.name || ''), fichier.size), fichier); },
     minutes: minutes,
     estLeMeme: estLeMeme,

@@ -40,6 +40,10 @@
    LE POINTEUR (lot C3-b, 29 déc. 2026). Allumé, le Stylo n'arrête plus une vidéo qui joue : il y laisse un trait qui
    s'efface et reparaît au même moment du film (js/tableau-blanc-pointeur.js), sur son canevas à lui.
 
+   L'EXPORTATION (lot D, 29 déc. 2026). Le même moteur, monté hors de l'écran par js/tableau-blanc-rendu.js, dessine la
+   petite vue d'un modèle, la page exportée et les images de la planche : `ratio`, `zoomMin` et `imageDeVideo` ne
+   servent qu'à lui.
+
    Dépendances, lues à l'appel : window.TableauBlancContenu, window.TableauBlancImages, window.TableauBlancVideo,
    window.TableauBlancPointeur, window.travauxOutils.
    Bancs : tests/integration/tableau-blanc-tableau-vide.spec.js, tableau-blanc-objets.spec.js, tableau-blanc-images.spec.js,
@@ -87,6 +91,11 @@ function borner(v, min, max) { return Math.min(max, Math.max(min, v)); }
  * @param {function(): void} [options.surEcritCache] - « Cacher ce qui est écrit » vient de changer
  * @param {boolean} [options.videos] - faux : aucune vidéo ne s'ouvre, toutes sont des cadres (la petite vue d'un modèle)
  * @param {function(string): void} [options.choisirVideo] - « Choisir de nouveau » le fichier de la vidéo d'`id` donné
+ * @param {number} [options.ratio] - pixels par point, au lieu de ceux de l'écran (un moteur hors de l'écran)
+ * @param {number} [options.zoomMin] - un agrandissement plus petit que celui des gestes (idem)
+ * @param {function(string): {source: CanvasImageSource|null, marqueur: number|null, mot: string|undefined}|null} [options.imageDeVideo] -
+ *   sans lecteur (`videos` faux) : l'image à peindre à la place d'une vidéo et le marqueur où elle est arrêtée ; `source`
+ *   nulle : son cadre, avec `mot` sous le nom
  * @param {function(): void} [options.surVideoAbsente] - on a voulu écrire sur une vidéo dont le fichier n'est pas là
  */
 function creer(scene, options) {
@@ -195,11 +204,16 @@ function creer(scene, options) {
         ecritCache: function () { return ecritCache; }
     });
 
+    /** Ce que `options.imageDeVideo` donne pour cette vidéo, ou null. */
+    function imageFigee(id) { return options.imageDeVideo ? options.imageDeVideo(id) : null; }
+
     /** L'objet se voit-il ? Ce qui est écrit sur une vidéo ne se voit que vidéo arrêtée à son instant. */
     function estMontre(o) {
         if (o.t === undefined || o.sur === undefined) return true;
         var support = C.supportDe(contenu.objets, o.sur);
         if (!support || !C.estVideo(support)) return true;
+        var figee = imageFigee(support.id);
+        if (figee) return figee.marqueur === o.t;
         return !!videos && videos.marqueurMontre(support.id) === o.t;
     }
 
@@ -213,7 +227,7 @@ function creer(scene, options) {
         if (r.width < 1 || r.height < 1) return;   // caché : on garde la dernière taille
         largeur = r.width;
         hauteur = r.height;
-        ratio = Math.min(2, window.devicePixelRatio || 1);
+        ratio = options.ratio || Math.min(2, window.devicePixelRatio || 1);
         canevas.forEach(function (c) {
             c.width = Math.round(largeur * ratio);
             c.height = Math.round(hauteur * ratio);
@@ -405,6 +419,12 @@ function creer(scene, options) {
     /** Le cadre : le nom du fichier et le nombre de marqueurs, à la taille de l'écran. Rien quand la vidéo est ouverte. */
     function peindreCadreDeVideo(ctx, o) {
         if (videos && videos.aUnLecteur(o.id)) return;
+        var figee = imageFigee(o.id);
+        if (figee && figee.source) {
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(figee.source, o.x, o.y, o.l, o.l * o.r);
+            return;
+        }
         var h = o.l * o.r, taille = Math.min(14 / vue.z, h / 4);
         ctx.save();
         ctx.fillStyle = COULEUR_CADRE_VIDEO;
@@ -416,7 +436,7 @@ function creer(scene, options) {
         var x = o.x + o.l / 2, y = o.y + Math.min(h / 4, 30 / vue.z);
         ctx.fillText(raccourci(ctx, o.nom, o.l * 0.9), x, y);
         ctx.font = taille + 'px sans-serif';
-        ctx.fillText(window.TableauBlancVideo.MOTS.marqueurs(C.marqueursDe(contenu.objets, o.id).length), x, y + taille * 1.5);
+        ctx.fillText((figee && figee.mot) || window.TableauBlancVideo.MOTS.marqueurs(C.marqueursDe(contenu.objets, o.id).length), x, y + taille * 1.5);
         ctx.restore();
     }
 
@@ -1201,7 +1221,7 @@ function creer(scene, options) {
         historique = C.creerHistorique();
         fond = C.fondConnu(reglages && reglages.fond);
         var v = reglages && reglages.vue;
-        vue = v && isFinite(v.x) && isFinite(v.y) && v.z > 0 ? { x: +v.x, y: +v.y, z: borner(+v.z, ZOOM_MIN, ZOOM_MAX) } : { x: 0, y: 0, z: 1 };
+        vue = v && isFinite(v.x) && isFinite(v.y) && v.z > 0 ? { x: +v.x, y: +v.y, z: borner(+v.z, options.zoomMin || ZOOM_MIN, ZOOM_MAX) } : { x: 0, y: 0, z: 1 };
         vuePeinte = null;
         coutEncre = 0;
         tailler();
@@ -1243,6 +1263,14 @@ function creer(scene, options) {
         zoomer: function (facteur) { zoomer(facteur); },
         zoomCent: function () { zoomer(1 / vue.z); },
         toutVoir: toutVoir,
+        /** Ce que la fenêtre montre du tableau : `{ x, y, z, largeur, hauteur }`, la taille en px d'écran (lot D). */
+        fenetre: function () { return { x: vue.x, y: vue.y, z: vue.z, largeur: largeur, hauteur: hauteur }; },
+        /** L'étendue de ce qui SE VOIT (caché, ou écrit à un autre instant d'une vidéo : non compté), ou null (lot D). */
+        etendueVisible: function () {
+            return C.etendue(contenu.objets.filter(function (o) { return C.estSupport(o) || (!ecritCache && C.estEcrit(o) && estMontre(o)); }), objets.mesurer);
+        },
+        /** L'étendue d'une liste d'objets, les textes mesurés comme ils sont dessinés (lot D). */
+        etendueDe: function (liste) { return C.etendue(liste, objets.mesurer); },
         annuler: annuler,
         retablir: retablir,
         toutEffacer: toutEffacer,
@@ -1253,7 +1281,10 @@ function creer(scene, options) {
         poserImages: poserImages,
         poserVideo: poserVideo,
         ouvrirVideo: ouvrirVideo,
-        videos: function () { return videos ? videos.etat() : []; },   // pour les bancs
+        videos: function () { return videos ? videos.etat() : []; },   // pour les bancs, et l'exportation
+        /** Lot D : l'élément et le fichier de la vidéo d'`id` donné ; null tant qu'elle n'est pas ouverte. */
+        lecteurDe: function (id) { return videos ? videos.lecteurDe(id) : null; },
+        arreterLesVideos: function () { terminerGeste(); if (videos) videos.toutArreter(); },
         cacherEcrit: cacherEcrit,
         /** « Pointeur » : allumé ou non, et combien de secondes dure son trait. */
         pointeur: function () { return { allume: pointeur.allume, duree: pointeur.duree }; },

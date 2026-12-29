@@ -902,7 +902,8 @@
             fiches: tableaux,
             ouvertId: tableau ? tableau.id : null,
             nomOuvert: ouverte ? String(ouverte.nom || '') : null,
-            trimestreId: trimestreAffiche()
+            trimestreId: trimestreAffiche(),
+            ouvertEstVide: !tableau || tableau.moteur.contenu().objets.length === 0
         });
     }
 
@@ -964,6 +965,7 @@
         var ordre = document.getElementById('model-tableau-ordre');
         if (ordre) ordre.classList.toggle('u-hide', !pris.some(window.TableauBlancContenu.estSupport));
         marquerPointeur();
+        window.TableauBlancMenu.marquerExporter(tableau.moteur.contenu().objets.length === 0);
     }
 
     /** Le pointeur, sous le bouton du Stylo (lot C3-b) : seulement quand une vidéo est sur le tableau et qu'on peut y écrire. */
@@ -1406,6 +1408,20 @@
         t.moteur.ouvrirVideo(id, choix.fichier, choix.mesures);
     }
 
+    /** « Exporter… » (lot D). Rien n'est écrit : permis dans un trimestre clos et en démo. */
+    function exporterTableau() {
+        var t = tableau;
+        if (!t || t.moteur.contenu().objets.length === 0) return;
+        var fiche = ficheDuTableau(t.id);
+        window.TableauBlancExportUI.ouvrir({
+            moteur: t.moteur,
+            nom: String((fiche && fiche.nom) || ''),
+            couleur: db.getSync('travaux-fond-canvas', null) || '',
+            lireImage: function(idFichier) { return travauxStockage.recupererBlob(idFichier); },
+            choisirVideo: choisirVideoDeNouveau
+        });
+    }
+
     /** On a voulu écrire sur une vidéo sans son fichier : dit une fois par ouverture du tableau. */
     function direVideoAbsente() {
         if (!tableau || tableau.videoAbsenteDite || typeof notifications === 'undefined') return;
@@ -1609,6 +1625,7 @@
         poserVideo: poserVideo,
         basculerEcritCache: basculerEcritCache,
         choisirTraitDuStylo: choisirTraitDuStylo,
+        exporterTableau: exporterTableau,   // lot D
         choisirDureeDuPointeur: choisirDureeDuPointeur,
         imageDevant: function() { if (tableau) tableau.moteur.ordonnerSelection(true); },
         imageDerriere: function() { if (tableau) tableau.moteur.ordonnerSelection(false); },
