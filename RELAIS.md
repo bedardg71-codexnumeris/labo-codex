@@ -7,6 +7,21 @@
 
 ---
 
+## 29 DÉC. 2026, 1 H 40 (Claude Code, nuage) : **1.310.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `3a3aff4dc`
+
+Mandat : `plans de travail/MANDAT-2026-12-28-assemblage-1.310.0.md` (Grégoire, 28 déc., 15 h 19 : « j'approuve l'assemblage, les versions et la mise en ligne » ; Nouvelles validées à 15 h 26). **`assemblage/1.310.0-2026-12-28` est sur `main`** (`73a51289d`). Rapport : `plans de travail/RAPPORT-2026-12-28-assemblage-1.310.0.md`. ⚠ La version suivante part de ce `main` ; les branches du tableau blanc (demandes 326, 332, 337, 344, 346 et suivantes) sont à raccorder.
+
+- **Contenu** : la comparaison des trimestres (demandes 330, 331, 336, 341, 342) : « Exploration » devient « Comparaison », mode « Des trimestres » en développement, fichier anonymisé qui garde la carte et les réglages de la pratique. Une clé neuve, `comparaisonTrimestresAjouts`, hors des trimestres.
+- **Verdict** : 2 698 essais, 2 654 verts, 25 au second essai, 19 rouges connus, 0 neuf, 86 sautés. Vitest 16 909. Aucun demi-morceau rejoué.
+- **Banc accordé** : `parcours-5-monter-ton-cours-2026-11-09`, `deuxFois` attend que la poignée soit posée. La ligne 123 et `bulle-fixe-2026-11-19:28` restent à traiter (relais de la 1.309.0).
+- **Vu, non corrigé, sans fiche (non vécu)** : à la réunion de deux codex, la fenêtre des conflits nomme `comparaisonTrimestresAjouts` par son nom technique, comme `bibliothequeAlignements`. `devisMinisteriels` est absent du fichier anonymisé (effet non mesuré).
+- **Mémoire du Mac** : arrêt à 53 % après neuf demi-morceaux, repris à 5b après un redémarrage ; même patron qu'à la 1.309.0 (six demi-morceaux). Prévoir deux redémarrages par verdict. Cause non établie.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b3351adf45996d4b9f4b4f4`, production, version 1.310.0 (build 1228-1539). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel, l'iPad, des données réelles (essais de Grégoire, à la fin du mandat).
+
+---
+
 ## 28 DÉC. 2026, 21 H 45 (Claude Code, nuage) : **1.309.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `c66fa009e`, après un second passage de deux demi-morceaux
 
 Mandat : `plans de travail/MANDAT-2026-12-28-assemblage-1.309.0.md` (Grégoire, 28 déc., 15 h 19 : « j'approuve l'assemblage, les versions et la mise en ligne », pour la 1.309.0 et la 1.310.0 ; Nouvelles des deux versions validées à 15 h 26). **`assemblage/1.309.0-2026-12-28` est sur `main`** (`60207873a`). Rapport : `plans de travail/RAPPORT-2026-12-28-assemblage-1.309.0.md`. ⚠ La 1.310.0 (`assemblage/1.310.0-2026-12-28`, comparaison des trimestres) est assemblée d'avance ; elle doit reprendre ce `main` avant son verdict.
