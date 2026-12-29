@@ -1,6 +1,6 @@
 # Consigne de codage : « Préparer la comparaison », le parcours guidé
 
-29 déc. 2026. **À approuver par Grégoire avant tout codage.** Base : `main` (1.310.0).
+29 déc. 2026. **Codage approuvé par Grégoire le 29 déc., 9 h 41.** Version et mise en ligne : pas approuvées. Base : `main` (1.310.0).
 
 Remplace l'ébauche `CONSIGNE-2026-12-29-comparaison-parcours-assiste.md` (branche `claude/project-thread-z234a5`).
 
@@ -76,9 +76,10 @@ paires. Y restent : les marques « Ajouté après coup », « Retirer ces seuils
 
 Chaque banc neuf doit avoir été vu rouge avant d'être cru. Chromium et WebKit.
 
-## 5. À trancher par Grégoire
+## 5. Tranché par Grégoire (29 déc., 9 h 41)
 
-Le nom du mode : « Des trimestres » cache la comparaison de groupes. Proposition : « Des groupes ».
+Le mode « Des trimestres » s'appelle désormais « Des groupes », partout où l'écran le nomme. Les noms techniques
+(`comparaisonTrimestresAjouts`, `comptri-*`, noms de fichiers) ne changent pas : des ajouts sont déjà gardés.
 
 ## 6. Lots suivants, dans l'ordre convenu le 29 déc. (non commandés)
 
