@@ -8,10 +8,11 @@
      outils ; sans démarche choisie, l'accueil est celui d'avant.
 
    LE REGISTRE (`DEMARCHES`)
-     Ajouter une démarche = ajouter une fiche : son identifiant, son titre, sa phrase, et trois fonctions :
+     Ajouter une démarche = ajouter une fiche : son identifiant, son titre, sa phrase, et ses fonctions :
        etapes()       les étapes et leur avancement, LU dans les données (jamais enregistré)
        enRoute(e)     vrai quand le plus gros est réglé : la démarche peut se replier
        ouvrir(id)     l'écran d'une étape
+       dates(e)       vrai quand la ligne qui demande les dates du trimestre a sa place ; `poserLesDates()`, où elles se posent
      et `suite`, l'étape et le mot du bouton de la rangée repliée. Une démarche qui recommence à chaque objet (une grille)
      fournira ses propres fonctions.
 
@@ -48,6 +49,8 @@
             etapes: () => VS().etapes(),
             enRoute: (etapes) => faite(etapes, 'classe') && faite(etapes, 'pratique'),
             ouvrir: (etape) => VS().aller(etape),
+            dates: (etapes) => faite(etapes, 'classe'),
+            poserLesDates: () => VS().poserLesDates(),
             suite: Object.freeze({ etape: 'resultats', mot: () => VS().MOTS.pratiqueSuite })
         })
     ]);
@@ -102,8 +105,8 @@
     function ouverteHTML(demarche, etapes, pliable, datesPosees) {
         const laProchaine = prochaine(etapes);
         const cartes = etapes.map((e, i) => etapeHTML(demarche, e, i, laProchaine, i > 0 && etapes[i - 1].faite)).join('');
-        const dates = !datesPosees && demarche.enRoute(etapes)
-            ? `<p class="aud-dates"><span>${MOTS.dates}</span> <button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.poserLesDates">${MOTS.datesLien}</button></p>` : '';
+        const dates = !datesPosees && demarche.dates(etapes)
+            ? `<p class="aud-dates"><span>${MOTS.dates}</span> <button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.poserLesDates" data-param="${esc(demarche.id)}">${MOTS.datesLien}</button></p>` : '';
         return `<div class="aud-tete"><h3 class="aud-nom">${esc(demarche.titre)}</h3>${pliable ? boutonPliHTML(demarche, true) : ''}</div>
             <p class="auj-attenue aud-phrase">${esc(demarche.phrase())}</p>
             <ol class="aud-etapes">${cartes}</ol>${dates}`;
@@ -183,11 +186,10 @@
         if (demarche) demarche.ouvrir(etape);
     }
 
-    /** Le Cadre, l'accordéon du trimestre ouvert : c'est là que ses dates se posent. */
-    function poserLesDates() {
-        naviguerVers('calendrier', 'trimestre');
-        const accordeon = document.getElementById('accordeon-gestion-trimestres');
-        if (accordeon && accordeon.classList.contains('ferme')) toggleAccordeonV2(accordeon.querySelector('.accordeon-header'));
+    /** L'écran de la démarche où les dates du trimestre se posent. */
+    function poserLesDates(id) {
+        const demarche = parId(id);
+        if (demarche) demarche.poserLesDates();
     }
 
     window.AccueilDemarches = { CLE, MOTS, DEMARCHES, generer, banqueHTML, basculer, plier, ouvrir, poserLesDates, pur: { rangees, avecOuSans, prochaine } };

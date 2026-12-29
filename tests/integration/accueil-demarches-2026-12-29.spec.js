@@ -69,6 +69,69 @@ const poserLesDates = (page) => page.evaluate(() => {
     window.afficherSection('accueil');
 });
 
+const jourDans = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+async function saisirLesDates(page, debut, finCours, fin) {
+    for (const [champ, n] of [['dateDebut', debut], ['finCours', finCours], ['finTrimestre', fin]]) {
+        await page.locator('#vs-date-' + champ).fill(jourDans(n));
+        await page.locator('#vs-date-' + champ).dispatchEvent('change');
+    }
+}
+const suivante = (page) => page.locator('.vs-suite button:visible');
+const pleins = (page, ecran) => page.locator(`#simple-${ecran}-contenu .btn-principal:visible`);
+const cadre = (page) => page.evaluate(() => db.getSync(cle('cadreCalendrier'), null));
+
+test('les dates se posent avec la liste, à la création de la classe : le trimestre est celui de la date de début', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    await ajouterLaDemarche(page);
+    await etape(page, 0).getByRole('button').click();
+    await expect(page.locator('.vs-dates')).toBeVisible();
+    await page.locator('#vs-liste').fill(LISTE);
+    const poser = async (dates) => { for (const [c, v] of Object.entries(dates)) await page.locator('#vs-date-' + c).fill(v); };
+    await capture(page, 'classe-creation');
+
+    // dans le désordre : rien ne naît
+    await poser({ dateDebut: '2031-05-21', finCours: '2031-01-20', finTrimestre: '2031-06-01' });
+    await page.locator('[data-action="VueSimple.creerClasse"]').click();
+    await expect(page.locator('#vs-dates-retour')).toContainText('Ces dates ne se suivent pas');
+    expect(await page.evaluate(() => (db.getSync('trimestres', []) || []).length)).toBe(0);
+
+    await poser({ dateDebut: '2031-01-20', finCours: '2031-05-09', finTrimestre: '2031-05-23' });
+    await page.locator('[data-action="VueSimple.creerClasse"]').click();
+    await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
+    expect(await page.evaluate(() => db.getSync('trimestreActif', null))).toBe('h2031');
+    expect(await cadre(page)).toMatchObject({ dateDebut: '2031-01-20', finCours: '2031-05-09', finTrimestre: '2031-05-23' });
+    expect(await page.evaluate(() => Object.keys(db.getSync(cle('calendrierComplet'), {}) || {}).length)).toBeGreaterThan(100);
+    await expect(page.locator('#vs-date-finCours')).toHaveValue('2031-05-09');
+    expect(erreurs).toEqual([]);
+});
+
+test('une date changée s’enregistre comme au Cadre, et garde le reste du cadre ; dans le désordre, rien ne s’écrit', async ({ page }) => {
+    await ouvrir(page);
+    await ajouterLaDemarche(page);
+    await collerLaListe(page);
+    await page.evaluate(() => window.sauvegarderDonneesSelonMode('cadreCalendrier', { remiseNotes: '2031-06-02' }));
+    await page.locator('#vs-date-dateDebut').fill('2031-01-20');
+    await page.locator('#vs-date-dateDebut').dispatchEvent('change');
+    await expect(page.locator('#vs-dates-retour')).toHaveText('Il faut les trois dates pour montrer ton agenda.');
+    await page.locator('#vs-date-finCours').fill('2030-05-09');
+    await page.locator('#vs-date-finCours').dispatchEvent('change');
+    await expect(page.locator('#vs-dates-retour')).toContainText('Ces dates ne se suivent pas');
+    expect(await cadre(page)).toMatchObject({ dateDebut: '2031-01-20', finCours: '', remiseNotes: '2031-06-02' });
+    // le Cadre, ouvert ensuite, montre la même date
+    await geste(page, 'Voir tous les réglages').click();
+    await expect(page.locator('#v2-debutTrimestre')).toHaveValue('2031-01-20');
+    await expect(page.locator('#v2-remiseNotes')).toHaveValue('2031-06-02');
+});
+
+test('en vue simple, ni dates ni « Étape suivante » : ses écrans ne changent pas', async ({ page }) => {
+    await ouvrir(page);
+    await page.evaluate(() => { VueSimple.basculer('simple'); VueSimple.aller('classe'); });
+    await page.locator('#vs-liste').fill(LISTE);
+    await page.locator('[data-action="VueSimple.creerClasse"]').click();
+    await expect(pleins(page, 'classe')).toHaveText(['Choisir ma pratique']);
+    await expect(page.locator('.vs-dates, .vs-suite')).toHaveCount(0);
+});
+
 test('sans démarche choisie, l’accueil d’avant ; elle s’ajoute et se retire dans la banque, et reste au rechargement', async ({ page }) => {
     const erreurs = await ouvrir(page);
     await expect(page.locator('#aud')).toHaveCount(0);
@@ -137,6 +200,7 @@ test('de la liste à la note : les écrans allégés sous la barre complète, le
     await expect(chaine).toHaveCount(4);
     await expect(chaine.nth(0)).toHaveClass(/bc-ouvert/);
     await expect(chaine.nth(0)).toHaveClass(/bc-complet/);
+    await expect(pleins(page, 'classe')).toHaveText(['Étape suivante : ta pratique de notation']);
     await capture(page, 'classe');
     await geste(page, 'Voir tous les réglages').click();
     await expect(page.locator('#calendrier-trimestre')).toBeVisible();
@@ -153,9 +217,14 @@ test('de la liste à la note : les écrans allégés sous la barre complète, le
     await expect(page.locator('.vs-revenir')).toHaveCount(0);
     await page.evaluate(() => VueSimple.aller('classe'));
 
-    // 2. La pratique, par la chaîne ; l'écran complet ouvre SA fiche
-    await chaine.nth(1).click();
+    // 2. La pratique, par « Étape suivante » ; l'écran complet ouvre SA fiche
+    await suivante(page).click();
     await creerLaPratique(page);
+    await expect(pleins(page, 'pratique')).toHaveText(['Étape suivante : tes résultats']);
+    await page.locator('#vs-bloc-cibles .vs-regler').click();   // un réglage ouvert a son bouton plein : la suite s'efface
+    await expect(suivante(page)).toHaveCount(0);
+    await geste(page, 'Annuler').click();
+    await expect(suivante(page)).toHaveCount(1);
     await expect(page.locator('#simple-pratique-contenu')).not.toContainText(/vue étendue|vue simple/);
     await capture(page, 'pratique');
     await geste(page, 'Voir tous les réglages').click();
@@ -167,7 +236,7 @@ test('de la liste à la note : les écrans allégés sous la barre complète, le
     await expect(page.locator('#vs-bloc-cibles')).toBeVisible();
 
     // 3. Les résultats : un seul tableau, dans l'écran affiché
-    await page.locator('#simple-pratique-contenu .vs-chaine .bc-etape').nth(2).click();
+    await suivante(page).click();
     await expect(page.locator('#vs-tableau-hote')).toContainText('Albatros');
     await capture(page, 'resultats');
     await geste(page, 'Voir tous les réglages').click();
@@ -187,11 +256,15 @@ test('de la liste à la note : les écrans allégés sous la barre complète, le
     await expect(page.locator('.aud-pli')).toHaveCount(0);
     await capture(page, 'sans-dates');
     await geste(page, 'Poser les dates').click();
-    await expect(page.locator('#accordeon-gestion-trimestres')).not.toHaveClass(/ferme/);
+    await expect(page.locator('#simple-classe-contenu')).toBeVisible();
+    await expect(page.locator('#vs-date-dateDebut')).toBeFocused();
     await capture(page, 'poser-les-dates');
 
-    // Les dates posées : l'agenda devant, la démarche repliée dessous
-    await poserLesDates(page);
+    // Les dates posées à l'écran : l'agenda devant, la démarche repliée dessous
+    await saisirLesDates(page, -21, 84, 100);
+    await expect(page.locator('#vs-dates-retour')).toHaveText('Dates enregistrées.');
+    await capture(page, 'dates-posees');
+    await auClicDeLaBarre(page, 'accueil');
     await expect(demarche(page)).toHaveClass(/aud-demarche--repliee/);
     expect(await page.evaluate(() => !!(document.querySelector('.auj-agenda').compareDocumentPosition(document.getElementById('aud')) & 4))).toBe(true);
     await capture(page, 'repliee');
@@ -205,7 +278,9 @@ test('de la liste à la note : les écrans allégés sous la barre complète, le
     await expect(page.locator('#vs-tableau-hote')).toContainText('Albatros');
 
     // 4. La note
-    await page.locator('#simple-resultats-contenu .vs-chaine .bc-etape').nth(3).click();
+    await expect(suivante(page)).toHaveText('Étape suivante : ta note finale');
+    await suivante(page).click();
+    await expect(suivante(page)).toHaveCount(0);
     await expect(page.locator('#simple-note-contenu')).toContainText('Albatros');
     await capture(page, 'note');
     expect(await range(page)).toEqual({ version: 1, cartes: ['construire-une-note'] });   // déplier ne s'écrit pas

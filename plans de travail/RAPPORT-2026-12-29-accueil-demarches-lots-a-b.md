@@ -35,3 +35,21 @@ En brouillon : ni version, ni Nouvelles, ni mise en ligne.
 ## Non éprouvé
 
 Safari et iPad ; un vrai codex ; la fusion de deux codex dans la page (l'inscription de la clé est vérifiée, pas le geste) ; un lecteur d'écran.
+
+## Retouches après le premier essai de Grégoire (29 déc. 2026, 18 h 09 et 18 h 12)
+
+Constats : rien ne demandait les dates tant qu'on ne revenait pas à l'accueil ; plusieurs boutons à l'étape 1, sans dire
+lequel fait avancer ; la chaîne ne se devine pas cliquable.
+
+- **Les dates sur la page de la liste** (sa demande : « l'équivalent du cadre, mais en version allégée ») : début du
+  trimestre, fin des cours réguliers, fin du trimestre. À la création de la classe, « Créer ma classe » les enregistre et
+  le trimestre qui naît est celui de la date de début. Ensuite, chaque date s'enregistre au changement. Même écriture que
+  la carte du Cadre (`_ecrireLeCadreV2`, trimestre-v2-init.js) ; les autres dates du cadre restent. Dans le désordre, rien
+  ne s'écrit. Les dates restent facultatives.
+- **« Étape suivante : … »**, sous la chaîne, toujours à la même place. Elle remplace « Choisir ma pratique » et « Ouvrir
+  le tableau », et s'efface tant qu'un formulaire a son propre bouton plein. « Régler » passe au contour.
+- **« Poser les dates »** (accueil) mène à cette page, plus au Cadre, et paraît dès que la liste est faite.
+- La vue simple ne change pas (essai dédié).
+
+Vérifié : essais neufs sous Chromium, trois contre-épreuves rouges ; bancs voisins : deux rouges, les mêmes au commit
+précédent (⌘ et Ctrl, largeurs de police du conteneur). Pas éprouvé : Safari, iPad.

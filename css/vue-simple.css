@@ -851,6 +851,20 @@ body.vue-simple .entete-bouton-icone {
 
 .vs-passage { margin-top: 12px; }
 
+/* « Étape suivante » : le seul bouton plein, sous la chaîne, à la même place d'une étape à l'autre. */
+.vs-suite { margin: 12px 0 18px; }
+
+.vs-suite:empty { display: none; }
+
+.vs-dates { margin-bottom: 14px; }
+
+.vs-dates-champs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px 16px;
+    margin-top: 8px;
+}
+
 .vs-revenir { margin: 0 0 14px; }
 
 .vs-revenir:last-child { margin: 24px 0 0; }

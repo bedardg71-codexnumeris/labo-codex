@@ -24,7 +24,8 @@ function charger({ range = null, faites = [], etat = '' } = {}) {
         VueSimple: {
             MOTS: { sousTitreAccueil: 'Quatre étapes.', pratiqueSuite: 'Ouvrir le tableau' },
             etapes: () => ['classe', 'pratique', 'resultats', 'note'].map((id) => ({ id, titre: 'T-' + id, texte: 'x', etat: id === 'pratique' ? etat : '', faite: faites.includes(id), lien: 'L-' + id })),
-            aller: (e) => visites.push(e)
+            aller: (e) => visites.push(e),
+            poserLesDates: () => visites.push('dates')
         },
         sauvegarderDonneesSelonMode: (k, v) => { ecritures.push([k, v]); store[k] = v; return true; },
         redessinerAccueilSiVisible: () => {}
@@ -68,7 +69,7 @@ describe('la démarche à l’accueil', () => {
     });
     it.each([
         [[], false, false, false], [[], true, false, false],
-        [['classe'], true, false, false], [['pratique'], true, false, false],
+        [['classe'], true, false, false], [['classe'], false, false, true], [['pratique'], false, false, false], [['pratique'], true, false, false],
         [['classe', 'pratique'], false, false, true],
         [['classe', 'pratique'], true, true, false],
         [['classe', 'pratique', 'resultats'], true, true, false]
@@ -96,7 +97,8 @@ describe('la démarche à l’accueil', () => {
     it('une étape ouvre son écran ; une démarche inconnue, rien', () => {
         const { A, visites } = charger({ range: CHOISIE });
         A.ouvrir('construire-une-note|resultats'); A.ouvrir('autre|note'); A.ouvrir(null);
-        expect(visites).toEqual(['resultats']);
+        A.poserLesDates('construire-une-note'); A.poserLesDates('autre');
+        expect(visites).toEqual(['resultats', 'dates']);
     });
 });
 

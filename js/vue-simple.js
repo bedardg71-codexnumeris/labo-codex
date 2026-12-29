@@ -31,6 +31,18 @@
         // DÉMARCHE « Construire une note » (accueil unique, lots A et B) : VALIDÉS par Grégoire le 29 déc. 2026, 16 h 58.
         versLeComplet: 'Voir tous les réglages',
         versLEssentiel: 'Revenir à l’essentiel',
+        // Retouches demandées par Grégoire après son premier essai (29 déc. 2026, 18 h 09 et 18 h 12) ; mots PROPOSÉS.
+        etapeSuivante: 'Étape suivante :',
+        dates: {
+            titre: 'Les dates de ton trimestre',
+            champs: { dateDebut: 'Début du trimestre', finCours: 'Fin des cours réguliers', finTrimestre: 'Fin du trimestre' },
+            aide: 'Elles servent à montrer ton agenda à l’accueil. Elles valent pour tous tes groupes de ce trimestre.',
+            manque: 'Il faut les trois dates pour montrer ton agenda.',
+            ordre: 'Ces dates ne se suivent pas : le début, puis la fin des cours, puis la fin du trimestre.',
+            enregistrees: 'Dates enregistrées.',
+            echec: 'Les dates n’ont pas pu être enregistrées.'
+        },
+        classeTexteAvecDates: 'Pose les dates de ton trimestre et colle ta liste d’étudiant·es : DA, nom, prénom.',
         phraseSauvegarder: 'Tes données restent dans ce navigateur. Enregistre-les dans un fichier, ton codex, pour ne pas les perdre et pour les rouvrir ailleurs.',
         vueSimple: 'Vue simple',
         vueEtendue: 'Vue étendue',
@@ -374,7 +386,9 @@
     function _ecrire(noeud, html) {
         if (!noeud) return;
         noeud.innerHTML = html;
-        if (!estSimple() && noeud === _conteneur(_ecran)) _encadrer(noeud);
+        if (estSimple()) return;
+        if (noeud === _conteneur(_ecran)) _encadrer(noeud);
+        else if (noeud.id === 'vs-production-hote') _poserLaSuite();
     }
 
     let _vue = null;
@@ -647,6 +661,79 @@
         pied.className = 'vs-gestes vs-passage';
         _ecrire(pied, `<button type="button" class="btn btn-neutre" data-action="VueSimple.voirTout">${esc(MOTS.versLeComplet)}</button>`);
         hote.append(pied);
+        const suite = document.createElement('p');
+        suite.className = 'vs-gestes vs-suite';
+        nav.after(suite);
+        _poserLaSuite();
+    }
+
+    /**
+     * « Étape suivante », sous la chaîne, toujours à la même place : le seul bouton plein de l'écran. Elle attend que l'étape
+     * soit faite, et s'efface tant qu'un formulaire ou une question a déjà son bouton plein. « Tes résultats » se remplit tout
+     * le trimestre : la suite y est toujours offerte, pleine dès qu'un résultat est inscrit.
+     */
+    function _poserLaSuite() {
+        const hote = _conteneur(_ecran);
+        const place = hote && hote.querySelector('.vs-suite');
+        if (!place) return;
+        place.replaceChildren();
+        const suivante = MOTS.cartes[MOTS.cartes.findIndex((c) => c.ecran === _ecran) + 1];
+        const faite = !!_etapesFaites()[_ecran];
+        const occupe = !!hote.querySelector('.btn-principal:not(details *):not(.tableau-notation *)');
+        if (!suivante || occupe || !(faite || (_ecran === 'resultats' && _groupeActif()))) return;
+        const nom = suivante.titre.charAt(0).toLowerCase() + suivante.titre.slice(1);
+        _ecrire(place, `<button type="button" class="btn ${faite ? 'btn-principal' : 'btn-neutre'}" data-action="VueSimple.aller" data-param="${esc(suivante.ecran)}">${esc(MOTS.etapeSuivante)} ${esc(nom)}</button>`);
+    }
+
+    /* ---------- Les dates du trimestre, sur la page de la classe (dans la vue étendue) : le Cadre, allégé ---------- */
+
+    const CHAMPS_DATES = Object.keys(MOTS.dates.champs);
+
+    /** Le bloc des dates. `creation` : il fait partie du formulaire de la classe, « Créer ma classe » l'enregistre. */
+    function _datesHTML(creation) {
+        if (estSimple()) return '';
+        const M = MOTS.dates;
+        const cadre = (_trimestreActif() && db.getSync(cle('cadreCalendrier'), null)) || {};
+        const geste = creation ? '' : ' data-on-change="VueSimple.dateChangee"';
+        const champs = CHAMPS_DATES.map((c) => `<div class="groupe-form"><label for="vs-date-${c}">${esc(M.champs[c])}</label>
+                <input type="date" id="vs-date-${c}" class="controle-form" value="${esc(cadre[c] || '')}"${geste}></div>`).join('');
+        const titre = creation ? `<p class="vs-libelle">${esc(M.titre)}</p>` : `<h3 class="vs-sous-titre">${esc(M.titre)}</h3>`;
+        const corps = `${titre}<div class="vs-dates-champs">${champs}</div><p class="vs-note">${esc(M.aide)}</p><div id="vs-dates-retour"></div>`;
+        return creation ? `<div class="vs-dates">${corps}</div>` : `<div class="vs-bloc vs-dates">${corps}</div>`;
+    }
+
+    /** Les trois dates telles qu'elles sont à l'écran ; null si le bloc n'y est pas. */
+    function _datesSaisies() {
+        if (!document.getElementById('vs-date-dateDebut')) return null;
+        return Object.fromEntries(CHAMPS_DATES.map((c) => [c, document.getElementById('vs-date-' + c).value || '']));
+    }
+
+    const _datesEnDesordre = (dates) => {
+        const posees = CHAMPS_DATES.map((c) => dates[c]).filter(Boolean);
+        return posees.some((d, i) => i > 0 && d < posees[i - 1]);
+    };
+
+    function _direDesDates(mot, erreur) {
+        _ecrire(document.getElementById('vs-dates-retour'), `<p class="${erreur ? 'vs-erreur' : 'vs-note'}" role="${erreur ? 'alert' : 'status'}">${esc(mot)}</p>`);
+    }
+
+    /** Une date change : elle s'enregistre, comme au Cadre. Dans le désordre, rien ne s'écrit et l'écran le dit. */
+    function dateChangee() {
+        const dates = _datesSaisies();
+        if (!dates) return;
+        const M = MOTS.dates;
+        if (_datesEnDesordre(dates)) { _direDesDates(M.ordre, true); return; }
+        if (!window.enregistrerDatesTrimestreV2(dates)) { _direDesDates(M.echec, true); return; }
+        _direDesDates(CHAMPS_DATES.every((c) => dates[c]) ? M.enregistrees : M.manque);
+    }
+
+    /** « Poser les dates », à l'accueil : la page de la classe, le premier champ vide sous le doigt. */
+    function poserLesDates() {
+        aller('classe');
+        const vide = CHAMPS_DATES.map((c) => document.getElementById('vs-date-' + c)).find((n) => n && !n.value);
+        if (!vide) return;
+        vide.focus({ preventScroll: true });
+        vide.scrollIntoView({ block: 'center' });
     }
 
     /** « Voir tous les réglages » : l'écran complet de l'étape affichée ; pour la pratique, la fiche de celle du groupe. */
@@ -788,7 +875,7 @@
         const faites = _etapesFaites();
         const etats = _etatDesCartes();
         return MOTS.cartes.map((c) => ({
-            id: c.ecran, titre: c.titre, texte: c.texte, etat: etats[c.ecran] || '', faite: !!faites[c.ecran],
+            id: c.ecran, titre: c.titre, texte: c.ecran === 'classe' ? MOTS.classeTexteAvecDates : c.texte, etat: etats[c.ecran] || '', faite: !!faites[c.ecran],
             lien: (faites[c.ecran] && c.lienFait) || c.lien
         }));
     }
@@ -841,10 +928,10 @@
     function _champListeHTML(creation) {
         const nomCours = creation ? `<div class="groupe-form"><label for="vs-nom-cours">${esc(MOTS.classeNomCours)}</label>
                 <input type="text" id="vs-nom-cours" class="controle-form" maxlength="80" autocomplete="off"></div>` : '';
-        return `${nomCours}<div class="groupe-form"><label for="vs-liste">${esc(MOTS.classeListe)}</label>
+        return `${nomCours}${creation ? _datesHTML(true) : ''}<div class="groupe-form"><label for="vs-liste">${esc(MOTS.classeListe)}</label>
                 <textarea id="vs-liste" class="controle-form vs-liste" rows="${creation ? 10 : 5}" placeholder="${esc(MOTS.classeExemple)}" spellcheck="false"></textarea></div>
             <div id="vs-classe-retour"></div>
-            <p><button type="button" class="btn btn-principal" data-action="VueSimple.creerClasse">${esc(creation ? MOTS.classeCreer : MOTS.classeAjouter)}</button></p>`;
+            <p><button type="button" class="btn ${creation || estSimple() ? 'btn-principal' : 'btn-neutre'}" data-action="VueSimple.creerClasse">${esc(creation ? MOTS.classeCreer : MOTS.classeAjouter)}</button></p>`;
     }
 
     function _rendreClasse(retourHTML) {
@@ -864,20 +951,20 @@
         }
         const rangees = eleves.map((e) => `<tr><td>${esc(e.da)}</td><td>${esc(e.nom)}</td><td>${esc(e.prenom)}</td></tr>`).join('');
         const colonnes = MOTS.classeColonnes.map((c) => `<th scope="col">${esc(c)}</th>`).join('');
-        const suite = _famille(groupe) === null
+        const suite = estSimple() && _famille(groupe) === null
             ? `<p><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="pratique">${esc(MOTS.classeSuite)}</button></p>` : '';
         _ecrire(hote, `${tete}${_selecteurGroupeHTML()}
             <p class="vs-intro">${esc(_nomGroupe(groupe))} · ${esc(MOTS.classeCompte(eleves.length))}</p>
-            ${retourHTML || ''}${suite}${_gestesDuGroupeHTML(groupe)}
+            ${retourHTML || ''}${suite}${_datesHTML(false)}${_gestesDuGroupeHTML(groupe)}
             <div class="vs-cadre-table"><table class="vs-table"><thead><tr>${colonnes}</tr></thead><tbody>${rangees}</tbody></table></div>
             <details class="vs-bloc vs-ajout"><summary>${esc(MOTS.classeAjouterTitre)}</summary>${_champListeHTML(false)}</details>`);
     }
 
-    /** Le trimestre actif, ou celui de la date du jour, créé en coulisse SANS dates, sans horaire et sans congé. */
-    function _assurerTrimestre() {
+    /** Le trimestre actif, ou celui de la date du jour (de la date de début, si elle est posée), créé en coulisse sans horaire et sans congé. */
+    function _assurerTrimestre(dateDebut) {
         const actif = _trimestreActif();
         if (actif) return actif;
-        const t = D().trimestreDeLaDate(new Date());
+        const t = D().trimestreDeLaDate(dateDebut ? new Date(dateDebut + 'T12:00:00') : new Date());
         const existant = (db.getSync('trimestres', []) || []).find((x) => x && x.id === t.id);
         if (!existant && typeof creerTrimestre === 'function') creerTrimestre(t.session, t.annee, true);
         if (typeof changerTrimestreActif === 'function') changerTrimestreActif(t.id);
@@ -922,8 +1009,8 @@
     }
 
     /** Le groupe né en coulisse : trimestre, cours, groupe ; il devient le groupe actif, avec l'échelle de départ du trimestre. */
-    async function _naitreGroupe(nomCours) {
-        const trimestre = _assurerTrimestre();
+    async function _naitreGroupe(nomCours, dateDebut) {
+        const trimestre = _assurerTrimestre(dateDebut);
         const groupe = trimestre ? await _creerGroupe(trimestre, nomCours) : null;
         if (!groupe) throw new Error('groupe non créé');
         return groupe;
@@ -972,13 +1059,16 @@
             dire(`<p class="vs-erreur" role="alert">${esc(MOTS.groupeAucunNouveau(MOTS.groupeEssai))}</p>${_refuseesHTML(deja)}`);
             return;
         }
+        const dates = actif ? null : _datesSaisies();
+        if (dates && _datesEnDesordre(dates)) { _direDesDates(MOTS.dates.ordre, true); return; }
         const nomCours = _nomCoursSaisi(actif);
         // Bâtir sa classe ici vaut un choix, posé AVANT que le trimestre naisse : dès qu'un trimestre existe, l'application
         // n'est plus « vide », et sans ce choix le prochain démarrage donnerait la vue étendue. Bâtie depuis une démarche de
         // l'accueil (vue étendue), elle ne choisit rien : la personne n'a pas demandé à changer de vue.
         if (estSimple()) _ecrireChoix(D().VUES.SIMPLE);
         try {
-            const groupe = actif || await _naitreGroupe(nomCours);
+            const groupe = actif || await _naitreGroupe(nomCours, dates && dates.dateDebut);
+            if (dates && CHAMPS_DATES.some((c) => dates[c])) window.enregistrerDatesTrimestreV2(dates);
             const r = await _inscrire(lecture.fiches, groupe);
             if (!r.ecrit) throw new Error('élèves non inscrits');
             if (!actif) await _activerGroupeNe(groupe);
@@ -1245,7 +1335,7 @@
     }
 
     function _boutonRegler(quoi) {
-        return `<button type="button" class="btn btn-secondaire vs-regler" data-action="VueSimple.regler" data-param="${esc(quoi)}">${esc(MOTS.regler)}</button>`;
+        return `<button type="button" class="btn ${estSimple() ? 'btn-secondaire' : 'btn-neutre'} vs-regler" data-action="VueSimple.regler" data-param="${esc(quoi)}">${esc(MOTS.regler)}</button>`;
     }
 
     function _gestesDuReglageHTML() {
@@ -1708,7 +1798,7 @@
         const blocs = !reglable ? `<p class="vs-note">${esc(motDuLieu(MOTS.pratiqueAutre))}</p>` : (cib ? _blocsCibHTML(pratique) : (std ? _blocsStdHTML(pratique) : _blocsSpeHTML(pratique)));
         return `<p class="vs-intro"><span class="vs-libelle">${esc(MOTS.pratiqueModele)}</span> ${esc(noms)}</p>${_modeleFigeHTML(groupe)}
             <div id="vs-pratique-retour">${retourHTML || ''}${_questionMiseAJourHTML()}</div>${reglable ? _reglePartageeHTML(pratique) : ''}${blocs}
-            <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.pratiqueSuite)}</button>${_changerModeleHTML(groupe)}</p>`;
+            <p class="vs-gestes">${estSimple() ? `<button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.pratiqueSuite)}</button>` : ''}${_changerModeleHTML(groupe)}</p>`;
     }
 
     /** Un réglage est celui de la PRATIQUE : si d'autres groupes l'ont aussi, l'écran le dit avant qu'on l'enregistre. */
@@ -2727,7 +2817,7 @@
     }
 
     window.VueSimple = {
-        MOTS, estSimple, vueCourante, basculer, demarrer, aller, motDuLieu, etapes, voirTout, suivreLEntete,
+        MOTS, estSimple, vueCourante, basculer, demarrer, aller, motDuLieu, etapes, voirTout, suivreLEntete, dateChangee, poserLesDates,
         changerGroupe, creerClasse: _unALaFois(creerClasse),
         nouveauGroupe, annulerNouveauGroupe, creerGroupeEssai: _unALaFois(creerGroupeEssai), annulerRetraitGroupe, retirerGroupe: _unALaFois(retirerGroupe), choisirModele: _unALaFois(choisirModele),
         choisirFamille: _unALaFois(choisirFamille), retourFamilles, hybrideChange, hybrideNombre, creerHybride: _unALaFois(creerHybride),   // les trois familles (29 nov. 2026)
