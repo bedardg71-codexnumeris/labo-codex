@@ -14,6 +14,9 @@ test.use({ viewport: { width: 1180, height: 820 } });
 const ANNOTER = '#travaux-conteneur-document';
 const MODELISATION = '#model-conteneur-document';
 // Ce que la Modélisation n'a pas, par décision : elle n'évalue rien et ne suit aucun élève.
+// Le Stylo du Tableau blanc est une famille, avec le Pointeur (29 déc. 2026) ; sur une copie, un bouton simple.
+const BOUTON_STYLO = { [ANNOTER]: '[data-outil="stylo"]', [MODELISATION]: '#travaux-barre2-ecrire' };
+const PROPRES_AU_TABLEAU_BLANC = ['#travaux-barre2-ecrire', 'outil:pointeur'];
 const PROPRES_A_ANNOTER = ['#travaux-annot-btn-verrou', 'action:basculerVerrouDepuisAnnotation'];
 
 /** La Modélisation ouverte sur une image blanche de 600 × 800 (le fichier reste en mémoire, comme au banc #1380). */
@@ -103,7 +106,7 @@ async function jouerLesGestes(page, racine) {
     m.basculeTampons = await bascule('tampons', 'travaux-palette-tampons');
 
     // Le curseur du canevas suit l'outil.
-    await page.locator(racine + ' .barre2-outils [data-outil="stylo"]').click();
+    await page.locator(racine + ' .barre2-outils ' + BOUTON_STYLO[racine]).click();
     m.curseurStylo = await lire((r) => document.querySelector(r + ' .travaux-canvas-annotation').style.cursor !== '');
     await page.evaluate(() => window.travauxOutils.setOutilActif('errfr_' + window.codesAnnotation.listeCodes(null)[0].code));
     m.curseurCode = await lire((r) => /^url\(/.test(document.querySelector(r + ' .travaux-canvas-annotation').style.cursor));
@@ -114,7 +117,7 @@ async function jouerLesGestes(page, racine) {
         const d = await page.locator(racine + ' .travaux-canvas-annotation').boundingBox();
         const z = await page.locator(racine + ' .travaux-zone-canvas').boundingBox();
         const gx = d.x + 120, gy = Math.max(d.y, z.y) + 140;
-        await page.locator(racine + ' .barre2-outils [data-outil="stylo"]').click();
+        await page.locator(racine + ' .barre2-outils ' + BOUTON_STYLO[racine]).click();
         await page.mouse.move(gx, gy); await page.mouse.down(); await page.mouse.move(gx + 60, gy, { steps: 4 }); await page.mouse.up();
         const ecrits = await page0();
         await page.locator(racine + ' #travaux-barre2-gomme').click();
@@ -215,7 +218,9 @@ test.describe('La Modélisation, page jumelle d’Annoter (1.289)', () => {
         await page.waitForFunction(() => window.travauxAnnotation.estActif() && !!document.getElementById('travaux-barre2-annoter'));
         const annoter = (await commandesBarre(page, ANNOTER)).filter((c) => !PROPRES_A_ANNOTER.includes(c));
         await ouvrirModelisation(page);
-        const modelisation = await commandesBarre(page, MODELISATION);
+        const toutes = await commandesBarre(page, MODELISATION);
+        expect(toutes.filter((c) => PROPRES_AU_TABLEAU_BLANC.includes(c))).toEqual(PROPRES_AU_TABLEAU_BLANC);
+        const modelisation = toutes.filter((c) => !PROPRES_AU_TABLEAU_BLANC.includes(c));
         expect(annoter.length).toBeGreaterThan(30);
         expect(modelisation).toEqual(annoter);
         const haut = await page.evaluate((r) => ({
@@ -289,5 +294,43 @@ test.describe('La Modélisation, page jumelle d’Annoter (1.289)', () => {
             outils: document.getElementById('model-barre2-outils').children.length,
             palettes: ['travaux-palette-flottante', 'travaux-palette-erreurs-fr', 'travaux-palette-tampons'].filter((id) => document.getElementById(id)).length
         }))).toEqual({ barreCachee: true, outils: 0, palettes: 0 });
+    });
+
+    test('le Pointeur sur un document : une luciole, à la souris et au doigt, rien d\'écrit ; de retour sur une copie, le Stylo', async ({ page }) => {
+        const suivi = await ouvrirCopie(page);
+        await ouvrirModelisation(page);
+        await page.evaluate(() => window.travauxOutils.setOutilActif('pointeur'));
+        const lucioles = () => page.evaluate(() => [...document.querySelectorAll('.luciole-pointeur')].filter((l) => Number(l.style.opacity) > 0)
+            .map((l) => { const r = l.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }));
+        const doc = await page.locator('#model-canvas-annotation').boundingBox();
+        const zone = await page.locator('#model-zone-canvas').boundingBox();
+        const x = Math.round(doc.x + 80), y = Math.round(Math.max(doc.y, zone.y) + 120);
+        const pres = (l, a, b) => l.length === 1 && Math.hypot(l[0][0] - a, l[0][1] - b) < 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        expect(pres(await lucioles(), x, y)).toBe(true);
+        await page.mouse.move(x + 60, y + 20, { steps: 4 });
+        expect(pres(await lucioles(), x + 60, y + 20)).toBe(true);
+        await page.mouse.up();
+        expect(await lucioles()).toEqual([]);
+        // Au doigt ; un second doigt (déplacer, agrandir la page) l'éteint.
+        const doigt = (type, id, a, b) => page.evaluate(([type, id, a, b]) => document.getElementById('model-canvas-annotation').dispatchEvent(
+            new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: id === 11, clientX: a, clientY: b, bubbles: true, cancelable: true })), [type, id, a, b]);
+        await doigt('pointerdown', 11, x, y);
+        expect(pres(await lucioles(), x, y)).toBe(true);
+        await doigt('pointerdown', 12, x + 90, y);
+        expect(await lucioles()).toEqual([]);
+        await doigt('pointermove', 11, x + 30, y);
+        expect(await lucioles()).toEqual([]);
+        const ecrit = await page.evaluate(() => { const p = ((window.travauxAnnotation.getAnnotationCourante() || {}).pages || {})[0] || {}; return [(p.strokes || []).length, (p.shapes || []).length]; });
+        expect(ecrit).toEqual([0, 0]);
+
+        await page.evaluate(() => window.afficherSection('evaluations'));
+        await attendre(page, 500);
+        await page.evaluate(() => window.executerActionEval({ value: 'annoter|FT651|p651-1' }));
+        await page.waitForFunction(() => window.travauxAnnotation.estActif() && !!document.querySelector('#travaux-conteneur-document #travaux-barre2-annoter'), null, { timeout: 10000 });
+        expect(await page.evaluate(() => window.travauxOutils.getOutilActif().id)).toBe('stylo');
+        await expect(page.locator('#travaux-barre2-annoter [data-outil="pointeur"]')).toHaveCount(0);
+        expect(suivi.erreurs).toEqual([]);
     });
 });

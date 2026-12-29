@@ -30267,14 +30267,7 @@ body.mode-clair {
 .barre2-pop .annot-tuiles {
     width: max-content;
 }
-/* Le menu du Stylo quand une vidéo est sur le tableau : ses deux traits, et la durée du pointeur (29 déc. 2026). */
-.barre2-pop .annot-tuiles-2 { width: 100%; }
-.pointeur-duree {
-    align-self: stretch;
-    width: auto;
-    min-height: 44px;
-    color: var(--texte-principal);
-}
+.barre2-pop .annot-tuiles-2 { grid-template-columns: repeat(2, 76px); }
 .barre2-pop .annot-tuiles-3 { grid-template-columns: repeat(3, 76px); }
 .barre2-pop .annot-tuiles-4 { grid-template-columns: repeat(4, 57px); }
 .barre2-pop .annot-tuile {
@@ -30973,6 +30966,35 @@ body.mode-clair {
     transform-origin: 0 0;
     pointer-events: none;
 }
+
+/* Le Pointeur du Tableau blanc (js/tableau-blanc-pointeur.js) : la luciole du suivi du groupe (`.barre-etudiant`), à la
+   taille choisie, son halo en proportion ; un liseré clair la détache d'un fond de sa couleur. */
+.luciole-pointeur {
+    --diametre: 24px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    width: var(--diametre);
+    height: var(--diametre);
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--c, #ffffff);
+    background: radial-gradient(
+        circle at 50% 50%,
+        color-mix(in srgb, #ffffff 80%, var(--c, #ffffff)) 0%,
+        var(--c, #ffffff) 55%,
+        color-mix(in srgb, #000000 12%, var(--c, #ffffff)) 100%
+    );
+    box-shadow: 0 0 var(--diametre) calc(var(--diametre) * 0.25) var(--c, #ffffff);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.55),
+        0 0 var(--diametre) calc(var(--diametre) * 0.25) color-mix(in srgb, var(--c, #ffffff) 75%, transparent);
+}
+.luciole-pointeur.s-eteint { transition: opacity 0.4s ease-out; }
+/* La luciole tient lieu de curseur (la visionneuse pose le sien sur l'élément, d'où l'importance). */
+.luciole-allumee,
+.luciole-allumee canvas { cursor: none !important; }
 
 /* Ce qui ne vaut que pour un document, ce qui ne vaut que pour un tableau (js/modelisation.js). */
 .model-doc-seul,

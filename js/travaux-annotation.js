@@ -557,6 +557,7 @@
 
     function detacherEvenements() {
         if (!canvasAnnotation) return;
+        if (luciole) luciole.eteindre();
 
         canvasAnnotation.removeEventListener('pointerdown', onPointerDown);
         canvasAnnotation.removeEventListener('pointermove', onPointerMove);
@@ -651,6 +652,7 @@
      * Sélection (le seul à l'écouter : déplacer, redimensionner, tracer un rectangle de sélection) est défait.
      */
     function abandonnerGesteDuDoigt() {
+        if (luciole) luciole.eteindre();
         toucherEnAttente = null;
         if (!enDessin || !gesteAuDoigt) return;
         const donneesPage = obtenirDonneesPage();
@@ -909,6 +911,21 @@
         return e.pointerType === 'touch' && _enEvaluer();
     }
 
+    /** Le Pointeur du Tableau blanc sur un document : une luciole sous le contact, au doigt aussi ; rien n'est écrit. */
+    let luciole = null;
+    function montrerALaLuciole(e) {
+        if (e.button > 0 || (e.pointerType === 'touch' && Date.now() - dernierStyletMs <= DELAI_PAUME_MS)) return;
+        e.preventDefault();
+        if (!luciole || luciole.hote !== canvasAnnotation.parentElement) luciole = window.TableauBlancPointeur.creerPointage(canvasAnnotation.parentElement);
+        luciole.commencer(e, _outils().getCouleurActive(), _outils().getEpaisseurActive());
+    }
+
+    /** Déplacer la page, montrer : le geste s'arrête ici. */
+    function outilQuiNEcritPas(e, outil) {
+        if (outil.type === 'pointeur') montrerALaLuciole(e);
+        return outil.id === 'position' || outil.type === 'pointeur';
+    }
+
     /**
      * Debut du trait / interaction
      */
@@ -917,7 +934,7 @@
         if (premierTriDuPointeur(e)) return;
 
         if (modePanActif) return;
-        if (outil.id === 'position') return;
+        if (outilQuiNEcritPas(e, outil)) return;
 
         // Mode selection : accepter touch (doigt) en plus de pen/mouse (Apple Pencil exception)
         if (outil.type === 'selection') {
@@ -1103,6 +1120,7 @@
      * Mouvement du stylet
      */
     function onPointerMove(e) {
+        if (luciole && luciole.suivre(e)) return;
         if (suivreToucherEnAttente(e) || suivreApercuPolygone(e)) return;
         const outil = _outils().getOutilActif();
 
@@ -1200,6 +1218,7 @@
      */
     function onPointerUp(e) {
         if (e.pointerType === 'pen') dernierStyletMs = Date.now();
+        if (luciole && luciole.lever(e)) return;
         if (toucherEnAttente && e.pointerId === toucherEnAttente.pointerId) {
             terminerToucherEnAttente(e);
             return;
@@ -1343,6 +1362,7 @@
 
         // Annuler une forme en cours, ou un polygone non fermé, si on change d'outil
         abandonnerTraceEnCours();
+        if (luciole) luciole.eteindre();
         // Un passage de gomme en cours (raccourci tapé stylet posé) se clôt : ce qui est parti reste annulable.
         if (gommeEnCours) { enDessin = false; terminerGomme(false); }
 

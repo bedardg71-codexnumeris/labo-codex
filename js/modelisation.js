@@ -964,31 +964,7 @@
         // « Mettre devant », « Mettre derrière » : seulement quand une image ou une vidéo est prise.
         var ordre = document.getElementById('model-tableau-ordre');
         if (ordre) ordre.classList.toggle('u-hide', !pris.some(window.TableauBlancContenu.estSupport));
-        marquerPointeur();
         window.TableauBlancMenu.marquerExporter(tableau.moteur.contenu().objets.length === 0);
-    }
-
-    /** Le pointeur, sous le bouton du Stylo (lot C3-b) : seulement quand une vidéo est sur le tableau et qu'on peut y écrire. */
-    function marquerPointeur() {
-        var offert = tableauPeutEcrire() && tableau.moteur.contenu().objets.some(window.TableauBlancContenu.estVideo);
-        travauxOutils.offrirPointeur(offert ? tableau.moteur.pointeur() : null);
-    }
-
-    /** « Stylo » ou « Pointeur », choisi sous le bouton du Stylo : le Stylo vient en main, avec ce trait. */
-    function choisirTraitDuStylo(trait) {
-        if (!tableau) return;
-        tableau.moteur.reglerPointeur({ allume: trait === 'pointeur' });
-        marquerPointeur();
-        travauxOutils.setOutilActif('stylo');
-    }
-
-    /** La durée du trait, pour les prochains ; retenue d'un tableau à l'autre tant que la page est ouverte. */
-    var dureeDuPointeur = window.TableauBlancPointeur.DUREE_DE_DEPART;
-    function choisirDureeDuPointeur(menu) {
-        dureeDuPointeur = Number(menu.value);
-        if (!tableau) return;
-        tableau.moteur.reglerPointeur({ duree: dureeDuPointeur });
-        marquerPointeur();
     }
 
     function marquerEcritCache() {
@@ -1199,7 +1175,6 @@
         marquerOutilSurLaScene();
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
 
-        moteur.reglerPointeur({ duree: dureeDuPointeur });
         moteur.ouvrir(contenu, { fond: fiche.fond, vue: lireVues()[cleDeLaVue(tableau)] });
         window.TableauBlancMenu.marquerMotif(moteur.fond());
         sessionStorage.setItem(SESSION_KEY_TABLEAU, id);
@@ -1236,7 +1211,6 @@
         travauxUI.detruireLayoutAnnotation('model-conteneur-document');
         var barre = document.getElementById('model-barre2');
         if (barre) { delete barre.dataset.tableau; delete barre.dataset.doigt; }
-        travauxOutils.offrirPointeur(null);
         var ordre = document.getElementById('model-tableau-ordre');
         if (ordre) ordre.classList.add('u-hide');
         travauxVisionneuse.setContext(null);
@@ -1624,9 +1598,7 @@
         poserPages: poserPages,
         poserVideo: poserVideo,
         basculerEcritCache: basculerEcritCache,
-        choisirTraitDuStylo: choisirTraitDuStylo,
         exporterTableau: exporterTableau,   // lot D
-        choisirDureeDuPointeur: choisirDureeDuPointeur,
         imageDevant: function() { if (tableau) tableau.moteur.ordonnerSelection(true); },
         imageDerriere: function() { if (tableau) tableau.moteur.ordonnerSelection(false); },
         // Avant l'enregistrement du codex (js/codex.js) : le dernier trait y est.
