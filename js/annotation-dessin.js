@@ -454,7 +454,61 @@
         }
     }
 
+    /* ----- les coins de la zone de saisie du Texte (Annoter et tableau blanc) ----- */
+
+    var LARGEUR_TEXTE_MIN = 40;   // px d'écran : le bloc de texte le plus étroit
+
+    /**
+     * Les quatre coins d'une zone de saisie ouverte : en tirer un règle la largeur du bloc, jamais la taille des lettres,
+     * et le bord opposé ne bouge pas. L'appui annulé laisse le curseur et le clavier en place.
+     * @param {HTMLElement} zone - la zone de saisie ; les coins se posent dans son parent, à côté d'elle
+     * @param {{prendre: Function, tirer: Function}} gestes - `prendre()` au début ; `tirer(decalage, largeur)` en px
+     *   d'écran : de combien le bord gauche a bougé depuis `prendre`, et la largeur voulue
+     * @returns {{placer: Function, retirer: Function, contient: Function}}
+     */
+    function coinsDeTexte(zone, gestes) {
+        var coins = [[false, false], [true, false], [true, true], [false, true]].map(function (place) {
+            var aDroite = place[0], enBas = place[1];
+            var p = document.createElement('div');
+            var depart = null;
+            p.className = 'tableau-coin-texte ' + (aDroite ? 'a-droite' : 'a-gauche') + (enBas ? ' en-bas' : ' en-haut');
+            p.setAttribute('aria-hidden', 'true');
+            p.addEventListener('pointerdown', function (e) {
+                e.stopPropagation();
+                e.preventDefault();
+                if (depart || e.button > 0) return;
+                depart = { id: e.pointerId, x: e.clientX, largeur: zone.clientWidth };
+                gestes.prendre();
+                try { p.setPointerCapture(e.pointerId); } catch (x) { /* pointeur déjà levé */ }
+            });
+            p.addEventListener('pointermove', function (e) {
+                if (!depart || e.pointerId !== depart.id) return;
+                e.stopPropagation();
+                var dx = e.clientX - depart.x;
+                var largeur = Math.max(LARGEUR_TEXTE_MIN, depart.largeur + (aDroite ? dx : -dx));
+                gestes.tirer(aDroite ? 0 : depart.largeur - largeur, largeur);
+            });
+            ['pointerup', 'pointercancel'].forEach(function (type) {
+                p.addEventListener(type, function (e) { if (depart && e.pointerId === depart.id) depart = null; });
+            });
+            zone.parentNode.appendChild(p);
+            return { el: p, aDroite: aDroite, enBas: enBas };
+        });
+        return {
+            placer: function () {
+                coins.forEach(function (c) {
+                    c.el.style.left = (zone.offsetLeft + (c.aDroite ? zone.offsetWidth : 0)) + 'px';
+                    c.el.style.top = (zone.offsetTop + (c.enBas ? zone.offsetHeight : 0)) + 'px';
+                });
+            },
+            retirer: function () { coins.forEach(function (c) { c.el.remove(); }); },
+            contient: function (el) { return coins.some(function (c) { return c.el === el; }); }
+        };
+    }
+
     window.annotationDessin = {
+        LARGEUR_TEXTE_MIN: LARGEUR_TEXTE_MIN,
+        coinsDeTexte: coinsDeTexte,
         normaliserPointes: normaliserPointes,
         reperesDe: reperesDe,
         pointeFleche: pointeFleche,

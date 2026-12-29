@@ -43,7 +43,6 @@ var GLISSER_MIN = 4;        // px d'écran avant qu'un appui devienne un glisser
 var TOUCHER_MAX = 16;       // px d'écran : en deçà, un contact qui a bougé reste un toucher (le Pencil et le doigt tremblent)
 var DECALAGE_COPIE = 16;    // unités du tableau : où se pose une copie par rapport à l'original
 var TAILLE_MIN = 6;         // unités du tableau : en dessous, une forme glissée n'est pas posée
-var LARGEUR_TEXTE_MIN = 40;   // px d'écran : le bloc de texte le plus étroit
 var COULEUR_CADRE = '#2f7f8f';
 var COINS = [[0, 1], [2, 1], [2, 3], [0, 3]];   // les quatre coins d'une boîte [x1, y1, x2, y2] : indices de x et de y
 
@@ -309,7 +308,7 @@ function creer(env) {
 
     /** Une largeur de bloc, dans le repère de l'objet : jamais sous LARGEUR_TEXTE_MIN px d'écran. */
     function largeurDeTexte(largeur, k) {
-        return Math.round(Math.max(largeur, LARGEUR_TEXTE_MIN / env.vue().z / k) * 10) / 10;
+        return Math.round(Math.max(largeur, window.annotationDessin.LARGEUR_TEXTE_MIN / env.vue().z / k) * 10) / 10;
     }
 
     function estAGauche(coin) { return COINS[coin][0] === 0; }
@@ -338,45 +337,18 @@ function creer(env) {
         z.style.height = z.scrollHeight + 'px';
         if (!(editeur.largeur > 0)) {
             z.style.width = 'auto';
-            z.style.width = Math.max(z.scrollWidth + 4, LARGEUR_TEXTE_MIN) + 'px';
+            z.style.width = Math.max(z.scrollWidth + 4, window.annotationDessin.LARGEUR_TEXTE_MIN) + 'px';
         }
-        editeur.coins.forEach(function (p, i) {
-            p.style.left = (z.offsetLeft + (estAGauche(i) ? 0 : z.offsetWidth)) + 'px';
-            p.style.top = (z.offsetTop + (COINS[i][1] === 1 ? 0 : z.offsetHeight)) + 'px';
-        });
+        editeur.coins.placer();
     }
 
-    /**
-     * Un coin de la zone de saisie : le tirer règle la largeur du bloc, et le texte s'y replie. Ses
-     * contacts ne vont pas au tableau (il validerait la saisie), et l'appui annulé laisse le curseur et le clavier en place.
-     */
-    function coinDeLaZone(coin) {
-        var p = document.createElement('div');
-        var depart = null;
-        p.className = 'tableau-coin-texte ' + (estAGauche(coin) ? 'a-gauche' : 'a-droite') + (COINS[coin][1] === 1 ? ' en-haut' : ' en-bas');
-        p.setAttribute('aria-hidden', 'true');
-        p.addEventListener('pointerdown', function (e) {
-            e.stopPropagation();
-            e.preventDefault();
-            if (!editeur || depart || e.button > 0) return;
-            var large = editeur.zone.clientWidth / env.vue().z;
-            depart = { id: e.pointerId, x: e.clientX, gauche: editeur.x, droite: editeur.x + large };
-            try { p.setPointerCapture(e.pointerId); } catch (x) { /* pointeur déjà levé */ }
-        });
-        p.addEventListener('pointermove', function (e) {
-            if (!depart || e.pointerId !== depart.id || !editeur) return;
-            e.stopPropagation();
-            var aGauche = estAGauche(coin);
-            var bloc = blocTire(depart.gauche, depart.droite, aGauche, (aGauche ? depart.gauche : depart.droite) + (e.clientX - depart.x) / env.vue().z, 1);
-            editeur.x = bloc.x;
-            editeur.largeur = bloc.width;
-            editeur.zone.wrap = 'soft';
-            placerEditeur();
-        });
-        ['pointerup', 'pointercancel'].forEach(function (type) {
-            p.addEventListener(type, function (e) { if (depart && e.pointerId === depart.id) depart = null; });
-        });
-        return p;
+    /** Un coin de la zone est tiré : le bloc change de largeur, et le texte s'y replie. */
+    function tirerLaZone(decalage, largeur) {
+        var z = env.vue().z;
+        editeur.x = Math.round((editeur.xPris + decalage / z) * 10) / 10;
+        editeur.largeur = largeurDeTexte(largeur / z, 1);
+        editeur.zone.wrap = 'soft';
+        placerEditeur();
     }
 
     /** Un texte existant se rouvre là où il est montré : attaché à une image, à la place et à la taille qu'elle lui donne. */
@@ -402,7 +374,6 @@ function creer(env) {
         zone.value = objet ? objet.text : '';
         zone.style.color = objet ? (objet.color || '') : outils().getCouleurActive();
         editeur = objet ? editeurDuTexte(zone, objet) : { zone: zone, objet: null, x: x, y: y, taille: outils().getTailleTexte() || 14, largeur: 0 };
-        editeur.coins = COINS.map(function (_, i) { return coinDeLaZone(i); });
         editeur.avant = { x: editeur.x, largeur: editeur.largeur };
         zone.addEventListener('input', ajusterEditeur);
         // PAS de validation à la perte du curseur : sur l'iPad, la zone le perd sitôt ouverte (clavier refusé au Pencil,
@@ -413,7 +384,10 @@ function creer(env) {
             if (e.key === 'Escape') { e.preventDefault(); validerTexte(); }
         });
         scene.appendChild(zone);
-        editeur.coins.forEach(function (p) { scene.appendChild(p); });
+        editeur.coins = window.annotationDessin.coinsDeTexte(zone, {
+            prendre: function () { editeur.xPris = editeur.x; },
+            tirer: tirerLaZone
+        });
         placerEditeur();
         if (objet) env.demander({ encre: true });   // le texte rouvert sort de l'encre le temps de la saisie
         zone.focus();
@@ -426,7 +400,7 @@ function creer(env) {
         editeur = null;
         var ecrit = e.zone.value.replace(/\s+$/, '');
         e.zone.remove();
-        e.coins.forEach(function (p) { p.remove(); });
+        e.coins.retirer();
         var elargi = e.largeur !== e.avant.largeur || e.x !== e.avant.x;   // un coin a servi
         var liste = env.objets();
         if (e.objet) {

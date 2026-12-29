@@ -118,7 +118,7 @@
  "js/travaux-annotation.js": {
   "onPointerDown": 47,
   "onKeyDown": 38,
-  "appliquerRedimensionnement": 35,
+  "appliquerRedimensionnement": 33,
   "retablir": 32
  },
  "js/travaux-export-pdf.js": {

@@ -962,6 +962,7 @@
                         deplacementOrigine = { x: xNorm, y: yNorm };
                         dimensionsOriginales = { ...annotationSelectionnee.bbox };
                         donneesAvantModif = clonerDonneesAnnotation(annotationSelectionnee);
+                        donneesMultiplesAvantModif = [donneesAvantModif];   // sans quoi le coin tiré n'est ni enregistré ni annulable
                         enDessin = true;
                         return;
                     }
@@ -1668,252 +1669,175 @@
         return cadre ? cadre.conteneur : null;
     }
 
-    /**
-     * Ajoute une annotation texte a la position
-     * @param {number} xNorm - X normalise
-     * @param {number} yNorm - Y normalise
-     */
-    function ajouterTexte(xNorm, yNorm) {
-        // Supprimer un textarea inline existant
-        const ancien = document.getElementById('travaux-texte-inline');
-        if (ancien) ancien.remove();
+    // La zone de saisie ouverte : { zone, coins, data (le texte rouvert, ou null), x, y (ligne de base) et largeur en
+    // unités de page (0 = la largeur du texte), taille, … }. Les gestes sont ceux du tableau blanc (js/tableau-blanc-objets.js,
+    // Grégoire, 29 déc. 2026 : la page « Annoter » fonctionne de la même façon).
+    let saisieTexte = null;
 
+    /** Le texte au point touché : la zone s'ouvre à la hauteur du toucher. */
+    function ajouterTexte(xNorm, yNorm) {
+        const taille = _outils().getTailleTexte();
+        ouvrirZoneTexte({ data: null, x: xNorm, y: yNorm, largeur: 0, taille: taille, couleur: _outils().getCouleurActive() });
+    }
+
+    /** Rouvre un texte existant, là où il est et à sa largeur. */
+    function editerTexte(data) {
+        ouvrirZoneTexte({ data: data, x: data.x, y: data.y, largeur: data.width || 0, taille: data.fontSize || 14, couleur: data.color || '#FF0000' });
+    }
+
+    /** La taille des lettres à l'écran, comme le dessin du texte la calcule. */
+    function tailleTexteEcran(taille) {
+        return taille * canvasAnnotation.getBoundingClientRect().width / (_outils().RESOLUTION_REFERENCE || 1000);
+    }
+
+    function creerZoneTexte(saisie) {
+        const zone = document.createElement('textarea');
+        zone.id = 'travaux-texte-inline';
+        zone.className = 'tableau-zone-texte';
+        zone.setAttribute('aria-label', 'Texte à annoter');
+        zone.rows = 1;
+        zone.value = saisie.data ? saisie.data.text : '';
+        if (!saisie.data) zone.placeholder = 'Texte…';
+        zone.style.color = saisie.couleur;
+        zone.addEventListener('input', placerZoneTexte);
+        zone.addEventListener('keydown', surToucheDuTexte);
+        return zone;
+    }
+
+    function ouvrirZoneTexte(saisie) {
+        validerZoneTexte();
         const conteneur = _conteneurAffiche();
         if (!conteneur || !canvasAnnotation) return;
-
-        const tailleCourante = _outils().getTailleTexte();
-        const couleur = _outils().getCouleurActive();
-
-        // Calculer la position pixel a partir des coordonnees normalisees
-        const canvasRect = canvasAnnotation.getBoundingClientRect();
-        const posX = xNorm * canvasRect.width + canvasRect.left - conteneur.getBoundingClientRect().left;
-        const posY = yNorm * canvasRect.height + canvasRect.top - conteneur.getBoundingClientRect().top;
-        // Taille de police CSS scalée comme sur le canvas
-        const resRef = _outils().RESOLUTION_REFERENCE || 1000;
-        const fontSizeCss = tailleCourante * canvasRect.width / resRef;
-
-        // Creer le textarea inline
-        const textarea = document.createElement('textarea');
-        textarea.id = 'travaux-texte-inline';
-        textarea.style.cssText = `
-            position: absolute;
-            left: ${posX}px;
-            top: ${posY}px;
-            min-width: 120px;
-            min-height: 32px;
-            background: transparent;
-            border: 2px dashed ${couleur};
-            border-radius: 4px;
-            color: ${couleur};
-            font-family: sans-serif;
-            font-size: ${fontSizeCss}px;
-            line-height: 1.3;
-            padding: 4px 6px;
-            resize: both;
-            outline: none;
-            z-index: 1000;
-            overflow: hidden;
-        `;
-        textarea.placeholder = 'Texte…';
-
-        conteneur.appendChild(textarea);
-        ajusterHauteurZoneTexte(textarea, conteneur);
-        textarea.addEventListener('input', () => ajusterHauteurZoneTexte(textarea, conteneur));
-
-        // Empecher que le clic de creation ne confirme immediatement
-        let pret = false;
-        setTimeout(() => { pret = true; }, 100);
-
-        textarea.focus();
-
-        function confirmerTexte() {
-            // #1210 : confirmer avec Entrée laissait l'écouteur du clic extérieur, et le clic suivant recréait le bloc.
-            document.removeEventListener('pointerdown', onClickExterieur, true);
-            const texte = textarea.value.trim();
-            // Capturer la largeur du textarea avant de le supprimer
-            const canvasRect2 = canvasAnnotation.getBoundingClientRect();
-            const largeurNorm = textarea.offsetWidth / canvasRect2.width;
-            textarea.remove();
-
-            if (!texte) return;
-
-            const ann = {
-                id: 'TXT_' + Date.now(),
-                x: xNorm,
-                y: yNorm,
-                text: texte,
-                fontSize: tailleCourante,
-                color: couleur,
-                width: largeurNorm
-            };
-
-            const donneesPage = obtenirDonneesPage();
-            donneesPage.textAnnotations.push(ann);
-            empilerUndo('ajout-texte', ann);
-            reRendreAnnotations();
-            planifierSauvegarde();
-        }
-
-        function annulerTexte() {
-            document.removeEventListener('pointerdown', onClickExterieur, true);
-            textarea.remove();
-        }
-
-        // Enter (sans Shift) : confirmer ; Shift+Enter : saut de ligne
-        textarea.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                e.stopPropagation();
-                confirmerTexte();
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                annulerTexte();
+        const zone = creerZoneTexte(saisie);
+        // Le toucher tombe au milieu de la première ligne ; `y` est la ligne de base, comme au dessin.
+        if (!saisie.data) saisie.y += tailleTexteEcran(saisie.taille) / 2 / canvasAnnotation.getBoundingClientRect().height;
+        conteneur.appendChild(zone);
+        saisie.zone = zone;
+        saisie.conteneur = conteneur;
+        saisie.coins = _dessin().coinsDeTexte(zone, {
+            prendre: () => { saisie.xPris = saisie.x; },
+            tirer: (decalage, largeur) => {
+                const w = canvasAnnotation.getBoundingClientRect().width;
+                saisie.x = saisie.xPris + decalage / w;
+                saisie.largeur = largeur / w;
+                placerZoneTexte();
             }
         });
-
-        // Clic exterieur : confirmer
-        function onClickExterieur(e) {
-            if (!pret) return;
-            if (!textarea.contains(e.target)) {
-                confirmerTexte();
-            }
+        saisieTexte = saisie;
+        placerZoneTexte();
+        // Un texte sans largeur déjà plus long que la page garde sa forme : seul un coin la change.
+        saisie.sansBord = !!saisie.data && zone.offsetWidth > placeADroite();
+        saisie.avant = { x: saisie.x, largeur: saisie.largeur };
+        document.addEventListener('pointerdown', surPointeurHorsTexte, true);
+        conteneur.addEventListener('scroll', surDefilementSousTexte, true);
+        if (saisie.data) {
+            // Rien n'est pris : le cadre resterait sous la zone, à l'ancienne largeur. Le texte rouvert sort du dessin.
+            annotationSelectionnee = null;
+            selectionsMultiples = [];
+            reRendreAnnotations();
         }
-        document.addEventListener('pointerdown', onClickExterieur, true);
+        // #1210 — rien n'est sélectionné : une lettre tapée ou dictée remplaçait le bloc entier. Le curseur va à la fin.
+        zone.focus();
+        zone.setSelectionRange(zone.value.length, zone.value.length);
+        zone.scrollTop = zone.scrollHeight;
+    }
+
+    /** La place, en px, entre le bord gauche de la zone et le bord droit de la page. Jamais moins de 120. */
+    function placeADroite() {
+        const page = canvasAnnotation.getBoundingClientRect();
+        return Math.max(120, (1 - saisieTexte.x) * page.width - 4);
     }
 
     /**
-     * Edite un texte existant en place (double-clic)
-     * @param {Object} data - L'objet textAnnotation a modifier
+     * Pose la zone exactement sur le texte dessiné. Sans largeur réglée, elle suit ce qui s'écrit ; au bord droit de la
+     * page, le texte se replie (une page a un bord, le tableau n'en a pas).
      */
-    function editerTexte(data) {
-        const ancien = document.getElementById('travaux-texte-inline');
-        if (ancien) ancien.remove();
-
-        const conteneur = _conteneurAffiche();
-        if (!conteneur || !canvasAnnotation) return;
-
-        const canvasRect = canvasAnnotation.getBoundingClientRect();
-        const conteneurRect = conteneur.getBoundingClientRect();
-        const posX = data.x * canvasRect.width + canvasRect.left - conteneurRect.left;
-        const posY = data.y * canvasRect.height + canvasRect.top - conteneurRect.top;
-        const fontSize = data.fontSize || 14;
-        const couleur = data.color || '#FF0000';
-        // Taille de police CSS scalée comme sur le canvas
-        const resRef = (_outils() && _outils().RESOLUTION_REFERENCE) || 1000;
-        const fontSizeCss = fontSize * canvasRect.width / resRef;
-        // #1210 — la zone s'ouvre à la taille du bloc : sa largeur enregistrée, sans plafond. Un bloc d'avant,
-        // sans largeur, prend celle de sa plus longue ligne (bordure et marge intérieure comprises).
-        let largeurPx;
-        if (data.width) {
-            largeurPx = data.width * canvasRect.width;
+    function placerZoneTexte() {
+        const s = saisieTexte;
+        if (!s || !canvasAnnotation) return;
+        const zone = s.zone;
+        const page = canvasAnnotation.getBoundingClientRect();
+        const cadre = s.conteneur.getBoundingClientRect();
+        const taille = tailleTexteEcran(s.taille);
+        zone.style.left = (page.left - cadre.left + s.x * page.width) + 'px';
+        zone.style.top = (page.top - cadre.top + s.y * page.height - taille) + 'px';
+        zone.style.fontSize = taille + 'px';
+        zone.style.lineHeight = (taille * 1.3) + 'px';
+        zone.style.minHeight = (taille * 1.3) + 'px';
+        if (s.largeur > 0) {
+            zone.wrap = 'soft';
+            zone.style.width = (s.largeur * page.width) + 'px';
         } else {
-            ctxAnnotation.save();
-            ctxAnnotation.font = `${fontSizeCss}px sans-serif`;
-            const lignes = (data.text || '').split('\n').map((l) => ctxAnnotation.measureText(l).width);
-            ctxAnnotation.restore();
-            largeurPx = Math.max(...lignes) + 18;
+            zone.wrap = 'off';
+            zone.style.width = 'auto';
+            const voulue = Math.max(zone.scrollWidth + 4, _dessin().LARGEUR_TEXTE_MIN);
+            if (s.avant && !s.sansBord && voulue > placeADroite()) {
+                s.largeur = placeADroite() / page.width;
+                placerZoneTexte();
+                return;
+            }
+            zone.style.width = voulue + 'px';
         }
+        ajusterHauteurZoneTexte(zone, s.conteneur);
+        s.coins.placer();
+    }
 
-        // Masquer le texte sur le canvas pendant l'edition
-        const texteOriginal = data.text;
-        data.text = '';
+    /** Entrée change de ligne ; Échap ferme et garde le texte, comme au tableau. Rien ne va aux raccourcis de la page. */
+    function surToucheDuTexte(e) {
+        e.stopPropagation();
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        validerZoneTexte();
+    }
+
+    // PAS de validation à la perte du curseur : l'iPad le perd sitôt la zone ouverte (clavier refusé au Pencil).
+    function surPointeurHorsTexte(e) {
+        const s = saisieTexte;
+        if (s && e.target !== s.zone && !s.coins.contient(e.target)) validerZoneTexte();
+    }
+
+    function surDefilementSousTexte(e) {
+        if (saisieTexte && e.target !== saisieTexte.zone) placerZoneTexte();
+    }
+
+    /** Ferme la zone de saisie et garde ce qui y est écrit. Un texte vidé est retiré ; Annuler le remet. */
+    function validerZoneTexte() {
+        const s = saisieTexte;
+        if (!s) return;
+        saisieTexte = null;
+        document.removeEventListener('pointerdown', surPointeurHorsTexte, true);
+        s.conteneur.removeEventListener('scroll', surDefilementSousTexte, true);
+        const ecrit = s.zone.value.trim();
+        s.zone.remove();
+        s.coins.retirer();
+        if (s.data) enregistrerTexteRouvert(s, ecrit);
+        else if (ecrit) enregistrerTexteNeuf(s, ecrit);
         reRendreAnnotations();
+    }
 
-        const textarea = document.createElement('textarea');
-        textarea.id = 'travaux-texte-inline';
-        textarea.value = texteOriginal;
-        textarea.style.cssText = `
-            position: absolute;
-            left: ${Math.max(0, Math.min(posX, conteneur.clientWidth - largeurPx))}px;
-            top: ${Math.max(0, posY - fontSizeCss * 1.3)}px;
-            min-height: 32px;
-            width: ${largeurPx}px;
-            background: transparent;
-            border: 2px dashed ${couleur};
-            border-radius: 4px;
-            color: ${couleur};
-            font-family: sans-serif;
-            font-size: ${fontSizeCss}px;
-            line-height: 1.3;
-            padding: 4px 6px;
-            resize: both;
-            outline: none;
-            z-index: 1000;
-            overflow: hidden;
-        `;
+    function enregistrerTexteNeuf(s, ecrit) {
+        const ann = { id: 'TXT_' + Date.now(), x: s.x, y: s.y, text: ecrit, fontSize: s.taille, color: s.couleur };
+        if (s.largeur > 0) ann.width = s.largeur;
+        obtenirDonneesPage().textAnnotations.push(ann);
+        empilerUndo('ajout-texte', ann);
+        planifierSauvegarde();
+    }
 
-        conteneur.appendChild(textarea);
-        const largeurOuverture = textarea.offsetWidth;
-        ajusterHauteurZoneTexte(textarea, conteneur);
-        textarea.addEventListener('input', () => ajusterHauteurZoneTexte(textarea, conteneur));
-
-        // Deselectionner pour ne pas voir les poignees
-        annotationSelectionnee = null;
-        selectionsMultiples = [];
-
-        let pret = false;
-        setTimeout(() => { pret = true; }, 100);
-
-        // #1210 — rien n'est sélectionné : une lettre tapée ou dictée remplaçait le bloc entier. Le curseur va
-        // à la fin ; toucher dans la zone le déplace (comportement natif).
-        textarea.focus();
-        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-        textarea.scrollTop = textarea.scrollHeight;
-
-        function confirmer() {
-            const nouveauTexte = textarea.value.trim();
-            // #1210 — la largeur enregistrée ne change que si la poignée l'a changée : un aller-retour réécrivait
-            // la largeur plafonnée, et le bloc rétrécissait pour de bon.
-            const redimensionne = textarea.offsetWidth !== largeurOuverture;
-            const nouvelleLargeur = redimensionne ? textarea.offsetWidth / canvasAnnotation.getBoundingClientRect().width : data.width;
-            textarea.remove();
-            document.removeEventListener('pointerdown', onClickExt, true);
-
-            if (!nouveauTexte) {
-                // Texte vide : restaurer l'original
-                data.text = texteOriginal;
-            } else if (nouveauTexte !== texteOriginal || redimensionne) {
-                const avant = JSON.parse(JSON.stringify(data));
-                avant.text = texteOriginal;
-                data.text = nouveauTexte;
-                data.width = nouvelleLargeur;
-                const apres = JSON.parse(JSON.stringify(data));
-                empilerUndo('modification-annotation', { type: 'text', avant: avant, apres: apres });
-                planifierSauvegarde();
-            } else {
-                data.text = texteOriginal;
-            }
-            reRendreAnnotations();
+    function enregistrerTexteRouvert(s, ecrit) {
+        const data = s.data;
+        const largeurChangee = s.largeur !== s.avant.largeur || s.x !== s.avant.x;
+        if (ecrit === data.text && !largeurChangee) return;
+        const avant = JSON.parse(JSON.stringify(data));
+        if (!ecrit) {
+            const donneesPage = obtenirDonneesPage();
+            donneesPage.textAnnotations = donneesPage.textAnnotations.filter((t) => t.id !== data.id);
+            empilerUndo('suppression-texte', avant);
+        } else {
+            data.text = ecrit;
+            if (largeurChangee) { data.x = s.x; data.width = s.largeur; }
+            empilerUndo('modification-annotation', { type: 'text', avant: avant, apres: JSON.parse(JSON.stringify(data)) });
         }
-
-        function annuler() {
-            textarea.remove();
-            document.removeEventListener('pointerdown', onClickExt, true);
-            data.text = texteOriginal;
-            reRendreAnnotations();
-        }
-
-        textarea.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                e.stopPropagation();
-                confirmer();
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                annuler();
-            }
-        });
-
-        function onClickExt(e) {
-            if (!pret) return;
-            if (!textarea.contains(e.target)) {
-                document.removeEventListener('pointerdown', onClickExt, true);
-                confirmer();
-            }
-        }
-        document.addEventListener('pointerdown', onClickExt, true);
+        planifierSauvegarde();
     }
 
     /* ===============================
@@ -2031,7 +1955,7 @@
                     nbLignes = lignesBrutes.length;
                 }
                 const totalH = (nbLignes * interligne) / h;
-                return { x1: data.x, y1: data.y - textH, x2: data.x + bboxW, y2: data.y + totalH };
+                return { x1: data.x, y1: data.y - textH, x2: data.x + bboxW, y2: data.y - textH + totalH };
             }
             case 'sticker':
                 return { x1: data.x, y1: data.y, x2: data.x + data.width, y2: data.y + data.height };
@@ -2178,6 +2102,15 @@
         clone.mot = table[clone.mot];
     }
 
+    const MARGE_TOUCHER_TEXTE_PX = 10;
+
+    /** Le point (normalisé) est dans la boîte, agrandie de `marge` px de chaque côté. */
+    function dansLaBoite(bbox, xNorm, yNorm, marge) {
+        const mx = marge / largeurLogique();
+        const my = marge / hauteurLogique();
+        return xNorm >= bbox.x1 - mx && xNorm <= bbox.x2 + mx && yNorm >= bbox.y1 - my && yNorm <= bbox.y2 + my;
+    }
+
     /**
      * Trouve l'annotation la plus proche du point (topmost first)
      * @param {number} xNorm - X normalise (0-1)
@@ -2203,7 +2136,8 @@
         for (let i = donneesPage.textAnnotations.length - 1; i >= 0; i--) {
             const texte = donneesPage.textAnnotations[i];
             const bbox = calculerBBox('text', texte);
-            if (xNorm >= bbox.x1 && xNorm <= bbox.x2 && yNorm >= bbox.y1 && yNorm <= bbox.y2) {
+            // Le cadre serre le texte : une petite ligne se touche aussi juste à côté, comme au tableau blanc.
+            if (dansLaBoite(bbox, xNorm, yNorm, MARGE_TOUCHER_TEXTE_PX)) {
                 return { type: 'text', index: i, data: texte, bbox: bbox };
             }
         }
@@ -2672,16 +2606,11 @@
                     break;
             }
         } else if (sel.type === 'text') {
-            // Ajuster la largeur du bloc texte (le texte se redistribue)
-            let newW;
-            switch (poignee) {
-                case 'ne': case 'se': newW = xNorm - bbox.x1; break;
-                case 'nw': case 'sw': newW = bbox.x2 - xNorm; sel.data.x = xNorm; break;
-                default: newW = bbox.x2 - bbox.x1;
-            }
-            if (newW > 0.02) {
-                sel.data.width = newW;
-            }
+            // Un coin règle la largeur du bloc (le texte s'y replie) ; le bord opposé ne bouge pas.
+            const aGauche = poignee === 'nw' || poignee === 'sw';
+            const largeur = Math.max(_dessin().LARGEUR_TEXTE_MIN / largeurLogique(), aGauche ? bbox.x2 - xNorm : xNorm - bbox.x1);
+            if (aGauche) sel.data.x = bbox.x2 - largeur;
+            sel.data.width = largeur;
         }
 
         sel.bbox = calculerBBox(sel.type, sel.data);
@@ -3115,6 +3044,7 @@
     }
 
     function dessinerTexte(texte) {
+        if (saisieTexte && saisieTexte.data === texte) return;   // rouvert, il est dans sa zone de saisie
         const w = largeurLogique();
         const outils = _outils();
         _dessin().texte(ctxAnnotation, texte, w, hauteurLogique(), w / (outils ? outils.RESOLUTION_REFERENCE : 1000));

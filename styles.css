@@ -31259,6 +31259,7 @@ body.mode-clair {
     cursor: text;
 }
 /* Plus fort que `.mode-clair .contenu textarea`, qui lui donnait un fond blanc et une bordure pâle. */
+#travaux-texte-inline.tableau-zone-texte,
 #model-tableau-scene .tableau-zone-texte {
     background: transparent;
     border-color: var(--bleu-moyen, #2f7f8f);
@@ -31290,6 +31291,9 @@ body.mode-clair {
 .tableau-coin-texte.a-droite::before { left: 3px; }
 .tableau-coin-texte.en-bas::before { top: 3px; }
 .tableau-zone-texte[wrap="soft"] { white-space: pre-wrap; }
+/* Dans Annoter, la zone et ses coins passent au-dessus de la page et de ses barres. */
+#travaux-texte-inline { z-index: 1000; }
+#travaux-texte-inline ~ .tableau-coin-texte { z-index: 1001; }
 .tableau-scene[data-outil="selection"] { cursor: default; }
 .tableau-scene[data-outil="texte"] { cursor: text; }
 
