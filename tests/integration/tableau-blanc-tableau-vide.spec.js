@@ -20,6 +20,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { fichiersEnBaseSousLinux } from './harness/fichiers-en-base-linux.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -48,6 +49,7 @@ async function preparer(page) {
 }
 
 async function demarrer(page, espace = ESPACE) {
+    await fichiersEnBaseSousLinux(page);
     await page.goto(indexHtml);
     await attendreApplication(page);
     await page.evaluate(async (donnees) => {
@@ -466,7 +468,8 @@ test.describe('tableau vide · le menu des tableaux et les fonds', () => {
             await page.locator('#model-fond-motifs [data-motif="' + motif + '"]').click();
             await expect.poll(async () => (await ouvert(page)).fond).toBe(motif);
             await expect.poll(() => encre(page, 0), motif + ' est peint').toBeGreaterThan(100);
-            peints[motif] = await encre(page, 0);
+            // Le WebKit de Linux rend parfois une première lecture fausse (la même quel que soit le motif) : deux lectures égales.
+            await expect.poll(async () => { const deja = peints[motif]; peints[motif] = await encre(page, 0); return peints[motif] === deja; }).toBe(true);
         }
         expect(peints.quadrille, 'le quadrillé a plus de traits que le ligné').toBeGreaterThan(peints.ligne);
         expect((await base(page)).fiches[0].fond).toBe('quadrille');
@@ -555,6 +558,7 @@ test.describe('tableau vide · par groupe et par trimestre', () => {
     });
 
     test('sans trimestre : « + Tableau » est inactif et dit pourquoi ; rien n\'est écrit', async ({ page }) => {
+        await fichiersEnBaseSousLinux(page);
         await page.goto(indexHtml);
         await attendreApplication(page);
         await preparer(page);
@@ -683,6 +687,7 @@ test.describe('tableau vide · le codex', () => {
         const ailleurs = await contexte.newPage();
         ailleurs.setDefaultTimeout(20000);
         ailleurs.on('dialog', (d) => d.accept().catch(() => {}));
+        await fichiersEnBaseSousLinux(ailleurs);
         await ailleurs.goto(indexHtml);
         await attendreApplication(ailleurs);
         await preparer(ailleurs);

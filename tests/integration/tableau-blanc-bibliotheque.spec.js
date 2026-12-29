@@ -10,6 +10,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { fichiersEnBaseSousLinux } from './harness/fichiers-en-base-linux.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -47,6 +48,7 @@ async function recharger(page) {
     await preparer(page);
 }
 async function demarrer(page, espace = ESPACE) {
+    await fichiersEnBaseSousLinux(page);
     await page.goto(indexHtml);
     await attendreApplication(page);
     await page.evaluate(async (donnees) => {
@@ -177,6 +179,7 @@ async function tableauAPhotos(page, { sansAttendre } = {}) {
 }
 
 test.beforeEach(async ({ page }) => {
+    test.setTimeout(60000);   // garder, recharger, réutiliser : trente secondes sont justes sous WebKit
     page.setDefaultTimeout(20000);
     page.on('dialog', (d) => d.accept().catch(() => {}));
 });
@@ -364,6 +367,7 @@ test.describe('bibliothèque de tableaux · le codex', () => {
         const e = erreurs(ailleurs);
         ailleurs.setDefaultTimeout(20000);
         ailleurs.on('dialog', (d) => d.accept().catch(() => {}));
+        await fichiersEnBaseSousLinux(ailleurs);
         await ailleurs.goto(indexHtml);
         await attendreApplication(ailleurs);
         await preparer(ailleurs);
