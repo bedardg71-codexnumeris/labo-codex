@@ -159,8 +159,9 @@ test.describe('Annoter · le texte comme au tableau blanc', () => {
 
     test('⭐ avec Sélection : les coins gardent le bord opposé, jamais moins de quarante pixels', async ({ page }) => {
         await preparer(page);
+        await page.evaluate(() => window.travauxOutils.setTailleTexte(48));   // une ligne plus haute que la prise d'un coin
         await toucher(page, 0.4, 0.3);
-        await page.keyboard.type('un deux trois quatre');
+        await page.keyboard.type('un deux');
         await page.keyboard.press('Escape');
         const c = await canevas(page);
         const boite = async () => { const [t] = await textes(page); const l = await page.evaluate((t) => { const m = document.createElement('canvas').getContext('2d'); m.font = (t.fontSize * document.getElementById('travaux-canvas-annotation').getBoundingClientRect().width / 1000) + 'px sans-serif'; return m.measureText(t.text).width; }, t); const px = t.fontSize * c.width / 1000; return { t, g: c.x + t.x * c.width, d: c.x + t.x * c.width + (t.width ? t.width * c.width : l), h: c.y + t.y * c.height - px }; };
@@ -174,6 +175,7 @@ test.describe('Annoter · le texte comme au tableau blanc', () => {
         // Le cadre s'arrête au bas du texte : le coin du bas à droite se prend là, pas une ligne plus bas.
         await glisser(page, [large.d, large.h + large.t.fontSize * c.width / 1000 * 1.3], [large.d + 30, large.h + 40]);
         expect(Math.abs((await boite()).d - large.d - 30)).toBeLessThan(3);
+        expect(Math.abs((await boite()).g - large.g), 'le bloc s’élargit, il ne se déplace pas').toBeLessThan(1);
         await page.evaluate(() => window.travauxAnnotation.annuler());
         expect((await boite()).t, 'Annuler rend la largeur d’avant').toEqual(large.t);
         await toucher(page, 0.42, 0.3);
