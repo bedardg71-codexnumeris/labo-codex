@@ -7,6 +7,21 @@
 
 ---
 
+## 29 DÉC. 2026, 15 H (Claude Code, nuage) : **1.311.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `868f8f81a`
+
+Mandat : `plans de travail/MANDAT-2026-12-29-assemblage-1.311.0.md` (Grégoire, 29 déc., 10 h 25 : « Oui, c'est bien ça », pour la version complète si Safari est vert ; Nouvelles et essais iPad validés à 10 h 51). **`assemblage/1.311.0-2026-12-29` est sur `main`** (`732557cfc`). Rapport : `plans de travail/RAPPORT-2026-12-29-assemblage-1.311.0.md`. ⚠ La version suivante part de ce `main` ; à raccorder : la vidéo et l'export du tableau blanc (354, 365, 371, 375, 376), le parcours et le graphique de la comparaison (367, 373, 374), Playwright 1.66.1 (369).
+
+- **Contenu** : tableau blanc (326, 332, 337, 344, 346, 348, 350, 352, 370), essais instables (356 à 359), « la version est prête » et bas de page des quatre accueils (360), Annoter (362, 368), trois petits restes (364).
+- **Verdict** : 2 799 essais, 2 763 verts, 23 au second essai, 13 rouges connus, 0 neuf, 95 sautés. Vitest 17 130. Aucun demi-morceau rejoué, aucun second redémarrage (mémoire entre 79 et 85 %, cause de la différence non établie).
+- **Bancs** : le WebKit de Playwright refuse un Blob en base dans une fenêtre éphémère, sur le Mac comme sous Linux. Tout banc qui pose une photo appelle `harness/fichiers-en-base-webkit.js` avant `goto`. Le vrai rangement a été éprouvé à part, dans un profil permanent (36 sur 36).
+- **BACKLOG** : fermées #1364, #1356, #1351, #1361, #1386, #1354, #1284, #1355, #1360 (et #481, #402, #393 avec la 364). RESTENT ouvertes : #1296, #1275, #1349, #1345, `bulle-fixe` (rouges à la mesure du 29 déc.), #1344 (six verts au second essai au verdict), #1352 et #1357 (tiennent, sans cause trouvée).
+- **À faire** : dix entrées de `scripts/playwright-baseline.json` sont vertes ou périmées (§ 4.1 du rapport), non retirées. Deux instables neufs : `ortho-menu-vue-orthopedagogie:186`, `reunir-grilles-291:402`.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b340f23cd817f4f9e5e63dc`, production, version 1.311.0 (build 1229-1041). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel, l'iPad au-delà des essais de Grégoire, des données réelles.
+
+---
+
 ## 29 DÉC. 2026, 1 H 40 (Claude Code, nuage) : **1.310.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `3a3aff4dc`
 
 Mandat : `plans de travail/MANDAT-2026-12-28-assemblage-1.310.0.md` (Grégoire, 28 déc., 15 h 19 : « j'approuve l'assemblage, les versions et la mise en ligne » ; Nouvelles validées à 15 h 26). **`assemblage/1.310.0-2026-12-28` est sur `main`** (`73a51289d`). Rapport : `plans de travail/RAPPORT-2026-12-28-assemblage-1.310.0.md`. ⚠ La version suivante part de ce `main` ; les branches du tableau blanc (demandes 326, 332, 337, 344, 346 et suivantes) sont à raccorder.
