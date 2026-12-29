@@ -44,6 +44,17 @@ L'esquisse espaçait les cinq niveaux également ; ici, seuls les niveaux sous l
 - Moins de trois rayons avec un point : pas de graphique, les listes suffisent. Plus de douze rayons : non plus [S].
 - Quand l'onglet n'a ni critère ni niveau lu, rien de neuf ne paraît.
 
+## 3 bis. Place réservée : choisir les rayons (NE PAS CODER)
+
+Demande de Grégoire, 10 h 37 : choisir les cibles selon ce qu'on en sait (toutes, évaluées, évaluées deux fois) plutôt
+que selon leur nombre. Il en aura douze à l'hiver. La définition n'est pas tranchée (niveaux posés, ou traces même sans
+niveau). D'ici là, tout paraît. Prévoir seulement :
+
+- que la liste des rayons passe par une seule fonction, à laquelle un filtre pourra s'ajouter (les listes de
+  l'onglet, elles, montrent toujours tout) ;
+- une ligne sous le graphique pour dire combien de rayons sont cachés ;
+- douze rayons lisibles à 820 px : c'est son cas réel, pas une limite théorique.
+
 ## 4. Bornes
 
 - Écran de l'enseignant·e seulement : ni rapport, ni PDF, ni document remis à l'élève.

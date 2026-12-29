@@ -55,6 +55,16 @@ Aucune donnée nouvelle, aucune écriture, aucune règle de calcul touchée. L'a
   tronque ; il est entier dans les nombres. À douze axes, aucune étiquette ne doit en chevaucher une autre.
 - `role="img"` et un résumé en `aria-label`. Aucune information seulement au survol. Aucun nom d'élève ni DA.
 
+## 2 bis. Place réservée : choisir les rayons (NE PAS CODER)
+
+Demande de Grégoire, 10 h 37 : choisir les cibles selon ce qu'on en sait (toutes, évaluées, évaluées deux fois) plutôt
+que selon leur nombre. Il en aura douze à l'hiver. La définition n'est pas tranchée (niveaux posés, ou traces même sans
+niveau). D'ici là, tout paraît. Prévoir seulement :
+
+- que la liste des rayons passe par une seule fonction, à laquelle un filtre pourra s'ajouter ;
+- une ligne sous le graphique pour dire combien de rayons sont cachés ;
+- douze rayons lisibles à 820 px : c'est son cas réel, pas une limite théorique.
+
 ## 3. Critères de réussite
 
 1. Deux colonnes, cinq critères : chaque point est à la part attendue (rayon mesuré, les deux mesures).
