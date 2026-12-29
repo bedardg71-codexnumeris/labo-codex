@@ -20,7 +20,7 @@ Fichiers neufs : `js/graphique-polaire.js` (le dessin, pur, repris par le profil
 carte). `ResumeCohorte` compte en plus, par objet, les élèves avec un niveau et ceux qui ont au moins deux traces. Aucune
 règle de calcul touchée, aucune écriture. `js/config.js`, `js/navigation.js` et `noms_stables.json` non modifiés.
 
-## 2. Les mots de l'écran, à valider
+## 2. Les mots de l'écran, validés par Grégoire le 29 déc. à 12 h 30
 
 1. Titre : « Vue d'ensemble ».
 2. « Un rayon par cible. Plus le point est loin du centre, plus il y a d'élèves dans cette situation. » (ou « critère » ; pour les barres : « Plus la barre est longue, plus il y a d'élèves dans cette situation. »)
@@ -36,7 +36,7 @@ règle de calcul touchée, aucune écriture. `js/config.js`, `js/navigation.js` 
 12. « Sans vis-à-vis, donc sans rayon : « Créativité » (groupe et trimestre). »
 13. « Aucune cible commune : il n'y a rien à superposer. » ; « Pas assez d'élèves situés pour dessiner un graphique. »
 
-## 3. Les suppositions, à valider
+## 3. Les suppositions, validées par Grégoire le 29 déc. à 12 h 30
 
 De la consigne :
 14. La mesure et le choix des rayons durent le temps de la visite.
