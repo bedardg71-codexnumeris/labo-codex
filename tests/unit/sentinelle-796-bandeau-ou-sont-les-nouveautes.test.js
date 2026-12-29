@@ -49,8 +49,8 @@ describe('#796 · où le bandeau dit-il de trouver les nouveautés', () => {
         expect(sectionAPropos).not.toContain('changelog');
     });
 
-    it('le bas de page, commun à toutes les pages, ouvre bien cette modale', () => {
-        // ↻ 29 déc. 2026 : le pied est sorti de js/accueil.js pour se tenir sous toutes les sections (index.html).
+    it('le bas de page, commun aux accueils, ouvre bien cette modale', () => {
+        // ↻ 29 déc. 2026 : le pied est sorti de js/accueil.js pour servir tous les accueils (index.html).
         const pied = index.split('id="pied-de-page"')[1].split('</footer>')[0];
         expect(pied).toMatch(/data-action="afficherModalNouveautes">Nouveautés</);
     });

@@ -303,10 +303,10 @@ function definirModeExpert(actif) {
 }
 
 /**
- * LE BAS DE PAGE, LE MÊME PARTOUT (29 déc. 2026, Grégoire : « On peut mettre le même bas de page partout. ») : il est
- * écrit une fois dans index.html, sous toutes les sections des deux vues. Ici, on y pose la version et le build du code
- * chargé (version.js, lus par init-inline.js), puis on le montre. La pastille des Nouveautés et « la … est prête.
- * Recharger » y sont tenues par init-inline.js. css/accueil-aujourdhui.css le retire des écrans qui remplissent la fenêtre.
+ * LE BAS DE PAGE, LE MÊME SUR TOUS LES ACCUEILS (29 déc. 2026, Grégoire) : vue étendue, vue simple, orthopédagogie,
+ * centre d'aide. Il est écrit une fois dans index.html ; css/accueil-aujourdhui.css le cache sur les autres pages. Ici, on
+ * y pose la version et le build du code chargé (version.js, lus par init-inline.js), puis on le montre. La pastille des
+ * Nouveautés et « la … est prête. Recharger » y sont tenues par init-inline.js.
  */
 function poserPiedDePage() {
     const pied = document.getElementById('pied-de-page');
