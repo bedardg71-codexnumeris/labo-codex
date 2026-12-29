@@ -1868,6 +1868,14 @@ function demarrerLApplication() {
         });
     });
 
+    // #481 (29 déc. 2026) — RECHOISIR LE MÊME FICHIER. Un champ de fichier n'annonce un choix (« change ») que si sa valeur
+    // change : une liste corrigée dans le tableur, puis rechoisie sous le même nom, ne se relisait pas. Le champ marqué
+    // `data-rechoisir` se vide au clic qui ouvre le sélecteur. Pas au « change » : le nom du fichier lu reste visible.
+    // ⚠ Seulement pour un champ dont le fichier est lu dès le choix. Un champ relu plus tard (`el.files`) y perdrait le sien.
+    document.addEventListener('click', function(e) {
+        if (e.target.matches && e.target.matches('input[type="file"][data-rechoisir]')) e.target.value = '';
+    });
+
     // Délégation fermeture overlay (click sur le fond = fermer la modale)
     document.addEventListener('click', function(e) {
         if (e.target.hasAttribute && e.target.hasAttribute('data-close-on-bg')) {

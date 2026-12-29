@@ -323,6 +323,10 @@ fil de l'eau — les concepts bougent encore. Écarts relevés à ce jour :
 aujourd'hui entre leçons — l'ordre est **spatial** (position x puis y dans le
 sommaire). Est-ce suffisant, ou faut-il un lien explicite de progression ?
 
+> ↻ **29 déc. 2026 (#393), lu au code** : la semaine passe maintenant d'abord. Dans le planificateur, les
+> leçons d'une même semaine suivent leur position sur la carte (x puis y). Dans les documents, la séance
+> passe avant la position.
+
 ---
 
 ## 5. Séquence, séance, leçon : la question de vocabulaire
@@ -1267,6 +1271,10 @@ affichent les mêmes séquences **dans des ordres différents** : la Navigation
 suit l'ordre **spatial** (position sur la carte, x puis y), la Vue calendrier
 suit `semaineDebut` — qui retombe sur son repli `999` pour toutes (F3). Sur les
 captures : Navigation commence par « Sem. 10 », Vue calendrier par « Sem. 1 ».
+
+> ↻ **29 déc. 2026 (#393), lu au code** : cet écart n'existe plus. Le planificateur et les documents
+> rangent les séquences par leur place dans le trimestre (`listerSequencesHierarchie('temporel')`) ;
+> à égalité, par leur position de gauche à droite.
 
 Deux lectures du même plan qui ne s'accordent pas sur l'ordre, c'est une source
 de confusion permanente. **Une seule source de rendu = un seul ordre.**

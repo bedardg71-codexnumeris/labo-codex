@@ -4543,7 +4543,7 @@
             r += '<span class="travaux-retro-drag-handle" title="Glisser pour r\u00e9ordonner">\u2630</span>';
             r += '<div class="travaux-retro-img-upload" data-obs-id="' + echapperHtml(a.id) + '" title="Cliquer pour changer l\'image">';
             r += '<img src="' + echapperHtml(imgSrc) + '" alt="' + echapperHtml(a.nom) + '" data-img-id="' + echapperHtml(a.id) + '"' + (imgSrc ? '' : ' style="opacity:0.3"') + '>';
-            r += '<input type="file" accept="image/*" data-file-id="' + echapperHtml(a.id) + '" hidden>';
+            r += '<input type="file" data-rechoisir accept="image/*" data-file-id="' + echapperHtml(a.id) + '" hidden>';
             r += '</div>';
             // #1244 : « ou un emoji » (mots validés par Grégoire, 8 nov. 2026)
             var emojiActuel = (persObs[a.id] && persObs[a.id].emoji) || '';
@@ -5151,7 +5151,7 @@
                 '<span class="travaux-retro-drag-handle" title="Glisser pour r\u00e9ordonner">\u2630</span>' +
                 '<div class="travaux-retro-img-upload" data-obs-id="' + id + '" title="Cliquer pour changer l\'image">' +
                     '<img src="" alt="Nouveau" data-img-id="' + id + '" style="opacity:0.3">' +
-                    '<input type="file" accept="image/*" data-file-id="' + id + '" hidden>' +
+                    '<input type="file" data-rechoisir accept="image/*" data-file-id="' + id + '" hidden>' +
                 '</div>' +
                 '<input type="text" class="travaux-retro-emoji-input" data-emoji-id="' + echapperHtml(id) + '" value="" placeholder="ou un emoji" aria-label="Emoji du tampon" maxlength="16">' +
                 '<input type="text" class="travaux-retro-nom-input" data-nom-id="' + id + '" value="" placeholder="Nom du tampon">' +
