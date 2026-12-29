@@ -2,7 +2,7 @@
 
 Écrit le 29 déc. 2026 (Toronto) par le fil « Assembler la version 1.312.0 » (Opus). Réunion, release et Vitest faits dans le nuage.
 
-MISE EN LIGNE : PAS approuvée. Ne lance rien avant le mot de Grégoire dans ta session.
+MISE EN LIGNE : approuvée par Grégoire le 29 déc. à 16 h 58, SEULEMENT si Safari est vert ; elle se fait par le fil d'assemblage, depuis le nuage, jamais par ta session. Ne lance rien avant le mot de Grégoire dans ta session.
 
 ```
 Mandat : verdict WebKit de la 1.312.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. Mémoire du Mac : 16 Go ; la garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
@@ -31,7 +31,7 @@ Contenu, sur `assemblage/1.312.0-2026-12-29` (sommet : le sha donné au lancemen
 
 5. Rapport `plans de travail/RAPPORT-<date>-assemblage-1.312.0.md` (ouverture, Vitest, bancs du point 3, verdict, mémoire, chaque cas de délégation), poussé après le jeton sur la branche d'assemblage ou, si ta session ne peut pas y pousser, sur la branche `claude/…` de ta session, partie du sommet. Seul ce rapport change.
 
-6. ARRÊT. Rien ne se met en ligne : l'accord de Grégoire n'est pas donné. Ne pousse RIEN sur `main`. Ne touche pas aux demandes de fusion. Un arbre de base créé au besoin se retire à la fin (`git worktree remove`, jamais `--force`). L'arbre `../labo-codex-1.312.0` se retire seulement après la mise en ligne.
+6. ARRÊT. Ta session ne met rien en ligne : le fil d'assemblage s'en charge, si le verdict est vert (accord de Grégoire du 29 déc., 16 h 58). Ne pousse RIEN sur `main`. Ne touche pas aux demandes de fusion. Un arbre de base créé au besoin se retire à la fin (`git worktree remove`, jamais `--force`). L'arbre `../labo-codex-1.312.0` se retire seulement après la mise en ligne.
 ```
 
 ## Fait dans le nuage avant ce mandat
