@@ -29,9 +29,9 @@
    Sur une vidéo, l'objet attaché porte aussi `t`, l'instant en secondes : il ne se voit que vidéo arrêtée à cet instant.
    UN MARQUEUR n'a pas d'objet à lui : c'est l'ensemble de ce qui porte le même `t` sur la même vidéo (`marqueursDe`).
 
-   Lot C3-b (le pointeur éphémère) :
-       { id, k: 'pointeur', c, e, d, p: [x, y, ms, …], sur, sl, t }   un trait tracé pendant la lecture d'une vidéo : `ms`,
-           le temps du film depuis `t` ; `d`, ce que dure chaque point (js/tableau-blanc-pointeur.js). Il suit sa vidéo
+   Lot C3-b (le Pointeur) :
+       { id, k: 'pointeur', c, e, p: [x, y, ms, …], sur, sl, t }   le passage d'une luciole pendant la lecture d'une vidéo :
+           `ms`, le temps du film depuis `t` ; `e`, son diamètre à l'écran (js/tableau-blanc-pointeur.js). Il suit sa vidéo
            comme ce qui est écrit dessus, mais il n'est pas un marqueur, et la Sélection ne le prend pas.
 
    ⛔ UN TYPE INCONNU EST GARDÉ TEL QUEL. Un codex écrit par une version plus récente peut porter des objets que
@@ -103,9 +103,9 @@ function estVideo(o) {
     return !!o && o.k === 'video' && typeof o.nom === 'string' && _nombres(o, ['taille', 'duree', 'x', 'y', 'l', 'r']) && o.l > 0 && o.r > 0;
 }
 
-/** Un trait éphémère, lié au minutage d'une vidéo (lot C3-b). Ni « connu » ni « écrit » : seuls son module et la Gomme le voient. */
+/** Le passage du Pointeur sur une vidéo (lot C3-b). Ni « connu » ni « écrit » : seuls son module et la Gomme le voient. */
 function estPointeur(o) {
-    return !!o && o.k === 'pointeur' && o.sur !== undefined && _nombres(o, ['e', 'd', 't', 'sl']) && Array.isArray(o.p) && o.p.length >= 3 && o.p.length % 3 === 0;
+    return !!o && o.k === 'pointeur' && o.sur !== undefined && _nombres(o, ['e', 't', 'sl']) && Array.isArray(o.p) && o.p.length >= 3 && o.p.length % 3 === 0;
 }
 
 /** Une image ou une vidéo : ce qui commence dessus lui est attaché. */

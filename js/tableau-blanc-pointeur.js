@@ -1,19 +1,21 @@
 /* ===============================
-   MODULE TABLEAU-BLANC-POINTEUR — le pointeur éphémère d'une vidéo (tableau blanc, lot C3-b, 29 déc. 2026)
+   MODULE TABLEAU-BLANC-POINTEUR — la luciole du Tableau blanc (lot C3-b, 29 déc. 2026)
 
-   Bouton « Pointeur » allumé, le Stylo n'arrête plus une vidéo qui joue : il y laisse un trait qui s'efface. Le trait
-   est gardé avec son minutage et reparaît au même moment du film à chaque passage (Grégoire, 27 déc. 2026). Vidéo
-   arrêtée, le Stylo écrit comme d'habitude et pose un marqueur : c'est la règle de la page qu'il a essayée sur l'iPad.
+   L'outil « Pointeur » montre, il n'écrit pas (Grégoire, 29 déc. 2026) : un point lumineux paraît sous le contact, le
+   suit, puis s'éteint quand on lève. Il a l'aspect des lucioles du suivi du groupe (styles.css, `.barre-etudiant`), la
+   couleur de la barre et, pour diamètre, l'épaisseur choisie, en px D'ÉCRAN : le zoom ne le change pas.
 
-   L'OBJET (js/tableau-blanc-contenu.js) : `{ id, k: 'pointeur', c, e, d, p: [x, y, ms…], sur, sl, t }`. `t` : l'instant du
-   film où il commence ; `ms` : le temps du FILM écoulé depuis `t` ; `d` : ce que dure chaque point, en secondes.
-   ⛔ RIEN ICI NE LIT L'HORLOGE pour dessiner : ce qu'on voit ne dépend que de l'instant du film (`largeurDuPoint`). Une
-   pause fige le trait, un saut ou un retour en arrière le montre tel qu'il était, une vitesse changée le suit.
+   DEUX USAGES, une même luciole (`creerLuciole`, un élément de la page, jamais un canevas) :
+   - en direct, partout : un tableau vide (js/tableau-blanc-moteur.js), un document ouvert (js/travaux-annotation.js, par
+     `creerPointage`). Rien n'est gardé ;
+   - sur une vidéo QUI JOUE : son passage est gardé, puis rejoué au même moment du film à chaque lecture.
 
-   LE DESSIN a son canevas, au-dessus de l'encre : à chaque image du film, lui seul est redessiné. Il n'a de taille que
-   s'il a servi (Safari compte la mémoire des canevas).
+   L'OBJET GARDÉ (js/tableau-blanc-contenu.js) : `{ id, k: 'pointeur', c, e, p: [x, y, ms…], sur, sl, t }`. `t` : l'instant
+   du film où il commence ; `ms` : le temps du FILM écoulé depuis `t` ; x, y : dans le repère de la vidéo.
+   ⛔ LE REJEU NE LIT PAS L'HORLOGE : il ne dépend que de l'instant du film (`positionA`). Une pause fige la luciole, un
+   saut ou un retour en arrière la montre où elle était, une vitesse changée la suit.
 
-   EFFACER : la Gomme, pendant qu'il est à l'écran. Elle arrête la vidéo, et prend le trait entier. Annuler le remet.
+   EFFACER un passage gardé : la Gomme sur la luciole, pendant qu'elle est allumée. Annuler le remet.
 
    Bancs : tests/unit/tableau-blanc-pointeur.test.js, tests/integration/tableau-blanc-pointeur.spec.js.
    =============================== */
@@ -21,32 +23,33 @@
 (function () {
 'use strict';
 
-var DUREES = [1, 2, 3, 5, 10];  // secondes offertes
-var DUREE_DE_DEPART = 3;
-var PAS_MIN = 1.5;              // px d'écran entre deux points
-var BATTEMENT = 0.1;            // s de film : un pointeur immobile garde sa tête à l'écran
-var CRANS_DE_LARGEUR = 20;
-var AMINCIT = 2.2;              // le trait garde sa pleine largeur un peu plus de la moitié de sa vie, puis s'amincit
+var EXTINCTION = 0.4;           // s de film : la luciole rejouée s'éteint après son dernier point (à l'écran : styles.css)
+var PAS_MIN = 1.5;              // px d'écran entre deux points gardés
+var BATTEMENT = 0.1;            // s de film : un contact immobile laisse un point, sa durée est gardée
+var DIAMETRE_MIN = 6, DIAMETRE_MAX = 120;   // un tableau reçu ne couvre pas l'écran
+var MOTIF_COULEUR = /^#[0-9a-f]{3,8}$/i;
 
-/** La largeur d'un point (de 0 à 1 : une part de l'épaisseur) `age` secondes après qu'il est passé ; 0 : il ne se voit pas. */
-function largeurDuPoint(age, duree) {
-    if (age < -0.001 || age >= duree) return 0;
-    return Math.min(1, (1 - Math.max(0, age) / duree) * AMINCIT);
+/** L'instant du film où la luciole est tout à fait éteinte. */
+function finDe(o) { return o.t + o.p[o.p.length - 1] / 1000 + EXTINCTION; }
+
+/** Le rang du dernier point passé à `ms`, par dichotomie : au Pencil, dix secondes font 2 400 points. */
+function rangA(p, ms) {
+    var bas = 0, haut = p.length / 3 - 1;
+    while (bas < haut) {
+        var m = Math.ceil((bas + haut) / 2);
+        if (p[m * 3 + 2] <= ms) bas = m; else haut = m - 1;
+    }
+    return bas * 3;
 }
 
-/** L'instant du film où le pointeur a tout à fait disparu. */
-function finDe(o) { return o.t + o.p[o.p.length - 1] / 1000 + o.d; }
-
-/** Le pointeur se voit-il, en tout ou en partie, à l'instant `t` du film ? */
-function seVoit(o, t) { return t >= o.t - 0.001 && t < finDe(o); }
-
-/** Les points qui se voient à l'instant `t`, dans la forme qu'attend la Gomme d'Annoter : `[{ x, y }]`. */
-function pointsA(o, t) {
-    var points = [];
-    for (var i = 0; i < o.p.length; i += 3) {
-        if (largeurDuPoint(t - o.t - o.p[i + 2] / 1000, o.d) > 0) points.push({ x: o.p[i], y: o.p[i + 1] });
-    }
-    return points;
+/** Où est la luciole à l'instant `t` du film : `{ x, y, force }` dans le repère de sa vidéo ; null : elle est éteinte. */
+function positionA(o, t) {
+    if (t < o.t - 0.001 || t >= finDe(o)) return null;
+    var p = o.p, ms = Math.max(0, (t - o.t) * 1000), i = rangA(p, ms);
+    if (i + 3 >= p.length) return { x: p[i], y: p[i + 1], force: Math.min(1, 1 - (ms - p[i + 2]) / 1000 / EXTINCTION) };
+    var ecart = p[i + 5] - p[i + 2];
+    var part = ecart > 0 ? Math.max(0, (ms - p[i + 2]) / ecart) : 0;
+    return { x: p[i] + (p[i + 3] - p[i]) * part, y: p[i + 1] + (p[i + 4] - p[i + 1]) * part, force: 1 };
 }
 
 /** Ajoute un point passé à l'instant `t` du film. Le temps n'y recule jamais. */
@@ -56,37 +59,75 @@ function ajouterPoint(o, x, y, t) {
     o.p.push(Math.round(x * 10) / 10, Math.round(y * 10) / 10, ms);
 }
 
-/**
- * Peint le pointeur tel qu'il est à l'instant `t`, sur un contexte placé dans le repère de sa vidéo. Chaque point est
- * relié au précédent ; un point seul fait une pastille (bouts ronds). Les points de même largeur, au vingtième près,
- * se tracent d'un seul coup : au Pencil, dix secondes de trait font 2 400 points à redessiner à chaque image.
- */
-function peindreA(ctx, o, t) {
-    ctx.strokeStyle = o.c;
-    ctx.lineCap = ctx.lineJoin = 'round';
-    var courante = 0;
-    for (var i = 0; i < o.p.length; i += 3) {
-        var largeur = Math.ceil(largeurDuPoint(t - o.t - o.p[i + 2] / 1000, o.d) * CRANS_DE_LARGEUR) / CRANS_DE_LARGEUR;
-        if (largeur !== courante) {
-            if (courante) ctx.stroke();
-            courante = largeur;
-            var j = Math.max(0, i - 3);
-            ctx.lineWidth = o.e * largeur;
-            ctx.beginPath();
-            ctx.moveTo(o.p[j], o.p[j + 1]);
-        }
-        if (largeur) ctx.lineTo(o.p[i] + 0.01, o.p[i + 1]);
+/** Une luciole dans `hote`. Son élément n'existe que quand elle a servi. */
+function creerLuciole(hote) {
+    var el = null;
+    return {
+        /** Au point (x, y) de l'hôte, en px ; `force`, de 0 à 1. */
+        montrer: function (x, y, couleur, diametre, force) {
+            if (!el) {
+                el = document.createElement('div');
+                el.className = 'luciole-pointeur';
+                el.setAttribute('aria-hidden', 'true');
+                hote.appendChild(el);
+            }
+            el.classList.remove('s-eteint');
+            el.style.setProperty('--c', MOTIF_COULEUR.test(couleur) ? couleur : '#ffffff');
+            el.style.setProperty('--diametre', Math.min(DIAMETRE_MAX, Math.max(DIAMETRE_MIN, diametre)) + 'px');
+            el.style.transform = 'translate(' + x + 'px, ' + y + 'px) translate(-50%, -50%)';
+            el.style.opacity = String(force);
+        },
+        /** `doucement` : en fondu, quand on lève. */
+        eteindre: function (doucement) {
+            if (!el) return;
+            el.classList.toggle('s-eteint', doucement === true);
+            el.style.opacity = '0';
+        },
+        retirer: function () { if (el) el.remove(); el = null; }
+    };
+}
+
+/** Le Pointeur en direct sur un document : `commencer`, puis `suivre` et `lever`, qui disent si le contact est le sien. */
+function creerPointage(hote) {
+    var luciole = creerLuciole(hote), contact = null;
+    function placer(e) {
+        var r = hote.getBoundingClientRect();
+        luciole.montrer(e.clientX - r.left, e.clientY - r.top, contact.c, contact.e, 1);
     }
-    if (courante) ctx.stroke();
+    function finir(doucement) {
+        contact = null;
+        hote.classList.remove('luciole-allumee');
+        luciole.eteindre(doucement);
+    }
+    return {
+        hote: hote,
+        commencer: function (e, couleur, diametre) {
+            contact = { id: e.pointerId, c: couleur, e: diametre };
+            hote.classList.add('luciole-allumee');
+            try { e.target.setPointerCapture(e.pointerId); } catch (x) { /* contact déjà levé */ }
+            placer(e);
+        },
+        suivre: function (e) {
+            if (!contact || contact.id !== e.pointerId) return false;
+            e.preventDefault();
+            placer(e);
+            return true;
+        },
+        lever: function (e) {
+            if (!contact || contact.id !== e.pointerId) return false;
+            finir(true);
+            return true;
+        },
+        eteindre: function () { if (contact) finir(false); }
+    };
 }
 
 /**
- * Les pointeurs d'un tableau ouvert.
+ * Le Pointeur d'un tableau ouvert : la luciole en main, et celles que ses vidéos rejouent.
  * @param {Object} env
- * @param {HTMLCanvasElement} env.canevas - à lui seul
+ * @param {HTMLElement} env.scene
  * @param {function(): Array} env.objets
  * @param {function(): {x: number, y: number, z: number}} env.vue
- * @param {function(): {largeur: number, hauteur: number, ratio: number}} env.taille
  * @param {function(Object): Object} env.telQuEnMain
  * @param {function(string): number|null} env.instant - où en est la vidéo d'`id` donné ; null : elle n'est pas ouverte
  * @param {function(string): number} env.vitesse
@@ -94,94 +135,94 @@ function peindreA(ctx, o, t) {
  */
 function creer(env) {
     var C = window.TableauBlancContenu;
-    var ctx = env.canevas.getContext('2d');
-    var gardes = [];        // les pointeurs du tableau
-    var enCours = null;     // { objet, rep, dernier: [x, y] à l'écran }
-    var propre = true;
-    env.canevas.width = env.canevas.height = 0;
+    var gardes = [];                    // les passages gardés du tableau
+    var rejouees = new Map();           // id de l'objet → sa luciole
+    var vive = creerLuciole(env.scene); // celle du contact
+    var enMain = null;                  // { c, e, objet, rep, dernier: [x, y] à l'écran } ; `objet` nul : rien n'est gardé
 
-    function effacer() {
-        var s = env.taille(), l = Math.round(s.largeur * s.ratio), h = Math.round(s.hauteur * s.ratio);
-        if (env.canevas.width !== l || env.canevas.height !== h) { env.canevas.width = l; env.canevas.height = h; return; }
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, l, h);
-    }
-
-    /** Le pointeur se voit-il maintenant ? Rend l'instant de sa vidéo, sinon null. */
-    function instantSIlSeVoit(o) {
+    /** Où une luciole gardée se voit maintenant, dans le repère de sa vidéo ; null si elle ne se voit pas. */
+    function maintenant(o) {
         if (env.ecritCache()) return null;
         var t = env.instant(o.sur);
-        return t !== null && seVoit(o, t) ? t : null;
+        return t === null ? null : positionA(o, t);
     }
 
     function peindre() {
-        var montres = [];
-        (enCours ? gardes.concat(enCours.objet) : gardes).forEach(function (o) {
-            var t = instantSIlSeVoit(o), video = t === null ? null : C.supportDe(env.objets(), o.sur);
-            if (video) montres.push({ o: o, t: t, rep: C.repereSur(env.telQuEnMain(video), o.sl) });
+        var v = env.vue();
+        gardes.forEach(function (o) {
+            var ou = maintenant(o), video = ou && C.supportDe(env.objets(), o.sur), l = rejouees.get(o.id);
+            if (!video) { if (l) l.eteindre(false); return; }
+            if (!l) { l = creerLuciole(env.scene); rejouees.set(o.id, l); }
+            var r = C.repereSur(env.telQuEnMain(video), o.sl);
+            l.montrer((r.x + ou.x * r.k - v.x) * v.z, (r.y + ou.y * r.k - v.y) * v.z, o.c, o.e, ou.force);
         });
-        if (!montres.length && propre) return;
-        effacer();
-        propre = !montres.length;
-        var v = env.vue(), k = env.taille().ratio * v.z;
-        montres.forEach(function (m) {
-            var r = m.rep;
-            ctx.setTransform(k * r.k, 0, 0, k * r.k, (r.x - v.x) * k, (r.y - v.y) * k);
-            peindreA(ctx, m.o, m.t);
-        });
+    }
+
+    function lacher(doucement) {
+        var o = enMain && enMain.objet;
+        enMain = null;
+        env.scene.classList.remove('luciole-allumee');
+        vive.eteindre(doucement);
+        return o && o.p.length ? o : null;
     }
 
     return {
         /** Relit la liste du tableau. Appelée à chaque changement. */
-        accorder: function () { gardes = env.objets().filter(C.estPointeur); },
+        accorder: function () {
+            gardes = env.objets().filter(C.estPointeur);
+            var ids = new Set(gardes.map(function (o) { return o.id; }));
+            rejouees.forEach(function (l, id) { if (!ids.has(id)) { l.retirer(); rejouees.delete(id); } });
+        },
         peindre: peindre,
-        /** Un trait commence sur `video`, qui joue. */
+        /** La luciole s'allume. `video`, celle qui joue dessous et qui la gardera ; null : en direct seulement. */
         commencer: function (champs, video) {
-            var t = env.instant(video.id);
-            enCours = { rep: C.repereSur(video, video.l), dernier: null,
-                objet: Object.assign({ k: 'pointeur', p: [], sur: video.id, sl: video.l, t: Math.round(t * 1000) / 1000 }, champs) };
+            enMain = { c: champs.c, e: champs.e, objet: null, rep: null, dernier: null };
+            env.scene.classList.add('luciole-allumee');
+            if (!video) return;
+            enMain.rep = C.repereSur(video, video.l);
+            enMain.objet = Object.assign({ k: 'pointeur', p: [], sur: video.id, sl: video.l, t: Math.round(env.instant(video.id) * 1000) / 1000 }, champs);
         },
         /**
          * Le contact passe au point (x, y) du tableau, `retard` ms avant maintenant (un point que le navigateur a gardé
          * pour l'image suivante) ; (ex, ey) : le même point à l'écran.
          */
         passer: function (x, y, ex, ey, retard) {
-            var d = enCours.dernier;
-            if (d && Math.hypot(ex - d[0], ey - d[1]) < PAS_MIN) return;
-            enCours.dernier = [ex, ey];
-            var o = enCours.objet, t = env.instant(o.sur);
+            vive.montrer(ex, ey, enMain.c, enMain.e, 1);
+            var o = enMain.objet, d = enMain.dernier;
+            if (!o || (d && Math.hypot(ex - d[0], ey - d[1]) < PAS_MIN)) return;
+            var t = env.instant(o.sur);
             if (t === null) return;
-            ajouterPoint(o, x - enCours.rep.x, y - enCours.rep.y, t - Math.max(0, retard) / 1000 * env.vitesse(o.sur));
+            enMain.dernier = [ex, ey];
+            ajouterPoint(o, x - enMain.rep.x, y - enMain.rep.y, t - Math.max(0, retard) / 1000 * env.vitesse(o.sur));
         },
-        /** À chaque image du film : un contact immobile n'envoie rien, son point resterait sans suite et s'effacerait. */
+        /** À chaque image du film : un contact immobile n'envoie rien, le temps qu'il reste là serait perdu. */
         battre: function () {
-            var o = enCours && enCours.objet, n = o ? o.p.length : 0;
+            var o = enMain && enMain.objet, n = o ? o.p.length : 0;
             if (!n) return;
             var t = env.instant(o.sur);
             if (t !== null && t - o.t - o.p[n - 1] / 1000 >= BATTEMENT) ajouterPoint(o, o.p[n - 3], o.p[n - 2], t);
         },
-        /** La vidéo sur laquelle on trace, ou null. */
-        surLaVideo: function () { return enCours ? enCours.objet.sur : null; },
-        /** Clôt le trait et le rend, prêt à être gardé ; null s'il est vide. */
-        terminer: function () {
-            var o = enCours && enCours.objet;
-            enCours = null;
-            return o && o.p.length ? o : null;
-        },
-        abandonner: function () { enCours = null; },
-        /** Les points à l'écran d'un pointeur, dans le repère de sa vidéo ; vide s'il ne se voit pas. */
-        pointsMontres: function (o) { var t = instantSIlSeVoit(o); return t === null ? [] : pointsA(o, t); }
+        /** La vidéo qui garde le passage en cours, ou null. */
+        surLaVideo: function () { return enMain && enMain.objet ? enMain.objet.sur : null; },
+        /** On lève : rend le passage à garder, ou null. Gardé, c'est le rejeu qui l'éteint, au temps du film. */
+        terminer: function () { return lacher(!(enMain && enMain.objet)); },
+        abandonner: function () { lacher(false); },
+        /** Ce que la Gomme peut toucher : la luciole où elle est, dans la forme qu'attend Annoter ; vide si elle est éteinte. */
+        pointsMontres: function (o) { var ou = maintenant(o); return ou ? [{ x: ou.x, y: ou.y }] : []; },
+        fermer: function () {
+            lacher(false);
+            vive.retirer();
+            rejouees.forEach(function (l) { l.retirer(); });
+            rejouees.clear();
+        }
     };
 }
 
 window.TableauBlancPointeur = {
-    DUREES: DUREES,
-    DUREE_DE_DEPART: DUREE_DE_DEPART,
-    largeurDuPoint: largeurDuPoint,
     finDe: finDe,
-    seVoit: seVoit,
-    pointsA: pointsA,
+    positionA: positionA,
     ajouterPoint: ajouterPoint,
+    creerPointage: creerPointage,
     creer: creer
 };
 

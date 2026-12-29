@@ -92,7 +92,8 @@ async function nouveauTableau(page) {
     return (await ouvert(page)).id;
 }
 
-const outil = (page, nom) => page.locator(CADRE + ' .barre2-outils [data-outil="' + nom + '"]').first();
+// Le Stylo est une famille, avec le Pointeur (29 déc. 2026) : son bouton prend le dernier des deux, le Stylo au départ.
+const outil = (page, nom) => page.locator(CADRE + ' .barre2-outils ' + (nom === 'stylo' ? '#travaux-barre2-ecrire' : '[data-outil="' + nom + '"]')).first();
 
 /** Un trait à la souris, en coordonnées de la scène. */
 async function tracer(page, points) {
@@ -220,8 +221,8 @@ test.describe('tableau vide · les outils du lot', () => {
             .filter((b) => b.getClientRects().length > 0 && !b.closest('.barre2-pop'))
             .map((b) => b.dataset.outil || b.dataset.famille || b.id), CADRE);
         // ↻ lot B2 (28 déc. 2026) : Sélection, Dupliquer, Supprimer, Texte, Formes et Lignes ont rejoint la barre.
-        expect(visibles.filter((v) => ['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur', 'texte'].includes(v)))
-            .toEqual(['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur', 'texte']);
+        expect(visibles.filter((v) => ['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'ecrire', 'surligneur', 'texte'].includes(v)))
+            .toEqual(['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'ecrire', 'surligneur', 'texte']);
         expect(visibles.slice(-5)).toEqual(['travaux-barre2-couleur', 'travaux-barre2-epaisseur', 'model-btn-doigt', 'travaux-btn-reglages-annotation', 'travaux-btn-detacher-barre']);
         expect(visibles).not.toContain('polygone');
         // Fermées tant qu'on ne les demande pas : aucune palette de Codes ou de Tampons au-dessus d'un tableau neuf.

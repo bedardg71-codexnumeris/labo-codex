@@ -148,7 +148,7 @@ async function tableauNeuf(page) {
 test.describe('tableau blanc · poser des objets', () => {
     test('⭐ la barre d\'un tableau montre toute la barre d\'Annoter, sauf le Polygone ; Dupliquer et Supprimer attendent une sélection', async ({ page }) => {
         await tableauNeuf(page);
-        for (const sel of ['[data-outil="selection"]', '[data-outil="texte"]', '[data-outil="stylo"]', '[data-outil="gomme"]', '#travaux-btn-dupliquer', '#travaux-btn-supprimer']) {
+        for (const sel of ['[data-outil="selection"]', '[data-outil="texte"]', '#travaux-barre2-ecrire', '[data-outil="gomme"]', '#travaux-btn-dupliquer', '#travaux-btn-supprimer']) {
             await expect(page.locator(CADRE + ' .barre2-outils ' + sel).first(), sel).toBeVisible();
         }
         expect(await page.locator(CADRE + ' [data-famille]').count(), 'les familles Formes et Lignes').toBeGreaterThanOrEqual(2);
@@ -263,7 +263,7 @@ test.describe('tableau blanc · poser des objets', () => {
         const poses = await objets(page);
         expect(poses.map((o) => o.type || o.autocollantId)).toEqual(['errfr_2', idTampon, idTampon]);
         // Reprendre le Stylo rend la main au trait : plus aucun tampon ne se pose.
-        await page.locator(CADRE + ' [data-outil="stylo"]').first().click();
+        await page.locator('#travaux-barre2-ecrire').click();
         await tracer(page, ligne(100, 400, 300, 400));
         expect((await objets(page)).map((o) => o.k)).toEqual(['forme', 'tampon', 'tampon', 'trait']);
         // Ouverte en file://, la page ne peut pas fabriquer le curseur d'un tampon (code d'Annoter, canevas relu) :
