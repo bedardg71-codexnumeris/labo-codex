@@ -109,7 +109,7 @@ describe('la gomme d\'Annoter : ce que le code tient', () => {
     it('la barre : Supprimer et Gomme à la suite de la Sélection, puis Annuler et Rétablir, puis les outils de tracé', () => {
         const barre = corps(outils, '    function genererHTMLBarreAnnotation() {');
         const rangs = ["_boutonOutilBarre('selection')", "'travaux-btn-dupliquer'", "'travaux-btn-supprimer'", '_htmlGommeBarre()',
-            "'travaux-btn-undo'", "'travaux-btn-redo'", "['stylo', 'surligneur', 'texte']", "_htmlFamilleBarre('formes')", 'travaux-barre2-couleur', 'travaux-btn-detacher-barre']
+            "'travaux-btn-undo'", "'travaux-btn-redo'", '_htmlStyloBarre()', "_boutonOutilBarre('surligneur')", "_boutonOutilBarre('texte')", "_htmlFamilleBarre('formes')", 'travaux-barre2-couleur', 'travaux-btn-detacher-barre']
             .map((m) => barre.indexOf(m));
         expect(rangs.every((r) => r > -1)).toBe(true);
         expect(rangs).toEqual([...rangs].sort((a, b) => a - b));
