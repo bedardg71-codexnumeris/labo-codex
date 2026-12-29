@@ -44,6 +44,7 @@ async function monter(page) {
         window.travauxStockage = { obtenirAnnotationFichier: () => annotation, sauvegarderAnnotation() {} };
         window.__annotation = annotation;
     });
+    await page.addStyleTag({ path: path.join(racineProjet, 'styles.css') });   // la zone et ses coins tiennent leur mise en page de la feuille
     await page.addScriptTag({ content: DESSIN });
     await page.addScriptTag({ content: SOURCE });
     await page.evaluate(() => {
@@ -71,7 +72,7 @@ test.describe('#889 · outil Texte : cliquer sur un texte le modifie', () => {
         await cliquer(page, 95, 108);
         expect(await zone(page)).toEqual({ valeur: 'Envoie ta photo', placeholder: '' });
 
-        // Échap rend le texte d'origine ; il n'y a toujours qu'un bloc.
+        // Échap ferme et garde le texte ; il n'y a toujours qu'un bloc.
         await page.evaluate(() => document.getElementById('travaux-texte-inline')
             .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
         const textes = await page.evaluate(() => __annotation.pages[0].textAnnotations.map(a => a.text));
