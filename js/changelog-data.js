@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.312 (29 déc. 2026 : demandes n° 367, 373 et 374).
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.312.0 » ; à valider par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 29 déc. 2026, 15 h 50 (Toronto), tels que soumis à 15 h 18.
             version: '1.312',
             couleur: 'vert',
             titre: 'Des comparaisons guidées et deux graphiques',
