@@ -134,7 +134,7 @@ function _refusDeLObjet(o, chemin, ids) {
     if (!estObjetPlat(o)) return { champ: chemin, message: 'objet attendu' };
     if (!_idValide(o.id)) return { champ: chemin + '.id', message: 'identifiant attendu' };
     if (ids[o.id]) return { champ: chemin + '.id', message: 'identifiant en double' };
-    if (!C().estConnu(o)) return { champ: chemin, message: 'sorte d\u2019objet inconnue : \u00ab\u00a0' + String(o.k).slice(0, 40) + '\u00a0\u00bb', inconnu: true };
+    if (!C().estConnu(o) && !C().estPointeur(o)) return { champ: chemin, message: 'sorte d\u2019objet inconnue : \u00ab\u00a0' + String(o.k).slice(0, 40) + '\u00a0\u00bb', inconnu: true };
     if (C().estForme(o) && !MOTIF_FORME.test(o.type)) return { champ: chemin + '.type', message: 'sorte de forme refus\u00e9e' };
     if (C().estImage(o) && !S().MOTIF_ID_MEDIA.test(o.img)) return { champ: chemin + '.img', message: 'nom d\u2019image refus\u00e9' };
     return null;

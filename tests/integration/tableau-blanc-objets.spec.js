@@ -236,7 +236,7 @@ test.describe('tableau blanc · poser des objets', () => {
         // Ouverte en file://, la page ne laisse pas relire un canevas où une image est peinte : on compte
         // plutôt les images peintes dans la couche de l'encre.
         await page.evaluate(() => {
-            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[2];
+            const c = document.querySelector('#model-tableau-scene .tableau-couche-encre');
             const ctx = c.getContext('2d'); const vrai = ctx.drawImage.bind(ctx);
             window.__imagesPeintes = 0;
             ctx.drawImage = function() { window.__imagesPeintes++; return vrai.apply(null, arguments); };
@@ -388,7 +388,7 @@ test.describe('tableau blanc · prendre, déplacer, agrandir, dupliquer, supprim
         expect((await parId(page, ids[0])).x1).toBeCloseTo(150, 0);
         // Le cadre est peint sur la couche du dessus, autour de l'objet tel qu'on le voit.
         const cadre = await page.evaluate(([x, y]) => {
-            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[3];
+            const c = document.querySelector('#model-tableau-scene .tableau-couche-vif');
             const k = c.width / c.getBoundingClientRect().width;
             const d = c.getContext('2d').getImageData(Math.round(x * k) - 6, Math.round(y * k) - 6, 12, 12).data;
             let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
@@ -537,7 +537,7 @@ test.describe('tableau blanc · retours de l\'essai iPad du 28 déc.', () => {
         test.skip(browserName !== 'chromium', 'les contacts fabriqués ne sont joués que sous Chromium');
         await tableauNeuf(page);
         const vifAutourDe = (x, y) => page.evaluate(([x, y]) => {
-            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[3];
+            const c = document.querySelector('#model-tableau-scene .tableau-couche-vif');
             const k = c.width / c.getBoundingClientRect().width;
             const d = c.getContext('2d').getImageData(Math.round((x - 20) * k), Math.round((y - 20) * k), Math.round(40 * k), Math.round(40 * k)).data;
             let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;

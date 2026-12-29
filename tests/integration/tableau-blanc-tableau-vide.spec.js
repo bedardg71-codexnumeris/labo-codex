@@ -304,7 +304,7 @@ test.describe('tableau vide · les outils du lot', () => {
         // Sur l'axe de l'aller-retour et au cœur de la boucle, chaque point du tableau est de l'encre.
         const trous = await page.evaluate(() => {
             const t = { vue: window.modelisation.tableauOuvert().moteur.vue() };
-            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[2];
+            const c = document.querySelector('#model-tableau-scene .tableau-couche-encre');
             const k = c.width / c.getBoundingClientRect().width;
             const x = c.getContext('2d');
             const points = [];

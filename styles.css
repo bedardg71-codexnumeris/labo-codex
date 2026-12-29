@@ -31004,7 +31004,9 @@ body.mode-clair {
     box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
 }
 .tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-clair); }
-.tableau-ordre { display: flex; gap: 6px; }
+.tableau-ordre,
+.tableau-pointeur { display: flex; gap: 6px; }
+.tableau-pointeur select { width: auto; color: var(--texte-principal); }
 /* Lot C3 (28 déc. 2026) : les vidéos posées sur un tableau (js/tableau-blanc-video.js). L'élément <video> est à sa place
    dans l'ordre des couches, sous le surligneur et l'encre ; ses commandes sont au-dessus de tout, à la taille du doigt. */
 .tableau-videos {
@@ -31107,6 +31109,8 @@ body.mode-clair {
     border-radius: 2px;
     background: var(--texte-principal);
 }
+/* Un pointeur éphémère : une ligne fine, là où il a été tracé. */
+.tableau-video-reperes i.pointeur { top: 9px; min-width: 4px; height: 3px; margin-left: 0; background: var(--accent-primaire); }
 .tableau-video-heure { flex: none; padding: 0 6px; font-size: var(--taille-petit); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Le sélecteur de fichiers du système s'ouvre par un champ que l'on ne voit pas. */

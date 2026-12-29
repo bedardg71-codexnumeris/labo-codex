@@ -37,10 +37,13 @@
    (js/tableau-blanc-video.js) ; le moteur lui donne sa place à chaque peinture. Écrire sur une vidéo l'arrête, et ce
    qui est écrit ne se voit qu'à cet instant (`estMontre`). Sans son fichier, elle est un cadre, sur lequel on n'écrit pas.
 
+   LE POINTEUR (lot C3-b, 29 déc. 2026). Allumé, le Stylo n'arrête plus une vidéo qui joue : il y laisse un trait qui
+   s'efface et reparaît au même moment du film (js/tableau-blanc-pointeur.js), sur son canevas à lui.
+
    Dépendances, lues à l'appel : window.TableauBlancContenu, window.TableauBlancImages, window.TableauBlancVideo,
-   window.travauxOutils.
+   window.TableauBlancPointeur, window.travauxOutils.
    Bancs : tests/integration/tableau-blanc-tableau-vide.spec.js, tableau-blanc-objets.spec.js, tableau-blanc-images.spec.js,
-   tableau-blanc-video.spec.js.
+   tableau-blanc-video.spec.js, tableau-blanc-pointeur.spec.js.
    =============================== */
 
 (function () {
@@ -111,6 +114,7 @@ function creer(scene, options) {
     var vuePeinte = null;           // la vue du dernier redessin de l'encre (pour la faire glisser)
     var minuterieGlisse = 0;
     var ferme = false;
+    var pointeur = { allume: false, duree: window.TableauBlancPointeur.DUREE_DE_DEPART };
     var ecritCache = false;         // « Cacher ce qui est écrit » : seules les images sont peintes ; jamais gardé
 
     var chemins = typeof WeakMap === 'function' ? new WeakMap() : null;
@@ -128,6 +132,7 @@ function creer(scene, options) {
     var canevasImages = couche('tableau-couche-images');   // lot C : photos et pages, sous le surligneur et l'encre
     var canevasSurligneur = couche('tableau-couche-surligneur');
     var canevasEncre = couche('tableau-couche-encre');
+    var canevasPointeur = couche('tableau-couche-pointeur');   // lot C3-b : sa taille est à js/tableau-blanc-pointeur.js
     var canevasVif = couche('tableau-couche-vif');
     canevasSurligneur.style.opacity = String(OPACITE_SURLIGNEUR);
     var ctxFond = canevasFond.getContext('2d');
@@ -172,7 +177,22 @@ function creer(scene, options) {
         surChange: function () { objets.purger(); demander({ encre: true, vif: true }); },
         avantGeste: terminerGeste,
         ecritCache: function () { return ecritCache; },
+        surImage: function () { pointeurs.battre(); demander({}); },
+        surArret: function (id) { if (pointeurs.surLaVideo() === id) terminerGeste(); },
+        estPointee: function (id) { return pointeurs.surLaVideo() === id; },
         choisir: function (id) { if (options.choisirVideo) options.choisirVideo(id); }
+    });
+
+    // Le pointeur éphémère (lot C3-b) : ce qu'il montre ne dépend que de l'instant de sa vidéo.
+    var pointeurs = window.TableauBlancPointeur.creer({
+        canevas: canevasPointeur,
+        objets: function () { return contenu.objets; },
+        vue: function () { return vue; },
+        taille: function () { return { largeur: largeur, hauteur: hauteur, ratio: ratio }; },
+        telQuEnMain: objets.telQuEnMain,
+        instant: function (id) { return videos ? videos.instant(id) : null; },
+        vitesse: function (id) { return videos.vitesse(id); },
+        ecritCache: function () { return ecritCache; }
     });
 
     /** L'objet se voit-il ? Ce qui est écrit sur une vidéo ne se voit que vidéo arrêtée à son instant. */
@@ -424,6 +444,7 @@ function creer(scene, options) {
         if (aPeindre.encre) { aPeindre.encre = false; peindreEncre(); }
         if (aPeindre.vif) { aPeindre.vif = false; peindreVif(); }
         if (videos) videos.placer();
+        pointeurs.peindre();
     }
 
     function peindreFond() {
@@ -694,7 +715,7 @@ function creer(scene, options) {
     }
 
     /**
-     * On va écrire au point (x, y). Sur une vidéo ouverte : elle s'arrête. Sur une vidéo sans son fichier : rend faux,
+     * On va écrire au point (x, y). Sur une vidéo ouverte : elle s'arrête (sauf au pointeur). Sur une vidéo sans son fichier : rend faux,
      * on n'écrit pas (ce serait lié à aucun instant).
      */
     function pretAEcrire(x, y) {
@@ -702,8 +723,29 @@ function creer(scene, options) {
         var support = C.supportAuPoint(contenu.objets, m[0], m[1]);
         if (!videos || !support || !C.estVideo(support)) return true;
         if (!videos.estOuverte(support.id)) return false;
-        videos.arreter(support.id);
+        if (!vaPointer(support)) videos.arreter(support.id);
         return true;
+    }
+
+    /** « Pointeur » allumé, le Stylo en main, sur une vidéo qui joue. */
+    function vaPointer(support) {
+        return pointeur.allume && !!support && !!videos && outilCourant().id === 'stylo' && videos.joue(support.id);
+    }
+
+    /** Le geste d'un trait éphémère, ou null quand ce n'en est pas un. */
+    function commencerPointeur(outil, x, y, source, idPointeur) {
+        var m = versTableau(x, y);
+        var support = C.supportAuPoint(contenu.objets, m[0], m[1]);
+        if (!vaPointer(support)) return null;
+        pointeurs.commencer({ id: idNeuf(), c: outils().getCouleurActive(), e: outils().getEpaisseurActive(), d: pointeur.duree }, support);
+        return { type: 'pointeur', source: source, id: idPointeur };
+    }
+
+    /** Le contact passe : `e`, son événement, ou l'un de ceux que le navigateur a gardés pour `actuel`. */
+    function pointer(e, actuel) {
+        var p = positionDe(e), m = versTableau(p[0], p[1]);
+        pointeurs.passer(m[0], m[1], p[0], p[1], actuel.timeStamp - e.timeStamp);
+        demander({});
     }
 
     /** L'outil Position, un trimestre clos, une vidéo sans son fichier (c'est alors dit) : le geste déplace le tableau. */
@@ -746,6 +788,8 @@ function creer(scene, options) {
             gommer(x, y);
             return;
         }
+        geste = commencerPointeur(outil, x, y, source, e.pointerId);
+        if (geste) { pointer(e, e); return; }
         geste = commencerTrait(outil, x, y, source, e.pointerId);
         ajouterPoint(x, y, e.pressure);
     }
@@ -764,6 +808,12 @@ function creer(scene, options) {
         if (C.ajouterPoint(geste.trait, m[0], m[1], geste.avecPression ? pression : 0)) demander({ vif: true });
     }
 
+    /** Ce que la gomme peut toucher d'un objet : un trait qui se voit, ce qui reste à l'écran d'un pointeur ; sinon rien. */
+    function pointsAGommer(o) {
+        if (C.estPointeur(o)) return pointeurs.pointsMontres(o);
+        return C.estTrait(o) && estMontre(o) ? C.pointsPourAnnoter(o) : [];
+    }
+
     /** La gomme passe du dernier point à celui-ci : chaque trait touché part entier, tout de suite. */
     function gommer(x, y) {
         var m = versTableau(x, y);
@@ -775,7 +825,8 @@ function creer(scene, options) {
         var touches = [];
         var liste = contenu.objets;
         liste.forEach(function (o) {
-            if (!C.estTrait(o) || !estMontre(o)) return;
+            var points = pointsAGommer(o);
+            if (!points.length) return;
             var rep = C.repereDe(o, liste);
             if (!rep) return;
             var da = a, db_ = b, r = rayon;
@@ -785,7 +836,7 @@ function creer(scene, options) {
                 db_ = { x: (b.x - rep.x) / rep.k, y: (b.y - rep.y) / rep.k };
                 r = rayon / rep.k;
             }
-            if (outils().traitToucheParLaGomme({ points: C.pointsPourAnnoter(o) }, da, db_, 1, 1, r + o.e / 2)) touches.push(o);
+            if (outils().traitToucheParLaGomme({ points: points }, da, db_, 1, 1, r + o.e / 2)) touches.push(o);
         });
         if (touches.length === 0) return;
         C.retirer(contenu.objets, touches);
@@ -807,6 +858,8 @@ function creer(scene, options) {
         if (geste.id !== e.pointerId) return;
         if (geste.type === 'trait') {
             evenementsFondus(e).forEach(function (c) { var p = positionDe(c); ajouterPoint(p[0], p[1], c.pressure); });
+        } else if (geste.type === 'pointeur') {
+            evenementsFondus(e).forEach(function (c) { pointer(c, e); });
         } else if (geste.type === 'gomme') {
             evenementsFondus(e).forEach(function (c) { var p = positionDe(c); gommer(p[0], p[1]); });
         } else if (geste.type === 'objets') {
@@ -870,6 +923,11 @@ function creer(scene, options) {
                 if (g.rep) ctx.restore();
             }
             modifie();
+        } else if (g.type === 'pointeur') {
+            var trace = pointeurs.terminer();
+            if (!trace) return;
+            historique.noter(C.ajouter(contenu.objets, [trace]));
+            modifie();
         } else if (g.type === 'gomme') {
             demander({ vif: true });   // le cercle part avec le contact
             if (g.retires.length === 0) return;
@@ -887,6 +945,7 @@ function creer(scene, options) {
         scene.classList.remove('tableau-en-deplacement');
         if (!g) return;
         if (g.type === 'trait') effacerCanevas(ctxVif);
+        else if (g.type === 'pointeur') { pointeurs.abandonner(); demander({}); }
         else if (g.type === 'objets') objets.abandonner();
         else if (g.type === 'gomme') demander({ vif: true });
         if (g.type === 'gomme' && g.retires.length > 0) {
@@ -976,6 +1035,7 @@ function creer(scene, options) {
     /* ----- les gestes de la barre ----- */
 
     function modifie() {
+        pointeurs.accorder();
         if (videos) videos.accorder();
         if (options.surModification) options.surModification();
     }
@@ -1145,6 +1205,7 @@ function creer(scene, options) {
         vuePeinte = null;
         coutEncre = 0;
         tailler();
+        pointeurs.accorder();
         if (videos) videos.accorder();
         demander({ fond: true, encre: true, vif: true });
     }
@@ -1168,7 +1229,7 @@ function creer(scene, options) {
         scene.removeEventListener('touchstart', surToucher);
         scene.removeEventListener('contextmenu', surMenuContextuel);
         document.removeEventListener('keydown', surTouche);
-        canevas.forEach(function (c) { c.width = c.height = 0; c.remove(); });   // Safari rend la mémoire d'un canevas vidé
+        canevas.concat(canevasPointeur).forEach(function (c) { c.width = c.height = 0; c.remove(); });   // Safari rend la mémoire d'un canevas vidé
         scene.classList.remove('tableau-scene', 'tableau-en-deplacement');
     }
 
@@ -1194,6 +1255,9 @@ function creer(scene, options) {
         ouvrirVideo: ouvrirVideo,
         videos: function () { return videos ? videos.etat() : []; },   // pour les bancs
         cacherEcrit: cacherEcrit,
+        /** « Pointeur » : allumé ou non, et combien de secondes dure son trait. */
+        pointeur: function () { return { allume: pointeur.allume, duree: pointeur.duree }; },
+        reglerPointeur: function (reglages) { terminerGeste(); Object.assign(pointeur, reglages); },
         ecritEstCache: function () { return ecritCache; },
         saisieEnCours: function () { return objets.saisieEnCours(); },
         validerTexte: function () { objets.validerTexte(); },

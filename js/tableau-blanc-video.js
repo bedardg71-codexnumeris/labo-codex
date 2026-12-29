@@ -173,6 +173,9 @@ function nommer(b, nom, icone) {
  * @param {function(): void} env.surChange - ce qui se voit vient de changer : l'encre est à repeindre
  * @param {function(): void} env.avantGeste - une commande est touchée : le geste ou le texte en cours se termine
  * @param {function(): boolean} env.ecritCache
+ * @param {function(): void} env.surImage - l'image du film vient de changer : le pointeur est à repeindre
+ * @param {function(string): void} env.surArret - la vidéo d'`id` donné vient de s'arrêter
+ * @param {function(string): boolean} env.estPointee - on y trace au pointeur : la lecture ne s'arrête pas aux marqueurs
  * @param {function(string): void} env.choisir - « Choisir de nouveau » : ouvrir le sélecteur pour la vidéo d'`id` donné
  */
 function creer(env) {
@@ -212,6 +215,7 @@ function creer(env) {
     /** Repeint l'encre si la vidéo ne montre plus le même marqueur, et met ses commandes à jour. */
     function actualiser(l) {
         afficherEtat(l);
+        env.surImage();
         var montre = marqueurMontre(l.id);
         if (montre === l.montre) return;
         l.montre = montre;
@@ -246,12 +250,13 @@ function creer(env) {
     /** À chaque image de l'écran pendant la lecture : s'arrêter au marqueur qu'on vient d'atteindre. */
     function surveiller(l) {
         if (!l.el || l.el.paused) return;
+        env.surImage();
         if (!arretAuMarqueur(l)) l.image = requestAnimationFrame(function () { surveiller(l); });
     }
 
     function arretAuMarqueur(l) {
         var t = l.el.currentTime;
-        var atteint = env.ecritCache() ? [] : l.marqueurs.filter(function (m) { return m > l.depuis && m <= t; });
+        var atteint = env.ecritCache() || env.estPointee(l.id) ? [] : l.marqueurs.filter(function (m) { return m > l.depuis && m <= t; });
         if (!atteint.length) { l.depuis = t; return false; }
         l.el.pause();
         allerA(l, atteint[0]);
@@ -291,11 +296,19 @@ function creer(env) {
     function afficherReperes(l) {
         if (!l.el) return;
         var d = dureeDe(l);
-        l.reperes.replaceChildren.apply(l.reperes, d > 0 ? l.marqueurs.map(function (m) {
+        if (!(d > 0)) { l.reperes.replaceChildren(); return; }
+        var repere = function (t) {
             var i = document.createElement('i');
-            i.style.left = (Math.min(1, m / d) * 100) + '%';
+            i.style.left = (Math.min(1, t / d) * 100) + '%';
             return i;
-        }) : []);
+        };
+        // Un pointeur : une ligne fine, du premier au dernier point. Un marqueur : un trait debout.
+        l.reperes.replaceChildren.apply(l.reperes, l.pointeurs.map(function (p) {
+            var i = repere(p[0]);
+            i.className = 'pointeur';
+            i.style.width = (Math.min(1, (p[1] - p[0]) / d) * 100) + '%';
+            return i;
+        }).concat(l.marqueurs.map(repere)));
     }
 
     /** La barre du temps : elle suit le doigt, se colle aux marqueurs, et la lecture reprend si elle était en cours. */
@@ -383,7 +396,7 @@ function creer(env) {
             env.surChange();
         });
         el.addEventListener('play', function () { actualiser(l); surveiller(l); });
-        el.addEventListener('pause', function () { actualiser(l); });
+        el.addEventListener('pause', function () { env.surArret(l.id); actualiser(l); });
         el.addEventListener('timeupdate', function () { afficherEtat(l); });
         el.addEventListener('ended', function () { if (!arretAuMarqueur(l)) actualiser(l); });
         el.addEventListener('seeked', function () {
@@ -414,7 +427,7 @@ function creer(env) {
     function lecteurPour(o) {
         var l = lecteurs.get(o.id);
         if (l) return l;
-        l = { id: o.id, el: null, url: '', fichier: null, marqueurs: [], montre: null, cible: null, attente: null, depuis: 0, reprendre: false, enGlisse: false, enLecture: null, image: 0, barre: document.createElement('div') };
+        l = { id: o.id, el: null, url: '', fichier: null, marqueurs: [], pointeurs: [], montre: null, cible: null, attente: null, depuis: 0, reprendre: false, enGlisse: false, enLecture: null, image: 0, barre: document.createElement('div') };
         l.barre.className = 'tableau-video-barre';
         l.barre.setAttribute('role', 'group');
         l.barre.setAttribute('aria-label', MOTS.commandes);
@@ -442,8 +455,11 @@ function creer(env) {
             var marqueurs = C.marqueursDe(env.objets(), o.id);
             accorderLeFichier(l, o);
             if (l.el) l.el.style.zIndex = String(++rang);   // « Mettre devant » : l'ordre de la liste
-            if (marqueurs.join() === l.marqueurs.join()) return;
+            var pointeurs = env.objets().filter(function (p) { return p.sur === o.id && C.estPointeur(p); })
+                .map(function (p) { return [p.t, p.t + p.p[p.p.length - 1] / 1000]; });
+            if (marqueurs.join() === l.marqueurs.join() && pointeurs.join() === l.pointeurs.join()) return;
             l.marqueurs = marqueurs;
+            l.pointeurs = pointeurs;
             if (!l.el) return;
             afficherReperes(l);
             afficherEtat(l);
@@ -507,6 +523,10 @@ function creer(env) {
         estOuverte: function (id) { return pret(lecteurs.get(id)); },
         /** Vrai quand un élément <video> tient la place : le cadre n'est pas peint. */
         aUnLecteur: function (id) { var l = lecteurs.get(id); return !!l && !!l.el; },
+        /** L'instant où en est la vidéo ; null tant que son image n'est pas connue. */
+        instant: function (id) { var l = lecteurs.get(id); return pret(l) ? instantDuLecteur(l) : null; },
+        joue: function (id) { var l = lecteurs.get(id); return pret(l) && joue(l); },
+        vitesse: function (id) { var l = lecteurs.get(id); return l && l.el ? l.el.playbackRate : 1; },
         arreter: function (id) { var l = lecteurs.get(id); if (l && l.el) { arreter(l); actualiser(l); } },
         toutArreter: toutArreter,
         /**

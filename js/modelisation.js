@@ -963,6 +963,35 @@
         // « Mettre devant », « Mettre derrière » : seulement quand une image ou une vidéo est prise.
         var ordre = document.getElementById('model-tableau-ordre');
         if (ordre) ordre.classList.toggle('u-hide', !pris.some(window.TableauBlancContenu.estSupport));
+        marquerPointeur();
+    }
+
+    /** « Pointeur » (lot C3-b) : seulement quand une vidéo est sur le tableau et qu'on peut y écrire. */
+    function marquerPointeur() {
+        var groupe = document.getElementById('model-tableau-pointeur');
+        if (!groupe) return;
+        var etat = tableau.moteur.pointeur();
+        var duree = document.getElementById('model-pointeur-duree');
+        groupe.classList.toggle('u-hide', !tableauPeutEcrire() || !tableau.moteur.contenu().objets.some(window.TableauBlancContenu.estVideo));
+        document.getElementById('model-btn-pointeur').setAttribute('aria-pressed', etat.allume ? 'true' : 'false');
+        duree.classList.toggle('u-hide', !etat.allume);
+        duree.value = String(etat.duree);
+    }
+
+    /** Allumer le pointeur met le Stylo en main : c'est lui qui trace. */
+    function basculerPointeur() {
+        if (!tableau) return;
+        var allume = !tableau.moteur.pointeur().allume;
+        tableau.moteur.reglerPointeur({ allume: allume });
+        if (allume) travauxOutils.setOutilActif('stylo');
+        marquerPointeur();
+    }
+
+    /** La durée du trait, pour les prochains ; retenue d'un tableau à l'autre tant que la page est ouverte. */
+    var dureeDuPointeur = window.TableauBlancPointeur.DUREE_DE_DEPART;
+    function choisirDureeDuPointeur(menu) {
+        dureeDuPointeur = Number(menu.value);
+        if (tableau) tableau.moteur.reglerPointeur({ duree: dureeDuPointeur });
     }
 
     function marquerEcritCache() {
@@ -1173,6 +1202,7 @@
         marquerOutilSurLaScene();
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
 
+        moteur.reglerPointeur({ duree: dureeDuPointeur });
         moteur.ouvrir(contenu, { fond: fiche.fond, vue: lireVues()[cleDeLaVue(tableau)] });
         window.TableauBlancMenu.marquerMotif(moteur.fond());
         sessionStorage.setItem(SESSION_KEY_TABLEAU, id);
@@ -1582,6 +1612,8 @@
         poserPages: poserPages,
         poserVideo: poserVideo,
         basculerEcritCache: basculerEcritCache,
+        basculerPointeur: basculerPointeur,
+        choisirDureeDuPointeur: choisirDureeDuPointeur,
         imageDevant: function() { if (tableau) tableau.moteur.ordonnerSelection(true); },
         imageDerriere: function() { if (tableau) tableau.moteur.ordonnerSelection(false); },
         // Avant l'enregistrement du codex (js/codex.js) : le dernier trait y est.

@@ -51,6 +51,11 @@ var MOTS = {
     devant: 'Mettre devant',
     derriere: 'Mettre derri\u00e8re',
     ordre: 'Ordre de l\u2019image ou de la vid\u00e9o',
+    // Lot C3-b (29 déc. 2026), mots à valider.
+    pointeur: 'Pointeur',
+    bullePointeur: 'Allum\u00e9\u00a0: pendant la lecture, le Stylo laisse sur la vid\u00e9o un trait qui s\u2019efface, et qui repara\u00eet au m\u00eame moment \u00e0 chaque passage. Vid\u00e9o arr\u00eat\u00e9e, il \u00e9crit comme d\u2019habitude.',
+    dureePointeur: 'Dur\u00e9e du trait du pointeur',
+    secondes: function (n) { return 'S\u2019efface apr\u00e8s ' + n + '\u00a0s'; },
     // Lot C2 (28 déc. 2026), mots à valider (consigne du lot C2, § 7).
     garder: 'Garder en biblioth\u00e8que',
     bibliotheque: 'Biblioth\u00e8que de tableaux\u2026',
@@ -123,13 +128,19 @@ function htmlDesImages() {
 /**
  * Lot C : ce qui se pose SUR le tableau, en haut à droite. « Cacher ce qui est écrit » y est toujours (la barre du haut
  * n'a plus de place à 1180 px, mesuré le 28 déc. 2026) ; « Mettre devant » et « Mettre derrière » s'y ajoutent quand une
- * image est prise.
+ * image est prise. Lot C3-b : « Pointeur », quand une vidéo est sur le tableau, et la durée de son trait quand il est allumé.
  */
 function htmlSurLeTableau() {
     return '<div class="tableau-sur-scene" id="model-tableau-sur">'
         + '<div class="tableau-ordre u-hide" id="model-tableau-ordre" role="group" aria-label="' + MOTS.ordre + '">'
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDevant">' + MOTS.devant + '</button>'
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDerriere">' + MOTS.derriere + '</button>'
+        + '</div>'
+        + '<div class="tableau-pointeur u-hide" id="model-tableau-pointeur">'
+        + '<select class="travaux-btn-zoom u-hide" id="model-pointeur-duree" data-on-change="modelisation.choisirDureeDuPointeur" aria-label="' + MOTS.dureePointeur + '">'
+        + window.TableauBlancPointeur.DUREES.map(function (n) { return '<option value="' + n + '">' + MOTS.secondes(n) + '</option>'; }).join('')
+        + '</select>'
+        + '<button type="button" class="travaux-btn-zoom tableau-btn-bascule" id="model-btn-pointeur" data-action="modelisation.basculerPointeur" aria-pressed="false" title="' + MOTS.bullePointeur + '">' + MOTS.pointeur + '</button>'
         + '</div>'
         + '<button type="button" class="travaux-btn-zoom tableau-btn-bascule" id="model-btn-cacher-ecrit" data-action="modelisation.basculerEcritCache" aria-pressed="false" title="' + MOTS.bulleCacherEcrit + '">' + MOTS.cacherEcrit + '</button>'
         + '</div>';
