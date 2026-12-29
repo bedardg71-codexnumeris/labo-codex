@@ -17,7 +17,7 @@
 
    API (window.ComparaisonParcours)
      brancher(hote) · enTableau() · dessinerLaChaine(conteneur) · corps() · agir(action, bouton) · changer(champ)
-     allerA(etape) · reprendreLaFacon(facon) · raisonsHtml(raisons, total) · etat() · oublier()
+     allerA(etape) · reprendreLaFacon(facon) · raisonsHtml(raisons) · motDeLaRaison(raison) · etat() · oublier()
    ============================================================ */
 
 (function() {
@@ -495,7 +495,7 @@ function _reservesDeLaColonne(x, reglable) {
     Object.keys(zones).forEach(function(r) { noter(r, 'note du cours (' + _eleves(zones[r]) + ')'); });
     return Object.keys(parRaison).map(function(r) {
         var ou = reglable && r === 'echelle-sans-reperes' ? SEUILS : undefined;
-        return _constat(false, 'Sans repère, ' + _esc(_nomCourt(x.i)), (MOTS_RAISONS[r] || MOT_AUTRE_RAISON) + '\u00a0: ' + parRaison[r].join(', ') + '.', ou);
+        return _constat(false, 'Sans repère, ' + _esc(_nomCourt(x.i)), motDeLaRaison(r) + '\u00a0: ' + parRaison[r].join(', ') + '.', ou);
     });
 }
 
@@ -614,9 +614,11 @@ function raisonsHtml(raisons) {
     var cles = Object.keys(raisons || {});
     if (cles.length === 0) return '';
     return '<ul class="comptri-raisons">' + cles.map(function(r) {
-        return '<li data-raison="' + _esc(r) + '">' + (MOTS_RAISONS[r] || MOT_AUTRE_RAISON) + '\u00a0: ' + _eleves(raisons[r]) + '</li>';
+        return '<li data-raison="' + _esc(r) + '">' + motDeLaRaison(r) + '\u00a0: ' + _eleves(raisons[r]) + '</li>';
     }).join('') + '</ul>' + (raisons['echelle-sans-reperes'] ? boutonDesSeuils() : '');
 }
+
+function motDeLaRaison(raison) { return MOTS_RAISONS[raison] || MOT_AUTRE_RAISON; }
 
 function boutonDesSeuils() { return _bouton('parcours-seuils', 'Régler les seuils'); }
 
@@ -630,6 +632,7 @@ window.ComparaisonParcours = {
     allerA: allerA,
     colonneAAjouter: _colonneAAjouter,
     raisonsHtml: raisonsHtml,
+    motDeLaRaison: motDeLaRaison,
     boutonDesSeuils: boutonDesSeuils,
     boutonPreparer: function() { return _bouton('parcours-ouvrir', 'Préparer la comparaison'); },
     etat: function() { return { etape: IDS[_etape] || 'tableau', facon: _facon }; },

@@ -15,6 +15,8 @@
      2. ÉTAGE 1, LES OBJETS SUIVIS. Pour chaque objet (critère du cours, objectif ou cible), le nombre d'élèves dans
         chaque état. Un élève dont la lecture ne porte pas l'objet est compté « sans repère ». Chaque « sans repère » est
         aussi compté par RAISON, celle du moteur (`ObjetSuivi.RAISONS`) ; l'objet absent de la lecture : 'aucun-niveau'.
+        Avec eux, ce qu'on sait de l'objet, en nombre d'élèves (29 déc. 2026) : `avecNiveau` (un niveau est lu) et
+        `deuxTraces` (au moins deux productions, observations ou conversations, même sans niveau).
      3. ÉTAGE 2, LES ZONES. La position de la note devant les deux seuils, comptée sur les notes constructibles.
      4. ÉTAGE 3, LES NOTES. Médiane, plus basse et plus haute, sur les notes constructibles. Une note « non
         constructible » est comptée À PART : elle ne vaut jamais 0.
@@ -114,6 +116,10 @@ function _mediane(valeurs) {
 function _compteVide() { return { defi: 0, progression: 0, force: 0, sansRepere: 0 }; }
 function _etatConnu(etat) { return ETATS.indexOf(etat) !== -1 ? etat : 'sansRepere'; }
 
+function _nombreDeTraces(traces) {
+    return ['copies', 'observations', 'conversations'].reduce(function(n, k) { return n + (Number(traces && traces[k]) || 0); }, 0);
+}
+
 function _compterUneRaison(raisons, raison, n) { raisons[raison] = (raisons[raison] || 0) + n; }
 
 function _compterLesObjets(eleves, grilles) {
@@ -134,13 +140,15 @@ function _compterLesObjets(eleves, grilles) {
                     ponderations: Object.keys(source.ponderations).map(function(k) { return source.ponderations[k]; }).sort(function(a, b) { return a - b; }),
                     types: Object.keys(source.types).sort(),
                     descriptions: _descriptions(ids, grilles),
-                    comptes: _compteVide(), raisons: {}, lus: 0
+                    comptes: _compteVide(), raisons: {}, avecNiveau: 0, deuxTraces: 0, lus: 0
                 };
                 ordre.push(id);
             }
             var etat = _etatConnu(o.etat);
             parId[id].comptes[etat]++;
             if (etat === 'sansRepere') _compterUneRaison(parId[id].raisons, o.raison || AUCUN_NIVEAU, 1);
+            if (o.retenu) parId[id].avecNiveau++;
+            if (_nombreDeTraces(o.traces) >= 2) parId[id].deuxTraces++;
             parId[id].lus++;
         });
     });
