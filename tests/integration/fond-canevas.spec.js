@@ -63,18 +63,22 @@ test('un document au tableau blanc : pointillé d’office, le motif se choisit,
     expect(await fond(page, CADRE)).toMatchObject({ motif: 'vierge', image: 'none', couleur: 'rgb(44, 62, 80)' });
 });
 
-test('Annoter : pointillé d’office, le motif choisi au menu est gardé et vaut pour le document du tableau blanc', async ({ page }) => {
+// Grégoire, 29 déc. 2026 : avec un motif, il croyait pouvoir écrire en marge de la copie. Break-test : `appliquerFondCanvas`
+// qui pose le motif sans regarder la rangée, ou la rangée remise au menu « Annoter » → ROUGE.
+test('Annoter : aucun motif, même gardé au tableau blanc, aucun choix de motif au menu ; la couleur du fond reste', async ({ page }) => {
     await ouvrirCopie(page);
     const CADRE = '#travaux-canvas-container';
-    expect(await fond(page, CADRE)).toMatchObject({ motif: 'pointille', image: 'radial-gradient' });
+    expect(await fond(page, CADRE)).toMatchObject({ motif: null, image: 'none' });
     await page.locator('#travaux-btn-actions').click();
-    await page.locator('#travaux-actions-dropdown .canevas-motif[data-motif="ligne"]').click();
-    expect(await fond(page, CADRE)).toMatchObject({ motif: 'ligne', image: 'linear-gradient' });
+    await expect(page.locator('#travaux-fond-swatches')).toBeVisible();
+    await expect(page.locator('#travaux-actions-dropdown .canevas-motif')).toHaveCount(0);
+    await page.locator('#travaux-fond-swatches [data-fond="#2c3e50"]').click();
+    expect(await fond(page, CADRE)).toMatchObject({ motif: null, image: 'none', couleur: 'rgb(44, 62, 80)' });
     await page.keyboard.press('Escape');
+
     await ouvrirDocument(page);
-    expect(await fond(page, '#model-canvas-container')).toMatchObject({ motif: 'ligne' });
-    await page.locator('#model-btn-fond').click();
-    await expect(page.locator('#model-fond-dropdown .canevas-motif[data-motif="ligne"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(await fond(page, '#model-canvas-container')).toMatchObject({ motif: 'pointille', couleur: 'rgb(44, 62, 80)' });
+    expect(await fond(page, CADRE)).toMatchObject({ motif: null, image: 'none' });
 });
 
 test('la carte d’alignement : pointillée d’office, l’écart suit le zoom, le motif se choisit dans « Vue » et se garde', async ({ page }) => {

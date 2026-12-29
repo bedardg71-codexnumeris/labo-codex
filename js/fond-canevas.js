@@ -4,12 +4,13 @@
    réglable quand un document est ouvert au tableau blanc.
 
    Le tableau vide peint son motif sur un canevas et le garde sur SA fiche (js/tableau-blanc-moteur.js). Ici, ce sont
-   les autres : la copie d'« Annoter », le document du tableau blanc, la carte d'alignement. Leur cadre défile ; le motif
+   les autres : le document du tableau blanc et la carte d'alignement. Leur cadre défile ; le motif
    est un fond CSS (`.canevas-a-motif[data-canevas-motif]`, styles.css) qui défile avec eux et ne touche aucun calque.
 
    Deux réglages, comme pour la couleur (docs/DATA-OWNERSHIP.md) :
-   - `travaux-motif-canvas` : « Annoter » et le document du tableau blanc ;
+   - `travaux-motif-canvas` : le document du tableau blanc ;
    - `planif-motif-canvas`  : la carte d'alignement.
+   ⛔ Pas de motif dans « Annoter » (Grégoire, 29 déc. 2026) : il laissait croire qu'on peut écrire en marge de la copie.
    Rien de gardé : POINTILLÉ. Les motifs et leurs noms sont ceux du tableau (TableauBlancContenu, TableauBlancMenu).
 
    Banc : tests/unit/fond-canevas.test.js, tests/integration/fond-canevas.spec.js.
