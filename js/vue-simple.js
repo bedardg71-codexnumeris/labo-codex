@@ -2504,6 +2504,19 @@
         _ecrire(hote, `${_selecteurGroupeHTML()}<div id="vs-production-hote">${_formulaireProductionHTML(groupe)}</div><div id="vs-tableau-hote" class="tableau-notation"></div>`);
         if (window.TableauNotation) window.TableauNotation.afficherDans(_presentationDuTableau(document.getElementById('vs-tableau-hote')));
         if (_formulaireProduction) { const nom = document.getElementById('vs-production-nom'); if (nom) nom.focus(); }
+        _suivreLesResultats();
+    }
+
+    /** Dans la vue étendue : un résultat inscrit ou retiré redessine le tableau seul ; la chaîne et « Étape suivante » le suivent. */
+    function _suivreLesResultats() {
+        const tableau = document.getElementById('vs-tableau-hote');
+        if (estSimple() || !tableau || typeof MutationObserver !== 'function') return;
+        new MutationObserver(() => {
+            const nav = tableau.isConnected && _ecran === 'resultats' && _montre() ? _conteneur('resultats').querySelector('.vs-chaine--ecran') : null;
+            if (!nav) return;
+            _dessinerChaine(nav, _etapesFaites(), _etatDesCartes(), _ecran);
+            _poserLaSuite();
+        }).observe(tableau, { childList: true, subtree: true });
     }
 
     /**

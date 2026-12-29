@@ -123,6 +123,36 @@ test('une date changée s’enregistre comme au Cadre, et garde le reste du cadr
     await expect(page.locator('#v2-remiseNotes')).toHaveValue('2031-06-02');
 });
 
+test('cumulative : le premier résultat inscrit coche « Résultats » et remplit « Étape suivante » sans quitter l’écran ; vidé, il les rend', async ({ page }) => {
+    const erreurs = await ouvrir(page, 820, true);
+    await ajouterLaDemarche(page);
+    await collerLaListe(page);
+    await suivante(page).click();
+    await page.getByText('Choisir la cumulative').click();
+    await suivante(page).click();
+    await page.locator('#vs-tableau-hote [data-action="VueSimple.ouvrirProduction"]').first().click();
+    await expect(suivante(page)).toHaveCount(0);   // le formulaire a son bouton plein
+    await page.locator('#vs-production-nom').fill('Test de connaissance');
+    await page.locator('#vs-production-points').fill('10');
+    await page.locator('[data-action="VueSimple.ajouterProduction"]').click();
+    const maillon = page.locator('#simple-resultats-contenu .vs-chaine .bc-etape').nth(2);
+    await expect(suivante(page)).toHaveClass(/btn-neutre/);
+    await expect(maillon).not.toHaveClass(/bc-complet/);
+
+    const caseVide = page.locator('#vs-tableau-hote .tn-case').first();
+    await caseVide.focus();
+    await page.keyboard.type('7');
+    await page.keyboard.press('Enter');
+    await expect(maillon).toHaveClass(/bc-complet/);
+    await expect(suivante(page)).toHaveClass(/btn-principal/);
+    await capture(page, 'resultat-inscrit');
+
+    await page.locator('#tn-annuler').click();
+    await expect(maillon).not.toHaveClass(/bc-complet/);
+    await expect(suivante(page)).toHaveClass(/btn-neutre/);
+    expect(erreurs).toEqual([]);
+});
+
 test('en vue simple, ni dates ni « Étape suivante » : ses écrans ne changent pas', async ({ page }) => {
     await ouvrir(page);
     await page.evaluate(() => { VueSimple.basculer('simple'); VueSimple.aller('classe'); });

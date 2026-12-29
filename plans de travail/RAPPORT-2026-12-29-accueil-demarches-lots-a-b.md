@@ -53,3 +53,8 @@ lequel fait avancer ; la chaîne ne se devine pas cliquable.
 
 Vérifié : essais neufs sous Chromium, trois contre-épreuves rouges ; bancs voisins : deux rouges, les mêmes au commit
 précédent (⌘ et Ctrl, largeurs de police du conteneur). Pas éprouvé : Safari, iPad.
+
+**Second essai (18 h 33, iPad) : « ça fonctionne bien », en cumulative habituelle.** Sa capture montrait un défaut : quatre
+résultats inscrits, l'étape « Résultats » encore à faire et « Étape suivante » au contour, parce que le tableau se redessine
+seul. Corrigé : la chaîne et le bouton suivent chaque résultat inscrit ou retiré (`_suivreLesResultats`), avec un essai qui
+échoue sans le correctif. À revoir plus tard avec lui : « Voir tous les réglages ».
