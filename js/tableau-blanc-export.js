@@ -8,8 +8,9 @@
    - LE TABLEAU ENTIER, en PDF : une page lettre, dans le sens qui convient à sa forme, fond et motif jusqu'aux bords.
      Il y tient en entier ; un petit tableau est agrandi, au plus deux fois. En image : à sa taille, bornée par `PIXELS`.
    - CE QUI EST À L'ÉCRAN : exactement la fenêtre du tableau ; en PDF, posée au milieu d'une page lettre.
-   - LA PLANCHE : un bloc par marqueur, dans l'ordre du film, deux par page lettre. Un bloc montre la vidéo à cet instant
-     et ce qui y est attaché, même ce qui en dépasse ; ce qui est écrit à côté n'y est pas (lot D-b, en attente).
+   - LA PLANCHE, en deux temps. `preparerPlanche` saisit une image par marqueur : la vidéo à cet instant et ce qui y est
+     attaché, même ce qui en dépasse, avec sa marge si elle porte quelque chose. `composerPlanche` les pose sur des pages
+     lettre selon l'arrangement choisi dans l'aperçu (js/tableau-blanc-planche-plan.js), sans rien redessiner.
    L'exportation suit l'écran : « Cacher ce qui est écrit » allumé, l'écriture n'y est pas. Les pointeurs n'y sont jamais.
    EN MODE ANONYMISÉ, le nom de fichier d'une vidéo devient « Vidéo » ; le nom du tableau et les images restent tels quels,
    comme à l'écran, et la fenêtre le dit.
@@ -19,7 +20,7 @@
    Les octets d'une image vont à jsPDF en `Uint8Array`, son type déclaré (défaut #1233, js/pdf-image-perdue.js).
 
    Dépendances, lues à l'appel : window.jspdf, window.TableauBlancContenu, TableauBlancVideo, TableauBlancRendu,
-   TableauBlancSaisie, window.PortraitTrimestrePDF (pourPDF : ce que la police sait écrire), window.dateEnLettres.
+   TableauBlancSaisie, TableauBlancPlanchePlan, window.PortraitTrimestrePDF (pourPDF : ce que la police sait écrire), window.dateEnLettres.
    Bancs : tests/unit/tableau-blanc-export.test.js, tests/integration/tableau-blanc-export.spec.js.
    =============================== */
 
@@ -35,10 +36,9 @@ var MARGE_PAGE = 36;        // points
 var MARGE_TABLEAU = 48;     // px, autour du tableau sur sa page (celle de « Tout voir »)
 var AGRANDIR_MAX = 2;       // un petit tableau n'occupe pas qu'un coin de sa page
 var RATIO_PDF = 2.5;        // 240 pixels par pouce
-var HAUTEUR_TITRE = 22;     // points : la ligne d'un bloc, au-dessus de son image
-var HAUTEUR_ENTETE = 62;
-var ECART_BLOCS = 18;
-var MARQUEURS_PAR_PAGE = 2;
+var LARGEUR_IMAGE = 540;    // points : la finesse d'une image de la planche est celle d'une image de cette largeur
+var HAUTEUR_IMAGE = 700;
+var LARGEUR_VIGNETTE = 1000;    // pixels : l'image montrée dans l'aperçu ; quarante images entières pèseraient trop
 
 // Mots à valider par Grégoire (consigne du lot D, § 7).
 var MOTS = {
@@ -115,18 +115,6 @@ function minutesDesMarqueurs(instants) {
         }
         return ecrire(t, 2);
     });
-}
-
-/** Où va chaque bloc de la planche (fonction pure) : `[{ page, titreY, boite: { x, y, l, h } }]`, en points. */
-function mettreEnPages(nombre) {
-    var haut = MARGE_PAGE + HAUTEUR_ENTETE;
-    var hauteur = (PAGE.grand - MARGE_PAGE - haut - ECART_BLOCS * (MARQUEURS_PAR_PAGE - 1)) / MARQUEURS_PAR_PAGE;
-    var blocs = [];
-    for (var i = 0; i < nombre; i++) {
-        var y = haut + (i % MARQUEURS_PAR_PAGE) * (hauteur + ECART_BLOCS);
-        blocs.push({ page: Math.floor(i / MARQUEURS_PAR_PAGE), titreY: y + 13, boite: { x: MARGE_PAGE, y: y + HAUTEUR_TITRE, l: PAGE.petit - 2 * MARGE_PAGE, h: hauteur - HAUTEUR_TITRE } });
-    }
-    return blocs;
 }
 
 /** Le nom proposé (fonction pure) : le nom du tableau, une précision, la date. Aucun caractère qu'un système refuse. */
@@ -208,8 +196,6 @@ function videosAnnotees(moteur) {
     }).filter(function (v) { return v.marqueurs.length > 0; });
 }
 
-function pagesDeLaPlanche(nombre) { return Math.ceil(nombre / MARQUEURS_PAR_PAGE); }
-
 /** Un texte en JPEG, pour les caractères que la police du PDF n'a pas. */
 async function texteEnImage(texte, taille, gras, largeurMax) {
     var finesse = 4, canevas = document.createElement('canvas'), ctx = canevas.getContext('2d');
@@ -236,8 +222,7 @@ function raccourcir(texte, max, largeurDe) {
 }
 
 /** Écrit une ligne ; un caractère que la police n'a pas : toute la ligne est posée en image. */
-async function ecrireLigne(doc, texte, x, y, taille, gras) {
-    var max = PAGE.petit - 2 * MARGE_PAGE;
+async function ecrireLigne(doc, texte, x, y, taille, gras, max) {
     var propre = String(texte).normalize('NFC').replace(/[\u00a0\u202f\s]+/g, ' ');
     doc.setFont('helvetica', gras ? 'bold' : 'normal');
     doc.setFontSize(taille);
@@ -251,14 +236,14 @@ async function ecrireLigne(doc, texte, x, y, taille, gras) {
     doc.addImage(i.octets, 'JPEG', x, y - i.base, i.l, i.h);
 }
 
-async function ecrireEntete(doc, nom, nomDeVideo, jour) {
-    await ecrireLigne(doc, nom, MARGE_PAGE, MARGE_PAGE + 14, 16, true);
-    await ecrireLigne(doc, MOTS.planche + ' \u00b7 ' + window.dateEnLettres(jour), MARGE_PAGE, MARGE_PAGE + 31, 10.5, false);
-    await ecrireLigne(doc, nomDeVideo, MARGE_PAGE, MARGE_PAGE + 46, 10.5, false);
+async function ecrireEntete(doc, nom, nomDeVideo, jour, max) {
+    await ecrireLigne(doc, nom, MARGE_PAGE, MARGE_PAGE + 14, 16, true, max);
+    await ecrireLigne(doc, MOTS.planche + ' \u00b7 ' + window.dateEnLettres(jour), MARGE_PAGE, MARGE_PAGE + 31, 10.5, false, max);
+    await ecrireLigne(doc, nomDeVideo, MARGE_PAGE, MARGE_PAGE + 46, 10.5, false, max);
 }
 
-/** L'image d'un bloc : la vidéo à l'instant `t` et ce qui lui est attaché, à la taille de sa boîte sur la page. */
-async function dessinerBloc(source, video, t, film, boite) {
+/** L'image d'un marqueur : la vidéo à l'instant `t` et ce qui lui est attaché. */
+async function dessinerMarqueur(source, video, t, film) {
     var moteur = source.moteur, C = window.TableauBlancContenu, cache = moteur.ecritEstCache();
     var objets = moteur.contenu().objets.filter(function (o) { return o.sur === video.id && o.t === t && C.estEcrit(o); });
     // La marge y est quand ce marqueur y a quelque chose, même fermée à l'écran ; sinon l'image prend la largeur.
@@ -266,7 +251,7 @@ async function dessinerBloc(source, video, t, film, boite) {
     video = Object.assign({}, video, { marge: marge });
     var liste = [video].concat(objets);
     var e = moteur.etendueDe(cache ? [video] : liste);
-    var place = poserEnHautAGauche(e[2] - e[0], e[3] - e[1], boite);   // sous son titre
+    var place = poserEnHautAGauche(e[2] - e[0], e[3] - e[1], { x: 0, y: 0, l: LARGEUR_IMAGE, h: HAUTEUR_IMAGE });
     var largeur = place.l * PX_PAR_POINT, hauteur = place.h * PX_PAR_POINT;
     var blob = await window.TableauBlancRendu.enJpeg({
         contenu: { version: 1, objets: liste }, fond: 'vierge', lireImage: source.lireImage,
@@ -275,47 +260,82 @@ async function dessinerBloc(source, video, t, film, boite) {
         ecritCache: cache,
         imageDeVideo: function () { return { source: film, marqueur: t, mot: MOTS.imageRatee }; }
     }, QUALITE);
-    return { octets: await octetsDe(blob), place: place };
+    return { blob: blob, forme: place.h / place.l };
+}
+
+/** La même image, à la taille d'un écran. */
+async function enVignette(blob) {
+    var i = await createImageBitmap(blob);
+    try {
+        if (i.width <= LARGEUR_VIGNETTE) return blob;
+        var c = document.createElement('canvas');
+        c.width = LARGEUR_VIGNETTE;
+        c.height = Math.max(1, Math.round(i.height * LARGEUR_VIGNETTE / i.width));
+        var ctx = c.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(i, 0, 0, c.width, c.height);
+        return await window.TableauBlancRendu.canevasEnJpeg(c, 0.85);
+    } finally {
+        i.close();
+    }
 }
 
 /**
- * La planche des marqueurs d'une vidéo, en PDF.
+ * Les images de la planche d'une vidéo, dans l'ordre du film.
  * @param {{moteur: Object, nom: string, lireImage: function}} source
  * @param {string} idVideo
  * @param {{jour?: Date, surAvance: function(number, number): void, arrete: function(): boolean}} options - `arrete` : lue
  *   entre deux images ; vraie, on s'arrête là et rien n'est rendu
- * @returns {Promise<{blob: Blob, nom: string, marqueurs: number, pages: number, ratees: number[]}|null>} `ratees` : les
- *   numéros des marqueurs dont l'image n'a pas pu être saisie ; null : arrêtée
+ * @returns {Promise<{nom: string, video: string, jour: Date, images: Array<{titre: string, blob: Blob, vignette: Blob, forme: number}>, ratees: number[]}|null>}
+ *   `ratees` : les numéros des marqueurs dont l'image n'a pas pu être saisie ; null : arrêtée
  */
-async function exporterPlanche(source, idVideo, options) {
+async function preparerPlanche(source, idVideo, options) {
     var arrete = options.arrete;
     var C = window.TableauBlancContenu, moteur = source.moteur;
     var video = C.supportDe(moteur.contenu().objets, idVideo), lecteur = moteur.lecteurDe(idVideo);
     if (!video || !lecteur) throw new Error('vidéo sans fichier');
     await attendreLesVideos(moteur);
     if (estAnonymise()) video = Object.assign({}, video, { nom: MOTS.video });
-    var jour = options.jour || new Date();
     var instants = C.marqueursDe(moteur.contenu().objets, idVideo);
-    var minutes = minutesDesMarqueurs(instants), blocs = mettreEnPages(instants.length), ratees = [];
-    var doc = documentPDF({ largeur: PAGE.petit, hauteur: PAGE.grand }, source.nom);
+    var minutes = minutesDesMarqueurs(instants), images = [], ratees = [];
     var saisie = await window.TableauBlancSaisie.ouvrir(lecteur.fichier, lecteur.el);
     try {
-        await ecrireEntete(doc, source.nom, video.nom, jour);
         for (var i = 0; i < instants.length; i++) {
             if (arrete()) return null;
             options.surAvance(i + 1, instants.length);
             var film = await saisie.aller(instants[i]);
             if (!film) ratees.push(i + 1);
-            if (i > 0 && blocs[i].page !== blocs[i - 1].page) doc.addPage('letter', 'portrait');
-            await ecrireLigne(doc, MOTS.marqueur + (i + 1) + ' \u00b7 ' + minutes[i] + (film ? '' : ' \u00b7 ' + MOTS.imageRatee), MARGE_PAGE, blocs[i].titreY, 12, true);
-            var bloc = await dessinerBloc(source, video, instants[i], film, blocs[i].boite);
-            doc.addImage(bloc.octets, 'JPEG', bloc.place.x, bloc.place.y, bloc.place.l, bloc.place.h);
+            var image = await dessinerMarqueur(source, video, instants[i], film);
+            image.titre = MOTS.marqueur + (i + 1) + ' \u00b7 ' + minutes[i] + (film ? '' : ' \u00b7 ' + MOTS.imageRatee);
+            image.vignette = await enVignette(image.blob);
+            images.push(image);
         }
     } finally {
         await saisie.fermer();
     }
     if (arrete()) return null;
-    return { blob: doc.output('blob'), nom: nomDeFichier(source.nom, MOTS.planche.toLowerCase(), jour, 'pdf'), marqueurs: instants.length, pages: pagesDeLaPlanche(instants.length), ratees: ratees };
+    return { nom: source.nom, video: video.nom, jour: options.jour || new Date(), images: images, ratees: ratees };
+}
+
+/**
+ * La planche en PDF, selon un arrangement.
+ * @param {Object} prete - ce que rend `preparerPlanche`
+ * @param {Object} arrangement - voir js/tableau-blanc-planche-plan.js
+ * @returns {Promise<{blob: Blob, nom: string, pages: number}>}
+ */
+async function composerPlanche(prete, arrangement) {
+    var P = window.TableauBlancPlanchePlan;
+    var plan = P.placer(arrangement, prete.images.map(function (i) { return i.forme; })), page = 0;
+    var doc = documentPDF(P.feuille(arrangement), prete.nom);
+    await ecrireEntete(doc, prete.nom, prete.video, prete.jour, P.utile(arrangement));
+    for (var k = 0; k < arrangement.ordre.length; k++) {
+        var i = arrangement.ordre[k], o = plan.places[i], image = prete.images[i];
+        if (o.page !== page) { doc.addPage('letter', arrangement.sens === 'h' ? 'landscape' : 'portrait'); page = o.page; }
+        await ecrireLigne(doc, image.titre, o.x, o.y + 13, P.tailleDuTitre(o.l), true, o.l);
+        // L'alias évite à jsPDF de relire toute l'image pour la reconnaître.
+        doc.addImage(await octetsDe(image.blob), 'JPEG', o.x, o.y + P.LIGNE, o.l, o.h - P.LIGNE, 'marqueur' + i);
+    }
+    return { blob: doc.output('blob'), nom: nomDeFichier(prete.nom, MOTS.planche.toLowerCase(), prete.jour, 'pdf'), pages: plan.pages };
 }
 
 window.TableauBlancExport = {
@@ -324,13 +344,12 @@ window.TableauBlancExport = {
     cadrerToutLeTableau: cadrerToutLeTableau,
     cadrerLEcran: cadrerLEcran,
     minutesDesMarqueurs: minutesDesMarqueurs,
-    mettreEnPages: mettreEnPages,
-    pagesDeLaPlanche: pagesDeLaPlanche,
     nomDeFichier: nomDeFichier,
     videosAnnotees: videosAnnotees,
     estAnonymise: estAnonymise,
     exporterTableau: exporterTableau,
-    exporterPlanche: exporterPlanche
+    preparerPlanche: preparerPlanche,
+    composerPlanche: composerPlanche
 };
 
 })();

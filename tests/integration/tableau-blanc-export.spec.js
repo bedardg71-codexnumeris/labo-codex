@@ -35,22 +35,32 @@ const choisir = (page, groupe, valeur) => page.locator('input[name="tableau-expo
 const pret = (page) => expect(page.locator(ENREGISTRER)).toBeEnabled({ timeout: 40000 });
 
 /** Touche « Enregistrer » ; rend le nom et les octets de ce qui est téléchargé. */
-async function enregistrer(page) {
+async function enregistrer(page, ou = ENREGISTRER) {
     await page.evaluate(() => {
         if (window.__sorti) return;
         const vrai = window.FichierSortant.telecharger;
         window.__sorti = [];
         window.FichierSortant.telecharger = (blob, nom) => { window.__sorti.push({ nom, type: blob.type }); return vrai(blob, nom); };
     });
-    const [t] = await Promise.all([page.waitForEvent('download'), page.locator(ENREGISTRER).click()]);
+    const [t] = await Promise.all([page.waitForEvent('download'), page.locator(ou).click()]);
     const octets = readFileSync(await t.path());
     return { ...(await page.evaluate(() => window.__sorti.pop())), octets };
 }
+/** « Préparer la planche », jusqu'à ce que l'aperçu soit là, son PDF fait. */
+async function preparer(page) {
+    await page.locator('#tableau-export-preparer').click();
+    await expect(page.locator('#planche-enregistrer')).toBeEnabled({ timeout: 40000 });
+}
+/** Enregistre la planche telle que proposée ; revient à la fenêtre d'exportation. L'aperçu : tableau-blanc-planche.spec.js. */
+async function sortir(page) {
+    const f = await enregistrer(page, '#planche-enregistrer');
+    await page.locator('#planche-fermer').click();
+    return f;
+}
 async function planche(page) {
     await choisir(page, 'quoi', 'planche');
-    await page.locator('#tableau-export-preparer').click();
-    await pret(page);
-    return enregistrer(page);
+    await preparer(page);
+    return sortir(page);
 }
 
 /** Relit un PDF : pour chaque page, sa taille en points, son texte, le nombre d'images et la couleur aux points demandés. */
@@ -88,11 +98,14 @@ const marquer = (page, instants, { fy = 0.3, couleur = '#ff00ff', rang = 0 } = {
     m.zoomCent();
 }, { instants, fy, couleur, rang });
 
+/** Où est l'image de chaque marqueur, telle que proposée, pour ces formes (hauteur sur largeur). */
+const boites = (page, formes) => page.evaluate((f) => {
+    const P = window.TableauBlancPlanchePlan, { places } = P.placer(P.depart(f.length), f);
+    return f.map((_, i) => ({ x: places[i].x, y: places[i].y + P.LIGNE, l: places[i].l, h: places[i].h - P.LIGNE }));
+}, formes);
 /** Où lire dans un bloc de la planche (film 16:9) : le film en bas à droite de l'image, et au milieu du trait. */
-const pointsDuBloc = (page) => page.evaluate(() => window.TableauBlancExport.mettreEnPages(2).map((b) => {
-    const h = Math.min(b.boite.h, b.boite.l * 9 / 16), l = h * 16 / 9, y = b.boite.y;
-    return { film: [b.boite.x + l * 0.9, y + h * 0.9], trait: [b.boite.x + l * 0.4, y + h * 0.3] };
-}));
+const pointsDuBloc = async (page, n = 2) => (await boites(page, new Array(n).fill(9 / 16))).map((b) => (
+    { film: [b.x + b.l * 0.9, b.y + b.h * 0.9], trait: [b.x + b.l * 0.4, b.y + b.h * 0.3] }));
 
 /** Tout ce que la base porte, et les fichiers du magasin. */
 const toutLeCodex = (page) => page.evaluate(async () => {
@@ -127,12 +140,12 @@ test.describe('la planche des marqueurs', () => {
         expect(f.type).toBe('application/pdf');
         expect(f.nom).toMatch(/^Tableau du .+ - planche des marqueurs - \d{4}-\d\d-\d\d\.pdf$/);
 
-        const ou = await pointsDuBloc(page);
-        const pages = await relirePDF(page, f.octets, [ou[0].film, ou[0].trait, ou[1].film, ou[1].trait]);
+        const ou = await pointsDuBloc(page, 6);
+        const pages = await relirePDF(page, f.octets, ou.flatMap((o) => [o.film, o.trait]));
         expect(pages.map((p) => [p.largeur, p.hauteur, p.images])).toEqual([[612, 792, 2], [612, 792, 2], [612, 792, 2]]);
         const films = [ROUGE, VERT_LIME, CYAN, NOIR, ORANGE, VERT];
         films.forEach((c, i) => {
-            const p = pages[Math.floor(i / 2)].couleurs, d = (i % 2) * 2;
+            const p = pages[Math.floor(i / 2)].couleurs, d = i * 2;
             proche(p[d], c, 'film du marqueur ' + (i + 1));
             proche(p[d + 1], [255, 0, 255], 'trait du marqueur ' + (i + 1), 45);
         });
@@ -195,7 +208,7 @@ test.describe('la planche des marqueurs', () => {
         await ouvrirExport(page);
         const f = await planche(page);
         const ou = await pointsDuBloc(page);
-        const b = await page.evaluate(() => window.TableauBlancExport.mettreEnPages(2)[1].boite);
+        const [, b] = await boites(page, [9 / 16, 9 / 25.6]);
         const l = b.l / 1.6, h = l * 9 / 16;
         const [p] = await relirePDF(page, f.octets, [
             ou[0].film, [b.x + l * 0.9, b.y + h * 0.9], [b.x + l * 1.3, b.y + h * 0.5], [b.x + l * 1.3, b.y + h * 0.8], [b.x + l * 0.5, b.y + h + 12]
@@ -257,13 +270,13 @@ test.describe('la planche des marqueurs', () => {
         await ouvrirExport(page);
         const f = await planche(page);
         await expect(page.locator(FENETRE)).toBeVisible();
-        const ou = await pointsDuBloc(page);
-        const pages = await relirePDF(page, f.octets, [ou[0].film, ou[1].film, ou[1].trait]);
+        const ou = await pointsDuBloc(page, 3);
+        const pages = await relirePDF(page, f.octets, [ou[0].film, ou[1].film, ou[1].trait, ou[2].film]);
         expect(pages.length).toBe(2);
         proche(pages[0].couleurs[0], [0, 0, 255], 'premier marqueur');
         proche(pages[0].couleurs[2], [255, 0, 255], 'le trait du marqueur sans image', 45);
         expect(Math.max(...pages[0].couleurs[1].map((v, i) => Math.abs(v - CYAN[i])))).toBeGreaterThan(60);
-        proche(pages[1].couleurs[0], [128, 0, 128], 'troisième marqueur');
+        proche(pages[1].couleurs[3], [128, 0, 128], 'troisième marqueur');
         expect(pages[0].texte).toContain('Marqueur 2 · 0:05 · Image du film non saisie');
     });
 
@@ -277,9 +290,8 @@ test.describe('la planche des marqueurs', () => {
         });
         await ouvrirExport(page);
         await choisir(page, 'quoi', 'planche');
-        await page.locator('#tableau-export-preparer').click();
-        await pret(page);
-        await expect(page.locator(STATUT)).toContainText('L’image du marqueur 2 n’a pas pu être saisie');
+        await preparer(page);
+        await expect(page.locator('#planche-statut')).toContainText('L’image du marqueur 2 n’a pas pu être saisie');
     });
 
     test('arrêtée en chemin : rien n\'est offert, la vidéo n\'a pas bougé, on peut recommencer ; fermer l\'arrête aussi', async ({ page }) => {
@@ -310,7 +322,7 @@ test.describe('la planche des marqueurs', () => {
         await expect(page.locator(STATUT)).toHaveText('Arrêt…');
         await page.evaluate(() => window.__relacher());
         await expect(page.locator(STATUT)).toContainText('Préparation arrêtée');
-        await expect(page.locator(ENREGISTRER)).toBeDisabled();
+        await expect(page.locator('#overlay-planche-apercu')).toHaveCount(0);
         expect(await page.evaluate(() => window.__rendus)).toBe(3);
         expect((await lecteur(page)).reel).toBeCloseTo(10.5, 1);
         await expect(page.locator('.tableau-saisie-hote')).toHaveCount(0);
@@ -346,10 +358,9 @@ test.describe('la planche des marqueurs', () => {
         await expect(page.locator('#overlay-ui-dialogue')).toHaveCount(0);
         await expect(page.locator(FENETRE), 'Échap répond à la question, pas à la fenêtre').toBeVisible();
         await redonner(FILM);
-        await page.locator('#tableau-export-preparer').click();
-        await pret(page);
+        await preparer(page);
         const ou = await pointsDuBloc(page);
-        const [p] = await relirePDF(page, (await enregistrer(page)).octets, [ou[0].film]);
+        const [p] = await relirePDF(page, (await sortir(page)).octets, [ou[0].film]);
         proche(p.couleurs[0], CYAN, 'le marqueur');
     });
 
@@ -364,9 +375,8 @@ test.describe('la planche des marqueurs', () => {
         await expect(page.locator('input[name=tableau-export-video]:checked')).toHaveCount(0);
         await expect(page.locator('#tableau-export-preparer')).toBeDisabled();
         await page.locator('input[name=tableau-export-video]').nth(1).check();
-        await page.locator('#tableau-export-preparer').click();
-        await pret(page);
-        const [p] = await relirePDF(page, (await enregistrer(page)).octets);
+        await preparer(page);
+        const [p] = await relirePDF(page, (await sortir(page)).octets);
         expect(p.texte.filter((t) => t.startsWith('Marqueur '))).toEqual(['Marqueur 1 · 0:05', 'Marqueur 2 · 0:09']);
     });
 

@@ -5,14 +5,15 @@
    puis on touche « Enregistrer ». Les fichiers sont faits par js/tableau-blanc-export.js.
 
    - Le tableau se prépare tout seul à chaque choix, une préparation à la fois ; la planche, sur demande : elle est plus
-     longue, dit où elle en est et s'arrête.
+     longue, dit où elle en est et s'arrête. Ses images prêtes, « Aperçu de la planche » s'ouvre par-dessus
+     (js/tableau-blanc-planche-ui.js) : on y dispose les images et on y enregistre. Fermé, il se rouvre où on l'a laissé.
    - « Enregistrer » ne s'allume qu'une fois le fichier prêt : la feuille de partage de l'iPad veut un toucher frais.
      Sur un appareil tactile qui la connaît, elle s'ouvre ; ailleurs, le fichier est téléchargé.
    - Rien n'est gardé : fermer la fenêtre jette ce qui a été préparé, et arrête une planche en cours.
 
    Les noms (tableau, vidéos) sont posés par `textContent`. ⛔ Pas de `innerHTML` ici.
 
-   Dépendances, lues à l'appel : window.TableauBlancExport, TableauBlancVideo, TableauBlancContenu, FichierSortant,
+   Dépendances, lues à l'appel : window.TableauBlancExport, TableauBlancPlancheUI, TableauBlancVideo, TableauBlancContenu, FichierSortant,
    Appareil, TailleFichier. Ouverte par js/modelisation.js (`exporterTableau`).
    Banc : tests/integration/tableau-blanc-export.spec.js.
    =============================== */
@@ -33,13 +34,14 @@ var MOTS = {
     quelleVideo: 'Quelle vid\u00e9o\u00a0?',
     // La même vidéo posée deux fois porte deux fois le même nom : le nombre de marqueurs aide à les distinguer.
     uneVideo: function (nom, n) { return nom + ' (' + window.TableauBlancVideo.MOTS.marqueurs(n) + ')'; },
-    detailPlanche: function (n, pages) {
-        return (n > 1 ? 'Les ' + n + ' marqueurs' : 'Le marqueur') + ', dans l\u2019ordre du film, avec ce qui est \u00e9crit dessus\u00a0: '
-            + pages + (pages > 1 ? ' pages.' : ' page.');
+    detailPlanche: function (n) {
+        return (n > 1 ? 'Une image pour chacun des ' + n + ' marqueurs' : 'L\u2019image du marqueur')
+            + ', avec ce qui y est \u00e9crit. Tu ' + (n > 1 ? 'les disposes' : 'la disposes') + ' sur la page avant d\u2019enregistrer.';
     },
     sansFichier: 'Le fichier de cette vid\u00e9o n\u2019est pas ouvert. Choisis-le de nouveau pour pr\u00e9parer la planche.',
     choisirDeNouveau: 'Choisir de nouveau',
     preparerPlanche: 'Pr\u00e9parer la planche',
+    rouvrirApercu: 'Rouvrir l\u2019aper\u00e7u',
     preparation: 'Pr\u00e9paration de l\u2019aper\u00e7u\u2026',
     avance: function (n, total) { return 'Image ' + n + ' sur ' + total; },
     arreter: 'Arr\u00eater',
@@ -111,6 +113,26 @@ function peutPartager(fichier) {
 }
 
 /**
+ * Partage le fichier, ou le télécharge. À appeler DANS le toucher : rien d'asynchrone avant `share`.
+ * @param {{blob: Blob, nom: string}} r
+ * @param {function('telecharge'|'partage'|'rate', string=): void} suite
+ */
+function livrer(r, suite) {
+    var fichier = new File([r.blob], r.nom, { type: r.blob.type });
+    if (!peutPartager(fichier)) { suite('telecharge', telechargerFichier(r)); return; }
+    // `files` SEUL (1er déc. 2026, js/codex.js) : un titre devient un second fichier sur iPadOS.
+    navigator.share({ files: [fichier] }).then(function () { suite('partage'); }, function (e) {
+        console.warn('[Tableau blanc] Partage : ' + (e && e.name));
+        suite('rate', MOTS.partageRate);
+    });
+}
+function telechargerFichier(r) {
+    window.FichierSortant.telecharger(r.blob, r.nom);
+    return MOTS.telecharge;
+}
+function motPret(r) { return MOTS.prete(r.nom, window.TailleFichier.dire(r.blob.size, { decimales: 1 })); }
+
+/**
  * Ouvre la fenêtre.
  * @param {{moteur: Object, nom: string, couleur: string, lireImage: function, choisirVideo: function(string): Promise}} source
  *   le tableau ouvert ; `choisirVideo` : « Choisir de nouveau » le fichier d'une vidéo
@@ -127,6 +149,7 @@ function ouvrir(source) {
     var file = Promise.resolve(); // une à la fois : la mémoire de l'iPad
     var resultat = null;          // le fichier prêt
     var planche = null;           // la préparation en cours : { arretee }
+    var prete = null;             // la planche prête : { video, images, etat }
     var adresse = null;           // l'aperçu montré
     var focusPrecedent = document.activeElement;
 
@@ -209,8 +232,7 @@ function ouvrir(source) {
     function rendrePret(r) {
         resultat = r;
         btnEnregistrer.disabled = false;
-        dire(MOTS.prete(r.nom, window.TailleFichier.dire(r.blob.size, { decimales: 1 }))
-            + (r.ratees && r.ratees.length ? ' ' + MOTS.ratees(r.ratees) : ''));
+        dire(motPret(r));
     }
 
     /** L'image montrée est celle du fichier, à sa place sur la page. */
@@ -250,9 +272,11 @@ function ouvrir(source) {
         var v = pourPlanche ? laVideo() : null;
         montrer(btnPreparer, pourPlanche && (!v || v.ouverte));
         btnPreparer.disabled = !v;
+        btnPreparer.textContent = plancheDe(v) ? MOTS.rouvrirApercu : MOTS.preparerPlanche;
+        montrer(btnEnregistrer, !pourPlanche);     // une planche s'enregistre dans son aperçu
         montrer(btnChoisir, !!v && !v.ouverte);
         montrer(detail, !!v);
-        if (v) detail.textContent = v.ouverte ? MOTS.detailPlanche(v.marqueurs.length, X.pagesDeLaPlanche(v.marqueurs.length)) : MOTS.sansFichier;
+        if (v) detail.textContent = v.ouverte ? MOTS.detailPlanche(v.marqueurs.length) : MOTS.sansFichier;
         if (!pourPlanche) preparerTableau();
     }
 
@@ -282,15 +306,27 @@ function ouvrir(source) {
         (oui ? btnArreter : btnPreparer).focus();
     }
 
+    /** Les images déjà prêtes de cette vidéo : le tableau ne change pas pendant que la fenêtre est là. */
+    function plancheDe(v) { return v && prete && prete.video === v.id ? prete : null; }
+
+    function montrerLaPlanche() {
+        window.TableauBlancPlancheUI.ouvrir(prete.images, prete.etat, {
+            motPret: function (r) { return motPret(r) + (prete.images.ratees.length ? ' ' + MOTS.ratees(prete.images.ratees) : ''); },
+            motEchec: MOTS.echec, livrer: livrer, telecharger: telechargerFichier,
+            surFermeture: function (e) { prete.etat = e; }
+        });
+    }
+
     function preparerPlanche() {
         if (planche) return;
+        if (plancheDe(laVideo())) { montrerLaPlanche(); return; }
         var p = planche = { arretee: false };
         oublier();
         verrouiller(true);
         dire(MOTS.preparation);
         file = file.then(async function () {
             try {
-                var r = await X.exporterPlanche(source, etat.video, {
+                var r = await X.preparerPlanche(source, etat.video, {
                     surAvance: function (n, total) { dire(MOTS.avance(n, total)); },
                     arrete: function () { return p.arretee; }
                 });
@@ -298,8 +334,9 @@ function ouvrir(source) {
                 if (!ouverte) return;
                 verrouiller(false);
                 if (!r) { dire(MOTS.arretee); return; }
-                rendrePret(r);
-                btnEnregistrer.focus();
+                prete = { video: etat.video, images: r, etat: null };
+                actualiser();
+                montrerLaPlanche();
             } catch (e) {
                 console.error('[Tableau blanc] La planche des marqueurs a échoué :', e && e.name);
                 planche = null;
@@ -330,23 +367,15 @@ function ouvrir(source) {
 
     /* ----- enregistrer ----- */
 
-    function telecharger() {
-        if (!resultat) return;
-        window.FichierSortant.telecharger(resultat.blob, resultat.nom);
-        dire(MOTS.telecharge);
-    }
+    function telecharger() { if (resultat) dire(telechargerFichier(resultat)); }
 
     function enregistrer() {
         if (!resultat) return;
-        var fichier = new File([resultat.blob], resultat.nom, { type: resultat.blob.type });
-        if (!peutPartager(fichier)) { telecharger(); return; }
-        // `files` SEUL (1er déc. 2026, js/codex.js) : un titre devient un second fichier sur iPadOS.
-        // Rien d'asynchrone entre le toucher et l'appel.
-        navigator.share({ files: [fichier] }).then(fermer, function (e) {
-            console.warn('[Tableau blanc] Partage : ' + (e && e.name));
+        livrer(resultat, function (suite, mot) {
+            if (suite === 'partage') { fermer(); return; }
             if (!ouverte) return;
-            dire(MOTS.partageRate);
-            montrer(btnTelecharger, true);
+            dire(mot);
+            if (suite === 'rate') montrer(btnTelecharger, true);
         });
     }
 
@@ -364,7 +393,8 @@ function ouvrir(source) {
 
     function surTouche(e) {
         // Une question de Luciole (« Choisir de nouveau », autre fichier) est par-dessus : elle a ses touches.
-        if (document.getElementById('overlay-ui-dialogue')) return;
+        // De même l'aperçu de la planche.
+        if (document.getElementById('overlay-ui-dialogue') || document.getElementById('overlay-planche-apercu')) return;
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(); return; }
         // Le reste ne va pas au tableau : son moteur n'écoute pas le clavier sous une fenêtre.
         if (e.key !== 'Tab') return;

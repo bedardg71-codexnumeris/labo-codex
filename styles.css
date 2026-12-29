@@ -34133,6 +34133,139 @@ body.vue-simple {
 #overlay-tableau-export .modal-contenu:focus { outline: none; }
 #overlay-tableau-export .modal-actions .btn { min-height: 44px; }
 
+/* Lot D-c : « Aperçu de la planche ». Le papier et ce qui s'y dessine ont les mêmes couleurs dans les deux modes. */
+#overlay-planche-apercu {
+    --planche-choisie: #c2410c;
+    overflow: hidden;
+}
+.planche-fenetre {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 316px;
+    height: 100%;
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+}
+.planche-fenetre:focus { outline: none; }
+.planche-defile {
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;     /* glissé de côté, le doigt ne revient pas à la page précédente */
+    padding: 20px 24px 40px;
+    background: var(--surface-page);
+}
+.planche-scene {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+.planche-feuille {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    color: #000000;
+    box-shadow: 0 2px 12px rgba(10, 30, 40, 0.4);
+    font-family: Helvetica, Arial, sans-serif;
+}
+.planche-entete { position: absolute; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.planche-entete--nom { font-weight: 700; }
+.planche-numero { position: absolute; left: 0; width: 100%; text-align: center; font-size: var(--taille-controle); }
+.planche-image {
+    position: absolute;
+    color: #000000;
+    font-family: Helvetica, Arial, sans-serif;
+    cursor: grab;
+    transition: left 0.18s, top 0.18s, width 0.18s;
+}
+.planche-image-titre { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.planche-image img { display: block; width: 100%; pointer-events: none; }
+.planche-image:focus-visible { outline: 3px solid var(--planche-choisie); outline-offset: 3px; }
+/* Seule l'image choisie prend le doigt : ailleurs, il fait défiler les feuilles. */
+.planche-image.choisie { z-index: 3; touch-action: none; }
+.planche-image.choisie:focus-visible { outline: none; }
+.planche-image.choisie img { outline: 3px solid var(--planche-choisie); }
+.planche-image.tenue { z-index: 5; opacity: 0.85; cursor: grabbing; transition: none; }
+.planche-image.tiree { transition: none; }
+.planche-coin {
+    display: none;
+    position: absolute;
+    right: -22px;
+    bottom: -22px;
+    width: 44px;
+    height: 44px;
+    cursor: nwse-resize;
+    touch-action: none;
+}
+.planche-coin::after {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    box-sizing: border-box;
+    border: 4px solid var(--planche-choisie);
+    border-radius: 50%;
+    background: #ffffff;
+}
+.choisie .planche-coin { display: block; }
+.planche-part {
+    display: none;
+    position: absolute;
+    right: 26px;
+    bottom: 6px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--planche-choisie);
+    color: #ffffff;
+    font: 700 var(--taille-controle) Luciole, sans-serif;
+}
+.tiree .planche-part { display: block; }
+.planche-place {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    border: 3px dashed var(--planche-choisie);
+    background: rgba(194, 65, 12, 0.1);
+}
+.planche-panneau { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--bordure-moyenne); }
+.planche-reglages { flex: 1; min-height: 0; overflow: auto; padding: 22px 22px 12px; }
+.planche-panneau p { margin: 0; }
+.planche-panneau .planche-statut { margin-bottom: 8px; }
+.planche-titre { margin: 0 0 6px; font-size: var(--taille-titre-ecran); line-height: 1.15; color: var(--texte-principal); }
+.planche-soustitre { margin: 22px 0 8px; font-size: var(--taille-base); color: var(--texte-principal); }
+.planche-compte, .planche-aide, .planche-statut { color: var(--texte-secondaire); font-size: var(--taille-controle); overflow-wrap: anywhere; }
+.planche-rangee { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.planche-rangee + .planche-rangee { margin-top: 8px; }
+.planche-dehors { display: grid; gap: 8px; }
+.planche-choix {
+    min-height: 46px;
+    padding: 6px 8px;
+    border: 1.5px solid var(--bordure-moyenne);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.planche-choix--dessin { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 4px 7px; }
+.planche-choix svg { height: 30px; fill: currentColor; }
+.planche-choix[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--accent-primaire); color: var(--texte-sur-accent); }
+.planche-choix:disabled { opacity: 0.4; cursor: default; }
+.planche-choix:focus-visible { outline: 3px solid var(--accent-primaire); outline-offset: 2px; }
+.planche-pied { padding: 14px 22px; border-top: 1px solid var(--bordure-moyenne); }
+.planche-statut { min-height: 1.4em; }
+.planche-enregistrer { min-height: 46px; width: 100%; }
+@media (max-width: 700px) {
+    .planche-fenetre { grid-template: minmax(0, 1fr) minmax(0, 46%) / minmax(0, 1fr); }
+    .planche-panneau { border-left: 0; border-top: 1px solid var(--bordure-moyenne); }
+    .planche-defile { padding: 14px 26px 30px; }
+    .planche-reglages { padding: 14px 16px; }
+    .planche-pied { padding: 8px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .planche-image { transition: none; } }
+
 /* La fenêtre « Garder en bibliothèque ». */
 .tableau-garder {
     display: flex;

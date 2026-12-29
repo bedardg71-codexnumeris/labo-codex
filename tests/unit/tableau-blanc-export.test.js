@@ -1,5 +1,5 @@
 // Tableau blanc, lot D-a (29 déc. 2026) — ce que l'exportation calcule sans rien dessiner : la page et son sens, les
-// minutes des marqueurs, la place des blocs, le nom du fichier (js/tableau-blanc-export.js).
+// minutes des marqueurs, le nom du fichier (js/tableau-blanc-export.js). La place des images : tableau-blanc-planche-plan.test.js.
 // Les fichiers eux-mêmes, relus : tests/integration/tableau-blanc-export.spec.js.
 
 import { describe, it, expect } from 'vitest';
@@ -56,16 +56,6 @@ describe('la planche', () => {
         expect(X.minutesDesMarqueurs([5.5, 5.7, 9])).toEqual(['0:05,5', '0:05,7', '0:09']);
         expect(X.minutesDesMarqueurs([5.51, 5.57])).toEqual(['0:05,51', '0:05,57']);
         expect(X.minutesDesMarqueurs([65.02, 65.9])).toEqual(['1:05,0', '1:05,9']);
-    });
-
-    it('deux blocs par page, entiers, sans se toucher', () => {
-        const b = X.mettreEnPages(5);
-        expect(b.map((x) => x.page)).toEqual([0, 0, 1, 1, 2]);
-        expect([1, 2, 3, 40].map(X.pagesDeLaPlanche)).toEqual([1, 1, 2, 20]);
-        expect(b[0].boite.y + b[0].boite.h).toBeLessThan(b[1].titreY - 10);
-        expect(b[1].boite.y + b[1].boite.h).toBeLessThanOrEqual(792 - 36 + 1e-6);
-        expect(b[0].boite.x + b[0].boite.l).toBe(612 - 36);
-        expect(b[2]).toEqual({ ...b[0], page: 1 });
     });
 });
 
