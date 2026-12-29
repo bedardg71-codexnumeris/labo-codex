@@ -188,7 +188,7 @@ test.describe('#1014 — le codex emporte la corbeille et la Modélisation', () 
         });
         expect(sortie, 'la sélection a été écrite').not.toBeNull();
         expect(sortie.selection).toBe(true);
-        expect(sortie.listes).toEqual(['fichiersTravaux', 'corbeilleFichiers', 'fichiersModelisation']);
+        expect(sortie.listes).toEqual(['fichiersTravaux', 'corbeilleFichiers', 'fichiersModelisation', 'imagesTableauBlanc']);
         expect(sortie.clesDuDemo, 'T2 : la sélection n\'emporte pas le démo').toEqual([]);
         expect(sortie.entrees).toEqual([
             'travaux/' + MODELE + '.png', 'travaux/' + JETEE + '.png', 'travaux/' + ACTIVE + '.png'

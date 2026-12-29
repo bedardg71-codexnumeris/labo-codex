@@ -80,6 +80,8 @@ describe('#353 Option C volet 3 · set() async tracke son écriture IDB (W1)', (
             memoryCache: new Map(),
             _setLocalStorage() {},
             _pendingWrites: pendingWrites,
+            // Tableau blanc, lot B1 : `set()` demande si la clé se lit à la demande. VRAIE méthode ; « k » n'en est pas une.
+            _estALaDemande: db._estALaDemande, _clesALaDemande: new Set(),
         };
 
         db.set.call(fakeThis, 'k', 'v'); // NON awaité (fire-and-forget)

@@ -127,7 +127,9 @@ describe('#240 — cochage AUTO de la checkbox + mot du jeton cliquable', () => 
     });
 
     it('le tampon texte est rendu en ROUGE par dessinerTamponTexte', () => {
-        const src = lireSource('js/travaux-annotation.js');
+        // Tableau blanc, lot B2 (28 déc. 2026) : le dessin vit dans js/annotation-dessin.js ; Annoter l'appelle.
+        expect(lireSource('js/travaux-annotation.js')).toMatch(/_dessin\(\)\.tamponTexte\(ctxAnnotation, sticker/);
+        const src = lireSource('js/annotation-dessin.js');
         // Couleur rouge imposée + texte du sticker.
         expect(src).toMatch(/fillStyle\s*=\s*['"]#d32f2f['"]/);
         expect(src).toMatch(/fillText\(sticker\.texteTampon/);

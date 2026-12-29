@@ -282,7 +282,8 @@ test.describe('La Modélisation, page jumelle d’Annoter (1.289)', () => {
             tampons: !!document.getElementById('travaux-palette-tampons')
         }))).toEqual({ barre: true, codes: false, tampons: true });
 
-        await page.locator('[data-action="modelisation.fermerVisionneuse"]').click();
+        // ↻ 28 déc. 2026 (tableau blanc, lot B) : « Fermer » ferme ce qui est ouvert, document ou tableau (`modelisation.fermer`).
+        await page.locator('#model-btn-fermer').click();
         expect(await page.evaluate(() => ({
             barreCachee: document.getElementById('model-barre2').classList.contains('u-hide'),
             outils: document.getElementById('model-barre2-outils').children.length,
