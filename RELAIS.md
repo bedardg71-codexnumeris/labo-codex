@@ -7,6 +7,20 @@
 
 ---
 
+## 28 DÉC. 2026, 21 H 45 (Claude Code, nuage) : **1.309.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `c66fa009e`, après un second passage de deux demi-morceaux
+
+Mandat : `plans de travail/MANDAT-2026-12-28-assemblage-1.309.0.md` (Grégoire, 28 déc., 15 h 19 : « j'approuve l'assemblage, les versions et la mise en ligne », pour la 1.309.0 et la 1.310.0 ; Nouvelles des deux versions validées à 15 h 26). **`assemblage/1.309.0-2026-12-28` est sur `main`** (`60207873a`). Rapport : `plans de travail/RAPPORT-2026-12-28-assemblage-1.309.0.md`. ⚠ La 1.310.0 (`assemblage/1.310.0-2026-12-28`, comparaison des trimestres) est assemblée d'avance ; elle doit reprendre ce `main` avant son verdict.
+
+- **Contenu** : le menu du tableau de notation (demande 329) et le lot B de janvier (334, 335, 339, 340, 343). Onze fiches cochées ou fermées au BACKLOG ; #425 reste ouverte (direction D livrée), #283 attend un coup d'œil sur l'iPad.
+- **Verdict** : 2 682 essais, 2 629 verts, 33 au second essai, 20 rouges connus, 0 neuf, 86 sautés. Vitest 16 853. Deux demi-morceaux (11a, 12b) étaient rouges hors base au premier passage ; rejoués une fois chacun avec l'accord de Grégoire (21 h 29), verts du premier coup.
+- **Bancs à accorder, non corrigés** : `parcours-5-monter-ton-cours-2026-11-09:216`, ligne 178 (double-clic probable sur un bloc encore en mouvement ; attendre que la poignée soit posée, remède au § 0.3 du rapport) et ligne 123 (le titre d'un bloc neuf n'a pas toujours le focus, sur la version d'avant aussi, cause non cherchée) ; `bulle-fixe-2026-11-19:28` (rouge 4 fois sur 8 sur la 1.308.0).
+- **Mémoire du Mac** : le premier passage s'est arrêté à 58 % après six demi-morceaux ; repris à 4a après un second redémarrage, sans rien perdre, parce que la branche n'avait pas bougé.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **En ligne** : Netlify `6b331d3bf4bbc60795af2aa6`, production, version 1.309.0 (build 1228-1525). Fichiers servis non comparés (hôte fermé à la session).
+- **Non couvert par le verdict** : Safari réel et l'iPad (essais de Grégoire, à la fin du mandat).
+
+---
+
 ## 28 DÉC. 2026, 11 H 45 (Claude Code, nuage) : **1.308.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `db60b932f`
 
 Mandat : `plans de travail/MANDAT-2026-12-27-assemblage-1.308.0.md` (Grégoire, 27 déc., 20 h 23 : « Oui, si Safari est vert », pour cette version seulement ; 28 déc., 7 h 35 : « Oui, dans la 1.308.0 » pour la demande 328 ; Nouvelles validées le 27 à 20 h 23, mots de la navigation le 28 à 2 h 32). **`assemblage/1.308.0-2026-12-27` est sur `main`** (`37e584651`). Rapport : `plans de travail/RAPPORT-2026-12-28-assemblage-1.308.0.md`. ⚠ La version suivante doit partir de ce `main` ; la demande 326 vise encore la branche d'assemblage, à rediriger vers `main`.
