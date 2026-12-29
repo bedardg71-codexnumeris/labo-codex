@@ -9,9 +9,9 @@ Plan : `PLAN-2026-12-28-essais-instables.md` (Bibliothèque du projet). Tout est
 | 356 | #1364 (clic perdu dans le devis), #1356 (bulle d'aide orpheline) | Codée ; essais neufs rouges sans, 40 verts sur 40 avec |
 | 357 | `bulle-fixe`, #1275 (place des bulles de parcours) | Codée ; 30 verts sur 30, 42 fichiers de parcours rejoués |
 | 358 | #1351, #1361, #1386, journal pour #1344, #1296, #1357 | Codée ; #1361 non prouvé |
-| à venir | #1354, #1284 (pied de page) | Attend la réponse de Grégoire sur ce que le pied doit garantir |
+| 359 | #1354, #1284 (pied de page) | Codée selon le choix de Grégoire (« Ce qu'il montre aujourd'hui », 29 déc.) ; cinq essais verts, rouges quand le pied est cassé exprès ; le pied affiché ne change pas |
 
-Les trois s'assemblent sans conflit. Assemblées : 49 essais verts, dont celui des notes de la démo (aucune note ne change). Les PR du tableau blanc n'ont pas d'autre conflit que ceux qu'elles ont déjà avec la 1.310.0.
+Les quatre s'assemblent sans conflit. Les trois premières assemblées : 49 essais verts, dont celui des notes de la démo (aucune note ne change). Les PR du tableau blanc n'ont pas d'autre conflit que ceux qu'elles ont déjà avec la 1.310.0.
 
 ## Causes établies
 
@@ -32,7 +32,7 @@ Les trois s'assemblent sans conflit. Assemblées : 49 essais verts, dont celui d
 
 Dix passages sans reprise pour chacun, puis un verdict vert du premier coup avant de fermer une fiche ou de la sortir de la base.
 
-- Corrigées : #1364, #1356, `bulle-fixe`, #1275, #1351, #1361, #1386.
+- Corrigées : #1364, #1356, `bulle-fixe`, #1275, #1351, #1361, #1386, #1354, #1284.
 - Semblent réglées : #1345, #1352, #1355, #1360.
 - Sans cause : #1344, #1296, #1357, #1349.
 
@@ -43,4 +43,6 @@ Sur l'iPad, après l'assemblage : « Découvrir » couché, « Des commentaires 
 - `bulle-et-bandeau`, « Ton trimestre » à 820 × 1180 : instable aussi sur `main` (2 rouges sur 8). La page s'arrête à 253 ou à 335 px de défilement ; à 253, la bulle est coupée et son texte défile.
 - `je-regarde-cours` (deux tailles) et `nous-faisons-donnees` (quatre essais) : rouges dans le nuage, sur `main` aussi, et absents de la base de Linux.
 
-Le BACKLOG et la base des échecs connus ne sont pas touchés : à cocher après le verdict du Mac.
+Le BACKLOG et la base des échecs connus ne sont pas touchés : à cocher après le verdict du Mac. L'essai du pied d'`accueil-epure` a changé de titre : son ancienne entrée de `playwright-baseline.json` est à retirer.
+
+Dans le nuage, si WebKit plante au chargement (« Page crashed », instruction illégale de llvmpipe) : lancer les essais avec `GALLIUM_OVERRIDE_CPU_CAPS=avx`.
