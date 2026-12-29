@@ -58,3 +58,34 @@ for (const [l, h] of ECRANS) {
         expect(r.fleches, 'la flèche suit son point').toBeGreaterThan(1);
     });
 }
+
+// 29 DÉC. 2026, LA PLACE DES POINTS EST TIRÉE AU HASARD à chaque dessin de la bande : un seul dessin par passage laissait
+// au sort le verdict de l'essai ci-dessus (à 1180 × 620, 5 passages rouges sur 11). Deux causes, corrigées :
+//   · le trajet des points se mesurait à un demi-pixel près d'un passage à l'autre (`trajetDe`, js/parcours-moteur.js),
+//     assez pour départager autrement deux places qui se valent : la bulle allait et venait ;
+//   · collée aux points de l'assiduité, la bulle en couvrait deux de la bande voisine (`departage`, js/parcours-decouvrir.js).
+// Ici, vingt dessins : à chacun, la bulle a une place, et aucun point n'est sous elle.
+// Break-test (29 déc. 2026) : `departage` retiré → ROUGE.
+test('bulle 1 de « Découvrir », 1180 × 620 : vingt dessins de la bande, jamais un point sous la bulle', async ({ page }) => {
+    await ouvrirEspaceVide(page, 1180, 620);
+    await ouvrirPanneau(page);
+    await carte(page, 'decouvrir').locator('.assistance-parcours-bouton').click();
+    await attendreEtape(page, 1, 8, "Ta classe d'un coup d'œil");
+    const couverts = await page.evaluate(async () => {
+        const points = () => [...document.querySelectorAll('#section-suivi .barre-indicateur .barre-etudiant[data-da]')];
+        const res = [];
+        for (let n = 0; n < 20; n++) {
+            const ancien = points()[0];
+            await window.chargerTableauBordApercu();
+            const depart = ParcoursMoteur.placement().passages;
+            while (ParcoursMoteur.placement().passages < depart + 3) await new Promise((f) => setTimeout(f, 40));
+            const rb = document.getElementById('parcours-bulle').getBoundingClientRect();
+            const pts = points();
+            res.push({ neufs: pts.length > 0 && pts[0] !== ancien, sous: pts.map((p) => p.getBoundingClientRect())
+                .filter((p) => p.right > rb.left && p.left < rb.right && p.bottom > rb.top && p.top < rb.bottom).length });
+        }
+        return res;
+    });
+    expect(couverts.every((c) => c.neufs), 'la bande est redessinée à chaque tour').toBe(true);
+    expect(couverts.map((c) => c.sous), 'points sous la bulle, dessin par dessin').toEqual(Array(20).fill(0));
+});
