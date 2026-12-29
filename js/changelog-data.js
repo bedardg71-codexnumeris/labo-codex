@@ -21,8 +21,8 @@
 
     var CHANGELOG = [
         {
-            // 1.311 (29 déc. 2026 : demandes n° 326, 332, 337, 344, 346, 348, 350, 352, 356 à 360, 362 et trois petits restes).
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.311.0 » : PAS ENCORE VALIDÉS par Grégoire.
+            // 1.311 (29 déc. 2026 : demandes n° 326, 332, 337, 344, 346, 348, 350, 352, 356 à 360, 362, 364, 368 et 370).
+            // Titre et lignes validés par Grégoire le 29 déc. à 10 h 25, tels que soumis à 10 h 02 ; « Fond », « Texte dans Annoter » et « Mise à jour » ont bougé depuis.
             version: '1.311',
             couleur: 'vert',
             titre: 'Un tableau vide pour écrire devant le groupe',
