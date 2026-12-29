@@ -769,6 +769,7 @@
         zones: function () { return [boutonVerrou()]; },
         contour: boutonVerrou,
         nommeLeContour: false,
+        entiere: true,   // #1385 : voir ETAPE_7_SANS_FICHIER
         atteint: verrouPose
     };
 
@@ -780,6 +781,10 @@
         zones: function () { return [boutonVerrou()]; },
         contour: boutonVerrou,
         nommeLeContour: false,
+        // #1385 (28 déc. 2026) : la bulle garde son texte entier. Limitée à la bande libre au-dessus de la section
+        // « Rétroaction » (384 px à 1180 × 820, 254 px à 1180 × 690), elle coupait ses deux dernières phrases et la
+        // consigne, qui seule dit où est le cadenas : il est plus haut, hors de la vue, quand on lit la section.
+        entiere: true,
         atteint: verrouPose
     };
 

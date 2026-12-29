@@ -929,7 +929,9 @@
     ];
 
     var ETAPES = [
-        etape(MECANIQUE[0], { titre: T_P[0].titre, lieu: true, lieuSuite: T_P[0].lieuSuite, lignes: function () { return lignesDe(T_P[0].lignes, [null, null, null, null, null, pastillesOuvertes]); } }),
+        // #1385 (28 déc. 2026) : `entiere`. Limitée à la bande libre au-dessus de la rangée de « Détails » (254 px à
+        // 1180 × 820), la première bulle ne montrait qu'une ligne de son texte sous son en-tête.
+        etape(MECANIQUE[0], { titre: T_P[0].titre, lieu: true, entiere: true, lieuSuite: T_P[0].lieuSuite, lignes: function () { return lignesDe(T_P[0].lignes, [null, null, null, null, null, pastillesOuvertes]); } }),
         etape(MECANIQUE[1], { titre: T_P[1].titre, confirme: confirmation(1, T_P[1].confirme),
             lignes: function () { return lignesDe(T_P[1].lignes, [null, null, null, null, profilQuelconqueOuvert, profilQuelconqueOuvert]); } }),
         etape(MECANIQUE[2], { titre: T_P[2].titre, confirme: confirmation(2, T_P[2].confirme), lieu: true, amener: true, lieuSuite: T_P[2].lieuSuite,

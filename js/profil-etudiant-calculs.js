@@ -854,28 +854,13 @@ function _normaliserNomCritere(nom) {
  * ↻ 1.300 (décision de Grégoire du 24 déc. 2026, 8 h 48) : le rapprochement « l'un commence par l'autre »
  * (« structure » répondait à « structuredutexte ») est retiré des deux lecteurs qui passent par ici
  * (`trouverCritereDepistage` et le suivi des fondations).
- * LE STOCK : rien n'est réécrit. Une copie dont un critère ne répondait à la grille de dépistage que par le début de
- * son nom n'est plus lue pour ce critère ; `RapprochementCriteres.verifier()` (js/rapprochement-criteres-mesure.js)
- * en donne la liste. Lui seul rappelle l'ancienne règle, le temps d'une mesure en lecture seule
- * (`mesurerAvecRapprochementParLeDebut`) ; l'outil et ce rappel partent ensemble quand la fiche se ferme.
+ * LE STOCK : rien n'est réécrit. Une évaluation dont un critère ne répondait à la grille de dépistage que par le début
+ * de son nom n'est plus lue pour ce critère ; l'avis de Suivi › Dépistage le nomme (#1391,
+ * js/depistage-criteres-voisins.js). L'outil de console et le rappel de l'ancienne règle sont partis avec lui
+ * (lot B de janvier, 28 déc. 2026).
  */
-let _rapprochementParLeDebut = false;
-
 function _nomsDeCritereSeRepondent(nomA, nomB) {
-    if (nomA === nomB) return true;
-    return _rapprochementParLeDebut && (nomA.startsWith(nomB) || nomB.startsWith(nomA));
-}
-
-/**
- * Fait tourner `fn` comme AVANT la 1.300, quand deux noms se répondaient aussi par leur début, puis rétablit la
- * règle, même sur une erreur. Synchrone : `fn` ne doit rien attendre. N'écrit rien.
- * @param {Function} fn
- * @returns {*} ce que rend `fn`
- */
-function mesurerAvecRapprochementParLeDebut(fn) {
-    const avant = _rapprochementParLeDebut;
-    _rapprochementParLeDebut = true;
-    try { return fn(); } finally { _rapprochementParLeDebut = avant; }
+    return nomA === nomB;
 }
 
 /**
@@ -904,7 +889,7 @@ function trouverCritereDepistage(nomCritere, grille) {
         return !!nomRef && _nomsDeCritereSeRepondent(nomRef, nomEval);
     });
     if (!reference) {
-        if (!_rapprochementParLeDebut) console.warn(`  ⚠️ Critère "${nomCritere}" non trouvé dans grille de référence`);
+        console.warn(`  ⚠️ Critère "${nomCritere}" non trouvé dans grille de référence`);
         return null;
     }
     return estCritereSurveilleParDepistage(reference) ? reference : null;
@@ -2737,7 +2722,6 @@ window.convertirNiveauEnScore = convertirNiveauEnScore;
 window.tableConversionPourEvaluation = tableConversionPourEvaluation;
 window.scoreCritereEvaluation = scoreCritereEvaluation;
 window.trouverCritereDepistage = trouverCritereDepistage;   // #740 — l'appariement partagé des lecteurs
-window.mesurerAvecRapprochementParLeDebut = mesurerAvecRapprochementParLeDebut;   // #1322 — la mesure de RapprochementCriteres, en lecture seule
 // #542 A3 — consommée par `profil-etudiant-sections-affichage.js` (carte RàI).
 window.diagnostiquerConversionNiveaux = diagnostiquerConversionNiveaux;
 window.calculerMoyennesCriteres = calculerMoyennesCriteres;

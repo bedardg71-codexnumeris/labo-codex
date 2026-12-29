@@ -3389,6 +3389,28 @@ var LISTES_PAR_CONTENU = {
     }
 };
 
+/** #1395 — la clé des séances verrouillées d'un groupe-cours (`<trim>_datesVerrouillees_gc_<id>`), ou la nue d'avant. */
+function _estCleDesVerrous(nomCle) {
+    return /^datesVerrouillees(_gc_.+)?$/.test(_nomDeBase(nomCle));
+}
+
+/**
+ * La règle d'une liste qui se réunit par contenu, ou undefined. #1395 : les séances verrouillées (des dates en texte)
+ * se réunissent telles quelles, celles d'ici d'abord : une séance verrouillée d'un côté le reste.
+ */
+function _regleParContenu(nomCle, ici, labas) {
+    var regle = LISTES_PAR_CONTENU[_nomDeBase(nomCle)];
+    if (regle) return regle;
+    var deDates = function(l) { return Array.isArray(l) && l.every(function(d) { return typeof d === 'string'; }); };
+    if (_estCleDesVerrous(nomCle) && deDates(ici) && deDates(labas)) return function(liste) { return liste; };
+    return undefined;
+}
+
+/** Le nom sous lequel une clé a ses mots (`MOTS_DES_ELEMENTS`) : son nom de base, sauf les verrous d'un groupe-cours. */
+function _baseDesMots(nomCle) {
+    return _estCleDesVerrous(nomCle) ? 'datesVerrouillees' : _nomDeBase(nomCle);
+}
+
 // Ce que la fusion compte, en mots d'utilisateur ; le reste est nommé par LIBELLES_DES_CLES (#1186).
 var MOTS_DES_ELEMENTS = {
     evaluationsSauvegardees: ['évaluation', 'évaluations'],
@@ -3399,6 +3421,9 @@ var MOTS_DES_ELEMENTS = {
     chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation'],   // #1186 : le mot de l'écran Rythme
     dossiersService: ['dossier d\'aide', 'dossiers d\'aide'],   // 1.290, lot B : une rangée par dossier qui diffère
     groupeEtudiants: ['élève', 'élèves'],   // 1.299, lot B bis : la liste des élèves se réunit élève par élève
+    presences: ['présence', 'présences'],   // #1395 : les présences se réunissent fiche par fiche
+    seancesDePresences: ['séance de présences', 'séances de présences'],   // #1395 : une rangée tranchée pour l'autre codex
+    datesVerrouillees: ['séance verrouillée', 'séances verrouillées'],   // #1395 : un verrou posé d'un côté le reste
     registreLongitudinal: ['suivi longitudinal', 'suivis longitudinaux']   // lot C des suivis : une rangée par suivi peut-être fermé ici
 };
 
@@ -3502,7 +3527,7 @@ function _analyserFusion(local, externe, options) {
     var horsFusion = _partDuDemo(local).cles;
     var res = {
         identiques: 0, importees: [], ajouts: {}, parContenu: {}, conflits: [], vignettes: {},
-        versLaCorbeille: {}, calculees: [], appareil: [], auxArchives: 0, palette: null, dossiers: null, registre: null
+        versLaCorbeille: {}, calculees: [], appareil: [], auxArchives: 0, palette: null, dossiers: null, registre: null, presences: {}
     };
     // #1183 : la palette des tampons d'un bloc, hors de la boucle des clés.
     // 1.290, lot B : les dossiers d'aide aussi, réunis par leur écrivain.
@@ -3539,7 +3564,7 @@ function _analyserFusion(local, externe, options) {
         if (_jsonStable(valeurIci) === _jsonStable(externe[nomCle])) { res.identiques++; continue; }
         if (famille === 'vignette') { res.vignettes[nomCle] = nomCle.slice('thumbnail_'.length); continue; }
 
-        var regle = LISTES_PAR_CONTENU[_nomDeBase(nomCle)];
+        var regle = _regleParContenu(nomCle, valeurIci, externe[nomCle]);
         if (regle && Array.isArray(valeurIci) && Array.isArray(externe[nomCle])) {
             var dejaIci = {};
             valeurIci.forEach(function(e) { dejaIci[_jsonStable(e)] = true; });
@@ -3550,22 +3575,26 @@ function _analyserFusion(local, externe, options) {
             continue;
         }
 
-        // 1.299, lot B bis (décision de Grégoire, 25 déc. 2026) : les élèves se réunissent par DA, « comme le reste ».
-        if (_estListeDEleves(nomCle, valeurIci, externe[nomCle])) {
-            _comparerLesEleves(nomCle, valeurIci, externe[nomCle], res);
-            continue;
-        }
-
-        if (_estListeAId(valeurIci) && _estListeAId(externe[nomCle])) {
-            _comparerListeAId(nomCle, valeurIci, externe[nomCle], _estListeDeFichiers(nomCle) ? auxArchives : {}, res);
-            continue;
-        }
+        if (_comparerLesListes(nomCle, valeurIci, externe[nomCle], auxArchives, res)) continue;
 
         res.conflits.push({ cle: nomCle });
     }
 
     _verserALaCorbeille(local, externe, res);
     return res;
+}
+
+/** Deux listes qui se réunissent élément par élément (élèves, présences, listes à id) : comparées dans `res`. Faux sinon. */
+function _comparerLesListes(nomCle, ici, labas, auxArchives, res) {
+    // 1.299, lot B bis (décision de Grégoire, 25 déc. 2026) : les élèves se réunissent par DA, « comme le reste ».
+    if (_estListeDEleves(nomCle, ici, labas)) { _comparerLesEleves(nomCle, ici, labas, res); return true; }
+    // #1395 (décision de Grégoire, 28 déc. 2026) : les présences se réunissent fiche par fiche, la séance en désaccord se montre.
+    if (_estListeDePresences(nomCle, ici, labas)) { _comparerLesPresences(nomCle, ici, labas, res); return true; }
+    if (_estListeAId(ici) && _estListeAId(labas)) {
+        _comparerListeAId(nomCle, ici, labas, _estListeDeFichiers(nomCle) ? auxArchives : {}, res);
+        return true;
+    }
+    return false;
 }
 
 /**
@@ -3602,6 +3631,142 @@ function _comparerLesEleves(nomCle, ici, labas, res) {
         if (parDa[da] !== _jsonStable(e)) res.conflits.push({ cle: nomCle, id: da });
     });
     if (ajouts.length > 0) res.ajouts[nomCle] = ajouts;
+}
+
+/* ----- #1395 : les présences à la réunion de deux codex ----- */
+
+var CLE_DES_PRESENCES = 'presences';
+
+/** Une fiche de compensation d'absence (#978) : elle n'est pas la fiche de l'appel (saisie-presences.js, `estCompensationIntervention`). */
+function _estCompensation(p) {
+    return !!p && p.facultatif === true && !!p.interventionId;
+}
+
+/**
+ * L'identité d'une présence : l'élève (DA), la date et le groupe-cours ; une fiche de compensation porte en plus son
+ * intervention, et ne remplace donc jamais la présence de la séance. undefined sans DA ou sans date.
+ */
+function _identDeLaPresence(p) {
+    var da = _daDe(p);
+    if (da === '' || typeof p.date !== 'string' || p.date === '') return undefined;
+    return da + '|' + p.date + '|' + (p.coursId || '') + (_estCompensation(p) ? '|i:' + p.interventionId : '');
+}
+
+/** Les deux listes de présences d'un même trimestre, chaque fiche avec son élève et sa date (une liste au moins non vide). */
+function _estListeDePresences(nomCle, ici, labas) {
+    if (_nomDeBase(nomCle) !== CLE_DES_PRESENCES || !Array.isArray(ici) || !Array.isArray(labas)) return false;
+    var deFiches = function(l) { return l.every(function(p) { return _identDeLaPresence(p) !== undefined; }); };
+    return deFiches(ici) && deFiches(labas) && ici.length + labas.length > 0;
+}
+
+/**
+ * La fiche d'ici qui est la même présence que celle de l'autre codex, ou undefined. Une fiche d'avant le groupe-cours
+ * (sans `coursId`) et une fiche du même élève à la même date qui en porte un sont la même présence : les garder toutes
+ * deux doublerait la séance. Une compensation ne répond qu'à elle-même.
+ */
+function _laMemePresence(ici, p) {
+    var ident = _identDeLaPresence(p);
+    var exacte = ici.find(function(q) { return _identDeLaPresence(q) === ident; });
+    if (exacte || _estCompensation(p)) return exacte;
+    var da = _daDe(p);
+    return ici.find(function(q) {
+        return !_estCompensation(q) && _daDe(q) === da && q.date === p.date && (!p.coursId || !q.coursId);
+    });
+}
+
+/** Deux fiches de la même présence disent-elles la même chose ? Le groupe-cours qui manque à l'une ne compte pas. */
+function _presencesPareilles(a, b) {
+    if (!a.coursId || !b.coursId) {
+        a = Object.assign({}, a); b = Object.assign({}, b);
+        delete a.coursId; delete b.coursId;
+    }
+    return _jsonStable(a) === _jsonStable(b);
+}
+
+/** La séance d'une présence en désaccord : sa date et son groupe-cours (celui de la fiche qui en porte un). */
+function _seanceDe(ici, labas) {
+    return labas.date + '|' + (ici.coursId || labas.coursId || '');
+}
+
+/**
+ * #1395 — deux listes de présences réunies (fonction pure). Une saisie présente d'un seul côté vient ; deux saisies
+ * pareilles n'en font qu'une ; deux saisies qui se contredisent gardent celle d'ici, sauf si `prendreLAutre(séance)` :
+ * alors chaque fiche en désaccord de cette séance prend celle de l'autre codex. Une saisie retirée d'un seul côté
+ * REVIENT : rien ne garde la trace d'un retrait (comme les élèves, 25 déc. 2026). Les fiches d'ici gardent leur ordre.
+ * @returns {{liste: Object[], ajouts: Object[], seances: string[], desaccords: Array<{seance: string, ici: Object, autre: Object}>, change: boolean}}
+ */
+function _reunirLesPresences(ici, labas, prendreLAutre) {
+    var liste = ici.slice();
+    var ajouts = [], desaccords = [], seances = [], vues = {}, change = false;
+    labas.forEach(function(p) {
+        var ident = _identDeLaPresence(p);
+        if (_a(vues, ident)) return;
+        vues[ident] = true;
+        var meme = _laMemePresence(ici, p);
+        if (!meme) { ajouts.push(p); liste.push(p); change = true; return; }
+        if (_presencesPareilles(meme, p)) return;
+        var seance = _seanceDe(meme, p);
+        desaccords.push({ seance: seance, ici: meme, autre: p });
+        if (seances.indexOf(seance) === -1) seances.push(seance);
+        if (!prendreLAutre || !prendreLAutre(seance)) return;
+        var rang = liste.indexOf(meme);
+        liste[rang] = (!p.coursId && meme.coursId) ? Object.assign({}, p, { coursId: meme.coursId }) : p;
+        change = true;
+    });
+    return { liste: liste, ajouts: ajouts, seances: seances, desaccords: desaccords, change: change };
+}
+
+/** #1395 — les présences à l'analyse : celles qui viennent sont comptées, chaque séance en désaccord est une rangée. */
+function _comparerLesPresences(nomCle, ici, labas, res) {
+    var r = _reunirLesPresences(ici, labas, null);
+    if (r.ajouts.length > 0) res.ajouts[nomCle] = r.ajouts;
+    r.seances.forEach(function(seance) { res.conflits.push({ cle: nomCle, id: seance }); });
+    res.presences[nomCle] = true;
+}
+
+function _estConflitDePresences(c) { return _nomDeBase(c.cle) === CLE_DES_PRESENCES && c.id !== undefined; }
+
+/** #1395 — les présences à l'écriture, recalculées sur la liste LUE : une saisie faite pendant la fusion n'est pas écrasée. */
+function _valeurDesPresences(nomCle, lue, labas, choix) {
+    var r = _reunirLesPresences(Array.isArray(lue) ? lue : [], Array.isArray(labas) ? labas : [], function(seance) {
+        return choix[nomCle + '\n' + seance] === 'externe';
+    });
+    return r.change ? r.liste : undefined;
+}
+
+/** « 2 périodes », « 1 période, facultative, avec une note » : ce qu'une fiche de présence dit, en mots d'utilisateur. */
+function _direLaPresence(p) {
+    var n = typeof p.periodesPresentes === 'number' ? p.periodesPresentes : null;
+    var mots = [n === null ? (p.heures !== undefined && p.heures !== null ? _valeurCourte(p.heures) + ' h' : 'sans durée')
+        : _valeurCourte(n) + (n > 1 ? ' périodes' : ' période')];
+    if (_estCompensation(p)) mots.push('compensation d\'une absence');
+    else if (p.facultatif === true) mots.push('facultative');
+    if (typeof p.notes === 'string' && p.notes.trim() !== '') mots.push('avec une note');
+    return mots.join(', ');
+}
+
+/** #1395 — la rangée d'une séance dont les présences se contredisent : sa date, et pour chaque élève ce que dit chaque côté. */
+function _decrireLaSeance(c, local, externe) {
+    var r = _reunirLesPresences(Array.isArray(local[c.cle]) ? local[c.cle] : [], Array.isArray(externe[c.cle]) ? externe[c.cle] : [], null);
+    var paires = r.desaccords.filter(function(d) { return d.seance === c.id; });
+    var cleEleves = c.cle.slice(0, c.cle.length - CLE_DES_PRESENCES.length) + CLE_DES_ELEVES;
+    var eleves = (Array.isArray(local[cleEleves]) ? local[cleEleves] : []).concat(Array.isArray(externe[cleEleves]) ? externe[cleEleves] : []);
+    var nomDe = function(p) {
+        var e = eleves.find(function(x) { return _daDe(x) === _daDe(p); });
+        return (e && [e.prenom, e.nom].filter(Boolean).join(' ')) || _daDe(p);
+    };
+    var cote = function(lequel) {
+        var dits = paires.slice(0, 4).map(function(d) { return nomDe(d.ici) + ' : ' + _direLaPresence(d[lequel]); });
+        if (paires.length > 4) dits.push('et ' + (paires.length - 4) + (paires.length - 4 > 1 ? ' autres' : ' autre'));
+        return dits.join(' ; ');
+    };
+    var date = String(c.id).split('|')[0];
+    return {
+        titre: 'Présences du ' + _texteCourt(date),
+        qui: paires.length + (paires.length > 1 ? ' élèves n\'ont pas la même saisie des deux côtés.' : ' élève n\'a pas la même saisie des deux côtés.'),
+        ici: { texte: 'La saisie d\'ici', detail: cote('ici') }, autre: { texte: 'La saisie de l\'autre codex', detail: cote('autre') },
+        recente: null
+    };
 }
 
 /**
@@ -3704,9 +3869,10 @@ function _valeurApresFusionDeLaCle(nomCle, lue, externe, analyse, choix, manquan
         return externe[nomCle];
     }
     if (analyse.parContenu[nomCle]) {
-        var regle = LISTES_PAR_CONTENU[_nomDeBase(nomCle)];
+        var regle = _regleParContenu(nomCle, [], externe[nomCle]);
         return _unionParContenu(Array.isArray(lue) ? lue : [], externe[nomCle], regle);
     }
+    if (analyse.presences && analyse.presences[nomCle]) return _valeurDesPresences(nomCle, lue, externe[nomCle], choix);   // #1395
     if (_a(analyse.vignettes, nomCle)) {
         return _copiesPrisesDeLAutre(analyse, choix)[analyse.vignettes[nomCle]] ? externe[nomCle] : undefined;
     }
@@ -3794,7 +3960,7 @@ function _nouveauBilan() { return { comptes: {}, noms: [], n: 0 }; }
 /** Des éléments d'une liste : comptés si la liste a ses mots, sinon nommés avec leur nombre. */
 function _compter(bilan, nomCle, n) {
     if (n <= 0) return;
-    var base = _nomDeBase(nomCle);
+    var base = _baseDesMots(nomCle);
     if (_a(MOTS_DES_ELEMENTS, base)) bilan.comptes[base] = (bilan.comptes[base] || 0) + n;
     else bilan.noms.push(_libelleDeLaCle(nomCle) + ' (' + n + ')');
     bilan.n += n;
@@ -3804,7 +3970,7 @@ function _compter(bilan, nomCle, n) {
 function _compterLaCleEntiere(bilan, nomCle, v) {
     if (_familleDeLaCle(nomCle) === 'vignette') return;
     if (v === null || v === undefined || (typeof v === 'object' && Object.keys(v).length === 0)) return;
-    if (_a(MOTS_DES_ELEMENTS, _nomDeBase(nomCle)) && Array.isArray(v)) { _compter(bilan, nomCle, v.length); return; }
+    if (_a(MOTS_DES_ELEMENTS, _baseDesMots(nomCle)) && Array.isArray(v)) { _compter(bilan, nomCle, v.length); return; }
     bilan.noms.push(_libelleDeLaCle(nomCle));
     bilan.n += 1;
 }
@@ -3813,6 +3979,7 @@ function _compterLaCleEntiere(bilan, nomCle, v) {
 function _compterLaVersionRetenue(remplacees, c) {
     // 1.290, lot B : les réglages d'un service d'aide ne sont pas un dossier.
     if (_estConflitDeDossiers(c) && String(c.id).indexOf('S|') === 0) { remplacees.noms.push('les réglages d\'un service d\'aide'); remplacees.n += 1; return; }
+    if (_estConflitDePresences(c)) { _compter(remplacees, 'seancesDePresences', 1); return; }   // #1395 : une séance, pas une fiche
     if (c.id !== undefined) _compter(remplacees, c.cle, 1);
     else { remplacees.noms.push(_libelleDeLaCle(c.cle)); remplacees.n += 1; }
 }
@@ -4135,6 +4302,7 @@ function _decrireLeConflit(c, local, externe) {
     var d = c.cle === CLE_DE_LA_PALETTE ? _decrireLaPalette(local, externe)
         : _estConflitDeDossiers(c) ? _decrireLeDossier(c, local, externe)
         : _estConflitDuRegistre(c) ? _decrireLeSuivi(c, local, externe)
+        : _estConflitDePresences(c) ? _decrireLaSeance(c, local, externe)
         : (c.id === undefined ? _decrireLaCle(c.cle, local[c.cle], externe[c.cle]) : _decrireLElement(c, local, externe));
     d.cle = _cleDuConflit(c);
     return d;

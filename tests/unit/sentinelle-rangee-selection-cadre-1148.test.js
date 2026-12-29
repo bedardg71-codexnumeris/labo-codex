@@ -124,3 +124,15 @@ describe('#1148 · E — l\'apparence de la rangée tient dans le Cadre', () => 
         expect(gc).not.toMatch(/Gérez|dropdown de l/);
     });
 });
+
+/* #879 (lot B de janvier, 28 déc. 2026) : « + Nouveau profil » et « + Nouveau groupe » restaient gris à côté des
+   quatre autres boutons de création du Cadre, pleins. Tous les boutons « + Nouveau… » d'une rangée sont principaux. */
+describe('#879 — tous les boutons « + Nouveau… » des rangées sont pleins', () => {
+    const boutons = [...html.matchAll(/<button\b[^>]*\brangee-selection-nouveau\b[^>]*>/g)].map(m => m[0]);
+    it('il y en a au moins onze (six au Cadre, cinq au matériel)', () => {
+        expect(boutons.length).toBeGreaterThanOrEqual(11);
+    });
+    it('aucun n\'est secondaire', () => {
+        expect(boutons.filter(b => !/\bbtn-principal\b/.test(b) || /\bbtn-secondaire\b/.test(b))).toEqual([]);
+    });
+});

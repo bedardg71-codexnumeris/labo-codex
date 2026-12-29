@@ -519,3 +519,44 @@ describe('#898 · F — uiDialogues.demanderChoix', () => {
         expect(await m2.lire()).toBeNull();
     });
 });
+
+/* ============================================================================================= */
+/* #1384 (lot B de janvier, 28 déc. 2026) — le récapitulatif d'un modèle adopté disait « Approche : undefined » :
+   l'adoption ne pose aucune réponse d'assistant. La section se lit maintenant dans le gabarit, et « Créer »
+   écrit la même pratique qu'avant (la section est une lecture). Rangé ici pour le banc : mêmes modules réels. */
+describe('#1384 — le récapitulatif d\'un modèle adopté lit le gabarit', () => {
+    for (const [modeleId, nombre] of [['STD-n-meilleurs', 7], ['STD-n-recents', 5]]) {
+        it(`${modeleId} : l'approche, le nombre retenu et la règle paraissent, jamais « undefined »`, () => {
+            const b = monter(jeuSTD());
+            const r = { nom: 'Adoptée', modeleChoisi: modeleId };
+            b.win.preparerAdoptionModele(r);
+            expect(r._modeleAdopte).toBe(true);
+            const html = b.win.sectionConfigurationDuRecapitulatif(r);
+            expect(html).not.toMatch(/undefined/);
+            expect(html).toContain(b.win.motsPoolStd().approche);
+            expect(html).toContain('</strong> ' + nombre + '</p>');
+            expect(html).toContain(modeleId === 'STD-n-recents' ? b.win.motsPoolStd().modeDerniers : b.win.motsPoolStd().modeMeilleurs);
+            // Garde : c'est bien l'adoption qui manquait de réponses (le symptôme d'avant).
+            expect(b.win.genererSectionConfiguration(r)).toMatch(/undefined/);
+        });
+        it(`${modeleId} : lire la section ne change ni les réponses ni la pratique créée`, async () => {
+            const sans = monter(jeuSTD(), { reponse: () => 'E1' });
+            const temoin = await adopterParAssistant(sans, modeleId);
+            const b = monter(jeuSTD(), { reponse: () => 'E1' });
+            const r = { nom: 'Adoptée ' + modeleId, modeleChoisi: modeleId };
+            b.win.preparerAdoptionModele(r);
+            const avant = JSON.stringify(r);
+            b.win.sectionConfigurationDuRecapitulatif(r);
+            expect(JSON.stringify(r)).toBe(avant);
+            const creee = await adopterParAssistant(b, modeleId);
+            const sansHorloge = (p) => { const c = clone(p); for (const k of ['id', 'dateCreation', 'dateModification']) delete c[k]; return c; };
+            expect(creee).not.toBeNull();
+            expect(sansHorloge(creee)).toEqual(sansHorloge(temoin));
+        });
+    }
+    it('hors adoption, la section reste celle des réponses', () => {
+        const b = monter(jeuSTD());
+        const r = { typePratique: 'standards', approcheEvaluation: 'par-artefacts', nbArtefactsRetenus: 4, modeSelectionPortfolio: 'tous' };
+        expect(b.win.sectionConfigurationDuRecapitulatif(r)).toBe(b.win.genererSectionConfiguration(r));
+    });
+});

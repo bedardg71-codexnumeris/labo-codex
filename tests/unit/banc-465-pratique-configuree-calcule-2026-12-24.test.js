@@ -71,7 +71,7 @@ function lire(pratique, donnees) {
 /** La copie telle que « Dériver une variante » l'écrit (`dupliquerPratique`, js/pratiques.js) ; une maquette adoptée la garde. */
 function copier(original, id) {
     const b = monterBanc({ pratique: original, productions: [], evaluations: [] });
-    let r; try { r = b.win.construireConfigComplete(original); } finally { b.restaurerHorloge(); }
+    let r; try { r = b.win.construireConfigComplete(b.win.formeCanoniqueDeLaPratique(original)); } finally { b.restaurerHorloge(); }   // 28 déc. 2026 : comme `dupliquerPratique`
     const copie = { id, nom: 'Copie', dansBibliotheque: true, type: r.type, variante: r.variante || null,
         calcul_note: r.calcul_note === undefined ? undefined : clone(r.calcul_note), configuration: clone(r.configuration || {}), config: clone(r) };
     if (r.seuils) copie.seuils = clone(r.seuils);
@@ -327,6 +327,18 @@ describe('#465 · 7 — l\'assistant relit une pratique de forme ancienne (CORRI
         const p = SEL(3);
         expect(registre.formeCanoniqueDeLaPratique(p)).toBe(p);
         expect(win.reponsesDepuisPratique(p).nbArtefactsRetenus).toBe(3);
+    });
+    it('une variante dérivée d\'une forme ancienne calcule comme elle (28 déc. 2026 : 75, les 4 meilleures de 4)', () => {
+        const source = lire(ANCIENNE(), PORTFOLIO);
+        expect(source.note).toBe(75);
+        const variante = lire(copier(ANCIENNE(), 'var'), PORTFOLIO);
+        expect([variante.etat, variante.type, variante.methode, variante.P, variante.note])
+            .toEqual([source.etat, source.type, source.methode, source.P, source.note]);
+    });
+    it('`dupliquerPratique` résout sa source par la forme canonique (ce que `copier` rejoue ici)', () => {
+        const corps = tranche(readFileSync(path.join(RACINE, 'js/pratiques.js'), 'utf8'), 'async function dupliquerPratique(', 'await PratiqueManager.sauvegarderPratique(copie);');
+        expect(corps).toMatch(/const originalRelu = [^\n]*formeCanoniqueDeLaPratique\(original\)/);
+        expect(corps).toMatch(/construireConfigComplete\(originalRelu\)/);
     });
     it('la lecture ne réécrit rien : l\'entrée reçue reste telle quelle', () => {
         const p = ANCIENNE(); const avant = JSON.stringify(p);

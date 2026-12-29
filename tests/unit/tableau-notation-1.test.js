@@ -39,13 +39,10 @@ describe('A · l\'écriture d\'un résultat sans grille (pure)', () => {
         expect(donnees.cycleDeLaFamille('STD', ECHELLE)).toEqual(['', 'PS', 'I', 'D', 'M', 'E']);
         expect(donnees.cycleDeLaFamille('SPE', null)).toEqual(['', 'A', 'N']);
     });
-    it('A2 le toucher fait le tour, la case vide comprise ; le clavier vise une lettre unique ou vide', () => {
+    // ↻ 28 déc. 2026 : le toucher ne fait plus le tour des niveaux (il ouvre un menu) ; `valeurSuivante` est retirée.
+    it('A2 le clavier vise une lettre unique ou vide', () => {
         const cycle = donnees.cycleDeLaFamille('STD', ECHELLE);
-        expect(donnees.valeurSuivante(cycle, '')).toBe('PS');
-        expect(donnees.valeurSuivante(cycle, 'E')).toBe('');
-        // Relecture neuve (9 nov.) : un code que le cycle ne porte pas repart du premier niveau ; avant, la case se vidait.
-        expect(donnees.valeurSuivante(cycle, 'inconnu')).toBe('PS');
-        expect(donnees.valeurSuivante([''], 'inconnu')).toBe('');
+        expect(donnees.valeurSuivante, 'le passage au niveau suivant est retiré').toBeUndefined();
         expect(donnees.valeurParTouche(cycle, 'm')).toBe('M');
         expect(donnees.valeurParTouche(cycle, 'p')).toBe('PS');
         expect(donnees.valeurParTouche(cycle, 'Backspace')).toBe('');
@@ -417,7 +414,7 @@ describe('F · les mots validés', () => {
             'La note retient les 4 meilleures productions, et la terminale.',
             'Note provisoire', 'Étudiant·e', 'en attente de résultats', '>Annuler<',
             'Plein : compte dans la note', 'Contour : évaluée, non retenue', 'Pointillé : à saisir', 'Point : évaluée avec une grille',
-            'Touche une case pour changer le niveau. Au clavier : la lettre du niveau, Retour arrière pour vider, les flèches pour se déplacer. ⌘Z annule le dernier geste.'
+            'Touche une case pour choisir le niveau. Au clavier : la lettre du niveau, Retour arrière pour vider, les flèches pour se déplacer. ⌘Z annule le dernier geste.'
         ]) expect(html, mot).toContain(mot);
         expect(html).not.toContain('puis la terminale');
         // 9 nov., 17 h 38 (Grégoire) : « Aucune production n'est encore évaluée. » à la SOURCE, pour tous les écrans ; le tableau
@@ -449,7 +446,7 @@ describe('F · les mots validés', () => {
         expect(ecran.construireHTML({ etat: 'autre-famille' })).toContain('Le tableau de notation sert aux pratiques par niveaux (cumulatives ou hybrides) et par spécifications. Pour la pratique de ce groupe-cours, la Liste reste la vue de tes évaluations.');
         expect(ecran.construireHTML({ etat: 'aucune-pratique' })).toContain('Ce groupe-cours n’a pas de pratique de notation. Choisis-en une dans Conception › Pratiques : le tableau suivra ses réglages.');
         const source = lire('js/tableau-notation.js');
-        expect(source).toContain("aideSpe: 'Touche une case pour changer le résultat. Au clavier : A ou N, Retour arrière pour vider, les flèches pour se déplacer.',");
+        expect(source).toContain("aideSpe: 'Touche une case pour choisir le résultat. Au clavier : A ou N, Retour arrière pour vider, les flèches pour se déplacer.',");
         expect(source).toContain('annulerAuClavier: (raccourci) => `${raccourci} annule le dernier geste.`');
         // Le refus d'une reprise sur un résultat sans grille (validé le 9 nov., 16 h 20).
         // 11 nov. 2026 : le chemin suit la sous-section du tableau.
@@ -520,6 +517,9 @@ describe('F · les mots validés', () => {
         // ↻ 8 déc. 2026 : une seconde marque, pour « fixée par toi · calculée : » (la note retenue, rapport du 8 déc., MOT PROPOSÉ).
         // ↻ 20 déc. 2026 (« Afficher : Niveau | Note chiffrée ») : une troisième, pour `noteChiffreeDite` (ce que le lecteur
         // d'écran lit d'une case en note chiffrée). Les mots de la bascule sont ceux de Grégoire.
+        // ↻ 28 déc. 2026 (le menu au toucher) : une quatrième marque, pour les mots du menu et de sa confirmation. Validés
+        // par Grégoire à 9 h 22 ; la quatrième marque passe aux trois phrases du reçu (« Annuler » à proximité du geste).
+        // ↻ 28 déc. 2026, 10 h 59 : Grégoire a validé aussi les phrases du reçu ; on revient à trois marques.
         expect(marques('js/tableau-notation.js')).toBe(3);
         expect(lire('js/tableau-notation.js')).toContain("`noteChiffreeDite` (ce que le lecteur d'écran lit d'une case) est PROPOSÉ.");
         expect(lire('js/tableau-notation.js')).toContain('la note calculée à côté (dans la case, sous la note). Rien n\'est écrit. Mots PROPOSÉS.');

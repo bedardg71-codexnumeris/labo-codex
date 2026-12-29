@@ -82,7 +82,8 @@ describe('#1182 — le cas du Mac et de l\'iPad', () => {
     });
 
     it('break-test : la décision par clé remise, une des deux séries disparaît (rouge attendu)', () => {
-        const SITE = 'if (_estListeAId(valeurIci) && _estListeAId(externe[nomCle])) {';
+        // #1395 (28 déc. 2026) : la comparaison des listes est sortie dans `_comparerLesListes` ; le site a suivi.
+        const SITE = 'if (_estListeAId(ici) && _estListeAId(labas)) {';
         const ParCle = chargerCodex(null, {}, (s) => {
             expect(s, 'le site du break-test existe').toContain(SITE);
             return s.replace(SITE, 'if (false) {');

@@ -6,13 +6,14 @@
  * (27 nov. 2026, `cleCritere`) ne tenait déjà que l'égalité : les deux lecteurs qui restaient (l'appariement du
  * dépistage, `trouverCritereDepistage`, et le suivi des fondations, `calculerIPB`) la rejoignent.
  *
- * Données fictives ; vrais modules. L'outil de console `RapprochementCriteres.verifier()` garde l'ancienne règle le
- * temps d'une mesure en lecture seule (`mesurerAvecRapprochementParLeDebut`) : il dit ce que ce lot a changé.
+ * Données fictives ; vrais modules. ↻ Lot B de janvier (28 déc. 2026, #1391) : l'outil de console qui rappelait
+ * l'ancienne règle le temps d'une mesure est retiré ; l'avis de Suivi › Dépistage nomme les critères voisins
+ * (tests/unit/sentinelle-1391-avis-criteres-voisins.test.js).
  *
  *   cd tests && npx vitest run unit/noms-de-critere-egalite-seule-1322.test.js
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
@@ -94,24 +95,19 @@ describe('#1322 — le suivi des fondations (IPB) et les moyennes par critère',
     });
 });
 
-describe('#1322 — l\'ancienne règle ne sert plus qu\'à la mesure', () => {
-    it('`mesurerAvecRapprochementParLeDebut` la remet le temps d\'un calcul, puis la retire, même sur une erreur', () => {
-        const { win, store, avant } = monter(PAR_LE_DEBUT);
-        const ancienne = win.mesurerAvecRapprochementParLeDebut(() => win.calculerIPB(DA));
-        expect([ancienne.ipb, ancienne.critereBloque]).toEqual([3, 'Structure du texte']);   // ce que la 1.299 lisait
-        expect(win.calculerIPB(DA).ipb).toBe(0);
-        expect(() => win.mesurerAvecRapprochementParLeDebut(() => { throw new Error('banc'); })).toThrow('banc');
-        expect(win.trouverCritereDepistage('Structure', GRILLE)).toBeNull();
-        expect(store, 'rien n\'est écrit').toEqual(avant);
-    });
-    it('hors de l\'outil de mesure, aucun module ne la rappelle', () => {
+describe('#1322 — l\'ancienne règle est retirée avec son outil de mesure (#1391, 28 déc. 2026)', () => {
+    it('aucun module ne la rappelle, et l\'outil de console n\'existe plus', () => {
         const js = path.join(RACINE, 'js');
-        const fichiers = ['profil-etudiant-calculs.js', 'profil-etudiant-helpers.js', 'interventions.js', 'tableau-bord-apercu.js', 'profil-etudiant-sections-affichage.js'];
+        const fichiers = ['profil-etudiant-calculs.js', 'profil-etudiant-helpers.js', 'interventions.js', 'tableau-bord-apercu.js',
+            'profil-etudiant-sections-affichage.js', 'depistage-criteres-voisins.js'];
         fichiers.forEach((f) => {
             const code = readFileSync(path.join(js, f), 'utf8');
-            const appels = code.split('mesurerAvecRapprochementParLeDebut(').length - 1;
-            expect(appels, f).toBe(f === 'profil-etudiant-calculs.js' ? 1 : 0);   // sa seule définition
+            expect(code, f).not.toMatch(/mesurerAvecRapprochementParLeDebut|_rapprochementParLeDebut|RapprochementCriteres\s*=/);
         });
-        expect(readFileSync(path.join(js, 'rapprochement-criteres-mesure.js'), 'utf8')).toContain('mesurerAvecRapprochementParLeDebut(');
+        expect(existsSync(path.join(js, 'rapprochement-criteres-mesure.js'))).toBe(false);
+        expect(readFileSync(path.join(RACINE, 'index.html'), 'utf8')).not.toContain('rapprochement-criteres-mesure.js');
+        const { win } = monter(PAR_LE_DEBUT);
+        expect(win.mesurerAvecRapprochementParLeDebut).toBeUndefined();
+        expect(win.trouverCritereDepistage('Structure', GRILLE)).toBeNull();
     });
 });
