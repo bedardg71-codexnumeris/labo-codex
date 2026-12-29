@@ -1015,6 +1015,11 @@
         return !refuse;
     }
 
+    /** Le trimestre est-il clos ? Sans le dire : on regarde seulement (la marge d'une vidéo, lot D-b). */
+    function tableauEnLectureSeule() {
+        return !tableau || refuseAuTrimestreClos(window.TableauBlancTableaux.cleContenu(tableau.trimestreId, tableau.id), MOTS_TABLEAU.gesteEcrire, true);
+    }
+
     /* ----- enregistrer ----- */
 
     function surTableauModifie() {
@@ -1153,6 +1158,7 @@
 
         var moteur = window.TableauBlancMoteur.creer(scene, {
             peutEcrire: tableauPeutEcrire,
+            enLectureSeule: tableauEnLectureSeule,
             surModification: surTableauModifie,
             surVue: surVueChangee,
             surSelection: mettreAJourBoutonsDuTableau,

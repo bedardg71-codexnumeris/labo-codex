@@ -31095,6 +31095,9 @@ body.mode-clair {
 .tableau-video-bouton:hover:not(:disabled) { background: rgba(127, 154, 168, 0.25); }
 .tableau-video-bouton:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: -2px; }
 .tableau-video-bouton:disabled { opacity: 0.35; cursor: default; }
+.tableau-video-marge.ouverte { background: rgba(127, 154, 168, 0.35); }
+/* Au doigt, le survol reste collé après la touche : une marge fermée aurait l'air ouverte. */
+@media (hover: none) { .tableau-video-marge:not(.ouverte):hover:not(:disabled) { background: transparent; } }
 .tableau-video-choisir {
     padding: 0 16px;
     background: var(--surface-carte);

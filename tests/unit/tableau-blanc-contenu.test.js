@@ -53,6 +53,52 @@ describe('tableau blanc · la boîte d\'un objet', () => {
     });
 });
 
+describe('tableau blanc · la marge d\'une vidéo (lot D-b)', () => {
+    const video = (id, plus = {}) => Object.assign({ id, k: 'video', nom: 'film.mp4', taille: 1, duree: 9, x: 100, y: 50, l: 200, r: 0.5 }, plus);
+    const enMarge = (id, plus = {}) => Object.assign(trait(id, [220, 40, 0, 260, 40, 0]), { sur: 'v', sl: 200, t: 2, enMarge: true }, plus);
+    const image = (id) => ({ id, k: 'image', img: 'I', x: 250, y: 0, l: 300, r: 1 });
+
+    it('elle est à droite de la vidéo, large de 0,6 fois elle, et n\'est ouverte que si l\'objet le dit', () => {
+        expect(C.boiteDeLaMarge(video('v'))).toEqual([300, 50, 420, 150]);
+        expect([undefined, false, 'oui', true].map((marge) => C.margeOuverte(video('v', { marge })))).toEqual([false, false, false, true]);
+        expect(C.margeOuverte(Object.assign(image('i'), { marge: true }))).toBe(false);
+    });
+
+    it('ce qui commence dedans va à sa vidéo ; fermée, au tableau ou à l\'image dessous ; une autre vidéo passe devant', () => {
+        const ou = (liste, x, y) => { const a = C.attacheAuPoint(liste, x, y); return a && [a.support.id, a.enMarge]; };
+        const ouverte = video('v', { marge: true });
+        expect(ou([ouverte], 350, 100)).toEqual(['v', true]);
+        expect(ou([ouverte], 200, 100)).toEqual(['v', false]);
+        expect(ou([ouverte], 421, 100)).toBeNull();
+        expect(ou([ouverte], 350, 151)).toBeNull();
+        expect(ou([video('v')], 350, 100)).toBeNull();
+        expect(ou([ouverte, image('i')], 350, 100)).toEqual(['v', true]);
+        expect(ou([video('v'), image('i')], 350, 100)).toEqual(['i', false]);
+        expect(ou([video('w', { x: 320 }), ouverte], 350, 100)).toEqual(['w', false]);
+    });
+
+    it('l\'étendue compte une marge ouverte en entier, et rien de ce qui est dans une marge fermée ; le marqueur demeure', () => {
+        expect(C.etendue([video('v', { marge: true })])).toEqual([100, 50, 420, 150]);
+        const liste = [video('v'), enMarge('a')];
+        expect(C.etendue(liste)).toEqual([100, 50, 300, 150]);
+        expect(C.estEnMargeFermee(liste[1], liste)).toBe(true);
+        expect(C.marqueursDe(liste, 'v')).toEqual([2]);
+        const ouverte = [video('v', { marge: true }), enMarge('a')];
+        expect(C.estEnMargeFermee(ouverte[1], ouverte)).toBe(false);
+    });
+
+    it('déplacé, un objet attaché suit son milieu : dans la marge, sur l\'image ; ailleurs ou marge fermée, il ne change pas', () => {
+        const passe = (o, marge = true) => C.accorderALaMarge(o, [video('v', { marge }), o]).enMarge;
+        const a = (x, plus) => enMarge('a', Object.assign({ p: [x, 40, 0, x + 40, 40, 0] }, plus));
+        expect(passe(a(50))).toBe(undefined);
+        expect(passe(a(230, { enMarge: undefined }))).toBe(true);
+        expect(passe(a(400))).toBe(true);
+        expect(passe(a(400, { enMarge: undefined }))).toBe(undefined);
+        expect(passe(a(50), false)).toBe(true);
+        expect(C.accorderALaMarge(trait('libre', [320, 100, 0, 340, 100, 0]), [video('v', { marge: true })]).enMarge).toBe(undefined);
+    });
+});
+
 describe('tableau blanc · toucher', () => {
     it('une ligne se touche près de son tracé, pas dans le vide de sa boîte', () => {
         const l = forme('l', 'ligne', { x2: 100, y2: 100 });

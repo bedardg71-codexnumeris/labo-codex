@@ -299,11 +299,24 @@ function creer(env) {
 
     /**
      * L'objet neuf, attaché à l'image ou à la vidéo qui est sous le point (x, y) s'il y en a une : ce qui commence
-     * dessus la suit, et sur une vidéo il est lié à l'instant arrêté.
+     * dessus, ou dans la marge ouverte d'une vidéo, la suit ; sur une vidéo il est lié à l'instant arrêté.
      */
     function surSonImage(o, x, y) {
-        var image = C.supportAuPoint(env.objets(), x, y);
-        return image ? C.attache(o, image, env.instantDe(image)) : o;
+        var a = C.attacheAuPoint(env.objets(), x, y);
+        return a ? C.attache(o, a.support, env.instantDe(a.support), a.enMarge) : o;
+    }
+
+    /** Un texte neuf touché dans une marge y tient : il va à la ligne à son bord droit. Ailleurs, il n'a pas de largeur. */
+    function editeurNeuf(zone, x, y) {
+        var taille = outils().getTailleTexte() || 14;
+        var e = { zone: zone, objet: null, x: x, y: y, taille: taille, largeur: 0 };
+        var a = C.attacheAuPoint(env.objets(), x, y - taille / 2);
+        if (!a || !a.enMarge) return e;
+        var b = C.boiteDeLaMarge(a.support), blanc = (b[2] - b[0]) * 0.04;
+        // Touché près du bord droit, il commence plus à gauche : au moins la moitié de la marge pour écrire.
+        e.x = Math.max(b[0] + blanc, Math.min(x, (b[0] + b[2]) / 2));
+        e.largeur = Math.round((b[2] - blanc - e.x) * 10) / 10;
+        return e;
     }
 
     function poser(g) {
@@ -354,10 +367,10 @@ function creer(env) {
         zone.className = 'tableau-zone-texte';
         zone.setAttribute('aria-label', 'Texte du tableau');
         zone.rows = 1;
-        zone.wrap = objet && objet.width > 0 ? 'soft' : 'off';
         zone.value = objet ? objet.text : '';
         zone.style.color = objet ? (objet.color || '') : outils().getCouleurActive();
-        editeur = objet ? editeurDuTexte(zone, objet) : { zone: zone, objet: null, x: x, y: y, taille: outils().getTailleTexte() || 14, largeur: 0 };
+        editeur = objet ? editeurDuTexte(zone, objet) : editeurNeuf(zone, x, y);
+        zone.wrap = editeur.largeur > 0 ? 'soft' : 'off';
         zone.addEventListener('input', ajusterEditeur);
         // PAS de validation à la perte du curseur : sur l'iPad, la zone le perd sitôt ouverte (clavier refusé au Pencil,
         // Griffonner), et une zone vide validée disparaît (essai de Grégoire, 28 déc.). Elle se valide au toucher
@@ -388,6 +401,7 @@ function creer(env) {
         }
         if (!ecrit) return;
         var neuf = { id: env.idNeuf(), k: 'texte', x: Math.round(e.x * 10) / 10, y: Math.round(e.y * 10) / 10, text: ecrit, fontSize: e.taille, color: outils().getCouleurActive() };
+        if (e.largeur > 0) neuf.width = e.largeur;
         noter(C.ajouter(liste, [surSonImage(neuf, e.x, e.y - e.taille / 2)]));
     }
 
@@ -522,6 +536,7 @@ function creer(env) {
         enMain = null;
         if (!main) return;   // un toucher sans glisser : l'objet reste pris, rien ne bouge
         var paires = main.avant.map(function (o, i) { return { avant: o, apres: main.apres[i] }; }).filter(function (p) { return p.avant !== p.apres; });
+        paires.forEach(function (p) { C.accorderALaMarge(p.apres, env.objets(), mesurer); });
         var geste = C.echanger(env.objets(), paires);
         selection = selection.map(function (o) { var i = main.avant.indexOf(o); return i === -1 ? o : main.apres[i]; });
         if (!noter(geste)) env.demander({ encre: true, vif: true });

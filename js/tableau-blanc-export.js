@@ -261,9 +261,12 @@ async function ecrireEntete(doc, nom, nomDeVideo, jour) {
 async function dessinerBloc(source, video, t, film, boite) {
     var moteur = source.moteur, C = window.TableauBlancContenu, cache = moteur.ecritEstCache();
     var objets = moteur.contenu().objets.filter(function (o) { return o.sur === video.id && o.t === t && C.estEcrit(o); });
+    // La marge y est quand ce marqueur y a quelque chose, même fermée à l'écran ; sinon l'image prend la largeur.
+    var marge = !cache && objets.some(function (o) { return o.enMarge === true; });
+    video = Object.assign({}, video, { marge: marge });
     var liste = [video].concat(objets);
     var e = moteur.etendueDe(cache ? [video] : liste);
-    var place = poserEnHautAGauche(e[2] - e[0], e[3] - e[1], boite);   // sous son titre ; la place à droite reste libre
+    var place = poserEnHautAGauche(e[2] - e[0], e[3] - e[1], boite);   // sous son titre
     var largeur = place.l * PX_PAR_POINT, hauteur = place.h * PX_PAR_POINT;
     var blob = await window.TableauBlancRendu.enJpeg({
         contenu: { version: 1, objets: liste }, fond: 'vierge', lireImage: source.lireImage,

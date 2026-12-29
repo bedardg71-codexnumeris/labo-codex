@@ -90,6 +90,7 @@ function borner(v, min, max) { return Math.min(max, Math.max(min, v)); }
  * @param {function(string): Promise<Blob|null>} [options.lireImage] - le fichier d'une image posée (lot C)
  * @param {function(): void} [options.surEcritCache] - « Cacher ce qui est écrit » vient de changer
  * @param {boolean} [options.videos] - faux : aucune vidéo ne s'ouvre, toutes sont des cadres (la petite vue d'un modèle)
+ * @param {function(): boolean} [options.enLectureSeule] - vrai au trimestre clos, sans rien dire à la personne
  * @param {function(string): void} [options.choisirVideo] - « Choisir de nouveau » le fichier de la vidéo d'`id` donné
  * @param {number} [options.ratio] - pixels par point, au lieu de ceux de l'écran (un moteur hors de l'écran)
  * @param {number} [options.zoomMin] - un agrandissement plus petit que celui des gestes (idem)
@@ -187,7 +188,8 @@ function creer(scene, options) {
         surImage: function () { pointeurs.battre(); demander({}); },
         surArret: function (id) { if (pointeurs.surLaVideo() === id) terminerGeste(); },
         estPointee: function (id) { return pointeurs.surLaVideo() === id; },
-        choisir: function (id) { if (options.choisirVideo) options.choisirVideo(id); }
+        choisir: function (id) { if (options.choisirVideo) options.choisirVideo(id); },
+        basculerLaMarge: basculerLaMarge
     });
 
     // Le Pointeur (lot C3-b) : une luciole. Rejouée, elle ne dépend que de l'instant de sa vidéo.
@@ -206,6 +208,7 @@ function creer(scene, options) {
 
     /** L'objet se voit-il ? Ce qui est écrit sur une vidéo ne se voit que vidéo arrêtée à son instant. */
     function estMontre(o) {
+        if (C.estEnMargeFermee(o, contenu.objets)) return false;
         if (o.t === undefined || o.sur === undefined) return true;
         var support = C.supportDe(contenu.objets, o.sur);
         if (!support || !C.estVideo(support)) return true;
@@ -356,7 +359,7 @@ function creer(scene, options) {
      */
     function peindreObjet(ctx, o, rep) {
         if (C.estImage(o)) { peindreImage(ctx, o); return; }
-        if (C.estVideo(o)) { peindreCadreDeVideo(ctx, o); return; }
+        if (C.estVideo(o)) { peindreMarge(ctx, o); peindreCadreDeVideo(ctx, o); return; }
         if (!estMontre(o)) return;
         rep = rep || C.repereDe(o, contenu.objets);
         if (!rep) return;
@@ -411,6 +414,19 @@ function creer(scene, options) {
         var n = texte.length;
         while (n > 1 && ctx.measureText(texte.slice(0, n) + '\u2026').width > large) n--;
         return texte.slice(0, n) + '\u2026';
+    }
+
+    /** La marge ouverte d'une vidéo (lot D-b) : un fond léger et un bord, pour qu'on sache ce qui y est lié. */
+    function peindreMarge(ctx, o) {
+        if (!C.margeOuverte(o)) return;
+        var b = C.boiteDeLaMarge(o);
+        ctx.save();
+        ctx.fillStyle = 'rgba(120, 145, 165, 0.12)';
+        ctx.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+        ctx.strokeStyle = '#8494a3';
+        ctx.lineWidth = 1 / vue.z;
+        ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+        ctx.restore();
     }
 
     /** Le cadre : le nom du fichier et le nombre de marqueurs, à la taille de l'écran. Rien quand la vidéo est ouverte. */
@@ -559,7 +575,9 @@ function creer(scene, options) {
             else if (C.estVideo(o)) cadres.push(o);
             else if (!ecritCache && !objets.estCache(o) && estMontre(o)) peindreEcrit(o, liste, fenetre);
         }
-        cadres.forEach(function (o) { if (!objets.estCache(o)) peindreCadreDeVideo(ctxImages, o); });   // une vidéo est au-dessus des images
+        cadres = cadres.filter(function (o) { return !objets.estCache(o); });   // une vidéo est au-dessus des images, et des marges
+        cadres.forEach(function (o) { peindreMarge(ctxImages, o); });
+        cadres.forEach(function (o) { peindreCadreDeVideo(ctxImages, o); });
         memoire.finDePeinture();
         coutEncre = performance.now() - debut;
     }
@@ -720,8 +738,9 @@ function creer(scene, options) {
         var g = { type: 'trait', source: source, id: idPointeur, avecPression: source === 'pen', dernier: null, rep: null,
             trait: C.nouveauTrait({ id: idNeuf(), outil: outil.id, couleur: outils().getCouleurActive(), epaisseur: outils().getEpaisseurActive() }) };
         var depart = versTableau(x, y);
-        var image = C.supportAuPoint(contenu.objets, depart[0], depart[1]);
+        var a = C.attacheAuPoint(contenu.objets, depart[0], depart[1]), image = a && a.support;
         if (image) {
+            if (a.enMarge) g.trait.enMarge = true;
             g.trait.sur = image.id;
             g.trait.sl = image.l;
             g.rep = C.repereSur(image, image.l);
@@ -732,12 +751,12 @@ function creer(scene, options) {
     }
 
     /**
-     * On va écrire au point (x, y). Sur une vidéo ouverte : elle s'arrête. Sur une vidéo sans son fichier : rend faux,
+     * On va écrire au point (x, y). Sur une vidéo ouverte, ou dans sa marge : elle s'arrête. Sur une vidéo sans son fichier : rend faux,
      * on n'écrit pas (ce serait lié à aucun instant).
      */
     function pretAEcrire(x, y) {
         var m = versTableau(x, y);
-        var support = C.supportAuPoint(contenu.objets, m[0], m[1]);
+        var a = C.attacheAuPoint(contenu.objets, m[0], m[1]), support = a && a.support;
         if (!videos || !support || !C.estVideo(support)) return true;
         if (!videos.estOuverte(support.id)) return false;
         videos.arreter(support.id);
@@ -1205,6 +1224,42 @@ function creer(scene, options) {
             modifie();
         }
         demander({ encre: true, vif: true });
+    }
+
+    /**
+     * Ouvre ou ferme la marge d'une vidéo (lot D-b) : un geste, qu'Annuler défait. Au trimestre clos, la marge s'ouvre
+     * pour lire ce qui y est, et rien ne s'écrit : l'objet change sur place, sans prévenir personne d'une modification.
+     */
+    function basculerLaMarge(id) {
+        terminerGeste();
+        var o = C.supportDe(contenu.objets, id);
+        if (!o || !C.estVideo(o)) return;
+        if (options.enLectureSeule && options.enLectureSeule()) {
+            o.marge = !C.margeOuverte(o);
+            objets.purger();
+            videos.accorder();
+        } else {
+            var apres = Object.assign({}, o, { marge: !C.margeOuverte(o) });
+            historique.noter(C.echanger(contenu.objets, [{ avant: o, apres: apres }]));
+            objets.prendre(objets.selection().map(function (s) { return s === o ? apres : s; }));
+            objets.purger();
+            modifie();
+        }
+        demander({ encre: true, vif: true });
+        amenerLaMarge(C.supportDe(contenu.objets, id));
+    }
+
+    /** Une marge qui vient de s'ouvrir hors de la fenêtre y vient : on glisse ; trop large avec sa vidéo, on recule. */
+    function amenerLaMarge(o) {
+        if (!C.margeOuverte(o)) return;
+        var bord = MARGE_TOUT_VOIR / 2, droite = C.boiteDeLaMarge(o)[2], large = droite - o.x;
+        if ((droite - vue.x) * vue.z <= largeur) return;
+        var z = borner(Math.min(vue.z, (largeur - 2 * bord) / large), ZOOM_MIN, ZOOM_MAX);
+        // Le haut de la vidéo garde sa place à l'écran.
+        vue.y = o.y - (o.y - vue.y) * vue.z / z;
+        vue.z = z;
+        vue.x = droite + bord / z - largeur / z;
+        vueChangee();
     }
 
     /**

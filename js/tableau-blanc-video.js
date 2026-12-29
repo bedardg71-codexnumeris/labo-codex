@@ -38,6 +38,8 @@ var MOTS = {
     temps: 'Position dans la vid\u00e9o',
     couperLeSon: 'Couper le son',
     remettreLeSon: 'Remettre le son',
+    ouvrirLaMarge: 'Ouvrir la marge',     // lot D-b
+    fermerLaMarge: 'Fermer la marge',
     choisir: 'Choisir de nouveau',
     marqueurs: function (n) { return n === 0 ? '' : (n === 1 ? '1 marqueur' : n + ' marqueurs'); }
 };
@@ -176,6 +178,7 @@ function nommer(b, nom, icone) {
  * @param {function(): void} env.surImage - l'image du film vient de changer : le pointeur est à repeindre
  * @param {function(string): void} env.surArret - la vidéo d'`id` donné vient de s'arrêter
  * @param {function(string): boolean} env.estPointee - on y trace au pointeur : la lecture ne s'arrête pas aux marqueurs
+ * @param {function(string): void} env.basculerLaMarge - ouvrir ou fermer la marge de la vidéo d'`id` donné (lot D-b)
  * @param {function(string): void} env.choisir - « Choisir de nouveau » : ouvrir le sélecteur pour la vidéo d'`id` donné
  */
 function creer(env) {
@@ -293,6 +296,15 @@ function creer(env) {
         l.suivant.disabled = marqueurVoisin(l.marqueurs, t, 1) === null;
     }
 
+    function afficherLaMarge(l) {
+        if (!l.el) return;
+        var ouverte = C.margeOuverte(objetDe(l.id));
+        if (l.margeOuverte === ouverte) return;
+        l.margeOuverte = ouverte;
+        nommer(l.marge, ouverte ? MOTS.fermerLaMarge : MOTS.ouvrirLaMarge, 'marge.svg');
+        l.marge.classList.toggle('ouverte', ouverte);
+    }
+
     function afficherReperes(l) {
         if (!l.el) return;
         var d = dureeDe(l);
@@ -361,7 +373,10 @@ function creer(env) {
         }));
         l.temps.addEventListener('input', commander(l, surTemps));
         l.temps.addEventListener('change', commander(l, surTempsLache));
-        l.barre.replaceChildren(l.boutonLire, l.precedent, piste, l.suivant, l.heure, l.son);
+        l.marge = bouton('tableau-video-marge', MOTS.ouvrirLaMarge, 'marge.svg');
+        l.marge.addEventListener('click', commander(l, function () { env.basculerLaMarge(l.id); }));
+        l.margeOuverte = false;
+        l.barre.replaceChildren(l.boutonLire, l.precedent, piste, l.suivant, l.heure, l.son, l.marge);
     }
 
     function garnirSansFichier(l) {
@@ -454,6 +469,7 @@ function creer(env) {
             var l = lecteurPour(o);
             var marqueurs = C.marqueursDe(env.objets(), o.id);
             accorderLeFichier(l, o);
+            afficherLaMarge(l);
             if (l.el) l.el.style.zIndex = String(++rang);   // « Mettre devant » : l'ordre de la liste
             var pointeurs = env.objets().filter(function (p) { return p.sur === o.id && C.estPointeur(p); })
                 .map(function (p) { return [p.t, p.t + p.p[p.p.length - 1] / 1000]; });

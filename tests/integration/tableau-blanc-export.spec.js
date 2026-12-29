@@ -182,6 +182,33 @@ test.describe('la planche des marqueurs', () => {
         expect(cache.cyan).toBeGreaterThan(visible.cyan);
     });
 
+    test('lot D-b : la marge d\'une vidéo est à droite de l\'image là où elle porte quelque chose, même fermée ; ailleurs l\'image garde sa largeur', async ({ page }) => {
+        await tableauNeuf(page);
+        await poserVideo(page, FILM);
+        await marquer(page, [2.5, 5.5]);
+        // Au second marqueur, un trait dans la marge ; elle est fermée à l'écran.
+        const contenu = await page.evaluate(() => {
+            const l = window.modelisation.tableauOuvert().moteur.contenu().objets, v = l.find((o) => o.k === 'video'), h = v.l * v.r;
+            l.push({ id: 'M', k: 'trait', o: 'stylo', c: '#ff00ff', e: 14, p: [v.l * 1.1, h * 0.5, 0, v.l * 1.5, h * 0.5, 0], sur: v.id, sl: v.l, t: 5.5, enMarge: true });
+            return JSON.parse(JSON.stringify(l));
+        });
+        await ouvrirExport(page);
+        const f = await planche(page);
+        const ou = await pointsDuBloc(page);
+        const b = await page.evaluate(() => window.TableauBlancExport.mettreEnPages(2)[1].boite);
+        const l = b.l / 1.6, h = l * 9 / 16;
+        const [p] = await relirePDF(page, f.octets, [
+            ou[0].film, [b.x + l * 0.9, b.y + h * 0.9], [b.x + l * 1.3, b.y + h * 0.5], [b.x + l * 1.3, b.y + h * 0.8], [b.x + l * 0.5, b.y + h + 12]
+        ]);
+        proche(p.couleurs[0], [0, 0, 255], 'premier marqueur, sans marge : l\'image en pleine largeur');
+        proche(p.couleurs[1], CYAN, 'second marqueur : l\'image, réduite');
+        proche(p.couleurs[2], [255, 0, 255], 'le trait de la marge', 45);
+        expect(Math.min(...p.couleurs[3]), 'le fond de la marge : léger, pas blanc').toBeGreaterThan(215);
+        expect(Math.min(...p.couleurs[3])).toBeLessThan(250);
+        proche(p.couleurs[4], [255, 255, 255], 'sous l\'image : la page', 3);
+        expect(await objets(page), 'la marge reste fermée à l\'écran').toEqual(contenu);
+    });
+
     test('la seconde balise refusée : la vidéo du tableau sert, puis revient où elle était', async ({ page }) => {
         await tableauNeuf(page);
         await poserVideo(page, FILM);

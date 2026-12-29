@@ -27,6 +27,10 @@
            place comme une image. ⛔ Le FICHIER n'est nulle part : ni ici, ni au magasin, ni dans le codex.
    Une image et une vidéo sont des SUPPORTS : ce qui commence dessus leur est attaché (`sur`, `sl`), de la même façon.
    Sur une vidéo, l'objet attaché porte aussi `t`, l'instant en secondes : il ne se voit que vidéo arrêtée à cet instant.
+   Lot D-b (la marge) : une vidéo dont `marge` vaut `true` a une bande ouverte à sa droite, large de `PART_DE_LA_MARGE` fois
+   elle. Ce qui COMMENCE dans cette bande est attaché à la vidéo comme ce qui est écrit dessus (`sur`, `sl`, `t`) et porte
+   en plus `enMarge: true` : marge fermée, il ne se voit pas, mais son marqueur demeure. Ce qui dépasse simplement de
+   l'image n'est pas dans la marge. Une version sans la marge montre le tout à son instant, sans la bande.
    UN MARQUEUR n'a pas d'objet à lui : c'est l'ensemble de ce qui porte le même `t` sur la même vidéo (`marqueursDe`).
 
    Lot C3-b (le Pointeur) :
@@ -313,6 +317,53 @@ function supportAuPoint(liste, x, y) {
     return image;
 }
 
+/* ----- la marge d'une vidéo (lot D-b) ----- */
+
+var PART_DE_LA_MARGE = 0.6;     // de la largeur de la vidéo : celle de l'ébauche essayée par Grégoire sur l'iPad
+
+function margeOuverte(video) { return estVideo(video) && video.marge === true; }
+
+/** La bande à droite d'une vidéo, ouverte ou non : `[x1, y1, x2, y2]`, en unités du tableau. */
+function boiteDeLaMarge(video) {
+    return [video.x + video.l, video.y, video.x + video.l * (1 + PART_DE_LA_MARGE), video.y + video.l * video.r];
+}
+
+/** Ce qui est écrit dans une marge fermée : gardé, son marqueur aussi, mais on ne le voit pas. */
+function estEnMargeFermee(o, liste) {
+    if (!o || o.enMarge !== true) return false;
+    var video = supportDe(liste, o.sur);
+    return estVideo(video) && !margeOuverte(video);
+}
+
+/**
+ * À quoi s'attache ce qui commence au point (x, y) : `{ support, enMarge }`, ou null (le tableau). Une vidéo passe devant
+ * une marge ouverte, qui passe devant une image.
+ */
+function attacheAuPoint(liste, x, y) {
+    var support = supportAuPoint(liste, x, y);
+    if (support && estVideo(support)) return { support: support, enMarge: false };
+    for (var i = liste.length - 1; i >= 0; i--) {
+        if (!margeOuverte(liste[i])) continue;
+        var b = boiteDeLaMarge(liste[i]);
+        if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return { support: liste[i], enMarge: true };
+    }
+    return support ? { support: support, enMarge: false } : null;
+}
+
+/**
+ * Un objet attaché à une vidéo, qu'on vient de déplacer (une copie neuve, changée sur place) : son milieu dit s'il est
+ * dans la marge ouverte ou sur l'image. Ailleurs, il reste ce qu'il était.
+ */
+function accorderALaMarge(o, liste, mesurer) {
+    var video = o.sur === undefined || estSupport(o) ? null : supportDe(liste, o.sur);
+    if (!margeOuverte(video)) return o;
+    var b = boiteAuTableau(o, liste, mesurer);
+    var x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2, m = boiteDeLaMarge(video);
+    if (y < m[1] || y > m[3] || x < video.x || x > m[2]) return o;
+    if (x > m[0]) o.enMarge = true; else delete o.enMarge;
+    return o;
+}
+
 /* ----- les marqueurs d'une vidéo (lot C3) ----- */
 
 /**
@@ -346,12 +397,14 @@ function marqueurA(marqueurs, t) {
  * Attache à `image` (ou à une vidéo) un objet NEUF dont les coordonnées sont celles du tableau : une copie, dans le
  * repère du support tel qu'il est maintenant (une unité y vaut une unité du tableau).
  * @param {number|null} [t] - sur une vidéo : l'instant arrêté
+ * @param {boolean} [enMarge] - commencé dans la marge de la vidéo
  */
-function attache(o, image, t) {
+function attache(o, image, t, enMarge) {
     var c = decale(o, -image.x, -image.y);
     c.sur = image.id;
     c.sl = image.l;
     if (typeof t === 'number') c.t = t;
+    if (enMarge) c.enMarge = true;
     return c;
 }
 
@@ -503,16 +556,18 @@ function boutDeplace(o, bout, x, y) {
 }
 
 /**
- * L'étendue de ce qui est dessiné, épaisseur comprise : `[x1, y1, x2, y2]`, ou null si rien ne l'est.
+ * L'étendue de ce qui est dessiné, épaisseur comprise : `[x1, y1, x2, y2]`, ou null si rien ne l'est. Une marge ouverte
+ * compte en entier ; ce qui est dans une marge fermée, non.
  * @param {Array} objets
  */
 function etendue(objets, mesurer) {
     var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
     var liste = objets || [];
     liste.forEach(function (o) {
-        if (!estConnu(o)) return;
+        if (!estConnu(o) || estEnMargeFermee(o, liste)) return;
         var b = boiteAuTableau(o, liste, mesurer);
         if (!b) return;
+        if (margeOuverte(o)) b = [b[0], b[1], boiteDeLaMarge(o)[2], b[3]];
         var m = margeAuTableau(o, liste);
         if (b[0] - m < x1) x1 = b[0] - m;
         if (b[1] - m < y1) y1 = b[1] - m;
@@ -696,6 +751,11 @@ window.TableauBlancContenu = {
     boiteAuTableau: boiteAuTableau,
     margeAuTableau: margeAuTableau,
     supportAuPoint: supportAuPoint,
+    margeOuverte: margeOuverte,
+    boiteDeLaMarge: boiteDeLaMarge,
+    estEnMargeFermee: estEnMargeFermee,
+    attacheAuPoint: attacheAuPoint,
+    accorderALaMarge: accorderALaMarge,
     attache: attache,
     toucheAuTableau: toucheAuTableau,
     reordonner: reordonner,
