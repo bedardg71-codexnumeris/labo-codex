@@ -974,53 +974,10 @@
             color: var(--texte-muted);
         }
 
-        /* Pied de page (7 nov. 2026) : deux moitiés symétriques séparées par un filet vertical.
-           8 déc. 2026, 19 h 02 (Grégoire) : logo | texte ‖ texte | logo. À gauche, le logo Luciole, puis la
-           version (et le build) sur une ligne et « Nouveautés » sur la suivante, alignés contre le filet (la
-           devise part : elle est dans le logo) ; à droite, le blogue et sa devise, puis le logo de Codex Numeris.
-           Logos à la même hauteur. */
+        /* Pied de page : centré depuis le 13 déc. 2026 (1.273.3), mis en place par css/accueil-aujourdhui.css. */
         .accueil-pied {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            align-items: center;
             padding: 20px 0 8px;
             border-top: 1px solid var(--bordure-claire);
-        }
-        /* 8 déc. 2026 (police Luciole, plus large) : à 820 px, la version et « Nouveautés » demandaient 298 px pour 282 ;
-           la moitié de l'application prend la largeur de son contenu sans retour à la ligne, celle de Codex Numeris le
-           reste (358 px à 820, où son contenu tient). Sous 700 px, la moitié de droite n'aurait plus sa place : la ligne
-           y passe sous la version, comme avant. */
-        @media (min-width: 700px) {
-            .accueil-pied {
-                grid-template-columns: minmax(max-content, 1fr) minmax(0, 1fr);
-            }
-        }
-        /* 22 nov. 2026 (release 1.254.0, décision de Grégoire) : 10 px entre le texte et le logo (14 avant). À 820 px, la
-           ligne de la version et de « Nouveautés » manquait de 2 px avec le build « 1122-0639 » (le banc
-           pied-de-page-et-assistance a rougi au verdict) ; ces 4 px et les deux réglages plus bas lui rendent sa place. */
-        .accueil-pied-moitie {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-        .accueil-pied-application {
-            justify-content: flex-end;
-            text-align: right;
-            padding-right: 24px;
-            border-right: 1px solid var(--bordure-claire);
-        }
-        .accueil-pied-codex-numeris {
-            padding-left: 24px;
-        }
-        .accueil-pied-texte {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            min-width: 0;
-        }
-        .accueil-pied-application .accueil-pied-texte {
-            align-items: flex-end;
         }
         /* Sur le fond de la page, pas d'une carte : --texte-muted y tombait à 4,4:1 en clair. Le secondaire
            donne 5,71:1 (clair) et 6,76:1 (sombre), mesuré le 7 nov. 2026. */
@@ -1028,14 +985,9 @@
             font-size: var(--taille-petit);
             color: var(--texte-secondaire);
         }
-        /* 11 nov. 2026 : le build à côté de la version, jamais coupé ; un cran plus petit, pour que la version, le build
-           et « Nouveautés » tiennent sur une ligne à 820 px (mesuré sous WebKit : 1 px de trop à la taille de la version). */
-        /* 22 nov. 2026 : des chiffres de même largeur. La largeur du build ne dépend plus de ses chiffres (le « 1 » est
-           étroit : « 1121-1619 » tenait, « 1122-0639 » passait sous la version à 820 px). Mesuré sous WebKit, 820 px :
-           284,5 px demandés pour 286,2 disponibles, quel que soit le build. */
+        /* Le build ne se coupe jamais ; des chiffres de même largeur (22 nov. 2026). */
         .accueil-pied-build {
             white-space: nowrap;
-            font-size: var(--taille-micro);
             font-variant-numeric: tabular-nums;
         }
         .accueil-pied-lien {
@@ -1091,20 +1043,7 @@
             display: inline-block;
             line-height: 0;
         }
-        /* Sur un téléphone (10 nov. 2026) : les deux moitiés s'empilent. Côte à côte, la moitié de
-           l'application n'offrait que 111 px au texte (mesuré à 390 px) : la version se coupait, et la
-           devise tenait sur quatre lignes. Empilées, la version et « Nouveautés » restent côte à côte. */
         @media (max-width: 600px) {
-            .accueil-pied { grid-template-columns: 1fr; row-gap: 14px; }
-            .accueil-pied-application {
-                justify-content: center;
-                padding-right: 0;
-                padding-bottom: 14px;
-                border-right: none;
-                border-bottom: 1px solid var(--bordure-claire);
-            }
-            .accueil-pied-codex-numeris { justify-content: center; padding-left: 0; }
-            .accueil-pied-moitie { gap: 10px; }
             .accueil-pied-logo { height: 36px; }
         }
 
