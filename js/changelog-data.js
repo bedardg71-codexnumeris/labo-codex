@@ -32,7 +32,7 @@
                 '+ Image&nbsp;: pose une photo ou des pages d’un document sur le tableau. Ce que tu écris sur une image la suit et «&nbsp;Cacher ce qui est écrit&nbsp;» ne laisse voir que les images.',
                 'Reprendre…&nbsp;: ce bouton copie aussi un tableau d’un autre groupe ou d’un autre trimestre, avec ou sans ce qui y est écrit. Celui d’origine ne change pas.',
                 'Bibliothèque de tableaux&nbsp;: garde un tableau comme modèle, utilise-le dans tous tes groupes et partage-le avec un collègue en fichier .luciole.',
-                'Fond&nbsp;: vierge, ligné, quadrillé ou pointillé, aussi dans Annoter et sur la carte d’alignement. Le pointillé est maintenant le fond de départ.',
+                'Fond&nbsp;: vierge, ligné, quadrillé ou pointillé, aussi sur la carte d’alignement. Le pointillé est maintenant le fond de départ.',
                 'Texte dans Annoter&nbsp;: il se manie maintenant comme au tableau blanc, avec quatre coins pour régler sa largeur. «&nbsp;Entrée&nbsp;» change de ligne et «&nbsp;Échap&nbsp;» garde ce que tu as écrit.',
                 'Mise à jour&nbsp;: quand une nouvelle version est prête, le bas de l’accueil le dit à côté du numéro de version, avec «&nbsp;Recharger&nbsp;».'
             ]

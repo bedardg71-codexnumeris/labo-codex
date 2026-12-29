@@ -34187,8 +34187,8 @@ body.vue-simple {
 }
 
 /* ===============================
-   MOTIF DU FOND des canevas qui défilent (28 déc. 2026, js/fond-canevas.js) : Annoter, le document du tableau blanc,
-   la carte d'alignement. Même gris et même écart que le tableau vide (js/tableau-blanc-moteur.js). `local` : le motif
+   MOTIF DU FOND des canevas qui défilent (28 déc. 2026, js/fond-canevas.js) : le document du tableau blanc et
+   la carte d'alignement, pas Annoter. Même gris et même écart que le tableau vide (js/tableau-blanc-moteur.js). `local` : le motif
    défile avec le contenu. ⛔ L'attribut reste dans le sélecteur : `.mode-clair .travaux-canvas-container { background }`,
    plus fort qu'une classe seule, remettait l'écart à `auto` (vu au banc fond-canevas).
    =============================== */
