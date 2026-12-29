@@ -7,6 +7,9 @@ brouillon, empilée dessus. Codage sous Opus 5.6.
 Esquisse qui fait foi pour l'apparence : https://claude.ai/artifact/YCmeHDitJKSYp2YGriyT6X, seconde carte
 (source : `/mnt/project-files/comparaison-guidee/polaire.html`). Grégoire : « très intéressante et visuellement efficace ».
 
+Avec des cibles (5, 8 et 12) : https://claude.ai/artifact/5RjSQNheXkFLqTWy8fwfp1 (source : `polaire-cibles.html`, même
+dossier), dont le placement des étiquettes fait foi. Demandé par Grégoire à 10 h 31 ; son avis est attendu.
+
 Les points marqués [S] sont des suppositions : les porter au rapport, numérotées, pour qu'il les valide.
 
 ## 1. Ce que le lot livre
@@ -48,7 +51,8 @@ Aucune donnée nouvelle, aucune écriture, aucune règle de calcul touchée. L'a
   `#1f66b8 #b85c00 #0f8a72 #9a3f92` ; à quatre, deux paires sont proches en daltonisme, d'où la forme et le trait
   obligatoires. Les poser en variables de `styles.css`. La couleur suit la colonne, pas son rang après un retrait.
 - Légende : le titre de chaque colonne (trimestre et groupe). Texte en couleurs de texte, jamais en couleur de série.
-- Un nom long passe sur deux lignes, puis se coupe ; il est entier dans les nombres.
+- L'axe d'une cible porte son étiquette, pas son énoncé. Un nom long passe sur deux lignes, coupé au plus égal, puis se
+  tronque ; il est entier dans les nombres. À douze axes, aucune étiquette ne doit en chevaucher une autre.
 - `role="img"` et un résumé en `aria-label`. Aucune information seulement au survol. Aucun nom d'élève ni DA.
 
 ## 3. Critères de réussite

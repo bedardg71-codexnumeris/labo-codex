@@ -5,6 +5,9 @@ fusion, ni mise en ligne approuvées.** Base : la branche du graphique de la com
 `js/graphique-polaire.js` ; ne pas commencer avant que ce module soit poussé. PR à part, en brouillon. Opus 5.6.
 
 Esquisse qui fait foi pour l'apparence : https://claude.ai/artifact/YCmeHDitJKSYp2YGriyT6X, première carte.
+Avec des cibles (5, 8 et 12) et la distance du § 2 : https://claude.ai/artifact/5RjSQNheXkFLqTWy8fwfp1. C'est cet aperçu
+qui prime. Demandé par Grégoire à 10 h 31 ; son avis est attendu.
+
 Les points marqués [S] sont des suppositions : les porter au rapport, numérotées, pour que Grégoire les valide.
 
 ## 1. Ce que le lot livre
