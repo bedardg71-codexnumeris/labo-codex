@@ -1,12 +1,12 @@
-# Rapport : verdict WebKit de la 1.309.0 — NON VERT sur `c66fa009e` (jeton de code 1, deux rouges hors base)
+# Rapport : verdict WebKit de la 1.309.0 — NON VERT sur `c66fa009e` (jeton de code 1, un rouge hors base)
 
-Mis à jour le 28 déc. 2026, 21 h 35 (heure du Mac), par la session de Claude Code du Mac. Mandat : `plans de travail/MANDAT-2026-12-28-assemblage-1.309.0.md`.
+Mis à jour le 28 déc. 2026, 21 h 35 (heure du Mac), après le second passage de 11a, par la session de Claude Code du Mac. Mandat : `plans de travail/MANDAT-2026-12-28-assemblage-1.309.0.md`.
 
-**Les 40 demi-morceaux sont joués et jugés : 2 682 essais, 2 627 verts, 33 verts au second essai, 22 rouges (20 connus, 2 hors base), 86 sautés, aucun non joué. Le jeton écrit porte le code 1 : la 1.309.0 ne peut pas être mise en ligne en l'état.**
+**Les 40 demi-morceaux sont joués et jugés : 2 682 essais, 2 628 verts, 33 verts au second essai, 21 rouges (20 connus, 1 hors base), 86 sautés, aucun non joué. Ce compte retient le second passage de 11a, accordé par Grégoire (§ 0.2) ; au premier passage : 2 627 verts, 22 rouges, 2 hors base. Le jeton écrit porte le code 1 : la 1.309.0 ne peut pas être mise en ligne en l'état.**
 
-Les deux rouges hors base, en une ligne chacun :
+Les deux rouges hors base du premier jugement, en une ligne chacun :
 
-- `bulle-fixe-2026-11-19:28` (11a), ligne 57 : intermittent, rouge aussi sur `main` (4 fois sur 8, contre 2 sur 8 ici).
+- `bulle-fixe-2026-11-19:28` (11a), ligne 57 : intermittent, rouge aussi sur `main` (4 fois sur 8, contre 2 sur 8 ici) ; vert du premier coup au second passage de 11a.
 - `parcours-5-monter-ton-cours-2026-11-09:216` (12b), lignes 123 puis 178 : la ligne 123 rougit aussi sur `main` ; la ligne 178 s'explique par le banc, qui double-clique sur un bloc encore en mouvement.
 
 Aucun des deux ne désigne un défaut de cette version. Rien n'est poussé sur `main` ni sur la branche d'assemblage ; aucun banc, aucune base modifiés. La partie A, plus bas, garde la trace de l'ouverture et des six premiers demi-morceaux, avant la garde de mémoire ; ses « Pour reprendre » et « Non fait » sont périmés.
@@ -15,7 +15,7 @@ Aucun des deux ne désigne un défaut de cette version. Rien n'est poussé sur `
 
 ### 0.1 Reprise
 
-Second redémarrage du Mac à 18 h 15 min 54 s. `origin/main` (`0be15be5a`) et le sommet (`c66fa009e`) inchangés, mémoire libre à 87 %, secteur, aucune autre vérification. Reprise à 4a à 18 h 20 ; 1a à 3b, joués de 16 h 21 à 16 h 58 sur le même sommet, sont gardés. Aucun demi-morceau n'a été joué deux fois.
+Second redémarrage du Mac à 18 h 15 min 54 s. `origin/main` (`0be15be5a`) et le sommet (`c66fa009e`) inchangés, mémoire libre à 87 %, secteur, aucune autre vérification. Reprise à 4a à 18 h 20 ; 1a à 3b, joués de 16 h 21 à 16 h 58 sur le même sommet, sont gardés. Seul 11a a été joué deux fois (§ 0.2).
 
 ### 0.2 Premier rouge hors base : `bulle-fixe-2026-11-19:28` (11a)
 
@@ -27,6 +27,10 @@ Second redémarrage du Mac à 18 h 15 min 54 s. `origin/main` (`0be15be5a`) et l
 | 21 h 04, huit essais de chaque côté, en alternant | 2 rouges (ligne 57) | 4 rouges (ligne 57 : 3 ; ligne 56 : 1) |
 
 Ni le banc ni `js/parcours-moteur.js` ne changent dans cette version. **Lecture : règle 18, point 1.**
+
+**Second passage de 11a.** Accord de Grégoire dans le projet (« je t'autorise », 28 déc., 20 h 29), en réponse à la question posée après 11a : rejouer le demi-morceau une seule fois et juger sur ce passage. Joué de 21 h 28 à 21 h 31 : 55 verts, 1 vert au second essai (`grilles-sous-criteres-condense:53`, ligne 88, comme au premier passage), aucun rouge, 1 sauté ; mémoire 83 → 82 %. `bulle-fixe:28` y est vert du premier coup. Un passage vert ne prouve pas que l'essai est stable : les huit essais du tableau disent le contraire.
+
+Le premier passage est gardé sous `~/Library/Caches/labo-codex-verdict/assemblage-1.309.0/11a-premier-passage/` (rapport, résumé, état, jugement et jeton d'avant). Les tableaux des § 0.5 et 0.6 donnent 11a à son premier passage.
 
 ### 0.3 Second rouge hors base : `parcours-5-monter-ton-cours-2026-11-09:216` (12b)
 
@@ -171,16 +175,19 @@ Après le second redémarrage, la mémoire n'est jamais descendue sous 74 %. Ava
 
 ### 0.8 Délégation (règle 18)
 
-Rien appliqué : ni entrée à la base, ni retouche de banc. Les deux lectures du § 0.2 et du § 0.3 sont des propositions.
+Rien appliqué : ni entrée à la base, ni retouche de banc. Les lectures du § 0.2 et du § 0.3 sont des propositions.
 
-### 0.9 Ce qui reste à décider
+### 0.9 Ce qui reste à décider : 12b seulement
 
-- **Voie 1.** Inscrire les deux essais aux intermittents de `scripts/playwright-baseline.json`, sans autre changement, puis rejuger les mêmes 40 rapports contre cette base. Précédent : le 17 nov. 2026, avec l'outil `reporter.mjs`. Le mandat ne l'autorise pas d'avance (le point 3 bis n'accepte que `tests/` et `plans de travail/`) : il faut l'accord de Grégoire.
-- **Voie 2.** Accorder le banc de la ligne 178, inscrire `bulle-fixe:28` et la ligne 123 à la base, puis rejouer le verdict de zéro : environ trois heures, avec un redémarrage par prudence.
+- **Voie A.** Un second passage de 12b, une seule fois, comme pour 11a : environ cinq minutes, rien d'autre ne change. L'accord donné pour 11a ne le couvre pas. Rouge encore aux deux essais : arrêt.
+- **Voie B.** Inscrire l'essai aux intermittents de `scripts/playwright-baseline.json`, puis rejuger les mêmes rapports. Précédent : le 17 nov. 2026, outil `reporter.mjs`. Hors de ce que le point 3 bis autorise d'avance.
+- **Voie C.** Accorder le banc de la ligne 178, puis rejouer le verdict de zéro : environ trois heures.
+
+Dans tous les cas, l'accord du banc (ligne 178) et le focus perdu (ligne 123, aussi sur `main`) restent à inscrire au suivi.
 
 ### 0.10 Non fait
 
-- Aucun second passage d'un demi-morceau (la question a été posée à Grégoire pour 11a, sans réponse à cette heure ; elle ne suffirait plus, à cause de 12b).
+- Aucun second passage de 12b.
 - Les 33 instables n'ont pas été rejoués seuls. Rien inscrit au BACKLOG.
 - Safari, l'iPad.
 - L'arbre de base `../labo-codex-base` est retiré. `../labo-codex-1.309.0` reste en place. Les sondes ont été retirées des arbres ; les journaux et les rapports de 11a et 12b sont dans `~/Library/Caches/labo-codex-verdict/assemblage-1.309.0/`.
