@@ -7,8 +7,8 @@ brouillon, empilée dessus. Codage sous Opus 5.6.
 Esquisse qui fait foi pour l'apparence : https://claude.ai/artifact/YCmeHDitJKSYp2YGriyT6X, seconde carte
 (source : `/mnt/project-files/comparaison-guidee/polaire.html`). Grégoire : « très intéressante et visuellement efficace ».
 
-Avec des cibles (5, 8 et 12) : https://claude.ai/artifact/5RjSQNheXkFLqTWy8fwfp1 (source : `polaire-cibles.html`, même
-dossier), dont le placement des étiquettes fait foi. Demandé par Grégoire à 10 h 31 ; son avis est attendu.
+Avec douze cibles et le choix des rayons : https://claude.ai/artifact/5RjSQNheXkFLqTWy8fwfp1 (source : `polaire-cibles.html`, même
+dossier), dont le placement des étiquettes fait foi. « Ça fonctionne bien » (Grégoire, 10 h 37).
 
 Les points marqués [S] sont des suppositions : les porter au rapport, numérotées, pour qu'il les valide.
 
@@ -55,15 +55,19 @@ Aucune donnée nouvelle, aucune écriture, aucune règle de calcul touchée. L'a
   tronque ; il est entier dans les nombres. À douze axes, aucune étiquette ne doit en chevaucher une autre.
 - `role="img"` et un résumé en `aria-label`. Aucune information seulement au survol. Aucun nom d'élève ni DA.
 
-## 2 bis. Place réservée : choisir les rayons (NE PAS CODER)
+## 2 bis. Choisir les rayons
 
-Demande de Grégoire, 10 h 37 : choisir les cibles selon ce qu'on en sait (toutes, évaluées, évaluées deux fois) plutôt
-que selon leur nombre. Il en aura douze à l'hiver. La définition n'est pas tranchée (niveaux posés, ou traces même sans
-niveau). D'ici là, tout paraît. Prévoir seulement :
+Tranché par Grégoire, 10 h 40 : on compte les traces (« L'idée des traces est bonne »). Trois choix, au-dessus du
+graphique : « Toutes » (à l'ouverture ; « Tous » pour des critères), « Avec un niveau », « Avec au moins deux traces ».
 
-- que la liste des rayons passe par une seule fonction, à laquelle un filtre pourra s'ajouter ;
-- une ligne sous le graphique pour dire combien de rayons sont cachés ;
-- douze rayons lisibles à 820 px : c'est son cas réel, pas une limite théorique.
+- Une trace : production, observation ou conversation, même sans niveau, non annulée : la somme de `objet.traces`.
+- Le compte se fait par élève. Une observation ne porte aucune occasion commune au groupe : ne pas en compter.
+- Pour un groupe, un rayon paraît si au moins la moitié des élèves de CHAQUE colonne prête répondent au choix [S] : la
+  liste est donc la même pour toutes. `ResumeCohorte` compte ces élèves par objet (avec un niveau ; deux traces ou plus).
+- Toujours dire ce qui est caché : « 9 cibles affichées sur 12. 3 sont cachées par ton choix. » Le choix vaut pour le
+  graphique et ses nombres ; le tableau du dessous montre toujours tout. Il dure le temps de la visite [S].
+- Un choix qui laisse moins de trois rayons mène aux barres ; aucun rayon : le dire, sans carte vide.
+- Douze cibles sont le cas réel de Grégoire cet hiver : douze rayons lisibles à 820 px.
 
 ## 3. Critères de réussite
 
@@ -77,6 +81,8 @@ niveau). D'ici là, tout paraît. Prévoir seulement :
 7. Une pratique par cibles.
 8. Le tableau rend les mêmes nombres qu'avant ; stockage inchangé.
 9. Un critère nommé `<img src=x onerror=…>` s'affiche tel quel.
-10. 820 et 1180 px, clair et sombre : ni débordement, ni étiquette coupée ou superposée ; boutons à 44 px ; clavier.
+10. Les trois choix : deux groupes dont un seul atteint la moitié (cible cachée) ; le compte des cachés ; une remarque
+    sans niveau compte comme trace, une trace annulée non.
+11. 820 et 1180 px, clair et sombre : ni débordement, ni étiquette coupée ou superposée ; boutons à 44 px ; clavier.
 
 Chaque banc neuf vu rouge avant d'être cru. Chromium et WebKit. Au rapport : les mots de l'écran, numérotés, à valider.

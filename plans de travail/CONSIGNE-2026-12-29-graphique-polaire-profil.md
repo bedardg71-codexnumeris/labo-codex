@@ -5,8 +5,8 @@ fusion, ni mise en ligne approuvées.** Base : la branche du graphique de la com
 `js/graphique-polaire.js` ; ne pas commencer avant que ce module soit poussé. PR à part, en brouillon. Opus 5.6.
 
 Esquisse qui fait foi pour l'apparence : https://claude.ai/artifact/YCmeHDitJKSYp2YGriyT6X, première carte.
-Avec des cibles (5, 8 et 12) et la distance du § 2 : https://claude.ai/artifact/5RjSQNheXkFLqTWy8fwfp1. C'est cet aperçu
-qui prime. Demandé par Grégoire à 10 h 31 ; son avis est attendu.
+Avec douze cibles et le choix des rayons et la distance du § 2 : https://claude.ai/artifact/5RjSQNheXkFLqTWy8fwfp1. C'est cet aperçu
+qui prime. « Ça fonctionne bien » (Grégoire, 10 h 37).
 
 Les points marqués [S] sont des suppositions : les porter au rapport, numérotées, pour que Grégoire les valide.
 
@@ -44,16 +44,19 @@ L'esquisse espaçait les cinq niveaux également ; ici, seuls les niveaux sous l
 - Moins de trois rayons avec un point : pas de graphique, les listes suffisent. Plus de douze rayons : non plus [S].
 - Quand l'onglet n'a ni critère ni niveau lu, rien de neuf ne paraît.
 
-## 3 bis. Place réservée : choisir les rayons (NE PAS CODER)
+## 3 bis. Choisir les rayons
 
-Demande de Grégoire, 10 h 37 : choisir les cibles selon ce qu'on en sait (toutes, évaluées, évaluées deux fois) plutôt
-que selon leur nombre. Il en aura douze à l'hiver. La définition n'est pas tranchée (niveaux posés, ou traces même sans
-niveau). D'ici là, tout paraît. Prévoir seulement :
+Tranché par Grégoire, 10 h 40 : on compte les traces (« L'idée des traces est bonne »). Trois choix, au-dessus du
+graphique : « Toutes » (à l'ouverture ; « Tous » pour des critères), « Avec un niveau », « Avec au moins deux traces ».
 
-- que la liste des rayons passe par une seule fonction, à laquelle un filtre pourra s'ajouter (les listes de
-  l'onglet, elles, montrent toujours tout) ;
-- une ligne sous le graphique pour dire combien de rayons sont cachés ;
-- douze rayons lisibles à 820 px : c'est son cas réel, pas une limite théorique.
+- Une trace : production, observation ou conversation, même sans niveau, non annulée : la somme de `objet.traces`.
+- Le compte se fait par élève. Une observation ne porte aucune occasion commune au groupe : ne pas en compter.
+- Une cible à deux traces sans niveau paraît avec un axe interrompu et « Sans niveau, 3 traces » sous son nom.
+- Toujours dire ce qui est caché : « 9 cibles affichées sur 12. 3 sont cachées par ton choix. » Les listes de l'onglet
+  montrent toujours tout. Le choix dure le temps de la visite [S].
+- Un choix qui laisse moins de trois points : pas de graphique, une phrase le dit et le choix reste offert.
+- Douze cibles sont le cas réel de Grégoire cet hiver : douze rayons lisibles à 820 px.
+- Pas de tableau à côté du graphique (« redondante », Grégoire, 10 h 40) : il prend toute la largeur.
 
 ## 4. Bornes
 
@@ -73,6 +76,7 @@ niveau). D'ici là, tout paraît. Prévoir seulement :
 7. Les listes de l'onglet sont identiques à celles d'avant ; stockage inchangé.
 8. Le mode anonymisé ne laisse paraître ni nom ni DA ; un critère nommé `<img src=x onerror=…>` s'affiche tel quel.
 9. Le rapport de l'élève est identique, octet pour octet.
-10. 820 et 1180 px, clair et sombre : ni débordement, ni étiquette coupée ; `aria-label` qui résume.
+10. Les trois choix, dont une cible à deux traces sans niveau ; une trace annulée ne compte pas ; le compte des cachées.
+11. 820 et 1180 px, clair et sombre : ni débordement, ni étiquette coupée ; `aria-label` qui résume.
 
 Chaque banc neuf vu rouge avant d'être cru. Chromium et WebKit. Au rapport : les mots de l'écran, numérotés, à valider.
