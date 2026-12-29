@@ -1,0 +1,32 @@
+name: Mesure de la réserve (jetable)
+# BRANCHE JETABLE : mesure de la réserve hors ligne (#795), rien d'autre. Ne pas fusionner.
+on:
+  push:
+    branches: ["mesure/reserve-795-2026-12-29"]
+permissions:
+  contents: read
+jobs:
+  mesure:
+    name: Réserve, Playwright ${{ matrix.pw }}, passage ${{ matrix.n }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        pw: ["1.60.0", "1.61.1", "1.63.0", "1.64.1", "1.65.2", "1.66.1"]
+        n: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - working-directory: tests
+        run: |
+          npm ci
+          npm install --no-save --no-package-lock @playwright/test@${{ matrix.pw }}
+          npx playwright install --with-deps webkit
+      - name: Mesure
+        working-directory: tests
+        run: |
+          node integration/mesure-795.mjs
+          npx playwright test integration/reserve-hors-ligne-lot-b.spec.js --project=webkit --retries=0 --trace off || true
