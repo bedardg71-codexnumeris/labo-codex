@@ -39,7 +39,7 @@ test.describe('Labo › Comparaison, « Des groupes » : le parcours « Prépare
         await expect(suite(page)).toBeDisabled();
         await page.locator('[data-ct-seuil="suffisance"]').nth(1).click();
         await expect(suite(page)).toBeDisabled();
-        expect(clesChangees(avant, await photoDuStockage(page))).toEqual([]);
+        expect((await gardes(page)).seuils).toEqual({});
 
         await poser(page, 0, codes[1], codes[codes.length - 1]);
         await expect(suite(page)).toBeEnabled();
@@ -172,7 +172,10 @@ test.describe('Labo › Comparaison, « Des groupes » : le parcours « Prépare
         await expect(lots(page)).toContainText('Ajouté après coup, le 28 décembre 2026.');
         await page.click('[data-ct-action="parcours-voir"]');
         await expect(page.locator('.comptri-ligne-echelle td').first()).toContainText('Seuils posés ici. Ajouté après coup, le 28 décembre 2026.');
-        expect(clesChangees(avant, await photoDuStockage(page))).toEqual([]);
+        // Les groupes comparés se gardent (une famille de plus) ; ce qui était là n'a pas bougé.
+        expect(clesChangees(avant, await photoDuStockage(page))).toEqual([CLE]);
+        const s = { suffisance: codes[1], maitrise: codes[3], date: '2026-12-28' };
+        expect((await gardes(page)).seuils).toEqual({ 'trimestre:demo|FICTIVE_1': s, 'trimestre:demo|FICTIVE_2': s });
     });
 
     test('critère 8 : la chaîne d’étapes masquée, le parcours se fait quand même', async ({ page }) => {
@@ -251,6 +254,36 @@ test.describe('Labo › Comparaison, « Des groupes » : le parcours « Prépare
         await expect(page.locator('#comptri-titre')).toBeFocused();
     });
 
+    test('les groupes comparés reviennent à la visite suivante ; ce qui n’est plus là est laissé de côté', async ({ page }) => {
+        await entrerDansLaDemo(page);
+        await ouvrirLeParcours(page);
+        const avant = await photoDuStockage(page);
+        await page.click('[data-ct-facon="groupes"]');
+        await page.waitForFunction(() => { const e = window.ComparateurTrimestres._etat(); return e.colonnes.length === 2 && e.calculs.every((c) => c.etat === 'pret'); });
+        expect(clesChangees(avant, await photoDuStockage(page))).toEqual([]);   // rien tant que l'étape est ouverte
+        await continuer(page);
+        expect(clesChangees(avant, await photoDuStockage(page))).toEqual([CLE]);
+        const nouvelleVisite = async () => {
+            await page.click('[data-comparaison-mode="pratiques"]');
+            await page.evaluate(() => window.ComparateurTrimestres._oublier());
+            await ouvrirLeParcours(page);
+            const e = await etat(page);
+            return { facon: e.parcours.facon, etape: e.parcours.etape, groupes: e.colonnes.map((c) => c.groupes), sources: e.colonnes.map((c) => c.source) };
+        };
+        expect(await nouvelleVisite()).toEqual({ facon: 'groupes', etape: 'groupes', groupes: [[HYBRIDE], [STANDARDS]], sources: ['trimestre:demo', 'trimestre:demo'] });
+
+        // Un groupe disparu, un trimestre supprimé, un fichier non chargé : ignorés, sans erreur.
+        const erreurs = [];
+        page.on('pageerror', (e) => erreurs.push(e.message));
+        await page.evaluate(({ HYBRIDE }) => window.ComparaisonAjouts.garder('colonnes', 'demo', { facon: 'trimestres', liste: [
+            { source: 'trimestre:demo', groupes: [HYBRIDE, 'trimestre:demo#PARTI'] }, { source: 'trimestre:z1999', groupes: ['x'] }, { source: 'fichier:absent', groupes: ['y'] }
+        ] }), { HYBRIDE });
+        expect(await nouvelleVisite()).toEqual({ facon: 'trimestres', etape: 'groupes', groupes: [[HYBRIDE]], sources: ['trimestre:demo'] });
+        // Le choix fait hors de la démo n'est pas celui de la démo.
+        expect(Object.keys((await gardes(page)).colonnes)).toEqual(['demo']);
+        expect(erreurs).toEqual([]);
+    });
+
     test('« Reprendre les seuils » : la réponse d’une échelle aux mêmes niveaux s’offre, et ne se pose que sur demande', async ({ page }) => {
         await entrerDansLaDemo(page);
         const codes = await preparerLesEchelles(page);
@@ -278,4 +311,6 @@ test.describe('Labo › Comparaison, « Des groupes » : le parcours « Prépare
  * 8. « Retour » retiré : critère 8.
  * 9. Une cible à 30 px ; le focus ne va plus au titre ; le focus perdu au dessin suivant : critère 9.
  * 10. « Reprendre » laisse le lot au lieu de le poser : « Reprendre les seuils ».
+ * 11. Groupes jamais gardés ; gardés dès l'étape ouverte ; un groupe disparu ou une source absente repris ; la démo confondue
+ *     avec le reste : « les groupes comparés reviennent ». Une lecture périmée qui vide la colonne : D13 du banc des ajouts.
  */

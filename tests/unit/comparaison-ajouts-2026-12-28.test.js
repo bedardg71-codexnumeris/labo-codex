@@ -34,12 +34,12 @@ function charger(o) {
 const R = chargerScript('js/pratiques/resume-cohorte.js').ResumeCohorte;
 
 describe('la clé gardée (D13)', () => {
-    it('sans rien de gardé : quatre familles vides', () => {
-        expect(charger().A.lire()).toEqual({ version: 1, echelles: {}, seuils: {}, notes: {}, paires: {} });
+    it('sans rien de gardé : cinq familles vides', () => {
+        expect(charger().A.lire()).toEqual({ version: 1, echelles: {}, seuils: {}, notes: {}, paires: {}, colonnes: {} });
     });
     it('un état abîmé se relit sans rien casser, et ce qui n’a pas la forme est écarté', () => {
         const { A } = charger({ store: { comparaisonTrimestresAjouts: { seuils: 'x', notes: { a: 'texte nu', b: { texte: 'ok', date: '2026-12-28' } }, autre: 1 } } });
-        expect(A.lire()).toEqual({ version: 1, echelles: {}, seuils: {}, notes: { b: { texte: 'ok', date: '2026-12-28' } }, paires: {} });
+        expect(A.lire()).toEqual({ version: 1, echelles: {}, seuils: {}, notes: { b: { texte: 'ok', date: '2026-12-28' } }, paires: {}, colonnes: {} });
     });
     it('garder écrit UNE clé, hors de tout trimestre, et date l’ajout du jour', () => {
         const m = charger();
@@ -75,7 +75,7 @@ describe('la clé gardée (D13)', () => {
         expect(m.A.lire().paires).toEqual({});
     });
     it('une famille inconnue ne s’écrit nulle part', () => {
-        expect(charger().A.poser(null, 'evaluations', 'k', { a: 1 })).toEqual({ version: 1, echelles: {}, seuils: {}, notes: {}, paires: {} });
+        expect(charger().A.poser(null, 'evaluations', 'k', { a: 1 })).toEqual({ version: 1, echelles: {}, seuils: {}, notes: {}, paires: {}, colonnes: {} });
     });
     it('poser est pur : l’état reçu n’est pas touché', () => {
         const { A } = charger();

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { explorerSeul } from './harness/entree-demo-de-banc.js';
-import { ouvrirLeTableau } from './harness/parcours-de-comparaison.js';
+import { CLE, HYBRIDE, STANDARDS, ouvrirLeTableau, photoDuStockage, clesChangees, gardes } from './harness/parcours-de-comparaison.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -53,18 +53,10 @@ async function reglerLaColonne(page, i, cleGroupe) {
     }, { i, cleGroupe });
 }
 
-/** Tout ce que l'appareil garde (toutes les clés de la base), en un texte. */
-async function photoDuStockage(page) {
-    return page.evaluate(async () => {
-        const noms = (await db.keys()).slice().sort();
-        return JSON.stringify(noms.map((k) => [k, db.getSync(k, null)]));
-    });
-}
-
 test.describe('Labo › Comparaison, le mode « Des groupes »', () => {
     test.describe.configure({ timeout: 90000 });
 
-    test('critères 1 et 6 : les deux groupes de la démo en colonnes rendent les comptes de l’application, sans rien écrire', async ({ page }) => {
+    test('critères 1 et 6 : les deux groupes de la démo en colonnes rendent les comptes de l’application, sans écrire dans un trimestre', async ({ page }) => {
         await entrerDansLaDemo(page);
         // Ce que l'application calcule, groupe par groupe, par ses propres lecteurs.
         const app = await page.evaluate(async (GROUPES) => {
@@ -118,8 +110,11 @@ test.describe('Labo › Comparaison, le mode « Des groupes »', () => {
         await expect(page.locator('.comptri-table .comparateur-parametre-tete').first()).toContainText('Objet');
         await expect(page.locator('.comptri-table')).toContainText('Couvert (la note se rapporte aux cibles)');
 
-        // Critère 6 : rien n'a été écrit, dans aucune clé de l'appareil (celles du trimestre comprises).
-        expect(await photoDuStockage(page)).toBe(avant);
+        // Critère 6 : aucune clé d'un trimestre n'a changé. Depuis le 29 déc., les groupes comparés sont gardés, et eux seuls.
+        expect(clesChangees(avant, await photoDuStockage(page))).toEqual([CLE]);
+        const garde = await gardes(page);
+        expect(garde.colonnes.demo.liste).toEqual([{ source: 'trimestre:demo', groupes: [HYBRIDE] }, { source: 'trimestre:demo', groupes: [STANDARDS] }]);
+        expect([garde.echelles, garde.seuils, garde.notes, garde.paires]).toEqual([{}, {}, {}, {}]);
     });
 
     test('critère 2 : aucun nom ni aucun DA de la démo dans le mode, ni aucun identifiant ou surnom du fichier', async ({ page }) => {

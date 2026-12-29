@@ -54,6 +54,7 @@ var MOT_ECHEC = 'Ce groupe ne se relit pas : rien n’est calculé.';
 
 /* ── État de la visite (mémoire seulement) ─────────────────── */
 var _hote = null;
+var _lieu = 'choix';     // 'demo' dans la démo : où les groupes comparés se gardent
 var _colonnes = null;     // [{ source, groupes: [clé], echelleId, refus }]
 var _sources = {};        // clé de source → { etat: 'lecture' | 'pret' | 'erreur', groupes: [...] }
 var _fichiers = [];       // les fichiers anonymisés chargés pendant la visite : { cle, nom, document }
@@ -616,6 +617,7 @@ function _dessiner() {
     if (neuf) neuf.scrollLeft = gauche;
     var retrouve = focus ? corps.querySelector(focus) : null;
     if (retrouve) retrouve.focus({ preventScroll: true });
+    _garderLesColonnes();
 }
 
 /* ════════════════════════════════════════════════════════
@@ -866,9 +868,45 @@ var _HOTE = {
     montrerLeTitre: _montrerLeTitre
 };
 
-/** Deux colonnes à l'ouverture : le trimestre ouvert, puis une colonne à choisir. */
+/* ── Les groupes comparés en dernier (29 déc. 2026) ────────── */
+
+/** Où ils se gardent : la démo a les siens, pour ne pas remplacer ceux des vrais trimestres. */
+function _lieuDesColonnes() { return _trimestreOuvert() === 'demo' ? 'demo' : 'choix'; }
+function _trimestreOuvert() { return (typeof window.obtenirTrimestreId === 'function') ? window.obtenirTrimestreId() : ''; }
+
+/** Une fois l'étape « Groupes » quittée, les colonnes remplies sont gardées ; rien ne s'écrit si rien n'a changé. */
+function _garderLesColonnes() {
+    var parcours = window.ComparaisonParcours.etat();
+    if (parcours.etape === 'groupes' || _calculs.some(function(c) { return c.etat === 'lecture'; })) return;
+    var liste = _colonnes.filter(function(c) { return c.groupes.length > 0; }).map(function(c) { return { source: c.source, groupes: c.groupes }; });
+    if (liste.length === 0) return;
+    var garde = _lesAjouts().colonnes[_lieu] || {};
+    if (garde.facon === parcours.facon && JSON.stringify(garde.liste) === JSON.stringify(liste)) return;
+    window.ComparaisonAjouts.garder('colonnes', _lieu, { facon: parcours.facon, liste: liste });
+    _ajouts = null;
+}
+
+/** Les colonnes gardées dont la source est encore là. Un trimestre supprimé ou un fichier non chargé est laissé de côté. */
+function _colonnesGardees() {
+    var garde = _lesAjouts().colonnes[_lieu] || {};
+    var presentes = _listeDesSources().map(function(s) { return s.cle; });
+    var liste = _liste(garde.liste).filter(function(c) { return c && presentes.indexOf(c.source) !== -1; }).slice(0, MAX_COLONNES);
+    if (liste.length > 0) window.ComparaisonParcours.reprendreLaFacon(garde.facon);
+    return liste.map(function(c) { return _colonneNeuve({ source: c.source, groupes: _liste(c.groupes).map(String) }); });
+}
+
+/** Une source relue peut avoir perdu un groupe, ou ne plus permettre leur réunion : la colonne s'y accorde. */
+function _accorderAuxGroupes(col) {
+    var groupes = _groupesChoisis(col);
+    if (_raisonDuRefus(groupes)) groupes = groupes.slice(0, 1);
+    col.groupes = groupes.map(function(g) { return g.cle; });
+}
+
+/** À l'ouverture : les groupes de la dernière visite ; sinon le trimestre ouvert, puis une colonne à choisir. */
 function _colonnesDeDepart() {
-    var actif = (typeof window.obtenirTrimestreId === 'function') ? window.obtenirTrimestreId() : '';
+    var gardees = _colonnesGardees();
+    if (gardees.length > 0) return gardees;
+    var actif = _trimestreOuvert();
     return [
         Object.assign(_colonneNeuve(), { _depart: actif ? 'trimestre:' + actif : '' }),
         _colonneNeuve()
@@ -880,7 +918,6 @@ function rendre(hote) {
     _hote = hote;
     // Entrée fraîche : les trimestres sont relus (ils ont pu changer), les fichiers chargés restent.
     _sources = {}; _relectures = {}; _calculs = [];
-    if (!_colonnes) _colonnes = _colonnesDeDepart();
     hote.innerHTML =
         '<div class="comparateur-contenu carte" role="region" aria-labelledby="comptri-titre">' +
             '<div class="comparateur-header"><div>' +
@@ -893,6 +930,10 @@ function rendre(hote) {
             '</div>' +
         '</div>';
     if (!_modulesPresents()) return;
+    _ajouts = null;
+    if (_colonnes && _lieu !== _lieuDesColonnes()) { _colonnes = null; window.ComparaisonParcours.oublier(); }   // entré dans la démo, ou sorti
+    _lieu = _lieuDesColonnes();
+    if (!_colonnes) _colonnes = _colonnesDeDepart();
     if (!hote._comptriEcoute) {
         hote._comptriEcoute = true;
         hote.addEventListener('change', _auChangement);
@@ -905,7 +946,11 @@ function rendre(hote) {
         var depart = col._depart;
         delete col._depart;
         if (depart && !col.source) { _choisirLaSource(i, depart); return; }
-        if (col.source) _chargerSource(col.source).then(_dessiner);
+        if (col.source) _chargerSource(col.source).then(function(source) {
+            // Une entrée plus récente a pu tout relire entre-temps : cette lecture-ci ne vaut plus.
+            if (_sources[col.source] === source && source.etat === 'pret') _accorderAuxGroupes(col);
+            _dessiner();
+        });
     });
 }
 

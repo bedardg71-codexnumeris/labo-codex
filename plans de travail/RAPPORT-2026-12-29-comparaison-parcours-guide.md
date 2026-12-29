@@ -26,7 +26,7 @@ pratiques » rend le même HTML et le même CSV qu'avant (banc du 28 déc., crit
 retour du focus après un nouveau dessin, la préparation des échelles fictives des bancs. Le reste suit la consigne
 approuvée. L'ébauche et son rapport ne sont pas sur cette branche.
 
-## 2. Les mots de l'écran, à valider
+## 2. Les mots de l'écran, validés par Grégoire le 29 déc. à 10 h 22
 
 **Étape 1**
 1. « Que veux-tu comparer ? Une colonne par trimestre ou par groupe. Des groupes du même cours et de la même pratique peuvent être réunis dans une colonne. »
@@ -54,7 +54,7 @@ approuvée. L'ébauche et son rapport ne sont pas sur cette branche.
 17. Boutons du tableau : « Préparer la comparaison » et « Régler les seuils ».
 18. En haut : « Cet écran montre un écart entre des groupes. »
 
-## 3. Les suppositions, à valider
+## 3. Les suppositions, validées par Grégoire le 29 déc. à 10 h 22
 
 19. Les colonnes s'appellent « Colonne 1 », « Colonne 2 », pas « À gauche » et « À droite » comme dans la maquette : l'ordre change au rangement.
 20. Chaque colonne garde ses cases à cocher (la réunion de groupes reste possible), là où la maquette montrait un menu.
@@ -69,20 +69,27 @@ approuvée. L'ébauche et son rapport ne sont pas sur cette branche.
 29. On peut préparer une seule colonne ; les colonnes vides partent en quittant l'étape 1.
 30. La chaîne d'étapes reste visible au-dessus du tableau.
 
-## 4. Question ouverte
+## 4. Les groupes gardés d'une visite à l'autre
 
-Les groupes choisis ne sont pas gardés d'une visite à l'autre : c'est la consigne (§ 3, S14), et cette PR s'y tient. Les
-garder serait un petit ajout, dans la clé qui existe déjà. À décider par Grégoire.
+Ajouté le 29 déc. à 10 h 22, à la demande de Grégoire : cela remplace la phrase de la consigne (§ 3) et S14.
+
+- Où : une famille de plus, `colonnes`, dans `comparaisonTrimestresAjouts`. Même écrivain, aucun trimestre touché ; les
+  ajouts déjà gardés ne changent pas.
+- Quand : en quittant l'étape « Groupes », puis quand un groupe change au tableau.
+- Au retour : le parcours s'ouvre à la première étape, déjà remplie ; « Voir la comparaison » est offert si tout est réglé.
+- Un trimestre supprimé, un groupe disparu ou un fichier anonymisé non rechargé est laissé de côté, sans erreur.
+- La démo garde les siens à part. Entrer dans la démo ou en sortir remet le parcours à son début.
 
 ## 5. Ce qui est mesuré
 
 - **Bancs neufs** : `tests/unit/preparation-comparaison-2026-12-29.test.js` (16 essais) et
-  `tests/integration/comparaison-parcours-guide-2026-12-29.spec.js` (14 essais, critères 1 à 9). Bancs du 28 déc. adaptés
-  au parcours (11 essais). Les 25 essais de navigateur sont verts sous Chromium et sous WebKit du nuage.
+  `tests/integration/comparaison-parcours-guide-2026-12-29.spec.js` (15 essais : critères 1 à 9, reprise des seuils, groupes gardés). Bancs du 28 déc. adaptés
+  au parcours (11 essais). Les 26 essais de navigateur sont verts sous Chromium et sous WebKit du nuage.
 - **Suite unitaire entière** (Vitest, depuis `tests/`), sur l'état livré : 16 929 verts, aucun rouge.
 - **Critère 6** : mêmes ajouts gardés, 1.310.0 et cette branche ouvertes tour à tour sur la même démo : résumés des deux
-  groupes identiques octet pour octet (comptes par critère, zones, notes, seuils). Mesure unique, sans banc versé.
-- **Contre-épreuves** : 20 défauts introduits un à un (16 pour les bancs de navigateur, 4 pour l'unitaire), 20 fois rouge ; le
+  groupes identiques octet pour octet (comptes par critère, zones, notes,
+  seuils). Mesure unique, sans banc versé, faite avant l'ajout des groupes gardés, qui ne touche pas au calcul.
+- **Contre-épreuves** : 26 défauts introduits un à un (22 pour les bancs de navigateur, 4 pour l'unitaire), 26 fois rouge ; le
   journal est en fin de chaque banc.
 - **Bancs voisins** (`comparateur-*`, 11 essais) rejoués sous Chromium : verts.
 

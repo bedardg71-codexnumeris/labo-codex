@@ -17,7 +17,7 @@
 
    API (window.ComparaisonParcours)
      brancher(hote) · enTableau() · dessinerLaChaine(conteneur) · corps() · agir(action, bouton) · changer(champ)
-     allerA(etape) · raisonsHtml(raisons, total) · etat() · oublier()
+     allerA(etape) · reprendreLaFacon(facon) · raisonsHtml(raisons, total) · etat() · oublier()
    ============================================================ */
 
 (function() {
@@ -633,6 +633,7 @@ window.ComparaisonParcours = {
     boutonDesSeuils: boutonDesSeuils,
     boutonPreparer: function() { return _bouton('parcours-ouvrir', 'Préparer la comparaison'); },
     etat: function() { return { etape: IDS[_etape] || 'tableau', facon: _facon }; },
+    reprendreLaFacon: function(facon) { _facon = facon === 'groupes' ? 'groupes' : 'trimestres'; },
     oublier: function() { _etape = GROUPES; _facon = 'trimestres'; _vue = false; _enCours = {}; _laissees = {}; _decochees = {}; _lots = []; }
 };
 
