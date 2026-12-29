@@ -19,7 +19,7 @@ pour les deux seuils, et trois choix de rayons. Les listes ne changent pas.
 **Sans les deux seuils dans l'échelle, aucun graphique ne paraît.** C'est le cas du groupe « Par standards » de la démo : son
 échelle n'a pas de seuils, ses cibles sont « sans repère ». Rien n'a été changé dans la démo (hors du lot).
 
-## Les mots de l'écran, à valider
+## Les mots de l’écran (validés par Grégoire, 29 déc., 12 h 30)
 
 1. « Un rayon par cible. La distance montre la place du niveau devant tes deux seuils, pas une note. » (ou « par critère »,
    « par critère ou objectif »)
@@ -35,7 +35,7 @@ pour les deux seuils, et trois choix de rayons. Les listes ne changent pas.
 9. Lu par un lecteur d'écran : « Forces et défis, 12 cibles : 5 en force, 3 en progression, 2 en défi, 2 sans point. Les
    niveaux sont dans les listes qui suivent. »
 
-## Les suppositions, à valider
+## Les suppositions (validées par Grégoire, 29 déc., 12 h 30)
 
 10. Le graphique est au-dessus des listes, sous la phrase qui explique le classement.
 11. La distance : réussite à la moitié du rayon, maîtrise aux trois quarts, dernier niveau au bord, dans l'échelle propre à
