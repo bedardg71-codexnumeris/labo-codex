@@ -177,6 +177,8 @@
        avis?: () => string,        // une phrase sous le texte, tant que la page n'est pas dans l'état attendu
        aussiEviter?: () => Element[], // ce que la bulle ne couvre pas non plus, pesé comme le contour, sans flèche
                                    // (les boutons du geste suivant dans une fenêtre que la bulle doit couvrir)
+       departage?: () => Rect[],   // entre deux places qui couvrent aussi peu ce que la bulle évite, celle qui couvre le
+                                   // moins ces rectangles (des rectangles FIXES : la bulle suivrait ce qui bouge)
        atteint?: () => bool,       // l'état qui fait avancer
        boutons?: [{ libelle, primaire?, action, attend?: () => string }], // attend : ce qui manque (rien : actif)
        complement?: () => [{ titre?, texte }], // des consignes à la suite du texte, en pages (voir « LE COMPLÉMENT »)
@@ -311,18 +313,25 @@
             return typeof d === 'number' && isFinite(d) && d > 0;
         }) : [];
         if (!anims.length) return vive;
-        var t = { left: vive.left, top: vive.top, right: vive.right, bottom: vive.bottom };
+        // DEUX MESURES D'AFFILÉE DOIVENT DONNER LE MÊME TRAJET (29 déc. 2026, « Découvrir », 1180 × 620 : la bulle allait et
+        // venait entre deux places qui se valent). Une animation qui tourne avançait entre le moment où on la règle et celui
+        // où on la lit (WebKit, un passage sur deux environ) : le trajet variait d'un demi-pixel, assez pour départager
+        // autrement les deux places. Sa vitesse est donc mise à zéro le temps de la lire, puis rendue. Le rectangle du
+        // moment n'entre plus dans l'union ; un pixel de marge couvre ce que la cible dépasse entre deux échantillons.
+        var lus = [];
         anims.forEach(function (a) {
-            var temps = a.currentTime, delai = a.effect.getTiming().delay || 0, duree = a.effect.getComputedTiming().duration;
+            var temps = a.currentTime, vitesse = a.playbackRate;
+            var delai = a.effect.getTiming().delay || 0, duree = a.effect.getComputedTiming().duration;
+            a.playbackRate = 0;
             for (var k = 0; k < ECHANTILLONS_DU_TRAJET; k++) {
                 a.currentTime = delai + k * duree / ECHANTILLONS_DU_TRAJET;
-                var r = el.getBoundingClientRect();
-                t.left = Math.min(t.left, r.left); t.top = Math.min(t.top, r.top);
-                t.right = Math.max(t.right, r.right); t.bottom = Math.max(t.bottom, r.bottom);
+                lus.push(el.getBoundingClientRect());
             }
+            a.playbackRate = vitesse;
             a.currentTime = temps;
         });
-        return t;
+        var t = union(lus);
+        return { left: t.left - 1, top: t.top - 1, right: t.right + 1, bottom: t.bottom + 1 };
     }
 
     /** Ce que la bulle évite, pour choisir sa place : chaque cible animée y vaut tout son trajet (`trajetDe`). */
@@ -2182,7 +2191,7 @@
         var place = choisirPlace(b, evites, secondaires, utile, garde);
         b.style.left = Math.round(place.x) + 'px';
         b.style.top = Math.round(place.y) + 'px';
-        if (!garde) etat.forme = { cle: cleDeForme(b, evites, secondaires, utile), aise: !!place.aise };
+        if (!garde) etat.forme = { cle: cleDeForme(b, evites, secondaires, utile), aise: !!place.aise, contourDAbord: !!place.contourDAbord };
         direQuIlResteALire(b);
     }
 
@@ -2201,6 +2210,7 @@
         var bw = b.offsetWidth, bh = b.offsetHeight;
         // Limitée à une bande libre cherchée à ECART px de ce qu'elle évite, elle y garde cette distance (`ecartes`).
         var aEviter = garde && etat.forme.aise ? ecartes(evites) : evites;
+        if (garde && etat.forme.contourDAbord) aEviter = contourDAbord(aEviter);
         if (!evites.length && !(secondaires && secondaires.length)) return placeSansRienEviter(bw, bh, utile);
         // Une étape à section (`secondaires`) : loin de ce qu'elle désigne, puis hors de la section autant que possible.
         var place = placerLoin(aEviter, bw, bh, utile, secondaires);
@@ -2282,7 +2292,7 @@
         var e = etapeCourante();
         if (e && e.entiere) return place;
         if (place.aire > 0) place = tenirDansLaBandeLibre(b, evites, secondaires) || place;
-        if (place.aire > 0) place = serrerHorsDuContour(b, evites) || place;
+        if (place.aire > 0) place = serrerHorsDuContour(b, evites, place) || place;
         return place;
     }
 
@@ -2357,18 +2367,38 @@
      * Voir `serrer`, dans `placerBulle`. La bulle se limite à la hauteur de la bande libre la plus haute, au-dessus ou
      * au-dessous du contour ; à cette hauteur, la place se cherche comme toujours (`placerLoin`), parmi tout ce qu'elle
      * évite : la bande lui en garantit une qui ne couvre pas le contour (22 nov. 2026 : posée d'office sous le contour, la
-     * bulle 1 du « Je regarde » couvrait 176 px² d'une zone qu'une autre place laissait libre). Rend null quand l'étape ne
-     * le déclare pas, ou que la bande est trop basse.
+     * bulle 1 du « Je regarde » couvrait 176 px² d'une zone qu'une autre place laissait libre). Rend null quand la bande
+     * est trop basse, ou quand rien ne le demande.
+     * CE QUI LE DEMANDE : l'étape le déclare (`serrer`), ou la bulle allait COUVRIR CE QU'IL FAUT TOUCHER (#1275, 29 déc.
+     * 2026 ; « Ce que l'étudiant·e lit » à 820 × 1180 : l'aperçu, haut comme l'écran, pèse autant que le contour, et la
+     * bulle, haute de 767 px, couvrait le champ de la longueur qu'elle demande de remplir). Le contour passe alors avant
+     * tout le reste (`contourDAbord`), et le reste tant que la forme de la bulle est gardée.
      */
-    function serrerHorsDuContour(b, evites) {
-        var etape = etapeCourante(), c = etape && etape.serrer ? contourDe(etape) : null;
+    function serrerHorsDuContour(b, evites, place) {
+        var etape = etapeCourante(), c = contourDe(etape);
         if (!visible(c)) return null;
+        var couvert = aireCouverte({ left: place.x, top: place.y, right: place.x + b.offsetWidth, bottom: place.y + b.offsetHeight }, [rectDuContour(c)]) > 0;
+        if (!couvert && !etape.serrer) return null;
         var rc = c.getBoundingClientRect(), cadre = cadreUtile();
         var dessous = cadre.bas - rc.bottom - 2 * ECART, dessus = rc.top - cadre.haut - 2 * ECART;
         var h = Math.max(dessous, dessus);
         if (h < HAUTEUR_MIN_SERREE) return null;
         b.style.maxHeight = Math.min(Math.floor(h), parseFloat(b.style.maxHeight) || h) + 'px';
-        return placerLoin(evites, b.offsetWidth, b.offsetHeight, cadreUtile());
+        var serree = placerLoin(couvert ? contourDAbord(evites) : evites, b.offsetWidth, b.offsetHeight, cadreUtile());
+        serree.contourDAbord = couvert;
+        return serree;
+    }
+
+    /** Ce qu'il faut toucher, avec le halo de sa pulsation (HALO px de chaque côté, `poserPulsation`). */
+    function rectDuContour(c) {
+        var r = trajetDe(c);
+        return { left: r.left - HALO, top: r.top - HALO, right: r.right + HALO, bottom: r.bottom + HALO };
+    }
+
+    /** Ce que la bulle évite, le contour pesé au-dessus de tout le reste (voir `serrerHorsDuContour`). */
+    function contourDAbord(evites) {
+        var c = contourDe(etapeCourante());
+        return visible(c) ? evites.concat([pese(rectDuContour(c), POIDS_CONTOUR * 1000)]) : evites;
     }
 
     // ---------- La poignée : déplacer la bulle ----------
@@ -2878,10 +2908,10 @@
         // Le contour, avec le halo de sa pulsation (HALO px de chaque côté, `poserPulsation`) : collée à la palette
         // « Codes » (parcours 8, 820 × 1180, 22 nov. 2026), la bulle ne la couvrait pas, mais couvrait 5 px de son halo.
         var rects = prio.filter(visible).map(function (el) {
-            var r = trajetDe(el);
-            return el === c ? { left: r.left - HALO, top: r.top - HALO, right: r.right + HALO, bottom: r.bottom + HALO } : r;
+            return el === c ? rectDuContour(el) : trajetDe(el);
         });
-        placerBulle(rectsDePlace(autres).concat(rects.map(function (r) { return pese(r, POIDS_CONTOUR); })), s ? rectsDe([s.bloc]) : null);
+        var e = etapeCourante(), departage = (s ? rectsDe([s.bloc]) : []).concat(e && e.departage ? e.departage() : []);
+        placerBulle(rectsDePlace(autres).concat(rects.map(function (r) { return pese(r, POIDS_CONTOUR); })), departage);
     }
 
     /** Ce que la bulle ne couvre que faute de mieux : le contour, ce que l'étape déclare dans `aussiEviter`, le nom de sa section. */
