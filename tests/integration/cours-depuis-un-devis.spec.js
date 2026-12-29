@@ -219,6 +219,29 @@ test('cours depuis un devis · une fiche existante : le lien ouvre son devis ; e
     expect([c.devisCode, c.numeroCompetence, c.ponderation]).toEqual(['4EF0', '4EF0', '2-2-3']);
 });
 
+// #1364 (29 déc. 2026) — LE GESTE D'UNE PERSONNE, PAS CELUI DU BANC. L'essai précédent clique en un instant ; une personne
+// appuie une centaine de millisecondes. En appuyant sur le lien, elle quitte le champ : la fiche s'enregistre et le bloc du
+// lien se redessinait avant le relâchement. Le bouton n'était plus le même, le clic tombait dans le vide (6 fois sur 6).
+test('cours depuis un devis · une fiche existante : un champ modifié, puis le lien du devis appuyé 100 ms, ouvre le devis du premier coup', async ({ page }) => {
+    page.on('dialog', (d) => d.accept());
+    await ouvrir(page, ['4EF0']);
+    const id = await page.evaluate(async () => (await window.CoursEntite.creer({ codeCours: '601-101-MQ', nomCours: 'Écriture fictive', discipline: '601 Français (langue et littérature)', ponderation: '2-2-3', numeroCompetence: '4EF0', devisCode: '4EF0' })).id);
+    await page.evaluate((i) => { document.getElementById('accordeon-cours').classList.remove('ferme'); window.chargerDropdownCoursV2(); window.changerCoursSelectionneV2(i); }, id);
+    const lien = page.locator('[data-action="coursDevis.voirDevis"]');
+    await expect(lien).toBeVisible();
+
+    await page.locator('#v2-nomCours').click();
+    await page.keyboard.press('End');
+    await page.keyboard.type(', renommée');
+    await lien.scrollIntoViewIfNeeded();
+    await lien.click({ delay: 100 });
+
+    await expect(page.locator('#materiel-devis')).toBeVisible();
+    await expect(page.locator('#devis-numero')).toHaveValue('4EF0');
+    // Le champ quitté s'est enregistré quand même.
+    await expect.poll(async () => (await leCours(page, '601-101-MQ')).nomCours).toBe('Écriture fictive, renommée');
+});
+
 test('cours depuis un devis · aucun devis rangé : une ligne discrète, le formulaire d’aujourd’hui ; la démonstration lit SA réserve, jamais la réelle', async ({ page }) => {
     test.setTimeout(120000);
     page.on('dialog', (d) => d.accept());
