@@ -966,32 +966,27 @@
         marquerPointeur();
     }
 
-    /** « Pointeur » (lot C3-b) : seulement quand une vidéo est sur le tableau et qu'on peut y écrire. */
+    /** Le pointeur, sous le bouton du Stylo (lot C3-b) : seulement quand une vidéo est sur le tableau et qu'on peut y écrire. */
     function marquerPointeur() {
-        var groupe = document.getElementById('model-tableau-pointeur');
-        if (!groupe) return;
-        var etat = tableau.moteur.pointeur();
-        var duree = document.getElementById('model-pointeur-duree');
-        groupe.classList.toggle('u-hide', !tableauPeutEcrire() || !tableau.moteur.contenu().objets.some(window.TableauBlancContenu.estVideo));
-        document.getElementById('model-btn-pointeur').setAttribute('aria-pressed', etat.allume ? 'true' : 'false');
-        duree.classList.toggle('u-hide', !etat.allume);
-        duree.value = String(etat.duree);
+        var offert = tableauPeutEcrire() && tableau.moteur.contenu().objets.some(window.TableauBlancContenu.estVideo);
+        travauxOutils.offrirPointeur(offert ? tableau.moteur.pointeur() : null);
     }
 
-    /** Allumer le pointeur met le Stylo en main : c'est lui qui trace. */
-    function basculerPointeur() {
+    /** « Stylo » ou « Pointeur », choisi sous le bouton du Stylo : le Stylo vient en main, avec ce trait. */
+    function choisirTraitDuStylo(trait) {
         if (!tableau) return;
-        var allume = !tableau.moteur.pointeur().allume;
-        tableau.moteur.reglerPointeur({ allume: allume });
-        if (allume) travauxOutils.setOutilActif('stylo');
+        tableau.moteur.reglerPointeur({ allume: trait === 'pointeur' });
         marquerPointeur();
+        travauxOutils.setOutilActif('stylo');
     }
 
     /** La durée du trait, pour les prochains ; retenue d'un tableau à l'autre tant que la page est ouverte. */
     var dureeDuPointeur = window.TableauBlancPointeur.DUREE_DE_DEPART;
     function choisirDureeDuPointeur(menu) {
         dureeDuPointeur = Number(menu.value);
-        if (tableau) tableau.moteur.reglerPointeur({ duree: dureeDuPointeur });
+        if (!tableau) return;
+        tableau.moteur.reglerPointeur({ duree: dureeDuPointeur });
+        marquerPointeur();
     }
 
     function marquerEcritCache() {
@@ -1239,6 +1234,7 @@
         travauxUI.detruireLayoutAnnotation('model-conteneur-document');
         var barre = document.getElementById('model-barre2');
         if (barre) { delete barre.dataset.tableau; delete barre.dataset.doigt; }
+        travauxOutils.offrirPointeur(null);
         var ordre = document.getElementById('model-tableau-ordre');
         if (ordre) ordre.classList.add('u-hide');
         travauxVisionneuse.setContext(null);
@@ -1612,7 +1608,7 @@
         poserPages: poserPages,
         poserVideo: poserVideo,
         basculerEcritCache: basculerEcritCache,
-        basculerPointeur: basculerPointeur,
+        choisirTraitDuStylo: choisirTraitDuStylo,
         choisirDureeDuPointeur: choisirDureeDuPointeur,
         imageDevant: function() { if (tableau) tableau.moteur.ordonnerSelection(true); },
         imageDerriere: function() { if (tableau) tableau.moteur.ordonnerSelection(false); },

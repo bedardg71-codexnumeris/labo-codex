@@ -3425,9 +3425,15 @@
 
         // Outils et formes
         html += '<div class="annot-rangee">';
-        html += _groupeOutilsAnnot('Outils', ['stylo', 'surligneur', 'texte']);
+        html += pointeurOffert
+            ? '<div class="annot-groupe"><div class="travaux-palette-label">Outils</div><div class="annot-bloc">'
+                + '<button class="' + _classeTrait('stylo') + '"' + _attributsTrait('stylo') + '>' + TRAITS_DU_STYLO.stylo.icone() + '</button>'
+                + '<button class="' + _classeTrait('pointeur') + '"' + _attributsTrait('pointeur') + '>' + TRAITS_DU_STYLO.pointeur.icone() + '</button>'
+                + _boutonOutilAnnot('surligneur') + _boutonOutilAnnot('texte') + '</div></div>'
+            : _groupeOutilsAnnot('Outils', ['stylo', 'surligneur', 'texte']);
         html += _groupeOutilsAnnot('Formes', ['cercle', 'rectangle', 'polygone']);
         html += '</div>';
+        html += _htmlDureeDuPointeur();
 
         // Lignes et extrémités
         html += '<div class="annot-rangee">';
@@ -3500,7 +3506,11 @@
             + _tuileAnnot({ classe: 'travaux-btn-outil', reste: ' id="travaux-btn-dupliquer" data-action="travauxAnnotation.dupliquerSelection" title="Dupliquer la sélection"' }, icone('luciole/copier.svg'), 'Dupliquer')
             + _tuileOutilAnnot('gomme') + '</div>';
 
-        html += _groupeTuilesAnnot('Outils', ['stylo', 'surligneur', 'texte'].map(_tuileOutilAnnot));
+        html += pointeurOffert
+            // Deux rangées de deux : à quatre de front, « Pointeur » et « Surligneur » seraient coupés.
+            ? '<div class="annot-groupe"><div class="travaux-palette-label">Outils</div><div class="annot-tuiles annot-tuiles-2">'
+                + _tuileTrait('stylo') + _tuileTrait('pointeur') + _tuileOutilAnnot('surligneur') + _tuileOutilAnnot('texte') + '</div></div>' + _htmlDureeDuPointeur()
+            : _groupeTuilesAnnot('Outils', ['stylo', 'surligneur', 'texte'].map(_tuileOutilAnnot));
         html += _groupeTuilesAnnot('Formes', ['cercle', 'rectangle', 'polygone'].map(_tuileOutilAnnot));
         html += _groupeTuilesAnnot('Lignes', ['fleche', 'pointille', 'ondule'].map(_tuileOutilAnnot));
         html += _groupeTuilesAnnot('Extrémités', MODES_POINTES.map(m => _tuileAnnot(
@@ -3674,6 +3684,88 @@
             + '</div></div>';
     }
 
+    /* LE POINTEUR, SOUS LE STYLO (Grégoire, 29 déc. 2026 : « comme le choix des formes sous un seul bouton »). Offert par
+       js/modelisation.js quand une vidéo est sur le tableau (`offrirPointeur`) : le bouton du Stylo devient une famille de
+       deux traits, avec la durée du pointeur dans son menu. Sans vidéo et dans Annoter, le Stylo est un bouton simple. */
+    let pointeurOffert = null;   // null, ou { allume, duree }
+    const TRAITS_DU_STYLO = {
+        stylo: { nom: 'Stylo', bulle: 'Stylo', icone: () => OUTILS.stylo.icone },
+        pointeur: {
+            nom: 'Pointeur',
+            bulle: 'Pointeur\u00a0: pendant la lecture, il laisse sur la vid\u00e9o un trait qui s\u2019efface, et qui repara\u00eet au m\u00eame moment \u00e0 chaque passage. Vid\u00e9o arr\u00eat\u00e9e, il \u00e9crit comme le Stylo.',
+            icone: () => '<svg class="outil-svg-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19.5h.01M6.5 18.5h.01M10 16.5l2.5-2.5"/><circle cx="16.5" cy="8.5" r="4.5"/><circle cx="16.5" cy="8.5" r="1" fill="currentColor"/></svg>'
+        }
+    };
+
+    function _traitDuStylo() {
+        return pointeurOffert && pointeurOffert.allume ? 'pointeur' : 'stylo';
+    }
+
+    /** Le bouton du Stylo : son trait et sa touche (« Pointeur [D] »). */
+    function _titreStylo() {
+        const raccourci = obtenirRaccourciPourItem('stylo');
+        return TRAITS_DU_STYLO[_traitDuStylo()].nom + (raccourci ? ' [' + raccourci + ']' : '');
+    }
+
+    function _attributsTrait(trait) {
+        return ' data-trait-stylo="' + trait + '" data-action="modelisation.choisirTraitDuStylo" data-param="' + trait + '" title="' + TRAITS_DU_STYLO[trait].bulle + '"';
+    }
+
+    function _classeTrait(trait) {
+        return 'travaux-btn-outil' + (outilActif === 'stylo' && _traitDuStylo() === trait ? ' actif' : '');
+    }
+
+    function _tuileTrait(trait) {
+        return _tuileAnnot({ classe: _classeTrait(trait), reste: _attributsTrait(trait) }, TRAITS_DU_STYLO[trait].icone(), TRAITS_DU_STYLO[trait].nom);
+    }
+
+    /** La durée du trait du pointeur ; rien quand le pointeur n'est pas offert. */
+    function _htmlDureeDuPointeur() {
+        if (!pointeurOffert) return '';
+        return '<select class="travaux-btn-zoom pointeur-duree" id="model-pointeur-duree" data-on-change="modelisation.choisirDureeDuPointeur" aria-label="Dur\u00e9e du trait du pointeur">'
+            + window.TableauBlancPointeur.DUREES.map(n => '<option value="' + n + '"' + (n === pointeurOffert.duree ? ' selected' : '') + '>S\u2019efface apr\u00e8s ' + n + '\u00a0s</option>').join('')
+            + '</select>';
+    }
+
+    /** Le Stylo de la barre : un bouton simple, ou la famille Stylo et Pointeur (le geste de Formes et de la Gomme). */
+    function _htmlStyloBarre() {
+        if (!pointeurOffert) return _boutonOutilBarre('stylo');
+        const titre = _titreStylo();
+        return '<div class="barre2-ancre">'
+            + '<button class="barre2-btn barre2-famille travaux-btn-outil' + (outilActif === 'stylo' ? ' actif' : '') + '" id="travaux-barre2-stylo" data-outil="stylo" data-montre="' + _traitDuStylo() + '" data-action="travauxOutils.toucherStyloBarre"'
+            + ' aria-haspopup="true" aria-expanded="false" title="' + echapperHtml(titre) + '" aria-label="' + echapperHtml(titre) + '">'
+            + '<span class="barre2-famille-icone">' + TRAITS_DU_STYLO[_traitDuStylo()].icone() + '</span><span class="barre2-coin" aria-hidden="true">\u25BE</span></button>'
+            + '<div class="barre2-pop" id="travaux-barre2-pop-stylo" data-menu="stylo">'
+            + '<div class="annot-tuiles annot-tuiles-2">' + _tuileTrait('stylo') + _tuileTrait('pointeur') + '</div>'
+            + _htmlDureeDuPointeur() + '</div></div>';
+    }
+
+    /**
+     * Offre le pointeur sous le Stylo, ou le retire (null).
+     * @param {{allume: boolean, duree: number}|null} etat - `allume` : le Stylo trace au pointeur ; `duree` en secondes
+     */
+    function offrirPointeur(etat) {
+        const change = !etat !== !pointeurOffert;
+        pointeurOffert = etat;
+        if (change) _regenererContenuAnnotation(); else _rafraichirPointeur();
+    }
+
+    function _rafraichirPointeur() {
+        if (!pointeurOffert) return;
+        const trait = _traitDuStylo();
+        document.querySelectorAll('[data-trait-stylo]').forEach(function(b) {
+            b.classList.toggle('actif', outilActif === 'stylo' && b.dataset.traitStylo === trait);
+        });
+        const duree = document.getElementById('model-pointeur-duree');
+        if (duree) duree.value = String(pointeurOffert.duree);
+        const btn = document.getElementById('travaux-barre2-stylo');
+        if (!btn || btn.dataset.montre === trait) return;
+        btn.querySelector('.barre2-famille-icone').innerHTML = TRAITS_DU_STYLO[trait].icone(); // security-ok: icône écrite par l'application, aucune donnée
+        btn.dataset.montre = trait;
+        btn.title = _titreStylo();
+        btn.setAttribute('aria-label', btn.title);
+    }
+
     /** Un bouton d'action de la barre (Dupliquer, Annuler, Supprimer, Rétablir) : l'icône seule, son nom en bulle. */
     function _boutonActionBarre(id, action, fichier, titre, eteint) {
         return '<button class="barre2-btn' + (id === 'travaux-btn-dupliquer' ? ' travaux-btn-outil' : '') + '" id="' + id + '" data-action="' + action + '"' + (eteint ? ' disabled' : '')
@@ -3710,7 +3802,7 @@
             + _htmlGommeBarre());
         html += _bandeBarre(_boutonActionBarre('travaux-btn-undo', 'travauxAnnotation.annuler', 'luciole/annuler.svg', 'Annuler (Ctrl+Z)', true)
             + _boutonActionBarre('travaux-btn-redo', 'travauxAnnotation.retablir', 'luciole/retablir.svg', 'Rétablir (Ctrl+Y)', true));
-        html += _bandeBarre(['stylo', 'surligneur', 'texte'].map(_boutonOutilBarre).join(''));
+        html += _bandeBarre(_htmlStyloBarre() + _boutonOutilBarre('surligneur') + _boutonOutilBarre('texte'));
         html += _bandeBarre(_htmlFamilleBarre('formes') + _htmlFamilleBarre('lignes', _groupeTuilesAnnot('Extrémités', MODES_POINTES.map(m => _tuileAnnot(
             { classe: 'travaux-btn-outil' + (flechePointes === m.val ? ' actif' : ''), reste: ' data-pointes="' + m.val + '" data-action="travauxOutils.setFlechePointes" data-param="' + m.val + '" title="' + echapperHtml(m.titre) + '"' },
             '<span class="annot-tuile-fleche">' + m.label + '</span>', m.nom)), ' class="travaux-options-fleche" id="travaux-options-fleche"')));
@@ -3783,6 +3875,13 @@
         setOutilActif('gomme');
     }
 
+    /** Le toucher du Stylo quand le pointeur est offert : le premier le prend, avec son dernier trait ; un second ouvre son menu. */
+    function toucherStyloBarre() {
+        if (outilActif === 'stylo') { basculerMenuBarre('stylo'); return; }
+        fermerMenusBarre();
+        setOutilActif('stylo');
+    }
+
     /** L'état des boutons propres à la barre : la forme et la ligne montrées, la pastille. Appelée par `rafraichirPalette`. */
     function _rafraichirBarreAnnotation() {
         Object.keys(FAMILLES_BARRE).forEach(function(famille) {
@@ -3800,6 +3899,7 @@
             btn.title = titre;
             btn.setAttribute('aria-label', titre);
         });
+        _rafraichirPointeur();
         const pastille = document.getElementById('travaux-barre2-pastille');
         if (pastille) pastille.style.backgroundColor = couleurActive;
     }
@@ -3820,7 +3920,7 @@
             barre.dataset.ecoute = '1';
             // Un choix dans un menu le referme (outil, couleur, « Effacer la page ») ; les extrémités et l'épaisseur se règlent menu ouvert.
             barre.addEventListener('click', function(e) {
-                if (e.target.closest('.barre2-pop [data-outil], .barre2-pop .travaux-btn-couleur, .barre2-pop .annot-effacer')) fermerMenusBarre();
+                if (e.target.closest('.barre2-pop [data-outil], .barre2-pop [data-trait-stylo], .barre2-pop .travaux-btn-couleur, .barre2-pop .annot-effacer')) fermerMenusBarre();
             });
         }
         if (typeof window.mettreAJourVerrouAnnotation === 'function') window.mettreAJourVerrouAnnotation();
@@ -6147,6 +6247,8 @@
         poserEvaluationContreRetroaction: poserEvaluationContreRetroaction,
         afficherRaccourcis: afficherRaccourcis,
         toucherGommeBarre: toucherGommeBarre,
+        toucherStyloBarre: toucherStyloBarre,
+        offrirPointeur: offrirPointeur,
         distanceEntreSegments: distanceEntreSegments,
         estTraitDeStylo: estTraitDeStylo,
         traitToucheParLaGomme: traitToucheParLaGomme,

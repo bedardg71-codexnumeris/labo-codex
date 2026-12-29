@@ -5,7 +5,7 @@ Départ : quatorze points de C3-a validés (9 h 44) et essai iPad concluant (9 h
 
 ## 1. Ce qui est fait
 
-- « Pointeur », en haut à droite du tableau, dès qu'une vidéo y est posée. Allumé, le Stylo n'arrête plus une vidéo qui joue : son trait s'efface après 1, 2, 3, 5 ou 10 secondes (3 au départ).
+- « Pointeur », dans le menu du bouton du Stylo, dès qu'une vidéo est sur le tableau (voir § « Retouche »). Choisi, le Stylo n'arrête plus une vidéo qui joue : son trait s'efface après 1, 2, 3, 5 ou 10 secondes (3 au départ).
 - Le trait est gardé et reparaît au même moment du film. Il suit le film et non l'horloge : pause, saut et retour en arrière le montrent tel qu'il était.
 - Vidéo arrêtée, le Stylo écrit et pose un marqueur, comme dans la page d'essai du 27 décembre.
 - La barre du temps montre chaque pointeur par une ligne fine.
@@ -45,3 +45,12 @@ Suppositions :
 8. « Marqueur précédent » et « Marqueur suivant » ne s'arrêtent pas aux pointeurs.
 9. La Gomme arrête la vidéo et enlève le trait entier.
 10. « Pointeur » est éteint à l'ouverture d'un tableau ; la durée choisie est retenue tant que la page est ouverte, et chaque trait garde la sienne.
+
+## Retouche du 29 décembre, 10 h 20 : le pointeur sous le bouton du Stylo
+
+Points 1 à 10 validés par Grégoire à 10 h 17. Puis, à 10 h 20 : « on pourrait mettre l'option pointeur dans la même icône que le stylo (ex. comme le choix des formes sous un seul bouton) ».
+
+- Le bouton « Pointeur », en haut à droite du tableau, est retiré. Quand une vidéo est sur le tableau, le bouton du Stylo se manie comme Formes : un premier toucher le prend avec son dernier trait, un second ouvre « Stylo », « Pointeur » et la durée. Le bouton montre le trait choisi.
+- Sans vidéo et dans Annoter, le Stylo reste un bouton simple. Dans la palette détachée, « Pointeur » est à côté du Stylo.
+- Deux textes changent, à valider. La bulle : « Pointeur : pendant la lecture, il laisse sur la vidéo un trait qui s'efface, et qui reparaît au même moment à chaque passage. Vidéo arrêtée, il écrit comme le Stylo. » L'Aide : « « Pointeur », sous le bouton du Stylo touché une seconde fois, sert pendant la lecture : son trait s'efface après quelques secondes et reparaît au même moment à chaque passage ».
+- Éprouvé sous Chromium : banc du pointeur, 9 essais (2 neufs) ; 75 essais voisins verts ; cinq protections retirées, cinq rouges. Pas joué : Safari, iPad, Pencil.

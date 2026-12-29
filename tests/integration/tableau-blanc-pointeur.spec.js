@@ -23,7 +23,19 @@ const peint = (page) => page.evaluate(() => {
     return { n, x1: n ? x1 : 0, x2: n ? x2 : 0 };
 });
 const seVoit = (page) => expect.poll(async () => (await peint(page)).n > 0);
-const boutonPointeur = (page) => page.locator('#model-btn-pointeur');
+/** Le bouton du Stylo : une famille de deux traits quand une vidéo est sur le tableau. */
+const boutonStylo = (page) => page.locator('#travaux-barre2-stylo');
+const menuStylo = (page) => page.locator('#travaux-barre2-pop-stylo');
+/** Par la barre, comme au doigt : le Stylo, puis son menu, puis « Stylo » ou « Pointeur » ; la durée d'abord, s'il y en a une. */
+async function choisirTrait(page, trait, duree) {
+    await choisirOutil(page, 'selection');
+    await boutonStylo(page).click();
+    await expect(menuStylo(page)).toBeHidden();
+    await boutonStylo(page).click();
+    if (duree) await page.locator('#model-pointeur-duree').selectOption(duree);
+    await menuStylo(page).locator(`[data-trait-stylo="${trait}"]`).click();
+    await expect(menuStylo(page)).toBeHidden();
+}
 
 /**
  * Le stylo passe de (0,2) à (0,7) de la vidéo, à la hauteur `fy`, pendant que le film avance de `avance` secondes ;
@@ -43,8 +55,7 @@ async function pointer(page, fy = 0.5, avance = 0.8) {
 /** Une vidéo, « Pointeur » allumé à `duree` secondes, un trait tracé vers 1 s du film ; la vidéo arrêtée ensuite. */
 async function avecUnPointeur(page, duree = '1') {
     await poserVideo(page);
-    await boutonPointeur(page).click();
-    await page.locator('#model-pointeur-duree').selectOption(duree);
+    await choisirTrait(page, 'pointeur', duree);
     await allerA(page, 1);
     await lire(page);
     await pointer(page);
@@ -103,12 +114,13 @@ test('⭐ tracé en lecture, il n\'arrête pas la vidéo, s\'efface, et reparaî
     expect(erreurs).toEqual([]);
 });
 
-test('⭐ « Pointeur » n\'est offert qu\'avec une vidéo ; éteint, ou vidéo arrêtée, le Stylo écrit et pose un marqueur', async ({ page }) => {
+test('⭐ « Pointeur », sous le Stylo, n\'est offert qu\'avec une vidéo ; éteint, ou vidéo arrêtée, le Stylo écrit et pose un marqueur', async ({ page }) => {
     await tableauNeuf(page);
-    await expect(boutonPointeur(page)).toBeHidden();
+    // Sans vidéo, le Stylo est un bouton simple : pas de menu à ouvrir.
+    await expect(page.locator('#travaux-barre2-annoter [data-outil="stylo"]')).toBeVisible();
+    await expect(boutonStylo(page)).toHaveCount(0);
     await poserVideo(page);
-    await expect(boutonPointeur(page)).toBeVisible();
-    await expect(page.locator('#model-pointeur-duree')).toBeHidden();
+    await expect(boutonStylo(page)).toHaveAttribute('data-montre', 'stylo');
 
     // Éteint : écrire arrête la vidéo.
     await choisirOutil(page, 'stylo');
@@ -120,10 +132,16 @@ test('⭐ « Pointeur » n\'est offert qu\'avec une vidéo ; éteint, ou vidéo 
 
     // Allumé : le Stylo vient en main, la durée se règle ; vidéo arrêtée, il écrit.
     await choisirOutil(page, 'gomme');
-    await boutonPointeur(page).click();
-    expect(await page.evaluate(() => window.travauxOutils.getOutilActif().id)).toBe('stylo');
-    await expect(boutonPointeur(page)).toHaveAttribute('aria-pressed', 'true');
+    await boutonStylo(page).click();
+    await boutonStylo(page).click();
+    await expect(menuStylo(page).locator('[data-trait-stylo="stylo"]')).toHaveClass(/actif/);
     await expect(page.locator('#model-pointeur-duree')).toHaveValue('3');
+    await menuStylo(page).locator('[data-trait-stylo="pointeur"]').click();
+    expect(await page.evaluate(() => window.travauxOutils.getOutilActif().id)).toBe('stylo');
+    await expect(boutonStylo(page)).toHaveAttribute('data-montre', 'pointeur');
+    await expect(boutonStylo(page)).toHaveAttribute('aria-label', /^Pointeur/);
+    await expect(boutonStylo(page)).toHaveClass(/actif/);
+    await expect(menuStylo(page).locator('[data-trait-stylo="pointeur"]')).toHaveClass(/actif/);
     await allerA(page, 4);
     await pointer(page, 0.6, 0);
     expect((await lecteur(page)).marqueurs.length).toBe(2);
@@ -143,7 +161,50 @@ test('⭐ « Pointeur » n\'est offert qu\'avec une vidéo ; éteint, ou vidéo 
 
     // La vidéo retirée : plus de pointeur à offrir.
     await page.evaluate(() => { const m = window.modelisation.tableauOuvert().moteur; m.toutEffacer(); });
-    await expect(boutonPointeur(page)).toBeHidden();
+    await expect(boutonStylo(page)).toHaveCount(0);
+    await expect(page.locator('#travaux-barre2-annoter [data-outil="stylo"]')).toBeVisible();
+});
+
+test('⭐ le Stylo repris garde son dernier trait ; « Stylo » dans son menu éteint le pointeur', async ({ page }) => {
+    await tableauNeuf(page);
+    await poserVideo(page);
+    await choisirTrait(page, 'pointeur');
+    const allume = () => page.evaluate(() => window.modelisation.tableauOuvert().moteur.pointeur().allume);
+    await choisirOutil(page, 'gomme');
+    await boutonStylo(page).click();
+    expect(await allume()).toBe(true);
+    await choisirTrait(page, 'stylo');
+    expect(await allume()).toBe(false);
+    await expect(boutonStylo(page)).toHaveAttribute('data-montre', 'stylo');
+
+    // Le tableau fermé : Annoter, qui partage ces outils, ne montre pas de pointeur.
+    const outils = () => page.evaluate(() => window.travauxOutils.genererHTMLPalette());
+    expect(await outils()).toContain('data-trait-stylo');
+    await page.locator('#model-btn-fermer').click();
+    await page.waitForFunction(() => !window.modelisation.tableauOuvert());
+    expect(await outils()).not.toContain('data-trait-stylo');
+});
+
+test('⭐ barre détachée en palette, étendue ou compacte : « Pointeur » et sa durée y sont, avec une vidéo seulement', async ({ page }) => {
+    await tableauNeuf(page);
+    await page.locator('#travaux-btn-detacher-barre').click();
+    const palette = page.locator('#travaux-palette-flottante');
+    await expect(palette.locator('[data-outil="stylo"]')).toBeVisible();
+    await expect(palette.locator('[data-trait-stylo]')).toHaveCount(0);
+    await poserVideo(page);
+    const allume = () => page.evaluate(() => window.modelisation.tableauOuvert().moteur.pointeur());
+    for (const version of ['etendue', 'compacte']) {
+        await page.evaluate((v) => window.travauxOutils.definirVersionPalette('travaux-palette-flottante', v), version === 'compacte');
+        await expect(palette).toHaveClass(version === 'compacte' ? /annotation-compacte/ : /^(?!.*annotation-compacte)/);
+        await palette.locator('[data-trait-stylo="pointeur"]').click();
+        await palette.locator('#model-pointeur-duree').selectOption(version === 'compacte' ? '10' : '5');
+        await expect(palette.locator('[data-trait-stylo="pointeur"]')).toHaveClass(/actif/);
+        await expect(palette.locator('[data-trait-stylo="stylo"]')).not.toHaveClass(/actif/);
+        expect(await allume()).toEqual({ allume: true, duree: version === 'compacte' ? 10 : 5 });
+        await palette.locator('[data-trait-stylo="stylo"]').click();
+        await expect(palette.locator('[data-trait-stylo="stylo"]')).toHaveClass(/actif/);
+        expect((await allume()).allume).toBe(false);
+    }
 });
 
 test('⭐ la Gomme l\'enlève quand il est à l\'écran, pas autrement ; Annuler le remet, Rétablir le retire', async ({ page }) => {
@@ -195,7 +256,7 @@ test('⭐ écriture cachée : il ne se rejoue pas ; pointer la remontre', async 
 test('⭐ pendant qu\'on pointe, la lecture passe un marqueur sans s\'y arrêter ; ensuite elle s\'y arrête', async ({ page }) => {
     await tableauNeuf(page);
     await avecMarqueurs(page, [1.5, 4]);
-    await boutonPointeur(page).click();
+    await choisirTrait(page, 'pointeur');
     await allerA(page, 1);
     await lire(page);
     await pointer(page, 0.8, 1.2);
@@ -208,7 +269,7 @@ test('⭐ pendant qu\'on pointe, la lecture passe un marqueur sans s\'y arrêter
 test('⭐ la vidéo s\'arrête pendant qu\'on pointe (fin du film) : le trait est gardé, la suite du geste n\'écrit rien', async ({ page }) => {
     await tableauNeuf(page);
     await poserVideo(page, AUTRE);
-    await boutonPointeur(page).click();
+    await choisirTrait(page, 'pointeur');
     await allerA(page, 2.4);
     await lire(page);
     const [x, y] = await pointSur(page, 0.3, 0.5);

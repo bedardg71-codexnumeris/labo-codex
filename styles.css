@@ -29702,6 +29702,7 @@ body.mode-clair {
     overflow: hidden;
     background: var(--bordure-moyenne);
 }
+.annot-tuiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .annot-tuiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .annot-tuiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* `.palette-flottante` devant : la règle compacte des boutons d'outil (min-height: 24px) l'emporterait. */
@@ -30265,6 +30266,14 @@ body.mode-clair {
 }
 .barre2-pop .annot-tuiles {
     width: max-content;
+}
+/* Le menu du Stylo quand une vidéo est sur le tableau : ses deux traits, et la durée du pointeur (29 déc. 2026). */
+.barre2-pop .annot-tuiles-2 { width: 100%; }
+.pointeur-duree {
+    align-self: stretch;
+    width: auto;
+    min-height: 44px;
+    color: var(--texte-principal);
 }
 .barre2-pop .annot-tuiles-3 { grid-template-columns: repeat(3, 76px); }
 .barre2-pop .annot-tuiles-4 { grid-template-columns: repeat(4, 57px); }
@@ -31004,9 +31013,7 @@ body.mode-clair {
     box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
 }
 .tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-clair); }
-.tableau-ordre,
-.tableau-pointeur { display: flex; gap: 6px; }
-.tableau-pointeur select { width: auto; color: var(--texte-principal); }
+.tableau-ordre { display: flex; gap: 6px; }
 /* Lot C3 (28 déc. 2026) : les vidéos posées sur un tableau (js/tableau-blanc-video.js). L'élément <video> est à sa place
    dans l'ordre des couches, sous le surligneur et l'encre ; ses commandes sont au-dessus de tout, à la taille du doigt. */
 .tableau-videos {
