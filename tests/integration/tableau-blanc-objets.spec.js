@@ -556,7 +556,8 @@ test.describe('tableau blanc · le texte', () => {
         expect(texte.text).toBe('Premier jet');
         await toucher(page, 320, 300);
         await expect(page.locator(SCENE + ' .tableau-zone-texte')).toHaveValue('Premier jet');
-        await page.keyboard.press('End');
+        // Pas la touche « End » : sur Mac, elle fait défiler la page jusqu'en bas et le toucher suivant tombe à côté.
+        await page.locator(SCENE + ' .tableau-zone-texte').evaluate((z) => z.setSelectionRange(z.value.length, z.value.length));
         await page.keyboard.type(', revu');
         await page.keyboard.press('Escape');
         expect((await objets(page)).map((o) => [o.id, o.text])).toEqual([[texte.id, 'Premier jet, revu']]);

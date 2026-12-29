@@ -303,7 +303,7 @@ test.describe('tableau vide · les outils du lot', () => {
         await page.locator('[data-action="modelisation.tableauToutVoir"]').click();
         await expect.poll(() => encre(page, 2)).toBeGreaterThan(500);
         // Sur l'axe de l'aller-retour et au cœur de la boucle, chaque point du tableau est de l'encre.
-        const trous = await page.evaluate(() => {
+        const sonder = () => page.evaluate(() => {
             const t = { vue: window.modelisation.tableauOuvert().moteur.vue() };
             const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[2];
             const k = c.width / c.getBoundingClientRect().width;
@@ -323,6 +323,9 @@ test.describe('tableau vide · les outils du lot', () => {
             });
             return { vus, blancs: blancs.length, ou: blancs.slice(0, 6).map((q) => q.map(Math.round).join(',')).join(' ') };
         });
+        // « Tout voir » change la vue tout de suite, la toile à l'image suivante : on relit jusqu'à la peinture.
+        let trous;
+        await expect.poll(async () => { trous = await sonder(); return trous.blancs; }, { timeout: 3000 }).toBe(0).catch(() => {});
         expect(trous.vus, 'les points sondés sont à l\'écran').toBeGreaterThan(1000);
         expect(trous.blancs, 'points blancs dans l\'épaisseur du trait, en ' + trous.ou).toBe(0);
     });
