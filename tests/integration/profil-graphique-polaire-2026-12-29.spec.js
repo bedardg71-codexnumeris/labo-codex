@@ -163,7 +163,12 @@ test.describe('Profil › « Forces et défis » : le graphique polaire', () => 
             await poserDouzeCibles(page);
             await bouton(page, 'tous').click();
             await expect(carte(page).locator('path.gp-grille')).toHaveCount(12);
-            if (CAPTURES) await carte(page).screenshot({ style: '[id*="bandeau"], [class*="bandeau"] { opacity: 0 !important; }', path: path.join(CAPTURES, 'profil-' + largeur + '-' + (clair ? 'clair' : 'sombre') + '-' + test.info().project.name + '.png') });
+            if (CAPTURES) {
+                await page.setViewportSize({ width: largeur, height: 1600 });   // la carte entière, au-dessus du bandeau de la démo
+                await carte(page).scrollIntoViewIfNeeded();
+                await carte(page).screenshot({ path: path.join(CAPTURES, 'profil-' + largeur + '-' + (clair ? 'clair' : 'sombre') + '.png') });
+                await page.setViewportSize({ width: largeur, height: 820 });
+            }
             const m = await carte(page).evaluate((s) => {
                 const dans = s.getBoundingClientRect(), svg = s.querySelector('.gp').getBoundingClientRect();
                 const textes = Array.from(s.querySelectorAll('.gp text')).map((t) => ({ mot: t.textContent, r: t.getBoundingClientRect(), taille: parseFloat(getComputedStyle(t).fontSize) * svg.width / s.querySelector('.gp').viewBox.baseVal.width }));
