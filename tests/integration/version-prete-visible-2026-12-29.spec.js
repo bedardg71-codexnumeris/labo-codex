@@ -11,7 +11,7 @@ import { publier, reserveDe, ouvrirServeur, jeterLesPublications } from './harne
 // montre les deux bandeaux cachés d'index.html peints au début du rechargement, puis filant à droite.
 //   1. ces bandeaux portent `hidden` tant que rien n'est à dire ;
 //   2. une version en attente dont la réponse tarde, ou se perd, s'annonce quand même ;
-//   3. « – la X est prête. Recharger » reste au pied de l'accueil, bandeau fermé, accueil redessiné.
+//   3. « – la X est prête. Recharger » reste au bas de la page, bandeau fermé, accueil redessiné.
 // NON REPRODUIT ici : le défaut de peinture lui-même (Safari de l'iPad seulement). Le banc juge le remède.
 
 const V2 = { build: '1231-2359', beta: '9.0.0' };
