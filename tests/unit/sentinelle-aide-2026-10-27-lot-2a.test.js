@@ -46,7 +46,7 @@ function blocParId(id) {
 }
 const entreesDe = (bloc) => [...bloc.matchAll(/id="accordeon-aide-([a-z0-9-]+)"/g)].map((m) => m[1]);
 
-const COMMENCER = ['presentation', 'prise-en-main', 'demo', 'modes', 'bibliotheque', 'chaines-etapes', 'preferences'];
+const COMMENCER = ['presentation', 'prise-en-main', 'demo', 'modes', 'bibliotheque', 'chaines-etapes', 'deux-vues', 'preferences'];
 // ↻ 1.303 (25 déc. 2026) : `noms-des-eleves`, neuve, après `archivage`.
 const CADRE = ['etapes-config', 'cours', 'horaire', 'etudiants', 'presences-calendrier', 'archivage', 'noms-des-eleves'];
 const ABSORBEES = ['modes-formation', 'trimestre', 'groupe-cours', 'groupe'];

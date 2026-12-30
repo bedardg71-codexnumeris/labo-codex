@@ -6,55 +6,18 @@ import * as acorn from 'acorn';
 import { chargerScript } from './_helpers/charger-script.js';
 import { tranche } from './_helpers/tranche.js';
 
-// SENTINELLE (30 octobre 2026) — « NOTE PROVISOIRE » EST RÉSERVÉE AUX PRATIQUES ALTERNATIVES.
+// SENTINELLE (30 décembre 2026) — TOUT CE QUI PRÉCÈDE LA NOTE FINALE EST « PROVISOIRE », DANS TOUTES LES FAMILLES.
 //
-// Principe validé par Grégoire : ailleurs, « note du cours à ce jour », ou « note du cours » quand
-// on dit qu'elle s'affiche ou non. Ce banc lit les mots à l'écran (les chaînes et les gabarits de
-// js/, le HTML de index.html, sans les commentaires) et refuse « note provisoire », sauf les
-// exceptions NOMMÉES ci-dessous. Une exception qui ne se trouve plus rougit aussi : la liste suit
-// le code, elle ne garde pas de place à ce qui est parti.
-//
-// Hors de ce banc, délibérément : les commentaires du code ; les noms internes (`noteProvisoire`).
+// Principe de Grégoire (30 déc.) : la note finale est celle qu'on envoie en fin de trimestre ; tout ce qui précède est
+// provisoire. Il remplace celui du 30 oct., qui réservait « note provisoire » aux pratiques alternatives et faisait dire
+// « Note actuelle du cours » à la cumulative (#1207). Ce banc lit les mots à l'écran (les chaînes et les gabarits de js/,
+// le HTML de index.html, sans les commentaires) et refuse « note actuelle », sauf dans les Nouvelles déjà publiées.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
 
-const NOTE_PROVISOIRE = /\bnotes?(?:\s|&nbsp;)+provisoires?\b/gi;
-
-// #1207 (décision de Grégoire, 30 oct. ; textes du 31 oct.) : en sommative, « Note actuelle du cours ».
-const PRATIQUE_ALTERNATIVE = 'pratique alternative, le mot que le principe garde';
-// Un gabarit peut composer le mot : `Note ${estFinale ? 'finale' : 'provisoire'}`. Aucune chaîne seule ne le porte.
-const GABARIT_COMPOSE = 'Note provisoire (gabarit composé)';
-
-const EXCEPTIONS = [
-    { fichier: 'index.html', contient: '(en pratique alternative de notation, la note provisoire)', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    { fichier: 'js/changelog-data.js', contient: 'en tête de sa rétroaction et sa note provisoire', nb: 1, motif: 'Nouvelles déjà publiées' },
-    { fichier: 'js/changelog-data.js', contient: 'Le bloc «&nbsp;Note provisoire&nbsp;» y garde', nb: 1, motif: 'Nouvelles déjà publiées' },
-    // 1.270 (9 déc. 2026) : la note provisoire de « Par standards », une pratique alternative (demande n° 99).
-    { fichier: 'js/changelog-data.js', contient: 'une note provisoire calculée sur les seules cibles évaluées', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    { fichier: 'js/profil-etudiant-sections-affichage.js', contient: 'Note provisoire', nb: 3, motif: PRATIQUE_ALTERNATIVE },
-    // 1.291 (24 déc. 2026 ; M9, validé par Grégoire le 23 déc.) : le parcours 9, « Suivre ton groupe par cibles », se joue
-    // en « Par standards », une pratique alternative ; sa bulle « La note du cours » nomme la note provisoire.
-    { fichier: 'js/parcours-cibles.js', contient: 'peut montrer une note provisoire, calculée sur les cibles déjà évaluées', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    { fichier: 'index.html', contient: 'ou de « Note provisoire » (pratique alternative), et retire la liste', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    { fichier: 'js/accompagnement-contenu-terme.js', contient: 'ou de « Note provisoire » (pratique alternative), et ne listent plus', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    { fichier: 'js/synthese-retroaction-rendu.js', contient: 'Note provisoire', nb: 4, motif: PRATIQUE_ALTERNATIVE },
-    // (L'ancien neuvième parcours, « Mettre en place ta notation alternative », est retiré le 23 nov. 2026 : ses deux
-    // mentions sont parties avec lui.)
-    // Tableau de notation, lot 1 (9 nov. 2026) : le tableau ne sert que les standards et les spécifications.
-    { fichier: 'js/tableau-notation.js', contient: 'Note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    // #1176 (9 nov. 2026) : la terminale ÉCARTÉE des standards (une pratique alternative) ; textes validés par Grégoire (9 nov., en Cowork).
-    { fichier: 'js/wizard-pratique-v2.js', contient: 'Une terminale écartée laisse la note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    { fichier: 'index.html', contient: 'Une terminale écartée laisse la note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    // 1.285 (22 déc. 2026) : le skill de pratique fourni, version 3, étape « 6 bis » (Par standards, une pratique
-    // alternative) : tant qu'une cible est sans donnée, « seulement une note provisoire ». Texte de Grégoire, octet pour octet.
-    // 1.285 (22 déc. 2026) : la ligne des Nouvelles sur la note provisoire au profil, en « Par standards » (demande n° 209).
-    { fichier: 'js/changelog-data.js', contient: 'le profil de l’étudiant·e montre aussi la note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    // #333 (23 déc. 2026) : le bilan d'une page ; « Ta note provisoire » n'y paraît qu'en pratique alternative
-    // (`_titreDeLaNote` : une cumulative dit « Ta note du cours à ce jour »). Mots à valider par Grégoire.
-    { fichier: 'js/export-resultats-finaux.js', contient: 'Ta note provisoire', nb: 1, motif: PRATIQUE_ALTERNATIVE },
-    { fichier: 'js/skills/skills-fournis.js', contient: "Luciole n'affiche aucune note chiffrée de la session (seulement une note provisoire)", nb: 1, motif: PRATIQUE_ALTERNATIVE },
-];
+const NOTE_ACTUELLE = /\bnotes?(?:\s|&nbsp;)+actuelles?\b/i;
+const NOUVELLES_PUBLIEES = 'js/changelog-data.js';
 
 function fichiersJs(dossier) {
     return readdirSync(dossier, { withFileTypes: true }).flatMap(e => {
@@ -76,75 +39,36 @@ function textesDuJs(source) {
     return textes;
 }
 
-// Les gabarits qui composent le mot : un morceau finit par « note », et son `${…}` rend « provisoire ».
-function textesComposesDuJs(source) {
-    const jetons = [...acorn.tokenizer(source, { ecmaVersion: 'latest', sourceType: 'script', allowReturnOutsideFunction: true })];
-    const textes = [];
-    jetons.forEach((jeton, i) => {
-        if (jeton.type.label !== 'template' || !/\bnotes?(?:\s|&nbsp;)+$/i.test(String(jeton.value))) return;
-        for (let j = i + 2, profondeur = 0; j < jetons.length; j++) {
-            const nature = jetons[j].type.label;
-            if (nature === '{' || nature === '${') profondeur++;
-            if (nature === '}' && profondeur-- === 0) break;
-            if (nature === 'string' && /^provisoires?$/i.test(jetons[j].value)) { textes.push(GABARIT_COMPOSE); break; }
-        }
-    });
-    return textes;
-}
-
 function textesDuHtml(source) {
     return source.replace(/<!--[\s\S]*?-->/g, '').split('\n');
 }
 
-// Rend les occurrences trouvées : { fichier, texte, nb } par texte qui en porte.
-function occurrences(fichier, textes) {
-    return textes.flatMap(texte => {
-        const nb = (texte.match(NOTE_PROVISOIRE) || []).length;
-        return nb > 0 ? [{ fichier, texte, nb }] : [];
-    });
-}
+const enTrop = textes => textes.filter(t => NOTE_ACTUELLE.test(t)).map(t => t.trim().slice(0, 160));
 
-function toutesLesOccurrences() {
-    const js = fichiersJs(path.join(racine, 'js')).flatMap(chemin =>
-        occurrences(path.relative(racine, chemin).split(path.sep).join('/'), [...textesDuJs(readFileSync(chemin, 'utf8')), ...textesComposesDuJs(readFileSync(chemin, 'utf8'))]));
-    return [...js, ...occurrences('index.html', textesDuHtml(readFileSync(path.join(racine, 'index.html'), 'utf8')))];
-}
-
-describe('« note provisoire » : réservée aux pratiques alternatives', () => {
-    const trouvees = toutesLesOccurrences();
-
-    it('aucune occurrence à l\'écran hors des exceptions nommées', () => {
-        const horsListe = trouvees.filter(o => !EXCEPTIONS.some(e => e.fichier === o.fichier && o.texte.includes(e.contient)));
-        expect(horsListe.map(o => `${o.fichier} : ${o.texte.trim().slice(0, 160)}`)).toEqual([]);
-    });
-
-    it.each(EXCEPTIONS)('l\'exception $fichier, « $contient », existe encore, $nb fois', ({ fichier, contient, nb }) => {
-        const vues = trouvees.filter(o => o.fichier === fichier && o.texte.includes(contient));
-        expect(vues.reduce((somme, o) => somme + o.nb, 0)).toBe(nb);
+describe('« note actuelle » : plus nulle part à l\'écran', () => {
+    it('ni dans js/, hors des Nouvelles déjà publiées, ni dans index.html', () => {
+        const js = fichiersJs(path.join(racine, 'js')).flatMap(chemin => {
+            const fichier = path.relative(racine, chemin).split(path.sep).join('/');
+            return fichier === NOUVELLES_PUBLIEES ? [] : enTrop(textesDuJs(readFileSync(chemin, 'utf8'))).map(t => `${fichier} : ${t}`);
+        });
+        expect([...js, ...enTrop(textesDuHtml(readFileSync(path.join(racine, 'index.html'), 'utf8')))]).toEqual([]);
     });
 
     it('le détecteur voit le mot sous toutes ses formes, et pas dans un commentaire', () => {
         const source = [
-            '// note provisoire dans un commentaire',
-            '/* Note provisoire dans un bloc */',
-            'const a = \'Sa note provisoire\';',
-            'const b = "Les notes provisoires";',
-            'const c = `La Note&nbsp;provisoire ${a}`;',
-            'const d = \'La note\\u00a0provisoire\';',
-            'const noteProvisoire = true;',
+            '// note actuelle dans un commentaire',
+            'const a = \'Sa note actuelle\';',
+            'const b = "Les notes actuelles";',
+            'const c = `La Note&nbsp;actuelle ${a}`;',
+            'const d = \'La note\\u00a0actuelle\';',
+            'const noteActuelle = true;',
         ].join('\n');
-        expect(occurrences('témoin.js', textesDuJs(source)).length).toBe(4);
-        expect(occurrences('témoin.html', textesDuHtml('<!-- note provisoire -->\n<p>Note provisoire</p>')).length).toBe(1);
-    });
-
-    it('le détecteur voit le mot composé par un gabarit, et pas ses voisins', () => {
-        expect(textesComposesDuJs('const a = `Note ${f ? \'finale\' : \'provisoire\'} = 1`;')).toEqual([GABARIT_COMPOSE]);
-        expect(textesComposesDuJs('const a = `Note ${f ? \'finale\' : \'de passage\'} = 1`;')).toEqual([]);
-        expect(textesComposesDuJs('const a = `Note ${f} et ${g ? \'provisoire\' : \'x\'}`;')).toEqual([]);
+        expect(enTrop(textesDuJs(source))).toHaveLength(4);
+        expect(enTrop(textesDuHtml('<!-- note actuelle -->\n<p>Note actuelle</p>'))).toHaveLength(1);
     });
 });
 
-describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alternative, « note provisoire » reste', () => {
+describe('#1207, révisé le 30 déc. 2026 — « Note provisoire » au profil et au PDF, dans toutes les familles', () => {
     const lire = f => readFileSync(path.join(racine, f), 'utf8');
     const sections = lire('js/profil-etudiant-sections-affichage.js');
     const COPIE = {
@@ -193,23 +117,22 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
         return html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, '\'').replace(/\s+/g, ' ');
     }
 
-    it('PDF, sommative, sans jetons : le titre et la mention validés, plus aucun « provisoire »', () => {
+    it('PDF, sommative, sans jetons : le titre et la mention', () => {
         const t = pdf({ famille: 'sommative' });
-        expect(t).toContain('Note actuelle du cours');
+        expect(t).toContain('Note provisoire');
         expect(t).toContain('Cette note peut changer selon tes prochains travaux.');
-        expect(t).not.toMatch(/provisoire/i);
+        expect(t).not.toMatch(/note actuelle/i);
     });
 
     it('PDF, sommative, avec jetons : la mention validée', () => {
         const t = pdf({ famille: 'sommative', jetons: true });
         expect(t).toContain('Cette note peut changer selon tes prochains travaux et l\'application de jetons.');
-        expect(t).not.toMatch(/provisoire/i);
     });
 
     it('PDF, sommative aux notes finalisées : « Note finale », et aucune mention', () => {
         const t = pdf({ famille: 'sommative', notesFinales: true });
         expect(t).toContain('Note finale');
-        expect(t).not.toContain('Note actuelle du cours');
+        expect(t).not.toMatch(/provisoire/i);
         expect(t).not.toContain('peut changer');
     });
 
@@ -217,7 +140,6 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
         const t = pdf({ famille: 'standards' });
         expect(t).toContain('Note provisoire');
         expect(t).toContain('Note provisoire — peut changer selon tes prochains travaux.');
-        expect(t).not.toContain('Note actuelle du cours');
     });
 
     it('PDF, pratique alternative, avec jetons : la mention d\'avant', () => {
@@ -225,15 +147,15 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
     });
 
     describe('la ligne de calcul reprend le mot du titre, ses deux formes', () => {
-        it('sommative non finalisée : « Note actuelle = … »', () => {
+        it('sommative non finalisée : « Note provisoire = … »', () => {
             const t = pdf({ famille: 'sommative' });
-            expect(t).toContain('Note actuelle = 74 %');
+            expect(t).toContain('Note provisoire = 74 %');
             expect(t).not.toContain('Note finale');
         });
         it('sommative finalisée : « Note finale = … »', () => {
             const t = pdf({ famille: 'sommative', notesFinales: true });
             expect(t).toContain('Note finale = 74 %');
-            expect(t).not.toContain('Note actuelle');
+            expect(t).not.toContain('Note provisoire');
         });
         it('pratique alternative non finalisée : « Note provisoire = … »', () => {
             const t = pdf({ famille: 'standards' });
@@ -257,18 +179,15 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
         });
     });
 
-    describe('« Notes finales » : le réglage et le glossaire disent les deux titres', () => {
-        // ↻ 28 nov. 2026 (second lot du renommage, textes 8 et 25) : « (pratique sommative) » → « (pratique cumulative) ».
+    describe('« Notes finales » : le réglage et le glossaire disent le titre remplacé', () => {
         it('le réglage, mot pour mot', () => {
             const html = lire('index.html');
-            expect(html).toContain('Active le titre « Note finale » sur les PDF de rétroaction, à la place de « Note actuelle du cours » (pratique cumulative) ou de « Note provisoire » (pratique alternative), et retire la liste « Artefacts à venir ». À activer en fin de session, quand les notes sont arrêtées.');
-            expect(html).not.toContain('(au lieu de « Note provisoire »)');
+            expect(html).toContain('Active le titre « Note finale » sur les PDF de rétroaction, à la place de « Note provisoire », et retire la liste « Artefacts à venir ». À activer en fin de session, quand les notes sont arrêtées.');
         });
         it('le glossaire, mot pour mot, et le reste inchangé', () => {
             // ↻ 27 nov. 2026 (trois familles) : le mode à deux blocs s'appelle « Deux blocs » au menu ; le glossaire le cite ainsi.
             const terme = lire('js/accompagnement-contenu-terme.js');
-            expect(terme).toContain('Une case de la pratique de notation, à cocher quand les notes sont arrêtées. Les PDF de rétroaction titrent alors « Note finale », à la place de « Note actuelle du cours » (pratique cumulative) ou de « Note provisoire » (pratique alternative), et ne listent plus les « Artefacts à venir ». En mode « Deux blocs », une production obligatoire non remise compte alors pour zéro');
-            expect(terme).not.toContain('« Note finale » au lieu de « Note provisoire »');
+            expect(terme).toContain('Une case de la pratique de notation, à cocher quand les notes sont arrêtées. Les PDF de rétroaction titrent alors « Note finale », à la place de « Note provisoire », et ne listent plus les « Artefacts à venir ». En mode « Deux blocs », une production obligatoire non remise compte alors pour zéro');
         });
     });
 
@@ -276,11 +195,10 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
         expect(lire('js/export-resultats-finaux.js')).toContain("statut = (ctx.notesFinales === true && !(r.details && r.details.estProvisoire)) ? 'final' : 'provisoire';");
     });
 
-    it('profil, sommative : le titre et la formule ; aucun « provisoire », hors du nom d\'une classe CSS', () => {
+    it('profil, sommative : le titre et la formule', () => {
         const carte = tranche(sections, 'function _genererNoteSessionSommative(', '\n}\n');
-        expect(carte).toContain("estFinale ? 'Note finale de session' : 'Note actuelle du cours'");
-        expect(carte).toContain("estFinale ? 'Note finale' : 'Note actuelle'} = ");
-        expect(carte.replace(/note-finale-message-provisoire/g, '')).not.toMatch(/provisoire/i);
+        expect(carte).toContain("estFinale ? 'Note finale de session' : 'Note provisoire de session'");
+        expect(carte).toContain("estFinale ? 'Note finale' : 'Note provisoire'} = ");
     });
 
     it('profil, standards (R5) : le mot des lignes de calcul suit la case, et aucune ligne ne l\'écrit en dur', () => {
@@ -301,7 +219,7 @@ describe('#1207 — en sommative, « Note actuelle du cours » ; en pratique alt
     });
 });
 
-describe('Les mots qui la remplacent, aux surfaces du niveau RàI', () => {
+describe('Les mots de la note, aux surfaces du niveau RàI', () => {
     const lire = f => readFileSync(path.join(racine, f), 'utf8');
 
     it.each([
@@ -319,24 +237,6 @@ describe('Les mots qui la remplacent, aux surfaces du niveau RàI', () => {
 });
 
 /*
- * BREAK-TESTS du #1207 (31 oct. 2026), chaque changement du code annulé après sa mesure ; rouges de cette sentinelle et de celle du portfolio :
- *   profil, titre sommative revenu à provisoire : 2
- *   profil, formule revenue à provisoire : 2
- *   profil, carte standards passée à actuelle : 2
- *   PDF, marque ignorée (tout provisoire) : 2
- *   PDF, marque ignorée (tout actuelle) : 2
- *   PDF, titre sommatif retouché : 1
- *   PDF, mention sans jetons retouchée : 1
- *   PDF, mention avec jetons retouchée : 1
- *   PDF, alternative retouchée sans jetons : 2
- *   PDF, alternative retouchée avec jetons : 2
- *   PDF, jetons inversés : 4
- *   PDF, données sans la marque sommative : 2
- *   PDF, mention sur les notes finalisées : 1
- *   PDF, titre sans la case finale : 2
- *   dans la spec WebKit 921, la formule revenue à provisoire : 1
- * Les relevés R1, R2 et R4 (31 oct. 2026), même méthode :
- *   ligne simple figée à « Note finale » : 2 ; ligne avec contributions figée à « Note finale » : 2 ; la case finale ignorée : 3 ; toujours « Note finale » : 4 ; sommative dite provisoire : 4 ; sommative au titre entier : 1 ; alternative dite actuelle : 4 ; réglage ancien : 3 ; réglage retouché : 1 ; glossaire ancien : 3 ; glossaire, le reste retouché : 1 ; export : « actuelle » en toutes pratiques : 1
- * R5, le profil en standards (31 oct. 2026), même méthode, avec la spec WebKit profil-r5 :
+ * BREAK-TESTS de R5, le profil en standards (31 oct. 2026), chaque changement du code annulé après sa mesure, avec la spec WebKit profil-r5 :
  *   le mot toujours « Note finale » : 2 Vitest, 4 WebKit ; le mot toujours « Note provisoire » : 1 Vitest, 4 WebKit ; la case inversée : 1 Vitest, 4 WebKit ; hybride, contributions en dur : 1 Vitest, 1 WebKit ; hybride, pondérée en dur : 1 Vitest, 1 WebKit ; classique, pondérée en dur : 1 Vitest, 1 WebKit ; classique, à 100 % en dur : 1 Vitest, 1 WebKit
  */

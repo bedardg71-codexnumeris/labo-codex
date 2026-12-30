@@ -1,0 +1,34 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tranche } from './_helpers/tranche.js';
+
+// L'AIDE ET L'ACCUEIL UNIQUE (lot D, 30 déc. 2026) : ce que l'Aide nomme existe dans l'application, sous ce nom.
+const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const lire = (f) => readFileSync(resolve(RACINE, f), 'utf8');
+const texte = (h) => h.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+const index = lire('index.html');
+const aide = texte(tranche(index, 'id="aide-commencer"', '<script src="js/'));
+const demarches = lire('js/accueil-demarches.js');
+const simple = lire('js/vue-simple.js');
+const vues = lire('js/vues-ecrans.js');
+
+describe('l’Aide, les démarches et les deux vues', () => {
+    it.each([
+        ['Construire une note', demarches], ['Tes démarches', demarches], ['(étape par étape)', demarches], ['Ajouter', demarches], ['Retirer', demarches],
+        ['Rendre les notes finales', simple], ['Rouvrir les notes', simple], ['Vue concise', vues]
+    ])('« %s » se lit dans l’Aide et dans l’application', (mot, source) => {
+        expect(aide.toLowerCase()).toContain(mot.toLowerCase());
+        expect(source).toContain(mot);
+    });
+    it('les écrans que l’Aide dit à deux vues sont ceux qui en ont deux', () => {
+        const bloc = tranche(simple, 'const COMPLETS = ', '});');
+        const ids = [...new Set([...bloc.matchAll(/\['(\w+)', '([\w-]+)'\]/g)].map((m) => m[1] + '-' + m[2]))];
+        expect(ids).toEqual(['calendrier-trimestre', 'conception-pratiques-notation', 'evaluations-tableau']);
+        expect(aide).toContain('Trois écrans en ont deux : Cadre › Trimestre, Conception › Pratiques et Évaluation › Tableau de notation.');
+    });
+    it('l’Aide ne nomme plus les anciennes vues', () => {
+        expect(aide).not.toMatch(/vue (simple|étendue)/i);
+    });
+});

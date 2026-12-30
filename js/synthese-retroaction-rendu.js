@@ -873,26 +873,23 @@
     }
 
     /**
-     * #1207 — les mots du bloc de la note, tant qu'elle n'est pas finale. Décision de Grégoire du 30 oct. 2026, textes validés
-     * le 31 oct. : « provisoire » reste aux pratiques alternatives. En sommative, le titre nomme déjà la note.
+     * #1207, révisé le 30 déc. 2026 par Grégoire : la note finale est celle qu'on envoie en fin de trimestre, tout ce qui
+     * précède est provisoire, dans toutes les familles. Seule la mention qui suit la note varie encore d'une famille à l'autre.
      */
-    const MOTS_DU_BLOC_NOTE = {
+    const NOTE_PROVISOIRE = 'Note provisoire';
+    const MENTIONS_PROVISOIRES = {
         sommative: {
-            titre: 'Note actuelle du cours',
-            ligneDeCalcul: 'Note actuelle',
             sansJetons: 'Cette note peut changer selon tes prochains travaux.',
             avecJetons: 'Cette note peut changer selon tes prochains travaux et l\'application de jetons.'
         },
         alternative: {
-            titre: 'Note provisoire',
-            ligneDeCalcul: 'Note provisoire',
             sansJetons: 'Note provisoire — peut changer selon tes prochains travaux.',
             avecJetons: 'Note provisoire — peut changer selon tes prochains travaux et l\'application de jetons.'
         }
     };
-    const motsDuBlocNote = (note) => (note.sommative ? MOTS_DU_BLOC_NOTE.sommative : MOTS_DU_BLOC_NOTE.alternative);
+    const mentionsProvisoires = (note) => (note.sommative ? MENTIONS_PROVISOIRES.sommative : MENTIONS_PROVISOIRES.alternative);
     /** La ligne de calcul reprend le mot du titre (décision de Grégoire, 31 oct. 2026). Avant : « Note finale = … » même pendant le trimestre. */
-    const motDeLaLigneDeCalcul = (note) => (note.estFinale === true ? 'Note finale' : motsDuBlocNote(note).ligneDeCalcul);
+    const motDeLaLigneDeCalcul = (note) => (note.estFinale === true ? 'Note finale' : NOTE_PROVISOIRE);
 
     /**
      * Les deux blocs dont la ligne de calcul s'écrit : ceux que le calcul unique a additionnés (`note.calcul`), quand la
@@ -912,8 +909,8 @@
 
         const estHybride = note.estHybride === true;
         const estFinale  = note.estFinale  === true;
-        const mots = motsDuBlocNote(note);
-        const titreBloc  = estFinale ? 'Note finale' : mots.titre;
+        const mentions = mentionsProvisoires(note);
+        const titreBloc  = estFinale ? 'Note finale' : NOTE_PROVISOIRE;
         const nbSelection = note.nombreSelection || note.selection.length;
 
         // Formate « niveau, note % » si les deux sont présents ; tombe sur le
@@ -1013,7 +1010,7 @@
         // ----- Bloc résultat final (en BAS, comme l'app) -----
         // Phrase calculée + grand chiffre encadré + plafonnement + mention provisoire.
         // La note retenue (8 déc. 2026) : son bloc à elle, sans calcul ; sinon le bloc de la note calculée, comme avant.
-        let resultatFinal = _resultatNoteRetenue(note, estFinale, mots);
+        let resultatFinal = _resultatNoteRetenue(note, estFinale, mentions);
         if (!resultatFinal && typeof note.moyenne === 'number' && !isNaN(note.moyenne)) {
             let phraseFinale;
             if (estHybride && !note.erreurPonderation && calcSel && calcObl) {
@@ -1031,7 +1028,7 @@
             // #941 — mots VALIDÉS par Grégoire le 24 sept. (lot S1) ; la CONDITION est celle de D5 (lot S3) :
             // sans jetons déclarés par la pratique, la mention n'en parle pas — la même règle que le bloc
             // « Jetons utilisés » (`jetonsDeclares`, evaluation-jetons.js ; relecture de Cowork du lot S1, § 2).
-            const texteProvisoire = note.sansJetons ? mots.sansJetons : mots.avecJetons;
+            const texteProvisoire = note.sansJetons ? mentions.sansJetons : mentions.avecJetons;
             const mentionProvisoire = (!estFinale)
                 ? `<div style="margin-top: 4px; font-size: 9px; color: ${MUTED}; font-style: italic;">${esc(texteProvisoire)}</div>`
                 : '';
@@ -1065,9 +1062,9 @@
      * place de la calculée ; ni la ligne du calcul (elle mènerait à l'autre nombre), ni la marque « fixée par toi ».
      * La mention provisoire reste, comme pour la note calculée.
      */
-    function _resultatNoteRetenue(note, estFinale, mots) {
+    function _resultatNoteRetenue(note, estFinale, mentions) {
         if (typeof note.noteRetenue !== 'number') return '';
-        const texteProvisoire = note.sansJetons ? mots.sansJetons : mots.avecJetons;
+        const texteProvisoire = note.sansJetons ? mentions.sansJetons : mentions.avecJetons;
         const mentionProvisoire = (!estFinale)
             ? `<div style="margin-top: 4px; font-size: 9px; color: ${MUTED}; font-style: italic;">${esc(texteProvisoire)}</div>`
             : '';

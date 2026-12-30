@@ -110,7 +110,7 @@ test('le profil, section « Cibles » : la note et son récit, puis chaque cible
     await installer(page);
     await page.evaluate((da) => { window.afficherSection('suivi'); window.afficherProfilComplet(da); }, ZOE);
     await page.locator('[data-action="changerSectionProfil"][data-param="cibles"]').click();
-    await expect(page.locator('.pc-note-valeur')).toHaveText('Note actuelle 56,3 %');
+    await expect(page.locator('.pc-note-valeur')).toHaveText('Note provisoire 56,3 %');
     await expect(page.locator('.pc-moyenne')).toHaveText('Moyenne pondérée des niveaux retenus : 56,3 %.');
     await expect(page.locator('.pc-recit tbody tr')).toHaveCount(3);
     await expect(page.locator('.pc-seuil')).toHaveCount(0);   // le double seuil est éteint d'office
@@ -145,7 +145,7 @@ test('le profil (22 déc. 2026) : sous « Pas encore de note. », la note provis
     await expect(page.locator('.pc-note-provisoire')).toHaveCount(0);
     await page.evaluate((da) => window.afficherProfilComplet(da), ZOE);
     await page.locator('[data-action="changerSectionProfil"][data-param="cibles"]').click();
-    await expect(page.locator('.pc-note-valeur')).toHaveText('Note actuelle 56,3 %');
+    await expect(page.locator('.pc-note-valeur')).toHaveText('Note provisoire 56,3 %');
     await expect(page.locator('.pc-note-provisoire')).toHaveCount(0);
     expect(erreurs).toEqual([]);
 });
