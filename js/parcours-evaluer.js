@@ -552,6 +552,14 @@
     // pratique : la bulle 2 ne revient à la bulle 1 que si l'assistant reste fermé (une dizaine de passages de la sonde).
     var sansAssistant = 0;
     var PASSAGES_SANS_ASSISTANT = 10;
+    /** Revenue au premier écran de l'assistant (« ← Précédent »), ou l'assistant resté fermé : la bulle 1. */
+    function assistantQuitte() {
+        var dans = (wizardOuvert() && !aLEntreeDeLAssistant()) || questionDeLEchelle();
+        sansAssistant = dans ? 0 : sansAssistant + 1;
+        if (!aLEntreeDeLAssistant() && sansAssistant <= PASSAGES_SANS_ASSISTANT) return false;
+        sansAssistant = 0;
+        return true;
+    }
 
     // ----- Bulle 4 : l'échelle -----
 
@@ -858,10 +866,7 @@
             nommeLeContour: true,
             atteint: function () {
                 if (pratiqueExiste()) { surModale(false); return true; }
-                var dans = (wizardOuvert() && !aLEntreeDeLAssistant()) || questionDeLEchelle();
-                sansAssistant = dans ? 0 : sansAssistant + 1;
-                // Revenue au premier écran de l'assistant (« ← Précédent »), ou l'assistant refermé : la bulle 1.
-                if (aLEntreeDeLAssistant() || sansAssistant > PASSAGES_SANS_ASSISTANT) { sansAssistant = 0; M().allerA(0); }
+                if (assistantQuitte()) M().allerA(0);
                 return false;
             }
         },
@@ -2466,6 +2471,17 @@
     // Pour les bancs et la sentinelle : la condition, le repère, les étapes, la définition et les mots de « Nous
     // faisons », lus sans lancer le parcours.
     window.ParcoursEvaluer = {
+        // Les gestes de « Nous faisons », bulles 1 à 3, que le dixième parcours reprend (js/parcours-pratique.js, 30 déc. 2026).
+        gestesDePratique: {
+            classeEnPlace: classeEnPlace, maPratique: maPratique, pratiqueExiste: pratiqueExiste,
+            maPratiqueEstAppliquee: maPratiqueEstAppliquee, maPratiqueEstChoisie: maPratiqueEstChoisie,
+            wizardOuvert: wizardOuvert, voiePrise: voiePrise, surModale: surModale, allerAuxPratiques: allerAuxPratiques,
+            zonesDeLAssistant: zonesDeLAssistant, aussiEviter: aussiEviterPourMaPratique, ouToucher: ouToucherPourMaPratique,
+            boutonAppliquer: boutonAppliquer,
+            boutonNouvelle: function () { return qs('#conception-pratiques-notation [data-action="creerNouvellePratique"]'); },
+            auBout: function () { return auRecapitulatif() || questionDeLEchelle(); },
+            assistantQuitte: assistantQuitte
+        },
         refus: condition,
         contexte: lireCtx,
         etapes: function () { return ETAPES; },

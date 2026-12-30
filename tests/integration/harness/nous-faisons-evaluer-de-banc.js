@@ -140,7 +140,7 @@ export async function bulle1(page, { voie, cap }) {
 }
 
 /** La question de l'échelle, si l'assistant la pose : l'échelle de départ, puis « Adopter ». */
-async function repondreALaQuestionDeLEchelle(page) {
+export async function repondreALaQuestionDeLEchelle(page) {
     const question = page.locator('#ui-dialogue-question');
     const posee = await question.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
     if (!posee) return false;

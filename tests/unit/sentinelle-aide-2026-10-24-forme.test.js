@@ -121,6 +121,8 @@ const NEUVES_1292 = ['sans-reseau'];
 const NEUVES_1303 = ['noms-des-eleves'];
 // ↻ Accueil unique, lot D (30 déc. 2026) : deux entrées neuves, textes validés par Grégoire le même jour à 9 h 55.
 const NEUVES_ACCUEIL_UNIQUE = ['deux-vues', 'notes-finales'];
+// ↻ 30 déc. 2026 : `donnees-abri`, « Mettre tes données à l'abri », neuve, après `codex` (tirée du parcours du même nom ; texte à valider).
+const NEUVES_FICHE_ABRI = ['donnees-abri'];
 const PLACES = {
     commencer: ['presentation', 'prise-en-main', 'demo', 'modes', 'bibliotheque', 'chaines-etapes', 'deux-vues', 'preferences'],
     cadre: ['etapes-config', 'cours', 'horaire', 'etudiants', 'presences-calendrier', 'archivage', 'noms-des-eleves'],
@@ -129,7 +131,7 @@ const PLACES = {
     suivi: ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres', 'rai-solo', 'grille-depistage'],
     // ↻ 1.288, lot D (23 déc. 2026) : `rai-solo` et `grille-depistage` suivent leur page, de l'Aide du Labo à la fin de celle du Suivi.
     labo: ['labo', 'tirage-sort', 'pan', 'bilan-reflexif'],
-    'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'sans-reseau', 'partage', 'collaboration'],
+    'codex-archives': ['codex', 'donnees-abri', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'sans-reseau', 'partage', 'collaboration'],
     reference: ['glossaire', 'faq', 'problemes', 'ressources'],
 };
 const GARDEES = Object.values(PLACES).flat();
@@ -139,8 +141,8 @@ describe('#1152 lot 1 · la forme de l\'Aide', () => {
         expect(ONGLETS).toHaveLength(8);
         expect(Object.keys(PLACES)).toEqual(ONGLETS.map((o) => o.id));
         expect(COUPEES).toHaveLength(14);
-        expect(GARDEES).toHaveLength(61 - ABSORBEES_2A.length + NEUVES_2A.length - ABSORBEES_2B.length - ABSORBEES_2C.length + NEUVES_2C.length - ABSORBEES_2C_BIS.length - ABSORBEES_2D.length - ABSORBEES_3.length + NEUVES_4.length + NEUVES_1278.length + NEUVES_1287.length + NEUVES_1291.length + NEUVES_1292.length + NEUVES_1303.length + NEUVES_ACCUEIL_UNIQUE.length);
-        const NEUVES = [...NEUVES_2A, ...NEUVES_2C, ...NEUVES_4, ...NEUVES_1278, ...NEUVES_1287, ...NEUVES_1291, ...NEUVES_1292, ...NEUVES_1303, ...NEUVES_ACCUEIL_UNIQUE];
+        expect(GARDEES).toHaveLength(61 - ABSORBEES_2A.length + NEUVES_2A.length - ABSORBEES_2B.length - ABSORBEES_2C.length + NEUVES_2C.length - ABSORBEES_2C_BIS.length - ABSORBEES_2D.length - ABSORBEES_3.length + NEUVES_4.length + NEUVES_1278.length + NEUVES_1287.length + NEUVES_1291.length + NEUVES_1292.length + NEUVES_1303.length + NEUVES_ACCUEIL_UNIQUE.length + NEUVES_FICHE_ABRI.length);
+        const NEUVES = [...NEUVES_2A, ...NEUVES_2C, ...NEUVES_4, ...NEUVES_1278, ...NEUVES_1287, ...NEUVES_1291, ...NEUVES_1292, ...NEUVES_1303, ...NEUVES_ACCUEIL_UNIQUE, ...NEUVES_FICHE_ABRI];
         expect(new Set([...COUPEES, ...GARDEES.filter((id) => !NEUVES.includes(id)), ...ABSORBEES_2A, ...ABSORBEES_2B, ...ABSORBEES_2C, ...ABSORBEES_2C_BIS, ...ABSORBEES_2D, ...ABSORBEES_3]).size).toBe(75);
     });
 
