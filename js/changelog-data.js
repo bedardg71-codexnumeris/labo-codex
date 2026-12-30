@@ -21,6 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.313 (29 déc. 2026 : demandes n° 354, 365, 371, 375 et 376).
+            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.313.0 », à valider par Grégoire.
+            version: '1.313',
+            couleur: 'vert',
+            titre: 'Une vidéo sur le tableau blanc et une exportation en PDF',
+            items: [
+                '+ Média (l’ancien «&nbsp;+ Image&nbsp;»)&nbsp;: pose aussi une vidéo de ton appareil sur un tableau. Le film reste sur l’appareil et n’est pas gardé dans Luciole&nbsp;: après un rechargement, «&nbsp;Choisir de nouveau&nbsp;» le rouvre.',
+                'Écrire sur la vidéo l’arrête et crée un marqueur&nbsp;: ce que tu as écrit reparaît à cet instant et la lecture s’y arrête.',
+                'Ouvrir la marge&nbsp;: une bande à droite de la vidéo reçoit tes commentaires, liés au même marqueur.',
+                'Pointeur&nbsp;: sous le bouton du Stylo, une luciole suit ton doigt ou ton stylet pour montrer sans écrire. Sur une vidéo qui joue, son passage est gardé et rejoué au même moment.',
+                'Exporter…&nbsp;: dans le menu des tableaux, fais d’un tableau un PDF ou une image.',
+                'Planche des marqueurs&nbsp;: pour une vidéo annotée, un PDF réunit l’image et tes notes à chaque marqueur. Un aperçu te laisse agrandir, déplacer ou retirer des images avant d’enregistrer.'
+            ]
+        },
+        {
             // 1.312 (29 déc. 2026 : demandes n° 367, 373 et 374).
             // Titre et lignes VALIDÉS par Grégoire le 29 déc. 2026, 15 h 50 (Toronto), tels que soumis à 15 h 18.
             version: '1.312',

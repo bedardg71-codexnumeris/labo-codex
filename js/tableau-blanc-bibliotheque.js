@@ -31,7 +31,7 @@
 
    Ce module ne montre rien : la fenêtre est dans js/tableau-blanc-bibliotheque-ui.js.
    Dépendances, lues à l'appel : db, window.TableauBlancTableaux, window.TableauBlancContenu, window.travauxStockage ;
-   pour la petite vue, window.TableauBlancMoteur.
+   pour la petite vue, window.TableauBlancRendu (qui monte window.TableauBlancMoteur).
    Banc : tests/unit/tableau-blanc-bibliotheque.test.js.
    =============================== */
 
@@ -421,55 +421,25 @@ async function supprimer(id) {
 
 /* ----- la petite vue ----- */
 
-function _pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
 /**
- * Dessine la petite vue d'un contenu, par le moteur du tableau lui-même (un moteur hors de l'écran, ouvert sur
- * « Tout voir », puis fermé) : ce qu'on voit dans la bibliothèque est ce que le tableau montrera.
+ * Dessine la petite vue d'un contenu, par le moteur du tableau lui-même (js/tableau-blanc-rendu.js), sur « Tout voir » :
+ * ce qu'on voit dans la bibliothèque est ce que le tableau montrera.
  * @param {Object} contenu - `{ version, objets }`
  * @param {string} fond - le motif du tableau
  * @param {function(string): Promise<Blob|null>} lireImage
  * @returns {Promise<Blob|null>} un JPEG ; null si la vue n'a pas pu être dessinée (le modèle se garde sans elle)
  */
 async function dessinerVue(contenu, fond, lireImage) {
-    var M = window.TableauBlancMoteur, C = window.TableauBlancContenu;
-    if (!M || typeof document === 'undefined') return null;
-    var hote = document.createElement('div');
-    hote.className = 'tableau-vue-hote';
-    hote.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(hote);
-    var moteur = null;
+    if (!window.TableauBlancMoteur || !window.TableauBlancRendu || typeof document === 'undefined') return null;
     try {
-        moteur = M.creer(hote, { lireImage: lireImage, peutEcrire: function () { return false; } });
-        moteur.ouvrir(C.normaliser(contenu), { fond: fond });
-        moteur.toutVoir();
-        // Les images se décodent après la première peinture : on attend qu'elles soient là, ou notées absentes.
-        var limite = Date.now() + VUE.attenteMs;
-        for (;;) {
-            var etat = moteur.mesurer().images;
-            if (etat.connues <= etat.decodees + etat.absentes || Date.now() > limite) break;
-            await _pause(60);
-        }
-        moteur.mesurer();
-        var couches = moteur.couches();
-        var canevas = document.createElement('canvas');
-        canevas.width = VUE.largeur;
-        canevas.height = VUE.hauteur;
-        var ctx = canevas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, VUE.largeur, VUE.hauteur);
-        [couches.fond, couches.images, couches.surligneur, couches.encre].forEach(function (c) {
-            if (!c || !c.width || !c.height) return;
-            ctx.globalAlpha = c === couches.surligneur ? couches.opaciteSurligneur : 1;
-            ctx.drawImage(c, 0, 0, VUE.largeur, VUE.hauteur);
-        });
-        return await new Promise(function (resolve) { canevas.toBlob(resolve, 'image/jpeg', VUE.qualite); });
+        return await window.TableauBlancRendu.enJpeg({
+            contenu: contenu, fond: fond, lireImage: lireImage,
+            largeur: VUE.largeur, hauteur: VUE.hauteur, sortie: { largeur: VUE.largeur, hauteur: VUE.hauteur },
+            attenteMs: VUE.attenteMs
+        }, VUE.qualite);
     } catch (e) {
         console.warn('[Tableau blanc] La petite vue du modèle n\'a pas pu être dessinée :', e && e.name);
         return null;
-    } finally {
-        if (moteur) moteur.fermer();
-        hote.remove();
     }
 }
 

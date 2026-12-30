@@ -22,7 +22,21 @@
    vaut `image.l / sl` unité du tableau (1 au moment d'écrire). Déplacer ou agrandir l'image ne réécrit donc aucun
    objet attaché : il la suit, son dessin est le même, agrandi d'un bloc (allure et épaisseur comprises).
    Un objet attaché dont l'image n'est plus dans la liste n'est ni dessiné ni touché ; il reste dans le contenu.
-   Un nom reste RÉSERVÉ pour un lot suivant : `t` (l'instant d'une vidéo).
+   Lot C3 (vidéo) :
+       { id, k: 'video', nom, taille, duree, x, y, l, r }   le nom, le poids (octets) et la durée (secondes) du fichier, sa
+           place comme une image. ⛔ Le FICHIER n'est nulle part : ni ici, ni au magasin, ni dans le codex.
+   Une image et une vidéo sont des SUPPORTS : ce qui commence dessus leur est attaché (`sur`, `sl`), de la même façon.
+   Sur une vidéo, l'objet attaché porte aussi `t`, l'instant en secondes : il ne se voit que vidéo arrêtée à cet instant.
+   Lot D-b (la marge) : une vidéo dont `marge` vaut `true` a une bande ouverte à sa droite, large de `PART_DE_LA_MARGE` fois
+   elle. Ce qui COMMENCE dans cette bande est attaché à la vidéo comme ce qui est écrit dessus (`sur`, `sl`, `t`) et porte
+   en plus `enMarge: true` : marge fermée, il ne se voit pas, mais son marqueur demeure. Ce qui dépasse simplement de
+   l'image n'est pas dans la marge. Une version sans la marge montre le tout à son instant, sans la bande.
+   UN MARQUEUR n'a pas d'objet à lui : c'est l'ensemble de ce qui porte le même `t` sur la même vidéo (`marqueursDe`).
+
+   Lot C3-b (le Pointeur) :
+       { id, k: 'pointeur', c, e, p: [x, y, ms, …], sur, sl, t }   le passage d'une luciole pendant la lecture d'une vidéo :
+           `ms`, le temps du film depuis `t` ; `e`, son diamètre à l'écran (js/tableau-blanc-pointeur.js). Il suit sa vidéo
+           comme ce qui est écrit dessus, mais il n'est pas un marqueur, et la Sélection ne le prend pas.
 
    ⛔ UN TYPE INCONNU EST GARDÉ TEL QUEL. Un codex écrit par une version plus récente peut porter des objets que
    celle-ci ne sait pas dessiner : ils restent dans la liste, à leur rang, et ne sont ni dessinés ni touchés par la
@@ -93,11 +107,24 @@ function estImage(o) {
     return !!o && o.k === 'image' && typeof o.img === 'string' && o.img !== '' && _nombres(o, ['x', 'y', 'l', 'r']) && o.l > 0 && o.r > 0;
 }
 
-/** Un objet que cette version sait dessiner, toucher et déplacer. */
-function estConnu(o) { return estTrait(o) || estForme(o) || estTexte(o) || estTampon(o) || estImage(o); }
+/** Une vidéo de l'appareil posée sur le tableau (lot C3) : sa place et de quoi reconnaître son fichier. */
+function estVideo(o) {
+    return !!o && o.k === 'video' && typeof o.nom === 'string' && _nombres(o, ['taille', 'duree', 'x', 'y', 'l', 'r']) && o.l > 0 && o.r > 0;
+}
 
-/** Ce qui est ÉCRIT : tout objet connu qui n'est pas une image (« Cacher ce qui est écrit » le cache). */
-function estEcrit(o) { return estConnu(o) && !estImage(o); }
+/** Le passage du Pointeur sur une vidéo (lot C3-b). Ni « connu » ni « écrit » : seuls son module et la Gomme le voient. */
+function estPointeur(o) {
+    return !!o && o.k === 'pointeur' && o.sur !== undefined && _nombres(o, ['e', 't', 'sl']) && Array.isArray(o.p) && o.p.length >= 3 && o.p.length % 3 === 0;
+}
+
+/** Une image ou une vidéo : ce qui commence dessus lui est attaché. */
+function estSupport(o) { return estImage(o) || estVideo(o); }
+
+/** Un objet que cette version sait dessiner, toucher et déplacer. */
+function estConnu(o) { return estTrait(o) || estForme(o) || estTexte(o) || estTampon(o) || estSupport(o); }
+
+/** Ce qui est ÉCRIT : tout objet connu qui n'est ni une image ni une vidéo (« Cacher ce qui est écrit » le cache). */
+function estEcrit(o) { return estConnu(o) && !estSupport(o); }
 
 var LIGNES = ['ligne', 'fleche', 'ondule', 'pointille', 'surligneur'];
 
@@ -218,23 +245,23 @@ function boiteDe(o, mesurer) {
         var haut = o.y - (o.fontSize || 14);
         return [o.x, haut, o.x + m.largeur, haut + m.hauteur];
     }
-    if (estImage(o)) return [o.x, o.y, o.x + o.l, o.y + o.l * o.r];
+    if (estSupport(o)) return [o.x, o.y, o.x + o.l, o.y + o.l * o.r];
     return [o.x, o.y, o.x + o.width, o.y + o.height];
 }
 
-/* ----- le repère d'un objet attaché à une image (lot C) ----- */
+/* ----- le repère d'un objet attaché à une image ou à une vidéo (lots C et C3) ----- */
 
 var REPERE_DU_TABLEAU = { x: 0, y: 0, k: 1, image: null };
 var _rangs = typeof WeakMap === 'function' ? new WeakMap() : null;
 
-/** L'objet image d'`id` donné dans la liste, ou null. Le rang trouvé est gardé, et revérifié à chaque lecture. */
-function imageDe(liste, id) {
+/** Le support (image ou vidéo) d'`id` donné dans la liste, ou null. Le rang trouvé est gardé, et revérifié à chaque lecture. */
+function supportDe(liste, id) {
     var rangs = _rangs ? _rangs.get(liste) : null;
     if (!rangs) { rangs = {}; if (_rangs) _rangs.set(liste, rangs); }
     var o = liste[rangs[id]];
-    if (o && o.id === id && estImage(o)) return o;
+    if (o && o.id === id && estSupport(o)) return o;
     for (var i = 0; i < liste.length; i++) {
-        if (liste[i] && liste[i].id === id && estImage(liste[i])) { rangs[id] = i; return liste[i]; }
+        if (liste[i] && liste[i].id === id && estSupport(liste[i])) { rangs[id] = i; return liste[i]; }
     }
     delete rangs[id];
     return null;
@@ -250,17 +277,17 @@ function repereSur(image, sl) {
  * le tableau). Un objet libre : le repère du tableau. Un objet attaché dont l'image manque : null.
  */
 function repereDe(o, liste) {
-    if (!o || o.sur === undefined || o.sur === null || estImage(o)) return REPERE_DU_TABLEAU;
-    var image = imageDe(liste, o.sur);
+    if (!o || o.sur === undefined || o.sur === null || estSupport(o)) return REPERE_DU_TABLEAU;
+    var image = supportDe(liste, o.sur);
     return image ? repereSur(image, o.sl) : null;
 }
 
-/** L'objet est-il attaché à l'une de ces images (objets image) ? */
+/** L'objet est-il attaché à l'un de ces supports (objets image ou vidéo) ? */
 function estAttacheA(o, images) {
-    return !!o && o.sur !== undefined && o.sur !== null && !estImage(o) && images.some(function (i) { return i.id === o.sur; });
+    return !!o && o.sur !== undefined && o.sur !== null && !estSupport(o) && images.some(function (i) { return i.id === o.sur; });
 }
 
-/** Les objets de la liste attachés à l'une de ces images. */
+/** Les objets de la liste attachés à l'un de ces supports, montrés ou non. */
 function attachesA(liste, images) {
     if (!images.length) return [];
     return liste.filter(function (o) { return estAttacheA(o, images); });
@@ -280,23 +307,109 @@ function margeAuTableau(o, liste) {
     return rep ? margeDe(o) * rep.k : 0;
 }
 
-/** L'image la plus haute sous le point (le dernier objet image de la liste qui le contient), ou null. */
-function imageAuPoint(liste, x, y) {
+/**
+ * Le support le plus haut sous le point, ou null : la dernière vidéo de la liste qui le contient, sinon la dernière
+ * image. Une vidéo est toujours au-dessus des images (c'est un élément de la page, pas un dessin du canevas).
+ */
+function supportAuPoint(liste, x, y) {
+    var image = null;
     for (var i = liste.length - 1; i >= 0; i--) {
         var o = liste[i];
-        if (estImage(o) && x >= o.x && x <= o.x + o.l && y >= o.y && y <= o.y + o.l * o.r) return o;
+        if (!estSupport(o) || x < o.x || x > o.x + o.l || y < o.y || y > o.y + o.l * o.r) continue;
+        if (estVideo(o)) return o;
+        if (!image) image = o;
     }
-    return null;
+    return image;
+}
+
+/* ----- la marge d'une vidéo (lot D-b) ----- */
+
+var PART_DE_LA_MARGE = 0.6;     // de la largeur de la vidéo : celle de l'ébauche essayée par Grégoire sur l'iPad
+
+function margeOuverte(video) { return estVideo(video) && video.marge === true; }
+
+/** La bande à droite d'une vidéo, ouverte ou non : `[x1, y1, x2, y2]`, en unités du tableau. */
+function boiteDeLaMarge(video) {
+    return [video.x + video.l, video.y, video.x + video.l * (1 + PART_DE_LA_MARGE), video.y + video.l * video.r];
+}
+
+/** Ce qui est écrit dans une marge fermée : gardé, son marqueur aussi, mais on ne le voit pas. */
+function estEnMargeFermee(o, liste) {
+    if (!o || o.enMarge !== true) return false;
+    var video = supportDe(liste, o.sur);
+    return estVideo(video) && !margeOuverte(video);
 }
 
 /**
- * Attache à `image` un objet NEUF dont les coordonnées sont celles du tableau : une copie, dans le repère de l'image
- * telle qu'elle est maintenant (une unité y vaut une unité du tableau).
+ * À quoi s'attache ce qui commence au point (x, y) : `{ support, enMarge }`, ou null (le tableau). Une vidéo passe devant
+ * une marge ouverte, qui passe devant une image.
  */
-function attache(o, image) {
+function attacheAuPoint(liste, x, y) {
+    var support = supportAuPoint(liste, x, y);
+    if (support && estVideo(support)) return { support: support, enMarge: false };
+    for (var i = liste.length - 1; i >= 0; i--) {
+        if (!margeOuverte(liste[i])) continue;
+        var b = boiteDeLaMarge(liste[i]);
+        if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) return { support: liste[i], enMarge: true };
+    }
+    return support ? { support: support, enMarge: false } : null;
+}
+
+/**
+ * Un objet attaché à une vidéo, qu'on vient de déplacer (une copie neuve, changée sur place) : son milieu dit s'il est
+ * dans la marge ouverte ou sur l'image. Ailleurs, il reste ce qu'il était.
+ */
+function accorderALaMarge(o, liste, mesurer) {
+    var video = o.sur === undefined || estSupport(o) ? null : supportDe(liste, o.sur);
+    if (!margeOuverte(video)) return o;
+    var b = boiteAuTableau(o, liste, mesurer);
+    var x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2, m = boiteDeLaMarge(video);
+    if (y < m[1] || y > m[3] || x < video.x || x > m[2]) return o;
+    if (x > m[0]) o.enMarge = true; else delete o.enMarge;
+    return o;
+}
+
+/* ----- les marqueurs d'une vidéo (lot C3) ----- */
+
+/**
+ * À quelle distance d'un marqueur, en secondes, on est encore SUR lui : un peu plus qu'une image d'un film à 24 images
+ * par seconde (42 ms). Point de départ : l'ébauche essayée par Grégoire sur l'iPad.
+ */
+var PRES_DU_MARQUEUR = 0.05;
+
+/** Les instants écrits d'une vidéo, en ordre, sans doublon. */
+function marqueursDe(liste, idVideo) {
+    var vus = {}, instants = [];
+    liste.forEach(function (o) {
+        if (!o || o.sur !== idVideo || typeof o.t !== 'number' || !estEcrit(o) || vus[o.t]) return;
+        vus[o.t] = true;
+        instants.push(o.t);
+    });
+    return instants.sort(function (a, b) { return a - b; });
+}
+
+/** Le marqueur sur lequel on est à l'instant `t` (le plus proche, à `PRES_DU_MARQUEUR` près), ou null. */
+function marqueurA(marqueurs, t) {
+    var trouve = null, ecart = PRES_DU_MARQUEUR;
+    marqueurs.forEach(function (m) {
+        var e = Math.abs(m - t);
+        if (e < ecart) { ecart = e; trouve = m; }
+    });
+    return trouve;
+}
+
+/**
+ * Attache à `image` (ou à une vidéo) un objet NEUF dont les coordonnées sont celles du tableau : une copie, dans le
+ * repère du support tel qu'il est maintenant (une unité y vaut une unité du tableau).
+ * @param {number|null} [t] - sur une vidéo : l'instant arrêté
+ * @param {boolean} [enMarge] - commencé dans la marge de la vidéo
+ */
+function attache(o, image, t, enMarge) {
     var c = decale(o, -image.x, -image.y);
     c.sur = image.id;
     c.sl = image.l;
+    if (typeof t === 'number') c.t = t;
+    if (enMarge) c.enMarge = true;
     return c;
 }
 
@@ -351,30 +464,34 @@ function toucheAuTableau(o, liste, x, y, tolerance, mesurer) {
     return touche(o, (x - rep.x) / rep.k, (y - rep.y) / rep.k, tolerance / rep.k, mesurer);
 }
 
+function _toujours() { return true; }
+function _montreDe(options) { return (options && options.montre) || _toujours; }
+
 /**
  * L'objet que le point touche, ou null : le plus haut de ce qui est écrit (le dernier de la liste), sinon la plus
- * haute des images, qui sont toutes dessous. Une image ne se prend pas par sa marge : il faut la toucher.
- * @param {{imagesSeules?: boolean}} [options] - `imagesSeules` : ce qui est écrit est caché, on ne le touche pas
+ * haute des vidéos, sinon des images, qui sont toutes dessous. Un support ne se prend pas par sa marge : il faut le toucher.
+ * @param {{imagesSeules?: boolean, montre?: function(Object): boolean}} [options] - `imagesSeules` : ce qui est écrit
+ *   est caché, on ne le touche pas ; `montre` : faux pour un objet qui ne se voit pas (écrit à un autre instant d'une vidéo)
  */
 function objetAuPoint(liste, x, y, tolerance, mesurer, options) {
-    var i;
+    var i, montre = _montreDe(options);
     if (!(options && options.imagesSeules)) {
         for (i = liste.length - 1; i >= 0; i--) {
-            if (!estImage(liste[i]) && toucheAuTableau(liste[i], liste, x, y, tolerance, mesurer)) return liste[i];
+            if (!estSupport(liste[i]) && montre(liste[i]) && toucheAuTableau(liste[i], liste, x, y, tolerance, mesurer)) return liste[i];
         }
     }
-    return imageAuPoint(liste, x, y);
+    return supportAuPoint(liste, x, y);
 }
 
 /**
  * Les objets connus dont la boîte croise le rectangle `[x1, y1, x2, y2]`.
- * @param {{imagesSeules?: boolean}} [options]
+ * @param {{imagesSeules?: boolean, montre?: function(Object): boolean}} [options] - comme `objetAuPoint`
  */
 function objetsDansLeRectangle(liste, r, mesurer, options) {
     var x1 = Math.min(r[0], r[2]), y1 = Math.min(r[1], r[3]), x2 = Math.max(r[0], r[2]), y2 = Math.max(r[1], r[3]);
-    var seules = !!(options && options.imagesSeules);
+    var seules = !!(options && options.imagesSeules), montre = _montreDe(options);
     return liste.filter(function (o) {
-        if (!estConnu(o) || (seules && !estImage(o))) return false;
+        if (!estConnu(o) || (seules && !estSupport(o)) || !montre(o)) return false;
         var b = boiteAuTableau(o, liste, mesurer);
         return !!b && b[0] <= x2 && b[2] >= x1 && b[1] <= y2 && b[3] >= y1;
     });
@@ -412,8 +529,8 @@ function _transforme(o, f, facteur) {
     } else if (estTampon(o)) {
         a = f(o.x, o.y); c.x = _arrondi(a[0]); c.y = _arrondi(a[1]);
         if (facteur) { c.width = _arrondi(o.width * facteur[0]); c.height = _arrondi(o.height * facteur[1]); }
-    } else if (estImage(o)) {
-        // Une image garde ses proportions : seule sa largeur change, `r` reste.
+    } else if (estSupport(o)) {
+        // Une image et une vidéo gardent leurs proportions : seule sa largeur change, `r` reste.
         a = f(o.x, o.y); c.x = _arrondi(a[0]); c.y = _arrondi(a[1]);
         if (facteur) c.l = Math.max(1, _arrondi(o.l * facteur[0]));
     }
@@ -444,16 +561,18 @@ function boutDeplace(o, bout, x, y) {
 }
 
 /**
- * L'étendue de ce qui est dessiné, épaisseur comprise : `[x1, y1, x2, y2]`, ou null si rien ne l'est.
+ * L'étendue de ce qui est dessiné, épaisseur comprise : `[x1, y1, x2, y2]`, ou null si rien ne l'est. Une marge ouverte
+ * compte en entier ; ce qui est dans une marge fermée, non.
  * @param {Array} objets
  */
 function etendue(objets, mesurer) {
     var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
     var liste = objets || [];
     liste.forEach(function (o) {
-        if (!estConnu(o)) return;
+        if (!estConnu(o) || estEnMargeFermee(o, liste)) return;
         var b = boiteAuTableau(o, liste, mesurer);
         if (!b) return;
+        if (margeOuverte(o)) b = [b[0], b[1], boiteDeLaMarge(o)[2], b[3]];
         var m = margeAuTableau(o, liste);
         if (b[0] - m < x1) x1 = b[0] - m;
         if (b[1] - m < y1) y1 = b[1] - m;
@@ -619,18 +738,29 @@ window.TableauBlancContenu = {
     estTexte: estTexte,
     estTampon: estTampon,
     estImage: estImage,
+    estVideo: estVideo,
+    estSupport: estSupport,
+    estPointeur: estPointeur,
     estEcrit: estEcrit,
+    PRES_DU_MARQUEUR: PRES_DU_MARQUEUR,
+    marqueursDe: marqueursDe,
+    marqueurA: marqueurA,
     estConnu: estConnu,
     estLigne: estLigne,
     REPERE_DU_TABLEAU: REPERE_DU_TABLEAU,
-    imageDe: imageDe,
+    supportDe: supportDe,
     repereSur: repereSur,
     repereDe: repereDe,
     estAttacheA: estAttacheA,
     attachesA: attachesA,
     boiteAuTableau: boiteAuTableau,
     margeAuTableau: margeAuTableau,
-    imageAuPoint: imageAuPoint,
+    supportAuPoint: supportAuPoint,
+    margeOuverte: margeOuverte,
+    boiteDeLaMarge: boiteDeLaMarge,
+    estEnMargeFermee: estEnMargeFermee,
+    attacheAuPoint: attacheAuPoint,
+    accorderALaMarge: accorderALaMarge,
     attache: attache,
     toucheAuTableau: toucheAuTableau,
     reordonner: reordonner,

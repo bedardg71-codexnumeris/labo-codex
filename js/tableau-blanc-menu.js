@@ -37,21 +37,28 @@ var MOTS = {
     ecrireAuDoigt: '\u00c9crire au doigt',
     bulleEcrireAuDoigt: 'Allum\u00e9\u00a0: un doigt seul \u00e9crit. \u00c9teint\u00a0: un doigt seul d\u00e9place le tableau, le stylet \u00e9crit.',
     // Lot C (28 déc. 2026), mots à valider (consigne du lot C, § 8).
-    image: '+ Image',
-    bulleImage: 'Poser une photo ou une page de document sur le tableau',
+    image: '+ M\u00e9dia',   // « + Image » jusqu'au lot C3 : il pose aussi une vidéo
+    bulleImage: 'Poser une photo, une page de document ou une vid\u00e9o sur le tableau',
     photo: 'Photo\u2026',
     bullePhoto: 'Poser une ou plusieurs photos\u00a0: de l\u2019appareil, ou prises sur place',
     pages: 'Page d\u2019un document\u2026',
     bullePages: 'Poser une ou plusieurs pages d\u2019un PDF ou d\u2019un document du tableau blanc',
+    // Lot C3 (28 déc. 2026), mots à valider (consigne du lot C3, § 8).
+    video: 'Vid\u00e9o\u2026',
+    bulleVideo: 'Poser une vid\u00e9o de l\u2019appareil. Le fichier reste sur l\u2019appareil\u00a0: Luciole n\u2019en garde que ce que tu \u00e9cris dessus.',
     cacherEcrit: 'Cacher ce qui est \u00e9crit',
-    bulleCacherEcrit: 'Allum\u00e9\u00a0: seules les images sont montr\u00e9es. \u00c9crire remontre ce qui est \u00e9crit.',
+    bulleCacherEcrit: 'Allum\u00e9\u00a0: seules les images et les vid\u00e9os sont montr\u00e9es. \u00c9crire remontre ce qui est \u00e9crit.',
     devant: 'Mettre devant',
     derriere: 'Mettre derri\u00e8re',
-    ordre: 'Ordre de l\u2019image',
+    ordre: 'Ordre de l\u2019image ou de la vid\u00e9o',
     // Lot C2 (28 déc. 2026), mots à valider (consigne du lot C2, § 7).
     garder: 'Garder en biblioth\u00e8que',
     bibliotheque: 'Biblioth\u00e8que de tableaux\u2026',
     bulleBibliotheque: 'Les tableaux mod\u00e8les gard\u00e9s pour tous tes groupes et tous tes trimestres',
+    // Lot D (29 déc. 2026), mots à valider (consigne du lot D, § 7).
+    exporter: 'Exporter\u2026',
+    bulleExporter: 'Faire du tableau ouvert un PDF ou une image, ou la planche des marqueurs d\u2019une vid\u00e9o',
+    exporterVide: 'Rien \u00e0 exporter\u00a0: ce tableau est vide.',
     vide: 'Ouvre un tableau vide, ou un fichier \u00e0 annoter.',
     ouvrir: '+ Ouvrir'
 };
@@ -104,7 +111,7 @@ function htmlDesCommandes() {
 }
 
 /**
- * Lot C : le bouton qui pose une image (son menu : une photo, une page de document) et « Cacher ce qui est écrit ».
+ * Lots C et C3 : le bouton qui pose une photo, une page de document ou une vidéo.
  * À la suite des commandes d'agrandissement, tableau ouvert seulement.
  */
 function htmlDesImages() {
@@ -113,6 +120,7 @@ function htmlDesImages() {
         + '<div class="actions-dropdown" id="model-image-dropdown">'
         + '<button type="button" class="actions-item" id="model-image-photo" data-action="modelisation.poserPhotos" title="' + MOTS.bullePhoto + '">' + MOTS.photo + '</button>'
         + '<button type="button" class="actions-item" id="model-image-pages" data-action="modelisation.poserPages" title="' + MOTS.bullePages + '">' + MOTS.pages + '</button>'
+        + '<button type="button" class="actions-item" id="model-image-video" data-action="modelisation.poserVideo" title="' + MOTS.bulleVideo + '">' + MOTS.video + '</button>'
         + '</div></div>';
 }
 
@@ -153,7 +161,7 @@ function htmlDeLEcranVide() {
 
 /**
  * Met à jour le bouton et la liste.
- * @param {{fiches: Array, ouvertId: string|null, nomOuvert: string|null, trimestreId: string|null}} etat
+ * @param {{fiches: Array, ouvertId: string|null, nomOuvert: string|null, trimestreId: string|null, ouvertEstVide: boolean}} etat
  */
 function remplir(etat) {
     var nom = document.getElementById('model-nom-tableau');
@@ -172,6 +180,17 @@ function remplir(etat) {
     bibliotheque.id = 'model-menu-bibliotheque';
     bibliotheque.title = MOTS.bulleBibliotheque;
     liste.appendChild(bibliotheque);
+    // Lot D : seulement pour le tableau ouvert. Sa raison est écrite dessous : un toucher ne montre pas de bulle.
+    if (etat.ouvertId) {
+        var exporter = bouton('actions-item tableau-menu-bibliotheque', 'modelisation.exporterTableau', undefined, MOTS.exporter);
+        exporter.id = 'model-menu-exporter';
+        exporter.setAttribute('aria-describedby', 'model-menu-exporter-vide');
+        liste.appendChild(exporter);
+        var raison = creer('p', 'tableau-menu-aucun', MOTS.exporterVide);
+        raison.id = 'model-menu-exporter-vide';
+        liste.appendChild(raison);
+        marquerExporter(etat.ouvertEstVide);
+    }
 
     var videNouveau = document.getElementById('model-vide-nouveau');
     if (videNouveau) {
@@ -198,6 +217,15 @@ function remplir(etat) {
     });
 }
 
+/** « Exporter… » est sans effet sur un tableau vide ; la raison se lit alors sous le geste. */
+function marquerExporter(vide) {
+    var exporter = document.getElementById('model-menu-exporter');
+    if (!exporter) return;
+    exporter.disabled = vide;
+    exporter.title = vide ? MOTS.exporterVide : MOTS.bulleExporter;
+    document.getElementById('model-menu-exporter-vide').classList.toggle('u-hide', !vide);
+}
+
 /** Marque le motif du tableau ouvert dans le menu « Fond ». */
 function marquerMotif(fond) {
     document.querySelectorAll('#model-fond-motifs [data-motif]').forEach(function (b) {
@@ -214,6 +242,7 @@ window.TableauBlancMenu = {
     htmlDesMotifs: htmlDesMotifs,
     htmlDeLEcranVide: htmlDeLEcranVide,
     remplir: remplir,
+    marquerExporter: marquerExporter,
     marquerMotif: marquerMotif
 };
 

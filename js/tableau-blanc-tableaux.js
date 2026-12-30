@@ -234,14 +234,14 @@ async function dupliquer(trimestreId, id, options) {
 /* ----- reprendre un tableau d'un autre groupe ou d'un autre trimestre (lot C-b) ----- */
 
 /**
- * Ce que la copie reprise contient (fonction pure) : tout, ou les images seules quand « Avec ce qui est écrit » est
- * décochée. Une image ne porte rien d'écrit ; ce qui lui était attaché (`sur`) part avec le reste de l'écriture.
+ * Ce que la copie reprise contient (fonction pure) : tout, ou les images et les vidéos seules quand « Avec ce qui est écrit » est
+ * décochée. Elles ne portent rien d'écrit ; ce qui lui était attaché (`sur`) part avec le reste de l'écriture.
  */
 function contenuAReprendre(contenu, avecEcrit) {
     var C = window.TableauBlancContenu;
     var net = C.normaliser(contenu);
     if (avecEcrit) return net;
-    net.objets = net.objets.filter(function (o) { return C.estImage(o); });
+    net.objets = net.objets.filter(function (o) { return C.estSupport(o); });
     return net;
 }
 
