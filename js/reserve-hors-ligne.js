@@ -31,8 +31,7 @@
     const HOTES_DE_BANC = ['localhost'];   // les bancs de la réserve ; les autres bancs servent l'arbre du dépôt, sans sw.js, sur 127.0.0.1
     const SERVICE_WORKER = 'sw.js';
     const DELAI_REPONSE_MS = 3000;
-    // Pour annoncer une version, rien n'attend à l'écran : un appareil lent a le temps de compter ses fichiers.
-    const DELAI_ANNONCE_MS = 20000;
+    const PREFIXE_RESERVES = 'luciole-reserve-';   // le même préfixe que dans scripts/sw-gabarit.js
     const RESERVE_JOURNAL = 'luciole-journal-des-installations';   // le même nom que dans scripts/sw-gabarit.js
 
     /** La réserve a-t-elle sa place à cette adresse ? */
@@ -48,11 +47,11 @@
     }
 
     /** Pose une question à un service worker ; `null` s'il ne répond pas à temps. */
-    function demander(worker, message, delaiMs) {
+    function demander(worker, message) {
         return new Promise(function (resolve) {
             if (!worker) { resolve(null); return; }
             const canal = new MessageChannel();
-            const garde = setTimeout(function () { resolve(null); }, delaiMs || DELAI_REPONSE_MS);
+            const garde = setTimeout(function () { resolve(null); }, DELAI_REPONSE_MS);
             canal.port1.onmessage = function (evenement) {
                 clearTimeout(garde);
                 resolve(evenement.data || null);
@@ -87,22 +86,59 @@
         return reponse ? reponse : { complet: false };
     }
 
+    /** Une entrée de service (`__reserve/…`) d'une réserve ; `null` si elle manque ou ne se lit pas. */
+    async function lireEntree(nomReserve, entree) {
+        try {
+            const adresse = new URL('__reserve/' + entree, window.location.href).href;
+            const reponse = await caches.match(adresse, { cacheName: nomReserve });
+            return reponse ? await reponse.json() : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
     /**
-     * Annonce une version entièrement en réserve qui n'est pas celle de la page. Le service worker interrogé est
-     * celui qui attend, ou celui qui sert déjà (activé par un autre onglet, ou installé pendant une première visite).
+     * La version neuve entièrement en réserve, LUE par la page (30 déc. 2026) : jamais demandée au service worker.
+     * Le service worker compte ses fichiers à la fin de l'installation, puis écrit `complet: true` ; `anciens` ne s'écrit
+     * qu'à son activation.
+     * @returns {Promise<{beta: string, build: string, activee: boolean}|null>} `null` : rien de plus neuf que la page
+     */
+    async function versionNeuveEnReserve() {
+        const completes = [];
+        for (const nom of await caches.keys()) {
+            if (!nom.startsWith(PREFIXE_RESERVES)) continue;
+            const lu = await lireEntree(nom, 'etat');
+            if (lu && lu.complet && lu.build) completes.push({ nom: nom, etat: lu });
+        }
+        const mienne = completes.find((r) => r.etat.build === window.BUILD_ID);
+        // L'ancienne réserve survit à une activation : plus vieille que celle de la page, elle n'est pas neuve.
+        const neuve = completes
+            .filter((r) => r.etat.build !== window.BUILD_ID && (!mienne || r.etat.debut > mienne.etat.debut))
+            .sort((a, b) => b.etat.debut - a.etat.debut)[0];
+        if (!neuve) return null;
+        return { beta: neuve.etat.beta, build: neuve.etat.build, activee: !!(await lireEntree(neuve.nom, 'anciens')) };
+    }
+
+    /**
+     * Annonce une version entièrement en réserve qui n'est pas celle de la page : elle attend, ou elle sert déjà
+     * (activée par un autre onglet, ou installée pendant une première visite).
+     *
+     * 30 déc. 2026 : l'iPad de Grégoire avait la 1.313.0 au complet, et rien ne l'annonçait. La page demandait son état au
+     * service worker en attente ; sans réponse de lui, elle se taisait. Elle lit maintenant la réserve elle-même.
      */
     async function annoncerSiUneAutreVersionEstPrete(inscrit) {
         if (!inscrit) return;
-        const candidats = [inscrit.waiting, inscrit.active].filter(Boolean);
-        for (let i = 0; i < candidats.length; i++) {
-            const reponse = await demander(candidats[i], { type: 'etat' }, DELAI_ANNONCE_MS);
-            if (reponse && reponse.complet && reponse.build && reponse.build !== window.BUILD_ID) {
-                window.dispatchEvent(new CustomEvent('luciole:version-prete', {
-                    detail: { beta: reponse.beta, build: reponse.build, enAttente: candidats[i] === inscrit.waiting },
-                }));
-                return;
-            }
+        let neuve = null;
+        try {
+            neuve = await versionNeuveEnReserve();
+        } catch (e) {
+            return;   // réserves illisibles : la prochaine vérification réessaiera
         }
+        // Ni activée ni en attente : « Recharger » ne la rendrait pas.
+        if (!neuve || (!neuve.activee && !inscrit.waiting)) return;
+        window.dispatchEvent(new CustomEvent('luciole:version-prete', {
+            detail: { beta: neuve.beta, build: neuve.build, enAttente: !neuve.activee },
+        }));
     }
 
     function surveiller(inscrit) {
@@ -195,6 +231,8 @@
     async function verifier() {
         const inscrit = await inscription();
         if (!inscrit) return;
+        // Avant `update()`, qui attend le réseau : une version déjà en réserve n'a pas à l'attendre.
+        annoncerSiUneAutreVersionEstPrete(inscrit);
         try {
             await inscrit.update();
         } catch (e) {
@@ -208,6 +246,8 @@
 
     async function inscrire() {
         if (!estPossible()) return null;
+        // Avant `register()`, qui attend le réseau : une version déjà en réserve n'a pas à l'attendre.
+        inscription().then(annoncerSiUneAutreVersionEstPrete);
         try {
             // `updateViaCache: 'none'` : `sw.js` ne se lit jamais dans le cache HTTP (netlify.toml le sert aussi `no-cache`).
             const inscrit = await navigator.serviceWorker.register(SERVICE_WORKER, { updateViaCache: 'none' });
