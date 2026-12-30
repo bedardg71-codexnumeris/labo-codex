@@ -33,8 +33,6 @@
         prete: (nom) => `${nom} est prête`,
         autre: 'Construire une autre grille',
         chaine: 'Étapes de ta grille',
-        suivante: 'Étape suivante :',
-        accueil: 'Revenir à l’accueil',
         etapes: [
             { id: 'criteres', titre: 'Tes critères', texte: 'Pars de ce que tu as en main : une grille, une idée ou une réflexion à mener avec une IA.', lien: 'Commencer', lienFait: 'Voir mes critères' },
             { id: 'ponderation', titre: 'Ta pondération', texte: 'Dis ce que chaque critère vaut. Si ta grille a des niveaux, vois l’échelle qu’elle emploie.', lien: 'Régler ma pondération', lienFait: 'Revoir ma pondération' },
@@ -48,7 +46,6 @@
         ],
         changer: 'Changer de départ',
         sansTrimestre: 'Tes grilles se rangent dans ton trimestre. Commence par ta liste d’étudiant·es : ton trimestre naît avec elle.',
-        sansTrimestreLien: 'Coller ma liste',
         nom: 'Nom de ta grille', nomExemple: 'Par exemple : Grille d’analyse',
         evalues: 'Ce que tu évalues', critere: (n) => `Critère ${n}`, critereExemple: 'Nom du critère',
         // Demandés par Grégoire, 30 déc. 2026, 12 h 26 ; les deux notes et le bouton sont PROPOSÉS
@@ -92,7 +89,6 @@
         quelTravail: 'Quel travail évalueras-tu avec cette grille ?',
         aucuneProduction: 'Ce cours n’a pas encore de production.',
         emploie: (nom) => `emploie déjà ${nom}`,
-        sansTitre: 'Production sans titre',
         nouvelle: '+ Nouvelle production'
     });
 
@@ -149,15 +145,6 @@
         return id ? collection('grillesTemplates').find((g) => g.id === id) || null : null;
     }
 
-    const nomDeLaProduction = (p) => String(p.titre || p.description || '').trim() || MOTS.sansTitre;
-
-    /** Les productions du cours actif, comme le tableau de notation : une production sans cours en est. */
-    function productionsDuCours() {
-        const actif = db.getSync('groupeCoursActif', null);
-        const groupe = actif && collection('groupesCours').find((g) => g.id === actif.id);
-        return productionsVisiblesPourLaChaine().filter((p) => p.id && p.type !== 'portfolio' && (!p.coursId || !groupe || p.coursId === groupe.coursId));
-    }
-
     /** L'état des trois étapes, par la règle de la fiche ; `info` se lit sur la chaîne et sur les cartes. */
     function lesEtapes() {
         const g = grille();
@@ -172,46 +159,19 @@
         });
     }
 
-    /* ============================ Le cadre d'un écran : la chaîne et la suite ============================ */
+    /* ============================ Le cadre d'un écran (js/demarche-cadre.js) ============================ */
 
-    let _ecran = 'criteres';
     let _brouillon = null;    // « J'ai une idée » : { nom, criteres: ['…'] } ; rien n'est écrit avant « Créer ma grille »
     let _neuf = false;        // une ligne de plus, sans nom : elle ne s'écrit qu'une fois nommée
-    let _passage = null;      // { cible, etape, atteinte } : l'écran complet ouvert depuis la démarche
-    let _enCours = false;
 
-    const hote = () => document.getElementById('demarche-grille-contenu');
-    const visible = () => { const s = document.getElementById('section-' + SECTION); return !!s && s.classList.contains('active'); };
-
-    /** Le seul point d'écriture de HTML : les chaînes sont bâties ci-dessous, où toute valeur passe par `esc`. */
-    const poser = (noeud, html) => { if (noeud) noeud.innerHTML = html; };
-    const bouton = (action, mot, options) => {
-        const o = options || {};
-        const param = o.param === undefined ? '' : ` data-param="${esc(o.param)}"`;
-        return `<button type="button" class="btn ${o.plein ? 'btn-principal' : 'btn-neutre'}${o.petit ? ' vs-petit' : ''}" data-action="DemarcheGrille.${action}"${param}${o.aria ? ` aria-label="${esc(o.aria)}"` : ''}>${esc(mot)}</button>`;
-    };
-
-    /** La tête : le nom de la démarche et de la grille, puis la chaîne ; la même au-dessus d'un écran complet. */
-    function teteHTML() {
-        const g = grille();
-        return `<p class="dg-nom">${esc(MOTS.titre)}${g ? ` · <strong>${esc(g.nom)}</strong>` : ''}</p>
-            <nav class="vs-chaine vs-chaine--ecran" data-dg-chaine></nav><p class="vs-gestes vs-suite" data-dg-suite></p>`;
-    }
-
-    function suivreLaTete(racine, ici) {
-        const etapes = lesEtapes();
-        const nav = racine.querySelector('[data-dg-chaine]');
-        if (!nav) return;
-        window.ChaineEtapes.dessiner(nav, etapes.map((e, i) => ({
-            id: e.id, libelle: e.titre, info: e.etat, reglee: e.faite, ton: e.ton || 'neutre', ouverte: e.id === ici, arrivee: i === etapes.length - 1
-        })), { libelle: MOTS.chaine, surClic: (id) => aller(id) });
-        const place = racine.querySelector('[data-dg-suite]');
-        const rang = etapes.findIndex((e) => e.id === ici);
-        const suivante = etapes[rang + 1];
-        let html = '';
-        if (etapes[rang].faite) html = suivante ? bouton('aller', `${MOTS.suivante} ${suivante.titre.charAt(0).toLowerCase()}${suivante.titre.slice(1)}`, { param: suivante.id, plein: true }) : bouton('accueil', MOTS.accueil, { plein: true });
-        poser(place, html);
-    }
+    const { nomDeLaProduction, productionsDuCours } = window.DemarcheCadre;
+    const cadre = window.DemarcheCadre.creer({
+        module: 'DemarcheGrille', section: SECTION, mots: MOTS, cles: /(grillesTemplates|productions)$/, suite: true,
+        aUnTrimestre: () => aUnTrimestre(), objet: () => nomEnChantier(), etapes: () => lesEtapes(),
+        rendus: { criteres: () => etapeCriteresHTML(), ponderation: () => etapePonderationHTML(), production: () => etapeProductionHTML() },
+        arrivee: () => { _neuf = false; }
+    });
+    const { hote, poser, bouton, rendre, dire, aller, focus, unALaFois, ouvrirComplet } = cadre;
 
     /* ============================ Étape 1 : les critères ============================ */
 
@@ -330,45 +290,6 @@
         return `${titre}<p class="vs-intro">${esc(MOTS.quelTravail)}</p><div class="vs-bloc">${lignes || `<p class="vs-note">${esc(MOTS.aucuneProduction)}</p>`}<p class="vs-gestes">${bouton('nouvelleProduction', MOTS.nouvelle)}</p></div>`;
     }
 
-    /* ============================ Le dessin ============================ */
-
-    const RENDUS = { criteres: etapeCriteresHTML, ponderation: etapePonderationHTML, production: etapeProductionHTML };
-
-    function rendre() {
-        const n = hote();
-        if (!n) return;
-        if (!aUnTrimestre()) {
-            poser(n, `<h2 class="vs-titre">${esc(MOTS.titre)}</h2><p class="vs-intro">${esc(MOTS.sansTrimestre)}</p><p class="vs-gestes">${bouton('versLaListe', MOTS.sansTrimestreLien, { plein: true })}</p>`);
-            return;
-        }
-        poser(n, teteHTML() + RENDUS[_ecran]());
-        suivreLaTete(n, _ecran);
-    }
-
-    function dire(id, mot, erreur) {
-        poser(document.getElementById(id), mot ? `<p class="${erreur ? 'vs-erreur' : 'vs-succes'}" role="${erreur ? 'alert' : 'status'}">${esc(mot)}</p>` : '');
-    }
-
-    /** L'écran d'une étape. « Accueil » reste marqué : la démarche s'y trouve. */
-    function aller(etape) {
-        _ecran = RENDUS[etape] ? etape : 'criteres';
-        _neuf = false;
-        oublierLePassage();
-        afficherSection(SECTION);
-        rendre();
-        document.querySelectorAll('.navigation-principale button[data-onglet="accueil"]').forEach((b) => b.classList.add('actif'));
-        window.scrollTo(0, 0);
-    }
-
-    const focus = (selecteur) => { const n = hote().querySelector(selecteur); if (n) n.focus(); };
-
-    /** Un geste d'écriture à la fois : un double clic ne crée pas deux grilles. */
-    const unALaFois = (geste) => async function () {
-        if (_enCours) return;
-        _enCours = true;
-        try { await geste.apply(null, arguments); } finally { _enCours = false; }
-    };
-
     /* ============================ Gestes de l'étape 1 ============================ */
 
     async function partir(depart) {
@@ -404,7 +325,7 @@
 
     /** « Mon matériel » vient de créer une grille (materiel.js). Venue de la démarche, elle s'ouvre à la relecture. */
     function grilleNee(id) {
-        if (!id || !_passage || _passage.cible !== 'conception-materiel') return;
+        if (!id || !cadre.passeParLa('conception-materiel')) return;
         mettreEnChantier(id);
         aller('criteres');
     }
@@ -497,53 +418,16 @@
 
     function nouvelleProduction() {
         ouvrirComplet('conception', 'productions', 'production');
-        setTimeout(() => { if (_passage) window.creerNouvelleProduction(); }, 150);
+        setTimeout(() => { if (cadre.passeParLa()) window.creerNouvelleProduction(); }, 150);
     }
 
     /* ============================ Le passage par un écran complet ============================ */
 
-    /** Ouvre un écran complet, la chaîne en tête : elle ramène à l'étape. */
-    function ouvrirComplet(section, sousSection, etape) {
-        _passage = { cible: `${section}-${sousSection}`, etape, atteinte: false };
-        naviguerVers(section, sousSection);
-        window.scrollTo(0, 0);
-    }
-
     function voirLaFiche(etape) {
         const id = grille().id;
         ouvrirComplet('conception', 'grille-criteres', etape);
-        setTimeout(() => { if (_passage) window.ouvrirGrilleDepuisListe(id); }, 150);   // l'arrivée remet la liste après 100 ms (navigation.js)
+        setTimeout(() => { if (cadre.passeParLa()) window.ouvrirGrilleDepuisListe(id); }, 150);   // l'arrivée remet la liste après 100 ms (navigation.js)
     }
-
-    function oublierLePassage() {
-        _passage = null;
-        document.querySelectorAll('.dg-tete').forEach((n) => n.remove());
-    }
-
-    function suivreLaNavigation(id) {
-        if (!_passage) return;
-        if (id !== _passage.cible) { if (_passage.atteinte) oublierLePassage(); return; }
-        _passage.atteinte = true;
-        const cible = document.getElementById(id);
-        cible.querySelectorAll(':scope > .dg-tete').forEach((n) => n.remove());
-        const tete = document.createElement('div');
-        tete.className = 'dg-tete section-vue-simple';
-        poser(tete, teteHTML());
-        cible.prepend(tete);
-        suivreLaTete(tete, _passage.etape);
-    }
-
-    /** Une donnée vient d'être enregistrée : les chaînes à l'écran la suivent, sans redessiner les champs. */
-    function suivreLesDonnees(e) {
-        const quoi = String((e && e.detail && e.detail.cle) || '');
-        if (!/(grillesTemplates|productions)$/.test(quoi)) return;
-        const tete = document.querySelector('.dg-tete');
-        if (tete && _passage) suivreLaTete(tete, _passage.etape);
-        if (visible()) suivreLaTete(hote(), _ecran);
-    }
-
-    /** Le groupe, le trimestre ou le mode a changé : l'étape affichée suit. */
-    function suivreLEntete() { if (!_enCours && visible()) rendre(); }
 
     /* ============================ Pour l'accueil ============================ */
 
@@ -555,20 +439,9 @@
 
     const nomEnChantier = () => { const g = grille(); return g ? g.nom : ''; };
 
-    function initialiser() {
-        window.addEventListener('sectionAffichee', (e) => suivreLaNavigation(e && e.detail ? e.detail.idSousSection : ''));
-        window.addEventListener('donnees-enregistrees', suivreLesDonnees);
-        window.addEventListener('modeChanged', suivreLEntete);
-        const conception = document.getElementById('section-conception');
-        if (conception && typeof MutationObserver === 'function') {   // l'accueil s'ouvre sans annoncer de sous-section
-            new MutationObserver(() => { if (_passage && _passage.atteinte && !conception.classList.contains('active')) oublierLePassage(); })
-                .observe(conception, { attributes: true, attributeFilter: ['class'] });
-        }
-    }
-
     window.DemarcheGrille = {
-        CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, grilleNee, suivreLEntete,
-        accueil: () => afficherSection('accueil'), versLaListe: () => window.VueSimple.aller('classe'),
+        CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, grilleNee,
+        accueil: cadre.accueil, versLaListe: cadre.versLaListe,
         partir: unALaFois(partir), noterNom, noterCritere, noterType, ajouterAuBrouillon, oterDuBrouillon, creer: unALaFois(creer),
         choisirEchelleRencontre, copierEchelle, choisirFichier, importer: unALaFois(importer),
         renommer, nommerCritere, changerType: unALaFois(changerType), ajouterCritere, nommerNouveau, retirerCritere: unALaFois(retirerCritere),
@@ -576,6 +449,4 @@
         pur: { nettoyer, grilleDuFichier, niveauxAbsents, echelleEnTexte }
     };
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialiser);
-    else initialiser();
 })();

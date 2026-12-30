@@ -260,5 +260,5 @@
         }
     }
 
-    window.cartoucheImportTexte = { estFichierTexte, nomPropose, analyser, importerFichier };
+    window.cartoucheImportTexte = { estFichierTexte, nomPropose, analyser, importerFichier, forger, lireTexte };
 })();

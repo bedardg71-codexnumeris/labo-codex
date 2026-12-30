@@ -45,6 +45,7 @@
 
     const VS = () => window.VueSimple;
     const DG = () => window.DemarcheGrille;
+    const DC = () => window.DemarcheCartouche;
     const faite = (etapes, id) => etapes.some((e) => e.id === id && e.faite);
 
     const DEMARCHES = Object.freeze([
@@ -73,6 +74,21 @@
             enChantier: () => !!DG().nomEnChantier(),
             autre: () => DG().MOTS.autre,
             recommencer: () => DG().recommencer()
+        }),
+        // 30 déc. 2026 : « Construire une cartouche » (js/demarche-cartouche.js). Associée, elle est prête, même incomplète.
+        Object.freeze({
+            id: 'construire-une-cartouche',
+            titre: 'Construire une cartouche',
+            parObjet: true,
+            phrase: () => (DC().nomEnChantier() ? DC().MOTS.enChantier(DC().nomEnChantier()) : DC().MOTS.phrase),
+            titreReplie: () => DC().MOTS.prete(DC().nomEnChantier()),
+            etapes: () => DC().etapes(),
+            enRoute: (etapes) => faite(etapes, 'relecture'),
+            ouvrir: (etape) => DC().aller(etape),
+            dates: () => false,
+            enChantier: () => !!DC().nomEnChantier(),
+            autre: () => DC().MOTS.autre,
+            recommencer: () => DC().recommencer()
         })
     ]);
 

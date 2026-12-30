@@ -13,6 +13,7 @@ const lire = (f) => readFileSync(path.join(racine, f), 'utf8');
 const echapperHtml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const fenetre = { addEventListener() {} };
+chargerScript('js/demarche-cadre.js', { echapperHtml, document: { readyState: 'complete', getElementById: () => null } }, fenetre);
 chargerScript('js/demarche-grille.js', { echapperHtml, formaterPourcentage: (n) => n + '\u00a0%', document: { readyState: 'complete', getElementById: () => null } }, fenetre);
 const { pur } = fenetre.DemarcheGrille;
 
