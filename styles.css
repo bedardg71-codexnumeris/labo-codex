@@ -1084,6 +1084,38 @@ textarea {
     font-size: var(--taille-controle);
 }
 
+/* Les couleurs que le NAVIGATEUR donne quand la feuille se tait (30 déc. 2026, retour de Grégoire sur l'iPad : du bleu en
+   mode clair). Safari de l'iPad écrit les boutons et les champs de date en bleu système ; tous les navigateurs font de même
+   pour les liens. Aucun Chromium ni Safari du Mac ne montre le bleu des boutons. Spécificité nulle (`:where`) : la moindre
+   classe qui pose sa couleur l'emporte. */
+:where(button, input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"]) {
+    color: inherit;
+}
+
+:where(a) {
+    color: var(--accent-primaire);
+}
+
+:where(.btn) {
+    background: var(--surface-element);
+    color: var(--texte-principal);
+}
+
+/* Les champs de date et d'heure de l'iPad débordaient de leur case (30 déc. 2026). Avec son apparence native, Safari d'iOS leur
+   impose `box-sizing: content-box` et une largeur minimale APRÈS la feuille de style (WebKit, RenderThemeIOS.mm,
+   `adjustInputElementButtonStyle`) : le remplissage et la bordure s'ajoutent alors aux 100 %. Sans apparence native, la
+   feuille de style reprend la main ; le sélecteur de date s'ouvre comme avant. Le `@supports` ne vise qu'iOS. */
+@supports (-webkit-touch-callout: none) {
+    input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
+        -webkit-appearance: none;
+        appearance: none;
+    }
+    /* Un champ vide n'a plus de largeur à lui : on lui en laisse une. */
+    :where(input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"]) {
+        min-width: 7em;
+    }
+}
+
 /* 1.298 — <small> sans classe prenait « smaller » du navigateur (13,33 px dans un texte de 16) : la taille
    « petit » de l'échelle. */
 small {
@@ -3605,7 +3637,7 @@ input[type="number"].controle-form {
 }
 .badge-categorie-evenement.badge-personnel {
     background: rgba(255, 193, 7, 0.15);
-    color: var(--niveau-attention-modere);
+    color: var(--alerte-texte-attention);   /* le jaune d'avant ne se lisait pas en clair (30 déc. 2026) */
 }
 /* #373 (relais 4 août) : nature « Férié (collège fermé) » */
 .badge-categorie-evenement.badge-ferie {
@@ -15885,23 +15917,36 @@ label:has(+ textarea:disabled) {
     position: relative;
 }
 
-/* Bouton de réinitialisation dans les blocs */
-.btn-reset-bloc {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: none;
-    border: none;
-    font-size: var(--taille-titre-carte);
-    cursor: pointer;
-    color: var(--orange-accent);
-    padding: 0;
-    line-height: 1;
-    transition: transform 0.2s ease;
+/* L'en-tête d'un bloc : son titre et « Réinitialiser » sur la même rangée. Le bouton était posé en absolu dans le coin ; la
+   hauteur minimale des contrôles (44 px, 1.298) l'a fait descendre sur le filet du titre (30 déc. 2026). C'est la rangée qui
+   porte le filet, sous les deux. */
+.bloc-section-tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid var(--bleu-leger);
 }
 
-.btn-reset-bloc:hover {
-    transform: scale(1.2);
+#calendrier-trimestre .bloc-section-tete .sous-titre-section {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+/* « Réinitialiser », dans l'en-tête d'un bloc */
+.btn-reset-bloc {
+    flex: none;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--orange-accent);
+    font-size: var(--taille-petit);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 /* Formulaire interne (popup dans les blocs) */
@@ -16233,16 +16278,6 @@ tr.ligne-import-ecartee td {
 /* Quand pas de bouton Supprimer, aligner à droite */
 #calendrier-trimestre .actions-formulaire > div:only-child {
     margin-left: auto;
-}
-
-/* Boutons de réinitialisation dans les blocs */
-#calendrier-trimestre .btn-reset-bloc {
-    font-size: var(--taille-base);
-    opacity: 0.6;
-}
-
-#calendrier-trimestre .btn-reset-bloc:hover {
-    opacity: 1;
 }
 
 /* Formulaires internes */
@@ -33263,7 +33298,8 @@ body.mode-clair {
 .materiel-accueil { display: flex; flex-direction: column; gap: 24px; }
 .materiel-intro { max-width: 780px; }
 .materiel-intro h2 { margin: 0 0 12px; }
-.materiel-intro p { margin: 0; font-size: var(--taille-titre-carte); line-height: 1.55; color: var(--texte-secondaire); }
+/* 14 px, comme la phrase d'accueil des autres pages ; elle était à la taille d'un titre de carte (Grégoire, 30 déc. 2026). */
+.materiel-intro p { margin: 0; font-size: var(--taille-controle); line-height: 1.55; color: var(--texte-secondaire); }
 /* Lot « La carte d'aide dans Apporter mon matériel » (13 nov. 2026) : les trois cartes de l'accueil sont dans la carte
    (js/materiel-aide.js). L'interrupteur qui l'offre : une case à cocher (role="switch") sous une piste dessinée ; la
    rangée entière se touche (44 px), le focus se voit sur la piste. Couleurs : variables seulement, clair comme sombre. */
@@ -33323,7 +33359,7 @@ body.mode-clair {
    Couleurs : variables seulement, clair comme sombre. Cibles tactiles ≥ 44 px (iPad). */
 .materiel-devis-entree h3 { margin: 0; font-size: var(--taille-titre-carte); }
 .materiel-devis-entree .btn { min-height: 44px; align-self: flex-start; }
-.materiel-devis-entree p { margin: 0; line-height: 1.55; color: var(--texte-secondaire); max-width: 780px; }
+.materiel-devis-entree p { margin: 0; font-size: var(--taille-controle); line-height: 1.55; color: var(--texte-secondaire); max-width: 780px; }
 .materiel-devis { display: flex; flex-direction: column; gap: 20px; }
 .devis-tete { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .devis-tete h2 { margin: 0; }
@@ -33966,15 +34002,6 @@ body.mode-clair {
 @media (pointer: coarse) {
     .planif-palette-version { width: auto; min-width: 44px; padding: 0 8px; }
 }
-
-/* Calendrier › Trimestre : « Réinitialiser » en coin de bloc. Un mot ne grossit pas au survol. */
-#calendrier-trimestre .btn-reset-bloc {
-    font-size: var(--taille-petit);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-.btn-reset-bloc:hover { transform: none; }
 
 /* Suivi › Groupe : « Voir le profil » dans l'en-tête de carte (fond foncé). */
 .btn-voir-profil {
