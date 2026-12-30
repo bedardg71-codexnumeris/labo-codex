@@ -12,7 +12,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // LA CASE NE FAIT PLUS PERDRE DE COPIES.
 //
 // Mesuré avant le lot (1er oct., puis rejoué ici avant de corriger) : un codex A tenu, trois
-// copies ; un ancien `.zip` avec une copie ouvert par « Ouvrir un Codex… » de Réglages › Données,
+// copies ; un ancien `.zip` avec une copie ouvert par « Ouvrir une configuration partagée… » de Réglages › Données,
 // tout coché. La liste des copies de l'espace était REMPLACÉE par celle du fichier : les trois
 // copies de A n'avaient plus d'entrée, et « Mettre à jour le codex » écrivait dans A un codex
 // d'une copie, sans fenêtre.
@@ -187,7 +187,7 @@ const lireCopies = (page) => page.evaluate(async (cle) => {
 }, CLE_COPIES);
 
 /**
- * Le geste entier de la case : Réglages › Données, « Ouvrir un Codex… », le fichier, la fenêtre aux
+ * Le geste entier de la case : Réglages › Données, « Ouvrir une configuration partagée… », le fichier, la fenêtre aux
  * cases à cocher (tout coché, sauf `sauf` ; ou `seulement` ces cases-là), « Importer ». On ne
  * recharge pas : l'état se lit tel que l'import vient de l'écrire. Rend le bilan dit à l'écran, et
  * le texte de l'aperçu (la fenêtre aux cases) tel qu'il était avant « Importer ».
@@ -205,7 +205,7 @@ async function ouvrirParLaCase(page, fichier, { sauf = [], seulement = null } = 
     await page.evaluate(() => { afficherSousSection('reglages-donnees'); });
     await page.waitForTimeout(500);
     const boutonOuvrir = page.locator('#reglages-donnees [data-action="ouvrirModalImport"]');
-    await expect(boutonOuvrir).toHaveText(/Ouvrir un Codex…/);
+    await expect(boutonOuvrir).toHaveText(/Ouvrir une configuration partagée…/);
     await boutonOuvrir.click();
     // #1301 : le fichier part en octets, pas par son chemin. Sous Chromium, un fichier écrit dans `test-results/`
     // laissait la case vide : aucun `change`, `files.length` à 0, l'aperçu n'apparaissait jamais (mesuré le 10 déc.

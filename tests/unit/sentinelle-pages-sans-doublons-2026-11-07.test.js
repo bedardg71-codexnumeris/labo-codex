@@ -81,15 +81,16 @@ describe('2 · les lignes de description désignées par Grégoire', () => {
         'Créer des échelles de performance réutilisables', 'Créer des cartouches de rétroaction basées',
         'Configure tes pratiques de notation (SOM, STD, SPE, DEN)', 'Vue d\'ensemble des évaluations et calcul automatique',
         'Enregistre les présences d\'une séance.', 'Outils pour animer la classe', 'Analyse ce que révèle ta démarche pédagogique',
-        'Cet outil est en développement', 'materiel-en-construction'];
+        'Cet outil est en développement', 'materiel-en-construction',
+        // ↻ 30 déc. 2026 : Réglages › Données passe à quatre cartes nommées par l'intention ; l'intro à vocabulaire part.
+        'Quatre concepts : <strong>Codex</strong>'];
     const GARDEES = ['Pose ici le squelette de ton trimestre', 'Ton matériel existe déjà ?', 'Observe où en est le groupe et repère qui prioriser.',
         'Parcours tout le groupe et ouvre le portfolio de chaque étudiant·e.', 'Planifie et documente tes interventions ciblées',
-        'Tiens tes rencontres individuelles ou en sous-groupe', 'Durées d\'évaluation par activité d\'apprentissage',
-        'Quatre concepts : <strong>Codex</strong> (espace de travail actif)'];
+        'Tiens tes rencontres individuelles ou en sous-groupe', 'Durées d\'évaluation par activité d\'apprentissage'];
     it('D1, D2, D5 à D10, D13, D16, D19 et l\'avertissement de Mon matériel sont partis', () => {
         for (const t of PARTIES) expect(html, t).not.toContain(t);
     });
-    it('D3, D4, D11, D12, D14, D15, D18 et D20 restent (D17 est dessinée par le comparateur)', () => {
+    it('D3, D4, D11, D12, D14, D15 et D18 restent (D17 est dessinée par le comparateur)', () => {
         for (const t of GARDEES) expect(html, t).toContain(t);
         expect(lire('js/comparateur-pratiques.js')).toContain('Décline une pratique en maquettes');
     });

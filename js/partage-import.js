@@ -4,7 +4,7 @@
  * Chantier #329 Voûte Phase 1, lot P3 (dernier lot avant le jalon pilote).
  * Plan canonique : `plans de travail/PLAN-VOUTE-PHASES-1-8.md`.
  *
- * Rôle : la carte « Partage entre collègues » de Réglages › Données aboutit
+ * Rôle : la carte « Partager avec des collègues » de Réglages › Données aboutit
  * ici. Chaîne complète (ordre du plan, SESSION.md 10 juin) :
  *   fichier .lcz → magic bytes ZIP → JSZip → validerZipSecurite()
  *   → package.json → JSON.parse strict → validerPackage() (6 niveaux)

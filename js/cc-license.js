@@ -1008,7 +1008,7 @@ COMMENT UTILISER CETTE CONFIGURATION
 
 1. Télécharge le fichier config-xxx.json.
 2. Dans l'application, va dans Réglages › Données.
-3. Clique sur « Ouvrir un Codex… » et choisis ce fichier : l'application reconnaît une configuration partagée.
+3. Clique sur « Ouvrir une configuration partagée… » et choisis ce fichier : l'application reconnaît une configuration partagée.
 4. Confirme l'import.
 5. Modifie ensuite les ressources selon tes besoins.
 
