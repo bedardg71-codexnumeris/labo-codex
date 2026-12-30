@@ -731,7 +731,7 @@ function afficherListeEtudiantsConsultation() {
 
 
     // Appliquer les filtres
-    let etudiantsFiltres = filtrerEtudiants(etudiants);
+    let etudiantsFiltres = filtrerParConstat(filtrerEtudiants(etudiants));
 
 
     // NOUVEAU: Mettre à jour les statistiques
@@ -1050,6 +1050,8 @@ function afficherListeEtudiantsConsultation() {
         return triActuel.ordre === 'asc' ? comparaison : -comparaison;
     });
 
+    trierParConstat(etudiantsFiltres);
+
     // NOUVEAU: Assigner les numéros APRÈS le tri
     etudiantsFiltres = etudiantsFiltres.map((e, index) => {
         return {
@@ -1165,13 +1167,15 @@ function afficherListeEtudiantsConsultation() {
             // en C ni en P. Sans niveau (0, « En attente »), ou « En attente de données » au profil, le tiret.
             const enAttenteDeDonnees = typeof aucuneDonneeDeSuivi === 'function' && aucuneDonneeDeSuivi(etudiant.da, indices);
             html += !enAttenteDeDonnees && cible.niveau >= 1 && cible.niveau <= 3
-                ? '<td class="etud-text-center"><span class="' + badgeRai.classe + '">' + badgeRai.label + '</span></td>'
+                ? '<td class="etud-text-center"><span class="' + badgeRai.classe + '" role="img" aria-label="' + badgeRai.label + '">' + cible.niveau + '</span></td>'   // #1422 : « 1 » pour « Niveau 1 »
                 : '<td class="etud-text-center">' + tiret + '</td>';
         } else {
-            // Cellules vides masquées — maintient le nombre de colonnes à 13
+            // Cellules vides masquées — maintient le nombre de colonnes à 14
             html += '<td class="etud-text-center u-hide">' + tiret + '</td>';
             html += '<td class="etud-text-center u-hide">' + tiret + '</td>';
         }
+
+        html += '<td>' + window.ConstatsAffichage.cellule(_constatsParEleve.get(etudiant.da)[_coteDesConstats()]) + '</td>';   // #1422
 
         // NOUVEAU (Beta 85): Colonne Interventions
         const nbInterventions = (typeof obtenirInterventionsEtudiant === 'function')
@@ -1195,7 +1199,7 @@ function afficherListeEtudiantsConsultation() {
     if (chkMinimum && chkMinimum.checked) toggleFiltreMinimum(true);
 
     // Restaurer les préférences de colonnes visibles et vérifier le débordement
-    restaurerPreferencesColonnesListe();
+    restaurerPreferencesColonnesListe(etudiantsFiltres);
     setTimeout(verifierDebordementTableauListe, 50);
 }
 
@@ -1214,14 +1218,71 @@ var listeColonneIndexMap = {
     'performance': 9,
     'pattern': 10,
     'rai': 11,
-    'interv': 12
+    'constats': 12,
+    'interv': 13
 };
+
+/* ===============================
+   LES CONSTATS DANS LA LISTE (#1422, 30 déc. 2026, dépistage lot 4)
+   Le côté montré se garde le temps de la session, comme les colonnes (S3) ; le constat choisi, le temps de la page. Un constat
+   choisi trie la liste selon son nombre ; un clic sur un en-tête reprend la main. Jamais de tri ni de total « nombre de constats » :
+   ce serait un classement par gravité.
+   =============================== */
+let _constatsParEleve = new Map();
+let _constatChoisi = '';
+let _triAvantConstat = null;
+
+function _coteDesConstats() {
+    return sessionStorage.getItem('liste-constats-cote') === 'forces' ? 'forces' : 'defis';
+}
+
+const _constatDe = (e, code) => _constatsParEleve.get(e.da)[_coteDesConstats()].find((c) => c.code === code);
+
+/** Lit les constats des élèves que les autres filtres gardent, pose la barre et ses comptes, puis applique le constat choisi. */
+function filtrerParConstat(etudiants) {
+    _constatsParEleve = dansUnLotDeCalculs(() => new Map(etudiants.map((e) => [e.da, window.Constats.lire(e.da)])));
+    const cote = _coteDesConstats();
+    const comptes = {};
+    window.Constats.CODES[cote].forEach((code) => { comptes[code] = etudiants.filter((e) => _constatDe(e, code)).length; });
+    const barre = document.getElementById('liste-constats');
+    if (barre) barre.innerHTML = window.ConstatsAffichage.barre({ cote, choisi: _constatChoisi, total: etudiants.length, comptes });
+    return _constatChoisi ? etudiants.filter((e) => _constatDe(e, _constatChoisi)) : etudiants;
+}
+
+/** Tri stable, le plus grand nombre d'abord ; à égalité, l'ordre d'origine. Sans effet quand un en-tête commande le tri. */
+function trierParConstat(etudiants) {
+    if (triActuel.colonne !== 'constat' || !_constatChoisi) return;
+    etudiants.sort((a, b) => _constatDe(b, _constatChoisi).tri - _constatDe(a, _constatChoisi).tri);
+}
+
+function _poserConstat(code) {
+    if (triActuel.colonne !== 'constat') _triAvantConstat = triActuel;
+    triActuel = code ? { colonne: 'constat', ordre: 'asc' } : _triAvantConstat;
+    _constatChoisi = code;
+}
+
+/** Le rendu vient de refaire la barre : la commande qu'on a touchée reprend le focus, sinon le clavier perd sa place. */
+function _rendreAvecLeConstat(code, commande) {
+    _poserConstat(code);
+    afficherListeEtudiantsConsultation();
+    document.querySelector('#liste-constats ' + commande)?.focus();
+}
+
+/** Un bouton de constat ; « Tout le groupe » (code vide) retire le filtre et rend le tri d'avant. */
+function choisirConstat(code) {
+    _rendreAvecLeConstat(code, '[data-param=' + JSON.stringify(code) + ']');
+}
+
+function changerCoteDesConstats(radio) {
+    sessionStorage.setItem('liste-constats-cote', radio.value);
+    _rendreAvecLeConstat('', '[value=' + JSON.stringify(radio.value) + ']');
+}
 
 function toggleColonneListe(checkbox) {
     var colonne = checkbox.getAttribute('data-colonne');
     if (!appliquerVisibiliteColonneListe(colonne, checkbox.checked)) return;
 
-    sauvegarderPreferencesColonnesListe();
+    sauvegarderPreferencesColonnesListe(colonne);
     setTimeout(verifierDebordementTableauListe, 50);
 }
 
@@ -1247,14 +1308,25 @@ function appliquerVisibiliteColonneListe(colonne, visible) {
 // Audit du 6 sept. (§ 2.1), commenté le 11 : les colonnes visibles vivent en
 // `sessionStorage` — perdues à la fermeture de l'onglet. Position, pas défaut :
 // c'est une commodité de session, pas un réglage.
-function sauvegarderPreferencesColonnesListe() {
+// #1422 : la colonne « Groupe » se montre d'elle-même selon la liste ; sa case n'est gardée que si on y a touché.
+function sauvegarderPreferencesColonnesListe(touchee) {
     var selecteur = document.getElementById('liste-colonnes-selecteur');
     if (!selecteur) return;
+    var groupeChoisi = touchee === 'groupe' || _lirePreferencesColonnesListe().groupe !== undefined;
     var prefs = {};
     selecteur.querySelectorAll('input[data-colonne]').forEach(function(cb) {
-        prefs[cb.getAttribute('data-colonne')] = cb.checked;
+        var colonne = cb.getAttribute('data-colonne');
+        if (colonne !== 'groupe' || groupeChoisi) prefs[colonne] = cb.checked;
     });
     sessionStorage.setItem('liste-colonnes-visibles', JSON.stringify(prefs));
+}
+
+function _lirePreferencesColonnesListe() {
+    try {
+        var lues = JSON.parse(sessionStorage.getItem('liste-colonnes-visibles') || '{}');
+        if (lues && typeof lues === 'object') return lues;
+    } catch (e) { console.warn('[Etudiants] column prefs corrupted, using defaults:', e.message || e); }
+    return {};
 }
 
 /**
@@ -1266,22 +1338,20 @@ function sauvegarderPreferencesColonnesListe() {
  * Des cases décochées par le navigateur au rechargement, sans préférence en
  * face, restaient en désaccord avec le tableau.
  *
- * Une seule source : la préférence de session, ou à défaut « tout visible ».
+ * Une seule source : la préférence de session, ou à défaut « tout visible », sauf « Groupe », qui paraît
+ * quand la liste affichée en contient plusieurs (#1422).
  *
  * ⚠ Profils et RàI ne sont PAS de son ressort quand le RàI est désactivé :
  * `masquerColonnesRaiSiDesactive()` retire alors leurs cases du sélecteur et
  * masque leurs cellules. Une case retirée ne commande rien ; la réafficher ici
  * ferait revenir deux colonnes que le réglage a écartées.
  */
-function restaurerPreferencesColonnesListe() {
+function restaurerPreferencesColonnesListe(etudiantsAffiches) {
     var selecteur = document.getElementById('liste-colonnes-selecteur');
     if (!selecteur) return;
 
-    var prefs = {};
-    try {
-        var lues = JSON.parse(sessionStorage.getItem('liste-colonnes-visibles') || '{}');
-        if (lues && typeof lues === 'object') prefs = lues;
-    } catch (e) { console.warn('[Etudiants] column prefs corrupted, using defaults:', e.message || e); }
+    var plusieursGroupes = new Set(etudiantsAffiches.map(function(e) { return e.groupe; })).size > 1;
+    var prefs = Object.assign({ groupe: plusieursGroupes }, _lirePreferencesColonnesListe());
 
     selecteur.querySelectorAll('input[data-colonne]').forEach(function(cb) {
         if (cb.parentElement && cb.parentElement.classList.contains('u-hide')) return;
@@ -1397,6 +1467,7 @@ function resetFiltresListe() {
     if (rechercheNom) {
         rechercheNom.value = '';
     }
+    _poserConstat('');
 
     afficherListeEtudiantsConsultation();  // ← CHANGEMENT ICI
 }
@@ -1557,6 +1628,8 @@ window.initialiserModuleListeEtudiants = initialiserModuleListeEtudiants;
 window.rechargerListeEtudiants = rechargerListeEtudiants;
 window.chargerListeEtudiants = chargerListeEtudiants;
 window.afficherListeEtudiantsConsultation = afficherListeEtudiantsConsultation;
+window.choisirConstat = choisirConstat;   // #1422
+window.changerCoteDesConstats = changerCoteDesConstats;
 window.afficherListeEtudiantsConsultationDifferee = afficherListeEtudiantsConsultationDifferee;
 window.trierTableauPar = trierTableauPar;
 window.obtenirNomProgramme = obtenirNomProgramme;

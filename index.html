@@ -7549,6 +7549,9 @@
                             </div>
                         </div>
 
+                        <!-- #1422 : « Défis | Forces » et un bouton par constat, posés par filtrerParConstat (js/etudiants.js) -->
+                        <div id="liste-constats" class="constats-barre"></div>
+
                         <!-- Sélecteur de colonnes visibles -->
                         <!-- `autocomplete="off"` : le navigateur ne remet pas lui-même l'état de ces
                              cases au rechargement ; `restaurerPreferencesColonnesListe()` est la seule
@@ -7565,6 +7568,7 @@
                             <label><input type="checkbox" data-colonne="performance" checked autocomplete="off" data-on-change="toggleColonneListe"> P</label>
                             <label><input type="checkbox" data-colonne="pattern" checked autocomplete="off" data-on-change="toggleColonneListe"> Profils</label>
                             <label><input type="checkbox" data-colonne="rai" checked autocomplete="off" data-on-change="toggleColonneListe"> RàI</label>
+                            <label><input type="checkbox" data-colonne="constats" checked autocomplete="off" data-on-change="toggleColonneListe"> Constats</label>
                             <label><input type="checkbox" data-colonne="interv" checked autocomplete="off" data-on-change="toggleColonneListe"> Interv.</label>
                             <span class="texte-muted" style="font-size: var(--taille-petit); margin-left: 12px;">En-tête :</span>
                             <label><input type="checkbox" id="chk-entete-moy" checked autocomplete="off" data-on-change="toggleLigneEntete" data-param="moy"> Moy.</label>
@@ -7620,13 +7624,13 @@
                                         </th>
                                         <th class="td-center-40" data-tooltip="liste-col-sa">SA</th>
                                         <th data-action="trierTableauPar" data-param="assiduite" class="td-center-clickable" title="Cliquer pour trier">
-                                            A<br><span class="text-xs-normal">(assiduité)</span><span id="tri-assiduite" class="ml-4">↕&#xFE0E;</span>
+                                            A<span id="tri-assiduite" class="ml-4">↕&#xFE0E;</span><br><span class="text-xs-normal">(assiduité)</span>
                                         </th>
                                         <th data-action="trierTableauPar" data-param="completion" class="td-center-clickable" title="Cliquer pour trier">
-                                            C<br><span class="text-xs-normal">(complétion)</span><span id="tri-completion" class="ml-4">↕&#xFE0E;</span>
+                                            C<span id="tri-completion" class="ml-4">↕&#xFE0E;</span><br><span class="text-xs-normal">(complétion)</span>
                                         </th>
                                         <th data-action="trierTableauPar" data-param="performance" class="td-center-clickable" title="Cliquer pour trier">
-                                            P<br><span class="text-xs-normal">(performance)</span><span id="tri-performance" class="ml-4">↕&#xFE0E;</span>
+                                            P<span id="tri-performance" class="ml-4">↕&#xFE0E;</span><br><span class="text-xs-normal">(performance)</span>
                                         </th>
                                         <th data-action="trierTableauPar" data-param="pattern" class="td-left-140-clickable" title="Cliquer pour trier">
                                             Profils<span id="tri-pattern" class="ml-4">↕&#xFE0E;</span>
@@ -7634,6 +7638,7 @@
                                         <th data-action="trierTableauPar" data-param="rai" class="td-center-100-clickable" title="Cliquer pour trier">
                                             RàI<span id="tri-rai" class="ml-4">↕&#xFE0E;</span>
                                         </th>
+                                        <th class="td-center-80">Constats</th>
                                         <th class="td-center-80" data-tooltip="liste-col-interv">
                                             Interv.
                                         </th>
@@ -7643,7 +7648,7 @@
                                         <th id="moy-a" class="td-center entete-stat-cell">—</th>
                                         <th id="moy-c" class="td-center entete-stat-cell">—</th>
                                         <th id="moy-p" class="td-center entete-stat-cell">—</th>
-                                        <th></th><th></th><th></th>
+                                        <th></th><th></th><th></th><th></th>
                                     </tr>
                                     <tr id="tr-entete-corr" class="entete-stats-ligne">
                                         <th></th><th></th><th></th><th></th><th></th><th></th>
@@ -7652,6 +7657,7 @@
                                         <th class="td-center entete-stat-cell" style="opacity: 0.75;">ref</th>
                                         <th id="corr-pattern" class="td-center entete-stat-cell">—</th>
                                         <th id="corr-rai" class="td-center entete-stat-cell">—</th>
+                                        <th></th>
                                         <th id="corr-interv" class="td-center entete-stat-cell">—</th>
                                     </tr>
                                 </thead>
@@ -12081,6 +12087,8 @@
     <script src="js/pratiques/resume-cohorte.js?v=20261229e" type="text/luciole"></script> <!-- 28 déc. : le résumé d’une cohorte relue (comptes par objet suivi, zones des seuils, notes), pour Labo › Comparaison › « Des groupes » -->
     <script src="js/pratiques/preparation-comparaison.js?v=20261229c" type="text/luciole"></script> <!-- 29 déc. : les règles du parcours « Préparer la comparaison » (échelles citées, lots d’une seule réponse, paires à demander) -->
     <script src="js/profil-forces-defis.js?v=20261230b" type="text/luciole"></script> <!-- Lot C des traces (16 déc., 1.278) : l’onglet « Forces et défis » en trois listes, sur l’objet suivi -->
+    <script src="js/constats.js?v=20261230a" type="text/luciole"></script> <!-- #1422 (30 déc.) : les neuf constats, calculés à la lecture -->
+    <script src="js/constats-affichage.js?v=20261230a" type="text/luciole"></script> <!-- #1422 : la barre et la cellule de la liste, la carte du profil -->
     <script src="js/profil-graphique-polaire.js?v=20261229e" type="text/luciole"></script> <!-- 29 déc. : le graphique polaire du profil, au-dessus des listes « Forces et défis » -->
     <script src="js/profil-etudiant-rapport.js?v=20261226d" type="text/luciole"></script> <!-- #1152, lot 5 (29 oct.) : « étudiant·e » dans les écrans d’enseignant · Refactor session A : zone rapport API extraite (7 fonctions, ~390 LOC) -->
     <script src="js/profil-etudiant-diagnostics.js?v=20261216b" type="text/luciole"></script> <!-- Refactor session B : zone diagnostics SRPNF/Critères + blocs RLO + onglets (11 fonctions, ~830 LOC) · #555 (d) : lit scoreMaitriseDeduit / scoreMaitriseRaison -->

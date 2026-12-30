@@ -93,7 +93,7 @@ test.describe('La RàI lit les cibles', () => {
             await sansDebordement(page, 'rai-' + a.niveau.replace(' ', '-').toLowerCase() + (da === PROVISOIRE ? '-provisoire' : ''), '#contenuProfilEtudiant .profil-contenu-body');
         }
         await ouvrirLaListe(page);
-        for (const [da, a] of Object.entries(attendu)) expect(await dansLaListe(page, da), da).toEqual({ profil: a.profil, rai: a.niveau });
+        for (const [da, a] of Object.entries(attendu)) expect(await dansLaListe(page, da), da).toEqual({ profil: a.profil, rai: a.niveau.replace('Niveau ', '') });
         await sansDebordement(page, 'liste', '#tableEtudiantsListe');
         // Le filtre par niveau lit la même fonction.
         await page.selectOption('#filtre-rai-liste', '3');

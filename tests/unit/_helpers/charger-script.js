@@ -199,6 +199,16 @@ export function completerSeuilsParDefaut(fauxWindow, cheminRelatifProjet) {
 }
 
 /**
+ * #1422 (dépistage, lot 4) — la liste des étudiant·es et le profil lisent les constats par `window.Constats` et
+ * `window.ConstatsAffichage`, chargés avant eux par index.html. Muets ici : un banc qui ne les demande pas n'en juge rien.
+ */
+export function poserConstatsParDefaut(fauxWindow, cheminRelatifProjet) {
+    if (!/(^|\/)(etudiants|profil-etudiant-sections-affichage)\.js$/.test(String(cheminRelatifProjet)) || fauxWindow.Constats) return;
+    fauxWindow.Constats = { CODES: { defis: [], forces: [] }, lire: () => ({ defis: [], forces: [], exclu: false }) };
+    fauxWindow.ConstatsAffichage = { barre: () => '', cellule: () => '', carte: () => '' };
+}
+
+/**
  * Lot C des traces (1.278, 16 déc. 2026) — `js/profil-etudiant-calculs.js` lit l'objet suivi par `window.ObjetSuivi`
  * (js/pratiques/objet-suivi.js) et la liste des critères du cours par `window.CriteresDuCours`
  * (js/pratiques/criteres-du-cours.js), chargés avant lui par index.html. Les VRAIS, une fois par sandbox, quand le
@@ -233,6 +243,7 @@ export function chargerScript(cheminRelatifProjet, globaux = {}, fauxWindowExist
     const code = readFileSync(chemin, 'utf8');
 
     const fauxWindow = fauxWindowExistant || {};
+    poserConstatsParDefaut(fauxWindow, cheminRelatifProjet);
     poserObjetSuiviParDefaut(fauxWindow, cheminRelatifProjet);   // lot C des traces (voir plus haut)
 
     // #414 (8 août 2026) — le portillon d'attente de la DB.

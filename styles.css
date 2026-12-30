@@ -7713,6 +7713,25 @@ body.chaines-etapes-masquees .barre-convergence {
     -webkit-mask-image: url('icons/luciole/pause.svg');
     mask-image: url('icons/luciole/pause.svg');
 }
+/* #1422 (dépistage, lot 4) : les neuf constats. Tous de la même couleur : un constat n'a pas de gravité. */
+.constat-symbole { width: 20px; height: 20px; flex: none; }
+/* La colonne « Constats » doit tenir à 1180 px sans défilement, avec un seul groupe. */
+#tableEtudiantsListe .tableau th, #tableEtudiantsListe .tableau td { padding-left: 6px; padding-right: 6px; }
+.constats-barre { margin: 0 0 12px; }
+.constats-cote { display: inline-flex; margin-bottom: 10px; }
+.constats-cote label { position: relative; display: flex; align-items: center; min-height: 44px; padding: 6px 22px; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen) 0 0 var(--radius-moyen); cursor: pointer; }
+.constats-cote label + label { border-left: 0; border-radius: 0 var(--radius-moyen) var(--radius-moyen) 0; }
+.constats-cote input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.constats-cote label:has(:checked), .constats-bouton[aria-pressed="true"] { background: var(--btn-principal); color: white; font-weight: 700; }
+.constats-cote label:has(:focus-visible) { outline: 3px solid var(--accent-primaire); outline-offset: -3px; }
+.constats-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.constats-bouton { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; background: transparent; color: inherit; font: inherit; font-size: var(--taille-controle); border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen); cursor: pointer; }
+.constats-cellule { display: flex; flex-wrap: wrap; gap: 4px 10px; }   /* plusieurs constats : sur deux lignes plutôt qu'un tableau qui défile */
+.constats-cellule-un { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+.constats-carte h4 { margin: 14px 0 0; }
+.constats-carte ul { list-style: none; margin: 0; padding: 0; }
+.constats-carte li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; }
+.constats-carte li + li { border-top: 1px solid var(--bordure-claire); }
 /* Les trois familles de doublons de la bibliothèque : une pastille de couleur, plus un emoji. */
 .biblio-doublon-puce {
     display: inline-block;

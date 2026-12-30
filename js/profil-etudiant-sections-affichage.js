@@ -2510,9 +2510,15 @@ function _rendreSectionProfil(def, da) {
             ${aide}
         </div>
         <div class="profil-contenu-body">
+            ${_carteDesConstats(def, da)}
             ${def.contenu(da)}
         </div>
     `;
+}
+
+/** #1422 : la carte « Constats », en haut du premier onglet de la famille (Productions ; Cibles en « Par standards »). */
+function _carteDesConstats(def, da) {
+    return _sectionsProfilVisibles(_lirePrefsProfil())[0].id === def.id ? window.ConstatsAffichage.carte(da) : '';
 }
 
 /**
