@@ -1082,6 +1082,38 @@ textarea {
     font-size: var(--taille-controle);
 }
 
+/* Les couleurs que le NAVIGATEUR donne quand la feuille se tait (30 déc. 2026, retour de Grégoire sur l'iPad : du bleu en
+   mode clair). Safari de l'iPad écrit les boutons et les champs de date en bleu système ; tous les navigateurs font de même
+   pour les liens. Aucun Chromium ni Safari du Mac ne montre le bleu des boutons. Spécificité nulle (`:where`) : la moindre
+   classe qui pose sa couleur l'emporte. */
+:where(button, input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"]) {
+    color: inherit;
+}
+
+:where(a) {
+    color: var(--accent-primaire);
+}
+
+:where(.btn) {
+    background: var(--surface-element);
+    color: var(--texte-principal);
+}
+
+/* Les champs de date et d'heure de l'iPad débordaient de leur case (30 déc. 2026). Avec son apparence native, Safari d'iOS leur
+   impose `box-sizing: content-box` et une largeur minimale APRÈS la feuille de style (WebKit, RenderThemeIOS.mm,
+   `adjustInputElementButtonStyle`) : le remplissage et la bordure s'ajoutent alors aux 100 %. Sans apparence native, la
+   feuille de style reprend la main ; le sélecteur de date s'ouvre comme avant. Le `@supports` ne vise qu'iOS. */
+@supports (-webkit-touch-callout: none) {
+    input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
+        -webkit-appearance: none;
+        appearance: none;
+    }
+    /* Un champ vide n'a plus de largeur à lui : on lui en laisse une. */
+    :where(input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"]) {
+        min-width: 7em;
+    }
+}
+
 /* 1.298 — <small> sans classe prenait « smaller » du navigateur (13,33 px dans un texte de 16) : la taille
    « petit » de l'échelle. */
 small {
@@ -1707,6 +1739,13 @@ body.entete-compacte .bulles-container {
 html,
 body {
     overflow-anchor: none;
+}
+
+/* 30 déc. 2026 : les cases, les boutons radio et les curseurs prennent l'accent du thème. Sans cette ligne, le
+   navigateur les peint de son bleu. Sur `body`, pas sur `:root` : les palettes y redéfinissent l'accent. La propriété
+   s'hérite ; un contrôle qui déclare la sienne la garde. */
+body {
+    accent-color: var(--accent-primaire);
 }
 
 /* Pendant un parcours guidé (`parcours-actif`, posée par le moteur des parcours), rien ne colle, comme avant #1239 :
@@ -2924,6 +2963,14 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     font-weight: 600;
 }
 
+/* La précision entre parenthèses d'un titre de carte : la couleur du titre, un peu en retrait. */
+.carte-titre-precision {
+    font-weight: 400;
+    font-size: var(--taille-controle);
+    color: inherit;
+    opacity: 0.85;
+}
+
 /* Pill blanc semi-transparent dans les en-têtes bleus */
 .badge-compteur-header {
     font-size: var(--taille-petit);
@@ -3623,7 +3670,7 @@ input[type="number"].controle-form {
 }
 .badge-categorie-evenement.badge-personnel {
     background: rgba(255, 193, 7, 0.15);
-    color: var(--niveau-attention-modere);
+    color: var(--alerte-texte-attention);   /* le jaune d'avant ne se lisait pas en clair (30 déc. 2026) */
 }
 /* #373 (relais 4 août) : nature « Férié (collège fermé) » */
 .badge-categorie-evenement.badge-ferie {
@@ -5060,8 +5107,11 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     margin: 0;
 }
 
-.zone-danger-header .accordeon-chevron {
-    color: var(--texte-rouge);
+/* L'en-tête d'un accordéon est foncé dans tous les thèmes : le rouge ne s'y lisait pas (30 déc. 2026). */
+.accordeon > .accordeon-header.zone-danger-header h3,
+.accordeon > .accordeon-header.zone-danger-header .accordeon-chevron {
+    color: white;
+    border-bottom: none;
 }
 
 /* ===============================
@@ -5084,8 +5134,19 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     padding: 8px 12px;
     border: 1px solid var(--bleu-leger);
     border-radius: var(--radius-moyen);
-    font-size: var(--taille-base);
+    font-size: var(--taille-controle);
     transition: border-color 0.2s;
+}
+
+/* Sans fond déclaré, le navigateur peint les champs en gris dans le thème sombre. Spécificité nulle : toute règle
+   qui pose un fond la remplace. */
+:where(.controle-form) {
+    background-color: var(--surface-carte);
+}
+
+/* Au téléphone, 16 px : Safari agrandit la page quand on touche un champ écrit plus petit. */
+@media (max-width: 480px) {
+    .controle-form { font-size: var(--taille-base); }
 }
 
 .controle-form:focus {
@@ -11056,7 +11117,7 @@ td .marque-diagnostique { margin-left: 6px; }
 
 .zone-principale-accueil p {
     color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: var(--taille-base);
+    font-size: var(--taille-controle);
     margin: 0;
 }
 
@@ -11095,7 +11156,7 @@ td .marque-diagnostique { margin-left: 6px; }
 
 .accueil-skill-ia--vue-simple p {
     color: var(--texte-secondaire);
-    font-size: var(--taille-base);
+    font-size: var(--taille-controle);
     margin: 0;
 }
 
@@ -11926,6 +11987,11 @@ pre.apercu-skill-ia-texte {
 /* Un <select> natif ignore min-height sous WebKit (mesuré le 18 sept. : 23 px de haut à 768 px). Apparence retirée,
    hauteur fixée, chevron redessiné — même patron que les anciens selects mobiles de la navigation, en gris neutre pour les deux modes.
    L'id du conteneur : `.mode-clair .contenu select { background: white }` (0,2,1) emporterait le chevron sinon (mesuré). */
+#registre-longitudinal-conteneur .texte-aide {
+    font-size: var(--taille-controle);
+    color: var(--texte-secondaire);
+}
+
 #registre-longitudinal-conteneur select.rl-champ {
     height: 44px;
     padding: 0 32px 0 12px;
@@ -15957,23 +16023,36 @@ label:has(+ textarea:disabled) {
     position: relative;
 }
 
-/* Bouton de réinitialisation dans les blocs */
-.btn-reset-bloc {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: none;
-    border: none;
-    font-size: var(--taille-titre-carte);
-    cursor: pointer;
-    color: var(--orange-accent);
-    padding: 0;
-    line-height: 1;
-    transition: transform 0.2s ease;
+/* L'en-tête d'un bloc : son titre et « Réinitialiser » sur la même rangée. Le bouton était posé en absolu dans le coin ; la
+   hauteur minimale des contrôles (44 px, 1.298) l'a fait descendre sur le filet du titre (30 déc. 2026). C'est la rangée qui
+   porte le filet, sous les deux. */
+.bloc-section-tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid var(--bleu-leger);
 }
 
-.btn-reset-bloc:hover {
-    transform: scale(1.2);
+#calendrier-trimestre .bloc-section-tete .sous-titre-section {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+/* « Réinitialiser », dans l'en-tête d'un bloc */
+.btn-reset-bloc {
+    flex: none;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--orange-accent);
+    font-size: var(--taille-petit);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 /* Formulaire interne (popup dans les blocs) */
@@ -16305,16 +16384,6 @@ tr.ligne-import-ecartee td {
 /* Quand pas de bouton Supprimer, aligner à droite */
 #calendrier-trimestre .actions-formulaire > div:only-child {
     margin-left: auto;
-}
-
-/* Boutons de réinitialisation dans les blocs */
-#calendrier-trimestre .btn-reset-bloc {
-    font-size: var(--taille-base);
-    opacity: 0.6;
-}
-
-#calendrier-trimestre .btn-reset-bloc:hover {
-    opacity: 1;
 }
 
 /* Formulaires internes */
@@ -17100,7 +17169,7 @@ tr.ligne-import-ecartee td {
 }
 
 .outil-carte-titre {
-    font-size: var(--taille-titre-ecran);
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     color: white;
     margin: 0;
@@ -17734,15 +17803,6 @@ tr.ligne-import-ecartee td {
    GESTION DES RESSOURCES (Page Données)
    Ajouté Beta 96
    =============================== */
-
-/* Accordéon Maintenance - texte rouge foncé visible */
-#accordeon-maintenance > .accordeon-header h3 {
-    color: var(--texte-rouge);
-}
-
-#accordeon-maintenance > .accordeon-header .accordeon-chevron {
-    color: var(--texte-rouge);
-}
 
 /* Section Gestion avancée des ressources */
 #section-gestion-ressources {
@@ -21551,7 +21611,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 
 /* #569 — état vide rendu par le module lui-même (etats-vides.js s'efface devant .placeholder-vide) */
-.placeholder-vide { color: var(--gris-moyen); font-style: italic; margin: 8px 0 16px; }
+.placeholder-vide { color: var(--gris-moyen); font-size: var(--taille-controle); font-style: italic; margin: 8px 0 16px; }
 
 /* #568 (29 août 2026) — CIBLES TACTILES. Sur un pointeur grossier (iPad, doigt),
    les flèches de la visionneuse (28 px), les pastilles de fond (28 px) et le menu
@@ -22467,13 +22527,17 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    l'espace entre eux les sépare. La classe `travaux-archivage-carte` garde son nom (lue par les bancs). */
 .travaux-archivage-options {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));   /* deux exports : quatre colonnes écrasaient les menus (30 déc. 2026) */
     gap: 32px;
     margin: 24px 0;
 }
 
 .travaux-archivage-carte h4 {
     margin: 0 0 8px 0;
+}
+
+.travaux-archivage-carte > .btn {
+    margin: 8px 8px 0 0;
 }
 
 .travaux-archivage-filtres {
@@ -22645,16 +22709,15 @@ body.planif-plein-ecran-actif #planif-guide-panel {
         width: 100%;
         text-align: center;
     }
+}
 
+@media (max-width: 700px) {
     .travaux-archivage-options {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 480px) {
-    .travaux-archivage-options {
-        grid-template-columns: 1fr;
-    }
     .travaux-archivage-filtres {
         grid-template-columns: 1fr;
     }
@@ -25951,6 +26014,26 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     color: var(--texte-principal, var(--texte-principal));
     font-size: var(--taille-controle);
     font-weight: 400;
+}
+/* 30 déc. 2026 : le menu « Source des données » et « Éditer la pratique » n'avaient aucune règle ; le navigateur leur
+   donnait son fond gris. */
+.comparateur-source-ctrl .comparateur-source-select {
+    width: auto;
+    max-width: 100%;
+    margin: 0 0 8px 4px;
+}
+.comparateur-editer-lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hauteur-controle);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent-primaire);
+    font-size: var(--taille-controle);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
 }
 /* Référence « Ta pratique » : accent léger ; simulations = bordure pointillée
    (variables design system, aucune couleur nouvelle). */
@@ -33327,7 +33410,8 @@ body.mode-clair {
 .materiel-accueil { display: flex; flex-direction: column; gap: 24px; }
 .materiel-intro { max-width: 780px; }
 .materiel-intro h2 { margin: 0 0 12px; }
-.materiel-intro p { margin: 0; font-size: var(--taille-titre-carte); line-height: 1.55; color: var(--texte-secondaire); }
+/* 14 px, comme la phrase d'accueil des autres pages ; elle était à la taille d'un titre de carte (Grégoire, 30 déc. 2026). */
+.materiel-intro p { margin: 0; font-size: var(--taille-controle); line-height: 1.55; color: var(--texte-secondaire); }
 /* Lot « La carte d'aide dans Apporter mon matériel » (13 nov. 2026) : les trois cartes de l'accueil sont dans la carte
    (js/materiel-aide.js). L'interrupteur qui l'offre : une case à cocher (role="switch") sous une piste dessinée ; la
    rangée entière se touche (44 px), le focus se voit sur la piste. Couleurs : variables seulement, clair comme sombre. */
@@ -33387,7 +33471,7 @@ body.mode-clair {
    Couleurs : variables seulement, clair comme sombre. Cibles tactiles ≥ 44 px (iPad). */
 .materiel-devis-entree h3 { margin: 0; font-size: var(--taille-titre-carte); }
 .materiel-devis-entree .btn { min-height: 44px; align-self: flex-start; }
-.materiel-devis-entree p { margin: 0; line-height: 1.55; color: var(--texte-secondaire); max-width: 780px; }
+.materiel-devis-entree p { margin: 0; font-size: var(--taille-controle); line-height: 1.55; color: var(--texte-secondaire); max-width: 780px; }
 .materiel-devis { display: flex; flex-direction: column; gap: 20px; }
 .devis-tete { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .devis-tete h2 { margin: 0; }
@@ -34030,15 +34114,6 @@ body.mode-clair {
 @media (pointer: coarse) {
     .planif-palette-version { width: auto; min-width: 44px; padding: 0 8px; }
 }
-
-/* Calendrier › Trimestre : « Réinitialiser » en coin de bloc. Un mot ne grossit pas au survol. */
-#calendrier-trimestre .btn-reset-bloc {
-    font-size: var(--taille-petit);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-.btn-reset-bloc:hover { transform: none; }
 
 /* Suivi › Groupe : « Voir le profil » dans l'en-tête de carte (fond foncé). */
 .btn-voir-profil {

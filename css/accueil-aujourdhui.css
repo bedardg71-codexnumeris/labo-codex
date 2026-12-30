@@ -22,7 +22,7 @@
 .auj-jour + .auj-jour { border-left: 1px solid var(--bordure-claire); }
 .auj-jour--aujourdhui { border-top: 3px solid var(--accent-primaire); padding-top: 5px; }   /* un trait de luciole en haut du jour, pas une carte dans la carte */
 .auj-jour-nom { font-size: var(--taille-petit); color: var(--texte-secondaire); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.auj-jour--aujourdhui .auj-jour-nom { color: var(--texte-principal); font-weight: 600; }
+.auj-jour--aujourdhui .auj-jour-nom { color: var(--texte-principal); font-weight: 600; white-space: normal; }   /* « · aujourd'hui » passe à la ligne plutôt que d'être coupé */
 .auj-pill {
     font-size: var(--taille-petit); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--bordure-moyenne);
     color: var(--texte-principal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
