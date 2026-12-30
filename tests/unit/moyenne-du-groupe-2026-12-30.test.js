@@ -105,12 +105,12 @@ describe('2 · la moyenne générale, dans le contexte d’apprentissage', () =>
 });
 
 describe('3 · « Progression temporelle ACP » au bas d’« Engagement ACP »', () => {
-    it('fermée au départ, avec un bouton ; elle disparaît avec sa case ou avec l’onglet', () => {
+    it('fermée au départ, avec un bouton ; ↻ #1424 : sa case est retirée, un ancien « éteint » ne la cache plus ; elle disparaît avec l’onglet', () => {
         const html = monter('sommative').interne._progressionRepliee(ALICE);
         expect(html).toMatch(/<button type="button" class="section-collapsible-header"[^>]*aria-expanded="false">/);
         expect(html).toMatch(/id="content-progression-acp" hidden>/);
         expect(texte(html)).toContain('Progression temporelle ACP');
-        expect(monter('sommative', {}, { afficherGraphiques: false }).interne._progressionRepliee(ALICE)).toBe('');
+        expect(monter('sommative', {}, { afficherGraphiques: false }).interne._progressionRepliee(ALICE)).toBe(html);
         expect(monter('sommative', {}, { depistageAcp: false }).interne._progressionRepliee(ALICE)).toBe('');
     });
     it('plus d’onglet à part ; « Engagement ACP » la rend à la fin', () => {

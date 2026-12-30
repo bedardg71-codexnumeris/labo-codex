@@ -12,7 +12,8 @@ const mots = { singulier: 'production', pluriel: 'productions', remis: (n) => (n
 const res = (...valeurs) => valeurs.map((valeur, i) => ({ date: '2026-02-0' + (i + 1), valeur }));
 /** Des séances de deux périodes : le nombre de périodes où l'élève est là. */
 const seances = (...presentes) => presentes.map((periodesPresentes, i) => ({ date: '2026-02-0' + (i + 1), periodesSeance: 2, periodesPresentes }));
-const calculer = (faits) => C.calculer(Object.assign({ travaux: null, resultats: [], cibles: null, seuils: { reussite: 60, maitrise: 75 }, seances: [], seancesSansTrace: 0, mots }, faits));
+const DEPART = Object.assign({ resultatsRegardes: 3 }, C.VALEURS_DE_DEPART);   // ↻ #1424 : la fenêtre d'analyse, à part
+const calculer = (faits) => C.calculer(Object.assign({ travaux: null, resultats: [], cibles: null, seuils: { reussite: 60, maitrise: 75 }, seances: [], seancesSansTrace: 0, mots }, faits), DEPART);
 const tous = (r) => [...r.defis, ...r.forces];
 const codes = (faits) => tous(calculer(faits)).map((c) => c.code);
 const phrases = (faits, code) => tous(calculer(faits)).filter((c) => c.code === code).flatMap((c) => c.phrases);
@@ -85,7 +86,7 @@ describe('1 · chaque constat à sa borne et juste dessous', () => {
         expect(codes({ travaux: { remis: 1, total: 2 }, resultats: res(58, 57, 40), seances: seances(0, 0, 2, 2, 2), seancesSansTrace: 3 })).toEqual(['D1', 'D2', 'D3', 'D4', 'D5']);
         const v = Object.assign({}, C.VALEURS_DE_DEPART, { ecartEnPoints: 10, absences: 1, seancesRegardees: 3, seancesSansTrace: 6, resultatsConcernes: 3, resultatsRegardes: 4 });
         const faits = { travaux: null, resultats: res(80, 78, 70), cibles: null, seuils: { reussite: 85, maitrise: null }, seances: seances(0, 2, 2), seancesSansTrace: 5, mots };
-        expect(tous(C.calculer(faits, v)).map((c) => c.phrases[0])).toEqual(['3 des 3 derniers résultats sous le seuil minimal de réussite.', 'Absences à 1 des 3 dernières séances.']);
+        expect(tous(C.calculer(faits, v)).map((c) => c.phrases[0])).toEqual(['3 des 3 derniers résultats sous le seuil minimal de réussite.', 'Absence à 1 des 3 dernières séances.']);
     });
 });
 

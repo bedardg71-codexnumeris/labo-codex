@@ -2280,7 +2280,7 @@ function determinerNiveauRaiPedagogique(da, ligneSimulee) {
    Règle acceptée par Grégoire le 29 déc. 2026 (21 h 37, 22 h 00) ; consigne : plans de travail/CONSIGNE-2026-12-29-lot-3-rai-lit-les-cibles.md.
 
    La note lue : celle de l'onglet « Cibles » ; en attente, la note provisoire à partir de trois cibles évaluées (toutes, s'il y en
-     a moins de trois). La persistance : parmi les trois derniers niveaux inscrits à une cible, au moins deux sous le seuil minimal
+     a moins de trois). La persistance : parmi les derniers niveaux inscrits à une cible (la fenêtre d'analyse, 3 au départ), au moins deux sous le seuil minimal
      de réussite, à deux dates différentes. On lit l'historique, pas le niveau retenu : avec « le meilleur », une baisse récente
      n'y paraîtrait pas.
    Le classement est celui des autres familles (`classerNiveauAuCritere`) ; « cible essentielle en difficulté persistante » y tient
@@ -2290,8 +2290,8 @@ function determinerNiveauRaiPedagogique(da, ligneSimulee) {
    =============================== */
 
 const CIBLES_POUR_LA_NOTE = 3;
-const NIVEAUX_REGARDES = 3;
-const NOMBRE_EN_MOTS = { 2: 'deux', 3: 'trois' };
+const NIVEAUX_D_UNE_PERSISTANCE = 2;
+const NOMBRE_EN_MOTS = { 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf', 10: 'dix', 11: 'onze', 12: 'douze' };
 const _niveauxDesCiblesParLot = new WeakMap();
 
 function _lectureDesCibles(configuration, da) {
@@ -2330,16 +2330,16 @@ function _noteLueAuxCibles(note) {
         motif: note.etat === window.NoteCibles.ETATS.NON_CALCULABLE ? note.motif : null };
 }
 
-/** Deux des trois derniers niveaux lisibles qui passent `test`, à deux dates : `{ nombre, lus }` ; sinon null. */
-function _deuxDesDerniersNiveaux(niveaux, test) {
-    const derniers = niveaux.slice(-NIVEAUX_REGARDES);
+/** Au moins `concernes` des `regardes` derniers niveaux lisibles passent `test`, à deux dates s'il en faut plus d'un : `{ nombre, lus }` ; sinon null. */
+function _parmiLesDerniersNiveaux(niveaux, test, { regardes, concernes }) {
+    const derniers = niveaux.slice(-regardes);
     const retenus = derniers.filter((n) => test(n.valeur));
-    return new Set(retenus.map((n) => n.date)).size >= 2 ? { nombre: retenus.length, lus: derniers.length } : null;
+    return retenus.length >= concernes && new Set(retenus.map((n) => n.date)).size >= Math.min(2, concernes) ? { nombre: retenus.length, lus: derniers.length } : null;
 }
 
-/** La difficulté persistante : la RàI et le constat « Sous le seuil minimal » (#1422) la lisent ici. */
-function _persistanceDeLaCible(niveaux, ligne) {
-    return _deuxDesDerniersNiveaux(niveaux, (valeur) => valeur < ligne);
+/** Sous le seuil minimal : la difficulté persistante de la RàI (deux niveaux) et le constat (#1422, son nombre réglé) la lisent ici. */
+function _sousLaLigneALaCible(niveaux, ligne, combien) {
+    return _parmiLesDerniersNiveaux(niveaux, (valeur) => valeur < ligne, combien);
 }
 
 /** Les niveaux inscrits de chaque cible qui ont une valeur dans l'échelle, du plus ancien au plus récent. */
@@ -2357,20 +2357,21 @@ function _niveauxLisiblesParCible(configuration, da, lecture) {
 /**
  * #1422 (30 déc. 2026, dépistage lot 4) — ce que les constats lisent des cibles. `null` hors « Par standards ».
  * `sousLeSeuil` est la règle de la difficulté persistante de la RàI, la même fonction ; `auSeuilDeMaitrise`, la même en haut
- * (null sans seuil de maîtrise à l'échelle de la pratique).
+ * (null sans seuil de maîtrise à l'échelle de la pratique). `nombres` : ceux de Suivi › Dépistage (`Constats.nombresRegles`, #1424).
  * @returns {(Array<{nom:string, niveaux:Array<{code:string, date:string, valeur:number}>, sousLeSeuil:?Object, auSeuilDeMaitrise:?Object}>|null)}
  */
-function ciblesPourLesConstats(da) {
+function ciblesPourLesConstats(da, nombres) {
     const configuration = _configurationParStandards();
     if (!configuration) return null;
     const reperes = window.reperesDeLaRai();
     const ligne = window.ligneDeReussite(reperes);
     const lecture = _lectureDesCibles(configuration, da);
     const lisibles = _niveauxLisiblesParCible(configuration, da, lecture);
+    const combien = { regardes: nombres.resultatsRegardes, concernes: nombres.resultatsConcernes };
     return lecture.cibles.map((c) => {
         const niveaux = lisibles.get(c.id);
-        return { nom: c.etiquette, niveaux, sousLeSeuil: _persistanceDeLaCible(niveaux, ligne),
-            auSeuilDeMaitrise: reperes.maitrise === null ? null : _deuxDesDerniersNiveaux(niveaux, (valeur) => valeur >= reperes.maitrise) };
+        return { nom: c.etiquette, niveaux, sousLeSeuil: _sousLaLigneALaCible(niveaux, ligne, combien),
+            auSeuilDeMaitrise: reperes.maitrise === null ? null : _parmiLesDerniersNiveaux(niveaux, (valeur) => valeur >= reperes.maitrise, combien) };
     });
 }
 
@@ -2379,8 +2380,9 @@ function _piecesDesCibles(da, configuration, ligne, maitrise) {
     const lecture = _lectureDesCibles(configuration, da);
     const lisibles = _niveauxLisiblesParCible(configuration, da, lecture);
     const uneEstCochee = lecture.cibles.some((c) => c.essentielle);
+    const combien = { regardes: obtenirNombreProductionsPourPatterns(), concernes: NIVEAUX_D_UNE_PERSISTANCE };
     const persistantes = lecture.cibles
-        .map((c) => ({ nom: c.etiquette, essentielle: !uneEstCochee || c.essentielle === true, compte: _persistanceDeLaCible(lisibles.get(c.id), ligne) }))
+        .map((c) => ({ nom: c.etiquette, essentielle: !uneEstCochee || c.essentielle === true, compte: _sousLaLigneALaCible(lisibles.get(c.id), ligne, combien) }))
         .filter((c) => c.compte)
         .sort((a, b) => Number(b.essentielle) - Number(a.essentielle));   // les essentielles d'abord, puis l'ordre de la pratique
     const note = _noteLueAuxCibles(lecture.note);

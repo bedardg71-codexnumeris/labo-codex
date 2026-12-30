@@ -5,7 +5,7 @@
  * à Évaluation (1.287) : chaque entrée a été remesurée sur main avant d'être codée. Ce que le banc tient :
  *   8.2  les champs chiffrés de Suivi › Dépistage vont deux par rangée (plus de grille à 3 ni à 4 colonnes) ;
  *   8.3  chaque champ chiffré porte SES étiquettes « où ça agit », plus aucune au titre du bloc ;
- *   8.5  l'introduction emploie « collecte » ;
+ *   8.5  ↻ #1424 : l'introduction n'annonce plus une collecte, et la case ACP dit ce qu'elle fait (montrer un onglet) ;
  *   8.8  chaque champ chiffré dit sa plage en mots, et la plage dite est celle du champ (min, max) ;
  *   8.24 l'aide et l'infobulle d'« Indicateurs visuels des seuils » nomment les deux mêmes écrans (ceux du code) ;
  *   8.30 le repère « note différée » mène à son réglage ; il reste inerte dans les pastilles déjà cliquables ;
@@ -34,7 +34,8 @@ function pageDepistage() {
     return new JSDOM('<body>' + page + '--></body>').window.document;
 }
 
-const CHAMPS_CHIFFRES = ['v2-pref-fenetre-patterns', 'v2-seuil-risque', 'v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon'];
+// ↻ #1424 (30 déc. 2026) : la fenêtre d'analyse est passée dans une phrase à trous des constats (page-depistage-2026-12-30).
+const CHAMPS_CHIFFRES = ['v2-seuil-risque', 'v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon'];
 
 describe('#1085 · Suivi › Dépistage, les champs chiffrés', () => {
     const doc = pageDepistage();
@@ -52,7 +53,7 @@ describe('#1085 · Suivi › Dépistage, les champs chiffrés', () => {
             const etiquettes = doc.getElementById(id).closest('.groupe-form').querySelectorAll('.etiquettes-effet .etiquette-effet');
             expect(etiquettes.length, id).toBeGreaterThan(0);
         });
-        ['Paramètres d\'analyse', 'Seuils d\'interprétation'].forEach((titre) => {
+        ['Seuils d\'interprétation'].forEach((titre) => {
             const h4 = Array.from(doc.querySelectorAll('.sous-titre-bloc h4')).find((h) => h.textContent.trim() === titre);
             expect(h4, titre).toBeTruthy();
             expect(h4.parentElement.querySelector('.etiquettes-effet'), titre).toBeNull();
@@ -71,10 +72,10 @@ describe('#1085 · Suivi › Dépistage, les champs chiffrés', () => {
         });
     });
 
-    it('8.5 — l\'introduction emploie « collecte », comme la case du bloc Micro-données ACP', () => {
+    it('8.5 — ↻ #1424 : ni l\'introduction ni la case ACP ne parlent d\'une collecte que la case ne coupe pas', () => {
         const intro = doc.querySelector('#suivi-depistage > p.text-muted');
-        expect(intro.textContent).toContain('collecte');
-        expect(doc.getElementById('v2-pref-depistage-acp').closest('label').textContent).toContain('collecte');
+        expect(intro.textContent).toContain('Elle constate ; tu juges de la suite.');
+        expect(doc.getElementById('v2-pref-depistage-acp').closest('label').textContent.trim()).toBe('Montrer l\'onglet Engagement ACP');
         expect(lire('index.html')).not.toMatch(/cueillette/i);
     });
 

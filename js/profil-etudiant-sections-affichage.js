@@ -2064,11 +2064,10 @@ function toggleSectionCollapsible(sectionId) {
     if (!content.hidden) _dessinerLaProgression(content);
 }
 
-/** #1423 : « Progression temporelle ACP », au bas d'« Engagement ACP », fermée au départ ; '' quand la case des graphiques est éteinte. */
+/** #1423 : « Progression temporelle ACP », au bas d'« Engagement ACP », fermée au départ. */
 function _progressionRepliee(da) {
     if (obtenirPreference('depistageAcp') === false) return '';
-    const contenu = genererSectionProgression(da);
-    return contenu && genererSectionCollapsible('progression-acp', '<span data-tooltip="profil-progression">Progression temporelle ACP</span>', contenu);
+    return genererSectionCollapsible('progression-acp', '<span data-tooltip="profil-progression">Progression temporelle ACP</span>', genererSectionProgression(da));
 }
 
 /** Dans une section fermée, Chart.js mesurerait une largeur nulle : le graphique se crée à la première ouverture, puis se remesure. */
@@ -3395,9 +3394,6 @@ function genererBandeauContexteProfil() {
 }
 
 function genererSectionProgression(da) {
-    if (typeof obtenirPreference === 'function' && obtenirPreference('afficherGraphiques') === false) {
-        return '';
-    }
     // Vérifier si le module de captures existe
     if (typeof obtenirSnapshotsEtudiant !== 'function') {
         return `

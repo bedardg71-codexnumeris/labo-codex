@@ -454,6 +454,8 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
     if (typeof afficherListeEtudiantsConsultation === 'function') {
         window.dessinerSiALEcran('suivi-liste', afficherListeEtudiantsConsultation);
     }
+    // #1424 : sur la page Dépistage, une phrase dépend de la famille de pratique du groupe.
+    if (window.dessinerSiALEcran) window.dessinerSiALEcran('suivi-depistage', window.initialiserPreferencesV2);
 
     // 🆕 BETA 95.6 : Rafraîchir le tableau de bord aperçu (badges nb étudiants)
     if (typeof chargerTableauBordApercu === 'function') {

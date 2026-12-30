@@ -11,11 +11,10 @@
 (function () {
     'use strict';
 
-    /** Les nombres de départ, à UN endroit : un lot suivant les rendra réglables dans Suivi › Dépistage. */
+    /** Les nombres de départ, à UN endroit. Ils se règlent dans Suivi › Dépistage (#1424) : `nombresRegles`. */
     const VALEURS_DE_DEPART = Object.freeze({
         travauxNonRemis: 1,          // D1
         travauxTousRemis: 1,         // F1 : au moins un travail
-        resultatsRegardes: 3,        // D2, F2
         resultatsConcernes: 2,       // D2, F2
         resultatsPrecedents: 2,      // D3, F3 : chacun des deux précédents
         ecartEnPoints: 5,            // D3, F3
@@ -23,6 +22,45 @@
         absences: 2,                 // D4
         seancesSansTrace: 3          // D5
     });
+
+    /**
+     * #1424 : les nombres réglables et leurs bornes. `resultatsRegardes` est la fenêtre d'analyse commune à la RàI, aux profils et aux
+     * constats (`seuilsInterpretation.nombreProductionsAnalyse`) ; les autres vivent dans `seuilsInterpretation.constats`, où une clé
+     * absente vaut le départ. F1 à F4 lisent les nombres de D1 à D5.
+     */
+    const BORNES = Object.freeze({
+        travauxNonRemis: [1, 10], resultatsRegardes: [3, 12], resultatsConcernes: [1, 12], ecartEnPoints: [1, 30],
+        seancesRegardees: [3, 15], absences: [1, 15], seancesSansTrace: [1, 15]
+    });
+    const departs = () => Object.assign({}, VALEURS_DE_DEPART, { resultatsRegardes: window.SEUILS_PAR_DEFAUT.nombreProductionsAnalyse });
+
+    /** Ramène chaque nombre dans ses bornes ; vide ou illisible, il reprend le départ. Le concerné ne dépasse jamais le regardé. */
+    function ajuster(nombres) {
+        const v = departs();
+        Object.entries(BORNES).forEach(([nom, [min, max]]) => {
+            const n = parseInt(nombres[nom], 10);
+            if (Number.isFinite(n)) v[nom] = Math.min(max, Math.max(min, n));
+        });
+        v.resultatsConcernes = Math.min(v.resultatsConcernes, v.resultatsRegardes);
+        v.absences = Math.min(v.absences, v.seancesRegardees);
+        return v;
+    }
+
+    /** Les nombres en vigueur : ceux que l'enseignant·e a choisis, sinon le départ. */
+    function nombresRegles() {
+        const fenetre = window.obtenirNombreProductionsPourPatterns();
+        const v = ajuster(Object.assign({}, window.chargerSeuilsInterpretation().constats, { resultatsRegardes: fenetre }));
+        // Une fenêtre enregistrée hors bornes avant ce lot : telle que la RàI la lit, jusqu'au prochain changement de la carte.
+        v.resultatsRegardes = fenetre;
+        v.resultatsConcernes = Math.min(v.resultatsConcernes, fenetre);
+        return v;
+    }
+
+    /** Ce qui s'enregistre : seulement les nombres qui s'écartent du départ ; `null` quand aucun ne s'en écarte. */
+    function aEnregistrer(nombres) {
+        const choisis = Object.entries(nombres).filter(([nom, n]) => nom !== 'resultatsRegardes' && nom in BORNES && n !== VALEURS_DE_DEPART[nom]);
+        return choisis.length ? Object.fromEntries(choisis) : null;
+    }
 
     /** L'ordre d'affichage : les boutons, les symboles de la liste, les phrases du profil. */
     const CODES = Object.freeze({ defis: ['D1', 'D2', 'D3', 'D4', 'D5'], forces: ['F1', 'F2', 'F3', 'F4'] });
@@ -44,12 +82,12 @@
         return [constat('F1', total, total, [total > 1 ? `Les ${total} ${mots.pluriel} sont ${mots.remis(total)}.` : `${total} ${mots.singulier} ${mots.remis(1)} sur ${total}.`])];
     }
 
-    /** K2, K7. Deux des trois derniers résultats, d'un côté ou de l'autre. */
+    /** K2, K7. Tant des derniers résultats, d'un côté ou de l'autre. */
     function desDerniers(resultats, seuils, v) {
         const derniers = resultats.slice(-v.resultatsRegardes);
         const compte = (code, test, fin) => {
             const n = derniers.filter((r) => test(r.valeur)).length;
-            return n >= v.resultatsConcernes ? [constat(code, n, n, [`${n} des ${derniers.length} derniers résultats ${fin}.`])] : [];
+            return n >= v.resultatsConcernes ? [constat(code, n, n, [`${derniers.length > 1 ? `${n} des ${derniers.length} derniers résultats` : 'Dernier résultat'} ${fin}.`])] : [];
         };
         return compte('D2', (x) => x < seuils.reussite, 'sous le seuil minimal de réussite')
             .concat(seuils.maitrise === null ? [] : compte('F2', (x) => x >= seuils.maitrise, 'au seuil de maîtrise ou au-dessus'));
@@ -77,26 +115,26 @@
         return [constat(sens < 0 ? 'D3' : 'F3', dernier, sens * valeurs[valeurs.length - 1], [`Dernier résultat : ${dernier}. Précédents : ${precedents(lus, v)}.`])];
     }
 
-    /** K4, K8. Moins de cinq séances saisies : ni l'un ni l'autre. Une absence en partie n'est pas une absence ; elle empêche F4. */
+    /** K4, K8. Moins de séances saisies que de séances regardées : ni l'un ni l'autre. Une absence en partie n'est pas une absence ; elle empêche F4. */
     function desSeances(seances, v) {
         const dernieres = seances.slice(-v.seancesRegardees);
         if (dernieres.length < v.seancesRegardees) return [];
         const absences = dernieres.filter((s) => s.periodesPresentes <= 0).length;
         const n = dernieres.length;
-        if (absences >= v.absences) return [constat('D4', absences, absences, [`Absences à ${absences} des ${n} dernières séances.`])];
+        if (absences >= v.absences) return [constat('D4', absences, absences, [`${pluriel(absences, 'Absence', 'Absences')} à ${absences} des ${n} dernières séances.`])];
         return dernieres.every((s) => s.periodesPresentes >= s.periodesSeance) ? [constat('F4', n, n, [`Présence aux ${n} dernières séances.`])] : [];
     }
 
     /** K5. */
     function deLAbsenceDeTrace(nombre, v) {
-        return nombre >= v.seancesSansTrace ? [constat('D5', nombre, nombre, [`Aucune trace depuis ${nombre} séances, malgré sa présence.`])] : [];
+        return nombre >= v.seancesSansTrace ? [constat('D5', nombre, nombre, [`Aucune trace depuis ${nombre} ${pluriel(nombre, 'séance', 'séances')}, malgré sa présence.`])] : [];
     }
 
     /* « Par standards » : les mêmes constats, cible par cible (K9). Le nombre est celui des cibles, sauf D3 et F3 sur une seule
        cible : le code du dernier niveau. */
     function desCibles(cibles, v) {
         const parNiveaux = (code, lire, fin) => {
-            const phrases = cibles.filter((c) => lire(c)).map((c) => `${c.nom} : ${lire(c).nombre} des ${lire(c).lus} derniers niveaux ${fin}.`);
+            const phrases = cibles.filter((c) => lire(c)).map((c) => `${c.nom} : ${lire(c).lus > 1 ? `${lire(c).nombre} des ${lire(c).lus} derniers niveaux` : 'dernier niveau'} ${fin}.`);
             return phrases.length ? [constat(code, phrases.length, phrases.length, phrases)] : [];
         };
         const duDernier = (code, sens) => {
@@ -122,10 +160,10 @@
      * @param {Array<{date:string, periodesSeance:number, periodesPresentes:number}>} faits.seances - la présence saisie, dans l'ordre
      * @param {number} faits.seancesSansTrace
      * @param {Object} faits.mots
+     * @param {Object} v - les nombres (`nombresRegles`)
      * @returns {{defis:Array, forces:Array}}
      */
-    function calculer(faits, valeurs) {
-        const v = valeurs || VALEURS_DE_DEPART;
+    function calculer(faits, v) {
         const tous = [
             ...desTravaux(faits.travaux, faits.mots, v),
             ...(faits.cibles ? desCibles(faits.cibles, v) : [...desDerniers(faits.resultats, faits.seuils, v), ...duDernierResultat(faits.resultats, v)]),
@@ -215,6 +253,7 @@
             tracesDuGroupe: obtenirEtudiantsCoursActif().flatMap((e) => traces.get(String(e.da)) || []),
             seuils: { reussite: window.ligneDeReussite(reperes), maitrise: reperes.maitrise },
             mots: _motsDuCours(),
+            nombres: nombresRegles(),
             aujourdhui: window.dateLocaleYMD(),
             exclus: new Set(obtenirEtudiantsCoursActif().filter((e) => estEtudiantExclu(e)).map((e) => String(e.da)))
         };
@@ -254,16 +293,16 @@
         return Object.assign({ exclu: false }, calculer({
             travaux: _travauxDe(da, fonds),
             resultats: fonds.resultats.get(id) || [],
-            cibles: window.ciblesPourLesConstats(da),
+            cibles: window.ciblesPourLesConstats(da, fonds.nombres),
             seuils: fonds.seuils,
             seances,
             seancesSansTrace: compterSeancesSansTrace(seances, fonds.traces.get(id) || [], fonds.tracesDuGroupe, Array.from(fonds.echeances.values()), fonds.aujourdhui),
             mots: fonds.mots
-        }));
+        }, fonds.nombres));
     }
 
     /** Les résultats qui comptent dans la note, par élève et par date ; lus aussi par la moyenne du groupe (#1423). */
     const resultatsQuiComptent = () => _resultatsParEleve(obtenirDonneesSelonMode('evaluationsSauvegardees') || [], obtenirDonneesSelonMode('productions') || []);
 
-    window.Constats = { VALEURS_DE_DEPART, CODES, calculer, compterSeancesSansTrace, lire, resultatsQuiComptent, motsDuCours: _motsDuCours };
+    window.Constats = { VALEURS_DE_DEPART, BORNES, CODES, ajuster, nombresRegles, aEnregistrer, calculer, compterSeancesSansTrace, lire, resultatsQuiComptent, motsDuCours: _motsDuCours };
 })();

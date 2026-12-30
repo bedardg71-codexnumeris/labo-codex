@@ -315,7 +315,7 @@ const GLOSSAIRE = {
         terme: 'Zone de couleur',
         categorie: 'Tableau de bord',
         etape: 'observation',
-        definition: 'Les paliers qui traduisent A et C en mots et en couleurs : la liste des étudiant·es, les pastilles de « Détails », le contexte du profil et les barres de l’Aperçu. Trois seuils découpent quatre paliers. Ils se règlent dans Suivi › Dépistage › Micro-données ACP › Seuils d’interprétation. P, lui, se lit dans les seuils de l’échelle.',
+        definition: 'Les paliers qui traduisent A et C en mots et en couleurs : la liste des étudiant·es, les pastilles de « Détails », le contexte du profil et les barres de l’Aperçu. Trois seuils découpent quatre paliers. Ils se règlent dans Suivi › Dépistage › Les constats › Seuils d’interprétation. P, lui, se lit dans les seuils de l’échelle.',
         voir: 'Suivi › Étudiant·es · Suivi › Dépistage'
     },
 
@@ -344,7 +344,7 @@ const GLOSSAIRE = {
         terme: 'Seuils de dépistage',
         categorie: 'Réglages',
         etape: 'observation',
-        definition: 'Les valeurs qui déterminent les couleurs et les alertes dans le tableau de bord. Valeurs par défaut : Fenêtre d\'analyse 3 productions, Sensibilité des flèches par critère 5 points (%). Toute modification s\'applique immédiatement à tous les calculs — diagnostics RàI, patterns et recommandations.',
+        definition: 'Les valeurs qui déterminent les couleurs et les alertes dans le tableau de bord. Valeurs par défaut : 3 derniers résultats regardés, Sensibilité des flèches par critère 5 points (%). Toute modification s\'applique immédiatement à tous les calculs — diagnostics RàI, patterns et recommandations.',
         voir: 'Suivi › Dépistage'
     },
 

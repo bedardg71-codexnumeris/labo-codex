@@ -123,10 +123,10 @@ test.describe('La moyenne du groupe', () => {
         await expect(canvas).toHaveAttribute('data-progression', autre);
         await expect.poll(dessine).toBe(true);
 
-        // La case des graphiques éteinte : plus de section, l'onglet reste.
+        // ↻ #1424 : la case des graphiques est retirée ; un ancien « éteint » enregistré ne cache plus la section.
         await page.evaluate(() => window.definirPreference('afficherGraphiques', false));
         await ouvrir(page, da, 'mobilisation');
-        await expect(bouton).toHaveCount(0);
+        await expect(bouton).toHaveCount(1);
         await expect(contenu(page)).toContainText('Assiduité');
         expect(erreurs).toEqual([]);
     });

@@ -2884,6 +2884,23 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 /* Champ chiffré avec son unité à droite — la seule grammaire de seuil */
+.phrases-reglables {
+    /* #1424 : les constats de Suivi › Dépistage, des phrases dont seul le nombre se règle. */
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+.phrases-reglables .controle-form {
+    width: 64px;
+    margin: 0 2px;
+    display: inline-block;
+    text-align: right;
+}
+.phrases-reglables small {
+    display: block;
+}
 .champ-unite {
     display: flex;
     align-items: center;

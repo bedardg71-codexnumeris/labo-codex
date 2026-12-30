@@ -1643,6 +1643,7 @@ window.chargerListeEtudiants = chargerListeEtudiants;
 window.afficherListeEtudiantsConsultation = afficherListeEtudiantsConsultation;
 window.moyennePerformanceDuGroupe = moyennePerformanceDuGroupe;   // #1423
 window.choisirConstat = choisirConstat;   // #1422
+window.listeEnParStandards = listeEnParStandards;   // #1424 : la page Dépistage le demande
 window.changerCoteDesConstats = changerCoteDesConstats;
 window.afficherListeEtudiantsConsultationDifferee = afficherListeEtudiantsConsultationDifferee;
 window.trierTableauPar = trierTableauPar;

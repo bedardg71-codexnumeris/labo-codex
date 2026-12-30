@@ -43,8 +43,8 @@ test('éteinte : aucune lecture du groupe sur l\'Aperçu, et rien d\'écrit sans
     expect(sous).not.toMatch(/enseignement universel|La moyenne du groupe|repère de la RàI/);
     await allerAuReglage(page);
     await expect(page.locator('#v2-pref-reponse-groupe')).not.toBeChecked();
-    await page.locator('#v2-pref-graphiques').dispatchEvent('change');
-    await expect.poll(() => page.evaluate(() => 'afficherGraphiques' in (db.getSync('preferencesUtilisateur', {}) || {}))).toBe(true);
+    await page.locator('#v2-pref-seuils-visuels').dispatchEvent('change');
+    await expect.poll(() => page.evaluate(() => 'afficherSeuilsVisuels' in (db.getSync('preferencesUtilisateur', {}) || {}))).toBe(true);
     expect(await preference(page)).toBeNull();
 });
 

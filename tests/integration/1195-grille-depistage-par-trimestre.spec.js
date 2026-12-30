@@ -104,7 +104,7 @@ test('« aucune » choisie exprès s\'enregistre dans le trimestre et ne retombe
     // Une case voisine du panneau, changée : tout le panneau se sauvegarde, la grille lue par repli n'est pas recopiée.
     await page.evaluate(async () => {
         window.initialiserPreferencesV2();
-        document.getElementById('v2-pref-graphiques').dispatchEvent(new Event('change', { bubbles: true }));
+        document.getElementById('v2-pref-seuils-visuels').dispatchEvent(new Event('change', { bubbles: true }));
         await new Promise((res) => setTimeout(res, 300));
     });
     expect((await etat(page)).cles).toEqual({ a2026: null, h2027: null });

@@ -253,7 +253,7 @@ describe('#1152 lot 2c bis · ce que les entrées affirment, lu dans le code', (
         expect(doc.getElementById('v2-pref-fenetre-patterns').getAttribute('value')).toBeNull();
         expect(doc.getElementById('v2-seuil-progression'), 'réglage retiré à la 1.279').toBeNull();
         const t = texteDe('suivi-apprentissage');
-        expect(t).toContain(`« Fenêtre d'analyse » (${fenetre} dernières productions par défaut)`);
+        expect(t).toContain(`derniers résultats regardés (${fenetre} par défaut ; Suivi › Dépistage, carte « Les constats »)`);
         expect(t).not.toContain('Progression des artefacts');
         expect(t).toContain('La direction compare les deux derniers niveaux de ce critère');
     });

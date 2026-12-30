@@ -115,7 +115,7 @@
 <p>Dans Luciole, ACP est utilisé dans plusieurs zones :</p>
 <ul>
     <li>Section « Engagement ACP » du profil individuel</li>
-    <li>« Progression temporelle ACP », au bas de cette section (si Graphiques d'évolution activé)</li>
+    <li>« Progression temporelle ACP », au bas de cette section</li>
     <li>Vue d'ensemble du tableau de bord (Suivi du groupe)</li>
 </ul>
 <div class="guide-pedagogique-astuce">ACP est un cadre de lecture interne à Luciole, sans référence académique externe. C'est un outil de bord pour l'enseignant·e, pas un instrument de mesure standardisé.</div>`

@@ -198,7 +198,7 @@ describe('Blocs 6, 7, 8 — le profil et le réglage décrivent, ils ne prescriv
     });
 
     it('8 : le réglage des seuils prend les mots de la table, lus à leur source', () => {
-        const reglage = tranche(INDEX, '<label for="v2-seuil-fragile"', '<!-- ╔', { longueurMin: 200 });
+        const reglage = tranche(INDEX, '<label for="v2-seuil-fragile"', 'data-action="restaurerConstatsDefautV2"', { longueurMin: 200 });
         // Les trois champs fixent le bas des paliers 2, 1 et 0 (70, 80, 85 par défaut).
         expect(reglage).toContain(`>« ${MOTS.presence[2]} » à partir de</label>`);
         expect(reglage).toContain(`>« ${MOTS.presence[1]} » à partir de</label>`);
