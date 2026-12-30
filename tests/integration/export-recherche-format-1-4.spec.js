@@ -43,10 +43,7 @@ test('démo — « Générer l\'export anonymisé » : le format 1.4, par le vra
 
     await page.evaluate(() => { afficherSection('reglages'); afficherSousSection('reglages-donnees'); });
     const bouton = page.locator('[data-action="exporterFormatRecherche"]');
-    // Le bouton vit dans l'accordéon « Captures et recherche », fermé à l'arrivée.
-    const accordeon = page.locator('#accordeon-captures-recherche');
-    if (await accordeon.evaluate((el) => el.classList.contains('ferme'))) await accordeon.locator('.accordeon-header').click();
-    await expect(accordeon).not.toHaveClass(/ferme/);
+    // ↻ 30 déc. 2026 : le bouton vit dans la carte « Recherche », ouverte (l'accordéon « Captures et recherche » est parti).
     await expect(bouton).toBeVisible();
 
     const telechargements = [];

@@ -163,9 +163,13 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ## A faire
 
+### #1427 · Réglages › Données : quatre cartes au lieu de six, 30 décembre 2026 (demandé par Grégoire ; visé pour la 1.317)
+
+- [ ] **#1427 – Les données rangées par intention.** Feu vert de Grégoire le 30 déc. 2026 à 17 h 30. ⮕ **CODÉ** sur `lot/reglages-donnees` (PR en brouillon, empilée sur celle de #1426). Partager avec des collègues (exporter sa configuration, en ouvrir une, importer un .luciole), Archives, Recherche (codex data et export anonymisé), Maintenance (avec les captures de progression). Aucune fonction retirée ; « Ouvrir un Codex » devient « Ouvrir une configuration partagée », et la case reçoit toujours un codex. Textes et version 1.317 validés par Grégoire le 30 déc. à 18 h 37. **Reste** : essai sur iPad, verdict Safari.
+
 ### #1426 · Réglages › Préférences allégées et réordonnées, 30 décembre 2026 (demandé par Grégoire ; version à choisir)
 
-- [ ] **#1426 – Les préférences dans un ordre utile, sans réglage sans effet.** Demandé par Grégoire le 30 déc. 2026 (16 h 37), feu vert de codage à 16 h 42. ⮕ **CODÉ** sur `lot/reglages-preferences` (PR en brouillon, sur l'assemblage 1.316.0). Ordre : Chaînes d'étapes (sortie de l'Expérience visuelle), Outils de saisie, Sécurité, Compteur de pages, Expérience visuelle. Retirés : « Ouvrir directement sur le tableau de bord » et « Système d'information scolaire », écrits mais jamais lus. Lucioles de l'en-tête : une case et deux glissières au lieu de six cases et neuf glissières ; le vol est fixé dans `main.js` aux valeurs par défaut. Le stock n'est pas touché : les anciennes valeurs restent enregistrées, rien ne les lit. **Reste** : trois textes à valider, essai sur iPad, Safari non joué, puis l'onglet « Données » (discussion).
+- [ ] **#1426 – Les préférences dans un ordre utile, sans réglage sans effet.** Demandé par Grégoire le 30 déc. 2026 (16 h 37), feu vert de codage à 16 h 42. ⮕ **CODÉ** sur `lot/reglages-preferences` (PR en brouillon, sur l'assemblage 1.316.0). Ordre : Chaînes d'étapes (sortie de l'Expérience visuelle), Outils de saisie, Sécurité, Compteur de pages, Expérience visuelle. Retirés : « Ouvrir directement sur le tableau de bord » et « Système d'information scolaire », écrits mais jamais lus. Lucioles de l'en-tête : une case et deux glissières au lieu de six cases et neuf glissières ; le vol est fixé dans `main.js` aux valeurs par défaut. Le stock n'est pas touché : les anciennes valeurs restent enregistrées, rien ne les lit. Textes et version 1.317 validés par Grégoire le 30 déc. à 17 h 28. **Reste** : essai sur iPad, verdict Safari. L'onglet « Données » : #1427.
 
 ### #1425 · Trois groupes de démo, une même classe, 30 décembre 2026 (demandé par Grégoire le 30 déc. ; visé pour la 1.315)
 

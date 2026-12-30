@@ -63,7 +63,7 @@ for (const [largeur, hauteur] of LARGEURS) {
         for (const m of mesures) expect({ sel: m.sel, deborde: m.deborde, horsEcran: m.horsEcran }).toEqual({ sel: m.sel, deborde: false, horsEcran: false });
         await page.evaluate(() => Codex.toggleMenu());
 
-        // Réglages › Données : la carte « Ouverture et partage ». RÉANCRÉ au lot I bis (D9,
+        // Réglages › Données : la carte « Partager avec des collègues » (↻ 30 déc. 2026). RÉANCRÉ au lot I bis (D9,
         // 30 sept. 2026) : la case de l'ancien fichier de secours et son bouton sont retirés ;
         // la carte a DEUX cases, côte à côte, et ses mots sont ceux validés par Grégoire.
         await page.evaluate(() => { afficherSection('reglages'); });
@@ -72,10 +72,10 @@ for (const [largeur, hauteur] of LARGEURS) {
         await page.waitForTimeout(500);
         const carteDonnees = await page.evaluate(() => {
             const txt = (el) => el.textContent.replace(/\s+/g, ' ').trim();
-            const carte = document.querySelector('#reglages-donnees [data-tooltip="donnees-codex"]').closest('.carte');
+            const carte = document.querySelector('#reglages-donnees [data-tooltip="donnees-partage"]').closest('.carte');
             // Lot 4 (6ad15e114, 7 nov.) : plus de carte dans une carte — les deux cases perdent leur encadré
             // (.carte-bleu-pale-p15). Une case est la colonne qui porte son titre h4 ; les mesures ne changent pas.
-            const cases = Array.from(carte.querySelectorAll('h4')).map((h) => h.parentElement).map((c) => {
+            const cases = Array.from(carte.querySelectorAll('[data-tooltip^="donnees-config-"]')).map((h) => h.parentElement).map((c) => {
                 const b = c.querySelector('button');
                 const r = b.getBoundingClientRect();
                 const rc = c.getBoundingClientRect();
@@ -95,13 +95,13 @@ for (const [largeur, hauteur] of LARGEURS) {
             };
         });
         expect(carteDonnees).toEqual({
-            titre: 'Ouverture et partage',
-            sousTitre: 'Ouvre un codex ou une configuration partagée, ou exporte ta configuration pédagogique pour la partager. Pour mettre ton travail en sûreté ou le transporter, mets ton codex à jour : menu Codex, en haut de l\'écran.',
+            titre: 'Partager avec des collègues',
+            sousTitre: 'Ton matériel d\'un bloc : la configuration, un fichier .json. Une ressource à la fois : un fichier .luciole, signé.',
             ancienBouton: 0,
             coteACote: true,
             cases: [
                 { titre: 'Exporter ma config', texte: 'Deux fichiers sans données d\'étudiant·es, un .json et un LISEZMOI.txt : tes grilles, échelles, productions et cartouches, et quelques réglages de ta pratique. Pour partager avec des collègues (CC BY-NC-SA).', bouton: 'Exporter ma config', action: 'exporterConfigurationComplete', boutonDeborde: false, boutonDansLaCase: true, dansLEcran: true },
-                { titre: 'Ouvrir un Codex', texte: 'Ouvre un codex ou une configuration partagée. Le type est détecté automatiquement.', bouton: 'Ouvrir un Codex…', action: 'ouvrirModalImport', boutonDeborde: false, boutonDansLaCase: true, dansLEcran: true }
+                { titre: 'Ouvrir une configuration partagée', texte: 'Choisis le fichier .json reçu d\'un·e collègue. Un codex s\'ouvre aussi ici.', bouton: 'Ouvrir une configuration partagée…', action: 'ouvrirModalImport', boutonDeborde: false, boutonDansLaCase: true, dansLEcran: true }
             ]
         });
 

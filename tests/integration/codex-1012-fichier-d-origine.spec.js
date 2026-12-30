@@ -160,7 +160,7 @@ async function choisirParLeMenu(page, base64, nom) {
     }, { b64: base64, nom });
 }
 
-/** Le geste de la case : Réglages › Données, « Ouvrir un Codex… », le fichier. */
+/** Le geste de la case : Réglages › Données, « Ouvrir une configuration partagée… », le fichier. */
 async function choisirParLaCase(page, chemin) {
     await page.evaluate(() => { afficherSection('reglages'); });
     await page.waitForTimeout(300);

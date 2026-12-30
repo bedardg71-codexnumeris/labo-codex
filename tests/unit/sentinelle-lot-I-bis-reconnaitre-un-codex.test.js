@@ -7,7 +7,7 @@ import { chargerCodex } from './_helpers/charger-codex.js';
 
 // SENTINELLE — LOT I BIS, CORRECTION 1 (1er oct. 2026) : RECONNAÎTRE UN CODEX SANS LE LIRE.
 //
-// La case « Ouvrir un Codex » de Réglages › Données confie un codex au chemin du menu Codex.
+// La case « Ouvrir une configuration partagée » de Réglages › Données confie un codex au chemin du menu Codex.
 // Pour savoir à qui confier le fichier, `Codex.estUnFichierDeCodex` ne lit que le répertoire
 // central du ZIP (par `ReserveVerifier.lireRepertoireZip`, le lecteur du lot A2). Trois
 // réponses, et la case agit différemment sur chacune :
