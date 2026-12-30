@@ -829,7 +829,8 @@
 .vc-concise > :not(.vc-hote) { display: none !important; }
 
 /* Un parcours guidé vise la vue détaillée : il n'offre pas d'en sortir. */
-.parcours-actif .sous-section > .vc-tete { display: none; }
+.parcours-actif .sous-section > .vc-tete,
+.parcours-actif .sous-section > .dg-tete { display: none; }
 
 /* « Étape suivante » : le seul bouton plein, sous la chaîne, à la même place d'une étape à l'autre. */
 .vs-suite { margin: 12px 0 18px; }
@@ -843,4 +844,55 @@
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 10px 16px;
     margin-top: 8px;
+}
+
+/* ---------- La démarche « Construire une grille » (30 déc. 2026, js/demarche-grille.js) ---------- */
+
+.dg-nom { margin: 0; text-align: center; color: var(--texte-secondaire); }
+.dg-nom strong { color: var(--texte-principal); }
+.dg-tete { margin-bottom: 14px; }
+
+.dg-departs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dg-depart { display: flex; flex-direction: column; align-items: flex-start; }
+
+.dg-ligne > .btn { flex: none; }
+.vs-page .vs-note + .btn { margin-top: 12px; }
+.dg-depart .vs-note { margin: 0 0 14px; }
+.vs-page .dg-depart .vs-note + .btn { margin-top: auto; }
+.dg-ligne { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.dg-ligne > .controle-form { flex: 1 1 auto; min-width: 0; }
+.dg-critere { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--bordure-claire); }
+.dg-type { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.dg-type label { margin: 0; font-weight: 400; }
+.dg-type .vs-select { flex: 1 1 260px; min-width: 0; max-width: 100%; margin: 0; }
+.dg-poids { justify-content: space-between; }
+.dg-poids label { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.dg-valeur { flex: none; white-space: nowrap; }
+.dg-valeur .controle-form { display: inline-block; width: 84px; text-align: end; }
+.dg-total { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 700px) {
+    .dg-departs { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- La démarche « Construire une cartouche » (30 déc. 2026, js/demarche-cartouche.js) ---------- */
+
+.dc-repris, .dc-lu { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 8px 18px; margin: 10px 0 16px; }
+.dc-repris dt { color: var(--texte-secondaire); }
+.dc-repris dd, .dc-lu dd { margin: 0; overflow-wrap: anywhere; }
+.dc-lu { grid-template-columns: minmax(0, 170px) minmax(0, 1fr); gap: 0; }
+.dc-lu dt, .dc-lu dd { padding: 12px 0; border-bottom: 1px solid var(--bordure-claire); }
+.dc-lu dt { padding-inline-end: 14px; font-weight: 400; }
+.dc-lu dd { white-space: pre-line; }
+.dc-criteres { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.vs-page .dc-critere { max-width: 100%; white-space: normal; text-align: start; }
+.dc-critere small { margin-inline-start: 6px; color: var(--texte-secondaire); font-variant-numeric: tabular-nums; }
+.dc-critere[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-primaire); }
+.vs-page .vs-note + .groupe-form { margin-top: 14px; }
+.vs-page .vs-note + input + .btn { margin-top: 12px; }
+.vs-page textarea.dc-texte { width: 100%; min-height: 84px; height: auto; line-height: 1.5; resize: vertical; field-sizing: content; }
+
+@media (max-width: 700px) {
+    .dc-lu { grid-template-columns: minmax(0, 1fr); }
+    .dc-lu dt { padding-bottom: 0; border-bottom: 0; }
 }

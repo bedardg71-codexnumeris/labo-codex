@@ -516,9 +516,90 @@ async function reinstallerDemoDuPack() {
 }
 
 // ============================================
+// Les trois groupes à comparer (#1425, dépistage, lot 6)
+// ============================================
+
+/**
+ * Trois groupes fictifs, une même classe, trois pratiques (js/pack-demo-trois-groupes.js), AJOUTÉS À LA DEMANDE. Hors de l'état
+ * de départ : la démo installée, son pack et sa version ne les connaissent pas.
+ *   · Ajout seulement, par identité, comme les deux versements ci-dessus ; marqué `isDemo` : les parcours assistés écartent ainsi
+ *     ces groupes de « ce que la personne a créé » (`duPack`, js/parcours-classe.js).
+ *   · Retrait par identité : les id de l'ensemble (`TROIS_…`), et ce qu'on y a fait (cours, groupe ou élève de l'ensemble). Les
+ *     productions importées restent : « Retirer les productions importées » s'en charge, fichiers compris.
+ *   · Les cours sont aussi dans `cours`, clé globale : leurs id sont écrits ICI, pour que la sortie de la démo les en retire même
+ *     quand le fichier n'est pas chargé.
+ */
+const COURS_DES_TROIS_GROUPES = Object.freeze(['TROIS_COURS_CUM', 'TROIS_COURS_HYB', 'TROIS_COURS_STD']);
+const LISTES_DE_FICHIERS = ['fichiersTravaux', 'corbeilleFichiers', 'annotationsTravaux', 'fichiersModelisation', 'imagesTableauBlanc'];
+
+function chargerLesTroisGroupes() {
+    return new Promise(function(resolve) {
+        const lu = function() { resolve(window.PACK_TROIS_GROUPES || null); };
+        if (window.PACK_TROIS_GROUPES) { lu(); return; }
+        const script = document.createElement('script');
+        script.src = 'js/pack-demo-trois-groupes.js?v=' + jetonAntiCache();
+        script.onload = lu;
+        script.onerror = lu;
+        document.head.appendChild(script);
+    });
+}
+
+const _deLaDemo = (nom) => { const v = db.getSync(cleDemo(nom), []); return Array.isArray(v) ? v : []; };
+const _duCours = (x) => !!x && COURS_DES_TROIS_GROUPES.indexOf(x.coursId) !== -1;
+
+function lesTroisGroupesSontLa() {
+    return _deLaDemo('groupesCours').some(_duCours);
+}
+
+/** @returns {Promise<boolean>} true si l'ensemble vient d'être ajouté */
+async function ajouterLesTroisGroupes() {
+    const pack = await chargerLesTroisGroupes();
+    if (!pack || !Array.isArray(db.getSync(cleDemo('groupesCours'), null)) || lesTroisGroupesSontLa()) return false;
+    const ajouts = pack.construire();
+    db.setSync(cleDemo('presences'), _deLaDemo('presences').concat(ajouts.presences));   // sans id : l'ensemble est absent, rien ne se double
+    delete ajouts.presences;
+    Object.keys(ajouts).forEach(function(nom) { ajouterSansRemplacer(cleDemo(nom), ajouts[nom]); });
+    if (db.getSync('demo-actif', null) === 'true') ajouterSansRemplacer('cours', ajouts.listeCours);
+    return true;
+}
+
+/** @returns {Promise<boolean>} true si l'ensemble vient d'être retiré */
+async function retirerLesTroisGroupes() {
+    if (!lesTroisGroupesSontLa()) return false;
+    const groupes = _deLaDemo('groupesCours').filter(_duCours).map(function(g) { return g.id; });
+    const das = new Set(_deLaDemo('groupeEtudiants').filter(_duCours).map(function(e) { return String(e.da); }));
+    const deLEnsemble = function(x) {
+        if (!x || typeof x !== 'object') return false;
+        const eleves = [x.da, x.etudiantDA].concat(x.etudiants || []).filter(Boolean);
+        return String(x.id).indexOf('TROIS_') === 0 || _duCours(x) || groupes.indexOf(x.groupeCoursId) !== -1
+            || eleves.some(function(da) { return das.has(String(da)); });
+    };
+    groupes.forEach(function(gc) {
+        db.removeSync(cleDemo('snapshots_' + gc));
+        db.removeSync('seancesCompletes_gc_' + gc);
+    });
+    (await db.keys()).filter(function(c) { return c.indexOf('demo_') === 0 && LISTES_DE_FICHIERS.indexOf(c.slice(5)) === -1; }).forEach(function(c) {
+        const liste = db.getSync(c, null);
+        if (!Array.isArray(liste)) return;
+        const reste = liste.filter(function(x) { return !deLEnsemble(x); });
+        if (reste.length !== liste.length) db.setSync(c, reste);
+    });
+    const indices = db.getSync(cleDemo('indicesCP'), null);   // un objet par DA, pas une liste
+    if (indices) db.setSync(cleDemo('indicesCP'), Object.fromEntries(Object.entries(indices).filter(function(e) { return !das.has(e[0]); })));
+    if (db.getSync('demo-actif', null) === 'true') {
+        db.setSync('cours', (db.getSync('cours', []) || []).filter(function(c) { return !(c && c.isDemo === true && COURS_DES_TROIS_GROUPES.indexOf(c.id) !== -1); }));
+    }
+    return true;
+}
+
+// ============================================
 // Exports
 // ============================================
 
+window.COURS_DES_TROIS_GROUPES = COURS_DES_TROIS_GROUPES;
+window.lesTroisGroupesSontLa = lesTroisGroupesSontLa;
+window.ajouterLesTroisGroupes = ajouterLesTroisGroupes;
+window.retirerLesTroisGroupes = retirerLesTroisGroupes;
 window.reinstallerDemoDuPack = reinstallerDemoDuPack;
 window.ajoutsDuGroupeParStandards = ajoutsDuGroupeParStandards;
 window.ajoutsDuServiceOrtho = ajoutsDuServiceOrtho;

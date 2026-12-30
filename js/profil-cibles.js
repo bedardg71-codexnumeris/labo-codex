@@ -24,7 +24,7 @@
 
     const MOTS = Object.freeze({
         titreNote: 'Note du cours',
-        noteActuelle: 'Note actuelle',
+        noteProvisoire: 'Note provisoire',
         noteFinale: 'Note finale',
         reglages: 'Réglages de la pratique',
         pasDeNote: 'Pas encore de note.',
@@ -40,9 +40,13 @@
         colPoids: 'Poids',
         colPart: 'Part',
         terminale: 'terminale',
+        essentielle: 'essentielle',
         enAttente: 'en attente',
         zeroArret: '0\u00a0% (sans donnée, notes finales)',
         valeurAbsente: 'aucune valeur',
+        // #1419 (30 déc. 2026, C3) : la note du cours, dite dans « Engagement ACP » et « Accompagnement ». Mots PROPOSÉS.
+        methode: 'Moyenne pondérée des niveaux retenus aux cibles',
+        methodePlafonnee: ', plafonnée par le second seuil',
         moyenne: (texte) => `Moyenne pondérée des niveaux retenus : ${texte}.`,
         seuilSansTerminale: 'Second seuil : allumé, mais aucune cible n’est terminale ; il ne joue pas.',
         seuilMoyenne: (moy, seuil) => `Second seuil : la moyenne des cibles terminales est de ${moy} (seuil : ${seuil}).`,
@@ -94,7 +98,7 @@
 
     function _recitHTML(note) {
         const lignes = note.lignes.map(l => `<tr class="pc-ligne pc-ligne--${esc(l.compte)}">`
-            + `<th scope="row">${esc(l.cible.etiquette)}${l.cible.terminale ? ` <span class="pc-terminale">${esc(MOTS.terminale)}</span>` : ''}</th>`
+            + `<th scope="row">${esc(l.cible.etiquette)}${l.cible.terminale ? ` <span class="pc-terminale">${esc(MOTS.terminale)}</span>` : ''}${l.cible.essentielle ? ` <span class="pc-terminale">${esc(MOTS.essentielle)}</span>` : ''}</th>`
             + `<td>${esc(_niveauTexte(l))}</td><td>${esc(_valeurTexte(l))}</td>`
             + `<td>${esc(nombre(l.poids))}</td><td>${esc(l.part === null || l.part === undefined ? '—' : pct(l.part))}</td></tr>`).join('');
         return `<div class="pc-defilement"><table class="tableau pc-recit"><thead><tr><th scope="col">${esc(MOTS.colCible)}</th>`
@@ -119,7 +123,7 @@
             + `<span class="note-finale-pratique-nom">${esc(designation.donnees.nom || '')}</span>`
             + `<button type="button" class="lien-reglages" data-action="ouvrirReglagesPratique" data-param="${esc(designation.id)}">${esc(MOTS.reglages)}</button></h3>`;
         if (note.etat === E.NOTE) {
-            const libelle = note.notesFinales ? MOTS.noteFinale : MOTS.noteActuelle;
+            const libelle = note.notesFinales ? MOTS.noteFinale : MOTS.noteProvisoire;
             return `<div class="profil-carte pc-note">${titre}
                 <p class="pc-note-valeur"><span class="pc-note-libelle">${esc(libelle)}</span> <strong>${esc(pct(note.note))}</strong></p>
                 ${_recitHTML(note)}
@@ -165,7 +169,7 @@
             ensembleId: ctx.ensemble.id, cible, cibles: ctx.cibles }) : []);
         const blocs = eleve.retenue.lignes.map(l => `
             <section class="pc-cible">
-                <h4 class="pc-cible-titre">${esc(l.cible.etiquette)}${l.cible.terminale ? ` <span class="cibles-fiche-terminale">Cible terminale</span>` : ''}</h4>
+                <h4 class="pc-cible-titre">${esc(l.cible.etiquette)}${l.cible.terminale ? ` <span class="cibles-fiche-terminale">Cible terminale</span>` : ''}${window.EnsemblesCibles.marqueEssentielle(l.cible)}</h4>
                 ${l.cible.enonce ? `<p class="tc-cible-enonce">${esc(l.cible.enonce)}</p>` : ''}
                 ${T.retenuHTML(ctx, l, { details: true })}
                 <p class="pc-historique-titre">${esc(MOTS.historique)}</p>
@@ -200,5 +204,48 @@
         return `<div class="pc-panneau">${_carteNoteHTML(designation, eleve)}${_carteCiblesHTML(ctx, eleve, da, traces)}${_carteProductionsHTML(traces)}</div>`;
     }
 
-    window.ProfilCibles = { MOTS, estActive, panneau };
+    /* ------------------------------------------------------------------ Ce que les autres onglets du profil en disent (#1419) */
+
+    /**
+     * Un niveau est-il inscrit aux cibles de la pratique active, pour cette personne (et cette production, si elle est donnée) ?
+     * Hors « Par standards » : faux.
+     */
+    function niveauInscrit(da, productionId) {
+        const designation = _designation();
+        const IC = window.InscriptionsCibles;
+        if (!designation || !IC) return false;
+        const conf = designation.donnees.configuration;
+        return IC.aUnNiveauInscrit(IC.lireToutes(), { da, ensembleId: conf.ensembleCiblesId, productionId, codeSansDonnee: conf.niveauSansDonnee });
+    }
+
+    function _noteDe(da) {
+        const designation = _designation();
+        return (designation && window.NoteCibles) ? window.NoteCibles.lireEleve(designation.donnees.configuration, da).note : null;
+    }
+
+    /**
+     * La note que la section « Cibles » montre, pour les autres onglets.
+     * @returns {{texte:(string|null), provisoire:string, methode:string}|null} null : pas « Par standards » ; `texte` null : aucune
+     *   note à montrer ; `provisoire` : la phrase de la note provisoire (« Provisoire : 55 % sur 4 cibles de 5 »), ou ''
+     */
+    function noteDuCours(da) {
+        const note = _noteDe(da);
+        if (!note) return null;
+        const plafonnee = !!(note.plafonnement && note.plafonnement.applique);
+        return { texte: note.etat === window.NoteCibles.ETATS.NOTE ? pct(note.note) : null,
+            provisoire: window.TableauCibles ? window.TableauCibles.phraseProvisoire(note) : '',
+            methode: MOTS.methode + (plafonnee ? MOTS.methodePlafonnee : '') };
+    }
+
+    /**
+     * Les lignes du rapport de bilan (C4) : « La lecture analytique : 3 · Acquis » ; sans niveau retenu, « en attente », et à
+     * l'arrêt des notes, le 0 % que la cible compte.
+     * @returns {string[]} en texte brut ; vide hors « Par standards », ou sans cible lisible
+     */
+    function lignesDuRapport(da) {
+        const note = _noteDe(da);
+        return ((note && note.lignes) || []).map(l => `${l.cible.etiquette} : ${l.compte === 'zero-arret' ? MOTS.zeroArret : _niveauTexte(l)}`);
+    }
+
+    window.ProfilCibles = { MOTS, estActive, panneau, niveauInscrit, noteDuCours, lignesDuRapport };
 })();

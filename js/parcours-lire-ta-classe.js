@@ -48,7 +48,7 @@
         demo: 'Ce parcours se joue sur ta propre classe : quitte la démonstration pour le commencer.',
         service: 'Ce parcours se joue sur un groupe-cours : choisis-en un dans l\'en-tête pour le commencer.',
         rai: "Ce parcours passe par l'onglet « Accompagnement » du profil : coche « Appliquer une adaptation du modèle de la Réponse à l'intervention » dans Suivi › Dépistage pour le commencer.",
-        acp: "Ce parcours passe par l'onglet « Engagement ACP » du profil : coche « Activer la collecte des données sur le contexte d'apprentissage et la performance » dans Suivi › Dépistage pour le commencer.",
+        acp: "Ce parcours passe par l'onglet « Engagement ACP » du profil : coche « Montrer l'onglet Engagement ACP » dans Suivi › Dépistage pour le commencer.",
         anonymisation: 'En mode anonymisation, une intervention ne garde ni son titre ni tes observations : reviens au mode normal pour faire ce parcours.',
         // La bulle 2, quand la personne choisie n'a aucune donnée (son Accompagnement n'a pas de « + Nouvelle
         // intervention ») : dit pourquoi le parcours ramène aux noms (validé le 9 nov., inchangé le 22 nov.).

@@ -33,6 +33,7 @@
 .tn-avis,
 .tn-etat-vide {
     margin: 0;
+    font-size: var(--taille-controle);
     line-height: 1.5;
     color: var(--texte-secondaire);
 }

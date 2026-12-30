@@ -81,9 +81,8 @@ test('#921 · sommative configurable : la carte « Moyenne pondérée » paraît
     const c = await lireCarte(page);
 
     expect(c.presente, 'une carte de note de session sous la liste des productions').toBe(true);
-    expect(c.titre).toContain('Note actuelle du cours');
-    expect(c.titre).not.toMatch(/provisoire/i);
-    expect(c.formule).toMatch(/^Note actuelle = /);
+    expect(c.titre).toContain('Note provisoire de session');
+    expect(c.formule).toMatch(/^Note provisoire = /);
     expect(c.titre).toContain('sommative du banc');
     expect(c.titre).toContain('Réglages de la pratique');
     expect(c.composante).toMatch(/^Moyenne pondérée \(2 /);

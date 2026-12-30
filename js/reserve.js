@@ -216,6 +216,8 @@ var CLES_EXCLUES_ARCHIVE = [
     'archivesBundles',
     // La dissection, lot 11 (19 oct. 2026) : le brouillon d'une grille en cours d'étiquetage.
     'brouillonDissection',
+    'cartoucheEnChantier',   // la cartouche que suit la démarche de l'accueil (30 déc. 2026), même raison
+    'grilleEnChantier',   // la grille que suit la démarche de l'accueil (30 déc. 2026) : un repère, pas une donnée du groupe
     // #1043 (décision de Grégoire, 11 déc. 2026) : le stock des jetons personnalisés, sans écrivain ni lecteur depuis
     // le retrait de leur magasin. Il reste sur le disque et ne voyage plus. Ses clés composées
     // (`jetonsEtudiants_c_<id>`, `jetonsEtudiants_gc_<id>`) : voir `_classerCleTrimestre`.

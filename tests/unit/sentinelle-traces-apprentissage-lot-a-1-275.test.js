@@ -432,9 +432,9 @@ describe('E — le retrait de « Gestes cognitifs » (Q1, Q5, #1316)', () => {
         expect(outils).not.toContain('actionsRloActif');
     });
 
-    it('l\'onglet « Gestes cognitifs » est parti du profil ; un onglet persisté retombe sur « Critères »', () => {
+    it('l\'onglet « Gestes cognitifs » est parti du profil ; un onglet persisté retombe sur le premier', () => {
         const diag = lire('js/profil-etudiant-diagnostics.js');
         expect(code(diag)).not.toContain('gestes-cognitifs');
-        expect(diag).toContain("let idActif = onglets.find(o => o.id === actifPersiste) ? actifPersiste : 'criteres';");
+        expect(diag).toContain('(onglets.find(o => o.id === garde) || onglets[0]).id');
     });
 });

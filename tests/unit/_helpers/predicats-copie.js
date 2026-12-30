@@ -39,6 +39,8 @@ export function chargerPredicatsCopie(win) {
     win.lireCopiesRecues = registre.lireCopiesRecues;
     win.receptionNonCorrigee = registre.receptionNonCorrigee;
     win.productionRemiseParEleve = registre.productionRemiseParEleve;
+    win.niveauxTiresDesProductions = registre.niveauxTiresDesProductions;   // #1420 : null hors « Par standards »
+    win.niveauTireNonCorrige = registre.niveauTireNonCorrige;
     if (typeof win.obtenirCodePratique !== 'function') win.obtenirCodePratique = registre.obtenirCodePratique;
     // Lot 2 des standards sans portfolio (29 oct. 2026) — le pool de la note, lu par les lecteurs secondaires
     win.obtenirIdsPoolStdDuCorpus = registre.obtenirIdsPoolStdDuCorpus;

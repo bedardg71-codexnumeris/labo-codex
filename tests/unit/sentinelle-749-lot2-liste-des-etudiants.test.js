@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chargerScript, completerNoteParDefaut } from './_helpers/charger-script.js';
+import { chargerScript, completerNoteParDefaut, poserConstatsParDefaut } from './_helpers/charger-script.js';
 import { tranche } from './_helpers/tranche.js';
 
 // SENTINELLE #749 LOT 2 — LA LISTE DES ÉTUDIANT·ES DIT VRAI (cadrage 11, 11 sept. 2026)
@@ -169,6 +169,7 @@ function monter(store, opts = {}) {
     for (const f of modules) for (const m of lire(f).matchAll(/^\s*window\.([A-Za-z_$][\w$]*)\s*=/gm)) exportsWindow.add(m[1]);
     for (const nom of exportsWindow) if (!(nom in globaux) && !/^[A-Z]/.test(nom)) globaux[nom] = fwd(nom);
     for (const f of modules.slice(0, 2)) chargerScript(f, globaux, win);
+    poserConstatsParDefaut(win, 'js/etudiants.js');
     chargerAvecInterne('js/etudiants.js', globaux, win, ['chargerOptionsFiltres']);
     chargerAvecInterne('js/trimestre-v2-etudiants.js', globaux, win, ['donneesImportEnAttenteV2']);
     return { win, store, journal, elements, notifs, compteurs, minuteries, document, interne: win.__audit['trimestre-v2-etudiants.js'], interneEtud: win.__audit['etudiants.js'],
@@ -224,7 +225,7 @@ describe('#1205 — la colonne RàI suit le niveau du profil', () => {
         store.test_groupeEtudiants = [store.test_groupeEtudiants[0]];
         const b = monter(store, { indices: { '2000001': { A: 90, C: 0, P: 0 } }, niveau: () => ({ niveau: 3, pattern: 'Stable', label: 'Niveau 3' }) });
         b.win.afficherListeEtudiantsConsultation();
-        expect(celluleRai(b.lignes()[0])).toContain('Niveau 3');
+        expect(celluleRai(b.lignes()[0])).toMatch(/aria-label="Niveau 3">3</);
     });
     it('sans niveau (0, en attente) : le tiret', () => {
         const store = storeBase();

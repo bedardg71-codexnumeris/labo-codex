@@ -42,7 +42,7 @@ const range = (page) => page.evaluate(() => db.getSync('demarchesAccueil', null)
 
 async function ajouterLaDemarche(page) {
     await page.locator('[data-to="reglage"]').click();
-    await page.locator('.aud-puce').click();
+    await page.locator('.aud-puce[data-param="construire-une-note"]').click();
     await page.locator('[data-to="reglage"]').click();
 }
 
@@ -162,7 +162,7 @@ test('sans démarche choisie, l’accueil d’avant ; elle s’ajoute et se reti
     expect(await range(page)).toBeNull();
 
     await page.locator('[data-to="reglage"]').click();
-    const puce = page.locator('.aud-puce');
+    const puce = page.locator('.aud-puce[data-param="construire-une-note"]');
     await expect(puce).toHaveAttribute('aria-pressed', 'false');
     await capture(page, 'banque');
     await puce.click();
@@ -217,7 +217,7 @@ test('le « − » retire une démarche pendant qu’on personnalise, comme un o
     await expect(page.locator('#aud')).toHaveCount(0);
     expect((await range(page)).cartes).toEqual([]);
     await expect(page.locator('.auj-to-avis')).toHaveText('Construire une note : retirée');
-    await expect(page.locator('.aud-puce')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.aud-puce[data-param="construire-une-note"]')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('[data-to="reglage"]')).toBeFocused();
 
     // « Annuler » défait les gestes du dernier au premier, outils et démarches mêlés.
@@ -246,7 +246,7 @@ test('ajoutée, la démarche vient à l’écran ; retirée, la banque reste sou
     await poserLesDates(page);   // des dates, pas de pratique : la démarche se tient AU-DESSUS de la semaine
     await expect(page.locator('.auj-agenda')).toBeVisible();
     await page.locator('[data-to="reglage"]').click();
-    const puce = page.locator('.aud-puce');
+    const puce = page.locator('.aud-puce[data-param="construire-une-note"]');
     const haut = () => puce.evaluate((n) => n.getBoundingClientRect().top);
     const sousLeDoigt = async () => {
         await puce.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().top - 500));

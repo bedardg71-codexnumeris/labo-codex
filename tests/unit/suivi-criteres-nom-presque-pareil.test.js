@@ -66,11 +66,11 @@ describe('fiche 3 · B — le graphique des critères d\'un profil', () => {
 });
 
 describe('fiche 3 · C — la légende du graphique lit les mêmes critères que le graphique', () => {
-    it('`_genererGraphiqueCriteresHTML` passe par `criteresDistinctsDesEvaluations`, plus par le nom brut', () => {
+    it('une seule lecture (#1420), et elle passe par `criteresDistinctsDesEvaluations`, plus par le nom brut', () => {
         const corps = tranche(readFileSync(path.join(RACINE, 'js/profil-etudiant-sections-affichage.js'), 'utf8'), 'function _genererGraphiqueCriteresHTML(', '\nfunction ');
-        expect(corps).toContain('window.criteresDistinctsDesEvaluations(evaluationsAvecCriteres)');
+        expect(corps).toContain('window.obtenirDonneesCriteres(da)');
         expect(corps).not.toContain('criteresSet.add(c.critereNom)');
-        const graphique = tranche(readFileSync(path.join(RACINE, 'js/graphiques-progression.js'), 'utf8'), 'function obtenirDonneesCriteres(', '\nfunction ');
+        const graphique = tranche(readFileSync(path.join(RACINE, 'js/graphiques-progression.js'), 'utf8'), 'function _objetsDesEvaluations(', '\nfunction ');
         expect(graphique).toContain('window.criteresDistinctsDesEvaluations(evaluationsEtudiant)');
     });
 });

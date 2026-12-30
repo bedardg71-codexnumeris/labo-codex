@@ -34,21 +34,22 @@
 // d'apprentissage » du profil (js/traces-apprentissage.js), dans toutes les pratiques.
 
 /**
- * Onglets « Développement des habiletés » — deux vues : Critères, Forces et défis.
+ * Onglets « Développement des habiletés » — deux vues : Forces et défis (ouverte d'office), Évolution.
  * Réduit le scroll vertical en scindant les pavés.
- * Persistance de l'onglet actif via localStorage (`profilOngletDeveloppementActif`) : un onglet persisté qui n'existe
- * plus (« gestes-cognitifs », retiré au lot A de la 1.275) retombe sur « Critères ».
+ * L'onglet choisi est gardé (`CLE_SOUS_ONGLET`) ; un onglet gardé qui n'existe plus retombe sur « Forces et défis ».
  */
+// #1420 (30 déc. 2026) : clé NEUVE. L'ancienne (`profilOngletDeveloppementActif`) n'est plus lue : « Critères », l'onglet
+// d'office d'avant, continuerait de s'ouvrir chez qui l'avait en mémoire. Le choix suivant est gardé sous celle-ci.
+const CLE_SOUS_ONGLET = 'profilSousOngletDeveloppement';
+
 function genererOngletsDeveloppement(da, contenus) {
-    const CLE_PERSISTANCE = 'profilOngletDeveloppementActif';
     const onglets = [
-        { id: 'criteres',         libelle: 'Critères',          contenu: contenus.criteres || '' },
-        { id: 'forces-defis',     libelle: 'Forces et défis',   contenu: contenus.forcesDefis || '' }
+        { id: 'forces-defis',     libelle: 'Forces et défis',   contenu: contenus.forcesDefis || '' },
+        { id: 'criteres',         libelle: 'Évolution',         contenu: contenus.criteres || '' }
     ];
 
-    const actifPersiste = db.getSync(CLE_PERSISTANCE, null);
-    let idActif = onglets.find(o => o.id === actifPersiste) ? actifPersiste : 'criteres';
-    if (!onglets.find(o => o.id === idActif)) idActif = 'criteres';
+    const garde = db.getSync(CLE_SOUS_ONGLET, null);
+    const idActif = (onglets.find(o => o.id === garde) || onglets[0]).id;
 
     const boutons = onglets.map(o => {
         const actif = o.id === idActif;
@@ -98,7 +99,7 @@ function changerOngletDeveloppement(idOnglet, da) {
         else panel.setAttribute('hidden', '');
     });
 
-    db.setSync('profilOngletDeveloppementActif', idOnglet);
+    db.setSync(CLE_SOUS_ONGLET, idOnglet);
 
     // Chart.js ne rend pas dans un parent caché : relancer au besoin
     setTimeout(function() {

@@ -53,8 +53,9 @@ async function allerA(page, onglet, sousOnglet) {
     await expect(page.locator('#' + sousOnglet)).toBeVisible();
 }
 
-const CHAMPS = ['v2-pref-fenetre-patterns', 'v2-seuil-risque', 'v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon'];
-// Une seule lecture pour les cinq champs : lus un à un, la page pouvait finir de se poser entre deux (849 puis 841 px, 26 déc. 2026).
+// ↻ #1424 : la fenêtre d'analyse est passée dans une phrase des constats ; la sensibilité est seule dans sa rangée.
+const CHAMPS = ['v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon', 'v2-seuil-risque'];
+// Une seule lecture pour les quatre champs : lus un à un, la page pouvait finir de se poser entre deux (849 puis 841 px, 26 déc. 2026).
 const boites = (page) => page.evaluate((ids) => Object.fromEntries(ids.map((i) => {
     const r = document.getElementById(i).closest('.groupe-form').getBoundingClientRect();
     return [i, { haut: Math.round(r.top + window.scrollY), gauche: Math.round(r.left), droite: Math.round(r.right), largeur: Math.round(r.width) }];
@@ -70,9 +71,7 @@ for (const [largeur, hauteur] of [[1180, 900], [820, 1180]]) {
 
         const b = await boites(page);
         if (largeur > 850) {
-            // Deux par rangée : la fenêtre et la sensibilité côte à côte ; deux seuils côte à côte, le troisième dessous.
-            expect(b['v2-seuil-risque'].haut).toBe(b['v2-pref-fenetre-patterns'].haut);
-            expect(b['v2-seuil-risque'].gauche).toBeGreaterThan(b['v2-pref-fenetre-patterns'].droite - 1);
+            // Deux par rangée : deux seuils côte à côte, le troisième dessous.
             expect(b['v2-seuil-acceptable'].haut).toBe(b['v2-seuil-fragile'].haut);
             expect(b['v2-seuil-acceptable'].gauche).toBeGreaterThan(b['v2-seuil-fragile'].droite - 1);
             expect(b['v2-seuil-bon'].haut).toBeGreaterThan(b['v2-seuil-fragile'].haut);
@@ -103,9 +102,9 @@ for (const [largeur, hauteur] of [[1180, 900], [820, 1180]]) {
         await page.locator('#v2-pref-fenetre-patterns').dispatchEvent('change');
         await expect.poll(() => page.evaluate(() => window.obtenirNombreProductionsPourPatterns())).toBe(5);
 
-        await page.locator('#accordeon-acc-solo .sous-titre-bloc').scrollIntoViewIfNeeded();
-        await capture(page.locator('#accordeon-acc-solo'), `depistage-solo-${largeur}.png`);
-        await capture(page.locator('#accordeon-acc-acp'), `depistage-acp-${largeur}.png`);
+        await page.locator('#depistage-constats .sous-titre-bloc').first().scrollIntoViewIfNeeded();
+        await capture(page.locator('#depistage-constats'), `depistage-constats-${largeur}.png`);
+        await capture(page.locator('#depistage-affichage'), `depistage-affichage-${largeur}.png`);
         expect(erreurs).toEqual([]);
     });
 }
