@@ -187,7 +187,7 @@ async function relire(page, n, titre, coches, o = {}) {
 }
 
 async function versLesTroisQuestions(page) {
-    await expect(page.locator('body')).toHaveClass(/vue-simple/);
+    await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
     await page.locator('#entete-menu-bouton').click();
     await page.locator('#menu-ortho-vue').click();
     await expect(page.locator('#rencontres-nomService')).toBeVisible();

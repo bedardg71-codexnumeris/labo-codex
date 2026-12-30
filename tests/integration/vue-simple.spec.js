@@ -4,21 +4,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { choisirAuMenu } from './harness/menu-du-tableau.js';
+import { versLEtape, versLAccueil } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
 const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 
 // VUE SIMPLE (lot « Vue simple », consigne de Cowork du 9 nov. 2026) — rapport : `plans de travail/RAPPORT-2026-11-09-vue-simple.md`.
-// Deux vues, « Vue simple » et « Vue étendue ». La vue simple réduit l'application à une fonction : passer de résultats non
-// sommatifs à une note chiffrée. Ce banc suit le parcours d'un nouvel arrivant, de l'application vide jusqu'à la vue étendue
-// et retour, PAR L'INTERFACE (aucune donnée semée, sauf où c'est dit). Noms fictifs. Écrit et éprouvé sous Chromium
-// (session cloud) ; le verdict WebKit se prend sur le Mac.
+// ↻ 30 déc. 2026 (ACCUEIL UNIQUE, lot C) : la vue simple n'est plus une vue. Ses quatre écrans sont les étapes de la démarche
+// « Construire une note » de l'accueil ; sa barre, sa bascule et son accueil sont retirés, avec les essais dont ils étaient le
+// sujet. Ce banc suit le même parcours, de l'application vide à la note, PAR L'INTERFACE (aucune donnée semée, sauf où c'est
+// dit). La première ouverture et le passage de qui vivait dans la vue simple : accueil-unique-2026-12-30.spec.js. Noms
+// fictifs. Écrit et éprouvé sous Chromium (session cloud) ; le verdict WebKit se prend sur le Mac.
 
 const patternsAttendus = [/version\.json/i, /Cross origin requests/i, /Not allowed to load local resource/i, /favicon/i, /ERR_FILE_NOT_FOUND/i];
-const CLE_CHOIX = 'laboCodex.vue';
 
-// La règle arrêtée par Grégoire : un novice ne lit aucun de ces mots en vue simple.
+// La règle arrêtée par Grégoire : un novice ne lit aucun de ces mots dans un écran allégé.
 const MOTS_INTERDITS = /horaire|cong[ée]s?\b|calendrier|grille|crit[èe]re|cartouche|annotation|pr[ée]sence|d[ée]pistage|portfolio|artefact/i;
 // ↻ 22 nov. 2026 (décision de Grégoire, 9 h 14 : les critères d'une cible se règlent en vue simple, mots acceptés « Critères,
 // un par ligne », « Critère essentiel »…) : « critère » se lit dans les seules zones des cibles d'une pratique « Par
@@ -31,14 +32,6 @@ const OU_CRITERE_SE_LIT = ['#vs-bloc-cibles', '.tc-fenetre', '.accueil-skill-ia-
 // pour « élève » : « Seul un compteur de pages, sans cookie, relève les pages ouvertes » (À propos, texte validé mot pour
 // mot par Grégoire le 16 déc., CADRAGE-2026-12-16-mesure-usage-plausible.md § 7). La règle « étudiant·e » ne change pas.
 const MOT_ELEVE = /(?<![a-zà-ÿ])[ée]l[èe]ves?\b/i;
-// « codex » : toléré dans la phrase qui l'introduit et, pour cette version (décision de Cowork, 19 h 40), à ces endroits, nommés un à un.
-const OU_CODEX_EST_TOLERE = [
-    '.modal-js-overlay',           // l'aperçu du geste d'enregistrement (« Mettre à jour le codex », « codex-manifeste.json »)
-    '#overlay-backup-reminder',    // le rappel de sauvegarde (« Mets ton codex à jour »)
-    '.notification-succes',        // la confirmation ou l'échec du geste (« Codex mis à jour », « Codex non mis à jour »)
-    '.vs-apropos'                  // « À propos » : le même texte dans les trois vues (Grégoire, 8 déc. 2026, 19 h 02), qui présente le codex
-];
-const PHRASE_CODEX = 'Tes données restent dans ce navigateur. Enregistre-les dans un fichier, ton codex, pour ne pas les perdre et pour les rouvrir ailleurs.';
 const LISTE = '9990001, Albatros, Ada\n9990002;Baobab;Boréal\n9990003\tCormoran\tChloé\n9990004 Dahlia Dario';
 
 async function ouvrir(page) {
@@ -47,26 +40,23 @@ async function ouvrir(page) {
     page.on('console', (m) => { if (m.type() === 'error') garder(`console.error: ${m.text()}`); });
     page.on('pageerror', (e) => garder(`pageerror: ${e.message}`));
     page.on('dialog', (d) => { erreurs.push(`dialogue: ${d.message()}`); d.dismiss().catch(() => {}); });
-    // Sous un banc (`navigator.webdriver`), l'application s'ouvre en vue étendue pour ne pas déplacer les autres bancs
-    // (`vueAuDemarrage`). Ce banc-ci éprouve la règle que vivent les utilisateurs : il éteint le drapeau.
+    // Sous un banc (`navigator.webdriver`), l'accueil s'ouvre sans la démarche pour ne pas déplacer les autres bancs
+    // (`accueilAllege`). Ce banc-ci éprouve la règle que vivent les utilisateurs : il éteint le drapeau.
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await page.goto(indexHtml);
     await attendreApplication(page);
     return erreurs;
 }
 
-/**
- * Refait le choix de la vue au démarrage (`VueSimple.demarrer`), SANS RECHARGER LA PAGE. Les essais qui sèment des données
- * ou ouvrent un fichier s'en servent : sous WebKit, une page qui recharge pendant une mesure a fait rougir des bancs sur
- * le Mac (9 nov. 2026). Un seul essai recharge vraiment, parce que le rechargement est son sujet (« au rechargement… »).
- */
-async function redemarrerLaVue(page) {
+/** Les données semées deviennent celles de l'application, puis l'accueil se redessine comme à l'ouverture. Sans recharger la page. */
+async function relireLesDonnees(page) {
     await page.evaluate(async () => {
         await window.db.flush();
         const actif = (window.db.getSync('trimestres', []) || []).find((t) => t && t.actif);
         if (actif) window.trimestreActif = actif.id;
         if (window.invaliderCachePratique) window.invaliderCachePratique();
-        window.VueSimple.demarrer();
+        window.afficherSection('accueil');
+        window.redessinerAccueilSiVisible();
     });
 }
 
@@ -76,12 +66,12 @@ async function auRepos(page) {
 }
 
 const ecran = (page, nom) => page.locator(`#simple-${nom}-contenu`);
-const allerA = async (page, nom) => { await page.locator(`.navigation-vue-simple [data-onglet="simple-${nom}"]`).click(); await expect(page.locator(`#section-simple-${nom}`)).toBeVisible(); };
+const allerA = versLEtape;
 const caseTn = (page, rangee, colonne) => page.locator(`#vs-tableau-hote tbody tr:nth-child(${rangee}) td.tn-cellule:nth-of-type(${colonne}) .tn-case`);
 const noteTn = (page, rangee) => page.locator(`#vs-tableau-hote tbody tr:nth-child(${rangee}) .tn-note-valeur`);
 
 async function collerLaClasse(page) {
-    await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+    await versLEtape(page, 'classe');
     await page.fill('#vs-liste', LISTE);
     await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
     await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
@@ -169,17 +159,17 @@ async function novice(page) {
     await expect(noteTn(page, 1)).toHaveText('78,3');   // toutes les productions : E (100), M (75), D (60) → 235 / 3 = 78,3
 }
 
-/** L'empreinte des données : toutes les clés de `db` et tout `localStorage`, sauf le choix de la vue (qui n'est pas une donnée). */
+/** L'empreinte des données : toutes les clés de `db` et tout `localStorage`. */
 async function empreinte(page) {
-    return page.evaluate(async (cleChoix) => {
+    return page.evaluate(async () => {
         await window.db.flush();
         const cles = (await window.db.keys()).filter((c) => c !== 'laboCodex.outilsRecents').sort();   // 1.307 : les écrans récents de « Tes outils » s'écrivent d'eux-mêmes
         const base = {};
         for (const c of cles) base[c] = JSON.stringify(await window.db.get(c, null));
         const local = {};
-        Object.keys(window.localStorage).sort().forEach((k) => { if (k !== cleChoix && k !== 'laboCodex.outilsRecents') local[k] = window.localStorage.getItem(k); });
+        Object.keys(window.localStorage).sort().forEach((k) => { if (k !== 'laboCodex.outilsRecents') local[k] = window.localStorage.getItem(k); });
         return { compte: cles.length, base, local };
-    }, CLE_CHOIX);
+    });
 }
 
 function differences(avant, apres) {
@@ -192,57 +182,42 @@ function differences(avant, apres) {
     return diff;
 }
 
-async function basculer(page, vue) {
-    await page.locator('#entete-menu-bouton').click();
-    await page.locator(vue === 'simple' ? '#menu-vue-simple' : '#menu-vue-etendue').click();
-    await expect(page.locator('body')).toHaveClass(vue === 'simple' ? /vue-simple/ : /^(?!.*vue-simple)/);
-}
-
-/** Ce qu'un utilisateur lit à l'écran : le texte rendu, et les libellés portés par les éléments visibles. */
+/** Ce qu'on lit d'un écran allégé (ou de la démarche, à l'accueil) et de la fenêtre qu'il ouvre : le texte rendu, et les libellés portés par ses éléments visibles. */
 async function ceQuiSeLit(page) {
-    return page.evaluate(([toleres, criteres]) => {
-        const visibles = [...document.querySelectorAll('body *')].filter((n) => (n.checkVisibility ? n.checkVisibility() : n.offsetParent !== null));
+    return page.evaluate((criteres) => {
+        const racines = [document.querySelector('.section-vue-simple.active') || document.querySelector('#aud'), document.querySelector('.tc-fenetre')].filter(Boolean);
+        const visibles = racines.flatMap((r) => [...r.querySelectorAll('*')]).filter((n) => (n.checkVisibility ? n.checkVisibility() : n.offsetParent !== null));
         const attributs = visibles.map((n) => ['title', 'aria-label', 'placeholder', 'alt'].map((a) => n.getAttribute(a)).filter(Boolean).join(' | ')).filter(Boolean);
-        let texte = document.body.innerText;
+        let texte = racines.map((r) => r.innerText).join('\n');
         // « critère » retiré du texte des zones des cibles, et d'elles seules (le reste de leur texte est lu).
         criteres.forEach((sel) => document.querySelectorAll(sel).forEach((n) => { const t = n.innerText; if (t) texte = texte.split(t).join(t.replace(/crit[èe]res?/gi, '')); }));
-        // Le texte hors des endroits où « codex » est toléré : celui de ces éléments est retiré du texte lu.
-        let horsToleres = texte;
-        toleres.forEach((sel) => document.querySelectorAll(sel).forEach((n) => { const t = n.innerText; if (t) horsToleres = horsToleres.split(t).join(''); }));
-        return { texte, horsToleres, attributs: attributs.join('\n') };
-    }, [OU_CODEX_EST_TOLERE, OU_CRITERE_SE_LIT]);
+        return { texte, attributs: attributs.join('\n') };
+    }, OU_CRITERE_SE_LIT);
 }
 
 async function aucunMotInterdit(page, ou) {
     const lu = await ceQuiSeLit(page);
+    expect(lu.texte.trim().length, `${ou} : rien à lire`).toBeGreaterThan(20);
     const motDans = (t) => { const m = t.match(MOTS_INTERDITS); return m ? `${ou} : « ${m[0]} » dans « ${t.slice(Math.max(0, m.index - 60), m.index + 60).replace(/\s+/g, ' ')} »` : null; };
     expect(motDans(lu.texte)).toBeNull();
     expect(motDans(lu.attributs)).toBeNull();
-    // Aucun chemin vers un écran de la vue étendue (« Conception › Pratiques », « Cadre › Trimestre ») : elle n'est pas affichée.
+    // Aucun chemin vers un écran complet (« Conception › Pratiques », « Cadre › Trimestre ») : le lien du bas y mène.
     const chemin = lu.texte.match(/[^\n]*›[^\n]*/);
-    expect(chemin ? `${ou} : un chemin de la vue étendue, « ${chemin[0].trim().slice(0, 120)} »` : null).toBeNull();
-    // « codex » : toléré dans la seule phrase qui l'introduit.
+    expect(chemin ? `${ou} : un chemin, « ${chemin[0].trim().slice(0, 120)} »` : null).toBeNull();
     const eleve = (lu.texte + '\n' + lu.attributs).match(MOT_ELEVE);
     expect(eleve ? `${ou} : « ${eleve[0]} » se lit, au lieu de « étudiant·e »` : null).toBeNull();
-    const sansLaPhrase = lu.horsToleres.split(PHRASE_CODEX).join('');
-    const codex = sansLaPhrase.match(/codex/i);
-    expect(codex ? `${ou} : « codex » dans « ${sansLaPhrase.slice(Math.max(0, codex.index - 60), codex.index + 60).replace(/\s+/g, ' ')} »` : null).toBeNull();
+    const vue = lu.texte.match(/codex|vue (simple|étendue)/i);
+    expect(vue ? `${ou} : « ${vue[0]} » se lit` : null).toBeNull();
 }
 
 test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
-    test('1 à 9 : de l\'application vide à la note, à la sauvegarde, à la vue étendue, et retour', async ({ page }) => {
+    test('1 à 9 : de l\'application vide à la note, à la sauvegarde, aux écrans complets, et retour', async ({ page }) => {
         test.setTimeout(120000);
         const erreurs = await ouvrir(page);
 
-        // 1. Application vide : vue simple, accueil à quatre cartes.
-        await expect(page.locator('body')).toHaveClass(/vue-simple/);
-        await expect(page.locator('#section-simple-accueil')).toBeVisible();
-        await expect(ecran(page, 'accueil').locator('.vs-titre')).toHaveText('La notation alternative, simplifiée');   // Grégoire, 10 nov., 13 h 39
-        await expect(ecran(page, 'accueil').locator('.vs-etape')).toHaveCount(4);
-        await expect(page.locator('.navigation-vue-simple button')).toHaveText(['Accueil', 'Listes', 'Pratique de notation', 'Résultats', 'Note finale']);   // ↻ 29 nov. 2026 (texte 1) ; « Listes » le 8 déc. 2026
-        await expect(page.locator('.navigation-principale:not(.navigation-vue-simple)')).toBeHidden();
-        await expect(page.locator('#btn-codex .codex-label-btn')).toHaveText('Sauvegarder');
-        await expect(page.locator('#btn-codex')).toHaveAttribute('aria-label', 'Sauvegarder');
+        // 1. Application vide : l'accueil, la démarche et ses quatre étapes.
+        await expect(page.locator('#aud .aud-nom')).toHaveText('Construire une note');
+        await expect(page.locator('#aud .aud-etape')).toHaveCount(4);
 
         // 2. Il colle sa liste : trimestre, cours et groupe se créent en coulisse, sans rien d'inventé.
         await collerLaClasse(page);
@@ -330,10 +305,9 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         expect(contenu.split(/\r?\n/).find((l) => l.includes('9990001'))).toContain('87.5');
         expect(contenu.split(/\r?\n/).filter((l) => /^"?999000\d/.test(l))).toHaveLength(4);
 
-        // 7. Il sauvegarde : même place, même point d'état ; la phrase à l'ouverture ; un fichier s'écrit.
+        // 7. Il sauvegarde : la phrase qui introduit le codex ; un fichier s'écrit.
         await page.locator('#btn-codex').click();
-        await expect(page.locator('#codex-menu-statut-haut .vs-phrase-sauvegarder')).toHaveText(PHRASE_CODEX);
-        await expect(page.locator('#codex-menu .codex-menu-item:visible')).toHaveText([/Enregistrer dans un fichier/, /Ouvrir un fichier…/]);
+        await expect(page.locator('#codex-menu-statut-haut .codex-statut-phrase')).toHaveText('Tes données restent dans ce navigateur. Enregistre-les dans un fichier, ton codex, pour ne pas les perdre et pour les rouvrir ailleurs.');
         // La fenêtre de choix du navigateur ne s'ouvre pas sans écran : un fichier en mémoire la remplace et compte ses écritures
         // (le remplaçant des bancs du codex, 1007-codex-a-part-avant-suppression.spec.js). L'aperçu, lui, est le vrai.
         await page.evaluate(() => {
@@ -342,27 +316,21 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
                 return { async write(blob) { window.__ecritures.push({ fichier: suggestedName, octets: blob.size }); }, async close() {}, async abort() {} };
             } });
         });
-        await page.locator('.codex-menu-item--simple[data-action="Codex.actionEnregistrer"]').click();
+        await page.locator('#codex-menu .codex-menu-item[data-action="Codex.actionEnregistrer"]').click();
         await page.locator('.modal-js-overlay button', { hasText: 'Mettre à jour' }).click();
         await expect.poll(() => page.evaluate(() => window.__ecritures.length), { timeout: 20000 }).toBe(1);
         const ecriture = await page.evaluate(() => window.__ecritures[0]);
         expect(ecriture.octets).toBeGreaterThan(1000);
         await page.locator('#btn-codex').click();
-        await expect(page.locator('#codex-menu-statut-haut')).toContainText('Ton fichier est à jour.');
+        await expect(page.locator('#codex-menu-statut-haut')).toContainText('Ton codex est à jour');
+        await expect(page.locator('#codex-menu-statut-haut .codex-statut-phrase')).toHaveCount(0);   // la phrase, tant qu'il n'y a pas de codex
         await page.locator('#btn-codex').click();
 
-        // 8. Il passe à la vue étendue : sa classe, sa pratique et ses résultats y sont, sans perte ni doublon.
-        // Ici on VISITE des écrans de la vue étendue, qui recalculent des indices dérivés (comportement d'avant le lot) : la
-        // comparaison porte donc sur ce que l'enseignant a donné. La bascule seule, octet pour octet : le bloc suivant.
+        // 8. Il visite les écrans complets : sa classe, sa pratique et ses résultats y sont, sans perte ni doublon. Ces écrans
+        // recalculent des indices dérivés : la comparaison porte donc sur ce que l'enseignant a donné.
         const sesDonnees = (e) => Object.fromEntries(Object.entries(e.base).filter(([k]) => !k.startsWith('demo_') && /^(trimestres|cours|groupeCoursActif|.*_(groupeEtudiants|groupesCours|pratiquesConfigurables|productions|evaluationsSauvegardees|echellesTemplates))$/.test(k)));
         const avant = await empreinte(page);
         expect(Object.keys(sesDonnees(avant)).length).toBe(9);
-        await basculer(page, 'etendue');
-        await expect(page.locator('#section-accueil')).toBeVisible();
-        await expect(page.locator('.navigation-principale:not(.navigation-vue-simple)')).toBeVisible();
-        await expect(page.locator('.navigation-vue-simple')).toBeHidden();
-        await expect(page.locator('#btn-codex .codex-label-btn')).toHaveText('Codex');
-        await expect(page.locator('#codex-indicateur')).toBeVisible();   // le même point d'état, dans les deux vues
         await page.evaluate(() => window.naviguerVers('evaluations', 'tableau'));   // sa sous-section depuis le 11 nov. 2026
         await expect(page.locator('#tableau-notation-hote .tn-case')).toHaveCount(12);
         await expect(page.locator('#tableau-notation-hote tbody tr:nth-child(1) .tn-note-valeur')).toHaveText('87,5');
@@ -374,10 +342,9 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await page.evaluate(() => window.naviguerVers('conception', 'productions'));
         await expect(page.locator('#conception-productions')).toContainText('Production 3');
 
-        // 9. Il revient à la vue simple : idem.
-        await basculer(page, 'simple');
-        await expect(page.locator('#section-simple-accueil')).toBeVisible();
-        await expect(ecran(page, 'accueil').locator('.vs-etape-etat')).toHaveText(['4 étudiant·es', 'Hybride']);   // ↻ 29 nov. 2026 (décision de Grégoire, 9 h 58) : la famille DÉDUITE, plus le titre d'une carte — la règle a été réglée plus haut sur « N meilleures », la pratique « Cumulative par niveaux » se lit donc « Hybride »
+        // 9. Il revient à l'accueil, puis aux étapes : idem.
+        await versLAccueil(page);
+        await expect(page.locator('#aud .aud-etape-etat')).toHaveText(['4 étudiant·es', 'Hybride']);   // la famille DÉDUITE (29 nov. 2026) : la règle a été réglée plus haut sur « N meilleures »
         await allerA(page, 'resultats');
         await expect(page.locator('#vs-tableau-hote .tn-case')).toHaveCount(12);
         await expect(noteTn(page, 1)).toHaveText('87,5');
@@ -386,7 +353,7 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         expect(erreurs).toEqual([]);
     });
 
-    test('au rechargement, celui qui a bâti sa classe en vue simple y reste ; la vue étendue choisie reste aussi', async ({ page }) => {
+    test('au rechargement, la démarche est là, au même avancement', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await collerLaClasse(page);
         // LE SEUL ESSAI QUI RECHARGE : le rechargement est son sujet. Rien n'est mesuré autour : les écritures sont vidées
@@ -394,14 +361,8 @@ test.describe('Vue simple · le parcours d\'un nouvel arrivant', () => {
         await page.evaluate(() => window.db.flush());
         await page.reload();
         await attendreApplication(page);
-        await expect(page.locator('body')).toHaveClass(/vue-simple/);
-        await expect(ecran(page, 'accueil').locator('.vs-etape-etat').first()).toHaveText('4 étudiant·es');
-        await basculer(page, 'etendue');
-        await page.evaluate(() => window.db.flush());
-        await page.reload();
-        await attendreApplication(page);
-        await expect(page.locator('body')).not.toHaveClass(/vue-simple/);
-        await expect(page.locator('#section-accueil')).toBeVisible();
+        await expect(page.locator('#aud .aud-etape-etat').first()).toHaveText('4 étudiant·es');
+        await expect(page.locator('#aud .aud-etape--faite')).toHaveCount(1);
         expect(erreurs).toEqual([]);
     });
 
@@ -450,7 +411,7 @@ function listeLea(sep) {
 }
 
 async function collerLea(page, texte) {
-    await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+    await versLEtape(page, 'classe');
     await page.fill('#vs-liste', texte);
     await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
 }
@@ -508,59 +469,6 @@ async function nouveauGroupe(page, nomCours, liste) {
     // Le geste écrit en plusieurs temps (cours, groupe, étudiant·es) : rien ne se lit en base avant son message.
     await expect(ecran(page, 'classe').locator('.vs-succes')).toBeVisible();
 }
-
-test.describe('Vue simple · l\'accueil : le titre et « À propos » (Grégoire, 10 nov. et 8 déc. 2026)', () => {
-    test('le titre et la note sont à l\'accueil de la vue simple, absents de la vue étendue ; « Sauvegarder » est le mot du bouton', async ({ page }) => {
-        const erreurs = await ouvrir(page);
-        const accueil = ecran(page, 'accueil');
-        await expect(accueil.locator('.vs-titre')).toHaveText('La notation alternative, simplifiée');
-        await expect(accueil.locator('.vs-intro')).toHaveText('Quatre étapes, de ta liste d’étudiant·es à ta note finale.');
-        // 8 déc. 2026 : la note devient la quatrième colonne de « À propos », au bas de l'accueil.
-        // ↻ 8 déc. 2026, 19 h 02 (Grégoire) : la vue simple prend l'« À propos » de la vue étendue, mot pour mot ; la note
-        // de confidentialité y cède la place à « Un accès sécuritaire ». Repliable, ouvert la première fois.
-        const note = accueil.locator('.vs-apropos');
-        await expect(note.locator('.apropos-intertitre')).toHaveText(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire', 'Besoin d’un coup de main ?', 'Une communauté de pratique']);   // ↻ 14 déc. 2026 (1.274.0) : les deux intertitres d'« À propos » ajoutés par la 1.273.3
-        await expect(note.locator('section:not(.apropos-aide)').last()).toContainText('Tes données Luciole ne transitent par aucun serveur');   // ↻ 1.278.0 (règle 18 cas 2) : la colonne « Un accès sécuritaire », texte final validé par Grégoire le 16 déc. (CADRAGE-2026-12-16-mesure-usage-plausible.md § 7) · ↻ 1.274.0 : « À propos » finit par la rangée de l'aide (1.273.3)
-        await expect(note.locator('.banniere-bienvenue-toggle')).toHaveAttribute('aria-expanded', 'true');
-        await expect(note.locator('.accueil-porte')).toHaveCount(0);
-        await expect(page.locator('#btn-codex')).toContainText('Sauvegarder');
-        // Sous les quatre cartes, pas au-dessus.
-        const ordre = await page.evaluate(() => {
-            const n = document.querySelector('#simple-accueil-contenu .vs-apropos');
-            const cartes = document.querySelector('#simple-accueil-contenu .vs-etapes');
-            return !!(cartes.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING);
-        });
-        expect(ordre).toBe(true);
-        await basculer(page, 'etendue');
-        const visibles = await page.evaluate(() => {
-            const vus = (texte) => [...document.querySelectorAll('body *')].filter((n) => n.children.length === 0 && n.checkVisibility && n.checkVisibility() && (n.textContent || '').includes(texte)).length;
-            const vs = document.querySelector('.vs-apropos');
-            return { titre: vus('La notation alternative, simplifiée'), note: !!(vs && vs.checkVisibility && vs.checkVisibility()) };
-        });
-        expect(visibles).toEqual({ titre: 0, note: false });
-        expect(erreurs).toEqual([]);
-    });
-
-    for (const [largeur, hauteur] of [[820, 1180], [390, 844]]) {
-        test(`à ${largeur} px, la note ne pousse pas les cartes hors de l'écran et ne déborde pas`, async ({ page }) => {
-            await page.setViewportSize({ width: largeur, height: hauteur });
-            const erreurs = await ouvrir(page);
-            await auRepos(page);
-            const m = await page.evaluate(() => {
-                const r = (sel) => document.querySelector(sel).getBoundingClientRect();
-                const premiere = r('#simple-accueil-contenu .vs-etape');
-                const note = r('#simple-accueil-contenu .vs-apropos');
-                return { premiereEnHaut: premiere.top, hauteur: innerHeight, noteGauche: note.left, noteDroite: note.right, largeur: document.documentElement.clientWidth,
-                    defilementHorizontal: document.documentElement.scrollWidth > document.documentElement.clientWidth };
-            });
-            expect(m.premiereEnHaut).toBeLessThan(m.hauteur);   // la première carte reste dans le premier écran
-            expect(m.noteGauche).toBeGreaterThanOrEqual(0);
-            expect(m.noteDroite).toBeLessThanOrEqual(m.largeur);
-            expect(m.defilementHorizontal).toBe(false);
-            expect(erreurs).toEqual([]);
-        });
-    }
-});
 
 test.describe('Vue simple · plusieurs groupes', () => {
     test('deux groupes créés en vue simple gardent chacun leurs étudiant·es ; le sélecteur paraît à deux, sur Classe, Résultats et Note finale', async ({ page }) => {
@@ -660,7 +568,7 @@ test.describe('Vue simple · plusieurs groupes', () => {
 test.describe('Vue simple · les gestes tiennent', () => {
     test('deux clics de suite ne créent ni deux cours, ni deux pratiques, ni deux colonnes', async ({ page }) => {
         const erreurs = await ouvrir(page);
-        await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+        await versLEtape(page, 'classe');
         await page.fill('#vs-liste', LISTE);
         await page.evaluate(() => { const b = document.querySelector('#simple-classe-contenu [data-action="VueSimple.creerClasse"]'); b.click(); b.click(); });
         await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
@@ -692,12 +600,12 @@ test.describe('Vue simple · les gestes tiennent', () => {
         expect(erreurs).toEqual([]);
     });
 
-    test('un geste commun qui ouvre un écran de la vue étendue ramène à la vue simple (on ne s\'y retrouve pas sans barre)', async ({ page }) => {
+    test('depuis une étape, un geste commun qui ouvre un écran complet y mène, et l\'étape ne le reprend pas', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await collerLaClasse(page);
         await page.evaluate(() => window.naviguerVers('calendrier', 'trimestre'));   // ce que fait « Trimestres », dans le bandeau d'un trimestre clos
-        await expect(page.locator('#section-simple-classe')).toBeVisible();
-        await expect(page.locator('#section-calendrier')).toBeHidden();
+        await expect(page.locator('#section-calendrier')).toBeVisible();
+        await expect(page.locator('#section-simple-classe')).toBeHidden();
         expect(erreurs).toEqual([]);
     });
 });
@@ -878,10 +786,8 @@ test.describe('Vue simple · A. par standards, les niveaux se règlent', () => {
             window.db.setSync('trimestreActif', T);
             window.db.setSync('groupeCoursActif', { id: 'GC_A', trimestreId: T });
             window.db.setSync('infoCours', { id: 'c-a', codeCours: 'FIC201', groupe: '01', _groupeCoursId: 'GC_A' });   // security-ok: fixture
-            window.localStorage.setItem('laboCodex.vue', 'simple');
         });
-        await redemarrerLaVue(page);
-        await expect(page.locator('body')).toHaveClass(/vue-simple/);
+        await relireLesDonnees(page);
         const lire = () => page.evaluate(() => ({
             commune: JSON.stringify(window.db.getSync('avs2_echellesTemplates', []).find((e) => e.id === 'E_COMMUNE')),
             b: JSON.stringify(window.db.getSync('avs2_pratiquesConfigurables', []).find((p) => p.id === 'std-b')),
@@ -1049,10 +955,8 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
             window.db.setSync('trimestreActif', T);
             window.db.setSync('groupeCoursActif', { id: 'GC_A', trimestreId: T });
             window.db.setSync('infoCours', { id: 'c-a', codeCours: 'FIC301', groupe: '01', _groupeCoursId: 'GC_A' });   // security-ok: fixture
-            window.localStorage.setItem('laboCodex.vue', 'simple');
         });
-        await redemarrerLaVue(page);
-        await expect(page.locator('body')).toHaveClass(/vue-simple/);
+        await relireLesDonnees(page);
         const lire = () => page.evaluate(() => JSON.stringify(window.db.getSync('avs3_evaluationsSauvegardees', [])));
         const avant = await lire();
         await regler(page, 'niveaux');
@@ -1093,8 +997,7 @@ test.describe('Vue simple · les seuils, la mise à jour des valeurs, les colonn
         const dansB = await lire();
         await page.keyboard.press('Control+z');
         expect(await lire()).toBe(dansB);
-        // Ni depuis la vue étendue.
-        await basculer(page, 'etendue');
+        // Ni depuis l'écran complet.
         await page.evaluate(() => window.naviguerVers('evaluations', 'tableau'));
         await expect(page.locator('#tableau-notation-hote #tn-annuler')).toBeDisabled();
         expect(await page.evaluate(() => window.TableauNotation.annuler())).toBe('rien');
@@ -1383,7 +1286,7 @@ test.describe('Vue simple · la note d\'un palier n\'a pas de plafond ; les cibl
     });
 
     for (const [largeur, hauteur] of [[1180, 820], [820, 1180]]) {
-        test(`à ${largeur} px, tout ce qui se touche en vue simple mesure 46 px au moins (deux de plus que le plancher : l'arrondi de WebKit)`, async ({ page }) => {
+        test(`à ${largeur} px, tout ce qui se touche dans les écrans allégés mesure 46 px au moins (deux de plus que le plancher : l'arrondi de WebKit)`, async ({ page }) => {
             test.setTimeout(120000);
             await page.setViewportSize({ width: largeur, height: hauteur });
             const erreurs = await ouvrir(page);
@@ -1394,15 +1297,12 @@ test.describe('Vue simple · la note d\'un palier n\'a pas de plafond ; les cibl
                 const liste = await page.evaluate(() => {
                     const visibles = (sel) => [...document.querySelectorAll(sel)].filter((n) => n.checkVisibility && n.checkVisibility());
                     const cibles = visibles('.vs-page button, .vs-page a[href], .vs-page select, .vs-page textarea, .vs-page summary, .vs-page label.vs-choix, .vs-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), '
-                        + '.navigation-vue-simple button, .entete-actions > button, .entete-actions .entete-bouton-icone, #btn-codex, #entete-menu-panneau button, #codex-menu button');
+                        + '.vs-chaine button');
                     return cibles.map((n) => { const r = n.getBoundingClientRect(); return { quoi: (n.getAttribute('aria-label') || n.textContent || n.id || n.tagName).trim().slice(0, 40), l: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 }; });
                 });
                 expect(liste.length).toBeGreaterThan(0);
                 liste.filter((c) => c.h < 46 || c.l < 46).forEach((c) => tropPetites.push(`${ou} : « ${c.quoi} » ${c.l} × ${c.h}`));
             };
-            await mesurer('accueil vide');
-            await page.locator('#entete-menu-bouton').click(); await mesurer('menu'); await page.keyboard.press('Escape');
-            await page.locator('#btn-codex').click(); await mesurer('Sauvegarder'); await page.locator('#btn-codex').click();
             await allerA(page, 'classe'); await mesurer('classe avant');
             await allerA(page, 'accueil');
             await collerLaClasse(page); await mesurer('classe créée');
@@ -1430,63 +1330,12 @@ test.describe('Vue simple · la note d\'un palier n\'a pas de plafond ; les cibl
     }
 });
 
-test.describe('Vue simple · la vue voyage avec le fichier', () => {
-    test('un fichier enregistré depuis la vue simple porte la marque ; ouvert sur un appareil sans choix, il s\'ouvre en vue simple ; le choix de l\'appareil prime', async ({ page }) => {
-        test.setTimeout(90000);
-        const erreurs = await ouvrir(page);
-        await collerLaClasse(page);
-        const avant = await empreinte(page);
-        // Le fichier, tel que « Enregistrer dans un fichier » le prépare.
-        const marques = await page.evaluate(async () => {
-            window.SecuriteExportPreview.previewZipEtConfirmer = async () => true;
-            const lireMarque = async () => { const r = await window.Codex.generer({}); const zip = await window.JSZip.loadAsync(r.blob); return JSON.parse(await zip.file('donnees.json').async('string')).vueDuFichier; };
-            const simple = await lireMarque();
-            window.__fichier = (await window.Codex.generer({})).blob;
-            return { simple, dansLesDonnees: window.db.getSync('vueDuFichier', 'absente') };
-        });
-        expect(marques).toEqual({ simple: 'simple', dansLesDonnees: 'absente' });   // préparer le fichier pose la marque dans le FICHIER seulement
-        expect(differences(avant, await empreinte(page))).toEqual([]);            // préparer le fichier n'écrit rien non plus
-        // Un appareil qui n'a fait aucun choix ouvre ce fichier.
-        await page.evaluate(async () => {
-            window.localStorage.removeItem('laboCodex.vue');
-            await window.Codex.charger(new File([window.__fichier], 'fichier-fictif.zip', { type: 'application/zip' }));
-            await window.db.flush();
-        });
-        expect(await page.evaluate(() => window.localStorage.getItem('laboCodex.vue'))).toBeNull();
-        expect(await page.evaluate(() => window.db.getSync('vueDuFichier', 'absente'))).toBe('simple');   // ouvrir un fichier apporte ses données, dont sa marque
-        await redemarrerLaVue(page);   // le choix de la vue, refait comme au démarrage
-        await expect(page.locator('body')).toHaveClass(/vue-simple/);
-        await expect(ecran(page, 'accueil').locator('.vs-etape-etat').first()).toHaveText('4 étudiant·es');
-        // Le choix fait sur l'appareil prime : la vue étendue choisie reste, malgré la marque.
-        await basculer(page, 'etendue');
-        await redemarrerLaVue(page);
-        await expect(page.locator('body')).not.toHaveClass(/vue-simple/);
-        // Enregistré depuis la vue étendue, le fichier porte l'autre marque.
-        expect(await page.evaluate(async () => { window.SecuriteExportPreview.previewZipEtConfirmer = async () => true; const r = await window.Codex.generer({}); const zip = await window.JSZip.loadAsync(r.blob); return JSON.parse(await zip.file('donnees.json').async('string')).vueDuFichier; })).toBe('etendue');
-        expect(erreurs).toEqual([]);
-    });
-});
-
-test.describe('Vue simple · la bascule n\'écrit rien', () => {
-    test('application vide : aller-retour, même compte et même empreinte ; seul le choix de la vue change, hors des données', async ({ page }) => {
-        const erreurs = await ouvrir(page);
-        const avant = await empreinte(page);
-        await basculer(page, 'etendue');
-        await page.evaluate(() => window.naviguerVers('calendrier', 'trimestre'));
-        await basculer(page, 'simple');
-        const apres = await empreinte(page);
-        expect(differences(avant, apres)).toEqual([]);
-        expect(apres.compte).toBe(avant.compte);
-        expect(await page.evaluate((c) => window.localStorage.getItem(c), CLE_CHOIX)).toBe('simple');
-        expect(await page.evaluate(async (c) => (await window.db.keys()).includes(c), CLE_CHOIX)).toBe(false);   // le choix n'est pas dans `db` : il ne voyage pas avec le codex
-        expect(erreurs).toEqual([]);
-    });
-
-    test('avec la classe, la pratique et des résultats : deux aller-retour, rien ne bouge', async ({ page }) => {
+test.describe('Vue simple · lire n\'écrit rien', () => {
+    test('avec la classe, la pratique et des résultats : deux aller-retour entre l\'accueil et les étapes, rien ne bouge', async ({ page }) => {
         test.setTimeout(90000);
         const erreurs = await ouvrir(page);
         await novice(page);
-        // Le recalcul différé des indices (1,2 s après la dernière saisie) est une écriture du tableau, pas de la bascule :
+        // Le recalcul différé des indices (1,2 s après la dernière saisie) est une écriture du tableau, pas de la visite :
         // on attend que l'empreinte ne bouge plus d'une mesure à la suivante (1,5 s d'écart).
         let precedente = null;
         await expect.poll(async () => {
@@ -1497,8 +1346,7 @@ test.describe('Vue simple · la bascule n\'écrit rien', () => {
         }, { intervals: [1500], timeout: 20000 }).toBe(true);
         const avant = await empreinte(page);
         for (let i = 0; i < 2; i++) {
-            await basculer(page, 'etendue');
-            await basculer(page, 'simple');
+            await versLAccueil(page);
             await allerA(page, 'resultats');
             await allerA(page, 'note');
         }
@@ -1510,23 +1358,17 @@ test.describe('Vue simple · la bascule n\'écrit rien', () => {
 });
 
 test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
-    test('novice : aucun écran atteignable ne porte un mot de la liste (« codex » dans la seule phrase qui l\'introduit)', async ({ page }) => {
+    test('novice : aucun écran atteignable ne porte un mot de la liste (ni « codex », ni le nom d\'une vue)', async ({ page }) => {
         test.setTimeout(120000);
         const erreurs = await ouvrir(page);
-        // Application vide : les cinq écrans, le menu, « Sauvegarder ».
+        // Application vide : la démarche, puis les quatre écrans.
         for (const nom of ['accueil', 'classe', 'pratique', 'resultats', 'note']) {
             await allerA(page, nom);
             await aucunMotInterdit(page, `vide › ${nom}`);
         }
-        await page.locator('#entete-menu-bouton').click();
-        await aucunMotInterdit(page, 'vide › menu');
-        await page.keyboard.press('Escape');
-        await page.locator('#btn-codex').click();
-        await aucunMotInterdit(page, 'vide › Sauvegarder');
-        await page.locator('#btn-codex').click();
         await allerA(page, 'accueil');
         // Une liste refusée, puis la classe.
-        await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+        await versLEtape(page, 'classe');
         await page.fill('#vs-liste', '123, Trop, Court');
         await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
         await aucunMotInterdit(page, 'classe › liste refusée');
@@ -1561,13 +1403,6 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
             await allerA(page, nom);
             await aucunMotInterdit(page, `novice › ${nom}`);
         }
-        await page.locator('#btn-codex').click();
-        await aucunMotInterdit(page, 'novice › Sauvegarder');
-        // Le geste d'enregistrement : « codex » y est toléré (l'aperçu, nommé plus haut) ; les autres mots, non.
-        await page.locator('.codex-menu-item--simple[data-action="Codex.actionEnregistrer"]').click();
-        await expect(page.locator('.modal-js-overlay')).toContainText('Mettre à jour le codex');
-        await aucunMotInterdit(page, 'novice › aperçu de l\'enregistrement');
-        await page.locator('.modal-js-overlay button', { hasText: 'Annuler' }).click();
         // Les réglages, ouverts un à un, et un refus.
         for (const quoi of ['regle', 'niveaux']) {
             await regler(page, quoi);
@@ -1630,39 +1465,28 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
         expect(erreurs).toEqual([]);
     });
 
-    test('aucun parcours ne se lance ni ne se propose ; le menu ne porte que le thème, « Vue étendue » et « Vue d’orthopédagogie »', async ({ page }) => {
+    test('le menu : une seule liste de lignes, sans bascule ; aucun parcours ne se lance de lui-même dans les étapes', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await page.locator('#entete-menu-bouton').click();
-        // ↻ 2 déc. 2026 (1.264.0) : la ligne « Vue d’orthopédagogie » ferme le menu, toujours offerte (6055e53a7 ; jugée par
-        // ortho-menu-vue-orthopedagogie). Rien d'autre : ni parcours, ni démo, ni Assistance.
-        await expect(page.locator('#entete-menu-panneau > button:visible')).toHaveText([/^\s*Mode sombre\s*$/, /^\s*Vue étendue\s*Toutes les fonctions\s*$/, /^\s*Vue des services d’aide\s*Crée ton service d’aide\s*$/]);   // ↻ 27 déc. 2026 : le thème est une ligne du menu   // ↻ 10 déc. 2026 (services d'aide, S3 et S5)
-        await expect(page.locator('#entete-menu-panneau > :visible:not(button):not([role="separator"])')).toHaveCount(0);
-        await expect(page.locator('#btn-assistance-menu')).toBeHidden();
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Mode sombre/, /Réglages/, /Vue des services d’aide/]);
+        await expect(page.locator('#entete-menu-panneau .entete-menu-filet:visible')).toHaveCount(1);
         await page.keyboard.press('Escape');
-        // La préférence d'accompagnement est ALLUMÉE (elle l'est chez qui a suivi une visite) : en vue simple, elle ne répond pas.
-        await page.evaluate(() => window.accompagnement.definirActif(true));
-        expect(await page.evaluate(() => window.accompagnement.estActif())).toBe(false);
         await collerLaClasse(page);
-        for (const nom of ['pratique', 'resultats', 'note', 'accueil']) await allerA(page, nom);
-        const propose = await page.evaluate(() => [...document.querySelectorAll('body [class*="parcours-"], body [id*="assistance"], body [class*="tour-"], body [class*="primo-aide"], body .btn-aide-contextuelle')]
-            .filter((n) => (n.checkVisibility ? n.checkVisibility() : n.offsetParent !== null)).map((n) => n.id || n.className));
-        expect(propose).toEqual([]);
-        // En vue étendue, le menu habituel, puis sous un filet, « Vue simple » ; l'Assistance y est toujours.
-        await basculer(page, 'etendue');
-        await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Mode sombre/, /Réglages/, /Vue simple\s*Ta notation seulement/, /Vue des services d’aide/]);   // ↻ 2 déc. 2026 : la ligne toujours offerte ; ↻ 10 déc. : son nom (S3)
-        await expect(page.locator('#entete-menu-panneau .entete-menu-filet:visible')).toHaveCount(2);   // ↻ 2 déc. 2026 : le filet des vues et celui de l'orthopédagogie
-        expect(await page.evaluate(() => window.accompagnement.estActif())).toBe(true);
+        for (const nom of ['pratique', 'resultats', 'note']) {
+            await allerA(page, nom);
+            const propose = await page.evaluate(() => [...document.querySelectorAll('body [class*="parcours-"], body [class*="tour-"], body [class*="primo-aide"]')]
+                .filter((n) => (n.checkVisibility ? n.checkVisibility() : n.offsetParent !== null)).map((n) => n.id || n.className));
+            expect(propose, nom).toEqual([]);
+        }
         expect(erreurs).toEqual([]);
     });
 });
 
-test.describe('Vue simple · le passage vers la vue étendue', () => {
-    test('après le parcours, chaque section de la vue étendue s\'ouvre sans erreur en console, et aucune ne reste muette', async ({ page }) => {
+test.describe('Vue simple · le passage vers les écrans complets', () => {
+    test('après le parcours, chaque écran complet s\'ouvre sans erreur en console, et aucune ne reste muette', async ({ page }) => {
         test.setTimeout(180000);
         const erreurs = await ouvrir(page);
         await novice(page);
-        await basculer(page, 'etendue');
         const sections = await page.evaluate(() => Object.entries(configurationsOnglets).map(([s, items]) => [s, items.map((i) => i.id)]));
         expect(sections.map((s) => s[0])).toEqual(['accueil', 'conception', 'calendrier', 'suivi', 'evaluations', 'animation', 'labo', 'aide', 'reglages']);   // ↻ 27 déc. 2026 : « Animation », onglet principal
         const muettes = [];
@@ -1719,20 +1543,17 @@ test.describe('Vue simple · quelqu\'un qui a déjà des données', () => {
         window.db.setSync('infoCours', { id: 'c-std', codeCours: 'FIC101', groupe: '01', _groupeCoursId: 'GC_STD' });
     }
 
-    test('au démarrage, la vue étendue ; en vue simple, ses groupes par standards, et un mot pour les autres', async ({ page }) => {
+    test('dans les étapes, ses groupes par standards, et un mot pour les autres', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await page.evaluate(semer);
-        await redemarrerLaVue(page);
-        await expect(page.locator('body')).not.toHaveClass(/vue-simple/);   // l'application porte des données : étendue
-        await expect(page.locator('#section-accueil')).toBeVisible();
-        await basculer(page, 'simple');
+        await relireLesDonnees(page);
         await allerA(page, 'resultats');
         await expect(ecran(page, 'resultats').locator('.vs-select option')).toHaveText(['Cours fictif A · groupe 01', 'Cours fictif B · groupe 02 (autre pratique)']);
-        await expect(ecran(page, 'resultats').locator('.vs-note')).toHaveText('Un groupe dont la pratique n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) se suit en vue étendue.');
+        await expect(ecran(page, 'resultats').locator('.vs-note')).toHaveText('Un groupe dont la pratique n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) se suit dans l’écran complet.');
         await expect(page.locator('#vs-tableau-hote .tn-production-titre')).toHaveText(['Production fictive']);
         await ecran(page, 'resultats').locator('.vs-select').selectOption('GC_SOM');
         // ↻ 2 déc. 2026 : ce groupe a une cumulative qui n'inscrit pas en points, sans résultat encore — le tableau nomme la condition et le geste.
-        await expect(page.locator('#vs-tableau-hote .tn-etat-vide')).toHaveText('Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit en vue étendue. Pour inscrire tes résultats ici, ouvre sa fiche en vue étendue et choisis « En points » sous « L’inscription des résultats ».');
+        await expect(page.locator('#vs-tableau-hote .tn-etat-vide')).toHaveText('Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit dans l’écran complet. Pour inscrire tes résultats ici, ouvre sa fiche dans l’écran complet et choisis « En points » sous « L’inscription des résultats ».');
         await allerA(page, 'note');
         await expect(ecran(page, 'note').locator('.vs-select')).toHaveValue('GC_SOM');
         await ecran(page, 'note').locator('.vs-select').selectOption('GC_STD');
@@ -1740,77 +1561,6 @@ test.describe('Vue simple · quelqu\'un qui a déjà des données', () => {
         await allerA(page, 'pratique');
         await expect(page.locator('#vs-bloc-regle .vs-valeur')).toHaveText('La note retient toutes les productions évaluées.');
         expect(erreurs).toEqual([]);
-    });
-});
-
-// UNE SEULE BARRE, TOUJOURS (lot « en-tête, une barre », 12 nov. 2026). Vécu par Grégoire le 11 nov. : pendant le chargement,
-// l'en-tête montrait la barre de la vue étendue ET celle de la vue simple. La règle du <head> d'index.html masque les deux
-// tant que `_poser` (js/vue-simple.js) n'a pas posé « vue-posee » sur le body. Écrit et éprouvé sous Chromium (session cloud).
-test.describe('En-tête · une seule barre de navigation, y compris pendant le chargement', () => {
-    /** Ce que l'œil voit de l'en-tête : chaque barre, et la rangée du bas (`.entete-bas`). */
-    const lireEntete = (page) => page.evaluate(() => {
-        const vu = (el) => {
-            if (!el || el.getClientRects().length === 0) return false;
-            return getComputedStyle(el).visibility === 'visible';
-        };
-        return {
-            etendue: vu(document.querySelector('.entete .navigation-principale:not(.navigation-vue-simple)')),
-            simple: vu(document.querySelector('.entete .navigation-vue-simple')),
-            bas: vu(document.querySelector('.entete-bas'))
-        };
-    });
-    /** L'état d'avant le script : ni « vue-posee » ni « vue-simple » sur le body ; `feuille` dit si css/vue-simple.css est arrivée. */
-    const avantLeScript = (page, feuille) => page.evaluate((arrivee) => {
-        document.body.classList.remove('vue-posee', 'vue-simple');
-        document.querySelector('link[href*="css/vue-simple.css"]').disabled = !arrivee;
-    }, feuille);
-    /** Retire la règle du <head> (et son repli). Rend le nombre de règles retirées. */
-    const retirerLaRegleDuHead = (page) => page.evaluate(() => {
-        let n = 0;
-        for (const feuille of document.styleSheets) {
-            if (feuille.ownerNode.tagName !== 'STYLE') continue;
-            for (let i = feuille.cssRules.length - 1; i >= 0; i--) {
-                if (/vue-posee|entete-vue-repli/.test(feuille.cssRules[i].cssText)) { feuille.deleteRule(i); n++; }
-            }
-        }
-        return n;
-    });
-
-    test('après le chargement : « vue-posee » est posée, la barre étendue seule ; après la bascule, la barre simple seule', async ({ page }) => {
-        const erreurs = await ouvrir(page);
-        await page.evaluate(() => window.VueSimple.basculer('etendue'));
-        await expect(page.locator('body')).toHaveClass(/(^|\s)vue-posee(\s|$)/);
-        expect(await lireEntete(page)).toEqual({ etendue: true, simple: false, bas: true });
-
-        await page.evaluate(() => window.VueSimple.basculer('simple'));
-        await expect(page.locator('body')).toHaveClass(/(^|\s)vue-posee(\s|$)/);
-        expect(await lireEntete(page)).toEqual({ etendue: false, simple: true, bas: false });
-        expect(erreurs).toEqual([]);
-    });
-
-    test('avant le script : aucune barre, feuille arrivée ou non ; sans la règle du <head>, les deux barres', async ({ page }) => {
-        await ouvrir(page);
-        const hauteur = () => page.evaluate(() => document.querySelector('.entete').getBoundingClientRect().height);
-        await page.evaluate(() => window.VueSimple.basculer('etendue'));
-        const hauteurPosee = await hauteur();
-
-        // La feuille du bas de page n'est pas arrivée : c'est l'état où les deux barres se montraient.
-        await avantLeScript(page, false);
-        expect(await lireEntete(page)).toEqual({ etendue: false, simple: false, bas: false });
-        // La feuille est arrivée, le script n'a pas tourné : la barre étendue se montrait, même à qui a choisi la simple.
-        await avantLeScript(page, true);
-        expect(await lireEntete(page)).toEqual({ etendue: false, simple: false, bas: false });
-        // Le masque ne retire rien du flux : l'en-tête ne saute pas quand la vue se pose.
-        expect(await hauteur()).toBe(hauteurPosee);
-
-        // Le repli : si js/vue-simple.js ne s'exécute jamais, le délai échu rend l'en-tête, en vue étendue.
-        await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === 'entete-vue-repli').forEach((a) => a.finish()));
-        expect(await lireEntete(page)).toEqual({ etendue: true, simple: false, bas: true });
-
-        // La contre-épreuve, dans le banc : c'est bien la règle du <head> qui tient. Sans elle, l'état vécu revient.
-        expect(await retirerLaRegleDuHead(page)).toBe(2);
-        await avantLeScript(page, false);
-        expect(await lireEntete(page)).toEqual({ etendue: true, simple: true, bas: true });
     });
 });
 
@@ -1958,7 +1708,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         await cibleTactile(page.locator('#overlay-ui-dialogue button, #ui-dialogue-saisie'), 'La question « Annuler cette inscription »');
         await page.locator('#ui-dialogue-saisie').fill('Erreur de saisie.');
         await page.locator('#overlay-ui-dialogue .btn-supprimer').click();
-        await expect(fenetre(page).locator('.tc-annulee-simple')).toHaveText('Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de la vue étendue.');
+        await expect(fenetre(page).locator('.tc-annulee-simple')).toHaveText('Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de l’écran complet.');
         b = await lireBase(page);
         expect(b.inscriptions).toHaveLength(4);   // trois inscriptions et une annulation : rien n'est effacé
         expect(b.inscriptions[3]).toMatchObject({ type: 'annulation', inscriptionId: b.inscriptions[2].id, raison: 'Erreur de saisie.' });
@@ -2081,12 +1831,12 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
             if (!r.ok) throw new Error('inscriptions semées refusées');
             await window.db.flush();
         }, { ada: ADA, boreal: BOREAL });
-        await redemarrerLaVue(page);
+        await relireLesDonnees(page);
         const avant = await empreinte(page);
 
         await allerA(page, 'pratique');
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les poids de tes cibles ont été réglés en vue étendue : ils restent tels quels.');
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-note')).toContainText('Un second seuil, réglé en vue étendue, peut plafonner la note.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les poids de tes cibles ont été réglés dans l’écran complet : ils restent tels quels.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-note')).toContainText('Un second seuil, réglé dans l’écran complet, peut plafonner la note.');
         await aucunMotInterdit(page, 'Pratique, enrichie');
         await allerA(page, 'resultats');
         await expect(noteCible(page, 1)).toHaveText(/^55\s%\s*plafonnée$/);   // (2 × 100 + 100 + 25) / 4 = 81,25, plafonnée : C terminale à 25 < 60
@@ -2102,9 +1852,8 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         await expect(rangees.nth(0).locator('.vs-note-valeur')).toHaveText('55');
         await expect(rangees.nth(0).locator('.vs-note-detail')).toHaveText('plafonnée');
         await expect(rangees.nth(1).locator('.vs-note-valeur')).toHaveText('81,3');
-        await basculer(page, 'etendue');
-        await basculer(page, 'simple');
-        expect(differences(avant, await empreinte(page))).toEqual([]);   // lire, basculer, revenir : rien n'est écrit
+        await versLAccueil(page);
+        expect(differences(avant, await empreinte(page))).toEqual([]);   // lire, revenir : rien n'est écrit
 
         // Ajouter une cible en vue simple : les poids réglés ne bougent pas, la terminale et le critère restent.
         await regler(page, 'cibles');
@@ -2125,7 +1874,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
             await window.modifierEtAnnoncer(window.cle('pratiquesConfigurables'), (l) => l.map((x) => Object.assign({}, x, { nom: 'Par standards' })), []);
             await window.db.flush();
         });
-        await redemarrerLaVue(page);
+        await relireLesDonnees(page);
         const avant = await empreinte(page);
         await allerA(page, 'pratique');
         await expect(ecran(page, 'pratique').locator('#vs-bloc-regle')).toBeVisible();
@@ -2171,7 +1920,7 @@ const LISTE_ESSAI = '9990021, Saule, Sacha\n9990022, Tilleul, Théo';
 test.describe('Vue simple · « Par standards » trouvable (mandat du 22 nov. 2026)', () => {
     test('l’accueil nomme les trois modèles, et les cibles comme colonnes du tableau', async ({ page }) => {
         const erreurs = await ouvrir(page);
-        const textes = ecran(page, 'accueil').locator('.vs-etape-texte');
+        const textes = page.locator('#aud .aud-etape-texte');
         // ↻ 29 nov. 2026 (texte 3, accepté par Grégoire) : la carte 2 nomme les trois FAMILLES, plus les trois modèles.
         await expect(textes.nth(1)).toHaveText('Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite la pratique que tu as choisie.');   // ↻ amendement 4 (29 nov. 2026)
         await expect(textes.nth(2)).toHaveText('Inscris le résultat de chaque production dans un tableau : tes étudiant·es en lignes, tes productions ou tes cibles en colonnes.');   // ↻ lot « points » (29 nov. 2026)
@@ -2292,7 +2041,7 @@ test.describe('Vue simple · « Créer un groupe d\'essai » (décision du 22 no
         await expect(classe.locator('.vs-intro').first()).toHaveText('Cours d’essai · groupe 1 · 4 étudiant·es');
         await expect(classe.locator('.vs-table tbody td:first-child')).toHaveText(DA_ESSAI(1));
         expect(await sonEmpreinte(page, [premier])).toBe(avant);   // rien du premier groupe n'a bougé
-        await classe.locator('[data-action="VueSimple.aller"][data-param="pratique"]').click();
+        await classe.locator('.vs-suite [data-action="VueSimple.aller"][data-param="pratique"]').click();
         await expect(ecran(page, 'pratique').locator('[data-action="VueSimple.choisirFamille"]')).toHaveCount(3);   // ↻ 29 nov. 2026 : trois familles
 
         // 3. Un second groupe d'essai : « Cours d'essai 2 », une autre série de DA ; personne n'est refusé.
@@ -2320,7 +2069,7 @@ test.describe('Vue simple · « Créer un groupe d\'essai » (décision du 22 no
 
     test('à la création d\'une première classe, pas de bouton ; pendant la démonstration, ni à « Classe » ni sur « Ta pratique »', async ({ page }) => {
         const erreurs = await ouvrir(page);
-        await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+        await versLEtape(page, 'classe');
         await expect(page.locator('#vs-liste')).toBeVisible();
         await expect(ecran(page, 'classe').locator('[data-action="VueSimple.creerGroupeEssai"]')).toHaveCount(0);
         await page.fill('#vs-liste', LISTE);
@@ -2361,7 +2110,7 @@ test.describe('Vue simple · les critères d\'une cible (décision du 22 nov. 20
         // 1. Lues : chaque cible a son bouton, aucune n'a de critère ; la ligne de la vue étendue reste.
         await expect(ecran(page, 'pratique').locator('[data-action="VueSimple.ajouterCritere"]')).toHaveText(['+ Ajouter un critère', '+ Ajouter un critère']);
         await expect(ecran(page, 'pratique').locator('.vs-criteres-lus')).toHaveCount(0);
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les énoncés, les poids et les cibles terminales se règlent en vue étendue.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les énoncés, les poids et les cibles terminales se règlent dans l’écran complet.');
 
         // 2. Sous la première : le réglage s'ouvre sur une ligne de critère neuve, le curseur dedans ; l'aide B3 se lit.
         await cibleLue(page, 0).locator('[data-action="VueSimple.ajouterCritere"]').click();

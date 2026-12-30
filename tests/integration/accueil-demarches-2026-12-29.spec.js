@@ -34,7 +34,7 @@ async function ouvrir(page, largeur = 1180, clair = false) {
 const capture = async (page, nom) => { if (DOSSIER) await page.screenshot({ path: path.join(DOSSIER, nom + '.png'), fullPage: true }); };
 const demarche = (page) => page.locator('[data-demarche="construire-une-note"]');
 const etape = (page, n) => page.locator('.aud-etape').nth(n);
-const actif = (page) => page.locator('.navigation-principale:not(.navigation-vue-simple) button.actif');
+const actif = (page) => page.locator('.navigation-principale button.actif');
 const geste = (page, nom) => page.getByRole('button', { name: nom, exact: true }).locator('visible=true').first();
 const range = (page) => page.evaluate(() => db.getSync('demarchesAccueil', null));
 
@@ -59,7 +59,7 @@ async function creerLaPratique(page) {
     await expect(page.locator('#vs-bloc-cibles')).toBeVisible();
 }
 
-const auClicDeLaBarre = (page, onglet) => page.locator(`.navigation-principale:not(.navigation-vue-simple) button[data-onglet="${onglet}"]`).click();
+const auClicDeLaBarre = (page, onglet) => page.locator(`.navigation-principale button[data-onglet="${onglet}"]`).click();
 
 /** Les dates, comme le Cadre les range : le trimestre a commencé il y a trois semaines. */
 const poserLesDates = (page) => page.evaluate(() => {
@@ -153,15 +153,6 @@ test('cumulative : le premier résultat inscrit coche « Résultats » et rempli
     expect(erreurs).toEqual([]);
 });
 
-test('en vue simple, ni dates ni « Étape suivante » : ses écrans ne changent pas', async ({ page }) => {
-    await ouvrir(page);
-    await page.evaluate(() => { VueSimple.basculer('simple'); VueSimple.aller('classe'); });
-    await page.locator('#vs-liste').fill(LISTE);
-    await page.locator('[data-action="VueSimple.creerClasse"]').click();
-    await expect(pleins(page, 'classe')).toHaveText(['Choisir ma pratique']);
-    await expect(page.locator('.vs-dates, .vs-suite')).toHaveCount(0);
-});
-
 test('sans démarche choisie, l’accueil d’avant ; elle s’ajoute et se retire dans la banque, et reste au rechargement', async ({ page }) => {
     const erreurs = await ouvrir(page);
     await expect(page.locator('#aud')).toHaveCount(0);
@@ -224,7 +215,6 @@ test('de la liste à la note : les écrans allégés sous la barre complète, le
     // 1. Listes
     await collerLaListe(page);
     await expect(actif(page)).toHaveAttribute('data-onglet', 'accueil');
-    await expect(page.locator('body')).not.toHaveClass(/vue-simple/);
     expect(await page.evaluate(() => localStorage.getItem('laboCodex.vue'))).toBeNull();
     const chaine = page.locator('#simple-classe-contenu .vs-chaine .bc-etape');
     await expect(chaine).toHaveCount(4);

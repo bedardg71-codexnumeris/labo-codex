@@ -103,31 +103,13 @@ describe('la démarche à l’accueil', () => {
 });
 
 describe('les mots d’un écran allégé', () => {
-    const vueSimple = lireSource('js/vue-simple.js');
-    const mots = tranche(vueSimple, 'const MOTS', 'Le seul point d\'écriture');
-    const cibles = lireSource('js/tableau-cibles.js');
-    const simple = tranche(cibles, 'simple: Object.freeze({', '})');
-    const phrases = [...(mots + simple).split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n').matchAll(/(?:'|`)([^'`\n]*(?:vue étendue|vue simple)[^'`\n]*)(?:'|`)/g)].map((m) => m[1]);
-
-    function motDuLieu(vue) {
-        const document = { readyState: 'loading', addEventListener() {}, body: { classList: { toggle() {}, add() {} } }, getElementById: () => null };
-        const window = { localStorage: { getItem: () => null, setItem() {} } };
-        chargerScript('js/vue-simple-donnees.js', {}, window);
-        chargerScript('js/vue-simple.js', { document, echapperHtml }, window);
-        const bascule = () => { try { window.VueSimple.basculer(vue); } catch (e) { /* le rendu n'est pas jugé ici */ } };
-        bascule();
-        return window.VueSimple.motDuLieu;
-    }
-    it('dans la vue étendue, plus aucune phrase ne nomme une vue ; en vue simple, aucune ne change', () => {
-        expect(phrases.length).toBeGreaterThan(12);
-        const etendue = motDuLieu('etendue');
-        const enSimple = motDuLieu('simple');
-        phrases.forEach((p) => {
-            expect(etendue(p)).not.toMatch(/vue étendue|vue simple/);
-            expect(etendue(p)).not.toMatch(/de l’écran complet de|dans l’écran complet dans|(?:en|la|sa) écran/);
-            expect(enSimple(p)).toBe(p);
-        });
-        expect(etendue('La règle de cette pratique se change en vue étendue.')).toBe('La règle de cette pratique se change dans l’écran complet.');
+    it('aucune phrase ne nomme une vue : il n’y en a plus qu’une (accueil unique, 30 déc. 2026)', () => {
+        const mots = tranche(lireSource('js/vue-simple.js'), 'const MOTS', 'Le seul point d\'écriture');
+        const simple = tranche(lireSource('js/tableau-cibles.js'), 'simple: Object.freeze({', '})');
+        const lignes = (mots + simple).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
+        expect(lignes).not.toMatch(/vue étendue|vue simple/i);
+        expect((lignes.match(/écran complet/g) || []).length).toBeGreaterThan(12);
+        expect(lignes).not.toMatch(/de l’écran complet de|dans l’écran complet dans|(?:en|la|sa) écran/);
     });
 });
 

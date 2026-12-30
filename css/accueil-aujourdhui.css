@@ -325,9 +325,9 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .accueil-pied { margin: 0 var(--espacement-grand); padding-bottom: 40px; }
 .accueil-page { padding-bottom: 30px; }
 .accueil-pied[hidden] { display: none; }
-.conteneur:not(:has(#section-accueil.active, #section-simple-accueil.active, #section-orthopedagogie.active [data-ortho-ecran="accueil"])) > .accueil-pied { display: none; }
-body:is(.vue-simple, .vue-ortho) :is(.accueil-pied-lien, .accueil-pied-recharger) { min-height: 44px; }   /* le plancher des cibles de ces vues */
-body:is(.vue-simple, .vue-ortho) .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13px; }   /* suit le mot, centré dans 44 px au lieu de 32 */
+.conteneur:not(:has(#section-accueil.active, #section-orthopedagogie.active [data-ortho-ecran="accueil"])) > .accueil-pied { display: none; }
+body.vue-ortho :is(.accueil-pied-lien, .accueil-pied-recharger) { min-height: 44px; }   /* le plancher des cibles de cette vue */
+body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13px; }   /* suit le mot, centré dans 44 px au lieu de 32 */
 
 /* ============================================================================================================
    « Tes démarches (étape par étape) » (29 déc. 2026) : js/accueil-demarches.js.

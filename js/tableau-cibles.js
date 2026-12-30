@@ -176,15 +176,15 @@
         observer: 'Observer',
         // VUE SIMPLE (21 nov. 2026, « Par standards » à l'essai) : mots PROPOSÉS (TEXTES-2026-11-21-par-standards-vue-simple.md).
         simple: Object.freeze({
-            introuvable: 'Les cibles de cette pratique sont introuvables dans ce trimestre. Elles se règlent en vue étendue.',
+            introuvable: 'Les cibles de cette pratique sont introuvables dans ce trimestre. Elles se règlent dans l’écran complet.',
             aucuneCible: 'Ta pratique n’a pas encore de cible. Écris tes cibles : une par ligne.',
             aucuneCibleLien: 'Écrire mes cibles',
-            sansEchelle: 'L’échelle de cette pratique est introuvable dans ce trimestre : elle se règle en vue étendue.',
+            sansEchelle: 'L’échelle de cette pratique est introuvable dans ce trimestre : elle se règle dans l’écran complet.',
             choisisNiveau: 'Choisis un niveau : touche une tuile.',
             date: 'L’inscription prend la date d’aujourd’hui.',
             derniere: 'Dernière inscription',
-            toutHistorique: 'Toutes les inscriptions de cette cible se lisent en vue étendue.',
-            annulee: 'Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de la vue étendue.'
+            toutHistorique: 'Toutes les inscriptions de cette cible se lisent dans l’écran complet.',
+            annulee: 'Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de l’écran complet.'
         })
     });
 
@@ -237,19 +237,13 @@
         return null;
     }
 
-    /** Un mot de `MOTS.simple` : dans la vue étendue, l'écran allégé dit « l'écran complet » (`VueSimple.motDuLieu`, 29 déc. 2026). */
-    function _motSimple(cleMot) {
-        const texte = MOTS.simple[cleMot];
-        return window.VueSimple && window.VueSimple.motDuLieu ? window.VueSimple.motDuLieu(texte) : texte;
-    }
-
     /** Le mot d'un tableau vide : celui de la vue simple (qui dit où aller), sinon celui de la vue étendue. */
     function _motDuVide(ctx) {
         const S = MOTS.simple;
         if (ctx.videEtat === 'aucun-eleve') return ((ctx.presentation && ctx.presentation.mots) || {}).aucunEleve || window.TableauNotation.MOTS.aucunEleve;
-        if (ctx.videEtat === 'introuvable') return ctx.simple ? _motSimple('introuvable') : window.EnsemblesCibles.MOTIFS.INTROUVABLE;
+        if (ctx.videEtat === 'introuvable') return ctx.simple ? MOTS.simple.introuvable : window.EnsemblesCibles.MOTIFS.INTROUVABLE;
         if (ctx.videEtat === 'aucune-cible') return ctx.simple ? S.aucuneCible : MOTS.aucuneCible;
-        return ctx.simple ? _motSimple('sansEchelle') : MOTS.sansEchelle;
+        return ctx.simple ? MOTS.simple.sansEchelle : MOTS.sansEchelle;
     }
 
     /** Lots 3 et 4 : l'ordre de l'échelle (une fois pour la classe), le niveau « sans donnée », les réglages de la note. */
@@ -956,7 +950,7 @@
         const derniere = _derniereInscription(ctx, da, cibleId);
         const entree = derniere ? `<ol class="tc-historique-liste">${_entreeHTML(ctx, derniere, null, { simple: true, retenu: ligne && ligne.retenu ? ligne.retenu.id : null })}</ol>`
             : `<p class="tc-aide">${esc(MOTS.historiqueVide)}</p>`;
-        return retenuHTML(ctx, ligne) + entree + `<p class="tc-aide">${esc(_motSimple('toutHistorique'))}</p>`;
+        return retenuHTML(ctx, ligne) + entree + `<p class="tc-aide">${esc(MOTS.simple.toutHistorique)}</p>`;
     }
 
     /** Ouvre la fenêtre allégée d'une case (vue simple). */
@@ -1041,7 +1035,7 @@
         const hote = overlay.querySelector(simple ? '.tc-derniere-hote' : '.tc-historique-hote');
         // security-ok : _historiqueAvecRetenuHTML et _derniereHTML échappent tout texte (esc)
         if (hote) hote.innerHTML = simple
-            ? `<p class="tc-aide tc-annulee-simple" role="status">${esc(_motSimple('annulee'))}</p>` + _derniereHTML(ctx, _ouverte.da, _ouverte.cibleId)
+            ? `<p class="tc-aide tc-annulee-simple" role="status">${esc(MOTS.simple.annulee)}</p>` + _derniereHTML(ctx, _ouverte.da, _ouverte.cibleId)
             : _historiqueAvecRetenuHTML(ctx, _ouverte.da, _ouverte.cibleId);
         const titre = overlay.querySelector('.tc-historique .tc-section-titre');
         if (titre) { titre.setAttribute('tabindex', '-1'); titre.focus(); }

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { versLEtape } from './harness/etapes.js';
 
 // =======================================================================
 // LE MÊME BAS DE PAGE SUR TOUS LES ACCUEILS (29 déc. 2026)
@@ -16,7 +17,7 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 const FORMATS = [[1180, 820], [820, 1180], [390, 844]];
 const pied = (page) => page.locator('.accueil-pied');
 
-/** Sous un banc, l'application s'ouvre en vue étendue ; `vraieVue` éteint ce drapeau, comme vue-simple.spec.js. */
+/** Sous un banc, l'accueil est celui d'avant, sans démarche ; `vraieVue` éteint ce drapeau, comme vue-simple.spec.js. */
 async function ouvrir(page, vraieVue) {
     if (vraieVue) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await page.goto(indexHtml);
@@ -53,9 +54,9 @@ async function jugerLAccueil(page, ou, plancher) {
     await page.setViewportSize({ width: 1180, height: 820 });
 }
 
-test('vue étendue : sous l\'accueil, sous aucune autre page', async ({ page }) => {
+test('sous l\'accueil, sous aucune autre page', async ({ page }) => {
     await ouvrir(page, false);
-    await jugerLAccueil(page, 'vue étendue', 32);
+    await jugerLAccueil(page, 'accueil', 32);
     for (const s of ['conception', 'calendrier', 'suivi', 'evaluations', 'animation', 'labo', 'reglages', 'aide']) {
         await page.evaluate((s) => afficherSection(s), s);
         await expect(page.locator('#section-' + s)).toBeVisible();
@@ -65,12 +66,12 @@ test('vue étendue : sous l\'accueil, sous aucune autre page', async ({ page }) 
     await expect(pied(page), 'il revient').toBeVisible();
 });
 
-test('vue simple : sous l\'accueil, sous aucune autre page', async ({ page }) => {
+test('première ouverture : sous l\'accueil, sous aucune étape de la démarche', async ({ page }) => {
     await ouvrir(page, true);
-    await expect(page.locator('body')).toHaveClass(/\bvue-simple\b/);
-    await jugerLAccueil(page, 'vue simple', 44);
+    await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
+    await jugerLAccueil(page, 'première ouverture', 32);
     for (const s of ['classe', 'pratique', 'resultats', 'note']) {
-        await page.locator(`.navigation-vue-simple [data-onglet="simple-${s}"]`).click();
+        await versLEtape(page, s);
         await expect(page.locator('#section-simple-' + s)).toBeVisible();
         await expect(pied(page), s).toBeHidden();
     }

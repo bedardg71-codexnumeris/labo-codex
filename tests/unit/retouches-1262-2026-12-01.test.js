@@ -147,7 +147,7 @@ describe('R3 · la case « Notes finalisées » s\'appelle « Notes finales » (
         expect(lire('js/accompagnement-contenu-terme.js')).toMatch(/'notes-finalisees': \{\s*cle: 'notes-finalisees',\s*terme: 'Notes finales',/);
         expect(lire('js/pratiques/construction-attributs.js')).toContain("out.push(_row('notesFinalisees', 'Notes finales',");
         expect(lire('js/tableau-cibles.js')).toContain("'Note : la moyenne pondérée des niveaux retenus. Notes finales : une cible sans donnée compte pour 0\\u00a0%.'");
-        expect(lire('js/vue-simple.js')).toContain("noteCiblesFinales: 'Notes finales (vue étendue) : une cible sans niveau compte pour 0\\u00a0%.'");
+        expect(lire('js/vue-simple.js')).toContain("noteCiblesFinales: 'Notes finales (écran complet) : une cible sans niveau compte pour 0\\u00a0%.'");
         expect(lire('js/profil-cibles.js')).toContain("à l’arrêt des notes (« Notes finales »)");
         expect(lire('js/profil-cibles.js')).toContain("zeroArret: '0\\u00a0% (sans donnée, notes finales)'");
     });

@@ -104,7 +104,6 @@
         'etendue|reglages|reglages-preferences': '/etendue/reglages/preferences',
         'etendue|reglages|reglages-donnees': '/etendue/reglages/donnees',
         'etendue|reglages|reglages-a-propos': '/etendue/reglages/a-propos',
-        'simple|accueil': '/simple/accueil',
         'simple|classe': '/simple/classe',
         'simple|pratique': '/simple/pratique',
         'simple|resultats': '/simple/resultats',

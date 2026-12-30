@@ -52,7 +52,6 @@ const CAPTURE = '<table><tr><td colspan="3">Grille fictive d’analyse</td></tr>
 
 async function ouvrir(page, L, H, { allume = false } = {}) {
     await page.addInitScript((oui) => {
-        try { if (!localStorage.getItem('laboCodex.vue')) localStorage.setItem('laboCodex.vue', 'etendue'); } catch (e) { /* rien */ }
         try { if (oui && !localStorage.getItem('laboCodex.aideMateriel')) localStorage.setItem('laboCodex.aideMateriel', JSON.stringify({ ouvert: true })); } catch (e) { /* rien */ }
     }, allume);
     await ouvrirEspaceVide(page, L, { hauteur: H });

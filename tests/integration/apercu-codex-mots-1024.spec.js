@@ -100,7 +100,7 @@ test.describe('Fenêtre d\'aperçu — les mots du codex, et ceux des vrais tél
 
         // 1. Menu Codex › « Mettre à jour le codex ».
         await page.click('#btn-codex');
-        await page.click('#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionEnregistrer"]');
+        await page.click('#codex-menu .codex-menu-item[data-action="Codex.actionEnregistrer"]');
         // L'infobulle du titre : une seule pour tous les appelants.
         const aide = await lireAide(page);
         expect({ icones: aide.icones, cle: aide.cle }).toEqual({ icones: 0, cle: 'export-apercu-titre' });
@@ -110,7 +110,7 @@ test.describe('Fenêtre d\'aperçu — les mots du codex, et ceux des vrais tél
 
         // 2. Menu Codex › « Enregistrer sous » : même verbe (D4).
         await page.click('#btn-codex');
-        await page.click('#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionEnregistrerSous"]');
+        await page.click('#codex-menu .codex-menu-item[data-action="Codex.actionEnregistrerSous"]');
         expect(await lireEtAnnuler(page)).toEqual(MOTS_DU_CODEX);
 
         // 3. Le codex à part avant une suppression : la fenêtre de choix, puis l'aperçu. Il n'écrit

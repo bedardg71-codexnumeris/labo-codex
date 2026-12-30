@@ -480,8 +480,8 @@ function ecranAffiche(doc) {
     if (!idSection) return '';   // aucune section affichée (le chargement, un banc) : rien à dire
     if (d.body.classList.contains('vue-ortho')) {
         morceaux = morceauxVueOrtho(d, idSection);
-    } else if (d.body.classList.contains('vue-simple') || idSection.startsWith('simple-')) {
-        // Un écran allégé ouvert depuis une démarche (29 déc. 2026) est le même écran : même chemin, même page comptée.
+    } else if (idSection.startsWith('simple-')) {
+        // Un écran allégé, étape d'une démarche : le chemin d'avant l'accueil unique, pour que les pages comptées se suivent.
         morceaux = ['vue simple', idSection.replace(/^simple-/, '')];
     } else {
         const sous = section ? section.querySelector('.sous-section.active') : null;

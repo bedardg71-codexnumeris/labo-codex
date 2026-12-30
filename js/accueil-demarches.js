@@ -1,5 +1,5 @@
 /* ===============================
-   MODULE ACCUEIL-DEMARCHES : « Tes démarches (étape par étape) », à l'accueil de la vue étendue
+   MODULE ACCUEIL-DEMARCHES : « Tes démarches (étape par étape) », à l'accueil
    Date : 29 décembre 2026 (accueil unique, lot B ; cadrage `plans de travail/CADRAGE-2026-12-29-accueil-unique.md`)
 
    Vocation
@@ -16,8 +16,10 @@
      et `suite`, l'étape et le mot du bouton de la rangée repliée. Une démarche qui recommence à chaque objet (une grille)
      fournira ses propres fonctions.
 
-   DONNÉE : `demarchesAccueil` (globale), { version: 1, cartes: [identifiants] }. Seul écrivain : ce module, et seulement
-     sur un geste. Absente : aucune démarche. Déplier ou replier à la main vaut pour la visite et ne s'écrit pas.
+   DONNÉE : `demarchesAccueil` (globale), { version: 1, cartes: [identifiants] }. Seul écrivain : ce module, sur un geste,
+     et une fois à la première ouverture ou au passage depuis l'ancienne vue simple (`mettreEnPlace`). Absente : aucune
+     démarche. Déplier ou replier à la main vaut pour la visite et ne s'écrit pas. Dans la démonstration, l'accueil est celui
+     de la démo : le choix de la personne n'y est ni montré ni touché, et ce qu'on y change vaut pour la visite.
 
    Sécurité : toute valeur interpolée passe par `echapperHtml` ; aucun gestionnaire en ligne (`data-action`, main.js).
    =============================== */
@@ -77,8 +79,46 @@
 
     /* ============================ Lecture et écriture ============================ */
 
+    const enDemo = () => typeof estEnModeDemo === 'function' && estEnModeDemo();
+    let dansLaDemo = null;   // le choix fait dans la démonstration : le temps de la visite
+
     function lire() {
+        if (enDemo()) return dansLaDemo;
         try { return db.getSync(CLE, null); } catch (e) { return null; }
+    }
+
+    function ecrire(valeur, options) {
+        if (enDemo()) { dansLaDemo = valeur; return; }
+        window.sauvegarderDonneesSelonMode(CLE, valeur, options);
+    }
+
+    /**
+     * L'accueil de départ, posé une seule fois, comme un vrai choix : la première démarche ouverte et deux outils, à la
+     * première ouverture et pour qui vivait dans la vue simple (`VueSimpleDonnees.accueilAllege`). Appelé à chaque dessin de
+     * l'accueil : un codex qu'on vient d'ouvrir est jugé à son tour. Un choix déjà rangé, même vide, n'est jamais touché.
+     */
+    function mettreEnPlace() {
+        const D = window.VueSimpleDonnees;
+        if (!D || !VS() || window.dbReady !== true || enDemo() || lire() !== null) return;
+        let choix = null;
+        try { choix = window.localStorage.getItem(D.CLE_CHOIX); } catch (e) { /* stockage refusé : aucun choix */ }
+        const pilote = typeof navigator !== 'undefined' && navigator.webdriver === true;
+        if (!D.accueilAllege({ choix, vide: D.applicationVide(db.getSync('trimestres', [])), marque: db.getSync(D.CLE_MARQUE, null), pilote })) return;
+        ecrire(avecOuSans(null, DEMARCHES[0].id), { discret: true });
+        if (window.AccueilOutils) window.AccueilOutils.poserLeDepartAllege();
+    }
+
+    /**
+     * Un codex vient d'être ouvert (codex.js). Ce que son fichier porte est déjà là. Ce qu'il ne porte pas et que cet appareil
+     * avait reçu d'office à sa première ouverture s'en va : le prochain dessin juge l'accueil de la personne à qui est le
+     * codex (`mettreEnPlace`). Un accueil composé à la main sur l'appareil reste.
+     * @param {Object} fichier - les données du codex ouvert
+     */
+    async function apresOuvertureDUnCodex(fichier) {
+        if (enDemo()) return;
+        const depart = avecOuSans(null, DEMARCHES[0].id);
+        if (!(CLE in fichier) && String(rangees(lire())) === String(depart.cartes)) await db.remove(CLE);
+        if (window.AccueilOutils) await window.AccueilOutils.apresOuvertureDUnCodex(fichier);
     }
 
     const choisies = () => (VS() ? rangees(lire()).map(parId).filter(Boolean) : []);
@@ -169,7 +209,7 @@
     /** Ajoute la démarche à l'accueil, ou l'en retire. */
     function basculer(id) {
         if (!parId(id)) return;
-        window.sauvegarderDonneesSelonMode(CLE, avecOuSans(lire(), id), { geste: GESTE });
+        ecrire(avecOuSans(lire(), id), { geste: GESTE });
         redessiner(`.aud-puce[data-param="${id}"]`);
     }
 
@@ -192,5 +232,5 @@
         if (demarche) demarche.poserLesDates();
     }
 
-    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, generer, banqueHTML, basculer, plier, ouvrir, poserLesDates, pur: { rangees, avecOuSans, prochaine } };
+    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, plier, ouvrir, poserLesDates, pur: { rangees, avecOuSans, prochaine } };
 })();

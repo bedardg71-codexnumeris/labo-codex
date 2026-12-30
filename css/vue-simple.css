@@ -1,50 +1,10 @@
 /* ===============================
-   VUE SIMPLE (lot « Vue simple », 9 nov. 2026)
-   La classe « vue-simple » du <body> masque ce que la vue simple ne montre pas. Rien n'est retiré du DOM.
+   LES ÉCRANS ALLÉGÉS (lot « Vue simple », 9 nov. 2026) : les étapes de la démarche « Construire une note »
    Design : celui de l'application (design-system.html) — jetons de couleur, d'espacement et de rayon,
-   .btn, .controle-form, .groupe-form ; les étapes reprennent les portes de l'accueil (colonnes séparées par un filet).
+   .btn, .controle-form, .groupe-form ; les choix reprennent les portes de l'accueil (colonnes séparées par un filet).
    =============================== */
 
-/* ---------- Ce que chaque vue masque ---------- */
-
-body:not(.vue-simple) .navigation-vue-simple,
-body:not(.vue-simple) #menu-vue-etendue,
-body:not(.vue-simple) .codex-menu-item--simple,
-body.vue-simple .navigation-principale:not(.navigation-vue-simple),
-body.vue-simple .entete-bas,
-body.vue-simple #entete-menu-panneau > :not(#menu-vue-etendue),
-body.vue-simple .codex-menu > .codex-menu-item:not(.codex-menu-item--simple),
-body.vue-simple .codex-menu > .codex-menu-sep,
-body.vue-simple #bandeau-mise-a-jour [data-action="afficherModalNouveautes"] {
-    display: none !important;
-}
-
-/* LE THÈME RESTE DANS LE MENU (27 déc. 2026) : le bouton clair/sombre a quitté la barre du haut pour le menu, et la règle
-   ci-dessus cache toutes ses lignes sauf « Vue étendue ». Sans cette exception, la vue simple perdrait le geste. Même
-   poids que la règle ci-dessus : c'est l'ordre qui tranche. */
-body.vue-simple #entete-menu-panneau > #btn-toggle-theme-nav {
-    display: flex !important;
-    min-height: 46px;   /* le plancher des cibles de la vue simple (44 px ailleurs dans le menu) */
-}
-
-/* Sous le seuil où la barre principale se retire (779 px), la barre de la vue simple passe sur une seconde rangée. */
-@media (max-width: 779px) {
-    body.vue-simple .entete-ligne1 {
-        height: auto;
-        row-gap: 0;
-        padding-top: 6px;
-    }
-
-    body.vue-simple .entete-ligne1 .navigation-vue-simple {
-        display: block;
-        grid-column: 1 / -1;
-        grid-row: 2;
-        justify-self: stretch;
-        overflow-x: auto;
-    }
-}
-
-/* ---------- Le menu : la bascule ---------- */
+/* ---------- Le menu : la ligne de la vue d'un service ---------- */
 
 .entete-menu-filet {
     height: 1px;
@@ -66,19 +26,6 @@ body.vue-simple #entete-menu-panneau > #btn-toggle-theme-nav {
 .entete-menu-sous {
     font-size: var(--taille-petit);
     opacity: 0.75;
-}
-
-/* ---------- Le menu « Sauvegarder » ---------- */
-
-body.vue-simple .codex-menu {
-    width: 300px;
-}
-
-.vs-phrase-sauvegarder {
-    margin: 0 0 6px;
-    font-size: var(--taille-controle);
-    line-height: 1.45;
-    color: var(--texte-principal);
 }
 
 /* ---------- Les pages ---------- */
@@ -194,7 +141,7 @@ body.vue-simple .codex-menu {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* ---------- Les étapes de l'accueil, les trois modèles ---------- */
+/* ---------- Les trois familles, les trois modèles ---------- */
 
 .vs-etapes {
     list-style: none;
@@ -206,9 +153,6 @@ body.vue-simple .codex-menu {
     border: 1px solid var(--bordure-claire);
     border-radius: var(--radius-grand);
 }
-
-/* (8 déc. 2026) : la note de confidentialité est devenue la 4e colonne de « À propos ». */
-.vs-apropos { margin-top: 40px; }
 
 .vs-etapes--trois {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -229,8 +173,7 @@ body.vue-simple .codex-menu {
     border-left: 1px solid var(--bordure-claire);
 }
 
-/* #1146 (14 déc. 2026) : le numéro et la coche des cartes de l'accueil (`.vs-etape-rang`) ont laissé la place à la
-   chaîne d'étapes commune (js/chaine-etapes.js), posée au-dessus des cartes. */
+/* #1146 (14 déc. 2026) : la chaîne d'étapes commune (js/chaine-etapes.js), au-dessus de chaque écran. */
 .vs-chaine {
     margin: 16px 0 0;
 }
@@ -794,17 +737,12 @@ body.vue-simple .codex-menu {
 .vs-page .vs-choix,
 .vs-page .vs-ajout > summary,
 .vs-page .tn-reglages,
-.vs-page .tn-production-regler,
-.navigation-vue-simple button,
-body.vue-simple .codex-menu-item--simple,
-body.vue-simple .btn-codex-header,
-body.vue-simple .entete-bouton-icone {
+.vs-page .tn-production-regler {
     min-height: 46px;
 }
 
 .vs-page .vs-petit,
-.vs-page .tn-reglages,
-body.vue-simple .entete-bouton-icone {
+.vs-page .tn-reglages {
     min-width: 46px;
 }
 
