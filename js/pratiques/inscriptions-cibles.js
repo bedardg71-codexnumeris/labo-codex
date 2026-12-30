@@ -758,6 +758,11 @@
             && !estSansNiveau(e) && (sansDonnee === '' || norme(e.niveau) !== sansDonnee));
     }
 
+    /** #1420 (30 déc. 2026) : les niveaux inscrits à une personne dans un ensemble, sans les annulés, du plus ancien au plus récent. */
+    function niveauxInscrits(liste, o) {
+        return _niveauxPoses(liste, o).filter(e => String(e.da) === String(o.da)).sort((a, b) => plusRecenteDAbord(b, a));
+    }
+
     /**
      * #1420 (30 déc. 2026) : les productions dont au moins un niveau est tiré, chacune avec les personnes qui en ont un.
      * `jusquAu` (AAAA-MM-JJ) : les inscriptions datées au plus tard de ce jour. Une inscription annulée depuis n'y est pas :
@@ -982,6 +987,7 @@
         tamponsRetenusDOffice: tamponsRetenusDOffice,
         estInscritePourLaProduction: estInscritePourLaProduction,
         aUnNiveauInscrit: aUnNiveauInscrit,   // #1419
+        niveauxInscrits: niveauxInscrits,   // #1420
         productionsAvecNiveau: productionsAvecNiveau,   // #1420
         tracesEnDirectSousLaCible: tracesEnDirectSousLaCible,
         plusRecenteDAbord: plusRecenteDAbord,

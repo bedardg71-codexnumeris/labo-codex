@@ -17,7 +17,7 @@
  *
  * PAGES VIDES (30 déc. 2026, lot 1 du dépistage selon la pratique). Une page sans données nomme ce qui la remplirait et ce
  * qu'on y verrait, sans prescrire d'action : ni impératif, ni bouton, ni ton d'alerte (Grégoire, 29 déc.). Les textes sont
- * ici (`MOTS.vide`), lus par cet onglet ET par « Critères » (`pageVideCriteresHTML`) : un seul endroit.
+ * ici (`MOTS.vide`), lus par cet onglet ET par « Évolution » (`pageVideCriteresHTML`) : un seul endroit.
  *
  * Sécurité : tout texte passe par `echapperHtml` ; aucun handler inline ; aucune couleur en dur (css/traces-apprentissage.css).
  */
@@ -55,12 +55,20 @@
             'echelle-introuvable': 'L’échelle est introuvable.'
         }),
         horsDepistage: 'non lu par le dépistage : complexité SOLO « Aucun »',
-        // Mots VALIDÉS par Grégoire le 29 déc. 2026 (V1, V2, V3, V5, V6 : plans de travail/RAPPORT-2026-12-30-pages-vides-du-profil.md).
+        // Mots VALIDÉS par Grégoire le 29 déc. 2026 (V1, V2, V3, V6 ; V5 retiré au lot 2, #1420 : plans de travail/RAPPORT-2026-12-30-pages-vides-du-profil.md).
         vide: Object.freeze({
             sansObjet: 'Cette page montre où en est l’étudiant·e par critère ou par cible d’apprentissage. Elle se remplit avec des critères repris d’une production à l’autre ou avec des cibles d’apprentissage. Pour l’instant, ses résultats se lisent dans la note du cours.',
             sansCible: 'Cette page montre où en est l’étudiant·e par cible d’apprentissage. Elle se remplit quand la pratique du groupe a des cibles et que des niveaux y sont inscrits.',
-            ciblesSansCopie: 'Cette page trace les critères des productions évaluées. Les cibles se lisent dans « Forces et défis ».',
             criteresSansCopie: 'Cette page trace les critères des productions évaluées. Elle se remplit avec une première évaluation par critères.'
+        }),
+        // #1420 (30 déc. 2026) : « Évolution ». P1, P1b et P2 PROPOSÉS à Grégoire (rapport du lot 2).
+        evolution: Object.freeze({
+            criteres: 'L’évolution se trace à partir de trois évaluations d’un même critère ou objectif.',
+            cibles: 'L’évolution se trace à partir de trois niveaux inscrits à une même cible.',
+            compte: (nom, nombre) => `${nom}\u00a0: ${nombre} sur 3`,
+            legendeCriteres: 'Critères\u00a0:',
+            legendeObjectifs: 'Critères et objectifs\u00a0:',
+            legendeCibles: 'Cibles\u00a0:'
         }),
         echelleSansSeuils: 'Les niveaux sont inscrits. Avec un seuil minimal de réussite et un seuil de maîtrise dans l’échelle, cette page pourrait les situer.',
         aucuneCopie: 'Aucun niveau lu pour l’instant : le classement viendra avec la première évaluation.',
@@ -118,21 +126,41 @@
             + `<span class="os-compte">${objets.length}</span></h4>${contenu}</section>`;
     }
 
-    /** Le texte d'une page sans aucun critère ni aucune cible : le même dans « Critères » et dans « Forces et défis ». */
+    /** Le texte d'une page sans aucun critère ni aucune cible : le même dans « Évolution » et dans « Forces et défis ». */
     const _sansAucunObjet = (enCibles) => (enCibles ? MOTS.vide.sansCible : MOTS.vide.sansObjet);
 
     const _pageVideHTML = (texte) => `<div class="os-panneau"><p class="tc-aide" data-page-vide>${esc(texte)}</p></div>`;
 
+    /** Les critères, objectifs ou cibles qui n'ont pas encore trois valeurs, chacun avec son compte (#1420). '' s'il n'y en a pas. */
+    function comptesEvolutionHTML(insuffisants) {
+        if (insuffisants.length === 0) return '';
+        return `<p class="tc-aide" data-evolution-comptes>${insuffisants.map(o => esc(MOTS.evolution.compte(o.nom, o.nombre))).join(' · ')}</p>`;
+    }
+
     /**
-     * L'onglet « Critères » quand aucune évaluation de l'étudiant·e ne porte de critère (le graphique n'a rien à tracer).
+     * « Évolution » quand rien n'atteint trois valeurs (#1420) : la règle, les comptes et, s'il y en a, les valeurs illisibles.
+     * @param {Object} donnees - `obtenirDonneesCriteres(da)`
+     * @param {string} illisibles - le message du graphique (#752), ou ''
+     */
+    function evolutionEnAttenteHTML(donnees, illisibles) {
+        return `<div class="os-panneau"><p class="tc-aide" data-page-vide>${esc(donnees.enCibles ? MOTS.evolution.cibles : MOTS.evolution.criteres)}</p>`
+            + comptesEvolutionHTML(donnees.insuffisants) + (illisibles ? `<p class="tc-aide">${esc(illisibles)}</p>` : '') + '</div>';
+    }
+
+    /** Le mot qui ouvre la légende du graphique, selon ce qu'il trace. */
+    function legendeEvolution(donnees) {
+        if (donnees.enCibles) return MOTS.evolution.legendeCibles;
+        return donnees.avecObjectifs ? MOTS.evolution.legendeObjectifs : MOTS.evolution.legendeCriteres;
+    }
+
+    /**
+     * L'onglet « Évolution » quand il n'y a rien à lire : aucun objet, ou aucune évaluation par critères.
      * @param {string} da
      * @returns {string}
      */
     function pageVideCriteresHTML(da) {
         const lecture = _lire(da);
-        const enCibles = lecture.mode === 'cibles';
-        if (lecture.objets.length === 0) return _pageVideHTML(_sansAucunObjet(enCibles));
-        return _pageVideHTML(enCibles ? MOTS.vide.ciblesSansCopie : MOTS.vide.criteresSansCopie);
+        return _pageVideHTML(lecture.objets.length === 0 ? _sansAucunObjet(lecture.mode === 'cibles') : MOTS.vide.criteresSansCopie);
     }
 
     /** Des niveaux sont lus, et aucun ne se situe parce que l'échelle n'a pas ses deux seuils. */
@@ -178,5 +206,6 @@
         return htmlDeLaLecture(_lire(da, { avecPlaces: true }));
     }
 
-    window.ProfilForcesDefis = { MOTS, html, htmlDeLaLecture, criteresNourrisHTML, pageVideCriteresHTML };
+    window.ProfilForcesDefis = { MOTS, html, htmlDeLaLecture, criteresNourrisHTML, pageVideCriteresHTML,
+        evolutionEnAttenteHTML, comptesEvolutionHTML, legendeEvolution };
 })();

@@ -16,9 +16,9 @@ const DA = '2000001';
 const V1 = /par critère ou par cible d’apprentissage.*se lisent dans la note du cours/;
 const V2 = /quand la pratique du groupe a des cibles et que des niveaux y sont inscrits/;
 const V3 = /Les niveaux sont inscrits\. Avec un seuil minimal de réussite et un seuil de maîtrise dans l’échelle/;
-const V5 = /Les cibles se lisent dans « Forces et défis »/;
 const V6 = /Elle se remplit avec une première évaluation par critères/;
-const TOUS = { V1, V2, V3, V5, V6 };
+const P1 = /à partir de trois évaluations d’un même critère ou objectif/;
+const TOUS = { V1, V2, V3, V6, P1 };
 const lus = (html) => Object.keys(TOUS).filter((v) => TOUS[v].test(html));
 
 const objet = (nom, etat, raison, retenu = true) => ({ id: nom, nom, etat, raison, retenu: retenu ? { code: 'N', nom: 'Niveau lu', rang: 2 } : null,
@@ -32,10 +32,12 @@ function banc(lecture, evaluations = []) {
     store.test_productions = [{ id: 'P1', titre: 'P1' }];
     store.test_evaluationsSauvegardees = evaluations;
     const b = monter(store, {
-        modules: ['js/entites/production-diagnostique.js', 'js/profil-etudiant-helpers.js', 'js/pratiques/objet-suivi.js', 'js/profil-forces-defis.js',
+        modules: ['js/entites/production-diagnostique.js', 'js/profil-etudiant-helpers.js', 'js/pratiques/objet-suivi.js', 'js/profil-forces-defis.js', { chemin: 'js/graphiques-progression.js', internes: [] },
             { chemin: 'js/profil-etudiant-sections-affichage.js', internes: ['_genererGraphiqueCriteresHTML'] }],
-        globaux: { genererBandeauContexteProfil: () => '', creerGraphiqueCriteres: (...a) => traces.push(a) }
+        globaux: { genererBandeauContexteProfil: () => '', scoreCritereEvaluation: () => 0.8, tableConversionPourEvaluation: () => null, obtenirEchelleResolue: () => null }
     });
+    b.win.creerGraphiqueCriteres = (...a) => traces.push(a);
+    b.win.lireNiveauxDesCibles = () => (lecture.mode === 'cibles' ? { cibles: lecture.objets.map((o) => ({ id: o.id, etiquette: o.nom })), niveaux: [], echelle: null } : null);
     b.win.lireObjetSuivi = () => lecture;
     const criteres = b.interne['profil-etudiant-sections-affichage.js']._genererGraphiqueCriteresHTML(DA);
     const forces = b.win.ProfilForcesDefis.html(DA);
@@ -48,7 +50,6 @@ describe('Profil · chaque page vide dit son cas, et lui seul', () => {
     it.each([
         ['ni critère ni cible', { mode: 'criteres', objets: [] }, ['V1'], ['V1']],
         ['« Par standards » sans cible', { mode: 'cibles', objets: [] }, ['V2'], ['V2']],
-        ['« Par standards » avec des cibles, sans production évaluée par critères', { mode: 'cibles', objets: [objet('Lire', 'force', null)] }, ['V5'], []],
         ['des critères, aucune évaluation par critères', { mode: 'criteres', objets: [jamaisLu('Structure')] }, ['V6'], []]
     ])('%s', (_, lecture, critere, force) => {
         const r = banc(lecture);
@@ -68,9 +69,18 @@ describe('Profil · chaque page vide dit son cas, et lui seul', () => {
         expect(banc({ mode: 'criteres', objets: [jamaisLu('Structure')] }).forces).toContain('os-regle');
     });
 
-    it('une évaluation par critères : le graphique paraît et se trace, aucune page vide', () => {
-        const r = banc({ mode: 'criteres', objets: [objet('Structure', 'force', null)] }, [{ id: 'C1', etudiantDA: DA, productionId: 'P1',
-            dateEvaluation: '2026-09-01', echelleId: 'E', criteres: [{ critereNom: 'Structure', niveauSelectionne: 'M' }] }]);
+    const copies = (n) => Array.from({ length: n }, (_, i) => ({ id: 'C' + i, etudiantDA: DA, productionId: 'P' + (i + 1),
+        dateEvaluation: '2026-09-0' + (i + 1), echelleId: 'E', criteres: [{ critereNom: 'Structure', niveauSelectionne: 'M' }] }));
+    it('deux évaluations par critères : la règle de trois et le compte, sans graphique (#1420)', () => {
+        const r = banc({ mode: 'criteres', objets: [objet('Structure', 'force', null)] }, copies(2));
+        expect(lus(r.criteres)).toEqual(['P1']);
+        expect(r.criteres).toContain('Structure\u00a0: 2 sur 3');
+        expect(r.criteres).not.toContain('<canvas');
+        expect(r.traces).toEqual([]);
+    });
+    it('trois évaluations par critères : le graphique paraît et se trace, aucune page vide', () => {
+        const r = banc({ mode: 'criteres', objets: [objet('Structure', 'force', null)] }, copies(3));
+        expect(r.traces).toHaveLength(1);
         expect(r.criteres).toContain('<canvas');
         expect(lus(r.criteres + r.forces)).toEqual([]);
     });
@@ -106,7 +116,7 @@ describe('Les mots des pages vides', () => {
         const { win } = monter(storeBase(), { modules: ['js/profil-forces-defis.js'] });
         const M = win.ProfilForcesDefis.MOTS;
         const textes = Object.values(M.vide).concat(M.echelleSansSeuils);
-        expect(textes).toHaveLength(5);
+        expect(textes).toHaveLength(4);
         for (const t of textes) expect(t).not.toMatch(/\b(cr[ée]e|va|ajoute|choisis|clique|configure|attention|requis)\b|!|'|\p{Extended_Pictographic}/iu);
         const html = banc({ mode: 'criteres', objets: [] });
         expect(html.criteres + html.forces).not.toMatch(/<button|<a |data-action|alerte/);
@@ -115,7 +125,7 @@ describe('Les mots des pages vides', () => {
     it('V4 : la même phrase sous le choix d\'une grille et dans l\'éditeur, hors de la note du portfolio', () => {
         const index = readFileSync(path.join(RACINE, 'index.html'), 'utf8');
         const texte = (id) => (index.match(new RegExp('<p id="' + id + '"[^>]*>([^<]*)</p>')) || [])[1];
-        expect(texte('noteCriteresRepris')).toBe('Des critères repris d\'une production à l\'autre permettent de suivre leur évolution.');
+        expect(texte('noteCriteresRepris')).toBe('Des critères repris d\'une production à l\'autre, ou reliés à un même objectif, permettent de suivre leur évolution.');
         expect(texte('noteCriteresReprisGrille')).toBe(texte('noteCriteresRepris'));
     });
 });

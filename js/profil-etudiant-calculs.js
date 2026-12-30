@@ -1551,6 +1551,24 @@ function lireObjetSuivi(da, mode, options) {
 }
 
 /**
+ * #1420 (30 déc. 2026) — ce que « Évolution » trace en « Par standards » : les cibles de la pratique, dans l'ordre de
+ * « Forces et défis », et chaque niveau inscrit (pas le niveau retenu : avec « le meilleur », une baisse n'y paraîtrait pas).
+ * @param {string} da
+ * @returns {{cibles:Array<{id:string, etiquette:string}>, niveaux:Array, echelle:(Object|null)}|null} null hors « Par standards »
+ */
+function lireNiveauxDesCibles(da) {
+    const configuration = _configurationParStandards();
+    if (!configuration || !window.NoteCibles || !window.InscriptionsCibles) return null;
+    const { inscriptions } = _fondsDeLObjetSuivi();
+    const lecture = window.NoteCibles.lireEleve(configuration, da, inscriptions);
+    return {
+        cibles: ((lecture.retenue && lecture.retenue.lignes) || []).map((l) => l.cible),
+        niveaux: window.InscriptionsCibles.niveauxInscrits(inscriptions, { da, ensembleId: configuration.ensembleCiblesId, codeSansDonnee: configuration.niveauSansDonnee }),
+        echelle: lecture.echelle || null
+    };
+}
+
+/**
  * Les forces et les défis d'un·e étudiant·e, lus sur l'objet suivi (lot C, 16 déc. 2026).
  *
  * ⮕ CE QUI A CHANGÉ. Avant : la moyenne 0-1 de chaque critère de la grille de référence, comparée à UN seuil en
@@ -2748,6 +2766,7 @@ window.calculerIPB = calculerIPB;
 window.serieDuCritereIPB = serieDuCritereIPB;
 window.diagnostiquerSuiviApprentissage = diagnostiquerSuiviApprentissage;
 window.diagnostiquerForcesChallenges = diagnostiquerForcesChallenges;
+window.lireNiveauxDesCibles = lireNiveauxDesCibles;   // #1420 : « Évolution » en « Par standards »
 window.lireObjetSuivi = lireObjetSuivi;   // lot C (16 déc. 2026) : l'onglet Forces et défis du profil
 window.calculerIndicesNDerniersArtefacts = calculerIndicesNDerniersArtefacts;
 window.calculerProgressionEleve = calculerProgressionEleve;

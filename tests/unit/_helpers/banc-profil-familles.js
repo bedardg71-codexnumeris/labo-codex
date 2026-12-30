@@ -39,11 +39,13 @@ const MODULES = ['js/etudiants.js', 'js/interpretation-config.js', 'js/contexte-
     'js/pratiques/inscriptions-cibles.js', 'js/pratiques/note-cibles.js', 'js/pratiques/pratique-configurable.js',
     'js/pratiques/pratique-registre.js', 'js/pratiques/pratique-manager.js', 'js/pratiques/pratique-sommative.js',
     'js/pratiques/pratique-pan-standards.js', 'js/pratiques/pratique-pan-specifications.js', 'js/pratiques/denotation-jugements.js',
+    'js/date-en-lettres.js', 'js/pratiques/criteres-du-cours.js', 'js/pratiques/objectifs-des-criteres.js', 'js/pratiques/objet-suivi.js', 'js/profil-forces-defis.js',
+    { chemin: 'js/graphiques-progression.js', internes: ['obtenirDonneesCriteres', 'creerGraphiqueCriteres'] },
     'js/portfolio.js', 'js/indices.js', 'js/snapshots.js', { chemin: 'js/saisie-presences.js', internes: [] }, 'js/profil-etudiant-actions.js',
     'js/profil-etudiant-calculs.js', 'js/profil-etudiant-helpers.js', 'js/profil-cibles.js', 'js/profil-etudiant-rapport.js',
     { chemin: 'js/' + AFFICHAGE, internes: ['genererSectionMobilisationEngagement', 'genererSectionProductions', 'genererSectionAccompagnement',
         '_genererNoteSessionSommative', '_comptesDesJetons', '_genererBlocGestionJetons', '_sectionsProfilVisibles', '_resoudreSectionProfil',
-        '_progressionParCritereHTML', '_ligneCeQuiManqueAuContexte'] },
+        '_progressionParCritereHTML', '_genererGraphiqueCriteresHTML', '_ligneCeQuiManqueAuContexte'] },
     { chemin: 'js/tableau-bord-apercu.js', internes: ['afficherAlerteNonParticipation'] }];
 const OBJETS = ['PratiqueManager', 'denotationJugements', 'modalitesEvaluation', 'profilActuelDA', 'etudiantsListeCache', 'PRATIQUE_DEFAUT',
     'SEUILS_PAR_DEFAUT', '__audit', 'EnsemblesCibles', 'InscriptionsCibles', 'NoteCibles', 'ProfilCibles', 'ProductionDiagnostique'];

@@ -3523,29 +3523,18 @@ function _genererGraphiqueCriteresHTML(da) {
         return '';
     }
     const canvasIdCriteres = `graphique-criteres-${da}`;
-    // #1055 : sans le travail diagnostique — il ne trace pas la progression de l'élève.
-    const evaluations = window.ProductionDiagnostique.filtrerEvaluations(
-        obtenirDonneesSelonMode('evaluationsSauvegardees') || [], obtenirDonneesSelonMode('productions') || []);
-    const evaluationsAvecCriteres = evaluations.filter(e =>
-        e.etudiantDA === da &&
-        !e.remplaceeParId &&
-        e.criteres &&
-        Array.isArray(e.criteres) &&
-        e.criteres.length > 0
-    );
-    // Rien à tracer : la page dit ce qui la remplirait (30 déc. 2026), sans canvas, donc sans graphique.
-    if (evaluationsAvecCriteres.length === 0) {
-        const F = window.ProfilForcesDefis;
-        return (F && typeof F.pageVideCriteresHTML === 'function') ? F.pageVideCriteresHTML(da) : '';
-    }
+    // #1420 (30 déc. 2026) : la même lecture que le graphique. Rien à lire, ou rien qui atteigne trois valeurs : la page le
+    // dit, sans canvas, donc sans graphique.
+    const F = window.ProfilForcesDefis;
+    const donnees = window.obtenirDonneesCriteres(da);
+    if (!donnees) return F.pageVideCriteresHTML(da);
+    if (donnees.traces.length === 0) return F.evolutionEnAttenteHTML(donnees, window.messageSansValeurConvertible(donnees.sansValeurConvertible, donnees.enCibles));
 
-    // Critères uniques pour la légende : la même liste que le graphique (27 nov. 2026).
-    const criteresUniques = window.criteresDistinctsDesEvaluations(evaluationsAvecCriteres);
     const COULEURS_CRITERES = [
         '#E91E63', '#9C27B0', '#3F51B5', '#00BCD4',
         '#4CAF50', '#FF9800', '#795548', '#607D8B'
     ];
-    const legendeHTML = criteresUniques.map((critere, index) => {
+    const legendeHTML = donnees.traces.map((critere, index) => {
         const couleur = COULEURS_CRITERES[index % COULEURS_CRITERES.length];
         // #1321 (27 nov. 2026) : le nom vient d'une grille, parfois importée (règle de sécurité n° 1). Échappé dans le texte
         // ET dans l'attribut : le navigateur rend le nom exact à `dataset.critere`, que la bascule compare au nom de la courbe.
@@ -3572,7 +3561,7 @@ function _genererGraphiqueCriteresHTML(da) {
         <div class="profil-zone-moyenne-bleu" style="margin-bottom: 20px;">
             <!-- Légende des critères -->
             <div style="background: var(--surface-conteneur, #142428); padding: 12px 20px; border-radius: 6px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-                <span style="font-weight: 600; color: var(--gris-fonce);">Critères :</span>
+                <span style="font-weight: 600; color: var(--gris-fonce);">${F.legendeEvolution(donnees)}</span>
                 ${legendeHTML}
                 ${genererBandeauContexteProfil()}
             </div>
@@ -3583,6 +3572,7 @@ function _genererGraphiqueCriteresHTML(da) {
             <div style="background: var(--surface-conteneur, #142428); padding: 20px; border-radius: 6px; height: 450px;">
                 <canvas id="${canvasIdCriteres}"></canvas>
             </div>
+            ${F.comptesEvolutionHTML(donnees.insuffisants)}
         </div>
     `;
 }

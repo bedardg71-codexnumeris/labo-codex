@@ -65,6 +65,95 @@ describe('2 · « Forces et défis », puis « Évolution »', () => {
     });
 });
 
+describe('3 · « Évolution » se trace à partir de trois valeurs', () => {
+    const crit = (nom, niveau, extra) => Object.assign({ critereId: nom, critereNom: nom, niveauSelectionne: niveau }, extra || {});
+    const evals = (...criteres) => criteres.map((c, i) => copie(ALICE, i + 1, 80, { grilleId: 'G1', criteres: c }));
+    const lire = (type, options) => {
+        const b = banc(type, { productions: [1, 2, 3, 4].map((i) => prod(i)), ...options, globaux: { genererBandeauContexteProfil: () => '', ...(options.globaux || {}) } });
+        const chart = [];
+        b.win.creerGraphiqueCriteres = (...a) => chart.push(a);
+        const donnees = b.win.obtenirDonneesCriteres(ALICE);
+        const html = b.interne._genererGraphiqueCriteresHTML(ALICE);
+        b.avancer(1000);
+        return { b, donnees, html, dit: texte(html), appels: chart.length };
+    };
+    const enAttente = (r, regle, comptes) => {
+        expect(r.dit).toContain(regle);
+        expect(r.dit).toContain(comptes);
+        expect(r.html).not.toContain('<canvas');
+        expect(r.appels).toBe(0);
+    };
+    const P1 = 'L’évolution se trace à partir de trois évaluations d’un même critère ou objectif.';
+    const P1b = 'L’évolution se trace à partir de trois niveaux inscrits à une même cible.';
+
+    it('deux évaluations : la règle et le compte, aucun graphique', () => {
+        enAttente(lire('standards', { copies: evals([crit('Structure', '2'), crit('Style', '3')], [crit('Structure', '3')]) }), P1, 'Structure : 2 sur 3 · Style : 1 sur 3');
+    });
+    it('trois : le critère se trace ; l\'autre est nommé dessous, hors de la légende', () => {
+        const r = lire('standards', { copies: evals([crit('Structure', '2'), crit('Style', '3')], [crit('Structure', '3')], [crit('Structure', '4')]) });
+        expect(r.donnees.traces).toEqual(['Structure']);
+        expect(r.donnees.criteres.Structure).toEqual([50, 75, 100]);
+        expect(r.html.match(/data-critere="/g)).toHaveLength(1);
+        expect(r.dit).toMatch(/Critères : Structure .*Style : 1 sur 3/);
+        expect(r.html.indexOf('<canvas')).toBeLessThan(r.html.indexOf('data-evolution-comptes'));
+        expect(r.appels).toBe(1);
+    });
+    it('une valeur illisible ou une copie non recevable ne compte pas dans les trois', () => {
+        const illisible = lire('standards', { copies: evals([crit('Structure', '2')], [crit('Structure', '3')], [crit('Structure', 'Z')]) });
+        enAttente(illisible, P1, 'Structure : 2 sur 3');
+        expect(illisible.dit).toContain('1 évaluation sans valeur convertible dans cette échelle');
+        const copies = evals([crit('Structure', '2')], [crit('Structure', '3')], [crit('Structure', '3')]);
+        copies[2].statutIntegrite = 'plagiat';
+        enAttente(lire('sommative', { copies }), P1, 'Structure : 2 sur 3');
+    });
+    it('un objectif : les critères reliés n\'ont plus leur courbe ; dans une production, le plus bas compte, une fois', () => {
+        const lien = { source: 'carte', carteId: 'carte_1', noeudId: 'n1', texte: 'Analyser' };
+        const grille = { id: 'G1', nom: 'Grille', criteres: [{ id: 'Thèse', nom: 'Thèse', objectifs: [lien] }, { id: 'Preuve', nom: 'Preuve', objectifs: [lien] }, { id: 'Plan', nom: 'Plan' }] };
+        const monte = (n) => {
+            const copies = evals([crit('Thèse', '4'), crit('Preuve', '2'), crit('Plan', '3')], [crit('Preuve', '3'), crit('Thèse', '1')], [crit('Thèse', '3')]).slice(0, n);
+            const b = banc('standards', { copies, globaux: { genererBandeauContexteProfil: () => '' } });
+            b.store.test_grillesTemplates = [grille];
+            b.win.planificationDonnees = { lireCartes: () => ({ carte_1: { noeuds: [{ id: 'n1', type: 'competence', titre: 'Analyser' }] } }) };
+            return { d: b.win.obtenirDonneesCriteres(ALICE), dit: texte(b.interne._genererGraphiqueCriteresHTML(ALICE)), suivis: b.win.lireObjetSuivi(ALICE).objets.map((o) => o.nom) };
+        };
+        const trois = monte(3);
+        expect(trois.d.criteres).toEqual({ Analyser: [50, 25, 75], Plan: [75, null, null] });
+        expect(trois.suivis.slice().sort()).toEqual(Object.keys(trois.d.criteres));   // les mêmes objets que « Forces et défis »
+        expect(trois.dit).toMatch(/Critères et objectifs : Analyser .*Plan : 1 sur 3/);
+        expect(monte(2).dit).toContain('Analyser : 2 sur 3');   // deux critères dans une production : une valeur, pas deux
+    });
+
+    const jour = (j, extra) => ({ date: '2026-03-0' + j, horodatage: `2026-03-0${j}T12:00:00.000Z`, productionId: null, origine: 'observation', ...extra });
+    it('« Par standards » : chaque niveau inscrit, dans l\'ordre, avec sa date et son origine ; une baisse se voit', () => {
+        const inscriptions = [I(ALICE, 'cib-a', '1', jour(5)), I(ALICE, 'cib-a', '3', jour(1, { origine: 'production', productionId: 'P1' })), I(ALICE, 'cib-a', '4', jour(3, { origine: 'conversation' })),
+            I(ALICE, 'cib-b', '2', jour(1, { origine: 'production', productionId: 'P1' })), I(BOREAL, 'cib-a', '1', jour(2))];
+        const r = lire('cibles', { copies: [copie(ALICE, 1)], inscriptions });
+        expect(r.donnees.criteres['La lecture analytique']).toEqual([75, 100, 25]);
+        expect(r.donnees.labels.map((l) => Array.from(l))).toEqual([['1er mars', 'production'], ['3 mars', 'conversation'], ['5 mars', 'observation']]);
+        expect(r.donnees.traces).toEqual(['La lecture analytique']);
+        expect(r.dit).toMatch(/Cibles : La lecture analytique .*La structure : 1 sur 3/);
+        expect(r.appels).toBe(1);
+    });
+    it('deux niveaux le même jour, de la même origine, comptent pour deux', () => {
+        const r = lire('cibles', { inscriptions: [1, 1, 2].map((j, i) => I(ALICE, 'cib-a', String(i + 1), jour(j, { horodatage: `2026-03-0${j}T1${i}:00:00.000Z` }))) });
+        expect(r.donnees.criteres['La lecture analytique']).toEqual([25, 50, 75]);
+    });
+    it.each([
+        ['annulée', (i) => { const x = i({}); return [x, annuler(x)]; }],
+        ['sans niveau (une remarque)', (i) => [i({ niveau: null })]],
+        ['au niveau « sans donnée »', (i) => [i({ niveau: '0' })]]
+    ])('une inscription %s ne compte pas dans les trois', (_, faire) => {
+        const inscriptions = [I(ALICE, 'cib-a', '1', jour(1)), I(ALICE, 'cib-a', '2', jour(2)), ...faire((x) => I(ALICE, 'cib-a', '3', { ...jour(3), ...x }))];
+        enAttente(lire('cibles', { inscriptions }), P1b, 'La lecture analytique : 2 sur 3 · La structure : 0 sur 3');
+    });
+    it('sans évaluation ni cible, les textes du lot 1 restent', () => {
+        expect(lire('standards', { copies: [] }).dit).toContain('dans la note du cours');
+        const sansCible = banc('cibles', { copies: [] });
+        sansCible.store.test_ensemblesCibles[0].cibles = [];
+        expect(texte(sansCible.interne._genererGraphiqueCriteresHTML(ALICE))).toContain('quand la pratique du groupe a des cibles');
+    });
+});
+
 describe('4 · la carte « Contexte d\'apprentissage » décrit, elle ne suggère rien', () => {
     it('les quatre paliers : aucune phrase d\'action, la qualification reste', () => {
         const { win } = banc('standards');
