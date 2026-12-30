@@ -203,8 +203,9 @@ test('⭐ trimestre clos : la marge s\'ouvre pour lire, et rien n\'est écrit', 
     await ecrireEnMarge(page);
     await basculer(page);
     await attendreEnregistre(page);
-    const base = () => page.evaluate(() => JSON.stringify(Array.from(db.keys()).filter((k) => /tableauBlanc_/.test(k)).map((k) => db.getSync(k, null))));
+    const base = () => page.evaluate(async () => JSON.stringify(await Promise.all((await db.keys()).filter((k) => /tableauBlanc_/.test(k)).map((k) => db.get(k)))));
     const avant = await base();
+    expect(avant, 'le tableau est bien relu').toContain('marge');
     await page.evaluate(() => { window.__dits = 0; window.refuserSiTrimestreClos = (cle, geste, discret) => { if (!discret) window.__dits++; return true; }; });
     await expect.poll(() => encre(page)).toBe(0);
     await basculer(page);

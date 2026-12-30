@@ -112,7 +112,7 @@ const pointsDuBloc = async (page, n = 2) => (await boites(page, new Array(n).fil
 const toutLeCodex = (page) => page.evaluate(async () => {
     await db.flush();
     const tout = {};
-    Array.from(db.keys()).sort().forEach((k) => { tout[k] = JSON.stringify(db.getSync(k, null)); });
+    for (const k of (await db.keys()).sort()) tout[k] = JSON.stringify(await db.get(k));   // `get` : un tableau n'est pas dans la mémoire que lit `getSync`
     // Les écrans visités de l'accueil s'inscrivent quelques secondes après l'arrivée : pas l'affaire de l'exportation.
     Object.keys(localStorage).filter((k) => k !== 'laboCodex.outilsRecents').forEach((k) => { tout['local ' + k] = localStorage.getItem(k); });
     return tout;
@@ -158,6 +158,7 @@ test.describe('la planche des marqueurs', () => {
         await expect(page.locator(FENETRE)).toHaveCount(0);
         await expect(page.locator('.tableau-saisie-hote, .tableau-vue-hote')).toHaveCount(0);
         expect(Object.keys(avant).length).toBeGreaterThan(20);
+        expect(Object.keys(avant).filter((k) => /tableauBlanc_/.test(k) && avant[k].includes('"video"')), 'le tableau est bien relu').toHaveLength(1);
         expect(clesChangees(avant, await toutLeCodex(page))).toEqual([]);
         expect(await objets(page)).toEqual(contenu);
         expect((await lecteur(page)).reel).toBeCloseTo(3.4, 1);
