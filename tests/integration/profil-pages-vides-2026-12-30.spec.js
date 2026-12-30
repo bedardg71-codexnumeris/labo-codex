@@ -64,7 +64,7 @@ test.describe('Profil : les pages vides', () => {
             page.on('console', (m) => { if (m.type() === 'error' && /Graphique Critères|creerGraphiqueCriteres/.test(m.text())) erreurs.push(m.text()); });
             page.on('pageerror', (e) => erreurs.push(e.message));
             await entrerDansLaDemo(page);
-            if (CAPTURES) await page.addStyleTag({ content: '*, *::before { transition: none !important; }' });
+            if (CAPTURES) await page.addStyleTag({ content: '*, *::before { transition: none !important; animation: none !important; }' });
             const da = await preparer(page, cas);
             await page.evaluate(() => { const vrai = window.creerGraphiqueCriteres; window.__traces = 0; window.creerGraphiqueCriteres = (...a) => { window.__traces++; return vrai(...a); }; });
             for (const [onglet, mots, classe] of [['criteres', critere, '[data-page-vide]'], ['forces-defis', force, cas === 'V5' ? '[data-sans-seuils]' : '[data-page-vide]']]) {
@@ -92,7 +92,7 @@ test.describe('Profil : les pages vides', () => {
         await entrerDansLaDemo(page);
         await page.selectOption('#selectGroupeCoursHeader', 'GC_DEMO');
         const note = page.locator('#noteCriteresRepris');
-        if (CAPTURES) await page.addStyleTag({ content: '*, *::before { transition: none !important; }' });
+        if (CAPTURES) await page.addStyleTag({ content: '*, *::before { transition: none !important; animation: none !important; }' });
         const capturer = async (cible, nom) => {
             if (!CAPTURES) return;
             for (const largeur of [1180, 820]) for (const clair of [true, false]) {
