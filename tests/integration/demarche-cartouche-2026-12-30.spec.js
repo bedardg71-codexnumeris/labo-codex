@@ -54,6 +54,17 @@ const laCartouche = async (page, g = 'G1') => { const r = await donnees(page, 'c
 const coches = (page) => ecran(page).locator('.bc-etape').evaluateAll((n) => n.map((b) => b.classList.contains('bc-complet')));
 const onglet = (page, nom) => ecran(page).locator('.dc-critere', { hasText: nom });
 
+/** Appuyer comme une main : 150 ms entre le contact et le lever. L'écriture du champ quitté finit pendant l'appui. */
+async function presser(page, cible) {
+    await cible.scrollIntoViewIfNeeded();
+    let b = null;   // l'en-tête se resserre après un défilement : appuyer une fois la page posée
+    await expect.poll(async () => { const avant = b && b.y; b = await cible.boundingBox(); return !!b && b.y === avant; }, { intervals: [250] }).toBe(true);
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+}
+
 test('écrire : rien n’existe avant le premier commentaire ; relecture, association, repli, puis une autre', async ({ page }) => {
     const erreurs = await ouvrir(page);
     await capture(page, 'c-accueil');
@@ -244,3 +255,15 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         await page.evaluate(() => window.afficherSection('accueil')); await juger('c-chantier');
     });
 }
+
+test('quitter le nom en appuyant sur « Étape suivante » : le nom s’écrit et le clic compte', async ({ page }) => {
+    await ouvrir(page);
+    await choisir(page, /Analyse 1/);
+    await page.locator('#dc-nom').fill('Cartouche Analyse 2');
+    await page.locator('#dc-nom').press('Tab');
+    await expect(page.locator('#dc-nom-retour')).toContainText('porte déjà ce nom');
+    await page.locator('#dc-nom').fill('Ma cartouche');
+    await presser(page, bouton(ecran(page), 'Étape suivante : tes commentaires'));
+    await expect(ecran(page).locator('.dg-depart')).toHaveCount(3);
+    expect((await donnees(page, 'cartoucheEnChantier')).nom).toBe('Ma cartouche');
+});
