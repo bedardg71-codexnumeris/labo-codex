@@ -78,6 +78,17 @@ describe('1 · quatre cartes, aucun réglage perdu', () => {
     });
 });
 
+describe('1 bis · la liste : les en-têtes A, C et P sans parenthèse (point 6)', () => {
+    it('le mot est dans le nom accessible et dans l’aide, plus à l’écran', () => {
+        const liste = new JSDOM(tranche(html, '<div id="tableEtudiantsListe"', '</table>', { longueurMin: 500 })).window.document;
+        for (const [cle, mot, lettre] of [['assiduite', 'Assiduité', 'A'], ['completion', 'Complétion', 'C'], ['performance', 'Performance', 'P']]) {
+            const th = liste.querySelector(`[data-param="${cle}"]`);
+            expect([th.getAttribute('aria-label'), th.title, th.textContent.trim()[0]]).toEqual([`${mot} (${lettre})`, `${mot} – cliquer pour trier`, lettre]);
+            expect(th.textContent.toLowerCase()).not.toContain(mot.toLowerCase());
+        }
+    });
+});
+
 describe('2 · les nombres des constats se règlent', () => {
     it('sans choix, les nombres de départ, à l’écran et dans le calcul ; les enregistrer n’ajoute aucune clé', () => {
         const p = panneau();

@@ -12,7 +12,8 @@ const champ = (page, id) => page.locator('#' + id);
 const seuils = (page) => page.evaluate(() => db.getSync('seuilsInterpretation', {}));
 
 async function ouvrirLaPage(page) {
-    await page.evaluate(() => { window.afficherSection('suivi'); window.afficherSousSection('suivi-depistage'); });
+    // La page relit ses réglages un instant après s'être ouverte (js/navigation.js) : le champ vidé dit quand c'est fait.
+    await page.evaluate(() => { document.getElementById('v2-pref-fenetre-patterns').value = ''; window.afficherSection('suivi'); window.afficherSousSection('suivi-depistage'); });
     await expect(champ(page, 'depistage-constats')).toBeVisible();
     await expect(champ(page, 'v2-pref-fenetre-patterns')).not.toHaveValue('');
 }

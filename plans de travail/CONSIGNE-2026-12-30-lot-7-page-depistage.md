@@ -1,6 +1,6 @@
 # Consigne – dépistage, lot 7 : la page Suivi › Dépistage
 
-Version visée : 1.315. Écrite le 30 déc. 2026 (Toronto). **Codage PAS approuvé** tant que Grégoire n'a pas donné son feu vert à ce lot. Fusion et mise en ligne pas approuvées. PR brouillon, à part, sur la branche du lot 5.
+Version visée : 1.315. Écrite le 30 déc. 2026 (Toronto). **Codage approuvé** par Grégoire le 30 déc. à 10 h 22 (cmsg_01RKzinztM57Dr587zTUePXbMtN2WP46QPxY4tquCZep4F). Fusion et mise en ligne pas approuvées. PR brouillon, à part, sur la branche du lot 5.
 
 **Dépendance** : le sélecteur « Vue concise | Vue détaillée » vit dans `js/vues-ecrans.js`, sur la PR 380 (1.314). Le reprendre, ne pas le récrire. Si la 1.314 n'est pas encore dans `main`, coder d'abord les points 1 à 4, puis le point 5 dès que la pièce est disponible. Lignes lues sur la branche du lot 2 : refaire les recherches.
 
@@ -59,9 +59,13 @@ Un élément par carte :
 - **Piège** : `ouvrirOutilsObservation(cibleId)` (`js/tableau-bord-apercu.js`) amène à un champ précis depuis le profil, le Suivi du groupe, les invitations et le repère « note différée ». Si le champ n'est pas dans la vue concise, ouvrir la vue détaillée pour cette fois, sans changer la dernière vue choisie.
 - Le parcours « Lire ta classe » vise le menu de la grille : il doit marcher dans les deux vues.
 
+## 6. La liste : les parenthèses des en-têtes
+
+Décidé le 30 déc. à 11 h 02 (cmsg_01RKzinztM57Dr587zTUePXb8wbKTtKuAXMQgEBiABBXF4). Dans Suivi › Étudiant·es, retirer « (assiduité) », « (complétion) » et « (performance) » sous A, C et P. Les mots restent dans le nom accessible et dans l'aide de l'en-tête. Mesurer la largeur gagnée à 1180 px, avec un et deux groupes (la liste dépassait de 73 px avec deux groupes au lot 4).
+
 ## Hors du lot
 
-Aucun changement de calcul autre que la fenêtre unique ; ni Réglages › Préférences ; ni la liste ; ni le profil. `navigation.js` et `config.js` : ne pas y toucher sans accord.
+Aucun changement de calcul autre que la fenêtre unique ; ni Réglages › Préférences ; ni le profil ; ni la liste, sauf le point 6. `navigation.js` et `config.js` : ne pas y toucher sans accord.
 
 ## Textes à montrer à Grégoire à la fin du codage
 
