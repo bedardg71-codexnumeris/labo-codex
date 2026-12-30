@@ -895,6 +895,74 @@ function _pastilleConfidentielVisible(da) {
 }
 
 /**
+ * Carte RàI — « Progression par critère » : le titre et une ligne par critère. #1420, 7 (30 déc. 2026) : sans critère, le titre
+ * ne paraît plus ; la CAUSE, elle, reste (#550 : une liste muette se lisait « rien à signaler »).
+ * @returns {string} HTML, ou '' quand il n'y a ni critère ni cause à nommer
+ */
+function _progressionParCritereHTML(da, criteres, lectureGrille, directionsCriteres) {
+    if (criteres.length === 0) {
+        return lectureGrille.message
+            ? `<p class="profil-texte-paragraphe u-texte-gris" style="margin-top: 12px; font-style: italic;">${echapperHtml(lectureGrille.message)}${window.lienChoisirGrilleDepistage(lectureGrille)}</p>`
+            : '';
+    }
+    // ⚠⚠ #542 lot 3, pas 3c-2 — LE NIVEAU D'UN CRITÈRE VIENT DE
+    // L'ÉCHELLE, PLUS D'UN TERNAIRE.
+    //
+    // Ce qui vivait ici, en clair :
+    //     pct >= 85 ? 'E' : pct >= 75 ? 'M' : pct >= 65 ? 'D' : 'I'
+    // Le jumeau exact de celui que le pas 3c-1 a retiré de la
+    // performance globale, dans le même fichier, à soixante lignes
+    // d'écart.
+    //
+    // ⮕ MAIS LA SOURCE DE L'ÉCHELLE N'EST PAS LA MÊME, et c'est le
+    // point de ce pas. Grégoire a tranché le 27 août : « c'est la
+    // pratique de notation qui établit la note GLOBALE de l'élève ».
+    // La note globale, donc — pas les critères. Un critère est évalué
+    // PAR l'échelle de la grille, quelle que soit la pratique : même
+    // en sommative, chaque critère reçoit un niveau avant d'être
+    // converti en note. On demande donc l'échelle aux ÉVALUATIONS,
+    // pas à la pratique.
+    //
+    // ⮕ UNE SEULE RÉSOLUTION POUR TOUTE LA LISTE, hors de la boucle :
+    // la refaire par critère coûterait N lectures de la base pour un
+    // résultat identique.
+    const lectureCriteres = (typeof obtenirEchelleCommuneDesEvaluations === 'function')
+        ? obtenirEchelleCommuneDesEvaluations(da)
+        : { echelle: null, raison: 'helper-absent', message: '' };
+
+    const lignes = criteres.map(c => {
+        const pct = c.valeur * 100;
+        const niveauCritere = lectureCriteres.echelle
+            ? situerPourcentageDansEchelle(pct, lectureCriteres.echelle)
+            : null;
+        // Même règle qu'au pas 3c-1 : le niveau se lit, SOLO explique
+        // au survol. Sans niveau, le pourcentage porte la raison —
+        // et elle est la même pour toute la liste, d'où un seul
+        // message plutôt qu'un par ligne. #1117, suite : le survol
+        // est composé par `survolNiveauAtteint`, qui lit le réglage.
+        const survolCritere = niveauCritere
+            ? survolNiveauAtteint(niveauCritere)
+            : (lectureCriteres.message || '');
+        const codeCritere = niveauCritere
+            ? `<span title="${echapperHtml(survolCritere)}">${echapperHtml(String(niveauCritere.code))}</span> `
+            : '';
+        const survolPct = niveauCritere ? '' : ` title="${echapperHtml(survolCritere)}"`;
+
+        // #553 — `calculerDirectionsCriteres` indexe par le nom normalisé ENTIER :
+        // le rabotage vers « francais » qui vivait ici ne trouvait jamais la
+        // direction d'un critère « Français… ».
+        const dir = directionsCriteres ? directionsCriteres[c.cleNormalisee] : null;
+        const symbDir = dir && dir.symbole ? ' ' + dir.symbole : '';
+        return `<li>${echapperHtml(c.nom)} : ${codeCritere}<span${survolPct}>${formaterPourcentage(pct, 0)}</span>${symbDir}</li>`;
+    }).join('');
+
+    return `<p class="profil-texte-paragraphe" style="margin-top: 12px;"><strong>Progression par critère :</strong> <span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal;">(moyennes sur ${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')})</span></p>
+                <ul style="margin-left: 20px; color: var(--gris-fonce); font-size: var(--taille-controle);">
+                    ${lignes}
+                </ul>`;
+}
+
+/**
  * #1118 (1.288, lot A ; QF1 tranchée par Grégoire le 22 déc. 2026) — l'onglet Accompagnement reste quand RàI est
  * éteint, seule la carte RàI disparaît (comme sur un service, #1084). SOLO éteint, l'invitation prend la place de la
  * carte SOLO, dans les deux états de l'écran ; « Ne plus proposer » la retire. Sur un service, aucune invitation
@@ -1223,74 +1291,7 @@ function genererSectionAccompagnement(da) {
                     })()}
                 </p>
 
-                <p class="profil-texte-paragraphe" style="margin-top: 12px;"><strong>Progression par critère :</strong> <span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal;">(moyennes sur ${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')})</span></p>
-                <ul style="margin-left: 20px; color: var(--gris-fonce); font-size: var(--taille-controle);">
-                    ${(() => {
-                        // ⚠⚠ #542 lot 3, pas 3c-2 — LE NIVEAU D'UN CRITÈRE VIENT DE
-                        // L'ÉCHELLE, PLUS D'UN TERNAIRE.
-                        //
-                        // Ce qui vivait ici, en clair :
-                        //     pct >= 85 ? 'E' : pct >= 75 ? 'M' : pct >= 65 ? 'D' : 'I'
-                        // Le jumeau exact de celui que le pas 3c-1 a retiré de la
-                        // performance globale, dans le même fichier, à soixante lignes
-                        // d'écart.
-                        //
-                        // ⮕ MAIS LA SOURCE DE L'ÉCHELLE N'EST PAS LA MÊME, et c'est le
-                        // point de ce pas. Grégoire a tranché le 27 août : « c'est la
-                        // pratique de notation qui établit la note GLOBALE de l'élève ».
-                        // La note globale, donc — pas les critères. Un critère est évalué
-                        // PAR l'échelle de la grille, quelle que soit la pratique : même
-                        // en sommative, chaque critère reçoit un niveau avant d'être
-                        // converti en note. On demande donc l'échelle aux ÉVALUATIONS,
-                        // pas à la pratique.
-                        //
-                        // ⮕ UNE SEULE RÉSOLUTION POUR TOUTE LA LISTE, hors de la boucle :
-                        // la refaire par critère coûterait N lectures de la base pour un
-                        // résultat identique.
-                        const lectureCriteres = (typeof obtenirEchelleCommuneDesEvaluations === 'function')
-                            ? obtenirEchelleCommuneDesEvaluations(da)
-                            : { echelle: null, raison: 'helper-absent', message: '' };
-
-                        // ⮕ #550 — UNE LISTE VIDE NE DIT RIEN, ET C'EST CE QUI A
-                        // ÉTÉ VÉCU. Le 27 août au matin, ce bloc était vide chez
-                        // Grégoire : aucune ligne, aucun message, aucune cause.
-                        // Une liste vide se lit comme « rien à signaler » alors
-                        // qu'elle voulait dire « je n'ai aucun critère ».
-                        if (criteres.length === 0) {
-                            return '<li class="u-texte-gris" style="list-style: none; margin-left: -20px; font-style: italic;">'
-                                + echapperHtml(lectureGrille.message
-                                    || 'Aucun critère à afficher pour l\'instant.')
-                                + window.lienChoisirGrilleDepistage(lectureGrille)
-                                + '</li>';
-                        }
-
-                        return criteres.map(c => {
-                            const pct = c.valeur * 100;
-                            const niveauCritere = lectureCriteres.echelle
-                                ? situerPourcentageDansEchelle(pct, lectureCriteres.echelle)
-                                : null;
-                            // Même règle qu'au pas 3c-1 : le niveau se lit, SOLO explique
-                            // au survol. Sans niveau, le pourcentage porte la raison —
-                            // et elle est la même pour toute la liste, d'où un seul
-                            // message plutôt qu'un par ligne. #1117, suite : le survol
-                            // est composé par `survolNiveauAtteint`, qui lit le réglage.
-                            const survolCritere = niveauCritere
-                                ? survolNiveauAtteint(niveauCritere)
-                                : (lectureCriteres.message || '');
-                            const codeCritere = niveauCritere
-                                ? `<span title="${echapperHtml(survolCritere)}">${echapperHtml(String(niveauCritere.code))}</span> `
-                                : '';
-                            const survolPct = niveauCritere ? '' : ` title="${echapperHtml(survolCritere)}"`;
-
-                            // #553 — `calculerDirectionsCriteres` indexe par le nom normalisé ENTIER :
-                            // le rabotage vers « francais » qui vivait ici ne trouvait jamais la
-                            // direction d'un critère « Français… ».
-                            const dir = directionsCriteres ? directionsCriteres[c.cleNormalisee] : null;
-                            const symbDir = dir && dir.symbole ? ' ' + dir.symbole : '';
-                            return `<li>${echapperHtml(c.nom)} : ${codeCritere}<span${survolPct}>${formaterPourcentage(pct, 0)}</span>${symbDir}</li>`;
-                        }).join('');
-                    })()}
-                </ul>
+                ${_progressionParCritereHTML(da, criteres, lectureGrille, directionsCriteres)}
 
                 <div class="profil-separateur-section"></div>
 
