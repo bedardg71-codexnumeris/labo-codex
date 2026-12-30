@@ -282,13 +282,14 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         await ouvrir(page, { largeur, clair });
         const juger = async (nom) => {
             await sansDebordement(page);
-            const petits = await page.locator('#demarche-grille-contenu button:visible, #demarche-grille-contenu select:visible, [data-demarche="construire-une-grille"] button:visible').evaluateAll((n) => n.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
-            expect(petits).toEqual([]);
+            // L'écran se redessine juste après un clic : la mesure se reprend tant qu'elle porte sur des boutons déjà remplacés.
+            const petits = () => page.locator('#demarche-grille-contenu button:visible, #demarche-grille-contenu select:visible, [data-demarche="construire-une-grille"] button:visible').evaluateAll((n) => n.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
+            await expect.poll(petits).toEqual([]);
             await capture(page, `${nom}-${largeur}`);
         };
         await juger('g-accueil');
         await commencer(page); await juger('g-departs');
-        await bouton(ecran(page), 'Préparer la rencontre').click(); await juger('g-ia');
+        await bouton(ecran(page), 'Préparer la rencontre').click(); await expect(page.locator('#dg-fichier')).toBeAttached(); await juger('g-ia');
         await page.locator('#dg-fichier').setInputFiles(FICHIER(TROIS_TYPES));
         await expect(page.locator('#dg-nom')).toBeVisible(); await juger('g-criteres');
         for (const [i, n] of ['g-ponderation', 'g-production'].entries()) { await ecran(page).locator('.bc-etape').nth(i + 1).click(); await juger(n); }

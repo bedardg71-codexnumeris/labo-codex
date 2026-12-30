@@ -132,7 +132,7 @@ test('reprendre : une copie, l’originale intacte ; la question avant de rempla
     expect((await donnees(page, 'productions'))[1].cartoucheId).toBe('CART_A2');
     await bouton(ecran(page), 'Associer à Analyse 2').click();
     await bouton(ecran(page), 'Remplacer').click();
-    expect((await donnees(page, 'productions'))[1].cartoucheId).toBe(copie.id);
+    await expect.poll(async () => (await donnees(page, 'productions'))[1].cartoucheId).toBe(copie.id);   // l'écriture finit après le clic
 
     // la fiche détaillée : la chaîne en tête, les cases algorithmiques hors du compte
     await ecran(page).locator('.bc-etape').nth(1).click();
@@ -227,8 +227,8 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         await ouvrir(page, { largeur, clair });
         const juger = async (nom) => {
             expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-            const petits = await page.locator('#demarche-cartouche-contenu button:visible, #demarche-cartouche-contenu select:visible, [data-demarche="construire-une-cartouche"] button:visible').evaluateAll((n) => n.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
-            expect(petits).toEqual([]);
+            const petits = () => page.locator('#demarche-cartouche-contenu button:visible, #demarche-cartouche-contenu select:visible, [data-demarche="construire-une-cartouche"] button:visible').evaluateAll((n) => n.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));   // reprise si l'écran vient de se redessiner
+            await expect.poll(petits).toEqual([]);
             await capture(page, `${nom}-${largeur}`);
         };
         await juger('c-accueil');
