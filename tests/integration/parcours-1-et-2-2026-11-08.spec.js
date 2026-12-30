@@ -12,7 +12,7 @@ import { etatFleches, flecheVers, sectionActuelleSur, styleDuContour, rienNeReti
 // LOT « LES DEUX PARCOURS » — 8 NOVEMBRE 2026, PARTIE 1
 // =======================================================================
 // plans de travail/CONSIGNE-LOT-2026-11-08-parcours-1-et-2.md. Ce banc juge :
-//   · le menu : « Assistance » remplace « Visite guidée » et l'interrupteur, porte le rang ;
+//   · le menu : « Parcours assistés » remplace « Visite guidée » et porte le rang ; l'interrupteur est sur la ligne suivante ;
 //   · le panneau : contenu, états, fermeture (bouton, Échap, voile), pleine largeur sous 780 px,
 //     l'interrupteur « Aide dans les pages » (même préférence) ;
 //   · « Découvrir » de bout en bout sur la démo, en faisant les gestes : chaque étape avance
@@ -115,18 +115,18 @@ async function bulleNeCouvrePasLeContour(page) {
 // ↻ 9 nov. 2026 (lot du huitième parcours) : « Automatiser tes commentaires » s'inscrit au panneau ; le compte
 // passe à 3 sur cette branche. À la fusion des autres parcours, ces comptes suivent (huit, puis neuf).
 // Fusion de la vue simple (10 nov. 2026) : la bascule des deux vues ferme le menu (le nom et sa ligne, collés par textContent).
-const MENU_ATTENDU = ['Assistance', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages', 
+const MENU_ATTENDU = ['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages', 
     // ↻ 2 déc. 2026 (1.264.0) : la ligne « Vue d’orthopédagogie », toujours offerte (6055e53a7), et son retour à la vue étendue. ↻ 11 déc. 2026 (1.273.0, services d’aide) : sans service, la ligne ne nomme pas de type.
     'Vue des services d’aideCrée ton service d’aide', 'Vue étendueToutes les fonctions'];
     // ↻ 7 déc. 2026 (lot 3 de l'orthopédagogie, navigation et menu) : la ligne « Parcours guidé » est retirée ; le parcours
-    // de l'orthopédagogie est offert par « Assistance », dans sa vue.
+    // de l'orthopédagogie est offert par « Parcours assistés », dans sa vue.
 
 // Parcours 6 (9 nov.) : les lots suivants inscrivent leurs parcours après ces deux-là. Le rang
 // se lit sur le registre, et les deux premiers parcours de la liste sont ceux de la partie 1.
 const nParcours = (page) => page.evaluate(() => window.Assistance.parcours().length);
 const deuxPremiers = async (loc) => (await loc.allTextContents()).slice(0, 2).map((t) => t.trim());
 
-test('menu : une seule entrée « Assistance », avant Aide, Signaler, Soutenir, Réglages ; le rang du parcours à venir', async ({ page }) => {
+test('menu : « Parcours assistés », puis « Aide dans les pages », avant Aide, Signaler, Soutenir, Réglages ; le rang du parcours à venir', async ({ page }) => {
     await ouvrirEspaceVide(page, 1180);
     await page.click('#entete-menu-bouton');
     const mots = await page.locator('#entete-menu-panneau .entete-menu-mot').allTextContents();
@@ -137,15 +137,15 @@ test('menu : une seule entrée « Assistance », avant Aide, Signaler, Soutenir,
     await capture(page, 'menu-1180-sombre-rien-de-fait');
 });
 
-test('panneau : titre, phrase, « Tes parcours », les parcours à faire, l’aide dans les pages ; Échap, voile et bouton le ferment', async ({ page }) => {
+test('panneau : titre, phrase, « Tes parcours », les parcours à faire ; Échap, voile et bouton le ferment', async ({ page }) => {
     await ouvrirEspaceVide(page, 1180);
     await ouvrirPanneau(page);
     const p = page.locator('#panneau-assistance');
     await expect(p).toHaveAttribute('role', 'dialog');
-    await expect(p.locator('.assistance-titre')).toHaveText('Assistance');
+    await expect(p.locator('.assistance-titre')).toHaveText('Parcours assistés');
     // 12 nov. 2026 (les deux temps) : la présentation est le texte en quatre temps ; son mot pour mot est jugé par
     // deux-temps-modelisation-2026-11-12.spec.js.
-    await expect(p.locator('.assistance-intro strong').first()).toHaveText("Apprendre l'application, en quatre temps.");
+    await expect(p.locator('.assistance-intro strong').first()).toHaveText('Développer une approche, par la modélisation et la pratique guidée.');
     await expect(p.locator('.assistance-intitule')).toHaveText('Tes parcours');
     await expect(p.locator('.assistance-parcours-titre')).toHaveCount(await nParcours(page));
     expect(await deuxPremiers(p.locator('.assistance-parcours-titre'))).toEqual(['Découvrir', 'Mettre ta classe en place']);
@@ -155,8 +155,7 @@ test('panneau : titre, phrase, « Tes parcours », les parcours à faire, l’ai
     ]);
     expect(await deuxPremiers(p.locator('.assistance-parcours-etat'))).toEqual(['À faire', 'À faire']);
     expect(await deuxPremiers(p.locator('.assistance-parcours-bouton'))).toEqual(['Commencer', 'Nous faisons']);   // 16 nov. 2026 : la carte à deux temps
-    await expect(p.locator('.assistance-aide-titre')).toHaveText('Aide dans les pages');
-    await expect(p.locator('.assistance-aide-ligne')).toHaveText('Infobulles et flèches qui expliquent ce que tu touches.');
+    await expect(p.locator('[role="switch"]')).toHaveCount(0);   // ↻ 30 déc. 2026 : l'interrupteur est dans le menu (jugé par en-tete-epure)
 
     // Sous l'en-tête, ~430 px, collé à droite.
     // #1255 : le bord droit se mesure à la fin du glissement (pendant, il était à −230 à −290 px sous Chromium), et
@@ -179,16 +178,6 @@ test('panneau : titre, phrase, « Tes parcours », les parcours à faire, l’ai
     expect(Math.abs(g.haut - g.entete)).toBeLessThan(2);
     await capture(page, 'panneau-1180-sombre-rien-de-fait');
 
-    // L'interrupteur : même préférence, même comportement.
-    const inter = p.locator('#assistance-interrupteur');
-    await expect(inter).toHaveAttribute('role', 'switch');
-    const avant = await page.evaluate(() => obtenirPreference('accompagnementActif'));
-    await expect(inter).toHaveAttribute('aria-checked', String(avant));
-    await inter.click();
-    await expect(inter).toHaveAttribute('aria-checked', String(!avant));
-    expect(await page.evaluate(() => obtenirPreference('accompagnementActif'))).toBe(!avant);
-    await inter.click();
-
     await page.keyboard.press('Escape');
     await expect(page.locator('#panneau-assistance')).toHaveCount(0);
     await ouvrirPanneau(page);
@@ -199,10 +188,10 @@ test('panneau : titre, phrase, « Tes parcours », les parcours à faire, l’ai
     await expect(page.locator('#panneau-assistance')).toHaveCount(0);
 });
 
-test('« À propos » : le lien « Assistance » ouvre le panneau', async ({ page }) => {
+test('« À propos » : le lien « Parcours assistés » ouvre le panneau', async ({ page }) => {
     await ouvrirEspaceVide(page, 1180);
     await page.evaluate(() => { afficherSection('accueil'); afficherAccueil(); });
-    const lien = page.locator('#banniere-bienvenue .apropos-lien', { hasText: 'Assistance' });
+    const lien = page.locator('#banniere-bienvenue .apropos-lien', { hasText: 'Parcours assistés' });
     await expect(lien).toHaveCount(1);
     await expect(page.locator('#banniere-bienvenue .apropos-lien', { hasText: 'Visite guidée' })).toHaveCount(0);
     await lien.click();
@@ -337,7 +326,7 @@ test('« Quitter le parcours » referme la démo qu’il a ouverte, ramène où 
     await expect(bulle(page)).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => estEnModeDemo())).toBe(false);
     await expect(page.locator('#conception-materiel')).toBeVisible();
-    await expect(page.locator('.notifications-pile')).toContainText('Tu pourras reprendre ce parcours depuis « Assistance », dans le menu.');
+    await expect(page.locator('.notifications-pile')).toContainText('Tu pourras reprendre ce parcours depuis « Parcours assistés », dans le menu.');
     expect(await page.evaluate(() => Assistance.etatDe('decouvrir'))).toEqual({ etat: 'en-cours', etape: 1 });
 
     await ouvrirPanneau(page);

@@ -81,7 +81,7 @@ test('« À propos » : repliable et ouvert, sans devise, quatre intertitres, de
     expect(lu.corps).not.toContain('Suivre l’apprentissage');
     expect(lu.intertitres).toEqual(['Ce que fait l’application', 'Une intelligence 100 % biologique : la tienne', 'Un outil indépendant et gratuit', 'Un accès sécuritaire', 'Besoin d’un coup de main ?', 'Une communauté de pratique']);   // 8 déc. 2026 ; ↻ 1.274.0 : les deux de l'aide (1.273.3)
     expect(lu.corps).not.toContain('Bienvenue dans Labo Codex');
-    expect(lu.liens).toEqual(['Assistance', 'Guides pédagogiques']);   // 8 déc. 2026 : la communauté de pratique est retirée (renommée cet hiver)
+    expect(lu.liens).toEqual(['Parcours assistés', 'Guides pédagogiques']);   // 8 déc. 2026 : la communauté de pratique est retirée (renommée cet hiver)
     // ↻ 30 déc. 2026 (Grégoire) : les trois colonnes « Par où commencer ? » deviennent une ligne de deux liens.
     expect(lu.label).toEqual([]);
     expect(lu.boutons).toEqual(['Tu offres un service d’aide ?', 'Explorer la démo']);
@@ -182,10 +182,10 @@ test('pied de page : la version, « Nouveautés » qui s\'ouvre, le logo de Code
 });
 
 // ↻ Lot « Les deux parcours » (8 nov. 2026) : la visite et sa bulle « Bienvenue » sont retirées ; le lien
-// « Assistance » ouvre le panneau des parcours (le détail : parcours-1-et-2-2026-11-08.spec.js).
-test('le lien « Assistance » d’« À propos » ouvre le panneau des parcours', async ({ page }) => {
+// « Parcours assistés » ouvre le panneau des parcours (le détail : parcours-1-et-2-2026-11-08.spec.js).
+test('le lien « Parcours assistés » d’« À propos » ouvre le panneau des parcours', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
-    await page.locator('#banniere-bienvenue').getByRole('button', { name: 'Assistance', exact: true }).click();
+    await page.locator('#banniere-bienvenue').getByRole('button', { name: 'Parcours assistés', exact: true }).click();
     await expect(page.locator('#panneau-assistance')).toBeVisible();
 });
 

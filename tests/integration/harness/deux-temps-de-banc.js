@@ -26,7 +26,7 @@ export const CAPTURES = process.env.CAPTURES_PARCOURS || '';
 
 // Le texte du panneau : le titre du 14 nov. 2026, les quatre lignes du 16 (Grégoire, 8 h 47 à 9 h 46), mot pour mot.
 export const QUATRE_TEMPS = [
-    "Apprendre l'application, en quatre temps.",
+    'Développer une approche, par la modélisation et la pratique guidée.',
     "1. J'explore la démo et son groupe fictif, par moi-même.",
     '2. Je regarde un modèle, avec le matériel de la démo.',
     '3. Nous faisons le parcours ensemble, avec mon propre matériel.',

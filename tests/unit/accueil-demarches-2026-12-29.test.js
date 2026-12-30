@@ -16,7 +16,7 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 const lireSource = (f) => readFileSync(path.join(racine, f), 'utf8');
 const echapperHtml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function charger({ range = null, faites = [], etat = '' } = {}) {
+function charger({ range = null, faites = [], etat = '', reglage = false } = {}) {
     const store = { demarchesAccueil: range };
     const ecritures = [];
     const visites = [];
@@ -28,11 +28,13 @@ function charger({ range = null, faites = [], etat = '' } = {}) {
             poserLesDates: () => visites.push('dates')
         },
         sauvegarderDonneesSelonMode: (k, v) => { ecritures.push([k, v]); store[k] = v; return true; },
-        redessinerAccueilSiVisible: () => {}
+        redessinerAccueilSiVisible: () => {},
+        AccueilOutils: { enReglage: () => reglage, noterPourAnnuler: (f) => defaire.push(f), avis: (t) => avis.push(t) }
     };
+    const defaire = [], avis = [];
     const document = { querySelector: () => null };
     chargerScript('js/accueil-demarches.js', { db: { getSync: (k, d) => store[k] ?? d }, echapperHtml, document }, window);
-    return { A: window.AccueilDemarches, ecritures, visites };
+    return { A: window.AccueilDemarches, ecritures, visites, defaire, avis };
 }
 const CHOISIE = { version: 1, cartes: ['construire-une-note'] };
 const compte = (html, motif) => (html.match(motif) || []).length;
@@ -51,6 +53,20 @@ describe('ce qui est rangé', () => {
         expect(ecritures).toEqual([
             ['demarchesAccueil', { version: 1, cartes: ['venue-de-plus-tard', 'construire-une-note'] }],
             ['demarchesAccueil', { version: 1, cartes: ['venue-de-plus-tard'] }]]);
+    });
+    it('retirée puis « Annuler » : la démarche reprend sa place, pas la fin de la liste ; absente, « − » n’écrit rien', () => {
+        const { A, ecritures, defaire, avis } = charger({ range: { version: 1, cartes: ['construire-une-note', 'venue-de-plus-tard'] } });
+        A.basculer('construire-une-note');
+        expect(avis).toEqual(['Construire une note : retirée']);
+        A.retirer('construire-une-note');
+        expect(ecritures).toHaveLength(1);
+        defaire.pop()();
+        expect(ecritures.at(-1)[1].cartes).toEqual(['construire-une-note', 'venue-de-plus-tard']);
+        expect(defaire).toEqual([]);
+    });
+    it('le « − » ne se montre que pendant qu’on personnalise', () => {
+        expect(charger({ range: CHOISIE }).A.generer(false).html).not.toContain('aud--reglage');
+        expect(charger({ range: CHOISIE, reglage: true }).A.generer(false).html).toContain('aud--reglage');
     });
     it('la banque dit si elle est là', () => {
         expect(charger().A.banqueHTML()).toContain('aria-pressed="false"');

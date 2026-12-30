@@ -1,12 +1,11 @@
 /* =================================================================
-   LE PANNEAU « ASSISTANCE » — lot « Les deux parcours » (8 nov. 2026)
+   LE PANNEAU « PARCOURS ASSISTÉS » (« Assistance » jusqu'au 30 déc. 2026) — lot « Les deux parcours » (8 nov. 2026)
    plans de travail/CONSIGNE-LOT-2026-11-08-parcours-1-et-2.md ; esquisse 73, validée.
 
-   Une seule entrée du menu, « Assistance », remplace « Visite guidée » et la ligne à
-   interrupteur. Elle porte en petit le rang du parcours en cours ou à venir (« 2 sur 3 »),
-   plus rien quand tout est fait, et ouvre ce panneau : « Aide dans les pages » et
-   l'interrupteur d'avant (même préférence ; en haut depuis le 10 nov. 2026), puis les
-   parcours, reliés comme des étapes.
+   Une entrée du menu, « Parcours assistés », remplace « Visite guidée ». Elle porte en petit le rang du parcours en cours ou à venir (« 2 sur 3 »),
+   plus rien quand tout est fait, et ouvre ce panneau : la définition, les quatre temps, puis
+   les parcours, reliés comme des étapes. « Aide dans les pages » et son interrupteur ont leur
+   ligne dans le menu (Grégoire, 30 déc. 2026 ; js/accompagnement.js).
 
    Les parcours s'inscrivent eux-mêmes, dans l'ordre (Assistance.enregistrer) : la liste
    est construite pour qu'un troisième s'y ajoute avec son lot, sans toucher à ce fichier.
@@ -480,10 +479,11 @@
 
     // ---------- La présentation en quatre temps ----------
     // Les quatre lignes : Grégoire, 16 nov. 2026 (8 h 47 à 9 h 46), mot pour mot ; elles remplacent celles du 14 nov.
-    // Le titre est celui du 14 nov. Le gras du début (le chiffre et le verbe, qui sont les noms des boutons) : supposé.
+    // Le titre : la définition d'un parcours assisté, fixée par Grégoire le 30 déc. 2026 (avant : « Apprendre l'application, en
+    // quatre temps. »). Le gras du début (le chiffre et le verbe, qui sont les noms des boutons) : supposé.
 
     var QUATRE_TEMPS = {
-        titre: "Apprendre l'application, en quatre temps.",
+        titre: 'Développer une approche, par la modélisation et la pratique guidée.',
         temps: [
             ["1. J'explore", 'la démo et son groupe fictif, par moi-même.'],
             ['2. Je regarde', 'un modèle, avec le matériel de la démo.'],
@@ -670,7 +670,7 @@
         var h = document.createElement('h2');
         h.className = 'assistance-titre';
         h.id = 'assistance-titre';
-        h.textContent = 'Assistance';
+        h.textContent = 'Parcours assistés';
         var fermerBtn = document.createElement('button');
         fermerBtn.type = 'button';
         fermerBtn.className = 'assistance-fermer';
@@ -686,36 +686,6 @@
         panneau.appendChild(tete);
 
         panneau.appendChild(construireIntro());
-
-        // 10 nov. 2026 (Grégoire, 20 h, sur captures) : « Aide dans les pages » monte en haut du panneau,
-        // juste sous la présentation, avant « Tes parcours ». Aucun mot ne change ; le filet sépare.
-        var aide = document.createElement('div');
-        aide.className = 'assistance-aide';
-        var aideTexte = document.createElement('div');
-        aideTexte.className = 'assistance-aide-texte';
-        var aideTitre = document.createElement('p');
-        aideTitre.className = 'assistance-aide-titre';
-        aideTitre.id = 'assistance-aide-titre';
-        aideTitre.textContent = 'Aide dans les pages';
-        var aideLigne = document.createElement('p');
-        aideLigne.className = 'assistance-aide-ligne';
-        aideLigne.id = 'assistance-aide-ligne';
-        aideLigne.textContent = 'Infobulles et flèches qui expliquent ce que tu touches.';
-        aideTexte.appendChild(aideTitre);
-        aideTexte.appendChild(aideLigne);
-        var inter = document.createElement('button');
-        inter.type = 'button';
-        inter.id = 'assistance-interrupteur';
-        inter.className = 'assistance-interrupteur';
-        inter.setAttribute('role', 'switch');
-        inter.setAttribute('aria-labelledby', 'assistance-aide-titre');
-        inter.setAttribute('aria-describedby', 'assistance-aide-ligne');
-        inter.addEventListener('click', function () {
-            if (typeof window.basculerAssistance === 'function') window.basculerAssistance();
-        });
-        aide.appendChild(aideTexte);
-        aide.appendChild(inter);
-        panneau.appendChild(aide);
 
         var filet = document.createElement('div');
         filet.className = 'assistance-filet';
@@ -808,7 +778,6 @@
         document.body.appendChild(els.voile);
         document.body.appendChild(els.panneau);
         window.mesurerGeste?.('Assistance ouverte');
-        if (typeof window.synchroniserControlesAssistance === 'function') window.synchroniserControlesAssistance();
         document.addEventListener('keydown', surEchapDocument, true);
         window.addEventListener('resize', rafraichirListe);
         requestAnimationFrame(function () { els.panneau.classList.remove('est-entrant'); });

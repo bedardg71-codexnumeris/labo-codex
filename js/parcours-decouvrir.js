@@ -530,7 +530,7 @@
             revenir(d.lieu);
         }
         if (window.notifications && typeof window.notifications.info === 'function') {
-            window.notifications.info('Tu pourras reprendre ce parcours depuis « Assistance », dans le menu.');
+            window.notifications.info('Tu pourras reprendre ce parcours depuis « Parcours assistés », dans le menu.');
         }
     }
 

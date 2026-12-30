@@ -47,7 +47,9 @@
         // le dispatcher de main.js (sur document) n'exécute l'action — une action qui
         // déplace le focus (visite guidée, modale) le garde donc.
         panneau.addEventListener('click', function (e) {
-            if (e.target.closest('button, a')) fermer(entree, true);
+            // Une ligne à interrupteur (« Aide dans les pages ») laisse le menu ouvert : on y voit le réglage changer.
+            var choix = e.target.closest('button, a');
+            if (choix && choix.getAttribute('role') !== 'switch') fermer(entree, true);
         });
     }
 

@@ -24,6 +24,8 @@ async function ouvrir(page, largeur = 1180, clair = false) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', (d) => d.accept().catch(() => {}));
+    // Le rappel de sauvegarde s'ouvre 1,5 s après un chargement avec des résultats et couvre la page : on le ferme par son bouton.
+    await page.addLocatorHandler(page.locator('#overlay-backup-reminder.actif'), () => page.locator('#modal-backup-reminder .modal-fermer').click());
     await page.setViewportSize({ width: largeur, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(indexHtml);
@@ -186,6 +188,54 @@ test('sans démarche choisie, l’accueil d’avant ; elle s’ajoute et se reti
     await puce.click();
     await expect(page.locator('#aud')).toHaveCount(0);
     await expect(page.locator('.auj-agenda')).toHaveCount(1);
+    expect(erreurs).toEqual([]);
+});
+
+test('le « − » retire une démarche pendant qu’on personnalise, comme un outil ; « Annuler » la remet', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    await ajouterLaDemarche(page);
+    const moins = page.getByRole('button', { name: 'Retirer Construire une note' });
+    const annuler = page.locator('#auj-to [data-to="annuler"]');
+    const choisie = { version: 1, cartes: ['construire-une-note'] };
+    await expect(moins).toBeHidden();   // hors de la personnalisation : aucun retrait par accident
+
+    await page.locator('[data-to="reglage"]').click();
+    await expect(moins).toBeVisible();
+    const boite = await moins.boundingBox();
+    expect(Math.min(boite.width, boite.height), 'cible de 44 px').toBeGreaterThanOrEqual(44);
+    // La ligne qui relie les étapes commence juste sous l'arrondi des cartes (Grégoire, 30 déc. 2026).
+    const sousLArrondi = await page.evaluate(() => {
+        const e = document.querySelectorAll('.aud-etape')[1];
+        return e.clientTop + parseFloat(getComputedStyle(e, '::before').top) - parseFloat(getComputedStyle(e).borderTopLeftRadius);
+    });
+    expect(sousLArrondi).toBeGreaterThanOrEqual(0);
+    expect(sousLArrondi).toBeLessThan(3);
+    await expect(annuler).toBeDisabled();
+    await capture(page, 'moins');
+
+    await moins.click();
+    await expect(page.locator('#aud')).toHaveCount(0);
+    expect((await range(page)).cartes).toEqual([]);
+    await expect(page.locator('.auj-to-avis')).toHaveText('Construire une note : retirée');
+    await expect(page.locator('.aud-puce')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-to="reglage"]')).toBeFocused();
+
+    // « Annuler » défait les gestes du dernier au premier, outils et démarches mêlés.
+    const outils = page.locator('#auj-to .auj-to-case:not(.auj-to-case--recente)');
+    const combien = await outils.count();
+    await outils.first().locator('.auj-to-pastille').click();
+    await expect(outils).toHaveCount(combien - 1);
+    await annuler.click();
+    await expect(outils).toHaveCount(combien);
+    await expect(page.locator('#aud')).toHaveCount(0);
+    await annuler.click();
+    await expect(page.locator('.aud-nom')).toBeInViewport();
+    await expect(moins).toBeVisible();
+    await expect(annuler).toBeDisabled();
+    expect(await range(page)).toEqual(choisie);
+
+    await page.locator('[data-to="reglage"]').click();
+    await expect(moins).toBeHidden();
     expect(erreurs).toEqual([]);
 });
 

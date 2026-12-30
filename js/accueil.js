@@ -152,9 +152,9 @@ function genererBanniereBienvenue(options) {
             <div class="apropos-colonnes apropos-colonnes--aide apropos-avec-filet">
                 <section class="apropos-aide">
                     <h3 class="apropos-intertitre">Besoin d’un coup de main ?</h3>
-                    <p>L’aide est accessible dans l’application, sous « Assistance ». Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.</p>
+                    <p>L’aide est accessible dans l’application, par le menu. Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.</p>
                     <ul class="apropos-liens banniere-bienvenue-actions">
-                    <li><button type="button" class="apropos-lien" data-action="ouvrirPanneauAssistance">Assistance</button></li>
+                    <li><button type="button" class="apropos-lien" data-action="ouvrirPanneauAssistance">Parcours assistés</button></li>
                     <li><button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="suivi|suivi-depistage">Guides pédagogiques</button></li>
                 </ul>
                 </section>

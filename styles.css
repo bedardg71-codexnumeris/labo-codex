@@ -1376,10 +1376,9 @@ body.mode-clair {
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
-    /* ~210 px au total (correction de Grégoire du 7 nov. 2026, était 250) : la ligne la plus
-       longue, Assistance et son rang (« 2 sur 2 », lot « Les deux parcours »), y tient sans
-       couper le mot. */
-    width: 210px;
+    /* 284 px (30 déc. 2026, était 210) : « Aide dans les pages » et son interrupteur, puis
+       « Parcours assistés » et son rang, y tiennent sans couper les mots. */
+    width: 284px;
     box-sizing: border-box;
     padding: 6px;
     background: var(--entete-menu-fond);
@@ -2028,6 +2027,11 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 .ico-assistance {
     -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+QXNzaXN0YW5jZTwvdGl0bGU+PHBhdGggZD0iTTUgNGgxNGEyIDIgMCAwIDEgMiAydjkuNWEyIDIgMCAwIDEtMiAyaC04LjVMNiAyMXYtMy41SDVhMiAyIDAgMCAxLTItMlY2YTIgMiAwIDAgMSAyLTJaIi8+PHBhdGggZD0iTTEyIDEwLjVWMTQuNU0xMiA3LjVoLjAxIi8+PC9zdmc+");
             mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+QXNzaXN0YW5jZTwvdGl0bGU+PHBhdGggZD0iTTUgNGgxNGEyIDIgMCAwIDEgMiAydjkuNWEyIDIgMCAwIDEtMiAyaC04LjVMNiAyMXYtMy41SDVhMiAyIDAgMCAxLTItMlY2YTIgMiAwIDAgMSAyLTJaIi8+PHBhdGggZD0iTTEyIDEwLjVWMTQuNU0xMiA3LjVoLjAxIi8+PC9zdmc+");
+}
+/* Parcours assistés — source : icons/luciole/guide.svg (le livre ouvert) */
+.ico-guide {
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+R3VpZGUgcMOpZGFnb2dpcXVlPC90aXRsZT48cGF0aCBkPSJNMTIgNi41QzEwLjUgNSA4IDQuNSAzLjUgNC41djE0YzQuNSAwIDcgLjUgOC41IDIgMS41LTEuNSA0LTIgOC41LTJ2LTE0Yy00LjUgMC03IC41LTguNSAyWiIvPjxwYXRoIGQ9Ik0xMiA2LjV2MTQiLz48L3N2Zz4=");
+            mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48dGl0bGU+R3VpZGUgcMOpZGFnb2dpcXVlPC90aXRsZT48cGF0aCBkPSJNMTIgNi41QzEwLjUgNSA4IDQuNSAzLjUgNC41djE0YzQuNSAwIDcgLjUgOC41IDIgMS41LTEuNSA0LTIgOC41LTJ2LTE0Yy00LjUgMC03IC41LTguNSAyWiIvPjxwYXRoIGQ9Ik0xMiA2LjV2MTQiLz48L3N2Zz4=");
 }
 /* Aide — source : icons/luciole/aide.svg (point d'interrogation dans un cercle) */
 .ico-aide-cercle {
@@ -24795,7 +24799,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
       largeur contre beaucoup de hauteur. Titres, couleurs et repli des familles inchangés. Les noms
       restent ENTIERS : un nom trop long pour sa colonne passe sur deux lignes, jamais coupé. */
 #planif-palette.planif-palette-compacte {
-    width: 268px;
+    width: 284px;
     max-width: 268px;
 }
 .planif-palette-compacte .planif-palette-groupe {

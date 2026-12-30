@@ -111,12 +111,14 @@ describe('en-tête épuré · la bande du haut', () => {
         // ↻ Correction de Grégoire du 7 nov. 2026 : Réglages en dernier.
         // ↻ Lot « Les deux parcours » (8 nov. 2026, esquisse 73) : « Visite guidée » et la ligne à interrupteur
         // deviennent une seule entrée « Assistance », qui ouvre le panneau et porte le rang du parcours.
+        // ↻ 30 déc. 2026 (Grégoire) : « Parcours assistés » (était « Assistance »), puis la ligne à interrupteur « Aide dans les pages ».
         // ↻ Lot « La démo dans le menu » (16 nov. 2026, #1283) : deux lignes après « Assistance », dont une seule se
         // voit (styles.css, « mode-demo ») ; même icône, mêmes gestes que la porte de l'accueil et que le bandeau vert.
-        expect(lignes).toEqual([['Assistance', 'ico-assistance'], ['Explorer la démo', 'ico-demo'], ['Quitter la démo', 'ico-demo'],
+        expect(lignes).toEqual([['Parcours assistés', 'ico-guide'], ['Aide dans les pages', 'ico-assistance'], ['Explorer la démo', 'ico-demo'], ['Quitter la démo', 'ico-demo'],
             ['Aide', 'ico-aide-cercle'], ['Signaler', 'ico-bug'], ['Soutenir', 'ico-coeur'], ['R&eacute;glages', 'ico-tune']]);
         // ↻ 27 déc. 2026 (onglet Animation) : la ligne du thème, juste avant « Réglages », qui reste le dernier. Son mot porte un identifiant (js/modes.js l'écrit).
         expect(menu).toMatch(/<span class="header-icon ico-theme" aria-hidden="true"><\/span><span id="btn-toggle-theme-mot" class="entete-menu-mot">Mode sombre<\/span><\/button>\s*<button data-action="afficherSection" data-param="reglages"/);
+        expect(menu).toMatch(/id="btn-aide-pages-menu" class="entete-menu-item" role="switch"[^>]*data-action="basculerAssistance"/);
         expect(menu).toMatch(/id="menu-demo-explorer" class="entete-menu-item" data-action="explorerDonneesDemo"/);
         expect(menu).toMatch(/id="menu-demo-quitter" class="entete-menu-item" data-action="desactiverModeDemo"/);
         expect(menu).toMatch(/id="btn-assistance-menu"[^>]*data-action="ouvrirPanneauAssistance"[^>]*>.*<span id="assistance-menu-rang" class="entete-menu-rang"><\/span><\/button>/);
@@ -128,6 +130,7 @@ describe('en-tête épuré · la bande du haut', () => {
         expect(entete).toMatch(/data-param="reglages" class="entete-menu-item btn-action-header"/);
     });
     it('l\'aide dit où est la démo, dans les mots de Grégoire : « le menu en haut à droite » (16 nov. 2026, 12 h 23)', () => {
+        // ↻ 30 déc. 2026 (Grégoire) : « Parcours assistés » (était « Assistance »), puis la ligne à interrupteur « Aide dans les pages ».
         // ↻ Lot « La démo dans le menu » (#1283) : trois phrases de l'aide et la fenêtre « Données démo ».
         // ↻ L'entrée dans la démo en une bulle (30 nov. 2026) : « Données démo » devient le lien qui ouvre sa fiche (plus rien
         // d'autre ne l'ouvre) ; le libellé et la phrase restent mot pour mot.

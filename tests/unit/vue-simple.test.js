@@ -166,7 +166,8 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         const menu = html.match(/<div id="entete-menu-panneau"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/)[1];
         const lignes = [...menu.matchAll(/<button [^>]*data-action="([A-Za-z.]+)"(?: data-param="([a-z]+)")?/g)].map((m) => [m[1], m[2]].filter(Boolean).join(':'));
         // ↻ 16 nov. 2026 (#1283) : les deux lignes de la démo, après « Assistance » ; la vue simple les masque comme les autres.
-        expect(lignes).toEqual(['ouvrirPanneauAssistance', 'explorerDonneesDemo', 'desactiverModeDemo', 'afficherSection:aide', 'ouvrirModalRapportBug', 'ouvrirModalSoutien',
+        expect(lignes).toEqual(['ouvrirPanneauAssistance', 'basculerAssistance',   // ↻ 30 déc. 2026 : « Aide dans les pages »
+            'explorerDonneesDemo', 'desactiverModeDemo', 'afficherSection:aide', 'ouvrirModalRapportBug', 'ouvrirModalSoutien',
             'basculerTheme',   // ↻ 27 déc. 2026 : le thème, venu de la barre du haut, juste avant « Réglages » (décision de Grégoire)
             'afficherSection:reglages',   // ↻ 30 déc. 2026 : les deux lignes de la bascule des vues, retirées (accueil unique)
             // ↻ 2 déc. 2026 (orthopédagogie, lot 1) : après un second filet, les deux lignes de la vue d'orthopédagogie ; une seule se voit,
