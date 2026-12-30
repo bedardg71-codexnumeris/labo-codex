@@ -1,6 +1,6 @@
 # Rapport : l'accueil unique, lot C
 
-30 décembre 2026. Branche `lot/accueil-demarches-c`, empilée sur `lot/accueil-demarches-a-b` (PR 379). Cadrage : `CADRAGE-2026-12-29-accueil-unique.md`. Feu vert de codage de Grégoire le 29 déc., 19 h 00.
+30 décembre 2026. Branche `lot/accueil-demarches-c`, empilée sur `lot/accueil-demarches-a-b` (PR 379). PR 380 : elle vise `main` pour avoir son aperçu et contient donc aussi les lots A et B. Cadrage : `CADRAGE-2026-12-29-accueil-unique.md`. Feu vert de codage de Grégoire le 29 déc., 19 h 00.
 En brouillon : ni version, ni Nouvelles, ni mise en ligne.
 
 ## Ce qui est fait
@@ -34,6 +34,12 @@ L'accueil de départ s'écrit une fois, comme un vrai choix (`demarchesAccueil`,
 - `tests/integration/accueil-unique-2026-12-30.spec.js` : 12 essais neufs (Chromium). Deux contre-épreuves, chacune rouge là où il faut.
 - Le banc des écrans allégés et une quarantaine de bancs voisins, adaptés, sous Chromium. Les rouges qui restent sont les mêmes sur la branche précédente, dans le même conteneur : `bulle-et-bandeau`, `codex-1012-avertissement`, `codex-1012-fichier-d-origine`, `en-tete-epure`, `fiche-composee` D, `lot-j0-bis` « réel », `ortho-lot-3` (une ressource du réseau refusée).
 - Essais RETIRÉS, leur objet n'existant plus : bascule, barre et accueil de la vue simple, marque du fichier, masque du `<head>`.
+
+## Essais proposés à Grégoire (dans l'aperçu, espace vide ou codex fictif, jamais son vrai codex)
+
+1. Ouvrir l'aperçu de la PR 380 : la démarche est ouverte, deux outils dessous.
+2. Retirer la démarche par le bouton de « Tes outils », recharger : elle ne revient pas.
+3. Le passage : dans l'aperçu de la PR 379, choisir la vue simple, créer une classe fictive, enregistrer le codex ; l'ouvrir dans l'aperçu de la PR 380. Les étapes faites sont cochées.
 
 ## Non éprouvé
 
