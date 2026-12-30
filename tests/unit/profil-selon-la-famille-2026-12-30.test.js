@@ -126,7 +126,7 @@ describe('3 · « Évolution » se trace à partir de trois valeurs', () => {
     const jour = (j, extra) => ({ date: '2026-03-0' + j, horodatage: `2026-03-0${j}T12:00:00.000Z`, productionId: null, origine: 'observation', ...extra });
     it('« Par standards » : chaque niveau inscrit, dans l\'ordre, avec sa date et son origine ; une baisse se voit', () => {
         const inscriptions = [I(ALICE, 'cib-a', '1', jour(5)), I(ALICE, 'cib-a', '3', jour(1, { origine: 'production', productionId: 'P1' })), I(ALICE, 'cib-a', '4', jour(3, { origine: 'conversation' })),
-            I(ALICE, 'cib-b', '2', jour(1, { origine: 'production', productionId: 'P1' })), I(BOREAL, 'cib-a', '1', jour(2))];
+            I(ALICE, 'cib-b', '2', jour(4)), I(BOREAL, 'cib-a', '1', jour(2))];
         const r = lire('cibles', { copies: [copie(ALICE, 1)], inscriptions });
         expect(r.donnees.criteres['La lecture analytique']).toEqual([75, 100, 25]);
         expect(r.donnees.labels.map((l) => Array.from(l))).toEqual([['1er mars', 'production'], ['3 mars', 'conversation'], ['5 mars', 'observation']]);

@@ -2113,15 +2113,26 @@ function obtenirDonneesCriteres(da) {
         const donnees = cibles ? _donneesDesCibles(cibles) : _donneesDesEvaluations(da);
         if (!donnees) return null;
         const nombre = (nom) => donnees.criteres[nom].filter(v => v !== null).length;
-        return Object.assign(donnees, {
+        const traces = donnees.criteresUniques.filter(nom => nombre(nom) >= NB_VALEURS_POUR_EVOLUTION);
+        return Object.assign(cibles && traces.length > 0 ? _sansColonneVide(donnees, traces) : donnees, {
             enCibles: !!cibles,
-            traces: donnees.criteresUniques.filter(nom => nombre(nom) >= NB_VALEURS_POUR_EVOLUTION),
+            traces,
+            // Compté avant le retrait des colonnes.
             insuffisants: donnees.criteresUniques.filter(nom => nombre(nom) < NB_VALEURS_POUR_EVOLUTION).map(nom => ({ nom, nombre: nombre(nom) }))
         });
     } catch (error) {
         console.error('[obtenirDonneesCriteres] Erreur:', error);
         return null;
     }
+}
+
+/** Les moments où aucune cible tracée n'a de niveau (ceux des cibles nommées sous le graphique) n'ont pas de colonne. */
+function _sansColonneVide(donnees, traces) {
+    const pleine = donnees.labels.map((_, i) => traces.some(nom => donnees.criteres[nom][i] !== null));
+    const garder = (liste) => liste.filter((_, i) => pleine[i]);
+    const criteres = {};
+    donnees.criteresUniques.forEach(nom => { criteres[nom] = garder(donnees.criteres[nom]); });
+    return Object.assign({}, donnees, { labels: garder(donnees.labels), evaluations: garder(donnees.evaluations), criteres });
 }
 
 function _donneesDesEvaluations(da) {

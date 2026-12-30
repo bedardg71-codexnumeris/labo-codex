@@ -4,7 +4,7 @@ import { entrerDansLaDemo } from './harness/parcours-de-comparaison.js';
 
 // PROFIL : LES PAGES VIDES DISENT CE QUI LES REMPLIRAIT (30 déc. 2026 ; dépistage selon la pratique, lot 1).
 // Rapport : plans de travail/RAPPORT-2026-12-30-pages-vides-du-profil.md. Tout se joue dans la démo (données fictives) :
-// le groupe « Par standards » tel quel (V3, V5), puis vidé de ses cibles (V2) ; l'autre groupe ramené au cas de départ,
+// le groupe « Par standards » tel quel (V3, et P1b depuis #1420), puis vidé de ses cibles (V2) ; l'autre groupe ramené au cas de départ,
 // une pratique cumulative et deux productions en points, sans grille (V1).
 // Les règles sont en Vitest (tests/unit/profil-pages-vides-2026-12-30.test.js).
 // L'absence d'appel différé du graphique y est éprouvée en faisant avancer l'horloge ; ici, seulement son absence à l'écran.
@@ -52,7 +52,7 @@ async function ouvrirLeProfil(page, da, onglet) {
 const CAS = [
     ['V1', /par critère ou par cible d’apprentissage\..*dans la note du cours\.$/, /par critère ou par cible d’apprentissage\..*dans la note du cours\.$/],
     ['V2', /Elle se remplit quand la pratique du groupe a des cibles/, /Elle se remplit quand la pratique du groupe a des cibles/],
-    ['V5', /Les cibles se lisent dans « Forces et défis »\.$/, /^Les niveaux sont inscrits\. Avec un seuil minimal/]
+    ['P1b', /^L’évolution se trace à partir de trois niveaux inscrits à une même cible\.$/, /^Les niveaux sont inscrits\. Avec un seuil minimal/]
 ];
 
 test.describe('Profil : les pages vides', () => {
@@ -67,7 +67,7 @@ test.describe('Profil : les pages vides', () => {
             if (CAPTURES) await page.addStyleTag({ content: '*, *::before { transition: none !important; animation: none !important; }' });
             const da = await preparer(page, cas);
             await page.evaluate(() => { const vrai = window.creerGraphiqueCriteres; window.__traces = 0; window.creerGraphiqueCriteres = (...a) => { window.__traces++; return vrai(...a); }; });
-            for (const [onglet, mots, classe] of [['criteres', critere, '[data-page-vide]'], ['forces-defis', force, cas === 'V5' ? '[data-sans-seuils]' : '[data-page-vide]']]) {
+            for (const [onglet, mots, classe] of [['criteres', critere, '[data-page-vide]'], ['forces-defis', force, cas === 'P1b' ? '[data-sans-seuils]' : '[data-page-vide]']]) {
                 await ouvrirLeProfil(page, da, onglet);
                 await expect(panneau(page, onglet).locator(classe)).toHaveCount(1);
                 await expect(panneau(page, onglet).locator(classe)).toHaveText(mots);
@@ -111,7 +111,7 @@ test.describe('Profil : les pages vides', () => {
         await expect(note).toBeHidden();
         await menu.selectOption(await id('artefact-portfolio'));
         await expect(note).toBeVisible();
-        await expect(note).toHaveText('Des critères repris d\'une production à l\'autre permettent de suivre leur évolution.');
+        await expect(note).toHaveText('Des critères repris d\'une production à l\'autre, ou reliés à un même objectif, permettent de suivre leur évolution.');
         await capturer(note, 'V4-production');
 
         await page.evaluate(() => naviguerVers('conception', 'grille-criteres'));

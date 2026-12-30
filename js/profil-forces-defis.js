@@ -134,7 +134,7 @@
     /** Les critères, objectifs ou cibles qui n'ont pas encore trois valeurs, chacun avec son compte (#1420). '' s'il n'y en a pas. */
     function comptesEvolutionHTML(insuffisants) {
         if (insuffisants.length === 0) return '';
-        return `<p class="tc-aide" data-evolution-comptes>${insuffisants.map(o => esc(MOTS.evolution.compte(o.nom, o.nombre))).join(' · ')}</p>`;
+        return `<p class="tc-aide os-comptes" data-evolution-comptes>${insuffisants.map(o => esc(MOTS.evolution.compte(o.nom, o.nombre))).join(' · ')}</p>`;
     }
 
     /**

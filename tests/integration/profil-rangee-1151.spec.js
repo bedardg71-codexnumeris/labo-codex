@@ -24,8 +24,12 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // ═══════════════════════════════════════════════════════════════════════════════════════════
 
 // 14 déc. 2026 (PR 139, lot A) : la section « Traces d’apprentissage », après Développement des habiletés.
-const SECTIONS_DEMO = ['Productions', 'Engagement ACP', 'Progression temporelle ACP', 'Développement des habiletés',
+// #1420 (30 déc. 2026) : la démo est hybride ; « Développement des habiletés » y suit « Productions ».
+const SECTIONS_DEMO = ['Productions', 'Développement des habiletés', 'Engagement ACP', 'Progression temporelle ACP',
     'Traces d’apprentissage', 'Accompagnement', 'Travaux soumis', 'Rapport'];
+
+// L'ordre de la table, gardé par la dénotation.
+const SECTIONS_HORS_FAMILLE = ['Productions', 'Engagement ACP', 'Progression temporelle ACP', 'Développement des habiletés', ...SECTIONS_DEMO.slice(4)];
 
 const pause = (page, ms) => page.waitForTimeout(ms);
 
@@ -216,10 +220,13 @@ test('#1151 · « Jugement » n\'apparaît qu\'avec une pratique par dénotation
     await ouvrirProfil(page, 1);
     expect((await rangee(page)).sections).not.toContain('Jugement');
     // La condition d'aujourd'hui (`denotationSaisie.estActive()`) ; l'activation réelle d'une DEN est couverte par denotation-saisie-DEN2.
-    await page.evaluate(() => { window.denotationSaisie.estActive = () => true; window.afficherProfilComplet(window.profilActuelDA); });
+    await page.evaluate(() => { window.denotationSaisie.estActive = () => true;
+        // #1420 : l'ordre suit la famille ; sans cette ligne, le banc jouerait une pratique à la fois hybride et par dénotation.
+        window.familleDeduiteDeLaPratiqueActive = () => ({ cle: 'denotation' });
+        window.afficherProfilComplet(window.profilActuelDA); });
     await pause(page, 500);
     const r = await rangee(page);
-    expect(r.sections).toEqual(['Productions', 'Jugement', ...SECTIONS_DEMO.slice(1)]);
+    expect(r.sections).toEqual(['Productions', 'Jugement', ...SECTIONS_HORS_FAMILLE.slice(1)]);
     await page.click('.rangee-selection-sections [data-param="jugement"]');
     await pause(page, 300);
     expect((await rangee(page)).pleines).toEqual(['jugement']);

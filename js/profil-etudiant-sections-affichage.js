@@ -3156,7 +3156,7 @@ function genererSectionProductions(da) {
             const mots = _motsDuPool(productions);   // #1420
             const formuleClassique = terminal.present
                 ? `${_motDeLaFormule(detailsNoteFinale)} pondérée (${formaterPourcentage(portfolio.ponderationNormalisee)} + ${formaterPourcentage(terminal.ponderationNormalisee)} = 100\u00a0%)`
-                : `${_motDeLaFormule(detailsNoteFinale)} (${mots.nom} à 100\u00a0%)`;
+                : `${_motDeLaFormule(detailsNoteFinale)} (${mots.enToutesLettres} à 100\u00a0%)`;
 
             htmlNoteFinale = `
             <!-- Note finale de session (classique) -->
@@ -3199,7 +3199,7 @@ function genererSectionProductions(da) {
                     <div class="note-finale-formule">${formuleClassique}</div>
                     ${_totalCarteNote(detailsNoteFinale)}
                     ${_phraseEvaluationsEcartees(detailsNoteFinale.ecartees, 'note-finale-message-provisoire')}
-                    ${detailsNoteFinale.estProvisoire && terminal.present && !causeNoteAbsente ? '<div class="note-finale-message-provisoire">Basée uniquement sur ' + mots.article + ' ' + mots.nom + ' (évaluation terminale non complétée)</div>' : ''}
+                    ${detailsNoteFinale.estProvisoire && terminal.present && !causeNoteAbsente ? '<div class="note-finale-message-provisoire">Basée uniquement sur ' + mots.article + ' ' + mots.enToutesLettres + ' (évaluation terminale non complétée)</div>' : ''}
                 </div>
             </div>
             `;
@@ -3646,7 +3646,7 @@ function _performanceDeuxBlocs(regle, nombreARetenir, pondSel, pondObl, avecPort
 function _motsDuPool(productions) {
     const avecPortfolio = (productions || []).some(p => p && p.type === 'portfolio');
     const nom = avecPortfolio ? 'portfolio' : `${obtenirTermeProduction('pluriel')} ${accordTermeProduction('retenu', 2)}`;
-    return { nom, titre: nom.charAt(0).toUpperCase() + nom.slice(1), article: avecPortfolio ? 'le' : 'les' };
+    return { enToutesLettres: nom, titre: nom.charAt(0).toUpperCase() + nom.slice(1), article: avecPortfolio ? 'le' : 'les' };
 }
 
 /** « des productions retenues », « des artefacts retenus ». */
