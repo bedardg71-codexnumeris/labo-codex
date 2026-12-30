@@ -235,5 +235,15 @@
             methode: MOTS.methode + (plafonnee ? MOTS.methodePlafonnee : '') };
     }
 
-    window.ProfilCibles = { MOTS, estActive, panneau, niveauInscrit, noteDuCours };
+    /**
+     * Les lignes du rapport de bilan (C4) : « La lecture analytique : 3 · Acquis » ; sans niveau retenu, « en attente », et à
+     * l'arrêt des notes, le 0 % que la cible compte.
+     * @returns {string[]} en texte brut ; vide hors « Par standards », ou sans cible lisible
+     */
+    function lignesDuRapport(da) {
+        const note = _noteDe(da);
+        return ((note && note.lignes) || []).map(l => `${l.cible.etiquette} : ${l.compte === 'zero-arret' ? MOTS.zeroArret : _niveauTexte(l)}`);
+    }
+
+    window.ProfilCibles = { MOTS, estActive, panneau, niveauInscrit, noteDuCours, lignesDuRapport };
 })();

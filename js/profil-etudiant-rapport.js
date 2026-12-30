@@ -95,7 +95,8 @@ function genererRapportAPI(da, options = {}) {
     // 3. COMPLÉTION
     if (opts.completion) {
         // Lot N1b (21 sept. 2026) : sans pratique assignée, la complétion est inconnue — un tiret, jamais « null% » ni 0 %.
-        rapport += (indices.C === null)
+        // #1419 : une pratique qui ne compte encore aucune production n'a pas de complétion à dire (avant : « 0 % (0 / 0) »).
+        rapport += (indices.C === null || detailsC.total === 0)
             ? `Complétion : —\n\n`
             : `Complétion : ${formaterPourcentage(indices.C)} (${detailsC.remis} remises / ${detailsC.total} productions)\n\n`;
     }
@@ -109,6 +110,10 @@ function genererRapportAPI(da, options = {}) {
         } else {
             rapport += `Performance : ${formaterPourcentage(indices.P)} (note du cours)\n\n`;
         }
+
+        // #1419 (C4) : « Par standards », ce dont la note est faite, une ligne par cible.
+        const lignesCibles = window.ProfilCibles ? window.ProfilCibles.lignesDuRapport(da) : [];
+        if (lignesCibles.length > 0) rapport += `${lignesCibles.join('\n')}\n\n`;
 
         const evaluationsComptees = evaluations
             .filter(e => e.etudiantDA === da && e.productionId && compteDansLaNote(e))
