@@ -13,7 +13,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 //   - sous « Réglages du service », la deuxième rangée : « Processus », « Échelle », « Interventions », trois écrans ;
 //   - « Interventions » : la banque ; un nom corrigé change dans le dossier ; rien ne s'y retire ;
 //   - le menu : « Assistance » (le seul parcours de la vue), « Aide » (sans quitter la vue, la vue simple n'y reprend pas
-//     la page, et une ligne visible y ramène), « Signaler », « Soutenir », puis « Vue étendue » ;
+//     la page, et une ligne visible y ramène), « Signaler », « Soutenir », puis « Vue détaillée » ;
 //   - le clavier : les onglets se prennent au Tab et s'activent à Entrée.
 // Joué à 1180 et à 820 px de large. Le drapeau des bancs (`navigator.webdriver`) est éteint. Élèves et interventions fictifs.
 
@@ -153,7 +153,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
 
             // Le menu de la vue : cinq lignes, dans l'ordre décidé.
             await ouvrirLeMenu(page);
-            await expect(lignesDuMenu(page)).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+            await expect(lignesDuMenu(page)).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue détaillée/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
             await expect(page.locator('#menu-ortho-filet')).toBeVisible();
             await expect(page.locator('#assistance-menu-rang')).toBeHidden();
 
@@ -182,7 +182,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await expect(haut(page).locator('button.actif')).toHaveCount(0);
             const retour = page.locator('#ortho-retour-aide button');
             await expect(retour).toBeVisible();
-            await expect(retour).toHaveText('‹ Revenir à ta vue d’orthopédagogie');
+            await expect(retour).toHaveText('‹ Revenir à ta vue concise');
             await page.locator('#sous-navigation button').nth(1).click();   // un onglet de l'Aide : on reste dans l'Aide
             await expect(page.locator('#section-aide')).toBeVisible();
             await capture(page, `${largeur.nom}-lot3-5-aide`);
@@ -212,7 +212,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await expect(page.locator('#modalSoutien')).toHaveCount(0);
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
 
-            // « Vue étendue » : la vue se retire, ses deux rangées aussi.
+            // « Vue détaillée » : la vue se retire, ses deux rangées aussi.
             await ouvrirLeMenu(page);
             await page.locator('#menu-ortho-etendue').click();
             await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);

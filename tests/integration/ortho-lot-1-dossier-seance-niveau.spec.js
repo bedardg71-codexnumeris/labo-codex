@@ -234,7 +234,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // Le menu ramène à la vue étendue ; Suivi › Orthopédagogie montre la porte et les rencontres ; la porte ramène.
             await page.locator('#entete-menu-bouton').click();
             // ↻ Lot 3, navigation et menu (7 déc. 2026) : le menu de la vue, décidé par Grégoire le 2 déc.
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue détaillée/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
             await page.locator('#menu-ortho-etendue').click();
             await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
             await expect(page.locator('#section-accueil')).toBeVisible();

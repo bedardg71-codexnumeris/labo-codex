@@ -110,10 +110,8 @@ describe('A3 · les mots suivent le type (mots-nature.js)', () => {
         const centre = { nature: 'service', typeService: 'centre-aide' };
         expect(w.motNature(centre)).toBe('Centre d’aide');
         expect(w.motsNature(centre).personne).toBe('accompagnateur·rice');
-        expect(w.motsNature(centre).nomVue).toBe('Vue du centre d’aide');
         expect(w.motNature({ nature: 'service' })).toBe('Orthopédagogie');
         expect(w.motsNature({ nature: 'service' }).Personne).toBe('Orthopédagogue');
-        expect(w.motsNature('service').nomVue).toBe('Vue d’orthopédagogie');
         expect(w.motsNature({ nature: 'cours', typeService: 'centre-aide' }).Personne).toBe('Enseignant·e');
     });
     it('les deux groupes de mots d\'un service ont les mêmes clés', () => {

@@ -20,6 +20,10 @@
  *
  * Les mots « Orthopédagogie » viennent du point unique (js/mots-nature.js).
  *
+ * VUE CONCISE, VUE DÉTAILLÉE (30 déc. 2026, ménage demandé par Grégoire) : les deux noms de toute l'application valent
+ * aussi ici (js/vues-ecrans.js, `MOTS`). Sur un service actif, sa vue est la « Vue concise », l'ancienne « Vue étendue »
+ * la « Vue détaillée ». Les deux accueils portent le même sélecteur, à la même place ; ailleurs, la ligne du menu.
+ *
  * LA NAVIGATION DE LA VUE (lot 3, 7 déc. 2026) : ses deux rangées vivent dans le bandeau du haut (index.html,
  * #ortho-navigation et #ortho-sous-navigation, montrées par css/orthopedagogie.css sous « vue-ortho » seulement) ;
  * l'hôte les donne à la vue (`requetes.barres`). L'AIDE s'ouvre depuis le menu de la vue SANS la quitter : la classe
@@ -48,9 +52,8 @@
 
     /** Les mots de l'hôte (PROPOSÉS : TEXTES-2026-12-02-ortho-lot-1.md, T77 à T82). Le nom de la vue suit le point unique. */
     function mots() {
-        // Le nom de la vue, article compris, vient du point unique (`nomVue`) : « Vue d’orthopédagogie », « Vue du centre d’aide ».
-        // 10 déc. 2026 : tant qu'aucun service n'est actif, la ligne dit « Vue des services d’aide » (le type n'est pas choisi).
-        const nomVue = _estService() ? _motsDuService().nomVue : motsNature('services-aide').nomVue;   // eslint-disable-line no-undef
+        // Service actif : le nom commun à toute l'application, « Vue concise ». 10 déc. 2026 : tant qu'aucun service n'est actif, la ligne dit « Vue des services d’aide » (le type n'est pas choisi).
+        const nomVue = _estService() ? window.VuesEcrans.MOTS.concise : motsNature('services-aide').nomVue;   // eslint-disable-line no-undef
         return {
             nomVue: nomVue,                                             // T77
             sousNomVue: 'Tes dossiers et tes séances',                  // T78
@@ -60,8 +63,8 @@
             revenir: 'Revenir sans créer',                              // T173
             titreChoix: 'Choisis ton ' + motsNature('service').objet,   // T174   // eslint-disable-line no-undef
             revenirChoix: 'Revenir',                                    // T175
-            vueEtendue: 'Vue étendue',                                  // T75
-            sousVueEtendue: 'Toutes les fonctions',                     // T79
+            vueDetaillee: window.VuesEcrans.MOTS.detaillee,             // T75
+            sousVueDetaillee: 'Toutes les fonctions',                   // T79
             porteTitre: 'Tes dossiers sont dans la ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1) + '.',   // T80
             // Centre d'aide (10 déc. 2026) : ses processus s'appellent « besoins » (texte C15, proposé).
             porteDetail: 'Tu y ouvres le dossier d’un·e élève, tu y inscris tes séances et tu y suis chaque ' + (_centreAide() ? 'besoin' : 'processus') + '. Les rencontres déjà tenues restent ici.',   // T81
@@ -161,9 +164,26 @@
             if (b) b.textContent = sous;
         };
         poser('menu-ortho-vue', m.nomVue, (_estService() || _services().length > 0) ? m.sousNomVue : m.sousNomVueSansService);
-        poser('menu-ortho-etendue', m.vueEtendue, m.sousVueEtendue);
+        poser('menu-ortho-etendue', m.vueDetaillee, m.sousVueDetaillee);
         const retour = document.querySelector('#ortho-retour-aide [data-ortho-mot="retour"]');
         if (retour) retour.textContent = m.retourAide;
+    }
+
+    /** Le sélecteur des deux accueils d'un service actif ; vide partout ailleurs. Chaque place dit la vue où elle se trouve. */
+    function _poserSelecteurs() {
+        const offert = _estService();
+        document.querySelectorAll('.ortho-vues').forEach((place) => {
+            const html = offert ? window.VuesEcrans.selecteurHTML(place.dataset.vue, 'HoteOrthopedagogie.choisirVue') : '';
+            if (place.innerHTML !== html) place.innerHTML = html;   // security-ok: mots fixes de js/vues-ecrans.js, aucune donnée
+        });
+    }
+
+    /** Le sélecteur : l'autre vue du service, et le focus sur le même bouton, dans la vue ouverte. */
+    async function choisirVue(vue) {
+        if (vue === window.VuesEcrans.DETAILLEE) versEtendue();
+        else await versVue();
+        const bouton = document.querySelector(`.ortho-vues[data-vue="${vue}"] [data-param="${vue}"]`);
+        if (bouton) bouton.focus({ preventScroll: true });
     }
 
     function _poser() {
@@ -194,6 +214,7 @@
         const service = _estService();
         document.body.classList.toggle('contexte-service', service);
         _poserMotsDuMenu();
+        _poserSelecteurs();
         // L'écran d'avant la vue (les trois questions, ou le choix d'un service) : il reste tant qu'aucun service n'est
         // actif (créer un service change le trimestre puis le contexte, en plusieurs temps) ; dès qu'un service l'est, la
         // vue prend sa place. La personne l'a demandée par le menu : même sous un banc, elle s'ouvre.
@@ -322,7 +343,7 @@
         if (typeof window.auDbPret === 'function') window.auDbPret(suivreContexte);
     }
 
-    window.HoteOrthopedagogie = { SECTION, ID_HOTE, mots, vueDeduite, destinationDuMenu, suivreContexte, versEtendue, versVue, revenir, revenirALaVue, activer, estPosee, porteHTML, requetes };
+    window.HoteOrthopedagogie = { SECTION, ID_HOTE, mots, vueDeduite, destinationDuMenu, suivreContexte, versEtendue, versVue, choisirVue, revenir, revenirALaVue, activer, estPosee, porteHTML, requetes };
 
     if (typeof document !== 'undefined' && document.addEventListener) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);

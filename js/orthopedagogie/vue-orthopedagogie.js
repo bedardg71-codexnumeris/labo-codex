@@ -35,7 +35,7 @@
         ongletDossiers: 'Dossiers',                                                                  // T1
         ongletReglages: NOM_REGLAGES,                                                                // T2
         introDossiers: 'Un dossier par élève. Tu y inscris tes séances et tu y suis chaque processus.',   // T3
-        aucunEleve: 'Ce service n\'a encore aucun·e élève. Ajoute-les dans la vue étendue, sous Cadre.',  // T4
+        aucunEleve: 'Ce service n\'a encore aucun·e élève. Ajoute-les dans la vue détaillée, sous Cadre.',  // T4
         titreOuverts: 'Dossiers ouverts',                                                            // T5
         titreSansDossier: 'Élèves sans dossier',                                                     // T6
         ouvrirDossier: 'Ouvrir le dossier',                                                          // T7
@@ -315,7 +315,7 @@
     const MOTS_CENTRE_AIDE = Object.freeze(Object.assign({}, MOTS, {
         introDossiers: 'Un dossier par étudiant·e. Tu y inscris tes séances et tu y suis chaque besoin.',  // C46 (« étudiant·e », Grégoire, 14 déc. 6 h 02)
         // T4 et T6 redits pour le centre d'aide : « étudiant·e » sur tout l'écran « Dossiers » (Grégoire, 14 déc. 6 h 02).
-        aucunEleve: 'Ce service n\'a encore aucun·e étudiant·e. Ajoute-les dans la vue étendue, sous Cadre.',  // C46b
+        aucunEleve: 'Ce service n\'a encore aucun·e étudiant·e. Ajoute-les dans la vue détaillée, sous Cadre.',  // C46b
         titreSansDossier: 'Étudiant·es sans dossier',                                                // C46c
         titreProcessus: 'Besoins',                                                                   // C47
         aucunProcessus: `Aucun besoin pour l'instant. Ajoute-les sous « ${NOM_REGLAGES} », à « Besoins ».`,   // C48
@@ -1308,6 +1308,11 @@
         return _anonyme() ? `<p class="ortho-aide" id="ortho-anonyme-limite">${esc(M().anonymeLimite)}</p>` : '';
     }
 
+    /** `data-ortho-entree` : l'écran d'arrivée du service (l'accueil, ou « Dossiers » tant qu'il n'y en a aucun), qui porte « Vue concise | Vue détaillée ». */
+    function _entree(range) {
+        return _ecran === 'accueil' || (_ecran === 'dossiers' && !range.dossiers.length) ? 'oui' : '';
+    }
+
     function construireHTML() {
         _suivreType();
         const service = _service();
@@ -1323,7 +1328,7 @@
         if (_ecran === 'codes' && _estCentreAide()) { _ecran = 'processus'; _formulaire = null; }   // « Codes » n'existe qu'aux services adaptés (lot B)   // « Cours » n'existe qu'au centre d'aide
         const corps = _corpsHTML(service, range);
         // `data-ortho-ecran` et `data-ortho-formulaire` : le TYPE d'écran, lu par le journal du rapport « Signaler » (js/rapport-bug.js). Des mots de code, jamais une donnée.
-        return `<div class="ortho-page" data-ortho-ecran="${esc(_ecran)}" data-ortho-formulaire="${esc(_formulaire ? _formulaire.type : '')}">${_enteteHTML(service)}${_messageHTML()}${_limiteAnonymeHTML()}${corps}</div>`;
+        return `<div class="ortho-page" data-ortho-ecran="${esc(_ecran)}" data-ortho-formulaire="${esc(_formulaire ? _formulaire.type : '')}" data-ortho-entree="${_entree(range)}">${_enteteHTML(service)}${_messageHTML()}${_limiteAnonymeHTML()}${corps}</div>`;
     }
 
     function rendre() {

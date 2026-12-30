@@ -31,7 +31,7 @@ describe('les mots des portes, au point unique', () => {
         const w = mots();
         expect(w.motNature({ nature: 'service' })).toBe('Orthopédagogie');
         expect(w.motNature('service')).toBe('Orthopédagogie');
-        expect(w.motsNature('service').nomVue).toBe('Vue d’orthopédagogie');
+        expect(w.motsNature('service').nomVue).toBeUndefined();   // ↻ 30 déc. 2026 : service actif, la vue s'appelle « Vue concise » (js/vues-ecrans.js)
         expect(w.motNature('cours')).toBe('Enseignement');
         expect(w.motNature({ nature: 'services-aide' })).toBe('Enseignement');   // la clé des portes n'est pas une nature de fiche
     });
@@ -56,7 +56,7 @@ describe('les portes lisent le point unique, aucune ne recopie les mots', () => 
     });
     it('S3 : l\'hôte dit la vue des services d\'aide tant qu\'aucun service n\'est actif, puis celle du type', () => {
         const hote = lire('js/orthopedagogie/hote-orthopedagogie.js');
-        expect(hote).toMatch(/const nomVue = _estService\(\) \? _motsDuService\(\)\.nomVue : motsNature\('services-aide'\)\.nomVue;/);
+        expect(hote).toMatch(/const nomVue = _estService\(\) \? window\.VuesEcrans\.MOTS\.concise : motsNature\('services-aide'\)\.nomVue;/);
         expect(hote).toMatch(/sousNomVueSansService: 'Crée ton ' \+ motsNature\('services-aide'\)\.objetLong,/);
     });
     it('S4 : les trois questions offrent « Services adaptés » et « Centre d’aide », et la spécialité ne paraît que pour le premier', () => {
