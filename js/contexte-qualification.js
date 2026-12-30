@@ -427,7 +427,7 @@ function zonesDeLaBarre(indice, reperes) {
  * (`determinerAlerteContextuelle`, `profil-etudiant-calculs.js`).
  * @param {number} A - Assiduité en proportion 0-1
  * @param {number} C - Complétion en proportion 0-1
- * @returns {Object} - { niveau, label, badgeClasse, A, C, recommandation }
+ * @returns {Object} - { niveau, label, badgeClasse, A, C } — un constat, aucune suggestion (#1420, décision de Grégoire du 29 déc. 2026)
  */
 function qualifierContexteApprentissage(A, C) {
     const s = seuilsInterpretation();
@@ -438,8 +438,7 @@ function qualifierContexteApprentissage(A, C) {
             label: decrireContexte(A, C),
             badgeClasse: 'badge-engagement-tres-favorable',
             A: formaterPourcentage(A * 100, 0),
-            C: formaterPourcentage(C * 100, 0),
-            recommandation: 'À la lumière de ces données, les interventions pourraient se concentrer sur le développement des habiletés et des compétences.'
+            C: formaterPourcentage(C * 100, 0)
         };
     }
 
@@ -449,8 +448,7 @@ function qualifierContexteApprentissage(A, C) {
             label: decrireContexte(A, C),
             badgeClasse: 'badge-engagement-favorable',
             A: formaterPourcentage(A * 100, 0),
-            C: formaterPourcentage(C * 100, 0),
-            recommandation: 'À la lumière de ces données, les interventions pourraient se concentrer sur le développement des habiletés et des compétences.'
+            C: formaterPourcentage(C * 100, 0)
         };
     }
 
@@ -460,8 +458,7 @@ function qualifierContexteApprentissage(A, C) {
             label: decrireContexte(A, C),
             badgeClasse: 'badge-engagement-modere',
             A: formaterPourcentage(A * 100, 0),
-            C: formaterPourcentage(C * 100, 0),
-            recommandation: 'À la lumière de ces données, un suivi régulier pourrait aider à garder le cap.'
+            C: formaterPourcentage(C * 100, 0)
         };
     }
 
@@ -472,8 +469,7 @@ function qualifierContexteApprentissage(A, C) {
         label: decrireContexte(A, C),
         badgeClasse: 'badge-engagement-fragile',
         A: formaterPourcentage(A * 100, 0),
-        C: formaterPourcentage(C * 100, 0),
-        recommandation: 'À la lumière de ces données, il pourrait être pertinent de rencontrer l\'étudiant·e pour comprendre les absences ou les travaux manquants, et de vérifier s\'il y a des obstacles (emploi, santé, etc.).'
+        C: formaterPourcentage(C * 100, 0)
     };
 }
 

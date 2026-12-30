@@ -862,6 +862,11 @@ function genererSectionMobilisationEngagement(da) {
 }
 
 
+/** La carte « Contexte d'apprentissage » : ce qui manque pour le qualifier (`determinerAlerteContextuelle`), ou rien (#1420, 4). */
+function _ligneCeQuiManqueAuContexte(alerte) {
+    return alerte.ceQuiManque ? `<p class="u-texte-09 u-texte-gris" style="line-height: 1.5;">${alerte.ceQuiManque}</p>` : '';
+}
+
 /**
  * La phrase colorée sous le badge du contexte. #821 (15 oct. 2026) : les quatre paliers
  * n'en portent plus (elle répétait le mot qui jugeait) ; seuls les états sans palier
@@ -1334,9 +1339,7 @@ function genererSectionAccompagnement(da) {
 
                 ${_ligneDescriptionContexte(alerteContexte)}
 
-                <p class="u-texte-09 u-texte-gris" style="line-height: 1.5;">
-                    ${alerteContexte.recommandation}
-                </p>
+                ${_ligneCeQuiManqueAuContexte(alerteContexte)}
 
                 <div class="profil-separateur-section"></div>
 

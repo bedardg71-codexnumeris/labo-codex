@@ -1135,7 +1135,7 @@ describe('I · groupe-cours sans pratique assignée (lot N1b)', () => {
         expect(filtreP).toEqual([]);
         contextes.forEach(c => {
             expect(c).toMatchObject({ niveau: 'inconnu', label: '—', C: '—', donneesSuffisantes: false });
-            expect(c.recommandation).toMatch(/^Aucune pratique de notation n'est assignée/);   // la phrase du diagnostic, aucun mot neuf
+            expect(c.ceQuiManque).toMatch(/^Aucune pratique de notation n'est assignée/);   // la phrase du diagnostic, aucun mot neuf
         });
     });
 

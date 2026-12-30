@@ -177,15 +177,8 @@ describe('Blocs 6, 7, 8 — le profil et le réglage décrivent, ils ne prescriv
         expect(bulle('tdb-observer')).not.toMatch(/\d/);
     });
 
-    it('7 : les recommandations de la carte « Contexte d\'apprentissage » parlent au conditionnel', () => {
-        const q = lire('js/contexte-qualification.js');
-        const recos = [...q.matchAll(/recommandation: '((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
-        expect(recos).toHaveLength(4);
-        for (const r of recos) {
-            expect(r).toMatch(/^À la lumière de ces données, /);
-            expect(r).toMatch(/pourrai(en)?t/);
-            expect(r).not.toMatch(/recommandée?s?|requise?|immédiate|[Mm]aintenir|doit|fragile|critique/);
-        }
+    it('7 : la carte « Contexte d\'apprentissage » décrit, elle ne suggère plus rien (#1420 : Grégoire, 29 déc. 2026)', () => {
+        expect(lire('js/contexte-qualification.js')).not.toMatch(/recommandation|À la lumière de ces données/);
     });
 
     it('7 bis : la carte Mobilisation n\'affiche plus la décomposition M = (A + C) / 2 (« c\'est abandonné »)', () => {
