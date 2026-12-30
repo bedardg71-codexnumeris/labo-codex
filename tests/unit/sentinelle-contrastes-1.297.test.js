@@ -195,4 +195,23 @@ describe('1.297 lot 1 — les textes posés sur une couleur se lisent', () => {
         }
         expect(fautives).toEqual([]);
     });
+
+    // Vu par Grégoire le 29 déc. 2026 : en sombre, les cinq titres du volet étaient en --bleu-fonce, à 1,14 pour 1.
+    // BREAK-TEST : `--bleu-fonce` rendu à un titre → rougit en sombre ; la règle du texte d'exemple retirée → rougit.
+    it('D — les textes du volet « Informations confidentielles » se lisent dans les quatre palettes', () => {
+        const debut = INDEX.indexOf('<div id="modalConfidentiel"');
+        const volet = INDEX.slice(debut, INDEX.indexOf('MODAL ARCHIVES', debut));
+        const couleurs = [...volet.matchAll(/style="(?:[^"]*;)?\s*color:\s*([^;"]+)/g)].map((m) => m[1].trim());
+        expect(couleurs.length).toBeGreaterThanOrEqual(6);
+        const exemple = /#confidentiel-notes::placeholder\s*\{\s*color:\s*([^;}]+)/.exec(STYLES);
+        expect(exemple).not.toBeNull();
+        const fautifs = [];
+        for (const [nom, palette] of Object.entries(PALETTES)) {
+            for (const [c, fond] of [...couleurs.map((x) => [x, 'var(--surface-carte)']), [exemple[1].trim(), 'var(--surface-element)']]) {
+                const r = contraste(palette, c, [fond]);
+                if (r < 4.5) fautifs.push(`${c} sur ${fond} = ${r.toFixed(2)} (${nom})`);
+            }
+        }
+        expect(fautifs).toEqual([]);
+    });
 });

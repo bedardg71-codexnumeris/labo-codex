@@ -12,6 +12,9 @@
  * (`_genererBarresSRPNF`, `_genererBlocForcesDefisSRPNF`) et leur message « Configuration requise ». La Progression par
  * critère et le graphique des critères gardent les moyennes.
  *
+ * AU-DESSUS DES LISTES (29 déc. 2026) : le graphique polaire (js/profil-graphique-polaire.js), quand il y a de quoi le
+ * dessiner. Les listes ne changent pas : elles en sont l'équivalent en mots.
+ *
  * Sécurité : tout texte passe par `echapperHtml` ; aucun handler inline ; aucune couleur en dur (css/traces-apprentissage.css).
  */
 (function () {
@@ -125,6 +128,7 @@
             ? `<details class="os-sans-repere"><summary>${esc(MOTS.sansRepere)} <span class="os-compte">${c.sansRepere.length}</span></summary>${_tableauHTML(c.sansRepere, enCibles, true)}</details>`
             : '';
         return `${titre}<div class="os-panneau">${regle}`
+            + (window.ProfilGraphiquePolaire ? window.ProfilGraphiquePolaire.html(lecture) : '')
             + (aucunNiveau ? `<p class="tc-aide">${esc(MOTS.aucuneCopie)}</p>` : '')
             + _listeHTML('force', MOTS.forces, c.forces, enCibles)
             + _listeHTML('progression', MOTS.progression, c.progression, enCibles)
@@ -134,7 +138,7 @@
 
     /** L'onglet « Forces et défis » d'un·e étudiant·e. */
     function html(da) {
-        const lecture = (typeof window.lireObjetSuivi === 'function' && window.ObjetSuivi) ? window.lireObjetSuivi(da) : { mode: 'criteres', objets: [] };
+        const lecture = (typeof window.lireObjetSuivi === 'function' && window.ObjetSuivi) ? window.lireObjetSuivi(da, null, { avecPlaces: true }) : { mode: 'criteres', objets: [] };
         return htmlDeLaLecture(lecture);
     }
 

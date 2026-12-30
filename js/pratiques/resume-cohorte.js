@@ -5,7 +5,7 @@
 
    Vocation
      De ce que rend `RelectureCohorte.simulerCohorteDepuisCodexData` pour un ou plusieurs groupes, tirer ce qu'une
-     colonne de Labo › Comparaison › « Des trimestres » montre : des COMPTES, jamais un élève.
+     colonne de Labo › Comparaison › « Des groupes » montre : des COMPTES, jamais un élève.
      PUR : aucun stockage, aucun DOM, AUCUNE RÈGLE DE CALCUL. Les états (défi, en progression, force, sans repère) et
      les notes sont ceux que le moteur a rendus ; ce module les compte.
 
@@ -13,7 +13,10 @@
      1. RÉUNION (D4). Plusieurs groupes se réunissent s'ils ont le même cours et la même pratique. Sinon la réunion
         est refusée, et la raison est rendue ('cours-differents', 'pratiques-differentes').
      2. ÉTAGE 1, LES OBJETS SUIVIS. Pour chaque objet (critère du cours, objectif ou cible), le nombre d'élèves dans
-        chaque état. Un élève dont la lecture ne porte pas l'objet est compté « sans repère ».
+        chaque état. Un élève dont la lecture ne porte pas l'objet est compté « sans repère ». Chaque « sans repère » est
+        aussi compté par RAISON, celle du moteur (`ObjetSuivi.RAISONS`) ; l'objet absent de la lecture : 'aucun-niveau'.
+        Avec eux, ce qu'on sait de l'objet, en nombre d'élèves (29 déc. 2026) : `avecNiveau` (un niveau est lu) et
+        `deuxTraces` (au moins deux productions, observations ou conversations, même sans niveau).
      3. ÉTAGE 2, LES ZONES. La position de la note devant les deux seuils, comptée sur les notes constructibles.
      4. ÉTAGE 3, LES NOTES. Médiane, plus basse et plus haute, sur les notes constructibles. Une note « non
         constructible » est comptée À PART : elle ne vaut jamais 0.
@@ -35,6 +38,7 @@
 'use strict';
 
 var ETATS = ['defi', 'progression', 'force', 'sansRepere'];
+var AUCUN_NIVEAU = 'aucun-niveau';   // le mot du moteur (`ObjetSuivi.RAISONS.AUCUN_NIVEAU`)
 
 function _liste(v) { return Array.isArray(v) ? v : []; }
 function _estNombre(v) { return typeof v === 'number' && isFinite(v); }
@@ -112,6 +116,12 @@ function _mediane(valeurs) {
 function _compteVide() { return { defi: 0, progression: 0, force: 0, sansRepere: 0 }; }
 function _etatConnu(etat) { return ETATS.indexOf(etat) !== -1 ? etat : 'sansRepere'; }
 
+function _nombreDeTraces(traces) {
+    return ['copies', 'observations', 'conversations'].reduce(function(n, k) { return n + (Number(traces && traces[k]) || 0); }, 0);
+}
+
+function _compterUneRaison(raisons, raison, n) { raisons[raison] = (raisons[raison] || 0) + n; }
+
 function _compterLesObjets(eleves, grilles) {
     var origines = _originesDesCriteres(eleves);
     var ordre = [];
@@ -130,17 +140,23 @@ function _compterLesObjets(eleves, grilles) {
                     ponderations: Object.keys(source.ponderations).map(function(k) { return source.ponderations[k]; }).sort(function(a, b) { return a - b; }),
                     types: Object.keys(source.types).sort(),
                     descriptions: _descriptions(ids, grilles),
-                    comptes: _compteVide(), lus: 0
+                    comptes: _compteVide(), raisons: {}, avecNiveau: 0, deuxTraces: 0, lus: 0
                 };
                 ordre.push(id);
             }
-            parId[id].comptes[_etatConnu(o.etat)]++;
+            var etat = _etatConnu(o.etat);
+            parId[id].comptes[etat]++;
+            if (etat === 'sansRepere') _compterUneRaison(parId[id].raisons, o.raison || AUCUN_NIVEAU, 1);
+            if (o.retenu) parId[id].avecNiveau++;
+            if (_nombreDeTraces(o.traces) >= 2) parId[id].deuxTraces++;
             parId[id].lus++;
         });
     });
     return ordre.map(function(id) {
         var objet = parId[id];
-        objet.comptes.sansRepere += eleves.length - objet.lus;   // règle 2 : l'élève dont la lecture ne porte pas l'objet
+        var absents = eleves.length - objet.lus;   // règle 2 : l'élève dont la lecture ne porte pas l'objet
+        objet.comptes.sansRepere += absents;
+        if (absents > 0) _compterUneRaison(objet.raisons, AUCUN_NIVEAU, absents);
         delete objet.lus;
         return objet;
     });
@@ -155,7 +171,7 @@ function _compterLesZones(eleves) {
         var position = note.position || {};
         var etat = _etatConnu(position.etat);
         zones[etat]++;
-        if (etat === 'sansRepere' && position.raison) raisons[position.raison] = (raisons[position.raison] || 0) + 1;
+        if (etat === 'sansRepere' && position.raison) _compterUneRaison(raisons, position.raison, 1);
     });
     return { comptes: zones, raisons: raisons };
 }
@@ -333,17 +349,6 @@ function avecSeuilsPoses(document, poses) {
     return Object.assign({}, document, { bibliotheques: Object.assign({}, document.bibliotheques, { echelles: completees }) });
 }
 
-/** Les deux seuils que donneraient ces deux codes de niveau, sur ces niveaux (avant de les poser). */
-function seuilsDesCodes(niveaux, suffisance, maitrise) {
-    return seuilsDeLEchelle({ niveaux: niveaux, seuilSuffisance: suffisance, seuilMaitrise: maitrise });
-}
-
-/** Le seuil de maîtrise est-il sous le seuil minimal de réussite (bas de plage des deux niveaux) ? */
-function seuilsInverses(seuils) {
-    if (!seuils || !seuils.suffisance || !seuils.maitrise) return false;
-    return _estNombre(seuils.suffisance.min) && _estNombre(seuils.maitrise.min) && seuils.maitrise.min < seuils.suffisance.min;
-}
-
 /**
  * Les colonnes situent-elles leurs notes devant les mêmes seuils ? Compare le bas de la plage des deux niveaux.
  * @param {Array<?Object>} listeDeSeuils - un `seuilsDeLEchelle` par colonne (null : sans seuils, hors de la comparaison)
@@ -367,8 +372,6 @@ var api = {
     clePaire: clePaire,
     seuilsDeLEchelle: seuilsDeLEchelle,
     avecSeuilsPoses: avecSeuilsPoses,
-    seuilsInverses: seuilsInverses,
-    seuilsDesCodes: seuilsDesCodes,
     ecartDeSeuils: ecartDeSeuils
 };
 if (typeof window !== 'undefined') window.ResumeCohorte = api;

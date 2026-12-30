@@ -175,7 +175,7 @@ describe('lot B · rester à jour', () => {
         expect(sonde).toMatch(/reponse\.type === 'opaqueredirect'[^\n]*\{\s*signalerSessionExpiree\(\);/);
         // Avec la réserve : relire sw.js, et sortir AVANT d'afficher le bandeau.
         expect(sonde).toMatch(/reserve\.estPossible\(\)\) \{\s*reserve\.verifier\(\);\s*return;/);
-        expect(sonde.indexOf('reserve.verifier()')).toBeLessThan(sonde.indexOf('afficherBandeauVersion('));
+        expect(sonde.indexOf('reserve.verifier()')).toBeLessThan(sonde.indexOf('signalerVersionPrete('));
         // L'annonce ne vient que d'une réserve que le service worker dit complète.
         const page = sansCommentaires(lire('js', 'reserve-hors-ligne.js'));
         expect(tranche(page, 'async function annoncerSiUneAutreVersionEstPrete', 'function surveiller')).toMatch(/reponse\.complet && reponse\.build && reponse\.build !== window\.BUILD_ID/);

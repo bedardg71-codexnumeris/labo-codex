@@ -3,11 +3,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { explorerSeul } from './harness/entree-demo-de-banc.js';
+import { CLE, HYBRIDE, STANDARDS, ouvrirLeTableau, photoDuStockage, clesChangees, gardes } from './harness/parcours-de-comparaison.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
-// LABO › COMPARAISON, LE MODE « DES TRIMESTRES » (28 déc. 2026).
+// LABO › COMPARAISON, LE MODE « DES GROUPES » (28 déc. 2026, « Des trimestres » jusqu'au 29).
 // Consigne : plans de travail/CONSIGNE-2026-12-28-ecran-comparaison-des-trimestres.md (§ 3, critères de réussite).
 // Tout se joue dans la démo (données fictives) : ses deux groupes deviennent des colonnes.
 
@@ -31,11 +32,10 @@ async function ouvrirLaComparaison(page) {
     await page.waitForSelector('#labo-comparateur [data-comparaison-mode="trimestres"]');
 }
 
-/** Passe au mode « Des trimestres » et attend que la première colonne (le trimestre ouvert) ait sa médiane. */
+/** Passe au mode « Des groupes », traverse le parcours de préparation (29 déc.) et remet une seconde colonne au tableau. */
 async function ouvrirLesTrimestres(page) {
-    await ouvrirLaComparaison(page);
-    await page.click('[data-comparaison-mode="trimestres"]');
-    await page.waitForSelector('.comptri-ligne-mediane .comparateur-note', { timeout: 30000 });
+    await ouvrirLeTableau(page);
+    await page.click('[data-ct-action="ajouter"]');
 }
 
 /** Règle une colonne : la démo, et le seul groupe voulu. */
@@ -53,18 +53,10 @@ async function reglerLaColonne(page, i, cleGroupe) {
     }, { i, cleGroupe });
 }
 
-/** Tout ce que l'appareil garde (toutes les clés de la base), en un texte. */
-async function photoDuStockage(page) {
-    return page.evaluate(async () => {
-        const noms = (await db.keys()).slice().sort();
-        return JSON.stringify(noms.map((k) => [k, db.getSync(k, null)]));
-    });
-}
-
-test.describe('Labo › Comparaison, le mode « Des trimestres »', () => {
+test.describe('Labo › Comparaison, le mode « Des groupes »', () => {
     test.describe.configure({ timeout: 90000 });
 
-    test('critères 1 et 6 : les deux groupes de la démo en colonnes rendent les comptes de l’application, sans rien écrire', async ({ page }) => {
+    test('critères 1 et 6 : les deux groupes de la démo en colonnes rendent les comptes de l’application, sans écrire dans un trimestre', async ({ page }) => {
         await entrerDansLaDemo(page);
         // Ce que l'application calcule, groupe par groupe, par ses propres lecteurs.
         const app = await page.evaluate(async (GROUPES) => {
@@ -118,8 +110,11 @@ test.describe('Labo › Comparaison, le mode « Des trimestres »', () => {
         await expect(page.locator('.comptri-table .comparateur-parametre-tete').first()).toContainText('Objet');
         await expect(page.locator('.comptri-table')).toContainText('Couvert (la note se rapporte aux cibles)');
 
-        // Critère 6 : rien n'a été écrit, dans aucune clé de l'appareil (celles du trimestre comprises).
-        expect(await photoDuStockage(page)).toBe(avant);
+        // Critère 6 : aucune clé d'un trimestre n'a changé. Depuis le 29 déc., les groupes comparés sont gardés, et eux seuls.
+        expect(clesChangees(avant, await photoDuStockage(page))).toEqual([CLE]);
+        const garde = await gardes(page);
+        expect(garde.colonnes.demo.liste).toEqual([{ source: 'trimestre:demo', groupes: [HYBRIDE] }, { source: 'trimestre:demo', groupes: [STANDARDS] }]);
+        expect([garde.echelles, garde.seuils, garde.notes, garde.paires]).toEqual([{}, {}, {}, {}]);
     });
 
     test('critère 2 : aucun nom ni aucun DA de la démo dans le mode, ni aucun identifiant ou surnom du fichier', async ({ page }) => {
@@ -221,9 +216,9 @@ test.describe('Labo › Comparaison, le mode « Des trimestres »', () => {
         expect(sans.html.length).toBeGreaterThan(2000);
         expect(avec.html).toBe(sans.html);
         expect(avec.csv).toBe(sans.csv);
-        // Un aller-retour par « Des trimestres » ne change rien non plus.
+        // Un aller-retour par « Des groupes » ne change rien non plus.
         await page.click('[data-comparaison-mode="trimestres"]');
-        await page.waitForSelector('.comptri-table');
+        await page.waitForSelector('.comptri-etape-titre');
         await page.click('[data-comparaison-mode="pratiques"]');
         await page.waitForSelector('#comparateur-matrice table');
         const retour = await page.evaluate(() => {

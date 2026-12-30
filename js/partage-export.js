@@ -46,7 +46,8 @@
         echelle: 'échelle',
         cartouche: 'cartouche',
         production: 'production',
-        pratique: 'pratique de notation'
+        pratique: 'pratique de notation',
+        tableau: 'tableau'
     };
 
     // ------------------------------------------------------------------
@@ -179,12 +180,14 @@
      * 2026 est arrivé nommé « ….lcz.zip »). L'import ne lit ni le nom ni le type :
      * signature ZIP puis `validerPackage`.
      */
-    partageExport.genererLcz = function (pkgSigne) {
+    partageExport.genererLcz = function (pkgSigne, medias) {
         if (typeof JSZip === 'undefined') {
             return Promise.reject(new Error('[partage-export] JSZip indisponible'));
         }
         var zip = new JSZip();
         zip.file(NOM_FICHIER_PACKAGE, JSON.stringify(pkgSigne, null, 2));
+        // Lot C2-b : les images d'un tableau modèle, au nom que déclare leur fiche (déjà comprimées : rangées telles quelles).
+        (medias || []).forEach(function (m) { zip.file(m.descripteur.nom, m.blob, { compression: 'STORE' }); });
         return zip.generateAsync({
             type: 'blob',
             mimeType: 'application/octet-stream',
@@ -228,7 +231,8 @@
         echelles: 'Échelle',
         cartouches: 'Cartouche',
         productions: 'Production',
-        pratiques: 'Pratique de notation'
+        pratiques: 'Pratique de notation',
+        tableaux: 'Tableau'
     };
     var ORDRE_DEPENDANCES = ['grilles', 'echelles', 'cartouches', 'productions', 'pratiques'];
 
@@ -255,12 +259,20 @@
         return lignes;
     }
 
+    /** « la grille », « le tableau ». */
+    function avecArticle(type) { return (type === 'tableau' ? 'le ' : 'la ') + (LIBELLES_TYPE[type] || type); }
+
+    /** Lot C2-b — les phrases que l'appelant veut montrer avant l'envoi. */
+    function ajouterRappels(carte, rappels) {
+        (rappels || []).forEach(function (texte) { carte.appendChild(el('p', 'alerte alerte-attention partage-export-rappel', texte)); });
+    }
+
     /**
      * Modale de confirmation avant export. Récapitule l'item, les
      * dépendances embarquées, la licence et l'attribution. Retourne
      * Promise<bool> (false = annulé ; ESC et clic hors carte annulent).
      */
-    function confirmerExport(type, entite, dependances) {
+    function confirmerExport(type, entite, dependances, rappels) {
         return new Promise(function (resolve) {
             // --partage : au-dessus des modales de bibliothèque (z-index 10000)
             // d'où l'action est déclenchée (bug terrain 10 juin 2026).
@@ -277,12 +289,14 @@
             carte.appendChild(titre);
 
             carte.appendChild(el('p', null,
-                'Tu vas générer un fichier .luciole signé contenant la '
-                + (LIBELLES_TYPE[type] || type) + ' « ' + (entite.nom || entite.titre || 'sans titre') + ' ».'));
+                'Tu vas générer un fichier .luciole signé contenant ' + avecArticle(type) + ' « ' + (entite.nom || entite.titre || 'sans titre') + ' ».'));
 
             // #1081 (4.186) — LA LISTE RÉELLE de ce que le fichier emporte avec l'item, par type et par nom.
             // Avant : un compte de ressources et une parenthèse générique, qui annonçait
             // « grille, échelle et cartouches » même quand le fichier n'en contenait qu'une partie.
+            // Lot C2-b : ce que l'appelant veut rappeler avant l'envoi (les images d'un tableau).
+            ajouterRappels(carte, rappels);
+
             var lignesDeps = listerDependances(dependances);
             if (lignesDeps.length > 0) {
                 carte.appendChild(el('p', null,
@@ -579,7 +593,7 @@
         // un contenu que l'export n'émettrait pas.
         var dependances = window.partageFormat.rassemblerDependances(entite, type, options.lecteurs);
 
-        return confirmerExport(type, entite, dependances).then(function (confirme) {
+        return confirmerExport(type, entite, dependances, options.rappels).then(function (confirme) {
             if (!confirme) return false;
             var optionsPackage = { type: type };
             if (options.lecteurs) optionsPackage.lecteurs = options.lecteurs;
@@ -587,6 +601,7 @@
             if (options.identiteAuteur) optionsPackage.identiteAuteur = options.identiteAuteur;
             // #840 : la nature d'origine d'un partagé (ou `null` : il n'en avait pas). Absente : le contexte actif.
             if (options.natureContexte !== undefined) optionsPackage.natureContexte = options.natureContexte;
+            if (options.medias) optionsPackage.medias = options.medias;
 
             return window.partageFormat.construirePackageSigne(entite, optionsPackage)
                 .then(function (pkgSigne) {
@@ -599,7 +614,7 @@
                             + '(détail dans la console). Rien n\'a été téléchargé.');
                         return false;
                     }
-                    return partageExport.genererLcz(pkgSigne).then(function (blob) {
+                    return partageExport.genererLcz(pkgSigne, options.medias).then(function (blob) {
                         telechargerBlob(blob, partageExport.nomFichierLcz(type, entite));
                         window.mesurerGeste?.('Ressource partagée');
                         return true;

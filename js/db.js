@@ -117,6 +117,23 @@
     // gardé par `idbDispo` et retombe alors sur localStorage), mais ça élargit
     // la fenêtre « lecture avant hydratation du boot » — la même que surveille
     // #418. Tout lecteur doit passer par `auDbPret`.
+    /**
+     * CLÉS À LA DEMANDE (tableau blanc, lot B1, 28 déc. 2026) — `<trimestre>_tableauBlanc_<id>`, le contenu d'un tableau.
+     *
+     * MESURÉ : 40 tableaux de 650 traits et un de 3 000 (28,7 Mo) faisaient passer la mémoire de 61 à 468 Mo, parce
+     * que le démarrage charge TOUT le magasin. Un tableau n'est lu que par celui qui l'ouvre, et un seul est ouvert
+     * à la fois : sa valeur ne vit donc QUE dans IndexedDB.
+     *
+     *   - au démarrage, elle n'est ni lue ni gardée (`_lireHorsDemande`) ; sa clé reste connue de `keysSync` ;
+     *   - `getSync` ne la voit PAS (il rend le défaut) : elle se lit par `await db.get(...)`, une à la fois ;
+     *   - une écriture la garde en mémoire jusqu'à son commit seulement (`get` reste juste entre-temps).
+     *
+     * Sans IndexedDB, rien de tout cela : la clé se range comme les autres (`_estALaDemande` rend faux).
+     * ⛔ N'ajouter ici qu'une famille dont AUCUN lecteur n'est synchrone.
+     */
+    // Lot C2 (28 déc. 2026) : `bibliothequeTableau_<id>`, le contenu d'un tableau modèle (clé globale), de même.
+    const CLE_A_LA_DEMANDE = /(^|_)tableauBlanc_.|^bibliothequeTableau_./;
+
     const SEUIL_IDB_FIRST = 25 * 1024; // 25 Ki caractères (voir la table ci-dessus)
 
     /**
@@ -133,6 +150,8 @@
             this.memoryCache = new Map();
             // Lecteur posé par une « source fermée » du contexte de simulation (modes.js) ; null hors de ce contexte. Voir getSync.
             this._lectureDetournee = null;
+            // Les clés à la demande présentes dans IndexedDB (voir CLE_A_LA_DEMANDE) : connues, jamais chargées.
+            this._clesALaDemande = new Set();
             // Écritures IDB en cours (pour flush dans beforeunload)
             this._pendingWrites = new Set();
             // #392 — opérations synchrones émises AVANT la fin de init() :
@@ -389,6 +408,60 @@
             return this._commitsEnAttente.get(key) || null;
         }
 
+        /** Cette clé ne vit-elle QUE dans IndexedDB (voir `CLE_A_LA_DEMANDE`) ? Faux sans IndexedDB. */
+        _estALaDemande(key) {
+            return !!this.useIndexedDB && typeof key === 'string' && CLE_A_LA_DEMANDE.test(key);
+        }
+
+        /**
+         * Tout le magasin clé-valeur, SANS les valeurs à la demande (voir `CLE_A_LA_DEMANDE`), en UNE transaction :
+         * les clés d'abord, puis un `getAll` par tranche de clés ordinaires qui se suivent (les clés à la demande
+         * d'un trimestre se suivent aussi : une tranche de plus par trimestre qui a des tableaux). Sans clé à la
+         * demande : le `getAll` unique de #401.
+         * @returns {Promise<Array<{key: string, value: *}>>} les enregistrements ordinaires ; le tableau rendu
+         *   porte en plus `clesALaDemande` (string[]) : les clés présentes dont la valeur n'a PAS été lue.
+         */
+        _getAllIndexedDB() {
+            return new Promise((resolve, reject) => {
+                const transaction = this.db.transaction(['keyvalue'], 'readonly');
+                const store = transaction.objectStore('keyvalue');
+                const enregistrements = [];
+                const aLaDemande = enregistrements.clesALaDemande = [];
+                const lesCles = store.getAllKeys();
+                lesCles.onerror = () => reject(lesCles.error || new Error('IndexedDB getAllKeys error'));
+                lesCles.onsuccess = () => {
+                    const cles = lesCles.result || [];
+                    const tranches = [];
+                    let debut = null, fin = null;
+                    cles.forEach((k) => {
+                        if (this._estALaDemande(k)) {
+                            aLaDemande.push(k);
+                            if (debut !== null) tranches.push([debut, fin]);
+                            debut = null;
+                        } else {
+                            if (debut === null) debut = k;
+                            fin = k;
+                        }
+                    });
+                    if (debut !== null) tranches.push([debut, fin]);
+                    if (aLaDemande.length === 0) tranches.splice(0, tranches.length, null);
+                    let restantes = tranches.length;
+                    if (restantes === 0) { resolve(enregistrements); return; }
+                    const parts = new Array(tranches.length);
+                    tranches.forEach((t, i) => {
+                        const lecture = t === null ? store.getAll() : store.getAll(IDBKeyRange.bound(t[0], t[1]));
+                        lecture.onerror = () => reject(lecture.error || new Error('IndexedDB getAll error'));
+                        lecture.onsuccess = () => {
+                            parts[i] = lecture.result || [];
+                            if (--restantes > 0) return;
+                            parts.forEach((p) => { for (let j = 0; j < p.length; j++) enregistrements.push(p[j]); });
+                            resolve(enregistrements);
+                        };
+                    });
+                };
+            });
+        }
+
         /**
          * Initialisation de la base de données
          * Détecte IndexedDB et initialise si disponible
@@ -632,6 +705,15 @@
                 // conserve la durabilité (commit via Option A) et la propagation d'erreur.
                 await this._trackOperation(this._ecrireIDB(key, value), 'écriture', key);
 
+                // Clé à la demande : écrite, elle ne vit que dans IndexedDB. Une copie en mémoire n'est retirée que
+                // si aucune écriture plus récente (setSync) n'attend encore son commit.
+                if (this._estALaDemande(key)) {
+                    this._clesALaDemande.add(key);
+                    if (!this._commitsEnAttente.has(key)) this.memoryCache.delete(key);
+                    try { localStorage.removeItem(key); } catch (ex) { /* rien à retirer */ }
+                    return;
+                }
+
                 // Seuil IDB-first (#334 D) : harmonisé avec setSync — au-delà du
                 // seuil, on NE tente PAS localStorage (évite un QuotaExceededError
                 // systématique sur les grosses clés) et on sert getSync via
@@ -737,16 +819,6 @@
          * mesurés en terrain (Safari, codex réel, 5 août soir).
          * @returns {Promise<Array<{key:string, value:*}>>}
          */
-        async _getAllIndexedDB() {
-            return new Promise((resolve, reject) => {
-                const transaction = this.db.transaction(['keyvalue'], 'readonly');
-                const store = transaction.objectStore('keyvalue');
-                const request = store.getAll();
-                request.onsuccess = () => resolve(request.result || []);
-                request.onerror = () => reject(request.error || new Error('IndexedDB getAll error'));
-            });
-        }
-
         /**
          * Écriture vers IndexedDB
          */
@@ -997,6 +1069,7 @@
             // le commit IndexedDB : si la suppression échoue, la clé reste visible
             // partout, comme elle reste sur le disque.
             this.memoryCache.delete(key);
+            this._clesALaDemande.delete(key);
         }
 
         /**
@@ -1132,6 +1205,8 @@
                 }
             } catch (e) { /* énumération best-effort */ }
             this.memoryCache.forEach((_, k) => cles.add(k));
+            // Les clés à la demande : présentes, même si `getSync` ne rend pas leur valeur.
+            this._clesALaDemande.forEach((k) => cles.add(k));
             return Array.from(cles);
         }
 
@@ -1166,6 +1241,7 @@
 
             if (this.useIndexedDB) {
                 await this._clearIndexedDB();
+                this._clesALaDemande.clear();
                 await this.clearBlobs();
             } else {
                 localStorage.clear();
@@ -1252,7 +1328,13 @@
                 // CPU (double stringify) était de 243 ms mesurés sur 5,2 Mo/120
                 // clés ; le terme IDB (N allers-retours) dominait en terrain
                 // (729-1057 ms, Safari, codex réel).
+                // Tableau blanc, lot B1 : les valeurs à la demande ne sont pas lues (voir CLE_A_LA_DEMANDE).
                 const enregistrements = await this._getAllIndexedDB();
+                (enregistrements.clesALaDemande || []).forEach((k) => {
+                    this._clesALaDemande.add(k);
+                    // Une copie de localStorage (écrite avant ce lot, ou sans IndexedDB) : IndexedDB fait foi.
+                    try { localStorage.removeItem(k); } catch (ex) {}
+                });
                 let synced = 0;
                 let inMemory = 0;
 
@@ -1730,8 +1812,11 @@
             var taille = this._estimateSizeFromString(jsonString);
             var idbDispo = this.ready && this.useIndexedDB;
 
-            if (idbDispo && taille > SEUIL_IDB_FIRST) {
-                // Grosse valeur → IDB-first, pas de localStorage
+            var aLaDemande = idbDispo && this._estALaDemande(key);
+            if (aLaDemande) this._clesALaDemande.add(key);
+            if (idbDispo && (taille > SEUIL_IDB_FIRST || aLaDemande)) {
+                // Grosse valeur → IDB-first, pas de localStorage. Clé à la demande, quelle que soit sa taille : la
+                // mémoire ne la porte que jusqu'au commit (`_trackWrite`).
                 this.memoryCache.set(key, value);
                 // Supprimer l'éventuelle ancienne version de localStorage
                 try { localStorage.removeItem(key); } catch (ex) {}
@@ -1846,10 +1931,15 @@
             // #962 : le commit attendu de cette clé, puis l'échec dit à l'abonné.
             var attente = { commit: commit, grosse: !!grosse };
             this._commitsEnAttente.set(key, attente);
-            commit.then(function() {}, function(erreur) {
+            commit.then(function() { return true; }, function(erreur) {
                 self._signalerEchecEcriture(key, erreur);
-            }).then(function() {
-                if (self._commitsEnAttente.get(key) === attente) self._commitsEnAttente.delete(key);
+                return false;
+            }).then(function(ecrite) {
+                if (self._commitsEnAttente.get(key) !== attente) return;
+                self._commitsEnAttente.delete(key);
+                // Clé à la demande, écrite, et aucune écriture plus récente : IndexedDB la porte seul. Sur un
+                // échec, la mémoire la garde (c'est la seule copie de ce qui vient d'être fait).
+                if (ecrite && self._estALaDemande(key) && self.memoryCache.get(key) === value) self.memoryCache.delete(key);
             });
         }
 
@@ -1897,6 +1987,8 @@
             return this._avecReprise(function() { return self._getIndexedDB(key, absente); })
                 .then(function(valeur) {
                     if (valeur === absente || self._suppressionsEnVol.get(key) !== jeton) return;
+                    // Clé à la demande : elle est toujours dans IndexedDB, rien à remettre en mémoire.
+                    if (self._estALaDemande(key)) { self._clesALaDemande.add(key); return; }
                     var jsonString = JSON.stringify(valeur);
                     var dansLocalStorage = false;
                     if (self._estimateSizeFromString(jsonString) <= SEUIL_IDB_FIRST) {
@@ -1940,6 +2032,7 @@
 
             // 2. Suppression du cache mémoire
             this.memoryCache.delete(key);
+            this._clesALaDemande.delete(key);
 
             // 3. Suppression asynchrone d'IndexedDB si disponible, TRACKÉE dans
             //    _pendingWrites (#353 Option C) → drainée par flush() / Option B au

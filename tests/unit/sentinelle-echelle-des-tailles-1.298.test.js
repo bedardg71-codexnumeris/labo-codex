@@ -51,7 +51,7 @@ const PLAFONDS = {
     'styles.css': 51,
     'css/': 1,
     'index.html': 3,
-    'js/': 89,   // 83 au 25 déc. ; +6 à l'assemblage de la 1.301.0 (26 déc. 2026) : l'encadré de l'épreuve uniforme (#668, lot 6),
+    'js/': 87,   // −2 (29 déc. 2026) : la zone de texte d'Annoter prend sa taille du texte · 83 au 25 déc. ; +6 à l'assemblage de la 1.301.0 (26 déc. 2026) : l'encadré de l'épreuve uniforme (#668, lot 6),
                  // dans js/synthese-retroaction-rendu.js, un document PDF à tailles fixes que l'échelle ne couvre pas (voir plus haut).
 };
 

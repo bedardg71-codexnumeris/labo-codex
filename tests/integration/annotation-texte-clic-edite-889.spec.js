@@ -21,6 +21,9 @@ const racineProjet = path.resolve(__dirname, '..', '..');
 // de 1.142.13 (zone vide « Texte… »), VERT après.
 
 const SOURCE = readFileSync(path.join(racineProjet, 'js', 'travaux-annotation.js'), 'utf8');
+// ↻ 28 déc. 2026 (tableau blanc, lot B2) : le dessin des formes, du texte et des tampons vit dans js/annotation-dessin.js,
+// partagé avec le tableau. Le vrai module est monté avec Annoter : ce banc juge toujours le vrai dessin.
+const DESSIN = readFileSync(path.join(racineProjet, 'js', 'annotation-dessin.js'), 'utf8');
 
 async function monter(page) {
     const erreurs = [];
@@ -41,6 +44,8 @@ async function monter(page) {
         window.travauxStockage = { obtenirAnnotationFichier: () => annotation, sauvegarderAnnotation() {} };
         window.__annotation = annotation;
     });
+    await page.addStyleTag({ path: path.join(racineProjet, 'styles.css') });   // la zone et ses coins tiennent leur mise en page de la feuille
+    await page.addScriptTag({ content: DESSIN });
     await page.addScriptTag({ content: SOURCE });
     await page.evaluate(() => {
         travauxAnnotation.setContext({ canvasAnnotation: document.getElementById('travaux-canvas-annotation') });
@@ -67,7 +72,7 @@ test.describe('#889 · outil Texte : cliquer sur un texte le modifie', () => {
         await cliquer(page, 95, 108);
         expect(await zone(page)).toEqual({ valeur: 'Envoie ta photo', placeholder: '' });
 
-        // Échap rend le texte d'origine ; il n'y a toujours qu'un bloc.
+        // Échap ferme et garde le texte ; il n'y a toujours qu'un bloc.
         await page.evaluate(() => document.getElementById('travaux-texte-inline')
             .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
         const textes = await page.evaluate(() => __annotation.pages[0].textAnnotations.map(a => a.text));

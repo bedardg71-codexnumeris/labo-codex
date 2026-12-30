@@ -50,7 +50,7 @@ const ANNONCES = {
     'js/grilles.js': 3,
     'js/interpretation-config.js': 1,
     'js/main.js': 1,
-    'js/modelisation.js': 1,
+    'js/modelisation.js': 2,   // ↻ tableau blanc, lot B (28 déc. 2026) : + les gestes d'un tableau (créer, renommer, dupliquer, supprimer, fond, écrire), par `annoncerLesCles`
     'js/partage-import.js': 1,
     'js/partage-section.js': 1,
     'js/planification-bibliotheque.js': 1,

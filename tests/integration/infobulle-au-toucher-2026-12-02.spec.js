@@ -204,3 +204,24 @@ test('l\'appui long sur l\'étiquette d\'une case ouvre son infobulle', async ({
     await doigt('touchend');
     await expect(bulle(page)).toBeVisible();
 });
+
+// #1356 (29 déc. 2026) — LA BULLE ORPHELINE. La bulle se prépare, puis se montre à l'image suivante. Une fermeture tombée
+// entre les deux (la page défile) était oubliée : la bulle se montrait quand même, et la fin du survol ne la fermait plus.
+test('à la souris, une bulle fermée par un défilement avant d\'être montrée ne se montre pas ; la suivante s\'ouvre et se ferme', async ({ browser }) => {
+    const contexte = await browser.newContext({ hasTouch: false, viewport: { width: 1180, height: 820 } });
+    const page = await contexte.newPage();
+    await ouvrir(page);
+    await page.evaluate(() => {
+        window.accompagnement.afficherHover(document.getElementById('essai-titre'));
+        window.dispatchEvent(new Event('scroll'));
+    });
+    await deuxImages(page);
+    await expect(bulle(page)).toHaveCount(0);
+
+    // Témoin : sans défilement, le même survol ouvre la bulle, et sa fin la ferme.
+    await page.locator('#essai-titre').hover();
+    await expect(bulle(page)).toBeVisible();
+    await page.locator('#essai-ailleurs').hover();
+    await expect(bulle(page)).toHaveCount(0);
+    await contexte.close();
+});

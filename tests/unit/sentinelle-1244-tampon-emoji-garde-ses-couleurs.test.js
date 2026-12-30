@@ -47,13 +47,18 @@ describe('#1244 — la teinte d\'un tampon posé, en un seul endroit', () => {
 
 describe('#1244 — chaque lieu de dessin laisse ses couleurs à un tampon-emoji', () => {
     it('1. la copie à l\'écran : sa teinte vient de `teinteDuTampon`, et l\'inversion du mode sombre est écartée', () => {
-        const corps = tranche(lire('js/travaux-annotation.js'), '// Teinte de categorie : dessiner l\'image coloree', 'ctxAnnotation.drawImage(img, sx, sy, sw, sh);\n        }', { longueurMin: 400 });
+        // ↻ 28 déc. 2026 (tableau blanc, lot B2) : le dessin a déménagé dans js/annotation-dessin.js, partagé avec le
+        // tableau. Annoter lui donne la teinte et le drapeau ; le module partagé écarte l'inversion. Deux moitiés, même règle.
+        const corps = tranche(lire('js/travaux-annotation.js'), '_dessin().tamponImage(ctxAnnotation, img,', '});', { longueurMin: 300 });
         // ↻ 17 déc. 2026 (lot T, 1.279) : les deux lecteurs reçoivent le figé de la copie (`fige`), qui dit pour une copie
         // exportée si le dessin figé garde ses couleurs. Même règle, même unique source de teinte.
-        expect(corps).toContain('var gardeCouleurs = _outils().tamponGardeSesCouleurs(sticker.autocollantId, fige);');
-        expect(corps).toContain('var tint = _outils().teinteDuTampon(sticker.autocollantId, sticker.tint, fige);');
-        expect(corps).toMatch(/\} else if \(estModeSombre && !gardeCouleurs\) \{/);
+        expect(corps).toContain('gardeCouleurs: _outils().tamponGardeSesCouleurs(sticker.autocollantId, fige),');
+        expect(corps).toContain('teinte: _outils().teinteDuTampon(sticker.autocollantId, sticker.tint, fige),');
         expect(corps, 'aucune autre source de teinte').not.toMatch(/sticker\.tint \|\||obtenirCouleurCategorieAutocollant/);
+        const partage = tranche(lire('js/annotation-dessin.js'), 'function tamponImage(ctx, img, sx, sy, sw, sh, options) {', 'window.annotationDessin = {', { longueurMin: 400 });
+        expect(partage).toContain('var tint = options.teinte;');
+        expect(partage).toMatch(/\} else if \(options\.sombre && !options\.gardeCouleurs\) \{/);
+        expect(partage, 'aucune autre source de teinte').not.toMatch(/teinteDuTampon|obtenirCouleurCategorieAutocollant|\.tint\b/);
     });
 
     it('2. la copie exportée : sa teinte vient de `teinteDuTampon`', () => {

@@ -61,9 +61,6 @@
  "js/migration-diagnostic.js": {
   "reparerReferencesProductions": 35
  },
- "js/partage-validation.js": {
-  "validerPackage": 31
- },
  "js/planification-carte.js": {
   "migrerObjectifsVersMetadata": 35,
   "evaluerBadge": 47,
@@ -121,8 +118,7 @@
  "js/travaux-annotation.js": {
   "onPointerDown": 47,
   "onKeyDown": 38,
-  "appliquerRedimensionnement": 35,
-  "dessinerForme": 36,
+  "appliquerRedimensionnement": 33,
   "retablir": 32
  },
  "js/travaux-export-pdf.js": {

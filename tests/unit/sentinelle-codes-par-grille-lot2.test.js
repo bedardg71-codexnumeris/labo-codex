@@ -46,7 +46,10 @@ describe('codes par grille · lot 2 — l\'annotation suit la grille (sources)',
 
     it('L2.c curseur, dessin et PDF lisent le numéro dans la liste ; le PDF pose la grille de la copie exportée', () => {
         expect(source('js/travaux-outils.js')).toMatch(/_codes\(\)\.code\(_grilleCourante, outilId\)\.numero/);
-        expect(source('js/travaux-annotation.js')).toMatch(/codesAnnotation\.code\(travauxOutils\.grilleCourante\(\), type\)\.numero/);
+        // Tableau blanc, lot B2 (28 déc. 2026) : le dessin d'un code vit dans js/annotation-dessin.js, qu'Annoter appelle avec
+        // `codesAnnotation` ; le numéro y est lu dans la liste de la grille courante.
+        expect(source('js/annotation-dessin.js')).toMatch(/codes\.code\(outils\.grilleCourante\(\), type\)\.numero/);
+        expect(source('js/travaux-annotation.js')).toMatch(/reperesDe\(_outils\(\), typeof codesAnnotation !== 'undefined' \? codesAnnotation : null\)/);
         const pdf = source('js/travaux-export-pdf.js');
         expect(pdf).toMatch(/codesAnnotation\.code\(_grilleExport, forme\.type\)\.numero/);
         // Posée à l'entrée de l'export, que la prévisualisation emprunte aussi.

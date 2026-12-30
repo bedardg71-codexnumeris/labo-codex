@@ -337,6 +337,93 @@ describe('#1043 · l\'archive d\'un groupe n\'emporte que les jetons et les juge
     }, 20000);
 });
 
+// Tableau blanc, lot B (28 déc. 2026) — S1 : les tableaux d'un groupe partent dans SON archive, fiche et contenu
+// ensemble ; ni ceux d'un autre groupe, ni les communs. Break-test joué le 28 déc. : le filtre du groupe retiré de
+// `_collecterLesTableaux`, le tableau du groupe 2 part (rouge).
+describe('tableau blanc, lot B · l\'archive d\'un groupe emporte ses tableaux, fiche et contenu ensemble', () => {
+    const fiche = (id, groupe) => Object.assign({ id, nom: 'Tableau ' + id, fond: 'ligne', dateCreation: '2031-10-01T12:00:00Z', dateModification: '2031-10-01T12:00:00Z' },
+        groupe ? { groupeCoursId: groupe } : {});
+    const contenu = (mot) => ({ version: 1, objets: [{ id: 'o_' + mot, k: 'trait', o: 'stylo', c: '#111111', e: 2, p: [0, 0, 0, 5, 5, 0] }] });
+    const PLUS = {
+        [T + '_tableauxBlancs']: [fiche('TB_UN', 'GC_UN'), fiche('TB_DEUX', 'GC_DEUX'), fiche('TB_COMMUN', null), fiche('TB_SANS_CONTENU', 'GC_UN')],
+        [T + '_tableauBlanc_TB_UN']: contenu('UN'),
+        [T + '_tableauBlanc_TB_DEUX']: contenu('DEUX'),
+        [T + '_tableauBlanc_TB_COMMUN']: contenu('COMMUN'),
+        [T + '_tableauBlanc_TB_FANTOME']: contenu('FANTOME')
+    };
+    async function archiver(options = {}) {
+        const racineDisque = fauxDossier('Archives_LaboCodex');
+        const banc = monter(creerDb(Object.assign({}, ESPACE, PLUS)), Object.assign({}, options, { dossier: racineDisque }));
+        const rendu = await banc.reserve.verserGroupeCours(T, 'GC_UN');
+        expect(rendu && rendu.succes).toBe(true);
+        return JSON.parse(racineDisque._enfants.get('trimestres')._enfants.get(DOSSIER)._fichiers.get('donnees.json'));
+    }
+    const tableaux = (donnees) => Object.keys(donnees).filter((k) => k.includes('tableauBlanc')).sort();
+
+    it('⭐ le tableau du groupe part, avec son contenu ; rien d\'un autre groupe, ni commun, ni orphelin', async () => {
+        const donnees = await archiver();
+        expect(donnees[T + '_tableauxBlancs'].map((f) => f.id)).toEqual(['TB_UN']);
+        expect(donnees[T + '_tableauBlanc_TB_UN']).toEqual(contenu('UN'));
+        expect(tableaux(donnees)).toEqual([T + '_tableauBlanc_TB_UN']);
+    }, 20000);
+
+    it('un groupe sans tableau : aucune clé de tableau dans son archive, et aucune clé dite « sans règle »', async () => {
+        const racineDisque = fauxDossier('Archives_LaboCodex');
+        const sans = Object.assign({}, ESPACE, { [T + '_tableauxBlancs']: [fiche('TB_DEUX', 'GC_DEUX')], [T + '_tableauBlanc_TB_DEUX']: contenu('DEUX') });
+        const banc = monter(creerDb(sans), { dossier: racineDisque });
+        await banc.reserve.verserGroupeCours(T, 'GC_UN');
+        const donnees = JSON.parse(racineDisque._enfants.get('trimestres')._enfants.get(DOSSIER)._fichiers.get('donnees.json'));
+        expect(Object.keys(donnees).filter((k) => /tableau/i.test(k))).toEqual([]);
+        ['tableauxBlancs', 'tableauBlanc_TB_X', 'tableauBlanc'].forEach((n) => expect(banc.reserve.classerCleTrimestre(n), n).not.toBeNull());
+    }, 20000);
+
+    it('BREAK-TEST : sans le filtre du groupe, le tableau d\'un autre groupe partirait', async () => {
+        const donnees = await archiver({ muter: { 'js/reserve.js': (s) => s.replace(
+            "if (!fiche || !fiche.id || fiche.groupeCoursId !== groupeCoursId) continue;", "if (!fiche || !fiche.id) continue;") } });
+        expect(tableaux(donnees)).toContain(T + '_tableauBlanc_TB_DEUX');
+    }, 20000);
+});
+
+// Tableau blanc, lot C (28 déc. 2026) — les IMAGES posées sur un tableau ne partent pas dans l'archive d'un groupe :
+// leur liste est celle du trimestre (une image peut servir à deux groupes), comme celle des documents du tableau blanc.
+// Le tableau part quand même ; ailleurs, il montre « Image absente de cet appareil ». La fenêtre le dit AVANT.
+describe('tableau blanc, lot C · l\'archive d\'un groupe n\'emporte pas les images des tableaux, et la fenêtre le dit', () => {
+    const fiche = (id, groupe, images) => Object.assign({ id, nom: 'Tableau ' + id, fond: 'uni', groupeCoursId: groupe }, images ? { images } : {});
+    const contenu = (img) => ({ version: 1, objets: [{ id: 'i_' + img, k: 'image', img, x: 0, y: 0, l: 100, r: 1 }] });
+    const PLUS = {
+        [T + '_tableauxBlancs']: [fiche('TB_UN', 'GC_UN', ['TI_1']), fiche('TB_BIS', 'GC_UN'), fiche('TB_DEUX', 'GC_DEUX', ['TI_2'])],
+        [T + '_tableauBlanc_TB_UN']: contenu('TI_1'),
+        [T + '_tableauBlanc_TB_BIS']: { version: 1, objets: [] },
+        [T + '_tableauBlanc_TB_DEUX']: contenu('TI_2'),
+        [T + '_imagesTableauBlanc']: [{ id: 'TI_1', nomFichier: 'TI_1.jpg' }, { id: 'TI_2', nomFichier: 'TI_2.jpg' }]
+    };
+
+    it('⭐ le tableau part avec sa fiche (qui nomme ses images) ; la liste des images et leurs fichiers restent ici', async () => {
+        const racineDisque = fauxDossier('Archives_LaboCodex');
+        const banc = monter(creerDb(Object.assign({}, ESPACE, PLUS)), { dossier: racineDisque });
+        const rendu = await banc.reserve.verserGroupeCours(T, 'GC_UN');
+        expect(rendu && rendu.succes).toBe(true);
+        const dossier = racineDisque._enfants.get('trimestres')._enfants.get(DOSSIER);
+        const donnees = JSON.parse(dossier._fichiers.get('donnees.json'));
+        expect(donnees[T + '_tableauxBlancs'].map((f) => [f.id, f.images || null])).toEqual([['TB_UN', ['TI_1']], ['TB_BIS', null]]);
+        expect(donnees[T + '_tableauBlanc_TB_UN']).toEqual(contenu('TI_1'));
+        expect(Object.keys(donnees).filter((k) => /imagesTableauBlanc/.test(k))).toEqual([]);
+        expect(JSON.stringify([...dossier._fichiers.keys()])).not.toMatch(/TI_/);
+        expect(banc.reserve.classerCleTrimestre('imagesTableauBlanc')).not.toBeNull();
+    }, 20000);
+
+    it('⭐ la fenêtre compte les tableaux du groupe qui portent des images, et le dit ; aucun : elle ne dit rien', async () => {
+        const banc = monter(creerDb(Object.assign({}, ESPACE, PLUS)));
+        expect(banc.reserve._tableauxAvecImages(PLUS[T + '_tableauxBlancs'], 'GC_UN')).toBe(1);
+        expect(banc.reserve._tableauxAvecImages(PLUS[T + '_tableauxBlancs'], 'GC_ABSENT')).toBe(0);
+        expect(banc.reserve._tableauxAvecImages(null, 'GC_UN')).toBe(0);
+        expect((await banc.reserve.estimerVersement(T, 'GC_UN')).tableauxAvecImages).toBe(1);
+        expect(banc.reserve._direLesImagesDesTableaux(0)).toBe('');
+        expect(banc.reserve._direLesImagesDesTableaux(1)).toBe('1 tableau de ce groupe porte des images\u00a0: elles ne partent pas dans l\u2019archive. Elles restent sur cet appareil et dans le codex.');
+        expect(banc.reserve._direLesImagesDesTableaux(3)).toMatch(/^3 tableaux de ce groupe portent des images/);
+    });
+});
+
 describe('#1021 · (c) chaque clé du trimestre a sa règle', () => {
     it('chaque nom de CLES_NAMESPACEES, et chaque famille composée, est classé par la Réserve', () => {
         const { reserve } = monter(creerDb({}));
