@@ -1016,15 +1016,17 @@
         const ctx = completerContexte(base);
         if (ctx.vide) return { etat: 'cibles', videEtat: ctx.videEtat, finales: ctx.notesFinales, lignes: [] };
         const E = N().ETATS;
+        let manquants = 0;   // les cibles sans niveau, tous étudiant·es confondus
         const lignes = ctx.etudiants.map(e => {
             const n = eleveDuContexte(ctx, e.da).note;
+            manquants += (n.enAttente || []).length;
             const ligne = { da: e.da, nom: e.nom || '', prenom: e.prenom || '', note: null, detail: '', provisoire: '' };
             if (n.etat === E.NOTE) Object.assign(ligne, { note: noteArrondie(n.note), detail: (n.plafonnement && n.plafonnement.applique) ? MOTS.notePlafonnee : '' });
             else if (n.etat === E.ATTENTE) Object.assign(ligne, { detail: `${MOTS.noteEnAttente} : ${MOTS.noteAttenteDe(n.enAttente.map(c => c.etiquette))}`, provisoire: phraseProvisoire(n) });
             else ligne.detail = n.motif || MOTS.noteNonCalculable;
             return ligne;
         });
-        return { etat: 'cibles', videEtat: null, finales: ctx.notesFinales, lignes };
+        return { etat: 'cibles', videEtat: null, finales: ctx.notesFinales, manquants, lignes };
     }
 
     /** Après une annulation : l'historique (vue étendue) ou la dernière inscription et la phrase « rien ne s'efface » (vue simple). */

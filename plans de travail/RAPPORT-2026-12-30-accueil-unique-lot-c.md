@@ -35,6 +35,15 @@ L'accueil de départ s'écrit une fois, comme un vrai choix (`demarchesAccueil`,
 - Le banc des écrans allégés et une quarantaine de bancs voisins, adaptés, sous Chromium. Les rouges qui restent sont les mêmes sur la branche précédente, dans le même conteneur : `bulle-et-bandeau`, `codex-1012-avertissement`, `codex-1012-fichier-d-origine`, `en-tete-epure`, `fiche-composee` D, `lot-j0-bis` « réel », `ortho-lot-3` (une ressource du réseau refusée).
 - Essais RETIRÉS, leur objet n'existant plus : bascule, barre et accueil de la vue simple, marque du fichier, masque du `<head>`.
 
+## Retouche après l'essai de Grégoire (29 déc. 2026, 21 h 11 à 21 h 15)
+
+À l'étape « Note finale », il s'attendait à ce que la note provisoire devienne finale. Rien n'y menait : seule la case « Notes finales » des réglages complets le fait, et l'étape montrait un triangle d'alerte permanent. Sa décision (« A ») : un bouton dans l'étape.
+
+- « Rendre les notes finales » coche la case de la pratique (`configuration.notesFinales`) ; « Rouvrir les notes » la décoche. L'étape se coche. Avant, un cercle vide remplace le triangle (`ton: 'neutre'`, chaine-etapes.js).
+- Le bouton est plein quand tous les résultats sont inscrits. Avant, il reste offert en contour, avec « Résultats encore à saisir : N. » : un travail jamais remis n'aura pas de résultat, et le geste serait sinon hors d'atteinte. À VALIDER.
+- Si plusieurs groupes ont la même pratique, une phrase le dit. À VALIDER : ces trois textes.
+- Effets de la case, inchangés : le mot « finale » sur les rétroactions ; en hybride, une terminale non remise vaut 0 ; par standards, une cible sans niveau vaut 0.
+
 ## Essais proposés à Grégoire (dans l'aperçu, espace vide ou codex fictif, jamais son vrai codex)
 
 1. Ouvrir l'aperçu de la PR 380 : la démarche est ouverte, deux outils dessous.

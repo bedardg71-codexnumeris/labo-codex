@@ -1586,19 +1586,23 @@
     /**
      * Les notes du groupe actif, une par élève : la note du tableau (`simulerIndices`, la source de l'export) et ce que
      * dit sa dernière colonne. Pour l'écran « Note finale » de la vue simple : aucune règle n'est recopiée.
-     * @returns {{etat: string, finales: boolean, lignes: Array<{da, nom, prenom, note: (number|null), detail: string}>}}
+     * `manquants` : les cases « à saisir » des productions qui peuvent compter (une colonne écartée du calcul ou sans points n'attend rien).
+     * @returns {{etat: string, finales: boolean, manquants: number, lignes: Array<{da, nom, prenom, note: (number|null), detail: string}>}}
      */
     function notesDuGroupe() {
         const ctx = construireContexte();
         // « Par standards » (vue simple, 21 nov. 2026) : les notes du moteur des cibles, par le tableau des cibles.
         if (ctx.etat === 'cibles') return window.TableauCibles.notesDuGroupe(ctx);
         if (ctx.etat !== 'ok' && ctx.etat !== 'aucune-production') return { etat: ctx.etat, finales: false, lignes: [], cumulativeSansPoints: ctx.cumulativeSansPoints || null };
+        const attendues = ctx.productions.filter(p => !(ctx.hors && ctx.hors.has(p.id)) && !(ctx.points && !D().pointsDeLaProduction(p)));
+        let manquants = 0;
         const lignes = ctx.etudiants.map(e => {
             const r = _resultatEleve(e.da, ctx);
+            manquants += attendues.filter(p => { const c = _etatCase(e, p, ctx, r); return c.valeur === '' && !c.nonRecevable; }).length;
             const detail = r.note === null ? (r.cause || (r.aDesCopies ? MOTS.nonCalculable : MOTS.enAttente)) : r.detail;
             return { da: e.da, nom: e.nom || '', prenom: e.prenom || '', note: r.note, detail };
         });
-        return { etat: ctx.etat, finales: !!(ctx.config && ctx.config.notesFinales === true), lignes, famille: ctx.famille, pratiqueNom: ctx.pratiqueNom, types: ctx.types || [] };
+        return { etat: ctx.etat, finales: !!(ctx.config && ctx.config.notesFinales === true), manquants, lignes, famille: ctx.famille, pratiqueNom: ctx.pratiqueNom, types: ctx.types || [] };
     }
 
     /** La sous-section Évaluation › Tableau de notation : son ouverture (navigation.js), et « Consulter » ou « Modifier »

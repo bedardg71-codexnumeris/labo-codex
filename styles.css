@@ -7046,6 +7046,18 @@ a.soutien-action:focus {
     background: color-mix(in srgb, var(--alerte-texte-attention) 22%, transparent);
 }
 
+/* Une étape qui attend un geste facultatif (« Note finale », 29 déc. 2026) : un cercle vide, sans alerte. */
+.bc-etape.bc-neutre,
+.bc-etape.bc-neutre:hover {
+    background: transparent;
+}
+
+.bc-etape.bc-neutre .bc-noeud {
+    background-color: var(--texte-secondaire);
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PC9zdmc+");
+    mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PC9zdmc+");
+}
+
 .bc-label {
     font-size: var(--taille-petit);
     font-weight: 600;

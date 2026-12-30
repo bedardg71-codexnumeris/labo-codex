@@ -362,6 +362,12 @@
         noteTitre: 'Ta note finale',
         noteIntro: 'La note de chaque étudiant·e, construite par la règle de ta pratique à partir des résultats du tableau.',
         noteColonnes: ['Étudiant·e', 'Note'],
+        // LE STATUT DES NOTES (Grégoire, 29 déc. 2026, 21 h 15 : un bouton dans l'étape, pas un passage automatique). Le nom du
+        // premier bouton est celui qu'il a lu ; les autres mots sont PROPOSÉS.
+        notesRendreFinales: 'Rendre les notes finales',
+        notesRouvrir: 'Rouvrir les notes',
+        notesManquants: (n) => `Résultats encore à saisir : ${n}.`,
+        notesPlusieursGroupes: (n) => `Ce choix vaut pour les ${n} groupes qui ont cette pratique.`,
         noteSansEleve: 'Aucune note à montrer : ce groupe n’a pas encore d’étudiant·es.',
     });
 
@@ -724,8 +730,8 @@
     /* ============================== L'AVANCEMENT DES ÉTAPES ============================== */
 
     /** Les étapes FAITES (amendement 4) : une classe avec au moins un·e étudiant·e ; une pratique choisie ; au
-     *  moins un résultat inscrit pour un·e étudiant·e du groupe (au tableau ou sur une cible). « Ta note finale » n'a aucune
-     *  trace qui dise qu'elle est faite : elle ne l'est jamais. */
+     *  moins un résultat inscrit pour un·e étudiant·e du groupe (au tableau ou sur une cible). « Ta note finale » : les
+     *  notes sont rendues finales, la case « Notes finales » de la pratique (29 déc. 2026 ; avant : jamais faite). */
     function _etapesFaites() {
         const groupe = _groupeActif();
         if (!groupe) return {};
@@ -733,8 +739,12 @@
         // Les inscriptions sur des cibles se lisent par leur module (`InscriptionsCibles`), jamais à leur clé.
         const magasins = { evaluationsSauvegardees: db.getSync(cle('evaluationsSauvegardees'), null), inscriptions: window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes() : null };
         const porteurs = D().porteursDeResultats(magasins, eleves.map((e) => e.da), []);
-        return { classe: eleves.length > 0, pratique: !!_pratiqueDuGroupe(groupe), resultats: Object.keys(porteurs).length > 0, note: false };
+        const pratique = _pratiqueDuGroupe(groupe);
+        const resultats = Object.keys(porteurs).length > 0;
+        return { classe: eleves.length > 0, pratique: !!pratique, resultats, note: resultats && _notesFinales(pratique) };
     }
+
+    const _notesFinales = (pratique) => !!(pratique && pratique.configuration && pratique.configuration.notesFinales === true);
 
     function _etatDesCartes() {
         const groupe = _groupeActif();
@@ -767,6 +777,7 @@
             libelle: MOTS.nav[c.ecran],
             info: etats[c.ecran] || '',
             reglee: !!faites[c.ecran],
+            ton: c.ecran === 'note' ? 'neutre' : '',   // l'enseignant·e arrête ses notes quand elle ou il veut : rien à signaler
             ouverte: c.ecran === ici,
             arrivee: i === MOTS.cartes.length - 1
         }));
@@ -2616,13 +2627,45 @@
         const sansNote = r.etat === 'cibles' ? (r.videEtat ? _noteCiblesVideHTML(r.videEtat) : null) : _noteSansTableauHTML(r, T);
         if (sansNote !== null) { _ecrire(hote, tete + sansNote); return; }
         const enteteNote = r.finales ? T.noteFinale : T.noteProvisoire;
+        const statut = _statutDesNotes(groupe, r);
         const rangees = r.lignes.map((l) => `<tr><th scope="row">${esc(`${l.prenom} ${l.nom}`.trim())}</th>
             <td class="vs-note-valeur">${esc(_noteAffichee(l.note))}</td><td class="vs-note-detail">${esc(l.detail)}${l.provisoire ? `<span class="vs-note-provisoire">${esc(l.provisoire)}</span>` : ''}</td></tr>`).join('');
         _ecrire(hote, `${tete}<p class="vs-intro">${esc(MOTS.noteIntro)}</p>
-            <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="exporterSyntheseResultatsCSV">${esc(T.exporter)}</button>
-                <button type="button" class="btn btn-neutre" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.cartes[2].lien)}</button></p>
+            <p class="vs-gestes">${statut.bouton}<button type="button" class="btn ${statut.plein ? 'btn-neutre' : 'btn-principal'}" data-action="exporterSyntheseResultatsCSV">${esc(T.exporter)}</button>
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.cartes[2].lien)}</button></p>${statut.phrase}
             <div class="vs-cadre-table"><table class="vs-table vs-notes"><thead><tr><th scope="col">${esc(MOTS.noteColonnes[0])}</th><th scope="col">${esc(enteteNote)}</th><th scope="col"><span class="u-lecteur-ecran">Détail</span></th></tr></thead>
                 <tbody>${rangees}</tbody></table></div>`);
+    }
+
+    /**
+     * Le geste qui arrête les notes, et celui qui le défait. Plein quand tous les résultats sont inscrits ; avant, il reste
+     * offert (un travail jamais remis n'aura pas de résultat) et la phrase dit combien il en manque. Sans aucune note : rien.
+     */
+    function _statutDesNotes(groupe, r) {
+        const pratique = _pratiqueDuGroupe(groupe);
+        if (!pratique || !_etapesFaites().resultats) return { bouton: '', phrase: '', plein: false };
+        const plein = !r.finales && !r.manquants;
+        const partages = _groupes().filter((g) => (_pratiqueDuGroupe(g) || {}).id === pratique.id).length;
+        const phrases = [!r.finales && r.manquants ? MOTS.notesManquants(r.manquants) : '', partages > 1 ? MOTS.notesPlusieursGroupes(partages) : ''].filter(Boolean);
+        return {
+            plein,
+            bouton: `<button type="button" class="btn ${plein ? 'btn-principal' : 'btn-neutre'}" data-action="VueSimple.arreterLesNotes" data-param="${r.finales ? 'provisoires' : 'finales'}">${esc(r.finales ? MOTS.notesRouvrir : MOTS.notesRendreFinales)}</button>
+                `,
+            phrase: phrases.length ? `<p class="vs-note">${esc(phrases.join(' '))}</p>` : ''
+        };
+    }
+
+    /** La case « Notes finales » de la pratique du groupe (`configuration.notesFinales`), celle des réglages complets. */
+    async function arreterLesNotes(quoi) {
+        const groupe = _groupeActif();
+        const pratique = groupe && _pratiqueDuGroupe(groupe);
+        if (!pratique) return;
+        const finales = quoi === 'finales';
+        const reglee = Object.assign({}, pratique, { configuration: Object.assign({}, pratique.configuration, { notesFinales: finales }) });
+        await _ecrirePratique(reglee, finales ? MOTS.notesRendreFinales : MOTS.notesRouvrir);
+        _rendreNote();
+        const bouton = document.querySelector('#section-simple-note [data-action="VueSimple.arreterLesNotes"]');
+        if (bouton) bouton.focus({ preventScroll: true });
     }
 
     /** L'écran Note sans tableau (aucune pratique, autre famille, aucun·e étudiant·e, sans échelle) ; null si les notes se lisent. */
@@ -2675,7 +2718,7 @@
         cibleGeste, critereGeste, ajouterCritere, creerParStandards: _unALaFois(creerParStandards), annulerCreationCibles,   // « Par standards » (21 nov. 2026)
         ouvrirProduction, fermerProduction, ajouterProduction: _unALaFois(ajouterProduction),
         ouvrirColonne, enregistrerColonne: _unALaFois(enregistrerColonne), retirerColonne: _unALaFois(retirerColonne), colonneNeComptePas: _unALaFois(colonneNeComptePas),
-        mettreAJour: _unALaFois(mettreAJour), garderValeurs,
+        mettreAJour: _unALaFois(mettreAJour), garderValeurs, arreterLesNotes: _unALaFois(arreterLesNotes),
         // La fiche de la vue étendue règle aussi « Quel résultat compte après une reprise ? » (2 déc. 2026) : la suite de ce
         // réglage (les cases à deux résultats marquées de nouveau) reste ici, une seule fois.
         remarquerLesReprises

@@ -197,3 +197,75 @@ test('la démonstration garde son accueil ; au retour, celui de la personne', as
     await expect(cartes(page)).toHaveCount(2);
     expect(erreurs).toEqual([]);
 });
+
+/* « RENDRE LES NOTES FINALES » (Grégoire, 29 déc. 2026, 21 h 15). Le geste coche la case « Notes finales » de la pratique. */
+const note = (page) => page.locator('#simple-note-contenu');
+const maillon = (page) => page.locator('#simple-note-contenu .bc-etape[data-etape="note"]');
+const caseDeLaPratique = (page) => page.evaluate(() => { const p = window.db.getSync(window.cle('pratiquesConfigurables'), []); return p.map((x) => x.configuration.notesFinales === true); });
+
+async function ajouterProduction(page, nom, points) {
+    await page.locator('[data-action="VueSimple.ouvrirProduction"]:visible').first().click();
+    await page.fill('#vs-production-nom', nom);
+    await page.fill('#vs-production-points', String(points));
+    await page.locator('[data-action="VueSimple.ajouterProduction"]').click();
+    await expect(page.locator('#vs-tableau-hote')).toContainText(nom);
+}
+async function ecrireLeResultat(page, rang, points) {
+    await page.locator('#vs-tableau-hote .tn-case').nth(rang).click();
+    await page.keyboard.type(String(points));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#vs-tableau-hote .tn-case').nth(rang)).toContainText(String(points));
+}
+
+for (const largeur of [1180, 390]) {
+    test(`« Rendre les notes finales », ${largeur} px : offert en contour tant qu'il manque un résultat, plein ensuite ; l'étape se coche ; le geste se défait`, async ({ page }) => {
+        test.setTimeout(90000);
+        const erreurs = await ouvrir(page, largeur);
+        await classeEtPratique(page);
+
+        // Sans résultat : ni geste, ni alerte à l'étape.
+        await versLEtape(page, 'resultats');
+        await ajouterProduction(page, 'Test 1', 50);
+        await ajouterProduction(page, 'Test 2', 50);
+        await versLEtape(page, 'note');
+        await expect(note(page).locator('[data-action="VueSimple.arreterLesNotes"]')).toHaveCount(0);
+        await expect(maillon(page)).toHaveClass(/bc-neutre/);
+        await expect(maillon(page)).not.toContainText('à régler');
+
+        await versLEtape(page, 'resultats');
+        await ecrireLeResultat(page, 0, 45);
+        await ecrireLeResultat(page, 1, 37);
+        await versLEtape(page, 'note');
+        const finales = note(page).getByRole('button', { name: 'Rendre les notes finales', exact: true });
+        await expect(finales).toHaveClass(/btn-neutre/);
+        await expect(note(page)).toContainText('Résultats encore à saisir : 2.');
+
+        await versLEtape(page, 'resultats');
+        await ecrireLeResultat(page, 2, 30);
+        await ecrireLeResultat(page, 3, 40);
+        await versLEtape(page, 'note');
+        await expect(finales).toHaveClass(/btn-principal/);
+        await expect(note(page).locator('.btn-principal:visible')).toHaveCount(1);
+        await expect(note(page)).not.toContainText('encore à saisir');
+        await expect(note(page).locator('thead')).toContainText('Note provisoire');
+        await expect(note(page).locator('.vs-note-valeur')).toHaveText(['82', '70']);
+        if (process.env.CAPTURES_ACCUEIL) await page.screenshot({ path: path.join(process.env.CAPTURES_ACCUEIL, `notes-provisoires-${largeur}.png`), fullPage: true });
+
+        await finales.click();
+        await expect(note(page).locator('thead')).toContainText('Note finale');
+        await expect(note(page).locator('.vs-note-valeur')).toHaveText(['82', '70']);
+        await expect(maillon(page)).toHaveClass(/bc-complet/);
+        expect(await caseDeLaPratique(page)).toEqual([true]);
+        if (process.env.CAPTURES_ACCUEIL) await page.screenshot({ path: path.join(process.env.CAPTURES_ACCUEIL, `notes-finales-${largeur}.png`), fullPage: true });
+        await recharger(page);
+        await expect(page.locator('#aud .aud-etape--faite')).toHaveCount(4);
+
+        await versLEtape(page, 'note');
+        await note(page).getByRole('button', { name: 'Rouvrir les notes', exact: true }).click();
+        await expect(note(page).locator('thead')).toContainText('Note provisoire');
+        await expect(maillon(page)).toHaveClass(/bc-neutre/);
+        expect(await caseDeLaPratique(page)).toEqual([false]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+        expect(erreurs).toEqual([]);
+    });
+}
