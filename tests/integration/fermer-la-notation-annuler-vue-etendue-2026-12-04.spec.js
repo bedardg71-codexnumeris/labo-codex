@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { versLEtape } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -31,11 +32,11 @@ async function ouvrir(page) {
 }
 
 const ecran = (page, nom) => page.locator(`#simple-${nom}-contenu`);
-const allerA = async (page, nom) => { await page.locator(`.navigation-vue-simple [data-onglet="simple-${nom}"]`).click(); await expect(page.locator(`#section-simple-${nom}`)).toBeVisible(); };
+const allerA = async (page, nom) => { await versLEtape(page, nom); await expect(page.locator(`#section-simple-${nom}`)).toBeVisible(); };
 
 /** Une classe de deux étudiant·es, une pratique cumulative en points, deux productions (20 et 30 points) : par la vue simple. */
 async function preparer(page) {
-    await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+    await versLEtape(page, 'classe');
     await page.fill('#vs-liste', LISTE);
     await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
     await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 2 étudiant·es.');
@@ -50,9 +51,6 @@ async function preparer(page) {
         await expect(page.locator('#vs-tableau-hote .tn-production-titre', { hasText: new RegExp(`^${nom}$`) })).toBeVisible();
     }
     // La vue étendue.
-    await page.locator('#entete-menu-bouton').click();
-    await page.locator('#menu-vue-etendue').click();
-    await expect(page.locator('body')).toHaveClass(/^(?!.*vue-simple)/);
 }
 
 const tableau = async (page) => { await page.evaluate(() => window.naviguerVers('evaluations', 'tableau')); await expect(page.locator(`${HOTE} .tn-case`).first()).toBeVisible(); };

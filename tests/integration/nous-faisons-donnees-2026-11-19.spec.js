@@ -24,7 +24,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 const TAILLES = [[1180, 820], [820, 1180]];
 const bulle = (page) => page.locator('#parcours-bulle');
-const ITEM_METTRE_A_JOUR = '#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionEnregistrer"]';
+const ITEM_METTRE_A_JOUR = '#codex-menu .codex-menu-item[data-action="Codex.actionEnregistrer"]';
 
 /** Un espace vide, un trimestre réel, le rappel au loin, et le chemin d'écriture voulu (fenêtres du système fausses). */
 async function ouvrirEspace(page, [largeur, hauteur], { chemin = 'fenetre' } = {}) {

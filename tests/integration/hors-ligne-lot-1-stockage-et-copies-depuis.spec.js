@@ -138,19 +138,7 @@ test.describe('Q9 · « N productions évaluées depuis ton dernier codex »', (
         await ouvrirLeMenu(page);
         await expect(mention(page)).toHaveText('12 productions évaluées depuis ton dernier codex');
 
-        // ----- Vue simple : la mention, sous « Ton fichier n'a pas tes derniers changements. »
         await page.evaluate(() => Codex.toggleMenu());
-        await page.locator('#entete-menu-bouton').click();
-        await page.locator('#menu-vue-simple').click();
-        await expect(page.locator('body')).toHaveClass(/vue-simple/);
-        await ouvrirLeMenu(page);
-        await expect(page.locator('#codex-menu-statut-haut .vs-phrase-sauvegarder')).toBeVisible();
-        // S12 (Grégoire, 21 déc.) : en vue simple, le mot de la phrase d'état, « fichier ».
-        await expect(mention(page)).toHaveText('12 productions évaluées depuis ton dernier fichier');
-        await page.evaluate(() => Codex.toggleMenu());
-        await page.locator('#entete-menu-bouton').click();
-        await page.locator('#menu-vue-etendue').click();
-        await expect(page.locator('body')).not.toHaveClass(/vue-simple/);
 
         // ----- La mise à jour du codex : la mention disparaît, et ne revient pas au prochain changement sans évaluation.
         await page.clock.setFixedTime(new Date(HORLOGE.getTime() + 6 * 3600 * 1000));

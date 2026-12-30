@@ -47,11 +47,12 @@ function monter() {
     // Le faux document : chaque identifiant rend toujours le même nœud ; le banc y pose ce que la personne a coché.
     const noeuds = {};
     const noeud = (id) => (noeuds[id] = noeuds[id] || { id, innerHTML: '', value: '', checked: false, disabled: false,
-        classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, focus() {}, scrollIntoView() {}, querySelector: () => null, querySelectorAll: () => [] });
+        classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, focus() {}, scrollIntoView() {}, querySelector: () => null, querySelectorAll: () => [], setAttribute() {}, prepend() {}, append() {}, after() {} });
+    let crees = 0;   // la chaîne et le passage qui entourent l'écran : créés, jamais lus ici (accueil-demarches.spec.js les juge)
     const saisie = { methode: 'tous' };
     const absents = new Set();   // les identifiants que l'écran n'a pas encore dessinés (le vrai DOM rendrait null)
     const document = {
-        readyState: 'loading', addEventListener() {}, body: noeud('body'),
+        readyState: 'loading', addEventListener() {}, body: noeud('body'), createElement: () => noeud('cree-' + (++crees)),
         getElementById: (id) => (absents.has(id) ? null : noeud(id)),
         querySelector: (s) => (s === 'input[name="vs-hybride-selection"]:checked' ? { value: saisie.methode }
             : ((s === 'input[name="vs-regle"]:checked' && saisie.regle) ? { value: saisie.regle }
@@ -74,7 +75,7 @@ function monter() {
     };
     const win = chargerScript('js/evaluation-jetons.js', globaux);
     // L'écran appelle ces chemins par `window.` : ils sont posés sur le faux window, pas seulement en globaux.
-    Object.assign(win, { modifierEtAnnoncer: globaux.modifierEtAnnoncer, genererIdUnique: globaux.genererIdUnique, PratiqueManager: globaux.PratiqueManager, scrollTo() {} });
+    Object.assign(win, { localStorage: globaux.localStorage, modifierEtAnnoncer: globaux.modifierEtAnnoncer, genererIdUnique: globaux.genererIdUnique, PratiqueManager: globaux.PratiqueManager, scrollTo() {} });
     chargerScript('js/pratiques/pratique-registre.js', globaux, win);
     const modeles = chargerScript('js/pratiques-bibliotheque.js', globaux, win).MODELES_PRATIQUES_PREDEFINIS;
     chargerScript('js/vue-simple-donnees.js', globaux, win);
@@ -86,7 +87,13 @@ function monter() {
     const pratiqueDuGroupe = () => magasin.pratiquesConfigurables.find((p) => p.id === magasin.groupesCours[0].pratiqueId) || null;
     const liberer = () => { magasin.groupesCours = magasin.groupesCours.map((g) => Object.assign({}, g, { pratiqueId: null })); };
     win.document = document;
-    return { win, VS, etudiants, absents, saisie, D: win.VueSimpleDonnees, magasin, ecritures, ecran, cocher, pratiqueDuGroupe, liberer, famille: (p) => win.familleDeduiteDeLaPratique(p), modeles };
+    /** L'accueil : la démarche « Construire une note », dessinée par le vrai module de l'accueil (accueil unique, 30 déc. 2026). */
+    const demarche = () => {
+        if (!win.AccueilDemarches) chargerScript('js/accueil-demarches.js', globaux, win);
+        magasin.demarchesAccueil = { version: 1, cartes: ['construire-une-note'] };
+        return win.AccueilDemarches.generer(true).html;
+    };
+    return { win, VS, demarche, etudiants, absents, saisie, D: win.VueSimpleDonnees, magasin, ecritures, ecran, cocher, pratiqueDuGroupe, liberer, famille: (p) => win.familleDeduiteDeLaPratique(p), modeles };
 }
 
 let b;
@@ -326,7 +333,7 @@ describe('F · les textes acceptés, mot pour mot', () => {
         // ↻ amendement 4 : la dernière phrase (texte 12 de l'amendement), et le mot du bouton une fois la pratique choisie.
         expect(M().cartes[1]).toEqual({ ecran: 'pratique', titre: 'Ta pratique de notation',
             texte: 'Choisis comment ta note se construit : par cumul, par objectifs et seuils, ou entre les deux. Tu règles ensuite la pratique que tu as choisie.', lien: 'Choisir ma pratique', lienFait: 'Régler ma pratique' });
-        expect(M().titreAccueil).toBe('La notation alternative, simplifiée');
+        // ↻ 30 déc. 2026 (accueil unique) : « La notation alternative, simplifiée » était le titre de l'accueil de la vue simple, retiré avec elle.
     });
 
     it('B. l\'écran des familles (textes 5 à 25, 6 bis, 11 amendé)', () => {
@@ -517,17 +524,15 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
     });
 
     it('F13, F14 · l\'accueil montre l\'avancement : une coche par étape faite, UN bouton plein (la première étape à faire), le mot du bouton suit l\'état', async () => {
-        // ↻ #1146 (14 déc. 2026) : la coche d'une étape faite est passée de la carte à la chaîne d'étapes commune
-        // (`ChaineEtapes.dessiner`), lue ici par un témoin à sa place : `reglee` de l'étape de même rang.
-        let chaine = [];
-        b.win.ChaineEtapes = { dessiner: (nav, etapes) => { chaine = etapes; } };
+        // ↻ 30 déc. 2026 (accueil unique) : l'accueil de la vue simple est devenu la démarche ; sa coche et son bouton y sont lus.
         const cartes = () => {
-            b.VS.aller('accueil');
-            const html = b.win.document.getElementById('simple-accueil-contenu').innerHTML;
-            return html.split('<li class="vs-etape">').slice(1).map((li, i) => ({
-                faite: !!(chaine[i] && chaine[i].reglee),
-                plein: /class="btn btn-principal vs-etape-lien"/.test(li),
-                mot: (li.match(/vs-etape-lien"[^>]*>([^<]*)<\/button>/) || [])[1]
+            const html = b.demarche();
+            // Repliée une fois la liste et la pratique réglées : ce banc la lit dépliée.
+            if (!html.includes('<ol class="aud-etapes">')) { b.win.redessinerAccueilSiVisible = () => {}; b.win.AccueilDemarches.plier('construire-une-note'); }
+            return b.demarche().split('<li class="aud-etape').slice(1).map((li) => ({
+                faite: /^[^"]* aud-etape--faite/.test(li),
+                plein: /class="btn btn-principal aud-bouton"/.test(li),
+                mot: (li.match(/aud-bouton"[^>]*>([^<]*)<\/button>/) || [])[1]
             }));
         };
         const lire = (c) => c.map((x) => `${x.faite ? '✓' : '·'}${x.plein ? '■' : '□'} ${x.mot}`);
@@ -543,7 +548,7 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         b.magasin.evaluationsSauvegardees = [{ id: 'E1', etudiantDA: '9990001', productionId: 'PROD_1', sansGrille: true, niveauFinal: 'M', noteFinale: 75 }];
         expect(lire(cartes())).toEqual(['✓□ Voir mes listes', '✓□ Régler ma pratique', '✓□ Ouvrir le tableau', '·■ Voir les notes']);
         // Aucun bouton n'est grisé, à aucune étape.
-        expect(b.win.document.getElementById('simple-accueil-contenu').innerHTML).not.toMatch(/vs-etape-lien"[^>]* disabled/);
+        expect(b.demarche()).not.toMatch(/ disabled/);
         expect(b.ecritures.filter((k) => k === 'evaluationsSauvegardees')).toEqual([]);
     });
 });
@@ -611,7 +616,7 @@ describe('H · amendement 5 : le nom suit la famille quand c\'est l\'application
     it('l\'application ne renomme rien hors de ce geste : ouvrir l\'écran, régler les colonnes ou les niveaux n\'écrit aucun nom', () => {
         semer('Cumulative', 'meilleurs');   // un nom qui ne dit pas la famille, déjà là
         expect(ligne()).toBe('Hybride · Cumulative');
-        b.VS.aller('accueil'); b.VS.aller('pratique');
+        b.VS.aller('note'); b.VS.aller('pratique');
         expect(b.ecritures).toEqual([]);
         expect(b.magasin.pratiquesConfigurables[0].nom).toBe('Cumulative');
     });
@@ -626,11 +631,10 @@ describe('H · amendement 5 : les quatre phrases, et les boutons neutres', () =>
         expect(M.tableau.aucunePratique).toBe('Ce groupe n’a pas encore de pratique de notation. Choisis d’abord ta pratique : le tableau suivra sa règle.');
     });
 
-    it('D · le bouton neutre : les trois boutons secondaires de l\'accueil, le retour aux familles (deux écrans), « Changer de famille », « Annuler » d\'un réglage ; « Régler » ne change pas', async () => {
-        b.VS.aller('accueil');
-        const accueil = b.win.document.getElementById('simple-accueil-contenu').innerHTML;
-        expect((accueil.match(/class="btn btn-neutre vs-etape-lien"/g) || []).length).toBe(3);
-        expect((accueil.match(/class="btn btn-principal vs-etape-lien"/g) || []).length).toBe(1);
+    it('D · le bouton neutre : les trois boutons secondaires de l\'accueil, le retour aux familles (deux écrans), « Changer de famille », « Annuler » d\'un réglage, « Régler »', async () => {
+        const accueil = b.demarche();
+        expect((accueil.match(/class="btn btn-neutre aud-bouton"/g) || []).length).toBe(3);
+        expect((accueil.match(/class="btn btn-principal aud-bouton"/g) || []).length).toBe(1);
         expect(accueil).not.toContain('btn-secondaire');
         for (const famille of ['alternative', 'hybride']) {
             await b.VS.choisirFamille(famille);
@@ -639,7 +643,7 @@ describe('H · amendement 5 : les quatre phrases, et les boutons neutres', () =>
         }
         await b.VS.choisirFamille('cumulative');
         expect(b.ecran()).toContain('<button type="button" class="btn btn-neutre" data-action="VueSimple.changerModele">');
-        expect(b.ecran()).toContain('<button type="button" class="btn btn-secondaire vs-regler" data-action="VueSimple.regler"');
+        expect(b.ecran()).toContain('<button type="button" class="btn btn-neutre vs-regler" data-action="VueSimple.regler"');
         b.VS.regler('reprise');
         expect(b.ecran()).toContain('<button type="button" class="btn btn-neutre" data-action="VueSimple.annulerReglage">');
     });
@@ -745,12 +749,13 @@ describe('I · lot « points » : le réglage d\'une pratique en points', () => 
         expect(b.VS.MOTS.cartes[2].texte).toBe('Inscris le résultat de chaque production dans un tableau : tes étudiant·es en lignes, tes productions ou tes cibles en colonnes.');
     });
 
-    it('G22 · les boutons secondaires de la vue simple sont neutres ; seul « Régler » garde le sien', async () => {
+    it('G22 · les boutons secondaires des écrans allégés sont neutres, « Régler » compris (accueil unique, 29 déc. 2026)', async () => {
         await b.VS.choisirFamille('cumulative');
         b.VS.regler('regle');
         const html = b.ecran();
-        expect((html.match(/class="btn btn-secondaire[^"]*"/g) || []).every((c) => /vs-regler/.test(c))).toBe(true);
+        expect(html).not.toContain('btn-secondaire');
         expect(html).toContain('class="btn btn-neutre"');
+        expect(html).toContain('class="btn btn-neutre vs-regler"');
     });
 });
 

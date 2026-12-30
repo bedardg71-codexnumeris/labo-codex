@@ -1412,8 +1412,7 @@ body.mode-clair {
 }
 
 /* La démo dans le menu (16 nov. 2026) : une seule des deux lignes se voit, selon la classe « mode-demo » du body
-   (js/demo-activation.js, afficherBandeauDemo). En vue simple, ni l'une ni l'autre : css/vue-simple.css masque tout
-   le menu sauf « Vue étendue ». */
+   (js/demo-activation.js, afficherBandeauDemo). */
 body.mode-demo #menu-demo-explorer,
 body:not(.mode-demo) #menu-demo-quitter {
     display: none;
@@ -7062,6 +7061,18 @@ a.soutien-action:focus {
     background: color-mix(in srgb, var(--alerte-texte-attention) 22%, transparent);
 }
 
+/* Une étape qui attend un geste facultatif (« Note finale », 29 déc. 2026) : un cercle vide, sans alerte. */
+.bc-etape.bc-neutre,
+.bc-etape.bc-neutre:hover {
+    background: transparent;
+}
+
+.bc-etape.bc-neutre .bc-noeud {
+    background-color: var(--texte-secondaire);
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PC9zdmc+");
+    mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PC9zdmc+");
+}
+
 .bc-label {
     font-size: var(--taille-petit);
     font-weight: 600;
@@ -8945,6 +8956,14 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 }
 .codex-menu-statut-haut .codex-statut-nom:hover {
     text-decoration: underline;
+}
+
+.codex-menu-statut-haut .codex-statut-phrase {
+    margin: 6px 0 0;
+    font-size: var(--taille-controle);
+    line-height: 1.45;
+    white-space: normal;
+    color: var(--texte-principal);
 }
 
 .codex-menu-statut-haut .codex-statut-etat {
@@ -34197,12 +34216,11 @@ button:where([class*="lien"]) {
     transform: translateY(-50%);   /* en hauteur seulement : plus large, elle faisait défiler la barre (barre-outils-compacte) */
 }
 
-/* La vue simple tient son propre plancher, 46 px partout (deux de plus : l'arrondi de WebKit), tableaux compris. */
-body.vue-simple {
+/* Les écrans allégés tiennent leur propre plancher, 46 px partout (deux de plus : l'arrondi de WebKit), tableaux compris. */
+.section-vue-simple {
     --hauteur-controle: 46px;
     --hauteur-controle-dense: 46px;
 }
-
 
 /* =====================================================================================
    RÈGLES VENUES DU <style> D'index.html (1.302, lot B, #297)

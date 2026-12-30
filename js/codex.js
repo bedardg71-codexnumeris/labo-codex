@@ -549,12 +549,6 @@ function _estVignetteAuxArchives(nomCle, auxArchives) {
 /** Les mots de l'aperçu pour « Mettre à jour le codex » et « Enregistrer sous » (Grégoire, 24 oct. 2026). */
 const MOTS_APERCU_CODEX = { titre: 'Mettre à jour le codex', texteConfirmer: 'Mettre à jour' };
 
-/** Vue simple : pose dans les données DU FICHIER la vue d'où il est enregistré (`VueSimpleDonnees.CLE_MARQUE`). */
-function _marquerLaVue(donnees) {
-    if (!window.VueSimple || !window.VueSimpleDonnees) return;
-    donnees[window.VueSimpleDonnees.CLE_MARQUE] = window.VueSimple.vueCourante();
-}
-
 /**
  * Tableau blanc, lot B (28 déc. 2026) : un tableau ouvert s'enregistre en différé, après la dernière touche. Le dernier
  * trait est écrit ici, avant la lecture des clés, pour que le codex le porte.
@@ -615,7 +609,6 @@ async function genererCodex(options = {}) {
     //         enregistré ; ouvert sur un appareil qui n'a fait aucun choix, il s'ouvre dans cette vue. La marque s'écrit
     //         ICI, dans le fichier, jamais à la bascule. À l'OUVERTURE d'un fichier, elle arrive dans la base avec le reste
     //         de ses données ; une fusion ne l'importe pas (REGLAGES_DE_L_APPAREIL).
-    _marquerLaVue(donnees);
     // 1 ter. #1184 : une copie marquée aux archives (la marque des données qu'on écrit, comme à
     //        l'ouverture) ne part pas, même si son fichier est encore ici : ni son fichier, ni sa
     //        vignette. Sans risque : la marque n'est posée que si l'archive rend le même fichier.
@@ -1179,6 +1172,12 @@ function _demanderStockagePersistantSansAttendre() {
     }
 }
 
+/** Accueil unique (30 déc. 2026) : l'accueil posé d'office sur cet appareil cède la place à celui du codex ouvert. */
+async function _accorderLAccueil(donnees) {
+    if (!window.AccueilDemarches) return;
+    try { await window.AccueilDemarches.apresOuvertureDUnCodex(donnees); } catch (e) { console.warn('[Codex] accueil de départ :', e.message || e); }
+}
+
 /**
  * Charge un Codex ZIP dans IndexedDB.
  * @param {File|Blob} fichierZip - Le fichier ZIP à charger
@@ -1526,6 +1525,8 @@ async function chargerCodex(fichierZip) {
             console.warn('[Codex] #336 purge de l\'espace précédent impossible :', ePurge.message || ePurge);
         }
     }
+
+    await _accorderLAccueil(donnees);
 
     // 5 quater. Tableau blanc, lot A : après la purge (elle retirerait les listes par trimestre que le fichier ne porte pas).
     _suspendreLeRangementDuTableauBlanc(false);
@@ -3072,12 +3073,14 @@ var REGLAGES_DE_L_APPAREIL = [
     'planif-fond-canvas', 'planif-motif-canvas', 'planif-liens-contourner',
     'modeApplication', 'trimestreActif', 'groupeCoursActif', 'demo-chargees', 'demo-version-installee',
     'fsapi_persistance_handles',
-    // Vue simple (10 nov. 2026) : la vue d'où le fichier a été enregistré. Elle sert au démarrage d'un appareil sans choix ;
-    // une fusion ne l'importe pas et ne la met pas en conflit (relecture neuve).
+    // La vue d'où un fichier d'avant l'accueil unique a été enregistré (10 nov. 2026) : lue seulement (accueil-demarches.js) ;
+    // une fusion ne l'importe pas et ne la met pas en conflit.
     'vueDuFichier',
     // « Tes outils » (27 déc. 2026) : les cartes de l'accueil. À la fusion de deux codex, celles de l'appareil restent, sans
     // question ; à l'OUVERTURE d'un codex, elles arrivent avec lui (du Mac à l'iPad).
-    'outilsAccueil'
+    'outilsAccueil',
+    'demarchesAccueil',   // « Tes démarches » (29 déc. 2026) : même nature
+    'vuesDesEcrans'   // la dernière vue choisie de chaque écran (30 déc. 2026) : même nature
 ];
 
 /*
@@ -4908,13 +4911,10 @@ function _compterEvaluationsDepuis(evaluations, dateDuCodex) {
     }).length;
 }
 
-/**
- * Les mots de la mention (HL6), ou une chaîne vide quand il n'y a rien à dire. `mot` : « codex » (défaut, vue
- * complète) ou « fichier » (vue simple, S12 tranché par Grégoire le 21 déc. 2026 : le mot de la phrase d'état au-dessus).
- */
-function _direCopiesEvalueesDepuis(nombre, mot) {
+/** Les mots de la mention (HL6), ou une chaîne vide quand il n'y a rien à dire. */
+function _direCopiesEvalueesDepuis(nombre) {
     if (!(nombre > 0)) return '';
-    var suite = ' depuis ton dernier ' + (mot === 'fichier' ? 'fichier' : 'codex');
+    var suite = ' depuis ton dernier codex';
     return nombre === 1
         ? '1 production évaluée' + suite
         : nombre + ' productions évaluées' + suite;
@@ -4936,9 +4936,9 @@ function _evaluationsDepuisLeDernierCodex() {
 }
 
 /** La ligne du menu Sauvegarder (HTML, mots fixes et un nombre), ou une chaîne vide. */
-function _ligneCopiesEvalueesDepuis(mot) {
+function _ligneCopiesEvalueesDepuis() {
     if (!_etat.modificationsDepuis) return '';
-    var mots = _direCopiesEvalueesDepuis(_evaluationsDepuisLeDernierCodex(), mot);
+    var mots = _direCopiesEvalueesDepuis(_evaluationsDepuisLeDernierCodex());
     return mots ? '<div class="codex-statut-fichier" data-codex-copies-depuis>' + mots + '</div>' : '';
 }
 
@@ -4948,14 +4948,7 @@ function _ligneCopiesEvalueesDepuis(mot) {
 function _actualiserMenu() {
     // Bandeau de statut en haut du menu (#230)
     var statutHaut = document.getElementById('codex-menu-statut-haut');
-    // Vue simple (9 nov. 2026) : le bouton s'appelle « Sauvegarder » et son menu s'ouvre sur la phrase arrêtée par
-    // Grégoire ; les mots viennent de vue-simple.js. En vue étendue, `enteteVueSimple` est null : rien ne change.
-    var enteteVueSimple = (window.VueSimple && typeof window.VueSimple.enteteDuMenuSauvegarder === 'function')
-        ? window.VueSimple.enteteDuMenuSauvegarder({ actif: !!_etat.actif, modifie: !!_etat.modificationsDepuis }) : null;
-    if (statutHaut && enteteVueSimple !== null) {
-        statutHaut.innerHTML = enteteVueSimple + _ligneCopiesEvalueesDepuis('fichier');   // security-ok: mots fixes de vue-simple.js, échappés là-bas ; mention : mots fixes et un nombre
-        statutHaut.classList.remove('u-hide');
-    } else if (statutHaut) {
+    if (statutHaut) {
         if (_etat.actif) {
             var modifie = !!_etat.modificationsDepuis;
             var classePastille = modifie ? 'codex-statut-pastille--orange' : 'codex-statut-pastille--vert';
@@ -4986,7 +4979,8 @@ function _actualiserMenu() {
         } else {
             // Parcours 6 (mots validés par Grégoire le 8 nov. 2026, 14 h 47) : « Ouvrir » remplace
             // l'espace et « Nouveau codex » n'écrit rien ; c'est la mise à jour qui crée le codex.
-            statutHaut.innerHTML = '<div class="codex-statut-etat">Pas encore de codex : « Mettre à jour le codex » en crée un avec tes données.</div>';
+            // Dessous, la phrase arrêtée par Grégoire le 9 nov. 2026 pour la vue simple ; dans ce menu depuis l'accueil unique.
+            statutHaut.innerHTML = '<div class="codex-statut-etat">Pas encore de codex : « Mettre à jour le codex » en crée un avec tes données.</div><p class="codex-statut-phrase">Tes données restent dans ce navigateur. Enregistre-les dans un fichier, ton codex, pour ne pas les perdre et pour les rouvrir ailleurs.</p>';
             statutHaut.classList.remove('u-hide');
         }
     }

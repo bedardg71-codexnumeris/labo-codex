@@ -176,12 +176,12 @@ async function jusquALApercu(page, { capturer = '', avantApercu = null } = {}) {
     if (capturer) await capture(page, capturer + '-etape-1');
     await page.click('#btn-codex');
     await attendreEtape(page, 2);
-    await contourSur(page, '#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionEnregistrer"]');
+    await contourSur(page, '#codex-menu .codex-menu-item[data-action="Codex.actionEnregistrer"]');
     // Capture 27 (« pointe à côté ») : une seule flèche, vers « Mettre à jour le codex », pas vers le haut du menu.
-    await flecheVers(page, '#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionEnregistrer"]', 'étape 2');
+    await flecheVers(page, '#codex-menu .codex-menu-item[data-action="Codex.actionEnregistrer"]', 'étape 2');
     await nombreDeFleches(page, 1, 'étape 2');
     if (capturer) await capture(page, capturer + '-etape-2');
-    await page.click('#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionEnregistrer"]');
+    await page.click('#codex-menu .codex-menu-item[data-action="Codex.actionEnregistrer"]');
     if (avantApercu) await avantApercu();
     await expect(page.locator('.export-preview-modal')).toBeVisible();
     await attendreEtape(page, 3);
@@ -324,13 +324,15 @@ async function ecrireEtAttendreEtape4(page, { ilYEst = false, capturer = '' } = 
     }
     await attendreEtape(page, 4);
     await expect(page.locator('#codex-menu-statut-haut')).toContainText('Ton codex est à jour');
-    await contourSur(page, '#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionOuvrir"]');
+    await contourSur(page, '#codex-menu .codex-menu-item[data-action="Codex.actionOuvrir"]');
 }
 
 test('panneau : le parcours inscrit ; sans trimestre réel, « Commencer » ne lance rien et le panneau dit pourquoi ; le haut du menu sans codex', async ({ page }) => {
     const erreurs = await ouvrirEspace(page, 1180, { trimestre: false });
     await page.click('#btn-codex');
-    await expect(page.locator('#codex-menu-statut-haut')).toHaveText('Pas encore de codex : « Mettre à jour le codex » en crée un avec tes données.');
+    await expect(page.locator('#codex-menu-statut-haut .codex-statut-etat')).toHaveText('Pas encore de codex : « Mettre à jour le codex » en crée un avec tes données.');
+    // ↻ 30 déc. 2026 (accueil unique) : la phrase du bas de la vue simple vit ici, tant qu'aucun codex n'est ouvert.
+    await expect(page.locator('#codex-menu-statut-haut .codex-statut-phrase')).toContainText('Tes données restent dans ce navigateur.');
     await page.click('#btn-codex');
 
     await page.click('#entete-menu-bouton');
@@ -407,7 +409,7 @@ for (const clair of [false, true]) {
 
         // « Ouvrir un codex… » est éclairé, mais ne fait rien pendant le parcours.
         // Le répartiteur des data-action (main.js) répond dans le clic même : rien à attendre.
-        await page.click('#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionOuvrir"]');
+        await page.click('#codex-menu .codex-menu-item[data-action="Codex.actionOuvrir"]');
         expect(await page.evaluate(() => window.__ouvertures)).toBe(0);
         // Le toucher a pris le focus : la bulle reste, à la même étape.
         await expect(bulle(page).locator('.parcours-bulle-rang')).toHaveText('4 sur 4');
@@ -424,7 +426,7 @@ for (const clair of [false, true]) {
         expect(jours).toBeGreaterThan(13);
         // Hors parcours, « Ouvrir un codex… » répond de nouveau.
         await page.click('#btn-codex');
-        await page.click('#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionOuvrir"]');
+        await page.click('#codex-menu .codex-menu-item[data-action="Codex.actionOuvrir"]');
         expect(await page.evaluate(() => window.__ouvertures)).toBe(1);
 
         if (clair) { expect(erreurs).toEqual([]); return; }

@@ -1,9 +1,9 @@
 /**
- * VUE SIMPLE — les fonctions pures (lot « Vue simple », consigne de Cowork du 9 nov. 2026)
+ * LES ÉCRANS ALLÉGÉS — les fonctions pures (nés avec la « vue simple », consigne de Cowork du 9 nov. 2026)
  *
  * Rapport et mesure : `plans de travail/RAPPORT-2026-11-09-vue-simple.md`.
- * La vue simple réduit l'application à une fonction : passer de résultats non sommatifs à une note chiffrée finale.
- * Elle MASQUE, elle ne retire rien : les données sont celles de la vue étendue, aux mêmes clés.
+ * Les étapes de la démarche « Construire une note » : passer de résultats non sommatifs à une note chiffrée finale. Les
+ * données sont celles des écrans complets, aux mêmes clés. Et la règle de l'accueil de départ (`accueilAllege`).
  *
  * Ici : rien ne lit le DOM ni `db` ; tout se teste sous Vitest (tests/unit/vue-simple.test.js).
  * L'écran : `vue-simple.js`.
@@ -11,20 +11,21 @@
 (function () {
     'use strict';
 
-    const VUES = Object.freeze({ SIMPLE: 'simple', ETENDUE: 'etendue' });
+    /* L'ACCUEIL UNIQUE (lot C, 30 déc. 2026 ; plans de travail/CADRAGE-2026-12-29-accueil-unique.md) : la vue simple et la vue
+       étendue ne sont plus deux endroits. Les deux clés qui suivent disaient laquelle ouvrir ; elles ne sont plus que LUES,
+       une fois, pour reconnaître qui vivait dans la vue simple (`accueilAllege`). Rien ne les efface : une version
+       précédente, sur un autre appareil, les lit encore. */
 
-    /** Le choix de la vue reste sur l'appareil : écrit dans `localStorage`, HORS de `db` — il n'entre ni dans le codex
-     *  ni dans l'empreinte des données (mesuré : l'export n'écarte que `_codex_*`, js/codex.js, `genererCodex`). */
+    /** Le choix de vue fait sur l'appareil avant l'accueil unique, dans `localStorage`, hors de `db`. */
     const CLE_CHOIX = 'laboCodex.vue';
 
-    /** La marque que porte le FICHIER : la vue d'où il a été enregistré. Écrite dans le fichier à l'enregistrement
-     *  (`genererCodex`), jamais à la bascule ; lue au démarrage quand l'appareil n'a fait aucun choix. */
+    /** La marque d'un fichier enregistré avant l'accueil unique : la vue d'où il l'a été. */
     const CLE_MARQUE = 'vueDuFichier';
 
-    /** Les cinq écrans de la vue simple, dans l'ordre de la navigation (décidé par Cowork). */
-    const ECRANS = Object.freeze(['accueil', 'classe', 'pratique', 'resultats', 'note']);
+    /** Les quatre écrans allégés, dans l'ordre des étapes. */
+    const ECRANS = Object.freeze(['classe', 'pratique', 'resultats', 'note']);
 
-    /* ============================== LA VUE AU DÉMARRAGE ============================== */
+    /* ============================== L'ACCUEIL DE DÉPART ============================== */
 
     function _estDemo(trimestre) {
         return !trimestre || trimestre.id === 'demo' || trimestre.isDemo === true;
@@ -32,8 +33,8 @@
 
     /**
      * L'application est-elle vide sur cet appareil ? Vide : aucun trimestre hors démonstration (décision de Cowork du
-     * 9 nov. 2026, 19 h 40, sur la recommandation du rapport : qui a bâti un trimestre en vue étendue, même sans
-     * étudiant·es, a des données). La démonstration ne compte pas ; un codex ouvert ou importé compte (ses trimestres sont là).
+     * 9 nov. 2026, 19 h 40, sur la recommandation du rapport : qui a bâti un trimestre, même sans étudiant·es, a des
+     * données). La démonstration ne compte pas ; un codex ouvert ou importé compte (ses trimestres sont là).
      * @param {Array} trimestres - la liste `trimestres`
      */
     function applicationVide(trimestres) {
@@ -41,23 +42,17 @@
     }
 
     /**
-     * La vue au démarrage. Un choix explicite prime (la bascule du menu ; avoir bâti sa classe en vue simple). Sans choix :
-     * simple quand l'application est vide, étendue dès qu'elle porte des données.
-     * La démonstration ouverte donne la vue étendue : elle ne s'ouvre que de là, et ses données ne sont pas « ta classe »
-     * (ajout de Claude Code à la décision de Cowork, signalé au rapport).
+     * Qui n'a encore rien choisi pour son accueil reçoit-il l'accueil allégé (la démarche ouverte et deux outils) ? Oui : une
+     * première ouverture, et qui vivait dans la vue simple. Non : qui a choisi la vue étendue ou y a bâti ses données ;
+     * son accueil ne bouge pas. C'est la règle de l'ancienne vue au démarrage, dans le même ordre.
      */
-    function vueAuDemarrage({ choix, vide, demoOuverte, pilote, marque }) {
-        if (choix === VUES.SIMPLE || choix === VUES.ETENDUE) return choix;
-        // PILOTÉ PAR UN BANC (`navigator.webdriver`) : la vue étendue. Les quelque 340 bancs Playwright du projet ouvrent une
-        // application vide et y naviguent dans la vue étendue ; sans ceci, ils s'ouvriraient tous en vue simple, barre
-        // principale masquée (mesuré le 9 nov. 2026 : le banc du tableau, 19 essais, rougissait en entier). Le banc de la
-        // vue simple éteint ce drapeau pour éprouver la vraie règle. Aucun utilisateur n'a ce drapeau.
-        if (pilote) return VUES.ETENDUE;
-        if (demoOuverte) return VUES.ETENDUE;
-        // LA VUE VOYAGE AVEC LE FICHIER (décision de Cowork, 9 nov. 2026, 19 h 40) : un fichier enregistré depuis la vue
-        // simple porte une marque ; ouvert sur un appareil qui n'a fait aucun choix, il s'ouvre en vue simple.
-        if (marque === VUES.SIMPLE) return VUES.SIMPLE;
-        return vide ? VUES.SIMPLE : VUES.ETENDUE;
+    function accueilAllege({ choix, vide, pilote, marque }) {
+        if (choix === 'simple') return true;
+        if (choix === 'etendue') return false;
+        // PILOTÉ PAR UN BANC (`navigator.webdriver`) : l'accueil d'avant. Les quelque 340 bancs Playwright du projet ouvrent
+        // une application vide et y cherchent l'accueil complet ; les bancs de la première ouverture éteignent ce drapeau.
+        if (pilote) return false;
+        return marque === 'simple' || !!vide;
     }
 
     /* ============================== LA LISTE COLLÉE ============================== */
@@ -961,8 +956,8 @@
     }
 
     window.VueSimpleDonnees = {
-        VUES, CLE_CHOIX, CLE_MARQUE, ECRANS, FAMILLES, REGLES_STD, GROUPE_SIMPLE, RAISONS,
-        applicationVide, vueAuDemarrage,
+        CLE_CHOIX, CLE_MARQUE, ECRANS, FAMILLES, REGLES_STD, GROUPE_SIMPLE, RAISONS,
+        applicationVide, accueilAllege,
         analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, elevesDEssai,
         trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
         pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, enPoints, pratiqueEnPoints, poserRegleEnPoints, poserInscription, ecrireInscription, estDeLaPratique, aDesResultats, cumulativeSansPoints, repriseCompte, poserRepriseCompte, totalDesPoints,
