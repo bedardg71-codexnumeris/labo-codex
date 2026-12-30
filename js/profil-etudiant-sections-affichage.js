@@ -3501,7 +3501,11 @@ function _genererGraphiqueCriteresHTML(da) {
         Array.isArray(e.criteres) &&
         e.criteres.length > 0
     );
-    if (evaluationsAvecCriteres.length === 0) return '';
+    // Rien à tracer : la page dit ce qui la remplirait (30 déc. 2026), sans canvas, donc sans graphique.
+    if (evaluationsAvecCriteres.length === 0) {
+        const F = window.ProfilForcesDefis;
+        return (F && typeof F.pageVideCriteresHTML === 'function') ? F.pageVideCriteresHTML(da) : '';
+    }
 
     // Critères uniques pour la légende : la même liste que le graphique (27 nov. 2026).
     const criteresUniques = window.criteresDistinctsDesEvaluations(evaluationsAvecCriteres);

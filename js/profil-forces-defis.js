@@ -15,6 +15,10 @@
  * AU-DESSUS DES LISTES (29 déc. 2026) : le graphique polaire (js/profil-graphique-polaire.js), quand il y a de quoi le
  * dessiner. Les listes ne changent pas : elles en sont l'équivalent en mots.
  *
+ * PAGES VIDES (30 déc. 2026, lot 1 du dépistage selon la pratique). Une page sans données nomme ce qui la remplirait et ce
+ * qu'on y verrait, sans prescrire d'action : ni impératif, ni bouton, ni ton d'alerte (Grégoire, 29 déc.). Les textes sont
+ * ici (`MOTS.vide`), lus par cet onglet ET par « Critères » (`pageVideCriteresHTML`) : un seul endroit.
+ *
  * Sécurité : tout texte passe par `echapperHtml` ; aucun handler inline ; aucune couleur en dur (css/traces-apprentissage.css).
  */
 (function () {
@@ -51,8 +55,14 @@
             'echelle-introuvable': 'L’échelle est introuvable.'
         }),
         horsDepistage: 'non lu par le dépistage : complexité SOLO « Aucun »',
-        sansCritere: 'Ce cours n’a encore aucun critère : aucune de ses productions n’a de grille.',
-        sansCible: 'La pratique de ce groupe n’a encore aucune cible.',
+        // Mots PROPOSÉS (V1, V2, V3, V5, V6 : plans de travail/RAPPORT-2026-12-30-pages-vides-du-profil.md). Pas validés.
+        vide: Object.freeze({
+            sansObjet: 'Cette page montre où en est l’étudiant·e par critère ou par cible d’apprentissage. Elle se remplit avec des critères repris d’une production à l’autre ou avec des cibles d’apprentissage. Pour l’instant, ses résultats se lisent dans la note du cours.',
+            sansCible: 'Cette page montre où en est l’étudiant·e par cible d’apprentissage. Elle se remplit quand la pratique du groupe a des cibles et que des niveaux y sont inscrits.',
+            ciblesSansCopie: 'Cette page trace les critères des productions évaluées. Les cibles se lisent dans « Forces et défis ».',
+            criteresSansCopie: 'Cette page trace les critères des productions évaluées. Elle se remplit avec une première évaluation par critères.'
+        }),
+        echelleSansSeuils: 'Les niveaux sont inscrits. Avec un seuil minimal de réussite et un seuil de maîtrise dans l’échelle, cette page pourrait les situer.',
         aucuneCopie: 'Aucun niveau lu pour l’instant : le classement viendra avec la première évaluation.',
         traces(t) {
             const morceaux = [];
@@ -108,6 +118,29 @@
             + `<span class="os-compte">${objets.length}</span></h4>${contenu}</section>`;
     }
 
+    /** Le texte d'une page sans aucun critère ni aucune cible : le même dans « Critères » et dans « Forces et défis ». */
+    const _sansAucunObjet = (enCibles) => (enCibles ? MOTS.vide.sansCible : MOTS.vide.sansObjet);
+
+    const _pageVideHTML = (texte) => `<div class="os-panneau"><p class="tc-aide" data-page-vide>${esc(texte)}</p></div>`;
+
+    /**
+     * L'onglet « Critères » quand aucune évaluation de l'étudiant·e ne porte de critère (le graphique n'a rien à tracer).
+     * @param {string} da
+     * @returns {string}
+     */
+    function pageVideCriteresHTML(da) {
+        const lecture = _lire(da);
+        const enCibles = lecture.mode === 'cibles';
+        if (lecture.objets.length === 0) return _pageVideHTML(_sansAucunObjet(enCibles));
+        return _pageVideHTML(enCibles ? MOTS.vide.ciblesSansCopie : MOTS.vide.criteresSansCopie);
+    }
+
+    /** Des niveaux sont lus, et aucun ne se situe parce que l'échelle n'a pas ses deux seuils. */
+    function _niveauxSansSeuils(objets) {
+        const avecNiveau = objets.filter(o => o.retenu);
+        return avecNiveau.length > 0 && avecNiveau.every(o => o.raison === 'echelle-sans-reperes');
+    }
+
     /**
      * Le HTML de l'onglet, à partir d'une lecture de l'objet suivi. Pure (aucune lecture du stockage).
      * @param {{mode:string, objets:Array}} lecture - `lireObjetSuivi(da)`
@@ -118,9 +151,8 @@
         const objets = (lecture && Array.isArray(lecture.objets)) ? lecture.objets : [];
         const titre = `<div class="section-titre os-entete">${esc(enCibles ? MOTS.titreCibles : MOTS.titreCriteres)} <span class="os-essai">${esc(MOTS.essai)}</span></div>`;
         const regle = `<p class="tc-aide os-regle">${esc(enCibles ? MOTS.regleCibles : MOTS.regleCriteres)}</p>`;
-        if (objets.length === 0) {
-            return `${titre}<div class="os-panneau">${regle}<p class="tc-aide">${esc(enCibles ? MOTS.sansCible : MOTS.sansCritere)}</p></div>`;
-        }
+        // Sans rien à classer, la règle de classement ne se dit pas.
+        if (objets.length === 0) return titre + _pageVideHTML(_sansAucunObjet(enCibles));
         // L'onglet garde la ligne d'un critère « Aucun » (#740) : il classe tout ce qui est lu, le dépistage non.
         const c = window.ObjetSuivi.classer(objets);
         const aucunNiveau = objets.every(o => !o.retenu);
@@ -130,17 +162,21 @@
         return `${titre}<div class="os-panneau">${regle}`
             + (window.ProfilGraphiquePolaire ? window.ProfilGraphiquePolaire.html(lecture) : '')
             + (aucunNiveau ? `<p class="tc-aide">${esc(MOTS.aucuneCopie)}</p>` : '')
+            + (_niveauxSansSeuils(objets) ? `<p class="tc-aide" data-sans-seuils>${esc(MOTS.echelleSansSeuils)}</p>` : '')
             + _listeHTML('force', MOTS.forces, c.forces, enCibles)
             + _listeHTML('progression', MOTS.progression, c.progression, enCibles)
             + _listeHTML('defi', MOTS.defis, c.defis, enCibles)
             + replie + '</div>';
     }
 
-    /** L'onglet « Forces et défis » d'un·e étudiant·e. */
-    function html(da) {
-        const lecture = (typeof window.lireObjetSuivi === 'function' && window.ObjetSuivi) ? window.lireObjetSuivi(da, null, { avecPlaces: true }) : { mode: 'criteres', objets: [] };
-        return htmlDeLaLecture(lecture);
+    function _lire(da, options) {
+        return (typeof window.lireObjetSuivi === 'function' && window.ObjetSuivi) ? window.lireObjetSuivi(da, null, options) : { mode: 'criteres', objets: [] };
     }
 
-    window.ProfilForcesDefis = { MOTS, html, htmlDeLaLecture, criteresNourrisHTML };
+    /** L'onglet « Forces et défis » d'un·e étudiant·e. */
+    function html(da) {
+        return htmlDeLaLecture(_lire(da, { avecPlaces: true }));
+    }
+
+    window.ProfilForcesDefis = { MOTS, html, htmlDeLaLecture, criteresNourrisHTML, pageVideCriteresHTML };
 })();

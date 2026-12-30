@@ -2631,6 +2631,9 @@ function gererChangementTypeProduction() {
         noteGrille.classList.add('u-hide');
         noteGrille.innerHTML = '';
     }
+    // Des critères repris se suivent : dit partout où une grille se choisit, donc pas pour un portfolio (30 déc. 2026).
+    const noteCriteresRepris = document.getElementById('noteCriteresRepris');
+    if (noteCriteresRepris) noteCriteresRepris.classList.toggle('u-hide', type === 'portfolio');
 
     // Date d'échéance : actif par défaut
     if (inputDateEcheance) {
