@@ -5142,6 +5142,12 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     transition: border-color 0.2s;
 }
 
+/* Éditeur de grilles : nom, type et description partent du même haut. Alignés sur la ligne de base à 14 px, Safari du
+   Mac descendait le menu de 3 px (1.315.0). Cette rangée seulement : ailleurs, la règle déplace des bulles de parcours. */
+:is(#nomGrilleTemplate, #typeGrille, #descriptionGrille) {
+    vertical-align: top;
+}
+
 /* Sans fond déclaré, le navigateur peint les champs en gris dans le thème sombre. Spécificité nulle : toute règle
    qui pose un fond la remplace. */
 :where(.controle-form) {

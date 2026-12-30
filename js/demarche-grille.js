@@ -164,7 +164,7 @@
     let _brouillon = null;    // « J'ai une idée » : { nom, criteres: ['…'] } ; rien n'est écrit avant « Créer ma grille »
     let _neuf = false;        // une ligne de plus, sans nom : elle ne s'écrit qu'une fois nommée
 
-    const { nomDeLaProduction, productionsDuCours } = window.DemarcheCadre;
+    const { nomDeLaProduction, productionsDuCours, clicFini } = window.DemarcheCadre;
     const cadre = window.DemarcheCadre.creer({
         module: 'DemarcheGrille', section: SECTION, mots: MOTS, cles: /(grillesTemplates|productions)$/, suite: true,
         aUnTrimestre: () => aUnTrimestre(), objet: () => nomEnChantier(), etapes: () => lesEtapes(),
@@ -355,12 +355,14 @@
 
     async function renommer(el) {
         const { refuse } = await G().renommer(grille().id, el.value);
+        await clicFini();
         dire('dg-nom-retour', refuse, true);
         if (!refuse) hote().querySelector('.dg-nom strong').textContent = grille().nom;
     }
 
     async function nommerCritere(i, el) {
         const r = await window.modifierCritereGrille(grille().id, i, 'nom', el.value.trim());
+        await clicFini();
         window.marquerChampRefuse(el, r && r.refuse);
         if (r && r.ok) await G().suivre(grille().id);
     }
@@ -380,8 +382,12 @@
         _neuf = false;
         const versAjouter = document.activeElement && document.activeElement.dataset.action === 'DemarcheGrille.ajouterCritere';
         await G().ajouterCritere(grille().id, el.value);
+        const enPlace = el.isConnected;
+        await clicFini();
+        if (enPlace && !el.isConnected) return;   // le clic a redessiné depuis l'écriture : tout y est, et la suite se tape peut-être déjà
         rendre();
-        if (versAjouter) focus('[data-action="DemarcheGrille.ajouterCritere"]');
+        if (_neuf) focus('#dg-neuf');   // « Ajouter un critère » vient d'être cliqué
+        else if (versAjouter) focus('[data-action="DemarcheGrille.ajouterCritere"]');
     }
 
     async function retirerCritere(i) { await window.supprimerCritereGrille(grille().id, i); await G().suivre(grille().id); rendre(); }
@@ -396,6 +402,7 @@
         if (refuse) return;
         await window.modifierCritereGrille(grille().id, i, 'ponderation', lu);
         await G().suivre(grille().id);
+        await clicFini();
         poser(document.getElementById('dg-total'), totalHTML(grille()));
     }
 

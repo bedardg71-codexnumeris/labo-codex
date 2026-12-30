@@ -91,7 +91,7 @@
         laissee: (nom) => `${nom} reste dans Conception › Cartouches.`
     });
 
-    const { nomDeLaProduction, productionsDuCours, etapeSuivante } = window.DemarcheCadre;
+    const { nomDeLaProduction, productionsDuCours, etapeSuivante, clicFini } = window.DemarcheCadre;
     const esc = (t) => echapperHtml(t == null ? '' : String(t));
     const C = () => window.CartoucheParEtapes;
     const guillemets = (nom) => `«\u00a0${nom}\u00a0»`;
@@ -355,9 +355,10 @@
         const x = chantier();
         const nom = el.value.trim();
         const refuse = x.cartouche ? (await C().renommer(x.cartouche.id, x.grille.id, nom)).refuse : C().refusDuNom(nom, C().toutes(x.grille.id), null);
+        if (!refuse && !x.cartouche) ecrire({ nom });
+        await clicFini();
         dire('dc-nom-retour', refuse, true);
         if (refuse) return;
-        if (!x.cartouche) ecrire({ nom });
         const montre = hote().querySelector('.dg-nom strong');
         if (montre) montre.textContent = nom;
     });
@@ -400,6 +401,7 @@
             if (!texte && !chantier().cartouche) return;   // une case laissée vide ne fait naître aucune cartouche
             const naissance = !chantier().cartouche;
             const fait = await ranger({ [cleCase]: texte });
+            await clicFini();
             dire('dc-retour', fait ? '' : MOTS.echecEcriture, true);
             if (fait && naissance) { const nom = hote().querySelector('.dg-nom strong'); if (nom) nom.textContent = chantier().nom; }
         });
