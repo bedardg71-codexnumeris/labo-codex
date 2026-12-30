@@ -267,7 +267,24 @@ function _seuilsDeDepartPourEnseignant(memes) {
  *            maitrise: (number|null), audela: (number|null), passage: number}}
  */
 function reperesPerformance() {
-    const lecture = (typeof window.obtenirEchelleResolue === 'function') ? _echelleDeLaPerformance() : SANS_ECHELLE;
+    return _reperesDe((typeof window.obtenirEchelleResolue === 'function') ? _echelleDeLaPerformance() : SANS_ECHELLE);
+}
+
+/**
+ * #1421 (30 déc. 2026, dépistage lot 3) — LES REPÈRES QUE LIT LA RàI, à un seul endroit. En « Par standards », la note vient
+ * des cibles : ses repères sont ceux de l'échelle de la PRATIQUE (`configuration.echelleId`), et non de l'échelle des copies,
+ * qu'il peut n'y avoir aucune copie pour dire. Dans les autres familles, `reperesPerformance()`, tel quel.
+ * Les couleurs de l'indice P (liste, Aperçu) lisent toujours `reperesPerformance` : elles n'ont pas changé dans ce lot.
+ */
+function reperesDeLaRai() {
+    const designation = (typeof designerPratiqueActive === 'function') ? designerPratiqueActive() : null;
+    const configuration = designation && designation.etat === 'ok' && designation.donnees ? designation.donnees.configuration : null;
+    if (!configuration || configuration.type !== 'cibles') return reperesPerformance();
+    const echelle = configuration.echelleId ? window.obtenirEchelleResolue(configuration.echelleId) : null;
+    return _reperesDe({ echelle: echelle ? Object.assign({}, echelle, _seuilsDeDepartPourEnseignant([echelle])) : null });
+}
+
+function _reperesDe(lecture) {
     const passage = Math.round(window.NOTE_DE_PASSAGE * 100);
     const echelle = lecture.echelle;
     const minDuCode = (code) => {
@@ -592,6 +609,7 @@ window.borneBasseAssiduiteCompletion = borneBasseAssiduiteCompletion;
 window.sousLePalierRares = sousLePalierRares;
 window.bornesMobilisation = bornesMobilisation;
 window.reperesPerformance = reperesPerformance;
+window.reperesDeLaRai = reperesDeLaRai;   // #1421 : l'échelle de la pratique en « Par standards »
 window.zonePerformance = zonePerformance;
 window.borneBassePerformance = borneBassePerformance;
 window.bornesDepistage = bornesDepistage;
