@@ -7,7 +7,7 @@
    étape 4) + ~30 fonctions `genererSection*` + handlers UI + 3 variables
    module-scope encapsulées dans l'IIFE :
    - `profilActuelDA` dual-write atomique (état pivot, lu 24× hors module via window.X)
-   - `sectionProfilActive` (section profil active par défaut « productions »)
+   - `sectionProfilActive` (section du profil ouverte ; null tant que rien n'est cliqué)
 
    Index historique : MODULE 15 PROFIL DÉTAILLÉ D'UN ÉTUDIANT (modularisation 10 oct 2025).
 
@@ -2098,7 +2098,7 @@ window.profilActuelDA = null;
  * Variable globale pour mémoriser la section active du profil (Beta 90)
  * Permet de conserver la même section lors de la navigation entre étudiants
  */
-let sectionProfilActive = 'productions'; // Par défaut: Productions
+let sectionProfilActive = null; // Rien de cliqué : le premier onglet de la famille (ORDRE_DES_SECTIONS_PAR_FAMILLE)
 
 /**
  * Change la section affichée sous la rangée du profil.
@@ -2456,6 +2456,17 @@ const SECTIONS_PROFIL = [
 ];
 
 /**
+ * #1420 (30 déc. 2026, dépistage lot 2) — L'ORDRE DE DÉPART SELON LA FAMILLE de la pratique active (la famille AFFICHÉE,
+ * `familleDeduiteDeLaPratiqueActive().cle` : `standards` = « Hybride », `cibles` = « Par standards »). Ces sections passent
+ * devant, dans cet ordre ; les autres gardent à leur suite celui de `SECTIONS_PROFIL` : aucune ne peut disparaître. Une
+ * famille absente d'ici garde l'ordre de la table.
+ */
+const ORDRE_DES_SECTIONS_PAR_FAMILLE = {
+    standards: ['productions', 'performance'],
+    cibles: ['cibles', 'performance', 'traces', 'productions']
+};
+
+/**
  * HELPER : les préférences qui montrent ou cachent des sections du profil.
  */
 function _lirePrefsProfil() {
@@ -2478,15 +2489,19 @@ function _lirePrefsProfil() {
 }
 
 function _sectionsProfilVisibles(prefs) {
-    return SECTIONS_PROFIL.filter(def => !def.pref || prefs[def.pref]);
+    const famille = (typeof familleDeduiteDeLaPratiqueActive === 'function') ? familleDeduiteDeLaPratiqueActive() : null;
+    const devant = (famille && ORDRE_DES_SECTIONS_PAR_FAMILLE[famille.cle]) || [];
+    const rang = (def) => (devant.includes(def.id) ? devant.indexOf(def.id) : devant.length);
+    return SECTIONS_PROFIL.filter(def => !def.pref || prefs[def.pref]).sort((a, b) => rang(a) - rang(b));   // tri stable
 }
 
 /**
- * HELPER : la section demandée si elle est visible, sinon Productions. Le bouton marqué est
+ * HELPER : la section demandée si elle est visible, sinon la première de la famille (rien de cliqué compris). Le bouton marqué est
  * toujours celui de la section rendue. `sectionProfilActive` garde la demande, pour l'élève suivant.
  */
 function _resoudreSectionProfil(section, prefs) {
-    return _sectionsProfilVisibles(prefs).find(def => def.id === section) || SECTIONS_PROFIL[0];
+    const visibles = _sectionsProfilVisibles(prefs);
+    return visibles.find(def => def.id === section) || visibles[0];
 }
 
 /**
@@ -2607,8 +2622,8 @@ function afficherProfilComplet(daOuEl) {
     // 4. Préférences UI (sections visibles)
     const prefs = _lirePrefsProfil();
 
-    // 5. Section + contenu (Beta 90 : section mémorisée ou 'productions' par défaut)
-    const def = _resoudreSectionProfil(sectionProfilActive || 'productions', prefs);
+    // 5. Section + contenu (section mémorisée, ou la première de la famille)
+    const def = _resoudreSectionProfil(sectionProfilActive, prefs);
 
     // #1151 — le rendu remplace la rangée : la flèche qui avait le focus le garde (‹ › au clavier).
     const actif = document.activeElement;
