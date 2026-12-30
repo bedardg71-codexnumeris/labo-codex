@@ -16044,6 +16044,7 @@ label:has(+ textarea:disabled) {
 /* « Réinitialiser », dans l'en-tête d'un bloc */
 .btn-reset-bloc {
     flex: none;
+    margin-block: -7px;   /* les 44 px touchables débordent sur l'espace voisin : la rangée garde la hauteur du titre (1.315.0) */
     background: none;
     border: none;
     padding: 0;
