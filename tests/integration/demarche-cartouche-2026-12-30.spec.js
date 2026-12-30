@@ -59,10 +59,7 @@ async function presser(page, cible) {
     await cible.scrollIntoViewIfNeeded();
     let b = null;   // l'en-tête se resserre après un défilement : appuyer une fois la page posée
     await expect.poll(async () => { const avant = b && b.y; b = await cible.boundingBox(); return !!b && b.y === avant; }, { intervals: [250] }).toBe(true);
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    await page.mouse.down();
-    await page.waitForTimeout(150);
-    await page.mouse.up();
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { delay: 150 });
 }
 
 test('écrire : rien n’existe avant le premier commentaire ; relecture, association, repli, puis une autre', async ({ page }) => {
