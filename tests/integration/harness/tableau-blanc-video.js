@@ -149,3 +149,22 @@ export async function avecMarqueurs(page, instants) {
 }
 export const lire = (page, rang = 0) => barre(page, rang).locator('.tableau-video-lire').click();
 export const attendreArret = (page, rang = 0) => expect.poll(async () => (await lecteur(page, rang)).joue, { timeout: 9000 }).toBe(false);
+
+/* ----- le film des couleurs ----- */
+
+/** couleurs-12s.webm : la couleur de chaque seconde. */
+export const FILM_COULEURS = [
+    [255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255], [0, 255, 255],
+    [255, 255, 255], [0, 0, 0], [255, 165, 0], [128, 0, 128], [128, 128, 128], [0, 128, 0]
+];
+/**
+ * L'image lue est-elle celle de la bonne seconde ? Le décodeur du Mac décale les teintes du film, avec ou sans Luciole
+ * (cyan lu 70,253,255 ; rouge 247,36,0 : mesuré le 29 déc. 2026). On demande donc de QUELLE seconde la couleur est la
+ * plus proche, et non si elle est exacte.
+ */
+export function imageDuFilm(lue, attendue, quoi) {
+    const ecart = (c) => Math.hypot(...lue.map((v, i) => v - c[i]));
+    const proche = FILM_COULEURS.reduce((a, b) => (ecart(b) < ecart(a) ? b : a));
+    expect(proche, quoi + ' : lu ' + lue).toEqual(attendue);
+    expect(ecart(proche), quoi + ' : lu ' + lue + ', attendu ' + attendue).toBeLessThan(90);
+}

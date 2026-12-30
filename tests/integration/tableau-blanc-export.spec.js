@@ -13,7 +13,7 @@ import path from 'path';
 import { readFileSync } from 'node:fs';
 import {
     F, SCENE, MIRE, tableauNeuf, poserVideo, allerA, ecrireSur, tracer, choisirOutil,
-    lecteur, objets, recharger, servirEnHttp, ouvrirLOutil, attendreEnregistre, blobs
+    lecteur, objets, recharger, servirEnHttp, imageDuFilm, ouvrirLOutil, attendreEnregistre, blobs
 } from './harness/tableau-blanc-video.js';
 
 const FILM = path.join(F, 'couleurs-12s.webm');
@@ -147,7 +147,7 @@ test.describe('la planche des marqueurs', () => {
         const films = [ROUGE, VERT_LIME, CYAN, NOIR, ORANGE, VERT];
         films.forEach((c, i) => {
             const p = pages[Math.floor(i / 2)].couleurs, d = i * 2;
-            proche(p[d], c, 'film du marqueur ' + (i + 1));
+            imageDuFilm(p[d], c, 'film du marqueur ' + (i + 1));
             proche(p[d + 1], [255, 0, 255], 'trait du marqueur ' + (i + 1), 45);
         });
         const textes = pages.flatMap((p) => p.texte);
@@ -181,7 +181,7 @@ test.describe('la planche des marqueurs', () => {
             await p.render({ canvasContext: c.getContext('2d'), viewport: vue }).promise;
             const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
             let rose = 0, cyan = 0;
-            for (let i = 0; i < d.length; i += 4) { if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] > 200) rose++; if (d[i] < 60 && d[i + 1] > 200 && d[i + 2] > 200) cyan++; }
+            for (let i = 0; i < d.length; i += 4) { if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] > 200) rose++; if (d[i] < 110 && d[i + 1] > 200 && d[i + 2] > 200) cyan++; }
             return { rose, cyan };
         }, octets.toString('base64'));
         const visible = await compter((await planche(page)).octets);
@@ -215,8 +215,8 @@ test.describe('la planche des marqueurs', () => {
         const [p] = await relirePDF(page, f.octets, [
             ou[0].film, [b.x + l * 0.9, b.y + h * 0.9], [b.x + l * 1.3, b.y + h * 0.5], [b.x + l * 1.3, b.y + h * 0.8], [b.x + l * 0.5, b.y + h + 12]
         ]);
-        proche(p.couleurs[0], [0, 0, 255], 'premier marqueur, sans marge : l\'image en pleine largeur');
-        proche(p.couleurs[1], CYAN, 'second marqueur : l\'image, réduite');
+        imageDuFilm(p.couleurs[0], [0, 0, 255], 'premier marqueur, sans marge : l\'image en pleine largeur');
+        imageDuFilm(p.couleurs[1], CYAN, 'second marqueur : l\'image, réduite');
         proche(p.couleurs[2], [255, 0, 255], 'le trait de la marge', 45);
         expect(Math.min(...p.couleurs[3]), 'le fond de la marge : léger, pas blanc').toBeGreaterThan(215);
         expect(Math.min(...p.couleurs[3])).toBeLessThan(250);
@@ -238,8 +238,8 @@ test.describe('la planche des marqueurs', () => {
         expect(await page.evaluate(() => window.__refusee)).toBe(true);
         const ou = await pointsDuBloc(page);
         const [p] = await relirePDF(page, f.octets, [ou[0].film, ou[1].film]);
-        proche(p.couleurs[0], [0, 0, 255], 'premier marqueur');
-        proche(p.couleurs[1], CYAN, 'second marqueur');
+        imageDuFilm(p.couleurs[0], [0, 0, 255], 'premier marqueur');
+        imageDuFilm(p.couleurs[1], CYAN, 'second marqueur');
         await expect.poll(async () => (await lecteur(page)).reel).toBeCloseTo(9.5, 1);
     });
 
@@ -256,8 +256,8 @@ test.describe('la planche des marqueurs', () => {
         const f = await planche(page);
         const ou = await pointsDuBloc(page);
         const [p] = await relirePDF(page, f.octets, [ou[0].film, ou[1].film]);
-        proche(p.couleurs[0], [0, 0, 255], 'premier marqueur');
-        proche(p.couleurs[1], CYAN, 'second marqueur');
+        imageDuFilm(p.couleurs[0], [0, 0, 255], 'premier marqueur');
+        imageDuFilm(p.couleurs[1], CYAN, 'second marqueur');
     });
 
     test('une image impossible à saisir : dite dans la planche et à la fin ; les autres y sont, et ce qui est écrit', async ({ page }) => {
@@ -275,10 +275,10 @@ test.describe('la planche des marqueurs', () => {
         const ou = await pointsDuBloc(page, 3);
         const pages = await relirePDF(page, f.octets, [ou[0].film, ou[1].film, ou[1].trait, ou[2].film]);
         expect(pages.length).toBe(2);
-        proche(pages[0].couleurs[0], [0, 0, 255], 'premier marqueur');
+        imageDuFilm(pages[0].couleurs[0], [0, 0, 255], 'premier marqueur');
         proche(pages[0].couleurs[2], [255, 0, 255], 'le trait du marqueur sans image', 45);
-        expect(Math.max(...pages[0].couleurs[1].map((v, i) => Math.abs(v - CYAN[i])))).toBeGreaterThan(60);
-        proche(pages[1].couleurs[3], [128, 0, 128], 'troisième marqueur');
+        expect(Math.max(...pages[0].couleurs[1].map((v, i) => Math.abs(v - CYAN[i]))), 'pas l\'image du film').toBeGreaterThan(110);
+        imageDuFilm(pages[1].couleurs[3], [128, 0, 128], 'troisième marqueur');
         expect(pages[0].texte).toContain('Marqueur 2 · 0:05 · Image du film non saisie');
     });
 
@@ -363,7 +363,7 @@ test.describe('la planche des marqueurs', () => {
         await preparer(page);
         const ou = await pointsDuBloc(page);
         const [p] = await relirePDF(page, (await sortir(page)).octets, [ou[0].film]);
-        proche(p.couleurs[0], CYAN, 'le marqueur');
+        imageDuFilm(p.couleurs[0], CYAN, 'le marqueur');
     });
 
     test('deux vidéos annotées : aucune n\'est présumée ; la planche est celle de la vidéo choisie', async ({ page }) => {
@@ -457,16 +457,17 @@ test.describe('le tableau', () => {
             const img = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))]));
             lu.imageSmoothingQuality = 'high';
             lu.drawImage(img, 0, 0, l, h);
-            // Par carrés de 8 px : la finesse du dessin et le JPEG changent les pixels, pas les carrés.
-            const a = ecran.getImageData(0, 0, l, h).data, b = lu.getImageData(0, 0, l, h).data;
-            let pire = 0, ou = null;
-            for (let y = 0; y + 8 <= h; y += 8) for (let x = 0; x + 8 <= l; x += 8) for (let k = 0; k < 3; k++) {
-                let s = 0;
-                for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const n = ((y + j) * l + x + i) * 4 + k; s += a[n] - b[n]; }
-                if (Math.abs(s / 64) > pire) { pire = Math.abs(s / 64); ou = [x, y, k]; }
-            }
             // Les points se disent en pixels de la page : un écran Retina (la config WebKit) en a deux fois plus.
             const fin = l / document.querySelector('#model-tableau-scene').getBoundingClientRect().width;
+            // Par carrés de 8 px de la page : la finesse du dessin et le JPEG changent les pixels, pas les carrés.
+            const a = ecran.getImageData(0, 0, l, h).data, b = lu.getImageData(0, 0, l, h).data;
+            const cote = Math.round(8 * fin), aire = cote * cote;
+            let pire = 0, ou = null;
+            for (let y = 0; y + cote <= h; y += cote) for (let x = 0; x + cote <= l; x += cote) for (let k = 0; k < 3; k++) {
+                let s = 0;
+                for (let j = 0; j < cote; j++) for (let i = 0; i < cote; i++) { const n = ((y + j) * l + x + i) * 4 + k; s += a[n] - b[n]; }
+                if (Math.abs(s / aire) > pire) { pire = Math.abs(s / aire); ou = [x, y, k]; }
+            }
             const compte = (d, x0, y0, c) => { x0 = Math.round(x0 * fin); y0 = Math.round(y0 * fin); c = Math.round(c * fin); let n = 0; for (let y = y0; y < y0 + c; y++) for (let x = x0; x < x0 + c; x++) if (d[(y * l + x) * 4] + d[(y * l + x) * 4 + 1] < 330) n++; return n; };
             const pixel = (x, y) => { const i = (Math.round(y * fin) * l + Math.round(x * fin)) * 4; return [...b.slice(i, i + 3)]; };
             return { pire, ou, largeur: img.width / l * fin, surligneur: pixel(430, 110), croisement: pixel(500, 100), tampon: compte(a, 740, 60, 60) + ' / ' + compte(b, 740, 60, 60), tamponPeint: compte(b, 740, 60, 60) };
@@ -544,7 +545,7 @@ test.describe('le tableau', () => {
             c.getContext('2d').drawImage(img, 0, 0);
             const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
             const n = { cyan: 0, rose: 0, total: d.length / 4 };
-            for (let i = 0; i < d.length; i += 4) { if (d[i] < 40 && d[i + 1] > 215 && d[i + 2] > 215) n.cyan++; if (d[i] > 215 && d[i + 1] < 60 && d[i + 2] > 215) n.rose++; }
+            for (let i = 0; i < d.length; i += 4) { if (d[i] < 110 && d[i + 1] > 215 && d[i + 2] > 215) n.cyan++; if (d[i] > 215 && d[i + 1] < 60 && d[i + 2] > 215) n.rose++; }
             const blanc = (x, y) => Math.min(...c.getContext('2d').getImageData(Math.round(x), Math.round(y), 1, 1).data) > 230;
             return { cyan: n.cyan / n.total, rose: n.rose / n.total, traitDeLAutre: blanc(c.width / 2 - c.width * 0.07, c.height * 0.58) };
         }, octets.toString('base64'));

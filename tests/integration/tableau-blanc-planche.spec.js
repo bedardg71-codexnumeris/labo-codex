@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'path';
 import { readFileSync } from 'node:fs';
-import { F, tableauNeuf, poserVideo } from './harness/tableau-blanc-video.js';
+import { F, tableauNeuf, poserVideo, imageDuFilm } from './harness/tableau-blanc-video.js';
 
 const FILM = path.join(F, 'couleurs-12s.webm');
 const INSTANTS = [0.5, 2.5, 5.5, 8.5, 9.5];
@@ -91,7 +91,7 @@ async function commeMontre(page, ordre) {
         const lue = lues[k], vue = m.vues[n];
         expect(lue.page, 'feuille du marqueur ' + n).toBe(vue.page);
         for (const c of ['x', 'y', 'l', 'h']) expect(Math.abs(lue[c] - vue[c]), c + ' du marqueur ' + n + ' : ' + lue[c] + ', montré ' + vue[c]).toBeLessThan(1.5);
-        lue.couleur.forEach((v, j) => expect(Math.abs(v - COULEURS[n - 1][j]), 'film du marqueur ' + n + ' : ' + lue.couleur).toBeLessThan(35));
+        imageDuFilm(lue.couleur, COULEURS[n - 1], 'film du marqueur ' + n);
     });
     return pages;
 }
@@ -178,6 +178,9 @@ test('⭐ les boutons font les mêmes gestes ; une image retirée n\'est pas dan
     await page.locator('#planche-reduire').click();
     await expect(page.locator('#planche-reduire'), 'au plus petit').toBeDisabled();
     await expect(image(page, 1), 'le clavier revient à l\'image').toBeFocused();
+    // Safari ne donne pas le clavier au bouton touché : il le donne à la fenêtre. Rejoué ici pour tous les navigateurs.
+    await page.evaluate((f) => { document.querySelector(f + ' [role="dialog"]').focus(); document.querySelector('#planche-agrandir').click(); }, APERCU);
+    await expect(image(page, 1), 'le clavier revient à l\'image, touchée ou non').toBeFocused();
     await page.locator('#planche-retirer').click();
     await expect(page.locator('.planche-aide')).toBeVisible();
     await commeMontre(page, [2, 3, 4, 5]);

@@ -292,9 +292,9 @@ function ouvrir(prete, etat, avec) {
                 geste(P.remettre(a, i));
             }));
         });
-        // Un bouton qui s'éteint ou disparaît perd le clavier.
+        // Un bouton qui s'éteint ou disparaît perd le clavier ; sous Safari, un bouton touché le laisse à la fenêtre.
         var actif = document.activeElement;
-        if (actif === document.body || actif.disabled) (une ? vues[choix] : fenetre).focus({ preventScroll: true });
+        if (actif === document.body || actif === fenetre || actif.disabled) (une ? vues[choix] : fenetre).focus({ preventScroll: true });
     }
     function reglerGestes() {
         var l = P.largeurDe(a, formes, choix), k = a.ordre.indexOf(choix);
