@@ -133,6 +133,28 @@ test('sans dates, avant le premier cours, un horaire en place : chaque écran di
     expect(erreurs).toEqual([]);
 });
 
+test('quitter une date en appuyant plus bas : la date s’écrit, rien ne bouge sous le doigt, le clic compte', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    await bouton(bloc(page), 'Coller ma liste').click();
+    await creerLaClasse(page, []);
+    await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });   // Chromium rattrape un écran qui bouge, pas Safari
+    const volet = ecran(page).locator('details.vs-ajout'), cible = volet.locator('summary');
+    await cible.scrollIntoViewIfNeeded();
+    // Les dates sont posées, pas encore annoncées : la première phrase, celle qui pousse la page, arrivera pendant l'appui.
+    await page.evaluate(() => Object.entries({ dateDebut: '2026-08-24', finCours: '2026-12-11', finTrimestre: '2026-12-22' }).forEach(([c, d]) => { document.getElementById('vs-date-' + c).value = d; }));
+    let b = null;   // appuyer une fois la page posée
+    await expect.poll(async () => { const avant = b && b.y; b = await cible.boundingBox(); return !!b && b.y === avant; }, { intervals: [250] }).toBe(true);
+    await page.mouse.move(b.x + b.width / 2, b.y + 4);
+    await page.mouse.down();
+    await page.locator('#vs-date-finTrimestre').evaluate((n) => n.dispatchEvent(new Event('change', { bubbles: true })));
+    const y = await cible.evaluate((n) => new Promise((ok) => setTimeout(() => ok(n.getBoundingClientRect().y), 150)));
+    expect(Math.abs(y - b.y)).toBeLessThan(1);
+    await page.mouse.up();
+    await expect(volet).toHaveAttribute('open', '');
+    await expect.poll(() => coches(page)).toEqual([true, false, false]);
+    expect(erreurs).toEqual([]);
+});
+
 for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
     test(`rien ne déborde à ${largeur} px, chaque bouton a 44 px`, async ({ page }) => {
         await ouvrir(page, { largeur, clair });

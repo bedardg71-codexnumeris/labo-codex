@@ -661,15 +661,23 @@
         _ecrire(document.getElementById('vs-dates-retour'), `<p class="${erreur ? 'vs-erreur' : 'vs-note'}" role="${erreur ? 'alert' : 'status'}">${esc(mot)}</p>`);
     }
 
+    /** La phrase et la chaîne poussent les boutons : elles attendent la fin de l'appui qui a quitté le champ, sinon le clic se perd. */
+    async function _direApresLeClic(mot, erreur) {
+        const retour = document.getElementById('vs-dates-retour');
+        await window.DemarcheCadre.clicFini();
+        if (!retour || !retour.isConnected) return;   // le clic a redessiné l'écran
+        _direDesDates(mot, erreur);
+        if (_onglet === HOTE_CLASSE) window.DemarcheClasse.suivreLaChaine();   // l'écriture des dates est discrète : elle ne s'annonce pas
+    }
+
     /** Une date change : elle s'enregistre, comme au Cadre. Dans le désordre, rien ne s'écrit et l'écran le dit. */
     function dateChangee() {
         const dates = _datesSaisies();
         if (!dates) return;
         const M = MOTS.dates;
-        if (_datesEnDesordre(dates)) { _direDesDates(M.ordre, true); return; }
-        if (!window.enregistrerDatesTrimestreV2(dates)) { _direDesDates(M.echec, true); return; }
-        _direDesDates(CHAMPS_DATES.every((c) => dates[c]) ? M.enregistrees : M.manque);
-        if (_onglet === HOTE_CLASSE) window.DemarcheClasse.suivreLaChaine();   // l'écriture des dates est discrète : elle ne s'annonce pas
+        if (_datesEnDesordre(dates)) { _direApresLeClic(M.ordre, true); return; }
+        if (!window.enregistrerDatesTrimestreV2(dates)) { _direApresLeClic(M.echec, true); return; }
+        _direApresLeClic(CHAMPS_DATES.every((c) => dates[c]) ? M.enregistrees : M.manque);
     }
 
     /** « Poser les dates », à l'accueil : la page de la classe, le premier champ vide sous le doigt. */

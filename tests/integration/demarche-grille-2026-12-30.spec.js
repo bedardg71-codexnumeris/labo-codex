@@ -61,6 +61,14 @@ const TROIS_TYPES = [
     { nom: 'Langue', ponderation: 30, type: 'algorithmique', formule: '' }
 ];
 
+/** Appuyer comme une main : 150 ms entre le contact et le lever. L'écriture du champ quitté finit pendant l'appui. */
+async function presser(page, cible) {
+    await cible.scrollIntoViewIfNeeded();
+    let b = null;   // l'en-tête se resserre après un défilement : appuyer une fois la page posée
+    await expect.poll(async () => { const avant = b && b.y; b = await cible.boundingBox(); return !!b && b.y === avant; }, { intervals: [250] }).toBe(true);
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { delay: 150 });
+}
+
 test('une idée : rien ne s’écrit avant « Créer ma grille » ; pondération, production, repli, puis une autre grille', async ({ page }) => {
     const erreurs = await ouvrir(page);
     const avant = (await grilles(page)).length;
@@ -282,7 +290,8 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         await ouvrir(page, { largeur, clair });
         const juger = async (nom) => {
             await sansDebordement(page);
-            const petits = await page.locator('#demarche-grille-contenu button:visible, #demarche-grille-contenu select:visible, [data-demarche="construire-une-grille"] button:visible').evaluateAll((n) => n.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
+            // Lu d'un seul geste : l'écran peut se redessiner entre une liste et sa mesure.
+            const petits = await page.evaluate(() => [...document.querySelectorAll('#demarche-grille-contenu :is(button, select), [data-demarche="construire-une-grille"] button')].filter((b) => b.checkVisibility() && b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
             expect(petits).toEqual([]);
             await capture(page, `${nom}-${largeur}`);
         };
@@ -295,3 +304,26 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         await page.evaluate(() => window.afficherSection('accueil')); await juger('g-chantier');
     });
 }
+
+test('quitter un champ en appuyant sur un bouton : le champ s’écrit et le clic compte', async ({ page }) => {
+    await ouvrir(page);
+    await creerParIdee(page);
+    const premiere = ecran(page).locator('.bc-etape').first();
+    const suite = ecran(page).locator('[data-dg-suite] button');
+    const poids = page.locator('#dg-poids-0');
+    await expect(poids).toBeVisible();
+    await premiere.click();
+    await page.locator('#dg-nom').fill('Autre nom');
+    await presser(page, suite);
+    await expect(poids).toBeVisible();
+    await premiere.click();
+    await bouton(ecran(page), '+ Ajouter un critère').click();
+    await page.locator('#dg-neuf').fill('Langue');
+    await presser(page, bouton(ecran(page), '+ Ajouter un critère'));
+    await expect(page.locator('[data-on-change="DemarcheGrille.nommerCritere"]')).toHaveCount(3);
+    await expect(page.locator('#dg-neuf')).toBeFocused();
+    await page.locator('#dg-neuf').fill('Plan');
+    await presser(page, suite);
+    await expect(poids).toBeVisible();
+    await expect.poll(async () => { const g = await laGrille(page); return [g.nom, g.criteres.map((c) => c.nom)]; }).toEqual(['Autre nom', ['Compréhension', 'Argumentation', 'Langue', 'Plan']]);
+});

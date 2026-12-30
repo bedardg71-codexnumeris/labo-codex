@@ -18,6 +18,22 @@
     const suivis = [];   // le suivi de l'en-tête de chaque démarche créée
     const esc = (t) => echapperHtml(t == null ? '' : String(t));
 
+    /**
+     * Un champ s'enregistre quand on le quitte, souvent en appuyant sur un bouton. Redessiner ou déplacer ce bouton avant la fin de
+     * l'appui perd le clic (Safari, à chaque fois) : ce qui suit une écriture attend ici. Sans appui en cours, rien n'attend.
+     */
+    let _appui = null;
+    const clicFini = () => _appui || Promise.resolve();
+    window.addEventListener('pointerdown', () => {
+        if (_appui) return;
+        let finir;
+        _appui = new Promise((resoudre) => { finir = resoudre; });
+        const lever = () => setTimeout(() => { _appui = null; finir(); }, 50);   // le clic part juste après le lever
+        const filet = setTimeout(lever, 2000);   // un lever jamais annoncé ne retient rien
+        const fin = () => { clearTimeout(filet); lever(); ['pointerup', 'pointercancel'].forEach((n) => window.removeEventListener(n, fin, true)); };
+        ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, fin, true));
+    }, true);
+
     const nomDeLaProduction = (p) => String(p.titre || p.description || '').trim() || MOTS.sansTitre;
 
     /** Les productions du cours actif, comme le tableau de notation : une production sans cours en est. */
@@ -70,7 +86,10 @@
             const rang = etapes.findIndex((e) => e.id === ici);
             const suivante = etapes[rang + 1];
             const html = !etapes[rang].faite ? '' : suivante ? bouton('aller', etapeSuivante(suivante), { param: suivante.id, plein: true }) : bouton('accueil', MOTS.accueil, { plein: true });
-            poser(racine.querySelector('[data-dg-suite]'), html);
+            const suite = racine.querySelector('[data-dg-suite]');
+            if (suite.dataset.dgSuite === html) return;   // le même bouton reste en place, avec son focus
+            suite.dataset.dgSuite = html;
+            poser(suite, html);
         }
 
         function rendre() {
@@ -139,8 +158,9 @@
         }
 
         /** Une donnée vient d'être enregistrée : les chaînes à l'écran la suivent, sans redessiner les champs. */
-        function suivreLesDonnees(e) {
+        async function suivreLesDonnees(e) {
             if (!o.cles.test(String((e && e.detail && e.detail.cle) || ''))) return;
+            await clicFini();
             const tete = document.querySelector('.dg-tete');
             if (tete && _passage) suivreLaTete(tete, _passage.etape);
             if (!visible()) return;
@@ -171,5 +191,5 @@
         };
     }
 
-    window.DemarcheCadre = { MOTS, creer, productionsDuCours, nomDeLaProduction, etapeSuivante, suivreLEntete: () => suivis.forEach((suivre) => suivre()) };
+    window.DemarcheCadre = { MOTS, creer, clicFini, productionsDuCours, nomDeLaProduction, etapeSuivante, suivreLEntete: () => suivis.forEach((suivre) => suivre()) };
 })();

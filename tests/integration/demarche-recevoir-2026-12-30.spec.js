@@ -151,6 +151,21 @@ test('l’écran détaillé montre la même file et ramène à l’étape ; reti
     expect(erreurs).toEqual([]);
 });
 
+test('la file change pendant un appui : le clic compte', async ({ page }) => {
+    await ouvrir(page);
+    await commencer(page);
+    await deposer(page, ['Albatros_Ada_9990001_x.png', 'IMG_0412.png']);
+    await expect(ecran(page).locator('img.dr-vignette')).toHaveCount(2);
+    const retirer = ecran(page).getByRole('button', { name: /^Retirer .*IMG_0412/ });
+    await retirer.hover();
+    await page.mouse.down();
+    await retirer.evaluate((n) => { window.__avant = n; window.dispatchEvent(new CustomEvent('travaux-file-changee')); });
+    // Plus long que l'attente de la démarche (250 ms) : sans correctif, le bouton est déjà remplacé.
+    expect(await page.evaluate(() => new Promise((ok) => setTimeout(() => ok(window.__avant.isConnected), 400)))).toBe(true);
+    await page.mouse.up();
+    await expect(ecran(page).locator('.dr-copie')).toHaveCount(1);
+});
+
 test('rien à importer : toute la liste est à évaluer ; sans production, la démarche renvoie à sa voisine', async ({ page }) => {
     const erreurs = await ouvrir(page);
     await commencer(page, 'PROD_2');

@@ -40,3 +40,7 @@ Textes neufs : l'objet `MOTS` de `js/demarche-classe.js`.
 ## Essais
 
 Vitest au complet en quatre parties (17 404 verts), cinq essais neufs à l'écran, puis les bancs voisins sous Chromium : accueil, écrans de « Construire une note », horaire, calendrier, parcours assisté « Mettre ta classe en place ». Deux rouges d'environnement : `vue-simple-modeles-actuels-epingles` compare une largeur au centième de pixel (556,49 et 556,47) ; ils sont rouges aussi sans ce lot.
+
+## Suite, 30 décembre : le clic qui suit une date
+
+Le correctif de la 1.316 (`clicFini`) est repris : la date s'écrit tout de suite, mais la phrase et la chaîne d'étapes attendent la fin de l'appui (js/vue-simple.js). Cela vaut aussi pour l'écran « Ta classe » de « Construire une note ». Éprouvé sous Chromium, pas sous Safari.

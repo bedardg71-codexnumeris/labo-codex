@@ -63,7 +63,7 @@
         laissee: (nom) => `Les productions reçues pour ${nom} restent dans Évaluation › Liste.`
     });
 
-    const { nomDeLaProduction, productionsDuCours, etapeSuivante } = window.DemarcheCadre;
+    const { nomDeLaProduction, productionsDuCours, etapeSuivante, clicFini } = window.DemarcheCadre;
     const esc = (t) => echapperHtml(t == null ? '' : String(t));
     const guillemets = (nom) => `«\u00a0${nom}\u00a0»`;
     const I = () => window.travauxImport;
@@ -301,6 +301,7 @@
     async function reclasser(fichierId, el) {
         const da = el.value;
         await window.travauxUI.reassignerCopie(fichierId, { etudiantDA: da });
+        await clicFini();
         redessiner();
     }
 
@@ -315,7 +316,8 @@
     let _minuterie = null;
     function suivreLaFile() {
         clearTimeout(_minuterie);
-        _minuterie = setTimeout(() => {
+        _minuterie = setTimeout(async () => {
+            await clicFini();
             if (!visible() || !hote()) return;
             const actif = document.activeElement;
             if (actif && actif.tagName === 'SELECT' && hote().contains(actif)) { cadre.suivreLaChaine(); return; }
@@ -323,7 +325,7 @@
         }, 250);
     }
     window.addEventListener('travaux-file-changee', suivreLaFile);
-    window.addEventListener('travaux-import-fini', () => { if (visible()) redessiner('.vs-titre'); });
+    window.addEventListener('travaux-import-fini', async () => { await clicFini(); if (visible()) redessiner('.vs-titre'); });
 
     /** Libère la démarche : ce qui est reçu reste rangé. */
     function recommencer() {
