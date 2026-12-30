@@ -303,7 +303,7 @@ describe('Les gestes décrits sont ceux du code', () => {
         // une copie importée non recevable y est corrigée.
         expect(lire('js/pratiques/pratique-pan-standards.js')).toContain('window.productionRemiseParEleve(da, travail.id, evaluations, copiesRecues)');
         for (const f of ['js/pratiques/pratique-sommative.js', 'js/pratiques/pratique-configurable.js']) {
-            expect(lire(f), f).toContain('window.productionRemiseParEleve(da, production.id, evaluations, copiesRecues)');
+            expect(lire(f), f).toContain('window.productionRemiseParEleve(da, production.id, evaluations, copiesRecues');
         }
         const registre = lire('js/pratiques/pratique-registre.js');
         expect(tranche(registre, 'function evaluationCompteCommeRemise(', 'function compterEvaluationsEcarteesDeLaNote(')).toContain('if (evaluationNonRecevable(evaluation)) return false;');

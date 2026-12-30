@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { RACINE } from './_helpers/bac-suivi.js';
-import { ALICE, banc, texte } from './_helpers/banc-profil-familles.js';
+import { ALICE, BOREAL, CHLOE, PRATIQUES, I, annuler, copie, prod, banc, texte } from './_helpers/banc-profil-familles.js';
 
 const toutVrai = new Proxy({}, { get: () => true });
 const ids = (b, prefs = toutVrai) => Array.from(b.interne._sectionsProfilVisibles(prefs), (d) => d.id);
@@ -95,5 +95,62 @@ describe('7 · « Progression par critère » : pas de titre au-dessus de rien',
         const html = rendre([{ nom: 'Structure', cleNormalisee: 'structure', valeur: 0.8 }], '');
         expect(html).toContain('Progression par critère');
         expect(html.match(/<li>/g)).toHaveLength(1);
+    });
+});
+
+describe('5 · la complétion en « Par standards » : un niveau tiré d\'une production vaut une évaluation', () => {
+    const fraction = (b, da) => { const d = b.win.obtenirDetailsCompletion(da); return d && `${d.remis}/${d.total}`; };
+    const tous = (inscriptions, options = {}, type = 'cibles') => { const b = banc(type, { copies: [], inscriptions, ...options }); return [ALICE, BOREAL, CHLOE].map((da) => fraction(b, da)); };
+    const RIEN = [null, null, null];
+
+    it('la production entre au dénominateur de tout le groupe, et l\'élève qui a le niveau l\'a remise', () => {
+        expect(tous([I(BOREAL, 'cib-a', '3')])).toEqual(['0/1', '1/1', '0/1']);
+        expect(tous([I(BOREAL, 'cib-a', '3'), I(BOREAL, 'cib-b', '1'), I(CHLOE, 'cib-a', '2', { productionId: 'P2' })])).toEqual(['0/2', '1/2', '1/2']);
+        expect(tous([I(BOREAL, 'cib-a', '3')], { copies: [copie(ALICE, 1), copie(ALICE, 2)] })).toEqual(['2/2', '1/2', '0/2']);
+    });
+    it('l\'indice rangé suit la fraction', () => {
+        expect([ALICE, BOREAL].map((da) => banc('cibles', { copies: [], inscriptions: [I(BOREAL, 'cib-a', '3')] }).indices(da).C)).toEqual([0, 100]);
+    });
+    it.each([
+        ['une observation', (i) => [i({ productionId: null, origine: 'observation' })]],
+        ['une conversation', (i) => [i({ productionId: null, origine: 'conversation' })]],
+        ['une observation qui porterait une production', (i) => [i({ origine: 'observation' })]],
+        ['une remarque sans niveau', (i) => [i({ niveau: null })]],
+        ['le niveau « sans donnée »', (i) => [i({ niveau: '0' })]],
+        ['un autre ensemble de cibles', (i) => [i({ ensembleId: 'AUTRE' })]],
+        ['une inscription annulée', (i) => { const x = i({}); return [x, annuler(x)]; }]
+    ])('ne compte pas : %s', (_, faire) => {
+        expect(tous(faire((extra) => I(BOREAL, 'cib-a', '3', extra)))).toEqual(RIEN);
+    });
+    it('une production facultative ou diagnostique reste exclue', () => {
+        for (const extra of [{ facultatif: true }, { type: 'diagnostique', diagnostique: true }]) {
+            expect(tous([I(BOREAL, 'cib-a', '3')], { productions: [prod(1, extra), prod(2)] })).toEqual(RIEN);
+        }
+    });
+    it('« non remise » ou « non recevable », enregistrée, l\'emporte sur le niveau ; un brouillon, non', () => {
+        const avec = (extra) => tous([I(BOREAL, 'cib-a', '3')], { copies: [copie(ALICE, 1), copie(BOREAL, 1, 0, extra)] })[1];
+        expect(avec({ statutRemise: 'non-remis' })).toBe('0/1');
+        expect(avec({ statutIntegrite: 'plagiat' })).toBe('0/1');
+        expect(avec({ statutRemise: 'non-remis', verrouillee: false })).toBe('1/1');
+    });
+    it('hybride et cumulative : rien ne change, même avec des inscriptions', () => {
+        for (const type of ['standards', 'sommative']) {
+            const copies = [copie(ALICE, 1)];
+            expect(tous([I(BOREAL, 'cib-a', '3')], { copies }, type)).toEqual(tous([], { copies }, type));
+        }
+    });
+    it('« Niveau inscrit », dans Productions, nomme les mêmes productions que la complétion', () => {
+        const b = banc('cibles', { copies: [], inscriptions: [I(BOREAL, 'cib-a', '3'), I(BOREAL, 'cib-b', '2', { productionId: 'P2', origine: 'observation' })] });
+        const remises = b.win.obtenirDetailsCompletion(BOREAL).productions.filter((p) => p.remis).map((p) => p.id);
+        expect(['P1', 'P2'].filter((p) => b.win.ProfilCibles.niveauInscrit(BOREAL, p))).toEqual(Array.from(remises));
+    });
+    it('à une date passée : les seules inscriptions datées au plus tard de ce jour', () => {
+        const { win } = banc('cibles', { inscriptions: [I(BOREAL, 'cib-a', '3', { date: '2026-03-01' }), I(CHLOE, 'cib-a', '3', { date: '2026-03-10' })] });
+        const pratique = { config: { configuration: PRATIQUES.cibles } };
+        const das = (jour) => Array.from((win.niveauxTiresDesProductions(pratique, jour) || new Map()).get('P1') || []);
+        expect([das('2026-02-28'), das('2026-03-01'), das('2026-03-10'), das()]).toEqual([[], [BOREAL], [BOREAL, CHLOE], [BOREAL, CHLOE]]);
+        expect(win.niveauxTiresDesProductions({ config: { configuration: PRATIQUES.standards } })).toBe(null);
+        // La capture : P1 et P2 dues le 1er et le 2 février, un niveau tiré de P1 inscrit le 1er mars.
+        expect(['2026-02-28', '2026-03-01'].map((jour) => win.calculerIndicesHistoriques(BOREAL, jour).C)).toEqual([0, 50]);
     });
 });

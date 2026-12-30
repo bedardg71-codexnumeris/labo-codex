@@ -759,6 +759,7 @@ class PratiqueConfigurable {
         const dsp = window.ProductionDiagnostique;
         const productions = dsp ? dsp.filtrerProductions(productionsBrutes) : productionsBrutes;
         const evaluations = evaluationsBrutes;
+        const niveauxTires = window.niveauxTiresDesProductions(this);   // #1420 ; null hors « Par standards »
 
         // Identifier les productions qui ont été évaluées (au moins une copie qui COMPTE existe)
         // Lot A du cadrage du 16 sept. 2026 (#737, #738) — les deux prédicats de pratique-registre.js,
@@ -768,10 +769,11 @@ class PratiqueConfigurable {
             if (production.facultatif) return false;
             // Tableau de notation (9 nov. 2026) : une production JUGÉE sans grille (acceptable ou non) a été évaluée.
             // Avant, ce dénominateur l'ignorait (pas de note) : une classe notée au tableau en spécifications avait C nul.
+            // #1420 (« Par standards ») : ou un niveau de cible tiré de cette production, pour au moins un·e élève.
             return evaluations.some(e =>
                 e.productionId === production.id &&
                 window.evaluationCompteEnSpecifications(e)
-            );
+            ) || !!(niveauxTires && niveauxTires.has(String(production.id)));
         });
 
         if (productionsEvaluees.length === 0) {
@@ -793,7 +795,7 @@ class PratiqueConfigurable {
             : null;
         const detailProductions = productionsEvaluees.map(production => ({
             id: production.id,
-            remis: window.productionRemiseParEleve(da, production.id, evaluations, copiesRecues)   // lot 30, statut incomplet, 8 nov. 2026
+            remis: window.productionRemiseParEleve(da, production.id, evaluations, copiesRecues, niveauxTires)   // lot 30, statut incomplet, 8 nov. 2026
         }));
 
         return { remis: detailProductions.filter(p => p.remis).length, total: detailProductions.length, productions: detailProductions };

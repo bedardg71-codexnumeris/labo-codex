@@ -109,7 +109,7 @@ describe('P3 · la performance est la note des cibles', () => {
 describe('P4 · le rapport de bilan', () => {
     const lignes = (b, da) => b.win.genererRapportAPI(da).split('\n');
     it('une ligne par cible, « en attente » sans niveau (S3) ; aucune production comptée : « Complétion : — »', () => {
-        const l = lignes(banc('cibles', { copies: [], inscriptions: [I(BOREAL, 'cib-a', '3')] }), BOREAL);
+        const l = lignes(banc('cibles', { copies: [], inscriptions: [I(BOREAL, 'cib-a', '3', { productionId: null })] }), BOREAL);
         expect(l).toContain('Complétion : —');
         expect(l).toContain('La lecture analytique : 3 · Acquis');
         expect(l).toContain('La structure : en attente');

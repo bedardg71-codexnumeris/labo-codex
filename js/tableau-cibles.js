@@ -497,6 +497,11 @@
         if (suivant) _donnerLeFocus(e.currentTarget, suivant);
     }
 
+    /** #1420 : un niveau tiré d'une production compte dans la complétion ; l'indice rangé suit, comme après une évaluation. */
+    function _recalculerLaCompletion() {
+        if (typeof window.calculerEtStockerIndicesCP === 'function') window.calculerEtStockerIndicesCP();
+    }
+
     function _rerendre(focus) {
         _focusApres = focus || null;
         if (window.TableauNotation && typeof window.TableauNotation.rafraichirSiAffiche === 'function') window.TableauNotation.rafraichirSiAffiche();
@@ -920,6 +925,7 @@
         if (motifs.length) return false;
         const r = await I().inscrire([saisie], { geste: 'Inscrire un niveau' });
         if (!r.ok) return false;
+        _recalculerLaCompletion();
         const niveau = _niveauDuCode(ctx, saisie.niveau);
         const etudiant = ctx.etudiants.find(e => String(e.da) === String(da));
         _fermer();
@@ -998,6 +1004,7 @@
         if (motifs.length) return false;
         const r = await I().inscrire([saisie], { geste: 'Inscrire un niveau' });
         if (!r.ok) return false;
+        _recalculerLaCompletion();
         const n = _niveauDuCode(ctx, niveau);
         const etudiant = ctx.etudiants.find(e => String(e.da) === String(da));
         _fermer();
@@ -1053,6 +1060,7 @@
             if (r.motif) _alerte(overlay, [r.motif]);
             return false;
         }
+        _recalculerLaCompletion();
         // L'historique se redessine dans la fenêtre ouverte ; le tableau derrière aussi.
         if (_ouverte && _ouverte.overlay === overlay) _redessinerApresAnnulation(overlay);
         _focusApres = _ouverte ? { da: _ouverte.da, cibleId: _ouverte.cibleId } : null;
@@ -1213,6 +1221,7 @@
         if (motifs.length) return false;
         const r = await I().inscrire(saisies, { geste: 'Inscrire pour une production' });
         if (!r.ok) return false;
+        _recalculerLaCompletion();
         const etudiant = ctx.etudiants.find(e => String(e.da) === String(da));
         _fermer();
         _rerendre({ da, cibleId: saisies[0].cibleId });

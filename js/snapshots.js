@@ -271,8 +271,10 @@ function calculerIndicesHistoriques(da, dateLimite, evaluationsCache = null, use
         const copiesRecues = window.receptionVautRemise(pratiqueP)
             ? window.lireCopiesRecues(obtenirDonneesSelonMode('fichiersTravaux') || [])
             : null;
+        // #1420 : en « Par standards », un niveau de cible tiré de la production, inscrit au plus tard ce jour-là, vaut une évaluation.
+        const niveauxTires = window.niveauxTiresDesProductions(pratiqueP, dateLimite);
         const productionsRemises = productionsDues.filter(production =>
-            window.productionRemiseParEleve(da, production.id, evaluations, copiesRecues)   // lot A, lot 30, statut incomplet, 8 nov. 2026
+            window.productionRemiseParEleve(da, production.id, evaluations, copiesRecues, niveauxTires)   // lot A, lot 30, statut incomplet, 8 nov. 2026
         );
 
         indiceC = Math.round((productionsRemises.length / productionsDues.length) * 100);
@@ -779,7 +781,7 @@ async function capturerSnapshotSeance(dateSeance, evaluationsCacheParam = null, 
                     dasRemis.add(String(e.etudiantDA));
                 }
             });
-            _ajouterRemisesParReception(dasDuGroupe, dasRemis, dernierTravail.id, evaluationsCache);   // 8 et 9 nov. 2026, les quatre familles
+            _ajouterRemisesParReception(dasDuGroupe, dasRemis, dernierTravail.id, evaluationsCache, dateSeance);   // 8 et 9 nov. 2026, les quatre familles
             cGlobal = Math.round((dasRemis.size / nbEtudiants) * 100);
         }
 
@@ -879,19 +881,22 @@ async function capturerSnapshotSeance(dateSeance, evaluationsCacheParam = null, 
  * La complétion suit la remise (décisions de Grégoire, 8 nov. 2026, étendues aux quatre familles le 9 nov.), pour le C du
  * groupe d'une capture : un·e élève du groupe dont la copie importée du dernier travail n'est corrigée par aucune évaluation
  * l'a remis, comme pour le C de chaque élève (`calculerIndicesHistoriques`). Sans pratique résolue, rien ne s'ajoute.
+ * #1420 : en « Par standards », l'élève dont un niveau de cible est tiré de ce travail, au plus tard ce jour-là, aussi.
  * Écrit dans `dasRemis`.
  * @param {Set<string>} dasDuGroupe
  * @param {Set<string>} dasRemis
  * @param {string} productionId
  * @param {Array} evaluations
+ * @param {string} jusquAu - la date de la capture (AAAA-MM-JJ)
  */
-function _ajouterRemisesParReception(dasDuGroupe, dasRemis, productionId, evaluations) {
+function _ajouterRemisesParReception(dasDuGroupe, dasRemis, productionId, evaluations, jusquAu) {
     const resolution = (typeof resoudrePratiqueActive === 'function') ? resoudrePratiqueActive() : null;
     const pratique = (resolution && resolution.etat === 'ok') ? resolution.pratique : null;
-    if (!window.receptionVautRemise(pratique)) return;
-    const copiesRecues = window.lireCopiesRecues(obtenirDonneesSelonMode('fichiersTravaux') || []);
+    const copiesRecues = window.receptionVautRemise(pratique) ? window.lireCopiesRecues(obtenirDonneesSelonMode('fichiersTravaux') || []) : null;
+    const niveauxTires = window.niveauxTiresDesProductions(pratique, jusquAu);
     dasDuGroupe.forEach(da => {
-        if (!dasRemis.has(da) && window.receptionNonCorrigee(da, productionId, evaluations, copiesRecues)) dasRemis.add(da);
+        if (window.receptionNonCorrigee(da, productionId, evaluations, copiesRecues)
+            || window.niveauTireNonCorrige(da, productionId, evaluations, niveauxTires)) dasRemis.add(da);
     });
 }
 

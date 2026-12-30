@@ -744,13 +744,37 @@
      * @param {{da:string, ensembleId:string, productionId?:string, codeSansDonnee?:string}} o - `productionId` : cette production seulement
      */
     function aUnNiveauInscrit(liste, o) {
+        return _niveauxPoses(liste, o).some(e => String(e.da) === String(o.da)
+            && (o.productionId === undefined || (lireOrigine(e) === ORIGINES.PRODUCTION && String(e.productionId) === String(o.productionId))));
+    }
+
+    /** Les inscriptions non annulées qui posent un niveau dans cet ensemble : ce que lisent `aUnNiveauInscrit` et `productionsAvecNiveau`. */
+    function _niveauxPoses(liste, o) {
         const norme = (code) => String(code == null ? '' : code).trim().toLowerCase();
         const sansDonnee = norme(o.codeSansDonnee);
         const annulations = annulationsParInscription(liste);
-        return (Array.isArray(liste) ? liste : []).some(e => estInscription(e) && !annulations.has(e.id)
-            && String(e.da) === String(o.da) && String(e.ensembleId) === String(o.ensembleId)
-            && (o.productionId === undefined || String(e.productionId) === String(o.productionId))
+        return (Array.isArray(liste) ? liste : []).filter(e => estInscription(e) && !annulations.has(e.id)
+            && String(e.ensembleId) === String(o.ensembleId)
             && !estSansNiveau(e) && (sansDonnee === '' || norme(e.niveau) !== sansDonnee));
+    }
+
+    /**
+     * #1420 (30 déc. 2026) : les productions dont au moins un niveau est tiré, chacune avec les personnes qui en ont un.
+     * `jusquAu` (AAAA-MM-JJ) : les inscriptions datées au plus tard de ce jour. Une inscription annulée depuis n'y est pas :
+     * l'annulation corrige, à toute date.
+     * @param {Array} liste
+     * @param {{ensembleId:string, codeSansDonnee?:string, jusquAu?:string}} o
+     * @returns {Map<string, Set<string>>} productionId → les DA
+     */
+    function productionsAvecNiveau(liste, o) {
+        const rendu = new Map();
+        _niveauxPoses(liste, o).forEach(e => {
+            if (lireOrigine(e) !== ORIGINES.PRODUCTION || (o.jusquAu && String(e.date || '') > o.jusquAu)) return;
+            const cleProduction = String(e.productionId);
+            if (!rendu.has(cleProduction)) rendu.set(cleProduction, new Set());
+            rendu.get(cleProduction).add(String(e.da));
+        });
+        return rendu;
     }
 
     /**
@@ -958,6 +982,7 @@
         tamponsRetenusDOffice: tamponsRetenusDOffice,
         estInscritePourLaProduction: estInscritePourLaProduction,
         aUnNiveauInscrit: aUnNiveauInscrit,   // #1419
+        productionsAvecNiveau: productionsAvecNiveau,   // #1420
         tracesEnDirectSousLaCible: tracesEnDirectSousLaCible,
         plusRecenteDAbord: plusRecenteDAbord,
         ajouter: ajouter,
