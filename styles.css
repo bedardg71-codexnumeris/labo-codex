@@ -305,7 +305,6 @@
     --gris-bordure-dashed: #5a7a88;
     --gris-separateur: #5a7a88;
     --gris-encadre-jetons: #5a7a88;
-    --gris-encadre-jetons-progression: #5a7a88;
 
     /* === NOUVELLES VARIABLES SÉMANTIQUES OCÉAN === */
     --surface-page: #0c1a22;
@@ -780,7 +779,6 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
     --gris-bordure-dashed: #ccc;
     --gris-separateur: #ccc;
     --gris-encadre-jetons: #999aab;
-    --gris-encadre-jetons-progression: #999aab;
 }
 
 /* ===============================
@@ -9869,18 +9867,14 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 
 /* Encadré de gestion des jetons */
 .profil-encadre-jetons {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     background: var(--surface-carte, var(--surface-element));
     border: 2px solid var(--gris-encadre-jetons);
     border-radius: var(--radius-grand);
     padding: 12px;
     margin-bottom: 10px;
-}
-
-.profil-encadre-jetons-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
 }
 
 .profil-encadre-jetons-titre {
@@ -9893,19 +9887,6 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     color: var(--gris-encadre-jetons);
     font-weight: bold;
     font-size: var(--taille-controle);
-}
-
-.profil-encadre-jetons-barre {
-    background: var(--surface-carte, var(--surface-carte));
-    height: 8px;
-    border-radius: var(--radius-moyen);
-    overflow: hidden;
-}
-
-.profil-encadre-jetons-progression {
-    background: var(--gris-encadre-jetons-progression);
-    height: 100%;
-    transition: width 0.3s ease;
 }
 
 .profil-texte-petit {

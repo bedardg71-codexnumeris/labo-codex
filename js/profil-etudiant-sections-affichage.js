@@ -291,39 +291,34 @@ function _genererBadgesJetonsHTML(evaluations, productions, da) {
     return '<div class="u-flex-gap-8 u-mt-10">' + badgesHTML + '</div>';
 }
 
-// G2-b (#436) : dénominateur de la barre « jetons utilisés ». Valeur historique
-// EFFECTIVE — gelée jusqu'à décision, parce qu'elle sort à l'écran.
-const QUOTA_JETONS_AFFICHE_DEFAUT = 2;
+/**
+ * #1419 (30 déc. 2026, C5) — UN COMPTE PAR SORTE DE JETON, selon la pratique : « Délai : 0 / 2 · Reprise : 1 / 2 ». Clôt la
+ * question laissée ouverte par #436 : le quota était fixe (2) et le numérateur additionnait les sortes, une somme qui ne
+ * veut rien dire. Une sorte non offerte ne paraît pas, sauf si un jeton en est déjà appliqué ; sans maximum, le nombre seul.
+ * @param {Object} statutJetons - `obtenirStatutJetonsEtudiant(da)`
+ * @returns {string[]} en texte brut
+ */
+function _comptesDesJetons(statutJetons) {
+    const offerts = typeof jetonsDeclares === 'function' ? !!jetonsDeclares() : true;
+    return Object.values(statutJetons).filter(s => s.utilises > 0 || (offerts && s.total > 0)).map(s => {
+        const court = s.nom.replace(/^Jeton de /, '');
+        const max = (offerts && Number.isFinite(s.total)) ? ` / ${s.total}` : '';
+        return `${court.charAt(0).toUpperCase()}${court.slice(1)}\u00a0: ${s.utilises}${max}`;
+    });
+}
 
 function _genererBlocGestionJetons(statutJetons, evaluations, productions, da) {
-    if (typeof obtenirStatutJetonsEtudiant !== 'function') return '';
-    const totalJetonsUtilisesTousTypes = Object.values(statutJetons).reduce((sum, info) => sum + info.utilises, 0);
-    // G2-b (#436, 9 août 2026) — LECTURE MORTE RETIRÉE, VALEUR PRÉSERVÉE.
-    // Ce quota lisait `configPAN.jetons.nombreParEleve`. Or #328 L2-c a fait de
-    // ce sous-champ un miroir mort : `modalites-evaluation.js` le SUPPRIME
-    // activement au nettoyage. Le module purgeait donc un champ qu'un autre
-    // continuait de lire — la lecture rendait toujours le défaut, 2.
-    //
-    // ⚠ On ne la branche PAS sur `obtenirConfigJetons()` : sa SSOT n'expose
-    // AUCUN quota global, mais des nombres par usage (`delai.nombre`,
-    // `reprise.nombre`). Or le numérateur ici somme TOUS les types. Choisir un
-    // dénominateur est une décision de sens — et elle change une barre de
-    // progression affichée. Question ouverte consignée au BACKLOG (#436).
-    const quotaGlobal = QUOTA_JETONS_AFFICHE_DEFAUT;
+    const comptes = _comptesDesJetons(statutJetons);
+    if (comptes.length === 0) return '';
     return `
-        <!-- Encadré pour le titre et la barre de progression globale -->
+        <!-- Encadré des jetons : un compte par sorte -->
         <div class="profil-encadre-jetons">
-            <div class="profil-encadre-jetons-header">
-                <strong class="profil-encadre-jetons-titre">
-                    Gestion des jetons
-                </strong>
-                <span class="profil-encadre-jetons-compteur">
-                    ${totalJetonsUtilisesTousTypes} / ${quotaGlobal} utilisés
-                </span>
-            </div>
-            <div class="profil-encadre-jetons-barre">
-                <div class="profil-encadre-jetons-progression" style="width: ${(totalJetonsUtilisesTousTypes / quotaGlobal * 100)}%;"></div>
-            </div>
+            <strong class="profil-encadre-jetons-titre">
+                Gestion des jetons
+            </strong>
+            <span class="profil-encadre-jetons-compteur">
+                ${comptes.map(echapperHtml).join(' · ')}
+            </span>
         </div>
 
         <!-- Badges des jetons utilisés -->
