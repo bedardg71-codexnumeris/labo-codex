@@ -639,7 +639,7 @@ const TOOLTIPS = {
     'profil-progression':
         'Évolution des indices A-C-P au fil des semaines. Marqueurs : ○ artefact dû, ● jeton appliqué, ▼ intervention RàI. Zones : Incomplet, Développement, Maîtrise, Étendu.',
     'profil-habiletes':
-        'Graphique d\'évolution des critères ou habiletés (si évaluations avec détails). Marqueurs : ● jeton, ▼ intervention. Forces et défis par critère.',
+        'Forces et défis, puis évolution, par critère, par objectif ou par cible. Marqueurs de l\'évolution : ● jeton, ▼ intervention.',
     'profil-accompagnement':
         'Analyse RàI, contexte d\'apprentissage, structure SOLO et historique des interventions.',
     'profil-accomp-contexte':

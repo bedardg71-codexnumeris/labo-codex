@@ -441,7 +441,8 @@ du matériel qui NE DOIT PAS entrer dans ces flux.
 | `presences_date` | ssot-ok | `saisie-presences.js` | 1 |
 | `presences_groupe` | ssot-ok | `saisie-presences.js` | 1 |
 | `presences_tri` | ssot-ok | `saisie-presences.js` | 1 |
-| `profilOngletDeveloppementActif` | ssot-ok | `profil-etudiant-diagnostics.js` | 0 |
+| `profilOngletDeveloppementActif` | plus lue depuis #1420 (30 déc. 2026) | — | 0 |
+| `profilSousOngletDeveloppement` | ssot-ok | `profil-etudiant-diagnostics.js` | 0 |
 | `raccourcisAnnotation` | ssot-ok | `travaux-outils.js` | 1 |
 | `recalculerIndicesCP` | ssot-ok | `main.js` | 1 |
 | `recherchePresences` | ssot-ok | `saisie-presences.js` | 1 |
