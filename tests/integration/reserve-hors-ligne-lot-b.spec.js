@@ -273,8 +273,11 @@ test('7 · #795 : sans serveur, le rechargement après une écriture part si la 
     // quand il se présente, et exige que la réserve soit complète à la réouverture.
     let suivante = await context.newPage();
     await ouvrir(suivante, serveur.origine);
-    // Le journal est lu par la page : lui voit la fin de l'installation, même quand l'inscription est introuvable.
-    await expect.poll(() => suivante.evaluate(async () => (await window.reserveHorsLigne.journal()).some((t) => t.issue === 'complete')), { timeout: 90000, intervals: [250] }).toBe(true);
+    // `register` rend l'inscription même quand `getRegistration` ne la trouve pas : on attend par elle la fin de l'installation.
+    await expect.poll(() => suivante.evaluate(async () => {
+        const i = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+        return (i.active && i.active.state) || null;
+    }), { timeout: 90000, intervals: [500] }).toBe('activated');
     if (!(await suivante.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())))) {
         await suivante.close();
         suivante = await context.newPage();
