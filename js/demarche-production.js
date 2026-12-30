@@ -87,7 +87,7 @@
         laissee: (nom) => `${nom} reste dans Conception › Productions.`
     });
 
-    const { nomDeLaProduction, etapeSuivante } = window.DemarcheCadre;
+    const { nomDeLaProduction, etapeSuivante, clicFini } = window.DemarcheCadre;
     const esc = (t) => echapperHtml(t == null ? '' : String(t));
     const P = () => window.ProductionParEtapes;
     const guillemets = (nom) => `«\u00a0${nom}\u00a0»`;
@@ -386,8 +386,10 @@
         if (x.production || !x.type || P().refusDuNom(x.nom, P().toutes(), null) || (ponderationExigee(x.type) && !poids)) return;
         const permises = ciblesOffertes().map((c) => String(c.id));
         const id = await P().creer({ titre: x.nom, type: x.type, ponderation: poids, cibles: permises.length ? x.cibles.filter((c) => permises.includes(c)) : null });
-        if (!id) { echec(); return; }
+        if (!id) { await clicFini(); echec(); return; }
         ecrire({ productionId: id, nom: '', type: '', ponderation: '', cibles: [] });
+        await clicFini();
+        if (!document.getElementById('dp-nom')) return;   // le clic a mené ailleurs
         dire('dp-retour', MOTS.creee(guillemets(String(x.nom).trim())));
         cadre.suivreLaChaine();   // l'annonce de l'écriture est venue avant le repère
         cadre.poser(document.getElementById('dp-suite'), suiteDeLaProductionHTML(chantier()));
@@ -397,16 +399,18 @@
     async function changerUnChamp(brouillon, champs) {
         const x = chantier();
         if (!x.production) { ecrire(brouillon); await naitreSiPossible(); return; }
-        if (!await P().changer(x.production.id, (p) => { Object.assign(p, champs); })) echec();
+        if (!await P().changer(x.production.id, (p) => { Object.assign(p, champs); })) { await clicFini(); echec(); }
     }
 
     const nommer = (el) => enFile(async () => {
         const x = chantier();
         const nom = el.value.trim();
         const refuse = P().refusDuNom(nom, P().toutes(), x.production && x.production.id);
+        const garde = !refuse || (!x.production && !nom);   // vide avant la naissance : le brouillon suit
+        if (garde) await changerUnChamp({ nom }, { titre: nom });
+        await clicFini();
         dire('dp-nom-retour', refuse, true);
-        if (refuse && (x.production || nom)) return;   // vide avant la naissance : le brouillon suit
-        await changerUnChamp({ nom }, { titre: nom });
+        if (!garde) return;
         const montre = hote().querySelector('.dg-nom strong');
         if (montre) montre.textContent = nom; else suivreLeNom(nom);
     });
@@ -434,9 +438,10 @@
 
     const ponderer = (el) => enFile(async () => {
         const n = lirePonderation(el.value);
-        dire('dp-ponderation-retour', n ? '' : MOTS.ponderationRefusee, true);
         if (n) await changerUnChamp({ ponderation: String(n) }, { ponderation: n });
         else if (!chantier().production) ecrire({ ponderation: '' });
+        await clicFini();
+        dire('dp-ponderation-retour', n ? '' : MOTS.ponderationRefusee, true);
     });
 
     /** Les cibles d'un autre ensemble (un autre groupe, une autre pratique) restent, comme dans la fiche. */
@@ -474,15 +479,23 @@
         const id = chantier().production.id;
         const texte = el.value.trim();
         if (!MOTS.champs.some((c) => c.id === champ)) return undefined;
-        return enFile(async () => { dire('dp-retour', await P().changer(id, (p) => { p[champ] = texte; }) ? '' : MOTS.echecEcriture, true); });
+        return enFile(async () => {
+            const fait = await P().changer(id, (p) => { p[champ] = texte; });
+            await clicFini();
+            dire('dp-retour', fait ? '' : MOTS.echecEcriture, true);
+        });
     }
 
     async function poserEcheance(groupeId, change, selecteur) {
         const id = chantier().production.id;
         const fait = await enFile(() => P().changer(id, (p) => { Object.assign(p, P().avecEcheance(p, groupeId, change, groupeActifId(), P().groupesDe(p).map((g) => g.id))); }));
+        await clicFini();
+        if (!hote().querySelector(selecteur)) return;   // le clic a mené ailleurs
+        const actif = document.activeElement;
+        const ici = actif && actif.id && hote().contains(actif) ? `#${actif.id}` : selecteur;   // la personne est peut-être déjà au champ suivant
         rendre();
         if (!fait) echec();
-        focus(selecteur);
+        focus(ici);
     }
     const dater = (groupeId, el) => poserEcheance(groupeId, { date: el.value || null }, `#${el.id}`);
     const transmettre = (groupeId, el) => poserEcheance(groupeId, { assignee: el.checked }, `#${el.id}`);

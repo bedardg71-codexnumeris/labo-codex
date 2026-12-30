@@ -49,6 +49,13 @@ const donnees = (page, k) => page.evaluate((n) => db.getSync(cle(n), null), k);
 const laProduction = async (page) => { const r = await donnees(page, 'productionEnChantier'); return (await donnees(page, 'productions')).find((p) => p.id === r.productionId); };
 const coches = (page) => ecran(page).locator('.bc-etape').evaluateAll((n) => n.map((b) => b.classList.contains('bc-complet')));
 const quitter = async (champ, valeur) => { await champ.fill(valeur); await champ.press('Tab'); };
+/** Appuyer comme une main : 150 ms entre le contact et le lever. L'écriture du champ quitté finit pendant l'appui. */
+async function presser(page, cible) {
+    await expect(() => cible.scrollIntoViewIfNeeded({ timeout: 1000 })).toPass();   // un champ rempli peut redessiner l’étape
+    let b = null;   // l'en-tête se resserre après un défilement : appuyer une fois la page posée
+    await expect.poll(async () => { const avant = b && b.y; b = await cible.boundingBox(); return !!b && b.y === avant; }, { intervals: [250] }).toBe(true);
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { delay: 150 });
+}
 async function preparer(page, nom = 'Analyse 1') {
     await bouton(bloc(page), 'Commencer').click();
     await quitter(page.locator('#dp-nom'), nom);
@@ -244,6 +251,28 @@ test('« Par standards » : les cibles à la place de la pondération, facultati
     await quitter(page.locator('#dp-objectif'), 'Établir.');
     await ecran(page).locator('.bc-etape').last().click();
     await expect(ecran(page)).not.toContainText('de la note');
+    expect(erreurs).toEqual([]);
+});
+
+test('quitter un champ en appuyant sur un bouton : le champ s’écrit et le clic compte', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    await preparer(page);
+    // Un nom refusé, corrigé en appuyant sur la suite : la phrase du refus s'efface sans faire bouger le bouton sous le doigt.
+    await quitter(page.locator('#dp-nom'), '');
+    await page.locator('#dp-nom').fill('Analyse 2');
+    await presser(page, bouton(ecran(page), 'Étape suivante : tes consignes'));
+    await expect(ecran(page).locator('.dg-depart')).toHaveCount(3);
+    expect((await laProduction(page)).titre).toBe('Analyse 2');
+    await page.evaluate(() => window.DemarcheProduction.partir('ecrire'));
+    await quitter(page.locator('#dp-objectif'), 'Comparer deux textes');
+    await quitter(page.locator('#dp-tache'), 'Écris');
+    await page.locator('#dp-tache').fill('Rédiger une analyse');
+    await presser(page, bouton(ecran(page), 'Étape suivante : relire et transmettre'));
+    await page.locator('#dp-date0').fill('2027-02-10');
+    await presser(page, page.locator('#dp-transmis0'));
+    await expect(page.locator('#dp-transmis0')).toBeChecked();
+    await expect.poll(async () => { const p = await laProduction(page); return [p.tache, p.dateEcheance]; }).toEqual(['Rédiger une analyse', '2027-02-10']);
+    await expect.poll(() => coches(page)).toEqual([true, true, true]);
     expect(erreurs).toEqual([]);
 });
 
