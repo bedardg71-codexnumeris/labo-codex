@@ -54,6 +54,22 @@ describe('1 · chaque constat à sa borne et juste dessous', () => {
         expect(codes({ resultats: res(61.6, 60, 66.5) })).not.toContain('F3');
     });
 
+    it('F5 (#1425) : autant de résultats que la fenêtre, chacun plus haut que le précédent, sans écart minimal ; F3 l’emporte', () => {
+        expect(phrases({ resultats: res(52, 55, 58) }, 'F5')).toEqual(['En hausse depuis 3 productions : 52, 55 et 58.']);
+        expect(calculer({ resultats: res(80, 52, 55, 55.1) }).forces).toMatchObject([{ code: 'F5', nombre: '55,1' }]);
+        expect(codes({ resultats: res(55, 58) })).not.toContain('F5');            // un résultat de moins
+        expect(codes({ resultats: res(52, 55, 55) })).not.toContain('F5');        // une égalité
+        expect(codes({ resultats: res(55, 52, 58) })).not.toContain('F5');
+        expect(codes({ resultats: res(50, 52, 57) })).toEqual(['D2', 'F3']);      // la même hausse, assez grande pour F3
+    });
+    it('F5 : la fenêtre à 4', () => {
+        const a4 = (...v) => tous(C.calculer({ travaux: null, resultats: res(...v), cibles: null, seuils: { reussite: 60, maitrise: 75 }, seances: [], seancesSansTrace: 0, mots },
+            Object.assign({}, DEPART, { resultatsRegardes: 4 }))).filter((c) => c.code === 'F5').flatMap((c) => c.phrases);
+        expect(a4(61, 63, 65)).toEqual([]);
+        expect(a4(64, 63, 65, 67)).toEqual([]);
+        expect(a4(61, 63, 65, 67)).toEqual(['En hausse depuis 4 productions : 61, 63, 65 et 67.']);
+    });
+
     it('D4 et F4 : deux absences des cinq dernières séances, une non ; moins de cinq séances : ni l’un ni l’autre', () => {
         expect(phrases({ seances: seances(2, 0, 2, 0, 2) }, 'D4')).toEqual(['Absences à 2 des 5 dernières séances.']);
         expect(codes({ seances: seances(2, 0, 2, 2, 2) })).toEqual([]);
@@ -211,6 +227,11 @@ describe('3 · « Par standards » : cible par cible', () => {
         expect(de(deux, 'D3').phrases).toHaveLength(2);
         expect(de(deux, 'F3')).toMatchObject({ nombre: '4', phrases: ['La rédaction : dernier niveau 4. Précédents : 1 et 1.'] });
     });
+    it('F5 (#1425) : jamais par cible, trois niveaux qui montent sont déjà un F3', () => {
+        const b = monter(suite(0, '1', '2', '3'));
+        expect(de(b, 'F3')).toMatchObject({ nombre: '3' });
+        expect(de(b, 'F5')).toBeUndefined();
+    });
     it('les résultats des copies par grille n’y entrent pas ; la complétion suit la règle du lot 2', () => {
         const copies = [1, 2, 3].map((i) => copie(BOREAL, i, 40));
         const b = banc('cibles', { cibles: CINQ, copies: copies.concat(copie(ALICE, 4)), productions: cinq, inscriptions: [I(BOREAL, 'c0', '3', { productionId: 'P4' })] });
@@ -254,7 +275,7 @@ describe('4 · à l’écran', () => {
         const source = readFileSync(new URL('../../js/constats-affichage.js', import.meta.url), 'utf8');
         expect(source).toContain('viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"');
         const dessins = tranche(source, 'const DESSINS', '/** K10. */');
-        expect(dessins.match(/^ +[DF]\d: '</gm)).toHaveLength(9);
+        expect(dessins.match(/^ +[DF]\d: '</gm)).toHaveLength(10);
         expect(dessins).not.toMatch(/#[0-9a-f]{3,6}|rgb/i);
     });
 });

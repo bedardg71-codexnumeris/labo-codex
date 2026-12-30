@@ -158,8 +158,8 @@ async function peuplerDropdownGroupeCoursActif() {
             const groupe = gc.groupeNum || '00001';
 
             // 🆕 FIX (9 jan 2026) : Libellé lisible même sans cours
-            const principal = joindre(_libellePrincipalGroupeEntete(sigle, groupe, tousGroupesCours),
-                pratiquesEnDemo ? _pratiqueDiteAuLibelleEnDemo(gc, pratiquesEnDemo) : '');
+            const principal = (pratiquesEnDemo && gc.libelleDemo)   // #1425 : « Lecture et écriture · Hybride »
+                || joindre(_libellePrincipalGroupeEntete(sigle, groupe, tousGroupesCours), pratiquesEnDemo ? _pratiqueDiteAuLibelleEnDemo(gc, pratiquesEnDemo) : '');
             const secondaire = joindre(horaireSansSession(hor.nom, session), session);
 
             const selected = gcActif && !gcActif.modeCours && gc.id === gcActif.id ? ' selected' : '';

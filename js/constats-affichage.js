@@ -19,6 +19,7 @@
         F1: '<path d="M14 3H6v18h12V7Z"/><path d="M9 14l2.2 2.2L15.2 12"/>',
         F2: '<path d="M3 16h18"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/>',
         F3: '<path d="M4 18l6-4 9-8"/><path d="M19 12.5V6h-6.5"/>',
+        F5: '<path d="M3 20h5v-5h5v-5h5V5h3"/>',
         F4: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2.2 2.2L15.2 13"/>'
     });
     /** K10. */
@@ -30,7 +31,7 @@
         const mots = window.Constats.motsDuCours();
         const nonRemis = mots.nonRemis(2);
         return { D1: nonRemis.charAt(0).toUpperCase() + nonRemis.slice(1), D2: 'Sous le seuil minimal', D3: 'Dernier résultat plus bas', D4: 'Absences récentes',
-            D5: 'Aucune trace', F1: mots.tousRemis, F2: 'Au seuil de maîtrise', F3: 'Dernier résultat plus haut', F4: 'Présence récente' };
+            D5: 'Aucune trace', F1: mots.tousRemis, F2: 'Au seuil de maîtrise', F3: 'Dernier résultat plus haut', F5: 'En hausse', F4: 'Présence récente' };
     }
 
     const symbole = (code) => `<svg class="constat-symbole" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DESSINS[code]}</svg>`;

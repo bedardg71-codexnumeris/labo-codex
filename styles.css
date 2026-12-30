@@ -7730,7 +7730,7 @@ body.chaines-etapes-masquees .barre-convergence {
     -webkit-mask-image: url('icons/luciole/pause.svg');
     mask-image: url('icons/luciole/pause.svg');
 }
-/* #1422 (dépistage, lot 4) : les neuf constats. Tous de la même couleur : un constat n'a pas de gravité. */
+/* #1422 (dépistage, lot 4) : les constats. Tous de la même couleur : un constat n'a pas de gravité. */
 .constat-symbole { width: 20px; height: 20px; flex: none; }
 /* La colonne « Constats » doit tenir à 1180 px sans défilement, avec un seul groupe. */
 #tableEtudiantsListe .tableau th, #tableEtudiantsListe .tableau td { padding-left: 6px; padding-right: 6px; }

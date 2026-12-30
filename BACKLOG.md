@@ -2,7 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
-> **Dernier ID utilisé : #1424** (30 déc. 2026, `lot/page-depistage` — #1424 : la page Suivi › Dépistage, visé pour la 1.315 ; `lot/moyenne-du-groupe` — #1423 : la moyenne du groupe au profil, visé pour la 1.315 ; `lot/constats` — #1422 : les constats, visé pour la 1.315 ; `lot/rai-lit-les-cibles` — #1421 : la RàI lit les cibles, visé pour la 1.315 ; `lot/profil-selon-la-famille` — #1420 : le profil selon la famille, visé pour la 1.315 ; `lot/corrections-du-profil` — #1419 : sept affirmations fausses du profil, visé pour la 1.315 ; `lot/profil-pages-vides` — #1418 : les pages vides du profil, visé pour la 1.315 ; #1417 pris le 28 déc. sans que cette ligne bouge)
+> **Dernier ID utilisé : #1425** (30 déc. 2026, `lot/demo-trois-groupes` — #1425 : trois groupes de démo à comparer, visé pour la 1.315 ; `lot/page-depistage` — #1424 : la page Suivi › Dépistage, visé pour la 1.315 ; `lot/moyenne-du-groupe` — #1423 : la moyenne du groupe au profil, visé pour la 1.315 ; `lot/constats` — #1422 : les constats, visé pour la 1.315 ; `lot/rai-lit-les-cibles` — #1421 : la RàI lit les cibles, visé pour la 1.315 ; `lot/profil-selon-la-famille` — #1420 : le profil selon la famille, visé pour la 1.315 ; `lot/corrections-du-profil` — #1419 : sept affirmations fausses du profil, visé pour la 1.315 ; `lot/profil-pages-vides` — #1418 : les pages vides du profil, visé pour la 1.315 ; #1417 pris le 28 déc. sans que cette ligne bouge)
 > **Dernier ID utilisé : #1416** (27 déc. 2026, `lot/navigation-onglet-animation-1.308` — #1416 : « Animation » devient un onglet principal, visé pour la 1.308 ; #1415 : « Tes outils », à composer soi-même, visé pour la 1.307 ; #1398 à #1414 pris sur les branches de la 1.305 et d'autres lots)
 > **Dernier ID utilisé : #1397** (26 déc. 2026, `assemblage/1.300.0-2026-12-26` — #1397 : le curseur perdu d'une phrase à l'autre dans un critère algorithmique, corrigé ; #1396 pris par la 1.298.0, #1392 et #1393 par des branches de la 1.304)
 > **Dernier ID utilisé : #1391** (24 déc. 2026, `lot/1.300-b-reperes-et-depistage-2026-12-24` — #1391 : un critère qui ressemble à un critère de la grille de dépistage sans lui être égal sort du suivi sans avis ; mesuré sur les branches des 23 et 24 déc. : #1391 libre, à revérifier à l'assemblage)
@@ -162,6 +162,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1425 · Trois groupes de démo, une même classe, 30 décembre 2026 (demandé par Grégoire le 30 déc. ; visé pour la 1.315)
+
+- [ ] **#1425 – Dépistage, lot 6 : trois groupes à comparer, et « En hausse ».** Feu vert de codage de Grégoire le 30 déc. 2026 à 10 h 51. ⮕ **CODÉ le 30 déc.** sur `lot/demo-trois-groupes` (PR en brouillon, empilée sur celle de #1424). Six portraits fictifs, les mêmes sous trois pratiques, ajoutés et retirés par un bouton du bandeau de la démo ; un dixième constat, « En hausse ». Les groupes actuels de la démo ne changent pas. **Reste** : les textes D1 à D6 et les suppositions à valider par Grégoire, dont « En hausse » en « Par standards », impossible tant que F3 l'emporte ; le verdict Safari. Rapport : `plans de travail/RAPPORT-2026-12-30-trois-groupes-de-demo.md`.
 
 ### #1424 · La page Suivi › Dépistage en quatre cartes, 30 décembre 2026 (demandé par Grégoire le 29 déc. ; visé pour la 1.315)
 

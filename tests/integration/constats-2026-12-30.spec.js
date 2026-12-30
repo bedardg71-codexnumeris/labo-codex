@@ -84,7 +84,7 @@ test.describe('Les constats', () => {
         // « Forces » : d'autres boutons, sans filtre ; le côté tient au rechargement de la liste.
         await page.getByRole('radio', { name: 'Forces' }).check();
         await expect(lignes(page)).toHaveCount(total);
-        await expect(page.locator('#liste-constats button')).toHaveCount(5);
+        await expect(page.locator('#liste-constats button')).toHaveCount(6);   // les cinq forces (« En hausse », #1425) et « Tout le groupe »
         await expect(page.getByRole('radio', { name: 'Forces' })).toBeFocused();
         await photographier(page, 'liste-forces', '#liste-constats');
         await page.evaluate(() => window.afficherSousSection('suivi-groupe'));

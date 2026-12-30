@@ -1,6 +1,7 @@
 /**
  * LES CONSTATS — dépistage, lot 4 (30 déc. 2026, #1422)
- * Consigne : plans de travail/CONSIGNE-2026-12-29-lot-4-constats.md. Les neuf constats et leurs nombres : Grégoire, 29 déc. 2026.
+ * Consigne : plans de travail/CONSIGNE-2026-12-29-lot-4-constats.md. Neuf constats et leurs nombres : Grégoire, 29 déc. 2026 ;
+ * un dixième, F5, le 30 déc. (#1425, consigne du lot 6).
  *
  * Un constat est un fait compté : ni adjectif, ni conseil, ni comparaison au groupe. Rien n'est enregistré ; aucune note, aucun
  * niveau RàI ne le lit. Sans donnée, il ne paraît pas.
@@ -26,7 +27,7 @@
     /**
      * #1424 : les nombres réglables et leurs bornes. `resultatsRegardes` est la fenêtre d'analyse commune à la RàI, aux profils et aux
      * constats (`seuilsInterpretation.nombreProductionsAnalyse`) ; les autres vivent dans `seuilsInterpretation.constats`, où une clé
-     * absente vaut le départ. F1 à F4 lisent les nombres de D1 à D5.
+     * absente vaut le départ. F1 à F5 lisent les nombres de D1 à D5 et la fenêtre.
      */
     const BORNES = Object.freeze({
         travauxNonRemis: [1, 10], resultatsRegardes: [3, 12], resultatsConcernes: [1, 12], ecartEnPoints: [1, 30],
@@ -63,7 +64,7 @@
     }
 
     /** L'ordre d'affichage : les boutons, les symboles de la liste, les phrases du profil. */
-    const CODES = Object.freeze({ defis: ['D1', 'D2', 'D3', 'D4', 'D5'], forces: ['F1', 'F2', 'F3', 'F4'] });
+    const CODES = Object.freeze({ defis: ['D1', 'D2', 'D3', 'D4', 'D5'], forces: ['F1', 'F2', 'F3', 'F5', 'F4'] });
 
     const pluriel = (n, un, plusieurs) => (n > 1 ? plusieurs : un);
 
@@ -113,6 +114,20 @@
         const lus = valeurs.map((n) => window.formaterNombre(n));
         const dernier = lus[lus.length - 1];
         return [constat(sens < 0 ? 'D3' : 'F3', dernier, sens * valeurs[valeurs.length - 1], [`Dernier résultat : ${dernier}. Précédents : ${precedents(lus, v)}.`])];
+    }
+
+    /**
+     * F5 (#1425). Les derniers résultats, autant que la fenêtre, chacun plus haut que le précédent, sans écart minimal. F3 l'emporte :
+     * une seule force pour un même fait. Rien de tel cible par cible : trois niveaux qui montent sont déjà un F3, où le moindre écart
+     * suffit.
+     */
+    function deLaHausse(resultats, mots, v) {
+        const valeurs = resultats.slice(-v.resultatsRegardes).map((r) => r.valeur);
+        const monte = valeurs.length === v.resultatsRegardes && valeurs.every((x, i) => i === 0 || x > valeurs[i - 1]);
+        if (!monte || sensDuDernier(valeurs, v.ecartEnPoints, v) === 1) return [];
+        const lus = valeurs.map((n) => window.formaterNombre(n));
+        const dernier = lus.pop();
+        return [constat('F5', dernier, valeurs[valeurs.length - 1], [`En hausse depuis ${valeurs.length} ${mots.pluriel} : ${lus.join(', ')} et ${dernier}.`])];
     }
 
     /** K4, K8. Moins de séances saisies que de séances regardées : ni l'un ni l'autre. Une absence en partie n'est pas une absence ; elle empêche F4. */
@@ -166,7 +181,7 @@
     function calculer(faits, v) {
         const tous = [
             ...desTravaux(faits.travaux, faits.mots, v),
-            ...(faits.cibles ? desCibles(faits.cibles, v) : [...desDerniers(faits.resultats, faits.seuils, v), ...duDernierResultat(faits.resultats, v)]),
+            ...(faits.cibles ? desCibles(faits.cibles, v) : [...desDerniers(faits.resultats, faits.seuils, v), ...duDernierResultat(faits.resultats, v), ...deLaHausse(faits.resultats, faits.mots, v)]),
             ...desSeances(faits.seances, v),
             ...deLAbsenceDeTrace(faits.seancesSansTrace, v)
         ];

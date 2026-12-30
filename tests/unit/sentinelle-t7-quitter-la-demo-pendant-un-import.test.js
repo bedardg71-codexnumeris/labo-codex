@@ -52,6 +52,7 @@ function monter(importEnCours, muter, enDemo = true) {
     const avis = [];
     const win = {
         travauxImport: { importEnCours },
+        COURS_DES_TROIS_GROUPES: [], lesTroisGroupesSontLa: () => false,   // js/demo-namespace.js (#1425)
         notifications: { warning: (m, d) => avis.push([m, d]) }
     };
     const brut = readFileSync(path.join(racine, 'js/demo-activation.js'), 'utf8');
