@@ -59,8 +59,8 @@ L'ensemble n'existe que dans la démo et au geste. Aucune donnée réelle n'est 
 - Groupes actuels de la démo, avant le lot, après, et avec l'ensemble ajouté : notes, indices, niveaux et cibles de RàI identiques octet pour octet ; moyennes
   et corrélations de la liste identiques avant et après. Après le retrait, aucune clé ni aucun élément `TROIS_` ne reste.
 - Vitest : bancs `constats-2026-12-30` et `demo-trois-groupes-2026-12-30`, 46 essais verts. Suite complète (17 390 essais) : un seul rouge attendu, l'anti-cache,
-  jusqu'au changement de version. Sept autres rouges de la première passe : deux bancs de la sortie de démo accordés au nouveau module, un compte de dessins
-  (neuf devenus dix) et quatre délais ou états du dossier de travail, verts rejoués seuls.
+  jusqu'au changement de version. Sept autres rouges de la première passe : deux bancs de la sortie de démo, accordés au nouveau module,
+  et cinq autres, verts rejoués seuls (des essais temporaires étaient alors dans le dossier et la machine était chargée ; cause non établie un par un).
 - Dix-neuf défauts introduits exprès, dix-neuf rouges : quinze en Vitest, quatre (un point du tableau, la conversion, une séance, la grille suivie) dans le
   navigateur.
 - Navigateur : banc neuf de cinq essais, vert sous Chromium et WebKit Linux. Bancs de la démo, des parcours, des constats et de la page Dépistage : verts sous
