@@ -4831,6 +4831,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     min-height: 44px;
     box-sizing: border-box;
 }
+.editeur-cibles-aide-essentielle,
 .editeur-cibles-aide-regle,
 .editeur-cibles-aide-jumelle {
     margin: 6px 0 0 0;

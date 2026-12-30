@@ -42,7 +42,7 @@ const ECHELLE = { id: 'ECH-voy', nom: 'Échelle du voyage', verrouille: true, da
 const CIBLES = [
     { id: 'cib-a', etiquette: 'Analyser', enonce: 'Analyser un texte.', poids: 1, terminale: false,
         criteres: [{ id: 'k1', texte: 'Relève trois procédés', essentiel: true }, { id: 'k2', texte: 'Cite le texte', essentiel: false }] },
-    { id: 'cib-b', etiquette: 'Dissertation', enonce: 'Rédiger une dissertation.', poids: 2.5, terminale: true, criteres: [] }];
+    { id: 'cib-b', etiquette: 'Dissertation', enonce: 'Rédiger une dissertation.', poids: 2.5, terminale: true, essentielle: true, criteres: [] }];
 const ENSEMBLE = { id: 'ENSC-src', coursId: 'cours-1', cibles: CIBLES, dateCreation: '2026-09-01T00:00:00.000Z', dateModification: '2026-09-02T00:00:00.000Z' };
 const STD = { id: 'p-std', nom: 'Par standards fictive', calcul_note: { methode: 'niveaux_par_cible' }, jetons: { actif: false },
     configuration: { type: 'cibles', ensembleCiblesId: ENSEMBLE.id, echelleId: ECHELLE.id, niveauSansDonnee: '0' } };

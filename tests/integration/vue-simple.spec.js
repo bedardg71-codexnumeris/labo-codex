@@ -2361,7 +2361,7 @@ test.describe('Vue simple · les critères d\'une cible (décision du 22 nov. 20
         // 1. Lues : chaque cible a son bouton, aucune n'a de critère ; la ligne de la vue étendue reste.
         await expect(ecran(page, 'pratique').locator('[data-action="VueSimple.ajouterCritere"]')).toHaveText(['+ Ajouter un critère', '+ Ajouter un critère']);
         await expect(ecran(page, 'pratique').locator('.vs-criteres-lus')).toHaveCount(0);
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les énoncés, les poids et les cibles terminales se règlent en vue étendue.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les énoncés, les poids, les cibles terminales et les cibles essentielles se règlent en vue étendue.');
 
         // 2. Sous la première : le réglage s'ouvre sur une ligne de critère neuve, le curseur dedans ; l'aide B3 se lit.
         await cibleLue(page, 0).locator('[data-action="VueSimple.ajouterCritere"]').click();

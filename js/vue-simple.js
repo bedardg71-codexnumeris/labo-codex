@@ -186,7 +186,7 @@
         cibleRetirer: 'Retirer',
         ciblesEnregistrees: 'Cibles enregistrées.',
         ciblesAucune: 'Ta pratique n’a pas encore de cible.',
-        ciblesEtendue: 'Les énoncés, les poids et les cibles terminales se règlent en vue étendue.',
+        ciblesEtendue: 'Les énoncés, les poids, les cibles terminales et les cibles essentielles se règlent en vue étendue.',
         // Les critères d'une cible (22 nov. 2026, décision de Grégoire, 9 h 14) : les textes ACCEPTÉS du lot 1 (21 nov. ;
         // TEXTES-2026-11-20-par-standards-lot-1.md, B3, B15, B17, B18, B19), les mêmes qu'en vue étendue (editeur-cibles.js).
         criteresChamp: 'Critères, un par ligne',

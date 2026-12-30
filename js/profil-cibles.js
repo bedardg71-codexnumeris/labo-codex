@@ -40,6 +40,7 @@
         colPoids: 'Poids',
         colPart: 'Part',
         terminale: 'terminale',
+        essentielle: 'essentielle',
         enAttente: 'en attente',
         zeroArret: '0\u00a0% (sans donnée, notes finales)',
         valeurAbsente: 'aucune valeur',
@@ -97,7 +98,7 @@
 
     function _recitHTML(note) {
         const lignes = note.lignes.map(l => `<tr class="pc-ligne pc-ligne--${esc(l.compte)}">`
-            + `<th scope="row">${esc(l.cible.etiquette)}${l.cible.terminale ? ` <span class="pc-terminale">${esc(MOTS.terminale)}</span>` : ''}</th>`
+            + `<th scope="row">${esc(l.cible.etiquette)}${l.cible.terminale ? ` <span class="pc-terminale">${esc(MOTS.terminale)}</span>` : ''}${l.cible.essentielle ? ` <span class="pc-terminale">${esc(MOTS.essentielle)}</span>` : ''}</th>`
             + `<td>${esc(_niveauTexte(l))}</td><td>${esc(_valeurTexte(l))}</td>`
             + `<td>${esc(nombre(l.poids))}</td><td>${esc(l.part === null || l.part === undefined ? '—' : pct(l.part))}</td></tr>`).join('');
         return `<div class="pc-defilement"><table class="tableau pc-recit"><thead><tr><th scope="col">${esc(MOTS.colCible)}</th>`
@@ -168,7 +169,7 @@
             ensembleId: ctx.ensemble.id, cible, cibles: ctx.cibles }) : []);
         const blocs = eleve.retenue.lignes.map(l => `
             <section class="pc-cible">
-                <h4 class="pc-cible-titre">${esc(l.cible.etiquette)}${l.cible.terminale ? ` <span class="cibles-fiche-terminale">Cible terminale</span>` : ''}</h4>
+                <h4 class="pc-cible-titre">${esc(l.cible.etiquette)}${l.cible.terminale ? ` <span class="cibles-fiche-terminale">Cible terminale</span>` : ''}${window.EnsemblesCibles.marqueEssentielle(l.cible)}</h4>
                 ${l.cible.enonce ? `<p class="tc-cible-enonce">${esc(l.cible.enonce)}</p>` : ''}
                 ${T.retenuHTML(ctx, l, { details: true })}
                 <p class="pc-historique-titre">${esc(MOTS.historique)}</p>
