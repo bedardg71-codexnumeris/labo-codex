@@ -7,6 +7,21 @@
 
 ---
 
+## 30 DÉC. 2026, 13 H 15 (Claude Code, nuage) : **1.314.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `0549e5b34`
+
+Mandat : `plans de travail/MANDAT-2026-12-30-assemblage-1.314.0.md` (Grégoire, 30 déc., 8 h 43 : « Oui, si Safari est vert » ; Nouvelles et essai du sélecteur sur son iPad validés à la même heure). **`assemblage/1.314.0-2026-12-30` est sur `main`** (`af0331e28`, build 1230-0714). Rapport : `plans de travail/RAPPORT-2026-12-30-assemblage-1.314.0.md`. ⚠ La version suivante (1.315.0, dépistage et suivi selon la pratique, demandes 381 à 388, et 389) part de ce `main`. Playwright 1.66.1 (369) reste à part.
+
+- **Contenu** : un seul accueil au lieu de la vue simple et de la vue étendue, démarche « Construire une note », dates du trimestre sur la page de la liste (379) ; « Rendre les notes finales », « Vue concise » et « Vue détaillée » (380).
+- **Ce que la mise à jour écrit** : trois clés pour qui vivait dans la vue simple (`demarchesAccueil`, `outilsAccueil`, `vuesDesEcrans`), aucune pour qui vivait dans la vue étendue. Mêmes notes avant et après, sur une classe fictive.
+- **Verdict** : 2 926 essais, 2 876 verts, 37 au second essai, 13 rouges connus, 0 neuf, 96 sautés. Vitest 17 290. Deux redémarrages : la mémoire est tombée à 68 % après dix demi-morceaux, cause non établie, sans se reproduire ensuite.
+- **À savoir pour les bancs** : un banc qui masque `navigator.webdriver` reçoit le rappel de sauvegarde 1,5 s après un rechargement avec des résultats ; le fermer par `addLocatorHandler`.
+- **BACKLOG** : aucune fiche fermée ni ouverte par cette version.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Annonce d'une version prête** : elle peut rester muette sur l'iPad ; remède en attendant la 389 : fermer tous les onglets de Luciole, puis rouvrir.
+- **Non couvert par le verdict** : Safari réel, l'iPad au-delà des essais de Grégoire, des données réelles.
+
+---
+
 ## 30 DÉC. 2026, 7 H 10 (Claude Code, nuage) : **1.313.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `e8cf54726`
 
 Mandat : `plans de travail/MANDAT-2026-12-29-assemblage-1.313.0.md` (Grégoire, 29 déc., 23 h 17 : « Mets la 1.313.0 en ligne si le verdict Safari est vert » ; Nouvelles validées à 22 h 19). **`assemblage/1.313.0-2026-12-30` est sur `main`** (`a0b954409`, build 1230-0003). Rapport : `plans de travail/RAPPORT-2026-12-30-assemblage-1.313.0.md`. ⚠ La version suivante (1.314.0, page d'accueil) part de ce `main`. Playwright 1.66.1 (369) reste à part.
