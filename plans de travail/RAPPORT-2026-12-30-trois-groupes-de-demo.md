@@ -6,6 +6,7 @@
 ## Ce qui change
 
 - Constat « En hausse » (F5), du côté des forces : les derniers résultats, en nombre égal à la fenêtre d'analyse, chacun plus haut que le précédent.
+  En « Par standards », cible par cible : « Appuyer par des preuves : en hausse depuis 3 niveaux. »
 - Un bouton du bandeau de la démo ajoute trois groupes fictifs de six élèves et les retire. Un fichier à part (`js/pack-demo-trois-groupes.js`), chargé
   au premier geste ; un seul tableau de résultats, d'où les trois groupes sont tirés.
 - Dans la démo, une grille qui porte le cours du groupe ouvert est celle du dépistage. Les grilles actuelles n'en portent pas : rien ne change pour elles.
@@ -28,10 +29,10 @@ plus haut, F4 présence, F5 en hausse.
 
 **Écarts, laissés tels quels**
 
-1. « En hausse » paraît en cumulative seulement. En hybride et en « Par standards », la progression du Lynx devient un saut de niveau, donc F3, qui
-   l'emporte (S2).
-2. **En « Par standards », F5 ne peut jamais paraître avec S2.** Trois niveaux montants sont toujours aussi un F3, où tout écart suffit. La phrase par
-   cible de la consigne (« Les preuves : en hausse depuis 3 niveaux. ») n'est donc pas codée : elle n'aurait eu aucun cas.
+1. « En hausse » paraît en cumulative seulement. En hybride et en « Par standards », la progression du Lynx devient un saut de niveau, donc F3.
+2. **En « Par standards », F5 l'emporte sur F3**, cible par cible. S2 de la consigne disait l'inverse, mais trois niveaux montants sont toujours aussi un
+   F3 : F5 n'aurait jamais paru. Renversé par Grégoire le 30 déc. à 11 h 54 (cmsg_01RKzinztM57Dr587zTUePXbW9Ho4HGDqHrcJkdv3YLyrB) ; hors des cibles, F3 l'emporte toujours. Le tableau ne change pas :
+   aucun des six portraits n'y monte trois niveaux de suite à une même cible.
 3. F2 manque en cumulative : une note en points sans échelle n'a pas de seuil de maîtrise.
 4. « Par standards » montre des D3 que la prévision n'avait pas. Celui du Héron sur « Dégager une idée » vient d'un point : 74 après 76 et 75, et 75 est la
    limite du niveau M. C'est l'effet d'une frontière d'échelle, à dire si on présente ce cas.
@@ -39,7 +40,11 @@ plus haut, F4 présence, F5 en hausse.
 6. La note du Cerf reste entre 65 et 70 avec deux travaux sur huit : aucune pratique n'y compte un travail absent pour zéro. RàI 1 dans les trois.
 7. Le Lynx est au niveau 3 de la RàI en hybride, au niveau 2 ailleurs, pour les mêmes résultats.
 
-## Décisions prises au codage, à confirmer
+## Validé par Grégoire
+
+Textes D1 à D6, le 30 déc. à 11 h 54 (« Je suis d'accord. Textes validés. »).
+
+## Décisions prises au codage
 
 1. Tous les travaux remis comptent dans les trois groupes (hybride : 8 à retenir, note dès le premier), pour que l'écart vienne de la notation seule.
 2. Retirer ne demande pas de confirmation : la démo est provisoire. Ce qu'on a saisi dans ces groupes part avec eux ; les productions importées restent et
@@ -58,15 +63,16 @@ L'ensemble n'existe que dans la démo et au geste. Aucune donnée réelle n'est 
 
 - Groupes actuels de la démo, avant le lot, après, et avec l'ensemble ajouté : notes, indices, niveaux et cibles de RàI identiques octet pour octet ; moyennes
   et corrélations de la liste identiques avant et après. Après le retrait, aucune clé ni aucun élément `TROIS_` ne reste.
-- Vitest : bancs `constats-2026-12-30` et `demo-trois-groupes-2026-12-30`, 46 essais verts. Suite complète (17 390 essais) : un seul rouge attendu, l'anti-cache,
+- Vitest : bancs `constats-2026-12-30` et `demo-trois-groupes-2026-12-30`, 47 essais verts. Suite complète (17 391 essais) : un seul rouge attendu, l'anti-cache,
   jusqu'au changement de version. Sept autres rouges de la première passe : deux bancs de la sortie de démo, accordés au nouveau module,
   et cinq autres, verts rejoués seuls (des essais temporaires étaient alors dans le dossier et la machine était chargée ; cause non établie un par un).
 - Dix-neuf défauts introduits exprès, dix-neuf rouges : quinze en Vitest, quatre (un point du tableau, la conversion, une séance, la grille suivie) dans le
-  navigateur.
-- Navigateur : banc neuf de cinq essais, vert sous Chromium et WebKit Linux. Bancs de la démo, des parcours, des constats et de la page Dépistage : verts sous
+  navigateur. Six autres sur la règle par cible, six rouges.
+- Navigateur : banc neuf de six essais, vert sous Chromium et WebKit Linux. Bancs de la démo, des parcours, des constats et de la page Dépistage : verts sous
   Chromium, sauf les trois nommés plus bas. WebKit Linux, bancs de la démo et des constats : quatre rouges de `entree-demo-2026-11-30`, les mêmes sans ce lot ;
-  l'essai au clavier de `constats` a rougi une fois sur deux ici, vert sans le lot (une passe) : intermittence supposée, cause non établie.
-- Largeur de la liste : F3 et F5 s'excluent, donc quatre symboles au plus du côté des forces, comme avant.
+  l'essai au clavier de `constats` a rougi une fois sur trois ici, vert sans le lot (une passe) : intermittence supposée, cause non établie.
+- Largeur de la liste : en « Par standards », F3 et F5 peuvent paraître sur deux cibles différentes, donc cinq symboles au plus du côté des forces, le pire cas
+  déjà mesuré au lot 7 (tient à 1180 px avec un groupe, déborde de 42 px avec deux).
 - Captures : 36 profils, trois listes, deux bandeaux, `/mnt/project-files/depistage/lot-6/captures/`.
 
 ## Trouvé en chemin

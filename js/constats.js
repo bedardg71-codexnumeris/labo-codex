@@ -116,15 +116,16 @@
         return [constat(sens < 0 ? 'D3' : 'F3', dernier, sens * valeurs[valeurs.length - 1], [`Dernier résultat : ${dernier}. Précédents : ${precedents(lus, v)}.`])];
     }
 
-    /**
-     * F5 (#1425). Les derniers résultats, autant que la fenêtre, chacun plus haut que le précédent, sans écart minimal. F3 l'emporte :
-     * une seule force pour un même fait. Rien de tel cible par cible : trois niveaux qui montent sont déjà un F3, où le moindre écart
-     * suffit.
-     */
+    /** #1425. Les derniers résultats, autant que la fenêtre, chacun plus haut que le précédent, sans écart minimal ; `null` sinon. */
+    function dernieresEnHausse(valeurs, v) {
+        const dernieres = valeurs.slice(-v.resultatsRegardes);
+        return dernieres.length === v.resultatsRegardes && dernieres.every((x, i) => i === 0 || x > dernieres[i - 1]) ? dernieres : null;
+    }
+
+    /** F5 (#1425). F3 l'emporte : une seule force pour un même fait. Par cible, c'est l'inverse (`desCibles`). */
     function deLaHausse(resultats, mots, v) {
-        const valeurs = resultats.slice(-v.resultatsRegardes).map((r) => r.valeur);
-        const monte = valeurs.length === v.resultatsRegardes && valeurs.every((x, i) => i === 0 || x > valeurs[i - 1]);
-        if (!monte || sensDuDernier(valeurs, v.ecartEnPoints, v) === 1) return [];
+        const valeurs = dernieresEnHausse(resultats.map((r) => r.valeur), v);
+        if (!valeurs || sensDuDernier(valeurs, v.ecartEnPoints, v) === 1) return [];
         const lus = valeurs.map((n) => window.formaterNombre(n));
         const dernier = lus.pop();
         return [constat('F5', dernier, valeurs[valeurs.length - 1], [`En hausse depuis ${valeurs.length} ${mots.pluriel} : ${lus.join(', ')} et ${dernier}.`])];
@@ -145,24 +146,29 @@
         return nombre >= v.seancesSansTrace ? [constat('D5', nombre, nombre, [`Aucune trace depuis ${nombre} ${pluriel(nombre, 'séance', 'séances')}, malgré sa présence.`])] : [];
     }
 
-    /* « Par standards » : les mêmes constats, cible par cible (K9). Le nombre est celui des cibles, sauf D3 et F3 sur une seule
-       cible : le code du dernier niveau. */
+    /* « Par standards » : les mêmes constats, cible par cible (K9). Le nombre est celui des cibles, sauf D3, F3 et F5 sur une
+       seule cible : le code du dernier niveau. Trois niveaux qui montent sont toujours aussi un F3, où le moindre écart suffit : F5
+       l'emporte donc, cible par cible (Grégoire, 30 déc. 2026). */
     function desCibles(cibles, v) {
         const parNiveaux = (code, lire, fin) => {
             const phrases = cibles.filter((c) => lire(c)).map((c) => `${c.nom} : ${lire(c).lus > 1 ? `${lire(c).nombre} des ${lire(c).lus} derniers niveaux` : 'dernier niveau'} ${fin}.`);
             return phrases.length ? [constat(code, phrases.length, phrases.length, phrases)] : [];
         };
-        const duDernier = (code, sens) => {
-            // Un niveau d'écart : deux niveaux d'une échelle n'ont pas la même valeur, le moindre écart en est un.
-            const lues = cibles.filter((c) => sensDuDernier(c.niveaux.map((n) => n.valeur), 0.1, v) === sens);
+        const valeursDe = (c) => c.niveaux.map((n) => n.valeur);
+        const enHausse = cibles.filter((c) => dernieresEnHausse(valeursDe(c), v));
+        // Un niveau d'écart : deux niveaux d'une échelle n'ont pas la même valeur, le moindre écart en est un.
+        const quiVont = (sens) => cibles.filter((c) => !enHausse.includes(c) && sensDuDernier(valeursDe(c), 0.1, v) === sens);
+        const dire = (codes) => `dernier niveau ${codes[codes.length - 1]}. Précédents : ${precedents(codes, v)}.`;
+        const duDernier = (code, sens, lues, phrase) => {
             if (lues.length === 0) return [];
             const codes = lues.map((c) => c.niveaux.map((n) => String(n.code)));
-            const phrases = lues.map((c, i) => `${c.nom} : dernier niveau ${codes[i][codes[i].length - 1]}. Précédents : ${precedents(codes[i], v)}.`);
+            const phrases = lues.map((c, i) => `${c.nom} : ${phrase(codes[i])}`);
             const valeur = lues[0].niveaux[lues[0].niveaux.length - 1].valeur;
             return [constat(code, lues.length > 1 ? lues.length : codes[0][codes[0].length - 1], lues.length * 1000 + sens * valeur, phrases)];
         };
-        return [...parNiveaux('D2', (c) => c.sousLeSeuil, 'sous le seuil minimal de réussite'), ...duDernier('D3', -1),
-            ...parNiveaux('F2', (c) => c.auSeuilDeMaitrise, 'au seuil de maîtrise ou au-dessus'), ...duDernier('F3', 1)];
+        return [...parNiveaux('D2', (c) => c.sousLeSeuil, 'sous le seuil minimal de réussite'), ...duDernier('D3', -1, quiVont(-1), dire),
+            ...parNiveaux('F2', (c) => c.auSeuilDeMaitrise, 'au seuil de maîtrise ou au-dessus'), ...duDernier('F3', 1, quiVont(1), dire),
+            ...duDernier('F5', 1, enHausse, () => `en hausse depuis ${v.resultatsRegardes} niveaux.`)];
     }
 
     /**

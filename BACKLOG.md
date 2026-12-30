@@ -165,7 +165,7 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ### #1425 · Trois groupes de démo, une même classe, 30 décembre 2026 (demandé par Grégoire le 30 déc. ; visé pour la 1.315)
 
-- [ ] **#1425 – Dépistage, lot 6 : trois groupes à comparer, et « En hausse ».** Feu vert de codage de Grégoire le 30 déc. 2026 à 10 h 51. ⮕ **CODÉ le 30 déc.** sur `lot/demo-trois-groupes` (PR en brouillon, empilée sur celle de #1424). Six portraits fictifs, les mêmes sous trois pratiques, ajoutés et retirés par un bouton du bandeau de la démo ; un dixième constat, « En hausse ». Les groupes actuels de la démo ne changent pas. **Reste** : les textes D1 à D6 et les suppositions à valider par Grégoire, dont « En hausse » en « Par standards », impossible tant que F3 l'emporte ; le verdict Safari. Rapport : `plans de travail/RAPPORT-2026-12-30-trois-groupes-de-demo.md`.
+- [ ] **#1425 – Dépistage, lot 6 : trois groupes à comparer, et « En hausse ».** Feu vert de codage de Grégoire le 30 déc. 2026 à 10 h 51. ⮕ **CODÉ le 30 déc.** sur `lot/demo-trois-groupes` (PR en brouillon, empilée sur celle de #1424). Six portraits fictifs, les mêmes sous trois pratiques, ajoutés et retirés par un bouton du bandeau de la démo ; un dixième constat, « En hausse ». Les groupes actuels de la démo ne changent pas. Textes D1 à D6 validés par Grégoire le 30 déc. ; en « Par standards », « En hausse » l'emporte sur F3, cible par cible. **Reste** : le verdict Safari. Rapport : `plans de travail/RAPPORT-2026-12-30-trois-groupes-de-demo.md`.
 
 ### #1424 · La page Suivi › Dépistage en quatre cartes, 30 décembre 2026 (demandé par Grégoire le 29 déc. ; visé pour la 1.315)
 

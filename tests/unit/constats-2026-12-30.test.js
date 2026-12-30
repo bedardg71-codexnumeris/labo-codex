@@ -227,10 +227,23 @@ describe('3 · « Par standards » : cible par cible', () => {
         expect(de(deux, 'D3').phrases).toHaveLength(2);
         expect(de(deux, 'F3')).toMatchObject({ nombre: '4', phrases: ['La rédaction : dernier niveau 4. Précédents : 1 et 1.'] });
     });
-    it('F5 (#1425) : jamais par cible, trois niveaux qui montent sont déjà un F3', () => {
-        const b = monter(suite(0, '1', '2', '3'));
-        expect(de(b, 'F3')).toMatchObject({ nombre: '3' });
-        expect(de(b, 'F5')).toBeUndefined();
+    it('F5 (#1425) : par cible, il l’emporte sur F3, qui reste aux autres cibles ; le code, ou le nombre de cibles', () => {
+        const b = monter([...suite(0, '1', '2', '3'), ...suite(1, '1', '1', '2')]);
+        expect(de(b, 'F5')).toMatchObject({ nombre: '3', phrases: ['La lecture : en hausse depuis 3 niveaux.'] });
+        expect(de(b, 'F3')).toMatchObject({ nombre: '2', phrases: ['Le plan : dernier niveau 2. Précédents : 1 et 1.'] });
+        const deux = monter([...suite(0, '1', '2', '3'), ...suite(1, '4', '2', '3', '4')]);
+        expect(de(deux, 'F5')).toMatchObject({ nombre: '2', phrases: ['La lecture : en hausse depuis 3 niveaux.', 'Le plan : en hausse depuis 3 niveaux.'] });
+        expect(de(deux, 'F3')).toBeUndefined();
+        expect(de(monter(suite(0, '1', '3')), 'F5')).toBeUndefined();         // un niveau de moins
+        expect(de(monter(suite(0, '1', '3', '3')), 'F5')).toBeUndefined();    // une égalité
+    });
+    it('F5 par cible suit la fenêtre d’analyse', () => {
+        const a4 = (...codes) => {
+            const faits = { travaux: null, resultats: [], cibles: [{ nom: 'Le plan', niveaux: codes.map((n) => ({ code: String(n), valeur: n * 20 })) }], seances: [], seancesSansTrace: 0 };
+            return monter([]).win.Constats.calculer(faits, Object.assign({}, DEPART, { resultatsRegardes: 4 })).forces.map((c) => [c.code, ...c.phrases]);
+        };
+        expect(a4(1, 2, 3, 4)).toEqual([['F5', 'Le plan : en hausse depuis 4 niveaux.']]);
+        expect(a4(4, 2, 3, 4).map(([code]) => code)).toEqual(['F3']);
     });
     it('les résultats des copies par grille n’y entrent pas ; la complétion suit la règle du lot 2', () => {
         const copies = [1, 2, 3].map((i) => copie(BOREAL, i, 40));

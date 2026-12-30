@@ -92,6 +92,30 @@ test('« En hausse » : dans la liste, au filtre et au profil', async ({ page })
     await expect(page.locator('.constats-carte')).toContainText('En hausse depuis 3 productions : 53,6, 56,8 et 60.');
 });
 
+test('« En hausse » par cible, en « Par standards » : il l’emporte sur « Dernier résultat plus haut »', async ({ page }) => {
+    await entrerDansLaDemo(page);
+    await basculer(page, RETIRER);
+    await ouvrirLeGroupe(page, 'TROIS_GC_STD');
+    // Lynx, « Dégager une idée » : I, I, D dans l'ensemble. Un niveau M de plus : I, D, M.
+    const cle = await page.evaluate(() => {
+        for (const nom of db.keysSync()) {
+            const liste = db.getSync(nom, null);
+            const derniere = Array.isArray(liste) && liste.find((x) => x && x.id === 'TROIS_INSC_9830004_8_idee');
+            if (derniere) { db.setSync(nom, liste.concat(Object.assign({}, derniere, { id: 'TROIS_INSC_essai', niveau: 'M', date: '2025-12-09', horodatage: '2025-12-09T17:00:00.000Z' }))); return nom; }
+        }
+        return null;
+    });
+    expect(cle).not.toBeNull();
+    await page.evaluate(() => { window.afficherSection('suivi'); window.afficherSousSection('suivi-liste'); });
+    await page.locator('input[name="constats-cote"][value="forces"]').check();
+    await expect(page.locator('#tableEtudiantsListe [aria-label="En hausse : M"]')).toBeVisible();
+    await page.evaluate(() => { window.afficherSousSection('suivi-profil'); window.afficherProfilComplet('9830004'); });
+    const carte = page.locator('.constats-carte');
+    await expect(carte).toContainText('Dégager une idée : en hausse depuis 3 niveaux.');
+    await expect(carte).not.toContainText('Dégager une idée : dernier niveau');
+    if (process.env.CAPTURE_HAUSSE) await carte.screenshot({ path: process.env.CAPTURE_HAUSSE });
+});
+
 test('l’ensemble reste après un rechargement, une sortie et une rentrée ; « Remettre la démo à neuf » le retire', async ({ page }) => {
     test.setTimeout(90000);
     await entrerDansLaDemo(page);
