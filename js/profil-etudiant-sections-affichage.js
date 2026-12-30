@@ -1194,22 +1194,14 @@ function genererSectionAccompagnement(da) {
                         // avertissement permanent le laisserait croire.
                         const survolPourcentage = niveauGlobal ? '' : ` title="${echapperHtml(survolNiveau)}"`;
 
-                        // Obtenir la configuration pour afficher le nombre d'artefacts retenus
-                        const config = db.getSync(cle('modalitesEvaluation'), null) || {};
-                        // #328 L2-b2 : type dérivé de la SSOT (helper D2). Lot N1b : plus de défaut — null sans pratique.
+                        // #1419 : la méthode et le nombre viennent du calcul, là où la carte de la note les lit. Avant : un vieux
+                        // réglage du trimestre (`modalitesEvaluation`), d'où « les 3 meilleurs » quand la pratique en retient 6.
                         const pratique = (typeof obtenirTypePratiqueActive === 'function' ? obtenirTypePratiqueActive() : null);
-
-                        let noteExplicative = '';
-                        if (pratique === 'standards') {
-                            const nombreARetenir = config.nombreARetenir || 3;
-                            const methodeSelection = config.methodeSelectionArtefacts || 'meilleurs';
-                            const methodeTexte = methodeSelection === 'meilleurs' ? 'meilleurs' :
-                                               methodeSelection === 'recents' ? 'plus récents' :
-                                               methodeSelection === 'recents-meilleurs' ? 'meilleurs récents' : 'tous';
-                            noteExplicative = `<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">Calculée sur les ${nombreARetenir} ${methodeTexte} artefacts</span>`;
-                        } else {
-                            noteExplicative = `<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">Calculée sur toutes les évaluations</span>`;
-                        }
+                        const phraseCalcul = pratique === 'standards'
+                            ? _phraseCalculeeSur(_lireNotePourPanneauHabiletes(da, obtenirDonneesSelonMode('productions') || []))
+                            : 'Calculée sur toutes les évaluations';
+                        const noteExplicative = phraseCalcul
+                            ? `<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${phraseCalcul}</span>` : '';
 
                         const termeArtefact = nbTotalArtefacts > 1 ? obtenirTermeProduction('pluriel') : obtenirTermeProduction('singulier');
                         // #706 — ce que la note n'a pas compté, dit à côté du chiffre.
@@ -3860,6 +3852,7 @@ function _lireNotePourPanneauHabiletes(da, productions) {
     }
 
     return {
+        nombreRetenus: portfolio.nombreRetenus,   // #1419 : la carte RàI (« Calculée sur les 6 meilleurs artefacts »)
         methodeCle: hybride ? 'hybride-categories' : (portfolio.methodeSelectionCle || 'meilleurs'),
         nombreARetenir,
         configCategories: cats,
@@ -3869,6 +3862,22 @@ function _lireNotePourPanneauHabiletes(da, productions) {
         terminalePresente: !!(details.terminal && details.terminal.present),
         formule: (details.recit && details.recit.synthese) ? details.recit.synthese.formuleTexte : null
     };
+}
+
+/**
+ * #1419 — « Calculée sur les 6 meilleurs artefacts », sous la performance de la carte RàI ; '' si la note n'en dit rien.
+ * @param {Object|null} note - `_lireNotePourPanneauHabiletes`
+ * @returns {string} HTML sûr
+ */
+function _phraseCalculeeSur(note) {
+    if (!note || !note.compte) return '';
+    if (note.methodeCle === 'hybride-categories') return `Calculée sur ${echapperHtml(note.compte)}`;
+    const n = note.nombreRetenus;
+    const terme = obtenirTermeProduction(n > 1 ? 'pluriel' : 'singulier');
+    if (note.methodeCle === 'tous') return `Calculée sur ${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')} ${accordTermeProduction('evalue', 2)}`;
+    if (note.methodeCle === 'recents-meilleurs') return `Calculée sur ${n} ${terme} ${accordTermeProduction('recent', n)} parmi les ${accordTermeProduction('meilleur', 2)}`;
+    const rang = note.methodeCle === 'recents' ? `plus ${accordTermeProduction('recent', n)}` : accordTermeProduction('meilleur', n);
+    return `Calculée sur ${n > 1 ? `les ${n}` : (accordTermeProduction('tous', 1) === 'toute' ? 'la' : 'le')} ${rang} ${terme}`;
 }
 
 /**
