@@ -346,7 +346,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-nom:focus { outline: none; }   /* le focus y vient après un ajout, pour le lecteur d'écran */
 .auj-attenue.aud-phrase { margin: 0; }
 
-.aud-etapes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.aud-etapes { position: relative; z-index: 0; list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
 .aud-etape {
     position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 18px;
     background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px);
@@ -354,7 +354,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .mode-clair .aud-etape, .mode-clair .aud-demarche--repliee { background: #ffffff; box-shadow: var(--shadow-normal); }
 .aud-etape--ici { border: 2px solid var(--accent-primaire); padding: 17px; }
 /* Le lien avec l'étape d'avant : plein quand elle est faite. */
-.aud-etape + .aud-etape::before { content: ""; position: absolute; right: 100%; top: 33px; width: 22px; height: 5px; background: var(--texte-secondaire); }
+.aud-etape + .aud-etape::before { content: ""; position: absolute; z-index: -1; right: calc(100% - 6px); top: 3.5px; width: 34px; height: 5px; background: var(--texte-secondaire); }
 .aud-etape + .aud-etape--reliee::before { background: var(--accent-primaire); }
 .aud-rang {
     flex: none; width: 34px; height: 34px; display: grid; place-items: center; margin-bottom: 12px;
@@ -394,5 +394,5 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 }
 @media (max-width: 600px) {
     .aud-etapes { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    .aud-etape + .aud-etape::before { display: block; right: auto; left: 33px; top: -14px; width: 5px; height: 14px; }
+    .aud-etape + .aud-etape::before { display: block; right: auto; left: 3.5px; top: -20px; width: 5px; height: 26px; }
 }
