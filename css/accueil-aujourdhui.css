@@ -339,6 +339,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-gestes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; }
 .aud-bouton { min-height: 44px; }
 .aud-pli:focus-visible, .aud-maillon-bouton:focus-visible, .aud-puce:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 6px; }
+.aud-nom:focus { outline: none; }   /* le focus y vient après un ajout, pour le lecteur d'écran */
 .auj-attenue.aud-phrase { margin: 0; }
 
 .aud-etapes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
@@ -381,6 +382,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-puce-etat { font-weight: 400; color: var(--accent-primaire); }
 .aud-puce[aria-pressed="true"], .mode-clair .aud-puce[aria-pressed="true"] { background: none; }
 .auj-to-banque .auj-attenue.auj-to-banque-aide { margin-top: 18px; }
+.auj-to-banque .auj-to-banque-onglet + .auj-attenue.auj-to-banque-aide { margin: 0 0 8px; }
 
 @media (max-width: 1023px) {
     .aud-etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }

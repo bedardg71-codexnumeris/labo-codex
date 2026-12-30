@@ -165,7 +165,7 @@ test('sans démarche choisie, l’accueil d’avant ; elle s’ajoute et se reti
     await capture(page, 'banque');
     await puce.click();
     await expect(puce).toHaveAttribute('aria-pressed', 'true');
-    await expect(puce).toBeFocused();
+    await expect(page.locator('.aud-nom')).toBeFocused();   // ↻ 30 déc. 2026 : la page mène à la démarche ajoutée
     await expect(page.locator('#auj-to')).toHaveClass(/auj-to--reglage/);
     expect(await range(page)).toEqual({ version: 1, cartes: ['construire-une-note'] });
     await page.locator('[data-to="reglage"]').click();
@@ -189,7 +189,7 @@ test('sans démarche choisie, l’accueil d’avant ; elle s’ajoute et se reti
     expect(erreurs).toEqual([]);
 });
 
-test('ajoutée au-dessus de la semaine, la démarche ne fait pas fuir la banque sous le doigt', async ({ page }) => {
+test('ajoutée, la démarche vient à l’écran ; retirée, la banque reste sous le doigt', async ({ page }) => {
     await ouvrir(page);
     await ajouterLaDemarche(page);
     await collerLaListe(page);
@@ -197,14 +197,23 @@ test('ajoutée au-dessus de la semaine, la démarche ne fait pas fuir la banque 
     await expect(page.locator('.auj-agenda')).toBeVisible();
     await page.locator('[data-to="reglage"]').click();
     const puce = page.locator('.aud-puce');
-    await puce.click();
-    await expect(page.locator('#aud')).toHaveCount(0);
     const haut = () => puce.evaluate((n) => n.getBoundingClientRect().top);
-    await puce.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().top - 500));
-    const avant = await haut();
-    await puce.evaluate((n) => n.click());
-    await expect(page.locator('#aud')).toHaveCount(1);
+    const sousLeDoigt = async () => {
+        await puce.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().top - 500));
+        const avant = await haut();
+        await puce.evaluate((n) => n.click());
+        return avant;
+    };
+    // Retirée : la puce touchée ne bouge pas.
+    const avant = await sousLeDoigt();
+    await expect(page.locator('#aud')).toHaveCount(0);
     expect(Math.abs((await haut()) - avant)).toBeLessThan(40);   // l'en-tête peut se resserrer (32 px)
+    // Ajoutée (Grégoire, 30 déc. 2026) : son titre et sa première étape sont à l'écran, sous l'en-tête collé.
+    await sousLeDoigt();
+    await expect(page.locator('#aud-titre')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.aud-etape').first()).toBeInViewport();
+    const cache = await page.evaluate(() => { const r = document.getElementById('aud-titre').getBoundingClientRect(); return !document.elementFromPoint(r.left + 5, r.top + r.height / 2).closest('#aud'); });
+    expect(cache, 'sous l’en-tête').toBe(false);
 });
 
 test('de la liste à la note : les écrans allégés sous la barre complète, le passage et le retour, puis le repli', async ({ page }) => {

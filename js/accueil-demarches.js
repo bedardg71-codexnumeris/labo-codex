@@ -37,7 +37,8 @@
         dates: 'Pose les dates de ton trimestre pour voir ton agenda ici.',
         // PROPOSÉS, à valider
         datesLien: 'Poser les dates',
-        ajouter: 'Ajouter', retirer: 'Retirer'
+        ajouter: 'Ajouter', retirer: 'Retirer',
+        banqueAide: 'Une démarche ajoutée se place en haut de l’accueil.'   // 30 déc. 2026
     });
 
     const VS = () => window.VueSimple;
@@ -149,7 +150,7 @@
         const cartes = etapes.map((e, i) => etapeHTML(demarche, e, i, laProchaine, i > 0 && etapes[i - 1].faite)).join('');
         const dates = !datesPosees && demarche.dates(etapes)
             ? `<p class="aud-dates"><span>${MOTS.dates}</span> <button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.poserLesDates" data-param="${esc(demarche.id)}">${MOTS.datesLien}</button></p>` : '';
-        return `<div class="aud-tete"><h3 class="aud-nom">${esc(demarche.titre)}</h3>${pliable ? boutonPliHTML(demarche, true) : ''}</div>
+        return `<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3>${pliable ? boutonPliHTML(demarche, true) : ''}</div>
             <p class="auj-attenue aud-phrase">${esc(demarche.phrase())}</p>
             <ol class="aud-etapes">${cartes}</ol>${dates}`;
     }
@@ -158,7 +159,7 @@
     function replieeHTML(demarche, etapes) {
         const maillons = etapes.map((e) => `<li class="aud-maillon${e.faite ? ' aud-etape--faite' : ''}"><button type="button" class="aud-maillon-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + e.id)}">
             <span class="aud-rang">${e.faite ? COCHE : ''}</span><span>${esc(e.titre)}${e.etat ? ` <span class="aud-maillon-etat">${esc(e.etat)}</span>` : ''}${e.faite ? '<span class="u-lecteur-ecran">, faite</span>' : ''}</span></button></li>`).join('');
-        return `<div class="aud-tete"><h3 class="aud-nom">${esc(demarche.titre)}</h3>
+        return `<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3>
                 <span class="aud-gestes">${boutonPliHTML(demarche, false)}<button type="button" class="btn btn-principal aud-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + demarche.suite.etape)}">${esc(demarche.suite.mot())}</button></span></div>
             <ol class="aud-maillons">${maillons}</ol>`;
     }
@@ -192,7 +193,7 @@
             const presente = la.includes(d.id);
             return `<button type="button" class="aud-puce" data-action="AccueilDemarches.basculer" data-param="${esc(d.id)}" aria-pressed="${presente}"><span>${esc(d.titre)}</span><span class="aud-puce-etat">${presente ? MOTS.retirer : MOTS.ajouter}</span></button>`;
         }).join('');
-        return `<h4 class="auj-to-banque-onglet">${MOTS.banque}</h4><div class="auj-to-puces">${puces}</div>`;
+        return `<h4 class="auj-to-banque-onglet">${MOTS.banque}</h4><p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p><div class="auj-to-puces">${puces}</div>`;
     }
 
     /* ============================ Gestes ============================ */
@@ -208,11 +209,25 @@
         if (haut !== null) window.scrollBy(0, apres.getBoundingClientRect().top - haut);
     }
 
-    /** Ajoute la démarche à l'accueil, ou l'en retire. */
+    /** Amène à l'écran la démarche qu'on vient d'ajouter : elle se place en haut, bien au-dessus de la banque. */
+    function montrer(id) {
+        const bloc = document.querySelector(`[data-demarche="${id}"]`);
+        if (!bloc) return;
+        bloc.querySelector('.aud-nom').focus({ preventScroll: true });
+        const premiere = !bloc.previousElementSibling || !bloc.previousElementSibling.matches('[data-demarche]');
+        const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        (premiere ? bloc.parentElement : bloc).scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' });
+    }
+
+    /**
+     * Ajoute la démarche à l'accueil, ou l'en retire. Ajoutée, la page y mène (Grégoire, 30 déc. 2026 : « on ne voit pas cet
+     * ajout ») ; retirée, la banque reste sous le doigt.
+     */
     function basculer(id) {
         if (!parId(id)) return;
         ecrire(avecOuSans(lire(), id), { geste: GESTE });
         redessiner(`.aud-puce[data-param="${id}"]`);
+        if (rangees(lire()).includes(id)) montrer(id);
     }
 
     function plier(id) {
