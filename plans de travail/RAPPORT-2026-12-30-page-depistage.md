@@ -82,3 +82,6 @@ Voisins sous Chromium : 59 verts. Sous WebKit Linux, trois essais ont dépassé 
 Captures : `/mnt/project-files/depistage/lot-7/vue-concise/`.
 
 Non essayé : iPad, Safari sur le Mac, données réelles.
+
+**Retouche de Grégoire, 30 déc., 13 h 27** (cmsg_01RKzinztM57Dr587zTUePXbSHveybqUf7K6yUM9D71E3X) : « qui » et « sur quoi » retirés des sous-titres P2 et P3, qui commencent par « d'après… ».
+Le reste de la vue concise lui convient.
