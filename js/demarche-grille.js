@@ -51,6 +51,17 @@
         sansTrimestreLien: 'Coller ma liste',
         nom: 'Nom de ta grille', nomExemple: 'Par exemple : Grille d’analyse',
         evalues: 'Ce que tu évalues', critere: (n) => `Critère ${n}`, critereExemple: 'Nom du critère',
+        // Demandés par Grégoire, 30 déc. 2026, 12 h 26 ; les deux notes et le bouton sont PROPOSÉS
+        type: 'Comment l’évalues-tu ?', typeDe: (nom) => `Comment évalues-tu ${nom} ?`,
+        types: [
+            { id: 'holistique', mot: 'Holistique : un niveau, d’un seul regard' },
+            { id: 'analytique', mot: 'Analytique : des points, élément par élément' },
+            { id: 'algorithmique', mot: 'Algorithmique : un compte, comme des erreurs sur des mots' }
+        ],
+        toutEnPoints: 'Un critère analytique se note en points : toute la grille compte alors en points.',
+        aRegler: 'À régler dans la fiche détaillée',
+        aReglerTexte: (noms) => `${noms} : ce que tu comptes et le calcul de la note.`,
+        reglerCalcul: 'Régler le calcul',
         ajouter: '+ Ajouter un critère', retirer: 'Retirer', creer: 'Créer ma grille',
         aucunCritere: 'Écris au moins un critère.',
         fiche: 'Voir la fiche détaillée',
@@ -210,13 +221,22 @@
     const champNomHTML = (nom, geste) => `<div class="vs-bloc groupe-form"><label for="dg-nom">${esc(MOTS.nom)}</label>
         <input type="text" id="dg-nom" class="controle-form" maxlength="200" value="${esc(nom)}" placeholder="${esc(MOTS.nomExemple)}" ${geste}><div id="dg-nom-retour"></div></div>`;
 
+    /** Le type d'un critère, sous son nom. Un critère d'avant les types se lit comme holistique (`estParNiveaux`). */
+    const typeHTML = (c, i, geste) => `<div class="dg-type"><label for="dg-type-${i}">${esc(MOTS.type)}</label><select id="dg-type-${i}" class="controle-form vs-select" data-param="${i}"
+        aria-label="${esc(MOTS.typeDe(nomDe(c) || MOTS.critere(i + 1).toLowerCase()))}" data-on-change="DemarcheGrille.${geste}">${MOTS.types.map((t) => `<option value="${esc(t.id)}"${t.id === typeDe(c) ? ' selected' : ''}>${esc(t.mot)}</option>`).join('')}</select></div>`;
+    const typeDe = (c) => (MOTS.types.some((t) => t.id === c.type) ? c.type : 'holistique');
+    const enPointsHTML = (criteres) => `<p class="vs-note" id="dg-points" role="status">${criteres.some((c) => typeDe(c) === 'analytique') ? esc(MOTS.toutEnPoints) : ''}</p>`;
+
     const ligneHTML = (nom, i, geste, retrait) => `<div class="dg-ligne"><input type="text" class="controle-form" maxlength="200" data-dg-critere="${i}" data-param="${i}" value="${esc(nom)}"
         aria-label="${esc(MOTS.critere(i + 1))}" placeholder="${esc(MOTS.critereExemple)}" ${geste}>${bouton(retrait, MOTS.retirer, { param: i, petit: true, aria: `${MOTS.retirer} : ${nom || MOTS.critere(i + 1)}` })}</div>`;
 
+    const critereHTML = (ligne, type) => `<div class="dg-critere">${ligne}${type}</div>`;
+    const critereVide = () => ({ nom: '', type: 'holistique' });
+
     function ideeHTML() {
-        const b = _brouillon || (_brouillon = { nom: '', criteres: [''] });
+        const b = _brouillon || (_brouillon = { nom: '', criteres: [critereVide()] });
         return `<h2 class="vs-titre">${esc(MOTS.etapes[0].titre)}</h2>${champNomHTML(b.nom, 'data-on-input="DemarcheGrille.noterNom"')}
-            <div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.evalues)}</h3>${b.criteres.map((c, i) => ligneHTML(c, i, 'data-on-input="DemarcheGrille.noterCritere"', 'oterDuBrouillon')).join('')}
+            <div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.evalues)}</h3>${b.criteres.map((c, i) => critereHTML(ligneHTML(c.nom, i, 'data-on-input="DemarcheGrille.noterCritere"', 'oterDuBrouillon'), typeHTML(c, i, 'noterType'))).join('')}${enPointsHTML(b.criteres)}
             ${bouton('ajouterAuBrouillon', MOTS.ajouter)}<div id="dg-retour"></div></div>
             <p class="vs-gestes">${bouton('creer', MOTS.creer, { plein: true })}${bouton('partir', MOTS.changer, { param: '' })}</p>`;
     }
@@ -246,10 +266,10 @@
     }
 
     function criteresHTML(g) {
-        const lignes = (g.criteres || []).map((c, i) => ligneHTML(nomDe(c), i, 'data-on-change="DemarcheGrille.nommerCritere"', 'retirerCritere')).join('');
+        const lignes = (g.criteres || []).map((c, i) => critereHTML(ligneHTML(nomDe(c), i, 'data-on-change="DemarcheGrille.nommerCritere"', 'retirerCritere'), typeHTML(c, i, 'changerType'))).join('');
         const plus = _neuf || !lignes ? `<div class="dg-ligne"><input type="text" id="dg-neuf" class="controle-form" maxlength="200" aria-label="${esc(MOTS.critere((g.criteres || []).length + 1))}" placeholder="${esc(MOTS.critereExemple)}" data-on-change="DemarcheGrille.nommerNouveau"></div>` : '';
         return `<h2 class="vs-titre">${esc(MOTS.etapes[0].titre)}</h2>${champNomHTML(g.nom, 'data-on-change="DemarcheGrille.renommer"')}
-            <div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.evalues)}</h3><div id="dg-retour"></div>${lignes}${plus}<p class="vs-gestes">${bouton('ajouterCritere', MOTS.ajouter)}${bouton('voirLaFiche', MOTS.fiche, { param: 'criteres' })}</p></div>`;
+            <div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.evalues)}</h3><div id="dg-retour"></div>${lignes}${enPointsHTML(g.criteres || [])}${plus}<p class="vs-gestes">${bouton('ajouterCritere', MOTS.ajouter)}${bouton('voirLaFiche', MOTS.fiche, { param: 'criteres' })}</p></div>`;
     }
 
     function etapeCriteresHTML() {
@@ -277,6 +297,12 @@
         return { id: ids.length === 1 ? ids[0] || '' : '' };
     }
 
+    /** Les critères algorithmiques : leur calcul se règle dans la fiche, qui a son atelier. */
+    function calculHTML(g) {
+        const noms = nommes(g.criteres).filter((c) => c.type === 'algorithmique').map(nomDe);
+        return !noms.length ? '' : `<div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.aRegler)}</h3><p class="vs-note">${esc(MOTS.aReglerTexte(noms.join(', ')))}</p>${bouton('voirLaFiche', MOTS.reglerCalcul, { param: 'ponderation' })}</div>`;
+    }
+
     function etapePonderationHTML() {
         const g = grille();
         const titre = `<h2 class="vs-titre">${esc(MOTS.etapes[1].titre)}</h2>`;
@@ -286,7 +312,7 @@
         const echelle = echelleDesNiveaux(g);
         const enTete = echelle && !collection('echellesTemplates').some((e) => e.id === echelle.id) ? `<option value="" selected disabled>${esc(MOTS.plusieursEchelles)}</option>` : '';
         const niveaux = !echelle ? '' : `<div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.niveaux)}</h3><p class="vs-note">${esc(MOTS.niveauxAide)}</p>${choixEchelleHTML(echelle.id, 'choisirEchelle', enTete)}${bouton('voirLaFiche', MOTS.decrire, { param: 'ponderation' })}</div>`;
-        return `${titre}<div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.poids)}</h3>${lignes}<p class="dg-total" id="dg-total" role="status">${totalHTML(g)}</p></div>${niveaux}`;
+        return `${titre}<div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.poids)}</h3>${lignes}<p class="dg-total" id="dg-total" role="status">${totalHTML(g)}</p></div>${niveaux}${calculHTML(g)}`;
     }
 
     /* ============================ Étape 3 : la production ============================ */
@@ -355,15 +381,16 @@
     }
 
     const noterNom = (el) => { _brouillon.nom = el.value; };
-    const noterCritere = (i, el) => { _brouillon.criteres[i] = el.value; };
-    function ajouterAuBrouillon() { _brouillon.criteres.push(''); rendre(); focus(`[data-dg-critere="${_brouillon.criteres.length - 1}"]`); }
-    function oterDuBrouillon(i) { _brouillon.criteres.splice(i, 1); if (!_brouillon.criteres.length) _brouillon.criteres.push(''); rendre(); }
+    const noterCritere = (i, el) => { _brouillon.criteres[i].nom = el.value; };
+    const noterType = (i, el) => { _brouillon.criteres[i].type = el.value; rendre(); focus(`#dg-type-${i}`); };
+    function ajouterAuBrouillon() { _brouillon.criteres.push(critereVide()); rendre(); focus(`[data-dg-critere="${_brouillon.criteres.length - 1}"]`); }
+    function oterDuBrouillon(i) { _brouillon.criteres.splice(i, 1); if (!_brouillon.criteres.length) _brouillon.criteres.push(critereVide()); rendre(); }
 
     async function creer() {
-        const noms = _brouillon.criteres.map((c) => c.trim()).filter(Boolean);
+        const criteres = nommes(_brouillon.criteres);
         dire('dg-nom-retour', '');
-        dire('dg-retour', noms.length ? '' : MOTS.aucunCritere, true);
-        const essai = noms.length ? await G().creer(_brouillon.nom, noms) : null;
+        dire('dg-retour', criteres.length ? '' : MOTS.aucunCritere, true);
+        const essai = criteres.length ? await G().creer(_brouillon.nom, criteres) : null;
         if (!essai) return;
         if (essai.refuse) { dire('dg-nom-retour', essai.refuse, true); focus('#dg-nom'); return; }
         if (!essai.id) { dire('dg-retour', MOTS.echecs.ecriture, true); return; }
@@ -415,6 +442,14 @@
         const r = await window.modifierCritereGrille(grille().id, i, 'nom', el.value.trim());
         window.marquerChampRefuse(el, r && r.refuse);
         if (r && r.ok) await G().suivre(grille().id);
+    }
+
+    /** Le type s'enregistre comme dans la fiche ; textes de niveaux et pondération restent. */
+    async function changerType(i, el) {
+        await window.modifierCritereGrille(grille().id, i, 'type', el.value);
+        await G().suivre(grille().id);
+        rendre();
+        focus(`#dg-type-${i}`);
     }
 
     function ajouterCritere() { _neuf = true; rendre(); focus('#dg-neuf'); }
@@ -534,9 +569,9 @@
     window.DemarcheGrille = {
         CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, grilleNee, suivreLEntete,
         accueil: () => afficherSection('accueil'), versLaListe: () => window.VueSimple.aller('classe'),
-        partir: unALaFois(partir), noterNom, noterCritere, ajouterAuBrouillon, oterDuBrouillon, creer: unALaFois(creer),
+        partir: unALaFois(partir), noterNom, noterCritere, noterType, ajouterAuBrouillon, oterDuBrouillon, creer: unALaFois(creer),
         choisirEchelleRencontre, copierEchelle, choisirFichier, importer: unALaFois(importer),
-        renommer, nommerCritere, ajouterCritere, nommerNouveau, retirerCritere: unALaFois(retirerCritere),
+        renommer, nommerCritere, changerType: unALaFois(changerType), ajouterCritere, nommerNouveau, retirerCritere: unALaFois(retirerCritere),
         peser, choisirEchelle: unALaFois(choisirEchelle), associer: unALaFois(associer), nouvelleProduction, voirLaFiche,
         pur: { nettoyer, grilleDuFichier, niveauxAbsents, echelleEnTexte }
     };

@@ -41,3 +41,12 @@ Une grille qui a un critère analytique se compte en points (règle existante) :
 - Bancs accordés : 1117 (2 → 3 naissances de critère), 522 lot 2c (17 → 19 écritures par la file), barème 1 (un lecteur de plus),
   accueil-demarches (la banque a deux puces). Aucun des quatre bancs réservés à la 1.314 n'est touché.
 - PAS éprouvés : Safari, l'iPad, un vrai fichier rendu par une IA, un tableau collé d'un bout à l'autre depuis la démarche.
+
+## Ajout, 30 déc. 2026, 12 h 26 : le type de chaque critère
+
+Demandé par Grégoire. Sous le nom de chaque critère, « Comment l'évalues-tu ? » : holistique (le choix de départ), analytique ou algorithmique. Le choix se fait avant la création de la grille, ou plus tard ; il s'enregistre par `modifierCritereGrille`, comme dans la fiche.
+
+- Un critère algorithmique : à l'étape « Ta pondération », « Régler le calcul » ouvre la fiche détaillée. La démarche ne vérifie pas que ce calcul est réglé.
+- Un critère analytique : toute la grille compte en points (règle de la fiche, #1103). La démarche le dit ; l'étape « Ta pondération » est alors cochée sans total de 100 %, comme dans la fiche.
+- Textes à valider : les deux notes et le bouton « Régler le calcul » (`MOTS`, js/demarche-grille.js).
+- Éprouvé sous Chromium seulement ; Safari et iPad non vus.

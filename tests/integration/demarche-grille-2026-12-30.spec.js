@@ -150,6 +150,46 @@ test('en chantier : nommée à l’accueil ; nom et critères se corrigent sur p
     expect(erreurs).toEqual([]);
 });
 
+test('le type de chaque critère : holistique au départ, choisi avant la création, changé ensuite ; le calcul mène à la fiche', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const type = (i) => page.locator(`#dg-type-${i}`);
+    await commencer(page);
+    await bouton(ecran(page), 'Écrire mes critères').click();
+    await page.locator('#dg-nom').fill('Grille mixte');
+    await page.locator('[data-dg-critere="0"]').fill('Idées');
+    await expect(type(0)).toHaveValue('holistique');
+    await bouton(ecran(page), '+ Ajouter un critère').click();
+    await page.locator('[data-dg-critere="1"]').fill('Langue');
+    await type(1).selectOption('algorithmique');
+    await expect(page.locator('[data-dg-critere="1"]')).toHaveValue('Langue');   // le choix ne perd pas les noms
+    await expect(page.locator('#dg-nom')).toHaveValue('Grille mixte');
+    await expect(page.locator('#dg-points')).toBeEmpty();
+    await capture(page, 'types-idee');
+    await bouton(ecran(page), 'Créer ma grille').click();
+
+    await expect(ecran(page).locator('.vs-titre')).toHaveText('Ta pondération');
+    await expect(ecran(page)).toContainText('Langue : ce que tu comptes et le calcul de la note.');
+    await capture(page, 'types-ponderation');
+    await peser(page, ['60', '40']);
+    const temoin = await page.evaluate(() => window.projectionAlgo.poserDefautNeuf({ type: 'algorithmique' }) || null);
+    const langue = (await laGrille(page)).criteres[1];
+    expect(langue.type).toBe('algorithmique');
+    if (temoin && temoin.modeleProjection) expect(langue.modeleProjection).toBe(temoin.modeleProjection);
+    await bouton(ecran(page), 'Régler le calcul').click();
+    await expect(page.locator('#nomGrilleTemplate')).toHaveValue('Grille mixte');
+
+    // changé après coup : le nom et la pondération restent ; un critère analytique met la grille en points, et on le dit
+    await page.locator('.dg-tete .bc-etape').first().click();
+    await type(0).selectOption('analytique');
+    await expect(page.locator('#dg-points')).toContainText('toute la grille compte alors en points');
+    expect((await laGrille(page)).criteres.map((c) => [c.nom, c.type, c.ponderation])).toEqual([['Idées', 'analytique', 60], ['Langue', 'algorithmique', 40]]);
+    await capture(page, 'types-criteres');
+    await ecran(page).locator('.bc-etape').nth(1).click();
+    await expect(page.locator('#dg-total')).toHaveText(/100 points/);
+    await expect(page.locator('#dg-echelle')).toHaveCount(0);   // plus aucun critère par niveaux
+    expect(erreurs).toEqual([]);
+});
+
 test('avec une IA : l’échelle d’abord, puis le fichier ; les trois types de critères entrent assainis et se pondèrent', async ({ page }) => {
     const erreurs = await ouvrir(page);
     await commencer(page);
@@ -242,7 +282,7 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         await ouvrir(page, { largeur, clair });
         const juger = async (nom) => {
             await sansDebordement(page);
-            const petits = await page.locator('#demarche-grille-contenu button:visible, [data-demarche="construire-une-grille"] button:visible').evaluateAll((n) => n.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
+            const petits = await page.locator('#demarche-grille-contenu button:visible, #demarche-grille-contenu select:visible, [data-demarche="construire-une-grille"] button:visible').evaluateAll((n) => n.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
             expect(petits).toEqual([]);
             await capture(page, `${nom}-${largeur}`);
         };

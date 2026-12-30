@@ -6882,10 +6882,10 @@ function refusDuNomDeGrille(nom, grilles, idActuel) {
     return (grilles || []).some(g => g && g.id !== idActuel && String(g.nom || '').trim() === n) ? REFUS_NOM_GRILLE.pris : '';
 }
 
-/** Un critère nommé, sans pondération encore : « à compléter », jamais zéro. */
-function _critereNomme(nom, grille) {
+/** Un critère nommé, sans pondération encore : « à compléter », jamais zéro. `type` : celui choisi, sinon celui de la grille. */
+function _critereNomme(nom, grille, type) {
     const c = {
-        id: genererIdUnique('CR_'), nom: String(nom).trim(), type: typeCritereParDefaut(grille), ponderation: null, description: '',
+        id: genererIdUnique('CR_'), nom: String(nom).trim(), type: TYPES_GRILLE.includes(type) ? type : typeCritereParDefaut(grille), ponderation: null, description: '',
         niveauSOLO: niveauSOLOCritereNeuf(observationSOLOActive())
     };
     poserPonderation(c, null);
@@ -6917,12 +6917,12 @@ async function _inscrireGrilleNeuve(batir) {
     return grille.id;
 }
 
-/** Une grille neuve : un nom, des critères nommés. Rend `{ id }` ou `{ refuse }`. */
-async function creerGrilleParEtapes(nom, noms) {
+/** Une grille neuve : un nom, des critères `{ nom, type }`. Rend `{ id }` ou `{ refuse }`. */
+async function creerGrilleParEtapes(nom, criteres) {
     let refuse = '';
     const id = await _inscrireGrilleNeuve((grilles) => {
         refuse = refusDuNomDeGrille(nom, grilles, null);
-        return refuse ? null : _grilleNeuve(nom, noms.map(n => _critereNomme(n, null)));
+        return refuse ? null : _grilleNeuve(nom, criteres.map(c => _critereNomme(c.nom, null, c.type)));
     });
     return refuse ? { refuse } : { id };
 }
