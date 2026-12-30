@@ -41,4 +41,10 @@ Contenu, sur `assemblage/1.316.0-2026-12-30` (sommet : le sha donné au lancemen
 
 ## Fait dans le nuage avant ce mandat
 
-@@FAIT@@
+- Réunion : jetons anti-cache d'index.html, registre des démarches (`js/accueil-demarches.js`) et son CSS. Chaque démarche porte son « − », ouverte ou repliée (essai unitaire neuf, contre-éprouvé). `_rafraichirLesDemarches` extrait de `_rafraichirVuesContextDependantes` (limite de complexité dépassée par la réunion).
+- Sommet de la 1.315.0 repris : 48a6247d7. S'il bouge encore, la branche le reprend avant le lancement.
+- Vitest entier vert après la release (17 561).
+- VRAIE mise à jour 1.315.0 vers 1.316.0 par « Recharger » (Chromium) : démo et petit groupe fictif ; aucune clé changée, aucun écart de calcul, réouverture sans réseau, aucune erreur de page.
+- Cinquante-trois bancs sous Chromium (touchés, neufs et voisins) : 340 verts, 17 rouges. Quinze sont rouges aussi sur la 1.315.0 pour la même instruction (`bareme-3-evaluer:160`, `bulle-et-bandeau:193`, `bulle-sur-telephone:129`, `dossiers-d-aide-1-290-reunir:78`, `en-tete-epure:29`, `:103` et `:129`, `ortho-lot-3-navigation-et-menu:77`, `ortho-menu-vue-orthopedagogie:183`) : ce sont des rouges de Chromium, PAS des rouges connus de Safari.
+- Les deux autres (`demarche-grille:281`, `demarche-cartouche:110`) lisaient l'écran ou les données avant la fin du redessin ou de l'écriture ; rouges aussi sur la branche de leur lot. Accordés (attente, même exigence) : 48 verts sur 48 en trois passages.
+- PAS joué : WebKit.
