@@ -758,9 +758,9 @@
             && !estSansNiveau(e) && (sansDonnee === '' || norme(e.niveau) !== sansDonnee));
     }
 
-    /** #1420 (30 déc. 2026) : les niveaux inscrits à une personne dans un ensemble, sans les annulés, du plus ancien au plus récent. */
+    /** #1420 (30 déc. 2026) : les niveaux inscrits à une personne (à toutes, sans `da`) dans un ensemble, sans les annulés, du plus ancien au plus récent. */
     function niveauxInscrits(liste, o) {
-        return _niveauxPoses(liste, o).filter(e => String(e.da) === String(o.da)).sort((a, b) => plusRecenteDAbord(b, a));
+        return _niveauxPoses(liste, o).filter(e => o.da === undefined || String(e.da) === String(o.da)).sort((a, b) => plusRecenteDAbord(b, a));
     }
 
     /**

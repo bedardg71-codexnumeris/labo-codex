@@ -599,7 +599,7 @@ const TOOLTIPS = {
     'tdb-patterns-sans-solo':
         'Progression sur tous les critères de ta grille de dépistage.',
     'tdb-rai':
-        'Niveau d\'intervention d’après la note du cours à ce jour, devant le seuil minimal de réussite de ton échelle (la note de passage, sans ce seuil). Sous ce seuil, niveau 2 ; niveau 3 avec une difficulté sur un critère de fondation. « Difficulté persistante » donne au moins le niveau 2, même avant la note. Le pattern des derniers artefacts (3 par défaut), qui lit tous les critères de ta grille de référence sauf ceux marqués « Aucun », nomme le besoin. Complémentaire au suivi des fondamentaux, qui cible uniquement les critères multistructurels.',
+        'Niveau d\'intervention d’après la note du cours à ce jour, devant le seuil minimal de réussite de ton échelle (la note de passage, sans ce seuil). Sous ce seuil, niveau 2 ; niveau 3 avec une difficulté sur un critère de fondation. En « Par standards », la note se lit aux cibles, à partir de trois cibles évaluées, et c’est une cible essentielle en difficulté persistante qui donne le niveau 3. « Difficulté persistante » donne au moins le niveau 2, même avant la note. Le pattern des derniers artefacts (3 par défaut), qui lit tous les critères de ta grille de référence sauf ceux marqués « Aucun », nomme le besoin. Complémentaire au suivi des fondamentaux, qui cible uniquement les critères multistructurels.',
     'tdb-intervenir':
         'Suivi de l\'apprentissage des fondamentaux (taxonomie SOLO) et répartition par niveaux d\'intervention RàI.',
     'tdb-interventions-rai':

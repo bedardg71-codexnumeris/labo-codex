@@ -224,15 +224,16 @@
     }
 
     /**
-     * La note que la section « Cibles » montre, pour les autres onglets. AFFICHAGE SEULEMENT : le classement RàI garde sa
-     * lecture (`noteDuCoursAffichee`), qui ne connaît que les productions.
-     * @returns {{texte:(string|null), methode:string}|null} null : pas « Par standards » ; `texte` null : aucune note à montrer
+     * La note que la section « Cibles » montre, pour les autres onglets.
+     * @returns {{texte:(string|null), provisoire:string, methode:string}|null} null : pas « Par standards » ; `texte` null : aucune
+     *   note à montrer ; `provisoire` : la phrase de la note provisoire (« Provisoire : 55 % sur 4 cibles de 5 »), ou ''
      */
     function noteDuCours(da) {
         const note = _noteDe(da);
         if (!note) return null;
         const plafonnee = !!(note.plafonnement && note.plafonnement.applique);
         return { texte: note.etat === window.NoteCibles.ETATS.NOTE ? pct(note.note) : null,
+            provisoire: window.TableauCibles ? window.TableauCibles.phraseProvisoire(note) : '',
             methode: MOTS.methode + (plafonnee ? MOTS.methodePlafonnee : '') };
     }
 

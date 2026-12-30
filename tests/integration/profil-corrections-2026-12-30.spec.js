@@ -6,7 +6,7 @@ import { entrerDansLaDemo } from './harness/parcours-de-comparaison.js';
 // le groupe « Par standards », où l'on pose des présences et une seule production évaluée ; le groupe hybride tel quel ;
 // le même sous une pratique cumulative fictive. Les règles sont en Vitest (tests/unit/profil-corrections-2026-12-30.test.js).
 
-const C1 = 'Des niveaux sont inscrits aux cibles. La RàI ne les lit pas encore.';
+const NIVEAU_1 = 'Niveau 1 - Universel';   // ↻ #1421, dépistage lot 3 : la RàI lit la note des cibles
 const C3 = 'Moyenne pondérée des niveaux retenus aux cibles';
 const ELEVE_CIBLES = '9700002';   // 77,5 % à l'onglet « Cibles »
 const ELEVE_HYBRIDE = 'DEMO004';
@@ -54,7 +54,7 @@ test.describe('Profil : ce qu\'il affirme est vrai', () => {
         expect(await page.evaluate((d) => ({ jugeable: depistagePeutJugerLaNonParticipation().possible, assiduite: calculerTousLesIndices(d).A }), ELEVE_CIBLES)).toEqual({ jugeable: true, assiduite: 100 });
 
         const accompagnement = await section(page, ELEVE_CIBLES, 'accompagnement');
-        await expect(accompagnement).toContainText(C1);
+        await expect(accompagnement).toContainText(NIVEAU_1);
         await expect(accompagnement).toContainText(C3);
         await expect(accompagnement).toContainText(/77,5\s%/);
         await expect(accompagnement).not.toContainText('Non-participation');

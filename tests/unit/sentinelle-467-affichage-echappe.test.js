@@ -118,9 +118,9 @@ const ADMISES = {
         '${outil.icone}',                                    // icônes <img> des outils et formes (OUTILS) : D.a
         '+ OUTILS.gomme.icone +'],                           // la Gomme de la barre (27 déc. 2026) : la même icône <img> d'OUTILS, une constante du code
     // ↻ 16 déc. 2026 (le dernier trait, 1.278) : à la BAISSE — l'icône du bouton Formes ou Lignes passe par `_iconeFamilleBarre`.
-    'js/wizard-pratique-v2.js': ['${opt.description}', '${opt.description}', '${badge.code}', '${badge.description}'],
+    'js/wizard-pratique-v2.js': ['${opt.description}', '${opt.description}', '${badge.code}', '${badge.description}']
     // ↑ définitions de l'assistant et TYPE_BADGES : tables du code
-    'js/profil-etudiant-sections-affichage.js': ['${niveauRai.description}']   // determinerNiveauRaiPedagogique : table du code
+    // ↻ #1421 (30 déc. 2026), à la BAISSE : la description du niveau RàI nomme des cibles en « Par standards » ; elle est échappée.
 };
 
 const CHAMPS = '(?:nom|titre|description|auteur|auteurOriginal|auteur_original|discipline|etablissement|objectif|tache|activiteApprentissage|licence|icone|code|lettre)';

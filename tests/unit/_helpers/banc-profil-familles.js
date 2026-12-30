@@ -51,13 +51,13 @@ const OBJETS = ['PratiqueManager', 'denotationJugements', 'modalitesEvaluation',
     'SEUILS_PAR_DEFAUT', '__audit', 'EnsemblesCibles', 'InscriptionsCibles', 'NoteCibles', 'ProfilCibles', 'ProductionDiagnostique'];
 
 /** Un groupe de trois ; Alice est évaluée sur P1, sauf avis contraire : c'est ce qui permet de juger la non-participation. */
-function banc(type, { inscriptions = [], copies = [copie(ALICE, 1)], productions = [prod(1), prod(2)], globaux = {}, configuration = {} } = {}) {
+function banc(type, { inscriptions = [], copies = [copie(ALICE, 1)], productions = [prod(1), prod(2)], globaux = {}, configuration = {}, cibles = CIBLES, echelle = ECHELLE } = {}) {
     const store = storeBase();
     store.test_groupesCours[0].pratiqueId = 'prat';
     store.test_pratiquesConfigurables = [{ id: 'prat', nom: 'Pratique du banc', type, calcul_note: { methode: METHODES[type] }, dansBibliotheque: true,
         configuration: Object.assign(clone(PRATIQUES[type]), configuration) }];
-    store.test_echellesTemplates = [clone(ECHELLE)];
-    store.test_ensemblesCibles = [{ id: ENS, coursId: null, cibles: clone(CIBLES) }];
+    store.test_echellesTemplates = [clone(echelle)];
+    store.test_ensemblesCibles = [{ id: ENS, coursId: null, cibles: clone(cibles) }];
     store.test_inscriptionsCibles = clone(inscriptions);
     store.test_productions = clone(productions);
     store.test_evaluationsSauvegardees = clone(copies);

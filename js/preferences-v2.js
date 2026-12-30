@@ -575,6 +575,7 @@
     const NOM_DE_LA_SOURCE = {
         'sous-la-ligne': 'note du cours à ce jour sous ton seuil',
         'sous-la-ligne-fondation': 'note du cours à ce jour sous ton seuil et critère de fondation en difficulté',
+        'sous-la-ligne-cible': 'note du cours à ce jour sous ton seuil et cible en difficulté persistante',   // #1421, « Par standards »
         'persistante': '«\u00a0Difficulté persistante\u00a0», note au-dessus de ton seuil',
         'persistante-avant-la-note': '«\u00a0Difficulté persistante\u00a0», avant la note du cours',
         'diagnostic': 'signalement diagnostique',

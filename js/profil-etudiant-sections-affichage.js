@@ -1212,16 +1212,17 @@ function genererSectionAccompagnement(da) {
                     <strong>Performance globale (P) :</strong> ${(() => {
                         const pct = indices.P;
 
+                        // #1419, #1421 : « Par standards », la note de l'onglet « Cibles » ; provisoire, elle se dit telle, quand le niveau la lit.
+                        const noteCibles = _noteDesCibles(da);
+                        const lue = { texte: noteCibles && (noteCibles.texte || (niveauRai.noteProvisoire ? echapperHtml(noteCibles.provisoire) : '')) };
+                        if (lue.texte) {
+                            return `${lue.texte}<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${noteCibles.methode}</span>`;
+                        }
                         // Lot N4 (#713) — UNE NOTE ABSENTE S'ÉCRIT « — », AVEC SA CAUSE. `indices.P` vaut alors le 0
                         // du stockage (#394) : l'écrire ici donnait « 0% » sous une note qui n'existe pas.
                         if (indices.noteConstructible === false) {
                             const cause = (typeof causeNoteNonConstructible === 'function') ? causeNoteNonConstructible(da) : null;
                             return '—' + (cause ? `<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${echapperHtml(cause)}</span>` : '');
-                        }
-                        // #1419 : « Par standards », la note de l'onglet « Cibles ». Le niveau RàI, lui, ne la lit pas encore.
-                        const noteCibles = _noteDesCibles(da);
-                        if (noteCibles && noteCibles.texte) {
-                            return `${noteCibles.texte}<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${noteCibles.methode}</span>`;
                         }
                         // Lot 3 des seuils, retouche : la carte lit la même note affichée que son niveau. Le motif, sous le pattern, dit pourquoi.
                         if (window.noteDuCoursAffichee(da, indices) === null) return '—';
@@ -1289,7 +1290,7 @@ function genererSectionAccompagnement(da) {
                     ${niveauRai.pattern}
                 </div>
 
-                <p class="profil-texte-detail">${niveauRai.description}</p>
+                <p class="profil-texte-detail">${echapperHtml(niveauRai.description)}</p>
                 ${niveauRai.defi !== 'Aucun' ? `<p class="u-texte-09 u-texte-gris" style="margin-top: 8px;"><strong>Défi principal :</strong> ${echapperHtml(niveauRai.defi)}</p>${(window.ProfilForcesDefis && Array.isArray(niveauRai.defiCriteres)) ? window.ProfilForcesDefis.criteresNourrisHTML(niveauRai.defiCriteres) : ''}` : ''}
                 <!-- #1084, 7.19 : la cause « Décrochage » (statut de la fiche, #554) se lit ici. Mots validés par Grégoire, 10 déc. 2026. -->
                 ${eleveEnDecrochage(da) ? `<p class="u-texte-09 u-texte-gris" style="margin-top: 8px;"><strong>Décrochage :</strong> la mobilisation passe avant les critères.</p>` : ''}

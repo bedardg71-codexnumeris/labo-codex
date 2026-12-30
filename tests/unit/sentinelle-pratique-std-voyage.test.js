@@ -121,7 +121,9 @@ describe('V2 · ce qui ne voyage jamais : les inscriptions, les annulations, rie
         for (const interdit of [ZOE, 'Remarque de Zoé', 'Erreur de saisie', 'I1', 'A1', 'inscription', 'annulation', 'Fictive']) expect(texte).not.toContain(interdit);
         const bagage = EC.emporter(clone(STD), 'src').configuration[EC.CHAMP_EMPORTE];
         expect(Object.keys(bagage).sort()).toEqual(['cibles', 'coursId', 'echelle']);
-        for (const c of bagage.cibles) expect(Object.keys(c).sort()).toEqual(['criteres', 'enonce', 'etiquette', 'id', 'poids', 'terminale']);
+        const CHAMPS = ['criteres', 'enonce', 'etiquette', 'id', 'poids', 'terminale'];
+        // ↻ #1421 : « essentielle » voyage aussi, chez la seule cible qui la porte.
+        expect(bagage.cibles.map(c => Object.keys(c).sort())).toEqual([CHAMPS, ['essentielle'].concat(CHAMPS).sort()]);
     });
 
     it('à l\'arrivée, seuls `ensemblesCibles` et `echellesTemplates` du trimestre ACTIF sont écrits ; la source ne l\'est jamais', async () => {

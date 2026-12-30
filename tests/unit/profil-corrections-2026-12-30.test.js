@@ -6,7 +6,7 @@
  * Sur les modules RÉELS (`_helpers/banc-profil-familles.js`) : le registre, les trois moteurs, les indices, le profil, l'Aperçu.
  *   P1  « Non-participation » : pas quand un niveau est inscrit aux cibles ; les cas voisins qui, eux, y restent ;
  *   P2  une production jugée par ses cibles dit « Niveau inscrit », pas « Non remis » ;
- *   P3  la fiche Performance et la carte RàI montrent la note des cibles ; le classement RàI ne bouge pas ;
+ *   P3  la fiche Performance et la carte RàI montrent la note des cibles ;
  *   P4  le rapport : ni « 0 % (0 / 0) », et une ligne par cible ;
  *   P5  « Calculée sur les N … » vient du calcul ;
  *   P6  un compte par sorte de jeton ;
@@ -18,12 +18,13 @@ import { describe, it, expect } from 'vitest';
 import { ALICE, BOREAL, CHLOE, PRATIQUES, prod, copie, I, annuler, banc, texte } from './_helpers/banc-profil-familles.js';
 
 const NON_PARTICIPATION = { niveau: 3, label: 'Non-participation' };
-const C1 = 'Des niveaux sont inscrits aux cibles. La RàI ne les lit pas encore.';
+// ↻ #1421 (dépistage lot 3) : la RàI lit les cibles ; le texte C1 (« ne les lit pas encore ») a laissé la place au compte.
+const EN_ATTENTE = 'La RàI lit la note à partir de deux cibles évaluées : 1 sur 2.';
 const C3 = 'Moyenne pondérée des niveaux retenus aux cibles';
 
 describe('P1 · « Non-participation » : un niveau inscrit aux cibles l\'écarte, et lui seul', () => {
     const attend = (b, da) => {
-        expect(b.win.determinerNiveauRaiPedagogique(da)).toMatchObject({ niveau: 0, label: 'En attente', description: C1 });
+        expect(b.win.determinerNiveauRaiPedagogique(da)).toMatchObject({ niveau: 0, label: 'En attente', description: EN_ATTENTE });
         expect(b.win.determinerCibleIntervention(da)).toMatchObject({ niveau: 0, cible: 'En attente' });
         expect(b.alerte(da)).toBe(0);
     };
@@ -32,7 +33,7 @@ describe('P1 · « Non-participation » : un niveau inscrit aux cibles l\'écart
         expect(b.win.determinerCibleIntervention(da)).toMatchObject({ niveau: 3, cible: 'Non-participation' });
         expect(b.alerte(da)).toBe(1);
     };
-    it('un niveau inscrit par une production : « En attente » et le texte C1, sur la carte, la cible et l\'alerte', () => {
+    it('un niveau inscrit par une production : « En attente » et le compte des cibles, sur la carte, la cible et l\'alerte', () => {
         attend(banc('cibles', { inscriptions: [I(BOREAL, 'cib-a', '3')] }), BOREAL);
     });
     it('S1 : un niveau inscrit par une observation ou une conversation, sans production, l\'écarte aussi', () => {
@@ -92,17 +93,17 @@ describe('P3 · la performance est la note des cibles', () => {
         expect(texte(b.interne.genererSectionMobilisationEngagement(BOREAL))).toContain(`Performance — • ${C3}`);
         expect(texte(b.interne.genererSectionAccompagnement(BOREAL))).toMatch(/Performance globale \(P\) : —/);
     });
-    it('affichage seulement : `noteDuCoursAffichee` ne répond toujours pas, aucun niveau RàI ne se calcule', () => {
+    it('↻ #1421 : la note des cibles est la note affichée, et le classement RàI la lit', () => {
         const b = banc('cibles', { inscriptions: [I(BOREAL, 'cib-a', '1'), I(BOREAL, 'cib-b', '1')] });
         expect(b.indices(BOREAL).P).toBe(25);
-        expect(b.win.noteDuCoursAffichee(BOREAL, b.indices(BOREAL))).toBe(null);
-        expect(b.win.determinerNiveauRaiPedagogique(BOREAL).niveau).toBe(0);
+        expect(b.win.noteDuCoursAffichee(BOREAL, b.indices(BOREAL))).toBe(25);
+        expect(b.win.determinerNiveauRaiPedagogique(BOREAL).niveau).toBe(2);
     });
     it('le second seuil plafonne : la méthode le dit', () => {
         const b = banc('cibles', { inscriptions: inscriptions() });
         const lire = b.win.NoteCibles.lireEleve;
         b.win.NoteCibles = Object.assign({}, b.win.NoteCibles, { lireEleve: (...a) => { const e = lire(...a); return Object.assign({}, e, { note: Object.assign({}, e.note, { plafonnement: { applique: true } }) }); } });
-        expect(b.win.ProfilCibles.noteDuCours(BOREAL)).toEqual({ texte: '87,5\u00A0%', methode: `${C3}, plafonnée par le second seuil` });
+        expect(b.win.ProfilCibles.noteDuCours(BOREAL)).toEqual({ texte: '87,5\u00A0%', provisoire: '', methode: `${C3}, plafonnée par le second seuil` });
     });
 });
 
