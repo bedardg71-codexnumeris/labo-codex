@@ -37,6 +37,9 @@ const EXCEPTIONS = [
     // en « Par standards », une pratique alternative ; sa bulle « La note du cours » nomme la note provisoire.
     { fichier: 'js/parcours-cibles.js', contient: 'peut montrer une note provisoire, calculée sur les cibles déjà évaluées', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'index.html', contient: 'ou de « Note provisoire » (pratique alternative), et retire la liste', nb: 1, motif: PRATIQUE_ALTERNATIVE },
+    // Accueil unique, lot D (30 déc. 2026) : titre validé mot pour mot par Grégoire à 9 h 55 ; l'écart avec le principe
+    // (en sommative, « Note actuelle du cours ») lui est signalé le même jour.
+    { fichier: 'index.html', contient: 'Comment passer des notes provisoires aux notes finales', nb: 1, motif: 'titre validé par Grégoire le 30 déc. 2026' },
     { fichier: 'js/accompagnement-contenu-terme.js', contient: 'ou de « Note provisoire » (pratique alternative), et ne listent plus', nb: 1, motif: PRATIQUE_ALTERNATIVE },
     { fichier: 'js/synthese-retroaction-rendu.js', contient: 'Note provisoire', nb: 4, motif: PRATIQUE_ALTERNATIVE },
     // (L'ancien neuvième parcours, « Mettre en place ta notation alternative », est retiré le 23 nov. 2026 : ses deux
