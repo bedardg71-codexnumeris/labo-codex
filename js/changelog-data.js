@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.315 (30 déc. 2026 : demandes n° 381, 382, 385 à 395, 397 et 400).
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.315.0 », à valider par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 13 h 28 (Toronto), tels que soumis à 13 h 25.
             version: '1.315',
             couleur: 'vert',
             titre: 'Un dépistage qui suit ta pratique de notation',
