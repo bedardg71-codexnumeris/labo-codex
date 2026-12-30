@@ -7,13 +7,14 @@ permissions:
   contents: read
 jobs:
   mesure:
-    name: PW ${{ matrix.pw }}, morceau ${{ matrix.m }}
-    runs-on: macos-15
+    name: PW ${{ matrix.pw }}, macOS ${{ matrix.os }}, passage ${{ matrix.m }}
+    runs-on: macos-${{ matrix.os }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        m: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        m: [1, 2]
+        os: ["15", "26"]
         pw: ["1.66.1", "1.60.0"]
     steps:
       - uses: actions/checkout@v4
@@ -27,4 +28,6 @@ jobs:
           npx playwright install webkit
       - name: Suite
         working-directory: tests
-        run: npx playwright test --project=webkit --trace off --reporter=list --shard=${{ matrix.m }}/10 || true
+        run: |
+          node integration/mesure-pointeur.mjs || true
+          npx playwright test entree-demo-2026-11-30 bulles-au-doigt-540 palette-retroaction-compacte pratique-std-voyage --project=webkit --trace off --retries=0 --repeat-each=3 --reporter=list || true
