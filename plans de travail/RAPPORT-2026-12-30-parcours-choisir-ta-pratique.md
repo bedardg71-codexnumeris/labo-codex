@@ -4,7 +4,9 @@
 
 PR n° 404, qui vise `main` parce que l'aperçu ne se bâtit que là. Aperçu : https://deploy-preview-404--codexnumeris-051225.netlify.app (dans la démo ou un espace vide, jamais le vrai codex).
 
-## À valider
+**Textes VALIDÉS par Grégoire le 30 déc. 2026 à 16 h 17 (« Textes validés »)**, en réponse à la liste ci-dessous ; lu comme valant pour les huit points. Fusion, version et mise en ligne : pas approuvées.
+
+## Points validés
 
 1. **Titre** : « Choisir ta pratique de notation ». Ligne du panneau : « Trois familles de pratiques : ce que chacune change pour l'étudiant·e et pour sa note. »
 2. **Place** : dixième et dernier, pour que les numéros cités par les autres parcours ne bougent pas. Suite suggérée : « Évaluer une première production ».
