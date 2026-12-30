@@ -37,7 +37,6 @@ async function ouvrir(page, html = LONGUE) {
     // L'interrupteur arrive éteint (16 nov. 2026, js/materiel-aide.js) : ici, la personne l'a laissé allumé.
     await page.addInitScript(() => {
         try { if (!localStorage.getItem('laboCodex.aideMateriel')) localStorage.setItem('laboCodex.aideMateriel', JSON.stringify({ ouvert: true })); } catch (e) { /* rien */ }
-        try { if (!localStorage.getItem('laboCodex.vue')) localStorage.setItem('laboCodex.vue', 'etendue'); } catch (e) { /* rien */ }
     });
     await ouvrirEspaceVide(page, L, { hauteur: H });
     await page.evaluate(() => naviguerVers('conception', 'materiel'));

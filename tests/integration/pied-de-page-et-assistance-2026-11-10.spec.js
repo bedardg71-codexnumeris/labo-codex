@@ -38,7 +38,6 @@ for (const largeur of [820, 390]) {
             page.on('pageerror', (e) => erreurs.push(e.message));
             await ouvrirEspaceVide(page, largeur, { hauteur: largeur === 390 ? 844 : 1180 });
             await poserLeTheme(page, theme);
-            expect(await page.evaluate(() => document.body.classList.contains('vue-simple'))).toBe(false);
 
             // a) Le pied de page.
             await page.evaluate(() => afficherSection('accueil'));

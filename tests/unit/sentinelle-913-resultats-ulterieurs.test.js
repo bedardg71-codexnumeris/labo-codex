@@ -74,7 +74,10 @@ describe('#1074 — les résultats ultérieurs NE PARTENT PLUS dans l\'export de
             const { texte, fichier } = await exporter(stock, reg);
             // Le nom ne reste que dans `meta.champs_retires`, qui dit le retrait : jamais comme clé.
             expect(texte).not.toMatch(/"resultats_ulterieurs"\s*:/);
-            for (const valeur of ['601-102-MQ', '601-103-MQ', '78.5', '51.25', '64.75']) expect(texte, valeur).not.toContain(valeur);
+            // L'heure de l'export est lue à part : « 04:42:51.256Z » contient « 51.25 » (rouge de hasard, PR 380, 30 déc. 2026).
+            expect(fichier.meta.date_export).toMatch(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/);
+            const sansHeure = texte.replace(fichier.meta.date_export, '');
+            for (const valeur of ['601-102-MQ', '601-103-MQ', '78.5', '51.25', '64.75']) expect(sansHeure, valeur).not.toContain(valeur);
             for (const e of fichier.observations.etudiants) expect(Object.keys(e)).not.toContain('resultats_ulterieurs');
         });
     }

@@ -110,7 +110,7 @@ function genererPortesCommencer() {
    « À propos » en bas, en quatre colonnes. ↻ 8 déc., 19 h 13 (Grégoire) : « Par où commencer ? » (les trois métiers)
    toujours en bas de la page, sous « À propos », hors de la carte qui se replie. `portes` ne sert plus qu'à l'accueil
    de secours (sans « Aujourd'hui »).
-   8 déc. 2026, 19 h 02 (Grégoire) : le même texte dans les trois vues (étendue, simple, orthopédagogie), écrit
+   8 déc. 2026, 19 h 02 (Grégoire) : le même texte à l'accueil et en orthopédagogie, écrit
    ici une seule fois ; `id` distingue les cartes, qui peuvent coexister dans la page. Repliable partout. La
    devise part : elle est dans le logo. */
 function genererBanniereBienvenue(options) {
@@ -120,7 +120,7 @@ function genererBanniereBienvenue(options) {
     const id = o.id || 'banniere-bienvenue';
     const replie = aproposReplie();
 
-    const html = `
+    return `
         <div class="banniere-bienvenue carte ${replie ? 'est-replie' : ''}${quatreColonnes ? ' banniere-bienvenue--quatre' : ''}${o.classe ? ` ${o.classe}` : ''}" id="${id}">
             <h2 class="banniere-bienvenue-tete"><button type="button" class="banniere-bienvenue-toggle" data-action="basculerBanniereBienvenue" aria-expanded="${replie ? 'false' : 'true'}" aria-controls="${id}-corps">
                 <span class="banniere-bienvenue-titre">À propos</span>
@@ -164,8 +164,6 @@ function genererBanniereBienvenue(options) {
             </div>
         </div>
     `;
-    // La vue simple n'a pas de présences (Grégoire, 9 déc. 2026, 9 h 25) : la phrase les y tait ; le texte reste écrit une fois.
-    return o.vueSimple ? html.replace('saisis les présences, ', '') : html;
 }
 
 /**
@@ -259,6 +257,12 @@ function rappelDesSuivis() {
 }
 
 function afficherAccueilContenu(conteneur) {
+    try {
+        if (window.AccueilDemarches) window.AccueilDemarches.mettreEnPlace();   // la première ouverture, une seule fois
+    } catch (e) {
+        console.warn('[Accueil] accueil de départ non posé', e);
+    }
+
     // « Aujourd'hui » (8 déc. 2026) : l'agenda de la
     // semaine, les trois blocs et les huit outils remplacent les tâches ; l'accueil d'avant (bannière, À propos) descend.
     let aujourdhui = '';
@@ -588,7 +592,7 @@ window.redessinerAccueilSiVisible = redessinerAccueilSiVisible;
 window.definirModeExpert = definirModeExpert;
 window.naviguerAccueilCarte = naviguerAccueilCarte;
 window.basculerBanniereBienvenue = basculerBanniereBienvenue;
-window.genererBanniereBienvenue = genererBanniereBienvenue;   // la vue simple et l'accueil d'orthopédagogie la lisent (8 déc. 2026)
+window.genererBanniereBienvenue = genererBanniereBienvenue;   // l'accueil d'orthopédagogie la lit (8 déc. 2026)
 window.ouvrirWizardPratique = ouvrirWizardPratique;
 window.fermerBandeauNavigateurAncien = fermerBandeauNavigateurAncien;
 window.navigateurTropAncien = navigateurTropAncien;   // fonction pure, lue par son banc

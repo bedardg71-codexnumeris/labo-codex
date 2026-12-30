@@ -362,15 +362,6 @@ function _rafraichirProfilEtudiantSiVisible() {
 }
 
 /**
- * Vue simple (9 nov. 2026) : le message nomme un objet de la vue étendue (« Groupe-cours activé ») ; l'écran de la vue
- * simple dit déjà ce qui vient de se passer (« Classe créée »). En vue étendue, rien ne change.
- */
-function _annoncerContexteActive(message) {
-    if (window.VueSimple && window.VueSimple.estSimple()) return;
-    notifications.succes(message);
-}
-
-/**
  * Consigne du 25 déc. 2026 — le groupe-cours qui devient actif est vérifié à son tour : ses notes rangées avant une
  * correction de calcul de Luciole sont recalculées, et la fenêtre « Des notes ont changé » s'ouvre s'il y a lieu
  * (js/notes-changees.js). Sans correction déclarée par la version, cet appel ne fait rien.
@@ -426,10 +417,11 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
     // #887 : le formulaire d'ajout d'élèves du Cadre nomme le cours actif — il vient de changer.
     if (typeof window.rafraichirRattachementEtudiantsV2 === 'function') window.rafraichirRattachementEtudiantsV2();
 
-    _annoncerContexteActive(messageNotification);
+    notifications.succes(messageNotification);
 
     // 13 déc. 2026 : l'accueil (agenda, « En attente », « Ce qui ressort ») lit le groupe actif ; il suit le changement.
     if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
+    if (window.VueSimple) window.VueSimple.suivreLEntete();   // l'étape d'une démarche affichée le suit aussi (29 déc. 2026)
 
     // Consigne du 25 déc. 2026 (js/notes-changees.js) : les notes d'un groupe ne se comparent qu'à SON calcul.
     _verifierLesNotesChangees();

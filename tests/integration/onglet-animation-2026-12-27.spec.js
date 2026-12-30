@@ -41,7 +41,7 @@ async function ouvrir(page, largeur, hauteur, { demo = true } = {}) {
     }
 }
 
-const barre = (page) => page.locator('.entete .navigation-principale:not(.navigation-vue-simple):not(.navigation-vue-ortho)');
+const barre = (page) => page.locator('.entete .navigation-principale:not(.navigation-vue-ortho)');
 const ongletAnimation = (page) => barre(page).locator('button[data-onglet="animation"]');
 const sousOnglet = (page, nom) => page.locator(`#sous-navigation button[data-sous-onglet="animation-${nom}"]`);
 const ouvrirMenu = async (page) => { await page.locator('#entete-menu-bouton').click(); await expect(page.locator('#entete-menu-panneau')).toBeVisible(); };
@@ -151,7 +151,7 @@ for (const largeur of [820, 1024, 1180]) {
         await ouvrir(page, largeur, 900);
         const m = await page.evaluate(() => {
             const r = (s) => document.querySelector(s).getBoundingClientRect();
-            const boutons = [...document.querySelectorAll('.entete .navigation-principale:not(.navigation-vue-simple):not(.navigation-vue-ortho) button')]
+            const boutons = [...document.querySelectorAll('.entete .navigation-principale:not(.navigation-vue-ortho) button')]
                 .filter((b) => b.offsetParent !== null).map((b) => b.getBoundingClientRect());
             return {
                 gauche: Math.min(...boutons.map((b) => b.left)), droite: Math.max(...boutons.map((b) => b.right)),
@@ -169,7 +169,7 @@ for (const largeur of [820, 1024, 1180]) {
     });
 }
 
-test('4 · le thème se change depuis le menu : vue étendue, vue simple, vue des services', async ({ page }) => {
+test('4 · le thème se change depuis le menu : accueil, vue des services', async ({ page }) => {
     test.setTimeout(180000);
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(String(e)));
@@ -192,15 +192,9 @@ test('4 · le thème se change depuis le menu : vue étendue, vue simple, vue de
         await expect(page.locator('body'), vue + ' : de retour au clair').toHaveClass(/mode-clair/);
     };
 
-    // L'espace vide s'ouvre en vue simple.
-    await expect(page.locator('body')).toHaveClass(/vue-simple/);
+    await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
     await expect(page.locator('.entete-actions > #btn-toggle-theme-nav'), 'plus de bouton dans la barre du haut').toHaveCount(0);
-    await allerEtRetour('vue simple');
-
-    await ouvrirMenu(page);
-    await page.locator('#menu-vue-etendue').click();
-    await expect(page.locator('body')).not.toHaveClass(/vue-simple/);
-    await allerEtRetour('vue étendue');
+    await allerEtRetour('accueil');
     // La ligne est juste avant « Réglages ».
     const lignes = await page.locator('#entete-menu-panneau > button').evaluateAll((l) => l.map((b) => b.id || b.getAttribute('data-param') || b.textContent.trim()));
     expect(lignes.indexOf('btn-toggle-theme-nav')).toBeGreaterThan(-1);

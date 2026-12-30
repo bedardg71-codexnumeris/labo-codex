@@ -398,7 +398,8 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
     it('problemes : le calendrier se construit à partir des trois dates obligatoires, à chaque changement', () => {
         const init = lire('js', 'trimestre-v2-init.js');
         const sauver = tranche(init, 'function sauvegarderCadreCalendrierV2(', '\n}');
-        expect(sauver).toMatch(/if \(cadre\.dateDebut && cadre\.finCours && cadre\.finTrimestre\) \{\s*if \(typeof genererCalendrierComplet === 'function'\) \{\s*genererCalendrierComplet\(\);/);
+        expect(sauver).toContain('return _ecrireLeCadreV2(cadre,');   // 29 déc. 2026 : l'écriture, partagée avec la page de la classe d'une démarche
+        expect(tranche(init, 'function _ecrireLeCadreV2(', '\n}')).toMatch(/if \(cadre\.dateDebut && cadre\.finCours && cadre\.finTrimestre\) \{\s*if \(typeof genererCalendrierComplet === 'function'\) \{\s*genererCalendrierComplet\(\);/);
         const libelles = ['v2-debutTrimestre', 'v2-finCours', 'v2-finTrimestre'].map((id) => {
             const champ = doc.getElementById(id);
             expect(champ.hasAttribute('required'), id).toBe(true);

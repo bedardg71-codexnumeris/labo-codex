@@ -125,9 +125,9 @@ describe('3 · la table des pages suit l’application', () => {
         expect(cles.filter((c) => c.startsWith('etendue|')).sort()).toEqual(attendues.sort());
     });
 
-    it('vue simple : les cinq écrans d’index.html', () => {
+    it('les quatre écrans allégés d’index.html', () => {
         const ecrans = [...html.matchAll(/id="section-simple-([a-z]+)" class="section section-vue-simple"/g)].map((m) => 'simple|' + m[1]);
-        expect(ecrans).toHaveLength(5);
+        expect(ecrans).toHaveLength(4);   // ↻ 30 déc. 2026 : l'accueil de la vue simple est retiré (accueil unique)
         expect(cles.filter((c) => c.startsWith('simple|')).sort()).toEqual(ecrans.sort());
     });
 
