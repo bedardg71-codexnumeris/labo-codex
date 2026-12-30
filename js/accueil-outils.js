@@ -233,7 +233,7 @@
     let parId = new Map();
     let choix = [];            // les cartes choisies montrées, dans l'ordre
     let reglage = false;
-    let passe = [];            // « Annuler » : les listes d'avant, la dernière au bout
+    let passe = [];            // « Annuler » : de quoi défaire chaque geste, le dernier au bout
     let glisse = null;         // le glissement en cours
     let attente = null;        // un appui qui n'est pas encore un glissement
     let silence = 0;           // jusqu'à quand un clic ne compte pas (il suit un glissement ou un appui long)
@@ -411,6 +411,8 @@
         const r = racine();
         if (!r) return;
         r.classList.toggle('auj-to--reglage', v);
+        const demarches = document.getElementById('aud');
+        if (demarches) demarches.classList.toggle('aud--reglage', v);
         r.querySelector('.auj-to-banque').hidden = !v;
         r.querySelector('[data-to="annuler"]').hidden = !v;
         r.querySelector('[data-to="depart"]').hidden = !v;
@@ -438,7 +440,8 @@
     /** Applique une liste neuve : la précédente va à « Annuler », on range, on redessine. */
     function appliquer(nouvelle, annonce) {
         if (nouvelle.join('|') === choix.join('|')) return;
-        passe.push(choix);
+        const avant = choix;
+        passe.push(() => { choix = avant.filter((id) => parId.has(id)); enregistrer(); rendre(); });
         choix = nouvelle;
         enregistrer();
         rendre();
@@ -472,9 +475,8 @@
 
     function annuler() {
         if (!passe.length) return;
-        choix = passe.pop().filter((id) => parId.has(id));
-        enregistrer();
-        rendre();
+        passe.pop()();
+        rendreLeReste();
     }
 
     const GESTES_DE_BOUTON = {
@@ -699,6 +701,9 @@
 
     window.AccueilOutils = {
         generer, ecranOuvert, remettreLeRedessin,
+        // Pour « Tes démarches », dans la même personnalisation : son état, « Annuler », l'avis du bas.
+        enReglage: () => reglage, avis,
+        noterPourAnnuler: (defaire) => { passe.push(defaire); },
         CLE, CLE_RECENTS, DELAI_RECENT, DEPART, DEPART_ALLEGE, poserLeDepartAllege, apresOuvertureDUnCodex, FICHES, MOTS, ANCIENS,
         pur: { banque, index, nettoyer, choisies, recentesAffichees, deplacer, retirer, ajouter, ranger, noterRecent, idDeLEcran, estLAccueil }
     };

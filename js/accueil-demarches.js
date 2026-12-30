@@ -38,6 +38,7 @@
         // PROPOSÉS, à valider
         datesLien: 'Poser les dates',
         ajouter: 'Ajouter', retirer: 'Retirer',
+        retiree: (t) => `${t} : retirée`,
         banqueAide: 'Une démarche ajoutée se place en haut de l’accueil.'   // 30 déc. 2026
     });
 
@@ -143,6 +144,9 @@
         </li>`;
     }
 
+    /** Le nom, et le « − » qui retire la démarche pendant qu'on personnalise l'accueil (Grégoire, 30 déc. 2026), comme pour un outil. */
+    const nomHTML = (demarche) => `<div class="aud-nom-ligne"><button type="button" class="auj-to-pastille" data-action="AccueilDemarches.retirer" data-param="${esc(demarche.id)}" aria-label="${esc(MOTS.retirer + ' ' + demarche.titre)}"><i></i></button><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3></div>`;
+
     const boutonPliHTML = (demarche, ouvert) => `<button type="button" class="auj-lien aud-pli" data-action="AccueilDemarches.plier" data-param="${esc(demarche.id)}" aria-expanded="${ouvert}">${ouvert ? MOTS.replier : MOTS.voir}</button>`;
 
     function ouverteHTML(demarche, etapes, pliable, datesPosees) {
@@ -150,7 +154,7 @@
         const cartes = etapes.map((e, i) => etapeHTML(demarche, e, i, laProchaine, i > 0 && etapes[i - 1].faite)).join('');
         const dates = !datesPosees && demarche.dates(etapes)
             ? `<p class="aud-dates"><span>${MOTS.dates}</span> <button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.poserLesDates" data-param="${esc(demarche.id)}">${MOTS.datesLien}</button></p>` : '';
-        return `<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3>${pliable ? boutonPliHTML(demarche, true) : ''}</div>
+        return `<div class="aud-tete">${nomHTML(demarche)}${pliable ? boutonPliHTML(demarche, true) : ''}</div>
             <p class="auj-attenue aud-phrase">${esc(demarche.phrase())}</p>
             <ol class="aud-etapes">${cartes}</ol>${dates}`;
     }
@@ -159,7 +163,7 @@
     function replieeHTML(demarche, etapes) {
         const maillons = etapes.map((e) => `<li class="aud-maillon${e.faite ? ' aud-etape--faite' : ''}"><button type="button" class="aud-maillon-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + e.id)}">
             <span class="aud-rang">${e.faite ? COCHE : ''}</span><span>${esc(e.titre)}${e.etat ? ` <span class="aud-maillon-etat">${esc(e.etat)}</span>` : ''}${e.faite ? '<span class="u-lecteur-ecran">, faite</span>' : ''}</span></button></li>`).join('');
-        return `<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3>
+        return `<div class="aud-tete">${nomHTML(demarche)}
                 <span class="aud-gestes">${boutonPliHTML(demarche, false)}<button type="button" class="btn btn-principal aud-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + demarche.suite.etape)}">${esc(demarche.suite.mot())}</button></span></div>
             <ol class="aud-maillons">${maillons}</ol>`;
     }
@@ -180,7 +184,8 @@
             const repliee = pliable && !deplis.has(d.id);
             return `<div${repliee ? ' class="aud-demarche--repliee"' : ''} data-demarche="${esc(d.id)}">${repliee ? replieeHTML(d, etapes) : ouverteHTML(d, etapes, pliable, datesPosees)}</div>`;
         }).join('');
-        const html = `<section class="aud" id="aud" aria-labelledby="aud-titre">
+        const reglage = !!window.AccueilOutils && window.AccueilOutils.enReglage();
+        const html = `<section class="aud${reglage ? ' aud--reglage' : ''}" id="aud" aria-labelledby="aud-titre">
             <h2 class="auj-section-titre aud-titre" id="aud-titre">${MOTS.titre} <span class="aud-precision">${MOTS.precision}</span></h2>${blocs}</section>`;
         return { html, repliee: toutesRepliables };
     }
@@ -219,15 +224,37 @@
         (premiere ? bloc.parentElement : bloc).scrollIntoView({ block: 'start', behavior: calme ? 'auto' : 'smooth' });
     }
 
+    /** Range le choix ; « Annuler » (accueil-outils.js) saura remettre celui d'avant, chaque démarche à sa place. */
+    function changer(id) {
+        const avant = rangees(lire());
+        window.AccueilOutils.noterPourAnnuler(() => {
+            ecrire({ version: 1, cartes: avant }, { geste: GESTE });
+            redessiner('[data-to="annuler"]');
+            if (avant.includes(id)) montrer(id);
+        });
+        ecrire(avecOuSans(lire(), id), { geste: GESTE });
+    }
+
+    const direRetiree = (id) => window.AccueilOutils.avis(MOTS.retiree(parId(id).titre));
+
     /**
-     * Ajoute la démarche à l'accueil, ou l'en retire. Ajoutée, la page y mène (Grégoire, 30 déc. 2026 : « on ne voit pas cet
-     * ajout ») ; retirée, la banque reste sous le doigt.
+     * Depuis la banque : ajoute la démarche à l'accueil, ou l'en retire. Ajoutée, la page y mène (Grégoire, 30 déc. 2026 :
+     * « on ne voit pas cet ajout ») ; retirée, la banque reste sous le doigt.
      */
     function basculer(id) {
         if (!parId(id)) return;
-        ecrire(avecOuSans(lire(), id), { geste: GESTE });
+        changer(id);
         redessiner(`.aud-puce[data-param="${id}"]`);
-        if (rangees(lire()).includes(id)) montrer(id);
+        if (rangees(lire()).includes(id)) montrer(id); else direRetiree(id);
+    }
+
+    /** Par le « − » de la démarche : la page ne bouge pas, le focus passe à la démarche qui reste, sinon à « Terminé ». */
+    function retirer(id) {
+        if (!parId(id) || !rangees(lire()).includes(id)) return;
+        changer(id);
+        window.redessinerAccueilSiVisible();
+        (document.querySelector('.aud .auj-to-pastille') || document.querySelector('[data-to="reglage"]')).focus({ preventScroll: true });
+        direRetiree(id);
     }
 
     function plier(id) {
@@ -249,5 +276,5 @@
         if (demarche) demarche.poserLesDates();
     }
 
-    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, plier, ouvrir, poserLesDates, pur: { rangees, avecOuSans, prochaine } };
+    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, retirer, plier, ouvrir, poserLesDates, pur: { rangees, avecOuSans, prochaine } };
 })();
