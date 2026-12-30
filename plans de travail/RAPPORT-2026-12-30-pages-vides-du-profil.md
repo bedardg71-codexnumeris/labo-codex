@@ -13,7 +13,7 @@ ligne). Version visée : 1.315. Fusion et mise en ligne non approuvées. Fiche #
 Affichage seulement : aucun calcul, aucune note, aucune donnée enregistrée. Les rapports et le PDF ne reprennent ni le module
 `ProfilForcesDefis` ni le graphique (vérifié au code). Les textes V1, V2, V3, V5 et V6 vivent dans `js/profil-forces-defis.js`, que les deux onglets lisent.
 
-## Les textes (à valider par Grégoire)
+## Les textes (validés par Grégoire, 29 déc., 21 h 02)
 
 - **V1**, ni critère ni cible : « Cette page montre où en est l'étudiant·e par critère ou par cible d'apprentissage. Elle se remplit avec des critères repris d'une production à l'autre ou avec des cibles d'apprentissage. Pour l'instant, ses résultats se lisent dans la note du cours. »
 - **V2**, « Par standards » sans cible : « Cette page montre où en est l'étudiant·e par cible d'apprentissage. Elle se remplit quand la pratique du groupe a des cibles et que des niveaux y sont inscrits. »
@@ -22,7 +22,7 @@ Affichage seulement : aucun calcul, aucune note, aucune donnée enregistrée. Le
 - **V5**, « Critères » en « Par standards », des cibles mais aucune production évaluée par critères : « Cette page trace les critères des productions évaluées. Les cibles se lisent dans « Forces et défis ». »
 - **V6** (ajouté au codage), « Critères » quand le cours a des critères mais que l'étudiant·e n'a aucune évaluation par critères : « Cette page trace les critères des productions évaluées. Elle se remplit avec une première évaluation par critères. »
 
-## Suppositions
+## Suppositions (validées par Grégoire, 29 déc., 21 h 02)
 
 - **S1.** V6 n'était pas dans la consigne : sans lui, l'onglet restait blanc en début de trimestre, ou aurait dit V1, qui aurait été faux.
 - **S2.** V3 paraît aussi quand l'échelle n'a qu'un seul seuil, si aucun des niveaux lus ne peut être situé. Dès qu'un seul l'est, V3 se tait.

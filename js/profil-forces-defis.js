@@ -55,7 +55,7 @@
             'echelle-introuvable': 'L’échelle est introuvable.'
         }),
         horsDepistage: 'non lu par le dépistage : complexité SOLO « Aucun »',
-        // Mots PROPOSÉS (V1, V2, V3, V5, V6 : plans de travail/RAPPORT-2026-12-30-pages-vides-du-profil.md). Pas validés.
+        // Mots VALIDÉS par Grégoire le 29 déc. 2026 (V1, V2, V3, V5, V6 : plans de travail/RAPPORT-2026-12-30-pages-vides-du-profil.md).
         vide: Object.freeze({
             sansObjet: 'Cette page montre où en est l’étudiant·e par critère ou par cible d’apprentissage. Elle se remplit avec des critères repris d’une production à l’autre ou avec des cibles d’apprentissage. Pour l’instant, ses résultats se lisent dans la note du cours.',
             sansCible: 'Cette page montre où en est l’étudiant·e par cible d’apprentissage. Elle se remplit quand la pratique du groupe a des cibles et que des niveaux y sont inscrits.',
