@@ -407,6 +407,12 @@ function _rafraichirOutilsAnimation() {
     }
 }
 
+/** L'étape d'une démarche affichée suit le groupe actif (29 et 30 déc. 2026). */
+function _rafraichirLesDemarches() {
+    if (window.DemarcheCadre) window.DemarcheCadre.suivreLEntete();   // 30 déc. 2026 : les démarches par objet
+    if (window.VueSimple) window.VueSimple.suivreLEntete();   // l'étape d'une démarche affichée le suit aussi (29 déc. 2026)
+}
+
 function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, regenererCalendrier) {
     const selectHeader = document.getElementById('selectGroupeCoursHeader');
     if (selectHeader) selectHeader.value = valeurHeader || '';
@@ -421,8 +427,7 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
 
     // 13 déc. 2026 : l'accueil (agenda, « En attente », « Ce qui ressort ») lit le groupe actif ; il suit le changement.
     if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
-    if (window.DemarcheCadre) window.DemarcheCadre.suivreLEntete();   // 30 déc. 2026 : les démarches par objet
-    if (window.VueSimple) window.VueSimple.suivreLEntete();   // l'étape d'une démarche affichée le suit aussi (29 déc. 2026)
+    _rafraichirLesDemarches();
 
     // Consigne du 25 déc. 2026 (js/notes-changees.js) : les notes d'un groupe ne se comparent qu'à SON calcul.
     _verifierLesNotesChangees();
