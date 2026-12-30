@@ -24,6 +24,8 @@ async function ouvrir(page, largeur = 1180, clair = false) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', (d) => d.accept().catch(() => {}));
+    // Le rappel de sauvegarde s'ouvre 1,5 s après un chargement avec des résultats et couvre la page : on le ferme par son bouton.
+    await page.addLocatorHandler(page.locator('#overlay-backup-reminder.actif'), () => page.locator('#modal-backup-reminder .modal-fermer').click());
     await page.setViewportSize({ width: largeur, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(indexHtml);
