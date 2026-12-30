@@ -2788,6 +2788,8 @@ function _celluleNoteProfil(ligne) {
     const norme = _celluleNoteNorme(ligne);
     if (norme) return norme;
     if (ligne.travailEnCours) return '<span class="badge-jeton badge-jeton-incomplet">Incomplet ; travail en cours</span>';
+    // #1419 (C2) : pas de copie évaluée, mais un niveau inscrit à une cible pour cette production.
+    if (ligne.niveauInscrit) return '<span class="u-texte-gris">Niveau inscrit</span>';
     const nonRemis = '<span class="badge-non-remis-wrapper"><span class="badge-jeton-titre">Non remis</span></span>';
     if (ligne.statutRemise === 'non-remis' || ligne.statutRemise === 'retard') return nonRemis;
     if (ligne.estNonRecevable) {
@@ -2925,6 +2927,7 @@ function genererSectionProductions(da) {
             ? _construireLigneProductionEvaluee(production, evaluation, indexArtefact)
             : _construireLigneProductionNonRemise(production, indexArtefact);
         ligne.norme = _normeDeLaProduction(norme, production);
+        ligne.niveauInscrit = !evaluation && !!(window.ProfilCibles && window.ProfilCibles.niveauInscrit(da, production.id));
         return ligne;
     });
 
