@@ -64,9 +64,7 @@ async function tientDansLaLargeur(page) {
 
 /** Depuis un espace vide : la vue simple s'ouvre ; le menu mène à la vue étendue ; l'accueil porte la question. */
 async function creerLeService(page) {
-    await expect(page.locator('body')).toHaveClass(/vue-simple/);
-    await page.locator('#entete-menu-bouton').click();
-    await page.locator('#menu-vue-etendue').click();
+    await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
     await expect(page.locator('#section-accueil')).toBeVisible();
     const porte = page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' });
     await porte.getByRole('button', { name: 'Commencer' }).click();
@@ -92,7 +90,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await creerLeService(page);
 
             // La vue : aucune barre de la vue étendue, les deux élèves sans dossier, rien d'écrit encore.
-            await expect(page.locator('.entete .navigation-principale:not(.navigation-vue-simple)')).toBeHidden();
+            await expect(page.locator('.entete .navigation-principale')).toBeHidden();
             await expect(page.locator('.entete-bas')).toBeHidden();
             await expect(vue(page).locator('#ortho-eleves-sans-dossier .ortho-ligne')).toHaveCount(2);
             expect(await stock(page)).toBe(null);
@@ -205,7 +203,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
                         const v = window.db.getSync(k, null); return Array.isArray(v) ? v.length > 0 : !!v; }),
                     // ↻ 14 déc. 2026 : `demo_dossiersService` vient du pack (le service fictif de la démo), comme les autres `demo_*`.
                     prefixees: cles.filter((k) => /dossiersService/.test(k) && k.indexOf('demo_') !== 0),
-                    // Rien ne mémorise la vue : aucune clé à son nom, et le choix de vue de l'appareil dit « etendue » (le clic du menu).
+                    // Rien ne mémorise la vue : aucune clé à son nom, ni au choix de vue d'avant l'accueil unique.
                     local: Object.keys(window.localStorage).filter((k) => /ortho/i.test(k)),
                     choix: window.localStorage.getItem(window.VueSimpleDonnees.CLE_CHOIX) };
             });
@@ -213,7 +211,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             expect(lu.trimestreActif).toBe('a2026_inscriptionsCibles');
             expect(lu.trimestre).toEqual([]);
             expect(lu.local).toEqual([]);
-            expect(lu.choix).toBe('etendue');
+            expect(lu.choix).toBe(null);
             expect(lu.stock.version).toBe(2);   // ↻ 2 déc. 2026 (amendement C)
             const service = Object.values(lu.stock.services)[0];
             expect(service.dossiers).toHaveLength(1);

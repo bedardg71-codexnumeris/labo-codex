@@ -47,9 +47,7 @@ const fenetre = (page) => page.locator('.oc-fenetre');
 const stock = (page) => page.evaluate(() => window.db.getSync('dossiersService', null));
 
 async function creerLeService(page) {
-    await expect(page.locator('body')).toHaveClass(/vue-simple/);
-    await page.locator('#entete-menu-bouton').click();
-    await page.locator('#menu-vue-etendue').click();
+    await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
     const porte = page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' });
     await porte.getByRole('button', { name: 'Commencer' }).click();
     await page.locator('#rencontres-dateDebut').fill('2026-08-24');

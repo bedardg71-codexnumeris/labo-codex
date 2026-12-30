@@ -1,7 +1,7 @@
 /**
  * VUE SIMPLE (lot « Vue simple », consigne de Cowork du 9 nov. 2026) — les fonctions pures et la navigation.
  *
- * A. La règle de la vue par défaut : application vide, démonstration, codex importé, choix explicite.
+ * A. L'accueil de départ : application vide, démonstration, vue simple d'avant, choix explicite (accueil unique, 30 déc. 2026).
  * B. La navigation de la vue étendue est IDENTIQUE avant et après le lot : entrées, ordre, sous-sections
  *    (figées à l'état de `b6d5926`, la base du lot) ; `js/config.js` et `js/navigation.js` n'ont pas bougé d'un octet.
  * C. La liste collée : DA, nom, prénom ; rien n'est inventé.
@@ -31,71 +31,52 @@ chargerScript('js/trimestre-v2-etudiants.js', {
 }, W);
 const D = chargerScript('js/vue-simple-donnees.js', {}, W).VueSimpleDonnees;
 
-describe('A. La vue au démarrage', () => {
-    it('aucun trimestre : l\'application est vide, la vue est simple', () => {
-        expect(D.applicationVide([])).toBe(true);
-        expect(D.vueAuDemarrage({ choix: null, vide: true, demoOuverte: false })).toBe('simple');
-    });
+describe('A. L\'accueil de départ (accueil unique, 30 déc. 2026)', () => {
+    const allege = (o) => D.accueilAllege(Object.assign({ choix: null, vide: false, pilote: false, marque: null }, o));
 
-    it('la démonstration ne compte pas comme des données', () => {
+    it('une application vide reçoit l\'accueil allégé ; la démonstration ne compte pas comme des données', () => {
+        expect(D.applicationVide([])).toBe(true);
         expect(D.applicationVide([{ id: 'demo', isDemo: true }])).toBe(true);
         expect(D.applicationVide([{ id: 'autre', isDemo: true }])).toBe(true);
+        expect(allege({ vide: true })).toBe(true);
     });
 
-    it('un trimestre hors démonstration compte comme des données, même sans étudiant·es (décision de Cowork, 9 nov. 2026)', () => {
+    it('un trimestre hors démonstration compte comme des données, même sans étudiant·es : l\'accueil ne bouge pas', () => {
         expect(D.applicationVide([{ id: 'h2027', actif: true }])).toBe(false);
         expect(D.applicationVide([{ id: 'demo', isDemo: true }, { id: 'a2026', actif: false }])).toBe(false);
-        expect(D.vueAuDemarrage({ choix: null, vide: false, demoOuverte: false })).toBe('etendue');
+        expect(allege({})).toBe(false);
     });
 
-    it('la vue voyage avec le fichier : sans choix sur l\'appareil, un fichier marqué « simple » s\'ouvre en vue simple', () => {
-        expect(D.vueAuDemarrage({ choix: null, vide: false, demoOuverte: false, marque: 'simple' })).toBe('simple');
-        expect(D.vueAuDemarrage({ choix: null, vide: false, demoOuverte: false, marque: 'etendue' })).toBe('etendue');
-        expect(D.vueAuDemarrage({ choix: null, vide: false, demoOuverte: false, marque: null })).toBe('etendue');
-        // 22 déc. 2026 : l'écran « Captation » (1.283.0) est retiré. Un appareil qui l'avait pris garde « captation » dans
-        // son choix local (le STOCK, hors des données) : ce mot ne vaut plus aucun choix, la règle ordinaire s'applique.
-        expect(D.VUES.CAPTATION).toBeUndefined();
-        expect(D.vueAuDemarrage({ choix: 'captation', vide: false, demoOuverte: false, marque: null })).toBe('etendue');
-        expect(D.vueAuDemarrage({ choix: 'captation', vide: true, demoOuverte: false, marque: null })).toBe('simple');
-        // Le choix fait sur l'appareil prime toujours.
-        expect(D.vueAuDemarrage({ choix: 'etendue', vide: false, demoOuverte: false, marque: 'simple' })).toBe('etendue');
+    it('qui vivait dans la vue simple le reçoit, avec ou sans données ; qui avait choisi la vue étendue, jamais', () => {
+        for (const vide of [true, false]) {
+            expect(allege({ choix: 'simple', vide }), String(vide)).toBe(true);
+            expect(allege({ choix: 'etendue', vide }), String(vide)).toBe(false);
+        }
+    });
+
+    it('sans choix sur l\'appareil, la marque d\'un fichier d\'avant décide ; le choix de l\'appareil prime', () => {
+        expect(allege({ marque: 'simple' })).toBe(true);
+        expect(allege({ marque: 'etendue' })).toBe(false);
+        expect(allege({ choix: 'etendue', marque: 'simple' })).toBe(false);
         expect(D.CLE_MARQUE).toBe('vueDuFichier');
+        // Un mot qui n'a jamais été, ou n'est plus, un choix (« captation », retiré le 22 déc. 2026) ne vaut aucun choix.
+        expect(allege({ choix: 'captation' })).toBe(false);
+        expect(allege({ choix: 'captation', vide: true })).toBe(true);
     });
 
-    it('la marque s\'écrit dans le fichier à l\'enregistrement, jamais par l\'écran ni à la bascule ; une fusion ne l\'importe pas', () => {
-        const ecran = lire('js/vue-simple.js');
-        expect(ecran).not.toMatch(/db\.(set|setSync|modifier)\([^)]*CLE_MARQUE/);
-        const codex = lire('js/codex.js');
-        expect(codex).toContain('donnees[window.VueSimpleDonnees.CLE_MARQUE] = window.VueSimple.vueCourante();');
-        expect(tranche(codex, 'async function genererCodex(', 'zip.file(NOM_DONNEES, json);')).toContain('_marquerLaVue(donnees);');   // posée avant que le fichier soit écrit
-        // À l'ouverture d'un fichier, la marque arrive dans la base avec ses données ; à la fusion, elle est « de l'appareil » :
-        // ni importée, ni mise en conflit.
-        expect(tranche(codex, 'var REGLAGES_DE_L_APPAREIL = [', '];')).toContain("'vueDuFichier'");
+    it('sous un banc (navigateur piloté), sans choix : l\'accueil d\'avant, pour que les bancs existants gardent leur écran', () => {
+        expect(allege({ vide: true, pilote: true })).toBe(false);
+        expect(allege({ choix: 'simple', vide: true, pilote: true })).toBe(true);
     });
 
-    it('le choix de l\'utilisateur prime, dans les deux sens', () => {
-        expect(D.vueAuDemarrage({ choix: 'simple', vide: false, demoOuverte: false })).toBe('simple');
-        expect(D.vueAuDemarrage({ choix: 'etendue', vide: true, demoOuverte: false })).toBe('etendue');
-        expect(D.vueAuDemarrage({ choix: 'simple', vide: true, demoOuverte: true })).toBe('simple');
-    });
-
-    it('sans choix, la démonstration ouverte donne la vue étendue (elle ne s\'ouvre que de là)', () => {
-        expect(D.vueAuDemarrage({ choix: null, vide: true, demoOuverte: true })).toBe('etendue');
-    });
-
-    it('sous un banc (navigateur piloté), sans choix : la vue étendue, pour que les bancs existants gardent leur écran', () => {
-        expect(D.vueAuDemarrage({ choix: null, vide: true, demoOuverte: false, pilote: true })).toBe('etendue');
-        expect(D.vueAuDemarrage({ choix: 'simple', vide: true, demoOuverte: false, pilote: true })).toBe('simple');
-    });
-
-    it('un choix illisible ne vaut pas un choix', () => {
-        expect(D.vueAuDemarrage({ choix: 'autre chose', vide: true, demoOuverte: false })).toBe('simple');
-    });
-
-    it('le choix reste sur l\'appareil : sa clé n\'est écrite que dans localStorage, jamais par `db`', () => {
-        const ecran = lire('js/vue-simple.js');
-        expect(ecran).toContain('window.localStorage.setItem(D().CLE_CHOIX');
-        expect(ecran).not.toMatch(/db\.(set|setSync|modifier)\([^)]*CLE_CHOIX/);
+    it('le choix et la marque d\'avant ne sont plus que lus : aucun module ne les écrit ni ne les efface', () => {
+        for (const f of ['js/vue-simple.js', 'js/vue-simple-donnees.js', 'js/accueil-demarches.js', 'js/accueil-outils.js', 'js/codex.js', 'js/accueil.js']) {
+            const source = lire(f);
+            expect(source, f).not.toMatch(/(setItem|removeItem|setSync|modifier|\bset|delete)\([^)\n]*(CLE_CHOIX|CLE_MARQUE|laboCodex\.vue'|vueDuFichier)/);
+            expect(source, f).not.toMatch(/\[[^\]\n]*CLE_MARQUE\]\s*=/);
+        }
+        // À la fusion de deux codex, la marque d'un fichier d'avant est « de l'appareil » : ni importée, ni mise en conflit.
+        expect(tranche(lire('js/codex.js'), 'var REGLAGES_DE_L_APPAREIL = [', '];')).toContain("'vueDuFichier'");
     });
 });
 
@@ -175,36 +156,35 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         expect(entrees).toEqual(BARRE_FIGEE.map((e) => e.split(':')[0]));
     });
 
-    it('la barre de la vue simple est une AUTRE barre, à cinq entrées, dont les sections existent', () => {
-        const barre = html.match(/<nav class="navigation-principale navigation-vue-simple"[^>]*>([\s\S]*?)<\/nav>/);
-        expect(barre).not.toBeNull();
-        const entrees = boutonsDe(barre[1]).map((e) => e.split(':')[0]);
-        expect(entrees).toEqual(D.ECRANS.map((e) => 'simple-' + e));
-        entrees.forEach((e) => expect(html).toContain(`id="section-${e}"`));
+    it('une seule barre (accueil unique, 30 déc. 2026) ; les quatre écrans allégés ont leur section, hors de la barre', () => {
+        expect(html.match(/<nav class="navigation-principale/g)).toHaveLength(1);
+        expect(D.ECRANS).toEqual(['classe', 'pratique', 'resultats', 'note']);
+        expect([...html.matchAll(/id="section-simple-([a-z]+)"/g)].map((m) => m[1])).toEqual([...D.ECRANS]);
     });
 
-    it('le menu : les lignes d\'avant, dans l\'ordre, puis un filet, puis les deux lignes des vues', () => {
+    it('le menu : les lignes d\'avant, dans l\'ordre, puis un filet, puis les lignes de la vue d\'un service', () => {
         const menu = html.match(/<div id="entete-menu-panneau"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>/)[1];
         const lignes = [...menu.matchAll(/<button [^>]*data-action="([A-Za-z.]+)"(?: data-param="([a-z]+)")?/g)].map((m) => [m[1], m[2]].filter(Boolean).join(':'));
         // ↻ 16 nov. 2026 (#1283) : les deux lignes de la démo, après « Assistance » ; la vue simple les masque comme les autres.
         expect(lignes).toEqual(['ouvrirPanneauAssistance', 'explorerDonneesDemo', 'desactiverModeDemo', 'afficherSection:aide', 'ouvrirModalRapportBug', 'ouvrirModalSoutien',
             'basculerTheme',   // ↻ 27 déc. 2026 : le thème, venu de la barre du haut, juste avant « Réglages » (décision de Grégoire)
-            'afficherSection:reglages', 'VueSimple.basculer:simple', 'VueSimple.basculer:etendue',
+            'afficherSection:reglages',   // ↻ 30 déc. 2026 : les deux lignes de la bascule des vues, retirées (accueil unique)
             // ↻ 2 déc. 2026 (orthopédagogie, lot 1) : après un second filet, les deux lignes de la vue d'orthopédagogie ; une seule se voit,
             // et seulement sur un service (css/orthopedagogie.css). Les lignes d'avant n'ont pas bougé.
             'HoteOrthopedagogie.versVue', 'HoteOrthopedagogie.versEtendue']);
             // ↻ 7 déc. 2026 (orthopédagogie, lot 3 de la navigation) : la ligne « Parcours guidé » (`ParcoursOrthopedagogie.lancer`),
             // ajoutée le 2 déc., est retirée : le parcours est offert par « Assistance », dans la vue. Les lignes d'avant n'ont pas bougé.
         expect(menu.indexOf('entete-menu-filet')).toBeGreaterThan(menu.indexOf('data-param="reglages"'));
-        expect(menu.indexOf('entete-menu-filet')).toBeLessThan(menu.indexOf('menu-vue-simple'));
+        expect(menu).not.toContain('menu-vue-simple');
     });
 
-    it('le masquage vit dans la feuille de la vue simple : chaque vue cache la barre et la ligne de menu de l\'autre', () => {
-        const css = lire('css/vue-simple.css');
-        expect(css).toContain('body:not(.vue-simple) .navigation-vue-simple');
-        expect(css).toContain('body:not(.vue-simple) #menu-vue-etendue');
-        expect(css).toContain('body.vue-simple .navigation-principale:not(.navigation-vue-simple)');
-        expect(css).toContain('body.vue-simple #entete-menu-panneau > :not(#menu-vue-etendue)');
+    it('plus rien ne masque une vue pour l\'autre : aucune règle, aucun module ne connaît la classe `vue-simple` du corps de page', () => {
+        for (const f of ['css/vue-simple.css', 'css/accueil-aujourdhui.css', 'css/orthopedagogie.css', 'styles.css', 'index.html']) {
+            expect(lire(f).replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, ''), f).not.toMatch(/body(:not\()?\.vue-simple|navigation-vue-simple|vue-posee/);
+        }
+        for (const f of ['js/vue-simple.js', 'js/codex.js', 'js/tableau-cibles.js', 'js/accompagnement.js', 'js/orthopedagogie/hote-orthopedagogie.js']) {
+            expect(lire(f), f).not.toMatch(/classList\.(toggle|add|contains)\('vue-simple'|estSimple|vueCourante|motDuLieu/);
+        }
     });
 });
 
@@ -643,12 +623,10 @@ describe('E. La vue simple ne nomme rien qui n\'existe pas', () => {
         const ecran = lire('js/vue-simple.js');
         // Le titre de l'accueil, changé par Grégoire le 10 nov. 2026 (13 h 39). La note de confidentialité (13 h 53) est
         // partie le 8 déc. 2026 (19 h 02) : la vue simple prend l'« À propos » de la vue étendue, « Un accès sécuritaire » compris.
-        expect(ecran).toContain("titreAccueil: 'La notation alternative, simplifiée'");
         expect(ecran).not.toContain('confidentialite');
-        expect(ecran).toContain("boutonSauvegarder: 'Sauvegarder'");
-        expect(ecran).toContain("phraseSauvegarder: 'Tes données restent dans ce navigateur. Enregistre-les dans un fichier, ton codex, pour ne pas les perdre et pour les rouvrir ailleurs.'");
-        expect(ecran).toContain("vueSimple: 'Vue simple'");
-        expect(ecran).toContain("vueEtendue: 'Vue étendue'");
+        // ↻ 30 déc. 2026 (accueil unique) : la phrase est au menu Codex, tant qu'aucun codex n'est ouvert ; les noms des vues sont partis.
+        expect(lire('js/codex.js')).toContain("<p class=\"codex-statut-phrase\">Tes données restent dans ce navigateur. Enregistre-les dans un fichier, ton codex, pour ne pas les perdre et pour les rouvrir ailleurs.</p>");
+        expect(tranche(ecran, 'const MOTS = Object.freeze({', '    /**\n     * Le seul point d\'écriture de HTML').replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n')).not.toMatch(/vue (simple|étendue)/i);
         // Arrêtés le 9 nov. 2026, 19 h 35 : la carte 4, et « étudiant·e » partout (jamais « élève »).
         expect(ecran).toContain("texte: 'Vois la note de chaque étudiant·e et exporte-les en CSV, prêtes pour ton relevé.'");
         expect(ecran).toContain("sousTitreAccueil: 'Quatre étapes, de ta liste d’étudiant·es à ta note finale.'");

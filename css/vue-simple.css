@@ -1,50 +1,10 @@
 /* ===============================
-   VUE SIMPLE (lot « Vue simple », 9 nov. 2026)
-   La classe « vue-simple » du <body> masque ce que la vue simple ne montre pas. Rien n'est retiré du DOM.
+   LES ÉCRANS ALLÉGÉS (lot « Vue simple », 9 nov. 2026) : les étapes de la démarche « Construire une note »
    Design : celui de l'application (design-system.html) — jetons de couleur, d'espacement et de rayon,
-   .btn, .controle-form, .groupe-form ; les étapes reprennent les portes de l'accueil (colonnes séparées par un filet).
+   .btn, .controle-form, .groupe-form ; les choix reprennent les portes de l'accueil (colonnes séparées par un filet).
    =============================== */
 
-/* ---------- Ce que chaque vue masque ---------- */
-
-body:not(.vue-simple) .navigation-vue-simple,
-body:not(.vue-simple) #menu-vue-etendue,
-body:not(.vue-simple) .codex-menu-item--simple,
-body.vue-simple .navigation-principale:not(.navigation-vue-simple),
-body.vue-simple .entete-bas,
-body.vue-simple #entete-menu-panneau > :not(#menu-vue-etendue),
-body.vue-simple .codex-menu > .codex-menu-item:not(.codex-menu-item--simple),
-body.vue-simple .codex-menu > .codex-menu-sep,
-body.vue-simple #bandeau-mise-a-jour [data-action="afficherModalNouveautes"] {
-    display: none !important;
-}
-
-/* LE THÈME RESTE DANS LE MENU (27 déc. 2026) : le bouton clair/sombre a quitté la barre du haut pour le menu, et la règle
-   ci-dessus cache toutes ses lignes sauf « Vue étendue ». Sans cette exception, la vue simple perdrait le geste. Même
-   poids que la règle ci-dessus : c'est l'ordre qui tranche. */
-body.vue-simple #entete-menu-panneau > #btn-toggle-theme-nav {
-    display: flex !important;
-    min-height: 46px;   /* le plancher des cibles de la vue simple (44 px ailleurs dans le menu) */
-}
-
-/* Sous le seuil où la barre principale se retire (779 px), la barre de la vue simple passe sur une seconde rangée. */
-@media (max-width: 779px) {
-    body.vue-simple .entete-ligne1 {
-        height: auto;
-        row-gap: 0;
-        padding-top: 6px;
-    }
-
-    body.vue-simple .entete-ligne1 .navigation-vue-simple {
-        display: block;
-        grid-column: 1 / -1;
-        grid-row: 2;
-        justify-self: stretch;
-        overflow-x: auto;
-    }
-}
-
-/* ---------- Le menu : la bascule ---------- */
+/* ---------- Le menu : la ligne de la vue d'un service ---------- */
 
 .entete-menu-filet {
     height: 1px;
@@ -66,19 +26,6 @@ body.vue-simple #entete-menu-panneau > #btn-toggle-theme-nav {
 .entete-menu-sous {
     font-size: var(--taille-petit);
     opacity: 0.75;
-}
-
-/* ---------- Le menu « Sauvegarder » ---------- */
-
-body.vue-simple .codex-menu {
-    width: 300px;
-}
-
-.vs-phrase-sauvegarder {
-    margin: 0 0 6px;
-    font-size: var(--taille-controle);
-    line-height: 1.45;
-    color: var(--texte-principal);
 }
 
 /* ---------- Les pages ---------- */
@@ -194,7 +141,7 @@ body.vue-simple .codex-menu {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* ---------- Les étapes de l'accueil, les trois modèles ---------- */
+/* ---------- Les trois familles, les trois modèles ---------- */
 
 .vs-etapes {
     list-style: none;
@@ -206,9 +153,6 @@ body.vue-simple .codex-menu {
     border: 1px solid var(--bordure-claire);
     border-radius: var(--radius-grand);
 }
-
-/* (8 déc. 2026) : la note de confidentialité est devenue la 4e colonne de « À propos ». */
-.vs-apropos { margin-top: 40px; }
 
 .vs-etapes--trois {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -229,10 +173,10 @@ body.vue-simple .codex-menu {
     border-left: 1px solid var(--bordure-claire);
 }
 
-/* #1146 (14 déc. 2026) : le numéro et la coche des cartes de l'accueil (`.vs-etape-rang`) ont laissé la place à la
-   chaîne d'étapes commune (js/chaine-etapes.js), posée au-dessus des cartes. */
+/* #1146 (14 déc. 2026) : la chaîne d'étapes commune (js/chaine-etapes.js), au-dessus de chaque écran. */
 .vs-chaine {
     margin: 16px 0 0;
+    justify-content: safe center;   /* trop large pour un téléphone : elle défile depuis sa première étape */
 }
 
 /* Comme tout ce qui se touche en vue simple : 46 px au moins (vue-simple.spec.js, cibles tactiles). */
@@ -794,17 +738,12 @@ body.vue-simple .codex-menu {
 .vs-page .vs-choix,
 .vs-page .vs-ajout > summary,
 .vs-page .tn-reglages,
-.vs-page .tn-production-regler,
-.navigation-vue-simple button,
-body.vue-simple .codex-menu-item--simple,
-body.vue-simple .btn-codex-header,
-body.vue-simple .entete-bouton-icone {
+.vs-page .tn-production-regler {
     min-height: 46px;
 }
 
 .vs-page .vs-petit,
-.vs-page .tn-reglages,
-body.vue-simple .entete-bouton-icone {
+.vs-page .tn-reglages {
     min-width: 46px;
 }
 
@@ -842,4 +781,66 @@ body.vue-simple .entete-bouton-icone {
 .vs-page .tn-note {
     width: 9.5rem;
     min-width: 9.5rem;   /* la largeur seule suffit (break-test du 10 nov. : sans ce bloc, deux productions visibles) */
+}
+
+/* ---------- Dans la vue étendue : les étapes d'une démarche de l'accueil (29 déc. 2026) ---------- */
+
+/* L'écran se redessine à chaque geste : la chaîne n'y rejoue pas son entrée. */
+.vs-chaine--ecran .bc-etape { animation: none; }
+
+/* « Vue concise » / « Vue détaillée » (30 déc. 2026, js/vues-ecrans.js) : en haut des deux vues, à la même place. */
+.vc-selecteur {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: 12px auto 16px;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: 12px;
+}
+
+.vc-choix {
+    min-height: 46px;
+    padding: 0 18px;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: var(--taille-controle);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.vc-choix[aria-pressed="true"] {
+    border-color: var(--accent-primaire);
+    background: transparent;
+    background: color-mix(in srgb, var(--accent-primaire) 18%, transparent);
+    font-weight: 600;
+}
+
+.vc-choix:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+}
+
+/* La vue concise posée dans un onglet : le contenu détaillé se tait. */
+.vc-concise > :not(.vc-hote) { display: none !important; }
+
+/* Un parcours guidé vise la vue détaillée : il n'offre pas d'en sortir. */
+.parcours-actif .sous-section > .vc-tete { display: none; }
+
+/* « Étape suivante » : le seul bouton plein, sous la chaîne, à la même place d'une étape à l'autre. */
+.vs-suite { margin: 12px 0 18px; }
+
+.vs-suite:empty { display: none; }
+
+.vs-dates { margin-bottom: 14px; }
+
+.vs-dates-champs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px 16px;
+    margin-top: 8px;
 }

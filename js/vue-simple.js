@@ -1,18 +1,20 @@
 /**
- * VUE SIMPLE — l'écran (lot « Vue simple », consigne de Cowork du 9 nov. 2026)
+ * LES ÉCRANS ALLÉGÉS — liste, pratique, résultats, note (nés avec la « vue simple », 9 nov. 2026)
  *
- * Rapport : `plans de travail/RAPPORT-2026-11-09-vue-simple.md`. Fonctions pures : `vue-simple-donnees.js`.
+ * Rapports : `plans de travail/RAPPORT-2026-11-09-vue-simple.md`, `RAPPORT-2026-12-30-accueil-unique-lot-c.md`. Fonctions
+ * pures : `vue-simple-donnees.js`.
  *
- * Deux vues, « Vue simple » et « Vue étendue » (arrêté par Grégoire). La vue simple réduit l'application à une fonction :
- * passer de résultats non sommatifs à une note chiffrée. Elle MASQUE, elle ne retire rien : classe, pratique, productions
- * et résultats s'écrivent aux clés de la vue étendue, par ses chemins (`creerTrimestre`, `CoursEntite.creer`,
- * `modifierEtAnnoncer`, `PratiqueManager.changerPratiqueActive`, le tableau de notation). Basculer n'écrit rien dans les
- * données : le choix de la vue vit dans `localStorage`, hors de `db`.
+ * Quatre écrans pour passer de résultats non sommatifs à une note chiffrée : les étapes de la démarche « Construire une
+ * note » de l'accueil (`accueil-demarches.js`). La vue simple, sa barre et la bascule des vues sont retirées depuis l'accueil
+ * unique (30 déc. 2026) ; ses écrans, ses mots et son nom de module restent. Un écran allégé montre moins, il ne range rien
+ * à part : classe, pratique, productions et résultats s'écrivent aux clés des écrans complets, par leurs chemins
+ * (`creerTrimestre`, `CoursEntite.creer`, `modifierEtAnnoncer`, `PratiqueManager.changerPratiqueActive`, le tableau de
+ * notation). Dans les commentaires d'avant cette date, « vue étendue » veut dire ces écrans complets.
  *
- * LA RÈGLE (arrêtée par Grégoire) : la vue simple ne nomme rien qui n'existe pas dans les données de l'utilisateur.
+ * LA RÈGLE (arrêtée par Grégoire) : un écran allégé ne nomme rien qui n'existe pas dans les données de l'utilisateur.
  *
- * `js/config.js` et `js/navigation.js` (zones protégées) NE SONT PAS TOUCHÉS : cinq sections neuves dans index.html
- * (`#section-simple-*`), une seconde barre de navigation, une classe sur `<body>`. `afficherSection` les affiche telles quelles.
+ * `js/config.js` et `js/navigation.js` (zones protégées) NE SONT PAS TOUCHÉS : quatre sections dans index.html
+ * (`#section-simple-*`), que `afficherSection` affiche telles quelles.
  *
  * MOTS : ceux marqués « ARRÊTÉ » sont de Grégoire, mot pour mot. Tous les autres sont PROPOSÉS (Cowork ou Claude Code) et
  * attendent sa validation ; ils sont listés au rapport, un par ligne.
@@ -25,12 +27,19 @@
 
     const MOTS = Object.freeze({
         // ARRÊTÉ par Grégoire, mot pour mot (9 nov. 2026)
-        // VALIDÉ par Grégoire (10 nov. 2026, 13 h 39), à la place de « Ta notation alternative ».
-        titreAccueil: 'La notation alternative, simplifiée',
-        boutonSauvegarder: 'Sauvegarder',
-        phraseSauvegarder: 'Tes données restent dans ce navigateur. Enregistre-les dans un fichier, ton codex, pour ne pas les perdre et pour les rouvrir ailleurs.',
-        vueSimple: 'Vue simple',
-        vueEtendue: 'Vue étendue',
+        // DÉMARCHE « Construire une note » (accueil unique, lots A et B) : VALIDÉS par Grégoire le 29 déc. 2026, 16 h 58.
+        // Retouches demandées par Grégoire après son premier essai (29 déc. 2026, 18 h 09 et 18 h 12) ; mots PROPOSÉS.
+        etapeSuivante: 'Étape suivante :',
+        dates: {
+            titre: 'Les dates de ton trimestre',
+            champs: { dateDebut: 'Début du trimestre', finCours: 'Fin des cours réguliers', finTrimestre: 'Fin du trimestre' },
+            aide: 'Elles servent à montrer ton agenda à l’accueil. Elles valent pour tous tes groupes de ce trimestre.',
+            manque: 'Il faut les trois dates pour montrer ton agenda.',
+            ordre: 'Ces dates ne se suivent pas : le début, puis la fin des cours, puis la fin du trimestre.',
+            enregistrees: 'Dates enregistrées.',
+            echec: 'Les dates n’ont pas pu être enregistrées.'
+        },
+        classeTexteAvecDates: 'Pose les dates de ton trimestre et colle ta liste d’étudiant·es : DA, nom, prénom.',
         // ARRÊTÉ par Grégoire (9 nov. 2026, 19 h 35) : « étudiant·e », « étudiant·es » partout en vue simple, jamais « élève » ;
         // le texte de la carte 4, mot pour mot.
         sousTitreAccueil: 'Quatre étapes, de ta liste d’étudiant·es à ta note finale.',
@@ -92,7 +101,6 @@
         classeInactifs: (n) => `${n} personne${n > 1 ? 's' : ''} de ta liste ${n > 1 ? 'ont' : 'a'} le statut « Inactif » : mise${n > 1 ? 's' : ''} de côté.`,
         classeCreee: (n) => `Classe créée : ${n} étudiant·e${n > 1 ? 's' : ''}.`,
         classeAjoutes: (n, deja) => `${n} étudiant·e${n > 1 ? 's' : ''} de plus dans ta classe.` + (deja ? ` ${deja} y ${deja > 1 ? 'étaient' : 'était'} déjà.` : ''),
-        classeSuite: 'Choisir ma pratique',
         classeEnDemo: 'La démonstration est ouverte. Quitte-la pour créer ta classe.',
         classeEchec: 'La classe n’a pas pu être créée.',
         // — le groupe
@@ -101,7 +109,7 @@
         groupeAutrePratique: 'autre pratique',
         // ↻ 22 nov. 2026 : groupeMotAutres, pratiqueAutre et tableau.autreFamille nomment les trois modèles (proposés par
         // Claude Code, acceptés par Grégoire le 22 nov. ; TEXTES-2026-11-22-vue-simple-porte-par-standards.md, V2, V5, V6).
-        groupeMotAutres: 'Un groupe dont la pratique n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) se suit en vue étendue.',
+        groupeMotAutres: 'Un groupe dont la pratique n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) se suit dans la vue détaillée.',
         sansClasse: 'Commence par ta classe : colle ta liste d’étudiant·es.',
         sansClasseLien: 'Coller ma liste',
         // — Pratique
@@ -186,7 +194,7 @@
         cibleRetirer: 'Retirer',
         ciblesEnregistrees: 'Cibles enregistrées.',
         ciblesAucune: 'Ta pratique n’a pas encore de cible.',
-        ciblesEtendue: 'Les énoncés, les poids et les cibles terminales se règlent en vue étendue.',
+        ciblesEtendue: 'Les énoncés, les poids et les cibles terminales se règlent dans la vue détaillée.',
         // Les critères d'une cible (22 nov. 2026, décision de Grégoire, 9 h 14) : les textes ACCEPTÉS du lot 1 (21 nov. ;
         // TEXTES-2026-11-20-par-standards-lot-1.md, B3, B15, B17, B18, B19), les mêmes qu'en vue étendue (editeur-cibles.js).
         criteresChamp: 'Critères, un par ligne',
@@ -194,14 +202,14 @@
         critereAjouter: '+ Ajouter un critère',
         critereRetirer: 'Retirer ce critère',
         criteresAide: 'Les critères essentiels sont ceux sans lesquels une cible n’est pas acquise.',
-        ciblesPoidsRegles: 'Les poids de tes cibles ont été réglés en vue étendue : ils restent tels quels.',
+        ciblesPoidsRegles: 'Les poids de tes cibles ont été réglés dans la vue détaillée : ils restent tels quels.',
         // 30 nov. 2026 : la phrase « Pour chaque cible, le niveau retenu est le meilleur que l’étudiant·e a démontré. » est retirée :
         // la règle est un réglage, que le bloc « Quels résultats comptent dans la note ? » dit (`NoteCibles.TEXTES_REGLE`).
-        niveauxCiblesAide: 'Ces niveaux se règlent en vue étendue.',
+        niveauxCiblesAide: 'Ces niveaux se règlent dans la vue détaillée.',
         noteCiblesTitre: 'La note',
         noteCibles: 'La moyenne des niveaux retenus de tes cibles. Tant qu’une cible n’a aucun niveau, la note attend : les cibles en attente sont nommées.',
-        noteCiblesSeuil: 'Un second seuil, réglé en vue étendue, peut plafonner la note.',
-        noteCiblesFinales: 'Notes finales (vue étendue) : une cible sans niveau compte pour 0\u00a0%.',
+        noteCiblesSeuil: 'Un second seuil, réglé dans la vue détaillée, peut plafonner la note.',
+        noteCiblesFinales: 'Notes finales (vue détaillée) : une cible sans niveau compte pour 0\u00a0%.',
         pratiqueModele: 'Famille',   // ↻ amendement 4 (29 nov. 2026) ; avant : « Modèle »
         // LA REPRISE, au réglage (amendement 4, textes de Grégoire). `enregistree` : PROPOSÉ par Claude Code, à relire.
         reprise: {
@@ -251,8 +259,8 @@
         // Validé par Grégoire le 6 déc. 2026 (3 h 10), lus par l'enseignant·e. `regleAutre` REVIENT à la phrase d'avant le lot « fermer la
         // notation » (le mot proposé le 4 déc., « Ce réglage de ta pratique ne se change pas dans la vue simple. », n'est pas retenu).
         // `pratiqueAutre` garde la phrase proposée le 4 déc., validée telle quelle.
-        regleAutre: 'La règle de cette pratique se change en vue étendue.',
-        pratiqueAutre: 'Les réglages de cette pratique ne se changent pas dans la vue simple.',
+        regleAutre: 'La règle de cette pratique se change dans la vue détaillée.',
+        pratiqueAutre: 'Les réglages de cette pratique ne se changent pas dans cet écran.',
         // — les niveaux (standards)
         niveauxTitre: 'Tes niveaux',
         // VALIDÉE par Grégoire, mot pour mot (9 nov. 2026, 20 h 55) : plus de « sur 100 », un niveau peut valoir davantage.
@@ -308,19 +316,19 @@
         // ACCEPTÉ par Grégoire, mot pour mot (22 nov. 2026, 9 h 12 ; ↻ 9 h 54, « des productions ou des résultats ») : là où « Changer de modèle » ne s'offre plus parce que le
         // groupe a des productions (par standards : des niveaux inscrits). Le bouton qui suit reprend `groupeNouveau`.
         pratiqueFigee: 'Ce groupe a déjà des productions ou des résultats : sa pratique de notation ne change plus de famille. Pour essayer une autre famille, crée un groupe d’essai.',   // ↻ amendement 5
-        pratiqueAutre: 'La pratique de ce groupe n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) : elle se règle en vue étendue.',
+        pratiqueAutre: 'La pratique de ce groupe n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) : elle se règle dans la vue détaillée.',
         /* UNE CUMULATIVE QUI N'INSCRIT PAS EN POINTS (2 déc. 2026, cas vécu par un testeur : les deux vues se renvoyaient l'une
            à l'autre). Textes posés par Cowork, à relire par Grégoire. Le geste n'est dit que s'il est possible (l'inscription
            n'est pas figée) ; ses deux titres entre guillemets sont `inscription.points` et `inscription.titre`, lus ici. */
-        pratiqueSansPoints: 'Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit en vue étendue.',
-        pratiqueSansPointsGeste: (enPoints, titre) => `Pour inscrire tes résultats ici, ouvre sa fiche en vue étendue et choisis « ${enPoints} » sous « ${titre} ».`,
+        pratiqueSansPoints: 'Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit dans la vue détaillée.',
+        pratiqueSansPointsGeste: (enPoints, titre) => `Pour inscrire tes résultats ici, ouvre sa fiche dans la vue détaillée et choisis « ${enPoints} » sous « ${titre} ».`,
         pratiqueSuite: 'Ouvrir le tableau',
         pratiqueEchec: 'La pratique n’a pas pu être enregistrée.',
         reglePartagee: (n) => `Ce réglage vaut pour les ${n} groupes qui ont cette pratique.`,
         // — Résultats (le tableau garde ses mots validés ; ceux-ci remplacent les messages qui nomment la vue étendue)
         tableau: {
             aucunePratique: 'Ce groupe n’a pas encore de pratique de notation. Choisis d’abord ta pratique : le tableau suivra sa règle.',   // ↻ amendement 5
-            autreFamille: 'Le tableau sert aux pratiques par standards, par spécifications et par niveaux (cumulatives ou hybrides). La pratique de ce groupe se suit en vue étendue.',
+            autreFamille: 'Le tableau sert aux pratiques par standards, par spécifications et par niveaux (cumulatives ou hybrides). La pratique de ce groupe se suit dans la vue détaillée.',
             aucunEleve: 'Ce groupe n’a pas encore d’étudiant·es. Colle ta liste pour remplir le tableau.',
             aucuneProduction: 'Ton tableau n’a pas encore de colonne. Ajoute ta première production : un nom et une date.'
         },
@@ -352,15 +360,13 @@
         noteTitre: 'Ta note finale',
         noteIntro: 'La note de chaque étudiant·e, construite par la règle de ta pratique à partir des résultats du tableau.',
         noteColonnes: ['Étudiant·e', 'Note'],
+        // LE STATUT DES NOTES (Grégoire, 29 déc. 2026, 21 h 15 : un bouton dans l'étape, pas un passage automatique). Le nom du
+        // premier bouton est celui qu'il a lu ; les autres mots sont PROPOSÉS.
+        notesRendreFinales: 'Rendre les notes finales',
+        notesRouvrir: 'Rouvrir les notes',
+        notesManquants: (n) => `Résultats encore à saisir : ${n}.`,
+        notesPlusieursGroupes: (n) => `Ce choix vaut pour les ${n} groupes qui ont cette pratique.`,
         noteSansEleve: 'Aucune note à montrer : ce groupe n’a pas encore d’étudiant·es.',
-        // — Sauvegarder
-        sauvegarderEnregistrer: 'Enregistrer dans un fichier',
-        sauvegarderOuvrir: 'Ouvrir un fichier…',
-        sauvegardeAJour: 'Ton fichier est à jour.',
-        sauvegardePasAJour: 'Ton fichier n’a pas tes derniers changements.',
-        // — le menu
-        sousVueEtendue: 'Toutes les fonctions',   // PROPOSÉ par Cowork
-        sousVueSimple: 'Ta notation seulement'    // PROPOSÉ par Cowork
     });
 
     /**
@@ -369,10 +375,13 @@
      * productions, de pratiques, lignes collées. Aucun handler inline : des `data-action` (dispatcher de main.js).
      */
     function _ecrire(noeud, html) {
-        if (noeud) noeud.innerHTML = html;
+        if (!noeud) return;
+        noeud.innerHTML = html;
+        if (noeud === _conteneur(_ecran)) _encadrer(noeud);
+        else if (noeud.id === 'vs-production-hote') _poserLaSuite();
     }
 
-    let _vue = null;
+    const _demoOuverte = () => typeof estEnModeDemo === 'function' && estEnModeDemo();
     let _enCours = false;   // un geste d'écriture à la fois : un double clic ne crée pas deux cours, deux pratiques, deux colonnes
 
     /** Enveloppe un geste d'écriture : ignoré tant que le précédent n'a pas fini. */
@@ -383,7 +392,7 @@
             try { await geste.apply(null, arguments); } finally { _enCours = false; }
         };
     }
-    let _ecran = 'accueil';
+    let _ecran = 'classe';
     let _formulaireProduction = false;
     let _colonne = null;       // la colonne (production) que le formulaire règle ; null : « + Production »
     let _retraitDemande = null;   // la colonne dont on a demandé le retrait : il se fait au second geste
@@ -393,71 +402,6 @@
     let _creationCibles = false;   // « Par standards » choisi : l'écran Pratique montre le champ des cibles, une par ligne
     let _etapeFamille = null;      // 'alternative' | 'hybride' : la famille choisie, tant qu'aucune pratique n'est créée ; null : l'écran des familles
     let _hybride = null;           // ce que l'écran de l'hybride montre : { reprise, methode, nombre } ; rien n'est écrit avant « Créer »
-
-    /* ============================== LA VUE ============================== */
-
-    function _lireChoix() {
-        try { return window.localStorage.getItem(D().CLE_CHOIX); } catch (e) { return null; }
-    }
-
-    /** Le choix de la vue : `localStorage`, hors de `db` (il reste sur l'appareil et n'entre pas dans les données). */
-    function _ecrireChoix(vue) {
-        try { window.localStorage.setItem(D().CLE_CHOIX, vue); } catch (e) { console.warn('[Vue simple] choix non mémorisé :', e); }
-    }
-
-    function _vide() {
-        const trimestres = db.getSync('trimestres', []) || [];
-        return D().applicationVide(trimestres);
-    }
-
-    function _demoOuverte() {
-        return typeof estEnModeDemo === 'function' && estEnModeDemo();
-    }
-
-    function vueCourante() { return _vue || D().VUES.ETENDUE; }
-    function estSimple() { return _vue === D().VUES.SIMPLE; }
-
-    /** Pose la vue : la classe du `<body>`, le bouton de l'en-tête, puis l'accueil de la vue. N'écrit rien. */
-    function _poser(vue, naviguer) {
-        _vue = vue;
-        const simple = estSimple();
-        document.body.classList.toggle('vue-simple', simple);
-        document.body.classList.add('vue-posee'); // lève le masque du <head> d'index.html : une seule barre, dès qu'on sait laquelle
-        const bouton = document.getElementById('btn-codex');
-        const libelle = bouton && bouton.querySelector('.codex-label-btn');
-        if (libelle) libelle.textContent = simple ? MOTS.boutonSauvegarder : 'Codex';
-        if (bouton) bouton.setAttribute('aria-label', simple ? MOTS.boutonSauvegarder : 'Codex — ouvrir le menu');
-        if (!simple && window.TableauNotation) window.TableauNotation.quitterPresentation();
-        if (!naviguer) return;
-        if (simple) aller('accueil');
-        else if (typeof afficherSection === 'function') afficherSection('accueil');
-    }
-
-    /** La bascule du menu : un choix explicite, mémorisé sur l'appareil. Aucune donnée n'est écrite. */
-    function basculer(vue) {
-        const cible = vue === D().VUES.SIMPLE ? D().VUES.SIMPLE : D().VUES.ETENDUE;
-        _ecrireChoix(cible);
-        _poser(cible, true);
-    }
-
-    function _vueCalculee() {
-        const pilote = typeof navigator !== 'undefined' && navigator.webdriver === true;   // un banc Playwright (voir `vueAuDemarrage`)
-        // La marque du fichier ouvert (la vue d'où il a été enregistré) : une donnée du fichier, lue seulement, jamais écrite ici.
-        const marque = db.getSync(D().CLE_MARQUE, null);
-        return D().vueAuDemarrage({ choix: _lireChoix(), vide: _vide(), demoOuverte: _demoOuverte(), pilote, marque });
-    }
-
-    /** Au chargement de la page, puis quand les données sont lisibles (la marque d'un fichier peut vivre hors du cache synchrone). */
-    function demarrer() {
-        _poser(_vueCalculee(), true);
-        if (typeof window.auDbPret === 'function') {
-            window.auDbPret(() => {
-                const vue = _vueCalculee();
-                if (vue !== _vue) _poser(vue, true);
-                else if (estSimple()) aller(_ecran);
-            });
-        }
-    }
 
     /* ============================== LE CONTEXTE (lecture seule) ============================== */
 
@@ -574,13 +518,31 @@
 
     function _conteneur(ecran) { return document.getElementById('simple-' + ecran + '-contenu'); }
 
-    const RENDUS = { accueil: _rendreAccueil, classe: _rendreClasse, pratique: _rendrePratique, resultats: _rendreResultats, note: _rendreNote };
+    const RENDUS = { classe: _rendreClasse, pratique: _rendrePratique, resultats: _rendreResultats, note: _rendreNote };
 
-    /** Affiche un écran de la vue simple (les cinq entrées de la barre, et les liens des cartes). */
+    /** Ouvre une étape dans la dernière vue choisie pour elle, la concise d'abord ; 'accueil' (ou un écran inconnu) ramène à l'accueil. */
     function aller(ecran) {
-        if (D().ECRANS.indexOf(ecran) < 0) ecran = 'accueil';
+        // « Note finale » s'ouvre toujours en vue concise : son écran détaillé est celui des résultats, sans le geste qui rend les notes finales.
+        if (ecran !== 'note' && COMPLETS[ecran] && _vues() && _vues().choisie(_idComplet(ecran)) === 'detaillee') { _ouvrirLaDetaillee(ecran, true); return; }
+        _ouvrirLaConcise(ecran);
+    }
+
+    /** L'écran allégé d'une étape, quelle que soit la vue choisie : un geste vise un champ qui n'est que là. */
+    function _ouvrirLaConcise(ecran) {
+        const etape = D().ECRANS.indexOf(ecran) >= 0;
+        _quitterLOnglet();
         if (_ecran === 'resultats' && ecran !== 'resultats' && window.TableauNotation) window.TableauNotation.quitterPresentation();
-        _ecran = ecran;
+        if (etape) _ecran = ecran;
+        _oublierLesGestes();
+        _oublierLePassage();
+        if (typeof afficherSection === 'function') afficherSection(etape ? 'simple-' + ecran : 'accueil');
+        if (etape) RENDUS[ecran]();
+        document.querySelectorAll('.navigation-principale button[data-onglet="accueil"]').forEach((b) => b.classList.add('actif'));
+        window.scrollTo(0, 0);
+    }
+
+    /** Un écran s'ouvre : aucun formulaire ni aucune question du précédent ne le suit. */
+    function _oublierLesGestes() {
         _formulaireProduction = false;
         _colonne = null;
         _miseAJour = null;
@@ -589,12 +551,253 @@
         _creationCibles = false;
         _etapeFamille = null;
         _fermerReglage();
-        if (typeof afficherSection === 'function') afficherSection('simple-' + ecran);
-        RENDUS[ecran]();
+    }
+
+    /** L'écran allégé `_ecran` est-il à l'écran ? */
+    function _montre() {
+        if (_onglet) return _alEcran(_onglet);
+        const section = document.getElementById('section-simple-' + _ecran);
+        return !!section && section.classList.contains('active');
+    }
+
+    function _rafraichir() { if (_montre()) RENDUS[_ecran](); }
+
+    /** L'en-tête a changé de groupe, ou de mode (anonymisé, `modeChanged`) : l'étape affichée suit. Pas pendant un geste d'ici, qui redessine à sa fin. */
+    function suivreLEntete() { if (!_enCours) _rafraichir(); }
+
+    /* ---------- La chaîne des étapes, et le passage entre la vue concise et la vue détaillée ---------- */
+
+    /** L'écran complet de chaque étape. « Note finale » n'en a pas à elle : ses notes et son export sont au Tableau de notation. */
+    const COMPLETS = Object.freeze({
+        classe: ['calendrier', 'trimestre'], pratique: ['conception', 'pratiques-notation'],
+        resultats: ['evaluations', 'tableau'], note: ['evaluations', 'tableau']
+    });
+    let _passage = null;   // { ecran, cible, atteinte } : la vue détaillée ouverte depuis une étape, qui garde la chaîne
+    let _onglet = null;    // la sous-section où la vue concise est posée, quand on y est entré par un onglet ; null : dans la démarche
+
+    const _vues = () => window.VuesEcrans;
+    const _idComplet = (ecran) => (COMPLETS[ecran] || []).join('-');
+    const _ecranDe = (id) => Object.keys(COMPLETS).find((e) => _idComplet(e) === id) || '';   // le Tableau de notation : « Tes résultats »
+    const _alEcran = (id) => {
+        const n = document.getElementById(id);
+        return !!n && n.classList.contains('active') && !!n.closest('.section.active');
+    };
+    /** Un service (centre d'aide, services adaptés) n'a ni pratique ni note : ses écrans restent uniques. */
+    const _aDeuxVues = () => !!_vues() && !(typeof contexteActifEstService === 'function' && contexteActifEstService());
+
+    /** La tête d'un écran à deux vues : la chaîne quand on suit la démarche, puis le sélecteur, à la même place dans les deux. */
+    function _teteDesVues(vue, etape) {
+        const tete = document.createElement('div');
+        tete.className = 'vc-tete';
+        if (etape) {
+            const nav = document.createElement('nav');
+            nav.className = 'vs-chaine vs-chaine--ecran';
+            tete.append(nav);
+            _dessinerChaine(nav, _etapesFaites(), _etatDesCartes(), etape);
+        }
+        const place = document.createElement('div');
+        if (_aDeuxVues()) _ecrire(place, _vues().selecteurHTML(vue, 'VueSimple.choisirVue'));
+        tete.append(place);
+        return tete;
+    }
+
+    /** Ce qui entoure un écran allégé : sa tête et, dans la démarche, « Étape suivante ». */
+    function _encadrer(hote) {
+        const tete = _teteDesVues('concise', _onglet ? '' : _ecran);
+        hote.prepend(tete);
+        if (_onglet) return;
+        const suite = document.createElement('p');
+        suite.className = 'vs-gestes vs-suite';
+        tete.after(suite);
+        _poserLaSuite();
+    }
+
+    /**
+     * « Étape suivante », sous la chaîne, toujours à la même place : le seul bouton plein de l'écran. Elle attend que l'étape
+     * soit faite, et s'efface tant qu'un formulaire ou une question a déjà son bouton plein. « Tes résultats » se remplit tout
+     * le trimestre : la suite y est toujours offerte, pleine dès qu'un résultat est inscrit.
+     */
+    function _poserLaSuite() {
+        const hote = _conteneur(_ecran);
+        const place = hote && hote.querySelector('.vs-suite');
+        if (!place) return;
+        place.replaceChildren();
+        const suivante = MOTS.cartes[MOTS.cartes.findIndex((c) => c.ecran === _ecran) + 1];
+        const faite = !!_etapesFaites()[_ecran];
+        const occupe = !!hote.querySelector('.btn-principal:not(details *):not(.tableau-notation *)');
+        if (!suivante || occupe || !(faite || (_ecran === 'resultats' && _groupeActif()))) return;
+        const nom = suivante.titre.charAt(0).toLowerCase() + suivante.titre.slice(1);
+        _ecrire(place, `<button type="button" class="btn ${faite ? 'btn-principal' : 'btn-neutre'}" data-action="VueSimple.aller" data-param="${esc(suivante.ecran)}">${esc(MOTS.etapeSuivante)} ${esc(nom)}</button>`);
+    }
+
+    /* ---------- Les dates du trimestre, sur la page de la classe : le Cadre, allégé ---------- */
+
+    const CHAMPS_DATES = Object.keys(MOTS.dates.champs);
+
+    /** Le bloc des dates. `creation` : il fait partie du formulaire de la classe, « Créer ma classe » l'enregistre. */
+    function _datesHTML(creation) {
+        const M = MOTS.dates;
+        const cadre = (_trimestreActif() && db.getSync(cle('cadreCalendrier'), null)) || {};
+        const geste = creation ? '' : ' data-on-change="VueSimple.dateChangee"';
+        const champs = CHAMPS_DATES.map((c) => `<div class="groupe-form"><label for="vs-date-${c}">${esc(M.champs[c])}</label>
+                <input type="date" id="vs-date-${c}" class="controle-form" value="${esc(cadre[c] || '')}"${geste}></div>`).join('');
+        const titre = creation ? `<p class="vs-libelle">${esc(M.titre)}</p>` : `<h3 class="vs-sous-titre">${esc(M.titre)}</h3>`;
+        const corps = `${titre}<div class="vs-dates-champs">${champs}</div><p class="vs-note">${esc(M.aide)}</p><div id="vs-dates-retour"></div>`;
+        return creation ? `<div class="vs-dates">${corps}</div>` : `<div class="vs-bloc vs-dates">${corps}</div>`;
+    }
+
+    /** Les trois dates telles qu'elles sont à l'écran ; null si le bloc n'y est pas. */
+    function _datesSaisies() {
+        if (!document.getElementById('vs-date-dateDebut')) return null;
+        return Object.fromEntries(CHAMPS_DATES.map((c) => [c, document.getElementById('vs-date-' + c).value || '']));
+    }
+
+    const _datesEnDesordre = (dates) => {
+        const posees = CHAMPS_DATES.map((c) => dates[c]).filter(Boolean);
+        return posees.some((d, i) => i > 0 && d < posees[i - 1]);
+    };
+
+    function _direDesDates(mot, erreur) {
+        _ecrire(document.getElementById('vs-dates-retour'), `<p class="${erreur ? 'vs-erreur' : 'vs-note'}" role="${erreur ? 'alert' : 'status'}">${esc(mot)}</p>`);
+    }
+
+    /** Une date change : elle s'enregistre, comme au Cadre. Dans le désordre, rien ne s'écrit et l'écran le dit. */
+    function dateChangee() {
+        const dates = _datesSaisies();
+        if (!dates) return;
+        const M = MOTS.dates;
+        if (_datesEnDesordre(dates)) { _direDesDates(M.ordre, true); return; }
+        if (!window.enregistrerDatesTrimestreV2(dates)) { _direDesDates(M.echec, true); return; }
+        _direDesDates(CHAMPS_DATES.every((c) => dates[c]) ? M.enregistrees : M.manque);
+    }
+
+    /** « Poser les dates », à l'accueil : la page de la classe, le premier champ vide sous le doigt. */
+    function poserLesDates() {
+        _ouvrirLaConcise('classe');
+        const vide = CHAMPS_DATES.map((c) => document.getElementById('vs-date-' + c)).find((n) => n && !n.value);
+        if (!vide) return;
+        vide.focus({ preventScroll: true });
+        vide.scrollIntoView({ block: 'center' });
+    }
+
+    /** Le sélecteur a été touché : la vue change sur place et se retient. Depuis « Note finale », le choix ne vaut que pour cette fois. */
+    function choisirVue(vue) {
+        const concise = vue === 'concise';
+        const id = _passage || _onglet || _montre() ? '' : ((document.querySelector('.section.active .sous-section.active') || {}).id || '');
+        const ecran = _passage ? _passage.ecran : (_ecranDe(id) || _ecran);
+        const dansLaDemarche = !!_passage || (!_onglet && !id);
+        if (ecran !== 'note') _vues().choisir(_idComplet(ecran), vue);
+        if (!concise) _ouvrirLaDetaillee(ecran, dansLaDemarche);
+        else if (dansLaDemarche) _ouvrirLaConcise(ecran);
+        else _poserDansLOnglet(ecran);
+        window.scrollTo(0, 0);
+        const touche = [...document.querySelectorAll('.vc-choix[aria-pressed="true"]')].find((b) => b.offsetParent !== null);
+        if (touche) touche.focus({ preventScroll: true });
+    }
+
+    /** La vue détaillée d'une étape ; pour la pratique, la fiche de celle du groupe. `dansLaDemarche` : la chaîne l'y suit. */
+    function _ouvrirLaDetaillee(ecran, dansLaDemarche) {
+        const complet = COMPLETS[ecran];
+        _quitterLOnglet();
+        if (window.TableauNotation) window.TableauNotation.quitterPresentation();
+        _oublierLePassage();
+        _ecran = ecran;
+        if (dansLaDemarche) _passage = { ecran, cible: complet.join('-'), atteinte: false };
+        const pratique = ecran === 'pratique' && _groupeActif() ? _pratiqueDuGroupe(_groupeActif()) : null;
+        naviguerVers(complet[0], complet[1]);
+        // L'arrivée dans la page des pratiques remet sa liste après 100 ms (navigation.js) : la fiche s'ouvre ensuite, si l'on y est encore.
+        if (pratique && typeof window.chargerPratiquePourModif === 'function') setTimeout(() => { if (_alEcran(_idComplet('pratique')) && !_onglet) window.chargerPratiquePourModif(pratique.id); }, 150);
         window.scrollTo(0, 0);
     }
 
-    function _rafraichir() { if (estSimple()) RENDUS[_ecran](); }
+    /** La vue concise, à la place du contenu détaillé de l'onglet : la barre et les sous-onglets restent là. */
+    function _poserDansLOnglet(ecran) {
+        const id = _idComplet(ecran);
+        const cible = document.getElementById(id);
+        const contenu = _conteneur(ecran);
+        if (!cible || !contenu) return;
+        _quitterLOnglet();
+        _oublierLePassage();
+        _oublierLesGestes();
+        _ecran = ecran;
+        _onglet = id;
+        const hote = document.createElement('div');
+        hote.className = 'section-vue-simple vc-hote';
+        hote.append(contenu);
+        cible.append(hote);
+        cible.classList.add('vc-concise');
+        if (ecran === 'resultats') document.getElementById('tableau-notation-hote').replaceChildren();   // un seul tableau à la fois
+        RENDUS[ecran]();
+    }
+
+    /** La vue concise quitte l'onglet : son contenu retourne dans sa section, l'écran détaillé reparaît. */
+    function _quitterLOnglet() {
+        if (!_onglet) return;
+        const cible = document.getElementById(_onglet);
+        _onglet = null;
+        if (_ecran === 'resultats' && window.TableauNotation) window.TableauNotation.quitterPresentation();
+        cible.classList.remove('vc-concise');
+        document.getElementById('section-simple-' + _ecran).append(_conteneur(_ecran));
+        cible.querySelector('.vc-hote').remove();
+    }
+
+    function _oublierLePassage() {
+        _passage = null;
+        document.querySelectorAll('.sous-section > .vc-tete').forEach((n) => n.remove());
+    }
+
+    /** La personne vient-elle de toucher un onglet, un sous-onglet ou une carte de « Tes outils » ? (Une carte met 100 ms à ouvrir.) */
+    const ENTREES = '.navigation-principale button, .sous-navigation button, #entete-sections-liste button, .auj-to-carte';
+    let _entree = null;   // { vise, quand } : l'écran ou l'onglet que ce toucher vise ; tout autre toucher l'oublie
+    function _noterLEntree(e) {
+        const n = e.target && e.target.closest ? e.target.closest(ENTREES) : null;
+        const carte = n && n.closest('.auj-to-case');
+        const vise = n && ((carte && carte.dataset.id) || n.dataset.sousOnglet || n.dataset.onglet || n.dataset.param);
+        _entree = vise ? { vise, quand: Date.now() } : null;
+    }
+    const _parUnOnglet = (id) => !!_entree && (id + '-').startsWith(_entree.vise + '-') && Date.now() - _entree.quand < 600
+        && !document.body.classList.contains('parcours-actif');
+
+    /**
+     * Une sous-section s'affiche. Par un onglet : la dernière vue choisie. Par tout autre chemin (un parcours, un lien vers un
+     * réglage) : la vue détaillée, où se trouve ce que ce chemin vise. Le sélecteur y est dans tous les cas.
+     */
+    function _suivreLaNavigation(id) {
+        const ecran = _ecranDe(id);
+        const parOnglet = _parUnOnglet(id);
+        if (_passage && _passage.atteinte && (id !== _passage.cible || parOnglet)) _oublierLePassage();
+        if (_onglet === id && _alEcran(id)) return;   // l'écran se redessine sur place
+        _quitterLOnglet();
+        if (!ecran || !_aDeuxVues()) { if (!_passage) _oublierLePassage(); return; }
+        if (parOnglet && _vues().aOuvrir(id) === 'concise') _poserDansLOnglet(ecran);
+        else _coifferLaDetaillee(id);
+    }
+
+    /** La vue détaillée reçoit sa tête ; la chaîne aussi, si c'est une étape qui l'a ouverte. */
+    function _coifferLaDetaillee(id) {
+        const suivi = _passage && _passage.cible === id ? _passage : null;
+        if (suivi) suivi.atteinte = true;
+        const cible = document.getElementById(id);
+        cible.querySelectorAll(':scope > .vc-tete').forEach((n) => n.remove());
+        cible.prepend(_teteDesVues('detaillee', suivi ? suivi.ecran : ''));
+    }
+
+    /** Une section plate (l'accueil, une étape) s'ouvre sans annoncer de sous-section : l'onglet quitté se remet en place. */
+    function _rendreLOngletEnQuittant() {
+        if (typeof MutationObserver !== 'function') return;
+        const guet = new MutationObserver(() => { if (_onglet && !_alEcran(_onglet)) _quitterLOnglet(); });
+        ['calendrier', 'conception', 'evaluations'].map((s) => document.getElementById('section-' + s)).filter(Boolean)
+            .forEach((n) => guet.observe(n, { attributes: true, attributeFilter: ['class'] }));
+    }
+
+    /** Le tableau des résultats est le même composant dans les deux écrans : l'étape quittée, par quelque chemin que ce soit, le rend. */
+    function _rendreLeTableauEnQuittant() {
+        const section = document.getElementById('section-simple-resultats');
+        if (!section || typeof MutationObserver !== 'function') return;
+        new MutationObserver(() => {
+            if (!section.classList.contains('active') && window.TableauNotation) window.TableauNotation.quitterPresentation();
+        }).observe(section, { attributes: true, attributeFilter: ['class'] });
+    }
 
     /** Le sélecteur de groupe : seulement s'il y a plus d'un groupe, ou aucun d'actif (décidé par Cowork). */
     function _selecteurGroupeHTML() {
@@ -634,11 +837,11 @@
             <p><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="classe">${esc(MOTS.sansClasseLien)}</button></p>`;
     }
 
-    /* ============================== ACCUEIL ============================== */
+    /* ============================== L'AVANCEMENT DES ÉTAPES ============================== */
 
-    /** Les étapes FAITES de l'accueil (amendement 4) : une classe avec au moins un·e étudiant·e ; une pratique choisie ; au
-     *  moins un résultat inscrit pour un·e étudiant·e du groupe (au tableau ou sur une cible). « Ta note finale » n'a aucune
-     *  trace qui dise qu'elle est faite : elle ne l'est jamais. */
+    /** Les étapes FAITES (amendement 4) : une classe avec au moins un·e étudiant·e ; une pratique choisie ; au
+     *  moins un résultat inscrit pour un·e étudiant·e du groupe (au tableau ou sur une cible). « Ta note finale » : les
+     *  notes sont rendues finales, la case « Notes finales » de la pratique (29 déc. 2026 ; avant : jamais faite). */
     function _etapesFaites() {
         const groupe = _groupeActif();
         if (!groupe) return {};
@@ -646,8 +849,12 @@
         // Les inscriptions sur des cibles se lisent par leur module (`InscriptionsCibles`), jamais à leur clé.
         const magasins = { evaluationsSauvegardees: db.getSync(cle('evaluationsSauvegardees'), null), inscriptions: window.InscriptionsCibles ? window.InscriptionsCibles.lireToutes() : null };
         const porteurs = D().porteursDeResultats(magasins, eleves.map((e) => e.da), []);
-        return { classe: eleves.length > 0, pratique: !!_pratiqueDuGroupe(groupe), resultats: Object.keys(porteurs).length > 0, note: false };
+        const pratique = _pratiqueDuGroupe(groupe);
+        const resultats = Object.keys(porteurs).length > 0;
+        return { classe: eleves.length > 0, pratique: !!pratique, resultats, note: resultats && _notesFinales(pratique) };
     }
+
+    const _notesFinales = (pratique) => !!(pratique && pratique.configuration && pratique.configuration.notesFinales === true);
 
     function _etatDesCartes() {
         const groupe = _groupeActif();
@@ -661,53 +868,30 @@
         };
     }
 
-    function _rendreAccueil() {
-        const hote = _conteneur('accueil');
-        if (!hote) return;
-        const etats = _etatDesCartes();
-        // Amendement 4 : UN bouton plein, celui de la première étape qui n'est pas faite ; les autres sont secondaires. Rien
-        // n'est grisé : toutes les étapes restent accessibles.
-        // #1146 (14 déc. 2026 ; décision de Grégoire du 10 déc., 8 h 51) : le numéro des cartes, et la coche d'une étape
-        // faite, passent à la chaîne d'étapes de la vue étendue (`ChaineEtapes.dessiner`, le dessin de la barre du
-        // Trimestre), posée au-dessus des cartes. Ses mots sont ceux de la barre de la vue simple (`MOTS.nav`) ; l'état d'une
-        // carte (« 10 étudiant·es », la pratique choisie) est aussi l'info de son étape.
+    /** Les quatre étapes et leur avancement, pour la démarche « Construire une note » de l'accueil (js/accueil-demarches.js). */
+    function etapes() {
         const faites = _etapesFaites();
-        const prochaine = (MOTS.cartes.find((c) => !faites[c.ecran]) || {}).ecran;
-        const cartes = MOTS.cartes.map((c) => `<li class="vs-etape">
-                <h3 class="vs-etape-titre">${esc(c.titre)}</h3>
-                <p class="vs-etape-texte">${esc(c.texte)}</p>
-                ${etats[c.ecran] ? `<p class="vs-etape-etat">${esc(etats[c.ecran])}</p>` : ''}
-                <button type="button" class="btn ${c.ecran === prochaine ? 'btn-principal' : 'btn-neutre'} vs-etape-lien" data-action="VueSimple.aller" data-param="${esc(c.ecran)}">${esc((faites[c.ecran] && c.lienFait) || c.lien)}</button>
-            </li>`).join('');
-        _ecrire(hote, `<h2 class="vs-titre">${esc(MOTS.titreAccueil)}</h2>
-            <p class="vs-intro">${esc(MOTS.sousTitreAccueil)}</p>
-            <nav class="vs-chaine" id="vs-chaine-accueil"></nav>
-            <ol class="vs-etapes">${cartes}</ol>
-            ${_aproposHTML()}`);
-        _dessinerChaineAccueil(faites, etats);
+        const etats = _etatDesCartes();
+        return MOTS.cartes.map((c) => ({
+            id: c.ecran, titre: c.titre, texte: c.ecran === 'classe' ? MOTS.classeTexteAvecDates : c.texte, etat: etats[c.ecran] || '', faite: !!faites[c.ecran],
+            lien: (faites[c.ecran] && c.lienFait) || c.lien
+        }));
     }
 
-    /** #1146 : la chaîne des quatre étapes de l'accueil. « Note finale » est l'arrivée ; elle n'est jamais réglée (aucune
+    /** #1146 : la chaîne des quatre étapes. « Note finale » est l'arrivée ; elle n'est jamais réglée (aucune
      *  trace ne dit qu'elle est faite, amendement 4). Le clic ouvre l'écran de l'étape, comme le bouton de sa carte. */
-    function _dessinerChaineAccueil(faites, etats) {
-        const nav = document.getElementById('vs-chaine-accueil');
+    function _dessinerChaine(nav, faites, etats, ici) {
         if (!nav || !window.ChaineEtapes) return;
-        const etapes = MOTS.cartes.map((c, i) => ({
+        const maillons = MOTS.cartes.map((c, i) => ({
             id: c.ecran,
             libelle: MOTS.nav[c.ecran],
             info: etats[c.ecran] || '',
             reglee: !!faites[c.ecran],
+            ton: c.ecran === 'note' ? 'neutre' : '',   // l'enseignant·e arrête ses notes quand elle ou il veut : rien à signaler
+            ouverte: c.ecran === ici,
             arrivee: i === MOTS.cartes.length - 1
         }));
-        window.ChaineEtapes.dessiner(nav, etapes, { libelle: MOTS.chaineAccueil, surClic: (ecran) => aller(ecran) });
-    }
-
-    /** « À propos » : le même texte que la vue étendue, écrit une seule fois dans accueil.js (Grégoire, 8 déc. 2026,
-     *  19 h 02 : « le même pour la vue simple et pour l'ortho »), repliable comme lui. */
-    function _aproposHTML() {
-        return typeof window.genererBanniereBienvenue === 'function'
-            ? window.genererBanniereBienvenue({ quatreColonnes: true, portes: false, id: 'vs-apropos', classe: 'vs-apropos', vueSimple: true })
-            : '';
+        window.ChaineEtapes.dessiner(nav, maillons, { libelle: MOTS.chaineAccueil, surClic: (ecran) => aller(ecran) });
     }
 
     /* ============================== CLASSE ============================== */
@@ -735,10 +919,10 @@
     function _champListeHTML(creation) {
         const nomCours = creation ? `<div class="groupe-form"><label for="vs-nom-cours">${esc(MOTS.classeNomCours)}</label>
                 <input type="text" id="vs-nom-cours" class="controle-form" maxlength="80" autocomplete="off"></div>` : '';
-        return `${nomCours}<div class="groupe-form"><label for="vs-liste">${esc(MOTS.classeListe)}</label>
+        return `${nomCours}${creation ? _datesHTML(true) : ''}<div class="groupe-form"><label for="vs-liste">${esc(MOTS.classeListe)}</label>
                 <textarea id="vs-liste" class="controle-form vs-liste" rows="${creation ? 10 : 5}" placeholder="${esc(MOTS.classeExemple)}" spellcheck="false"></textarea></div>
             <div id="vs-classe-retour"></div>
-            <p><button type="button" class="btn btn-principal" data-action="VueSimple.creerClasse">${esc(creation ? MOTS.classeCreer : MOTS.classeAjouter)}</button></p>`;
+            <p><button type="button" class="btn ${creation ? 'btn-principal' : 'btn-neutre'}" data-action="VueSimple.creerClasse">${esc(creation ? MOTS.classeCreer : MOTS.classeAjouter)}</button></p>`;
     }
 
     function _rendreClasse(retourHTML) {
@@ -758,20 +942,18 @@
         }
         const rangees = eleves.map((e) => `<tr><td>${esc(e.da)}</td><td>${esc(e.nom)}</td><td>${esc(e.prenom)}</td></tr>`).join('');
         const colonnes = MOTS.classeColonnes.map((c) => `<th scope="col">${esc(c)}</th>`).join('');
-        const suite = _famille(groupe) === null
-            ? `<p><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="pratique">${esc(MOTS.classeSuite)}</button></p>` : '';
         _ecrire(hote, `${tete}${_selecteurGroupeHTML()}
             <p class="vs-intro">${esc(_nomGroupe(groupe))} · ${esc(MOTS.classeCompte(eleves.length))}</p>
-            ${retourHTML || ''}${suite}${_gestesDuGroupeHTML(groupe)}
+            ${retourHTML || ''}${_datesHTML(false)}${_gestesDuGroupeHTML(groupe)}
             <div class="vs-cadre-table"><table class="vs-table"><thead><tr>${colonnes}</tr></thead><tbody>${rangees}</tbody></table></div>
             <details class="vs-bloc vs-ajout"><summary>${esc(MOTS.classeAjouterTitre)}</summary>${_champListeHTML(false)}</details>`);
     }
 
-    /** Le trimestre actif, ou celui de la date du jour, créé en coulisse SANS dates, sans horaire et sans congé. */
-    function _assurerTrimestre() {
+    /** Le trimestre actif, ou celui de la date du jour (de la date de début, si elle est posée), créé en coulisse sans horaire et sans congé. */
+    function _assurerTrimestre(dateDebut) {
         const actif = _trimestreActif();
         if (actif) return actif;
-        const t = D().trimestreDeLaDate(new Date());
+        const t = D().trimestreDeLaDate(dateDebut ? new Date(dateDebut + 'T12:00:00') : new Date());
         const existant = (db.getSync('trimestres', []) || []).find((x) => x && x.id === t.id);
         if (!existant && typeof creerTrimestre === 'function') creerTrimestre(t.session, t.annee, true);
         if (typeof changerTrimestreActif === 'function') changerTrimestreActif(t.id);
@@ -816,8 +998,8 @@
     }
 
     /** Le groupe né en coulisse : trimestre, cours, groupe ; il devient le groupe actif, avec l'échelle de départ du trimestre. */
-    async function _naitreGroupe(nomCours) {
-        const trimestre = _assurerTrimestre();
+    async function _naitreGroupe(nomCours, dateDebut) {
+        const trimestre = _assurerTrimestre(dateDebut);
         const groupe = trimestre ? await _creerGroupe(trimestre, nomCours) : null;
         if (!groupe) throw new Error('groupe non créé');
         return groupe;
@@ -866,12 +1048,12 @@
             dire(`<p class="vs-erreur" role="alert">${esc(MOTS.groupeAucunNouveau(MOTS.groupeEssai))}</p>${_refuseesHTML(deja)}`);
             return;
         }
+        const dates = actif ? null : _datesSaisies();
+        if (dates && _datesEnDesordre(dates)) { _direDesDates(MOTS.dates.ordre, true); return; }
         const nomCours = _nomCoursSaisi(actif);
-        // Bâtir sa classe ici vaut un choix, posé AVANT que le trimestre naisse : dès qu'un trimestre existe, l'application
-        // n'est plus « vide », et sans ce choix le prochain démarrage donnerait la vue étendue.
-        _ecrireChoix(D().VUES.SIMPLE);
         try {
-            const groupe = actif || await _naitreGroupe(nomCours);
+            const groupe = actif || await _naitreGroupe(nomCours, dates && dates.dateDebut);
+            if (dates && CHAMPS_DATES.some((c) => dates[c])) window.enregistrerDatesTrimestreV2(dates);
             const r = await _inscrire(lecture.fiches, groupe);
             if (!r.ecrit) throw new Error('élèves non inscrits');
             if (!actif) await _activerGroupeNe(groupe);
@@ -920,7 +1102,7 @@
 
     /** « Nouveau groupe » : à l'écran Classe, ou depuis « Ta pratique » quand le modèle ne change plus (`_modeleFigeHTML`). */
     function nouveauGroupe() {
-        if (_ecran !== 'classe') aller('classe');   // `aller` referme tout formulaire : le drapeau se pose après
+        if (_ecran !== 'classe') _ouvrirLaConcise('classe');   // l'ouverture referme tout formulaire : le drapeau se pose après
         _nouveauGroupe = true; _retraitGroupe = null; _rendreClasse();
     }
     function annulerNouveauGroupe() { _nouveauGroupe = false; _rendreClasse(); }
@@ -1138,7 +1320,7 @@
     }
 
     function _boutonRegler(quoi) {
-        return `<button type="button" class="btn btn-secondaire vs-regler" data-action="VueSimple.regler" data-param="${esc(quoi)}">${esc(MOTS.regler)}</button>`;
+        return `<button type="button" class="btn btn-neutre vs-regler" data-action="VueSimple.regler" data-param="${esc(quoi)}">${esc(MOTS.regler)}</button>`;
     }
 
     function _gestesDuReglageHTML() {
@@ -1601,7 +1783,7 @@
         const blocs = !reglable ? `<p class="vs-note">${esc(MOTS.pratiqueAutre)}</p>` : (cib ? _blocsCibHTML(pratique) : (std ? _blocsStdHTML(pratique) : _blocsSpeHTML(pratique)));
         return `<p class="vs-intro"><span class="vs-libelle">${esc(MOTS.pratiqueModele)}</span> ${esc(noms)}</p>${_modeleFigeHTML(groupe)}
             <div id="vs-pratique-retour">${retourHTML || ''}${_questionMiseAJourHTML()}</div>${reglable ? _reglePartageeHTML(pratique) : ''}${blocs}
-            <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.pratiqueSuite)}</button>${_changerModeleHTML(groupe)}</p>`;
+            <p class="vs-gestes">${_changerModeleHTML(groupe)}</p>`;
     }
 
     /** Un réglage est celui de la PRATIQUE : si d'autres groupes l'ont aussi, l'écran le dit avant qu'on l'enregistre. */
@@ -1653,8 +1835,8 @@
     function regler(quoi) {
         const groupe = _groupeActif();
         const pratique = _pratiqueDuGroupe(groupe);
-        if (['regle', 'reprise', 'inscription', 'niveaux', 'types', 'paliers', 'cibles', 'retenu'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { aller('pratique'); return; }
-        if (_ecran !== 'pratique') aller('pratique');
+        if (['regle', 'reprise', 'inscription', 'niveaux', 'types', 'paliers', 'cibles', 'retenu'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { _ouvrirLaConcise('pratique'); return; }
+        if (_ecran !== 'pratique') _ouvrirLaConcise('pratique');
         _reglage = quoi;
         _brouillon = quoi === 'retenu' ? { pratiqueId: pratique.id, niveauRetenu: window.NoteCibles.lireRegleRetenu(pratique.configuration) }
             : quoi === 'cibles'
@@ -2275,7 +2457,7 @@
         return {
             hote,
             // Une cumulative sans points : le tableau dit la même phrase que l'écran Pratique, par ces deux mots.
-            mots: Object.assign({}, MOTS.tableau, { cumulativeSansPoints: MOTS.pratiqueSansPoints, cumulativeSansPointsGeste: MOTS.pratiqueSansPointsGeste }),
+            mots: Object.assign({}, MOTS.tableau, { cumulativeSansPoints: MOTS.pratiqueSansPoints, cumulativeSansPointsGeste: (enPoints, titre) => MOTS.pratiqueSansPointsGeste(enPoints, titre) }),
             aUneGrille: _aUneGrille,
             // Chaque valeur du tableau qui entre dans la note est à un geste de son réglage : la phrase de la règle, les niveaux
             // (standards), les types et les paliers (spécifications).
@@ -2307,6 +2489,19 @@
         _ecrire(hote, `${_selecteurGroupeHTML()}<div id="vs-production-hote">${_formulaireProductionHTML(groupe)}</div><div id="vs-tableau-hote" class="tableau-notation"></div>`);
         if (window.TableauNotation) window.TableauNotation.afficherDans(_presentationDuTableau(document.getElementById('vs-tableau-hote')));
         if (_formulaireProduction) { const nom = document.getElementById('vs-production-nom'); if (nom) nom.focus(); }
+        _suivreLesResultats();
+    }
+
+    /** Un résultat inscrit ou retiré redessine le tableau seul ; la chaîne et « Étape suivante » le suivent. */
+    function _suivreLesResultats() {
+        const tableau = document.getElementById('vs-tableau-hote');
+        if (!tableau || typeof MutationObserver !== 'function') return;
+        new MutationObserver(() => {
+            const nav = tableau.isConnected && _ecran === 'resultats' && _montre() ? _conteneur('resultats').querySelector('.vs-chaine--ecran') : null;
+            if (!nav) return;
+            _dessinerChaine(nav, _etapesFaites(), _etatDesCartes(), _ecran);
+            _poserLaSuite();
+        }).observe(tableau, { childList: true, subtree: true });
     }
 
     /**
@@ -2542,13 +2737,46 @@
         const sansNote = r.etat === 'cibles' ? (r.videEtat ? _noteCiblesVideHTML(r.videEtat) : null) : _noteSansTableauHTML(r, T);
         if (sansNote !== null) { _ecrire(hote, tete + sansNote); return; }
         const enteteNote = r.finales ? T.noteFinale : T.noteProvisoire;
+        const statut = _statutDesNotes(groupe, r);
         const rangees = r.lignes.map((l) => `<tr><th scope="row">${esc(`${l.prenom} ${l.nom}`.trim())}</th>
             <td class="vs-note-valeur">${esc(_noteAffichee(l.note))}</td><td class="vs-note-detail">${esc(l.detail)}${l.provisoire ? `<span class="vs-note-provisoire">${esc(l.provisoire)}</span>` : ''}</td></tr>`).join('');
         _ecrire(hote, `${tete}<p class="vs-intro">${esc(MOTS.noteIntro)}</p>
-            <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="exporterSyntheseResultatsCSV">${esc(T.exporter)}</button>
-                <button type="button" class="btn btn-neutre" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.cartes[2].lien)}</button></p>
+            <p class="vs-gestes">${statut.bouton}<button type="button" class="btn ${statut.plein ? 'btn-neutre' : 'btn-principal'}" data-action="exporterSyntheseResultatsCSV">${esc(T.exporter)}</button>
+                <button type="button" class="btn btn-neutre" data-action="VueSimple.aller" data-param="resultats">${esc(MOTS.cartes[2].lien)}</button></p>${statut.phrase}
             <div class="vs-cadre-table"><table class="vs-table vs-notes"><thead><tr><th scope="col">${esc(MOTS.noteColonnes[0])}</th><th scope="col">${esc(enteteNote)}</th><th scope="col"><span class="u-lecteur-ecran">Détail</span></th></tr></thead>
                 <tbody>${rangees}</tbody></table></div>`);
+    }
+
+    /**
+     * Le geste qui arrête les notes, et celui qui le défait. Plein quand tous les résultats sont inscrits ; avant, il reste
+     * offert (un travail jamais remis n'aura pas de résultat) et la phrase dit combien il en manque. Sans aucune note : rien.
+     */
+    function _statutDesNotes(groupe, r) {
+        const pratique = _pratiqueDuGroupe(groupe);
+        const chiffrees = r.lignes.filter((l) => l.note !== null || l.provisoire).length;   // aucune note calculée : rien à arrêter
+        if (!pratique || !_etapesFaites().resultats || (!chiffrees && !r.finales)) return { bouton: '', phrase: '', plein: false };
+        const plein = !r.finales && !r.manquants && r.lignes.every((l) => l.note !== null);
+        const partages = _groupes().filter((g) => (_pratiqueDuGroupe(g) || {}).id === pratique.id).length;
+        const phrases = [!r.finales && r.manquants ? MOTS.notesManquants(r.manquants) : '', partages > 1 ? MOTS.notesPlusieursGroupes(partages) : ''].filter(Boolean);
+        return {
+            plein,
+            bouton: `<button type="button" class="btn ${plein ? 'btn-principal' : 'btn-neutre'}" data-action="VueSimple.arreterLesNotes" data-param="${r.finales ? 'provisoires' : 'finales'}">${esc(r.finales ? MOTS.notesRouvrir : MOTS.notesRendreFinales)}</button>
+                `,
+            phrase: phrases.length ? `<p class="vs-note">${esc(phrases.join(' '))}</p>` : ''
+        };
+    }
+
+    /** La case « Notes finales » de la pratique du groupe (`configuration.notesFinales`), celle des réglages complets. */
+    async function arreterLesNotes(quoi) {
+        const groupe = _groupeActif();
+        const pratique = groupe && _pratiqueDuGroupe(groupe);
+        if (!pratique) return;
+        const finales = quoi === 'finales';
+        const reglee = Object.assign({}, pratique, { configuration: Object.assign({}, pratique.configuration, { notesFinales: finales }) });
+        await _ecrirePratique(reglee, finales ? MOTS.notesRendreFinales : MOTS.notesRouvrir);
+        _rendreNote();
+        const bouton = document.querySelector('#simple-note-contenu [data-action="VueSimple.arreterLesNotes"]');
+        if (bouton) bouton.focus({ preventScroll: true });
     }
 
     /** L'écran Note sans tableau (aucune pratique, autre famille, aucun·e étudiant·e, sans échelle) ; null si les notes se lisent. */
@@ -2572,20 +2800,6 @@
         return `<p class="vs-etat">${esc(_motDuTableau(videEtat === 'sans-echelle' ? 'sansEchelle' : 'introuvable'))}</p>`;
     }
 
-    /* ============================== SAUVEGARDER ============================== */
-
-    /**
-     * L'en-tête du menu « Sauvegarder » (vue simple). Appelé par `Codex` à chaque ouverture du menu (`_actualiserMenu`).
-     * @param {{actif: boolean, modifie: boolean}} etat - l'état du codex
-     * @returns {string|null} le HTML de l'en-tête, ou null en vue étendue (le menu « Codex » reste tel quel)
-     */
-    function enteteDuMenuSauvegarder(etat) {
-        if (!estSimple()) return null;
-        const ligne = etat && etat.actif
-            ? `<div class="codex-statut-etat"><span class="codex-statut-pastille ${etat.modifie ? 'codex-statut-pastille--orange' : 'codex-statut-pastille--vert'}">◉</span> ${esc(etat.modifie ? MOTS.sauvegardePasAJour : MOTS.sauvegardeAJour)}</div>` : '';
-        return `<p class="vs-phrase-sauvegarder">${esc(MOTS.phraseSauvegarder)}</p>${ligne}`;
-    }
-
     /* ============================== LE DÉMARRAGE ============================== */
 
     function _poserLesMots() {
@@ -2595,29 +2809,19 @@
         });
     }
 
-    /**
-     * Un geste commun (« Trimestres » du bandeau d'un trimestre clos, « Quitter la démo ») affiche une section de la vue
-     * étendue : en vue simple, sa barre est masquée et l'on ne pourrait plus en sortir. On revient à l'écran simple courant.
-     */
-    function _surSectionEtendue() {
-        // Lot 3 de l'orthopédagogie (7 déc. 2026) : la vue d'orthopédagogie posée par-dessus ouvre l'Aide depuis son menu, et
-        // offre elle-même le retour ; la vue simple n'y reprend pas la page.
-        if (window.HoteOrthopedagogie && typeof window.HoteOrthopedagogie.estPosee === 'function' && window.HoteOrthopedagogie.estPosee()) return;
-        if (estSimple()) aller(_ecran);
-    }
+    function _surSectionAffichee(e) { _suivreLaNavigation(e && e.detail ? e.detail.idSousSection : ''); }
 
     function _initialiser() {
         _poserLesMots();
-        window.addEventListener('sectionAffichee', _surSectionEtendue);
-        // La barre de la vue simple : `main.js` y a déjà câblé `afficherSection` (boutons de `.navigation-principale`) ; le rendu suit.
-        document.querySelectorAll('.navigation-vue-simple button[data-onglet]').forEach((b) => {
-            b.addEventListener('click', () => aller(b.getAttribute('data-onglet').replace('simple-', '')));
-        });
-        demarrer();
+        window.addEventListener('sectionAffichee', _surSectionAffichee);
+        window.addEventListener('modeChanged', suivreLEntete);
+        document.addEventListener('click', _noterLEntree, true);
+        _rendreLeTableauEnQuittant();
+        _rendreLOngletEnQuittant();
     }
 
     window.VueSimple = {
-        MOTS, estSimple, vueCourante, basculer, demarrer, aller,
+        MOTS, aller, etapes, choisirVue, suivreLEntete, dateChangee, poserLesDates,
         changerGroupe, creerClasse: _unALaFois(creerClasse),
         nouveauGroupe, annulerNouveauGroupe, creerGroupeEssai: _unALaFois(creerGroupeEssai), annulerRetraitGroupe, retirerGroupe: _unALaFois(retirerGroupe), choisirModele: _unALaFois(choisirModele),
         choisirFamille: _unALaFois(choisirFamille), retourFamilles, hybrideChange, hybrideNombre, creerHybride: _unALaFois(creerHybride),   // les trois familles (29 nov. 2026)
@@ -2626,11 +2830,10 @@
         cibleGeste, critereGeste, ajouterCritere, creerParStandards: _unALaFois(creerParStandards), annulerCreationCibles,   // « Par standards » (21 nov. 2026)
         ouvrirProduction, fermerProduction, ajouterProduction: _unALaFois(ajouterProduction),
         ouvrirColonne, enregistrerColonne: _unALaFois(enregistrerColonne), retirerColonne: _unALaFois(retirerColonne), colonneNeComptePas: _unALaFois(colonneNeComptePas),
-        mettreAJour: _unALaFois(mettreAJour), garderValeurs,
+        mettreAJour: _unALaFois(mettreAJour), garderValeurs, arreterLesNotes: _unALaFois(arreterLesNotes),
         // La fiche de la vue étendue règle aussi « Quel résultat compte après une reprise ? » (2 déc. 2026) : la suite de ce
         // réglage (les cases à deux résultats marquées de nouveau) reste ici, une seule fois.
-        remarquerLesReprises,
-        enteteDuMenuSauvegarder
+        remarquerLesReprises
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initialiser);

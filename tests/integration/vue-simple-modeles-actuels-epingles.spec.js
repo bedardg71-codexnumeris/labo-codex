@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { versLEtape } from './harness/etapes.js';
 
 // 21 nov. 2026 — LES ÉCRANS DES DEUX MODÈLES ACTUELS DE LA VUE SIMPLE, ÉPINGLÉS (mandat de la release 1.253.0, point 6).
 //
@@ -55,6 +56,11 @@ import { attendreApplication } from './harness/attendre-application.js';
 // `BibliothequeIA.zipDeLaSection` et `BibliothequeIA.copierDeLaSection` (avant : `SkillPratiqueNotation.…`). Mêmes mots.
 // Le HTML de cet écran ne porte aucune mesure en pixels. À rejouer sous WebKit au verdict du Mac.
 //
+// ↻ 30 déc. 2026 (accueil unique) — l'écran « pratique » SEUL repris, à la main : le bouton « Ouvrir le tableau » de son bas
+// est parti le 29 déc., « Étape suivante », sous la chaîne, l'a remplacé. Écran « note » de la cumulative : « Rendre les notes finales »
+// et « Résultats encore à saisir : 3. » (choix de Grégoire, 29 déc., 21 h 15). Sous Chromium, l'écran « résultats » garde ses deux écarts de
+// plateforme (un pixel, « Ctrl+Z »), déjà nommés plus haut : la référence y reste celle de WebKit.
+//
 // ↻ 23 déc. 2026 (assemblage de la 1.288.0) — l'écran « accueil » SEUL repris, à la main : le lien « Guides pédagogiques »
 // mène à `suivi|suivi-depistage` (avant : la page Observation de Labo ; lot D, #1381). Seul écart mesuré sous WebKit Linux.
 //
@@ -96,7 +102,7 @@ async function ouvrir(page) {
 }
 
 const ecran = (page, nom) => page.locator(`#simple-${nom}-contenu`);
-const allerA = async (page, nom) => { await page.locator(`.navigation-vue-simple [data-onglet="simple-${nom}"]`).click(); await expect(page.locator(`#section-simple-${nom}`)).toBeVisible(); };
+const allerA = async (page, nom) => versLEtape(page, nom);
 
 /**
  * Le HTML d'un écran, prêt à comparer : les cartes des modèles qui ne sont pas actuels et la classe du nombre de cartes
@@ -109,6 +115,9 @@ async function releve(page, nom) {
         copie.querySelectorAll('[data-action="VueSimple.choisirModele"]').forEach((b) => {
             if (actuels.indexOf(b.getAttribute('data-param')) < 0) b.closest('li').remove();
         });
+        // ↻ 30 déc. 2026 (accueil unique) : ce qui entoure les écrans depuis le 29 déc. (chaîne, dates, « Étape suivante », passage)
+        // est jugé par accueil-demarches-2026-12-29.spec.js ; ici, le corps des écrans seul. L'accueil de la vue simple n'existe plus.
+        copie.querySelectorAll('.vs-chaine, .vs-dates, .vs-suite, .vc-tete').forEach((n) => n.remove());
         copie.querySelectorAll('.vs-etapes').forEach((l) => { l.className = l.className.replace(/vs-etapes--(deux|trois)/, 'vs-etapes--N'); });
         return copie.innerHTML;
     }, ACTUELS);
@@ -122,11 +131,11 @@ async function releve(page, nom) {
 }
 
 for (const m of MODELES) {
-    test(`« ${m.nom} » : les cinq écrans de la vue simple sont ceux de la 1.252.0`, async ({ page }) => {
+    test(`« ${m.nom} » : les écrans allégés sont ceux de la 1.252.0`, async ({ page }) => {
         const erreurs = await ouvrir(page);
         const releves = {};
 
-        await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+        await versLEtape(page, 'classe');
         await page.fill('#vs-liste', LISTE);
         await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
         await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
@@ -177,9 +186,6 @@ for (const m of MODELES) {
         await allerA(page, 'resultats');
         await expect(page.locator('#vs-tableau-hote .tn-production-titre')).toHaveCount(1);
         releves.resultats = await releve(page, 'resultats');
-        await page.locator('.navigation-vue-simple [data-onglet="simple-accueil"]').click();
-        await expect(page.locator('#section-simple-accueil')).toBeVisible();
-        releves.accueil = await releve(page, 'accueil');
 
         expect(erreurs).toEqual([]);
         for (const [nom, html] of Object.entries(releves)) expect(html.length, `l'écran « ${nom} » est vide`).toBeGreaterThan(200);

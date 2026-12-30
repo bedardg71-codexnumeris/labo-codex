@@ -325,6 +325,70 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .accueil-pied { margin: 0 var(--espacement-grand); padding-bottom: 40px; }
 .accueil-page { padding-bottom: 30px; }
 .accueil-pied[hidden] { display: none; }
-.conteneur:not(:has(#section-accueil.active, #section-simple-accueil.active, #section-orthopedagogie.active [data-ortho-ecran="accueil"])) > .accueil-pied { display: none; }
-body:is(.vue-simple, .vue-ortho) :is(.accueil-pied-lien, .accueil-pied-recharger) { min-height: 44px; }   /* le plancher des cibles de ces vues */
-body:is(.vue-simple, .vue-ortho) .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13px; }   /* suit le mot, centré dans 44 px au lieu de 32 */
+.conteneur:not(:has(#section-accueil.active, #section-orthopedagogie.active [data-ortho-ecran="accueil"])) > .accueil-pied { display: none; }
+body.vue-ortho :is(.accueil-pied-lien, .accueil-pied-recharger) { min-height: 44px; }   /* le plancher des cibles de cette vue */
+body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13px; }   /* suit le mot, centré dans 44 px au lieu de 32 */
+
+/* ============================================================================================================
+   « Tes démarches (étape par étape) » (29 déc. 2026) : js/accueil-demarches.js.
+   Ouverte : quatre cartes reliées, la prochaine cernée. Repliée : une rangée, l'avancement et le tableau.
+   ============================================================================================================ */
+.aud { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.auj-section-titre.aud-titre { margin: 8px 0 0; }
+.aud-precision { font-weight: 400; }
+.aud-tete { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 18px; }
+.aud-nom { margin: 0; font-size: var(--taille-titre-carte); font-weight: 700; color: var(--texte-principal); }
+.aud-gestes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; }
+.aud-bouton { min-height: 44px; }
+.aud-pli:focus-visible, .aud-maillon-bouton:focus-visible, .aud-puce:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 6px; }
+.auj-attenue.aud-phrase { margin: 0; }
+
+.aud-etapes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.aud-etape {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 18px;
+    background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px);
+}
+.mode-clair .aud-etape, .mode-clair .aud-demarche--repliee { background: #ffffff; box-shadow: var(--shadow-normal); }
+.aud-etape--ici { border: 2px solid var(--accent-primaire); padding: 17px; }
+/* Le lien avec l'étape d'avant : plein quand elle est faite. */
+.aud-etape + .aud-etape::before { content: ""; position: absolute; right: 100%; top: 34px; width: 22px; height: 3px; background: var(--bordure-moyenne); }
+.aud-etape + .aud-etape--reliee::before { background: var(--accent-primaire); }
+.aud-rang {
+    flex: none; width: 34px; height: 34px; display: grid; place-items: center; margin-bottom: 12px;
+    border: 2px solid var(--texte-secondaire); border-radius: 50%; font-weight: 700; color: var(--texte-principal);
+}
+.aud-rang svg { width: 20px; height: 20px; }
+.aud-etape--ici .aud-rang { border-color: var(--accent-primaire); color: var(--accent-primaire); }
+.aud-etape--faite .aud-rang { background: var(--accent-primaire); border-color: var(--accent-primaire); color: var(--surface-page); }
+.aud-etape-titre { margin: 0; font-size: var(--taille-base); font-weight: 700; color: var(--texte-principal); }
+.aud-etape-texte { margin: 4px 0 14px; font-size: var(--taille-controle); line-height: 1.45; color: var(--texte-secondaire); }
+.aud-etape-etat { margin: 0 0 14px; font-size: var(--taille-controle); font-weight: 600; color: var(--accent-primaire); }
+.aud-etape .aud-bouton { margin-top: auto; }
+.aud-dates { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 0; color: var(--texte-principal); }
+
+.aud-demarche--repliee { padding: 12px 18px; background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px); }
+.aud-maillons { list-style: none; margin: 4px 0 0 -8px; padding: 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
+.aud-maillon-bouton { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; border: none; background: none; font: inherit; font-size: var(--taille-controle); font-weight: 600; text-align: start; color: var(--texte-principal); cursor: pointer; }
+.aud-maillon .aud-rang { width: 22px; height: 22px; margin: 0; }
+.aud-maillon .aud-rang svg { width: 13px; height: 13px; }
+.aud-maillon-etat { font-weight: 400; color: var(--texte-secondaire); }
+
+/* Dans la banque de « Tes outils » */
+.aud-puce {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; min-height: 52px; padding: 8px 12px; cursor: pointer;
+    font: inherit; font-weight: 700; font-size: var(--taille-controle); line-height: 1.2; text-align: start; color: var(--texte-principal);
+    background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px);
+}
+.mode-clair .aud-puce { background: #ffffff; }
+.aud-puce-etat { font-weight: 400; color: var(--accent-primaire); }
+.aud-puce[aria-pressed="true"], .mode-clair .aud-puce[aria-pressed="true"] { background: none; }
+.auj-to-banque .auj-attenue.auj-to-banque-aide { margin-top: 18px; }
+
+@media (max-width: 1023px) {
+    .aud-etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .aud-etape:nth-child(odd)::before { display: none; }
+}
+@media (max-width: 600px) {
+    .aud-etapes { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .aud-etape + .aud-etape::before { display: block; right: auto; left: 34px; top: -14px; width: 3px; height: 14px; }
+}

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { versLEtape } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -28,13 +29,13 @@ async function ouvrir(page) {
 }
 
 const ecran = (page, nom) => page.locator(`#simple-${nom}-contenu`);
-const allerA = async (page, nom) => { await page.locator(`.navigation-vue-simple [data-onglet="simple-${nom}"]`).click(); await expect(page.locator(`#section-simple-${nom}`)).toBeVisible(); };
+const allerA = async (page, nom) => versLEtape(page, nom);
 const caseTn = (page, rangee, colonne) => page.locator(`#vs-tableau-hote tbody tr:nth-child(${rangee}) td.tn-cellule:nth-of-type(${colonne}) .tn-case`);
 const notes = (page) => page.locator('#vs-tableau-hote .tn-note-valeur');
 const cases = (page) => page.locator('#vs-tableau-hote .tn-case');
 
 async function classe(page) {
-    await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+    await versLEtape(page, 'classe');
     await page.fill('#vs-liste', LISTE);
     await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
     await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 2 étudiant·es.');
@@ -470,7 +471,7 @@ test.describe('Vue simple · le panneau d’une case reste en vue avec trente é
             test.setTimeout(90000);
             await page.setViewportSize({ width: taille.width, height: taille.height });
             const erreurs = await ouvrir(page);
-            await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+            await versLEtape(page, 'classe');
             await page.fill('#vs-liste', TRENTE);
             await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
             await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 30 étudiant·es.');
@@ -518,7 +519,7 @@ test.describe('Vue simple · le panneau d’une case reste en vue avec trente é
 // des cases n'entre pas dans sa mémoire. Il la vide donc : « Annuler » est grisé juste après, et aucun résultat ne part.
 test.describe('Vue simple · « Annuler » ne saute pas par-dessus un geste fait hors des cases', () => {
     async function unResultat(page) {
-        await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+        await versLEtape(page, 'classe');
         await page.fill('#vs-liste', '9990001, Albatros, Ada');
         await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
         await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 1 étudiant·e.');

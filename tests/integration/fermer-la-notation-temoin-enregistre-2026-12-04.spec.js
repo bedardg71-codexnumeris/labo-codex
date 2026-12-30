@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { versLEtape } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -9,7 +10,7 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 // FERMER LA NOTATION, POINT 6 (4 déc. 2026) — LE TÉMOIN « ENREGISTRÉ » NE RECOUVRE PLUS « OUVRIR LE TABLEAU ».
 // Rapport : plans de travail/RAPPORT-2026-12-04-fermer-la-notation.md.
 // Mesuré avant la correction, à 1180 × 700 (un iPad couché, la hauteur que laisse la barre de Chrome) : l'écran « Ta
-// pratique de notation » d'une pratique hybride dépasse la fenêtre ; le bouton « Ouvrir le tableau » se tient au bas de
+// pratique de notation » d'une pratique hybride dépasse la fenêtre ; le bouton d'alors (↻ 30 déc. 2026 : parti, le sélecteur des vues est en haut) se tenait au bas de
 // l'écran, à gauche, exactement où le témoin flotte (bouton de y = 609 à 655, témoin de y = 652 à 684, mêmes x).
 // Aucune place fixe n'est libre partout (à droite : les boutons « Régler »). Le témoin choisit donc sa place, parmi
 // trois du bas de l'écran, et la revoit à chaque image tant qu'il est visible (js/temoin-enregistrement.js).
@@ -50,17 +51,17 @@ async function guetter(page) {
 
 /** Une classe, une pratique hybride, puis un réglage qui enregistre (la reprise) : le témoin paraît, l'écran défilé à tous ses crans. */
 async function jouer(page) {
-    await page.locator('#simple-accueil-contenu [data-param="classe"]').click();
+    await versLEtape(page, 'classe');
     await page.fill('#vs-liste', LISTE);
     await page.locator('#simple-classe-contenu [data-action="VueSimple.creerClasse"]').click();
     await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
-    await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
+    await versLEtape(page, 'pratique');
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
     await page.locator('input[name="vs-hybride-selection"][value="meilleurs"]').check();
     await page.fill('#vs-hybride-nombre', '2');
     await guetter(page);
     await page.locator('#vs-hybride-creer').click();
-    await expect(page.locator('#simple-pratique-contenu .btn', { hasText: 'Ouvrir le tableau' })).toBeVisible();
+    await expect(page.locator('#simple-pratique-contenu .vc-choix', { hasText: 'Vue détaillée' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => window.__vues.length)).toBeGreaterThan(0);   // le témoin a paru, sans défilement
     // Puis un réglage, la page défilée jusqu'au bas : le message de succès allonge la page sous le doigt.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -87,7 +88,7 @@ for (const fenetre of [{ width: 1180, height: 700 }, { width: 1180, height: 820 
         await page.setViewportSize(fenetre);
         await ouvrir(page);
         const vues = await jouer(page);
-        expect(vues.some((v) => v.bouton === 'Ouvrir le tableau')).toBe(true);   // le guetteur a bien vu le bouton pendant le témoin
+        expect(vues.some((v) => v.bouton === 'Régler')).toBe(true);   // le guetteur a bien vu les boutons de l'écran pendant le témoin
         expect(recouvertsDurablement(vues)).toEqual([]);
     });
 }

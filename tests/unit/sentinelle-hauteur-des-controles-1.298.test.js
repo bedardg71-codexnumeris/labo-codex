@@ -38,13 +38,14 @@ describe('1.298 lot 4 — la hauteur des contrôles', () => {
         expect(selecteurs.some((s) => s.startsWith('input:not([type="checkbox"])')), 'les champs, hors cases et radios').toBe(true);
     });
 
-    it('C — les zones denses redéfinissent la variable ; la vue simple garde 46 px', () => {
+    it('C — les zones denses redéfinissent la variable ; les écrans allégés gardent 46 px', () => {
         const m = css.match(/\n([^{}]*)\{\s*--hauteur-controle:\s*var\(--hauteur-controle-dense\);\s*\}/);
         expect(m, 'la liste des zones denses').not.toBeNull();
         const zones = m[1].split(',').map((s) => s.trim());
         for (const z of ['table', 'header', '.sous-navigation', '.bande-groupe', '.annot-toolbar', '.annot-barre2', '.palette-flottante', '#conception-carte']) {
             expect(zones, z).toContain(z);
         }
-        expect(css).toMatch(/body\.vue-simple\s*\{\s*--hauteur-controle:\s*46px;\s*--hauteur-controle-dense:\s*46px;\s*\}/);
+        // ↻ 30 déc. 2026 (accueil unique) : la règle suit les écrans allégés ; la vue simple n'existe plus.
+        expect(css).toMatch(/\.section-vue-simple\s*\{\s*--hauteur-controle:\s*46px;\s*--hauteur-controle-dense:\s*46px;\s*\}/);
     });
 });
