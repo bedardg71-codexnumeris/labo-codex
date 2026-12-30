@@ -464,7 +464,7 @@ describe('R12 · une valeur ponctuelle manquante : « non calculable », avec so
         const rangees = [...d.querySelectorAll('.pc-recit tbody tr')].map(tr => [...tr.children].map(x => x.textContent));
         expect(rangees).toEqual([['Analyser', '4 · Avancé', '100\u00a0%', '1', '25\u00a0%'], ['Structurer', '4 · Avancé', '100\u00a0%', '1', '25\u00a0%'],
             ['Dissertation terminale', '1 · En apprentissage', '25\u00a0%', '2', '50\u00a0%']]);
-        expect(d.querySelector('.pc-note-valeur').textContent).toBe('Note actuelle 55\u00a0%');
+        expect(d.querySelector('.pc-note-valeur').textContent).toBe('Note provisoire 55\u00a0%');
         expect(d.querySelector('.pc-moyenne').textContent).toBe('Moyenne pondérée des niveaux retenus : 62,5\u00a0%.');
         expect(d.querySelector('.pc-seuil').textContent).toBe('Second seuil : la moyenne des cibles terminales est de 25\u00a0% (seuil : 60\u00a0%). '
             + 'Elle est inférieure au seuil : la note est plafonnée à 55\u00a0% (la moyenne était de 62,5\u00a0%).');

@@ -24,7 +24,7 @@
 
     const MOTS = Object.freeze({
         titreNote: 'Note du cours',
-        noteActuelle: 'Note actuelle',
+        noteProvisoire: 'Note provisoire',
         noteFinale: 'Note finale',
         reglages: 'Réglages de la pratique',
         pasDeNote: 'Pas encore de note.',
@@ -119,7 +119,7 @@
             + `<span class="note-finale-pratique-nom">${esc(designation.donnees.nom || '')}</span>`
             + `<button type="button" class="lien-reglages" data-action="ouvrirReglagesPratique" data-param="${esc(designation.id)}">${esc(MOTS.reglages)}</button></h3>`;
         if (note.etat === E.NOTE) {
-            const libelle = note.notesFinales ? MOTS.noteFinale : MOTS.noteActuelle;
+            const libelle = note.notesFinales ? MOTS.noteFinale : MOTS.noteProvisoire;
             return `<div class="profil-carte pc-note">${titre}
                 <p class="pc-note-valeur"><span class="pc-note-libelle">${esc(libelle)}</span> <strong>${esc(pct(note.note))}</strong></p>
                 ${_recitHTML(note)}
