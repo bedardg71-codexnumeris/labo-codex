@@ -269,3 +269,139 @@ for (const largeur of [1180, 390]) {
         expect(erreurs).toEqual([]);
     });
 }
+
+/* LE MÊME GESTE DANS LES AUTRES PRATIQUES (30 déc. 2026) : ce que les notes deviennent, et ce qu'elles redeviennent. */
+const lesNotes = (page) => note(page).locator('.vs-note-valeur');
+const bouton = (page, nom) => note(page).getByRole('button', { name: nom, exact: true });
+
+async function classeEtFamille(page, famille, modele) {
+    await versLEtape(page, 'classe');
+    await page.fill('#vs-liste', LISTE);
+    await page.locator('[data-action="VueSimple.creerClasse"]').click();
+    await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
+    await versLEtape(page, 'pratique');
+    await page.locator(`[data-action="VueSimple.choisirFamille"][data-param="${famille}"]`).click();
+    if (modele) await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${modele}"]`).click();
+}
+
+/** Provisoires → finales → rouvertes : les notes attendues à chaque état, l'étape, et la phrase des résultats manquants. */
+async function arreterPuisRouvrir(page, { provisoires, finales, manquants }) {
+    await versLEtape(page, 'note');
+    await expect(lesNotes(page)).toHaveText(provisoires);
+    if (manquants) await expect(note(page)).toContainText(`Résultats encore à saisir : ${manquants}.`);
+    else await expect(note(page)).not.toContainText('encore à saisir');
+    await expect(bouton(page, 'Rendre les notes finales')).toHaveClass(manquants ? /btn-neutre/ : /btn-principal/);
+    await bouton(page, 'Rendre les notes finales').click();
+    await expect(maillon(page)).toHaveClass(/bc-complet/);
+    await expect(note(page).locator('thead')).toContainText('Note finale');
+    await expect(lesNotes(page)).toHaveText(finales);
+    await expect(note(page)).not.toContainText('encore à saisir');
+    await bouton(page, 'Rouvrir les notes').click();
+    await expect(maillon(page)).toHaveClass(/bc-neutre/);
+    await expect(note(page).locator('thead')).toContainText('Note provisoire');
+    await expect(lesNotes(page)).toHaveText(provisoires);
+}
+
+test('en hybride, avec reprise : les notes ne bougent pas, l\'étape se coche et se rouvre', async ({ page }) => {
+    test.setTimeout(90000);
+    const erreurs = await ouvrir(page);
+    await classeEtFamille(page, 'hybride');
+    await page.locator('#vs-hybride-reprise').check();
+    await page.locator('#vs-hybride-creer').click();
+    await expect(page.locator('#vs-bloc-regle')).toBeVisible();
+    await versLEtape(page, 'resultats');
+    await ajouterProduction(page, 'Test 1', 50);
+    await ajouterProduction(page, 'Test 2', 50);
+    await ecrireLeResultat(page, 0, 40);
+    await ecrireLeResultat(page, 1, 30);
+    await ecrireLeResultat(page, 2, 35);
+    await arreterPuisRouvrir(page, { provisoires: ['70', '70'], finales: ['70', '70'], manquants: 1 });
+
+    expect(erreurs).toEqual([]);
+});
+
+test('en hybride, avec une sélection et une terminale non évaluée : elle vaut 0 une fois les notes finales', async ({ page }) => {
+    test.setTimeout(90000);
+    const erreurs = await ouvrir(page);
+    await classeEtFamille(page, 'hybride');
+    await page.locator('input[name="vs-hybride-selection"][value="meilleurs"]').check();
+    await page.locator('#vs-hybride-nombre').fill('1');
+    await page.locator('#vs-hybride-creer').click();
+    await expect(page.locator('#vs-bloc-regle')).toBeVisible();
+    await versLEtape(page, 'resultats');
+    await ajouterProduction(page, 'Test 1', 50);
+    await ajouterProduction(page, 'Examen', 50);
+    await ecrireLeResultat(page, 0, 40);
+    await ecrireLeResultat(page, 1, 30);
+    await ecrireLeResultat(page, 2, 35);
+    await page.evaluate(async () => {   // « Examen » devient la terminale (Conception › Productions le règle)
+        const cle = window.cle('productions');
+        window.db.setSync(cle, window.db.getSync(cle, []).map((p) => Object.assign({}, p, { type: p.titre === 'Examen' ? 'terminale' : 'artefact-portfolio' })));
+        await window.db.flush();
+    });
+    await versLAccueil(page);
+    // Boréal n'a pas de terminale : elle vaut 0 une fois les notes finales, et l'attend de nouveau quand elles sont rouvertes.
+    await arreterPuisRouvrir(page, { provisoires: ['70', '70'], finales: ['70', '35'], manquants: 1 });
+    expect(erreurs).toEqual([]);
+});
+
+test('par spécifications : les notes ne bougent pas, l\'étape se coche et se rouvre', async ({ page }) => {
+    test.setTimeout(90000);
+    const erreurs = await ouvrir(page);
+    await classeEtFamille(page, 'alternative', 'SPE-simple');
+    await expect(page.locator('#vs-bloc-paliers')).toBeVisible();
+    await versLEtape(page, 'resultats');
+    for (const [nom, type] of [['Test 1', 'Projet'], ['Test 2', 'Projet'], ['Examen', 'Examen']]) {
+        await page.locator('[data-action="VueSimple.ouvrirProduction"]:visible').first().click();
+        await page.fill('#vs-production-nom', nom);
+        await page.selectOption('#vs-production-type', { label: type });
+        await page.locator('[data-action="VueSimple.ajouterProduction"]').click();
+        await expect(page.locator('#vs-tableau-hote')).toContainText(nom);
+    }
+    const accepter = async (rang) => {
+        const laCase = page.locator('#vs-tableau-hote .tn-case').nth(rang);
+        await laCase.focus();
+        await page.keyboard.press('a');
+        await expect(laCase).toContainText('✓');
+    };
+    // Aucun ensemble atteint : aucune note calculée, donc rien à arrêter.
+    await accepter(0);
+    await versLEtape(page, 'note');
+    await expect(lesNotes(page)).toHaveText(['–', '–']);
+    await expect(note(page).locator('[data-action="VueSimple.arreterLesNotes"]')).toHaveCount(0);
+
+    await versLEtape(page, 'resultats');
+    for (const rang of [1, 2, 3, 5]) await accepter(rang);
+    await arreterPuisRouvrir(page, { provisoires: ['90', '70'], finales: ['90', '70'], manquants: 1 });
+
+    // « Non remis » est une décision : la case n'attend plus rien.
+    await page.evaluate(async () => {
+        const cle = window.cle('evaluationsSauvegardees');
+        const evs = window.db.getSync(cle, []);
+        const id = window.db.getSync(window.cle('productions'), []).find((p) => p.titre === 'Test 2').id;
+        const modele = evs.find((e) => e.etudiantDA === '9990002');
+        window.db.setSync(cle, evs.concat([{ id: 'EVAL_non_remis', etudiantDA: '9990002', productionId: id, coursId: modele.coursId, groupeCoursId: modele.groupeCoursId, statutRemise: 'non-remis', criteres: [], niveauFinal: '', noteFinale: null }]));
+        await window.db.flush();
+    });
+    await versLAccueil(page);
+    await arreterPuisRouvrir(page, { provisoires: ['90', '70'], finales: ['90', '70'], manquants: 0 });
+    expect(erreurs).toEqual([]);
+});
+
+test('par standards : une cible sans niveau attend, vaut 0 une fois les notes finales, puis attend de nouveau', async ({ page }) => {
+    test.setTimeout(90000);
+    const erreurs = await ouvrir(page);
+    await classeEtFamille(page, 'alternative', 'par-standards');
+    await page.fill('#vs-cibles-lignes', 'Analyser\nRédiger');
+    await page.locator('[data-action="VueSimple.creerParStandards"]').click();
+    await expect(page.locator('#vs-bloc-cibles')).toBeVisible();
+    await versLEtape(page, 'resultats');
+    for (const rang of [0, 1, 2]) {
+        await page.locator('#vs-tableau-hote .tc-case').nth(rang).click();
+        await page.locator('.tc-fenetre .tc-niveau').nth(1).click();
+        await page.locator('.tc-fenetre [data-tc="inscrire-simple"]').click();
+        await expect(page.locator('.tc-fenetre')).toHaveCount(0);
+    }
+    await arreterPuisRouvrir(page, { provisoires: ['25', '–'], finales: ['25', '12,5'], manquants: 1 });
+    expect(erreurs).toEqual([]);
+});

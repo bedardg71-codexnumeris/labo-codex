@@ -42,7 +42,8 @@ L'accueil de départ s'écrit une fois, comme un vrai choix (`demarchesAccueil`,
 - « Rendre les notes finales » coche la case de la pratique (`configuration.notesFinales`) ; « Rouvrir les notes » la décoche. L'étape se coche. Avant, un cercle vide remplace le triangle (`ton: 'neutre'`, chaine-etapes.js).
 - Le bouton est plein quand tous les résultats sont inscrits. Avant, il reste offert en contour, avec « Résultats encore à saisir : N. » : un travail jamais remis n'aura pas de résultat, et le geste serait sinon hors d'atteinte. À VALIDER.
 - Si plusieurs groupes ont la même pratique, une phrase le dit. À VALIDER : ces trois textes.
-- Effets de la case, inchangés : le mot « finale » sur les rétroactions ; en hybride, une terminale non remise vaut 0 ; par standards, une cible sans niveau vaut 0.
+- Éprouvé ensuite dans les autres pratiques (Chromium, données fictives) : hybride avec reprise et par spécifications, les notes ne bougent pas ; hybride avec sélection et par standards, ce qui manque vaut 0, puis attend de nouveau quand on rouvre. Deux défauts corrigés : le bouton paraissait même sans aucune note calculée, et un « non remis » comptait comme un résultat à saisir.
+- Effets de la case, inchangés : le mot « finale » sur les rétroactions ; en hybride avec une sélection de productions, une terminale sans résultat vaut 0 (pas en hybride avec reprise seulement) ; par standards, une cible sans niveau vaut 0.
 
 ## Essais proposés à Grégoire (dans l'aperçu, espace vide ou codex fictif, jamais son vrai codex)
 

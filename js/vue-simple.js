@@ -2643,8 +2643,9 @@
      */
     function _statutDesNotes(groupe, r) {
         const pratique = _pratiqueDuGroupe(groupe);
-        if (!pratique || !_etapesFaites().resultats) return { bouton: '', phrase: '', plein: false };
-        const plein = !r.finales && !r.manquants;
+        const chiffrees = r.lignes.filter((l) => l.note !== null || l.provisoire).length;   // aucune note calculée : rien à arrêter
+        if (!pratique || !_etapesFaites().resultats || (!chiffrees && !r.finales)) return { bouton: '', phrase: '', plein: false };
+        const plein = !r.finales && !r.manquants && r.lignes.every((l) => l.note !== null);
         const partages = _groupes().filter((g) => (_pratiqueDuGroupe(g) || {}).id === pratique.id).length;
         const phrases = [!r.finales && r.manquants ? MOTS.notesManquants(r.manquants) : '', partages > 1 ? MOTS.notesPlusieursGroupes(partages) : ''].filter(Boolean);
         return {

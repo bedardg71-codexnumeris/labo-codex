@@ -472,6 +472,13 @@
         return etat;
     }
 
+    /** Rien n'est encore décidé pour cette case : ni résultat, ni copie non recevable, ni « non remis ». */
+    function _caseEnAttente(etudiant, production, ctx, resultat) {
+        const c = _etatCase(etudiant, production, ctx, resultat);
+        const ev = D().copieDeLaCase(ctx.evaluations, etudiant.da, production.id);
+        return c.valeur === '' && !c.nonRecevable && !(ev && window.evaluationNonRemise(ev));
+    }
+
     /** En points : la case montre les points de la copie, sur les points de la production d'aujourd'hui. */
     function _etatCaseEnPoints(etat, ev, production, compte) {
         etat.sur = D().pointsDeLaProduction(production);
@@ -1598,7 +1605,7 @@
         let manquants = 0;
         const lignes = ctx.etudiants.map(e => {
             const r = _resultatEleve(e.da, ctx);
-            manquants += attendues.filter(p => { const c = _etatCase(e, p, ctx, r); return c.valeur === '' && !c.nonRecevable; }).length;
+            manquants += attendues.filter(p => _caseEnAttente(e, p, ctx, r)).length;
             const detail = r.note === null ? (r.cause || (r.aDesCopies ? MOTS.nonCalculable : MOTS.enAttente)) : r.detail;
             return { da: e.da, nom: e.nom || '', prenom: e.prenom || '', note: r.note, detail };
         });
