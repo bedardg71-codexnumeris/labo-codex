@@ -2217,7 +2217,9 @@ function determinerNiveauRaiPedagogique(da, ligneSimulee) {
     const sansCopie = indices3Derniers.nbArtefacts === 0 || copies.remises === 0;
 
     // Aucune production → Non-participation (signal prioritaire) : `_seLitEnNonParticipation`.
-    if (_seLitEnNonParticipation(da, indices, sansCopie)) {
+    // #1419 : sauf si des niveaux sont inscrits à ses cibles (« Par standards ») ; la carte reste « En attente », et le dit.
+    const niveauxAuxCibles = sansCopie && aDesNiveauxAuxCibles(da);
+    if (!niveauxAuxCibles && _seLitEnNonParticipation(da, indices, sansCopie)) {
         return _niveauNonParticipation(fenetreAnalyse, indices.A === 0);
     }
 
@@ -2235,7 +2237,7 @@ function determinerNiveauRaiPedagogique(da, ligneSimulee) {
 
     const noteAffichee = note !== null;
     if (niveau === 0) {
-        return { niveau: 0, motif, noteAffichee, label: 'En attente', ...besoin, description: _descriptionEnAttente(sansCopie, copies), badgeClasse: 'badge-attente', donneesSuffisantes: false, fenetreAnalyse };
+        return { niveau: 0, motif, noteAffichee, label: 'En attente', ...besoin, description: _descriptionEnAttente(sansCopie, copies, niveauxAuxCibles), niveauxAuxCibles, badgeClasse: 'badge-attente', donneesSuffisantes: false, fenetreAnalyse };
     }
     return { niveau, motif, noteAffichee, label: AFFICHAGE_DU_NIVEAU[niveau].label, ...besoin, description: DESCRIPTION_DU_MOTIF[motif], badgeClasse: AFFICHAGE_DU_NIVEAU[niveau].badgeClasse, fenetreAnalyse };
 }
@@ -2414,7 +2416,17 @@ function _besoinDesCopies(indices3Derniers, diagnostic, bornes) {
     };
 }
 
-function _descriptionEnAttente(sansCopie, copies) {
+/**
+ * #1419 (30 déc. 2026, supposition S1) : au moins un niveau inscrit aux cibles de la pratique « Par standards » du groupe, par
+ * une production, une observation ou une conversation. L'élève a laissé une trace : il ne se lit pas en « Non-participation ».
+ * Deux lecteurs : `determinerNiveauRaiPedagogique` et l'alerte nommée de l'Aperçu (tableau-bord-apercu.js).
+ */
+function aDesNiveauxAuxCibles(da) {
+    return !!(window.ProfilCibles && window.ProfilCibles.niveauInscrit(da));
+}
+
+function _descriptionEnAttente(sansCopie, copies, niveauxAuxCibles) {
+    if (niveauxAuxCibles) return 'Des niveaux sont inscrits aux cibles. La RàI ne les lit pas encore.';   // C1
     if (sansCopie) return 'Aucune production évaluée. L\'interprétation sera disponible après la première évaluation.';
     return copies.notes.length ? DESCRIPTION_DU_MOTIF['en-attente'] : 'Aucune note à comparer pour l\'instant.';
 }
@@ -2608,7 +2620,8 @@ function _cibleSansCopie(carte) {
     }
     // #731 — même garde que la carte RàI : sans travail dû ou sans copie évaluée dans le groupe,
     // « En attente » (niveau 0), pas un palier inventé.
-    if (!depistagePeutJugerLaNonParticipation().possible) {
+    // #1419 : de même quand la carte attend parce que les niveaux sont inscrits aux cibles.
+    if (carte.niveauxAuxCibles || !depistagePeutJugerLaNonParticipation().possible) {
         return { cible: 'En attente', pattern: 'Données insuffisantes', niveau: 0, couleur: '#8aa4b0' };
     }
     // #744 : la carte RàI décide (décision du 9 nov. 2026 : une assiduité connue, 0 % compris, hors des personnes
@@ -2756,5 +2769,6 @@ window.nommerDefiAvecSOLO = nommerDefiAvecSOLO;   // lot 4, volet B
 window.determinerCibleIntervention = determinerCibleIntervention;
 window.eleveEnDecrochage = eleveEnDecrochage;
 window.depistagePeutJugerLaNonParticipation = depistagePeutJugerLaNonParticipation;   // #731 — la garde partagée des trois lecteurs
+window.aDesNiveauxAuxCibles = aDesNiveauxAuxCibles;   // #1419
 
 })();

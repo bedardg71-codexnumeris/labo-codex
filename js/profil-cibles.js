@@ -200,5 +200,19 @@
         return `<div class="pc-panneau">${_carteNoteHTML(designation, eleve)}${_carteCiblesHTML(ctx, eleve, da, traces)}${_carteProductionsHTML(traces)}</div>`;
     }
 
-    window.ProfilCibles = { MOTS, estActive, panneau };
+    /* ------------------------------------------------------------------ Ce que les autres onglets du profil en disent (#1419) */
+
+    /**
+     * Un niveau est-il inscrit aux cibles de la pratique active, pour cette personne (et cette production, si elle est donnée) ?
+     * Hors « Par standards » : faux.
+     */
+    function niveauInscrit(da, productionId) {
+        const designation = _designation();
+        const IC = window.InscriptionsCibles;
+        if (!designation || !IC) return false;
+        const conf = designation.donnees.configuration;
+        return IC.aUnNiveauInscrit(IC.lireToutes(), { da, ensembleId: conf.ensembleCiblesId, productionId, codeSansDonnee: conf.niveauSansDonnee });
+    }
+
+    window.ProfilCibles = { MOTS, estActive, panneau, niveauInscrit };
 })();

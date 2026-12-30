@@ -738,6 +738,22 @@
     }
 
     /**
+     * #1419 (30 déc. 2026) : vrai quand une inscription non annulée pose un NIVEAU pour cette personne, dans cet ensemble de
+     * cibles. Une trace sans niveau n'en est pas un, ni le niveau « sans donnée » : il dit justement qu'il n'y a rien à lire.
+     * @param {Array} liste
+     * @param {{da:string, ensembleId:string, productionId?:string, codeSansDonnee?:string}} o - `productionId` : cette production seulement
+     */
+    function aUnNiveauInscrit(liste, o) {
+        const norme = (code) => String(code == null ? '' : code).trim().toLowerCase();
+        const sansDonnee = norme(o.codeSansDonnee);
+        const annulations = annulationsParInscription(liste);
+        return (Array.isArray(liste) ? liste : []).some(e => estInscription(e) && !annulations.has(e.id)
+            && String(e.da) === String(o.da) && String(e.ensembleId) === String(o.ensembleId)
+            && (o.productionId === undefined || String(e.productionId) === String(o.productionId))
+            && !estSansNiveau(e) && (sansDonnee === '' || norme(e.niveau) !== sansDonnee));
+    }
+
+    /**
      * LES TRACES LUES EN DIRECT SOUS UNE CIBLE : celles des productions qui visent cette seule cible, tant qu'aucune
      * inscription non annulée n'existe pour la production et la cible (dès qu'il y en a une, c'est elle qu'on lit : la
      * lecture en direct ne s'y ajoute pas une seconde fois). Chaque trace a la forme d'une inscription sans niveau,
@@ -941,6 +957,7 @@
         cibleUnique: cibleUnique,
         tamponsRetenusDOffice: tamponsRetenusDOffice,
         estInscritePourLaProduction: estInscritePourLaProduction,
+        aUnNiveauInscrit: aUnNiveauInscrit,   // #1419
         tracesEnDirectSousLaCible: tracesEnDirectSousLaCible,
         plusRecenteDAbord: plusRecenteDAbord,
         ajouter: ajouter,
