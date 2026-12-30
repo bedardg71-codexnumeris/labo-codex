@@ -573,6 +573,8 @@ function genererSectionMobilisationEngagement(da) {
     // la liste des artefacts, vide. Les copies comptées, leur poids et P viennent du récit — JAMAIS de `moyenneP`
     // ci-dessus, qui est une moyenne SIMPLE (Grégoire, 18 sept. : « la pondération affectée à chaque travail, pas 50-50 »).
     const recitSOM = _lireRecitSommative(da).recit;
+    // #1419 : en « Par standards », la note vient des cibles et non d'une sélection de productions ; null ailleurs.
+    const noteCibles = window.ProfilCibles ? window.ProfilCibles.noteDuCours(da) : null;
     const compteesSOM = recitSOM ? (recitSOM.resultats || []).filter(r => r.sort === 'compte') : [];
     // Lot N4 (#713) — pourquoi la note n'existe pas, quand la pratique le déclare (source unique, portfolio.js).
     const causeNoteAbsente = (indices.noteConstructible === false && typeof causeNoteNonConstructible === 'function')
@@ -591,6 +593,7 @@ function genererSectionMobilisationEngagement(da) {
             <br><br>
             <strong>Performance (P) :</strong> ${recitSOM
                 ? `Indice P = ${formaterPourcentage(indicesSOM.P)} — Moyenne pondérée des ${compteesSOM.length} ${obtenirTermeProduction(compteesSOM.length > 1 ? 'pluriel' : 'singulier')} ${accordTermeProduction('evalue', compteesSOM.length)}, chacune à son poids`
+                : noteCibles ? `Indice P = ${noteCibles.texte || '—'} — ${noteCibles.methode}`
                 : _methodologieIndicePDeLaCarte(indicesPAN.P, moyenneP, nbRetenus, indices.noteConstructible === false)}
         </div>
 
@@ -737,6 +740,8 @@ function genererSectionMobilisationEngagement(da) {
                     ${indices.noteConstructible === false
                         // Lot N4 (#713) : une note absente est un tiret, jamais le 0 du stockage ; la cause en bulle.
                         ? `<span class="profil-valeur-grande" style="color: var(--gris-moyen);"${causeNoteAbsente ? ` title="${echapperHtml(causeNoteAbsente)}"` : ''}>—</span>`
+                        : (noteCibles && noteCibles.texte)
+                        ? `<strong class="profil-valeur-grande-bleu">${noteCibles.texte}</strong>`
                         : performanceInsuffisante
                         ? '<span class="profil-valeur-grande" style="color: var(--gris-moyen);">—</span>'
                         : genererValeursComparatives(indicesSOM.P, indicesPAN.P, recitSOM ? compteesSOM.length === 0 : aucuneDonneePerformance)}
@@ -746,6 +751,7 @@ function genererSectionMobilisationEngagement(da) {
                 <ul class="profil-liste-simple">
                     <li><strong>• ${recitSOM
                         ? `Moyenne pondérée des ${obtenirTermeProduction('pluriel')} ${accordTermeProduction('evalue', 2)}`
+                        : noteCibles ? noteCibles.methode
                         : _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, noteProvisoire.compte, minimumCompletion)}</strong></li>
                 </ul>
 
@@ -754,8 +760,8 @@ function genererSectionMobilisationEngagement(da) {
                 <!-- Gestion des jetons (prédéfinis + personnalisés). #922 : sous une sommative, seulement si l'élève en a un d'appliqué. -->
                 ${(recitSOM && totalJetonsUtilises === 0) ? '' : _genererBlocGestionJetons(statutJetons, evaluations, productions, da)}
 
-                <!-- Artefacts sélectionnés avec notes (badges colorés avec checkboxes) -->
-                <h4 class="profil-section-titre">
+                <!-- Artefacts sélectionnés avec notes (badges colorés avec checkboxes). #1419 : aucun en « Par standards », où la note ne retient pas de productions. -->
+                ${noteCibles ? '' : `<h4 class="profil-section-titre">
                     ${recitSOM
                         ? `${compteesSOM.length} ${obtenirTermeProduction(compteesSOM.length > 1 ? 'pluriel' : 'singulier')} ${accordTermeProduction('evalue', compteesSOM.length)}`
                         : _genererTitreArtefactsRetenusMobilisation(portfolioActif, methodeSelection, nbRetenus, nombreARetenir, configCategories)}
@@ -841,7 +847,7 @@ function genererSectionMobilisationEngagement(da) {
                     <div class="profil-message-vide u-mb-15">
                         ${accordTermeProduction('aucun', 1, true)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}
                     </div>
-                `}
+                `}`}
             </div>
         </div>
 
@@ -1141,6 +1147,11 @@ function genererSectionAccompagnement(da) {
                         if (indices.noteConstructible === false) {
                             const cause = (typeof causeNoteNonConstructible === 'function') ? causeNoteNonConstructible(da) : null;
                             return '—' + (cause ? `<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${echapperHtml(cause)}</span>` : '');
+                        }
+                        // #1419 : « Par standards », la note de l'onglet « Cibles ». Le niveau RàI, lui, ne la lit pas encore.
+                        const noteCibles = window.ProfilCibles ? window.ProfilCibles.noteDuCours(da) : null;
+                        if (noteCibles && noteCibles.texte) {
+                            return `${noteCibles.texte}<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${noteCibles.methode}</span>`;
                         }
                         // Lot 3 des seuils, retouche : la carte lit la même note affichée que son niveau. Le motif, sous le pattern, dit pourquoi.
                         if (window.noteDuCoursAffichee(da, indices) === null) return '—';

@@ -43,6 +43,9 @@
         enAttente: 'en attente',
         zeroArret: '0\u00a0% (sans donnée, notes finales)',
         valeurAbsente: 'aucune valeur',
+        // #1419 (30 déc. 2026, C3) : la note du cours, dite dans « Engagement ACP » et « Accompagnement ». Mots PROPOSÉS.
+        methode: 'Moyenne pondérée des niveaux retenus aux cibles',
+        methodePlafonnee: ', plafonnée par le second seuil',
         moyenne: (texte) => `Moyenne pondérée des niveaux retenus : ${texte}.`,
         seuilSansTerminale: 'Second seuil : allumé, mais aucune cible n’est terminale ; il ne joue pas.',
         seuilMoyenne: (moy, seuil) => `Second seuil : la moyenne des cibles terminales est de ${moy} (seuil : ${seuil}).`,
@@ -214,5 +217,23 @@
         return IC.aUnNiveauInscrit(IC.lireToutes(), { da, ensembleId: conf.ensembleCiblesId, productionId, codeSansDonnee: conf.niveauSansDonnee });
     }
 
-    window.ProfilCibles = { MOTS, estActive, panneau, niveauInscrit };
+    function _noteDe(da) {
+        const designation = _designation();
+        return (designation && window.NoteCibles) ? window.NoteCibles.lireEleve(designation.donnees.configuration, da).note : null;
+    }
+
+    /**
+     * La note que la section « Cibles » montre, pour les autres onglets. AFFICHAGE SEULEMENT : le classement RàI garde sa
+     * lecture (`noteDuCoursAffichee`), qui ne connaît que les productions.
+     * @returns {{texte:(string|null), methode:string}|null} null : pas « Par standards » ; `texte` null : aucune note à montrer
+     */
+    function noteDuCours(da) {
+        const note = _noteDe(da);
+        if (!note) return null;
+        const plafonnee = !!(note.plafonnement && note.plafonnement.applique);
+        return { texte: note.etat === window.NoteCibles.ETATS.NOTE ? pct(note.note) : null,
+            methode: MOTS.methode + (plafonnee ? MOTS.methodePlafonnee : '') };
+    }
+
+    window.ProfilCibles = { MOTS, estActive, panneau, niveauInscrit, noteDuCours };
 })();
