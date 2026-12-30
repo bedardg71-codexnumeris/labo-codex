@@ -21,6 +21,9 @@ async function ouvrir(page, largeur = 1180) {
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', (d) => d.accept().catch(() => {}));
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+    // Vu comme une personne, le banc reçoit aussi le rappel de sauvegarde, 1,5 s après un rechargement avec des résultats :
+    // il couvre la page. On le ferme par son bouton.
+    await page.addLocatorHandler(page.locator('#overlay-backup-reminder.actif'), () => page.locator('#modal-backup-reminder .modal-fermer').click());
     await page.setViewportSize({ width: largeur, height: 900 });
     await page.goto(indexHtml);
     await attendreApplication(page);

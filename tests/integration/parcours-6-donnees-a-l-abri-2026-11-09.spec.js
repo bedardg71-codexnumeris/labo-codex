@@ -330,7 +330,9 @@ async function ecrireEtAttendreEtape4(page, { ilYEst = false, capturer = '' } = 
 test('panneau : le parcours inscrit ; sans trimestre réel, « Commencer » ne lance rien et le panneau dit pourquoi ; le haut du menu sans codex', async ({ page }) => {
     const erreurs = await ouvrirEspace(page, 1180, { trimestre: false });
     await page.click('#btn-codex');
-    await expect(page.locator('#codex-menu-statut-haut')).toHaveText('Pas encore de codex : « Mettre à jour le codex » en crée un avec tes données.');
+    await expect(page.locator('#codex-menu-statut-haut .codex-statut-etat')).toHaveText('Pas encore de codex : « Mettre à jour le codex » en crée un avec tes données.');
+    // ↻ 30 déc. 2026 (accueil unique) : la phrase du bas de la vue simple vit ici, tant qu'aucun codex n'est ouvert.
+    await expect(page.locator('#codex-menu-statut-haut .codex-statut-phrase')).toContainText('Tes données restent dans ce navigateur.');
     await page.click('#btn-codex');
 
     await page.click('#entete-menu-bouton');
