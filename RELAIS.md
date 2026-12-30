@@ -7,6 +7,20 @@
 
 ---
 
+## 30 DÉC. 2026, 7 H 10 (Claude Code, nuage) : **1.313.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `e8cf54726`
+
+Mandat : `plans de travail/MANDAT-2026-12-29-assemblage-1.313.0.md` (Grégoire, 29 déc., 23 h 17 : « Mets la 1.313.0 en ligne si le verdict Safari est vert » ; Nouvelles validées à 22 h 19). **`assemblage/1.313.0-2026-12-30` est sur `main`** (`a0b954409`, build 1230-0003). Rapport : `plans de travail/RAPPORT-2026-12-30-assemblage-1.313.0.md`. ⚠ La version suivante (1.314.0, page d'accueil) part de ce `main`. Playwright 1.66.1 (369) reste à part.
+
+- **Contenu** : tableau blanc, vidéo et marqueurs (354), pointeur (365), exportation et planche (371), marge (375), aperçu de la planche (376) ; volet « Informations confidentielles » lisible en mode sombre (383).
+- **Corrigé à l'assemblage** : un marqueur à la fin exacte du film recevait l'image du précédent dans la planche (WebKit de Linux) ; dans l'aperçu de la planche, sous Safari, le clavier ne revenait pas à l'image après un bouton touché.
+- **Verdict** : 2 895 essais, 2 857 verts, 25 au second essai, 13 rouges connus, 0 neuf, 96 sautés. Vitest 17 263. Deux redémarrages : la mémoire est tombée à 69 % après six demi-morceaux, cause non établie, sans se reproduire ensuite.
+- **À savoir pour les bancs** : `db.keys()` est asynchrone, sans `await` un essai « rien n'est changé » ne relit rien ; le décodeur vidéo du Mac décale les teintes (juger un film à la couleur la plus proche) ; un canevas se lit en pixels de l'écran, deux fois plus sur Retina.
+- **BACKLOG** : aucune fiche fermée ni ouverte par cette version.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Non couvert par le verdict** : Safari réel, le doigt et le Pencil sur l'iPad au-delà des essais de Grégoire, des données réelles.
+
+---
+
 ## 29 DÉC. 2026, 20 H 30 (Claude Code, nuage) : **1.312.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `dcac5219b`
 
 Mandat : `plans de travail/MANDAT-2026-12-29-assemblage-1.312.0.md` (Grégoire, 29 déc., 16 h 58 : « Oui, si Safari est vert » ; Nouvelles validées à 15 h 50, graphiques essayés sur son iPad entre 15 h 59 et 16 h 09). **`assemblage/1.312.0-2026-12-29` est sur `main`** (`65726acc0`, build 1229-1609). Rapport : `plans de travail/RAPPORT-2026-12-29-assemblage-1.312.0.md`. ⚠ La version suivante (1.313.0) part de ce `main` ; à raccorder : la vidéo et l'exportation du tableau blanc (354, 365, 371, 375, 376). Playwright 1.66.1 (369) reste à part.
