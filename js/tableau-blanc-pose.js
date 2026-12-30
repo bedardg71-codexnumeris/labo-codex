@@ -87,6 +87,11 @@ function choisirPhotos() {
     return choisirFichiers('image/*,.heic,.heif', true);
 }
 
+/** Une vidéo de l'appareil (lot C3), ou null quand on annule. Elle n'est ni lue ni rangée ici. */
+async function choisirVideo() {
+    return (await choisirFichiers('video/*,.mp4,.m4v,.mov,.webm', false))[0] || null;
+}
+
 async function octetsValides(fichier) {
     var I = window.travauxImport;
     if (!I || typeof I.validerMagicBytes !== 'function') return false;   // dans le doute, refuser
@@ -488,6 +493,7 @@ function choisirPages(options) {
 }
 
 window.TableauBlancPose = {
+    choisirVideo: choisirVideo,
     MOTS: MOTS,
     choisirPhotos: choisirPhotos,
     preparerPhoto: preparerPhoto,

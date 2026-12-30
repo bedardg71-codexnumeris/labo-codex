@@ -159,7 +159,7 @@ async function tableauNeuf(page) {
 test.describe('tableau blanc · poser des objets', () => {
     test('⭐ la barre d\'un tableau montre toute la barre d\'Annoter, le Polygone compris ; Dupliquer et Supprimer attendent une sélection', async ({ page }) => {
         await tableauNeuf(page);
-        for (const sel of ['[data-outil="selection"]', '[data-outil="texte"]', '[data-outil="stylo"]', '[data-outil="gomme"]', '#travaux-btn-dupliquer', '#travaux-btn-supprimer']) {
+        for (const sel of ['[data-outil="selection"]', '[data-outil="texte"]', '#travaux-barre2-ecrire', '[data-outil="gomme"]', '#travaux-btn-dupliquer', '#travaux-btn-supprimer']) {
             await expect(page.locator(CADRE + ' .barre2-outils ' + sel).first(), sel).toBeVisible();
         }
         expect(await page.locator(CADRE + ' [data-famille]').count(), 'les familles Formes et Lignes').toBeGreaterThanOrEqual(2);
@@ -249,7 +249,7 @@ test.describe('tableau blanc · poser des objets', () => {
         // Ouverte en file://, la page ne laisse pas relire un canevas où une image est peinte : on compte
         // plutôt les images peintes dans la couche de l'encre.
         await page.evaluate(() => {
-            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[2];
+            const c = document.querySelector('#model-tableau-scene .tableau-couche-encre');
             const ctx = c.getContext('2d'); const vrai = ctx.drawImage.bind(ctx);
             window.__imagesPeintes = 0;
             ctx.drawImage = function() { window.__imagesPeintes++; return vrai.apply(null, arguments); };
@@ -276,7 +276,7 @@ test.describe('tableau blanc · poser des objets', () => {
         const poses = await objets(page);
         expect(poses.map((o) => o.type || o.autocollantId)).toEqual(['errfr_2', idTampon, idTampon]);
         // Reprendre le Stylo rend la main au trait : plus aucun tampon ne se pose.
-        await page.locator(CADRE + ' [data-outil="stylo"]').first().click();
+        await page.locator('#travaux-barre2-ecrire').click();
         await tracer(page, ligne(100, 400, 300, 400));
         expect((await objets(page)).map((o) => o.k)).toEqual(['forme', 'tampon', 'tampon', 'trait']);
         // Ouverte en file://, la page ne peut pas fabriquer le curseur d'un tampon (code d'Annoter, canevas relu ; Safari dit « insecure ») :
@@ -508,7 +508,7 @@ test.describe('tableau blanc · prendre, déplacer, agrandir, dupliquer, supprim
         expect((await parId(page, ids[0])).x1).toBeCloseTo(150, 0);
         // Le cadre est peint sur la couche du dessus, autour de l'objet tel qu'on le voit, à la peinture qui suit le geste.
         const cadre = () => page.evaluate(([x, y]) => {
-            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[3];
+            const c = document.querySelector('#model-tableau-scene .tableau-couche-vif');
             const k = c.width / c.getBoundingClientRect().width;
             const d = c.getContext('2d').getImageData(Math.round((x - 6) * k), Math.round((y - 6) * k), 12 * k, 12 * k).data;
             let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
@@ -658,7 +658,7 @@ test.describe('tableau blanc · retours de l\'essai iPad du 28 déc.', () => {
         test.skip(browserName !== 'chromium', 'les contacts fabriqués ne sont joués que sous Chromium');
         await tableauNeuf(page);
         const vifAutourDe = (x, y) => page.evaluate(([x, y]) => {
-            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[3];
+            const c = document.querySelector('#model-tableau-scene .tableau-couche-vif');
             const k = c.width / c.getBoundingClientRect().width;
             const d = c.getContext('2d').getImageData(Math.round((x - 20) * k), Math.round((y - 20) * k), Math.round(40 * k), Math.round(40 * k)).data;
             let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;

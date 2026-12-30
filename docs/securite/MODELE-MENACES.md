@@ -235,7 +235,9 @@ script-src 'self';
 style-src 'self' 'unsafe-inline';
 img-src 'self' data: blob:;
 worker-src 'self' blob:;
+media-src 'self' blob:;
 ```
+- `media-src blob:` (tableau blanc, lot C3, 28 déc. 2026) : lire une vidéo choisie sur l'appareil. Aucune vidéo d'un autre domaine ne se charge ; le fichier n'est ni copié ni rangé (`js/tableau-blanc-video.js`).
 - `script-src 'self'` interdit l'exécution de scripts inline (`<script>...</script>`) et de scripts depuis un domaine externe.
 - `default-src 'self'` couvre `connect-src`, donc `fetch()` vers un domaine externe est bloqué. Bonne nouvelle pour l'exfiltration.
 - `style-src 'unsafe-inline'` permet du CSS inline (vecteur secondaire, surtout pour fingerprinting et exfiltration via background-image).

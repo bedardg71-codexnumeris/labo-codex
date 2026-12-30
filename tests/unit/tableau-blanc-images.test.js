@@ -145,9 +145,9 @@ describe('images · ce qui est écrit sur une image lui est attaché', () => {
         expect(C.attachesA(liste, [a]).map((o) => o.id)).toEqual(['t1']);
         expect(C.attachesA(liste, [a, b]).map((o) => o.id)).toEqual(['t1', 'f1']);
         expect(C.attachesA(liste, [])).toEqual([]);
-        expect(C.imageAuPoint(liste, 350, 250).id, 'là où deux images se couvrent : celle de devant').toBe('b');
-        expect(C.imageAuPoint(liste, 150, 250).id).toBe('a');
-        expect(C.imageAuPoint(liste, 0, 0)).toBeNull();
+        expect(C.supportAuPoint(liste, 350, 250).id, 'là où deux images se couvrent : celle de devant').toBe('b');
+        expect(C.supportAuPoint(liste, 150, 250).id).toBe('a');
+        expect(C.supportAuPoint(liste, 0, 0)).toBeNull();
     });
 });
 
