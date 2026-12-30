@@ -336,10 +336,10 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-precision { font-weight: 400; }
 .aud-tete { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 18px; }
 .aud-nom { margin: 0; font-size: var(--taille-titre-carte); font-weight: 700; color: var(--texte-principal); }
-/* Le « − » d'une démarche, pendant qu'on personnalise : la pastille des outils, posée devant le nom. */
-.aud-nom-ligne { display: flex; align-items: center; min-width: 0; }
-.aud .auj-to-pastille { position: static; flex: none; margin: -9px 0 -9px -9px; }
+/* Le « − » d'une démarche, pendant qu'on personnalise : la pastille des outils, au coin de sa première carte. */
 .aud--reglage .auj-to-pastille { display: grid; }
+.aud-etape .auj-to-pastille { margin: -3px; }
+.aud-demarche--repliee > .auj-to-pastille { margin: -8px; }   /* la rangée est basse : le nom reste dégagé */
 .aud-gestes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; }
 .aud-bouton { min-height: 44px; }
 .aud-pli:focus-visible, .aud-maillon-bouton:focus-visible, .aud-puce:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 6px; }
@@ -354,7 +354,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .mode-clair .aud-etape, .mode-clair .aud-demarche--repliee { background: #ffffff; box-shadow: var(--shadow-normal); }
 .aud-etape--ici { border: 2px solid var(--accent-primaire); padding: 17px; }
 /* Le lien avec l'étape d'avant : plein quand elle est faite. */
-.aud-etape + .aud-etape::before { content: ""; position: absolute; right: 100%; top: 34px; width: 22px; height: 3px; background: var(--bordure-moyenne); }
+.aud-etape + .aud-etape::before { content: ""; position: absolute; right: 100%; top: 33px; width: 22px; height: 5px; background: var(--texte-secondaire); }
 .aud-etape + .aud-etape--reliee::before { background: var(--accent-primaire); }
 .aud-rang {
     flex: none; width: 34px; height: 34px; display: grid; place-items: center; margin-bottom: 12px;
@@ -369,7 +369,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-etape .aud-bouton { margin-top: auto; }
 .aud-dates { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 0; color: var(--texte-principal); }
 
-.aud-demarche--repliee { padding: 12px 18px; background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px); }
+.aud-demarche--repliee { position: relative; padding: 12px 18px; background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px); }
 .aud-maillons { list-style: none; margin: 4px 0 0 -8px; padding: 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
 .aud-maillon-bouton { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; border: none; background: none; font: inherit; font-size: var(--taille-controle); font-weight: 600; text-align: start; color: var(--texte-principal); cursor: pointer; }
 .aud-maillon .aud-rang { width: 22px; height: 22px; margin: 0; }
@@ -394,5 +394,5 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 }
 @media (max-width: 600px) {
     .aud-etapes { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    .aud-etape + .aud-etape::before { display: block; right: auto; left: 34px; top: -14px; width: 3px; height: 14px; }
+    .aud-etape + .aud-etape::before { display: block; right: auto; left: 33px; top: -14px; width: 5px; height: 14px; }
 }

@@ -133,9 +133,12 @@
 
     const COCHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+    /** Le « − » qui retire la démarche pendant qu'on personnalise (Grégoire, 30 déc. 2026) : au coin de sa première carte, comme pour un outil. */
+    const pastilleHTML = (demarche) => `<button type="button" class="auj-to-pastille" data-action="AccueilDemarches.retirer" data-param="${esc(demarche.id)}" aria-label="${esc(MOTS.retirer + ' ' + demarche.titre)}"><i></i></button>`;
+
     function etapeHTML(demarche, e, i, laProchaine, relie) {
         const classes = ['aud-etape', e.faite ? 'aud-etape--faite' : '', e.id === laProchaine ? 'aud-etape--ici' : '', relie ? 'aud-etape--reliee' : ''].filter(Boolean).join(' ');
-        return `<li class="${classes}">
+        return `<li class="${classes}">${i === 0 ? pastilleHTML(demarche) : ''}
             <span class="aud-rang">${e.faite ? `${COCHE}<span class="u-lecteur-ecran">Étape ${i + 1}, faite</span>` : i + 1}</span>
             <h4 class="aud-etape-titre">${esc(e.titre)}</h4>
             <p class="aud-etape-texte">${esc(e.texte)}</p>
@@ -144,9 +147,6 @@
         </li>`;
     }
 
-    /** Le nom, et le « − » qui retire la démarche pendant qu'on personnalise l'accueil (Grégoire, 30 déc. 2026), comme pour un outil. */
-    const nomHTML = (demarche) => `<div class="aud-nom-ligne"><button type="button" class="auj-to-pastille" data-action="AccueilDemarches.retirer" data-param="${esc(demarche.id)}" aria-label="${esc(MOTS.retirer + ' ' + demarche.titre)}"><i></i></button><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3></div>`;
-
     const boutonPliHTML = (demarche, ouvert) => `<button type="button" class="auj-lien aud-pli" data-action="AccueilDemarches.plier" data-param="${esc(demarche.id)}" aria-expanded="${ouvert}">${ouvert ? MOTS.replier : MOTS.voir}</button>`;
 
     function ouverteHTML(demarche, etapes, pliable, datesPosees) {
@@ -154,7 +154,7 @@
         const cartes = etapes.map((e, i) => etapeHTML(demarche, e, i, laProchaine, i > 0 && etapes[i - 1].faite)).join('');
         const dates = !datesPosees && demarche.dates(etapes)
             ? `<p class="aud-dates"><span>${MOTS.dates}</span> <button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.poserLesDates" data-param="${esc(demarche.id)}">${MOTS.datesLien}</button></p>` : '';
-        return `<div class="aud-tete">${nomHTML(demarche)}${pliable ? boutonPliHTML(demarche, true) : ''}</div>
+        return `<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3>${pliable ? boutonPliHTML(demarche, true) : ''}</div>
             <p class="auj-attenue aud-phrase">${esc(demarche.phrase())}</p>
             <ol class="aud-etapes">${cartes}</ol>${dates}`;
     }
@@ -163,7 +163,7 @@
     function replieeHTML(demarche, etapes) {
         const maillons = etapes.map((e) => `<li class="aud-maillon${e.faite ? ' aud-etape--faite' : ''}"><button type="button" class="aud-maillon-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + e.id)}">
             <span class="aud-rang">${e.faite ? COCHE : ''}</span><span>${esc(e.titre)}${e.etat ? ` <span class="aud-maillon-etat">${esc(e.etat)}</span>` : ''}${e.faite ? '<span class="u-lecteur-ecran">, faite</span>' : ''}</span></button></li>`).join('');
-        return `<div class="aud-tete">${nomHTML(demarche)}
+        return `${pastilleHTML(demarche)}<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3>
                 <span class="aud-gestes">${boutonPliHTML(demarche, false)}<button type="button" class="btn btn-principal aud-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + demarche.suite.etape)}">${esc(demarche.suite.mot())}</button></span></div>
             <ol class="aud-maillons">${maillons}</ol>`;
     }
