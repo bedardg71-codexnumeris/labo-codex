@@ -28054,6 +28054,9 @@ body.mode-clair {
     color: var(--gris-clair);
 }
 
+/* Volet « Informations confidentielles » (29 déc. 2026) : le texte d'exemple des notes se lit dans les deux modes. */
+#confidentiel-notes::placeholder { color: var(--texte-secondaire); }
+
 /* u-bg-blanc utilitaire */
 .mode-clair .u-bg-blanc {
     background: var(--surface-carte);

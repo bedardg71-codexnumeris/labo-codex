@@ -21,7 +21,7 @@
 
     var CHANGELOG = [
         {
-            // 1.313 (29 déc. 2026 : demandes n° 354, 365, 371, 375 et 376).
+            // 1.313 (29 déc. 2026 : demandes n° 354, 365, 371, 375, 376 et 383).
             // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.313.0 », à valider par Grégoire.
             version: '1.313',
             couleur: 'vert',
@@ -32,7 +32,8 @@
                 'Ouvrir la marge&nbsp;: une bande à droite de la vidéo reçoit tes commentaires, liés au même marqueur.',
                 'Pointeur&nbsp;: sous le bouton du Stylo, une luciole suit ton doigt ou ton stylet pour montrer sans écrire. Sur une vidéo qui joue, son passage est gardé et rejoué au même moment.',
                 'Exporter…&nbsp;: dans le menu des tableaux, fais d’un tableau un PDF ou une image.',
-                'Planche des marqueurs&nbsp;: pour une vidéo annotée, un PDF réunit l’image et tes notes à chaque marqueur. Un aperçu te laisse agrandir, déplacer ou retirer des images avant d’enregistrer.'
+                'Planche des marqueurs&nbsp;: pour une vidéo annotée, un PDF réunit l’image et tes notes à chaque marqueur. Un aperçu te laisse agrandir, déplacer ou retirer des images avant d’enregistrer.',
+                'Profil de l’élève&nbsp;: en mode sombre, les titres du volet «&nbsp;Informations confidentielles&nbsp;» se lisent maintenant.'
             ]
         },
         {
