@@ -203,13 +203,13 @@ test('le « − » retire une démarche pendant qu’on personnalise, comme un o
     await expect(moins).toBeVisible();
     const boite = await moins.boundingBox();
     expect(Math.min(boite.width, boite.height), 'cible de 44 px').toBeGreaterThanOrEqual(44);
-    // La ligne qui relie les étapes est à la hauteur de la pastille (Grégoire, 30 déc. 2026).
-    const ecart = await page.evaluate(() => {
-        const m = document.querySelector('.aud-etape .auj-to-pastille i').getBoundingClientRect(), e = document.querySelectorAll('.aud-etape')[1];
-        const l = getComputedStyle(e, '::before');
-        return Math.abs(e.getBoundingClientRect().top + e.clientTop + parseFloat(l.top) + parseFloat(l.height) / 2 - (m.top + m.height / 2));
+    // La ligne qui relie les étapes commence juste sous l'arrondi des cartes (Grégoire, 30 déc. 2026).
+    const sousLArrondi = await page.evaluate(() => {
+        const e = document.querySelectorAll('.aud-etape')[1];
+        return e.clientTop + parseFloat(getComputedStyle(e, '::before').top) - parseFloat(getComputedStyle(e).borderTopLeftRadius);
     });
-    expect(ecart).toBeLessThan(1);
+    expect(sousLArrondi).toBeGreaterThanOrEqual(0);
+    expect(sousLArrondi).toBeLessThan(3);
     await expect(annuler).toBeDisabled();
     await capture(page, 'moins');
 
