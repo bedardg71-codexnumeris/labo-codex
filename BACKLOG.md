@@ -2,7 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
-> **Dernier ID utilisé : #1418** (30 déc. 2026, `lot/profil-pages-vides` — #1418 : les pages vides du profil, visé pour la 1.315 ; #1417 pris le 28 déc. sans que cette ligne bouge)
+> **Dernier ID utilisé : #1419** (30 déc. 2026, `lot/corrections-du-profil` — #1419 : sept affirmations fausses du profil, visé pour la 1.315 ; `lot/profil-pages-vides` — #1418 : les pages vides du profil, visé pour la 1.315 ; #1417 pris le 28 déc. sans que cette ligne bouge)
 > **Dernier ID utilisé : #1416** (27 déc. 2026, `lot/navigation-onglet-animation-1.308` — #1416 : « Animation » devient un onglet principal, visé pour la 1.308 ; #1415 : « Tes outils », à composer soi-même, visé pour la 1.307 ; #1398 à #1414 pris sur les branches de la 1.305 et d'autres lots)
 > **Dernier ID utilisé : #1397** (26 déc. 2026, `assemblage/1.300.0-2026-12-26` — #1397 : le curseur perdu d'une phrase à l'autre dans un critère algorithmique, corrigé ; #1396 pris par la 1.298.0, #1392 et #1393 par des branches de la 1.304)
 > **Dernier ID utilisé : #1391** (24 déc. 2026, `lot/1.300-b-reperes-et-depistage-2026-12-24` — #1391 : un critère qui ressemble à un critère de la grille de dépistage sans lui être égal sort du suivi sans avis ; mesuré sur les branches des 23 et 24 déc. : #1391 libre, à revérifier à l'assemblage)
@@ -162,6 +162,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1419 · Le profil n'affirme plus ce qui est faux, 30 décembre 2026 (revue demandée par Grégoire le 29 déc. ; visé pour la 1.315)
+
+- [ ] **#1419 – Sept affirmations fausses du profil individuel.** Relevées le 29 déc. 2026 dans la démo, onglet par onglet, à la demande de Grégoire ; feu vert de codage le même soir à 21 h 11. ⮕ **CODÉ le 30 déc.** sur `lot/corrections-du-profil` (PR en brouillon, empilée sur celle de #1418). « Par standards » : un niveau inscrit aux cibles écarte la « Non-participation » (carte, cible d'intervention, alerte de l'Aperçu) ; « Niveau inscrit » au lieu de « Non remis » ; la note des cibles à la place du tiret ; le rapport nomme les cibles. Hybride : le vrai nombre de productions retenues. Jetons : un compte par sorte, ce qui clôt la question du quota laissée ouverte par #436. Cumulative : poids et diviseur arrondis. Aucune note, aucun indice, aucune inscription ne change. **Reste** : les textes C1 à C5 et les suppositions S1 à S3 à valider par Grégoire, le verdict Safari. Vu et laissé : en « Par standards », la complétion d'« Engagement ACP » compte encore comme non remise une production dont le niveau est inscrit (ce qui compte comme remis y est à décider). Rapport : `plans de travail/RAPPORT-2026-12-30-corrections-du-profil.md`.
 
 ### #1418 · Les pages vides du profil disent ce qui les remplirait, 30 décembre 2026 (vécu par Grégoire le 29 déc. ; visé pour la 1.315)
 

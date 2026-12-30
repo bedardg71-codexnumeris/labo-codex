@@ -321,7 +321,8 @@ function _comptesDesJetons(statutJetons) {
     return Object.values(statutJetons).filter(s => s.utilises > 0 || (offerts && s.total > 0)).map(s => {
         const court = s.nom.replace(/^Jeton de /, '');
         const max = (offerts && Number.isFinite(s.total)) ? ` / ${s.total}` : '';
-        return `${court.charAt(0).toUpperCase()}${court.slice(1)}\u00a0: ${s.utilises}${max}`;
+        // Insécable partout : sur une carte étroite, la ligne se coupe entre deux sortes, jamais au milieu d'un compte.
+        return `${court.charAt(0).toUpperCase()}${court.slice(1)} : ${s.utilises}${max}`.replace(/ /g, '\u00a0');
     });
 }
 

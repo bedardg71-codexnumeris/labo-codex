@@ -221,14 +221,15 @@ describe('P5 · « Calculée sur les N … » vient du calcul de la note', () =>
 describe('P6 · un compte par sorte de jeton', () => {
     const J = (nom, utilises, total) => ({ nom, utilises, total, restants: Math.max(0, total - utilises) });
     const comptes = (statut, declares) => banc('standards', { globaux: { jetonsDeclares: () => (declares ? { actif: true } : null) } }).interne._comptesDesJetons(statut);
+    const insecable = (...l) => l.map(t => t.replace(/ /g, '\u00A0'));   // un compte ne se coupe pas d'une ligne à l'autre
     it('chaque sorte a son nombre et son maximum ; rien n\'est additionné', () => {
         expect(comptes({ d: J('Jeton de délai', 1, 2), r: J('Jeton de reprise', 0, 3), c: J('Jeton de reprise ciblée', 2, 2) }, true))
-            .toEqual(['Délai\u00A0: 1 / 2', 'Reprise\u00A0: 0 / 3', 'Reprise ciblée\u00A0: 2 / 2']);
+            .toEqual(insecable('Délai : 1 / 2', 'Reprise : 0 / 3', 'Reprise ciblée : 2 / 2'));
     });
     it('une sorte non offerte ne paraît pas, sauf si un jeton en est déjà appliqué ; sans maximum, le nombre seul', () => {
-        expect(comptes({ d: J('Jeton de délai', 0, 2), r: J('Jeton de reprise', 0, 0) }, true)).toEqual(['Délai\u00A0: 0 / 2']);
-        expect(comptes({ d: J('Jeton de délai', 1, 2), r: J('Jeton de reprise', 0, 2) }, false)).toEqual(['Délai\u00A0: 1']);
-        expect(comptes({ d: J('Jeton de délai', 3, Infinity) }, true)).toEqual(['Délai\u00A0: 3']);
+        expect(comptes({ d: J('Jeton de délai', 0, 2), r: J('Jeton de reprise', 0, 0) }, true)).toEqual(insecable('Délai : 0 / 2'));
+        expect(comptes({ d: J('Jeton de délai', 1, 2), r: J('Jeton de reprise', 0, 2) }, false)).toEqual(insecable('Délai : 1'));
+        expect(comptes({ d: J('Jeton de délai', 3, Infinity) }, true)).toEqual(insecable('Délai : 3'));
     });
     it('l\'encadré : les comptes séparés, ni barre ni « utilisés » ; absent quand il n\'y a rien à dire', () => {
         const b = banc('standards', { globaux: { jetonsDeclares: () => ({ actif: true }) } });
