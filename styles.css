@@ -1744,6 +1744,13 @@ body {
     overflow-anchor: none;
 }
 
+/* 30 déc. 2026 : les cases, les boutons radio et les curseurs prennent l'accent du thème. Sans cette ligne, le
+   navigateur les peint de son bleu. Sur `body`, pas sur `:root` : les palettes y redéfinissent l'accent. La propriété
+   s'hérite ; un contrôle qui déclare la sienne la garde. */
+body {
+    accent-color: var(--accent-primaire);
+}
+
 /* Pendant un parcours guidé (`parcours-actif`, posée par le moteur des parcours), rien ne colle, comme avant #1239 :
    jusque-là, `overflow-x: hidden` sur html et body empêchait même la bande du haut de coller (bloc ci-dessus), et les
    bulles, leurs flèches et leurs bancs sont réglés sur cette page qui défile entière. Assemblage de la 1.276.0 : à
@@ -2936,6 +2943,14 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     border-bottom: none;
     border-radius: var(--radius-grand) var(--radius-grand) 0 0;
     font-weight: 600;
+}
+
+/* La précision entre parenthèses d'un titre de carte : la couleur du titre, un peu en retrait. */
+.carte-titre-precision {
+    font-weight: 400;
+    font-size: var(--taille-controle);
+    color: inherit;
+    opacity: 0.85;
 }
 
 /* Pill blanc semi-transparent dans les en-têtes bleus */
@@ -5073,8 +5088,11 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     margin: 0;
 }
 
-.zone-danger-header .accordeon-chevron {
-    color: var(--texte-rouge);
+/* L'en-tête d'un accordéon est foncé dans tous les thèmes : le rouge ne s'y lisait pas (30 déc. 2026). */
+.accordeon > .accordeon-header.zone-danger-header h3,
+.accordeon > .accordeon-header.zone-danger-header .accordeon-chevron {
+    color: white;
+    border-bottom: none;
 }
 
 /* ===============================
@@ -5097,8 +5115,19 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     padding: 8px 12px;
     border: 1px solid var(--bleu-leger);
     border-radius: var(--radius-moyen);
-    font-size: var(--taille-base);
+    font-size: var(--taille-controle);
     transition: border-color 0.2s;
+}
+
+/* Sans fond déclaré, le navigateur peint les champs en gris dans le thème sombre. Spécificité nulle : toute règle
+   qui pose un fond la remplace. */
+:where(.controle-form) {
+    background-color: var(--surface-carte);
+}
+
+/* Au téléphone, 16 px : Safari agrandit la page quand on touche un champ écrit plus petit. */
+@media (max-width: 480px) {
+    .controle-form { font-size: var(--taille-base); }
 }
 
 .controle-form:focus {
@@ -11016,7 +11045,7 @@ td .marque-diagnostique { margin-left: 6px; }
 
 .zone-principale-accueil p {
     color: var(--texte-secondaire, var(--texte-secondaire));
-    font-size: var(--taille-base);
+    font-size: var(--taille-controle);
     margin: 0;
 }
 
@@ -11055,7 +11084,7 @@ td .marque-diagnostique { margin-left: 6px; }
 
 .accueil-skill-ia--vue-simple p {
     color: var(--texte-secondaire);
-    font-size: var(--taille-base);
+    font-size: var(--taille-controle);
     margin: 0;
 }
 
@@ -11886,6 +11915,11 @@ pre.apercu-skill-ia-texte {
 /* Un <select> natif ignore min-height sous WebKit (mesuré le 18 sept. : 23 px de haut à 768 px). Apparence retirée,
    hauteur fixée, chevron redessiné — même patron que les anciens selects mobiles de la navigation, en gris neutre pour les deux modes.
    L'id du conteneur : `.mode-clair .contenu select { background: white }` (0,2,1) emporterait le chevron sinon (mesuré). */
+#registre-longitudinal-conteneur .texte-aide {
+    font-size: var(--taille-controle);
+    color: var(--texte-secondaire);
+}
+
 #registre-longitudinal-conteneur select.rl-champ {
     height: 44px;
     padding: 0 32px 0 12px;
@@ -17063,7 +17097,7 @@ tr.ligne-import-ecartee td {
 }
 
 .outil-carte-titre {
-    font-size: var(--taille-titre-ecran);
+    font-size: var(--taille-titre-carte);
     font-weight: 600;
     color: white;
     margin: 0;
@@ -17697,15 +17731,6 @@ tr.ligne-import-ecartee td {
    GESTION DES RESSOURCES (Page Données)
    Ajouté Beta 96
    =============================== */
-
-/* Accordéon Maintenance - texte rouge foncé visible */
-#accordeon-maintenance > .accordeon-header h3 {
-    color: var(--texte-rouge);
-}
-
-#accordeon-maintenance > .accordeon-header .accordeon-chevron {
-    color: var(--texte-rouge);
-}
 
 /* Section Gestion avancée des ressources */
 #section-gestion-ressources {
@@ -21514,7 +21539,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 }
 
 /* #569 — état vide rendu par le module lui-même (etats-vides.js s'efface devant .placeholder-vide) */
-.placeholder-vide { color: var(--gris-moyen); font-style: italic; margin: 8px 0 16px; }
+.placeholder-vide { color: var(--gris-moyen); font-size: var(--taille-controle); font-style: italic; margin: 8px 0 16px; }
 
 /* #568 (29 août 2026) — CIBLES TACTILES. Sur un pointeur grossier (iPad, doigt),
    les flèches de la visionneuse (28 px), les pastilles de fond (28 px) et le menu
@@ -22430,13 +22455,17 @@ body.planif-plein-ecran-actif #planif-guide-panel {
    l'espace entre eux les sépare. La classe `travaux-archivage-carte` garde son nom (lue par les bancs). */
 .travaux-archivage-options {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));   /* deux exports : quatre colonnes écrasaient les menus (30 déc. 2026) */
     gap: 32px;
     margin: 24px 0;
 }
 
 .travaux-archivage-carte h4 {
     margin: 0 0 8px 0;
+}
+
+.travaux-archivage-carte > .btn {
+    margin: 8px 8px 0 0;
 }
 
 .travaux-archivage-filtres {
@@ -22608,16 +22637,15 @@ body.planif-plein-ecran-actif #planif-guide-panel {
         width: 100%;
         text-align: center;
     }
+}
 
+@media (max-width: 700px) {
     .travaux-archivage-options {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 480px) {
-    .travaux-archivage-options {
-        grid-template-columns: 1fr;
-    }
     .travaux-archivage-filtres {
         grid-template-columns: 1fr;
     }
@@ -25914,6 +25942,26 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     color: var(--texte-principal, var(--texte-principal));
     font-size: var(--taille-controle);
     font-weight: 400;
+}
+/* 30 déc. 2026 : le menu « Source des données » et « Éditer la pratique » n'avaient aucune règle ; le navigateur leur
+   donnait son fond gris. */
+.comparateur-source-ctrl .comparateur-source-select {
+    width: auto;
+    max-width: 100%;
+    margin: 0 0 8px 4px;
+}
+.comparateur-editer-lien {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hauteur-controle);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--accent-primaire);
+    font-size: var(--taille-controle);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
 }
 /* Référence « Ta pratique » : accent léger ; simulations = bordure pointillée
    (variables design system, aucune couleur nouvelle). */

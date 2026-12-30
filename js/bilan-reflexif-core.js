@@ -115,9 +115,10 @@ function injecterStyles() {
         '.bilan-bloc-gauche{display:flex;align-items:center;gap:10px;flex:1;min-width:0}',
         '.bilan-bloc-titre{font-size:var(--taille-base);font-weight:600;color:var(--texte-principal,#d0e0e4)}',
         '.bilan-bloc-badge{font-size:var(--taille-micro);color:var(--texte-secondaire,#8aa4b0);white-space:nowrap}',
-        '.bilan-toggle{position:relative;width:40px;height:22px;background:rgba(106,172,184,.2);border-radius:11px;cursor:pointer;transition:background .2s;flex-shrink:0;border:none}',
+        '.bilan-toggle{position:relative;width:40px;height:22px;min-height:0;padding:0;background:rgba(106,172,184,.2);border-radius:11px;cursor:pointer;transition:background .2s;flex-shrink:0;border:none}',
         '.bilan-toggle.actif{background:var(--vert-succes,#34c759)}',
         '.bilan-toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s}',
+        '.bilan-toggle::before{content:"";position:absolute;inset:-11px -2px}',   // le dessin reste à 22 px, la zone touchable fait 44 px
         '.bilan-toggle.actif::after{transform:translateX(18px)}',
         '.bilan-bloc-body{padding:8px 16px 12px;display:none}',
         '.bilan-bloc.ouvert .bilan-bloc-body{display:block}',
