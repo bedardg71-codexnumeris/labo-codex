@@ -546,7 +546,8 @@ describe('barème 1 · I — aucun calcul ne lit le barème', () => {
         // bibliothèque, puis DÉPOSER à l'arrivée, l'échelle de la grille d'une cartouche gardée ; il ne calcule ni note ni bilan.
         // ↻ 24 déc. 2026 (#1091, 1.296 lot C) : `partage-export.js` COMPTE les textes de `descripteurs.parNiveau` pour dire,
         // avant la fenêtre de partage, qu'un critère en porte plus que le fichier n'en transporte ; il ne calcule ni note ni bilan.
-        expect(lecteurs.sort()).toEqual(['bareme.js', 'cartouches-bibliotheque.js', 'export-pdf.js', 'grilles.js', 'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-export.js', 'partage-format.js', 'productions-bibliotheque-ui.js']);
+        // ↻ 30 déc. 2026 : `demarche-grille.js` compare les niveaux d'un fichier importé à ceux de l'échelle ; ni note ni bilan.
+        expect(lecteurs.sort()).toEqual(['bareme.js', 'cartouches-bibliotheque.js', 'demarche-grille.js', 'export-pdf.js', 'grilles.js', 'import-export.js', 'materiel-assistant.js', 'materiel-creation.js', 'partage-export.js', 'partage-format.js', 'productions-bibliotheque-ui.js']);
     });
 
     it('I.c mêmes points, même note : la portée d’une évaluation enregistrée, avec et sans barème', () => {

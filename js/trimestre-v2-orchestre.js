@@ -421,6 +421,7 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
 
     // 13 déc. 2026 : l'accueil (agenda, « En attente », « Ce qui ressort ») lit le groupe actif ; il suit le changement.
     if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
+    if (window.DemarcheGrille) window.DemarcheGrille.suivreLEntete();   // 30 déc. 2026
     if (window.VueSimple) window.VueSimple.suivreLEntete();   // l'étape d'une démarche affichée le suit aussi (29 déc. 2026)
 
     // Consigne du 25 déc. 2026 (js/notes-changees.js) : les notes d'un groupe ne se comparent qu'à SON calcul.

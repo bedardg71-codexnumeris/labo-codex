@@ -40,7 +40,7 @@ const range = (page) => page.evaluate(() => db.getSync('demarchesAccueil', null)
 
 async function ajouterLaDemarche(page) {
     await page.locator('[data-to="reglage"]').click();
-    await page.locator('.aud-puce').click();
+    await page.locator('.aud-puce[data-param="construire-une-note"]').click();
     await page.locator('[data-to="reglage"]').click();
 }
 
@@ -160,7 +160,7 @@ test('sans démarche choisie, l’accueil d’avant ; elle s’ajoute et se reti
     expect(await range(page)).toBeNull();
 
     await page.locator('[data-to="reglage"]').click();
-    const puce = page.locator('.aud-puce');
+    const puce = page.locator('.aud-puce[data-param="construire-une-note"]');
     await expect(puce).toHaveAttribute('aria-pressed', 'false');
     await capture(page, 'banque');
     await puce.click();
@@ -196,7 +196,7 @@ test('ajoutée au-dessus de la semaine, la démarche ne fait pas fuir la banque 
     await poserLesDates(page);   // des dates, pas de pratique : la démarche se tient AU-DESSUS de la semaine
     await expect(page.locator('.auj-agenda')).toBeVisible();
     await page.locator('[data-to="reglage"]').click();
-    const puce = page.locator('.aud-puce');
+    const puce = page.locator('.aud-puce[data-param="construire-une-note"]');
     await puce.click();
     await expect(page.locator('#aud')).toHaveCount(0);
     const haut = () => puce.evaluate((n) => n.getBoundingClientRect().top);
