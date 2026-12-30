@@ -111,7 +111,9 @@ test('⭐ un texte touché dans la marge y tient : il va à la ligne à son bord
     await tableauNeuf(page);
     await poserVideo(page);
     await basculer(page);
-    for (const [fx, fy] of [[1.1, 0.2], [1.58, 0.6]]) {
+    // Le second loin sous le premier : selon la police du système, le premier texte tient en quatre lignes ou en cinq,
+    // et un point qui le touche le rouvrirait.
+    for (const [fx, fy] of [[1.1, 0.2], [1.58, 0.9]]) {
         await choisirOutil(page, 'texte');
         await page.mouse.click(...(await pointSur(page, fx, fy)));
         await page.locator('.tableau-zone-texte').fill('Regarde comment la question relance la discussion du groupe, puis le silence.');
