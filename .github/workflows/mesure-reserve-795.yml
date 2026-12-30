@@ -13,8 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pw: ["1.60.0", "1.65.2", "1.66.1"]
-        n: [1, 2]
+        pw: ["1.60.0", "1.62.1", "1.64.1", "1.65.2", "1.66.1"]
+        n: [1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,4 +28,6 @@ jobs:
       - name: Mesure
         working-directory: tests
         run: |
-          node integration/mesure-795.mjs
+          node integration/mesure-film.mjs || true
+          npx playwright test integration/tableau-blanc-planche.spec.js integration/tableau-blanc-export.spec.js --project=webkit --retries=0 --trace off --reporter=list || true
+          npx playwright test integration/reserve-hors-ligne-lot-b.spec.js --project=webkit --retries=0 --trace off --reporter=list --repeat-each=2 || true
