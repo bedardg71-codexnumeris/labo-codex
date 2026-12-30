@@ -78,7 +78,8 @@ const MOTS_NATURE = Object.freeze({
         elementsObligatoires: 'renseigne les 4 éléments obligatoires : trimestre, service d’orthopédagogie, numéro de groupe et orthopédagogue. L’horaire et la pratique de notation sont facultatifs.',
         nbElementsObligatoires: '4 éléments obligatoires',
         elementsObligatoiresForm: 'Renseigne les 4 éléments obligatoires (l’horaire et la pratique de notation sont facultatifs).',
-        horaireFacultatif: ' (facultatif)'
+        horaireFacultatif: ' (facultatif)',
+        nomVue: 'Espace orthopédagogie'                   // le nom de son espace (Grégoire, 30 déc. 2026)
     }),
     // Lot A du centre d'aide (10 déc. 2026) : un service de TYPE « centre d'aide » (`typeService: 'centre-aide'`,
     // `typeServiceDe`, modes.js). Sa valeur de nature reste 'service'. Mots PROPOSÉS (plans de travail/
@@ -103,7 +104,8 @@ const MOTS_NATURE = Object.freeze({
         elementsObligatoires: 'renseigne les 4 éléments obligatoires : trimestre, centre d’aide, numéro de groupe et accompagnateur·rice. L’horaire et la pratique de notation sont facultatifs.',   // C10
         nbElementsObligatoires: '4 éléments obligatoires',
         elementsObligatoiresForm: 'Renseigne les 4 éléments obligatoires (l’horaire et la pratique de notation sont facultatifs).',
-        horaireFacultatif: ' (facultatif)'
+        horaireFacultatif: ' (facultatif)',
+        nomVue: 'Espace centre d’aide'                                                      // C11, même date
     })
 });
 
@@ -120,7 +122,7 @@ const MOTS_NATURE = Object.freeze({
 const MOTS_SERVICES_AIDE = Object.freeze({
     parapluie: 'Services d’aide',                       // S2 : le sous-onglet de Suivi
     question: 'Tu offres un service d’aide ?',          // S1 : la carte de l'accueil
-    nomVue: 'Vue des services d’aide',                  // S3 : la ligne du menu tant qu'aucun service n'est actif
+    nomVue: 'Espace services d’aide',                   // S3 : la ligne du menu tant qu'aucun service n'est actif
     typeAdaptes: 'Services adaptés',                    // S4 : le choix du type
     specialite: 'Spécialité',                           // S4
     specialiteOrtho: 'Orthopédagogie',                  // S4 : la seule spécialité pour l'instant

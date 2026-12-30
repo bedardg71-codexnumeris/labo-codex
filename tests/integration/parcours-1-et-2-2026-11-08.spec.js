@@ -117,7 +117,7 @@ async function bulleNeCouvrePasLeContour(page) {
 // Fusion de la vue simple (10 nov. 2026) : la bascule des deux vues ferme le menu (le nom et sa ligne, collés par textContent).
 const MENU_ATTENDU = ['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages', 
     // ↻ 2 déc. 2026 (1.264.0) : la ligne « Vue d’orthopédagogie », toujours offerte (6055e53a7), et son retour à la vue étendue. ↻ 11 déc. 2026 (1.273.0, services d’aide) : sans service, la ligne ne nomme pas de type.
-    'Vue des services d’aideCrée ton service d’aide', 'Vue détailléeToutes les fonctions'];
+    'Espace services d’aideCrée ton service d’aide', 'Espace enseignementToutes les fonctions'];
     // ↻ 7 déc. 2026 (lot 3 de l'orthopédagogie, navigation et menu) : la ligne « Parcours guidé » est retirée ; le parcours
     // de l'orthopédagogie est offert par « Parcours assistés », dans sa vue.
 

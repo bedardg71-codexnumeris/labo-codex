@@ -142,7 +142,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             expect(episodes[0].seances).toHaveLength(1);
 
             // Le menu : la vue porte son nom.
-            await expect(page.locator('#menu-ortho-vue')).toContainText('Vue concise');
+            await expect(page.locator('#menu-ortho-vue')).toContainText('Espace centre d’aide');
 
             // Après un rechargement, la vue revient, dans les mêmes mots.
             await page.reload();

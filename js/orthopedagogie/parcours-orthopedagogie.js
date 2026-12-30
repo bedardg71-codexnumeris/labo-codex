@@ -387,7 +387,7 @@
             // un parcours repris ou joué sur un service qui existe dit aussi son objectif.
             titre: 'Ton service',
             lieuDit: function () {
-                if (serviceOuvert()) return 'Tu es dans ta ' + String(H().mots().nomVue || '').toLowerCase() + '.';
+                if (serviceOuvert()) return 'Tu es dans ton ' + String(H().mots().nomVue || '').toLowerCase() + '.';
                 return ecran() === 'choix' ? 'Tu es à l\'écran qui liste tes services.'
                     : 'Tu es à l\'écran qui crée ton ' + motsDuService().objet + '.';
             },

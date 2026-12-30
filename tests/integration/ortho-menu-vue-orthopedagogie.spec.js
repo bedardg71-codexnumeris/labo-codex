@@ -5,8 +5,8 @@ import { attendreApplication } from './harness/attendre-application.js';
 
 // 2 déc. 2026 — L'ENTRÉE PAR LE MENU ☰ (amendement au lot 2, demandé par Grégoire le 2 déc. à 13 h 40).
 //
-// ↻ 30 déc. 2026 : la ligne dit « Vue des services d'aide » tant qu'aucun service n'est actif, puis « Vue concise » ; dans
-// la vue, sa réciproque dit « Vue détaillée ». Elle est TOUJOURS dans le menu ☰. Sans service, elle mène droit aux trois questions de création (les mêmes que celles de
+// ↻ 30 déc. 2026 : la ligne dit « Espace services d'aide » tant qu'aucun service n'est actif, puis « Espace orthopédagogie » ; dans
+// la vue, sa réciproque dit « Espace enseignement ». Elle est TOUJOURS dans le menu ☰. Sans service, elle mène droit aux trois questions de création (les mêmes que celles de
 // l'accueil, dessinées par rencontres.js) ; avec un service, elle ouvre la vue.
 //
 // Ce que le banc joue : espace vide › ☰ › « Vue d'orthopédagogie » › les trois questions › la vue ouverte. Puis le
@@ -58,7 +58,7 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
 
         // Le menu : la ligne de la vue d'orthopédagogie, qui dit qu'il faut créer le service.
         await page.locator('#entete-menu-bouton').click();
-        await expect(lignesDuMenu(page)).toHaveText(['Vue des services d’aide']);   // ↻ 10 déc. 2026 (services d’aide) : sans service actif, la ligne ne nomme pas de type
+        await expect(lignesDuMenu(page)).toHaveText(['Espace services d’aide']);   // ↻ 10 déc. 2026 (services d’aide) : sans service actif, la ligne ne nomme pas de type
         await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Crée ton service d’aide');
         const hauteur = await ligneOrtho(page).evaluate((el) => Math.round(el.getBoundingClientRect().height));
         expect(hauteur).toBeGreaterThanOrEqual(44);
@@ -66,14 +66,14 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
 
         // Droit aux trois questions, dans l'hôte de la vue : les mêmes champs que par l'accueil (une seule fois dans la page),
         // sans passer par la vue étendue ni rien mémoriser.
-        await expect(page.locator('#orthopedagogie-hote .ortho-titre')).toHaveText('Vue des services d’aide');
+        await expect(page.locator('#orthopedagogie-hote .ortho-titre')).toHaveText('Espace services d’aide');
         await expect(page.locator('#ortho-avant-service [data-action="creerMonService"]')).toBeVisible();
         await expect(page.locator('#rencontres-nomService')).toHaveCount(1);
         await expect(page.locator('.entete .navigation-principale:visible')).toHaveCount(0);
         // Tant qu'aucun service n'est actif, l'écran reste : un suivi du contexte (créer un service en déclenche plusieurs) ne l'emporte pas.
         await page.evaluate(() => window.HoteOrthopedagogie.suivreContexte());
         await expect(page.locator('#ortho-avant-service [data-action="creerMonService"]')).toBeVisible();
-        await expect(page.locator('#orthopedagogie-hote .ortho-titre')).toHaveText('Vue des services d’aide');
+        await expect(page.locator('#orthopedagogie-hote .ortho-titre')).toHaveText('Espace services d’aide');
         expect(await page.evaluate(() => window.localStorage.getItem(window.VueSimpleDonnees.CLE_CHOIX))).toBe(null);
 
         // « Revenir sans créer » ramène à l'accueil, où l'on était ; rien n'a été créé ; puis on y retourne.
@@ -92,16 +92,16 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         await expect(page.locator('#orthopedagogie-hote .ortho-titre')).toHaveText('Aide en français (fictif)');
         await expect(page.locator('#orthopedagogie-hote #ortho-eleves-sans-dossier .ortho-ligne')).toHaveCount(1);
 
-        // ↻ Lot 3 (7 déc. 2026) : dans la vue, « Assistance », « Aide », « Signaler », « Soutenir », puis « Vue détaillée » ; la
+        // ↻ Lot 3 (7 déc. 2026) : dans la vue, « Assistance », « Aide », « Signaler », « Soutenir », puis « Espace enseignement » ; la
         // ligne « Parcours guidé » est retirée (le parcours est offert par « Assistance »).
-        // « Vue détaillée » ramène ; la ligne « Vue concise » y est, avec son autre sous-titre.
+        // « Espace enseignement » ramène ; la ligne « Espace orthopédagogie » y est, avec son autre sous-titre.
         await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue détaillée/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
-        await expect(lignesDuMenu(page)).toHaveText(['Vue détaillée']);
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Espace enseignement/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+        await expect(lignesDuMenu(page)).toHaveText(['Espace enseignement']);
         await page.locator('#menu-ortho-etendue').click();
         await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
         await page.locator('#entete-menu-bouton').click();
-        await expect(lignesDuMenu(page)).toHaveText(['Vue concise']);
+        await expect(lignesDuMenu(page)).toHaveText(['Espace orthopédagogie']);
         await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Tes dossiers et tes séances');
         await ligneOrtho(page).click();
         await expect(page.locator('body')).toHaveClass(/vue-ortho/);
@@ -117,7 +117,7 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         const erreurs = await ouvrir(page);
         await expect(page.locator('#section-accueil')).toBeVisible();
         await page.locator('#entete-menu-bouton').click();
-        await expect(lignesDuMenu(page)).toHaveText(['Vue des services d’aide']);
+        await expect(lignesDuMenu(page)).toHaveText(['Espace services d’aide']);
         await expect(page.locator('#menu-ortho-etendue')).toBeHidden();
         await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Crée ton service d’aide');
         await page.keyboard.press('Escape');
@@ -197,7 +197,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
 
             // D1 — le menu de l'écran des trois questions (la vue est posée). ↻ Lot 3 (7 déc. 2026) : le menu de la vue.
             await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue détaillée/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Espace enseignement/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
             expect(await menuTient(page)).toBe(8);   // ↻ 14 déc. 2026 : « Explorer la démo » ; 27 déc. : « Mode sombre » ; 30 déc. : « Aide dans les pages »
             await page.keyboard.press('Escape');
 
@@ -216,7 +216,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // aussi ; « Réglages », « Explorer la démo » et « Vue simple », non.
             await page.locator('#ortho-navigation').getByRole('button', { name: 'Réglages du service' }).click();
             await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue détaillée/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Espace enseignement/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
             await expect(page.locator('#entete-menu-panneau > [data-param="reglages"]')).toBeHidden();
             await expect(page.locator('#menu-demo-explorer')).toBeVisible();   // ↻ 14 déc. 2026 (Grégoire) : la démo s'ouvre depuis la vue
             expect(await menuTient(page)).toBe(8);   // ↻ 14 déc. 2026 : « Explorer la démo » ; 27 déc. : « Mode sombre » ; 30 déc. : « Aide dans les pages »

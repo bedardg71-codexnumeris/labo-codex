@@ -281,7 +281,7 @@ describe('S · le centre d’aide, entre deux trimestres', () => {
         expect(a.texte(0)).toBe('Aujourd’hui Vendredi 25 décembre Le trimestre d’automne est terminé. L’hiver commence dans 26 jours , le mercredi 20 janvier.');
         expect(a.texte(1)).toBe('Pour terminer l’automne Copier le bilan collectif Pour ton département ou ta direction Copier '
             + 'Copier les bilans individuels Pour les étudiant·es qui le demandent Voir');
-        expect(a.texte(2)).toBe('Pour préparer l’hiver Créer le trimestre Dates et congés, dans la vue détaillée, sous Cadre Fait '
+        expect(a.texte(2)).toBe('Pour préparer l’hiver Créer le trimestre Dates et congés, dans l’espace enseignement, sous Cadre Fait '
             + 'Revoir les cours et les besoins Les listes de ton centre d’aide Voir Étudiant·es à revoir 1 intervention à reprendre en janvier Voir');
         expect(gestes(a.blocs)).toEqual(['VueOrthopedagogie.aller:bilan', 'VueOrthopedagogie.aller:dossiers', 'VueOrthopedagogie.aller:cours', 'VueOrthopedagogie.relire:' + martin.id]);
     });
@@ -289,14 +289,14 @@ describe('S · le centre d’aide, entre deux trimestres', () => {
     it('sans hiver : « Créer le trimestre » n’a ni marque ni bouton (la vue des services n’y mène pas)', async () => {
         const { m } = await centre();
         const a = vue(m, '2026-12-25', [AUTOMNE], O);
-        expect(a.texte(2)).toContain('Pour préparer le prochain trimestre Créer le trimestre Dates et congés, dans la vue détaillée, sous Cadre Revoir les cours');
+        expect(a.texte(2)).toContain('Pour préparer le prochain trimestre Créer le trimestre Dates et congés, dans l’espace enseignement, sous Cadre Revoir les cours');
         expect(a.texte(2)).toContain('1 intervention à reprendre Voir');
     });
 
     it('l’hiver activé : les interventions à reprendre sont celles de l’AUTOMNE ; le bilan collectif dit où il se copie, sans bouton', async () => {
         const { m } = await centre();
         const a = vue(m, '2027-01-05', [autre(AUTOMNE, { actif: false }), autre(HIVER, { actif: true })], { centreAide: true, trimestreId: 'h2027' });
-        expect(a.texte(1)).toContain('Copier le bilan collectif Se copie dans ce trimestre, à rouvrir dans la vue détaillée, sous Cadre Copier les bilans individuels');
+        expect(a.texte(1)).toContain('Copier le bilan collectif Se copie dans ce trimestre, à rouvrir dans l’espace enseignement, sous Cadre Copier les bilans individuels');
         expect(a.texte(2)).toContain('1 intervention à reprendre en janvier');
         expect(gestes(a.blocs)).not.toContain('VueOrthopedagogie.aller:bilan');
     });

@@ -525,10 +525,9 @@ describe('M12 · la vue : elle reçoit son hôte, échappe tout, et ne dit aucun
 describe('M13 · l\'hôte : la vue se déduit du contexte', () => {
     function hote(service) {
         const win = {};
-        // ↻ 30 déc. 2026 : sur un service actif, la vue porte le nom commun à toute l'application (js/vues-ecrans.js).
-        chargerScript('js/vues-ecrans.js', {}, win);
-        chargerScript('js/orthopedagogie/hote-orthopedagogie.js', { document: undefined, motNature: () => 'Orthopédagogie', contexteActifEstService: () => !!service,
-            motsNature: () => ({ objetLong: 'service d’orthopédagogie', nature: 'Orthopédagogie', nomVue: 'Vue des services d’aide' }) }, win);
+        // Le nom de l'espace se lit au point unique (`nomVue`) ; l'hôte ne le compose pas.
+        chargerScript('js/orthopedagogie/hote-orthopedagogie.js', { document: undefined, motNature: () => 'Orthopédagogie', contexteActifEstService: () => !!service, motsNatureContexteActif: () => ({ nature: 'Orthopédagogie', nomVue: 'Espace orthopédagogie' }),
+            motsNature: () => ({ objetLong: 'service d’orthopédagogie', nature: 'Orthopédagogie', nomVue: 'Espace services d’aide' }) }, win);
         return win.HoteOrthopedagogie;
     }
     it('`vueDeduite` : sur un service, oui ; sur un cours, non ; vue étendue demandée pour CE service, non ; piloté par un banc, non', () => {
@@ -548,10 +547,10 @@ describe('M13 · l\'hôte : la vue se déduit du contexte', () => {
     });
     it('les mots de l\'hôte viennent du point unique', () => {
         const m = hote().mots();
-        expect(m.nomVue).toBe('Vue des services d’aide');
-        expect(m.porteBouton).toBe('Ouvrir la vue des services d’aide');
-        const actif = hote(true).mots();   // un service actif : les deux noms de toute l'application
-        expect([actif.nomVue, actif.vueDetaillee, actif.porteBouton, actif.retourAide]).toEqual(['Vue concise', 'Vue détaillée', 'Ouvrir la vue concise', 'Revenir à ta vue concise']);
+        expect(m.nomVue).toBe('Espace services d’aide');
+        expect(m.porteBouton).toBe('Ouvrir l’espace services d’aide');
+        const actif = hote(true).mots();   // un service actif : son espace, et celui de l'enseignement
+        expect([actif.nomVue, actif.espaceEnseignement, actif.porteTitre, actif.porteBouton, actif.retourAide]).toEqual(['Espace orthopédagogie', 'Espace enseignement', 'Tes dossiers sont dans l’espace orthopédagogie.', 'Ouvrir l’espace orthopédagogie', 'Revenir à ton espace orthopédagogie']);
         expect(m.sousNomVueSansService).toBe('Crée ton service d’orthopédagogie');   // ↻ 2 déc. 2026 (amendement) : texte de Grégoire
     });
     // ↻ 2 déc. 2026 (amendement) : la ligne du menu est toujours offerte ; où elle mène dépend des services du trimestre.
