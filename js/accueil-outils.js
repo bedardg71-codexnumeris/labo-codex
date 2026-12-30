@@ -18,14 +18,14 @@
 
    CE QUI EST ÉCRIT (un seul écrivain, ce module) :
      - `outilsAccueil` (clé globale, dans le codex) : `{ version: 1, cartes: [identifiants] }`.
-       Absente ou illisible : les huit cartes de départ. Une carte dont l'écran n'existe plus est
+       Absente ou illisible : les huit cartes de départ. À la première ouverture (et
+       au passage depuis l'ancienne vue simple), deux cartes s'y rangent (`poserLeDepartAllege`). Une carte dont l'écran n'existe plus est
        ignorée à l'affichage et reste rangée ;
      - `laboCodex.outilsRecents` (localStorage, sur l'appareil seulement) : les écrans ouverts, le
        plus récent d'abord. Dans le codex, chaque changement d'écran l'aurait marqué « Non
        enregistré ».
 
-   Les services (centre d'aide, services adaptés) et la vue simple gardent leur accueil : ce module
-   ne les dessine pas.
+   Les services (centre d'aide, services adaptés) gardent leur accueil : ce module ne les dessine pas.
    =================================== */
 
 (function () {
@@ -45,6 +45,9 @@
     /* Les huit outils d'avant ce lot, dans leur ordre : personne ne perd une carte à la mise à jour. */
     const DEPART = ['conception-carte', 'calendrier-trimestre', 'conception-pratiques-notation', 'evaluations-importer',
         'evaluations-annoter', 'suivi-groupe', 'suivi-profil', 'evaluations-tableau'];
+
+    /* Les deux outils qui accompagnent la première démarche, à la première ouverture (validés par Grégoire, 29 déc. 2026). */
+    const DEPART_ALLEGE = ['evaluations-annoter', 'suivi-saisie'];
 
     /* Par identifiant de sous-onglet : [dessin de icons/luciole/, description]. Le titre n'est pas ici. */
     const FICHES = {
@@ -206,8 +209,12 @@
         return banque(configurations, { comparateurVisible, noms: nomsDesOnglets() });
     }
 
+    /** Ce qui est rangé. Dans la démonstration, les deux outils de la première ouverture, jamais retouchés, laissent la place
+     *  aux huit cartes de départ : la démo montre tout. Un choix fait par la personne y reste le sien. */
     function lireRange() {
-        try { return db.getSync(CLE, null); } catch (e) { return null; }
+        let range = null;
+        try { range = db.getSync(CLE, null); } catch (e) { return null; }
+        return enDemo() && String(nettoyer(range)) === String(DEPART_ALLEGE) ? null : range;
     }
 
     function lireRecents() {
@@ -257,6 +264,18 @@
         return ok;
     }
 
+    /** Les deux outils de la première ouverture, rangés comme un vrai choix ; un choix déjà rangé n'est pas touché. */
+    function poserLeDepartAllege() {
+        if (enDemo() || nettoyer(lireRange())) return;
+        window.sauvegarderDonneesSelonMode(CLE, { version: 1, cartes: DEPART_ALLEGE }, { discret: true });
+    }
+
+    /** Un codex sans choix d'outils vient d'être ouvert : les deux outils posés d'office sur cet appareil s'en vont. */
+    async function apresOuvertureDUnCodex(fichier) {
+        if (enDemo() || CLE in fichier || String(nettoyer(lireRange())) !== String(DEPART_ALLEGE)) return;
+        await db.remove(CLE);
+    }
+
     /* ============================ Dessin ============================ */
 
     const icone = (nom, classe) => `<span class="accueil-icone-mask ico-acc-${nom}${classe ? ' ' + classe : ''}" aria-hidden="true"></span>`;
@@ -290,7 +309,8 @@
         const sections = groupes.map((g) => `<h4 class="auj-to-banque-onglet">${esc(g.nom)}</h4><div class="auj-to-puces">${g.cartes.map(puceHTML).join('')}</div>`).join('');
         return `<section class="auj-to-banque" aria-labelledby="auj-to-banque-titre"${reglage ? '' : ' hidden'}>
             <h3 class="auj-to-banque-titre" id="auj-to-banque-titre">${MOTS.banque}</h3>
-            <p class="auj-attenue">${MOTS.banqueAide}</p>${sections}</section>`;
+            ${window.AccueilDemarches ? window.AccueilDemarches.banqueHTML() : ''}
+            <p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p>${sections}</section>`;
     }
 
     function boutonReglageHTML() {
@@ -679,7 +699,7 @@
 
     window.AccueilOutils = {
         generer, ecranOuvert, remettreLeRedessin,
-        CLE, CLE_RECENTS, DELAI_RECENT, DEPART, FICHES, MOTS, ANCIENS,
+        CLE, CLE_RECENTS, DELAI_RECENT, DEPART, DEPART_ALLEGE, poserLeDepartAllege, apresOuvertureDUnCodex, FICHES, MOTS, ANCIENS,
         pur: { banque, index, nettoyer, choisies, recentesAffichees, deplacer, retirer, ajouter, ranger, noterRecent, idDeLEcran, estLAccueil }
     };
 })();

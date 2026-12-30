@@ -288,6 +288,15 @@ describe('partage d\'un tableau · le rangement', () => {
         f.images.forEach((id) => { expect(magasin.has(id)).toBe(true); expect(B.lireImages().some((x) => x.id === id)).toBe(true); });
     });
 
+    it('⭐ la marge ouverte d\'une vidéo et ce qui y est écrit voyagent', async () => {
+        const objets = [
+            { id: 'v', k: 'video', nom: 'film.mp4', taille: 100, duree: 12, x: 0, y: 0, l: 400, r: 0.5625, marge: true },
+            { ...trait, sur: 'v', sl: 400, t: 5, enMarge: true }
+        ];
+        const f = await P.ranger(await paquet(objets), new Map());
+        expect((await B.lireContenu(f.id)).objets).toEqual(objets);
+    });
+
     it.each([['le deuxième fichier', { fichierNo: 2 }], ['le contenu', { cle: /^bibliothequeTableau_/ }]])('⭐ plus de place pendant %s : rien ne reste', async (nom, panne) => {
         const p = await recu();
         Object.assign(pannes, panne);

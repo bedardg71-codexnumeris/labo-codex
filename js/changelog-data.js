@@ -21,6 +21,36 @@
 
     var CHANGELOG = [
         {
+            // 1.314 (30 déc. 2026 : demandes n° 379 et 380).
+            // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 8 h 43 (Toronto), tels que soumis à 7 h 29.
+            version: '1.314',
+            couleur: 'vert',
+            titre: 'Un seul accueil et une démarche pour construire ta note',
+            items: [
+                'Accueil&nbsp;: il n’y a plus de vue simple ni de vue étendue à choisir. Si tu travaillais dans la vue simple, tu retrouves ta classe, ta pratique et tes résultats dans l’accueil commun. Si tu travaillais dans la vue étendue, ton accueil ne change pas.',
+                'Construire une note&nbsp;: à l’accueil, cette démarche te mène de ta liste d’étudiant·es à ta note finale, en quatre étapes qui se cochent à mesure. Elle y est déjà si tu commences ou si tu travaillais dans la vue simple. Sinon, touche l’icône de réglage de «&nbsp;Tes outils&nbsp;» pour l’ajouter.',
+                'Dates du trimestre&nbsp;: la première étape les demande sur la même page que ta liste.',
+                'Vue concise et vue détaillée&nbsp;: Cadre › Trimestre, Conception › Pratiques et Évaluation › Tableau de notation offrent les deux, d’un toucher en haut de l’écran. Chaque écran rouvre la dernière vue choisie.',
+                'Note finale&nbsp;: «&nbsp;Rendre les notes finales&nbsp;» fait passer tes notes de provisoires à finales. «&nbsp;Rouvrir les notes&nbsp;» revient en arrière.'
+            ]
+        },
+        {
+            // 1.313 (29 déc. 2026 : demandes n° 354, 365, 371, 375, 376 et 383).
+            // Titre et lignes VALIDÉS par Grégoire le 29 déc. 2026, 22 h 19 (Toronto), tels que soumis à 22 h 18.
+            version: '1.313',
+            couleur: 'vert',
+            titre: 'Une vidéo sur le tableau blanc et une exportation en PDF',
+            items: [
+                '+ Média (l’ancien «&nbsp;+ Image&nbsp;»)&nbsp;: pose aussi une vidéo de ton appareil sur un tableau. Le film reste sur l’appareil et n’est pas gardé dans Luciole&nbsp;: après un rechargement, «&nbsp;Choisir de nouveau&nbsp;» le rouvre.',
+                'Écrire sur la vidéo l’arrête et crée un marqueur&nbsp;: ce que tu as écrit reparaît à cet instant et la lecture s’y arrête.',
+                'Ouvrir la marge&nbsp;: une bande à droite de la vidéo reçoit tes commentaires, liés au même marqueur.',
+                'Pointeur&nbsp;: sous le bouton du Stylo, une luciole suit ton doigt ou ton stylet pour montrer sans écrire. Sur une vidéo qui joue, son passage est gardé et rejoué au même moment.',
+                'Exporter…&nbsp;: dans le menu des tableaux, fais d’un tableau un PDF ou une image.',
+                'Planche des marqueurs&nbsp;: pour une vidéo annotée, un PDF réunit l’image et tes notes à chaque marqueur. Un aperçu te laisse agrandir, déplacer ou retirer des images avant d’enregistrer.',
+                'Profil de l’élève&nbsp;: en mode sombre, les titres du volet «&nbsp;Informations confidentielles&nbsp;» se lisent maintenant.'
+            ]
+        },
+        {
             // 1.312 (29 déc. 2026 : demandes n° 367, 373 et 374).
             // Titre et lignes VALIDÉS par Grégoire le 29 déc. 2026, 15 h 50 (Toronto), tels que soumis à 15 h 18.
             version: '1.312',

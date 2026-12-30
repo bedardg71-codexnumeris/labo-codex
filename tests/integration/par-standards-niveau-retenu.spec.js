@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { explorerSeul } from './harness/entree-demo-de-banc.js';
+import { versLEtape } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -127,7 +128,7 @@ test('un champ voisin enregistré n\'écrit pas le réglage ; sans note qui chan
 // personne : un espace vide, la vue étendue, « Explorer » (la démo), le groupe 601-998-DM, la vue simple ; un 2 inscrit
 // à Panthère Cordiale sur « La lecture stratégique » (4 jusque-là) ; la règle changée, la confirmation et son compte ; le
 // tableau qui suit ; le retour à « le meilleur ». Rien hors de la démo.
-test('dans la démo, en vue simple : inscrire un niveau plus bas, changer la règle, voir le tableau suivre, revenir', async ({ page }) => {
+test('dans la démo, par les étapes de la démarche : inscrire un niveau plus bas, changer la règle, voir le tableau suivre, revenir', async ({ page }) => {
     test.setTimeout(120000);
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
@@ -135,14 +136,10 @@ test('dans la démo, en vue simple : inscrire un niveau plus bas, changer la rè
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await page.goto(indexHtml);
     await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
-    await page.locator('#entete-menu-bouton').click();
-    await page.locator('#menu-vue-etendue').click();
     await page.locator('[data-action="explorerDonneesDemo"]:visible').first().click();
     await explorerSeul(page);   // ↻ 2 déc. 2026 : la bulle « Tu es dans la démo » remplace la fenêtre d'entrée (30 nov.)
     await page.selectOption('#selectGroupeCoursHeader', 'GC_DEMO_STD');
-    await page.locator('#entete-menu-bouton').click();
-    await page.locator('#menu-vue-simple').click();
-    const onglet = (nom) => page.locator(`.navigation-vue-simple [data-onglet="simple-${nom}"]`).click();
+    const onglet = (nom) => versLEtape(page, nom);
     await onglet('resultats');
     const pantere = page.locator('#simple-resultats-contenu .tc-tableau tbody tr', { has: page.locator('.tn-eleve', { hasText: 'Panthère Cordiale' }) });
     await expect(pantere.locator('.tc-case-niveau').first()).toHaveText('4');

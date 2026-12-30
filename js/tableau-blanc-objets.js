@@ -30,7 +30,8 @@
    Il ne connaît ni la base ni les trimestres. Le moteur lui passe ce dont il a besoin (`env`) :
      scene, objets() → la liste, historique() , vue() → { x, y, z }, versTableau(x, y) → [x, y], demander(quoi),
      modifie(), idNeuf(), peindreObjet(ctx, o), finesse() → pixels de canevas par unité du tableau,
-     surSelection() → la sélection (ou le tracé d'un polygone) vient de changer, ecritCache() → « Cacher ce qui est écrit » est allumé.
+     montre(o) → l'objet se voit (faux : écrit à un autre instant d'une vidéo, lot C3), instantDe(support) → l'instant
+     arrêté d'une vidéo, surSelection() → la sélection (ou le tracé d'un polygone) vient de changer, ecritCache() → « Cacher ce qui est écrit » est allumé.
 
    Banc : tests/integration/tableau-blanc-objets.spec.js.
    =============================== */
@@ -124,7 +125,8 @@ function creer(env) {
     /** Le repère d'un objet de la liste (celui du tableau pour un objet libre). */
     function repere(o) { return C.repereDe(o, env.objets()) || C.REPERE_DU_TABLEAU; }
 
-    function seulesLesImages() { return { imagesSeules: !!(env.ecritCache && env.ecritCache()) }; }
+    /** Ce qu'on peut toucher : ce qui se voit. */
+    function ceQuiSeVoit() { return { imagesSeules: !!(env.ecritCache && env.ecritCache()), montre: env.montre }; }
 
     /* ----- la sélection ----- */
 
@@ -138,10 +140,13 @@ function creer(env) {
         if (selection.length) prendre([]);
     }
 
-    /** Après Annuler, Rétablir, la gomme ou « Effacer le tableau » : ne garder que ce qui est encore sur le tableau. */
+    /**
+     * Après Annuler, Rétablir, la gomme, « Effacer le tableau », ou quand une vidéo change d'instant : ne garder pris
+     * que ce qui est encore sur le tableau et se voit.
+     */
     function purger() {
         var liste = env.objets();
-        var restent = selection.filter(function (o) { return liste.indexOf(o) !== -1; });
+        var restent = selection.filter(function (o) { return liste.indexOf(o) !== -1 && env.montre(o); });
         if (restent.length !== selection.length) prendre(restent);
     }
 
@@ -164,9 +169,9 @@ function creer(env) {
         return COINS.map(function (c, i) { return ici({ coin: i, x: b[c[0]], y: b[c[1]] }); });
     }
 
-    /** Ne garde prises que les images (« Cacher ce qui est écrit » vient de s'allumer). */
+    /** Ne garde prises que les images et les vidéos (« Cacher ce qui est écrit » vient de s'allumer). */
     function garderLesImages() {
-        var restent = selection.filter(C.estImage);
+        var restent = selection.filter(C.estSupport);
         if (restent.length !== selection.length) prendre(restent);
     }
 
@@ -193,7 +198,7 @@ function creer(env) {
     function supprimerSelection() {
         if (!selection.length) return false;
         var liste = env.objets();
-        var avecElles = C.attachesA(liste, selection.filter(C.estImage)).filter(function (o) { return selection.indexOf(o) === -1; });
+        var avecElles = C.attachesA(liste, selection.filter(C.estSupport)).filter(function (o) { return selection.indexOf(o) === -1; });
         var g = C.retirer(liste, selection.concat(avecElles));
         selection = [];
         if (env.surSelection) env.surSelection();
@@ -207,7 +212,7 @@ function creer(env) {
     function dupliquerSelection() {
         if (!selection.length) return false;
         var liste = env.objets();
-        var images = selection.filter(C.estImage);
+        var images = selection.filter(C.estSupport);
         var copies = [], prises = [];
         var copieDe = function (o, dx, dy) {
             var c = C.decale(o, dx, dy);
@@ -221,7 +226,7 @@ function creer(env) {
             C.attachesA(liste, [image]).forEach(function (o) { copieDe(o, 0, 0).sur = c.id; });
         });
         selection.forEach(function (o) {
-            if (C.estImage(o) || C.estAttacheA(o, images)) return;
+            if (C.estSupport(o) || C.estAttacheA(o, images)) return;
             var k = repere(o).k;
             prises.push(copieDe(o, DECALAGE_COPIE / k, DECALAGE_COPIE / k));
         });
@@ -254,7 +259,7 @@ function creer(env) {
         var couleur = e && e.detail && e.detail.couleur ? e.detail.couleur : outils().getCouleurActive();
         changerLaSelection(function (o) {
             if (C.estTrait(o)) return o.c === couleur ? null : copieAvec(o, { c: couleur });
-            if (C.estTampon(o) || C.estImage(o)) return null;
+            if (C.estTampon(o) || C.estSupport(o)) return null;
             return o.color === couleur ? null : copieAvec(o, { color: couleur });
         });
     }
@@ -295,10 +300,26 @@ function creer(env) {
         return o;
     }
 
-    /** L'objet neuf, attaché à l'image qui est sous le point (x, y) s'il y en a une : ce qui commence sur une image la suit. */
+    /**
+     * L'objet neuf, attaché à l'image ou à la vidéo qui est sous le point (x, y) s'il y en a une : ce qui commence
+     * dessus, ou dans la marge ouverte d'une vidéo, la suit ; sur une vidéo il est lié à l'instant arrêté.
+     */
     function surSonImage(o, x, y) {
-        var image = C.imageAuPoint(env.objets(), x, y);
-        return image ? C.attache(o, image) : o;
+        var a = C.attacheAuPoint(env.objets(), x, y);
+        return a ? C.attache(o, a.support, env.instantDe(a.support), a.enMarge) : o;
+    }
+
+    /** Un texte neuf touché dans une marge y tient : il va à la ligne à son bord droit. Ailleurs, il n'a pas de largeur. */
+    function editeurNeuf(zone, x, y) {
+        var taille = outils().getTailleTexte() || 14;
+        var e = { zone: zone, objet: null, x: x, y: y, taille: taille, largeur: 0 };
+        var a = C.attacheAuPoint(env.objets(), x, y - taille / 2);
+        if (!a || !a.enMarge) return e;
+        var b = C.boiteDeLaMarge(a.support), blanc = (b[2] - b[0]) * 0.04;
+        // Touché près du bord droit, il commence plus à gauche : au moins la moitié de la marge pour écrire.
+        e.x = Math.max(b[0] + blanc, Math.min(x, (b[0] + b[2]) / 2));
+        e.largeur = Math.round((b[2] - blanc - e.x) * 10) / 10;
+        return e;
     }
 
     function poser(g) {
@@ -462,10 +483,10 @@ function creer(env) {
         zone.className = 'tableau-zone-texte';
         zone.setAttribute('aria-label', 'Texte du tableau');
         zone.rows = 1;
-        zone.wrap = objet && objet.width > 0 ? 'soft' : 'off';
         zone.value = objet ? objet.text : '';
         zone.style.color = objet ? (objet.color || '') : outils().getCouleurActive();
-        editeur = objet ? editeurDuTexte(zone, objet) : { zone: zone, objet: null, x: x, y: y, taille: outils().getTailleTexte() || 14, largeur: 0 };
+        editeur = objet ? editeurDuTexte(zone, objet) : editeurNeuf(zone, x, y);
+        zone.wrap = editeur.largeur > 0 ? 'soft' : 'off';
         editeur.avant = { x: editeur.x, largeur: editeur.largeur };
         zone.addEventListener('input', ajusterEditeur);
         // PAS de validation à la perte du curseur : sur l'iPad, la zone le perd sitôt ouverte (clavier refusé au Pencil,
@@ -514,7 +535,7 @@ function creer(env) {
     }
 
     function toucherPourLeTexte(g) {
-        var touche = C.objetAuPoint(env.objets(), g.m[0], g.m[1], g.tolerance, mesurer);
+        var touche = C.objetAuPoint(env.objets(), g.m[0], g.m[1], g.tolerance, mesurer, ceQuiSeVoit());
         if (touche && C.estTexte(touche)) ouvrirEditeur(touche);
         else ouvrirEditeur(null, g.m[0], g.m[1] + (outils().getTailleTexte() || 14) / 2);
     }
@@ -557,7 +578,7 @@ function creer(env) {
             g.boite = C.boiteDe(selection[0], mesurer);
             return g;
         }
-        var touche = C.objetAuPoint(env.objets(), m[0], m[1], g.tolerance, mesurer, seulesLesImages());
+        var touche = C.objetAuPoint(env.objets(), m[0], m[1], g.tolerance, mesurer, ceQuiSeVoit());
         if (touche) {
             if (selection.indexOf(touche) === -1) prendre([touche]);
             g.mode = 'deplacer';
@@ -572,7 +593,7 @@ function creer(env) {
      * s'il est pris lui aussi : le déplacer en plus le ferait bouger deux fois.
      */
     function prendreEnMain() {
-        var suiveurs = C.attachesA(env.objets(), selection.filter(C.estImage));
+        var suiveurs = C.attachesA(env.objets(), selection.filter(C.estSupport));
         var bougent = selection.filter(function (o) { return suiveurs.indexOf(o) === -1; });
         enMain = { avant: bougent, apres: bougent.slice(), suiveurs: suiveurs };
         env.demander({ encre: true });   // l'encre est repeinte une fois, sans les objets pris
@@ -619,7 +640,7 @@ function creer(env) {
             var mx = (m[0] - g.rep.x) / g.rep.k, my = (m[1] - g.rep.y) / g.rep.k;   // le point tiré, dans le repère de l'objet
             if (C.estTexte(o)) enMain.apres = [copieAvec(o, blocTire(g.boite[0], g.boite[2], estAGauche(g.poignee.coin), mx, g.rep.k))];
             else if (g.poignee.bout) enMain.apres = [C.boutDeplace(o, g.poignee.bout, mx, my)];
-            else enMain.apres = [C.agrandi(o, g.boite, boiteTiree(g.boite, g.poignee.coin, mx, my, estMarque(o) || C.estTampon(o) || C.estImage(o)))];
+            else enMain.apres = [C.agrandi(o, g.boite, boiteTiree(g.boite, g.poignee.coin, mx, my, estMarque(o) || C.estTampon(o) || C.estSupport(o)))];
         } else return;
         env.demander({ vif: true });
     }
@@ -642,7 +663,7 @@ function creer(env) {
         if (m === 'rectangle') {
             var r = rectangle;
             rectangle = null;
-            prendre(r ? C.objetsDansLeRectangle(env.objets(), r, mesurer, seulesLesImages()) : []);
+            prendre(r ? C.objetsDansLeRectangle(env.objets(), r, mesurer, ceQuiSeVoit()) : []);
             env.demander({ vif: true });
             return;
         }
@@ -650,6 +671,7 @@ function creer(env) {
         enMain = null;
         if (!main) return;   // un toucher sans glisser : l'objet reste pris, rien ne bouge
         var paires = main.avant.map(function (o, i) { return { avant: o, apres: main.apres[i] }; }).filter(function (p) { return p.avant !== p.apres; });
+        paires.forEach(function (p) { C.accorderALaMarge(p.apres, env.objets(), mesurer); });
         var geste = C.echanger(env.objets(), paires);
         selection = selection.map(function (o) { var i = main.avant.indexOf(o); return i === -1 ? o : main.apres[i]; });
         if (!noter(geste)) env.demander({ encre: true, vif: true });
@@ -695,16 +717,16 @@ function creer(env) {
         if (forme) peindre(ctx, forme);
         if (polygone) peindrePolygone(ctx, z);
         if (enMain) {
-            // Une image en main, puis ce qui la suit, dans le repère de l'image telle qu'elle est en main.
+            // Une image ou une vidéo en main, puis ce qui la suit, dans le repère de l'image telle qu'elle est en main.
             enMain.apres.forEach(function (o, i) {
                 env.peindreObjet(ctx, o);
-                if (!C.estImage(o)) return;
+                if (!C.estSupport(o)) return;
                 var origine = enMain.avant[i];
                 enMain.suiveurs.forEach(function (s) { if (s.sur === origine.id) env.peindreObjet(ctx, s, C.repereSur(o, s.sl)); });
             });
             montres = enMain.apres;
         } else if (env.ecritCache && env.ecritCache()) {
-            montres = selection.filter(C.estImage);
+            montres = selection.filter(C.estSupport);
         }
         montres.forEach(function (o) { tracerCadre(ctx, boiteAvecMarge(o), z); });
         if (montres.length === 1) poigneesDe(montres[0]).forEach(function (p) { tracerPoignee(ctx, p, z); });
@@ -734,6 +756,8 @@ function creer(env) {
         peindre: peindre,
         peindreVif: peindreVif,
         estCache: estCache,
+        // L'objet tel qu'on le voit : sa copie en main pendant un geste, sinon lui-même (la place d'une vidéo, lot C3).
+        telQuEnMain: function (o) { var i = enMain ? enMain.avant.indexOf(o) : -1; return i === -1 ? o : enMain.apres[i]; },
         mesurer: mesurer,
         selection: function () { return selection.slice(); },
         prendre: prendre,

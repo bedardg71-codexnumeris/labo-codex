@@ -28,7 +28,7 @@ import { bulleDit, lireToute, aPlat } from './harness/bulle-du-22-nov.js';
 const TOTAL = 5;
 const etape = (page, n) => attendreEtape(page, n, TOTAL);
 const boutonDeBulle = (page, nom) => bulle(page).getByRole('button', { name: nom, exact: true });
-const ITEM = (action) => `#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.${action}"]`;
+const ITEM = (action) => `#codex-menu .codex-menu-item[data-action="Codex.${action}"]`;
 const ACTIONS = ['actionEnregistrer', 'actionEnregistrerSous', 'actionOuvrir', 'actionNouveau', 'actionRenommer', 'actionDetails', 'actionFermer'];
 const menuOuvert = (page) => page.evaluate(() => { const m = document.getElementById('codex-menu'); return !!m && !m.classList.contains('u-hide'); });
 const pulsation = (page) => page.evaluate(() => { const c = document.getElementById('parcours-contour'); return !!c && !c.hidden; });

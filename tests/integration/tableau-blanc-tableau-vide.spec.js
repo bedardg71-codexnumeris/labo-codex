@@ -94,7 +94,8 @@ async function nouveauTableau(page) {
     return (await ouvert(page)).id;
 }
 
-const outil = (page, nom) => page.locator(CADRE + ' .barre2-outils [data-outil="' + nom + '"]').first();
+// Le Stylo est une famille, avec le Pointeur (29 déc. 2026) : son bouton prend le dernier des deux, le Stylo au départ.
+const outil = (page, nom) => page.locator(CADRE + ' .barre2-outils ' + (nom === 'stylo' ? '#travaux-barre2-ecrire' : '[data-outil="' + nom + '"]')).first();
 
 /** Un trait à la souris, en coordonnées de la scène. */
 async function tracer(page, points) {
@@ -222,8 +223,8 @@ test.describe('tableau vide · les outils du lot', () => {
             .filter((b) => b.getClientRects().length > 0 && !b.closest('.barre2-pop'))
             .map((b) => b.dataset.outil || b.dataset.famille || b.id), CADRE);
         // ↻ lot B2 (28 déc. 2026) : Sélection, Dupliquer, Supprimer, Texte, Formes et Lignes ont rejoint la barre.
-        expect(visibles.filter((v) => ['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur', 'texte'].includes(v)))
-            .toEqual(['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'stylo', 'surligneur', 'texte']);
+        expect(visibles.filter((v) => ['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'ecrire', 'surligneur', 'texte'].includes(v)))
+            .toEqual(['position', 'selection', 'travaux-btn-dupliquer', 'travaux-btn-supprimer', 'gomme', 'travaux-btn-undo', 'travaux-btn-redo', 'ecrire', 'surligneur', 'texte']);
         expect(visibles.slice(-5)).toEqual(['travaux-barre2-couleur', 'travaux-barre2-epaisseur', 'model-btn-doigt', 'travaux-btn-reglages-annotation', 'travaux-btn-detacher-barre']);
         // Fermées tant qu'on ne les demande pas : aucune palette de Codes ou de Tampons au-dessus d'un tableau neuf.
         expect(await page.locator(CADRE + ' #travaux-palette-erreurs-fr:visible, ' + CADRE + ' #travaux-palette-tampons:visible').count()).toBe(0);
@@ -305,7 +306,7 @@ test.describe('tableau vide · les outils du lot', () => {
         // Sur l'axe de l'aller-retour et au cœur de la boucle, chaque point du tableau est de l'encre.
         const sonder = () => page.evaluate(() => {
             const t = { vue: window.modelisation.tableauOuvert().moteur.vue() };
-            const c = document.querySelectorAll('#model-tableau-scene canvas:not(.tableau-couche-images)')[2];
+            const c = document.querySelector('#model-tableau-scene .tableau-couche-encre');
             const k = c.width / c.getBoundingClientRect().width;
             const x = c.getContext('2d');
             const points = [];
@@ -437,7 +438,8 @@ test.describe('tableau vide · le menu des tableaux et les fonds', () => {
                 return { nom: (b.textContent || b.title).trim().slice(0, 14), l: Math.round(r.width), h: Math.round(r.height), atteint: touche === b || b.contains(touche), dansLEcran: r.left >= 0 && r.right <= innerWidth };
             }));
             // ↻ lot C2-a : « Bibliothèque de tableaux… » en haut, et « Garder dans la bibliothèque » sur chaque rangée.
-            expect(gestes.length, '« + Tableau » et la bibliothèque, puis cinq gestes par tableau').toBe(2 + 2 * 5);
+            // ↻ lot D : « Exporter… », inactif ici (le tableau est vide) et de la même taille.
+            expect(gestes.length, '« + Tableau », la bibliothèque et « Exporter… », puis cinq gestes par tableau').toBe(3 + 2 * 5);
             for (const g of gestes) {
                 expect(g.atteint, g.nom + ' prend le toucher').toBe(true);
                 expect(g.dansLEcran, g.nom + ' est dans l\'écran').toBe(true);

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
+import { versLEtape } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
@@ -368,11 +369,11 @@ test.describe('Bibliothèque IA · la zone sous les trois familles de la vue sim
         await page.setViewportSize({ width: 1180, height: 820 });
         await page.goto(indexHtml);
         await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true && window.BibliothequeIA && window.VueSimple, null, { timeout: 20000 });
-        await page.locator('#simple-accueil-contenu [data-param="classe"]').click();
+        await versLEtape(page, 'classe');
         await page.fill('#vs-liste', '9990001, Albatros, Ada\n9990002;Baobab;Boréal');
         await page.locator('#simple-classe-contenu [data-action="VueSimple.creerClasse"]').click();
         await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
-        await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
+        await versLEtape(page, 'pratique');
 
         const ecran = page.locator('#simple-pratique-contenu');
         await expect(ecran.locator('.vs-titre')).toHaveText('Comment veux-tu construire la note de ton cours ?');

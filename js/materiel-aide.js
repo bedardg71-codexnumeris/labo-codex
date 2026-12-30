@@ -275,14 +275,13 @@
     var prevu = false;
 
     function ecranGuide() { return accueilVisible() || dissectionOuverte(); }
-    function vueSimple() { return !!(document.body && document.body.classList.contains('vue-simple')); }
     function joueLaCarte() { var m = M(); return !!(m && m.joue(DEF)); }
     function parcoursEnCours() { var m = M(); return !!(m && m.actif() && !m.joue(DEF)); }
 
     function fermerLaCarte() { if (joueLaCarte()) M().fermer(); }
 
     /** La carte tient tant que l'interrupteur est ouvert et que l'écran est l'accueil ou l'étiquetage. */
-    function tient() { return ouvert && !vueSimple() && pageVisible() && ecranGuide(); }
+    function tient() { return ouvert && pageVisible() && ecranGuide(); }
 
     /** Le lien de sortie de la carte ferme l'interrupteur. */
     function surSortie() {
@@ -310,7 +309,7 @@
         prevu = false;
         var zone = el('materiel-aide-interrupteur'), bascule = el('materiel-aide-bascule');
         if (!zone || !bascule || !M()) return;
-        if (!pageVisible() || vueSimple()) {
+        if (!pageVisible()) {
             surLaPage = false;
             zone.classList.add('u-hide');
             fermerLaCarte();

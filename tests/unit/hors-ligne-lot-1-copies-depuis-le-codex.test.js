@@ -57,21 +57,14 @@ describe('Q9 · les mots de la mention (HL6)', () => {
         expect(Codex._direCopiesEvalueesDepuis(1)).toBe('1 production évaluée depuis ton dernier codex');
         expect(Codex._direCopiesEvalueesDepuis(12)).toBe('12 productions évaluées depuis ton dernier codex');
     });
-
-    it('vue simple (S12, 21 déc.) : « fichier » à la place de « codex »', () => {
-        expect(Codex._direCopiesEvalueesDepuis(0, 'fichier')).toBe('');
-        expect(Codex._direCopiesEvalueesDepuis(1, 'fichier')).toBe('1 production évaluée depuis ton dernier fichier');
-        expect(Codex._direCopiesEvalueesDepuis(12, 'fichier')).toBe('12 productions évaluées depuis ton dernier fichier');
-    });
 });
 
 describe('Q9 · le câblage (sentinelles statiques)', () => {
     const source = readFileSync(path.join(racine, 'js/codex.js'), 'utf8');
 
-    it('la mention est posée dans les deux vues du menu, et seulement quand le codex n\'est pas à jour', () => {
-        expect(source).toContain("statutHaut.innerHTML = enteteVueSimple + _ligneCopiesEvalueesDepuis('fichier');");
+    it('la mention est posée au menu Codex, et seulement quand le codex n\'est pas à jour', () => {
         expect(source).toMatch(/texteEtat \+ '<\/div>' \+\n\s+_ligneCopiesEvalueesDepuis\(\) \+\n\s+ligneInfo;/);
-        expect(source).toMatch(/function _ligneCopiesEvalueesDepuis\(mot\) \{\n\s+if \(!_etat\.modificationsDepuis\) return '';/);
+        expect(source).toMatch(/function _ligneCopiesEvalueesDepuis\(\) \{\n\s+if \(!_etat\.modificationsDepuis\) return '';/);
     });
 
     it('le compte laisse de côté la démo et les clés de l\'appareil, et exige un codex actif et daté', () => {

@@ -177,15 +177,15 @@
         observer: 'Observer',
         // VUE SIMPLE (21 nov. 2026, « Par standards » à l'essai) : mots PROPOSÉS (TEXTES-2026-11-21-par-standards-vue-simple.md).
         simple: Object.freeze({
-            introuvable: 'Les cibles de cette pratique sont introuvables dans ce trimestre. Elles se règlent en vue étendue.',
+            introuvable: 'Les cibles de cette pratique sont introuvables dans ce trimestre. Elles se règlent dans la vue détaillée.',
             aucuneCible: 'Ta pratique n’a pas encore de cible. Écris tes cibles : une par ligne.',
             aucuneCibleLien: 'Écrire mes cibles',
-            sansEchelle: 'L’échelle de cette pratique est introuvable dans ce trimestre : elle se règle en vue étendue.',
+            sansEchelle: 'L’échelle de cette pratique est introuvable dans ce trimestre : elle se règle dans la vue détaillée.',
             choisisNiveau: 'Choisis un niveau : touche une tuile.',
             date: 'L’inscription prend la date d’aujourd’hui.',
             derniere: 'Dernière inscription',
-            toutHistorique: 'Toutes les inscriptions de cette cible se lisent en vue étendue.',
-            annulee: 'Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de la vue étendue.'
+            toutHistorique: 'Toutes les inscriptions de cette cible se lisent dans la vue détaillée.',
+            annulee: 'Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de la vue détaillée.'
         })
     });
 
@@ -242,9 +242,9 @@
     function _motDuVide(ctx) {
         const S = MOTS.simple;
         if (ctx.videEtat === 'aucun-eleve') return ((ctx.presentation && ctx.presentation.mots) || {}).aucunEleve || window.TableauNotation.MOTS.aucunEleve;
-        if (ctx.videEtat === 'introuvable') return ctx.simple ? S.introuvable : window.EnsemblesCibles.MOTIFS.INTROUVABLE;
+        if (ctx.videEtat === 'introuvable') return ctx.simple ? MOTS.simple.introuvable : window.EnsemblesCibles.MOTIFS.INTROUVABLE;
         if (ctx.videEtat === 'aucune-cible') return ctx.simple ? S.aucuneCible : MOTS.aucuneCible;
-        return ctx.simple ? S.sansEchelle : MOTS.sansEchelle;
+        return ctx.simple ? MOTS.simple.sansEchelle : MOTS.sansEchelle;
     }
 
     /** Lots 3 et 4 : l'ordre de l'échelle (une fois pour la classe), le niveau « sans donnée », les réglages de la note. */
@@ -1025,15 +1025,17 @@
         const ctx = completerContexte(base);
         if (ctx.vide) return { etat: 'cibles', videEtat: ctx.videEtat, finales: ctx.notesFinales, lignes: [] };
         const E = N().ETATS;
+        let manquants = 0;   // les cibles sans niveau, tous étudiant·es confondus
         const lignes = ctx.etudiants.map(e => {
             const n = eleveDuContexte(ctx, e.da).note;
+            manquants += (n.enAttente || []).length;
             const ligne = { da: e.da, nom: e.nom || '', prenom: e.prenom || '', note: null, detail: '', provisoire: '' };
             if (n.etat === E.NOTE) Object.assign(ligne, { note: noteArrondie(n.note), detail: (n.plafonnement && n.plafonnement.applique) ? MOTS.notePlafonnee : '' });
             else if (n.etat === E.ATTENTE) Object.assign(ligne, { detail: `${MOTS.noteEnAttente} : ${MOTS.noteAttenteDe(n.enAttente.map(c => c.etiquette))}`, provisoire: phraseProvisoire(n) });
             else ligne.detail = n.motif || MOTS.noteNonCalculable;
             return ligne;
         });
-        return { etat: 'cibles', videEtat: null, finales: ctx.notesFinales, lignes };
+        return { etat: 'cibles', videEtat: null, finales: ctx.notesFinales, manquants, lignes };
     }
 
     /** Après une annulation : l'historique (vue étendue) ou la dernière inscription et la phrase « rien ne s'efface » (vue simple). */

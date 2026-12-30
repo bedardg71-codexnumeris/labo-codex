@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { versLEtape } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -30,7 +31,7 @@ async function espaceNeuf(page) {
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await page.goto(indexHtml);
     await attendreApplication(page);
-    await page.locator('#simple-accueil-contenu [data-param="classe"]').click();
+    await versLEtape(page, 'classe');
     await page.fill('#vs-liste', LISTE);
     await page.locator('[data-action="VueSimple.creerClasse"]').click();
     await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
@@ -39,8 +40,8 @@ async function espaceNeuf(page) {
 
 /** Le chemin d'une personne : vue étendue › Conception › Pratiques › « + Nouvelle pratique » › « Modèle cumulatif ». */
 async function modeleCumulatif(page) {
-    await page.evaluate(() => window.VueSimple.basculer('etendue'));
-    await page.waitForFunction(() => window.VueSimple.vueCourante() === 'etendue');
+    // ↻ 30 déc. 2026 : une personne nouvelle arrive par l'onglet dans la vue concise ; ce banc juge la vue détaillée, choisie d'avance.
+    await page.evaluate(() => window.VuesEcrans.choisir('conception-pratiques-notation', 'detaillee'));
     await page.locator('button[data-onglet="conception"]').click();
     await page.getByRole('button', { name: 'Pratiques', exact: true }).first().click();
     await page.locator('[data-action="creerNouvellePratique"]').click();

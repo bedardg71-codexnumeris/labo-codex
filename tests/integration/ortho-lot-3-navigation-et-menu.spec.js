@@ -79,7 +79,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             const erreurs = await ouvrir(page);
 
             // Espace vide, vue simple : le menu ouvre la vue, on crée le service.
-            await expect(page.locator('body')).toHaveClass(/vue-simple/);
+            await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
             await ouvrirLeMenu(page);
             await page.locator('#menu-ortho-vue').click();
             await expect(haut(page).locator('button')).toHaveCount(0);   // pas de service : pas d'onglets
@@ -175,7 +175,6 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await page.locator('#entete-menu-panneau > [data-param="aide"]').click();
             await expect(page.locator('#section-aide')).toBeVisible();
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
-            await expect(page.locator('body')).toHaveClass(/vue-simple/);
             await expect(page.locator('#sous-navigation button')).toHaveCount(8);
             await expect(page.locator('#sous-navigation')).toBeVisible();
             await expect(page.locator('.bande-groupe')).toBeHidden();

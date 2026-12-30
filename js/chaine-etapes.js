@@ -11,7 +11,8 @@
    CE QUE L'ÉCRAN LUI DONNE
      Un conteneur, la liste des étapes et l'action du clic :
        { id, libelle, info, reglee, ton, arrivee, motNature }
-     `ton` : 'attention' (l'info en orange) ou 'critique' (en rouge) ; le nœud reste non réglé.
+     `ton` : 'attention' (l'info en orange) ou 'critique' (en rouge) ; le nœud reste non réglé. 'neutre' : l'étape attend un
+     geste facultatif, sans alerte (un cercle vide).
      `motNature` : la clé de js/mots-nature.js que `appliquerMotsNatureCadre` relit (le Trimestre).
      Les étapes ne sont reconstruites que si leurs identifiants changent : une mise à jour (à chaque
      saisie, pour les grilles) ne rejoue pas l'animation d'entrée.
@@ -119,14 +120,15 @@ function poserEtats(conteneur, etapes) {
         const reglee = !!etape.reglee;
         bouton.classList.toggle('bc-complet', reglee);
         bouton.classList.toggle('bc-attention', !reglee && etape.ton === 'attention');
+        bouton.classList.toggle('bc-neutre', !reglee && etape.ton === 'neutre');
         bouton.classList.toggle('bc-critique', !reglee && etape.ton === 'critique');
         bouton.classList.toggle('bc-ouvert', !!etape.ouverte);
         bouton.querySelector('.bc-label').textContent = etape.libelle == null ? '' : String(etape.libelle);
         poserInfo(bouton.querySelector('.bc-info'), etape);
         // Frise compacte (lot 3, 7 nov. 2026) : la coche si l'étape est réglée, l'alerte sinon.
-        bouton.querySelector('.bc-check').textContent = reglee ? '✓' : '!';
+        bouton.querySelector('.bc-check').textContent = reglee ? '✓' : (etape.ton === 'neutre' ? '' : '!');
         // `:scope >` : l'état, pas le mot masqué de l'info (frise compacte, lot 3).
-        bouton.querySelector(':scope > .u-lecteur-ecran').textContent = (reglee ? ', réglée' : ', à régler') + (etape.ouverte ? ', ouverte' : '');
+        bouton.querySelector(':scope > .u-lecteur-ecran').textContent = (reglee ? ', réglée' : (etape.ton === 'neutre' ? '' : ', à régler')) + (etape.ouverte ? ', ouverte' : '');
     });
 }
 
