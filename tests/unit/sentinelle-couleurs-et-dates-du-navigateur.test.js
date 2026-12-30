@@ -53,6 +53,8 @@ describe('Ce que le navigateur décide quand la feuille se tait', () => {
         const rangees = [...index.matchAll(/<div class="bloc-section-tete">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
         expect(rangees.length).toBe(2);
         for (const r of rangees) expect(r).toContain('btn-reset-bloc');
+        // 1.315.0 : sans ce débord, la page gagne 14 px et le parcours « Mettre ta classe en place » perd une flèche à 1180 × 820.
+        expect(regles.join()).toMatch(/margin-block:\s*-7px/);
     });
 
     it('D — l\'alerte d\'information n\'est pas bleue dans Sous-bois, en sombre ni en clair', () => {
