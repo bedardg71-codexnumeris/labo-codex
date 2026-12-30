@@ -240,7 +240,7 @@
         }
         // Une version déjà en attente ne redéclenche pas `updatefound` : sans cette relecture, une annonce manquée
         // l'était pour toute la vie de l'onglet (29 déc. 2026).
-        annoncerSiUneAutreVersionEstPrete(inscrit);
+        await annoncerSiUneAutreVersionEstPrete(inscrit);
         relireLeJournal();
     }
 

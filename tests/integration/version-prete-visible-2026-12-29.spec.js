@@ -111,8 +111,7 @@ test('4 · la version en attente ne répond JAMAIS : elle s\'annonce quand même
     await attendreApplication(page);
     expect(await page.evaluate(() => window.BUILD_ID)).toBe(V2.build);
     // L'ancienne réserve est encore là : elle ne s'annonce pas comme une version neuve.
-    await verifier(page);
-    await page.waitForTimeout(4000);
+    await page.evaluate(() => window.reserveHorsLigne.verifier());
     await expect(page.locator('.accueil-pied-version-prete')).toBeHidden();
 });
 
