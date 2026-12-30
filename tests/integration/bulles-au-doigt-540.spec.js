@@ -89,13 +89,25 @@ const selectionnee = (page) => page.evaluate(() => {
  * Ils n'attestaient rien. Ce sont eux qui tenaient la CI rouge depuis le
  * 8 septembre.
  *
+ * ↻ 30 DÉC. 2026 — le WebKit 27.2 du Mac (Playwright 1.66) émet, lui, ce `click`.
+ * Le poser encore ferait DEUX clics : la bulle prise au premier est lâchée au second.
+ * Le banc regarde donc si le clic est venu, et ne le pose que s'il manque.
+ *
  * On pose le clic sur l'élément réellement sous le doigt — `elementFromPoint`,
  * ce que le navigateur désigne comme cible — et jamais sur la bulle qu'on
  * espère voir gagner : autrement l'essai s'écrirait sa propre réponse.
  */
 async function toucher(page, x, y) {
+    await page.evaluate(() => {
+        window.__clicDuDoigt = new Promise((resoudre) => {
+            const vu = () => { clearTimeout(limite); resoudre(true); };
+            const limite = setTimeout(() => { document.removeEventListener('click', vu, true); resoudre(false); }, 600);
+            document.addEventListener('click', vu, { capture: true, once: true });
+        });
+    });
     await page.touchscreen.tap(x, y);
-    await page.evaluate(({ x, y }) => {
+    await page.evaluate(async ({ x, y }) => {
+        if (await window.__clicDuDoigt) return;
         const cible = document.elementFromPoint(x, y) || document.body;
         cible.dispatchEvent(new MouseEvent('click', {
             bubbles: true, cancelable: true, clientX: x, clientY: y
