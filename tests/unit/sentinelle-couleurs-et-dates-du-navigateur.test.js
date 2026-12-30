@@ -57,6 +57,10 @@ describe('Ce que le navigateur décide quand la feuille se tait', () => {
         expect(regles.join()).toMatch(/margin-block:\s*-7px/);
     });
 
+    it('C bis — sous un libellé, champs et menus partent du même haut (Safari du Mac descendait le menu de 3 px)', () => {
+        expect(STYLES).toMatch(/\.groupe-form > label \+ \.controle-form \{\s*vertical-align: top;/);
+    });
+
     it('D — l\'alerte d\'information n\'est pas bleue dans Sous-bois, en sombre ni en clair', () => {
         for (const selecteur of [':root {', 'body.mode-clair {']) {
             const debut = SOUS_BOIS.indexOf('\n' + selecteur);
