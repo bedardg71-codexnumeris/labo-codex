@@ -279,3 +279,69 @@
     margin: 0;
     padding: 0;
 }
+
+/* ============================================================================
+   LE GRAPHIQUE POLAIRE DU PROFIL — 29 déc. 2026, js/profil-graphique-polaire.js
+   Le dessin lui-même (`.gp`) est dans styles.css, avec celui de la comparaison.
+   ============================================================================ */
+.osg {
+    padding: 16px;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen, 8px);
+    background: var(--surface-carte);
+}
+
+.osg .tc-aide { margin: 0 0 12px; }
+
+.osg .gp { max-width: 760px; }
+
+.osg-choix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.osg-bouton {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 2px solid var(--bordure-moyenne);
+    border-radius: 6px;
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: var(--taille-controle);
+    cursor: pointer;
+}
+
+.osg-bouton[aria-pressed="true"] {
+    border-color: var(--accent-primaire);
+    background: var(--btn-principal);
+    color: #fff;
+    font-weight: 700;
+}
+
+.osg-bouton:focus-visible {
+    outline: 2px solid var(--accent-primaire);
+    outline-offset: 2px;
+}
+
+.osg-caches:empty { display: none; }
+
+.osg-legende {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin: 10px 0;
+    padding: 0;
+    list-style: none;
+    color: var(--texte-principal);
+    font-size: var(--taille-controle);
+}
+
+.osg-legende li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}

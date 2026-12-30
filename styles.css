@@ -319,6 +319,13 @@
     --texte-muted: #80a0b0;       /* WCAG AA — 4.92:1 sur --surface-carte (Q11 / sous-étape A2) */
     --accent-primaire: #6aacb8;
 
+    /* === SÉRIES D'UN GRAPHIQUE (29 déc. 2026, js/graphique-polaire.js) : éprouvées sur --surface-carte ; toujours avec
+       une forme et un trait, deux paires étant proches en daltonisme. === */
+    --serie-1: #4a90e0;
+    --serie-2: #d9822b;
+    --serie-3: #2fa58c;
+    --serie-4: #c265b8;
+
     /* === FOCUS RINGS (accessibilité clavier — D-D4 + 01a:Q12 + 04b:Q1) === */
     --focus-ring-color: var(--accent-primaire);
     --focus-ring-width: 3px;
@@ -601,6 +608,12 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
 
     /* Accents — rester vifs, légèrement assombris pour contraste sur clair */
     --accent-primaire: #065dbb;
+
+    /* Séries d'un graphique : mêmes teintes, assombries pour le fond clair */
+    --serie-1: #1f66b8;
+    --serie-2: #b85c00;
+    --serie-3: #0f8a72;
+    --serie-4: #9a3f92;
 
     /* Focus rings — accent-primaire clair, autres tokens hérités du :root sombre */
     --focus-ring-color: var(--accent-primaire);
@@ -7017,7 +7030,8 @@ a.soutien-action:focus {
    (icons/luciole/, en masque : la couleur vient du fond ; écrites ici en data:, comme les autres masques, car un
    masque chargé d'un fichier est refusé par WebKit en file:// : verdict de la 1.275.0). ↻ 14 déc. 2026, demande de Grégoire : les icônes SVG de
    Luciole à la place des caractères ✓ et « ! », qui restent dans `.bc-check` pour les bancs, hors de l'écran. */
-.bc-noeud {
+.bc-noeud,
+.comptri-marque {
     flex-shrink: 0;
     width: 16px;
     height: 16px;
@@ -7030,7 +7044,8 @@ a.soutien-action:focus {
     display: none;
 }
 
-.bc-etape.bc-complet .bc-noeud {
+.bc-etape.bc-complet .bc-noeud,
+.comptri-marque--fait {
     background-color: var(--vert-succes, #4caf50);
     -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PHBhdGggZD0iTTggMTIuM2wyLjcgMi43TDE2IDkuNyIvPjwvc3ZnPg==");
     mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PHBhdGggZD0iTTggMTIuM2wyLjcgMi43TDE2IDkuNyIvPjwvc3ZnPg==");
@@ -25892,7 +25907,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comparateur-cellule--den { color: var(--texte-secondaire, var(--texte-muted)); font-style: italic; font-size: var(--taille-controle); }
 
 /* Labo › Comparaison, les deux modes (D8, 28 déc. 2026) : le choix en haut de l'écran, puis le mode « Des
-   trimestres » (`comptri-*`, js/comparateur-trimestres.js). La colonne des libellés reste fixe ; les colonnes des
+   groupes » (`comptri-*`, js/comparateur-trimestres.js). La colonne des libellés reste fixe ; les colonnes des
    trimestres défilent de côté sur écran étroit (D11). */
 .comparaison-modes {
     display: flex;
@@ -25964,15 +25979,10 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comptri-nombre { color: var(--texte-principal); font-weight: 600; }
 /* Ce que l'enseignant·e ajoute à la comparaison (D9, D10, D12, D13) : gardé hors des trimestres, marqué « ajouté après coup ». */
 .comptri-apres-coup { display: block; margin: 4px 0 0; font-size: var(--taille-petit); font-style: italic; color: var(--texte-secondaire); }
-.comptri-seuils-a-poser { margin: 6px 0 0; }
-.comptri-seuil-pose { display: block; margin: 6px 0 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
-.comptri-seuil-pose .comparateur-select { display: block; width: 100%; max-width: 260px; margin-top: 2px; }
 .comptri-note { display: block; margin: 6px 0 0; }
 .comptri-note-libelle { display: block; font-size: var(--taille-petit); color: var(--texte-secondaire); }
 .comptri-note-champ { width: 100%; max-width: 260px; min-height: 32px; padding: 4px 8px; border: 1px solid var(--bordure-moyenne); border-radius: 6px; background: var(--surface-carte); color: var(--texte-principal); font: inherit; }
 .comptri-libelle .btn { margin-top: 4px; }
-.comptri-ligne-proposition td { padding: 6px 12px; font-size: var(--taille-petit); color: var(--texte-secondaire); background: var(--surface-element, transparent); }
-.comptri-proposition-texte { margin-right: 8px; }
 .comptri-table .comptri-parts { list-style: none; margin: 0; padding: 0; }
 .comptri-part { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; color: var(--texte-principal); }
 .comptri-part--nulle { color: var(--texte-muted); }
@@ -25988,6 +25998,137 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     font-size: var(--taille-controle);
 }
 .comptri-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.comptri-actions--haut { margin: 0 0 16px; }
+
+/* Le graphique polaire (29 déc. 2026, js/graphique-polaire.js) : un dessin que plusieurs écrans emploient. */
+.gp { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+.gp-nom { fill: var(--texte-principal); font-size: var(--taille-base); font-weight: 700; }
+.gp-sous,
+.gp-echelle { fill: var(--texte-secondaire); font-size: var(--taille-controle); }
+.gp-echelle { paint-order: stroke; stroke: var(--surface-carte); stroke-width: 5px; stroke-linejoin: round; }
+.gp-grille { fill: none; stroke: var(--bordure-moyenne); stroke-width: 1; }
+.gp-seuil { fill: none; stroke: var(--accent-primaire); stroke-width: 2; }
+.gp-seuil--tirets { stroke-dasharray: 6 5; }
+.gp-serie--1 { --gp-couleur: var(--serie-1); }
+.gp-serie--2 { --gp-couleur: var(--serie-2); }
+.gp-serie--3 { --gp-couleur: var(--serie-3); }
+.gp-serie--4 { --gp-couleur: var(--serie-4); }
+.gp-serie--seule { --gp-couleur: var(--serie-1); }
+.gp-contour { fill: none; stroke: var(--gp-couleur); stroke-width: 2.5; stroke-linejoin: round; }
+.gp-point { fill: var(--gp-couleur); stroke: var(--surface-carte); stroke-width: 1.5; }
+.gp-signe { flex: none; width: 36px; height: 16px; }
+
+/* Le graphique de Labo › Comparaison › « Des groupes » (29 déc. 2026, js/comparateur-graphique.js). */
+.comptri-graphique { margin: 0 0 20px; padding: 16px; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen, 8px); background: var(--surface-carte); color: var(--texte-principal); }
+.comptri-graphique-titre { margin: 0 0 6px; color: var(--texte-principal); }
+.comptri-bascule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.comptri-bascule-nom { min-width: 5em; color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-bascule-choix { min-height: 44px; padding: 8px 14px; border: 2px solid var(--bordure-moyenne); border-radius: 6px; background: var(--surface-carte); color: var(--texte-principal); font: inherit; font-size: var(--taille-controle); cursor: pointer; }
+.comptri-bascule-choix[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--btn-principal); color: #fff; font-weight: 700; }
+.comptri-bascule-choix:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.comptri-graphique-duo { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin: 0 0 12px; }
+.comptri-graphique-dessin { flex: 1.25 1 500px; min-width: 0; }
+.comptri-defilement-nombres { flex: 1 1 400px; min-width: 0; overflow-x: auto; }
+.comptri-graphique-duo--empile > * { flex-basis: 100%; }
+.comptri-defilement-nombres:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+#comptri-corps .comptri-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 10px 0; padding: 0; list-style: none; font-size: var(--taille-controle); }
+.comptri-legende li { display: flex; align-items: center; gap: 8px; }
+.comptri-nombres { width: 100%; border-collapse: collapse; color: var(--texte-principal); font-size: var(--taille-controle); }
+.comptri-nombres th,
+.comptri-nombres td { padding: 8px 6px; border-bottom: 1px solid var(--bordure-moyenne); text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
+.comptri-nombres th { font-weight: 600; }
+.comptri-nombres tr > :first-child { text-align: left; overflow-wrap: break-word; }
+.comptri-nombres thead th { color: var(--texte-secondaire); font-size: var(--taille-petit); font-weight: 400; }
+.comptri-nombres thead .gp-signe { display: block; margin: 0 0 4px auto; }
+.comptri-situes { display: block; color: var(--texte-secondaire); font-size: var(--taille-petit); }
+.comptri-barres { display: grid; gap: 14px; }
+.comptri-barres-nom { display: block; margin: 0 0 4px; font-weight: 600; overflow-wrap: anywhere; }
+.comptri-barre { display: flex; align-items: center; gap: 10px; min-height: 24px; }
+.comptri-barre-piste { flex: 1 1 auto; height: 12px; border-radius: 3px; background: var(--surface-element); overflow: hidden; }
+.comptri-barre-part { display: block; height: 100%; background: var(--gp-couleur); }
+.comptri-barre-valeur { flex: none; width: 5ch; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Le parcours « Préparer la comparaison » (29 déc. 2026, js/comparateur-parcours.js) : la chaîne d'étapes commune en
+   haut (`.barre-convergence`), une étape à la fois dessous. Toute cible y fait 44 px, au bureau comme sur l'iPad. */
+#comptri-etapes .bc-etape { height: 44px; border-radius: 22px; }
+.comptri-geste { min-height: 44px; }
+/* Un <select> natif ignore `min-height` sous WebKit : patron de `.rangee-selection-menu`. L'identifiant l'emporte sur
+   `.mode-clair .contenu select { background: white }`, qui emporterait le chevron. */
+#comptri-corps .comparateur-select {
+    height: 44px;
+    padding: 0 32px 0 12px;
+    color: var(--texte-principal);
+    background-color: var(--surface-carte);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238aa4b0' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    text-overflow: ellipsis;
+}
+#comparaison-trimestres-hote { scroll-margin-top: 140px; }
+.comptri-etape-titre { margin: 0 0 6px; color: var(--texte-principal); }
+.comptri-etape-titre:focus { outline: none; }
+.comptri-aide { margin: 0 0 12px; max-width: 70ch; color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 12px; }
+.comptri-choix {
+    display: block;
+    padding: 12px 14px;
+    border: 2px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen, 8px);
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.comptri-choix strong,
+.comptri-choix span { display: block; }
+.comptri-choix span { color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-choix[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--surface-element); }
+.comptri-choix:focus-visible,
+.comptri-niveau:focus-visible,
+.comptri-lien:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.comptri-commun { margin: 0 0 12px; }
+.comptri-carte { min-width: 0; margin: 0 0 12px; padding: 14px 16px; border-radius: var(--radius-moyen, 8px); background: var(--surface-element); color: var(--texte-principal); }
+.comptri-cartes .comptri-carte { margin: 0; }
+.comptri-cartes .comptri-carte .btn { min-height: 44px; }
+.comptri-carte-titre { margin: 0 0 8px; color: var(--texte-principal); font-size: var(--taille-base); }
+.comptri-source-titre { margin: 16px 0 8px; color: var(--texte-principal); }
+#comptri-corps .comptri-echelles { margin: 0 0 12px; padding-left: 20px; font-size: var(--taille-controle); overflow-wrap: anywhere; }
+#comptri-corps .comptri-question { margin: 14px 0 8px; font-weight: 600; }
+.comptri-niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.comptri-niveau {
+    min-height: 56px;
+    padding: 6px 4px;
+    border: 2px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen, 8px);
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: var(--taille-controle);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.comptri-niveau small { display: block; color: var(--texte-secondaire); font-size: var(--taille-petit); }
+.comptri-niveau[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--btn-principal); color: #fff; font-weight: 700; }
+.comptri-niveau[aria-pressed="true"] small { color: inherit; }
+.comptri-niveau:disabled { opacity: 0.45; cursor: not-allowed; }
+#comptri-corps .comptri-zones { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; padding: 0; list-style: none; }
+.comptri-zones li { flex: 1 1 160px; padding: 8px 10px; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen, 8px); background: var(--surface-carte); font-size: var(--taille-controle); }
+.comptri-zones strong { display: block; }
+.comptri-lien { min-height: 44px; margin-top: 8px; padding: 8px 4px; border: none; background: none; color: var(--accent-primaire); font: inherit; font-size: var(--taille-controle); text-align: left; text-decoration: underline; cursor: pointer; }
+#comptri-corps .comptri-paires { margin: 0; padding: 0; list-style: none; }
+.comptri-signal { color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-constat { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--bordure-moyenne); }
+.comptri-constat .comptri-marque { width: 22px; height: 22px; }
+.comptri-constat-corps { flex: 1 1 auto; min-width: 0; color: var(--texte-principal); overflow-wrap: anywhere; }
+.comptri-constat-texte { display: block; color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-constat .comptri-geste { flex: none; }
+.comptri-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 20px; }
+.comptri-pied-suite { display: flex; flex-wrap: wrap; gap: 10px; }
+.comptri-table .comptri-raisons { margin: 6px 0; padding: 0; list-style: none; color: var(--texte-secondaire); font-size: var(--taille-petit); }
 
 /* « Ce que règle cette pratique » (lot/comparateur-synthese, 21 nov. 2026) : sous le menu de chaque colonne, un
    <details> natif replié d'office. Replié, une seule ligne (la cible tactile de l'iPad, 44 px) ; ouvert, le texte se
