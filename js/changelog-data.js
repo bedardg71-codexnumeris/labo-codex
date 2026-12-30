@@ -21,6 +21,20 @@
 
     var CHANGELOG = [
         {
+            // 1.316 (30 déc. 2026 : demandes n° 396, 398, 399 et 401).
+            // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 14 h 24 (Toronto), tels que soumis à 14 h 18.
+            version: '1.316',
+            couleur: 'vert',
+            titre: 'Deux nouvelles démarches&nbsp;: construire une grille et construire une cartouche',
+            items: [
+                'Construire une grille&nbsp;: trois étapes, de tes critères à la production que tu évalues. Tu pars d’une grille à coller, d’une idée de tes critères ou d’une réflexion menée avec une IA.',
+                'Construire une cartouche&nbsp;: choisis la production, prépare tes commentaires par critère et par niveau, relis-les comme ton étudiant·e, puis associe la cartouche.',
+                'Pour ajouter une démarche à l’accueil, touche l’icône de réglage de «&nbsp;Tes outils&nbsp;». Le «&nbsp;–&nbsp;» la retire, «&nbsp;Annuler&nbsp;» la remet et tes données ne changent pas.',
+                'Menu&nbsp;: «&nbsp;Assistance&nbsp;» s’appelle maintenant «&nbsp;Parcours assistés&nbsp;». «&nbsp;Aide dans les pages&nbsp;» a sa propre ligne, avec son interrupteur.',
+                'Cartouches&nbsp;: les cases des critères algorithmiques ne comptent plus comme des cases à remplir, puisque leur commentaire s’écrit à partir du comptage effectué.'
+            ]
+        },
+        {
             // 1.315 (30 déc. 2026 : demandes n° 381, 382, 385 à 395, 397 et 400).
             // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 13 h 28 (Toronto), tels que soumis à 13 h 25.
             version: '1.315',
