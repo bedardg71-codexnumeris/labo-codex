@@ -5,8 +5,8 @@ import { attendreApplication } from './harness/attendre-application.js';
 
 // 2 déc. 2026 — L'ENTRÉE PAR LE MENU ☰ (amendement au lot 2, demandé par Grégoire le 2 déc. à 13 h 40).
 //
-// La ligne « Vue d'orthopédagogie » est TOUJOURS dans le menu ☰, à côté de « Vue simple » et « Vue étendue », en vue
-// simple comme en vue étendue. Sans service, elle mène droit aux trois questions de création (les mêmes que celles de
+// ↻ 30 déc. 2026 : la ligne dit « Vue des services d'aide » tant qu'aucun service n'est actif, puis « Vue concise » ; dans
+// la vue, sa réciproque dit « Vue détaillée ». Elle est TOUJOURS dans le menu ☰. Sans service, elle mène droit aux trois questions de création (les mêmes que celles de
 // l'accueil, dessinées par rencontres.js) ; avec un service, elle ouvre la vue.
 //
 // Ce que le banc joue : espace vide › ☰ › « Vue d'orthopédagogie » › les trois questions › la vue ouverte. Puis le
