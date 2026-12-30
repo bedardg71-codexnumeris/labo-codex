@@ -1,0 +1,238 @@
+/* ===============================
+   MODULE ACCUEIL-DEMARCHES : « Tes démarches (étape par étape) », à l'accueil
+   Date : 29 décembre 2026 (accueil unique, lot B ; cadrage `plans de travail/CADRAGE-2026-12-29-accueil-unique.md`)
+
+   Vocation
+     Une DÉMARCHE est une suite d'étapes reliées qui mène à un résultat : elle dit quoi faire et où l'on en est. Un outil
+     (« Tes outils », accueil-outils.js) est indépendant. Une démarche s'ajoute et se retire dans la même banque que les
+     outils ; sans démarche choisie, l'accueil est celui d'avant.
+
+   LE REGISTRE (`DEMARCHES`)
+     Ajouter une démarche = ajouter une fiche : son identifiant, son titre, sa phrase, et ses fonctions :
+       etapes()       les étapes et leur avancement, LU dans les données (jamais enregistré)
+       enRoute(e)     vrai quand le plus gros est réglé : la démarche peut se replier
+       ouvrir(id)     l'écran d'une étape
+       dates(e)       vrai quand la ligne qui demande les dates du trimestre a sa place ; `poserLesDates()`, où elles se posent
+     et `suite`, l'étape et le mot du bouton de la rangée repliée. Une démarche qui recommence à chaque objet (une grille)
+     fournira ses propres fonctions.
+
+   DONNÉE : `demarchesAccueil` (globale), { version: 1, cartes: [identifiants] }. Seul écrivain : ce module, sur un geste,
+     et une fois à la première ouverture ou au passage depuis l'ancienne vue simple (`mettreEnPlace`). Absente : aucune
+     démarche. Déplier ou replier à la main vaut pour la visite et ne s'écrit pas. Dans la démonstration, l'accueil est celui
+     de la démo : le choix de la personne n'y est ni montré ni touché, et ce qu'on y change vaut pour la visite.
+
+   Sécurité : toute valeur interpolée passe par `echapperHtml` ; aucun gestionnaire en ligne (`data-action`, main.js).
+   =============================== */
+(function () {
+    'use strict';
+
+    const CLE = 'demarchesAccueil';
+    const GESTE = 'Démarches de l’accueil';
+
+    const MOTS = Object.freeze({
+        // VALIDÉS par Grégoire, 29 déc. 2026, 16 h 58
+        titre: 'Tes démarches', precision: '(étape par étape)',
+        banque: 'Démarches (étape par étape)',
+        voir: 'Voir les étapes', replier: 'Replier',
+        dates: 'Pose les dates de ton trimestre pour voir ton agenda ici.',
+        // PROPOSÉS, à valider
+        datesLien: 'Poser les dates',
+        ajouter: 'Ajouter', retirer: 'Retirer'
+    });
+
+    const VS = () => window.VueSimple;
+    const faite = (etapes, id) => etapes.some((e) => e.id === id && e.faite);
+
+    const DEMARCHES = Object.freeze([
+        Object.freeze({
+            id: 'construire-une-note',
+            titre: 'Construire une note',
+            phrase: () => VS().MOTS.sousTitreAccueil,
+            etapes: () => VS().etapes(),
+            enRoute: (etapes) => faite(etapes, 'classe') && faite(etapes, 'pratique'),
+            ouvrir: (etape) => VS().aller(etape),
+            dates: (etapes) => faite(etapes, 'classe'),
+            poserLesDates: () => VS().poserLesDates(),
+            suite: Object.freeze({ etape: 'resultats', mot: () => VS().MOTS.pratiqueSuite })
+        })
+    ]);
+
+    const parId = (id) => DEMARCHES.find((d) => d.id === id) || null;
+    const esc = (t) => echapperHtml(t == null ? '' : String(t));
+
+    /* ============================ Fonctions pures (éprouvées par Vitest) ============================ */
+
+    /** Les identifiants rangés, sans doublon ; une valeur absente ou abîmée ne donne aucune démarche. */
+    function rangees(valeur) {
+        const cartes = valeur && typeof valeur === 'object' && Array.isArray(valeur.cartes) ? valeur.cartes : [];
+        return cartes.filter((id, i) => typeof id === 'string' && id && cartes.indexOf(id) === i);
+    }
+
+    /** Une démarche de plus (à la fin) ou de moins. Une démarche inconnue de cette version reste rangée. */
+    function avecOuSans(valeur, id) {
+        const cartes = rangees(valeur);
+        return { version: 1, cartes: cartes.includes(id) ? cartes.filter((x) => x !== id) : [...cartes, id] };
+    }
+
+    /** La première étape qui n'est pas faite : elle porte le seul bouton plein. */
+    const prochaine = (etapes) => (etapes.find((e) => !e.faite) || {}).id || '';
+
+    /* ============================ Lecture et écriture ============================ */
+
+    const enDemo = () => typeof estEnModeDemo === 'function' && estEnModeDemo();
+    let dansLaDemo = null;   // le choix fait dans la démonstration : le temps de la visite
+
+    function lire() {
+        if (enDemo()) return dansLaDemo;
+        try { return db.getSync(CLE, null); } catch (e) { return null; }
+    }
+
+    function ecrire(valeur, options) {
+        if (enDemo()) { dansLaDemo = valeur; return; }
+        window.sauvegarderDonneesSelonMode(CLE, valeur, options);
+    }
+
+    /**
+     * L'accueil de départ, posé une seule fois, comme un vrai choix : la première démarche ouverte et deux outils, à la
+     * première ouverture et pour qui vivait dans la vue simple (`VueSimpleDonnees.accueilAllege`). Appelé à chaque dessin de
+     * l'accueil : un codex qu'on vient d'ouvrir est jugé à son tour. Un choix déjà rangé, même vide, n'est jamais touché.
+     */
+    function mettreEnPlace() {
+        const D = window.VueSimpleDonnees;
+        if (!D || !VS() || window.dbReady !== true || enDemo() || lire() !== null) return;
+        let choix = null;
+        try { choix = window.localStorage.getItem(D.CLE_CHOIX); } catch (e) { /* stockage refusé : aucun choix */ }
+        const pilote = typeof navigator !== 'undefined' && navigator.webdriver === true;
+        if (!D.accueilAllege({ choix, vide: D.applicationVide(db.getSync('trimestres', [])), marque: db.getSync(D.CLE_MARQUE, null), pilote })) return;
+        ecrire(avecOuSans(null, DEMARCHES[0].id), { discret: true });
+        if (window.AccueilOutils) window.AccueilOutils.poserLeDepartAllege();
+        if (window.VuesEcrans) window.VuesEcrans.mettreEnPlace();
+    }
+
+    /**
+     * Un codex vient d'être ouvert (codex.js). Ce que son fichier porte est déjà là. Ce qu'il ne porte pas et que cet appareil
+     * avait reçu d'office à sa première ouverture s'en va : le prochain dessin juge l'accueil de la personne à qui est le
+     * codex (`mettreEnPlace`). Un accueil composé à la main sur l'appareil reste.
+     * @param {Object} fichier - les données du codex ouvert
+     */
+    async function apresOuvertureDUnCodex(fichier) {
+        if (enDemo()) return;
+        const depart = avecOuSans(null, DEMARCHES[0].id);
+        if (!(CLE in fichier) && String(rangees(lire())) === String(depart.cartes)) await db.remove(CLE);
+        if (window.AccueilOutils) await window.AccueilOutils.apresOuvertureDUnCodex(fichier);
+        if (window.VuesEcrans) await window.VuesEcrans.apresOuvertureDUnCodex(fichier);
+    }
+
+    const choisies = () => (VS() ? rangees(lire()).map(parId).filter(Boolean) : []);
+
+    /* ============================ Dessin ============================ */
+
+    const deplis = new Set();   // les démarches dépliées à la main, le temps de la visite
+
+    const COCHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+    function etapeHTML(demarche, e, i, laProchaine, relie) {
+        const classes = ['aud-etape', e.faite ? 'aud-etape--faite' : '', e.id === laProchaine ? 'aud-etape--ici' : '', relie ? 'aud-etape--reliee' : ''].filter(Boolean).join(' ');
+        return `<li class="${classes}">
+            <span class="aud-rang">${e.faite ? `${COCHE}<span class="u-lecteur-ecran">Étape ${i + 1}, faite</span>` : i + 1}</span>
+            <h4 class="aud-etape-titre">${esc(e.titre)}</h4>
+            <p class="aud-etape-texte">${esc(e.texte)}</p>
+            ${e.etat ? `<p class="aud-etape-etat">${esc(e.etat)}</p>` : ''}
+            <button type="button" class="btn ${e.id === laProchaine ? 'btn-principal' : 'btn-neutre'} aud-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + e.id)}">${esc(e.lien)}</button>
+        </li>`;
+    }
+
+    const boutonPliHTML = (demarche, ouvert) => `<button type="button" class="auj-lien aud-pli" data-action="AccueilDemarches.plier" data-param="${esc(demarche.id)}" aria-expanded="${ouvert}">${ouvert ? MOTS.replier : MOTS.voir}</button>`;
+
+    function ouverteHTML(demarche, etapes, pliable, datesPosees) {
+        const laProchaine = prochaine(etapes);
+        const cartes = etapes.map((e, i) => etapeHTML(demarche, e, i, laProchaine, i > 0 && etapes[i - 1].faite)).join('');
+        const dates = !datesPosees && demarche.dates(etapes)
+            ? `<p class="aud-dates"><span>${MOTS.dates}</span> <button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.poserLesDates" data-param="${esc(demarche.id)}">${MOTS.datesLien}</button></p>` : '';
+        return `<div class="aud-tete"><h3 class="aud-nom">${esc(demarche.titre)}</h3>${pliable ? boutonPliHTML(demarche, true) : ''}</div>
+            <p class="auj-attenue aud-phrase">${esc(demarche.phrase())}</p>
+            <ol class="aud-etapes">${cartes}</ol>${dates}`;
+    }
+
+    /** Repliée : une rangée, avec les étapes et leur avancement. */
+    function replieeHTML(demarche, etapes) {
+        const maillons = etapes.map((e) => `<li class="aud-maillon${e.faite ? ' aud-etape--faite' : ''}"><button type="button" class="aud-maillon-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + e.id)}">
+            <span class="aud-rang">${e.faite ? COCHE : ''}</span><span>${esc(e.titre)}${e.etat ? ` <span class="aud-maillon-etat">${esc(e.etat)}</span>` : ''}${e.faite ? '<span class="u-lecteur-ecran">, faite</span>' : ''}</span></button></li>`).join('');
+        return `<div class="aud-tete"><h3 class="aud-nom">${esc(demarche.titre)}</h3>
+                <span class="aud-gestes">${boutonPliHTML(demarche, false)}<button type="button" class="btn btn-principal aud-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + demarche.suite.etape)}">${esc(demarche.suite.mot())}</button></span></div>
+            <ol class="aud-maillons">${maillons}</ol>`;
+    }
+
+    /**
+     * La section, pour l'accueil. Repliée d'elle-même quand la démarche est en route ET que les dates sont posées.
+     * @param {boolean} datesPosees - le trimestre actif a ses dates (l'agenda a de quoi se montrer)
+     * @returns {{html: string, repliee: boolean}|null} null sans démarche choisie ; `repliee` : l'agenda passe devant
+     */
+    function generer(datesPosees) {
+        const montrees = choisies();
+        if (!montrees.length) return null;
+        let toutesRepliables = true;
+        const blocs = montrees.map((d) => {
+            const etapes = d.etapes();
+            const pliable = datesPosees && d.enRoute(etapes);
+            if (!pliable) toutesRepliables = false;
+            const repliee = pliable && !deplis.has(d.id);
+            return `<div${repliee ? ' class="aud-demarche--repliee"' : ''} data-demarche="${esc(d.id)}">${repliee ? replieeHTML(d, etapes) : ouverteHTML(d, etapes, pliable, datesPosees)}</div>`;
+        }).join('');
+        const html = `<section class="aud" id="aud" aria-labelledby="aud-titre">
+            <h2 class="auj-section-titre aud-titre" id="aud-titre">${MOTS.titre} <span class="aud-precision">${MOTS.precision}</span></h2>${blocs}</section>`;
+        return { html, repliee: toutesRepliables };
+    }
+
+    /** Les démarches dans la banque de « Tes outils », en tête. */
+    function banqueHTML() {
+        if (!VS()) return '';
+        const la = rangees(lire());
+        const puces = DEMARCHES.map((d) => {
+            const presente = la.includes(d.id);
+            return `<button type="button" class="aud-puce" data-action="AccueilDemarches.basculer" data-param="${esc(d.id)}" aria-pressed="${presente}"><span>${esc(d.titre)}</span><span class="aud-puce-etat">${presente ? MOTS.retirer : MOTS.ajouter}</span></button>`;
+        }).join('');
+        return `<h4 class="auj-to-banque-onglet">${MOTS.banque}</h4><div class="auj-to-puces">${puces}</div>`;
+    }
+
+    /* ============================ Gestes ============================ */
+
+    /** Redessine l'accueil ; le bouton touché reste sous le doigt, avec le focus, même si la page s'allonge au-dessus de lui. */
+    function redessiner(selecteur) {
+        const avant = document.querySelector(selecteur);
+        const haut = avant ? avant.getBoundingClientRect().top : null;
+        window.redessinerAccueilSiVisible();
+        const apres = document.querySelector(selecteur);
+        if (!apres) return;
+        apres.focus({ preventScroll: true });
+        if (haut !== null) window.scrollBy(0, apres.getBoundingClientRect().top - haut);
+    }
+
+    /** Ajoute la démarche à l'accueil, ou l'en retire. */
+    function basculer(id) {
+        if (!parId(id)) return;
+        ecrire(avecOuSans(lire(), id), { geste: GESTE });
+        redessiner(`.aud-puce[data-param="${id}"]`);
+    }
+
+    function plier(id) {
+        if (!parId(id)) return;
+        if (!deplis.delete(id)) deplis.add(id);
+        redessiner(`.aud-pli[data-param="${id}"]`);
+    }
+
+    /** « démarche|étape » : ouvre l'écran de l'étape. */
+    function ouvrir(param) {
+        const [id, etape] = String(param || '').split('|');
+        const demarche = parId(id);
+        if (demarche) demarche.ouvrir(etape);
+    }
+
+    /** L'écran de la démarche où les dates du trimestre se posent. */
+    function poserLesDates(id) {
+        const demarche = parId(id);
+        if (demarche) demarche.poserLesDates();
+    }
+
+    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, plier, ouvrir, poserLesDates, pur: { rangees, avecOuSans, prochaine } };
+})();

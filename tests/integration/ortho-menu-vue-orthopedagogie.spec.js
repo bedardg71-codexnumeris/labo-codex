@@ -52,13 +52,13 @@ async function repondreAuxTroisQuestions(page) {
 test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
     test.use({ viewport: { width: 820, height: 1180 } });
 
-    test('espace vide, vue simple : ☰ › « Vue d\'orthopédagogie » › les trois questions › la vue ouverte ; puis le menu, dans les deux sens', async ({ page }) => {
+    test('espace vide : ☰ › « Vue d\'orthopédagogie » › les trois questions › la vue ouverte ; puis le menu, dans les deux sens', async ({ page }) => {
         const erreurs = await ouvrir(page);
-        await expect(page.locator('body')).toHaveClass(/vue-simple/);
+        await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
 
-        // Le menu de la vue simple : sa ligne, et celle de la vue d'orthopédagogie, qui dit qu'il faut créer le service.
+        // Le menu : la ligne de la vue d'orthopédagogie, qui dit qu'il faut créer le service.
         await page.locator('#entete-menu-bouton').click();
-        await expect(lignesDuMenu(page)).toHaveText(['Vue étendue', 'Vue des services d’aide']);   // ↻ 10 déc. 2026 (services d’aide) : sans service actif, la ligne ne nomme pas de type
+        await expect(lignesDuMenu(page)).toHaveText(['Vue des services d’aide']);   // ↻ 10 déc. 2026 (services d’aide) : sans service actif, la ligne ne nomme pas de type
         await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Crée ton service d’aide');
         const hauteur = await ligneOrtho(page).evaluate((el) => Math.round(el.getBoundingClientRect().height));
         expect(hauteur).toBeGreaterThanOrEqual(44);
@@ -76,11 +76,10 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         await expect(page.locator('#orthopedagogie-hote .ortho-titre')).toHaveText('Vue des services d’aide');
         expect(await page.evaluate(() => window.localStorage.getItem(window.VueSimpleDonnees.CLE_CHOIX))).toBe(null);
 
-        // « Revenir sans créer » ramène à l'accueil de la vue simple, où l'on était ; rien n'a été créé ; puis on y retourne.
+        // « Revenir sans créer » ramène à l'accueil, où l'on était ; rien n'a été créé ; puis on y retourne.
         await page.locator('#ortho-revenir').click();
         await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
-        await expect(page.locator('body')).toHaveClass(/vue-simple/);
-        await expect(page.locator('#section-simple-accueil')).toBeVisible();
+        await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
         await expect(page.locator('#rencontres-nomService')).toHaveCount(0);
         expect(await page.evaluate(() => (window.db.getSync('trimestres', []) || []).length + (window.db.getSync('cours', []) || []).filter((c) => c.nature === 'service').length)).toBe(0);
         await page.locator('#entete-menu-bouton').click();
@@ -102,7 +101,7 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         await page.locator('#menu-ortho-etendue').click();
         await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
         await page.locator('#entete-menu-bouton').click();
-        await expect(lignesDuMenu(page)).toContainText(['Vue simple', 'Vue d’orthopédagogie']);
+        await expect(lignesDuMenu(page)).toHaveText(['Vue d’orthopédagogie']);
         await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Tes dossiers et tes séances');
         await ligneOrtho(page).click();
         await expect(page.locator('body')).toHaveClass(/vue-ortho/);
@@ -114,13 +113,11 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         expect(erreurs).toEqual([]);
     });
 
-    test('espace vide, vue étendue : la ligne y est aussi, à côté de « Vue simple », et mène aux mêmes trois questions', async ({ page }) => {
+    test('espace vide : la carte de l\'accueil, puis la ligne du menu, mènent aux mêmes trois questions', async ({ page }) => {
         const erreurs = await ouvrir(page);
-        await page.locator('#entete-menu-bouton').click();
-        await page.locator('#menu-vue-etendue').click();
         await expect(page.locator('#section-accueil')).toBeVisible();
         await page.locator('#entete-menu-bouton').click();
-        await expect(lignesDuMenu(page)).toContainText(['Vue simple', 'Vue des services d’aide']);
+        await expect(lignesDuMenu(page)).toHaveText(['Vue des services d’aide']);
         await expect(page.locator('#menu-ortho-etendue')).toBeHidden();
         await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Crée ton service d’aide');
         await page.keyboard.press('Escape');
@@ -135,7 +132,7 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         // « Revenir sans créer » ramène à l'accueil de la vue étendue. La carte de l'accueil reste le second chemin, vers les mêmes questions.
         await page.locator('#ortho-revenir').click();
         await expect(page.locator('#section-accueil')).toBeVisible();
-        await expect(page.locator('.entete .navigation-principale:not(.navigation-vue-simple)')).toBeVisible();
+        await expect(page.locator('.entete .navigation-principale')).toBeVisible();
         await expect(page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' })).toBeVisible();
         await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
         await expect(page.locator('#conteneurRencontres #rencontres-nomService')).toBeVisible();
@@ -207,9 +204,6 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // D3 — par la carte de l'accueil (vue étendue) : la phrase d'avant, inchangée.
             await page.locator('#ortho-revenir').click();
             await page.locator('#entete-menu-bouton').click();
-            await page.locator('#menu-vue-etendue').click();
-            await page.locator('#entete-menu-bouton').click();
-            await expect(page.locator('#menu-vue-simple')).toBeVisible();
             await expect(ligneOrtho(page)).toBeVisible();
             await menuTient(page);   // D1 — le menu de la vue étendue, toutes ses lignes
             await page.keyboard.press('Escape');
@@ -225,7 +219,6 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
             await expect(page.locator('#entete-menu-panneau > [data-param="reglages"]')).toBeHidden();
             await expect(page.locator('#menu-demo-explorer')).toBeVisible();   // ↻ 14 déc. 2026 (Grégoire) : la démo s'ouvre depuis la vue
-            await expect(page.locator('#menu-vue-simple')).toBeHidden();
             expect(await menuTient(page)).toBe(7);   // ↻ 14 déc. 2026 : « Explorer la démo » ; 27 déc. : « Mode sombre »
             await page.locator('#entete-menu-panneau > [data-action="ouvrirModalRapportBug"]').click();
             await expect(page.locator('#modalRapportBug')).toBeVisible();

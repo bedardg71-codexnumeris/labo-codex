@@ -149,7 +149,7 @@ for (const [largeur, hauteur] of TAILLES) {
         await expect(bulle(page).locator('.parcours-bulle-rang')).toHaveText('1 sur 4', { timeout: 10000 });
         await page.click('#btn-codex');
         await expect(bulle(page).locator('.parcours-bulle-rang')).toHaveText('2 sur 4', { timeout: 10000 });
-        await page.click('#codex-menu .codex-menu-item:not(.codex-menu-item--simple)[data-action="Codex.actionEnregistrer"]');
+        await page.click('#codex-menu .codex-menu-item[data-action="Codex.actionEnregistrer"]');
         await expect(page.locator('.export-preview-modal')).toBeVisible();
         await expect(bulle(page).locator('.parcours-bulle-titre')).toHaveText('Range ton fichier', { timeout: 10000 });
         await bulleEntiere(page, contexte);

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { versLEtape } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -25,12 +26,12 @@ async function classeNoteeAvecUnNiveauAjoute(page, { nomDuPlusHaut = null } = {}
     await page.goto(indexHtml);
     await attendreApplication(page);
 
-    await page.locator('#simple-accueil-contenu [data-param="classe"]').click();
+    await versLEtape(page, 'classe');
     await page.fill('#vs-liste', LISTE);
     await page.locator('#simple-classe-contenu [data-action="VueSimple.creerClasse"]').click();
     await expect(page.locator('#simple-classe-contenu .vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
 
-    await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
+    await versLEtape(page, 'pratique');
     // ↻ lot « points » (29 nov. 2026) : « Choisir la cumulative » installe une cumulative EN POINTS. Ce banc éprouve un NIVEAU :
     // il passe par une hybride avec reprise, réglée « En niveaux », le seul chemin de l'écran vers une pratique par niveaux.
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
@@ -52,7 +53,7 @@ async function classeNoteeAvecUnNiveauAjoute(page, { nomDuPlusHaut = null } = {}
     await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
     await expect(page.locator('#simple-pratique-contenu .vs-succes')).toBeVisible();
 
-    await page.locator('.navigation-vue-simple [data-onglet="simple-resultats"]').click();
+    await versLEtape(page, 'resultats');
     for (const nom of ['Production 1', 'Production 2']) {
         await page.locator('#simple-resultats-contenu [data-action="VueSimple.ouvrirProduction"]').first().click();
         await page.fill('#vs-production-nom', nom);
@@ -79,9 +80,6 @@ async function classeNoteeAvecUnNiveauAjoute(page, { nomDuPlusHaut = null } = {}
         window.definirPreference('afficherDescriptionsSOLO', true);
         window.definirPreference('activerRai', true);
     });
-    await page.locator('#entete-menu-bouton').click();
-    await page.locator('#menu-vue-etendue').click();
-    await expect(page.locator('body')).not.toHaveClass(/vue-simple/);
     return erreurs;
 }
 

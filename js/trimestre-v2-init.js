@@ -496,7 +496,31 @@ function sauvegarderCadreCalendrierV2(options) {
         semaineExamensDebut: document.getElementById('v2-semaineExamensDebut')?.value || '',
         semaineExamensFin: document.getElementById('v2-semaineExamensFin')?.value || ''
     };
-    const discret = !!(options && options.discret);
+    return _ecrireLeCadreV2(cadre, !!(options && options.discret));
+}
+
+/**
+ * Les dates du trimestre, posées depuis la page de la classe d'une démarche (vue-simple.js, 29 déc. 2026) : le même
+ * enregistrement que la carte du Cadre ; les autres dates du cadre restent. Les champs du Cadre suivent.
+ * @param {{dateDebut: string, finCours: string, finTrimestre: string}} dates
+ * @returns {boolean} true si le cadre a été écrit
+ */
+function enregistrerDatesTrimestreV2(dates) {
+    if (!_trimestreActifDuRegistre()) return false;
+    const { dateDebut, finCours, finTrimestre } = dates;
+    const cadre = Object.assign({}, db.getSync(cle('cadreCalendrier'), null), { dateDebut, finCours, finTrimestre });
+    if (!_ecrireLeCadreV2(cadre, true)) return false;
+    if (!_ficheEnCreation()) {
+        [['v2-debutTrimestre', dateDebut], ['v2-finCours', finCours], ['v2-finTrimestre', finTrimestre]].forEach(([id, valeur]) => {
+            const champ = document.getElementById(id);
+            if (champ) champ.value = valeur;
+        });
+    }
+    return true;
+}
+
+/** Écrit le cadre, puis refait (ou retire) le calendrier et ce qui en dépend. */
+function _ecrireLeCadreV2(cadre, discret) {
     const calendrierAvant = _calendrierAvantGeste();   // #378
     if (!sauvegarderDonneesSelonMode('cadreCalendrier', cadre, { geste: 'Modifier le cadre du trimestre', discret })) return false;
 
@@ -910,6 +934,7 @@ window.chargerIdentificationTrimestreV2 = chargerIdentificationTrimestreV2;
 window.sauvegarderIdentificationTrimestreV2 = sauvegarderIdentificationTrimestreV2;
 window.chargerCadreCalendrierV2 = chargerCadreCalendrierV2;
 window.sauvegarderCadreCalendrierV2 = sauvegarderCadreCalendrierV2;
+window.enregistrerDatesTrimestreV2 = enregistrerDatesTrimestreV2;
 window.afficherNomTrimestreV2 = afficherNomTrimestreV2;
 window.nomTrimestreGenere = nomTrimestreGenere;
 window.creerTrimestreV2 = creerTrimestreV2;

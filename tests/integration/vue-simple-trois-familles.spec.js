@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { versLEtape } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -29,11 +30,11 @@ async function ouvrir(page) {
 }
 
 const ecran = (page, nom) => page.locator(`#simple-${nom}-contenu`);
-const allerA = async (page, nom) => { await page.locator(`.navigation-vue-simple [data-onglet="simple-${nom}"]`).click(); await expect(page.locator(`#section-simple-${nom}`)).toBeVisible(); };
+const allerA = async (page, nom) => versLEtape(page, nom);
 const famille = (page, cle) => page.locator(`[data-action="VueSimple.choisirFamille"][data-param="${cle}"]`);
 
 async function classePuisPratique(page) {
-    await ecran(page, 'accueil').locator('[data-param="classe"]').click();
+    await versLEtape(page, 'classe');
     await page.fill('#vs-liste', LISTE);
     await ecran(page, 'classe').locator('[data-action="VueSimple.creerClasse"]').click();
     await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 2 étudiant·es.');
@@ -150,7 +151,7 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
 
         // 6. L'accueil dit la famille déduite.
         await allerA(page, 'accueil');
-        await expect(ecran(page, 'accueil').locator('.vs-etape-etat')).toHaveText(['2 étudiant·es', 'Hybride']);
+        await expect(page.locator('#aud .aud-etape-etat')).toHaveText(['2 étudiant·es', 'Hybride']);
         expect(erreurs).toEqual([]);
     });
 
@@ -199,12 +200,12 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
 
         // L'accueil montre l'avancement : deux coches, UN bouton plein (« Ouvrir le tableau »), aucun bouton grisé.
         await allerA(page, 'accueil');
-        const etapes = ecran(page, 'accueil').locator('.vs-etape');
-        await expect(ecran(page, 'accueil').locator('#vs-chaine-accueil .bc-complet')).toHaveCount(2);   // ↻ #1146 : la coche passe à la chaîne
-        await expect(etapes.locator('.vs-etape-lien')).toHaveText(['Voir mes listes', 'Régler ma pratique', 'Ouvrir le tableau', 'Voir les notes']);
-        await expect(etapes.locator('.vs-etape-lien.btn-principal')).toHaveText(['Ouvrir le tableau']);
-        await expect(etapes.locator('.vs-etape-lien:disabled')).toHaveCount(0);
-        await expect(etapes.locator('.vs-etape-lien.btn-neutre')).toHaveCount(3);   // ↻ amendement 5 (29 nov. 2026) : les boutons secondaires sont neutres (fond clair, bordure)
+        const etapes = page.locator('#aud .aud-etape');
+        await expect(page.locator('#aud .aud-etape--faite')).toHaveCount(2);
+        await expect(etapes.locator('.aud-bouton')).toHaveText(['Voir mes listes', 'Régler ma pratique', 'Ouvrir le tableau', 'Voir les notes']);
+        await expect(etapes.locator('.aud-bouton.btn-principal')).toHaveText(['Ouvrir le tableau']);
+        await expect(etapes.locator('.aud-bouton:disabled')).toHaveCount(0);
+        await expect(etapes.locator('.aud-bouton.btn-neutre')).toHaveCount(3);   // ↻ amendement 5 (29 nov. 2026) : les boutons secondaires sont neutres (fond clair, bordure)
         await allerA(page, 'pratique');
 
         // « Changer de famille » ramène à l'écran des FAMILLES, pas à un écran intermédiaire.
@@ -231,14 +232,6 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
                 expect(Math.min(...hauteurs), cle).toBeGreaterThanOrEqual(44);
                 await page.locator('[data-action="VueSimple.retourFamilles"]').click();
             }
-            // La barre : cinq entrées sur une seule rangée ; à 820 px et plus, aucune n'est coupée.
-            const barre = await page.evaluate(() => {
-                const nav = document.querySelector('.navigation-vue-simple');
-                const b = [...nav.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
-                return { rangees: new Set(b.map((x) => Math.round(x.top))).size, coupe: nav.querySelector('.navigation-boutons').scrollWidth > nav.querySelector('.navigation-boutons').clientWidth + 1 };
-            });
-            expect(barre.rangees).toBe(1);
-            if (ecranTaille.width >= 820) expect(barre.coupe).toBe(false);
             expect(erreurs).toEqual([]);
         });
     }

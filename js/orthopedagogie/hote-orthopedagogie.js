@@ -15,7 +15,7 @@
  * contexte) et une fois les données lisibles.
  *
  * ⚠ PILOTÉ PAR UN BANC (`navigator.webdriver`) : la vue ne s'ouvre pas d'office. Même règle, même motif que
- * `VueSimpleDonnees.vueAuDemarrage` : les bancs Playwright du service (les rencontres) naviguent dans la vue étendue.
+ * `VueSimpleDonnees.accueilAllege` : les bancs Playwright du service (les rencontres) naviguent dans la vue étendue.
  * Le banc de cette vue éteint le drapeau pour éprouver la vraie règle. Aucun·e utilisateur·rice n'a ce drapeau.
  *
  * Les mots « Orthopédagogie » viennent du point unique (js/mots-nature.js).
@@ -185,10 +185,7 @@
         if (window.VueOrthopedagogie) window.VueOrthopedagogie.quitter();
         if (_avantService) { const hote = document.getElementById(ID_HOTE); if (hote) hote.innerHTML = ''; _avantService = null; }   // security-ok: chaîne vide
         if (!etait || !naviguer) return;
-        // La personne a demandé la VUE ÉTENDUE : si l'appareil était en vue simple, ce choix-là est le sien
-        // (`VueSimple.basculer` le mémorise, comme depuis son menu) ; sinon, l'accueil de la vue étendue.
-        if (window.VueSimple && typeof window.VueSimple.estSimple === 'function' && window.VueSimple.estSimple()) window.VueSimple.basculer('etendue');
-        else if (typeof afficherSection === 'function') afficherSection('accueil');   // eslint-disable-line no-undef
+        if (typeof afficherSection === 'function') afficherSection('accueil');   // eslint-disable-line no-undef
     }
 
     /** Le contexte a (peut-être) changé : la vue se pose, reste, ou se retire. N'écrit rien. */
@@ -272,8 +269,7 @@
     function revenir() {
         if (!_avantService) return;
         _retirer(false);
-        if (window.VueSimple && typeof window.VueSimple.estSimple === 'function' && window.VueSimple.estSimple()) window.VueSimple.aller('accueil');
-        else if (typeof afficherSection === 'function') afficherSection('accueil');   // eslint-disable-line no-undef
+        if (typeof afficherSection === 'function') afficherSection('accueil');   // eslint-disable-line no-undef
     }
 
     /** Activer un service du trimestre (le seul, ou celui qu'on choisit) : il devient le contexte actif, et sa vue s'ouvre. */

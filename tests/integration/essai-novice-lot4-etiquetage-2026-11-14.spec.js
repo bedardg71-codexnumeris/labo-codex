@@ -25,7 +25,6 @@ const norm = (t) => String(t).replace(/[\u00a0\u202f]/g, ' ');
 test('(a) et (e) l’exemple étiqueté, sur la page : ses sections, ses mots, ce qu’il n’écrit pas', async ({ page }) => {
     test.setTimeout(120000);
     await page.addInitScript(() => {
-        try { if (!localStorage.getItem('laboCodex.vue')) localStorage.setItem('laboCodex.vue', 'etendue'); } catch (e) { /* rien */ }
     });
     await ouvrirEspaceVide(page, 1180, { hauteur: 820 });
     await page.evaluate(() => naviguerVers('conception', 'materiel'));

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { versLEtape } from './harness/etapes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -39,18 +40,16 @@ async function espaceNeuf(page) {
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await page.goto(indexHtml);
     await attendreApplication(page);
-    await page.locator('#simple-accueil-contenu [data-param="classe"]').click();
+    await versLEtape(page, 'classe');
     await page.fill('#vs-liste', LISTE);
     await page.locator('[data-action="VueSimple.creerClasse"]').click();
     await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
     return erreurs;
 }
 
-const vue = async (page, laquelle) => {
-    await page.evaluate((v) => window.VueSimple.basculer(v), laquelle);
-    await page.waitForFunction((v) => window.VueSimple.vueCourante() === v, laquelle);
-};
 const pratiques = async (page) => {
+    // ↻ 30 déc. 2026 : une personne nouvelle arrive par l'onglet dans la vue concise ; ce banc juge la vue détaillée, choisie d'avance.
+    await page.evaluate(() => window.VuesEcrans.choisir('conception-pratiques-notation', 'detaillee'));
     await page.locator('button[data-onglet="conception"]').click();
     await page.getByRole('button', { name: 'Pratiques', exact: true }).first().click();
     await expect(page.locator('[data-action="creerNouvellePratique"]')).toBeVisible();
@@ -58,12 +57,13 @@ const pratiques = async (page) => {
 const tableau = async (page) => {
     await page.locator('button[data-onglet="evaluations"]').click();
     await page.getByRole('button', { name: 'Tableau de notation', exact: true }).first().click();
+    // ↻ 30 déc. 2026 : une personne nouvelle arrive par l'onglet dans la vue concise ; ce banc juge la vue détaillée.
+    { const detaillee = page.locator('#evaluations-tableau .vc-choix').filter({ hasText: 'Vue détaillée' }); if (await detaillee.isVisible()) await detaillee.click(); }
     await expect(page.locator('#evaluations-tableau .tn-titre')).toBeVisible();
 };
 
 /** Le chemin du testeur : l'assistant, « Partir d'un modèle », « Modèle cumulatif », puis « Appliquer au cours actif ». */
 async function modeleCumulatifApplique(page) {
-    await vue(page, 'etendue');
     await pratiques(page);
     await page.locator('[data-action="creerNouvellePratique"]').click();
     await page.getByText("Partir d'un modèle", { exact: true }).click();
@@ -102,10 +102,8 @@ test('A · le chemin du testeur : le tableau nomme la condition et le geste ; «
     await expect(page.locator('#evaluations-tableau .tn-etat-vide')).toContainText('ils viennent de tes évaluations avec une grille : la Liste reste leur vue.');
     await expect(page.locator('#evaluations-tableau .tn-etat-vide')).toContainText(GESTE);
     // La vue simple, pour la même pratique : la même condition, le même geste.
-    await vue(page, 'simple');
-    await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
-    await expect(page.locator('#simple-pratique-contenu .vs-etat')).toHaveText('Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit en vue étendue. Pour inscrire tes résultats ici, ouvre sa fiche en vue étendue et choisis « En points » sous « L’inscription des résultats ».');
-    await vue(page, 'etendue');
+    await versLEtape(page, 'pratique');
+    await expect(page.locator('#simple-pratique-contenu .vs-etat')).toHaveText('Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit dans la vue détaillée. Pour inscrire tes résultats ici, ouvre sa fiche dans la vue détaillée et choisis « En points » sous « L’inscription des résultats ».');
 
     // Le geste : la porte de la fiche, puis « En points ».
     await tableau(page);
@@ -193,11 +191,10 @@ test('B · « Quel résultat compte après une reprise ? » dans la fiche : para
     await expect.poll(() => pratique(page).then((p) => p.repriseCompte)).toBe('reprise');
 
     // En vue simple : l'écran lit le même champ ; une production, un résultat (15 sur 20), sa reprise (10 sur 20).
-    await vue(page, 'simple');
-    await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
+    await versLEtape(page, 'pratique');
     await expect(page.locator('#vs-bloc-reprise')).toContainText('Le résultat de la reprise');
     await expect(page.locator('#simple-pratique-contenu')).not.toContainText('reprises inscrites au tableau');   // la vue simple ne change pas
-    await page.locator('.navigation-vue-simple [data-onglet="simple-resultats"]').click();
+    await versLEtape(page, 'resultats');
     await page.locator('#simple-resultats-contenu [data-action="VueSimple.ouvrirProduction"]').first().click();
     await page.fill('#vs-production-nom', 'Travail 1');
     await page.fill('#vs-production-points', '20');
@@ -215,15 +212,13 @@ test('B · « Quel résultat compte après une reprise ? » dans la fiche : para
     await expect(note).toHaveText('50');   // le résultat de la reprise compte : 10 sur 20
 
     // Dans la fiche : « Le meilleur des deux résultats ». La case à deux résultats est marquée de nouveau, sans copie créée ni retirée.
-    await vue(page, 'etendue');
     await page.evaluate(() => window.ouvrirReglagesPratique(db.getSync(cle('pratiquesConfigurables'), [])[0].id));
     await expect(page.locator('#mat-reprise-compte')).toBeVisible();
     await expect(page.locator('input[name="mat-reprise-compte"][value="reprise"]')).toBeChecked();
     await page.locator('input[name="mat-reprise-compte"][value="meilleur"]').check();
     await expect.poll(() => pratique(page).then((p) => p.repriseCompte)).toBe(null);
     await expect.poll(() => page.evaluate(() => db.getSync(cle('evaluationsSauvegardees'), []).map((e) => [e.noteFinale, !!e.remplaceeParId]))).toEqual([[75, false], [50, true]]);
-    await vue(page, 'simple');
-    await page.locator('.navigation-vue-simple [data-onglet="simple-resultats"]').click();
+    await versLEtape(page, 'resultats');
     await expect(note).toHaveText('75');
     expect(erreurs).toEqual([]);
 });
@@ -269,7 +264,7 @@ test('D · une pratique à deux blocs : l\'écran simple n\'offre plus de régle
     test.setTimeout(120000);
     const erreurs = await espaceNeuf(page);
     // Une pratique hybride née à l'écran simple (« Je retiens les meilleurs résultats », 3) : un bloc, sa règle se règle ici.
-    await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
+    await versLEtape(page, 'pratique');
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
     await page.locator('input[name="vs-hybride-selection"][value="meilleurs"]').check();
     await page.fill('#vs-hybride-nombre', '3');
@@ -281,10 +276,10 @@ test('D · une pratique à deux blocs : l\'écran simple n\'offre plus de régle
         l[0].configuration.categories = { actif: true, selection: { nombreARetenir: 2, ponderation: 65, regle: 'recents' }, obligatoires: { ponderation: 35 } };
         db.setSync(cle('pratiquesConfigurables'), l);
     });
-    await page.locator('.navigation-vue-simple [data-onglet="simple-classe"]').click();
-    await page.locator('.navigation-vue-simple [data-onglet="simple-pratique"]').click();
+    await versLEtape(page, 'classe');
+    await versLEtape(page, 'pratique');
     await expect(page.locator('#vs-bloc-regle')).toBeVisible();
     await expect(page.locator('#vs-bloc-regle [data-action="VueSimple.regler"]')).toHaveCount(0);
-    await expect(page.locator('#vs-bloc-regle')).toContainText('La règle de cette pratique se change en vue étendue.');   // ↻ 6 déc. 2026 (Grégoire, 3 h 10) : retour à la phrase d'avant le lot
+    await expect(page.locator('#vs-bloc-regle')).toContainText('La règle de cette pratique se change dans la vue détaillée.');   // ↻ 6 déc. 2026 (Grégoire, 3 h 10) : retour à la phrase d'avant le lot
     expect(erreurs).toEqual([]);
 });
