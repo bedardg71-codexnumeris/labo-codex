@@ -47,6 +47,7 @@
     const DG = () => window.DemarcheGrille;
     const DC = () => window.DemarcheCartouche;
     const DP = () => window.DemarcheProduction;
+    const DR = () => window.DemarcheRecevoir;
     const faite = (etapes, id) => etapes.some((e) => e.id === id && e.faite);
 
     const DEMARCHES = Object.freeze([
@@ -105,6 +106,21 @@
             enChantier: () => !!DP().nomEnChantier(),
             autre: () => DP().MOTS.autre,
             recommencer: () => DP().recommencer()
+        }),
+        // 30 déc. 2026 : « Recevoir les productions » (js/demarche-recevoir.js), des fichiers déposés à la dernière évaluation.
+        Object.freeze({
+            id: 'recevoir-les-productions',
+            titre: 'Recevoir les productions',
+            parObjet: true,
+            phrase: () => (DR().nomEnChantier() ? DR().MOTS.enChantier(DR().nomEnChantier()) : DR().MOTS.phrase),
+            titreReplie: () => DR().MOTS.prete(DR().nomEnChantier()),
+            etapes: () => DR().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DR().aller(etape),
+            dates: () => false,
+            enChantier: () => !!DR().nomEnChantier(),
+            autre: () => DR().MOTS.autre,
+            recommencer: () => DR().recommencer()
         })
     ]);
 

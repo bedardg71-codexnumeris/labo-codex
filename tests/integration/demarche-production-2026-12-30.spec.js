@@ -252,7 +252,7 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         await ouvrir(page, { largeur, clair, groupes: 2 });
         const juger = async (nom) => {
             expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-            const petits = await page.locator('#demarche-production-contenu button:visible, #demarche-production-contenu select:visible, #demarche-production-contenu input[type="date"]:visible, [data-demarche="preparer-une-production"] button:visible').evaluateAll((n) => n.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent || b.id));
+            const petits = await page.evaluate((s) => [...document.querySelectorAll(s)].filter((b) => b.checkVisibility() && b.offsetHeight < 44).map((b) => b.textContent || b.id), '#demarche-production-contenu button, #demarche-production-contenu select, #demarche-production-contenu input[type="date"], [data-demarche="preparer-une-production"] button');   // d'un seul tenant : un redessin entre la liste et la mesure rendait des nœuds détachés
             expect(petits).toEqual([]);
             await capture(page, `${nom}-${largeur}`);
         };
