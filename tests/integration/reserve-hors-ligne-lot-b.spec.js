@@ -267,8 +267,19 @@ test('7 · #795 : sans serveur, le rechargement après une écriture part si la 
     // Avec une réserve complète : le rechargement part, et l'application revient, serveur toujours arrêté.
     serveur.detourner(null);
     await serveur.demarrer();
-    const suivante = await context.newPage();
+    // Après une première installation ratée, WebKit peut ne pas retrouver l'inscription pendant l'ouverture qui suit
+    // (deux situations sur neuf avec Playwright 1.60, cinq avec la 1.66.1, dont celle-ci ; mesuré le 29 déc. 2026) :
+    // la réserve se remplit, mais la page dit « pas encore ». Fermer et rouvrir suffit. Le banc suit donc ce chemin
+    // quand il se présente, et exige que la réserve soit complète à la réouverture.
+    let suivante = await context.newPage();
     await ouvrir(suivante, serveur.origine);
+    // Le journal est lu par la page : lui voit la fin de l'installation, même quand l'inscription est introuvable.
+    await expect.poll(() => suivante.evaluate(async () => (await window.reserveHorsLigne.journal()).some((t) => t.issue === 'complete')), { timeout: 90000, intervals: [250] }).toBe(true);
+    if (!(await suivante.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())))) {
+        await suivante.close();
+        suivante = await context.newPage();
+        await ouvrir(suivante, serveur.origine);
+    }
     await attendreReserveComplete(suivante, reserveDe(pubN).build);
     await suivante.evaluate(() => window.db.setSync('banc_reserve_avant_rechargement', 'écrit'));
     await serveur.arreter();
