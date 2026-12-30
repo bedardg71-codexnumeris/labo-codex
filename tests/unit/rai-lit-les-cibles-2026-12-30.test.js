@@ -32,7 +32,7 @@ describe('1 · « Cible essentielle » : une case, gardée partout', () => {
         const { win, hote } = monterEditeur();
         win.EditeurCibles.poserStandards(hote, essentielle());
         expect(hote.textContent).toContain('Sans cible cochée, toutes comptent.');
-        const cases = Array.from(hote.querySelectorAll('.editeur-cibles-essentielle-case'));
+        const cases = Array.from(hote.querySelectorAll('[data-cible-essentielle]'));
         expect(cases.map((c) => c.checked)).toEqual([true, false]);
         cases[1].checked = true;
         const lues = win.EditeurCibles.lireStandards(hote);
@@ -139,6 +139,11 @@ describe('4 · la difficulté persistante se lit dans l’historique', () => {
         expect([['1', '1', '3'], ['1', '3', '1'], ['1', '1'], ['1'], ['1', '3', '3'], ['1', '1', '3', '3']].map((n) => persiste(suite(0, ...n)))).toEqual([true, true, true, false, false, false]);
     });
     it('au seuil n’est pas sous le seuil', () => { expect(persiste(suite(0, '2', '2'))).toBe(false); });
+    it('un niveau dont la valeur est exactement le seuil n’est pas sous le seuil', () => {
+        const echelle = clone(ECHELLE);
+        echelle.niveaux.find((n) => n.code === '2').min = 50;      // sa valeur est 50 aussi
+        expect(lire(suite(0, '2', '2'), { echelle }).pattern).not.toBe('Difficulté persistante');
+    });
     it('S2 : deux niveaux le même jour ne font pas deux dates', () => {
         const jour = { date: '2026-03-01' };
         expect(persiste([I(BOREAL, 'c0', '1', jour), I(BOREAL, 'c0', '1', jour)])).toBe(false);

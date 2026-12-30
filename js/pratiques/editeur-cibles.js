@@ -259,7 +259,7 @@
                         <span>Cible terminale</span>
                     </label>
                     <label class="editeur-cibles-terminale">
-                        <input type="checkbox" class="editeur-cibles-terminale-case editeur-cibles-essentielle-case"${cible.essentielle ? ' checked' : ''}>
+                        <input type="checkbox" class="editeur-cibles-terminale-case" data-cible-essentielle${cible.essentielle ? ' checked' : ''}>
                         <span>Cible essentielle</span>
                     </label>
                     <span class="editeur-cibles-std-gestes">
@@ -331,8 +331,8 @@
                 essentiel: !!k.querySelector('.editeur-cibles-critere-essentiel')?.checked
             })).filter(k => k.id && k.texte),
             poids: (li.querySelector('.editeur-cibles-poids')?.value || '').trim(),
-            terminale: !!li.querySelector('.editeur-cibles-terminale-case:not(.editeur-cibles-essentielle-case)')?.checked,
-            essentielle: !!li.querySelector('.editeur-cibles-essentielle-case')?.checked,
+            terminale: !!li.querySelector('.editeur-cibles-terminale-case:not([data-cible-essentielle])')?.checked,
+            essentielle: !!li.querySelector('[data-cible-essentielle]')?.checked,
             // 22 déc. 2026 : '' (« Comme la pratique », « Aucune cible ») ne range rien (`EnsemblesCibles.normaliserCible`).
             niveauRetenu: li.querySelector('.editeur-cibles-regle')?.value || '',
             jumelleId: li.querySelector('.editeur-cibles-jumelle')?.value || ''

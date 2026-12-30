@@ -1154,7 +1154,8 @@ function afficherListeEtudiantsConsultation() {
         if (activerRai) {
             // Le pattern garde sa condition : en non-participation, le profil dit « Non-participation », la liste
             // « — » (relecture neuve de #1205, 8 nov. 2026 ; aucun cas vécu, laissé tel quel).
-            if (assiduiteConnue && aEvaluations) {
+            // #1421 : en « Par standards », il se lit aux cibles, sans l'assiduité ; il paraît avec le niveau, comme au profil.
+            if (enParStandards ? cible.niveau >= 1 : assiduiteConnue && aEvaluations) {
                 html += '<td class="etud-text-center"><span class="' + badgePattern.classe + '">' + badgePattern.label + '</span></td>';
             } else {
                 html += '<td class="etud-text-center">' + tiret + '</td>';
