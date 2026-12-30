@@ -28,4 +28,4 @@ jobs:
       - name: Mesure
         working-directory: tests
         run: |
-          npx playwright test integration/sonde-film.spec.js --project=webkit --retries=0 --trace off --reporter=list --workers=1 || true
+          node integration/mesure-film.mjs
