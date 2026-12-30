@@ -318,7 +318,7 @@
         // change pas d'un trimestre à l'autre. Seul écrivain : js/accueil-outils.js.
         'demarchesAccueil',   // « Tes démarches » de l'accueil (29 déc. 2026)
         'outilsAccueil',
-        // Comparaison « Des trimestres » (28 déc. 2026, D13) : ce que l'enseignant·e ajoute à la comparaison (échelle
+        // Comparaison « Des groupes » (28 déc. 2026, D13) : ce que l'enseignant·e ajoute à la comparaison (échelle
         // choisie, seuils posés, notes libres, paires confirmées). Hors de tout trimestre : aucun n'est modifié.
         // Seul écrivain : js/comparaison-ajouts.js.
         'comparaisonTrimestresAjouts',

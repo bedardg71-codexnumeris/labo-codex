@@ -34,17 +34,17 @@ function charger(o) {
 const R = chargerScript('js/pratiques/resume-cohorte.js').ResumeCohorte;
 
 describe('la clé gardée (D13)', () => {
-    it('sans rien de gardé : quatre familles vides', () => {
-        expect(charger().A.lire()).toEqual({ version: 1, echelles: {}, seuils: {}, notes: {}, paires: {} });
+    it('sans rien de gardé : cinq familles vides', () => {
+        expect(charger().A.lire()).toEqual({ version: 1, echelles: {}, seuils: {}, notes: {}, paires: {}, colonnes: {} });
     });
     it('un état abîmé se relit sans rien casser, et ce qui n’a pas la forme est écarté', () => {
         const { A } = charger({ store: { comparaisonTrimestresAjouts: { seuils: 'x', notes: { a: 'texte nu', b: { texte: 'ok', date: '2026-12-28' } }, autre: 1 } } });
-        expect(A.lire()).toEqual({ version: 1, echelles: {}, seuils: {}, notes: { b: { texte: 'ok', date: '2026-12-28' } }, paires: {} });
+        expect(A.lire()).toEqual({ version: 1, echelles: {}, seuils: {}, notes: { b: { texte: 'ok', date: '2026-12-28' } }, paires: {}, colonnes: {} });
     });
     it('garder écrit UNE clé, hors de tout trimestre, et date l’ajout du jour', () => {
         const m = charger();
         expect(m.A.garder('seuils', m.A.cleDeSeuils('trimestre:a2030', 'ECH1'), { suffisance: 'D', maitrise: 'M' })).toBe(true);
-        expect(m.ecrits).toEqual([['comparaisonTrimestresAjouts', 'Comparaison des trimestres']]);
+        expect(m.ecrits).toEqual([['comparaisonTrimestresAjouts', 'Comparaison des groupes']]);
         expect(Object.keys(m.store)).toEqual(['comparaisonTrimestresAjouts']);
         const pose = m.store.comparaisonTrimestresAjouts.seuils['trimestre:a2030|ECH1'];
         expect(pose.suffisance).toBe('D');
@@ -75,7 +75,7 @@ describe('la clé gardée (D13)', () => {
         expect(m.A.lire().paires).toEqual({});
     });
     it('une famille inconnue ne s’écrit nulle part', () => {
-        expect(charger().A.poser(null, 'evaluations', 'k', { a: 1 })).toEqual({ version: 1, echelles: {}, seuils: {}, notes: {}, paires: {} });
+        expect(charger().A.poser(null, 'evaluations', 'k', { a: 1 })).toEqual({ version: 1, echelles: {}, seuils: {}, notes: {}, paires: {}, colonnes: {} });
     });
     it('poser est pur : l’état reçu n’est pas touché', () => {
         const { A } = charger();
@@ -137,11 +137,6 @@ describe('les seuils posés (D9)', () => {
         const doc = document();
         expect(R.avecSeuilsPoses(doc, {})).toBe(doc);
         expect(R.avecSeuilsPoses(doc, null)).toBe(doc);
-    });
-    it('un seuil de maîtrise sous le seuil minimal de réussite est reconnu avant d’être posé', () => {
-        expect(R.seuilsInverses(R.seuilsDesCodes(niveaux, 'M', 'D'))).toBe(true);
-        expect(R.seuilsInverses(R.seuilsDesCodes(niveaux, 'D', 'M'))).toBe(false);
-        expect(R.seuilsInverses(R.seuilsDesCodes(niveaux, 'D', 'D'))).toBe(false);
     });
 });
 

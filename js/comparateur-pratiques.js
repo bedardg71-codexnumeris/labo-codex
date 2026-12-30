@@ -707,7 +707,7 @@
         return '<div class="comparaison-modes" role="group" aria-label="Ce que l’écran compare">'
             + '<span class="comparaison-modes-libelle">Comparer</span>'
             + bouton('pratiques', 'Des pratiques', '')
-            + bouton('trimestres', 'Des trimestres', 'en développement')
+            + bouton('trimestres', 'Des groupes', 'en développement')
             + '</div>';
     }
 
@@ -743,7 +743,7 @@
         _sourceDonnees = 'fictif';
         _corpusCache = null;    // corpus régénéré (échelle active courante)
 
-        // D8 (28 déc. 2026) : un même écran, deux modes. « Des trimestres » est rendu par son module
+        // D8 (28 déc. 2026) : un même écran, deux modes. « Des groupes » est rendu par son module
         // (comparateur-trimestres.js) ; « Des pratiques » est l'écran d'avant, inchangé sous le choix du mode.
         _attacherChoixDuMode(hote);
         if (_mode === 'trimestres' && _modeTrimestresPresent()) {

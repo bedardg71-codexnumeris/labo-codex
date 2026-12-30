@@ -21,6 +21,20 @@
 
     var CHANGELOG = [
         {
+            // 1.312 (29 déc. 2026 : demandes n° 367, 373 et 374).
+            // Titre et lignes VALIDÉS par Grégoire le 29 déc. 2026, 15 h 50 (Toronto), tels que soumis à 15 h 18.
+            version: '1.312',
+            couleur: 'vert',
+            titre: 'Des comparaisons guidées et deux graphiques',
+            items: [
+                'Labo › Comparaison&nbsp;: «&nbsp;Des trimestres&nbsp;» s’appelle maintenant «&nbsp;Des groupes&nbsp;», parce que ce mode compare aussi les groupes d’un même trimestre.',
+                'Préparer la comparaison&nbsp;: quatre étapes te font choisir les groupes, poser les seuils qui manquent, confirmer les critères communs, puis vérifier le tout. Tes groupes sont gardés pour ta prochaine visite.',
+                'Critère sans repère&nbsp;: le tableau de la comparaison dit maintenant pourquoi et combien d’évaluations sont touchées. «&nbsp;Régler les seuils&nbsp;» te ramène à la bonne étape.',
+                'Vue d’ensemble&nbsp;: au-dessus de ce tableau, un graphique superpose les groupes, un rayon par critère ou par cible. Il montre la part des élèves qui atteignent la réussite ou qui sont en force.',
+                'Profil de l’élève, «&nbsp;Forces et défis&nbsp;»&nbsp;: un graphique place chaque critère ou cible devant tes deux seuils, réussite et maîtrise. Il paraît si ton échelle a ces deux seuils.'
+            ]
+        },
+        {
             // 1.311 (29 déc. 2026 : demandes n° 326, 332, 337, 344, 346, 348, 350, 352, 356 à 360, 362, 364, 368 et 370).
             // Titre et lignes validés par Grégoire le 29 déc. à 10 h 25, tels que soumis à 10 h 02 ; « Fond », « Texte dans Annoter » et « Mise à jour » ont bougé depuis.
             version: '1.311',

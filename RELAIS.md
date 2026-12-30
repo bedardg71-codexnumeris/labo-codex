@@ -7,6 +7,19 @@
 
 ---
 
+## 29 DÉC. 2026, 20 H 30 (Claude Code, nuage) : **1.312.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `dcac5219b`
+
+Mandat : `plans de travail/MANDAT-2026-12-29-assemblage-1.312.0.md` (Grégoire, 29 déc., 16 h 58 : « Oui, si Safari est vert » ; Nouvelles validées à 15 h 50, graphiques essayés sur son iPad entre 15 h 59 et 16 h 09). **`assemblage/1.312.0-2026-12-29` est sur `main`** (`65726acc0`, build 1229-1609). Rapport : `plans de travail/RAPPORT-2026-12-29-assemblage-1.312.0.md`. ⚠ La version suivante (1.313.0) part de ce `main` ; à raccorder : la vidéo et l'exportation du tableau blanc (354, 365, 371, 375, 376). Playwright 1.66.1 (369) reste à part.
+
+- **Contenu** : parcours « Préparer la comparaison » (367), graphique de la comparaison (373), graphique du profil, onglet « Forces et défis » (374). À la demande de Grégoire (16 h 09), le contour de l'élève est bleu (`--serie-1`, trait plein), plus noir.
+- **Verdict** : 2 836 essais, 2 792 verts, 31 au second essai, 13 rouges connus, 0 neuf, 95 sautés. Vitest 17 186. Un seul redémarrage du Mac (mémoire entre 79 et 86 %).
+- **À faire** : le banc `comparaison-parcours-guide-2026-12-29:158` (ligne 176) prend parfois sa photo du stockage avant que le tableau de bord ait recalculé `demo_indicesPatternsRaI` ; attendre ce recalcul avant la première photo (rapport, § 3.1). La 1.311.0 fait le même recalcul : défaut du banc, pas de Luciole. Les entrées vertes ou périmées de `scripts/playwright-baseline.json` ne sont toujours pas retirées.
+- **BACKLOG** : aucune fiche fermée ni ouverte par cette version.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Non couvert par le verdict** : Safari réel, l'iPad au-delà des essais de Grégoire, des données réelles.
+
+---
+
 ## 29 DÉC. 2026, 15 H (Claude Code, nuage) : **1.311.0 SUR `main` ET EN LIGNE** — verdict WebKit complet du Mac VERT sur `868f8f81a`
 
 Mandat : `plans de travail/MANDAT-2026-12-29-assemblage-1.311.0.md` (Grégoire, 29 déc., 10 h 25 : « Oui, c'est bien ça », pour la version complète si Safari est vert ; Nouvelles et essais iPad validés à 10 h 51). **`assemblage/1.311.0-2026-12-29` est sur `main`** (`732557cfc`). Rapport : `plans de travail/RAPPORT-2026-12-29-assemblage-1.311.0.md`. ⚠ La version suivante part de ce `main` ; à raccorder : la vidéo et l'export du tableau blanc (354, 365, 371, 375, 376), le parcours et le graphique de la comparaison (367, 373, 374), Playwright 1.66.1 (369).
