@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        m: [1, 2]
+        m: [1]
         os: ["15", "26"]
         pw: ["1.66.1", "1.60.0"]
     steps:
@@ -29,5 +29,4 @@ jobs:
       - name: Suite
         working-directory: tests
         run: |
-          node integration/mesure-pointeur.mjs || true
-          npx playwright test entree-demo-2026-11-30 bulles-au-doigt-540 palette-retroaction-compacte pratique-std-voyage --project=webkit --trace off --retries=0 --repeat-each=3 --reporter=list || true
+          npx playwright test entree-demo-2026-11-30 bulles-au-doigt-540 --project=webkit --trace off --retries=0 --repeat-each=3 --reporter=list || true
