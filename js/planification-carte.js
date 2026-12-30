@@ -12879,6 +12879,7 @@ window.planificationCarte = {
     TYPES_AVEC_NIVEAU_COGNITIF: TYPES_AVEC_NIVEAU_COGNITIF,
     // #963 — lectures du modèle « relire ma carte par une IA » (lecture seule).
     NIVEAUX_COGNITIFS: NIVEAUX_COGNITIFS,
+    BANQUE_VERBES: BANQUE_VERBES,   // 30 déc. 2026 : les mêmes verbes pour l'objectif d'une production (js/demarche-production.js)
     trouverClones: trouverClones,
     // R1 (28 sept.) — reconstruit l'index inverse des clones (idempotent) ; sert aux bancs.
     reconstruireIndexClones: _reconstruireCloneIndex,

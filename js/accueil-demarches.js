@@ -46,6 +46,7 @@
     const VS = () => window.VueSimple;
     const DG = () => window.DemarcheGrille;
     const DC = () => window.DemarcheCartouche;
+    const DP = () => window.DemarcheProduction;
     const faite = (etapes, id) => etapes.some((e) => e.id === id && e.faite);
 
     const DEMARCHES = Object.freeze([
@@ -89,6 +90,21 @@
             enChantier: () => !!DC().nomEnChantier(),
             autre: () => DC().MOTS.autre,
             recommencer: () => DC().recommencer()
+        }),
+        // 30 déc. 2026 : « Préparer une production » (js/demarche-production.js), de son nom à ses consignes transmises.
+        Object.freeze({
+            id: 'preparer-une-production',
+            titre: 'Préparer une production',
+            parObjet: true,
+            phrase: () => (DP().nomEnChantier() ? DP().MOTS.enChantier(DP().nomEnChantier()) : DP().MOTS.phrase),
+            titreReplie: () => DP().MOTS.prete(DP().nomEnChantier()),
+            etapes: () => DP().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DP().aller(etape),
+            dates: () => false,
+            enChantier: () => !!DP().nomEnChantier(),
+            autre: () => DP().MOTS.autre,
+            recommencer: () => DP().recommencer()
         })
     ]);
 

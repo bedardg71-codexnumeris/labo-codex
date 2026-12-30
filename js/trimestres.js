@@ -212,6 +212,8 @@
         'grilleEnChantier',
         // 🆕 « Construire une cartouche » (30 déc. 2026) : même régime. Seul écrivain : js/demarche-cartouche.js.
         'cartoucheEnChantier',
+        // 🆕 « Préparer une production » (30 déc. 2026) : même régime. Seul écrivain : js/demarche-production.js.
+        'productionEnChantier',
         // 🆕 La pratique « Par standards », lot 1 (21 nov. 2026) : les ensembles de cibles du cours, par trimestre
         // comme les pratiques qui les désignent. Propriétaire : js/pratiques/ensembles-cibles.js. Collection neuve,
         // sans résidu nu à rapatrier. Ne pas reprendre l'ancienne clé nue `objectifsTemplates`, laissée telle quelle.

@@ -4171,6 +4171,7 @@ var LIBELLES_DES_CLES = {
     tamponsRetires: { nom: 'les noms de tes tampons supprimés', ou: 'Annotation › Tampons', unite: 'tampon', entrees: _nomDuTampon },
     grilleEnChantier: { nom: 'la grille que tu construis à l’accueil', ou: 'Accueil › Construire une grille' },
     cartoucheEnChantier: { nom: 'la cartouche que tu construis à l’accueil', ou: 'Accueil › Construire une cartouche' },
+    productionEnChantier: { nom: 'la production que tu prépares à l’accueil', ou: 'Accueil › Préparer une production' },
     brouillonDissection: { nom: 'ta grille en cours dans « Apporter mon matériel »', titre: 'Ta grille en cours',
         ou: 'Conception › Apporter mon matériel', cote: _coteDeLaGrilleEnCours },
     // Lot « Le devis ministériel » (28 nov. 2026) : la réserve des devis numérisés, une liste à `id` (la fusion la

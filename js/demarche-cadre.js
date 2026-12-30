@@ -165,7 +165,7 @@
         else initialiser();
 
         return {
-            hote, poser, bouton, rendre, dire, aller, focus, unALaFois, ouvrirComplet, passeParLa,
+            suivreLaChaine: () => suivreLaTete(hote(), _ecran), hote, poser, bouton, rendre, dire, aller, focus, unALaFois, ouvrirComplet, passeParLa,
             accueil: () => afficherSection('accueil'), versLaListe: () => window.VueSimple.aller('classe')
         };
     }
