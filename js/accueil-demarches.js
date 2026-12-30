@@ -48,6 +48,7 @@
     const DC = () => window.DemarcheCartouche;
     const DP = () => window.DemarcheProduction;
     const DR = () => window.DemarcheRecevoir;
+    const DCL = () => window.DemarcheClasse;
     const faite = (etapes, id) => etapes.some((e) => e.id === id && e.faite);
 
     const DEMARCHES = Object.freeze([
@@ -61,6 +62,17 @@
             dates: (etapes) => faite(etapes, 'classe'),
             poserLesDates: () => VS().poserLesDates(),
             suite: Object.freeze({ etape: 'resultats', mot: () => VS().MOTS.pratiqueSuite })
+        }),
+        // 30 déc. 2026 : « Mettre ta classe en place » (js/demarche-classe.js). Sa première étape est celle de « Construire une note ».
+        Object.freeze({
+            id: 'mettre-ta-classe-en-place',
+            titre: 'Mettre ta classe en place',
+            phrase: () => DCL().MOTS.phrase,
+            etapes: () => DCL().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DCL().aller(etape),
+            dates: () => false,   // ses dates sont dans sa première étape
+            suite: Object.freeze({ etape: 'presences', mot: () => DCL().MOTS.etapes[2].lienFait })
         }),
         // 30 déc. 2026 : une grille à la fois, « Construire une grille » (js/demarche-grille.js).
         Object.freeze({

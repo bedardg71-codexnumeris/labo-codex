@@ -156,7 +156,7 @@
             window.addEventListener('sectionAffichee', (e) => suivreLaNavigation(e && e.detail ? e.detail.idSousSection : ''));
             window.addEventListener('donnees-enregistrees', suivreLesDonnees);
             window.addEventListener('modeChanged', suivreLEntete);
-            ['section-conception', 'section-evaluations', 'section-suivi'].map((id) => document.getElementById(id)).forEach((complet) => {
+            ['section-calendrier', 'section-conception', 'section-evaluations', 'section-suivi'].map((id) => document.getElementById(id)).forEach((complet) => {
                 if (!complet || typeof MutationObserver !== 'function') return;   // l'accueil s'ouvre sans annoncer de sous-section
                 new MutationObserver(() => { if (_passage && _passage.atteinte && _passage.section === complet.id && !complet.classList.contains('active')) oublierLePassage(); })
                     .observe(complet, { attributes: true, attributeFilter: ['class'] });
