@@ -185,8 +185,6 @@ const TOOLTIPS = {
         'Affiche le tableau de progression des critères et les graphiques 0-100\u00a0% dans la section «Développement des habiletés» du profil individuel.',
     'pref-affichage-solo':
         'Affiche une carte avec les descriptions des niveaux cognitifs (taxonomie SOLO de Biggs & Collis). Utile pour interpréter la complexité des réponses de tes étudiant·es.',
-    'pref-navigation':
-        'Ouvre directement sur le tableau de bord au démarrage, sans passer par la page d\'accueil.',
     'pref-outils':
         'Outils disponibles pendant l\'évaluation d\'une production.',
     'pref-outils-acp':

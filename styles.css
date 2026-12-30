@@ -7236,7 +7236,7 @@ a.soutien-action:focus {
     font-weight: 600;
 }
 
-/* L'option « Afficher les chaînes d'étapes » décochée (Préférences › Expérience visuelle) :
+/* L'option « Afficher les chaînes d'étapes » décochée (Réglages › Préférences) :
    aucune chaîne, celle du Trimestre comprise (ChaineEtapes.afficherToutes). */
 body.chaines-etapes-masquees .barre-convergence {
     display: none;
