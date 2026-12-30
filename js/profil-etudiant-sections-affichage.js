@@ -3742,8 +3742,8 @@ function _genererNoteSessionSommative(da) {
         const total = comptees.reduce((t, r) => t + r.ponderation, 0);
         const somme = comptees.reduce((t, r) => t + r.note * r.ponderation, 0);
         if (total > 0 && typeof moyenneAffichee === 'number' && Math.abs(somme / total - moyenneAffichee) < 0.05) {
-            const termes = comptees.map(r => `${formaterNoteNombre(r.note)} × ${r.ponderation}`).join(' + ');
-            calculHtml = `(${termes}) ÷ ${total} = <strong>${formaterNotePourcentage(moyenneAffichee)}</strong>`;
+            const termes = comptees.map(r => `${formaterNoteNombre(r.note)} × ${formaterNombre(r.ponderation)}`).join(' + ');
+            calculHtml = `(${termes}) ÷ ${formaterNombre(total)} = <strong>${formaterNotePourcentage(moyenneAffichee)}</strong>`;
         }
     }
 
