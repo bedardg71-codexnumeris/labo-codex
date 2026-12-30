@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.314 (30 déc. 2026 : demandes n° 379 et 380).
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.314.0 », à valider par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 8 h 43 (Toronto), tels que soumis à 7 h 29.
             version: '1.314',
             couleur: 'vert',
             titre: 'Un seul accueil et une démarche pour construire ta note',

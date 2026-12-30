@@ -4,7 +4,9 @@
 
 FUSION ET MISE EN LIGNE : PAS approuvées à l'écriture de ce mandat. Grégoire a demandé l'assemblage seulement (29 déc., 23 h 16) ; son accord de mise en ligne de cette nuit-là valait pour la 1.313.0. S'il les approuve, elles se font par le fil d'assemblage, depuis le nuage, jamais par ta session. Ne lance rien avant le mot de Grégoire dans ta session.
 
-AVANT LE VERDICT, deux réponses de Grégoire sont attendues : les Nouvelles, et son essai sur l'iPad du sélecteur « Vue concise | Vue détaillée ». Une retouche de l'application après le verdict obligerait à le rejouer.
+AVANT LE VERDICT : Grégoire a validé les Nouvelles et son essai du sélecteur « Vue concise | Vue détaillée » sur l'iPad le 30 déc., 8 h 43 (Toronto). Une retouche de l'application après le verdict obligerait à le rejouer.
+
+À REGARDER AU VERDICT : trois bancs rouges sous WebKit de Linux avec la 1.314.0, verts en tout ou en partie au passage GitHub de la 1.313.0, et rouges aussi en 1.313.0 quand on les rejoue dans le nuage : `codex-de-depart-2026-11-20` (le rappel de sauvegarde couvre le panneau), `planif-modele-ia-963:85` (un nœud de la carte remonte de 36 px), `tampons-observation-lot-1-regler` (délai de 30 s). Rouges sur le Mac, ils se comparent à la 1.313.0 avant toute conclusion.
 
 ```
 Mandat : verdict WebKit de la 1.314.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. Mémoire du Mac : 16 Go ; la garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
