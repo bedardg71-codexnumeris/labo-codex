@@ -48,8 +48,8 @@ const stock = (page) => page.evaluate(() => window.db.getSync('dossiersService',
 
 async function creerLeService(page) {
     await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
-    const porte = page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' });
-    await porte.getByRole('button', { name: 'Commencer' }).click();
+    const porte = page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' });
+    await porte.click();
     await page.locator('#rencontres-dateDebut').fill('2026-08-24');
     await page.locator('#rencontres-dateFin').fill('2026-12-18');
     await page.locator('#rencontres-nomService').fill('Aide en français (fictif)');

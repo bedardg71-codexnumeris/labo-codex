@@ -123,7 +123,7 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         await page.keyboard.press('Escape');
         // D'abord par la carte de l'accueil : les trois questions sont dans Suivi. Puis par le menu : elles passent dans l'hôte
         // de la vue, et ne restent pas en double dans Suivi (leurs champs ont un identifiant, lu par la création).
-        await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
+        await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
         await expect(page.locator('#conteneurRencontres #rencontres-nomService')).toBeVisible();
         await page.locator('#entete-menu-bouton').click();
         await ligneOrtho(page).click();
@@ -133,8 +133,8 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         await page.locator('#ortho-revenir').click();
         await expect(page.locator('#section-accueil')).toBeVisible();
         await expect(page.locator('.entete .navigation-principale')).toBeVisible();
-        await expect(page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' })).toBeVisible();
-        await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
+        await expect(page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' })).toBeVisible();
+        await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
         await expect(page.locator('#conteneurRencontres #rencontres-nomService')).toBeVisible();
         await expect(page.locator('#rencontres-nomService')).toHaveCount(1);
         await repondreAuxTroisQuestions(page);
@@ -207,7 +207,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await expect(ligneOrtho(page)).toBeVisible();
             await menuTient(page);   // D1 — le menu de la vue étendue, toutes ses lignes
             await page.keyboard.press('Escape');
-            await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
+            await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
             await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour tenir tes rencontres ici, l\'application a besoin de trois choses. Elle crée ensuite ton service, visible dans Cadre, tel quel.');
             await repondreAuxTroisQuestions(page);
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);

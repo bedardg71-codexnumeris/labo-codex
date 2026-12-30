@@ -806,54 +806,6 @@
             margin: 0 0 10px;
         }
 
-        /* « Par où commencer ? » (L'accueil épuré, 7 nov. 2026) : les trois portes (28 oct. 2026) vivent
-           DANS « À propos », qui est une carte. Elles n'ont donc pas de boîte à elles (jamais de carte
-           dans une carte) : trois colonnes égales séparées par un filet, et un vrai bouton chacune. */
-        .accueil-portes {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-        }
-        .accueil-porte {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            padding: 4px 20px 4px;
-        }
-        .accueil-porte:first-child {
-            padding-left: 0;
-        }
-        .accueil-porte + .accueil-porte {
-            border-left: 1px solid var(--bordure-claire);
-        }
-        .accueil-porte-titre {
-            font-weight: 600;
-            color: var(--texte-principal);
-            font-size: var(--taille-base);
-        }
-        .accueil-porte-desc {
-            margin: 4px 0 12px;
-            font-size: var(--taille-petit);
-            color: var(--texte-secondaire);
-            line-height: 1.4;
-        }
-        .accueil-porte-bouton {
-            margin-top: auto;
-            min-height: 44px;
-        }
-        /* Sous 820 px, les colonnes s'empilent et les filets deviennent horizontaux. */
-        @media (max-width: 819px) {
-            .accueil-portes {
-                grid-template-columns: 1fr;
-            }
-            .accueil-porte {
-                padding: 14px 0;
-            }
-            .accueil-porte + .accueil-porte {
-                border-left: none;
-                border-top: 1px solid var(--bordure-claire);
-            }
-        }
-
         /* Les neuf tâches (7 nov. 2026) : trois colonnes tant que chaque carte garde 260 px,
            sinon deux, puis une. Le max() plafonne à trois colonnes sur les grands écrans. */
         .accueil-grille-actions {
@@ -12211,7 +12163,7 @@
     <script src="js/accueil-demarches.js?v=20261230c" type="text/luciole"></script> <!-- « Tes démarches (étape par étape) » (29 déc.) : lit VueSimple au dessin, pas au chargement -->
     <script src="js/accueil-outils.js?v=20261230c" type="text/luciole"></script> <!-- « Tes outils », à composer soi-même (27 déc.) : la banque de cartes, le rangement et les gestes ; avant accueil-aujourdhui.js, qui l’appelle -->
     <script src="js/accueil-aujourdhui.js?v=20261230c" type="text/luciole"></script> <!-- Captation retirée (22 déc.) · « Aujourd’hui » (8 déc.) ; la salutation (10 déc.) · « Aujourd’hui » (8 déc.) ; la salutation (10 déc.) ; le temps estimé d’« En attente » (14 déc.) -->
-    <script src="js/accueil.js?v=20261230c" type="text/luciole"></script> <!-- Navigateur trop ancien (23 déc.) : le bandeau calme de l’accueil · La démo depuis la vue d’orthopédagogie (14 déc.) : « Explorer la démo » ouvre le service d’orthopédagogie fictif · Le passage à app.luciole.org (10 déc.) : « Ouvrir un codex… » d’abord, à la nouvelle adresse, l’espace vide · Orthopédagogie, lot 1 (2 déc.) : le chemin de la carte dit « Orthopédagogie » · La bulle revient tant qu’aucun de ses deux boutons n’est touché (1er déc., Grégoire) · L’entrée dans la démo en une bulle (30 nov.) : « Tu es dans la démo » remplace la fenêtre « Données démo » à la première entrée · « À propos » : texte révisé, « Joindre la communauté » (16 nov.) · « Commencer » lance le parcours « Mettre ta classe en place » (9 nov.) · Le texte de l’accueil (28 oct. au soir), remplacé en entier par Grégoire · Trois portes d’entrée (28 oct.) · Les textes des cartes de l’accueil (19 oct.), arrêtés par Grégoire · Refonte nav SP5 : data-param calendrier -->
+    <script src="js/accueil.js?v=20261230d" type="text/luciole"></script> <!-- Navigateur trop ancien (23 déc.) : le bandeau calme de l’accueil · La démo depuis la vue d’orthopédagogie (14 déc.) : « Explorer la démo » ouvre le service d’orthopédagogie fictif · Le passage à app.luciole.org (10 déc.) : « Ouvrir un codex… » d’abord, à la nouvelle adresse, l’espace vide · Orthopédagogie, lot 1 (2 déc.) : le chemin de la carte dit « Orthopédagogie » · La bulle revient tant qu’aucun de ses deux boutons n’est touché (1er déc., Grégoire) · L’entrée dans la démo en une bulle (30 nov.) : « Tu es dans la démo » remplace la fenêtre « Données démo » à la première entrée · « À propos » : texte révisé, « Joindre la communauté » (16 nov.) · « Commencer » lance le parcours « Mettre ta classe en place » (9 nov.) · Le texte de l’accueil (28 oct. au soir), remplacé en entier par Grégoire · Trois portes d’entrée (28 oct.) · Les textes des cartes de l’accueil (19 oct.), arrêtés par Grégoire · Refonte nav SP5 : data-param calendrier -->
     <!-- Guidage contextuel démo (Chantier 4) -->
 
     <!-- Changelog dynamique -->
@@ -12237,15 +12189,15 @@
          chaque fichier appelle window.accompagnement.ajouterEntrees() directement. -->
     <script src="js/accompagnement-contenu-hover.js?v=20261228a" type="text/luciole"></script> <!-- « Effacer Luciole de cet appareil » (22 déc.) : sa bulle · 1.276, lot C (15 déc.) : les bulles d’« Effacer la saisie » et du mode Évaluer disent la deuxième barre · « Signaler » (2 déc.) : la bulle dit 100 actions · Groupe 2 (9 nov.) : la non-participation ne dit plus « présent·e » seulement (textes validés par Grégoire) · Les palettes, une même famille § 4 (2 nov.) : un seul verrou, « Verrouiller » / « Déverrouiller », le cadenas de l’en-tête retiré · Consigne du 31 oct., partie F : même en-tête aux trois palettes, ↔ et ↕ en texte sur l’iPad · Lot 2 des seuils (30 oct.) : le niveau RàI · #1152, retouche du lot 5 (29 oct.) : la reprise ciblée n’est plus offerte ; HEIC selon le navigateur · #1152, lot 5 (29 oct.) : « étudiant·e » dans les écrans d’enseignant · #1152, lot 5 (29 oct.) : les bulles du Labo et de l’Animation, « Exporter ma config », les niveaux RàI · #1156 (25 oct.) : les bulles « Tout importer » des échelles et des productions disent « dans ta bibliothèque » · #1151 (24 oct.) : la bulle du menu de l'élève dit ‹ et › · #1120, lot 2 (20 oct.) : les bulles du barème, C2 · L’aide d’« Apporter mon matériel » (19 oct.) : bulle du menu réécrite, onze bulles neuves · « Apporter mon matériel », étape 7 (17 oct.) : bulle validée par Grégoire · « Apporter mon matériel » lot 1 (16 oct.) : texte de l'info-bulle nav-conception-materiel · Lot 1 de la carte (8 oct.) : infobulle du zoom, menu « Vue » · Lot I bis (30 sept.) : infobulles de la carte Ouverture et partage · Clé orga-vue-calendrier retirée avec la vue (lot 2, 6 août) -->
     <script src="js/accompagnement-contenu-popup.js?v=20261222b" type="text/luciole"></script> <!-- 30 nov. : « Informations confidentielles », le premier bloc accepté par Grégoire ; « Données démo » sans sa description ni « Le parcours en trois temps » · Échelles (29 nov.) : une seule fenêtre d'aide, « Les échelles de performance », trois textes acceptés · Lot « Les deux parcours », partie 1 (9 nov.) : la fiche « Visite guidée » retirée, plus rien ne l’ouvrait · Lot 2 des seuils (30 oct.) : le niveau RàI · Le guidage de la démo (29 oct.) : la fenêtre « Données démo » validée · #1152, retouche du lot 5 (29 oct.) : la reprise ciblée et la cartouche verrouillée parties · #1152, lot 5 (29 oct.) : « étudiant·e » dans les écrans d’enseignant · #1152, lot 5 (29 oct.) : les aides « i » d’Annoter et évaluer, des grilles, des interventions · #1158, retouche (25 oct.) : l’aide courte de la fenêtre des tampons, validée par Grégoire · #1157, retouche (25 oct.) : l’aide « Comment fonctionne la bibliothèque » validée par Grégoire · #1152, lot 1 (24 oct.) : noms d’exemple fictifs dans « Formats de noms reconnus » (D10) · 24 oct. : l’aide de la fenêtre d’aperçu, « Ce que contient le fichier » · #1120, lot 2 (20 oct.) : l’aide « i » du barème, les trois types (C1) · L’aide d’« Apporter mon matériel » (19 oct.) : l’aide « i » conception-materiel · Lot I bis (30 sept.) : aide de la fenêtre des clés retirée · Beta 99.42 b0512-0738 : #277 retrait entrée modal-reparation -->
-    <script src="js/accompagnement-contenu-terme.js?v=20261229a" type="text/luciole"></script> <!-- Ajout du 6 déc., 3 h 10 : mots validés · Échelle de performance (22 nov.) : « 0 – Aucun » en tête · Lot « Les deux parcours », partie 1 (9 nov.) : « Aide dans les pages » et « Parcours assisté », textes validés par Grégoire · Les palettes, une même famille § 4 (2 nov.) : un seul verrou, « Verrouiller » / « Déverrouiller », le cadenas de l’en-tête retiré · Lot 2 des seuils (30 oct.) : le niveau RàI · #1152, lot 5 (29 oct.) : le glossaire : Exploration des pratiques, cours, groupe-cours, production ; « étudiant·es » · #1152, lot 3, retouche (28 oct.) : « en haut de l’écran », SRPNF validé · #1152, lot 3 (28 oct.) : le seul glossaire, le statique y est versé, les chemins aux libellés de config.js · #1120, lot 2 (20 oct.) : « Barème » et « Tranche » au lexique, A3 et A4 · L’aide d’« Apporter mon matériel » (19 oct.) : six termes des étiquettes -->
+    <script src="js/accompagnement-contenu-terme.js?v=20261230a" type="text/luciole"></script> <!-- Ajout du 6 déc., 3 h 10 : mots validés · Échelle de performance (22 nov.) : « 0 – Aucun » en tête · Lot « Les deux parcours », partie 1 (9 nov.) : « Aide dans les pages » et « Parcours assisté », textes validés par Grégoire · Les palettes, une même famille § 4 (2 nov.) : un seul verrou, « Verrouiller » / « Déverrouiller », le cadenas de l’en-tête retiré · Lot 2 des seuils (30 oct.) : le niveau RàI · #1152, lot 5 (29 oct.) : le glossaire : Exploration des pratiques, cours, groupe-cours, production ; « étudiant·es » · #1152, lot 3, retouche (28 oct.) : « en haut de l’écran », SRPNF validé · #1152, lot 3 (28 oct.) : le seul glossaire, le statique y est versé, les chemins aux libellés de config.js · #1120, lot 2 (20 oct.) : « Barème » et « Tranche » au lexique, A3 et A4 · L’aide d’« Apporter mon matériel » (19 oct.) : six termes des étiquettes -->
     <!-- Lot « Les deux parcours » (8 nov. 2026) : le moteur des parcours, le panneau « Assistance », puis les parcours dans l'ordre du panneau -->
-    <link rel="stylesheet" href="css/accueil-aujourdhui.css?v=20261230c"> <!-- Navigateur trop ancien (23 déc.) · « Aujourd’hui » (8 déc.) ; la salutation (10 déc.) ; l’en-tête de l’iPad vertical (police Luciole) -->
+    <link rel="stylesheet" href="css/accueil-aujourdhui.css?v=20261230d"> <!-- Navigateur trop ancien (23 déc.) · « Aujourd’hui » (8 déc.) ; la salutation (10 déc.) ; l’en-tête de l’iPad vertical (police Luciole) -->
     <link rel="stylesheet" href="css/parcours.css?v=20261225b"> <!-- Les jalons retirés (1er déc.) : la règle qui les cachait pendant un parcours · « Nous faisons » de « Mettre ta classe en place » (19 nov.) : la flèche des gestes à faire (parcours-bulle-ligne--a-faire), la parenthèse d’une consigne hors du gras -->
     <link rel="stylesheet" href="css/palette-sous-bois.css?v=20261214lue"> <!-- Luciole (8 déc.) : la palette Sous-bois, sombre et clair ; chargée en dernier -->
     <script src="js/parcours-moteur.js?v=20261229d" type="text/luciole"></script> <!-- La bulle à quelques px de sa cible (20 déc.) : le départ de la flèche recule le long de la bulle · Lot ortho-3 (2 déc.) : trois réglages facultatifs d’une définition (`entree`, `verbe`, `sansSuite`) · Les jalons retirés (1er déc.) : le lancement ne ferme plus leur bandeau · 22 nov. (15 h) : le halo exposé au relevé · `serrer`, la Liste défile de côté vers « Actions », le halo de la pulsation évité · 22 nov. : `lieuVerbe` (« Tu es revenu·e dans ») · « Nous faisons » de « Mettre ta classe en place » (19 nov.) : les gestes de premier niveau fléchés, la parenthèse d’une consigne hors du gras -->
     <script src="js/assistance.js?v=20261216r" type="text/luciole"></script> <!-- Lot 3 de l’orthopédagogie (7 déc.) : dans la vue, le seul parcours de la vue · Publication des parcours (23 nov.) : les parcours 2 à 8 ouverts pour de vrai (PARCOURS_OUVERTS) · 22 nov. : « Refaire » d'un modèle qui sait défaire ce qu'il a posé (`defaireModele`) -->
     <script src="js/parcours-decouvrir.js?v=20261229d" type="text/luciole"></script>
-    <script src="js/parcours-classe.js?v=20261215b" type="text/luciole"></script> <!-- « Nous faisons » réécrit avec Grégoire (19 nov.) : les huit bulles et la variante de la septième ; « tu assembles » dans « Je regarde » -->
+    <script src="js/parcours-classe.js?v=20261230a" type="text/luciole"></script> <!-- « Nous faisons » réécrit avec Grégoire (19 nov.) : les huit bulles et la variante de la septième ; « tu assembles » dans « Je regarde » -->
     <script src="js/parcours-evaluer.js?v=20261224c" type="text/luciole"></script> <!-- « Je regarde », étape 2 (22 nov.) : la bulle évite la carte de l’exemple et « Suivant → », pas les six cartes · Après « Par standards » (22 nov.) : quatre phrases du parcours 3, SEL et STD (textes validés par Grégoire) · Parcours 3 (9 nov.) : « Évaluer une première production » ; le menu « Cartouche » amené dans la vue (17 h 52) ; la cartouche nommée par la production (15 h 55) ; la ligne du panneau, l’échelle à la fiche (13 h 37) · Parcours 3 (9 nov.) : « Évaluer une première production » ; le modèle évalue toujours Yack Amical (17 nov.) ; le menu « Cartouche » amené dans la vue (17 h 52) ; la cartouche nommée par la production (15 h 55) ; la ligne du panneau, l’échelle à la fiche (13 h 37) -->
     <script src="js/parcours-recevoir.js?v=20261228b" type="text/luciole"></script> <!-- 1.276, lot C (15 déc.) : « Paramètres » est un menu de la deuxième barre, le verrou est à côté d’« Évaluer ▾ » · 1.276, lot B (15 déc.) : le témoin du mode Évaluer est la palette Évaluation · 27 nov. : « La liste » désigne une ligne « Importé » · « Ta rétroaction » compte le verrou déjà posé de l’évaluation ouverte · 22 nov., 15 h : « Ce parcours suit des productions évaluées… » à la première bulle · Parcours 4 (9 nov.) : « Recevoir les productions, rendre tes rétroactions » ; l’étape 2 nomme les zones par leur titre (17 h 58) ; deux textes et la bulle sous les colonnes (15 h 55) ; la reprise des étapes 4 à 7, l’export téléchargé (relecture neuve) · « Nous faisons » réécrit avec Grégoire (19 nov.) : les neuf bulles en lignes, les deux voies · Parcours 4 (9 nov.) : « Recevoir les productions, rendre tes rétroactions » ; ses crochets pour le modèle (17 nov.) ; l’étape 2 nomme les zones par leur titre (17 h 58) ; deux textes et la bulle sous les colonnes (15 h 55) ; la reprise des étapes 4 à 7, l’export téléchargé (relecture neuve) -->
     <script src="js/parcours-recevoir-modele.js?v=20261226c" type="text/luciole"></script> <!-- 1.276, lot C (15 déc.) : commentaire seulement · 1.276, lot A (15 déc.) : la bulle 7 vise les outils de la deuxième barre · 22 nov., 15 h : « Ce parcours suit des productions évaluées… » à la première bulle · « Je regarde », bulle 6 : « tu y poses tes marques » (19 nov.) ; le modèle ne prend plus le lieu du parcours · Le modèle de « Recevoir » (« Je regarde », 17 nov.) : textes provisoires ; ses copies, js/materiel-copies-deux-rives.js, se chargent à la demande -->
@@ -12271,7 +12223,7 @@
     <script src="js/vue-simple.js?v=20261230c" type="text/luciole"></script> <!-- Captation retirée (22 déc.) · Ajout du 6 déc., 3 h 10 : mots validés · En points, la phrase des résultats retenus (7 déc., mot proposé) · Lot 3 de l’orthopédagogie (7 déc.) : l’Aide ouverte depuis la vue d’orthopédagogie ne ramène pas la vue simple · Fermer la notation (4 déc.) : deux mots proposés (réglage non offert en vue simple) · « À l’essai » (21 nov.) : la carte lit la constante commune · « Par standards » à l’essai (21 nov.) : le modèle, les cibles, le tableau, la note · Vue simple (9 nov. 2026) : l'écran ; après main.js, qui câble la navigation -->
     <script src="js/orthopedagogie/mois-seances.js?v=20261224b" type="text/luciole"></script> <!-- 1.290, lot D (23 déc.) : le mois des séances, dans l’Accueil de la vue des services d’aide (choix « Semaine » / « Mois »), en lecture seule ; avant accueil-ortho.js, qui l’appelle -->
     <script src="js/orthopedagogie/accueil-ortho-faits.js?v=20261227c" type="text/luciole"></script> <!-- 1.304, lot C (25 déc.) : les faits des cartes de l’accueil des services selon le moment du trimestre, en lecture seule ; avant accueil-ortho.js, qui les écrit -->
-    <script src="js/orthopedagogie/accueil-ortho.js?v=20261227d" type="text/luciole"></script> <!-- (8 déc.) : l’accueil de la vue d’orthopédagogie, en lecture seule  -->
+    <script src="js/orthopedagogie/accueil-ortho.js?v=20261230a" type="text/luciole"></script> <!-- (8 déc.) : l’accueil de la vue d’orthopédagogie, en lecture seule  -->
     <script src="js/orthopedagogie/bilan-centre-aide.js?v=20261224b" type="text/luciole"></script> <!-- 14 déc. : la ligne « Rencontres sans nom », les rencontres ponctuelles comptées · Centre d’aide, lot G (11 déc.) : le bilan du trimestre, en lecture seule -->
     <script src="js/orthopedagogie/bilan-individuel.js?v=20261224b" type="text/luciole"></script> <!-- Lot F (14 déc.) : le bilan individuel d’un épisode, à copier-coller, en lecture seule (les deux types) -->
     <script src="js/orthopedagogie/dossier-anonyme.js?v=20261227c" type="text/luciole"></script> <!-- 23 déc. : le fichier anonymisé offert avant de détruire un dossier d'aide -->

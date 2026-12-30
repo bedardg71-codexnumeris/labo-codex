@@ -66,8 +66,8 @@ async function tientDansLaLargeur(page) {
 async function creerLeService(page) {
     await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
     await expect(page.locator('#section-accueil')).toBeVisible();
-    const porte = page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' });
-    await porte.getByRole('button', { name: 'Commencer' }).click();
+    const porte = page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' });
+    await porte.click();
     await expect(page.locator('#suivi-rencontres')).toBeVisible();
     await expect(page.locator('#rencontres-titre')).toHaveText('Services d’aide');   // posé par rencontres.js depuis le point unique
     await expect(page.locator('#sous-navigation')).toContainText('Services d’aide');
