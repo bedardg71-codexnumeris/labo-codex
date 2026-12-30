@@ -13,8 +13,11 @@
        enRoute(e)     vrai quand le plus gros est réglé : la démarche peut se replier
        ouvrir(id)     l'écran d'une étape
        dates(e)       vrai quand la ligne qui demande les dates du trimestre a sa place ; `poserLesDates()`, où elles se posent
-     et `suite`, l'étape et le mot du bouton de la rangée repliée. Une démarche qui recommence à chaque objet (une grille)
-     fournira ses propres fonctions.
+     et `suite`, l'étape et le mot du bouton de la rangée repliée.
+     Une démarche qui recommence à chaque objet (une grille) a de plus :
+       parObjet       vrai : elle se replie sans attendre les dates, et ne pousse jamais l'agenda vers le bas
+       titreReplie()  le nom de la rangée repliée (« ‹grille› est prête »)
+       enChantier()   vrai quand un objet est commencé ; `recommencer()` le laisse et repart ; `autre`, le mot de ce geste
 
    DONNÉE : `demarchesAccueil` (globale), { version: 1, cartes: [identifiants] }. Seul écrivain : ce module, sur un geste,
      et une fois à la première ouverture ou au passage depuis l'ancienne vue simple (`mettreEnPlace`). Absente : aucune
@@ -32,7 +35,7 @@
     const MOTS = Object.freeze({
         // VALIDÉS par Grégoire, 29 déc. 2026, 16 h 58
         titre: 'Tes démarches', precision: '(étape par étape)',
-        banque: 'Démarches (étape par étape)',
+        banque: 'Démarches (accomplir une tâche, étape par étape)',   // ↻ 30 déc. 2026, 11 h 47 : formule de Grégoire
         voir: 'Voir les étapes', replier: 'Replier',
         dates: 'Pose les dates de ton trimestre pour voir ton agenda ici.',
         // PROPOSÉS, à valider
@@ -43,6 +46,8 @@
     });
 
     const VS = () => window.VueSimple;
+    const DG = () => window.DemarcheGrille;
+    const DC = () => window.DemarcheCartouche;
     const faite = (etapes, id) => etapes.some((e) => e.id === id && e.faite);
 
     const DEMARCHES = Object.freeze([
@@ -56,6 +61,36 @@
             dates: (etapes) => faite(etapes, 'classe'),
             poserLesDates: () => VS().poserLesDates(),
             suite: Object.freeze({ etape: 'resultats', mot: () => VS().MOTS.pratiqueSuite })
+        }),
+        // 30 déc. 2026 : une grille à la fois, « Construire une grille » (js/demarche-grille.js).
+        Object.freeze({
+            id: 'construire-une-grille',
+            titre: 'Construire une grille',
+            parObjet: true,
+            phrase: () => (DG().nomEnChantier() ? DG().MOTS.enChantier(DG().nomEnChantier()) : DG().MOTS.phrase),
+            titreReplie: () => DG().MOTS.prete(DG().nomEnChantier()),
+            etapes: () => DG().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DG().aller(etape),
+            dates: () => false,
+            enChantier: () => !!DG().nomEnChantier(),
+            autre: () => DG().MOTS.autre,
+            recommencer: () => DG().recommencer()
+        }),
+        // 30 déc. 2026 : « Construire une cartouche » (js/demarche-cartouche.js). Associée, elle est prête, même incomplète.
+        Object.freeze({
+            id: 'construire-une-cartouche',
+            titre: 'Construire une cartouche',
+            parObjet: true,
+            phrase: () => (DC().nomEnChantier() ? DC().MOTS.enChantier(DC().nomEnChantier()) : DC().MOTS.phrase),
+            titreReplie: () => DC().MOTS.prete(DC().nomEnChantier()),
+            etapes: () => DC().etapes(),
+            enRoute: (etapes) => faite(etapes, 'relecture'),
+            ouvrir: (etape) => DC().aller(etape),
+            dates: () => false,
+            enChantier: () => !!DC().nomEnChantier(),
+            autre: () => DC().MOTS.autre,
+            recommencer: () => DC().recommencer()
         })
     ]);
 
@@ -149,6 +184,9 @@
 
     const boutonPliHTML = (demarche, ouvert) => `<button type="button" class="auj-lien aud-pli" data-action="AccueilDemarches.plier" data-param="${esc(demarche.id)}" aria-expanded="${ouvert}">${ouvert ? MOTS.replier : MOTS.voir}</button>`;
 
+    /** « Construire une autre grille » : l'objet commencé reste où il est rangé, la démarche repart. */
+    const boutonAutreHTML = (demarche, classe) => `<button type="button" class="btn ${classe} aud-bouton" data-action="AccueilDemarches.recommencer" data-param="${esc(demarche.id)}">${esc(demarche.autre())}</button>`;
+
     function ouverteHTML(demarche, etapes, pliable, datesPosees) {
         const laProchaine = prochaine(etapes);
         const cartes = etapes.map((e, i) => etapeHTML(demarche, e, i, laProchaine, i > 0 && etapes[i - 1].faite)).join('');
@@ -156,15 +194,17 @@
             ? `<p class="aud-dates"><span>${MOTS.dates}</span> <button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.poserLesDates" data-param="${esc(demarche.id)}">${MOTS.datesLien}</button></p>` : '';
         return `<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3>${pliable ? boutonPliHTML(demarche, true) : ''}</div>
             <p class="auj-attenue aud-phrase">${esc(demarche.phrase())}</p>
-            <ol class="aud-etapes">${cartes}</ol>${dates}`;
+            <ol class="aud-etapes${etapes.length === 3 ? ' aud-etapes--trois' : ''}">${cartes}</ol>${dates}${demarche.parObjet && demarche.enChantier() ? `<p class="aud-dates">${boutonAutreHTML(demarche, 'btn-neutre')}</p>` : ''}`;
     }
 
     /** Repliée : une rangée, avec les étapes et leur avancement. */
     function replieeHTML(demarche, etapes) {
         const maillons = etapes.map((e) => `<li class="aud-maillon${e.faite ? ' aud-etape--faite' : ''}"><button type="button" class="aud-maillon-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + e.id)}">
             <span class="aud-rang">${e.faite ? COCHE : ''}</span><span>${esc(e.titre)}${e.etat ? ` <span class="aud-maillon-etat">${esc(e.etat)}</span>` : ''}${e.faite ? '<span class="u-lecteur-ecran">, faite</span>' : ''}</span></button></li>`).join('');
-        return `${pastilleHTML(demarche)}<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3>
-                <span class="aud-gestes">${boutonPliHTML(demarche, false)}<button type="button" class="btn btn-principal aud-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + demarche.suite.etape)}">${esc(demarche.suite.mot())}</button></span></div>
+        const suite = demarche.parObjet ? boutonAutreHTML(demarche, 'btn-neutre')
+            : `<button type="button" class="btn btn-principal aud-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + demarche.suite.etape)}">${esc(demarche.suite.mot())}</button>`;
+        return `${pastilleHTML(demarche)}<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.parObjet ? demarche.titreReplie() : demarche.titre)}</h3>
+                <span class="aud-gestes">${boutonPliHTML(demarche, false)}${suite}</span></div>
             <ol class="aud-maillons">${maillons}</ol>`;
     }
 
@@ -179,8 +219,8 @@
         let toutesRepliables = true;
         const blocs = montrees.map((d) => {
             const etapes = d.etapes();
-            const pliable = datesPosees && d.enRoute(etapes);
-            if (!pliable) toutesRepliables = false;
+            const pliable = (datesPosees || !!d.parObjet) && d.enRoute(etapes);
+            if (!pliable && !d.parObjet) toutesRepliables = false;
             const repliee = pliable && !deplis.has(d.id);
             return `<div${repliee ? ' class="aud-demarche--repliee"' : ''} data-demarche="${esc(d.id)}">${repliee ? replieeHTML(d, etapes) : ouverteHTML(d, etapes, pliable, datesPosees)}</div>`;
         }).join('');
@@ -270,11 +310,20 @@
         if (demarche) demarche.ouvrir(etape);
     }
 
+    /** Une démarche par objet repart : le prochain dessin montre sa première étape. */
+    function recommencer(id) {
+        const demarche = parId(id);
+        if (!demarche || !demarche.recommencer) return;
+        demarche.recommencer();
+        deplis.delete(id);
+        redessiner(`[data-demarche="${id}"] .btn-principal`);
+    }
+
     /** L'écran de la démarche où les dates du trimestre se posent. */
     function poserLesDates(id) {
         const demarche = parId(id);
         if (demarche) demarche.poserLesDates();
     }
 
-    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, retirer, plier, ouvrir, poserLesDates, pur: { rangees, avecOuSans, prochaine } };
+    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, retirer, plier, ouvrir, recommencer, poserLesDates, pur: { rangees, avecOuSans, prochaine } };
 })();

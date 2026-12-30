@@ -483,7 +483,9 @@ async function afficherMatriceRetroaction() {
     // en %). Les bornes se lisent sur l'échelle SOURCE, comme ses couleurs ci-dessous ; la
     // copie que porte la cartouche (code, nom) ne change pas, ni la clé `critereId_niveau` :
     // rien de ce qui voyage ne bouge. Sans bornes (copie seule), le nom du niveau.
-    const enPaliers = grilleEstAnalytique(await grilleDeCartouche(cartoucheActuel.grilleId));
+    const grilleLiee = await grilleDeCartouche(cartoucheActuel.grilleId);
+    const enPaliers = grilleEstAnalytique(grilleLiee);
+    const algorithmiques = idsAlgorithmiques(cartoucheActuel.grilleId, [grilleLiee]);   // leurs cases ne comptent pas (30 déc. 2026)
 
     // Les colonnes : celles de l'échelle source (ses couleurs, ses bornes), sinon la copie que porte la
     // cartouche — par `niveauxDeLaMatrice`, que la chaîne des étapes compte aussi (#1149, lot 3b).
@@ -539,7 +541,7 @@ async function afficherMatriceRetroaction() {
         const nomCritereEchappe = echapperHtml(critere.nom);
         html += `
                 <tr>
-                    <td>${nomCritereEchappe}</td>
+                    <td>${nomCritereEchappe}${algorithmiques.has(critere.id) ? `<br><small>${echapperHtml(NOTE_CRITERE_ALGORITHMIQUE)}</small>` : ''}</td>
         `;
 
         // Cellules des commentaires - UTILISER niveauxAffichage au lieu de cartoucheActuel.niveaux
@@ -553,7 +555,7 @@ async function afficherMatriceRetroaction() {
                     <td>
                         <textarea id="comm_${echapperHtml(key)}"
                                   data-critere="${echapperHtml(critere.id)}"
-                                  data-niveau="${echapperHtml(niveau.code)}"
+                                  data-niveau="${echapperHtml(niveau.code)}"${algorithmiques.has(critere.id) ? ' data-hors-compte' : ''}
                                   placeholder="Commentaire pour ${nomCritereEchappe} - ${nomNiveauEchappe}"
                                   data-on-change="sauvegarderCommentaire" data-param="${echapperHtml(key)}">${commentaireEchappe}</textarea>
                     </td>
@@ -1114,20 +1116,23 @@ async function sauvegarderCartouche() {
  * cartouche (ou, en création, ce que montrent ses deux menus), les grilles, les échelles, les
  * productions que le menu des productions montre. « Commentaires » compte les cases que la matrice
  * montre (critères de la cartouche × colonnes de `niveauxDeLaMatrice`) ; incomplète, elle reste
- * « à régler », sans couleur d'alerte.
+ * « à régler », sans couleur d'alerte. Les cases d'un critère ALGORITHMIQUE ne comptent pas (Grégoire,
+ * 30 déc. 2026, 12 h 36) : son commentaire s'écrit à partir du comptage effectué.
  */
 function etapesChaineCartouche(cartouche, grilles, echelles, productions) {
     const c = cartouche || {};
     const nbCriteres = criteresNommesDeLaGrille(c.grilleId, grilles);
     const colonnes = niveauxDeLaMatrice(c, echelles);
-    const { total, remplies } = casesDeLaMatrice(c, colonnes);
+    const algorithmiques = idsAlgorithmiques(c.grilleId, grilles);
+    const { total, remplies } = casesDeLaMatrice(c, colonnes, algorithmiques);
+    const rienAEcrire = total === 0 && colonnes.length > 0 && algorithmiques.size > 0;
     const nbProd = c.id ? (productions || []).filter(p => p && p.cartoucheId === c.id).length : 0;
     return [
         { id: 'grille', libelle: 'Grille', reglee: nbCriteres > 0,
           info: nbCriteres === 0 ? 'aucun' : nbCriteres + (nbCriteres > 1 ? ' critères' : ' critère') },
         { id: 'echelle', libelle: 'Échelle', reglee: !!c.echelleId,
           info: !c.echelleId ? 'à choisir' : colonnes.length + (colonnes.length > 1 ? ' niveaux' : ' niveau') },
-        { id: 'commentaires', libelle: 'Commentaires', reglee: total > 0 && remplies === total,
+        { id: 'commentaires', libelle: 'Commentaires', reglee: rienAEcrire || (total > 0 && remplies === total),
           info: total === 0 ? 'aucune case' : remplies + ' sur ' + total },
         { id: 'production', libelle: 'Production', arrivee: true, reglee: nbProd > 0,
           info: nbProd === 0 ? 'aucune' : nbProd + ' prod.' }
@@ -1141,9 +1146,18 @@ function criteresNommesDeLaGrille(grilleId, grilles) {
     return grille ? (grille.criteres || []).filter(cr => cr && String(cr.nom == null ? '' : cr.nom).trim()).length : 0;
 }
 
-/** Les cases de la matrice (critères de la cartouche × colonnes) et celles qui portent un commentaire non vide. */
-function casesDeLaMatrice(cartouche, colonnes) {
-    const criteres = cartouche.criteres || [];
+/** Texte de Grégoire (30 déc. 2026, 12 h 36), en minuscule après le nom du critère dans la démarche. */
+const NOTE_CRITERE_ALGORITHMIQUE = 'Son commentaire s’écrit à partir du comptage effectué.';
+
+/** Les identifiants des critères algorithmiques de la grille (par id, puis par `idOriginal`). */
+function idsAlgorithmiques(grilleId, grilles) {
+    const grille = grilleId && (grilles || []).find(g => g && (g.id === grilleId || g.idOriginal === grilleId));
+    return new Set(((grille && grille.criteres) || []).filter(cr => cr && cr.type === 'algorithmique').map(cr => cr.id));
+}
+
+/** Les cases à remplir (critères de la cartouche × colonnes, sans les algorithmiques) et celles qui portent un commentaire non vide. */
+function casesDeLaMatrice(cartouche, colonnes, algorithmiques) {
+    const criteres = (cartouche.criteres || []).filter(cr => !(algorithmiques && algorithmiques.has(cr.id)));
     const commentaires = cartouche.commentaires || {};
     let remplies = 0;
     criteres.forEach(cr => colonnes.forEach(n => {
@@ -1197,7 +1211,7 @@ function suivreEtapeDeLaCartouche(idEtape) {
     if (idEtape === 'echelle') return descendre(document.getElementById('selectEchelleCartouche'));
     const matrice = document.getElementById('matriceRetroaction');
     if (!matrice || matrice.classList.contains('u-hide')) return descendre(document.getElementById('selectEchelleCartouche'));
-    const vide = [...matrice.querySelectorAll('#matriceContainer textarea')].find(t => !t.value.trim());
+    const vide = [...matrice.querySelectorAll('#matriceContainer textarea:not([data-hors-compte])')].find(t => !t.value.trim());
     descendre(vide || matrice, vide ? 'center' : 'start');
 }
 
@@ -2288,6 +2302,24 @@ function composerModeleCartouche(grille, echelle, production, nomCartouche) {
     return lignes.join('\n');
 }
 
+/** Compose le modèle et le fait télécharger : la fiche et la démarche « Construire une cartouche » (30 déc. 2026). */
+function telechargerLeModele(grille, echelle, production, nomCartouche) {
+    const contenu = composerModeleCartouche(grille, echelle, production, nomCartouche);
+    const nomFichier = ('modele-' + nomCartouche)
+        .replace(/[^a-zA-Z0-9àâäéèêëïîôùûüÿçÀÂÄÉÈÊËÏÎÔÙÛÜŸÇ\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .toLowerCase();
+    const blob = new Blob([contenu], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nomFichier + '.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
 async function telechargerModeleCartouche() {
     const idGrille = (document.getElementById('selectGrilleCartouche') || {}).value;
     const idEchelle = (document.getElementById('selectEchelleCartouche') || {}).value;
@@ -2324,20 +2356,7 @@ async function telechargerModeleCartouche() {
     const nomCartouche = ((document.getElementById('nomCartouche') || {}).value || '').trim()
         || ('Cartouche — ' + grille.nom);
 
-    const contenu = composerModeleCartouche(grille, echelle, production, nomCartouche);
-    const nomFichier = ('modele-' + nomCartouche)
-        .replace(/[^a-zA-Z0-9àâäéèêëïîôùûüÿçÀÂÄÉÈÊËÏÎÔÙÛÜŸÇ\s-]/g, '')
-        .replace(/\s+/g, '-')
-        .toLowerCase();
-    const blob = new Blob([contenu], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = nomFichier + '.md';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    telechargerLeModele(grille, echelle, production, nomCartouche);
 
     // Le message DIT si les consignes sont parties, parce que c'est le seul
     // moyen de s'apercevoir qu'on a oublié de choisir la production.
@@ -2702,6 +2721,8 @@ window.forgerCopieCartouchePourGrille = forgerCopieCartouchePourGrille;   // #11
 window.exporterCartouches = exporterCartouches;
 window.importerCartouches = importerCartouches;
 window.importerCartoucheDepuisTxt = importerCartoucheDepuisTxt;
+// 30 déc. 2026 : pour cartouches-par-etapes.js (« Construire une cartouche »)
+Object.assign(window, { casesDeLaMatrice, telechargerLeModele, ecartsImportTexteCartouche, chargerMatriceRetroaction });
 window.lireCommentairesTexte = lireCommentairesTexte;
 window.effetsImportTexteCartouche = effetsImportTexteCartouche;       // #1059 — lue par le banc
 window.estDansSelection = estDansSelection;
