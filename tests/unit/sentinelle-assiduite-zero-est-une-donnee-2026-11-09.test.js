@@ -22,10 +22,11 @@ const SOURCE = readFileSync(path.join(racine, 'js/profil-etudiant-calculs.js'), 
 const FONCTION = tranche(SOURCE, 'function aucuneDonneeDeSuivi(', '\nfunction determinerNiveauRaiPedagogique');
 
 /** La vraie fonction, son seul appel extérieur (le compte des copies, quand C est inconnue) remplacé. */
-function regle(nbCopies = 0) {
+function regle(nbCopies = 0, niveauxAuxCibles = false) {
     // eslint-disable-next-line no-new-func
-    return new Function('calculerIndicesNDerniersArtefacts', FONCTION + '\nreturn aucuneDonneeDeSuivi;')(
-        () => ({ nbArtefacts: nbCopies })
+    return new Function('calculerIndicesNDerniersArtefacts', 'aDesNiveauxAuxCibles', FONCTION + '\nreturn aucuneDonneeDeSuivi;')(
+        () => ({ nbArtefacts: nbCopies }),
+        () => niveauxAuxCibles
     );
 }
 
@@ -42,6 +43,7 @@ describe('aucuneDonneeDeSuivi : l’assiduité inconnue seule est une absence de
 
     it('assiduité inconnue, mais une copie, une complétion ou une performance : des données', () => {
         expect(regle(1)('2109001', { A: null, C: null, P: 0 })).toBe(false);
+        expect(regle(0, true)('2109001', { A: null, C: null, P: 0 })).toBe(false);   // #1421 : un niveau inscrit à une cible
         expect(regle()('2109001', { A: null, C: 50, P: 0 })).toBe(false);
         expect(regle()('2109001', { A: null, C: 0, P: 62 })).toBe(false);
     });

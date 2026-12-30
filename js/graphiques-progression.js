@@ -2042,110 +2042,192 @@ function detruireGraphique(chart) {
    GRAPHIQUE ÉVOLUTION DES CRITÈRES
    =============================== */
 
+/** #1420 (30 déc. 2026, décidé au cadrage) : il faut trois valeurs lisibles d'un même critère, objectif ou cible pour tracer son évolution. */
+const NB_VALEURS_POUR_EVOLUTION = 3;
+
+/** 0,65 × 100 vaut 65,00000000000001 en flottant : deux décimales. */
+function _enPourcentage(score) {
+    return Math.round(score * 10000) / 100;
+}
+
+/** Les évaluations d'un·e étudiant·e que « Évolution » place en abscisse, par date (#1055 : sans le travail diagnostique). */
+function _evaluationsDeLEvolution(da, productions) {
+    return window.ProductionDiagnostique.filtrerEvaluations(obtenirDonneesSelonMode('evaluationsSauvegardees') || [], productions)
+        .filter(e => e.etudiantDA === da && !e.remplaceeParId && Array.isArray(e.criteres) && e.criteres.length > 0)
+        .sort((a, b) => (a.dateEvaluation || '').localeCompare(b.dateEvaluation || ''));
+}
+
 /**
- * Récupère les données d'évolution des critères pour un étudiant
+ * Ce que ces évaluations suivent (#1420), comme « Forces et défis » : un critère par son nom ; un critère relié à un
+ * objectif cède sa place à cet objectif (#1259, `ObjectifsDesCriteres`). Sans aucun lien : les critères, tels quels.
+ * @returns {Array<{nom:string, entrees:function(Object): Array}>} `entrees(e)` : ce que l'évaluation en dit
+ */
+function _objetsDesEvaluations(evaluationsEtudiant) {
+    // Les critères uniques : un nom qui ne diffère que par les majuscules, les accents ou les espaces est le même
+    // critère (27 nov. 2026).
+    const noms = window.criteresDistinctsDesEvaluations(evaluationsEtudiant);
+    const correspondance = typeof window.correspondanceObjectifsDesCriteres === 'function' ? window.correspondanceObjectifsDesCriteres() : null;
+    const suivisDe = (e, c) => (correspondance ? correspondance.suivis(e, c) : [{ cle: window.cleCritere(c.critereNom), objectif: null }]);
+    const parCle = new Map();
+    evaluationsEtudiant.forEach(e => e.criteres.filter(c => c && c.critereNom).forEach(c => suivisDe(e, c).forEach(s => {
+        if (parCle.has(s.cle)) return;
+        parCle.set(s.cle, {
+            nom: s.objectif ? s.objectif.etiquette : (noms.find(n => window.cleCritere(n) === s.cle) || c.critereNom),
+            objectif: !!s.objectif,
+            entrees: (ev) => ev.criteres.filter(x => x && x.critereNom && suivisDe(ev, x).some(y => y.cle === s.cle))
+        });
+    })));
+    return _nomsDistincts(Array.from(parCle.values()).sort((a, b) => (a.nom < b.nom ? -1 : (a.nom > b.nom ? 1 : 0))));
+}
+
+/** Une courbe se nomme par son libellé (légende, bascule) : deux objets de même nom se distinguent. */
+function _nomsDistincts(objets) {
+    const vus = new Set();
+    objets.forEach(o => {
+        if (vus.has(o.nom) && o.objectif) o.nom += ' (objectif)';
+        for (let i = 2, base = o.nom; vus.has(o.nom); i++) o.nom = base + ' (' + i + ')';
+        vus.add(o.nom);
+    });
+    return objets;
+}
+
+/** Une entrée d'évaluation porte-t-elle quelque chose à convertir ? Un critère non noté n'est ni tracé ni compté. */
+function _entreeNotee(critere) {
+    if (typeof critere.points === 'number' && !isNaN(critere.points)) return true;
+    const niveau = critere.niveauSelectionne;
+    return niveau !== null && niveau !== undefined && String(niveau).trim() !== '';
+}
+
+/**
+ * Récupère les données d'évolution pour un·e étudiant·e : ses critères ou ses objectifs, évaluation par évaluation ; en
+ * « Par standards », ses cibles, inscription par inscription (#1420).
  *
  * @param {string} da - Numéro DA de l'étudiant
- * @returns {Object|null} - { labels: [], datasets: [] } ou null si erreur
+ * @returns {{labels:Array, criteres:Object, criteresUniques:Array<string>, traces:Array<string>, insuffisants:Array<{nom:string, nombre:number}>,
+ *   evaluations:Array, sansValeurConvertible:Object, echelles:Object, enCibles:boolean, avecObjectifs:(boolean|undefined)}|null} `criteres` : les valeurs de chaque objet ;
+ *   `traces` : ceux qui ont au moins trois valeurs ; `insuffisants` : les autres, avec leur compte. null sans rien à lire.
  */
 function obtenirDonneesCriteres(da) {
     try {
-        // Récupérer les évaluations de l'étudiant
-        // #1055 : sans le travail diagnostique — il ne trace pas la progression de l'élève.
-        const evaluations = window.ProductionDiagnostique.filtrerEvaluations(
-            obtenirDonneesSelonMode('evaluationsSauvegardees') || [], obtenirDonneesSelonMode('productions') || []);
-        const evaluationsEtudiant = evaluations.filter(e =>
-            e.etudiantDA === da &&
-            !e.remplaceeParId &&
-            e.criteres &&
-            Array.isArray(e.criteres) &&
-            e.criteres.length > 0
-        );
-
-        if (evaluationsEtudiant.length === 0) {
-            console.warn(`Aucune évaluation avec détails critères pour DA ${da}`);
-            return null;
-        }
-
-        // Trier par date d'évaluation
-        evaluationsEtudiant.sort((a, b) => {
-            const dateA = a.dateEvaluation || '';
-            const dateB = b.dateEvaluation || '';
-            return dateA.localeCompare(dateB);
+        const cibles = typeof window.lireNiveauxDesCibles === 'function' ? window.lireNiveauxDesCibles(da) : null;
+        const donnees = cibles ? _donneesDesCibles(cibles) : _donneesDesEvaluations(da);
+        if (!donnees) return null;
+        const nombre = (nom) => donnees.criteres[nom].filter(v => v !== null).length;
+        const traces = donnees.criteresUniques.filter(nom => nombre(nom) >= NB_VALEURS_POUR_EVOLUTION);
+        return Object.assign(cibles && traces.length > 0 ? _sansColonneVide(donnees, traces) : donnees, {
+            enCibles: !!cibles,
+            traces,
+            // Compté avant le retrait des colonnes.
+            insuffisants: donnees.criteresUniques.filter(nom => nombre(nom) < NB_VALEURS_POUR_EVOLUTION).map(nom => ({ nom, nombre: nombre(nom) }))
         });
-
-        // Récupérer les productions pour les noms
-        const productions = obtenirDonneesSelonMode('productions') || [];
-
-        // Les critères uniques : un nom qui ne diffère que par les majuscules, les accents ou les espaces est le même
-        // critère (27 nov. 2026). La légende du profil lit la même liste.
-        const criteresUniques = window.criteresDistinctsDesEvaluations(evaluationsEtudiant);
-
-        if (criteresUniques.length === 0) {
-            console.warn(`Aucun critère trouvé dans les évaluations pour DA ${da}`);
-            return null;
-        }
-
-        // Préparer les labels (noms des productions)
-        const labels = evaluationsEtudiant.map(e => {
-            const production = productions.find(p => p.id === e.productionId);
-            return production?.activiteApprentissage || production?.description || production?.nom || `Prod. ${e.productionId}`;
-        });
-
-        // Préparer les données par critère — #752 : chaque valeur se convertit dans
-        // l'échelle de SON évaluation (`scoreCritereEvaluation`, la conversion du
-        // dépistage ; un critère en points par sa fraction). Plus de table I/D/M/E
-        // écrite en dur, plus de « ≤ 4 → sur 4 ». Une valeur qui ne se convertit
-        // pas est un point ABSENT, compté pour que le graphique le dise.
-        const donneesCriteres = {};
-        const cacheTables = new Map();
-        const evaluationsSansValeur = new Set();
-        let pointsSansValeur = 0;
-
-        criteresUniques.forEach(nomCritere => {
-            donneesCriteres[nomCritere] = evaluationsEtudiant.map(e => {
-                // #1226, suite (4 nov. 2026) : une copie non recevable garde sa colonne, son point reste vide.
-                if (window.evaluationNonRecevable(e)) return null;
-                const critere = e.criteres.find(c => window.cleCritere(c.critereNom) === window.cleCritere(nomCritere));
-                if (!critere) return null;
-                const enPoints = typeof critere.points === 'number' && !isNaN(critere.points);
-                const niveau = critere.niveauSelectionne;
-                if (!enPoints && (niveau === null || niveau === undefined || String(niveau).trim() === '')) return null;
-                const score = scoreCritereEvaluation(critere, tableConversionPourEvaluation(e, cacheTables));
-                if (score === null) {
-                    pointsSansValeur += 1;
-                    evaluationsSansValeur.add(e.id || e);
-                    return null;
-                }
-                // 0,65 × 100 vaut 65,00000000000001 en flottant : deux décimales.
-                return Math.round(score * 10000) / 100;
-            });
-        });
-
-        return {
-            labels,
-            criteres: donneesCriteres,
-            criteresUniques,
-            evaluations: evaluationsEtudiant,
-            sansValeurConvertible: { evaluations: evaluationsSansValeur.size, points: pointsSansValeur },
-            echelles: echelleMajoritaireDesEvaluations(evaluationsEtudiant)
-        };
     } catch (error) {
         console.error('[obtenirDonneesCriteres] Erreur:', error);
         return null;
     }
 }
 
+/** Les moments où aucune cible tracée n'a de niveau (ceux des cibles nommées sous le graphique) n'ont pas de colonne. */
+function _sansColonneVide(donnees, traces) {
+    const pleine = donnees.labels.map((_, i) => traces.some(nom => donnees.criteres[nom][i] !== null));
+    const garder = (liste) => liste.filter((_, i) => pleine[i]);
+    const criteres = {};
+    donnees.criteresUniques.forEach(nom => { criteres[nom] = garder(donnees.criteres[nom]); });
+    return Object.assign({}, donnees, { labels: garder(donnees.labels), evaluations: garder(donnees.evaluations), criteres });
+}
+
+function _donneesDesEvaluations(da) {
+    const productions = obtenirDonneesSelonMode('productions') || [];
+    const evaluationsEtudiant = _evaluationsDeLEvolution(da, productions);
+    const objets = _objetsDesEvaluations(evaluationsEtudiant);
+    if (objets.length === 0) return null;
+
+    // #752 : chaque valeur se convertit dans l'échelle de SON évaluation (`scoreCritereEvaluation`, la conversion du
+    // dépistage ; un critère en points par sa fraction). Une valeur qui ne se convertit pas est un point ABSENT, compté
+    // pour que le graphique le dise. Un objectif prend la plus basse de ses valeurs dans la production (QE1, objet-suivi.js).
+    const cacheTables = new Map();
+    const evaluationsSansValeur = new Set();
+    let pointsSansValeur = 0;
+    const valeurDe = (e, objet) => {
+        // #1226, suite (4 nov. 2026) : une copie non recevable garde sa colonne, son point reste vide.
+        if (window.evaluationNonRecevable(e)) return null;
+        const entrees = objet.objectif ? objet.entrees(e) : objet.entrees(e).slice(0, 1);
+        const notees = entrees.filter(_entreeNotee);
+        if (notees.length === 0) return null;
+        const scores = notees.map(c => scoreCritereEvaluation(c, tableConversionPourEvaluation(e, cacheTables))).filter(s => s !== null);
+        if (scores.length === 0) {
+            pointsSansValeur += 1;
+            evaluationsSansValeur.add(e.id || e);
+            return null;
+        }
+        return _enPourcentage(scores.length === 1 ? scores[0] : window.ObjetSuivi.laPlusBasse(scores, s => s));
+    };
+    const criteres = {};
+    objets.forEach(o => { criteres[o.nom] = evaluationsEtudiant.map(e => valeurDe(e, o)); });
+
+    return {
+        labels: evaluationsEtudiant.map(e => {
+            const production = productions.find(p => p.id === e.productionId);
+            return production?.activiteApprentissage || production?.description || production?.nom || `Prod. ${e.productionId}`;
+        }),
+        criteres,
+        criteresUniques: objets.map(o => o.nom),
+        avecObjectifs: objets.some(o => o.objectif),
+        evaluations: evaluationsEtudiant,
+        sansValeurConvertible: { evaluations: evaluationsSansValeur.size, points: pointsSansValeur },
+        echelles: echelleMajoritaireDesEvaluations(evaluationsEtudiant)
+    };
+}
+
+/**
+ * Les cibles (#1420) : une colonne par moment (date, origine, production) ; des niveaux inscrits le même jour à la même
+ * cible, de la même origine, prennent chacun la leur. La valeur : celle du niveau dans l'échelle de la pratique, où
+ * « Forces et défis » le lit aussi.
+ * @param {{cibles:Array, niveaux:Array, echelle:(Object|null)}} lu - `lireNiveauxDesCibles(da)`
+ */
+function _donneesDesCibles(lu) {
+    if (lu.cibles.length === 0) return null;
+    const objets = _nomsDistincts(lu.cibles.map(c => ({ id: c.id, nom: c.etiquette })));
+    const table = lu.echelle ? tableConversionPourEvaluation({ echelleId: lu.echelle.id }) : null;
+    const colonnes = [];
+    let points = 0;
+    lu.niveaux.filter(n => objets.some(o => o.id === n.cibleId)).forEach(n => {
+        const origine = window.InscriptionsCibles.lireOrigine(n);
+        const moment = [n.date, origine, n.productionId || ''].join('|');
+        let colonne = colonnes.find(c => c.moment === moment && !c.valeurs.has(n.cibleId));
+        if (!colonne) colonnes.push(colonne = { moment, date: String(n.date || ''), origine, valeurs: new Map() });
+        const score = scoreCritereEvaluation({ niveauSelectionne: n.niveau }, table);
+        if (score === null) points += 1;
+        colonne.valeurs.set(n.cibleId, score === null ? null : _enPourcentage(score));
+    });
+    const criteres = {};
+    objets.forEach(o => { criteres[o.nom] = colonnes.map(c => (c.valeurs.has(o.id) ? c.valeurs.get(o.id) : null)); });
+    return {
+        labels: colonnes.map(c => [_jourEtMois(c.date), c.origine]),
+        criteres,
+        criteresUniques: objets.map(o => o.nom),
+        evaluations: colonnes.map(c => ({ dateEvaluation: c.date })),
+        sansValeurConvertible: { evaluations: points, points },
+        echelles: { echelle: lu.echelle, nb: colonnes.length, total: colonnes.length, distinctes: lu.echelle ? 1 : 0 }
+    };
+}
+
+/** « 3 décembre » pour 'AAAA-MM-JJ'. */
+function _jourEtMois(iso) {
+    const d = new Date(iso + 'T12:00:00');
+    return isNaN(d) ? iso : window.dateEnLettres(d, { day: 'numeric', month: 'long' });
+}
+
 /**
  * « n évaluations sans valeur convertible dans cette échelle » — ou rien.
  * Le mot proposé à Grégoire (consigne du 11 sept., § 2 : silence = tel quel).
  * @param {{ evaluations: number, points: number }} compte
+ * @param {boolean} [enCibles] - en « Par standards », ce sont des niveaux inscrits
  * @returns {string} vide quand tout se convertit
  */
-function _messageSansValeurConvertible(compte) {
+function _messageSansValeurConvertible(compte, enCibles) {
     const n = compte ? compte.evaluations : 0;
     if (!n) return '';
-    return n + ' évaluation' + (n > 1 ? 's' : '') + ' sans valeur convertible dans cette échelle';
+    return n + (enCibles ? ' niveau' + (n > 1 ? 'x' : '') : ' évaluation' + (n > 1 ? 's' : '')) + ' sans valeur convertible dans cette échelle';
 }
 
 /**
@@ -2160,10 +2242,8 @@ function creerGraphiqueCriteres(canvasId, da) {
         // Récupérer les données
         const donnees = obtenirDonneesCriteres(da);
 
-        if (!donnees) {
-            console.warn(`Impossible de créer le graphique critères pour DA ${da}`);
-            return null;
-        }
+        // Rien n'atteint trois valeurs (#1420) : la page le dit (`_genererGraphiqueCriteresHTML`), sans graphique.
+        if (!donnees || donnees.traces.length === 0) return null;
 
         // Palette de couleurs pour les critères (distinctes et contrastées)
         const COULEURS_CRITERES = [
@@ -2245,7 +2325,7 @@ function creerGraphiqueCriteres(canvasId, da) {
         const couleursOriginales = {};
 
         // Créer les datasets avec marqueurs d'événements
-        const datasets = donnees.criteresUniques.map((critere, index) => {
+        const datasets = donnees.traces.map((critere, index) => {
             const couleur = COULEURS_CRITERES[index % COULEURS_CRITERES.length];
             couleursOriginales[critere] = couleur;
 
@@ -2338,7 +2418,7 @@ function creerGraphiqueCriteres(canvasId, da) {
 
         // #752 — le graphique DIT ce qu'il ne trace pas, et d'où viennent ses zones.
         const note = document.getElementById('graphique-criteres-note-' + da);
-        const messageSansValeur = _messageSansValeurConvertible(donnees.sansValeurConvertible);
+        const messageSansValeur = _messageSansValeurConvertible(donnees.sansValeurConvertible, donnees.enCibles);
         const lignesNote = [];
         if (messageSansValeur) lignesNote.push(messageSansValeur);
         if (donnees.echelles.distinctes > 1 && donnees.echelles.echelle) {
@@ -2350,10 +2430,6 @@ function creerGraphiqueCriteres(canvasId, da) {
             note.hidden = lignesNote.length === 0;
         }
         _zonesParCanvas.set(canvas, donnees.echelles.echelle ? genererZonesDepuisEchelle(donnees.echelles.echelle) : []);
-        if (datasets.every(ds => ds.data.every(v => v === null))) {
-            afficherMessageAttente(canvas, 'Aucune valeur convertible', messageSansValeur || 'Aucune valeur à tracer.');
-            return null;
-        }
 
         const ctx = canvas.getContext('2d');
 
@@ -2464,7 +2540,7 @@ function creerGraphiqueCriteres(canvasId, da) {
                     x: {
                         title: {
                             display: true,
-                            text: 'Activités d\'apprentissage',
+                            text: donnees.enCibles ? 'Date et origine' : 'Activités d\'apprentissage',
                             color: couleurTexte(),
                             font: { size: 12, weight: 'bold' }
                         },
@@ -4259,6 +4335,8 @@ window.rafraichirGraphiqueSpaghettiACP = rafraichirGraphiqueSpaghettiACP;
 window.selectionnerEtudiantACP = selectionnerEtudiantACP;
 window.ouvrirProfilEleveACP = ouvrirProfilEleveACP;
 window.creerGraphiqueCriteres = creerGraphiqueCriteres;
+window.messageSansValeurConvertible = _messageSansValeurConvertible;
+window.obtenirDonneesCriteres = obtenirDonneesCriteres;   // #1420 : la légende et le graphique lisent la même lecture
 window.creerGraphiqueDistributionACPE = creerGraphiqueDistributionACPE;
 window.creerGraphiqueTrajectoiresProduction = creerGraphiqueTrajectoiresProduction;
 window.rafraichirGraphiqueTrajectoires = rafraichirGraphiqueTrajectoires;

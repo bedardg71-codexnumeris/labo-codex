@@ -315,7 +315,7 @@ const GLOSSAIRE = {
         terme: 'Zone de couleur',
         categorie: 'Tableau de bord',
         etape: 'observation',
-        definition: 'Les paliers qui traduisent A et C en mots et en couleurs : la liste des étudiant·es, les pastilles de « Détails », le contexte du profil et les barres de l’Aperçu. Trois seuils découpent quatre paliers. Ils se règlent dans Suivi › Dépistage › Micro-données ACP › Seuils d’interprétation. P, lui, se lit dans les seuils de l’échelle.',
+        definition: 'Les paliers qui traduisent A et C en mots et en couleurs : la liste des étudiant·es, les pastilles de « Détails », le contexte du profil et les barres de l’Aperçu. Trois seuils découpent quatre paliers. Ils se règlent dans Suivi › Dépistage › Les constats › Seuils d’interprétation. P, lui, se lit dans les seuils de l’échelle.',
         voir: 'Suivi › Étudiant·es · Suivi › Dépistage'
     },
 
@@ -335,7 +335,7 @@ const GLOSSAIRE = {
         terme: 'Niveau RàI',
         categorie: 'Tableau de bord',
         etape: 'observation',
-        definition: 'Le niveau de soutien attribué à un·e étudiant·e selon les signaux du Suivi. Niveau 1 (universel) : aucun signal. Niveau 2 (préventif) : note du cours à ce jour sous le seuil minimal de réussite (celui de l’échelle, la note de passage sans ce seuil), ou « Difficulté persistante ». Niveau 3 (intensif) : sous ce seuil avec une difficulté sur un critère de fondation, ou « Non-participation ». Tant que la note du cours ne s’affiche pas, un signalement diagnostique fixe le niveau que son palier porte. Quand la moyenne du groupe, pour la note du cours à ce jour, est sous ce seuil, une phrase vise l’enseignement universel. Le pattern des derniers artefacts (3 par défaut) nomme le besoin. Quand l’observation SOLO est activée, le pattern lit tous les critères de la grille du dépistage, sauf ceux marqués « Aucun » ; sinon, tous. L’indice de persistance (IPB) nomme la cible de l’intervention ; il ne fixe pas le niveau.',
+        definition: 'Le niveau de soutien attribué à un·e étudiant·e selon les signaux du Suivi. Niveau 1 (universel) : aucun signal. Niveau 2 (préventif) : note du cours à ce jour sous le seuil minimal de réussite (celui de l’échelle, la note de passage sans ce seuil), ou « Difficulté persistante ». Niveau 3 (intensif) : sous ce seuil avec une difficulté sur un critère de fondation, ou « Non-participation ». En « Par standards », la note se lit aux cibles, à partir de trois cibles évaluées, et c’est une cible essentielle en difficulté persistante qui donne le niveau 3. Tant que la note du cours ne s’affiche pas, un signalement diagnostique fixe le niveau que son palier porte. Quand la moyenne du groupe, pour la note du cours à ce jour, est sous ce seuil, une phrase vise l’enseignement universel. Le pattern des derniers artefacts (3 par défaut) nomme le besoin. Quand l’observation SOLO est activée, le pattern lit tous les critères de la grille du dépistage, sauf ceux marqués « Aucun » ; sinon, tous. L’indice de persistance (IPB) nomme la cible de l’intervention ; il ne fixe pas le niveau.',
         voir: 'Suivi › Interventions'
     },
 
@@ -344,7 +344,7 @@ const GLOSSAIRE = {
         terme: 'Seuils de dépistage',
         categorie: 'Réglages',
         etape: 'observation',
-        definition: 'Les valeurs qui déterminent les couleurs et les alertes dans le tableau de bord. Valeurs par défaut : Fenêtre d\'analyse 3 productions, Sensibilité des flèches par critère 5 points (%). Toute modification s\'applique immédiatement à tous les calculs — diagnostics RàI, patterns et recommandations.',
+        definition: 'Les valeurs qui déterminent les couleurs et les alertes dans le tableau de bord. Valeurs par défaut : 3 derniers résultats regardés, Sensibilité des flèches par critère 5 points (%). Toute modification s\'applique immédiatement à tous les calculs — diagnostics RàI, patterns et recommandations.',
         voir: 'Suivi › Dépistage'
     },
 

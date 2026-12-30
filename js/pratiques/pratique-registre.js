@@ -2250,25 +2250,59 @@ function evaluationCorrigeLaReception(evaluation, evaluations) {
  */
 function receptionNonCorrigee(da, productionId, evaluations, copiesRecues) {
     if (!copiesRecues || !copiesRecues.has(_cleCopieRecue(da, productionId))) return false;
-    const liste = Array.isArray(evaluations) ? evaluations : [];
-    return !liste.some(e => e && String(e.etudiantDA) === String(da) && e.productionId === productionId
-        && evaluationCorrigeLaReception(e, liste));
+    return !_receptionCorrigee(da, productionId, Array.isArray(evaluations) ? evaluations : []);
+}
+
+/** Une évaluation enregistrée de cet élève dit cette production non remise ou non recevable. */
+function _receptionCorrigee(da, productionId, evaluations) {
+    return evaluations.some(e => e && String(e.etudiantDA) === String(da) && e.productionId === productionId
+        && evaluationCorrigeLaReception(e, evaluations));
+}
+
+/**
+ * #1420 (30 déc. 2026 ; règle acceptée par Grégoire le 29 déc., 21 h 25) — EN « PAR STANDARDS », UN NIVEAU DE CIBLE TIRÉ
+ * D'UNE PRODUCTION VAUT UNE ÉVALUATION DE CETTE PRODUCTION, pour la complétion seulement. Lit les inscriptions non annulées
+ * qui portent un niveau, d'origine « production », dans l'ensemble de cibles de la pratique. Une remarque sans niveau, une
+ * observation, une conversation ou une trace lue en direct n'en sont pas. Les autres familles : null, rien ne change.
+ * @param {Object} pratique - l'instance qui calcule
+ * @param {string} [jusquAu] - AAAA-MM-JJ : la date d'une capture ; absente, aujourd'hui
+ * @returns {Map<string, Set<string>>|null} productionId → les DA (`InscriptionsCibles.productionsAvecNiveau`)
+ */
+function niveauxTiresDesProductions(pratique, jusquAu) {
+    const conf = (pratique && pratique.config && pratique.config.configuration) || null;
+    if (!conf || conf.type !== 'cibles' || !window.InscriptionsCibles) return null;
+    // Un lot lit tout le groupe : une lecture du stock par lot, pas une par élève (comme `_fondsDeLObjetSuivi`).
+    const lot = (!jusquAu && typeof jetonCacheLecture === 'function' && !(typeof sourceFermeeActive === 'function' && sourceFermeeActive())) ? jetonCacheLecture() : null;
+    const garde = lot && _niveauxTiresParLot.get(lot);
+    if (garde && garde.conf === conf) return garde.niveaux;
+    const niveaux = window.InscriptionsCibles.productionsAvecNiveau(window.InscriptionsCibles.lireToutes(),
+        { ensembleId: conf.ensembleCiblesId, codeSansDonnee: conf.niveauSansDonnee, jusquAu });
+    if (lot) _niveauxTiresParLot.set(lot, { conf, niveaux });
+    return niveaux;
+}
+const _niveauxTiresParLot = new WeakMap();
+
+/** Un niveau de cible de cet élève vient de cette production, et aucune évaluation ne la dit non remise ou non recevable. */
+function niveauTireNonCorrige(da, productionId, evaluations, niveauxTires) {
+    const das = niveauxTires ? niveauxTires.get(String(productionId)) : null;
+    return !!das && das.has(String(da)) && !_receptionCorrigee(da, productionId, Array.isArray(evaluations) ? evaluations : []);
 }
 
 /**
  * LA PRODUCTION EST REMISE PAR CET ÉLÈVE : la règle par production des calculs de complétion qui la reçoivent (la
  * sommative, les standards, la configurable, les deux C des captures) : une copie qui compte comme remise, ou une copie reçue par
- * import que rien ne corrige.
+ * import que rien ne corrige, ou (« Par standards », #1420) un niveau de cible tiré de cette production.
  * @param {string} da
  * @param {string} productionId
  * @param {Array} evaluations
  * @param {Set<string>|null} copiesRecues - null : seule l'évaluation confirme la remise (la règle d'avant)
+ * @param {Map<string, Set<string>>|null} [niveauxTires] - `niveauxTiresDesProductions`
  * @returns {boolean}
  */
-function productionRemiseParEleve(da, productionId, evaluations, copiesRecues) {
+function productionRemiseParEleve(da, productionId, evaluations, copiesRecues, niveauxTires) {
     const liste = Array.isArray(evaluations) ? evaluations : [];
     if (liste.some(e => e && e.etudiantDA === da && e.productionId === productionId && evaluationCompteCommeRemise(e, liste))) return true;
-    return receptionNonCorrigee(da, productionId, liste, copiesRecues);
+    return receptionNonCorrigee(da, productionId, liste, copiesRecues) || niveauTireNonCorrige(da, productionId, liste, niveauxTires);
 }
 
 /**
@@ -2326,6 +2360,8 @@ window.receptionVautRemise = receptionVautRemise;
 window.lireCopiesRecues = lireCopiesRecues;
 window.receptionNonCorrigee = receptionNonCorrigee;
 window.productionRemiseParEleve = productionRemiseParEleve;
+window.niveauxTiresDesProductions = niveauxTiresDesProductions;   // #1420 : la complétion en « Par standards »
+window.niveauTireNonCorrige = niveauTireNonCorrige;
 window.resultatAcceptableSansGrille = resultatAcceptableSansGrille;   // tableau de notation, lot 1 (9 nov. 2026)
 window.evaluationCompteEnSpecifications = evaluationCompteEnSpecifications;
 window.copiePorteUneEvaluation = copiePorteUneEvaluation;

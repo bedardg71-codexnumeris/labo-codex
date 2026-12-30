@@ -194,7 +194,7 @@
         cibleRetirer: 'Retirer',
         ciblesEnregistrees: 'Cibles enregistrées.',
         ciblesAucune: 'Ta pratique n’a pas encore de cible.',
-        ciblesEtendue: 'Les énoncés, les poids et les cibles terminales se règlent dans la vue détaillée.',
+        ciblesEtendue: 'Les énoncés, les poids, les cibles terminales et les cibles essentielles se règlent dans la vue détaillée.',
         // Les critères d'une cible (22 nov. 2026, décision de Grégoire, 9 h 14) : les textes ACCEPTÉS du lot 1 (21 nov. ;
         // TEXTES-2026-11-20-par-standards-lot-1.md, B3, B15, B17, B18, B19), les mêmes qu'en vue étendue (editeur-cibles.js).
         criteresChamp: 'Critères, un par ligne',
@@ -743,7 +743,8 @@
 
     function _oublierLePassage() {
         _passage = null;
-        document.querySelectorAll('.sous-section > .vc-tete').forEach((n) => n.remove());
+        // Ses écrans à lui : Suivi › Dépistage pose sa propre tête (js/depistage-vues.js).
+        Object.keys(COMPLETS).forEach((e) => document.querySelectorAll(`#${_idComplet(e)} > .vc-tete`).forEach((n) => n.remove()));
     }
 
     /** La personne vient-elle de toucher un onglet, un sous-onglet ou une carte de « Tes outils » ? (Une carte met 100 ms à ouvrir.) */

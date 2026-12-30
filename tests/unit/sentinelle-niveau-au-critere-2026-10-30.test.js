@@ -400,7 +400,7 @@ describe('ce qui entoure le niveau (retouches du lot 2)', () => {
 
     it('les passages hors lot de la liste et des patterns sont encadrés', () => {
         const liste = sansCommentaires(lire('js/etudiants.js'));
-        expect(liste.match(/dansUnLotDeCalculs\(\(\) =>/g)).toHaveLength(4);
+        expect(liste.match(/dansUnLotDeCalculs\(\(\) =>/g)).toHaveLength(6);   // #1422 : les constats ; #1423 : la moyenne P du groupe
         expect(tranche(lire('js/profil-etudiant-actions.js'), 'function calculerEtStockerPatternsGroupe(', '\nfunction ')).toContain('demarrerCacheLecture');
         expect(tranche(lire('js/tableau-bord-apercu.js'), 'function afficherNiveauxRaI(', '\nfunction ')).toContain('demarrerCacheLecture');
     });
@@ -427,10 +427,9 @@ describe('la barre P sans répartition (retouche du lot 1, constat 1)', () => {
 
 describe('le panneau des seuils (retouche du lot 1, constat 2)', () => {
     const html = lire('index.html');
-    it('le bouton lit les défauts à la source : aucune valeur écrite, les trois cases à remplir', () => {
+    it('le bouton lit les défauts à la source : aucune valeur écrite (↻ #1424 : il remet aussi les phrases, il ne cite plus trois nombres)', () => {
         expect(html).not.toContain('70 · 80 · 85');
-        const bouton = html.match(/data-action="restaurerSeuilsInterpretationDefautV2"[\s\S]*?<\/button>/)[0];
-        for (const chemin of ['excellent', 'bon', 'acceptable']) expect(bouton).toContain(`data-seuil-depart="${chemin}"`);
+        const bouton = html.match(/data-action="restaurerConstatsDefautV2"[\s\S]*?<\/button>/)[0];
         expect(bouton.replace(/data-action="[^"]*"/, '')).not.toMatch(/\d/);
     });
 

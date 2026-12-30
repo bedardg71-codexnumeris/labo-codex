@@ -112,7 +112,8 @@ describe('#1381 · 3. index.html : la page est dans Suivi, la dernière, sous so
         for (const id of ['v2-pref-solo', 'v2-pref-grille-reference', 'v2-seuil-risque', 'v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon', 'v2-pref-reponse-groupe', 'v2-pref-rai']) {
             expect(page, id).toContain(`id="${id}"`);
         }
-        for (const ancre of ['accordeon-acc-solo', 'accordeon-acc-acp', 'accordeon-acc-rai']) expect(page, ancre).toContain(`href="#${ancre}"`);
+        // ↻ #1424 : quatre cartes, rangées selon ce qu'on cherche à savoir.
+        for (const ancre of ['depistage-constats', 'depistage-forces-defis', 'depistage-intervention', 'depistage-affichage']) expect(page, ancre).toContain(`href="#${ancre}"`);
     });
 });
 
@@ -139,9 +140,9 @@ describe('#1381 · 4. ce qui mène à la page', () => {
 });
 
 describe('#1381 · 5. les deux textes validés par Grégoire le 23 déc. 2026 à 8 h 42, mot pour mot', () => {
-    it('l\'infobulle de la page', () => {
+    it('l\'infobulle de la page (↻ #1424 : les quatre cartes ; mots à relire par Grégoire)', () => {
         const hover = lire('js', 'accompagnement-contenu-hover.js');
-        expect(hover).toMatch(/'nav-suivi-depistage':\s*'Les réglages du dépistage : la grille suivie, les seuils, SOLO et RàI\.'/);
+        expect(hover).toMatch(/'nav-suivi-depistage':\s*'Les réglages du dépistage : les constats, les forces et les défis, l\\'intervention et l\\'affichage\.'/);
     });
     it('le lien : « Régler le dépistage », aux trois endroits qui le posent ; le parcours le cite sous ce nom', () => {
         const liens = (source) => [...source.matchAll(/data-action="ouvrirOutilsObservation"[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]);

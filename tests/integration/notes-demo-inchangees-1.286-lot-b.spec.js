@@ -23,6 +23,8 @@ const REFERENCE = path.join(__dirname, '..', 'fixtures', 'notes-demo-1.286', 'av
 // 74,7 % de DEMO010 passe de M à D (demande 253, le niveau s'accorde au dixième, validé par Grégoire).
 // Relevée encore le 25 déc. 2026, à l'assemblage de la 1.298.0 : AUCUNE valeur n'y change. Deux champs s'ajoutent, lus par le
 // calcul du bilan d'une page (demande 305) : `productionId` sur les termes du bloc Sélection et `titresDesProductions`.
+// Relevée encore le 30 déc. 2026 (dépistage, #1425) : AUCUNE note, aucun P ne change. Dans GC_DEMO_STD, l'indice C de neuf élèves passe
+// de 0 à 100 : en « Par standards », une production dont un niveau de cible est tiré compte comme remise (#1420, règle acceptée par Grégoire le 29 déc.).
 // Élèves fictifs de la démo ; aucun nom dans la référence (des DA du pack, des nombres).
 
 async function relever(page) {

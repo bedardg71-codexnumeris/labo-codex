@@ -667,12 +667,12 @@ test('non-participation : l’absente à toutes les séances passées, sans prod
     expect(retenus).not.toContain(INACTIVE.da);
     expect(retenus).not.toContain(ARRIVEE.da);
 
-    // Suivi › Liste : sa colonne RàI dit « Niveau 3 » ; le filtre « niveau 3 » la garde, pas l'inactive.
+    // Suivi › Liste : sa colonne RàI dit « 3 » (nom accessible « Niveau 3 », #1422) ; le filtre « niveau 3 » la garde, pas l'inactive.
     await page.evaluate(() => naviguerVers('suivi', 'liste'));
     await attendreRepos(page);
     const ligne = (da) => page.locator('#tbody-suivi-liste tr', { hasText: da });
-    await expect(ligne(ECARTE.da)).toContainText('Niveau 3');
-    await expect(ligne(INACTIVE.da)).not.toContainText('Niveau 3');
+    await expect(ligne(ECARTE.da).getByRole('img', { name: 'Niveau 3' })).toHaveText('3');
+    await expect(ligne(INACTIVE.da).getByRole('img', { name: 'Niveau 3' })).toHaveCount(0);
     const filtre = await page.evaluate(() => {
         const f = document.getElementById('filtre-rai-liste');
         f.value = '3';

@@ -6,7 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
 
 // R5 (décision de Grégoire, 31 oct. 2026) — LE PROFIL EN STANDARDS : LES LIGNES DE CALCUL REPRENNENT LE MOT DU TITRE.
-// Tant que les notes ne sont pas finalisées, « Note provisoire = … », « … pondérée (…) », « … (portfolio à 100 %) » ;
+// Tant que les notes ne sont pas finalisées, « Note provisoire = … », « … pondérée (…) », « … (artefacts retenus à 100 %) » ;
 // une fois finalisées, « Note finale … ». Sur le vrai profil, dans un vrai WebKit : chaque forme, dans les deux états.
 
 const T = 'tr5';
@@ -27,7 +27,7 @@ const FORMES = [
         notes: [...NOTES, ['T1', 80]], suite: ' pondérée (60 % + 40 % = 100 %)' },
     { nom: 'classique, sans terminale', categories: null,
         productions: [artefact('S1'), artefact('S2')],
-        notes: NOTES, suite: ' (portfolio à 100 %)' }
+        notes: NOTES, suite: ' (artefacts retenus à 100 %)' }
 ];
 
 async function lireCarte(page, { categories, productions, notes }, notesFinales) {

@@ -305,7 +305,6 @@
     --gris-bordure-dashed: #5a7a88;
     --gris-separateur: #5a7a88;
     --gris-encadre-jetons: #5a7a88;
-    --gris-encadre-jetons-progression: #5a7a88;
 
     /* === NOUVELLES VARIABLES SÉMANTIQUES OCÉAN === */
     --surface-page: #0c1a22;
@@ -780,7 +779,6 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
     --gris-bordure-dashed: #ccc;
     --gris-separateur: #ccc;
     --gris-encadre-jetons: #999aab;
-    --gris-encadre-jetons-progression: #999aab;
 }
 
 /* ===============================
@@ -2885,6 +2883,27 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 }
 
 /* Champ chiffré avec son unité à droite — la seule grammaire de seuil */
+.phrases-reglables {
+    /* #1424 : les constats de Suivi › Dépistage, des phrases dont seul le nombre se règle. */
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+.phrases-reglables .controle-form {
+    width: 64px;
+    margin: 0 2px;
+    display: inline-block;
+    text-align: right;
+}
+.phrases-reglables small {
+    display: block;
+}
+/* #1424, point 5 : la page Dépistage, un seul jeu de champs pour ses deux vues (js/depistage-vues.js). */
+.depistage-concis [data-vue="detaillee"],
+#suivi-depistage:not(.depistage-concis) [data-vue="concise"],
+.depistage-concis.depistage-par-cibles #depistage-forces-defis { display: none !important; }
 .champ-unite {
     display: flex;
     align-items: center;
@@ -4832,6 +4851,7 @@ p.apercu-algo-si { margin: 0; display: flex; flex-wrap: wrap; align-items: basel
     min-height: 44px;
     box-sizing: border-box;
 }
+.editeur-cibles-aide-essentielle,
 .editeur-cibles-aide-regle,
 .editeur-cibles-aide-jumelle {
     margin: 6px 0 0 0;
@@ -7725,6 +7745,25 @@ body.chaines-etapes-masquees .barre-convergence {
     -webkit-mask-image: url('icons/luciole/pause.svg');
     mask-image: url('icons/luciole/pause.svg');
 }
+/* #1422 (dépistage, lot 4) : les constats. Tous de la même couleur : un constat n'a pas de gravité. */
+.constat-symbole { width: 20px; height: 20px; flex: none; }
+/* La colonne « Constats » doit tenir à 1180 px sans défilement, avec un seul groupe. */
+#tableEtudiantsListe .tableau th, #tableEtudiantsListe .tableau td { padding-left: 6px; padding-right: 6px; }
+.constats-barre { margin: 0 0 12px; }
+.constats-cote { display: inline-flex; margin-bottom: 10px; }
+.constats-cote label { position: relative; display: flex; align-items: center; min-height: 44px; padding: 6px 22px; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen) 0 0 var(--radius-moyen); cursor: pointer; }
+.constats-cote label + label { border-left: 0; border-radius: 0 var(--radius-moyen) var(--radius-moyen) 0; }
+.constats-cote input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.constats-cote label:has(:checked), .constats-bouton[aria-pressed="true"] { background: var(--btn-principal); color: white; font-weight: 700; }
+.constats-cote label:has(:focus-visible) { outline: 3px solid var(--accent-primaire); outline-offset: -3px; }
+.constats-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.constats-bouton { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; background: transparent; color: inherit; font: inherit; font-size: var(--taille-controle); border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen); cursor: pointer; }
+.constats-cellule { display: flex; flex-wrap: wrap; gap: 4px 10px; }   /* plusieurs constats : sur deux lignes plutôt qu'un tableau qui défile */
+.constats-cellule-un { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+.constats-carte h4 { margin: 14px 0 0; }
+.constats-carte ul { list-style: none; margin: 0; padding: 0; }
+.constats-carte li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; }
+.constats-carte li + li { border-top: 1px solid var(--bordure-claire); }
 /* Les trois familles de doublons de la bibliothèque : une pastille de couleur, plus un emoji. */
 .biblio-doublon-puce {
     display: inline-block;
@@ -8352,6 +8391,11 @@ body.chaines-etapes-masquees .barre-convergence {
 }
 
 .section-collapsible-header {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    font: inherit;
+    text-align: left;
     padding: 15px;
     background: var(--bleu-tres-pale);
     cursor: pointer;
@@ -8375,23 +8419,7 @@ body.chaines-etapes-masquees .barre-convergence {
     gap: 8px;
 }
 
-.section-collapsible-toggle {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: var(--taille-controle);
-    color: var(--bleu-moyen);
-    font-weight: 500;
-}
-
 .section-collapsible-content {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.4s ease-in-out;
-}
-
-.section-collapsible-content.expanded {
-    max-height: 3000px;
     padding: 15px;
     border-top: 1px solid var(--bleu-pale);
 }
@@ -9888,18 +9916,14 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
 
 /* Encadré de gestion des jetons */
 .profil-encadre-jetons {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     background: var(--surface-carte, var(--surface-element));
     border: 2px solid var(--gris-encadre-jetons);
     border-radius: var(--radius-grand);
     padding: 12px;
     margin-bottom: 10px;
-}
-
-.profil-encadre-jetons-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
 }
 
 .profil-encadre-jetons-titre {
@@ -9912,19 +9936,6 @@ body[data-mode="anonymisation"] .etudiant-evaluation-carte h3 {
     color: var(--gris-encadre-jetons);
     font-weight: bold;
     font-size: var(--taille-controle);
-}
-
-.profil-encadre-jetons-barre {
-    background: var(--surface-carte, var(--surface-carte));
-    height: 8px;
-    border-radius: var(--radius-moyen);
-    overflow: hidden;
-}
-
-.profil-encadre-jetons-progression {
-    background: var(--gris-encadre-jetons-progression);
-    height: 100%;
-    transition: width 0.3s ease;
 }
 
 .profil-texte-petit {

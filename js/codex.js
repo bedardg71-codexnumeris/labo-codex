@@ -3066,7 +3066,7 @@ async function _executerPurgeEspace(plan) {
 var REGLAGES_DE_L_APPAREIL = [
     'backupProchainRappel', 'bienvenue_vu', 'tutoriel_demo_vu', 'nouveautes-beta-93-vue',
     'monitorage-version-vue', 'monitorage-build-vu', 'monitorage-bandeau-vu', 'manifeste-masque',
-    'profilOngletDeveloppementActif', 'etatsAccordeonsV2', 'biblio_active_tab', 'biblio-masquer-deja-present',
+    'profilOngletDeveloppementActif', 'profilSousOngletDeveloppement', 'etatsAccordeonsV2', 'biblio_active_tab', 'biblio-masquer-deja-present',
     'filtresListeEvaluations', 'preferenceTriEvaluations', 'dernieresSelectionsEvaluation',
     'etudiantEnCours', 'exportPDF_derniersReglages', 'rythmeColonnesT1',
     'travaux-fond-canvas', 'travaux-motif-canvas', 'travaux-palette-eval-droite-pos', 'travaux-palette-eval-gauche-pos',

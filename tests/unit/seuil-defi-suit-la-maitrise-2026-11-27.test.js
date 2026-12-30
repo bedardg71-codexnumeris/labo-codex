@@ -118,7 +118,7 @@ describe('fiche 2 · B — ↻ 1.278 : plus rien n\'enregistre le seuil de défi
 
     it('B4 « Restaurer » les seuils de détection ne touche pas au choix d\'avant (le stock reste), et il n\'est pas lu', () => {
         const b = page({ defiSpecifique: 0.62, defiSpecifiqueChoisi: true });
-        b.win.restaurerSeuilsDetectionDefautV2();
+        b.win.restaurerSensibiliteFlechesDefautV2();
         expect(b.store.seuilsInterpretation.defiSpecifique).toBe(0.62);
         expect(b.store.seuilsInterpretation.defiSpecifiqueChoisi).toBe(true);
         expect(b.win.obtenirSeuil('defiSpecifique')).toBe(0.75);
@@ -138,7 +138,7 @@ describe('fiche 2 · C — ↻ 1.278 : le champ, son aide et son infobulle sont 
         expect(html).not.toContain('<!-- Défi spécifique -->');
         expect(html).not.toMatch(/v2-seuil-defi|sauvegarderSeuilDefiV2|depist-seuil-defi/);
         expect(html.replace(/&nbsp;/g, ' ')).not.toContain('Seuil de défi spécifique');
-        expect(html).toContain('<!-- Bouton restaurer seuils de détection -->');
+        expect(html).toContain('data-action="restaurerSensibiliteFlechesDefautV2"');
     });
     it('l\'infobulle est partie avec lui', () => {
         expect(lire('js/accompagnement-contenu-hover.js')).not.toContain('depist-seuil-defi');

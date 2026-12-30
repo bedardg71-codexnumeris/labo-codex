@@ -248,7 +248,7 @@ describe('#1118 · A1, point 4 — un codex d\'avant la 1.288', () => {
 
 describe('#1118 · A1 — le panneau n\'allume rien sans geste', () => {
     function panneau(prefsEcrites) {
-        const elems = { 'v2-pref-rai': { id: 'v2-pref-rai', checked: true }, 'v2-pref-solo': { id: 'v2-pref-solo', checked: true }, 'v2-pref-graphiques': { id: 'v2-pref-graphiques', checked: false } };
+        const elems = { 'v2-pref-rai': { id: 'v2-pref-rai', checked: true }, 'v2-pref-solo': { id: 'v2-pref-solo', checked: true }, 'v2-pref-seuils-visuels': { id: 'v2-pref-seuils-visuels', checked: false } };
         const doc = {
             readyState: 'complete', addEventListener() {}, removeEventListener() {},
             getElementById: (id) => elems[id] || null, querySelector: () => null, querySelectorAll: () => [],
@@ -268,8 +268,8 @@ describe('#1118 · A1 — le panneau n\'allume rien sans geste', () => {
     it('⭐ une case voisine touchée, deux cases cochées à l\'écran : ni RàI ni SOLO ne sont écrits', async () => {
         const ecrites = {};
         const { win, elems } = panneau(ecrites);
-        await win.sauvegarderPreferencesV2(elems['v2-pref-graphiques']);
-        expect(ecrites.afficherGraphiques).toBe(false);
+        await win.sauvegarderPreferencesV2(elems['v2-pref-seuils-visuels']);
+        expect(ecrites.afficherSeuilsVisuels).toBe(false);
         expect('activerRai' in ecrites).toBe(false);
         expect('afficherDescriptionsSOLO' in ecrites).toBe(false);
         await win.sauvegarderPreferencesV2();   // sans geste nommé : pareil
@@ -294,7 +294,7 @@ describe('#1118 · A1 — le panneau n\'allume rien sans geste', () => {
             expect(balise).not.toMatch(/\schecked\b/);
             expect(balise).toContain('data-on-change="sauvegarderPreferencesV2"');
         }
-        const chargement = tranche(lire('js/preferences-v2.js'), 'function chargerPreferencesDepuisStorage()', 'const graphiques');
+        const chargement = tranche(lire('js/preferences-v2.js'), 'function chargerPreferencesDepuisStorage()', 'const seuilsVisuels');
         expect(chargement).toContain("rai.checked = obtenirPreference('activerRai') !== false;");
         expect(chargement).toContain("solo.checked = obtenirPreference('afficherDescriptionsSOLO') !== false;");
     });
