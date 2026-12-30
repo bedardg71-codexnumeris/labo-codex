@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1228-1539';
+window._SCRIPT_BUILD_main = '1230-0003';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -1866,6 +1866,14 @@ function demarrerLApplication() {
                 fn(el);
             }
         });
+    });
+
+    // #481 (29 déc. 2026) — RECHOISIR LE MÊME FICHIER. Un champ de fichier n'annonce un choix (« change ») que si sa valeur
+    // change : une liste corrigée dans le tableur, puis rechoisie sous le même nom, ne se relisait pas. Le champ marqué
+    // `data-rechoisir` se vide au clic qui ouvre le sélecteur. Pas au « change » : le nom du fichier lu reste visible.
+    // ⚠ Seulement pour un champ dont le fichier est lu dès le choix. Un champ relu plus tard (`el.files`) y perdrait le sien.
+    document.addEventListener('click', function(e) {
+        if (e.target.matches && e.target.matches('input[type="file"][data-rechoisir]')) e.target.value = '';
     });
 
     // Délégation fermeture overlay (click sur le fond = fermer la modale)

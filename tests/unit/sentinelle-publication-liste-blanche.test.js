@@ -61,7 +61,8 @@ describe('rien ne manque : ce que l\'application charge est publié', () => {
                 .filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).join('\n');
             for (const m of code.matchAll(motif)) refs.add(m[1]);
         }
-        for (const attendu of ['libs/pdf.worker.min.js', 'js/heic-worker.js', 'js/pack-demo-10.js', 'img/logo-codex-numeris.svg']) {
+        // ↻ 29 déc. 2026 : le logo de Codex Numeris est passé de js/accueil.js à index.html (le bas de page commun), jugé plus haut.
+        for (const attendu of ['libs/pdf.worker.min.js', 'js/heic-worker.js', 'js/pack-demo-10.js']) {
             expect(refs.has(attendu), `${attendu} n'est plus repéré dans le code : le motif est à revoir`).toBe(true);
         }
         expect([...refs].filter((r) => !fichiers.has(r))).toEqual([]);

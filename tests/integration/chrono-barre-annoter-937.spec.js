@@ -91,7 +91,7 @@ test('#937 · le fond du canevas se choisit dans le menu Actions, et le menu res
     await expect(pastilles).toHaveCount(12);
     await pastilles.nth(1).click();
     const r = await page.evaluate(() => ({
-        fond: document.getElementById('travaux-canvas-container').style.background,
+        fond: document.getElementById('travaux-canvas-container').style.backgroundColor,   // ↻ 28 déc. 2026 : la couleur seule, le motif est à côté
         sauve: window.db.getSync('travaux-fond-canvas', null),
         ouvert: document.getElementById('travaux-actions-dropdown').classList.contains('ouvert')
     }));

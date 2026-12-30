@@ -249,12 +249,20 @@
             }).join('') + '</select><span class="u-texte-075 u-texte-gris">' + e(T.aide) + '</span></div>' + propositionsHtml();
     }
 
+    // #1364 (29 déc. 2026) : enregistrer un champ de la fiche redessine ce bloc. Quand on quitte le champ en appuyant sur le
+    // lien du devis, le redessin tombait entre l'appui et le relâchement : le bouton n'était plus le même, et le clic se
+    // perdait. Un contenu identique ne se redessine donc pas.
+    var dernierRendu = null;
+
     function rendre(codeLie, focus) {
         var bloc = el('v2-devisBloc');
         if (!bloc) return;
         brancher(bloc);
         var html = estService() ? '' : blocHtml(codeLie);
-        bloc.innerHTML = html;   // security-ok: tout texte passe par echapperHtml
+        if (html !== dernierRendu) {
+            bloc.innerHTML = html;   // security-ok: tout texte passe par echapperHtml
+            dernierRendu = html;
+        }
         bloc.classList.toggle('u-hide', !html);
         if (etat) {
             etat.elements.forEach(function (x, i) { var c = bloc.querySelector('[data-cours-devis-element="' + i + '"]'); if (c) c.value = x.valeur; });

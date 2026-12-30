@@ -99,8 +99,8 @@ function definirModeExpertFromEl(el) {
 // VERSION_MAJEURE et BUILD_ID sont lus depuis version.js au chargement : la version du
 // code chargé, pas celle du serveur (#849). Les valeurs ici servent de repli si
 // version.js manque ; release.mjs les tient à jour.
-let VERSION_MAJEURE = '1.310.0';
-let BUILD_ID = '1228-1539';
+let VERSION_MAJEURE = '1.313.0';
+let BUILD_ID = '1230-0003';
 // Snapshot du build contenu dans CE fichier script (pour détecter les scripts périmés)
 const _SCRIPT_BUILD = BUILD_ID;
 
@@ -427,7 +427,37 @@ function afficherBandeauVersion(beta, build, distant) {
     bandeauBuildLocal = distant ? null : build;
 
     poserBandeauSousLEntete(bandeau);
+    montrerBandeau(bandeau);
+}
+
+/** Les bandeaux portent `hidden` tant que rien n'est à dire (index.html) ; la lecture de mise en page garde l'entrée glissée. */
+function montrerBandeau(bandeau) {
+    bandeau.hidden = false;
+    void bandeau.offsetWidth;
     bandeau.classList.add('visible');
+}
+
+/**
+ * LA VERSION QUI ATTEND, DITE AU BAS DES ACCUEILS (29 déc. 2026, accord de Grégoire) : « – la 1.311.0 est prête.
+ * Recharger ». Le bandeau se ferme ou se manque ; cette mention reste jusqu'au rechargement, dans
+ * le bas de page commun aux accueils (index.html, #pied-de-page).
+ */
+let versionPrete = null;   // le numéro de la version la plus récente annoncée
+
+function mettreAJourMentionVersionPrete() {
+    const mention = document.querySelector('.accueil-pied-version-prete');
+    if (!mention) return;
+    mention.hidden = !versionPrete;
+    mention.querySelector('span').textContent = versionPrete || '';
+}
+
+/** Une version plus récente peut être rendue par « Recharger » : la mention la suit toujours, le bandeau ne paraît qu'une fois. */
+function signalerVersionPrete(beta, build) {
+    versionPrete = beta;
+    mettreAJourMentionVersionPrete();
+    if (miseAJourDejaSignalee) return;
+    miseAJourDejaSignalee = true;
+    afficherBandeauVersion(beta, build, true);
 }
 
 /**
@@ -523,15 +553,13 @@ async function verifierMiseAJourDistante() {
         reserve.verifier();
         return;
     }
-    if (miseAJourDejaSignalee) return;
     try {
         const data = await reponse.json();
         // #849 — seulement une version PLUS RÉCENTE que le code chargé : une
         // réponse périmée (1.135.0 servie à un code 1.139.0, le 13 sept.) ne
         // s'annonce pas comme une mise à jour.
         if (data.beta && versionPlusRecente(data.beta, VERSION_MAJEURE)) {
-            miseAJourDejaSignalee = true;
-            afficherBandeauVersion(data.beta, data.build || '', true);
+            signalerVersionPrete(data.beta, data.build || '');
         }
     } catch (e) {
         // Réponse illisible : la prochaine vérification réessaiera
@@ -542,10 +570,9 @@ async function verifierMiseAJourDistante() {
 // Jamais une version plus ancienne que le code chargé (#849).
 window.addEventListener('luciole:version-prete', function(evenement) {
     const version = evenement.detail || {};
-    if (miseAJourDejaSignalee || !version.build || version.build === BUILD_ID) return;
+    if (!version.build || version.build === BUILD_ID) return;
     if (version.beta && versionPlusRecente(VERSION_MAJEURE, version.beta)) return;
-    miseAJourDejaSignalee = true;
-    afficherBandeauVersion(version.beta || VERSION_MAJEURE, version.build, true);
+    signalerVersionPrete(version.beta || VERSION_MAJEURE, version.build);
 });
 
 /**
@@ -565,7 +592,7 @@ function signalerSessionExpiree() {
     if (autre && autre.classList.contains('visible')) {
         bandeau.style.top = Math.round(autre.getBoundingClientRect().bottom + window.scrollY + 12) + 'px';
     }
-    bandeau.classList.add('visible');
+    montrerBandeau(bandeau);
 }
 
 function fermerBandeauSessionExpiree() {

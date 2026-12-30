@@ -115,6 +115,28 @@
         return [b ? b.querySelector('h4') : null].concat(pointsDeLaBande());
     }
 
+    /**
+     * Les points des AUTRES bandes (la complétion, la performance), un rectangle par bande (29 déc. 2026). La bulle n'en
+     * parle pas : elle ne les évite que si elle a le choix (`departage`). Leur place est tirée au hasard à chaque dessin ;
+     * à 1180 × 620, une bulle posée tout contre les points de l'assiduité en couvrait deux de la bande voisine, environ
+     * une fois sur quatre, quand la place de gauche n'en couvrait aucun. La largeur vient des CENTRES des points, qui
+     * n'oscillent pas de gauche à droite ; la hauteur, de la bande : rien ici ne bouge d'un passage à l'autre.
+     */
+    function pointsDesAutresBandes() {
+        var b = blocAssiduite();
+        return [].slice.call(document.querySelectorAll('#section-suivi .barre-indicateur')).filter(function (bande) {
+            return M().visible(bande) && !(b && b.contains(bande));
+        }).map(function (bande) {
+            var xs = [].slice.call(bande.querySelectorAll('.barre-etudiant[data-da]')).map(function (p) {
+                var r = p.getBoundingClientRect();
+                return (r.left + r.right) / 2;
+            });
+            if (!xs.length) return null;
+            var r = bande.getBoundingClientRect(), RAYON = 6;
+            return { left: Math.round(Math.min.apply(null, xs)) - RAYON, top: r.top, right: Math.round(Math.max.apply(null, xs)) + RAYON, bottom: r.bottom };
+        }).filter(Boolean);
+    }
+
     function pointDeLoyal() {
         var da = daDeLoyal(), b = blocAssiduite();
         return da && b ? b.querySelector('.barre-etudiant[data-da="' + da + '"]') : null;
@@ -250,6 +272,7 @@
             },
             // LA BULLE NE COUVRE PAS CE DONT ELLE PARLE (règle 8) : ni le nom de la bande, ni aucun de ses points.
             aussiEviter: bandeEtSesPoints,
+            departage: pointsDesAutresBandes,
             contour: boutonDetails,
             atteint: pastillesOuvertes
         },

@@ -319,6 +319,13 @@
     --texte-muted: #80a0b0;       /* WCAG AA — 4.92:1 sur --surface-carte (Q11 / sous-étape A2) */
     --accent-primaire: #6aacb8;
 
+    /* === SÉRIES D'UN GRAPHIQUE (29 déc. 2026, js/graphique-polaire.js) : éprouvées sur --surface-carte ; toujours avec
+       une forme et un trait, deux paires étant proches en daltonisme. === */
+    --serie-1: #4a90e0;
+    --serie-2: #d9822b;
+    --serie-3: #2fa58c;
+    --serie-4: #c265b8;
+
     /* === FOCUS RINGS (accessibilité clavier — D-D4 + 01a:Q12 + 04b:Q1) === */
     --focus-ring-color: var(--accent-primaire);
     --focus-ring-width: 3px;
@@ -601,6 +608,12 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
 
     /* Accents — rester vifs, légèrement assombris pour contraste sur clair */
     --accent-primaire: #065dbb;
+
+    /* Séries d'un graphique : mêmes teintes, assombries pour le fond clair */
+    --serie-1: #1f66b8;
+    --serie-2: #b85c00;
+    --serie-3: #0f8a72;
+    --serie-4: #9a3f92;
 
     /* Focus rings — accent-primaire clair, autres tokens hérités du :root sombre */
     --focus-ring-color: var(--accent-primaire);
@@ -3373,7 +3386,7 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     padding: 4px 6px;
     font-size: var(--taille-petit);
     border: 1px solid var(--bleu-leger);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     background: var(--surface-carte);
     color: var(--texte-principal);
     cursor: pointer;
@@ -7017,7 +7030,8 @@ a.soutien-action:focus {
    (icons/luciole/, en masque : la couleur vient du fond ; écrites ici en data:, comme les autres masques, car un
    masque chargé d'un fichier est refusé par WebKit en file:// : verdict de la 1.275.0). ↻ 14 déc. 2026, demande de Grégoire : les icônes SVG de
    Luciole à la place des caractères ✓ et « ! », qui restent dans `.bc-check` pour les bancs, hors de l'écran. */
-.bc-noeud {
+.bc-noeud,
+.comptri-marque {
     flex-shrink: 0;
     width: 16px;
     height: 16px;
@@ -7030,7 +7044,8 @@ a.soutien-action:focus {
     display: none;
 }
 
-.bc-etape.bc-complet .bc-noeud {
+.bc-etape.bc-complet .bc-noeud,
+.comptri-marque--fait {
     background-color: var(--vert-succes, #4caf50);
     -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PHBhdGggZD0iTTggMTIuM2wyLjcgMi43TDE2IDkuNyIvPjwvc3ZnPg==");
     mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PHBhdGggZD0iTTggMTIuM2wyLjcgMi43TDE2IDkuNyIvPjwvc3ZnPg==");
@@ -14939,7 +14954,7 @@ label:has(+ textarea:disabled) {
     font-size: var(--taille-petit);
     font-weight: normal;
     padding: 4px 10px;
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -18627,7 +18642,7 @@ tr.ligne-import-ecartee td {
 .eval-resultat-algo {
     padding: 8px;
     background: var(--bleu-tres-pale);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     font-size: var(--taille-controle);
     color: var(--gris-moyen);
     margin-bottom: 8px;
@@ -19537,7 +19552,7 @@ tr.ligne-import-ecartee td {
     margin-left: auto;
     padding: 2px 10px;
     font-size: var(--taille-micro);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     border: 1px solid var(--bordure-claire);
     background: var(--surface-carte);
     color: var(--texte-principal);
@@ -21775,7 +21790,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     padding: 0;
     border: 1px solid var(--bordure-moyenne);
     border: 1px solid color-mix(in srgb, var(--accent-primaire) 30%, transparent);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
     background: var(--surface-element);
     color: var(--texte-principal, #e2e8f0);
     font-size: var(--taille-controle);
@@ -25892,7 +25907,7 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comparateur-cellule--den { color: var(--texte-secondaire, var(--texte-muted)); font-style: italic; font-size: var(--taille-controle); }
 
 /* Labo › Comparaison, les deux modes (D8, 28 déc. 2026) : le choix en haut de l'écran, puis le mode « Des
-   trimestres » (`comptri-*`, js/comparateur-trimestres.js). La colonne des libellés reste fixe ; les colonnes des
+   groupes » (`comptri-*`, js/comparateur-trimestres.js). La colonne des libellés reste fixe ; les colonnes des
    trimestres défilent de côté sur écran étroit (D11). */
 .comparaison-modes {
     display: flex;
@@ -25964,15 +25979,10 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comptri-nombre { color: var(--texte-principal); font-weight: 600; }
 /* Ce que l'enseignant·e ajoute à la comparaison (D9, D10, D12, D13) : gardé hors des trimestres, marqué « ajouté après coup ». */
 .comptri-apres-coup { display: block; margin: 4px 0 0; font-size: var(--taille-petit); font-style: italic; color: var(--texte-secondaire); }
-.comptri-seuils-a-poser { margin: 6px 0 0; }
-.comptri-seuil-pose { display: block; margin: 6px 0 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
-.comptri-seuil-pose .comparateur-select { display: block; width: 100%; max-width: 260px; margin-top: 2px; }
 .comptri-note { display: block; margin: 6px 0 0; }
 .comptri-note-libelle { display: block; font-size: var(--taille-petit); color: var(--texte-secondaire); }
 .comptri-note-champ { width: 100%; max-width: 260px; min-height: 32px; padding: 4px 8px; border: 1px solid var(--bordure-moyenne); border-radius: 6px; background: var(--surface-carte); color: var(--texte-principal); font: inherit; }
 .comptri-libelle .btn { margin-top: 4px; }
-.comptri-ligne-proposition td { padding: 6px 12px; font-size: var(--taille-petit); color: var(--texte-secondaire); background: var(--surface-element, transparent); }
-.comptri-proposition-texte { margin-right: 8px; }
 .comptri-table .comptri-parts { list-style: none; margin: 0; padding: 0; }
 .comptri-part { display: flex; justify-content: space-between; gap: 12px; padding: 1px 0; color: var(--texte-principal); }
 .comptri-part--nulle { color: var(--texte-muted); }
@@ -25988,6 +25998,137 @@ body.planif-plein-ecran-actif #planif-guide-panel {
     font-size: var(--taille-controle);
 }
 .comptri-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.comptri-actions--haut { margin: 0 0 16px; }
+
+/* Le graphique polaire (29 déc. 2026, js/graphique-polaire.js) : un dessin que plusieurs écrans emploient. */
+.gp { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+.gp-nom { fill: var(--texte-principal); font-size: var(--taille-base); font-weight: 700; }
+.gp-sous,
+.gp-echelle { fill: var(--texte-secondaire); font-size: var(--taille-controle); }
+.gp-echelle { paint-order: stroke; stroke: var(--surface-carte); stroke-width: 5px; stroke-linejoin: round; }
+.gp-grille { fill: none; stroke: var(--bordure-moyenne); stroke-width: 1; }
+.gp-seuil { fill: none; stroke: var(--accent-primaire); stroke-width: 2; }
+.gp-seuil--tirets { stroke-dasharray: 6 5; }
+.gp-serie--1 { --gp-couleur: var(--serie-1); }
+.gp-serie--2 { --gp-couleur: var(--serie-2); }
+.gp-serie--3 { --gp-couleur: var(--serie-3); }
+.gp-serie--4 { --gp-couleur: var(--serie-4); }
+.gp-serie--seule { --gp-couleur: var(--serie-1); }
+.gp-contour { fill: none; stroke: var(--gp-couleur); stroke-width: 2.5; stroke-linejoin: round; }
+.gp-point { fill: var(--gp-couleur); stroke: var(--surface-carte); stroke-width: 1.5; }
+.gp-signe { flex: none; width: 36px; height: 16px; }
+
+/* Le graphique de Labo › Comparaison › « Des groupes » (29 déc. 2026, js/comparateur-graphique.js). */
+.comptri-graphique { margin: 0 0 20px; padding: 16px; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen, 8px); background: var(--surface-carte); color: var(--texte-principal); }
+.comptri-graphique-titre { margin: 0 0 6px; color: var(--texte-principal); }
+.comptri-bascule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.comptri-bascule-nom { min-width: 5em; color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-bascule-choix { min-height: 44px; padding: 8px 14px; border: 2px solid var(--bordure-moyenne); border-radius: 6px; background: var(--surface-carte); color: var(--texte-principal); font: inherit; font-size: var(--taille-controle); cursor: pointer; }
+.comptri-bascule-choix[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--btn-principal); color: #fff; font-weight: 700; }
+.comptri-bascule-choix:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.comptri-graphique-duo { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin: 0 0 12px; }
+.comptri-graphique-dessin { flex: 1.25 1 500px; min-width: 0; }
+.comptri-defilement-nombres { flex: 1 1 400px; min-width: 0; overflow-x: auto; }
+.comptri-graphique-duo--empile > * { flex-basis: 100%; }
+.comptri-defilement-nombres:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+#comptri-corps .comptri-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 10px 0; padding: 0; list-style: none; font-size: var(--taille-controle); }
+.comptri-legende li { display: flex; align-items: center; gap: 8px; }
+.comptri-nombres { width: 100%; border-collapse: collapse; color: var(--texte-principal); font-size: var(--taille-controle); }
+.comptri-nombres th,
+.comptri-nombres td { padding: 8px 6px; border-bottom: 1px solid var(--bordure-moyenne); text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
+.comptri-nombres th { font-weight: 600; }
+.comptri-nombres tr > :first-child { text-align: left; overflow-wrap: break-word; }
+.comptri-nombres thead th { color: var(--texte-secondaire); font-size: var(--taille-petit); font-weight: 400; }
+.comptri-nombres thead .gp-signe { display: block; margin: 0 0 4px auto; }
+.comptri-situes { display: block; color: var(--texte-secondaire); font-size: var(--taille-petit); }
+.comptri-barres { display: grid; gap: 14px; }
+.comptri-barres-nom { display: block; margin: 0 0 4px; font-weight: 600; overflow-wrap: anywhere; }
+.comptri-barre { display: flex; align-items: center; gap: 10px; min-height: 24px; }
+.comptri-barre-piste { flex: 1 1 auto; height: 12px; border-radius: 3px; background: var(--surface-element); overflow: hidden; }
+.comptri-barre-part { display: block; height: 100%; background: var(--gp-couleur); }
+.comptri-barre-valeur { flex: none; width: 5ch; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Le parcours « Préparer la comparaison » (29 déc. 2026, js/comparateur-parcours.js) : la chaîne d'étapes commune en
+   haut (`.barre-convergence`), une étape à la fois dessous. Toute cible y fait 44 px, au bureau comme sur l'iPad. */
+#comptri-etapes .bc-etape { height: 44px; border-radius: 22px; }
+.comptri-geste { min-height: 44px; }
+/* Un <select> natif ignore `min-height` sous WebKit : patron de `.rangee-selection-menu`. L'identifiant l'emporte sur
+   `.mode-clair .contenu select { background: white }`, qui emporterait le chevron. */
+#comptri-corps .comparateur-select {
+    height: 44px;
+    padding: 0 32px 0 12px;
+    color: var(--texte-principal);
+    background-color: var(--surface-carte);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238aa4b0' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    text-overflow: ellipsis;
+}
+#comparaison-trimestres-hote { scroll-margin-top: 140px; }
+.comptri-etape-titre { margin: 0 0 6px; color: var(--texte-principal); }
+.comptri-etape-titre:focus { outline: none; }
+.comptri-aide { margin: 0 0 12px; max-width: 70ch; color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 12px; }
+.comptri-choix {
+    display: block;
+    padding: 12px 14px;
+    border: 2px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen, 8px);
+    background: transparent;
+    color: var(--texte-principal);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.comptri-choix strong,
+.comptri-choix span { display: block; }
+.comptri-choix span { color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-choix[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--surface-element); }
+.comptri-choix:focus-visible,
+.comptri-niveau:focus-visible,
+.comptri-lien:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.comptri-commun { margin: 0 0 12px; }
+.comptri-carte { min-width: 0; margin: 0 0 12px; padding: 14px 16px; border-radius: var(--radius-moyen, 8px); background: var(--surface-element); color: var(--texte-principal); }
+.comptri-cartes .comptri-carte { margin: 0; }
+.comptri-cartes .comptri-carte .btn { min-height: 44px; }
+.comptri-carte-titre { margin: 0 0 8px; color: var(--texte-principal); font-size: var(--taille-base); }
+.comptri-source-titre { margin: 16px 0 8px; color: var(--texte-principal); }
+#comptri-corps .comptri-echelles { margin: 0 0 12px; padding-left: 20px; font-size: var(--taille-controle); overflow-wrap: anywhere; }
+#comptri-corps .comptri-question { margin: 14px 0 8px; font-weight: 600; }
+.comptri-niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.comptri-niveau {
+    min-height: 56px;
+    padding: 6px 4px;
+    border: 2px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen, 8px);
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: var(--taille-controle);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.comptri-niveau small { display: block; color: var(--texte-secondaire); font-size: var(--taille-petit); }
+.comptri-niveau[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--btn-principal); color: #fff; font-weight: 700; }
+.comptri-niveau[aria-pressed="true"] small { color: inherit; }
+.comptri-niveau:disabled { opacity: 0.45; cursor: not-allowed; }
+#comptri-corps .comptri-zones { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; padding: 0; list-style: none; }
+.comptri-zones li { flex: 1 1 160px; padding: 8px 10px; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen, 8px); background: var(--surface-carte); font-size: var(--taille-controle); }
+.comptri-zones strong { display: block; }
+.comptri-lien { min-height: 44px; margin-top: 8px; padding: 8px 4px; border: none; background: none; color: var(--accent-primaire); font: inherit; font-size: var(--taille-controle); text-align: left; text-decoration: underline; cursor: pointer; }
+#comptri-corps .comptri-paires { margin: 0; padding: 0; list-style: none; }
+.comptri-signal { color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-constat { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--bordure-moyenne); }
+.comptri-constat .comptri-marque { width: 22px; height: 22px; }
+.comptri-constat-corps { flex: 1 1 auto; min-width: 0; color: var(--texte-principal); overflow-wrap: anywhere; }
+.comptri-constat-texte { display: block; color: var(--texte-secondaire); font-size: var(--taille-controle); }
+.comptri-constat .comptri-geste { flex: none; }
+.comptri-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 20px; }
+.comptri-pied-suite { display: flex; flex-wrap: wrap; gap: 10px; }
+.comptri-table .comptri-raisons { margin: 6px 0; padding: 0; list-style: none; color: var(--texte-secondaire); font-size: var(--taille-petit); }
 
 /* « Ce que règle cette pratique » (lot/comparateur-synthese, 21 nov. 2026) : sous le menu de chaque colonne, un
    <details> natif replié d'office. Replié, une seule ligne (la cible tactile de l'iPad, 44 px) ; ouvert, le texte se
@@ -27912,6 +28053,9 @@ body.mode-clair {
 .mode-clair textarea::placeholder {
     color: var(--gris-clair);
 }
+
+/* Volet « Informations confidentielles » (29 déc. 2026) : le texte d'exemple des notes se lit dans les deux modes. */
+#confidentiel-notes::placeholder { color: var(--texte-secondaire); }
 
 /* u-bg-blanc utilitaire */
 .mode-clair .u-bg-blanc {
@@ -29879,6 +30023,7 @@ body.mode-clair {
     overflow: hidden;
     background: var(--bordure-moyenne);
 }
+.annot-tuiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .annot-tuiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .annot-tuiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* `.palette-flottante` devant : la règle compacte des boutons d'outil (min-height: 24px) l'emporterait. */
@@ -30443,6 +30588,7 @@ body.mode-clair {
 .barre2-pop .annot-tuiles {
     width: max-content;
 }
+.barre2-pop .annot-tuiles-2 { grid-template-columns: repeat(2, 76px); }
 .barre2-pop .annot-tuiles-3 { grid-template-columns: repeat(3, 76px); }
 .barre2-pop .annot-tuiles-4 { grid-template-columns: repeat(4, 57px); }
 .barre2-pop .annot-tuile {
@@ -30993,6 +31139,10 @@ body.mode-clair {
 #model-toolbar {
     flex-wrap: wrap;
     row-gap: 4px;
+    /* Lot B (28 déc. 2026) : le menu des tableaux s'ouvre SOUS cette barre, par-dessus la deuxième (`.annot-barre2`,
+       z-index 100, placée après elle). Sans ce rang, la deuxième barre couvrait la liste et prenait ses touchers. */
+    position: relative;
+    z-index: 101;
 }
 #model-toolbar .annot-toolbar-fichiers {
     min-width: 220px;
@@ -31078,6 +31228,453 @@ body.mode-clair {
     overflow-wrap: anywhere;
 }
 
+/* Lot C-b : « Reprendre… » offre aussi les tableaux, à part des documents. */
+.model-reprise-part {
+    margin: 20px 0 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--bordure-claire);
+    font-size: var(--taille-controle);
+    color: var(--texte-principal);
+}
+
+.model-reprise-part:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.model-reprise-case {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.model-reprise-tableau {
+    min-height: 44px;
+}
+
+
+/* ===============================
+   TABLEAU BLANC, lot B (28 déc. 2026) : le tableau vide
+   Le tableau occupe la zone du canevas ; ses quatre canevas (fond, surligneur, encre, trait en cours) restent à la
+   taille de l'écran (js/tableau-blanc-moteur.js). Sans couleur choisie au menu « Fond », un tableau est blanc, en
+   clair comme en sombre : c'est un tableau blanc.
+   =============================== */
+.tableau-scene-hote {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #ffffff;
+}
+/* Posée par le moteur tant qu'un tableau est ouvert : aucun geste du navigateur (défilement, sélection, loupe). */
+.tableau-scene {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    cursor: crosshair;
+}
+.tableau-scene[data-outil="position"] { cursor: grab; }
+.tableau-scene.tableau-en-deplacement { cursor: grabbing; }
+.tableau-couche {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+/* Le Pointeur du Tableau blanc (js/tableau-blanc-pointeur.js) : la luciole du suivi du groupe (`.barre-etudiant`), à la
+   taille choisie, son halo en proportion ; un liseré clair la détache d'un fond de sa couleur. */
+.luciole-pointeur {
+    --diametre: 24px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    width: var(--diametre);
+    height: var(--diametre);
+    border-radius: 50%;
+    pointer-events: none;
+    background: var(--c, #ffffff);
+    background: radial-gradient(
+        circle at 50% 50%,
+        color-mix(in srgb, #ffffff 80%, var(--c, #ffffff)) 0%,
+        var(--c, #ffffff) 55%,
+        color-mix(in srgb, #000000 12%, var(--c, #ffffff)) 100%
+    );
+    box-shadow: 0 0 var(--diametre) calc(var(--diametre) * 0.25) var(--c, #ffffff);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.55),
+        0 0 var(--diametre) calc(var(--diametre) * 0.25) color-mix(in srgb, var(--c, #ffffff) 75%, transparent);
+}
+.luciole-pointeur.s-eteint { transition: opacity 0.4s ease-out; }
+/* La luciole tient lieu de curseur (la visionneuse pose le sien sur l'élément, d'où l'importance). */
+.luciole-allumee,
+.luciole-allumee canvas { cursor: none !important; }
+
+/* Ce qui ne vaut que pour un document, ce qui ne vaut que pour un tableau (js/modelisation.js). */
+.model-doc-seul,
+.model-tableau-seul {
+    display: contents;
+}
+#model-conteneur-document.tableau-ouvert .model-doc-seul,
+#model-conteneur-document:not(.tableau-ouvert) .model-tableau-seul,
+#model-conteneur-document:not(.tableau-ouvert) .tableau-motifs {
+    display: none;
+}
+
+/* Lot C (28 déc. 2026) : les images posées sur un tableau.
+   « Cacher ce qui est écrit » est un bouton à bascule : enfoncé, il prend la couleur d'un outil choisi. */
+.tableau-menu-image { display: inline-flex; }
+.tableau-menu-image .actions-dropdown { white-space: nowrap; }
+.tableau-btn-bascule[aria-pressed="true"] {
+    background: var(--bleu-clair);
+    border-color: var(--bleu-clair);
+    color: var(--texte-sur-accent);
+}
+/* Ce qui se pose SUR le tableau, en haut à droite : « Cacher ce qui est écrit », toujours ; « Mettre devant » et
+   « Mettre derrière », quand une image est prise. La barre du haut n'a plus de place à 1180 px. */
+.tableau-sur-scene {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+#model-conteneur-document:not(.tableau-ouvert) .tableau-sur-scene { display: none; }
+.tableau-sur-scene .travaux-btn-zoom {
+    min-height: 44px;
+    background: var(--surface-carte, #ffffff);
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+}
+.tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-clair); }
+.tableau-ordre { display: flex; gap: 6px; }
+/* Lot C3 (28 déc. 2026) : les vidéos posées sur un tableau (js/tableau-blanc-video.js). L'élément <video> est à sa place
+   dans l'ordre des couches, sous le surligneur et l'encre ; ses commandes sont au-dessus de tout, à la taille du doigt. */
+.tableau-videos {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    isolation: isolate;   /* l'ordre des vidéos entre elles ne dépasse pas leur couche */
+}
+.tableau-videos video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    background: #26323b;
+    object-fit: fill;
+}
+.tableau-videos-barres {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    pointer-events: none;
+}
+.tableau-video-barre {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+    box-shadow: 0 1px 6px rgba(10, 30, 40, 0.4);
+    pointer-events: auto;
+    touch-action: manipulation;
+    cursor: default;
+}
+.tableau-video-barre.sans-fichier { padding: 0; box-shadow: none; background: none; }
+.tableau-video-bouton {
+    flex: none;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.tableau-video-bouton img { width: 22px; height: 22px; display: block; margin: auto; filter: brightness(0) invert(0.9); }
+.mode-clair .tableau-video-bouton img { filter: brightness(0) invert(0.2); }
+.tableau-video-bouton:hover:not(:disabled) { background: rgba(127, 154, 168, 0.25); }
+.tableau-video-bouton:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: -2px; }
+.tableau-video-bouton:disabled { opacity: 0.35; cursor: default; }
+.tableau-video-marge.ouverte { background: rgba(127, 154, 168, 0.35); }
+/* Au doigt, le survol reste collé après la touche : une marge fermée aurait l'air ouverte. */
+@media (hover: none) { .tableau-video-marge:not(.ouverte):hover:not(:disabled) { background: transparent; } }
+.tableau-video-choisir {
+    padding: 0 16px;
+    background: var(--surface-carte);
+    box-shadow: 0 1px 6px rgba(10, 30, 40, 0.4);
+    white-space: nowrap;
+}
+.tableau-video-choisir:hover:not(:disabled) { background: var(--surface-carte); text-decoration: underline; }
+.tableau-video-piste { position: relative; flex: 1 1 auto; min-width: 60px; height: 44px; }
+.tableau-video-piste input {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    touch-action: none;
+    cursor: pointer;
+}
+.tableau-video-piste input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgba(127, 154, 168, 0.55); }
+.tableau-video-piste input::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(127, 154, 168, 0.55); }
+.tableau-video-piste input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+    border: 2px solid var(--surface-carte);
+    border-radius: 50%;
+    background: var(--accent-primaire);
+}
+.tableau-video-piste input::-moz-range-thumb { width: 16px; height: 16px; border: 2px solid var(--surface-carte); border-radius: 50%; background: var(--accent-primaire); }
+/* Les repères des marqueurs. Le bouton de la barre ne va pas jusqu'aux bords : sa demi-largeur (10 px) de chaque côté. */
+.tableau-video-reperes { position: absolute; inset: 0 10px; pointer-events: none; }
+.tableau-video-reperes i {
+    position: absolute;
+    top: 5px;
+    width: 4px;
+    height: 10px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--texte-principal);
+}
+/* Un pointeur éphémère : une ligne fine, là où il a été tracé. */
+.tableau-video-reperes i.pointeur { top: 9px; min-width: 4px; height: 3px; margin-left: 0; background: var(--accent-primaire); }
+.tableau-video-heure { flex: none; padding: 0 6px; font-size: var(--taille-petit); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Le sélecteur de fichiers du système s'ouvre par un champ que l'on ne voit pas. */
+.tableau-pose-fichier { display: none; }
+/* La fenêtre « Poser des pages d'un document » (js/tableau-blanc-pose.js). */
+.tableau-pages-fenetre { width: min(760px, 94vw); }
+.tableau-pages-section { max-height: 70vh; overflow-y: auto; }
+.tableau-pages-sources { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.tableau-pages-sous-titre { margin: 4px 0 0; font-weight: 600; }
+.tableau-pages-documents { align-self: stretch; max-height: 160px; overflow-y: auto; }
+.tableau-pages-documents .actif { outline: 2px solid var(--bleu-clair); outline-offset: -2px; }
+.tableau-pages-etat { min-height: 1.4em; margin: 8px 0; }
+.tableau-pages-annotations { display: flex; align-items: center; gap: 6px; margin: 8px 0; min-height: 44px; }
+.tableau-pages-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+}
+.tableau-pages-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border: 2px solid var(--bordure-claire, #c8d2da);
+    border-radius: 6px;
+    background: var(--surface-carte, #ffffff);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+/* Une page cochée : le vert de l'outil choisi, qui se voit en clair comme en sombre. */
+.tableau-pages-page[aria-pressed="true"] {
+    border-color: var(--bleu-clair);
+    box-shadow: 0 0 0 2px var(--bleu-clair);
+}
+.tableau-pages-page[aria-pressed="true"] .tableau-pages-numero {
+    background: var(--bleu-clair);
+    color: var(--texte-sur-accent);
+    border-radius: 4px;
+    padding: 0 8px;
+}
+.tableau-pages-vignette {
+    width: 100%;
+    min-height: 90px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--bordure-claire, #c8d2da);
+}
+
+/* La zone de saisie d'un texte, posée sur le tableau à l'endroit touché (js/tableau-blanc-objets.js). Sa taille et
+   sa place suivent l'agrandissement ; elle n'a ni cadre plein ni fond, pour qu'on voie le texte tel qu'il sera. */
+.tableau-zone-texte {
+    position: absolute;
+    z-index: 5;
+    margin: 0;
+    padding: 0;
+    border: 1px dashed var(--bleu-moyen, #2f7f8f);
+    border-radius: 2px;
+    background: transparent;
+    font-family: sans-serif;
+    resize: none;
+    overflow: hidden;
+    white-space: pre;
+    outline: none;
+    min-width: 40px;
+    box-sizing: content-box;   /* la largeur réglée est celle du texte : il se coupe aux mêmes mots une fois posé */
+    touch-action: auto;
+    -webkit-user-select: text;   /* la scène l'interdit ; ici, on place le curseur et on prend des mots */
+    user-select: text;
+    -webkit-touch-callout: default;
+    cursor: text;
+}
+/* Plus fort que `.mode-clair .contenu textarea`, qui lui donnait un fond blanc et une bordure pâle. */
+#travaux-texte-inline.tableau-zone-texte,
+#model-tableau-scene .tableau-zone-texte {
+    background: transparent;
+    border-color: var(--bleu-moyen, #2f7f8f);
+}
+/* Les quatre coins de la zone : 44 px sous le doigt, surtout hors du bloc pour ne pas couvrir le texte ; à l'œil, le
+   carré de 10 px des autres poignées. */
+.tableau-coin-texte {
+    position: absolute;
+    z-index: 6;
+    width: 44px;
+    height: 44px;
+    margin: -36px 0 0 -36px;
+    touch-action: none;
+    cursor: ew-resize;
+}
+.tableau-coin-texte.a-droite { margin-left: -8px; }
+.tableau-coin-texte.en-bas { margin-top: -8px; }
+.tableau-coin-texte::before {
+    content: "";
+    position: absolute;
+    left: 31px;
+    top: 31px;
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    border: 1.5px solid #2f7f8f;
+    background: #ffffff;
+}
+.tableau-coin-texte.a-droite::before { left: 3px; }
+.tableau-coin-texte.en-bas::before { top: 3px; }
+.tableau-zone-texte[wrap="soft"] { white-space: pre-wrap; }
+/* Dans Annoter, la zone et ses coins passent au-dessus de la page et de ses barres. */
+#travaux-texte-inline { z-index: 1000; }
+#travaux-texte-inline ~ .tableau-coin-texte { z-index: 1001; }
+.tableau-scene[data-outil="selection"] { cursor: default; }
+.tableau-scene[data-outil="texte"] { cursor: text; }
+
+/* « Écrire au doigt », au bout de la barre d'un tableau : un mot, enfoncé quand un doigt seul écrit. */
+.barre2-btn.barre2-mot {
+    width: auto;
+    padding: 0 10px;
+    font-size: var(--taille-petit);
+    white-space: nowrap;
+}
+.barre2-btn.barre2-mot[aria-pressed="true"] {
+    background: var(--accent-primaire);
+    color: var(--texte-sur-accent);
+}
+
+/* Le menu des tableaux : une rangée par tableau, son nom puis ses trois gestes (cibles de 44 px). */
+.tableau-menu {
+    position: relative;
+    flex: 0 0 auto;
+    margin-right: 6px;
+}
+.tableau-menu-bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 260px;
+}
+/* En portrait (820 pt), le nom du tableau cède la place : la barre du haut tient sur UNE rangée, tableau ouvert. */
+@media (max-width: 900px) {
+    .tableau-menu-bouton { max-width: 170px; }
+    #model-conteneur-document.tableau-ouvert #model-toolbar .annot-toolbar-fichiers { min-width: 190px; }
+}
+.tableau-menu-nom-courant {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tableau-menu-liste {
+    min-width: min(420px, 92vw);   /* lot C2 : un quatrième geste par rangée (« Garder en bibliothèque ») */
+    max-width: min(440px, 92vw);
+    max-height: 60vh;
+    overflow-y: auto;
+}
+.tableau-menu-nouveau {
+    font-weight: 600;
+    min-height: 44px;
+}
+.tableau-menu-nouveau:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.tableau-menu-aucun {
+    margin: 0;
+    padding: 8px 14px;
+    color: var(--texte-secondaire);
+    font-size: var(--taille-petit);
+}
+.tableau-menu-rangee {
+    display: flex;
+    align-items: stretch;
+    border-top: 1px solid var(--bordure-claire);
+}
+.tableau-menu-rangee.actif {
+    background: rgba(74, 110, 20, 0.1);
+    background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
+}
+.tableau-menu-nom {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+}
+.tableau-menu-geste {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: none;
+    background: none;
+    color: var(--texte-principal);
+    font-size: var(--taille-petit);
+    cursor: pointer;
+}
+.tableau-menu-geste:hover,
+.tableau-menu-geste:focus-visible {
+    background: rgba(74, 110, 20, 0.1);
+    background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
+}
+.tableau-motif[aria-pressed="true"] {
+    font-weight: 600;
+    background: rgba(74, 110, 20, 0.12);
+    background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
+}
+
+/* L'écran sans rien d'ouvert : les deux gestes, côte à côte ; l'un sous l'autre si la place manque. */
+.tableau-vide-gestes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
 
 .model-compteur-fichiers {
     font-size: var(--taille-controle);
@@ -32032,7 +32629,7 @@ body.mode-clair {
     gap: 12px;
     padding: 8px 10px;
     background: rgba(0, 0, 0, 0.06);
-    border-radius: var(--radius-petit, 4px);
+    border-radius: var(--radius-petit);
 }
 .mode-clair .td-fichier { background: rgba(0, 0, 0, 0.03); }
 
@@ -33783,3 +34380,327 @@ body.vue-simple {
 }
 .accueil-rappel-cloture-texte { flex: 1 1 280px; margin: 0; line-height: 1.5; }
 .accueil-rappel-cloture .btn { min-height: 44px; }
+
+
+/* ===============================
+   TABLEAU BLANC, lot C2 (28 déc. 2026) : la bibliothèque de tableaux modèles
+   La fenêtre est celle des autres bibliothèques (`.biblio2-*`) ; seules s'ajoutent la petite vue d'un modèle et la
+   fenêtre « Garder en bibliothèque ».
+   =============================== */
+
+/* Le moteur hors de l'écran qui dessine la petite vue d'un modèle : à sa taille, jamais vu, jamais touché. */
+.tableau-vue-hote {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    width: 480px;
+    height: 360px;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* La petite vue, à gauche du nom et de la ligne d'un modèle. */
+#modalBibliothequeTableaux .biblio2-panneau--bibliotheque .biblio2-rangee-texte {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    align-items: center;
+}
+#modalBibliothequeTableaux .biblio2-panneau--bibliotheque .biblio2-rangee-texte > * { grid-column: 2; }
+#modalBibliothequeTableaux .biblio2-panneau--bibliotheque .biblio2-rangee-texte > .tableau-biblio-vue {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+}
+.tableau-biblio-vue {
+    display: block;
+    width: 72px;
+    height: 54px;
+    object-fit: cover;
+    border: 1px solid var(--bordure-claire);
+    border-radius: var(--radius-petit);
+    background: #ffffff;
+}
+/* L'aperçu déplié montre la même vue, en grand. */
+#modalBibliothequeTableaux .biblio2-apercu-image {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    padding: 0;
+    background: #ffffff;
+}
+
+.tableau-menu-bibliotheque {
+    min-height: 44px;
+    border-top: 1px solid var(--bordure-claire);
+}
+
+/* Lot D (29 déc.) : la vidéo dont on saisit les images. Dans la page et peinte (Safari ne décode pas ce qui est caché),
+   mais invisible à l'œil. */
+.tableau-saisie-hote {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 2px;
+    height: 2px;
+    overflow: hidden;
+    opacity: 0.01;
+    pointer-events: none;
+}
+.tableau-saisie-hote video { width: 2px; height: 2px; }
+
+/* Lot D : la fenêtre « Exporter le tableau ». */
+.tableau-export {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.tableau-export p { margin: 0; }
+.tableau-export-choix {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+.tableau-export-choix legend { padding: 0; font-weight: 600; }
+.tableau-export-choix span { overflow-wrap: anywhere; }
+.tableau-export-gestes .btn { min-height: 44px; }
+.tableau-export-statut { min-height: 1.4em; overflow-wrap: anywhere; }
+.tableau-export-apercu {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 6px;
+    background: var(--bordure-claire);
+}
+/* La page : blanche dans les deux modes, comme le papier. */
+.tableau-export-page {
+    position: relative;
+    width: min(100%, 360px);
+    background: #ffffff;
+}
+.tableau-export-page--debout { width: min(100%, 230px); }
+.tableau-export-page img { position: absolute; }
+.tableau-export-page--libre { width: auto; }
+.tableau-export-page--libre img { position: static; display: block; max-width: 100%; max-height: 300px; }
+#overlay-tableau-export .modal-contenu { margin: 32px auto; }
+#overlay-tableau-export .modal-contenu:focus { outline: none; }
+#overlay-tableau-export .modal-actions .btn { min-height: 44px; }
+
+/* Lot D-c : « Aperçu de la planche ». Le papier et ce qui s'y dessine ont les mêmes couleurs dans les deux modes. */
+#overlay-planche-apercu {
+    --planche-choisie: #c2410c;
+    overflow: hidden;
+}
+.planche-fenetre {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 316px;
+    height: 100%;
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+}
+.planche-fenetre:focus { outline: none; }
+.planche-defile {
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;     /* glissé de côté, le doigt ne revient pas à la page précédente */
+    padding: 20px 24px 40px;
+    background: var(--surface-page);
+}
+.planche-scene {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+.planche-feuille {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    color: #000000;
+    box-shadow: 0 2px 12px rgba(10, 30, 40, 0.4);
+    font-family: Helvetica, Arial, sans-serif;
+}
+.planche-entete { position: absolute; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.planche-entete--nom { font-weight: 700; }
+.planche-numero { position: absolute; left: 0; width: 100%; text-align: center; font-size: var(--taille-controle); }
+.planche-image {
+    position: absolute;
+    color: #000000;
+    font-family: Helvetica, Arial, sans-serif;
+    cursor: grab;
+    transition: left 0.18s, top 0.18s, width 0.18s;
+}
+.planche-image-titre { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.planche-image img { display: block; width: 100%; pointer-events: none; }
+.planche-image:focus-visible { outline: 3px solid var(--planche-choisie); outline-offset: 3px; }
+/* Seule l'image choisie prend le doigt : ailleurs, il fait défiler les feuilles. */
+.planche-image.choisie { z-index: 3; touch-action: none; }
+.planche-image.choisie:focus-visible { outline: none; }
+.planche-image.choisie img { outline: 3px solid var(--planche-choisie); }
+.planche-image.tenue { z-index: 5; opacity: 0.85; cursor: grabbing; transition: none; }
+.planche-image.tiree { transition: none; }
+.planche-coin {
+    display: none;
+    position: absolute;
+    right: -22px;
+    bottom: -22px;
+    width: 44px;
+    height: 44px;
+    cursor: nwse-resize;
+    touch-action: none;
+}
+.planche-coin::after {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    box-sizing: border-box;
+    border: 4px solid var(--planche-choisie);
+    border-radius: 50%;
+    background: #ffffff;
+}
+.choisie .planche-coin { display: block; }
+.planche-part {
+    display: none;
+    position: absolute;
+    right: 26px;
+    bottom: 6px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--planche-choisie);
+    color: #ffffff;
+    font: 700 var(--taille-controle) Luciole, sans-serif;
+}
+.tiree .planche-part { display: block; }
+.planche-place {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    border: 3px dashed var(--planche-choisie);
+    background: rgba(194, 65, 12, 0.1);
+}
+.planche-panneau { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--bordure-moyenne); }
+.planche-reglages { flex: 1; min-height: 0; overflow: auto; padding: 22px 22px 12px; }
+.planche-panneau p { margin: 0; }
+.planche-panneau .planche-statut { margin-bottom: 8px; }
+.planche-titre { margin: 0 0 6px; font-size: var(--taille-titre-ecran); line-height: 1.15; color: var(--texte-principal); }
+.planche-soustitre { margin: 22px 0 8px; font-size: var(--taille-base); color: var(--texte-principal); }
+.planche-compte, .planche-aide, .planche-statut { color: var(--texte-secondaire); font-size: var(--taille-controle); overflow-wrap: anywhere; }
+.planche-rangee { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.planche-rangee + .planche-rangee { margin-top: 8px; }
+.planche-dehors { display: grid; gap: 8px; }
+.planche-choix {
+    min-height: 46px;
+    padding: 6px 8px;
+    border: 1.5px solid var(--bordure-moyenne);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.planche-choix--dessin { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 4px 7px; }
+.planche-choix svg { height: 30px; fill: currentColor; }
+.planche-choix[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--accent-primaire); color: var(--texte-sur-accent); }
+.planche-choix:disabled { opacity: 0.4; cursor: default; }
+.planche-choix:focus-visible { outline: 3px solid var(--accent-primaire); outline-offset: 2px; }
+.planche-pied { padding: 14px 22px; border-top: 1px solid var(--bordure-moyenne); }
+.planche-statut { min-height: 1.4em; }
+.planche-enregistrer { min-height: 46px; width: 100%; }
+@media (max-width: 700px) {
+    .planche-fenetre { grid-template: minmax(0, 1fr) minmax(0, 46%) / minmax(0, 1fr); }
+    .planche-panneau { border-left: 0; border-top: 1px solid var(--bordure-moyenne); }
+    .planche-defile { padding: 14px 26px 30px; }
+    .planche-reglages { padding: 14px 16px; }
+    .planche-pied { padding: 8px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .planche-image { transition: none; } }
+
+/* La fenêtre « Garder en bibliothèque ». */
+.tableau-garder {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.tableau-garder p { margin: 0; }
+.tableau-garder-nom { font-weight: 600; }
+.tableau-garder input[type="text"] { min-height: 44px; }
+.tableau-garder-rappel {
+    padding: 8px 12px;
+    border-left: 3px solid var(--alerte-bordure-attention);
+    background: var(--alerte-fond-attention);
+    font-size: var(--taille-petit);
+}
+.tableau-garder-choix {
+    margin: 4px 0 0;
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 1px solid var(--bordure-claire);
+}
+.tableau-garder-deja {
+    padding: 0 0 4px;
+    font-size: var(--taille-petit);
+    color: var(--texte-secondaire);
+}
+.tableau-garder-erreur {
+    color: var(--alerte-texte-erreur);
+    font-size: var(--taille-petit);
+}
+
+/* ===============================
+   MOTIF DU FOND des canevas qui défilent (28 déc. 2026, js/fond-canevas.js) : le document du tableau blanc et
+   la carte d'alignement, pas Annoter. Même gris et même écart que le tableau vide (js/tableau-blanc-moteur.js). `local` : le motif
+   défile avec le contenu. ⛔ L'attribut reste dans le sélecteur : `.mode-clair .travaux-canvas-container { background }`,
+   plus fort qu'une classe seule, remettait l'écart à `auto` (vu au banc fond-canevas).
+   =============================== */
+.canevas-a-motif {
+    --canevas-trait: rgba(120, 138, 156, 0.5);
+    --canevas-pas: 40px;   /* la carte y écrit l'écart de son zoom (suivreLeZoom) */
+}
+.canevas-a-motif[data-canevas-motif] {
+    background-size: var(--canevas-pas) var(--canevas-pas);
+    background-attachment: local;
+}
+.canevas-a-motif[data-canevas-motif="ligne"] {
+    background-image: linear-gradient(to bottom, var(--canevas-trait) 1px, transparent 1px);
+}
+.canevas-a-motif[data-canevas-motif="quadrille"] {
+    background-image: linear-gradient(to bottom, var(--canevas-trait) 1px, transparent 1px), linear-gradient(to right, var(--canevas-trait) 1px, transparent 1px);
+}
+.canevas-a-motif[data-canevas-motif="pointille"] {
+    background-image: radial-gradient(circle, var(--canevas-trait) 1.2px, transparent 1.7px);
+}
+
+.canevas-motifs {
+    display: flex;
+    gap: 4px;
+    padding: 2px 12px 6px;
+}
+.canevas-motif {
+    flex: 1 0 auto;
+    min-height: 28px;   /* comme les pastilles de couleur : 28 px à la souris, 44 px au doigt */
+    padding: 0 8px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: 6px;
+    background: none;
+    color: var(--texte-principal);
+    font: inherit;
+    font-size: var(--taille-petit);
+    cursor: pointer;
+}
+@media (pointer: coarse) {
+    .canevas-motif { min-height: 44px; }
+}
+.canevas-motif[aria-pressed="true"] {
+    font-weight: 600;
+    border-color: var(--accent-primaire);
+    background: rgba(74, 110, 20, 0.12);
+    background: color-mix(in srgb, var(--accent-primaire) 12%, transparent);
+}
+#model-conteneur-document.tableau-ouvert .model-motifs-du-document { display: none; }

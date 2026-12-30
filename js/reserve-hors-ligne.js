@@ -31,6 +31,8 @@
     const HOTES_DE_BANC = ['localhost'];   // les bancs de la réserve ; les autres bancs servent l'arbre du dépôt, sans sw.js, sur 127.0.0.1
     const SERVICE_WORKER = 'sw.js';
     const DELAI_REPONSE_MS = 3000;
+    // Pour annoncer une version, rien n'attend à l'écran : un appareil lent a le temps de compter ses fichiers.
+    const DELAI_ANNONCE_MS = 20000;
     const RESERVE_JOURNAL = 'luciole-journal-des-installations';   // le même nom que dans scripts/sw-gabarit.js
 
     /** La réserve a-t-elle sa place à cette adresse ? */
@@ -46,11 +48,11 @@
     }
 
     /** Pose une question à un service worker ; `null` s'il ne répond pas à temps. */
-    function demander(worker, message) {
+    function demander(worker, message, delaiMs) {
         return new Promise(function (resolve) {
             if (!worker) { resolve(null); return; }
             const canal = new MessageChannel();
-            const garde = setTimeout(function () { resolve(null); }, DELAI_REPONSE_MS);
+            const garde = setTimeout(function () { resolve(null); }, delaiMs || DELAI_REPONSE_MS);
             canal.port1.onmessage = function (evenement) {
                 clearTimeout(garde);
                 resolve(evenement.data || null);
@@ -93,7 +95,7 @@
         if (!inscrit) return;
         const candidats = [inscrit.waiting, inscrit.active].filter(Boolean);
         for (let i = 0; i < candidats.length; i++) {
-            const reponse = await demander(candidats[i], { type: 'etat' });
+            const reponse = await demander(candidats[i], { type: 'etat' }, DELAI_ANNONCE_MS);
             if (reponse && reponse.complet && reponse.build && reponse.build !== window.BUILD_ID) {
                 window.dispatchEvent(new CustomEvent('luciole:version-prete', {
                     detail: { beta: reponse.beta, build: reponse.build, enAttente: candidats[i] === inscrit.waiting },
@@ -198,6 +200,9 @@
         } catch (e) {
             // Pas de réseau, ou `sw.js` refusé : la prochaine vérification réessaiera.
         }
+        // Une version déjà en attente ne redéclenche pas `updatefound` : sans cette relecture, une annonce manquée
+        // l'était pour toute la vie de l'onglet (29 déc. 2026).
+        annoncerSiUneAutreVersionEstPrete(inscrit);
         relireLeJournal();
     }
 

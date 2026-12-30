@@ -1,5 +1,5 @@
 /* ============================================================
-   COMPARAISON « DES TRIMESTRES » — ce que l'enseignant·e y ajoute (28 déc. 2026)
+   COMPARAISON « DES GROUPES » — ce que l'enseignant·e y ajoute (28 déc. 2026)
    ------------------------------------------------------------
    Consigne : plans de travail/CONSIGNE-2026-12-28-ecran-comparaison-des-trimestres.md (§ 1, point 6)
    Décisions de Grégoire (28 déc. 2026) : D9 (seuils posés), D10 (paires confirmées), D12 (notes libres),
@@ -12,7 +12,9 @@
          echelles: { '<groupes de la colonne>': { echelleId, date } },      D6 : l'échelle choisie
          seuils:   { '<source>|<échelle>':      { suffisance, maitrise, date } },   D9 : codes de niveau
          notes:    { '<source>|<axe>':          { texte, date } },          D12
-         paires:   { '<clé de paire>':          { date } } }                D10
+         paires:   { '<clé de paire>':          { date } },                 D10
+         colonnes: { 'choix' ou 'demo':         { facon, liste: [{ source, groupes }], date } } }
+                   Les groupes comparés en dernier (29 déc. 2026), repris à la visite suivante. La démo a les siens.
 
    Une SOURCE est `trimestre:<id>` ou `fichier:<sceau>` : un fichier anonymisé se rattache par son sceau, pas par
    son nom. `date` : le jour de l'ajout, AAAA-MM-JJ.
@@ -29,13 +31,13 @@
 'use strict';
 
 var CLE = 'comparaisonTrimestresAjouts';
-var GESTE = 'Comparaison des trimestres';
-var FAMILLES = ['echelles', 'seuils', 'notes', 'paires'];
+var GESTE = 'Comparaison des groupes';
+var FAMILLES = ['echelles', 'seuils', 'notes', 'paires', 'colonnes'];
 var NOTE_MAX = 280;
 
 function _objet(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
 
-/** L'état gardé, ramené à sa forme : quatre familles, chacune un dictionnaire d'objets. Le reste est écarté. */
+/** L'état gardé, ramené à sa forme : cinq familles, chacune un dictionnaire d'objets. Le reste est écarté. */
 function nettoyer(brut) {
     var source = _objet(brut);
     var net = { version: 1 };

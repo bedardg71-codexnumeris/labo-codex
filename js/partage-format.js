@@ -118,6 +118,8 @@
                     if (typeof valeur[k] === 'string') dict[k] = valeur[k];
                 });
                 return dict;
+            case 'contenu-tableau':
+                return estObjetPlat(valeur) ? clonerProfond(valeur) : undefined;
             default:
                 // chaine / nombre / booleen : copie par valeur.
                 return valeur;
@@ -479,9 +481,16 @@
             manifest: manifest,
             entites: entites,
             references: references,
-            medias: []
+            // Lot C2-b : les images d'un tableau modèle (leurs fiches ; les octets vont dans `medias/` du conteneur).
+            medias: mediasAPorter(type, options.medias)
         };
     };
+
+    /** Lot C2-b — les fiches des médias du paquet ; aucune hors d'un tableau. */
+    function mediasAPorter(type, medias) {
+        if (type !== window.partageSchemas.TYPE_A_MEDIAS || !Array.isArray(medias)) return [];
+        return medias.map(function (m) { return clonerProfond(m.descripteur); });
+    }
 
     /** Nom lisible du trimestre actif (« Automne 2026 »), '' si inconnu — jamais son id. */
     function nomTrimestreActif() {

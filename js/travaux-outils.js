@@ -183,6 +183,18 @@
             sensiblePression: true,
             facteurPression: 2.0 // multiplicateur max de l'epaisseur
         },
+        // Le Pointeur du Tableau blanc (29 déc. 2026, Grégoire) : une luciole sous le contact, qui n'écrit rien. Son
+        // épaisseur est son diamètre à l'écran (js/tableau-blanc-pointeur.js).
+        pointeur: {
+            id: 'pointeur',
+            nom: 'Pointeur',
+            icone: '<svg class="outil-svg-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8.5" opacity="0.45"/></svg>',
+            curseur: 'crosshair',
+            type: 'pointeur',
+            epaisseurDefaut: 24,
+            epaisseurMin: 10,
+            epaisseurMax: 60
+        },
         surligneur: {
             id: 'surligneur',
             nom: 'Surligneur',
@@ -2791,8 +2803,8 @@
     let traitCourant = 'plein';
     // LA DEUXIÈME BARRE D'ANNOTER (1.276, lot A) : Formes et Lignes tiennent chacune dans un bouton, qui montre la
     // dernière choisie. Au départ : le cercle et la droite.
-    const FAMILLES_BARRE = { formes: ['cercle', 'rectangle', 'polygone'], lignes: ['fleche', 'pointille', 'ondule'] };
-    const dernierDeFamille = { formes: 'cercle', lignes: 'fleche' };
+    const FAMILLES_BARRE = { formes: ['cercle', 'rectangle', 'polygone'], lignes: ['fleche', 'pointille', 'ondule'], ecrire: ['stylo', 'pointeur'] };
+    const dernierDeFamille = { formes: 'cercle', lignes: 'fleche', ecrire: 'stylo' };
     let couleurActive = COULEUR_DEFAUT;
     let epaisseurActive = OUTILS.stylo.epaisseurDefaut;
     // LE DERNIER TRAIT (1.278, Grégoire, 16 déc. 2026) : la forme, la ligne, l'extrémité, la couleur et l'épaisseur
@@ -2807,6 +2819,7 @@
     /** Le bouton de la barre dont l'outil garde l'épaisseur : 'stylo', 'surligneur', 'formes', 'lignes' ; sinon null. */
     function _groupeEpaisseur(id) {
         if (!OUTILS[id] || !OUTILS[id].epaisseurDefaut) return null;
+        if (FAMILLES_BARRE.ecrire.indexOf(id) !== -1) return id;   // un trait de 2 px, une luciole de 24 : chacun la sienne
         const famille = Object.keys(FAMILLES_BARRE).find(function(f) { return FAMILLES_BARRE[f].indexOf(id) !== -1; });
         return famille || id;
     }
@@ -2832,7 +2845,7 @@
         if (POINTES_CONNUES.indexOf(garde.pointes) !== -1) flechePointes = garde.pointes;
         if (COULEURS.some(function(c) { return c.hex === garde.couleur; })) couleurActive = garde.couleur;
         const epaisseurs = garde.epaisseurs && typeof garde.epaisseurs === 'object' ? garde.epaisseurs : {};
-        ['stylo', 'surligneur', 'formes', 'lignes'].forEach(function(g) {
+        ['stylo', 'pointeur', 'surligneur', 'formes', 'lignes'].forEach(function(g) {
             const ep = _epaisseurDansLEtendue(FAMILLES_BARRE[g] ? FAMILLES_BARRE[g][0] : g, epaisseurs[g]);
             if (ep !== null) epaisseursGardees[g] = ep;
         });
@@ -3425,7 +3438,7 @@
 
         // Outils et formes
         html += '<div class="annot-rangee">';
-        html += _groupeOutilsAnnot('Outils', ['stylo', 'surligneur', 'texte']);
+        html += _groupeOutilsAnnot('Outils', _outilsDeTrace());
         html += _groupeOutilsAnnot('Formes', ['cercle', 'rectangle', 'polygone']);
         html += '</div>';
 
@@ -3454,7 +3467,7 @@
         html += '<button id="travaux-btn-redo" class="btn btn-secondaire btn-tres-compact btn-icon-compact" data-action="travauxAnnotation.retablir" disabled title="Rétablir (Ctrl+Y)"><img src="' + ICONS_DIR + 'luciole/retablir.svg" alt="Rétablir" class="outil-svg-icon"></button>';
         html += '</div>';
         // Elle n'efface que la page affichée (`effacerPage`), comme son nom le dit désormais.
-        html += '<button class="annot-effacer" data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page">Effacer la page</button>';
+        html += '<button class="annot-effacer" data-action="travauxAnnotation.effacerPage" title="' + _motsEffacer().bulle + '">' + _motsEffacer().nom + '</button>';
         html += '</div>';
         return html;
     }
@@ -3465,7 +3478,7 @@
        et `travauxAnnotation` les tiennent sans savoir quelle version est affichée. Les noms des tuiles sont les mots de
        la consigne ; la bulle garde le nom de l'outil et sa touche. */
     const NOMS_TUILES_ANNOTATION = {
-        position: 'Déplacer', selection: 'Sélection', gomme: 'Gomme', stylo: 'Stylo', surligneur: 'Surligneur', texte: 'Texte',
+        position: 'Déplacer', selection: 'Sélection', gomme: 'Gomme', stylo: 'Stylo', pointeur: 'Pointeur', surligneur: 'Surligneur', texte: 'Texte',
         cercle: 'Cercle', rectangle: 'Rectangle', polygone: 'Polygone', fleche: 'Droite', pointille: 'Pointillée', ondule: 'Ondulée'
     };
 
@@ -3484,9 +3497,9 @@
             outil.icone, NOMS_TUILES_ANNOTATION[id] || outil.nom, raccourci);
     }
 
-    function _groupeTuilesAnnot(titre, tuiles, attributs) {
+    function _groupeTuilesAnnot(titre, tuiles, attributs, colonnes) {
         return '<div class="annot-groupe"' + (attributs || '') + '><div class="travaux-palette-label">' + echapperHtml(titre) + '</div>'
-            + '<div class="annot-tuiles annot-tuiles-' + tuiles.length + '">' + tuiles.join('') + '</div></div>';
+            + '<div class="annot-tuiles annot-tuiles-' + (colonnes || tuiles.length) + '">' + tuiles.join('') + '</div></div>';
     }
 
     // Une page barrée : distincte de la corbeille de « Supprimer », à la couleur d'alerte de sa tuile (currentColor).
@@ -3500,7 +3513,8 @@
             + _tuileAnnot({ classe: 'travaux-btn-outil', reste: ' id="travaux-btn-dupliquer" data-action="travauxAnnotation.dupliquerSelection" title="Dupliquer la sélection"' }, icone('luciole/copier.svg'), 'Dupliquer')
             + _tuileOutilAnnot('gomme') + '</div>';
 
-        html += _groupeTuilesAnnot('Outils', ['stylo', 'surligneur', 'texte'].map(_tuileOutilAnnot));
+        const traces = _outilsDeTrace();   // à quatre, deux rangées de deux : de front, « Pointeur » et « Surligneur » seraient coupés
+        html += _groupeTuilesAnnot('Outils', traces.map(_tuileOutilAnnot), undefined, traces.length === 4 ? 2 : undefined);
         html += _groupeTuilesAnnot('Formes', ['cercle', 'rectangle', 'polygone'].map(_tuileOutilAnnot));
         html += _groupeTuilesAnnot('Lignes', ['fleche', 'pointille', 'ondule'].map(_tuileOutilAnnot));
         html += _groupeTuilesAnnot('Extrémités', MODES_POINTES.map(m => _tuileAnnot(
@@ -3517,7 +3531,7 @@
         html += _tuileAnnot({ classe: 'btn-annot-action', reste: ' id="travaux-btn-undo" data-action="travauxAnnotation.annuler" disabled title="Annuler (Ctrl+Z)"' }, icone('luciole/annuler.svg'), 'Annuler');
         html += _tuileAnnot({ classe: 'btn-annot-action', reste: ' id="travaux-btn-supprimer" data-action="travauxAnnotation.supprimerSelection" disabled title="Supprimer la sélection (Delete)"' }, icone('luciole/supprimer.svg'), 'Supprimer');
         html += _tuileAnnot({ classe: 'btn-annot-action', reste: ' id="travaux-btn-redo" data-action="travauxAnnotation.retablir" disabled title="Rétablir (Ctrl+Y)"' }, icone('luciole/retablir.svg'), 'Rétablir');
-        html += _tuileAnnot({ classe: 'btn-annot-action annot-tuile-alerte', reste: ' data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page"' }, ICONE_EFFACER_PAGE, 'Effacer la page');
+        html += _tuileAnnot({ classe: 'btn-annot-action annot-tuile-alerte', reste: ' data-action="travauxAnnotation.effacerPage" title="' + _motsEffacer().bulle + '"' }, ICONE_EFFACER_PAGE, _motsEffacer().nom);
         html += '</div>';
         return html;
     }
@@ -3568,7 +3582,7 @@
     const TEXTE_DETACHER_BARRE = 'D\u00e9tacher la barre en palette';
     const TEXTE_RATTACHER_BARRE = 'Rattacher \u00e0 la barre';
     const TEXTE_BARRE_DETACHEE = 'Outils dans la palette d\u00e9tach\u00e9e';
-    const NOMS_FAMILLES_BARRE = { formes: 'Formes', lignes: 'Lignes' };
+    const NOMS_FAMILLES_BARRE = { formes: 'Formes', lignes: 'Lignes', ecrire: '\u00c9crire ou montrer' };
     const ICONE_DETACHER_BARRE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M12 3h9v9"/><path d="M21 3l-9 9"/></svg>';
 
     /** La barre est-elle détachée en palette ? Une préférence (par navigateur, donc par appareil) ; attachée par défaut. */
@@ -3632,6 +3646,44 @@
     }
 
     /**
+     * Tableau blanc, lot B (28 déc. 2026) : la barre est-elle montée au-dessus d'un tableau vide ? js/modelisation.js le
+     * marque sur la barre (`data-tableau`) avant de la monter. Les outils sont les mêmes ; deux choses changent : le mot
+     * du geste qui efface tout, et « Écrire au doigt » au bout de la barre.
+     */
+    function _surUnTableau() {
+        const cadre = _cadre();
+        return !!(cadre && cadre.barre && cadre.barre.dataset.tableau);
+    }
+
+    /** « Effacer la page » dans Annoter, « Effacer le tableau » sur un tableau vide : le nom du bouton et sa bulle. */
+    function _motsEffacer() {
+        return _surUnTableau()
+            ? { nom: 'Effacer le tableau', bulle: 'Effacer tout ce qui est \u00e9crit sur ce tableau' }
+            : { nom: 'Effacer la page', bulle: 'Effacer toutes les annotations de cette page' };
+    }
+
+    /** Le Pointeur (29 déc. 2026) : dans le Tableau blanc, document ou tableau vide (la barre `data-sans-evaluation`) ; pas sur une copie. */
+    function _offreLePointeur() {
+        const cadre = _cadre();
+        return !!(cadre && cadre.barre && cadre.barre.dataset.sansEvaluation);
+    }
+
+    /** Les outils de tracé des palettes ; le Pointeur à côté du Stylo où il est offert. */
+    function _outilsDeTrace() {
+        return _offreLePointeur() ? ['stylo', 'pointeur', 'surligneur', 'texte'] : ['stylo', 'surligneur', 'texte'];
+    }
+
+    /**
+     * « Écrire au doigt », au bout de la barre d'un tableau vide (rien dans Annoter). Allumé : un doigt seul écrit ;
+     * éteint : il déplace le tableau. L'état vient de la barre (`data-doigt`), que js/modelisation.js tient à jour.
+     */
+    function _htmlEcrireAuDoigt() {
+        if (!_surUnTableau()) return '';
+        const allume = _cadre().barre.dataset.doigt !== '0';
+        return '<button class="barre2-btn barre2-mot" id="model-btn-doigt" data-action="modelisation.basculerEcrireAuDoigt" aria-pressed="' + (allume ? 'true' : 'false') + '" title="Allum\u00e9\u00a0: un doigt seul \u00e9crit. \u00c9teint\u00a0: un doigt seul d\u00e9place le tableau, le stylet \u00e9crit.">\u00c9crire au doigt</button>';
+    }
+
+    /**
      * La Gomme de la barre : un bouton qui prend l'outil, et son menu, où loge « Effacer la page » (Grégoire, 27 déc.
      * 2026 : un seul bouton pour les deux). Le geste de Formes et de Lignes : un second toucher ouvre le menu.
      */
@@ -3643,7 +3695,7 @@
             + ' aria-haspopup="true" aria-expanded="false" title="' + echapperHtml(titre) + '" aria-label="' + echapperHtml(titre) + '">'
             + '<span class="barre2-famille-icone">' + OUTILS.gomme.icone + '</span><span class="barre2-coin" aria-hidden="true">\u25BE</span></button>'
             + '<div class="barre2-pop" id="travaux-barre2-pop-gomme" data-menu="gomme">'
-            + '<button class="annot-effacer" data-action="travauxAnnotation.effacerPage" title="Effacer toutes les annotations de cette page">Effacer la page</button>'
+            + '<button class="annot-effacer" data-action="travauxAnnotation.effacerPage" title="' + _motsEffacer().bulle + '">' + _motsEffacer().nom + '</button>'
             + '</div></div>';
     }
 
@@ -3672,7 +3724,7 @@
         const cadre = _cadre();
         let html = cadre && cadre.barre && cadre.barre.dataset.sansEvaluation ? '' : _htmlVerrouBarre();
         if (estBarreAnnotationDetachee()) {
-            return html + '<span class="barre2-note" id="travaux-barre2-note">' + TEXTE_BARRE_DETACHEE + '</span>';
+            return html + '<span class="barre2-note" id="travaux-barre2-note">' + TEXTE_BARRE_DETACHEE + '</span>' + _htmlEcrireAuDoigt();
         }
         html += '<div class="barre2-annoter" id="' + ID_BARRE_ANNOTER + '">';
         // Les boutons d'une même série tiennent dans une bande arrondie, comme les pages et le zoom de la barre du haut.
@@ -3683,7 +3735,7 @@
             + _htmlGommeBarre());
         html += _bandeBarre(_boutonActionBarre('travaux-btn-undo', 'travauxAnnotation.annuler', 'luciole/annuler.svg', 'Annuler (Ctrl+Z)', true)
             + _boutonActionBarre('travaux-btn-redo', 'travauxAnnotation.retablir', 'luciole/retablir.svg', 'Rétablir (Ctrl+Y)', true));
-        html += _bandeBarre(['stylo', 'surligneur', 'texte'].map(_boutonOutilBarre).join(''));
+        html += _bandeBarre((_offreLePointeur() ? _htmlFamilleBarre('ecrire') : _boutonOutilBarre('stylo')) + _boutonOutilBarre('surligneur') + _boutonOutilBarre('texte'));
         html += _bandeBarre(_htmlFamilleBarre('formes') + _htmlFamilleBarre('lignes', _groupeTuilesAnnot('Extrémités', MODES_POINTES.map(m => _tuileAnnot(
             { classe: 'travaux-btn-outil' + (flechePointes === m.val ? ' actif' : ''), reste: ' data-pointes="' + m.val + '" data-action="travauxOutils.setFlechePointes" data-param="' + m.val + '" title="' + echapperHtml(m.titre) + '"' },
             '<span class="annot-tuile-fleche">' + m.label + '</span>', m.nom)), ' class="travaux-options-fleche" id="travaux-options-fleche"')));
@@ -3706,6 +3758,7 @@
         html += _bandeBarre(reglagesTrait);
         html += '<span class="barre2-libre" id="travaux-barre2-libre" aria-hidden="true"></span>';
         // Les raccourcis des outils (la roue de l'en-tête de la palette) et Détacher, au bout de la barre.
+        html += _htmlEcrireAuDoigt();
         html += _bandeBarre('<button class="barre2-btn" id="travaux-btn-reglages-annotation" data-action="travauxOutils.afficherRaccourcis" title="Personnaliser" aria-label="Personnaliser"><img src="' + ICONS_DIR + 'luciole/reglages.svg" alt="" class="outil-svg-icon"></button>'
             + '<button class="barre2-btn" id="travaux-btn-detacher-barre" data-action="travauxOutils.detacherBarreAnnotation" title="' + TEXTE_DETACHER_BARRE + '" aria-label="' + TEXTE_DETACHER_BARRE + '">' + ICONE_DETACHER_BARRE + '</button>');
         return html + '</div>';
@@ -3787,6 +3840,7 @@
         const cadre = _cadre();
         const barre = cadre ? cadre.barreOutils : null;
         if (!barre) return null;
+        if (outilActif === 'pointeur' && !_offreLePointeur()) setOutilActif('stylo');   // en main dans le Tableau blanc, inconnu d'Annoter
         barre.innerHTML = genererHTMLBarreAnnotation(); // security-ok: HTML de l'application ; les noms d'outils sont échappés
         if (!barre.dataset.ecoute) {
             barre.dataset.ecoute = '1';
@@ -4543,7 +4597,7 @@
             r += '<span class="travaux-retro-drag-handle" title="Glisser pour r\u00e9ordonner">\u2630</span>';
             r += '<div class="travaux-retro-img-upload" data-obs-id="' + echapperHtml(a.id) + '" title="Cliquer pour changer l\'image">';
             r += '<img src="' + echapperHtml(imgSrc) + '" alt="' + echapperHtml(a.nom) + '" data-img-id="' + echapperHtml(a.id) + '"' + (imgSrc ? '' : ' style="opacity:0.3"') + '>';
-            r += '<input type="file" accept="image/*" data-file-id="' + echapperHtml(a.id) + '" hidden>';
+            r += '<input type="file" data-rechoisir accept="image/*" data-file-id="' + echapperHtml(a.id) + '" hidden>';
             r += '</div>';
             // #1244 : « ou un emoji » (mots validés par Grégoire, 8 nov. 2026)
             var emojiActuel = (persObs[a.id] && persObs[a.id].emoji) || '';
@@ -5151,7 +5205,7 @@
                 '<span class="travaux-retro-drag-handle" title="Glisser pour r\u00e9ordonner">\u2630</span>' +
                 '<div class="travaux-retro-img-upload" data-obs-id="' + id + '" title="Cliquer pour changer l\'image">' +
                     '<img src="" alt="Nouveau" data-img-id="' + id + '" style="opacity:0.3">' +
-                    '<input type="file" accept="image/*" data-file-id="' + id + '" hidden>' +
+                    '<input type="file" data-rechoisir accept="image/*" data-file-id="' + id + '" hidden>' +
                 '</div>' +
                 '<input type="text" class="travaux-retro-emoji-input" data-emoji-id="' + echapperHtml(id) + '" value="" placeholder="ou un emoji" aria-label="Emoji du tampon" maxlength="16">' +
                 '<input type="text" class="travaux-retro-nom-input" data-nom-id="' + id + '" value="" placeholder="Nom du tampon">' +

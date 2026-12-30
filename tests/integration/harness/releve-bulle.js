@@ -42,7 +42,9 @@ function installer() {
         const m = window.ParcoursMoteur;
         const pl = m && m.actif() && m.placement ? m.placement() : null;
         const b = rectDe(document.getElementById('parcours-bulle'));
-        if (!pl || pl.deplacee || pl.telephone || !b) { enAttente = null; return; }
+        // Sous le zoom au pincement, le moteur ne replace rien (`placement().zoom`) : rien à juger, comme `installerOuvertures`
+        // (29 déc. 2026, #1386 : ce relevé-ci jugeait la place gardée contre l'écran réduit du zoom).
+        if (!pl || pl.deplacee || pl.telephone || pl.zoom || !b) { enAttente = null; return; }
         // Le contour (ce qu'il faut toucher) pèse dix mille fois une zone : il n'est couvert que faute de mieux.
         const prio = pl.prioritaires || [pl.contour];
         // Le contour avec le halo de sa pulsation (22 nov. 2026) : le moteur l'évite aussi (`placement().halo`).

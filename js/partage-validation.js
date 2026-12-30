@@ -71,6 +71,11 @@
         return null;
     }
 
+    // Lot C2-b — ce qu'un tableau modèle ÉCRIT (zone de texte, tampon de mots, symbole) est peint sur un canevas ou
+    // posé dans une zone de saisie, jamais en HTML. L'échapper le défigurerait (« &lt;b&gt; » au tableau), le refuser
+    // interdirait de partager un tableau de programmation. Tout le reste du paquet suit la règle commune.
+    var TEXTE_PEINT = /^package\.entites\.tableaux\[\d+\]\.contenu\.objets\[\d+\]\.(text|texteTampon|icone)$/;
+
     // HTML « bénin » : présence d'une balise ('<' suivi d'une lettre, '/' ou '!').
     function contientHtmlBrut(s) {
         return /<[a-zA-Z!\/]/.test(s);
@@ -229,8 +234,65 @@
                 validerDictionnaire(valeur, desc, chemin, problemes);
                 break;
 
+            case 'contenu-tableau':
+                validerContenuTableau(valeur, chemin, problemes);
+                break;
+
             default:
                 problemes.push({ champ: chemin, message: 'descripteur de type inconnu : ' + desc.type });
+        }
+    }
+
+    /**
+     * Lot C2-b — le contenu d'un tableau modèle, vérifié par le module du tableau (la seule source de ses sortes
+     * d'objets). Module absent : REFUS, jamais un laissez-passer.
+     */
+    function validerContenuTableau(valeur, chemin, problemes) {
+        var P = window.TableauBlancPartage;
+        if (!P || typeof P.verifierContenu !== 'function') {
+            problemes.push({ champ: chemin, message: 'contenu d\'un tableau impossible à vérifier' });
+            return;
+        }
+        P.verifierContenu(valeur).forEach(function (p) {
+            problemes.push({ champ: chemin.replace(/contenu$/, '') + p.champ, message: p.message, inconnu: p.inconnu });
+        });
+    }
+
+    /**
+     * Lot C2-b — les médias déclarés par un paquet. Seul un tableau modèle en porte ; ses fiches sont fermées, et
+     * ce sont exactement les images que pose son contenu. Les OCTETS sont vérifiés à la lecture du conteneur
+     * (`TableauBlancPartage.lireMedias`). Le poids déclaré compte dans la borne du paquet.
+     */
+    function validerMedias(pkg, itemPrincipal, taillePaquet, erreurs) {
+        var schemas = window.partageSchemas;
+        var medias = 'medias' in pkg ? pkg.medias : [];
+        if (!Array.isArray(medias)) {
+            erreurs.push(erreur(4, 'FORMAT_INVALIDE', 'medias doit être un tableau'));
+            return;
+        }
+        var tableaux = pkg.entites[schemas.CLES_ENTITES[schemas.TYPE_A_MEDIAS]] || [];
+        var nbEnTout = schemas.TYPES_ENTITES.reduce(function (n, t) { return n + (pkg.entites[schemas.CLES_ENTITES[t]] || []).length; }, 0);
+        if (tableaux.length > 0 && nbEnTout > 1) {
+            erreurs.push(erreur(4, 'FORMAT_INVALIDE', 'Un tableau voyage seul : ce paquet porte ' + nbEnTout + ' éléments'));
+            return;
+        }
+        if (pkg.manifest.item_principal.type !== schemas.TYPE_A_MEDIAS) {
+            if (medias.length > 0) {
+                erreurs.push(erreur(4, 'MEDIAS_NON_SUPPORTES', 'Les médias ne sont acceptés qu\'avec un tableau (' + medias.length + ' déclarés)'));
+            }
+            return;
+        }
+        var problemes = [];
+        medias.forEach(function (m, i) {
+            if (estObjetPlat(m)) validerObjetFerme(m, schemas.SCHEMA_MEDIA.champs, 'medias[' + i + ']', problemes, null);
+        });
+        var P = window.TableauBlancPartage;
+        var bilan = P ? P.verifierMedias(medias, itemPrincipal) : { problemes: [{ champ: 'medias', message: 'médias impossibles à vérifier' }], poids: 0 };
+        problemes.concat(bilan.problemes).forEach(function (p) {
+            erreurs.push(erreur(4, 'MEDIA_INVALIDE', p.message, { champ: p.champ, champInconnu: !!p.inconnu }));
+        });
+        if (taillePaquet + bilan.poids > schemas.LIMITES.tailleMaxPackageOctets) {
+            erreurs.push(erreur(4, 'FORMAT_INVALIDE', 'Package trop volumineux avec ses médias : ' + (taillePaquet + bilan.poids) + ' > ' + schemas.LIMITES.tailleMaxPackageOctets + ' octets'));
         }
     }
 
@@ -630,18 +692,13 @@
         });
         if (erreurs.length) return rejet();
 
-        // medias : structure prévue au format, gérée en Phase 2 seulement.
-        if ('medias' in pkg) {
-            if (!Array.isArray(pkg.medias)) {
-                erreurs.push(erreur(4, 'FORMAT_INVALIDE', 'medias doit être un tableau'));
-            } else if (pkg.medias.length > 0) {
-                erreurs.push(erreur(4, 'MEDIAS_NON_SUPPORTES', 'Les médias ne sont pas supportés en Phase 1 (' + pkg.medias.length + ' déclarés)'));
-            }
-            if (erreurs.length) return rejet();
-        }
+        // medias : les images d'un tableau modèle (lot C2-b), et rien d'autre.
+        validerMedias(pkg, itemPrincipal, tailleSerialise, erreurs);
+        if (erreurs.length) return rejet();
 
         // ---- Niveau 5 — sanitisation (sur le clone) -----------------------
         transformerChaines(pkg, function (s, chemin) {
+            if (TEXTE_PEINT.test(chemin)) return s;
             var pattern = trouverPatternDangereux(s);
             if (pattern) {
                 erreurs.push(erreur(5, 'CONTENU_DANGEREUX', 'Pattern dangereux détecté (' + pattern + ')', { champ: chemin }));

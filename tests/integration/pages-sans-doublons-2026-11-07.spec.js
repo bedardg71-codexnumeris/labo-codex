@@ -86,19 +86,19 @@ test('la pastille des Nouveautés s\'allume à côté d\'« Accueil » ET du lie
     });
     const etat = () => page.evaluate(() => ({
         menu: document.querySelector('.navigation-principale [data-onglet="accueil"] .pastille-nouveautes')?.classList.contains('pastille-active') ?? null,
-        pied: document.querySelector('#accueil-contenu .accueil-pied .pastille-nouveautes')?.classList.contains('pastille-active') ?? null,
+        pied: document.querySelector('.accueil-pied .pastille-nouveautes')?.classList.contains('pastille-active') ?? null,
     }));
     expect(await etat()).toEqual({ menu: true, pied: true });
-    const lien = page.locator('#accueil-contenu .accueil-pied').getByRole('button', { name: 'Nouveautés (disponibles)', exact: true });
+    const lien = page.locator('.accueil-pied').getByRole('button', { name: 'Nouveautés (disponibles)', exact: true });
     await expect(lien, 'l\'annonce, une fois : « Nouveautés (disponibles) »').toBeVisible();
-    const pastillePied = await page.locator('#accueil-contenu .accueil-pied .pastille-nouveautes').boundingBox();
+    const pastillePied = await page.locator('.accueil-pied .pastille-nouveautes').boundingBox();
     expect(pastillePied && pastillePied.width >= 6 && pastillePied.height >= 6, 'le point est à l\'écran').toBe(true);
     // Ouvrir les Nouveautés par le lien du pied : les deux s'éteignent, la page n'est pas rechargée.
     await page.evaluate(() => { window.__memePage = true; });
     await lien.click();
     await expect(page.locator('#modalNouveautes')).toHaveClass(/actif/);
     expect(await etat()).toEqual({ menu: false, pied: false });
-    await expect(page.locator('#accueil-contenu .accueil-pied').getByRole('button', { name: 'Nouveautés', exact: true })).toBeVisible();
+    await expect(page.locator('.accueil-pied').getByRole('button', { name: 'Nouveautés', exact: true })).toBeVisible();
     expect(await page.evaluate(() => window.__memePage === true), 'aucun rechargement').toBe(true);
 });
 

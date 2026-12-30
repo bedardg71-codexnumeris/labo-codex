@@ -698,6 +698,9 @@ test('la palette des raccourcis se déplace par sa barre, se replie, passe au pr
     const panel = page.locator('#planif-raccourcis-panel');
     await expect(panel).toBeVisible();
 
+    // ↻ 28 déc. 2026 : les motifs du fond allongent le menu de 36 px ; dans la fenêtre de 720 px du banc, Playwright fait
+    // défiler la page pour toucher la dernière ligne, et la barre de la palette passe sous l'en-tête. On remonte d'abord.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     // Déplacement : la palette suit le pointeur, du même pas.
     const avant = await panel.boundingBox();
     const titre = await panel.locator('.planif-palette-titre').boundingBox();

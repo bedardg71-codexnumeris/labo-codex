@@ -137,6 +137,7 @@ describe('#353 Option C · removeSync tracke la suppression (drainage flush/Opti
             // #1030 : la suppression d'arrière-plan passe par `_trackSuppression` (VRAIE
             // méthode : elle tracke par `_trackOperation`, puis dit un échec éventuel).
             _trackSuppression: db._trackSuppression, _suppressionsEnVol: new Map(),
+            _clesALaDemande: new Set(),   // tableau blanc, lot B1 : `removeSync` y oublie la clé
         };
 
         db.removeSync.call(fakeThis, 'K');

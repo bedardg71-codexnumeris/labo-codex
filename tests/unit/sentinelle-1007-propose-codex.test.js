@@ -71,6 +71,8 @@ const PORTES = [
     { g: 'G1', f: 'js/liste-evaluations.js', sig: 'async function supprimerFichierDefinitivement(', cle: "'copieCorbeille'", question: 'const fichierCible = travauxStockage.obtenirCorbeille()', efface: 'await travauxStockage.supprimerDefinitivement(id)' },
     { g: 'G2', f: 'js/liste-evaluations.js', sig: 'async function viderTouteCorbeille(', cle: "'corbeille'", question: 'const nbEvalsLiees = db.getSync(', efface: 'await travauxStockage.viderCorbeille(' },
     { g: 'G3', f: 'js/modelisation.js', sig: 'async function supprimerFichierModelisation(', cle: "'fichierModelisation'", question: "if (!confirm('Supprimer ce fichier et ses annotations ?'))", efface: 'supprimerBlob(id)' },
+    // Tableau blanc, lot B (28 déc. 2026) : supprimer un tableau efface sa fiche et son contenu.
+    { g: 'TB1', f: 'js/modelisation.js', sig: 'async function supprimerTableau(', cle: "'tableauBlanc'", question: 'var oui = await uiDialogues.confirmerAction(', efface: 'T.supprimer(trimestreId, id)' },
     { g: 'Configuration', f: 'js/donnees-v2.js', sig: 'async function supprimerParametreConfig(', cle: "'parametre'", question: "if (!confirm('Supprimer le paramètre « '", efface: 'db.setSync(cle, null)' },
     // Lot 2a-2 (3 oct. 2026). `cles` : les clés d'un argument calculé (P10-P11).
     { g: 'P10-P11', f: 'js/travaux-ui.js', sig: 'async function sauvegarderEdition(', cle: 'efface', cles: ['fusionCopies', 'pages'], question: 'if (!editionFichierId || editionPages.length === 0) return;\n\n        const fichier = travauxStockage.obtenirFichierParId(editionFichierId);', efface: 'await travauxStockage.stockerBlob(editionFichierId' },

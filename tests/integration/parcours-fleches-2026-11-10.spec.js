@@ -447,6 +447,8 @@ test('sous le zoom au pincement, rien ne se replace : la bulle garde sa place et
     releves.forEach((r, k) => expect(r, `sous le zoom, passage ${k + 1}`).toEqual(b0));
     expect(await page.evaluate(() => window.ParcoursMoteur.placement().telephone)).toBe(false);
     expect(await page.evaluate(() => document.getElementById('parcours-fleches').getAttribute('width'))).toBe('1180');
+    // Le relevé de la bulle se tait sous le zoom (#1386) : il jugeait la place gardée contre l'écran réduit.
+    expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('releve-bulle') || '{"vus":[]}').vus.filter((v) => v.includes('590 × 410'))), 'le relevé ne juge rien sous le zoom').toEqual([]);
     await flecheVers(page, NAV('conception'), 'sous le zoom');
     await page.evaluate(() => {
         delete window.visualViewport.scale;

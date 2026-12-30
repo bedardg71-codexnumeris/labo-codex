@@ -1522,17 +1522,20 @@ function objectifsSuivisDuCours() {
  * @param {string} da
  * @param {('criteres'|'cibles')} [mode] - absent : celui de la pratique active. « criteres » se demande aussi en
  *   « Par standards » (QD1 : la fondation en difficulté se lit sur les critères des copies).
+ * @param {{avecPlaces?:boolean}} [options] - `avecPlaces` : la place de chaque niveau dans son échelle (graphique du profil)
  * @returns {{mode:string, objets:Array}} voir `ObjetSuivi.lire`
  */
-function lireObjetSuivi(da, mode) {
+function lireObjetSuivi(da, mode, options) {
     if (!window.ObjetSuivi) return { mode: 'criteres', objets: [] };
     const fonds = _fondsDeLObjetSuivi();
     const enCibles = !!fonds.configurationCibles && mode !== 'criteres';
+    const avecPlaces = !!(options && options.avecPlaces);
     if (enCibles && window.NoteCibles) {
-        return window.ObjetSuivi.lire({ mode: 'cibles', lectureCibles: window.NoteCibles.lireEleve(fonds.configurationCibles, da, fonds.inscriptions) });
+        return window.ObjetSuivi.lire({ mode: 'cibles', avecPlaces, lectureCibles: window.NoteCibles.lireEleve(fonds.configurationCibles, da, fonds.inscriptions) });
     }
     return window.ObjetSuivi.lire({
         mode: 'criteres',
+        avecPlaces,
         da,
         criteres: fonds.criteres,
         evaluations: fonds.copiesParEleve.get(String(da)) || [],
