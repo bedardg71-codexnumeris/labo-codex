@@ -172,7 +172,7 @@ function _selectionnerArtefactsMobilisation(da, modele, portfolioActif) {
     // carte « Méthodologie de calcul » dise SA moyenne, et non une moyenne simple refaite ici.
     const blocSelection = details && details.portfolio && details.portfolio.blocs && details.portfolio.blocs.selection;
     const selectionEnPoints = (blocSelection && blocSelection.repartition === 'ponderation') ? blocSelection : null;
-    return { idsRetenus, nombreARetenir, methodeSelection, selectionEnPoints };
+    return { idsRetenus, nombreARetenir, methodeSelection, selectionEnPoints, ponderee: _moyennePonderee(details && details.portfolio) };
 }
 
 /** L'indice P que dit la carte « Méthodologie de calcul » : en points, la moyenne du calcul (7 déc. 2026) ; sinon, la
@@ -223,7 +223,7 @@ function _valeurPerformanceMobilisation(sansNote, cause, noteCibles, performance
     return performanceInsuffisante ? '<span class="profil-valeur-grande" style="color: var(--gris-moyen);">—</span>' : '';
 }
 
-function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, nbRemis, minimumCompletion, noteCibles = null) {
+function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, selection, nbRemis, minimumCompletion, noteCibles = null) {
     if (noteCibles) return noteCibles.methode;   // #1419 : « Par standards », la note des cibles
     if (performanceInsuffisante) {
         return `Minimum ${minimumCompletion} évaluations requises (${nbRemis}/${minimumCompletion} complétées)`;
@@ -231,18 +231,7 @@ function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, po
     if (!portfolioActif) {
         return 'Performance des productions indépendantes';
     }
-    if (methodeSelection === 'hybride-categories') {
-        const pondSel = configCategories?.selection?.ponderation || 65;
-        const pondObl = configCategories?.obligatoires?.ponderation || 35;
-        return _performanceDeuxBlocs(configCategories?.selection?.regle, nombreARetenir, pondSel, pondObl);   // texte 3.4
-    }
-    const textesPerformance = {
-        'meilleurs': `Performance du portfolio actuel (${nombreARetenir} ${accordTermeProduction('meilleur', nombreARetenir)}, maîtrise de standards)`,
-        'recents': `Performance du portfolio actuel (${nombreARetenir} plus ${accordTermeProduction('recent', nombreARetenir)}, niveau terminal)`,
-        'recents-meilleurs': `Performance du portfolio actuel (${nombreARetenir} ${accordTermeProduction('recent', nombreARetenir)} parmi les ${accordTermeProduction('meilleur', 2)}, hybride)`,
-        'tous': `Performance du portfolio actuel (${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')}, moyenne complète)`
-    };
-    return textesPerformance[methodeSelection] || textesPerformance['meilleurs'];
+    return _texteDeLaPerformance(selection);
 }
 
 function _genererTitreArtefactsRetenusMobilisation(portfolioActif, methodeSelection, nbRetenus, nombreARetenir, configCategories) {
@@ -759,7 +748,8 @@ function genererSectionMobilisationEngagement(da) {
                 <ul class="profil-liste-simple">
                     <li><strong>• ${recitSOM
                         ? `Moyenne pondérée des ${obtenirTermeProduction('pluriel')} ${accordTermeProduction('evalue', 2)}`
-                        : _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, noteProvisoire.compte, minimumCompletion, noteCibles)}</strong></li>
+                        : _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif,
+                            { methode: methodeSelection, nombre: nombreARetenir, configCategories, ponderee: resultatSelection.ponderee, avecPortfolio: !!portfolio }, noteProvisoire.compte, minimumCompletion, noteCibles)}</strong></li>
                 </ul>
 
                 <hr class="profil-separateur">
@@ -3163,9 +3153,10 @@ function genererSectionProductions(da) {
                     </div>
                 </div>` : '';
 
+            const mots = _motsDuPool(productions);   // #1420
             const formuleClassique = terminal.present
                 ? `${_motDeLaFormule(detailsNoteFinale)} pondérée (${formaterPourcentage(portfolio.ponderationNormalisee)} + ${formaterPourcentage(terminal.ponderationNormalisee)} = 100\u00a0%)`
-                : `${_motDeLaFormule(detailsNoteFinale)} (portfolio à 100\u00a0%)`;
+                : `${_motDeLaFormule(detailsNoteFinale)} (${mots.nom} à 100\u00a0%)`;
 
             htmlNoteFinale = `
             <!-- Note finale de session (classique) -->
@@ -3181,7 +3172,7 @@ function genererSectionProductions(da) {
                 <div class="note-finale-grid${terminal.present ? '' : ' note-finale-grid-single'}">
                     <div class="note-finale-composante ${portfolio.plafonnement ? 'note-finale-composante-plafonnee' : ''}">
                         <div class="note-finale-composante-titre">
-                            Portfolio (${portfolio.nombreRetenus} ${portfolio.methodeSelection} ${obtenirTermeProduction('pluriel')} sur ${portfolio.nombreEvalues} ${accordTermeProduction('evalue', portfolio.nombreEvalues)})
+                            ${mots.titre} (${_compteDesRetenues(portfolio)})
                         </div>
                         <div class="note-finale-artefacts">${listeArtefacts}</div>
                         ${portfolio.plafonnement ? `
@@ -3208,7 +3199,7 @@ function genererSectionProductions(da) {
                     <div class="note-finale-formule">${formuleClassique}</div>
                     ${_totalCarteNote(detailsNoteFinale)}
                     ${_phraseEvaluationsEcartees(detailsNoteFinale.ecartees, 'note-finale-message-provisoire')}
-                    ${detailsNoteFinale.estProvisoire && terminal.present && !causeNoteAbsente ? '<div class="note-finale-message-provisoire">Basée uniquement sur le portfolio (évaluation terminale non complétée)</div>' : ''}
+                    ${detailsNoteFinale.estProvisoire && terminal.present && !causeNoteAbsente ? '<div class="note-finale-message-provisoire">Basée uniquement sur ' + mots.article + ' ' + mots.nom + ' (évaluation terminale non complétée)</div>' : ''}
                 </div>
             </div>
             `;
@@ -3637,12 +3628,74 @@ function _tournureDeLaRegle(regle, n) {
 
 /**
  * RETOUCHES DE LA 1.262 (texte 3.4, tranché par Cowork le 2 déc. 2026) — la performance d'une pratique à deux blocs :
- * « Performance du portfolio actuel (bloc Sélection : les 3 plus récentes, 65 % ; bloc Obligatoires, 35 %) ». Avant :
+ * « Performance du portfolio actuel (bloc Sélection : les 3 plus récentes, 65 % ; bloc Obligatoires, 35 %) ». Sans production
+ * « Portfolio » au cours : « Performance des productions retenues » (#1420). Avant :
  * « (3 meilleures Sélection 65 % + Obligatoires 35 %) », faux sous les autres règles que « Les meilleures ».
  */
-function _performanceDeuxBlocs(regle, nombreARetenir, pondSel, pondObl) {
-    return `Performance du portfolio actuel (bloc Sélection : ${echapperHtml(_tournureDeLaRegle(regle, nombreARetenir))}, `
+function _performanceDeuxBlocs(regle, nombreARetenir, pondSel, pondObl, avecPortfolio) {
+    return `Performance ${avecPortfolio ? 'du portfolio actuel' : _duPoolRetenu()} (bloc Sélection : ${echapperHtml(_tournureDeLaRegle(regle, nombreARetenir))}, `
         + `${formaterPourcentage(pondSel)} ; bloc Obligatoires, ${formaterPourcentage(pondObl)})`;
+}
+
+/* ===== #1420 (30 déc. 2026) — LES MOTS DE LA SÉLECTION (P4 à P8, PROPOSÉS à Grégoire : rapport du lot 2) =====
+   « Portfolio » ne s'écrit que si le cours a une production de ce type : le mot vient alors de l'enseignant·e. « Maîtrise
+   de standards », « niveau terminal », « hybride » et « moyenne complète » quittent ces phrases. Une seule table, pour la
+   carte « Engagement », le panneau « Développement des habiletés » et la carte de la note. */
+
+/** Le nom de ce que la note retient, pour la carte de la note : « portfolio », ou « productions retenues ». */
+function _motsDuPool(productions) {
+    const avecPortfolio = (productions || []).some(p => p && p.type === 'portfolio');
+    const nom = avecPortfolio ? 'portfolio' : `${obtenirTermeProduction('pluriel')} ${accordTermeProduction('retenu', 2)}`;
+    return { nom, titre: nom.charAt(0).toUpperCase() + nom.slice(1), article: avecPortfolio ? 'le' : 'les' };
+}
+
+/** « des productions retenues », « des artefacts retenus ». */
+function _duPoolRetenu() {
+    return `des ${obtenirTermeProduction('pluriel')} ${accordTermeProduction('retenu', 2)}`;
+}
+
+/** Le calcul a-t-il pondéré ce qu'il a retenu (en points, ou « selon la pondération de chaque production ») ? Lu dans ses blocs, jamais redéduit. */
+function _moyennePonderee(portfolio) {
+    const blocs = (portfolio && portfolio.blocs) || {};
+    return [blocs.selection, blocs.obligatoires].some(b => !!b && b.repartition === 'ponderation');
+}
+
+/** « 6 meilleures », « 6 plus récentes », « 6 récentes parmi les meilleures » ; « tous » : le nombre seul. */
+function _nSelonLaMethode(methode, n) {
+    if (methode === 'tous') return String(n);
+    if (methode === 'recents') return `${n} plus ${accordTermeProduction('recent', n)}`;
+    if (methode === 'recents-meilleurs') return `${n} ${accordTermeProduction('recent', n)} parmi les ${accordTermeProduction('meilleur', 2)}`;
+    return `${n} ${accordTermeProduction('meilleur', n)}`;
+}
+
+/** P4 à P7 : ce que la performance additionne. Un seul résultat à retenir n'a pas de moyenne : il se nomme. */
+function _moyenneDeLaSelection(methode, n, ponderee) {
+    const moyenne = ponderee ? 'Moyenne pondérée' : 'Moyenne';
+    const [un, des] = [obtenirTermeProduction('singulier'), obtenirTermeProduction('pluriel')];
+    const recents = accordTermeProduction('recent', n), meilleurs = accordTermeProduction('meilleur', 2);
+    if (methode === 'tous') return `${moyenne} de ${accordTermeProduction('tous', 2)} les ${des}`;
+    if (methode === 'recents') return n > 1 ? `${moyenne} des ${n} ${des} les plus ${recents}` : `${un} ${genreTermeProduction() === 'f' ? 'la' : 'le'} plus ${recents}`;
+    if (methode === 'recents-meilleurs') return n > 1 ? `${moyenne} de ${n} ${des} ${recents} parmi les ${meilleurs}` : `${un} ${recents} parmi les ${meilleurs}`;
+    return n > 1 ? `${moyenne} des ${n} ${meilleurs} ${des}` : `${accordTermeProduction('meilleur', 1)} ${un}`;
+}
+
+/**
+ * La phrase de la performance.
+ * @param {{methode:string, nombre:number, configCategories:(Object|null), ponderee:boolean, avecPortfolio:boolean}} selection
+ */
+function _texteDeLaPerformance({ methode, nombre, configCategories, ponderee, avecPortfolio }) {
+    if (methode === 'hybride-categories') {
+        const pondSel = configCategories?.selection?.ponderation || 65;
+        const pondObl = configCategories?.obligatoires?.ponderation || 35;
+        return _performanceDeuxBlocs(configCategories?.selection?.regle, nombre, pondSel, pondObl, avecPortfolio);   // texte 3.4
+    }
+    const phrase = _moyenneDeLaSelection(methode, nombre, ponderee);
+    return avecPortfolio ? `Performance du portfolio actuel (${phrase.charAt(0).toLowerCase() + phrase.slice(1)})` : phrase.charAt(0).toUpperCase() + phrase.slice(1);
+}
+
+/** P8 : « 6 meilleures sur 7 évaluées », le compte de la carte de la note et du panneau des habiletés. */
+function _compteDesRetenues(portfolio) {
+    return `${_nSelonLaMethode(portfolio.methodeSelectionCle, portfolio.nombreRetenus)} sur ${portfolio.nombreEvalues} ${accordTermeProduction('evalue', portfolio.nombreEvalues)}`;
 }
 
 function _genererTexteRegleSelectionPortfolio(methodeSelectionRapport, nombreARetenirConfig, configCategoriesRapport) {
@@ -3672,22 +3725,6 @@ function _genererTextePonderationCriteresActifs() {
         return `Pondération des critères configurés dans la grille «${echapperHtml(grilleActive.nom)}» (${ponderations})`;
     }
     return 'Pondération des critères déterminée dans les réglages';
-}
-
-function _genererTextePerformanceMethodeBloc(methodeSelectionRapport, nombreARetenirConfig, configCategoriesRapport) {
-    if (methodeSelectionRapport === 'hybride-categories') {
-        const pondSel = configCategoriesRapport?.selection?.ponderation || 65;
-        const pondObl = configCategoriesRapport?.obligatoires?.ponderation || 35;
-        return _performanceDeuxBlocs(configCategoriesRapport?.selection?.regle, nombreARetenirConfig, pondSel, pondObl);   // texte 3.4
-    }
-    // Textes selon la modalité de sélection (format uniforme avec section Engagement)
-    const textesPerformance = {
-        'meilleurs': `Performance du portfolio actuel (${nombreARetenirConfig} meilleur${nombreARetenirConfig > 1 ? 's' : ''}, maîtrise de standards)`,
-        'recents': `Performance du portfolio actuel (${nombreARetenirConfig} plus récent${nombreARetenirConfig > 1 ? 's' : ''}, niveau terminal)`,
-        'recents-meilleurs': `Performance du portfolio actuel (${nombreARetenirConfig} récent${nombreARetenirConfig > 1 ? 's' : ''} parmi les meilleurs, hybride)`,
-        'tous': `Performance du portfolio actuel (${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')}, moyenne complète)`
-    };
-    return textesPerformance[methodeSelectionRapport] || textesPerformance['meilleurs'];
 }
 
 function _calculerIndicesPerformance(da) {
@@ -3864,7 +3901,7 @@ function _lireNotePourPanneauHabiletes(da, productions) {
         compte = `${lesN.article} ${lesN.suite} ${_surOuDes(portfolio.blocs && portfolio.blocs.selection && portfolio.blocs.selection.regle)} ${evaluesSelection} évaluées`
             + (obligatoires ? `, et ${obligatoires} obligatoire${obligatoires > 1 ? 's' : ''}` : '');
     } else if (portfolio.nombreEvalues) {
-        compte = `${portfolio.nombreRetenus} ${echapperHtml(portfolio.methodeSelection)} ${obtenirTermeProduction('pluriel')} sur ${portfolio.nombreEvalues} ${accordTermeProduction('evalue', portfolio.nombreEvalues)}`;
+        compte = _compteDesRetenues(portfolio);
     }
 
     return {
@@ -3874,6 +3911,7 @@ function _lireNotePourPanneauHabiletes(da, productions) {
         configCategories: cats,
         compte,
         retenues,
+        ponderee: _moyennePonderee(portfolio),
         moyenne: portfolio.moyenne,
         terminalePresente: !!(details.terminal && details.terminal.present),
         formule: (details.recit && details.recit.synthese) ? details.recit.synthese.formuleTexte : null
@@ -4039,7 +4077,7 @@ ${noteLue ? `
 
             <!-- 🆕 MÉTHODE DE CALCUL EXPLICITE -->
             ${noteLue ? `<ul class="profil-liste-simple" style="margin-bottom: 15px;">
-                <li><strong>• ${_genererTextePerformanceMethodeBloc(noteLue.methodeCle, noteLue.nombreARetenir, noteLue.configCategories)}</strong></li>
+                <li><strong>• ${_texteDeLaPerformance({ methode: noteLue.methodeCle, nombre: noteLue.nombreARetenir, configCategories: noteLue.configCategories, ponderee: noteLue.ponderee, avecPortfolio: !!portfolio })}</strong></li>
             </ul>` : ''}
 
             <hr class="profil-separateur">

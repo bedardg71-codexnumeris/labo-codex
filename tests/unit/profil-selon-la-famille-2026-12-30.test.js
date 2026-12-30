@@ -172,6 +172,49 @@ describe('4 · la carte « Contexte d\'apprentissage » décrit, elle ne suggèr
     });
 });
 
+describe('6 · les mots de la sélection', () => {
+    const PF = { id: 'PF', titre: 'Mon portfolio', type: 'portfolio', ponderation: 0 };
+    const TERME = { production: { genreTermeProduction: () => 'f', obtenirTermeProduction: (c, maj) => { const t = c === 'pluriel' ? 'productions' : 'production'; return maj ? 'P' + t.slice(1) : t; },
+        accordTermeProduction: (mot, nb) => ({ meilleur: 'meilleure', recent: 'récente', tous: 'toute', retenu: 'retenue', evalue: 'évaluée' }[mot] || mot) + (nb > 1 ? 's' : '') } }.production;
+    const rendre = ({ methode = 'meilleurs', n = 2, conteneur = false, extra = {}, productions = [], copies = [1, 2, 3], configuration = {} } = {}) => {
+        const b = banc('standards', { globaux: { ...TERME, genererBandeauContexteProfil: () => '' }, copies: copies.map((i) => copie(ALICE, i, 60 + 10 * i)),
+            productions: [prod(1, extra), prod(2, extra), prod(3, extra && { ...extra, ponderation: extra.ponderation ? 30 : 10 }), ...(conteneur ? [PF] : []), ...productions],
+            configuration: { ...configuration, portfolio: { ...PRATIQUES.standards.portfolio, methodeSelection: methode, nombreARetenir: n } } });
+        return { engagement: texte(b.interne.genererSectionMobilisationEngagement(ALICE)), carte: texte(b.interne.genererSectionProductions(ALICE)), note: b.win.calculerDetailsNoteFinale(ALICE) };
+    };
+    const JARGON = /[Pp]ortfolio|maîtrise de standards|niveau terminal|moyenne complète/;
+
+    it.each([
+        ['P4', 'meilleurs', 2, 'Moyenne des 2 meilleures productions', 'Productions retenues (2 meilleures sur 3 évaluées)'],
+        ['P5', 'recents', 2, 'Moyenne des 2 productions les plus récentes', 'Productions retenues (2 plus récentes sur 3 évaluées)'],
+        ['P6', 'recents-meilleurs', 2, 'Moyenne de 2 productions récentes parmi les meilleures', 'Productions retenues (2 récentes parmi les meilleures sur 3 évaluées)'],
+        ['P7', 'tous', 2, 'Moyenne de toutes les productions', 'Productions retenues (3 sur 3 évaluées)'],
+        ['une seule', 'meilleurs', 1, 'Meilleure production', 'Productions retenues (1 meilleure sur 3 évaluées)'],
+        ['la plus récente', 'recents', 1, 'Production la plus récente', 'Productions retenues (1 plus récente sur 3 évaluées)']
+    ])('%s, sans production « Portfolio » au cours', (_, methode, n, phrase, titre) => {
+        const r = rendre({ methode, n });
+        expect(r.engagement).toContain('• ' + phrase + ' ');
+        expect(r.carte).toContain(titre);
+        expect(r.carte).toContain('(productions retenues à 100 %)');
+        expect(r.engagement + r.carte).not.toMatch(JARGON);
+    });
+    it('avec une production « Portfolio », le mot reste ; le jargon part', () => {
+        const r = rendre({ conteneur: true });
+        expect(r.engagement).toContain('Performance du portfolio actuel (moyenne des 2 meilleures productions)');
+        expect(r.carte).toContain('Portfolio (2 meilleures sur 3 évaluées)');
+        expect(r.engagement + r.carte).not.toMatch(/maîtrise de standards|niveau terminal/);
+    });
+    it('une terminale à venir : « basée uniquement sur les productions retenues »', () => {
+        expect(rendre({ productions: [prod(9, { type: 'terminale', ponderation: 40 })] }).carte)
+            .toContain('Basée uniquement sur les productions retenues (évaluation terminale non complétée)');
+    });
+    it('en points, le calcul pondère : la phrase le dit', () => {
+        const r = rendre({ configuration: { inscription: 'points' }, extra: { ponderation: 10 } });
+        expect(r.note.portfolio.blocs.selection.repartition).toBe('ponderation');
+        expect(r.engagement).toContain('Moyenne pondérée des 2 meilleures productions');
+    });
+});
+
 describe('7 · « Progression par critère » : pas de titre au-dessus de rien', () => {
     const rendre = (criteres, message) => banc('standards')
         .interne._progressionParCritereHTML(ALICE, criteres, { message }, null);

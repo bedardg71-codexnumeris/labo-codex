@@ -181,22 +181,22 @@ describe('3.4, 3.5, 3.6, 3.8 et le « des » · le profil (tranchés par Cowork)
     /** Les fonctions du profil, telles qu'elles sont écrites, sur le vrai module de la fiche. */
     const P = (() => {
         const debut = source.indexOf('function _lesNSelonLaRegle(regle, n) {');
-        const fin = source.indexOf('\n/**', source.indexOf('function _genererTextePerformanceMethodeBloc('));
+        const fin = source.indexOf('\n/**', source.indexOf('function _genererTextePonderationCriteresActifs('));
         const a = source.indexOf('function _genererTitreArtefactsRetenusMobilisation(');
         const b = source.indexOf('\nfunction ', a + 10);
         return new Function('window', 'formaterPourcentage', 'echapperHtml', 'obtenirTermeProduction', 'accordTermeProduction', 'accordTermeProductionX',
             source.slice(debut, fin) + '\n' + source.slice(a, b)
-            + '\nreturn { _surOuDes, _performanceDeuxBlocs, _genererTexteRegleSelectionPortfolio, _genererTextePerformanceMethodeBloc, _genererTitreArtefactsRetenusMobilisation };')(
+            + '\nreturn { _surOuDes, _performanceDeuxBlocs, _genererTexteRegleSelectionPortfolio, _texteDeLaPerformance, _genererTitreArtefactsRetenusMobilisation };')(
             win, (x) => x + ' %', (t) => String(t), (forme) => (forme === 'pluriel' ? 'productions' : 'production'),
             (mot, n) => (mot === 'retenu' ? (n > 1 ? 'retenues' : 'retenue') : mot));
     })();
     const cats = (regle) => ({ selection: Object.assign({ ponderation: 65, nombreARetenir: 3 }, regle ? { regle } : {}), obligatoires: { ponderation: 35 } });
 
     it('3.4 · « Performance du portfolio actuel (bloc Sélection : les 3 plus récentes, 65 % ; bloc Obligatoires, 35 %) »', () => {
-        expect(P._genererTextePerformanceMethodeBloc('hybride-categories', 3, cats('recents')))
+        expect(P._texteDeLaPerformance({ methode: 'hybride-categories', nombre: 3, configCategories: cats('recents'), avecPortfolio: true }))
             .toBe('Performance du portfolio actuel (bloc Sélection : les 3 plus récentes, 65 % ; bloc Obligatoires, 35 %)');
         // La carte de mobilisation dit la même phrase, par la même fonction.
-        expect(source).toContain('return _performanceDeuxBlocs(configCategories?.selection?.regle, nombreARetenir, pondSel, pondObl);   // texte 3.4');
+        expect(source).toContain('return _performanceDeuxBlocs(configCategories?.selection?.regle, nombre, pondSel, pondObl, avecPortfolio);   // texte 3.4');
         // Les deux phrases d'avant ont quitté le code (hors des commentaires qui les citent).
         const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
         expect(code).not.toMatch(/meilleures? Sélection/);
