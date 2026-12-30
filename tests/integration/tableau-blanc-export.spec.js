@@ -13,15 +13,16 @@ import path from 'path';
 import { readFileSync } from 'node:fs';
 import {
     F, SCENE, MIRE, tableauNeuf, poserVideo, allerA, ecrireSur, tracer, choisirOutil,
-    lecteur, objets, recharger, ouvrirLOutil, attendreEnregistre, blobs
+    lecteur, objets, recharger, servirEnHttp, ouvrirLOutil, attendreEnregistre, blobs
 } from './harness/tableau-blanc-video.js';
 
-const RACINE = path.join(F, '../../..');
 const FILM = path.join(F, 'couleurs-12s.webm');
 const PHOTO = path.join(F, '../tableau-blanc-images/photo-paysage.jpg');
 const ROUGE = [255, 0, 0], VERT_LIME = [0, 255, 0], CYAN = [0, 255, 255], NOIR = [0, 0, 0], ORANGE = [255, 165, 0], VERT = [0, 128, 0];
 const ENREGISTRER = '#tableau-export-enregistrer', STATUT = '#tableau-export-statut', FENETRE = '#overlay-tableau-export';
 
+// Sans carte graphique, WebKit met jusqu'à une demi-minute à dessiner les pages d'une planche.
+test.describe.configure({ timeout: 90000 });
 test.beforeEach(async ({ page }) => { page.setDefaultTimeout(20000); });
 
 /* ----- les gestes ----- */
@@ -434,8 +435,7 @@ async function tableauGarni(page) {
 
 test.describe('le tableau', () => {
     test('« Ce qui est à l\'écran » en image : pareil à l\'écran, couche sur couche', async ({ page }) => {
-        await page.route('http://localhost/**', (r) => r.fulfill({ path: path.join(RACINE, decodeURIComponent(new URL(r.request().url()).pathname)) }));
-        const erreurs = await tableauNeuf(page, 'http://localhost/index.html');
+        const erreurs = await tableauNeuf(page, await servirEnHttp(page));
         await tableauGarni(page);
         expect((await objets(page)).filter((o) => o.k === 'tampon')).toHaveLength(1);
         await expect.poll(() => page.evaluate(() => { const i = window.modelisation.tableauOuvert().moteur.mesurer().images; return i.connues - i.decodees; })).toBe(0);
@@ -464,13 +464,15 @@ test.describe('le tableau', () => {
                 for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const n = ((y + j) * l + x + i) * 4 + k; s += a[n] - b[n]; }
                 if (Math.abs(s / 64) > pire) { pire = Math.abs(s / 64); ou = [x, y, k]; }
             }
-            const compte = (d, x0, y0, c) => { let n = 0; for (let y = y0; y < y0 + c; y++) for (let x = x0; x < x0 + c; x++) if (d[(y * l + x) * 4] + d[(y * l + x) * 4 + 1] < 330) n++; return n; };
-            const pixel = (x, y) => [...b.slice((y * l + x) * 4, (y * l + x) * 4 + 3)];
-            return { pire, ou, largeur: img.width / l, surligneur: pixel(430, 110), croisement: pixel(500, 100), tampon: compte(a, 740, 60, 60) + ' / ' + compte(b, 740, 60, 60), tamponPeint: compte(b, 740, 60, 60) };
+            // Les points se disent en pixels de la page : un écran Retina (la config WebKit) en a deux fois plus.
+            const fin = l / document.querySelector('#model-tableau-scene').getBoundingClientRect().width;
+            const compte = (d, x0, y0, c) => { x0 = Math.round(x0 * fin); y0 = Math.round(y0 * fin); c = Math.round(c * fin); let n = 0; for (let y = y0; y < y0 + c; y++) for (let x = x0; x < x0 + c; x++) if (d[(y * l + x) * 4] + d[(y * l + x) * 4 + 1] < 330) n++; return n; };
+            const pixel = (x, y) => { const i = (Math.round(y * fin) * l + Math.round(x * fin)) * 4; return [...b.slice(i, i + 3)]; };
+            return { pire, ou, largeur: img.width / l * fin, surligneur: pixel(430, 110), croisement: pixel(500, 100), tampon: compte(a, 740, 60, 60) + ' / ' + compte(b, 740, 60, 60), tamponPeint: compte(b, 740, 60, 60) };
         }, f.octets.toString('base64'));
         expect(ecart.pire, 'le pire carré, en ' + ecart.ou).toBeLessThan(26);
         expect(ecart.tamponPeint, 'le tampon est peint : ' + ecart.tampon).toBeGreaterThan(30);
-        expect(ecart.largeur, 'plus fin que l\'écran').toBeGreaterThan(1.5);
+        expect(ecart.largeur, 'plus fin que la page').toBeGreaterThan(1.5);
         proche(ecart.surligneur, [255, 255, 128], 'le surligneur laisse voir le fond', 12);
         proche(ecart.croisement, [0, 0, 255], 'l\'encre passe sur le surligneur');
 

@@ -14,6 +14,8 @@ const INSTANTS = [0.5, 2.5, 5.5, 8.5, 9.5];
 const COULEURS = [[255, 0, 0], [0, 0, 255], [0, 255, 255], [255, 165, 0], [128, 0, 128]];
 const APERCU = '#overlay-planche-apercu', FENETRE = '#overlay-tableau-export', ENREGISTRER = '#planche-enregistrer';
 
+// Sans carte graphique, WebKit met jusqu'à une demi-minute à dessiner les pages d'une planche.
+test.describe.configure({ timeout: 90000 });
 test.beforeEach(async ({ page }) => { page.setDefaultTimeout(15000); });
 
 const image = (page, n) => page.locator('.planche-image').nth(n - 1);
@@ -229,10 +231,11 @@ test('« Enregistrer » s\'éteint après un geste, jusqu\'à ce que le PDF soit
 });
 
 test('près du bas, une image tenue fait défiler les feuilles ; Échap la remet où elle était', async ({ page }) => {
+    test.setTimeout(90000);   // 9 px par image d'écran : sans carte graphique, WebKit n'en peint que quelques-unes par seconde
     await ouvrirLApercu(page);
     const c = await centre(page, image(page, 1)), bas = await page.locator('.planche-defile').evaluate((d) => d.getBoundingClientRect().bottom);
     await tirer(page, c, 0, bas - 20 - c[1], false);
-    await expect.poll(() => page.locator('.planche-defile').evaluate((d) => d.scrollTop)).toBeGreaterThan(300);
+    await expect.poll(() => page.locator('.planche-defile').evaluate((d) => d.scrollTop), { timeout: 45000 }).toBeGreaterThan(300);
     await page.keyboard.press('Escape');
     await page.mouse.up();
     await expect(page.locator(APERCU)).toBeVisible();
@@ -242,7 +245,8 @@ test('près du bas, une image tenue fait défiler les feuilles ; Échap la remet
 
 test.describe('au doigt', () => {
     test.use({ hasTouch: true });
-    test('⭐ le premier toucher choisit ; seule l\'image choisie se laisse tirer, ailleurs le doigt fait défiler', async ({ page }) => {
+    test('⭐ le premier toucher choisit ; seule l\'image choisie se laisse tirer, ailleurs le doigt fait défiler', async ({ page, browserName }) => {
+        test.skip(browserName !== 'chromium', 'le doigt qui glisse est mené par CDP, propre à Chromium ; à éprouver sur l\'iPad');
         await ouvrirLApercu(page);
         await pret(page);
         await page.locator('#planche-rang-2').click();

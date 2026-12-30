@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.313 (29 déc. 2026 : demandes n° 354, 365, 371, 375, 376 et 383).
-            // Titre et lignes PROPOSÉS par le fil « Assembler la version 1.313.0 », à valider par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 29 déc. 2026, 22 h 19 (Toronto), tels que soumis à 22 h 18.
             version: '1.313',
             couleur: 'vert',
             titre: 'Une vidéo sur le tableau blanc et une exportation en PDF',

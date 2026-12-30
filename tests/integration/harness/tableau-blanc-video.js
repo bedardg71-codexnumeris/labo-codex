@@ -6,7 +6,9 @@
 import { expect } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { existsSync } from 'node:fs';
 import { attendreApplication } from './attendre-application.js';
+import { fichiersEnBaseSousWebkit } from './fichiers-en-base-webkit.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const indexHtml = 'file://' + path.resolve(__dirname, '../../../index.html');
@@ -36,10 +38,21 @@ export async function ouvrirLOutil(page) {
     await expect(page.locator('#model-toolbar')).toBeVisible();
 }
 
+/** Sert le dépôt en http ; rend l'adresse à passer à `tableauNeuf`. Un fichier absent : 404 (WebKit demande aussi le service worker). */
+export async function servirEnHttp(page) {
+    const racine = path.resolve(__dirname, '../../..');
+    await page.route('http://localhost/**', (r) => {
+        const fichier = path.join(racine, decodeURIComponent(new URL(r.request().url()).pathname));
+        return existsSync(fichier) ? r.fulfill({ path: fichier }) : r.fulfill({ status: 404, body: '' });
+    });
+    return 'http://localhost/index.html';
+}
+
 /** `adresse` : servie en http pour un banc qui relit un canevas où un SVG est peint (ouverte en file://, la page le refuse). */
 export async function tableauNeuf(page, adresse = indexHtml) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(String(e)));
+    await fichiersEnBaseSousWebkit(page);
     // Les adresses blob: des fichiers choisis (les seules faites d'un File) : créées, libérées.
     await page.addInitScript(() => {
         const creer = URL.createObjectURL, liberer = URL.revokeObjectURL;

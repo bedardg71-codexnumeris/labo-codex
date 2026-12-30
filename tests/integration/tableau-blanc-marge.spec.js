@@ -6,7 +6,7 @@
  */
 import { test, expect } from '@playwright/test';
 import {
-    SCENE, tableauNeuf, poserVideo, allerA, ecrireSur, tracer, choisirOutil, choisirDeNouveau, lecteur, lesVideos, objets, encre,
+    SCENE, tableauNeuf, poserVideo, allerA, ecrireSur, tracer, choisirOutil, choisirDeNouveau, lecteur, lecteurs, lesVideos, objets, encre,
     recharger, ouvrirLOutil, attendreEnregistre, barre, pointSur, lire, attendreArret, MIRE
 } from './harness/tableau-blanc-video.js';
 
@@ -84,7 +84,7 @@ test('⭐ fermer la marge cache ce qui y est ; le marqueur reste et la lecture s
     await lire(page);
     await attendreArret(page);
     expect((await lecteur(page)).instant).toBe(t);
-    expect(await encre(page)).toBe(0);
+    await expect.poll(() => encre(page)).toBe(0);   // relu : le WebKit de Linux rend parfois, une fois, les pixels d'une autre image (icônes de la barre)
 
     await moteur(page, 'annuler');
     await expect(boutonMarge(page)).toHaveAttribute('aria-label', 'Fermer la marge');
@@ -156,6 +156,8 @@ test('⭐ la marge suit la vidéo déplacée, agrandie et copiée ; glissé sur 
     const v = await lesVideos(page), e = await ecrits(page);
     expect(v.map((o) => o.marge)).toEqual([true, true]);
     expect(e.map((o) => [o.sur, o.enMarge])).toEqual([[v[0].id, true], [v[1].id, true]]);
+    // La copie ouverte avant d'être retirée : le lecteur du WebKit de Linux (GStreamer) se bloque si on le ferme pendant qu'il s'ouvre.
+    await expect.poll(async () => (await lecteurs(page)).map((l) => l.instant !== null)).toEqual([true, true]);
     await moteur(page, 'annuler');
 
     await moteur(page, 'toutVoir');

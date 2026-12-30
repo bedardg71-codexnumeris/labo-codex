@@ -25,6 +25,11 @@ var ATTENTE = 10000;        // ms : au-delà, l'instant ne viendra pas
 var REPOS = 500;            // ms après `seeked` sans image neuve : c'est la même image du film
 var PREMIERE_IMAGE = 4000;  // ms : une seconde balise qui n'a rien présenté d'ici là ne sert pas
 
+var AVANT_LA_FIN = 0.01;    // s : arrêté à la toute fin, WebKit dit « arrivé » sans jamais présenter la dernière image
+
+/** L'instant où prendre l'image : `t`, ou juste avant la fin du film. */
+function visee(el, t) { return isFinite(el.duration) ? Math.max(0, Math.min(t, el.duration - AVANT_LA_FIN)) : t; }
+
 function saitPresenter(el) { return typeof el.requestVideoFrameCallback === 'function'; }
 
 /** Deux tours d'écran : l'image présentée est alors celle que le canevas lira. Une page cachée n'en fait plus : minuterie. */
@@ -128,7 +133,7 @@ async function ouvrir(fichier, duTableau) {
     if (await estUtilisable(v.el)) {
         return {
             seconde: true,
-            aller: async function (t) { return (await mener(v.el, t)) ? v.el : null; },
+            aller: async function (t) { return (await mener(v.el, visee(v.el, t))) ? v.el : null; },
             fermer: async function () { retirer(); }
         };
     }
@@ -136,7 +141,7 @@ async function ouvrir(fichier, duTableau) {
     var avant = duTableau.currentTime;
     return {
         seconde: false,
-        aller: async function (t) { return (await mener(duTableau, t)) ? duTableau : null; },
+        aller: async function (t) { return (await mener(duTableau, visee(duTableau, t))) ? duTableau : null; },
         fermer: async function () { if (duTableau.currentTime !== avant) await mener(duTableau, avant); }
     };
 }

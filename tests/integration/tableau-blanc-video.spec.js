@@ -11,7 +11,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import { attendreApplication } from './harness/attendre-application.js';
-import { indexHtml, MIRE, AUTRE, FAUX, ESPACE, SCENE, recharger, ouvrirLOutil, tableauNeuf, objets, lesVideos, lecteurs, lecteur, blobs, choisirOutil, encre, attendreEnregistre, barre, poserVideo, choisirDeNouveau, allerA, pointSur, tracer, ecrireSur, avecMarqueurs, lire, attendreArret } from './harness/tableau-blanc-video.js';
+import { indexHtml, MIRE, AUTRE, FAUX, ESPACE, SCENE, recharger, ouvrirLOutil, tableauNeuf, objets, lesVideos, lecteurs, lecteur, blobs, choisirOutil, encre, attendreEnregistre, barre, poserVideo, choisirDeNouveau, allerA, pointSur, tracer, ecrireSur, avecMarqueurs, lire, attendreArret, servirEnHttp } from './harness/tableau-blanc-video.js';
 
 test.use({ viewport: { width: 1180, height: 820 } });
 
@@ -349,7 +349,8 @@ test('⭐ la petite vue d\'un modèle montre le cadre, sans ouvrir de vidéo ; e
 /* ----- la politique de contenu ----- */
 
 test('⭐ aucune vidéo du web ne se charge : la politique de contenu ne permet que l\'appareil', async ({ page }) => {
-    await tableauNeuf(page);
+    // Servie en http, comme en ligne : ouverte en file://, WebKit n'applique pas la politique de la page.
+    await tableauNeuf(page, await servirEnHttp(page));
     const refus = await page.evaluate(() => new Promise((r) => {
         document.addEventListener('securitypolicyviolation', (e) => r(e.effectiveDirective), { once: true });
         const v = document.createElement('video');
