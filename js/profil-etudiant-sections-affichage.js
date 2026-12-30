@@ -206,7 +206,25 @@ function _methodologieIndicePDeLaCarte(indiceP, moyenneRetenues, nbRetenus, sans
     return `Indice P = ${formaterPourcentage(indiceP)} — Note du cours à ce jour, pondérée selon la pratique (moyenne des ${retenues} : ${formaterPourcentage(moyenneRetenues)})`;
 }
 
-function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, nbRemis, minimumCompletion) {
+/** #1419 — la note de l'onglet « Cibles » et sa méthode (`ProfilCibles.noteDuCours`) ; null hors « Par standards ». */
+function _noteDesCibles(da) {
+    const note = window.ProfilCibles ? window.ProfilCibles.noteDuCours(da) : null;
+    return note ? Object.assign({ methodologie: `Indice P = ${note.texte || '—'} — ${note.methode}` }, note) : null;
+}
+
+/**
+ * La valeur de la fiche Performance quand elle ne vient pas de l'indice P : un tiret sans note, ou la note des cibles.
+ * @returns {string} HTML ; '' : la fiche écrit l'indice P, comme avant
+ */
+function _valeurPerformanceMobilisation(sansNote, cause, noteCibles, performanceInsuffisante) {
+    // Lot N4 (#713) : une note absente est un tiret, jamais le 0 du stockage ; la cause en bulle.
+    if (sansNote) return `<span class="profil-valeur-grande" style="color: var(--gris-moyen);"${cause ? ` title="${echapperHtml(cause)}"` : ''}>—</span>`;
+    if (noteCibles && noteCibles.texte) return `<strong class="profil-valeur-grande-bleu">${noteCibles.texte}</strong>`;
+    return performanceInsuffisante ? '<span class="profil-valeur-grande" style="color: var(--gris-moyen);">—</span>' : '';
+}
+
+function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, nbRemis, minimumCompletion, noteCibles = null) {
+    if (noteCibles) return noteCibles.methode;   // #1419 : « Par standards », la note des cibles
     if (performanceInsuffisante) {
         return `Minimum ${minimumCompletion} évaluations requises (${nbRemis}/${minimumCompletion} complétées)`;
     }
@@ -569,7 +587,7 @@ function genererSectionMobilisationEngagement(da) {
     // ci-dessus, qui est une moyenne SIMPLE (Grégoire, 18 sept. : « la pondération affectée à chaque travail, pas 50-50 »).
     const recitSOM = _lireRecitSommative(da).recit;
     // #1419 : en « Par standards », la note vient des cibles et non d'une sélection de productions ; null ailleurs.
-    const noteCibles = window.ProfilCibles ? window.ProfilCibles.noteDuCours(da) : null;
+    const noteCibles = _noteDesCibles(da);
     const compteesSOM = recitSOM ? (recitSOM.resultats || []).filter(r => r.sort === 'compte') : [];
     // Lot N4 (#713) — pourquoi la note n'existe pas, quand la pratique le déclare (source unique, portfolio.js).
     const causeNoteAbsente = (indices.noteConstructible === false && typeof causeNoteNonConstructible === 'function')
@@ -588,7 +606,7 @@ function genererSectionMobilisationEngagement(da) {
             <br><br>
             <strong>Performance (P) :</strong> ${recitSOM
                 ? `Indice P = ${formaterPourcentage(indicesSOM.P)} — Moyenne pondérée des ${compteesSOM.length} ${obtenirTermeProduction(compteesSOM.length > 1 ? 'pluriel' : 'singulier')} ${accordTermeProduction('evalue', compteesSOM.length)}, chacune à son poids`
-                : noteCibles ? `Indice P = ${noteCibles.texte || '—'} — ${noteCibles.methode}`
+                : noteCibles ? noteCibles.methodologie
                 : _methodologieIndicePDeLaCarte(indicesPAN.P, moyenneP, nbRetenus, indices.noteConstructible === false)}
         </div>
 
@@ -732,22 +750,15 @@ function genererSectionMobilisationEngagement(da) {
             <div class="profil-carte">
                 <div class="u-flex-between-mb15">
                     <h3 class="profil-section-titre-seul">Performance</h3>
-                    ${indices.noteConstructible === false
-                        // Lot N4 (#713) : une note absente est un tiret, jamais le 0 du stockage ; la cause en bulle.
-                        ? `<span class="profil-valeur-grande" style="color: var(--gris-moyen);"${causeNoteAbsente ? ` title="${echapperHtml(causeNoteAbsente)}"` : ''}>—</span>`
-                        : (noteCibles && noteCibles.texte)
-                        ? `<strong class="profil-valeur-grande-bleu">${noteCibles.texte}</strong>`
-                        : performanceInsuffisante
-                        ? '<span class="profil-valeur-grande" style="color: var(--gris-moyen);">—</span>'
-                        : genererValeursComparatives(indicesSOM.P, indicesPAN.P, recitSOM ? compteesSOM.length === 0 : aucuneDonneePerformance)}
+                    ${_valeurPerformanceMobilisation(indices.noteConstructible === false, causeNoteAbsente, noteCibles, performanceInsuffisante)
+                        || genererValeursComparatives(indicesSOM.P, indicesPAN.P, recitSOM ? compteesSOM.length === 0 : aucuneDonneePerformance)}
                 </div>
 
                 <!-- Statistiques -->
                 <ul class="profil-liste-simple">
                     <li><strong>• ${recitSOM
                         ? `Moyenne pondérée des ${obtenirTermeProduction('pluriel')} ${accordTermeProduction('evalue', 2)}`
-                        : noteCibles ? noteCibles.methode
-                        : _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, noteProvisoire.compte, minimumCompletion)}</strong></li>
+                        : _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, noteProvisoire.compte, minimumCompletion, noteCibles)}</strong></li>
                 </ul>
 
                 <hr class="profil-separateur">
@@ -1144,7 +1155,7 @@ function genererSectionAccompagnement(da) {
                             return '—' + (cause ? `<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${echapperHtml(cause)}</span>` : '');
                         }
                         // #1419 : « Par standards », la note de l'onglet « Cibles ». Le niveau RàI, lui, ne la lit pas encore.
-                        const noteCibles = window.ProfilCibles ? window.ProfilCibles.noteDuCours(da) : null;
+                        const noteCibles = _noteDesCibles(da);
                         if (noteCibles && noteCibles.texte) {
                             return `${noteCibles.texte}<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${noteCibles.methode}</span>`;
                         }

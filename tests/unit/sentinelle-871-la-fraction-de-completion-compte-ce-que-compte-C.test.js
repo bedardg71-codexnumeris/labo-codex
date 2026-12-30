@@ -146,12 +146,12 @@ describe('#871 · complétion : la fraction compte ce que compte l\'indice C', (
         expect(s.carte).toBe('• Productions remises : 10/10');
     });
 
-    it('(c) aucune production évaluée : le détail est null, l\'écriture reste « 0% (0 remises / 0 productions) »', () => {
+    it('(c) aucune production évaluée : le détail est null, le rapport écrit un tiret (↻ 30 déc. 2026, #1419 : avant, « 0 % (0 remises / 0 productions) »)', () => {
         const { win } = banc([]);
         expect(win.obtenirDetailsCompletion(DA.ASSIDU)).toBe(null);
         const s = sites(win, DA.ASSIDU);
         expect(s.C).toBe(0);
-        expect(s.rapport).toBe('Complétion : 0\u00A0% (0 remises / 0 productions)');
+        expect(s.rapport).toBe('Complétion : —');
         expect(s.methodo).toBe('Indice C = 0 % — 0 production remise / 0 production au total');
         expect(s.carte).toBe('• Productions remises : 0/0');
     });

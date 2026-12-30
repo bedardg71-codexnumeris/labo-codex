@@ -3054,9 +3054,10 @@ function afficherAlerteNonParticipation(etudiants) {
         // remise ». Mesuré sur la vraie page (pack démo, pratique retirée) : les 10 élèves étaient nommés ici.
         const completionInconnue = (bloc) => !!bloc && bloc.completion === null;
         if (completionInconnue(e.sommatif) || completionInconnue(e.alternatif)) return false;
+        return aDesPresences && !aDesEvals;
+    })
         // #1419 : des niveaux inscrits aux cibles (« Par standards ») : l'élève a laissé une trace, comme sur sa carte RàI.
-        return aDesPresences && !aDesEvals && !(typeof aDesNiveauxAuxCibles === 'function' && aDesNiveauxAuxCibles(e.da));
-    });
+        .filter(e => !(typeof aDesNiveauxAuxCibles === 'function' && aDesNiveauxAuxCibles(e.da)));
 
     // Retirer l'alerte existante si présente
     const carteIndicateurs = document.getElementById('carte-indicateurs-acpe');
