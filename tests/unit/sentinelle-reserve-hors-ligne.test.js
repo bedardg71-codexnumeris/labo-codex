@@ -176,9 +176,14 @@ describe('lot B · rester à jour', () => {
         // Avec la réserve : relire sw.js, et sortir AVANT d'afficher le bandeau.
         expect(sonde).toMatch(/reserve\.estPossible\(\)\) \{\s*reserve\.verifier\(\);\s*return;/);
         expect(sonde.indexOf('reserve.verifier()')).toBeLessThan(sonde.indexOf('signalerVersionPrete('));
-        // L'annonce ne vient que d'une réserve que le service worker dit complète.
+        // L'annonce ne vient que d'une réserve que le service worker a écrite complète ; la page la lit, sans rien lui demander.
         const page = sansCommentaires(lire('js', 'reserve-hors-ligne.js'));
-        expect(tranche(page, 'async function annoncerSiUneAutreVersionEstPrete', 'function surveiller')).toMatch(/reponse\.complet && reponse\.build && reponse\.build !== window\.BUILD_ID/);
+        const annonce = tranche(page, 'async function versionNeuveEnReserve', 'function surveiller');
+        expect(annonce).toMatch(/lu\.complet && lu\.build/);
+        expect(annonce).toMatch(/r\.etat\.build !== window\.BUILD_ID/);
+        expect(annonce).not.toMatch(/demander\(|postMessage/);
+        const prefixe = (code) => (code.match(/const PREFIXE(?:_RESERVES)? = '([^']+)'/) || [])[1];
+        expect(prefixe(page)).toBe(prefixe(lire('scripts', 'sw-gabarit.js')));
     });
 
     it('#1004 : revérification au retour de l\'onglet, au plus une fois par 5 minutes, sans rechargement', () => {
