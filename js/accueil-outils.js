@@ -88,7 +88,7 @@
         titre: 'Tes outils', personnaliser: 'Personnaliser', termine: 'Terminé', annuler: 'Annuler', depart: 'Cartes de départ',
         recent: 'Récent', retirer: 'Retirer', garder: 'Garder',
         banque: 'Ajouter une carte',
-        banqueAide: 'Touche une carte pour l’ajouter à la fin, ou garde le doigt dessus un instant et glisse-la à sa place.',
+        banqueAide: 'Touche un outil pour l’ajouter à la fin de tes outils, ou garde le doigt dessus un instant et glisse-le à sa place.',
         dejaLa: 'Déjà là',
         vide: 'Aucune carte choisie. Touche l’icône de réglage pour en ajouter.',
         videReglage: 'Aucune carte choisie. Ajoutes-en une depuis la banque, plus bas.',

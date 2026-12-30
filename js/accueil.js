@@ -1,7 +1,7 @@
 /* ===============================
    MODULE: PAGE D'ACCUEIL
    « L'accueil épuré » (7 nov. 2026, consigne de Grégoire, esquisse 64) :
-     - « À propos », repliable, qui porte aussi « Par où commencer ? » (les trois portes) ;
+     - « À propos », repliable, puis les premiers liens tant qu'aucun groupe ni service n'existe ;
      - « Tâches » : neuf cartes, chacune dit où elle mène ;
      - pied de page à deux moitiés (l'application | Codex Numeris).
    Retirés : « Utilitaires » (Ton codex, Nouveautés) et « Aide » (Assistance, Données démo).
@@ -67,12 +67,12 @@ function afficherAccueil() {
  *
  * 28 octobre 2026 : texte remplacé en entier par Grégoire (mots recopiés tels quels ; « 100 % » prend l'insécable (#1137) et les
  * « — » d'incise deviennent « – »). « Par où commencer ? » et la ligne de l'orthopédagogue
- * partent : les trois portes de l'encadré qui suit portent désormais ces entrées.
+ * partent (↻ 30 déc. 2026 : les trois colonnes qui les ont portées aussi, voir `genererPremiersLiens`).
  *
  * 15 novembre 2026 : les quatre blocs et les deux paragraphes du bas sont remplacés (mots arrêtés avec Grégoire,
  * relayés par Cowork, recopiés tels quels ; insécables devant « : », « ? » et « ! »). Le lien « Tutoriels » part.
  */
-// La question de l'orthopédagogue, que dit la porte du milieu : écrite une fois (sentinelle #846, B3).
+// La question de l'orthopédagogue, que dit le premier lien : écrite une fois (sentinelle #846, B3).
 const QUESTION_SERVICE_AIDE = motsNature('services-aide').question;   // 10 déc. 2026 : « Tu offres un service d’aide ? » (point unique : mots-nature.js)
 
 /**
@@ -84,39 +84,43 @@ function aproposReplie() {
     return (typeof obtenirPreference === 'function') && obtenirPreference('banniereAccueilRepliee') === true;
 }
 
-function genererPortesCommencer() {
+/**
+ * Y a-t-il déjà un groupe-cours ou un service (un service EST un groupe-cours), dans le trimestre affiché ou dans un autre ?
+ * Tous les trimestres comptent : qui en ouvre un nouveau n'arrive pas dans l'application.
+ * Celui de la démo, une fois quittée, ne compte pas.
+ */
+function unGroupeExiste() {
+    const lire = (cleLue) => { const l = db.getSync(cleLue, []); return Array.isArray(l) && l.some((g) => g && g.id); };
+    try {
+        return lire(cle('groupesCours')) || obtenirTrimestres().some((t) => t && t.id && t.id !== 'demo' && lire(t.id + '_groupesCours'));
+    } catch (e) {
+        console.warn('[Accueil] groupes illisibles, les premiers liens restent', e);
+        return false;
+    }
+}
+
+/**
+ * LES PREMIERS LIENS (Grégoire, 30 déc. 2026, 10 h 00 et 10 h 15) : l'accueil était trop chargé et la démarche « Construire
+ * une note » dit déjà par où commencer. Les trois colonnes « Par où commencer ? » deviennent une ligne de deux liens, pour la
+ * personne qui arrive ; elle disparaît dès qu'un premier groupe ou service existe. « Explorer la démo » reste au menu.
+ */
+function genererPremiersLiens() {
+    if (unGroupeExiste()) return '';
     return `
-                <div class="accueil-section-label">Par où commencer ?</div>
-                <div class="accueil-portes" id="accueil-portes">
-                    <div class="accueil-porte">
-                        <div class="accueil-porte-titre">Tu enseignes ?</div>
-                        <div class="accueil-porte-desc">Crée ton trimestre, ton cours et ton groupe, puis apporte ta grille d’évaluation.</div>
-                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="commencerParLeTrimestre">Commencer</button>
-                    </div>
-                    <div class="accueil-porte">
-                        <div class="accueil-porte-titre">${QUESTION_SERVICE_AIDE}</div>
-                        <div class="accueil-porte-desc">Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.</div>
-                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="naviguerAccueilCarte" data-param="suivi|suivi-rencontres">Commencer</button>
-                    </div>
-                    <div class="accueil-porte">
-                        <div class="accueil-porte-titre">Tu es conseiller·ère pédagogique ?</div>
-                        <div class="accueil-porte-desc">Explore un cours de démonstration déjà configuré, aux données fictives mais réalistes.</div>
-                        <button type="button" class="btn btn-principal accueil-porte-bouton" data-action="explorerDonneesDemo">Explorer</button>
-                    </div>
-                </div>`;
+        <nav class="accueil-premiers-liens" aria-label="Autres façons de commencer">
+            <button type="button" class="apropos-lien" data-action="naviguerAccueilCarte" data-param="suivi|suivi-rencontres">${QUESTION_SERVICE_AIDE}</button>
+            <button type="button" class="apropos-lien" data-action="explorerDonneesDemo">Explorer la démo</button>
+        </nav>`;
 }
 
 /* « Aujourd'hui » (8 déc. 2026, décisions de Grégoire du 7 déc., 21 h 38, et du 8 déc., 5 h 50 et 8 h 05) :
-   « À propos » en bas, en quatre colonnes. ↻ 8 déc., 19 h 13 (Grégoire) : « Par où commencer ? » (les trois métiers)
-   toujours en bas de la page, sous « À propos », hors de la carte qui se replie. `portes` ne sert plus qu'à l'accueil
-   de secours (sans « Aujourd'hui »).
+   « À propos » en bas, en quatre colonnes.
    8 déc. 2026, 19 h 02 (Grégoire) : le même texte à l'accueil et en orthopédagogie, écrit
    ici une seule fois ; `id` distingue les cartes, qui peuvent coexister dans la page. Repliable partout. La
    devise part : elle est dans le logo. */
 function genererBanniereBienvenue(options) {
     const o = options || {};
     const quatreColonnes = !!o.quatreColonnes;
-    const avecPortes = !quatreColonnes || !!o.portes;
     const id = o.id || 'banniere-bienvenue';
     const replie = aproposReplie();
 
@@ -159,8 +163,6 @@ function genererBanniereBienvenue(options) {
                     <p>L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur <strong>pratique</strong> et construisent du <strong>matériel</strong> didactique et disciplinaire à partager. Ça t’<a class="apropos-lien-texte" href="https://www.aqpc.qc.ca/fr/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse<span class="u-lecteur-ecran"> (s’ouvre dans un nouvel onglet)</span></a> ?</p>
                 </section>
             </div>
-            ${avecPortes ? `<div class="apropos-avec-filet">${genererPortesCommencer()}
-            </div>` : ''}
             </div>
         </div>
     `;
@@ -220,13 +222,12 @@ function genererTache(t) {
  * Contenu de la page d'accueil — « L'accueil épuré » (7 nov. 2026).
  *
  *   - « À propos », repliable : la devise, les quatre paragraphes sous leurs intertitres,
- *     les concepts (trois liens) et la CoP, puis « Par où commencer ? » et les trois portes
- *     (28 oct. 2026 ; la porte de l'orthopédagogie, consigne du 12 sept. — Grégoire : « Je veux
- *     que l'orthopédagogue sente qu'elle entre par la porte principale. »).
+ *     les concepts (trois liens) et la CoP.
+ *   - Les premiers liens (service d'aide, démo), tant qu'aucun groupe ni service n'existe.
  *   - Tâches : neuf cartes.
  * Retirés le 7 nov. : « Utilitaires » (Ton codex, Nouveautés) et « Aide » (Assistance, Données
  * démo). Ton codex et Assistance sont dans l'en-tête et son menu ; Nouveautés, au pied de page ;
- * la démo s'ouvre par « Explorer » et se quitte par le bandeau vert.
+ * la démo s'ouvre par « Explorer la démo » (menu, premiers liens) et se quitte par le bandeau vert.
  *
  * Aucun style= inline — tout passe par les classes CSS de index.html.
  */
@@ -294,8 +295,8 @@ function afficherAccueilContenu(conteneur) {
         <div class="accueil-grille-actions">
             ${TACHES.map(genererTache).join('')}
         </div>`}
-        ${aujourdhui ? `${genererBanniereBienvenue({ quatreColonnes: true, portes: false })}
-        <section class="accueil-portes-bas">${genererPortesCommencer()}</section>` : ''}
+        ${aujourdhui ? `${genererBanniereBienvenue({ quatreColonnes: true })}` : ''}
+        ${genererPremiersLiens()}
     `;
 }
 
@@ -416,17 +417,7 @@ function deplacerFocusVersSection(section) {
 }
 
 /**
- * Porte « Tu enseignes ? » : le parcours « Mettre ta classe en place » (js/parcours-classe.js,
- * lot « Les deux parcours », partie 2, 9 nov. 2026). Il ouvre Cadre › Trimestre et ses blocs
- * lui-même, à la première étape non faite ; avant lui, cette porte ouvrait l'accordéon Trimestre.
- */
-function commencerParLeTrimestre() {
-    const classe = window.Assistance.parcours().find(function(p) { return p.id === 'classe'; });
-    if (classe) classe.lancer();
-}
-
-/**
- * Porte « Tu es conseiller·ère pédagogique ? » : entre dans la démo. `activerModeDemo` porte
+ * « Explorer la démo » : entre dans la démo. `activerModeDemo` porte
  * la garde de l'import (T7) ; si la démo est déjà active, rien n'est réactivé. On en sort par
  * « Quitter la démo », dans le bandeau vert (la case « Données démo » est retirée le 7 nov.).
  * La ligne « Explorer la démo » du menu de l'en-tête appelle cette même fonction (16 nov. 2026, #1283).
@@ -575,8 +566,8 @@ function commencerLaVisiteDeLaDemo() {
 
 /**
  * « Adopter ta pratique » (décision de Cowork, 7 nov. 2026) : mène à Conception › Pratiques, puis y ouvre
- * l'assistant en fenêtre — en le fermant, on est sur la page que la carte annonce. Le délai suit celui de
- * commencerParLeTrimestre : la sous-section doit être affichée avant l'ouverture.
+ * l'assistant en fenêtre — en le fermant, on est sur la page que la carte annonce. Le délai :
+ * la sous-section doit être affichée avant l'ouverture.
  */
 function ouvrirWizardPratique() {
     naviguerAccueilCarte('conception|conception-pratiques-notation');
@@ -596,7 +587,6 @@ window.genererBanniereBienvenue = genererBanniereBienvenue;   // l'accueil d'ort
 window.ouvrirWizardPratique = ouvrirWizardPratique;
 window.fermerBandeauNavigateurAncien = fermerBandeauNavigateurAncien;
 window.navigateurTropAncien = navigateurTropAncien;   // fonction pure, lue par son banc
-window.commencerParLeTrimestre = commencerParLeTrimestre;
 window.explorerDonneesDemo = explorerDonneesDemo;
 // Pour les bancs : la bulle d'entrée telle qu'elle est posée (ses textes, sa définition, que `ParcoursMoteur.joue` reconnaît).
 window.BulleEntreeDemo = { textes: BULLE_ENTREE_DEMO, definition: DEF_ENTREE_DEMO };

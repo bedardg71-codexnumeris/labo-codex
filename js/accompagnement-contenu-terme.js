@@ -696,7 +696,7 @@ const GLOSSAIRE = {
         terme: 'Données démo',
         categorie: 'Interface',
         etape: 'interface',
-        definition: 'Le bouton « Explorer », dans « À propos » de la page d’accueil : un cours fictif déjà configuré, à part de tes vraies données.',
+        definition: '« Explorer la démo », dans le menu de l’en-tête : un cours fictif déjà configuré, à part de tes vraies données.',
         voir: 'Accueil'
     }
 
