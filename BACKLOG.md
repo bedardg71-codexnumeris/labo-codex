@@ -169,7 +169,7 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ### #1424 · La page Suivi › Dépistage en quatre cartes, 30 décembre 2026 (demandé par Grégoire le 29 déc. ; visé pour la 1.315)
 
-- [ ] **#1424 – Dépistage, lot 7 : la page Dépistage.** Quatre cartes acceptées par Grégoire le 30 déc. 2026, feu vert de codage le même jour à 10 h 22. ⮕ **Points 1 à 4 et 6 CODÉS le 30 déc.** sur `lot/page-depistage` (PR en brouillon, empilée sur celle de #1423). Les nombres des constats se règlent ; une seule fenêtre d'analyse ; la case des graphiques ACP est retirée. Valeurs de départ : aucune note, aucun constat, aucun niveau RàI ne change. **Reste** : le point 5 (vue concise), après la 1.314 ; les textes et les suppositions à valider par Grégoire, le verdict Safari. Rapport : `plans de travail/RAPPORT-2026-12-30-page-depistage.md`.
+- [ ] **#1424 – Dépistage, lot 7 : la page Dépistage.** Quatre cartes acceptées par Grégoire le 30 déc. 2026, feu vert de codage le même jour à 10 h 22. ⮕ **Points 1 à 4 et 6 CODÉS le 30 déc.** sur `lot/page-depistage` (PR en brouillon, empilée sur celle de #1423). Les nombres des constats se règlent ; une seule fenêtre d'analyse ; la case des graphiques ACP est retirée. Valeurs de départ : aucune note, aucun constat, aucun niveau RàI ne change. Textes validés par Grégoire le 30 déc. à 12 h 28. **Point 5 (vue concise) CODÉ le 30 déc.** sur `lot/depistage-vue-concise` (PR en brouillon, empilée sur celle de #1425 ; contient la 1.314). **Reste** : le verdict Safari. Rapport : `plans de travail/RAPPORT-2026-12-30-page-depistage.md`.
 
 ### #1423 · La moyenne du groupe au profil, 30 décembre 2026 (demandé par Grégoire le 29 déc. ; visé pour la 1.315)
 

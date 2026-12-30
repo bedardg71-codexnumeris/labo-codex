@@ -1,7 +1,8 @@
-# Rapport : la page Suivi › Dépistage (dépistage, lot 7, points 1 à 4 et 6)
+# Rapport : la page Suivi › Dépistage (dépistage, lot 7)
 
 30 déc. 2026. Consigne : `CONSIGNE-2026-12-30-lot-7-page-depistage.md`. Branche `lot/page-depistage`, partie de `lot/moyenne-du-groupe`
-(PR 388, #1423). Version visée : 1.315. Fusion et mise en ligne non approuvées. Fiche #1424. **Le point 5 (vue concise) attend la 1.314.**
+(PR 388, #1423). Version visée : 1.315. Fusion et mise en ligne non approuvées. Fiche #1424. **Point 5 (vue concise) : à la fin**, codé
+le même jour sur `lot/depistage-vue-concise`.
 
 ## Ce qui change
 
@@ -17,7 +18,7 @@
   avec un groupe (1028 disponibles) ; avec deux groupes, le débord passe de 73 à 42 px. L'en-tête perd 23 px de haut.
 - « Activer la collecte des données… » devient « Montrer l'onglet Engagement ACP », même clé.
 
-## Décisions prises au codage, à confirmer
+## Décisions prises au codage (validées avec les textes par Grégoire, 30 déc., 12 h 28)
 
 1. La difficulté persistante de la RàI demande toujours DEUX niveaux sous le seuil, quel que soit le nombre concerné des constats ; seule la
    fenêtre change. Avec une fenêtre de 12, deux niveaux suffisent donc encore.
@@ -51,5 +52,33 @@ Rien n'est réécrit chez personne. Qui avait caché les graphiques ACP les revo
   Chromium, aussi sur la branche du lot 5, sans ce lot.
 - WebKit Linux plante au chargement sur certaines machines du nuage (rendu graphique, avec ou sans ce lot). `GALLIUM_OVERRIDE_CPU_CAPS=avx` le
   fait tourner.
+
+Non essayé : iPad, Safari sur le Mac, données réelles.
+
+## Point 5 : la vue concise
+
+Branche `lot/depistage-vue-concise`, partie de `lot/demo-trois-groupes` (PR 395), 1.314.0 jointe depuis `main`.
+
+**Ce qui change.** Le sélecteur « Vue concise | Vue détaillée » de la 1.314, en haut des deux vues, au même endroit. La vue concise garde un élément par
+carte : les cinq constats en phrases, la grille suivie, la case de la RàI, la case de la moyenne du groupe. En « Par standards », la carte de la grille
+s'efface. Un seul jeu de champs : la vue cache, elle ne double rien. Nouveau fichier : `js/depistage-vues.js`.
+
+**Décisions prises au codage, à confirmer**
+
+1. Aucun mot neuf. Les phrases de la vue concise sont lues dans la vue détaillée ; seul l'accord change à un (« depuis 1 séance »).
+2. À l'aide de la RàI, la phrase qui renvoie à deux réglages (« La grille de critères se règle dans… ») ne paraît qu'en vue détaillée : l'un des deux n'est pas
+   dans la vue concise.
+3. Le bouton « Régler le dépistage » ouvre la vue détaillée pour cette fois : il annonce « la grille suivie et les seuils ».
+4. Première ouverture, règle de la 1.314 : concise pour une personne nouvelle, détaillée pour qui utilise déjà l'application.
+5. Pendant un parcours guidé, le sélecteur est caché, comme sur les autres écrans à deux vues. En « Par standards », le parcours reçoit la vue détaillée,
+   sans quoi le menu qu'il vise n'y serait pas.
+
+`js/vue-simple.js` ne retire plus que les têtes de ses propres écrans ; il effaçait celle de Dépistage.
+
+**Preuves.** Suite Vitest complète (17 498 essais) : un seul rouge attendu, l'anti-cache ; un autre, un délai dépassé, vert rejoué seul. Banc de navigateur
+neuf, trois essais, vert sous Chromium et WebKit Linux, 1180 et 820 px ; six défauts introduits exprès, six rouges. Parcours « Lire ta classe » : neuf essais verts dans chacune des deux vues.
+Voisins sous Chromium : 59 verts. Sous WebKit Linux, trois essais ont dépassé leur délai de 30 s sur la machine chargée (deux du lot 6, un de la
+1.314) ; rejoués, verts, l'un après un second dépassement (28 s quand il passe). Le délai des deux premiers est porté à 90 s ; le troisième n'est pas touché.
+Captures : `/mnt/project-files/depistage/lot-7/vue-concise/`.
 
 Non essayé : iPad, Safari sur le Mac, données réelles.

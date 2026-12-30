@@ -3731,6 +3731,7 @@ function ouvrirReferenceSoloAccompagnement() {
  * @param {string} [cibleId] - id d'un contrôle de l'écran vers lequel défiler
  */
 function ouvrirOutilsObservation(cibleId) {
+    window.DepistageVues.viser(typeof cibleId === 'string' ? cibleId : '');
     if (typeof naviguerVers === 'function') {
         naviguerVers('suivi', 'depistage');
     }

@@ -231,7 +231,7 @@
         if (seuilRisque) {
             seuilRisque.value = _fractionEnPoints(seuils.directionRisque, window.SEUILS_PAR_DEFAUT.directionRisque);
         }
-
+        if (window.DepistageVues) window.DepistageVues.suivre();
     }
 
     // =========================================================================

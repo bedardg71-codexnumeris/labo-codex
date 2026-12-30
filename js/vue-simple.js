@@ -743,7 +743,8 @@
 
     function _oublierLePassage() {
         _passage = null;
-        document.querySelectorAll('.sous-section > .vc-tete').forEach((n) => n.remove());
+        // Ses écrans à lui : Suivi › Dépistage pose sa propre tête (js/depistage-vues.js).
+        Object.keys(COMPLETS).forEach((e) => document.querySelectorAll(`#${_idComplet(e)} > .vc-tete`).forEach((n) => n.remove()));
     }
 
     /** La personne vient-elle de toucher un onglet, un sous-onglet ou une carte de « Tes outils » ? (Une carte met 100 ms à ouvrir.) */

@@ -2900,6 +2900,10 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
 .phrases-reglables small {
     display: block;
 }
+/* #1424, point 5 : la page Dépistage, un seul jeu de champs pour ses deux vues (js/depistage-vues.js). */
+.depistage-concis [data-vue="detaillee"],
+#suivi-depistage:not(.depistage-concis) [data-vue="concise"],
+.depistage-concis.depistage-par-cibles #depistage-forces-defis { display: none !important; }
 .champ-unite {
     display: flex;
     align-items: center;

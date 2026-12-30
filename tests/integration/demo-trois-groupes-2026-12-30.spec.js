@@ -7,6 +7,8 @@ import { test, expect } from '@playwright/test';
 import { entrerDansLaDemo } from './harness/parcours-de-comparaison.js';
 import { attendreApplication } from './harness/attendre-application.js';
 
+test.describe.configure({ timeout: 90000 });   // WebKit Linux : 28 s pour l'un d'eux sur une machine chargée
+
 const BOUTON = '#bandeau-demo-trois-groupes';
 const AJOUTER = 'Ajouter les trois groupes à comparer', RETIRER = 'Retirer les trois groupes';
 
