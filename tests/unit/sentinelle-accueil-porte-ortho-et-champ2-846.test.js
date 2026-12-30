@@ -173,7 +173,7 @@ const MOTS_BANDEAU = [
     // ↻ 1.278 (16 déc. 2026) : la quatrième colonne, mots de Grégoire (6 h 44), les mêmes que sur codexnumeris.org/luciole ; « En savoir plus » mène à l'Aide.
     'Comme Luciole est en développement, son accès est réservé. Tu donnes ton adresse courriel et le service de sécurité Cloudflare t’envoie un code pour entrer. Tes données Luciole ne transitent par <strong>aucun serveur</strong>\u00a0: elles demeurent localement dans ton navigateur, protégées par ton mot de passe de session et tes sauvegardes. Seul un compteur de pages, sans cookie, relève les pages ouvertes pour voir quoi améliorer.',
     'Besoin d’un coup de main\u00a0?',
-    'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.',
+    'L’aide est accessible dans l’application, par le menu. Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.',
     'Une communauté de pratique',
     'L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur <strong>pratique</strong> et construisent du <strong>matériel</strong> didactique et disciplinaire à partager. Ça t’',
 ];
@@ -306,8 +306,8 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
         const bas = tranche(html, 'class="apropos-aide', '<div class="accueil-section-label">Tâches</div>');
         const liens = [...bas.matchAll(/<(button|a) [^>]*class="apropos-lien"[^>]*>[\s\S]*?<\/\1>/g)].map(m => m[0]);
         expect(liens).toHaveLength(2);   // 8 déc. 2026 : « Joindre la communauté » retiré avec la communauté de pratique
-        // Lot « Les deux parcours » (8 nov. 2026) : « Visite guidée » devient « Assistance » et ouvre le panneau.
-        expect(liens[0]).toMatch(/data-action="ouvrirPanneauAssistance">Assistance</);
+        // Lot « Les deux parcours » (8 nov. 2026) : « Visite guidée » devient « Assistance » et ouvre le panneau. ↻ 30 déc. : « Parcours assistés ».
+        expect(liens[0]).toMatch(/data-action="ouvrirPanneauAssistance">Parcours assistés</);
         expect(liens[1]).toMatch(/data-action="naviguerAccueilCarte" data-param="suivi\|suivi-depistage">Guides pédagogiques</);
         // 8 déc. 2026 : la communauté revient, sans son nom, par un lien dans le texte (« intéresse »).
         expect(bas).toMatch(/Ça t’<a class="apropos-lien-texte" href="https:\/\/www\.aqpc\.qc\.ca\/fr\/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse</);

@@ -506,8 +506,8 @@ const GLOSSAIRE = {
         terme: 'Aide dans les pages',
         categorie: 'Préférences',
         etape: 'interface',
-        definition: 'Les info-bulles, l’aide à l’écran et les flèches. Elle s’active ou se coupe dans le panneau « Assistance » du menu. Elle est indépendante des parcours.',
-        voir: 'En-tête › Menu › Assistance'
+        definition: 'Les info-bulles, l’aide à l’écran et les flèches. Elle s’active ou se coupe dans le menu, à la ligne « Aide dans les pages ». Elle est indépendante des parcours.',
+        voir: 'En-tête › Menu › Aide dans les pages'
     },
 
     'parcours-guide-tour': {
@@ -516,8 +516,8 @@ const GLOSSAIRE = {
         terme: 'Parcours assisté',
         categorie: 'Aide',
         etape: 'interface',
-        definition: 'Un parcours où tu fais les gestes toi-même, accompagné·e pas à pas : d’abord sur une classe de démonstration, puis avec ta propre classe. Tu peux le quitter à tout moment et le reprendre à la même étape depuis le panneau « Assistance » du menu.',
-        voir: 'En-tête › Menu › Assistance'
+        definition: 'Un parcours où tu fais les gestes toi-même, accompagné·e pas à pas : d’abord sur une classe de démonstration, puis avec ta propre classe. Tu peux le quitter à tout moment et le reprendre à la même étape depuis le panneau « Parcours assistés » du menu.',
+        voir: 'En-tête › Menu › Parcours assistés'
     },
 
     'bilan-reflexif': {

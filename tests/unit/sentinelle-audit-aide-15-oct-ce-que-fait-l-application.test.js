@@ -360,8 +360,8 @@ describe('Les gestes décrits sont ceux du code', () => {
         expect(TERME).not.toContain('la ligne « Visite guidée » du menu');
         const bloc = tranche(TERME, "'parcours-guide-tour': {", "'bilan-reflexif': {");
         expect(bloc).toContain("terme: 'Parcours assisté',");
-        expect(bloc).toContain("definition: 'Un parcours où tu fais les gestes toi-même, accompagné·e pas à pas : d’abord sur une classe de démonstration, puis avec ta propre classe. Tu peux le quitter à tout moment et le reprendre à la même étape depuis le panneau « Assistance » du menu.',");
-        expect(bloc).toContain("voir: 'En-tête › Menu › Assistance'");
+        expect(bloc).toContain("definition: 'Un parcours où tu fais les gestes toi-même, accompagné·e pas à pas : d’abord sur une classe de démonstration, puis avec ta propre classe. Tu peux le quitter à tout moment et le reprendre à la même étape depuis le panneau « Parcours assistés » du menu.',");
+        expect(bloc).toContain("voir: 'En-tête › Menu › Parcours assistés'");
     });
 
     it('le mode anonymisé : les noms scouts (↻ 8 déc. 2026 ; avant « Élève 1, Élève 2 »), décrits d\'une seule façon', () => {

@@ -25,9 +25,10 @@ describe('« Découvrir » : la sortie', () => {
     it('le lien de sortie et le message de reprise', () => {
         expect(DECOUVRIR).toContain("lienSortie: 'Quitter le parcours'");
         expect(CONSIGNE).toContain('« Quitter le parcours »');
-        const message = 'Tu pourras reprendre ce parcours depuis « Assistance », dans le menu.';
+        const message = 'Tu pourras reprendre ce parcours depuis « Parcours assistés », dans le menu.';
         expect(DECOUVRIR).toContain(message);
-        expect(CONSIGNE).toContain(message);
+        // ↻ 30 déc. 2026 : la ligne du menu a changé de nom ; la consigne du 8 nov. garde l'ancien.
+        expect(CONSIGNE).toContain(message.replace('Parcours assistés', 'Assistance'));
     });
 });
 
@@ -53,12 +54,12 @@ describe('le panneau « Assistance » et l’aide disent les phrases de la consi
         expect(lire('js/accompagnement.js')).not.toContain('demarrerTourDepuisAide');
     });
 
-    it('le menu : « Assistance » ouvre le panneau, plus de « Visite guidée » ni d’interrupteur', () => {
+    it('le menu : « Parcours assistés » ouvre le panneau, plus de « Visite guidée »', () => {
         const index = lire('index.html');
         expect(index).toContain('data-action="ouvrirPanneauAssistance"');
         expect(index).not.toMatch(/entete-menu-mot">Visite guid/);
         expect(index).not.toContain('id="btn-assistance-nav"');
-        expect(lire('js/accueil.js')).toContain('data-action="ouvrirPanneauAssistance">Assistance</button>');
+        expect(lire('js/accueil.js')).toContain('data-action="ouvrirPanneauAssistance">Parcours assistés</button>');
     });
 });
 

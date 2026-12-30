@@ -142,25 +142,27 @@ describe('Aide — elle ne décrit pas de fonctionnalité retirée', () => {
         expect(i).toBeGreaterThan(-1);
         const carte = AIDE.slice(i, AIDE.indexOf('accordeon-aide-', i + 30));
 
-        // « Données démo » et « Assistance » sont les libellés que génère accueil.js.
+        // « Données démo » et « Parcours assistés » sont les libellés que génère accueil.js.
         const accueil = readFileSync(path.join(racine, 'js/accueil.js'), 'utf8');
-        for (const libelle of ['Données démo', 'Assistance']) {
+        for (const libelle of ['Données démo', 'Parcours assistés']) {
             const echappe = JSON.stringify(libelle).slice(1, -1)
                 .replace(/é/g, '\\u00e9').replace(/É/g, '\\u00c9');
             expect(accueil.includes(libelle) || accueil.includes(echappe)).toBe(true);
             expect(carte).toContain(libelle);
         }
-        // ↻ Lot « Les deux parcours » (8 nov. 2026) : l'entrée du menu est « Assistance », elle ouvre le panneau.
+        // ↻ Lot « Les deux parcours » (8 nov. 2026) : l'entrée du menu (« Parcours assistés » depuis le 30 déc.) ouvre le panneau.
         expect(INTERFACE).toContain('data-action="ouvrirPanneauAssistance"');
     });
 
-    it('la carte de prise en main ne nomme plus la ligne « Visite guidée » du menu : une seule ligne « Assistance »', () => {
+    it('la carte de prise en main ne nomme plus la ligne « Visite guidée » du menu : une ligne « Parcours assistés », une ligne « Aide dans les pages »', () => {
         // ↻ Lot « Les deux parcours », partie 1 : la ligne validée par Grégoire le 9 nov. 2026 à 9 h 11 (Cowork),
         // mot pour mot (le témoin était un `it.fails` depuis le 8 nov.).
         const carte = tranche(AIDE, 'accordeon-aide-prise-en-main', 'accordeon-aide-demo');
         expect(carte).not.toContain('Visite guidée</strong>, une ligne du menu');
-        expect(carte).toContain("<li><strong>Assistance</strong>, une ligne du menu de l'en-tête : les parcours où tu fais les gestes toi-même, et l'aide dans les pages (info-bulles, aide à l'écran, flèches).</li>");
-        expect(carte.match(/<strong>Assistance<\/strong>/g)).toHaveLength(1);
+        // ↻ 30 déc. 2026 (Grégoire) : la ligne « Assistance » en fait deux.
+        expect(carte).toContain("<li><strong>Parcours assistés</strong>, une ligne du menu de l'en-tête : les parcours où tu fais les gestes toi-même.</li>");
+        expect(carte).toContain("<li><strong>Aide dans les pages</strong>, la ligne suivante du menu, avec son interrupteur : les info-bulles, l'aide à l'écran et les flèches.</li>");
+        expect(carte).not.toContain('<strong>Assistance</strong>');
     });
 });
 

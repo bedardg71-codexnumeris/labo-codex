@@ -585,7 +585,7 @@
     function quitter() {
         // Mots de « Découvrir » (validés pour la sortie d'un parcours), repris ici : voir le rapport.
         if (window.notifications && typeof window.notifications.info === 'function') {
-            window.notifications.info('Tu pourras reprendre ce parcours depuis « Assistance », dans le menu.');
+            window.notifications.info('Tu pourras reprendre ce parcours depuis « Parcours assistés », dans le menu.');
         }
     }
 
