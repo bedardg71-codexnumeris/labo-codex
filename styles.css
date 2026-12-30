@@ -6720,6 +6720,7 @@ body:not(.mode-clair) .badge-source--partage {
 
 /* Modale « Soutenir Labo Codex » (bouton cœur de l'entête) */
 /* Modale « Soutenir Labo Codex » — refonte du 10 septembre 2026 (#815).
+   ↻ 30 déc. 2026 : le blogue, avec son logo, sur toute la largeur, au-dessus des deux colonnes.
    Trois blocs cadrés au lieu de quatre sections en liste : le regroupement se
    lit d'un coup, et le bleu ne sert plus QU'AUX LIENS (les titres de groupe le
    portaient aussi, si bien que rien ne dominait). Les filets entre items, les
@@ -6734,10 +6735,8 @@ body:not(.mode-clair) .badge-source--partage {
     color: var(--texte-secondaire);
 }
 
-/* Deux colonnes : « Avec ton temps » à gauche, « Avec tes moyens » et
-   « Suivre le projet » empilés à droite. Ce n'est pas un choix d'esthétique —
-   les trois blocs pèsent 427 px et 271 + 180 px (mesuré) : les répartir 1 / 2
-   est ce qui les équilibre. `flex-start` et non `stretch` : à hauteurs
+/* Deux colonnes : « Avec ton temps » à gauche, « Avec tes moyens » à droite, sous le blogue.
+   `flex-start` et non `stretch` : à hauteurs
    inégales, `stretch` creuse un vide sous la colonne courte (le défaut de
    #807). */
 .soutien-colonnes {
@@ -6762,6 +6761,48 @@ body:not(.mode-clair) .badge-source--partage {
     font-size: var(--taille-base);
     font-weight: 700;
     color: var(--texte-principal);
+}
+
+/* Le blogue Codex Numeris (30 déc. 2026). Le logo est blanc sur transparent : inversé en mode clair. */
+.soutien-blogue {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+.soutien-blogue-logo {
+    flex: none;
+    width: 88px;
+    height: 88px;
+}
+.mode-clair .soutien-blogue-logo {
+    filter: invert(1);
+}
+.soutien-blogue-corps {
+    min-width: 0;
+}
+.soutien-blogue .soutien-bloc-titre {
+    margin-bottom: 2px;
+}
+.soutien-blogue-devise {
+    margin: 0 0 10px 0;
+    font-style: italic;
+    color: var(--texte-secondaire);
+}
+.soutien-blogue .soutien-detail {
+    margin: 0 0 10px 0;
+    line-height: 1.5;
+}
+.soutien-blogue-liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+}
+.soutien-blogue-liens .soutien-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
 }
 
 .soutien-liste {
@@ -6820,7 +6861,8 @@ a.soutien-action:focus {
 
 /* Sous 560 px, les colonnes s'empilent : trois blocs pleine largeur. */
 @media (max-width: 560px) {
-    .soutien-colonnes {
+    .soutien-colonnes,
+    .soutien-blogue {
         flex-direction: column;
     }
 }
@@ -32361,14 +32403,6 @@ body.mode-clair {
 /* =============================================================================
    ACCUEIL — classes utilitaires (remplacent les style= inline d'accueil.js)
    ============================================================================= */
-
-/* Pied de page — slogan « Réfléchir, expérimenter, partager. » (7 nov. 2026 : --gris-clair tombait à
-   3,4:1 sur le fond clair de la page ; le secondaire passe 4,5:1 dans les deux thèmes). */
-.accueil-pied-tagline {
-    font-size: var(--taille-petit);
-    color: var(--texte-secondaire);
-    font-style: italic;
-}
 
 /* ===============================
    DÉVELOPPEMENT DU GROUPE PAR HABILETÉS

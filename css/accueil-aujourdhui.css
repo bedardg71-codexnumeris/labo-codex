@@ -152,21 +152,18 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 @media (min-width: 1024px) { .banniere-bienvenue--quatre .apropos-colonnes--aide > section { grid-column: span 2; } }
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-liens { margin: 4px 0 0; }
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-lien { font-size: var(--taille-controle); }
-/* Pied de page (12 déc. 2026, ébauche, Grégoire 8 h 40) : sans le logo Luciole ; une ligne « Luciole, bêta publique,
-   build » et « Nouveautés » ; dessous, le logo de Codex Numeris (lien vers le blogue) et sa devise. */
-.accueil-pied { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
-/* Le point lumineux de Luciole (12 déc. 2026, 8 h 51) au-dessus de la version, en pendant du logo de Codex Numeris. */
+/* Pied de page : le point lumineux de Luciole, puis une ligne « Luciole, bêta publique, build » et « Nouveautés ».
+   ↻ 30 déc. 2026 (Grégoire) : le logo de Codex Numeris et sa devise passent dans « Soutenir » (js/modal-soutien.js). */
+.accueil-pied { display: flex; text-align: center; justify-content: center; }
+/* Le point lumineux de Luciole (12 déc. 2026, 8 h 51) au-dessus de la version. */
 .accueil-pied-luciole { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.accueil-pied-luciole .accueil-pied-logo { height: 23px; }   /* moitié du logo de Codex Numeris (Grégoire, 8 h 58) */
 .accueil-pied-ligne { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 16px; margin: 0; }
-.accueil-pied-codex-numeris { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-left: 0; }
 .accueil-pied-build { font-size: inherit; }   /* la taille de la version (Grégoire, 12 déc., 8 h 47) */
-.accueil-pied-version, .accueil-pied-tagline { font-size: var(--taille-controle); }
+.accueil-pied-version { font-size: var(--taille-controle); }
 /* « – la 1.311.0 est prête. Recharger » (29 déc. 2026) : reste là tant que la version attend, bandeau fermé ou manqué. */
 .accueil-pied-version-prete { font-size: var(--taille-controle); color: var(--texte-principal); }
 .accueil-pied-recharger { min-height: 32px; padding: 0; background: none; border: none; font: inherit; font-weight: 600; color: var(--accent-primaire); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .accueil-pied-recharger:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 4px; }
-.accueil-pied-logo-link:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 4px; border-radius: 4px; }
 /* Les premiers liens, sous « À propos », tant qu'aucun groupe ni service n'existe (Grégoire, 30 déc. 2026). */
 .accueil-premiers-liens { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--bordure-claire); }
 .accueil-premiers-liens .apropos-lien { font-size: var(--taille-controle); }

@@ -26,13 +26,9 @@
         // l'onglet CoP. Décision Grégoire (8 juin) : on garde ce lien tel quel ; pas de
         // bouton réciproque, faute de section CoP interne (§4 clos ainsi).
         //
-        // ORDRE DE LA COLONNE DROITE ET MOT « BLOGUE » (10 sept. 2026, rapport de Grégoire).
-        // « Suivre le projet » passe AVANT « Avec tes moyens », et les trois libellés
-        // d'abonnement nomment le blogue. Motif, dans ses mots : « on dirait ici que c'est
-        // un abonnement à Labo Codex ». Les deux abonnements (gratuit et de soutien) sont
-        // en effet DEUX NIVEAUX DU MÊME abonnement au blogue Codex Numeris — les trois
-        // liens pointent vers son portail — et rien ne le disait. Présenter le blogue en
-        // premier donne au bloc suivant l'objet auquel se rattacher.
+        // LE BLOGUE D'ABORD (30 déc. 2026, texte de Grégoire, validé à 10 h 43) : son logo quitte le bas de l'accueil et le
+        // blogue est présenté ici, sur toute la largeur. Il reste AVANT « Avec tes moyens » (10 sept. 2026) : les deux
+        // abonnements sont deux niveaux du même abonnement au blogue, et ce bloc leur donne l'objet auquel se rattacher.
         return `
         <div id="modalSoutien" class="modal-overlay actif" style="z-index: 10000;" data-close-on-bg="fermerModalSoutien">
             <div class="modal-contenu modal-soutien" role="dialog" aria-modal="true" aria-labelledby="modalSoutien-titre">
@@ -40,6 +36,21 @@
                 <h3 class="modal-titre" id="modalSoutien-titre">Soutenir Luciole</h3>
 
                 <p class="soutien-intro">Voici plusieurs façons de contribuer, selon ton temps, ta voix et tes moyens.</p>
+
+                <section class="soutien-bloc soutien-blogue">
+                    <img src="img/logo-codex-numeris.svg" alt="" class="soutien-blogue-logo" width="88" height="88">
+                    <div class="soutien-blogue-corps">
+                        <h4 class="soutien-bloc-titre">Le blogue Codex Numeris</h4>
+                        <p class="soutien-blogue-devise">Réfléchir, expérimenter, partager.</p>
+                        <p class="soutien-detail">Sur le blogue Codex Numeris, le développeur de Luciole documente et partage ses expérimentations, en classe et avec l'outil qu'il a créé. Il y aborde l'enseignement explicite, la notation alternative, la réponse à l'intervention, l'usage raisonné de l'intelligence artificielle et les enjeux technopolitiques. Tu y trouveras aussi des procédures et des astuces pour Luciole.</p>
+                        <p class="soutien-detail">Grégoire Bédard enseigne la littérature au cégep depuis 1995. Il travaille sur le projet Luciole depuis l'hiver 2024.</p>
+                        <div class="soutien-blogue-liens">
+                            <a class="soutien-action" href="https://codexnumeris.org" target="_blank" rel="noopener noreferrer">Visiter le blogue</a>
+                            <a class="soutien-action" href="https://codexnumeris.org/apropos/" target="_blank" rel="noopener noreferrer">En savoir plus sur la démarche</a>
+                            <a class="soutien-action" href="https://codexnumeris.org/#/portal/signup/free" target="_blank" rel="noopener noreferrer">T'abonner gratuitement</a>
+                        </div>
+                    </div>
+                </section>
 
                 <div class="soutien-colonnes">
                     <div class="soutien-colonne">
@@ -59,16 +70,6 @@
                     </div>
 
                     <div class="soutien-colonne">
-                        <section class="soutien-bloc">
-                            <h4 class="soutien-bloc-titre">Suivre le projet</h4>
-                            <ul class="soutien-liste">
-                                <li>
-                                    <a class="soutien-action" href="https://codexnumeris.org/#/portal/signup/free" target="_blank" rel="noopener noreferrer">T'abonner gratuitement au blogue Codex Numeris</a>
-                                    <span class="soutien-detail">Le blogue du développeur&nbsp;: procédures, trucs et astuces de Luciole, et des analyses critiques sur la technologie, la pédagogie et l'éducation.</span>
-                                </li>
-                            </ul>
-                        </section>
-
                         <section class="soutien-bloc">
                             <h4 class="soutien-bloc-titre">Avec tes moyens</h4>
                             <p class="soutien-detail soutien-precision">L'abonnement gratuit et l'abonnement de soutien sont deux niveaux du même abonnement au blogue Codex Numeris.</p>
