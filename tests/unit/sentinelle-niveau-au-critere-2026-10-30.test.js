@@ -400,7 +400,7 @@ describe('ce qui entoure le niveau (retouches du lot 2)', () => {
 
     it('les passages hors lot de la liste et des patterns sont encadrés', () => {
         const liste = sansCommentaires(lire('js/etudiants.js'));
-        expect(liste.match(/dansUnLotDeCalculs\(\(\) =>/g)).toHaveLength(5);   // #1422 : les constats aussi
+        expect(liste.match(/dansUnLotDeCalculs\(\(\) =>/g)).toHaveLength(6);   // #1422 : les constats ; #1423 : la moyenne P du groupe
         expect(tranche(lire('js/profil-etudiant-actions.js'), 'function calculerEtStockerPatternsGroupe(', '\nfunction ')).toContain('demarrerCacheLecture');
         expect(tranche(lire('js/tableau-bord-apercu.js'), 'function afficherNiveauxRaI(', '\nfunction ')).toContain('demarrerCacheLecture');
     });

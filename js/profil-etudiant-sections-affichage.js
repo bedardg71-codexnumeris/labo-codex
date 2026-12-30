@@ -1325,7 +1325,7 @@ function genererSectionAccompagnement(da) {
 
                 <p class="profil-texte-paragraphe">
                     <strong>Complétion (C) :</strong> ${alerteContexte.C}
-                </p>
+                </p>${window.MoyenneDuGroupe.ligneDuContexte(da, indices, alerteContexte.niveau === 'attente')}
 
                 <div class="profil-separateur-section"></div>
 
@@ -2016,30 +2016,26 @@ function mentionCompensation(absence) {
 // et par `tableau-bord-apercu.js`. Son CSS `.carte-cible-*` est parti avec elle.
 
 /**
- * Génère une section collapsible avec header cliquable
+ * Génère une section repliable, fermée au départ, avec un bouton en tête
  * @param {string} id - ID unique de la section (sans préfixe 'section-')
  * @param {string} titre - Titre affiché dans le header
  * @param {string} contenu - HTML du contenu de la section
- * @param {boolean} ouvert - Si true, section ouverte par défaut
  * @returns {string} - HTML de la section collapsible
  */
-function genererSectionCollapsible(id, titre, contenu, ouvert = false) {
+function genererSectionCollapsible(id, titre, contenu) {
     const sectionId = `section-${id}`;
     const contentId = `content-${id}`;
     const chevronId = `chevron-${id}`;
 
     return `
         <div class="section-collapsible" id="${sectionId}">
-            <div class="section-collapsible-header" data-action="toggleSectionCollapsible" data-param="${sectionId}">
-                <div class="section-collapsible-titre">
+            <button type="button" class="section-collapsible-header" data-action="toggleSectionCollapsible" data-param="${sectionId}" aria-expanded="false">
+                <span class="section-collapsible-titre">
                     ${titre}
-                </div>
-                <div class="section-collapsible-toggle">
-                    <span>Voir</span>
-                    <span class="chevron${ouvert ? ' expanded' : ''}" id="${chevronId}">▼</span>
-                </div>
-            </div>
-            <div class="section-collapsible-content${ouvert ? ' expanded' : ''}" id="${contentId}">
+                </span>
+                <span class="chevron" id="${chevronId}" aria-hidden="true">▼</span>
+            </button>
+            <div class="section-collapsible-content" id="${contentId}" hidden>
                 ${contenu}
             </div>
         </div>
@@ -2062,8 +2058,26 @@ function toggleSectionCollapsible(sectionId) {
         return;
     }
 
-    content.classList.toggle('expanded');
-    chevron.classList.toggle('expanded');
+    content.hidden = !content.hidden;
+    chevron.classList.toggle('expanded', !content.hidden);
+    document.querySelector(`#${sectionId} .section-collapsible-header`).setAttribute('aria-expanded', String(!content.hidden));
+    if (!content.hidden) _dessinerLaProgression(content);
+}
+
+/** #1423 : « Progression temporelle ACP », au bas d'« Engagement ACP », fermée au départ ; '' quand la case des graphiques est éteinte. */
+function _progressionRepliee(da) {
+    if (obtenirPreference('depistageAcp') === false) return '';
+    const contenu = genererSectionProgression(da);
+    return contenu && genererSectionCollapsible('progression-acp', '<span data-tooltip="profil-progression">Progression temporelle ACP</span>', contenu);
+}
+
+/** Dans une section fermée, Chart.js mesurerait une largeur nulle : le graphique se crée à la première ouverture, puis se remesure. */
+function _dessinerLaProgression(contenu) {
+    const canvas = contenu.querySelector('canvas[data-progression]');
+    if (!canvas) return;
+    const graphique = Chart.getChart(canvas);
+    if (graphique) graphique.resize();
+    else creerGraphiqueIndividuel(canvas.id, canvas.dataset.progression);
 }
 
 /**
@@ -2428,9 +2442,7 @@ const SECTIONS_PROFIL = [
     { id: 'cibles',         libelle: 'Cibles',                      titre: 'Cibles et note',              infobulle: '',                      aide: null,             pref: 'ciblesActif',
       contenu: (da) => window.ProfilCibles.panneau(da) },
     { id: 'mobilisation',   libelle: 'Engagement ACP',              titre: 'Engagement ACP',              infobulle: 'profil-mobilisation',   aide: 'mobilisation',   pref: 'engagementVisible',
-      contenu: (da) => genererSectionMobilisationEngagement(da) },
-    { id: 'progression',    libelle: 'Progression temporelle ACP',  titre: 'Progression temporelle ACP',  infobulle: 'profil-progression',    aide: null,             pref: 'progressionVisible',
-      contenu: (da) => genererSectionProgression(da) },
+      contenu: (da) => genererSectionMobilisationEngagement(da) + _progressionRepliee(da) },   // #1423 : la Progression n'a plus son onglet
     { id: 'performance',    libelle: 'Développement des habiletés', titre: 'Développement des habiletés', infobulle: 'profil-habiletes',      aide: 'performance',    pref: 'developpementVisible',
       contenu: (da) => genererSectionPerformance(da) },
     // Lot A de la 1.275 (14 déc. 2026) : « Traces d'apprentissage », dans toutes les pratiques, à la place de l'onglet
@@ -2463,7 +2475,6 @@ const ORDRE_DES_SECTIONS_PAR_FAMILLE = {
 function _lirePrefsProfil() {
     return {
         engagementVisible:    obtenirPreference('depistageAcp') !== false,
-        progressionVisible:   obtenirPreference('afficherGraphiques') !== false,
         developpementVisible: obtenirPreference('afficherDeveloppementHabiletes') !== false,
         // DEN couche 2 (#318) : section « Jugement » visible seulement quand la
         // pratique active du groupe-cours est une dénotation (note saisie).
@@ -2946,12 +2957,14 @@ function genererSectionProductions(da) {
     // 11 nov. 2026 (Grégoire) : la colonne « Note » suit les normes du tableau de notation (js/tableau-notation.js,
     // `normeDeLEleve`) ; hors standards et spécifications, `norme` est null et la colonne ne change pas.
     const norme = _normeDuProfil(da);
+    const moyennes = window.MoyenneDuGroupe.parTravail();   // #1423 : vide quand la case est éteinte
     const lignes = productionsAEvaluer.map((production, index) => {
         const evaluation = _trouverEvaluationActive(evaluationsEleve, production.id);
         const indexArtefact = _rangsProductions[production.id] || (index + 1);
         const ligne = evaluation
             ? _construireLigneProductionEvaluee(production, evaluation, indexArtefact)
             : _construireLigneProductionNonRemise(production, indexArtefact);
+        ligne.moyenneDuGroupe = moyennes.get(production.id);
         ligne.norme = _normeDeLaProduction(norme, production);
         ligne.niveauInscrit = !evaluation && !!(window.ProfilCibles && window.ProfilCibles.niveauInscrit(da, production.id));
         return ligne;
@@ -3258,7 +3271,7 @@ function genererSectionProductions(da) {
                                     ${badgeJeton}
                                 </td>
                                 <td style="padding: 12px; text-align: center;">
-                                    ${_celluleNoteProfil(ligne)}
+                                    ${_celluleNoteProfil(ligne)}${window.MoyenneDuGroupe.sousLaNote(ligne.moyenneDuGroupe)}
                                 </td>
                                 <td style="padding: 12px; text-align: center; color: var(--gris-moyen);">${ligne.date}</td>
                                 <td style="padding: 12px; text-align: center; white-space: nowrap;">
@@ -3441,7 +3454,7 @@ function genererSectionProgression(da) {
                     P sans reprises
                 </label>` : '';
 
-    const html = `
+    return `
         <div class="profil-zone-moyenne-bleu">
             <!-- Légende des indices -->
             <div style="background: var(--surface-conteneur, #142428); padding: 12px 20px; border-radius: 6px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
@@ -3467,22 +3480,11 @@ function genererSectionProgression(da) {
 
             <!-- Canvas pour le graphique Chart.js -->
             <div style="background: var(--surface-conteneur, #142428); padding: 20px; border-radius: 6px; height: 450px;">
-                <canvas id="${canvasId}"></canvas>
+                <canvas id="${canvasId}" data-progression="${echapperHtml(da)}"></canvas>
             </div>
         </div>
     `;
 
-    // Utiliser setTimeout pour créer le graphique après l'insertion du DOM
-    setTimeout(() => {
-        if (typeof creerGraphiqueIndividuel === 'function') {
-            const canvas = document.getElementById(canvasId);
-            if (canvas) {
-                creerGraphiqueIndividuel(canvasId, da);
-            }
-        }
-    }, 100);
-
-    return html;
 }
 
 

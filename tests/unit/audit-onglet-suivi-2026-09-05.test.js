@@ -38,7 +38,7 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chargerScript, completerNoteParDefaut } from './_helpers/charger-script.js';
+import { chargerScript, completerNoteParDefaut, poserConstatsParDefaut } from './_helpers/charger-script.js';
 import { tranche } from './_helpers/tranche.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -319,6 +319,7 @@ function monter(jeu, opts = {}) {
     chargerScript('js/profil-etudiant-rapport.js', globaux, win);
     chargerScript('js/profil-etudiant-diagnostics.js', globaux, win);
     chargerScript('js/profil-etudiant-confidentiel.js', globaux, win);
+    poserConstatsParDefaut(win, 'js/profil-etudiant-sections-affichage.js');   // #1422, #1423
     chargerAvecInterne('js/profil-etudiant-sections-affichage.js', globaux, win, ['obtenirDetailsAssiduite', 'genererSectionAccompagnement']);
     chargerAvecInterne('js/interventions.js', globaux, win, ['genererAffichageNotesIndividuelles']);
     chargerScript('js/snapshots.js', globaux, win);

@@ -25,11 +25,11 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 
 // 14 déc. 2026 (PR 139, lot A) : la section « Traces d’apprentissage », après Développement des habiletés.
 // #1420 (30 déc. 2026) : la démo est hybride ; « Développement des habiletés » y suit « Productions ».
-const SECTIONS_DEMO = ['Productions', 'Développement des habiletés', 'Engagement ACP', 'Progression temporelle ACP',
+const SECTIONS_DEMO = ['Productions', 'Développement des habiletés', 'Engagement ACP',   // #1423 : « Progression temporelle ACP » est repliée au bas de cet onglet
     'Traces d’apprentissage', 'Accompagnement', 'Travaux soumis', 'Rapport'];
 
 // L'ordre de la table, gardé par la dénotation.
-const SECTIONS_HORS_FAMILLE = ['Productions', 'Engagement ACP', 'Progression temporelle ACP', 'Développement des habiletés', ...SECTIONS_DEMO.slice(4)];
+const SECTIONS_HORS_FAMILLE = ['Productions', 'Engagement ACP', 'Développement des habiletés', ...SECTIONS_DEMO.slice(3)];
 
 const pause = (page, ms) => page.waitForTimeout(ms);
 
@@ -164,7 +164,7 @@ test('#1151 · le menu ouvre l\'élève choisi ; ‹ et › changent d\'élève 
 test('#1151 · chaque bouton ouvre sa section, seul lui est plein — y compris par appel programmatique — et la section suit l\'élève', async ({ page }) => {
     await ouvrirDemo(page);
     await ouvrirProfil(page, 1);
-    const ATTENDU = { productions: 'Productions et évaluations', mobilisation: 'Engagement ACP', progression: 'Progression temporelle ACP',
+    const ATTENDU = { productions: 'Productions et évaluations', mobilisation: 'Engagement ACP',
         performance: 'Développement des habiletés', accompagnement: 'Accompagnement', travaux: 'Travaux soumis', rapport: 'Rapport' };
     for (const [id, titre] of Object.entries(ATTENDU)) {
         await page.click(`.rangee-selection-sections [data-param="${id}"]`);

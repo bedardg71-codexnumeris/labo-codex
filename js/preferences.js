@@ -72,6 +72,8 @@
         // --- Affichage ---
         depistageAcp: true,
         afficherGraphiques: true,
+        // #1423 (30 déc. 2026) : la moyenne du groupe au profil, éteinte au départ, dans la démo aussi. Absente, elle vaut le défaut.
+        afficherMoyenneDuGroupe: false,
         afficherSeuilsVisuels: true,
         // L'axe des barres A et C de l'Aperçu (30 oct. 2026) : 'proportionnel' ou 'deuxSegments'.
         // Préférence neuve : absente, elle vaut le défaut ; écrite seulement au geste (`sauvegarderAxeBarresV2`).

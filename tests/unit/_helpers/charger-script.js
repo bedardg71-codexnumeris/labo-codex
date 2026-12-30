@@ -203,7 +203,9 @@ export function completerSeuilsParDefaut(fauxWindow, cheminRelatifProjet) {
  * `window.ConstatsAffichage`, chargés avant eux par index.html. Muets ici : un banc qui ne les demande pas n'en juge rien.
  */
 export function poserConstatsParDefaut(fauxWindow, cheminRelatifProjet) {
-    if (!/(^|\/)(etudiants|profil-etudiant-sections-affichage)\.js$/.test(String(cheminRelatifProjet)) || fauxWindow.Constats) return;
+    if (!/(^|\/)(etudiants|profil-etudiant-sections-affichage)\.js$/.test(String(cheminRelatifProjet))) return;
+    fauxWindow.MoyenneDuGroupe = fauxWindow.MoyenneDuGroupe || { parTravail: () => new Map(), sousLaNote: () => '', ligneDuContexte: () => '' };   // #1423
+    if (fauxWindow.Constats) return;
     fauxWindow.Constats = { CODES: { defis: [], forces: [] }, lire: () => ({ defis: [], forces: [], exclu: false }) };
     fauxWindow.ConstatsAffichage = { barre: () => '', cellule: () => '', carte: () => '' };
 }

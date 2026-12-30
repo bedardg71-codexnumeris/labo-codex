@@ -192,7 +192,7 @@
                 if (typeof valeur !== 'number' || !isFinite(valeur)) return;
                 const da = String(e.etudiantDA);
                 if (!parEleve.has(da)) parEleve.set(da, []);
-                parEleve.get(da).push({ date: _dateDe(e), valeur: arrondirNoteAuDixieme(valeur) });
+                parEleve.get(da).push({ date: _dateDe(e), productionId: e.productionId, valeur: arrondirNoteAuDixieme(valeur) });
             });
         parEleve.forEach((liste) => liste.sort((a, b) => new Date(a.date) - new Date(b.date)));
         return parEleve;
@@ -262,5 +262,8 @@
         }));
     }
 
-    window.Constats = { VALEURS_DE_DEPART, CODES, calculer, compterSeancesSansTrace, lire, motsDuCours: _motsDuCours };
+    /** Les résultats qui comptent dans la note, par élève et par date ; lus aussi par la moyenne du groupe (#1423). */
+    const resultatsQuiComptent = () => _resultatsParEleve(obtenirDonneesSelonMode('evaluationsSauvegardees') || [], obtenirDonneesSelonMode('productions') || []);
+
+    window.Constats = { VALEURS_DE_DEPART, CODES, calculer, compterSeancesSansTrace, lire, resultatsQuiComptent, motsDuCours: _motsDuCours };
 })();

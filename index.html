@@ -8103,9 +8103,21 @@
                                     <span class="u-texte-gras">Graphiques d'évolution ACP</span>
                                 </label>
                                 <small class="bloc-option-aide u-texte-petit">
-                                    Graphiques de progression dans le temps. Affichés dans la section « Progression temporelle ACP » du profil individuel.
+                                    Graphiques de progression dans le temps. Affichés au bas de la section « Engagement ACP » du profil individuel, sous « Progression temporelle ACP ».
                                 </small>
-                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Progression temporelle ACP</span></div>
+                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Engagement ACP</span></div>
+                            </div>
+
+                            <!-- #1423 : la moyenne du groupe, un contexte ; aucun calcul du dépistage ne la lit -->
+                            <div class="bloc-option">
+                                <label class="bloc-option-label">
+                                    <input type="checkbox" id="v2-pref-moyenne-groupe" data-on-change="sauvegarderPreferencesV2">
+                                    <span class="u-texte-gras">Moyenne du groupe</span>
+                                </label>
+                                <small class="bloc-option-aide u-texte-petit">
+                                    Montre la moyenne du groupe à côté du résultat de l'élève, pour situer un résultat. Elle n'entre dans aucun calcul du dépistage.
+                                </small>
+                                <div class="etiquettes-effet"><span class="etiquette-effet">Profil › Productions</span><span class="etiquette-effet">Profil › Accompagnement</span></div>
                             </div>
 
                             <div class="bloc-option">
@@ -11070,7 +11082,7 @@
 
                             <p>L'application capture les indices à chaque séance dont tu enregistres les présences. Elle le fait aussi une fois par semaine, à l'ouverture&nbsp;: si la semaine en cours n'a pas encore de capture, elle en prend une pour chacune de ses séances déjà passées. Une capture enregistre, pour chaque étudiant·e, A cumulatif (en périodes), C et P depuis le début du trimestre&nbsp;; le pattern et le niveau RàI n'y sont pas calculés. Chaque intervention garde aussi l'état des indices de ses étudiant·es au moment où tu les y inscris.</p>
 
-                            <p>Les captures dessinent «&nbsp;Progression temporelle ACP&nbsp;», dans le profil, et «&nbsp;Développement du groupe, semaine par semaine&nbsp;», dans Suivi › Groupe, une courbe par étudiant·e&nbsp;; toutes les courbes sont cumulatives.</p>
+                            <p>Les captures dessinent «&nbsp;Progression temporelle ACP&nbsp;», au bas d'«&nbsp;Engagement ACP&nbsp;» dans le profil, et «&nbsp;Développement du groupe, semaine par semaine&nbsp;», dans Suivi › Groupe, une courbe par étudiant·e&nbsp;; toutes les courbes sont cumulatives.</p>
 
                             <p>Si tu corriges les présences d'une séance passée ou une évaluation, les captures concernées sont refaites d'elles-mêmes, avec celles des séances qui suivent&nbsp;; pour une évaluation, à partir de l'échéance de son travail. «&nbsp;Recalculer les captures&nbsp;» les refait toutes depuis le début du trimestre&nbsp;: utile après une échéance déplacée ou une pratique de notation changée.</p>
                         </div>
@@ -11111,14 +11123,13 @@
                         <div class="accordeon-contenu">
                             <p><strong>Navigation :</strong> Suivi › Profils, ou un clic sur une rangée d'Étudiant·es</p>
 
-                            <p>En haut, une bande à deux lignes. Sur la première&nbsp;: «&nbsp;Liste des étudiant·es&nbsp;», pour y revenir&nbsp;; ‹ le menu des étudiant·es › et le rang (par exemple 3 sur 28)&nbsp;; les étiquettes de l'étudiant·e (groupe, programme, «&nbsp;Services adaptés&nbsp;», «&nbsp;Mesure d'aide&nbsp;»). Sur la seconde, jusqu'à dix sections en boutons, selon tes réglages&nbsp;: le bouton plein est la section ouverte, sur toute la largeur. L'ordre de départ suit ta pratique&nbsp;: Productions d'abord, puis Développement des habiletés sous une pratique hybride&nbsp;; Cibles d'abord en «&nbsp;Par standards&nbsp;». La section que tu ouvres reste ouverte d'un·e étudiant·e à l'autre.</p>
+                            <p>En haut, une bande à deux lignes. Sur la première&nbsp;: «&nbsp;Liste des étudiant·es&nbsp;», pour y revenir&nbsp;; ‹ le menu des étudiant·es › et le rang (par exemple 3 sur 28)&nbsp;; les étiquettes de l'étudiant·e (groupe, programme, «&nbsp;Services adaptés&nbsp;», «&nbsp;Mesure d'aide&nbsp;»). Sur la seconde, jusqu'à neuf sections en boutons, selon tes réglages&nbsp;: le bouton plein est la section ouverte, sur toute la largeur. L'ordre de départ suit ta pratique&nbsp;: Productions d'abord, puis Développement des habiletés sous une pratique hybride&nbsp;; Cibles d'abord en «&nbsp;Par standards&nbsp;». La section que tu ouvres reste ouverte d'un·e étudiant·e à l'autre.</p>
 
                             <ul>
                                 <li><strong>«&nbsp;Productions&nbsp;»</strong>&nbsp;: une rangée par production, avec sa note, son jeton et l'accès à l'évaluation.</li>
                                 <li><strong>«&nbsp;Jugement&nbsp;»</strong>, sous une pratique de dénotation seulement&nbsp;: tu y saisis ta note.</li>
                                 <li><strong>«&nbsp;Cibles&nbsp;»</strong>, sous une pratique par standards seulement&nbsp;: la note du cours et son calcul, cible par cible, puis le niveau retenu de chaque cible et toutes ses inscriptions datées.</li>
-                                <li><strong>«&nbsp;Engagement ACP&nbsp;»</strong>&nbsp;: trois fiches, «&nbsp;Assiduité&nbsp;», «&nbsp;Complétion&nbsp;» et «&nbsp;Performance&nbsp;», avec les absences, les remises et les jetons. Sous une pratique qui ne retient qu'une partie des productions, la fiche Performance montre celles que retient la modalité réglée dans ta pratique. L'étoile, elle, signale un jeton de reprise ou de délai.</li>
-                                <li><strong>«&nbsp;Progression temporelle ACP&nbsp;»</strong>&nbsp;: les courbes de A, C et P semaine par semaine, une case par courbe et «&nbsp;P sans reprises&nbsp;»&nbsp;; des marqueurs signalent les productions dues, les jetons et les interventions.</li>
+                                <li><strong>«&nbsp;Engagement ACP&nbsp;»</strong>&nbsp;: trois fiches, «&nbsp;Assiduité&nbsp;», «&nbsp;Complétion&nbsp;» et «&nbsp;Performance&nbsp;», avec les absences, les remises et les jetons. Sous une pratique qui ne retient qu'une partie des productions, la fiche Performance montre celles que retient la modalité réglée dans ta pratique. L'étoile, elle, signale un jeton de reprise ou de délai. Au bas, «&nbsp;Progression temporelle ACP&nbsp;», repliée&nbsp;: les courbes de A, C et P semaine par semaine, une case par courbe et «&nbsp;P sans reprises&nbsp;»&nbsp;; des marqueurs signalent les productions dues, les jetons et les interventions.</li>
                                 <li><strong>«&nbsp;Développement des habiletés&nbsp;»</strong>&nbsp;: P, puis les onglets «&nbsp;Forces et défis&nbsp;» et «&nbsp;Évolution&nbsp;». «&nbsp;Forces et défis&nbsp;» (à l'essai) classe chaque critère du cours par son dernier niveau&nbsp;: force au seuil de maîtrise de l'échelle ou au-dessus, défi sous le seuil minimal de réussite, en progression entre les deux. Sans ces deux seuils, le critère est «&nbsp;sans repère&nbsp;». Des critères reliés au même objectif (dans leur grille, sous «&nbsp;Évalue l'objectif&nbsp;») sont classés ensemble&nbsp;: l'objectif en titre, les critères dessous, chacun avec son niveau&nbsp;; l'objectif prend le niveau le plus bas de sa production la plus récente. En «&nbsp;Par standards&nbsp;», ce sont les cibles qui sont classées. «&nbsp;Évolution&nbsp;» trace les mêmes critères, objectifs ou cibles, à partir de trois évaluations de chacun.</li>
                                 <li><strong>«&nbsp;Traces d’apprentissage&nbsp;»</strong>, dès qu’une catégorie de tampons est «&nbsp;D’observation&nbsp;» (Annotation › Tampons)&nbsp;: combien de fois chacun de ses tampons a été posé sur les productions de l’étudiant·e, sur le trimestre et par production, rangés par critère quand le tampon en déclare un. Les tampons et les notes écrites inscrits à l’écran Observer s’y ajoutent, en observation et en conversation&nbsp;: en «&nbsp;Par standards&nbsp;», depuis le tableau des cibles&nbsp;; dans les autres pratiques, depuis Évaluation › Liste ou le Tableau de notation.</li>
                                 <li><strong>«&nbsp;Accompagnement&nbsp;»</strong>, si la RàI est activée&nbsp;: les cartes «&nbsp;Contexte d'apprentissage&nbsp;» (un badge et le bouton «&nbsp;Confidentiel&nbsp;»), «&nbsp;Observation de la structure des résultats d'apprentissage&nbsp;» (si l'observation SOLO est activée) et «&nbsp;Modèle de la Réponse à l'intervention (RàI)&nbsp;» (le niveau, le pattern, le défi principal), puis l'historique des interventions et «&nbsp;+ Nouvelle intervention&nbsp;».</li>
@@ -12088,6 +12099,7 @@
     <script src="js/pratiques/preparation-comparaison.js?v=20261229c" type="text/luciole"></script> <!-- 29 déc. : les règles du parcours « Préparer la comparaison » (échelles citées, lots d’une seule réponse, paires à demander) -->
     <script src="js/profil-forces-defis.js?v=20261230b" type="text/luciole"></script> <!-- Lot C des traces (16 déc., 1.278) : l’onglet « Forces et défis » en trois listes, sur l’objet suivi -->
     <script src="js/constats.js?v=20261230a" type="text/luciole"></script> <!-- #1422 (30 déc.) : les neuf constats, calculés à la lecture -->
+    <script src="js/moyenne-du-groupe.js?v=20261230a" type="text/luciole"></script> <!-- #1423 (30 déc.) : la moyenne du groupe au profil, par travail et générale -->
     <script src="js/constats-affichage.js?v=20261230a" type="text/luciole"></script> <!-- #1422 : la barre et la cellule de la liste, la carte du profil -->
     <script src="js/profil-graphique-polaire.js?v=20261229e" type="text/luciole"></script> <!-- 29 déc. : le graphique polaire du profil, au-dessus des listes « Forces et défis » -->
     <script src="js/profil-etudiant-rapport.js?v=20261226d" type="text/luciole"></script> <!-- #1152, lot 5 (29 oct.) : « étudiant·e » dans les écrans d’enseignant · Refactor session A : zone rapport API extraite (7 fonctions, ~390 LOC) -->

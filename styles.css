@@ -8359,6 +8359,11 @@ body.chaines-etapes-masquees .barre-convergence {
 }
 
 .section-collapsible-header {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    font: inherit;
+    text-align: left;
     padding: 15px;
     background: var(--bleu-tres-pale);
     cursor: pointer;
@@ -8382,23 +8387,7 @@ body.chaines-etapes-masquees .barre-convergence {
     gap: 8px;
 }
 
-.section-collapsible-toggle {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: var(--taille-controle);
-    color: var(--bleu-moyen);
-    font-weight: 500;
-}
-
 .section-collapsible-content {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.4s ease-in-out;
-}
-
-.section-collapsible-content.expanded {
-    max-height: 3000px;
     padding: 15px;
     border-top: 1px solid var(--bleu-pale);
 }

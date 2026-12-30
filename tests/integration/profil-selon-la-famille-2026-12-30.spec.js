@@ -141,7 +141,7 @@ test.describe('Profil selon la famille', () => {
             poser('groupesCours', copie('groupesCours').map((g) => (g.id === 'GC_DEMO' ? Object.assign(g, { pratiqueId: 'fictive-cumulative' }) : g)));
         });
         await ouvrir(page, 'DEMO005');
-        const TABLE = ['productions', 'jugement', 'cibles', 'mobilisation', 'progression', 'performance', 'traces', 'accompagnement', 'travaux', 'rapport'];
+        const TABLE = ['productions', 'jugement', 'cibles', 'mobilisation', 'performance', 'traces', 'accompagnement', 'travaux', 'rapport'];
         // L'ordre de la table, moins les sections que ce groupe n'a pas (le rendu suit le changement de personne).
         await expect.poll(async () => { const ids = await sections(page); return ids.length > 3 && ids.join() === TABLE.filter((id) => ids.includes(id)).join(); }).toBe(true);
         await page.evaluate(() => window.changerSectionProfil('productions'));

@@ -11,17 +11,17 @@ import { ALICE, BOREAL, CHLOE, PRATIQUES, I, annuler, copie, prod, banc, texte }
 
 const toutVrai = new Proxy({}, { get: () => true });
 const ids = (b, prefs = toutVrai) => Array.from(b.interne._sectionsProfilVisibles(prefs), (d) => d.id);
-const DE_LA_TABLE = ['productions', 'jugement', 'cibles', 'mobilisation', 'progression', 'performance', 'traces', 'accompagnement', 'travaux', 'rapport'];
+const DE_LA_TABLE = ['productions', 'jugement', 'cibles', 'mobilisation', 'performance', 'traces', 'accompagnement', 'travaux', 'rapport'];
 const REPRISES = { configuration: { jetons: { actif: true, reprise: { nombre: 2 } } }, globaux: { configJetonsDeclareeDeLaPratique: (p) => (p.configuration || {}).jetons || null } };
 
 describe('1 · l\'ordre des onglets et l\'onglet ouvert', () => {
-    const HYBRIDE = ['productions', 'performance', 'jugement', 'cibles', 'mobilisation', 'progression', 'traces', 'accompagnement', 'travaux', 'rapport'];
+    const HYBRIDE = ['productions', 'performance', 'jugement', 'cibles', 'mobilisation', 'traces', 'accompagnement', 'travaux', 'rapport'];
     it.each([
         ['cumulative : l\'ordre de la table', 'sommative', {}, DE_LA_TABLE],
         ['hybride : Productions, puis Développement des habiletés', 'standards', {}, HYBRIDE],
         ['une cumulative dont les jetons offrent une reprise est hybride à l\'écran', 'sommative', REPRISES, HYBRIDE],
         ['« Par standards » : Cibles, Développement, Traces, Productions', 'cibles', {},
-            ['cibles', 'performance', 'traces', 'productions', 'jugement', 'mobilisation', 'progression', 'accompagnement', 'travaux', 'rapport']]
+            ['cibles', 'performance', 'traces', 'productions', 'jugement', 'mobilisation', 'accompagnement', 'travaux', 'rapport']]
     ])('%s', (_, type, options, ordre) => {
         const b = banc(type, options);
         expect(ids(b)).toEqual(ordre);

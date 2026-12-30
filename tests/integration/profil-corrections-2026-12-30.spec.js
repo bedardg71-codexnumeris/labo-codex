@@ -82,8 +82,8 @@ test.describe('Profil : ce qu\'il affirme est vrai', () => {
     });
 
     test('cumulative : le diviseur et les poids sont arrondis (point 7)', async ({ page }) => {
-        await entrerDansLaDemo(page);
-        await choisir(page, 'GC_DEMO');
+        await entrerDansLaDemo(page);   // la démo s'ouvre sur GC_DEMO : le rechoisir réécrivait `groupesCours` PENDANT la pose (#1423)
+        expect(await page.evaluate(() => db.getSync('groupeCoursActif', {}).id)).toBe('GC_DEMO');
         await page.evaluate(() => {
             const copie = (nom) => JSON.parse(JSON.stringify(db.getSync(cle(nom), [])));
             const poser = (nom, v) => db.setSync(cle(nom), v); // security-ok: fixture de test

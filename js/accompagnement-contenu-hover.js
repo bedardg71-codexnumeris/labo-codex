@@ -184,7 +184,7 @@ const TOOLTIPS = {
     'pref-affichage-developpement':
         'Affiche le tableau de progression des critères et les graphiques 0-100\u00a0% dans la section «Développement des habiletés» du profil individuel.',
     'pref-affichage-graphiques':
-        'Affiche les graphiques de progression dans le temps dans la section «Progression temporelle ACP» du profil individuel.',
+        'Affiche les graphiques de progression dans le temps sous «Progression temporelle ACP», au bas de la section «Engagement ACP» du profil individuel.',
     'pref-affichage-solo':
         'Affiche une carte avec les descriptions des niveaux cognitifs (taxonomie SOLO de Biggs & Collis). Utile pour interpréter la complexité des réponses de tes étudiant·es.',
     'pref-navigation':

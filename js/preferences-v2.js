@@ -96,6 +96,9 @@
             graphiques.checked = obtenirPreference('afficherGraphiques') !== false;
         }
 
+        const moyenneDuGroupe = document.getElementById('v2-pref-moyenne-groupe');   // #1423, défaut false
+        if (moyenneDuGroupe) moyenneDuGroupe.checked = obtenirPreference('afficherMoyenneDuGroupe') === true;
+
         // #321 note différée (défaut false = case décochée)
         const noteDifferee = document.getElementById('v2-pref-note-differee');
         if (noteDifferee) {
@@ -333,6 +336,7 @@
 
         definir('depistageAcp', document.getElementById('v2-pref-depistage-acp')?.checked !== false);
         definir('afficherGraphiques', document.getElementById('v2-pref-graphiques')?.checked !== false);
+        definir('afficherMoyenneDuGroupe', document.getElementById('v2-pref-moyenne-groupe')?.checked === true);   // #1423
         // #321 note différée : true seulement si la case est cochée (défaut false)
         definir('noteDifferee', document.getElementById('v2-pref-note-differee')?.checked === true);
         definir('afficherSeuilsVisuels', document.getElementById('v2-pref-seuils-visuels')?.checked !== false);

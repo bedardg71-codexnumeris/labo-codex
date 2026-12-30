@@ -695,6 +695,23 @@ function pDeLaListe(indices, enParStandards) {
     return (enParStandards && indices.noteConstructible === false) ? null : indices.P;
 }
 
+/**
+ * La moyenne P de l'en-tête : les actifs ayant au moins une évaluation (C > 0 ou P > 0), comme l'Aperçu ; en « Par standards », ceux
+ * dont la note existe. Sortie de la liste au #1423 : le profil lit la même (`moyennePerformanceDuGroupe`).
+ */
+function moyennePerformanceDeLaListe(indexActifs, valeursC, valeursP, enParStandards) {
+    const avecEval = indexActifs.filter(i => aUneEvaluationDansLaListe(valeursC[i], valeursP[i]));
+    const valeurs = avecEval.map(i => valeursP[i]).filter(v => !enParStandards || v !== null);
+    return { moyenne: valeurs.length > 0 ? valeurs.reduce((s, v) => s + v, 0) / valeurs.length : null, nombre: valeurs.length, sansEvaluation: indexActifs.length - avecEval.length };
+}
+
+/** La même moyenne, hors de la liste : elle ne dépend ni de son ouverture, ni de ses filtres. @returns {number|null} */
+function moyennePerformanceDuGroupe() {
+    const enParStandards = listeEnParStandards();
+    const indices = dansUnLotDeCalculs(() => obtenirEtudiantsCoursActif().filter(e => !estEtudiantExclu(e)).map(e => calculerTousLesIndices(e.da)));
+    return moyennePerformanceDeLaListe(indices.map((_, i) => i), indices.map(x => x.C), indices.map(x => pDeLaListe(x, enParStandards)), enParStandards).moyenne;
+}
+
 function afficherListeEtudiantsConsultation() {
 
     // 🔄 FORCER le recalcul des indices A, C et P avant affichage.
@@ -889,11 +906,7 @@ function afficherListeEtudiantsConsultation() {
     const valeursC_actifs = indexActifs.map(i => valeursC_tous[i]).filter(estUnNombreDeLaListe);
     const moyenneC = moyenneCompletionDeLaListe(indexActifs, valeursC_tous, valeursP_tous);
 
-    // Moyenne P : actifs ayant au moins une évaluation (C>0 OU P>0), comme l'Aperçu
-    const indexActifsAvecEval = indexActifs.filter(i => aUneEvaluationDansLaListe(valeursC_tous[i], valeursP_tous[i]));
-    const valeursP_actifsAvecEval = indexActifsAvecEval.map(i => valeursP_tous[i]).filter(v => !enParStandards || v !== null);
-    const nbActifsSansEval = indexActifs.length - indexActifsAvecEval.length;
-    const moyenneP = valeursP_actifsAvecEval.length > 0 ? valeursP_actifsAvecEval.reduce((s, v) => s + v, 0) / valeursP_actifsAvecEval.length : null;
+    const { moyenne: moyenneP, nombre: nbAvecP, sansEvaluation: nbActifsSansEval } = moyennePerformanceDeLaListe(indexActifs, valeursC_tous, valeursP_tous, enParStandards);
 
     // Moyennes filtrées (≥ minimum d'évaluations seulement, parmi actifs)
     const etudiantsQualifies = etudiantsFiltres.filter(e => !estExclu(e) && !e.performanceInsuffisante && (e.indicesCalcules.C > 0 || e.indicesCalcules.P > 0));
@@ -924,7 +937,7 @@ function afficherListeEtudiantsConsultation() {
     const moyPCell = document.getElementById('moy-p');
     if (moyPCell) {
         const suffixeSansEval = nbActifsSansEval > 0 ? ' · ' + nbActifsSansEval + ' actifs sans évaluation' : '';
-        moyPCell.title = 'Moyenne P sur ' + valeursP_actifsAvecEval.length + ' actifs avec évaluations' + suffixeExclus + suffixeSansEval + '. Aligné avec l\'Aperçu.';
+        moyPCell.title = 'Moyenne P sur ' + nbAvecP + ' actifs avec évaluations' + suffixeExclus + suffixeSansEval + '. Aligné avec l\'Aperçu.';
     }
 
     // Corrélations Pattern↔P, RàI↔P, Interventions↔P
@@ -1628,6 +1641,7 @@ window.initialiserModuleListeEtudiants = initialiserModuleListeEtudiants;
 window.rechargerListeEtudiants = rechargerListeEtudiants;
 window.chargerListeEtudiants = chargerListeEtudiants;
 window.afficherListeEtudiantsConsultation = afficherListeEtudiantsConsultation;
+window.moyennePerformanceDuGroupe = moyennePerformanceDuGroupe;   // #1423
 window.choisirConstat = choisirConstat;   // #1422
 window.changerCoteDesConstats = changerCoteDesConstats;
 window.afficherListeEtudiantsConsultationDifferee = afficherListeEtudiantsConsultationDifferee;
