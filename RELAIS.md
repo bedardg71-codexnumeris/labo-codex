@@ -9,7 +9,7 @@
 
 ## 30 DÉC. 2026, 13 H 15 (Claude Code, nuage) : **1.314.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `0549e5b34`
 
-Mandat : `plans de travail/MANDAT-2026-12-30-assemblage-1.314.0.md` (Grégoire, 30 déc., 8 h 43 : « Oui, si Safari est vert » ; Nouvelles et essai du sélecteur sur son iPad validés à la même heure). **`assemblage/1.314.0-2026-12-30` est sur `main`** (`af0331e28`, build 1230-0714). Rapport : `plans de travail/RAPPORT-2026-12-30-assemblage-1.314.0.md`. ⚠ La version suivante (1.315.0, dépistage et suivi selon la pratique, demandes 381 à 388, et 389) part de ce `main`. Playwright 1.66.1 (369) reste à part.
+Mandat : `plans de travail/MANDAT-2026-12-30-assemblage-1.314.0.md` (Grégoire, 30 déc., 8 h 43 : « Oui, si Safari est vert » ; Nouvelles et essai du sélecteur sur son iPad validés à la même heure). **`assemblage/1.314.0-2026-12-30` est sur `main`** (`a28e11b3a`, build 1230-0714). Rapport : `plans de travail/RAPPORT-2026-12-30-assemblage-1.314.0.md`. ⚠ La version suivante (1.315.0, dépistage et suivi selon la pratique, demandes 381 à 388, et 389) part de ce `main`. Playwright 1.66.1 (369) reste à part.
 
 - **Contenu** : un seul accueil au lieu de la vue simple et de la vue étendue, démarche « Construire une note », dates du trimestre sur la page de la liste (379) ; « Rendre les notes finales », « Vue concise » et « Vue détaillée » (380).
 - **Ce que la mise à jour écrit** : trois clés pour qui vivait dans la vue simple (`demarchesAccueil`, `outilsAccueil`, `vuesDesEcrans`), aucune pour qui vivait dans la vue étendue. Mêmes notes avant et après, sur une classe fictive.
