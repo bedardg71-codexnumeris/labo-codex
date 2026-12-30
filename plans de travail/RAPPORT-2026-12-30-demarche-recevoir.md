@@ -35,3 +35,7 @@ Textes neufs : l'objet `MOTS` de `js/demarche-recevoir.js`.
 - `tests/unit/demarche-recevoir-2026-12-30.test.js`, `tests/integration/demarche-recevoir-2026-12-30.spec.js` (six essais, Chromium).
 - `je-regarde-recevoir`, essai C (« les sept évaluations ») : intermittent, et déjà dans la 1.314 (un rouge sur trois passages). Cause non cherchée.
 - PAS éprouvés : Safari, l'iPad, l'appareil photo, un vrai ZIP de Léa dans la démarche, une reprise (jeton), le mode anonymisé à l'écran.
+
+## Suite, 30 décembre : le clic pendant un redessin
+
+Le correctif de la 1.316 (`clicFini`) est repris : la file, l'importation et le reclassement attendent la fin d'un appui avant de redessiner l'écran. Éprouvé sous Chromium, pas sous Safari.

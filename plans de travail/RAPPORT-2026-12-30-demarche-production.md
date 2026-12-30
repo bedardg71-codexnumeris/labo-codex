@@ -31,3 +31,7 @@ large, des objectifs cohérents avec la carte d'alignement.
 - PAS éprouvés : Safari, l'iPad, un vrai texte rendu par une IA.
 - RESTE : le skill `preparer-consignes-de-production`, écrit dans un autre fil et pas encore validé. D'ici là, sa zone reste cachée.
 - Hors du lot : les exemples de la fiche (« Rédiger un texte de 500 mots… ») et du glossaire restent centrés sur l'écrit.
+
+## Suite, 30 décembre : le clic qui suit une saisie
+
+Même défaut que dans la grille et la cartouche (trouvé sous Safari à l'assemblage de la 1.316) : quitter un champ en appuyant sur un bouton redessinait ou déplaçait le bouton pendant l'appui, et le clic se perdait. Reproduit sous Chromium par un appui de 150 ms ; correctif de la 1.316 repris tel quel (`clicFini`, js/demarche-cadre.js) et employé ici. Safari même n'est pas éprouvé pour cette démarche.
