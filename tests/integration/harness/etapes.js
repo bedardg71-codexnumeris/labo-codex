@@ -31,5 +31,9 @@ export async function versLEtape(page, etape) {
         if (!await page.locator('#aud').count()) await page.evaluate(() => window.AccueilDemarches.basculer('construire-une-note'));
         await boutonDeLEtape(page, etape).click();
     }
+    // ↻ 30 déc. 2026 : une étape rouvre la dernière vue choisie. Les bancs qui passent ici jugent la vue concise.
+    const concise = page.locator('.sous-section.active > .vc-tete .vc-choix[aria-pressed="false"]');
+    await expect(page.locator(`#section-simple-${etape}`).or(concise).locator('visible=true').first()).toBeVisible();
+    if (await concise.isVisible()) await concise.click();
     await expect(page.locator(`#section-simple-${etape}`)).toBeVisible();
 }

@@ -1549,11 +1549,11 @@ test.describe('Vue simple · quelqu\'un qui a déjà des données', () => {
         await relireLesDonnees(page);
         await allerA(page, 'resultats');
         await expect(ecran(page, 'resultats').locator('.vs-select option')).toHaveText(['Cours fictif A · groupe 01', 'Cours fictif B · groupe 02 (autre pratique)']);
-        await expect(ecran(page, 'resultats').locator('.vs-note')).toHaveText('Un groupe dont la pratique n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) se suit dans l’écran complet.');
+        await expect(ecran(page, 'resultats').locator('.vs-note')).toHaveText('Un groupe dont la pratique n’est ni par standards, ni par spécifications, ni par niveaux (cumulative ou hybride) se suit dans la vue détaillée.');
         await expect(page.locator('#vs-tableau-hote .tn-production-titre')).toHaveText(['Production fictive']);
         await ecran(page, 'resultats').locator('.vs-select').selectOption('GC_SOM');
         // ↻ 2 déc. 2026 : ce groupe a une cumulative qui n'inscrit pas en points, sans résultat encore — le tableau nomme la condition et le geste.
-        await expect(page.locator('#vs-tableau-hote .tn-etat-vide')).toHaveText('Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit dans l’écran complet. Pour inscrire tes résultats ici, ouvre sa fiche dans l’écran complet et choisis « En points » sous « L’inscription des résultats ».');
+        await expect(page.locator('#vs-tableau-hote .tn-etat-vide')).toHaveText('Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit dans la vue détaillée. Pour inscrire tes résultats ici, ouvre sa fiche dans la vue détaillée et choisis « En points » sous « L’inscription des résultats ».');
         await allerA(page, 'note');
         await expect(ecran(page, 'note').locator('.vs-select')).toHaveValue('GC_SOM');
         await ecran(page, 'note').locator('.vs-select').selectOption('GC_STD');
@@ -1708,7 +1708,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         await cibleTactile(page.locator('#overlay-ui-dialogue button, #ui-dialogue-saisie'), 'La question « Annuler cette inscription »');
         await page.locator('#ui-dialogue-saisie').fill('Erreur de saisie.');
         await page.locator('#overlay-ui-dialogue .btn-supprimer').click();
-        await expect(fenetre(page).locator('.tc-annulee-simple')).toHaveText('Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de l’écran complet.');
+        await expect(fenetre(page).locator('.tc-annulee-simple')).toHaveText('Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de la vue détaillée.');
         b = await lireBase(page);
         expect(b.inscriptions).toHaveLength(4);   // trois inscriptions et une annulation : rien n'est effacé
         expect(b.inscriptions[3]).toMatchObject({ type: 'annulation', inscriptionId: b.inscriptions[2].id, raison: 'Erreur de saisie.' });
@@ -1835,8 +1835,8 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         const avant = await empreinte(page);
 
         await allerA(page, 'pratique');
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les poids de tes cibles ont été réglés dans l’écran complet : ils restent tels quels.');
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-note')).toContainText('Un second seuil, réglé dans l’écran complet, peut plafonner la note.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les poids de tes cibles ont été réglés dans la vue détaillée : ils restent tels quels.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-note')).toContainText('Un second seuil, réglé dans la vue détaillée, peut plafonner la note.');
         await aucunMotInterdit(page, 'Pratique, enrichie');
         await allerA(page, 'resultats');
         await expect(noteCible(page, 1)).toHaveText(/^55\s%\s*plafonnée$/);   // (2 × 100 + 100 + 25) / 4 = 81,25, plafonnée : C terminale à 25 < 60
@@ -2110,7 +2110,7 @@ test.describe('Vue simple · les critères d\'une cible (décision du 22 nov. 20
         // 1. Lues : chaque cible a son bouton, aucune n'a de critère ; la ligne de la vue étendue reste.
         await expect(ecran(page, 'pratique').locator('[data-action="VueSimple.ajouterCritere"]')).toHaveText(['+ Ajouter un critère', '+ Ajouter un critère']);
         await expect(ecran(page, 'pratique').locator('.vs-criteres-lus')).toHaveCount(0);
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les énoncés, les poids et les cibles terminales se règlent dans l’écran complet.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les énoncés, les poids et les cibles terminales se règlent dans la vue détaillée.');
 
         // 2. Sous la première : le réglage s'ouvre sur une ligne de critère neuve, le curseur dedans ; l'aide B3 se lit.
         await cibleLue(page, 0).locator('[data-action="VueSimple.ajouterCritere"]').click();

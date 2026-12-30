@@ -43,7 +43,7 @@ const section = (repere) => (REMPLACES_28.includes(repere) && REGLAGES_28.find((
     || (REMPLACES_22.includes(repere) && PORTE_STD.find((s) => s.repere === repere))
     || (REMPLACES.includes(repere) && SANS_PAN.find((s) => s.repere === repere)) || SECTIONS.find((s) => s.repere === repere);
 // ↻ 30 déc. 2026 (accueil unique, cadrage validé par Grégoire le 29 déc.) : il n'y a plus de « vue étendue » à nommer ; ces phrases disent « dans l'écran complet ».
-const sansVue = (t) => t.replace(/en vue étendue/g, 'dans l’écran complet');
+const sansVue = (t) => t.replace(/en vue étendue/g, 'dans la vue détaillée');
 const source = (repere) => net(lire(section(repere).fichier));
 
 describe('Renommage « Par sélection de productions » — les vingt textes acceptés le 20 nov. 2026', () => {

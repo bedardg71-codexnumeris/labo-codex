@@ -103,13 +103,13 @@ describe('la démarche à l’accueil', () => {
 });
 
 describe('les mots d’un écran allégé', () => {
-    it('aucune phrase ne nomme une vue : il n’y en a plus qu’une (accueil unique, 30 déc. 2026)', () => {
+    it('les phrases disent « la vue détaillée », le mot du sélecteur (30 déc. 2026) ; ni « vue étendue » ni « vue simple »', () => {
         const mots = tranche(lireSource('js/vue-simple.js'), 'const MOTS', 'Le seul point d\'écriture');
         const simple = tranche(lireSource('js/tableau-cibles.js'), 'simple: Object.freeze({', '})');
         const lignes = (mots + simple).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
-        expect(lignes).not.toMatch(/vue étendue|vue simple/i);
-        expect((lignes.match(/écran complet/g) || []).length).toBeGreaterThan(12);
-        expect(lignes).not.toMatch(/de l’écran complet de|dans l’écran complet dans|(?:en|la|sa) écran/);
+        expect(lignes).not.toMatch(/vue étendue|vue simple|écran complet/i);
+        expect((lignes.match(/vue détaillée/g) || []).length).toBeGreaterThan(12);
+        expect(lignes).not.toMatch(/de la vue détaillée de|dans la vue détaillée dans|(?:le|un|l’)\s?vue/);
     });
 });
 

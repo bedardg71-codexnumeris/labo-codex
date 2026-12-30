@@ -106,6 +106,7 @@
         if (!D.accueilAllege({ choix, vide: D.applicationVide(db.getSync('trimestres', [])), marque: db.getSync(D.CLE_MARQUE, null), pilote })) return;
         ecrire(avecOuSans(null, DEMARCHES[0].id), { discret: true });
         if (window.AccueilOutils) window.AccueilOutils.poserLeDepartAllege();
+        if (window.VuesEcrans) window.VuesEcrans.mettreEnPlace();
     }
 
     /**
@@ -119,6 +120,7 @@
         const depart = avecOuSans(null, DEMARCHES[0].id);
         if (!(CLE in fichier) && String(rangees(lire())) === String(depart.cartes)) await db.remove(CLE);
         if (window.AccueilOutils) await window.AccueilOutils.apresOuvertureDUnCodex(fichier);
+        if (window.VuesEcrans) await window.VuesEcrans.apresOuvertureDUnCodex(fichier);
     }
 
     const choisies = () => (VS() ? rangees(lire()).map(parId).filter(Boolean) : []);

@@ -54,3 +54,23 @@ L'accueil de départ s'écrit une fois, comme un vrai choix (`demarchesAccueil`,
 ## Non éprouvé
 
 Safari et iPad ; un vrai codex ; un codex réellement enregistré par une version précédente (les essais en refabriquent l'état) ; la suite Chromium entière (seuls les bancs touchés ont été joués) ; un lecteur d'écran.
+
+## Ajout du 29 décembre 2026, 23 h 11 : « Vue concise » et « Vue détaillée »
+
+Mots, règle et mémoire décidés par Grégoire (23 h 01 à 23 h 11, « on ajustera à l'usage »).
+
+- Règle : un écran a une vue concise seulement s'il montre nettement plus que ce qu'il faut pour commencer. Trois écrans en ont une : Cadre › Trimestre, Conception › Pratiques, Évaluation › Tableau de notation.
+- Un sélecteur en haut des deux vues remplace « Voir tous les réglages » et « Revenir à l'essentiel ». Par un onglet, la vue concise se pose dans l'onglet : sa barre et ses sous-onglets restent. Par la démarche, la chaîne des étapes suit dans la vue détaillée.
+- Chaque écran rouvre la dernière vue choisie (`vuesDesEcrans`, js/vues-ecrans.js). Jamais choisie : concise pour une personne nouvelle, détaillée pour qui utilise déjà l'application ; par la démarche, concise pour tous.
+- Source et stock : aucune donnée existante n'est réécrite ; la clé ne se pose qu'avec l'accueil de départ d'une personne nouvelle, ou au premier geste.
+
+Suppositions à confirmer :
+
+1. « Note finale » s'ouvre toujours en vue concise, et sa bascule ne se retient pas : sa vue détaillée est le Tableau de notation, sans le bouton « Rendre les notes finales ».
+2. L'onglet « Tableau de notation », en vue concise, montre « Résultats ».
+3. Un lien vers un réglage et un parcours guidé ouvrent la vue détaillée, sans changer le choix. Les services n'ont pas de sélecteur.
+4. Les phrases qui disaient « l'écran complet » disent « la vue détaillée ».
+
+Limites : par la démarche, le sélecteur descend de 48 px dans la vue détaillée, la barre des sous-onglets y paraissant ; dans Cadre › Trimestre, la chaîne de la démarche se tient au-dessus de celle du Cadre.
+
+Preuves, sous Chromium : `vues-concise-detaillee-2026-12-30.spec.js` (10 essais, contre-épreuve faite), bancs voisins accordés. Rouges restants, identiques avant ce lot : `fiche-composee` D ; `vue-simple-modeles-actuels-epingles`, écran « résultats », deux écarts de plateforme (un pixel, « Ctrl+Z »). Safari et l'iPad : pas éprouvés.

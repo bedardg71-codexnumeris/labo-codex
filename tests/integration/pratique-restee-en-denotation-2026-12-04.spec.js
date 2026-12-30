@@ -43,6 +43,8 @@ async function espaceNeuf(page) {
     await page.fill('#vs-liste', LISTE);
     await page.locator('[data-action="VueSimple.creerClasse"]').click();
     await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
+    // ↻ 30 déc. 2026 : une personne nouvelle arrive par l'onglet dans la vue concise ; ce banc juge la vue détaillée, choisie d'avance.
+    await page.evaluate(() => window.VuesEcrans.choisir('conception-pratiques-notation', 'detaillee'));
     await page.locator('button[data-onglet="conception"]').click();
     await page.getByRole('button', { name: 'Pratiques', exact: true }).first().click();
     // ↻ #1350 (24 déc. 2026) : l'arrivée dans la page (`initialiserModulePratiquesMateriel`, lancée 100 ms après le

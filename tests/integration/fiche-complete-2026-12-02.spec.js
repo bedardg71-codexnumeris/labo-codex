@@ -48,6 +48,8 @@ async function espaceNeuf(page) {
 }
 
 const pratiques = async (page) => {
+    // ↻ 30 déc. 2026 : une personne nouvelle arrive par l'onglet dans la vue concise ; ce banc juge la vue détaillée, choisie d'avance.
+    await page.evaluate(() => window.VuesEcrans.choisir('conception-pratiques-notation', 'detaillee'));
     await page.locator('button[data-onglet="conception"]').click();
     await page.getByRole('button', { name: 'Pratiques', exact: true }).first().click();
     await expect(page.locator('[data-action="creerNouvellePratique"]')).toBeVisible();
@@ -55,6 +57,8 @@ const pratiques = async (page) => {
 const tableau = async (page) => {
     await page.locator('button[data-onglet="evaluations"]').click();
     await page.getByRole('button', { name: 'Tableau de notation', exact: true }).first().click();
+    // ↻ 30 déc. 2026 : une personne nouvelle arrive par l'onglet dans la vue concise ; ce banc juge la vue détaillée.
+    { const detaillee = page.locator('#evaluations-tableau .vc-choix').filter({ hasText: 'Vue détaillée' }); if (await detaillee.isVisible()) await detaillee.click(); }
     await expect(page.locator('#evaluations-tableau .tn-titre')).toBeVisible();
 };
 
@@ -99,7 +103,7 @@ test('A · le chemin du testeur : le tableau nomme la condition et le geste ; «
     await expect(page.locator('#evaluations-tableau .tn-etat-vide')).toContainText(GESTE);
     // La vue simple, pour la même pratique : la même condition, le même geste.
     await versLEtape(page, 'pratique');
-    await expect(page.locator('#simple-pratique-contenu .vs-etat')).toHaveText('Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit dans l’écran complet. Pour inscrire tes résultats ici, ouvre sa fiche dans l’écran complet et choisis « En points » sous « L’inscription des résultats ».');
+    await expect(page.locator('#simple-pratique-contenu .vs-etat')).toHaveText('Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit dans la vue détaillée. Pour inscrire tes résultats ici, ouvre sa fiche dans la vue détaillée et choisis « En points » sous « L’inscription des résultats ».');
 
     // Le geste : la porte de la fiche, puis « En points ».
     await tableau(page);
@@ -276,6 +280,6 @@ test('D · une pratique à deux blocs : l\'écran simple n\'offre plus de régle
     await versLEtape(page, 'pratique');
     await expect(page.locator('#vs-bloc-regle')).toBeVisible();
     await expect(page.locator('#vs-bloc-regle [data-action="VueSimple.regler"]')).toHaveCount(0);
-    await expect(page.locator('#vs-bloc-regle')).toContainText('La règle de cette pratique se change dans l’écran complet.');   // ↻ 6 déc. 2026 (Grégoire, 3 h 10) : retour à la phrase d'avant le lot
+    await expect(page.locator('#vs-bloc-regle')).toContainText('La règle de cette pratique se change dans la vue détaillée.');   // ↻ 6 déc. 2026 (Grégoire, 3 h 10) : retour à la phrase d'avant le lot
     expect(erreurs).toEqual([]);
 });

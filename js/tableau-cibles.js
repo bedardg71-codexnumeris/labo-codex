@@ -176,15 +176,15 @@
         observer: 'Observer',
         // VUE SIMPLE (21 nov. 2026, « Par standards » à l'essai) : mots PROPOSÉS (TEXTES-2026-11-21-par-standards-vue-simple.md).
         simple: Object.freeze({
-            introuvable: 'Les cibles de cette pratique sont introuvables dans ce trimestre. Elles se règlent dans l’écran complet.',
+            introuvable: 'Les cibles de cette pratique sont introuvables dans ce trimestre. Elles se règlent dans la vue détaillée.',
             aucuneCible: 'Ta pratique n’a pas encore de cible. Écris tes cibles : une par ligne.',
             aucuneCibleLien: 'Écrire mes cibles',
-            sansEchelle: 'L’échelle de cette pratique est introuvable dans ce trimestre : elle se règle dans l’écran complet.',
+            sansEchelle: 'L’échelle de cette pratique est introuvable dans ce trimestre : elle se règle dans la vue détaillée.',
             choisisNiveau: 'Choisis un niveau : touche une tuile.',
             date: 'L’inscription prend la date d’aujourd’hui.',
             derniere: 'Dernière inscription',
-            toutHistorique: 'Toutes les inscriptions de cette cible se lisent dans l’écran complet.',
-            annulee: 'Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de l’écran complet.'
+            toutHistorique: 'Toutes les inscriptions de cette cible se lisent dans la vue détaillée.',
+            annulee: 'Inscription annulée. Rien ne s’efface : elle reste, barrée, dans l’historique de la vue détaillée.'
         })
     });
 

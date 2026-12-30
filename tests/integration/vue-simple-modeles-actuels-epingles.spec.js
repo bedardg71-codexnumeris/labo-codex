@@ -56,6 +56,11 @@ import { versLEtape } from './harness/etapes.js';
 // `BibliothequeIA.zipDeLaSection` et `BibliothequeIA.copierDeLaSection` (avant : `SkillPratiqueNotation.…`). Mêmes mots.
 // Le HTML de cet écran ne porte aucune mesure en pixels. À rejouer sous WebKit au verdict du Mac.
 //
+// ↻ 30 déc. 2026 (accueil unique) — l'écran « pratique » SEUL repris, à la main : le bouton « Ouvrir le tableau » de son bas
+// est parti le 29 déc., « Étape suivante », sous la chaîne, l'a remplacé. Écran « note » de la cumulative : « Rendre les notes finales »
+// et « Résultats encore à saisir : 3. » (choix de Grégoire, 29 déc., 21 h 15). Sous Chromium, l'écran « résultats » garde ses deux écarts de
+// plateforme (un pixel, « Ctrl+Z »), déjà nommés plus haut : la référence y reste celle de WebKit.
+//
 // ↻ 23 déc. 2026 (assemblage de la 1.288.0) — l'écran « accueil » SEUL repris, à la main : le lien « Guides pédagogiques »
 // mène à `suivi|suivi-depistage` (avant : la page Observation de Labo ; lot D, #1381). Seul écart mesuré sous WebKit Linux.
 //
@@ -112,7 +117,7 @@ async function releve(page, nom) {
         });
         // ↻ 30 déc. 2026 (accueil unique) : ce qui entoure les écrans depuis le 29 déc. (chaîne, dates, « Étape suivante », passage)
         // est jugé par accueil-demarches-2026-12-29.spec.js ; ici, le corps des écrans seul. L'accueil de la vue simple n'existe plus.
-        copie.querySelectorAll('.vs-chaine, .vs-dates, .vs-suite, .vs-passage').forEach((n) => n.remove());
+        copie.querySelectorAll('.vs-chaine, .vs-dates, .vs-suite, .vc-tete').forEach((n) => n.remove());
         copie.querySelectorAll('.vs-etapes').forEach((l) => { l.className = l.className.replace(/vs-etapes--(deux|trois)/, 'vs-etapes--N'); });
         return copie.innerHTML;
     }, ACTUELS);

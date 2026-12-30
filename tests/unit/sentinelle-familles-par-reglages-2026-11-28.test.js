@@ -442,7 +442,7 @@ describe('E · les quatorze textes de Grégoire, chacun à sa source', () => {
         const PARTIS_LE_29 = ['V1', 'V3', 'V7'];
         // ↻ 4 déc. 2026 au soir (retouche de l'assistant, règle de l'application « étudiant·e », jamais « élève ») : au
         // récapitulatif, « tes élèves » devient « tes étudiant·es ». Le fichier de textes validé reste intact.
-        const duSoir = (s, t) => ((s.repere === 'R11' || s.repere === 'A1') ? t.replace('tes élèves', 'tes étudiant·es') : t).replace('en vue étendue', 'dans l’écran complet');   // ↻ 30 déc. 2026 : plus de vue à nommer (accueil unique)
+        const duSoir = (s, t) => ((s.repere === 'R11' || s.repere === 'A1') ? t.replace('tes élèves', 'tes étudiant·es') : t).replace('en vue étendue', 'dans la vue détaillée');   // ↻ 30 déc. 2026 : plus de vue à nommer (accueil unique)
         // ↻ Lot « points i » (2 déc. 2026) : R13 et R14 étaient deux puces de la fiche « i » `construction-pratiques`, partie du catalogue.
         const PARTIS_LE_2_DEC = ['R13', 'R14'];
         // ↻ 8 déc. 2026 (les « i » tranchés par Grégoire) : R4 et R5 passent de la note des Pratiques à la bulle

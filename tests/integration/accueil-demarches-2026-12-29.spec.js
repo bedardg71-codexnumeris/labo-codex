@@ -10,7 +10,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 // (unit/accueil-demarches-2026-12-29.test.js) ; ce banc suit la démarche PAR L'INTERFACE, dans la vue étendue :
 //   · sans démarche choisie, l'accueil d'avant ; elle s'ajoute et se retire dans la banque ;
 //   · les quatre étapes ouvrent les écrans allégés, « Accueil » reste marqué, la vue de l'appareil n'est pas choisie ;
-//   · « Voir tous les réglages » et « Revenir à l'essentiel », un écran à la fois ;
+//   · le sélecteur « Vue concise » / « Vue détaillée » (↻ 30 déc. 2026), un écran à la fois ;
 //   · la ligne des dates, puis le repli, l'agenda devant ;
 //   · au rechargement ; anonymisé ; aux largeurs de l'iPad et d'un téléphone.
 // Noms fictifs. Captures : CAPTURES_DEMARCHES=<dossier>.
@@ -118,7 +118,7 @@ test('une date changée s’enregistre comme au Cadre, et garde le reste du cadr
     await expect(page.locator('#vs-dates-retour')).toContainText('Ces dates ne se suivent pas');
     expect(await cadre(page)).toMatchObject({ dateDebut: '2031-01-20', finCours: '', remiseNotes: '2031-06-02' });
     // le Cadre, ouvert ensuite, montre la même date
-    await geste(page, 'Voir tous les réglages').click();
+    await geste(page, 'Vue détaillée').click();
     await expect(page.locator('#v2-debutTrimestre')).toHaveValue('2031-01-20');
     await expect(page.locator('#v2-remiseNotes')).toHaveValue('2031-06-02');
 });
@@ -222,22 +222,26 @@ test('de la liste à la note : les écrans allégés sous la barre complète, le
     await expect(chaine.nth(0)).toHaveClass(/bc-complet/);
     await expect(pleins(page, 'classe')).toHaveText(['Étape suivante : ta pratique de notation']);
     await capture(page, 'classe');
-    await geste(page, 'Voir tous les réglages').click();
+    await geste(page, 'Vue détaillée').click();
     await expect(page.locator('#calendrier-trimestre')).toBeVisible();
-    await expect(page.locator('#calendrier-trimestre .vs-revenir')).toHaveCount(2);
+    await expect(page.locator('#calendrier-trimestre > .vc-tete .vs-chaine .bc-etape')).toHaveCount(4);
     await capture(page, 'classe-complet');
-    await geste(page, 'Revenir à l’essentiel').click();
+    await geste(page, 'Vue concise').click();
     await expect(page.locator('#simple-classe-contenu')).toBeVisible();
-    await expect(page.locator('.vs-revenir')).toHaveCount(0);
+    await expect(page.locator('.sous-section > .vc-tete')).toHaveCount(0);
 
-    // sorti de l'écran complet par sa barre, le retour ne s'offre plus
-    await geste(page, 'Voir tous les réglages').click();
-    await expect(page.locator('#calendrier-trimestre .vs-revenir')).toHaveCount(2);
+    // sorti de la vue détaillée par sa barre, la chaîne ne suit plus
+    await geste(page, 'Vue détaillée').click();
+    await expect(page.locator('#calendrier-trimestre > .vc-tete .vs-chaine .bc-etape')).toHaveCount(4);
     await page.locator('.sous-navigation').getByText('Calendrier', { exact: true }).click();
-    await expect(page.locator('.vs-revenir')).toHaveCount(0);
+    await expect(page.locator('.sous-section > .vc-tete')).toHaveCount(0);
+    // la démarche rouvre la dernière vue choisie : la détaillée, avec sa chaîne ; puis la concise, choisie à son tour
     await page.evaluate(() => VueSimple.aller('classe'));
+    await expect(page.locator('#calendrier-trimestre > .vc-tete .bc-etape')).toHaveCount(4);
+    await geste(page, 'Vue concise').click();
+    await expect(page.locator('#simple-classe-contenu')).toBeVisible();
 
-    // 2. La pratique, par « Étape suivante » ; l'écran complet ouvre SA fiche
+    // 2. La pratique, par « Étape suivante » ; la vue détaillée ouvre SA fiche
     await suivante(page).click();
     await creerLaPratique(page);
     await expect(pleins(page, 'pratique')).toHaveText(['Étape suivante : tes résultats']);
@@ -247,22 +251,22 @@ test('de la liste à la note : les écrans allégés sous la barre complète, le
     await expect(suivante(page)).toHaveCount(1);
     await expect(page.locator('#simple-pratique-contenu')).not.toContainText(/vue étendue|vue simple/);
     await capture(page, 'pratique');
-    await geste(page, 'Voir tous les réglages').click();
+    await geste(page, 'Vue détaillée').click();
     await expect(page.locator('#conception-pratiques-notation')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.getElementById('conception-pratiques-notation').innerText.includes('Informations de base'))).toBe(true);
-    await expect(page.locator('#conception-pratiques-notation .vs-revenir')).toHaveCount(2);
+    await expect(page.locator('#conception-pratiques-notation > .vc-tete .vs-chaine .bc-etape')).toHaveCount(4);
     await capture(page, 'pratique-complet');
-    await geste(page, 'Revenir à l’essentiel').click();
+    await geste(page, 'Vue concise').click();
     await expect(page.locator('#vs-bloc-cibles')).toBeVisible();
 
     // 3. Les résultats : un seul tableau, dans l'écran affiché
     await suivante(page).click();
     await expect(page.locator('#vs-tableau-hote')).toContainText('Albatros');
     await capture(page, 'resultats');
-    await geste(page, 'Voir tous les réglages').click();
+    await geste(page, 'Vue détaillée').click();
     await expect(page.locator('#tableau-notation-hote')).toContainText('Albatros');
     await expect(page.locator('#vs-tableau-hote')).toBeEmpty();
-    await geste(page, 'Revenir à l’essentiel').click();
+    await geste(page, 'Vue concise').click();
     await expect(page.locator('#vs-tableau-hote')).toContainText('Albatros');
     // quitté par la barre du haut, l'écran allégé rend le tableau
     await auClicDeLaBarre(page, 'accueil');
@@ -340,7 +344,7 @@ for (const [largeur, clair] of [[1180, true], [820, false], [820, true], [390, t
         await page.locator('#simple-classe-contenu .vs-chaine .bc-etape').nth(1).click();
         await creerLaPratique(page);
         await capture(page, `pratique-${largeur}-${clair ? 'clair' : 'sombre'}`);
-        expect(await petites('#simple-pratique-contenu .vs-chaine button, .vs-passage button')).toEqual([]);
+        expect(await petites('#simple-pratique-contenu .vs-chaine button, .vc-selecteur button')).toEqual([]);
         await poserLesDates(page);
         await expect(demarche(page)).toHaveClass(/aud-demarche--repliee/);
         await capture(page, `repliee-${largeur}-${clair ? 'clair' : 'sombre'}`);

@@ -40,6 +40,8 @@ async function espaceNeuf(page) {
 
 /** Le chemin d'une personne : vue étendue › Conception › Pratiques › « + Nouvelle pratique » › « Modèle cumulatif ». */
 async function modeleCumulatif(page) {
+    // ↻ 30 déc. 2026 : une personne nouvelle arrive par l'onglet dans la vue concise ; ce banc juge la vue détaillée, choisie d'avance.
+    await page.evaluate(() => window.VuesEcrans.choisir('conception-pratiques-notation', 'detaillee'));
     await page.locator('button[data-onglet="conception"]').click();
     await page.getByRole('button', { name: 'Pratiques', exact: true }).first().click();
     await page.locator('[data-action="creerNouvellePratique"]').click();
