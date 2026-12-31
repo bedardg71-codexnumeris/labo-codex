@@ -143,7 +143,7 @@ Lancé à 12 h 42, fini à 15 h 52. Un demi-morceau à la fois, sous `caffeinate
 | `pied-de-page-et-assistance`, quatre formes | pas jouées sous ce titre : l'essai s'appelle maintenant « Parcours assistés », et ses quatre formes sont vertes |
 | `accueil-epure`, « pied de page : deux moitiés… » | pas joué : ce titre n'existe plus |
 
-Onze sont donc verts au premier essai et peuvent sortir de la base ; les cinq titres périmés aussi. Restent `je-regarde-recevoir` B à 820 × 1180 et, par prudence, `nous-faisons-recevoir` à 1180 × 820.
+Douze sont donc verts au premier essai et peuvent sortir de la base ; les cinq titres périmés aussi. Restent `je-regarde-recevoir` B à 820 × 1180 et, par prudence, `nous-faisons-recevoir` à 1180 × 820.
 
 ## 5. Points d'attention du mandat
 
