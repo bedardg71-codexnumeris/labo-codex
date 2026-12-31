@@ -350,14 +350,17 @@ test('10 · le journal des installations : une tentative complète, une refusée
         res.writeHead(500); res.end(); return true;
     });
     await verifier(page);
-    await expect.poll(async () => (await journal()).length, { timeout: 60000 }).toBe(2);
+    // La page s'inscrit d'elle-même quelques secondes après son chargement (`inscrireAuRepos`) : si cela tombe après la
+    // publication de N+1, le navigateur tente l'installation une seconde fois, et le journal porte deux échecs (Mac de
+    // GitHub, 31 déc. 2026 : deux lignes à une seconde d'écart). L'essai juge la première tentative refusée, et admet la reprise.
+    await expect.poll(async () => (await journal()).length, { timeout: 60000 }).toBeGreaterThanOrEqual(2);
     await expect.poll(async () => (await journal())[1].issue, { timeout: 60000 }).toBe('echec');
     lu = await journal();
     expect(lu[1]).toMatchObject({ build: V2.build, beta: V2.beta, issue: 'echec', sur: reserveDe(pubN1).fichiers.length });
     expect(lu[1].motif).toContain('/js/pack-demo-10.js refusé (réponse 500)');
     expect(lu[1].ranges).toBeLessThan(lu[1].sur);
-    // La liste est relue jusqu'à ne tenir que l'ancienne réserve : lue une seule fois juste après « echec », elle a rougi
-    // 1 fois sur 7 sur une machine chargée (31 déc. 2026 ; ce qu'elle tenait alors n'a pas été relevé).
+    // La liste est relue jusqu'à ne tenir que l'ancienne réserve : pendant une reprise, la réserve neuve se remplit de nouveau,
+    // puis elle est jetée (lue une seule fois juste après « echec », la liste a rougi 1 fois sur 7 sur une machine chargée).
     await expect.poll(() => nomsDesReserves(page), { message: 'le journal n\'est pas une réserve : `activer` ne le jette pas ; la réserve refusée ne reste pas' }).toEqual([nomDe(pubN)]);
 
     // Le rapport de bug : la plus récente d'abord.
@@ -367,9 +370,10 @@ test('10 · le journal des installations : une tentative complète, une refusée
     await expect.poll(() => page.locator('#rapportBugTexte').textContent(), { timeout: 15000 }).toContain(V2.build + ' (' + V2.beta + ')');
     const rapport = await page.locator('#rapportBugTexte').textContent();
     const section = rapport.split(titre)[1].split('\n\n')[0].split('\n');
-    expect(section).toHaveLength(2);
-    expect(section[0]).toMatch(new RegExp('^build ' + V2.build + ' \\(' + V2.beta.replace(/\./g, '\\.') + '\\), .* : échec après \\d+ s, \\d+ fichiers sur ' + lu[1].sur + ' \\(.*pack-demo-10\\.js refusé'));
-    expect(section[1]).toMatch(new RegExp('^build ' + reserveDe(pubN).build + ' .* : complète en '));
+    expect(section.length).toBeGreaterThanOrEqual(2);
+    section.slice(0, -2).forEach((ligne) => expect(ligne, 'une reprise du navigateur : même build').toMatch(new RegExp('^build ' + V2.build + ' ')));
+    expect(section[section.length - 2]).toMatch(new RegExp('^build ' + V2.build + ' \\(' + V2.beta.replace(/\./g, '\\.') + '\\), .* : échec après \\d+ s, \\d+ fichiers sur ' + lu[1].sur + ' \\(.*pack-demo-10\\.js refusé'));
+    expect(section[section.length - 1]).toMatch(new RegExp('^build ' + reserveDe(pubN).build + ' .* : complète en '));
 
     // Une tentative que le navigateur a interrompue reste « en cours » : la page le dit, sans confondre avec la dernière.
     const lignes = await page.evaluate(() => window.reserveHorsLigne.direLeJournal([
