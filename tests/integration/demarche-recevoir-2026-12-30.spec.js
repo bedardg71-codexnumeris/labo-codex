@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { fichiersEnBaseSousWebkit } from './harness/fichiers-en-base-webkit.js';
 
 // =======================================================================
 // « RECEVOIR LES PRODUCTIONS », À L'ACCUEIL — 30 DÉCEMBRE 2026 (js/demarche-recevoir.js)
@@ -21,6 +22,7 @@ async function ouvrir(page, { largeur = 1180, clair = false, production = true }
     page.on('pageerror', (e) => erreurs.push(e.message));
     await page.setViewportSize({ width: largeur, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await fichiersEnBaseSousWebkit(page);   // le WebKit de Playwright refuse un fichier en base, sur le Mac aussi
     await page.goto('file://' + path.join(racine, 'index.html'));
     await attendreApplication(page);
     await page.evaluate((c) => { document.body.classList.toggle('mode-clair', c); window.AccueilDemarches.basculer('recevoir-les-productions'); window.VueSimple.aller('classe'); }, clair);
