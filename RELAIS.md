@@ -7,6 +7,22 @@
 
 ---
 
+## 31 DÉC. 2026, 9 H (Claude Code, nuage) : **1.317.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `966dfd3fc`
+
+Mandat : `plans de travail/MANDAT-2026-12-30-assemblage-1.317.0.md` (Grégoire, 31 déc., 6 h 01 : « Oui feu vert » si Safari est vert ; puis, le défaut ci-dessous connu, « Publier, corriger dans la 1.318 »). **`assemblage/1.317.0-2026-12-30` est sur `main`** (build 1230-2225). Rapport : `plans de travail/RAPPORT-2026-12-31-assemblage-1.317.0.md`. ⚠ La version suivante (1.318.0) part de ce `main`. Playwright 1.66.1 (369) reste à part.
+
+- **Contenu** : démarches « Préparer une production » (402), « Recevoir les productions » (405) et « Mettre ta classe en place » (406) ; espaces nommés des services d'aide (403) ; parcours « Choisir ta pratique de notation » et fiche « Mettre tes données à l'abri » (404) ; Réglages › Préférences (407) et › Données (408) ; logo au pied des accueils (409) ; Aide de la grille et de la cartouche.
+- **Corrigé à l'assemblage** : le menu « Jour » à 22 px sous Safari du Mac ; un écran vide quand on quittait Annoter pendant qu'une production évaluée s'ouvrait.
+- **DÉFAUT CONNU, publié en le sachant** : dans « Préparer une production », la pondération tapée très vite après le choix du type peut s'effacer (rapport, § 5). Correctif écrit et éprouvé sous Chromium : `lot/ponderation-gardee`, À JOINDRE À LA 1.318.0.
+- **À surveiller** : `demarche-grille:306`, un clic sur l'étape 1 sans effet une fois, puis vert 10 fois sur 10 (cause non établie).
+- **Verdict** : 3 013 essais, 2 979 verts, 21 au second essai, 13 rouges connus, 0 neuf, 96 sautés. Vitest 17 657. Un seul redémarrage : la liste courte avant le verdict a suffi.
+- **À savoir pour les bancs** : le WebKit de Playwright refuse un fichier en base, sur le Mac aussi ; un banc qui importe prend `harness/fichiers-en-base-webkit.js`.
+- **BACKLOG** : #1426 et #1427 fermées.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Non couvert par le verdict** : Safari réel, l'iPad, un vrai ZIP de Léa dans « Recevoir les productions », des données réelles.
+
+---
+
 ## 30 DÉC. 2026, 22 H 30 (Claude Code, nuage) : **1.316.0 SUR `main`, avec tout le contenu de la 1.315.0** — verdict WebKit complet du Mac VERT sur `0f24db91c`
 
 Mandat : `plans de travail/MANDAT-2026-12-30-assemblage-1.316.0.md` (Grégoire, 30 déc. : mise en ligne si Safari est vert, 14 h 18 ; « Un seul verdict pour la 1.315 et la 1.316 », 16 h 06 ; Nouvelles des deux versions validées). **`assemblage/1.316.0-2026-12-30` est sur `main`** (build 1230-1656). La 1.315.0 n'a jamais été servie seule. Rapport : `plans de travail/RAPPORT-2026-12-30-assemblage-1.316.0.md`. ⚠ La version suivante (1.317.0) part de ce `main`. Playwright 1.66.1 (369) reste à part ; le Mac est libre pour elle.
