@@ -154,6 +154,13 @@ describe('2 · ce qui est lu', () => {
         expect(lus(banc('sommative', { productions: [prod(1), prod(2)], copies: [copie(ALICE, 1), copie(ALICE, 2), copie(BOREAL, 1)] }), BOREAL)).toContain('D1 1');
     });
 
+    it('un travail noté sans être verrouillé n’est pas « non remis » ; marqué non remis, il l’est', () => {
+        const deux = [prod(1), prod(2)], alice = [copie(ALICE, 1), copie(ALICE, 2), copie(BOREAL, 1)];
+        const avec = (extra) => lus(banc('sommative', { productions: deux, copies: [...alice, copie(BOREAL, 2, 70, { verrouillee: false, ...extra })] }), BOREAL);
+        expect(avec({})).toContain('F1 2');
+        expect(avec({ statutRemise: 'non-remis' })).toContain('D1 1');
+    });
+
     it('les présences : la fiche de l’élève seulement ; non saisie n’est pas une absence ; une compensation comble', () => {
         const b = avecSeances('sommative', {}, { [ALICE]: [2, 2, 2, 2, 2, 2], [BOREAL]: [2, 2, 2, 2, null, null], [CHLOE]: [2, 0, 2, 2, 0, 2] });
         expect(lus(b, ALICE)).toContain('F4 5');

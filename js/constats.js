@@ -270,6 +270,7 @@
             echeances: new Map(productions.map((p) => [p.id, window.obtenirEcheanceEffective(p, groupeCours)]).filter(([, e]) => e.assignee && e.date).map(([id, e]) => [id, _jour(e.date)])),
             resultats: _resultatsParEleve(evaluations, productions),
             seances: window.seancesSaisiesParEleve(),
+            notees: new Set(evaluations.filter((e) => e && window.evaluationCompteCommeRemise(Object.assign({}, e, { verrouillee: true }), evaluations)).map((e) => `${e.etudiantDA}|${e.productionId}`)),
             traces,
             tracesDuGroupe: obtenirEtudiantsCoursActif().flatMap((e) => traces.get(String(e.da)) || []),
             seuils: { reussite: window.ligneDeReussite(reperes), maitrise: reperes.maitrise },
@@ -292,13 +293,15 @@
 
     /**
      * Le détail même de l'indice C (`obtenirDetailsCompletion`), sans les travaux dont l'échéance n'est pas passée : ils ne sont
-     * pas « non remis ». L'indice C, lui, ne change pas.
+     * pas « non remis ». L'indice C, lui, ne change pas. Un travail noté sans être verrouillé est remis (31 déc. 2026) : dire
+     * « non remis » d'une copie qui porte une note serait faux.
      */
     function _travauxDe(da, fonds) {
         const details = window.obtenirDetailsCompletion(da);
         if (!details || !Array.isArray(details.productions)) return null;
-        const dus = details.productions.filter((p) => p.remis || !(fonds.echeances.get(p.id) > fonds.aujourdhui));
-        return { remis: dus.filter((p) => p.remis).length, total: dus.length };
+        const remis = (p) => p.remis || fonds.notees.has(`${da}|${p.id}`);
+        const dus = details.productions.filter((p) => remis(p) || !(fonds.echeances.get(p.id) > fonds.aujourdhui));
+        return { remis: dus.filter(remis).length, total: dus.length };
     }
 
     /**
