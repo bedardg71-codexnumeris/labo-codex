@@ -106,13 +106,34 @@
     const CHAMP_CONFIGPAN_MORT = 'configPAN';
 
     /**
+     * 1.318.1 (C1) : en 1.0, « Activer cette pratique » n'écrivait QUE `modalitesEvaluation.pratique` ; les groupes gardaient
+     * `pratiqueId: null`. La purge effaçait donc le seul endroit où le choix était écrit : plus de pratique, plus de notes. On
+     * le reporte sur les groupes avant d'effacer, à deux conditions : la pratique nommée existe dans la bibliothèque, et AUCUN
+     * groupe du trimestre n'en a une (sinon les groupes font foi, et un groupe sans pratique l'est peut-être exprès).
+     */
+    function _reporterPratiqueSurLesGroupes(tid, m) {
+        const cleGroupes = tid + '_groupesCours';
+        const groupes = db.getSync(cleGroupes, null);
+        if (!Array.isArray(groupes) || groupes.length === 0 || groupes.some((g) => g && g.pratiqueId)) return;
+        const siennes = db.getSync(tid + '_pratiquesConfigurables', null);
+        const pratiques = Array.isArray(siennes) ? siennes : db.getSync('pratiquesConfigurables', null);
+        if (!Array.isArray(pratiques)) return;
+        // Accès dynamique, comme CHAMPS_MIROIRS_MORTS : une reprise d'ancien codex, pas un lecteur du miroir.
+        const id = ['pratique', 'pratiqueId'].map((champ) => m[champ]).find((x) => x && pratiques.some((p) => p && p.id === x));
+        if (!id) return;
+        db.setSync(cleGroupes, groupes.map((g) => (g ? Object.assign({}, g, { pratiqueId: id }) : g)));
+        const actif = db.getSync('groupeCoursActif', null);
+        if (actif && actif.trimestreId === tid && !actif.pratiqueId) db.setSync('groupeCoursActif', Object.assign({}, actif, { pratiqueId: id }));
+    }
+
+    /**
      * Purge les champs legacy des modalités de CHAQUE trimestre :
      *  - `dureePeriodeMinutes` (Lot 3) — valeur rapatriée dans la clé
      *    `dureePeriode` (domaine horaire, SSOT Lot 0) si elle n'y est pas
      *    déjà ; la clé existante a toujours priorité, jamais d'écrasement ;
      *  - `pratiqueId` / `approcheEvaluation` (Lot 2-a) et `pratique`
-     *    (Lot 2-b2) — miroirs morts, supprimés sans rapatriement (leur SSOT
-     *    vit ailleurs) ;
+     *    (Lot 2-b2) — miroirs morts, supprimés (leur SSOT vit ailleurs), après
+     *    report sur les groupes d'un codex de la 1.0 (voir ci-dessus) ;
      *  - `configPAN` en ENTIER (#353, 10 août 2026) — miroir mort. #328 L2-c
      *    n'en retirait que `jetons` parce que `portfolio` avait encore des
      *    lecteurs ; G2-b (#436, 9 août) a retiré les derniers. Aucun
@@ -144,6 +165,7 @@
                 delete m.dureePeriodeMinutes;
                 modifie = true;
             }
+            _reporterPratiqueSurLesGroupes(t.id, m);
             for (const champ of CHAMPS_MIROIRS_MORTS) {
                 if (champ in m) {
                     delete m[champ];

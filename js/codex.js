@@ -1356,6 +1356,7 @@ async function chargerCodex(fichierZip) {
     // #1118 (1.288, lot A) : un codex d'avant les défauts éteints garde RàI et SOLO allumés.
     _garderRaiEtSoloDUnCodexDAvant(donnees, manifeste, await db.get('preferencesUtilisateur', null));
 
+    var temoinsDAvant = await _lireLesTemoinsDAvant(donnees);
     await _marquerLOuvertureEnCours(fichierZip.name);
 
     // #1184 : les clés `_…` restent à l'appareil, sauf la marque des archives.
@@ -1401,6 +1402,12 @@ async function chargerCodex(fichierZip) {
     await _drapeau684SuitLeCodex(donnees);
     await _drapeauDesModelesSuitLeCodex(donnees);
     await _effacerLeTravailAnnonce(travailDAvant, donnees);
+
+    // 2 bis. Première vérification d'écriture, AVANT la synchronisation du cache : celle-ci réémet `db-ready`, et les
+    // mises à niveau du démarrage réécrivent alors les groupes ou les productions d'un ancien codex (1.318.1, C1).
+    await db.flush();
+    var ecartsPersistance = await _verifierEcritureTemoins(donnees);
+    if (ecartsPersistance.length > 0) await _reecrireLesTemoins(donnees, ecartsPersistance);
 
     // 3. Synchroniser le cache localStorage
     _majProgression(35, 'Synchronisation du cache…');
@@ -1498,15 +1505,14 @@ async function chargerCodex(fichierZip) {
     // pas (ou une copie périmée qui survit en IDB) ressuscite un ancien état
     // au prochain rechargement — ça ne doit JAMAIS passer sous silence.
     _majProgression(96, 'Vérification de la persistance…');
+    // 1.318.1 (C1) : une clé que la mise à niveau vient de réécrire diffère du fichier sans être périmée. La « corriger »
+    // annulait la mise à niveau, parfois pour toujours (la pratique d'un codex de la 1.0). Est périmé ce qui manque ou ce qui
+    // est redevenu l'état d'AVANT l'ouverture, le cas de l'incident.
     await db.flush();
-    var ecartsPersistance = await _verifierEcritureTemoins(donnees);
+    ecartsPersistance = await _verifierEcritureTemoins(donnees, null, temoinsDAvant);
     if (ecartsPersistance.length > 0) {
         // Une seule retentative ciblée, puis alerte honnête.
-        console.warn('[Codex] Persistance non confirmée pour : ' + ecartsPersistance.join(', ') + ' — retentative.');
-        for (var ep = 0; ep < ecartsPersistance.length; ep++) {
-            await db.set(ecartsPersistance[ep], donnees[ecartsPersistance[ep]]);
-        }
-        await db.flush();
+        await _reecrireLesTemoins(donnees, ecartsPersistance);
         ecartsPersistance = await _verifierEcritureTemoins(donnees, ecartsPersistance);
     }
     if (ecartsPersistance.length > 0) {
@@ -2894,6 +2900,29 @@ function _fenetreModeleAnterieur(detection, geste, nomFichier, noms) {
     };
 }
 
+/** Les clés témoins présentes dans un jeu de données : `trimestres` et, par trimestre, le cœur du modèle. */
+function _clesTemoins(donnees) {
+    var suffixes = ['productions', 'evaluationsSauvegardees', 'groupesCours', 'groupeEtudiants'];
+    return Object.keys(donnees).filter(function(k) {
+        return k === 'trimestres' || suffixes.some(function(s) { return k.endsWith('_' + s); });
+    });
+}
+
+/** Les témoins tels qu'ils sont à l'appareil avant l'ouverture, en JSON : c'est à eux qu'on reconnaît une copie périmée. */
+async function _lireLesTemoinsDAvant(donnees) {
+    var avant = {};
+    var cles = _clesTemoins(donnees);
+    for (var i = 0; i < cles.length; i++) avant[cles[i]] = JSON.stringify(await db.get(cles[i], null));
+    return avant;
+}
+
+/** Une retentative ciblée sur les témoins que la relecture n'a pas confirmés. */
+async function _reecrireLesTemoins(donnees, cles) {
+    console.warn('[Codex] Persistance non confirmée pour : ' + cles.join(', ') + ' — retentative.');
+    for (var i = 0; i < cles.length; i++) await db.set(cles[i], donnees[cles[i]]);
+    await db.flush();
+}
+
 /**
  * Vérifie que les clés TÉMOINS du modèle relues depuis le stockage persistant
  * correspondent à ce qui vient d'être écrit (#335 Lot C, 11 juin 2026).
@@ -2907,31 +2936,22 @@ function _fenetreModeleAnterieur(detection, geste, nomFichier, noms) {
  *
  * @param {Object} donnees - dataset qui vient d'être écrit (état attendu)
  * @param {string[]} [cibles] - restreindre la vérification à ces clés
+ * @param {Object} [avant] - les témoins d'avant l'ouverture (JSON) ; une valeur présente, différente du fichier ET
+ *        différente d'avant vient de la mise à niveau : ce n'est pas un écart
  * @returns {Promise<string[]>} clés dont la relecture ne correspond pas
  */
-async function _verifierEcritureTemoins(donnees, cibles) {
-    var SUFFIXES_TEMOINS = ['productions', 'evaluationsSauvegardees', 'groupesCours', 'groupeEtudiants'];
-    var temoins;
-    if (Array.isArray(cibles)) {
-        temoins = cibles;
-    } else {
-        temoins = [];
-        if ('trimestres' in donnees) temoins.push('trimestres');
-        Object.keys(donnees).forEach(function(k) {
-            for (var i = 0; i < SUFFIXES_TEMOINS.length; i++) {
-                if (k.endsWith('_' + SUFFIXES_TEMOINS[i])) { temoins.push(k); break; }
-            }
-        });
-    }
+async function _verifierEcritureTemoins(donnees, cibles, avant) {
+    var temoins = Array.isArray(cibles) ? cibles : _clesTemoins(donnees);
     var ecarts = [];
     for (var j = 0; j < temoins.length; j++) {
         var cleTemoin = temoins[j];
         if (!(cleTemoin in donnees)) continue;
         try {
             var relu = await db.get(cleTemoin, null);
-            if (JSON.stringify(relu) !== JSON.stringify(donnees[cleTemoin])) {
-                ecarts.push(cleTemoin);
-            }
+            var texteRelu = JSON.stringify(relu);
+            if (texteRelu === JSON.stringify(donnees[cleTemoin])) continue;
+            if (avant && relu !== null && texteRelu !== avant[cleTemoin]) continue;
+            ecarts.push(cleTemoin);
         } catch (e) {
             // Une lecture qui ÉCHOUE est un écart : on ne peut pas confirmer.
             console.warn('[Codex] Relecture impossible pour ' + cleTemoin + ' :', e.message || e);
