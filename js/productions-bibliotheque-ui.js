@@ -1032,6 +1032,7 @@ async function dupliquerProductionBibliotheque(id) {
         nommerLaCopie: (copie, source, liste) => { copie.titre = nommerCopie(source.titre, liste); },
         // ✅ D5 — provenance complète, `sourceId` compris.
         forgerProvenance: (source) => BibliothequeUI.forgerInspireDe(source),
+        retoucherCopie: (copie) => window.retirerEcheancesDeLaCopie(copie),
         siIntrouvable: () => notifications.erreur('Production introuvable'),
         rafraichirUI: async () => {
             fermerModalBibliothequeProductions();
