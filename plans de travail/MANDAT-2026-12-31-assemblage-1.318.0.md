@@ -27,7 +27,8 @@ Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancemen
    (d) CHANGEMENT VOULU à la fusion de deux codex : deux cours de même sigle et de même nom ouvrent « Le même cours, créé sur deux appareils ? », bouton « Relier ».
    (e) `scripts/playwright-baseline.json` passe de 23 à 19 échecs connus : quatre bancs corrigés en sortent. S'ils rougissent, c'est neuf. Les autres échecs connus sont rapportés UN PAR UN, vert ou rouge, avec l'instruction : ceux qui sont verts sortiront de la liste (note `_note20261231`).
    (f) `constats-2026-12-30` « au clavier » est intermittent, sur la 1.317.0 aussi (Chromium, 1 rouge sur 12). #1345, #1352 et #1357 : dis s'ils sont verts au premier essai, ils se ferment si oui.
-   (g) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
+   (g) À RELEVER s'ils rougissent : `demarche-grille-2026-12-30:306` (un clic sur l'étape 1 sans effet, une fois sur le Mac, cause non établie) et `reserve-hors-ligne-lot-b:336` (l'essai lit la liste des réserves une seule fois, juste après « echec » ; rouge 1 fois sur 7 ici, machine chargée, vert 6 fois sur 6 sur la 1.317.0 ; code de la réserve inchangé).
+   (h) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
 
 5. Rapport `plans de travail/RAPPORT-<date>-assemblage-1.318.0.md`, poussé après le jeton, comme au point 5 du mandat de la 1.316.0.
 
@@ -37,4 +38,7 @@ Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancemen
 ## Fait dans le nuage avant ce mandat
 
 - Bilans : `/mnt/project-files/plan-1.318/BILAN-2026-12-31-verifications-1.318.md` et `BILAN-2026-12-31-verifications-1.318.1.md`.
+- Vitest entier vert sur le code final (crochet du push). Chromium sur le code final, 16 fichiers : les huit bancs neufs, les cinq démarches, l'accueil des démarches, la version prête et les deux réserves ; un seul rouge, `reserve-hors-ligne-lot-b:336`, vert 6 fois sur 6 ensuite. Les voisins ont été joués avant la pondération gardée (voir les bilans).
+- Mise à jour sur place de la 1.317.0 vers la 1.318.0 (Chromium, données fictives de la démo) : 134 clés identiques, aucune changée ni perdue, cinq fichiers sur cinq, aucune erreur de page. Une clé d'instantanés du jour apparaît, comme quand la 1.317.0 se rouvre elle-même.
+- Pondération gardée : `lot/ponderation-gardee` (6fe8ff690), réunie. PAS jouée sous WebKit.
 - PAS éprouvés : Safari, l'iPad, l'aller-retour entre le Mac et l'iPad.
