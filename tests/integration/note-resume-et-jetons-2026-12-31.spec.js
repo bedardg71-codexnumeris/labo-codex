@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { repondreAuxQuestions } from './harness/questions-de-la-pratique.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
@@ -41,6 +42,8 @@ FAMILLE CHOISIE : ${famille} | RAISON : raison fictive
 À RÉGLER DANS L'ASSISTANT DE LUCIOLE : ${regler}
 À DÉCIDER : le poids de la production finale`;
 const coller = async (page, texte) => { await bouton(page, 'Coller mon résumé').click(); await page.locator('#vs-resume-texte').fill(texte); await bouton(page, 'Lire mon résumé').click(); };
+/** Répondre aux questions communes (31 déc. 2026), puis créer. */
+const creer = async (page) => { await repondreAuxQuestions(page); await bouton(page, 'Créer ma pratique').click(); };
 const reglerLesJetons = (page) => page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
 
 test('Par standards : rien avant de créer ; les corrections suivent ; un délai seulement, avec le rappel du résumé', async ({ page }) => {
@@ -61,7 +64,7 @@ test('Par standards : rien avant de créer ; les corrections suivent ; un délai
     await page.evaluate(() => { window.VueSimple.aller('classe'); window.VueSimple.aller('pratique'); });
     await bouton(page, 'Coller mon résumé').click();
     await expect(page.locator('#vs-resume-cible-1')).toHaveValue('Argumenter');
-    await bouton(page, 'Créer ma pratique').click();
+    await creer(page);
     await expect(ecran(page).locator('.vs-succes')).toHaveText('Ta pratique est créée.');
     const [p] = await pratiques(page);
     const [ensemble] = await donnees(page, 'ensemblesCibles');
@@ -75,6 +78,7 @@ test('Par standards : rien avant de créer ; les corrections suivent ; un délai
     await bouton(page, 'Enregistrer').click();
     await expect(ecran(page).locator('.vs-erreur')).toContainText('de 0 à 20');
     await page.locator('#vs-jetons-delai').fill('2');
+    await page.locator('#vs-jetons-duree').fill('2');
     await capture(page, 'n-jetons-standards');
     await bouton(page, 'Enregistrer').click();
     await expect(page.locator('#vs-bloc-reprise')).toContainText('2 jetons de délai par étudiant·e, 2 jours chacun.');
@@ -88,7 +92,7 @@ test('Par standards avec une échelle à soi ; hybride : « Créer » attend une
     await page.evaluate(() => modifierEtAnnoncer(cle('echellesTemplates'), (l) => (l || []).concat([{ id: 'ECH_F', nom: 'Échelle fictive', dansBibliotheque: true, niveaux: ['N', 'A', 'B'].map((code, i) => ({ code, nom: code, min: i * 30, max: i * 30 + 29.99, valeurCalcul: i * 50 })) }]), []));
     await coller(page, resume('Alternative, Par standards', 'N-A-B | RÉUSSITE : A | MAÎTRISE : B'));
     await expect(ecran(page)).toContainText('Tu as déjà une échelle avec ces niveaux : « Échelle fictive ».');
-    await bouton(page, 'Créer ma pratique').click();
+    await creer(page);
     await expect(ecran(page).locator('.vs-succes')).toBeVisible();
     expect((await pratiques(page))[0].configuration).toMatchObject({ echelleId: 'ECH_F', niveauSansDonnee: 'N' });
     await bouton(page, 'Changer de famille').click();
@@ -99,11 +103,13 @@ test('Par standards avec une échelle à soi ; hybride : « Créer » attend une
     await expect(page.locator('#vs-resume-reprise')).not.toBeChecked();
     await ecran(page).getByLabel('Je retiens les meilleurs résultats').check();
     await expect(page.locator('#vs-resume-manque')).toHaveText('Il manque le nombre de productions retenues.');
+    await repondreAuxQuestions(page);
+    await expect(bouton(page, 'Créer ma pratique')).toBeDisabled();
     await page.locator('#vs-resume-nombre').fill('3');
     await expect(bouton(page, 'Créer ma pratique')).toBeEnabled();
     await capture(page, 'n-lu-hybride');
     await page.locator('#vs-resume-reprise').check();
-    await bouton(page, 'Créer ma pratique').click();
+    await creer(page);
     await expect(ecran(page).locator('.vs-succes')).toBeVisible();
     const p = (await pratiques(page)).at(-1);
     expect([p.nom, p.configuration.portfolio.methodeSelection, p.configuration.portfolio.nombreARetenir, p.jetons.nombreReprise]).toEqual(['Hybride', 'meilleurs', 3, null]);
@@ -116,12 +122,14 @@ test('au téléphone : cumulative ; la reprise dit que la pratique deviendra hyb
     await coller(page, resume('Cumulative', 'I-D-M-E | RÉUSSITE : D (60 %) | MAÎTRISE : M (75 %)'));
     expect(await debordement(page)).toBeLessThanOrEqual(0);
     await capture(page, 'n-lu-cumulative-390');
-    await bouton(page, 'Créer ma pratique').click();
+    await creer(page);
     await expect(page.locator('#vs-bloc-reprise .vs-valeur')).toHaveText('Aucun jeton.');
     await reglerLesJetons(page);
     await page.locator('#vs-jetons-delai').fill('1');
     await expect(ecran(page).locator('.vs-deviendra')).toHaveCount(0);
     await page.locator('#vs-reprise-offerte').check();
+    await page.locator('input[name="vs-reprise-compte"][value="meilleur"]').check();   // ↻ 31 déc. 2026 : rien n'est choisi d'avance
+    await page.locator('#vs-jetons-duree').fill('2');
     await expect(ecran(page).locator('.vs-deviendra')).toContainText('Ta pratique deviendra hybride.');
     await expect(page.locator('#vs-jetons-delai')).toHaveValue('1');
     await page.locator('#vs-jetons-reprise').fill('2');

@@ -138,7 +138,9 @@ describe('V4. Le réglage garde chaque cible entière', () => {
     it('renommer : seule l\'étiquette change ; énoncé, critères, poids et « terminale » restent', () => {
         const b = D.brouillonDesCibles(anciennes);
         // ↻ 22 nov. 2026 (critères en vue simple) : le brouillon porte les critères de chaque cible, identités comprises.
-        expect(b).toEqual({ cibles: [{ id: 'a', etiquette: 'A', criteres: [{ id: 'k', texte: 'Cite', essentiel: true }] }, { id: 'b', etiquette: 'B', criteres: [] }] });
+        // ↻ 31 déc. 2026 (questions communes) : il porte aussi l'énoncé, le poids et la cible terminale, réglables ici.
+        expect(b).toEqual({ cibles: [{ id: 'a', etiquette: 'A', enonce: 'Énoncé réglé en vue étendue', poids: '2', terminale: false, criteres: [{ id: 'k', texte: 'Cite', essentiel: true }] },
+            { id: 'b', etiquette: 'B', enonce: '', poids: '1', terminale: true, criteres: [] }] });
         b.cibles[0].etiquette = '  A2 ';
         expect(D.ciblesReglees(anciennes, b)).toEqual([Object.assign({}, anciennes[0], { etiquette: 'A2' }), anciennes[1]]);
     });
@@ -161,7 +163,7 @@ describe('V4. Le réglage garde chaque cible entière', () => {
 describe('V5. Rien ne s\'efface ; une seule question ; « CIB » ne s\'affiche pas', () => {
     it('la vue simple n\'écrit ni les inscriptions ni l\'ensemble en direct : leurs écrivains seulement', () => {
         expect(VS).not.toMatch(/cle\('inscriptionsCibles'\)|cle\('ensemblesCibles'\)/);
-        const creer = tranche(VS, 'async function _naitreParStandards(groupe, cibles, echelleChoisie) {', '\n    }');
+        const creer = tranche(VS, 'async function _naitreParStandards(groupe, ciblesSansPoids, r) {', '\n    }');
         expect(creer).toContain('EC.enregistrer({ id: ensembleId');
         // Les deux autres écritures AJOUTENT (l'échelle de départ, la pratique) : rien n'est retiré ni réécrit.
         expect(creer.match(/modifierEtAnnoncer\(cle\('(\w+)'\), \(lues\) => \(lues \|\| \[\]\)\.concat\(\[/g)).toHaveLength(2);

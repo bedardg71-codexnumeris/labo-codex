@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { versLEtape } from './harness/etapes.js';
+import { repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -93,10 +94,11 @@ test.describe('Vue simple · la cumulative en points', () => {
         const erreurs = await ouvrir(page);
         await classe(page);
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+        await repondreEtCreer(page);
 
-        // 1. Le réglage : la règle et la reprise ; ni « Tes niveaux », ni « L'inscription des résultats ».
+        // 1. Le réglage : la règle, la reprise, les autres règles et l'inscription ; pas « Tes niveaux ».
         await expect(ecran(page, 'pratique').locator('.vs-intro').first()).toHaveText('Famille Cumulative');
-        expect(await ecran(page, 'pratique').locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id))).toEqual(['vs-bloc-regle', 'vs-bloc-reprise']);
+        expect(await ecran(page, 'pratique').locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id))).toEqual(['vs-bloc-regle', 'vs-bloc-reprise', 'vs-bloc-regles', 'vs-bloc-inscription']);
         await expect(page.locator('#vs-bloc-regle .vs-valeur')).toHaveText('La note additionne les points de toutes les productions évaluées.');
         expect(await pratiqueDuGroupe(page)).toMatchObject({ nom: 'Cumulative', type: 'sommative', inscription: 'points', selection: 'tous', jetons: { actif: false }, motif: 'tout-compte' });
 
@@ -236,9 +238,9 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
         await expect(ecran(page, 'pratique')).toContainText('Quand tu retiens des résultats, chaque résultat retenu compte selon les points de sa production.');
         await page.locator('#vs-hybride-reprise').check();
-        await page.locator('#vs-hybride-creer').click();
+        await repondreEtCreer(page);
         await expect(page.locator('#vs-bloc-regle')).toBeVisible();
-        expect(await ecran(page, 'pratique').locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id))).toEqual(['vs-bloc-regle', 'vs-bloc-reprise', 'vs-bloc-inscription']);
+        expect(await ecran(page, 'pratique').locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id))).toEqual(['vs-bloc-regle', 'vs-bloc-reprise', 'vs-bloc-regles', 'vs-bloc-inscription']);
         await expect(page.locator('#vs-bloc-inscription .vs-valeur')).toHaveText('En points');
         await expect(page.locator('#vs-bloc-reprise .vs-valeur').nth(1)).toHaveText('Quel résultat compte après une reprise ? Le meilleur des deux résultats');
         expect(await pratiqueDuGroupe(page)).toMatchObject({ nom: 'Hybride', type: 'sommative', inscription: 'points', motif: 'reprise', compte: null });
@@ -359,7 +361,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
         await page.locator('input[name="vs-hybride-selection"][value="meilleurs"]').check();
         await page.fill('#vs-hybride-nombre', '2');
-        await page.locator('#vs-hybride-creer').click();
+        await repondreEtCreer(page);
         await expect(page.locator('#vs-bloc-regle .vs-valeur')).toHaveText('La note retient les 2 meilleures productions.');
         expect(await pratiqueDuGroupe(page)).toMatchObject({ nom: 'Hybride', type: 'standards', inscription: 'points', selection: 'meilleurs', motif: 'retenu' });
 
@@ -404,14 +406,14 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
         await classe(page);
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
         await page.locator('#vs-hybride-reprise').check();
-        await page.locator('#vs-hybride-creer').click();
+        await repondreEtCreer(page);
         await page.locator('#vs-bloc-inscription [data-action="VueSimple.regler"]').click();
         await expect(page.locator('#vs-bloc-inscription legend')).toHaveText('Comment inscris-tu le résultat d’une production ?');
         await expect(page.locator('#vs-bloc-inscription label.vs-choix')).toHaveText(['En points', 'En niveaux']);
         await page.locator('input[name="vs-inscription"][value="niveaux"]').check();
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
         await expect(ecran(page, 'pratique').locator('.vs-succes')).toHaveText('Inscription des résultats enregistrée.');
-        expect(await ecran(page, 'pratique').locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id))).toEqual(['vs-bloc-regle', 'vs-bloc-reprise', 'vs-bloc-inscription', 'vs-bloc-niveaux']);
+        expect(await ecran(page, 'pratique').locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id))).toEqual(['vs-bloc-regle', 'vs-bloc-reprise', 'vs-bloc-regles', 'vs-bloc-inscription', 'vs-bloc-niveaux']);
         expect(await pratiqueDuGroupe(page)).toMatchObject({ nom: 'Hybride', type: 'standards', inscription: null, motif: 'reprise' });
         await expect(page.locator('#vs-bloc-niveaux .vs-note').first()).toHaveText('Dans cette pratique, tu inscris le résultat d’une production en choisissant un niveau. Chaque niveau vaut un nombre de points, et ce sont ces points qui se cumulent.');
 
@@ -478,7 +480,7 @@ test.describe('Vue simple · le panneau d’une case reste en vue avec trente é
             await allerA(page, 'pratique');
             await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
             await page.locator('#vs-hybride-reprise').check();
-            await page.locator('#vs-hybride-creer').click();
+            await repondreEtCreer(page);
             await production(page, 'T1', 20); await production(page, 'T2', 30);
             await expect(page.locator('#vs-tableau-hote tbody tr')).toHaveCount(30);
 
@@ -525,6 +527,7 @@ test.describe('Vue simple · « Annuler » ne saute pas par-dessus un geste fait
         await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 1 étudiant·e.');
         await allerA(page, 'pratique');
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+        await repondreEtCreer(page);
         await production(page, 'Prod 1', 51); await production(page, 'Prod 2', 49);
         await ecrire(page, 1, 1, '17');
         await expect(page.locator('#tn-annuler')).toBeEnabled();
@@ -568,7 +571,7 @@ test.describe('Vue simple · « Annuler » ne saute pas par-dessus un geste fait
             await expect(ecran(page, 'pratique').locator('.vs-succes')).toContainText('Règle enregistrée.');
             await allerA(page, 'resultats');
         },
-        'offrir la reprise par « Régler »': async (page) => { await reglerLaReprise(page, { offerte: true }); await allerA(page, 'resultats'); }
+        'offrir la reprise par « Régler »': async (page) => { await reglerLaReprise(page, { offerte: true, compte: 'meilleur' }); await allerA(page, 'resultats'); }
     };
     for (const [nom, geste] of Object.entries(GESTES)) {
         test(`après « ${nom} » : « Annuler » est grisé, le résultat inscrit avant reste`, async ({ page }) => {
