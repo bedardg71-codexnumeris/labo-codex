@@ -1,0 +1,36 @@
+name: Essais instables qui restent, reprise du 31 déc. (jetable)
+# BRANCHE JETABLE : les essais instables, répétés sans reprise, sur Mac. Ne pas fusionner.
+on:
+  push:
+    branches: ["mesure/instables-fable-2026-12-31"]
+permissions:
+  contents: read
+jobs:
+  mesure:
+    name: ${{ matrix.lot }}, PW ${{ matrix.pw }}
+    runs-on: macos-26
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lot: tableau-blanc, pw: "1.60.0", essais: "tableau-blanc-objets.spec.js:793", fois: 40 }
+          - { lot: nous-faisons, pw: "1.60.0", essais: "nous-faisons-evaluer-2026-11-20.spec.js:37", fois: 10 }
+          - { lot: bulles, pw: "1.60.0", essais: "bulle-fixe-2026-11-19.spec.js:28 parcours-5-monter-ton-cours-2026-11-09.spec.js:235 registre-longitudinal-915.spec.js:231", fois: 20 }
+          - { lot: groupe-a, pw: "1.60.0", essais: "parcours-8-commentaires-2026-11-09.spec.js:857 comparaison-parcours-guide-2026-12-29.spec.js:158 tableau-de-notation-1.spec.js:588 temoin-enregistrement-lot-b.spec.js demarche-grille-2026-12-30.spec.js:306 demarche-grille-2026-12-30.spec.js:325 reserve-hors-ligne-lot-b.spec.js:336", fois: 12 }
+          - { lot: palette-et-tableau, pw: "1.66.1", essais: "palette-evaluation-un-defilement-1214.spec.js:195 tableau-blanc-objets.spec.js:793", fois: 30 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - working-directory: tests
+        run: |
+          npm ci
+          npm install --no-save --no-package-lock @playwright/test@${{ matrix.pw }}
+          npx playwright install webkit
+      - name: Suite
+        working-directory: tests
+        run: |
+          cd integration
+          npx playwright test ${{ matrix.essais }} --project=webkit --trace off --retries=0 --repeat-each=${{ matrix.fois }} --reporter=list || true

@@ -807,7 +807,10 @@ test.describe('tableau blanc · ce qui ne doit pas se perdre', () => {
         expect((await pris(page)).sort()).toEqual(['f1', 'f2']);
         await toucher(page, 250, 300);   // dans la vidéo, hors des deux formes
         expect(await pris(page)).toEqual([]);
+        await page.evaluate(() => { window.__j = []; ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'scroll', 'resize'].forEach((n) => window.addEventListener(n, (e) => { const r = document.querySelector('#model-tableau-scene').getBoundingClientRect(); window.__j.push([Math.round(performance.now()), n, e.clientX, e.clientY, e.buttons, Math.round(r.x * 10) / 10, Math.round(r.y * 10) / 10, window.modelisation.tableauOuvert().moteur.selection().map((o) => o.id).join('+')].join(' ')); }, true)); });
         await glisser(page, [200, 100], [220, 140]);
+        if ((await objets(page))[0].x1 !== 120) console.log('SONDE 793 ROUGE\n' + (await page.evaluate(() => window.__j)).join('\n'));
+        else if (process.env.SONDE_VERT) console.log('SONDE 793 vert\n' + (await page.evaluate(() => window.__j)).join('\n'));
         await toucher(page, 500, 150);
         await page.keyboard.press('Delete');
         await attendreEnregistre(page);
