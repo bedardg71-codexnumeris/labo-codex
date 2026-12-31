@@ -263,7 +263,7 @@ test.describe('#1216 — la bibliothèque garde l’image SVG, en PNG', () => {
     }
     const verifierEntree = async (page, entree, couleur) => {
         expect(entree.imageBase64).toMatch(/^data:image\/png;base64,/);
-        expect(entree.imageBase64).not.toContain('svg');
+        expect(entree.imageBase64).not.toContain('image/svg');   // « svg » seul peut naître du hasard dans le base64 (31 déc. 2026)
         const png = await lirePng(page, entree.imageBase64);
         expect(png.rvb, 'la couleur de SON image').toEqual(RVB[couleur]);
         expect(png.l).toBeGreaterThanOrEqual(96);

@@ -168,7 +168,8 @@ export async function releveDesBlobs(page) {
                 const o = {};
                 for (const r of tout.result) {
                     const b = r.blob || r.data || null;
-                    o[r.id] = b && typeof b.size === 'number' ? b.size : JSON.stringify(r).length;
+                    // Sous WebKit, le relais `fichiers-en-base-webkit.js` range les octets à la place du Blob.
+                    o[r.id] = b && typeof b.size === 'number' ? b.size : r.__octets ? r.__octets.byteLength : JSON.stringify(r).length;
                 }
                 base.close();
                 ok(o);
@@ -180,15 +181,19 @@ export async function releveDesBlobs(page) {
 
 /** Un blob témoin des vraies données (hors de la démo), posé avant le modèle : il ne doit pas bouger. */
 export async function poserUnBlobReel(page) {
-    await page.evaluate(() => new Promise((ok, ko) => {
+    const webkit = page.context().browser().browserType().name() === 'webkit';   // un Blob y est refusé en base : ses octets
+    await page.evaluate((webkit) => new Promise((ok, ko) => {
         const req = indexedDB.open('MonitoragePedagogique');
         req.onerror = () => ko(req.error);
         req.onsuccess = () => {
             const base = req.result;
             const tx = base.transaction('fichiers', 'readwrite');
-            tx.objectStore('fichiers').put({ id: 'TEMOIN_COPIE_REELLE', blob: new Blob(['copie réelle témoin'], { type: 'text/plain' }) });
+            const texte = 'copie réelle témoin';
+            tx.objectStore('fichiers').put(Object.assign({ id: 'TEMOIN_COPIE_REELLE' }, webkit
+                ? { blob: null, __octets: new TextEncoder().encode(texte).buffer, __type: 'text/plain' }
+                : { blob: new Blob([texte], { type: 'text/plain' }) }));
             tx.oncomplete = () => { base.close(); ok(); };
             tx.onerror = () => ko(tx.error);
         };
-    }));
+    }), webkit);
 }

@@ -1456,9 +1456,12 @@ async function peuplerCartouchesProduction(grilleId) {
         return;
     }
     const cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
+    // Deux écouteurs du même changement remplissent ce menu : le second garde ce qui a été choisi entre-temps (31 déc. 2026).
+    const choisie = selectCartouche.value;
     // security-ok: id et nom passent par echapperHtml dans l'interpolation interne
     selectCartouche.innerHTML = '<option value="">Aucune</option>' +
         cartouches.map(c => `<option value="${echapperHtml(c.id)}">${echapperHtml(c.nom)}</option>`).join('');
+    if (choisie && cartouches.some(c => c.id === choisie)) selectCartouche.value = choisie;
     direCartoucheAbsente(cartouches.length ? null : grilleId);
 }
 
@@ -1524,6 +1527,7 @@ async function prerenseignerFormulaireProduction(prod) {
     if (prod.echelleId) poserReferenceSelect(selectEchelle, prod.echelleId, 'échelle');
     if (prod.grilleId) {
         await peuplerCartouchesProduction(prod.grilleId);
+        if (selectCartouche) selectCartouche.value = '';   // jamais la cartouche de la fiche d'avant
         if (prod.cartoucheId) poserReferenceSelect(selectCartouche, prod.cartoucheId, 'cartouche');
     }
 
@@ -2889,7 +2893,7 @@ async function rafraichirCartouchesDeLaFiche() {
     if (!fiche || !fiche.offsetParent || !selectGrille || !selectGrille.value || !selectCartouche) return;
     const choisie = selectCartouche.value;
     await peuplerCartouchesProduction(selectGrille.value);
-    poserReferenceSelect(selectCartouche, choisie, 'cartouche');
+    poserReferenceSelect(selectCartouche, selectCartouche.value || choisie, 'cartouche');
 }
 
 

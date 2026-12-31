@@ -14,6 +14,7 @@ import { expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fichiersEnBaseSousWebkit } from './fichiers-en-base-webkit.js';
 import { attendreApplication } from './attendre-application.js';
 import { flecheVers } from './fleches-de-banc.js';
 import { saisir } from './classe-de-banc.js';
@@ -55,6 +56,7 @@ export async function ouvrirEspaceVide(page, largeur = 1180, hauteur = 900) {
     page.on('dialog', (d) => d.accept().catch(() => {}));
     await page.clock.setFixedTime(HORLOGE);
     await page.setViewportSize({ width: largeur, height: hauteur });
+    await fichiersEnBaseSousWebkit(page);   // le WebKit de Playwright refuse un Blob en base : sans ce relais, l'essai ne juge rien de l'app
     await page.goto(indexHtml);
     await attendreApplication(page);
     await page.evaluate(async () => {
