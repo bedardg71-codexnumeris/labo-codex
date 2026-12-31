@@ -32,5 +32,4 @@ jobs:
       - name: Suite
         working-directory: tests
         run: |
-          cd integration
           npx playwright test ${{ matrix.essais }} --project=webkit --trace off --retries=0 --repeat-each=${{ matrix.fois }} --reporter=list || true
