@@ -142,13 +142,13 @@ describe('3 · la table des pages suit l’application', () => {
     // Break-test (31 déc.) : la ligne `demarche|classe` retirée de PAGES → rouge ; l'écran lu « vue étendue › demarche-classe » → ''.
     it('les écrans des démarches d’index.html, une adresse par démarche', () => {
         const ecrans = [...html.matchAll(/id="section-demarche-([a-z]+)" class="section section-vue-simple"/g)].map((m) => 'demarche|' + m[1]);
-        expect(ecrans).toHaveLength(5);
+        expect(ecrans).toHaveLength(6);
         expect(cles.filter((c) => c.startsWith('demarche|')).sort()).toEqual(ecrans.sort());
         for (const e of ecrans) expect(M.adresseDeLEcran('vue étendue › ' + e.replace('|', '-')), e).toBe(M.PAGES[e]);
         expect(M.adresseDeLEcran('vue étendue › demarche-inconnue')).toBe('');
         // L'adresse porte l'identifiant de la démarche au registre de l'accueil (js/accueil-demarches.js).
         const ids = [...lire('js', 'accueil-demarches.js').matchAll(/^            id: '([a-z-]+)',$/gm)].map((m) => m[1]);
-        expect(ids).toHaveLength(6);
+        expect(ids).toHaveLength(7);
         expect(ecrans.map((e) => M.PAGES[e].replace('/demarche/', '')).sort()).toEqual(ids.filter((i) => i !== 'construire-une-note').sort());
     });
 
