@@ -14,8 +14,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { lot: tableau-blanc-a, pw: "1.66.1", essais: "tableau-blanc-objets.spec.js:793", fois: 50 }
-          - { lot: tableau-blanc-b, pw: "1.66.1", essais: "tableau-blanc-objets.spec.js:793", fois: 50 }
+          - { lot: tableau-blanc-a, pw: "1.66.1", essais: "tableau-blanc-objets.spec.js:793", fois: 60 }
+          - { lot: tableau-blanc-b, pw: "1.66.1", essais: "tableau-blanc-objets.spec.js:793", fois: 60 }
+          - { lot: tableau-blanc-entier, pw: "1.66.1", essais: "tableau-blanc-objets.spec.js", fois: 3 }
+          - { lot: accords, pw: "1.60.0", essais: "tableau-blanc-objets.spec.js comparaison-parcours-guide-2026-12-29.spec.js:158 tableau-de-notation-1.spec.js:588 temoin-enregistrement-lot-b.spec.js demarche-grille-2026-12-30.spec.js reserve-hors-ligne-lot-b.spec.js:336 constats-2026-12-30.spec.js", fois: 4 }
+          - { lot: accords, pw: "1.66.1", essais: "comparaison-parcours-guide-2026-12-29.spec.js:158 tableau-de-notation-1.spec.js:588 temoin-enregistrement-lot-b.spec.js demarche-grille-2026-12-30.spec.js reserve-hors-ligne-lot-b.spec.js:336 constats-2026-12-30.spec.js", fois: 4 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
