@@ -23,11 +23,13 @@
         {
             // 1.318 (31 déc. 2026 : consolidation, 1.318 et 1.318.1 réunies).
             // Titre et lignes VALIDÉS par Grégoire le 31 déc. 2026, 9 h 13 (Toronto), tels que soumis à 9 h 12.
+            // « Consignes » (demandes 411 et 415) : ligne SOUMISE le 31 déc. 2026, 9 h 36.
             version: '1.318',
             couleur: 'vert',
             titre: 'Une Luciole plus solide pour préparer ton trimestre',
             items: [
                 'Préparer une production&nbsp;: la production reçoit son échelle, même quand ton trimestre en compte plusieurs. Tu peux donc l’évaluer aussitôt.',
+                'Consignes&nbsp;: dans la fiche d’une production, «&nbsp;Copier mes consignes&nbsp;» et «&nbsp;Coller mes consignes&nbsp;» te permettent de les reprendre ailleurs. Un nouveau guide t’aide à les préparer avec une IA. Une production dupliquée n’a plus de date de remise.',
                 'Nouveau trimestre&nbsp;: une production reprise d’un autre trimestre arrive avec sa grille, son échelle et sa cartouche.',
                 'Notation par spécifications&nbsp;: Luciole te dit quand une production n’entre pas dans la note et pourquoi.',
                 'Recevoir les productions&nbsp;: les photos prises le même jour avec un téléphone Android ne sont plus réunies en une seule production.',
