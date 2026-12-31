@@ -152,12 +152,13 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 @media (min-width: 1024px) { .banniere-bienvenue--quatre .apropos-colonnes--aide > section { grid-column: span 2; } }
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-liens { margin: 4px 0 0; }
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-lien { font-size: var(--taille-controle); }
-/* Pied de page : le point lumineux de Luciole, puis une ligne « Luciole, bêta publique, build » et « Nouveautés ».
+/* Pied de page : le point lumineux de Luciole et, à sa droite, une ligne « Luciole, bêta publique, build » et « Nouveautés ».
    ↻ 30 déc. 2026 (Grégoire) : le logo de Codex Numeris et sa devise passent dans « Soutenir » (js/modal-soutien.js). */
-.accueil-pied { display: flex; text-align: center; justify-content: center; }
-/* Le point lumineux de Luciole (12 déc. 2026, 8 h 51) au-dessus de la version. */
-.accueil-pied-luciole { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.accueil-pied-ligne { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 16px; margin: 0; }
+.accueil-pied { display: flex; justify-content: center; }
+/* Le point lumineux à gauche de la version (Grégoire, 30 déc. 2026) ; il était au-dessus. */
+.accueil-pied-luciole { display: flex; align-items: center; gap: 10px; }
+.accueil-pied-logo { flex: none; }
+.accueil-pied-ligne { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; margin: 0; }
 .accueil-pied-build { font-size: inherit; }   /* la taille de la version (Grégoire, 12 déc., 8 h 47) */
 .accueil-pied-version { font-size: var(--taille-controle); }
 /* « – la 1.311.0 est prête. Recharger » (29 déc. 2026) : reste là tant que la version attend, bandeau fermé ou manqué. */
@@ -321,6 +322,7 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
    centre d'aide (l'écran « accueil » de la vue des services). Un seul élément, sous les sections (index.html,
    #pied-de-page) ; aucune autre page ne le montre. Un navigateur sans `:has()` (« trop ancien ») le garde partout. */
 .accueil-pied { margin: 0 var(--espacement-grand); padding-bottom: 40px; }
+@media (max-width: 480px) { .accueil-pied { margin: 0 12px; } }   /* le logo à gauche : la version tient encore sur une ligne */
 .accueil-page { padding-bottom: 30px; }
 .accueil-pied[hidden] { display: none; }
 .conteneur:not(:has(#section-accueil.active, #section-orthopedagogie.active [data-ortho-ecran="accueil"])) > .accueil-pied { display: none; }

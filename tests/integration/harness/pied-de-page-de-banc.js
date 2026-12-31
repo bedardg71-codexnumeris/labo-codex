@@ -5,7 +5,7 @@
 //   · « Luciole, bêta publique », la version et le build du code chargé ;
 //   · « Nouveautés », qui ouvre les nouveautés ;
 //   · ↻ 30 déc. 2026 : plus de lien vers le blogue ; son logo et sa devise sont dans « Soutenir » (modal-soutien.spec.js) ;
-//   · le tout centré, dans l'ordre, sans débordement ni recouvrement.
+//   · ↻ 30 déc. 2026 (Grégoire) : le point lumineux à gauche du texte ; l'ensemble centré, sans débordement ni recouvrement.
 import { expect } from '@playwright/test';
 
 export async function jugerLePied(page, contexte) {
@@ -25,7 +25,7 @@ export async function jugerLePied(page, contexte) {
     await expect(point).toHaveCount(1);
     await expect.poll(() => point.evaluate((i) => i.complete && i.naturalWidth > 0), { message: contexte + ' : le point lumineux est chargé' }).toBe(true);
 
-    // La mise en page : chaque bloc centré dans le pied, l'un sous l'autre, rien ne déborde.
+    // La mise en page : le point, puis le texte à sa droite, l'ensemble centré dans le pied, rien ne déborde.
     const g = await page.evaluate(() => {
         const boite = (s) => { const r = document.querySelector('.accueil-pied ' + s).getBoundingClientRect(); return { haut: r.top, bas: r.bottom, gauche: r.left, droite: r.right }; };
         const point = () => { const r = [...document.querySelectorAll('.accueil-pied .accueil-pied-logo')].find((i) => i.offsetWidth).getBoundingClientRect(); return { haut: r.top, bas: r.bottom, gauche: r.left, droite: r.right }; };
@@ -35,17 +35,17 @@ export async function jugerLePied(page, contexte) {
         const ligne = { haut: Math.min(v.haut, n.haut), bas: Math.max(v.bas, n.bas), gauche: Math.min(v.gauche, n.gauche), droite: Math.max(v.droite, n.droite) };
         return {
             pied: { gauche: p.left, droite: p.right },
-            blocs: { ligne, point: point() },
+            ligne, point: point(), ensemble: boite('.accueil-pied-luciole'),
             versionEtLienSeCouvrent: v.gauche < n.droite && n.gauche < v.droite && v.haut < n.bas - 1 && n.haut < v.bas - 1,
             pageDeborde: document.documentElement.scrollWidth > window.innerWidth
         };
     });
     const milieu = (b) => (b.gauche + b.droite) / 2;
-    for (const [nom, b] of Object.entries(g.blocs)) {
-        expect(Math.abs(milieu(b) - milieu(g.pied)), `${contexte} : ${nom}, centré`).toBeLessThanOrEqual(2);
-        expect(b.gauche >= g.pied.gauche - 1 && b.droite <= g.pied.droite + 1, `${contexte} : ${nom}, dans le pied`).toBe(true);
-    }
-    expect(g.blocs.ligne.haut, `${contexte} : la version sous le point lumineux`).toBeGreaterThanOrEqual(g.blocs.point.bas - 1);
+    const hauteurDuMilieu = (b) => (b.haut + b.bas) / 2;
+    expect(Math.abs(milieu(g.ensemble) - milieu(g.pied)), `${contexte} : l'ensemble, centré`).toBeLessThanOrEqual(2);
+    expect(g.point.gauche >= g.pied.gauche - 1 && g.ligne.droite <= g.pied.droite + 1, `${contexte} : dans le pied`).toBe(true);
+    expect(g.ligne.gauche, `${contexte} : le texte à droite du point lumineux`).toBeGreaterThanOrEqual(g.point.droite);
+    expect(Math.abs(hauteurDuMilieu(g.point) - hauteurDuMilieu(g.ligne)), `${contexte} : le point à mi-hauteur du texte`).toBeLessThanOrEqual(5);
     expect(g.versionEtLienSeCouvrent, `${contexte} : la version et « Nouveautés » ne se couvrent pas`).toBe(false);
     expect(g.pageDeborde, `${contexte} : aucun débordement horizontal`).toBe(false);
 
