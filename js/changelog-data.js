@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.317 (30 déc. 2026 : demandes n° 402 à 409).
-            // Titre et lignes PROPOSÉS, pas encore validés par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 19 h 38 (Toronto), tels que soumis à 19 h 28.
             version: '1.317',
             couleur: 'vert',
             titre: 'Trois nouvelles démarches, de ta classe à tes productions',
