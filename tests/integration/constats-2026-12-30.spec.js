@@ -16,6 +16,13 @@ async function ouvrirLaListe(page, gc) {
     await expect.poll(() => page.evaluate(() => (db.getSync('groupeCoursActif', null) || {}).id)).toBe(gc);
     await page.evaluate(() => { window.afficherSection('suivi'); window.afficherSousSection('suivi-liste'); window.afficherListeEtudiantsConsultation(); });
     await expect(lignes(page).first()).toBeVisible();
+    // L'arrivée dans « Suivi » redessine la liste deux fois encore, 100 et 150 ms plus tard (navigation.js) : une touche pressée
+    // avant y perdait sa place (rouge 1 fois sur 12 sous Chromium). Personne ne tape dans ce délai : on attend que la liste se pose.
+    await page.evaluate(() => new Promise((fin) => {
+        let repos = setTimeout(fin, 300);
+        const guet = new MutationObserver(() => { clearTimeout(repos); repos = setTimeout(() => { guet.disconnect(); fin(); }, 300); });
+        guet.observe(document.getElementById('suivi-liste'), { childList: true, subtree: true });
+    }));
 }
 
 async function photographier(page, nom, cible, haut = 200) {
