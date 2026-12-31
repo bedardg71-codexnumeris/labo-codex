@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
-import { versLEtape, versLAccueil } from './harness/etapes.js';
+import { versLEtape, versLAccueil, commencerParLaNote } from './harness/etapes.js';
 import { explorerSeul } from './harness/entree-demo-de-banc.js';
 
 // =======================================================================
@@ -23,7 +23,7 @@ const LISTE = '9990001, Albatros, Ada\n9990002, Baobab, Boréal';
 const DEMARCHE = { version: 1, cartes: ['construire-une-note'] };
 const DEUX_OUTILS = ['evaluations-annoter', 'suivi-saisie'];
 
-async function ouvrir(page, largeur = 1180) {
+async function ouvrir(page, largeur = 1180, premiere = false) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', (d) => d.accept().catch(() => {}));
@@ -34,6 +34,7 @@ async function ouvrir(page, largeur = 1180) {
     await page.setViewportSize({ width: largeur, height: 900 });
     await page.goto(indexHtml);
     await attendreApplication(page);
+    if (!premiere) await commencerParLaNote(page);   // ↻ 31 déc. 2026 : l'espace vide s'ouvre sur « Débuter avec Luciole » ; ce banc juge « Construire une note »
     return erreurs;
 }
 const recharger = async (page) => { await page.evaluate(() => window.db.flush()); await page.reload(); await attendreApplication(page); await expect(page.locator('#section-accueil')).toBeVisible(); };
@@ -73,14 +74,16 @@ const sesDonnees = (page) => page.evaluate(async () => {
 });
 
 for (const largeur of [1180, 820, 390]) {
+    // ↻ 31 déc. 2026 : la démarche de la toute première ouverture est « Débuter avec Luciole » (js/demarche-debuter.js), quatre étapes aussi.
     test(`première ouverture, ${largeur} px : la démarche en place et ouverte, deux outils, rien ne déborde`, async ({ page }) => {
-        const erreurs = await ouvrir(page, largeur);
+        const erreurs = await ouvrir(page, largeur, true);
         await expect(page.locator('#aud-titre')).toHaveText('Tes démarches (étape par étape)');
         await expect(page.locator('#aud .aud-etape')).toHaveCount(4);
-        await expect(page.locator('#aud .btn-principal')).toHaveText(['Coller ma liste']);
+        await expect(page.locator('#aud .aud-nom')).toHaveText(['Débuter avec Luciole']);
+        await expect(page.locator('#aud .btn-principal')).toHaveText(['Voir la démo']);
         await expect(cartes(page)).toHaveCount(2);
         await expect(page.locator('.navigation-principale')).toHaveCount(1);
-        expect(await range(page)).toEqual({ demarches: DEMARCHE, outils: { version: 1, cartes: DEUX_OUTILS } });
+        expect(await range(page)).toEqual({ demarches: { version: 1, cartes: ['debuter-avec-luciole'] }, outils: { version: 1, cartes: DEUX_OUTILS } });
         expect(await page.evaluate(() => [window.localStorage.getItem('laboCodex.vue'), window.db.getSync('vueDuFichier', null)])).toEqual([null, null]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
         if (process.env.CAPTURES_ACCUEIL) await page.screenshot({ path: path.join(process.env.CAPTURES_ACCUEIL, `premiere-ouverture-${largeur}.png`), fullPage: true });

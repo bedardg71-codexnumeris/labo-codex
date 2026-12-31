@@ -950,3 +950,29 @@
 .dc-seance .groupe-form { margin: 0; min-width: 0; }
 .dc-seance .controle-form { width: 100%; min-width: 0; box-sizing: border-box; }
 .dc-seance > .btn { margin: 0; justify-self: start; }
+
+/* ---------- La démarche « Débuter avec Luciole » (31 déc. 2026, js/demarche-debuter.js) ---------- */
+
+.dd-deux, .dd-trois { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.dd-deux > .vs-bloc, .dd-trois > .vs-bloc { display: flex; flex-direction: column; }
+.dd-deux .vs-gestes, .dd-trois .vs-gestes { margin-top: auto; padding-top: 12px; }
+.dd-liste { list-style: none; margin: 0; padding: 0; }
+.dd-ligne { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.dd-ligne + .dd-ligne { border-top: 1px solid var(--bordure-claire); }
+.dd-quoi { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dd-nom { font-weight: 700; color: var(--texte-principal); }
+.dd-etat { font-size: var(--taille-petit); font-weight: 600; color: var(--accent-primaire); }
+.dd-ligne > .btn { flex: none; margin-block: 0; min-width: 104px; }
+.dd-onglet { margin: 18px 0 8px; font-size: var(--taille-petit); font-weight: 600; color: var(--texte-secondaire); }
+.dd-banque > .dd-onglet:first-child { margin-top: 0; }
+.dd-puces { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.dd-puce {
+    display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 8px 12px;
+    font: inherit; font-weight: 700; font-size: var(--taille-controle); line-height: 1.2; text-align: start; color: var(--texte-principal); cursor: pointer;
+    background: none; border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px);
+}
+.dd-puce:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.dd-puce .accueil-icone-mask { flex: none; width: 24px; height: 24px; }
+.dd-puce-nom { flex: 1; min-width: 0; }
+.dd-puce-etat { flex: none; font-weight: 400; font-size: var(--taille-petit); color: var(--accent-primaire); }
+.dd-puce[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--surface-carte); }

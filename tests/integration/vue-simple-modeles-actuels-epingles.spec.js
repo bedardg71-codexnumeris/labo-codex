@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
-import { versLEtape } from './harness/etapes.js';
+import { versLEtape, commencerParLaNote } from './harness/etapes.js';
 
 // 21 nov. 2026 — LES ÉCRANS DES DEUX MODÈLES ACTUELS DE LA VUE SIMPLE, ÉPINGLÉS (mandat de la release 1.253.0, point 6).
 //
@@ -100,6 +100,7 @@ async function ouvrir(page) {
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await page.goto(indexHtml);
     await attendreApplication(page);
+    await commencerParLaNote(page);   // ↻ 31 déc. 2026 : l'espace vide s'ouvre sur « Débuter avec Luciole » ; ce banc juge « Construire une note »
     return erreurs;
 }
 

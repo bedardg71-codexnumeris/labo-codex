@@ -704,8 +704,24 @@
         return true;
     }
 
+    /* ---------- Pour « Débuter avec Luciole » (js/demarche-debuter.js) : la même banque et le même rangement, hors de l'accueil ---------- */
+
+    /** La banque, onglet par onglet, avec ce qui est choisi. */
+    function banqueChoisie() {
+        relire();
+        return groupes.map((g) => ({ nom: g.nom, cartes: g.cartes.map((c) => ({ id: c.id, titre: c.titre, icone: c.icone, la: choix.includes(c.id) })) }));
+    }
+
+    /** Un raccourci de plus ou de moins, rangé comme sur l'accueil. */
+    function basculerHorsAccueil(id) {
+        relire();
+        if (!parId.has(id)) return;
+        choix = choix.includes(id) ? retirer(choix, id) : ajouter(choix, id);
+        enregistrer();
+    }
+
     window.AccueilOutils = {
-        generer, ecranOuvert, remettreLeRedessin,
+        generer, ecranOuvert, remettreLeRedessin, banqueChoisie, basculerHorsAccueil,
         // Pour « Tes démarches », dans la même personnalisation : son état, « Annuler », l'avis du bas.
         enReglage: () => reglage, avis,
         noterPourAnnuler: (defaire) => { passe.push(defaire); },

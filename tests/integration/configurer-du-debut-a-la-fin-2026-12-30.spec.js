@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { commencerParLaNote } from './harness/etapes.js';
 import { attendreApplication } from './harness/attendre-application.js';
 import { immobile } from './harness/classe-de-banc.js';
 import { fichiersEnBaseSousWebkit } from './harness/fichiers-en-base-webkit.js';
@@ -31,6 +32,7 @@ async function ouvrir(page) {
     await fichiersEnBaseSousWebkit(page);
     await page.goto('file://' + path.join(racine, 'index.html'));
     await attendreApplication(page);
+    await commencerParLaNote(page);   // ↻ 31 déc. 2026 : l'espace vide s'ouvre sur « Débuter avec Luciole » ; ce banc juge « Construire une note »
     // Les autres démarches s'ajoutent par « Personnaliser ».
     await page.getByRole('button', { name: 'Personnaliser' }).click();
     for (const nom of ['Mettre ta classe en place', 'Construire une grille', 'Construire une cartouche', 'Préparer une production', 'Recevoir les productions']) {

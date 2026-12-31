@@ -3881,6 +3881,8 @@
             <section id="section-demarche-production" class="section section-vue-simple"><div id="demarche-production-contenu" class="vs-page"></div></section>
             <!-- « Recevoir les productions » (30 déc. 2026) : js/demarche-recevoir.js -->
             <section id="section-demarche-recevoir" class="section section-vue-simple"><div id="demarche-recevoir-contenu" class="vs-page"></div></section>
+            <!-- « Débuter avec Luciole » (31 déc. 2026) : js/demarche-debuter.js -->
+            <section id="section-demarche-debuter" class="section section-vue-simple"><div id="demarche-debuter-contenu" class="vs-page"></div></section>
             <!-- « Mettre ta classe en place » (30 déc. 2026) : js/demarche-classe.js. `-liste` : la place de l'écran « Ta classe », prêté par js/vue-simple.js -->
             <section id="section-demarche-classe" class="section section-vue-simple"><div id="demarche-classe-contenu" class="vs-page"></div><div id="demarche-classe-liste" hidden></div></section>
 
@@ -9821,6 +9823,8 @@
                         </div>
                         <div class="accordeon-contenu">
                             <ul>
+                                <!-- « Débuter avec Luciole » (31 déc. 2026) : texte PROPOSÉ, à valider par Grégoire. -->
+                                <li><strong>«&nbsp;Débuter avec Luciole&nbsp;»</strong>, sur l'accueil d'un espace encore vide&nbsp;: quatre étapes pour voir la démo, ajouter une première démarche, choisir tes raccourcis et repérer l'aide. Une fois finie, elle offre de se retirer. Tu la retrouves par l'icône de réglage de «&nbsp;Tes raccourcis&nbsp;».</li>
                                 <!-- Lot D de l'accueil unique (30 déc. 2026) : texte validé par Grégoire à 9 h 55, mot pour mot. -->
                                 <li><strong>«&nbsp;Construire une note&nbsp;»</strong>, à l'accueil, sous «&nbsp;Tes démarches (étape par étape)&nbsp;»&nbsp;: quatre étapes, de ta liste d'étudiant·es à ta note finale. Une étape faite est cochée. Tu peux y revenir quand tu veux.</li>
                                 <!-- 1.317 : la grille et la cartouche étape par étape ; texte validé par Grégoire le 30 déc. 2026, 19 h 59, mot pour mot. -->
@@ -11793,7 +11797,7 @@
     <script src="js/securite-export-preview.js?v=20261223c" type="text/luciole"></script> <!-- 24 oct. : le titre et le bouton dits par l’appelant (le codex, le codex à part), l’aide nommée « ce que contient le fichier » · Beta 99.41 : #256-bis bouton aide-contextuelle data-aide=modal-export-preview -->
 
     <!-- Rapport de bug pour testeurs (Beta 94) - Chargé tôt pour capturer les erreurs -->
-    <script src="js/mesure-usage.js?v=20261231c" type="text/luciole"></script> <!-- 1.278 (16 déc.) : le compteur de pages. Trois listes fermées (pages, gestes, parcours), envoi à /lc/e à la seule adresse app.luciole.education, case « Éteindre le compteur » -->
+    <script src="js/mesure-usage.js?v=20261231rb" type="text/luciole"></script> <!-- 1.278 (16 déc.) : le compteur de pages. Trois listes fermées (pages, gestes, parcours), envoi à /lc/e à la seule adresse app.luciole.education, case « Éteindre le compteur » -->
     <script src="js/appareil.js?v=20261030b" type="text/luciole"></script> <!-- #1186 (29 oct.) : une seule lecture de l'appareil, du navigateur et du système (rapport de bug, codex, archives, fusion) -->
     <script src="js/rapport-bug.js?v=20261230d" type="text/luciole"></script> <!-- 26 déc. : le rapport porte le journal des installations d’une version · Lot 3 de l’orthopédagogie (7 déc.) : les écrans de « Réglages du service », l’Aide depuis la vue · « Signaler » (2 déc.) : 100 actions, l’écran affiché au journal, la fenêtre et le zoom · #1280 (12 nov.) : les clics de la fenêtre du rapport n’entrent plus aux dernières actions · #1075, point 10 (22 oct.) : l’historique des clics ne garde plus le texte cliqué · Lot J0 bis (#988) : la ligne « Toucher frais » du rapport · Refonte nav SP5 : case 'calendrier' -->
     <script src="js/modal-soutien.js?v=20261230c" type="text/luciole"></script> <!-- Bouton « Soutenir Labo Codex » (entête) -->
@@ -12153,8 +12157,8 @@
     <script src="js/accueil-moment.js?v=20261227c" type="text/luciole"></script> <!-- 1.304, lot A (25 déc.) : le moment du trimestre, module pur ; avant accueil-aujourdhui.js et accueil-ortho.js, qui l’appellent -->
     <script src="js/accueil-cartes-enseignement.js?v=20261227c" type="text/luciole"></script> <!-- 1.304, lot B (25 déc.) : les trois cartes de l’enseignement selon le moment du trimestre ; avant accueil-aujourdhui.js, qui l’appelle -->
     <script src="js/vues-ecrans.js?v=20261230mb" type="text/luciole"></script> <!-- « Vue concise » / « Vue détaillée » (30 déc. 2026) : la dernière vue choisie de chaque écran, et le sélecteur -->
-    <script src="js/accueil-demarches.js?v=20261231ra" type="text/luciole"></script> <!-- « Tes démarches (étape par étape) » (29 déc.) : lit VueSimple au dessin, pas au chargement -->
-    <script src="js/accueil-outils.js?v=20261231ra" type="text/luciole"></script> <!-- « Tes raccourcis », à composer soi-même (27 déc.) : la banque de cartes, le rangement et les gestes ; avant accueil-aujourdhui.js, qui l’appelle -->
+    <script src="js/accueil-demarches.js?v=20261231rb" type="text/luciole"></script> <!-- « Tes démarches (étape par étape) » (29 déc.) : lit VueSimple au dessin, pas au chargement -->
+    <script src="js/accueil-outils.js?v=20261231rb" type="text/luciole"></script> <!-- « Tes raccourcis », à composer soi-même (27 déc.) : la banque de cartes, le rangement et les gestes ; avant accueil-aujourdhui.js, qui l’appelle -->
     <script src="js/accueil-aujourdhui.js?v=20261230mb" type="text/luciole"></script> <!-- Captation retirée (22 déc.) · « Aujourd’hui » (8 déc.) ; la salutation (10 déc.) · « Aujourd’hui » (8 déc.) ; la salutation (10 déc.) ; le temps estimé d’« En attente » (14 déc.) -->
     <script src="js/accueil.js?v=20261230mf" type="text/luciole"></script> <!-- Navigateur trop ancien (23 déc.) : le bandeau calme de l’accueil · La démo depuis la vue d’orthopédagogie (14 déc.) : « Explorer la démo » ouvre le service d’orthopédagogie fictif · Le passage à app.luciole.org (10 déc.) : « Ouvrir un codex… » d’abord, à la nouvelle adresse, l’espace vide · Orthopédagogie, lot 1 (2 déc.) : le chemin de la carte dit « Orthopédagogie » · La bulle revient tant qu’aucun de ses deux boutons n’est touché (1er déc., Grégoire) · L’entrée dans la démo en une bulle (30 nov.) : « Tu es dans la démo » remplace la fenêtre « Données démo » à la première entrée · « À propos » : texte révisé, « Joindre la communauté » (16 nov.) · « Commencer » lance le parcours « Mettre ta classe en place » (9 nov.) · Le texte de l’accueil (28 oct. au soir), remplacé en entier par Grégoire · Trois portes d’entrée (28 oct.) · Les textes des cartes de l’accueil (19 oct.), arrêtés par Grégoire · Refonte nav SP5 : data-param calendrier -->
     <!-- Guidage contextuel démo (Chantier 4) -->
@@ -12170,7 +12174,7 @@
          visite guidée et glossaire. API publique : window.accompagnement. -->
     <link rel="stylesheet" href="css/accompagnement.css?v=20261226b"> <!-- Parcours 6, corrections (9 nov.) : l’aide d’un « i » passe au-dessus de la fenêtre qui le porte (l’aperçu du codex) · La palette Évaluation compacte (1er nov.) · #1152, lot 3 (28 oct.) : le micro-popup d’un terme souligné passe au-dessus de l’aide contextuelle -->
     <link rel="stylesheet" href="css/adresse-luciole.css?v=20261225b"> <!-- Le passage à app.luciole.education (10 déc.) -->
-    <link rel="stylesheet" href="css/vue-simple.css?v=20261230ni"> <!-- « Par standards » (21 nov.) : trois modèles, « À l’essai » · Vue simple (9 nov. 2026) -->
+    <link rel="stylesheet" href="css/vue-simple.css?v=20261231rb"> <!-- « Par standards » (21 nov.) : trois modèles, « À l’essai » · Vue simple (9 nov. 2026) -->
     <link rel="stylesheet" href="css/appreciation-enseignement.css?v=20261227c"> <!-- Portrait de fin de trimestre, lot 1 (24 déc.) : l’import de l’appréciation de l’enseignement (Labo › Bilan) -->
     <link rel="stylesheet" href="css/portrait-trimestre.css?v=20261227c"> <!-- Portrait de fin de trimestre, lot 2 (24 déc.) : la production du portrait du groupe -->
     <link rel="stylesheet" href="css/orthopedagogie.css?v=20261230me"> <!-- 17 déc. (1.280, lot 4) : la porte « Observer », l’origine et les tampons d’une trace · La démo dans le menu de la vue (14 déc.) : « Explorer la démo », « Quitter la démo » · Lot 4 (10 déc.) : la grille de codes, le relevé, le rapport erreurs-mots · La rangée des gestes du dossier plus serrée (8 déc., police Luciole) · Le menu ouvert devant la bulle du parcours (7 déc., arrêt de l’assemblage) · Lot 3, navigation et menu (7 déc.) : les deux rangées du bandeau, le menu de la vue, l’Aide depuis la vue · Lot ortho-3 (2 déc.) : la ligne du parcours dans le menu de la vue, l’offre · Retouches D (2 déc.) : le sous-titre du menu passe à la ligne, « Signaler » dans le menu de la vue · Amendement (2 déc.) : la ligne du menu en vue simple · Lot 2 (3 déc.) : les replis à triangle, l’intervention · Orthopédagogie, lot 1 (2 déc. 2026) : la vue ; APRÈS vue-simple.css (à spécificité égale, elle l’emporte) -->
@@ -12225,6 +12229,7 @@
     <script src="js/consignes-fiche.js?v=20261231c" type="text/luciole"></script> <!-- « Copier mes consignes », « Coller mes consignes » dans la fiche d’une production (31 déc. 2026) ; APRÈS demarche-production.js et skills-ia.js -->
     <script src="js/demarche-recevoir.js?v=20261230o" type="text/luciole"></script> <!-- « Recevoir les productions » (30 déc. 2026) : déposer, vérifier et classer, évaluer -->
     <script src="js/demarche-classe.js?v=20261230m" type="text/luciole"></script> <!-- « Mettre ta classe en place » (30 déc. 2026) : liste et dates, horaire, premières présences -->
+    <script src="js/demarche-debuter.js?v=20261231rb" type="text/luciole"></script> <!-- « Débuter avec Luciole » (31 déc. 2026) : la démo, une première démarche, les raccourcis, l’aide -->
     <script src="js/orthopedagogie/mois-seances.js?v=20261224b" type="text/luciole"></script> <!-- 1.290, lot D (23 déc.) : le mois des séances, dans l’Accueil de la vue des services d’aide (choix « Semaine » / « Mois »), en lecture seule ; avant accueil-ortho.js, qui l’appelle -->
     <script src="js/orthopedagogie/accueil-ortho-faits.js?v=20261227c" type="text/luciole"></script> <!-- 1.304, lot C (25 déc.) : les faits des cartes de l’accueil des services selon le moment du trimestre, en lecture seule ; avant accueil-ortho.js, qui les écrit -->
     <script src="js/orthopedagogie/accueil-ortho.js?v=20261231ra" type="text/luciole"></script> <!-- (8 déc.) : l’accueil de la vue d’orthopédagogie, en lecture seule  -->

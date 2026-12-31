@@ -76,8 +76,10 @@ describe('ce qui est rangé', () => {
         for (const faite of [false, true]) {
             const une = charger({ range: { version: 1, cartes: A.DEMARCHES.map((d) => d.id) }, faites: faite ? ['classe', 'pratique'] : [], reglage: true });
             ['Grille', 'Cartouche', 'Production', 'Recevoir', 'Classe'].forEach((n) => { une.window['Demarche' + n] = module(faite); });
+            une.window.DemarcheDebuter = { MOTS: { phrase: 'x', prete: 'Ton accueil est prêt', fin: 'Retirer cette démarche' }, etapes: etapes(faite) };
             const html = une.A.generer(true).html;
-            for (const d of A.DEMARCHES) expect(compte(html, new RegExp(`AccueilDemarches\\.retirer" data-param="${d.id}"`, 'g')), `${d.id}, ${faite ? 'repliée' : 'ouverte'}`).toBe(1);
+            // « Débuter avec Luciole », finie, offre en plus de se retirer par un bouton en mots (31 déc. 2026).
+            for (const d of A.DEMARCHES) expect(compte(html, new RegExp(`AccueilDemarches\\.retirer" data-param="${d.id}"`, 'g')), `${d.id}, ${faite ? 'repliée' : 'ouverte'}`).toBe(faite && d.fin ? 2 : 1);
             expect(compte(html, /aud-demarche--repliee/g)).toBe(faite ? A.DEMARCHES.length : 0);
             expect(compte(html, /<li class="aud-etape[^>]*><button type="button" class="auj-to-pastille"/g)).toBe(faite ? 0 : A.DEMARCHES.length);
         }
