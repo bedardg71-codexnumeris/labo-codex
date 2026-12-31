@@ -7,6 +7,22 @@
 
 ---
 
+## 30 DÉC. 2026, 22 H 30 (Claude Code, nuage) : **1.316.0 SUR `main`, avec tout le contenu de la 1.315.0** — verdict WebKit complet du Mac VERT sur `0f24db91c`
+
+Mandat : `plans de travail/MANDAT-2026-12-30-assemblage-1.316.0.md` (Grégoire, 30 déc. : mise en ligne si Safari est vert, 14 h 18 ; « Un seul verdict pour la 1.315 et la 1.316 », 16 h 06 ; Nouvelles des deux versions validées). **`assemblage/1.316.0-2026-12-30` est sur `main`** (build 1230-1656). La 1.315.0 n'a jamais été servie seule. Rapport : `plans de travail/RAPPORT-2026-12-30-assemblage-1.316.0.md`. ⚠ La version suivante (1.317.0) part de ce `main`. Playwright 1.66.1 (369) reste à part ; le Mac est libre pour elle.
+
+- **Contenu de la 1.315.0** : dépistage et suivi selon la pratique (381, 382, 385 à 388, 393, 395, 400), annonce d'une version prête (389), Aide (390), Cadre et Mon matériel (391), « Par où commencer ? » (392), « Note provisoire » (394), dix incohérences d'écran (397).
+- **Contenu de la 1.316.0** : démarches « Construire une grille » (396) et « Construire une cartouche » (399), retrait d'une démarche avec le « − » (398), menu « Parcours assistés » (401).
+- **Corrigé à l'assemblage** : un clic fait juste après une saisie se perdait dans les démarches de la grille et de la cartouche (WebKit) ; menu « Échelle » à 22 px et menu « Type » trop bas sous Safari du Mac ; une flèche du parcours guidé dans Cadre › Trimestre.
+- **Verdict** : 2 979 essais, 2 942 verts, 24 au second essai, 13 rouges connus, 0 neuf, 96 sautés. Vitest 17 562.
+- **Après le verdict, deux essais seulement ont changé**, aucun fichier servi : `profil-graphique-polaire-2026-12-29` et `moyenne-du-groupe-2026-12-30` lisaient trop tôt. Le premier : depuis #1421, poser des seuils change les niveaux RàI gardés (`indicesPatternsRaI`), recalculés 150 ms après l'ouverture du Suivi ; le clic jugé n'écrit rien, mesuré sur le Mac et dans le nuage. Vus verts dans le nuage, pas rejoués sur le Mac.
+- **À savoir** : le WebKit de Linux ne voit pas les menus natifs du Mac (hauteur, ligne de base). Dans le nuage, Playwright se lance avec `LC_ALL=C.UTF-8`.
+- **BACKLOG** : #1418 à #1425 fermées.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Non couvert par le verdict** : Safari réel, l'iPad, des données réelles.
+
+---
+
 ## 30 DÉC. 2026, 13 H 15 (Claude Code, nuage) : **1.314.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `0549e5b34`
 
 Mandat : `plans de travail/MANDAT-2026-12-30-assemblage-1.314.0.md` (Grégoire, 30 déc., 8 h 43 : « Oui, si Safari est vert » ; Nouvelles et essai du sélecteur sur son iPad validés à la même heure). **`assemblage/1.314.0-2026-12-30` est sur `main`** (`a28e11b3a`, build 1230-0714). Rapport : `plans de travail/RAPPORT-2026-12-30-assemblage-1.314.0.md`. ⚠ La version suivante (1.315.0, dépistage et suivi selon la pratique, demandes 381 à 388, et 389) part de ce `main`. Playwright 1.66.1 (369) reste à part.

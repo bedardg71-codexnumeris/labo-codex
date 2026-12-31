@@ -17,6 +17,8 @@ async function ouvrir(page, da, section) {
         window.changerSectionProfil(s);
     }, [da, section]);
     await expect(contenu(page).locator('.profil-contenu-body').first()).toBeVisible();
+    // L'arrivée au profil le redessine après 100 ms (navigation.js) : en repartir plus tôt y ramène.
+    await page.waitForFunction(() => !window._profilAutoChargement);
 }
 
 async function mesurer(page, nom, cible) {
