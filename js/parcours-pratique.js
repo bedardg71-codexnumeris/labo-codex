@@ -1,12 +1,12 @@
 /* =================================================================
-   LE DIXIÈME PARCOURS, « CHOISIR TA PRATIQUE DE NOTATION » (30 déc. 2026 ; titre provisoire)
+   LE DIXIÈME PARCOURS, « CHOISIR TA PRATIQUE DE NOTATION » (30 déc. 2026)
    La moitié « approche » du parcours « Évaluer une première production », dont Grégoire a accepté la coupe le 30 déc.
    2026. Le parcours actuel reste en place, entier : celui-ci s'ajoute, rien n'est retiré.
 
    SON CRITÈRE (accepté par Grégoire, 30 déc. 2026) : un parcours montre comment des approches servent, dans Luciole, à
    évaluer ou à dépister. Ici, les trois familles de pratiques : ce que chacune change pour l'étudiant·e et pour sa note.
 
-   ⚠ TEXTES PROPOSÉS par Claude Code (30 déc. 2026), À VALIDER par Grégoire. Ils ne vivent que dans `TEXTES` et `NOUS`.
+   ⚠ Textes validés par Grégoire le 30 déc. 2026. Ils ne vivent que dans `TEXTES` et `NOUS`.
    Les réponses des trois familles (« Ce qui compte », « Reprise », « La note ») ne sont pas recopiées : la bulle 4 de
    « Nous faisons » lit celles que Grégoire a validées le 29 nov. 2026 (`VueSimple.MOTS.familles`).
 

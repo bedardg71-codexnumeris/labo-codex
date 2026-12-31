@@ -1,6 +1,6 @@
 # Parcours « Choisir ta pratique de notation » et fiche « Mettre tes données à l'abri »
 
-30 déc. 2026. Brouillon, posé sur l'assemblage de la 1.316.0 (ee9fbc947). Ni fusion, ni version, ni mise en ligne. Les neuf parcours actuels restent en place, inchangés à l'écran.
+30 déc. 2026. Brouillon, posé sur main avec la 1.316.0 en ligne (f34b2d3c9). Ni fusion, ni version, ni mise en ligne. Les neuf parcours actuels restent en place, inchangés à l'écran.
 
 PR n° 404, qui vise `main` parce que l'aperçu ne se bâtit que là. Aperçu : https://deploy-preview-404--codexnumeris-051225.netlify.app (dans la démo ou un espace vide, jamais le vrai codex).
 
