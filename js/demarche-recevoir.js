@@ -31,7 +31,7 @@
             { id: 'classer', titre: 'Vérifier et classer', texte: 'Vérifie à qui est chaque production avant de l’importer.', lien: 'Vérifier', lienFait: 'Voir le classement' },
             { id: 'evaluer', titre: 'Évaluer', texte: 'Évalue les productions une à la fois et vois où tu en es.', lien: 'Évaluer', lienFait: 'Voir les évaluations' }
         ],
-        sansTrimestre: 'Les productions se rangent sous le nom de tes étudiant·es. Commence par ta liste : ton trimestre naît avec elle.',
+        sansTrimestre: 'Les productions se rangent sous le nom de tes étudiant·es. Commence par ta liste.',
         quelle: 'Quelle production reçois-tu ?', production: 'Production', choisir: 'Choisir une production',
         sansProduction: 'Tu n’as pas encore de production à recevoir.', preparer: 'Préparer une production',
         deposer: 'Dépose tes fichiers ici, ou touche pour les choisir',
@@ -148,7 +148,7 @@
 
     const cadre = window.DemarcheCadre.creer({
         module: 'DemarcheRecevoir', section: SECTION, mots: MOTS, cles: /(productions|fichiersTravaux|evaluationsSauvegardees|groupeEtudiants)$/, suite: false,
-        aUnTrimestre, objet: nomEnChantier, etapes: lesEtapes,
+        aUnTrimestre, manqueLaListe: () => !aUnTrimestre() || !(db.getSync(cle('groupeEtudiants'), []) || []).length, objet: nomEnChantier, etapes: lesEtapes,
         rendus: { deposer: () => etapeDeposerHTML(), classer: () => etapeClasserHTML(), evaluer: () => etapeEvaluerHTML() }
     });
     const { hote, bouton, rendre, focus, aller, ouvrirComplet } = cadre;

@@ -960,7 +960,7 @@
             <p class="vs-intro">${esc(_nomGroupe(groupe))} · ${esc(MOTS.classeCompte(eleves.length))}</p>
             ${retourHTML || ''}${_datesHTML(false)}${_gestesDuGroupeHTML(groupe)}
             <div class="vs-cadre-table"><table class="vs-table"><thead><tr>${colonnes}</tr></thead><tbody>${rangees}</tbody></table></div>
-            <details class="vs-bloc vs-ajout"><summary>${esc(MOTS.classeAjouterTitre)}</summary>${_champListeHTML(false)}</details>`);
+            <details class="vs-bloc vs-ajout"${eleves.length ? '' : ' open'}><summary>${esc(MOTS.classeAjouterTitre)}</summary>${_champListeHTML(false)}</details>`);
     }
 
     /** Le trimestre actif, ou celui de la date du jour (de la date de début, si elle est posée), créé en coulisse sans horaire et sans congé. */
@@ -1017,6 +1017,18 @@
         const groupe = trimestre ? await _creerGroupe(trimestre, nomCours) : null;
         if (!groupe) throw new Error('groupe non créé');
         return groupe;
+    }
+
+    /** Un cours né de son nom seul, sans liste : les démarches qui n'ont pas besoin d'étudiant·es commencent ainsi (js/demarche-cadre.js). */
+    async function creerLeCours(nom) {
+        if (_demoOuverte()) return false;
+        try {
+            await _activerGroupeNe(await _naitreGroupe(nom));
+            return true;
+        } catch (e) {
+            console.error('[Vue simple] cours non créé :', e);
+            return false;
+        }
     }
 
     async function _activerGroupeNe(groupe) {
@@ -2835,7 +2847,7 @@
     }
 
     window.VueSimple = {
-        MOTS, aller, etapes, poserLaClasse, rendreLaClasse, choisirVue, suivreLEntete, dateChangee, poserLesDates,
+        MOTS, aller, etapes, creerLeCours, poserLaClasse, rendreLaClasse, choisirVue, suivreLEntete, dateChangee, poserLesDates,
         changerGroupe, creerClasse: _unALaFois(creerClasse),
         nouveauGroupe, annulerNouveauGroupe, creerGroupeEssai: _unALaFois(creerGroupeEssai), annulerRetraitGroupe, retirerGroupe: _unALaFois(retirerGroupe), choisirModele: _unALaFois(choisirModele),
         choisirFamille: _unALaFois(choisirFamille), retourFamilles, hybrideChange, hybrideNombre, creerHybride: _unALaFois(creerHybride),   // les trois familles (29 nov. 2026)

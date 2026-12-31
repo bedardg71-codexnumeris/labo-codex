@@ -44,3 +44,13 @@ Vitest au complet en quatre parties (17 404 verts), cinq essais neufs à l'écra
 ## Suite, 30 décembre : le clic qui suit une date
 
 Le correctif de la 1.316 (`clicFini`) est repris : la date s'écrit tout de suite, mais la phrase et la chaîne d'étapes attendent la fin de l'appui (js/vue-simple.js). Cela vaut aussi pour l'écran « Ta classe » de « Construire une note ». Éprouvé sous Chromium, pas sous Safari.
+
+## Suite, 30 décembre au soir : la première production sans passer par « Construire une note »
+
+Défaut signalé par Grégoire sur iPad (aperçu de la PR 406) : sans classe, « Coller ma liste » ouvrait « Construire une note », qui enchaînait sur la pratique. Décision de Grégoire (19 h 10) : demander seulement le nom du cours.
+
+- « Préparer une production », « Construire une grille » et « Construire une cartouche » demandent le nom du cours sur place. Le trimestre, le cours et un groupe sans étudiant·e naissent alors, puis la démarche continue (`nommerLeCours`, js/demarche-cadre.js ; `creerLeCours`, js/vue-simple.js).
+- « Recevoir les productions » a besoin des étudiant·es : sans liste, elle mène à « Mettre ta classe en place », même si un cours existe déjà.
+- L'écran « Ta classe » d'un groupe vide montre le volet « Ajouter des étudiant·es » déjà ouvert.
+- Supposition : le trimestre créé est celui de la date du jour, comme dans « Construire une note ».
+- Éprouvé sous Chromium ; ni Safari ni iPad.

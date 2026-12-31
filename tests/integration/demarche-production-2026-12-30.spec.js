@@ -276,6 +276,45 @@ test('quitter un champ en appuyant sur un bouton : le champ s’écrit et le cli
     expect(erreurs).toEqual([]);
 });
 
+test('la toute première production, sans classe : le nom du cours sur place, jamais « Construire une note » ; la liste vient après', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('file://' + path.join(racine, 'index.html'));
+    await attendreApplication(page);
+    await page.evaluate(() => { window.AccueilDemarches.basculer('preparer-une-production'); window.afficherSection('accueil'); });
+    await bouton(bloc(page), 'Commencer').click();
+    await capture(page, 'p-sans-classe');
+    await bouton(ecran(page), 'Continuer').click();
+    await expect(ecran(page).getByRole('alert')).toHaveText('Donne un nom à ton cours.');
+    expect(await page.evaluate(() => db.getSync('trimestres', []) || [])).toEqual([]);
+    await ecran(page).getByLabel('Nom du cours').fill('Biologie <b>humaine</b>');
+    await bouton(ecran(page), 'Continuer').dblclick();
+    await expect(page.locator('#section-demarche-production')).toHaveClass(/active/);
+    await quitter(page.locator('#dp-nom'), 'Prise de sang');
+    await page.locator('#dp-type').selectOption('travail');
+    await quitter(page.locator('#dp-ponderation'), '15');
+    await expect(bouton(ecran(page), 'Étape suivante : tes consignes')).toBeVisible();
+    await capture(page, 'p-premiere-production');
+    const groupes = await donnees(page, 'groupesCours');
+    expect(groupes).toHaveLength(1);
+    expect((await laProduction(page)).coursId).toBe(groupes[0].coursId);
+
+    // La liste s'ajoute ensuite au même groupe, et la production y reste.
+    await page.evaluate(() => window.DemarcheClasse.aller('classe'));
+    const classe = page.locator('#section-demarche-classe');
+    await expect(classe).toContainText('Biologie <b>humaine</b>');
+    await capture(page, 'p-classe-sans-liste');
+    await classe.locator('#vs-liste').fill('9990001, Albatros, Ada');
+    await classe.locator('[data-action="VueSimple.creerClasse"]').click();
+    await expect(classe.locator('.vs-succes')).toBeVisible();
+    expect(await donnees(page, 'groupesCours')).toHaveLength(1);
+    expect((await donnees(page, 'groupeEtudiants')).map((e) => e.coursId)).toEqual([groupes[0].coursId]);
+    expect(await donnees(page, 'productions')).toHaveLength(1);
+    expect(erreurs).toEqual([]);
+});
+
 for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
     test(`rien ne déborde à ${largeur} px, chaque bouton a 44 px`, async ({ page }) => {
         await ouvrir(page, { largeur, clair, groupes: 2 });
