@@ -6937,6 +6937,7 @@ function grilleDeFichier(lue, echelles, echelleId) {
     const connue = (id) => (echelles || []).some(e => e && e.id === id);
     const criteres = (Array.isArray(g.criteres) ? g.criteres : []).filter(c => c && typeof c === 'object' && !Array.isArray(c)).map(c => {
         const n = Object.assign({}, c, { id: genererIdUnique('CR_'), nom: String(c.nom == null ? '' : c.nom).trim() });
+        n.type = String(c.type || '').trim().toLowerCase();   // « Analytique », écrit par une IA, devenait holistique
         if (!['holistique', 'analytique', 'algorithmique'].includes(n.type)) n.type = 'holistique';
         const p = String(c.ponderation == null ? '' : c.ponderation).replace(',', '.').replace('%', '').trim();
         poserPonderation(n, Number(p) >= 0 ? p : null);

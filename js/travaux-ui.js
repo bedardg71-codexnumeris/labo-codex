@@ -1152,7 +1152,7 @@
                     if (sansProduction > 0) {
                         return `<div class="info-box info-box--attention" style="margin-top: 12px;">
                             <img src="icons/luciole/avertissement.svg" alt="" class="alerte-icone"> ${sansProduction} ${window.pluriel(sansProduction, 'fichier', 'fichiers')} ${window.pluriel(sansProduction, "n'est associé", 'ne sont associés')} à aucune production.
-                            Vérifie que les productions ont été créées dans « Productions étudiantes » (onglet Conception).
+                            Vérifie que les productions ont été créées dans Conception › Productions.
                         </div>`;
                     }
                     return '';

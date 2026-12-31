@@ -262,6 +262,7 @@ function initialiserCodex() {
         window.auDbPret(relireEtatTardif);
     }
     _mettreAJourIndicateur();
+    window.auDbPret(function() { _direLOuvertureInterrompue().catch(function(e) { console.warn('[Codex] ouverture interrompue :', e); }); });
 
     // #230 : Rappel d'enregistrer avant de quitter si modifications non sauvegardées
     // « Effacer Luciole de cet appareil » (22 déc. 2026) : pas d'invite pendant le départ d'un effacement
@@ -1178,6 +1179,34 @@ async function _accorderLAccueil(donnees) {
     try { await window.AccueilDemarches.apresOuvertureDUnCodex(donnees); } catch (e) { console.warn('[Codex] accueil de départ :', e.message || e); }
 }
 
+/*
+ * L'OUVERTURE INTERROMPUE (30 déc. 2026, 1.318, vérification C4). L'ouverture écrit les clés du fichier une à une par-dessus celles d'ici.
+ * Un onglet fermé au milieu laissait un mélange des deux espaces, sans un mot : l'application redémarrait comme si tout allait bien, et ce
+ * mélange pouvait ensuite s'enregistrer. La marque est posée avant la première écriture et retirée à la fin ; retrouvée au démarrage (ou après
+ * un échec en cours d'écriture), elle le dit une fois. Clé `_codex_…` : propre à l'appareil, jamais dans un codex.
+ */
+const CLE_OUVERTURE_EN_COURS = '_codex_ouvertureEnCours';
+
+async function _marquerLOuvertureEnCours(nomFichier) {
+    try { await db.set(CLE_OUVERTURE_EN_COURS, { nom: String(nomFichier || ''), date: new Date().toISOString() }); } catch (e) { console.warn('[Codex] marque d\'ouverture non posée :', e.message || e); }
+}
+
+async function _oublierLOuvertureEnCours() {
+    try { await db.remove(CLE_OUVERTURE_EN_COURS); } catch (e) { console.warn('[Codex] marque d\'ouverture non retirée :', e.message || e); }
+}
+
+async function _direLOuvertureInterrompue() {
+    const marque = await db.get(CLE_OUVERTURE_EN_COURS, null);
+    if (!marque) return;
+    await uiDialogues.informer({
+        titre: 'Ouverture du codex interrompue',
+        message: `L'ouverture ${marque.nom ? `de « ${marque.nom} »` : 'de ton codex'} s'est arrêtée avant la fin. Ce que tu vois mélange tes données d'avant et celles de ce fichier.\n\nOuvre de nouveau le même codex avant de continuer : menu Codex › Ouvrir un codex. Ton fichier, lui, n'a pas changé.`,
+        preformate: true,
+        boutonSeul: true
+    });
+    await _oublierLOuvertureEnCours();
+}
+
 /**
  * Charge un Codex ZIP dans IndexedDB.
  * @param {File|Blob} fichierZip - Le fichier ZIP à charger
@@ -1326,6 +1355,8 @@ async function chargerCodex(fichierZip) {
 
     // #1118 (1.288, lot A) : un codex d'avant les défauts éteints garde RàI et SOLO allumés.
     _garderRaiEtSoloDUnCodexDAvant(donnees, manifeste, await db.get('preferencesUtilisateur', null));
+
+    await _marquerLOuvertureEnCours(fichierZip.name);
 
     // #1184 : les clés `_…` restent à l'appareil, sauf la marque des archives.
     var entreesData = Object.entries(donnees).filter(_entreeEcriteALOuverture);
@@ -1545,6 +1576,7 @@ async function chargerCodex(fichierZip) {
     _etat.manifeste = manifeste;
     _sauvegarderEtat();
     _mettreAJourIndicateur();
+    await _oublierLOuvertureEnCours();
 
     const duree = Math.round(performance.now() - debut);
     const stats = {
