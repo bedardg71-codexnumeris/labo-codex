@@ -4,12 +4,12 @@
 
 UN SEUL VERDICT POUR LES DEUX LOTS, la 1.318 et la 1.318.1 (décision de Grégoire, 31 déc., 9 h 12, Toronto). Ils sortent ensemble sous le numéro 1.318.0, ou pas du tout.
 
-FUSION ET MISE EN LIGNE : à redemander à Grégoire si rien ne dit le contraire au lancement. Jamais par ta session.
+FUSION ET MISE EN LIGNE : approuvées par Grégoire le 31 déc. 2026, 10 h 42 (Toronto), SI SAFARI EST VERT ; un échec inexpliqué arrête tout. Elles se font par le fil d'assemblage, depuis le nuage, jamais par ta session. Nouvelles validées (9 h 13 et 10 h 42).
 
 ```
 Mandat : verdict WebKit de la 1.318.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. La garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
 
-Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancement), qui part de `origin/main` `7866fd51f` (1.317.0 en ligne) : correctifs des vérifications de la 1.318 et de la 1.318.1, réparations d'essais instables (410), correctif de la pondération effacée dans « Préparer une production », « Copier / Coller mes consignes » (411) et skill de la production, version 4 (415). PAS les PR 412 et 413. Ne refais ni la réunion ni la release.
+Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancement), qui part de `origin/main` `7866fd51f` (1.317.0 en ligne) : correctifs des vérifications de la 1.318 et de la 1.318.1, réparations d'essais instables (410), correctif de la pondération effacée dans « Préparer une production », « Copier / Coller mes consignes » (411) et skill de la production, version 4 (415). Aussi : skills vérifiés à chaque version (412), phrases sur le niveau 0 (413), compteur des démarches (414). PAS la 416 (« Construire une échelle »). Ne refais ni la réunion ni la release.
 
 1. Ouverture : comme au point 1 du mandat de la 1.316.0 (`plans de travail/MANDAT-2026-12-30-assemblage-1.316.0.md`), avec les sha de ce lancement, l'arbre `../labo-codex-1.318.0` et un redémarrage du Mac fait depuis la dernière longue suite (verdict de la 1.317.0, sonde de #1296).
 
@@ -31,7 +31,8 @@ Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancemen
    (h) CHANGEMENTS VOULUS de la 411 et de la 415 : une production dupliquée n'a ni date ni « Consignes transmises » ; « Préparer tes consignes avec une IA » paraît dans Conception › Productions et dans la démarche.
    (i) « Créer le cours » sans effet (#1344, sept premiers essais au verdict de la 1.317.0) : Luciole n'est très probablement pas en cause : le bouton descend d'environ 35 px pendant que l'essai clique. L'essai attend maintenant qu'il soit immobile (410). Un nouvel échec à cette ligne est à traiter comme un défaut possible de l'application, à expliquer.
    (j) CHANGEMENT VOULU dans Évaluer : la grille et « Verrouiller » n'acceptent aucun geste (`inert`, `aria-disabled`) tant que la copie n'est pas posée, une demi-seconde environ. Avant, un niveau choisi là s'effaçait. Un banc qui clique trop tôt attend maintenant ; un menu qui resterait bloqué plus de 5 s est un arrêt.
-   (k) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
+   (k) CHANGEMENTS VOULUS : la bibliothèque et la fiche d'un skill affichent sa version ; l'Aide et le guide SOLO disent qu'un 0 vaut pour un critère sans rien à juger ; le compteur connaît cinq adresses `/demarche/…` et deux gestes de plus. Rien ne s'envoie hors de `app.luciole.education`.
+   (l) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
 
 5. Rapport `plans de travail/RAPPORT-<date>-assemblage-1.318.0.md`, poussé après le jeton, comme au point 5 du mandat de la 1.316.0.
 

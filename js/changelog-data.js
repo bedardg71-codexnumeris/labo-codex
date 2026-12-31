@@ -23,7 +23,7 @@
         {
             // 1.318 (31 déc. 2026 : consolidation, 1.318 et 1.318.1 réunies).
             // Titre et lignes VALIDÉS par Grégoire le 31 déc. 2026, 9 h 13 (Toronto), tels que soumis à 9 h 12.
-            // « Consignes » (demandes 411 et 415) : ligne SOUMISE le 31 déc. 2026, 9 h 36.
+            // « Consignes » (demandes 411 et 415) : ligne VALIDÉE par Grégoire le 31 déc. 2026, 10 h 42 (Toronto).
             version: '1.318',
             couleur: 'vert',
             titre: 'Une Luciole plus solide pour préparer ton trimestre',
