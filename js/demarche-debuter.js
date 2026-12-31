@@ -22,7 +22,7 @@
     const ID = 'debuter-avec-luciole';
     const pl = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
 
-    // PROPOSÉS le 31 déc. 2026, à valider par Grégoire.
+    // VALIDÉS par Grégoire, 31 déc. 2026, 15 h 46.
     const MOTS = Object.freeze({
         titre: 'Débuter avec Luciole',
         phrase: 'Quatre étapes pour découvrir l’application et préparer ton accueil.',
