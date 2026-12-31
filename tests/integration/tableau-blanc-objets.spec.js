@@ -808,19 +808,15 @@ test.describe('tableau blanc · ce qui ne doit pas se perdre', () => {
         await toucher(page, 250, 300);   // dans la vidéo, hors des deux formes
         expect(await pris(page)).toEqual([]);
         await page.evaluate(() => {
-            window.__s = []; let avant = '';
-            const photo = () => {
-                const sc = document.querySelector('#model-tableau-scene'); const parts = [];
-                for (let n = sc; n && n !== document.documentElement; n = n.parentElement) {
-                    let h = 0; const noms = [];
-                    for (let f = n.previousElementSibling; f; f = f.previousElementSibling) { const r = f.getBoundingClientRect(); if (r.height) { h += r.height; noms.push((f.id || String(f.className).split(' ')[0] || f.tagName) + ':' + Math.round(r.height * 10) / 10); } }
-                    const r = n.getBoundingClientRect();
-                    parts.push((n.id || String(n.className).split(' ')[0] || n.tagName) + '@' + Math.round(r.top * 10) / 10 + ' st' + n.scrollTop + (noms.length ? ' [' + noms.join(' ') + ']' : ''));
-                }
-                return parts.join(' | ') + ' | sy' + scrollY;
-            };
-            (function image() { const y = document.querySelector('#model-tableau-scene').getBoundingClientRect().top; const c = photo(); if (c !== avant) { window.__s.push(Math.round(performance.now()) + ' y=' + y + ' :: ' + c); avant = c; } requestAnimationFrame(image); })();
-            ['pointerdown', 'pointerup'].forEach((n) => window.addEventListener(n, () => { const c = photo(); window.__s.push(Math.round(performance.now()) + ' ' + n + ' :: ' + (c === avant ? 'pareil' : c)); avant = c; }, true));
+            window.__s = [];
+            const t = () => Math.round(performance.now());
+            const sc = document.querySelector('#model-tableau-scene');
+            const etat = () => { const r = sc.getBoundingClientRect(), m = window.modelisation.tableauOuvert().moteur, f = m.fenetre(); return 'scene ' + [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(',') + ' vue ' + [f.x, f.y, f.z].map((v) => Math.round(v * 100) / 100).join(',') + ' pris[' + m.selection().map((o) => o.id).join('+') + '] deplacement=' + sc.classList.contains('tableau-en-deplacement') + ' geste=' + m.gesteEnCours(); };
+            let avant = 0;
+            (function image() { const y = Math.round(sc.getBoundingClientRect().top * 10) / 10; if (y !== avant) { window.__s.push(t() + ' y=' + y); avant = y; } requestAnimationFrame(image); })();
+            ['pointerdown', 'pointerup', 'keydown'].forEach((n) => { window.addEventListener(n, (e) => window.__s.push(t() + ' ' + n + ' AVANT ' + (e.clientX || '') + ',' + (e.clientY || '') + ' ' + etat()), true); window.addEventListener(n, () => window.__s.push(t() + ' ' + n + ' APRES ' + etat())); });
+            ['animationstart', 'animationend', 'transitionstart'].forEach((n) => document.addEventListener(n, (e) => window.__s.push(t() + ' ' + n + ' ' + (e.animationName || e.propertyName) + ' sur ' + (e.target.id || String(e.target.className).slice(0, 40))), true));
+            ['sectionAffichee', 'donnees-enregistrees', 'modeChanged'].forEach((n) => window.addEventListener(n, (e) => window.__s.push(t() + ' ' + n + ' ' + JSON.stringify(e.detail || '').slice(0, 80))));
         });
         await page.evaluate(() => { window.__j = []; ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'scroll', 'resize'].forEach((n) => window.addEventListener(n, (e) => { const r = document.querySelector('#model-tableau-scene').getBoundingClientRect(); window.__j.push([Math.round(performance.now()), n, e.clientX, e.clientY, e.buttons, Math.round(r.x * 10) / 10, Math.round(r.y * 10) / 10, window.modelisation.tableauOuvert().moteur.selection().map((o) => o.id).join('+')].join(' ')); }, true)); });
         await glisser(page, [200, 100], [220, 140]);
