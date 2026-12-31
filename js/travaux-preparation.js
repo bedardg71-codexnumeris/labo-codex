@@ -343,7 +343,9 @@
             return;
         }
 
-        mettreAJourApercu();
+        // « Perspective » touchée avant l'arrivée de la photo : la détection n'avait rien à lire, on la reprend (31 déc. 2026).
+        if (outilActif === 'perspective') activerPerspective();
+        else mettreAJourApercu();
         prepZoomFit();
         mettreAJourMiniatures();
         mettreAJourNavigation();

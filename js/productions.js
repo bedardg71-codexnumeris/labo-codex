@@ -112,6 +112,17 @@ const TYPES_PRODUCTION = [
     { id: 'terminale',          libelle: 'Évaluation terminale',  groupe: 'Évaluation terminale' }
 ];
 
+/**
+ * Les types de travaux de la pratique active, en « Par spécifications » ; [] sinon. Là, seules les productions d'un de ces
+ * types entrent au tableau et dans la note (`productionEstDuType`). Lecture seule.
+ * @returns {Array<{id: *, nom: string}>}
+ */
+function typesDeLaPratiqueParSpecifications() {
+    if (typeof window.obtenirTypePratiqueActive !== 'function' || window.obtenirTypePratiqueActive() !== 'specifications') return [];
+    const config = (typeof window.obtenirConfigPratiqueActive === 'function' && window.obtenirConfigPratiqueActive()) || {};
+    return (Array.isArray(config.typesTravaux) ? config.typesTravaux : []).filter(t => t && t.id != null && String(t.nom || '').trim());
+}
+
 /** L'entrée de table d'un type, ou null si le type est inconnu. */
 function typeProduction(id) {
     return TYPES_PRODUCTION.find(t => t.id === id) || null;
@@ -149,6 +160,17 @@ function obtenirEcheanceEffective(production, groupeCoursId) {
         }
     }
     return { date: production.dateEcheance || null, assignee: true };
+}
+
+/**
+ * 31 déc. 2026 — UNE COPIE N'A PAS ENCORE ÉTÉ REMISE. Elle emportait la date et « Consignes transmises » de sa source : elle
+ * comptait donc parmi les productions dues, sans que personne puisse la remettre, et la complétion baissait. Les entrées par
+ * groupe restent, vides et décochées (une entrée absente se lit « assignée »). La source n'est pas touchée, et les copies déjà
+ * faites non plus. Le passage d'un trimestre à l'autre a sa propre règle (#452, `ajouterProductionIndividuelle`).
+ */
+function retirerEcheancesDeLaCopie(copie) {
+    copie.dateEcheance = null;
+    Object.keys(copie.echeancesParGroupe || {}).forEach((id) => { copie.echeancesParGroupe[id] = { assignee: false, date: null }; });
 }
 
 /**
@@ -748,6 +770,7 @@ function peuplerBlocsConsignes(production) {
         };
     });
     rendreBlocsConsignes();
+    if (window.ConsignesFiche) window.ConsignesFiche.fermer();   // une autre fiche : le texte collé dans la précédente part
 }
 
 /** Compat : l'ancien nom appelle le nouveau peuplement. */
@@ -1445,9 +1468,12 @@ async function peuplerCartouchesProduction(grilleId) {
         return;
     }
     const cartouches = await db.get(cle(`cartouches_${grilleId}`)) || [];
+    // Deux écouteurs du même changement remplissent ce menu : le second garde ce qui a été choisi entre-temps (31 déc. 2026).
+    const choisie = selectCartouche.value;
     // security-ok: id et nom passent par echapperHtml dans l'interpolation interne
     selectCartouche.innerHTML = '<option value="">Aucune</option>' +
         cartouches.map(c => `<option value="${echapperHtml(c.id)}">${echapperHtml(c.nom)}</option>`).join('');
+    if (choisie && cartouches.some(c => c.id === choisie)) selectCartouche.value = choisie;
     direCartoucheAbsente(cartouches.length ? null : grilleId);
 }
 
@@ -1513,6 +1539,7 @@ async function prerenseignerFormulaireProduction(prod) {
     if (prod.echelleId) poserReferenceSelect(selectEchelle, prod.echelleId, 'échelle');
     if (prod.grilleId) {
         await peuplerCartouchesProduction(prod.grilleId);
+        if (selectCartouche) selectCartouche.value = '';   // jamais la cartouche de la fiche d'avant
         if (prod.cartoucheId) poserReferenceSelect(selectCartouche, prod.cartoucheId, 'cartouche');
     }
 
@@ -2284,6 +2311,7 @@ async function enregistrerProductionModifiee(champ) {
  * grille (les cartouches) : rien n'est écrit avant « Créer la production ».
  */
 async function surChangementFormulaireProduction(champ) {
+    if (champ && champ.closest && champ.closest('#consignesFicheZone')) return;   // le texte collé et le menu des skills ne sont pas des champs de la fiche
     // La grille d'abord : ses cartouches remplacent celles de l'ancienne grille,
     // AVANT que la fiche ne soit relue et écrite.
     if (champ && champ.id === 'productionGrille') await peuplerCartouchesProduction(champ.value);
@@ -2509,6 +2537,12 @@ function annulerFormProduction() {
     // Réinitialiser la variable d'édition ; le menu revient à « Aucune production ouverte »
     productionEnEdition = null;
     MenuSelection.marquer('menuProductions', null);
+}
+
+/** La bascule de trimestre ferme la fiche, comme les quatre autres éditeurs de Conception (#466, #1079) : elle montrait encore une production du trimestre quitté, dont l'enregistrement était refusé. */
+function reinitialiserEditeurProductionsApresBascule() {
+    const form = document.getElementById('formulaireProduction');
+    if (form && !form.classList.contains('u-hide')) annulerFormProduction();
 }
 
 /* ===============================
@@ -2778,7 +2812,10 @@ function getTypeLabel(type) {
     // manquaient à l'ancienne table locale — laboratoire, entrevue, projet,
     // stage — cessent du même coup de s'afficher en identifiant brut.
     const t = typeProduction(type);
-    if (!t) return type;  // Type inconnu : on rend l'entrée telle quelle.
+    if (!t) {   // un type que la pratique a nommé (par spécifications) : son nom, pas son identifiant ; sinon l'entrée telle quelle
+        const sien = typesDeLaPratiqueParSpecifications().find(x => String(x.id) === String(type));
+        return sien ? sien.nom : type;
+    }
     return t.libelleLong || t.libelle;
 }
 
@@ -2869,7 +2906,7 @@ async function rafraichirCartouchesDeLaFiche() {
     if (!fiche || !fiche.offsetParent || !selectGrille || !selectGrille.value || !selectCartouche) return;
     const choisie = selectCartouche.value;
     await peuplerCartouchesProduction(selectGrille.value);
-    poserReferenceSelect(selectCartouche, choisie, 'cartouche');
+    poserReferenceSelect(selectCartouche, selectCartouche.value || choisie, 'cartouche');
 }
 
 
@@ -2885,6 +2922,7 @@ window.enregistrerProductionModifiee = enregistrerProductionModifiee;
 window.marquerConsignesTransmises = marquerConsignesTransmises;
 window.surChangementFormulaireProduction = surChangementFormulaireProduction;
 window.fermerFicheProduction = fermerFicheProduction;
+window.reinitialiserEditeurProductionsApresBascule = reinitialiserEditeurProductionsApresBascule;
 window.rendreModeFicheProduction = rendreModeFicheProduction;
 window.productionEnCreationSaisie = productionEnCreationSaisie;
 window.raisonChampsObligatoiresProduction = raisonChampsObligatoiresProduction;
@@ -2906,6 +2944,7 @@ window.totalPonderationProductions = totalPonderationProductions;   // #1149, lo
 window.etapesChaineProduction = etapesChaineProduction;             // #1149, lot 3b
 window.rendreChaineProduction = rendreChaineProduction;
 window.getTypeLabel = getTypeLabel;
+window.typesDeLaPratiqueParSpecifications = typesDeLaPratiqueParSpecifications;
 window.TYPES_PRODUCTION = TYPES_PRODUCTION;                                 // 25 août 2026 — table unique des types (sélecteurs, sentinelle)
 window.typeProduction = typeProduction;
 window.ponderationExigeePourLeType = ponderationExigeePourLeType;           // 30 déc. 2026 : la démarche « Préparer une production »
@@ -2925,6 +2964,7 @@ window.chargerGrillesDisponiblesPourProduction = chargerGrillesDisponiblesPourPr
 
 // 🆕 Beta 98.3 : Échéances par groupe-cours
 window.obtenirEcheanceEffective = obtenirEcheanceEffective;
+window.retirerEcheancesDeLaCopie = retirerEcheancesDeLaCopie;   // les trois chemins « Dupliquer »
 window.obtenirEcheancePlusTot = obtenirEcheancePlusTot;                     // #930 — le tri « échéance » de la barre latérale vit dans productions-liste.js ; sans cet export, ReferenceError depuis le 16 mai 2026
 window.trierListeProductions = trierListeProductions;                       // #1147 — le tri de la rangée (data-on-change) : jamais exposé depuis l'IIFE, changer le tri ne redessinait rien
 window.aucuneEcheanceAssignee = aucuneEcheanceAssignee;                    // #486 — badge « à planifier » + sentinelle (tests/unit)

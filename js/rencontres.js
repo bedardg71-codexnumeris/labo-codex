@@ -397,12 +397,13 @@ function analyserListeEleves(contenu) {
                 // « DA ; Prénom Nom »
                 da = cols[0];
                 const mots = cols[1].split(/\s+/);
-                nom = mots.length > 1 ? mots.pop() : mots[0]; prenom = mots.join(' ');
+                nom = mots.length > 1 ? mots.pop() : ''; prenom = mots.join(' ');
             } else { nom = cols[0]; prenom = cols[1]; }   // « Prénom Nom ; DA » (DA en second) se lit nom / prénom : vrai, pas vécu, laissé (12 sept. 2026)
         } else if (cols.length === 1) {
             const mots = cols[0].split(/\s+/);
             if (_DA_RE.test(mots[0])) da = mots.shift();
-            nom = mots.length > 1 ? mots.pop() : (mots[0] || '');
+            // Un seul mot : le prénom, seul (1.318.1, A9 : « Mika » devenait « Mika Mika »).
+            nom = mots.length > 1 ? mots.pop() : '';
             prenom = mots.join(' ');
         }
         if (!nom && !prenom) return;
@@ -460,12 +461,15 @@ function _serviceRefuseTrimestreClos() {
  * la liste `cle('groupesCours')`, `changerGroupeCoursActifV2`.
  */
 async function creerMonService() {
+    // 1.318.1 (A9) : un refus corrigé ne reste pas à l'écran ; en rouge jusqu'à son « OK », il couvrait « Ouvrir le dossier ».
+    window.notifications?.retirerPassagers?.();
+    const passager = { passager: true };
     const nomService = (document.getElementById('rencontres-nomService')?.value || '').trim();
     const contenuEleves = document.getElementById('rencontres-eleves')?.value || '';
     const typeService = _typeServiceTroisQuestions();
     const mots = motsNature({ nature: 'service', typeService: typeService });
     if (!nomService) {
-        notifications.erreur('Nom du ' + mots.objet + ' requis', 'Un nom suffit : il s\'affiche partout où un cours montre son code.');
+        notifications.erreur('Nom du ' + mots.objet + ' requis', 'Un nom suffit : il s\'affiche partout où un cours montre son code.', passager);
         document.getElementById('rencontres-nomService')?.focus();
         return;
     }
@@ -475,9 +479,9 @@ async function creerMonService() {
         // Lot B : rien de valide — le service ne se crée pas, et la ligne refusée est nommée.
         if (lecture.refusees.length > 0) {
             const mot = _motDuRefus(lecture.refusees);
-            notifications.erreur(mot.titre, mot.message);
+            notifications.erreur(mot.titre, mot.message, passager);
         } else {
-            notifications.erreur('Aucun élève lu', 'Une ligne par élève : Prénom Nom, ou DA ; Nom ; Prénom.');
+            notifications.erreur('Aucun élève lu', 'Une ligne par élève : Prénom Nom, ou DA ; Nom ; Prénom.', passager);
         }
         document.getElementById('rencontres-eleves')?.focus();
         return;
@@ -489,7 +493,7 @@ async function creerMonService() {
         const dateDebut = document.getElementById('rencontres-dateDebut')?.value || '';
         const dateFin = document.getElementById('rencontres-dateFin')?.value || '';
         if (!dateDebut || !dateFin || dateFin < dateDebut) {
-            notifications.erreur('Dates du trimestre requises', 'Un début et une fin, la fin après le début.');
+            notifications.erreur('Dates du trimestre requises', 'Un début et une fin, la fin après le début.', passager);
             return;
         }
         const session = _sessionDepuisDate(dateDebut);
@@ -499,7 +503,7 @@ async function creerMonService() {
         let cree = existants.find(t => t && t.id === idTrimestre) || null;
         if (!cree && typeof creerTrimestre === 'function') cree = creerTrimestre(session, annee, true);
         if (!cree) {
-            notifications.erreur('Trimestre non créé', 'Crée-le dans Cadre › Trimestre, puis reviens ici.');
+            notifications.erreur('Trimestre non créé', 'Crée-le dans Cadre › Trimestre, puis reviens ici.', passager);
             return;
         }
         if (typeof changerTrimestreActif === 'function') changerTrimestreActif(idTrimestre);
@@ -512,7 +516,7 @@ async function creerMonService() {
         if (typeof genererCalendrierComplet === 'function') genererCalendrierComplet();
         trimestre = _trimestreActifOuNull();
         if (!trimestre) {
-            notifications.erreur('Trimestre non activé', 'Active-le dans Cadre › Trimestre, puis reviens ici.');
+            notifications.erreur('Trimestre non activé', 'Active-le dans Cadre › Trimestre, puis reviens ici.', passager);
             return;
         }
     }
@@ -522,7 +526,7 @@ async function creerMonService() {
     // 2. Le service : un cours de nature « service » (lot A).
     const service = await CoursEntite.creer({ nature: 'service', nomCours: nomService, typeService });   // l'entité ne retient `typeService` que pour 'centre-aide'
     if (!service) {
-        notifications.erreur(mots.ObjetLong + ' non créé', 'La fiche n\'a pas pu être enregistrée.');
+        notifications.erreur(mots.ObjetLong + ' non créé', 'La fiche n\'a pas pu être enregistrée.', passager);
         return;
     }
     // ⚠ `cours` est une clé GLOBALE, pas namespacée (mesuré le 11 sept. au soir) : un service créé

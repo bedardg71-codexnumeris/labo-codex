@@ -125,7 +125,7 @@ describe('les pages : une table fermée', () => {
     it('aucune adresse ne porte un chiffre, une majuscule, un accent ou une espace', () => {
         const adresses = Object.values(M.PAGES);
         expect(adresses.length).toBeGreaterThan(50);
-        for (const a of adresses) expect(a, a).toMatch(/^\/(etendue|simple|ortho)(\/[a-z]+(-[a-z]+)*){1,2}$/);
+        for (const a of adresses) expect(a, a).toMatch(/^\/(etendue|simple|ortho|demarche)(\/[a-z]+(-[a-z]+)*){1,2}$/);
         expect(new Set(adresses).size).toBe(adresses.length);
     });
 
@@ -214,14 +214,16 @@ describe('la démonstration est comptée à part', () => {
     });
 });
 
-describe('les gestes : une liste fermée de 24 noms', () => {
+describe('les gestes : une liste fermée de 26 noms', () => {
     const { M } = charger();
-    // La liste validée par Grégoire le 16 déc. 2026 (6 h 06), telle que déclarée dans Plausible (accents et majuscules comptent).
+    // La liste validée par Grégoire le 16 déc. 2026 (6 h 06), et les deux gestes des démarches (31 déc. 2026, 9 h 18), tels que déclarés dans
+    // Plausible (accents et majuscules comptent).
     const VALIDES = ['Assistance ouverte', 'Parcours lancé', 'Parcours terminé', 'Guide pédagogique ouvert', 'Nouvelles ouvertes', 'Signalement envoyé',
         'Production créée', 'Grille créée', 'Pratique configurée', 'Matériel apporté', 'Copies importées',
         'Évaluation enregistrée', 'Évaluation verrouillée', 'Copie annotée', 'Rétroaction exportée en PDF',
         'Présences saisies', 'Observation notée', 'Intervention ajoutée', 'Rencontre de service notée',
-        'Codex mis à jour', 'Codex ouvert', 'Synthèse CSV exportée', 'Ressource partagée', 'Partage importé'];
+        'Codex mis à jour', 'Codex ouvert', 'Synthèse CSV exportée', 'Ressource partagée', 'Partage importé',
+        'Démarche ouverte', 'Démarche ajoutée'];
 
     it('la liste livrée est la liste validée, au caractère près', () => {
         expect([...M.GESTES]).toEqual(VALIDES);

@@ -78,6 +78,26 @@ test('A1 · « Perspective » : sur la photo de Tapir, les poignées sur les coi
     await page.evaluate(() => travauxPreparation.fermer());
 });
 
+test('A3 · « Perspective » touchée avant que la photo soit chargée : les poignées rejoignent les coins de la feuille dès son arrivée', async ({ page }) => {
+    // 31 déc. 2026 (vérification de la 1.318.1) : sans image, la détection n'avait rien à lire et les poignées restaient à
+    // 5 % des bords, comme si la feuille était introuvable. Break-test : `chargerFichier` sans la reprise → ROUGE. Rétabli → vert.
+    test.setTimeout(120000);
+    await ouvrirEspaceVide(page, 1180, 820);
+    await page.evaluate(() => activerModeDemo());
+    await expect.poll(() => enDemo(page)).toBe(true);
+    await deposer(page, [['tapir.jpg', photo('tapir-sur-le-bureau.jpg')]]);
+    const auToucher = await page.evaluate(() => {
+        travauxUI.ouvrirPreparationFichier(0);
+        travauxPreparation.activerPerspective();
+        return travauxPreparation.coinsDePerspective().map((c) => [c.x, c.y]);
+    });
+    expect(auToucher, 'touchée avant la photo').toEqual(REPLI);
+    await expect.poll(async () => (await coins(page)).every((c, i) =>
+        Math.abs(c.x - VRAIS_COINS_TAPIR[i][0]) < 0.02 && Math.abs(c.y - VRAIS_COINS_TAPIR[i][1]) < 0.02), { timeout: 20000 }).toBe(true);
+    await expect(page.locator('#prep-btn-appliquer-persp')).toBeVisible();
+    await page.evaluate(() => travauxPreparation.fermer());
+});
+
 test('A2 · « Perspective » seule laisse la balance automatique ; « Luminosité » la remplace, à l’import comme à l’aperçu ; le badge en mots d’enseignant', async ({ page }) => {
     test.setTimeout(180000);
     page.setDefaultTimeout(20000);

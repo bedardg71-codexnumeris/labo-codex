@@ -153,8 +153,8 @@ async function peuplerDropdownGroupeCoursActif() {
             const coursInfo = cours.find(c => c.id === gc.coursId);
             const hor = horaires.find(h => h.id === gc.horaireId) || {};
 
-            // Cadrage « Rencontres » : un service n'a pas de code, son nom tient lieu de sigle.
-            const sigle = coursInfo?.codeCours || coursInfo?.code || coursInfo?.sigle || (coursInfo?.nature === 'service' ? coursInfo.nomCours : null);
+            // Un service n'a pas de code (cadrage « Rencontres »), un cours né de la vue simple non plus (30 déc. 2026) : son nom en tient lieu.
+            const sigle = coursInfo?.codeCours || coursInfo?.code || coursInfo?.sigle || coursInfo?.nomCours || null;
             const groupe = gc.groupeNum || '00001';
 
             // 🆕 FIX (9 jan 2026) : Libellé lisible même sans cours
@@ -175,7 +175,7 @@ async function peuplerDropdownGroupeCoursActif() {
             options += '<optgroup label="Cours (tous groupes)">';
             coursMap.forEach((gcs, coursId) => {
                 const coursInfo = cours.find(c => c.id === coursId);
-                const sigle = coursInfo?.codeCours || coursInfo?.code || coursInfo?.sigle || (coursInfo?.nature === 'service' ? coursInfo.nomCours : null) || coursId;
+                const sigle = coursInfo?.codeCours || coursInfo?.code || coursInfo?.sigle || coursInfo?.nomCours || 'Cours sans nom';
                 const nbGroupes = gcs.length;
                 const label = nbGroupes > 1 ? `${sigle} (${nbGroupes} groupes)` : sigle;
                 const selected = gcActif && gcActif.modeCours && gcActif.coursId === coursId ? ' selected' : '';
@@ -239,7 +239,7 @@ async function changerGroupeCoursDepuisHeader(groupeCoursId) {
 function _definirInfoCoursModeCours(coursId, trimestreActif) {
     const cours = db.getSync('cours', []);
     const coursInfo = cours.find(c => c.id === coursId);
-    const sigle = coursInfo?.codeCours || coursInfo?.code || coursInfo?.sigle || (coursInfo?.nature === 'service' ? coursInfo.nomCours : null) || coursId;
+    const sigle = coursInfo?.codeCours || coursInfo?.code || coursInfo?.sigle || coursInfo?.nomCours || 'Cours sans nom';
 
     db.setSync('groupeCoursActif', {
         modeCours: true,

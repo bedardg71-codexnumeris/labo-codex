@@ -94,11 +94,15 @@
 
     // Patterns pour detecter un DA dans le nom de fichier
     // Ex: "1234567_travail.pdf", "Beaulieu_Emma_1234567.pdf", etc.
+    // 31 dec. 2026 (1.318.1, B2) — les sept chiffres sont ENTIERS : ni precedes ni suivis
+    // d'un autre chiffre. « IMG_20270105_091233.jpg » (photo d'un telephone Android) se
+    // lisait « DA 0270105 », et toutes les photos du meme jour, de plusieurs eleves,
+    // se reunissaient en une seule production.
     const PATTERNS_DA = [
-        /\b(\d{7})\b/,                    // 7 chiffres contigus
-        /DA[_\-\s]?(\d{7})/i,             // DA1234567 ou DA_1234567
-        /(\d{7})[_\-\s]/,                 // 1234567_ au debut
-        /[_\-\s](\d{7})\./,               // _1234567. avant extension
+        /\b(\d{7})\b/,                         // 7 chiffres contigus
+        /DA[_\-\s]?(\d{7})(?!\d)/i,            // DA1234567 ou DA_1234567
+        /(?:^|\D)(\d{7})[_\-\s]/,              // 1234567_ au debut
+        /[_\-\s](\d{7})\./,                    // _1234567. avant extension
     ];
 
     /**
@@ -483,8 +487,8 @@
         for (const pattern of PATTERNS_DA) {
             const match = chaine.match(pattern);
             if (match && match[1]) {
-                // Sept chiffres : position de la premiere occurrence, comme avant T1.
-                const debut = chaine.indexOf(match[1]);
+                // La place du motif trouve : la meme suite peut se lire plus tot dans un nombre plus long.
+                const debut = match.index + match[0].indexOf(match[1]);
                 return { da: match[1], debut: debut, fin: debut + match[1].length };
             }
         }

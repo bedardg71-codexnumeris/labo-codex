@@ -611,6 +611,8 @@ test('l’étape 8 sautée : la production associée à l’étape 7 a déjà se
     await attendreTitre(page, 'Ta production');
     await expect(rang(page)).toHaveText('6 sur 10');
     await page.selectOption('#menuProductions', 'P_P8_2');
+    // La fiche choisie se charge ; plus tôt, elle recouvrait la grille à peine choisie (31 déc. 2026, 4 passages sur 16).
+    await contourSur(page, '#productionGrille');
     await page.selectOption('#productionGrille', grille.id);
     await attendreTitre(page, 'Poser tes codes');
     await expect(rang(page)).toHaveText('7 sur 9');

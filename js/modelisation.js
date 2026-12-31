@@ -664,7 +664,7 @@
     function libelleDuGroupe(groupe, groupesDuTrimestre) {
         if (!groupe) return MOTS_REPRISE.commun;
         var cours = (db.getSync('cours', []) || []).filter(function(c) { return c && c.id === groupe.coursId; })[0] || null;
-        var sigle = cours ? (cours.codeCours || cours.code || cours.sigle || (cours.nature === 'service' ? cours.nomCours : null)) : null;
+        var sigle = cours ? (cours.codeCours || cours.code || cours.sigle || cours.nomCours || null) : null;
         var numero = groupe.groupeNum || '00001';
         if (typeof window._libellePrincipalGroupeEntete === 'function') {
             return window._libellePrincipalGroupeEntete(sigle, numero, groupesDuTrimestre);
