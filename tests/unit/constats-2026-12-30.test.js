@@ -87,15 +87,14 @@ describe('1 · chaque constat à sa borne et juste dessous', () => {
         expect(phrases({ seancesSansTrace: 3 }, 'D5')).toEqual(['Aucune trace depuis 3 séances, malgré sa présence.']);
         expect(codes({ seancesSansTrace: 2 })).toEqual([]);
     });
-    it('D5, le compte : depuis la dernière trace, présent·e ; muet quand le groupe n’a eu ni travail dû ni trace', () => {
+    it('D5, le compte : depuis la dernière trace, présent·e ; muet quand personne du groupe n’a laissé de trace depuis', () => {
         const s = seances(2, 2, 0, 1, 2);      // du 1er au 5 février
-        const compter = (traces, groupe, echeances) => C.compterSeancesSansTrace(s, traces, groupe, echeances, '2026-02-10');
-        expect(compter([], ['2026-02-02'], [])).toBe(4);
-        expect(compter(['2026-02-02', '2026-02-01'], ['2026-02-03'], [])).toBe(2);
-        expect(compter(['2026-02-01'], [], ['2026-02-04'])).toBe(3);
-        expect(compter([], [], [])).toBe(0);
-        expect(compter([], [], ['2026-03-01'])).toBe(0);                    // dû plus tard
-        expect(compter(['2026-02-01'], ['2026-02-01'], ['2026-02-01'])).toBe(0);   // rien au groupe depuis
+        const compter = (traces, groupe) => C.compterSeancesSansTrace(s, traces, groupe, '2026-02-10');
+        expect(compter([], ['2026-02-02'])).toBe(4);
+        expect(compter(['2026-02-02', '2026-02-01'], ['2026-02-03'])).toBe(2);
+        expect(compter([], [])).toBe(0);
+        expect(compter([], ['2026-03-01'])).toBe(0);                    // une trace datée de plus tard
+        expect(compter(['2026-02-01'], ['2026-02-01'])).toBe(0);   // rien au groupe depuis
     });
 
     it('l’ordre des constats est celui de la consigne, et les nombres vivent dans un seul objet', () => {
@@ -197,6 +196,15 @@ describe('2 · ce qui est lu', () => {
     it('début de trimestre : des séances, aucun travail dû ni trace dans le groupe, aucun D5', () => {
         const b = avecSeances('sommative', { copies: [], productions: [prod(1, { dateEcheance: '2026-12-01' })] }, { [BOREAL]: [2, 2, 2, 2, 2] });
         expect(lus(b, BOREAL)).toEqual(['F4 5']);
+    });
+
+    it('un travail dû, rien de reçu dans tout le groupe : aucun D5 ; dès qu’une personne a une trace, D5 paraît chez les autres', () => {
+        const presences = { [ALICE]: [2, 2, 2, 2, 2], [BOREAL]: [2, 2, 2, 2, 2] }, productions = [prod(1, { dateEcheance: jours(1)[0] })];
+        const d5 = (b) => lus(b, BOREAL).filter((c) => c.startsWith('D5'));
+        expect(d5(avecSeances('sommative', { copies: [], productions }, presences))).toEqual([]);
+        const b = avecSeances('sommative', { copies: [], productions }, presences);
+        b.store.test_fichiersTravaux = [{ id: 'F1', etudiantDA: ALICE, productionId: 'P1', dateImport: jours(2)[1] + 'T15:00:00.000Z', coursId: 'GC1' }];
+        expect(d5(b)).toEqual(['D5 5']);
     });
 
     it('hors des calculs du groupe : aucun constat, aucune carte', () => {

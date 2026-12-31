@@ -196,14 +196,14 @@
     }
 
     /**
-     * D5 : les séances où l'élève est présent·e depuis sa dernière trace. 0 quand, sur la même période, le groupe n'a eu ni
-     * travail dû ni trace : le silence est alors celui du cours, pas celui de l'élève. Pure.
+     * D5 : les séances où l'élève est présent·e depuis sa dernière trace. 0 quand, sur la même période, personne du
+     * groupe n'a laissé de trace, même si un travail était dû (Grégoire, 31 déc. 2026) : le silence est alors celui du cours. Pure.
      */
-    function compterSeancesSansTrace(seances, traces, tracesDuGroupe, echeances, aujourdhui) {
+    function compterSeancesSansTrace(seances, traces, tracesDuGroupe, aujourdhui) {
         const passees = (liste) => liste.filter((d) => d <= aujourdhui);
         const derniere = passees(traces).sort().pop() || '';
         const depuis = (d) => d > derniere;
-        if (!passees(tracesDuGroupe).some(depuis) && !passees(echeances).some(depuis)) return 0;
+        if (!passees(tracesDuGroupe).some(depuis)) return 0;
         return seances.filter((s) => depuis(s.date) && s.periodesPresentes > 0).length;
     }
 
@@ -320,7 +320,7 @@
             cibles: window.ciblesPourLesConstats(da, fonds.nombres),
             seuils: fonds.seuils,
             seances,
-            seancesSansTrace: compterSeancesSansTrace(seances, fonds.traces.get(id) || [], fonds.tracesDuGroupe, Array.from(fonds.echeances.values()), fonds.aujourdhui),
+            seancesSansTrace: compterSeancesSansTrace(seances, fonds.traces.get(id) || [], fonds.tracesDuGroupe, fonds.aujourdhui),
             mots: fonds.mots
         }, fonds.nombres));
     }
