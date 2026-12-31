@@ -163,7 +163,7 @@ describe('un seul temps, ouvert, à la place de l\'ancien neuvième parcours', (
     it('ouvert : PARCOURS_OUVERTS porte « cibles », plus « notation-alternative »', () => {
         const liste = /var PARCOURS_OUVERTS = \[([^\]]*)\];/.exec(lire('js/assistance.js'))[1];
         expect(liste.split(',').map((x) => x.trim().replace(/'/g, ''))).toEqual(
-            ['decouvrir', 'classe', 'evaluer', 'recevoir', 'monter', 'donnees', 'lire-ta-classe', 'commentaires', 'cibles']);
+            ['decouvrir', 'classe', 'evaluer', 'recevoir', 'monter', 'donnees', 'lire-ta-classe', 'commentaires', 'cibles', 'pratique']);
         expect(def.id).toBe('cibles');
     });
 

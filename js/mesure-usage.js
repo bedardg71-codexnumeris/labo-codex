@@ -49,7 +49,7 @@
 
     /** Les parcours assistés (leur `ID` dans js/parcours-*.js). Un parcours neuf s'inscrit ici, sinon il n'est pas compté. */
     const PARCOURS = Object.freeze([
-        'decouvrir', 'classe', 'monter', 'recevoir', 'evaluer', 'commentaires', 'donnees', 'lire-ta-classe', 'cibles', 'orthopedagogie'
+        'decouvrir', 'classe', 'monter', 'recevoir', 'evaluer', 'commentaires', 'donnees', 'lire-ta-classe', 'cibles', 'pratique', 'orthopedagogie'
     ]);
 
     /**
