@@ -9,13 +9,13 @@ FUSION ET MISE EN LIGNE : à redemander à Grégoire si rien ne dit le contraire
 ```
 Mandat : verdict WebKit de la 1.318.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. La garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
 
-Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancement), qui part de `origin/main` `7866fd51f` (1.317.0 en ligne) : correctifs des vérifications de la 1.318 et de la 1.318.1, réparations d'essais instables (410), correctif de la pondération effacée dans « Préparer une production ». Ne refais ni la réunion ni la release.
+Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancement), qui part de `origin/main` `7866fd51f` (1.317.0 en ligne) : correctifs des vérifications de la 1.318 et de la 1.318.1, réparations d'essais instables (410), correctif de la pondération effacée dans « Préparer une production », « Copier / Coller mes consignes » (411) et skill de la production, version 4 (415). PAS les PR 412 et 413. Ne refais ni la réunion ni la release.
 
 1. Ouverture : comme au point 1 du mandat de la 1.316.0 (`plans de travail/MANDAT-2026-12-30-assemblage-1.316.0.md`), avec les sha de ce lancement, l'arbre `../labo-codex-1.318.0` et un redémarrage du Mac fait depuis la dernière longue suite (verdict de la 1.317.0, sonde de #1296).
 
 2. Vitest entier (depuis `tests/`), vert.
 
-3. Avant le verdict, d'un trait. EN PREMIER : `demarche-production-2026-12-30` (dont l'essai de la pondération, vert au PREMIER essai). Puis les bancs neufs : `codex-de-la-1-0-pratique-2026-12-31`, `codex-ouverture-interrompue-2026-12-30`, `codex-relier-les-cours-2026-12-31`, `configurer-du-debut-a-la-fin-2026-12-30`, `deux-groupes-un-cours-2026-12-30`, `recevoir-un-zip-de-lea-2026-12-31`, `reprendre-une-production-2026-12-30`, `service-a-partir-de-rien-2026-12-31`. Puis les bancs accordés : `aide-lot-2c-bis-1152`, `groupe-nomme-son-cours-872b`, `lot-a-anonymisation-enregistre`, `profil-942-lecon-manquee`, `perspective-coins-2026-11-17`, `je-regarde-recevoir-2026-11-17`. RIEN D'AUTRE avant le verdict : les autres bancs touchés y sont tous.
+3. Avant le verdict, d'un trait. EN PREMIER : `demarche-production-2026-12-30` (dont l'essai de la pondération, vert au PREMIER essai). Puis les bancs neufs : `codex-de-la-1-0-pratique-2026-12-31`, `codex-ouverture-interrompue-2026-12-30`, `codex-relier-les-cours-2026-12-31`, `configurer-du-debut-a-la-fin-2026-12-30`, `deux-groupes-un-cours-2026-12-30`, `recevoir-un-zip-de-lea-2026-12-31`, `reprendre-une-production-2026-12-30`, `service-a-partir-de-rien-2026-12-31`, `consignes-dans-la-fiche-2026-12-31`. Puis les bancs accordés : `aide-lot-2c-bis-1152`, `groupe-nomme-son-cours-872b`, `lot-a-anonymisation-enregistre`, `profil-942-lecon-manquee`, `perspective-coins-2026-11-17`, `je-regarde-recevoir-2026-11-17`, `bibliotheque-ia-2026-12-22`, `carac-476-volet2-duplication`. RIEN D'AUTRE avant le verdict : les autres bancs touchés y sont tous.
 
 3 bis. BANC ACCORDÉ EN ROUTE : comme au point 3 bis du mandat de la 1.317.0.
 
@@ -28,7 +28,9 @@ Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancemen
    (e) `scripts/playwright-baseline.json` passe de 23 à 19 échecs connus : quatre bancs corrigés en sortent. S'ils rougissent, c'est neuf. Les autres échecs connus sont rapportés UN PAR UN, vert ou rouge, avec l'instruction : ceux qui sont verts sortiront de la liste (note `_note20261231`).
    (f) `constats-2026-12-30` « au clavier » est intermittent, sur la 1.317.0 aussi (Chromium, 1 rouge sur 12). #1345, #1352 et #1357 : dis s'ils sont verts au premier essai, ils se ferment si oui.
    (g) À RELEVER s'ils rougissent : `demarche-grille-2026-12-30:306` (un clic sur l'étape 1 sans effet, une fois sur le Mac, cause non établie) et `reserve-hors-ligne-lot-b:336` (l'essai lit la liste des réserves une seule fois, juste après « echec » ; rouge 1 fois sur 7 ici, machine chargée, vert 6 fois sur 6 sur la 1.317.0 ; code de la réserve inchangé).
-   (h) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
+   (h) CHANGEMENTS VOULUS de la 411 et de la 415 : une production dupliquée n'a ni date ni « Consignes transmises » ; « Préparer tes consignes avec une IA » paraît dans Conception › Productions et dans la démarche.
+   (i) « Créer le cours » sans effet (#1344, sept premiers essais au verdict de la 1.317.0) : la conclusion du fil des essais instables est à lire avant le lancement.
+   (j) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
 
 5. Rapport `plans de travail/RAPPORT-<date>-assemblage-1.318.0.md`, poussé après le jeton, comme au point 5 du mandat de la 1.316.0.
 
