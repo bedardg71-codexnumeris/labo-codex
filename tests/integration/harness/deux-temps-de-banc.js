@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { fichiersEnBaseSousWebkit } from './fichiers-en-base-webkit.js';
 import { attendreApplication } from './attendre-application.js';
 import { flecheVers } from './fleches-de-banc.js';
-import { saisir } from './classe-de-banc.js';
+import { immobile, saisir } from './classe-de-banc.js';
 import { avecJournal } from './journal-d-echec.js';
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -139,6 +139,9 @@ export async function ouvrirBloc(page, accordeon, nouveau) {
         if (el.classList.contains('ferme')) toggleAccordeonV2(el.querySelector('.accordeon-header'));
         if (n) await window[n]();
     }, [accordeon, nouveau]);
+    // #1344 (sonde du 31 déc. 2026, sur le Mac) : pendant que le bloc s'ouvre, son bouton descend de 35 px d'une image à
+    // l'autre ; un clic parti à ce moment tombait à côté, sans avis ni cours créé.
+    await immobile(page, '#' + accordeon);
 }
 
 export async function peuplerUnTrimestreReel(page) {
@@ -156,6 +159,7 @@ export async function peuplerUnTrimestreReel(page) {
     await saisir(page, '#v2-nomCours', 'Écriture et littérature');
     await page.selectOption('#v2-disciplineCours', '601 Français (langue et littérature)');
     await saisir(page, '#v2-ponderation', '2-2-3');
+    await immobile(page, '#v2-btnCreerCours');
     await page.click('#v2-btnCreerCours');
     // #1344 : parfois aucun cours n'est créé, sans cause établie ; l'échec dit ce que le formulaire portait.
     await avecJournal(page, ['#v2-codeCours', '#v2-nomCours', '#v2-disciplineCours', '#v2-ponderation', '#v2-btnCreerCours'], () =>
