@@ -53,6 +53,10 @@ async function recharger(page) {
 async function ouvrirLOutil(page) {
     await page.evaluate(() => { afficherSection('animation'); });
     await expect(page.locator('#model-toolbar')).toBeVisible();
+    // La section glisse 0,3 s en arrivant (`apparition`) : la scène descend de 17 px, puis revient. Un geste fait pendant ce
+    // temps tombait à côté de l'objet visé (Mac de GitHub, WebKit 27.2 : 10 rouges sur 230). Personne n'agit si tôt : on attend
+    // la fin de l'animation, pas un délai.
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.animationName === 'apparition').map((a) => a.finished.catch(() => {}))));
 }
 
 /** Ce que la base porte : les fiches du trimestre, et le contenu de chaque tableau. */
