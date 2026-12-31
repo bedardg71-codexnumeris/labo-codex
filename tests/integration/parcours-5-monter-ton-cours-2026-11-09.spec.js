@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { releverLaBulle } from './harness/releve-bulle.js';
 // La bulle ne couvre jamais ses zones quand une place les laisse libres (Grégoire, 11 nov. 2026) : relevé à chaque essai.
 releverLaBulle(test);
-import { ouvrirEspaceVide, ouvrirPanneau, attendreEtape, contourSur, bulleNeCouvrePas, capture, bulle, mettreLaClasseEnPlace } from './harness/classe-de-banc.js';
+import { ouvrirEspaceVide, ouvrirPanneau, attendreEtape, contourSur, bulleNeCouvrePas, capture, bulle, mettreLaClasseEnPlace, immobile } from './harness/classe-de-banc.js';
 import { leTroisiemeParcoursFait, dossierDesCaptures } from './harness/nous-faisons-evaluer-de-banc.js';
 import { attendreApplication } from './harness/attendre-application.js';
 import { avecJournal } from './harness/journal-d-echec.js';
@@ -63,16 +63,7 @@ const ids = (page, type) => page.evaluate((t) => [...planificationCarte.etat.noe
  * place lue avant ce saut n'était plus celle du bouton au clic. On touche ce qui ne bouge plus depuis six images.
  */
 async function toucher(page, sel) {
-    await expect(page.locator(sel)).toHaveCount(1);
-    await page.evaluate((s) => new Promise((fin) => {
-        let avant = '', pareilles = 0, restantes = 300;
-        (function image() {
-            const b = document.querySelector(s), r = b && b.getBoundingClientRect(), ici = r ? r.left + ',' + r.top : '';
-            pareilles = ici && ici === avant ? pareilles + 1 : 0;
-            avant = ici;
-            if (pareilles >= 6 || restantes-- <= 0) fin(); else requestAnimationFrame(image);
-        })();
-    }), sel);
+    await immobile(page, sel);
     const r = await rect(page, sel);
     expect(r, sel).not.toBeNull();
     await page.mouse.click(r.x, r.y);

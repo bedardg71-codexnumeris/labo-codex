@@ -43,6 +43,20 @@ export async function saisir(page, selecteur, valeur) {
     }).toPass({ timeout: 10000 });
 }
 
+/** L'élément est là et ne bouge plus depuis six images : sa place lue est encore la sienne au clic (#1296, #1344). */
+export async function immobile(page, selecteur) {
+    await expect(page.locator(selecteur)).toHaveCount(1);
+    await page.evaluate((s) => new Promise((fin) => {
+        let avant = '', pareilles = 0, restantes = 300;
+        (function image() {
+            const b = document.querySelector(s), r = b && b.getBoundingClientRect(), ici = r ? [r.left, r.top, r.height].join(',') : '';
+            pareilles = ici && ici === avant ? pareilles + 1 : 0;
+            avant = ici;
+            if (pareilles >= 6 || restantes-- <= 0) fin(); else requestAnimationFrame(image);
+        })();
+    }), selecteur);
+}
+
 export async function ouvrirEspaceVide(page, largeur, { hauteur = 900, horloge = HORLOGE } = {}) {
     page.on('dialog', (d) => d.accept().catch(() => {}));
     await page.clock.setFixedTime(horloge);

@@ -2,7 +2,7 @@
 
 31 décembre 2026. Branche `essais/instables-qui-restent-2026-12-31`, partie de main 1.316.0 (f34b2d3c9). Rien n'est fusionné.
 
-**Mesuré où** : sur les Mac de GitHub (macOS 26, WebKit de Playwright 1.60.0 et 1.66.1), sans reprise pour les essais répétés. Le Mac de Grégoire, Safari et l'iPad n'ont rien dit encore.
+**Mesuré où** : sur les Mac de GitHub (macOS 26, WebKit de Playwright 1.60.0 et 1.66.1), sans reprise pour les essais répétés. Le Mac de Grégoire n'a servi que pour #1296 et #1344 (voir plus bas) ; Safari et l'iPad n'ont rien dit.
 
 ## Trois défauts de Luciole, réparés
 
@@ -24,11 +24,18 @@ Aucun n'a été signalé par Grégoire. Ils ont été vus aux essais répétés.
 
 Les deux accords `parcours-2` et `parcours-8` n'ont été rejoués que dans le nuage (verts), pas sur Mac.
 
+## #1296 et #1344, mesurés sur le Mac de Grégoire, 31 décembre au matin
+
+WebKit de Playwright 1.60.0, un ouvrier, main 1.316.0 puis cette branche.
+
+- **#1296, « capture 25 » de parcours-5.** La page descend de 63 px dans les 35 ms qui suivent l'arrivée de la bulle (mesuré, 30 passages sur 30). L'essai lisait la place du bouton puis cliquait : le bouton n'y était plus. L'essai attend maintenant que le bouton ne bouge plus. Avant : 3 rouges sur 10. Après : 0 sur 15. Toucher comme une personne (une seconde plus tard, appui de 100 ms) : 10 verts sur 10.
+- **#1344, « Créer le cours » sans effet dans la mise en place de plusieurs essais** (sept au premier essai du verdict de la 1.317, tous verts au second). Journal des sept : formulaire complet, bouton libre, aucun avis, aucun cours. Pendant que le bloc s'ouvre, le bouton descend de 34 ou 35 px d'une image à l'autre (mesuré) ; l'essai clique 30 à 83 ms après la dernière saisie. **Très probable, pas prouvé** : le clic tombe à côté. Aucun des 40 passages rapides de la sonde n'a reproduit l'échec. À la vitesse d'une personne, bouton à l'écran : 35 verts sur 35. Rien n'indique donc un défaut de Luciole. L'essai attend maintenant que le bloc soit immobile ; le prochain verdict dira si ça suffit.
+  Cinq passages lents de la sonde ont rougi : elle appuyait sous le bord de l'écran, défaut de la sonde.
+
 ## Ce qui reste
 
-- **#1296** (« capture 25 » de parcours-5) : 0 rouge sur 60 sur les Mac de GitHub, alors qu'il rougissait 8 fois sur 20 sur celui de Grégoire. Cause inconnue. Sonde prête, vingt minutes, sur son Mac.
 - **#1349** (plantage du navigateur d'essai) : 2 sur 10 avec la 1.60.0, 0 sur 10 avec la 1.66.1. Tient à l'outil : PR 369. Même chose pour « Exporter pour Léa » (`evaluation-lot:204`), 12 plantages sur 12 avec la 1.60.0 et 0 sur 12 avec la 1.66.1, sur ces machines.
-- **#1344 et #1275** : verts partout sur ces machines. À fermer si le prochain verdict du Mac est vert aussi.
+- **#1275** : verte partout ici et du premier coup au verdict de la 1.317.
 - **Rares, sans cause trouvée** : `nous-faisons-evaluer:37` à sa fin (l. 160, 1 sur 42), `bulle-fixe` (1 sur 40), `tableau-blanc-objets:793` (1 sur 20), `parcours-5-monter:230` (1 sur 20), `registre-longitudinal-915:231` (1 sur 20), `palette-evaluation:195` (1 sur 12 avec la 1.66.1).
 - **Rouges connus, inchangés** : `je-regarde-commentaires`, `je-regarde-lire-ta-classe`, `je-regarde-recevoir`, `nous-faisons-recevoir`, deux essais chacun ; déjà dans `scripts/playwright-baseline.json`.
 
