@@ -31515,6 +31515,35 @@ body.mode-clair {
     box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
 }
 .tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-clair); }
+/* Lot E2-c : la barre des étapes, en tête du groupe posé sur le tableau ; elle va à la ligne avec lui. */
+.tableau-etapes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+}
+.tableau-etapes .travaux-btn-zoom {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-carte, #ffffff);
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+}
+.tableau-etapes .travaux-btn-zoom:disabled { opacity: 0.5; cursor: default; }
+.tableau-etapes-nom {
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--surface-carte, #ffffff);
+    color: inherit;
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+    font-weight: 700;
+    max-width: 26em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .tableau-ordre { display: flex; gap: 6px; }
 
 /* Lot E2-a (31 déc. 2026) : la palette de signes (js/tableau-blanc-palette.js). Une palette flottante comme celles

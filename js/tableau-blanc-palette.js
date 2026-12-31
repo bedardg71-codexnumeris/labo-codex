@@ -29,6 +29,7 @@
 
 var ID = 'tableau-palette-signes';
 var ID_BANDE = 'model-atelier-bande';
+var ID_BARRE_ETAPES = 'model-tableau-etapes';
 var CLE_VUE = 'tableauBlancPaletteSignes';
 var VIGNETTE = 56;
 
@@ -55,6 +56,17 @@ var MOTS = {
     poignee: 'Poign\u00e9e',
     bullePoignee: 'La poign\u00e9e de r\u00e9glage que porte la pi\u00e8ce prise, une fois group\u00e9e dans un signe',
     poignees: { '': 'Aucune', pivoter: 'Pivoter', etirer: '\u00c9tirer', ouvrir: 'Ouvrir' },
+    // Lot E2-c : les étapes de la surface. Mots à valider (consigne § 9).
+    etapePlus: '+ \u00c9tape',
+    bulleEtapePlus: 'Ajouter une \u00e9tape, pareille \u00e0 celle-ci, pour y d\u00e9placer, r\u00e9gler ou cacher des signes',
+    etapeMoins: 'Supprimer l\u2019\u00e9tape',
+    bulleEtapeMoins: 'Supprimer l\u2019\u00e9tape montr\u00e9e',
+    cacher: 'Cacher \u00e0 cette \u00e9tape',
+    bulleCacher: 'Le signe pris est absent de cette \u00e9tape\u00a0; il reste aux autres',
+    absents: function (n) { return 'Absents\u00a0: ' + n; },
+    bulleAbsents: 'Les signes absents de cette \u00e9tape. Touche un nom pour le remontrer.',
+    etapeAjoutee: function (j) { return ['\u00c9tape ' + j, 'D\u00e9place, r\u00e8gle ou cache des signes\u00a0: l\u2019\u00e9tape ' + (j - 1) + ' ne change pas.']; },
+    sansSigne: ['Aucune \u00e9tape ajout\u00e9e', 'Pose d\u2019abord au moins un signe\u00a0: une \u00e9tape dit o\u00f9 sont les signes.'],
     garderSigne: 'Garder comme signe\u2026',
     garderSchema: 'Garder comme sch\u00e9ma\u2026',
     quitter: 'Quitter l\u2019atelier',
@@ -397,11 +409,73 @@ function monterLaBande() {
     var quitter = bouton('travaux-btn-zoom tableau-atelier-quitter', MOTS.quitter, 'modelisation.fermerAtelier');
     quitter.id = 'model-atelier-quitter';
     var poignees = menuDesPoignees();
-    [grouper, degrouper, poignees, signe, schema, quitter].forEach(function (b) { bande.appendChild(b); });
+    var plus = bouton('travaux-btn-zoom', MOTS.etapePlus, 'tableauBlancPalette.ajouterEtape');
+    plus.id = 'model-atelier-etape-plus';
+    plus.title = MOTS.bulleEtapePlus;
+    var moins = bouton('travaux-btn-zoom u-hide', MOTS.etapeMoins, 'tableauBlancPalette.retirerEtape');
+    moins.id = 'model-atelier-etape-moins';
+    moins.title = MOTS.bulleEtapeMoins;
+    var cacher = bouton('travaux-btn-zoom u-hide', MOTS.cacher, 'tableauBlancPalette.cacherALEtape');
+    cacher.id = 'model-atelier-cacher';
+    cacher.title = MOTS.bulleCacher;
+    var absents = menuDesAbsents();
+    [grouper, degrouper, poignees, plus, moins, cacher, absents, signe, schema, quitter].forEach(function (b) { bande.appendChild(b); });
+    // La barre des étapes (posée sur le tableau par js/tableau-blanc-menu.js) vient dans la bande, après « Supprimer
+    // l'étape » : dans l'atelier le haut est pris, et le bas de la scène peut passer sous l'écran.
+    var barre = document.getElementById(ID_BARRE_ETAPES);
+    if (barre) bande.insertBefore(barre, cacher);
     cadre.zone.appendChild(bande);
+    window.travauxUI.configurerMenuDeroulant(absents.firstChild, absents.lastChild);
     window.travauxUI.configurerMenuDeroulant(lignes.firstChild, lignes.lastChild);
     window.travauxUI.configurerMenuDeroulant(poignees.firstChild, poignees.lastChild);
 }
+
+/** Lot E2-c : « Absents : n », la liste des signes absents de l'étape montrée ; toucher un nom le remontre. */
+function menuDesAbsents() {
+    var menu = creer('div', 'actions-menu u-hide');
+    menu.id = 'model-atelier-absents-menu';
+    var b = bouton('travaux-btn-zoom', '');
+    b.id = 'model-atelier-absents';
+    b.title = MOTS.bulleAbsents;
+    b.setAttribute('aria-haspopup', 'true');
+    var nom = creer('span', '', MOTS.absents(0));
+    nom.id = 'model-atelier-absents-nom';
+    var fleche = creer('span', 'barre2-fleche', ' \u25BE');
+    fleche.setAttribute('aria-hidden', 'true');
+    b.appendChild(nom);
+    b.appendChild(fleche);
+    var liste = creer('div', 'actions-dropdown');
+    liste.id = 'model-atelier-absents-dropdown';
+    menu.appendChild(b);
+    menu.appendChild(liste);
+    return menu;
+}
+
+/** Les boutons d'étapes de la bande suivent la surface : « Supprimer », « Cacher » et « Absents » seulement s'il y a des étapes. */
+function marquerLesEtapes(moteur) {
+    var e = moteur.etapes();
+    var montrer = function (id, oui) { var el = document.getElementById(id); if (el) el.classList.toggle('u-hide', !oui); return el; };
+    montrer('model-atelier-etape-moins', !!e.surface);
+    var cacher = montrer('model-atelier-cacher', !!e.surface);
+    if (cacher) cacher.disabled = !e.peutCacher;
+    var menu = montrer('model-atelier-absents-menu', e.absents.length > 0);
+    var nom = document.getElementById('model-atelier-absents-nom'), liste = document.getElementById('model-atelier-absents-dropdown');
+    if (!menu || !nom || !liste) return;
+    nom.textContent = MOTS.absents(e.absents.length);
+    liste.replaceChildren();
+    e.absents.forEach(function (o) {
+        liste.appendChild(bouton('actions-item', o.nom || MOTS.titre, 'tableauBlancPalette.remontrerALEtape', o.id));
+    });
+}
+
+function ajouterEtape() {
+    if (!etat.moteur || !etat.atelier) return;
+    if (!etat.moteur.ajouterEtape()) { dire('info', MOTS.sansSigne); return; }
+    dire('info', MOTS.etapeAjoutee(etat.moteur.etapes().surface.j + 1));
+}
+function retirerEtape() { if (etat.moteur && etat.atelier) etat.moteur.retirerEtape(); }
+function cacherALEtape() { if (etat.moteur && etat.atelier) etat.moteur.cacherALEtape(); }
+function remontrerALEtape(id) { if (etat.moteur && etat.atelier) etat.moteur.remontrerALEtape(String(id)); }
 
 /** Les boutons de la bande suivent ce qui est pris (appelé par la Modélisation à chaque changement). */
 function marquerAtelier(moteur) {
@@ -413,6 +487,7 @@ function marquerAtelier(moteur) {
         if (b) b.disabled = regle[id];
     });
     marquerLaPoignee(moteur);
+    marquerLesEtapes(moteur);
 }
 
 function poserPiece(sorte) {
@@ -522,8 +597,10 @@ async function garder(schema) {
     var pris = moteur.selection();
     var reponse = await demanderCommentGarder(schema, pris.length === 1 && pris[0].nom ? String(pris[0].nom) : '');
     if (!reponse || etat.moteur !== moteur) return;
-    var signe = moteur.grouperSelection({ nom: reponse.nom, bloc: schema });
+    // Sur une surface à étapes, garder ne la change pas : on y continue ses étapes (lot E2-c).
+    var signe = moteur.grouperSelection({ nom: reponse.nom, bloc: schema, sansPoser: !!moteur.etapes().surface });
     if (!signe) { dire('info', MOTS.rienNEntre); return; }
+    // Un signe se fait de l'étape qu'on voit ; seul un schéma emporte les étapes (js/tableau-blanc-objets.js, `grouper`).
     var fiche = K().garder(signe, { nom: reponse.nom, categorie: reponse.categorie, schema: schema });
     if (!fiche) { dire('erreur', MOTS.refuse); return; }
     if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(K().CLE_SIGNES, { geste: schema ? MOTS.fenetre.titreSchema : MOTS.fenetre.titreSigne });
@@ -545,6 +622,9 @@ function surOuverture(contexte) {
 function surFermeture() {
     fermer();
     var bande = document.getElementById(ID_BANDE);
+    // La barre des étapes retourne sur le tableau avant que la bande s'en aille.
+    var barre = document.getElementById(ID_BARRE_ETAPES), sur = document.getElementById('model-tableau-sur');
+    if (bande && barre && sur && bande.contains(barre)) sur.insertBefore(barre, sur.firstChild);
     if (bande) bande.remove();
     document.querySelectorAll('.tableau-en-atelier').forEach(function (el) { el.classList.remove('tableau-en-atelier'); });
     etat.moteur = null;
@@ -572,6 +652,10 @@ var API = {
     grouper: grouper,
     degrouper: degrouper,
     donnerPoignee: donnerPoignee,
+    ajouterEtape: ajouterEtape,
+    retirerEtape: retirerEtape,
+    cacherALEtape: cacherALEtape,
+    remontrerALEtape: remontrerALEtape,
     aimantAllume: aimantAllume,
     basculerAimant: basculerAimant,
     garderSigne: function () { return garder(false); },

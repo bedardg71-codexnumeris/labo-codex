@@ -65,8 +65,10 @@ function _duSigne(o) {
     var neutre = seule && !_nombre(seule.x, 0) && !_nombre(seule.y, 0) && !_nombre(seule.a, 0) && _nombre(seule.s, 1) === 1 && seule.m !== -1;
     // L'accrochage du signe passe à la pièce (lot E2-b) ; la poignée d'un groupe aussi.
     var S = window.TableauBlancSignes;
-    if (neutre) return [Object.assign(_copie(seule), { id: o.id, nom: String(o.nom || '') }, place, S.accrocheDe(o, false))];
-    return [Object.assign({ id: o.id, t: 'groupe', nom: String(o.nom || '') }, place, S.accrocheDe(o, true), { pieces: _copie(pieces) })];
+    // Absent de l'étape montrée, il l'est encore comme pièce (lot E2-c).
+    var absent = o.cache ? { cache: 1 } : {};
+    if (neutre) return [Object.assign(_copie(seule), { id: o.id, nom: String(o.nom || '') }, place, S.accrocheDe(o, false), absent)];
+    return [Object.assign({ id: o.id, t: 'groupe', nom: String(o.nom || '') }, place, S.accrocheDe(o, true), absent, { pieces: _copie(pieces) })];
 }
 
 /** Un trait du stylo : ses points, sans la pression (un signe se dessine d'une épaisseur égale). */

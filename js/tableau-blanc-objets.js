@@ -84,10 +84,12 @@ function creer(env) {
     var C = window.TableauBlancContenu;
     var D = function () { return window.annotationDessin; };
     var R = function () { return window.TableauBlancReglages; };
+    var E = function () { return window.TableauBlancEtapes; };
     var outils = function () { return window.travauxOutils; };
     var scene = env.scene;
 
     var selection = [];     // les objets pris (des références dans la liste)
+    var glisse = null;      // entre deux étapes : { paires: [{ avant, apres }], debut } ; jamais écrit, un enregistrement ne l'arrête pas
     var enMain = null;      // pendant un déplacement ou un agrandissement : { avant: [objets], apres: [copies] }
     var forme = null;       // la forme en train d'être glissée
     var polygone = null;    // le polygone que l'on trace : { sommets, apercu, color, lineWidth, trait }, en unités du tableau
@@ -141,6 +143,7 @@ function creer(env) {
 
     /** Un objet que l'encre ne doit pas peindre : il est en main, il suit une image en main, ou son texte est en cours de saisie. */
     function estCache(o) {
+        if (glisse && glisse.paires.some(function (p) { return p.apres === o; })) return true;   // il se peint en chemin, entre deux étapes
         return (!!enMain && (enMain.avant.indexOf(o) !== -1 || enMain.suiveurs.indexOf(o) !== -1)) || (!!editeur && editeur.objet === o);
     }
 
@@ -383,7 +386,7 @@ function creer(env) {
         liste.forEach(function (o) { if (o !== schema) deja[o.id] = true; });
         var libres = window.TableauBlancSignes.liberer(schema);
         // Un id déjà pris sur le tableau (deux tableaux réunis) : le signe libéré en reçoit un neuf.
-        libres.forEach(function (o) { if (deja[o.id]) o.id = env.idNeuf(); deja[o.id] = true; });
+        libres.forEach(function (o) { if (deja[o.id]) o.id = env.idNeuf(); deja[o.id] = true; E().commeMembre(o, liste); });
         return remplacerLaListe(liste.slice(0, rang).concat(libres, liste.slice(rang + 1)), []);
     }
 
@@ -422,9 +425,15 @@ function creer(env) {
         options = options || {};
         var membres = membresDuGroupe();
         if (!membres.length) return null;
-        if (membres.length === 1 && C.estSigne(membres[0]) && !options.bloc === !membres[0].bloc) return membres[0];
-        var signe = window.TableauBlancAtelier.grouper(membres, { id: env.idNeuf(), nom: options.nom, bloc: options.bloc });
+        if (membres.length === 1 && C.estSigne(membres[0]) && !options.bloc === !membres[0].bloc && !options.sansPoser) return membres[0];
+        var id = env.idNeuf();
+        var faire = function (objets) { return window.TableauBlancAtelier.grouper(objets, { id: id, nom: options.nom, bloc: options.bloc }); };
+        // Un schéma fait sur une surface à étapes les emporte (lot E2-c) ; un signe, lui, se fait de l'étape montrée.
+        var signe = (options.bloc && E().schema(membres, env.objets(), faire)) || faire(membres);
         if (!signe) return null;
+        // « Garder » sur une surface à étapes : le signe est fait, la surface reste telle quelle, avec ses étapes.
+        if (options.sansPoser) return window.TableauBlancSignes.nombreDEtapes(signe) ? signe : window.TableauBlancSignes.sansEtapes(signe);
+        E().commeMembre(signe, env.objets());
         var dernier = membres[membres.length - 1], apres = [];
         env.objets().forEach(function (o) {
             if (membres.indexOf(o) === -1) apres.push(o);
@@ -448,8 +457,97 @@ function creer(env) {
         var deja = {};
         liste.forEach(function (o) { if (o !== signe) deja[o.id] = true; });
         var libres = window.TableauBlancAtelier.degrouper(signe);
-        libres.forEach(function (o) { if (deja[o.id]) o.id = env.idNeuf(); deja[o.id] = true; });
+        libres.forEach(function (o) { if (deja[o.id]) o.id = env.idNeuf(); deja[o.id] = true; E().commeMembre(o, liste); });
         return remplacerLaListe(liste.slice(0, rang).concat(libres, liste.slice(rang + 1)), libres);
+    }
+
+    /* ----- les étapes (lot E2-c) : composer dans l'atelier, jouer sur un tableau ----- */
+
+    /** Le glissement en cours finit tout de suite : ce qui glissait est à sa place. */
+    function finirGlisse() {
+        if (!glisse) return;
+        glisse = null;
+        env.demander({ encre: true, vif: true });
+    }
+
+    /** Ce qui change d'étape glisse jusqu'à sa nouvelle place ; sans mouvement si le système le demande. */
+    function glisser(paires) {
+        finirGlisse();
+        var calme = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!calme) glisse = { paires: paires, debut: performance.now() };
+    }
+
+    /** UN geste : chaque paire est échangée ; ce qui était pris le reste, sauf ce qui devient absent. */
+    function echangerLesPaires(paires) {
+        if (!paires || !paires.length) return false;
+        var g = C.echanger(env.objets(), paires);
+        selection = selection.map(function (o) {
+            var p = paires.filter(function (x) { return x.avant === o; })[0];
+            return p ? p.apres : o;
+        }).filter(function (o) { return !o.cache; });
+        if (env.surSelection) env.surSelection();
+        return noter(g);
+    }
+
+    function ajouterEtape() { finirGlisse(); return echangerLesPaires(E().ajouter(env.objets())); }
+    function retirerEtape() { finirGlisse(); return echangerLesPaires(E().retirer(env.objets())); }
+    function cacherALEtape() { finirGlisse(); return echangerLesPaires(E().cacher(env.objets(), selection)); }
+
+    /** Remontre un signe absent de l'étape montrée ; il est pris. */
+    function remontrerALEtape(id) {
+        finirGlisse();
+        var paires = E().remontrer(env.objets(), String(id));
+        if (!paires) return false;
+        selection = [];
+        var fait = echangerLesPaires(paires);
+        prendre([paires[0].apres]);
+        if (env.surSelection) env.surSelection();
+        return fait;
+    }
+
+    /** Dans l'atelier : passer à l'étape d'avant (`pas` = -1) ou d'après (1). Tout ce qui change glisse. */
+    function changerDEtape(pas) {
+        var e = E().etat(env.objets());
+        var paires = e ? E().aller(env.objets(), e.j + pas) : null;
+        if (!paires) return false;
+        glisser(paires);
+        return echangerLesPaires(paires);
+    }
+
+    /** Sur un tableau : le schéma à étapes qu'on joue passe à l'étape d'avant ou d'après. */
+    function jouerLeSchema(pas) {
+        var schema = E().porteur(env.objets(), selection);
+        if (!schema) return false;
+        var apres = window.TableauBlancSignes.aLEtape(schema, E().montree(schema) + pas);
+        if (apres === schema) return false;
+        var paires = [{ avant: schema, apres: apres }];
+        glisser(paires);
+        return echangerLesPaires(paires);
+    }
+
+    /** Où en sont les étapes : celles de la surface (atelier) et celles du schéma qu'on joue. */
+    function etatDesEtapes() {
+        var liste = env.objets(), schema = E().porteur(liste, selection);
+        return {
+            surface: E().etat(liste),
+            absents: E().absents(liste).map(function (o) { return { id: o.id, nom: String(o.nom || '') }; }),
+            schema: schema ? { id: schema.id, nom: String(schema.nom || ''), n: window.TableauBlancSignes.nombreDEtapes(schema), j: E().montree(schema) } : null,
+            peutCacher: !!E().etat(liste) && selection.some(function (o) { return C.estSigne(o) && !o.cache; }),
+            glisse: !!glisse
+        };
+    }
+
+    /** `liste` sans ce qui est en train de glisser. */
+    function sansCeQuiGlisse(liste) {
+        return glisse ? liste.filter(function (o) { return !glisse.paires.some(function (p) { return p.apres === o; }); }) : liste;
+    }
+
+    /** Ce qui glisse entre deux étapes, peint là où il en est ; à l'arrivée, il rejoint le reste. */
+    function peindreLeGlissement(ctx) {
+        var u = (performance.now() - glisse.debut) / E().DUREE;
+        if (u >= 1) { finirGlisse(); return; }
+        glisse.paires.forEach(function (p) { env.peindreObjet(ctx, E().entre(p.avant, p.apres, u)); });
+        env.demander({ vif: true });
     }
 
     window.addEventListener('travaux-couleur-change', surCouleur);
@@ -737,6 +835,7 @@ function creer(env) {
      */
     function commencer(outil, x, y, source) {
         validerTexte();
+        finirGlisse();
         var m = env.versTableau(x, y);
         var z = env.vue().z;
         var g = { objets: true, type: 'objets', source: source, outil: outil, x: x, y: y, m: m, glisse: false, tolerance: (source === 'touch' ? TOLERANCE_DOIGT : TOLERANCE) / z };
@@ -1064,6 +1163,7 @@ function creer(env) {
     function peindreVif(ctx) {
         var z = env.vue().z;
         var montres = selection;
+        if (glisse) peindreLeGlissement(ctx);
         if (forme) peindre(ctx, forme);
         if (polygone) peindrePolygone(ctx, z);
         if (enMain) {
@@ -1080,6 +1180,7 @@ function creer(env) {
         } else if (env.ecritCache && env.ecritCache()) {
             montres = selection.filter(C.estMateriel);
         }
+        montres = sansCeQuiGlisse(montres);   // son cadre l'attend à l'arrivée
         montres.forEach(function (o) { tracerCadre(ctx, boiteAvecMarge(o), z); });
         if (montres.length === 1) poigneesDe(montres[0]).forEach(function (p) { tracerPoignee(ctx, p, z); });
         if (rectangle) {
@@ -1126,6 +1227,14 @@ function creer(env) {
         peutDegrouper: function () { return !!groupePris(); },
         degrouper: degrouper,
         verrouiller: verrouiller,
+        finirGlisse: finirGlisse,
+        ajouterEtape: ajouterEtape,
+        retirerEtape: retirerEtape,
+        cacherALEtape: cacherALEtape,
+        remontrerALEtape: remontrerALEtape,
+        changerDEtape: changerDEtape,
+        jouerLeSchema: jouerLeSchema,
+        etatDesEtapes: etatDesEtapes,
         peutRetourner: function () { return signesPris().length > 0; },
         retourner: retourner,
         peutDecrocher: function () { return selection.some(R().estAccroche); },

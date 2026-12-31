@@ -61,6 +61,11 @@ var MOTS = {
     bulleRetourner: 'Retourner le signe pris\u00a0: sa gauche passe \u00e0 droite',
     decrocher: 'D\u00e9crocher',
     bulleDecrocher: 'Ce qui est pris ne suit plus l\u2019objet sur lequel il est pos\u00e9',
+    // Lot E2-c (31 déc. 2026), mots à valider (consigne du lot E, § 9).
+    etapes: '\u00c9tapes',
+    etapePrecedente: '\u00c9tape pr\u00e9c\u00e9dente',
+    etapeSuivante: '\u00c9tape suivante',
+    etapeDe: function (j, n, nom) { return '\u00c9tape ' + j + ' de ' + n + (nom ? ' \u00b7 ' + nom : ''); },
     aimant: 'Aimant',
     bulleAimant: 'Allum\u00e9\u00a0: ce que tu d\u00e9places s\u2019aligne sur ses voisins.',
     // Lot E2-a (31 déc. 2026), mots à valider (consigne du lot E, § 9).
@@ -146,6 +151,12 @@ function htmlDesImages() {
  */
 function htmlSurLeTableau() {
     return '<div class="tableau-sur-scene" id="model-tableau-sur">'
+        // Lot E2-c : la barre des étapes, en tête du groupe ; elle ne paraît que s'il y a des étapes à jouer.
+        + '<div class="tableau-etapes u-hide" id="model-tableau-etapes" role="group" aria-label="' + MOTS.etapes + '">'
+        + '<button type="button" class="travaux-btn-zoom" id="model-btn-etape-prec" data-action="modelisation.etapePrecedente" title="' + MOTS.etapePrecedente + '" aria-label="' + MOTS.etapePrecedente + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'
+        + '<span class="tableau-etapes-nom" id="model-etapes-nom" aria-live="polite"></span>'
+        + '<button type="button" class="travaux-btn-zoom" id="model-btn-etape-suiv" data-action="modelisation.etapeSuivante" title="' + MOTS.etapeSuivante + '" aria-label="' + MOTS.etapeSuivante + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>'
+        + '</div>'
         + '<div class="tableau-ordre u-hide" id="model-tableau-ordre" role="group" aria-label="' + MOTS.ordre + '">'
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDevant">' + MOTS.devant + '</button>'
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDerriere">' + MOTS.derriere + '</button>'

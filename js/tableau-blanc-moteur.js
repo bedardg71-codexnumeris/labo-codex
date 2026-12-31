@@ -207,6 +207,7 @@ function creer(scene, options) {
 
     /** L'objet se voit-il ? Ce qui est écrit sur une vidéo ne se voit que vidéo arrêtée à son instant. */
     function estMontre(o) {
+        if (o.cache && C.estSigne(o)) return false;   // absent de l'étape montrée (atelier, lot E2-c)
         if (C.estEnMargeFermee(o, contenu.objets)) return false;
         if (o.t === undefined || o.sur === undefined) return true;
         var support = C.supportDe(contenu.objets, o.sur);
@@ -1094,6 +1095,7 @@ function creer(scene, options) {
     function annuler() {
         terminerGeste();
         if (objets.retirerSommet()) return true;   // un polygone se trace : son dernier sommet part, pas l'objet d'avant
+        objets.finirGlisse();
         if (!historique.annuler(contenu.objets)) return false;
         objets.purger();
         demander({ encre: true, vif: true });
@@ -1103,6 +1105,7 @@ function creer(scene, options) {
 
     function retablir() {
         terminerGeste();
+        objets.finirGlisse();
         if (!historique.retablir(contenu.objets)) return false;
         objets.purger();
         demander({ encre: true, vif: true });
@@ -1415,6 +1418,15 @@ function creer(scene, options) {
         degrouperSelection: degrouperSelection,
         peutGrouper: function () { return objets.peutGrouper(); },
         peutDegrouper: function () { return objets.peutDegrouper(); },
+        /** Lot E2-c, les étapes. Dans l'atelier : en ajouter, en retirer, passer de l'une à l'autre, cacher ou remontrer un signe. */
+        etapes: function () { return objets.etatDesEtapes(); },
+        ajouterEtape: function () { return changerLesSignes('ajouterEtape'); },
+        retirerEtape: function () { return changerLesSignes('retirerEtape'); },
+        changerDEtape: function (pas) { return changerLesSignes('changerDEtape', pas); },
+        cacherALEtape: function () { return changerLesSignes('cacherALEtape'); },
+        remontrerALEtape: function (id) { return changerLesSignes('remontrerALEtape', id); },
+        /** Sur un tableau : le schéma à étapes passe à la précédente (-1) ou à la suivante (1). */
+        jouerLeSchema: function (pas) { return changerLesSignes('jouerLeSchema', pas); },
         peutRetourner: function () { return objets.peutRetourner(); },
         retournerSelection: function () { return changerLesSignes('retourner'); },
         peutDecrocher: function () { return objets.peutDecrocher(); },

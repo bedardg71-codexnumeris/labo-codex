@@ -39,8 +39,11 @@
                         dans le repère de son support
    Ces champs désignent un VOISIN : une pièce du même groupe, ou, pour un signe, un autre objet du tableau. Ils
    passent du signe à la pièce et de la pièce au signe (grouper, dégrouper, verrouiller, déverrouiller).
-   PRÉVUS, GARDÉS S'ILS SONT LÀ, pas encore lus : `etapes` et `et` (lot E2-c), `cache`. Une pièce d'une sorte inconnue
-   est gardée telle quelle et n'est pas dessinée.
+   LES ÉTAPES (lot E2-c ; js/tableau-blanc-etapes.js les conduit) : un schéma qui porte `etapes` (leur nombre) et `et`
+   (celle qui est montrée, comptée de 0) a des pièces qui portent `ne`, une NOTE par étape : la place, les réglages,
+   l'accrochage et la présence (`cache: 1` : absente) de la pièce à cette étape. Les champs de la pièce sont ceux de
+   l'étape montrée ; couleur, texte et nom sont communs à toutes. `op` (0 à 1) n'existe que le temps d'un glissement
+   entre deux étapes : il n'est jamais écrit. Une pièce d'une sorte inconnue est gardée telle quelle et n'est pas dessinée.
 
    Module PUR sauf `peindre` (un contexte de canevas) et la mesure d'un texte (un canevas hors écran quand il y en a un).
    Banc : tests/unit/tableau-blanc-signes.test.js.
@@ -59,7 +62,7 @@ var SORTES = ['groupe', 'rect', 'ellipse', 'tri', 'dessin', 'ligne', 'trait', 't
 var NOMS = { rect: 'Rectangle', ellipse: 'Ovale', tri: 'Triangle', dessin: 'Dessin', trait: 'Trait', ligne: 'Ligne', texte: 'Texte', faisceau: 'Faisceau', angle: 'Angle', porte: 'Porte', fenetre: 'Fen\u00eatre', mur: 'Mur', corps: '\u00c9paules', tete: 'T\u00eate', groupe: 'Signe' };
 
 // Ce qu'un fichier reçu peut porter (js/tableau-blanc-partage.js) : au-delà, il est refusé.
-var LIMITES = { pieces: 3000, profondeur: 8, nombre: 1e6, chemin: 6000, texte: 300, points: 6000 };
+var LIMITES = { pieces: 3000, profondeur: 8, nombre: 1e6, chemin: 6000, texte: 300, points: 6000, etapes: 60 };
 var MOTIF_CHEMIN = /^[MLHVCQAZ0-9eE .,\-]*$/;
 var MOTIF_COULEUR = /^(none|transparent|#[0-9a-fA-F]{3,8})$/;
 
@@ -300,6 +303,12 @@ function cadre(signe) {
     var gardee = _boites ? _boites.get(signe) : null;
     if (gardee && gardee.cadre) return gardee.cadre;
     var b = (signe.bloc ? null : _boiteDuGroupe(g, false)) || _boiteDuGroupe(g, true) || [-10, -10, 10, 10];
+    // Un schéma à étapes : son cadre les contient toutes, pour ne pas changer quand on passe de l'une à l'autre.
+    for (var j = 0, n = nombreDEtapes(signe); j < n; j++) {
+        if (j === signe.et) continue;
+        var autre = _boiteDuGroupe({ t: 'groupe', pieces: aLEtape(signe, j).pieces }, true);
+        if (autre) b = [Math.min(b[0], autre[0]), Math.min(b[1], autre[1]), Math.max(b[2], autre[2]), Math.max(b[3], autre[3])];
+    }
     if (_boites) _boites.set(signe, { cadre: b });
     return b;
 }
@@ -325,6 +334,7 @@ function centre(signe) {
 
 /** Le point du tableau est-il dans le cadre du signe (tout son cadre le prend), à `tolerance` près ? */
 function touche(signe, x, y, tolerance) {
+    if (signe.cache) return false;   // absent de l'étape montrée
     var b = cadre(signe), p = applique(inverse(matrice(signe)), x, y);
     var t = (tolerance || 0) / Math.abs(nombre(signe.s, 1) || 1);
     return p[0] >= b[0] - t && p[0] <= b[2] + t && p[1] >= b[1] - t && p[1] <= b[3] + t;
@@ -361,10 +371,71 @@ function avecIdsNeufs(signe, idNeuf) {
         P.forEach(function (p) { var ancien = p.id; p.id = idNeuf(); neufs[ancien] = p.id; renommer(p); });
         // Ce qui est accroché à une pièce voisine suit le nouvel id de cette voisine.
         P.forEach(function (p) {
-            ['acc', 'ac1', 'ac2'].forEach(function (champ) { if (typeof p[champ] === 'string' && neufs[p[champ]]) p[champ] = neufs[p[champ]]; });
+            [p].concat(Array.isArray(p.ne) ? p.ne : []).forEach(function (q) {
+                ['acc', 'ac1', 'ac2'].forEach(function (champ) { if (q && typeof q[champ] === 'string' && neufs[q[champ]]) q[champ] = neufs[q[champ]]; });
+            });
         });
     })(c);
     return c;
+}
+
+/* ----- les étapes : ce qu'une pièce a de propre à chacune (lot E2-c) ----- */
+
+var NOMBRES_PAR_ETAPE = ['x', 'y', 'a', 's', 'm', 'w', 'h', 'o', 'l', 'v'];
+var LISTES_PAR_ETAPE = ['p', 'ap', 'ab'];
+var LIENS_PAR_ETAPE = ['acc', 'ac1', 'ac2'];
+
+/** La note d'une pièce (ou d'un signe) : ce qu'elle a de propre à l'étape montrée. */
+function note(o) {
+    var r = {};
+    NOMBRES_PAR_ETAPE.forEach(function (k) { if (typeof o[k] === 'number') r[k] = o[k]; });
+    LISTES_PAR_ETAPE.forEach(function (k) { if (Array.isArray(o[k])) r[k] = o[k].slice(); });
+    LIENS_PAR_ETAPE.forEach(function (k) { if (typeof o[k] === 'string') r[k] = o[k]; });
+    if (o.cache) r.cache = 1;
+    return r;
+}
+
+/** ⚠ Change `o` : il prend ce que la note dit. Ce qu'elle ne dit pas d'un accrochage ou d'une absence est retiré. */
+function mettre(o, r) {
+    if (!r || typeof r !== 'object') return o;
+    NOMBRES_PAR_ETAPE.forEach(function (k) { if (typeof r[k] === 'number') o[k] = r[k]; });
+    if (Array.isArray(r.p)) o.p = r.p.slice();
+    ['ap', 'ab'].forEach(function (k) { if (Array.isArray(r[k])) o[k] = r[k].slice(); else delete o[k]; });
+    LIENS_PAR_ETAPE.forEach(function (k) { if (typeof r[k] === 'string') o[k] = r[k]; else delete o[k]; });
+    if (r.cache) o.cache = 1; else delete o.cache;
+    return o;
+}
+
+/** Le nombre d'étapes d'un schéma ; 0 s'il n'en a pas. */
+function nombreDEtapes(signe) {
+    var n = signe ? signe.etapes : 0;
+    return typeof n === 'number' && n >= 2 && n <= LIMITES.etapes && Math.floor(n) === n ? n : 0;
+}
+
+function _piecesALEtape(o, j) {
+    piecesDe(o).forEach(function (p) {
+        if (Array.isArray(p.ne) && p.ne[j]) mettre(p, p.ne[j]);
+        _piecesALEtape(p, j);
+    });
+}
+
+/** Le schéma montré à son étape `j` : une COPIE (lui-même s'il n'a pas cette étape). */
+function aLEtape(signe, j) {
+    if (!(j >= 0 && j < nombreDEtapes(signe))) return signe;
+    var c = copie(signe);
+    _piecesALEtape(c, j);
+    c.et = j;
+    return c;
+}
+
+/** ⚠ Change `o` : plus aucune étape, ni en lui ni dans ses pièces ; une pièce absente de l'étape montrée est retirée. */
+function sansEtapes(o) {
+    delete o.etapes; delete o.et; delete o.ne; delete o.se; delete o.op;
+    if (Array.isArray(o.pieces)) {
+        o.pieces = o.pieces.filter(function (p) { return !(p && p.cache); });
+        piecesDe(o).forEach(sansEtapes);
+    }
+    return o;
 }
 
 /* ----- l'accrochage voyage avec l'objet : du signe à la pièce, de la pièce au signe (lot E2-b) ----- */
@@ -394,6 +465,8 @@ function _estNeutre(o) { return !nombre(o.x, 0) && !nombre(o.y, 0) && !nombre(o.
  */
 function liberer(schema) {
     var M = matrice(schema), sens = schema.m === -1 ? -1 : 1, taille = nombre(schema.s, 1) || 1;
+    // Un schéma à étapes se fige à celle qui est montrée : ce qui en est absent ne vient pas (lot E2-c).
+    if (nombreDEtapes(schema)) schema = sansEtapes(copie(schema));
     return piecesDe(schema).map(function (k) {
         var q = applique(M, nombre(k.x, 0), nombre(k.y, 0));
         var o = { id: k.id, k: 'signe', nom: nomDe(k), x: n1(q[0]), y: n1(q[1]),
@@ -467,7 +540,7 @@ function _refusDesChamps(o) {
     for (var i = 0; i < cles.length; i++) {
         var k = cles[i], v = o[k];
         if (k.charAt(0) === '_' || k.length > 20) return 'champ refus\u00e9';
-        if (k === 'pieces' || typeof v === 'boolean') continue;
+        if (k === 'pieces' || k === 'ne' || typeof v === 'boolean') continue;
         if (typeof v === 'number') { if (!isFinite(v) || Math.abs(v) > LIMITES.nombre) return 'nombre refus\u00e9 (' + k + ')'; continue; }
         if (typeof v === 'string') { if (v.length > LIMITES.chemin) return 'texte refus\u00e9 (' + k + ')'; continue; }
         if (Array.isArray(v)) { var r = _refusDeLaListe(v, k, LIMITES.points); if (r) return r; continue; }
@@ -489,13 +562,28 @@ function _refusDeLAccroche(o) {
     return o.pg === undefined || o.pg === 'pivoter' || o.pg === 'etirer' ? null : 'poign\u00e9e inconnue';
 }
 
+/** Les notes d'étapes (lot E2-c) : une liste bornée de notes, chacune faite des seuls champs qu'une étape peut porter. */
+function _refusDesNotes(o) {
+    if (o.ne === undefined) return null;
+    if (!Array.isArray(o.ne) || o.ne.length > LIMITES.etapes) return 'notes d\u2019\u00e9tapes refus\u00e9es';
+    for (var i = 0; i < o.ne.length; i++) {
+        var r = o.ne[i];
+        if (!r || typeof r !== 'object' || Array.isArray(r)) return 'note d\u2019\u00e9tape refus\u00e9e';
+        var inconnu = Object.keys(r).filter(function (k) { return NOMBRES_PAR_ETAPE.concat(LISTES_PAR_ETAPE, LIENS_PAR_ETAPE, ['cache']).indexOf(k) === -1; });
+        var refus = inconnu.length ? 'note d\u2019\u00e9tape refus\u00e9e (' + inconnu[0] + ')'
+            : (_refusDesChamps(r) || _refusDesNombres(r, NOMBRES_PAR_ETAPE) || _refusDeLaListe(r.p, 'p', LIMITES.points) || _refusDeLAccroche(r));
+        if (refus) return refus;
+    }
+    return null;
+}
+
 /** Les champs que cette version lit : chacun dans ses bornes. */
 function _refusDesValeurs(p) {
     return _refusDesNombres(p, NOMBRES_D_UNE_PIECE)
         || _refusDeLaListe(p.p, 'p', LIMITES.points) || _refusDeLaListe(p.tb, 'tb', 8)
         || _refusDuTexte(p.txt, 'txt', LIMITES.texte) || _refusDuTexte(p.fm, 'fm', LIMITES.texte)
         || _refusDuTexte(p.nom, 'nom', LIMITES.texte) || _refusDuTexte(p.ro, 'ro', LIMITES.texte)
-        || _refusDeLAccroche(p);
+        || _refusDeLAccroche(p) || _refusDesNotes(p);
 }
 
 function _couleurRefusee(v) { return v !== undefined && !MOTIF_COULEUR.test(String(v)); }
@@ -527,12 +615,18 @@ function _refusDeLaPiece(p, profondeur, compte) {
  * Ce qui fait refuser un signe REÇU (plus strict que la lecture locale, qui garde une sorte inconnue) : une phrase,
  * ou null. Bornes : le nombre de pièces, leur emboîtement, chaque nombre, chaque texte, chaque chemin.
  */
+/** Ce qu'un schéma dit de lui-même : son schéma d'origine, son nombre d'étapes. */
+function _refusDuSchema(signe) {
+    if (signe.b !== undefined && (typeof signe.b !== 'string' || signe.b.length > 80)) return 'sch\u00e9ma d\u2019origine refus\u00e9';
+    if (signe.etapes !== undefined && !nombreDEtapes(signe)) return 'nombre d\u2019\u00e9tapes refus\u00e9';
+    return null;
+}
+
 function refus(signe) {
     if (!signe || signe.k !== 'signe' || !Array.isArray(signe.pieces)) return 'signe attendu';
     var r = _refusDesChamps(signe) || _refusDesNombres(signe, ['x', 'y', 'a', 's', 'm']) || _refusDuTexte(signe.nom, 'nom', LIMITES.texte) || _refusDuTexte(signe.bn, 'bn', LIMITES.texte)
-        || _refusDeLAccroche(signe);
+        || _refusDeLAccroche(signe) || _refusDesNotes(signe) || _refusDuSchema(signe);
     if (r) return r;
-    if (signe.b !== undefined && (typeof signe.b !== 'string' || signe.b.length > 80)) return 'sch\u00e9ma d\u2019origine refus\u00e9';
     var compte = { n: 0 }, ids = {};
     for (var i = 0; i < signe.pieces.length; i++) {
         r = _refusDeLaPiece(signe.pieces[i], 1, compte);
@@ -752,6 +846,7 @@ function _peindreLaPiece(ctx, p, A) {
     var sens = A.m * (p.m === -1 ? -1 : 1);
     var M = matrice(p);
     ctx.save();
+    if (typeof p.op === 'number') ctx.globalAlpha *= Math.max(0, Math.min(1, p.op));
     ctx.transform(M[0], M[1], M[2], M[3], M[4], M[5]);
     PEINTRES[p.t](ctx, p, { a: A.a + A.m * nombre(p.a, 0), m: sens });
     ctx.restore();
@@ -761,7 +856,9 @@ function _peindreLaPiece(ctx, p, A) {
 function peindre(ctx, signe) {
     var M = matrice(signe), sens = signe.m === -1 ? -1 : 1;
     var A = { a: nombre(signe.a, 0) * sens, m: sens };
+    if (signe.cache) return;   // absent de l'étape montrée (atelier)
     ctx.save();
+    if (typeof signe.op === 'number') ctx.globalAlpha *= Math.max(0, Math.min(1, signe.op));
     ctx.transform(M[0], M[1], M[2], M[3], M[4], M[5]);
     piecesDe(signe).forEach(function (p) { _peindreLaPiece(ctx, p, A); });
     ctx.restore();
@@ -792,6 +889,12 @@ window.TableauBlancSignes = {
     nomDe: nomDe,
     liberer: liberer,
     reunir: reunir,
+    note: note,
+    mettre: mettre,
+    nombreDEtapes: nombreDEtapes,
+    aLEtape: aLEtape,
+    sansEtapes: sansEtapes,
+    copie: copie,
     refus: refus,
     compter: compter,
     peindre: peindre

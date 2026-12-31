@@ -73,6 +73,23 @@ function carte(nom, x, y, l, h, pieces) {
     return signe(nom, x + l / 2, y + h / 2, decaler(pieces, -l / 2, -h / 2));
 }
 function schema(nom, x, y, pieces) { return signe(nom, x, y, pieces, { bloc: 1 }); }
+/**
+ * Lot E2-c : un schéma à étapes. `etats[j]` dit ce qui change à l'étape `j`, pièce par pièce, dans l'ordre des pièces
+ * (rien = la pièce reste comme elle est) ; `cache: 1` l'en rend absente. Le schéma est montré à sa première étape.
+ */
+function schemaEnEtapes(nom, x, y, pieces, etats) {
+    pieces.forEach(function (p, i) {
+        p.ne = etats.map(function (etat) {
+            var r = { x: p.x || 0, y: p.y || 0 };
+            if (typeof p.a === 'number') r.a = p.a;
+            if (p.t === 'ligne') r.p = p.p.slice();
+            return avec(r, etat[i] || {});
+        });
+        avec(p, p.ne[0]);   // la pièce telle qu'elle est rangée EST sa première étape
+        if (p.ne[0].p) p.p = p.ne[0].p.slice();
+    });
+    return signe(nom, x, y, pieces, { bloc: 1, etapes: etats.length, et: 0 });
+}
 function ecrit(x, y, texte, taille, largeur) {
     return avec({ id: idNeuf(), k: 'texte', x: x, y: y, text: texte, fontSize: taille || 22, color: INK }, { width: largeur });
 }
@@ -126,6 +143,16 @@ function regle180() {
         mets(camera(14, 200), -320, 110, -14), mets(camera(14, 200), 320, 110, -166), mets(camera(14, 120), 330, -120, 166), mets(interdit(), 334, -121)];
 }
 
+/** Lot E2-c : un travelling en trois étapes. Le chariot, la caméra et un personnage avancent ; l'étiquette paraît à la fin. */
+function travelling() {
+    var pieces = [P('rect', { nom: 'Rail', y: 190, w: 620, h: 14, c: '#8b8f93' }), P('rect', { nom: 'Chariot', x: -230, y: 190, w: 110, h: 64, r: 6, c: '#d6d9dc' }),
+        mets(perso('#7eaaf8', '#8a3b26'), -230, -60), mets(perso('#3f8f2f', '#84857f'), 230, -60, 180), mets(axe(230), 0, -60),
+        mets(camera(24, 190), -230, 184, -90), mets(position('Rencontre', 30), 165, -165, 0, { nom: '\u00c9tiquette' })];
+    return schemaEnEtapes('Travelling en trois \u00e9tapes', 340, 1480, pieces, [-230, -60, 100].map(function (x, j) {
+        return [null, { x: x }, { x: x }, null, { p: [x, 0, 230, 0, n1((x + 230) / 2), 0] }, { x: x }, j < 2 ? { cache: 1 } : null];
+    }));
+}
+
 function cinema() {
     var O = [ecrit(0, 40, 'Cin\u00e9ma : plan de tournage', 34)];
     O.push(ecrit(0, 110, 'Plateau'),
@@ -137,6 +164,7 @@ function cinema() {
     O.push(ecrit(900, 110, 'Restaurant, trois cam\u00e9ras'), schema('Restaurant, trois cam\u00e9ras', 900, 150, restaurant()));
     O.push(ecrit(900, 960, '\u00c9clairage en trois points'), schema('\u00c9clairage en trois points', 1250, 1330, troisPoints()));
     O.push(ecrit(1700, 960, 'R\u00e8gle du 180\u00b0'), schema('R\u00e8gle du 180\u00b0', 2120, 1230, regle180()));
+    O.push(ecrit(0, 1230, 'Travelling en trois \u00e9tapes'), travelling());
     return O;
 }
 
@@ -195,6 +223,31 @@ function reaction() {
         mets(h2o(), 700, 1), mets(h2o(), 1020, 1), legende('2 H\u2082O', 860)];
 }
 
+/**
+ * Lot E2-c : 2 H2 + O2 donnent 2 H2O, en trois étapes. Les mêmes six atomes aux trois étapes ; seules leurs places et
+ * les liaisons changent. ⚠ L'étape du milieu est une image (toutes les liaisons défaites d'un coup), pas un mécanisme.
+ */
+function reactionEnEtapes() {
+    var a = EAU[0], b = EAU[1];
+    var places = [[[-266, -90], [-194, -90], [-266, 90], [-194, 90], [162, 0], [258, 0]],
+        [[-270, -80], [30, -85], [-270, 90], [30, 95], [-130, 0], [190, 0]],
+        [[-160 - a, b - 20], [160 - a, b - 20], [-160 + a, b - 20], [160 + a, b - 20], [-160, -20], [160, -20]]];
+    var en = function (j) { return ['H', 'H', 'H', 'H', 'O', 'O'].map(function (k, i) { return atome(k, n1(places[j][i][0]), n1(places[j][i][1])); }); };
+    var A = en(0), Z = en(2);
+    var avant = [lier(A[0], A[1]), lier(A[2], A[3]), lier(A[4], A[5], 2)], apres = [lier(Z[4], Z[0]), lier(Z[4], Z[2]), lier(Z[5], Z[1]), lier(Z[5], Z[3])];
+    var legende = function (t) { return P('texte', { nom: 'L\u00e9gende', txt: t, y: 190, z: 34, c: INK }); };
+    var legendes = [legende('2 H\u2082 + O\u2082'), legende('Les liaisons se d\u00e9font'), legende('2 H\u2082O')];
+    var pieces = avant.concat(apres, A, [P('texte', { nom: 'Plus', txt: '+', z: 46, c: INK })], legendes);
+    var absent = { cache: 1 };
+    return schemaEnEtapes('Formation de l\'eau en trois \u00e9tapes', 1330, 920, pieces, [0, 1, 2].map(function (j) {
+        return avant.map(function () { return j ? absent : null; })
+            .concat(apres.map(function () { return j < 2 ? absent : null; }))
+            .concat(places[j].map(function (q) { return { x: n1(q[0]), y: n1(q[1]) }; }))
+            .concat([j ? absent : null])
+            .concat(legendes.map(function (l, i) { return i === j ? null : absent; }));
+    }));
+}
+
 function chimie() {
     var O = [ecrit(0, 40, 'Chimie : atomes et mol\u00e9cules', 34), ecrit(0, 110, 'Atomes')];
     ['H', 'C', 'N', 'O', 'Cl', 'S', 'Na'].forEach(function (k, i) { O.push(pose(atome(k), 40 + i * 100, 180)); });
@@ -213,6 +266,8 @@ function chimie() {
         ecrit(0, 1200, 'Les m\u00eames particules, rang\u00e9es autrement. Le liquide est presque aussi dense que le solide : les particules se touchent encore, mais ne sont plus rang\u00e9es. C\'est le gaz qui est beaucoup moins dense. L\'eau fait exception (la glace flotte), d\'o\u00f9 des particules neutres ici plut\u00f4t que des mol\u00e9cules d\'eau.', 15, 800));
     O.push(ecrit(1000, 110, 'R\u00e9action : formation de l\'eau'), schema('R\u00e9action : formation de l\'eau', 1330, 330, reaction()),
         ecrit(1000, 600, 'Les atomes restent : quatre hydrog\u00e8nes et deux oxyg\u00e8nes avant, les m\u00eames apr\u00e8s.', 15, 900));
+    O.push(ecrit(1000, 690, 'La m\u00eame r\u00e9action, en trois \u00e9tapes'), reactionEnEtapes(),
+        ecrit(1000, 1180, 'Prends le sch\u00e9ma, puis joue ses \u00e9tapes avec les fl\u00e8ches. L\'\u00e9tape du milieu est une image : dans la r\u00e9alit\u00e9, les liaisons ne se d\u00e9font pas toutes d\'un coup.', 15, 700));
     return O;
 }
 

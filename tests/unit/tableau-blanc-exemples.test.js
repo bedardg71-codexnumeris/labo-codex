@@ -102,12 +102,55 @@ describe('exemples · les six tableaux', () => {
         expect(poids.reduce((s, p) => s + p, 0)).toBeLessThan(150000);
     });
 
-    it('la réaction de l\'eau montre l\'avant et l\'après, pas l\'étape « les liaisons se défont »', () => {
-        const brut = JSON.stringify(E.contenu('TX_chimie'));
-        expect(brut).not.toMatch(/se d\u00e9font/);
+    it('la réaction de l\'eau à plat montre l\'avant et l\'après, sans étape du milieu', () => {
         const r = schemaDe('TX_chimie', 'Réaction : formation de l\'eau');
+        expect(JSON.stringify(r)).not.toMatch(/se d\u00e9font|"ne"|"etapes"/);
         const atomes = toutes(r).filter((p) => p.t === 'texte' && p.ro === 'Symbole').map((p) => p.txt).sort().join('');
         expect(atomes).toBe('HHHHHHHHOOOO');   // quatre H et deux O avant, les mêmes après
+    });
+
+    // Lot E2-c : deux schémas se jouent en trois étapes.
+    const aLEtape = (s, j) => S.aLEtape(s, j);
+    const visibles = (s) => s.pieces.filter((p) => !p.cache);
+
+    it('⭐ le travelling du cinéma a trois étapes : chariot, caméra et personnage avancent ensemble, l\'étiquette ne paraît qu\'à la fin', () => {
+        const t = schemaDe('TX_cinema', 'Travelling en trois étapes');
+        expect([t.bloc, t.etapes, t.et]).toEqual([1, 3, 0]);
+        expect(S.refus(t)).toBeNull();
+        const x = (j, nom) => aLEtape(t, j).pieces.filter((p) => p.nom === nom)[0].x;
+        [0, 1, 2].forEach((j) => {
+            expect([x(j, 'Chariot'), x(j, 'Caméra'), x(j, 'Personnage')]).toEqual([[-230, -230, -230], [-60, -60, -60], [100, 100, 100]][j]);
+            expect(x(j, 'Rail')).toBe(0);
+            expect(visibles(aLEtape(t, j)).some((p) => p.nom === 'Étiquette')).toBe(j === 2);
+        });
+        // L'axe des regards suit le personnage qui avance : il part de lui à chaque étape.
+        expect([0, 1, 2].map((j) => aLEtape(t, j).pieces.filter((p) => p.nom === 'Axe des regards')[0].p[0])).toEqual([-230, -60, 100]);
+        // Le schéma tel qu'il est rangé EST sa première étape.
+        expect(JSON.stringify(aLEtape(t, 0).pieces)).toBe(JSON.stringify(t.pieces));
+    });
+
+    it('⭐ la formation de l\'eau en trois étapes : les six mêmes atomes à chaque étape, seules les liaisons changent', () => {
+        const r = schemaDe('TX_chimie', 'Formation de l\'eau en trois étapes');
+        expect([r.bloc, r.etapes, r.et]).toEqual([1, 3, 0]);
+        expect(S.refus(r)).toBeNull();
+        const a = (j) => visibles(aLEtape(r, j));
+        [0, 1, 2].forEach((j) => {
+            expect(a(j).filter((p) => p.t === 'groupe').map((p) => p.nom).sort()).toEqual(['Hydrogène', 'Hydrogène', 'Hydrogène', 'Hydrogène', 'Oxygène', 'Oxygène']);
+            expect(a(j).filter((p) => p.nom === 'Légende').map((p) => p.txt)).toEqual([['2 H\u2082 + O\u2082', 'Les liaisons se défont', '2 H\u2082O'][j]]);
+        });
+        const liaisons = (j) => a(j).filter((p) => p.nom === 'Liaison').map((p) => p.mu);
+        expect([liaisons(0), liaisons(1), liaisons(2)]).toEqual([[1, 1, 2], [], [1, 1, 1, 1]]);
+        // À la dernière étape, chaque liaison va bien d'un oxygène à un hydrogène.
+        const fin = a(2), atomes = fin.filter((p) => p.t === 'groupe');
+        const au = (x, y) => atomes.filter((g) => Math.hypot(g.x - x, g.y - y) < 1).map((g) => g.nom)[0];
+        fin.filter((p) => p.nom === 'Liaison').forEach((l) => {
+            expect([au(l.x + l.p[0], l.y + l.p[1]), au(l.x + l.p[2], l.y + l.p[3])]).toEqual(['Oxygène', 'Hydrogène']);
+        });
+    });
+
+    it('⭐ l\'étape du milieu est dite pour ce qu\'elle est, sur le tableau', () => {
+        const textes = E.contenu('TX_chimie').objets.filter((o) => o.k === 'texte').map((o) => o.text).join(' ');
+        expect(textes).toMatch(/L'étape du milieu est une image/);
     });
 
     it('les mentions prudentes des planches sont sur les tableaux', () => {

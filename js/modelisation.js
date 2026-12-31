@@ -973,8 +973,39 @@
         if (retourner) retourner.classList.toggle('u-hide', !tableau.moteur.peutRetourner());
         var decrocher = document.getElementById('model-btn-decrocher');
         if (decrocher) decrocher.classList.toggle('u-hide', !tableau.moteur.peutDecrocher());
+        marquerLesEtapes();
         if (tableau.atelier) window.TableauBlancPalette.marquerAtelier(tableau.moteur);
         window.TableauBlancMenu.marquerExporter(tableau.moteur.contenu().objets.length === 0);
+    }
+
+    /**
+     * Lot E2-c : la barre des étapes paraît quand il y en a à jouer. Dans l'atelier, ce sont celles de la surface ;
+     * sur un tableau, celles du schéma pris, sinon du premier schéma qui en a.
+     */
+    function etapesAJouer() {
+        var e = tableau.moteur.etapes();
+        if (tableau.atelier && e.surface) return { n: e.surface.n, j: e.surface.j, nom: '', surface: true };
+        return e.schema ? { n: e.schema.n, j: e.schema.j, nom: e.schema.nom, surface: false } : null;
+    }
+
+    function marquerLesEtapes() {
+        var barre = document.getElementById('model-tableau-etapes');
+        if (!barre) return;
+        var e = etapesAJouer();
+        barre.classList.toggle('u-hide', !e);
+        if (!e) return;
+        document.getElementById('model-etapes-nom').textContent = window.TableauBlancMenu.MOTS.etapeDe(e.j + 1, e.n, e.nom);
+        // Dans un trimestre clos, le schéma reste à l'étape où il a été laissé : en changer serait écrire.
+        var fige = tableauEnLectureSeule();
+        document.getElementById('model-btn-etape-prec').disabled = fige || e.j === 0;
+        document.getElementById('model-btn-etape-suiv').disabled = fige || e.j >= e.n - 1;
+    }
+
+    function changerDEtape(pas) {
+        if (!tableau) return;
+        var e = etapesAJouer();
+        if (!e) return;
+        if (e.surface) tableau.moteur.changerDEtape(pas); else tableau.moteur.jouerLeSchema(pas);
     }
 
     /** Lot E2-b : l'aimant est une préférence de l'appareil ; son bouton dit s'il est allumé. */
@@ -1686,6 +1717,8 @@
         retournerSigne: function() { if (tableau) tableau.moteur.retournerSelection(); },   // lot E2-b
         decrocherSigne: function() { if (tableau) tableau.moteur.decrocherSelection(); },
         basculerAimant: basculerAimant,
+        etapePrecedente: function() { changerDEtape(-1); },   // lot E2-c
+        etapeSuivante: function() { changerDEtape(1); },
         // Avant l'enregistrement du codex (js/codex.js) : le dernier trait y est.
         enregistrerTableau: function() { return enregistrerTableau(); },
         tableauOuvert: function() { return tableau ? { id: tableau.id, trimestreId: tableau.trimestreId, moteur: tableau.moteur, aEnregistrer: tableau.aEnregistrer } : null; },

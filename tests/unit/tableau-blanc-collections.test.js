@@ -65,10 +65,10 @@ describe('collections · ce qui est fourni', () => {
         expect(vus).toBe(Object.keys(duTableau).length);
     });
 
-    it('la palette du cinéma : ses quatre catégories, « Mes signes », puis « Schémas » avec ses trois schémas', () => {
+    it('la palette du cinéma : ses quatre catégories, « Mes signes », puis « Schémas » avec ses quatre schémas', () => {
         expect(noms('cinema')).toEqual(['Plateau', 'Décor', 'Éclairage', 'Repères', 'Mes signes', 'Schémas']);
         expect(categorie('cinema', K.SCHEMAS).signes.map((s) => [s.nom, s.schema, s.fourni])).toEqual([
-            ['Restaurant, trois caméras', true, true], ['Éclairage en trois points', true, true], ['Règle du 180°', true, true]]);
+            ['Restaurant, trois caméras', true, true], ['Éclairage en trois points', true, true], ['Règle du 180°', true, true], ['Travelling en trois étapes', true, true]]);
         expect(categorie('cinema', 'CF_cin-2').signes.map((s) => s.nom)).toEqual(['Personnage', 'Caméra', 'Position', 'Déplacement']);
     });
 
