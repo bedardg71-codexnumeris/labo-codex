@@ -48,6 +48,7 @@
     const VS = () => window.VueSimple;
     const DG = () => window.DemarcheGrille;
     const DC = () => window.DemarcheCartouche;
+    const DE = () => window.DemarcheEchelle;
     const DP = () => window.DemarcheProduction;
     const DR = () => window.DemarcheRecevoir;
     const DCL = () => window.DemarcheClasse;
@@ -90,6 +91,21 @@
             enChantier: () => !!DG().nomEnChantier(),
             autre: () => DG().MOTS.autre,
             recommencer: () => DG().recommencer()
+        }),
+        // 31 déc. 2026 : « Construire une échelle » (js/demarche-echelle.js), de ses niveaux à son emploi.
+        Object.freeze({
+            id: 'construire-une-echelle',
+            titre: 'Construire une échelle',
+            parObjet: true,
+            phrase: () => (DE().nomEnChantier() ? DE().MOTS.enChantier(DE().nomEnChantier()) : DE().MOTS.phrase),
+            titreReplie: () => DE().MOTS.prete(DE().nomEnChantier()),
+            etapes: () => DE().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DE().aller(etape),
+            dates: () => false,
+            enChantier: () => !!DE().nomEnChantier(),
+            autre: () => DE().MOTS.autre,
+            recommencer: () => DE().recommencer()
         }),
         // 30 déc. 2026 : « Construire une cartouche » (js/demarche-cartouche.js). Associée, elle est prête, même incomplète.
         Object.freeze({
@@ -354,11 +370,12 @@
         if (demarche) demarche.ouvrir(etape);
     }
 
-    /** Une démarche par objet repart : le prochain dessin montre sa première étape. */
-    function recommencer(id) {
+    /** Une démarche par objet repart : le prochain dessin montre sa première étape. Celle qui rend `false` garde son objet (une question a reçu non). */
+    async function recommencer(id) {
         const demarche = parId(id);
         if (!demarche || !demarche.recommencer) return;
-        demarche.recommencer();
+        const suite = demarche.recommencer();
+        if (suite instanceof Promise && (await suite) === false) return;
         deplis.delete(id);
         redessiner(`[data-demarche="${id}"] .btn-principal`);
     }

@@ -4171,6 +4171,7 @@ var LIBELLES_DES_CLES = {
     tamponsRetires: { nom: 'les noms de tes tampons supprimés', ou: 'Annotation › Tampons', unite: 'tampon', entrees: _nomDuTampon },
     grilleEnChantier: { nom: 'la grille que tu construis à l’accueil', ou: 'Accueil › Construire une grille' },
     cartoucheEnChantier: { nom: 'la cartouche que tu construis à l’accueil', ou: 'Accueil › Construire une cartouche' },
+    echelleEnChantier: { nom: 'l’échelle que tu construis à l’accueil', ou: 'Accueil › Construire une échelle' },
     productionEnChantier: { nom: 'la production que tu prépares à l’accueil', ou: 'Accueil › Préparer une production' },
     receptionEnChantier: { nom: 'la production que tu reçois à l’accueil', ou: 'Accueil › Recevoir les productions' },
     brouillonDissection: { nom: 'ta grille en cours dans « Apporter mon matériel »', titre: 'Ta grille en cours',

@@ -141,11 +141,13 @@ describe('L — `niveauxDefaut` n\'a qu\'un lecteur à l\'exécution : le semis'
         return sorties;
     }
 
-    it('L1 deux lignes de code le nomment, dans `echelles.js` : sa déclaration et la copie profonde du semis', () => {
+    it('L1 trois lignes de code le nomment, dans `echelles.js` : sa déclaration, la copie profonde du semis et celle que prend « Construire une échelle »', () => {
         const lignes = lignesDeCode();
         expect(lignes.map((l) => l.replace(/:\d+:/, ':'))).toEqual([
             'js/echelles.js:const niveauxDefaut = [',
-            'js/echelles.js:niveaux: JSON.parse(JSON.stringify(niveauxDefaut)),'
+            'js/echelles.js:niveaux: JSON.parse(JSON.stringify(niveauxDefaut)),',
+            // 31 déc. 2026 : la démarche en remet une COPIE à l'enseignant·e ; la liste d'origine reste hors d'atteinte.
+            expect.stringMatching(/^js\/echelles\.js:window\.niveauxIdmeDeDepart = \(\) => JSON\.parse\(JSON\.stringify\(niveauxDefaut\)\);/)
         ]);
     });
 

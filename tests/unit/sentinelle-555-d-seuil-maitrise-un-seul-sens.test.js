@@ -56,6 +56,9 @@ const EMPLOIS_CONNUS = {
     // #1149, lot 3b (24 oct. 2026) : +2, l'étape « Repères » de la chaîne lit le code posé (`e.seuilMaitrise`).
     // ↻ 27 nov. 2026 (fiche 5 du lot « Suivi ») : +1, l'échelle de départ semée porte son seuil de maîtrise (« M »).
     'js/echelles.js': 8,
+    // 31 déc. 2026 : la démarche « Construire une échelle » choisit et range le CODE du niveau, comme la fiche.
+    'js/demarche-echelle.js': 21,
+    'js/echelles-par-etapes.js': 4,
     // 1.293, lot C (23 déc. 2026) : la liste blanche du codex data anonymisé nomme le champ de l'échelle qui part
     // (`FICHE_ECHELLE`) : le CODE du niveau, transporté tel quel.
     'js/codex-data-anonyme.js': 1,

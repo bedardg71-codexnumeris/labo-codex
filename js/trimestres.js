@@ -214,6 +214,7 @@
         'cartoucheEnChantier',
         // 🆕 « Préparer une production » (30 déc. 2026) : même régime. Seul écrivain : js/demarche-production.js.
         'productionEnChantier',
+        'echelleEnChantier',
         // 🆕 « Recevoir les productions » (30 déc. 2026) : même régime. Seul écrivain : js/demarche-recevoir.js.
         'receptionEnChantier',
         // 🆕 La pratique « Par standards », lot 1 (21 nov. 2026) : les ensembles de cibles du cours, par trimestre
