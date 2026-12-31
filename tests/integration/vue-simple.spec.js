@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { choisirAuMenu } from './harness/menu-du-tableau.js';
 import { versLEtape, versLAccueil } from './harness/etapes.js';
+import { repondreAuxQuestions, repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racineProjet = path.resolve(__dirname, '..', '..');
@@ -93,7 +94,7 @@ async function cumulativeEnNiveaux(page) {
     };
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
     await page.locator('#vs-hybride-reprise').check();
-    await page.locator('#vs-hybride-creer').click();
+    await repondreEtCreer(page);
     await reglage('inscription', () => page.locator('input[name="vs-inscription"][value="niveaux"]').check());
     await reglage('reprise', () => page.locator('#vs-reprise-offerte').uncheck());
     await expect(ecran(page, 'pratique').locator('.vs-intro').first()).toHaveText('Famille Cumulative');
@@ -105,6 +106,7 @@ async function choisirLeModele(page, modele) {
     else {
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
         await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${modele}"]`).click();
+        await repondreEtCreer(page);
     }
     await expect(ecran(page, 'pratique').locator(modele === 'SPE-simple' ? '#vs-bloc-paliers' : '#vs-bloc-regle')).toBeVisible();
 }
@@ -574,6 +576,8 @@ test.describe('Vue simple · les gestes tiennent', () => {
         await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 4 étudiant·es.');
         await allerA(page, 'pratique');
         await page.evaluate(() => { const b = document.querySelector('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]'); b.click(); b.click(); });
+        await repondreAuxQuestions(page);
+        await page.evaluate(() => { const b = document.querySelector('#vs-reglages-creer'); b.click(); b.click(); });
         await expect(page.locator('#vs-bloc-regle')).toBeVisible();
         await allerA(page, 'resultats');
         await page.locator('#vs-tableau-hote .tn-etat-geste button').click();
@@ -591,7 +595,7 @@ test.describe('Vue simple · les gestes tiennent', () => {
         const erreurs = await ouvrir(page);
         await collerLaClasse(page);
         // ↻ lot « points » (29 nov. 2026) : la pratique que « Choisir la cumulative » laisse et reprend est la cumulative EN POINTS.
-        const choisirLaCumulative = async () => { await allerA(page, 'pratique'); await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click(); await expect(page.locator('#vs-bloc-regle')).toBeVisible(); };
+        const choisirLaCumulative = async () => { await allerA(page, 'pratique'); await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click(); await repondreEtCreer(page); await expect(page.locator('#vs-bloc-regle')).toBeVisible(); };
         await choisirLaCumulative();
         await page.locator('[data-action="VueSimple.changerModele"]').click();
         await expect(page.locator('[data-action="VueSimple.choisirFamille"]')).toHaveCount(3);   // ↻ 29 nov. 2026 : trois familles   // trois modèles depuis le 21 nov. 2026 (« Par standards », à l'essai)
@@ -1591,6 +1595,7 @@ async function choisirParStandards(page, lignes) {
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();   // ↻ 29 nov. 2026 : la famille, puis la pratique
     await page.locator('[data-action="VueSimple.choisirModele"][data-param="par-standards"]').click();
     await page.fill('#vs-cibles-lignes', lignes);
+    await repondreAuxQuestions(page);
     await page.locator('[data-action="VueSimple.creerParStandards"]').click();
     await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toBeVisible();
 }
@@ -1644,12 +1649,14 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         await aucunMotInterdit(page, 'Pratique, les cibles à écrire');
 
         // Rien d'écrit : un refus, dit à l'écran.
+        await repondreAuxQuestions(page);
         await page.locator('[data-action="VueSimple.creerParStandards"]').click();
         await expect(ecran(page, 'pratique').locator('.vs-erreur')).toHaveText('Écris au moins une cible.');
         expect((await lireBase(page)).pratiques).toEqual([]);
 
         // 2. Une cible par ligne : les lignes vides tombent, les espaces aussi.
         await page.fill('#vs-cibles-lignes', LIGNES_CIBLES);
+        await repondreAuxQuestions(page);
         await page.locator('[data-action="VueSimple.creerParStandards"]').click();
         await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles .vs-cible-lue-tete strong')).toHaveText(CIBLES);
         let b = await lireBase(page);
@@ -1765,7 +1772,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         await page.locator('#vs-bloc-cibles [data-action="VueSimple.cibleGeste"][data-param="ajouter"]').click();
         await page.locator('#vs-bloc-cibles .vs-cible-nom').nth(2).fill('Rédiger');
         await aucunMotInterdit(page, 'Pratique, le réglage des cibles');
-        await cibleTactile(ecran(page, 'pratique').locator('button, input'), 'Le réglage des cibles');
+        await cibleTactile(ecran(page, 'pratique').locator('button, input:not([type="checkbox"]), label.vs-choix'), 'Le réglage des cibles');
         await enregistrerLeReglage(page, 'Cibles enregistrées.');
         let b = await lireBase(page);
         expect(b.ensembles).toHaveLength(1);
@@ -1835,7 +1842,7 @@ test.describe('Vue simple · « Par standards », à l\'essai (mandat du 21 nov.
         const avant = await empreinte(page);
 
         await allerA(page, 'pratique');
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les poids de tes cibles ont été réglés dans la vue détaillée : ils restent tels quels.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Poids : 2');   // ↻ 31 déc. 2026 : les poids se lisent et se règlent ici
         await expect(ecran(page, 'pratique').locator('#vs-bloc-note')).toContainText('Un second seuil, réglé dans la vue détaillée, peut plafonner la note.');
         await aucunMotInterdit(page, 'Pratique, enrichie');
         await allerA(page, 'resultats');
@@ -2110,7 +2117,7 @@ test.describe('Vue simple · les critères d\'une cible (décision du 22 nov. 20
         // 1. Lues : chaque cible a son bouton, aucune n'a de critère ; la ligne de la vue étendue reste.
         await expect(ecran(page, 'pratique').locator('[data-action="VueSimple.ajouterCritere"]')).toHaveText(['+ Ajouter un critère', '+ Ajouter un critère']);
         await expect(ecran(page, 'pratique').locator('.vs-criteres-lus')).toHaveCount(0);
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les énoncés, les poids, les cibles terminales et les cibles essentielles se règlent dans la vue détaillée.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les cibles essentielles se règlent dans la vue détaillée.');   // ↻ 31 déc. 2026 : énoncé, poids et cible terminale se règlent ici
 
         // 2. Sous la première : le réglage s'ouvre sur une ligne de critère neuve, le curseur dedans ; l'aide B3 se lit.
         await cibleLue(page, 0).locator('[data-action="VueSimple.ajouterCritere"]').click();

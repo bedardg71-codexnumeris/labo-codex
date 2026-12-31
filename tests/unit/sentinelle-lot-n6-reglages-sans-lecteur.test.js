@@ -126,8 +126,9 @@ describe('lot N6 · #935 — un réglage, un nom', () => {
     it('l\'assistant écrit `seuilAcceptable` ; aucun écrivain de `seuilAcceptabilite` dans js/', () => {
         expect(CODE['js/wizard-pratique-v2.js']).toContain('seuilAcceptable: Number.isFinite(parseInt(r.seuilAcceptabilite)) ? parseInt(r.seuilAcceptabilite) : 100,');   // ↻ #935 (15 oct.) : un 0 reste 0
         // Deux exceptions nommées, qui ne sont pas des écrivains de la pratique : la réponse de l'assistant garde son
-        // id d'étape, et la pratique configurable TRANSMET au moteur la valeur que la pratique porte (lecture).
-        expect(occurrences(/(?<![.\w])seuilAcceptabilite\s*:|\.seuilAcceptabilite\s*=(?!=)/)).toEqual([
+        // id d'étape (et la même question dans js/questions-pratique.js, dont `poser` écrit `seuilAcceptable` : prouvé par
+        // questions-pratique-2026-12-31), et la pratique configurable TRANSMET au moteur la valeur que la pratique porte (lecture).
+        expect(occurrences(/(?<![.\w])seuilAcceptabilite\s*:|\.seuilAcceptabilite\s*=(?!=)/).filter((o) => !o.startsWith('js/questions-pratique.js:'))).toEqual([
             'js/wizard-pratique-v2.js: if (seuil !== undefined) reponses.seuilAcceptabilite = seuil;',   // ↻ 21 nov. 2026 : relue dans `reponsesDepuisPratique`
             'js/pratiques/pratique-configurable.js: seuilAcceptabilite: cfg.seuilAcceptabilite,'
         ].sort((a, b) => JS.indexOf(a.split(':')[0]) - JS.indexOf(b.split(':')[0])));

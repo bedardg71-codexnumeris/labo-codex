@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { versLEtape, versLAccueil } from './harness/etapes.js';
 import { explorerSeul } from './harness/entree-demo-de-banc.js';
+import { repondreAuxQuestions, repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 // =======================================================================
 // L'ACCUEIL UNIQUE — 30 DÉCEMBRE 2026 (lot C)
@@ -48,6 +49,7 @@ async function classeEtPratique(page) {
     await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
     await versLEtape(page, 'pratique');
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+    await repondreEtCreer(page);
     await expect(page.locator('#vs-bloc-regle')).toBeVisible();
     // Au chargement, cours.js donne une pratique par défaut au cours neuf (déjà avant ce lot) : que ce soit fait avant de mesurer.
     await recharger(page);
@@ -285,6 +287,7 @@ async function classeEtFamille(page, famille, modele) {
     await versLEtape(page, 'pratique');
     await page.locator(`[data-action="VueSimple.choisirFamille"][data-param="${famille}"]`).click();
     if (modele) await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${modele}"]`).click();
+    if (modele === 'SPE-simple') await repondreEtCreer(page);
 }
 
 /** Provisoires → finales → rouvertes : les notes attendues à chaque état, l'étape, et la phrase des résultats manquants. */
@@ -310,7 +313,7 @@ test('en hybride, avec reprise : les notes ne bougent pas, l\'étape se coche et
     const erreurs = await ouvrir(page);
     await classeEtFamille(page, 'hybride');
     await page.locator('#vs-hybride-reprise').check();
-    await page.locator('#vs-hybride-creer').click();
+    await repondreEtCreer(page);
     await expect(page.locator('#vs-bloc-regle')).toBeVisible();
     await versLEtape(page, 'resultats');
     await ajouterProduction(page, 'Test 1', 50);
@@ -329,7 +332,7 @@ test('en hybride, avec une sélection et une terminale non évaluée : elle vaut
     await classeEtFamille(page, 'hybride');
     await page.locator('input[name="vs-hybride-selection"][value="meilleurs"]').check();
     await page.locator('#vs-hybride-nombre').fill('1');
-    await page.locator('#vs-hybride-creer').click();
+    await repondreEtCreer(page);
     await expect(page.locator('#vs-bloc-regle')).toBeVisible();
     await versLEtape(page, 'resultats');
     await ajouterProduction(page, 'Test 1', 50);
@@ -396,6 +399,7 @@ test('par standards : une cible sans niveau attend, vaut 0 une fois les notes fi
     const erreurs = await ouvrir(page);
     await classeEtFamille(page, 'alternative', 'par-standards');
     await page.fill('#vs-cibles-lignes', 'Analyser\nRédiger');
+    await repondreAuxQuestions(page);
     await page.locator('[data-action="VueSimple.creerParStandards"]').click();
     await expect(page.locator('#vs-bloc-cibles')).toBeVisible();
     await versLEtape(page, 'resultats');

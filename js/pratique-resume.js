@@ -48,7 +48,7 @@
         echelleDeDepart: 'Ce sont les niveaux de l’échelle de départ « Par standards ». Luciole l’emploiera.',
         echelleProduction: 'Tu la choisiras en préparant tes productions.',
         echelleInconnue: 'Aucune de tes échelles n’a ces niveaux et ces seuils. Tu peux créer ta pratique maintenant et construire l’échelle ensuite.',
-        echelleRemplacee: 'D’ici là, ta pratique emploiera l’échelle de départ « Par standards », de 0 à 4.',
+        echelleRemplacee: 'D’ici là, choisis plus bas celle que ta pratique emploiera.',
         echelleSansZero: (nom) => `Ton échelle « ${nom} » a ces niveaux, mais aucun ne vaut 0\u00a0%. « Par standards » en a besoin d’un pour dire « sans donnée ».`,
         construire: 'Construire une échelle',
         decider: 'Encore à décider',
@@ -146,10 +146,12 @@
     let _texte = '';
     let _lu = null;            // le résumé lu, avec ce qui a été corrigé à l'écran
     let _choix = null;         // l'hybride : { reprise, methode, nombre }
+    let _questionsDe = '';     // la pratique dont les questions sont ouvertes
     let _rappel = null;        // { pratiqueId, texte } : gardé après la création, le temps de régler les jetons
 
     const $ = (id) => document.getElementById(id);
     const V = () => window.VueSimple;
+    const QE = () => window.QuestionsPratiqueEcran;
     const bouton = (geste, mot, principal, reste) => `<button type="button" class="btn ${principal ? 'btn-principal' : 'btn-neutre'}" data-action="ResumePratique.${geste}"${reste || ''}>${esc(mot)}</button>`;
     const bloc = (titre, html) => `<div class="vs-bloc"><h3 class="vs-sous-titre">${esc(titre)}</h3>${html}</div>`;
     const note = (t) => `<p class="vs-note">${esc(t)}</p>`;
@@ -169,12 +171,25 @@
 
     function hybrideHTML() {
         const H = V().MOTS.hybride;
-        const nombre = _choix.methode === 'tous' ? '' : `<div class="groupe-form vs-nombre vs-sous-choix"><label for="vs-resume-nombre">${esc(V().MOTS.regleNombre)}</label>
+        const nombre = !_choix.methode || _choix.methode === 'tous' ? '' : `<div class="groupe-form vs-nombre vs-sous-choix"><label for="vs-resume-nombre">${esc(V().MOTS.regleNombre)}</label>
             <input type="number" id="vs-resume-nombre" class="controle-form" min="1" max="99" step="1" inputmode="numeric" data-on-input="ResumePratique.suivre" value="${esc(_choix.nombre)}"></div>`;
-        return bloc(H.titre, `${encadreHTML(_lu.regler)}${_lu.regler ? note(MOTS.rappelAide) : ''}
+        return bloc(H.titre, `
             <label class="vs-choix"><input type="checkbox" id="vs-resume-reprise" data-on-change="ResumePratique.changer"${_choix.reprise ? ' checked' : ''}> ${esc(H.reprise)}</label>
             <fieldset class="vs-regle"><legend class="u-lecteur-ecran">${esc(H.titre)}</legend>${H.selections.map((x) => `<label class="vs-choix"><input type="radio" name="vs-resume-selection" value="${esc(x.methode)}" data-on-change="ResumePratique.changer"${_choix.methode === x.methode ? ' checked' : ''}> ${esc(x.mot)}</label>`).join('')}</fieldset>${nombre}
             <p class="vs-note" id="vs-resume-manque" role="status">${esc(motDuManque())}</p>`);
+    }
+
+    /** Les questions communes (js/questions-pratique.js), sous ce que le résumé dit des réglages. */
+    const reglagesHTML = () => (_lu.famille ? bloc(V().MOTS.reglages.titre, `${encadreHTML(_lu.regler)}${_lu.regler ? note(MOTS.rappelAide) : ''}${QE().html()}${_lu.famille === 'specifications' ? note(V().MOTS.reglages.types) : ''}`) : '');
+
+    /** La pratique choisie ouvre ses questions ; en changer les reprend du début. L'échelle que le résumé désigne est déjà choisie, et se change. */
+    function ouvrirLesQuestions() {
+        if (!_lu.famille || _questionsDe === _lu.famille) return;
+        _questionsDe = _lu.famille;
+        const employee = _lu.famille === 'standards' ? echelleEmployee() : null;
+        const echelle = employee ? employee.id : (_lu.famille === 'standards' && estCelleDeDepart(_lu.echelle) ? QE().DEPART : '');
+        V().ouvrirLesQuestions(_lu.famille, () => (_lu.famille === 'hybride' ? { reponses: { repriseOfferte: _choix.reprise ? 'oui' : 'non', resultatsQuiComptent: _choix.methode, nbArtefactsRetenus: _choix.nombre } }
+            : { cibles: _lu.cibles.filter((c) => c.etiquette).map((c) => c.etiquette) }), echelle ? { echelleId: echelle } : {});
     }
 
     function ciblesHTML() {
@@ -192,7 +207,7 @@
     function echelleEmployee() {
         const reconnue = echelleReconnue(_lu.echelle, lesEchelles());
         const zero = reconnue && window.EnsemblesCibles ? window.EnsemblesCibles.niveauxSansDonneePossibles(reconnue)[0] : null;
-        return zero ? { id: reconnue.id, sansDonnee: String(zero.code) } : null;
+        return zero ? { id: reconnue.id } : null;
     }
 
     /** @returns {{mots: string[], construire: boolean}} */
@@ -216,14 +231,17 @@
     }
 
     function motDuManque() {
+        if (!_choix.methode) return _choix.reprise ? '' : V().MOTS.hybride.cumulative;
         if (_choix.methode !== 'tous') return window.VueSimpleDonnees.nombreRetenuValide(_choix.nombre) ? '' : MOTS.nombreManque;
         return V().seraitHybride(_choix) ? '' : V().MOTS.hybride.cumulative;
     }
 
     /** « Créer » attend une pratique choisie et, pour l'hybride, ce qui la rend hybride. */
-    const increable = () => !_lu.famille || (_lu.famille === 'hybride' && !!motDuManque());
+    const increable = () => !_lu || !_lu.famille || (_lu.famille === 'hybride' && !!motDuManque()) || !(sansCible() || QE().pretes());
+    /** « Par standards » sans cible dans le résumé : elles s'écrivent à l'étape suivante, avec les questions. */
+    const sansCible = () => _lu.famille === 'standards' && !_lu.cibles.some((c) => c.etiquette);
 
-    const luHTML = () => `<p class="vs-intro">${esc(MOTS.luIntro)}</p>${familleHTML()}${_lu.famille === 'hybride' ? hybrideHTML() : ''}${ciblesHTML()}${echelleHTML()}
+    const luHTML = () => `<p class="vs-intro">${esc(MOTS.luIntro)}</p>${familleHTML()}${_lu.famille === 'hybride' ? hybrideHTML() : ''}${ciblesHTML()}${echelleHTML()}${sansCible() ? '' : reglagesHTML()}
         ${_lu.decider ? bloc(MOTS.decider, note(phrase(_lu.decider))) : ''}<div id="vs-resume-retour"></div>
         <p class="vs-gestes">${bouton('creer', MOTS.creer, true, ` id="vs-resume-creer"${increable() ? ' disabled' : ''}`)}${bouton('revenirAuTexte', MOTS.revenirTexte)}</p>`;
 
@@ -263,7 +281,9 @@
         const lu = lire(_texte);
         if (!lu) { direLErreur(MOTS.illisible); $('vs-resume-texte').focus(); return; }
         _lu = lu;
-        _choix = { reprise: false, methode: 'tous', nombre: '' };
+        _choix = { reprise: false, methode: '', nombre: '' };
+        _questionsDe = '';
+        ouvrirLesQuestions();
         allerA('lu');
     }
 
@@ -285,9 +305,11 @@
             c.criteres = criteres.value.split(/\r?\n/).map((l) => l.trim().slice(0, LONGUEUR_CRITERE)).filter(Boolean);
         });
         noterLHybride();
+        ouvrirLesQuestions();
     }
 
     function changer(el) {
+        if (QE().ouverte()) QE().noter();
         noterLesChamps();
         V().redessinerLaPratique();
         const memes = el && el.name ? Array.from(document.querySelectorAll(`input[name="${el.name}"]`)).find((x) => x.value === el.value) : (el && $(el.id));
@@ -297,11 +319,12 @@
     /** Le nombre s'écrit : seuls le bouton et sa raison suivent. */
     function suivre() {
         noterLHybride();
-        $('vs-resume-creer').disabled = increable();
         $('vs-resume-manque').textContent = motDuManque();
+        QE().suivre();
     }
 
     async function creer() {
+        QE().noter();
         noterLesChamps();
         if (increable()) return;
         const standards = _lu.famille === 'standards';
@@ -312,7 +335,7 @@
         if (refus) { direLErreur(V().MOTS.refus[refus.refus](refus)); return; }
         const { regler, famille } = _lu;
         _ouvert = false;
-        const id = await V().creerDepuisResume({ famille, cibles, echelle: standards ? echelleEmployee() : null, choix: _choix });
+        const id = await V().creerDepuisResume({ famille, cibles, reponses: QE().reponses() });
         if (!id) { _ouvert = true; return; }
         _rappel = regler ? { pratiqueId: id, texte: regler } : null;
         _lu = null;
@@ -329,7 +352,7 @@
     };
 
     window.ResumePratique = {
-        MOTS, ouvert: () => _ouvert, titre, html, offreHTML, rappelHTML, ouvrir, fermer, lireLeTexte, changer, suivre, creer: creerUneFois,
+        MOTS, ouvert: () => _ouvert, titre, html, offreHTML, rappelHTML, ouvrir, fermer, lireLeTexte, changer, suivre, noter: noterLesChamps, increable, creer: creerUneFois,
         quitter: () => { fermer(); V().retourFamilles(); }, revenirAuTexte: () => { noterLesChamps(); allerA('coller'); },
         construireLEchelle: () => { fermer(); window.DemarcheEchelle.aller(); },
         pur: { lire, echelleReconnue }
