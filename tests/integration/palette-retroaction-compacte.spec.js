@@ -71,7 +71,15 @@ async function ouvrir(page, { options = TOUTES, positions = {}, verrouillee = fa
     await page.evaluate(() => window.executerActionEval({ value: 'consulter|EVR' }));
     await page.waitForFunction(() => window.travauxVisionneuse?.getFichierActuel?.()?.id === 'FTR' && window.travauxUI.getModeCourant() === 'evaluer'
         && !!document.getElementById('travaux-palette-eval-retro') && window._modifierEvaluationEnCours === false
-        && document.getElementById('retroactionFinale1').value.length > 0, null, { timeout: 15000 });
+        && document.getElementById('retroactionFinale1').value.length > 0, null, { timeout: 15000 }).catch(async (e) => {
+        // Arrivé sur les Mac de GitHub, cause non établie : l'échec dit laquelle des conditions manquait.
+        e.message += '\n' + JSON.stringify(await page.evaluate(() => ({
+            copie: window.travauxVisionneuse?.getFichierActuel?.()?.id || null, mode: window.travauxUI.getModeCourant(),
+            palette: !!document.getElementById('travaux-palette-eval-retro'), modification: window._modifierEvaluationEnCours,
+            retroaction: document.getElementById('retroactionFinale1').value.length
+        })));
+        throw e;
+    });
     await page.evaluate(() => { const o = document.getElementById('overlay-backup-reminder'); if (o) o.remove(); });
 }
 
@@ -130,12 +138,16 @@ const attendreResume = (page, texte) => page.waitForFunction((t) => document.get
 
 /** Pose le doigt au centre d'un élément visible. */
 async function toucher(page, selecteur) {
-    const { x, y } = await page.evaluate((s) => {
-        const e = document.querySelector(s);
-        e.scrollIntoView({ block: 'nearest' });
-        const r = e.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    }, selecteur);
+    // La place se lit une fois l'élément immobile : la palette bouge encore un instant quand les options s'ouvrent.
+    const { x, y } = await page.evaluate((s) => new Promise((fin) => {
+        document.querySelector(s).scrollIntoView({ block: 'nearest' });
+        let avant = '', calmes = 0;
+        (function image() {
+            const r = document.querySelector(s).getBoundingClientRect(), ici = [r.left, r.top, r.width, r.height].join();
+            calmes = ici === avant ? calmes + 1 : 0; avant = ici;
+            if (calmes >= 5) fin({ x: r.left + r.width / 2, y: r.top + r.height / 2 }); else requestAnimationFrame(image);
+        })();
+    }), selecteur);
     await page.touchscreen.tap(x, y);
 }
 

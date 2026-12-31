@@ -151,7 +151,7 @@ test('statut incomplet · cocher : critères et note masqués, enregistrée sans
     await expect(page.locator('#listeCriteresGrille1')).toBeHidden();
     await expect(page.locator('#noteFinale1')).toBeHidden();
     await expect(page.locator('#messageTravailEnCours')).toBeVisible();
-    expect(await pastilleActive(page)).toBe('Incomplet');
+    await expect.poll(() => pastilleActive(page)).toBe('Incomplet');
     await laisserEnregistrer(page);
 
     const pose = await etat(page);
@@ -224,7 +224,7 @@ test('statut incomplet · remplacer la copie garde le statut ; décocher la rend
     await ouvrirEnEvaluer(page, remplacant);
     await expect(page.locator('#travailEnCours')).toBeChecked();
     await expect(page.locator('#listeCriteresGrille1')).toBeHidden();
-    expect(await pastilleActive(page)).toBe('Incomplet');
+    await expect.poll(() => pastilleActive(page)).toBe('Incomplet');
 
     // DÉCOCHER : un vrai clic. Les critères reviennent ; l'évaluation redevient ordinaire.
     await page.locator('#travailEnCours').click();
@@ -264,14 +264,14 @@ test('statut incomplet · cochée après des niveaux : le PDF n\'en montre aucun
         }]);
     });
     await ouvrirEnEvaluer(page, 'FT_A_P1');
-    expect(await pastille(page)).toEqual({ texte: 'EN COURS', origine: 'Annoté' });
+    await expect.poll(() => pastille(page)).toEqual({ texte: 'EN COURS', origine: 'Annoté' });
 
     // Cochée puis décochée avant tout niveau : « Annoté » revient, pas « Importé ».
     await page.locator('#travailEnCours').click();
-    expect(await pastille(page)).toEqual({ texte: 'Incomplet', origine: 'Incomplet' });
+    await expect.poll(() => pastille(page)).toEqual({ texte: 'Incomplet', origine: 'Incomplet' });
     await laisserEnregistrer(page);
     await page.locator('#travailEnCours').click();
-    expect(await pastille(page)).toEqual({ texte: 'EN COURS', origine: 'Annoté' });
+    await expect.poll(() => pastille(page)).toEqual({ texte: 'EN COURS', origine: 'Annoté' });
     await laisserEnregistrer(page);
 
     // Des niveaux saisis (D partout), PUIS la case.
@@ -309,7 +309,7 @@ test('statut incomplet · cochée après des niveaux : le PDF n\'en montre aucun
     // Décochée : les niveaux reviennent à l'écran, et la pastille dit l'état réel — « Évalué ».
     await page.locator('#travailEnCours').click();
     await expect(page.locator('#listeCriteresGrille1')).toBeVisible();
-    expect(await pastille(page)).toEqual({ texte: 'ÉVALUÉ', origine: 'Évalué' });
+    await expect.poll(() => pastille(page)).toEqual({ texte: 'ÉVALUÉ', origine: 'Évalué' });
     await laisserEnregistrer(page);
     expect(sansBruit(erreurs)).toEqual([]);
 });
