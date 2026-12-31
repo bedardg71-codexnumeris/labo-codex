@@ -1,0 +1,40 @@
+# Mandat : verdict WebKit de la 1.318.0 (consolidation)
+
+Écrit le 31 déc. 2026 (Toronto) par le fil « Planifier la consolidation de la 1.318 » (Opus). Réunion, release et Vitest faits dans le nuage.
+
+UN SEUL VERDICT POUR LES DEUX LOTS, la 1.318 et la 1.318.1 (décision de Grégoire, 31 déc., 9 h 12, Toronto). Ils sortent ensemble sous le numéro 1.318.0, ou pas du tout.
+
+FUSION ET MISE EN LIGNE : à redemander à Grégoire si rien ne dit le contraire au lancement. Jamais par ta session.
+
+```
+Mandat : verdict WebKit de la 1.318.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. La garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
+
+Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancement), qui part de `origin/main` `7866fd51f` (1.317.0 en ligne) : correctifs des vérifications de la 1.318 et de la 1.318.1, réparations d'essais instables (410), correctif de la pondération effacée dans « Préparer une production ». Ne refais ni la réunion ni la release.
+
+1. Ouverture : comme au point 1 du mandat de la 1.316.0 (`plans de travail/MANDAT-2026-12-30-assemblage-1.316.0.md`), avec les sha de ce lancement, l'arbre `../labo-codex-1.318.0` et un redémarrage du Mac fait depuis la dernière longue suite (verdict de la 1.317.0, sonde de #1296).
+
+2. Vitest entier (depuis `tests/`), vert.
+
+3. Avant le verdict, d'un trait. EN PREMIER : `demarche-production-2026-12-30` (dont l'essai de la pondération, vert au PREMIER essai). Puis les bancs neufs : `codex-de-la-1-0-pratique-2026-12-31`, `codex-ouverture-interrompue-2026-12-30`, `codex-relier-les-cours-2026-12-31`, `configurer-du-debut-a-la-fin-2026-12-30`, `deux-groupes-un-cours-2026-12-30`, `recevoir-un-zip-de-lea-2026-12-31`, `reprendre-une-production-2026-12-30`, `service-a-partir-de-rien-2026-12-31`. Puis les bancs accordés : `aide-lot-2c-bis-1152`, `groupe-nomme-son-cours-872b`, `lot-a-anonymisation-enregistre`, `profil-942-lecon-manquee`, `perspective-coins-2026-11-17`, `je-regarde-recevoir-2026-11-17`. RIEN D'AUTRE avant le verdict : les autres bancs touchés y sont tous.
+
+3 bis. BANC ACCORDÉ EN ROUTE : comme au point 3 bis du mandat de la 1.317.0.
+
+4. Verdict complet sous WebKit : même commande, mêmes règles et mêmes rouges connus qu'au point 4 du mandat de la 1.316.0, complétés par le rapport de la 1.317.0 (`plans de travail/RAPPORT-2026-12-31-assemblage-1.317.0.md`).
+   POINTS D'ATTENTION :
+   (a) AUCUNE NOTE NE CHANGE, ni aucun niveau inscrit, dans une classe existante. Un écart de note est un arrêt.
+   (b) LES DONNÉES D'AVANT NE CHANGENT PAS à la mise à jour. Exception voulue : un codex de la 1.0 qu'on ouvre retrouve sa pratique de notation.
+   (c) CHANGEMENTS VOULUS des constats : un travail noté sans cadenas est dit remis (la complétion ne change pas) et « Aucune trace » se tait tant que personne du groupe n'a de trace.
+   (d) CHANGEMENT VOULU à la fusion de deux codex : deux cours de même sigle et de même nom ouvrent « Le même cours, créé sur deux appareils ? », bouton « Relier ».
+   (e) `scripts/playwright-baseline.json` passe de 23 à 19 échecs connus : quatre bancs corrigés en sortent. S'ils rougissent, c'est neuf. Les autres échecs connus sont rapportés UN PAR UN, vert ou rouge, avec l'instruction : ceux qui sont verts sortiront de la liste (note `_note20261231`).
+   (f) `constats-2026-12-30` « au clavier » est intermittent, sur la 1.317.0 aussi (Chromium, 1 rouge sur 12). #1345, #1352 et #1357 : dis s'ils sont verts au premier essai, ils se ferment si oui.
+   (g) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
+
+5. Rapport `plans de travail/RAPPORT-<date>-assemblage-1.318.0.md`, poussé après le jeton, comme au point 5 du mandat de la 1.316.0.
+
+6. ARRÊT. Ta session ne met rien en ligne et ne fusionne rien. Ne pousse RIEN sur `main`. Ne touche pas aux demandes de fusion.
+```
+
+## Fait dans le nuage avant ce mandat
+
+- Bilans : `/mnt/project-files/plan-1.318/BILAN-2026-12-31-verifications-1.318.md` et `BILAN-2026-12-31-verifications-1.318.1.md`.
+- PAS éprouvés : Safari, l'iPad, l'aller-retour entre le Mac et l'iPad.
