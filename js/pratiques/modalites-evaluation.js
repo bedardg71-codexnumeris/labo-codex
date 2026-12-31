@@ -115,8 +115,7 @@
         const cleGroupes = tid + '_groupesCours';
         const groupes = db.getSync(cleGroupes, null);
         if (!Array.isArray(groupes) || groupes.length === 0 || groupes.some((g) => g && g.pratiqueId)) return;
-        const siennes = db.getSync(tid + '_pratiquesConfigurables', null);
-        const pratiques = Array.isArray(siennes) ? siennes : db.getSync('pratiquesConfigurables', null);
+        const pratiques = db.getSync(tid + '_pratiquesConfigurables', null) || db.getSync('pratiquesConfigurables', null);
         if (!Array.isArray(pratiques)) return;
         // Accès dynamique, comme CHAMPS_MIROIRS_MORTS : une reprise d'ancien codex, pas un lecteur du miroir.
         const id = ['pratique', 'pratiqueId'].map((champ) => m[champ]).find((x) => x && pratiques.some((p) => p && p.id === x));
