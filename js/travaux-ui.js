@@ -4797,7 +4797,7 @@
             bandeauDAInconnu = '<div class="travaux-bandeau-da-inconnu">'
                 + '<p><strong>DA sans étudiant·e dans ce groupe :</strong></p>'
                 + '<ul>' + lignesDI + '</ul>'
-                + '<p class="texte-muted u-texte-petit">Le DA lu dans ces noms de fichiers ne correspond à aucun·e étudiant·e inscrit·e dans le groupe-cours actif. Les fichiers seront importés et apparaîtront dans la liste des évaluations comme non associés, sans note possible. Vérifiez le DA dans le nom du fichier, ou basculez sur le groupe-cours auquel appartiennent ces étudiant·es.</p>'
+                + '<p class="texte-muted u-texte-petit">Le DA lu dans ces noms de fichiers ne correspond à aucun·e étudiant·e inscrit·e dans le groupe-cours actif. Les fichiers seront importés et apparaîtront dans la liste des évaluations comme non associés, sans note possible. Vérifie le DA dans le nom du fichier, ou bascule sur le groupe-cours auquel appartiennent ces étudiant·es.</p>'
                 + '</div>';
         }
 

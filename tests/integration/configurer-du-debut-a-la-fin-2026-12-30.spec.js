@@ -88,7 +88,7 @@ async function grilleEtProduction(page, nom) {
     await page.locator('#dp-type').selectOption({ index: nom === 'specifications' ? 1 : 2 });
     if (nom === 'standards') for (const cible of ['Dégager le propos', 'Appuyer une idée']) await e.getByLabel(new RegExp(cible)).check();
     const poids = page.locator('#dp-ponderation');
-    if (await poids.count()) { await poids.fill('40'); await poids.press('Tab'); }
+    if (await poids.count()) { await poids.fill('40'); await poids.blur(); }
     await suite(e).click();
     await bouton(e, 'Écrire mes consignes').click();
     await page.locator('#dp-objectif').fill('Dégager le propos d’un poème.');
