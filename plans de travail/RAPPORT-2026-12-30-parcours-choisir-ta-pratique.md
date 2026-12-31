@@ -127,6 +127,8 @@ Pour faire ces gestes avec un accompagnement : le parcours « Mettre tes donn�
 
 Au profil, une production notée sans grille n'a pas de niveau et s'affichait « (? 42,4 %) ». Elle s'affiche maintenant « (42,4 %) », au profil et dans le PDF qui montre les notes. Affichage seulement : aucune note ne change, rien n'est à réparer dans les données. Le PDF « niveaux seulement » garde son « ? », puisqu'il cache la note par choix.
 
+Seconde observation du même soir : en démo, le bandeau du bas cachait la dernière ligne du panneau « Parcours assistés ». Le panneau s'arrête maintenant au-dessus du bandeau (démo, anonymisation, trimestre archivé ; ce dernier cas n'a pas été joué à l'écran).
+
 ## Essais
 
 - Vitest, suite complète : 17 577 essais réussis.

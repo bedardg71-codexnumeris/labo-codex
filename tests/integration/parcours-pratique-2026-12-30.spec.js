@@ -142,3 +142,16 @@ test('« Nous faisons » : refusé sans classe ; la pratique créée, laissée, 
     await bulle(page).getByRole('button', { name: 'Terminer' }).click();
     expect(await page.evaluate(() => window.Assistance.etatDe('pratique').etat)).toBe('fait');
 });
+
+test('le panneau « Parcours assistés » s’arrête au-dessus du bandeau de la démo : sa dernière ligne se lit', async ({ page }) => {
+    await entrerDansLaDemo(page);
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.evaluate(() => document.getElementById('btn-assistance-menu').click());
+    const panneau = page.locator('.assistance-panneau');
+    await expect(panneau).toBeVisible();
+    await panneau.evaluate((p) => { p.scrollTop = p.scrollHeight; });
+    const haut = await page.locator('#bandeau-demo').evaluate((b) => b.getBoundingClientRect().top);
+    expect(await panneau.evaluate((p) => p.getBoundingClientRect().bottom)).toBeLessThanOrEqual(haut + 0.5);
+    expect(await panneau.evaluate((p) => p.lastElementChild.getBoundingClientRect().bottom)).toBeLessThanOrEqual(haut);
+    if (CAPTURES) await page.screenshot({ path: `${CAPTURES}/panneau-demo.png` });
+});
