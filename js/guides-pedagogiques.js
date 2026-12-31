@@ -56,7 +56,7 @@
                     contenu: `
 <p>Les deux niveaux les plus bas correspondent à un apprentissage fragmentaire ou absent.</p>
 <h4>Préstructurel</h4>
-<p>L'étudiant·e ne fournit aucune information pertinente, ou des informations sans lien avec la question posée. Code IDME : <strong>0</strong> (Non recevable).</p>
+<p>L'étudiant·e ne fournit aucune information pertinente, ou des informations sans lien avec la question posée. Code IDME : <strong>I</strong> (Incomplet).</p>
 <h4>Unistructurel <img src="autocollants/solo/comprehension-uni.svg" alt="" class="guide-pedagogique-pictogramme"></h4>
 <p>L'étudiant·e identifie un seul élément pertinent, sans le mettre en relation avec d'autres. La réponse est correcte mais incomplète ou superficielle. Code IDME : <strong>I</strong> (Incomplet).</p>
 <p><em>Exemple : à la question « Quelles sont les causes de la Révolution française ? », l'étudiant·e mentionne seulement « la pauvreté » sans détailler ni relier à d'autres facteurs.</em></p>
@@ -86,7 +86,7 @@
                     titre: 'SOLO en pratique',
                     contenu: `
 <h4>Avec l'échelle de performance IDME</h4>
-<p>L'échelle IDME de Luciole est construite sur SOLO : chaque code correspond à un niveau cognitif. <strong>I</strong> ↔\uFE0E Unistructurel, <strong>D</strong> ↔\uFE0E Multistructurel, <strong>M</strong> ↔\uFE0E Relationnel, <strong>E</strong> ↔\uFE0E Abstrait étendu. Le niveau 0, « Aucun », sert quand l'évaluation n'est pas possible. Quand tu situes une production sur l'échelle, tu poses en fait un jugement sur la structure cognitive observable de la réponse.</p>
+<p>L'échelle IDME de Luciole est construite sur SOLO : chaque code correspond à un niveau cognitif. <strong>I</strong> ↔\uFE0E Unistructurel, <strong>D</strong> ↔\uFE0E Multistructurel, <strong>M</strong> ↔\uFE0E Relationnel, <strong>E</strong> ↔\uFE0E Abstrait étendu. Le niveau 0, « Aucun », sert quand un critère n'offre rien à juger. Quand tu situes une production sur l'échelle, tu poses en fait un jugement sur la structure cognitive observable de la réponse.</p>
 <h4>Pour la rétroaction étudiante</h4>
 <p>Identifier le niveau SOLO d'une production aide à formuler une rétroaction <em>structurelle</em> plutôt que purement quantitative. Au lieu de « il manque des éléments », tu peux dire « tes éléments sont identifiés (Multistructurel), maintenant cherche à les relier (Relationnel) ». L'étudiant·e comprend ce qu'il faut faire pour progresser, pas seulement que ce n'est pas assez.</p>
 <div class="guide-pedagogique-astuce">Conseil pratique : commence par identifier le niveau dominant de la production, puis cherche les passages qui s'écartent (en mieux ou en moins bien). Les tampons servent à signaler ces passages dans le texte étudiant.</div>`

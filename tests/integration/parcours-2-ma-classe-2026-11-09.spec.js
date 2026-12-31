@@ -145,6 +145,13 @@ async function remplirTrimestre(page, { debut = '2026-08-24' } = {}) {
     await page.click('#v2-btnCreerTrimestre');
 }
 
+/** « Créer le trimestre » touché là où il est : `page.click` faisait défiler la page de 244 px avant de cliquer, et sortait les
+ *  premiers champs de l'écran sans que l'application y soit pour rien (31 déc. 2026, 2 passages sur 16, Playwright 1.66.1). */
+async function toucherCreerSurPlace(page) {
+    const b = await page.locator('#v2-btnCreerTrimestre').boundingBox();
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+}
+
 async function remplirCours(page) {
     await page.fill('#v2-codeCours', '601-101-MQ');
     await page.fill('#v2-nomCours', 'Écriture et littérature');
@@ -278,7 +285,7 @@ test('de « Découvrir » à sa propre classe : « Commencer avec ma classe », 
     await capture(page, 'classe-1-1180-sombre');
 
     // Un refus n'avance pas : « Créer le trimestre » sans session ni année.
-    await page.click('#v2-btnCreerTrimestre');
+    await toucherCreerSurPlace(page);
     await expect(bulle(page).locator('.parcours-bulle-rang')).toHaveText('1 sur 8');
     expect(await page.evaluate(() => db.getSync('trimestreActif', null))).toBeNull();
 

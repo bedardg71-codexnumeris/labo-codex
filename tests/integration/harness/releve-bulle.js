@@ -63,7 +63,7 @@ function installer() {
         const couvert = aire(b, rs);
         if (couvert === 0) { enAttente = null; return; }
         const min = moindre(rs, b.right - b.left, b.bottom - b.top, pl.cadre);
-        if (couvert <= min + 1) { enAttente = null; return; }
+        if (couvert <= Math.max(min + 1, min * 1.001)) { enAttente = null; return; }   // un millième : 51 px² de trop sur 212 380 sous Safari
         const signe = JSON.stringify([b, rs].map((x) => JSON.stringify(x)));
         if (enAttente !== signe) { enAttente = signe; return; }
         r.ecarts.push({ etape: nom, couvert: Math.round(couvert), moindre: Math.round(min) });

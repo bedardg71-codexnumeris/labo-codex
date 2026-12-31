@@ -975,11 +975,15 @@
     }
 
     async function _creerGroupe(trimestre, nomCours) {
-        const cours = await CoursEntite.creer({ nature: 'cours', nomCours: nomCours || MOTS.classeNomCoursDefaut });
+        // Un cours déjà nommé ainsi reçoit un groupe de plus (30 déc. 2026) : avant, deux groupes d'un même cours donnaient deux
+        // cours homonymes, tous deux « gr. 1 », et chaque production était à créer deux fois.
+        const nom = nomCours || MOTS.classeNomCoursDefaut;
+        const nomDonne = ![MOTS.classeNomCoursDefaut, MOTS.groupeEssaiNom].includes(nom.replace(/ \d+$/, ''));   // « Mon cours 2 » ne dit pas de quel cours il s'agit
+        const cours = (nomDonne && D().coursDuNom(nom, db.getSync('cours', []) || [])) || await CoursEntite.creer({ nature: 'cours', nomCours: nom });
         if (!cours) return null;
         const enseignants = db.getSync('enseignants', []) || [];
         const gc = D().groupeCoursLeger({
-            id: window.genererIdUnique('GC_'), trimestre, cours,
+            id: window.genererIdUnique('GC_'), trimestre, cours, groupeNum: D().numeroDuProchainGroupe(cours.id, _groupes()),
             enseignantId: (enseignants[0] && enseignants[0].id) || 'profil', maintenant: new Date().toISOString()
         });
         const ecrit = await window.modifierEtAnnoncer(cle('groupesCours'), (lus) => (lus || []).concat([gc]), [], { geste: MOTS.classeCreer });
@@ -1825,11 +1829,12 @@
         return window.InscriptionsCibles.lireToutes().some((e) => e && e.ensembleId === ensemble.id);
     }
 
-    /** Le modèle se change tant que le groupe n'a aucune production (par standards : aucune inscription sur ses cibles). */
+    /** Le modèle se change tant que le groupe n'a aucune production, ou aucun résultat si son cours sert aussi à un autre groupe (par standards : aucune inscription sur ses cibles). */
     function _modeleChangeable(groupe) {
         const pratique = _pratiqueDuGroupe(groupe);
         if (pratique && D().familleDeLaPratique(pratique) === D().FAMILLES.CIBLES) return !_aDesInscriptions(pratique);
-        return !_productionsDuCours(groupe.coursId).length;
+        // Un cours partagé par deux groupes (30 déc. 2026) : les productions de l'autre n'empêchent pas ce groupe-ci de se raviser.
+        return !_productionsDuCours(groupe.coursId).length || (_coursServiAilleurs(groupe) && !_planDuRetrait(groupe).porte);
     }
 
     /** « Changer de modèle » : offert tant que le modèle se change (`_modeleChangeable`). */

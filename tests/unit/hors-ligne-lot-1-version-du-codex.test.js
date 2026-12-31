@@ -102,7 +102,7 @@ describe('hors ligne, lot 1 · le câblage (sentinelles statiques)', () => {
         const c = tranche(source, 'async function actionFusionner() {', '_analyserFusion(donneesLocales');
         const question = position(c, '_confirmerVersionPlusRecente(externe.manifeste || null, \'fusionner\'');
         expect(question).toBeGreaterThan(position(c, 'await lireCodexExterne(fichier)'));
-        expect(question).toBeLessThan(position(c, '_detecterModeleAnterieur('));
+        expect(question).toBeLessThan(position(c, 'await _passerLaGardeALaFusion('));   // la garde, dans sa fonction depuis la 1.318.1
     });
 
     it('comparer : aucune question (rien n\'est écrit)', () => {

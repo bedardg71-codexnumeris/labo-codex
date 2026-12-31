@@ -404,6 +404,12 @@ function creerTrimestreV2() {
             console.error('[Trimestre V2] semis du matériel de départ à la création du premier trimestre', e);
         });
     }
+    if (!ancienActif) {
+        // Le premier trimestre ne passe pas par la bascule : la chaîne d'étapes disait encore « Trimestre, à régler » et
+        // l'en-tête « Sélectionne un trimestre » jusqu'au bloc suivant (30 déc. 2026).
+        if (typeof window.mettreAJourBarreContexte === 'function') window.mettreAJourBarreContexte();
+        if (typeof window.peuplerDropdownGroupeCoursActif === 'function') window.peuplerDropdownGroupeCoursActif();
+    }
     notifications.succes(`Trimestre «\u00a0${saisie.nom}\u00a0» créé.`);
     return true;
 }

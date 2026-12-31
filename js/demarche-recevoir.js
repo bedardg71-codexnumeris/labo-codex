@@ -55,6 +55,8 @@
         evaluer: 'Évalue une production', reprendre: 'Continuer', voir: 'Voir', evaluerNom: (geste, nom) => `${geste} : ${nom}`,
         statuts: { evaluee: 'Évaluée', encours: 'À verrouiller', recue: 'Reçue', attendue: 'Pas encore reçue', aFaire: 'À évaluer' },
         verrou: 'Le cadenas termine une évaluation : elle compte alors dans la note.',
+        verrouStandards: 'Le cadenas termine une évaluation. Par standards, la note vient des niveaux que tu inscris pour tes cibles, au tableau de notation.',
+        pointStandards: 'Il reste à inscrire, pour chaque cible, le niveau que cette production démontre.', tableau: 'Inscrire les niveaux',
         sansGrille: 'Cette production n’a pas encore de grille de critères.', construire: 'Construire une grille',
         evaluees: (n, total) => `${n} sur ${total}`,
         point: 'Chaque étudiant·e évalué·e a maintenant son point dans la bande « Performance (P) » de ton groupe.', suivi: 'Voir ton groupe',
@@ -253,12 +255,12 @@
         const grille = x.production.grilleId ? '' : `<div class="vs-bloc"><p class="vs-note">${esc(MOTS.sansGrille)}</p>${bouton('construire', MOTS.construire)}</div>`;
         const evaluees = x.lignes.filter((l) => l.statut === 'evaluee').length;
         const parStandards = typeof window.obtenirTypePratiqueActive === 'function' && window.obtenirTypePratiqueActive() === 'cibles';
-        const point = evaluees && !parStandards ? `<div class="vs-bloc"><p>${esc(MOTS.point)}</p>${bouton('voirLeSuivi', MOTS.suivi)}</div>` : '';
+        const point = !evaluees ? '' : `<div class="vs-bloc"><p>${esc(parStandards ? MOTS.pointStandards : MOTS.point)}</p>${parStandards ? bouton('voirLeTableau', MOTS.tableau) : bouton('voirLeSuivi', MOTS.suivi)}</div>`;
         const fin = toutEvalue(x.lignes) ? `<p class="vs-succes" role="status">${esc(MOTS.toutEvalue(nomDeLaProduction(x.production)))}</p><p class="vs-gestes">${bouton('accueil', window.DemarcheCadre.MOTS.accueil, { plein: true })}</p>` : '';
         // Ce qui attend une évaluation d'abord ; ce qui n'est pas reçu à la fin.
         const rang = { recue: 0, aFaire: 0, encours: 0, evaluee: 1, attendue: 2 };
         const lignes = x.lignes.slice().sort((a, b) => rang[a.statut] - rang[b.statut]);
-        return `${titreHTML(MOTS.evaluer)}<p class="vs-intro">${esc(MOTS.verrou)}</p>${grille}<ul class="vs-bloc dr-liste">${lignes.map(ligneHTML).join('')}</ul>${point}${fin}`;
+        return `${titreHTML(MOTS.evaluer)}<p class="vs-intro">${esc(parStandards ? MOTS.verrouStandards : MOTS.verrou)}</p>${grille}<ul class="vs-bloc dr-liste">${lignes.map(ligneHTML).join('')}</ul>${point}${fin}`;
     }
 
     /* ============================ Gestes ============================ */
@@ -338,7 +340,7 @@
         CLE, MOTS, aller: versLeDepot, etapes: lesEtapes, recommencer, nomEnChantier, accueil: cadre.accueil, versLaListe: cadre.versLaListe,
         choisir, rienAImporter, avecFichiers, attribuer, retirer, retirerPerdus, reclasser, evaluer,
         importer: () => window.travauxUI.appliquerEtImporter(), photographier: () => window.travauxUI.photographierUneCopie(),
-        voirLeDetail: () => ouvrirComplet('evaluations', 'importer', 'classer'), voirLeSuivi: () => ouvrirComplet('suivi', 'groupe', 'evaluer'),
+        voirLeDetail: () => ouvrirComplet('evaluations', 'importer', 'classer'), voirLeTableau: () => ouvrirComplet('evaluations', 'tableau', 'evaluer'), voirLeSuivi: () => ouvrirComplet('suivi', 'groupe', 'evaluer'),
         preparer: () => window.DemarcheProduction.aller('production'), construire: () => window.DemarcheGrille.aller('criteres'),
         pur: { nettoyer, copiesDeLaFile, bilan, toutEvalue }
     };

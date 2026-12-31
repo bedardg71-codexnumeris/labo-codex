@@ -51,6 +51,7 @@ var MOTS = {
     sert: 'À quoi il sert',
     offrir: 'Offrir dans la section',
     parDefaut: 'Par défaut',
+    version: 'Version',
     origineFourni: 'Fourni par Luciole',
     origineRecu: 'Reçu',
     origineCopie: 'Ta copie',
@@ -221,6 +222,7 @@ function rendreFiche() {
         return;
     }
     var section = S().section(skill.section);
+    var version = S().versionDuTexte(skill.texte);
     var offert = S().estOffert(skill.cle, reglages);
     var etoile = offert && S().parDefaut(skill.section, bibliotheque, reglages) === skill.cle;
 
@@ -241,6 +243,7 @@ function rendreFiche() {
             '</div>' +
             '<dl class="fiche-skill-ia-lignes">' +
                 _ligne(MOTS.section, champSection) +
+                (version ? _ligne(MOTS.version, esc(version)) : '') +
                 _ligne(MOTS.sert, esc(skill.description)) +
                 _ligne(MOTS.recoit, esc(section.recoit)) +
                 _ligne(MOTS.remet, esc(section.remet)) +
@@ -395,6 +398,8 @@ function _apercu(skill) {
 function _ligneRangee(skill, bibliotheque, reglages) {
     var parts = [];
     if (!skill.fourni) parts.push(_origine(skill));
+    var version = S().versionDuTexte(skill.texte);
+    if (version) parts.push(MOTS.version + ' ' + version);
     var offert = S().estOffert(skill.cle, reglages);
     parts.push(offert ? MOTS.ligneOffert : MOTS.ligneNonOffert);
     if (offert && S().parDefaut(skill.section, bibliotheque, reglages) === skill.cle) parts.push(MOTS.parDefaut);

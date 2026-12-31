@@ -42,6 +42,7 @@
         quel: 'Quelle production prépares-tu ?',
         nom: 'Nom de la production', nomExemple: 'Ex. : Prise de sang 1',
         type: 'Type', choisirType: 'Choisir un type',
+        typesDeLaPratique: 'Ces types viennent de ta pratique : eux seuls entrent dans la note.',
         ponderation: 'Pondération', ponderationAide: 'Sa part dans la note du cours',
         ponderationRefusee: 'Écris un nombre entier, de 1 à 100.',
         cibles: 'Cibles visées', ciblesAide: 'Facultatif. Par standards, la note vient de tes cibles : la production n’a pas de pondération.',
@@ -121,6 +122,15 @@
         ['detailTache', titreReconnu('(?:d[ée]tails?|consignes?)(?: de la t[âa]che)?')]
     ];
 
+    /** Devant une ligne du texte qui a la forme d'un titre (« Consignes : … ») : un caractère invisible, que `repartir` retire. */
+    const MARQUE = '\u2060';
+
+    /** Les trois champs en un texte que `repartir` rend tel quel : trois titres, et rien d'autre de la production. */
+    function composer(champs) {
+        const partie = ([titre, nom]) => `${titre}\n${String((champs || {})[nom] || '').trim().split('\n').map((l) => (TITRES.some(([, forme]) => forme.test(l.trim())) ? MARQUE + l : l)).join('\n')}`;
+        return [['Objectif', 'objectif'], ['Tâche', 'tache'], ['Détails', 'detailTache']].map(partie).join('\n\n').trim();
+    }
+
     /** Range un texte collé dans les trois champs, selon ses titres. Ce qui précède le premier titre va dans le détail. */
     function repartir(texte) {
         const lignes = { objectif: [], tache: [], detailTache: [] };
@@ -128,7 +138,7 @@
         String(texte == null ? '' : texte).normalize('NFC').split(/\r?\n/).forEach((ligne) => {
             let lu = null;
             const titre = TITRES.find(([, forme]) => { lu = forme.exec(ligne.trim()); return !!lu; });
-            if (!titre) { lignes[champ].push(ligne.trimEnd()); return; }
+            if (!titre) { lignes[champ].push(ligne.replace(MARQUE, '')); return; }
             champ = titre[0];
             if (rempli(lu[1])) lignes[champ].push(lu[1].trim());
         });
@@ -251,17 +261,30 @@
 
     const ponderationHTML = (x) => `<div class="dg-ligne dg-poids"><label for="dp-ponderation">${esc(MOTS.ponderation)}<br><span class="vs-note">${esc(MOTS.ponderationAide)}</span></label><span class="dg-valeur"><input type="text" inputmode="numeric" id="dp-ponderation" class="controle-form" value="${esc(x.ponderation)}" data-on-change="DemarcheProduction.ponderer"> %</span></div><div id="dp-ponderation-retour"></div>`;
 
+    const poidsHTML = (x) => (parStandards() ? ciblesHTML(x) : ponderationExigee(x.type || 'examen') ? ponderationHTML(x) : '');
+
     /** Le portfolio conteneur n'a ni consignes ni échéance : il se crée dans la fiche. */
-    const typesOfferts = (actuel) => window.TYPES_PRODUCTION.filter((t) => t.id !== 'portfolio' || t.id === actuel);
+    const typesCommuns = (actuel) => window.TYPES_PRODUCTION.filter((t) => t.id !== 'portfolio' || t.id === actuel);
+
+    /** Par spécifications, les types de la pratique : une production d'un autre type n'entrerait ni au tableau ni dans la note. Le type déjà posé reste offert. */
+    function typesOfferts(actuel) {
+        const siens = window.typesDeLaPratiqueParSpecifications();
+        if (!siens.length) return typesCommuns(actuel);
+        const choix = siens.map((t) => {
+            const commun = window.TYPES_PRODUCTION.find((c) => window.productionEstDuType({ type: c.id }, t));
+            return { id: commun ? commun.id : String(t.id), libelle: t.nom };
+        });
+        const pose = actuel && !choix.some((c) => c.id === String(actuel)) && { id: actuel, libelle: getTypeLabel(actuel) };
+        return pose ? choix.concat([pose]) : choix;
+    }
 
     function etapeProductionHTML() {
         const x = chantier();
         const types = typesOfferts(x.type).map((t) => `<option value="${esc(t.id)}"${t.id === x.type ? ' selected' : ''}>${esc(t.libelleLong || t.libelle)}</option>`).join('');
-        const poids = parStandards() ? ciblesHTML(x) : ponderationExigee(x.type || 'examen') ? ponderationHTML(x) : '';
         return `${titreHTML(MOTS.quel)}<div class="vs-bloc">
             <div class="groupe-form"><label for="dp-nom">${esc(MOTS.nom)}</label><input type="text" id="dp-nom" class="controle-form" maxlength="200" value="${esc(x.nom)}" placeholder="${esc(MOTS.nomExemple)}" data-on-change="DemarcheProduction.nommer"><div id="dp-nom-retour"></div></div>
-            <div class="groupe-form"><label for="dp-type">${esc(MOTS.type)}</label><select id="dp-type" class="controle-form vs-select" data-on-change="DemarcheProduction.typer"><option value=""${x.type ? '' : ' selected'} disabled>${esc(MOTS.choisirType)}</option>${types}</select></div>
-            ${poids}</div><div id="dp-retour"></div>
+            <div class="groupe-form"><label for="dp-type">${esc(MOTS.type)}</label><select id="dp-type" class="controle-form vs-select" data-on-change="DemarcheProduction.typer"><option value=""${x.type ? '' : ' selected'} disabled>${esc(MOTS.choisirType)}</option>${types}</select>${window.typesDeLaPratiqueParSpecifications().length ? `<p class="vs-note">${esc(MOTS.typesDeLaPratique)}</p>` : ''}</div>
+            <div id="dp-poids">${poidsHTML(x)}</div></div><div id="dp-retour"></div>
             <p class="vs-note">${esc(MOTS.outils)}</p><p class="vs-gestes" id="dp-suite">${suiteDeLaProductionHTML(x)}</p>`;
     }
 
@@ -424,7 +447,8 @@
         tete.append(' · ', fort);
     }
 
-    /** Le type change ce que l'étape demande (un artefact n'a pas de pondération) : l'écran se redessine. */
+    /** Le type change ce que l'étape demande (un artefact n'a pas de pondération). Seule cette partie se redessine, et seulement si
+        elle change : la personne écrit peut-être déjà sa pondération (verdict du 31 déc. 2026 : un redessin tardif l'effaçait). */
     const typer = (el) => enFile(async () => {
         const type = el.value;
         const x = chantier();
@@ -432,8 +456,13 @@
             // La fiche refuserait ce type sans pondération : on la demande d'abord.
             await P().changer(x.production.id, (p) => { p.type = type; });
         } else await changerUnChamp({ type }, { type });
-        rendre();
-        focus('#dp-type');
+        await clicFini();
+        const place = document.getElementById('dp-poids');
+        if (!place) return;   // le clic a mené ailleurs
+        const apres = chantier();
+        const demandee = !parStandards() && ponderationExigee(apres.type || 'examen');
+        if (!parStandards() && demandee !== !!document.getElementById('dp-ponderation')) cadre.poser(place, poidsHTML(apres));
+        cadre.suivreLaChaine();
     });
 
     const ponderer = (el) => enFile(async () => {
@@ -522,6 +551,6 @@
     window.DemarcheProduction = {
         CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, accueil: cadre.accueil, nommerLeCours: cadre.nommerLeCours,
         nommer, typer, ponderer, viser, partir, retenirLeTexte, repartir: unALaFois(repartirLeTexte), rediger, choisirNiveau, poserVerbe, reprendreObjectif, dater, transmettre, voirLePdf, voirLaFiche,
-        pur: { nettoyer, lirePonderation, repartir, manqueAux, verbeEnTete, avecVerbe, avecObjectif }
+        pur: { nettoyer, lirePonderation, repartir, composer, manqueAux, verbeEnTete, avecVerbe, avecObjectif }
     };
 })();

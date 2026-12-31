@@ -101,7 +101,7 @@ describe('#1152 lot 2b · ce que les entrées affirment, lu dans le code', () =>
         expect(niveaux.map((n) => n.code)).toEqual(['I', 'D', 'M', 'E']);
         const fr = (n) => String(n).replace('.', ',');
         const SOLO = { prestructurel: 'Préstructurel', unistructurel: 'Unistructurel', multistructurel: 'Multistructurel', relationnel: 'Relationnel', abstrait_etendu: 'Abstrait étendu' };
-        const attendu = [[`0 – ${zero[1]}`, 'L\'évaluation n\'est pas possible (aucune donnée, plagiat, usage interdit de l\'IA).', '—', fr(zero[4])]]
+        const attendu = [[`0 – ${zero[1]}`, 'Il n\'y a rien à juger pour ce critère. Un travail non recevable se marque dans « Intégrité académique ».', '—', fr(zero[4])]]
             .concat(niveaux.map((n, i) => [
                 `${n.code} – ${n.nom}`,
                 n.description,
@@ -127,7 +127,7 @@ describe('#1152 lot 2b · ce que les entrées affirment, lu dans le code', () =>
         // ↻ 22 nov. 2026 (B2) : la rangée « 0 – Aucun » du second tableau n'a pas de palier SOLO ni d'icône : en face, ce qu'il
         // veut dire. Le premier tableau (les paliers eux-mêmes) garde ses cinq rangées, Préstructurel compris.
         const rangeeZero = tableaux[1].querySelector('tbody tr td:nth-child(2)');
-        expect(net(rangeeZero.textContent)).toBe('L\'évaluation n\'est pas possible (aucune donnée, plagiat, usage interdit de l\'IA).');
+        expect(net(rangeeZero.textContent)).toBe('Il n\'y a rien à juger pour ce critère. Un travail non recevable se marque dans « Intégrité académique ».');
         expect(rangeeZero.querySelector('img'), 'aucune icône SOLO en face de « 0 – Aucun »').toBeNull();
         const cellules = [...tableaux[0].querySelectorAll('tbody tr td:first-child'), ...[...tableaux[1].querySelectorAll('tbody tr td:nth-child(2)')].slice(1)];
         expect(cellules).toHaveLength(9);   // ↻ § 4.3-4.4 : Préstructurel dans les deux tableaux ; ↻ 22 nov. : dans le premier seulement
