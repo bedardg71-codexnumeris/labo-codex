@@ -152,6 +152,17 @@ function obtenirEcheanceEffective(production, groupeCoursId) {
 }
 
 /**
+ * 31 déc. 2026 — UNE COPIE N'A PAS ENCORE ÉTÉ REMISE. Elle emportait la date et « Consignes transmises » de sa source : elle
+ * comptait donc parmi les productions dues, sans que personne puisse la remettre, et la complétion baissait. Les entrées par
+ * groupe restent, vides et décochées (une entrée absente se lit « assignée »). La source n'est pas touchée, et les copies déjà
+ * faites non plus. Le passage d'un trimestre à l'autre a sa propre règle (#452, `ajouterProductionIndividuelle`).
+ */
+function retirerEcheancesDeLaCopie(copie) {
+    copie.dateEcheance = null;
+    Object.keys(copie.echeancesParGroupe || {}).forEach((id) => { copie.echeancesParGroupe[id] = { assignee: false, date: null }; });
+}
+
+/**
  * #486 (24 août 2026) : une production SANS échéance assignée est un état
  * LÉGITIME, pas un formulaire à moitié rempli. Le gabarit est préparé, les
  * consignes ne sont pas encore transmises aux étudiant·es. C'est déjà la
@@ -748,6 +759,7 @@ function peuplerBlocsConsignes(production) {
         };
     });
     rendreBlocsConsignes();
+    if (window.ConsignesFiche) window.ConsignesFiche.fermer();   // une autre fiche : le texte collé dans la précédente part
 }
 
 /** Compat : l'ancien nom appelle le nouveau peuplement. */
@@ -2284,6 +2296,7 @@ async function enregistrerProductionModifiee(champ) {
  * grille (les cartouches) : rien n'est écrit avant « Créer la production ».
  */
 async function surChangementFormulaireProduction(champ) {
+    if (champ && champ.closest && champ.closest('#consignesFicheZone')) return;   // le texte collé et le menu des skills ne sont pas des champs de la fiche
     // La grille d'abord : ses cartouches remplacent celles de l'ancienne grille,
     // AVANT que la fiche ne soit relue et écrite.
     if (champ && champ.id === 'productionGrille') await peuplerCartouchesProduction(champ.value);
@@ -2925,6 +2938,7 @@ window.chargerGrillesDisponiblesPourProduction = chargerGrillesDisponiblesPourPr
 
 // 🆕 Beta 98.3 : Échéances par groupe-cours
 window.obtenirEcheanceEffective = obtenirEcheanceEffective;
+window.retirerEcheancesDeLaCopie = retirerEcheancesDeLaCopie;   // les trois chemins « Dupliquer »
 window.obtenirEcheancePlusTot = obtenirEcheancePlusTot;                     // #930 — le tri « échéance » de la barre latérale vit dans productions-liste.js ; sans cet export, ReferenceError depuis le 16 mai 2026
 window.trierListeProductions = trierListeProductions;                       // #1147 — le tri de la rangée (data-on-change) : jamais exposé depuis l'IIFE, changer le tri ne redessinait rien
 window.aucuneEcheanceAssignee = aucuneEcheanceAssignee;                    // #486 — badge « à planifier » + sentinelle (tests/unit)

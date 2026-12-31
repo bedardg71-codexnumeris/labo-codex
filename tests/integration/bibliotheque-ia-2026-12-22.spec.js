@@ -4,20 +4,26 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { versLEtape } from './harness/etapes.js';
+import { lireRegistre } from '../../scripts/skills-finaux.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
 const indexHtml = 'file://' + path.join(racine, 'index.html');
+/** Le nom de chaque skill fourni, lu au registre : il change le jour où un texte final renommé est posé (`--poser`). */
+const FOURNIS = lireRegistre(racine);
+const LIBELLES = { pratique: 'Pratique', echelle: 'Échelle', grille: 'Grille', cartouche: 'Cartouche', carte: 'Carte', consignes: 'Consignes', 'plan-de-cours': 'Plan de cours' };
+const nomDe = (section) => FOURNIS.find((f) => f.section === section).nom;
+const NOM = { pratique: nomDe('pratique'), echelle: nomDe('echelle'), grille: nomDe('grille'), cartouche: nomDe('cartouche'), consignes: nomDe('consignes'), plan: nomDe('plan-de-cours') };
 
 // 22 déc. 2026 — LA BIBLIOTHÈQUE IA dans l'application réelle (consigne « bibliothèque IA », 1.284). L'unitaire
 // (sentinelle-bibliotheque-ia) juge les textes, la lecture d'un fichier reçu, les réglages et les deux gestes un à un ;
 // ici, l'écran : l'onglet « Skills IA », la fenêtre à deux colonnes, garder une copie, la modifier, l'exporter et la
 // réimporter (aperçu, section), et les zones de section qui suivent la case et l'étoile. Ce banc reprend aussi ceux de
 // la zone de Pratiques (PR 186, 21 déc.), dont le module est généralisé ici. Les références sont les copies de
-// tests/fixtures/skills/ (voir l'unitaire pour la raison).
-const reference = (nom) => readFileSync(path.join(racine, 'tests', 'fixtures', 'skills', nom));
-const refPratique = reference('accompagner-pratique-de-notation-v3.md');
-const refGrille = reference('construire-grille-de-criteres.md');
+// js/skills/textes-finaux/ (voir l'unitaire pour la raison).
+const reference = (nom) => readFileSync(path.join(racine, 'js', 'skills', 'textes-finaux', nom));
+const refPratique = reference(`${NOM.pratique}.md`);
+const refGrille = reference(`${NOM.grille}.md`);
 
 async function ouvrir(page, sousSection) {
     await page.goto(indexHtml);
@@ -45,23 +51,21 @@ test.describe('Bibliothèque IA · l\'onglet et la page « Skills IA »', () => 
         await expect(page.locator('#conception-skills-ia .btn-consulter-bibliotheque')).toHaveText('Consulter la bibliothèque');
         await expect(page.locator('#accueilSkillsIA')).toBeVisible();
         await expect(page.locator('#ficheSkillIA')).toBeHidden();
-        // Le menu : les quatre fournis, dans l'ordre de la chaîne ; pas encore de groupe « Dans ta bibliothèque ».
+        // Le menu : les fournis, dans l'ordre de la chaîne ; pas encore de groupe « Dans ta bibliothèque ».
         await expect(page.locator('#menuSkillsIA optgroup')).toHaveAttribute('label', 'Fournis par Luciole');
-        await expect(page.locator('#menuSkillsIA optgroup option')).toHaveText([
-            'Pratique : accompagner-pratique-de-notation', 'Échelle : construire-echelle-de-performance',
-            'Grille : construire-grille-de-criteres', 'Cartouche : construire-cartouche-de-retroaction'
-        ]);
+        await expect(page.locator('#menuSkillsIA optgroup option')).toHaveText(FOURNIS.map((f) => LIBELLES[f.section] + ' : ' + f.nom));
         expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
     });
 
     test('la fiche d\'un skill fourni : ses lignes, son texte en lecture seule, égal à la référence', async ({ page }) => {
         await ouvrir(page, 'conception-skills-ia');
-        await page.selectOption('#menuSkillsIA', 'construire-grille-de-criteres');
+        await page.selectOption('#menuSkillsIA', NOM.grille);
         const fiche = page.locator('#ficheSkillIA');
-        await expect(fiche.locator('.fiche-skill-ia-nom')).toHaveText('construire-grille-de-criteres');
+        await expect(fiche.locator('.fiche-skill-ia-nom')).toHaveText(NOM.grille);
         await expect(fiche.locator('.fiche-skill-ia-origine')).toHaveText('Fourni par Luciole');
-        await expect(fiche.locator('dt')).toHaveText(['Section', 'À quoi il sert', 'Reçoit', 'Remet', 'S\'importe dans']);
+        await expect(fiche.locator('dt')).toHaveText(['Section', 'Version', 'À quoi il sert', 'Reçoit', 'Remet', 'S\'importe dans']);
         await expect(fiche.locator('dd').first()).toHaveText('Grille');
+        await expect(fiche.locator('dd').nth(1)).toHaveText(await page.evaluate((n) => window.SkillsIA.versionDuTexte(window.SkillsIA.trouver(n, []).texte), NOM.grille));   // 31 déc. : la version, pour voir qu'une copie installée ailleurs est ancienne
         await expect(fiche.locator('textarea')).toHaveCount(0);
         const texte = await fiche.locator('pre#texteSkillIA').evaluate((el) => el.textContent);
         expect(Buffer.from(texte, 'utf8').equals(refGrille)).toBe(true);
@@ -73,6 +77,27 @@ test.describe('Bibliothèque IA · l\'onglet et la page « Skills IA »', () => 
     });
 });
 
+test('Bibliothèque IA · le skill du plan de cours : à l\'essai, invitation, ni case ni étoile ; sa copie ne porte pas l\'invitation', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await ouvrir(page, 'conception-skills-ia');
+    const nom = NOM.plan;
+    await page.selectOption('#menuSkillsIA', nom);
+    const fiche = page.locator('#ficheSkillIA');
+    await expect(fiche.locator('.fiche-skill-ia-origine')).toHaveText('Fourni par Luciole · À l\'essai');
+    await expect(fiche.locator('dd').nth(1)).toHaveText('3 (31 déc. 2026)');
+    await expect(page.locator('#invitationSkillIA')).toContainText('puis « Partager un commentaire »');
+    await expect(fiche.locator('#offrirSkillIA, #etoileSkillIA')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+    const [telechargement] = await Promise.all([page.waitForEvent('download'), fiche.locator('button', { hasText: 'Pour Claude (.zip)' }).click()]);
+    const zip = await lireZip(telechargement);
+    expect((await zip.file(nom + '/SKILL.md').async('nodebuffer')).equals(reference(nom + '.md'))).toBe(true);
+    await page.evaluate((n) => window.BibliothequeIA.garderCopie(n), nom);
+    const [copie] = await bibliotheque(page);
+    await page.selectOption('#menuSkillsIA', copie.id);
+    await expect(page.locator('textarea#texteSkillIA')).toBeVisible();
+    await expect(page.locator('#invitationSkillIA')).toHaveCount(0);
+});
+
 test.describe('Bibliothèque IA · la fenêtre, la copie, l\'export et l\'import', () => {
     test('la fenêtre a deux colonnes : « Fournis par Luciole » (4, par section) et « Dans ta bibliothèque » (vide)', async ({ page }) => {
         await page.setViewportSize({ width: 1180, height: 820 });
@@ -80,9 +105,9 @@ test.describe('Bibliothèque IA · la fenêtre, la copie, l\'export et l\'import
         await page.locator('#conception-skills-ia .btn-consulter-bibliotheque').click();
         const fenetre = page.locator('#modalBibliothequeIA');
         await expect(fenetre.locator('.biblio2-titre')).toHaveText('Bibliothèque IA');
-        await expect(fenetre.locator('.biblio2-panneau-titre')).toHaveText([/^Fournis par Luciole\s*\(4\)$/, /^Dans ta bibliothèque\s*\(0\)$/]);
-        await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-intertitre')).toHaveText(['Pratique', 'Échelle', 'Grille', 'Cartouche']);
-        await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-passage')).toHaveCount(4);
+        await expect(fenetre.locator('.biblio2-panneau-titre')).toHaveText([new RegExp('^Fournis par Luciole\\s*\\(' + FOURNIS.length + '\\)$'), /^Dans ta bibliothèque\s*\(0\)$/]);
+        await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-intertitre')).toHaveText(FOURNIS.map((f) => LIBELLES[f.section]));
+        await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-passage')).toHaveCount(FOURNIS.length);
         await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-passage').first()).toContainText('Garder une copie');
         await expect(fenetre.locator('#listeSkillsIATiens .biblio2-vide')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
@@ -96,13 +121,13 @@ test.describe('Bibliothèque IA · la fenêtre, la copie, l\'export et l\'import
         const fenetre = page.locator('#modalBibliothequeIA');
 
         // 1. Garder une copie du skill de grille : elle arrive à droite, sous un nom neuf, et dit d'où elle vient.
-        await fenetre.locator('#listeSkillsIAFournis .biblio2-rangee', { hasText: 'construire-grille-de-criteres' }).locator('.biblio2-passage').click();
+        await fenetre.locator('#listeSkillsIAFournis .biblio2-rangee', { hasText: NOM.grille }).locator('.biblio2-passage').click();
         const rangee = fenetre.locator('#listeSkillsIATiens .biblio2-rangee');
         await expect(rangee).toHaveCount(1);
-        await expect(rangee.locator('.biblio2-rangee-nom')).toContainText('construire-grille-de-criteres-copie');
-        await expect(rangee.locator('.biblio2-rangee-meta')).toContainText('Modifié à partir de : construire-grille-de-criteres');
+        await expect(rangee.locator('.biblio2-rangee-nom')).toContainText(`${NOM.grille}-copie`);
+        await expect(rangee.locator('.biblio2-rangee-meta')).toContainText(`Modifié à partir de : ${NOM.grille}`);
         const [copie] = await bibliotheque(page);
-        expect([copie.nom, copie.section, copie.origine]).toEqual(['construire-grille-de-criteres-copie', 'grille', 'copie']);
+        expect([copie.nom, copie.section, copie.origine]).toEqual([`${NOM.grille}-copie`, 'grille', 'copie']);
         await fenetre.locator('.biblio2-fermer').click();
 
         // 2. La modifier dans sa fiche : le texte est un champ, et il s'enregistre au sortir du champ.
@@ -128,11 +153,11 @@ test.describe('Bibliothèque IA · la fenêtre, la copie, l\'export et l\'import
             page.waitForEvent('download'),
             page.locator('#ficheSkillIA button', { hasText: 'Pour Claude (.zip)' }).click()
         ]);
-        expect(telechargement.suggestedFilename()).toBe('construire-grille-de-criteres-copie.zip');
+        expect(telechargement.suggestedFilename()).toBe(`${NOM.grille}-copie.zip`);
         const zip = await lireZip(telechargement);
-        expect(Object.values(zip.files).filter((f) => !f.dir).map((f) => f.name)).toEqual(['construire-grille-de-criteres-copie/SKILL.md']);
-        const exporte = await zip.file('construire-grille-de-criteres-copie/SKILL.md').async('string');
-        expect(exporte).toContain('metadata:\n  luciole-section: grille\n  luciole-origine: construire-grille-de-criteres\n---\n');
+        expect(Object.values(zip.files).filter((f) => !f.dir).map((f) => f.name)).toEqual([`${NOM.grille}-copie/SKILL.md`]);
+        const exporte = await zip.file(`${NOM.grille}-copie/SKILL.md`).async('string');
+        expect(exporte).toContain(`metadata:\n  luciole-section: grille\n  luciole-origine: ${NOM.grille}\n---\n`);
         expect(exporte).toContain('Une consigne de plus, à moi.');
 
         // 4. La retirer (question posée), puis la réimporter depuis le fichier exporté.
@@ -144,7 +169,7 @@ test.describe('Bibliothèque IA · la fenêtre, la copie, l\'export et l\'import
         expect(await bibliotheque(page)).toEqual([]);
 
         // (Le fichier téléchargé par le banc porte un nom sans extension : on le dépose sous son vrai nom.)
-        await page.locator('#fichier-import-skill-ia').setInputFiles({ name: 'construire-grille-de-criteres-copie.zip', mimeType: 'application/zip', buffer: readFileSync(await telechargement.path()) });
+        await page.locator('#fichier-import-skill-ia').setInputFiles({ name: `${NOM.grille}-copie.zip`, mimeType: 'application/zip', buffer: readFileSync(await telechargement.path()) });
         const apercu = page.locator('#modalApercuSkillIA');
         await expect(apercu.locator('h2')).toHaveText('Lis ce skill avant de l\'accepter');
         expect(await apercu.locator('pre').evaluate((el) => el.textContent)).toBe(modifie);
@@ -156,7 +181,7 @@ test.describe('Bibliothèque IA · la fenêtre, la copie, l\'export et l\'import
         await expect.poll(async () => (await bibliotheque(page)).length).toBe(1);
         const [recu] = await bibliotheque(page);
         expect([recu.nom, recu.section, recu.origine, recu.modifieAPartirDe, recu.texte]).toEqual(
-            ['construire-grille-de-criteres-copie', 'grille', 'recu', 'construire-grille-de-criteres', modifie]);
+            [`${NOM.grille}-copie`, 'grille', 'recu', NOM.grille, modifie]);
         await expect(fenetre.locator('#listeSkillsIATiens .biblio2-rangee')).toHaveCount(1);
     });
 
@@ -245,10 +270,10 @@ test.describe('Bibliothèque IA · les zones de section suivent la case et l\'é
             page.waitForEvent('download'),
             page.locator('#accueilSkillPratique button', { hasText: 'Pour Claude (.zip)' }).click()
         ]);
-        expect(telechargement.suggestedFilename()).toBe('accompagner-pratique-de-notation.zip');
+        expect(telechargement.suggestedFilename()).toBe(`${NOM.pratique}.zip`);
         const zip = await lireZip(telechargement);
-        expect(Object.values(zip.files).filter((f) => !f.dir).map((f) => f.name)).toEqual(['accompagner-pratique-de-notation/SKILL.md']);
-        expect((await zip.file('accompagner-pratique-de-notation/SKILL.md').async('nodebuffer')).equals(refPratique)).toBe(true);
+        expect(Object.values(zip.files).filter((f) => !f.dir).map((f) => f.name)).toEqual([`${NOM.pratique}/SKILL.md`]);
+        expect((await zip.file(`${NOM.pratique}/SKILL.md`).async('nodebuffer')).equals(refPratique)).toBe(true);
         await expect(dernierMot(page)).toContainText('Fichier téléchargé : importe-le dans tes skills de Claude.');
     });
 
@@ -308,15 +333,15 @@ test.describe('Bibliothèque IA · les zones de section suivent la case et l\'é
 
     test('le menu d\'une section : ses skills cochés, l\'étoile présélectionnée ; décoché, un skill en sort ; sans skill offert, la zone se cache', async ({ page }) => {
         await ouvrir(page, 'conception-skills-ia');
-        const copie = await page.evaluate(() => window.BibliothequeIA.garderCopie('construire-echelle-de-performance'));
+        const copie = await page.evaluate((n) => window.BibliothequeIA.garderCopie(n), NOM.echelle);
         const zone = page.locator('#accueilSkillEchelle');
         const versEchelles = () => page.evaluate(() => window.afficherSousSection('conception-echelle-performance'));
         const versSkills = () => page.evaluate(() => window.afficherSousSection('conception-skills-ia'));
 
         // Deux skills offerts : la zone gagne un menu ; le fourni garde la présélection.
         await versEchelles();
-        await expect(zone.locator('select option')).toHaveText(['construire-echelle-de-performance', 'construire-echelle-de-performance-copie']);
-        await expect(zone.locator('select')).toHaveValue('construire-echelle-de-performance');
+        await expect(zone.locator('select option')).toHaveText([NOM.echelle, `${NOM.echelle}-copie`]);
+        await expect(zone.locator('select')).toHaveValue(NOM.echelle);
 
         // L'étoile passe à la copie : elle est présélectionnée, et le fourni perd la sienne (une seule par section).
         await versSkills();
@@ -324,7 +349,7 @@ test.describe('Bibliothèque IA · les zones de section suivent la case et l\'é
         await expect(page.locator('#etoileSkillIA')).toHaveAttribute('aria-pressed', 'false');
         await page.locator('#etoileSkillIA').click();
         await expect(page.locator('#etoileSkillIA')).toHaveAttribute('aria-pressed', 'true');
-        await page.selectOption('#menuSkillsIA', 'construire-echelle-de-performance');
+        await page.selectOption('#menuSkillsIA', NOM.echelle);
         await expect(page.locator('#etoileSkillIA')).toHaveAttribute('aria-pressed', 'false');
         await versEchelles();
         await expect(zone.locator('select')).toHaveValue(copie.id);
@@ -332,7 +357,7 @@ test.describe('Bibliothèque IA · les zones de section suivent la case et l\'é
             page.waitForEvent('download'),
             zone.locator('button', { hasText: 'Pour Claude (.zip)' }).click()
         ]);
-        expect(telechargement.suggestedFilename()).toBe('construire-echelle-de-performance-copie.zip');
+        expect(telechargement.suggestedFilename()).toBe(`${NOM.echelle}-copie.zip`);
 
         // Le fourni décoché sort du menu (un seul skill offert : plus de menu) ; son étoile ne peut plus se poser.
         await versSkills();
@@ -352,12 +377,12 @@ test.describe('Bibliothèque IA · les zones de section suivent la case et l\'é
         await expect(page.locator('#accueilSkillGrille')).toBeVisible();
 
         // Les réglages sont dans le stockage, hors trimestre, et tiennent au rechargement.
-        const attendus = { nonOfferts: { 'construire-echelle-de-performance': true, [copie.id]: true }, parDefaut: { echelle: copie.id } };
+        const attendus = { nonOfferts: { [NOM.echelle]: true, [copie.id]: true }, parDefaut: { echelle: copie.id } };
         expect(await page.evaluate(() => window.SkillsIA.lireReglages())).toEqual(attendus);
         await expect.poll(() => page.evaluate(() => window.db.get('reglagesSkillsIA'))).toEqual(attendus);
         await ouvrir(page, 'conception-echelle-performance');
         await expect(page.locator('#accueilSkillEchelle')).toBeHidden();
-        expect((await bibliotheque(page)).map((s) => s.nom)).toEqual(['construire-echelle-de-performance-copie']);
+        expect((await bibliotheque(page)).map((s) => s.nom)).toEqual([`${NOM.echelle}-copie`]);
     });
 });
 
@@ -394,8 +419,8 @@ test.describe('Bibliothèque IA · la zone sous les trois familles de la vue sim
             page.waitForEvent('download'),
             zone.locator('button', { hasText: 'Pour Claude (.zip)' }).click()
         ]);
-        expect(telechargement.suggestedFilename()).toBe('accompagner-pratique-de-notation.zip');
+        expect(telechargement.suggestedFilename()).toBe(`${NOM.pratique}.zip`);
         const zip = await lireZip(telechargement);
-        expect((await zip.file('accompagner-pratique-de-notation/SKILL.md').async('nodebuffer')).equals(refPratique)).toBe(true);
+        expect((await zip.file(`${NOM.pratique}/SKILL.md`).async('nodebuffer')).equals(refPratique)).toBe(true);
     });
 });

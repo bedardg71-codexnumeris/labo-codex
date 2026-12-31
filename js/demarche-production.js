@@ -121,6 +121,15 @@
         ['detailTache', titreReconnu('(?:d[ée]tails?|consignes?)(?: de la t[âa]che)?')]
     ];
 
+    /** Devant une ligne du texte qui a la forme d'un titre (« Consignes : … ») : un caractère invisible, que `repartir` retire. */
+    const MARQUE = '\u2060';
+
+    /** Les trois champs en un texte que `repartir` rend tel quel : trois titres, et rien d'autre de la production. */
+    function composer(champs) {
+        const partie = ([titre, nom]) => `${titre}\n${String((champs || {})[nom] || '').trim().split('\n').map((l) => (TITRES.some(([, forme]) => forme.test(l.trim())) ? MARQUE + l : l)).join('\n')}`;
+        return [['Objectif', 'objectif'], ['Tâche', 'tache'], ['Détails', 'detailTache']].map(partie).join('\n\n').trim();
+    }
+
     /** Range un texte collé dans les trois champs, selon ses titres. Ce qui précède le premier titre va dans le détail. */
     function repartir(texte) {
         const lignes = { objectif: [], tache: [], detailTache: [] };
@@ -128,7 +137,7 @@
         String(texte == null ? '' : texte).normalize('NFC').split(/\r?\n/).forEach((ligne) => {
             let lu = null;
             const titre = TITRES.find(([, forme]) => { lu = forme.exec(ligne.trim()); return !!lu; });
-            if (!titre) { lignes[champ].push(ligne.trimEnd()); return; }
+            if (!titre) { lignes[champ].push(ligne.replace(MARQUE, '')); return; }
             champ = titre[0];
             if (rempli(lu[1])) lignes[champ].push(lu[1].trim());
         });
@@ -522,6 +531,6 @@
     window.DemarcheProduction = {
         CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, accueil: cadre.accueil, nommerLeCours: cadre.nommerLeCours,
         nommer, typer, ponderer, viser, partir, retenirLeTexte, repartir: unALaFois(repartirLeTexte), rediger, choisirNiveau, poserVerbe, reprendreObjectif, dater, transmettre, voirLePdf, voirLaFiche,
-        pur: { nettoyer, lirePonderation, repartir, manqueAux, verbeEnTete, avecVerbe, avecObjectif }
+        pur: { nettoyer, lirePonderation, repartir, composer, manqueAux, verbeEnTete, avecVerbe, avecObjectif }
     };
 })();

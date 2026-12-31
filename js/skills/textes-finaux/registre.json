@@ -1,0 +1,43 @@
+{
+  "skills": [
+    {
+      "nom": "accompagner-pratique-de-notation",
+      "section": "pratique",
+      "declareLe": "22 déc. 2026, 8 h 53",
+      "empreinte": "82cb40f182bc44ffd5045be7e69f48eea03ab41b79f43e212844db96179cab00"
+    },
+    {
+      "nom": "construire-echelle-de-performance",
+      "section": "echelle",
+      "declareLe": "21 déc. 2026, 22 h 30",
+      "empreinte": "b0ae62d8807b7dea9782c9bd6047559e678aef504e5ba802e154f4425a0524b4",
+      "ebaucheAcceptee": "Grégoire, 21 déc. 2026, 22 h 31 : « Des exemples perfectibles, et je l'assume. »"
+    },
+    {
+      "nom": "construire-grille-de-criteres",
+      "section": "grille",
+      "declareLe": "22 déc. 2026, 9 h 12",
+      "empreinte": "044fb85883df6b7b681d6669ca13df5fa2167aae1e58a1eb9fb521a47ffca4d8"
+    },
+    {
+      "nom": "construire-cartouche-de-retroaction",
+      "section": "cartouche",
+      "declareLe": "21 déc. 2026, 22 h 30",
+      "empreinte": "cf8c1c62b6d2d1237c0520784c011d31dd2eee211722e876d4f94c07ab1d102d",
+      "ebaucheAcceptee": "Grégoire, 21 déc. 2026, 22 h 31 : « Des exemples perfectibles, et je l'assume. »"
+    },
+    {
+      "nom": "skill-luciole-creation-de-production",
+      "section": "consignes",
+      "declareLe": "31 déc. 2026, 9 h 28",
+      "empreinte": "e14a3c2604c963a9308ed51ec3e3f43bd4c07c87ad376a6b2fd36d435e5254ff"
+    },
+    {
+      "nom": "skill-luciole-conformite-du-plan-de-cours",
+      "section": "plan-de-cours",
+      "declareLe": "31 déc. 2026, 13 h 05",
+      "empreinte": "07bee3185b372e0133a7d2ca3e0bd17a33880639e237bbc4829192d6dba4ac85",
+      "aLEssai": "Grégoire, 31 déc. 2026, 13 h 05 : « Ça convient. Pour l'instant la version 3 est la plus récente. » (invitation et mention « à l'essai » ; pas déclaré final)"
+    }
+  ]
+}
