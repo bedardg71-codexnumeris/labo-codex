@@ -10,6 +10,7 @@ import { expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fichiersEnBaseSousWebkit } from './fichiers-en-base-webkit.js';
 import { attendreApplication } from './attendre-application.js';
 import { collerLExemple } from './exemple-colle.js';
 
@@ -43,10 +44,25 @@ export async function saisir(page, selecteur, valeur) {
     }).toPass({ timeout: 10000 });
 }
 
+/** L'élément est là et ne bouge plus depuis six images : sa place lue est encore la sienne au clic (#1296, #1344). */
+export async function immobile(page, selecteur) {
+    await expect(page.locator(selecteur)).toHaveCount(1);
+    await page.evaluate((s) => new Promise((fin) => {
+        let avant = '', pareilles = 0, restantes = 300;
+        (function image() {
+            const b = document.querySelector(s), r = b && b.getBoundingClientRect(), ici = r ? [r.left, r.top, r.height].join(',') : '';
+            pareilles = ici && ici === avant ? pareilles + 1 : 0;
+            avant = ici;
+            if (pareilles >= 6 || restantes-- <= 0) fin(); else requestAnimationFrame(image);
+        })();
+    }), selecteur);
+}
+
 export async function ouvrirEspaceVide(page, largeur, { hauteur = 900, horloge = HORLOGE } = {}) {
     page.on('dialog', (d) => d.accept().catch(() => {}));
     await page.clock.setFixedTime(horloge);
     await page.setViewportSize({ width: largeur, height: hauteur });
+    await fichiersEnBaseSousWebkit(page);   // le WebKit de Playwright refuse un Blob en base : sans ce relais, l'essai ne juge rien de l'app
     await page.goto(indexHtml);
     await attendreApplication(page);
     await page.evaluate(async () => {
@@ -79,7 +95,7 @@ export async function attendreEtape(page, n, total, titre, { focus = true } = {}
     if (focus) await expect(bulle(page)).toBeFocused();
 }
 
-export async function contourSur(page, selecteur, idContour = 'parcours-contour') {
+export async function contourSur(page, selecteur, idContour = 'parcours-contour', timeout = 5000) {
     await expect.poll(() => page.evaluate(([sel, id]) => {
         const c = document.getElementById(id);
         const el = document.querySelector(sel);
@@ -88,7 +104,7 @@ export async function contourSur(page, selecteur, idContour = 'parcours-contour'
         const dx = Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2);
         const dy = Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2);
         return dx < 3 && dy < 3 ? 'posé' : 'décalé de ' + Math.round(dx) + ', ' + Math.round(dy);
-    }, [selecteur, idContour]), { message: 'contour posé sur ' + selecteur, timeout: 5000 }).toBe('posé');
+    }, [selecteur, idContour]), { message: 'contour posé sur ' + selecteur, timeout }).toBe('posé');
 }
 
 /**

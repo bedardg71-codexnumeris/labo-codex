@@ -23,17 +23,18 @@
      * Un champ s'enregistre quand on le quitte, souvent en appuyant sur un bouton. Redessiner ou déplacer ce bouton avant la fin de
      * l'appui perd le clic (Safari, à chaque fois) : ce qui suit une écriture attend ici. Sans appui en cours, rien n'attend.
      */
-    let _appui = null;
+    let _appui = null, _finir = null, _minuterie = 0;
     const clicFini = () => _appui || Promise.resolve();
+    /** L'appui est tenu encore `ms` ; un nouvel appui repousse la fin, sinon son clic se perdrait dans le redessin du précédent. */
+    const tenirLAppui = (ms) => {
+        clearTimeout(_minuterie);
+        _minuterie = setTimeout(() => { _appui = null; _finir(); }, ms);
+    };
     window.addEventListener('pointerdown', () => {
-        if (_appui) return;
-        let finir;
-        _appui = new Promise((resoudre) => { finir = resoudre; });
-        const lever = () => setTimeout(() => { _appui = null; finir(); }, 50);   // le clic part juste après le lever
-        const filet = setTimeout(lever, 2000);   // un lever jamais annoncé ne retient rien
-        const fin = () => { clearTimeout(filet); lever(); ['pointerup', 'pointercancel'].forEach((n) => window.removeEventListener(n, fin, true)); };
-        ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, fin, true));
+        if (!_appui) _appui = new Promise((resoudre) => { _finir = resoudre; });
+        tenirLAppui(2050);   // un lever jamais annoncé ne retient rien
     }, true);
+    ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, () => { if (_appui) tenirLAppui(50); }, true));   // le clic part juste après le lever
 
     const nomDeLaProduction = (p) => String(p.titre || p.description || '').trim() || MOTS.sansTitre;
 

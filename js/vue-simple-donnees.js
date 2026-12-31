@@ -246,6 +246,20 @@
         return `${defaut} ${i}`;
     }
 
+    const _nomCompare = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+    /** Le cours déjà nommé ainsi (son nom ou son code, sans égard aux accents ni aux majuscules), ou null. Un service n'en est pas un. */
+    function coursDuNom(nom, cours) {
+        const cherche = _nomCompare(nom);
+        return (cherche && (cours || []).find((c) => c && c.nature !== 'service' && [c.nomCours, c.codeCours].some((n) => _nomCompare(n) === cherche))) || null;
+    }
+
+    /** Le numéro du prochain groupe d'un cours, ce trimestre : « 1 », puis le suivant du plus grand. */
+    function numeroDuProchainGroupe(coursId, groupes) {
+        const pris = (groupes || []).filter((g) => g && g.coursId === coursId).map((g) => parseInt(g.groupeNum, 10) || 0);
+        return pris.length ? String(Math.max(...pris) + 1) : GROUPE_SIMPLE;
+    }
+
     /**
      * « Créer un groupe d'essai » (22 nov. 2026, décision de Grégoire, 9 h 39) : quatre personnes fictives, rien à coller.
      * Les noms reprennent la façon de la démo (un animal, une qualité : ses totems), sans reprendre les siens. Le DA porte
@@ -281,11 +295,11 @@
     }
 
     /** Le groupe-cours né en coulisse : sans horaire (comme celui d'un service), sans pratique encore. */
-    function groupeCoursLeger({ id, trimestre, cours, enseignantId, maintenant }) {
+    function groupeCoursLeger({ id, trimestre, cours, enseignantId, maintenant, groupeNum = GROUPE_SIMPLE }) {
         const nomCours = cours.nomCours || cours.codeCours || '';
         return {
-            id, nom: `${trimestre.nom || trimestre.id} - ${nomCours} - ${GROUPE_SIMPLE}`,
-            trimestreId: trimestre.id, coursId: cours.id, groupeNum: GROUPE_SIMPLE,
+            id, nom: `${trimestre.nom || trimestre.id} - ${nomCours} - ${groupeNum}`,
+            trimestreId: trimestre.id, coursId: cours.id, groupeNum,
             horaireId: null, enseignantId, pratiqueId: null, dateCreation: maintenant, actif: false
         };
     }
@@ -958,7 +972,7 @@
     window.VueSimpleDonnees = {
         CLE_CHOIX, CLE_MARQUE, ECRANS, FAMILLES, REGLES_STD, GROUPE_SIMPLE, RAISONS,
         applicationVide, accueilAllege,
-        analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, elevesDEssai,
+        analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, coursDuNom, numeroDuProchainGroupe, elevesDEssai,
         trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
         pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, enPoints, pratiqueEnPoints, poserRegleEnPoints, poserInscription, ecrireInscription, estDeLaPratique, aDesResultats, cumulativeSansPoints, repriseCompte, poserRepriseCompte, totalDesPoints,
         blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, nombreRetenuValide, pratiqueHybride, memesReglagesHybrides,

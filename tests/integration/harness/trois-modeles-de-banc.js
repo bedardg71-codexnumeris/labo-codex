@@ -39,6 +39,8 @@ export async function faireLeModeleDeRecevoir(page, pid) {
     await page.selectOption('.pipeline-production-selecteur select', pid);
     await page.click('[data-action="travauxUI.appliquerEtImporter"]');
     await page.locator('.modal-overlay.actif button', { hasText: 'Oui, importer' }).click();
+    // Trois photos à redresser et à compresser : sur une machine chargée, WebKit dépasse les dix secondes d'une étape.
+    await expect(bulle(page).locator('.parcours-bulle-rang')).toHaveText('5 sur 10', { timeout: 60000 });
 
     await etape4(page, 5);
     const menuDeLoutre = '#evaluations-liste select.eval-actions-select:has(option[value^="annoter|"]):has(option[value*="|9900002"])';
@@ -65,7 +67,7 @@ export async function faireLeModeleDeRecevoir(page, pid) {
     const onglet = page.waitForEvent('popup');
     await page.click('[data-action="travauxUI.lancerExportLea"]');
     await (await onglet).close();
-    await expect(bulle(page)).toContainText('Objectif atteint');
+    await expect(bulle(page)).toContainText('Objectif atteint', { timeout: 60000 });
 }
 
 /**

@@ -421,7 +421,8 @@ test('R5 présences par sous-groupe : après la bascule en anonymisation, la sé
         // Deux sous-groupes dans le même cours (« mode cours », tous les groupes fusionnés).
         const k = cle('groupeEtudiants');
         const c = obtenirCoursActifId();
-        const liste = db.getSync(k, []);
+        // Les dix élèves du groupe hybride : la démo en porte d'autres depuis (deux autres groupes).
+        const liste = obtenirEtudiantsCoursActif().map((e) => Object.assign({}, e));
         liste.forEach((e, i) => { e.coursId = c; if (i % 2) e.groupe = '00002'; });
         // security-ok: fixture du banc, dérivée du pack démo.
         db.setSync(k, liste);

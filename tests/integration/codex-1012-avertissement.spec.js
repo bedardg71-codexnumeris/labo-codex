@@ -360,7 +360,8 @@ test.describe('#1012 — l\'avertissement à la mise à jour d\'un codex auquel 
             await bouton(neuf.page, 'Écrire sans cette production').click();
             await attendreFenetre(neuf.page, 'Codex non mis à jour');
             await bouton(neuf.page, 'Réessayer').click();
-            expect(await attendreLaFin(neuf.page)).toBe('réussie');
+            // L'issue de la tentative d'avant reste lisible tant que la nouvelle n'a pas commencé (31 déc. 2026).
+            await expect.poll(() => neuf.page.evaluate(() => Codex.derniereTentative().issue), { timeout: 30000 }).toBe('réussie');
             expect(await sorties(neuf.page)).toEqual({
                 journal: ['aperçu', 'destination demandée', 'destination demandée', 'écriture dans ailleurs.zip'],
                 ecritures: [{ fichier: 'ailleurs.zip', donneesDe: 'Alix', copies: 2, selection: false }],

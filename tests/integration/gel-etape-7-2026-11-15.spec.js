@@ -42,6 +42,10 @@ for (const N of [24, 36]) {
         await page.waitForFunction(() => !!window.ParcoursMoteur.placement(), null, { timeout: 300000 });
         expect(await page.locator('#tbody-saisie-presences tr').count(), 'la saisie porte la classe entière').toBe(N);
 
+        // La sonde déclare d'abord les zones d'avant le dessin du tableau : on attend une zone par cellule.
+        await expect.poll(() => page.evaluate(() => window.ParcoursMoteur.placement().zones.filter(window.ParcoursMoteur.visible).length),
+            { message: 'une zone par cellule', timeout: 15000 }).toBeGreaterThan(4 * N);
+
         // Un placement, avec ce que l'étape déclare (les rectangles tels que la sonde les passe).
         const [msPlacement, declares] = await chrono(() => page.evaluate(() => {
             const M = window.ParcoursMoteur, p = M.placement();

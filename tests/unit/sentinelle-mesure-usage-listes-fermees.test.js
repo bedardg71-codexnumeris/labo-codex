@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 //
 // CE QUI EST VERROUILLÉ ICI :
 //   1. tout appel `mesurerGeste` ou `mesurerGesteSi` de js/ porte un nom ÉCRIT EN DUR, pris dans la liste ;
-//   2. chacun des 24 gestes a au moins un point d'appel (un objectif déclaré dans Plausible qui ne peut jamais compter
+//   2. chacun des 26 gestes a au moins un point d'appel (un objectif déclaré dans Plausible qui ne peut jamais compter
 //      se lirait « personne ne le fait ») ;
 //   3. la table des pages suit l'application : chaque sous-section d'index.html, chaque écran de la vue simple et de la
 //      vue du service y est (un écran neuf oublié se lirait « jamais ouvert »), et la table ne nomme rien qui n'existe pas ;
@@ -54,7 +54,7 @@ const EN_DUR = /^'([^']+)'(?:\)|, )/;
 
 describe('1 · tout appel porte un nom écrit en dur, pris dans la liste', () => {
     it('la sentinelle voit les appels (témoin)', () => {
-        expect(APPELS.length).toBeGreaterThanOrEqual(22);
+        expect(APPELS.length).toBeGreaterThanOrEqual(24);
         expect(APPELS.filter((a) => a.arg.startsWith('(condition illisible)'))).toEqual([]);
     });
 
@@ -73,8 +73,8 @@ describe('1 · tout appel porte un nom écrit en dur, pris dans la liste', () =>
     });
 });
 
-describe('2 · chacun des 24 gestes a un point d’appel', () => {
-    it('22 par `mesurerGeste`, les deux des parcours par `mesurerParcours` (js/assistance.js)', () => {
+describe('2 · chacun des 26 gestes a un point d’appel', () => {
+    it('24 par `mesurerGeste`, les deux des parcours par `mesurerParcours` (js/assistance.js)', () => {
         const appeles = new Set(APPELS.map((a) => (EN_DUR.exec(a.arg) || [])[1]).filter(Boolean));
         const assistance = lire('js', 'assistance.js');
         expect(assistance).toMatch(/window\.MesureUsage\.mesurerParcours\(id, 'lance'\)/);
@@ -82,7 +82,7 @@ describe('2 · chacun des 24 gestes a un point d’appel', () => {
         appeles.add('Parcours lancé');
         appeles.add('Parcours terminé');
         expect([...M.GESTES].filter((g) => !appeles.has(g))).toEqual([]);
-        expect(M.GESTES).toHaveLength(24);
+        expect(M.GESTES).toHaveLength(26);   // 31 déc. 2026 : +2, « Démarche ouverte » et « Démarche ajoutée »
     });
 
     it('un parcours compte au passage d’état, pas à chaque étape', () => {
@@ -138,8 +138,22 @@ describe('3 · la table des pages suit l’application', () => {
         expect(cles.filter((c) => c.startsWith('ortho|')).sort()).toEqual([...mots, 'ortho|aide'].sort());
     });
 
+    // 31 déc. 2026 : une démarche de l'accueil qui a son écran (une `section-demarche-…`, sans sous-section) n'était pas comptée.
+    // Break-test (31 déc.) : la ligne `demarche|classe` retirée de PAGES → rouge ; l'écran lu « vue étendue › demarche-classe » → ''.
+    it('les écrans des démarches d’index.html, une adresse par démarche', () => {
+        const ecrans = [...html.matchAll(/id="section-demarche-([a-z]+)" class="section section-vue-simple"/g)].map((m) => 'demarche|' + m[1]);
+        expect(ecrans).toHaveLength(5);
+        expect(cles.filter((c) => c.startsWith('demarche|')).sort()).toEqual(ecrans.sort());
+        for (const e of ecrans) expect(M.adresseDeLEcran('vue étendue › ' + e.replace('|', '-')), e).toBe(M.PAGES[e]);
+        expect(M.adresseDeLEcran('vue étendue › demarche-inconnue')).toBe('');
+        // L'adresse porte l'identifiant de la démarche au registre de l'accueil (js/accueil-demarches.js).
+        const ids = [...lire('js', 'accueil-demarches.js').matchAll(/^            id: '([a-z-]+)',$/gm)].map((m) => m[1]);
+        expect(ids).toHaveLength(6);
+        expect(ecrans.map((e) => M.PAGES[e].replace('/demarche/', '')).sort()).toEqual(ids.filter((i) => i !== 'construire-une-note').sort());
+    });
+
     it('la table n’a pas d’autre famille', () => {
-        expect(cles.filter((c) => !/^(etendue|simple|ortho)\|/.test(c))).toEqual([]);
+        expect(cles.filter((c) => !/^(etendue|simple|ortho|demarche)\|/.test(c))).toEqual([]);
     });
 });
 

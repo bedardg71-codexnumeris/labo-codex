@@ -520,15 +520,16 @@ function changerTrimestreActifV2(valeur) {
                 window.annulerFormEvenementV2();
             }
 
-            // 🆕 #466/CO-16 (21 août 2026) : réinitialiser les QUATRE éditeurs de
-            // Conception (grilles, échelles, cartouches, pratiques) — leurs
+            // 🆕 #466/CO-16 (21 août 2026) : réinitialiser les éditeurs de
+            // Conception (grilles, échelles, cartouches, pratiques ; productions depuis le 30 déc. 2026) — leurs
             // pointeurs d'édition survivaient à la bascule : « sauvegardée ! »
             // sans écriture (findIndex raté sur le nouveau namespace), ou pire,
             // édition fantôme d'une entité de l'ancien trimestre.
             ['reinitialiserEditeurGrillesApresBascule',
              'reinitialiserEditeurEchellesApresBascule',
              'reinitialiserEditeurCartouchesApresBascule',
-             'reinitialiserEditeurPratiquesApresBascule'].forEach(function (fn) {
+             'reinitialiserEditeurPratiquesApresBascule',
+             'reinitialiserEditeurProductionsApresBascule'].forEach(function (fn) {
                 if (typeof window[fn] === 'function') window[fn]();
             });
 
