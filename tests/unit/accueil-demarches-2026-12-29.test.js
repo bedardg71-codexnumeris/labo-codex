@@ -71,11 +71,11 @@ describe('ce qui est rangé', () => {
     it('chaque démarche porte UN « − », ouverte (sur sa première carte) comme repliée, et la banque les offre toutes', () => {
         const { A } = charger();
         const etapes = (faite) => () => ['production', 'relecture', 'fin'].map((id) => ({ id, titre: id, texte: '', etat: '', faite, lien: id }));
-        const module = (faite) => ({ MOTS: { phrase: 'x', enChantier: (n) => n, prete: (n) => n + ' est prête', autre: 'Une autre' }, nomEnChantier: () => 'G', etapes: etapes(faite) });
+        const module = (faite) => ({ MOTS: { phrase: 'x', enChantier: (n) => n, prete: (n) => n + ' est prête', autre: 'Une autre', etapes: [{}, {}, { lienFait: 'Voir' }] }, nomEnChantier: () => 'G', etapes: etapes(faite) });
         expect(compte(A.banqueHTML(), /class="aud-puce"/g)).toBe(A.DEMARCHES.length);
         for (const faite of [false, true]) {
             const une = charger({ range: { version: 1, cartes: A.DEMARCHES.map((d) => d.id) }, faites: faite ? ['classe', 'pratique'] : [], reglage: true });
-            une.window.DemarcheGrille = module(faite); une.window.DemarcheCartouche = module(faite);
+            ['Grille', 'Cartouche', 'Production', 'Recevoir', 'Classe'].forEach((n) => { une.window['Demarche' + n] = module(faite); });
             const html = une.A.generer(true).html;
             for (const d of A.DEMARCHES) expect(compte(html, new RegExp(`AccueilDemarches\\.retirer" data-param="${d.id}"`, 'g')), `${d.id}, ${faite ? 'repliée' : 'ouverte'}`).toBe(1);
             expect(compte(html, /aud-demarche--repliee/g)).toBe(faite ? A.DEMARCHES.length : 0);

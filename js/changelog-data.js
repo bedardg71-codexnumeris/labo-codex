@@ -21,6 +21,40 @@
 
     var CHANGELOG = [
         {
+            // 1.318 (31 déc. 2026 : consolidation, 1.318 et 1.318.1 réunies).
+            // Titre et lignes VALIDÉS par Grégoire le 31 déc. 2026, 9 h 13 (Toronto), tels que soumis à 9 h 12.
+            // « Consignes » (demandes 411 et 415) : ligne VALIDÉE par Grégoire le 31 déc. 2026, 10 h 42 (Toronto).
+            version: '1.318',
+            couleur: 'vert',
+            titre: 'Une Luciole plus solide pour préparer ton trimestre',
+            items: [
+                'Préparer une production&nbsp;: la production reçoit son échelle, même quand ton trimestre en compte plusieurs. Tu peux donc l’évaluer aussitôt.',
+                'Consignes&nbsp;: dans la fiche d’une production, «&nbsp;Copier mes consignes&nbsp;» et «&nbsp;Coller mes consignes&nbsp;» te permettent de les reprendre ailleurs. Un nouveau guide t’aide à les préparer avec une IA. Une production dupliquée n’a plus de date de remise.',
+                'Nouveau trimestre&nbsp;: une production reprise d’un autre trimestre arrive avec sa grille, son échelle et sa cartouche.',
+                'Notation par spécifications&nbsp;: Luciole te dit quand une production n’entre pas dans la note et pourquoi.',
+                'Recevoir les productions&nbsp;: les photos prises le même jour avec un téléphone Android ne sont plus réunies en une seule production.',
+                'Défis | Forces&nbsp;: un travail noté compte comme remis, même sans cadenas. «&nbsp;Aucune trace&nbsp;» se tait tant que personne du groupe n’a de trace.',
+                'Réunir deux codex&nbsp;: si tu as créé le même cours sur deux appareils, «&nbsp;Relier&nbsp;» en fait un seul cours.',
+                'Ouvrir un codex&nbsp;: Luciole t’avertit si l’ouverture s’est arrêtée avant la fin. Les codex des toutes premières versions retrouvent leur pratique de notation.'
+            ]
+        },
+        {
+            // 1.317 (30 déc. 2026 : demandes n° 402 à 409).
+            // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 19 h 38 (Toronto), tels que soumis à 19 h 28.
+            version: '1.317',
+            couleur: 'vert',
+            titre: 'Trois nouvelles démarches, de ta classe à tes productions',
+            items: [
+                'Mettre ta classe en place&nbsp;: ta liste et tes dates d’abord, ton horaire ensuite, puis les présences de ta première séance.',
+                'Préparer une production&nbsp;: donne-lui un nom et un type, prépare ses consignes, puis relis-les avant de les transmettre. Tu peux coller un texte déjà prêt, l’écrire sur place ou y réfléchir avec une IA.',
+                'Recevoir les productions&nbsp;: dépose les fichiers reçus, vérifie à qui est chacun, puis évalue. Un exposé ou un stage s’évalue sans fichier.',
+                'Parcours assistés&nbsp;: «&nbsp;Choisir ta pratique de notation&nbsp;» compare les trois familles de pratiques sur les groupes de la démo, puis t’aide à créer la tienne.',
+                'Services d’aide&nbsp;: le menu te fait passer de l’«&nbsp;Espace enseignement&nbsp;» à l’«&nbsp;Espace orthopédagogie&nbsp;» ou à l’«&nbsp;Espace centre d’aide&nbsp;».',
+                'Réglages&nbsp;: «&nbsp;Données&nbsp;» tient en quatre cartes et «&nbsp;Préférences&nbsp;» ne garde que les réglages qui ont un effet. «&nbsp;Ouvrir un Codex&nbsp;» s’appelle maintenant «&nbsp;Ouvrir une configuration partagée&nbsp;».',
+                'Aide&nbsp;: une nouvelle fiche, «&nbsp;Mettre tes données à l’abri&nbsp;», dans «&nbsp;Codex et archives&nbsp;».'
+            ]
+        },
+        {
             // 1.316 (30 déc. 2026 : demandes n° 396, 398, 399 et 401).
             // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 14 h 24 (Toronto), tels que soumis à 14 h 18.
             version: '1.316',

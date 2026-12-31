@@ -68,7 +68,7 @@ async function ouvrirParLeMenu(page, octets, nom) {
     }, { b64: octets.toString('base64'), nom });
 }
 
-/** Le geste de la case : Réglages › Données, « Ouvrir un Codex… », le fichier. */
+/** Le geste de la case : Réglages › Données, « Ouvrir une configuration partagée… », le fichier. */
 async function ouvrirParLaCase(page, octets, nom) {
     await page.evaluate(() => { afficherSection('reglages'); afficherSousSection('reglages-donnees'); });
     await expect(page.locator('#reglages-donnees [data-action="ouvrirModalImport"]')).toBeVisible();

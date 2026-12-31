@@ -2967,14 +2967,6 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     font-weight: 600;
 }
 
-/* La précision entre parenthèses d'un titre de carte : la couleur du titre, un peu en retrait. */
-.carte-titre-precision {
-    font-weight: 400;
-    font-size: var(--taille-controle);
-    color: inherit;
-    opacity: 0.85;
-}
-
 /* Pill blanc semi-transparent dans les en-têtes bleus */
 .badge-compteur-header {
     font-size: var(--taille-petit);
@@ -5797,6 +5789,7 @@ body:not(.mode-clair) .badge-source--partage {
    modifient ses blocs ; l'écriture les refuse de toute façon (productions.js). L'aide reste. */
 #formulaireProduction.demo-readonly [data-action^="deplacerBlocConsigne"],
 #formulaireProduction.demo-readonly [data-action="supprimerChampPersonnalise"],
+#formulaireProduction.demo-readonly [data-action="ConsignesFiche.coller"],
 #formulaireProduction.demo-readonly [data-action="ajouterChampPersonnalise"] {
     display: none;
 }
@@ -7236,7 +7229,7 @@ a.soutien-action:focus {
     font-weight: 600;
 }
 
-/* L'option « Afficher les chaînes d'étapes » décochée (Préférences › Expérience visuelle) :
+/* L'option « Afficher les chaînes d'étapes » décochée (Réglages › Préférences) :
    aucune chaîne, celle du Trimestre comprise (ChaineEtapes.afficherToutes). */
 body.chaines-etapes-masquees .barre-convergence {
     display: none;
@@ -33034,6 +33027,21 @@ body.mode-clair {
 .echeance-rangee > .info-seance-echeance { flex: 1 0 100%; }
 /* « Préparer le PDF », au pied des consignes (même décision). */
 .prod-preparer-pdf { display: flex; justify-content: flex-start; }
+
+/* « Copier mes consignes », « Coller mes consignes » (31 déc. 2026, js/consignes-fiche.js) */
+.cf-gestes { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.cf-gestes .btn { min-height: 44px; margin: 0; }
+.cf-zone { margin-top: 12px; padding: 14px; border: 1px solid var(--bordure-moyenne); border-radius: var(--radius-moyen); }
+.cf-zone .cf-gestes { margin-top: 12px; }
+.cf-zone label, .cf-titre, .cf-partie { margin: 0; font-weight: 600; }
+.cf-partie { margin-top: 14px; }
+.cf-note { margin: 4px 0 8px; color: var(--gris-moyen); font-size: var(--taille-petit); }
+.cf-mot { margin: 10px 0 0; }
+.cf-mot--erreur { color: var(--texte-rouge); }
+.cf-zone .accueil-skill-ia { margin-top: 0; padding-top: 0; border-top: 0; }
+.cf-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 6px 0 0; }
+.cf-compare dt { color: var(--gris-moyen); font-size: var(--taille-petit); }
+.cf-compare dd { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 
 .prod-marqueur-diagnostique-aide {
     display: block;

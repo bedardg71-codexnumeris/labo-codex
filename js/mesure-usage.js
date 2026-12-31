@@ -38,18 +38,22 @@
 
     /* ------------------------------ Les trois listes fermées ------------------------------ */
 
-    /** Les 24 gestes validés par Grégoire (16 déc. 2026, 6 h 06). Les mêmes noms, au caractère près, que les objectifs déclarés dans Plausible. */
+    /**
+     * Les 26 gestes : les 24 validés par Grégoire le 16 déc. 2026 (6 h 06), et les deux des démarches (31 déc. 2026, 9 h 18).
+     * Les mêmes noms, au caractère près, que les objectifs déclarés dans Plausible.
+     */
     const GESTES = Object.freeze([
         'Assistance ouverte', 'Parcours lancé', 'Parcours terminé', 'Guide pédagogique ouvert', 'Nouvelles ouvertes', 'Signalement envoyé',
         'Production créée', 'Grille créée', 'Pratique configurée', 'Matériel apporté', 'Copies importées',
         'Évaluation enregistrée', 'Évaluation verrouillée', 'Copie annotée', 'Rétroaction exportée en PDF',
         'Présences saisies', 'Observation notée', 'Intervention ajoutée', 'Rencontre de service notée',
-        'Codex mis à jour', 'Codex ouvert', 'Synthèse CSV exportée', 'Ressource partagée', 'Partage importé'
+        'Codex mis à jour', 'Codex ouvert', 'Synthèse CSV exportée', 'Ressource partagée', 'Partage importé',
+        'Démarche ouverte', 'Démarche ajoutée'
     ]);
 
     /** Les parcours assistés (leur `ID` dans js/parcours-*.js). Un parcours neuf s'inscrit ici, sinon il n'est pas compté. */
     const PARCOURS = Object.freeze([
-        'decouvrir', 'classe', 'monter', 'recevoir', 'evaluer', 'commentaires', 'donnees', 'lire-ta-classe', 'cibles', 'orthopedagogie'
+        'decouvrir', 'classe', 'monter', 'recevoir', 'evaluer', 'commentaires', 'donnees', 'lire-ta-classe', 'cibles', 'pratique', 'orthopedagogie'
     ]);
 
     /**
@@ -108,6 +112,13 @@
         'simple|pratique': '/simple/pratique',
         'simple|resultats': '/simple/resultats',
         'simple|note': '/simple/note',
+        // 31 déc. 2026 : les démarches de l'accueil qui ont leur propre écran (`section-demarche-…` d'index.html), une
+        // adresse par démarche, quelle que soit l'étape. « Construire une note » garde ses quatre adresses `/simple/…`.
+        'demarche|grille': '/demarche/construire-une-grille',
+        'demarche|cartouche': '/demarche/construire-une-cartouche',
+        'demarche|production': '/demarche/preparer-une-production',
+        'demarche|recevoir': '/demarche/recevoir-les-productions',
+        'demarche|classe': '/demarche/mettre-ta-classe-en-place',
         'ortho|dossiers': '/ortho/dossiers',
         'ortho|un dossier': '/ortho/dossier',
         'ortho|processus': '/ortho/processus',
@@ -148,7 +159,9 @@
         const tete = morceaux[0];
         if (!tete) return '';
         let entree;
-        if (tete === 'vue étendue') entree = ['etendue', morceaux[1], morceaux[2]].filter(Boolean).join('|');
+        // L'écran d'une démarche est une section à part, sans sous-section : « vue étendue › demarche-grille ».
+        if (tete === 'vue étendue' && /^demarche-/.test(morceaux[1] || '')) entree = 'demarche|' + morceaux[1].slice('demarche-'.length);
+        else if (tete === 'vue étendue') entree = ['etendue', morceaux[1], morceaux[2]].filter(Boolean).join('|');
         else if (tete === 'vue simple') entree = 'simple|' + (morceaux[1] || '');
         // La vue du service porte le nom de sa nature (« vue d’orthopédagogie », « vue du service ») ; son formulaire reste hors adresse.
         else if (/^vue d/.test(tete)) entree = 'ortho|' + (morceaux[1] || '');
@@ -254,7 +267,7 @@
 
     /**
      * Un geste est fait. Un nom hors de la liste fermée ne part pas (et le dit dans la console : c'est une faute de code).
-     * @param {string} nom - un des 24 noms de GESTES
+     * @param {string} nom - un des noms de GESTES
      * @param {string} [unique] - pour un geste que l'application enregistre plusieurs fois de suite (une copie
      *   annotée, des présences) : une clé locale de l'objet touché. Le geste n'est compté qu'une fois par clé, le
      *   temps de la page. La clé reste dans la mémoire de la page : elle n'est ni envoyée ni écrite.

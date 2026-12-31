@@ -147,7 +147,7 @@ async function injecterLeManqueDEspace(page, { toutRefuser }) {
     }, toutRefuser);
 }
 
-/** Le geste, par la case : Réglages › Données, le bouton « Ouvrir un Codex… », le fichier. */
+/** Le geste, par la case : Réglages › Données, le bouton « Ouvrir une configuration partagée… », le fichier. */
 async function ouvrirParLaCase(page, fichier) {
     await page.evaluate(() => { afficherSection('reglages'); });
     await page.waitForTimeout(300);

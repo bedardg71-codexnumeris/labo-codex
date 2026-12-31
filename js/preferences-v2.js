@@ -138,12 +138,6 @@
 
         chargerCotePalettes();
 
-        // SIS par défaut
-        const sisSelect = document.getElementById('v2-pref-sis');
-        if (sisSelect) {
-            sisSelect.value = obtenirPreference('sisDefaut') || 'lea';
-        }
-
         // Grille de référence
         //
         // ⚠ #806 — L'ÉCRAN NE DOIT PAS MENTIR. `select.value = id` échoue en
@@ -346,7 +340,6 @@
         definir('chronoEvaluation', document.getElementById('v2-pref-chrono-eval')?.checked === true);
         definir('cotePalettes', document.getElementById('v2-pref-cote-palettes')?.value === 'gauche' ? 'gauche' : 'droite');
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.rafraichirBouton();
-        definir('sisDefaut', document.getElementById('v2-pref-sis')?.value || 'lea');
 
         // Le toggle `afficherDescriptionsSOLO` (catégorie `comprehension`) régit
         // l'affichage d'une catégorie dans la palette de tampons (`activerActionsRLO`,

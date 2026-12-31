@@ -35,9 +35,9 @@ describe('Les défauts relevés dans les écrans', () => {
         expect(js).toMatch(/\.bilan-toggle::before\{[^}]*inset:-11px/);
     });
 
-    it('3 — Données : la précision d\'un titre prend la couleur du titre', () => {
-        expect(regle(STYLES, '.carte-titre-precision')).toContain('color: inherit');
-        expect(INDEX.match(/<em class="carte-titre-precision">/g).length).toBe(2);
+    // ↻ 30 déc. 2026 (#1427) : les quatre cartes de Données ont des titres sans précision ; la règle est partie avec elles.
+    it('3 — aucun gris écrit en dur dans un titre de carte, et la précision sans emploi est retirée', () => {
+        expect(STYLES + INDEX).not.toContain('carte-titre-precision');
         for (const m of INDEX.matchAll(/<h3 class="carte-titre-bleu"[^>]*>([\s\S]*?)<\/h3>/g)) expect(m[1]).not.toContain('--gris-moyen');
     });
 

@@ -194,8 +194,8 @@ test('le menu : ses lignes dans l\'ordre, Réglages en dernier ; Échap, clic ex
     expect(p.right).toBe(b.right);
     expect(p.top).toBeGreaterThan(b.bottom);
     // ↻ Lot « Les deux parcours » (8 nov. 2026) : la
-    // ligne des parcours porte le rang du parcours à venir (« 1 sur 2 »).
-    await expect(page.locator('#assistance-menu-rang')).toHaveText(/^\d sur \d$/);
+    // ligne des parcours porte le rang du parcours à venir (« 1 sur 10 »).
+    await expect(page.locator('#assistance-menu-rang')).toHaveText(/^\d+ sur \d+$/);
     // 30 déc. 2026 : « Aide dans les pages » se règle dans le menu, qui reste ouvert ; l'infobulle suit la même préférence.
     const aide = page.locator('#btn-aide-pages-menu');
     const avant = await page.evaluate(() => obtenirPreference('accompagnementActif'));

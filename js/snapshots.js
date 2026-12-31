@@ -295,7 +295,7 @@ function calculerIndicesHistoriques(da, dateLimite, evaluationsCache = null, use
     //     évaluations, et il n'en garde qu'une version.
     // Lot N1a (#710) : sans pratique assignée, aucun P non plus.
     // ⚠ TARIR N'EST PAS RÉPARER : les snapshots déjà écrits gardent leur P jusqu'à ce que l'enseignant
-    // clique « Recalculer les captures » (Réglages › Captures et recherche). Rien n'est réécrit d'office.
+    // clique « Recalculer les captures » (Réglages › Données › Maintenance). Rien n'est réécrit d'office.
     let indiceP = null;
     const estDenotation = !!(pratiqueP && typeof pratiqueP.obtenirCode === 'function' && pratiqueP.obtenirCode() === 'DEN');
 

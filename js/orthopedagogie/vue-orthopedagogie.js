@@ -35,7 +35,7 @@
         ongletDossiers: 'Dossiers',                                                                  // T1
         ongletReglages: NOM_REGLAGES,                                                                // T2
         introDossiers: 'Un dossier par élève. Tu y inscris tes séances et tu y suis chaque processus.',   // T3
-        aucunEleve: 'Ce service n\'a encore aucun·e élève. Ajoute-les dans la vue étendue, sous Cadre.',  // T4
+        aucunEleve: 'Ce service n\'a encore aucun·e élève. Ajoute-les dans l\'espace enseignement, sous Cadre.',  // T4
         titreOuverts: 'Dossiers ouverts',                                                            // T5
         titreSansDossier: 'Élèves sans dossier',                                                     // T6
         ouvrirDossier: 'Ouvrir le dossier',                                                          // T7
@@ -315,7 +315,7 @@
     const MOTS_CENTRE_AIDE = Object.freeze(Object.assign({}, MOTS, {
         introDossiers: 'Un dossier par étudiant·e. Tu y inscris tes séances et tu y suis chaque besoin.',  // C46 (« étudiant·e », Grégoire, 14 déc. 6 h 02)
         // T4 et T6 redits pour le centre d'aide : « étudiant·e » sur tout l'écran « Dossiers » (Grégoire, 14 déc. 6 h 02).
-        aucunEleve: 'Ce service n\'a encore aucun·e étudiant·e. Ajoute-les dans la vue étendue, sous Cadre.',  // C46b
+        aucunEleve: 'Ce service n\'a encore aucun·e étudiant·e. Ajoute-les dans l\'espace enseignement, sous Cadre.',  // C46b
         titreSansDossier: 'Étudiant·es sans dossier',                                                // C46c
         titreProcessus: 'Besoins',                                                                   // C47
         aucunProcessus: `Aucun besoin pour l'instant. Ajoute-les sous « ${NOM_REGLAGES} », à « Besoins ».`,   // C48

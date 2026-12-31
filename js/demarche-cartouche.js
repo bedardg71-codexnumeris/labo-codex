@@ -36,7 +36,7 @@
             { id: 'commentaires', titre: 'Tes commentaires', texte: 'Prépare ce que l’étudiant·e lira, pour chaque critère et chaque niveau.', lien: 'Commencer', lienFait: 'Voir mes commentaires' },
             { id: 'relecture', titre: 'Relire et associer', texte: 'Relis tes commentaires comme les lira l’étudiant·e, puis associe ta cartouche.', lien: 'Relire', lienFait: 'Relire de nouveau' }
         ],
-        sansTrimestre: 'Tes cartouches se rangent dans ton trimestre. Commence par ta liste d’étudiant·es : ton trimestre naît avec elle.',
+        sansTrimestre: 'Tes cartouches se rangent dans ton trimestre. Donne d’abord le nom de ton cours ; ta liste d’étudiant·es viendra plus tard.',
         quelle: 'Pour quelle production ?',
         aucuneProduction: 'Ce cours n’a pas encore de production.',
         nouvelle: '+ Nouvelle production',
@@ -456,6 +456,9 @@
             const p = (lues || []).find((y) => y && y.id === x.production.id);
             if (!p || p.grilleId !== x.grille.id) return undefined;
             p.cartoucheId = x.cartouche.id;
+            // Sans échelle à elle, la production prend celle de la cartouche : dès qu'un trimestre en a deux, Évaluer n'en choisit aucune et refuse la note.
+            const echelles = collection('echellesTemplates');
+            if (!parId(echelles, p.echelleId) && parId(echelles, x.cartouche.echelleId)) p.echelleId = x.cartouche.echelleId;
             return lues;
         }, [], { geste: 'Associer la cartouche à la production' });
         _demande = false;
@@ -480,7 +483,7 @@
     }
 
     window.DemarcheCartouche = {
-        CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, accueil: cadre.accueil, versLaListe: cadre.versLaListe,
+        CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, accueil: cadre.accueil, nommerLeCours: cadre.nommerLeCours,
         choisirProduction, choisirEchelle, renommer, versLaGrille, nouvelleProduction, partir, voirCritere, commenter,
         reprendre: unALaFois(reprendre), telechargerModele, choisirFichier, importer: unALaFois(importer), voirLaFiche,
         associer: unALaFois(() => associer(false)), remplacer: unALaFois(() => associer(true)), garder,

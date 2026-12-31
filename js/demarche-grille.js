@@ -45,7 +45,7 @@
             { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un skill, reviens avec un fichier à importer.', lien: 'Préparer la rencontre' }
         ],
         changer: 'Changer de départ',
-        sansTrimestre: 'Tes grilles se rangent dans ton trimestre. Commence par ta liste d’étudiant·es : ton trimestre naît avec elle.',
+        sansTrimestre: 'Tes grilles se rangent dans ton trimestre. Donne d’abord le nom de ton cours ; ta liste d’étudiant·es viendra plus tard.',
         nom: 'Nom de ta grille', nomExemple: 'Par exemple : Grille d’analyse',
         evalues: 'Ce que tu évalues', critere: (n) => `Critère ${n}`, critereExemple: 'Nom du critère',
         // Demandés par Grégoire, 30 déc. 2026, 12 h 26 ; les deux notes et le bouton sont PROPOSÉS
@@ -108,10 +108,22 @@
         return { version: 1, grilleId: texteOuVide(v.grilleId), echelleId: texteOuVide(v.echelleId), depart: DEPARTS.includes(v.depart) ? v.depart : '' };
     }
 
+    /**
+     * Le JSON d'un fichier d'IA, ou undefined. Une IA qui ne remet pas de fichier donne un bloc à coller dans un fichier texte : il arrive
+     * avec ses accents graves, une phrase autour, des guillemets courbes ou une virgule finale. On les ôte seulement si le texte ne se lit pas tel quel.
+     */
+    function jsonDuTexte(texte) {
+        const essai = (t) => { try { return JSON.parse(t); } catch (e) { return undefined; } };
+        const debut = texte.search(/[{[]/);
+        const bloc = debut < 0 ? '' : texte.slice(debut, Math.max(texte.lastIndexOf('}'), texte.lastIndexOf(']')) + 1);
+        const net = bloc.replace(/,(\s*[}\]])/g, '$1');
+        return [texte, bloc, net, net.replace(/[\u201C\u201D]/g, '"')].map(essai).find((x) => x !== undefined);
+    }
+
     /** La grille d'un fichier : `{ grille }` ou `{ refus }` (une clé de MOTS.echecs). Les formes que Luciole exporte sont lues aussi. */
     function grilleDuFichier(texte) {
-        let lu;
-        try { lu = JSON.parse(String(texte).replace(/^\uFEFF/, '')); } catch (e) { return { refus: 'lecture' }; }
+        const lu = jsonDuTexte(String(texte).replace(/^\uFEFF/, ''));
+        if (lu === undefined) return { refus: 'lecture' };
         const contenu = lu && lu.contenu ? lu.contenu : lu;
         const liste = Array.isArray(contenu) ? contenu : contenu && Array.isArray(contenu.grilles) ? contenu.grilles : [contenu];
         if (liste.length > 1) return { refus: 'plusieurs' };
@@ -220,7 +232,7 @@
             ${echelle ? `<div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.iaEchelle)}</h3><p class="vs-note">${esc(MOTS.iaEchelleAide)}</p>${choixEchelleHTML(echelle.id, 'choisirEchelleRencontre')}${bouton('copierEchelle', MOTS.iaCopier)}</div>` : ''}
             ${window.BibliothequeIA.zoneHTML('grille')}
             <div class="vs-bloc"><h3 class="vs-sous-titre">${esc(MOTS.iaRetour)}</h3><p class="vs-note">${esc(MOTS.iaRetourAide)}</p>
-                <input type="file" id="dg-fichier" class="u-hide" accept=".json,application/json" data-rechoisir data-on-change="DemarcheGrille.importer" aria-label="${esc(MOTS.iaImporter)}">
+                <input type="file" id="dg-fichier" class="u-hide" accept=".json,.txt,application/json,text/plain" data-rechoisir data-on-change="DemarcheGrille.importer" aria-label="${esc(MOTS.iaImporter)}">
                 ${bouton('choisirFichier', MOTS.iaImporter, { plein: true })}<div id="dg-retour"></div></div>
             <p class="vs-gestes">${bouton('partir', MOTS.changer, { param: '' })}</p>`;
     }
@@ -417,6 +429,10 @@
             if (!p) return undefined;
             p.grilleId = associee ? g.id : '';
             if (!associee) p.cartoucheId = '';   // une cartouche appartient à sa grille
+            // L'étape 2 dit « s'évaluent avec cette échelle » : une production qui n'en a pas la reçoit. Sans elle, Évaluer refuse la note dès qu'un trimestre a deux échelles.
+            const echelles = collection('echellesTemplates');
+            const montree = associee && echelleDesNiveaux(g);
+            if (montree && !echelles.some((e) => e.id === p.echelleId) && echelles.some((e) => e.id === montree.id)) p.echelleId = montree.id;
             return lues;
         }, [], { geste: 'Associer la grille à la production' });
         rendre();
@@ -448,7 +464,7 @@
 
     window.DemarcheGrille = {
         CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, grilleNee,
-        accueil: cadre.accueil, versLaListe: cadre.versLaListe,
+        accueil: cadre.accueil, nommerLeCours: cadre.nommerLeCours,
         partir: unALaFois(partir), noterNom, noterCritere, noterType, ajouterAuBrouillon, oterDuBrouillon, creer: unALaFois(creer),
         choisirEchelleRencontre, copierEchelle, choisirFichier, importer: unALaFois(importer),
         renommer, nommerCritere, changerType: unALaFois(changerType), ajouterCritere, nommerNouveau, retirerCritere: unALaFois(retirerCritere),

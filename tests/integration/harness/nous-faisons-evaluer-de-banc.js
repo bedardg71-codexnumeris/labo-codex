@@ -140,7 +140,7 @@ export async function bulle1(page, { voie, cap }) {
 }
 
 /** La question de l'échelle, si l'assistant la pose : l'échelle de départ, puis « Adopter ». */
-async function repondreALaQuestionDeLEchelle(page) {
+export async function repondreALaQuestionDeLEchelle(page) {
     const question = page.locator('#ui-dialogue-question');
     const posee = await question.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
     if (!posee) return false;
@@ -556,8 +556,13 @@ export async function bulle9(page, { cap }) {
         if (balise === 'SELECT') await page.selectOption('#' + id, { index: 2 });
         else { await page.fill('#' + id, '3'); await page.locator('#' + id).dispatchEvent('change'); }
     };
-    await attribuer(champs[0][0], champs[0][1]);
-    if (champs.length > 1) await contourSur(page, '#' + champs[1][0]);
+    // #1345 : 100 ms après avoir dessiné les critères, l'ouverture vide encore les champs de points
+    // (`_reinitialiserFormulaireSansCopie`, evaluation.js). Une valeur tapée avant est perdue, et le halo reste, à raison,
+    // sur le premier critère : le banc la retape si le champ est vide, puis attend que le halo passe au suivant.
+    await expect(async () => {
+        if (!(await page.inputValue('#' + champs[0][0]))) await attribuer(champs[0][0], champs[0][1]);
+        if (champs.length > 1) await contourSur(page, '#' + champs[1][0], 'parcours-contour', 1500);
+    }).toPass({ timeout: 10000 });
     // L'écran se redessine encore un instant après son ouverture (il relit la production) : le banc repasse sur un
     // critère que ce dessin aurait vidé, comme une personne le referait.
     for (let tour = 0; tour < 4; tour++) {

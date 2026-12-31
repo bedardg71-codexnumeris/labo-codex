@@ -553,6 +553,12 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
 
 .assistance-panneau.est-entrant { transform: translateX(100%); }
 
+/* 30 déc. 2026 (Grégoire, iPad) : les bandeaux du bas (démo, anonymisation, trimestre archivé) passent devant le panneau et en cachaient la
+   dernière ligne ; il s'arrête au-dessus d'eux. */
+body.mode-demo .assistance-panneau,
+body.mode-anonymise .assistance-panneau { bottom: var(--bandeau-bas-hauteur, 30px); }
+body.mode-archive .assistance-panneau { bottom: 50px; } /* la réserve de `body.mode-archive`, index.html */
+
 .assistance-voile[hidden],
 .assistance-panneau[hidden] { display: none; }
 

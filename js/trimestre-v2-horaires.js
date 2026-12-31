@@ -990,6 +990,7 @@ function sauvegarderHoraireV2() {
     window.populerDropdownsAssemblageV2();
     // #472 : le nom et la carte des groupes-cours qui désignent cette entité se refont.
     if (typeof window.rafraichirAffichageGroupesCoursV2 === 'function') window.rafraichirAffichageGroupesCoursV2();
+    if (creation) _lierLHoraireCree(horaire).catch(e => console.error('[Horaire V2] horaire non lié à son groupe-cours', e));
     return true;
 }
 
@@ -1310,6 +1311,53 @@ function calculerHeureFin(heureDebut, nbPeriodes) {
 }
 
 // Exports globaux pour les fonctions horaire
+/**
+ * L'horaire d'un groupe-cours qui n'en a pas, posé d'un geste (démarche « Mettre ta classe en place », 30 déc. 2026) : la
+ * fiche d'horaire, la réunion `horaireHebdo`, le lien du groupe-cours, puis le calendrier et le groupe actif. Un groupe-cours
+ * qui a déjà son horaire n'est jamais touché : ses présences comptent ces périodes ; il se modifie dans Cadre › Trimestre.
+ * @param {string} groupeCoursId
+ * @param {Array<{jour: string, heureDebut: string, heureFin: string, nombrePeriodes: number, local: string}>} seances - complètes
+ * @returns {Promise<boolean>} false : rien n'est lié (groupe introuvable, horaire déjà là, trimestre clos)
+ */
+async function creerHoraireDuGroupeV2(groupeCoursId, seances) {
+    const geste = 'Créer l\'horaire';
+    const groupe = (db.getSync(cle('groupesCours'), []) || []).find(g => g && g.id === groupeCoursId);
+    const dejaLa = db.getSync(cle('horaires'), []) || [];
+    if (!groupe || !seances.length || dejaLa.some(h => h && h.id === groupe.horaireId)) return false;
+    const horaire = {
+        id: genererIdUnique('HOR_'), groupeAssocie: groupe.groupeNum,
+        nom: seances.map(s => `${s.jour.slice(0, 3)} ${s.heureDebut}`).join(', '), seances
+    };
+    const horaires = dejaLa.concat([horaire]);
+    if (!sauvegarderDonneesSelonMode('horaires', horaires, { geste })) return false;
+    sauvegarderDonneesSelonMode('horaireHebdo', fusionnerSeancesHoraires(horaires), { geste, discret: true });
+    if (!await _lierLHoraire(groupeCoursId, horaire.id, geste)) return false;
+    genererCalendrierComplet();
+    await changerGroupeCoursActifV2(groupeCoursId);   // le pointeur actif, les séances et l'en-tête suivent
+    return true;
+}
+
+function _lierLHoraire(groupeCoursId, horaireId, geste) {
+    return window.modifierEtAnnoncer(cle('groupesCours'), lus => (lus || []).map(g => (g && g.id === groupeCoursId ? { ...g, horaireId, dateModification: new Date().toISOString() } : g)), [], { geste });
+}
+
+/**
+ * Un horaire créé au Cadre va au groupe-cours de son numéro (30 déc. 2026) : la fiche dit « L'horaire sera lié à ce groupe »,
+ * mais un groupe-cours déjà créé (une classe née d'une démarche) restait sans horaire. Seulement s'il est le SEUL groupe-cours de ce numéro
+ * et n'en a pas : un horaire en place n'est jamais remplacé, et deux cours au même numéro se choisissent à la main.
+ */
+async function _lierLHoraireCree(horaire) {
+    const numero = n => String(n == null ? '' : n).trim().replace(/^0+(?=.)/, '');
+    const siens = (db.getSync(cle('groupesCours'), []) || []).filter(g => g && numero(g.groupeNum) === numero(horaire.groupeAssocie));
+    if (siens.length !== 1 || siens[0].horaireId) return;
+    if (!await _lierLHoraire(siens[0].id, horaire.id, 'Créer l\'horaire')) return;
+    const actif = db.getSync('groupeCoursActif', null);
+    if (actif && actif.id === siens[0].id) await changerGroupeCoursActifV2(actif.id);
+    await window.peuplerDropdownGroupeCoursActif();
+    window.rafraichirAffichageGroupesCoursV2();
+}
+window.creerHoraireDuGroupeV2 = creerHoraireDuGroupeV2;
+
 window.nouveauHoraireV2 = nouveauHoraireV2;
 window.changerHoraireSelectionneV2 = changerHoraireSelectionneV2;
 window.fermerFicheHoraireV2 = fermerFicheHoraireV2;

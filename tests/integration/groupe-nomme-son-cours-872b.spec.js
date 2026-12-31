@@ -89,7 +89,7 @@ test('#872 B · deux cours portent « 00001 » : deux entrées, liste, ajout, é
         await db.set(cle('groupeEtudiants'), depart.concat([
             fiche('8721001', actif.id, '00001', 'Alpha'), fiche('8721002', actif.id, '1', 'Aline'),
             fiche('8722001', 'COURS-872-B', '00001', 'Bravo'), fiche('8722002', 'COURS-872-B', '00001', 'Brigitte'), fiche('8722003', 'COURS-872-B', '00001', 'Boréal'),
-            fiche('8723001', undefined, '00003', 'Ancienne'),
+            fiche('8723001', undefined, '00083', 'Ancienne'),
         ]));
         menu().value = '';
         db.setSync(cle('groupeSelectionne'), '');
@@ -140,7 +140,7 @@ test('#872 B · deux cours portent « 00001 » : deux entrées, liste, ajout, é
         };
         r.editionB = await editer('8722001', 'Modifié');
         // … et une fiche d'avant, sans `coursId` : elle n'en reçoit pas.
-        await choisir('00003 · sans cours');
+        await choisir('00083 · sans cours');
         r.listeSansCours = dasListe();
         r.editionAncienne = await editer('8723001', 'Modifiée');
         r.ancienneACle = r.editionAncienne.fiche ? Object.prototype.hasOwnProperty.call(r.editionAncienne.fiche, 'coursId') : null;
@@ -162,7 +162,7 @@ test('#872 B · deux cours portent « 00001 » : deux entrées, liste, ajout, é
 
         // 6 · ANCIENNE VALEUR PERSISTÉE (numéro seul) : unique → son entrée ; portée par deux cours → « Tous les groupes ».
         menu().value = '';
-        db.setSync(cle('groupeSelectionne'), '00003');
+        db.setSync(cle('groupeSelectionne'), '00083');
         await chargerListeEtudiantsV2();
         r.ancienneUnique = texte(menu().selectedOptions[0]);
         const avecDeux = stock().concat([fiche('8721003', actif.id, '00001', 'Retour')]);
@@ -198,8 +198,9 @@ test('#872 B · deux cours portent « 00001 » : deux entrées, liste, ajout, é
     expect(m.codeA).toBeTruthy();
     expect(libelles).toContain(m.libelleA);
     expect(libelles).toContain('00001 · 601-872');
-    expect(libelles).toContain('00003 · sans cours');
-    expect(libelles.filter(t => t.startsWith('00001 · '))).toHaveLength(2);
+    expect(libelles).toContain('00083 · sans cours');
+    // La démo porte un service depuis la 1.274 (« 00001 · Orthopédagogie (démo) (démo) ») : ses entrées ne comptent pas ici.
+    expect(libelles.filter(t => t.startsWith('00001 · ') && !/\(démo\)$/.test(t))).toHaveLength(2);
     expect(new Set(m.options.map(o => o.v)).size).toBe(m.options.length);
 
     // 2 · Chaque entrée montre ses seuls élèves.
@@ -238,7 +239,7 @@ test('#872 B · deux cours portent « 00001 » : deux entrées, liste, ajout, é
     expect(m.apresSuppr.options).toContain('00001 · 601-872');
 
     // 6 · L'ancienne valeur persistée reste lue.
-    expect(m.ancienneUnique).toBe('00003 · sans cours');
+    expect(m.ancienneUnique).toBe('00083 · sans cours');
     expect(m.ancienneAmbigue).toEqual({ choisie: 'Tous les groupes', valeur: '' });
 
     // 7 · Nouveau groupe : le numéro libre se juge DANS le cours actif.
@@ -247,7 +248,7 @@ test('#872 B · deux cours portent « 00001 » : deux entrées, liste, ajout, é
     expect(m.nouveau.choisie).toBe('00001 · 601-873 (vide)');
     expect(m.nouveau.persistee).toBe(m.nouveau.valeur);
     expect(m.nouveau.phrase).toBe('Sera rattaché·e à : 601-873 Troisième cours du banc');
-    expect(m.nouveau.options.filter(t => t.startsWith('00001 · '))).toHaveLength(3);
+    expect(m.nouveau.options.filter(t => t.startsWith('00001 · ') && !/\(démo\)$/.test(t))).toHaveLength(3);
 
     // Aucun débordement horizontal de la page à 768 px.
     expect(m.largeur.page).toBeLessThanOrEqual(m.largeur.fenetre);

@@ -66,7 +66,8 @@ const PARTIES = {
     // ↻ #1152, lot 4 (29 oct. 2026) : `ce-qui-sort`, neuve, après `export-import` (consigne CONSIGNE-LOT-2026-10-28-aide-lot-4-les-trous.md, §1, trou 6).
     // ↻ 1.278 (16 déc. 2026) : `qui-est-responsable`, neuve, après `ce-qui-sort`.
     // ↻ 1.292 (23 déc. 2026) : `sans-reseau`, neuve, après `qui-est-responsable`.
-    'codex-archives': ['codex', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'sans-reseau', 'partage', 'collaboration'],
+    // ↻ 30 déc. 2026 : `donnees-abri`, neuve, après `codex`.
+    'codex-archives': ['codex', 'donnees-abri', 'export-import', 'ce-qui-sort', 'qui-est-responsable', 'sans-reseau', 'partage', 'collaboration'],
     // ↻ #1152, lot 3 (28 oct. 2026) : `glossaire-statique` est partie (consigne du lot 3, §1).
     reference: ['glossaire', 'faq', 'problemes', 'ressources'],
 };
@@ -321,7 +322,7 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(importFenetres).toHaveLength(5);
         expect(doc.getElementById('partage-zone-depot')).not.toBeNull();
         const c = texteDe('collaboration');
-        expect(c).toContain('dans chacune des cinq fenêtres, ou la carte « Partage entre collègues » de Réglages › Données');
+        expect(c).toContain('dans chacune des cinq fenêtres, ou la carte « Partager avec des collègues » de Réglages › Données');
         expect(texteDe('partage')).toContain('Cinq ressources se partagent entre collègues : grilles, échelles, cartouches, productions et pratiques de notation.');
         // L'attribution : un seul maillon (partage-format.js) ; « Exporter pour partager » ne demande aucun nom.
         expect(lire('js', 'partage-format.js')).toContain('Chaîne d\'attribution minimale v1 : un seul maillon');

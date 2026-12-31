@@ -122,6 +122,8 @@ describe('1.2 · aucun calcul modifié, aucune échelle déjà semée réécrite
     });
 });
 
+// ↻ 31 déc. 2026 (textes validés par Grégoire, 8 h 56) : B2, B3 et la phrase 3.2 disent désormais que le 0 vaut pour UN CRITÈRE
+// sans rien à juger ; le travail entier non recevable relève d'« Intégrité académique ».
 describe('1.4 · B2 à B5, mot pour mot', () => {
     it('B2 : la carte d\'aide, première rangée du tableau de l\'échelle de départ', () => {
         const html = lire('index.html');
@@ -129,21 +131,24 @@ describe('1.4 · B2 à B5, mot pour mot', () => {
         const premiere = tranche(tableau, '<tbody>', '</tr>');
         const cellules = [...premiere.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1].trim());
         expect(cellules[0]).toBe('<strong>0</strong> – Aucun');
-        expect(cellules[1]).toBe('L\'évaluation n\'est pas possible (aucune donnée, plagiat, usage interdit de l\'IA).');
+        expect(cellules[1]).toBe('Il n\'y a rien à juger pour ce critère. Un travail non recevable se marque dans «&nbsp;Intégrité académique&nbsp;».');
     });
 
     it('3.2 (la suite) : la phrase qui présente le tableau de la carte d\'aide, et la rangée « I » (3.1)', () => {
         const html = lire('index.html');
         const p = tranche(html, '<p class="mt-10">L\'«&nbsp;Échelle de départ (IDME)&nbsp;», que l\'application installe', '</p>');
         const texte = p.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-        expect(texte).toBe(texteDeLaSuite('3.2'));
+        expect(texte).toBe(texteDeLaSuite('3.2').replace('quand l\'évaluation n\'est pas possible', 'quand un critère n\'offre rien à juger'));
         const tableau = tranche(html, 'que l\'application installe, relie', '</table>');
         expect(tableau).toContain('<td><strong>I</strong> – Incomplet</td>\n                                        <td><img src="icons/solo-uni-couleur.svg" alt="" class="aide-icone-solo">' + DESCRIPTION_DE_I + '</td>');
     });
 
     it('B3 : le guide SOLO', () => {
         expect(lire('js/guides-pedagogiques.js')).toContain('<strong>I</strong> ↔\\uFE0E Unistructurel, <strong>D</strong> ↔\\uFE0E Multistructurel, '
-            + '<strong>M</strong> ↔\\uFE0E Relationnel, <strong>E</strong> ↔\\uFE0E Abstrait étendu. Le niveau 0, « Aucun », sert quand l\'évaluation n\'est pas possible.');
+            + '<strong>M</strong> ↔\\uFE0E Relationnel, <strong>E</strong> ↔\\uFE0E Abstrait étendu. Le niveau 0, « Aucun », sert quand un critère n\'offre rien à juger.');
+        // 31 déc. : le préstructurel est au « I », comme dans l'échelle semée ; aucun code n'est « non recevable »
+        expect(lire('js/guides-pedagogiques.js')).not.toMatch(/Non recevable/i);
+        expect(lire('js/guides-pedagogiques.js').match(/Code IDME : <strong>I<\/strong> \(Incomplet\)/g)).toHaveLength(2);
         expect(lire('js/guides-pedagogiques.js')).not.toContain('<strong>PS</strong>');
     });
 

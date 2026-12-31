@@ -910,3 +910,43 @@
     .dc-lu { grid-template-columns: minmax(0, 1fr); }
     .dc-lu dt { padding-bottom: 0; border-bottom: 0; }
 }
+
+/* ---------- La démarche « Préparer une production » (30 déc. 2026, js/demarche-production.js) ---------- */
+
+.dp-cibles { margin: 16px 0 0; padding: 0; border: 0; }
+.dp-cibles legend { padding: 0; font-weight: 600; }
+.dp-document { margin: 14px 0 16px; }
+.dp-document dt { font-weight: 600; }
+.dp-document dd { margin: 4px 0 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.vs-gestes + .dp-groupe { margin-top: 18px; }
+.dp-groupe + .dp-groupe { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--bordure-claire); }
+.dp-aide-objectif { margin: 12px 0 0; }
+.dp-aide-objectif label { display: block; margin: 12px 0 4px; }
+#dp-verbes .vs-note { margin: 8px 0; }
+.dp-verbes { display: flex; flex-wrap: wrap; gap: 8px; }
+.vs-page .dp-date { max-width: 220px; min-height: 46px; }
+
+/* ---------- La démarche « Recevoir les productions » (30 déc. 2026, js/demarche-recevoir.js) ---------- */
+
+.dr-zone { margin: 0 0 16px; }
+.dr-liste { list-style: none; }
+.dr-copie, .dr-ligne { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.dr-copie + .dr-copie, .dr-ligne + .dr-ligne { border-top: 1px solid var(--bordure-claire); }
+.dr-vignette { flex: none; overflow: hidden; width: 44px; height: 56px; object-fit: cover; border: 1px solid var(--bordure-claire); border-radius: 4px; }
+.dr-qui { flex: 1 1 auto; min-width: 0; }
+.dr-qui .controle-form { width: 100%; min-width: 0; }
+.dr-fichier { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.dr-sans-nom .controle-form { border-color: var(--alerte-texte-attention); }
+.dr-ligne { min-height: 66px; box-sizing: border-box; }
+.dr-nom { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.dr-vignette img { width: 100%; height: 100%; object-fit: cover; }
+.dr-copie > .btn, .dr-ligne > .btn { flex: none; margin-block: 0; }
+.dr-absents { margin: 6px 0 0; }
+
+/* ---------- La démarche « Mettre ta classe en place » (30 déc. 2026, js/demarche-classe.js) ---------- */
+
+.dc-seance { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 14px; align-items: end; margin: 0 0 14px; padding: 0 0 14px; border: 0; border-bottom: 1px solid var(--bordure-claire); min-width: 0; }
+.dc-seance legend { padding: 0 0 6px; font-weight: 600; }
+.dc-seance .groupe-form { margin: 0; min-width: 0; }
+.dc-seance .controle-form { width: 100%; min-width: 0; box-sizing: border-box; }
+.dc-seance > .btn { margin: 0; justify-self: start; }
