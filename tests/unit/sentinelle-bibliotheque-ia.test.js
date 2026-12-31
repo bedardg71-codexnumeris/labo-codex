@@ -549,7 +549,8 @@ describe('Bibliothèque IA · dans index.html et dans la navigation', () => {
         ['pratique', 'id="accueilPratiques"', 'id="conteneurEditionPratique"', 'Choisis une pratique dans le menu ou crée une nouvelle pratique'],
         ['echelle', 'id="accueilEchelles"', 'id="conteneurEditionEchelle"', 'Choisis une échelle dans le menu ou crée une nouvelle échelle'],
         ['grille', 'id="accueilGrilles"', '<!-- Formulaire d\'édition de grille -->', 'Choisis une grille dans le menu ou crée une nouvelle grille'],
-        ['cartouche', 'id="messageAccueilCartouche"', '<!-- Informations de la cartouche -->', 'Choisis une cartouche dans le menu ou crée une nouvelle cartouche']
+        ['cartouche', 'id="messageAccueilCartouche"', '<!-- Informations de la cartouche -->', 'Choisis une cartouche dans le menu ou crée une nouvelle cartouche'],
+        ['consignes', 'id="accueilProductions"', '<!-- Formulaire d\'édition -->', 'Choisis une production dans le menu ou crée une nouvelle production']   // 31 déc. 2026
     ];
 
     for (const [section, debut, fin, phrase] of ACCUEILS) {
@@ -562,8 +563,8 @@ describe('Bibliothèque IA · dans index.html et dans la navigation', () => {
         });
     }
 
-    it('quatre zones dans index.html, pas une de plus ; le module d\'avant n\'y est plus nommé', () => {
-        expect(indexHtml.match(/data-zone-skills-ia="/g).length).toBe(4);
+    it('cinq zones dans index.html, pas une de plus ; le module d\'avant n\'y est plus nommé', () => {
+        expect(indexHtml.match(/data-zone-skills-ia="/g).length).toBe(5);
         expect(indexHtml).not.toMatch(/SkillPratiqueNotation|skill-pratique-notation/);
     });
 

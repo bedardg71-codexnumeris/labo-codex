@@ -643,7 +643,8 @@ test.describe('#476 volet 2 · caractérisation — productions', () => {
         // ⚠ Le message nomme l'ACTIVITÉ d'apprentissage, pas le titre : c'est le
         // libellé courant d'une production à l'écran. Le titre, lui, reçoit bien
         // « (copie) » — c'est ce que vérifient les assertions au-dessus.
-        expect(r.msgs).toEqual([['succes', 'Production "Activite" dupliquée !']]);
+        // 31 déc. 2026 : le message nomme la copie par son titre, et dit qu'elle n'a pas de date.
+        expect(r.msgs).toEqual([['succes', '« Prod source (copie) » est créée, sans date de remise.']]);
     });
 
     test('dupliquerProductionBibliotheque — suffixe le titre par nommerCopie', async ({ page }) => {
