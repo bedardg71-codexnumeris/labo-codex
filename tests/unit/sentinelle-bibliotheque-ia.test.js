@@ -11,7 +11,7 @@ import { tranche, position } from './_helpers/tranche.js';
 // de la PR 186 (21 déc.), dont ce banc reprend les gardes : `sentinelle-skill-pratique-notation` est parti avec son module.
 //
 // Ce que cette sentinelle garde :
-//   1. les quatre textes fournis sont ceux que Grégoire a enregistrés, OCTET POUR OCTET, frontmatter compris ;
+//   1. les textes fournis sont ceux que Grégoire a enregistrés, OCTET POUR OCTET, frontmatter compris ;
 //   2. un skill reçu est du texte : en-tête `name` + `description` exigé, taille plafonnée, tout autre fichier d'un
 //      .zip fait refuser l'import ;
 //   3. les mentions de Luciole (section, « Modifié à partir de ») voyagent sous `metadata:` et sortent du texte gardé ;
@@ -36,7 +36,10 @@ const FOURNIS = [
     { nom: 'construire-grille-de-criteres', section: 'grille', fixture: 'construire-grille-de-criteres.md',
         empreinte: '044fb85883df6b7b681d6669ca13df5fa2167aae1e58a1eb9fb521a47ffca4d8' },
     { nom: 'construire-cartouche-de-retroaction', section: 'cartouche', fixture: 'construire-cartouche-de-retroaction.md',
-        empreinte: 'cf8c1c62b6d2d1237c0520784c011d31dd2eee211722e876d4f94c07ab1d102d' }
+        empreinte: 'cf8c1c62b6d2d1237c0520784c011d31dd2eee211722e876d4f94c07ab1d102d' },
+    // 31 déc. 2026 (1.318) : version 4, déclarée finale par Grégoire (9 h 28).
+    { nom: 'skill-luciole-creation-de-production', section: 'consignes', fixture: 'skill-luciole-creation-de-production.md',
+        empreinte: 'e14a3c2604c963a9308ed51ec3e3f43bd4c07c87ad376a6b2fd36d435e5254ff' }
 ];
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -111,10 +114,10 @@ async function zipDe(entrees) {
     return zip.generateAsync({ type: 'nodebuffer' });
 }
 
-describe('Bibliothèque IA · les quatre textes fournis sont les textes validés, octet pour octet', () => {
+describe('Bibliothèque IA · les textes fournis sont les textes validés, octet pour octet', () => {
     const { win, S } = charger();
 
-    it('quatre skills, un par section, dans l\'ordre de la chaîne', () => {
+    it('cinq skills, un par section, dans l\'ordre de la chaîne', () => {
         expect(win.SkillsFournis.map((s) => [s.nom, s.section])).toEqual(FOURNIS.map((f) => [f.nom, f.section]));
         expect(S.SECTIONS.map((s) => s.cle)).toEqual(['pratique', 'echelle', 'grille', 'cartouche', 'consignes']);
     });
@@ -366,7 +369,7 @@ describe('Bibliothèque IA · « Garder une copie » et le catalogue', () => {
         expect(liste.map((s) => [s.nom, s.fourni])).toEqual([
             ...FOURNIS.map((f) => [f.nom, true]), ['recu', false], ['construire-cartouche-de-retroaction-copie', false]
         ]);
-        expect(liste[4].origine).toBe('recu');
+        expect(liste[FOURNIS.length].origine).toBe('recu');
     });
 
     it('les fournis ne sont jamais écrits dans le stockage', async () => {
