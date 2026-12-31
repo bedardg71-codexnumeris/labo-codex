@@ -640,10 +640,7 @@ test.describe('#476 volet 2 · caractérisation — productions', () => {
         expect(r.copie.verrouille).toBeUndefined();
         expect(r.copie.metadata_cc).toBe('absent');
         expect(r.copie.aDateCreation).toBe(false);
-        // ⚠ Le message nomme l'ACTIVITÉ d'apprentissage, pas le titre : c'est le
-        // libellé courant d'une production à l'écran. Le titre, lui, reçoit bien
-        // « (copie) » — c'est ce que vérifient les assertions au-dessus.
-        // 31 déc. 2026 : le message nomme la copie par son titre, et dit qu'elle n'a pas de date.
+        // 31 déc. 2026 : le message nommait l'activité d'apprentissage, vide dans une production née de la démarche ; il nomme la copie par son titre, et dit qu'elle n'a pas de date.
         expect(r.msgs).toEqual([['succes', '« Prod source (copie) » est créée, sans date de remise.']]);
     });
 
