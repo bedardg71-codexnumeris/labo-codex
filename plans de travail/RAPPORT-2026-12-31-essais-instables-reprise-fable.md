@@ -66,7 +66,18 @@ Rejoués sur les Mac de GitHub avec Playwright 1.60.0, sans un seul rouge. Rien 
 
 ## 6. Vérification sur les Mac de GitHub, après les accords
 
-À compléter : passage 53031390578.
+Mac de GitHub, macOS 26, sans reprise. Rien n'a été joué sur le Mac de Grégoire, dans Safari ni sur l'iPad.
+
+| Lot | Outil | Résultat | Passage |
+|---|---|---|---|
+| Les essais accordés et les deux essais neufs, répétés | Playwright 1.60.0 | 212 verts, 0 rouge (32 sautés par les fichiers eux-mêmes) | 53031390578 |
+| Les mêmes | Playwright 1.66.1 | 127 verts, 1 rouge : `reserve-hors-ligne-lot-b:336`, avant son second accord (§ 3) | 53031390578 |
+| `reserve-hors-ligne-lot-b:336`, après le second accord, 16 fois | 1.60.0 puis 1.66.1 | 16 verts sur 16, deux fois | 53033190309 |
+| `tableau-blanc-objets:797` (l'ancien :793), 120 fois | 1.66.1 | 120 verts sur 120 (10 rouges sur 230 avant l'accord) | 53031932693 |
+| `tableau-blanc-objets`, le fichier entier, 3 fois | 1.66.1 | 63 verts, 0 rouge (24 sautés) | 53031390578 |
+| `palette-evaluation-un-defilement-1214`, le fichier, 8 fois | 1.66.1 | 32 verts sur 32 | 53031932693 |
+
+Limite : pour les trois essais du § 4, ces passages verts ne prouvent rien de plus qu'avant, puisqu'ils n'avaient pas rougi avant l'accord non plus.
 
 ## 7. Ce qui reste
 
