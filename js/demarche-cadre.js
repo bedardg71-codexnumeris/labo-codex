@@ -129,9 +129,10 @@
 
         /* ---------- Le passage par un écran complet : la chaîne en tête ramène à l'étape ---------- */
 
-        function ouvrirComplet(section, sousSection, etape) {
-            _passage = { cible: `${section}-${sousSection}`, etape, atteinte: false };
-            naviguerVers(section, sousSection);
+        /** `ouvrir` : le geste qui mène à l'écran, quand ce n'est pas la navigation seule (évaluer une production). */
+        function ouvrirComplet(section, sousSection, etape, ouvrir) {
+            _passage = { section: `section-${section}`, cible: `${section}-${sousSection}`, etape, atteinte: false };
+            if (ouvrir) ouvrir(); else naviguerVers(section, sousSection);
             window.scrollTo(0, 0);
         }
 
@@ -175,17 +176,17 @@
             window.addEventListener('sectionAffichee', (e) => suivreLaNavigation(e && e.detail ? e.detail.idSousSection : ''));
             window.addEventListener('donnees-enregistrees', suivreLesDonnees);
             window.addEventListener('modeChanged', suivreLEntete);
-            const conception = document.getElementById('section-conception');
-            if (conception && typeof MutationObserver === 'function') {   // l'accueil s'ouvre sans annoncer de sous-section
-                new MutationObserver(() => { if (_passage && _passage.atteinte && !conception.classList.contains('active')) oublierLePassage(); })
-                    .observe(conception, { attributes: true, attributeFilter: ['class'] });
-            }
+            ['section-calendrier', 'section-conception', 'section-evaluations', 'section-suivi'].map((id) => document.getElementById(id)).forEach((complet) => {
+                if (!complet || typeof MutationObserver !== 'function') return;   // l'accueil s'ouvre sans annoncer de sous-section
+                new MutationObserver(() => { if (_passage && _passage.atteinte && _passage.section === complet.id && !complet.classList.contains('active')) oublierLePassage(); })
+                    .observe(complet, { attributes: true, attributeFilter: ['class'] });
+            });
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialiser);
         else initialiser();
 
         return {
-            hote, poser, bouton, rendre, dire, aller, focus, unALaFois, ouvrirComplet, passeParLa,
+            suivreLaChaine: () => suivreLaTete(hote(), _ecran), hote, poser, bouton, rendre, dire, aller, focus, unALaFois, ouvrirComplet, passeParLa,
             accueil: () => afficherSection('accueil'), versLaListe: () => window.VueSimple.aller('classe')
         };
     }

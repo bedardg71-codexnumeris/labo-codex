@@ -3884,6 +3884,12 @@
             <section id="section-demarche-grille" class="section section-vue-simple"><div id="demarche-grille-contenu" class="vs-page"></div></section>
             <!-- « Construire une cartouche » (30 déc. 2026) : js/demarche-cartouche.js -->
             <section id="section-demarche-cartouche" class="section section-vue-simple"><div id="demarche-cartouche-contenu" class="vs-page"></div></section>
+            <!-- « Préparer une production » (30 déc. 2026) : js/demarche-production.js -->
+            <section id="section-demarche-production" class="section section-vue-simple"><div id="demarche-production-contenu" class="vs-page"></div></section>
+            <!-- « Recevoir les productions » (30 déc. 2026) : js/demarche-recevoir.js -->
+            <section id="section-demarche-recevoir" class="section section-vue-simple"><div id="demarche-recevoir-contenu" class="vs-page"></div></section>
+            <!-- « Mettre ta classe en place » (30 déc. 2026) : js/demarche-classe.js. `-liste` : la place de l'écran « Ta classe », prêté par js/vue-simple.js -->
+            <section id="section-demarche-classe" class="section section-vue-simple"><div id="demarche-classe-contenu" class="vs-page"></div><div id="demarche-classe-liste" hidden></div></section>
 
             <!-- ===================================
      VUE D'ORTHOPÉDAGOGIE (lot 1, 2 déc. 2026) : une section, un hôte. La vue (js/orthopedagogie/vue-orthopedagogie.js)
@@ -12247,6 +12253,10 @@
     <script src="js/demarche-cadre.js?v=20261230ne" type="text/luciole"></script> <!-- Le cadre commun des démarches par objet (30 déc. 2026) ; AVANT demarche-grille.js et demarche-cartouche.js -->
     <script src="js/demarche-grille.js?v=20261230ne" type="text/luciole"></script> <!-- « Construire une grille » (30 déc. 2026) : trois étapes, une grille à la fois ; APRÈS vue-simple.js -->
     <script src="js/demarche-cartouche.js?v=20261230ne" type="text/luciole"></script> <!-- « Construire une cartouche » (30 déc. 2026) : trois étapes, de la production à la cartouche -->
+    <script src="js/productions-par-etapes.js?v=20261230g" type="text/luciole"></script> <!-- Les gestes de « Préparer une production » (30 déc. 2026) ; APRÈS productions.js et productions-liste.js -->
+    <script src="js/demarche-production.js?v=20261230j" type="text/luciole"></script> <!-- « Préparer une production » (30 déc. 2026) : trois étapes, du travail à ses consignes transmises -->
+    <script src="js/demarche-recevoir.js?v=20261230j" type="text/luciole"></script> <!-- « Recevoir les productions » (30 déc. 2026) : déposer, vérifier et classer, évaluer -->
+    <script src="js/demarche-classe.js?v=20261230i" type="text/luciole"></script> <!-- « Mettre ta classe en place » (30 déc. 2026) : liste et dates, horaire, premières présences -->
     <script src="js/orthopedagogie/mois-seances.js?v=20261224b" type="text/luciole"></script> <!-- 1.290, lot D (23 déc.) : le mois des séances, dans l’Accueil de la vue des services d’aide (choix « Semaine » / « Mois »), en lecture seule ; avant accueil-ortho.js, qui l’appelle -->
     <script src="js/orthopedagogie/accueil-ortho-faits.js?v=20261227c" type="text/luciole"></script> <!-- 1.304, lot C (25 déc.) : les faits des cartes de l’accueil des services selon le moment du trimestre, en lecture seule ; avant accueil-ortho.js, qui les écrit -->
     <script src="js/orthopedagogie/accueil-ortho.js?v=20261230c" type="text/luciole"></script> <!-- (8 déc.) : l’accueil de la vue d’orthopédagogie, en lecture seule  -->

@@ -82,6 +82,15 @@ var SECTIONS = [
         recoit: 'Le résumé de ta grille et celui de ton échelle.',
         remet: 'Un texte, une ligne par critère et par niveau.',
         importe: 'Conception › Cartouches, dans une cartouche ouverte : Importer depuis un fichier texte.'
+    },
+    // 30 déc. 2026 : hors de la chaîne, offerte par « Préparer une production » (js/demarche-production.js). Mots PROPOSÉS.
+    {
+        cle: 'consignes', nom: 'Consignes',
+        titre: 'Préparer tes consignes avec une IA',
+        phrase: 'Ce guide t\'accompagne avec l\'IA de ton choix : une question à la fois, elle t\'aide à préciser l\'objectif, la tâche et les détails d\'une production. Il ne contient aucune de tes données. Tu colles ensuite le texte qu\'elle te remet dans Luciole.',
+        recoit: 'Rien d\'obligatoire : tes consignes actuelles, si tu en as.',
+        remet: 'Un texte en trois parties : objectif, tâche et détails.',
+        importe: 'Accueil › Préparer une production, à l\'étape « Tes consignes ».'
     }
 ];
 

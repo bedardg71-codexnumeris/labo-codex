@@ -596,7 +596,7 @@
             _dessinerChaine(nav, _etapesFaites(), _etatDesCartes(), etape);
         }
         const place = document.createElement('div');
-        if (_aDeuxVues()) _ecrire(place, _vues().selecteurHTML(vue, 'VueSimple.choisirVue'));
+        if (_aDeuxVues() && _onglet !== HOTE_CLASSE) _ecrire(place, _vues().selecteurHTML(vue, 'VueSimple.choisirVue'));
         tete.append(place);
         return tete;
     }
@@ -661,14 +661,23 @@
         _ecrire(document.getElementById('vs-dates-retour'), `<p class="${erreur ? 'vs-erreur' : 'vs-note'}" role="${erreur ? 'alert' : 'status'}">${esc(mot)}</p>`);
     }
 
+    /** La phrase et la chaîne poussent les boutons : elles attendent la fin de l'appui qui a quitté le champ, sinon le clic se perd. */
+    async function _direApresLeClic(mot, erreur) {
+        const retour = document.getElementById('vs-dates-retour');
+        await window.DemarcheCadre.clicFini();
+        if (!retour || !retour.isConnected) return;   // le clic a redessiné l'écran
+        _direDesDates(mot, erreur);
+        if (_onglet === HOTE_CLASSE) window.DemarcheClasse.suivreLaChaine();   // l'écriture des dates est discrète : elle ne s'annonce pas
+    }
+
     /** Une date change : elle s'enregistre, comme au Cadre. Dans le désordre, rien ne s'écrit et l'écran le dit. */
     function dateChangee() {
         const dates = _datesSaisies();
         if (!dates) return;
         const M = MOTS.dates;
-        if (_datesEnDesordre(dates)) { _direDesDates(M.ordre, true); return; }
-        if (!window.enregistrerDatesTrimestreV2(dates)) { _direDesDates(M.echec, true); return; }
-        _direDesDates(CHAMPS_DATES.every((c) => dates[c]) ? M.enregistrees : M.manque);
+        if (_datesEnDesordre(dates)) { _direApresLeClic(M.ordre, true); return; }
+        if (!window.enregistrerDatesTrimestreV2(dates)) { _direApresLeClic(M.echec, true); return; }
+        _direApresLeClic(CHAMPS_DATES.every((c) => dates[c]) ? M.enregistrees : M.manque);
     }
 
     /** « Poser les dates », à l'accueil : la page de la classe, le premier champ vide sous le doigt. */
@@ -711,8 +720,7 @@
     }
 
     /** La vue concise, à la place du contenu détaillé de l'onglet : la barre et les sous-onglets restent là. */
-    function _poserDansLOnglet(ecran) {
-        const id = _idComplet(ecran);
+    function _poserDansLOnglet(ecran, id = _idComplet(ecran)) {
         const cible = document.getElementById(id);
         const contenu = _conteneur(ecran);
         if (!cible || !contenu) return;
@@ -729,6 +737,11 @@
         if (ecran === 'resultats') document.getElementById('tableau-notation-hote').replaceChildren();   // un seul tableau à la fois
         RENDUS[ecran]();
     }
+
+    /** « Ta classe » dans l'écran d'une autre démarche (« Mettre ta classe en place », js/demarche-classe.js) : le même écran, les mêmes gestes. */
+    const HOTE_CLASSE = 'demarche-classe-liste';
+    function poserLaClasse() { _poserDansLOnglet('classe', HOTE_CLASSE); }
+    function rendreLaClasse() { if (_onglet === HOTE_CLASSE) _quitterLOnglet(); }
 
     /** La vue concise quitte l'onglet : son contenu retourne dans sa section, l'écran détaillé reparaît. */
     function _quitterLOnglet() {
@@ -787,7 +800,7 @@
     function _rendreLOngletEnQuittant() {
         if (typeof MutationObserver !== 'function') return;
         const guet = new MutationObserver(() => { if (_onglet && !_alEcran(_onglet)) _quitterLOnglet(); });
-        ['calendrier', 'conception', 'evaluations'].map((s) => document.getElementById('section-' + s)).filter(Boolean)
+        ['calendrier', 'conception', 'evaluations', 'demarche-classe'].map((s) => document.getElementById('section-' + s)).filter(Boolean)
             .forEach((n) => guet.observe(n, { attributes: true, attributeFilter: ['class'] }));
     }
 
@@ -2822,7 +2835,7 @@
     }
 
     window.VueSimple = {
-        MOTS, aller, etapes, choisirVue, suivreLEntete, dateChangee, poserLesDates,
+        MOTS, aller, etapes, poserLaClasse, rendreLaClasse, choisirVue, suivreLEntete, dateChangee, poserLesDates,
         changerGroupe, creerClasse: _unALaFois(creerClasse),
         nouveauGroupe, annulerNouveauGroupe, creerGroupeEssai: _unALaFois(creerGroupeEssai), annulerRetraitGroupe, retirerGroupe: _unALaFois(retirerGroupe), choisirModele: _unALaFois(choisirModele),
         choisirFamille: _unALaFois(choisirFamille), retourFamilles, hybrideChange, hybrideNombre, creerHybride: _unALaFois(creerHybride),   // les trois familles (29 nov. 2026)
