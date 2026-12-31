@@ -243,6 +243,7 @@
     var FUSION = 20;           // des cibles à moins de 20 px (les champs d'une même rangée) n'en font qu'une
     var PAS_CLAVIER = 16;      // un pas de la poignée, au clavier
     var SEUIL_TELEPHONE = 500; // px de large de la fenêtre : en deçà, la bulle prend sa forme de téléphone
+    var PASSAGES_DE_PLACE = 25;     // les passages de la sonde (environ 3 s) où la section d'une étape est tenue à sa place
     var REGLAGE_MS = 1200;     // sur téléphone, le temps où le moteur peut faire défiler pour ranger la bulle en bas
     var LIGNES_PAR_PAGE = 10;  // au-delà, à la largeur de la bulle, le texte se coupe en pages
     // LA FIN : la consigne de la dernière bulle quand elle offre ses deux suites. Sa seule écriture (voir consigneDeLaFin).
@@ -669,6 +670,7 @@
     var APPUI_MAX_MS = 1500, APRES_APPUI_MS = 300;
     function suivreAppui(ev) {
         if (!etat) return;
+        if (ev.type === 'pointerdown') etat.placeVoulue = null;   // elle touche : la section n'est plus tenue
         etat.appuiJusqua = ev.type === 'click' ? 0 : performance.now() + (ev.type === 'pointerdown' ? APPUI_MAX_MS : APRES_APPUI_MS);
     }
     function appuiEnCours() { return performance.now() < etat.appuiJusqua; }
@@ -1361,6 +1363,16 @@
         return a.tagName === 'INPUT' && ['text', 'number', 'email', 'search', 'tel', 'url', 'password', ''].indexOf(a.getAttribute('type') || '') !== -1;
     }
 
+    /** La page défile du moins possible pour tenir ces éléments ensemble à l'écran ; faux s'ils n'y tiennent pas. */
+    function tenirALEcran(els) {
+        var u = union(rectsDe(els));
+        var haut = hautEntete() + 16, bas = basEcran() - 16;
+        if (!u || u.bottom - u.top > bas - haut) return false;
+        var de = u.top < haut ? u.top - haut : (u.bottom > bas ? u.bottom - bas : 0);
+        if (de) window.scrollTo({ top: Math.max(0, window.scrollY + de), behavior: 'auto' });
+        return true;
+    }
+
     /**
      * Un geste vient d'être fait : le suivant est amené à l'écran s'il n'y est pas — le premier champ encore vide
      * d'une ligne à faire, sinon ce qu'il faut toucher (« nommer, pointer, passer par les étapes une après l'autre »).
@@ -1386,13 +1398,7 @@
             montresDe(l.def).forEach(function (m) { if (montres.indexOf(m) === -1) montres.push(m); });
         });
         if (montres.length) {
-            var u = union(rectsDe(montres.concat([suivant])));
-            var haut = hautEntete() + 16, bas = basEcran() - 16;
-            if (u && u.bottom - u.top <= bas - haut) {
-                var de = u.top < haut ? u.top - haut : (u.bottom > bas ? u.bottom - bas : 0);
-                if (de) window.scrollTo({ top: Math.max(0, window.scrollY + de), behavior: 'auto' });
-                return;
-            }
+            if (tenirALEcran(montres.concat([suivant]))) return;
         }
         if (aLAise(suivant)) return;
         try { suivant.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' }); } catch (e) { suivant.scrollIntoView(); }
@@ -1944,7 +1950,7 @@
 
     /** Un geste de la personne (molette, doigt, clavier) arrête le réglage : le moteur ne lutte pas. */
     function arreterReglage() {
-        if (etat) etat.reglerJusqua = 0;
+        if (etat) { etat.reglerJusqua = 0; etat.placeVoulue = null; }
     }
 
     /**
@@ -2819,6 +2825,11 @@
         if (s === etat.contourSuivi) return;
         etat.contourSuivi = s;
         if (!s || aLAise(contourEl)) return;
+        // #1357 : un formulaire qui s'ouvre met le curseur dans son premier champ. Centrer son bouton poussait ce champ
+        // hors de l'écran ; Safari y ramenait la page un instant plus tard et sortait le bouton. Les deux restent visibles.
+        // Seulement un champ encore vide et sous les yeux : un champ rempli, resté actif, appartient à l'étape d'avant.
+        var champ = document.activeElement;
+        if (saisieEnCours() && champVide(champ) && aLAise(champ) && tenirALEcran([champ, contourEl]) && aLAise(contourEl)) return;
         try { contourEl.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' }); } catch (e) { contourEl.scrollIntoView(); }
     }
 
@@ -2850,6 +2861,7 @@
         suivreComplement(etape);
         poserAvis(etape);
         poserAttentes(etape);
+        if (!zoom && !appuiEnCours()) tenirLaPlace();
         majLignes();
         if (!zoom) suivreEcran(etape);
 
@@ -3024,9 +3036,24 @@
                 // La page a pu bouger sous le défilement (un bloc qui se referme au-dessus, un défilement de
                 // l'application elle-même) : la place est reprise, d'un coup, avant que la bulle paraisse.
                 if (Math.abs(cible() - window.scrollY) >= 2) window.scrollTo(0, cible());
+                if (etat) etat.placeVoulue = { cible: cible, y: Math.round(window.scrollY), passages: PASSAGES_DE_PLACE };
                 fin();
             })();
         });
+    }
+    /**
+     * LA SECTION TENUE UN INSTANT (31 déc. 2026, « Mettre ta classe en place » sur un appareil occupé) : un bloc encore en
+     * train de s'ouvrir laisse la page trop courte pour y défiler jusqu'au bout, ou pousse la section plus bas après coup.
+     * Le formulaire restait alors hors de l'écran, la bulle à côté de rien. La place est reprise pendant quelques passages
+     * de la sonde, et seulement si la page n'a pas bougé depuis : dès que la personne défile, touche ou tape, elle a la main.
+     */
+    function tenirLaPlace() {
+        var p = etat.placeVoulue;
+        if (!p) return;
+        if (Math.abs(window.scrollY - p.y) >= 2 || p.passages-- <= 0) { etat.placeVoulue = null; return; }
+        if (Math.abs(p.cible() - window.scrollY) < 2) return;
+        window.scrollTo(0, p.cible());
+        p.y = Math.round(window.scrollY);
     }
 
     /** La bulle cachée tant que la page d'une étape à section se met en place ; montrée ensuite. */
@@ -3041,6 +3068,7 @@
         etat.enTransition = true;
         etat.plusLoin = Math.max(plusLoin(), i);
         etat.i = i;
+        etat.placeVoulue = null;
         // `surEtape` est appelé à CHAQUE étape, revue ou non (relecture croisée du 14 nov. 2026) : les définitions y
         // rangent ce que l'étape quittée a posé (extras, classes de la page, chemin), pas seulement le rang. Le rang
         // noté suit donc l'étape montrée, comme avant ce lot ; une définition rejouée en visite garde le sien elle-même
