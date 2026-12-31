@@ -303,6 +303,25 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
     });
 }
 
+test('une étape touchée dans les 50 ms d’un autre appui : le clic compte, la chaîne attend le lever', async ({ page }) => {
+    // Verdict de la 1.317.0 : un clic sur l'étape 1 sans effet, une fois. La chaîne remplaçait le texte de l'étape pendant l'appui
+    // (l'écriture du premier appui s'annonçait 50 ms après son lever) : Safari perd alors le clic. Rouge 3 fois sur 3 avant e591140db.
+    await ouvrir(page);
+    await creerParIdee(page);
+    await expect(page.locator('#dg-poids-0')).toBeVisible();
+    const b = await ecran(page).locator('.bc-etape').first().locator('.bc-label').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.evaluate(() => {
+        const appui = (type) => document.body.dispatchEvent(new PointerEvent(type, { bubbles: true }));
+        appui('pointerdown'); appui('pointerup');   // un premier appui vient de finir, et son écriture s'annonce
+        window.dispatchEvent(new CustomEvent('donnees-enregistrees', { detail: { cle: cle('grillesTemplates') } }));
+    });
+    await page.mouse.down();
+    await page.waitForTimeout(150);   // la durée d'un appui de la main : c'est elle qu'on éprouve
+    await page.mouse.up();
+    await expect(page.locator('#dg-nom')).toBeVisible();
+});
+
 test('quitter un champ en appuyant sur un bouton : le champ s’écrit et le clic compte', async ({ page }) => {
     await ouvrir(page);
     await creerParIdee(page);
