@@ -180,6 +180,7 @@ describe('#358 SPECIAL_ARCHIVE · Groupe 3 — démo namespacée (le global n’
         const win = chargerScript('js/demo-activation.js', {
             db: dbAvecRemove(store), PACK_DEMARRAGE: PACK, cle: cleDemo
         });
+        win.COURS_DES_TROIS_GROUPES = [];   // js/demo-namespace.js (#1425)
         win.retirerItemsDemoDesGlobaux();
         // Un re-point naïf `→ cle()` viderait demo_grillesTemplates (id dans le pack ∧
         // estDemo) → ces assertions rougiraient. Le pack démo doit rester intact.

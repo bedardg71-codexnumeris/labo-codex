@@ -175,7 +175,7 @@ test('iPhone (390) : la liste des sept sections, l\'active marquée ; un choix c
         .toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);   // ↻ 27 déc. 2026 : Animation devenue un onglet principal ; « Suivi longitudinal » nommé « Cheminement »   // ↻ 1.288, lot D : « Observation » partie dans Suivi (« Dépistage »)   // ↻ 23 déc. 2026 (#1237) : Animation à la place de Modélisation, Rythme dans Évaluation
 });
 
-test('le menu : cinq lignes dans l\'ordre, Réglages en dernier ; Échap, clic extérieur et choix le ferment ; le focus revient au bouton', async ({ page }) => {
+test('le menu : ses lignes dans l\'ordre, Réglages en dernier ; Échap, clic extérieur et choix le ferment ; le focus revient au bouton', async ({ page }) => {
     await ouvrirDemo(page, 1180);
     const bouton = page.locator('#entete-menu-bouton');
     const panneau = page.locator('#entete-menu-panneau');
@@ -183,20 +183,39 @@ test('le menu : cinq lignes dans l\'ordre, Réglages en dernier ; Échap, clic e
     await expect(panneau).toBeVisible();
     await expect(bouton).toHaveAttribute('aria-expanded', 'true');
     expect(await panneau.locator('.entete-menu-item:not(.entete-menu-vue) .entete-menu-mot').allTextContents())
-        .toEqual(['Assistance', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages']);   // ↻ 27 déc. 2026 : le thème, venu de la barre, avant « Réglages » // ↻ lot « Les deux parcours », 8 nov. ; la démo dans le menu, 16 nov. (#1283)
+        .toEqual(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages']);   // ↻ 27 déc. 2026 : le thème, venu de la barre, avant « Réglages » // ↻ lot « Les deux parcours », 8 nov. ; la démo dans le menu, 16 nov. (#1283)
     // Ce banc est en démo : des deux lignes de la démo, seule « Quitter la démo » se voit.
     await expect(panneau.locator('#menu-demo-quitter')).toBeVisible();
     await expect(panneau.locator('#menu-demo-explorer')).toBeHidden();
-    // ~210 px (correction du 7 nov.), aligné à droite sous le bouton
+    // 284 px (30 déc. 2026, était 210), aligné à droite sous le bouton
     const p = await boite(page, '#entete-menu-panneau');
     const b = await boite(page, '#entete-menu-bouton');
-    expect(p.width).toBe(210);
+    expect(p.width).toBe(284);
     expect(p.right).toBe(b.right);
     expect(p.top).toBeGreaterThan(b.bottom);
-    // ↻ Lot « Les deux parcours » (8 nov. 2026) : l'interrupteur part dans le panneau « Assistance » ; la
-    // ligne porte le rang du parcours à venir (« 1 sur 2 »).
+    // ↻ Lot « Les deux parcours » (8 nov. 2026) : la
+    // ligne des parcours porte le rang du parcours à venir (« 1 sur 2 »).
     await expect(page.locator('#assistance-menu-rang')).toHaveText(/^\d sur \d$/);
-    // La ligne Assistance tient : le mot n'est ni coupé ni passé à la ligne, le rang reste dans le panneau
+    // 30 déc. 2026 : « Aide dans les pages » se règle dans le menu, qui reste ouvert ; l'infobulle suit la même préférence.
+    const aide = page.locator('#btn-aide-pages-menu');
+    const avant = await page.evaluate(() => obtenirPreference('accompagnementActif'));
+    await expect(aide).toHaveAttribute('aria-checked', String(avant));
+    await aide.click();
+    await expect(panneau).toBeVisible();
+    await expect(aide).toHaveAttribute('aria-checked', String(!avant));
+    expect(await page.evaluate(() => obtenirPreference('accompagnementActif'))).toBe(!avant);
+    await expect(page.locator('#panneau-assistance')).toHaveCount(0);
+    await aide.click();
+    await expect(aide).toHaveAttribute('aria-checked', String(avant));
+    const tient = await aide.evaluate((b) => {
+        const mot = b.querySelector('.entete-menu-mot'), inter = b.querySelector('.assistance-interrupteur');
+        return { hMot: mot.getBoundingClientRect().height, libre: inter.getBoundingClientRect().left - mot.getBoundingClientRect().right, reste: b.getBoundingClientRect().right - inter.getBoundingClientRect().right, hauteur: b.getBoundingClientRect().height };
+    });
+    expect(tient.hMot).toBeLessThan(24);
+    expect(tient.libre).toBeGreaterThanOrEqual(0);
+    expect(tient.reste).toBeGreaterThanOrEqual(11.5);   // aligné sur le rang des parcours, au-dessus
+    expect(tient.hauteur).toBeGreaterThanOrEqual(44);
+    // La ligne « Parcours assistés » tient : le mot n'est ni coupé ni passé à la ligne, le rang reste dans le panneau
     const ligne = await page.evaluate(() => {
         const b = document.getElementById('btn-assistance-menu');
         const mot = b.querySelector('.entete-menu-mot'), inter = b.querySelector('.entete-menu-rang');

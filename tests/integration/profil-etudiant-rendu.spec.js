@@ -9,8 +9,8 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 
 // Chantier I (Cat-B Track 4) — Test Playwright rendu DOM profil-etudiant.
 // Vérifie que afficherProfilComplet(da) peuple #contenuProfilEtudiant avec
-// la section Productions (active par défaut, cf. profil-etudiant-sections-
-// affichage.js:1741 `sectionProfilActive = 'productions'`). Attrape les
+// la section Productions, la première tant que rien n'est cliqué (hors « Par
+// standards », `ORDRE_DES_SECTIONS_PAR_FAMILLE`). Attrape les
 // régressions silencieuses post-refactor où l'orchestrateur charge sans
 // erreur mais produit un DOM cassé ou vide.
 //

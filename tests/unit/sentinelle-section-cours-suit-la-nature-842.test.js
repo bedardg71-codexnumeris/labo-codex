@@ -320,7 +320,7 @@ describe('5 · #842 — le titre du formulaire et le bandeau suivent la FICHE ; 
     it('#1079 : « Dupliquer » paraît sur une fiche existante, ouvre une fiche NEUVE remplie, et n\'écrit rien', async () => {
         const b = monterForm({ service: false });
         const cache = (id) => b.document.getElementById(id).classList.contains('u-hide');
-        expect(lire('index.html')).toMatch(/<button id="v2-btnDupliquerCours" class="btn u-hide" data-action="dupliquerCoursSelectionneV2">Dupliquer<\/button>/);
+        expect(lire('index.html')).toMatch(/<button id="v2-btnDupliquerCours" class="btn btn-secondaire u-hide" data-action="dupliquerCoursSelectionneV2">Dupliquer<\/button>/);
         b.document.getElementById('v2-btnDupliquerCours').classList.add('u-hide');   // l'état livré par index.html
         b.win.changerCoursSelectionneV2('C1');
         expect(cache('v2-btnDupliquerCours')).toBe(false);

@@ -80,7 +80,7 @@ function monter({ inscriptions = [], cibles = CIBLES, echelle = ECHELLE, conf = 
     return { win, NC: win.NoteCibles, store, lues, ecrites, globaux, eleve: (da, c = conf) => win.NoteCibles.lireEleve(c, da) };
 }
 /** R13b : le relevé de la liste pour « Par sélection de productions », mesuré sur la version de base (8ed02c6f). */
-const RELEVE_DE_BASE = {"rangees": ["|1|2000002|01|Absent|Bor\u00e9al|80\u00a0%|100\u00a0%|0\u00a0%|Stable|Niveau 1|\u2014|", "|2|2000001|01|Assidu|Alice|90\u00a0%|100\u00a0%|80\u00a0%|Stable|Niveau 1|\u2014|", "|3|2000003|01|Silence|Chlo\u00e9|70\u00a0%|50\u00a0%|60\u00a0%|Stable|Niveau 1|\u2014|"], "moyP": "moy=47\u00a0%", "pearson": [[[90, 80, 70], [80, 0, 60]], [[100, 100, 50], [80, 0, 60]], [[4, 4, 4], [80, 0, 60]], [[1, 1, 1], [80, 0, 60]], [[0, 0, 0], [80, 0, 60]], [[90, 80, 70], [80, 0, 60]], [[100, 100, 50], [80, 0, 60]], [[4, 4, 4], [80, 0, 60]], [[1, 1, 1], [80, 0, 60]], [[0, 0, 0], [80, 0, 60]]], "ordre": ["2000002", "2000003", "2000001"]};   // relevé sur 8ed02c6f, 21 nov. 2026 (BT24)
+const RELEVE_DE_BASE = {"rangees": ["|1|2000002|01|Absent|Bor\u00e9al|80\u00a0%|100\u00a0%|0\u00a0%|Stable|1|\u2014|", "|2|2000001|01|Assidu|Alice|90\u00a0%|100\u00a0%|80\u00a0%|Stable|1|\u2014|", "|3|2000003|01|Silence|Chlo\u00e9|70\u00a0%|50\u00a0%|60\u00a0%|Stable|1|\u2014|"], "moyP": "moy=47\u00a0%", "pearson": [[[90, 80, 70], [80, 0, 60]], [[100, 100, 50], [80, 0, 60]], [[4, 4, 4], [80, 0, 60]], [[1, 1, 1], [80, 0, 60]], [[0, 0, 0], [80, 0, 60]], [[90, 80, 70], [80, 0, 60]], [[100, 100, 50], [80, 0, 60]], [[4, 4, 4], [80, 0, 60]], [[1, 1, 1], [80, 0, 60]], [[0, 0, 0], [80, 0, 60]]], "ordre": ["2000002", "2000003", "2000001"]};   // relevé sur 8ed02c6f, 21 nov. 2026 (BT24) ; « Niveau 1 » devenu « 1 », #1422
 const ligne = (eleve, cibleId) => eleve.retenue.lignes.find(l => l.cible.id === cibleId);
 
 /* ================================================================ R1 — le meilleur, qui ne redescend jamais */
@@ -464,7 +464,7 @@ describe('R12 · une valeur ponctuelle manquante : « non calculable », avec so
         const rangees = [...d.querySelectorAll('.pc-recit tbody tr')].map(tr => [...tr.children].map(x => x.textContent));
         expect(rangees).toEqual([['Analyser', '4 · Avancé', '100\u00a0%', '1', '25\u00a0%'], ['Structurer', '4 · Avancé', '100\u00a0%', '1', '25\u00a0%'],
             ['Dissertation terminale', '1 · En apprentissage', '25\u00a0%', '2', '50\u00a0%']]);
-        expect(d.querySelector('.pc-note-valeur').textContent).toBe('Note actuelle 55\u00a0%');
+        expect(d.querySelector('.pc-note-valeur').textContent).toBe('Note provisoire 55\u00a0%');
         expect(d.querySelector('.pc-moyenne').textContent).toBe('Moyenne pondérée des niveaux retenus : 62,5\u00a0%.');
         expect(d.querySelector('.pc-seuil').textContent).toBe('Second seuil : la moyenne des cibles terminales est de 25\u00a0% (seuil : 60\u00a0%). '
             + 'Elle est inférieure au seuil : la note est plafonnée à 55\u00a0% (la moyenne était de 62,5\u00a0%).');

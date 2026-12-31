@@ -20,14 +20,15 @@ const decoder = (v) => v.replace(/&quot;/g, '"').replace(/&#39;/g, '\'').replace
 
 function banc() {
     const store = storeBase();
-    store.test_productions = [{ id: 'P1', titre: 'P1' }];
-    store.test_evaluationsSauvegardees = [{ id: 'C1', etudiantDA: '2000001', productionId: 'P1', dateEvaluation: '2026-09-01', echelleId: 'E',
-        criteres: [{ critereNom: NOM, niveauSelectionne: 'M' }, { critereNom: 'Structure', niveauSelectionne: 'D' }] }];
+    // Trois évaluations : en dessous, « Évolution » ne trace rien (#1420).
+    store.test_productions = ['P1', 'P2', 'P3'].map((id) => ({ id, titre: id }));
+    store.test_evaluationsSauvegardees = ['P1', 'P2', 'P3'].map((p, i) => ({ id: 'C' + i, etudiantDA: '2000001', productionId: p, dateEvaluation: '2026-09-0' + (i + 1), echelleId: 'E',
+        criteres: [{ critereNom: NOM, niveauSelectionne: 'M' }, { critereNom: 'Structure', niveauSelectionne: 'D' }] }));
     const b = monter(store, {
-        modules: ['js/entites/production-diagnostique.js', 'js/profil-etudiant-helpers.js',
+        modules: ['js/entites/production-diagnostique.js', 'js/profil-etudiant-helpers.js', 'js/profil-forces-defis.js',
             { chemin: 'js/graphiques-progression.js', internes: ['_chartsCriteres'] },
             { chemin: 'js/profil-etudiant-sections-affichage.js', internes: ['_genererGraphiqueCriteresHTML'] }],
-        globaux: { genererBandeauContexteProfil: () => '' }
+        globaux: { genererBandeauContexteProfil: () => '', scoreCritereEvaluation: () => 0.8, tableConversionPourEvaluation: () => null, obtenirEchelleResolue: () => null }
     });
     return { b, html: b.interne['profil-etudiant-sections-affichage.js']._genererGraphiqueCriteresHTML('2000001') };
 }

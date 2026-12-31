@@ -100,15 +100,27 @@ test('3 · la version en attente répond après quatre secondes : elle s\'annonc
     await expect(page.locator('.accueil-pied-version-prete')).toBeVisible();
 });
 
-test('4 · la première réponse se perd : la vérification suivante, dans le même onglet, annonce la version', async ({ page }) => {
+test('4 · la version en attente ne répond JAMAIS : elle s\'annonce quand même (30 déc. 2026, l\'iPad de Grégoire)', async ({ page }) => {
     await ouvrirSurLaReserve(page);
-    serveur.servir(publierN1('if (self.__muet !== false) { self.__muet = n < 3; return; }'));
+    serveur.servir(publierN1('return;'));
     await verifier(page);
     await attendreN1(page);
-    // Trois vérifications : la première réponse, puis deux de réserve (l'ordre des demandes varie d'un moteur à l'autre).
+    await expect(page.locator('#bandeau-mise-a-jour')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.accueil-pied-version-prete')).toHaveText('– la 9.0.0 est prête. Recharger');
+    await Promise.all([page.waitForEvent('load'), page.locator('#bandeau-mise-a-jour [data-action="rechargerPage"]').click()]);
+    await attendreApplication(page);
+    expect(await page.evaluate(() => window.BUILD_ID)).toBe(V2.build);
+    // L'ancienne réserve est encore là : elle ne s'annonce pas comme une version neuve.
+    await page.evaluate(() => window.reserveHorsLigne.verifier());
+    await expect(page.locator('.accueil-pied-version-prete')).toBeHidden();
+});
+
+test('5 · une version attend déjà et le réseau ne répond plus : la page rouverte l\'annonce sans l\'attendre', async ({ page }) => {
+    await ouvrirSurLaReserve(page);
+    serveur.servir(publierN1(''));
     await verifier(page);
-    await expect(page.locator('#bandeau-mise-a-jour'), 'témoin : la réponse s\'est perdue').toBeHidden();
-    await verifier(page);
-    await verifier(page);
+    await attendreN1(page);
+    serveur.detourner(() => true);   // toute demande reste sans réponse
+    await page.reload();
     await expect(page.locator('#bandeau-mise-a-jour')).toBeVisible({ timeout: 15000 });
 });

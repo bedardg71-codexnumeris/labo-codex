@@ -7,7 +7,7 @@
    étape 4) + ~30 fonctions `genererSection*` + handlers UI + 3 variables
    module-scope encapsulées dans l'IIFE :
    - `profilActuelDA` dual-write atomique (état pivot, lu 24× hors module via window.X)
-   - `sectionProfilActive` (section profil active par défaut « productions »)
+   - `sectionProfilActive` (section du profil ouverte ; null tant que rien n'est cliqué)
 
    Index historique : MODULE 15 PROFIL DÉTAILLÉ D'UN ÉTUDIANT (modularisation 10 oct 2025).
 
@@ -172,7 +172,7 @@ function _selectionnerArtefactsMobilisation(da, modele, portfolioActif) {
     // carte « Méthodologie de calcul » dise SA moyenne, et non une moyenne simple refaite ici.
     const blocSelection = details && details.portfolio && details.portfolio.blocs && details.portfolio.blocs.selection;
     const selectionEnPoints = (blocSelection && blocSelection.repartition === 'ponderation') ? blocSelection : null;
-    return { idsRetenus, nombreARetenir, methodeSelection, selectionEnPoints };
+    return { idsRetenus, nombreARetenir, methodeSelection, selectionEnPoints, ponderee: _moyennePonderee(details && details.portfolio) };
 }
 
 /** L'indice P que dit la carte « Méthodologie de calcul » : en points, la moyenne du calcul (7 déc. 2026) ; sinon, la
@@ -206,25 +206,32 @@ function _methodologieIndicePDeLaCarte(indiceP, moyenneRetenues, nbRetenus, sans
     return `Indice P = ${formaterPourcentage(indiceP)} — Note du cours à ce jour, pondérée selon la pratique (moyenne des ${retenues} : ${formaterPourcentage(moyenneRetenues)})`;
 }
 
-function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, nbRemis, minimumCompletion) {
+/** #1419 — la note de l'onglet « Cibles » et sa méthode (`ProfilCibles.noteDuCours`) ; null hors « Par standards ». */
+function _noteDesCibles(da) {
+    const note = window.ProfilCibles ? window.ProfilCibles.noteDuCours(da) : null;
+    return note ? Object.assign({ methodologie: `Indice P = ${note.texte || '—'} — ${note.methode}` }, note) : null;
+}
+
+/**
+ * La valeur de la fiche Performance quand elle ne vient pas de l'indice P : un tiret sans note, ou la note des cibles.
+ * @returns {string} HTML ; '' : la fiche écrit l'indice P, comme avant
+ */
+function _valeurPerformanceMobilisation(sansNote, cause, noteCibles, performanceInsuffisante) {
+    // Lot N4 (#713) : une note absente est un tiret, jamais le 0 du stockage ; la cause en bulle.
+    if (sansNote) return `<span class="profil-valeur-grande" style="color: var(--gris-moyen);"${cause ? ` title="${echapperHtml(cause)}"` : ''}>—</span>`;
+    if (noteCibles && noteCibles.texte) return `<strong class="profil-valeur-grande-bleu">${noteCibles.texte}</strong>`;
+    return performanceInsuffisante ? '<span class="profil-valeur-grande" style="color: var(--gris-moyen);">—</span>' : '';
+}
+
+function _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, selection, nbRemis, minimumCompletion, noteCibles = null) {
+    if (noteCibles) return noteCibles.methode;   // #1419 : « Par standards », la note des cibles
     if (performanceInsuffisante) {
         return `Minimum ${minimumCompletion} évaluations requises (${nbRemis}/${minimumCompletion} complétées)`;
     }
     if (!portfolioActif) {
         return 'Performance des productions indépendantes';
     }
-    if (methodeSelection === 'hybride-categories') {
-        const pondSel = configCategories?.selection?.ponderation || 65;
-        const pondObl = configCategories?.obligatoires?.ponderation || 35;
-        return _performanceDeuxBlocs(configCategories?.selection?.regle, nombreARetenir, pondSel, pondObl);   // texte 3.4
-    }
-    const textesPerformance = {
-        'meilleurs': `Performance du portfolio actuel (${nombreARetenir} ${accordTermeProduction('meilleur', nombreARetenir)}, maîtrise de standards)`,
-        'recents': `Performance du portfolio actuel (${nombreARetenir} plus ${accordTermeProduction('recent', nombreARetenir)}, niveau terminal)`,
-        'recents-meilleurs': `Performance du portfolio actuel (${nombreARetenir} ${accordTermeProduction('recent', nombreARetenir)} parmi les ${accordTermeProduction('meilleur', 2)}, hybride)`,
-        'tous': `Performance du portfolio actuel (${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')}, moyenne complète)`
-    };
-    return textesPerformance[methodeSelection] || textesPerformance['meilleurs'];
+    return _texteDeLaPerformance(selection);
 }
 
 function _genererTitreArtefactsRetenusMobilisation(portfolioActif, methodeSelection, nbRetenus, nombreARetenir, configCategories) {
@@ -291,39 +298,35 @@ function _genererBadgesJetonsHTML(evaluations, productions, da) {
     return '<div class="u-flex-gap-8 u-mt-10">' + badgesHTML + '</div>';
 }
 
-// G2-b (#436) : dénominateur de la barre « jetons utilisés ». Valeur historique
-// EFFECTIVE — gelée jusqu'à décision, parce qu'elle sort à l'écran.
-const QUOTA_JETONS_AFFICHE_DEFAUT = 2;
+/**
+ * #1419 (30 déc. 2026, C5) — UN COMPTE PAR SORTE DE JETON, selon la pratique : « Délai : 0 / 2 · Reprise : 1 / 2 ». Clôt la
+ * question laissée ouverte par #436 : le quota était fixe (2) et le numérateur additionnait les sortes, une somme qui ne
+ * veut rien dire. Une sorte non offerte ne paraît pas, sauf si un jeton en est déjà appliqué ; sans maximum, le nombre seul.
+ * @param {Object} statutJetons - `obtenirStatutJetonsEtudiant(da)`
+ * @returns {string[]} en texte brut
+ */
+function _comptesDesJetons(statutJetons) {
+    const offerts = typeof jetonsDeclares === 'function' ? !!jetonsDeclares() : true;
+    return Object.values(statutJetons).filter(s => s.utilises > 0 || (offerts && s.total > 0)).map(s => {
+        const court = s.nom.replace(/^Jeton de /, '');
+        const max = (offerts && Number.isFinite(s.total)) ? ` / ${s.total}` : '';
+        // Insécable partout : sur une carte étroite, la ligne se coupe entre deux sortes, jamais au milieu d'un compte.
+        return `${court.charAt(0).toUpperCase()}${court.slice(1)} : ${s.utilises}${max}`.replace(/ /g, '\u00a0');
+    });
+}
 
 function _genererBlocGestionJetons(statutJetons, evaluations, productions, da) {
-    if (typeof obtenirStatutJetonsEtudiant !== 'function') return '';
-    const totalJetonsUtilisesTousTypes = Object.values(statutJetons).reduce((sum, info) => sum + info.utilises, 0);
-    // G2-b (#436, 9 août 2026) — LECTURE MORTE RETIRÉE, VALEUR PRÉSERVÉE.
-    // Ce quota lisait `configPAN.jetons.nombreParEleve`. Or #328 L2-c a fait de
-    // ce sous-champ un miroir mort : `modalites-evaluation.js` le SUPPRIME
-    // activement au nettoyage. Le module purgeait donc un champ qu'un autre
-    // continuait de lire — la lecture rendait toujours le défaut, 2.
-    //
-    // ⚠ On ne la branche PAS sur `obtenirConfigJetons()` : sa SSOT n'expose
-    // AUCUN quota global, mais des nombres par usage (`delai.nombre`,
-    // `reprise.nombre`). Or le numérateur ici somme TOUS les types. Choisir un
-    // dénominateur est une décision de sens — et elle change une barre de
-    // progression affichée. Question ouverte consignée au BACKLOG (#436).
-    const quotaGlobal = QUOTA_JETONS_AFFICHE_DEFAUT;
+    const comptes = _comptesDesJetons(statutJetons);
+    if (comptes.length === 0) return '';
     return `
-        <!-- Encadré pour le titre et la barre de progression globale -->
+        <!-- Encadré des jetons : un compte par sorte -->
         <div class="profil-encadre-jetons">
-            <div class="profil-encadre-jetons-header">
-                <strong class="profil-encadre-jetons-titre">
-                    Gestion des jetons
-                </strong>
-                <span class="profil-encadre-jetons-compteur">
-                    ${totalJetonsUtilisesTousTypes} / ${quotaGlobal} utilisés
-                </span>
-            </div>
-            <div class="profil-encadre-jetons-barre">
-                <div class="profil-encadre-jetons-progression" style="width: ${(totalJetonsUtilisesTousTypes / quotaGlobal * 100)}%;"></div>
-            </div>
+            <strong class="profil-encadre-jetons-titre">
+                Gestion des jetons
+            </strong>
+            <span class="profil-encadre-jetons-compteur">
+                ${comptes.map(echapperHtml).join(' · ')}
+            </span>
         </div>
 
         <!-- Badges des jetons utilisés -->
@@ -573,6 +576,8 @@ function genererSectionMobilisationEngagement(da) {
     // la liste des artefacts, vide. Les copies comptées, leur poids et P viennent du récit — JAMAIS de `moyenneP`
     // ci-dessus, qui est une moyenne SIMPLE (Grégoire, 18 sept. : « la pondération affectée à chaque travail, pas 50-50 »).
     const recitSOM = _lireRecitSommative(da).recit;
+    // #1419 : en « Par standards », la note vient des cibles et non d'une sélection de productions ; null ailleurs.
+    const noteCibles = _noteDesCibles(da);
     const compteesSOM = recitSOM ? (recitSOM.resultats || []).filter(r => r.sort === 'compte') : [];
     // Lot N4 (#713) — pourquoi la note n'existe pas, quand la pratique le déclare (source unique, portfolio.js).
     const causeNoteAbsente = (indices.noteConstructible === false && typeof causeNoteNonConstructible === 'function')
@@ -591,6 +596,7 @@ function genererSectionMobilisationEngagement(da) {
             <br><br>
             <strong>Performance (P) :</strong> ${recitSOM
                 ? `Indice P = ${formaterPourcentage(indicesSOM.P)} — Moyenne pondérée des ${compteesSOM.length} ${obtenirTermeProduction(compteesSOM.length > 1 ? 'pluriel' : 'singulier')} ${accordTermeProduction('evalue', compteesSOM.length)}, chacune à son poids`
+                : noteCibles ? noteCibles.methodologie
                 : _methodologieIndicePDeLaCarte(indicesPAN.P, moyenneP, nbRetenus, indices.noteConstructible === false)}
         </div>
 
@@ -734,19 +740,16 @@ function genererSectionMobilisationEngagement(da) {
             <div class="profil-carte">
                 <div class="u-flex-between-mb15">
                     <h3 class="profil-section-titre-seul">Performance</h3>
-                    ${indices.noteConstructible === false
-                        // Lot N4 (#713) : une note absente est un tiret, jamais le 0 du stockage ; la cause en bulle.
-                        ? `<span class="profil-valeur-grande" style="color: var(--gris-moyen);"${causeNoteAbsente ? ` title="${echapperHtml(causeNoteAbsente)}"` : ''}>—</span>`
-                        : performanceInsuffisante
-                        ? '<span class="profil-valeur-grande" style="color: var(--gris-moyen);">—</span>'
-                        : genererValeursComparatives(indicesSOM.P, indicesPAN.P, recitSOM ? compteesSOM.length === 0 : aucuneDonneePerformance)}
+                    ${_valeurPerformanceMobilisation(indices.noteConstructible === false, causeNoteAbsente, noteCibles, performanceInsuffisante)
+                        || genererValeursComparatives(indicesSOM.P, indicesPAN.P, recitSOM ? compteesSOM.length === 0 : aucuneDonneePerformance)}
                 </div>
 
                 <!-- Statistiques -->
                 <ul class="profil-liste-simple">
                     <li><strong>• ${recitSOM
                         ? `Moyenne pondérée des ${obtenirTermeProduction('pluriel')} ${accordTermeProduction('evalue', 2)}`
-                        : _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif, methodeSelection, nombreARetenir, configCategories, noteProvisoire.compte, minimumCompletion)}</strong></li>
+                        : _genererTexteMethodePerformanceMobilisation(performanceInsuffisante, portfolioActif,
+                            { methode: methodeSelection, nombre: nombreARetenir, configCategories, ponderee: resultatSelection.ponderee, avecPortfolio: !!portfolio }, noteProvisoire.compte, minimumCompletion, noteCibles)}</strong></li>
                 </ul>
 
                 <hr class="profil-separateur">
@@ -754,8 +757,8 @@ function genererSectionMobilisationEngagement(da) {
                 <!-- Gestion des jetons (prédéfinis + personnalisés). #922 : sous une sommative, seulement si l'élève en a un d'appliqué. -->
                 ${(recitSOM && totalJetonsUtilises === 0) ? '' : _genererBlocGestionJetons(statutJetons, evaluations, productions, da)}
 
-                <!-- Artefacts sélectionnés avec notes (badges colorés avec checkboxes) -->
-                <h4 class="profil-section-titre">
+                <!-- Artefacts sélectionnés avec notes (badges colorés avec checkboxes). #1419 : aucun en « Par standards », où la note ne retient pas de productions. -->
+                ${noteCibles ? '' : `<h4 class="profil-section-titre">
                     ${recitSOM
                         ? `${compteesSOM.length} ${obtenirTermeProduction(compteesSOM.length > 1 ? 'pluriel' : 'singulier')} ${accordTermeProduction('evalue', compteesSOM.length)}`
                         : _genererTitreArtefactsRetenusMobilisation(portfolioActif, methodeSelection, nbRetenus, nombreARetenir, configCategories)}
@@ -841,13 +844,18 @@ function genererSectionMobilisationEngagement(da) {
                     <div class="profil-message-vide u-mb-15">
                         ${accordTermeProduction('aucun', 1, true)} ${obtenirTermeProduction('singulier')} ${accordTermeProduction('evalue', 1)}
                     </div>
-                `}
+                `}`}
             </div>
         </div>
 
     `;
 }
 
+
+/** La carte « Contexte d'apprentissage » : ce qui manque pour le qualifier (`determinerAlerteContextuelle`), ou rien (#1420, 4). */
+function _ligneCeQuiManqueAuContexte(alerte) {
+    return alerte.ceQuiManque ? `<p class="u-texte-09 u-texte-gris" style="line-height: 1.5;">${alerte.ceQuiManque}</p>` : '';
+}
 
 /**
  * La phrase colorée sous le badge du contexte. #821 (15 oct. 2026) : les quatre paliers
@@ -874,6 +882,74 @@ function _ligneDescriptionContexte(alerte) {
 function _pastilleConfidentielVisible(da) {
     if (typeof window.estModeAnonymisation === 'function' && window.estModeAnonymisation()) return false;
     return aDesInfosConfidentielles(da);
+}
+
+/**
+ * Carte RàI — « Progression par critère » : le titre et une ligne par critère. #1420, 7 (30 déc. 2026) : sans critère, le titre
+ * ne paraît plus ; la CAUSE, elle, reste (#550 : une liste muette se lisait « rien à signaler »).
+ * @returns {string} HTML, ou '' quand il n'y a ni critère ni cause à nommer
+ */
+function _progressionParCritereHTML(da, criteres, lectureGrille, directionsCriteres) {
+    if (criteres.length === 0) {
+        return lectureGrille.message
+            ? `<p class="profil-texte-paragraphe u-texte-gris" style="margin-top: 12px; font-style: italic;">${echapperHtml(lectureGrille.message)}${window.lienChoisirGrilleDepistage(lectureGrille)}</p>`
+            : '';
+    }
+    // ⚠⚠ #542 lot 3, pas 3c-2 — LE NIVEAU D'UN CRITÈRE VIENT DE
+    // L'ÉCHELLE, PLUS D'UN TERNAIRE.
+    //
+    // Ce qui vivait ici, en clair :
+    //     pct >= 85 ? 'E' : pct >= 75 ? 'M' : pct >= 65 ? 'D' : 'I'
+    // Le jumeau exact de celui que le pas 3c-1 a retiré de la
+    // performance globale, dans le même fichier, à soixante lignes
+    // d'écart.
+    //
+    // ⮕ MAIS LA SOURCE DE L'ÉCHELLE N'EST PAS LA MÊME, et c'est le
+    // point de ce pas. Grégoire a tranché le 27 août : « c'est la
+    // pratique de notation qui établit la note GLOBALE de l'élève ».
+    // La note globale, donc — pas les critères. Un critère est évalué
+    // PAR l'échelle de la grille, quelle que soit la pratique : même
+    // en sommative, chaque critère reçoit un niveau avant d'être
+    // converti en note. On demande donc l'échelle aux ÉVALUATIONS,
+    // pas à la pratique.
+    //
+    // ⮕ UNE SEULE RÉSOLUTION POUR TOUTE LA LISTE, hors de la boucle :
+    // la refaire par critère coûterait N lectures de la base pour un
+    // résultat identique.
+    const lectureCriteres = (typeof obtenirEchelleCommuneDesEvaluations === 'function')
+        ? obtenirEchelleCommuneDesEvaluations(da)
+        : { echelle: null, raison: 'helper-absent', message: '' };
+
+    const lignes = criteres.map(c => {
+        const pct = c.valeur * 100;
+        const niveauCritere = lectureCriteres.echelle
+            ? situerPourcentageDansEchelle(pct, lectureCriteres.echelle)
+            : null;
+        // Même règle qu'au pas 3c-1 : le niveau se lit, SOLO explique
+        // au survol. Sans niveau, le pourcentage porte la raison —
+        // et elle est la même pour toute la liste, d'où un seul
+        // message plutôt qu'un par ligne. #1117, suite : le survol
+        // est composé par `survolNiveauAtteint`, qui lit le réglage.
+        const survolCritere = niveauCritere
+            ? survolNiveauAtteint(niveauCritere)
+            : (lectureCriteres.message || '');
+        const codeCritere = niveauCritere
+            ? `<span title="${echapperHtml(survolCritere)}">${echapperHtml(String(niveauCritere.code))}</span> `
+            : '';
+        const survolPct = niveauCritere ? '' : ` title="${echapperHtml(survolCritere)}"`;
+
+        // #553 — `calculerDirectionsCriteres` indexe par le nom normalisé ENTIER :
+        // le rabotage vers « francais » qui vivait ici ne trouvait jamais la
+        // direction d'un critère « Français… ».
+        const dir = directionsCriteres ? directionsCriteres[c.cleNormalisee] : null;
+        const symbDir = dir && dir.symbole ? ' ' + dir.symbole : '';
+        return `<li>${echapperHtml(c.nom)} : ${codeCritere}<span${survolPct}>${formaterPourcentage(pct, 0)}</span>${symbDir}</li>`;
+    }).join('');
+
+    return `<p class="profil-texte-paragraphe" style="margin-top: 12px;"><strong>Progression par critère :</strong> <span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal;">(moyennes sur ${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')})</span></p>
+                <ul style="margin-left: 20px; color: var(--gris-fonce); font-size: var(--taille-controle);">
+                    ${lignes}
+                </ul>`;
 }
 
 /**
@@ -1136,6 +1212,12 @@ function genererSectionAccompagnement(da) {
                     <strong>Performance globale (P) :</strong> ${(() => {
                         const pct = indices.P;
 
+                        // #1419, #1421 : « Par standards », la note de l'onglet « Cibles » ; provisoire, elle se dit telle, quand le niveau la lit.
+                        const noteCibles = _noteDesCibles(da);
+                        const lue = { texte: noteCibles && (noteCibles.texte || (niveauRai.noteProvisoire ? echapperHtml(noteCibles.provisoire) : '')) };
+                        if (lue.texte) {
+                            return `${lue.texte}<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${noteCibles.methode}</span>`;
+                        }
                         // Lot N4 (#713) — UNE NOTE ABSENTE S'ÉCRIT « — », AVEC SA CAUSE. `indices.P` vaut alors le 0
                         // du stockage (#394) : l'écrire ici donnait « 0% » sous une note qui n'existe pas.
                         if (indices.noteConstructible === false) {
@@ -1183,22 +1265,14 @@ function genererSectionAccompagnement(da) {
                         // avertissement permanent le laisserait croire.
                         const survolPourcentage = niveauGlobal ? '' : ` title="${echapperHtml(survolNiveau)}"`;
 
-                        // Obtenir la configuration pour afficher le nombre d'artefacts retenus
-                        const config = db.getSync(cle('modalitesEvaluation'), null) || {};
-                        // #328 L2-b2 : type dérivé de la SSOT (helper D2). Lot N1b : plus de défaut — null sans pratique.
+                        // #1419 : la méthode et le nombre viennent du calcul, là où la carte de la note les lit. Avant : un vieux
+                        // réglage du trimestre (`modalitesEvaluation`), d'où « les 3 meilleurs » quand la pratique en retient 6.
                         const pratique = (typeof obtenirTypePratiqueActive === 'function' ? obtenirTypePratiqueActive() : null);
-
-                        let noteExplicative = '';
-                        if (pratique === 'standards') {
-                            const nombreARetenir = config.nombreARetenir || 3;
-                            const methodeSelection = config.methodeSelectionArtefacts || 'meilleurs';
-                            const methodeTexte = methodeSelection === 'meilleurs' ? 'meilleurs' :
-                                               methodeSelection === 'recents' ? 'plus récents' :
-                                               methodeSelection === 'recents-meilleurs' ? 'meilleurs récents' : 'tous';
-                            noteExplicative = `<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">Calculée sur les ${nombreARetenir} ${methodeTexte} artefacts</span>`;
-                        } else {
-                            noteExplicative = `<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">Calculée sur toutes les évaluations</span>`;
-                        }
+                        const phraseCalcul = pratique === 'standards'
+                            ? _phraseCalculeeSur(_lireNotePourPanneauHabiletes(da, obtenirDonneesSelonMode('productions') || []))
+                            : 'Calculée sur toutes les évaluations';
+                        const noteExplicative = phraseCalcul
+                            ? `<span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal; display: block; margin-top: 2px;">${phraseCalcul}</span>` : '';
 
                         const termeArtefact = nbTotalArtefacts > 1 ? obtenirTermeProduction('pluriel') : obtenirTermeProduction('singulier');
                         // #706 — ce que la note n'a pas compté, dit à côté du chiffre.
@@ -1208,74 +1282,7 @@ function genererSectionAccompagnement(da) {
                     })()}
                 </p>
 
-                <p class="profil-texte-paragraphe" style="margin-top: 12px;"><strong>Progression par critère :</strong> <span class="u-texte-petit u-texte-gris-clair" style="font-weight: normal;">(moyennes sur ${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')})</span></p>
-                <ul style="margin-left: 20px; color: var(--gris-fonce); font-size: var(--taille-controle);">
-                    ${(() => {
-                        // ⚠⚠ #542 lot 3, pas 3c-2 — LE NIVEAU D'UN CRITÈRE VIENT DE
-                        // L'ÉCHELLE, PLUS D'UN TERNAIRE.
-                        //
-                        // Ce qui vivait ici, en clair :
-                        //     pct >= 85 ? 'E' : pct >= 75 ? 'M' : pct >= 65 ? 'D' : 'I'
-                        // Le jumeau exact de celui que le pas 3c-1 a retiré de la
-                        // performance globale, dans le même fichier, à soixante lignes
-                        // d'écart.
-                        //
-                        // ⮕ MAIS LA SOURCE DE L'ÉCHELLE N'EST PAS LA MÊME, et c'est le
-                        // point de ce pas. Grégoire a tranché le 27 août : « c'est la
-                        // pratique de notation qui établit la note GLOBALE de l'élève ».
-                        // La note globale, donc — pas les critères. Un critère est évalué
-                        // PAR l'échelle de la grille, quelle que soit la pratique : même
-                        // en sommative, chaque critère reçoit un niveau avant d'être
-                        // converti en note. On demande donc l'échelle aux ÉVALUATIONS,
-                        // pas à la pratique.
-                        //
-                        // ⮕ UNE SEULE RÉSOLUTION POUR TOUTE LA LISTE, hors de la boucle :
-                        // la refaire par critère coûterait N lectures de la base pour un
-                        // résultat identique.
-                        const lectureCriteres = (typeof obtenirEchelleCommuneDesEvaluations === 'function')
-                            ? obtenirEchelleCommuneDesEvaluations(da)
-                            : { echelle: null, raison: 'helper-absent', message: '' };
-
-                        // ⮕ #550 — UNE LISTE VIDE NE DIT RIEN, ET C'EST CE QUI A
-                        // ÉTÉ VÉCU. Le 27 août au matin, ce bloc était vide chez
-                        // Grégoire : aucune ligne, aucun message, aucune cause.
-                        // Une liste vide se lit comme « rien à signaler » alors
-                        // qu'elle voulait dire « je n'ai aucun critère ».
-                        if (criteres.length === 0) {
-                            return '<li class="u-texte-gris" style="list-style: none; margin-left: -20px; font-style: italic;">'
-                                + echapperHtml(lectureGrille.message
-                                    || 'Aucun critère à afficher pour l\'instant.')
-                                + window.lienChoisirGrilleDepistage(lectureGrille)
-                                + '</li>';
-                        }
-
-                        return criteres.map(c => {
-                            const pct = c.valeur * 100;
-                            const niveauCritere = lectureCriteres.echelle
-                                ? situerPourcentageDansEchelle(pct, lectureCriteres.echelle)
-                                : null;
-                            // Même règle qu'au pas 3c-1 : le niveau se lit, SOLO explique
-                            // au survol. Sans niveau, le pourcentage porte la raison —
-                            // et elle est la même pour toute la liste, d'où un seul
-                            // message plutôt qu'un par ligne. #1117, suite : le survol
-                            // est composé par `survolNiveauAtteint`, qui lit le réglage.
-                            const survolCritere = niveauCritere
-                                ? survolNiveauAtteint(niveauCritere)
-                                : (lectureCriteres.message || '');
-                            const codeCritere = niveauCritere
-                                ? `<span title="${echapperHtml(survolCritere)}">${echapperHtml(String(niveauCritere.code))}</span> `
-                                : '';
-                            const survolPct = niveauCritere ? '' : ` title="${echapperHtml(survolCritere)}"`;
-
-                            // #553 — `calculerDirectionsCriteres` indexe par le nom normalisé ENTIER :
-                            // le rabotage vers « francais » qui vivait ici ne trouvait jamais la
-                            // direction d'un critère « Français… ».
-                            const dir = directionsCriteres ? directionsCriteres[c.cleNormalisee] : null;
-                            const symbDir = dir && dir.symbole ? ' ' + dir.symbole : '';
-                            return `<li>${echapperHtml(c.nom)} : ${codeCritere}<span${survolPct}>${formaterPourcentage(pct, 0)}</span>${symbDir}</li>`;
-                        }).join('');
-                    })()}
-                </ul>
+                ${_progressionParCritereHTML(da, criteres, lectureGrille, directionsCriteres)}
 
                 <div class="profil-separateur-section"></div>
 
@@ -1283,7 +1290,7 @@ function genererSectionAccompagnement(da) {
                     ${niveauRai.pattern}
                 </div>
 
-                <p class="profil-texte-detail">${niveauRai.description}</p>
+                <p class="profil-texte-detail">${echapperHtml(niveauRai.description)}</p>
                 ${niveauRai.defi !== 'Aucun' ? `<p class="u-texte-09 u-texte-gris" style="margin-top: 8px;"><strong>Défi principal :</strong> ${echapperHtml(niveauRai.defi)}</p>${(window.ProfilForcesDefis && Array.isArray(niveauRai.defiCriteres)) ? window.ProfilForcesDefis.criteresNourrisHTML(niveauRai.defiCriteres) : ''}` : ''}
                 <!-- #1084, 7.19 : la cause « Décrochage » (statut de la fiche, #554) se lit ici. Mots validés par Grégoire, 10 déc. 2026. -->
                 ${eleveEnDecrochage(da) ? `<p class="u-texte-09 u-texte-gris" style="margin-top: 8px;"><strong>Décrochage :</strong> la mobilisation passe avant les critères.</p>` : ''}
@@ -1318,15 +1325,13 @@ function genererSectionAccompagnement(da) {
 
                 <p class="profil-texte-paragraphe">
                     <strong>Complétion (C) :</strong> ${alerteContexte.C}
-                </p>
+                </p>${window.MoyenneDuGroupe.ligneDuContexte(da, indices, alerteContexte.niveau === 'attente')}
 
                 <div class="profil-separateur-section"></div>
 
                 ${_ligneDescriptionContexte(alerteContexte)}
 
-                <p class="u-texte-09 u-texte-gris" style="line-height: 1.5;">
-                    ${alerteContexte.recommandation}
-                </p>
+                ${_ligneCeQuiManqueAuContexte(alerteContexte)}
 
                 <div class="profil-separateur-section"></div>
 
@@ -2011,30 +2016,26 @@ function mentionCompensation(absence) {
 // et par `tableau-bord-apercu.js`. Son CSS `.carte-cible-*` est parti avec elle.
 
 /**
- * Génère une section collapsible avec header cliquable
+ * Génère une section repliable, fermée au départ, avec un bouton en tête
  * @param {string} id - ID unique de la section (sans préfixe 'section-')
  * @param {string} titre - Titre affiché dans le header
  * @param {string} contenu - HTML du contenu de la section
- * @param {boolean} ouvert - Si true, section ouverte par défaut
  * @returns {string} - HTML de la section collapsible
  */
-function genererSectionCollapsible(id, titre, contenu, ouvert = false) {
+function genererSectionCollapsible(id, titre, contenu) {
     const sectionId = `section-${id}`;
     const contentId = `content-${id}`;
     const chevronId = `chevron-${id}`;
 
     return `
         <div class="section-collapsible" id="${sectionId}">
-            <div class="section-collapsible-header" data-action="toggleSectionCollapsible" data-param="${sectionId}">
-                <div class="section-collapsible-titre">
+            <button type="button" class="section-collapsible-header" data-action="toggleSectionCollapsible" data-param="${sectionId}" aria-expanded="false">
+                <span class="section-collapsible-titre">
                     ${titre}
-                </div>
-                <div class="section-collapsible-toggle">
-                    <span>Voir</span>
-                    <span class="chevron${ouvert ? ' expanded' : ''}" id="${chevronId}">▼</span>
-                </div>
-            </div>
-            <div class="section-collapsible-content${ouvert ? ' expanded' : ''}" id="${contentId}">
+                </span>
+                <span class="chevron" id="${chevronId}" aria-hidden="true">▼</span>
+            </button>
+            <div class="section-collapsible-content" id="${contentId}" hidden>
                 ${contenu}
             </div>
         </div>
@@ -2057,8 +2058,25 @@ function toggleSectionCollapsible(sectionId) {
         return;
     }
 
-    content.classList.toggle('expanded');
-    chevron.classList.toggle('expanded');
+    content.hidden = !content.hidden;
+    chevron.classList.toggle('expanded', !content.hidden);
+    document.querySelector(`#${sectionId} .section-collapsible-header`).setAttribute('aria-expanded', String(!content.hidden));
+    if (!content.hidden) _dessinerLaProgression(content);
+}
+
+/** #1423 : « Progression temporelle ACP », au bas d'« Engagement ACP », fermée au départ. */
+function _progressionRepliee(da) {
+    if (obtenirPreference('depistageAcp') === false) return '';
+    return genererSectionCollapsible('progression-acp', '<span data-tooltip="profil-progression">Progression temporelle ACP</span>', genererSectionProgression(da));
+}
+
+/** Dans une section fermée, Chart.js mesurerait une largeur nulle : le graphique se crée à la première ouverture, puis se remesure. */
+function _dessinerLaProgression(contenu) {
+    const canvas = contenu.querySelector('canvas[data-progression]');
+    if (!canvas) return;
+    const graphique = Chart.getChart(canvas);
+    if (graphique) graphique.resize();
+    else creerGraphiqueIndividuel(canvas.id, canvas.dataset.progression);
 }
 
 /**
@@ -2084,7 +2102,7 @@ window.profilActuelDA = null;
  * Variable globale pour mémoriser la section active du profil (Beta 90)
  * Permet de conserver la même section lors de la navigation entre étudiants
  */
-let sectionProfilActive = 'productions'; // Par défaut: Productions
+let sectionProfilActive = null; // Rien de cliqué : le premier onglet de la famille (ORDRE_DES_SECTIONS_PAR_FAMILLE)
 
 /**
  * Change la section affichée sous la rangée du profil.
@@ -2423,9 +2441,7 @@ const SECTIONS_PROFIL = [
     { id: 'cibles',         libelle: 'Cibles',                      titre: 'Cibles et note',              infobulle: '',                      aide: null,             pref: 'ciblesActif',
       contenu: (da) => window.ProfilCibles.panneau(da) },
     { id: 'mobilisation',   libelle: 'Engagement ACP',              titre: 'Engagement ACP',              infobulle: 'profil-mobilisation',   aide: 'mobilisation',   pref: 'engagementVisible',
-      contenu: (da) => genererSectionMobilisationEngagement(da) },
-    { id: 'progression',    libelle: 'Progression temporelle ACP',  titre: 'Progression temporelle ACP',  infobulle: 'profil-progression',    aide: null,             pref: 'progressionVisible',
-      contenu: (da) => genererSectionProgression(da) },
+      contenu: (da) => genererSectionMobilisationEngagement(da) + _progressionRepliee(da) },   // #1423 : la Progression n'a plus son onglet
     { id: 'performance',    libelle: 'Développement des habiletés', titre: 'Développement des habiletés', infobulle: 'profil-habiletes',      aide: 'performance',    pref: 'developpementVisible',
       contenu: (da) => genererSectionPerformance(da) },
     // Lot A de la 1.275 (14 déc. 2026) : « Traces d'apprentissage », dans toutes les pratiques, à la place de l'onglet
@@ -2442,12 +2458,22 @@ const SECTIONS_PROFIL = [
 ];
 
 /**
+ * #1420 (30 déc. 2026, dépistage lot 2) — L'ORDRE DE DÉPART SELON LA FAMILLE de la pratique active (la famille AFFICHÉE,
+ * `familleDeduiteDeLaPratiqueActive().cle` : `standards` = « Hybride », `cibles` = « Par standards »). Ces sections passent
+ * devant, dans cet ordre ; les autres gardent à leur suite celui de `SECTIONS_PROFIL` : aucune ne peut disparaître. Une
+ * famille absente d'ici garde l'ordre de la table.
+ */
+const ORDRE_DES_SECTIONS_PAR_FAMILLE = {
+    standards: ['productions', 'performance'],
+    cibles: ['cibles', 'performance', 'traces', 'productions']
+};
+
+/**
  * HELPER : les préférences qui montrent ou cachent des sections du profil.
  */
 function _lirePrefsProfil() {
     return {
         engagementVisible:    obtenirPreference('depistageAcp') !== false,
-        progressionVisible:   obtenirPreference('afficherGraphiques') !== false,
         developpementVisible: obtenirPreference('afficherDeveloppementHabiletes') !== false,
         // DEN couche 2 (#318) : section « Jugement » visible seulement quand la
         // pratique active du groupe-cours est une dénotation (note saisie).
@@ -2464,15 +2490,19 @@ function _lirePrefsProfil() {
 }
 
 function _sectionsProfilVisibles(prefs) {
-    return SECTIONS_PROFIL.filter(def => !def.pref || prefs[def.pref]);
+    const famille = (typeof familleDeduiteDeLaPratiqueActive === 'function') ? familleDeduiteDeLaPratiqueActive() : null;
+    const devant = (famille && ORDRE_DES_SECTIONS_PAR_FAMILLE[famille.cle]) || [];
+    const rang = (def) => (devant.includes(def.id) ? devant.indexOf(def.id) : devant.length);
+    return SECTIONS_PROFIL.filter(def => !def.pref || prefs[def.pref]).sort((a, b) => rang(a) - rang(b));   // tri stable
 }
 
 /**
- * HELPER : la section demandée si elle est visible, sinon Productions. Le bouton marqué est
+ * HELPER : la section demandée si elle est visible, sinon la première de la famille (rien de cliqué compris). Le bouton marqué est
  * toujours celui de la section rendue. `sectionProfilActive` garde la demande, pour l'élève suivant.
  */
 function _resoudreSectionProfil(section, prefs) {
-    return _sectionsProfilVisibles(prefs).find(def => def.id === section) || SECTIONS_PROFIL[0];
+    const visibles = _sectionsProfilVisibles(prefs);
+    return visibles.find(def => def.id === section) || visibles[0];
 }
 
 /**
@@ -2490,9 +2520,15 @@ function _rendreSectionProfil(def, da) {
             ${aide}
         </div>
         <div class="profil-contenu-body">
+            ${_carteDesConstats(def, da)}
             ${def.contenu(da)}
         </div>
     `;
+}
+
+/** #1422 : la carte « Constats », en haut du premier onglet de la famille (Productions ; Cibles en « Par standards »). */
+function _carteDesConstats(def, da) {
+    return _sectionsProfilVisibles(_lirePrefsProfil())[0].id === def.id ? window.ConstatsAffichage.carte(da) : '';
 }
 
 /**
@@ -2593,8 +2629,8 @@ function afficherProfilComplet(daOuEl) {
     // 4. Préférences UI (sections visibles)
     const prefs = _lirePrefsProfil();
 
-    // 5. Section + contenu (Beta 90 : section mémorisée ou 'productions' par défaut)
-    const def = _resoudreSectionProfil(sectionProfilActive || 'productions', prefs);
+    // 5. Section + contenu (section mémorisée, ou la première de la famille)
+    const def = _resoudreSectionProfil(sectionProfilActive, prefs);
 
     // #1151 — le rendu remplace la rangée : la flèche qui avait le focus le garde (‹ › au clavier).
     const actif = document.activeElement;
@@ -2788,6 +2824,8 @@ function _celluleNoteProfil(ligne) {
     const norme = _celluleNoteNorme(ligne);
     if (norme) return norme;
     if (ligne.travailEnCours) return '<span class="badge-jeton badge-jeton-incomplet">Incomplet ; travail en cours</span>';
+    // #1419 (C2) : pas de copie évaluée, mais un niveau inscrit à une cible pour cette production.
+    if (ligne.niveauInscrit) return '<span class="u-texte-gris">Niveau inscrit</span>';
     const nonRemis = '<span class="badge-non-remis-wrapper"><span class="badge-jeton-titre">Non remis</span></span>';
     if (ligne.statutRemise === 'non-remis' || ligne.statutRemise === 'retard') return nonRemis;
     if (ligne.estNonRecevable) {
@@ -2918,13 +2956,16 @@ function genererSectionProductions(da) {
     // 11 nov. 2026 (Grégoire) : la colonne « Note » suit les normes du tableau de notation (js/tableau-notation.js,
     // `normeDeLEleve`) ; hors standards et spécifications, `norme` est null et la colonne ne change pas.
     const norme = _normeDuProfil(da);
+    const moyennes = window.MoyenneDuGroupe.parTravail();   // #1423 : vide quand la case est éteinte
     const lignes = productionsAEvaluer.map((production, index) => {
         const evaluation = _trouverEvaluationActive(evaluationsEleve, production.id);
         const indexArtefact = _rangsProductions[production.id] || (index + 1);
         const ligne = evaluation
             ? _construireLigneProductionEvaluee(production, evaluation, indexArtefact)
             : _construireLigneProductionNonRemise(production, indexArtefact);
+        ligne.moyenneDuGroupe = moyennes.get(production.id);
         ligne.norme = _normeDeLaProduction(norme, production);
+        ligne.niveauInscrit = !evaluation && !!(window.ProfilCibles && window.ProfilCibles.niveauInscrit(da, production.id));
         return ligne;
     });
 
@@ -3131,9 +3172,10 @@ function genererSectionProductions(da) {
                     </div>
                 </div>` : '';
 
+            const mots = _motsDuPool(productions);   // #1420
             const formuleClassique = terminal.present
                 ? `${_motDeLaFormule(detailsNoteFinale)} pondérée (${formaterPourcentage(portfolio.ponderationNormalisee)} + ${formaterPourcentage(terminal.ponderationNormalisee)} = 100\u00a0%)`
-                : `${_motDeLaFormule(detailsNoteFinale)} (portfolio à 100\u00a0%)`;
+                : `${_motDeLaFormule(detailsNoteFinale)} (${mots.enToutesLettres} à 100\u00a0%)`;
 
             htmlNoteFinale = `
             <!-- Note finale de session (classique) -->
@@ -3149,7 +3191,7 @@ function genererSectionProductions(da) {
                 <div class="note-finale-grid${terminal.present ? '' : ' note-finale-grid-single'}">
                     <div class="note-finale-composante ${portfolio.plafonnement ? 'note-finale-composante-plafonnee' : ''}">
                         <div class="note-finale-composante-titre">
-                            Portfolio (${portfolio.nombreRetenus} ${portfolio.methodeSelection} ${obtenirTermeProduction('pluriel')} sur ${portfolio.nombreEvalues} ${accordTermeProduction('evalue', portfolio.nombreEvalues)})
+                            ${mots.titre} (${_compteDesRetenues(portfolio)})
                         </div>
                         <div class="note-finale-artefacts">${listeArtefacts}</div>
                         ${portfolio.plafonnement ? `
@@ -3176,7 +3218,7 @@ function genererSectionProductions(da) {
                     <div class="note-finale-formule">${formuleClassique}</div>
                     ${_totalCarteNote(detailsNoteFinale)}
                     ${_phraseEvaluationsEcartees(detailsNoteFinale.ecartees, 'note-finale-message-provisoire')}
-                    ${detailsNoteFinale.estProvisoire && terminal.present && !causeNoteAbsente ? '<div class="note-finale-message-provisoire">Basée uniquement sur le portfolio (évaluation terminale non complétée)</div>' : ''}
+                    ${detailsNoteFinale.estProvisoire && terminal.present && !causeNoteAbsente ? '<div class="note-finale-message-provisoire">Basée uniquement sur ' + mots.article + ' ' + mots.enToutesLettres + ' (évaluation terminale non complétée)</div>' : ''}
                 </div>
             </div>
             `;
@@ -3228,7 +3270,7 @@ function genererSectionProductions(da) {
                                     ${badgeJeton}
                                 </td>
                                 <td style="padding: 12px; text-align: center;">
-                                    ${_celluleNoteProfil(ligne)}
+                                    ${_celluleNoteProfil(ligne)}${window.MoyenneDuGroupe.sousLaNote(ligne.moyenneDuGroupe)}
                                 </td>
                                 <td style="padding: 12px; text-align: center; color: var(--gris-moyen);">${ligne.date}</td>
                                 <td style="padding: 12px; text-align: center; white-space: nowrap;">
@@ -3352,9 +3394,6 @@ function genererBandeauContexteProfil() {
 }
 
 function genererSectionProgression(da) {
-    if (typeof obtenirPreference === 'function' && obtenirPreference('afficherGraphiques') === false) {
-        return '';
-    }
     // Vérifier si le module de captures existe
     if (typeof obtenirSnapshotsEtudiant !== 'function') {
         return `
@@ -3411,7 +3450,7 @@ function genererSectionProgression(da) {
                     P sans reprises
                 </label>` : '';
 
-    const html = `
+    return `
         <div class="profil-zone-moyenne-bleu">
             <!-- Légende des indices -->
             <div style="background: var(--surface-conteneur, #142428); padding: 12px 20px; border-radius: 6px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
@@ -3437,22 +3476,11 @@ function genererSectionProgression(da) {
 
             <!-- Canvas pour le graphique Chart.js -->
             <div style="background: var(--surface-conteneur, #142428); padding: 20px; border-radius: 6px; height: 450px;">
-                <canvas id="${canvasId}"></canvas>
+                <canvas id="${canvasId}" data-progression="${echapperHtml(da)}"></canvas>
             </div>
         </div>
     `;
 
-    // Utiliser setTimeout pour créer le graphique après l'insertion du DOM
-    setTimeout(() => {
-        if (typeof creerGraphiqueIndividuel === 'function') {
-            const canvas = document.getElementById(canvasId);
-            if (canvas) {
-                creerGraphiqueIndividuel(canvasId, da);
-            }
-        }
-    }, 100);
-
-    return html;
 }
 
 
@@ -3491,25 +3519,18 @@ function _genererGraphiqueCriteresHTML(da) {
         return '';
     }
     const canvasIdCriteres = `graphique-criteres-${da}`;
-    // #1055 : sans le travail diagnostique — il ne trace pas la progression de l'élève.
-    const evaluations = window.ProductionDiagnostique.filtrerEvaluations(
-        obtenirDonneesSelonMode('evaluationsSauvegardees') || [], obtenirDonneesSelonMode('productions') || []);
-    const evaluationsAvecCriteres = evaluations.filter(e =>
-        e.etudiantDA === da &&
-        !e.remplaceeParId &&
-        e.criteres &&
-        Array.isArray(e.criteres) &&
-        e.criteres.length > 0
-    );
-    if (evaluationsAvecCriteres.length === 0) return '';
+    // #1420 (30 déc. 2026) : la même lecture que le graphique. Rien à lire, ou rien qui atteigne trois valeurs : la page le
+    // dit, sans canvas, donc sans graphique.
+    const F = window.ProfilForcesDefis;
+    const donnees = window.obtenirDonneesCriteres(da);
+    if (!donnees) return F.pageVideCriteresHTML(da);
+    if (donnees.traces.length === 0) return F.evolutionEnAttenteHTML(donnees, window.messageSansValeurConvertible(donnees.sansValeurConvertible, donnees.enCibles));
 
-    // Critères uniques pour la légende : la même liste que le graphique (27 nov. 2026).
-    const criteresUniques = window.criteresDistinctsDesEvaluations(evaluationsAvecCriteres);
     const COULEURS_CRITERES = [
         '#E91E63', '#9C27B0', '#3F51B5', '#00BCD4',
         '#4CAF50', '#FF9800', '#795548', '#607D8B'
     ];
-    const legendeHTML = criteresUniques.map((critere, index) => {
+    const legendeHTML = donnees.traces.map((critere, index) => {
         const couleur = COULEURS_CRITERES[index % COULEURS_CRITERES.length];
         // #1321 (27 nov. 2026) : le nom vient d'une grille, parfois importée (règle de sécurité n° 1). Échappé dans le texte
         // ET dans l'attribut : le navigateur rend le nom exact à `dataset.critere`, que la bascule compare au nom de la courbe.
@@ -3536,7 +3557,7 @@ function _genererGraphiqueCriteresHTML(da) {
         <div class="profil-zone-moyenne-bleu" style="margin-bottom: 20px;">
             <!-- Légende des critères -->
             <div style="background: var(--surface-conteneur, #142428); padding: 12px 20px; border-radius: 6px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-                <span style="font-weight: 600; color: var(--gris-fonce);">Critères :</span>
+                <span style="font-weight: 600; color: var(--gris-fonce);">${F.legendeEvolution(donnees)}</span>
                 ${legendeHTML}
                 ${genererBandeauContexteProfil()}
             </div>
@@ -3547,6 +3568,7 @@ function _genererGraphiqueCriteresHTML(da) {
             <div style="background: var(--surface-conteneur, #142428); padding: 20px; border-radius: 6px; height: 450px;">
                 <canvas id="${canvasIdCriteres}"></canvas>
             </div>
+            ${F.comptesEvolutionHTML(donnees.insuffisants)}
         </div>
     `;
 }
@@ -3611,12 +3633,74 @@ function _tournureDeLaRegle(regle, n) {
 
 /**
  * RETOUCHES DE LA 1.262 (texte 3.4, tranché par Cowork le 2 déc. 2026) — la performance d'une pratique à deux blocs :
- * « Performance du portfolio actuel (bloc Sélection : les 3 plus récentes, 65 % ; bloc Obligatoires, 35 %) ». Avant :
+ * « Performance du portfolio actuel (bloc Sélection : les 3 plus récentes, 65 % ; bloc Obligatoires, 35 %) ». Sans production
+ * « Portfolio » au cours : « Performance des productions retenues » (#1420). Avant :
  * « (3 meilleures Sélection 65 % + Obligatoires 35 %) », faux sous les autres règles que « Les meilleures ».
  */
-function _performanceDeuxBlocs(regle, nombreARetenir, pondSel, pondObl) {
-    return `Performance du portfolio actuel (bloc Sélection : ${echapperHtml(_tournureDeLaRegle(regle, nombreARetenir))}, `
+function _performanceDeuxBlocs(regle, nombreARetenir, pondSel, pondObl, avecPortfolio) {
+    return `Performance ${avecPortfolio ? 'du portfolio actuel' : _duPoolRetenu()} (bloc Sélection : ${echapperHtml(_tournureDeLaRegle(regle, nombreARetenir))}, `
         + `${formaterPourcentage(pondSel)} ; bloc Obligatoires, ${formaterPourcentage(pondObl)})`;
+}
+
+/* ===== #1420 (30 déc. 2026) — LES MOTS DE LA SÉLECTION (P4 à P8, PROPOSÉS à Grégoire : rapport du lot 2) =====
+   « Portfolio » ne s'écrit que si le cours a une production de ce type : le mot vient alors de l'enseignant·e. « Maîtrise
+   de standards », « niveau terminal », « hybride » et « moyenne complète » quittent ces phrases. Une seule table, pour la
+   carte « Engagement », le panneau « Développement des habiletés » et la carte de la note. */
+
+/** Le nom de ce que la note retient, pour la carte de la note : « portfolio », ou « productions retenues ». */
+function _motsDuPool(productions) {
+    const avecPortfolio = (productions || []).some(p => p && p.type === 'portfolio');
+    const nom = avecPortfolio ? 'portfolio' : `${obtenirTermeProduction('pluriel')} ${accordTermeProduction('retenu', 2)}`;
+    return { enToutesLettres: nom, titre: nom.charAt(0).toUpperCase() + nom.slice(1), article: avecPortfolio ? 'le' : 'les' };
+}
+
+/** « des productions retenues », « des artefacts retenus ». */
+function _duPoolRetenu() {
+    return `des ${obtenirTermeProduction('pluriel')} ${accordTermeProduction('retenu', 2)}`;
+}
+
+/** Le calcul a-t-il pondéré ce qu'il a retenu (en points, ou « selon la pondération de chaque production ») ? Lu dans ses blocs, jamais redéduit. */
+function _moyennePonderee(portfolio) {
+    const blocs = (portfolio && portfolio.blocs) || {};
+    return [blocs.selection, blocs.obligatoires].some(b => !!b && b.repartition === 'ponderation');
+}
+
+/** « 6 meilleures », « 6 plus récentes », « 6 récentes parmi les meilleures » ; « tous » : le nombre seul. */
+function _nSelonLaMethode(methode, n) {
+    if (methode === 'tous') return String(n);
+    if (methode === 'recents') return `${n} plus ${accordTermeProduction('recent', n)}`;
+    if (methode === 'recents-meilleurs') return `${n} ${accordTermeProduction('recent', n)} parmi les ${accordTermeProduction('meilleur', 2)}`;
+    return `${n} ${accordTermeProduction('meilleur', n)}`;
+}
+
+/** P4 à P7 : ce que la performance additionne. Un seul résultat à retenir n'a pas de moyenne : il se nomme. */
+function _moyenneDeLaSelection(methode, n, ponderee) {
+    const moyenne = ponderee ? 'Moyenne pondérée' : 'Moyenne';
+    const [un, des] = [obtenirTermeProduction('singulier'), obtenirTermeProduction('pluriel')];
+    const recents = accordTermeProduction('recent', n), meilleurs = accordTermeProduction('meilleur', 2);
+    if (methode === 'tous') return `${moyenne} de ${accordTermeProduction('tous', 2)} les ${des}`;
+    if (methode === 'recents') return n > 1 ? `${moyenne} des ${n} ${des} les plus ${recents}` : `${un} ${genreTermeProduction() === 'f' ? 'la' : 'le'} plus ${recents}`;
+    if (methode === 'recents-meilleurs') return n > 1 ? `${moyenne} de ${n} ${des} ${recents} parmi les ${meilleurs}` : `${un} ${recents} parmi les ${meilleurs}`;
+    return n > 1 ? `${moyenne} des ${n} ${meilleurs} ${des}` : `${accordTermeProduction('meilleur', 1)} ${un}`;
+}
+
+/**
+ * La phrase de la performance.
+ * @param {{methode:string, nombre:number, configCategories:(Object|null), ponderee:boolean, avecPortfolio:boolean}} selection
+ */
+function _texteDeLaPerformance({ methode, nombre, configCategories, ponderee, avecPortfolio }) {
+    if (methode === 'hybride-categories') {
+        const pondSel = configCategories?.selection?.ponderation || 65;
+        const pondObl = configCategories?.obligatoires?.ponderation || 35;
+        return _performanceDeuxBlocs(configCategories?.selection?.regle, nombre, pondSel, pondObl, avecPortfolio);   // texte 3.4
+    }
+    const phrase = _moyenneDeLaSelection(methode, nombre, ponderee);
+    return avecPortfolio ? `Performance du portfolio actuel (${phrase.charAt(0).toLowerCase() + phrase.slice(1)})` : phrase.charAt(0).toUpperCase() + phrase.slice(1);
+}
+
+/** P8 : « 6 meilleures sur 7 évaluées », le compte de la carte de la note et du panneau des habiletés. */
+function _compteDesRetenues(portfolio) {
+    return `${_nSelonLaMethode(portfolio.methodeSelectionCle, portfolio.nombreRetenus)} sur ${portfolio.nombreEvalues} ${accordTermeProduction('evalue', portfolio.nombreEvalues)}`;
 }
 
 function _genererTexteRegleSelectionPortfolio(methodeSelectionRapport, nombreARetenirConfig, configCategoriesRapport) {
@@ -3646,22 +3730,6 @@ function _genererTextePonderationCriteresActifs() {
         return `Pondération des critères configurés dans la grille «${echapperHtml(grilleActive.nom)}» (${ponderations})`;
     }
     return 'Pondération des critères déterminée dans les réglages';
-}
-
-function _genererTextePerformanceMethodeBloc(methodeSelectionRapport, nombreARetenirConfig, configCategoriesRapport) {
-    if (methodeSelectionRapport === 'hybride-categories') {
-        const pondSel = configCategoriesRapport?.selection?.ponderation || 65;
-        const pondObl = configCategoriesRapport?.obligatoires?.ponderation || 35;
-        return _performanceDeuxBlocs(configCategoriesRapport?.selection?.regle, nombreARetenirConfig, pondSel, pondObl);   // texte 3.4
-    }
-    // Textes selon la modalité de sélection (format uniforme avec section Engagement)
-    const textesPerformance = {
-        'meilleurs': `Performance du portfolio actuel (${nombreARetenirConfig} meilleur${nombreARetenirConfig > 1 ? 's' : ''}, maîtrise de standards)`,
-        'recents': `Performance du portfolio actuel (${nombreARetenirConfig} plus récent${nombreARetenirConfig > 1 ? 's' : ''}, niveau terminal)`,
-        'recents-meilleurs': `Performance du portfolio actuel (${nombreARetenirConfig} récent${nombreARetenirConfig > 1 ? 's' : ''} parmi les meilleurs, hybride)`,
-        'tous': `Performance du portfolio actuel (${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')}, moyenne complète)`
-    };
-    return textesPerformance[methodeSelectionRapport] || textesPerformance['meilleurs'];
 }
 
 function _calculerIndicesPerformance(da) {
@@ -3737,8 +3805,8 @@ function _genererNoteSessionSommative(da) {
         const total = comptees.reduce((t, r) => t + r.ponderation, 0);
         const somme = comptees.reduce((t, r) => t + r.note * r.ponderation, 0);
         if (total > 0 && typeof moyenneAffichee === 'number' && Math.abs(somme / total - moyenneAffichee) < 0.05) {
-            const termes = comptees.map(r => `${formaterNoteNombre(r.note)} × ${r.ponderation}`).join(' + ');
-            calculHtml = `(${termes}) ÷ ${total} = <strong>${formaterNotePourcentage(moyenneAffichee)}</strong>`;
+            const termes = comptees.map(r => `${formaterNoteNombre(r.note)} × ${formaterNombre(r.ponderation)}`).join(' + ');
+            calculHtml = `(${termes}) ÷ ${formaterNombre(total)} = <strong>${formaterNotePourcentage(moyenneAffichee)}</strong>`;
         }
     }
 
@@ -3751,7 +3819,7 @@ function _genererNoteSessionSommative(da) {
             <!-- Note de session (sommative) — #921 -->
             <div class="note-finale-section">
                 <h3 class="note-finale-titre">
-                    ${estFinale ? 'Note finale de session' : 'Note actuelle du cours'}
+                    ${estFinale ? 'Note finale de session' : 'Note provisoire de session'}
                     ${recit.pratiqueNom ? `<span class="note-finale-pratique-nom" title="Pratique de notation appliquée pour ce calcul">${echapperHtml(recit.pratiqueNom)}</span>` : ''}
                     ${pratiqueId ? `<button type="button" class="lien-reglages" data-action="ouvrirReglagesPratique" data-param="${echapperHtml(pratiqueId)}" title="Ouvrir les réglages de cette pratique">Réglages de la pratique</button>` : ''}
                 </h3>
@@ -3765,7 +3833,7 @@ function _genererNoteSessionSommative(da) {
                     </div>
                 </div>
                 <div class="note-finale-resultat">
-                    <div class="note-finale-formule">${estFinale ? 'Note finale' : 'Note actuelle'} = ${echapperHtml(recit.synthese.formuleTexte || 'moyenne pondérée')}</div>
+                    <div class="note-finale-formule">${estFinale ? 'Note finale' : 'Note provisoire'} = ${echapperHtml(recit.synthese.formuleTexte || 'moyenne pondérée')}</div>
                     <div class="note-finale-total ${typeof note === 'number' ? '' : 'note-finale-tiret'}">${totalTxt}</div>
                     ${plafond}
                 </div>
@@ -3838,19 +3906,37 @@ function _lireNotePourPanneauHabiletes(da, productions) {
         compte = `${lesN.article} ${lesN.suite} ${_surOuDes(portfolio.blocs && portfolio.blocs.selection && portfolio.blocs.selection.regle)} ${evaluesSelection} évaluées`
             + (obligatoires ? `, et ${obligatoires} obligatoire${obligatoires > 1 ? 's' : ''}` : '');
     } else if (portfolio.nombreEvalues) {
-        compte = `${portfolio.nombreRetenus} ${echapperHtml(portfolio.methodeSelection)} ${obtenirTermeProduction('pluriel')} sur ${portfolio.nombreEvalues} ${accordTermeProduction('evalue', portfolio.nombreEvalues)}`;
+        compte = _compteDesRetenues(portfolio);
     }
 
     return {
+        nombreRetenus: portfolio.nombreRetenus,   // #1419 : la carte RàI (« Calculée sur les 6 meilleurs artefacts »)
         methodeCle: hybride ? 'hybride-categories' : (portfolio.methodeSelectionCle || 'meilleurs'),
         nombreARetenir,
         configCategories: cats,
         compte,
         retenues,
+        ponderee: _moyennePonderee(portfolio),
         moyenne: portfolio.moyenne,
         terminalePresente: !!(details.terminal && details.terminal.present),
         formule: (details.recit && details.recit.synthese) ? details.recit.synthese.formuleTexte : null
     };
+}
+
+/**
+ * #1419 — « Calculée sur les 6 meilleurs artefacts », sous la performance de la carte RàI ; '' si la note n'en dit rien.
+ * @param {Object|null} note - `_lireNotePourPanneauHabiletes`
+ * @returns {string} HTML sûr
+ */
+function _phraseCalculeeSur(note) {
+    if (!note || !note.compte) return '';
+    if (note.methodeCle === 'hybride-categories') return `Calculée sur ${echapperHtml(note.compte)}`;
+    const n = note.nombreRetenus;
+    const terme = obtenirTermeProduction(n > 1 ? 'pluriel' : 'singulier');
+    if (note.methodeCle === 'tous') return `Calculée sur ${accordTermeProduction('tous', 2)} les ${obtenirTermeProduction('pluriel')} ${accordTermeProduction('evalue', 2)}`;
+    if (note.methodeCle === 'recents-meilleurs') return `Calculée sur ${n} ${terme} ${accordTermeProduction('recent', n)} parmi les ${accordTermeProduction('meilleur', 2)}`;
+    const rang = note.methodeCle === 'recents' ? `plus ${accordTermeProduction('recent', n)}` : accordTermeProduction('meilleur', n);
+    return `Calculée sur ${n > 1 ? `les ${n}` : (accordTermeProduction('tous', 1) === 'toute' ? 'la' : 'le')} ${rang} ${terme}`;
 }
 
 /**
@@ -3996,7 +4082,7 @@ ${noteLue ? `
 
             <!-- 🆕 MÉTHODE DE CALCUL EXPLICITE -->
             ${noteLue ? `<ul class="profil-liste-simple" style="margin-bottom: 15px;">
-                <li><strong>• ${_genererTextePerformanceMethodeBloc(noteLue.methodeCle, noteLue.nombreARetenir, noteLue.configCategories)}</strong></li>
+                <li><strong>• ${_texteDeLaPerformance({ methode: noteLue.methodeCle, nombre: noteLue.nombreARetenir, configCategories: noteLue.configCategories, ponderee: noteLue.ponderee, avecPortfolio: !!portfolio })}</strong></li>
             </ul>` : ''}
 
             <hr class="profil-separateur">

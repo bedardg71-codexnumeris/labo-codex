@@ -42,7 +42,7 @@ const ECHELLE = { id: 'ECH-voy', nom: 'Échelle du voyage', verrouille: true, da
 const CIBLES = [
     { id: 'cib-a', etiquette: 'Analyser', enonce: 'Analyser un texte.', poids: 1, terminale: false,
         criteres: [{ id: 'k1', texte: 'Relève trois procédés', essentiel: true }, { id: 'k2', texte: 'Cite le texte', essentiel: false }] },
-    { id: 'cib-b', etiquette: 'Dissertation', enonce: 'Rédiger une dissertation.', poids: 2.5, terminale: true, criteres: [] }];
+    { id: 'cib-b', etiquette: 'Dissertation', enonce: 'Rédiger une dissertation.', poids: 2.5, terminale: true, essentielle: true, criteres: [] }];
 const ENSEMBLE = { id: 'ENSC-src', coursId: 'cours-1', cibles: CIBLES, dateCreation: '2026-09-01T00:00:00.000Z', dateModification: '2026-09-02T00:00:00.000Z' };
 const STD = { id: 'p-std', nom: 'Par standards fictive', calcul_note: { methode: 'niveaux_par_cible' }, jetons: { actif: false },
     configuration: { type: 'cibles', ensembleCiblesId: ENSEMBLE.id, echelleId: ECHELLE.id, niveauSansDonnee: '0' } };
@@ -121,7 +121,9 @@ describe('V2 · ce qui ne voyage jamais : les inscriptions, les annulations, rie
         for (const interdit of [ZOE, 'Remarque de Zoé', 'Erreur de saisie', 'I1', 'A1', 'inscription', 'annulation', 'Fictive']) expect(texte).not.toContain(interdit);
         const bagage = EC.emporter(clone(STD), 'src').configuration[EC.CHAMP_EMPORTE];
         expect(Object.keys(bagage).sort()).toEqual(['cibles', 'coursId', 'echelle']);
-        for (const c of bagage.cibles) expect(Object.keys(c).sort()).toEqual(['criteres', 'enonce', 'etiquette', 'id', 'poids', 'terminale']);
+        const CHAMPS = ['criteres', 'enonce', 'etiquette', 'id', 'poids', 'terminale'];
+        // ↻ #1421 : « essentielle » voyage aussi, chez la seule cible qui la porte.
+        expect(bagage.cibles.map(c => Object.keys(c).sort())).toEqual([CHAMPS, ['essentielle'].concat(CHAMPS).sort()]);
     });
 
     it('à l\'arrivée, seuls `ensemblesCibles` et `echellesTemplates` du trimestre ACTIF sont écrits ; la source ne l\'est jamais', async () => {

@@ -54,7 +54,7 @@ describe('#333 · le bilan et la synthèse CSV disent la même note et le même 
                 expect(bilan.note).toBe(ligne[NOTE]);
                 expect(bilan.texteNote).toBe(m.b.win.formaterPourcentage(ligne[NOTE]));
                 expect(bilan.statut).toBe(ligne[STATUT]);
-                expect(bilan.titreNote).toBe(ligne[STATUT] === 'final' ? 'Ta note finale' : (nom === 'cumulative' ? 'Ta note du cours à ce jour' : 'Ta note provisoire'));
+                expect(bilan.titreNote).toBe(ligne[STATUT] === 'final' ? 'Ta note finale' : 'Ta note provisoire');
             }
         });
     }
@@ -65,13 +65,11 @@ describe('#333 · le bilan et la synthèse CSV disent la même note et le même 
         expect(finale.B.construire(ALICE, finale.ctx(), finale.simuler)).toMatchObject({ statut: 'final', titreNote: 'Ta note finale' });
     });
 
-    it('« note provisoire » reste aux pratiques alternatives (principe du 30 oct.) : une cumulative non finale dit « à ce jour »', () => {
+    it('« note provisoire » dans toutes les familles (Grégoire, 30 déc. 2026), cumulative comprise ; « note finale » une fois la case cochée', () => {
         const som = monter(JEUX.cumulative());
-        expect(som.ctx().cumulative).toBe(true);
-        expect(som.B.construire(ALICE, som.ctx(), som.simuler)).toMatchObject({ statut: 'provisoire', titreNote: 'Ta note du cours à ce jour' });
+        expect(som.B.construire(ALICE, som.ctx(), som.simuler)).toMatchObject({ statut: 'provisoire', titreNote: 'Ta note provisoire' });
         expect(som.B.construire(ALICE, som.ctx({ notesFinales: true }), som.simuler)).toMatchObject({ statut: 'final', titreNote: 'Ta note finale' });
         const spe = monter(JEUX.specifications());
-        expect(spe.ctx().cumulative).toBe(false);
         expect(spe.B.construire(ALICE, spe.ctx(), spe.simuler).titreNote).toBe('Ta note provisoire');
     });
 

@@ -336,10 +336,10 @@ describe('(f) les réglages : 85 passe, le désordre est refusé, « Restaurer �
 
     it('« Restaurer » pose les défauts de `SEUILS_PAR_DEFAUT`, lus à l\'appel', () => {
         const b = panneau({ champs: champs(1, 2, 3) });
-        b.win.restaurerSeuilsInterpretationDefautV2();
+        b.win.restaurerConstatsDefautV2();
         expect(['v2-seuil-fragile', 'v2-seuil-acceptable', 'v2-seuil-bon'].map((id) => b.elems[id].value)).toEqual(['85', '90', '95']);
         b.win.SEUILS_PAR_DEFAUT.interpretation.bon = 0.91;
-        b.win.restaurerSeuilsInterpretationDefautV2();
+        b.win.restaurerConstatsDefautV2();
         expect(b.elems['v2-seuil-acceptable'].value).toBe('91');
         expect(sansCommentaires(lire('js/preferences-v2.js'))).not.toMatch(/\|\|\s*(70|80|85)\b|\.value\s*=\s*\d/);
     });

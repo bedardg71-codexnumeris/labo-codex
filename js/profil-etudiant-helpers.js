@@ -719,7 +719,10 @@ function diagnostiquerGrilleReferenceDepistage() {
     if (typeof estEnModeDemo === 'function' && estEnModeDemo()) {
         const grillesDemo = db.getSync(cle('grillesTemplates'), []) || [];
         const designee = grilleId ? grillesDemo.find(g => g && g.id === grilleId) : null;
-        const grilleDemo = designee || grillesDemo.find(g => g && g.isDemo
+        // #1425 : la grille d'un groupe à comparer porte le cours de ce groupe ; celles du pack n'en portent pas.
+        const cours = db.getSync('infoCours', null);
+        const duGroupe = cours && grillesDemo.find(g => g && g.isDemo && g.coursId && g.coursId === cours.id);
+        const grilleDemo = designee || duGroupe || grillesDemo.find(g => g && g.isDemo
             && Array.isArray(g.criteres) && g.criteres.length > 0);
         if (grilleDemo && Array.isArray(grilleDemo.criteres) && grilleDemo.criteres.length > 0) {
             return { grille: grilleDemo, raison: null, message: null };

@@ -54,7 +54,7 @@ describe('Infobulles — les chiffres qu\'elles donnent sont ceux du code', () =
         for (const [id, cle] of [['v2-seuil-fragile', 'acceptable'], ['v2-seuil-acceptable', 'bon'], ['v2-seuil-bon', 'excellent']]) {
             expect(prefs, id).toMatch(new RegExp(`getElementById\\('${id}'\\)\\?\\.value\\)\\s*\\|\\|\\s*Math\\.round\\(defauts\\.interpretation\\.${cle} \\* 100\\)`));
         }
-        const bulle = HOVER.match(/'depist-seuils-restaurer':\s*\n?\s*'((?:[^'\\]|\\.)*)'/);
+        const bulle = HOVER.match(/'depist-constats-restaurer':\s*\n?\s*'((?:[^'\\]|\\.)*)'/);
         expect(bulle).toBeTruthy();
         expect(bulle[1]).not.toMatch(/\d/);
     });

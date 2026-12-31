@@ -62,13 +62,16 @@ test('bouton Soutenir : ouvre la modale avec le bon contenu + liens', async ({ p
     // et « Avec tes moyens » ; « Nous écrire » a perdu son titre pour un pied).
     await expect(modal).toContainText('Avec ton temps');
     await expect(modal).toContainText('Avec tes moyens');
-    await expect(modal).toContainText('Suivre le projet');
     await expect(modal).toContainText('Voici plusieurs façons de contribuer');
     await expect(modal).toContainText('Offrir un abonnement de soutien'); // item ajouté (révision)
 
-    // Le blogue dit sur QUOI il porte — demandé par Grégoire le 10 sept.
-    await expect(modal).toContainText('procédures, trucs et astuces de Luciole');
-    await expect(modal).toContainText('analyses critiques sur la technologie, la pédagogie et l\'éducation');
+    // ↻ 30 déc. 2026 : le blogue en premier, avec son logo et le texte de Grégoire.
+    const blogue = modal.locator('.soutien-bloc').first();
+    await expect(blogue.locator('.soutien-bloc-titre')).toHaveText('Le blogue Codex Numeris');
+    await expect(blogue).toContainText('Réfléchir, expérimenter, partager.');
+    await expect(blogue).toContainText('documente et partage ses expérimentations, en classe et avec l\'outil qu\'il a créé');
+    await expect(blogue).toContainText('Il travaille sur le projet Luciole depuis l\'hiver 2024.');
+    await expect.poll(() => blogue.locator('img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
 
     // Trois blocs cadrés, et deux colonnes qui les portent.
     await expect(modal.locator('.soutien-bloc')).toHaveCount(3);
@@ -82,6 +85,8 @@ test('bouton Soutenir : ouvre la modale avec le bon contenu + liens', async ({ p
 
     // Liens du portail Codex Numeris câblés (révision) — destinations exactes + rel.
     for (const href of [
+        'https://codexnumeris.org',
+        'https://codexnumeris.org/apropos/',
         'https://codexnumeris.org/#/portal/signup/free',
         'https://codexnumeris.org/#/portal/signup/68d7cf7691267900011c2b4c/yearly',
         'https://codexnumeris.org/#/portal/gift',

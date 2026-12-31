@@ -53,9 +53,9 @@ for (const largeur of [1180, 820, 390]) {
 
         // ↻ 11 déc. 2026 (1.273.0, services d’aide) : sans service, la ligne s’appelle « Vue des services d’aide ». ↻ 2 déc. 2026 (1.264.0) : « Vue d’orthopédagogie » ferme le menu, toujours offerte (amendement du lot 1 de
         // l'orthopédagogie, 6055e53a7 ; jugée par ortho-menu-vue-orthopedagogie). Les lignes de la démo ne bougent pas.
-        // Hors démo : « Explorer la démo », entre « Assistance » et « Aide » ; « Quitter la démo » ne se voit pas.
+        // Hors démo : « Explorer la démo », entre « Aide dans les pages » et « Aide » ; « Quitter la démo » ne se voit pas.
         let lignes = await ouvrirMenu(page);
-        expect(lignes).toEqual(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages', 'Vue des services d’aide']);
+        expect(lignes).toEqual(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages', 'Vue des services d’aide']);
         const ligne = await page.locator('#menu-demo-explorer').boundingBox();
         expect(ligne.height, 'la ligne se touche du doigt').toBeGreaterThanOrEqual(40);
         expect(ligne.x + ligne.width, 'la ligne tient dans l’écran').toBeLessThanOrEqual(largeur);
@@ -74,7 +74,7 @@ for (const largeur of [1180, 820, 390]) {
 
         // En démo : la ligne dit « Quitter la démo », à la même place ; « Explorer la démo » ne se voit plus.
         lignes = await ouvrirMenu(page);
-        expect(lignes).toEqual(['Assistance', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages', 'Vue des services d’aide']);
+        expect(lignes).toEqual(['Parcours assistés', 'Aide dans les pages', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages', 'Vue des services d’aide']);
 
         // Le geste du bandeau vert, par le menu : on sort, le bandeau part, la ligne redevient « Explorer la démo ».
         await page.click('#menu-demo-quitter');

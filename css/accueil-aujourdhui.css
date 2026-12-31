@@ -22,7 +22,7 @@
 .auj-jour + .auj-jour { border-left: 1px solid var(--bordure-claire); }
 .auj-jour--aujourdhui { border-top: 3px solid var(--accent-primaire); padding-top: 5px; }   /* un trait de luciole en haut du jour, pas une carte dans la carte */
 .auj-jour-nom { font-size: var(--taille-petit); color: var(--texte-secondaire); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.auj-jour--aujourdhui .auj-jour-nom { color: var(--texte-principal); font-weight: 600; }
+.auj-jour--aujourdhui .auj-jour-nom { color: var(--texte-principal); font-weight: 600; white-space: normal; }   /* « · aujourd'hui » passe à la ligne plutôt que d'être coupé */
 .auj-pill {
     font-size: var(--taille-petit); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--bordure-moyenne);
     color: var(--texte-principal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -152,23 +152,21 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 @media (min-width: 1024px) { .banniere-bienvenue--quatre .apropos-colonnes--aide > section { grid-column: span 2; } }
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-liens { margin: 4px 0 0; }
 .banniere-bienvenue--quatre .apropos-colonnes--aide .apropos-lien { font-size: var(--taille-controle); }
-/* Pied de page (12 déc. 2026, ébauche, Grégoire 8 h 40) : sans le logo Luciole ; une ligne « Luciole, bêta publique,
-   build » et « Nouveautés » ; dessous, le logo de Codex Numeris (lien vers le blogue) et sa devise. */
-.accueil-pied { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
-/* Le point lumineux de Luciole (12 déc. 2026, 8 h 51) au-dessus de la version, en pendant du logo de Codex Numeris. */
+/* Pied de page : le point lumineux de Luciole, puis une ligne « Luciole, bêta publique, build » et « Nouveautés ».
+   ↻ 30 déc. 2026 (Grégoire) : le logo de Codex Numeris et sa devise passent dans « Soutenir » (js/modal-soutien.js). */
+.accueil-pied { display: flex; text-align: center; justify-content: center; }
+/* Le point lumineux de Luciole (12 déc. 2026, 8 h 51) au-dessus de la version. */
 .accueil-pied-luciole { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.accueil-pied-luciole .accueil-pied-logo { height: 23px; }   /* moitié du logo de Codex Numeris (Grégoire, 8 h 58) */
 .accueil-pied-ligne { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 16px; margin: 0; }
-.accueil-pied-codex-numeris { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-left: 0; }
 .accueil-pied-build { font-size: inherit; }   /* la taille de la version (Grégoire, 12 déc., 8 h 47) */
-.accueil-pied-version, .accueil-pied-tagline { font-size: var(--taille-controle); }
+.accueil-pied-version { font-size: var(--taille-controle); }
 /* « – la 1.311.0 est prête. Recharger » (29 déc. 2026) : reste là tant que la version attend, bandeau fermé ou manqué. */
 .accueil-pied-version-prete { font-size: var(--taille-controle); color: var(--texte-principal); }
 .accueil-pied-recharger { min-height: 32px; padding: 0; background: none; border: none; font: inherit; font-weight: 600; color: var(--accent-primaire); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .accueil-pied-recharger:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 4px; }
-.accueil-pied-logo-link:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 4px; border-radius: 4px; }
-/* « Par où commencer ? » (les trois métiers) au bas de la page, sous « À propos » (Grégoire, 8 déc. 2026, 19 h 13). */
-.accueil-portes-bas { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--bordure-claire); }
+/* Les premiers liens, sous « À propos », tant qu'aucun groupe ni service n'existe (Grégoire, 30 déc. 2026). */
+.accueil-premiers-liens { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--bordure-claire); }
+.accueil-premiers-liens .apropos-lien { font-size: var(--taille-controle); }
 @media (max-width: 1023px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: repeat(2, 1fr); row-gap: 16px; } }
 @media (max-width: 819px) { .banniere-bienvenue--quatre .apropos-colonnes { grid-template-columns: 1fr; } }
 
@@ -338,12 +336,17 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-precision { font-weight: 400; }
 .aud-tete { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 18px; }
 .aud-nom { margin: 0; font-size: var(--taille-titre-carte); font-weight: 700; color: var(--texte-principal); }
+/* Le « − » d'une démarche, pendant qu'on personnalise : la pastille des outils, au coin de sa première carte. */
+.aud--reglage .auj-to-pastille { display: grid; }
+.aud-etape .auj-to-pastille { margin: -3px; }
+.aud-demarche--repliee > .auj-to-pastille { margin: -8px; }   /* la rangée est basse : le nom reste dégagé */
 .aud-gestes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; }
 .aud-bouton { min-height: 44px; }
 .aud-pli:focus-visible, .aud-maillon-bouton:focus-visible, .aud-puce:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 6px; }
+.aud-nom:focus { outline: none; }   /* le focus y vient après un ajout, pour le lecteur d'écran */
 .auj-attenue.aud-phrase { margin: 0; }
 
-.aud-etapes { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.aud-etapes { position: relative; z-index: 0; list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
 .aud-etape {
     position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 18px;
     background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px);
@@ -351,7 +354,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .mode-clair .aud-etape, .mode-clair .aud-demarche--repliee { background: #ffffff; box-shadow: var(--shadow-normal); }
 .aud-etape--ici { border: 2px solid var(--accent-primaire); padding: 17px; }
 /* Le lien avec l'étape d'avant : plein quand elle est faite. */
-.aud-etape + .aud-etape::before { content: ""; position: absolute; right: 100%; top: 34px; width: 22px; height: 3px; background: var(--bordure-moyenne); }
+.aud-etape + .aud-etape::before { content: ""; position: absolute; z-index: -1; right: calc(100% - 6px); top: var(--radius-grand, 10px); width: 34px; height: 5px; background: var(--texte-secondaire); }
 .aud-etape + .aud-etape--reliee::before { background: var(--accent-primaire); }
 .aud-rang {
     flex: none; width: 34px; height: 34px; display: grid; place-items: center; margin-bottom: 12px;
@@ -366,7 +369,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-etape .aud-bouton { margin-top: auto; }
 .aud-dates { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 0; color: var(--texte-principal); }
 
-.aud-demarche--repliee { padding: 12px 18px; background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px); }
+.aud-demarche--repliee { position: relative; padding: 12px 18px; background: var(--surface-carte); border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px); }
 .aud-maillons { list-style: none; margin: 4px 0 0 -8px; padding: 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
 .aud-maillon-bouton { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; border: none; background: none; font: inherit; font-size: var(--taille-controle); font-weight: 600; text-align: start; color: var(--texte-principal); cursor: pointer; }
 .aud-maillon .aud-rang { width: 22px; height: 22px; margin: 0; }
@@ -383,12 +386,16 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-puce-etat { font-weight: 400; color: var(--accent-primaire); }
 .aud-puce[aria-pressed="true"], .mode-clair .aud-puce[aria-pressed="true"] { background: none; }
 .auj-to-banque .auj-attenue.auj-to-banque-aide { margin-top: 18px; }
+.auj-to-banque .auj-to-banque-onglet + .auj-attenue.auj-to-banque-aide { margin: 0 0 8px; }
 
 @media (max-width: 1023px) {
     .aud-etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .aud-etape:nth-child(odd)::before { display: none; }
 }
+/* Une démarche en trois étapes (30 déc. 2026) : trois colonnes tant qu'elles tiennent, puis une. */
+.aud-etapes.aud-etapes--trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.aud-etapes--trois .aud-etape:nth-child(n + 2)::before { display: block; }
 @media (max-width: 600px) {
-    .aud-etapes { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    .aud-etape + .aud-etape::before { display: block; right: auto; left: 34px; top: -14px; width: 3px; height: 14px; }
+    .aud-etapes, .aud-etapes.aud-etapes--trois { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .aud-etape + .aud-etape::before { display: block; right: auto; left: var(--radius-grand, 10px); top: -20px; width: 5px; height: 26px; }
 }

@@ -140,10 +140,12 @@ describe('G2-b · les valeurs affichées n’ont PAS bougé', () => {
         expect(src).not.toMatch(/configPAN\.nombreArtefacts/);
     });
 
-    it('le quota affiché des jetons reste sa valeur historique', () => {
+    // ↻ #1419 (30 déc. 2026) : la question ouverte est tranchée par la consigne approuvée par Grégoire, un compte par sorte
+    // selon la pratique (tests/unit/profil-corrections-2026-12-30.test.js). Le quota fixe ne revient pas.
+    it('le quota fixe des jetons est retiré', () => {
         const src = lire('js', 'profil-etudiant-sections-affichage.js');
-        expect(src).toMatch(/const QUOTA_JETONS_AFFICHE_DEFAUT = 2;/);
-        expect(src).toMatch(/quotaGlobal = QUOTA_JETONS_AFFICHE_DEFAUT/);
+        expect(src).not.toContain('QUOTA_JETONS_AFFICHE_DEFAUT');
+        expect(src).not.toContain('quotaGlobal');
     });
 
     // ↻ 1.278 (lot C des traces) : la fenêtre « artefacts récents » (6) est partie avec son seul lecteur,

@@ -875,42 +875,12 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     background: var(--bordure-moyenne);
 }
 
-.assistance-aide {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.assistance-aide-texte {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.assistance-aide-titre {
-    margin: 0;
-    font-size: var(--taille-controle);
-    font-weight: 600;
-}
-
-.assistance-aide-ligne {
-    margin: 0;
-    font-size: var(--taille-petit);
-    line-height: 1.45;
-    opacity: 0.8;
-}
-
-/* L'interrupteur : la même pastille que celle du menu d'avant, lue sur aria-checked. */
+/* L'interrupteur de la ligne « Aide dans les pages » du menu : le bouton est la ligne entière, l'état se lit sur son aria-checked. */
 .assistance-interrupteur {
     flex: none;
     position: relative;
     width: 44px;
     height: 44px;
-    padding: 0;
-    background: none;
-    border: 0;
-    cursor: pointer;
 }
 
 .assistance-interrupteur::before {
@@ -939,9 +909,8 @@ body.parcours-actif .temoin-dans-le-flux .temoin-enregistrement-succes.visible {
     transition: transform 0.15s ease;
 }
 
-.assistance-interrupteur[aria-checked="true"]::before { background: var(--icone-aide-config); }
-.assistance-interrupteur[aria-checked="true"]::after { transform: translateX(16px); }
-.assistance-interrupteur:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; border-radius: 12px; }
+[aria-checked="true"] > .assistance-interrupteur::before { background: var(--icone-aide-config); }
+[aria-checked="true"] > .assistance-interrupteur::after { transform: translateX(16px); }
 
 /* Le rang du parcours en cours ou à venir, en petit, dans le menu. */
 .entete-menu-rang {

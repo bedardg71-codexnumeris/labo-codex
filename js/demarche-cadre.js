@@ -1,0 +1,194 @@
+/* ===============================
+   MODULE DEMARCHE-CADRE : ce que les démarches par objet de l'accueil ont en commun
+   Date : 30 décembre 2026 (tiré de demarche-grille.js quand la deuxième, « Construire une cartouche », est née)
+
+   Vocation
+     `DemarcheCadre.creer(…)` donne à une démarche son écran (`#<section>-contenu`), sa tête (nom et chaîne d'étapes), le passage
+     par un écran complet, la chaîne en tête tant qu'on y est, et le suivi des données enregistrées ailleurs.
+     Ni lecture ni écriture de données ici, sauf la liste des productions du cours actif.
+
+   Sécurité : toute valeur interpolée passe par `esc` (`echapperHtml`) ; aucun gestionnaire en ligne (dispatcher de main.js).
+   =============================== */
+(function () {
+    'use strict';
+
+    const MOTS = Object.freeze({
+        suivante: 'Étape suivante :', accueil: 'Revenir à l’accueil', sansTrimestreLien: 'Coller ma liste', sansTitre: 'Production sans titre'
+    });
+    const suivis = [];   // le suivi de l'en-tête de chaque démarche créée
+    const esc = (t) => echapperHtml(t == null ? '' : String(t));
+
+    /**
+     * Un champ s'enregistre quand on le quitte, souvent en appuyant sur un bouton. Redessiner ou déplacer ce bouton avant la fin de
+     * l'appui perd le clic (Safari, à chaque fois) : ce qui suit une écriture attend ici. Sans appui en cours, rien n'attend.
+     */
+    let _appui = null;
+    const clicFini = () => _appui || Promise.resolve();
+    window.addEventListener('pointerdown', () => {
+        if (_appui) return;
+        let finir;
+        _appui = new Promise((resoudre) => { finir = resoudre; });
+        const lever = () => setTimeout(() => { _appui = null; finir(); }, 50);   // le clic part juste après le lever
+        const filet = setTimeout(lever, 2000);   // un lever jamais annoncé ne retient rien
+        const fin = () => { clearTimeout(filet); lever(); ['pointerup', 'pointercancel'].forEach((n) => window.removeEventListener(n, fin, true)); };
+        ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, fin, true));
+    }, true);
+
+    const nomDeLaProduction = (p) => String(p.titre || p.description || '').trim() || MOTS.sansTitre;
+
+    /** Les productions du cours actif, comme le tableau de notation : une production sans cours en est. */
+    function productionsDuCours() {
+        const actif = db.getSync('groupeCoursActif', null);
+        const groupe = actif && (db.getSync(cle('groupesCours'), []) || []).find((g) => g && g.id === actif.id);
+        return productionsVisiblesPourLaChaine().filter((p) => p.id && p.type !== 'portfolio' && (!p.coursId || !groupe || p.coursId === groupe.coursId));
+    }
+
+    const etapeSuivante = (etape) => `${MOTS.suivante} ${etape.titre.charAt(0).toLowerCase()}${etape.titre.slice(1)}`;
+
+    /**
+     * @param {Object} o - module : le nom global de la démarche (ses gestes) ; section : son écran ; mots : titre, chaine, sansTrimestre ;
+     *   cles : les données qui touchent la chaîne ; suite : le bouton de l'étape suivante sous la chaîne ; aUnTrimestre() ;
+     *   objet() : le nom de ce qui est en chantier ; etapes() ; rendus : { etape: () => html }, la première d'abord ;
+     *   arrivee() : à l'ouverture d'une étape ; apresDonnees() : une donnée vient de changer, l'écran est visible
+     */
+    function creer(o) {
+        const premiere = Object.keys(o.rendus)[0];
+        let _ecran = premiere;
+        let _passage = null;      // { cible, etape, atteinte } : l'écran complet ouvert depuis la démarche
+        let _enCours = false;
+
+        const hote = () => document.getElementById(`${o.section}-contenu`);
+        const visible = () => { const s = document.getElementById('section-' + o.section); return !!s && s.classList.contains('active'); };
+
+        /** Le seul point d'écriture de HTML : les chaînes sont bâties par la démarche, où toute valeur passe par `esc`. */
+        const poser = (noeud, html) => { if (noeud) noeud.innerHTML = html; };
+        const bouton = (action, mot, options) => {
+            const b = options || {};
+            const param = b.param === undefined ? '' : ` data-param="${esc(b.param)}"`;
+            return `<button type="button" class="btn ${b.plein ? 'btn-principal' : 'btn-neutre'}${b.petit ? ' vs-petit' : ''}" data-action="${esc(o.module)}.${esc(action)}"${param}${b.aria ? ` aria-label="${esc(b.aria)}"` : ''}>${esc(mot)}</button>`;
+        };
+
+        /** La tête : le nom de la démarche et de l'objet, puis la chaîne ; la même au-dessus d'un écran complet. */
+        function teteHTML() {
+            const nom = o.objet();
+            return `<p class="dg-nom">${esc(o.mots.titre)}${nom ? ` · <strong>${esc(nom)}</strong>` : ''}</p>
+            <nav class="vs-chaine vs-chaine--ecran" data-dg-chaine></nav>${o.suite ? '<p class="vs-gestes vs-suite" data-dg-suite></p>' : ''}`;
+        }
+
+        function suivreLaTete(racine, ici) {
+            const etapes = o.etapes();
+            const nav = racine.querySelector('[data-dg-chaine]');
+            if (!nav) return;
+            window.ChaineEtapes.dessiner(nav, etapes.map((e, i) => ({
+                id: e.id, libelle: e.titre, info: e.etat, reglee: e.faite, ton: e.ton || 'neutre', ouverte: e.id === ici, arrivee: i === etapes.length - 1
+            })), { libelle: o.mots.chaine, surClic: (id) => window[o.module].aller(id) });
+            if (!o.suite) return;
+            const rang = etapes.findIndex((e) => e.id === ici);
+            const suivante = etapes[rang + 1];
+            const html = !etapes[rang].faite ? '' : suivante ? bouton('aller', etapeSuivante(suivante), { param: suivante.id, plein: true }) : bouton('accueil', MOTS.accueil, { plein: true });
+            const suite = racine.querySelector('[data-dg-suite]');
+            if (suite.dataset.dgSuite === html) return;   // le même bouton reste en place, avec son focus
+            suite.dataset.dgSuite = html;
+            poser(suite, html);
+        }
+
+        function rendre() {
+            const n = hote();
+            if (!n) return;
+            if (!o.aUnTrimestre()) {
+                poser(n, `<h2 class="vs-titre">${esc(o.mots.titre)}</h2><p class="vs-intro">${esc(o.mots.sansTrimestre)}</p><p class="vs-gestes">${bouton('versLaListe', MOTS.sansTrimestreLien, { plein: true })}</p>`);
+                return;
+            }
+            poser(n, teteHTML() + o.rendus[_ecran]());
+            suivreLaTete(n, _ecran);
+        }
+
+        function dire(id, mot, erreur) {
+            poser(document.getElementById(id), mot ? `<p class="${erreur ? 'vs-erreur' : 'vs-succes'}" role="${erreur ? 'alert' : 'status'}">${esc(mot)}</p>` : '');
+        }
+
+        /** L'écran d'une étape. « Accueil » reste marqué : la démarche s'y trouve. */
+        function aller(etape) {
+            _ecran = o.rendus[etape] ? etape : premiere;
+            if (o.arrivee) o.arrivee();
+            oublierLePassage();
+            afficherSection(o.section);
+            rendre();
+            document.querySelectorAll('.navigation-principale button[data-onglet="accueil"]').forEach((b) => b.classList.add('actif'));
+            window.scrollTo(0, 0);
+        }
+
+        const focus = (selecteur) => { const n = hote().querySelector(selecteur); if (n) n.focus(); };
+
+        /** Un geste d'écriture à la fois : un double clic ne crée pas deux objets. */
+        const unALaFois = (geste) => async function () {
+            if (_enCours) return;
+            _enCours = true;
+            try { await geste.apply(null, arguments); } finally { _enCours = false; }
+        };
+
+        /* ---------- Le passage par un écran complet : la chaîne en tête ramène à l'étape ---------- */
+
+        function ouvrirComplet(section, sousSection, etape) {
+            _passage = { cible: `${section}-${sousSection}`, etape, atteinte: false };
+            naviguerVers(section, sousSection);
+            window.scrollTo(0, 0);
+        }
+
+        /** Un écran complet est ouvert depuis la démarche ; avec `cible`, celui-là. */
+        const passeParLa = (cible) => !!_passage && (!cible || _passage.cible === cible);
+
+        function oublierLePassage() {
+            if (_passage) document.querySelectorAll('.dg-tete').forEach((n) => n.remove());
+            _passage = null;
+        }
+
+        function suivreLaNavigation(id) {
+            if (!_passage) return;
+            if (id !== _passage.cible) { if (_passage.atteinte) oublierLePassage(); return; }
+            _passage.atteinte = true;
+            const cible = document.getElementById(id);
+            cible.querySelectorAll(':scope > .dg-tete').forEach((n) => n.remove());
+            const tete = document.createElement('div');
+            tete.className = 'dg-tete section-vue-simple';
+            poser(tete, teteHTML());
+            cible.prepend(tete);
+            suivreLaTete(tete, _passage.etape);
+        }
+
+        /** Une donnée vient d'être enregistrée : les chaînes à l'écran la suivent, sans redessiner les champs. */
+        async function suivreLesDonnees(e) {
+            if (!o.cles.test(String((e && e.detail && e.detail.cle) || ''))) return;
+            await clicFini();
+            const tete = document.querySelector('.dg-tete');
+            if (tete && _passage) suivreLaTete(tete, _passage.etape);
+            if (!visible()) return;
+            suivreLaTete(hote(), _ecran);
+            if (o.apresDonnees) o.apresDonnees();
+        }
+
+        /** Le groupe, le trimestre ou le mode a changé : l'étape affichée suit. */
+        function suivreLEntete() { if (!_enCours && visible()) rendre(); }
+
+        suivis.push(suivreLEntete);
+        function initialiser() {
+            window.addEventListener('sectionAffichee', (e) => suivreLaNavigation(e && e.detail ? e.detail.idSousSection : ''));
+            window.addEventListener('donnees-enregistrees', suivreLesDonnees);
+            window.addEventListener('modeChanged', suivreLEntete);
+            const conception = document.getElementById('section-conception');
+            if (conception && typeof MutationObserver === 'function') {   // l'accueil s'ouvre sans annoncer de sous-section
+                new MutationObserver(() => { if (_passage && _passage.atteinte && !conception.classList.contains('active')) oublierLePassage(); })
+                    .observe(conception, { attributes: true, attributeFilter: ['class'] });
+            }
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialiser);
+        else initialiser();
+
+        return {
+            hote, poser, bouton, rendre, dire, aller, focus, unALaFois, ouvrirComplet, passeParLa,
+            accueil: () => afficherSection('accueil'), versLaListe: () => window.VueSimple.aller('classe')
+        };
+    }
+
+    window.DemarcheCadre = { MOTS, creer, clicFini, productionsDuCours, nomDeLaProduction, etapeSuivante, suivreLEntete: () => suivis.forEach((suivre) => suivre()) };
+})();

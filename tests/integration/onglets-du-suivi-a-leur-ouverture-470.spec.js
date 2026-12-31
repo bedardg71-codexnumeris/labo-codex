@@ -59,11 +59,13 @@ test('au démarrage : ni la liste ni le Suivi du groupe ne sont dessinés, les i
 });
 
 test('ouvert en premier ou en dernier, un onglet du Suivi donne le même contenu', async ({ page }) => {
+    // ↻ #1422 : à 1180 px, la liste d'un seul groupe tient sans défiler ; à 1000 px, l'avis paraît.
+    await page.setViewportSize({ width: 1000, height: 820 });
     const eleves = await page.evaluate(() => obtenirEtudiantsCoursActif().filter((e) => !estEtudiantExclu(e)).length);
 
     await ouvrir(page, 'suivi', 'liste');
     await expect.poll(() => lignes(page)).toBe(eleves);
-    await expect(page.locator('#liste-msg-debordement')).toBeVisible();   // 12 colonnes à 1180 px : l'avis fait partie du contenu
+    await expect(page.locator('#liste-msg-debordement')).toBeVisible();   // 12 colonnes à 1000 px : l'avis fait partie du contenu
     const listeEnPremier = await texte(page, 'suivi-liste');
     expect(await lignes(page)).toBe(eleves);
 

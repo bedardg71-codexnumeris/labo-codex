@@ -83,10 +83,10 @@ test('#1118 · installation neuve : RàI et SOLO éteints, les cases décochées
     await expect(page.locator('#v2-pref-rai')).not.toBeChecked();
     await expect(page.locator('#v2-pref-solo')).not.toBeChecked();
 
-    // La case voisine : « Afficher les graphiques ». Tout le panneau s'écrit, sauf RàI et SOLO.
-    await cocher(page, 'v2-pref-graphiques', false);
+    // La case voisine : « Indicateurs visuels des seuils ». Tout le panneau s'écrit, sauf RàI et SOLO.
+    await cocher(page, 'v2-pref-seuils-visuels', false);
     const ecrites = await prefsEcrites(page);
-    expect(ecrites.afficherGraphiques).toBe(false);
+    expect(ecrites.afficherSeuilsVisuels).toBe(false);
     expect('activerRai' in ecrites, 'RàI ne s\'écrit pas sans geste').toBe(false);
     expect('afficherDescriptionsSOLO' in ecrites, 'SOLO ne s\'écrit pas sans geste').toBe(false);
 
@@ -142,7 +142,7 @@ test('#1118 · démo : RàI et SOLO lus allumés sans rien écrire ; la sortie r
     await expect(page.locator('#v2-pref-solo')).toBeChecked();
 
     // Une case voisine touchée dans la démo : les deux cases sont cochées à l'écran, rien ne s'écrit pour elles.
-    await cocher(page, 'v2-pref-graphiques', false);
+    await cocher(page, 'v2-pref-seuils-visuels', false);
     const ecrites = await prefsEcrites(page);
     expect('activerRai' in ecrites).toBe(false);
     expect('afficherDescriptionsSOLO' in ecrites).toBe(false);

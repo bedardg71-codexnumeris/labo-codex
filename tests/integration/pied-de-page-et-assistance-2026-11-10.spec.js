@@ -32,7 +32,7 @@ async function poserLeTheme(page, theme) {
 
 for (const largeur of [820, 390]) {
     for (const theme of ['sombre', 'clair']) {
-        test(`pied de page et « Assistance », vue étendue, ${largeur} px, ${theme}`, async ({ page }) => {
+        test(`pied de page et « Parcours assistés », vue étendue, ${largeur} px, ${theme}`, async ({ page }) => {
             test.setTimeout(120000);
             const erreurs = [];
             page.on('pageerror', (e) => erreurs.push(e.message));
@@ -45,28 +45,14 @@ for (const largeur of [820, 390]) {
             await page.locator('.accueil-pied').scrollIntoViewIfNeeded();
             await capture(page, DOSSIER, `pied-${largeur}-${theme}`);
 
-            // b) Le panneau « Assistance » : l'aide juste sous la présentation, avant « Tes parcours ».
+            // b) Le panneau « Parcours assistés » : la définition, puis « Tes parcours » ; l'aide dans les pages est dans le menu (30 déc. 2026).
+            await page.click('#entete-menu-bouton');
+            await expect(page.locator('#btn-aide-pages-menu')).toBeVisible();
+            await page.keyboard.press('Escape');
             await ouvrirPanneau(page);
-            const ordre = await page.evaluate(() => {
-                const p = document.getElementById('panneau-assistance');
-                const intro = p.querySelector('.assistance-intro');
-                const aide = p.querySelector('.assistance-aide');
-                const intitule = p.querySelector('.assistance-intitule');
-                return {
-                    aideSuitIntro: intro.nextElementSibling === aide,
-                    aideAvantParcours: !!(aide.compareDocumentPosition(intitule) & Node.DOCUMENT_POSITION_FOLLOWING),
-                    hautAide: aide.getBoundingClientRect().top,
-                    hautIntitule: intitule.getBoundingClientRect().top
-                };
-            });
-            expect(ordre.aideSuitIntro, 'l\'aide juste sous la présentation').toBe(true);
-            expect(ordre.aideAvantParcours, 'avant « Tes parcours »').toBe(true);
-            expect(ordre.hautAide).toBeLessThan(ordre.hautIntitule);
-            // Aucun mot ne change.
-            await expect(page.locator('#assistance-aide-titre')).toHaveText('Aide dans les pages');
-            await expect(page.locator('#assistance-aide-ligne')).toHaveText('Infobulles et flèches qui expliquent ce que tu touches.');
+            await expect(page.locator('#panneau-assistance .assistance-intro strong').first()).toHaveText('Développer une approche, par la modélisation et la pratique guidée.');
             await expect(page.locator('#assistance-intitule')).toHaveText('Tes parcours');
-            await expect(page.locator('#assistance-interrupteur')).toBeVisible();
+            await expect(page.locator('#panneau-assistance [role="switch"]')).toHaveCount(0);
             await capture(page, DOSSIER, `assistance-${largeur}-${theme}`);
 
             expect(erreurs, erreurs.join(' | ')).toEqual([]);

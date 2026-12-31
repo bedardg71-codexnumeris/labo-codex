@@ -4,7 +4,7 @@
 // Ce que les essais garantissent : ce que le pied montre depuis le 13 déc. 2026 (1.273.3), sans mesure au point près.
 //   · « Luciole, bêta publique », la version et le build du code chargé ;
 //   · « Nouveautés », qui ouvre les nouveautés ;
-//   · le logo de Codex Numeris, lien vers le blogue, et sa devise ;
+//   · ↻ 30 déc. 2026 : plus de lien vers le blogue ; son logo et sa devise sont dans « Soutenir » (modal-soutien.spec.js) ;
 //   · le tout centré, dans l'ordre, sans débordement ni recouvrement.
 import { expect } from '@playwright/test';
 
@@ -19,23 +19,23 @@ export async function jugerLePied(page, contexte) {
     // Sans la pastille, dont le banc est `pages-sans-doublons-2026-11-07`.
     const nouveautes = pied.getByRole('button', { name: /^Nouveautés( \(disponibles\))?$/ });
     await expect(nouveautes).toBeVisible();
-    const blogue = pied.getByRole('link', { name: 'Codex Numeris, le blogue (s’ouvre dans un nouvel onglet)' });
-    await expect(blogue).toBeVisible();
-    await expect(blogue).toHaveAttribute('href', 'https://codexnumeris.org');
-    await expect(blogue).toHaveAttribute('rel', /noopener/);
-    await expect.poll(() => blogue.locator('img').evaluate((i) => i.complete && i.naturalWidth > 0), { message: contexte + ' : le logo est chargé' }).toBe(true);
-    await expect(pied.locator('.accueil-pied-tagline')).toHaveText('Réfléchir, expérimenter, partager.');
+    await expect(pied.getByRole('link')).toHaveCount(0);
+    await expect(pied).not.toContainText('Réfléchir');
+    const point = pied.locator('.accueil-pied-logo:visible');
+    await expect(point).toHaveCount(1);
+    await expect.poll(() => point.evaluate((i) => i.complete && i.naturalWidth > 0), { message: contexte + ' : le point lumineux est chargé' }).toBe(true);
 
     // La mise en page : chaque bloc centré dans le pied, l'un sous l'autre, rien ne déborde.
     const g = await page.evaluate(() => {
         const boite = (s) => { const r = document.querySelector('.accueil-pied ' + s).getBoundingClientRect(); return { haut: r.top, bas: r.bottom, gauche: r.left, droite: r.right }; };
+        const point = () => { const r = [...document.querySelectorAll('.accueil-pied .accueil-pied-logo')].find((i) => i.offsetWidth).getBoundingClientRect(); return { haut: r.top, bas: r.bottom, gauche: r.left, droite: r.right }; };
         const p = document.querySelector('.accueil-pied').getBoundingClientRect();
         // La ligne : du premier au dernier de ses morceaux, qu'ils tiennent côte à côte ou l'un sous l'autre.
         const v = boite('.accueil-pied-version'), n = boite('.accueil-pied-lien');
         const ligne = { haut: Math.min(v.haut, n.haut), bas: Math.max(v.bas, n.bas), gauche: Math.min(v.gauche, n.gauche), droite: Math.max(v.droite, n.droite) };
         return {
             pied: { gauche: p.left, droite: p.right },
-            blocs: { ligne, logo: boite('.accueil-pied-logo-link'), devise: boite('.accueil-pied-tagline') },
+            blocs: { ligne, point: point() },
             versionEtLienSeCouvrent: v.gauche < n.droite && n.gauche < v.droite && v.haut < n.bas - 1 && n.haut < v.bas - 1,
             pageDeborde: document.documentElement.scrollWidth > window.innerWidth
         };
@@ -45,8 +45,7 @@ export async function jugerLePied(page, contexte) {
         expect(Math.abs(milieu(b) - milieu(g.pied)), `${contexte} : ${nom}, centré`).toBeLessThanOrEqual(2);
         expect(b.gauche >= g.pied.gauche - 1 && b.droite <= g.pied.droite + 1, `${contexte} : ${nom}, dans le pied`).toBe(true);
     }
-    expect(g.blocs.logo.haut, `${contexte} : le logo sous la version`).toBeGreaterThanOrEqual(g.blocs.ligne.bas - 1);
-    expect(g.blocs.devise.haut, `${contexte} : la devise sous le logo`).toBeGreaterThanOrEqual(g.blocs.logo.bas - 1);
+    expect(g.blocs.ligne.haut, `${contexte} : la version sous le point lumineux`).toBeGreaterThanOrEqual(g.blocs.point.bas - 1);
     expect(g.versionEtLienSeCouvrent, `${contexte} : la version et « Nouveautés » ne se couvrent pas`).toBe(false);
     expect(g.pageDeborde, `${contexte} : aucun débordement horizontal`).toBe(false);
 

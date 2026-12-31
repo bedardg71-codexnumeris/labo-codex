@@ -24,6 +24,8 @@ async function ouvrir(page, largeur = 1180, clair = false) {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     page.on('dialog', (d) => d.accept().catch(() => {}));
+    // Le rappel de sauvegarde s'ouvre 1,5 s après un chargement avec des résultats et couvre la page : on le ferme par son bouton.
+    await page.addLocatorHandler(page.locator('#overlay-backup-reminder.actif'), () => page.locator('#modal-backup-reminder .modal-fermer').click());
     await page.setViewportSize({ width: largeur, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(indexHtml);
@@ -40,7 +42,7 @@ const range = (page) => page.evaluate(() => db.getSync('demarchesAccueil', null)
 
 async function ajouterLaDemarche(page) {
     await page.locator('[data-to="reglage"]').click();
-    await page.locator('.aud-puce').click();
+    await page.locator('.aud-puce[data-param="construire-une-note"]').click();
     await page.locator('[data-to="reglage"]').click();
 }
 
@@ -160,12 +162,12 @@ test('sans démarche choisie, l’accueil d’avant ; elle s’ajoute et se reti
     expect(await range(page)).toBeNull();
 
     await page.locator('[data-to="reglage"]').click();
-    const puce = page.locator('.aud-puce');
+    const puce = page.locator('.aud-puce[data-param="construire-une-note"]');
     await expect(puce).toHaveAttribute('aria-pressed', 'false');
     await capture(page, 'banque');
     await puce.click();
     await expect(puce).toHaveAttribute('aria-pressed', 'true');
-    await expect(puce).toBeFocused();
+    await expect(page.locator('.aud-nom')).toBeFocused();   // ↻ 30 déc. 2026 : la page mène à la démarche ajoutée
     await expect(page.locator('#auj-to')).toHaveClass(/auj-to--reglage/);
     expect(await range(page)).toEqual({ version: 1, cartes: ['construire-une-note'] });
     await page.locator('[data-to="reglage"]').click();
@@ -189,22 +191,79 @@ test('sans démarche choisie, l’accueil d’avant ; elle s’ajoute et se reti
     expect(erreurs).toEqual([]);
 });
 
-test('ajoutée au-dessus de la semaine, la démarche ne fait pas fuir la banque sous le doigt', async ({ page }) => {
+test('le « − » retire une démarche pendant qu’on personnalise, comme un outil ; « Annuler » la remet', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    await ajouterLaDemarche(page);
+    const moins = page.getByRole('button', { name: 'Retirer Construire une note' });
+    const annuler = page.locator('#auj-to [data-to="annuler"]');
+    const choisie = { version: 1, cartes: ['construire-une-note'] };
+    await expect(moins).toBeHidden();   // hors de la personnalisation : aucun retrait par accident
+
+    await page.locator('[data-to="reglage"]').click();
+    await expect(moins).toBeVisible();
+    const boite = await moins.boundingBox();
+    expect(Math.min(boite.width, boite.height), 'cible de 44 px').toBeGreaterThanOrEqual(44);
+    // La ligne qui relie les étapes commence juste sous l'arrondi des cartes (Grégoire, 30 déc. 2026).
+    const sousLArrondi = await page.evaluate(() => {
+        const e = document.querySelectorAll('.aud-etape')[1];
+        return e.clientTop + parseFloat(getComputedStyle(e, '::before').top) - parseFloat(getComputedStyle(e).borderTopLeftRadius);
+    });
+    expect(sousLArrondi).toBeGreaterThanOrEqual(0);
+    expect(sousLArrondi).toBeLessThan(3);
+    await expect(annuler).toBeDisabled();
+    await capture(page, 'moins');
+
+    await moins.click();
+    await expect(page.locator('#aud')).toHaveCount(0);
+    expect((await range(page)).cartes).toEqual([]);
+    await expect(page.locator('.auj-to-avis')).toHaveText('Construire une note : retirée');
+    await expect(page.locator('.aud-puce[data-param="construire-une-note"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-to="reglage"]')).toBeFocused();
+
+    // « Annuler » défait les gestes du dernier au premier, outils et démarches mêlés.
+    const outils = page.locator('#auj-to .auj-to-case:not(.auj-to-case--recente)');
+    const combien = await outils.count();
+    await outils.first().locator('.auj-to-pastille').click();
+    await expect(outils).toHaveCount(combien - 1);
+    await annuler.click();
+    await expect(outils).toHaveCount(combien);
+    await expect(page.locator('#aud')).toHaveCount(0);
+    await annuler.click();
+    await expect(page.locator('.aud-nom')).toBeInViewport();
+    await expect(moins).toBeVisible();
+    await expect(annuler).toBeDisabled();
+    expect(await range(page)).toEqual(choisie);
+
+    await page.locator('[data-to="reglage"]').click();
+    await expect(moins).toBeHidden();
+    expect(erreurs).toEqual([]);
+});
+
+test('ajoutée, la démarche vient à l’écran ; retirée, la banque reste sous le doigt', async ({ page }) => {
     await ouvrir(page);
     await ajouterLaDemarche(page);
     await collerLaListe(page);
     await poserLesDates(page);   // des dates, pas de pratique : la démarche se tient AU-DESSUS de la semaine
     await expect(page.locator('.auj-agenda')).toBeVisible();
     await page.locator('[data-to="reglage"]').click();
-    const puce = page.locator('.aud-puce');
-    await puce.click();
-    await expect(page.locator('#aud')).toHaveCount(0);
+    const puce = page.locator('.aud-puce[data-param="construire-une-note"]');
     const haut = () => puce.evaluate((n) => n.getBoundingClientRect().top);
-    await puce.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().top - 500));
-    const avant = await haut();
-    await puce.evaluate((n) => n.click());
-    await expect(page.locator('#aud')).toHaveCount(1);
+    const sousLeDoigt = async () => {
+        await puce.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().top - 500));
+        const avant = await haut();
+        await puce.evaluate((n) => n.click());
+        return avant;
+    };
+    // Retirée : la puce touchée ne bouge pas.
+    const avant = await sousLeDoigt();
+    await expect(page.locator('#aud')).toHaveCount(0);
     expect(Math.abs((await haut()) - avant)).toBeLessThan(40);   // l'en-tête peut se resserrer (32 px)
+    // Ajoutée (Grégoire, 30 déc. 2026) : son titre et sa première étape sont à l'écran, sous l'en-tête collé.
+    await sousLeDoigt();
+    await expect(page.locator('#aud-titre')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.aud-etape').first()).toBeInViewport();
+    const cache = await page.evaluate(() => { const r = document.getElementById('aud-titre').getBoundingClientRect(); return !document.elementFromPoint(r.left + 5, r.top + r.height / 2).closest('#aud'); });
+    expect(cache, 'sous l’en-tête').toBe(false);
 });
 
 test('de la liste à la note : les écrans allégés sous la barre complète, le passage et le retour, puis le repli', async ({ page }) => {
