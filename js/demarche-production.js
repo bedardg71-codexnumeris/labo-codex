@@ -38,7 +38,7 @@
         ],
         texteParStandards: 'Donne-lui un nom et un type, puis choisis les cibles qu’elle vise.',
         texteSansPonderation: 'Donne-lui un nom et un type.',
-        sansTrimestre: 'Tes productions se rangent dans ton trimestre. Commence par ta liste d’étudiant·es : ton trimestre naît avec elle.',
+        sansTrimestre: 'Tes productions se rangent dans ton trimestre. Donne d’abord le nom de ton cours ; ta liste d’étudiant·es viendra plus tard.',
         quel: 'Quelle production prépares-tu ?',
         nom: 'Nom de la production', nomExemple: 'Ex. : Prise de sang 1',
         type: 'Type', choisirType: 'Choisir un type',
@@ -520,7 +520,7 @@
     }
 
     window.DemarcheProduction = {
-        CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, accueil: cadre.accueil, versLaListe: cadre.versLaListe,
+        CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, accueil: cadre.accueil, nommerLeCours: cadre.nommerLeCours,
         nommer, typer, ponderer, viser, partir, retenirLeTexte, repartir: unALaFois(repartirLeTexte), rediger, choisirNiveau, poserVerbe, reprendreObjectif, dater, transmettre, voirLePdf, voirLaFiche,
         pur: { nettoyer, lirePonderation, repartir, manqueAux, verbeEnTete, avecVerbe, avecObjectif }
     };

@@ -151,6 +151,18 @@ test('l’écran détaillé montre la même file et ramène à l’étape ; reti
     expect(erreurs).toEqual([]);
 });
 
+test('sans étudiant·es, elle mène à « Mettre ta classe en place », même quand un cours existe déjà', async ({ page }) => {
+    await page.goto('file://' + path.join(racine, 'index.html'));
+    await attendreApplication(page);
+    for (const avecCours of [false, true]) {
+        if (avecCours) await page.evaluate(() => window.VueSimple.creerLeCours('Biologie'));
+        await page.evaluate(() => window.DemarcheRecevoir.aller('deposer'));
+        await expect(ecran(page)).toContainText('Commence par ta liste.');
+        await bouton(ecran(page), 'Coller ma liste').click();
+        await expect(page.locator('#section-demarche-classe #vs-liste')).toBeVisible();
+    }
+});
+
 test('la file change pendant un appui : le clic compte', async ({ page }) => {
     await ouvrir(page);
     await commencer(page);

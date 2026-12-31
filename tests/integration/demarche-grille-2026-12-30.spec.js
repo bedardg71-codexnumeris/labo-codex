@@ -267,14 +267,12 @@ test('déjà une grille : « Mon matériel » s’ouvre avec la chaîne ; la gri
     expect(erreurs).toEqual([]);
 });
 
-test('sans trimestre, elle mène à la liste ; la nouvelle production s’ouvre avec la chaîne', async ({ page }) => {
+test('sans trimestre, le nom du cours suffit, sur place ; la nouvelle production s’ouvre avec la chaîne', async ({ page }) => {
     const erreurs = await ouvrir(page, { trimestre: false });
     await commencer(page);
-    await expect(ecran(page)).toContainText('Commence par ta liste');
-    await bouton(ecran(page), 'Coller ma liste').click();
-    await page.locator('#vs-liste').fill('9990001, Albatros, Ada');
-    await page.locator('[data-action="VueSimple.creerClasse"]').click();
-    await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
+    await ecran(page).getByLabel('Nom du cours').fill('Biologie');
+    await bouton(ecran(page), 'Continuer').click();
+    await expect(ecran(page).locator('.bc-etape')).toHaveCount(3);
     await page.evaluate(() => window.afficherSection('accueil'));
     await creerParIdee(page);
     await peser(page, ['50', '50']);

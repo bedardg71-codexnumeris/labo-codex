@@ -140,7 +140,7 @@ test('reprendre : une copie, l’originale intacte ; la question avant de rempla
     expect((await donnees(page, 'productions'))[1].cartoucheId).toBe('CART_A2');
     await bouton(ecran(page), 'Associer à Analyse 2').click();
     await bouton(ecran(page), 'Remplacer').click();
-    expect((await donnees(page, 'productions'))[1].cartoucheId).toBe(copie.id);
+    await expect.poll(async () => (await donnees(page, 'productions'))[1].cartoucheId).toBe(copie.id);   // l’écriture suit le clic
 
     // la fiche détaillée : la chaîne en tête, les cases algorithmiques hors du compte
     await ecran(page).locator('.bc-etape').nth(1).click();
