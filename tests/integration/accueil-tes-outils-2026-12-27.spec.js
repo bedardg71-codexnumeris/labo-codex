@@ -183,7 +183,7 @@ test('le réglage : retirer, annuler, garder une récente, ajouter depuis la ban
     await page.locator('#auj-to .auj-to-case[data-cle="c:suivi-groupe"] [data-to="retirer"]').click();
     const sansGroupe = DEPART.filter((id) => id !== 'suivi-groupe');
     expect(await ordre(page), '« Groupe » retirée redevient une récente').toEqual(['*suivi-interventions', '*suivi-groupe', ...sansGroupe]);
-    await expect(page.locator('#auj-to .auj-to-avis')).toHaveText('Groupe : retirée');
+    await expect(page.locator('#auj-to .auj-to-avis')).toHaveText('Groupe : raccourci retiré');
     expect((await range(page)).cartes, 'écrit après chaque geste').toEqual(sansGroupe);
 
     await page.locator('#auj-to [data-to="annuler"]').click();
@@ -192,7 +192,7 @@ test('le réglage : retirer, annuler, garder une récente, ajouter depuis la ban
 
     await page.locator('#auj-to .auj-to-case[data-cle="r:suivi-interventions"] [data-to="garder"]').click();
     expect(await ordre(page), 'gardée : à la fin des choisies').toEqual(['*labo-bilan', ...DEPART, 'suivi-interventions']);
-    await expect(page.locator('#auj-to .auj-to-avis')).toHaveText('Interventions : ajoutée');
+    await expect(page.locator('#auj-to .auj-to-avis')).toHaveText('Interventions : raccourci ajouté');
 
     const puce = page.locator('#auj-to .auj-to-puce[data-id="suivi-saisie"]');
     await expect(puce).toHaveAttribute('aria-disabled', 'false');
@@ -204,7 +204,7 @@ test('le réglage : retirer, annuler, garder une récente, ajouter depuis la ban
 
     await page.locator('#auj-to [data-to="depart"]').click();
     expect((await range(page))).toEqual({ version: 1, cartes: DEPART });
-    await page.locator('#auj-to [data-to="annuler"]').click();   // « Cartes de départ » s'annule aussi
+    await page.locator('#auj-to [data-to="annuler"]').click();   // « Raccourcis de départ » s'annule aussi
     expect((await range(page)).cartes).toEqual([...DEPART, 'suivi-interventions', 'suivi-saisie']);
 
     await page.locator('#auj-to [data-to="reglage"]').click();
@@ -225,9 +225,9 @@ test('tout retirer : la phrase du vide, au repos et en réglage', async ({ page 
     await versLAccueil(page);
     await page.locator('#auj-to [data-to="reglage"]').click();
     await page.locator('#auj-to .auj-to-case[data-id="suivi-saisie"] [data-to="retirer"]').click();
-    await expect(page.locator('#auj-to .auj-to-vide')).toHaveText('Aucune carte choisie. Ajoutes-en une depuis la banque, plus bas.');
+    await expect(page.locator('#auj-to .auj-to-vide')).toHaveText('Aucun raccourci choisi. Ajoutes-en un depuis la liste, plus bas.');
     await page.locator('#auj-to [data-to="reglage"]').click();
-    await expect(page.locator('#auj-to .auj-to-vide')).toHaveText('Aucune carte choisie. Touche l’icône de réglage pour en ajouter.');
+    await expect(page.locator('#auj-to .auj-to-vide')).toHaveText('Aucun raccourci choisi. Touche l’icône de réglage pour en ajouter.');
     expect(await range(page)).toEqual({ version: 1, cartes: [] });
 });
 
@@ -377,7 +377,7 @@ test('au clavier : flèches pour déplacer, Suppr pour retirer, Échap pour sort
 
     await page.keyboard.press('Delete');
     expect(await ordre(page)).toEqual(DEPART.filter((id) => id !== 'calendrier-trimestre'));
-    await expect(page.locator('#auj-to .auj-to-avis')).toHaveText('Trimestre : retirée');
+    await expect(page.locator('#auj-to .auj-to-avis')).toHaveText('Trimestre : raccourci retiré');
     expect(await focus(), 'après un retrait, le focus va à la suivante').toBe('conception-carte');
 
     // La pastille « − » se prend au clavier. WebKit, comme Safari par défaut, ne tabule entre les boutons
@@ -494,4 +494,19 @@ test('captures : clair et sombre, 1180 et 820, au repos et en réglage', async (
             await capturer(page, `reglage-${suffixe}`);
         }
     }
+});
+
+// 31 déc. 2026 (Grégoire) : « raccourci » et non « carte » ; démarches et raccourcis au même rang, les onglets dessous.
+test('la personnalisation : démarches et raccourcis au même rang, les onglets en sous-groupes, sans le mot « carte »', async ({ page }) => {
+    await ouvrirAccueilVide(page, 1180);
+    await expect(page.locator('#auj-to-titre')).toHaveText('Tes raccourcis');
+    await page.locator('#auj-to [data-to="reglage"]').click();
+    await expect(page.locator('#auj-to [data-to="depart"]')).toHaveText('Raccourcis de départ');
+    const titres = await page.locator('#auj-to .auj-to-banque :is(h3, h4, h5)').evaluateAll((t) => t.map((h) => `${h.tagName} ${h.textContent}`));
+    expect(titres).toEqual(['H3 Personnaliser ton accueil', 'H4 Démarches (accomplir une tâche, étape par étape)', 'H4 Raccourcis (ouvrir directement un outil)',
+        'H5 Cadre', 'H5 Conception', 'H5 Animation', 'H5 Évaluation', 'H5 Suivi', 'H5 Labo']);
+    const taille = (s) => page.locator(`#auj-to .auj-to-banque ${s}`).first().evaluate((h) => parseFloat(getComputedStyle(h).fontSize));
+    expect(await taille('h3')).toBeGreaterThan(await taille('h4'));
+    expect(await taille('h4')).toBeGreaterThan(await taille('h5'));
+    for (const aide of await page.locator('#auj-to .auj-to-banque-aide').allTextContents()) expect(aide).not.toMatch(/cartes?\b/);
 });
