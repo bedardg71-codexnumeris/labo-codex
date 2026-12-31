@@ -163,6 +163,31 @@ test('sans étudiant·es, elle mène à « Mettre ta classe en place », même q
     }
 });
 
+test('quitter Annoter pendant qu’une production évaluée s’ouvre : l’écran choisi reste, et revenir charge son évaluation', async ({ page }) => {
+    await ouvrir(page);
+    await commencer(page);
+    await deposer(page, ['Albatros_Ada_9990001_p1.png']);
+    await expect(ecran(page).locator('.dr-copie')).toHaveCount(1);
+    await importer(page, 'Importer 1 production');
+    await evaluee(page, '9990001', 'PROD_1');
+    // L'ouverture finit par des attentes de 100 à 300 ms : on part juste avant la dernière.
+    await page.evaluate(() => {
+        const vraie = window.setTimeout;
+        window.setTimeout = function (f, ms, ...r) {
+            if (ms !== 300 || !/chargerEvaluationExistanteSiPresente/.test(String(f))) return vraie(f, ms, ...r);
+            window.setTimeout = vraie;
+            naviguerVers('suivi', 'groupe');
+            return vraie(() => { f(); window.__ouvertureFinie = true; }, ms);
+        };
+        window.evaluerProduction('9990001', 'PROD_1');
+    });
+    await page.waitForFunction(() => window.__ouvertureFinie === true);
+    await expect(page.locator('#suivi-groupe')).toBeVisible();
+    expect(await page.evaluate(() => sousSectionActive)).toBe('suivi-groupe');
+    await page.evaluate(() => { naviguerVers('evaluations', 'annoter'); });   // revenir par l'onglet, sans rouvrir la production
+    await expect.poll(() => page.evaluate(() => window.evaluationEnCours && window.evaluationEnCours.idModification)).toBe('EVAL_9990001');
+});
+
 test('la file change pendant un appui : le clic compte', async ({ page }) => {
     await ouvrir(page);
     await commencer(page);

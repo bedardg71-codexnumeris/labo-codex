@@ -6628,6 +6628,8 @@
      */
     function chargerEvaluationExistanteSiPresente(da, productionId) {
         if (window._modifierEvaluationEnCours) return;
+        // Parti ailleurs pendant l'ouverture (30 déc. 2026) : rouvrir ramenait à Annoter et vidait l'écran où l'on était.
+        if (typeof sousSectionActive !== 'undefined' && sousSectionActive !== 'evaluations-annoter') return;
         var evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
         // Chercher l'évaluation active (non remplacée) pour ce (DA, productionId)
         var evalActive = evaluations.find(function(e) {
