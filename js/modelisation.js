@@ -968,8 +968,24 @@
         if (deverrouiller) deverrouiller.classList.toggle('u-hide', !tableau.moteur.peutDeverrouiller());
         var verrouiller = document.getElementById('model-btn-verrouiller');
         if (verrouiller) verrouiller.classList.toggle('u-hide', !tableau.moteur.peutVerrouiller());
+        // Lot E2-b : « Retourner » un signe pris, « Décrocher » ce qui suit un autre objet.
+        var retourner = document.getElementById('model-btn-retourner');
+        if (retourner) retourner.classList.toggle('u-hide', !tableau.moteur.peutRetourner());
+        var decrocher = document.getElementById('model-btn-decrocher');
+        if (decrocher) decrocher.classList.toggle('u-hide', !tableau.moteur.peutDecrocher());
         if (tableau.atelier) window.TableauBlancPalette.marquerAtelier(tableau.moteur);
         window.TableauBlancMenu.marquerExporter(tableau.moteur.contenu().objets.length === 0);
+    }
+
+    /** Lot E2-b : l'aimant est une préférence de l'appareil ; son bouton dit s'il est allumé. */
+    function marquerAimant() {
+        var bouton = document.getElementById('model-btn-aimant');
+        if (bouton) bouton.setAttribute('aria-pressed', window.TableauBlancPalette.aimantAllume() ? 'true' : 'false');
+    }
+
+    function basculerAimant() {
+        window.TableauBlancPalette.basculerAimant();
+        marquerAimant();
     }
 
     function marquerEcritCache() {
@@ -1193,6 +1209,7 @@
             surStylet: function() { marquerEcrireAuDoigt(false); },
             lireImage: function(idFichier) { return travauxStockage.recupererBlob(idFichier); },
             surEcritCache: marquerEcritCache,
+            aimant: function() { return window.TableauBlancPalette.aimantAllume(); },   // lot E2-b
             choisirVideo: choisirVideoDeNouveau,
             surVideoAbsente: direVideoAbsente
         });
@@ -1212,6 +1229,7 @@
         if (!reglages.atelier) sessionStorage.setItem(SESSION_KEY_TABLEAU, id);
         sessionStorage.removeItem(SESSION_KEY_FICHIER);
         window.TableauBlancPalette.surOuverture({ atelier: !!reglages.atelier, moteur: moteur });
+        marquerAimant();
         mettreAJourBoutonsDuTableau();
         marquerEcritCache();
         surVueChangee();
@@ -1665,6 +1683,9 @@
         imageDerriere: function() { if (tableau) tableau.moteur.ordonnerSelection(false); },
         deverrouillerSchema: function() { if (tableau) tableau.moteur.verrouillerSelection(false); },   // lot E1
         verrouillerSchema: function() { if (tableau) tableau.moteur.verrouillerSelection(true); },
+        retournerSigne: function() { if (tableau) tableau.moteur.retournerSelection(); },   // lot E2-b
+        decrocherSigne: function() { if (tableau) tableau.moteur.decrocherSelection(); },
+        basculerAimant: basculerAimant,
         // Avant l'enregistrement du codex (js/codex.js) : le dernier trait y est.
         enregistrerTableau: function() { return enregistrerTableau(); },
         tableauOuvert: function() { return tableau ? { id: tableau.id, trimestreId: tableau.trimestreId, moteur: tableau.moteur, aEnregistrer: tableau.aEnregistrer } : null; },

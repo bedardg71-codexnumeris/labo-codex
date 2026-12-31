@@ -93,7 +93,7 @@ function dure(o, l) { return G('Lumi\u00e8re dure', [trace('M4 -15H-14V15H4', '#
 function douce(o, l) { return G('Lumi\u00e8re douce', [trace('M3 -14A15 15 0 1 0 3 14', '#3b82f6', 7, { ro: 'Lumi\u00e8re' }), faisceau(6, o || 38, l || 140, '#6a93d8', 'Faisceau')]); }
 function lampe() { return G('Lampe de d\u00e9cor', [plein('M-18 -8H18A18 18 0 0 1 -18 -8Z', '#7eaaf8')]); }
 function banquette() { return G('Banquette', [P('rect', { x: 13, w: 52, h: 256, c: '#4a2327', ro: 'Banquette' }), P('rect', { x: -26, w: 26, h: 270, c: '#6d3438', ro: 'Banquette' })]); }
-function table() { return P('rect', { nom: 'Table', w: 180, h: 276, r: 18, c: '#7a4146' }); }
+function table() { return P('rect', { nom: 'Table', w: 180, h: 276, r: 18, c: '#7a4146', pg: 'etirer' }); }   // elle s'étire (lot E2-b)
 function chaise() { return G('Chaise', [P('rect', { w: 52, h: 52, r: 8, c: '#8a6a4a', ro: 'Chaise' }), P('rect', { x: -25, w: 9, h: 58, r: 4, c: '#5d452e', ro: 'Chaise' })]); }
 function fenetre(w) { return P('fenetre', { nom: 'Fen\u00eatre', w: w || 200, c: '#c3ccf2' }); }
 function mur(w) { return P('mur', { nom: 'Mur', w: w || 220, c: '#5a6472' }); }

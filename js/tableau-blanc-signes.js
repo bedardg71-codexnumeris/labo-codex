@@ -31,8 +31,16 @@
        porte     w, o (ouverture)        fenetre  w        mur  w        corps        tete  co (coiffe)
    Les couleurs : `c` (le plein d'une forme, le tracé d'une ligne ; 'none' : sans plein), `b` et `eb` (la couleur et
    l'épaisseur du bord d'une forme pleine ; `eb: 0` : sans bord), `tb` (les tirets du bord), `e` (l'épaisseur d'un tracé).
-   PRÉVUS, GARDÉS S'ILS SONT LÀ, pas encore lus : `sur` et `acc` (accrochage, lot E2-b), `etapes` et `et` (lot E2-c),
-   `cache`. Une pièce d'une sorte inconnue est gardée telle quelle et n'est pas dessinée.
+   LES RÉGLAGES ET L'ACCROCHAGE (lot E2-b ; js/tableau-blanc-reglages.js les lit, ce module les GARDE) :
+       `pg`             la poignée que porte la pièce : 'pivoter' ou 'etirer' (« ouvrir » tient à la sorte de la pièce)
+       `acc`, `ap`      l'id de l'objet sur lequel celui-ci est accroché, et sa pose dans le repère de ce support :
+                        [x, y, angle, sens]
+       `ac1`, `ac2`, `ab`   pour une ligne : l'id du support de chaque bout, et les deux points [x1, y1, x2, y2], chacun
+                        dans le repère de son support
+   Ces champs désignent un VOISIN : une pièce du même groupe, ou, pour un signe, un autre objet du tableau. Ils
+   passent du signe à la pièce et de la pièce au signe (grouper, dégrouper, verrouiller, déverrouiller).
+   PRÉVUS, GARDÉS S'ILS SONT LÀ, pas encore lus : `etapes` et `et` (lot E2-c), `cache`. Une pièce d'une sorte inconnue
+   est gardée telle quelle et n'est pas dessinée.
 
    Module PUR sauf `peindre` (un contexte de canevas) et la mesure d'un texte (un canevas hors écran quand il y en a un).
    Banc : tests/unit/tableau-blanc-signes.test.js.
@@ -347,8 +355,32 @@ function tourne(signe, degres) {
 /** Une copie dont le signe ET chacune de ses pièces ont un id neuf (dupliquer : deux pièces n'ont jamais le même). */
 function avecIdsNeufs(signe, idNeuf) {
     var c = copie(signe);
-    (function renommer(o) { o.id = idNeuf(); piecesDe(o).forEach(renommer); })(c);
+    c.id = idNeuf();
+    (function renommer(o) {
+        var neufs = {}, P = piecesDe(o);
+        P.forEach(function (p) { var ancien = p.id; p.id = idNeuf(); neufs[ancien] = p.id; renommer(p); });
+        // Ce qui est accroché à une pièce voisine suit le nouvel id de cette voisine.
+        P.forEach(function (p) {
+            ['acc', 'ac1', 'ac2'].forEach(function (champ) { if (typeof p[champ] === 'string' && neufs[p[champ]]) p[champ] = neufs[p[champ]]; });
+        });
+    })(c);
     return c;
+}
+
+/* ----- l'accrochage voyage avec l'objet : du signe à la pièce, de la pièce au signe (lot E2-b) ----- */
+
+var ACCROCHE = ['acc', 'ap', 'ac1', 'ac2', 'ab'];
+
+/** Les champs d'accrochage de `o`, copiés ; avec `pg` si `avecPoignee`. Un objet vide s'il n'en porte pas. */
+function accrocheDe(o, avecPoignee) {
+    var r = {};
+    ACCROCHE.concat(avecPoignee ? ['pg'] : []).forEach(function (champ) { if (o[champ] !== undefined) r[champ] = copie(o[champ]); });
+    return r;
+}
+
+function sansAccroche(o) {
+    ACCROCHE.forEach(function (champ) { delete o[champ]; });
+    return o;
 }
 
 function nomDe(p) { return String(p.nom || NOMS[p.t] || NOMS.groupe); }
@@ -366,8 +398,10 @@ function liberer(schema) {
         var q = applique(M, nombre(k.x, 0), nombre(k.y, 0));
         var o = { id: k.id, k: 'signe', nom: nomDe(k), x: n1(q[0]), y: n1(q[1]),
             a: n1(norme(nombre(schema.a, 0) + sens * nombre(k.a, 0))), s: taille * (nombre(k.s, 1) || 1), m: sens * (k.m === -1 ? -1 : 1) };
+        // L'accrochage passe au signe ; la poignée d'un groupe aussi (celle d'une pièce simple reste sur la pièce).
+        Object.assign(o, accrocheDe(k, k.t === 'groupe'));
         if (k.t === 'groupe') o.pieces = copie(piecesDe(k));
-        else o.pieces = [Object.assign(copie(k), { id: k.id + '.1', x: 0, y: 0, a: 0, s: 1, m: 1 })];
+        else o.pieces = [sansAccroche(Object.assign(copie(k), { id: k.id + '.1', x: 0, y: 0, a: 0, s: 1, m: 1 }))];
         o.b = schema.id;
         o.bn = String(schema.nom || '');
         return o;
@@ -394,8 +428,8 @@ function reunir(signes) {
             var seule = piecesDe(o);
             // Une pièce libérée seule (enveloppée par `liberer`, qui lui a donné l'id « <signe>.1 ») redevient cette pièce,
             // sans un groupe de plus à chaque aller-retour. Un signe d'une seule pièce, lui, reste un signe : il a un nom.
-            if (seule.length === 1 && seule[0].id === o.id + '.1' && seule[0].t !== 'groupe' && _estNeutre(seule[0])) return Object.assign(copie(seule[0]), { id: o.id }, place);
-            return Object.assign({ id: o.id, t: 'groupe', nom: String(o.nom || '') }, place, { pieces: copie(seule) });
+            if (seule.length === 1 && seule[0].id === o.id + '.1' && seule[0].t !== 'groupe' && _estNeutre(seule[0])) return Object.assign(copie(seule[0]), { id: o.id }, place, accrocheDe(o, false));
+            return Object.assign({ id: o.id, t: 'groupe', nom: String(o.nom || '') }, place, accrocheDe(o, true), { pieces: copie(seule) });
         }) };
 }
 
@@ -447,12 +481,21 @@ function _refusDeLIdentite(p) {
     return SORTES.indexOf(p.t) === -1 ? 'sorte de pi\u00e8ce inconnue' : null;
 }
 
+/** L'accrochage et la poignée (lot E2-b) : des ids courts, deux listes de quatre nombres, une poignée connue. */
+function _refusDeLAccroche(o) {
+    var r = _refusDuTexte(o.acc, 'acc', 80) || _refusDuTexte(o.ac1, 'ac1', 80) || _refusDuTexte(o.ac2, 'ac2', 80)
+        || _refusDeLaListe(o.ap, 'ap', 4) || _refusDeLaListe(o.ab, 'ab', 4);
+    if (r) return r;
+    return o.pg === undefined || o.pg === 'pivoter' || o.pg === 'etirer' ? null : 'poign\u00e9e inconnue';
+}
+
 /** Les champs que cette version lit : chacun dans ses bornes. */
 function _refusDesValeurs(p) {
     return _refusDesNombres(p, NOMBRES_D_UNE_PIECE)
         || _refusDeLaListe(p.p, 'p', LIMITES.points) || _refusDeLaListe(p.tb, 'tb', 8)
         || _refusDuTexte(p.txt, 'txt', LIMITES.texte) || _refusDuTexte(p.fm, 'fm', LIMITES.texte)
-        || _refusDuTexte(p.nom, 'nom', LIMITES.texte) || _refusDuTexte(p.ro, 'ro', LIMITES.texte);
+        || _refusDuTexte(p.nom, 'nom', LIMITES.texte) || _refusDuTexte(p.ro, 'ro', LIMITES.texte)
+        || _refusDeLAccroche(p);
 }
 
 function _couleurRefusee(v) { return v !== undefined && !MOTIF_COULEUR.test(String(v)); }
@@ -486,7 +529,8 @@ function _refusDeLaPiece(p, profondeur, compte) {
  */
 function refus(signe) {
     if (!signe || signe.k !== 'signe' || !Array.isArray(signe.pieces)) return 'signe attendu';
-    var r = _refusDesChamps(signe) || _refusDesNombres(signe, ['x', 'y', 'a', 's', 'm']) || _refusDuTexte(signe.nom, 'nom', LIMITES.texte) || _refusDuTexte(signe.bn, 'bn', LIMITES.texte);
+    var r = _refusDesChamps(signe) || _refusDesNombres(signe, ['x', 'y', 'a', 's', 'm']) || _refusDuTexte(signe.nom, 'nom', LIMITES.texte) || _refusDuTexte(signe.bn, 'bn', LIMITES.texte)
+        || _refusDeLAccroche(signe);
     if (r) return r;
     if (signe.b !== undefined && (typeof signe.b !== 'string' || signe.b.length > 80)) return 'sch\u00e9ma d\u2019origine refus\u00e9';
     var compte = { n: 0 }, ids = {};
@@ -742,6 +786,9 @@ window.TableauBlancSignes = {
     transforme: transforme,
     tourne: tourne,
     avecIdsNeufs: avecIdsNeufs,
+    accrocheDe: accrocheDe,
+    sansAccroche: sansAccroche,
+    estLigne: estLigne,
     nomDe: nomDe,
     liberer: liberer,
     reunir: reunir,

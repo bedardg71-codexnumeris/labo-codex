@@ -23,8 +23,8 @@ const texte = (plus) => Object.assign({ id: 'x', k: 'texte', x: 400, y: 300, tex
 const proche = (a, b, tolerance = 0.2) => a.every((v, i) => Math.abs(v - b[i]) <= tolerance);
 
 describe('atelier · les pièces de la bande', () => {
-    it('⭐ neuf pièces : rectangle, ovale, triangle, et six lignes (droite, fléchée, tiretée, courbe, double, triple)', () => {
-        expect(A.PIECES.map((p) => p.sorte)).toEqual(['rect', 'ellipse', 'tri', 'ligne', 'fleche', 'tirets', 'courbe', 'double', 'triple']);
+    it('⭐ onze pièces : rectangle, ovale, triangle, les deux qui s\'ouvrent (angle, faisceau), et six lignes (droite, fléchée, tiretée, courbe, double, triple)', () => {
+        expect(A.PIECES.map((p) => p.sorte)).toEqual(['rect', 'ellipse', 'tri', 'angle', 'faisceau', 'ligne', 'fleche', 'tirets', 'courbe', 'double', 'triple']);
         expect(A.PIECES.filter((p) => p.piece.t === 'ligne').map((p) => [p.sorte, !!p.piece.fl, !!p.piece.ti, p.piece.mu || 1, p.piece.p.length])).toEqual([
             ['ligne', false, false, 1, 4], ['fleche', true, false, 1, 4], ['tirets', false, true, 1, 4], ['courbe', false, false, 1, 6], ['double', false, false, 2, 4], ['triple', false, false, 3, 4]]);
     });

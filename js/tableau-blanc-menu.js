@@ -56,6 +56,13 @@ var MOTS = {
     bulleDeverrouiller: 'Lib\u00e9rer les signes de ce sch\u00e9ma pour les d\u00e9placer un \u00e0 un',
     verrouiller: 'Verrouiller',
     bulleVerrouiller: 'R\u00e9unir les signes de ce sch\u00e9ma pour le d\u00e9placer d\u2019un bloc',
+    // Lot E2-b (31 déc. 2026), mots à valider (consigne du lot E, § 9).
+    retourner: 'Retourner',
+    bulleRetourner: 'Retourner le signe pris\u00a0: sa gauche passe \u00e0 droite',
+    decrocher: 'D\u00e9crocher',
+    bulleDecrocher: 'Ce qui est pris ne suit plus l\u2019objet sur lequel il est pos\u00e9',
+    aimant: 'Aimant',
+    bulleAimant: 'Allum\u00e9\u00a0: ce que tu d\u00e9places s\u2019aligne sur ses voisins.',
     // Lot E2-a (31 déc. 2026), mots à valider (consigne du lot E, § 9).
     atelier: 'Atelier de signes\u2026',
     bulleAtelier: 'Cr\u00e9er ses propres signes \u00e0 partir de pi\u00e8ces simples',
@@ -145,7 +152,10 @@ function htmlSurLeTableau() {
         + '</div>'
         + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-deverrouiller" data-action="modelisation.deverrouillerSchema" title="' + MOTS.bulleDeverrouiller + '">' + MOTS.deverrouiller + '</button>'
         + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-verrouiller" data-action="modelisation.verrouillerSchema" title="' + MOTS.bulleVerrouiller + '">' + MOTS.verrouiller + '</button>'
+        + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-retourner" data-action="modelisation.retournerSigne" title="' + MOTS.bulleRetourner + '">' + MOTS.retourner + '</button>'
+        + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-decrocher" data-action="modelisation.decrocherSigne" title="' + MOTS.bulleDecrocher + '">' + MOTS.decrocher + '</button>'
         + window.TableauBlancPalette.htmlDuBouton()
+        + '<button type="button" class="travaux-btn-zoom tableau-btn-bascule" id="model-btn-aimant" data-action="modelisation.basculerAimant" aria-pressed="true" title="' + MOTS.bulleAimant + '">' + MOTS.aimant + '</button>'
         + '<button type="button" class="travaux-btn-zoom tableau-btn-bascule" id="model-btn-cacher-ecrit" data-action="modelisation.basculerEcritCache" aria-pressed="false" title="' + MOTS.bulleCacherEcrit + '">' + MOTS.cacherEcrit + '</button>'
         + '</div>';
 }

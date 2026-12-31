@@ -325,7 +325,7 @@ test.describe('Tableau blanc, lot E2-a · l\'atelier de signes', () => {
         await expect(page.locator('#model-btn-image')).toBeHidden();
         await expect(page.locator('#model-nom-tableau')).toHaveText('Atelier de signes');
         expect(await page.locator(BANDE + ' > button, ' + BANDE + ' #model-atelier-ligne').allTextContents()).toEqual(
-            ['Rectangle', 'Ovale', 'Triangle', 'Ligne \u25BE', 'Grouper', 'Dégrouper', 'Garder comme signe…', 'Garder comme schéma…', 'Quitter l’atelier']);
+            ['Rectangle', 'Ovale', 'Triangle', 'Angle', 'Faisceau', 'Ligne \u25BE', 'Grouper', 'Dégrouper', 'Garder comme signe…', 'Garder comme schéma…', 'Quitter l’atelier']);
         for (const b of ['grouper', 'degrouper', 'garder-signe', 'garder-schema']) await expect(page.locator('#model-atelier-' + b)).toBeDisabled();
 
         await poserPiece(page, 'rect');

@@ -32,11 +32,20 @@
    sur les multiples de 15°), se duplique (ses pièces reçoivent des ids neufs) et se supprime. Un schéma (`bloc`) se
    « Déverrouille » : ses pièces deviennent des signes libres ; « Verrouiller » les réunit. Un seul geste chaque fois.
 
+   RÉGLER, ACCROCHER, ALIGNER (lot E2-b, 31 déc. 2026 ; les calculs sont dans js/tableau-blanc-reglages.js). Un signe
+   pris seul montre en plus ses poignées de RÉGLAGE, rondes et violettes : ouvrir, étirer, pivoter. Une ligne posée
+   seule se prend par ses deux bouts et son milieu (la courbure), sans coins. Un signe déposé sur un plus grand, ou un
+   bout de ligne déposé sur un signe, y est ACCROCHÉ : il le suit ; le support visé s'entoure de vert pendant le geste,
+   tirer ailleurs décroche. Ce qui suit passe en main avec ce qui est pris (`enMain.accroches`) et revient dans le même
+   geste : Annuler remet le tout. L'AIMANT pose les bords et le milieu de ce qu'on déplace sur ceux d'un voisin ; un
+   trait rose le montre ; l'accrochage l'emporte ; `env.aimant()` l'éteint.
+
    Il ne connaît ni la base ni les trimestres. Le moteur lui passe ce dont il a besoin (`env`) :
      scene, objets() → la liste, historique() , vue() → { x, y, z }, versTableau(x, y) → [x, y], demander(quoi),
      modifie(), idNeuf(), peindreObjet(ctx, o), finesse() → pixels de canevas par unité du tableau,
      montre(o) → l'objet se voit (faux : écrit à un autre instant d'une vidéo, lot C3), instantDe(support) → l'instant
-     arrêté d'une vidéo, surSelection() → la sélection (ou le tracé d'un polygone) vient de changer, ecritCache() → « Cacher ce qui est écrit » est allumé.
+     arrêté d'une vidéo, surSelection() → la sélection (ou le tracé d'un polygone) vient de changer, ecritCache() → « Cacher ce qui est écrit » est allumé,
+     aimant() → l'aimant est allumé.
 
    Banc : tests/integration/tableau-blanc-objets.spec.js.
    =============================== */
@@ -58,6 +67,10 @@ var COULEUR_CADRE = '#2f7f8f';
 var TIGE = 26;              // px d'écran : la poignée qui tourne un signe, au-dessus de son cadre
 var CRAN = 15;              // degrés : un signe qu'on tourne s'arrête sur ces multiples…
 var PRES_DU_CRAN = 4;       // …quand il en est à moins de ceci
+var COULEUR_REGLAGE = '#7a4fc4';   // les poignées de réglage d'un signe (lot E2-b)
+var COULEUR_VISEE = '#2e9d57';     // le support sur lequel on s'apprête à accrocher
+var COULEUR_GUIDE = '#d6336c';     // le trait de l'aimant
+var MILIEU_PRES = 7;        // px d'écran : une courbure ramenée à moins de ceci du milieu redresse la ligne
 var COINS = [[0, 1], [2, 1], [2, 3], [0, 3]];   // les quatre coins d'une boîte [x1, y1, x2, y2] : indices de x et de y
 
 /** Ce module prend-il l'appui, avec l'outil choisi ? (Le Stylo, le Surligneur, la Gomme et Position : le moteur.) */
@@ -70,6 +83,7 @@ function prend(outil) {
 function creer(env) {
     var C = window.TableauBlancContenu;
     var D = function () { return window.annotationDessin; };
+    var R = function () { return window.TableauBlancReglages; };
     var outils = function () { return window.travauxOutils; };
     var scene = env.scene;
 
@@ -173,10 +187,14 @@ function creer(env) {
         var r = repere(o);
         var ici = function (p) { p.x = r.x + p.x * r.k; p.y = r.y + p.y * r.k; return p; };
         if (C.estLigne(o)) return [ici({ bout: 1, x: o.x1, y: o.y1 }), ici({ bout: 2, x: o.x2, y: o.y2 })];
+        // Une ligne posée seule : ses deux bouts et sa courbure, rien d'autre (lot E2-b).
+        if (C.estSigne(o) && R().ligneSeule(o)) return R().poignees(o);
         var b = C.boiteDe(o, mesurer);
         var poignees = COINS.map(function (c, i) { return ici({ coin: i, x: b[c[0]], y: b[c[1]] }); });
-        if (C.estSigne(o)) poignees.push({ tourne: true, x: (b[0] + b[2]) / 2, y: b[1] - TIGE / env.vue().z });
-        return poignees;
+        if (!C.estSigne(o)) return poignees;
+        poignees.push({ tourne: true, x: (b[0] + b[2]) / 2, y: b[1] - TIGE / env.vue().z });
+        // Les poignées de réglage viennent en dernier : sous le doigt, elles passent avant un coin.
+        return poignees.concat(R().poignees(o));
     }
 
     /** Ne garde pris que le matériel : images, vidéos et signes (« Cacher ce qui est écrit » vient de s'allumer). */
@@ -223,7 +241,7 @@ function creer(env) {
         if (!selection.length) return false;
         var liste = env.objets();
         var images = selection.filter(C.estSupport);
-        var copies = [], prises = [];
+        var copies = [], prises = [], jumeaux = {};
         var copieDe = function (o, dx, dy) {
             var c = C.decale(o, dx, dy);
             c.id = env.idNeuf();
@@ -240,8 +258,15 @@ function creer(env) {
             var k = repere(o).k;
             var c = copieDe(o, DECALAGE_COPIE / k, DECALAGE_COPIE / k);
             // Les pièces de la copie d'un signe ont leurs propres ids : deux pièces n'ont jamais le même.
-            if (C.estSigne(c)) { copies[copies.length - 1] = c = window.TableauBlancSignes.avecIdsNeufs(c, env.idNeuf); }
+            if (C.estSigne(c)) { copies[copies.length - 1] = c = window.TableauBlancSignes.avecIdsNeufs(c, env.idNeuf); jumeaux[o.id] = c.id; }
             prises.push(c);
+        });
+        // L'accrochage d'une copie : à la copie de son support s'il est copié avec elle, sinon au même support, à la
+        // place qu'elle a maintenant.
+        var parId = R().index(liste);
+        copies.filter(R().estAccroche).forEach(function (c) {
+            ['acc', 'ac1', 'ac2'].forEach(function (champ) { if (jumeaux[c[champ]]) c[champ] = jumeaux[c[champ]]; });
+            R().raccrocher(c, parId);
         });
         var g = C.ajouter(liste, copies);
         prendre(prises);
@@ -256,12 +281,51 @@ function creer(env) {
             if (apres) paires.push({ avant: o, apres: apres });
         });
         if (!paires.length) return false;
-        var g = C.echanger(env.objets(), paires);
+        var g = C.echanger(env.objets(), paires.concat(suiteDe(paires)));
         selection = selection.map(function (o) {
             var p = paires.filter(function (x) { return x.avant === o; })[0];
             return p ? p.apres : o;
         });
         return noter(g);
+    }
+
+    /**
+     * Ce qu'un changement hors geste entraîne (lot E2-b) : un signe changé garde ses supports, à sa nouvelle pose ; ce
+     * qu'il porte le suit. Rend les paires de ceux qui suivent.
+     */
+    function suiteDe(paires) {
+        var liste = env.objets(), parId = R().index(liste);
+        var avant = paires.map(function (p) { return p.avant; }), apres = paires.map(function (p) { return p.apres; });
+        var maintenant = Object.assign({}, parId);
+        apres.forEach(function (o) { maintenant[o.id] = o; });
+        apres.forEach(function (o) { if (C.estSigne(o)) R().raccrocher(o, maintenant); });
+        var suivent = R().suiveurs(liste, avant);
+        return R().poses(suivent, avant, apres, parId).map(function (o, i) { return { avant: suivent[i], apres: o }; })
+            .filter(function (p) { return p.avant !== p.apres; });
+    }
+
+    /* ----- retourner, décrocher, donner une poignée (lot E2-b) ----- */
+
+    function signesPris() { return selection.filter(C.estSigne); }
+
+    /** « Retourner » : chaque signe pris change de sens, sur place. */
+    function retourner() {
+        return changerLaSelection(function (o) { return C.estSigne(o) ? R().retourne(o) : null; });
+    }
+
+    /** « Décrocher » : ce qui est pris ne suit plus rien. */
+    function decrocher() {
+        // `decroche` rend une copie SANS accrochage : `suiteDe` n'a alors rien à lui remettre.
+        return changerLaSelection(function (o) { return R().decroche(o); });
+    }
+
+    /** Le signe pris seul, à qui l'atelier peut donner une poignée ; sinon null. */
+    function signePourPoignee() {
+        return selection.length === 1 && C.estSigne(selection[0]) ? selection[0] : null;
+    }
+
+    function donnerPoignee(sorte) {
+        return changerLaSelection(function (o) { return C.estSigne(o) ? R().avecPoignee(o, String(sorte || '')) : null; });
     }
 
     function copieAvec(o, champs) { return Object.assign(JSON.parse(JSON.stringify(o)), champs); }
@@ -686,6 +750,11 @@ function creer(env) {
             return g;
         }
         var poignee = poigneeAuPoint(m[0], m[1], Math.max(g.tolerance, (POIGNEE + 3) / z));
+        if (poignee && poignee.regle) {
+            g.mode = 'regler';
+            g.poignee = poignee;
+            return g;
+        }
         if (poignee && poignee.tourne) {
             g.mode = 'tourner';
             g.centre = window.TableauBlancSignes.centre(selection[0]);
@@ -716,8 +785,105 @@ function creer(env) {
     function prendreEnMain() {
         var suiveurs = C.attachesA(env.objets(), selection.filter(C.estSupport));
         var bougent = selection.filter(function (o) { return suiveurs.indexOf(o) === -1; });
-        enMain = { avant: bougent, apres: bougent.slice(), suiveurs: suiveurs };
+        // Lot E2-b : ce qui est accroché à ce qui bouge passe en main à sa suite. Les supports où déposer sont relevés
+        // une fois, maintenant.
+        var liste = env.objets(), accroches = R().suiveurs(liste, bougent);
+        enMain = { avant: bougent.concat(accroches), apres: bougent.concat(accroches), suiveurs: suiveurs, pris: bougent.length, accroches: accroches,
+            parId: R().index(liste), cibles: R().cibles(liste, bougent, env.montre), visee: [], guides: [], reperes: null };
         env.demander({ encre: true });   // l'encre est repeinte une fois, sans les objets pris
+    }
+
+    function prisEnMain() { return enMain.avant.slice(0, enMain.pris); }
+
+    /** Ce qui est pris devient `apres` ; ce qui y est accroché suit, sauf `sansSuite` (un réglage ne déplace rien d'autre). */
+    function tenir(apres, sansSuite) {
+        enMain.apres = apres.concat(sansSuite ? enMain.accroches : R().poses(enMain.accroches, prisEnMain(), apres, enMain.parId));
+    }
+
+    /** La boîte d'un objet sur le tableau, sans marge. */
+    function boiteSurTableau(o) {
+        var r = repere(o), b = C.boiteDe(o, mesurer);
+        return [r.x + b[0] * r.k, r.y + b[1] * r.k, r.x + b[2] * r.k, r.y + b[3] * r.k];
+    }
+
+    /**
+     * Les repères de l'aimant, relevés au début du déplacement : la boîte de ce qui est pris et celles des voisins
+     * qui se voient dans la fenêtre. Les traits à la main n'attirent pas et ne sont pas attirés.
+     */
+    function reperesDeLAimant() {
+        var pris = prisEnMain();
+        if (!env.aimant || !env.aimant() || !pris.length || pris.every(C.estTrait)) return null;
+        var B = [Infinity, Infinity, -Infinity, -Infinity];
+        pris.forEach(function (o) {
+            var b = boiteSurTableau(o);
+            B = [Math.min(B[0], b[0]), Math.min(B[1], b[1]), Math.max(B[2], b[2]), Math.max(B[3], b[3])];
+        });
+        var v = env.vue(), fin = env.versTableau(scene.clientWidth, scene.clientHeight);
+        var cache = !!(env.ecritCache && env.ecritCache());
+        var voisines = env.objets().filter(function (o) {
+            return enMain.avant.indexOf(o) === -1 && enMain.suiveurs.indexOf(o) === -1 && !C.estTrait(o) && env.montre(o) && (!cache || C.estMateriel(o));
+        }).map(boiteSurTableau).filter(function (b) { return b[2] > v.x && b[0] < fin[0] && b[3] > v.y && b[1] < fin[1]; });
+        return { B: B, V: voisines };
+    }
+
+    /** Les supports que visent les signes pris, là où ils sont maintenant. */
+    function viseeDe(apres) {
+        var z = env.vue().z, vus = [];
+        apres.forEach(function (o, i) {
+            if (!C.estSigne(o)) return;
+            R().visee(o, enMain.cibles, z, boutsADeposer(enMain.avant[i], prisEnMain())).forEach(function (t) { if (vus.indexOf(t) === -1) vus.push(t); });
+        });
+        return vus;
+    }
+
+    /** Les bouts d'une ligne prise qu'un dépôt juge : ceux dont le support n'est pas pris avec elle. */
+    function boutsADeposer(o, pris) {
+        return [0, 1].filter(function (e) { return !pris.some(function (p) { return p.id === o['ac' + (e + 1)]; }); });
+    }
+
+    /** Ce qui est pris glisse de (dx, dy) ; l'aimant l'aligne sur un voisin, sauf si un support est visé. */
+    function deplacerEnMain(dx, dy) {
+        var pris = prisEnMain();
+        var placer = function (x, y) { return pris.map(function (o) { var k = repere(o).k; return C.decale(o, x / k, y / k); }); };
+        var apres = placer(dx, dy);
+        enMain.guides = [];
+        enMain.visee = viseeDe(apres);
+        if (!enMain.visee.length && enMain.reperes) {
+            var B = enMain.reperes.B;
+            var a = R().aimante([B[0] + dx, B[1] + dy, B[2] + dx, B[3] + dy], enMain.reperes.V, env.vue().z);
+            if (a.dx || a.dy) {
+                // Si l'alignement amène au-dessus d'un support, l'objet reste sous le doigt : l'accrochage l'emporte.
+                var aligne = placer(dx + a.dx, dy + a.dy);
+                if (!viseeDe(aligne).length) { apres = aligne; enMain.guides = a.guides; }
+            } else enMain.guides = a.guides;
+        }
+        tenir(apres);
+    }
+
+    /**
+     * Le geste finit : ce qui a été déplacé s'accroche à ce qui est sous lui ou se décroche ; ce qui a été tourné,
+     * agrandi ou réglé garde ses supports, à sa nouvelle pose ; ce que porte un signe réglé reste où il est.
+     */
+    function finirLAccrochage(g, main) {
+        var z = env.vue().z, pris = main.avant.slice(0, main.pris);
+        var maintenant = Object.assign({}, main.parId);
+        main.apres.forEach(function (o) { maintenant[o.id] = o; });
+        for (var i = 0; i < main.pris; i++) {
+            var avant = main.avant[i], o = main.apres[i];
+            if (o === avant || !C.estSigne(o)) continue;
+            if (g.mode === 'deplacer') {
+                // Pris avec son support, il y reste accroché.
+                if (!pris.some(function (p) { return p.id === avant.acc; })) R().deposer(o, main.cibles, z, boutsADeposer(avant, pris));
+            } else if (g.mode === 'regler' && g.poignee.bout) R().deposer(o, main.cibles, z, [g.poignee.bout - 1]);
+            else R().raccrocher(o, maintenant);
+        }
+        if (g.mode !== 'regler') return;
+        // Limite acceptée le 27 déc. : un support qu'on déforme ne replace pas ce qu'il porte. Ce qu'il porte garde
+        // donc sa place, et note sa nouvelle pose sur lui.
+        for (var j = main.pris; j < main.apres.length; j++) {
+            var f = main.avant[j], c = R().raccrocher(JSON.parse(JSON.stringify(f)), maintenant);
+            if (JSON.stringify(c) !== JSON.stringify(f)) { main.apres[j] = c; maintenant[c.id] = c; }
+        }
     }
 
     /** La boîte d'après, quand le coin `coin` de `boite` est tiré en (x, y). Symbole, code, tampon : proportions gardées. */
@@ -745,7 +911,15 @@ function creer(env) {
         var degres = (Math.atan2(m[1] - g.centre[1], m[0] - g.centre[0]) - g.depart) * 180 / Math.PI;
         var cran = Math.round((angle + degres) / CRAN) * CRAN;
         if (Math.abs(angle + degres - cran) <= PRES_DU_CRAN) degres = cran - angle;
-        enMain.apres = [window.TableauBlancSignes.tourne(signe, degres)];
+        tenir([window.TableauBlancSignes.tourne(signe, degres)]);
+    }
+
+    /** La poignée de réglage suit le doigt ; ce que le signe porte ne bouge pas pendant qu'on le règle. */
+    function reglerEnMain(g, m, premier) {
+        if (premier) prendreEnMain();
+        var regle = R().regle(enMain.avant[0], g.poignee, m[0], m[1], MILIEU_PRES / env.vue().z);
+        enMain.visee = g.poignee.bout ? R().visee(regle, enMain.cibles, env.vue().z, [g.poignee.bout - 1]) : [];
+        tenir([regle], true);
     }
 
     function mouvement(g, x, y) {
@@ -764,16 +938,17 @@ function creer(env) {
         } else if (g.mode === 'rectangle') {
             rectangle = [g.m[0], g.m[1], m[0], m[1]];
         } else if (g.mode === 'deplacer') {
-            if (premier) prendreEnMain();
-            var dx = m[0] - g.m[0], dy = m[1] - g.m[1];
-            enMain.apres = enMain.avant.map(function (o) { var k = repere(o).k; return C.decale(o, dx / k, dy / k); });
+            if (premier) { prendreEnMain(); enMain.reperes = reperesDeLAimant(); }
+            deplacerEnMain(m[0] - g.m[0], m[1] - g.m[1]);
+        } else if (g.mode === 'regler') {
+            reglerEnMain(g, m, premier);
         } else if (g.mode === 'agrandir') {
             if (premier) prendreEnMain();
             var o = enMain.avant[0];
             var mx = (m[0] - g.rep.x) / g.rep.k, my = (m[1] - g.rep.y) / g.rep.k;   // le point tiré, dans le repère de l'objet
-            if (C.estTexte(o)) enMain.apres = [copieAvec(o, blocTire(g.boite[0], g.boite[2], estAGauche(g.poignee.coin), mx, g.rep.k))];
-            else if (g.poignee.bout) enMain.apres = [C.boutDeplace(o, g.poignee.bout, mx, my)];
-            else enMain.apres = [C.agrandi(o, g.boite, boiteTiree(g.boite, g.poignee.coin, mx, my, gardeSesProportions(o)))];
+            if (C.estTexte(o)) tenir([copieAvec(o, blocTire(g.boite[0], g.boite[2], estAGauche(g.poignee.coin), mx, g.rep.k))]);
+            else if (g.poignee.bout) tenir([C.boutDeplace(o, g.poignee.bout, mx, my)]);
+            else tenir([C.agrandi(o, g.boite, boiteTiree(g.boite, g.poignee.coin, mx, my, gardeSesProportions(o)))]);
         } else if (g.mode === 'tourner') {
             tournerEnMain(g, m, premier);
         } else return;
@@ -805,6 +980,7 @@ function creer(env) {
         var main = enMain;
         enMain = null;
         if (!main) return;   // un toucher sans glisser : l'objet reste pris, rien ne bouge
+        finirLAccrochage(g, main);
         var paires = main.avant.map(function (o, i) { return { avant: o, apres: main.apres[i] }; }).filter(function (p) { return p.avant !== p.apres; });
         paires.forEach(function (p) { C.accorderALaMarge(p.apres, env.objets(), mesurer); });
         var geste = C.echanger(env.objets(), paires);
@@ -838,10 +1014,48 @@ function creer(env) {
         ctx.strokeStyle = COULEUR_CADRE;
         ctx.lineWidth = 1.5 / z;
         ctx.beginPath();
-        if (p.tourne) ctx.arc(p.x, p.y, d * 1.3, 0, Math.PI * 2);
+        if (p.regle) {
+            // Une poignée de réglage : ronde et violette ; celle qui pivote tient au bout d'une tige.
+            ctx.fillStyle = COULEUR_REGLAGE;
+            ctx.strokeStyle = '#ffffff';
+            if (p.tige) {
+                ctx.save();
+                ctx.strokeStyle = COULEUR_REGLAGE;
+                ctx.beginPath(); ctx.moveTo(p.tige[0], p.tige[1]); ctx.lineTo(p.x, p.y); ctx.stroke();
+                ctx.restore();
+                ctx.beginPath();
+            }
+            ctx.arc(p.x, p.y, d * 1.25, 0, Math.PI * 2);
+        } else if (p.tourne) ctx.arc(p.x, p.y, d * 1.3, 0, Math.PI * 2);
         else if (p.bout) ctx.arc(p.x, p.y, d, 0, Math.PI * 2);
         else ctx.rect(p.x - d, p.y - d, d * 2, d * 2);
         ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    /** Le support visé pendant le geste : son cadre, entouré de vert, tourné comme lui. */
+    function tracerVisee(ctx, signe, z) {
+        var q = window.TableauBlancSignes.coins(signe);
+        ctx.save();
+        ctx.strokeStyle = COULEUR_VISEE;
+        ctx.lineWidth = 3 / z;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        q.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    /** Un trait de l'aimant : d'un bout à l'autre de ce qui est aligné. */
+    function tracerGuide(ctx, guide, z) {
+        ctx.save();
+        ctx.strokeStyle = COULEUR_GUIDE;
+        ctx.lineWidth = 1 / z;
+        ctx.beginPath();
+        if (guide.k === 0) { ctx.moveTo(guide.v, guide.a); ctx.lineTo(guide.v, guide.b); }
+        else { ctx.moveTo(guide.a, guide.v); ctx.lineTo(guide.b, guide.v); }
         ctx.stroke();
         ctx.restore();
     }
@@ -860,7 +1074,9 @@ function creer(env) {
                 var origine = enMain.avant[i];
                 enMain.suiveurs.forEach(function (s) { if (s.sur === origine.id) env.peindreObjet(ctx, s, C.repereSur(o, s.sl)); });
             });
-            montres = enMain.apres;
+            montres = enMain.apres.slice(0, enMain.pris);   // ce qui suit se peint, sans cadre
+            enMain.visee.forEach(function (t) { tracerVisee(ctx, t, z); });
+            enMain.guides.forEach(function (guide) { tracerGuide(ctx, guide, z); });
         } else if (env.ecritCache && env.ecritCache()) {
             montres = selection.filter(C.estMateriel);
         }
@@ -910,6 +1126,15 @@ function creer(env) {
         peutDegrouper: function () { return !!groupePris(); },
         degrouper: degrouper,
         verrouiller: verrouiller,
+        peutRetourner: function () { return signesPris().length > 0; },
+        retourner: retourner,
+        peutDecrocher: function () { return selection.some(R().estAccroche); },
+        decrocher: decrocher,
+        poigneeDuSignePris: function () { var o = signePourPoignee(); return o ? R().choixDePoignee(o) : null; },
+        donnerPoignee: donnerPoignee,
+        // Pour les bancs : ce que le geste en cours vise et aligne.
+        enMain: function () { return enMain ? { visee: enMain.visee.map(function (o) { return o.id; }), guides: enMain.guides.slice(), suivent: enMain.accroches.length,
+            deplaces: enMain.apres.filter(function (o, i) { return i >= enMain.pris && o !== enMain.avant[i]; }).length } : null; },
         traceUnPolygone: function () { return !!polygone; },
         retirerSommet: retirerSommet,
         abandonnerPolygone: abandonnerPolygone,

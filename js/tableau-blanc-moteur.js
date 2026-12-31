@@ -170,6 +170,7 @@ function creer(scene, options) {
         montre: estMontre,
         instantDe: instantDe,
         ecritCache: function () { return ecritCache; },
+        aimant: function () { return !options.aimant || options.aimant(); },   // lot E2-b : allumé, sauf si l'hôte l'éteint
         surSelection: function () { if (options.surSelection) options.surSelection(); }
     });
 
@@ -1167,6 +1168,13 @@ function creer(scene, options) {
         return objets.degrouper();
     }
 
+    /** Lot E2-b : « Retourner » les signes pris, « Décrocher » ce qui est pris, donner une poignée au signe pris (atelier). */
+    function changerLesSignes(geste, valeur) {
+        terminerGeste();
+        if (options.peutEcrire && !options.peutEcrire()) return false;
+        return objets[geste](valeur);
+    }
+
     /**
      * Pose des signes au centre de ce qui est affiché, tous pris. UN geste : Annuler les retire tous.
      * @param {Array} signes - des objets `k: 'signe'` ; chacun reçoit des ids neufs, pièces comprises
@@ -1407,6 +1415,13 @@ function creer(scene, options) {
         degrouperSelection: degrouperSelection,
         peutGrouper: function () { return objets.peutGrouper(); },
         peutDegrouper: function () { return objets.peutDegrouper(); },
+        peutRetourner: function () { return objets.peutRetourner(); },
+        retournerSelection: function () { return changerLesSignes('retourner'); },
+        peutDecrocher: function () { return objets.peutDecrocher(); },
+        decrocherSelection: function () { return changerLesSignes('decrocher'); },
+        poigneeDuSignePris: function () { return objets.poigneeDuSignePris(); },
+        donnerPoignee: function (sorte) { return changerLesSignes('donnerPoignee', sorte); },
+        gesteEnMain: function () { return objets.enMain(); },
         poserImages: poserImages,
         poserVideo: poserVideo,
         ouvrirVideo: ouvrirVideo,

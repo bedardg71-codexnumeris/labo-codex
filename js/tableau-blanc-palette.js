@@ -51,6 +51,10 @@ var MOTS = {
     bulleGrouper: 'R\u00e9unir ce qui est pris en un seul signe',
     degrouper: 'D\u00e9grouper',
     bulleDegrouper: 'S\u00e9parer le signe pris en ses pi\u00e8ces',
+    // Lot E2-b : la poignée de réglage que porte la pièce prise. Mots à valider (consigne § 9).
+    poignee: 'Poign\u00e9e',
+    bullePoignee: 'La poign\u00e9e de r\u00e9glage que porte la pi\u00e8ce prise, une fois group\u00e9e dans un signe',
+    poignees: { '': 'Aucune', pivoter: 'Pivoter', etirer: '\u00c9tirer', ouvrir: 'Ouvrir' },
     garderSigne: 'Garder comme signe\u2026',
     garderSchema: 'Garder comme sch\u00e9ma\u2026',
     quitter: 'Quitter l\u2019atelier',
@@ -110,6 +114,15 @@ function ecrireVue(change) {
         change(vue);
         localStorage.setItem(CLE_VUE, JSON.stringify(vue));
     } catch (e) { /* stockage refusé : la palette repartira de la première collection */ }
+}
+
+/** L'aimant du tableau (lot E2-b) : allumé, sauf si on l'a éteint sur cet appareil. */
+function aimantAllume() { return lireVue().aimant !== false; }
+
+function basculerAimant() {
+    var allume = !aimantAllume();
+    ecrireVue(function (vue) { vue.aimant = allume; });
+    return allume;
 }
 
 /** La collection affichée : celle qu'on a choisie si elle existe encore, sinon la première. */
@@ -317,6 +330,47 @@ function menuDesLignes() {
     return menu;
 }
 
+/** Lot E2-b : le menu « Poignée », pour la pièce ou le signe pris seul. */
+function menuDesPoignees() {
+    var menu = creer('div', 'actions-menu');
+    var b = bouton('travaux-btn-zoom', '');
+    b.id = 'model-atelier-poignee';
+    b.title = MOTS.bullePoignee;
+    b.setAttribute('aria-haspopup', 'true');
+    var nom = creer('span', '', MOTS.poignee);
+    nom.id = 'model-atelier-poignee-nom';
+    var fleche = creer('span', 'barre2-fleche', ' \u25BE');
+    fleche.setAttribute('aria-hidden', 'true');
+    b.appendChild(nom);
+    b.appendChild(fleche);
+    var liste = creer('div', 'actions-dropdown');
+    liste.id = 'model-atelier-poignee-dropdown';
+    menu.appendChild(b);
+    menu.appendChild(liste);
+    return menu;
+}
+
+/** Le bouton dit la poignée du signe pris ; sa liste offre celles que ce signe peut porter. */
+function marquerLaPoignee(moteur) {
+    var b = document.getElementById('model-atelier-poignee'), liste = document.getElementById('model-atelier-poignee-dropdown');
+    var nom = document.getElementById('model-atelier-poignee-nom');
+    if (!b || !liste || !nom) return;
+    var etatPoignee = moteur.poigneeDuSignePris();
+    b.disabled = !etatPoignee || etatPoignee.fixe;
+    nom.textContent = etatPoignee ? MOTS.poignee + '\u00a0: ' + MOTS.poignees[etatPoignee.valeur] : MOTS.poignee;
+    liste.replaceChildren();
+    if (!etatPoignee || etatPoignee.fixe) return;
+    etatPoignee.choix.forEach(function (sorte) {
+        var choix = bouton('actions-item', MOTS.poignees[sorte], 'tableauBlancPalette.donnerPoignee', sorte || 'aucune');
+        choix.setAttribute('aria-pressed', sorte === etatPoignee.valeur ? 'true' : 'false');
+        liste.appendChild(choix);
+    });
+}
+
+function donnerPoignee(sorte) {
+    if (etat.moteur && etat.atelier) etat.moteur.donnerPoignee(sorte === 'aucune' ? '' : String(sorte));
+}
+
 function monterLaBande() {
     var cadre = window.travauxVisionneuse.cadreAffiche();
     if (!cadre || document.getElementById(ID_BANDE)) return;
@@ -342,9 +396,11 @@ function monterLaBande() {
     schema.id = 'model-atelier-garder-schema';
     var quitter = bouton('travaux-btn-zoom tableau-atelier-quitter', MOTS.quitter, 'modelisation.fermerAtelier');
     quitter.id = 'model-atelier-quitter';
-    [grouper, degrouper, signe, schema, quitter].forEach(function (b) { bande.appendChild(b); });
+    var poignees = menuDesPoignees();
+    [grouper, degrouper, poignees, signe, schema, quitter].forEach(function (b) { bande.appendChild(b); });
     cadre.zone.appendChild(bande);
     window.travauxUI.configurerMenuDeroulant(lignes.firstChild, lignes.lastChild);
+    window.travauxUI.configurerMenuDeroulant(poignees.firstChild, poignees.lastChild);
 }
 
 /** Les boutons de la bande suivent ce qui est pris (appelé par la Modélisation à chaque changement). */
@@ -356,6 +412,7 @@ function marquerAtelier(moteur) {
         var b = document.getElementById(id);
         if (b) b.disabled = regle[id];
     });
+    marquerLaPoignee(moteur);
 }
 
 function poserPiece(sorte) {
@@ -514,6 +571,9 @@ var API = {
     poserPiece: poserPiece,
     grouper: grouper,
     degrouper: degrouper,
+    donnerPoignee: donnerPoignee,
+    aimantAllume: aimantAllume,
+    basculerAimant: basculerAimant,
     garderSigne: function () { return garder(false); },
     garderSchema: function () { return garder(true); }
 };

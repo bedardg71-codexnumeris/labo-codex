@@ -30,6 +30,9 @@ var PIECES = [
     { sorte: 'rect', nom: 'Rectangle', piece: { t: 'rect', w: 120, h: 80, c: BLEU } },
     { sorte: 'ellipse', nom: 'Ovale', piece: { t: 'ellipse', w: 110, h: 80, c: BLEU } },
     { sorte: 'tri', nom: 'Triangle', piece: { t: 'tri', w: 100, h: 90, c: BLEU } },
+    // Lot E2-b : les deux pièces qui s'OUVRENT (leur poignée tient à leur sorte).
+    { sorte: 'angle', nom: 'Angle', piece: { t: 'angle', v: 60, c: NOIR } },
+    { sorte: 'faisceau', nom: 'Faisceau', piece: { t: 'faisceau', o: 20, l: 160, c: NOIR, e: 2 } },
     { sorte: 'ligne', nom: 'Ligne', piece: { t: 'ligne', p: [-70, 0, 70, 0], c: NOIR, e: 2.5 } },
     { sorte: 'fleche', nom: 'Fl\u00e8che', piece: { t: 'ligne', p: [-70, 0, 70, 0], c: NOIR, e: 2.5, fl: 1 } },
     { sorte: 'tirets', nom: 'Ligne tiret\u00e9e', piece: { t: 'ligne', p: [-70, 0, 70, 0], c: NOIR, e: 2.5, ti: 1 } },
@@ -60,8 +63,10 @@ function _duSigne(o) {
     var pieces = o.pieces.filter(function (p) { return !!p && typeof p === 'object'; });
     var seule = pieces.length === 1 && pieces[0].t !== 'groupe' ? pieces[0] : null;
     var neutre = seule && !_nombre(seule.x, 0) && !_nombre(seule.y, 0) && !_nombre(seule.a, 0) && _nombre(seule.s, 1) === 1 && seule.m !== -1;
-    if (neutre) return [Object.assign(_copie(seule), { id: o.id, nom: String(o.nom || '') }, place)];
-    return [Object.assign({ id: o.id, t: 'groupe', nom: String(o.nom || '') }, place, { pieces: _copie(pieces) })];
+    // L'accrochage du signe passe à la pièce (lot E2-b) ; la poignée d'un groupe aussi.
+    var S = window.TableauBlancSignes;
+    if (neutre) return [Object.assign(_copie(seule), { id: o.id, nom: String(o.nom || '') }, place, S.accrocheDe(o, false))];
+    return [Object.assign({ id: o.id, t: 'groupe', nom: String(o.nom || '') }, place, S.accrocheDe(o, true), { pieces: _copie(pieces) })];
 }
 
 /** Un trait du stylo : ses points, sans la pression (un signe se dessine d'une épaisseur égale). */
@@ -108,8 +113,17 @@ function grouper(objets, options) {
     // une pièce déplacée après coup garderait l'ancienne.
     var boite = S.boite({ id: options.id, k: 'signe', x: 0, y: 0, a: 0, s: 1, m: 1, pieces: pieces });
     var cx = n1((boite[0] + boite[2]) / 2), cy = n1((boite[1] + boite[3]) / 2);
+    // Ce qui était accroché à un objet resté hors du groupe n'y est plus accroché à rien (lot E2-b).
+    var dedans = {};
+    pieces.forEach(function (p) { dedans[p.id] = true; });
     var signe = { id: options.id, k: 'signe', nom: String(options.nom || ''), x: cx, y: cy, a: 0, s: 1, m: 1,
-        pieces: pieces.map(function (p) { return Object.assign({}, p, { x: n1(_nombre(p.x, 0) - cx), y: n1(_nombre(p.y, 0) - cy) }); }) };
+        pieces: pieces.map(function (p) {
+            var q = Object.assign({}, p, { x: n1(_nombre(p.x, 0) - cx), y: n1(_nombre(p.y, 0) - cy) });
+            if (q.acc !== undefined && !dedans[q.acc]) { delete q.acc; delete q.ap; }
+            ['ac1', 'ac2'].forEach(function (champ) { if (q[champ] !== undefined && !dedans[q[champ]]) delete q[champ]; });
+            if (q.ac1 === undefined && q.ac2 === undefined) delete q.ab;
+            return q;
+        }) };
     if (options.bloc) signe.bloc = 1;
     return signe;
 }
