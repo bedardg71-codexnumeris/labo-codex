@@ -21,7 +21,7 @@ const DITS = []; test.beforeEach(async ({ page }) => { DITS.length = 0; page.on(
 test.afterEach(async ({ page }, info) => {
     const j = await page.evaluate(() => (window.__J || []).slice(-140)).catch(() => []);
     console.log('JOURNAL ' + info.status + ' ' + info.repeatEachIndex + ' ' + info.title.slice(0, 60)); j.forEach((x) => console.log('J ' + JSON.stringify(x))); DITS.slice(-15).forEach((x) => console.log('C ' + x));
-    console.log('F ' + JSON.stringify(await page.evaluate(() => ({ file: (window.travauxImport ? travauxImport.obtenirFileDAttente() : []).map((f) => [f.pipelineStatut, f.etudiantDA, f.productionId, f.erreur || '', f.nomFichier]), tous: window.travauxStockage ? travauxStockage.obtenirFichiersTravaux().map((f) => [f.groupeCoursId, f.productionId]) : null, gc: (window.db && db.getSync('groupeCoursActif', null) || {}).id, avis: [...document.querySelectorAll('.notifications-pile > *')].map((n) => n.textContent.trim().slice(0, 200)) }))).catch((e) => String(e))));
+    console.log('F ' + JSON.stringify(await page.evaluate(() => ({ file: (typeof travauxImport !== 'undefined' ? travauxImport.obtenirFileDAttente() : []).map((f) => [f.pipelineStatut, f.etudiantDA, f.productionId, f.erreur || '', f.nomFichier]), tous: typeof travauxStockage !== 'undefined' ? travauxStockage.obtenirFichiersTravaux().map((f) => [f.groupeCoursId, f.productionId]) : null, gc: (window.db && db.getSync('groupeCoursActif', null) || {}).id, avis: [...document.querySelectorAll('.notifications-pile > *')].map((n) => n.textContent.trim().slice(0, 200)) })).catch((e) => String(e))));
     console.log('FINJ');
 });
 `;
