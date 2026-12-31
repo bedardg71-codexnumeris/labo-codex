@@ -85,7 +85,7 @@ async function reglerLaReprise(page, { offerte, compte }) {
     if (offerte !== undefined) await page.locator('#vs-reprise-offerte').setChecked(offerte);
     if (compte) await page.locator(`input[name="vs-reprise-compte"][value="${compte}"]`).check();
     await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
-    await expect(ecran(page, 'pratique').locator('.vs-succes')).toContainText('Reprise enregistrée.');
+    await expect(ecran(page, 'pratique').locator('.vs-succes')).toContainText('Jetons enregistrés.');
 }
 
 test.describe('Vue simple · la cumulative en points', () => {
@@ -341,7 +341,7 @@ test.describe('Vue simple · l’hybride en points, et la reprise à deux résul
 
         // Retirer la reprise de la pratique ne retire aucun résultat ni aucune reprise déjà inscrite ; la pratique redevient cumulative.
         await reglerLaReprise(page, { offerte: false });
-        await expect(ecran(page, 'pratique').locator('.vs-succes')).toHaveText('Reprise enregistrée. Ta pratique est maintenant cumulative.');
+        await expect(ecran(page, 'pratique').locator('.vs-succes')).toHaveText('Jetons enregistrés. Ta pratique est maintenant cumulative.');
         expect(await copies(page)).toHaveLength(5);
         await allerA(page, 'resultats');
         await expect(notes(page).first()).toHaveText('74');

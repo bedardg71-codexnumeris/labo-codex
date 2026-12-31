@@ -546,6 +546,64 @@
         return p;
     }
 
+    /* ---------- LES JETONS, RÉGLÉS DANS « CONSTRUIRE UNE NOTE » (31 déc. 2026) ----------
+       Le même bloc plat que la fiche. `config` est ce que le moteur en résout (`configJetonsResolueDeLaPratique`). */
+
+    /** Ce que les champs montrent : `delai` et `nombre` en texte ('' : aucun délai ; '' : reprises sans compter). */
+    function jetonsAuBrouillon(config, reprise) {
+        const actif = !!(config && config.actif);
+        const max = actif && config.reprise ? config.reprise.nombre : null;
+        return {
+            delai: actif && config.delai.nombre > 0 ? String(config.delai.nombre) : '',
+            duree: String((config && config.delai && config.delai.dureeJours) || 2),
+            reprise: !!reprise,
+            nombre: reprise && Number.isFinite(max) ? String(max) : ''
+        };
+    }
+
+    const _entierDe = (v, min, max) => { const t = String(v == null ? '' : v).trim(); return /^\d+$/.test(t) && Number(t) >= min && Number(t) <= max; };
+    const _vide = (v) => !String(v == null ? '' : v).trim();
+
+    /** Ce qui empêche d'enregistrer les jetons, ou null. De 0 à 20, comme dans la fiche. */
+    function refusDesJetons(j) {
+        if (!_vide(j.delai) && !_entierDe(j.delai, 0, 20)) return { refus: 'nombreDeJetons' };
+        if (Number(j.delai) > 0 && !_entierDe(j.duree, 1, 60)) return { refus: 'dureeDuDelai' };
+        if (j.reprise && !_vide(j.nombre) && !_entierDe(j.nombre, 0, 20)) return { refus: 'nombreDeJetons' };
+        return null;
+    }
+
+    /** Ce que `j` demande, et si c'est autre chose que ce que la pratique dit déjà. */
+    function _jetonsVoulus(j, config) {
+        const offerte = j.offerte === true;   // ce que la pratique offre aujourd'hui
+        const avant = jetonsAuBrouillon(config, offerte);
+        const veut = j.reprise === undefined ? offerte : !!j.reprise;
+        const nombre = String(j.nombre === undefined ? avant.nombre : j.nombre).trim();
+        const delai = Number(j.delai) || 0;
+        const duree = delai ? Number(j.duree) : Number(avant.duree);
+        const change = veut !== offerte || delai !== Number(avant.delai) || duree !== Number(avant.duree) || (veut && nombre !== avant.nombre);
+        return { veut, nombre, delai, duree, change };
+    }
+
+    /**
+     * Pose les jetons. Rien n'a changé : la pratique reçue, telle quelle (un ancien bloc n'est pas récrit sans geste). Aucun jeton : le
+     * bloc est éteint, ses valeurs gardées (`poserReprise`). Un délai seul éteint la reprise ciblée, qui rendrait la pratique hybride.
+     * `j.reprise` absent (« Par standards » ne règle que le délai) : ce que la pratique dit déjà des reprises reste.
+     */
+    function poserJetons(pratique, j, config) {
+        const { veut, nombre, delai, duree, change } = _jetonsVoulus(j, config);
+        if (!change) return pratique;
+        if (!delai && !veut) return poserReprise(pratique, false);
+        const p = _copie(pratique);
+        const bloc = _blocRegle(p.jetons) ? p.jetons : blocRepriseDeclaree();
+        delete bloc.nombre;
+        p.jetons = Object.assign(bloc, {
+            actif: true, nombreDelai: delai, delaiDuree: duree,
+            nombreReprise: !veut ? 0 : (_vide(nombre) ? null : Number(nombre)),
+            cibleeActif: veut && bloc.cibleeActif === true
+        });
+        return p;
+    }
+
     /** Le nombre de productions retenues, tel qu'il est écrit dans son champ : un entier, 1 à 99. Un champ vide n'en est pas un. */
     function nombreRetenuValide(v) {
         const t = String(v == null ? '' : v).trim();
@@ -961,7 +1019,7 @@
         analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, elevesDEssai,
         trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
         pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, enPoints, pratiqueEnPoints, poserRegleEnPoints, poserInscription, ecrireInscription, estDeLaPratique, aDesResultats, cumulativeSansPoints, repriseCompte, poserRepriseCompte, totalDesPoints,
-        blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, nombreRetenuValide, pratiqueHybride, memesReglagesHybrides,
+        blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, jetonsAuBrouillon, refusDesJetons, poserJetons, nombreRetenuValide, pratiqueHybride, memesReglagesHybrides,
         etiquettesDepuisLignes, refusDesCibles, poidsDUneCibleNeuve, cibleSimple, ciblesNeuves, brouillonDesCibles, gestesCibles, ciblesReglees, poidsEgaux,
         brouillonDeLaPratique, gestes, refusDesNiveaux, refusDesSpecifications, niveauxRegles, echelleReglee, niveauxChanges, poserSpecifications, NOM_ECHELLE,
         resultatsAMettreAJour, appliquerMiseAJour, colonneModifiee, poserCompte,

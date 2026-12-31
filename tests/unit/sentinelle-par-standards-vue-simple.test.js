@@ -161,7 +161,7 @@ describe('V4. Le réglage garde chaque cible entière', () => {
 describe('V5. Rien ne s\'efface ; une seule question ; « CIB » ne s\'affiche pas', () => {
     it('la vue simple n\'écrit ni les inscriptions ni l\'ensemble en direct : leurs écrivains seulement', () => {
         expect(VS).not.toMatch(/cle\('inscriptionsCibles'\)|cle\('ensemblesCibles'\)/);
-        const creer = tranche(VS, 'async function creerParStandards() {', '\n    }');
+        const creer = tranche(VS, 'async function _naitreParStandards(groupe, cibles, echelleChoisie) {', '\n    }');
         expect(creer).toContain('EC.enregistrer({ id: ensembleId');
         // Les deux autres écritures AJOUTENT (l'échelle de départ, la pratique) : rien n'est retiré ni réécrit.
         expect(creer.match(/modifierEtAnnoncer\(cle\('(\w+)'\), \(lues\) => \(lues \|\| \[\]\)\.concat\(\[/g)).toHaveLength(2);

@@ -459,7 +459,7 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         // ↻ lot « points » : une cumulative en points ne montre ni « Tes niveaux » ni « L'inscription des résultats ».
         expect(html).not.toContain('id="vs-bloc-niveaux"');
         expect(html).not.toContain('id="vs-bloc-inscription"');
-        expect(reprise()).toBe('Tu n’offres pas de possibilité de reprise.');
+        expect(reprise()).toBe('Aucun jeton.');
         expect(ligne()).toBe('Cumulative');
         // Offrir : la cumulative devient hybride, son nom ne change pas.
         const avant = JSON.parse(JSON.stringify(b.pratiqueDuGroupe()));
@@ -471,7 +471,7 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         // ↻ amendement 5 : le nom posé par l'application suit la famille ; rien d'autre n'a bougé dans la pratique.
         expect(p.nom).toBe('Hybride');
         expect(Object.assign({}, p, { jetons: avant.jetons, nom: avant.nom })).toEqual(avant);
-        expect(reprise()).toBe('Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.');
+        expect(reprise()).toBe('Reprises permises, sans les compter.');
         expect(ligne()).toBe('Hybride');
         expect(b.famille(p).motif).toBe('reprise');
         // Retirer : le bloc est éteint, ses valeurs gardées ; la pratique redevient cumulative.
@@ -480,7 +480,7 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         await b.VS.enregistrerReglage();
         p = b.pratiqueDuGroupe();
         expect(p.jetons).toEqual(Object.assign({ actif: true, nombreDelai: 0, nombreReprise: null, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' }, { actif: false }));
-        expect(reprise()).toBe('Tu n’offres pas de possibilité de reprise.');
+        expect(reprise()).toBe('Aucun jeton.');
         expect(p.nom).toBe('Cumulative');
         expect(ligne()).toBe('Cumulative');
     });
@@ -502,7 +502,7 @@ describe('G · amendement 4 : le nombre vide, la reprise au réglage, l\'accueil
         const avant = JSON.stringify(p);
         b.magasin.pratiquesConfigurables = [p]; b.magasin.groupesCours[0].pratiqueId = p.id;
         b.VS.aller('pratique');
-        expect(reprise()).toBe('Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.');
+        expect(reprise()).toBe('1 jeton de reprise par étudiant·e.');
         expect(b.ecran()).not.toMatch(/data-action="VueSimple\.regler" data-param="reprise"/);
         b.VS.regler('reprise');
         expect(b.ecritures).toEqual([]);
@@ -569,11 +569,11 @@ describe('H · amendement 5 : le nom suit la famille quand c\'est l\'application
         await reglerReprise(true);
         expect(b.pratiqueDuGroupe().nom).toBe('Hybride');
         expect(ligne()).toBe('Hybride');
-        expect(message()).toBe('Reprise enregistrée. Ta pratique est maintenant hybride.');
+        expect(message()).toBe('Jetons enregistrés. Ta pratique est maintenant hybride.');
         await reglerReprise(false);
         expect(b.pratiqueDuGroupe().nom).toBe('Cumulative');
         expect(ligne()).toBe('Cumulative');
-        expect(message()).toBe('Reprise enregistrée. Ta pratique est maintenant cumulative.');
+        expect(message()).toBe('Jetons enregistrés. Ta pratique est maintenant cumulative.');
     });
 
     it('la règle qui change la famille : le même nom qui suit, la même seconde phrase après « Règle enregistrée. »', async () => {
@@ -589,7 +589,7 @@ describe('H · amendement 5 : le nom suit la famille quand c\'est l\'application
     it('la famille ne change pas : le message d\'avant, le nom d\'avant', async () => {
         await creerHybride({ reprise: true, methode: 'meilleurs', nombre: '3' });
         await reglerReprise(false);   // elle retient encore les meilleurs : toujours hybride
-        expect(message()).toBe('Reprise enregistrée.');
+        expect(message()).toBe('Jetons enregistrés.');
         expect(b.pratiqueDuGroupe().nom).toBe('Hybride');
         await reglerRegle('recents', 2);
         expect(message()).toBe('Règle enregistrée.');
@@ -603,7 +603,7 @@ describe('H · amendement 5 : le nom suit la famille quand c\'est l\'application
             await reglerReprise(true);
             expect(b.pratiqueDuGroupe().nom, nom).toBe(nom);
             expect(ligne(), nom).toBe(`Hybride · ${nom}`);
-            expect(message(), nom).toBe('Reprise enregistrée. Ta pratique est maintenant hybride.');
+            expect(message(), nom).toBe('Jetons enregistrés. Ta pratique est maintenant hybride.');
         }
     });
 

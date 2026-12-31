@@ -141,11 +141,11 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         // 5 bis. « La reprise », entre la règle et les niveaux : « Régler » la retire ; la pratique retient encore, elle reste hybride.
         const blocs = await pratique.locator('.vs-bloc').evaluateAll((ns) => ns.map((n) => n.id));
         expect(blocs).toEqual(['vs-bloc-regle', 'vs-bloc-reprise', 'vs-bloc-inscription']);   // ↻ lot « points » : en points, « Tes niveaux » ne paraît pas
-        await expect(page.locator('#vs-bloc-reprise .vs-valeur').first()).toHaveText('Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.');   // ↻ lot « points » : une seconde ligne dit quel résultat compte
+        await expect(page.locator('#vs-bloc-reprise .vs-valeur').first()).toHaveText('Reprises permises, sans les compter.');   // ↻ lot « points » : une seconde ligne dit quel résultat compte
         await page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
         await page.locator('#vs-reprise-offerte').uncheck();
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
-        await expect(page.locator('#vs-bloc-reprise .vs-valeur')).toHaveText('Tu n’offres pas de possibilité de reprise.');
+        await expect(page.locator('#vs-bloc-reprise .vs-valeur')).toHaveText('Aucun jeton.');
         await expect(pratique.locator('.vs-intro').first()).toHaveText('Famille Hybride');
         expect((await pratiqueDuGroupe(page)).pratique.jetons).toMatchObject({ actif: false, nombreDelai: 0, nombreReprise: null });   // jetons séparés (7 déc. 2026)
 
@@ -187,14 +187,14 @@ test.describe('Vue simple · les trois familles de pratiques', () => {
         await page.locator('#vs-reprise-offerte').check();
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
         // ↻ amendement 5 (29 nov. 2026) : le nom posé par l'application suit la famille ; le message le dit.
-        await expect(pratique.locator('.vs-succes')).toHaveText('Reprise enregistrée. Ta pratique est maintenant hybride.');
+        await expect(pratique.locator('.vs-succes')).toHaveText('Jetons enregistrés. Ta pratique est maintenant hybride.');
         await expect(pratique.locator('.vs-intro').first()).toHaveText('Famille Hybride');
         expect((await pratiqueDuGroupe(page)).pratique.nom).toBe('Hybride');
         await expect(page.locator('#vs-bloc-niveaux')).toHaveCount(0);   // ↻ lot « points » : la cumulative est en points
         await page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
         await page.locator('#vs-reprise-offerte').uncheck();
         await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
-        await expect(pratique.locator('.vs-succes')).toHaveText('Reprise enregistrée. Ta pratique est maintenant cumulative.');
+        await expect(pratique.locator('.vs-succes')).toHaveText('Jetons enregistrés. Ta pratique est maintenant cumulative.');
         await expect(pratique.locator('.vs-intro').first()).toHaveText('Famille Cumulative');
         expect((await pratiqueDuGroupe(page)).pratique.nom).toBe('Cumulative');
 

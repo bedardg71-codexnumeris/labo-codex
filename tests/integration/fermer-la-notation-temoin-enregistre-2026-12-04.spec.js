@@ -69,7 +69,7 @@ async function jouer(page) {
     await page.locator('#vs-reprise-offerte').check();
     const avant = await page.evaluate(() => window.__vues.length);
     await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
-    await expect(page.locator('#simple-pratique-contenu .vs-succes')).toContainText('Reprise enregistrée.');
+    await expect(page.locator('#simple-pratique-contenu .vs-succes')).toContainText('Jetons enregistrés.');
     await expect.poll(() => page.evaluate(() => window.__vues.length)).toBeGreaterThan(avant);
     await page.waitForFunction(() => !document.querySelector('.temoin-enregistrement-succes.visible'), null, { timeout: 15000 });
     return page.evaluate(() => window.__vues);
