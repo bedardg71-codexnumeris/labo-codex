@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ouvrirEspaceVide, mettreLaClasseEnPlace } from './harness/classe-de-banc.js';
+import { fichiersEnBaseSousWebkit } from './harness/fichiers-en-base-webkit.js';
 
 // Captures : CAPTURES_PARCOURS=1 les écrit dans « plans de travail/captures-2026-11-27-evaluation/ ».
 const DOSSIER = process.env.CAPTURES_PARCOURS
@@ -75,6 +76,9 @@ test('Optimisation : la case « Balance des blancs » vaut pour le lot ; la prod
     test.setTimeout(240000);
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
+    // #1352 : sans ce relais, WebKit refuse la copie importée (étape E). Sa fiche, posée puis retirée, n'était vue que
+    // si la lecture arrivait entre les deux : vert ou rouge selon l'instant, et l'import n'était jamais réussi.
+    await fichiersEnBaseSousWebkit(page);
     await ouvrirEspaceVide(page, 1180);
     await mettreLaClasseEnPlace(page);
     await page.evaluate((productions) => {
@@ -133,6 +137,8 @@ test('Optimisation : la case « Balance des blancs » vaut pour le lot ; la prod
     });
     expect(appels).toBe(0);
     await expect.poll(() => page.evaluate(() => travauxStockage.obtenirFichiersGroupeActif().length)).toBe(1);
+    // La copie elle-même est rangée, pas seulement sa fiche.
+    expect(await page.evaluate(async () => { const f = travauxStockage.obtenirFichiersGroupeActif()[0]; const b = await travauxStockage.recupererBlob(f.id); return b ? b.size > 0 : false; })).toBe(true);
 
     expect(erreurs).toEqual([]);
 });
@@ -182,6 +188,8 @@ async function exporterUnSeulPdf(page, clair) {
         await onglet.screenshot({ path: path.join(DOSSIER, 'onglet-attente-' + (clair ? 'clair' : 'sombre') + '-820.png') });
     }
     // Le PDF arrive dans le même onglet.
+    // L'onglet s'ouvre avant que la synthèse soit demandée : la libérer trop tôt appelait une fonction pas encore posée.
+    await page.waitForFunction(() => typeof window.__liberer === 'function');
     await page.evaluate(() => window.__liberer());
     await expect.poll(() => onglet.url()).toMatch(/^blob:/);
     await onglet.close();
