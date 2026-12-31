@@ -312,16 +312,16 @@ test('(e) la fin : « Voir le parcours N » et « Terminer » de même poids, et
     }, ids[1]), 'le focus au premier bouton de la carte suggérée').toBe(true);
 });
 
-test('(e) un parcours que rien ne suit n\'offre que « Terminer » ; le neuvième offre la suite qu\'il nomme ; une carte sans rang n\'a ni compteur ni phrase', async ({ page }) => {
+test('(e) un parcours que rien ne suit n\'offre que « Terminer » ; le dernier offre la suite qu\'il nomme ; une carte sans rang n\'a ni compteur ni phrase', async ({ page }) => {
     test.setTimeout(120000);
     await ouvrir(page);
     // ↻ 23 nov. 2026 : le neuvième parcours, le dernier du panneau, NOMME sa suite (`suite`, le sixième) : sous son
     // identité, le moteur offre « Voir le parcours 6 ». La règle « rien après le dernier » se juge donc sur un panneau où
-    // le dernier ne nomme rien : le banc n'y laisse ouverts que les deux premiers.
+    // le dernier ne nomme rien (↻ 30 déc. 2026 : le dixième, « Choisir ta pratique de notation », nomme le troisième) : le banc n'y laisse ouverts que les deux premiers.
     const ids = await page.evaluate(() => window.Assistance.parcours().map((p) => p.id));
     await lancerLeFictif(page, { id: ids[ids.length - 1], lancer: { depuis: 2 } });
-    await expect(page.locator('#parcours-bulle .parcours-bulle-boutons .btn')).toHaveText(['Voir le parcours 6', 'Terminer']);
-    await expect(page.locator('#parcours-bulle .parcours-bulle-geste')).toHaveText('Touche «\u00a0Voir le parcours 6\u00a0», ou «\u00a0Terminer\u00a0».');
+    await expect(page.locator('#parcours-bulle .parcours-bulle-boutons .btn')).toHaveText(['Voir le parcours 3', 'Terminer']);
+    await expect(page.locator('#parcours-bulle .parcours-bulle-geste')).toHaveText('Touche «\u00a0Voir le parcours 3\u00a0», ou «\u00a0Terminer\u00a0».');
     await page.evaluate((deux) => {
         window.ParcoursMoteur.fermer();
         window.Assistance.ouvrirLesParcours(deux);
@@ -360,6 +360,8 @@ test('(e) dans chaque parcours du panneau, la consigne de la dernière bulle cor
             'lire-ta-classe': () => window.ParcoursLireTaClasse.etapes,
             // Le neuvième (23 nov. 2026) n'a que son « Je regarde » : pas de `lancer` à intercepter, ses étapes sont exposées.
             cibles: () => window.ParcoursCibles.etapesModele,
+            // Le dixième (30 déc. 2026, 1.317) refuse de se lancer sans classe : ses étapes sont exposées.
+            pratique: () => window.ParcoursPratique.etapes,
             recevoir: () => Object.values(window.ParcoursRecevoir.voies())[0]
         };
         const defs = [];
@@ -400,15 +402,16 @@ test('(e) dans chaque parcours du panneau, la consigne de la dernière bulle cor
     expect(fins.filter((f) => f.sansDef).map((f) => f.id), 'chaque parcours a livré sa définition').toEqual([]);
     const simple = (t) => /^Touche « Terminer »\.?$/.test(t || '');
     const simples = fins.filter((f) => simple(f.propre));
-    expect(fins).toHaveLength(9);
-    // Les six parcours dont la fin dit « Touche « Terminer » » ; les trois autres ont leur consigne à eux.
-    expect(simples.map((f) => f.id).sort()).toEqual(['classe', 'commentaires', 'monter', 'donnees', 'lire-ta-classe', 'recevoir'].sort());
+    expect(fins).toHaveLength(10);
+    // Les sept parcours (↻ 30 déc. 2026 : le dixième s'y ajoute) dont la fin dit « Touche « Terminer » » ; les trois autres ont leur consigne à eux.
+    expect(simples.map((f) => f.id).sort()).toEqual(['classe', 'commentaires', 'monter', 'donnees', 'lire-ta-classe', 'pratique', 'recevoir'].sort());
     expect(simples.some((f) => f.aUnSuivant)).toBe(true);
     for (const f of simples) {
         const point = f.propre.endsWith('.') ? '.' : '';
-        if (f.aUnSuivant) {
+        if (f.aUnSuivant || f.id === 'pratique') {
             // 20 nov. 2026 (consigne du 20 nov., A3) : N est le rang du parcours qui suit dans le panneau.
-            const n = fins.indexOf(f) + 2;
+            // Le dixième, dernier du panneau, nomme le sien : le troisième, « Évaluer une production ».
+            const n = f.id === 'pratique' ? 3 : fins.indexOf(f) + 2;
             expect(f.boutons, f.id).toEqual(['Voir le parcours ' + n, 'Terminer']);
             expect(f.dite, f.id).toBe('Touche « Voir le parcours ' + n + ' », ou « Terminer »' + point);
         } else {
