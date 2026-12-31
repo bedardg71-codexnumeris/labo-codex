@@ -23,7 +23,7 @@ describe('les mots des portes, au point unique', () => {
         const m = mots().motsNature('services-aide');
         expect(m.question).toBe('Tu offres un service d’aide ?');
         expect(m.parapluie).toBe('Services d’aide');
-        expect(m.nomVue).toBe('Vue des services d’aide');
+        expect(m.nomVue).toBe('Espace services d’aide');
         expect(m.typeAdaptes).toBe('Services adaptés');
         expect(m.specialiteOrtho).toBe('Orthopédagogie');
     });
@@ -31,7 +31,7 @@ describe('les mots des portes, au point unique', () => {
         const w = mots();
         expect(w.motNature({ nature: 'service' })).toBe('Orthopédagogie');
         expect(w.motNature('service')).toBe('Orthopédagogie');
-        expect(w.motsNature('service').nomVue).toBe('Vue d’orthopédagogie');
+        expect(w.motsNature('service').nomVue).toBe('Espace orthopédagogie');
         expect(w.motNature('cours')).toBe('Enseignement');
         expect(w.motNature({ nature: 'services-aide' })).toBe('Enseignement');   // la clé des portes n'est pas une nature de fiche
     });

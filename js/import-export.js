@@ -1503,7 +1503,7 @@ function fermerModalImport() {
 }
 
 /**
- * LOT I BIS (1er oct. 2026) — un codex choisi dans la case « Ouvrir un Codex » s'ouvre par
+ * LOT I BIS (1er oct. 2026) — un codex choisi dans la case « Ouvrir une configuration partagée » s'ouvre par
  * le chemin du menu Codex, avec ses confirmations (modèle antérieur, rechargement). Avant,
  * la case le refusait par une alerte qui renvoyait au menu, alors que ses mots disent
  * « Ouvre un codex ou une configuration partagée ». La fenêtre d'import se ferme : la suite

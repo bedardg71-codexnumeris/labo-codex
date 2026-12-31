@@ -1310,6 +1310,34 @@ function calculerHeureFin(heureDebut, nbPeriodes) {
 }
 
 // Exports globaux pour les fonctions horaire
+/**
+ * L'horaire d'un groupe-cours qui n'en a pas, posé d'un geste (démarche « Mettre ta classe en place », 30 déc. 2026) : la
+ * fiche d'horaire, la réunion `horaireHebdo`, le lien du groupe-cours, puis le calendrier et le groupe actif. Un groupe-cours
+ * qui a déjà son horaire n'est jamais touché : ses présences comptent ces périodes ; il se modifie dans Cadre › Trimestre.
+ * @param {string} groupeCoursId
+ * @param {Array<{jour: string, heureDebut: string, heureFin: string, nombrePeriodes: number, local: string}>} seances - complètes
+ * @returns {Promise<boolean>} false : rien n'est lié (groupe introuvable, horaire déjà là, trimestre clos)
+ */
+async function creerHoraireDuGroupeV2(groupeCoursId, seances) {
+    const geste = 'Créer l\'horaire';
+    const groupe = (db.getSync(cle('groupesCours'), []) || []).find(g => g && g.id === groupeCoursId);
+    const dejaLa = db.getSync(cle('horaires'), []) || [];
+    if (!groupe || !seances.length || dejaLa.some(h => h && h.id === groupe.horaireId)) return false;
+    const horaire = {
+        id: genererIdUnique('HOR_'), groupeAssocie: groupe.groupeNum,
+        nom: seances.map(s => `${s.jour.slice(0, 3)} ${s.heureDebut}`).join(', '), seances
+    };
+    const horaires = dejaLa.concat([horaire]);
+    if (!sauvegarderDonneesSelonMode('horaires', horaires, { geste })) return false;
+    sauvegarderDonneesSelonMode('horaireHebdo', fusionnerSeancesHoraires(horaires), { geste, discret: true });
+    const lies = await window.modifierEtAnnoncer(cle('groupesCours'), lus => (lus || []).map(g => (g && g.id === groupeCoursId ? { ...g, horaireId: horaire.id, dateModification: new Date().toISOString() } : g)), [], { geste });
+    if (!lies) return false;
+    genererCalendrierComplet();
+    await changerGroupeCoursActifV2(groupeCoursId);   // le pointeur actif, les séances et l'en-tête suivent
+    return true;
+}
+window.creerHoraireDuGroupeV2 = creerHoraireDuGroupeV2;
+
 window.nouveauHoraireV2 = nouveauHoraireV2;
 window.changerHoraireSelectionneV2 = changerHoraireSelectionneV2;
 window.fermerFicheHoraireV2 = fermerFicheHoraireV2;

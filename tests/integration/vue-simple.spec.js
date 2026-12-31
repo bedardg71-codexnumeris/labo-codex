@@ -1468,7 +1468,7 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
     test('le menu : une seule liste de lignes, sans bascule ; aucun parcours ne se lance de lui-même dans les étapes', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Parcours assistés/, /Aide dans les pages/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Mode sombre/, /Réglages/, /Vue des services d’aide/]);
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Parcours assistés/, /Aide dans les pages/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Mode sombre/, /Réglages/, /Espace services d’aide/]);
         await expect(page.locator('#entete-menu-panneau .entete-menu-filet:visible')).toHaveCount(1);
         await page.keyboard.press('Escape');
         await collerLaClasse(page);

@@ -23,7 +23,7 @@
      (`.bc-montre`). Les chaînes qui n'en usent pas ne changent pas : sans `ouverte` ni `crayons`, le
      dessin est celui des lots 3a-3b.
 
-   L'OPTION « Afficher les chaînes d'étapes » (Préférences › Expérience visuelle)
+   L'OPTION « Afficher les chaînes d'étapes » (Réglages › Préférences)
      Une classe sur <body> masque toutes les `.barre-convergence` : `afficherToutes(false)`.
 
    Sécurité : libellés et infos passent par `textContent` (règle 1) ; un écouteur par conteneur,

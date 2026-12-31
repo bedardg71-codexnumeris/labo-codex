@@ -20,6 +20,10 @@
  *
  * Les mots « Orthopédagogie » viennent du point unique (js/mots-nature.js).
  *
+ * DEUX ESPACES, PAS DEUX VUES (30 déc. 2026, décision de Grégoire) : « Vue concise » et « Vue détaillée » disent deux
+ * niveaux de détail du même écran. Ici, la ligne du menu change de métier : de l'espace du service (« Espace
+ * orthopédagogie », « Espace centre d'aide ») à l'« Espace enseignement », et retour. Aucun sélecteur dans les pages.
+ *
  * LA NAVIGATION DE LA VUE (lot 3, 7 déc. 2026) : ses deux rangées vivent dans le bandeau du haut (index.html,
  * #ortho-navigation et #ortho-sous-navigation, montrées par css/orthopedagogie.css sous « vue-ortho » seulement) ;
  * l'hôte les donne à la vue (`requetes.barres`). L'AIDE s'ouvre depuis le menu de la vue SANS la quitter : la classe
@@ -48,9 +52,9 @@
 
     /** Les mots de l'hôte (PROPOSÉS : TEXTES-2026-12-02-ortho-lot-1.md, T77 à T82). Le nom de la vue suit le point unique. */
     function mots() {
-        // Le nom de la vue, article compris, vient du point unique (`nomVue`) : « Vue d’orthopédagogie », « Vue du centre d’aide ».
-        // 10 déc. 2026 : tant qu'aucun service n'est actif, la ligne dit « Vue des services d’aide » (le type n'est pas choisi).
+        // Le nom de l'espace vient du point unique (`nomVue`) : « Espace orthopédagogie », « Espace centre d’aide ». 10 déc. 2026 : tant qu'aucun service n'est actif, la ligne dit « Espace services d’aide » (le type n'est pas choisi).
         const nomVue = _estService() ? _motsDuService().nomVue : motsNature('services-aide').nomVue;   // eslint-disable-line no-undef
+        const dansLaPhrase = nomVue.charAt(0).toLowerCase() + nomVue.slice(1);
         return {
             nomVue: nomVue,                                             // T77
             sousNomVue: 'Tes dossiers et tes séances',                  // T78
@@ -60,14 +64,14 @@
             revenir: 'Revenir sans créer',                              // T173
             titreChoix: 'Choisis ton ' + motsNature('service').objet,   // T174   // eslint-disable-line no-undef
             revenirChoix: 'Revenir',                                    // T175
-            vueEtendue: 'Vue étendue',                                  // T75
-            sousVueEtendue: 'Toutes les fonctions',                     // T79
-            porteTitre: 'Tes dossiers sont dans la ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1) + '.',   // T80
+            espaceEnseignement: 'Espace enseignement',                  // T75
+            sousEspaceEnseignement: 'Toutes les fonctions',             // T79
+            porteTitre: 'Tes dossiers sont dans l’' + dansLaPhrase + '.',   // T80
             // Centre d'aide (10 déc. 2026) : ses processus s'appellent « besoins » (texte C15, proposé).
             porteDetail: 'Tu y ouvres le dossier d’un·e élève, tu y inscris tes séances et tu y suis chaque ' + (_centreAide() ? 'besoin' : 'processus') + '. Les rencontres déjà tenues restent ici.',   // T81
-            porteBouton: 'Ouvrir la ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1),   // T82
+            porteBouton: 'Ouvrir l’' + dansLaPhrase,   // T82
             // Lot 3 (7 déc. 2026), PROPOSÉ : la ligne en tête de l'Aide ouverte depuis la vue (TEXTES-2026-12-07-ortho-navigation-et-menu.md)
-            retourAide: 'Revenir à ta ' + nomVue.charAt(0).toLowerCase() + nomVue.slice(1)   // T190
+            retourAide: 'Revenir à ton ' + dansLaPhrase   // T190
         };
     }
 
@@ -161,7 +165,7 @@
             if (b) b.textContent = sous;
         };
         poser('menu-ortho-vue', m.nomVue, (_estService() || _services().length > 0) ? m.sousNomVue : m.sousNomVueSansService);
-        poser('menu-ortho-etendue', m.vueEtendue, m.sousVueEtendue);
+        poser('menu-ortho-etendue', m.espaceEnseignement, m.sousEspaceEnseignement);
         const retour = document.querySelector('#ortho-retour-aide [data-ortho-mot="retour"]');
         if (retour) retour.textContent = m.retourAide;
     }

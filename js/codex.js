@@ -2199,7 +2199,7 @@ async function lireManifeste(fichierZip) {
  * Ce fichier est-il un codex ? Répond en ne lisant que le répertoire central du ZIP (la
  * fin du fichier, où le nom de chaque entrée est écrit) : ni le fichier entier, ni JSZip.
  *
- * LOT I BIS (1er oct. 2026) — la case « Ouvrir un Codex » de Réglages › Données doit savoir
+ * LOT I BIS (1er oct. 2026) — la case « Ouvrir une configuration partagée » de Réglages › Données doit savoir
  * à qui confier le fichier AVANT de le lire : un codex pèse jusqu'à 1 Go environ sur
  * l'iPad, et le lire une fois pour le reconnaître puis une fois pour l'ouvrir doublerait
  * la mémoire demandée. Cette réponse ne VALIDE rien, elle aiguille : le fichier reconnu
@@ -4171,6 +4171,8 @@ var LIBELLES_DES_CLES = {
     tamponsRetires: { nom: 'les noms de tes tampons supprimés', ou: 'Annotation › Tampons', unite: 'tampon', entrees: _nomDuTampon },
     grilleEnChantier: { nom: 'la grille que tu construis à l’accueil', ou: 'Accueil › Construire une grille' },
     cartoucheEnChantier: { nom: 'la cartouche que tu construis à l’accueil', ou: 'Accueil › Construire une cartouche' },
+    productionEnChantier: { nom: 'la production que tu prépares à l’accueil', ou: 'Accueil › Préparer une production' },
+    receptionEnChantier: { nom: 'la production que tu reçois à l’accueil', ou: 'Accueil › Recevoir les productions' },
     brouillonDissection: { nom: 'ta grille en cours dans « Apporter mon matériel »', titre: 'Ta grille en cours',
         ou: 'Conception › Apporter mon matériel', cote: _coteDeLaGrilleEnCours },
     // Lot « Le devis ministériel » (28 nov. 2026) : la réserve des devis numérisés, une liste à `id` (la fusion la
@@ -5083,7 +5085,7 @@ async function actionOuvrir() {
 
 /**
  * Ouvrir un codex dont le fichier est DÉJÀ choisi (lot I bis, 1er oct. 2026) : la case
- * « Ouvrir un Codex » de Réglages › Données, qui reçoit son fichier d'un champ de
+ * « Ouvrir une configuration partagée » de Réglages › Données, qui reçoit son fichier d'un champ de
  * fichier. Même chemin que le menu, mêmes confirmations. Pas de handle : un fichier
  * venu d'un champ ne se réécrit pas en place, comme au repli d'actionOuvrir.
  * @param {File} fichier

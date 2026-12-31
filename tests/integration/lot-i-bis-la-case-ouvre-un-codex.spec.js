@@ -12,7 +12,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // LOT I BIS, CORRECTION 1 (relecture de Cowork, 1er oct. 2026) — LA CASE « OUVRIR UN CODEX »
 // OUVRE UN CODEX.
 //
-// Réglages › Données, la case « Ouvrir un Codex » : ses mots, validés par Grégoire, disent
+// Réglages › Données, la case « Ouvrir une configuration partagée » : ses mots, validés par Grégoire, disent
 // « Ouvre un codex ou une configuration partagée ». Un fichier de codex choisi là recevait
 // pourtant une alerte qui renvoyait au menu Codex. Avec « un seul terme », la case ne peut pas
 // refuser la seule chose qu'elle nomme.
@@ -98,14 +98,14 @@ async function ecouter(page) {
     return dialogues;
 }
 
-/** Le geste : Réglages › Données, le bouton « Ouvrir un Codex… », le fichier. */
+/** Le geste : Réglages › Données, le bouton « Ouvrir une configuration partagée… », le fichier. */
 async function choisirDansLaCase(page, fichier) {
     await page.evaluate(() => { afficherSection('reglages'); });
     await page.waitForTimeout(300);
     await page.evaluate(() => { afficherSousSection('reglages-donnees'); });
     await page.waitForTimeout(500);
     const bouton = page.locator('#reglages-donnees [data-action="ouvrirModalImport"]');
-    await expect(bouton).toHaveText(/Ouvrir un Codex…/);
+    await expect(bouton).toHaveText(/Ouvrir une configuration partagée…/);
     await bouton.click();
     await expect(page.locator('#modalImport')).toBeVisible();
     await page.setInputFiles('#fichierImport', fichier);
@@ -177,7 +177,7 @@ function ecrireCodexCreux(chemin, poids) {
     return { taille: position + rep.length + 22, repertoire: rep.length };
 }
 
-test.describe('Lot I bis — la case « Ouvrir un Codex » ouvre un codex', () => {
+test.describe('Lot I bis — la case « Ouvrir une configuration partagée » ouvre un codex', () => {
     test.beforeEach(async ({ page }) => { page.setDefaultTimeout(15000); });
 
     test('(1) un codex choisi dans la case s\'ouvre par le chemin du menu Codex, sans alerte', async ({ page, browser }) => {

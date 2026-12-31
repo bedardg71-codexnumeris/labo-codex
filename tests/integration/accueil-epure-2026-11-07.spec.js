@@ -176,7 +176,7 @@ test('« Explorer la démo » entre dans la démo ; « Quitter la démo », dans
 // leur suite dans accueil-tes-outils-2026-12-27.spec.js, qui garde la vérification de CHAQUE destination.
 
 // ↻ 29 déc. 2026 (#1354) : le pied est centré depuis le 13 déc. ; à 820 et 390 px, `pied-de-page-et-assistance-2026-11-10`.
-test('pied de page : la version, « Nouveautés » qui s\'ouvre, le logo de Codex Numeris et sa devise, centrés', async ({ page }) => {
+test('pied de page : la version, « Nouveautés » qui s\'ouvre, le point lumineux à gauche', async ({ page }) => {
     await ouvrirAccueilVide(page, 1180);
     await jugerLePied(page, '1180 px');
 });

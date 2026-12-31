@@ -45,7 +45,7 @@
             { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un skill, reviens avec un fichier à importer.', lien: 'Préparer la rencontre' }
         ],
         changer: 'Changer de départ',
-        sansTrimestre: 'Tes grilles se rangent dans ton trimestre. Commence par ta liste d’étudiant·es : ton trimestre naît avec elle.',
+        sansTrimestre: 'Tes grilles se rangent dans ton trimestre. Donne d’abord le nom de ton cours ; ta liste d’étudiant·es viendra plus tard.',
         nom: 'Nom de ta grille', nomExemple: 'Par exemple : Grille d’analyse',
         evalues: 'Ce que tu évalues', critere: (n) => `Critère ${n}`, critereExemple: 'Nom du critère',
         // Demandés par Grégoire, 30 déc. 2026, 12 h 26 ; les deux notes et le bouton sont PROPOSÉS
@@ -448,7 +448,7 @@
 
     window.DemarcheGrille = {
         CLE, MOTS, aller, etapes: lesEtapes, recommencer, nomEnChantier, grilleNee,
-        accueil: cadre.accueil, versLaListe: cadre.versLaListe,
+        accueil: cadre.accueil, nommerLeCours: cadre.nommerLeCours,
         partir: unALaFois(partir), noterNom, noterCritere, noterType, ajouterAuBrouillon, oterDuBrouillon, creer: unALaFois(creer),
         choisirEchelleRencontre, copierEchelle, choisirFichier, importer: unALaFois(importer),
         renommer, nommerCritere, changerType: unALaFois(changerType), ajouterCritere, nommerNouveau, retirerCritere: unALaFois(retirerCritere),

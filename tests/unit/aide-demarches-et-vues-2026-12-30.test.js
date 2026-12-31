@@ -17,7 +17,9 @@ const vues = lire('js/vues-ecrans.js');
 describe('l’Aide, les démarches et les deux vues', () => {
     it.each([
         ['Construire une note', demarches], ['Tes démarches', demarches], ['(étape par étape)', demarches], ['Ajouter', demarches], ['Retirer', demarches],
-        ['Rendre les notes finales', simple], ['Rouvrir les notes', simple], ['Vue concise', vues]
+        ['Rendre les notes finales', simple], ['Rouvrir les notes', simple], ['Vue concise', vues],
+        ['Construire une grille', demarches], ['Construire une cartouche', demarches], ['Construire une autre grille', lire('js/demarche-grille.js')],
+        ['Construire une autre cartouche', lire('js/demarche-cartouche.js')], ['Annuler', lire('js/accueil-outils.js')]
     ])('« %s » se lit dans l’Aide et dans l’application', (mot, source) => {
         expect(aide.toLowerCase()).toContain(mot.toLowerCase());
         expect(source).toContain(mot);

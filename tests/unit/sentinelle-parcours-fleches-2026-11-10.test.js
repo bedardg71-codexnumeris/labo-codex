@@ -337,10 +337,11 @@ describe('Le voile est retiré', () => {
         expect(sansCommentaires(css)).not.toMatch(/parcours-voile/);
     });
 
+    // 30 déc. 2026 : onze fichiers, avec js/parcours-pratique.js.
     // 17 nov. 2026 : dix fichiers, les neuf définitions et le modèle de « Recevoir » (js/parcours-recevoir-modele.js), jugé avec elles.
-    it('aucune des neuf définitions (ni le modèle de « Recevoir ») ne garde sa propriété `voile`, ni ne cherche le voile dans la page', () => {
+    it('aucune des dix définitions (ni le modèle de « Recevoir ») ne garde sa propriété `voile`, ni ne cherche le voile dans la page', () => {
         const definitions = readdirSync(path.join(RACINE, 'js')).filter((f) => /^parcours-.+\.js$/.test(f) && f !== 'parcours-moteur.js');
-        expect(definitions).toHaveLength(10);
+        expect(definitions).toHaveLength(11);
         expect(definitions).toContain('parcours-recevoir-modele.js');
         for (const f of definitions) {
             const src = sansCommentaires(lire('js/' + f));
@@ -376,5 +377,5 @@ describe('Le voile est retiré', () => {
 //   B15 (20 déc. 2026) parUnAutreBord : ne plus appeler parUnDepartRecule ..... « la bulle à 6 px de sa cible »
 //   B8 css : `.parcours-fleches { height: 100vh }` ............................ « sans largeur, hauteur ni unité »
 //   B10 sonder : ne plus poser la hauteur en px ............................... « dimensionnée en px »
-//   B11 une définition reprend `voile: 'dense'` ............................... « aucune des neuf définitions »
+//   B11 une définition reprend `voile: 'dense'` ............................... « aucune des dix définitions »
 //   B12 css : la pulsation gardée sous prefers-reduced-motion ................. « un contour pointillé fixe »

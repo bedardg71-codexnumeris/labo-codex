@@ -1270,6 +1270,7 @@
      * Les blobs File ne sont pas serialisables — on ne garde que les metadonnees.
      */
     function persisterFileDAttente() {
+        if (typeof CustomEvent === 'function' && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new CustomEvent('travaux-file-changee'));   // la démarche « Recevoir les productions » suit la file
         try {
             // #464 suite de porte (21 août 2026, relevé 2.5 de Grégoire) : ce site
             // appelait cle(chaîne vide) en croyant obtenir le préfixe du trimestre —

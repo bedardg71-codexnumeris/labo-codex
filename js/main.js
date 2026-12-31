@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '1230-1656';
+window._SCRIPT_BUILD_main = '1230-2225';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -1076,17 +1076,15 @@ function demarrerLApplication() {
     // - la traversée : une même luciole va d'un bord à l'autre sans s'arrêter, sa lumière s'allume
     //   par intermittence ; on ne voit que les bouts de vol éclairés ;
     // - le vol irrégulier : hésitations, petits changements de cap, vitesse qui varie.
-    // Sans traversée, une luciole luit une seule fois le temps de tracer `longueur`, puis disparaît.
-    // Réglages de Grégoire, offerts par défaut (préférence `luciolesEntete`, preferences.js), réglables
-    // dans Réglages › Préférences › Expérience visuelle. Un canvas par bande : la sombre
+    // Trois réglages (préférence `luciolesEntete`, preferences.js ; Réglages › Préférences › Expérience visuelle) : le reste
+    // du vol est fixé ici depuis le 30 déc. 2026 (Grégoire : « trop de paramètres »). Un canvas par bande : la sombre
     // (#bulles-container, dans <header>) et celle du bas (#bulles-container-nav) ; data-lucioles dit
     // la part de chaque bande (2 et 1). Toujours derrière le contenu (z-index 0) ; rien sous
     // « Réduire les animations » ; la boucle s'arrête quand l'onglet est caché ou qu'aucun ciel n'est à l'écran.
     const CONTENEURS_BULLES = ['bulles-container', 'bulles-container-nav'];
-    // Défauts de Grégoire du 8 déc., 16 h 20 : traversée, vol irrégulier et profondeur ; pas de traînée.
-    const LUCIOLES_DEFAUT = { actives: true, traversee: true, irregulier: true, profondeur: true, trainee: false, nombre: 3,
-        vitesse: 60, allumage: 1.2, extinction: 2, longueur: 100, irregularite: 15, effetProfondeur: 60, intensite: 30,
-        effacement: 4, pointe: true };
+    const LUCIOLES_DEFAUT = { actives: true, nombre: 3, intensite: 30 };
+    // Le vol, aux valeurs choisies par Grégoire le 8 déc., 16 h 20 : traversée, vol irrégulier et profondeur ; pas de traînée.
+    const VOL_LUCIOLES = { vitesse: 60, allumage: 1.2, extinction: 2, irregularite: 0.15, effetProfondeur: 0.6 };   // px/s, s, s, de 0 à 1
     let LUCIOLES = Object.assign({}, LUCIOLES_DEFAUT);
     let cielsLucioles = [];
     let boucleLucioles = 0;
@@ -1105,7 +1103,10 @@ function demarrerLApplication() {
     function lireReglagesLucioles() {
         let r = null;
         try { r = typeof obtenirPreference === 'function' ? obtenirPreference('luciolesEntete') : null; } catch (e) { r = null; }
-        return Object.assign({}, LUCIOLES_DEFAUT, (r && typeof r === 'object') ? r : {});
+        // Une valeur enregistrée avant le 30 déc. 2026 porte aussi la vitesse, la traînée… : elles ne sont plus lues.
+        const reglages = Object.assign({}, LUCIOLES_DEFAUT);
+        if (r && typeof r === 'object') Object.keys(reglages).forEach(function (k) { if (k in r) reglages[k] = r[k]; });
+        return reglages;
     }
 
     // Les réglages pour le dessin, et la part de chaque bande ; les lucioles en vol gardent leur élan.
@@ -1120,88 +1121,65 @@ function demarrerLApplication() {
     }
 
     function nouvelleLuciole(ciel, maintenant, delai) {
-        const traversee = LUCIOLES.traversee !== false;
-        const f = { traversee: traversee, debut: maintenant + delai, vit: hasard(0.8, 1.2), mul: 1, cibleMul: 1,
-            allumee: !traversee, phase: 0, parcouru: 0, longueur: LUCIOLES.longueur * hasard(0.6, 1.3), age: 0,
+        const f = { debut: maintenant + delai, vit: hasard(0.8, 1.2), mul: 1, cibleMul: 1,
+            allumee: false, phase: hasard(0.3, 1) * VOL_LUCIOLES.extinction * 1000, age: 0,
             p1: hasard(0, 6.3), p2: hasard(0, 6.3), f1: hasard(0.15, 0.4), f2: hasard(0.6, 1.1), a1: hasard(0.2, 0.5), a2: hasard(0.1, 0.3),
-            trait: null, z: null, fz: hasard(0.04, 0.12), pz: hasard(0, 6.3), k: 1, alpha: LUCIOLES.intensite / 100 * hasard(0.6, 1), epaisseur: hasard(0.7, 1.3), eclat: 0, finie: false };
-        if (traversee) {
-            f.sens = Math.random() < 0.5 ? 1 : -1;
-            f.x = f.sens > 0 ? -10 : ciel.l + 10;
-            f.y = hasard(10, ciel.h - 10);
-            f.angle = (f.sens > 0 ? 0 : Math.PI) + hasard(-0.35, 0.35);
-            f.phase = hasard(0.3, 1) * LUCIOLES.extinction * 1000;
-        } else {
-            f.x = hasard(0, ciel.l);
-            f.y = hasard(8, ciel.h - 8);
-            f.angle = hasard(0, Math.PI * 2);
-        }
+            z: null, fz: hasard(0.04, 0.12), pz: hasard(0, 6.3), k: 1, alpha: LUCIOLES.intensite / 100 * hasard(0.6, 1), eclat: 0, finie: false };
+        f.sens = Math.random() < 0.5 ? 1 : -1;
+        f.x = f.sens > 0 ? -10 : ciel.l + 10;
+        f.y = hasard(10, ciel.h - 10);
+        f.angle = (f.sens > 0 ? 0 : Math.PI) + hasard(-0.35, 0.35);
         return f;
     }
 
-    function allumerLuciole(ciel, f) {
+    function allumerLuciole(f) {
         f.allumee = true;
-        f.phase = Math.max(0.15, LUCIOLES.allumage * hasard(0.5, 1.5)) * 1000;
-        // Sans traînée (15 h 53) : seulement des points lumineux, aucun trait de longue pose.
-        if (LUCIOLES.trainee === false) { f.trait = { points: [], fin: 0 }; return; }
-        f.trait = { profondeur: LUCIOLES.profondeur !== false, points: [[f.x, f.y, f.k]], fin: 0, tenue: hasard(300, 900),
-            effacement: LUCIOLES.effacement * 1000 * hasard(0.7, 1.3), alpha: f.alpha, epaisseur: f.epaisseur };
-        ciel.traces.push(f.trait);
+        f.phase = Math.max(0.15, VOL_LUCIOLES.allumage * hasard(0.5, 1.5)) * 1000;
     }
 
-    function eteindreLuciole(f, maintenant) {
+    function eteindreLuciole(f) {
         f.allumee = false;
-        f.phase = LUCIOLES.extinction * 1000 * hasard(0.5, 1.6);
-        if (f.trait) { f.trait.fin = maintenant; f.trait = null; }
+        f.phase = VOL_LUCIOLES.extinction * 1000 * hasard(0.5, 1.6);
     }
 
-    // Le changement de cap d'une image : courbes douces, plus, si le vol est irrégulier, une marche au
-    // hasard et de rares virages brusques ; la traversée ramène vers son bord d'arrivée ; la bande retient.
-    function virageLuciole(ciel, f, s, irr) {
+    // Le changement de cap d'une image : courbes douces, une marche au hasard et de rares virages brusques ;
+    // la traversée ramène vers le bord d'arrivée ; la bande retient.
+    function virageLuciole(ciel, f, s) {
+        const irr = VOL_LUCIOLES.irregularite;
         let d = (f.a1 * Math.sin(f.age * f.f1 * 6.28 + f.p1) + f.a2 * Math.sin(f.age * f.f2 * 6.28 + f.p2)) * s;
-        if (irr) {
-            d += tirageCentre() * irr * 2.2 * Math.sqrt(s);
-            if (Math.random() < irr * 0.7 * s) d += (Math.random() < 0.5 ? -1 : 1) * hasard(0.5, 1.4) * irr;
-        }
-        if (f.traversee) {
-            const but = f.sens > 0 ? 0 : Math.PI;
-            d += Math.atan2(Math.sin(but - f.angle), Math.cos(but - f.angle)) * 0.25 * s;
-        }
+        d += tirageCentre() * irr * 2.2 * Math.sqrt(s);
+        if (Math.random() < irr * 0.7 * s) d += (Math.random() < 0.5 ? -1 : 1) * hasard(0.5, 1.4) * irr;
+        const but = f.sens > 0 ? 0 : Math.PI;
+        d += Math.atan2(Math.sin(but - f.angle), Math.cos(but - f.angle)) * 0.25 * s;
         const versLaDroite = Math.cos(f.angle) > 0 ? 1 : -1;
         if (f.y < 12 && Math.sin(f.angle) < 0) d += versLaDroite * 1.5 * s;
         if (f.y > ciel.h - 12 && Math.sin(f.angle) > 0) d -= versLaDroite * 1.5 * s;
         return d;
     }
 
-    // L'allure : constante, ou qui varie avec de brèves hésitations si le vol est irrégulier.
-    function allureLuciole(f, s, irr) {
-        if (!irr) { f.mul = 1; return; }
+    // L'allure varie, avec de brèves hésitations.
+    function allureLuciole(f, s) {
+        const irr = VOL_LUCIOLES.irregularite;
         if (Math.random() < 1.2 * s) {
             f.cibleMul = Math.random() < irr * 0.35 ? hasard(0.05, 0.25) : hasard(1 - irr * 0.6, 1 + irr * 0.7);
         }
         f.mul += (f.cibleMul - f.mul) * Math.min(1, s * 3);
     }
 
-    // La lumière : éclairs et noirs en traversée ; sinon un seul éclair, le temps de la longueur.
-    function lumiereLuciole(ciel, f, dt, maintenant) {
+    // La lumière : éclairs et noirs, d'un bord à l'autre.
+    function lumiereLuciole(ciel, f, dt) {
         f.phase -= dt;
-        if (f.traversee) {
-            if (f.phase <= 0) { if (f.allumee) eteindreLuciole(f, maintenant); else allumerLuciole(ciel, f); }
-            if (f.x < -30 || f.x > ciel.l + 30) { eteindreLuciole(f, maintenant); f.finie = true; }
-        } else {
-            if (!f.trait && f.allumee) allumerLuciole(ciel, f);
-            if (f.parcouru >= f.longueur) { eteindreLuciole(f, maintenant); f.finie = true; }
-        }
+        if (f.phase <= 0) { if (f.allumee) eteindreLuciole(f); else allumerLuciole(f); }
+        if (f.x < -30 || f.x > ciel.l + 30) { eteindreLuciole(f); f.finie = true; }
         // L'éclat monte et descend en une soixantaine de ms : net, sans clignoter sec.
         f.eclat += ((f.allumee ? 1 : 0) - f.eclat) * Math.min(1, dt / 60);
     }
 
     // Profondeur (16 h 03 à 16 h 16) : z va de 0 (loin) à 1 (près) et ondule lentement ; k, l'échelle de
-    // perspective, règle la taille, l'éclat, l'épaisseur du trait et la vitesse à l'écran. Quand la distance
+    // perspective, règle la taille, l'éclat et la vitesse à l'écran. Quand la distance
     // change vite, le vol passe en profondeur : la luciole bouge moins à l'écran (« plan », de 0,12 à 1).
     function profondeurLuciole(f, s) {
-        if (LUCIOLES.profondeur === false) { f.k = 1; return 1; }
-        const effet = LUCIOLES.effetProfondeur / 100;
+        const effet = VOL_LUCIOLES.effetProfondeur;
         const z = Math.max(0, Math.min(1, 0.5 + 0.42 * Math.sin(f.age * f.fz * 6.28 + f.pz)
             + 0.12 * Math.sin(f.age * f.fz * 2.3 * 6.28 + f.pz * 1.7)));
         const avant = f.z === null ? z : f.z;
@@ -1211,70 +1189,20 @@ function demarrerLApplication() {
         return Math.max(0.12, 1 - Math.min(1, vz / (6.28 * f.fz * 0.7)) * effet * 1.1);
     }
 
-    function avancerLuciole(ciel, f, dt, maintenant) {
-        const irr = LUCIOLES.irregulier !== false ? LUCIOLES.irregularite / 100 : 0;
+    function avancerLuciole(ciel, f, dt) {
         const s = dt / 1000;
         f.age += s;
-        f.angle += virageLuciole(ciel, f, s, irr);
-        allureLuciole(f, s, irr);
+        f.angle += virageLuciole(ciel, f, s);
+        allureLuciole(f, s);
         const plan = profondeurLuciole(f, s);
-        const pas = LUCIOLES.vitesse * f.vit * f.mul * f.k * plan * s;
+        const pas = VOL_LUCIOLES.vitesse * f.vit * f.mul * f.k * plan * s;
         f.x += Math.cos(f.angle) * pas;
         f.y = Math.max(3, Math.min(ciel.h - 3, f.y + Math.sin(f.angle) * pas * 0.8));
-        f.parcouru += pas;
-        if (f.trait && f.trait.points.length) {
-            const dernier = f.trait.points[f.trait.points.length - 1];
-            if (Math.hypot(f.x - dernier[0], f.y - dernier[1]) >= 1.5) f.trait.points.push([f.x, f.y, f.k]);
-        }
-        lumiereLuciole(ciel, f, dt, maintenant);
-    }
-
-    function tracerLigne(cx, points, epaisseur, alpha) {
-        if (points.length < 2 || alpha <= 0.005) return;
-        cx.lineWidth = epaisseur;
-        cx.strokeStyle = `rgba(190, 226, 130, ${alpha})`;
-        cx.beginPath();
-        cx.moveTo(points[0][0], points[0][1]);
-        for (let i = 1; i < points.length; i++) cx.lineTo(points[i][0], points[i][1]);
-        cx.stroke();
-    }
-
-    // Un ruban dont la largeur suit l'échelle de chaque point : le trait s'épaissit quand la luciole approche.
-    function tracerRuban(cx, points, epaisseur, alpha) {
-        if (points.length < 2 || alpha <= 0.005) return;
-        const gauche = [], droite = [];
-        for (let i = 0; i < points.length; i++) {
-            const p = points[Math.max(0, i - 1)], q = points[Math.min(points.length - 1, i + 1)];
-            const dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1;
-            const w = Math.max(0.15, points[i][2] * epaisseur / 2);
-            gauche.push([points[i][0] - dy / n * w, points[i][1] + dx / n * w]);
-            droite.push([points[i][0] + dy / n * w, points[i][1] - dx / n * w]);
-        }
-        const contour = gauche.concat(droite.reverse());
-        cx.fillStyle = `rgba(190, 226, 130, ${alpha})`;
-        cx.beginPath();
-        cx.moveTo(contour[0][0], contour[0][1]);
-        for (let i = 1; i < contour.length; i++) cx.lineTo(contour[i][0], contour[i][1]);
-        cx.closePath();
-        cx.fill();
-    }
-
-    // Un trait de longue pose : il reste, puis pâlit d'un seul tenant ; false quand il est effacé.
-    function dessinerTrait(cx, t, maintenant) {
-        let alpha = t.alpha;
-        if (t.fin) {
-            const x = maintenant - t.fin;
-            if (x > t.tenue + t.effacement) return false;
-            if (x > t.tenue) alpha *= 1 - (x - t.tenue) / t.effacement;
-        }
-        const tracer = t.profondeur ? tracerRuban : tracerLigne;
-        tracer(cx, t.points, t.epaisseur * 4, alpha * 0.12);   // lueur large et pâle
-        tracer(cx, t.points, t.epaisseur * (t.profondeur ? 1.2 : 1), alpha);   // le fil
-        return true;
+        lumiereLuciole(ciel, f, dt);
     }
 
     function dessinerPointe(cx, f) {
-        if ((LUCIOLES.pointe === false && LUCIOLES.trainee !== false) || f.eclat <= 0.02) return;
+        if (f.eclat <= 0.02) return;
         const rayon = 7 * f.k;
         const b = f.alpha * f.eclat * Math.min(1.4, 0.45 + 0.55 * f.k);
         const g = cx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rayon);
@@ -1302,8 +1230,7 @@ function demarrerLApplication() {
 
     // Départs étalés, jamais en vague ; moins de lucioles demandées : celles qui n'ont pas décollé partent.
     function peuplerCiel(ciel, maintenant) {
-        const cycle = LUCIOLES.traversee !== false ? 4000
-            : (LUCIOLES.longueur / Math.max(1, LUCIOLES.vitesse) + LUCIOLES.effacement) * 1000;
+        const cycle = 4000;
         if (ciel.lucioles.length > ciel.nombre) {
             ciel.lucioles = ciel.lucioles.filter(function (f, i) { return f.debut <= maintenant || i < ciel.nombre; });
         }
@@ -1317,13 +1244,10 @@ function demarrerLApplication() {
         if (!mesurerCiel(ciel)) return;
         const cx = ciel.cx;
         cx.clearRect(0, 0, ciel.l, ciel.h);
-        cx.lineCap = 'round';
-        cx.lineJoin = 'round';
-        ciel.traces = ciel.traces.filter(function (t) { return dessinerTrait(cx, t, maintenant); });
         ciel.lucioles.sort(function (a, b) { return (a.z || 0) - (b.z || 0); });   // les lointaines d'abord
         ciel.lucioles = ciel.lucioles.filter(function (f) {
             if (maintenant < f.debut) return true;
-            avancerLuciole(ciel, f, dt, maintenant);
+            avancerLuciole(ciel, f, dt);
             dessinerPointe(cx, f);
             return !f.finie;
         });
@@ -1357,14 +1281,14 @@ function demarrerLApplication() {
             return;
         }
         boucleLucioles = requestAnimationFrame(animerLucioles);
-        // Le temps passé figé ne compte pas : traits et départs gardent leur âge, rien ne s'efface d'un coup au réveil.
+        // Le temps passé figé ne compte pas : les départs gardent leur âge, rien ne s'efface d'un coup au réveil.
         if (reposLucioles) {
             decalageLucioles += maintenant - reposLucioles;
             reposLucioles = 0;
         }
         // Après une vraie pause, les départs sont étalés de nouveau : sinon toutes les lucioles en retard partent en vague.
         if (pauseLucioles && maintenant - pauseLucioles > 1000) {
-            cielsLucioles.forEach(function (ciel) { ciel.lucioles = []; ciel.traces = []; ciel.premier = true; });
+            cielsLucioles.forEach(function (ciel) { ciel.lucioles = []; ciel.premier = true; });
         }
         pauseLucioles = 0;
         const dt = Math.min(50, maintenant - (instantLucioles || maintenant));
@@ -1429,7 +1353,7 @@ function demarrerLApplication() {
             canvas.setAttribute('aria-hidden', 'true');
             conteneur.appendChild(canvas);
             cielsLucioles.push({ conteneur: conteneur, canvas: canvas, cx: canvas.getContext('2d'),
-                part: part, nombre: 0, lucioles: [], traces: [], premier: true, l: 0, h: 0, dpr: 0 });
+                part: part, nombre: 0, lucioles: [], premier: true, l: 0, h: 0, dpr: 0 });
         });
         appliquerReglagesLucioles(reglages);
         surveillerCiels();
@@ -1438,29 +1362,11 @@ function demarrerLApplication() {
 
     // Réglages › Préférences › Expérience visuelle : les curseurs écrivent la préférence et l'en-tête
     // suit en direct. Les champs sont dans index.html dès le chargement (pas de handler inline).
-    const CURSEURS_LUCIOLES = { nombre: '', vitesse: ' px/s', allumage: ' s', extinction: ' s', longueur: ' px',
-        irregularite: ' %', effetProfondeur: ' %', intensite: ' %', effacement: ' s' };
-    const CASES_LUCIOLES = { actives: 'luc-actives', traversee: 'luc-traversee', irregulier: 'luc-irregulier',
-        profondeur: 'luc-profondeur', trainee: 'luc-trainee', pointe: 'luc-pointe' };
-
-    // Une glissière sans effet avec les cases actuelles est grisée et bloquée (16 h 08 : « difficile de
-    // comprendre quelle glissière contrôle quoi »). data-si : active si la case est cochée ; data-sinon : l'inverse.
-    function griserReglagesLucioles() {
-        document.querySelectorAll('#luc-curseurs .lucioles-dependant').forEach(function (d) {
-            const idCase = d.getAttribute('data-si') || d.getAttribute('data-sinon');
-            const c = document.getElementById(idCase);
-            const coche = c ? c.checked : true;
-            const actif = d.hasAttribute('data-si') ? coche : !coche;
-            d.classList.toggle('est-inactif', !actif);
-            d.querySelectorAll('input').forEach(function (i) { i.disabled = !actif; });
-        });
-    }
+    const CURSEURS_LUCIOLES = { nombre: '', intensite: ' %' };
 
     function remplirReglagesLucioles(r) {
-        Object.keys(CASES_LUCIOLES).forEach(function (k) {
-            const c = document.getElementById(CASES_LUCIOLES[k]);
-            if (c) c.checked = r[k] !== false;
-        });
+        const caseActives = document.getElementById('luc-actives');
+        if (caseActives) caseActives.checked = r.actives !== false;
         Object.keys(CURSEURS_LUCIOLES).forEach(function (k) {
             const champ = document.getElementById('luc-' + k);
             const sortie = document.getElementById('luc-' + k + '-val');
@@ -1469,27 +1375,12 @@ function demarrerLApplication() {
         });
         const bloc = document.getElementById('luc-curseurs');
         if (bloc) bloc.classList.toggle('est-inactif', r.actives === false);
-        griserReglagesLucioles();
     }
 
     function lireFormulaireLucioles() {
-        const r = {};
-        Object.keys(CASES_LUCIOLES).forEach(function (k) {
-            const c = document.getElementById(CASES_LUCIOLES[k]);
-            r[k] = c ? c.checked : LUCIOLES_DEFAUT[k];
-        });
-        Object.keys(CURSEURS_LUCIOLES).forEach(function (k) {
-            const champ = document.getElementById('luc-' + k);
-            r[k] = champ ? parseFloat(champ.value) : LUCIOLES_DEFAUT[k];
-        });
+        const r = { actives: document.getElementById('luc-actives').checked };
+        Object.keys(CURSEURS_LUCIOLES).forEach(function (k) { r[k] = parseFloat(document.getElementById('luc-' + k).value); });
         return r;
-    }
-
-    function enregistrerReglagesLucioles(r, regenerer) {
-        if (typeof definirPreference === 'function') definirPreference('luciolesEntete', r);
-        remplirReglagesLucioles(r);
-        if (regenerer) genererBullesApprentissage();
-        else appliquerReglagesLucioles(r);
     }
 
     function brancherReglagesLucioles() {
@@ -1497,15 +1388,12 @@ function demarrerLApplication() {
         if (!bloc) return;
         remplirReglagesLucioles(lireReglagesLucioles());
         bloc.addEventListener('input', function (e) {
-            if (e.target.type === 'range') enregistrerReglagesLucioles(lireFormulaireLucioles(), false);
-        });
-        bloc.addEventListener('change', function (e) {
-            // Activer, traversée ou vol irrégulier : on repart d'un ciel neuf ; la pointe suit en direct.
-            if (e.target.type === 'checkbox') enregistrerReglagesLucioles(lireFormulaireLucioles(), e.target.id !== 'luc-pointe' && e.target.id !== 'luc-trainee');
-        });
-        const defaut = document.getElementById('luc-defaut');
-        if (defaut) defaut.addEventListener('click', function () {
-            enregistrerReglagesLucioles(Object.assign({}, LUCIOLES_DEFAUT), true);
+            const r = lireFormulaireLucioles();
+            if (typeof definirPreference === 'function') definirPreference('luciolesEntete', r);
+            remplirReglagesLucioles(r);
+            // Allumer ou éteindre : on repart d'un ciel neuf ; une glissière suit en direct.
+            if (e.target.id === 'luc-actives') genererBullesApprentissage();
+            else appliquerReglagesLucioles(r);
         });
     }
     brancherReglagesLucioles();

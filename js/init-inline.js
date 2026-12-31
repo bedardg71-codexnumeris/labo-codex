@@ -76,11 +76,6 @@ function definirThemeFromRadio(el) {
     definirTheme(el.value === 'clair');
 }
 
-// Checkboxes qui passaient this.checked
-function definirModeExpertFromEl(el) {
-    definirModeExpert(el.checked);
-}
-
 // ===============================
 // SECTION: Gestion des versions et initialisation (ex-ligne 17040)
 // ===============================
@@ -99,8 +94,8 @@ function definirModeExpertFromEl(el) {
 // VERSION_MAJEURE et BUILD_ID sont lus depuis version.js au chargement : la version du
 // code chargé, pas celle du serveur (#849). Les valeurs ici servent de repli si
 // version.js manque ; release.mjs les tient à jour.
-let VERSION_MAJEURE = '1.316.0';
-let BUILD_ID = '1230-1656';
+let VERSION_MAJEURE = '1.317.0';
+let BUILD_ID = '1230-2225';
 // Snapshot du build contenu dans CE fichier script (pour détecter les scripts périmés)
 const _SCRIPT_BUILD = BUILD_ID;
 

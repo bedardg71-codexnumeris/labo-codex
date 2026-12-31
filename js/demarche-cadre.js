@@ -13,7 +13,8 @@
     'use strict';
 
     const MOTS = Object.freeze({
-        suivante: 'Étape suivante :', accueil: 'Revenir à l’accueil', sansTrimestreLien: 'Coller ma liste', sansTitre: 'Production sans titre'
+        suivante: 'Étape suivante :', accueil: 'Revenir à l’accueil', sansListeLien: 'Coller ma liste', sansTitre: 'Production sans titre',
+        nomDuCours: 'Nom du cours', continuer: 'Continuer', coursVide: 'Donne un nom à ton cours.', coursEchec: 'Le cours n’a pas pu être créé.'
     });
     const suivis = [];   // le suivi de l'en-tête de chaque démarche créée
     const esc = (t) => echapperHtml(t == null ? '' : String(t));
@@ -48,6 +49,7 @@
     /**
      * @param {Object} o - module : le nom global de la démarche (ses gestes) ; section : son écran ; mots : titre, chaine, sansTrimestre ;
      *   cles : les données qui touchent la chaîne ; suite : le bouton de l'étape suivante sous la chaîne ; aUnTrimestre() ;
+     *   manqueLaListe() : la démarche a besoin des étudiant·es, et il n'y en a pas (sinon, sans trimestre, le nom du cours suffit) ;
      *   objet() : le nom de ce qui est en chantier ; etapes() ; rendus : { etape: () => html }, la première d'abord ;
      *   arrivee() : à l'ouverture d'une étape ; apresDonnees() : une donnée vient de changer, l'écran est visible
      */
@@ -92,13 +94,20 @@
             poser(suite, html);
         }
 
+        /** Ce qu'il faut avant la première étape, ou '' : la liste si la démarche en a besoin, sinon le nom du cours, demandé sur place. */
+        function porteHTML() {
+            if (o.manqueLaListe && o.manqueLaListe()) return `<p class="vs-gestes">${bouton('versLaListe', MOTS.sansListeLien, { plein: true })}</p>`;
+            if (o.aUnTrimestre()) return '';
+            return `<div class="vs-bloc"><div class="groupe-form"><label for="${o.section}-cours">${esc(MOTS.nomDuCours)}</label>
+                <input type="text" id="${o.section}-cours" class="controle-form" maxlength="80" autocomplete="off"></div>
+                <div id="${o.section}-cours-retour"></div><p class="vs-gestes">${bouton('nommerLeCours', MOTS.continuer, { plein: true })}</p></div>`;
+        }
+
         function rendre() {
             const n = hote();
             if (!n) return;
-            if (!o.aUnTrimestre()) {
-                poser(n, `<h2 class="vs-titre">${esc(o.mots.titre)}</h2><p class="vs-intro">${esc(o.mots.sansTrimestre)}</p><p class="vs-gestes">${bouton('versLaListe', MOTS.sansTrimestreLien, { plein: true })}</p>`);
-                return;
-            }
+            const porte = porteHTML();
+            if (porte) { poser(n, `<h2 class="vs-titre">${esc(o.mots.titre)}</h2><p class="vs-intro">${esc(o.mots.sansTrimestre)}</p>${porte}`); return; }
             poser(n, teteHTML() + o.rendus[_ecran]());
             suivreLaTete(n, _ecran);
         }
@@ -127,11 +136,22 @@
             try { await geste.apply(null, arguments); } finally { _enCours = false; }
         };
 
+        /** Le trimestre, le cours et son groupe, encore sans étudiant·e, naissent du nom seul ; la démarche s'ouvre à sa place. */
+        const nommerLeCours = unALaFois(async () => {
+            const champ = document.getElementById(`${o.section}-cours`);
+            const nom = champ ? champ.value.trim() : '';
+            if (!nom) { dire(`${o.section}-cours-retour`, MOTS.coursVide, true); if (champ) champ.focus(); return; }
+            if (!(await window.VueSimple.creerLeCours(nom))) { dire(`${o.section}-cours-retour`, MOTS.coursEchec, true); return; }
+            rendre();
+            window.scrollTo(0, 0);
+        });
+
         /* ---------- Le passage par un écran complet : la chaîne en tête ramène à l'étape ---------- */
 
-        function ouvrirComplet(section, sousSection, etape) {
-            _passage = { cible: `${section}-${sousSection}`, etape, atteinte: false };
-            naviguerVers(section, sousSection);
+        /** `ouvrir` : le geste qui mène à l'écran, quand ce n'est pas la navigation seule (évaluer une production). */
+        function ouvrirComplet(section, sousSection, etape, ouvrir) {
+            _passage = { section: `section-${section}`, cible: `${section}-${sousSection}`, etape, atteinte: false };
+            if (ouvrir) ouvrir(); else naviguerVers(section, sousSection);
             window.scrollTo(0, 0);
         }
 
@@ -175,18 +195,18 @@
             window.addEventListener('sectionAffichee', (e) => suivreLaNavigation(e && e.detail ? e.detail.idSousSection : ''));
             window.addEventListener('donnees-enregistrees', suivreLesDonnees);
             window.addEventListener('modeChanged', suivreLEntete);
-            const conception = document.getElementById('section-conception');
-            if (conception && typeof MutationObserver === 'function') {   // l'accueil s'ouvre sans annoncer de sous-section
-                new MutationObserver(() => { if (_passage && _passage.atteinte && !conception.classList.contains('active')) oublierLePassage(); })
-                    .observe(conception, { attributes: true, attributeFilter: ['class'] });
-            }
+            ['section-calendrier', 'section-conception', 'section-evaluations', 'section-suivi'].map((id) => document.getElementById(id)).forEach((complet) => {
+                if (!complet || typeof MutationObserver !== 'function') return;   // l'accueil s'ouvre sans annoncer de sous-section
+                new MutationObserver(() => { if (_passage && _passage.atteinte && _passage.section === complet.id && !complet.classList.contains('active')) oublierLePassage(); })
+                    .observe(complet, { attributes: true, attributeFilter: ['class'] });
+            });
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialiser);
         else initialiser();
 
         return {
-            hote, poser, bouton, rendre, dire, aller, focus, unALaFois, ouvrirComplet, passeParLa,
-            accueil: () => afficherSection('accueil'), versLaListe: () => window.VueSimple.aller('classe')
+            suivreLaChaine: () => suivreLaTete(hote(), _ecran), hote, poser, bouton, rendre, dire, aller, focus, unALaFois, ouvrirComplet, passeParLa,
+            accueil: () => afficherSection('accueil'), nommerLeCours, versLaListe: () => window.DemarcheClasse.aller('classe')
         };
     }
 

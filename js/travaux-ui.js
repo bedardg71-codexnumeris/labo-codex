@@ -4652,6 +4652,14 @@
        TRAITEMENT PIPELINE (BATCH)
        =============================== */
 
+    /** Le nom de la production que porte toute la file, reprises exclues ; '' si les fichiers n'en partagent pas une. */
+    function nomDeLaProductionDuLot(queue) {
+        const id = queue[0].productionId;
+        if (!id || !queue.every(f => f.productionId === id && !f.estReprise)) return '';
+        const p = (obtenirDonneesSelonMode('productions') || []).find(x => x && x.id === id);
+        return p ? (p.titre || p.nom || '') : '';
+    }
+
     /**
      * Appliquer et importer — fusionne traitement + identification + import
      * Lit les checkboxes, traite les images, identifie, force pret→identifie, importe
@@ -4688,6 +4696,8 @@
         // Confirmation de la production et du groupe avant import
         const selectProd = document.getElementById('pipeline-select-production');
         var nomProduction = selectProd?.selectedOptions[0]?.textContent?.trim() || '';
+        // Lancée d'ailleurs que « Préparer » (démarche « Recevoir les productions », 30 déc. 2026) : la file dit sa production.
+        const nomDuLot = nomDeLaProductionDuLot(queue);
         // Si mode jeton, préciser la production cible
         if (selectProd && selectProd.value === '__jeton_reprise__') {
             var selectJetonProd = document.querySelector('#pipeline-jeton-production select');
@@ -4697,7 +4707,7 @@
             }
         }
         const nbFichiers = queue.length;
-        const msgProduction = nomProduction && selectProd.value
+        const msgProduction = nomDuLot ? `associés à la production <strong>${echapperHtml(nomDuLot)}</strong>` : nomProduction && selectProd.value
             ? `associés à la production <strong>${echapperHtml(nomProduction)}</strong>`
             : `<strong>sans production associée</strong>`;
         const selectGC = document.getElementById('selectGroupeCoursHeader');
@@ -5031,6 +5041,7 @@
         // #678 : vert sans erreur, orange (qui reste jusqu'à « OK ») dès qu'un fichier a échoué.
         // La garde vivait sur l'ancien chemin `lancerImport`, retiré au ménage 1.305 (lot B).
         notifications[resultat.erreurs > 0 ? 'warning' : 'succes'](msg, details.join(' — '));
+        if (typeof window.dispatchEvent === 'function') window.dispatchEvent(new CustomEvent('travaux-import-fini'));   // la démarche « Recevoir les productions » suit
     }
 
     /**
@@ -6617,6 +6628,8 @@
      */
     function chargerEvaluationExistanteSiPresente(da, productionId) {
         if (window._modifierEvaluationEnCours) return;
+        // Parti ailleurs pendant l'ouverture (30 déc. 2026) : rouvrir ramenait à Annoter et vidait l'écran où l'on était.
+        if (typeof sousSectionActive !== 'undefined' && sousSectionActive !== 'evaluations-annoter') return;
         var evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees') || [];
         // Chercher l'évaluation active (non remplacée) pour ce (DA, productionId)
         var evalActive = evaluations.find(function(e) {

@@ -70,7 +70,7 @@ test('le panneau : le texte en quatre temps numérotés, deux états par parcour
     // 17 nov. 2026 : « Recevoir » a son modèle (js/parcours-recevoir-modele.js). 20 nov. 2026 : « Monter ton cours » aussi
     // (js/parcours-cours.js, lot/je-regarde-cours). 22 nov. 2026 : les parcours 6, 7 et 8 (ce banc ne l'avait pas suivi :
     // rouge sur la base). 23 nov. 2026 : le neuvième, « Suivre ton groupe par cibles », n'a QUE son modèle, un seul temps.
-    expect(avec).toEqual(['classe', 'evaluer', 'recevoir', 'monter', 'donnees', 'lire-ta-classe', 'commentaires', 'cibles']);
+    expect(avec).toEqual(['classe', 'evaluer', 'recevoir', 'monter', 'donnees', 'lire-ta-classe', 'commentaires', 'cibles', 'pratique']);   // ↻ 30 déc. 2026 : le dixième (1.317)
     {
         const temps = carte(page, 'cibles').locator('.assistance-temps');
         await expect(temps).toHaveCount(1);

@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.317 (30 déc. 2026 : demandes n° 402 à 409).
+            // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 19 h 38 (Toronto), tels que soumis à 19 h 28.
+            version: '1.317',
+            couleur: 'vert',
+            titre: 'Trois nouvelles démarches, de ta classe à tes productions',
+            items: [
+                'Mettre ta classe en place&nbsp;: ta liste et tes dates d’abord, ton horaire ensuite, puis les présences de ta première séance.',
+                'Préparer une production&nbsp;: donne-lui un nom et un type, prépare ses consignes, puis relis-les avant de les transmettre. Tu peux coller un texte déjà prêt, l’écrire sur place ou y réfléchir avec une IA.',
+                'Recevoir les productions&nbsp;: dépose les fichiers reçus, vérifie à qui est chacun, puis évalue. Un exposé ou un stage s’évalue sans fichier.',
+                'Parcours assistés&nbsp;: «&nbsp;Choisir ta pratique de notation&nbsp;» compare les trois familles de pratiques sur les groupes de la démo, puis t’aide à créer la tienne.',
+                'Services d’aide&nbsp;: le menu te fait passer de l’«&nbsp;Espace enseignement&nbsp;» à l’«&nbsp;Espace orthopédagogie&nbsp;» ou à l’«&nbsp;Espace centre d’aide&nbsp;».',
+                'Réglages&nbsp;: «&nbsp;Données&nbsp;» tient en quatre cartes et «&nbsp;Préférences&nbsp;» ne garde que les réglages qui ont un effet. «&nbsp;Ouvrir un Codex&nbsp;» s’appelle maintenant «&nbsp;Ouvrir une configuration partagée&nbsp;».',
+                'Aide&nbsp;: une nouvelle fiche, «&nbsp;Mettre tes données à l’abri&nbsp;», dans «&nbsp;Codex et archives&nbsp;».'
+            ]
+        },
+        {
             // 1.316 (30 déc. 2026 : demandes n° 396, 398, 399 et 401).
             // Titre et lignes VALIDÉS par Grégoire le 30 déc. 2026, 14 h 24 (Toronto), tels que soumis à 14 h 18.
             version: '1.316',

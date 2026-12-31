@@ -48,6 +48,9 @@
     const VS = () => window.VueSimple;
     const DG = () => window.DemarcheGrille;
     const DC = () => window.DemarcheCartouche;
+    const DP = () => window.DemarcheProduction;
+    const DR = () => window.DemarcheRecevoir;
+    const DCL = () => window.DemarcheClasse;
     const faite = (etapes, id) => etapes.some((e) => e.id === id && e.faite);
 
     const DEMARCHES = Object.freeze([
@@ -61,6 +64,17 @@
             dates: (etapes) => faite(etapes, 'classe'),
             poserLesDates: () => VS().poserLesDates(),
             suite: Object.freeze({ etape: 'resultats', mot: () => VS().MOTS.pratiqueSuite })
+        }),
+        // 30 déc. 2026 : « Mettre ta classe en place » (js/demarche-classe.js). Sa première étape est celle de « Construire une note ».
+        Object.freeze({
+            id: 'mettre-ta-classe-en-place',
+            titre: 'Mettre ta classe en place',
+            phrase: () => DCL().MOTS.phrase,
+            etapes: () => DCL().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DCL().aller(etape),
+            dates: () => false,   // ses dates sont dans sa première étape
+            suite: Object.freeze({ etape: 'presences', mot: () => DCL().MOTS.etapes[2].lienFait })
         }),
         // 30 déc. 2026 : une grille à la fois, « Construire une grille » (js/demarche-grille.js).
         Object.freeze({
@@ -91,6 +105,36 @@
             enChantier: () => !!DC().nomEnChantier(),
             autre: () => DC().MOTS.autre,
             recommencer: () => DC().recommencer()
+        }),
+        // 30 déc. 2026 : « Préparer une production » (js/demarche-production.js), de son nom à ses consignes transmises.
+        Object.freeze({
+            id: 'preparer-une-production',
+            titre: 'Préparer une production',
+            parObjet: true,
+            phrase: () => (DP().nomEnChantier() ? DP().MOTS.enChantier(DP().nomEnChantier()) : DP().MOTS.phrase),
+            titreReplie: () => DP().MOTS.prete(DP().nomEnChantier()),
+            etapes: () => DP().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DP().aller(etape),
+            dates: () => false,
+            enChantier: () => !!DP().nomEnChantier(),
+            autre: () => DP().MOTS.autre,
+            recommencer: () => DP().recommencer()
+        }),
+        // 30 déc. 2026 : « Recevoir les productions » (js/demarche-recevoir.js), des fichiers déposés à la dernière évaluation.
+        Object.freeze({
+            id: 'recevoir-les-productions',
+            titre: 'Recevoir les productions',
+            parObjet: true,
+            phrase: () => (DR().nomEnChantier() ? DR().MOTS.enChantier(DR().nomEnChantier()) : DR().MOTS.phrase),
+            titreReplie: () => DR().MOTS.prete(DR().nomEnChantier()),
+            etapes: () => DR().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DR().aller(etape),
+            dates: () => false,
+            enChantier: () => !!DR().nomEnChantier(),
+            autre: () => DR().MOTS.autre,
+            recommencer: () => DR().recommencer()
         })
     ]);
 

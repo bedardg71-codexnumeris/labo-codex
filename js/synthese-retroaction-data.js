@@ -1630,7 +1630,7 @@
             const prod = productions.find(p => p.id === art.productionId);
             return {
                 titre:     prod ? (prod.titre || 'Production') : 'Production',
-                niveau:    art.niveau || '?',
+                niveau:    art.niveau || null,   // sans niveau (points, sans grille) : la note seule, comme au profil
                 note:      (typeof art.note === 'number') ? art.note : null,
                 activite:  obtenirActivite(art.productionId),
                 bloc:      art.bloc || null   // où le calcul a rangé la copie (plus de lecture de la catégorie de la production)
