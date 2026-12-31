@@ -19,6 +19,8 @@ async function demo(page, avant) {
     await page.evaluate(() => naviguerVers('tableau-bord', 'apercu'));
     await page.evaluate(() => document.getElementById('btn-toggle-panneau-prioritaire').click());
     await expect(page.locator('.prioritaire-tri-btn').first()).toBeVisible();
+    // Les trois barres se dessinent à part de la liste : lues trop tôt, il n'y en avait aucune.
+    await expect(page.locator('.barre-indicateur')).toHaveCount(3);
 }
 
 const LIRE = `() => ({

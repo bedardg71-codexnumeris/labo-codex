@@ -45,6 +45,7 @@ async function dupliquerEtEditerProduction(id) {
             if (typeof afficherListeProductions === 'function') await afficherListeProductions();
         },
         chargerPourModif: async (idCopie) => { await chargerProductionPourModif(idCopie); },
+        retoucherCopie: (copie) => window.retirerEcheancesDeLaCopie(copie),
         champFocus: 'productionTitre'
     });
 }
@@ -307,6 +308,7 @@ async function dupliquerProduction(id) {
                 isDemo: false,
                 inspireDe: BibliothequeUI.forgerInspireDe(production)
             };
+            window.retirerEcheancesDeLaCopie(copie);
             delete copie.verrouille;   // #489 : le verrou d'une production n'existe plus, la copie ne le porte pas
             delete copie.metadata_cc;
             delete copie.auteurOriginal;
@@ -337,7 +339,7 @@ async function dupliquerProduction(id) {
         window.rechargerFiltreProduction();
     }
 
-    notifications.succes(`Production "${copie.activiteApprentissage || copie.description}" dupliquée !`);
+    notifications.succes(`« ${copie.titre} » est créée, sans date de remise.`);
 }
 
 /**

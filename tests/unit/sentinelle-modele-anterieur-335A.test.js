@@ -122,7 +122,9 @@ describe('#335 A · câblage des gardes (sentinelle statique)', () => {
     });
 
     it('actionFusionner : garde AVANT _analyserFusion', () => {
-        const idxGarde = src.indexOf('_detecterModeleAnterieur(externe.donnees');
+        // 1.318.1, C3 : la garde de la fusion vit dans `_passerLaGardeALaFusion`, appelée par actionFusionner.
+        expect(tranche(src, 'async function _passerLaGardeALaFusion(', '\n}\n')).toContain('_detecterModeleAnterieur(externe.donnees');
+        const idxGarde = src.indexOf('if (!(await _passerLaGardeALaFusion(externe, donneesLocales, fichier && fichier.name))) {');
         const idxAnalyse = src.indexOf('var analyse = _analyserFusion(donneesLocales');
         expect(idxGarde).toBeGreaterThan(-1);
         expect(idxAnalyse).toBeGreaterThan(-1);
@@ -132,7 +134,7 @@ describe('#335 A · câblage des gardes (sentinelle statique)', () => {
     it('les modales nomment le fichier source (demande Grégoire, 11 juin)', () => {
         // Garde import : nom passé depuis fichierZip ; garde fusion : depuis fichier.
         expect(src).toMatch(/_fenetreModeleAnterieur\(detectionModele, 'remplacer', fichierZip && fichierZip\.name, /);
-        expect(src).toMatch(/_fenetreModeleAnterieur\(detectionModeleFusion, 'fusionner', fichier && fichier\.name, /);
+        expect(src).toMatch(/_fenetreModeleAnterieur\(detection, 'fusionner', nomFichier, /);
         // Confirm final d'ouverture : « Codex chargé depuis "…" »
         expect(src).toMatch(/Codex chargé depuis/);
     });

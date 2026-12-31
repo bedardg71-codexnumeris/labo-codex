@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
+import { lireRegistre } from '../../scripts/skills-finaux.mjs';
 import { tranche, position } from './_helpers/tranche.js';
 
 // 22 déc. 2026 — LA BIBLIOTHÈQUE IA (Conception › Skills IA), lot de la 1.284
@@ -11,7 +12,7 @@ import { tranche, position } from './_helpers/tranche.js';
 // de la PR 186 (21 déc.), dont ce banc reprend les gardes : `sentinelle-skill-pratique-notation` est parti avec son module.
 //
 // Ce que cette sentinelle garde :
-//   1. les quatre textes fournis sont ceux que Grégoire a enregistrés, OCTET POUR OCTET, frontmatter compris ;
+//   1. les textes fournis sont ceux que Grégoire a enregistrés, OCTET POUR OCTET, frontmatter compris ;
 //   2. un skill reçu est du texte : en-tête `name` + `description` exigé, taille plafonnée, tout autre fichier d'un
 //      .zip fait refuser l'import ;
 //   3. les mentions de Luciole (section, « Modifié à partir de ») voyagent sous `metadata:` et sortent du texte gardé ;
@@ -20,7 +21,7 @@ import { tranche, position } from './_helpers/tranche.js';
 //   6. « Copier le prompt pour IA » (bilan réflexif) n'est plus muet quand le presse-papier refuse ;
 //   7. les zones sont dans les quatre accueils, l'onglet est inscrit, les modules sont chargés dans l'ordre.
 //
-// ⚠ LES RÉFÉRENCES SONT LES COPIES DE tests/fixtures/skills/, PAS LES FICHIERS DES PLANS DE TRAVAIL : ce dossier est dans
+// ⚠ LES RÉFÉRENCES SONT LES COPIES DE js/skills/textes-finaux/, PAS LES FICHIERS DES PLANS DE TRAVAIL : ce dossier est dans
 // le `paths-ignore` de la CI, et un banc qui le lirait ferait rougir le cliquet sentinelle-ci-paths-ignore (même raison
 // que #963). Les empreintes sont celles des fichiers des plans de travail (branche plan/cadrage-bibliotheque-prompts,
 // d81945cba) : si un texte validé change, le module, la fixture et l'empreinte changent ensemble, sur décision.
@@ -28,24 +29,16 @@ import { tranche, position } from './_helpers/tranche.js';
 // politique en Par standards) et Grille à la version 3 (pondération selon la famille, tolérance). Les empreintes de ces
 // deux textes sont celles des versions 3 enregistrées par Grégoire le 22 déc. (8 h 53 et 9 h 12), la coquille de la
 // grille corrigée (« seul compte le poids des cibles »). Échelle et Cartouche n'ont pas bougé.
-const FOURNIS = [
-    { nom: 'accompagner-pratique-de-notation', section: 'pratique', fixture: 'accompagner-pratique-de-notation-v3.md',
-        empreinte: '82cb40f182bc44ffd5045be7e69f48eea03ab41b79f43e212844db96179cab00' },
-    { nom: 'construire-echelle-de-performance', section: 'echelle', fixture: 'construire-echelle-de-performance.md',
-        empreinte: 'b0ae62d8807b7dea9782c9bd6047559e678aef504e5ba802e154f4425a0524b4' },
-    { nom: 'construire-grille-de-criteres', section: 'grille', fixture: 'construire-grille-de-criteres.md',
-        empreinte: '044fb85883df6b7b681d6669ca13df5fa2167aae1e58a1eb9fb521a47ffca4d8' },
-    { nom: 'construire-cartouche-de-retroaction', section: 'cartouche', fixture: 'construire-cartouche-de-retroaction.md',
-        empreinte: 'cf8c1c62b6d2d1237c0520784c011d31dd2eee211722e876d4f94c07ab1d102d' }
-];
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (...p) => readFileSync(path.join(racine, ...p), 'utf8');
+// 31 déc. 2026 : les textes déclarés finaux et leurs empreintes vivent dans js/skills/textes-finaux/ (scripts/skills-finaux.mjs).
+const FOURNIS = lireRegistre(racine);
 const srcFournis = lire('js', 'skills', 'skills-fournis.js');
 const srcModele = lire('js', 'skills', 'skills-ia.js');
 const srcEcrans = lire('js', 'skills', 'bibliotheque-ia.js');
 const indexHtml = lire('index.html');
-const reference = (f) => readFileSync(path.join(racine, 'tests', 'fixtures', 'skills', f.fixture));
+const reference = (f) => readFileSync(path.join(racine, 'js', 'skills', 'textes-finaux', f.nom + '.md'));
 
 /**
  * Charge les vrais modules dans une fenêtre de banc.
@@ -111,10 +104,10 @@ async function zipDe(entrees) {
     return zip.generateAsync({ type: 'nodebuffer' });
 }
 
-describe('Bibliothèque IA · les quatre textes fournis sont les textes validés, octet pour octet', () => {
+describe('Bibliothèque IA · les textes fournis sont les textes validés, octet pour octet', () => {
     const { win, S } = charger();
 
-    it('quatre skills, un par section, dans l\'ordre de la chaîne', () => {
+    it('cinq skills, un par section, dans l\'ordre de la chaîne', () => {
         expect(win.SkillsFournis.map((s) => [s.nom, s.section])).toEqual(FOURNIS.map((f) => [f.nom, f.section]));
         expect(S.SECTIONS.map((s) => s.cle)).toEqual(['pratique', 'echelle', 'grille', 'cartouche', 'carte', 'consignes']);
     });
@@ -366,7 +359,7 @@ describe('Bibliothèque IA · « Garder une copie » et le catalogue', () => {
         expect(liste.map((s) => [s.nom, s.fourni])).toEqual([
             ...FOURNIS.map((f) => [f.nom, true]), ['recu', false], ['construire-cartouche-de-retroaction-copie', false]
         ]);
-        expect(liste[4].origine).toBe('recu');
+        expect(liste[FOURNIS.length].origine).toBe('recu');
     });
 
     it('les fournis ne sont jamais écrits dans le stockage', async () => {
@@ -549,7 +542,8 @@ describe('Bibliothèque IA · dans index.html et dans la navigation', () => {
         ['pratique', 'id="accueilPratiques"', 'id="conteneurEditionPratique"', 'Choisis une pratique dans le menu ou crée une nouvelle pratique'],
         ['echelle', 'id="accueilEchelles"', 'id="conteneurEditionEchelle"', 'Choisis une échelle dans le menu ou crée une nouvelle échelle'],
         ['grille', 'id="accueilGrilles"', '<!-- Formulaire d\'édition de grille -->', 'Choisis une grille dans le menu ou crée une nouvelle grille'],
-        ['cartouche', 'id="messageAccueilCartouche"', '<!-- Informations de la cartouche -->', 'Choisis une cartouche dans le menu ou crée une nouvelle cartouche']
+        ['cartouche', 'id="messageAccueilCartouche"', '<!-- Informations de la cartouche -->', 'Choisis une cartouche dans le menu ou crée une nouvelle cartouche'],
+        ['consignes', 'id="accueilProductions"', '<!-- Formulaire d\'édition -->', 'Choisis une production dans le menu ou crée une nouvelle production']   // 31 déc. 2026
     ];
 
     for (const [section, debut, fin, phrase] of ACCUEILS) {
@@ -562,8 +556,8 @@ describe('Bibliothèque IA · dans index.html et dans la navigation', () => {
         });
     }
 
-    it('quatre zones dans index.html, pas une de plus ; le module d\'avant n\'y est plus nommé', () => {
-        expect(indexHtml.match(/data-zone-skills-ia="/g).length).toBe(4);
+    it('cinq zones dans index.html, pas une de plus ; le module d\'avant n\'y est plus nommé', () => {
+        expect(indexHtml.match(/data-zone-skills-ia="/g).length).toBe(5);
         expect(indexHtml).not.toMatch(/SkillPratiqueNotation|skill-pratique-notation/);
     });
 

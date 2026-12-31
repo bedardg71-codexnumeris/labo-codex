@@ -346,6 +346,7 @@ function memesIdentifiantsElements(a, b, champ, cleElement) {
     const eb = ensemble(b);
     return ea.length === eb.length && ea.every((v, i) => v === eb[i]);
 }
+window.memesIdentifiantsElements = memesIdentifiantsElements;   // lu par partage-section.js (#656) : sans cette ligne, son `typeof` valait toujours faux et l'échelle d'une cartouche copiée d'un autre trimestre ne se rattachait jamais
 
 /**
  * Vérifie l'unicité des IDs dans un tableau d'objets.
@@ -2540,7 +2541,7 @@ function afficherModalPreviewLocalStorageBrut(config, nomFichier) {
                     <p style="margin: 0; font-size: var(--taille-controle); color: var(--gris-fonce);">
                         <strong>Auteur non identifié</strong><br>
                         ${!utilisateurActuel
-                            ? 'Configure ton nom dans Cadre › Trimestre › Cours pour identifier tes fichiers.'
+                            ? 'Configure ton nom dans Cadre › Trimestre › Enseignant·e pour identifier tes fichiers.'
                             : 'Le fichier importé ne contient pas d\'information sur son auteur.'}
                     </p>
                 </div>

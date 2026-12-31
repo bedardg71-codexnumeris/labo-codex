@@ -1858,6 +1858,20 @@ function normaliserTexteCartouche(texte, codes) {
 }
 
 /**
+ * Une ligne d'IA remise à la forme « **Critère (X)** : texte » (30 déc. 2026). Copiée de la conversation vers un fichier texte, la réponse
+ * perd ses astérisques, ou garde ses puces et ses titres : aucun commentaire n'était alors reconnu. Sans astérisques, la ligne ne compte que si
+ * le nom est exactement celui d'un critère de la grille : une phrase qui finit par « (M) : » reste du texte. Fonction pure.
+ */
+function redresserLigneDeCartouche(ligne, criteres, codes) {
+    const nue = ligne.replace(/^(?:[-*•]|\d+[.)])\s+(?=\*\*)/, '').replace(/^(\*\*.+?\([^()\s]+\)\s*(?::\s*\*\*|\*\*\s*:?))\s*[–—-]\s+/, '$1 ');
+    if (nue.startsWith('**')) return nue;
+    const m = nue.match(new RegExp('^(?:#{2,6}\\s+|[-*•]\\s+)?\\*?(.+?)\\s*\\((' + codes + ')\\)\\*?\\s*(?::\\s*(.*))?$'));
+    if (!m || (m[3] === undefined && !nue.startsWith('#'))) return nue;
+    const nom = normaliserNomCritere(m[1]);
+    return (criteres || []).some(c => c && normaliserNomCritere(c.nom) === nom) ? `**${m[1]} (${m[2]})** : ${m[3] || ''}` : nue;
+}
+
+/**
  * Lit les commentaires d'un fichier texte de cartouche. Fonction pure, UNE SEULE LECTURE pour les deux
  * imports : dans une cartouche ouverte (`importerCartoucheDepuisTxt`) et depuis la bibliothèque
  * (`cartouches-import-texte.js`).
@@ -1906,8 +1920,8 @@ function lireCommentairesTexte(texte, criteres, niveaux) {
     };
 
     normaliserTexteCartouche(texte, codes).split('\n').forEach(brute => {
-        const ligne = brute.trim();
-        if (!ligne || ligne === '---') return;
+        const ligne = redresserLigneDeCartouche(brute.trim(), criteres, codes);
+        if (!ligne || ligne === '---' || ligne.startsWith('```')) return;   // les accents graves d'un bloc de code n'entrent pas dans la rétroaction
 
         // 1er déc. 2026 (vécu par Grégoire : le pied « ═══ FIN DU CARTOUCHE ═══ » d'un fichier s'imprimait
         // dans le PDF d'un élève) — une ligne faite seulement de filets clôt le commentaire en cours ; ce

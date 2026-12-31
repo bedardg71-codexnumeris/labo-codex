@@ -50,6 +50,8 @@
         // Validé par Grégoire le 6 déc. 2026, texte inchangé (fermer la notation, point 12 ; mot du 4 déc.) — lu par l'enseignant·e. La troisième phrase est ajoutée :
         // une production n'entre au tableau que si la case « Consignes transmises » est cochée pour le groupe-cours
         // (`_assignee`), et le message ne le disait pas. Les deux premières phrases ne changent pas.
+        typeAbsent: 'sans type',
+        sansType: (n, noms, types) => `${n > 1 ? 'Ces productions n’entrent' : 'Cette production n’entre'} pas dans la note : ${noms}. Ta pratique compte seulement ces types : ${types}. Change le type de la production, ou ajoute-le à ta pratique.`,
         aucuneProduction: 'Aucune production n’entre dans la note de ta pratique. Crée tes productions dans Conception › Productions. Une production entre au tableau quand la case « Consignes transmises » de cette production est cochée pour ce groupe-cours.',
         sansEchelle: 'Ni tes productions ni ta pratique n’ont d’échelle dont les niveaux portent une valeur : aucun niveau ne peut être saisi.',
         legendeStd: ['Plein : compte dans la note', 'Contour : évaluée, non retenue', 'Pointillé : à saisir', 'Point : évaluée avec une grille'],
@@ -329,6 +331,7 @@
         ctx.types = ctx.speInstance ? ctx.speInstance.config.typesTravaux : [];
         ctx.bundles = ctx.speInstance ? ctx.speInstance.config.tableBundles : [];
         ctx.productions = _productionsTriees(_productionsSpe(productions, ctx.types));
+        ctx.sansType = productions.filter(p => p.type !== 'portfolio' && !ctx.productions.includes(p));
     }
 
     function construireContexte() {
@@ -740,7 +743,7 @@
     }
 
     function _forfaitsHTML(ctx) {
-        const nomType = (id) => { const t = ctx.types.find(x => x.id === id); return t ? (t.nom || id) : id; };
+        const nomType = (id) => { const t = ctx.types.find(x => String(x.id) === String(id)); return t ? (t.nom || id) : id; };
         const paliers = ctx.bundles.slice().sort((a, b) => b.noteFixe - a.noteFixe).map(b => {
             const requis = b.requis ? Object.entries(b.requis).map(([id, n]) => `${nomType(id)} : ${n}`).join(', ') : MOTS.palierEchec;
             const titre = [b.label || b.description, b.noteFixe].filter(x => x !== undefined && x !== null && x !== '').join(' · ');
@@ -962,17 +965,26 @@
         return `<p class="tn-avis">${esc(MOTS.avis)}</p>`;
     }
 
+    /** Par spécifications : les productions du groupe qui ne sont d'aucun type de la pratique, nommées. Avant (30 déc. 2026), elles manquaient sans un mot. */
+    function _sansTypeHTML(ctx) {
+        const liste = ctx.sansType || [];
+        if (!liste.length) return '';
+        const noms = liste.map(p => `« ${p.titre || ''} » (${getTypeLabel(p.type) || MOTS.typeAbsent})`).join(', ');
+        const types = ctx.types.map(t => t.nom || t.id).join(', ');
+        return `<p class="tn-avis" data-sans-type role="status">${esc(MOTS.sansType(liste.length, noms, types))}</p>`;
+    }
+
     function construireHTML(ctx) {
         if (ctx.etat === 'cibles') return window.TableauCibles.construireHTML(ctx);   // lot 2 « Par standards »
         const tete = `<h3 class="tn-titre" tabindex="-1">${esc(MOTS.titre)}</h3><p class="tn-intro">${esc(MOTS.intro)}</p>`;
-        if (ctx.etat !== 'ok') return `${tete}${_etatVideHTML(ctx)}`;
+        if (ctx.etat !== 'ok') return `${tete}${_sansTypeHTML(ctx)}${_etatVideHTML(ctx)}`;
         const rangees = ctx.etudiants.map(e => _rangeeHTML(e, ctx)).join('');
         // Vue simple : ce que la présentation pose juste au-dessus du tableau, sous les boutons (le total des points).
         // L'en-tête des colonnes colle (Grégoire, 20 déc. 2026 : savoir quelle production on lit en descendant la liste, pour
         // recopier sans erreur d'attribution). Vue étendue seulement : le cadre défile alors lui-même, borné à l'écran
         // (css/tableau-notation.css, `.tn-cadre--entete-collante`). La colonne des noms collait déjà à gauche.
         const avant = (_presentation && _presentation.avantLeTableau) ? _presentation.avantLeTableau(ctx) : '';
-        return `${tete}${_bandeauHTML(ctx)}${_avisHTML()}${avant}
+        return `${tete}${_bandeauHTML(ctx)}${_avisHTML()}${_sansTypeHTML(ctx)}${avant}
             <div class="tn-cadre${_presentation ? '' : ' tn-cadre--entete-collante'}"><div class="tn-defilement"><table class="tn-tableau">${_enteteColonnesHTML(ctx)}<tbody>${rangees}</tbody></table></div></div>
             ${_legendeHTML(ctx, rangees.indexOf('tn-case--valeur-changee') !== -1, rangees.indexOf('tn-case-reprise') !== -1)}
             <p class="tn-annonce u-lecteur-ecran" aria-live="polite"></p>`;
