@@ -13,8 +13,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lot: [parcours, demo, divers, ecrans, sonde]
-        pw: ["1.60.0", "1.66.1"]
+        lot: [formulaire, ortho, lot]
+        pw: ["1.60.0"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,13 +28,9 @@ jobs:
       - name: Suite
         working-directory: tests
         run: |
-          N=10
+          node "../plans de travail/sondes-instables-2026-12-31/poser.mjs" integration
           case "${{ matrix.lot }}" in
-            parcours) L="parcours-5-monter-ton-cours-2026-11-09.spec.js:230 parcours-5-monter-ton-cours-2026-11-09.spec.js:439 parcours-8-commentaires-2026-11-09.spec.js:623 bulle-fixe-2026-11-19 bulle-et-bandeau-2026-11-23.spec.js:96 parcours-2-ma-classe-2026-11-09.spec.js:236 gel-etape-7-2026-11-15.spec.js:37" ;;
-            demo) L="je-regarde-evaluer-2026-11-18.spec.js:338 nous-faisons-evaluer-2026-11-20.spec.js:37 deux-temps-modelisation-2026-11-12.spec.js:293 deux-temps-modelisation-2026-11-12.spec.js:389 codex-1281-lot-a-demo-et-ouverture.spec.js:339 hors-ligne-lot-1-codex-plus-recent.spec.js:145 hors-ligne-lot-1-codex-plus-recent.spec.js:236"; N=8 ;;
-            divers) L="ortho-parcours-ouvrir-ton-service.spec.js:203 evaluation-lot-2026-11-27.spec.js:74 bareme-3-evaluer.spec.js:274 pratique-std-voyage.spec.js:337 profil-graphique-polaire-2026-12-29.spec.js:91 comparaison-parcours-guide-2026-12-29.spec.js:158 cours-depuis-un-devis.spec.js:188 pratique-restee-en-denotation-2026-12-04.spec.js:63 par-standards-lot-2-inscrire.spec.js:65 grille-critere-ajoute-enregistrer-957.spec.js:164" ;;
-            ecrans) L="grilles-sous-criteres-condense.spec.js:53 palette-retroaction-compacte.spec.js:240 palette-evaluation-un-defilement-1214.spec.js:195 seuils-une-source statut-incomplet-travail-en-cours tableau-notation-note-chiffree texte-troue-reperes-enonces.spec.js:173 palettes-une-famille.spec.js:117 tableau-blanc-objets planif-palette-compacte.spec.js:246 moyenne-du-groupe-2026-12-30.spec.js:41 tampons-masques-bibliotheque-1216 registre-longitudinal-915" ;;
-            sonde) cp "../plans de travail/sonde-1296-2026-12-30/zz-sonde-1296.spec.js" integration/; L="zz-sonde-1296" ;;
+            formulaire) npx playwright test nous-faisons-evaluer-2026-11-20 -g "« Partir d’un modèle »" --project=webkit --trace off --retries=0 --repeat-each=10 --reporter=list || true ;;
+            ortho) npx playwright test ortho-parcours-ouvrir-ton-service -g "1180 × 690" --project=webkit --trace off --retries=0 --repeat-each=25 --reporter=list || true ;;
+            lot) npx playwright test evaluation-lot-2026-11-27 -g "Optimisation" --project=webkit --trace off --retries=0 --repeat-each=30 --reporter=list || true ;;
           esac
-          SONDE_SORTIE=/tmp/sonde.jsonl npx playwright test $L --project=webkit --trace off --retries=0 --repeat-each=$N --reporter=list || true
-          if [ -f /tmp/sonde.jsonl ]; then echo "SONDE-DEBUT"; gzip -9c /tmp/sonde.jsonl | base64 -b 4000; echo "SONDE-FIN"; fi
