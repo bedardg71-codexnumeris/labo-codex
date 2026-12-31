@@ -90,7 +90,8 @@ describe('#472 — enregistrer un horaire ou un cours refait l\'affichage des gr
     it('5. sauvegarderHoraireV2, la suppression d\'un horaire, _apresEcritureCoursV2 et la suppression d\'un cours l\'appellent', () => {
         expect(corps('js/trimestre-v2-horaires.js', 'sauvegarderHoraireV2')).toContain('window.rafraichirAffichageGroupesCoursV2()');
         expect(corps('js/trimestre-v2-cours.js', '_apresEcritureCoursV2')).toContain('window.rafraichirAffichageGroupesCoursV2()');
-        expect((readFileSync(path.join(RACINE, 'js/trimestre-v2-horaires.js'), 'utf8').match(/window\.rafraichirAffichageGroupesCoursV2\(\)/g) || []).length).toBe(2);
+        // Trois depuis la 1.318 : un horaire créé au Cadre se lie à son groupe-cours après coup (`_lierLHoraireCree`), l'affichage se refait alors aussi.
+        expect((readFileSync(path.join(RACINE, 'js/trimestre-v2-horaires.js'), 'utf8').match(/window\.rafraichirAffichageGroupesCoursV2\(\)/g) || []).length).toBe(3);
         expect((readFileSync(path.join(RACINE, 'js/trimestre-v2-cours.js'), 'utf8').match(/window\.rafraichirAffichageGroupesCoursV2\(\)/g) || []).length).toBe(2);
     });
 });

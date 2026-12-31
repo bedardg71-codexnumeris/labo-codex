@@ -346,6 +346,7 @@
         changer(id);
         redessiner(`.aud-puce[data-param="${id}"]`);
         if (rangees(lire()).includes(id)) montrer(id); else direRetiree(id);
+        window.mesurerGesteSi?.(rangees(lire()).includes(id), 'Démarche ajoutée');
     }
 
     /** Par le « − » de la démarche : la page ne bouge pas, le focus passe à la démarche qui reste, sinon à « Terminé ». */
@@ -367,7 +368,10 @@
     function ouvrir(param) {
         const [id, etape] = String(param || '').split('|');
         const demarche = parId(id);
-        if (demarche) demarche.ouvrir(etape);
+        if (!demarche) return;
+        demarche.ouvrir(etape);
+        // Le compteur de pages : après le tour, quand l'écran de l'étape est la page courante (le geste porte son adresse).
+        setTimeout(() => window.mesurerGeste?.('Démarche ouverte'), 0);
     }
 
     /** Une démarche par objet repart : le prochain dessin montre sa première étape. Celle qui rend `false` garde son objet (une question a reçu non). */

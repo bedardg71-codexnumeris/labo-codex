@@ -102,17 +102,18 @@ describe('#612 · detecterFichiersDAInconnu — un DA sans élève dans ce group
         expect(inconnus[0].daDetecte).toBe('9999999');
     });
 
-    it('le cas de l\'audit : un DA à huit chiffres tronqué à sept est recensé', () => {
-        // `PATTERNS_DA[2]` (/(\d{7})[_\-\s]/) retient les SEPT premiers chiffres
-        // d'une suite de huit. Le fichier repart alors sous un DA qui n'existe
-        // pas — exactement le scénario nommé par le constat S4.
+    it('le cas de l\'audit : un DA à huit chiffres n\'est plus tronqué à sept', () => {
+        // Avant la 1.318.1, `PATTERNS_DA[2]` retenait sept chiffres d'une suite de huit et le fichier
+        // repartait sous un DA qui n'existe pas (constat S4). La même lecture prenait la date d'une photo
+        // (« IMG_20270105_… ») pour un DA et réunissait les copies de plusieurs élèves (B2, 31 déc. 2026).
+        // Il n'y a plus de faux DA : le fichier est signalé par l'autre bandeau, « Fichier sans DA détectable ».
         const win = monter();
         const [prepare] = deposer(win, '12345678_devoir.pdf');
 
-        expect(prepare.daDetecte).not.toBe('12345678');
+        expect(prepare.daDetecte).toBe('');
+        expect(prepare.etudiantDA).toBe('');
         expect(prepare.etudiantAssocie).toBeNull();
-        expect(nomsRecenses(win.travauxImport.detecterFichiersDAInconnu()))
-            .toEqual(['12345678_devoir.pdf']);
+        expect(win.travauxImport.detecterFichiersDAInconnu()).toEqual([]);
     });
 
     it('un DA qui correspond à un élève du groupe n\'est PAS recensé', () => {

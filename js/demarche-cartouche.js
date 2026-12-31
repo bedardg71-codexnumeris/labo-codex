@@ -456,6 +456,9 @@
             const p = (lues || []).find((y) => y && y.id === x.production.id);
             if (!p || p.grilleId !== x.grille.id) return undefined;
             p.cartoucheId = x.cartouche.id;
+            // Sans échelle à elle, la production prend celle de la cartouche : dès qu'un trimestre en a deux, Évaluer n'en choisit aucune et refuse la note.
+            const echelles = collection('echellesTemplates');
+            if (!parId(echelles, p.echelleId) && parId(echelles, x.cartouche.echelleId)) p.echelleId = x.cartouche.echelleId;
             return lues;
         }, [], { geste: 'Associer la cartouche à la production' });
         _demande = false;
