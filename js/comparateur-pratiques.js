@@ -1195,7 +1195,7 @@
             : 'Profils fictifs générés depuis ton échelle « ' + _esc(nomEch) + ' » — mêmes parcours pour toutes les colonnes, seules les règles changent.';
         return '<div class="comparateur-source-ctrl">'
             + '<label class="comparateur-source-label" data-tooltip="expl-source">Source des données : '
-            + '<select class="comparateur-source-select" aria-label="Source des données du banc">' + optF + optR + '</select></label>'
+            + '<select class="controle-form comparateur-source-select" aria-label="Source des données du banc">' + optF + optR + '</select></label>'
             + '<p class="comparateur-source text-muted">' + desc + '</p></div>';
     }
 

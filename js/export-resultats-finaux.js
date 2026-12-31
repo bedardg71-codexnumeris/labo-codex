@@ -203,18 +203,10 @@ function _collecterContexteActif() {
             pratiqueCode: _siglePratiqueExportee(pratiqueId),
             pratiqueNom: (pratique && pratique.obtenirNom) ? pratique.obtenirNom() : '',
             notesFinales: _notesFinaliseesDe(pratiqueId),
-            // #333 (23 déc. 2026) : le calcul est celui d'une cumulative (le type rangé, pas la famille affichée) ;
-            // lu par le bilan d'une page, qui n'écrit « note provisoire » qu'en pratique alternative.
-            cumulative: _calculCumulatif(pratiqueId),
             // La note retenue (8 déc. 2026) : lue par son propriétaire (js/note-retenue.js), passée à la fonction pure.
             notesRetenues: _notesRetenuesDuTrimestre()
         }
     };
-}
-
-function _calculCumulatif(pratiqueId) {
-    var famille = (pratiqueId && typeof familleDeduiteParId === 'function') ? familleDeduiteParId(pratiqueId) : null;
-    return !!(famille && famille.type === 'sommative');
 }
 
 function _notesRetenuesDuTrimestre() {
@@ -294,7 +286,6 @@ var MOTS_BILAN = {
     titrePratique: 'Comment tu es évalué·e dans ce cours',
     titreNoteFinale: 'Ta note finale',
     titreNoteProvisoire: 'Ta note provisoire',
-    titreNoteACeJour: 'Ta note du cours à ce jour',
     titreConstruction: 'Comment ta note est construite',
     note: function(n) { return formaterPourcentage(n); },
     sansPratique: 'Aucune pratique de notation n\'est assignée à ce groupe.',
@@ -517,13 +508,12 @@ function _calculDeLaNote(r, note, titreNote) {
 
 /**
  * Le titre du bloc de la note. « finale » : la règle du Statut du CSV ; une note fixée sans note calculée suit la case
- * « Notes finales ». Sinon : « note provisoire » en pratique alternative, « note du cours à ce jour » dans une
- * cumulative (principe du 30 oct. 2026 : « note provisoire » est réservée aux pratiques alternatives).
+ * « Notes finales ». Sinon : « note provisoire », dans toutes les familles (Grégoire, 30 déc. 2026).
  */
 function _titreDeLaNote(note, statut, ctx) {
     var finale = statut === 'final' || (statut === 'fixée par toi' && ctx.notesFinales === true);
     if (note !== null && finale) return MOTS_BILAN.titreNoteFinale;
-    return ctx.cumulative === true ? MOTS_BILAN.titreNoteACeJour : MOTS_BILAN.titreNoteProvisoire;
+    return MOTS_BILAN.titreNoteProvisoire;
 }
 
 /** Le texte du bloc de la note, la phrase de construction et le tableau du calcul : `{ texteNote, construction, calcul }`. */

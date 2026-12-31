@@ -193,8 +193,8 @@ describe('#1055 · D — chaque site qui compile, compte ou trace passe par l\'e
         ['js/profil-etudiant-sections-affichage.js', 'genererSectionMobilisationEngagement', 'ProductionDiagnostique.filtrerProductions('],
         ['js/profil-etudiant-sections-affichage.js', 'genererSectionAccompagnement', 'ProductionDiagnostique.filtrerEvaluations('],
         ['js/profil-etudiant-sections-affichage.js', 'calculerDirectionsCriteres', 'ProductionDiagnostique.filtrerEvaluations(evaluations'],
-        ['js/profil-etudiant-sections-affichage.js', '_genererGraphiqueCriteresHTML', 'ProductionDiagnostique.filtrerEvaluations('],
-        ['js/graphiques-progression.js', 'obtenirDonneesCriteres', 'ProductionDiagnostique.filtrerEvaluations('],
+        ['js/profil-etudiant-sections-affichage.js', '_genererGraphiqueCriteresHTML', 'window.obtenirDonneesCriteres(da)'],   // #1420 : la légende lit la lecture du graphique
+        ['js/graphiques-progression.js', '_evaluationsDeLEvolution', 'ProductionDiagnostique.filtrerEvaluations('],
         ['js/graphiques-progression.js', 'chargerProductionsTrajectoires', 'ProductionDiagnostique.filtrerProductions(productions)'],
         ['js/tableau-bord-apercu.js', 'afficherMetriquesGlobales', 'ProductionDiagnostique.filtrerEvaluations(evaluations'],
         ['js/etudiants.js', 'compterEvaluationsPourMinimum', 'ProductionDiagnostique.filtrerProductions('],   // lot 2 std sans portfolio (29 oct.) : le compte « ≥ Min. » sorti de la liste

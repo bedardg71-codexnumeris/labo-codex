@@ -51,6 +51,7 @@ function afficherBandeauDemo(show) {
         document.body.classList.remove('mode-demo');
     }
     majBoutonRetirerCopiesDemo();   // T3
+    majBoutonTroisGroupes();        // #1425
 }
 
 /**
@@ -433,6 +434,7 @@ function retirerItemsDemoDesGlobaux() {
 
     // listeCours : ID dans le pack ET flag isDemo
     var idsListeCours = idsDuPack('listeCours');
+    window.COURS_DES_TROIS_GROUPES.forEach(function(id) { idsListeCours.add(id); });   // #1425 : hors du pack, ajoutés à la demande
     db.setSync('listeCours', (db.getSync('listeCours', []) || []).filter(function(c) {
         return !((idsListeCours.has(c.id) || c.creeEnDemonstration === true) && estItemDemo(c));
     }));
@@ -805,6 +807,36 @@ async function actionRetirerCopiesDuDemo() {
 }
 
 // ============================================
+// Les trois groupes à comparer (#1425, dépistage, lot 6)
+// ============================================
+
+/** D1, D2 de la consigne du 30 déc. 2026. */
+var MOTS_TROIS_GROUPES = {
+    ajouter: 'Ajouter les trois groupes à comparer',
+    retirer: 'Retirer les trois groupes',
+    ajoutes: 'Trois groupes, les mêmes élèves, trois façons de noter.'
+};
+
+function majBoutonTroisGroupes() {
+    var bouton = document.getElementById('bandeau-demo-trois-groupes');
+    if (bouton) bouton.textContent = window.lesTroisGroupesSontLa() ? MOTS_TROIS_GROUPES.retirer : MOTS_TROIS_GROUPES.ajouter;
+}
+
+/** Le bouton du bandeau. L'ajout laisse la personne où elle est ; le retrait la ramène au premier groupe si elle est dans l'un des trois. */
+async function basculerLesTroisGroupes() {
+    if (!_enDemo()) return;
+    if (window.lesTroisGroupesSontLa()) {
+        var actif = db.getSync('groupeCoursActif', null);
+        if (actif && window.COURS_DES_TROIS_GROUPES.indexOf(actif.coursId) !== -1) await window.changerGroupeCoursActifV2('GC_DEMO');
+        await window.retirerLesTroisGroupes();
+    } else if (await window.ajouterLesTroisGroupes()) {
+        window.notifications.succes(MOTS_TROIS_GROUPES.ajoutes);
+    }
+    await window.peuplerDropdownGroupeCoursActif();
+    majBoutonTroisGroupes();
+}
+
+// ============================================
 // Une bascule à la fois (lot « deux temps », 12 nov. 2026)
 // ============================================
 
@@ -875,6 +907,7 @@ function _importEnCours() {
 
 window.activerModeDemo = entrerDansLaDemo;      // une bascule à la fois (lot « deux temps »)
 window.desactiverModeDemo = sortirDeLaDemo;
+window.actionLesTroisGroupes = function() { return _enFile(basculerLesTroisGroupes); };   // #1425, le bouton du bandeau
 window.importEmpecheLaBascule = importEmpecheLaBascule;   // T7
 window.majBoutonRetirerCopiesDemo = majBoutonRetirerCopiesDemo;   // T3
 window.actionRetirerCopiesDuDemo = actionRetirerCopiesDuDemo;     // T3, le bouton du bandeau

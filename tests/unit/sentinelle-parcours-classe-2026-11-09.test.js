@@ -234,16 +234,9 @@ describe('« Mettre ta classe en place », « Nous faisons » : les huit bulles 
 });
 
 describe('le lancement provisoire de la partie 1 est parti', () => {
-    it('« Commencer » (carte enseignant de l’accueil) lance le parcours, il n’ouvre plus Cadre › Trimestre lui-même', () => {
-        const accueil = tranche(lire('js/accueil.js'), 'function commencerParLeTrimestre()', '\n}\n');
-        expect(accueil).toContain("p.id === 'classe'");
-        expect(accueil).toContain('classe.lancer()');
-        // Resserré le 23 nov. 2026 (publication des parcours) : les parcours sont ouverts, le repli vers Cadre › Trimestre
-        // que la fermeture du 15 nov. avait ajouté est retiré. Break-test : le repli remis → rouge.
-        expect(accueil).toContain('if (classe) classe.lancer();');
-        expect(accueil).not.toContain('naviguerAccueilCarte');
+    it('↻ 30 déc. 2026 : la carte « Tu enseignes ? » est partie ; le parcours s’ouvre par « Assistance », où il est ouvert', () => {
+        expect(lire('js/accueil.js')).not.toContain('commencerParLeTrimestre');
         expect(lire('js/assistance.js')).toMatch(/var PARCOURS_OUVERTS = \[[^\]]*'classe'[^\]]*\];/);
-        expect(accueil).not.toContain('ouvrirAccordeonDeLEtape');
     });
 
     it('parcours-classe.js ne passe plus par commencerParLeTrimestre ; plus d’export d’ouvrirAccordeonDeLEtape', () => {

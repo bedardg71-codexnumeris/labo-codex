@@ -27,7 +27,7 @@ async function ouvrirLesPratiquesDeLaDemo(page, { demoDejaEntree = false } = {})
     page.on('dialog', async (d) => { await d.accept(); });
     await page.goto(indexHtml);
     await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 30000 });
-    await page.getByRole('button', { name: 'Explorer' }).click();
+    await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Explorer la démo' }).click();
     await page.waitForFunction(() => db.getSync('demo-actif', null) === 'true' && cle('pratiquesConfigurables') === 'demo_pratiquesConfigurables');
     // La démo s'ouvre dans Suivi › Groupe, puis sa bulle d'entrée paraît : on attend l'un et l'autre (sinon l'arrivée dans
     // Groupe, plus tardive, ramène la page hors de la fiche, et l'entrée de la démo réécrit encore ses clés).

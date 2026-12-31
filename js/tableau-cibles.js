@@ -50,6 +50,7 @@
         parProduction: 'Inscrire pour une production',
         eleve: 'Étudiant·e',
         terminale: 'terminale',
+        essentielle: 'essentielle',
         // Lot 3 : la case montre le niveau retenu (mots PROPOSÉS, TEXTES-2026-11-21-par-standards-lots-3-4.md).
         legende: 'Une case montre le niveau retenu : le meilleur niveau inscrit, qui ne redescend pas. Le petit nombre dit combien d’inscriptions elle porte.',
         // 30 nov. 2026, la règle « le niveau le plus récent » (mots PROPOSÉS par Claude Code, à relire : la légende suit la règle).
@@ -351,6 +352,7 @@
         const cols = ctx.cibles.map(c => `<th scope="col" class="tn-col-production tc-col-cible">`
             + `<span class="tn-production-titre">${esc(c.etiquette)}</span>`
             + (c.terminale ? `<span class="tn-production-date">${esc(MOTS.terminale)}</span>` : '')
+            + (c.essentielle ? `<span class="tn-production-date">${esc(MOTS.essentielle)}</span>` : '')
             + `</th>`).join('');
         return `<thead><tr><th scope="col" class="tn-col-eleve">${esc(MOTS.eleve)}</th>${cols}<th scope="col" class="tn-col-note tc-col-note">${esc(MOTS.colNote)}</th></tr></thead>`;
     }
@@ -495,6 +497,11 @@
         const td = (cible || rangee).children[col + d[1]];
         const suivant = td && (cible || !d[0]) ? td.querySelector('.tc-case') : null;
         if (suivant) _donnerLeFocus(e.currentTarget, suivant);
+    }
+
+    /** #1420 : un niveau tiré d'une production compte dans la complétion ; l'indice rangé suit, comme après une évaluation. */
+    function _recalculerLaCompletion() {
+        if (typeof window.calculerEtStockerIndicesCP === 'function') window.calculerEtStockerIndicesCP();
     }
 
     function _rerendre(focus) {
@@ -885,7 +892,7 @@
             <h3 class="modal-titre" id="tc-fenetre-titre">${esc(MOTS.inscrireTitre)}</h3>
             <p class="tc-qui">${esc(_nomEleve(etudiant))}</p>
             <div class="tc-cible">
-                <p class="tc-cible-etiquette">${esc(cible.etiquette)}${cible.terminale ? ` <span class="cibles-fiche-terminale">Cible terminale</span>` : ''}</p>
+                <p class="tc-cible-etiquette">${esc(cible.etiquette)}${cible.terminale ? ` <span class="cibles-fiche-terminale">Cible terminale</span>` : ''}${window.EnsemblesCibles.marqueEssentielle(cible)}</p>
                 ${cible.enonce ? `<p class="tc-cible-enonce">${esc(cible.enonce)}</p>` : ''}
             </div>
             <form class="tc-formulaire" data-tc-bloc data-prefixe="${p}" novalidate>
@@ -920,6 +927,7 @@
         if (motifs.length) return false;
         const r = await I().inscrire([saisie], { geste: 'Inscrire un niveau' });
         if (!r.ok) return false;
+        _recalculerLaCompletion();
         const niveau = _niveauDuCode(ctx, saisie.niveau);
         const etudiant = ctx.etudiants.find(e => String(e.da) === String(da));
         _fermer();
@@ -998,6 +1006,7 @@
         if (motifs.length) return false;
         const r = await I().inscrire([saisie], { geste: 'Inscrire un niveau' });
         if (!r.ok) return false;
+        _recalculerLaCompletion();
         const n = _niveauDuCode(ctx, niveau);
         const etudiant = ctx.etudiants.find(e => String(e.da) === String(da));
         _fermer();
@@ -1055,6 +1064,7 @@
             if (r.motif) _alerte(overlay, [r.motif]);
             return false;
         }
+        _recalculerLaCompletion();
         // L'historique se redessine dans la fenêtre ouverte ; le tableau derrière aussi.
         if (_ouverte && _ouverte.overlay === overlay) _redessinerApresAnnulation(overlay);
         _focusApres = _ouverte ? { da: _ouverte.da, cibleId: _ouverte.cibleId } : null;
@@ -1140,7 +1150,7 @@
     function _blocCibleProductionHTML(ctx, cible, tampons, nombreDeBlocs) {
         const p = 'tc-pr-' + cible.id.replace(/[^A-Za-z0-9_-]/g, '');
         return `<fieldset class="tc-bloc-cible" data-tc-bloc data-prefixe="${esc(p)}" data-cible="${esc(cible.id)}">
-            <legend class="tc-cible-etiquette">${esc(cible.etiquette)}${cible.terminale ? ` <span class="cibles-fiche-terminale">Cible terminale</span>` : ''}</legend>
+            <legend class="tc-cible-etiquette">${esc(cible.etiquette)}${cible.terminale ? ` <span class="cibles-fiche-terminale">Cible terminale</span>` : ''}${window.EnsemblesCibles.marqueEssentielle(cible)}</legend>
             ${cible.enonce ? `<p class="tc-cible-enonce">${esc(cible.enonce)}</p>` : ''}
             <div class="tc-pr-tampons-hote">${_tamponsDuBlocHTML(p, tampons, cible, nombreDeBlocs)}</div>
             <h5 class="u-lecteur-ecran" id="${esc(p)}-niveau-titre">${esc(MOTS.niveau)} : ${esc(cible.etiquette)}</h5>
@@ -1215,6 +1225,7 @@
         if (motifs.length) return false;
         const r = await I().inscrire(saisies, { geste: 'Inscrire pour une production' });
         if (!r.ok) return false;
+        _recalculerLaCompletion();
         const etudiant = ctx.etudiants.find(e => String(e.da) === String(da));
         _fermer();
         _rerendre({ da, cibleId: saisies[0].cibleId });

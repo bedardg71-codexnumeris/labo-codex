@@ -882,14 +882,14 @@ describe('4 · Profils individuels — écritures du profil, anonymisation, grap
         expect(store.test_confidentielEtudiants[DA].notes).toBe('écrit en mode anonymisation');
     });
 
-    it('P-4 · L\'onglet « Développement » retenu est écrit sous « profilOngletDeveloppementActif », clé NUE', () => {
+    it('P-4 · L\'onglet « Développement » retenu est écrit sous « profilSousOngletDeveloppement », clé NUE', () => {
         const store = storeBase();
         const conteneur = elementDom({ querySelectorAll: () => [] });
         const b = monterP(store, { selecteurs: { ['.onglets-developpement[data-da="' + DA + '"]']: conteneur } });
         b.win.changerOngletDeveloppement('forces-defis', DA);
-        noter('P4', { cles: Object.keys(store).filter(k => /Onglet/i.test(k)), valeur: store.profilOngletDeveloppementActif });
-        expect(Object.keys(store)).toContain('profilOngletDeveloppementActif');
-        expect(Object.keys(store)).not.toContain('test_profilOngletDeveloppementActif');
+        noter('P4', { cles: Object.keys(store).filter(k => /Onglet/i.test(k)), valeur: store.profilSousOngletDeveloppement });
+        expect(Object.keys(store)).toContain('profilSousOngletDeveloppement');
+        expect(Object.keys(store)).not.toContain('test_profilSousOngletDeveloppement');
     });
 
     it('P-5 · Courbe des critères, valeur d\'après #752 (lot 4 du cadrage 11) : « B » sur une échelle A/B/C → sa valeur (70) ; « 3 », « 21 » et « M », sans valeur dans cette échelle → points absents, comptés ; 3 points sur 30 → 10 — constat d\'origine : trou, 75 (lu comme /4), 21, 75 écrits en dur', () => {

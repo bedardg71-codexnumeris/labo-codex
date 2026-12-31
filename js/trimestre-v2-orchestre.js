@@ -158,8 +158,8 @@ async function peuplerDropdownGroupeCoursActif() {
             const groupe = gc.groupeNum || '00001';
 
             // 🆕 FIX (9 jan 2026) : Libellé lisible même sans cours
-            const principal = joindre(_libellePrincipalGroupeEntete(sigle, groupe, tousGroupesCours),
-                pratiquesEnDemo ? _pratiqueDiteAuLibelleEnDemo(gc, pratiquesEnDemo) : '');
+            const principal = (pratiquesEnDemo && gc.libelleDemo)   // #1425 : « Lecture et écriture · Hybride »
+                || joindre(_libellePrincipalGroupeEntete(sigle, groupe, tousGroupesCours), pratiquesEnDemo ? _pratiqueDiteAuLibelleEnDemo(gc, pratiquesEnDemo) : '');
             const secondaire = joindre(horaireSansSession(hor.nom, session), session);
 
             const selected = gcActif && !gcActif.modeCours && gc.id === gcActif.id ? ' selected' : '';
@@ -407,6 +407,12 @@ function _rafraichirOutilsAnimation() {
     }
 }
 
+/** L'étape d'une démarche affichée suit le groupe actif (29 et 30 déc. 2026). */
+function _rafraichirLesDemarches() {
+    if (window.DemarcheCadre) window.DemarcheCadre.suivreLEntete();   // 30 déc. 2026 : les démarches par objet
+    if (window.VueSimple) window.VueSimple.suivreLEntete();   // l'étape d'une démarche affichée le suit aussi (29 déc. 2026)
+}
+
 function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, regenererCalendrier) {
     const selectHeader = document.getElementById('selectGroupeCoursHeader');
     if (selectHeader) selectHeader.value = valeurHeader || '';
@@ -421,7 +427,7 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
 
     // 13 déc. 2026 : l'accueil (agenda, « En attente », « Ce qui ressort ») lit le groupe actif ; il suit le changement.
     if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
-    if (window.VueSimple) window.VueSimple.suivreLEntete();   // l'étape d'une démarche affichée le suit aussi (29 déc. 2026)
+    _rafraichirLesDemarches();
 
     // Consigne du 25 déc. 2026 (js/notes-changees.js) : les notes d'un groupe ne se comparent qu'à SON calcul.
     _verifierLesNotesChangees();
@@ -446,6 +452,8 @@ function _rafraichirVuesContextDependantes(valeurHeader, messageNotification, re
     if (typeof afficherListeEtudiantsConsultation === 'function') {
         window.dessinerSiALEcran('suivi-liste', afficherListeEtudiantsConsultation);
     }
+    // #1424 : sur la page Dépistage, une phrase dépend de la famille de pratique du groupe.
+    if (window.dessinerSiALEcran) window.dessinerSiALEcran('suivi-depistage', window.initialiserPreferencesV2);
 
     // 🆕 BETA 95.6 : Rafraîchir le tableau de bord aperçu (badges nb étudiants)
     if (typeof chargerTableauBordApercu === 'function') {

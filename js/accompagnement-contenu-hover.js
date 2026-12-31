@@ -183,8 +183,6 @@ const TOOLTIPS = {
 
     'pref-affichage-developpement':
         'Affiche le tableau de progression des critères et les graphiques 0-100\u00a0% dans la section «Développement des habiletés» du profil individuel.',
-    'pref-affichage-graphiques':
-        'Affiche les graphiques de progression dans le temps dans la section «Progression temporelle ACP» du profil individuel.',
     'pref-affichage-solo':
         'Affiche une carte avec les descriptions des niveaux cognitifs (taxonomie SOLO de Biggs & Collis). Utile pour interpréter la complexité des réponses de tes étudiant·es.',
     'pref-navigation':
@@ -192,7 +190,7 @@ const TOOLTIPS = {
     'pref-outils':
         'Outils disponibles pendant l\'évaluation d\'une production.',
     'pref-outils-acp':
-        'Affiche les indices Assiduité (A), Complétion (C) et Performance (P) dans la section «Engagement ACP» du profil individuel.',
+        'Montre ou cache l\'onglet «Engagement ACP» du profil individuel, où se lisent l\'assiduité (A), la complétion (C) et la performance (P). Les indices restent calculés.',
     'pref-outils-rai':
         'Active les niveaux d\'intervention RàI et les recommandations personnalisées. Structure le soutien à tes étudiant·es en trois niveaux d\'intensité : universel, préventif, intensif.',
     'pref-tooltips':
@@ -203,23 +201,23 @@ const TOOLTIPS = {
     // --- Dépistage ---
 
     'depist-fenetre':
-        'Nombre de dernières productions analysées pour détecter les tendances. Valeur basse = détection précoce. Valeur élevée = détection plus fiable, mais plus tardive.',
+        'Nombre de derniers résultats regardés par les constats, la RàI et le profil. Valeur basse = détection précoce. Valeur élevée = détection plus fiable, mais plus tardive.',
     'depist-grille':
         'La grille de dépistage utilisée pour identifier les forces et les défis. Doit être la même pour toutes les productions du trimestre.',
-    'depist-restaurer':
-        'Réinitialise tous les seuils de détection à leurs valeurs par défaut.',
+    'depist-constats-restaurer':
+        'Remet toute la carte à ses valeurs par défaut : les phrases des constats, le nombre de résultats regardés et les trois seuils d\'interprétation.',
+    'depist-fleches-restaurer':
+        'Remet la sensibilité des flèches par critère à 5 points. Les autres réglages de la page restent tels quels.',
     'depist-seuil-acceptable':
         'À partir de ce seuil, le profil écrit « Absences rares » (A) et « Travaux manquants rares » (C). Dans la liste des étudiant·es, un chiffre entre le seuil précédent et celui-ci est jaune.',
     'depist-seuil-bon':
         'À partir de ce seuil, le profil écrit « Aucune absence ou presque » (A) et « Aucun travail manquant ou presque » (C). Dans la liste des étudiant·es, un chiffre à partir de ce seuil est bleu ; entre le seuil précédent et celui-ci, vert.',
     'depist-seuil-direction':
-        'Variation minimale de la moyenne d\'un critère, d\'une fenêtre d\'analyse à la précédente (la même, décalée d\'une production), pour afficher une flèche (→ ou ←) après ce critère.',
+        'Variation minimale de la moyenne d\'un critère, des derniers résultats regardés aux mêmes, décalés d\'une production, pour afficher une flèche (→ ou ←) après ce critère.',
     'depist-seuil-fragile':
         'À partir de ce seuil, le profil écrit « Quelques absences » (A) et « Quelques travaux manquants » (C) ; sous lui, « Absences très fréquentes » et « Travaux manquants très fréquents ». Dans la liste des étudiant·es, un chiffre sous ce seuil est orange brûlé.',
     'depist-seuils-interpretation':
         'Seuils de couleur pour les indices A et C, en quatre paliers. P suit les seuils de ton échelle. Détermine les alertes du tableau de bord.',
-    'depist-seuils-restaurer':
-        'Réinitialise les seuils d\'interprétation à leurs valeurs par défaut.',
     'depist-seuils-visuels':
         'Lignes pointillées et étiquettes des niveaux de ton échelle (ex. : Incomplet, Développement, Maîtrise, Étendu) sur le graphique par critère du profil individuel et sur les trajectoires du Suivi du groupe, en mode Habiletés. Les indices A-C-P (profil et groupe) et la note finale n\'en portent pas : un pourcentage agrégé ne se situe pas dans une échelle de performance.',
 
@@ -599,7 +597,7 @@ const TOOLTIPS = {
     'tdb-patterns-sans-solo':
         'Progression sur tous les critères de ta grille de dépistage.',
     'tdb-rai':
-        'Niveau d\'intervention d’après la note du cours à ce jour, devant le seuil minimal de réussite de ton échelle (la note de passage, sans ce seuil). Sous ce seuil, niveau 2 ; niveau 3 avec une difficulté sur un critère de fondation. « Difficulté persistante » donne au moins le niveau 2, même avant la note. Le pattern des derniers artefacts (3 par défaut), qui lit tous les critères de ta grille de référence sauf ceux marqués « Aucun », nomme le besoin. Complémentaire au suivi des fondamentaux, qui cible uniquement les critères multistructurels.',
+        'Niveau d\'intervention d’après la note du cours à ce jour, devant le seuil minimal de réussite de ton échelle (la note de passage, sans ce seuil). Sous ce seuil, niveau 2 ; niveau 3 avec une difficulté sur un critère de fondation. En « Par standards », la note se lit aux cibles, à partir de trois cibles évaluées, et c’est une cible essentielle en difficulté persistante qui donne le niveau 3. « Difficulté persistante » donne au moins le niveau 2, même avant la note. Le pattern des derniers artefacts (3 par défaut), qui lit tous les critères de ta grille de référence sauf ceux marqués « Aucun », nomme le besoin. Complémentaire au suivi des fondamentaux, qui cible uniquement les critères multistructurels.',
     'tdb-intervenir':
         'Suivi de l\'apprentissage des fondamentaux (taxonomie SOLO) et répartition par niveaux d\'intervention RàI.',
     'tdb-interventions-rai':
@@ -639,7 +637,7 @@ const TOOLTIPS = {
     'profil-progression':
         'Évolution des indices A-C-P au fil des semaines. Marqueurs : ○ artefact dû, ● jeton appliqué, ▼ intervention RàI. Zones : Incomplet, Développement, Maîtrise, Étendu.',
     'profil-habiletes':
-        'Graphique d\'évolution des critères ou habiletés (si évaluations avec détails). Marqueurs : ● jeton, ▼ intervention. Forces et défis par critère.',
+        'Forces et défis, puis évolution, par critère, par objectif ou par cible. Marqueurs de l\'évolution : ● jeton, ▼ intervention.',
     'profil-accompagnement':
         'Analyse RàI, contexte d\'apprentissage, structure SOLO et historique des interventions.',
     'profil-accomp-contexte':
@@ -777,7 +775,7 @@ const TOOLTIPS = {
         'Personnalise ton interface : outils actifs, ressources affichées, effets visuels et comportement de navigation.',
     // 1.288, lot D : la page vient de Labo, où elle s'appelait « Observation ». Texte validé par Grégoire le 23 déc. 2026, 8 h 42.
     'nav-suivi-depistage':
-        'Les réglages du dépistage : la grille suivie, les seuils, SOLO et RàI.',
+        'Les réglages du dépistage : les constats, les forces et les défis, l\'intervention et l\'affichage.',
     'nav-reg-donnees':
         'Codex, restauration, captures A-C-P, export anonymisé, réinitialisation et maintenance.',
     'nav-reg-apropos':

@@ -3055,7 +3055,9 @@ function afficherAlerteNonParticipation(etudiants) {
         const completionInconnue = (bloc) => !!bloc && bloc.completion === null;
         if (completionInconnue(e.sommatif) || completionInconnue(e.alternatif)) return false;
         return aDesPresences && !aDesEvals;
-    });
+    })
+        // #1419 : des niveaux inscrits aux cibles (« Par standards ») : l'élève a laissé une trace, comme sur sa carte RàI.
+        .filter(e => !(typeof aDesNiveauxAuxCibles === 'function' && aDesNiveauxAuxCibles(e.da)));
 
     // Retirer l'alerte existante si présente
     const carteIndicateurs = document.getElementById('carte-indicateurs-acpe');
@@ -3729,6 +3731,7 @@ function ouvrirReferenceSoloAccompagnement() {
  * @param {string} [cibleId] - id d'un contrôle de l'écran vers lequel défiler
  */
 function ouvrirOutilsObservation(cibleId) {
+    window.DepistageVues.viser(typeof cibleId === 'string' ? cibleId : '');
     if (typeof naviguerVers === 'function') {
         naviguerVers('suivi', 'depistage');
     }

@@ -31,6 +31,9 @@ async function poserLesSeuils(page) {
         const ranges = window.ordonnerNiveauxParPlage(e.niveaux);
         e.seuilSuffisance = ranges[2].code; e.seuilMaitrise = ranges[3].code;
         db.setSync(cle('echellesTemplates'), toutes); // security-ok: fixture de test
+        // Depuis #1421, la RàI lit les cibles : ces seuils changent les niveaux gardés (`indicesPatternsRaI`), que l'ouverture du
+        // Suivi recalcule 150 ms plus tard (navigation.js). On les met à jour ici, pour que la photo du stockage ne juge que le clic.
+        window.calculerEtStockerPatternsGroupe();
     }, echelle);
     await expect.poll(async () => (await lire()).graphiques).toBeGreaterThan(0);
 }

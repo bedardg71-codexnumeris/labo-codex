@@ -499,8 +499,10 @@
         if (!cibles) return ENSEMBLE_INTROUVABLE;
         if (cibles.length === 0) return 'Aucune cible';
         var t = cibles.filter(function (c) { return c && c.terminale === true; }).length;
+        var e = cibles.filter(function (c) { return c && c.essentielle === true; }).length;   // dépistage lot 3 : lue par la RàI
         return cibles.length + (cibles.length > 1 ? ' cibles' : ' cible') + ', '
-            + (t === 0 ? 'aucune terminale' : ('dont ' + t + (t > 1 ? ' terminales' : ' terminale')));
+            + (t === 0 ? 'aucune terminale' : ('dont ' + t + (t > 1 ? ' terminales' : ' terminale')))
+            + (e === 0 ? '' : ', ' + (t === 0 ? 'dont ' : '') + e + (e > 1 ? ' essentielles' : ' essentielle'));
     }
 
     /** F2 : les poids sont égaux, ou fixés. Un poids illisible ou nul se dit (la note ne se calcule pas). */

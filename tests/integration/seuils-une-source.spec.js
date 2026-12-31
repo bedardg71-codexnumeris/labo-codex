@@ -57,10 +57,10 @@ test('un réglage enregistré n’est pas réécrit, et tout le suit ; idme fig�
     expect(await page.evaluate(() => db.getSync('seuilsInterpretation', null))).toEqual(enregistre);
 });
 
-test('le bouton des seuils lit ses valeurs à la source (retouche du lot 1)', async ({ page }) => {
+test('le bouton de la carte « Les constats » n’écrit aucun nombre (↻ #1424 : il remet aussi les phrases)', async ({ page }) => {
     await demo(page);
-    const texte = await page.evaluate(() => document.querySelector('[data-action="restaurerSeuilsInterpretationDefautV2"]').textContent.replace(/\s+/g, ' ').trim());
-    expect(texte).toBe('Remettre les valeurs par défaut (85 % · 90 % · 95 %)');
+    const texte = await page.evaluate(() => document.querySelector('[data-action="restaurerConstatsDefautV2"]').textContent.replace(/\s+/g, ' ').trim());
+    expect(texte).toBe('Remettre les valeurs par défaut');
 });
 
 test('Outils d’observation : le champ du bas accepte 85, le désordre est refusé, « Restaurer » lit les défauts, l’Aide aussi', async ({ page }) => {
@@ -77,7 +77,7 @@ test('Outils d’observation : le champ du bas accepte 85, le désordre est refu
         poser(91, 86, 96);
         const refuse = window.sauvegarderSeuilsV2();
         const apresRefus = lu();
-        window.restaurerSeuilsInterpretationDefautV2();
+        window.restaurerConstatsDefautV2();
         const restaure = lu();
         const aide = [...document.querySelectorAll('#aide-table-paliers-a-c tbody tr')].map((l) => [...l.children].map((c) => c.textContent.replace(/ /g, ' ')));
         return { max, accepte, apres, refuse, apresRefus, restaure, aide };

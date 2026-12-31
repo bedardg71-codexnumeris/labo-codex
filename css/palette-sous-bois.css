@@ -7,7 +7,7 @@
    Feuille chargée EN DERNIER : elle ne fait que redéfinir les jetons d'Océan & Boussole
    (styles.css), sans toucher aux règles. L'en-tête reste sombre dans les deux thèmes,
    comme le veut « L'en-tête épuré ». Les couleurs de section, d'alerte et de pratique
-   ne changent pas. Contrastes WCAG mesurés à l'écriture (commentaires).
+   ne changent pas, sauf l'alerte d'information, restée bleue jusqu'au 30 déc. 2026 (retour de Grégoire). Contrastes WCAG mesurés à l'écriture (commentaires).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
@@ -90,6 +90,10 @@
     --acc-surface-hover: #8fbd54;
     --icone-aide-config: #a9d46f;
     --nav-actif: #a9d46f;
+    /* L'alerte d'information suit l'accent, plus le bleu d'Océan & Boussole */
+    --alerte-fond-information: rgba(169, 212, 111, 0.10);
+    --alerte-bordure-information: #7fa05a;
+    --alerte-texte-information: #b8d39a;
 }
 
 body {
@@ -160,6 +164,10 @@ body.mode-clair {
     --entete-menu-fond: #0e1913;
     --entete-menu-texte: #e2eadb;
     --bg-bandeau-mediane: #172a1e;
+    /* L'alerte d'information suit l'accent, plus le bleu d'Océan & Boussole */
+    --alerte-fond-information: rgba(74, 115, 24, 0.10);
+    --alerte-bordure-information: #4a7318;
+    --alerte-texte-information: #3a5c14;
 }
 
 /* Le sélecteur du groupe, dans l'en-tête en clair : le voile marine écrit en dur
@@ -238,6 +246,10 @@ body[data-mode="anonymisation"]:not(.mode-clair) {
     --acc-surface-hover: #8ba3b5;
     --icone-aide-config: #a9bccb;
     --nav-actif: #a9bccb;                /* 8,2:1 sur la carte */
+    /* L'alerte d'information suit l'accent, plus le bleu d'Océan & Boussole */
+    --alerte-fond-information: rgba(169, 188, 203, 0.10);
+    --alerte-bordure-information: #5b7f94;
+    --alerte-texte-information: #b3c4d1;
 }
 
 body.mode-clair[data-mode="anonymisation"] {
@@ -290,6 +302,10 @@ body.mode-clair[data-mode="anonymisation"] {
     --acc-surface: #9ab0c0;
     --acc-surface-hover: #8ba3b5;
     --icone-aide-config: #a9bccb;
+    /* L'alerte d'information suit l'accent, plus le bleu d'Océan & Boussole */
+    --alerte-fond-information: rgba(62, 90, 112, 0.10);
+    --alerte-bordure-information: #3e5a70;
+    --alerte-texte-information: #3e5a70;
 }
 
 body.mode-clair[data-mode="anonymisation"] .groupe-selecteur {

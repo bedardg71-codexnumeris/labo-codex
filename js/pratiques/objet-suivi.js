@@ -252,6 +252,17 @@
     }
 
     /**
+     * QE1, la règle : dans une même production, un objectif prend ce que dit le plus bas de ses critères. Lue ici (par le
+     * rang du niveau) et par le graphique « Évolution » (par la valeur tracée, #1420). À égalité, le premier.
+     * @param {Array} lectures
+     * @param {function(Object): number} mesure
+     * @returns {Object|null} null sans lecture
+     */
+    function laPlusBasse(lectures, mesure) {
+        return lectures.reduce((bas, l) => ((bas === null || mesure(l) < mesure(bas)) ? l : bas), null);
+    }
+
+    /**
      * #1259 — ce que les copies disent d'un objectif, par les critères qui y sont reliés (règle 9).
      * @param {Object} c - une ligne de `ObjectifsDesCriteres.listerSuivis` : `{ id, etiquette, objectif, sources }`
      * @param {Object} p - les pièces de `_lireCriteres`
@@ -268,7 +279,7 @@
             nCopies++;
             if (_jour(e) > derniereCopie) derniereCopie = _jour(e);
             const echelle = p.echelleLue(e.echelleId);
-            let plusBas = null;
+            const lus = [];
             const duTour = [];
             entrees.forEach(x => {
                 const lecture = _niveauDeLEntree(e, x, echelle);
@@ -281,12 +292,12 @@
                         etat: situer(lu.rang, echelle.rangMaitrise, echelle.rangSuffisance).etat, retenu: false });
                     duTour.push(nourris.get(cleNom));
                 }
-                if (!plusBas || lu.rang < plusBas.lu.rang) plusBas = { lu, echelle };
+                lus.push(lu);
             });
-            if (retenu || !plusBas) return;
-            retenu = plusBas.lu;
-            rangs = plusBas.echelle;
-            situation = situer(retenu.rang, plusBas.echelle.rangMaitrise, plusBas.echelle.rangSuffisance);
+            if (retenu || lus.length === 0) return;
+            retenu = laPlusBasse(lus, (l) => l.rang);
+            rangs = echelle;
+            situation = situer(retenu.rang, echelle.rangMaitrise, echelle.rangSuffisance);
             duTour.forEach(n => { n.retenu = true; });   // les critères de la copie retenue
         });
         return { nCopies, derniereCopie, retenu, situation, raison, rangs, nourris: Array.from(nourris.values()) };
@@ -457,5 +468,5 @@
         };
     }
 
-    window.ObjetSuivi = { ETATS, RAISONS, MODES, situer, lire, classer };
+    window.ObjetSuivi = { ETATS, RAISONS, MODES, situer, laPlusBasse, lire, classer };
 })();

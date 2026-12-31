@@ -2888,7 +2888,7 @@ function genererRecapitulatifCibles(r) {
         const essentiels = c.criteres.filter(k => k.essentiel).length;
         const criteres = c.criteres.length === 0 ? 'aucun critère'
             : `${c.criteres.length} ${c.criteres.length > 1 ? 'critères' : 'critère'}${essentiels > 0 ? `, dont ${essentiels} ${essentiels > 1 ? 'essentiels' : 'essentiel'}` : ''}`;
-        return `<li><strong>${echapperHtml(c.etiquette)}</strong> · ${echapperHtml(EC.formaterPart(EC.partDuTotal(c.poids, total)))}${c.terminale ? ' · cible terminale' : ''} · ${criteres}</li>`;
+        return `<li><strong>${echapperHtml(c.etiquette)}</strong> · ${echapperHtml(EC.formaterPart(EC.partDuTotal(c.poids, total)))}${c.terminale ? ' · cible terminale' : ''}${c.essentielle ? ' · cible essentielle' : ''} · ${criteres}</li>`;
     }).join('');
     let html = '<div class="wizard-v2-recap-section">';
     html += '<h4>Configuration – ' + _nomFamille('cibles') + '</h4>';

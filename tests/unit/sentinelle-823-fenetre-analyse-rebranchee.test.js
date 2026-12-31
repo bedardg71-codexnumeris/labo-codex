@@ -122,7 +122,7 @@ describe('#823 · la fenêtre d\'analyse des patterns est rebranchée', () => {
             store: { seuilsInterpretation: { nombreProductionsAnalyse: 9 } },
             champs: { 'v2-pref-fenetre-patterns': 9 }
         });
-        win.restaurerSeuilsDetectionDefautV2();
+        win.restaurerConstatsDefautV2();   // ↻ #1424 : la fenêtre est un nombre des constats
         expect(doc._elems['v2-pref-fenetre-patterns'].value).toBe('3');
         expect(store.seuilsInterpretation.nombreProductionsAnalyse).toBe(3);
         expect(win.obtenirNombreProductionsPourPatterns()).toBe(3);
@@ -249,15 +249,15 @@ describe('forme du 11 sept. 2026 · les trois seuils de détection sont des CHAM
         expect(doc._elems['v2-seuil-risque'].value).toBe('4');
     });
 
-    it('12. « Remettre les valeurs par défaut (3 · 5) » remet les champs en points et la clé en fraction — et rien d\'autre', () => {
+    it('12. « Remettre la valeur par défaut (5) » remet le champ en points et la clé en fraction — et rien d\'autre (↻ #1424 : la fenêtre a sa remise, dans la carte des constats)', () => {
         const { win, store, doc } = monter({
             store: { seuilsInterpretation: { defiSpecifique: 0.65, progressionArtefacts: 0.15, directionRisque: 0.09, nombreProductionsAnalyse: 8, interpretation: { acceptable: 0.6, bon: 0.75, excellent: 0.9 } } },
             champs: { 'v2-pref-fenetre-patterns': 8, 'v2-seuil-risque': 9, 'v2-seuil-fragile': 60, 'v2-seuil-acceptable': 75, 'v2-seuil-bon': 90 }
         });
-        win.restaurerSeuilsDetectionDefautV2();
-        expect([doc._elems['v2-pref-fenetre-patterns'].value, doc._elems['v2-seuil-risque'].value]).toEqual(['3', '5']);
+        win.restaurerSensibiliteFlechesDefautV2();
+        expect([doc._elems['v2-pref-fenetre-patterns'].value, doc._elems['v2-seuil-risque'].value]).toEqual(['8', '5']);
         const s = store.seuilsInterpretation;
-        expect([s.nombreProductionsAnalyse, s.directionRisque]).toEqual([3, 0.05]);
+        expect([s.nombreProductionsAnalyse, s.directionRisque]).toEqual([8, 0.05]);
         // ↻ 1.279 : « Progression des artefacts » retiré ; le 0,15 d'avant reste dans le stock, non lu.
         expect(s.progressionArtefacts).toBe(0.15);
         // ↻ 1.278 (16 déc. 2026, décision de Grégoire) : le réglage « Seuil de défi spécifique » est retiré ; le 0,65 d'avant reste dans le stock, non lu.

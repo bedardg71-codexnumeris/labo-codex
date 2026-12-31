@@ -68,7 +68,7 @@ describe('#398 · intégration — la garde « séance du jour » de calculerAss
 
 describe('#398 · cliquet — les 10 sites fonctionnels consultent la SSOT', () => {
     const attendus = [
-        ['js/indices.js', 1],
+        ['js/indices.js', 2],   // #1422 : seancesSaisiesParEleve
         ['js/snapshots.js', 3],
         ['js/presences-apercu.js', 2],
         ['js/rythme.js', 2],
