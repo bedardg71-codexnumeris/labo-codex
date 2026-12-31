@@ -7,6 +7,21 @@
 
 ---
 
+## 31 DÉC. 2026, 16 H (Claude Code, nuage) : **1.318.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `621472c9e`
+
+Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.318.0.md` (Grégoire, 31 déc., 10 h 42 : « Feu vert pour la mise en ligne » si Safari est vert). Rapport : `plans de travail/RAPPORT-2026-12-31-assemblage-1.318.0.md`. Netlify `6b36c412`, 16 h 07.
+
+- **Contenu** : consolidation (1.318 et 1.318.1 réunies) ; « Copier / Coller mes consignes » (411) ; skill de la production, version 4 (415) ; skills vérifiés à chaque version (412) ; niveau 0 (413) ; compteur des démarches (414) ; essais instables réparés (410).
+- **Corrigé à l'assemblage** : la pondération effacée ; un niveau choisi avant que la copie soit posée, dans Évaluer ; un clic perdu quand deux appuis se suivent de moins de 50 ms dans les démarches.
+- **Verdict** : 3 038 essais, 3 028 verts, 9 au second essai, 1 rouge connu, 0 neuf, 96 sautés. Vitest 17 716. Deux redémarrages.
+- **DÉFAUT CONNU, déjà en 1.317.0** : #1428, « Importer » touché trop tôt.
+- **À surveiller**, un premier essai rouge chacun, cause non établie : `parcours-8-commentaires:591`, `tableau-blanc-rangement:337`.
+- **BACKLOG** : #1345, #1352 et #1357 fermées. Échecs connus du Mac : de 19 à 2.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Non couvert par le verdict** : Safari réel, l'iPad, l'aller-retour du codex entre Mac et iPad, un vrai fichier dans « Recevoir les productions », des données réelles.
+
+---
+
 ## 31 DÉC. 2026, 9 H (Claude Code, nuage) : **1.317.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `966dfd3fc`
 
 Mandat : `plans de travail/MANDAT-2026-12-30-assemblage-1.317.0.md` (Grégoire, 31 déc., 6 h 01 : « Oui feu vert » si Safari est vert ; puis, le défaut ci-dessous connu, « Publier, corriger dans la 1.318 »). **`assemblage/1.317.0-2026-12-30` est sur `main`** (build 1230-2225). Rapport : `plans de travail/RAPPORT-2026-12-31-assemblage-1.317.0.md`. ⚠ La version suivante (1.318.0) part de ce `main`. Playwright 1.66.1 (369) reste à part.
