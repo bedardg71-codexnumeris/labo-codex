@@ -164,6 +164,13 @@ function verifierContenu(contenu) {
         var refus = _refusDeLObjet(o, chemin, ids);
         if (refus) { problemes.push(refus); continue; }
         ids[o.id] = true;
+        // Lot E1 — un signe porte ses pièces, emboîtées : ses bornes à lui sont dans js/tableau-blanc-signes.js.
+        if (C().estSigne(o)) {
+            var refusDuSigne = window.TableauBlancSignes.refus(o);
+            if (refusDuSigne) problemes.push({ champ: chemin, message: 'signe refus\u00e9 : ' + refusDuSigne });
+            else compte.nombres += window.TableauBlancSignes.compter(o) * 8;
+            continue;
+        }
         _verifierValeur(o, chemin, 0, problemes, compte);
     }
     if (compte.nombres > L.maxNombresTableau) problemes.push({ champ: 'contenu.objets', message: 'tableau trop lourd : ' + compte.nombres + ' nombres > max ' + L.maxNombresTableau });

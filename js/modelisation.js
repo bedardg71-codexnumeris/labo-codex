@@ -960,9 +960,14 @@
         var pris = tableau.moteur.selection();
         var rienDePris = pris.length === 0;
         cadre.querySelectorAll('#travaux-btn-supprimer, #travaux-btn-dupliquer').forEach(function(b) { b.disabled = rienDePris; });
-        // « Mettre devant », « Mettre derrière » : seulement quand une image ou une vidéo est prise.
+        // « Mettre devant », « Mettre derrière » : seulement quand une image, une vidéo ou un signe est pris.
         var ordre = document.getElementById('model-tableau-ordre');
-        if (ordre) ordre.classList.toggle('u-hide', !pris.some(window.TableauBlancContenu.estSupport));
+        if (ordre) ordre.classList.toggle('u-hide', !pris.some(window.TableauBlancContenu.estMateriel));
+        // Lot E1 : « Déverrouiller » un schéma pris seul, « Verrouiller » les signes qu'on en a libérés.
+        var deverrouiller = document.getElementById('model-btn-deverrouiller');
+        if (deverrouiller) deverrouiller.classList.toggle('u-hide', !tableau.moteur.peutDeverrouiller());
+        var verrouiller = document.getElementById('model-btn-verrouiller');
+        if (verrouiller) verrouiller.classList.toggle('u-hide', !tableau.moteur.peutVerrouiller());
         window.TableauBlancMenu.marquerExporter(tableau.moteur.contenu().objets.length === 0);
     }
 
@@ -1604,6 +1609,8 @@
         exporterTableau: exporterTableau,   // lot D
         imageDevant: function() { if (tableau) tableau.moteur.ordonnerSelection(true); },
         imageDerriere: function() { if (tableau) tableau.moteur.ordonnerSelection(false); },
+        deverrouillerSchema: function() { if (tableau) tableau.moteur.verrouillerSelection(false); },   // lot E1
+        verrouillerSchema: function() { if (tableau) tableau.moteur.verrouillerSelection(true); },
         // Avant l'enregistrement du codex (js/codex.js) : le dernier trait y est.
         enregistrerTableau: function() { return enregistrerTableau(); },
         tableauOuvert: function() { return tableau ? { id: tableau.id, trimestreId: tableau.trimestreId, moteur: tableau.moteur, aEnregistrer: tableau.aEnregistrer } : null; },

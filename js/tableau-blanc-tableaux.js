@@ -241,7 +241,7 @@ function contenuAReprendre(contenu, avecEcrit) {
     var C = window.TableauBlancContenu;
     var net = C.normaliser(contenu);
     if (avecEcrit) return net;
-    net.objets = net.objets.filter(function (o) { return C.estSupport(o); });
+    net.objets = net.objets.filter(function (o) { return C.estMateriel(o); });   // images, vidéos et signes
     return net;
 }
 

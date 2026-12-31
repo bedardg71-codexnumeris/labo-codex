@@ -47,10 +47,15 @@ var MOTS = {
     video: 'Vid\u00e9o\u2026',
     bulleVideo: 'Poser une vid\u00e9o de l\u2019appareil. Le fichier reste sur l\u2019appareil\u00a0: Luciole n\u2019en garde que ce que tu \u00e9cris dessus.',
     cacherEcrit: 'Cacher ce qui est \u00e9crit',
-    bulleCacherEcrit: 'Allum\u00e9\u00a0: seules les images et les vid\u00e9os sont montr\u00e9es. \u00c9crire remontre ce qui est \u00e9crit.',
+    bulleCacherEcrit: 'Allum\u00e9\u00a0: seuls les images, les vid\u00e9os et les signes sont montr\u00e9s. \u00c9crire remontre ce qui est \u00e9crit.',
     devant: 'Mettre devant',
     derriere: 'Mettre derri\u00e8re',
-    ordre: 'Ordre de l\u2019image ou de la vid\u00e9o',
+    ordre: 'Ordre de l\u2019image, de la vid\u00e9o ou du signe',
+    // Lot E1 (31 déc. 2026), mots à valider (consigne du lot E, § 9).
+    deverrouiller: 'D\u00e9verrouiller',
+    bulleDeverrouiller: 'Lib\u00e9rer les signes de ce sch\u00e9ma pour les d\u00e9placer un \u00e0 un',
+    verrouiller: 'Verrouiller',
+    bulleVerrouiller: 'R\u00e9unir les signes de ce sch\u00e9ma pour le d\u00e9placer d\u2019un bloc',
     // Lot C2 (28 déc. 2026), mots à valider (consigne du lot C2, § 7).
     garder: 'Garder en biblioth\u00e8que',
     bibliotheque: 'Biblioth\u00e8que de tableaux\u2026',
@@ -135,6 +140,8 @@ function htmlSurLeTableau() {
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDevant">' + MOTS.devant + '</button>'
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDerriere">' + MOTS.derriere + '</button>'
         + '</div>'
+        + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-deverrouiller" data-action="modelisation.deverrouillerSchema" title="' + MOTS.bulleDeverrouiller + '">' + MOTS.deverrouiller + '</button>'
+        + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-verrouiller" data-action="modelisation.verrouillerSchema" title="' + MOTS.bulleVerrouiller + '">' + MOTS.verrouiller + '</button>'
         + '<button type="button" class="travaux-btn-zoom tableau-btn-bascule" id="model-btn-cacher-ecrit" data-action="modelisation.basculerEcritCache" aria-pressed="false" title="' + MOTS.bulleCacherEcrit + '">' + MOTS.cacherEcrit + '</button>'
         + '</div>';
 }

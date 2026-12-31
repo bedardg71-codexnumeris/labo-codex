@@ -27,6 +27,11 @@
    réécrit. Un objet attaché se prend et se change comme les autres, dans son repère ; il reste attaché.
    Supprimer une image emporte ce qui lui est attaché (un seul geste : Annuler remet le tout) ; la dupliquer le copie.
 
+   LES SIGNES (lot E1, 31 déc. 2026). Un signe se prend par tout son cadre, se déplace, s'agrandit par les coins
+   (proportions gardées), TOURNE par une poignée ronde au-dessus de lui (autour du milieu de son cadre ; il s'arrête
+   sur les multiples de 15°), se duplique (ses pièces reçoivent des ids neufs) et se supprime. Un schéma (`bloc`) se
+   « Déverrouille » : ses pièces deviennent des signes libres ; « Verrouiller » les réunit. Un seul geste chaque fois.
+
    Il ne connaît ni la base ni les trimestres. Le moteur lui passe ce dont il a besoin (`env`) :
      scene, objets() → la liste, historique() , vue() → { x, y, z }, versTableau(x, y) → [x, y], demander(quoi),
      modifie(), idNeuf(), peindreObjet(ctx, o), finesse() → pixels de canevas par unité du tableau,
@@ -50,6 +55,9 @@ var FERMETURE = 14;         // px d'écran : toucher le premier sommet à moins 
 var FERMETURE_DOIGT = 22;   // au doigt, moins précis
 var SOMMETS_CONFONDUS = 3;  // px d'écran : un second toucher au même endroit n'ajoute pas de sommet
 var COULEUR_CADRE = '#2f7f8f';
+var TIGE = 26;              // px d'écran : la poignée qui tourne un signe, au-dessus de son cadre
+var CRAN = 15;              // degrés : un signe qu'on tourne s'arrête sur ces multiples…
+var PRES_DU_CRAN = 4;       // …quand il en est à moins de ceci
 var COINS = [[0, 1], [2, 1], [2, 3], [0, 3]];   // les quatre coins d'une boîte [x1, y1, x2, y2] : indices de x et de y
 
 /** Ce module prend-il l'appui, avec l'outil choisi ? (Le Stylo, le Surligneur, la Gomme et Position : le moteur.) */
@@ -166,12 +174,14 @@ function creer(env) {
         var ici = function (p) { p.x = r.x + p.x * r.k; p.y = r.y + p.y * r.k; return p; };
         if (C.estLigne(o)) return [ici({ bout: 1, x: o.x1, y: o.y1 }), ici({ bout: 2, x: o.x2, y: o.y2 })];
         var b = C.boiteDe(o, mesurer);
-        return COINS.map(function (c, i) { return ici({ coin: i, x: b[c[0]], y: b[c[1]] }); });
+        var poignees = COINS.map(function (c, i) { return ici({ coin: i, x: b[c[0]], y: b[c[1]] }); });
+        if (C.estSigne(o)) poignees.push({ tourne: true, x: (b[0] + b[2]) / 2, y: b[1] - TIGE / env.vue().z });
+        return poignees;
     }
 
-    /** Ne garde prises que les images et les vidéos (« Cacher ce qui est écrit » vient de s'allumer). */
+    /** Ne garde pris que le matériel : images, vidéos et signes (« Cacher ce qui est écrit » vient de s'allumer). */
     function garderLesImages() {
-        var restent = selection.filter(C.estSupport);
+        var restent = selection.filter(C.estMateriel);
         if (restent.length !== selection.length) prendre(restent);
     }
 
@@ -228,7 +238,10 @@ function creer(env) {
         selection.forEach(function (o) {
             if (C.estSupport(o) || C.estAttacheA(o, images)) return;
             var k = repere(o).k;
-            prises.push(copieDe(o, DECALAGE_COPIE / k, DECALAGE_COPIE / k));
+            var c = copieDe(o, DECALAGE_COPIE / k, DECALAGE_COPIE / k);
+            // Les pièces de la copie d'un signe ont leurs propres ids : deux pièces n'ont jamais le même.
+            if (C.estSigne(c)) { copies[copies.length - 1] = c = window.TableauBlancSignes.avecIdsNeufs(c, env.idNeuf); }
+            prises.push(c);
         });
         var g = C.ajouter(liste, copies);
         prendre(prises);
@@ -259,7 +272,7 @@ function creer(env) {
         var couleur = e && e.detail && e.detail.couleur ? e.detail.couleur : outils().getCouleurActive();
         changerLaSelection(function (o) {
             if (C.estTrait(o)) return o.c === couleur ? null : copieAvec(o, { c: couleur });
-            if (C.estTampon(o) || C.estSupport(o)) return null;
+            if (C.estTampon(o) || C.estMateriel(o)) return null;   // un signe garde ses couleurs : elles sont dans ses pièces
             return o.color === couleur ? null : copieAvec(o, { color: couleur });
         });
     }
@@ -271,6 +284,60 @@ function creer(env) {
             if (C.estForme(o) && !estMarque(o)) return o.lineWidth === epaisseur ? null : copieAvec(o, { lineWidth: epaisseur });
             return null;
         });
+    }
+
+    /* ----- les schémas : déverrouiller, verrouiller (lot E1) ----- */
+
+    /** Le schéma pris seul, qu'on peut déverrouiller ; sinon null. */
+    function schemaPris() {
+        var o = selection.length === 1 ? selection[0] : null;
+        return o && C.estSigne(o) && o.bloc && o.pieces.length > 0 ? o : null;
+    }
+
+    /** L'id du schéma dont un signe pris a été libéré ; sinon null. */
+    function schemaOuvert() {
+        var libre = selection.filter(function (o) { return C.estSigne(o) && typeof o.b === 'string' && o.b !== ''; })[0];
+        return libre ? libre.b : null;
+    }
+
+    /** Remplace la liste d'un coup : UN geste, qu'Annuler défait. */
+    function remplacerLaListe(apres, pris) {
+        var liste = env.objets(), avant = liste.slice();
+        liste.length = 0;
+        apres.forEach(function (o) { liste.push(o); });
+        selection = pris;
+        if (env.surSelection) env.surSelection();
+        return noter({ type: 'remplacement', avant: avant, apres: apres });
+    }
+
+    /** « Déverrouiller » : les pièces du schéma pris deviennent des signes libres, à son rang. Rien n'est pris ensuite. */
+    function deverrouiller() {
+        var schema = schemaPris();
+        if (!schema) return false;
+        var liste = env.objets(), rang = liste.indexOf(schema);
+        var deja = {};
+        liste.forEach(function (o) { if (o !== schema) deja[o.id] = true; });
+        var libres = window.TableauBlancSignes.liberer(schema);
+        // Un id déjà pris sur le tableau (deux tableaux réunis) : le signe libéré en reçoit un neuf.
+        libres.forEach(function (o) { if (deja[o.id]) o.id = env.idNeuf(); deja[o.id] = true; });
+        return remplacerLaListe(liste.slice(0, rang).concat(libres, liste.slice(rang + 1)), []);
+    }
+
+    /** « Verrouiller » : tous les signes libérés du même schéma redeviennent un schéma, pris, au rang du plus haut. */
+    function verrouiller() {
+        var id = schemaOuvert();
+        if (!id) return false;
+        var liste = env.objets();
+        var membres = liste.filter(function (o) { return C.estSigne(o) && o.b === id; });
+        var schema = window.TableauBlancSignes.reunir(membres);
+        if (!schema) return false;
+        if (liste.some(function (o) { return o.id === schema.id && membres.indexOf(o) === -1; })) schema.id = env.idNeuf();
+        var dernier = membres[membres.length - 1], apres = [];
+        liste.forEach(function (o) {
+            if (membres.indexOf(o) === -1) apres.push(o);
+            if (o === dernier) apres.push(schema);
+        });
+        return remplacerLaListe(apres, [schema]);
     }
 
     window.addEventListener('travaux-couleur-change', surCouleur);
@@ -571,6 +638,12 @@ function creer(env) {
             return g;
         }
         var poignee = poigneeAuPoint(m[0], m[1], Math.max(g.tolerance, (POIGNEE + 3) / z));
+        if (poignee && poignee.tourne) {
+            g.mode = 'tourner';
+            g.centre = window.TableauBlancSignes.centre(selection[0]);
+            g.depart = Math.atan2(m[1] - g.centre[1], m[0] - g.centre[0]);
+            return g;
+        }
         if (poignee) {
             g.mode = 'agrandir';
             g.poignee = poignee;
@@ -615,6 +688,18 @@ function creer(env) {
         return [Math.min(b[0], b[2]), Math.min(b[1], b[3]), Math.max(b[0], b[2]), Math.max(b[1], b[3])];
     }
 
+    function gardeSesProportions(o) { return estMarque(o) || C.estTampon(o) || C.estMateriel(o); }
+
+    /** Le signe en main tourne autour de son centre ; près d'un cran, il s'y pose. */
+    function tournerEnMain(g, m, premier) {
+        if (premier) prendreEnMain();
+        var signe = enMain.avant[0], angle = signe.a || 0;
+        var degres = (Math.atan2(m[1] - g.centre[1], m[0] - g.centre[0]) - g.depart) * 180 / Math.PI;
+        var cran = Math.round((angle + degres) / CRAN) * CRAN;
+        if (Math.abs(angle + degres - cran) <= PRES_DU_CRAN) degres = cran - angle;
+        enMain.apres = [window.TableauBlancSignes.tourne(signe, degres)];
+    }
+
     function mouvement(g, x, y) {
         var ecart = Math.hypot(x - g.x, y - g.y);
         if (ecart >= TOUCHER_MAX) g.loin = true;
@@ -640,7 +725,9 @@ function creer(env) {
             var mx = (m[0] - g.rep.x) / g.rep.k, my = (m[1] - g.rep.y) / g.rep.k;   // le point tiré, dans le repère de l'objet
             if (C.estTexte(o)) enMain.apres = [copieAvec(o, blocTire(g.boite[0], g.boite[2], estAGauche(g.poignee.coin), mx, g.rep.k))];
             else if (g.poignee.bout) enMain.apres = [C.boutDeplace(o, g.poignee.bout, mx, my)];
-            else enMain.apres = [C.agrandi(o, g.boite, boiteTiree(g.boite, g.poignee.coin, mx, my, estMarque(o) || C.estTampon(o) || C.estSupport(o)))];
+            else enMain.apres = [C.agrandi(o, g.boite, boiteTiree(g.boite, g.poignee.coin, mx, my, gardeSesProportions(o)))];
+        } else if (g.mode === 'tourner') {
+            tournerEnMain(g, m, premier);
         } else return;
         env.demander({ vif: true });
     }
@@ -703,7 +790,8 @@ function creer(env) {
         ctx.strokeStyle = COULEUR_CADRE;
         ctx.lineWidth = 1.5 / z;
         ctx.beginPath();
-        if (p.bout) ctx.arc(p.x, p.y, d, 0, Math.PI * 2);
+        if (p.tourne) ctx.arc(p.x, p.y, d * 1.3, 0, Math.PI * 2);
+        else if (p.bout) ctx.arc(p.x, p.y, d, 0, Math.PI * 2);
         else ctx.rect(p.x - d, p.y - d, d * 2, d * 2);
         ctx.fill();
         ctx.stroke();
@@ -726,7 +814,7 @@ function creer(env) {
             });
             montres = enMain.apres;
         } else if (env.ecritCache && env.ecritCache()) {
-            montres = selection.filter(C.estSupport);
+            montres = selection.filter(C.estMateriel);
         }
         montres.forEach(function (o) { tracerCadre(ctx, boiteAvecMarge(o), z); });
         if (montres.length === 1) poigneesDe(montres[0]).forEach(function (p) { tracerPoignee(ctx, p, z); });
@@ -766,6 +854,10 @@ function creer(env) {
         purger: purger,
         supprimerSelection: supprimerSelection,
         dupliquerSelection: dupliquerSelection,
+        peutDeverrouiller: function () { return !!schemaPris(); },
+        peutVerrouiller: function () { return !!schemaOuvert(); },
+        deverrouiller: deverrouiller,
+        verrouiller: verrouiller,
         traceUnPolygone: function () { return !!polygone; },
         retirerSommet: retirerSommet,
         abandonnerPolygone: abandonnerPolygone,

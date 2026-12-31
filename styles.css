@@ -34552,6 +34552,8 @@ button:where([class*="lien"]) {
     grid-column: 1;
     grid-row: 1 / span 2;
 }
+/* Lot E1 — le groupe « Exemples de Luciole » replié : seules les rangées d'un groupe portent `data-groupe` ici. */
+#listeTableauxModeles.tableau-exemples-replies .biblio2-rangee[data-groupe] { display: none; }
 .tableau-biblio-vue {
     display: block;
     width: 72px;
