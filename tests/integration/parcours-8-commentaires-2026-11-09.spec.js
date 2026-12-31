@@ -612,6 +612,8 @@ test('l’étape 8 sautée : la production associée à l’étape 7 a déjà se
     await expect(rang(page)).toHaveText('6 sur 10');
     await page.selectOption('#menuProductions', 'P_P8_2');
     await page.selectOption('#productionGrille', grille.id);
+    await page.waitForFunction(() => document.querySelector(".parcours-bulle-titre").textContent === "Poser tes codes", null, { timeout: 8000 }).catch(() => {});
+    console.log('SONDE8 ' + JSON.stringify(await page.evaluate(() => ({ titre: document.querySelector('.parcours-bulle-titre').textContent, prod: document.getElementById('menuProductions') && document.getElementById('menuProductions').value, grille: document.getElementById('productionGrille') && document.getElementById('productionGrille').value, actif: document.activeElement && document.activeElement.id, bulle: document.getElementById('parcours-bulle').innerText.slice(0, 500), p: (db.getSync(cle('productions'), []) || []).map((x) => [x.id, x.grilleId]) }))));
     await attendreTitre(page, 'Poser tes codes');
     await expect(rang(page)).toHaveText('7 sur 9');
 });

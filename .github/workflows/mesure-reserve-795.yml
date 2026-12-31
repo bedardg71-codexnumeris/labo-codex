@@ -14,11 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { lot: p1, pw: "1.60.0" }
-          - { lot: p2, pw: "1.60.0" }
-          - { lot: p3, pw: "1.60.0" }
-          - { lot: reparees, pw: "1.60.0" }
-          - { lot: reparees, pw: "1.66.1" }
+          - { lot: branche, pw: "1.60.0" }
+          - { lot: branche, pw: "1.66.1" }
+          - { lot: main, pw: "1.60.0" }
+          - { lot: main, pw: "1.66.1" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,9 +31,5 @@ jobs:
       - name: Suite
         working-directory: tests
         run: |
-          P="assistance-refus-2026-11-11 audit-parcours-sommatif-2026-09-24 audit-pratiques-notation-parcours-2026-09-16 bulle-et-bandeau-2026-11-23 bulle-fixe-2026-11-19 bulle-largeur-ipad-2026-11-12 bulle-sur-telephone-2026-11-09 bulles-au-doigt-540 bulles-en-pages-2026-11-09 centre-d-aide-parcours comparaison-parcours-guide-2026-12-29 deux-temps-modeles-2026-11-13 deux-temps-modelisation-2026-11-12 entree-demo-2026-11-30 fin-des-parcours-2026-11-20 gel-etape-7-2026-11-15 je-regarde-cibles-2026-11-23 je-regarde-commentaires-2026-11-22 je-regarde-cours-2026-11-19 je-regarde-donnees-2026-11-22 je-regarde-evaluer-2026-11-18 je-regarde-lire-ta-classe-2026-11-22 je-regarde-recevoir-2026-11-17 modelisation-annoter-le-document-1380 modelisation-jumelle-d-annoter nous-faisons-classe-2026-11-19 nous-faisons-donnees-2026-11-19 nous-faisons-evaluer-2026-11-20 nous-faisons-evaluer-ce-qui-existe-1273 nous-faisons-recevoir-2026-11-19 ortho-parcours-ouvrir-ton-service parcours-1-et-2-2026-11-08 parcours-2-ma-classe-2026-11-09 parcours-4-recevoir-et-rendre-2026-11-09 parcours-5-monter-ton-cours-2026-11-09 parcours-5-nous-faisons-2026-11-19 parcours-6-donnees-a-l-abri-2026-11-09 parcours-7-lire-ta-classe-2026-11-09 parcours-8-commentaires-2026-11-09 parcours-fleches-2026-11-10 parcours-je-regarde-2026-11-16 parcours-neuf-saisie-presences parcours-rentree-478 pied-de-page-et-assistance-2026-11-10 registre-des-parcours-2026-11-09"
-          case "${{ matrix.lot }}" in
-            p*) K="${{ matrix.lot }}"; npx playwright test $P --shard=${K#p}/3 --project=webkit --trace off --retries=1 --reporter=list || true ;;
-            reparees) npx playwright test statut-incomplet-travail-en-cours --project=webkit --trace off --retries=0 --repeat-each=12 --reporter=list || true
-              npx playwright test parcours-2-ma-classe-2026-11-09.spec.js:236 parcours-je-regarde-2026-11-16.spec.js:448 nous-faisons-evaluer-2026-11-20.spec.js:37 ortho-parcours-ouvrir-ton-service.spec.js:203 --project=webkit --trace off --retries=0 --repeat-each=10 --reporter=list || true ;;
-          esac
+          if [ "${{ matrix.lot }}" = main ]; then git fetch --depth=1 origin f34b2d3c999a61d3b9f63599fe5db2f91cb39673 2>/dev/null || git fetch --depth=1 origin main; git checkout -q FETCH_HEAD -- ../js ../index.html; fi
+          npx playwright test parcours-2-ma-classe-2026-11-09.spec.js parcours-8-commentaires-2026-11-09.spec.js -g "sa propre classe|étape 8 saut" --project=webkit --trace off --retries=0 --repeat-each=16 --reporter=list || true

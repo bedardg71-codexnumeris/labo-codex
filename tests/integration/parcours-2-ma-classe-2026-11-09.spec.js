@@ -58,6 +58,15 @@ async function capture(page, nom) {
 async function ouvrirEspaceVide(page, largeur, { hauteur = 900, horloge = HORLOGE } = {}) {
     page.on('dialog', (d) => d.accept().catch(() => {}));
     await page.clock.setFixedTime(horloge);
+    await page.addInitScript(() => {
+        window.__def = [];
+        const note = (q, a) => window.__def.push(q + ' ' + a + ' y=' + Math.round(scrollY) + ' ' + (new Error().stack || '').split('\n').slice(2, 5).map((l) => l.replace(/@.*\//, '@')).join('<'));
+        const st = window.scrollTo; window.scrollTo = function (...a) { note('scrollTo', JSON.stringify(a)); return st.apply(this, a); };
+        const si = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (...a) { note('sIV', (this.id || this.className) + JSON.stringify(a)); return si.apply(this, a); };
+        addEventListener('scroll', () => window.__def.push('scroll y=' + Math.round(scrollY)), { passive: true });
+        addEventListener('click', (e) => window.__def.push('CLIC ' + (e.target.id || e.target.className) + ' y=' + Math.round(scrollY)), true);
+        addEventListener('focusin', (e) => window.__def.push('FOCUS ' + (e.target.id || e.target.className) + ' y=' + Math.round(scrollY)), true);
+    });
     await page.setViewportSize({ width: largeur, height: hauteur });
     await page.goto(indexHtml);
     await attendreApplication(page);
@@ -211,6 +220,10 @@ async function faireLeCadre(page, { capturer = '', depuis = 1, premiereDejaTouch
         await bulleNeCouvrePas(page, champsALEcran ? '#parcours-contour' : bouton, `étape ${n}`);
         // Les champs du formulaire éclairé sont à l'écran, et la bulle ne les couvre pas.
         for (const sel of champsALEcran ? (CHAMPS[n] || []) : []) {
+            if (n === 1) {
+                const d = await page.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { haut: Math.round(r.top), bas: Math.round(r.bottom), h: innerHeight, y: scrollY, def: window.__def.slice(-25) }; }, sel);
+                if (d.bas < 0 || d.haut > d.h) console.log('SONDE2 ' + sel + ' ' + JSON.stringify(d));
+            }
             await expect(page.locator(sel), `étape ${n} : ${sel} à l'écran`).toBeInViewport();
             await bulleNeCouvrePas(page, sel);
         }
