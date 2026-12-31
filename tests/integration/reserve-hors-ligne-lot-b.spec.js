@@ -356,7 +356,9 @@ test('10 · le journal des installations : une tentative complète, une refusée
     expect(lu[1]).toMatchObject({ build: V2.build, beta: V2.beta, issue: 'echec', sur: reserveDe(pubN1).fichiers.length });
     expect(lu[1].motif).toContain('/js/pack-demo-10.js refusé (réponse 500)');
     expect(lu[1].ranges).toBeLessThan(lu[1].sur);
-    expect(await nomsDesReserves(page), 'le journal n\'est pas une réserve : `activer` ne le jette pas').toEqual([nomDe(pubN)]);
+    // La liste est relue jusqu'à ne tenir que l'ancienne réserve : lue une seule fois juste après « echec », elle a rougi
+    // 1 fois sur 7 sur une machine chargée (31 déc. 2026 ; ce qu'elle tenait alors n'a pas été relevé).
+    await expect.poll(() => nomsDesReserves(page), { message: 'le journal n\'est pas une réserve : `activer` ne le jette pas ; la réserve refusée ne reste pas' }).toEqual([nomDe(pubN)]);
 
     // Le rapport de bug : la plus récente d'abord.
     // (La fenêtre du rapport relit le journal en s'ouvrant, puis récrit son texte.)
