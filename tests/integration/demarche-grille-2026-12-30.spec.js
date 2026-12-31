@@ -316,9 +316,7 @@ test('une étape touchée dans les 50 ms d’un autre appui : le clic compte, la
         appui('pointerdown'); appui('pointerup');   // un premier appui vient de finir, et son écriture s'annonce
         window.dispatchEvent(new CustomEvent('donnees-enregistrees', { detail: { cle: cle('grillesTemplates') } }));
     });
-    await page.mouse.down();
-    await page.waitForTimeout(150);   // la durée d'un appui de la main : c'est elle qu'on éprouve
-    await page.mouse.up();
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { delay: 150 });   // la durée d'un appui de la main : c'est elle qu'on éprouve
     await expect(page.locator('#dg-nom')).toBeVisible();
 });
 
