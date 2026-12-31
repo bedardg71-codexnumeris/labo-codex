@@ -49,7 +49,7 @@ test.describe('Bibliothèque IA · l\'onglet et la page « Skills IA »', () => 
         await expect(page.locator('#menuSkillsIA optgroup')).toHaveAttribute('label', 'Fournis par Luciole');
         await expect(page.locator('#menuSkillsIA optgroup option')).toHaveText([
             'Pratique : accompagner-pratique-de-notation', 'Échelle : construire-echelle-de-performance',
-            'Grille : construire-grille-de-criteres', 'Cartouche : construire-cartouche-de-retroaction'
+            'Grille : construire-grille-de-criteres', 'Cartouche : construire-cartouche-de-retroaction', 'Consignes : skill-luciole-creation-de-production'
         ]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
     });
@@ -81,9 +81,9 @@ test.describe('Bibliothèque IA · la fenêtre, la copie, l\'export et l\'import
         await page.locator('#conception-skills-ia .btn-consulter-bibliotheque').click();
         const fenetre = page.locator('#modalBibliothequeIA');
         await expect(fenetre.locator('.biblio2-titre')).toHaveText('Bibliothèque IA');
-        await expect(fenetre.locator('.biblio2-panneau-titre')).toHaveText([/^Fournis par Luciole\s*\(4\)$/, /^Dans ta bibliothèque\s*\(0\)$/]);
-        await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-intertitre')).toHaveText(['Pratique', 'Échelle', 'Grille', 'Cartouche']);
-        await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-passage')).toHaveCount(4);
+        await expect(fenetre.locator('.biblio2-panneau-titre')).toHaveText([/^Fournis par Luciole\s*\(5\)$/, /^Dans ta bibliothèque\s*\(0\)$/]);
+        await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-intertitre')).toHaveText(['Pratique', 'Échelle', 'Grille', 'Cartouche', 'Consignes']);
+        await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-passage')).toHaveCount(5);
         await expect(fenetre.locator('#listeSkillsIAFournis .biblio2-passage').first()).toContainText('Garder une copie');
         await expect(fenetre.locator('#listeSkillsIATiens .biblio2-vide')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
