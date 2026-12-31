@@ -92,7 +92,7 @@ test('les quatre étapes, par leurs gestes : l’accueil devient celui qu’on a
     // Étape 1 : la démo, puis le retour.
     await etape(page, 'demo').click();
     await expect(ecran(page).locator('.vs-titre')).toHaveText('Un brillant auxiliaire');
-    await expect(ecran(page)).toContainText('le jugement est 100 % biologique, c’est le tien !');
+    await expect(ecran(page)).toContainText(/le jugement est 100\s% biologique, c’est le tien !/);
     await ecran(page).getByRole('button', { name: 'Ouvrir la démo' }).click();
     await explorerSeul(page);
     await expect(page.locator('#section-suivi')).toBeVisible();   // la démo s'ouvre sur le suivi de son groupe

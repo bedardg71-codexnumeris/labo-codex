@@ -42,7 +42,7 @@
         // VALIDÉ par Grégoire, 31 déc. 2026, 14 h 46 : son texte, retouché avec lui.
         auxiliaireTextes: [
             'Luciole te permet de simuler une pratique de notation avant de l’adopter, de suivre l’apprentissage de tes étudiant·es et de dépister leurs forces et leurs défis. Tu peux préparer ton trimestre selon ton devis et les objectifs de chaque cours, puis annoter les travaux, les évaluer et les retourner.',
-            'Luciole t’aide à essayer toutes sortes de choses, sans tout changer d’un coup. Il n’y a aucune IA dans l’application : le jugement est 100 % biologique, c’est le tien !'
+            'Luciole t’aide à essayer toutes sortes de choses, sans tout changer d’un coup. Il n’y a aucune IA dans l’application : le jugement est 100 % biologique, c’est le tien !'
         ],
         seul: 'Explorer la démo à ton rythme',
         seulTexte: 'Une classe fictive en plein trimestre. Touche à tout : tes propres données restent à part. Pour en sortir, touche « Quitter la démo » dans la bande verte, au bas de l’écran.',
