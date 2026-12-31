@@ -197,6 +197,15 @@ function _octets(texte) {
     return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(texte).length : texte.length;
 }
 
+/**
+ * La version qu'un texte de skill annonce, par sa ligne « Version 3, 22 déc. 2026 … » ; '' s'il n'en dit rien (un skill reçu).
+ * @returns {string} « 3 (22 déc. 2026) », ou « 3 » si la ligne ne porte pas de date
+ */
+function versionDuTexte(texte) {
+    var m = /^Version (\d+)\b(?: \([^)]*\))?(?:, (\d{1,2}(?:er)? [^\s,.()]+\.? \d{4}))?/m.exec(String(texte || ''));
+    return m ? m[1] + (m[2] ? ' (' + m[2] + ')' : '') : '';
+}
+
 /** Un texte de skill recevable : la taille, puis l'en-tête. Même forme de réponse que `lireFrontmatter`. */
 function validerTexte(texte) {
     if (typeof texte === 'string' && _octets(texte) > TAILLE_MAX) return { ok: false, erreur: MOTS.refus.taille };
@@ -564,6 +573,7 @@ window.SkillsIA = {
     MOTS: MOTS,
     section: _section,
     lireFrontmatter: lireFrontmatter,
+    versionDuTexte: versionDuTexte,
     validerTexte: validerTexte,
     sansMentions: sansMentions,
     avecMentions: avecMentions,
