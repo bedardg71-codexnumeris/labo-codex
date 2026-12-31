@@ -116,7 +116,7 @@ describe('Bibliothèque IA · les quatre textes fournis sont les textes validés
 
     it('quatre skills, un par section, dans l\'ordre de la chaîne', () => {
         expect(win.SkillsFournis.map((s) => [s.nom, s.section])).toEqual(FOURNIS.map((f) => [f.nom, f.section]));
-        expect(S.SECTIONS.map((s) => s.cle)).toEqual(['pratique', 'echelle', 'grille', 'cartouche', 'consignes']);
+        expect(S.SECTIONS.map((s) => s.cle)).toEqual(['pratique', 'echelle', 'grille', 'cartouche', 'carte', 'consignes']);
     });
 
     for (const f of FOURNIS) {

@@ -985,3 +985,31 @@
 @media (max-width: 700px) {
     .vs-jetons-duo { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- La démarche « Planifier un cours » (31 déc. 2026, js/demarche-carte.js) ---------- */
+
+.dk-ligne { display: grid; grid-template-columns: 90px minmax(0, 1fr) 104px; gap: 0 12px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--bordure-claire); }
+.vs-page .dk-ligne .groupe-form { margin: 0; }
+.vs-page .dk-ligne .controle-form { width: 100%; }
+.vs-rappel ul { margin: 6px 0 0; padding-inline-start: 20px; }
+.dk-ouverts { list-style: none; margin: 8px 0 0; padding: 0; }
+.dk-ouverts li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--bordure-claire); }
+.dk-ouverts li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dk-reste summary { padding: 12px 0; min-height: 44px; cursor: pointer; }
+.dk-semaines { display: grid; grid-template-columns: 120px minmax(0, 1fr); margin: 0; }
+.dk-semaines dt, .dk-semaines dd { margin: 0; padding: 14px 0; border-top: 1px solid var(--bordure-claire); }
+.dk-semaines dt:first-of-type, .dk-semaines dt:first-of-type + dd { border-top: 0; }
+.dk-semaines dt { font-weight: 700; }
+.dk-semaines dd { overflow-wrap: anywhere; }
+.dk-semaines dd p { margin: 0; }
+.dk-semaines dd ul + p, .dk-semaines dd p + p { margin-top: 6px; }
+.dk-semaines dd ul { margin: 4px 0 0; padding-inline-start: 20px; }
+.dk-detail { font-style: italic; color: var(--texte-secondaire); }
+
+@media (max-width: 700px) {
+    .dk-ligne { grid-template-columns: 80px minmax(0, 1fr); }
+    .vs-page .dk-ligne > .btn { grid-column: 2; justify-self: start; margin-top: 8px; }
+    .dk-semaines { grid-template-columns: minmax(0, 1fr); }
+    .dk-semaines dt { padding-bottom: 0; }
+    .dk-semaines dt + dd { border-top: 0; padding-top: 4px; }
+}

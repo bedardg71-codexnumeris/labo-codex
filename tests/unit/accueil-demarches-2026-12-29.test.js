@@ -75,7 +75,7 @@ describe('ce qui est rangé', () => {
         expect(compte(A.banqueHTML(), /class="aud-puce"/g)).toBe(A.DEMARCHES.length);
         for (const faite of [false, true]) {
             const une = charger({ range: { version: 1, cartes: A.DEMARCHES.map((d) => d.id) }, faites: faite ? ['classe', 'pratique'] : [], reglage: true });
-            ['Grille', 'Echelle', 'Cartouche', 'Production', 'Recevoir', 'Classe'].forEach((n) => { une.window['Demarche' + n] = module(faite); });
+            ['Grille', 'Echelle', 'Carte', 'Cartouche', 'Production', 'Recevoir', 'Classe'].forEach((n) => { une.window['Demarche' + n] = module(faite); });
             const html = une.A.generer(true).html;
             for (const d of A.DEMARCHES) expect(compte(html, new RegExp(`AccueilDemarches\\.retirer" data-param="${d.id}"`, 'g')), `${d.id}, ${faite ? 'repliée' : 'ouverte'}`).toBe(1);
             expect(compte(html, /aud-demarche--repliee/g)).toBe(faite ? A.DEMARCHES.length : 0);
