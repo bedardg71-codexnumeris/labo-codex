@@ -129,7 +129,7 @@ async function cartouche(page) {
     await expect(e).toContainText('est associée à Analyse 1.');
 }
 
-async function recevoirEtEvaluer(page, niveaux) {
+async function recevoirEtEvaluer(page, niveaux, aussitot) {
     await page.clock.setFixedTime(new Date('2027-02-12T10:00:00'));
     await page.reload();
     await attendreApplication(page);
@@ -151,10 +151,12 @@ async function recevoirEtEvaluer(page, niveaux) {
     await expect(e).toContainText('3 productions reçues sur 3', { timeout: 15000 });
     await suite(e).click();
     for (const [nom, notes] of Object.entries(niveaux)) {
+        if (aussitot) await page.evaluate(() => { window.__retenus = []; });
         await e.getByRole('button', { name: new RegExp('^Évaluer.*' + nom) }).click();
         const choix = page.locator('select[id^="eval_CR_"]');
         await expect(choix).toHaveCount(2, { timeout: 15000 });
         await expect(page.locator('#travaux-palette-eval-droite')).toBeVisible();
+        if (aussitot) await aussitot(choix.first(), notes[0], nom);
         await palettePosee(page);
         for (const [i, n] of notes.entries()) await choix.nth(i).selectOption(n);
         await page.locator('#btnVerrouillerEvaluation').click();
@@ -259,3 +261,32 @@ for (const [nom, choisir] of Object.entries(PRATIQUES)) {
         expect(erreurs).toEqual([]);
     });
 }
+
+test('un niveau choisi aussitôt la grille affichée : refusé tant que la copie n’est pas posée, jamais effacé', async ({ page }) => {
+    test.setTimeout(120000);
+    const erreurs = await ouvrir(page);
+    await classeEtHoraire(page);
+    await accueil(page);
+    await bouton(bloc(page, 'construire-une-note'), 'Choisir ma pratique').click();
+    await PRATIQUES.cumulative(page);
+    await grilleEtProduction(page, 'cumulative');
+    await cartouche(page);
+    // Un appareil lent : ce que l'ouverture remet à 150 ms attend que l'essai le laisse partir.
+    await page.addInitScript(() => {
+        const poser = window.setTimeout;
+        window.__retenus = null;
+        window.setTimeout = (f, d, ...x) => (window.__retenus && d === 150 ? (window.__retenus.push(f), 0) : poser(f, d, ...x));
+        window.__laisserPartir = () => { const l = window.__retenus; window.__retenus = null; l.forEach((f) => poser(f, 0)); };
+    });
+    const essayes = [];
+    await recevoirEtEvaluer(page, { Tremblay: ['M', 'E'], 'Gagnon-Roy': ['E', 'E'], Nguyen: ['I', 'D'] }, async (menu, niveau, nom) => {
+        const accepte = await menu.selectOption(niveau, { timeout: 1500 }).then(() => true, () => false);
+        await page.evaluate(() => window.__laisserPartir());
+        await palettePosee(page);
+        if (accepte) await expect(menu, `${nom} : le niveau accepté reste`).toHaveValue(niveau, { timeout: 1000 });
+        essayes.push(nom);
+    });
+    expect(essayes).toHaveLength(3);
+    await FINS.cumulative(page);
+    expect(erreurs).toEqual([]);
+});

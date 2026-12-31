@@ -6553,6 +6553,23 @@
     }
 
     /**
+     * 1.318 : la grille et « Verrouiller » n'acceptent aucun geste tant que `preRemplirEvaluation` n'a pas posé la copie. Le
+     * formulaire se montre avant elle : un niveau choisi là s'effaçait quand la copie arrivait, et sur un appareil lent ces
+     * 150 ms durent plus d'une seconde. La dernière ouverture seule rend la main ; le délai long couvre une ouverture qui échoue.
+     */
+    let _ouvertureDeCopie = 0;
+    function suspendreLaGrille() {
+        const jeton = ++_ouvertureDeCopie;
+        const zones = () => ['listeCriteresGrille1', 'btnVerrouillerEvaluation'].map((id) => document.getElementById(id)).filter(Boolean);
+        zones().forEach((n) => { n.inert = true; n.setAttribute('aria-disabled', 'true'); });
+        const rendre = () => {
+            if (jeton === _ouvertureDeCopie) zones().forEach((n) => { n.inert = false; n.removeAttribute('aria-disabled'); });
+        };
+        setTimeout(rendre, 5000);
+        return rendre;
+    }
+
+    /**
      * Pre-remplit les selects etudiant/production avec une boucle de retry
      * @param {string} da - DA de l'etudiant
      * @param {string} productionId - ID de la production
@@ -6565,6 +6582,7 @@
         }
         // #349 — l'évaluation de cette copie est verrouillée : le formulaire est figé avant le premier délai.
         if (typeof window.figerSiEvaluationVerrouillee === 'function') window.figerSiEvaluationVerrouillee(da, productionId);
+        const rendreLaGrille = suspendreLaGrille();
         let essais = 0;
         const MAX_ESSAIS = 10;
         const INTERVALLE = 150;
@@ -6574,7 +6592,7 @@
             const selectEtudiant = document.getElementById('selectEtudiantEval');
 
             if (!selectEtudiant) {
-                if (essais < MAX_ESSAIS) { setTimeout(tentative, INTERVALLE); }
+                if (essais < MAX_ESSAIS) { setTimeout(tentative, INTERVALLE); } else rendreLaGrille();
                 return;
             }
 
@@ -6604,7 +6622,7 @@
                 essaisProd++;
                 const selectProduction = document.getElementById('selectProduction1');
                 if (!selectProduction) {
-                    if (essaisProd < MAX_ESSAIS) { setTimeout(tenterProduction, INTERVALLE); }
+                    if (essaisProd < MAX_ESSAIS) { setTimeout(tenterProduction, INTERVALLE); } else rendreLaGrille();
                     return;
                 }
 
@@ -6623,8 +6641,9 @@
                     // (reprises, évaluations modifiées, etc.)
                     setTimeout(function() {
                         chargerEvaluationExistanteSiPresente(da, prodId);
+                        rendreLaGrille();
                     }, 300);
-                }
+                } else rendreLaGrille();
             }
 
             setTimeout(tenterProduction, INTERVALLE);
