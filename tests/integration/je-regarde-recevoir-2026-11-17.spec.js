@@ -168,7 +168,11 @@ for (const [L, H] of ORIENTATIONS) {
         // Une autre photo d'abord : la bulle le dit, et l'étape ne bouge pas, même le poste ouvert.
         await page.click(ligne(loutre));
         await expect(bulle(page)).toContainText(sansInsecable(t.etape2.autreCopie).slice(0, 40));
-        await page.click('[data-action="travauxUI.ouvrirPreparationFichier"]');
+        // iPad debout, la bulle peut couvrir ce bouton tant que ce n'est pas la copie demandée (mêmes places en 1.317.0, relevé du
+        // 31 déc. 2026) : l'ouverture est provoquée sans viser, l'essai juge ce que la bulle fait ensuite.
+        // Le bouton se redessine avec la copie choisie : attendre qu'il porte celle de Loutre.
+        await expect(page.locator('[data-action="travauxUI.ouvrirPreparationFichier"]')).toHaveAttribute('data-param', String(loutre));
+        await page.locator('[data-action="travauxUI.ouvrirPreparationFichier"]').dispatchEvent('click');
         await expect(page.locator('#travaux-preparation-modal')).toBeVisible();
         await expect(bulle(page)).toContainText('Retour');
         // Plusieurs passages de la sonde avec le poste ouvert sur la photo de Loutre : l'étape 2 reste.
@@ -352,7 +356,9 @@ for (const [L, H] of ORIENTATIONS) {
         await page.click('[data-action="travauxUI.lancerExportLea"]');
         const onglet = await ongletAttendu;
         // La seconde forme : ses trois lignes, « Objectif atteint », la phrase de la suite, les boutons ; sans « Plus tard ».
-        await expect(bulle(page)).toContainText('Objectif atteint : tu es en mesure');
+        // Safari ralentit la page passée derrière l'onglet du PDF : on revient à elle, comme la consigne le demande.
+        await page.bringToFront();
+        await expect(bulle(page)).toContainText('Objectif atteint : tu es en mesure', { timeout: 60000 });
         for (const l of t.etape10.devient.lignes) await expect(bulle(page)).toContainText(sansInsecable(l));
         expect(t.etape10.devient.lignes).toHaveLength(3);
         // UN PDF, celui de Loutre Enjouée ; rien de téléchargé (ni PDF ni ZIP).

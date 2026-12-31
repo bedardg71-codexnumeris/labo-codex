@@ -344,6 +344,25 @@ test('le type choisi, puis la pondération tapée pendant que l’écriture atte
     await expect(page.locator('#dp-ponderation')).toHaveCount(1);
 });
 
+test('un deuxième appui commencé juste après un premier est protégé lui aussi : rien ne se redessine avant son lever', async ({ page }) => {
+    await ouvrir(page);
+    // Safari, 31 déc. 2026 : « Verrouiller », puis une étape touchée environ 50 ms plus tard ; le clic se perdait 4 fois sur 12.
+    const suite = await page.evaluate(async () => {
+        const appui = (type) => document.body.dispatchEvent(new PointerEvent(type, { bubbles: true }));
+        const attendre = (ms) => new Promise((fin) => setTimeout(fin, ms));
+        await window.DemarcheCadre.clicFini();
+        const suite = [];
+        appui('pointerdown'); appui('pointerup');
+        window.DemarcheCadre.clicFini().then(() => suite.push('libre'));
+        appui('pointerdown');   // dans les 50 ms du premier lever
+        await attendre(200);
+        suite.push('lever'); appui('pointerup');
+        await window.DemarcheCadre.clicFini();
+        return suite;
+    });
+    expect(suite).toEqual(['lever', 'libre']);
+});
+
 for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
     test(`rien ne déborde à ${largeur} px, chaque bouton a 44 px`, async ({ page }) => {
         await ouvrir(page, { largeur, clair, groupes: 2 });
