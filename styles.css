@@ -5322,6 +5322,35 @@ body:not(.mode-clair) .badge-source--partage {
     font-size: var(--taille-micro);
 }
 
+/* #1428 (31 déc. 2026) — LE FOND NE DÉFILE PLUS DERRIÈRE UNE FENÊTRE OUVERTE.
+   Vécu sur l'iPad dans la bibliothèque des cours : la fenêtre restait fixe et la page défilait dessous. Mesuré
+   (Chromium, molette et doigt) : rien ne retenait la page, derrière aucune fenêtre.
+
+   UNE SEULE RÈGLE, SANS SCRIPT : tant qu'un voile qui COUVRE la page est dans le document, `html` ne défile pas.
+   Des fenêtres empilées ne demandent aucun compte : la page se libère quand le dernier voile part. Une bibliothèque
+   qui se ferme pour se redessiner (#470, #1159) ne déplace rien : `overflow: hidden` garde la position.
+   - Sur `html`, pas sur `body` : c'est `html` qui défile, et un `overflow: hidden` sur `body` défait les
+     `position: sticky` (voir « COLLANTE, À UNE CONDITION MESURÉE », plus bas).
+   - `scrollbar-gutter: stable` (règle `html`, plus haut) garde la largeur : rien ne saute de côté.
+   - LES VOILES RECENSÉS : `.modal-js-overlay` (bibliothèques, fenêtres construites par script), `.modal-overlay.actif`
+     (questions de l'application, fenêtres d'index.html, tableau des cibles), `#modal-migration-categories` (montrée
+     par son style), `.primo-overlay.active` (première visite, aide contextuelle), `.progression-overlay`,
+     `.preview-quicklook-overlay` (aperçu d'un fichier). Un voile neuf qui couvre la page s'ajoute ICI.
+   - HORS LISTE, exprès : bulles et voile des parcours guidés (`.assistance-voile`), menus, palettes, bandeaux. La
+     page reste libre dessous.
+   `overscroll-behavior: contain` : au bout de sa course, une fenêtre qui défile ne passe pas le geste plus loin. */
+html:has(.modal-js-overlay, .modal-overlay.actif, #modal-migration-categories, .primo-overlay.active, .progression-overlay, .preview-quicklook-overlay) {
+    overflow: hidden;
+}
+.modal-js-overlay,
+.modal-js-contenu,
+.modal-overlay,
+.primo-overlay,
+.progression-overlay,
+.preview-quicklook-overlay {
+    overscroll-behavior: contain;
+}
+
 /* Modals JS — remplace inline style="position: fixed; top: 0; ..." */
 .modal-js-overlay {
     position: fixed;
