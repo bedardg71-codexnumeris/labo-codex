@@ -31515,6 +31515,112 @@ body.mode-clair {
 }
 .tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-clair); }
 .tableau-ordre { display: flex; gap: 6px; }
+
+/* Lot E2-a (31 déc. 2026) : la palette de signes (js/tableau-blanc-palette.js). Une palette flottante comme celles
+   d'Annoter ; ses cases sont à la taille du doigt. Les vignettes sont sur fond blanc dans les deux thèmes : un signe
+   porte ses propres couleurs, celles qu'il aura sur le tableau. */
+.tableau-palette-signes { width: 248px; max-width: 320px; max-height: calc(100% - 72px); }
+.tableau-signes-collection select { width: 100%; min-height: 44px; }
+.tableau-signes-categorie { display: flex; flex-direction: column; gap: 6px; }
+.tableau-signes-tete {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 6px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--texte-principal);
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+.tableau-signes-tete:hover {
+    background: transparent;
+    background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
+}
+.tableau-signes-fleche { width: 1em; flex-shrink: 0; }
+.tableau-signes-compte { margin-left: auto; color: var(--texte-secondaire); font-weight: 400; font-size: var(--taille-micro); }
+.tableau-signes-vide { margin: 0; padding: 0 6px; color: var(--texte-secondaire); font-size: var(--taille-micro); }
+.tableau-signes-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tableau-signe {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 4px 2px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1d1d1f;
+    font: inherit;
+    cursor: pointer;
+}
+.tableau-signe:hover, .tableau-signe:focus-visible { border-color: var(--accent-primaire); }
+.tableau-signe--schema { grid-column: 1 / -1; }
+.tableau-signe-vignette { display: block; max-width: 100%; }
+.tableau-signe-nom {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--taille-micro);
+}
+.tableau-signes-pied { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--bordure-claire); }
+.tableau-signes-pied .btn { min-height: 44px; flex: 1 1 auto; }
+/* L'atelier de signes : sa bande, en haut à gauche de la surface. Ce qui ne s'y fait pas (poser une image, changer le
+   motif) n'y est pas offert. */
+.tableau-atelier-bande {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    right: 8px;
+}
+/* Dans l'atelier, la bande prend le haut : ce qui se pose d'ordinaire en haut à droite passe en bas à droite. */
+.tableau-en-atelier .tableau-sur-scene { top: auto; bottom: 8px; }
+.tableau-en-atelier .tableau-palette-signes { max-height: calc(100% - 184px); }
+.tableau-atelier-bande .travaux-btn-zoom {
+    min-height: 44px;
+    background: var(--surface-carte, #ffffff);
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+}
+.tableau-atelier-bande .travaux-btn-zoom:disabled { opacity: 0.5; cursor: default; }
+.tableau-atelier-nom {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--accent-primaire);
+    color: var(--texte-sur-accent);
+    font-weight: 700;
+}
+.tableau-en-atelier .tableau-menu-image,
+.tableau-en-atelier #model-fond-motifs { display: none; }
+/* La fenêtre « Signes et catégories » (js/tableau-blanc-signes-ui.js). */
+.signes-fenetre { width: min(760px, 94vw); max-width: 94vw; }
+.signes-corps { display: flex; flex-direction: column; gap: 12px; max-height: 58vh; overflow: auto; padding-right: 4px; }
+.signes-collections { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.signes-collections select { min-height: 44px; }
+.signes-categorie { border: 1px solid var(--bordure-claire); border-radius: 8px; padding: 8px; }
+.signes-categorie-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.signes-categorie-nom { margin: 0; font-size: var(--taille-base); }
+.signes-marque { color: var(--texte-secondaire); font-size: var(--taille-micro); }
+.signes-categorie-montre { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+.signes-liste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.signes-rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.signes-rangee .tableau-signe-vignette { flex-shrink: 0; border: 1px solid var(--bordure-claire); border-radius: 6px; background: #ffffff; }
+.signes-rangee-nom { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.signes-rangee-gestes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.signes-rangee-gestes .btn, .signes-collections .btn, .signes-rangee-gestes select { min-height: 44px; }
+.signes-vide, .signes-demo { margin: 8px 0 0; color: var(--texte-secondaire); }
+.tableau-garder-signe .controle-form { width: 100%; min-height: 44px; margin-bottom: 10px; }
 /* Lot C3 (28 déc. 2026) : les vidéos posées sur un tableau (js/tableau-blanc-video.js). L'élément <video> est à sa place
    dans l'ordre des couches, sous le surligneur et l'encre ; ses commandes sont au-dessus de tout, à la taille du doigt. */
 .tableau-videos {

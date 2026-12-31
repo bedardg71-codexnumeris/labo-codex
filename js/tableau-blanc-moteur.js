@@ -1155,6 +1155,18 @@ function creer(scene, options) {
         return oui ? objets.verrouiller() : objets.deverrouiller();
     }
 
+    /** L'atelier (lot E2-a) : « Grouper » ce qui est pris en un signe (rendu, ou null), « Dégrouper » le signe pris. */
+    function grouperSelection(reglages) {
+        terminerGeste();
+        if (options.peutEcrire && !options.peutEcrire()) return null;
+        return objets.grouper(reglages);
+    }
+    function degrouperSelection() {
+        terminerGeste();
+        if (options.peutEcrire && !options.peutEcrire()) return false;
+        return objets.degrouper();
+    }
+
     /**
      * Pose des signes au centre de ce qui est affiché, tous pris. UN geste : Annuler les retire tous.
      * @param {Array} signes - des objets `k: 'signe'` ; chacun reçoit des ids neufs, pièces comprises
@@ -1391,6 +1403,10 @@ function creer(scene, options) {
         peutVerrouiller: function () { return objets.peutVerrouiller(); },
         verrouillerSelection: verrouillerSelection,
         poserSignes: poserSignes,
+        grouperSelection: grouperSelection,
+        degrouperSelection: degrouperSelection,
+        peutGrouper: function () { return objets.peutGrouper(); },
+        peutDegrouper: function () { return objets.peutDegrouper(); },
         poserImages: poserImages,
         poserVideo: poserVideo,
         ouvrirVideo: ouvrirVideo,

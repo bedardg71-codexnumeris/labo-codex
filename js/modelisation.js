@@ -374,7 +374,7 @@
         chargerFichiers();
         // Un tableau ouvert qui n'est plus de la liste affichée (autre groupe, autre trimestre) est enregistré sous
         // SON trimestre, puis fermé.
-        if (tableau && (tableau.trimestreId !== trimestreAffiche() || !ficheDuTableau(tableau.id))) {
+        if (tableau && !tableau.atelier && (tableau.trimestreId !== trimestreAffiche() || !ficheDuTableau(tableau.id))) {
             fermerTableau();
         }
         if (fichierOuvertId && !affiches.some(function(f) { return f.id === fichierOuvertId; })) {
@@ -900,7 +900,7 @@
         window.TableauBlancMenu.remplir({
             fiches: tableaux,
             ouvertId: tableau ? tableau.id : null,
-            nomOuvert: ouverte ? String(ouverte.nom || '') : null,
+            nomOuvert: tableau && tableau.atelier ? MOTS_ATELIER.nom : (ouverte ? String(ouverte.nom || '') : null),
             trimestreId: trimestreAffiche(),
             ouvertEstVide: !tableau || tableau.moteur.contenu().objets.length === 0
         });
@@ -968,6 +968,7 @@
         if (deverrouiller) deverrouiller.classList.toggle('u-hide', !tableau.moteur.peutDeverrouiller());
         var verrouiller = document.getElementById('model-btn-verrouiller');
         if (verrouiller) verrouiller.classList.toggle('u-hide', !tableau.moteur.peutVerrouiller());
+        if (tableau.atelier) window.TableauBlancPalette.marquerAtelier(tableau.moteur);
         window.TableauBlancMenu.marquerExporter(tableau.moteur.contenu().objets.length === 0);
     }
 
@@ -1014,6 +1015,7 @@
     function tableauPeutEcrire() {
         var t = tableau;
         if (!t) return false;
+        if (t.atelier) return true;   // la surface de l'atelier n'est d'aucun trimestre
         var refuse = refuseAuTrimestreClos(window.TableauBlancTableaux.cleContenu(t.trimestreId, t.id), MOTS_TABLEAU.gesteEcrire, t.refusDit);
         if (refuse) t.refusDit = true;
         return !refuse;
@@ -1021,6 +1023,7 @@
 
     /** Le trimestre est-il clos ? Sans le dire : on regarde seulement (la marge d'une vidéo, lot D-b). */
     function tableauEnLectureSeule() {
+        if (tableau && tableau.atelier) return false;
         return !tableau || refuseAuTrimestreClos(window.TableauBlancTableaux.cleContenu(tableau.trimestreId, tableau.id), MOTS_TABLEAU.gesteEcrire, true);
     }
 
@@ -1043,6 +1046,18 @@
         }, delai);
     }
 
+    /** L'écriture du contenu : un tableau sous son trimestre ; l'atelier sur sa surface à lui (en démo, rien n'y entre : null). */
+    function ecrireLeContenu(t, aEcrire) {
+        if (t.atelier) return Promise.resolve(window.TableauBlancCollections.enregistrerAtelier(aEcrire));
+        return window.TableauBlancTableaux.enregistrerContenu(t.trimestreId, t.id, aEcrire);
+    }
+
+    function annoncerLeContenu(t) {
+        var T = window.TableauBlancTableaux;
+        if (t.atelier) annoncerLesCles(window.TableauBlancCollections.CLE_ATELIER, MOTS_ATELIER.geste);
+        else annoncerLesCles([T.cleContenu(t.trimestreId, t.id), T.cleListe(t.trimestreId)], MOTS_TABLEAU.gesteEcrire);
+    }
+
     /**
      * Enregistre le tableau ouvert, tout de suite, sous son trimestre D'OUVERTURE. Un trait en cours est posé d'abord
      * (page cachée en plein trait). Un échec se dit, le contenu reste en mémoire, et un nouvel essai est planifié.
@@ -1060,12 +1075,11 @@
             await t.enCours;
             if (!t.aEnregistrer) return true;
         }
-        var T = window.TableauBlancTableaux;
         var contenu = t.moteur.contenu();
         // Une copie de la liste : le moteur continue d'y ajouter pendant que la base écrit celle-ci.
         var aEcrire = Object.assign({}, contenu, { objets: contenu.objets.slice() });
         t.aEnregistrer = false;
-        t.enCours = T.enregistrerContenu(t.trimestreId, t.id, aEcrire);
+        t.enCours = ecrireLeContenu(t, aEcrire);
         var issue = await t.enCours;
         t.enCours = null;
         if (issue === false) {
@@ -1076,7 +1090,7 @@
             return false;
         }
         t.echecDit = false;
-        if (issue === true) annoncerLesCles([T.cleContenu(t.trimestreId, t.id), T.cleListe(t.trimestreId)], MOTS_TABLEAU.gesteEcrire);
+        if (issue === true) annoncerLeContenu(t);
         return true;
     }
 
@@ -1152,12 +1166,22 @@
         var contenu = await lireLeTableauAOuvrir(trimestreId, id);
         if (!contenu) return;
 
+        installerLeTableau(id, trimestreId, contenu, { fond: fiche.fond });
+    }
+
+    /**
+     * Monte le moteur sur la scène et la barre d'Annoter à son service : la partie commune à un tableau et à l'atelier.
+     * @param {{fond: string, atelier?: boolean, retour?: string}} reglages - `atelier` : la surface de l'atelier, qui n'est
+     *   d'aucun trimestre ; `retour` : le tableau à rouvrir en la quittant
+     */
+    function installerLeTableau(id, trimestreId, contenu, reglages) {
         var conteneurDoc = document.getElementById('model-conteneur-document');
         var barre = document.getElementById('model-barre2');
         var scene = document.getElementById('model-tableau-scene');
         // `conteneur` fait de ce cadre la visionneuse affichée : la barre d'Annoter s'y monte.
         travauxVisionneuse.setContext({ canvasDocument: document.getElementById('model-canvas-document'), conteneur: conteneurDoc });
         barre.dataset.tableau = '1';
+        if (reglages.atelier) barre.dataset.atelier = '1';
         barre.dataset.doigt = '1';
 
         var moteur = window.TableauBlancMoteur.creer(scene, {
@@ -1174,7 +1198,7 @@
         });
         var imagesVues = {};
         window.TableauBlancContenu.fichiersDesImages(contenu.objets).forEach(function(i) { imagesVues[i] = true; });
-        tableau = { id: id, trimestreId: trimestreId, moteur: moteur, aEnregistrer: false, minuterie: 0, minuterieVue: 0, enCours: null, refusDit: false, echecDit: false, videoAbsenteDite: false, ferme: false, imagesVues: imagesVues };
+        tableau = { id: id, trimestreId: trimestreId, atelier: !!reglages.atelier, retour: reglages.retour || null, moteur: moteur, aEnregistrer: false, minuterie: 0, minuterieVue: 0, enCours: null, refusDit: false, echecDit: false, videoAbsenteDite: false, ferme: false, imagesVues: imagesVues };
         travauxAnnotation.setContext({ moteur: moteurPourLaBarre });
 
         mettreAJourPlaceholder();
@@ -1183,14 +1207,41 @@
         marquerOutilSurLaScene();
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
 
-        moteur.ouvrir(contenu, { fond: fiche.fond, vue: lireVues()[cleDeLaVue(tableau)] });
+        moteur.ouvrir(contenu, { fond: reglages.fond, vue: lireVues()[cleDeLaVue(tableau)] });
         window.TableauBlancMenu.marquerMotif(moteur.fond());
-        sessionStorage.setItem(SESSION_KEY_TABLEAU, id);
+        if (!reglages.atelier) sessionStorage.setItem(SESSION_KEY_TABLEAU, id);
         sessionStorage.removeItem(SESSION_KEY_FICHIER);
+        window.TableauBlancPalette.surOuverture({ atelier: !!reglages.atelier, moteur: moteur });
         mettreAJourBoutonsDuTableau();
         marquerEcritCache();
         surVueChangee();
         afficherCarrousel();
+    }
+
+    /* ----- l'atelier de signes (lot E2-a) : le même moteur, sur une surface à part ----- */
+
+    // Mots proposés (consigne du lot E, § 9), à valider par Grégoire.
+    var MOTS_ATELIER = {
+        nom: 'Atelier de signes',
+        geste: 'Dessiner dans l\u2019atelier de signes'
+    };
+
+    /** Ouvre l'atelier. Le tableau ouvert est enregistré, fermé, et se rouvrira en quittant l'atelier. */
+    function ouvrirAtelier() {
+        if (tableau && tableau.atelier) return;
+        var retour = tableau ? tableau.id : null;
+        fermerTableau({ garderLeDernier: true });   // si l'on quitte l'outil depuis l'atelier, ce tableau se rouvrira au retour
+        if (fichierOuvertId) fermerVisionneuse();
+        installerLeTableau('atelier', '', window.TableauBlancCollections.lireAtelier(), { fond: 'quadrille', atelier: true, retour: retour });
+        afficherMenuDesTableaux();
+    }
+
+    /** Quitte l'atelier (sa surface est enregistrée) et rouvre le tableau d'où l'on venait, s'il est encore de la liste. */
+    function fermerAtelier() {
+        if (!tableau || !tableau.atelier) return;
+        var retour = tableau.retour;
+        fermerTableau();
+        if (retour && ficheDuTableau(retour)) ouvrirTableau(retour);
     }
 
     /**
@@ -1209,7 +1260,7 @@
             // Les images que ce tableau ne désigne plus sont libérées APRÈS son enregistrement, et seulement s'il a réussi.
             var plusDesignees = imagesPlusDesignees(t);
             derniereFermeture = enregistrerTableau(t).catch(function() { return false; }).then(function(ecrit) {
-                return ecrit === false ? false : libererLesImages(t.trimestreId, plusDesignees).then(function() { return ecrit; });
+                return ecrit === false || t.atelier ? ecrit : libererLesImages(t.trimestreId, plusDesignees).then(function() { return ecrit; });
             });
             ecrireVue(t, t.moteur.vue());
         }
@@ -1218,7 +1269,8 @@
         t.moteur.fermer();
         travauxUI.detruireLayoutAnnotation('model-conteneur-document');
         var barre = document.getElementById('model-barre2');
-        if (barre) { delete barre.dataset.tableau; delete barre.dataset.doigt; }
+        if (barre) { delete barre.dataset.tableau; delete barre.dataset.doigt; delete barre.dataset.atelier; }
+        window.TableauBlancPalette.surFermeture();
         var ordre = document.getElementById('model-tableau-ordre');
         if (ordre) ordre.classList.add('u-hide');
         travauxVisionneuse.setContext(null);
@@ -1309,7 +1361,7 @@
     /** « Photo… » : une ou plusieurs photos de l'appareil (ou prises sur place, sur l'iPad). */
     async function poserPhotos() {
         var t = tableau;
-        if (!t || !tableauPeutEcrire()) return;
+        if (!t || t.atelier || !tableauPeutEcrire()) return;
         var fichiers = await window.TableauBlancPose.choisirPhotos();
         if (!fichiers.length) return;
         await rangerPuisPoser(t, fichiers.map(function(f) { return function() { return window.TableauBlancPose.preparerPhoto(f); }; }));
@@ -1318,7 +1370,7 @@
     /** « Page d'un document… » : des pages d'un PDF de l'appareil ou d'un document du tableau blanc, avec ou sans ses annotations. */
     async function poserPages() {
         var t = tableau;
-        if (!t || !tableauPeutEcrire()) return;
+        if (!t || t.atelier || !tableauPeutEcrire()) return;
         var pages = await window.TableauBlancPose.choisirPages({
             documents: affiches,
             lireFichier: function(idDoc) { return travauxStockage.recupererBlob(idDoc); },
@@ -1362,7 +1414,7 @@
     /** « Vidéo… » : une vidéo de l'appareil. Le fichier y reste ; seuls son nom, son poids et sa durée vont au tableau. */
     async function poserVideo() {
         var t = tableau;
-        if (!t || !tableauPeutEcrire()) return;
+        if (!t || t.atelier || !tableauPeutEcrire()) return;
         var choix = await choisirEtSonder(MOTS_VIDEO.illisible);
         if (!choix || tableau !== t) return;
         if (t.moteur.poserVideo(choix.fichier, choix.mesures).length) travauxOutils.setOutilActif('selection');
@@ -1501,7 +1553,7 @@
     /** Le motif du tableau ouvert (Vierge, Ligné, Quadrillé, Pointillé) : gardé sur sa fiche. */
     function choisirMotif(fond) {
         var t = tableau;
-        if (!t) return;
+        if (!t || t.atelier) return;
         var T = window.TableauBlancTableaux;
         if (refuseAuTrimestreClos(T.cleListe(t.trimestreId), MOTS_TABLEAU.gesteFond)) return;
         var motif = window.TableauBlancContenu.fondConnu(fond);
@@ -1591,6 +1643,8 @@
         // Le tableau vide (lot B)
         nouveauTableau: nouveauTableau,
         ouvrirTableau: ouvrirTableau,
+        ouvrirAtelier: ouvrirAtelier,
+        fermerAtelier: fermerAtelier,
         ouvrirTableauCree: ouvrirTableauCree,
         renommerTableau: renommerTableau,
         dupliquerTableau: dupliquerTableau,

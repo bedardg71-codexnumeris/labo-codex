@@ -56,6 +56,9 @@ var MOTS = {
     bulleDeverrouiller: 'Lib\u00e9rer les signes de ce sch\u00e9ma pour les d\u00e9placer un \u00e0 un',
     verrouiller: 'Verrouiller',
     bulleVerrouiller: 'R\u00e9unir les signes de ce sch\u00e9ma pour le d\u00e9placer d\u2019un bloc',
+    // Lot E2-a (31 déc. 2026), mots à valider (consigne du lot E, § 9).
+    atelier: 'Atelier de signes\u2026',
+    bulleAtelier: 'Cr\u00e9er ses propres signes \u00e0 partir de pi\u00e8ces simples',
     // Lot C2 (28 déc. 2026), mots à valider (consigne du lot C2, § 7).
     garder: 'Garder en biblioth\u00e8que',
     bibliotheque: 'Biblioth\u00e8que de tableaux\u2026',
@@ -142,6 +145,7 @@ function htmlSurLeTableau() {
         + '</div>'
         + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-deverrouiller" data-action="modelisation.deverrouillerSchema" title="' + MOTS.bulleDeverrouiller + '">' + MOTS.deverrouiller + '</button>'
         + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-verrouiller" data-action="modelisation.verrouillerSchema" title="' + MOTS.bulleVerrouiller + '">' + MOTS.verrouiller + '</button>'
+        + window.TableauBlancPalette.htmlDuBouton()
         + '<button type="button" class="travaux-btn-zoom tableau-btn-bascule" id="model-btn-cacher-ecrit" data-action="modelisation.basculerEcritCache" aria-pressed="false" title="' + MOTS.bulleCacherEcrit + '">' + MOTS.cacherEcrit + '</button>'
         + '</div>';
 }
@@ -187,6 +191,11 @@ function remplir(etat) {
     bibliotheque.id = 'model-menu-bibliotheque';
     bibliotheque.title = MOTS.bulleBibliotheque;
     liste.appendChild(bibliotheque);
+    // Lot E2-a : l'atelier de signes s'ouvre d'ici aussi (et de la palette de signes).
+    var atelier = bouton('actions-item tableau-menu-bibliotheque', 'modelisation.ouvrirAtelier', undefined, MOTS.atelier);
+    atelier.id = 'model-menu-atelier';
+    atelier.title = MOTS.bulleAtelier;
+    liste.appendChild(atelier);
     // Lot D : seulement pour le tableau ouvert. Sa raison est écrite dessous : un toucher ne montre pas de bulle.
     if (etat.ouvertId) {
         var exporter = bouton('actions-item tableau-menu-bibliotheque', 'modelisation.exporterTableau', undefined, MOTS.exporter);

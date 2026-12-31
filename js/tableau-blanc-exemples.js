@@ -480,12 +480,12 @@ function ecosysteme() {
 /* ===== la liste ===== */
 
 var EXEMPLES = [
-    { id: 'TX_cinema', nom: 'Cin\u00e9ma : plan de tournage', code: 'cin', objets: cinema },
-    { id: 'TX_chimie', nom: 'Chimie : atomes et mol\u00e9cules', code: 'chi', objets: chimie },
-    { id: 'TX_physique', nom: 'Physique : forces et plan inclin\u00e9', code: 'phy', objets: physique },
-    { id: 'TX_genie', nom: 'G\u00e9nie m\u00e9canique : transmission', code: 'gen', objets: genie },
-    { id: 'TX_circulation', nom: 'Biologie : circulation sanguine', code: 'cir', objets: circulation },
-    { id: 'TX_ecosysteme', nom: 'Biologie : \u00e9cosyst\u00e8me', code: 'eco', objets: ecosysteme }
+    { id: 'TX_cinema', nom: 'Cin\u00e9ma : plan de tournage', code: 'cin', objets: cinema, collection: ['cinema', 'Cin\u00e9ma'] },
+    { id: 'TX_chimie', nom: 'Chimie : atomes et mol\u00e9cules', code: 'chi', objets: chimie, collection: ['chimie', 'Chimie'] },
+    { id: 'TX_physique', nom: 'Physique : forces et plan inclin\u00e9', code: 'phy', objets: physique, collection: ['physique', 'Physique'] },
+    { id: 'TX_genie', nom: 'G\u00e9nie m\u00e9canique : transmission', code: 'gen', objets: genie, collection: ['genie', 'G\u00e9nie m\u00e9canique'] },
+    { id: 'TX_circulation', nom: 'Biologie : circulation sanguine', code: 'cir', objets: circulation, collection: ['biologie', 'Biologie'], court: 'circulation' },
+    { id: 'TX_ecosysteme', nom: 'Biologie : \u00e9cosyst\u00e8me', code: 'eco', objets: ecosysteme, collection: ['biologie', 'Biologie'], court: '\u00e9cosyst\u00e8me' }
 ];
 
 var _batis = {};
@@ -512,11 +512,56 @@ function contenu(id) {
     return JSON.parse(_batis[id]);
 }
 
+/* ----- les collections de la palette (lot E2-a) : tirées des MÊMES tableaux, une seule source ----- */
+
+var TAILLE_D_INTERTITRE = 22;   // celle d'`ecrit` par défaut : l'intertitre d'une rangée de la collection
+var _collections = null;
+
+/**
+ * Les catégories d'un tableau d'exemple, lues dans son contenu : un intertitre ouvre une catégorie, les signes qui le
+ * suivent y entrent, un schéma (d'un bloc) va aux schémas. Un intertitre sans signe (celui d'un schéma) ne donne rien.
+ */
+function _categoriesDe(e) {
+    var categories = [], schemas = [], courante = null;
+    contenu(e.id).objets.forEach(function (o) {
+        if (o.k === 'texte') {
+            courante = o.fontSize === TAILLE_D_INTERTITRE ? { id: 'CF_' + o.id, nom: e.court ? o.text + ' (' + e.court + ')' : o.text, signes: [] } : courante;
+            return;
+        }
+        if (o.k !== 'signe') return;
+        if (o.bloc) { schemas.push(o); return; }
+        if (!courante) return;
+        if (courante.signes.length === 0) categories.push(courante);
+        courante.signes.push(o);
+    });
+    return { categories: categories, schemas: schemas };
+}
+
+/**
+ * Les collections fournies, dans l'ordre du menu : `[{ id, nom, categories: [{ id, nom, signes }], schemas }]`. Les
+ * deux tableaux de biologie n'en font qu'une. Une copie à manier ; l'id d'un signe est celui qu'il a dans son tableau.
+ */
+function collections() {
+    if (!_collections) {
+        var liste = [];
+        EXEMPLES.forEach(function (e) {
+            var c = liste.filter(function (x) { return x.id === e.collection[0]; })[0];
+            if (!c) liste.push(c = { id: e.collection[0], nom: e.collection[1], categories: [], schemas: [] });
+            var lues = _categoriesDe(e);
+            c.categories = c.categories.concat(lues.categories);
+            c.schemas = c.schemas.concat(lues.schemas);
+        });
+        _collections = JSON.stringify(liste);
+    }
+    return JSON.parse(_collections);
+}
+
 window.TableauBlancExemples = {
     SOURCE: SOURCE,
     estExemple: estExemple,
     fiches: fiches,
-    contenu: contenu
+    contenu: contenu,
+    collections: collections
 };
 
 })();

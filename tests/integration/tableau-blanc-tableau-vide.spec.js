@@ -439,7 +439,8 @@ test.describe('tableau vide · le menu des tableaux et les fonds', () => {
             }));
             // ↻ lot C2-a : « Bibliothèque de tableaux… » en haut, et « Garder dans la bibliothèque » sur chaque rangée.
             // ↻ lot D : « Exporter… », inactif ici (le tableau est vide) et de la même taille.
-            expect(gestes.length, '« + Tableau », la bibliothèque et « Exporter… », puis cinq gestes par tableau').toBe(3 + 2 * 5);
+            // ↻ lot E2-a : « Atelier de signes… », sous la bibliothèque.
+            expect(gestes.length, '« + Tableau », la bibliothèque, l\'atelier et « Exporter… », puis cinq gestes par tableau').toBe(4 + 2 * 5);
             for (const g of gestes) {
                 expect(g.atteint, g.nom + ' prend le toucher').toBe(true);
                 expect(g.dansLEcran, g.nom + ' est dans l\'écran').toBe(true);

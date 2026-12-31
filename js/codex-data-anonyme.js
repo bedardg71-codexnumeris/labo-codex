@@ -308,6 +308,11 @@ var CLES_LAISSEES = {
     // Lot C2 (28 déc. 2026) : la bibliothèque de tableaux modèles. Mêmes raisons : rien ne part, ni nom, ni image.
     bibliothequeTableaux: 'les tableaux modèles portent des noms et de l\'écriture à la main ; ils ne partent pas',
     imagesTableauxBibliotheque: 'les images des tableaux modèles ne partent pas',
+    // Lot E2-a (31 déc. 2026) : les signes de l'enseignant·e. Un signe porte un nom et peut porter du texte et de
+    // l'écriture à la main, qu'aucune machine ne relit pour en retirer un nom d'élève. Rien ne part.
+    signesTableauBlanc: 'les signes du tableau blanc portent des noms, du texte et de l\'écriture à la main ; ils ne partent pas',
+    signesReglages: 'le rangement de la palette de signes porte des noms de catégories ; il ne part pas',
+    signesAtelier: 'la surface de l\'atelier de signes porte du texte et de l\'écriture à la main ; elle ne part pas',
     confidentielEtudiants: 'les informations confidentielles ne partent pas',
     resultatsUlterieurs: 'les résultats ultérieurs ne partent pas (#1074)',
     elevesDesinscrits: 'la trace des élèves supprimés ne part pas',

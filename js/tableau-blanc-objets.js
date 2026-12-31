@@ -340,6 +340,54 @@ function creer(env) {
         return remplacerLaListe(apres, [schema]);
     }
 
+    /* ----- l'atelier : grouper, dégrouper (lot E2-a) ----- */
+
+    /** Ce qui, parmi ce qui est pris, entre dans un signe (signes, traits du stylo, textes), dans l'ordre du tableau. */
+    function membresDuGroupe() {
+        var A = window.TableauBlancAtelier;
+        return env.objets().filter(function (o) { return selection.indexOf(o) !== -1 && A.entre(o); });
+    }
+
+    /**
+     * « Grouper » : ce qui est pris devient UN signe, pris, au rang du plus haut. Ce qui n'entre pas dans un signe reste
+     * où il est. Un signe pris seul est déjà groupé : il est rendu tel quel (ou fait schéma si `bloc`).
+     * @param {{nom?: string, bloc?: boolean}} [options]
+     * @returns {Object|null} le signe, ou null si rien ne se groupe
+     */
+    function grouper(options) {
+        options = options || {};
+        var membres = membresDuGroupe();
+        if (!membres.length) return null;
+        if (membres.length === 1 && C.estSigne(membres[0]) && !options.bloc === !membres[0].bloc) return membres[0];
+        var signe = window.TableauBlancAtelier.grouper(membres, { id: env.idNeuf(), nom: options.nom, bloc: options.bloc });
+        if (!signe) return null;
+        var dernier = membres[membres.length - 1], apres = [];
+        env.objets().forEach(function (o) {
+            if (membres.indexOf(o) === -1) apres.push(o);
+            if (o === dernier) apres.push(signe);
+        });
+        remplacerLaListe(apres, [signe]);
+        return signe;
+    }
+
+    /** Le signe pris seul qui a plus d'une pièce ; sinon null. */
+    function groupePris() {
+        var o = selection.length === 1 ? selection[0] : null;
+        return o && C.estSigne(o) && window.TableauBlancAtelier.degrouper(o) ? o : null;
+    }
+
+    /** « Dégrouper » : les pièces du signe pris deviennent des signes, pris, à son rang. */
+    function degrouper() {
+        var signe = groupePris();
+        if (!signe) return false;
+        var liste = env.objets(), rang = liste.indexOf(signe);
+        var deja = {};
+        liste.forEach(function (o) { if (o !== signe) deja[o.id] = true; });
+        var libres = window.TableauBlancAtelier.degrouper(signe);
+        libres.forEach(function (o) { if (deja[o.id]) o.id = env.idNeuf(); deja[o.id] = true; });
+        return remplacerLaListe(liste.slice(0, rang).concat(libres, liste.slice(rang + 1)), libres);
+    }
+
     window.addEventListener('travaux-couleur-change', surCouleur);
     window.addEventListener('travaux-epaisseur-change', surEpaisseur);
 
@@ -857,6 +905,10 @@ function creer(env) {
         peutDeverrouiller: function () { return !!schemaPris(); },
         peutVerrouiller: function () { return !!schemaOuvert(); },
         deverrouiller: deverrouiller,
+        grouper: grouper,
+        peutGrouper: function () { return membresDuGroupe().length > 0; },
+        peutDegrouper: function () { return !!groupePris(); },
+        degrouper: degrouper,
         verrouiller: verrouiller,
         traceUnPolygone: function () { return !!polygone; },
         retirerSommet: retirerSommet,
