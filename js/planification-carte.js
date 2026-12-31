@@ -10206,7 +10206,7 @@ function mettreAJourJaugeTemps(sequences) {
         if (ratio > 1.1) classe = ' planif-jauge-depasse';
         else if (ratio >= 0.9) classe = ' planif-jauge-cible';
     }
-    texte += '<span class="planif-jauge-rappel">1 pér. = ' + dp + ' min (Cadre › Horaire)</span>';
+    texte += '<span class="planif-jauge-rappel">1 pér. = ' + dp + ' min (Cadre › Trimestre › Horaire)</span>';
     jauge.className = 'planif-jauge-temps' + classe;
     jauge.style.display = '';
     jauge.innerHTML = texte;

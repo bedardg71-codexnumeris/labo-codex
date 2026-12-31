@@ -180,8 +180,12 @@ test('profil › Engagement, en anonymisation : les mêmes leçons sous les abse
             const profil = document.getElementById('contenuProfilEtudiant');
             const pastilles = Array.from(profil.querySelectorAll('.badge-absence[data-action="naviguerVersPresenceAvecDate"]'));
             const carte = pastilles.length ? pastilles[0].closest('.profil-carte') : null;
-            const pageVisible = document.body.innerText;
-            const profilVisible = profil.innerText;
+            // WebKit ne met pas le choix des menus dans innerText ; Chromium, oui. Le nom et le DA de l'élève se lisent
+            // dans le menu du profil : on le relève à part, pour que la sonde vaille sous les deux moteurs.
+            const lu = (zone) => [zone.innerText, ...Array.from(zone.querySelectorAll('select'))
+                .filter(m => m.offsetParent !== null).flatMap(m => Array.from(m.options, o => o.textContent.trim()))].join('\n');
+            const pageVisible = lu(document.body);
+            const profilVisible = lu(profil);
             const carteHtml = carte ? carte.outerHTML : '';
             const trouve = {};
             Object.entries(sondes).forEach(([k, v]) => {

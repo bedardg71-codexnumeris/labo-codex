@@ -26,6 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { chargementsDynamiques, trouverChargementsPerimes } from './verifier-anticache-stage.mjs';
+import { ecartsSkills } from './skills-finaux.mjs';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 
@@ -343,6 +344,13 @@ if (curVersion == null || curBuild == null) fail('version.json doit contenir les
 // --- nouvelles valeurs ---
 const newVersion = buildOnly ? curVersion : setVersion ? validateSet(setVersion) : bumpSemver(curVersion, bumpArg);
 const newBuild = torontoBuild();
+
+// --- les skills fournis sont-ils les textes declares finaux ? (Gregoire, 31 dec. 2026) ---
+// Une ebauche ne sort jamais dans une version, et un texte final n'y manque jamais. Voir js/skills/textes-finaux/LISEZ-MOI.txt.
+const ecartsDesSkills = ecartsSkills(root);
+if (ecartsDesSkills.length) {
+  fail('Skills fournis differents des textes declares finaux. Aucun fichier modifie.\n  · ' + ecartsDesSkills.join('\n  · '));
+}
 
 // --- preparer les ecritures (tout valider AVANT d'ecrire) ---
 const initRaw = read(initPath, 'js/init-inline.js');

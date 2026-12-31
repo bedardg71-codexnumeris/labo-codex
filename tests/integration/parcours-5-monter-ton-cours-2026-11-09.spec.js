@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { releverLaBulle } from './harness/releve-bulle.js';
 // La bulle ne couvre jamais ses zones quand une place les laisse libres (Grégoire, 11 nov. 2026) : relevé à chaque essai.
 releverLaBulle(test);
-import { ouvrirEspaceVide, ouvrirPanneau, attendreEtape, contourSur, bulleNeCouvrePas, capture, bulle, mettreLaClasseEnPlace } from './harness/classe-de-banc.js';
+import { ouvrirEspaceVide, ouvrirPanneau, attendreEtape, contourSur, bulleNeCouvrePas, capture, bulle, mettreLaClasseEnPlace, immobile } from './harness/classe-de-banc.js';
 import { leTroisiemeParcoursFait, dossierDesCaptures } from './harness/nous-faisons-evaluer-de-banc.js';
 import { attendreApplication } from './harness/attendre-application.js';
 import { avecJournal } from './harness/journal-d-echec.js';
@@ -58,7 +58,12 @@ const prise = (id) => `[id="${id}"] .planif-noeud-prise`;
 const port = (id, dir) => `[id="${id}"] > .planif-noeud-port[data-dir="${dir}"]`;
 const ids = (page, type) => page.evaluate((t) => [...planificationCarte.etat.noeuds.values()].filter((x) => x.type === t).map((x) => x.id), type);
 
+/**
+ * #1296 (sonde du 31 déc. 2026, sur le Mac) : la page descend de 63 px dans les 35 ms qui suivent l'arrivée de la bulle. La
+ * place lue avant ce saut n'était plus celle du bouton au clic. On touche ce qui ne bouge plus depuis six images.
+ */
 async function toucher(page, sel) {
+    await immobile(page, sel);
     const r = await rect(page, sel);
     expect(r, sel).not.toBeNull();
     await page.mouse.click(r.x, r.y);

@@ -275,6 +275,7 @@ function listerTrimestresAvecProductions() {
  */
 function formaterNomTrimestre(code) {
     if (!code) return 'Inconnu';
+    if (code === 'demo') return 'Démo';
 
     const saison = code.charAt(0).toLowerCase();
     const annee = code.substring(1);

@@ -85,6 +85,14 @@ describe('lot 1 · L — lire ce qu’on colle', () => {
         expect(lu.apres).toEqual(['après']);
     });
 
+    it('un tableau d\'IA aux colonnes séparées par des barres se lit : tirets, gras et bloc de code retirés (30 déc. 2026)', () => {
+        const lu = L.lirePressePapiers({ html: '<p>| x |</p>', texte: 'Voici :\n```\n| **Critère** | I | D |\n|:---|---|--:|\n| Idées | peu<br>rares | a \\| b |\n```\nBonne suite' });
+        expect(lu.rangees.map((r) => r.map((c) => c.t))).toEqual([['Critère', 'I', 'D'], ['Idées', 'peu\nrares', 'a | b']]);
+        expect([lu.avant, lu.apres]).toEqual([['Voici :'], ['Bonne suite']]);
+        expect(L.lireTexte('| une seule rangée |')).toBeNull();
+        expect(L.lireTexte('bonjour | toi\nencore | un')).toBeNull();
+    });
+
     it('L.e du texte à tabulations : rangées, puis texte avant et après', () => {
         const lu = L.lireTexte('Ma grille\nCritère\tExcellent\tFaible\nClarté\tTrès clair\tConfus\nNote finale sur 100');
         expect(lu.rangees.map(r => r.map(c => c.t))).toEqual([['Critère', 'Excellent', 'Faible'], ['Clarté', 'Très clair', 'Confus']]);

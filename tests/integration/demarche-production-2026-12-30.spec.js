@@ -315,6 +315,54 @@ test('la toute première production, sans classe : le nom du cours sur place, ja
     expect(erreurs).toEqual([]);
 });
 
+test('le type choisi, puis la pondération tapée pendant que l’écriture attend : rien ne s’efface, le curseur reste', async ({ page }) => {
+    await ouvrir(page);
+    await bouton(bloc(page), 'Commencer').click();
+    // Le nom est quitté en appuyant sur le menu « Type », dont le lever n'est jamais annoncé (un menu natif peut le garder) :
+    // l'écriture du nom attend la fin de l'appui, et celle du type attend derrière elle.
+    await page.locator('#dp-nom').fill('Analyse tardive');
+    await page.evaluate(async () => {
+        await window.DemarcheCadre.clicFini();   // le clic sur « Commencer » s'achève 50 ms après son lever : un appui trop tôt s'y confondrait
+        document.getElementById('dp-type').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    });
+    await page.locator('#dp-type').focus();   // le nom est quitté AVANT le choix, comme à la main
+    await page.locator('#dp-type').selectOption('travail');
+    await page.locator('#dp-ponderation').focus();
+    await page.keyboard.type('15');
+    // Le filet de `clicFini` lève l'appui après 2 s ; le type s'écrit alors, et l'écran suit dans la foulée.
+    await expect.poll(async () => { const c = await donnees(page, 'productionEnChantier'); return !!(c.type || c.productionId); }).toBe(true);
+    await expect(page.locator('#dp-ponderation')).toHaveValue('15');
+    await expect(page.locator('#dp-ponderation')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(bouton(ecran(page), 'Étape suivante : tes consignes')).toBeVisible();
+    await expect(page.locator('#dp-ponderation')).toHaveValue('15');
+    expect((await laProduction(page)).ponderation).toBe(15);
+    // Un artefact n'a pas de pondération : le champ part, puis revient avec sa valeur.
+    await page.locator('#dp-type').selectOption('artefact-portfolio');
+    await expect(page.locator('#dp-ponderation')).toHaveCount(0);
+    await page.locator('#dp-type').selectOption('examen');
+    await expect(page.locator('#dp-ponderation')).toHaveCount(1);
+});
+
+test('un deuxième appui commencé juste après un premier est protégé lui aussi : rien ne se redessine avant son lever', async ({ page }) => {
+    await ouvrir(page);
+    // Safari, 31 déc. 2026 : « Verrouiller », puis une étape touchée environ 50 ms plus tard ; le clic se perdait 4 fois sur 12.
+    const suite = await page.evaluate(async () => {
+        const appui = (type) => document.body.dispatchEvent(new PointerEvent(type, { bubbles: true }));
+        const attendre = (ms) => new Promise((fin) => setTimeout(fin, ms));
+        await window.DemarcheCadre.clicFini();
+        const suite = [];
+        appui('pointerdown'); appui('pointerup');
+        window.DemarcheCadre.clicFini().then(() => suite.push('libre'));
+        appui('pointerdown');   // dans les 50 ms du premier lever
+        await attendre(200);
+        suite.push('lever'); appui('pointerup');
+        await window.DemarcheCadre.clicFini();
+        return suite;
+    });
+    expect(suite).toEqual(['lever', 'libre']);
+});
+
 for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
     test(`rien ne déborde à ${largeur} px, chaque bouton a 44 px`, async ({ page }) => {
         await ouvrir(page, { largeur, clair, groupes: 2 });

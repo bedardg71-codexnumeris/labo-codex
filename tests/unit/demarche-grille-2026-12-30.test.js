@@ -84,3 +84,11 @@ it('la clé : par trimestre, un seul écrivain, hors de l’archive d’un group
     expect(tranche(lire('js/reserve.js'), 'var CLES_EXCLUES_ARCHIVE = [', '];')).toContain("'grilleEnChantier'");
     expect(lire('docs/DATA-OWNERSHIP.md')).toContain('| `<trim>_grilleEnChantier` | NS (30 déc. 2026) | `demarche-grille.js`');
 });
+
+describe('une réponse d’IA recopiée dans un fichier texte (1.318)', () => {
+    const g = '{"grilles":[{"nom":"G","criteres":[{"nom":"Un « x »"},]}]}';
+    const attendu = { grille: { nom: 'G', criteres: [{ nom: 'Un « x »' }] } };
+    it.each([['une phrase et un bloc de code autour, une virgule finale', 'Voici ta grille :\n```json\n' + g + '\n```\nBonne suite.'],
+        ['les guillemets courbes de TextEdit', g.replace(/"([^"]*)"/g, '“$1”')]])('%s : lue', (_, texte) => expect(pur.grilleDuFichier(texte)).toEqual(attendu));
+    it('un texte enrichi reste refusé', () => expect(pur.grilleDuFichier('{\\rtf1 {\\b G}}')).toEqual({ refus: 'lecture' }));
+});

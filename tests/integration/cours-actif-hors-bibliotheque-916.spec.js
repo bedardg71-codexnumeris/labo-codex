@@ -35,6 +35,7 @@ test('#916 · cours actif hors bibliothèque : le sélecteur de trimestre se rem
         // Le miroir tel que l'orchestre le fabrique pour un cours absent : code et nom vides.
         window.db.setSync('infoCours', { id: COURS_ABSENT, codeCours: '', nomCours: '', groupe: '00001', _modeCours: false, _source: 'groupe-cours', _groupeCoursId: 'GC916' });
         window.db.setSync('groupeCoursActif', { modeCours: false, id: 'GC916', trimestreId: TA, coursId: COURS_ABSENT, groupe: '00001' });
+        return window.db.flush();   // 31 déc. 2026 : recharger avant la fin de l'écriture rendait ce banc intermittent sous Chromium
     }, { TA, TB, COURS_ABSENT });
     await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && typeof window.afficherSection === 'function');

@@ -80,6 +80,7 @@ test('le parcours : copie en démo, Garder, sortie, nouveau pack, rechargement, 
         await desactiverModeDemo();
         localStorage.setItem('demo-version-installee', 'ancienne');
         await initialiserDemoNamespace();
+        await db.flush();   // 31 déc. 2026 : le rechargement qui suit partait avant la fin de l'écriture, sous Chromium
     });
     await expect(ligne, 'hors démo, la ligne a disparu').toHaveCount(0);
     expect(await page.evaluate((i) => db.getSync('demo_grillesTemplates', []).some((g) => g.id === i), copieId)).toBe(false);

@@ -29,7 +29,8 @@ const EN_1EM = 'width="1em" height="1em" viewBox="0 0 24 24"';
 const RVB = { '#336699': [51, 102, 153], '#993366': [153, 51, 102], '#118833': [17, 136, 51], '#883311': [136, 51, 17] };
 
 const ouvrirFenetre = (page) => page.evaluate(() => window.travauxOutils.ouvrirEditionRetroObservations());
-const enregistrer = (page) => page.evaluate(() => window.travauxOutils.enregistrerRetroObservations());
+// L'écriture finie avant de rendre la main : un rechargement lancé dans les millisecondes qui suivent la devançait (31 déc. 2026).
+const enregistrer = (page) => page.evaluate(async () => { await window.travauxOutils.enregistrerRetroObservations(); await window.db.flush(); });
 
 async function poserImage(page, id, fichier) {
     await page.locator(`input[data-file-id="${id}"]`).setInputFiles(fichier);
@@ -263,7 +264,7 @@ test.describe('#1216 — la bibliothèque garde l’image SVG, en PNG', () => {
     }
     const verifierEntree = async (page, entree, couleur) => {
         expect(entree.imageBase64).toMatch(/^data:image\/png;base64,/);
-        expect(entree.imageBase64).not.toContain('svg');
+        expect(entree.imageBase64).not.toContain('image/svg');   // « svg » seul peut naître du hasard dans le base64 (31 déc. 2026)
         const png = await lirePng(page, entree.imageBase64);
         expect(png.rvb, 'la couleur de SON image').toEqual(RVB[couleur]);
         expect(png.l).toBeGreaterThanOrEqual(96);
