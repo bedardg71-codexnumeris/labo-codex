@@ -13,9 +13,10 @@
      Chaque `texte` est la copie, OCTET POUR OCTET (frontmatter compris), du skill enregistré par
      Grégoire dans son compte le 21 déc. 2026 vers 22 h 30 (« plans de travail/SKILL-*.md »). Rien
      en dur n'y est ajouté par le code. « Des exemples perfectibles, et je l'assume » (Grégoire,
-     21 déc., 22 h 31). Gardés par tests/unit/sentinelle-skills-fournis.test.js : si un texte
-     change, ce module, sa copie de tests/fixtures/skills/ et son empreinte changent ensemble,
-     sur décision.
+     21 déc., 22 h 31). Gardés par tests/unit/sentinelle-bibliotheque-ia.test.js.
+     31 déc. 2026 : la source est js/skills/textes-finaux/ (les textes que Grégoire a déclarés finaux).
+     La suite de ce fichier s'écrit par `node scripts/skills-finaux.mjs --ecrire`, jamais à la main ;
+     release.mjs refuse une version dont un skill en diffère.
      22 déc. 2026 (1.285) : Pratique et Grille passent à leur version 3, celles que Grégoire a
      enregistrées dans son compte ce jour-là (8 h 53 et 9 h 12). Échelle et Cartouche inchangées.
      31 déc. 2026 (1.318) : Consignes, version 4, déclarée finale par Grégoire (9 h 28).
@@ -164,8 +165,9 @@ FOURNIS.push({
         "À DÉCIDER : <ce qui reste ouvert>",
         "```",
         "",
-        "Termine en rappelant que l'enseignant·e saisit ces éléments dans Luciole, puis règle la pratique dans son assistant."
-    ].join('\n') + '\n'
+        "Termine en rappelant que l'enseignant·e saisit ces éléments dans Luciole, puis règle la pratique dans son assistant.",
+        ""
+    ].join('\n')
 });
 
 FOURNIS.push({

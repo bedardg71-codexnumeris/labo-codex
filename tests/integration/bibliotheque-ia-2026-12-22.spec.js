@@ -14,9 +14,9 @@ const indexHtml = 'file://' + path.join(racine, 'index.html');
 // ici, l'écran : l'onglet « Skills IA », la fenêtre à deux colonnes, garder une copie, la modifier, l'exporter et la
 // réimporter (aperçu, section), et les zones de section qui suivent la case et l'étoile. Ce banc reprend aussi ceux de
 // la zone de Pratiques (PR 186, 21 déc.), dont le module est généralisé ici. Les références sont les copies de
-// tests/fixtures/skills/ (voir l'unitaire pour la raison).
-const reference = (nom) => readFileSync(path.join(racine, 'tests', 'fixtures', 'skills', nom));
-const refPratique = reference('accompagner-pratique-de-notation-v3.md');
+// js/skills/textes-finaux/ (voir l'unitaire pour la raison).
+const reference = (nom) => readFileSync(path.join(racine, 'js', 'skills', 'textes-finaux', nom));
+const refPratique = reference('accompagner-pratique-de-notation.md');
 const refGrille = reference('construire-grille-de-criteres.md');
 
 async function ouvrir(page, sousSection) {
@@ -60,8 +60,9 @@ test.describe('Bibliothèque IA · l\'onglet et la page « Skills IA »', () => 
         const fiche = page.locator('#ficheSkillIA');
         await expect(fiche.locator('.fiche-skill-ia-nom')).toHaveText('construire-grille-de-criteres');
         await expect(fiche.locator('.fiche-skill-ia-origine')).toHaveText('Fourni par Luciole');
-        await expect(fiche.locator('dt')).toHaveText(['Section', 'À quoi il sert', 'Reçoit', 'Remet', 'S\'importe dans']);
+        await expect(fiche.locator('dt')).toHaveText(['Section', 'Version', 'À quoi il sert', 'Reçoit', 'Remet', 'S\'importe dans']);
         await expect(fiche.locator('dd').first()).toHaveText('Grille');
+        await expect(fiche.locator('dd').nth(1)).toHaveText('3 (22 déc. 2026)');   // 31 déc. : la version, pour voir qu'une copie installée ailleurs est ancienne
         await expect(fiche.locator('textarea')).toHaveCount(0);
         const texte = await fiche.locator('pre#texteSkillIA').evaluate((el) => el.textContent);
         expect(Buffer.from(texte, 'utf8').equals(refGrille)).toBe(true);
