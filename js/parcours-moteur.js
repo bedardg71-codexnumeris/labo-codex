@@ -244,6 +244,7 @@
     var PAS_CLAVIER = 16;      // un pas de la poignée, au clavier
     var SEUIL_TELEPHONE = 500; // px de large de la fenêtre : en deçà, la bulle prend sa forme de téléphone
     var PASSAGES_DE_PLACE = 25;     // les passages de la sonde (environ 3 s) où la section d'une étape est tenue à sa place
+    var ECART_DE_PLACE = 24;   // en deçà, la section tenue est encore à sa place
     var REGLAGE_MS = 1200;     // sur téléphone, le temps où le moteur peut faire défiler pour ranger la bulle en bas
     var LIGNES_PAR_PAGE = 10;  // au-delà, à la largeur de la bulle, le texte se coupe en pages
     // LA FIN : la consigne de la dernière bulle quand elle offre ses deux suites. Sa seule écriture (voir consigneDeLaFin).
@@ -3024,23 +3025,33 @@
      */
     function defilerVers(el) {
         var cible = function () { return Math.max(0, Math.round(window.scrollY + el.getBoundingClientRect().top - hautEntete() - ECART)); };
-        if (Math.abs(cible() - window.scrollY) < 2) return Promise.resolve();
+        var tenir = function () { if (etat) etat.placeVoulue = { cible: cible, y: Math.round(window.scrollY), passages: PASSAGES_DE_PLACE }; };
+        if (Math.abs(cible() - window.scrollY) < 2 && !blocEnMouvement()) { tenir(); return Promise.resolve(); }
         try { window.scrollTo({ top: cible(), behavior: mouvementReduit() ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, cible()); }
         return new Promise(function (fin) {
             var avant = null, immobile = 0, restants = 40;   // 2 s au plus
             (function tour() {
+                // Immobile : ni la page, ni la section, ni la hauteur du document (un bloc qui s'ouvre) ne bougent.
                 var y = Math.round(window.scrollY);
-                immobile = y === avant ? immobile + 1 : 0;
-                avant = y;
+                var releve = [y, cible(), document.documentElement.scrollHeight].join(':');
+                immobile = releve === avant && !blocEnMouvement() ? immobile + 1 : 0;
+                avant = releve;
                 if (immobile < 3 && restants-- > 0) { setTimeout(tour, 50); return; }
                 // La page a pu bouger sous le défilement (un bloc qui se referme au-dessus, un défilement de
                 // l'application elle-même) : la place est reprise, d'un coup, avant que la bulle paraisse.
                 if (Math.abs(cible() - window.scrollY) >= 2) window.scrollTo(0, cible());
-                if (etat) etat.placeVoulue = { cible: cible, y: Math.round(window.scrollY), passages: PASSAGES_DE_PLACE };
+                tenir();
                 fin();
             })();
         });
     }
+
+    /** Un bloc de la page s'ouvre ou se referme encore (la transition de hauteur de l'accordéon). */
+    function blocEnMouvement() {
+        if (!document.getAnimations) return false;
+        return document.getAnimations().some(function (a) { return a.transitionProperty === 'max-height' && a.playState === 'running'; });
+    }
+
     /**
      * LA SECTION TENUE UN INSTANT (31 déc. 2026, « Mettre ta classe en place » sur un appareil occupé) : un bloc encore en
      * train de s'ouvrir laisse la page trop courte pour y défiler jusqu'au bout, ou pousse la section plus bas après coup.
@@ -3051,7 +3062,8 @@
         var p = etat.placeVoulue;
         if (!p || sousLeZoom() || appuiEnCours()) return;
         if (Math.abs(window.scrollY - p.y) >= 2 || p.passages-- <= 0) { etat.placeVoulue = null; return; }
-        if (Math.abs(p.cible() - window.scrollY) < 2) return;
+        // L'en-tête qui se resserre déplace la cible de deux ou trois pixels : la bulle est montrée, la page ne bouge pas pour si peu.
+        if (Math.abs(p.cible() - window.scrollY) < ECART_DE_PLACE) return;
         window.scrollTo(0, p.cible());
         p.y = Math.round(window.scrollY);
     }

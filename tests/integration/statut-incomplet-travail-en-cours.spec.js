@@ -313,3 +313,18 @@ test('statut incomplet · cochée après des niveaux : le PDF n\'en montre aucun
     await laisserEnregistrer(page);
     expect(sansBruit(erreurs)).toEqual([]);
 });
+
+// 31 déc. 2026, vu aux répétitions : la bande refaite entre le toucher d'une copie et son affichage perdait la copie active.
+test('statut incomplet · la bande refaite pendant qu\'une copie s\'ouvre garde la copie active et sa pastille', async ({ page }) => {
+    const erreurs = await monter(page);
+    await page.evaluate(() => window.naviguerVers('evaluations', 'annoter'));
+    await page.waitForFunction(() => !!document.querySelector('#evaluations-contenu-fichiers [data-fichier-id="FT_A_P1"]'), null, { timeout: 10000 });
+    await attendreRepos(page, { horizon: 2000 });
+    await page.evaluate(() => {
+        window.travauxUI.ouvrirFichier('FT_A_P1');
+        window.travauxUI.initialiser();
+    });
+    await page.waitForFunction(() => (window.travauxVisionneuse.getFichierActuel() || {}).id === 'FT_A_P1', null, { timeout: 10000 });
+    await expect.poll(() => pastilleActive(page)).toBe('EN COURS');
+    expect(sansBruit(erreurs)).toEqual([]);
+});
