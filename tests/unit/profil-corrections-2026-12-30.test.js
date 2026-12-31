@@ -177,6 +177,17 @@ describe('P7 · la ligne du calcul en cumulative', () => {
     });
 });
 
+describe('une production notée sans grille n\'a pas de niveau : sa note seule, sans « ? »', () => {
+    const sansGrille = { niveauFinal: '', echelleId: null, sansGrille: true, pointsInscrits: 8, pointsSur: 10 };
+    it('en cumulative ; avec un niveau, il reste devant la note', () => {
+        const b = banc('sommative', { copies: [copie(ALICE, 1, 80, sansGrille), copie(ALICE, 2, 80)] });
+        const t = texte(b.interne._genererNoteSessionSommative(ALICE));
+        expect(t).toMatch(/Travail 1 · poids [^(]*\(80(,0)?\s%\)/);
+        expect(t).toMatch(/\(3 80(,0)?\s%\)/);
+        expect(t).not.toContain('?');
+    });
+});
+
 /*
  * JOURNAL DE BREAK-TEST (30 déc. 2026) — dix-huit mutations du code, une à la fois, chacune rougit au moins un essai :
  *   P1 la garde de la carte (5), de la cible (4), le filtre de l'alerte (4), les annulées (2), l'ensemble (1), la remarque

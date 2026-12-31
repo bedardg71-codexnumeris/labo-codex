@@ -123,6 +123,10 @@ Luciole garde tes données dans le navigateur de cet appareil et ne les envoie n
 
 Pour faire ces gestes avec un accompagnement : le parcours « Mettre tes données à l'abri ». Pour le détail du menu : « Le Codex — Espace de travail portable », plus haut.
 
+## Correction ajoutée le 30 déc. au soir (question de Grégoire sur l'aperçu)
+
+Au profil, une production notée sans grille n'a pas de niveau et s'affichait « (? 42,4 %) ». Elle s'affiche maintenant « (42,4 %) », au profil et dans le PDF qui montre les notes. Affichage seulement : aucune note ne change, rien n'est à réparer dans les données. Le PDF « niveaux seulement » garde son « ? », puisqu'il cache la note par choix.
+
 ## Essais
 
 - Vitest, suite complète : 17 577 essais réussis.
