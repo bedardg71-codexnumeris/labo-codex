@@ -2861,7 +2861,7 @@
         suivreComplement(etape);
         poserAvis(etape);
         poserAttentes(etape);
-        if (!zoom && !appuiEnCours()) tenirLaPlace();
+        tenirLaPlace();
         majLignes();
         if (!zoom) suivreEcran(etape);
 
@@ -3049,7 +3049,7 @@
      */
     function tenirLaPlace() {
         var p = etat.placeVoulue;
-        if (!p) return;
+        if (!p || sousLeZoom() || appuiEnCours()) return;
         if (Math.abs(window.scrollY - p.y) >= 2 || p.passages-- <= 0) { etat.placeVoulue = null; return; }
         if (Math.abs(p.cible() - window.scrollY) < 2) return;
         window.scrollTo(0, p.cible());
