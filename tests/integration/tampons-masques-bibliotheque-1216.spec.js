@@ -29,7 +29,8 @@ const EN_1EM = 'width="1em" height="1em" viewBox="0 0 24 24"';
 const RVB = { '#336699': [51, 102, 153], '#993366': [153, 51, 102], '#118833': [17, 136, 51], '#883311': [136, 51, 17] };
 
 const ouvrirFenetre = (page) => page.evaluate(() => window.travauxOutils.ouvrirEditionRetroObservations());
-const enregistrer = (page) => page.evaluate(() => window.travauxOutils.enregistrerRetroObservations());
+// L'écriture finie avant de rendre la main : un rechargement lancé dans les millisecondes qui suivent la devançait (31 déc. 2026).
+const enregistrer = (page) => page.evaluate(async () => { await window.travauxOutils.enregistrerRetroObservations(); await window.db.flush(); });
 
 async function poserImage(page, id, fichier) {
     await page.locator(`input[data-file-id="${id}"]`).setInputFiles(fichier);
