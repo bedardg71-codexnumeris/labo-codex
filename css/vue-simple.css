@@ -985,3 +985,15 @@
 @media (max-width: 700px) {
     .vs-jetons-duo { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Les questions communes (31 déc. 2026) : js/questions-pratique-ecran.js */
+.vs-q { padding: 14px 0 6px; border-top: 1px solid var(--bordure-claire); }
+.vs-bloc-tete + .vs-questions > .vs-q:first-child, #vs-bloc-reglages > .vs-questions > .vs-q:first-child { border-top: 0; padding-top: 0; }
+.vs-q .vs-regle { margin: 0; }
+.vs-page .vs-q-champ { display: block; max-width: none; }
+.vs-page .vs-q-champ label { display: block; margin: 0 0 4px; }
+.vs-page .vs-q-champ .controle-form { width: 100%; max-width: 420px; }
+.vs-page .vs-q-champ .vs-q-nombre { max-width: 110px; }
+.vs-page .vs-q-champ textarea.controle-form { height: auto; min-height: 60px; max-width: none; line-height: 1.5; resize: vertical; }
+.vs-q-manque:not(:empty) { font-weight: 600; }
+.vs-cible-champs { padding: 4px 0 8px; }

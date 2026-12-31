@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { versLEtape } from './harness/etapes.js';
+import { repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -60,13 +61,14 @@ async function jouer(page) {
     await page.locator('input[name="vs-hybride-selection"][value="meilleurs"]').check();
     await page.fill('#vs-hybride-nombre', '2');
     await guetter(page);
-    await page.locator('#vs-hybride-creer').click();
+    await repondreEtCreer(page);
     await expect(page.locator('#simple-pratique-contenu .vc-choix', { hasText: 'Vue détaillée' })).toBeVisible();
     await expect.poll(() => page.evaluate(() => window.__vues.length)).toBeGreaterThan(0);   // le témoin a paru, sans défilement
     // Puis un réglage, la page défilée jusqu'au bas : le message de succès allonge la page sous le doigt.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
     await page.locator('#vs-reprise-offerte').check();
+    await page.locator('input[name="vs-reprise-compte"][value="meilleur"]').check();   // ↻ 31 déc. 2026 : rien n'est choisi d'avance
     const avant = await page.evaluate(() => window.__vues.length);
     await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
     await expect(page.locator('#simple-pratique-contenu .vs-succes')).toContainText('Jetons enregistrés.');

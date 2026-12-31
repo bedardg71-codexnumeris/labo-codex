@@ -92,7 +92,7 @@ describe('C · les jetons', () => {
         const p = poser(cumulative, { delai: '2', duree: '3' });
         expect([config(p).actif, config(p).delai.nombre, config(p).delai.dureeJours, config(p).reprise.nombre, config(p).repriseCiblee.actif]).toEqual([true, 2, 3, 0, false]);
         expect(hybride(p)).toBe(false);
-        expect(lus(p)).toEqual({ delai: '2', duree: '3', reprise: false, nombre: '' });
+        expect(lus(p)).toEqual({ delai: '2', duree: '3', surReprise: false, reprise: false, nombre: '' });
         expect(cumulative.jetons).toEqual({ actif: false });
     });
     it('des reprises : comptées, ou sans compter ; la pratique devient hybride ; retirées, le délai reste', () => {

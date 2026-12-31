@@ -555,7 +555,8 @@
         const max = actif && config.reprise ? config.reprise.nombre : null;
         return {
             delai: actif && config.delai.nombre > 0 ? String(config.delai.nombre) : '',
-            duree: String((config && config.delai && config.delai.dureeJours) || 2),
+            duree: actif && config.delai.nombre > 0 ? String(config.delai.dureeJours) : '',   // aucune durée proposée (31 déc. 2026)
+            surReprise: !!(config && config.delai && config.delai.surReprise === true),
             reprise: !!reprise,
             nombre: reprise && Number.isFinite(max) ? String(max) : ''
         };
@@ -580,8 +581,9 @@
         const nombre = String(j.nombre === undefined ? avant.nombre : j.nombre).trim();
         const delai = Number(j.delai) || 0;
         const duree = delai ? Number(j.duree) : Number(avant.duree);
-        const change = veut !== offerte || delai !== Number(avant.delai) || duree !== Number(avant.duree) || (veut && nombre !== avant.nombre);
-        return { veut, nombre, delai, duree, change };
+        const surReprise = j.surReprise === undefined ? avant.surReprise : j.surReprise === true;
+        const change = surReprise !== avant.surReprise || veut !== offerte || delai !== Number(avant.delai) || duree !== Number(avant.duree) || (veut && nombre !== avant.nombre);
+        return { veut, nombre, delai, duree, surReprise, change };
     }
 
     /**
@@ -590,14 +592,14 @@
      * `j.reprise` absent (« Par standards » ne règle que le délai) : ce que la pratique dit déjà des reprises reste.
      */
     function poserJetons(pratique, j, config) {
-        const { veut, nombre, delai, duree, change } = _jetonsVoulus(j, config);
+        const { veut, nombre, delai, duree, surReprise, change } = _jetonsVoulus(j, config);
         if (!change) return pratique;
         if (!delai && !veut) return poserReprise(pratique, false);
         const p = _copie(pratique);
         const bloc = _blocRegle(p.jetons) ? p.jetons : blocRepriseDeclaree();
         delete bloc.nombre;
         p.jetons = Object.assign(bloc, {
-            actif: true, nombreDelai: delai, delaiDuree: duree,
+            actif: true, nombreDelai: delai, delaiDuree: delai ? duree : bloc.delaiDuree, delaiSurReprise: surReprise,
             nombreReprise: !veut ? 0 : (_vide(nombre) ? null : Number(nombre)),
             cibleeActif: veut && bloc.cibleeActif === true
         });
@@ -624,17 +626,25 @@
         return c.reprise ? poserReprise(p, true) : p;
     }
 
+    /** Un objet en texte, ses clés en ordre : deux réglages écrits dans un autre ordre sont pareils. */
+    function _stable(v) {
+        if (Array.isArray(v)) return `[${v.map(_stable).join(',')}]`;
+        if (!v || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+        return `{${Object.keys(v).sort().map((k) => `${k}:${_stable(v[k])}`).join(',')}}`;
+    }
+
     /**
-     * Une pratique libre (qu'aucun groupe n'emploie) a-t-elle exactement les réglages choisis à l'écran de l'hybride ? Elle
-     * est alors reprise telle quelle, sans rien y écrire ; sinon une pratique neuve naît.
-     * @param {boolean} offreDesReprises - ce que la règle de déduction dit de cette pratique (`hybrideParReprises`)
+     * Une pratique libre (qu'aucun groupe n'emploie) porte-t-elle exactement les réponses de la pratique qu'on allait créer ?
+     * Elle est alors reprise telle quelle. Ne comptent pas : l'échelle qui serait née avec la neuve, ni les types et les
+     * paliers, que la personne a réglés après coup et qu'aucune question ne demande.
      */
-    function memesReglagesHybrides(pratique, choix, offreDesReprises) {
-        const c = (pratique && pratique.configuration) || {};
-        if (c.categories && c.categories.actif) return false;
-        const regle = regleStd(pratique);
-        const nombre = Math.max(1, Math.min(99, parseInt(choix.nombre, 10) || 0));
-        return regle.methode === choix.methode && (choix.methode === 'tous' || regle.nombre === nombre) && !!offreDesReprises === !!choix.reprise;
+    function memesReponses(libre, neuve) {
+        const vue = (p) => {
+            const c = Object.assign({}, p.configuration);
+            ['typesTravaux', 'forfaits'].concat(neuve.configuration.echelleId ? [] : ['echelleId']).forEach((k) => delete c[k]);
+            return _stable([p.type, c, p.jetons]);
+        };
+        return !!(libre && libre.configuration) && vue(libre) === vue(neuve);
     }
 
     /* ============================== LA PRATIQUE SE RÈGLE (principe de Grégoire, 9 nov. 2026, 19 h 39) ==============================
@@ -948,9 +958,12 @@
         return (criteres || []).filter((k) => k && k.id).map((k) => ({ id: String(k.id), texte: String(k.texte == null ? '' : k.texte), essentiel: k.essentiel === true }));
     }
 
+    /** Un poids tel que le champ le montre. Laissé tel quel, il ne change pas la cible (`ciblesReglees`). */
+    const _poidsMontre = (v) => (v == null || v === '' ? '' : window.formaterNombre(v));
+
     /** Le brouillon des cibles : l'identité, l'étiquette et les critères de chacune, dans l'ordre. */
     function brouillonDesCibles(cibles) {
-        return { cibles: (cibles || []).filter((c) => c && c.id).map((c) => ({ id: String(c.id), etiquette: c.etiquette || '', criteres: _criteresAuBrouillon(c.criteres) })) };
+        return { cibles: (cibles || []).filter((c) => c && c.id).map((c) => ({ id: String(c.id), etiquette: c.etiquette || '', enonce: c.enonce || '', poids: _poidsMontre(c.poids), terminale: c.terminale === true, criteres: _criteresAuBrouillon(c.criteres) })) };
     }
 
     /** Un brouillon neuf où la cible `index` a reçu `change(critères)` ; une cible absente laisse le brouillon tel quel. */
@@ -963,7 +976,7 @@
      *  une cible qui porte des inscriptions pose la question à l'enregistrement, comme dans l'assistant. Retirer un critère
      *  ne pose aucune question : chaque inscription garde le texte des critères qu'elle a jugés (`etatDesCriteres`). */
     const gestesCibles = {
-        ajouter: (b, id) => Object.assign({}, b, { cibles: b.cibles.concat([{ id: String(id), etiquette: '', criteres: [], neuve: true }]) }),
+        ajouter: (b, id) => Object.assign({}, b, { cibles: b.cibles.concat([{ id: String(id), etiquette: '', enonce: '', poids: '', terminale: false, criteres: [], neuve: true }]) }),
         retirer: (b, index) => (b.cibles[index] ? Object.assign({}, b, { cibles: b.cibles.filter((_, i) => i !== index) }) : b),
         critereAjouter: (b, index, id) => _avecCriteres(b, index, (ks) => ks.concat([{ id: String(id), texte: '', essentiel: false }])),
         critereRetirer: (b, index, rang) => _avecCriteres(b, index, (ks) => ks.filter((_, j) => j !== rang))
@@ -987,10 +1000,23 @@
         return brouillon.cibles.map((x) => {
             const ancienne = parId.get(x.id);
             const criteres = Array.isArray(x.criteres) ? _criteresAEcrire(x.criteres) : (ancienne ? ancienne.criteres : []);
+            const poids = ancienne && x.poids === _poidsMontre(ancienne.poids) ? ancienne.poids : poidsLu(x.poids);
+            const regle = Object.assign({ criteres }, x.enonce === undefined ? {} : { enonce: String(x.enonce).trim() }, poids > 0 ? { poids } : {}, x.terminale === undefined ? {} : { terminale: x.terminale === true });
             return ancienne
-                ? Object.assign({}, ancienne, { etiquette: String(x.etiquette).trim(), criteres })
-                : Object.assign(cibleSimple(x.id, x.etiquette, poidsNeuf), { criteres });
+                ? Object.assign({}, ancienne, { etiquette: String(x.etiquette).trim() }, regle)
+                : Object.assign(cibleSimple(x.id, x.etiquette, poidsNeuf), regle);
         });
+    }
+
+    /** Un poids écrit, à la virgule ou au point ; NaN sans nombre. */
+    function poidsLu(v) {
+        const t = String(v == null ? '' : v).trim().replace(',', '.');
+        return t ? Number(t) : NaN;
+    }
+
+    /** Un poids écrit doit être plus grand que zéro ; une cible neuve peut laisser le sien vide (elle prend celui des autres). */
+    function refusDesPoids(cibles) {
+        return cibles.some((c) => (String(c.poids == null ? '' : c.poids).trim() || !c.neuve) && !(poidsLu(c.poids) > 0)) ? { refus: 'poidsDeCible' } : null;
     }
 
     /** Les poids sont-ils égaux ? (sinon, ils ont été réglés en vue étendue : la vue simple le dit et n'y touche pas) */
@@ -1019,8 +1045,8 @@
         analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, elevesDEssai,
         trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
         pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, enPoints, pratiqueEnPoints, poserRegleEnPoints, poserInscription, ecrireInscription, estDeLaPratique, aDesResultats, cumulativeSansPoints, repriseCompte, poserRepriseCompte, totalDesPoints,
-        blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, jetonsAuBrouillon, refusDesJetons, poserJetons, nombreRetenuValide, pratiqueHybride, memesReglagesHybrides,
-        etiquettesDepuisLignes, refusDesCibles, poidsDUneCibleNeuve, cibleSimple, ciblesNeuves, brouillonDesCibles, gestesCibles, ciblesReglees, poidsEgaux,
+        blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, jetonsAuBrouillon, refusDesJetons, poserJetons, nombreRetenuValide, pratiqueHybride, memesReponses,
+        etiquettesDepuisLignes, refusDesCibles, poidsDUneCibleNeuve, cibleSimple, ciblesNeuves, brouillonDesCibles, gestesCibles, ciblesReglees, poidsEgaux, poidsLu, refusDesPoids,
         brouillonDeLaPratique, gestes, refusDesNiveaux, refusDesSpecifications, niveauxRegles, echelleReglee, niveauxChanges, poserSpecifications, NOM_ECHELLE,
         resultatsAMettreAJour, appliquerMiseAJour, colonneModifiee, poserCompte,
         aUneGrille, rangDeProduction

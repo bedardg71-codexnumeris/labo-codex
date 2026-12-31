@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { versLEtape } from './harness/etapes.js';
+import { repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -36,7 +37,7 @@ async function classeNoteeAvecUnNiveauAjoute(page, { nomDuPlusHaut = null } = {}
     // il passe par une hybride avec reprise, réglée « En niveaux », le seul chemin de l'écran vers une pratique par niveaux.
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
     await page.locator('#vs-hybride-reprise').check();
-    await page.locator('#vs-hybride-creer').click();
+    await repondreEtCreer(page);
     await page.locator('#vs-bloc-inscription [data-action="VueSimple.regler"]').click();
     await page.locator('input[name="vs-inscription"][value="niveaux"]').check();
     await page.locator('[data-action="VueSimple.enregistrerReglage"]').click();
