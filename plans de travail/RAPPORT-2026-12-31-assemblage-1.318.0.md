@@ -165,3 +165,11 @@ De 82 à 86 % pendant tout le verdict, 84 % à la fin. Garde jamais forcée.
 ## 7. Suite
 
 La fusion et la mise en ligne reviennent au fil d'assemblage. L'arbre `../labo-codex-1.318.0`, qui porte le jeton non versionné, est gardé jusqu'à la mise en ligne.
+
+## Ajout du fil d'assemblage : la ligne 253, expliquée
+
+31 déc. 2026, après le verdict. Mesuré sous Chromium, dans le nuage ; PAS reproduit sous Safari.
+
+- Après le choix de la production, l'écran « Préparer » se redessine : pendant 0,2 à 0,8 s, le bouton « Importer » est remplacé et saute de 316 px, deux fois, et la bulle le couvre quelques dizaines de millisecondes. Six passages sur six.
+- Un appui commencé avant ce redessin et levé après se perd : la fenêtre n'apparaît pas. Le clic suivant l'ouvre. Obtenu une fois avec la 1.318.0 et une fois avec la 1.317.0 (deux autres passages de la sonde ont échoué avant d'arriver là, ils ne comptent pas).
+- Donc : cause très probable de l'échec vu une fois ; déjà en ligne avec la 1.317.0 ; aucune donnée touchée. À corriger dans une version suivante (ne pas remplacer le bouton pendant l'appui).
