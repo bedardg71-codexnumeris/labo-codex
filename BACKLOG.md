@@ -2,7 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
-> **Dernier ID utilisé : #1428** (31 déc. 2026, suites de la 1.318.0 — #1428 : un appui sur « Importer » perdu pendant que l'écran se redessine).
+> **Dernier ID utilisé : #1429** (31 déc. 2026, suites de la 1.318.0 — #1429 : un appui sur « Importer » perdu pendant que l'écran se redessine).
 > **Dernier ID utilisé : #1427** (30 déc. 2026, `lot/reglages-donnees` — #1427 et `lot/reglages-preferences` — #1426, livrés en 1.317.0 ; `lot/demo-trois-groupes` — #1425 : trois groupes de démo à comparer, visé pour la 1.315 ; `lot/page-depistage` — #1424 : la page Suivi › Dépistage, visé pour la 1.315 ; `lot/moyenne-du-groupe` — #1423 : la moyenne du groupe au profil, visé pour la 1.315 ; `lot/constats` — #1422 : les constats, visé pour la 1.315 ; `lot/rai-lit-les-cibles` — #1421 : la RàI lit les cibles, visé pour la 1.315 ; `lot/profil-selon-la-famille` — #1420 : le profil selon la famille, visé pour la 1.315 ; `lot/corrections-du-profil` — #1419 : sept affirmations fausses du profil, visé pour la 1.315 ; `lot/profil-pages-vides` — #1418 : les pages vides du profil, visé pour la 1.315 ; #1417 pris le 28 déc. sans que cette ligne bouge)
 > **Dernier ID utilisé : #1416** (27 déc. 2026, `lot/navigation-onglet-animation-1.308` — #1416 : « Animation » devient un onglet principal, visé pour la 1.308 ; #1415 : « Tes outils », à composer soi-même, visé pour la 1.307 ; #1398 à #1414 pris sur les branches de la 1.305 et d'autres lots)
 > **Dernier ID utilisé : #1397** (26 déc. 2026, `assemblage/1.300.0-2026-12-26` — #1397 : le curseur perdu d'une phrase à l'autre dans un critère algorithmique, corrigé ; #1396 pris par la 1.298.0, #1392 et #1393 par des branches de la 1.304)
@@ -164,9 +164,9 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ## A faire
 
-### #1428 · « Importer » touché trop tôt après le choix de la production, 31 décembre 2026 (vu une fois au banc sous Safari, avant le verdict de la 1.318.0)
+### #1429 · « Importer » touché trop tôt après le choix de la production, 31 décembre 2026 (vu une fois au banc sous Safari, avant le verdict de la 1.318.0)
 
-- [ ] **#1428 – L'appui sur « Importer » peut rester sans effet dans « Préparer ».** Après le choix de la production, l'écran se redessine pendant 0,2 à 0,8 s : le bouton est remplacé et saute de 316 px, deux fois. Un appui commencé avant et levé après se perd ; le suivant ouvre la fenêtre. Reproduit sous Chromium avec le code de la 1.317.0 et de la 1.318.0. Aucune donnée touchée. Piste : ne pas remplacer le bouton pendant un appui (`DemarcheCadre.clicFini`). Mesures : fin de `plans de travail/RAPPORT-2026-12-31-assemblage-1.318.0.md`.
+- [ ] **#1429 – L'appui sur « Importer » peut rester sans effet dans « Préparer ».** Après le choix de la production, l'écran se redessine pendant 0,2 à 0,8 s : le bouton est remplacé et saute de 316 px, deux fois. Un appui commencé avant et levé après se perd ; le suivant ouvre la fenêtre. Reproduit sous Chromium avec le code de la 1.317.0 et de la 1.318.0. Aucune donnée touchée. Piste : ne pas remplacer le bouton pendant un appui (`DemarcheCadre.clicFini`). Mesures : fin de `plans de travail/RAPPORT-2026-12-31-assemblage-1.318.0.md`.
 
 ### #1427 · Réglages › Données : quatre cartes au lieu de six, 30 décembre 2026 (demandé par Grégoire ; visé pour la 1.317)
 

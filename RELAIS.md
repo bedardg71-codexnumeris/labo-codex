@@ -14,7 +14,7 @@ Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.318.0.md` (Grégoire, 
 - **Contenu** : consolidation (1.318 et 1.318.1 réunies) ; « Copier / Coller mes consignes » (411) ; skill de la production, version 4 (415) ; skills vérifiés à chaque version (412) ; niveau 0 (413) ; compteur des démarches (414) ; essais instables réparés (410).
 - **Corrigé à l'assemblage** : la pondération effacée ; un niveau choisi avant que la copie soit posée, dans Évaluer ; un clic perdu quand deux appuis se suivent de moins de 50 ms dans les démarches.
 - **Verdict** : 3 038 essais, 3 028 verts, 9 au second essai, 1 rouge connu, 0 neuf, 96 sautés. Vitest 17 716. Deux redémarrages.
-- **DÉFAUT CONNU, déjà en 1.317.0** : #1428, « Importer » touché trop tôt.
+- **DÉFAUT CONNU, déjà en 1.317.0** : #1429, « Importer » touché trop tôt.
 - **À surveiller**, un premier essai rouge chacun, cause non établie : `parcours-8-commentaires:591`, `tableau-blanc-rangement:337`.
 - **BACKLOG** : #1345, #1352 et #1357 fermées. Échecs connus du Mac : de 19 à 2.
 - **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
