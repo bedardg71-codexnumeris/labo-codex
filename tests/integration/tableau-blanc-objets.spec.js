@@ -807,11 +807,27 @@ test.describe('tableau blanc · ce qui ne doit pas se perdre', () => {
         expect((await pris(page)).sort()).toEqual(['f1', 'f2']);
         await toucher(page, 250, 300);   // dans la vidéo, hors des deux formes
         expect(await pris(page)).toEqual([]);
+        await page.evaluate(() => {
+            window.__s = []; let avant = '';
+            const photo = () => {
+                const sc = document.querySelector('#model-tableau-scene'); const parts = [];
+                for (let n = sc; n && n !== document.documentElement; n = n.parentElement) {
+                    let h = 0; const noms = [];
+                    for (let f = n.previousElementSibling; f; f = f.previousElementSibling) { const r = f.getBoundingClientRect(); if (r.height) { h += r.height; noms.push((f.id || String(f.className).split(' ')[0] || f.tagName) + ':' + Math.round(r.height * 10) / 10); } }
+                    const r = n.getBoundingClientRect();
+                    parts.push((n.id || String(n.className).split(' ')[0] || n.tagName) + '@' + Math.round(r.top * 10) / 10 + ' st' + n.scrollTop + (noms.length ? ' [' + noms.join(' ') + ']' : ''));
+                }
+                return parts.join(' | ') + ' | sy' + scrollY;
+            };
+            (function image() { const y = document.querySelector('#model-tableau-scene').getBoundingClientRect().top; const c = photo(); if (c !== avant) { window.__s.push(Math.round(performance.now()) + ' y=' + y + ' :: ' + c); avant = c; } requestAnimationFrame(image); })();
+            ['pointerdown', 'pointerup'].forEach((n) => window.addEventListener(n, () => { const c = photo(); window.__s.push(Math.round(performance.now()) + ' ' + n + ' :: ' + (c === avant ? 'pareil' : c)); avant = c; }, true));
+        });
         await page.evaluate(() => { window.__j = []; ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'scroll', 'resize'].forEach((n) => window.addEventListener(n, (e) => { const r = document.querySelector('#model-tableau-scene').getBoundingClientRect(); window.__j.push([Math.round(performance.now()), n, e.clientX, e.clientY, e.buttons, Math.round(r.x * 10) / 10, Math.round(r.y * 10) / 10, window.modelisation.tableauOuvert().moteur.selection().map((o) => o.id).join('+')].join(' ')); }, true)); });
         await glisser(page, [200, 100], [220, 140]);
-        if ((await objets(page))[0].x1 !== 120) console.log('SONDE 793 ROUGE\n' + (await page.evaluate(() => window.__j)).join('\n'));
+        if ((await objets(page))[0].x1 !== 120) console.log('SONDE 793 ROUGE\n' + (await page.evaluate(() => window.__j)).join('\n') + '\nPLACES\n' + (await page.evaluate(() => window.__s)).join('\n'));
         else if (process.env.SONDE_VERT) console.log('SONDE 793 vert\n' + (await page.evaluate(() => window.__j)).join('\n'));
         await toucher(page, 500, 150);
+        if ((await pris(page)).join() !== 'f2') console.log('SONDE 793 ROUGE f2\nPLACES\n' + (await page.evaluate(() => window.__s)).join('\n'));
         await page.keyboard.press('Delete');
         await attendreEnregistre(page);
         const ecrits = (await base(page)).contenus[id].objets;
