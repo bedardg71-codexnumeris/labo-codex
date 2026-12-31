@@ -53,6 +53,10 @@ async function recharger(page) {
 async function ouvrirLOutil(page) {
     await page.evaluate(() => { afficherSection('animation'); });
     await expect(page.locator('#model-toolbar')).toBeVisible();
+    // La section glisse 0,3 s en arrivant (`apparition`) : la scène descend de 17 px, puis revient. Un geste fait pendant ce
+    // temps tombait à côté de l'objet visé (Mac de GitHub, WebKit 27.2 : 10 rouges sur 230). Personne n'agit si tôt : on attend
+    // la fin de l'animation, pas un délai.
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.animationName === 'apparition').map((a) => a.finished.catch(() => {}))));
 }
 
 /** Ce que la base porte : les fiches du trimestre, et le contenu de chaque tableau. */
@@ -807,23 +811,8 @@ test.describe('tableau blanc · ce qui ne doit pas se perdre', () => {
         expect((await pris(page)).sort()).toEqual(['f1', 'f2']);
         await toucher(page, 250, 300);   // dans la vidéo, hors des deux formes
         expect(await pris(page)).toEqual([]);
-        await page.evaluate(() => {
-            window.__s = [];
-            const t = () => Math.round(performance.now());
-            const sc = document.querySelector('#model-tableau-scene');
-            const etat = () => { const r = sc.getBoundingClientRect(), m = window.modelisation.tableauOuvert().moteur, f = m.fenetre(); return 'scene ' + [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(',') + ' vue ' + [f.x, f.y, f.z].map((v) => Math.round(v * 100) / 100).join(',') + ' pris[' + m.selection().map((o) => o.id).join('+') + '] deplacement=' + sc.classList.contains('tableau-en-deplacement') + ' geste=' + m.gesteEnCours(); };
-            let avant = 0;
-            (function image() { const y = Math.round(sc.getBoundingClientRect().top * 10) / 10; if (y !== avant) { window.__s.push(t() + ' y=' + y); avant = y; } requestAnimationFrame(image); })();
-            ['pointerdown', 'pointerup', 'keydown'].forEach((n) => { window.addEventListener(n, (e) => window.__s.push(t() + ' ' + n + ' AVANT ' + (e.clientX || '') + ',' + (e.clientY || '') + ' ' + etat()), true); window.addEventListener(n, () => window.__s.push(t() + ' ' + n + ' APRES ' + etat())); });
-            ['animationstart', 'animationend', 'transitionstart'].forEach((n) => document.addEventListener(n, (e) => window.__s.push(t() + ' ' + n + ' ' + (e.animationName || e.propertyName) + ' sur ' + (e.target.id || String(e.target.className).slice(0, 40))), true));
-            ['sectionAffichee', 'donnees-enregistrees', 'modeChanged'].forEach((n) => window.addEventListener(n, (e) => window.__s.push(t() + ' ' + n + ' ' + JSON.stringify(e.detail || '').slice(0, 80))));
-        });
-        await page.evaluate(() => { window.__j = []; ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'scroll', 'resize'].forEach((n) => window.addEventListener(n, (e) => { const r = document.querySelector('#model-tableau-scene').getBoundingClientRect(); window.__j.push([Math.round(performance.now()), n, e.clientX, e.clientY, e.buttons, Math.round(r.x * 10) / 10, Math.round(r.y * 10) / 10, window.modelisation.tableauOuvert().moteur.selection().map((o) => o.id).join('+')].join(' ')); }, true)); });
         await glisser(page, [200, 100], [220, 140]);
-        if ((await objets(page))[0].x1 !== 120) console.log('SONDE 793 ROUGE\n' + (await page.evaluate(() => window.__j)).join('\n') + '\nPLACES\n' + (await page.evaluate(() => window.__s)).join('\n'));
-        else if (process.env.SONDE_VERT) console.log('SONDE 793 vert\n' + (await page.evaluate(() => window.__j)).join('\n'));
         await toucher(page, 500, 150);
-        if ((await pris(page)).join() !== 'f2') console.log('SONDE 793 ROUGE f2\nPLACES\n' + (await page.evaluate(() => window.__s)).join('\n'));
         await page.keyboard.press('Delete');
         await attendreEnregistre(page);
         const ecrits = (await base(page)).contenus[id].objets;
