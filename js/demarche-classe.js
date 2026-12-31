@@ -133,7 +133,7 @@
         const heure = (nom, mot, valeur) => champ(nom, mot, `<input type="time" id="dc-${nom}-${i}" class="controle-form" value="${esc(valeur)}" data-param="${i}" data-on-change="DemarcheClasse.heureChangee">`);
         const jours = JOURS.map((j) => `<option value="${j}"${j === s.jour ? ' selected' : ''}>${j}</option>`).join('');
         return `<fieldset class="dc-seance"><legend>${esc(MOTS.seance(i + 1))}</legend>
-            ${champ('jour', MOTS.jour, `<select id="dc-jour-${i}" class="controle-form">${jours}</select>`)}
+            ${champ('jour', MOTS.jour, `<select id="dc-jour-${i}" class="controle-form vs-select">${jours}</select>`)}
             ${heure('debut', MOTS.debut, s.heureDebut)}${heure('fin', MOTS.fin, s.heureFin)}
             ${champ('periodes', MOTS.periodes, `<input type="number" id="dc-periodes-${i}" class="controle-form" min="1" max="8" step="1" inputmode="numeric" value="${s.nombrePeriodes || ''}">`)}
             ${champ('local', MOTS.local, `<input type="text" id="dc-local-${i}" class="controle-form" maxlength="30" autocomplete="off" value="${esc(s.local)}">`)}
