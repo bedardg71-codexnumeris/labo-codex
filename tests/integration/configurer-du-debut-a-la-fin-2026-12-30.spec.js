@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { repondreAuxQuestions, repondreEtCreer } from './harness/questions-de-la-pratique.js';
 import { immobile } from './harness/classe-de-banc.js';
 import { fichiersEnBaseSousWebkit } from './harness/fichiers-en-base-webkit.js';
 
@@ -59,22 +60,24 @@ async function classeEtHoraire(page) {
 }
 
 const PRATIQUES = {
-    cumulative: async (page) => { await bouton(page, 'Choisir la cumulative').click(); },
+    cumulative: async (page) => { await bouton(page, 'Choisir la cumulative').click(); await repondreEtCreer(page); },
     hybride: async (page) => {
         await bouton(page, 'Choisir l’hybride').click();
         await page.locator('#vs-hybride-reprise').check();
-        await page.locator('#vs-hybride-creer').click();
+        await repondreEtCreer(page);
         await expect(page.locator('#vs-hybride-creer')).toHaveCount(0);
     },
     standards: async (page) => {
         await bouton(page, 'Choisir l’alternative').click();
         await page.locator('[data-action="VueSimple.choisirModele"][data-param="par-standards"]').click();
         await page.locator('#vs-cibles-lignes').fill('Dégager le propos\nAppuyer une idée');
+        await repondreAuxQuestions(page);
         await page.locator('[data-action="VueSimple.creerParStandards"]').click();
     },
     specifications: async (page) => {
         await bouton(page, 'Choisir l’alternative').click();
         await page.locator('[data-action="VueSimple.choisirModele"][data-param="SPE-simple"]').click();
+        await repondreEtCreer(page);
     }
 };
 

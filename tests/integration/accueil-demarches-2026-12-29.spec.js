@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { repondreAuxQuestions, repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 // =======================================================================
 // « TES DÉMARCHES (ÉTAPE PAR ÉTAPE) » À L'ACCUEIL — 29 DÉCEMBRE 2026 (accueil unique, lots A et B)
@@ -57,6 +58,7 @@ async function creerLaPratique(page) {
     await page.locator('#simple-pratique-contenu').getByText('Choisir l’alternative').click();
     await page.getByText('Choisir les standards').click();
     await page.locator('#simple-pratique-contenu textarea').first().fill('Analyser un texte\nRédiger');
+    await repondreAuxQuestions(page);
     await page.getByText('Créer ma pratique').click();
     await expect(page.locator('#vs-bloc-cibles')).toBeVisible();
 }
@@ -131,6 +133,7 @@ test('cumulative : le premier résultat inscrit coche « Résultats » et rempli
     await collerLaListe(page);
     await suivante(page).click();
     await page.getByText('Choisir la cumulative').click();
+    await repondreEtCreer(page);
     await suivante(page).click();
     await page.locator('#vs-tableau-hote [data-action="VueSimple.ouvrirProduction"]').first().click();
     await expect(suivante(page)).toHaveCount(0);   // le formulaire a son bouton plein
