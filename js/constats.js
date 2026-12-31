@@ -196,14 +196,14 @@
     }
 
     /**
-     * D5 : les séances où l'élève est présent·e depuis sa dernière trace. 0 quand, sur la même période, le groupe n'a eu ni
-     * travail dû ni trace : le silence est alors celui du cours, pas celui de l'élève. Pure.
+     * D5 : les séances où l'élève est présent·e depuis sa dernière trace. 0 quand, sur la même période, personne du
+     * groupe n'a laissé de trace, même si un travail était dû (Grégoire, 31 déc. 2026) : le silence est alors celui du cours. Pure.
      */
-    function compterSeancesSansTrace(seances, traces, tracesDuGroupe, echeances, aujourdhui) {
+    function compterSeancesSansTrace(seances, traces, tracesDuGroupe, aujourdhui) {
         const passees = (liste) => liste.filter((d) => d <= aujourdhui);
         const derniere = passees(traces).sort().pop() || '';
         const depuis = (d) => d > derniere;
-        if (!passees(tracesDuGroupe).some(depuis) && !passees(echeances).some(depuis)) return 0;
+        if (!passees(tracesDuGroupe).some(depuis)) return 0;
         return seances.filter((s) => depuis(s.date) && s.periodesPresentes > 0).length;
     }
 
@@ -270,6 +270,7 @@
             echeances: new Map(productions.map((p) => [p.id, window.obtenirEcheanceEffective(p, groupeCours)]).filter(([, e]) => e.assignee && e.date).map(([id, e]) => [id, _jour(e.date)])),
             resultats: _resultatsParEleve(evaluations, productions),
             seances: window.seancesSaisiesParEleve(),
+            notees: new Set(evaluations.filter((e) => e && window.evaluationCompteCommeRemise(Object.assign({}, e, { verrouillee: true }), evaluations)).map((e) => `${e.etudiantDA}|${e.productionId}`)),
             traces,
             tracesDuGroupe: obtenirEtudiantsCoursActif().flatMap((e) => traces.get(String(e.da)) || []),
             seuils: { reussite: window.ligneDeReussite(reperes), maitrise: reperes.maitrise },
@@ -292,13 +293,15 @@
 
     /**
      * Le détail même de l'indice C (`obtenirDetailsCompletion`), sans les travaux dont l'échéance n'est pas passée : ils ne sont
-     * pas « non remis ». L'indice C, lui, ne change pas.
+     * pas « non remis ». L'indice C, lui, ne change pas. Un travail noté sans être verrouillé est remis (31 déc. 2026) : dire
+     * « non remis » d'une copie qui porte une note serait faux.
      */
     function _travauxDe(da, fonds) {
         const details = window.obtenirDetailsCompletion(da);
         if (!details || !Array.isArray(details.productions)) return null;
-        const dus = details.productions.filter((p) => p.remis || !(fonds.echeances.get(p.id) > fonds.aujourdhui));
-        return { remis: dus.filter((p) => p.remis).length, total: dus.length };
+        const remis = (p) => p.remis || fonds.notees.has(`${da}|${p.id}`);
+        const dus = details.productions.filter((p) => remis(p) || !(fonds.echeances.get(p.id) > fonds.aujourdhui));
+        return { remis: dus.filter(remis).length, total: dus.length };
     }
 
     /**
@@ -317,7 +320,7 @@
             cibles: window.ciblesPourLesConstats(da, fonds.nombres),
             seuils: fonds.seuils,
             seances,
-            seancesSansTrace: compterSeancesSansTrace(seances, fonds.traces.get(id) || [], fonds.tracesDuGroupe, Array.from(fonds.echeances.values()), fonds.aujourdhui),
+            seancesSansTrace: compterSeancesSansTrace(seances, fonds.traces.get(id) || [], fonds.tracesDuGroupe, fonds.aujourdhui),
             mots: fonds.mots
         }, fonds.nombres));
     }

@@ -37,7 +37,7 @@
     let _lu = null;   // le texte réparti qui attend une réponse
 
     const poser = (html) => { const n = el('consignesFicheZone'); if (n) n.innerHTML = html; };
-    const dire = (mot, erreur) => { const n = el('consignesFicheRetour'); if (n) n.innerHTML = mot ? `<p class="cf-mot${erreur ? ' cf-mot--erreur' : ''}" role="${erreur ? 'alert' : 'status'}">${esc(mot)}</p>` : ''; };
+    const dire = (mot, erreur) => { const n = el('consignesFicheRetour'); if (n) n.innerHTML = mot ? `<p class="cf-mot${erreur ? ' cf-mot--erreur' : ''}" role="${erreur ? 'alert' : 'status'}">${esc(mot)}</p>` : ''; };   // security-ok: esc est echapperHtml ; le reste est fixe
     const bouton = (action, mot, plein) => `<button type="button" class="btn ${plein ? 'btn-principal' : 'btn-secondaire'}" data-action="ConsignesFiche.${action}">${esc(mot)}</button>`;
 
     /** Les trois champs, lus à l'écran : la fiche fait foi tant qu'elle est ouverte. */

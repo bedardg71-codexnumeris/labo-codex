@@ -262,6 +262,7 @@ function initialiserCodex() {
         window.auDbPret(relireEtatTardif);
     }
     _mettreAJourIndicateur();
+    window.auDbPret(function() { _direLOuvertureInterrompue().catch(function(e) { console.warn('[Codex] ouverture interrompue :', e); }); });
 
     // #230 : Rappel d'enregistrer avant de quitter si modifications non sauvegardées
     // « Effacer Luciole de cet appareil » (22 déc. 2026) : pas d'invite pendant le départ d'un effacement
@@ -1178,6 +1179,34 @@ async function _accorderLAccueil(donnees) {
     try { await window.AccueilDemarches.apresOuvertureDUnCodex(donnees); } catch (e) { console.warn('[Codex] accueil de départ :', e.message || e); }
 }
 
+/*
+ * L'OUVERTURE INTERROMPUE (30 déc. 2026, 1.318, vérification C4). L'ouverture écrit les clés du fichier une à une par-dessus celles d'ici.
+ * Un onglet fermé au milieu laissait un mélange des deux espaces, sans un mot : l'application redémarrait comme si tout allait bien, et ce
+ * mélange pouvait ensuite s'enregistrer. La marque est posée avant la première écriture et retirée à la fin ; retrouvée au démarrage (ou après
+ * un échec en cours d'écriture), elle le dit une fois. Clé `_codex_…` : propre à l'appareil, jamais dans un codex.
+ */
+const CLE_OUVERTURE_EN_COURS = '_codex_ouvertureEnCours';
+
+async function _marquerLOuvertureEnCours(nomFichier) {
+    try { await db.set(CLE_OUVERTURE_EN_COURS, { nom: String(nomFichier || ''), date: new Date().toISOString() }); } catch (e) { console.warn('[Codex] marque d\'ouverture non posée :', e.message || e); }
+}
+
+async function _oublierLOuvertureEnCours() {
+    try { await db.remove(CLE_OUVERTURE_EN_COURS); } catch (e) { console.warn('[Codex] marque d\'ouverture non retirée :', e.message || e); }
+}
+
+async function _direLOuvertureInterrompue() {
+    const marque = await db.get(CLE_OUVERTURE_EN_COURS, null);
+    if (!marque) return;
+    await uiDialogues.informer({
+        titre: 'Ouverture du codex interrompue',
+        message: `L'ouverture ${marque.nom ? `de « ${marque.nom} »` : 'de ton codex'} s'est arrêtée avant la fin. Ce que tu vois mélange tes données d'avant et celles de ce fichier.\n\nOuvre de nouveau le même codex avant de continuer : menu Codex › Ouvrir un codex. Ton fichier, lui, n'a pas changé.`,
+        preformate: true,
+        boutonSeul: true
+    });
+    await _oublierLOuvertureEnCours();
+}
+
 /**
  * Charge un Codex ZIP dans IndexedDB.
  * @param {File|Blob} fichierZip - Le fichier ZIP à charger
@@ -1327,6 +1356,9 @@ async function chargerCodex(fichierZip) {
     // #1118 (1.288, lot A) : un codex d'avant les défauts éteints garde RàI et SOLO allumés.
     _garderRaiEtSoloDUnCodexDAvant(donnees, manifeste, await db.get('preferencesUtilisateur', null));
 
+    var temoinsDAvant = await _lireLesTemoinsDAvant(donnees);
+    await _marquerLOuvertureEnCours(fichierZip.name);
+
     // #1184 : les clés `_…` restent à l'appareil, sauf la marque des archives.
     var entreesData = Object.entries(donnees).filter(_entreeEcriteALOuverture);
     let nbCles = 0;
@@ -1370,6 +1402,12 @@ async function chargerCodex(fichierZip) {
     await _drapeau684SuitLeCodex(donnees);
     await _drapeauDesModelesSuitLeCodex(donnees);
     await _effacerLeTravailAnnonce(travailDAvant, donnees);
+
+    // 2 bis. Première vérification d'écriture, AVANT la synchronisation du cache : celle-ci réémet `db-ready`, et les
+    // mises à niveau du démarrage réécrivent alors les groupes ou les productions d'un ancien codex (1.318.1, C1).
+    await db.flush();
+    var ecartsPersistance = await _verifierEcritureTemoins(donnees);
+    if (ecartsPersistance.length > 0) await _reecrireLesTemoins(donnees, ecartsPersistance);
 
     // 3. Synchroniser le cache localStorage
     _majProgression(35, 'Synchronisation du cache…');
@@ -1467,15 +1505,14 @@ async function chargerCodex(fichierZip) {
     // pas (ou une copie périmée qui survit en IDB) ressuscite un ancien état
     // au prochain rechargement — ça ne doit JAMAIS passer sous silence.
     _majProgression(96, 'Vérification de la persistance…');
+    // 1.318.1 (C1) : une clé que la mise à niveau vient de réécrire diffère du fichier sans être périmée. La « corriger »
+    // annulait la mise à niveau, parfois pour toujours (la pratique d'un codex de la 1.0). Est périmé ce qui manque ou ce qui
+    // est redevenu l'état d'AVANT l'ouverture, le cas de l'incident.
     await db.flush();
-    var ecartsPersistance = await _verifierEcritureTemoins(donnees);
+    ecartsPersistance = await _verifierEcritureTemoins(donnees, null, temoinsDAvant);
     if (ecartsPersistance.length > 0) {
         // Une seule retentative ciblée, puis alerte honnête.
-        console.warn('[Codex] Persistance non confirmée pour : ' + ecartsPersistance.join(', ') + ' — retentative.');
-        for (var ep = 0; ep < ecartsPersistance.length; ep++) {
-            await db.set(ecartsPersistance[ep], donnees[ecartsPersistance[ep]]);
-        }
-        await db.flush();
+        await _reecrireLesTemoins(donnees, ecartsPersistance);
         ecartsPersistance = await _verifierEcritureTemoins(donnees, ecartsPersistance);
     }
     if (ecartsPersistance.length > 0) {
@@ -1545,6 +1582,7 @@ async function chargerCodex(fichierZip) {
     _etat.manifeste = manifeste;
     _sauvegarderEtat();
     _mettreAJourIndicateur();
+    await _oublierLOuvertureEnCours();
 
     const duree = Math.round(performance.now() - debut);
     const stats = {
@@ -2862,6 +2900,148 @@ function _fenetreModeleAnterieur(detection, geste, nomFichier, noms) {
     };
 }
 
+/*
+ * 1.318.1, C3 (31 déc. 2026) — le même cours créé SÉPARÉMENT sur deux appareils. Chaque appareil a donné son propre
+ * identifiant au cours, au groupe et aux productions : la fusion gardait deux cours « Philosophie », deux groupes 1,
+ * et la note d'un élève tombait dans un groupe où il n'est pas. La garde le voit ; quand un cours porte le même sigle
+ * et le même nom des deux côtés, elle propose de les RELIER. Rien n'est relié sans la réponse de la personne.
+ */
+
+/** Un texte pour comparer deux noms : sans accents, sans majuscules, espaces réduits. */
+function _nomAComparer(texte) {
+    return String(texte === null || texte === undefined ? '' : texte).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/** Pose dans `ids` l'identifiant de là-bas vers celui d'ici, quand UN SEUL élément de chaque côté porte la même signature. */
+function _apparierLesSeuls(ids, ici, labas, signer) {
+    function parSignature(liste) {
+        var par = new Map();
+        (Array.isArray(liste) ? liste : []).forEach(function(x) {
+            var s = _aUnId(x) ? signer(x) : '';
+            if (s) par.set(s, (par.get(s) || []).concat([x]));
+        });
+        return par;
+    }
+    var dIci = parSignature(ici);
+    parSignature(labas).forEach(function(eux, s) {
+        var nous = dIci.get(s) || [];
+        if (eux.length === 1 && nous.length === 1 && eux[0].id !== nous[0].id) ids.set(String(eux[0].id), String(nous[0].id));
+    });
+}
+
+/**
+ * Ce qui se relierait entre l'espace et l'autre codex (fonction pure) : les cours des trimestres suspects qui portent
+ * le même sigle et le même nom, puis leurs groupes de même numéro, leurs productions de même titre et de même type,
+ * et l'évaluation unique d'un même élève pour une même production. Un nom porté deux fois du même côté ne relie rien.
+ * @returns {null|{ids: Map<string, string>, cours: string[], trimestres: string[]}} null si aucun cours ne se relie
+ */
+function _aRelier(local, externe, suspects) {
+    var ids = new Map();
+    var parmi = function(liste, permis) { return (Array.isArray(liste) ? liste : []).filter(function(c) { return c && permis[c.id]; }); };
+    var permisIci = {}, permisLabas = {};
+    suspects.forEach(function(sus) {
+        sus.locaux.forEach(function(id) { permisIci[id] = true; });
+        sus.externes.forEach(function(id) { permisLabas[id] = true; });
+    });
+    _apparierLesSeuls(ids, parmi(local.cours, permisIci), parmi(externe.cours, permisLabas), function(c) {
+        var nom = _nomAComparer(c.nomCours), sigle = _nomAComparer(c.codeCours);
+        return nom || sigle ? sigle + '|' + nom : '';
+    });
+    if (ids.size === 0) return null;
+    var dici = Array.from(ids.values());
+    var leCours = function(x) { return ids.get(String(x.coursId)) || (dici.indexOf(String(x.coursId)) !== -1 ? String(x.coursId) : ''); };
+    suspects.forEach(function(sus) {
+        var liste = function(source, nom) { return source[sus.trimestre + '_' + nom]; };
+        _apparierLesSeuls(ids, liste(local, 'groupesCours'), liste(externe, 'groupesCours'), function(g) {
+            return leCours(g) && g.groupeNum ? leCours(g) + '|' + String(g.groupeNum).replace(/^0+(?=.)/, '') : '';
+        });
+        _apparierLesSeuls(ids, liste(local, 'productions'), liste(externe, 'productions'), function(p) {
+            var titre = _nomAComparer(p.titre);
+            return leCours(p) && titre ? leCours(p) + '|' + (p.type || '') + '|' + titre : '';
+        });
+        _apparierLesSeuls(ids, liste(local, 'evaluationsSauvegardees'), liste(externe, 'evaluationsSauvegardees'), function(e) {
+            return leCours(e) && e.etudiantDA && e.productionId
+                ? e.etudiantDA + '|' + (ids.get(String(e.productionId)) || e.productionId) : '';
+        });
+    });
+    return {
+        ids: ids,
+        cours: local.cours.filter(function(c) { return c && dici.indexOf(String(c.id)) !== -1; })
+            .map(function(c) { return c.nomCours || c.codeCours; }),
+        trimestres: suspects.map(function(sus) { return sus.trimestre; })
+    };
+}
+
+/** Les données de l'autre codex avec les identifiants d'ici, dans les valeurs comme dans les clés qui les portent. */
+function _avecLesIdsDIci(donnees, ids) {
+    var motifs = Array.from(ids.keys()).sort(function(a, b) { return b.length - a.length; })
+        .map(function(id) { return id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    var motif = new RegExp('(^|[^A-Za-z0-9])(' + motifs.join('|') + ')(?![A-Za-z0-9])', 'g');
+    return JSON.parse(JSON.stringify(donnees).replace(motif, function(tout, avant, id) { return avant + ids.get(id); }));
+}
+
+/** La question posée quand des cours du même nom peuvent être reliés. */
+function _fenetreDesCoursARelier(liens, nomFichier, noms) {
+    var pluriel = liens.cours.length > 1;
+    var trimestre = _trimestreEnMots(liens.trimestres[0], noms);
+    return {
+        titre: pluriel ? 'Les mêmes cours, créés sur deux appareils ?' : 'Le même cours, créé sur deux appareils ?',
+        message: (nomFichier ? 'Fichier : « ' + nomFichier + ' ».\n\n' : '') +
+            (trimestre && liens.trimestres.length === 1 ? 'Pour ' + trimestre + ', ce' : 'Ce') + ' fichier et ton espace ont chacun ' +
+            liens.cours.map(function(c) { return '«\u00a0' + c + '\u00a0»'; }).join(', ') + ', créé' + (pluriel ? 's' : '') + ' séparément.\n\n' +
+            '« Relier » en fait ' + (pluriel ? 'les mêmes cours' : 'un seul cours') + ' : les groupes de même numéro et les productions de même titre sont reliés aussi. ' +
+            'Ce qui diffère te sera montré avant la fusion.\n\n« Annuler » ne touche à rien.',
+        texteConfirmer: 'Relier'
+    };
+}
+
+/**
+ * La garde du modèle antérieur, à la fusion (#335, lot A) : pose la question qui convient et, si les cours sont reliés,
+ * met les identifiants d'ici dans `externe.donnees`.
+ * @returns {Promise<boolean>} false si la personne annule
+ */
+async function _passerLaGardeALaFusion(externe, local, nomFichier) {
+    var detection = _detecterModeleAnterieur(externe.donnees, externe.manifeste || null);
+    if (!detection) return true;
+    _masquerProgression();
+    var noms = _nomsPourLaGarde(externe.donnees);
+    var liens = _aRelier(local, externe.donnees, detection.suspects);
+    var fenetre = liens ? _fenetreDesCoursARelier(liens, nomFichier, noms) : _fenetreModeleAnterieur(detection, 'fusionner', nomFichier, noms);
+    if (!(await uiDialogues.confirmerAction({
+        titre: fenetre.titre,
+        message: fenetre.message,
+        texteConfirmer: fenetre.texteConfirmer,
+        variante: liens ? 'primaire' : 'danger',
+        preformate: true
+    }))) return false;
+    if (liens) externe.donnees = _avecLesIdsDIci(externe.donnees, liens.ids);
+    return true;
+}
+
+/** Les clés témoins présentes dans un jeu de données : `trimestres` et, par trimestre, le cœur du modèle. */
+function _clesTemoins(donnees) {
+    var suffixes = ['productions', 'evaluationsSauvegardees', 'groupesCours', 'groupeEtudiants'];
+    return Object.keys(donnees).filter(function(k) {
+        return k === 'trimestres' || suffixes.some(function(s) { return k.endsWith('_' + s); });
+    });
+}
+
+/** Les témoins tels qu'ils sont à l'appareil avant l'ouverture, en JSON : c'est à eux qu'on reconnaît une copie périmée. */
+async function _lireLesTemoinsDAvant(donnees) {
+    var avant = {};
+    var cles = _clesTemoins(donnees);
+    for (var i = 0; i < cles.length; i++) avant[cles[i]] = JSON.stringify(await db.get(cles[i], null));
+    return avant;
+}
+
+/** Une retentative ciblée sur les témoins que la relecture n'a pas confirmés. */
+async function _reecrireLesTemoins(donnees, cles) {
+    console.warn('[Codex] Persistance non confirmée pour : ' + cles.join(', ') + ' — retentative.');
+    for (var i = 0; i < cles.length; i++) await db.set(cles[i], donnees[cles[i]]);
+    await db.flush();
+}
+
 /**
  * Vérifie que les clés TÉMOINS du modèle relues depuis le stockage persistant
  * correspondent à ce qui vient d'être écrit (#335 Lot C, 11 juin 2026).
@@ -2875,31 +3055,22 @@ function _fenetreModeleAnterieur(detection, geste, nomFichier, noms) {
  *
  * @param {Object} donnees - dataset qui vient d'être écrit (état attendu)
  * @param {string[]} [cibles] - restreindre la vérification à ces clés
+ * @param {Object} [avant] - les témoins d'avant l'ouverture (JSON) ; une valeur présente, différente du fichier ET
+ *        différente d'avant vient de la mise à niveau : ce n'est pas un écart
  * @returns {Promise<string[]>} clés dont la relecture ne correspond pas
  */
-async function _verifierEcritureTemoins(donnees, cibles) {
-    var SUFFIXES_TEMOINS = ['productions', 'evaluationsSauvegardees', 'groupesCours', 'groupeEtudiants'];
-    var temoins;
-    if (Array.isArray(cibles)) {
-        temoins = cibles;
-    } else {
-        temoins = [];
-        if ('trimestres' in donnees) temoins.push('trimestres');
-        Object.keys(donnees).forEach(function(k) {
-            for (var i = 0; i < SUFFIXES_TEMOINS.length; i++) {
-                if (k.endsWith('_' + SUFFIXES_TEMOINS[i])) { temoins.push(k); break; }
-            }
-        });
-    }
+async function _verifierEcritureTemoins(donnees, cibles, avant) {
+    var temoins = Array.isArray(cibles) ? cibles : _clesTemoins(donnees);
     var ecarts = [];
     for (var j = 0; j < temoins.length; j++) {
         var cleTemoin = temoins[j];
         if (!(cleTemoin in donnees)) continue;
         try {
             var relu = await db.get(cleTemoin, null);
-            if (JSON.stringify(relu) !== JSON.stringify(donnees[cleTemoin])) {
-                ecarts.push(cleTemoin);
-            }
+            var texteRelu = JSON.stringify(relu);
+            if (texteRelu === JSON.stringify(donnees[cleTemoin])) continue;
+            if (avant && relu !== null && texteRelu !== avant[cleTemoin]) continue;
+            ecarts.push(cleTemoin);
         } catch (e) {
             // Une lecture qui ÉCHOUE est un écart : on ne peut pas confirmer.
             console.warn('[Codex] Relecture impossible pour ' + cleTemoin + ' :', e.message || e);
@@ -4399,7 +4570,7 @@ function _decrireLElement(c, local, externe) {
     var noms = _nomsDeLElement(c.cle, e, local);
     var mots = MOTS_DES_ELEMENTS[_nomDeBase(c.cle)];
     var sujet = mots ? _majuscule(mots[0]) : _majuscule(_libelleDeLaCle(c.cle));
-    var objet = noms.production ? ' d\'« ' + noms.production + ' »' : ' — ' + (e.nomFichier || e.titre || e.nom || String(e.id));
+    var objet = noms.production ? ' d\'« ' + noms.production + ' »' : ' — ' + (e.nomFichier || e.titre || e.nom || e.nomCours || String(e.id));
     return {
         titre: sujet + objet, qui: noms.eleve,
         ici: _coteDeLElement(c.cle, eIci, eLabas, local), autre: _coteDeLElement(c.cle, eLabas, eIci, externe),
@@ -6038,20 +6209,10 @@ async function actionFusionner() {
 
     // 4. Garde de modèle antérieur (#335 Lot A) : un externe d'un modèle divergent
     // apporterait des éléments d'un autre modèle de données.
-    var detectionModeleFusion = _detecterModeleAnterieur(externe.donnees, externe.manifeste || null);
-    if (detectionModeleFusion) {
-        _masquerProgression();
-        var fenetreModeleFusion = _fenetreModeleAnterieur(detectionModeleFusion, 'fusionner', fichier && fichier.name, _nomsPourLaGarde(externe.donnees));
-        if (!(await uiDialogues.confirmerAction({
-            titre: fenetreModeleFusion.titre,
-            message: fenetreModeleFusion.message,
-            texteConfirmer: fenetreModeleFusion.texteConfirmer,
-            variante: 'danger',
-            preformate: true
-        }))) {
-            notifications.warning('Fusion annulée', 'Ton espace de travail n\'a pas été modifié.');
-            return;
-        }
+    // 1.318.1, C3 : le même cours créé sur deux appareils peut y être relié.
+    if (!(await _passerLaGardeALaFusion(externe, donneesLocales, fichier && fichier.name))) {
+        notifications.warning('Fusion annulée', 'Ton espace de travail n\'a pas été modifié.');
+        return;
     }
 
     // 4 bis. 1.299, lot B (décision de Grégoire, 23 déc. 2026) : le travail fait avant tout trimestre est GARDÉ. L'espace
@@ -6711,6 +6872,7 @@ window.Codex = {
     _verifierEcritureTemoins: _verifierEcritureTemoins,
     _detecterModeleAnterieur: _detecterModeleAnterieur,
     _fenetreModeleAnterieur: _fenetreModeleAnterieur,
+    _aRelier: _aRelier, _avecLesIdsDIci: _avecLesIdsDIci,   // 1.318.1, C3
     _codexPlusRecentQueLApp: _codexPlusRecentQueLApp,   // hors ligne, lot 1
     _compterEvaluationsDepuis: _compterEvaluationsDepuis,
     _direCopiesEvalueesDepuis: _direCopiesEvalueesDepuis,

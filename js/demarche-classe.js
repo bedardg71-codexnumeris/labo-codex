@@ -176,6 +176,7 @@
         if (probleme) { cadre.dire('dc-retour', MOTS[probleme.cause](probleme.rang), true); return; }
         const { groupe } = etat();
         if (!groupe || !(await window.creerHoraireDuGroupeV2(groupe.id, _brouillon))) { cadre.dire('dc-retour', MOTS.echec, true); return; }
+        await window.peuplerDropdownGroupeCoursActif();   // l'en-tête dit l'horaire du groupe sans attendre un rechargement
         _brouillon = [seanceVide()];
         rendre();
         window.scrollTo(0, 0);

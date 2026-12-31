@@ -138,3 +138,18 @@ describe('#1059 — l\'import d\'un fichier texte dans une cartouche déjà cré
         ]);
     });
 });
+
+// 30 déc. 2026 (1.318) : la réponse d'une IA copiée de la conversation perd ses astérisques, ou garde puces, titres et bloc de code.
+describe('une réponse d\'IA recopiée dans un fichier texte', () => {
+    const { lireCommentairesTexte: lire } = chargerScript('js/cartouches.js', { document: { addEventListener() {}, getElementById: () => null } });
+    const deux = { CR_1_I: 'Un.', CR_2_M: 'Deux.' };
+    it.each([
+        ['sans astérisques', '1.1 Pertinence des thèmes (I) : Un.\n\nFrançais écrit (langue) (M) : Deux.'],
+        ['en puces', '- **1.1 Pertinence des thèmes (I)** : Un.\n• Français écrit (langue) (M) : Deux.'],
+        ['en titres', '### 1.1 Pertinence des thèmes (I)\n\nUn.\n\n### Français écrit (langue) (M)\n\nDeux.'],
+        ['dans un bloc de code', '```markdown\n**1.1 Pertinence des thèmes (I)** : Un.\n**Français écrit (langue) (M)** : Deux.\n```'],
+        ['avec un tiret à la place des deux-points', '**1.1 Pertinence des thèmes (I)** – Un.\n**Français écrit (langue) (M)** — Deux.']
+    ])('%s : les deux commentaires, sans signe de plus', (_, texte) => expect(lire(texte, CRITERES, NIVEAUX).commentaires).toEqual(deux));
+    it('une phrase qui ressemble à une étiquette reste du texte', () =>
+        expect(lire('**1.1 Pertinence des thèmes (I)** : Un.\nVois la règle (M) : elle suffit.', CRITERES, NIVEAUX).commentaires).toEqual({ CR_1_I: 'Un. Vois la règle (M) : elle suffit.' }));
+});

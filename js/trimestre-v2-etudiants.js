@@ -1397,6 +1397,7 @@ function lireEnteteListeEtudiants(colonnes) {
 function lireFormatListeEtudiants(contenu) {
     let entete = null;
     let largeur = 0;
+    let daEnTete = true;
     String(contenu || '').split('\n').forEach(ligne => {
         if (!ligne.trim()) return;
         const colonnes = decouperLigneCollee(ligne);
@@ -1406,7 +1407,10 @@ function lireFormatListeEtudiants(contenu) {
         }
         if (_estLigneEnteteListe(colonnes)) return;
         if (colonnes.length > largeur) largeur = colonnes.length;
+        if (!/^\d{7}$/.test(colonnes[0])) daEnTete = false;
     });
+    // DA, nom, prénom : la liste que « Mettre ta classe en place » accepte déjà (30 déc. 2026). Avant, « Aucune donnée valide trouvée ».
+    if (!entete && largeur === 3 && daEnTete) entete = { da: 0, nom: 1, prenom: 2 };
     return { entete, placeSA: largeur >= 7 ? 6 : 5 };
 }
 
@@ -1421,7 +1425,7 @@ function _ouiDeListe(valeur, mots) {
 
 /**
  * Lit une liste collée (Omnivox, tableur, notre propre export) et rend les fiches à importer. Pure ;
- * les lignes de moins de quatre colonnes sont ignorées, comme avant. Partagée avec le sous-onglet
+ * les lignes de moins de quatre colonnes (trois, quand la place de chacune est connue) sont ignorées. Partagée avec le sous-onglet
  * Rencontres, qui lit ligne par ligne et passe le `format` de la liste entière.
  * @param {string} contenu
  * @param {{entete: Object<string, number>|null, placeSA: number}} [format] - celui de `lireFormatListeEtudiants(contenu)` par défaut
@@ -1440,7 +1444,7 @@ function analyserListeEtudiantsCollee(contenu, format) {
         // #872 (15 sept. 2026) : une ligne d'en-tête n'est pas un élève. Notre propre export commence
         // par « DA,Groupe,Nom,… » : le réimporter créait un élève du groupe « Groupe ».
         if (_estLigneEnteteListe(colonnes)) return;
-        if (colonnes.length >= 4) {
+        if (colonnes.length >= (f.entete ? 3 : 4)) {
             fiches.push({
                 da: lire(colonnes, 'da'),
                 groupe: normaliserNumeroGroupe(lire(colonnes, 'groupe') || '00001'),   // L-9 : padé à l'écriture

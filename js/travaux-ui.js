@@ -1152,7 +1152,7 @@
                     if (sansProduction > 0) {
                         return `<div class="info-box info-box--attention" style="margin-top: 12px;">
                             <img src="icons/luciole/avertissement.svg" alt="" class="alerte-icone"> ${sansProduction} ${window.pluriel(sansProduction, 'fichier', 'fichiers')} ${window.pluriel(sansProduction, "n'est associé", 'ne sont associés')} à aucune production.
-                            Vérifie que les productions ont été créées dans « Productions étudiantes » (onglet Conception).
+                            Vérifie que les productions ont été créées dans Conception › Productions.
                         </div>`;
                     }
                     return '';
@@ -3334,6 +3334,17 @@
     }
 
     /**
+     * 31 déc. 2026 : une copie touchée dès l'arrivée dans Annoter, pendant que la page se construit encore. La bande est
+     * refaite avant que la copie s'affiche (`getFichierActuel` ne la dit pas encore ouverte) : elle restait sans copie
+     * active, sans « EN COURS » ni « Incomplet ». Son étiquette est reprise une fois la copie à l'écran.
+     */
+    function _remarquerCopieOuverte(fichier) {
+        if (!fichier) return;
+        const badge = document.querySelector(`.annot-toolbar-fichiers .annot-badge[data-fichier-id="${CSS.escape(String(fichier.id))}"]`);
+        if (badge && !badge.classList.contains('actif')) _marquerBadgeOuvert(badge);
+    }
+
+    /**
      * Vue Archivage (16 nov. 2026) — les élèves que l'Export Léa laisse de côté pour une production, faute de
      * verrou. UNE source : `travauxArchivage.selectionnerEvaluationsLea(...).nonVerrouillees`, celle du compteur
      * et de l'export ; la grille ne rejuge pas le verrou de son côté (reprise non verrouillée, doublon divergent).
@@ -4122,6 +4133,7 @@
 
             // Vérifier la résolution fichier→évaluation pour détecter les ambiguïtés
             const fichierOuvert = travauxVisionneuse.getFichierActuel && travauxVisionneuse.getFichierActuel();
+            _remarquerCopieOuverte(fichierOuvert);
             if (fichierOuvert && typeof travauxResolution !== 'undefined') {
                 travauxResolution.trouverEvaluationPourFichier(fichierOuvert);
                 const avert = travauxResolution.dernierAvertissement && travauxResolution.dernierAvertissement();
@@ -4797,7 +4809,7 @@
             bandeauDAInconnu = '<div class="travaux-bandeau-da-inconnu">'
                 + '<p><strong>DA sans étudiant·e dans ce groupe :</strong></p>'
                 + '<ul>' + lignesDI + '</ul>'
-                + '<p class="texte-muted u-texte-petit">Le DA lu dans ces noms de fichiers ne correspond à aucun·e étudiant·e inscrit·e dans le groupe-cours actif. Les fichiers seront importés et apparaîtront dans la liste des évaluations comme non associés, sans note possible. Vérifiez le DA dans le nom du fichier, ou basculez sur le groupe-cours auquel appartiennent ces étudiant·es.</p>'
+                + '<p class="texte-muted u-texte-petit">Le DA lu dans ces noms de fichiers ne correspond à aucun·e étudiant·e inscrit·e dans le groupe-cours actif. Les fichiers seront importés et apparaîtront dans la liste des évaluations comme non associés, sans note possible. Vérifie le DA dans le nom du fichier, ou bascule sur le groupe-cours auquel appartiennent ces étudiant·es.</p>'
                 + '</div>';
         }
 
@@ -6541,6 +6553,23 @@
     }
 
     /**
+     * 1.318 : la grille et « Verrouiller » n'acceptent aucun geste tant que `preRemplirEvaluation` n'a pas posé la copie. Le
+     * formulaire se montre avant elle : un niveau choisi là s'effaçait quand la copie arrivait, et sur un appareil lent ces
+     * 150 ms durent plus d'une seconde. La dernière ouverture seule rend la main ; le délai long couvre une ouverture qui échoue.
+     */
+    let _ouvertureDeCopie = 0;
+    function suspendreLaGrille() {
+        const jeton = ++_ouvertureDeCopie;
+        const zones = () => ['listeCriteresGrille1', 'btnVerrouillerEvaluation'].map((id) => document.getElementById(id)).filter(Boolean);
+        zones().forEach((n) => { n.inert = true; n.setAttribute('aria-disabled', 'true'); });
+        const rendre = () => {
+            if (jeton === _ouvertureDeCopie) zones().forEach((n) => { n.inert = false; n.removeAttribute('aria-disabled'); });
+        };
+        setTimeout(rendre, 5000);
+        return rendre;
+    }
+
+    /**
      * Pre-remplit les selects etudiant/production avec une boucle de retry
      * @param {string} da - DA de l'etudiant
      * @param {string} productionId - ID de la production
@@ -6553,6 +6582,7 @@
         }
         // #349 — l'évaluation de cette copie est verrouillée : le formulaire est figé avant le premier délai.
         if (typeof window.figerSiEvaluationVerrouillee === 'function') window.figerSiEvaluationVerrouillee(da, productionId);
+        const rendreLaGrille = suspendreLaGrille();
         let essais = 0;
         const MAX_ESSAIS = 10;
         const INTERVALLE = 150;
@@ -6562,7 +6592,7 @@
             const selectEtudiant = document.getElementById('selectEtudiantEval');
 
             if (!selectEtudiant) {
-                if (essais < MAX_ESSAIS) { setTimeout(tentative, INTERVALLE); }
+                if (essais < MAX_ESSAIS) { setTimeout(tentative, INTERVALLE); } else rendreLaGrille();
                 return;
             }
 
@@ -6592,7 +6622,7 @@
                 essaisProd++;
                 const selectProduction = document.getElementById('selectProduction1');
                 if (!selectProduction) {
-                    if (essaisProd < MAX_ESSAIS) { setTimeout(tenterProduction, INTERVALLE); }
+                    if (essaisProd < MAX_ESSAIS) { setTimeout(tenterProduction, INTERVALLE); } else rendreLaGrille();
                     return;
                 }
 
@@ -6611,8 +6641,9 @@
                     // (reprises, évaluations modifiées, etc.)
                     setTimeout(function() {
                         chargerEvaluationExistanteSiPresente(da, prodId);
+                        rendreLaGrille();
                     }, 300);
-                }
+                } else rendreLaGrille();
             }
 
             setTimeout(tenterProduction, INTERVALLE);

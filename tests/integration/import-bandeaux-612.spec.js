@@ -103,7 +103,7 @@ test('#612 · cas 1 — un DA qui n\'existe pas dans le groupe est ANNONCÉ avan
     expect(r.texteDAInconnu).toMatch(/DA sans étudiant·e dans ce groupe/);   // « étudiant·e » : #1152, lot 5
     // La règle de rédaction : la conséquence réelle, puis le geste qui la lève.
     expect(r.texteDAInconnu).toMatch(/non associés/);
-    expect(r.texteDAInconnu).toMatch(/Vérifiez le DA|basculez sur le groupe-cours/);
+    expect(r.texteDAInconnu).toMatch(/Vérifie le DA|bascule sur le groupe-cours/);
     expect(erreurs, `Erreurs console : ${erreurs.join(' | ')}`).toEqual([]);
 });
 
