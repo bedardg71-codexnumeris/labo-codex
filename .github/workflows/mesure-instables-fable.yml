@@ -14,9 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { lot: tableau-blanc-a, pw: "1.66.1", essais: "tableau-blanc-objets.spec.js:797", fois: 60 }
-          - { lot: tableau-blanc-b, pw: "1.66.1", essais: "tableau-blanc-objets.spec.js:797", fois: 60 }
-          - { lot: palette, pw: "1.66.1", essais: "palette-evaluation-un-defilement-1214.spec.js", fois: 8 }
+          - { lot: reserve, pw: "1.66.1", essais: "reserve-hors-ligne-lot-b.spec.js:336", fois: 16 }
+          - { lot: reserve, pw: "1.60.0", essais: "reserve-hors-ligne-lot-b.spec.js:336", fois: 16 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
