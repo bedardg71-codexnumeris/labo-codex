@@ -77,6 +77,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // ↻ 28 déc. 2026 (le menu au toucher du tableau de notation) — l'écran « résultats » SEUL repris, à la main : la légende dit
 // « Touche une case pour choisir le niveau » (ou « le résultat »), avant « changer ». Rien d'autre. Sous Chromium, ce banc
 // était déjà rouge avant ce lot (la référence porte « ⌘Z » et les largeurs de WebKit) : à rejouer au verdict du Mac.
+// 1.318 (30 déc. 2026) : par spécifications, les ensembles nomment les types (« Projet : 2, Examen : 1 ») au lieu de leurs identifiants
+// (« 1 : 2, 2 : 1 »), un défaut que la référence épinglait. Deux textes changés à la main dans la référence, rien d'autre.
 //
 const indexHtml = 'file://' + (process.env.INDEX_HTML || path.join(path.resolve(__dirname, '..', '..'), 'index.html'));
 const REFERENCE = path.join(__dirname, 'harness', 'vue-simple-modeles-actuels.reference.json');

@@ -100,6 +100,15 @@ describe('#335 C · _verifierEcritureTemoins (fonctionnel)', () => {
         expect(await Codex._verifierEcritureTemoins(DONNEES)).toEqual(['h2026_productions']);
     });
 
+    // 1.318.1 (C1) : la mise à niveau réécrit une clé pendant l'ouverture ; la « corriger » l'annulait.
+    it('après la mise à niveau : ni le fichier ni l\'état d\'avant, ce n\'est pas un écart ; l\'état d\'avant en reste un', async () => {
+        const avant = { h2026_groupesCours: JSON.stringify([{ id: 'GC_VIEUX' }]), h2026_productions: JSON.stringify([{ id: 'VIEUX' }]) };
+        resetStub({ ...DONNEES, h2026_groupesCours: [{ id: 'GC1', pratiqueId: 'PR1' }], h2026_productions: [{ id: 'VIEUX' }] });
+        expect(await Codex._verifierEcritureTemoins(DONNEES, null, avant)).toEqual(['h2026_productions']);
+        delete idb.h2026_groupesCours;
+        expect(await Codex._verifierEcritureTemoins(DONNEES, null, avant)).toEqual(['h2026_productions', 'h2026_groupesCours']);
+    });
+
 });
 
 describe('#335 C · câblage dans chargerCodex (sentinelle statique)', () => {
@@ -117,6 +126,15 @@ describe('#335 C · câblage dans chargerCodex (sentinelle statique)', () => {
 
     it('retentative ciblée puis re-vérification restreinte aux écarts', () => {
         expect(src).toMatch(/_verifierEcritureTemoins\(donnees, ecartsPersistance\)/);
+    });
+
+    it('une première vérification a lieu AVANT la synchronisation du cache, une seconde après, qui connaît l\'état d\'avant', () => {
+        const premiere = src.indexOf('var ecartsPersistance = await _verifierEcritureTemoins(donnees);');
+        const synchro = src.indexOf("await db.syncToLocalStorageCache();", premiere);
+        const seconde = src.indexOf('ecartsPersistance = await _verifierEcritureTemoins(donnees, null, temoinsDAvant);');
+        expect(premiere).toBeGreaterThan(-1);
+        expect(synchro).toBeGreaterThan(premiere);
+        expect(seconde).toBeGreaterThan(synchro);
     });
 
     it('échec final → alerte explicite (jamais silencieux)', () => {

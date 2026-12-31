@@ -35,7 +35,7 @@ async function chercher(page, mot) {
 const cartesSuiviVisibles = (page) => page.locator('#aide-suivi > .carte.accordeon').evaluateAll(
     (cartes) => cartes.filter((c) => c.style.display === 'block').map((c) => c.id.replace('accordeon-aide-', '')));
 
-test('#1152 lot 2c bis · la recherche trouve le profil, le report et le recalcul des captures dans le Suivi', async ({ page }) => {
+test('#1152 lot 2c bis · la recherche trouve le profil, l\'intervention et le recalcul des captures dans le Suivi', async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => {
         const m = `pageerror: ${e.message}`;
@@ -47,7 +47,7 @@ test('#1152 lot 2c bis · la recherche trouve le profil, le report et le recalcu
     await page.evaluate(() => window.afficherSection('aide'));
 
     const resultats = page.locator('#aide-recherche-resultats');
-    for (const [mot, id] of [['profil', 'profil-etudiant'], ['report', 'planifier-rai'], ['Recalculer les captures', 'snapshots']]) {
+    for (const [mot, id] of [['profil', 'profil-etudiant'], ['Contexte de l\'intervention', 'planifier-rai'], ['Recalculer les captures', 'snapshots']]) {
         await chercher(page, mot);
         await expect(resultats.locator(`button[data-param="accordeon-aide-${id}"]`), mot).toHaveCount(1);
         expect(await cartesSuiviVisibles(page), mot).toContain(id);

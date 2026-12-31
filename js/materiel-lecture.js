@@ -232,9 +232,27 @@
                 if (t) (rangees.length ? apres : avant).push(t);
             }
         });
-        if (rangees.length < 2) return null;
+        if (rangees.length < 2) return lireBarres(txt);
         return { rangees: rangees, avant: avant, apres: apres };
     };
+
+    /**
+     * Un tableau aux colonnes séparées par des barres (`| Critère | I | D |`), tel qu'une IA l'écrit quand sa mise en forme se perd en
+     * le copiant (30 déc. 2026). La ligne de tirets sous les titres n'est pas du contenu, les astérisques du gras non plus, `<br>` est un
+     * retour à la ligne. Même forme que `lireHtml`, ou null.
+     */
+    function lireBarres(txt) {
+        var rangees = [], avant = [], apres = [];
+        String(txt == null ? '' : txt).split(/\r\n|\r|\n/).map(propre).filter(Boolean).forEach(function (l) {
+            if (!/^\|.*\|$/.test(l)) { if (!/^```/.test(l)) (rangees.length ? apres : avant).push(l); return; }
+            if (/^[|\s:-]+$/.test(l) && l.indexOf('-') >= 0) return;
+            rangees.push(l.slice(1, -1).replace(/\\\|/g, SAUT).split('|').map(function (t) {
+                var texte = t.split(SAUT).join('|').replace(/\*\*/g, '').split(/<br\s*\/?>/i).map(propre).filter(Boolean).join('\n');
+                return { t: texte, span: 1, rspan: 1 };
+            }));
+        });
+        return rangees.length < 2 ? null : { rangees: rangees, avant: avant, apres: apres };
+    }
 
     /**
      * Les deux formats du presse-papiers : le HTML d'abord, le texte à tabulations en repli.

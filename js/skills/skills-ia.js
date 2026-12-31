@@ -83,14 +83,14 @@ var SECTIONS = [
         remet: 'Un texte, une ligne par critère et par niveau.',
         importe: 'Conception › Cartouches, dans une cartouche ouverte : Importer depuis un fichier texte.'
     },
-    // 30 déc. 2026 : hors de la chaîne, offerte par « Préparer une production » (js/demarche-production.js). Mots PROPOSÉS.
+    // 30 déc. 2026 : hors de la chaîne, offerte par « Préparer une production » (js/demarche-production.js) ; 31 déc. : et par Conception › Productions, accueil et fiche. Mots PROPOSÉS.
     {
         cle: 'consignes', nom: 'Consignes',
         titre: 'Préparer tes consignes avec une IA',
         phrase: 'Ce guide t\'accompagne avec l\'IA de ton choix : une question à la fois, elle t\'aide à préciser l\'objectif, la tâche et les détails d\'une production. Il ne contient aucune de tes données. Tu colles ensuite le texte qu\'elle te remet dans Luciole.',
         recoit: 'Rien d\'obligatoire : tes consignes actuelles, si tu en as.',
         remet: 'Un texte en trois parties : objectif, tâche et détails.',
-        importe: 'Accueil › Préparer une production, à l\'étape « Tes consignes ».'
+        importe: 'Conception › Productions, dans la fiche de la production : « Coller mes consignes ». Aussi dans l\'accueil, à l\'étape « Tes consignes » de « Préparer une production ».'
     }
 ];
 
@@ -195,6 +195,15 @@ function _champsEntete(lignes, fin) {
 
 function _octets(texte) {
     return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(texte).length : texte.length;
+}
+
+/**
+ * La version qu'un texte de skill annonce, par sa ligne « Version 3, 22 déc. 2026 … » ; '' s'il n'en dit rien (un skill reçu).
+ * @returns {string} « 3 (22 déc. 2026) », ou « 3 » si la ligne ne porte pas de date
+ */
+function versionDuTexte(texte) {
+    var m = /^Version (\d+)\b(?: \([^)]*\))?(?:, (\d{1,2}(?:er)? [^\s,.()]+\.? \d{4}))?/m.exec(String(texte || ''));
+    return m ? m[1] + (m[2] ? ' (' + m[2] + ')' : '') : '';
 }
 
 /** Un texte de skill recevable : la taille, puis l'en-tête. Même forme de réponse que `lireFrontmatter`. */
@@ -564,6 +573,7 @@ window.SkillsIA = {
     MOTS: MOTS,
     section: _section,
     lireFrontmatter: lireFrontmatter,
+    versionDuTexte: versionDuTexte,
     validerTexte: validerTexte,
     sansMentions: sansMentions,
     avecMentions: avecMentions,

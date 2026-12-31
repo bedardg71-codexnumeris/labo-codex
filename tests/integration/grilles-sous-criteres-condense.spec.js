@@ -81,11 +81,12 @@ test.describe('iPad', () => {
         await page.reload();
         await page.waitForFunction(() => window.dbReady === true && window.demarrageTermine === true, null, { timeout: 20000 });
         await page.evaluate(async () => { naviguerVers('conception', 'grille-criteres'); await chargerGrillePourModif('GR_BANC_SC'); });
-        await expect(noms(page, 1)).resolves.toEqual(['Situer l’œuvre fictive', 'Justifier son appréciation']);
+        await expect.poll(() => noms(page, 1)).toEqual(['Situer l’œuvre fictive', 'Justifier son appréciation']);
 
         // Réordonner, puis retirer (la confirmation du gabarit algorithmique).
         await carte(page, 1).locator('.grille-sous-critere').nth(1).locator('[data-action="deplacerSousCritereHaut"]').tap();
-        await expect(noms(page, 1)).resolves.toEqual(['Justifier son appréciation', 'Situer l’œuvre fictive']);
+        // `tap` rend la main avant que WebKit ait envoyé le clic : on attend l'ordre, on ne le lit pas une seule fois.
+        await expect.poll(() => noms(page, 1)).toEqual(['Justifier son appréciation', 'Situer l’œuvre fictive']);
         await carte(page, 1).locator('.grille-sous-critere').nth(0).locator('[data-action="supprimerSousCritere"]').tap();
         await expect.poll(async () => (await criteres(page))[1].sousCriteres.map((s) => s.nom)).toEqual(['Situer l’œuvre fictive']);
         expect(questions).toEqual(['Supprimer ce sous-critère ?']);

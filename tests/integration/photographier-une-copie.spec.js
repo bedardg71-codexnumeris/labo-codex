@@ -31,6 +31,7 @@ async function monter(page, { avecCopie = false } = {}) {
         && window.PhotoCopie && window.travauxUI && typeof window.afficherSousSection === 'function');
     await page.evaluate(({ jpeg, T, DA, avecCopie }) => {
         // security-ok: fixtures littérales du banc, aucune source externe.
+        window.db.setSync('backupNePlusRappeler', 'true');   // le rappel de sauvegarde s'ouvrait par-dessus « Envoyer » sur une machine lente (31 déc. 2026)
         const coursId = 'cours-photo';
         window.db.setSync('trimestres', [{ id: T, nom: 'Trimestre photo', annee: 2026, session: 'A', actif: true }]);
         window.trimestreActif = T;
