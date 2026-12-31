@@ -116,8 +116,13 @@ test('Optimisation : la case « Balance des blancs » vaut pour le lot ; la prod
     // C. #1271 : choisir une production pour le lot, puis « Annuler tout ».
     await page.selectOption('#pipeline-select-production', 'PROD_journal4');
     await expect.poll(() => page.evaluate(() => travauxImport.getProductionGlobale())).toBe('PROD_journal4');
-    await page.click('[data-action="travauxUI.annulerImport"]');
-    await expect(page.locator('.pipeline-col-originaux .pipeline-fichier-ligne')).toHaveCount(0);
+    // Le choix de la production redessine le pipeline un peu après : un bouton remplacé entre l'appui et le relâcher
+    // ne reçoit pas de clic. Tant que la liste n'est pas vide, on le retouche.
+    await expect(async () => {
+        const annuler = page.locator('[data-action="travauxUI.annulerImport"]');
+        if (await page.locator('.pipeline-col-originaux .pipeline-fichier-ligne').count()) await annuler.click({ timeout: 1000 });
+        await expect(page.locator('.pipeline-col-originaux .pipeline-fichier-ligne')).toHaveCount(0, { timeout: 1000 });
+    }).toPass({ timeout: 10000 });
     expect(await page.evaluate(() => travauxImport.getProductionGlobale())).toBe('');
 
     // D. Le dépôt suivant : le menu revient au choix vide, le nom du fichier propose « Journal 3 » ;
