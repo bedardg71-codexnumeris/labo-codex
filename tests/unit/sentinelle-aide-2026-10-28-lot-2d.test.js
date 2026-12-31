@@ -322,7 +322,7 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(importFenetres).toHaveLength(5);
         expect(doc.getElementById('partage-zone-depot')).not.toBeNull();
         const c = texteDe('collaboration');
-        expect(c).toContain('dans chacune des cinq fenêtres, ou la carte « Partage entre collègues » de Réglages › Données');
+        expect(c).toContain('dans chacune des cinq fenêtres, ou la carte « Partager avec des collègues » de Réglages › Données');
         expect(texteDe('partage')).toContain('Cinq ressources se partagent entre collègues : grilles, échelles, cartouches, productions et pratiques de notation.');
         // L'attribution : un seul maillon (partage-format.js) ; « Exporter pour partager » ne demande aucun nom.
         expect(lire('js', 'partage-format.js')).toContain('Chaîne d\'attribution minimale v1 : un seul maillon');

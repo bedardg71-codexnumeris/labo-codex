@@ -185,8 +185,6 @@ const TOOLTIPS = {
         'Affiche le tableau de progression des critères et les graphiques 0-100\u00a0% dans la section «Développement des habiletés» du profil individuel.',
     'pref-affichage-solo':
         'Affiche une carte avec les descriptions des niveaux cognitifs (taxonomie SOLO de Biggs & Collis). Utile pour interpréter la complexité des réponses de tes étudiant·es.',
-    'pref-navigation':
-        'Ouvre directement sur le tableau de bord au démarrage, sans passer par la page d\'accueil.',
     'pref-outils':
         'Outils disponibles pendant l\'évaluation d\'une production.',
     'pref-outils-acp':
@@ -225,14 +223,14 @@ const TOOLTIPS = {
 
     'donnees-capturer':
         'Capture immédiate de l\'état actuel des indices A-C-P. Comme prendre une photo de la situation de ton groupe à cet instant.',
-    'donnees-captures':
-        'Tes captures de suivi longitudinal et l\'export anonymisé pour la recherche en éducation.',
-    'donnees-codex':
-        'Ouvre un codex ou une configuration partagée, ou exporte ta configuration pédagogique pour la partager. Pour mettre ton travail en sûreté ou le transporter, mets ton codex à jour : menu Codex, en haut de l\'écran.',
-    'donnees-codex-ouvrir':
-        'Ouvre un codex ou une configuration partagée. Le type est détecté automatiquement.',
+    'donnees-config-ouvrir':
+        'Ouvre le fichier .json reçu d\'un·e collègue. Un codex s\'ouvre aussi ici.',
     'donnees-codex-data':
-        'Format léger sans blobs (5–30 Mo), multi-trimestres, pour la recherche longitudinale au Labo. À venir : extraction depuis tes Archives.',
+        'Format léger sans fichiers volumineux (5–30 Mo), multi-trimestres, pour la recherche longitudinale au Labo. Extrait depuis tes archives.',
+    'donnees-partage':
+        'Exporte ta configuration, ouvre celle d\'un·e collègue, ou importe une ressource partagée (fichier .luciole).',
+    'donnees-recherche':
+        'Le codex data, extrait de tes archives, et l\'export anonymisé.',
     'donnees-voute':
         'Importe les ressources partagées par tes collègues (fichiers .luciole signés). Chaque fichier est vérifié : structure, signature, continuité de la clé de la personne.',
     'donnees-config-export':
@@ -246,7 +244,7 @@ const TOOLTIPS = {
     'donnees-info-techniques':
         'Tes données restent sur ton appareil (stockage local) : elles ne sont envoyées nulle part.',
     'donnees-maintenance':
-        'Outils techniques : réinitialisation, informations de stockage et gestion avancée des ressources.',
+        'Captures de progression, réinitialisation, informations de stockage et gestion avancée des ressources.',
     'donnees-reconstruire':
         'Recalcule l\'historique des captures depuis le début. Utile après un changement de paramètres de dépistage.',
     'donnees-reinitialiser':

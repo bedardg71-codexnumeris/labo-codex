@@ -86,10 +86,9 @@
         afficherChainesEtapes: true,
         animationPoints: true,
         // Luciole (8 déc. 2026) : les traits de lucioles de l'en-tête.
-        // Les valeurs sont les choix de Grégoire ; Réglages › Préférences › Expérience visuelle les règle.
-        // Lu et écrit par main.js seul (objet complet, complété par ces défauts à la lecture).
-        luciolesEntete: { actives: true, traversee: true, irregulier: true, profondeur: true, trainee: false, nombre: 3, vitesse: 60,
-            allumage: 1.2, extinction: 2, longueur: 100, irregularite: 15, effetProfondeur: 60, intensite: 30, effacement: 4, pointe: true },
+        // Trois réglages (30 déc. 2026, Grégoire : « trop de paramètres ») : le reste du vol est fixé dans main.js.
+        // Lu et écrit par main.js seul. Les autres champs d'une valeur enregistrée avant ce jour ne sont plus lus.
+        luciolesEntete: { actives: true, nombre: 3, intensite: 30 },
         chronoEvaluation: false,
         // La version des palettes qui en ont deux (consigne du 2 nov. 2026, § 1 ; lues par `travauxOutils.estPaletteCompacte`).
         // Codes : 'compacte' ou 'etendue' ; 'v' et 'h', écrites par ↕ et ↔ avant le lot, se lisent comme l'étendue.
@@ -114,8 +113,9 @@
         // pour que la rétroaction passe d'abord. N'altère aucun calcul ni la note
         // finale de session. Défaut false = notes visibles (comportement actuel).
         noteDifferee: false,
-        sisDefaut: 'lea',
-        modeExpert: false,
+        // (`sisDefaut` et `modeExpert`, le SIS du cégep et « Ouvrir directement sur le tableau de bord », sont retirés le
+        // 30 déc. 2026 avec leurs cartes, sur décision de Grégoire : écrits, jamais lus. Une valeur déjà enregistrée reste
+        // dans le stockage ; plus rien ne la lit.)
         modeClair: true,
         accompagnementActif: true,
         banniereAccueilRepliee: false,
@@ -374,8 +374,6 @@
         { source: 'preferencesAffichage', champ: 'afficherContexteGraphiques',  cible: 'afficherContexteGraphiques' },
         { source: 'preferencesAffichage', champ: 'animationPoints',             cible: 'animationPoints' },
         { source: 'preferencesAffichage', champ: 'chronoEvaluation',            cible: 'chronoEvaluation' },
-        { source: 'preferencesAffichage', champ: 'sisDefaut',                   cible: 'sisDefaut' },
-        { source: 'preferencesAffichage', champ: 'modeExpert',                  cible: 'modeExpert' },
         { source: 'preferencesAffichage', champ: 'modeClair',                   cible: 'modeClair' }
         // tourGuide, aideContextuelle, tooltips : retirés au profit de
         // `accompagnementActif` (pref unique — chantier 20 avril 2026).

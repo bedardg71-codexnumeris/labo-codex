@@ -18,7 +18,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 // ouvert, ou disparaissait sans message.
 //
 // CE QUE CE BANC JUGE, par les vrais gestes (menu Codex › « Fusionner avec un codex… » ; `Codex.ouvrirFichier`, le
-// chemin de la case « Ouvrir un Codex ») et un codex « de l'autre appareil » écrit par le vrai `Codex.generer`.
+// chemin de la case « Ouvrir une configuration partagée ») et un codex « de l'autre appareil » écrit par le vrai `Codex.generer`.
 // Le travail d'ici est écrit par `db.modifier(cle(...))` : sans trimestre, `cle()` rend la clé nue (témoin du banc).
 // CE QU'IL NE JUGE PAS : la saisie écran par écran sans trimestre ; les productions et leurs fichiers ; Safari.
 // Break-test (25 déc. 2026) : `_ecrireLeTravailVerse` neutralisée et l'ancienne règle des résidus remise, le premier

@@ -92,7 +92,7 @@ describe('#1189 — un seul séparateur de chemin, « › »', () => {
         expect(lire('productions.js')).toContain('se configurent dans <strong>Conception › Pratiques</strong>.');
         const lisezmoi = lire('cc-license.js');
         expect(lisezmoi).toContain("2. Dans l'application, va dans Réglages › Données.");
-        expect(lisezmoi).toContain('3. Clique sur « Ouvrir un Codex… » et choisis ce fichier');
+        expect(lisezmoi).toContain('3. Clique sur « Ouvrir une configuration partagée… » et choisis ce fichier');
         for (const f of fichiersJs(path.join(RACINE, 'js'))) {
             if (path.basename(f) === 'changelog-data.js') continue;
             expect(readFileSync(f, 'utf-8'), f).not.toMatch(/Matériel › Productions|Travaux › Import|Construction de la note › Pratique de notation|Paramètres › Import\/Export/);

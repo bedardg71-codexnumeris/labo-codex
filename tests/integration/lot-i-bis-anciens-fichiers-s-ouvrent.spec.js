@@ -14,7 +14,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 //
 // On ne peut plus FABRIQUER de copie de secours (la fenêtre des clés de Réglages ›
 // Données est retirée). Ce qui ne se reprend pas : les fichiers déjà faits, chez les
-// gens. Ils s'ouvrent encore par « Ouvrir un Codex… », et restituent les mêmes données.
+// gens. Ils s'ouvrent encore par « Ouvrir une configuration partagée… », et restituent les mêmes données.
 //
 // ⚠ LES DEUX FICHIERS DE `tests/fixtures/copies-de-secours-1.172.0/` ONT ÉTÉ FABRIQUÉS
 // AVANT LE RETRAIT, par le vrai geste (fenêtre « Copie de secours », « Toutes les
@@ -164,14 +164,14 @@ function deposerReleve(nom, releve) {
     fs.writeFileSync(test.info().outputPath(nom), JSON.stringify(releve, null, 2) + '\n');
 }
 
-/** Réglages › Données, le bouton « Ouvrir un Codex… », le fichier : jusqu'à la fenêtre « Contenu du fichier ». */
+/** Réglages › Données, le bouton « Ouvrir une configuration partagée… », le fichier : jusqu'à la fenêtre « Contenu du fichier ». */
 async function deposerParOuvrirUnCodex(page, fichier) {
     await page.evaluate(() => { afficherSection('reglages'); });
     await page.waitForTimeout(300);
     await page.evaluate(() => { afficherSousSection('reglages-donnees'); });
     await page.waitForTimeout(500);
     const bouton = page.locator('#reglages-donnees [data-action="ouvrirModalImport"]');
-    await expect(bouton).toHaveText(/Ouvrir un Codex…/);
+    await expect(bouton).toHaveText(/Ouvrir une configuration partagée…/);
     await bouton.click();
     await page.setInputFiles('#fichierImport', fichier);
     await page.waitForSelector('#modalPreviewConfigComplete');
@@ -188,7 +188,7 @@ const lireFenetre = (page) => page.evaluate(() => {
     };
 });
 
-/** Le geste entier : Réglages › Données, « Ouvrir un Codex… », le fichier, tout cocher, importer. */
+/** Le geste entier : Réglages › Données, « Ouvrir une configuration partagée… », le fichier, tout cocher, importer. */
 async function ouvrirAncienFichier(page, fichier) {
     const dialogues = [];
     page.on('dialog', (d) => {
@@ -221,7 +221,7 @@ async function ouvrirAncienFichier(page, fichier) {
     return { avant, apres, fenetre, bilan, empreintes: empreintesDeLEcart(avant, apres) };
 }
 
-test.describe('Lot I bis — une ancienne copie de secours s\'ouvre encore, par « Ouvrir un Codex… »', () => {
+test.describe('Lot I bis — une ancienne copie de secours s\'ouvre encore, par « Ouvrir une configuration partagée… »', () => {
     test('le .json (sans les copies) : mêmes données qu\'à 1.172.0', async ({ page }) => {
         test.setTimeout(90000);
         await demarrer(page);

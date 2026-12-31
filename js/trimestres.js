@@ -2216,7 +2216,7 @@
         'seuil_minimal_reussite et seuil_maitrise sont les repères ENREGISTRÉS sur l\'échelle ; null = aucun repère enregistré. Pour une échelle de départ restée sans seuils, l\'application lit D et M sur ses écrans (dépistage, niveau RàI) : pattern et rai des captures peuvent donc avoir été calculés avec ces seuils alors que l\'échelle exportée porte null.',
         'snapshots_hebdomadaires était vide dans tout fichier d\'avant 1.4 (défaut de lecture) : son absence n\'y veut rien dire. Une capture garde les valeurs du jour où elle a été prise : son P peut inclure une production déclarée non recevable ensuite. Une même semaine peut sortir sous plusieurs contexte_capture.',
         // Décision de Grégoire du 8 déc. 2026 (point 3) : aucune réécriture automatique des captures ; le fichier le dit.
-        'Les captures hebdomadaires gardent leurs valeurs : l\'export ne les recalcule pas. Si des productions ont été déclarées non recevables depuis, cliquer « Recalculer les captures » (Réglages › Captures et recherche) avant d\'exporter.',
+        'Les captures hebdomadaires gardent leurs valeurs : l\'export ne les recalcule pas. Si des productions ont été déclarées non recevables depuis, cliquer « Recalculer les captures » (Réglages › Données › Maintenance) avant d\'exporter.',
         // Décision de Grégoire du 8 déc. 2026 (point 4). ↻ 1.5 : profilsRLO est retiré ; la même règle vaut pour tracesApprentissage.
         'Une production non recevable part aussi sans ses gestes d\'annotation : dans profilsRLO, actions et ratios_cognitifs à null ; seule la mention observe reste.'
     ]);

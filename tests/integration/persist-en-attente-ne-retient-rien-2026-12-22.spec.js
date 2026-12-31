@@ -18,7 +18,7 @@ const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'in
 //
 // CE QUE CE BANC JUGE, dans tout navigateur : `persist()` y est doublé par une promesse qui ne répond
 // JAMAIS (le pire cas de Firefox, rendu identique sous WebKit et Chromium), puis le vrai geste est joué :
-//  (1) un codex choisi dans la case « Ouvrir un Codex… » s'ouvre, ses données arrivent ;
+//  (1) un codex choisi dans la case « Ouvrir une configuration partagée… » s'ouvre, ses données arrivent ;
 //  (2) Annoter liste la production reçue et l'ouvre.
 // Joué sous Firefox (tests/playwright.firefox.config.js, sans préférence d'invite), le doublage ne
 // change rien : la vraie promesse y reste en attente d'elle-même.

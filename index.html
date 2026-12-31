@@ -2092,20 +2092,13 @@
             grid-template-columns: 12em minmax(0, 1fr) 4.5em;
             align-items: center;
             gap: 4px 12px;
-            margin: 10px 0 0 28px;
+            margin: 10px 0 20px 28px;
             max-width: 560px;
         }
         .lucioles-curseurs input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent-primaire); }
         .lucioles-curseurs output { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-        .lucioles-curseurs .lucioles-case { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 44px; }
-        .lucioles-curseurs .lucioles-defaut { grid-column: 1 / -1; justify-self: start; min-height: 44px; }
         .lucioles-curseurs.est-inactif { opacity: 0.5; }
-        .lucioles-dependant { display: contents; }
-        .lucioles-dependant > label { padding-left: 24px; }
-        .lucioles-dependant.est-inactif > * { opacity: 0.35; }
         .lucioles-curseurs label small { display: block; font-size: var(--taille-petit); color: var(--gris-moyen); line-height: 1.3; }
-        .lucioles-curseurs .lucioles-titre { font-weight: 600; margin-top: 8px; border-top: 1px solid var(--bordure-claire, rgba(128,128,128,.25)); padding-top: 8px; }
-        .lucioles-groupe { grid-column: 1 / -1; font-weight: 600; margin: 0; }
         @media (max-width: 600px) {
             .lucioles-curseurs { grid-template-columns: minmax(0, 1fr) 4em; margin-left: 0; }
             .lucioles-curseurs input[type="range"] { grid-column: 1 / -1; order: 0; }
@@ -9041,117 +9034,20 @@
                         <h2 class="u-mb-0 titre-page-masque">Préférences</h2>
                     </div>
                     <p class="text-muted">
-                        Personnalise ton expérience : outils à exploiter, affichage et navigation.
+                        Personnalise ton expérience : aide au travail, outils de saisie, sécurité et affichage.
                     </p>
 
-                    <!-- Carte : Expérience visuelle -->
+                    <!-- Carte : Chaînes d'étapes, en tête de la page (Grégoire, 30 déc. 2026) : une aide au travail, sortie d'« Expérience visuelle ». -->
                     <div class="carte">
-                        <h3 class="carte-titre-bleu" data-tooltip="pref-visuel">Expérience visuelle</h3>
-                        <p class="text-muted u-mb-15 u-texte-09">
-                            Options d'animation et d'effets visuels.
-                        </p>
-
-                        <!-- Animation des points -->
-                        <div class="form-group u-mb-15">
-                            <label class="u-align-center" style="cursor: pointer; display: flex">
-                                <input type="checkbox" id="v2-pref-animation-points" checked data-on-change="sauvegarderPreferencesV2">
-                                <strong style="margin-left: 8px;">Animation des points (tableau de bord)</strong>
-                            </label>
-                            <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen); margin-left: 28px">
-                                Les points dans les barres du tableau de bord oscillent avec un effet 3D
-                            </small>
-                        </div>
-
-                        <!-- Luciole (8 déc. 2026) : les traits de lucioles de l'en-tête. Câblé par main.js
-                             (brancherReglagesLucioles), sans handler inline ; l'en-tête change en direct. -->
-                        <fieldset class="form-group u-mb-15 lucioles-reglages" id="lucioles-reglages">
-                            <legend class="u-align-center" style="display: flex; padding: 0">
-                                <label style="cursor: pointer; display: flex; align-items: center">
-                                    <input type="checkbox" id="luc-actives" checked>
-                                    <strong style="margin-left: 8px;">Lucioles de l'en-tête</strong>
-                                </label>
-                            </legend>
-                            <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen); margin-left: 28px">
-                                De petites lucioles traversent l'en-tête en s'allumant par intermittence. Une glissière grisée n'a pas d'effet avec les cases actuelles. Rien ne bouge si « Réduire les animations » est activé sur ton appareil.
-                            </small>
-                            <div class="lucioles-curseurs" id="luc-curseurs">
-                                <p class="lucioles-groupe">Toutes les lucioles</p>
-                                <label for="luc-nombre">Lucioles à la fois<small>combien volent en même temps</small></label><input type="range" id="luc-nombre" min="1" max="12" step="1"><output for="luc-nombre" id="luc-nombre-val"></output>
-                                <label for="luc-vitesse">Vitesse<small>vitesse de vol</small></label><input type="range" id="luc-vitesse" min="5" max="120" step="5"><output for="luc-vitesse" id="luc-vitesse-val"></output>
-                                <label for="luc-intensite">Intensité<small>éclat des points et des traits</small></label><input type="range" id="luc-intensite" min="10" max="100" step="5"><output for="luc-intensite" id="luc-intensite-val"></output>
-                                <label class="lucioles-case" style="cursor: pointer"><input type="checkbox" id="luc-pointe"> Pointe lumineuse quand elle luit</label>
-                                <label class="lucioles-case lucioles-titre" style="cursor: pointer"><input type="checkbox" id="luc-traversee"> Traversée, lumière intermittente</label>
-                                <div class="lucioles-dependant" data-si="luc-traversee">
-                                    <label for="luc-allumage">Allumage<small>durée moyenne d'un éclair</small></label><input type="range" id="luc-allumage" min="0.2" max="4" step="0.1"><output for="luc-allumage" id="luc-allumage-val"></output>
-                                    <label for="luc-extinction">Extinction<small>durée moyenne d'un noir</small></label><input type="range" id="luc-extinction" min="0.3" max="6" step="0.1"><output for="luc-extinction" id="luc-extinction-val"></output>
-                                </div>
-                                <div class="lucioles-dependant" data-sinon="luc-traversee">
-                                    <label for="luc-longueur">Longueur<small>sans traversée : longueur de l'unique trait</small></label><input type="range" id="luc-longueur" min="30" max="400" step="10"><output for="luc-longueur" id="luc-longueur-val"></output>
-                                </div>
-                                <label class="lucioles-case lucioles-titre" style="cursor: pointer"><input type="checkbox" id="luc-irregulier"> Vol irrégulier</label>
-                                <div class="lucioles-dependant" data-si="luc-irregulier">
-                                    <label for="luc-irregularite">Irrégularité<small>hésitations, changements de cap</small></label><input type="range" id="luc-irregularite" min="0" max="100" step="5"><output for="luc-irregularite" id="luc-irregularite-val"></output>
-                                </div>
-                                <label class="lucioles-case lucioles-titre" style="cursor: pointer"><input type="checkbox" id="luc-profondeur"> Profondeur (3D)</label>
-                                <div class="lucioles-dependant" data-si="luc-profondeur">
-                                    <label for="luc-effetProfondeur">Effet de profondeur<small>écart entre proche et lointaine</small></label><input type="range" id="luc-effetProfondeur" min="0" max="100" step="5"><output for="luc-effetProfondeur" id="luc-effetProfondeur-val"></output>
-                                </div>
-                                <label class="lucioles-case lucioles-titre" style="cursor: pointer"><input type="checkbox" id="luc-trainee"> Traînée lumineuse</label>
-                                <div class="lucioles-dependant" data-si="luc-trainee">
-                                    <label for="luc-effacement">Effacement<small>temps que met un trait à disparaître</small></label><input type="range" id="luc-effacement" min="0.5" max="8" step="0.5"><output for="luc-effacement" id="luc-effacement-val"></output>
-                                </div>
-                                <button type="button" class="btn btn-secondaire lucioles-defaut" id="luc-defaut">Revenir aux réglages par défaut</button>
-                            </div>
-                        </fieldset>
-
-                        <!-- Métadonnées contextuelles -->
-                        <div class="form-group u-mb-15">
-                            <label class="u-align-center" style="cursor: pointer; display: flex">
-                                <input type="checkbox" id="v2-pref-contexte-graphiques" checked data-on-change="sauvegarderPreferencesV2">
-                                <strong style="margin-left: 8px;">Informations contextuelles (graphiques)</strong>
-                            </label>
-                            <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen); margin-left: 28px">
-                                Afficher le trimestre, le cours et l'effectif dans les en-têtes des graphiques. Utile pour les captures d'écran.
-                            </small>
-                        </div>
-
+                        <h3 class="carte-titre-bleu">Chaînes d'étapes</h3>
                         <!-- #1149, lot 3a (24 oct. 2026) : les chaînes d'étapes, celle du Trimestre comprise -->
-                        <div class="form-group u-mb-15">
+                        <div class="form-group">
                             <label class="u-align-center" style="cursor: pointer; display: flex">
                                 <input type="checkbox" id="v2-pref-chaines-etapes" checked data-on-change="sauvegarderPreferencesV2">
                                 <strong style="margin-left: 8px;">Afficher les chaînes d'étapes</strong>
                             </label>
                             <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen); margin-left: 28px">
                                 Montre, en haut de chaque outil, les étapes qui le rendent prêt à servir.
-                            </small>
-                        </div>
-
-                        <!-- Mode clair/sombre -->
-                        <div class="form-group" data-tooltip="pref-theme">
-                            <strong style="display: block; margin-bottom: 8px;">Th&egrave;me</strong>
-                            <div style="display: flex; gap: 20px;">
-                                <label class="u-align-center" style="cursor: pointer; display: flex">
-                                    <input type="radio" name="theme-mode" id="radio-mode-sombre" value="sombre" data-on-change="definirThemeFromRadio">
-                                    <span style="margin-left: 6px;">Mode sombre</span>
-                                </label>
-                                <label class="u-align-center" style="cursor: pointer; display: flex">
-                                    <input type="radio" name="theme-mode" id="radio-mode-clair" value="clair" checked data-on-change="definirThemeFromRadio">
-                                    <span style="margin-left: 6px;">Mode clair</span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Carte : Navigation (Chantier 3) -->
-                    <div class="carte">
-                        <h3 class="carte-titre-bleu">Navigation</h3>
-                        <div class="form-group">
-                            <label class="u-align-center" style="cursor: pointer; display: flex" data-tooltip="pref-navigation">
-                                <input type="checkbox" id="checkbox-mode-expert" data-on-change="definirModeExpertFromEl">
-                                <strong style="margin-left: 8px;">Ouvrir directement sur le tableau de bord</strong>
-                            </label>
-                            <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen); margin-left: 28px">
-                                Court-circuite la page d'accueil au d&eacute;marrage de l'application.
                             </small>
                         </div>
                     </div>
@@ -9185,31 +9081,6 @@
                             </select>
                             <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen)">
                                 Le côté où le bouton « Optimiser l'espace » range les palettes, en Annoter et en Évaluer. La production prend l'autre côté.
-                            </small>
-                        </div>
-                    </div>
-
-                    <!-- Carte : Système d'information scolaire (SIS) -->
-                    <div class="carte">
-                        <h3 class="carte-titre-bleu">Système d'information scolaire</h3>
-                        <p class="text-muted u-mb-15 u-texte-09">
-                            Un SIS (<em>Student Information System</em>) est le système utilisé par ton cégep
-                            pour gérer les dossiers étudiants, les notes et les remises de travaux.
-                            Ce choix détermine le mode par défaut lors de l'import.
-                        </p>
-                        <div class="groupe-form u-mb-15">
-                            <label for="v2-pref-sis" class="u-texte-gras" style="display: block; margin-bottom: 6px">
-                                SIS utilisé par mon cégep
-                            </label>
-                            <select id="v2-pref-sis" class="controle-form" data-on-change="sauvegarderPreferencesV2" style="max-width: 300px;">
-                                <option value="lea">Omnivox / Léa — Skytech</option>
-                                <option value="coba" disabled>COBA — Berger-Levrault (bientôt)</option>
-                                <option value="colnet" disabled>Col.NET — Collège Montmorency (bientôt)</option>
-                                <option value="autre">Autre</option>
-                            </select>
-                            <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen)">
-                                Omnivox (Léa) est le SIS le plus répandu dans les cégeps du Québec.
-                                Le support de COBA et Col.NET est prévu prochainement.
                             </small>
                         </div>
                     </div>
@@ -9254,6 +9125,69 @@
                         </div>
                     </div>
 
+                    <!-- Carte : Expérience visuelle -->
+                    <div class="carte">
+                        <h3 class="carte-titre-bleu" data-tooltip="pref-visuel">Expérience visuelle</h3>
+                        <p class="text-muted u-mb-15 u-texte-09">
+                            Options d'animation et d'effets visuels.
+                        </p>
+
+                        <!-- Animation des points -->
+                        <div class="form-group u-mb-15">
+                            <label class="u-align-center" style="cursor: pointer; display: flex">
+                                <input type="checkbox" id="v2-pref-animation-points" checked data-on-change="sauvegarderPreferencesV2">
+                                <strong style="margin-left: 8px;">Animation des points (tableau de bord)</strong>
+                            </label>
+                            <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen); margin-left: 28px">
+                                Les points dans les barres du tableau de bord oscillent avec un effet 3D
+                            </small>
+                        </div>
+
+                        <!-- Luciole (8 déc. 2026) : les traits de lucioles de l'en-tête. Câblé par main.js
+                             (brancherReglagesLucioles), sans handler inline ; l'en-tête change en direct. -->
+                        <fieldset class="form-group u-mb-15 lucioles-reglages" id="lucioles-reglages">
+                            <legend class="u-align-center" style="display: flex; padding: 0">
+                                <label style="cursor: pointer; display: flex; align-items: center">
+                                    <input type="checkbox" id="luc-actives" checked>
+                                    <strong style="margin-left: 8px;">Lucioles de l'en-tête</strong>
+                                </label>
+                            </legend>
+                            <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen); margin-left: 28px">
+                                De petites lucioles traversent l'en-tête en s'allumant par intermittence. Rien ne bouge si « Réduire les animations » est activé sur ton appareil.
+                            </small>
+                            <div class="lucioles-curseurs" id="luc-curseurs">
+                                <label for="luc-nombre">Lucioles à la fois<small>combien volent en même temps</small></label><input type="range" id="luc-nombre" min="1" max="12" step="1"><output for="luc-nombre" id="luc-nombre-val"></output>
+                                <label for="luc-intensite">Intensité<small>éclat des points</small></label><input type="range" id="luc-intensite" min="10" max="100" step="5"><output for="luc-intensite" id="luc-intensite-val"></output>
+                            </div>
+                        </fieldset>
+
+                        <!-- Métadonnées contextuelles -->
+                        <div class="form-group u-mb-15">
+                            <label class="u-align-center" style="cursor: pointer; display: flex">
+                                <input type="checkbox" id="v2-pref-contexte-graphiques" checked data-on-change="sauvegarderPreferencesV2">
+                                <strong style="margin-left: 8px;">Informations contextuelles (graphiques)</strong>
+                            </label>
+                            <small class="u-mt-5 u-texte-petit" style="display: block; color: var(--gris-moyen); margin-left: 28px">
+                                Afficher le trimestre, le cours et l'effectif dans les en-têtes des graphiques. Utile pour les captures d'écran.
+                            </small>
+                        </div>
+
+                        <!-- Mode clair/sombre -->
+                        <div class="form-group" data-tooltip="pref-theme">
+                            <strong style="display: block; margin-bottom: 8px;">Th&egrave;me</strong>
+                            <div style="display: flex; gap: 20px;">
+                                <label class="u-align-center" style="cursor: pointer; display: flex">
+                                    <input type="radio" name="theme-mode" id="radio-mode-sombre" value="sombre" data-on-change="definirThemeFromRadio">
+                                    <span style="margin-left: 6px;">Mode sombre</span>
+                                </label>
+                                <label class="u-align-center" style="cursor: pointer; display: flex">
+                                    <input type="radio" name="theme-mode" id="radio-mode-clair" value="clair" checked data-on-change="definirThemeFromRadio">
+                                    <span style="margin-left: 6px;">Mode clair</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- #806 — bouton remonté auprès du titre « Préférences ». -->
                 </div>
 
@@ -9261,19 +9195,19 @@
                 <div id="reglages-donnees" class="sous-section">
                     <h2 class="titre-page-masque">Données</h2>
                     <p class="text-muted">
-                        Quatre concepts : <strong>Codex</strong> (espace de travail actif), <strong>Archives</strong> (dépôt local), <strong>Codex data</strong> (extrait pour la recherche), <strong>Partage</strong> (ressources signées entre collègues). Plus la maintenance.
+                        Pour mettre ton travail en sûreté ou le transporter, mets ton codex à jour : menu Codex, en haut de l'écran.
                     </p>
 
                     <!-- ========================================
-                         CARTE 1 : CODEX (espace de travail actif)
+                         CARTE 1 : PARTAGER AVEC DES COLLÈGUES (la configuration en .json, une ressource en .luciole)
                          ======================================== -->
                     <div class="carte">
-                        <h3 class="carte-titre-bleu" data-tooltip="donnees-codex">Ouverture et partage</h3>
+                        <h3 class="carte-titre-bleu" data-tooltip="donnees-partage">Partager avec des collègues</h3>
                         <p class="text-muted u-mb-20">
-                            Ouvre un codex ou une configuration partagée, ou exporte ta configuration pédagogique pour la partager. Pour mettre ton travail en sûreté ou le transporter, mets ton codex à jour : menu Codex, en haut de l'écran.
+                            Ton matériel d'un bloc : la configuration, un fichier .json. Une ressource à la fois : un fichier .luciole, signé.
                         </p>
 
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px;">
                             <!-- Exporter ma config -->
                             <div>
                                 <h4 class="u-mb-10 u-texte-bleu" data-tooltip="donnees-config-export">
@@ -9288,29 +9222,58 @@
                                 </button>
                             </div>
 
-                            <!-- Ouvrir un Codex -->
+                            <!-- Ouvrir une configuration partagée : la case reçoit aussi un codex et les anciens fichiers (previsualiserImport) -->
                             <div>
-                                <h4 class="u-mb-10 u-texte-bleu" data-tooltip="donnees-codex-ouvrir">
-                                    Ouvrir un Codex
+                                <h4 class="u-mb-10 u-texte-bleu" data-tooltip="donnees-config-ouvrir">
+                                    Ouvrir une configuration partagée
                                 </h4>
                                 <p class="u-mb-15 u-texte-09" style="color: var(--gris-moyen)">
-                                    Ouvre un codex ou une configuration partagée.
-                                    <br><em class="u-texte-gris">Le type est détecté automatiquement.</em>
+                                    Choisis le fichier .json reçu d'un·e collègue.
+                                    <br><em class="u-texte-gris">Un codex s'ouvre aussi ici.</em>
                                 </p>
                                 <button class="btn btn-principal" data-action="ouvrirModalImport">
-                                    Ouvrir un Codex…
+                                    Ouvrir une configuration partagée…
                                 </button>
                             </div>
+                        </div>
+
+                        <!-- Importer un fichier .luciole (#329 P3) -->
+                        <h4 class="u-mt-20 u-mb-10 u-texte-bleu" data-tooltip="donnees-voute">Importer un fichier .luciole</h4>
+                        <p class="u-mb-15 u-texte-09" style="color: var(--gris-moyen)">
+                            Une grille, une échelle, une cartouche, une production ou une pratique de notation partagée par un·e collègue.
+                            Chaque fichier est vérifié avant intégration : structure, signature de la personne qui l'a créé, continuité de sa clé.
+                            Les fichiers .lcz déjà reçus s'importent toujours.
+                            <br><em class="u-texte-gris">Pour partager tes propres documents : menu ⋮ d'une bibliothèque › « Exporter pour partager ».</em>
+                        </p>
+
+                        <div id="partage-zone-depot" class="carte-bleu-pale-p15" style="text-align: center; border: 2px dashed var(--gris-moyen); cursor: pointer;"
+                             data-action="partageImport.ouvrirSelecteurFichier">
+                            <p class="u-mb-10"><strong>Dépose un fichier .luciole ici</strong></p>
+                            <p class="u-mb-15 u-texte-09" style="color: var(--gris-moyen)">ou</p>
+                            <button class="btn btn-principal" type="button" data-action="partageImport.ouvrirSelecteurFichier">
+                                Choisir un fichier…
+                            </button>
+                        </div>
+                        <!-- PAS d'attribut accept : Safari macOS mappe accept sur les UTI
+                             système et grise toute extension non enregistrée (.luciole comme .lcz, D-V1,
+                             constat terrain 10 juin). La validation se fait par magic
+                             bytes + validerPackage, pas par le nom. -->
+                        <input type="file" id="partage-fichier-import" style="display: none"
+                               data-on-change="partageImport.surSelectionFichier">
+
+                        <div class="u-mt-20">
+                            <h4 class="u-mb-10 u-texte-bleu">Packages importés</h4>
+                            <div id="partage-imports-liste"></div>
                         </div>
                     </div>
 
                     <!-- ========================================
-                         CARTE 2 : ARCHIVES (Accordéon, diagnostic-only)
+                         CARTE 2 : ARCHIVES (accordéon ; les actions sont au menu Codex)
                          ======================================== -->
                     <div class="carte accordeon ferme" id="accordeon-reserve">
                         <div class="accordeon-header">
                             <h3 class="carte-titre-bleu" style="margin: 0;">
-                                Archives (dépôt local)
+                                Archives
                             </h3>
                             <span class="accordeon-chevron">▼</span>
                         </div>
@@ -9336,7 +9299,7 @@
                             <!-- Tableau des archives -->
                             <div class="u-mt-20">
                                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;">
-                                    <h4 class="u-mb-0 u-texte-bleu">Archives</h4>
+                                    <h4 class="u-mb-0 u-texte-bleu">Liste des archives</h4>
                                     <span id="reserve-reglages-resume" class="text-muted u-texte-petit"></span>
                                 </div>
                                 <div id="reserve-reglages-table-conteneur" class="table-ressources-container" style="min-height: 80px;">
@@ -9357,70 +9320,56 @@
                     </div>
 
                     <!-- ========================================
-                         CARTE 3 : CODEX DATA
+                         CARTE 3 : RECHERCHE
                          ======================================== -->
-                    <div class="carte">
-                        <h3 class="carte-titre-bleu" data-tooltip="donnees-codex-data">
-                            <span>Codex data <em class="carte-titre-precision">(extrait pour la recherche)</em></span>
-                        </h3>
-                        <p class="text-muted u-mb-15">
-                            Format l&eacute;ger sans fichiers volumineux (5&ndash;30&nbsp;Mo), multi-trimestres, destin&eacute; &agrave; la recherche longitudinale au Labo. Extrait depuis une ou plusieurs archives.
-                        </p>
-                        <div id="codex-data-stats" class="text-muted u-texte-petit u-mb-10" style="margin: 0 0 10px 0;"></div>
-                        <button class="btn btn-principal" data-action="CodexDataUI.actionOuvrirExtraction">
-                            Extraire un codex data&hellip;
-                        </button>
-                        <p class="text-muted u-texte-petit u-mt-10" style="margin: 10px 0 0 0;">
-                            Le fichier produit (<code>.codex-data.json</code>) se charge ensuite dans le Labo (section &Eacute;tudes).
-                        </p>
-                    </div>
+                    <div class="carte" id="carte-recherche">
+                        <h3 class="carte-titre-bleu" data-tooltip="donnees-recherche">Recherche</h3>
 
-                    <!-- ========================================
-                         CARTE 4 : PARTAGE ENTRE COLLÈGUES (#329 P3 — import .lcz)
-                         ======================================== -->
-                    <div class="carte">
-                        <h3 class="carte-titre-bleu" data-tooltip="donnees-voute">
-                            Partage entre collègues <em class="carte-titre-precision">(fichiers .luciole signés)</em>
-                        </h3>
-                        <p class="text-muted u-mb-20">
-                            Importe une ressource partagée par un·e collègue : grille, échelle, cartouche, production ou pratique de notation.
-                            Chaque fichier est vérifié avant intégration — structure, signature de la personne qui l'a créé, continuité de sa clé.
-                            Les fichiers .lcz déjà reçus s'importent toujours.
-                            <br><em class="u-texte-gris u-texte-09">Pour partager tes propres documents : menu ⋮ d'une bibliothèque › « Exporter pour partager ».</em>
-                        </p>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px;">
+                            <div>
+                                <h4 class="u-mb-10 u-texte-bleu" data-tooltip="donnees-codex-data">Codex data</h4>
+                                <p class="text-muted u-mb-15">
+                                    Format léger sans fichiers volumineux (5–30&nbsp;Mo), multi-trimestres, destiné à la recherche longitudinale au Labo. Extrait depuis une ou plusieurs archives.
+                                </p>
+                                <div id="codex-data-stats" class="text-muted u-texte-petit" style="margin: 0 0 10px 0;"></div>
+                                <button class="btn btn-principal" data-action="CodexDataUI.actionOuvrirExtraction">
+                                    Extraire un codex data…
+                                </button>
+                                <p class="text-muted u-texte-petit" style="margin: 10px 0 0 0;">
+                                    Le fichier produit (<code>.codex-data.json</code>) se charge ensuite dans le Labo (section Études).
+                                </p>
+                            </div>
 
-                        <div id="partage-zone-depot" class="carte-bleu-pale-p15" style="text-align: center; border: 2px dashed var(--gris-moyen); cursor: pointer;"
-                             data-action="partageImport.ouvrirSelecteurFichier">
-                            <p class="u-mb-10"><strong>Dépose un fichier .luciole ici</strong></p>
-                            <p class="u-mb-15 u-texte-09" style="color: var(--gris-moyen)">ou</p>
-                            <button class="btn btn-principal" type="button" data-action="partageImport.ouvrirSelecteurFichier">
-                                Choisir un fichier…
-                            </button>
-                        </div>
-                        <!-- PAS d'attribut accept : Safari macOS mappe accept sur les UTI
-                             système et grise toute extension non enregistrée (.luciole comme .lcz, D-V1,
-                             constat terrain 10 juin). La validation se fait par magic
-                             bytes + validerPackage, pas par le nom. -->
-                        <input type="file" id="partage-fichier-import" style="display: none"
-                               data-on-change="partageImport.surSelectionFichier">
-
-                        <div class="u-mt-20">
-                            <h4 class="u-mb-10 u-texte-bleu">Packages importés</h4>
-                            <div id="partage-imports-liste"></div>
+                            <div>
+                                <h4 class="u-mb-10 u-texte-bleu" data-tooltip="donnees-export-recherche">Export anonymisé</h4>
+                                <p class="text-muted u-mb-15">
+                                    Indices A-C-P anonymisés, progression longitudinale et statistiques agrégées, pour la recherche en éducation.
+                                    <strong>Aucune donnée nominative n'est incluse.</strong>
+                                </p>
+                                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                    <button class="btn btn-principal" data-action="exporterFormatRecherche">
+                                        Générer l'export anonymisé
+                                    </button>
+                                    <!-- #1060 (8 déc. 2026) : la table ne part plus avec l'export ; à part, sur demande, après une mise en garde. MOT PROPOSÉ 2026-12-08 -->
+                                    <button class="btn btn-neutre" data-action="telechargerTableCorrespondance">
+                                        Télécharger la table de correspondance
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- ========================================
-                         CARTE 5 : CAPTURES ET RECHERCHE (Accordéon)
+                         CARTE 4 : MAINTENANCE (Zone danger)
                          ======================================== -->
-                    <div class="carte accordeon ferme" id="accordeon-captures-recherche">
-                        <div class="accordeon-header" data-tooltip="donnees-captures">
-                            <h3 class="carte-titre-bleu" style="margin: 0;">Captures et recherche</h3>
+                    <div class="carte accordeon ferme" id="accordeon-maintenance">
+                        <div class="accordeon-header zone-danger-header" data-tooltip="donnees-maintenance">
+                            <h3>Maintenance</h3>
                             <span class="accordeon-chevron">▼</span>
                         </div>
                         <div class="accordeon-contenu">
-                            <!-- Sous-section: Snapshots -->
-                            <div class="u-mt-15">
+                            <!-- Captures de progression (30 déc. 2026 : venues de « Captures et recherche ») -->
+                            <div class="u-mt-15" id="section-captures-progression">
                                 <h4 class="u-mb-5 u-texte-bleu" data-tooltip="donnees-snapshots">Captures de progression</h4>
                                 <p class="u-mb-10" style="font-size: var(--taille-controle)">
                                     <strong>Groupe-cours actif :</strong>
@@ -9473,40 +9422,8 @@
                                 </div>
                             </div>
 
-                            <!-- Sous-section: Export recherche -->
-                            <div class="u-mt-20">
-                                <h4 class="u-mb-10 u-texte-bleu" data-tooltip="donnees-export-recherche">Export anonymisé pour la recherche</h4>
-                                <p class="text-muted u-mb-15">
-                                    Génère un export anonymisé des données d'apprentissage pour la recherche en éducation.
-                                </p>
-
-                                <div class="alerte alerte-information u-mb-15">
-                                    <strong>Données exportées :</strong> Indices A-C-P anonymisés, progression longitudinale, statistiques agrégées.
-                                    <br><strong>Aucune donnée nominative n'est incluse.</strong>
-                                </div>
-
-                                <button class="btn btn-principal" data-action="exporterFormatRecherche">
-                                    Générer l'export anonymisé
-                                </button>
-                                <!-- #1060 (8 déc. 2026) : la table ne part plus avec l'export ; à part, sur demande, après une mise en garde. MOT PROPOSÉ 2026-12-08 -->
-                                <button class="btn btn-neutre" data-action="telechargerTableCorrespondance">
-                                    Télécharger la table de correspondance
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ========================================
-                         CARTE 6 : MAINTENANCE (Zone danger)
-                         ======================================== -->
-                    <div class="carte accordeon ferme" id="accordeon-maintenance">
-                        <div class="accordeon-header zone-danger-header" data-tooltip="donnees-maintenance">
-                            <h3>Maintenance</h3>
-                            <span class="accordeon-chevron">▼</span>
-                        </div>
-                        <div class="accordeon-contenu">
                             <!-- Réinitialisation -->
-                            <div class="u-mt-15">
+                            <div class="u-mt-20">
                                 <h4 class="u-mb-10" style="color: var(--alerte-texte-attention)" data-tooltip="donnees-reinitialiser">Réinitialisation complète</h4>
                                 <p class="u-mb-15">
                                     Efface <strong>toutes</strong> les données et revient à l'état initial.
@@ -9992,7 +9909,7 @@
                         <div class="accordeon-contenu">
                             <p>En haut de plusieurs outils, une chaîne montre les étapes qui rendent cet outil prêt à servir ; une étape réglée est cochée. On en trouve dans Cadre › Trimestre, sur les fiches de production, de grille, d'échelle, de cartouche et de pratique, sur la Carte d'alignement et dans un critère algorithmique.</p>
                             <p class="mt-10">Un clic sur une étape mène où elle se règle, sans rien modifier ; « Méthode » rouvre l'assistant d'une pratique, et sur la Carte d'alignement, le clic ouvre le guide à la page de l'étape.</p>
-                            <p class="mt-10">Décocher « Afficher les chaînes d'étapes » (Réglages › Préférences, Expérience visuelle) les masque toutes ; les étapes d'un critère algorithmique s'ouvrent alors par leur titre.</p>
+                            <p class="mt-10">Décocher « Afficher les chaînes d'étapes » (Réglages › Préférences) les masque toutes ; les étapes d'un critère algorithmique s'ouvrent alors par leur titre.</p>
                         </div>
                     </div>
 
@@ -10020,10 +9937,11 @@
                         <div class="accordeon-contenu">
                             <p>Réglages › Préférences ; chaque changement s'enregistre aussitôt.</p>
                             <ul>
-                                <li><strong>Expérience visuelle</strong> : l'animation des points du tableau de bord, les informations contextuelles des graphiques, « Afficher les chaînes d'étapes » et le thème, clair (par défaut) ou sombre.</li>
-                                <li><strong>Navigation</strong> : « Ouvrir directement sur le tableau de bord ».</li>
-                                <li><strong>Outils de saisie</strong> : le chronomètre d'évaluation de la barre d'annotation.</li>
-                                <li><strong>Système d'information scolaire</strong> et <strong>Sécurité</strong> : le SIS de ton cégep ; « Mémoriser le dossier Travaux et les Archives entre les sessions ».</li>
+                                <li><strong>Chaînes d'étapes</strong> : « Afficher les chaînes d'étapes », en haut de chaque outil.</li>
+                                <li><strong>Outils de saisie</strong> : le chronomètre d'évaluation de la barre d'annotation, et le côté où se rangent les palettes.</li>
+                                <li><strong>Sécurité</strong> : « Mémoriser le dossier Travaux et les Archives entre les sessions ».</li>
+                                <li><strong>Compteur de pages</strong> : « Éteindre le compteur ».</li>
+                                <li><strong>Expérience visuelle</strong> : l'animation des points du tableau de bord, les lucioles de l'en-tête, les informations contextuelles des graphiques et le thème, clair (par défaut) ou sombre.</li>
                             </ul>
                             <p class="u-texte-petit u-mt-10">Les réglages du dépistage (les constats, les forces et les défis, l'intervention, l'affichage) se trouvent dans <strong>Suivi › Dépistage</strong>.</p>
                             <p class="u-texte-petit u-mt-10">La case «&nbsp;Masquer les notes par travail (note différée)&nbsp;» s'y trouve aussi. Cochée, la note chiffrée de chaque travail laisse place au repère «&nbsp;note différée&nbsp;» dans la liste des évaluations, le profil et le portfolio, pour que la rétroaction passe d'abord. Les niveaux et la note finale restent affichés, et aucun calcul ne change.</p>
@@ -10996,7 +10914,7 @@
                             </h3>
                         </div>
                         <div class="accordeon-contenu">
-                            <p><strong>Navigation :</strong> Réglages › Données › Captures de progression</p>
+                            <p><strong>Navigation :</strong> Réglages › Données › Maintenance › Captures de progression</p>
 
                             <p>L'application capture les indices à chaque séance dont tu enregistres les présences. Elle le fait aussi une fois par semaine, à l'ouverture&nbsp;: si la semaine en cours n'a pas encore de capture, elle en prend une pour chacune de ses séances déjà passées. Une capture enregistre, pour chaque étudiant·e, A cumulatif (en périodes), C et P depuis le début du trimestre&nbsp;; le pattern et le niveau RàI n'y sont pas calculés. Chaque intervention garde aussi l'état des indices de ses étudiant·es au moment où tu les y inscris.</p>
 
@@ -11567,7 +11485,7 @@
 
                             <p><strong>Envoyer.</strong> Dans la fenêtre de la bibliothèque, le ⋮ d'une rangée de «&nbsp;Dans ce trimestre&nbsp;» offre «&nbsp;Exporter pour partager&nbsp;». Aucun nom ne t'est demandé&nbsp;: la fenêtre dit à qui la ressource est attribuée, d'après Cadre › Trimestre, accordéon Enseignant·e. Tu envoies le fichier par le moyen de ton choix.</p>
 
-                            <p><strong>Recevoir.</strong> «&nbsp;Importer ou exporter ▾&nbsp;» › «&nbsp;Importer le partage d'une ou d'un collègue&nbsp;», dans chacune des cinq fenêtres, ou la carte «&nbsp;Partage entre collègues&nbsp;» de Réglages › Données. Le fichier est vérifié avant d'entrer. La ressource arrive dans «&nbsp;Partagés par des collègues&nbsp;», au pied de «&nbsp;Dans ta bibliothèque&nbsp;», non modifiable&nbsp;; «&nbsp;Dupliquer vers ce trimestre&nbsp;» («&nbsp;Dupliquer avec sa grille&nbsp;» pour une cartouche) en fait une copie que tu adaptes, et l'attribution d'origine est conservée.</p>
+                            <p><strong>Recevoir.</strong> «&nbsp;Importer ou exporter ▾&nbsp;» › «&nbsp;Importer le partage d'une ou d'un collègue&nbsp;», dans chacune des cinq fenêtres, ou la carte «&nbsp;Partager avec des collègues&nbsp;» de Réglages › Données. Le fichier est vérifié avant d'entrer. La ressource arrive dans «&nbsp;Partagés par des collègues&nbsp;», au pied de «&nbsp;Dans ta bibliothèque&nbsp;», non modifiable&nbsp;; «&nbsp;Dupliquer vers ce trimestre&nbsp;» («&nbsp;Dupliquer avec sa grille&nbsp;» pour une cartouche) en fait une copie que tu adaptes, et l'attribution d'origine est conservée.</p>
 
                             <p><strong>L'attribution.</strong> Le fichier crédite une seule personne, l'autrice ou l'auteur d'origine, sous licence CC BY-NC-SA 4.0&nbsp;: partage et adaptation permis, avec attribution, sans usage commercial, sous la même licence.</p>
 
@@ -12119,7 +12037,7 @@
     <script src="js/portrait-trimestre-pdf.js?v=20261227c" type="text/luciole"></script> <!-- Portrait de fin de trimestre, lot 2 (24 déc.) : la mise en pages du PDF -->
     <script src="js/portrait-trimestre-production.js?v=20261227c" type="text/luciole"></script> <!-- Portrait de fin de trimestre, lot 2 (24 déc.) : « Ce que je retiens de ce groupe », préparer et télécharger -->
     <script src="js/portrait-trimestre-ecran.js?v=20261227c" type="text/luciole"></script> <!-- Portrait de fin de trimestre, lot 2 (24 déc.) : la ligne d’un groupe-cours, dans Labo › Bilan et dans « Clore » -->
-    <script src="js/codex-data-ui.js?v=20261226d" type="text/luciole"></script> <!-- #251 : UI Réglages > Données carte 3 -->
+    <script src="js/codex-data-ui.js?v=20261226d" type="text/luciole"></script> <!-- #251 : UI Réglages › Données, carte « Recherche » -->
     <script src="js/labo-codex-data.js?v=2026050603" type="text/luciole"></script> <!-- #252 : loader codex data dans le Labo -->
     <script src="js/travaux-preparation.js?v=20261225b" type="text/luciole"></script> <!-- lot/perspective-coins (17 nov.) : « Perspective » pose les poignées sur les coins trouvés ; #1248 : « Annuler », « Réinit. » et le fichier suivant remettent les curseurs de la palette -->
     <script src="js/heic-decodeur.js?v=20260911a" type="text/luciole"></script> <!-- #597 : conversion HEIC vers JPEG a l'entree de la file ; le bundle libheif (1,2 Mo) est charge par le worker, seulement quand un HEIC se presente -->

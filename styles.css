@@ -2967,14 +2967,6 @@ body:has(#section-evaluations.active #evaluations-annoter.active .travaux-vision
     font-weight: 600;
 }
 
-/* La précision entre parenthèses d'un titre de carte : la couleur du titre, un peu en retrait. */
-.carte-titre-precision {
-    font-weight: 400;
-    font-size: var(--taille-controle);
-    color: inherit;
-    opacity: 0.85;
-}
-
 /* Pill blanc semi-transparent dans les en-têtes bleus */
 .badge-compteur-header {
     font-size: var(--taille-petit);
@@ -7236,7 +7228,7 @@ a.soutien-action:focus {
     font-weight: 600;
 }
 
-/* L'option « Afficher les chaînes d'étapes » décochée (Préférences › Expérience visuelle) :
+/* L'option « Afficher les chaînes d'étapes » décochée (Réglages › Préférences) :
    aucune chaîne, celle du Trimestre comprise (ChaineEtapes.afficherToutes). */
 body.chaines-etapes-masquees .barre-convergence {
     display: none;
