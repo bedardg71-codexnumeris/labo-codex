@@ -346,6 +346,7 @@ function memesIdentifiantsElements(a, b, champ, cleElement) {
     const eb = ensemble(b);
     return ea.length === eb.length && ea.every((v, i) => v === eb[i]);
 }
+window.memesIdentifiantsElements = memesIdentifiantsElements;   // lu par partage-section.js (#656) : sans cette ligne, son `typeof` valait toujours faux et l'échelle d'une cartouche copiée d'un autre trimestre ne se rattachait jamais
 
 /**
  * Vérifie l'unicité des IDs dans un tableau d'objets.

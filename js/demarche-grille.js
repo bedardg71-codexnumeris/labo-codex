@@ -417,6 +417,10 @@
             if (!p) return undefined;
             p.grilleId = associee ? g.id : '';
             if (!associee) p.cartoucheId = '';   // une cartouche appartient à sa grille
+            // L'étape 2 dit « s'évaluent avec cette échelle » : une production qui n'en a pas la reçoit. Sans elle, Évaluer refuse la note dès qu'un trimestre a deux échelles.
+            const echelles = collection('echellesTemplates');
+            const montree = associee && echelleDesNiveaux(g);
+            if (montree && !echelles.some((e) => e.id === p.echelleId) && echelles.some((e) => e.id === montree.id)) p.echelleId = montree.id;
             return lues;
         }, [], { geste: 'Associer la grille à la production' });
         rendre();

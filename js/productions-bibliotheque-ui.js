@@ -341,6 +341,68 @@ async function afficherBibliothequeProductions() {
 }
 
 /**
+ * LE MATÉRIEL D'UNE PRODUCTION REPRISE (30 déc. 2026) : la grille, l'échelle et la cartouche qu'elle nomme vivent dans le
+ * trimestre d'où elle vient. Sans ce geste, sa copie nommait dans le nouveau trimestre une « grille introuvable » : il
+ * fallait l'importer à part, puis la choisir de nouveau. Pour chacune : celle du trimestre actif si elle y est déjà (même
+ * identité, `memeIdentite`), sinon une copie, par les mêmes fonctions que « Importer depuis un autre trimestre ».
+ * Introuvable partout, la référence reste telle quelle. La source n'est jamais touchée.
+ * @param {Object} prod - la production qui vient d'entrer dans le trimestre actif
+ * @returns {Promise<{refs: Object, copies: string[]}>} les références à réécrire, et les noms de ce qui a été copié
+ */
+async function apporterLeMaterielDeLaProduction(prod) {
+    const echelle = await _apporterEchelle(prod.echelleId);   // d'abord : la cartouche copiée avec la grille s'y rattache
+    const grille = await _apporterGrille(prod.grilleId, prod.cartoucheId);
+    return { refs: { ...echelle.refs, ...grille.refs }, copies: echelle.copies.concat(grille.copies) };
+}
+
+const _ici = (nom) => db.getSync(cle(nom), []) || [];
+const _enPlace = (liste, id) => liste.find(x => x && x.id === id) || liste.find(x => x && memeIdentite(x, { id })) || null;
+
+/** L'élément et son trimestre, dans le premier autre trimestre qui le porte ; sinon null. */
+function _dansUnAutreTrimestre(nom, id) {
+    for (const c of db.keysSync().filter(k => k.endsWith('_' + nom) && k !== cle(nom))) {
+        const element = (db.getSync(c, []) || []).find(x => x && x.id === id);
+        if (element) return { element, trimestre: c.slice(0, -(nom.length + 1)) };
+    }
+    return null;
+}
+
+async function _apporterEchelle(id) {
+    const rien = { refs: {}, copies: [] };
+    if (!id) return rien;
+    const locale = _enPlace(_ici('echellesTemplates'), id);
+    if (locale) return { refs: { echelleId: locale.id }, copies: [] };
+    const source = _dansUnAutreTrimestre('echellesTemplates', id);
+    if (!source) return rien;
+    const res = await copierEchelleDepuisTrimestre(source.element, source.trimestre);
+    const echelle = res.echelle || res.conflit;
+    return echelle ? { refs: { echelleId: echelle.id }, copies: res.ajoutee ? [`l’échelle « ${echelle.nom} »`] : [] } : rien;
+}
+
+async function _apporterGrille(id, cartoucheId) {
+    if (!id) return { refs: {}, copies: [] };
+    const source = _dansUnAutreTrimestre('grillesTemplates', id);
+    const locale = _enPlace(_ici('grillesTemplates'), id);
+    if (!locale && !source) return { refs: {}, copies: [] };
+    // `copierGrilleDepuisTrimestre` emporte toutes les cartouches de la grille, dans leur ordre.
+    const grille = locale || copierGrilleDepuisTrimestre(source.element, source.trimestre).grille;
+    const cartouche = cartoucheId ? await _cartoucheReprise(grille, !locale, source, cartoucheId) : null;
+    return {
+        refs: Object.assign({ grilleId: grille.id }, cartouche ? { cartoucheId: cartouche.id } : {}),
+        copies: locale ? [] : [`la grille « ${grille.nom} »`]
+    };
+}
+
+async function _cartoucheReprise(grille, grilleNeuve, source, cartoucheId) {
+    const lire = () => _ici('cartouches_' + grille.id);
+    const cartouchesSource = source ? (db.getSync(cleSource('cartouches_' + source.element.id, source.trimestre), []) || []) : [];
+    const rang = cartouchesSource.findIndex(c => c && c.id === cartoucheId);
+    if (grilleNeuve) return lire()[rang] || null;
+    if (!_enPlace(lire(), cartoucheId) && rang !== -1) await copierCartoucheDepuisTrimestre(source.trimestre, source.element, cartouchesSource[rang]);
+    return _enPlace(lire(), cartoucheId);
+}
+
+/**
  * Ajoute une production individuelle au cours actuel (depuis la bibliothèque ou productions retirées)
  */
 async function ajouterProductionIndividuelle(id) {
@@ -359,6 +421,7 @@ async function ajouterProductionIndividuelle(id) {
         let prod = null;
         let titreEnConflit = null;
         let sourceIntrouvable = false;
+        let vientDEntrer = false;
 
         const ecritLotF = await db.modifier(cleProductions, async (lues) => {
         let productions = lues || [];
@@ -413,6 +476,7 @@ async function ajouterProductionIndividuelle(id) {
                 return undefined;
             }
             productions = gardeProd.liste;
+            vientDEntrer = true;
 
         } else {
             // Production déjà dans le cours, juste la marquer comme visible
@@ -451,6 +515,16 @@ async function ajouterProductionIndividuelle(id) {
         const verification = await db.get(cleProductions) || [];
         const bienEcrite = verification.some(p => p.id === prod.id);
 
+        // Sa grille, son échelle et sa cartouche entrent avec elle.
+        let copies = [];
+        if (bienEcrite && vientDEntrer && cleProductions === getCleProductions()) {
+            const apport = await apporterLeMaterielDeLaProduction(prod);
+            copies = apport.copies;
+            if (Object.keys(apport.refs).some(k => apport.refs[k] !== prod[k])) {
+                await db.modifier(cleProductions, (lues) => (lues || []).map(p => (p.id === prod.id ? { ...p, ...apport.refs } : p)), []);
+            }
+        }
+
         // Rafraîchir modal et sidebar
         fermerModalBibliothequeProductions();
         await afficherListeProductions();
@@ -466,7 +540,7 @@ async function ajouterProductionIndividuelle(id) {
             return;
         }
 
-        notifications.succes(`"${prod.titre}" ajoutée à ton cours !`);
+        notifications.succes(`"${prod.titre}" ajoutée à ton cours !`, copies.length ? `Copié avec elle : ${copies.join(' et ')}.` : '');
     } catch (error) {
         console.error('Erreur lors de l\'ajout:', error);
         notifications.erreur('Erreur lors de l\'ajout de la production');
@@ -640,10 +714,12 @@ function mettreAJourFiltreCoursTrimestreProductions() {
 
     // Extraire les cours uniques
     const coursMap = new Map();
+    const cours = db.getSync('cours', []) || [];
     productions.forEach(prod => {
         if (prod.coursId) {
-            // Essayer de récupérer le nom du cours
-            const nomCours = prod.sigleCours || prod.coursNom || prod.coursId;
+            // La production ne porte que l'identifiant de son cours : son code ou son nom se lit dans la fiche du cours.
+            const fiche = cours.find(c => c && c.id === prod.coursId) || {};
+            const nomCours = prod.sigleCours || prod.coursNom || fiche.codeCours || fiche.nomCours || 'Cours sans nom';
             coursMap.set(prod.coursId, nomCours);
         }
     });
