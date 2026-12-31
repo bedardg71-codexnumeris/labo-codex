@@ -3022,8 +3022,8 @@ function genererSectionProductions(da) {
         const renderLigneRetenu = (r) => {
             const noteTxt = differee ? badgeNoteDifferee()
                 : ((typeof r.note === 'number') ? formaterNotePourcentage(r.note) : '—');
-            // #941 lot S1 — une copie en points n'a pas de niveau : pas de « ? » devant sa note.
-            const marqueur = r.enPoints ? noteTxt : `${echapperHtml(r.niveau || '?')} ${noteTxt}`;
+            // #941 lot S1 — une copie en points, ou notée sans grille, n'a pas de niveau : pas de « ? » devant sa note.
+            const marqueur = (r.enPoints || !r.niveau) ? noteTxt : `${echapperHtml(r.niveau)} ${noteTxt}`;
             const activite = r.activite ? ` : ${echapperHtml(r.activite)}` : '';
             return `<li>${echapperHtml(r.titreProd)} <strong>(${marqueur})</strong>${activite}</li>`;
         };
@@ -3789,8 +3789,8 @@ function _genererNoteSessionSommative(da) {
 
     const ligne = (r, grise) => {
         const noteTxt = differee ? badgeNoteDifferee() : ((typeof r.note === 'number') ? formaterNotePourcentage(r.note) : '—');
-        // #941 lot S1 — une copie en points n'a pas de niveau : pas de « ? » devant sa note.
-        const marqueur = r.enPoints ? noteTxt : `${echapperHtml(r.niveau || '?')} ${noteTxt}`;
+        // #941 lot S1 — une copie en points, ou notée sans grille, n'a pas de niveau : pas de « ? » devant sa note.
+        const marqueur = (r.enPoints || !r.niveau) ? noteTxt : `${echapperHtml(r.niveau)} ${noteTxt}`;
         // En texte, pas en pastille : `.note-finale-ponderation` est une pastille sombre, trop lourde dans une liste.
         const suite = grise
             ? ` <span class="note-finale-non-evalue">· ${echapperHtml(r.detail || '')}</span>`
