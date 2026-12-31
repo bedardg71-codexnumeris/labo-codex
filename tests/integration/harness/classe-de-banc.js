@@ -79,7 +79,7 @@ export async function attendreEtape(page, n, total, titre, { focus = true } = {}
     if (focus) await expect(bulle(page)).toBeFocused();
 }
 
-export async function contourSur(page, selecteur, idContour = 'parcours-contour') {
+export async function contourSur(page, selecteur, idContour = 'parcours-contour', timeout = 5000) {
     await expect.poll(() => page.evaluate(([sel, id]) => {
         const c = document.getElementById(id);
         const el = document.querySelector(sel);
@@ -88,7 +88,7 @@ export async function contourSur(page, selecteur, idContour = 'parcours-contour'
         const dx = Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2);
         const dy = Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2);
         return dx < 3 && dy < 3 ? 'posé' : 'décalé de ' + Math.round(dx) + ', ' + Math.round(dy);
-    }, [selecteur, idContour]), { message: 'contour posé sur ' + selecteur, timeout: 5000 }).toBe('posé');
+    }, [selecteur, idContour]), { message: 'contour posé sur ' + selecteur, timeout }).toBe('posé');
 }
 
 /**

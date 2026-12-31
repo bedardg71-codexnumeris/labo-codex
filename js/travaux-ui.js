@@ -3334,6 +3334,17 @@
     }
 
     /**
+     * 31 déc. 2026 : une copie touchée dès l'arrivée dans Annoter, pendant que la page se construit encore. La bande est
+     * refaite avant que la copie s'affiche (`getFichierActuel` ne la dit pas encore ouverte) : elle restait sans copie
+     * active, sans « EN COURS » ni « Incomplet ». Son étiquette est reprise une fois la copie à l'écran.
+     */
+    function _remarquerCopieOuverte(fichier) {
+        if (!fichier) return;
+        const badge = document.querySelector(`.annot-toolbar-fichiers .annot-badge[data-fichier-id="${CSS.escape(String(fichier.id))}"]`);
+        if (badge && !badge.classList.contains('actif')) _marquerBadgeOuvert(badge);
+    }
+
+    /**
      * Vue Archivage (16 nov. 2026) — les élèves que l'Export Léa laisse de côté pour une production, faute de
      * verrou. UNE source : `travauxArchivage.selectionnerEvaluationsLea(...).nonVerrouillees`, celle du compteur
      * et de l'export ; la grille ne rejuge pas le verrou de son côté (reprise non verrouillée, doublon divergent).
@@ -4122,6 +4133,7 @@
 
             // Vérifier la résolution fichier→évaluation pour détecter les ambiguïtés
             const fichierOuvert = travauxVisionneuse.getFichierActuel && travauxVisionneuse.getFichierActuel();
+            _remarquerCopieOuverte(fichierOuvert);
             if (fichierOuvert && typeof travauxResolution !== 'undefined') {
                 travauxResolution.trouverEvaluationPourFichier(fichierOuvert);
                 const avert = travauxResolution.dernierAvertissement && travauxResolution.dernierAvertissement();

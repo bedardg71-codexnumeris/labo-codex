@@ -203,6 +203,13 @@ test.describe('#1214 — la palette Évaluation n’a qu’une barre de défilem
         await page.mouse.wheel(0, 200);
         await page.waitForFunction(({ id, s }) => document.querySelector(`#${id} > ${s}`).scrollTop > 0, { id: EVALUATION, s: CONTENU });
 
+        // Le premier geste défile en douceur : tant qu'il dure, il reprendrait la place posée ci-dessous.
+        await page.evaluate(({ id, s }) => new Promise((fin) => {
+            const c = document.querySelector(`#${id} > ${s}`);
+            let avant = -1, calmes = 0;
+            (function image() { calmes = c.scrollTop === avant ? calmes + 1 : 0; avant = c.scrollTop; if (calmes >= 12) fin(); else requestAnimationFrame(image); })();
+        }), { id: EVALUATION, s: CONTENU });
+
         // Arrivé en bas, le geste continue : `overscroll-behavior: contain` le garde dans la palette.
         await page.evaluate(({ id, s }) => {
             const c = document.querySelector(`#${id} > ${s}`);
