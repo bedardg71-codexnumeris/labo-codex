@@ -424,7 +424,7 @@ test('la porte de l’accueil commence à la première étape non faite ; avant 
     // « Commencer », carte « Tu enseignes ? » de l'accueil : le parcours, au cours.
     await page.evaluate(() => { afficherSection('accueil'); afficherAccueil(); });
     await noterLesBulles(page);
-    await page.click('#accueil-portes .accueil-porte:first-child .accueil-porte-bouton');
+    await page.evaluate(() => Assistance.parcours().find((p) => p.id === 'classe').lancer());   // ↻ 30 déc. 2026 : la carte « Tu enseignes ? » est partie, le parcours reste dans « Assistance »
     await attendreEtape(page, 2, 'Ton cours');
     // Il PART du cours : la bulle du trimestre n'a jamais paru, même un instant.
     expect(await bullesVues(page)).toEqual(['Ton cours']);

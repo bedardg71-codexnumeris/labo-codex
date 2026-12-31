@@ -360,6 +360,42 @@ function seancesManqueesCompensables(da, dateMax) {
 }
 
 /**
+ * #1422 (30 déc. 2026, dépistage lot 4) — LES SÉANCES DONT LA PRÉSENCE EST SAISIE POUR CHAQUE ÉLÈVE, passées, de la plus
+ * ancienne à la plus récente. Mêmes règles que `calculerAssiduite` (calendrier, date d'arrivée, périodes d'une intervention
+ * ajoutées et plafonnées), à une différence près : sans fiche d'appel à son nom, la séance n'y est pas (l'indice A, lui, la
+ * compte comme une absence quand le groupe est saisi). Toute la classe d'un coup : un seul parcours des présences.
+ * Lecture seule.
+ * @returns {Map<string, Array<{date:string, periodesSeance:number, periodesPresentes:number}>>}
+ */
+function seancesSaisiesParEleve() {
+    var presences = obtenirDonneesSelonMode('presences');
+    var calendrier = (typeof obtenirSeancesCompletes === 'function' && obtenirSeancesCompletes()) || {};
+    var dureePeriode = typeof obtenirDureePeriode === 'function' ? obtenirDureePeriode() : (window.DUREE_PERIODE_DEFAUT || 50);
+    var aujourdhui = window.dateLocaleYMD();
+    var durees = {};
+    var parEleve = new Map();
+    (Array.isArray(presences) ? presences : []).forEach(function(p) {
+        if (!p || !p.da || !p.date || p.date > aujourdhui || !calendrier[p.date]) return;
+        if (durees[p.date] === undefined) durees[p.date] = obtenirNombrePeriodesSeance(p.date);
+        if (!(durees[p.date] > 0)) return;
+        var da = String(p.da);
+        if (!parEleve.has(da)) parEleve.set(da, new Map());
+        var jours = parEleve.get(da);
+        if (!jours.has(p.date)) jours.set(p.date, { date: p.date, appel: false, periodesSeance: durees[p.date], periodesPresentes: 0 });
+        var jour = jours.get(p.date);
+        if (p.facultatif !== true) jour.appel = true;
+        jour.periodesPresentes = Math.min(jour.periodesPresentes + Math.max(_periodesDeLaFiche(p, dureePeriode), 0), jour.periodesSeance);
+    });
+    parEleve.forEach(function(jours, da) {
+        var arrivee = obtenirDateArrivee(da);
+        parEleve.set(da, Array.from(jours.values()).filter(function(j) { return j.appel && !(arrivee && j.date < arrivee); })
+            .map(function(j) { return { date: j.date, periodesSeance: j.periodesSeance, periodesPresentes: j.periodesPresentes }; })
+            .sort(function(a, b) { return a.date < b.date ? -1 : 1; }));
+    });
+    return parEleve;
+}
+
+/**
  * Orchestre le calcul et la sauvegarde de l'indice A pour tous les élèves du groupe.
  * Appelée après chaque enregistrement de présences.
  * Chaîne calculerEtStockerIndicesCP() pour recalculer E.
@@ -698,6 +734,7 @@ window.calculerTousLesIndices = calculerTousLesIndices;
 window.calculerIndicesEtudiant = calculerIndicesEtudiant;
 // Producteurs indice A (#224)
 window.calculerAssiduite = calculerAssiduite;
+window.seancesSaisiesParEleve = seancesSaisiesParEleve;   // #1422
 window.seancesManqueesCompensables = seancesManqueesCompensables;   // #978 (lot R, 1.279)
 window.calculerEtSauvegarderIndicesAssiduite = calculerEtSauvegarderIndicesAssiduite;
 window.calculerAssiduitePourAffichage = calculerAssiduitePourAffichage;

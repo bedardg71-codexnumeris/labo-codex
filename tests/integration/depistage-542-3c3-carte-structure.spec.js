@@ -180,10 +180,11 @@ async function monterProfil(page, echelle, options) {
             : null;
 
         // #550 — la liste « Progression par critère », qui était vide en silence.
-        const j = html.indexOf('Progression par critère');
-        const listeCriteres = j === -1 ? '' : html.slice(j, j + 1200);
+        const titreListe = html.includes('Progression par critère');
+        // #1420 : sans critère, le titre ne paraît plus ; la cause reste, dans la carte RàI.
+        const causes = html.match(/Suivi › Dépistage/g) || [];
 
-        return { aCarte: i !== -1, carte, criteresVus, listeCriteres };
+        return { aCarte: i !== -1, carte, criteresVus, titreListe, causes: causes.length };
     }, { echelle, options });
 }
 
@@ -305,9 +306,8 @@ test('#550 · sans grille de référence, la carte ET la liste disent la cause',
     // ↻ 1.288 : le lot D (#1381) a déplacé la page, le chemin écrit sur la carte a suivi.
     expect(r.carte, 'la carte ne donne pas le chemin de réglage').toContain('Suivi › Dépistage');
 
-    expect(r.listeCriteres, 'la liste « Progression par critère » doit être rendue').toBeTruthy();
-    expect(r.listeCriteres, 'la liste reste muette — c\'est le second symptôme de #550')
-        .toMatch(/grille/i);
+    expect(r.titreListe, 'un titre au-dessus d\'une liste vide (#1420)').toBe(false);
+    expect(r.causes, 'la cause se lit dans les DEUX blocs — sinon, c\'est le second symptôme de #550').toBeGreaterThanOrEqual(2);
 
     expect(erreurs, `Erreurs console : ${erreurs.join(' | ')}`).toEqual([]);
 });

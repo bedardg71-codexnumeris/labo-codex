@@ -88,11 +88,12 @@ describe('lot E3 · les seuils d\'interprétation, par le témoin', () => {
 
     it('« Restaurer » ne dit « restaurés » qu\'après une écriture réussie', () => {
         const ok = monter({ champs: { 'v2-seuil-fragile': 1, 'v2-seuil-acceptable': 2, 'v2-seuil-bon': 3 } });
-        ok.win.restaurerSeuilsInterpretationDefautV2();
-        expect(ok.toasts).toEqual(['Seuils d\'interprétation restaurés']);
+        ok.win.restaurerConstatsDefautV2();   // ↻ #1424 : une remise par carte
+        ok.win.restaurerSensibiliteFlechesDefautV2();
+        expect(ok.toasts).toEqual(['Constats : valeurs par défaut remises', 'Sensibilité des flèches : valeur par défaut remise']);
         const ko = monter({ ecritureOk: false, champs: { 'v2-seuil-fragile': 1, 'v2-seuil-acceptable': 2, 'v2-seuil-bon': 3, 'v2-pref-fenetre-patterns': 3 } });
-        ko.win.restaurerSeuilsInterpretationDefautV2();
-        ko.win.restaurerSeuilsDetectionDefautV2();
+        ko.win.restaurerConstatsDefautV2();
+        ko.win.restaurerSensibiliteFlechesDefautV2();
         expect(ko.toasts).toEqual([]);
     });
 });
@@ -106,7 +107,7 @@ describe('lot E3 · les préférences, par le témoin', () => {
     });
 
     it('une écriture refusée : « Non enregistré – Préférences : le navigateur a refusé l\'écriture. », aucun succès', async () => {
-        const b = monter({ prefOk: (n) => n !== 'afficherGraphiques' });
+        const b = monter({ prefOk: (n) => n !== 'depistageAcp' });
         expect(await b.win.sauvegarderPreferencesV2()).toBe(false);
         expect(b.annonces).toEqual([{ k: 'preferencesUtilisateur', r: false, geste: 'Préférences' }]);
         expect(b.temoin.nonEnregistre).toHaveBeenCalledWith('le navigateur a refusé l\'écriture.', 'Préférences', 'preferencesUtilisateur');

@@ -78,6 +78,8 @@
         if (regle) propre.niveauRetenu = regle;
         const jumelle = (cible.jumelleId === undefined || cible.jumelleId === null) ? '' : String(cible.jumelleId).trim();
         if (jumelle && jumelle !== propre.id) propre.jumelleId = jumelle;
+        // 30 déc. 2026, dépistage lot 3 : « Cible essentielle », lue par la RàI. Aucun calcul de note ne la lit.
+        if (cible.essentielle === true) propre.essentielle = true;
         return propre;
     }
 
@@ -509,6 +511,12 @@
         return code ? `${code}${nom ? ' - ' + nom : ''}` : nom;
     }
 
+    /** L'étiquette « Cible essentielle » (R1, dépistage lot 3), la même partout où « Cible terminale » se montre ; '' sinon. */
+    const MOT_ESSENTIELLE = 'Cible essentielle';
+    function marqueEssentielle(c) {
+        return (c && c.essentielle === true) ? ` <span class="cibles-fiche-terminale">${esc(MOT_ESSENTIELLE)}</span>` : '';
+    }
+
     /** Une cible dans la fiche : son étiquette, son poids et sa part, « terminale », son énoncé, ses critères. */
     /** La règle propre à une cible et sa jumelle, dans la fiche (22 déc. 2026) ; '' pour une cible qui n'en a pas. */
     const MOTS_FICHE_REGLE = Object.freeze({ meilleur: 'Niveau retenu : le meilleur', recent: 'Niveau retenu : le plus récent',
@@ -528,7 +536,7 @@
                     <div class="cibles-fiche-entete">
                         <span class="cibles-fiche-etiquette">${esc(c.etiquette)}</span>
                         <span class="cibles-fiche-poids">Poids ${esc(formaterNombre(lirePoids(c.poids) || 0))} · ${part}</span>
-                        ${c.terminale ? '<span class="cibles-fiche-terminale">Cible terminale</span>' : ''}
+                        ${c.terminale ? '<span class="cibles-fiche-terminale">Cible terminale</span>' : ''}${marqueEssentielle(c)}
                         ${reglagesFicheHtml(c, toutes)}
                     </div>
                     ${c.enonce ? `<p class="cibles-fiche-enonce">${esc(c.enonce)}</p>` : ''}
@@ -588,6 +596,8 @@
         lirePoids: lirePoids,
         REGLES_CIBLE: REGLES_CIBLE,
         lireRegleDeLaCible: lireRegleDeLaCible,
+        MOT_ESSENTIELLE: MOT_ESSENTIELLE,
+        marqueEssentielle: marqueEssentielle,
         normaliserCible: normaliserCible,
         normaliserCibles: normaliserCibles,
         niveauxSansDonneePossibles: niveauxSansDonneePossibles,

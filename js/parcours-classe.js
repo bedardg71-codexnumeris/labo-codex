@@ -5,8 +5,7 @@
    De « Commencer » à sa propre classe : le Cadre bloc par bloc (trimestre, cours, profil,
    étudiant·es, horaire, groupe-cours), puis la première saisie de présences, jusqu'à la bande
    d'assiduité de son propre groupe. Deux portes : « Commencer avec ma classe », à la fin de
-   « Découvrir », et « Commencer » sur la carte enseignant de l'accueil (commencerParLeTrimestre).
-   Il ne démarre jamais de lui-même.
+   « Découvrir », et le panneau « Assistance ». Il ne démarre jamais de lui-même.
 
    ⚠ LES HUIT BULLES SONT EN LIGNES (essai novice de Grégoire, 14 nov. 2026 ;
    plans de travail/CONSIGNE-2026-11-14-essai-novice.md, lot 3) : une ligne par geste, la raison d'une

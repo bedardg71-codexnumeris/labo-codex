@@ -6868,6 +6868,163 @@ window.confirmerEtFermerImportGrilles = confirmerEtFermerImportGrilles;
 window.ouvrirFilePickerImportGrilles = ouvrirFilePickerImportGrilles;
 
 // ================================================================
+// LES GESTES DE LA DÉMARCHE « Construire une grille » (30 déc. 2026, js/demarche-grille.js)
+// Une grille y naît et s'y complète hors du formulaire de cet écran. L'écriture reste ici, par le témoin commun, sur la
+// version EN BASE ; la fiche, si elle montre cette grille, la suit (sinon son prochain enregistrement réécrirait l'ancien nom).
+// ================================================================
+
+const REFUS_NOM_GRILLE = { vide: 'Donne un nom à ta grille.', pris: 'Une autre grille porte déjà ce nom.' };
+
+/** Le nom peut-il servir ? Rend le motif du refus, ou ''. Pure. */
+function refusDuNomDeGrille(nom, grilles, idActuel) {
+    const n = String(nom == null ? '' : nom).trim();
+    if (!n) return REFUS_NOM_GRILLE.vide;
+    return (grilles || []).some(g => g && g.id !== idActuel && String(g.nom || '').trim() === n) ? REFUS_NOM_GRILLE.pris : '';
+}
+
+/** Un critère nommé, sans pondération encore : « à compléter », jamais zéro. `type` : celui choisi, sinon celui de la grille. */
+function _critereNomme(nom, grille, type) {
+    const c = {
+        id: genererIdUnique('CR_'), nom: String(nom).trim(), type: TYPES_GRILLE.includes(type) ? type : typeCritereParDefaut(grille), ponderation: null, description: '',
+        niveauSOLO: niveauSOLOCritereNeuf(observationSOLOActive())
+    };
+    poserPonderation(c, null);
+    return avecProjectionNeuve(c);
+}
+
+/** L'habillage d'une grille neuve : son identifiant, ses dates, son auteur·e. `apportee` : ce qu'un fichier donne déjà. */
+function _grilleNeuve(nom, criteres, apportee) {
+    const maintenant = new Date().toISOString();
+    return Object.assign({ discipline: '', description: '' }, apportee, {
+        id: genererIdUnique('GRILLE_'), nom: String(nom).trim(), criteres, dateCreation: maintenant, dateModification: maintenant, dansBibliotheque: true,
+        metadata_cc: (apportee && apportee.metadata_cc) || { auteur_original: obtenirIdentiteCCUtilisateur(), date_creation: maintenant.split('T')[0], contributeurs: [] }
+    });
+}
+
+/** Ajoute la grille à celles du trimestre ; rend son identifiant, ou null (trimestre clos, écriture refusée). */
+async function _inscrireGrilleNeuve(batir) {
+    let grille = null;
+    await modifierEtAnnoncer(cle('grillesTemplates'), (lues) => {
+        const grilles = lues || [];
+        grille = batir(grilles);
+        return grille ? grilles.concat([grille]) : undefined;
+    }, [], { geste: 'Créer la grille' });
+    // Relue : une écriture refusée (trimestre clos) ne laisse rien.
+    const nee = grille && (db.getSync(cle('grillesTemplates'), []) || []).some(g => g && g.id === grille.id);
+    if (!nee) return null;
+    window.mesurerGeste?.('Grille créée');
+    await afficherListeGrilles();
+    return grille.id;
+}
+
+/** Une grille neuve : un nom, des critères `{ nom, type }`. Rend `{ id }` ou `{ refuse }`. */
+async function creerGrilleParEtapes(nom, criteres) {
+    let refuse = '';
+    const id = await _inscrireGrilleNeuve((grilles) => {
+        refuse = refusDuNomDeGrille(nom, grilles, null);
+        return refuse ? null : _grilleNeuve(nom, criteres.map(c => _critereNomme(c.nom, null, c.type)));
+    });
+    return refuse ? { refuse } : { id };
+}
+
+/**
+ * La grille d'un fichier, prête à entrer dans le trimestre. Elle est assainie (#467), ses critères reçoivent des identifiants
+ * neufs, un type inconnu devient holistique, une pondération absente reste « à compléter ». `echelleId` : l'échelle des
+ * critères par niveaux qui n'en nomment pas une du trimestre.
+ */
+function grilleDeFichier(lue, echelles, echelleId) {
+    const g = window.assainirImportJson(lue, 'grille');
+    const connue = (id) => (echelles || []).some(e => e && e.id === id);
+    const criteres = (Array.isArray(g.criteres) ? g.criteres : []).filter(c => c && typeof c === 'object' && !Array.isArray(c)).map(c => {
+        const n = Object.assign({}, c, { id: genererIdUnique('CR_'), nom: String(c.nom == null ? '' : c.nom).trim() });
+        if (!['holistique', 'analytique', 'algorithmique'].includes(n.type)) n.type = 'holistique';
+        const p = String(c.ponderation == null ? '' : c.ponderation).replace(',', '.').replace('%', '').trim();
+        poserPonderation(n, Number(p) >= 0 ? p : null);
+        if (n.type === 'holistique' && echelleId && !(n.descripteurs && connue(n.descripteurs.echelleId))) {
+            const r = descripteursAvecEchelle(n.descripteurs, echelleId);
+            if (r.descripteurs) n.descripteurs = r.descripteurs;
+        }
+        return avecProjectionNeuve(n);
+    });
+    const reste = Object.assign({}, g);
+    ['idOriginal', 'dateAjoutBiblio', 'inspireDeTrimestre'].forEach(k => delete reste[k]);
+    return { nom: String(g.nom == null ? '' : g.nom).trim(), criteres, reste };
+}
+
+/** La grille d'un fichier entre dans le trimestre. Un nom déjà pris reçoit un suffixe : rien n'est remplacé. */
+async function recevoirGrilleParEtapes(lue, echelleId, nomParDefaut) {
+    const { nom, criteres, reste } = grilleDeFichier(lue, db.getSync(cle('echellesTemplates'), []), echelleId);
+    const id = await _inscrireGrilleNeuve((grilles) => {
+        const voulu = nom || nomParDefaut;
+        const libre = refusDuNomDeGrille(voulu, grilles, null) ? window.nommerCopie(voulu, grilles.map(g => g && g.nom)) : voulu;
+        return _grilleNeuve(libre, criteres, reste);
+    });
+    return { id };
+}
+
+/** La fiche ouverte et le menu suivent une grille écrite d'ailleurs. */
+async function suivreGrilleParEtapes(id) {
+    const grille = (db.getSync(cle('grillesTemplates'), []) || []).find(g => g && g.id === id);
+    if (grille && grilleTemplateActuelle && grilleTemplateActuelle.id === id) {
+        grilleTemplateActuelle = grille;
+        const champ = document.getElementById('nomGrilleTemplate');
+        if (champ) champ.value = grille.nom || '';
+        afficherCriteresGrille(grille);
+    }
+    await afficherListeGrilles();
+}
+
+/** Change une grille en base ; `muter` rend false pour ne rien écrire. Rend vrai si la grille existe et a été écrite. */
+async function _changerGrilleParEtapes(id, muter) {
+    let faite = false;
+    await modifierEtAnnoncer(cle('grillesTemplates'), (lues) => {
+        const grilles = lues || [];
+        const g = grilles.find(x => x && x.id === id);
+        if (!g || muter(g, grilles) === false) return undefined;
+        g.dateModification = new Date().toISOString();
+        faite = true;
+        return grilles;
+    }, [], { geste: 'Modifier la grille' });
+    if (faite) await suivreGrilleParEtapes(id);
+    return faite;
+}
+
+async function renommerGrilleParEtapes(id, nom) {
+    let refuse = '';
+    await _changerGrilleParEtapes(id, (g, grilles) => {
+        refuse = refusDuNomDeGrille(nom, grilles, id);
+        if (refuse || g.nom === String(nom).trim()) return false;
+        g.nom = String(nom).trim();
+        return true;
+    });
+    return { refuse };
+}
+
+const ajouterCritereParEtapes = (id, nom) => _changerGrilleParEtapes(id, (g) => {
+    g.criteres = (g.criteres || []).concat([_critereNomme(nom, g)]);
+});
+
+/** Une seule échelle pour tous les critères par niveaux ; aucun texte de niveau ne part. */
+const poserEchelleParEtapes = (id, echelleId) => _changerGrilleParEtapes(id, (g) => {
+    let change = false;
+    (g.criteres || []).filter(estCritereParNiveaux).forEach(c => {
+        const r = descripteursAvecEchelle(c.descripteurs, echelleId);
+        if (r.descripteurs) { c.descripteurs = r.descripteurs; change = true; }
+    });
+    return change;
+});
+
+/** Un critère par niveaux : holistique, ou d'avant les types. */
+const estCritereParNiveaux = (c) => !!c && c.type !== 'analytique' && c.type !== 'algorithmique';
+
+window.GrilleParEtapes = {
+    creer: creerGrilleParEtapes, recevoir: recevoirGrilleParEtapes, renommer: renommerGrilleParEtapes, ajouterCritere: ajouterCritereParEtapes,
+    poserEchelle: poserEchelleParEtapes, suivre: suivreGrilleParEtapes, estParNiveaux: estCritereParNiveaux,
+    echelleAffichee: echelleAfficheeDescripteurs, texteDuTotal, enPoints: ponderationEnPoints,
+    pur: { grilleDeFichier, refusDuNomDeGrille }
+};
+
+// ================================================================
 // API SSOT — Point d'écriture centralisé pour `grillesTemplates`
 // Tier 6.4 : Les modules externes doivent passer par cette fonction
 // au lieu d'écrire directement dans 'grillesTemplates'.

@@ -140,6 +140,10 @@
         return !!(editeur && editeur.dataset && editeur.dataset.mode === 'standards');
     }
 
+    /** R2 (dépistage lot 3, PROPOSÉ à Grégoire) : dite une fois, au-dessus des cibles. */
+    const AIDE_ESSENTIELLE = 'Cible essentielle : la RàI atteint le niveau 3 quand la note est sous le seuil minimal de réussite et qu’une cible '
+        + 'essentielle est en difficulté persistante. Sans cible cochée, toutes comptent.';
+
     function cibleStdVide(poids) {
         return { id: nouvelIdCible(), etiquette: '', enonce: '', criteres: [{ id: nouvelIdCritere(), texte: '', essentiel: false }],
             poids: poids, terminale: false };
@@ -254,6 +258,10 @@
                         <input type="checkbox" class="editeur-cibles-terminale-case"${cible.terminale ? ' checked' : ''}>
                         <span>Cible terminale</span>
                     </label>
+                    <label class="editeur-cibles-terminale">
+                        <input type="checkbox" class="editeur-cibles-terminale-case" data-cible-essentielle${cible.essentielle ? ' checked' : ''}>
+                        <span>Cible essentielle</span>
+                    </label>
                     <span class="editeur-cibles-std-gestes">
                         <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.monter" title="Monter" aria-label="Monter la cible"><img src="icons/luciole/haut.svg" alt=""></button>
                         <button type="button" class="btn-icone-nu pipeline-btn-reorder" data-action="EditeurCibles.descendre" title="Descendre" aria-label="Descendre la cible"><img src="icons/luciole/bas.svg" alt=""></button>
@@ -288,6 +296,7 @@
         const etat = etatDesPoids(lignes.map(c => lirePoidsLocal(c.poids)));
         return `
             <div class="editeur-cibles editeur-cibles--std" data-editeur-cibles data-mode="standards">
+                <p class="editeur-cibles-aide-essentielle">${echapper(AIDE_ESSENTIELLE)}</p>
                 <ol class="editeur-cibles-liste">${lignes.map((c, i) => ligneStdHtml(c, etat.parts[i], lignes)).join('')}</ol>
                 <p class="editeur-cibles-total${etat.valide ? '' : ' editeur-cibles-total--incomplet'}" aria-live="polite">${echapper(etat.texte)}</p>
                 <button type="button" class="btn btn-secondaire btn-mini editeur-cibles-ajouter" data-action="EditeurCibles.ajouter">+ Ajouter une cible</button>
@@ -308,7 +317,7 @@
      * rendue aussi (le refus la nomme « sans étiquette » si elle porte un poids fautif ; `normaliserCibles` l'écarte).
      * Le poids est rendu tel que saisi (texte) : `EnsemblesCibles.lirePoids` le lit, sans inventer de 1.
      * @param {HTMLElement} conteneur
-     * @returns {Array<{id, etiquette, enonce, criteres, poids, terminale, niveauRetenu, jumelleId}>}
+     * @returns {Array<{id, etiquette, enonce, criteres, poids, terminale, essentielle, niveauRetenu, jumelleId}>}
      */
     function lireEditeurCiblesStandards(conteneur) {
         if (!conteneur) return [];
@@ -322,7 +331,8 @@
                 essentiel: !!k.querySelector('.editeur-cibles-critere-essentiel')?.checked
             })).filter(k => k.id && k.texte),
             poids: (li.querySelector('.editeur-cibles-poids')?.value || '').trim(),
-            terminale: !!li.querySelector('.editeur-cibles-terminale-case')?.checked,
+            terminale: !!li.querySelector('.editeur-cibles-terminale-case:not([data-cible-essentielle])')?.checked,
+            essentielle: !!li.querySelector('[data-cible-essentielle]')?.checked,
             // 22 déc. 2026 : '' (« Comme la pratique », « Aucune cible ») ne range rien (`EnsemblesCibles.normaliserCible`).
             niveauRetenu: li.querySelector('.editeur-cibles-regle')?.value || '',
             jumelleId: li.querySelector('.editeur-cibles-jumelle')?.value || ''

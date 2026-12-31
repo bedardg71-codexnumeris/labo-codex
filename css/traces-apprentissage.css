@@ -345,3 +345,7 @@
     align-items: center;
     gap: 8px;
 }
+
+/* #1420 (30 déc. 2026) : « Évolution », les critères ou les cibles qui n'ont pas encore trois valeurs, sous le graphique. */
+.os-comptes { margin: 12px 0 0; text-align: left; }
+.os-panneau > .os-comptes { margin: 0; }

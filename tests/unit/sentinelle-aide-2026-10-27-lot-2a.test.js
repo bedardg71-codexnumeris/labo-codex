@@ -46,7 +46,7 @@ function blocParId(id) {
 }
 const entreesDe = (bloc) => [...bloc.matchAll(/id="accordeon-aide-([a-z0-9-]+)"/g)].map((m) => m[1]);
 
-const COMMENCER = ['presentation', 'prise-en-main', 'demo', 'modes', 'bibliotheque', 'chaines-etapes', 'preferences'];
+const COMMENCER = ['presentation', 'prise-en-main', 'demo', 'modes', 'bibliotheque', 'chaines-etapes', 'deux-vues', 'preferences'];
 // ↻ 1.303 (25 déc. 2026) : `noms-des-eleves`, neuve, après `archivage`.
 const CADRE = ['etapes-config', 'cours', 'horaire', 'etudiants', 'presences-calendrier', 'archivage', 'noms-des-eleves'];
 const ABSORBEES = ['modes-formation', 'trimestre', 'groupe-cours', 'groupe'];
@@ -143,11 +143,13 @@ describe('#1152 lot 2a, retouche · les entrées disent le mot de l\'écran', ()
         expect(entree('presentation')).not.toContain('l\'application refuse d\'importer');
     });
 
-    it('prise-en-main : « Assistance » ne règle pas la visite guidée ; « Étapes de configuration » est une entrée de l\'Aide', () => {
+    it('prise-en-main : « Parcours assistés » ne règle pas la visite guidée ; « Étapes de configuration » est une entrée de l\'Aide', () => {
         const t = entree('prise-en-main');
-        const assistance = tranche(t, 'Assistance', 'Pour configurer');
+        const assistance = tranche(t, 'Parcours assistés', 'Pour configurer');
         // ↻ Lot « Les deux parcours », partie 1 (9 nov. 2026) : une seule ligne « Assistance », texte validé par Grégoire.
-        expect(assistance).toContain('les parcours où tu fais les gestes toi-même, et l\'aide dans les pages (info-bulles, aide à l\'écran, flèches)');
+        // ↻ 30 déc. 2026 : l'aide dans les pages a sa propre ligne, dans le menu.
+        expect(assistance).toContain('les parcours où tu fais les gestes toi-même');
+        expect(assistance).toContain('les info-bulles, l\'aide à l\'écran et les flèches');
         expect(assistance).not.toMatch(/visite guidée/i);
         expect(t).toContain('l\'entrée « Étapes de configuration », dans la partie Cadre de cette Aide');
     });

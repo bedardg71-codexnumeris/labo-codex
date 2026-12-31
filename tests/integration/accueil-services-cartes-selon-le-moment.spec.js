@@ -29,7 +29,7 @@ for (const m of MOMENTS) {
         await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
         await page.goto(indexHtml);
         await attendreApplication(page);
-        await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
+        await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
         await page.locator('#rencontres-dateDebut').fill('2025-08-25');
         await page.locator('#rencontres-dateFin').fill('2025-12-19');
         await page.locator('#rencontres-nomService').fill('Mon vrai service (fictif)');

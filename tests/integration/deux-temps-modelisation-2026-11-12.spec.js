@@ -54,7 +54,7 @@ test('le panneau : le texte en quatre temps numérotés, deux états par parcour
     const lignes = await p.locator('.assistance-intro-titre, .assistance-intro-temps li').allTextContents();
     expect(lignes.map(sansInsecable)).toEqual(QUATRE_TEMPS);
     expect((await p.locator('.assistance-intro strong').allTextContents()).map(sansInsecable)).toEqual([
-        "Apprendre l'application, en quatre temps.", "1. J'explore", '2. Je regarde', '3. Nous faisons', '4. Je fais,']);
+        'Développer une approche, par la modélisation et la pratique guidée.', "1. J'explore", '2. Je regarde', '3. Nous faisons', '4. Je fais,']);
 
     // (b) Plus de choix unique : rien entre « Tes parcours » et la liste que « Remettre la démo à neuf », toujours là.
     await expect(p.locator('[role="radio"], #assistance-materiel')).toHaveCount(0);

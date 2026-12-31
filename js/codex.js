@@ -3066,7 +3066,7 @@ async function _executerPurgeEspace(plan) {
 var REGLAGES_DE_L_APPAREIL = [
     'backupProchainRappel', 'bienvenue_vu', 'tutoriel_demo_vu', 'nouveautes-beta-93-vue',
     'monitorage-version-vue', 'monitorage-build-vu', 'monitorage-bandeau-vu', 'manifeste-masque',
-    'profilOngletDeveloppementActif', 'etatsAccordeonsV2', 'biblio_active_tab', 'biblio-masquer-deja-present',
+    'profilOngletDeveloppementActif', 'profilSousOngletDeveloppement', 'etatsAccordeonsV2', 'biblio_active_tab', 'biblio-masquer-deja-present',
     'filtresListeEvaluations', 'preferenceTriEvaluations', 'dernieresSelectionsEvaluation',
     'etudiantEnCours', 'exportPDF_derniersReglages', 'rythmeColonnesT1',
     'travaux-fond-canvas', 'travaux-motif-canvas', 'travaux-palette-eval-droite-pos', 'travaux-palette-eval-gauche-pos',
@@ -4169,6 +4169,8 @@ var LIBELLES_DES_CLES = {
     // Lot A de la 1.275 (14 déc. 2026) : les tampons à soi supprimés, gardés sous leur dernier nom (traces d'apprentissage).
     // Une DONNÉE (hors REGLAGES_DE_L_APPAREIL). Mots PROPOSÉS (TEXTES-2026-12-14-traces-apprentissage.md, T13).
     tamponsRetires: { nom: 'les noms de tes tampons supprimés', ou: 'Annotation › Tampons', unite: 'tampon', entrees: _nomDuTampon },
+    grilleEnChantier: { nom: 'la grille que tu construis à l’accueil', ou: 'Accueil › Construire une grille' },
+    cartoucheEnChantier: { nom: 'la cartouche que tu construis à l’accueil', ou: 'Accueil › Construire une cartouche' },
     brouillonDissection: { nom: 'ta grille en cours dans « Apporter mon matériel »', titre: 'Ta grille en cours',
         ou: 'Conception › Apporter mon matériel', cote: _coteDeLaGrilleEnCours },
     // Lot « Le devis ministériel » (28 nov. 2026) : la réserve des devis numérisés, une liste à `id` (la fusion la

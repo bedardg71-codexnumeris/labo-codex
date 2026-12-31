@@ -90,7 +90,7 @@ async function toucherExplorer(page) {
         }
         window.__defilementsDuMoteur = 0;
     });
-    const porte = page.getByRole('button', { name: 'Explorer', exact: true });
+    const porte = page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Explorer la démo' });
     await porte.scrollIntoViewIfNeeded();
     const avant = await page.evaluate(() => window.scrollY);
     await porte.click();

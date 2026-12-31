@@ -1468,7 +1468,7 @@ test.describe('Vue simple · elle ne nomme rien qui n\'existe pas', () => {
     test('le menu : une seule liste de lignes, sans bascule ; aucun parcours ne se lance de lui-même dans les étapes', async ({ page }) => {
         const erreurs = await ouvrir(page);
         await page.locator('#entete-menu-bouton').click();
-        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Assistance/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Mode sombre/, /Réglages/, /Vue des services d’aide/]);
+        await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText([/Parcours assistés/, /Aide dans les pages/, /Explorer la démo/, /Aide/, /Signaler/, /Soutenir/, /Mode sombre/, /Réglages/, /Vue des services d’aide/]);
         await expect(page.locator('#entete-menu-panneau .entete-menu-filet:visible')).toHaveCount(1);
         await page.keyboard.press('Escape');
         await collerLaClasse(page);
@@ -2110,7 +2110,7 @@ test.describe('Vue simple · les critères d\'une cible (décision du 22 nov. 20
         // 1. Lues : chaque cible a son bouton, aucune n'a de critère ; la ligne de la vue étendue reste.
         await expect(ecran(page, 'pratique').locator('[data-action="VueSimple.ajouterCritere"]')).toHaveText(['+ Ajouter un critère', '+ Ajouter un critère']);
         await expect(ecran(page, 'pratique').locator('.vs-criteres-lus')).toHaveCount(0);
-        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les énoncés, les poids et les cibles terminales se règlent dans la vue détaillée.');
+        await expect(ecran(page, 'pratique').locator('#vs-bloc-cibles')).toContainText('Les énoncés, les poids, les cibles terminales et les cibles essentielles se règlent dans la vue détaillée.');
 
         // 2. Sous la première : le réglage s'ouvre sur une ligne de critère neuve, le curseur dedans ; l'aide B3 se lit.
         await cibleLue(page, 0).locator('[data-action="VueSimple.ajouterCritere"]').click();

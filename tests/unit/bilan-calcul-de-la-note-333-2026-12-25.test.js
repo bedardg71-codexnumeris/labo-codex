@@ -81,7 +81,7 @@ describe('#333 · le modèle approuvé le 25 déc. : un tableau par bloc, la not
         expect(lignesDe(bilan)).toEqual([
             ['production', 'Dissertation', 87.5, 40, 35],
             ['production', 'Examen', 90, 60, 54],
-            ['total', 'Ta note du cours à ce jour', null, null, 89]
+            ['total', 'Ta note provisoire', null, null, 89]
         ]);
         attendreAdditionJuste(m, bilan);
     });
@@ -246,7 +246,7 @@ describe('#333 · les neuf cas que le modèle ne montre pas (consigne du 25 déc
         expect(doc.getNumberOfPages()).toBe(1);
         expect(morceaux).toContain(m.B.MOTS.tropLong);
         expect(morceaux.filter(t => t.startsWith('Travail ')).length).toBe(0);
-        expect(morceaux).toContain('Ta note du cours à ce jour');
+        expect(morceaux).toContain('Ta note provisoire');
         expect(basDuTexte(doc)).toBeLessThanOrEqual(doc.internal.pageSize.getHeight() - 20);
     });
 });

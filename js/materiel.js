@@ -240,6 +240,7 @@
             if (window.materielDissection) window.materielDissection.fermer();
             etat = { ecran: 'cree', resume: resume };
             rendre();
+            if (window.DemarcheGrille && resume && resume.ids) window.DemarcheGrille.grilleNee(resume.ids.grille);   // 30 déc. 2026 : « J'ai déjà une grille »
         },
         /**
          * La sous-section, puis (lot 3b1) l'objet créé ouvert et sélectionné, par le chemin de la

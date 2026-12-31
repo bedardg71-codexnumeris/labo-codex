@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
-import { tranche } from './_helpers/tranche.js';
+import { position, tranche } from './_helpers/tranche.js';
 
 // SENTINELLE — LA PORTE DE L'ORTHOPÉDAGOGIE SUR L'ACCUEIL, ET LE CHAMP 2 QUI NE SE CONTREDIT PLUS
 // (consigne du 12 septembre 2026, 10 h 25 ; #846 et la carte de l'accueil).
@@ -173,7 +173,7 @@ const MOTS_BANDEAU = [
     // ↻ 1.278 (16 déc. 2026) : la quatrième colonne, mots de Grégoire (6 h 44), les mêmes que sur codexnumeris.org/luciole ; « En savoir plus » mène à l'Aide.
     'Comme Luciole est en développement, son accès est réservé. Tu donnes ton adresse courriel et le service de sécurité Cloudflare t’envoie un code pour entrer. Tes données Luciole ne transitent par <strong>aucun serveur</strong>\u00a0: elles demeurent localement dans ton navigateur, protégées par ton mot de passe de session et tes sauvegardes. Seul un compteur de pages, sans cookie, relève les pages ouvertes pour voir quoi améliorer.',
     'Besoin d’un coup de main\u00a0?',
-    'L’aide est accessible dans l’application, sous «\u00a0Assistance\u00a0». Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.',
+    'L’aide est accessible dans l’application, par le menu. Des <strong>parcours assistés</strong> te montrent les gestes un à un. Des guides pédagogiques sont là si tu veux aller plus loin.',
     'Une communauté de pratique',
     'L’Association québécoise de pédagogie collégiale (AQPC) héberge une communauté de pratique d’utilisateurs de Luciole. Ses membres réfléchissent ensemble à leur <strong>pratique</strong> et construisent du <strong>matériel</strong> didactique et disciplinaire à partager. Ça t’',
 ];
@@ -185,15 +185,10 @@ const MOTS_PARTIS_DU_BANDEAU = ['micro-données', 'SOLO', 'RàI', 'CoP', 'Modél
     'Suivre l’apprentissage. Soutenir l’enseignement.',
     // 12 déc. 2026 (Grégoire) : la phrase du recul hebdomadaire part.
     'Semaine après semaine', 'recul sur ton travail'];
-// 28 oct. 2026 : les trois portes, dans l'ordre (mots donnés par Grégoire). 7 nov. 2026 : de vrais
-// boutons, « Commencer », « Commencer », « Explorer », et la nouvelle phrase de la porte du conseiller.
-// « Commencer » est écrit deux fois : vérifié dans l'ordre du rendu, pas par l'unicité de B3.
-const MOTS_PORTES = [
-    'Par où commencer ?',
-    'Tu enseignes ?', 'Crée ton trimestre, ton cours et ton groupe, puis apporte ta grille d’évaluation.', '>Commencer<',
-    'Tu offres un service d’aide ?', 'Décris ton service : son nom, la liste de tes étudiant·es et les dates de ton trimestre.', '>Commencer<',
-    'Tu es conseiller·ère pédagogique ?', 'Explore un cours de démonstration déjà configuré, aux données fictives mais réalistes.', '>Explorer<'];
-const MOTS_UNIQUES_PORTES = MOTS_PORTES.filter(m => !m.startsWith('>') && m !== 'Par où commencer ?');
+// ↻ 30 déc. 2026 (Grégoire, 10 h 00 et 10 h 15) : les trois colonnes « Par où commencer ? » deviennent une ligne de deux
+// liens, tant qu'aucun groupe ni service n'existe.
+const MOTS_PREMIERS_LIENS = ['Tu offres un service d’aide ?', 'Explorer la démo'];
+const MOTS_PARTIS_DES_PORTES = ['Par où commencer', 'Tu enseignes ?', 'Tu es conseiller', '>Commencer<', '>Explorer<', 'accueil-porte'];
 
 function rendreAccueil(options) {
     const opts = options || {};
@@ -203,14 +198,12 @@ function rendreAccueil(options) {
     const win = chargerScript('js/accueil.js', {
         document: doc, obtenirPreference: () => ('preference' in opts ? opts.preference : false), definirPreference() {}, estEnModeDemo: () => !!opts.demo,
         afficherSection: (s) => appels.push(['section', s]), afficherSousSection: (s) => appels.push(['sous-section', s]),
+        db: { getSync: (c, d) => (opts.stock && c in opts.stock ? opts.stock[c] : d) }, cle: (n) => 'a2026_' + n, obtenirTrimestres: () => opts.trimestres || [],
         activerModeDemo: () => appels.push(['activerModeDemo']), desactiverModeDemo: () => appels.push(['desactiverModeDemo']),
         setTimeout: (f) => f(),
     }, {
         addEventListener() {},
-        // Lus sur `window` par accueil.js : le panneau « Assistance » (la porte « Tu enseignes ? »
-        // lance le parcours « Mettre ta classe en place ») et la garde de l'import (T7).
-        Assistance: { parcours: () => [{ id: 'decouvrir', lancer: () => appels.push(['parcours', 'decouvrir']) },
-            { id: 'classe', lancer: () => appels.push(['parcours', 'classe']) }] },
+        // Lue sur `window` par accueil.js : la garde de l'import (T7).
         importEmpecheLaBascule: opts.importEmpeche ? () => true : undefined,
         obtenirTrimestres: () => opts.trimestres || [],
     });
@@ -218,26 +211,20 @@ function rendreAccueil(options) {
     return { html: elements['accueil-contenu'].innerHTML, win, appels, doc };
 }
 
-describe('B1 · les portes sont dans « À propos », au-dessus des tâches, et les tâches sont toutes là', () => {
-    it('ordre : « À propos », puis « Par où commencer ? » et les portes DEDANS, puis le label « Tâches », puis la grille', () => {
+describe('B1 · « À propos », les tâches, puis les premiers liens', () => {
+    it('ordre : « À propos », le label « Tâches », la grille, puis les premiers liens', () => {
         const { html } = rendreAccueil();
-        const bandeau = tranche(html, 'id="banniere-bienvenue"', '<div class="accueil-section-label">Tâches</div>');
-        const iLabel = bandeau.indexOf('<div class="accueil-section-label">Par où commencer ?</div>');
-        const iCarte = bandeau.indexOf('class="accueil-portes"');
-        expect(iLabel, 'le label est dans « À propos »').toBeGreaterThanOrEqual(0);
-        expect(iCarte, 'les portes le suivent, dans « À propos »').toBeGreaterThan(iLabel);
-        expect(html.indexOf('class="accueil-grille-actions"')).toBeGreaterThan(html.indexOf('<div class="accueil-section-label">Tâches</div>'));
-        expect(html.match(/class="accueil-portes"/g), 'un seul encadré').toHaveLength(1);
-        expect(html).not.toContain('accueil-porte-ortho');
+        const rangs = ['id="banniere-bienvenue"', '<div class="accueil-section-label">Tâches</div>', 'class="accueil-grille-actions"', 'class="accueil-premiers-liens"'].map((m) => position(html, m));
+        expect(rangs).toEqual([...rangs].sort((a, b) => a - b));
+        expect(html.match(/class="accueil-premiers-liens"/g)).toHaveLength(1);
     });
 
-    it('les neuf cartes de tâches, dans leur ordre ; les portes n\'en sont pas', () => {
+    it('les neuf cartes de tâches, dans leur ordre ; les premiers liens n\'en sont pas', () => {
         const { html } = rendreAccueil();
         const titres = [...html.matchAll(/<div class="accueil-action-titre">([^<]*)<\/div>/g)].map(m => m[1]);
         expect(titres).toEqual(TACHES);
         expect(html.match(/class="accueil-action"/g)).toHaveLength(9);
-        const carte = tranche(html, 'class="accueil-portes"', '<div class="accueil-section-label">Tâches</div>');
-        expect(carte).not.toContain('accueil-action');
+        expect(tranche(html, 'class="accueil-premiers-liens"', '</nav>')).not.toContain('accueil-action');
     });
 
     it('les descriptions des cartes (19 oct. et 7 nov. 2026) ; plus de cartes « Utilitaires » ni « Aide »', () => {
@@ -251,11 +238,10 @@ describe('B1 · les portes sont dans « À propos », au-dessus des tâches, et 
     });
 });
 
-describe('B2 · la porte de l\'orthopédagogie prend le chemin de la sous-navigation', () => {
-    it('« Commencer » mène à Suivi › Rencontres par naviguerAccueilCarte, la route de la sous-navigation', () => {
+describe('B2 · le lien du service d’aide prend le chemin de la sous-navigation', () => {
+    it('« Tu offres un service d’aide ? » mène à Suivi › Rencontres par naviguerAccueilCarte, la route de la sous-navigation', () => {
         const { html, win, appels } = rendreAccueil();
-        const porte = tranche(html, 'Tu offres un service d’aide ?', 'Tu es conseiller');
-        const m = porte.match(/<button type="button" class="btn btn-principal accueil-porte-bouton" data-action="([^"]+)" data-param="([^"]+)">Commencer<\/button>/);
+        const m = html.match(/<button type="button" class="apropos-lien" data-action="([^"]+)" data-param="([^"]+)">Tu offres un service d’aide \?<\/button>/);
         expect(m, 'un bouton natif (clavier, Entrée/Espace)').not.toBeNull();
         expect(m[1]).toBe('naviguerAccueilCarte');
         expect(m[2]).toBe('suivi|suivi-rencontres');
@@ -264,7 +250,7 @@ describe('B2 · la porte de l\'orthopédagogie prend le chemin de la sous-naviga
         expect(lire('js/navigation.js')).toMatch(/'suivi-rencontres': 'nav-suivi-rencontres'/);
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
         expect(lire('js/config.js')).toMatch(/\{ id: 'rencontres', label: 'Services d’aide' \}/);   // ↻ 10 déc. 2026 : « Services d’aide » (Grégoire, 15 h 40)
-        // Deux chemins vers les rencontres depuis l'accueil, et deux seulement : la porte et la neuvième tâche (7 nov.).
+        // Deux chemins vers les rencontres depuis l'accueil, et deux seulement : le premier lien et la neuvième tâche (7 nov.).
         expect(html.match(/suivi\|suivi-rencontres/g)).toHaveLength(2);
     });
 });
@@ -273,7 +259,7 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
     it('le rendu porte les mots arrêtés, dans l\'ordre, et plus les anciens', () => {
         const { html } = rendreAccueil();
         let curseur = -1;
-        for (const mot of [...MOTS_BANDEAU, ...MOTS_PORTES]) {
+        for (const mot of [...MOTS_BANDEAU, ...MOTS_PREMIERS_LIENS]) {
             const i = html.indexOf(mot, curseur + 1);
             expect(i, mot).toBeGreaterThan(curseur);
             curseur = i;
@@ -289,7 +275,7 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
         expect(html).not.toContain('Tes données chez toi');
         expect(html).not.toContain('Certains concepts sont nouveaux');
         expect(html).not.toContain('support humain');
-        const bandeau = tranche(html, 'id="banniere-bienvenue"', 'class="accueil-portes"');
+        const bandeau = tranche(html, 'id="banniere-bienvenue"', '<div class="accueil-section-label">Tâches</div>');
         for (const mot of MOTS_PARTIS_DU_BANDEAU) expect(bandeau, mot).not.toContain(mot);
     });
 
@@ -304,9 +290,9 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
         expect(html).not.toContain('l’application s’en sert partout');
     });
 
-    it('« À propos » sans étapes, sans « — » ni <br> ; la ligne de l\'orthopédagogue reste dans sa porte', () => {
+    it('« À propos » sans étapes, sans « — » ni <br> ; la question du service d’aide est dans les premiers liens', () => {
         const { html } = rendreAccueil();
-        const bandeau = tranche(html, 'id="banniere-bienvenue"', 'class="accueil-portes"');
+        const bandeau = tranche(html, 'id="banniere-bienvenue"', '<div class="accueil-section-label">Tâches</div>');
         expect(bandeau).not.toMatch(/<ol[\s>]/);
         expect(bandeau).not.toContain('Tu offres un service d’aide ?');
         expect(html).not.toContain('Décris ton service dans Suivi › Rencontres');
@@ -317,11 +303,11 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
 
     it('deux liens texte à gauche, mêmes actions ; « Tutoriels » est parti (15 nov. 2026) ; « Joindre la communauté » à droite (16 nov.)', () => {
         const { html } = rendreAccueil();
-        const bas = tranche(html, 'class="apropos-aide', 'class="accueil-portes"');
+        const bas = tranche(html, 'class="apropos-aide', '<div class="accueil-section-label">Tâches</div>');
         const liens = [...bas.matchAll(/<(button|a) [^>]*class="apropos-lien"[^>]*>[\s\S]*?<\/\1>/g)].map(m => m[0]);
         expect(liens).toHaveLength(2);   // 8 déc. 2026 : « Joindre la communauté » retiré avec la communauté de pratique
-        // Lot « Les deux parcours » (8 nov. 2026) : « Visite guidée » devient « Assistance » et ouvre le panneau.
-        expect(liens[0]).toMatch(/data-action="ouvrirPanneauAssistance">Assistance</);
+        // Lot « Les deux parcours » (8 nov. 2026) : « Visite guidée » devient « Assistance » et ouvre le panneau. ↻ 30 déc. : « Parcours assistés ».
+        expect(liens[0]).toMatch(/data-action="ouvrirPanneauAssistance">Parcours assistés</);
         expect(liens[1]).toMatch(/data-action="naviguerAccueilCarte" data-param="suivi\|suivi-depistage">Guides pédagogiques</);
         // 8 déc. 2026 : la communauté revient, sans son nom, par un lien dans le texte (« intéresse »).
         expect(bas).toMatch(/Ça t’<a class="apropos-lien-texte" href="https:\/\/www\.aqpc\.qc\.ca\/fr\/cop-labocodex" target="_blank" rel="noopener noreferrer">intéresse</);
@@ -333,78 +319,44 @@ describe('B3 · les mots viennent du rendu, et un seul endroit les écrit', () =
         const sources = readdirSync(path.join(RACINE, 'js')).filter(f => f.endsWith('.js')).map(f => ['js/' + f, sansCommentaires(lire('js/' + f))]);
         sources.push(['index.html', lire('index.html')]);
         // Les intertitres sont courts : ils pourraient se dire ailleurs ; on n'en exige pas l'unicité.
-        for (const mot of [...MOTS_UNIQUES_PORTES, ...MOTS_BANDEAU].filter((m) => m.length > 30)) {
+        for (const mot of MOTS_BANDEAU.filter((m) => m.length > 30)) {
             const lieux = sources.flatMap(([f, code]) => Array(code.split(mot).length - 1).fill(f));
             expect(lieux, mot).toEqual(['js/accueil.js']);
         }
     });
 });
 
-describe('B4 · jamais de carte dans une carte : « À propos » est la carte, les portes n\'ont pas de boîte', () => {
-    const regle = (css, sel) => {
-        const m = css.match(new RegExp('\\n\\s*' + sel.replace(/[.+]/g, '\\$&') + '\\s*\\{([^}]*)\\}'));
-        return m ? m[1] : null;
-    };
-    it('index.html : ni fond, ni trait, ni ombre sur l\'encadré des portes ni sur une porte ; la sarcelle reste à la démo', () => {
-        const html = lire('index.html');
-        for (const sel of ['.accueil-portes', '.accueil-porte']) {
-            const r = regle(html, sel);
-            expect(r, sel).not.toBeNull();
-            expect(r, sel).not.toMatch(/background|(^|\s)border:|box-shadow/);
-        }
-        expect(html).not.toMatch(/\.accueil-porte[\w-]*\s*\{[^}]*(sarcelle|--acc-)/);
-        expect(rendreAccueil().html).toMatch(/class="banniere-bienvenue carte /);
+describe('B4 · les premiers liens s’effacent dès qu’un groupe ou un service existe (30 déc. 2026)', () => {
+    const presents = (opts) => rendreAccueil(opts).html.includes('accueil-premiers-liens');
+    const groupes = [{ id: 'GC1' }];
+    it('ni groupe ni service : une ligne, deux liens, et plus rien des trois colonnes', () => {
+        const { html } = rendreAccueil();
+        const ligne = tranche(html, 'class="accueil-premiers-liens"', '</nav>');
+        expect([...ligne.matchAll(/<button type="button" class="apropos-lien"[^>]*>([^<]+)<\/button>/g)].map((m) => m[1])).toEqual(MOTS_PREMIERS_LIENS);
+        for (const f of ['js/accueil.js', 'index.html', 'css/accueil-aujourdhui.css']) expect(lire(f), f).not.toMatch(/accueil-porte|commencerParLeTrimestre/);
+        for (const mot of MOTS_PARTIS_DES_PORTES) expect(html, mot).not.toContain(mot);
+    });
+    it('un trimestre sans groupe : la ligne reste', () => {
+        expect(presents({ trimestres: [{ id: 'a2026' }], stock: { a2026_groupesCours: [] } })).toBe(true);
+    });
+    it('un groupe dans le trimestre affiché, ou dans un trimestre passé : la ligne part', () => {
+        expect(presents({ trimestres: [{ id: 'a2026' }], stock: { a2026_groupesCours: groupes } })).toBe(false);
+        expect(presents({ trimestres: [{ id: 'a2026' }, { id: 'h2026' }], stock: { h2026_groupesCours: groupes } })).toBe(false);
+    });
+    it('les groupes de la démo, une fois la démo quittée, ne comptent pas', () => {
+        expect(presents({ trimestres: [{ id: 'demo' }], stock: { demo_groupesCours: groupes } })).toBe(true);
     });
 });
 
-describe('B5 · trois portes d\'entrée (28 oct. 2026), de vrais boutons (7 nov. 2026)', () => {
-    const portes = (html) => tranche(html, 'class="accueil-portes"', '<div class="accueil-section-label">Tâches</div>')
-        .split('<div class="accueil-porte">').slice(1);
-    const regle = (css, sel) => {
-        const m = css.match(new RegExp('\\n\\s*' + sel.replace(/[.+]/g, '\\$&') + '\\s*\\{([^}]*)\\}'));
-        return m ? m[1] : null;
-    };
-
-    it('trois colonnes, chacune : une question en titre, une phrase, un vrai bouton', () => {
-        const { html } = rendreAccueil();
-        const p = portes(html);
-        expect(p).toHaveLength(3);
-        const titres = p.map(c => c.match(/<div class="accueil-porte-titre">([^<]*)<\/div>/)[1]);
-        expect(titres).toEqual(['Tu enseignes ?', 'Tu offres un service d’aide ?', 'Tu es conseiller·ère pédagogique ?']);
-        const boutons = p.map((c) => c.match(/<button type="button" class="btn btn-principal accueil-porte-bouton" data-action="[^"]+"[^>]*>([^<]+)<\/button>/)[1]);
-        expect(boutons).toEqual(['Commencer', 'Commencer', 'Explorer']);
-        p.forEach((c) => expect(c).toMatch(/<div class="accueil-porte-desc">[^<]+<\/div>/));
-    });
-
-    // Lot « Les deux parcours », partie 2 (9 nov. 2026) : la porte lance le deuxième parcours, qui
-    // ouvre lui-même Cadre › Trimestre et ses blocs (avant : l'accordéon Trimestre, par la barre).
-    it('« Tu enseignes ? » : le parcours « Mettre ta classe en place », et lui seul', () => {
+describe('B5 · « Explorer la démo »', () => {
+    it('appelle activerModeDemo (qui porte la garde de l\'import, T7) ; rien quand la démo est déjà active', () => {
         const { html, win, appels } = rendreAccueil();
-        expect(portes(html)[0]).toContain('data-action="commencerParLeTrimestre">Commencer</button>');
-        win.commencerParLeTrimestre();
-        expect(appels).toEqual([['parcours', 'classe']]);
-        expect(lire('js/trimestre-v2.js')).toMatch(/'trimestre': 'accordeon-gestion-trimestres'/);
-        expect(lire('js/parcours-classe.js')).toContain('e.accordeon');
-    });
-
-    it('« Explorer » appelle activerModeDemo (qui porte la garde de l\'import, T7) ; rien quand la démo est déjà active', () => {
-        const { html, win, appels } = rendreAccueil();
-        expect(portes(html)[2]).toContain('data-action="explorerDonneesDemo">Explorer</button>');
+        expect(html).toContain('data-action="explorerDonneesDemo">Explorer la démo</button>');
         win.explorerDonneesDemo();
         expect(appels).toEqual([['activerModeDemo']]);
         const deja = rendreAccueil({ demo: true });
         deja.win.explorerDonneesDemo();
         expect(deja.appels).toEqual([]);
-    });
-
-    it('index.html : trois colonnes égales, filets verticaux, horizontaux sous 820 px', () => {
-        const html = lire('index.html');
-        expect(regle(html, '.accueil-portes')).toMatch(/grid-template-columns: repeat\(3, 1fr\)/);
-        expect(regle(html, '.accueil-porte + .accueil-porte')).toContain('border-left: 1px solid var(--bordure-claire)');
-        const media = html.match(/@media \(max-width: 819px\) \{\s*\.accueil-portes \{\s*grid-template-columns: 1fr;\s*\}[\s\S]*?\.accueil-porte \+ \.accueil-porte \{([^}]*)\}/);
-        expect(media, 'empilées sous 820 px').not.toBeNull();
-        expect(media[1]).toContain('border-left: none');
-        expect(media[1]).toContain('border-top: 1px solid var(--bordure-claire)');
     });
 });
 

@@ -91,10 +91,8 @@
             solo.checked = obtenirPreference('afficherDescriptionsSOLO') !== false;
         }
 
-        const graphiques = document.getElementById('v2-pref-graphiques');
-        if (graphiques) {
-            graphiques.checked = obtenirPreference('afficherGraphiques') !== false;
-        }
+        const moyenneDuGroupe = document.getElementById('v2-pref-moyenne-groupe');   // #1423, défaut false
+        if (moyenneDuGroupe) moyenneDuGroupe.checked = obtenirPreference('afficherMoyenneDuGroupe') === true;
 
         // #321 note différée (défaut false = case décochée)
         const noteDifferee = document.getElementById('v2-pref-note-differee');
@@ -193,10 +191,9 @@
         // des calculs ; la préférence est retirée, pas migrée — sa valeur n'a
         // jamais eu d'effet, la récupérer changerait des profils sans que
         // personne l'ait demandé (décision Cowork, confirmée par Grégoire).
-        const fenetreAnalyse = document.getElementById('v2-pref-fenetre-patterns');
-        if (fenetreAnalyse) {
-            fenetreAnalyse.value = obtenirSeuil('nombreProductionsAnalyse');
-        }
+        // #1424 : elle est l'un des nombres des constats.
+        _montrerLesNombres(window.Constats.nombresRegles());
+        _direLEcartSelonLaPratique();
 
         // Seuils d'interprétation — lus directement depuis seuilsInterpretation
         // (objet à structure mixte non migré vers l'API, voir preferences.js)
@@ -234,7 +231,7 @@
         if (seuilRisque) {
             seuilRisque.value = _fractionEnPoints(seuils.directionRisque, window.SEUILS_PAR_DEFAUT.directionRisque);
         }
-
+        if (window.DepistageVues) window.DepistageVues.suivre();
     }
 
     // =========================================================================
@@ -332,7 +329,7 @@
         _rendreAvisCriteresVoisins();   // #1391 : l'avis suit la grille qui vient d'être choisie
 
         definir('depistageAcp', document.getElementById('v2-pref-depistage-acp')?.checked !== false);
-        definir('afficherGraphiques', document.getElementById('v2-pref-graphiques')?.checked !== false);
+        definir('afficherMoyenneDuGroupe', document.getElementById('v2-pref-moyenne-groupe')?.checked === true);   // #1423
         // #321 note différée : true seulement si la case est cochée (défaut false)
         definir('noteDifferee', document.getElementById('v2-pref-note-differee')?.checked === true);
         definir('afficherSeuilsVisuels', document.getElementById('v2-pref-seuils-visuels')?.checked !== false);
@@ -416,10 +413,7 @@
 
         // Fenêtre d'analyse des patterns — #823 : dans la clé que
         // `obtenirNombreProductionsPourPatterns` lit, et nulle part ailleurs.
-        const fenetreAnalyse = document.getElementById('v2-pref-fenetre-patterns');
-        if (fenetreAnalyse) {
-            seuils.nombreProductionsAnalyse = parseInt(fenetreAnalyse.value) || defauts.nombreProductionsAnalyse;
-        }
+        _noterLesNombres(seuils);
 
         // Seuils de détection — les champs sont en POINTS, la clé en FRACTION
         // (voir le chargement). Une valeur vide ou absurde retombe sur le défaut.
@@ -434,6 +428,56 @@
         return resultat;
     }
 
+    // =========================================================================
+    // #1424 (30 déc. 2026) : LES NOMBRES DES CONSTATS, dans des phrases à trous
+    // =========================================================================
+
+    /** Le champ de chaque nombre de `Constats.BORNES`. */
+    const CHAMPS_DES_NOMBRES = {
+        travauxNonRemis: 'v2-constat-travaux',
+        resultatsConcernes: 'v2-constat-resultats',
+        resultatsRegardes: 'v2-pref-fenetre-patterns',
+        ecartEnPoints: 'v2-constat-ecart',
+        absences: 'v2-constat-absences',
+        seancesRegardees: 'v2-constat-seances',
+        seancesSansTrace: 'v2-constat-sans-trace'
+    };
+
+    function _montrerLesNombres(nombres) {
+        Object.entries(CHAMPS_DES_NOMBRES).forEach(([nom, id]) => {
+            const champ = document.getElementById(id);
+            if (champ) champ.value = nombres[nom];
+        });
+        // Le concerné ne dépasse pas le regardé : le champ le sait, les flèches du clavier s'y arrêtent.
+        const borner = (nom, max) => { const champ = document.getElementById(CHAMPS_DES_NOMBRES[nom]); if (champ) champ.max = max; };
+        borner('resultatsConcernes', nombres.resultatsRegardes);
+        borner('absences', nombres.seancesRegardees);
+    }
+
+    /** Lit les champs, ramène les nombres dans leurs bornes, les pose dans `seuils` et montre ce qui sera enregistré. */
+    function _noterLesNombres(seuils) {
+        const saisis = window.Constats.nombresRegles();
+        Object.entries(CHAMPS_DES_NOMBRES).forEach(([nom, id]) => {
+            const champ = document.getElementById(id);
+            if (champ) saisis[nom] = champ.value;
+        });
+        const nombres = window.Constats.ajuster(saisis);
+        seuils.nombreProductionsAnalyse = nombres.resultatsRegardes;
+        const choisis = window.Constats.aEnregistrer(nombres);
+        if (choisis) seuils.constats = choisis;
+        else delete seuils.constats;
+        _montrerLesNombres(nombres);
+    }
+
+    /** « Par standards » : l'écart du dernier résultat se compte en niveaux, le champ des points n'a rien à régler. */
+    function _direLEcartSelonLaPratique() {
+        const enPoints = document.getElementById('v2-constat-ecart-en-points');
+        const enNiveaux = document.getElementById('v2-constat-ecart-en-niveaux');
+        if (!enPoints || !enNiveaux) return;
+        enPoints.hidden = window.listeEnParStandards();
+        enNiveaux.hidden = !enPoints.hidden;
+    }
+
     /** Lot E3 : les trois seuils d'interprétation reprennent ce qui est enregistré (le chargement le fait pareil). */
     function _remettreSeuilsInterpretationEnregistres() {
         const poser = (id, chemin) => {
@@ -445,39 +489,23 @@
         poser('v2-seuil-bon', 'interpretation.excellent');
     }
 
-    /**
-     * Restaure les seuils d'interprétation par défaut (Fragile/Acceptable/Bon)
-     */
-    function restaurerSeuilsInterpretationDefautV2() {
-        const seuilFragile = document.getElementById('v2-seuil-fragile');
-        const seuilAcceptable = document.getElementById('v2-seuil-acceptable');
-        const seuilBon = document.getElementById('v2-seuil-bon');
-
+    /** Toute la carte « Les constats » revient au départ : les phrases, la fenêtre et les trois seuils d'assiduité et de complétion. */
+    function restaurerConstatsDefautV2() {
         const defauts = window.SEUILS_PAR_DEFAUT.interpretation;
-        if (seuilFragile) seuilFragile.value = Math.round(defauts.acceptable * 100);
-        if (seuilAcceptable) seuilAcceptable.value = Math.round(defauts.bon * 100);
-        if (seuilBon) seuilBon.value = Math.round(defauts.excellent * 100);
-
+        const poser = (id, valeur) => { const champ = document.getElementById(id); if (champ) champ.value = valeur; };
+        poser('v2-seuil-fragile', Math.round(defauts.acceptable * 100));
+        poser('v2-seuil-acceptable', Math.round(defauts.bon * 100));
+        poser('v2-seuil-bon', Math.round(defauts.excellent * 100));
+        _montrerLesNombres(window.Constats.ajuster({}));
         // Lot E3 : le message du geste ne suit qu'une écriture réussie.
-        if (sauvegarderSeuilsV2()) notifications.succes('Seuils d\'interprétation restaurés');
+        if (sauvegarderSeuilsV2()) notifications.succes('Constats : valeurs par défaut remises');
     }
 
-    /**
-     * Restaure les seuils de détection avancés par défaut
-     */
-    function restaurerSeuilsDetectionDefautV2() {
-        const fenetreAnalyse = document.getElementById('v2-pref-fenetre-patterns');
+    /** La sensibilité des flèches par critère a sa propre remise. En points, comme le champ ; la fraction est posée à l'écriture. */
+    function restaurerSensibiliteFlechesDefautV2() {
         const seuilRisque = document.getElementById('v2-seuil-risque');
-
-        const defauts = window.SEUILS_PAR_DEFAUT;
-        if (fenetreAnalyse) fenetreAnalyse.value = defauts.nombreProductionsAnalyse;
-
-        // En points, comme les champs ; la fraction est posée à l'écriture.
-        if (seuilRisque) seuilRisque.value = _fractionEnPoints(defauts.directionRisque);
-
-        // #823 : la fenêtre y passe aussi. Lot E3 : le message ne suit qu'une écriture réussie.
-        const ecrit = sauvegarderSeuilsV2(null);
-        if (ecrit) notifications.succes('Seuils de détection restaurés');
+        if (seuilRisque) seuilRisque.value = _fractionEnPoints(window.SEUILS_PAR_DEFAUT.directionRisque);
+        if (sauvegarderSeuilsV2()) notifications.succes('Sensibilité des flèches : valeur par défaut remise');
     }
 
     /**
@@ -575,6 +603,7 @@
     const NOM_DE_LA_SOURCE = {
         'sous-la-ligne': 'note du cours à ce jour sous ton seuil',
         'sous-la-ligne-fondation': 'note du cours à ce jour sous ton seuil et critère de fondation en difficulté',
+        'sous-la-ligne-cible': 'note du cours à ce jour sous ton seuil et cible en difficulté persistante',   // #1421, « Par standards »
         'persistante': '«\u00a0Difficulté persistante\u00a0», note au-dessus de ton seuil',
         'persistante-avant-la-note': '«\u00a0Difficulté persistante\u00a0», avant la note du cours',
         'diagnostic': 'signalement diagnostique',
@@ -668,8 +697,8 @@
     window.sauvegarderAxeBarresV2 = sauvegarderAxeBarresV2;
     window.voirCeQueMesSeuilsDonnentV2 = voirCeQueMesSeuilsDonnentV2;
     window.sauvegarderReponseDuGroupeV2 = sauvegarderReponseDuGroupeV2;
-    window.restaurerSeuilsInterpretationDefautV2 = restaurerSeuilsInterpretationDefautV2;
-    window.restaurerSeuilsDetectionDefautV2 = restaurerSeuilsDetectionDefautV2;
+    window.restaurerConstatsDefautV2 = restaurerConstatsDefautV2;
+    window.restaurerSensibiliteFlechesDefautV2 = restaurerSensibiliteFlechesDefautV2;
     // 🆕 BETA 96.1 : Animation des points
     window.appliquerAnimationPoints = appliquerAnimationPoints;
 

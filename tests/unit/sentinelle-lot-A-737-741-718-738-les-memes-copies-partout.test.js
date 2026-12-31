@@ -325,7 +325,7 @@ describe('D · un seul endroit pour chaque règle — aucun site ne recopie « n
         // La complétion suit la remise (8 nov. 2026 ; les quatre familles le 9 nov.) : la sommative, les standards, la
         // configurable et le C de chaque élève des captures passent par la règle PAR PRODUCTION du registre, qui lit la règle de
         // la remise (`evaluationCompteCommeRemise`, E15 : avec la liste où chercher la reprise) et la copie importée.
-        const parProduction = (s) => /window\.productionRemiseParEleve\(da, (production|travail)\.id, evaluations, copiesRecues\)/.test(s);
+        const parProduction = (s) => /window\.productionRemiseParEleve\(da, (production|travail)\.id, evaluations, copiesRecues(, niveauxTires)?\)/.test(s);
         const regleParProduction = sansCommentaires(tranche(source('js/pratiques/pratique-registre.js'), 'function productionRemiseParEleve(', 'function compterEvaluationsEcarteesDeLaNote('));
         expect(/evaluationCompteCommeRemise\(e, liste\)/.test(regleParProduction)).toBe(true);
         expect(parProduction(corps('js/pratiques/pratique-sommative.js', '    calculerDetailsCompletion(da) {', '    calculerCompletion(da) {'))).toBe(true);

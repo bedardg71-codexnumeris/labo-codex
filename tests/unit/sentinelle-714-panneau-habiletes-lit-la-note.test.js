@@ -14,7 +14,7 @@
  * Banc : les modules RÉELS de js/ dans le bac à sable (patron du banc de l'audit du 5 sept.,
  * `audit-pratique-de-notation-2026-09-05.test.js`, dont ce harnais est une copie réduite).
  * Les valeurs attendues sont calculées à la main dans le commentaire de chaque essai. Le terme de production
- * est celui par défaut du banc, « artefact » (`obtenirTermeProduction`) : « 4 meilleurs artefacts sur 5 évalués ».
+ * est celui par défaut du banc, « artefact » (`obtenirTermeProduction`) : « 4 meilleurs sur 5 évalués ».
  *
  *   cd tests && npx vitest run unit/sentinelle-714-panneau-habiletes-lit-la-note.test.js
  */
@@ -223,8 +223,8 @@ describe('#714 — le panneau « Développement des habiletés » lit la note de
         const b = monter(jeuSTD());
         const r = rendre(b, DA.STD);
         expect(r.regle).toContain('<strong>4 meilleures productions</strong>');   // texte de règle existant, terme fixe
-        expect(r.bloc).toContain('(4 meilleurs,');
-        expect(r.retenues).toBe('(4 meilleurs artefacts sur 5 évalués)');   // les mots de la carte de la note
+        expect(r.bloc).toContain('(moyenne des 4 meilleurs artefacts)');
+        expect(r.retenues).toBe('(4 meilleurs sur 5 évalués)');   // les mots de la carte de la note
         expect(r.liste).toBe('1. Artefact 5 → 90,0/100 • 2. Artefact 1 → 85,0/100 • 3. Artefact 3 → 78,0/100 • 4. Artefact 4 → 70,0/100');
         expect(r.calculP).toBe('Moyenne des 4 artefacts retenus — P = (90 + 85 + 78 + 70) / 4 = <strong>80,8 %</strong>');
         expect(r.html).not.toContain('Calcul impossible');
@@ -238,7 +238,7 @@ describe('#714 — le panneau « Développement des habiletés » lit la note de
         const b = monter(jeuSTD({ methodeSelection: 'recents' }));
         const r = rendre(b, DA.STD);
         expect(r.regle).toContain('<strong>4 plus récentes productions</strong>');
-        expect(r.retenues).toBe('(4 plus récents artefacts sur 5 évalués)');
+        expect(r.retenues).toBe('(4 plus récents sur 5 évalués)');
         expect(r.liste).toBe('1. Artefact 5 → 90,0/100 • 2. Artefact 3 → 78,0/100 • 3. Artefact 4 → 70,0/100 • 4. Artefact 2 → 60,0/100');
         expect(r.calculP).toBe('Moyenne des 4 artefacts retenus — P = (90 + 78 + 70 + 60) / 4 = <strong>74,5 %</strong>');
     });
@@ -286,7 +286,7 @@ describe('#714 — le panneau « Développement des habiletés » lit la note de
     it('note différée (#321) : aucune note chiffrée, ni dans la liste des retenues ni dans une ligne « Calcul de l\'indice P » — le badge seulement', () => {
         const b = monter(jeuSTD(), { differee: true });
         const r = rendre(b, DA.STD);
-        expect(r.retenues).toBe('(4 meilleurs artefacts sur 5 évalués)');   // garde de non-vide : le panneau Standards est bien rendu
+        expect(r.retenues).toBe('(4 meilleurs sur 5 évalués)');   // garde de non-vide : le panneau Standards est bien rendu
         expect(r.calculP).toBeNull();
         const methodo = tranche(r.html, 'Méthodologie de calcul', '</div>');
         expect(methodo).toContain('1. Artefact 5 → <span class="badge-note-differee">Note différée</span>');
@@ -325,7 +325,7 @@ describe('#1178 (a) — sans conteneur « Portfolio », le panneau dit quand mê
         const r = rendre(b, DA.STD);
         expect(b.win.calculerDetailsNoteFinale(DA.STD).portfolio.artefactsRetenus.length).toBe(4);   // la note existe sans le conteneur
         expect(r.regle).toContain('<strong>4 meilleures productions</strong>');
-        expect(r.retenues).toBe('(4 meilleurs artefacts sur 5 évalués)');
+        expect(r.retenues).toBe('(4 meilleurs sur 5 évalués)');
         expect(r.liste).toBe(avec.liste);
         expect(r.calculP).toBe(avec.calculP);
     });

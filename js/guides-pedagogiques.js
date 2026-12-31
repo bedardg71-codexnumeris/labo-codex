@@ -115,7 +115,7 @@
 <p>Dans Luciole, ACP est utilisé dans plusieurs zones :</p>
 <ul>
     <li>Section « Engagement ACP » du profil individuel</li>
-    <li>Section « Progression temporelle ACP » du profil (si Graphiques d'évolution activé)</li>
+    <li>« Progression temporelle ACP », au bas de cette section</li>
     <li>Vue d'ensemble du tableau de bord (Suivi du groupe)</li>
 </ul>
 <div class="guide-pedagogique-astuce">ACP est un cadre de lecture interne à Luciole, sans référence académique externe. C'est un outil de bord pour l'enseignant·e, pas un instrument de mesure standardisé.</div>`
@@ -205,7 +205,7 @@
 <h4>Palier 3 — Intensif</h4>
 <p>Intervention individualisée pour les étudiant·es dont la difficulté persiste malgré le palier 2. Plus de temps, plus de fréquence, plus de personnalisation. C'est rare et coûteux en ressources — à utiliser pour les cas où c'est nécessaire – et à répartir dans une équipe intégrée.</p>
 <div class="guide-pedagogique-astuce"><strong>Principe contre-intuitif</strong> : si plus de 20\u00a0% de tes étudiant·es sont en difficulté, c'est ton <em>palier 1</em> qu'il faut renforcer en premier, pas multiplier les interventions de palier 2 ou 3. Quand l'enseignement universel échoue à grande échelle, intensifier individuellement masque le vrai problème.</div>
-<p>Dans Luciole, l'app suggère un niveau d'intervention à partir de ton seuil minimal de réussite : le « Seuil minimal de réussite » de ton échelle, ou la note de passage sans ce seuil. Note du cours à ce jour sous ce seuil, palier 2 ; avec une difficulté sur un critère de fondation, palier 3 ; « Difficulté persistante », au moins le palier 2, même avant la note ; « Non-participation », palier 3 ; un signalement diagnostique que tu as réglé, le palier que tu lui as donné, jusqu'à ce que la note du cours s'affiche ; le reste, palier 1 une fois la note du cours affichée, et « En attente » avant.</p>
+<p>Dans Luciole, l'app suggère un niveau d'intervention à partir de ton seuil minimal de réussite : le « Seuil minimal de réussite » de ton échelle, ou la note de passage sans ce seuil. Note du cours à ce jour sous ce seuil, palier 2 ; avec une difficulté sur un critère de fondation, palier 3 ; « Difficulté persistante », au moins le palier 2, même avant la note ; « Non-participation », palier 3 ; un signalement diagnostique que tu as réglé, le palier que tu lui as donné, jusqu'à ce que la note du cours s'affiche ; le reste, palier 1 une fois la note du cours affichée, et « En attente » avant. En « Par standards », la note se lit aux cibles, à partir de trois cibles évaluées, et c’est une cible essentielle en difficulté persistante qui donne le niveau 3.</p>
 <p>Dans Suivi › Dépistage, tu peux activer la réponse du groupe\u00a0: elle compare la répartition de ton groupe au repère de la RàI, sans enlever aucun signal individuel. Le pattern et le défi nomment le besoin, mais c'est <strong>toi qui décides</strong>. L'app éclaire, tu juges.</p>`
                 },
                 {

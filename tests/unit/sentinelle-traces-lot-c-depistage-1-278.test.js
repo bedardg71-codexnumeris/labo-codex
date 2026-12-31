@@ -337,7 +337,7 @@ describe('B-FD · l\'onglet « Forces et défis » : trois listes, « Sans repè
         expect(html).toContain('Chaque cible est classée par son niveau retenu');
         expect(html).not.toContain('<img');
         // Sans cible du tout : une phrase, pas un tableau vide.
-        expect(win.ProfilForcesDefis.htmlDeLaLecture({ mode: 'cibles', objets: [] })).toContain('La pratique de ce groupe n’a encore aucune cible.');
+        expect(win.ProfilForcesDefis.htmlDeLaLecture({ mode: 'cibles', objets: [] })).toContain('Elle se remplit quand la pratique du groupe a des cibles');
     });
 
     it('F6 · le profil appelle le nouvel onglet, et plus rien ne dessine les barres', () => {

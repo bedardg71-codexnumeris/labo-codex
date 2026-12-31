@@ -18,7 +18,7 @@ test('la démo depuis la vue ortho', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await page.goto(indexHtml);
     await attendreApplication(page);
-    await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
+    await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
     await page.locator('#rencontres-dateDebut').fill('2026-08-24');
     await page.locator('#rencontres-dateFin').fill('2026-12-18');
     await page.locator('#rencontres-nomService').fill('Mon vrai service (fictif)');

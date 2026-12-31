@@ -66,8 +66,8 @@ async function tientDansLaLargeur(page) {
 async function creerLeService(page) {
     await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
     await expect(page.locator('#section-accueil')).toBeVisible();
-    const porte = page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' });
-    await porte.getByRole('button', { name: 'Commencer' }).click();
+    const porte = page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' });
+    await porte.click();
     await expect(page.locator('#suivi-rencontres')).toBeVisible();
     await expect(page.locator('#rencontres-titre')).toHaveText('Services d’aide');   // posé par rencontres.js depuis le point unique
     await expect(page.locator('#sous-navigation')).toContainText('Services d’aide');
@@ -234,7 +234,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // Le menu ramène à la vue étendue ; Suivi › Orthopédagogie montre la porte et les rencontres ; la porte ramène.
             await page.locator('#entete-menu-bouton').click();
             // ↻ Lot 3, navigation et menu (7 déc. 2026) : le menu de la vue, décidé par Grégoire le 2 déc.
-            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Assistance', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
+            await expect(page.locator('#entete-menu-panneau > button:visible .entete-menu-mot')).toHaveText(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', /^Vue étendue/]);   // ↻ 14 déc. 2026 : la démo depuis la vue
             await page.locator('#menu-ortho-etendue').click();
             await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
             await expect(page.locator('#section-accueil')).toBeVisible();

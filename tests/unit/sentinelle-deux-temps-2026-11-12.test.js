@@ -39,11 +39,11 @@ const NAMESPACE = lire('js/demo-namespace.js');
 const COURS = lire('js/trimestre-v2-cours.js');
 const PACK = lire('js/pack-demo-10.js');
 
-describe('le panneau « Assistance » : le texte en quatre temps, mot pour mot', () => {
-    // Le titre : Grégoire, 14 nov. 2026. Les quatre lignes : Grégoire, 16 nov. 2026 (8 h 47 à 9 h 46), mot pour mot
+describe('le panneau « Parcours assistés » : le texte en quatre temps, mot pour mot', () => {
+    // Le titre : Grégoire, 30 déc. 2026 (la définition d'un parcours assisté). Les quatre lignes : Grégoire, 16 nov. 2026 (8 h 47 à 9 h 46), mot pour mot
     // (plans de travail/CONSIGNE-2026-11-16-parcours-je-regarde.md, décision 3) ; elles remplacent celles du 14.
     const VALIDE = [
-        "Apprendre l'application, en quatre temps.",
+        'Développer une approche, par la modélisation et la pratique guidée.',
         "1. J'explore", 'la démo et son groupe fictif, par moi-même.',
         '2. Je regarde', 'un modèle, avec le matériel de la démo.',
         '3. Nous faisons', 'le parcours ensemble, avec mon propre matériel.',

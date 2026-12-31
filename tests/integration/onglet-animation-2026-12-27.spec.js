@@ -201,7 +201,7 @@ test('4 · le thème se change depuis le menu : accueil, vue des services', asyn
     expect(await page.locator('#entete-menu-panneau > #btn-toggle-theme-nav + button').textContent()).toContain('Réglages');
 
     // La vue des services : l'accueil crée un service (noms fictifs).
-    await page.locator('.accueil-porte', { hasText: 'Tu offres un service d’aide ?' }).getByRole('button', { name: 'Commencer' }).click();
+    await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
     await page.locator('#rencontres-dateDebut').fill('2026-08-24');
     await page.locator('#rencontres-dateFin').fill('2026-12-18');
     await page.locator('#rencontres-nomService').fill('Service du banc (fictif)');

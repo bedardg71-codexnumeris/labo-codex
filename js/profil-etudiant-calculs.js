@@ -1551,6 +1551,24 @@ function lireObjetSuivi(da, mode, options) {
 }
 
 /**
+ * #1420 (30 déc. 2026) — ce que « Évolution » trace en « Par standards » : les cibles de la pratique, dans l'ordre de
+ * « Forces et défis », et chaque niveau inscrit (pas le niveau retenu : avec « le meilleur », une baisse n'y paraîtrait pas).
+ * @param {string} da
+ * @returns {{cibles:Array<{id:string, etiquette:string}>, niveaux:Array, echelle:(Object|null)}|null} null hors « Par standards »
+ */
+function lireNiveauxDesCibles(da) {
+    const configuration = _configurationParStandards();
+    if (!configuration || !window.NoteCibles || !window.InscriptionsCibles) return null;
+    const { inscriptions } = _fondsDeLObjetSuivi();
+    const lecture = window.NoteCibles.lireEleve(configuration, da, inscriptions);
+    return {
+        cibles: ((lecture.retenue && lecture.retenue.lignes) || []).map((l) => l.cible),
+        niveaux: window.InscriptionsCibles.niveauxInscrits(inscriptions, { da, ensembleId: configuration.ensembleCiblesId, codeSansDonnee: configuration.niveauSansDonnee }),
+        echelle: lecture.echelle || null
+    };
+}
+
+/**
  * Les forces et les défis d'un·e étudiant·e, lus sur l'objet suivi (lot C, 16 déc. 2026).
  *
  * ⮕ CE QUI A CHANGÉ. Avant : la moyenne 0-1 de chaque critère de la grille de référence, comparée à UN seuil en
@@ -1992,10 +2010,19 @@ function depistagePeutJugerLaNonParticipation() {
     const evaluations = dsp ? dsp.filtrerEvaluations(evaluationsBrutes, productions) : evaluationsBrutes;
     // #737 (lot A, 16 sept. 2026) — « copie évaluée » = copie qui compte : un brouillon commencé ne rend
     // pas la classe jugeable (réserve de la relecture croisée du 5 sept., tranchée avec #737).
-    const copieEvaluee = evaluations.some(e => window.evaluationEntreDansLaNote(e));
+    // #1421 : en « Par standards », un niveau de cible tiré d'une production vaut une production évaluée (la règle de la complétion).
+    const copieEvaluee = evaluations.some(e => window.evaluationEntreDansLaNote(e)) || _unNiveauEstTireDe(productionsJugeables);
     if (!copieEvaluee) return { possible: false, raison: 'aucune-copie-evaluee' };
 
     return { possible: true, raison: null };
+}
+
+function _unNiveauEstTireDe(productions) {
+    const configuration = _configurationParStandards();
+    if (!configuration || !window.InscriptionsCibles) return false;
+    const tirees = window.InscriptionsCibles.productionsAvecNiveau(_fondsDeLObjetSuivi().inscriptions,
+        { ensembleId: configuration.ensembleCiblesId, codeSansDonnee: configuration.niveauSansDonnee });
+    return productions.some(p => p && tirees.has(String(p.id)));
 }
 
 /* ===============================
@@ -2123,6 +2150,10 @@ function minimumDeLaNoteProvisoire(da) {
 }
 
 function noteDuCoursAffichee(da, indices) {
+    // #1421 : en « Par standards », la note de l'onglet « Cibles », quand chaque cible en a une ; une copie n'y change rien.
+    // La note PROVISOIRE n'est pas celle-ci : la RàI la lit à part (`_noteLueAuxCibles`).
+    const configuration = _configurationParStandards();
+    if (configuration) return _noteLueAuxCibles(_lectureDesCibles(configuration, da).note).definitive;
     const { copies, comptes, minimum } = _lireLesCopiesDuDepistage();
     if (!(copies.get(da) || { notes: [] }).notes.length) return null;
     if (indices.noteConstructible === false || typeof indices.P !== 'number') return null;
@@ -2197,12 +2228,16 @@ function aucuneDonneeDeSuivi(da, indices) {
     const completionVide = (indices.C === null)
         ? calculerIndicesNDerniersArtefacts(da, true).nbArtefacts === 0
         : indices.C === 0;
-    return indices.A === null && completionVide && indices.P === 0;
+    return indices.A === null && completionVide && indices.P === 0 && !aDesNiveauxAuxCibles(da);   // #1421 : un niveau inscrit à une cible en est une
 }
 
 function determinerNiveauRaiPedagogique(da, ligneSimulee) {
     // Récupérer les indices
     const indices = calculerTousLesIndices(da);
+
+    // #1421 (30 déc. 2026) : en « Par standards », les pièces viennent des cibles. Le reste de la fonction ne les connaît pas.
+    const configuration = _configurationParStandards();
+    if (configuration) return _niveauRaiDesCibles(da, configuration, indices, ligneSimulee);
 
     // Détecter les défis : l'objet suivi (lot C, 16 déc. 2026), les critères du cours ou les cibles de la pratique.
     const diagnostic = diagnostiquerForcesChallenges(da);
@@ -2238,6 +2273,201 @@ function determinerNiveauRaiPedagogique(da, ligneSimulee) {
         return { niveau: 0, motif, noteAffichee, label: 'En attente', ...besoin, description: _descriptionEnAttente(sansCopie, copies), badgeClasse: 'badge-attente', donneesSuffisantes: false, fenetreAnalyse };
     }
     return { niveau, motif, noteAffichee, label: AFFICHAGE_DU_NIVEAU[niveau].label, ...besoin, description: DESCRIPTION_DU_MOTIF[motif], badgeClasse: AFFICHAGE_DU_NIVEAU[niveau].badgeClasse, fenetreAnalyse };
+}
+
+/* ===============================
+   LA RàI EN « PAR STANDARDS » (#1421, 30 déc. 2026, dépistage lot 3)
+   Règle acceptée par Grégoire le 29 déc. 2026 (21 h 37, 22 h 00) ; consigne : plans de travail/CONSIGNE-2026-12-29-lot-3-rai-lit-les-cibles.md.
+
+   La note lue : celle de l'onglet « Cibles » ; en attente, la note provisoire à partir de trois cibles évaluées (toutes, s'il y en
+     a moins de trois). La persistance : parmi les derniers niveaux inscrits à une cible (la fenêtre d'analyse, 3 au départ), au moins deux sous le seuil minimal
+     de réussite, à deux dates différentes. On lit l'historique, pas le niveau retenu : avec « le meilleur », une baisse récente
+     n'y paraîtrait pas.
+   Le classement est celui des autres familles (`classerNiveauAuCritere`) ; « cible essentielle en difficulté persistante » y tient
+     la place du critère de fondation. Aucune cible cochée « essentielle » : toutes comptent.
+   La ligne : le seuil minimal de l'échelle de la pratique (`reperesDeLaRai`) ; un niveau s'y compare par sa valeur.
+   Une production évaluée par grille n'y entre pas (S4) : seules les cibles comptent, comme pour la note du cours.
+   =============================== */
+
+const CIBLES_POUR_LA_NOTE = 3;
+const NIVEAUX_D_UNE_PERSISTANCE = 2;
+const NOMBRE_EN_MOTS = { 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq', 6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf', 10: 'dix', 11: 'onze', 12: 'douze' };
+const _niveauxDesCiblesParLot = new WeakMap();
+
+function _lectureDesCibles(configuration, da) {
+    return window.NoteCibles.lireEleve(configuration, da, _fondsDeLObjetSuivi().inscriptions);
+}
+
+/** Les niveaux inscrits de chaque cible, du plus ancien au plus récent. La classe n'est lue qu'une fois par lot de calculs. */
+function _niveauxDesCibles(configuration, da) {
+    const fonds = _fondsDeLObjetSuivi();
+    if (!_niveauxDesCiblesParLot.has(fonds)) {
+        const parEleve = new Map();
+        window.InscriptionsCibles.niveauxInscrits(fonds.inscriptions, { ensembleId: configuration.ensembleCiblesId, codeSansDonnee: configuration.niveauSansDonnee })
+            .forEach((n) => {
+                if (!parEleve.has(String(n.da))) parEleve.set(String(n.da), new Map());
+                const parCible = parEleve.get(String(n.da));
+                parCible.set(n.cibleId, (parCible.get(n.cibleId) || []).concat(n));
+            });
+        _niveauxDesCiblesParLot.set(fonds, parEleve);
+    }
+    return _niveauxDesCiblesParLot.get(fonds).get(String(da)) || new Map();
+}
+
+/**
+ * La note que la RàI lit, arrondie comme l'écran l'arrondit (#1076).
+ * @param {Object} note - `NoteCibles.lireEleve(…).note`
+ * @returns {{valeur:(number|null), definitive:(number|null), provisoire:boolean, evaluees:number, requises:number, motif:(string|null)}}
+ */
+function _noteLueAuxCibles(note) {
+    const arrondie = (n) => (typeof n === 'number' && isFinite(n) ? arrondirNoteAuDixieme(n) : null);
+    const definitive = note.etat === window.NoteCibles.ETATS.NOTE ? arrondie(note.note) : null;
+    const p = note.provisoire;
+    const requises = Math.min(CIBLES_POUR_LA_NOTE, note.lignes.length);
+    const evaluees = p ? p.evaluees : 0;
+    const provisoire = definitive === null && !!p && evaluees >= requises;
+    return { valeur: provisoire ? arrondie(p.note) : definitive, definitive, provisoire, evaluees, requises,
+        motif: note.etat === window.NoteCibles.ETATS.NON_CALCULABLE ? note.motif : null };
+}
+
+/** Au moins `concernes` des `regardes` derniers niveaux lisibles passent `test`, à deux dates s'il en faut plus d'un : `{ nombre, lus }` ; sinon null. */
+function _parmiLesDerniersNiveaux(niveaux, test, { regardes, concernes }) {
+    const derniers = niveaux.slice(-regardes);
+    const retenus = derniers.filter((n) => test(n.valeur));
+    return retenus.length >= concernes && new Set(retenus.map((n) => n.date)).size >= Math.min(2, concernes) ? { nombre: retenus.length, lus: derniers.length } : null;
+}
+
+/** Sous le seuil minimal : la difficulté persistante de la RàI (deux niveaux) et le constat (#1422, son nombre réglé) la lisent ici. */
+function _sousLaLigneALaCible(niveaux, ligne, combien) {
+    return _parmiLesDerniersNiveaux(niveaux, (valeur) => valeur < ligne, combien);
+}
+
+/** Les niveaux inscrits de chaque cible qui ont une valeur dans l'échelle, du plus ancien au plus récent. */
+function _niveauxLisiblesParCible(configuration, da, lecture) {
+    const { parCode } = lecture.retenue.ordre;
+    const niveaux = _niveauxDesCibles(configuration, da);
+    const lire = (n) => {
+        const lu = parCode && parCode.get(window.NoteCibles.codeNorme(n.niveau));
+        const valeur = lu ? valeurNumeriqueDuNiveau(lu.niveau) : null;
+        return { code: n.niveau, date: n.date, valeur: typeof valeur === 'number' && isFinite(valeur) ? valeur : null };
+    };
+    return new Map(lecture.cibles.map((c) => [c.id, (niveaux.get(c.id) || []).map(lire).filter((n) => n.valeur !== null)]));
+}
+
+/**
+ * #1422 (30 déc. 2026, dépistage lot 4) — ce que les constats lisent des cibles. `null` hors « Par standards ».
+ * `sousLeSeuil` est la règle de la difficulté persistante de la RàI, la même fonction ; `auSeuilDeMaitrise`, la même en haut
+ * (null sans seuil de maîtrise à l'échelle de la pratique). `nombres` : ceux de Suivi › Dépistage (`Constats.nombresRegles`, #1424).
+ * @returns {(Array<{nom:string, niveaux:Array<{code:string, date:string, valeur:number}>, sousLeSeuil:?Object, auSeuilDeMaitrise:?Object}>|null)}
+ */
+function ciblesPourLesConstats(da, nombres) {
+    const configuration = _configurationParStandards();
+    if (!configuration) return null;
+    const reperes = window.reperesDeLaRai();
+    const ligne = window.ligneDeReussite(reperes);
+    const lecture = _lectureDesCibles(configuration, da);
+    const lisibles = _niveauxLisiblesParCible(configuration, da, lecture);
+    const combien = { regardes: nombres.resultatsRegardes, concernes: nombres.resultatsConcernes };
+    return lecture.cibles.map((c) => {
+        const niveaux = lisibles.get(c.id);
+        return { nom: c.etiquette, niveaux, sousLeSeuil: _sousLaLigneALaCible(niveaux, ligne, combien),
+            auSeuilDeMaitrise: reperes.maitrise === null ? null : _parmiLesDerniersNiveaux(niveaux, (valeur) => valeur >= reperes.maitrise, combien) };
+    });
+}
+
+/** Ce que les cibles d'un·e étudiant·e donnent au classement : la note lue, les difficultés persistantes, le besoin. */
+function _piecesDesCibles(da, configuration, ligne, maitrise) {
+    const lecture = _lectureDesCibles(configuration, da);
+    const lisibles = _niveauxLisiblesParCible(configuration, da, lecture);
+    const uneEstCochee = lecture.cibles.some((c) => c.essentielle);
+    const combien = { regardes: obtenirNombreProductionsPourPatterns(), concernes: NIVEAUX_D_UNE_PERSISTANCE };
+    const persistantes = lecture.cibles
+        .map((c) => ({ nom: c.etiquette, essentielle: !uneEstCochee || c.essentielle === true, compte: _sousLaLigneALaCible(lisibles.get(c.id), ligne, combien) }))
+        .filter((c) => c.compte)
+        .sort((a, b) => Number(b.essentielle) - Number(a.essentielle));   // les essentielles d'abord, puis l'ordre de la pratique
+    const note = _noteLueAuxCibles(lecture.note);
+    return { note, persistantes, uneEstCochee, sansTrace: _niveauxDesCibles(configuration, da).size === 0, besoin: _besoinDesCibles(da, note, persistantes, lecture.note.lignes, ligne, maitrise) };
+}
+
+/**
+ * Le pattern et la cible en cause. Une difficulté persistante l'emporte ; sinon, la règle des autres familles, avec la note lue et
+ * les défis par cible. Une note sous la ligne sans persistance ne se lit jamais « Stable » : elle est « émergente », et la cible la
+ * plus basse est nommée même quand l'échelle n'a pas de seuil pour en faire un défi.
+ */
+function _besoinDesCibles(da, note, persistantes, lignes, ligne, maitrise) {
+    if (persistantes.length === 0 && note.valeur === null) return _besoinSansCopie();
+    const sousLaLigne = lignes.filter((l) => l.compte === 'retenu' && l.valeur !== null && l.valeur < ligne).sort((a, b) => a.valeur - b.valeur);
+    const principal = diagnostiquerForcesChallenges(da).principalDefi;
+    const defi = persistantes.length ? persistantes[0].nom
+        : ((principal && principal.nom) || (sousLaLigne.length ? sousLaLigne[0].cible.etiquette : null));
+    const pattern = persistantes.length ? 'Difficulté persistante'
+        : identifierPatternActuel(note.valeur / 100, defi !== null, { bas: 0, maitrise: Math.max(ligne, maitrise === null ? 0 : maitrise) / 100 });
+    return { pattern, defi: defi || 'Aucun', defiCriteres: [], patternBadge: BADGE_DU_PATTERN[pattern] || 'badge-pattern-stable', nbArtefacts: lignes.filter((l) => l.compte === 'retenu').length };
+}
+
+/** « La rédaction : deux des trois derniers niveaux sous ce seuil » ; tous sous la ligne : « les trois derniers niveaux ». */
+function _phraseDesPersistantes(persistantes, seuil) {
+    return persistantes.map(({ nom, compte }) => {
+        const lus = NOMBRE_EN_MOTS[compte.lus];
+        return `${nom} : ${compte.nombre === compte.lus ? 'les ' + lus : NOMBRE_EN_MOTS[compte.nombre] + ' des ' + lus} derniers niveaux sous ${seuil}`;
+    }).join(' ; ') + '.';
+}
+
+/** « trois cibles évaluées », « une cible évaluée » : ce qu'il faut pour que la note se lise. */
+function _ciblesRequises(n) {
+    return n === 1 ? 'd’une cible évaluée' : `de ${NOMBRE_EN_MOTS[n]} cibles évaluées`;
+}
+
+/** Les textes R3 à R7 et R9 de la consigne (PROPOSÉS à Grégoire). En texte brut : ils nomment des cibles, l'écran les échappe. */
+const DESCRIPTION_AUX_CIBLES = {
+    'sous-la-ligne-cible': ({ persistantes, uneEstCochee }) => {
+        const enCause = persistantes.filter((c) => c.essentielle).map((c) => c.nom);
+        const plusieurs = enCause.length > 1;
+        const adjectif = uneEstCochee ? (plusieurs ? ' essentielles' : ' essentielle') : '';
+        return `Note du cours à ce jour sous le seuil minimal de réussite, avec une difficulté persistante sur ${plusieurs ? 'des cibles' : 'une cible'}${adjectif} : ${enCause.join(', ')}.`;
+    },
+    'sous-la-ligne': ({ persistantes }) => DESCRIPTION_DU_MOTIF['sous-la-ligne'] + (persistantes.length ? ' ' + _phraseDesPersistantes(persistantes, 'ce seuil') : ''),
+    'persistante': ({ persistantes }) => `Note du cours à ce jour au seuil minimal de réussite ou au-dessus. ${_phraseDesPersistantes(persistantes, 'ce seuil')}`,
+    'persistante-avant-la-note': ({ note, persistantes }) =>
+        `${_phraseDesPersistantes(persistantes, 'le seuil minimal de réussite')} ${note.motif || `La note se lit à partir ${_ciblesRequises(note.requises)}.`}`,
+    'en-attente': ({ note, sansTrace }) => note.motif
+        || (sansTrace ? 'Aucun niveau inscrit aux cibles.' : `La RàI lit la note à partir ${_ciblesRequises(note.requises)} : ${note.evaluees} sur ${note.requises}.`)
+};
+
+function _niveauRaiDesCibles(da, configuration, indices, ligneSimulee) {
+    const reperes = window.reperesDeLaRai();
+    const ligne = ligneSimulee ?? window.ligneDeReussite(reperes);
+    const pieces = _piecesDesCibles(da, configuration, ligne, reperes.maitrise);
+    const fenetreAnalyse = obtenirNombreProductionsPourPatterns();
+    const { note, persistantes, sansTrace, besoin } = pieces;
+
+    // Ni production évaluée ni niveau inscrit (R8) : le signal des autres familles, à la même garde.
+    const copies = _lireLesCopiesDuDepistage().copies.get(da) || { remises: 0 };
+    if (_seLitEnNonParticipation(da, indices, sansTrace && copies.remises === 0)) {
+        return { ..._niveauNonParticipation(fenetreAnalyse, indices.A === 0), enCibles: true, sansTrace, description: indices.A === 0
+            ? 'Absent·e à toutes les séances passées, aucune production remise et aucun niveau inscrit aux cibles.'
+            : 'Présent·e en classe, mais aucune production remise et aucun niveau inscrit aux cibles.' };
+    }
+
+    const lu = classerNiveauAuCritere({
+        note: note.valeur,
+        ligne,
+        persistante: persistantes.length > 0,
+        fondationEnDifficulte: persistantes.some((c) => c.essentielle),
+        niveauDiagnostic: note.valeur === null ? _niveauFixeParLeDiagnostic(da) : null
+    });
+    const motif = lu.motif === 'sous-la-ligne-fondation' ? 'sous-la-ligne-cible' : lu.motif;
+    const affichage = AFFICHAGE_DU_NIVEAU[lu.niveau] || { label: 'En attente', badgeClasse: 'badge-attente', donneesSuffisantes: false };
+    return { niveau: lu.niveau, motif, noteAffichee: note.valeur !== null, ...affichage, ...besoin, description: DESCRIPTION_AUX_CIBLES[motif] ? DESCRIPTION_AUX_CIBLES[motif](pieces) : DESCRIPTION_DU_MOTIF[motif],
+        enCibles: true, sansTrace, noteProvisoire: note.provisoire, fenetreAnalyse };
+}
+
+/** La cible d'intervention, au palier de la carte (#744) : la cible en cause, nommée. */
+function _cibleDInterventionAuxCibles(carte) {
+    const couleur = { 1: '#28a745', 2: '#ffc107', 3: '#dc3545' }[carte.niveau] || '#8aa4b0';
+    if (carte.niveau === 0) return { cible: 'En attente', pattern: 'Données insuffisantes', niveau: 0, couleur };
+    if (carte.motif === 'diagnostic') return { cible: 'Signalement diagnostique', pattern: carte.pattern, niveau: carte.niveau, couleur };
+    return { cible: carte.defi === 'Aucun' ? carte.pattern : `${carte.pattern} — ${carte.defi}`, pattern: carte.pattern, niveau: carte.niveau, couleur };
 }
 
 /* ===============================
@@ -2311,7 +2541,7 @@ function phraseDuSeuilDuGroupe(r) {
  */
 function ceQueTesSeuilsDonnent() {
     const etudiants = obtenirEtudiantsCoursActif().filter((e) => !estEtudiantExclu(e));
-    const reperes = window.reperesPerformance();
+    const reperes = window.reperesDeLaRai();
     const ligne = window.ligneDeReussite(reperes);
     if (typeof demarrerCacheLecture === 'function') demarrerCacheLecture();
     try {
@@ -2414,6 +2644,15 @@ function _besoinDesCopies(indices3Derniers, diagnostic, bornes) {
     };
 }
 
+/**
+ * #1419 (30 déc. 2026, supposition S1) : au moins un niveau inscrit aux cibles de la pratique « Par standards » du groupe, par
+ * une production, une observation ou une conversation. L'élève a laissé une trace : il ne se lit pas en « Non-participation ».
+ * Trois lecteurs : la carte RàI (`_niveauRaiDesCibles`), `aucuneDonneeDeSuivi` et l'alerte nommée de l'Aperçu (tableau-bord-apercu.js).
+ */
+function aDesNiveauxAuxCibles(da) {
+    return !!(window.ProfilCibles && window.ProfilCibles.niveauInscrit(da));
+}
+
 function _descriptionEnAttente(sansCopie, copies) {
     if (sansCopie) return 'Aucune production évaluée. L\'interprétation sera disponible après la première évaluation.';
     return copies.notes.length ? DESCRIPTION_DU_MOTIF['en-attente'] : 'Aucune note à comparer pour l\'instant.';
@@ -2447,7 +2686,7 @@ function determinerAlerteContextuelle(da) {
             badgeClasse: 'badge-attente',
             A: texteA,
             C: '—',
-            recommandation: (typeof window._diagnostiquerNoteNonCalculable === 'function') ? window._diagnostiquerNoteNonCalculable() : '',
+            ceQuiManque: (typeof window._diagnostiquerNoteNonCalculable === 'function') ? window._diagnostiquerNoteNonCalculable() : '',
             donneesSuffisantes: false
         };
     }
@@ -2470,7 +2709,7 @@ function determinerAlerteContextuelle(da) {
             badgeClasse: 'badge-attente',
             A: texteA,
             C: 'En attente',
-            recommandation: 'L\'interprétation du contexte d\'apprentissage sera disponible après les premières remises.',
+            ceQuiManque: 'L\'interprétation du contexte d\'apprentissage sera disponible après les premières remises.',
             donneesSuffisantes: false
         };
     }
@@ -2478,7 +2717,7 @@ function determinerAlerteContextuelle(da) {
     // #743 (lot D) — SANS ASSIDUITÉ, LE CONTEXTE NE SE QUALIFIE PAS. Les quatre paliers sont une
     // conjonction sur A ET C : avec un A inconnu, « Très favorable » (l'ancien A = 100 %) était une donnée
     // qui n'existe pas. Un tiret à la place du palier ; C, lui, se lit. La phrase sous le tiret est
-    // de Grégoire (validée le 19 sept. 2026, « s'affichera ») : rangée dans `recommandation`, le ton
+    // de Grégoire (validée le 19 sept. 2026, « s'affichera ») : rangée dans `ceQuiManque`, le ton
     // gris de la carte — `description` s'y dessine en couleur d'alerte, et ceci n'en est pas une.
     if (assiduiteInconnue) {
         return {
@@ -2488,7 +2727,7 @@ function determinerAlerteContextuelle(da) {
             badgeClasse: 'badge-attente',
             A: texteA,
             C: formaterPourcentage(C * 100, 0),
-            recommandation: 'L\'assiduité n\'est pas encore connue : le contexte s\'affichera dès qu\'une séance sera saisie pour cet·te étudiant·e.',
+            ceQuiManque: 'L\'assiduité n\'est pas encore connue : le contexte s\'affichera dès qu\'une séance sera saisie pour cet·te étudiant·e.',
             donneesSuffisantes: false
         };
     }
@@ -2628,6 +2867,12 @@ function eleveEnDecrochage(da) {
     return !!fiche && fiche.statut === 'décrochage';
 }
 
+/** Rien à lire : aucune production remise ; en « Par standards », aucun niveau inscrit aux cibles. */
+function _rienARegarder(da, carte, indices3Derniers) {
+    if (carte.enCibles) return carte.sansTrace;
+    return indices3Derniers.nbArtefacts === 0 || !(_lireLesCopiesDuDepistage().copies.get(da) || { remises: 0 }).remises;
+}
+
 function determinerCibleIntervention(da) {
     const indices = calculerTousLesIndices(da);
     const diagnostic = diagnostiquerForcesChallenges(da);   // l'objet suivi (lot C, 16 déc. 2026)
@@ -2638,7 +2883,7 @@ function determinerCibleIntervention(da) {
 
     // Élève présent, aucune production remise : il n'y a rien à mesurer, et
     // c'est en soi le signal le plus fort. Conséquence logique, pas seuil.
-    if (indices3Derniers.nbArtefacts === 0 || !(_lireLesCopiesDuDepistage().copies.get(da) || { remises: 0 }).remises) {
+    if (_rienARegarder(da, carte, indices3Derniers)) {
         const sansCopie = _cibleSansCopie(carte);
         if (sansCopie) return sansCopie;
     }
@@ -2652,6 +2897,7 @@ function determinerCibleIntervention(da) {
     if (interpMobilisation.code === 'decrochage') {
         return { cible: 'Décrochage', pattern: M, niveau: 3, couleur: '#9e9e9e' };
     }
+    if (carte.enCibles) return _cibleDInterventionAuxCibles(carte);   // #1421 : la cible en cause, pas le suivi des fondations
 
     const suivi = (typeof diagnostiquerSuiviApprentissage === 'function')
         ? diagnostiquerSuiviApprentissage(da)
@@ -2735,12 +2981,14 @@ window.calculerIPB = calculerIPB;
 window.serieDuCritereIPB = serieDuCritereIPB;
 window.diagnostiquerSuiviApprentissage = diagnostiquerSuiviApprentissage;
 window.diagnostiquerForcesChallenges = diagnostiquerForcesChallenges;
+window.lireNiveauxDesCibles = lireNiveauxDesCibles;   // #1420 : « Évolution » en « Par standards »
 window.lireObjetSuivi = lireObjetSuivi;   // lot C (16 déc. 2026) : l'onglet Forces et défis du profil
 window.calculerIndicesNDerniersArtefacts = calculerIndicesNDerniersArtefacts;
 window.calculerProgressionEleve = calculerProgressionEleve;
 window.identifierDefiSpecifique = identifierDefiSpecifique;
 window.identifierPatternActuel = identifierPatternActuel;
 window.determinerNiveauRaiPedagogique = determinerNiveauRaiPedagogique;
+window.ciblesPourLesConstats = ciblesPourLesConstats;   // #1422
 window.aucuneDonneeDeSuivi = aucuneDonneeDeSuivi;
 window.classerNiveauAuCritere = classerNiveauAuCritere;         // lot 3 des seuils : la règle nue
 window.repartitionDuGroupe = repartitionDuGroupe;               // la carte « La réponse du groupe »
@@ -2756,5 +3004,6 @@ window.nommerDefiAvecSOLO = nommerDefiAvecSOLO;   // lot 4, volet B
 window.determinerCibleIntervention = determinerCibleIntervention;
 window.eleveEnDecrochage = eleveEnDecrochage;
 window.depistagePeutJugerLaNonParticipation = depistagePeutJugerLaNonParticipation;   // #731 — la garde partagée des trois lecteurs
+window.aDesNiveauxAuxCibles = aDesNiveauxAuxCibles;   // #1419
 
 })();

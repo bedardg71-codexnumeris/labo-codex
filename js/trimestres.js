@@ -207,6 +207,11 @@
         // il ne touche pas celui de l'enseignant. Sans semis ; exclu de l'archive d'un groupe
         // (reserve.js) : un travail en cours ne voyage pas.
         'brouillonDissection',
+        // 🆕 « Construire une grille » (30 déc. 2026) : la grille que la démarche de l'accueil suit, une à la fois. Par
+        // trimestre, comme les grilles. Seul écrivain : js/demarche-grille.js. Exclue de l'archive d'un groupe (reserve.js).
+        'grilleEnChantier',
+        // 🆕 « Construire une cartouche » (30 déc. 2026) : même régime. Seul écrivain : js/demarche-cartouche.js.
+        'cartoucheEnChantier',
         // 🆕 La pratique « Par standards », lot 1 (21 nov. 2026) : les ensembles de cibles du cours, par trimestre
         // comme les pratiques qui les désignent. Propriétaire : js/pratiques/ensembles-cibles.js. Collection neuve,
         // sans résidu nu à rapatrier. Ne pas reprendre l'ancienne clé nue `objectifsTemplates`, laissée telle quelle.

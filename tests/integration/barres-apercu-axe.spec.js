@@ -72,8 +72,8 @@ test('sans choix : proportionnel, voile gardé, rien sous les barres, et un chan
     expect(await axeEnregistre(page)).toBeNull();
 
     // `sauvegarderPreferencesV2` écrit tout le panneau à chaque changement : la case voisine passe bien, le choix non.
-    await page.locator('#v2-pref-graphiques').dispatchEvent('change');
-    await expect.poll(() => page.evaluate(() => 'afficherGraphiques' in (db.getSync('preferencesUtilisateur', {}) || {}))).toBe(true);
+    await page.locator('#v2-pref-seuils-visuels').dispatchEvent('change');
+    await expect.poll(() => page.evaluate(() => 'afficherSeuilsVisuels' in (db.getSync('preferencesUtilisateur', {}) || {}))).toBe(true);
     expect(await axeEnregistre(page)).toBeNull();
 });
 

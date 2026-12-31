@@ -1375,10 +1375,10 @@ window.fermerAideContextuelle = fermerAideContextuelle;
 
 // Bascule globale de l'aide dans les pages. Pref unique → pilote les 4 sous-systèmes.
 // Cette fonction reflète l'état courant sur l'interrupteur « Aide dans les pages » du
-// panneau « Assistance » (lot « Les deux parcours », 8 nov. 2026 ; il était dans le menu).
+// menu ☰ (30 déc. 2026 ; du 8 nov. au 30 déc., il était dans le panneau « Assistance »).
 function synchroniserControlesAssistance() {
     var actif = estAccompagnementActif();
-    var inter = document.getElementById('assistance-interrupteur');
+    var inter = document.getElementById('btn-aide-pages-menu');
     if (inter) inter.setAttribute('aria-checked', actif ? 'true' : 'false');
 }
 window.synchroniserControlesAssistance = synchroniserControlesAssistance;
@@ -1387,7 +1387,7 @@ window.basculerAssistance = function() {
     definirAccompagnementActif(actif);
     synchroniserControlesAssistance();
     if (window.notifications && typeof window.notifications.info === 'function') {
-        window.notifications.info(actif ? 'Assistance activée' : 'Assistance désactivée');
+        window.notifications.info(actif ? 'Aide dans les pages activée' : 'Aide dans les pages désactivée');
     }
 };
 if (document.readyState !== 'loading') {

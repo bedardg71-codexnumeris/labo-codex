@@ -185,8 +185,8 @@ test('le navigateur n\'est pas invité à remettre lui-même l\'état des cases'
 // Une différence : Profils et RàI sont retirés du sélecteur et du tableau quand
 // le RàI est désactivé. La restauration ne doit pas les faire revenir.
 
-const COLONNES_SUIVI = ['da', 'groupe', 'nom', 'prenom', 'sa', 'assiduite', 'completion', 'performance', 'pattern', 'rai', 'interv'];
-const RANG_SUIVI = { da: 2, groupe: 3, nom: 4, prenom: 5, sa: 6, assiduite: 7, completion: 8, performance: 9, pattern: 10, rai: 11, interv: 12 };
+const COLONNES_SUIVI = ['da', 'groupe', 'nom', 'prenom', 'sa', 'assiduite', 'completion', 'performance', 'pattern', 'rai', 'constats', 'interv'];
+const RANG_SUIVI = { da: 2, groupe: 3, nom: 4, prenom: 5, sa: 6, assiduite: 7, completion: 8, performance: 9, pattern: 10, rai: 11, constats: 12, interv: 13 };
 
 async function ouvrirLeSuivi(page) {
     await attendreApplication(page);
@@ -210,9 +210,10 @@ function releveSuivi(page) {
     }, { colonnes: COLONNES_SUIVI, rang: RANG_SUIVI });
 }
 
-function attenduSuivi(masquees) {
+// #1422 (30 déc. 2026) : « Groupe » paraît d'elle-même quand la liste en contient plusieurs ; ici, un seul.
+function attenduSuivi(masquees, groupe = false) {
     return Object.fromEntries(COLONNES_SUIVI.map((c) => {
-        const visible = !masquees.includes(c);
+        const visible = c === 'groupe' ? groupe : !masquees.includes(c);
         return [c, { case: visible, entete: visible, cellule: visible }];
     }));
 }
@@ -233,7 +234,7 @@ async function redemanderLeRenduSuivi(page) {
     await page.waitForFunction(() => document.querySelectorAll('#tableEtudiantsListe tbody tr').length > 0, null, { timeout: 10000 });
 }
 
-test('Suivi : garde-fou du banc, le tableau est peint et les onze colonnes sont là', async ({ page }) => {
+test('Suivi : garde-fou du banc, le tableau est peint et les douze colonnes sont là, « Groupe » en attente', async ({ page }) => {
     await semer(page);
     await ouvrirLeSuivi(page);
     expect(await releveSuivi(page)).toEqual(attenduSuivi([]));
@@ -267,6 +268,12 @@ test('Suivi : une colonne masquée le reste après un vrai rechargement, et revi
 
     await page.evaluate(() => document.querySelector('#liste-colonnes-selecteur input[data-colonne="sa"]').click());
     expect(await releveSuivi(page)).toEqual(attenduSuivi(['interv']));
+
+    // « Groupe », cochée à la main, le reste.
+    await page.evaluate(() => document.querySelector('#liste-colonnes-selecteur input[data-colonne="groupe"]').click());
+    await page.reload();
+    await ouvrirLeSuivi(page);
+    expect(await releveSuivi(page)).toEqual(attenduSuivi(['interv'], true));
 });
 
 test('Suivi : RàI désactivé, la restauration ne fait pas revenir Profils ni RàI', async ({ page }) => {
@@ -298,6 +305,6 @@ test('Suivi : le navigateur n\'est pas invité à remettre lui-même l\'état de
     await semer(page);
     const valeurs = await page.evaluate(() =>
         [...document.querySelectorAll('#liste-colonnes-selecteur input[type="checkbox"]')].map((c) => c.getAttribute('autocomplete')));
-    expect(valeurs).toHaveLength(14);
+    expect(valeurs).toHaveLength(15);
     expect(valeurs.every((v) => v === 'off')).toBe(true);
 });
