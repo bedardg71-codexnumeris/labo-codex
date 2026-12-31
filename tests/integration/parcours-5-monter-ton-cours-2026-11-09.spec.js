@@ -58,7 +58,21 @@ const prise = (id) => `[id="${id}"] .planif-noeud-prise`;
 const port = (id, dir) => `[id="${id}"] > .planif-noeud-port[data-dir="${dir}"]`;
 const ids = (page, type) => page.evaluate((t) => [...planificationCarte.etat.noeuds.values()].filter((x) => x.type === t).map((x) => x.id), type);
 
+/**
+ * #1296 (sonde du 31 déc. 2026, sur le Mac) : la page descend de 63 px dans les 35 ms qui suivent l'arrivée de la bulle. La
+ * place lue avant ce saut n'était plus celle du bouton au clic. On touche ce qui ne bouge plus depuis six images.
+ */
 async function toucher(page, sel) {
+    await expect(page.locator(sel)).toHaveCount(1);
+    await page.evaluate((s) => new Promise((fin) => {
+        let avant = '', pareilles = 0, restantes = 300;
+        (function image() {
+            const b = document.querySelector(s), r = b && b.getBoundingClientRect(), ici = r ? r.left + ',' + r.top : '';
+            pareilles = ici && ici === avant ? pareilles + 1 : 0;
+            avant = ici;
+            if (pareilles >= 6 || restantes-- <= 0) fin(); else requestAnimationFrame(image);
+        })();
+    }), sel);
     const r = await rect(page, sel);
     expect(r, sel).not.toBeNull();
     await page.mouse.click(r.x, r.y);
