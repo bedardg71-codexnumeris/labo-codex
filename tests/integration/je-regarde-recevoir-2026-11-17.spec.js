@@ -410,7 +410,9 @@ for (const [L, H] of ORIENTATIONS) {
         // conception (T3, js/demo-activation.js, les retire par ces identifiants). Elles comptent avec elle ; la remise à
         // neuf les emporte (plus bas).
         const vignetteDeLaDemo = (k) => idsDesCopies.some((id) => k === 'db:thumbnail_' + id || k === 'ls:thumbnail_' + id);
-        expect(Object.keys(apres).filter(vignetteDeLaDemo), 'les vignettes des trois copies').toHaveLength(6);
+        // Chacune est en base ; son double en localStorage dépend de son poids (au-delà de SEUIL_IDB_FIRST, js/db.js, il n'y en
+        // a pas : le cas sous WebKit, dont l'image est plus lourde).
+        expect(Object.keys(apres).filter((k) => k.startsWith('db:') && vignetteDeLaDemo(k)), 'les vignettes des trois copies').toHaveLength(3);
         expect(ecarts(avant, apres, (k) => horsDeLaDemo(k) && !vignetteDeLaDemo(k)), 'aucune clé hors de la démo ne change').toEqual([]);
         const blobsApres = await releveDesBlobs(page);
         expect(Object.keys(blobsApres).filter((k) => !(k in blobsAvant)).sort(), 'les seuls blobs neufs sont les trois copies de la démo').toEqual(idsDesCopies);
