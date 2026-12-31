@@ -29,8 +29,9 @@ Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancemen
    (f) `constats-2026-12-30` « au clavier » est intermittent, sur la 1.317.0 aussi (Chromium, 1 rouge sur 12). #1345, #1352 et #1357 : dis s'ils sont verts au premier essai, ils se ferment si oui.
    (g) À RELEVER s'ils rougissent : `demarche-grille-2026-12-30:306` (un clic sur l'étape 1 sans effet, une fois sur le Mac, cause non établie) et `reserve-hors-ligne-lot-b:336` (l'essai lit la liste des réserves une seule fois, juste après « echec » ; rouge 1 fois sur 7 ici, machine chargée, vert 6 fois sur 6 sur la 1.317.0 ; code de la réserve inchangé).
    (h) CHANGEMENTS VOULUS de la 411 et de la 415 : une production dupliquée n'a ni date ni « Consignes transmises » ; « Préparer tes consignes avec une IA » paraît dans Conception › Productions et dans la démarche.
-   (i) « Créer le cours » sans effet (#1344, sept premiers essais au verdict de la 1.317.0) : la conclusion du fil des essais instables est à lire avant le lancement.
-   (j) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
+   (i) « Créer le cours » sans effet (#1344, sept premiers essais au verdict de la 1.317.0) : Luciole n'est très probablement pas en cause : le bouton descend d'environ 35 px pendant que l'essai clique. L'essai attend maintenant qu'il soit immobile (410). Un nouvel échec à cette ligne est à traiter comme un défaut possible de l'application, à expliquer.
+   (j) CHANGEMENT VOULU dans Évaluer : la grille et « Verrouiller » n'acceptent aucun geste (`inert`, `aria-disabled`) tant que la copie n'est pas posée, une demi-seconde environ. Avant, un niveau choisi là s'effaçait. Un banc qui clique trop tôt attend maintenant ; un menu qui resterait bloqué plus de 5 s est un arrêt.
+   (k) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
 
 5. Rapport `plans de travail/RAPPORT-<date>-assemblage-1.318.0.md`, poussé après le jeton, comme au point 5 du mandat de la 1.316.0.
 
@@ -43,4 +44,5 @@ Contenu, sur `assemblage/1.318.0-2026-12-31` (sommet : le sha donné au lancemen
 - Vitest entier vert sur le code final (crochet du push). Chromium sur le code final, 16 fichiers : les huit bancs neufs, les cinq démarches, l'accueil des démarches, la version prête et les deux réserves ; un seul rouge, `reserve-hors-ligne-lot-b:336`, vert 6 fois sur 6 ensuite. Les voisins ont été joués avant la pondération gardée (voir les bilans).
 - Mise à jour sur place de la 1.317.0 vers la 1.318.0 (Chromium, données fictives de la démo) : 134 clés identiques, aucune changée ni perdue, cinq fichiers sur cinq, aucune erreur de page. Une clé d'instantanés du jour apparaît, comme quand la 1.317.0 se rouvre elle-même.
 - Pondération gardée : `lot/ponderation-gardee` (6fe8ff690), réunie. PAS jouée sous WebKit.
+- Évaluer, sur le code final sous Chromium : 77 fichiers, 70 verts. Les sept autres : quatre rougissent aussi sur la 1.317.0 (`bareme-3-evaluer:160`, `critere-algorithmique-calculs-4a:71`, `evaluation-882`, `barre-outils-compacte:285`), `je-regarde-recevoir` est connu, `deux-barres-evaluer:347` et `retroaction-760-759` n'ont rougi qu'une fois et sont verts quatre fois sur quatre ensuite.
 - PAS éprouvés : Safari, l'iPad, l'aller-retour entre le Mac et l'iPad.

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { immobile } from './harness/classe-de-banc.js';
 import { fichiersEnBaseSousWebkit } from './harness/fichiers-en-base-webkit.js';
 
 // =======================================================================
@@ -51,6 +52,8 @@ async function classeEtHoraire(page) {
     await page.locator('#dc-jour-0').selectOption('Mercredi');
     await page.locator('#dc-debut-0').fill('08:00');
     await page.locator('#dc-fin-0').fill('09:50');
+    // L'en-tête se rouvre après le retour en haut de page : le bouton descendait de 32 px entre l'appui et le lever (1 fois sur 71).
+    await immobile(page, '[data-action="DemarcheClasse.enregistrerHoraire"]');
     await bouton(e, 'Enregistrer l’horaire').click();
     await expect(e).toContainText('Mercredi, 08:00 à 09:50');
 }
