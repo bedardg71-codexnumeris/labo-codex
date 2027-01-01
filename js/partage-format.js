@@ -163,9 +163,30 @@
                 if (c.objectifs.length === 0) delete c.objectifs;
             });
         }
+        if (type === 'production') allegerConsignes(projection);
         return projection;
     }
     partageFormat.projeterEntite = projeterEntite;
+
+    /** Les trois blocs ancrés d'une fiche de production, dans l'ordre d'origine (`BLOCS_ANCRES`, productions.js). */
+    var ORDRE_BLOCS_ANCRES = ['objectif', 'tache', 'detailTache'];
+
+    /**
+     * #329 — une production sans bloc ajouté, sans titre réécrit et dans l'ordre d'origine part comme avant : la
+     * fiche écrit toujours `champsPersonnalises: []`, `titresBlocs: {}` et l'ordre des trois blocs ancrés, et une
+     * Luciole plus ancienne refuserait le fichier pour ces seuls noms (schéma fermé). Ce qui vaut le défaut ne dit
+     * rien : il ne part pas. Dès qu'un bloc, un titre ou un ordre a été posé, tout part.
+     */
+    function allegerConsignes(p) {
+        if (p.detailTache === '') delete p.detailTache;
+        var sansBloc = !Array.isArray(p.champsPersonnalises) || p.champsPersonnalises.length === 0;
+        if (sansBloc) delete p.champsPersonnalises;
+        if (p.titresBlocs && Object.keys(p.titresBlocs).length === 0) delete p.titresBlocs;
+        if (Array.isArray(p.ordreBlocs) && sansBloc) {
+            var utile = p.ordreBlocs.filter(function (ref) { return ORDRE_BLOCS_ANCRES.indexOf(ref) !== -1; });
+            if (utile.join('|') === ORDRE_BLOCS_ANCRES.join('|') || utile.length === 0) delete p.ordreBlocs;
+        }
+    }
 
     /**
      * Lecture défensive d'une collection du storage. Retourne [] si db

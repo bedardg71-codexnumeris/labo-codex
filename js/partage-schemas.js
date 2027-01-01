@@ -652,6 +652,29 @@
                 ponderation: { type: 'nombre', minValeur: 0, maxValeur: 100 },
                 objectif: { type: 'chaine', max: 2000 },
                 tache: { type: 'chaine', max: 5000 },
+                // #329 (décision de Grégoire du 10 déc. 2026) — UNE PRODUCTION PARTAGÉE EMPORTE SES CONSIGNES ENTIÈRES.
+                // Le troisième bloc ancré (`detailTache`), les blocs que l'enseignant·e a nommés (`champsPersonnalises`,
+                // #499), les titres réécrits des blocs ancrés et l'ordre posé (`titresBlocs`, `ordreBlocs`, #500)
+                // restaient chez l'émetteur·rice : la projection les élaguait sans un mot. Le format reste
+                // `labo-codex-partage-v1`, élargi de champs facultatifs (comme #583, #667, #668, #840) : un fichier
+                // d'avant passe toujours ; une Luciole plus ancienne refuse un fichier qui les porte (schéma fermé),
+                // d'où l'omission des valeurs par défaut à l'émission (`partage-format.js`, `allegerConsignes`).
+                // Bornes généreuses, délibérément : l'éditeur ne limite pas ces textes et l'auto-contrôle de l'export
+                // refuse tout le paquet au-delà (voir `echelle.description`). Mêmes longueurs que l'import sélectif.
+                detailTache: { type: 'chaine', max: 20000 },
+                champsPersonnalises: {
+                    type: 'tableau', max: 50,
+                    schema: {
+                        id: { type: 'chaine', requis: true, max: 100 },
+                        titre: { type: 'chaine', max: 200 },
+                        contenu: { type: 'chaine', max: 20000 }
+                    }
+                },
+                // { '<clé du bloc ancré>': titre }. Une clé qui ne désigne aucun bloc ancré reste sans effet à la lecture.
+                titresBlocs: { type: 'dictionnaire-chaines', maxCles: 10, maxLongueurElement: 200 },
+                // Clés des blocs ancrés et ids des blocs nommés. Un ordre incomplet ou périmé est toléré par
+                // `ordreBlocsConsignes` (productions.js), qui repart de ce qui existe.
+                ordreBlocs: { type: 'tableau', max: 60, element: 'chaine', maxLongueurElement: 100 },
                 verrouille: { type: 'booleen' },
                 regles: {
                     type: 'objet',
@@ -765,6 +788,39 @@
         isDemo: 'drapeau du pack démo — retiré silencieusement à la réception (CHAMPS_RETIRES_SILENCIEUSEMENT)',
         verrouille: 'verrou posé par CETTE personne sur son échelle — le destinataire décide du sien',
         // Lot 3 (10 oct. 2026) : connus de l'import sélectif depuis ce jour ; le partage n'a pas changé.
+        metadata: 'résidu du formulaire CC quand metadata_cc manque — la licence et l\'attribution voyagent par metadata_cc et le manifeste',
+        institution: 'copie à la racine de metadata_cc.institution (cc-license.js) — l\'attribution voyage par le manifeste, pas par la racine'
+    };
+
+    /**
+     * #329 (10 déc. 2026) — CE QUE LE PARTAGE N'EMPORTE PAS D'UNE PRODUCTION, ET POURQUOI.
+     *
+     * Jumeau de `CLES_PRODUCTION_NON_TRANSPORTEES` (import-export.js) et de `CHAMPS_ECHELLE_NON_PARTAGES`
+     * ci-dessus, pour la même raison : le schéma est une liste blanche, et les blocs de consignes y ont manqué du
+     * 25 août au 31 déc. 2026 sans que rien ne le dise. `tests/unit/partage-production-consignes-329.test.js` (C)
+     * relit les champs connus d'une production (ceux qu'écrit `construireProductionData`, ceux de l'import sélectif)
+     * et exige que chacun soit déclaré au schéma, interdit (`champsInterdits`), ou inscrit ici avec sa raison.
+     */
+    partageSchemas.CHAMPS_PRODUCTION_NON_PARTAGES = {
+        activiteApprentissage: 'voyage sous le nom `description`, son miroir écrit à chaque enregistrement ; la fiche relit l\'un ou l\'autre',
+        nom: 'ancien nom du titre, lu en repli seulement — `titre` voyage et il est requis',
+        echelleId: 'identifiant d\'une échelle de CETTE personne — l\'échelle voyage avec la grille emportée ; le choix se refait à l\'arrivée',
+        cartoucheId: 'identifiant d\'une cartouche de CETTE personne — les cartouches voyagent avec la grille emportée ; le choix se refait à l\'arrivée',
+        pratiqueId: 'identifiant d\'une pratique de CETTE personne — une pratique se partage par son propre fichier',
+        pratiquesCompatibles: 'champ qui ne se saisit plus (volet C, 3 sept. 2026), gardé dans les données existantes seulement',
+        categorie: 'classement posé par CETTE personne dans son cours — sans objet chez le destinataire',
+        diagnostique: 'décision de CETTE personne qu\'un travail ne compte pas dans son cours — le destinataire décide pour le sien',
+        facultatif: 'décision de CETTE personne pour son cours — le destinataire décide pour le sien',
+        echeancesParGroupe: 'dates et « Consignes transmises » par groupe de CETTE personne — ses groupes n\'existent pas chez le destinataire',
+        ciblesRenseignees: 'ids de cibles d\'un ensemble du trimestre de CETTE personne — sans liste, toutes les cibles sont offertes',
+        auteur: 'l\'attribution voyage dans le manifeste et la chaîne d\'attribution — interdit à la racine d\'une entité (CHAMPS_INTERDITS_COMMUNS)',
+        auteurOriginal: 'ancienne forme de l\'attribution, remplacée par metadata_cc et inspireDe, qui voyagent',
+        dateImport: 'date à laquelle CETTE personne a importé la production — un état local, sans sens chez le destinataire',
+        dateAjoutBiblio: 'date d\'ajout à la bibliothèque de CETTE personne — un état local ; la duplication chez le destinataire la retire aussi',
+        dateCreation: 'date de création chez CETTE personne — la duplication chez le destinataire pose la sienne',
+        dateModification: 'date de modification chez CETTE personne — la duplication chez le destinataire pose la sienne',
+        estDemo: 'drapeau du pack démo — retiré silencieusement à la réception (CHAMPS_RETIRES_SILENCIEUSEMENT)',
+        isDemo: 'drapeau du pack démo — retiré silencieusement à la réception (CHAMPS_RETIRES_SILENCIEUSEMENT)',
         metadata: 'résidu du formulaire CC quand metadata_cc manque — la licence et l\'attribution voyagent par metadata_cc et le manifeste',
         institution: 'copie à la racine de metadata_cc.institution (cc-license.js) — l\'attribution voyage par le manifeste, pas par la racine'
     };
