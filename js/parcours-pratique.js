@@ -28,7 +28,6 @@
     var RANG = 10;
     var TITRE = 'Choisir ta pratique de notation';
     var LIGNE = 'Trois familles de pratiques : ce que chacune change pour l\'étudiant·e et pour sa note.';
-    var SUITE = 'evaluer';
 
     var M = function () { return window.ParcoursMoteur; };
     var K = function () { return window.ParcoursClasse; };
@@ -464,7 +463,6 @@
         rang: RANG,
         titre: TITRE,
         ligne: LIGNE,
-        suite: SUITE,
         total: ETAPES.length,
         refus: refus,
         prealable: 'classe',
@@ -477,7 +475,7 @@
     });
 
     // Pour la sentinelle des textes et les bancs.
-    window.ParcoursPratique = { titre: TITRE, rang: RANG, ligne: LIGNE, suite: SUITE, objectif: OBJECTIF, objectifAtteint: OBJECTIF_ATTEINT,
+    window.ParcoursPratique = { titre: TITRE, rang: RANG, ligne: LIGNE, objectif: OBJECTIF, objectifAtteint: OBJECTIF_ATTEINT,
         textes: TEXTES, nous: NOUS, etapes: ETAPES, etapesModele: ETAPES_MODELE, definition: DEF, definitionModele: DEF_MODELE,
         refus: refus, refusSansClasse: REFUS_SANS_CLASSE };
 })();

@@ -136,7 +136,9 @@ describe('« Je regarde », les douze bulles, mot pour mot', () => {
     it('la fin : la suite suggérée est le parcours 6, « Mettre tes données à l\'abri » ; deux boutons, pas de « Le refaire avec ma classe »', () => {
         expect(consigne[11].suite).toBe('Suite suggérée : le parcours 6, « Mettre tes données à l\'abri ».');
         expect(consigne[11].boutons).toBe('Boutons : « Voir le parcours 6 » · « Terminer »');
-        expect(def.suite).toBe('donnees');
+        // ↻ 1.320 (tri du 31 déc. 2026) : « Mettre tes données à l'abri » a quitté le panneau. La suite de ce parcours est
+        // celui qui le suit, « Choisir ta pratique de notation » ; plus aucune définition ne nomme sa suite.
+        expect(def.suite).toBeUndefined();
         const donnees = lire('js/parcours-donnees.js');
         expect(donnees).toMatch(/var ID = 'donnees';/);
         expect(donnees).toContain('titre: "Mettre tes données à l\'abri",');
@@ -144,7 +146,7 @@ describe('« Je regarde », les douze bulles, mot pour mot', () => {
         const panneau = lire('js/assistance.js');
         expect(panneau).toContain("libelle: 'Voir le parcours ' + n,");
         expect(panneau).toContain("phrase: 'Suite suggérée : le parcours ' + n + ', « ' + s.titre + ' ».',");
-        expect(panneau).toMatch(/var nommee = def && def\.suite \? definitionDe\(def\.suite\) : null;/);
+        expect(panneau).not.toContain('def.suite');
         expect(lire('js/parcours-cibles.js')).not.toContain('mots.refaire');
     });
 });
@@ -160,10 +162,10 @@ describe('un seul temps, ouvert, à la place de l\'ancien neuvième parcours', (
         expect(panneau).toContain("li.dataset.temps = unSeul ? 'un' : 'deux';");
     });
 
-    it('ouvert : PARCOURS_OUVERTS porte « cibles », plus « notation-alternative »', () => {
+    it('ouvert : PARCOURS_OUVERTS porte « cibles », plus « notation-alternative » (1.320 : les cinq parcours du tri du 31 déc.)', () => {
         const liste = /var PARCOURS_OUVERTS = \[([^\]]*)\];/.exec(lire('js/assistance.js'))[1];
         expect(liste.split(',').map((x) => x.trim().replace(/'/g, ''))).toEqual(
-            ['decouvrir', 'classe', 'evaluer', 'recevoir', 'monter', 'donnees', 'lire-ta-classe', 'commentaires', 'cibles', 'pratique']);
+            ['decouvrir', 'monter', 'lire-ta-classe', 'cibles', 'pratique']);
         expect(def.id).toBe('cibles');
     });
 

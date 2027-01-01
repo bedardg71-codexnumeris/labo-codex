@@ -19,6 +19,8 @@
  * Une condition qui ne vient jamais ÉCHOUE par dépassement. Jamais de repli sur
  * un délai : ce serait passer sans savoir.
  */
+import { bancDAvantLeTri, ouvrirLesDixParcours } from './dix-parcours.js';
+
 const DERNIER_DRAPEAU = 'migration_pratiqueId_to_configurable_id_done';
 
 export async function attendreApplication(page, { timeout = 30000 } = {}) {
@@ -31,4 +33,6 @@ export async function attendreApplication(page, { timeout = 30000 } = {}) {
         await new Promise((fin) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(fin)), 0));
         await window.db.flush();
     });
+    // 1.320 : un banc écrit avant le tri des parcours rouvre le jeu des dix (harness/dix-parcours.js).
+    if (bancDAvantLeTri()) await ouvrirLesDixParcours(page);
 }

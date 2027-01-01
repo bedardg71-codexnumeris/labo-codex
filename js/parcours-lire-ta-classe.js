@@ -57,7 +57,7 @@
 
     // Validé par Grégoire le 22 nov. 2026, 15 h 11 à 15 h 15 (consigne de la suite, 1.7) : le panneau, sans le « Je
     // regarde » de « Recevoir » (la copie de Tapir Doux n'est pas importée dans la démo).
-    var REFUS_MODELE = "Commence par le « Je regarde » de « Recevoir les productions, rendre tes rétroactions » : c'est là qu'on importe la production de Tapir Doux, que ce parcours évalue.";
+    var REFUS_MODELE = "Regarde d'abord l'exemple de « Recevoir les productions » : c'est là qu'on importe la production de Tapir Doux, que ce parcours évalue.";   // 1.320, PROPOSÉ
 
     // =================================================================
     // LES TEXTES — VALIDÉS PAR GRÉGOIRE LE 22 NOV. 2026, MOT POUR MOT (consigne du 22 nov., § 3.1 et § 3.2)

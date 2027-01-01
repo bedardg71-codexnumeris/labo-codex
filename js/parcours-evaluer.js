@@ -1428,7 +1428,7 @@
         objectif: 'À la fin de ce parcours, tu seras en mesure ' + EN_MESURE + '.',
         objectifAtteint: 'Objectif atteint : tu es en mesure ' + EN_MESURE + '.',
         // PROPOSÉS (15 nov. 2026), inchangés : le panneau sans le deuxième groupe ; la bulle sur un autre groupe.
-        refus: "Commence par la Modélisation de « Mettre ta classe en place » : ce modèle se joue sur le groupe que tu y montes.",
+        refus: "Regarde d'abord l'exemple de « Mettre ta classe en place » : celui-ci se joue sur le groupe qui y est monté.",   // 1.320, PROPOSÉ
         choisirLeGroupe: "Choisis le deuxième groupe dans l'en-tête (ce modèle se joue sur lui)",
         // PROPOSÉ (18 nov. 2026) : sous « Créer ma grille », tant que des rangées restent sans étiquettes.
         rangeesAEtiqueter: 'toutes les rangées de la grille étiquetées',

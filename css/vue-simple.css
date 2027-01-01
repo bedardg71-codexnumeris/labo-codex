@@ -644,6 +644,7 @@
     font-weight: 500;
 }
 
+.vs-familles-parcours { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .vs-note-valeur {
     width: 90px;
     font-size: var(--taille-titre-carte);

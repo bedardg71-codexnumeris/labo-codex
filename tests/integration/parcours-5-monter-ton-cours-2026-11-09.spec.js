@@ -32,7 +32,7 @@ const DOSSIER = process.env.CAPTURES_PARCOURS || '';
 const TOTAL = 7;
 const n = (page, k, titre, opts) => attendreEtape(page, k, TOTAL, titre, opts);
 const item = (page) => page.locator('#panneau-assistance [data-parcours="monter"]');
-const REFUS = 'Commence par « Évaluer une première production » : il te faut une production pour la placer dans ta carte.';
+const REFUS = 'Commence par la démarche « Préparer une production » : il te faut une production pour la placer dans ta carte.';
 const LIGNE = 'De la compétence à ta production : un outil facultatif qui garde pour toi les liens entre ce que tu enseignes et ce que tu évalues.';
 
 /** Le rappel « Mets ton codex à jour », s'il s'ouvre entre deux parcours (pas pendant) : « Plus tard ». */

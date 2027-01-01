@@ -6,6 +6,7 @@
 // Cadre bloc par bloc, la première saisie de présences verrouillée, « Terminer »). Les gestes sont
 // ceux du banc du deuxième parcours (parcours-2-ma-classe-2026-11-09.spec.js), qui les juge, lui.
 // Des noms manifestement fictifs (CLAUDE.md, règle 6).
+import { lancerHorsDuPanneau } from './dix-parcours.js';
 import { expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -190,7 +191,7 @@ export function elevesFictifs(n) {
  * groupe-cours » : l'étape 7 s'ouvre ensuite, et c'est à l'appelant de l'attendre (un banc y mesure le moteur).
  */
 export async function mettreLeCadreEnPlace(page, eleves = ELEVES) {
-    await page.evaluate(() => Assistance.parcours().find((p) => p.id === 'classe').lancer(0));
+    await lancerHorsDuPanneau(page, 'classe', 0);   // 1.320 : « Mettre ta classe en place » a quitté le panneau (harness/dix-parcours.js)
     await attendreEtape(page, 1, 8, 'Ton trimestre', { focus: false });
     await page.selectOption('#v2-sessionTrimestre', 'automne');
     await saisir(page, '#v2-anneeTrimestre', '2026');

@@ -257,7 +257,9 @@ describe('les cas particuliers de la consigne', () => {
     it('les refus : ceux du panneau sont ceux du code (8 et 9 nov.) ; celui du modèle, celui de la suite (1.7), mot pour mot', () => {
         expect(P.refus.sansPresences).toBe("Commence par « Mettre ta classe en place » : tes présences donnent le premier signal.");
         expect(P.refus9nov.demo).toBe('Ce parcours se joue sur ta propre classe : quitte la démonstration pour le commencer.');
-        expect(P.texteRefusModele).toBe(texteDeLaSuite('1.7'));
+        // ↻ 1.320 (tri du 31 déc. 2026) : le début nomme l'exemple de la démarche « Recevoir les productions » (PROPOSÉ) ;
+        // le motif, après les deux-points, reste celui de la suite (1.7).
+        expect(P.texteRefusModele).toBe("Regarde d'abord l'exemple de « Recevoir les productions » : " + texteDeLaSuite('1.7').split(' : ')[1]);
         expect(def.prealable(P.texteRefusModele)).toBe('recevoir');
         expect(def.totalModele).toBe(8);
         expect(def.total).toBe(9);

@@ -156,8 +156,10 @@ describe('§ 4.1 · « Je regarde », bulle par bulle', () => {
     });
 
     it('le refus PROPOSÉ : le moule de 1.7, la production d\'Antilope Vaillante ; il renvoie au modèle de « Recevoir »', () => {
-        expect(P.texteRefusModele).toBe(texteDeLaSuite('1.7').replace('la production de Tapir Doux', 'la production d\'Antilope Vaillante'));
-        expect(P.texteRefusModele).not.toBe(texteDeLaSuite('1.7'));
+        // ↻ 1.320 (tri du 31 déc. 2026) : « Recevoir… » a quitté le panneau, son « Je regarde » est l'exemple de la démarche
+        // « Recevoir les productions ». Le moule de 1.7 est gardé après les deux-points ; le début est PROPOSÉ.
+        expect(P.texteRefusModele).toBe("Regarde d'abord l'exemple de « Recevoir les productions » : c'est là qu'on importe la production d'Antilope Vaillante, que cet exemple évalue.");
+        expect(P.texteRefusModele.split(' : ')[1].replace('cet exemple', 'ce parcours')).toBe(texteDeLaSuite('1.7').split(' : ')[1].replace('la production de Tapir Doux', 'la production d\'Antilope Vaillante'));
         expect(def.prealable(P.texteRefusModele)).toBe('recevoir');
         expect(def.prealable('autre')).toBe('evaluer');
         expect(typeof def.lancerModele).toBe('function');

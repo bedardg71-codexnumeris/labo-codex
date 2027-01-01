@@ -1153,7 +1153,7 @@
 
     // PROPOSÉ par la session (22 nov. 2026), dans le moule du refus validé du parcours 7 (la suite, 1.7) : le panneau, sans le
     // « Je regarde » de « Recevoir » (la copie d'Antilope Vaillante n'est pas importée) ou sans la grille du modèle d'« Évaluer ».
-    var REFUS_MODELE = "Commence par le « Je regarde » de « Recevoir les productions, rendre tes rétroactions » : c'est là qu'on importe la production d'Antilope Vaillante, que ce parcours évalue.";
+    var REFUS_MODELE = "Regarde d'abord l'exemple de « Recevoir les productions » : c'est là qu'on importe la production d'Antilope Vaillante, que cet exemple évalue.";   // 1.320, PROPOSÉ
 
     var MATERIEL_MODELE = Object.freeze({
         grille: 'Grille générale à 4 critères',

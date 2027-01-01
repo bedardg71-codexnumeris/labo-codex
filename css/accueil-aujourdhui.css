@@ -344,7 +344,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-demarche--repliee > .auj-to-pastille { margin: -8px; }   /* la rangée est basse : le nom reste dégagé */
 .aud-gestes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; }
 .aud-bouton { min-height: 44px; }
-.aud-pli:focus-visible, .aud-maillon-bouton:focus-visible, .aud-puce:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 6px; }
+.aud-pli:focus-visible, .aud-exemple:focus-visible, .aud-maillon-bouton:focus-visible, .aud-puce:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; border-radius: 6px; }
 .aud-nom:focus { outline: none; }   /* le focus y vient après un ajout, pour le lecteur d'écran */
 .auj-attenue.aud-phrase { margin: 0; }
 
