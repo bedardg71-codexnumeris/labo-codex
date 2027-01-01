@@ -420,3 +420,77 @@
         grid-column: 1 / -1;
     }
 }
+
+/* Comparer les appréciations de plusieurs groupes (1er janv. 2027) : une barre par groupe sous chaque question */
+.comparaison-avis-question {
+    padding: 14px 0 16px;
+}
+
+.comparaison-avis-tete {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 20px;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.comparaison-avis-tete .appreciation-question-texte {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.comparaison-avis-ecart {
+    text-align: right;
+}
+
+.comparaison-avis-ecart small {
+    display: block;
+    font-size: var(--taille-controle);
+    color: var(--texte-secondaire);
+}
+
+.comparaison-avis-groupes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.comparaison-avis-groupes > li {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) 72px;
+    gap: 4px 16px;
+    align-items: center;
+    min-height: 30px;
+}
+
+.comparaison-avis-groupe,
+.comparaison-avis-absente {
+    font-size: var(--taille-controle);
+    color: var(--texte-secondaire);
+}
+
+.comparaison-avis-absente {
+    grid-column: 2 / -1;
+}
+
+.appreciation-choix label:has(input:disabled) {
+    opacity: 0.5;
+    cursor: default;
+}
+
+@media (max-width: 640px) {
+    .comparaison-avis-groupes > li {
+        grid-template-columns: minmax(0, 1fr) 64px;
+        margin-bottom: 6px;
+    }
+
+    .comparaison-avis-groupe,
+    .comparaison-avis-absente {
+        grid-column: 1 / -1;
+    }
+
+    .comparaison-avis-ecart {
+        text-align: left;
+    }
+}

@@ -140,6 +140,7 @@ function rendreInterface() {
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="parcours">Activit\u00e9s marquantes</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="reflexion">Auto-r\u00e9flexion</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="import">Importer les r\u00e9sultats</button>',
+            '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="comparaison">Comparer les appr\u00e9ciations</button>',   // 1er janv. 2027
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="rapport"' + (hasResultats ? '' : ' disabled') + '>Rapport d\u2019analyse</button>',
             // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : le portrait du groupe se produit d'ici en tout temps.
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="portrait">Portrait du groupe</button>',
@@ -148,11 +149,23 @@ function rendreInterface() {
         '<div id="bilan-vue-parcours" class="bilan-vue"></div>',
         '<div id="bilan-vue-reflexion" class="bilan-vue ouvert-au-trimestre-clos"></div>',
         '<div id="bilan-vue-import" class="bilan-vue"></div>',
+        '<div id="bilan-vue-comparaison" class="bilan-vue ouvert-au-trimestre-clos"></div>',   // lecture seule : rien ne s'y écrit
         '<div id="bilan-vue-rapport" class="bilan-vue"></div>',
         '<div id="bilan-vue-portrait" class="bilan-vue"><div id="portrait-zone" class="ouvert-au-trimestre-clos"></div></div>',
         '<div id="bilan-toast" class="bilan-toast"></div>'
     ].join('');
 }
+
+// Le rendu de chaque vue, appelé à son ouverture.
+var RENDUS = {
+    editeur: function() { BilanReflexifEditeur.rendreEditeur(); },
+    parcours: function() { BilanReflexifParcours.rendreParcours(); },
+    reflexion: function() { BilanReflexifReflexion.rendreReflexion(); },
+    import: function() { BilanReflexifCSV.rendreImport(); },
+    comparaison: function() { if (window.AppreciationComparaison) window.AppreciationComparaison.rendre(); },
+    rapport: function() { if (etat.resultats) BilanReflexifRapport.rendreRapport(); },
+    portrait: function() { if (window.PortraitTrimestreEcran) window.PortraitTrimestreEcran.rendre(); }
+};
 
 function afficherVue(nomVue) {
     etat.vue = nomVue;
@@ -194,12 +207,7 @@ function afficherVue(nomVue) {
     }
 
     // Rendre le contenu de la vue
-    if (nomVue === 'editeur') BilanReflexifEditeur.rendreEditeur();
-    else if (nomVue === 'parcours') BilanReflexifParcours.rendreParcours();
-    else if (nomVue === 'reflexion') BilanReflexifReflexion.rendreReflexion();
-    else if (nomVue === 'import') BilanReflexifCSV.rendreImport();
-    else if (nomVue === 'rapport' && etat.resultats) BilanReflexifRapport.rendreRapport();
-    else if (nomVue === 'portrait' && window.PortraitTrimestreEcran) window.PortraitTrimestreEcran.rendre();
+    if (RENDUS[nomVue]) RENDUS[nomVue]();
 }
 
 

@@ -148,6 +148,17 @@ function _nomSection(s) {
     return s.id ? 'Section\u00a0' + s.id : '';
 }
 
+/** La barre d'une question : une part par réponse donnée. Partagée avec la comparaison (appreciation-comparaison.js). */
+function _htmlBarre(reponses, nb) {
+    return '<span class="appreciation-barre" aria-hidden="true">' + reponses.filter((r) => nb(r.valeur) > 0).map((r) =>
+        '<i class="appreciation-part appreciation-part--' + r.sens + '-' + r.nuance + '" style="flex-grow:' + nb(r.valeur) + '"></i>').join('') + '</span>';
+}
+
+function _htmlLegende(reponses) {
+    return '<div class="appreciation-legende">' + reponses.map((r) => '<span><i class="appreciation-part appreciation-part--' + r.sens + '-' + r.nuance
+        + '" aria-hidden="true"></i>' + h(r.libelle) + '</span>').join('') + '</div>';
+}
+
 function _htmlQuestion(x, reponses, avecSection) {
     const c = x.chiffres;
     const nb = (valeur) => c.parValeur.filter((v) => v.valeur === valeur)[0].nb;
@@ -157,8 +168,7 @@ function _htmlQuestion(x, reponses, avecSection) {
     if (c.na) detail.push('Ne s\u2019applique pas\u00a0: ' + c.na);
     return '<li><details class="appreciation-question"><summary>'
         + '<span class="appreciation-question-texte">' + h(x.question.texte) + (repere ? '<small>' + h(repere) + '</small>' : '') + '</span>'
-        + '<span class="appreciation-barre" aria-hidden="true">' + reponses.filter((r) => nb(r.valeur) > 0).map((r) =>
-            '<i class="appreciation-part appreciation-part--' + r.sens + '-' + r.nuance + '" style="flex-grow:' + nb(r.valeur) + '"></i>').join('') + '</span>'
+        + _htmlBarre(reponses, nb)
         + '<strong class="appreciation-pourcent">' + h(pourcent) + '<span class="u-lecteur-ecran"> en accord</span></strong>'
         + '</summary><p class="appreciation-note">' + detail.map(h).join(' \u00b7 ') + '</p></details></li>';
 }
@@ -202,7 +212,7 @@ function _htmlQuestions(enr) {
     const hors = _horsClassement(enr);
     const toutes = A.classerQuestions(enr, 'moins', sections.map((s) => s.id)).hors;
     const html = [_htmlChoixDuClassement(sections, hors)];
-    html.push('<div class="appreciation-legende">' + reponses.map((r) => '<span><i class="appreciation-part appreciation-part--' + r.sens + '-' + r.nuance + '" aria-hidden="true"></i>' + h(r.libelle) + '</span>').join('') + '</div>');
+    html.push(_htmlLegende(reponses));
     html.push('<p class="appreciation-note">Le pourcentage est la part des r\u00e9ponses en accord'
         + (enr.echelle.some((e) => e.sens === 'na') ? ', sans les \u00ab\u00a0ne s\u2019applique pas\u00a0\u00bb' : '') + '.' + h(_phraseDuPoids(toutes)) + ' Touche une question pour voir les nombres.</p>');
     if (ordre === 'questionnaire') {
@@ -595,6 +605,9 @@ async function retirer(gcId) {
 window.AppreciationEnseignementEcran = {
     ID_ZONE: ID_ZONE,
     rendre: rendre,
+    nomSection: _nomSection,
+    htmlBarre: _htmlBarre,
+    htmlLegende: _htmlLegende,
     choisirFichier: choisirFichier,
     ouvrirOctets: ouvrirOctets,
     changerGroupe: changerGroupe,
