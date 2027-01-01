@@ -7,6 +7,21 @@
 
 ---
 
+## 1ER JANV. 2027, MIDI (Claude Code, nuage) : **1.320.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `d796b60e9`
+
+Mandat : `plans de travail/MANDAT-2027-01-01-assemblage-1.320.0.md` (Grégoire, 1er janv., 8 h 24 : mise en ligne si Safari est vert ; Nouvelles validées à 7 h 38). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.320.0.md`. Fusion `6cf874a14`, build 0101-0810. Netlify `6b37d9a6`. ⚠ La 1.321.0 est déjà assemblée par-dessus `d796b60e9` (`assemblage/1.321.0-2027-01-01`) : y réunir ce `main` avant son verdict.
+
+- **Contenu** : cinq parcours au panneau, exemples dans les démarches, « Rendre tes rétroactions », questions communes dans l'assistant de la pratique (439) ; une production partagée emporte ses consignes, son échelle et sa cartouche (436, #329) ; cinq textes de l'Aide (440) ; interrupteur des récents au-dessus des cartes et démarches qui tremblent en personnalisation (441) ; essais (433, #616).
+- **Corrigé à l'assemblage** : des essais seulement, dont `elementsHtml` (`tests/unit/_helpers/tranche.js`), trop lente près de la limite de 5 s.
+- **Verdict** : 3 172 essais, 3 165 verts, 7 au second essai, 0 rouge, 96 sautés. Vitest 18 142.
+- **À surveiller**, cause non établie : `bulle-sur-telephone-2026-11-09:400` (10 rouges sur 52 ici, 7 sur 52 en 1.319.0) ; `je-regarde-recevoir:106` à 1180 × 820, deux verdicts de suite ; `sentinelle-1007-propose-codex` (Vitest), sensible à la charge.
+- **Bancs** : tout banc qui joue un parcours retiré entre dans `BANCS_D_AVANT_LE_TRI` (`harness/dix-parcours.js`).
+- **Inscrit, pas fait** : les « Nous faisons » des parcours retirés restent dans le code sans être atteignables (rapport du tri des parcours).
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Non couvert par le verdict** : Safari réel, l'iPad, le partage entre deux personnes, des données réelles. Un fichier partagé avec consignes demande une Luciole à jour chez qui le reçoit.
+
+---
+
 ## 1ER JANV. 2027, 2 H (Claude Code, nuage) : **1.319.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `fdbe116a2`
 
 Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.319.0.md` (Grégoire, 31 déc., 20 h 41 : mise en ligne si Safari est vert ; Nouvelles validées à 20 h 40). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.319.0.md`. Fusion `222ddba86`, build 1231-2033. Netlify `6b375135`, 2 h 10. ⚠ La version suivante (1.320) part de ce `main`.
