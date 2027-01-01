@@ -53,6 +53,10 @@ var MOTS_MOTIFS = {
     'aucun-eleve': 'Ce groupe n’a aucun élève.'
 };
 var MOT_ECHEC = 'Ce groupe ne se relit pas : rien n’est calculé.';
+// 1er janv. 2027 : un fichier fait avant que le jugement d'un résultat sans grille parte (règles d'anonymisation 1.3).
+// Ses notes en spécifications ne se relisent pas : l'écran le dit sous « Note non constructible ». MOT PROPOSÉ.
+var CHAMP_DU_JUGEMENT_SANS_GRILLE = 'evaluationsSauvegardees.acceptable';
+var MOT_FICHIER_SANS_JUGEMENTS = 'Ce fichier a été fait sans les jugements « acceptable ou non » du tableau de notation : ses notes en spécifications ne se relisent pas. Refais-le à partir du trimestre.';
 
 /* ── État de la visite (mémoire seulement) ─────────────────── */
 var _hote = null;
@@ -556,7 +560,9 @@ function _lignesDuResume(calculs) {
     h += _ligne('Note non constructible', calculs.map(function(c, i) {
         if (!prets[i]) return tiret;
         var n = c.resume.notes.nonConstructibles;
-        return n === 0 ? '0' : n + ' <span class="comptri-part-compte">(à part : ce n’est pas un zéro)</span>';
+        var compte = n === 0 ? '0' : n + ' <span class="comptri-part-compte">(à part : ce n’est pas un zéro)</span>';
+        var sansJugements = _liste(c.resume.champsEcartesLus).indexOf(CHAMP_DU_JUGEMENT_SANS_GRILLE) !== -1;
+        return compte + (sansJugements ? '<p class="comptri-motif comptri-fichier-d-avant">' + _esc(MOT_FICHIER_SANS_JUGEMENTS) + '</p>' : '');
     }), 'comptri-ligne comptri-ligne-nonconstr');
     return h;
 }

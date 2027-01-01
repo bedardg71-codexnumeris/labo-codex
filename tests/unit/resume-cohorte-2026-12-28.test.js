@@ -53,6 +53,12 @@ describe('les trois étages (D5)', () => {
         grilles: [{ id: 'g1', criteres: [{ id: 'g1-c1', description: 'Le plan du texte' }, { id: 'autre', description: 'Hors sujet' }] }]
     });
 
+    it('1er janv. 2027 : ce que les fichiers ont laissé et que le calcul lit se réunit sans doublon ; rien, sinon', () => {
+        expect(r.champsEcartesLus).toEqual([]);
+        const a = Object.assign(relecture('c1', 'p1', eleves.slice(0, 2)), { champsEcartesLus: ['evaluationsSauvegardees.acceptable'] });
+        const b = Object.assign(relecture('c1', 'p1', eleves.slice(2)), { champsEcartesLus: ['bibliotheques.pratiques.seuils', 'evaluationsSauvegardees.acceptable'] });
+        expect(R.resumer([a, b]).champsEcartesLus).toEqual(['evaluationsSauvegardees.acceptable', 'bibliotheques.pratiques.seuils']);
+    });
     it('les groupes réunis font une seule cohorte', () => {
         expect(r.eleves).toBe(4);
         expect(r.mode).toBe('criteres');
