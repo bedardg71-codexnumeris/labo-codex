@@ -57,7 +57,10 @@ test('les quatre groupes les plus récents, les plus grands écarts d\'abord ; l
     await expect(zone.locator('.comparaison-avis-question').last().locator('.comparaison-avis-ecart')).toContainText('Peut tenir à une ou deux réponses');
 
     // Un groupe de moins libère une place ; le plus ancien n'a pas la question 2.2.
-    await choix(zone, 'Automne 2030, gr. 3').uncheck();
+    // Au clavier : sous Safari du Mac, un clic ne donne pas le focus à une case, et c'est au clavier que le focus compte.
+    await choix(zone, 'Automne 2030, gr. 3').focus();
+    await page.keyboard.press('Space');
+    await expect(choix(zone, 'Automne 2030, gr. 3')).not.toBeChecked();
     await expect(choix(zone, 'Automne 2030, gr. 3')).toBeFocused();
     await choix(zone, 'Automne 2029, gr. 1').check();
     await expect(zone).toContainText('Question absente de ce questionnaire');

@@ -52,3 +52,7 @@ Contenu, sur `assemblage/1.321.0-2027-01-01` (sommet : le sha donné au lancemen
   - `evaluation-882:40` : 2 rouges sur 3 ici, 2 sur 3 SANS la PR 446, même instruction (ligne 127). Intermittent sous charge.
   - `profil-travaux-761:48` : ressource bloquée par le réseau du conteneur, rouge aussi sans les deux PR.
   - `reparer-image-perdue-1233:103` : le message du navigateur n'a pas la même forme sous Chromium. Attendu vert sous WebKit, pas vérifié (dit par le fil de la PR 447).
+
+## Sommet remplacé après le lancement (point 3 bis)
+
+- `appreciation-comparaison-2027-01-01:41` (vu sur le Mac, liste courte, sur `930709ebf`) : la case se décoche à la barre d'espace, plus à la souris, avant la vérification du focus. Un clic ne donne pas le focus à une case sous Safari du Mac ; au clavier, le focus reste après le redessin (mesuré sur le Mac, trois fois sur trois). Essai seulement : aucun fichier servi ne change.
