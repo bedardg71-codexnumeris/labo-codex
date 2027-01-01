@@ -186,7 +186,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             // D1 — le menu de la vue simple : « Vue étendue » et « Vue d'orthopédagogie », son sous-titre en entier.
             await page.locator('#entete-menu-bouton').click();
             await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Crée ton service d’aide');
-            expect(await menuTient(page)).toBe(9);   // ↻ 30 déc. 2026 (accueil unique) : un espace vide a le menu entier, plus les trois lignes de la vue simple ; « Aide dans les pages »
+            expect(await menuTient(page)).toBe(8);   // ↻ 1er janv. 2027 : le thème a quitté ce menu pour la bande du groupe ; ↻ 30 déc. 2026 (accueil unique) : un espace vide a le menu entier, plus les trois lignes de la vue simple ; « Aide dans les pages »
             const sousTitre = await ligneOrtho(page).locator('.entete-menu-sous').evaluate((el) => ({ lignes: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight || '15')), ligne: Math.round(el.closest('button').getBoundingClientRect().height) }));
             expect(sousTitre.ligne).toBeGreaterThanOrEqual(44);
 

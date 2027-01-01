@@ -71,7 +71,7 @@ async function creerLeService(page, sombre) {
     // Le thème : « mode-clair » sur le <body> quand il est clair (c'est le départ) ; sans elle, le sombre.
     await expect(page.locator('body')).toHaveClass(/mode-clair/);
     // ↻ 27 déc. 2026 : le thème est une ligne du menu (il a quitté la barre du haut) ; le choix referme le menu.
-    if (sombre) { await page.locator('#entete-menu-bouton').click(); await page.locator('#btn-toggle-theme-nav').click(); await expect(page.locator('body')).not.toHaveClass(/mode-clair/); }
+    if (sombre) { await page.locator('#btn-toggle-theme-nav').click(); await expect(page.locator('body')).not.toHaveClass(/mode-clair/); }
     await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
     await page.locator('#rencontres-dateDebut').fill('2026-08-24');
     await page.locator('#rencontres-dateFin').fill('2026-12-18');
