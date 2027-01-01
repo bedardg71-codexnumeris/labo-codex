@@ -7,6 +7,22 @@
 
 ---
 
+## 1ER JANV. 2027, 2 H (Claude Code, nuage) : **1.319.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `fdbe116a2`
+
+Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.319.0.md` (Grégoire, 31 déc., 20 h 41 : mise en ligne si Safari est vert ; Nouvelles validées à 20 h 40). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.319.0.md`. Fusion `222ddba86`, build 1231-2033. ⚠ La version suivante (1.320) part de ce `main`.
+
+- **Contenu** : « Débuter avec Luciole » (424) ; démarches « Construire une échelle » (416) et « Planifier un cours » (418), résumé et jetons dans « Construire une note » (417) ; raccourcis de l'accueil (419, 437) ; tableau blanc, lot E (423, 426, 428, 430, 434) ; six skills définitifs et le skill du plan de cours, à l'essai (420) ; triangle des bibliothèques (438) ; #629 (421), #1428 (422), #1429 (432) ; essais (369, 425).
+- **PAS dedans** : 433 (#616, essais), 436 (#329), 439 (tri des parcours), pour la 1.320.
+- **Corrigé à l'assemblage** : des essais seulement. Deux refusaient « 1er janvier » et rougissaient le 1er de chaque mois.
+- **Verdict** : 3 161 essais, 3 154 verts, 7 au second essai, 0 rouge, 96 sautés. Vitest 18 087. Un redémarrage en cours de route (mémoire libre sous 70 %, cause non établie).
+- **À surveiller**, un premier essai rouge chacun, cause non établie : `je-regarde-recevoir:106` à 1180 × 820 (bulle restée à « 9 sur 10 » ; 6 verts sur 6 ensuite) et `ortho-observer-dans-les-services:71` à 1180 px.
+- **Playwright 1.66.1** : sous WebKit de Linux, les bancs qui lisent une image de film rougissent, aussi sur l'ancien `main` ; verts sur le Mac.
+- **BACKLOG** : #629, #1349 et #1429 fermées ; #1428 attend l'essai sur l'iPad. Échecs connus du Mac : de 2 à 0.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Non couvert par le verdict** : Safari réel, l'iPad, le Pencil, le clavier d'emojis, des données réelles.
+
+---
+
 ## 31 DÉC. 2026, 16 H (Claude Code, nuage) : **1.318.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `621472c9e`
 
 Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.318.0.md` (Grégoire, 31 déc., 10 h 42 : « Feu vert pour la mise en ligne » si Safari est vert). Rapport : `plans de travail/RAPPORT-2026-12-31-assemblage-1.318.0.md`. Netlify `6b36c412`, 16 h 07.
