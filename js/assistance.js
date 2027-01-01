@@ -951,6 +951,26 @@
     }
 
     /**
+     * La pratique guidée d'un exemple, lancée hors du panneau (1.320) : la démarche « Automatiser tes commentaires » garde
+     * le guide de l'ancien parcours, sur les vraies données. Mêmes gardes que `lancerParcours` ; refusée, elle dit pourquoi
+     * là où la personne a touché (une notification : l'exemple n'a plus de carte au panneau). Reprend où elle s'est arrêtée.
+     * @returns {boolean} true si elle est partie
+     */
+    function guiderExemple(id) {
+        var def = definitionDe(id);
+        if (!estExemple(id) || !def || typeof def.lancer !== 'function') return false;
+        var raison = tropPetitPour(def) ? TEXTE_GRAND_ECRAN : (typeof def.refus === 'function' ? def.refus() : null);
+        if (raison) {
+            if (window.notifications && typeof window.notifications.info === 'function') window.notifications.info(typo(raison));
+            return false;
+        }
+        var e = etatDe(id);
+        fermerPanneau({ sansRetourFocus: true });
+        def.lancer(e.etat === 'en-cours' ? e.etape : 0);
+        return true;
+    }
+
+    /**
      * Lance un parcours comme le fait son bouton dans le panneau (« Le refaire avec ma classe », à la fin d'un
      * « Je regarde ») : mêmes gardes. Refusé (l'écran trop petit, la condition d'entrée), il ne part pas : le panneau
      * s'ouvre et dit pourquoi, sous son bouton.
@@ -980,6 +1000,7 @@
         suiteDe: suiteDe,
         identiteDe: identiteDe,
         lancerParcours: lancerParcours,
+        guiderExemple: guiderExemple,
         enregistrer: enregistrer,
         etatDe: etatDe,
         definirEtat: definirEtat,

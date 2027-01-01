@@ -110,3 +110,34 @@ test('« Construire une note » : sous les trois familles, le bouton ouvre le pa
     await expect(page.locator('#panneau-assistance [data-parcours="pratique"]')).toHaveClass(/assistance-parcours-item--suggere/);
     await expect(page.locator('#parcours-bulle')).toHaveCount(0);
 });
+
+test('« Automatiser tes commentaires » est une démarche : ses deux étapes, son exemple, et son guide qui dit ce qui manque', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    await ajouterLaDemarche(page, 'automatiser-tes-commentaires');
+    const fiche = page.locator('[data-demarche="automatiser-tes-commentaires"]');
+    await expect(fiche.locator('.aud-nom')).toHaveText('Automatiser tes commentaires');
+    await expect(fiche.locator('.aud-etape')).toHaveCount(2);
+    await expect(fiche.locator('.aud-etape').first()).toContainText('Ton critère algorithmique');
+    await expect(fiche.locator('.aud-exemple')).toHaveText('Voir un exemple');
+    // Sans production ni grille, le guide ne part pas : il renvoie à la démarche qui les donne (et non à un parcours retiré).
+    await fiche.locator('.aud-etape [data-action="AccueilDemarches.ouvrir"]').first().click();
+    await expect(page.locator('body')).toContainText('Commence par la démarche « Préparer une production »');
+    await expect(bulle(page)).toBeHidden();
+    // Un critère algorithmique dans une grille : la première étape est faite, lue dans les données.
+    await page.evaluate(async () => {
+        await modifierEtAnnoncer(cle('grillesTemplates'), () => [{ id: 'G_BANC', nom: 'Grille du banc', criteres: [{ id: 'C1', nom: 'Français écrit', type: 'algorithmique' }] }], []);
+        window.afficherSection('accueil');
+    });
+    await expect(fiche.locator('.aud-etape').first()).toHaveClass(/aud-etape--faite/);
+    expect(erreurs).toEqual([]);
+});
+
+test('« Rendre tes rétroactions » est la quatrième étape de « Recevoir les productions », avec son exemple', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    await ajouterLaDemarche(page, 'recevoir-les-productions');
+    const fiche = page.locator('[data-demarche="recevoir-les-productions"]');
+    await expect(fiche.locator('.aud-etape')).toHaveCount(4);
+    await expect(fiche.locator('.aud-etape').nth(3)).toContainText('Rendre tes rétroactions');
+    await expect(fiche.locator('.aud-exemple')).toHaveText('Voir un exemple');
+    expect(erreurs).toEqual([]);
+});

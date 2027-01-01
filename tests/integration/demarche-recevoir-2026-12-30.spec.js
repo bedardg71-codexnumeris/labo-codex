@@ -78,14 +78,14 @@ test('déposer, corriger un nom, importer, reclasser, évaluer : la chaîne suit
     await capture(page, 'r-accueil');
     await commencer(page);
     await expect(ecran(page)).toContainText('Rien à importer');
-    expect(await coches(page)).toEqual([false, false, false]);
+    expect(await coches(page)).toEqual([false, false, false, false]);
     await capture(page, 'r-deposer');
     await deposer(page, ['Albatros_Ada_9990001_p1.png', 'Albatros_Ada_9990001_p2.png', 'IMG_0412.png']);
     await expect(ecran(page).locator('.vs-titre')).toHaveText('À qui est chaque production ?');
     await expect(ecran(page).locator('.dr-copie')).toHaveCount(2);
     await expect(ecran(page)).toContainText('1 production sans étudiant·e');
     await expect(ecran(page).locator('img.dr-vignette')).toHaveCount(2);
-    expect(await coches(page)).toEqual([true, false, false]);
+    expect(await coches(page)).toEqual([true, false, false, false]);
     expect(await ranges(page)).toEqual([]);
     await capture(page, 'r-verifier');
     await page.locator('#dr-copie2').selectOption('9990002');
@@ -94,7 +94,7 @@ test('déposer, corriger un nom, importer, reclasser, évaluer : la chaîne suit
     expect(await ranges(page)).toEqual([['9990001', 'PROD_1'], ['9990002', 'PROD_1']]);
     await expect(ecran(page)).toContainText('2 productions reçues sur 3');
     await expect(ecran(page).locator('.dr-absents')).toHaveText('Cléo Cèdre');
-    expect(await coches(page)).toEqual([true, true, false]);
+    expect(await coches(page)).toEqual([true, true, false, false]);
     await expect(ecran(page).locator('.dr-vignette img')).toHaveCount(2);
     await capture(page, 'r-classer');
     await ecran(page).locator('.dr-copie select').nth(1).selectOption('9990003');
@@ -109,23 +109,50 @@ test('déposer, corriger un nom, importer, reclasser, évaluer : la chaîne suit
     await bouton(ecran(page), 'Évaluer : Ada Albatros').click();
     await expect(page.locator('#evaluations-annoter')).toBeVisible();
     await expect(page.locator('#travaux-palette-eval-droite')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('#evaluations-annoter > .dg-tete .bc-etape')).toHaveCount(3);
+    await expect(page.locator('#evaluations-annoter > .dg-tete .bc-etape')).toHaveCount(4);   // ↻ 1.320 : l'étape « Rendre tes rétroactions »
     await capture(page, 'r-annoter');
     await evaluee(page, '9990001', 'PROD_1');
     await page.locator('.dg-tete .bc-etape').nth(2).click();
     await expect(ecran(page)).toContainText('Performance (P)');
-    expect(await coches(page)).toEqual([true, true, false]);
+    expect(await coches(page)).toEqual([true, true, false, false]);
+    await expect(bouton(ecran(page), 'Étape suivante : rendre tes rétroactions')).toBeVisible();   // dès une évaluation verrouillée
     await evaluee(page, '9990003', 'PROD_1');
-    await expect.poll(() => coches(page)).toEqual([true, true, true]);
+    await expect.poll(() => coches(page)).toEqual([true, true, true, false]);
     await page.evaluate(() => window.DemarcheRecevoir.aller('evaluer'));
     await expect(ecran(page)).toContainText('tout ce que tu as reçu est évalué');
     await capture(page, 'r-fini');
     await bouton(ecran(page), 'Voir ton groupe').click();
     await expect(page.locator('#suivi-groupe')).toBeVisible();
     await page.evaluate(() => window.afficherSection('accueil'));
+    // ↻ 1.320 (tri des parcours) : tout évalué ne ferme plus la démarche, il reste à rendre les rétroactions.
+    await expect(bloc(page)).not.toContainText('tout est évalué');
+    await expect(bloc(page).locator('.aud-etape')).toHaveCount(4);
+    await expect(bloc(page).locator('.aud-etape').nth(3)).toContainText('Rendre tes rétroactions');
+    await expect(bloc(page).locator('.aud-etape').nth(3)).toContainText('2 rétroactions prêtes à rendre');
+    await page.evaluate(() => window.DemarcheRecevoir.aller('rendre'));
+    await expect(ecran(page)).toContainText('Seules les évaluations verrouillées partent.');
+    await capture(page, 'r-rendre');
+    await bouton(ecran(page), 'Exporter les rétroactions').click();
+    await expect(page.locator('#evaluations-exporter')).toBeVisible();
+    await expect(page.locator('#travaux-archivage-lea-production')).toHaveValue('PROD_1');   // la production de la démarche, déjà choisie
+    await expect(page.locator('#evaluations-exporter > .dg-tete .bc-etape')).toHaveCount(4);
+    // Un export d'une AUTRE production ne rend pas celle-ci ; le sien, téléchargé, fait l'étape (le signal de l'export).
+    await page.evaluate(() => { document.getElementById('travaux-archivage-lea-production').value = 'PROD_2'; window.dispatchEvent(new CustomEvent('travaux-export-lea-telecharge', { detail: { fichiers: 1 } })); });
+    expect(await page.evaluate(() => db.getSync(cle('receptionEnChantier'), null).rendues)).toBeUndefined();
+    await page.evaluate(() => { document.getElementById('travaux-archivage-lea-production').value = 'PROD_1'; window.dispatchEvent(new CustomEvent('travaux-export-lea-telecharge', { detail: { fichiers: 0 } })); });
+    expect(await page.evaluate(() => db.getSync(cle('receptionEnChantier'), null).rendues), 'un export vide ne rend rien').toBeUndefined();
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('travaux-export-lea-telecharge', { detail: { fichiers: 2 } })));
+    await expect.poll(() => page.evaluate(() => db.getSync(cle('receptionEnChantier'), null).rendues)).toBe(true);
+    await page.locator('.dg-tete .bc-etape').nth(3).click();
+    await expect(ecran(page)).toContainText('Mesure <b>1</b> : tes rétroactions sont exportées.');
+    await expect(ecran(page)).toContainText('Dernier geste, hors de l’application : remettre les PDF.');
+    expect(await coches(page)).toEqual([true, true, true, true]);
+    await capture(page, 'r-rendues');
+    await page.evaluate(() => window.afficherSection('accueil'));
     await expect(bloc(page)).toContainText('Mesure <b>1</b> : tout est évalué');
     await bouton(bloc(page), 'Recevoir une autre production').click();
-    await expect(bloc(page).locator('.aud-etape')).toHaveCount(3);
+    await expect(bloc(page).locator('.aud-etape')).toHaveCount(4);
+    expect(await page.evaluate(() => db.getSync(cle('receptionEnChantier'), null).rendues), 'une autre production : rien de rendu').toBeUndefined();
     expect((await ranges(page)).length).toBe(2);
     expect(erreurs).toEqual([]);
 });
@@ -138,7 +165,7 @@ test('l’écran détaillé montre la même file et ramène à l’étape ; reti
     await expect(ecran(page)).toContainText('DA 9998888, absent de ce groupe');
     await bouton(ecran(page), 'Voir l’écran détaillé').click();
     await expect(page.locator('#pipeline-select-production')).toHaveValue('PROD_1');
-    await expect(page.locator('#evaluations-importer > .dg-tete .bc-etape')).toHaveCount(3);
+    await expect(page.locator('#evaluations-importer > .dg-tete .bc-etape')).toHaveCount(4);
     await capture(page, 'r-detail');
     await page.locator('.dg-tete .bc-etape').nth(1).click();
     await ecran(page).getByRole('button', { name: /^Retirer .*9998888/ }).click();
@@ -210,7 +237,7 @@ test('rien à importer : toute la liste est à évaluer ; sans production, la d�
     await commencer(page, 'PROD_2');
     await bouton(ecran(page), 'Rien à importer').click();
     await expect(ecran(page).locator('.dr-ligne')).toHaveCount(3);
-    expect(await coches(page)).toEqual([true, true, false]);
+    expect(await coches(page)).toEqual([true, true, false, false]);
     await capture(page, 'r-sans-fichier');
     await bouton(ecran(page), 'Évaluer : Boréal Baobab').click();
     await expect(page.locator('#evaluations-annoter')).toBeVisible();

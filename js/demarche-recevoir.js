@@ -2,13 +2,16 @@
    MODULE DEMARCHE-RECEVOIR : « Recevoir les productions », une démarche (étape par étape) de l'accueil
    Date : 30 décembre 2026 (lots de la 1.317 ; cadrage `demarche-grille/CADRAGE-2026-12-30-demarches-et-parcours.md`)
 
-   Trois étapes : déposer les fichiers, vérifier et classer, évaluer. L'avancement se LIT dans la file d'importation, les
-   fichiers rangés et les évaluations du groupe actif. La file, l'importation (doublons, reprises, assemblage des pages) et
+   Quatre étapes : déposer les fichiers, vérifier et classer, évaluer, rendre les rétroactions (1.320, tri des parcours :
+   l'étape reprise du parcours « Recevoir les productions, rendre tes rétroactions », qui quitte la liste). L'avancement se
+   LIT dans la file d'importation, les fichiers rangés et les évaluations du groupe actif ; l'export, qui ne laisse aucune
+   trace ailleurs, se note dans le repère (`rendues`). La file, l'importation (doublons, reprises, assemblage des pages) et
    l'évaluation restent celles de l'application (`travauxImport`, `travauxUI`, `evaluerProduction`) : cette démarche n'écrit
    ni fichier ni évaluation elle-même.
 
-   DONNÉE : `<trimestre>_receptionEnChantier`, { version: 1, productionId, sansFichier }. Seul écrivain : ce module.
-   `sansFichier` : rien à importer (un exposé, un geste, un stage), on évalue directement.
+   DONNÉE : `<trimestre>_receptionEnChantier`, { version: 1, productionId, sansFichier, rendues }. Seul écrivain : ce module.
+   `sansFichier` : rien à importer (un exposé, un geste, un stage), on évalue directement. `rendues` (1.320, champ additif :
+   absent, il vaut non) : l'export des rétroactions de cette production a été téléchargé depuis cette démarche.
 
    Sécurité : toute valeur interpolée passe par `esc` (`echapperHtml`) ; aucun gestionnaire en ligne.
    =============================== */
@@ -21,7 +24,7 @@
     const pl = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
     const MOTS = Object.freeze({
         titre: 'Recevoir les productions',
-        phrase: 'Range chaque production reçue sous le nom de son étudiant·e, puis évalue-la.',
+        phrase: 'Range chaque production reçue sous le nom de son étudiant·e, évalue-la, puis rends ta rétroaction.',   // ↻ 1.320 : PROPOSÉ (la fin)
         enChantier: (nom) => `En cours : ${nom}`,
         prete: (nom) => `${nom} : tout est évalué`,
         autre: 'Recevoir une autre production',
@@ -29,8 +32,21 @@
         etapes: [
             { id: 'deposer', titre: 'Les fichiers', texte: 'Choisis la production, puis dépose ce que tes étudiant·es t’ont remis.', lien: 'Commencer', lienFait: 'Ajouter des fichiers' },
             { id: 'classer', titre: 'Vérifier et classer', texte: 'Vérifie à qui est chaque production avant de l’importer.', lien: 'Vérifier', lienFait: 'Voir le classement' },
-            { id: 'evaluer', titre: 'Évaluer', texte: 'Évalue les productions une à la fois et vois où tu en es.', lien: 'Évaluer', lienFait: 'Voir les évaluations' }
+            { id: 'evaluer', titre: 'Évaluer', texte: 'Évalue les productions une à la fois et vois où tu en es.', lien: 'Évaluer', lienFait: 'Voir les évaluations' },
+            // 1.320 : PROPOSÉS, à valider
+            { id: 'rendre', titre: 'Rendre tes rétroactions', texte: 'Exporte tes rétroactions en PDF, puis remets-les à tes étudiant·es.', lien: 'Rendre', lienFait: 'Voir l’export' }
         ],
+        // L'étape « Rendre tes rétroactions ». `rendreAide` et `remettre` : les phrases du parcours, validées par Grégoire le
+        // 19 nov. 2026 (étapes 8 et 9). Le reste : PROPOSÉ.
+        rendre: 'Rends tes rétroactions',
+        rendreAide: 'Seules les évaluations verrouillées partent. Chacun·e reçoit un PDF : sa production annotée et sa synthèse, ou sa synthèse seule s’il n’y a pas de fichier.',
+        pretes: (n) => `${pl(n, 'rétroaction prête', 'rétroactions prêtes')} à rendre`,
+        aucunePrete: 'Aucune évaluation n’est encore verrouillée.',
+        exporter: 'Exporter les rétroactions',
+        exporterAide: 'L’écran de l’export s’ouvre, la production déjà choisie. Touche « Exporter pour Léa ».',
+        rendues: (nom) => `${nom} : tes rétroactions sont exportées.`,
+        remettre: 'Dernier geste, hors de l’application : remettre les PDF. Chaque PDF porte dans son nom le nom et le DA de l’étudiant·e.',
+        exportees: 'exportées',
         sansTrimestre: 'Les productions se rangent sous le nom de tes étudiant·es. Commence par ta liste.',
         quelle: 'Quelle production reçois-tu ?', production: 'Production', choisir: 'Choisir une production',
         sansProduction: 'Tu n’as pas encore de production à recevoir.', preparer: 'Préparer une production',
@@ -74,7 +90,9 @@
 
     function nettoyer(valeur) {
         const v = valeur && typeof valeur === 'object' && !Array.isArray(valeur) ? valeur : {};
-        return { version: 1, productionId: typeof v.productionId === 'string' ? v.productionId : '', sansFichier: v.sansFichier === true };
+        const lu = { version: 1, productionId: typeof v.productionId === 'string' ? v.productionId : '', sansFichier: v.sansFichier === true };
+        if (v.rendues === true && lu.productionId) lu.rendues = true;   // 1.320, additif : écrit seulement quand c'est vrai
+        return lu;
     }
 
     /** Les copies de la file : un élément par production reçue, ses fichiers ensemble. `index` : le rang du premier fichier. */
@@ -113,7 +131,7 @@
 
     const aUnTrimestre = () => cle(CLE) !== CLE;
     const lire = () => { try { return nettoyer(aUnTrimestre() ? db.getSync(cle(CLE), null) : null); } catch (e) { return nettoyer(null); } };
-    const ecrire = (change) => window.sauvegarderDonneesSelonMode(CLE, Object.assign(lire(), change), { discret: true });
+    const ecrire = (change) => window.sauvegarderDonneesSelonMode(CLE, nettoyer(Object.assign(lire(), change)), { discret: true });
 
     const lesProductions = () => productionsDuCours();
     const exclu = (e) => typeof window.estEtudiantExclu === 'function' && window.estEtudiantExclu(e);
@@ -129,18 +147,21 @@
         const groupe = (db.getSync('groupeCoursActif', null) || {}).id;
         const evaluations = (obtenirDonneesSelonMode('evaluationsSauvegardees') || []).filter((v) => v && (!v.groupeCoursId || !groupe || v.groupeCoursId === groupe));
         const lignes = production ? bilan({ etudiants: lesEtudiants(), fichiers: window.travauxStockage.obtenirFichiersAffiches(), evaluations, productionId: id, sansFichier: repere.sansFichier }) : [];
-        return { production, sansFichier: repere.sansFichier, lignes, recues: lignes.filter((l) => l.fichiers.length), copies: production ? copiesDeLaFile(I().obtenirFileDAttente()) : [] };
+        return { production, sansFichier: repere.sansFichier, rendues: !!production && repere.rendues === true, lignes, recues: lignes.filter((l) => l.fichiers.length), copies: production ? copiesDeLaFile(I().obtenirFileDAttente()) : [] };
     }
+
+    /** Ce que l'étape « Rendre tes rétroactions » dit d'elle à l'accueil. */
+    const etatDeRendre = (x, evaluees) => (x.rendues ? MOTS.exportees : evaluees ? MOTS.pretes(evaluees) : '');
 
     function lesEtapes() {
         const x = chantier();
         const evaluees = x.lignes.filter((l) => l.statut === 'evaluee').length;
         const aEvaluer = x.lignes.filter((l) => l.statut !== 'attendue').length;
         const faites = [!!x.production && (x.sansFichier || x.copies.length > 0 || x.recues.length > 0),
-            !!x.production && (x.sansFichier || (x.recues.length > 0 && !x.copies.length)), toutEvalue(x.lignes)];
+            !!x.production && (x.sansFichier || (x.recues.length > 0 && !x.copies.length)), toutEvalue(x.lignes), x.rendues];
         const infos = [x.production ? (x.sansFichier ? MOTS.sansFichier : x.copies.length ? MOTS.fichiers(x.copies.reduce((n, c) => n + c.fichiers.length, 0)) : '') : '',
             x.sansFichier ? '' : x.copies.length ? MOTS.aVerifier(x.copies.length) : x.recues.length ? MOTS.recues(x.recues.length, x.lignes.length) : '',
-            aEvaluer ? MOTS.evaluees(evaluees, aEvaluer) : ''];
+            aEvaluer ? MOTS.evaluees(evaluees, aEvaluer) : '', etatDeRendre(x, evaluees)];
         return MOTS.etapes.map((m, i) => ({ id: m.id, titre: m.titre, texte: m.texte, lien: faites[i] ? m.lienFait : m.lien, faite: faites[i], etat: infos[i], ton: '' }));
     }
 
@@ -151,7 +172,7 @@
     const cadre = window.DemarcheCadre.creer({
         module: 'DemarcheRecevoir', section: SECTION, mots: MOTS, cles: /(productions|fichiersTravaux|evaluationsSauvegardees|groupeEtudiants)$/, suite: false,
         aUnTrimestre, manqueLaListe: () => !aUnTrimestre() || !(db.getSync(cle('groupeEtudiants'), []) || []).length, objet: nomEnChantier, etapes: lesEtapes,
-        rendus: { deposer: () => etapeDeposerHTML(), classer: () => etapeClasserHTML(), evaluer: () => etapeEvaluerHTML() }
+        rendus: { deposer: () => etapeDeposerHTML(), classer: () => etapeClasserHTML(), evaluer: () => etapeEvaluerHTML(), rendre: () => etapeRendreHTML() }
     });
     const { hote, bouton, rendre, focus, aller, ouvrirComplet } = cadre;
 
@@ -256,11 +277,27 @@
         const evaluees = x.lignes.filter((l) => l.statut === 'evaluee').length;
         const parStandards = typeof window.obtenirTypePratiqueActive === 'function' && window.obtenirTypePratiqueActive() === 'cibles';
         const point = !evaluees ? '' : `<div class="vs-bloc"><p>${esc(parStandards ? MOTS.pointStandards : MOTS.point)}</p>${parStandards ? bouton('voirLeTableau', MOTS.tableau) : bouton('voirLeSuivi', MOTS.suivi)}</div>`;
-        const fin = toutEvalue(x.lignes) ? `<p class="vs-succes" role="status">${esc(MOTS.toutEvalue(nomDeLaProduction(x.production)))}</p><p class="vs-gestes">${bouton('accueil', window.DemarcheCadre.MOTS.accueil, { plein: true })}</p>` : '';
+        // 1.320 : tout évalué, la suite est l'étape « Rendre tes rétroactions » (avant : le retour à l'accueil) ; dès une évaluation verrouillée, elle s'offre déjà.
+        const fin = toutEvalue(x.lignes) ? `<p class="vs-succes" role="status">${esc(MOTS.toutEvalue(nomDeLaProduction(x.production)))}</p><p class="vs-gestes">${suiteHTML(3)}</p>`
+            : evaluees ? `<p class="vs-gestes">${bouton('aller', etapeSuivante(MOTS.etapes[3]), { param: 'rendre' })}</p>` : '';
         // Ce qui attend une évaluation d'abord ; ce qui n'est pas reçu à la fin.
         const rang = { recue: 0, aFaire: 0, encours: 0, evaluee: 1, attendue: 2 };
         const lignes = x.lignes.slice().sort((a, b) => rang[a.statut] - rang[b.statut]);
         return `${titreHTML(MOTS.evaluer)}<p class="vs-intro">${esc(parStandards ? MOTS.verrouStandards : MOTS.verrou)}</p>${grille}<ul class="vs-bloc dr-liste">${lignes.map(ligneHTML).join('')}</ul>${point}${fin}`;
+    }
+
+    /* ---------- Étape 4 : rendre les rétroactions (1.320) ---------- */
+
+    function etapeRendreHTML() {
+        const x = chantier();
+        const titre = titreHTML(MOTS.rendre);
+        if (!x.production) return titreHTML(MOTS.etapes[3].titre) + manqueHTML(MOTS.manqueProduction);
+        const pretes = x.lignes.filter((l) => l.statut === 'evaluee').length;
+        if (!pretes) return `${titre}<p class="vs-intro">${esc(MOTS.aucunePrete)}</p><p class="vs-gestes">${bouton('aller', MOTS.etapes[2].lien, { param: 'evaluer', plein: true })}</p>`;
+        const fin = x.rendues ? `<p class="vs-succes" role="status">${esc(MOTS.rendues(nomDeLaProduction(x.production)))}</p><p class="vs-intro">${esc(MOTS.remettre)}</p>` : '';
+        return `${titre}<p class="vs-intro">${esc(MOTS.rendreAide)}</p>
+            <div class="vs-bloc"><p class="vs-valeur">${esc(MOTS.pretes(pretes))}</p><p class="vs-note">${esc(MOTS.exporterAide)}</p></div>${fin}
+            <p class="vs-gestes">${bouton('exporter', MOTS.exporter, { plein: !x.rendues })}${x.rendues ? bouton('accueil', window.DemarcheCadre.MOTS.accueil, { plein: true }) : ''}</p>`;
     }
 
     /* ============================ Gestes ============================ */
@@ -276,7 +313,7 @@
     const poserLeLot = (id) => window.travauxUI.associerProductionGlobale(id);
 
     function choisir(el) {
-        ecrire({ productionId: el.value, sansFichier: false });
+        ecrire({ productionId: el.value, sansFichier: false, rendues: false });   // une autre production : rien n'est encore rendu
         poserLeLot(el.value);
         redessiner('#dr-production');
     }
@@ -312,6 +349,31 @@
         ouvrirComplet('evaluations', 'annoter', 'evaluer', () => window.evaluerProduction(da, production.id));
     }
 
+    /** L'écran de l'export, la production de la démarche déjà choisie dans son menu (il se dessine à l'arrivée). */
+    async function exporter() {
+        const { production } = chantier();
+        if (!production) return;
+        ouvrirComplet('evaluations', 'exporter', 'rendre');
+        for (let essai = 0; essai < 30; essai++) {
+            const menu = document.getElementById('travaux-archivage-lea-production');
+            if (menu && [...menu.options].some((o) => o.value === production.id)) {
+                menu.value = production.id;
+                window.travauxUI.mettreAJourCompteurLea();
+                return;
+            }
+            await new Promise((suite) => setTimeout(suite, 100));
+        }
+    }
+
+    // L'export téléchargé pour la production de la démarche : l'étape est faite. (Même signal que l'ancien parcours : la
+    // barre pleine ne suffit pas, elle l'est aussi quand tout échoue.)
+    window.addEventListener('travaux-export-lea-telecharge', (ev) => {
+        const menu = document.getElementById('travaux-archivage-lea-production');
+        const repere = lire();
+        if (!ev || !ev.detail || !(ev.detail.fichiers > 0) || !repere.productionId || repere.rendues || !menu || menu.value !== repere.productionId) return;
+        ecrire({ rendues: true });
+    });
+
     const visible = () => { const s = document.getElementById('section-' + SECTION); return !!s && s.classList.contains('active'); };
 
     /** La file a bougé (dépôt, vignette prête, importation) : l'étape la suit, sans fermer un menu ouvert. */
@@ -338,7 +400,7 @@
 
     window.DemarcheRecevoir = {
         CLE, MOTS, aller: versLeDepot, etapes: lesEtapes, recommencer, nomEnChantier, accueil: cadre.accueil, versLaListe: cadre.versLaListe,
-        choisir, rienAImporter, avecFichiers, attribuer, retirer, retirerPerdus, reclasser, evaluer,
+        choisir, rienAImporter, avecFichiers, attribuer, retirer, retirerPerdus, reclasser, evaluer, exporter,
         importer: () => window.travauxUI.appliquerEtImporter(), photographier: () => window.travauxUI.photographierUneCopie(),
         voirLeDetail: () => ouvrirComplet('evaluations', 'importer', 'classer'), voirLeTableau: () => ouvrirComplet('evaluations', 'tableau', 'evaluer'), voirLeSuivi: () => ouvrirComplet('suivi', 'groupe', 'evaluer'),
         preparer: () => window.DemarcheProduction.aller('production'), construire: () => window.DemarcheGrille.aller('criteres'),

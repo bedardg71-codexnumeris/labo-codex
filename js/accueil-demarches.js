@@ -49,6 +49,28 @@
         exemple: 'Voir un exemple'
     });
 
+    // 1.320 (tri des parcours, Grégoire, 31 déc. 2026, « Une démarche, et SOLO à part ») : « Automatiser tes commentaires »
+    // quitte les parcours et devient une démarche. Elle garde le guide de l'ancien parcours (js/parcours-commentaires.js, ses
+    // bulles validées le 22 nov. 2026), lancé d'ici sur les vraies données. Ces mots-ci : PROPOSÉS, à valider.
+    const MOTS_COMMENTAIRES = Object.freeze({
+        phrase: 'Règle un critère qui compte ce que tu relèves, puis laisse l’application écrire le commentaire.',
+        etapes: Object.freeze([
+            { id: 'critere', titre: 'Ton critère algorithmique', texte: 'Dans ta grille, règle ce que tu comptes, tes codes et la note.', lien: 'Commencer', lienFait: 'Revoir' },
+            { id: 'production', titre: 'Une première production', texte: 'Pose tes codes sur une production : le commentaire s’écrit.', lien: 'Continuer', lienFait: 'Refaire' }
+        ])
+    });
+
+    /** Ses deux étapes, lues : une grille porte un critère algorithmique ; le guide a été suivi jusqu'au bout. */
+    function etapesDesCommentaires() {
+        const grilles = (typeof obtenirDonneesSelonMode === 'function' && obtenirDonneesSelonMode('grillesTemplates')) || [];
+        const critere = grilles.some((g) => g && Array.isArray(g.criteres) && g.criteres.some((c) => c && c.type === 'algorithmique'));
+        const guide = !!window.Assistance && window.Assistance.etatDe('commentaires').etat === 'fait';
+        return [critere, guide].map((faite, i) => {
+            const m = MOTS_COMMENTAIRES.etapes[i];
+            return { id: m.id, titre: m.titre, texte: m.texte, lien: faite ? m.lienFait : m.lien, faite, etat: '', ton: '' };
+        });
+    }
+
     const VS = () => window.VueSimple;
     const DG = () => window.DemarcheGrille;
     const DC = () => window.DemarcheCartouche;
@@ -176,6 +198,17 @@
             enChantier: () => !!DR().nomEnChantier(),
             autre: () => DR().MOTS.autre,
             recommencer: () => DR().recommencer()
+        }),
+        // 1.320 : « Automatiser tes commentaires », le guide de l'ancien parcours (voir `MOTS_COMMENTAIRES`).
+        Object.freeze({
+            id: 'automatiser-tes-commentaires',
+            titre: 'Automatiser tes commentaires',
+            phrase: () => MOTS_COMMENTAIRES.phrase,
+            etapes: () => etapesDesCommentaires(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: () => window.Assistance.guiderExemple('commentaires'),
+            dates: () => false,
+            exemple: 'commentaires'
         })
     ]);
 

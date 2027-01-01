@@ -1114,7 +1114,7 @@
                 var f = formeDeMonEvaluation();
                 if (f === 'liste') {
                     return [
-                        note("Ici, tu évalues une première production depuis sa ligne, sans fichier : c'est ce que tu fais pour un travail sur papier, un exposé ou une entrevue. Recevoir des fichiers et les annoter, c'est l'objet du parcours suivant."),
+                        note("Ici, tu évalues une première production depuis sa ligne, sans fichier : c'est ce que tu fais pour un travail sur papier, un exposé ou une entrevue. Recevoir des fichiers et les annoter, c'est l'objet de la démarche « Recevoir les productions »."),
                         consigne("Sur la ligne d'un·e étudiant·e, touche « Actions › Évaluer »")
                     ];
                 }

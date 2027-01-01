@@ -31,7 +31,8 @@
     var CLE_CTX = 'parcoursCommentaires';
     var M = function () { return window.ParcoursMoteur; };
 
-    var REFUS = 'Commence par « Évaluer une première production » : il te faut une production et sa grille pour automatiser tes commentaires.';
+    // ↻ 1.320 : « Évaluer une première production » n'est plus un parcours ; la démarche qui donne une production et sa grille. PROPOSÉ.
+    var REFUS = 'Commence par la démarche « Préparer une production » : il te faut une production et sa grille pour automatiser tes commentaires.';
 
     // ---------- Les bulles, mot pour mot (validées par Grégoire le 22 nov. 2026) ----------
     // plans de travail/CONSIGNE-2026-11-22-echelle-de-depart-et-parcours-6-7-8.md, § 4.2 : dix bulles sur le chemin
@@ -52,7 +53,7 @@
             lieuSuite: ": c'est là que tu composes tes grilles.",
             lignes: [
                 ['n', "Cette fois, c'est ton propre matériel : ta grille et les productions de ton groupe."],
-                ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
+                ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours « Suivre ton groupe par cibles »."],
                 ['n', "Tu comptes déjà certaines choses quand tu corriges : des erreurs de français, ou des unités oubliées dans des calculs. Un critère algorithmique garde ce compte, en tire sa note et écrit le commentaire qui convient."],
                 ['n', "Il prend place dans une grille, seul ou à côté de tes autres critères."],
                 ['n', "Prends la grille d'une production que tu n'as pas encore évaluée. Les évaluations déjà enregistrées garderaient leur note sans ce critère : tes étudiant·es ne seraient pas tou·tes évalué·es sur les mêmes critères."],
@@ -137,7 +138,7 @@
             confirme: "C'est fait : ta grille est reliée à ta production.",
             lieuSuite: ": c'est là que tu reçois les productions de tes étudiant·es.",
             lignes: [
-                ['n', "Pour poser tes codes, il te faut leurs productions dans l'application. Tu l'as fait au parcours 4 ; les gestes sont les mêmes."],
+                ['n', "Pour poser tes codes, il te faut leurs productions dans l'application. Tu l'as fait dans la démarche « Recevoir les productions » ; les gestes sont les mêmes."],
                 ['g', "Dépose leurs fichiers dans la zone"],
                 ['g', "Sous « Inspecteur », choisis la production à laquelle tu viens de relier ta grille"],
                 ['c', "Touche « Importer », puis « Oui, importer »"],
@@ -1038,7 +1039,7 @@
                 lieuSuite: ": c'est là que tu composes tes grilles.",
                 lignes: [
                     ['n', "Dans la démo, tu reprends la grille de ton deuxième groupe, avec le matériel de l'exemple. Rien ne touche à tes données."],
-                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
+                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours « Suivre ton groupe par cibles »."],
                     ['n', "Tu comptes déjà certaines choses quand tu corriges : des erreurs de français, ou des unités oubliées dans des calculs. Ici, l'application garde ce compte et en tire la note d'un critère."],
                     ['n', "Ce critère est dit algorithmique : sa note se calcule à partir de ce que tu comptes, selon une règle que tu fixes une seule fois. Les autres critères, eux, reçoivent le niveau que tu choisis."],
                     ['n', "Il écrit aussi le commentaire qui convient à chaque compte. C'est ce que veut dire « automatiser tes commentaires »."],
@@ -1133,7 +1134,7 @@
                     ['n', "Dans la palette « Évaluation », « Français écrit » porte déjà son compte : 6 erreurs."],
                     ['n', "Il lui manque ce à quoi tu rapportes ce compte : la longueur de cette production."],
                     ['g', "Écris le nombre de mots : 300 (la note du critère se calcule aussitôt)"],
-                    ['g', "Regarde l'exemple se remplir : touche « Remplir » (les quatre autres critères reçoivent leur niveau, comme au parcours 3)"],
+                    ['g', "Regarde l'exemple se remplir : touche « Remplir » (les quatre autres critères reçoivent leur niveau, comme dans l'exemple de « Préparer une production »)"],
                     ['n', "Dans la palette « Rétroaction », sous « Français écrit » : la phrase du compte, puis celle du palier. Dans la vue « Spécifique » : les codes les plus fréquents, chacun avec son observation."],
                     ['n', "Tu n'as écrit aucune de ces phrases pour cette production : elles viennent toutes de tes règles."],
                     ['g', "Lis la rétroaction comme Antilope Vaillante la lira"],

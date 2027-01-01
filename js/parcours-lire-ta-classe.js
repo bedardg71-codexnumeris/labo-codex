@@ -92,7 +92,7 @@
                 lieuSuite: ": c'est là que tu vois où en est chaque étudiant·e de ton groupe.",
                 lignes: [
                     ['n', "Dans la démo, tu regardes ton deuxième groupe, avec le matériel de l'exemple. Rien ne touche à tes données."],
-                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
+                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours « Suivre ton groupe par cibles »."],
                     ['n', "Tu sais déjà, en rendant des productions évaluées, qui a eu de la difficulté. Ici, l'application garde ces résultats en mémoire et les met sous tes yeux avant le prochain cours."],
                     ['n', "Chaque point blanc est un·e étudiant·e. Dans ce parcours, on regarde surtout la bande « Performance (P) » : elle vient des évaluations."],
                     ['n', "Tapir Doux t'a remis sa production, mais elle n'est pas encore évaluée : son point est gris, tout à gauche de la bande."],
@@ -203,7 +203,7 @@
                 lieuSuite: ": c'est là que tu vois où en est chaque étudiant·e de ton groupe.",
                 lignes: [
                     ['n', "Cette fois, c'est ta propre classe : ce que tu vois vient de tes présences et de tes évaluations, et l'intervention que tu créeras restera dans ton application."],
-                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
+                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours « Suivre ton groupe par cibles »."],
                     ['n', "Chaque point blanc est un·e de tes étudiant·es. Sa place sur une bande dit où il ou elle en est."],
                     ['n', "La bande « Assiduité (A) » vient de tes présences. Les deux autres, « Complétion (C) » et « Performance (P) », se remplissent à mesure que tu reçois des productions et que tu les évalues."],
                     ['n', "Les zones de couleur viennent de tes propres seuils."],

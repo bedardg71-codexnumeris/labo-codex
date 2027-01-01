@@ -43,10 +43,19 @@ const vuDeLaConsigne = (c, premiere) => ({
  * à la bulle 1 des deux temps, « … les commentaires par cible viendront dans une prochaine version » renvoie au
  * parcours 9. La retouche doit trouver sa ligne, une fois par temps.
  */
-const PARCOURS_9 = { avant: 'les commentaires par cible viendront dans une prochaine version.', apres: 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».' };
-function avecLa1291(bulles) {
-    const r = appliquerRetouches(bulles, [PARCOURS_9]);
-    expect(r.faites, 'la retouche de la 1.291 a trouvé sa ligne').toEqual([1]);
+const PARCOURS_9 = { avant: 'les commentaires par cible viendront dans une prochaine version.', apres: 'commence plutôt par le parcours « Suivre ton groupe par cibles ».'   /* ↻ 1.320 (tri des parcours) : sans numéro, les parcours étant renumérotés de 1 à 5 ; PROPOSÉ */ };
+/**
+ * LA 1.320 (tri des parcours, 1er janv. 2027 ; textes PROPOSÉS, à valider par Grégoire) : « Recevoir… » et « Évaluer… » ne
+ * sont plus des parcours, et leurs numéros ne disent plus rien. « Nous faisons » renvoie à la démarche ; « Je regarde », à
+ * l'exemple. Chaque retouche doit trouver sa ligne, une fois, dans le temps qui la porte.
+ */
+const TRI = {
+    '4.2': { avant: "Tu l'as fait au parcours 4 ; les gestes sont les mêmes.", apres: "Tu l'as fait dans la démarche « Recevoir les productions » ; les gestes sont les mêmes." },
+    '4.1': { avant: 'comme au parcours 3)', apres: "comme dans l'exemple de « Préparer une production »)" }
+};
+function avecLa1291(bulles, temps = '4.2') {
+    const r = appliquerRetouches(bulles, [PARCOURS_9, TRI[temps]]);
+    expect(r.faites, 'la retouche de la 1.291 et celle de la 1.320 ont trouvé leur ligne').toEqual([1, 1]);
     return r.bulles;
 }
 
@@ -112,7 +121,7 @@ function bullesDuModele() {
     const R = retouchesDeLaRelease();
     const r = appliquerRetouches(out, [R.b, R.c]);
     expect(r.faites, 'les retouches 1b et 1c de la release ont trouvé leur ligne').toEqual([1, 1]);
-    return avecLa1291(r.bulles);
+    return avecLa1291(r.bulles, '4.1');
 }
 
 describe('§ 4.1 · « Je regarde », bulle par bulle', () => {

@@ -178,8 +178,10 @@ describe('5 · l\'assistant écrit le nombre de reprises', () => {
         expect(source).not.toMatch(/pratique\.jetons\.nombre = /);
         expect(source).not.toMatch(/\{ nombre \}\)/);
     });
-    it('son champ porte le libellé du champ de la reprise de la fiche', () => {
-        expect(source).toContain('_motDeLaFiche(\'label[for="mat-jetons-nombre-reprise"]\')');
+    // ↻ 1.320 : mêmes mots que la démarche « Construire une note » (`VueSimple.MOTS.reprise`), et plus ceux de la fiche.
+    it('son champ porte les mots de la démarche « Construire une note »', () => {
+        expect(source).toContain("{ id: 'nombreJetons', label: echapperHtml(J.parEtudiant), help: echapperHtml(J.repriseVide)");
+        expect(source).not.toContain('_motDeLaFiche(\'label[for="mat-jetons-nombre-reprise"]\')');
     });
 });
 

@@ -189,7 +189,7 @@ test.afterEach(async ({ page }) => {
     expect(releve, 'aucun avis n’a couvert la bulle').toEqual([]);
 });
 
-const REFUS = 'Commence par « Évaluer une première production » : il te faut une production et sa grille pour automatiser tes commentaires.';
+const REFUS = 'Commence par la démarche « Préparer une production » : il te faut une production et sa grille pour automatiser tes commentaires.';
 const REFUS_PAGE = REFUS;
 
 test('panneau : sans production avec sa grille, « Commencer » ne lance rien et le panneau dit pourquoi', async ({ page }) => {

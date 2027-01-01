@@ -145,7 +145,7 @@ describe('Le modèle de « Recevoir » : le matériel de la consigne', () => {
         const DE_LA_SUITE_22_NOV = citations(ligneDeLaSuite('4.'))[1];
         expect(DE_LA_SUITE_22_NOV).toMatch(/^Ce parcours suit des productions évaluées\. /);
         expect(DE_LA_SUITE_22_NOV).toContain('la rétroaction par cible viendra dans une prochaine version.');
-        const DE_LA_SUITE = { 'TEXTES.etape1.phraseStandards': DE_LA_SUITE_22_NOV.replace('la rétroaction par cible viendra dans une prochaine version.', 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».') };
+        const DE_LA_SUITE = { 'TEXTES.etape1.phraseStandards': DE_LA_SUITE_22_NOV.replace('la rétroaction par cible viendra dans une prochaine version.', 'commence plutôt par le parcours « Suivre ton groupe par cibles ».'   /* ↻ 1.320 (tri des parcours) : sans numéro, les parcours étant renumérotés de 1 à 5 ; PROPOSÉ */) };
         expect(src).not.toContain('sera raffiné');
         const vus = new Set();
         for (const [ou, texte] of textes) {

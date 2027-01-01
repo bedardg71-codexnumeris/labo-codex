@@ -146,7 +146,7 @@ describe('A · les routes : trois portes, deux branches', () => {
         expect(suivante('verdict', { ...OBJECTIFS, decisionObjectif: 'denotation' })).toBe('config-denotation');
         // « Par standards » : la question 3 du cumul, avec ses seules réponses « meilleurs » et « récents ».
         expect(suivante('verdict', { ...OBJECTIFS, decisionObjectif: 'cibles' })).toBe('niveau-retenu-cibles');
-        const champ = win.ETAPES_WIZARD['niveau-retenu-cibles'].champs.find(c => c.id === 'niveauRetenuCibles');
+        const champ = win.ETAPES_WIZARD['niveau-retenu-cibles'].getChampsDynamiques({}).find(c => c.id === 'niveauRetenuCibles');   // ↻ 1.320 : l'étape porte aussi les jetons de délai
         expect(champ.options.map(o => o.value).sort()).toEqual(['meilleurs', 'recents']);
         expect(win.ETAPES_WIZARD['niveau-retenu-cibles'].titre).toBe(win.ETAPES_WIZARD['resultats-comptes'].titre);
         expect(suivante('niveau-retenu-cibles', {})).toBe('config-cibles');
@@ -381,10 +381,18 @@ describe('D bis · jetons séparés (7 déc. 2026) : l\'assistant règle le nomb
         configuration: { inscription: 'points' }, calcul_note: { methode: 'moyenne_ponderee' }, reglesSpeciales: ['aucune'],
         jetons: { actif: true, nombreDelai: 0, nombreReprise: null, delaiDuree: 2, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' } });
 
-    it('une reprise sans maximum, traversée sans toucher au champ (il montre 1) : elle reste sans maximum', async () => {
+    // ↻ 1.320 : le champ ne montre plus 1 d'avance, il est vide (« sans les compter »). Le traverser ne change rien ; y
+    // écrire 1 est une réponse, qui s'écrit.
+    it('une reprise sans maximum, traversée sans toucher au champ (il est vide) : elle reste sans maximum', async () => {
         store = ENREGISTREES().concat([SANS_MAX()]);
-        const apres = await reenregistrer('p-vs', (r) => { expect(r.nombreJetons).toBeUndefined(); r.nombreJetons = 1; });
+        const apres = await reenregistrer('p-vs', (r) => { expect(r.nombreJetons).toBeUndefined(); });
         expect(apres.jetons).toEqual(SANS_MAX().jetons);
+    });
+
+    it('une reprise sans maximum où l\'on écrit 1 : un jeton de reprise, et rien d\'autre ne bouge', async () => {
+        store = ENREGISTREES().concat([SANS_MAX()]);
+        const apres = await reenregistrer('p-vs', (r) => { r.nombreJetons = 1; });
+        expect(apres.jetons).toEqual(Object.assign(SANS_MAX().jetons, { nombreReprise: 1 }));
     });
 
     it('un nombre répondu s\'écrit dans `nombreReprise` ; le délai ne bouge pas', async () => {

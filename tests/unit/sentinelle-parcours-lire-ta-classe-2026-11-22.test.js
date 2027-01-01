@@ -138,7 +138,7 @@ function avecLeLotB(bulles, retouches) {
  * l'intervention » reçoit la phrase de l'absence compensée (1.279), après « Tu choisis ensuite « Terminée ». ».
  * Chaque retouche doit trouver sa ligne, une fois ; l'ajout, sa bulle, une fois.
  */
-const PARCOURS_9 = { avant: 'le suivi de tes cibles viendra dans une prochaine version.', apres: 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».' };
+const PARCOURS_9 = { avant: 'le suivi de tes cibles viendra dans une prochaine version.', apres: 'commence plutôt par le parcours « Suivre ton groupe par cibles ».'   /* ↻ 1.320 (tri des parcours) : sans numéro, les parcours étant renumérotés de 1 à 5 ; PROPOSÉ */ };
 const GRILLE_DESIGNEE = { avant: "Son profil ne nomme aucun défi : l'application ne sait pas encore à quels critères comparer ses résultats.",
     apres: "Sa carte le dit : aucune grille de critères n'est désignée pour le dépistage. Sans elle, l'application n'a rien à quoi comparer ses résultats, critère par critère." };
 const ABSENCE_COMPENSEE = "Si une personne a manqué une séance, l'application te demande alors si l'intervention compte pour cette absence. C'est toi qui décides.";
