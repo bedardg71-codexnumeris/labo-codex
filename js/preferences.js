@@ -117,6 +117,9 @@
         // 30 déc. 2026 avec leurs cartes, sur décision de Grégoire : écrits, jamais lus. Une valeur déjà enregistrée reste
         // dans le stockage ; plus rien ne la lit.)
         modeClair: true,
+        // 1er janv. 2027 (Grégoire) : « Automatique (comme l'appareil) ». Vrai : le thème suit `prefers-color-scheme` ;
+        // `modeClair` garde alors le dernier thème montré. Le bouton de l'en-tête et les deux « Toujours » le remettent à faux.
+        themeAuto: false,
         accompagnementActif: true,
         banniereAccueilRepliee: false,
         // L'entrée dans la démo est réglée. Jusqu'au 30 nov. 2026 : la fenêtre « Données démo » a été vue (Lot 3,

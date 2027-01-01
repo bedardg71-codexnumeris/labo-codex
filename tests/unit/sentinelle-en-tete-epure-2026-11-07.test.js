@@ -91,17 +91,21 @@ describe('en-tête épuré · la bande du haut', () => {
         expect(mots).toEqual(['Accueil', 'Cadre', 'Conception', 'Animation', '&Eacute;valuation', 'Suivi', 'Labo']);   // « CoP » retiré le 8 déc. 2026 ; « Animation », septième mot, le 27 déc. 2026 (décision de Grégoire)
         expect(nav).not.toMatch(/<img|header-icon|nav-icon/);
     });
-    // ↻ 27 déc. 2026 (onglet Animation) : le bouton du thème a quitté la barre pour le menu (décision de Grégoire), où il précède « Réglages ».
-    it('à droite, dans l\'ordre : Codex, le menu (aria-label « Menu », aria-expanded) ; le thème est DANS le menu', () => {
+    // ↻ 27 déc. 2026 (onglet Animation) : le bouton du thème a quitté la barre pour le menu (décision de Grégoire).
+    // ↻ 1er janv. 2027 (Grégoire) : il quitte le menu pour la bande du groupe, à GAUCHE du sélecteur ; l'anonymisation reste à droite.
+    // Un espace de services d'aide n'a pas cette bande : sa ligne du menu (`menu-theme-services`) y reste, cachée ailleurs.
+    it('à droite, dans l\'ordre : Codex, le menu (aria-label « Menu », aria-expanded) ; le thème est dans la bande du groupe', () => {
         const actions = tranche(entete, '<div class="entete-actions">');
         const iCodex = actions.indexOf('id="codex-controle"');
-        const iTheme = actions.indexOf('id="btn-toggle-theme-nav"');
         const iMenu = actions.indexOf('id="entete-menu-bouton"');
         expect(iCodex).toBeGreaterThan(-1);
         expect(iCodex).toBeLessThan(iMenu);
-        expect(iMenu).toBeLessThan(iTheme);
         expect(html.match(/id="btn-toggle-theme-nav"/g)).toHaveLength(1);
-        expect(tranche(entete, '<div id="entete-menu-panneau"', '</div>')).toMatch(/id="btn-toggle-theme-nav" class="entete-menu-item" data-action="basculerTheme"/);
+        expect(tranche(entete, '<div id="entete-menu-panneau"', '</div>')).not.toMatch(/id="btn-toggle-theme-nav"/);
+        const bande = tranche(html, '<div class="bande-groupe-centre">', '</select>');
+        expect(bande).toMatch(/^<div class="bande-groupe-centre">\s*<button type="button" id="btn-toggle-theme-nav" class="bande-groupe-anonymisation bande-groupe-theme" title="Passer au mode sombre" aria-label="Passer au mode sombre" data-action="basculerTheme"><span class="header-icon ico-theme" aria-hidden="true"><\/span><\/button>\s*<div class="groupe-selecteur">/);
+        expect(html.indexOf('id="btn-toggle-theme-nav"')).toBeLessThan(html.indexOf('id="selectGroupeCoursHeader"'));
+        expect(html.indexOf('id="selectGroupeCoursHeader"')).toBeLessThan(html.indexOf('id="btn-toggle-anonymisation-nav"'));
         expect(actions).toMatch(/id="entete-menu-bouton"[^>]*aria-label="Menu" aria-expanded="false" aria-controls="entete-menu-panneau"/);
     });
     it('le menu : ses lignes dans l\'ordre de la consigne (Réglages en dernier), chacune avec son icône actuelle', () => {
@@ -116,8 +120,8 @@ describe('en-tête épuré · la bande du haut', () => {
         // voit (styles.css, « mode-demo ») ; même icône, mêmes gestes que la porte de l'accueil et que le bandeau vert.
         expect(lignes).toEqual([['Parcours assistés', 'ico-guide'], ['Aide dans les pages', 'ico-assistance'], ['Explorer la démo', 'ico-demo'], ['Quitter la démo', 'ico-demo'],
             ['Aide', 'ico-aide-cercle'], ['Signaler', 'ico-bug'], ['Soutenir', 'ico-coeur'], ['R&eacute;glages', 'ico-tune']]);
-        // ↻ 27 déc. 2026 (onglet Animation) : la ligne du thème, juste avant « Réglages », qui reste le dernier. Son mot porte un identifiant (js/modes.js l'écrit).
-        expect(menu).toMatch(/<span class="header-icon ico-theme" aria-hidden="true"><\/span><span id="btn-toggle-theme-mot" class="entete-menu-mot">Mode sombre<\/span><\/button>\s*<button data-action="afficherSection" data-param="reglages"/);
+        // ↻ 1er janv. 2027 : la ligne du thème ne sert plus qu'aux espaces de services d'aide (`menu-theme-services`), juste avant « Réglages ». Son mot porte un identifiant (js/modes.js l'écrit).
+        expect(menu).toMatch(/<button id="menu-theme-services" class="entete-menu-item" data-action="basculerTheme"><span class="header-icon ico-theme" aria-hidden="true"><\/span><span id="btn-toggle-theme-mot" class="entete-menu-mot">Mode sombre<\/span><\/button>\s*<button data-action="afficherSection" data-param="reglages"/);
         expect(menu).toMatch(/id="btn-aide-pages-menu" class="entete-menu-item" role="switch"[^>]*data-action="basculerAssistance"/);
         expect(menu).toMatch(/id="menu-demo-explorer" class="entete-menu-item" data-action="explorerDonneesDemo"/);
         expect(menu).toMatch(/id="menu-demo-quitter" class="entete-menu-item" data-action="desactiverModeDemo"/);
@@ -164,13 +168,13 @@ describe('en-tête épuré · navigation secondaire et bande pâle', () => {
             .filter((t) => !html.includes(t) && !html.includes(t.replace("'", '&#39;')) && !js.includes(t));
         expect(absents).toEqual([]);
     });
-    it('la sous-navigation et la variante C vivent sous la bande du haut ; la bande pâle porte le groupe et l\'anonymisation, rien d\'autre', () => {
+    it('la sous-navigation et la variante C vivent sous la bande du haut ; la bande pâle porte le thème, le groupe et l\'anonymisation, rien d\'autre', () => {
         expect(bas).toContain('id="sous-navigation" class="sous-navigation"');
         expect(bas).toContain('id="entete-section-bouton"');
         // La tranche s'arrête à la fin de l'en-tête (10 déc. 2026) : le bandeau du déménagement, posé après, n'est pas dans la bande pâle
         const bande = tranche(bas, '<div id="bandeau-groupe-cours" class="bande-groupe">', '<!-- LA VUE D\'ORTHOPÉDAGOGIE');
         expect(bande).toMatch(/<div class="groupe-selecteur">[\s\S]*<select id="selectGroupeCoursHeader"[\s\S]*<\/div>\s*<button id="btn-toggle-anonymisation-nav" class="bande-groupe-anonymisation"[^>]*data-action="basculerModeAnonymisation" aria-pressed="false">/);
-        expect((bande.match(/<button /g) || []).length).toBe(1);
+        expect((bande.match(/<button /g) || []).length).toBe(2);   // ↻ 1er janv. 2027 : le thème, à gauche du sélecteur
     });
     it('le select natif reste, sous un affichage à deux tons masqué aux lecteurs d\'écran', () => {
         expect(bas).toMatch(/<span class="groupe-affichage" aria-hidden="true">/);

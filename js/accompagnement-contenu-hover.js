@@ -890,7 +890,7 @@ const TOOLTIPS = {
     // --- Thème de l’interface ---
 
     'pref-theme':
-        'Bascule entre le mode clair et le mode sombre selon tes préférences visuelles et l\'environnement d\'utilisation.',
+        'Choisis un thème toujours clair, toujours sombre, ou automatique : Luciole suit alors l\'apparence de ton appareil. Le bouton à gauche du groupe actif le change à la main.',
 
     // =================================================================
     // ARCHIVES — Création et ouverture (modales Réserve)

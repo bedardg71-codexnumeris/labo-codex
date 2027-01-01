@@ -63,7 +63,8 @@ test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la p
     // À droite, dans l'ordre : Codex, menu. ↻ 27 déc. 2026 : le bouton du thème a quitté la barre pour le menu (décision de Grégoire).
     const ordre = await page.evaluate(() => [...document.querySelector('.entete-actions').children].map((e) => e.id));
     expect(ordre).toEqual(['codex-controle', '']);
-    expect(await page.evaluate(() => document.getElementById('btn-toggle-theme-nav').parentElement.id)).toBe('entete-menu-panneau');
+    // ↻ 1er janv. 2027 : le thème a son bouton dans la bande du groupe, à gauche du sélecteur ; l'anonymisation reste à droite.
+    expect(await page.evaluate(() => [...document.querySelector('.bande-groupe-centre').children].map((e) => e.id || e.className))).toEqual(['btn-toggle-theme-nav', 'groupe-selecteur', 'btn-toggle-anonymisation-nav']);
     expect(await page.locator('#entete-menu-bouton').getAttribute('aria-label')).toBe('Menu');
     expect(await page.locator('#entete-menu-bouton').getAttribute('aria-expanded')).toBe('false');
     // Navigation secondaire : 48 px, centrée ; bande pâle : 56 px, groupe centré sur la page
@@ -182,8 +183,9 @@ test('le menu : ses lignes dans l\'ordre, Réglages en dernier ; Échap, clic ex
     await bouton.click();
     await expect(panneau).toBeVisible();
     await expect(bouton).toHaveAttribute('aria-expanded', 'true');
+    await expect(panneau.locator('#menu-theme-services'), 'en enseignement, le thème n\'est plus une ligne du menu').toBeHidden();   // ↻ 1er janv. 2027
     expect(await panneau.locator('.entete-menu-item:not(.entete-menu-vue) .entete-menu-mot').allTextContents())
-        .toEqual(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', 'Mode sombre', 'Réglages']);   // ↻ 27 déc. 2026 : le thème, venu de la barre, avant « Réglages » // ↻ lot « Les deux parcours », 8 nov. ; la démo dans le menu, 16 nov. (#1283)
+        .toEqual(['Parcours assistés', 'Aide dans les pages', 'Explorer la démo', 'Quitter la démo', 'Aide', 'Signaler', 'Soutenir', /* ↻ 1er janv. 2027 : cachée en enseignement, montrée aux espaces de services d'aide */ 'Mode sombre', 'Réglages']);   // ↻ 27 déc. 2026 : le thème, venu de la barre, avant « Réglages » // ↻ lot « Les deux parcours », 8 nov. ; la démo dans le menu, 16 nov. (#1283)
     // Ce banc est en démo : des deux lignes de la démo, seule « Quitter la démo » se voit.
     await expect(panneau.locator('#menu-demo-quitter')).toBeVisible();
     await expect(panneau.locator('#menu-demo-explorer')).toBeHidden();

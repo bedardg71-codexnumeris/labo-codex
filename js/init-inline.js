@@ -73,6 +73,7 @@ function importerFichierEtudiantsV2FromEl(el) {
 
 // Thème : radios sombre/clair, inline avait definirTheme(false) / definirTheme(true)
 function definirThemeFromRadio(el) {
+    if (el.value === 'auto') { definirThemeAuto(); return; }
     definirTheme(el.value === 'clair');
 }
 
