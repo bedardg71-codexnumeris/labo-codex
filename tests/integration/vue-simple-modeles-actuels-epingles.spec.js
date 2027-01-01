@@ -70,6 +70,9 @@ import { repondreEtCreer } from './harness/questions-de-la-pratique.js';
 // Linux : 363,625). L'échelle des tailles de texte (1.298) resserre la colonne des noms de 1,4 px, comme la police l'avait élargie
 // le 8 déc. Tout le reste de l'écran est identique.
 //
+// ↻ 1er janv. 2027 (assemblage de la 1.320.0, règle 18 cas 2) — l'écran « choix » SEUL repris, à la main : sous les trois familles,
+// une phrase et un bouton mènent au parcours « Choisir ta pratique de notation » (Grégoire, 31 déc., 19 h 10 et 20 h 49). Rien d'autre.
+//
 // L'horloge est fixée (le trimestre créé en coulisse suit la date du jour) ; les identifiants générés sont neutralisés.
 // Break-test (21 nov. 2026) : journal en fin de fichier.
 

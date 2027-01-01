@@ -115,6 +115,8 @@ test('mes niveaux : rien en base avant la fin ; les plages suivent ; la question
     await expect(page.locator('#de-reste')).toBeEmpty();
     await expect.poll(() => coches(page)).toEqual([true, true, false]);
     expect(await nbEchelles(page)).toBe(avant + 1);
+    // Les écritures se suivent (js/demarche-echelle.js, `enFile`) : l'échelle naît au premier seuil complet, le second choix s'y range ensuite.
+    await expect.poll(async () => (await lEchelle(page)).seuilMaitrise).toBe('A');
     const e = await lEchelle(page);
     expect(e).toMatchObject({ nom: 'Ma quatre', seuilSuffisance: 'P', seuilMaitrise: 'A', dansBibliotheque: true });
     expect(e.niveaux.map((n) => [n.code, n.min, n.max, n.valeurCalcul])).toEqual([['0', 0, 0, 0], ['N', 0, 49.99, 30], ['P', 50, 79.49, 65], ['A', 79.5, 100, 95]]);
