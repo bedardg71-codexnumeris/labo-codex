@@ -326,7 +326,7 @@
             // #1233 — AVANT getDocument, qui transfère le tampon au worker.
             afficherBandeauImagePerdue(!contextExterne && typeof PdfImagePerdue !== 'undefined'
                 && PdfImagePerdue.aLeDefaut(new Uint8Array(arrayBuffer)));
-            pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            pdfDocument = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
             nombrePagesTotal = pdfDocument.numPages;
             // La page où la copie avait été quittée (position de lecture), bornée au document ; sinon la première.
             await rendrePage(Math.min(Math.max(parseInt(pageDepart, 10) || 1, 1), nombrePagesTotal));

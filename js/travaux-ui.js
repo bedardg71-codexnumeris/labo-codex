@@ -6880,7 +6880,7 @@
 
             if (estPDF && typeof pdfjsLib !== 'undefined') {
                 const arrayBuffer = await blob.arrayBuffer();
-                state.pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                state.pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
                 state.totalPages = state.pdfDoc.numPages;
             }
 
