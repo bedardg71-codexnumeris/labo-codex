@@ -84,7 +84,7 @@ var MOTS = {
         texte: function(c) {
             return c.nom + ' quittera l\'application : ' +
                 _pluriel(c.etudiants, 'étudiant·e', 'étudiant·es') + ', ' +
-                _pluriel(c.copies, 'production', 'productions') + ', environ ' + window.TailleFichier.dire(c.taille) + '.\n' +
+                _pluriel(c.copies, 'production', 'productions') + _direLeTableauBlanc(c.tableauBlanc) + ', environ ' + window.TailleFichier.dire(c.taille) + '.\n' +
                 'Son archive, vérifiée le ' + _jour(c.dateVerification) + ', le garde tel quel : « Faire revenir » le ramènera.\n' +
                 'Garde bien cette archive : c\'est elle qui le conserve.\n' +
                 'Les autres trimestres, les cours et les réglages ne sont pas touchés.';
@@ -115,7 +115,7 @@ var MOTS = {
         texte: function(b) {
             return 'Il n\'est plus dans l\'application ; son archive le garde.\n' +
                 'Pour le faire revenir : Réglages › Données › Archives, « Faire revenir ».\n' +
-                _pluriel(b.copies, 'production retirée', 'productions retirées') + '.' +
+                _pluriel(b.copies, 'production retirée', 'productions retirées') + _direLeTableauBlanc(b.tableauBlanc, true) + '.' +
                 (b.taille ? ' Ton prochain codex sera plus léger d\'environ ' + window.TailleFichier.dire(b.taille) + '.' : '');
         }
     },
@@ -194,6 +194,90 @@ function _estActif(trimestre) {
 }
 
 /** Toutes les clés que l'application connaît : IndexedDB, et ce que getSync voit. */
+/** Les listes de fichiers d'un trimestre : celles de son archive (js/reserve-trimestre.js). */
+function _listesDeFichiers() {
+    var RT = window.ReserveTrimestre;
+    return (RT && Array.isArray(RT.LISTES_DE_FICHIERS)) ? RT.LISTES_DE_FICHIERS : ['fichiersTravaux', 'corbeilleFichiers'];
+}
+
+/**
+ * 1.322 — les fichiers qu'une liste de fichiers désigne HORS de ce trimestre : un autre trimestre, la bibliothèque
+ * de tableaux modèles, la démo. La règle est celle du codex (`Codex.idsReferencesParLesListes`, large exprès).
+ * ⛔ Règle absente ou lecture en échec : on ne sait pas, donc TOUT fichier du tableau blanc est dit désigné
+ * ailleurs (il reste). Un fichier gardé de trop se retrouve ; un fichier retiré à tort est perdu.
+ * @returns {Promise<Object<string, boolean>>}
+ */
+async function _idsDesignesHorsDuTrimestre(prefixe, presentes) {
+    var regle = window.Codex && window.Codex.idsReferencesParLesListes;
+    var listesCodex = window.Codex && window.Codex.LISTES_DE_FICHIERS;
+    var ailleurs = {};
+    try {
+        if (typeof regle !== 'function' || !Array.isArray(listesCodex)) throw new Error('règle du codex absente');
+        var cles = [];
+        presentes.forEach(function(k) {
+            if (typeof k !== 'string' || k.indexOf(prefixe) === 0) return;
+            if (listesCodex.some(function(motif) { return k.indexOf(motif) !== -1; })) cles.push(k);
+        });
+        for (var i = 0; i < cles.length; i++) ailleurs[cles[i]] = await window.db.get(cles[i], null);
+        return regle(ailleurs);
+    } catch (e) {
+        console.warn('[Archives] Fichiers désignés ailleurs, règle indisponible : les fichiers du tableau blanc restent.', e && e.message || e);
+        var gardes = {};
+        var listes = _listesDeFichiers().filter(function(l) { return l !== 'fichiersTravaux' && l !== 'corbeilleFichiers'; });
+        for (var j = 0; j < listes.length; j++) {
+            var v = window.db.getSync(prefixe + listes[j], []);
+            if (Array.isArray(v)) v.forEach(function(f) { if (f && f.id) gardes[f.id] = true; });
+        }
+        return gardes;
+    }
+}
+
+/**
+ * 1.322 — ajoute à `ids` les fichiers que désignent les listes du trimestre ; rend ceux du tableau blanc
+ * (id → true), que les fenêtres comptent à part des productions.
+ */
+async function _ajouterLesIdsDesListes(prefixe, presentes, ids) {
+    var duTableauBlanc = {};
+    for (var l = 0, listes = _listesDeFichiers(); l < listes.length; l++) {
+        if (!presentes.has(prefixe + listes[l])) continue;
+        var v = await window.db.get(prefixe + listes[l], []);
+        var blanc = listes[l] !== 'fichiersTravaux' && listes[l] !== 'corbeilleFichiers';
+        (Array.isArray(v) ? v : []).forEach(function(f) {
+            if (!f || !f.id) return;
+            ids[f.id] = true;
+            if (blanc) duTableauBlanc[f.id] = true;
+        });
+    }
+    return duTableauBlanc;
+}
+
+/** 1.322 — « , 2 fichiers du tableau blanc », ou rien : les productions se comptent sans eux. */
+function _direLeTableauBlanc(n, retires) {
+    if (!n) return '';
+    if (retires) return ', ' + _pluriel(n, 'fichier du tableau blanc retiré', 'fichiers du tableau blanc retirés');
+    return ', ' + _pluriel(n, 'fichier du tableau blanc', 'fichiers du tableau blanc');
+}
+
+/** Un fichier identique à l'archive : à retirer, sauf s'il sert ailleurs (1.322), auquel cas il reste. */
+function _rangerLIdentique(res, id, taille, designesAilleurs) {
+    if (designesAilleurs[id]) { res.gardees.push(id); return; }
+    res.aRetirer.copies.push(id);
+    res.taille += taille;
+    res.tailles[id] = taille;
+}
+
+/** 1.322 — le bilan compte à part les fichiers du tableau blanc retirés. */
+function _comptesDuBilan(bilan) {
+    var blanc = bilan.duTableauBlanc || {};
+    var n = (bilan.retires || []).filter(function(id) { return blanc[id]; }).length;
+    return { copies: bilan.copies - n, tableauBlanc: n, taille: bilan.taille };
+}
+
+function _nombreDuTableauBlanc(res) {
+    var blanc = res.duTableauBlanc || {};
+    return res.aRetirer.copies.filter(function(id) { return blanc[id]; }).length;
+}
+
 async function _toutesLesCles() {
     var cles = new Set(await window.db.keys());
     if (typeof window.db.keysSync === 'function') window.db.keysSync().forEach(function(k) { cles.add(k); });
@@ -316,7 +400,8 @@ async function comparer(source, trimestre, onProg) {
         etat: null, motif: null, trimestre: trimestre, nom: _nomDe(trimestre), reprise: !_entreeRegistre(trimestre),
         differences: [], copiesAbsentesArchive: 0,
         aRetirer: { registre: false, copies: [], vignettes: [], seances: [], cles: [] },
-        taille: 0, tailles: {}, etudiants: 0, entree: null
+        taille: 0, tailles: {}, etudiants: 0, entree: null,
+        gardees: []   // 1.322 : identiques à l'archive, mais désignées hors du trimestre : elles restent
     };
     function refus(motif, extra) { res.etat = 'refus'; res.motif = motif; if (extra) Object.assign(res, extra); return res; }
 
@@ -365,11 +450,13 @@ async function comparer(source, trimestre, onProg) {
     Object.keys(empreintesCopies).forEach(function(n) { nomDansArchive[RV.idDeLaCopie(n)] = n; });
     var ids = {};
     Object.keys(nomDansArchive).forEach(function(id) { ids[id] = true; });
-    for (var l = 0, listes = ['fichiersTravaux', 'corbeilleFichiers']; l < listes.length; l++) {
-        if (!presentes.has(prefixe + listes[l])) continue;
-        var v = await window.db.get(prefixe + listes[l], []);
-        if (Array.isArray(v)) v.forEach(function(f) { if (f && f.id) ids[f.id] = true; });
-    }
+    // 1.322 : les listes sont celles de l'archive d'un trimestre (js/reserve-trimestre.js, LISTES_DE_FICHIERS),
+    // tableau blanc compris. Une archive d'avant la 1.322 ne porte pas ces fichiers : ils sortent « absents de
+    // l'archive », le renvoi est refusé et l'écran demande d'archiver de nouveau. Rien n'est perdu.
+    res.duTableauBlanc = await _ajouterLesIdsDesListes(prefixe, presentes, ids);
+    // 1.322 : un fichier du tableau blanc peut servir ailleurs (le tableau repris dans un autre trimestre, le
+    // tableau gardé comme modèle). Il est comparé comme les autres, mais il RESTE dans le magasin.
+    var designesAilleurs = await _idsDesignesHorsDuTrimestre(prefixe, presentes);
     var tousLesIds = Object.keys(ids).sort();
     for (var p = 0; p < tousLesIds.length; p++) {
         var id = tousLesIds[p];
@@ -384,7 +471,7 @@ async function comparer(source, trimestre, onProg) {
                 var taille = ici.size || 0;
                 var empreinte = await RV.sha256(await _octets(ici));
                 if (empreinte !== empreintesCopies[nomDansArchive[id]]) res.differences.push({ type: 'copieDifferente', id: id });
-                else { res.aRetirer.copies.push(id); res.taille += taille; res.tailles[id] = taille; }
+                else _rangerLIdentique(res, id, taille, designesAilleurs);
             }
             ici = null;
         }
@@ -392,6 +479,8 @@ async function comparer(source, trimestre, onProg) {
         if (p % 5 === 4) await _yield();
     }
     onProg(1, 1);
+    // Un fichier qui reste garde sa vignette.
+    res.aRetirer.vignettes = res.aRetirer.vignettes.filter(function(idV) { return !designesAilleurs[idV]; });
 
     res.aRetirer.registre = !!_entreeRegistre(trimestre);
     res.etat = res.differences.length ? 'different' : 'identique';
@@ -414,7 +503,7 @@ async function retirer(res, onProg) {
     var trimestre = res.trimestre;
     var prefixe = trimestre + '_';
     var a = res.aRetirer;
-    var bilan = { etat: null, motif: null, trimestre: trimestre, nom: res.nom, cles: 0, copies: 0, taille: 0, reste: null };
+    var bilan = { etat: null, motif: null, trimestre: trimestre, nom: res.nom, cles: 0, copies: 0, retires: [], duTableauBlanc: res.duTableauBlanc, taille: 0, reste: null };
     if (res.etat !== 'identique') throw new Error('retirer() n\'accepte qu\'une comparaison identique');
 
     // Rien n'est né depuis la comparaison (une clé du trimestre de plus) : sinon, on ne retire rien.
@@ -466,6 +555,7 @@ async function retirer(res, onProg) {
             await window.travauxStockage.supprimerBlob(id);
             if (await window.travauxStockage.recupererBlob(id)) throw new Abandon('nonRetire');
             bilan.copies++;
+            bilan.retires.push(id);
             bilan.taille += (res.tailles && res.tailles[id]) || 0;
             if (vignettes[id]) { await _retirerVignette(id); delete vignettes[id]; }
             onProg(++fait, total);
@@ -588,7 +678,7 @@ function compteRendu(comparaison, bilan) {
             message: MOTS.interrompu.texte({ nom: bilan.nom })
         };
     }
-    return { titre: MOTS.bilan.titre(bilan.nom), message: MOTS.bilan.texte({ copies: bilan.copies, taille: bilan.taille }) };
+    return { titre: MOTS.bilan.titre(bilan.nom), message: MOTS.bilan.texte(_comptesDuBilan(bilan)) };
 }
 
 /** La fenêtre qui offre le geste (comparaison identique). */
@@ -603,7 +693,8 @@ function fenetreIdentique(res) {
     return {
         titre: MOTS.fenetre.titre(res.nom),
         message: MOTS.fenetre.texte({
-            nom: res.nom, etudiants: res.etudiants, copies: res.aRetirer.copies.length, taille: res.taille,
+            nom: res.nom, etudiants: res.etudiants, taille: res.taille,
+            copies: res.aRetirer.copies.length - _nombreDuTableauBlanc(res), tableauBlanc: _nombreDuTableauBlanc(res),
             dateArchive: res.entree && res.entree.date_archive,
             dateVerification: res.entree && res.entree.verification && res.entree.verification.date
         }),

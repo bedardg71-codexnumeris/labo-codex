@@ -33,6 +33,7 @@
     var CLE_AUTRE_ONGLET = 'luciole_effacement_autre_onglet';
     var NOM_CANAL = 'luciole-effacement';
     var CLE_SIGNAL = 'luciole_effacement_signal';
+    var CLE_DEPART = 'luciole_effacement_depart';   // 1.322 : lue par l'onglet qui attend son tour (js/db.js)
 
     var PAGE_A_PART = 'effacer.html';
     var DELAI_DEPART_MS = 10000;
@@ -81,6 +82,16 @@
     }
 
     /** Le départ vers la page à part. `location.replace` : « Précédent » ne ramène pas l'application. */
+    // 1.322 — un onglet qui ATTEND son tour (un seul onglet à la fois, en tête de js/db.js) lit cette marque au
+    // moment où cet onglet-ci rend la main en partant : il ne démarre pas sur une base en train de s'effacer.
+    function _marquerLeDepart(nomCle, pose) {
+        if (nomCle !== CLE_JETON) return;
+        try {
+            if (pose) window.localStorage.setItem(CLE_DEPART, String(Date.now()));
+            else window.localStorage.removeItem(CLE_DEPART);
+        } catch (e) { /* sans la marque, l'onglet qui attend entend encore la page à part */ }
+    }
+
     function _partir(nomCle, contenu) {
         try {
             window.sessionStorage.setItem(nomCle, JSON.stringify(contenu));
@@ -89,15 +100,18 @@
             return false;
         }
         window.effacementConfirmeEnCours = true;
+        _marquerLeDepart(nomCle, true);
         // Si le départ n'a pas lieu, tout revient comme avant : ni jeton, ni drapeau.
         setTimeout(function () {
             window.effacementConfirmeEnCours = false;
+            _marquerLeDepart(nomCle, false);
             try { window.sessionStorage.removeItem(nomCle); } catch (e) { /* rien à retirer */ }
         }, DELAI_DEPART_MS);
         try {
             window.location.replace(PAGE_A_PART);
         } catch (e) {
             window.effacementConfirmeEnCours = false;
+            _marquerLeDepart(nomCle, false);
             try { window.sessionStorage.removeItem(nomCle); } catch (e2) { /* rien à retirer */ }
             console.error('[Effacer] Le départ a échoué', e);
             return false;

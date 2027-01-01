@@ -45,6 +45,250 @@
  * @date 27 mars 2026
  */
 
+/**
+ * UN SEUL ONGLET À LA FOIS (1.322 ; audit d'intégrité du 1er janvier 2027, constat A)
+ *
+ * POURQUOI. Une liste de plus de 25 Ki caractères (évaluations, annotations, présences) ne vit que dans la mémoire
+ * de chaque onglet et dans IndexedDB (`SEUIL_IDB_FIRST`, js/db.js). Deux onglets ouverts tiennent donc chacun
+ * leur copie : celui qui enregistre en second réécrit la liste entière depuis la sienne, périmée, et le travail
+ * fait dans l'autre disparaît sans message. Reproduit le 1er janvier 2027 (une annotation, puis une évaluation).
+ *
+ * CE QUE FAIT CE BLOC. L'onglet qui sert Luciole tient un verrou du navigateur (`navigator.locks`) tant qu'il
+ * vit. Un onglet qui arrive pendant ce temps ne démarre pas : `js/db.js` attend `ongletUnique.pret` avant
+ * d'ouvrir la base, donc aucun module ne s'exécute, rien ne se lit et rien ne s'écrit. L'écran
+ * `#ongletDejaOuvert` (index.html) le dit et offre « Continuer ici ».
+ *
+ *   - « Continuer ici » demande à l'onglet actif de céder (canal `BroadcastChannel`). Celui-ci fait partir les
+ *     enregistrements en attente, attend qu'ils soient écrits, ferme ses écritures, montre le même écran, puis
+ *     rend le verrou. L'onglet qui attendait démarre alors, sur des données à jour.
+ *   - L'onglet actif ne répond pas (onglet gelé en arrière-plan, sur iPad surtout) : après un délai, le verrou lui
+ *     est retiré (`steal`). À son réveil, il ferme ses écritures et montre l'écran.
+ *   - L'onglet actif se ferme : celui qui attendait démarre de lui-même.
+ *   - Dans un onglet qui a cédé, « Continuer ici » recharge la page, qui reprend alors la main sans redemander.
+ *
+ * CE QU'IL NE FAIT PAS. Sans `navigator.locks` (navigateur d'avant 2022), Luciole démarre sans garde, comme avant.
+ * Deux navigateurs différents, ou deux profils, ont chacun leurs données : ils ne sont pas concernés.
+ *
+ * Ce bloc ne dépend d'aucun module. Il vit dans js/db.js, AVANT la base, parce que seules trois balises sont
+ * actives dans index.html (version.js, js/db.js, le chargeur) et que la base ne doit pas s'ouvrir avant lui.
+ */
+(function () {
+    'use strict';
+
+    var NOM_VERROU = 'luciole-onglet-actif';
+    var NOM_CANAL = 'luciole-onglet-actif';
+    var CLE_REPRISE = 'luciole-onglet-reprendre';
+    var DELAI_ECRAN_MS = 400;       // une page qui se recharge retrouve son verrou avant ce délai : pas d'écran
+    var DELAI_REPONSE_MS = 2000;    // sans réponse de l'onglet actif après ce délai, le verrou lui est retiré
+    // « Effacer Luciole de cet appareil » (js/effacer-appareil.js) : l'onglet actif part vers effacer.html et rend
+    // donc le verrou. Un onglet qui attendait ne doit PAS démarrer à ce moment (il rouvrirait la base pendant
+    // qu'elle s'efface) : il lit la marque du départ, ou entend la page à part, et quitte l'application comme
+    // le font les autres onglets depuis le 22 déc. 2026. Mêmes noms que dans js/effacer-appareil.js.
+    var CLE_DEPART_EFFACEMENT = 'luciole_effacement_depart';
+    var DUREE_DEPART_EFFACEMENT_MS = 30000;
+    var CLE_AUTRE_ONGLET_EFFACE = 'luciole_effacement_autre_onglet';
+    var CANAL_EFFACEMENT = 'luciole-effacement';
+    var PAGE_EFFACEMENT = 'effacer.html';
+
+    // 'attente' : un autre onglet sert Luciole ; 'actif' : cet onglet la sert ;
+    // 'cede' : cet onglet l'a servie, puis a cédé ; 'sans-garde' : le navigateur n'offre pas le verrou.
+    var etat = 'attente';
+    var resoudrePret = null;
+    var pret = new Promise(function (resoudre) { resoudrePret = resoudre; });
+    var rendreVerrou = null;        // rend le verrou tenu (voir `tenir`)
+    var abandonAttente = null;      // annule la demande en file (voir `attendreSonTour`)
+    var canal = null;
+    var minuterieEcran = null;
+    var minuterieReponse = null;
+
+    function element(id) { return document.getElementById(id); }
+
+    function montrerEcran(enCours) {
+        var ecran = element('ongletDejaOuvert');
+        if (!ecran) return;
+        var attente = element('ongletDejaOuvertAttente');
+        var bouton = element('ongletDejaOuvertContinuer');
+        if (attente) attente.hidden = !enCours;
+        if (bouton) bouton.disabled = !!enCours;
+        ecran.hidden = false;
+        if (bouton && !enCours) { try { bouton.focus(); } catch (e) { /* sans effet */ } }
+    }
+
+    function cacherEcran() {
+        if (minuterieEcran !== null) { clearTimeout(minuterieEcran); minuterieEcran = null; }
+        var ecran = element('ongletDejaOuvert');
+        if (ecran) ecran.hidden = true;
+    }
+
+    // Le reste de la page ne répond plus, ni au doigt ni au clavier, tant que l'écran est là.
+    function figerLaPage() {
+        var ecran = element('ongletDejaOuvert');
+        Array.prototype.forEach.call(document.body.children, function (enfant) {
+            if (enfant !== ecran && enfant.tagName !== 'SCRIPT') enfant.setAttribute('inert', '');
+        });
+    }
+
+    function dire(type) {
+        if (!canal) return;
+        try { canal.postMessage({ type: type }); } catch (e) { /* canal fermé : le délai prend le relais */ }
+    }
+
+    // L'onglet devient celui qui sert Luciole. Le verrou reste tenu tant que la promesse rendue n'est pas résolue.
+    function tenir() {
+        etat = 'actif';
+        if (minuterieReponse !== null) { clearTimeout(minuterieReponse); minuterieReponse = null; }
+        cacherEcran();
+        resoudrePret();
+        return new Promise(function (resoudre) { rendreVerrou = resoudre; });
+    }
+
+    // Cet onglet ne sert plus Luciole : plus rien ne s'écrit d'ici, et l'écran le dit.
+    function fermer() {
+        etat = 'cede';
+        if (window.db && typeof window.db.fermerEcritures === 'function') window.db.fermerEcritures();
+        figerLaPage();
+        montrerEcran(false);
+    }
+
+    // L'onglet actif cède à la demande d'un autre : ce qui attend d'être enregistré part d'abord.
+    function ceder() {
+        if (etat !== 'actif') return;
+        etat = 'cession';
+        // Les modules qui retardent un enregistrement (tableau blanc, mémos, présences) le vident au départ de
+        // la page : on le leur annonce, puis on attend que la base ait tout écrit.
+        try { window.dispatchEvent(new Event('pagehide')); } catch (e) { /* sans effet */ }
+        var ecrit = (window.db && typeof window.db.flush === 'function') ? window.db.flush() : Promise.resolve();
+        Promise.resolve(ecrit).catch(function (erreur) {
+            console.warn('[Onglet unique] enregistrement avant de céder :', erreur);
+        }).then(function () {
+            fermer();
+            dire('cede');
+            if (rendreVerrou) { var rendre = rendreVerrou; rendreVerrou = null; rendre(); }
+        });
+    }
+
+    // Le verrou a été retiré à cet onglet pendant qu'il ne répondait pas.
+    function surVerrouPerdu() {
+        if (etat === 'actif' || etat === 'cession') { rendreVerrou = null; fermer(); }
+    }
+
+    function effacementEnCours() {
+        try {
+            var age = Date.now() - parseInt(window.localStorage.getItem(CLE_DEPART_EFFACEMENT), 10);
+            return age >= 0 && age <= DUREE_DEPART_EFFACEMENT_MS;
+        } catch (e) { return false; }
+    }
+
+    // Luciole s'efface depuis un autre onglet : celui-ci, qui attendait, quitte l'application sans rien ouvrir.
+    function quitterPourLEffacement() {
+        if (etat !== 'attente') return;
+        etat = 'cede';
+        if (abandonAttente) { try { abandonAttente(); } catch (e) { /* sans effet */ } abandonAttente = null; }
+        try { window.sessionStorage.setItem(CLE_AUTRE_ONGLET_EFFACE, JSON.stringify({ clair: false })); } catch (e) { /* la page dira le cas général */ }
+        try { window.location.replace(PAGE_EFFACEMENT); } catch (e) { /* l'écran reste : rien ne s'ouvre d'ici */ }
+    }
+
+    function demander(options) {
+        return navigator.locks.request(NOM_VERROU, options, function (verrou) {
+            // Une demande restée en file peut être servie après que l'onglet a cédé : elle ne le réveille pas.
+            if (!verrou || etat !== 'attente') return null;
+            if (effacementEnCours()) { quitterPourLEffacement(); return null; }
+            return tenir();
+        });
+    }
+
+    // Se mettre en file : le tour vient quand l'onglet actif se ferme ou cède.
+    function attendreSonTour() {
+        var options = {};
+        var annulee = false;
+        if (typeof window.AbortController === 'function') {
+            var abandon = new window.AbortController();
+            options.signal = abandon.signal;
+            abandonAttente = function () { annulee = true; abandon.abort(); };
+        }
+        demander(options).then(null, function () {
+            if (annulee) return;   // notre propre annulation (voir `prendreDeForce`)
+            surVerrouPerdu();
+        });
+    }
+
+    // Retirer le verrou à un onglet actif qui ne répond pas.
+    function prendreDeForce() {
+        if (etat !== 'attente') return;
+        if (abandonAttente) { try { abandonAttente(); } catch (e) { /* sans effet */ } abandonAttente = null; }
+        demander({ steal: true }).then(null, surVerrouPerdu);
+    }
+
+    // « Continuer ici », dans un onglet qui attend.
+    function demanderLaMain() {
+        if (etat !== 'attente') return;
+        montrerEcran(true);
+        dire('ceder');
+        if (minuterieReponse !== null) clearTimeout(minuterieReponse);
+        minuterieReponse = setTimeout(function () { minuterieReponse = null; prendreDeForce(); }, DELAI_REPONSE_MS);
+    }
+
+    function surClicContinuer() {
+        if (etat === 'attente') { demanderLaMain(); return; }
+        if (etat === 'cede') {
+            // Cet onglet porte des données périmées en mémoire : il repart de zéro, puis reprend la main.
+            try { window.sessionStorage.setItem(CLE_REPRISE, '1'); } catch (e) { /* le bouton servira une 2e fois */ }
+            window.location.reload();
+        }
+    }
+
+    window.ongletUnique = {
+        pret: pret,
+        etat: function () { return etat; }
+    };
+
+    if (!window.navigator || !window.navigator.locks || typeof window.navigator.locks.request !== 'function') {
+        etat = 'sans-garde';
+        resoudrePret();
+        return;
+    }
+
+    // Un onglet qui a cédé ne demande rien en partant : ce qu'il porte est périmé, et ses écritures sont fermées.
+    // Posé avant tout module, cet écouteur passe avant les leurs.
+    window.addEventListener('beforeunload', function (evenement) {
+        if (etat === 'cede') evenement.stopImmediatePropagation();
+    }, true);
+
+    if (typeof window.BroadcastChannel === 'function') {
+        try {
+            canal = new window.BroadcastChannel(NOM_CANAL);
+            canal.onmessage = function (evenement) {
+                var type = evenement && evenement.data && evenement.data.type;
+                if (type === 'ceder') ceder();
+            };
+        } catch (e) { canal = null; }
+        try {
+            new window.BroadcastChannel(CANAL_EFFACEMENT).addEventListener('message', function (evenement) {
+                if (evenement && evenement.data && evenement.data.type === 'effacement-confirme') quitterPourLEffacement();
+            });
+        } catch (e) { /* la marque du départ suffit */ }
+    }
+
+    var bouton = element('ongletDejaOuvertContinuer');
+    if (bouton) bouton.addEventListener('click', surClicContinuer);
+
+    var reprise = false;
+    try {
+        reprise = window.sessionStorage.getItem(CLE_REPRISE) === '1';
+        window.sessionStorage.removeItem(CLE_REPRISE);
+    } catch (e) { reprise = false; }
+
+    demander({ ifAvailable: true }).then(function () {
+        if (etat !== 'attente') return;          // verrou obtenu : `tenir` a tout fait
+        attendreSonTour();
+        if (reprise) { demanderLaMain(); return; }
+        minuterieEcran = setTimeout(function () {
+            minuterieEcran = null;
+            if (etat === 'attente') montrerEcran(false);
+        }, DELAI_ECRAN_MS);
+    }, surVerrouPerdu);
+})();
+
 (function() {
     'use strict';
 
@@ -187,6 +431,8 @@
             // #1030 — la suppression IDB d'arrière-plan en vol, par clé : un jeton que
             // toute écriture de la clé retire (`_signalerEcriture`). Voir `_trackSuppression`.
             this._suppressionsEnVol = new Map();
+            // 1.322 — cet onglet a cédé Luciole à un autre : plus rien ne s'écrit d'ici (voir `fermerEcritures`).
+            this._ecrituresFermees = false;
         }
 
         /**
@@ -194,6 +440,16 @@
          * @param {string} cleBase - clé sans namespace (ex. 'productions')
          * @param {function} garde - (cleEffective, valeur) => { coherent, raison }
          */
+        /**
+         * 1.322 — Ferme les écritures de cet onglet, sans retour (le bloc « un seul onglet » en tête de ce fichier). Un onglet qui a cédé
+         * Luciole à un autre porte des copies périmées en mémoire : la moindre écriture partie d'ici (un
+         * enregistrement retardé, par exemple) réécrirait une liste entière par-dessus le travail de l'autre.
+         * Les lectures restent servies. Seul un rechargement de la page rouvre les écritures.
+         */
+        fermerEcritures() {
+            this._ecrituresFermees = true;
+        }
+
         enregistrerGardeEcriture(cleBase, garde) {
             if (typeof garde === 'function') this._gardesEcriture.set(cleBase, garde);
         }
@@ -204,6 +460,7 @@
          *   false si une garde la bloque (la corruption est alors évitée).
          */
         _ecritureAutorisee(key, value) {
+            if (this._ecrituresFermees) return false;
             if (!this._gardesEcriture || this._gardesEcriture.size === 0) return true;
             var cleBase = key;
             var m = typeof key === 'string' ? key.match(/^[aeh]\d{4}_(.+)$/) : null;
@@ -1044,6 +1301,7 @@
          * @returns {Promise<void>}
          */
         async remove(key) {
+            if (this._ecrituresFermees) return;   // 1.322 : cet onglet a cédé Luciole (voir `fermerEcritures`)
             if (!this.ready) {
                 await this.init();
             }
@@ -1235,6 +1493,7 @@
          * ⚠️ ATTENTION: Supprime toutes les données!
          */
         async clear() {
+            if (this._ecrituresFermees) return;   // 1.322 : cet onglet a cédé Luciole (voir `fermerEcritures`)
             if (!this.ready) {
                 await this.init();
             }
@@ -1467,6 +1726,7 @@
          * @returns {Promise<void>}
          */
         async storeBlob(record) {
+            if (this._ecrituresFermees) throw new Error('[DB] écritures fermées : Luciole continue dans un autre onglet');
             if (!this.ready) await this.init();
             if (!this.useIndexedDB || !this.db) {
                 throw new Error('[DB] IndexedDB requis pour storeBlob');
@@ -1518,6 +1778,7 @@
          * @returns {Promise<void>}
          */
         async deleteBlob(id) {
+            if (this._ecrituresFermees) return;   // 1.322 : cet onglet a cédé Luciole (voir `fermerEcritures`)
             if (!this.ready) await this.init();
             if (!this.useIndexedDB || !this.db) return;
             return this._avecReprise(() => new Promise((resolve, reject) => {
@@ -1692,6 +1953,7 @@
          * @returns {Promise<void>}
          */
         async clearBlobs() {
+            if (this._ecrituresFermees) return;   // 1.322 : cet onglet a cédé Luciole (voir `fermerEcritures`)
             if (!this.ready) await this.init();
             if (!this.useIndexedDB || !this.db) return;
             return this._avecReprise(() => new Promise((resolve, reject) => {
@@ -2027,6 +2289,7 @@
          * @param {string} key - Clé à supprimer
          */
         removeSync(key) {
+            if (this._ecrituresFermees) return;   // 1.322 : cet onglet a cédé Luciole (voir `fermerEcritures`)
             // 1. Suppression synchrone de localStorage (cache rapide)
             this._removeLocalStorage(key);
 
@@ -2171,7 +2434,16 @@
         }
     }
 
-    // Initialiser automatiquement et synchroniser le cache
+    // Initialiser automatiquement et synchroniser le cache.
+    // 1.322 : un seul onglet à la fois (le bloc « un seul onglet » en tête de ce fichier). La base ne s'ouvre que lorsque cet onglet est celui
+    // qui sert Luciole : un onglet qui attend ne lit rien et n'écrit rien. Sans ce module (bancs), rien n'attend.
+    // Sans garde (navigateur sans verrou, bancs) ou main déjà tenue : la base s'ouvre tout de suite, dans le même tour, comme avant la 1.322.
+    const _quandCetOngletALaMain = function(suite) {
+        const garde = window.ongletUnique;
+        if (!garde || garde.etat() !== 'attente') { suite(); return; }
+        garde.pret.then(suite);
+    };
+    _quandCetOngletALaMain(function() {
     db.init().then(async () => {
 
         // Synchroniser IndexedDB → localStorage cache si IndexedDB est disponible
@@ -2203,6 +2475,7 @@
             window.dispatchEvent(new CustomEvent('db-echec'));
         }
     });
+    });   // fin de `_quandCetOngletALaMain`
 
     // Beforeunload : signaler si des écritures IDB sont en cours
     // Le returnValue donne au navigateur le temps de finir les transactions

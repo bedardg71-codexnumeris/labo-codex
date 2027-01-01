@@ -89,10 +89,10 @@ describe('« Clore » ouvre la fenêtre de clôture en trois étapes (1.293, lot
         expect(journal.appels).toEqual([['fenetre-de-cloture', 'h2099'], ['redessiner']]);
         expect(journal.notes).toEqual([['succes', 'Trimestre « Hiver fictif 2099 » clos.']]);
     });
-    it('clos avec effacement : la notification dit combien de fiches', async () => {
+    it('1.322 — plus d\'effacement à « Clore » : la notification ne parle plus de fiches', async () => {
         const { win, journal } = banc({ issueCloture: { clos: true, effaces: 2 } });
         await win.confirmerArchivage('h2099');
-        expect(journal.notes).toEqual([['succes', 'Trimestre « Hiver fictif 2099 » clos. Services adaptés et mesure d\'aide effacés de 2 fiches.']]);
+        expect(journal.notes).toEqual([['succes', 'Trimestre « Hiver fictif 2099 » clos.']]);
     });
     it('fenêtre fermée sans clore : rien n\'est dit, la bibliothèque ne bouge pas', async () => {
         const { win, journal } = banc({ issueCloture: { clos: false } });

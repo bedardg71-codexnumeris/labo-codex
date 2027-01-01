@@ -94,17 +94,20 @@ const etatEnBase = (page) => page.evaluate(({ CLOS, ACTIF }) => ({
 const fiches = (liste) => liste.map((f) => [f.da, f.sa, f.caf]);
 
 test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
-    test('⭐ garder le fichier, effacer, clore : le fichier vient du trimestre clos, l\'actif n\'est pas touché', async ({ page }) => {
+    test('⭐ garder le fichier, clore : le fichier vient du trimestre clos, les fiches et l\'actif ne sont pas touchés', async ({ page }) => {
         const fenetre = await ouvrirSurDeuxTrimestres(page);
         const clore = fenetre.locator('[data-cloture="clore"]');
 
-        // À l'ouverture : rien n'est décidé, « Clore » attend l'étape 1. 24 déc. 2026 : plus de case à l'étape 2,
-        // l'effacement est d'office et l'étape le dit.
+        // À l'ouverture : rien n'est décidé, « Clore » attend l'étape 1. 1.322 (1er janv. 2027, décision du 28 déc.) :
+        // « Clore » n'efface plus les services adaptés ni la mesure d'aide ; l'étape qui le disait est retirée.
         await expect(fenetre.locator('#cloture-titre')).toHaveText('Clore le trimestre « Automne 2031 »');
         await expect(clore).toBeDisabled();
         await expect(fenetre.locator('input[type="checkbox"]')).toHaveCount(0);
-        await expect(fenetre.locator('[data-cloture-note="efface-d-office"]')).toContainText('Clore efface ces deux renseignements');
-        await expect(fenetre.locator('[data-cloture-note="sans-fichier"]')).toBeHidden();
+        await expect(fenetre.locator('[data-cloture-note="efface-d-office"]')).toHaveCount(0);
+        await expect(fenetre.locator('[data-cloture-note="sans-fichier"]')).toHaveCount(0);
+        await expect(fenetre.locator('[data-etape="2"]')).toHaveCount(0);
+        await expect(fenetre).not.toContainText('effacés');
+        await expect(fenetre.locator('[data-cloture-note="attente-fichier"]')).toBeHidden();
 
         // 24 déc. 2026 — ÉTAPE 1 : les notes livrées dans Léa. La liste part de la note calculée gardée ; rien d'autre
         // ne s'offre tant qu'elle n'est pas confirmée.
@@ -191,7 +194,7 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         await expect(fenetre).toHaveCount(0);
         etat = await etatEnBase(page);
         expect(etat.archive).toBe(true);
-        expect(etat.clos).toEqual(ELEVES_CLOS.map((f) => [f.da, '', '']));
+        expect(etat.clos, '1.322 : les fiches gardent services adaptés et mesure d\'aide').toEqual(fiches(ELEVES_CLOS));
         expect(etat.actif).toEqual(fiches(ELEVES_ACTIFS));   // l'actif garde ses services adaptés
         // « Clore » a rangé la liste des notes livrées.
         expect(await page.evaluate((CLOS) => db.getSync(CLOS + '_notesLivrees', null), CLOS)).toEqual({
@@ -285,18 +288,21 @@ test.describe('1.293 lot D — clore un trimestre en trois étapes', () => {
         expect(etat.pseudonyme).toBe(null);
     });
 
-    test('⭐ refuser le fichier : la fenêtre dit que les deux renseignements ne seront gardés nulle part, puis les efface quand même', async ({ page }) => {
+    test('⭐ refuser le fichier : « Clore » s\'allume, et les fiches gardent les deux renseignements (1.322)', async ({ page }) => {
         const fenetre = await ouvrirSurDeuxTrimestres(page);
         await fenetre.locator('[data-cloture="confirmer-notes"]').click();
+        await expect(fenetre.locator('[data-cloture-note="attente-fichier"]')).toHaveText('Décide d\'abord du fichier : prépare-le, ou choisis de ne pas en garder.');
+        await expect(fenetre.locator('[data-cloture="clore"]')).toBeDisabled();
         await fenetre.locator('[data-cloture="refuser"]').click();
         await expect(fenetre.locator('.cloture-etat')).toHaveText('Aucun fichier gardé : c\'est ton choix.');
-        await expect(fenetre.locator('[data-cloture-note="sans-fichier"]')).toHaveText('Tu ne gardes pas de fichier anonymisé : ces deux renseignements ne seront gardés nulle part.');
+        await expect(fenetre.locator('[data-cloture-note="attente-fichier"]')).toBeHidden();
+        await expect(fenetre.locator('[data-cloture-note="sans-fichier"]')).toHaveCount(0);
         await page.screenshot({ path: test.info().outputPath('cloture-sans-fichier.png'), fullPage: false });
         await fenetre.locator('[data-cloture="clore"]').click();
         await expect(fenetre).toHaveCount(0);
         const etat = await etatEnBase(page);
         expect(etat.archive).toBe(true);
-        expect(etat.clos).toEqual(ELEVES_CLOS.map((f) => [f.da, '', '']));
+        expect(etat.clos, '1.322 : les fiches gardent services adaptés et mesure d\'aide').toEqual(fiches(ELEVES_CLOS));
         expect(etat.actif).toEqual(fiches(ELEVES_ACTIFS));
         // La bibliothèque redessinée range le trimestre parmi les clos.
         await expect(page.locator('#modalBibliothequeTrimestres')).toContainText('Clos');

@@ -199,7 +199,7 @@ async function annulerALaGarde(page) {
  * Le vrai geste : le menu Codex, « Mettre à jour le codex ». Rend ce qui s'est passé : les
  * écritures reçues par les poignées, et le nombre de fois où une destination a été demandée.
  */
-async function mettreAJourLeCodex(page, { copiesManquantes = false } = {}) {
+async function mettreAJourLeCodex(page, { copiesManquantes = false, apresInterruption = false } = {}) {
     const avant = await page.evaluate(() => ({ ecritures: window.__ecritures.length, destinations: window.__destinationsDemandees }));
     // Un rouge ou un orange reste jusqu'à son « OK » (#1224) et couvre le bouton Codex, en haut à droite : on le ferme,
     // comme on le ferait. ↻ 1.275.0 : l'en-tête colle en haut (#1239) ; avant, Playwright faisait glisser la page pour
@@ -215,6 +215,14 @@ async function mettreAJourLeCodex(page, { copiesManquantes = false } = {}) {
         return el.classList.contains('u-hide') ? null : el.textContent;
     });
     await page.locator('#codex-menu .codex-menu-item[data-action="Codex.actionEnregistrer"]').click();
+    if (apresInterruption) {
+        // 1.322 (constat C de l'audit du 1er janv. 2027) : après une ouverture arrêtée en route, la mise à jour
+        // ne s'écrit que sur un oui exprès ; la fenêtre le dit d'abord.
+        const retenue = page.locator('#overlay-ui-dialogue');
+        await expect(retenue.locator('.modal-titre')).toHaveText('Ouverture du codex interrompue', { timeout: 30000 });
+        await expect(retenue).toContainText('Mettre à jour le codex maintenant enregistrerait ce mélange.');
+        await retenue.getByRole('button', { name: 'Mettre à jour quand même', exact: true }).click();
+    }
     if (copiesManquantes) {
         // Des copies de l'espace n'ont pas de fichier : l'avertissement passe d'abord (banc
         // `codex-1012-avertissement`). Ici, on le traverse pour voir où le codex serait écrit.
@@ -318,7 +326,7 @@ test.describe('#1012 — le fichier d\'origine n\'est tenu qu\'après une ouvert
         // Ni A (dont les données ne sont plus celles de l'espace), ni B (ouvert à moitié). La liste
         // des copies de B est écrite, pas ses fichiers : la mise à jour passe par l'avertissement.
         expect(await neuf.page.evaluate(() => Codex.etat().handleFSAPI), 'aucun fichier tenu').toBe(false);
-        expect(await mettreAJourLeCodex(neuf.page, { copiesManquantes: true }), 'la mise à jour demande où écrire').toEqual(DEMANDE_OU_ECRIRE);
+        expect(await mettreAJourLeCodex(neuf.page, { copiesManquantes: true, apresInterruption: true }), 'la mise à jour demande où écrire').toEqual(DEMANDE_OU_ECRIRE);
         await neuf.contexte.close();
     });
 

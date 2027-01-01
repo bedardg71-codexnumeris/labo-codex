@@ -445,7 +445,7 @@ describe('E1 · (g) témoins : le banc rougit quand l\'archive ment', () => {
 
     it('une production de la corbeille oubliée : écart, et « Vérifier » dit la fiche non couverte', async () => {
         const banc = await archiver({ muter: { 'js/reserve-trimestre.js': (s) => s.replace(
-            "    ['fichiersTravaux', 'corbeilleFichiers'].forEach(function(liste) {\n        var v = donnees[trimestre + '_' + liste];",
+            "    LISTES_DE_FICHIERS.forEach(function(liste) {\n        var v = donnees[trimestre + '_' + liste];",
             "    ['fichiersTravaux'].forEach(function(liste) {\n        var v = donnees[trimestre + '_' + liste];") } });
         expect(ecarts(await lire(banc.blob))).toEqual(['fichier absent : FT_hc.pdf']);
         const { rapport } = await verifier(banc, banc.blob);
