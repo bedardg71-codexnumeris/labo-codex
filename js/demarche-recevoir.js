@@ -24,7 +24,7 @@
     const pl = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
     const MOTS = Object.freeze({
         titre: 'Recevoir les productions',
-        phrase: 'Range chaque production reçue sous le nom de son étudiant·e, évalue-la, puis rends ta rétroaction.',   // ↻ 1.320 : PROPOSÉ (la fin)
+        phrase: 'Range chaque production reçue sous le nom de son étudiant·e, évalue-la, puis rends ta rétroaction.',   // ↻ 1.320 : validé par Grégoire, 31 déc. 2026, 20 h 49 (la fin)
         enChantier: (nom) => `En cours : ${nom}`,
         prete: (nom) => `${nom} : tout est évalué`,
         autre: 'Recevoir une autre production',
@@ -33,11 +33,11 @@
             { id: 'deposer', titre: 'Les fichiers', texte: 'Choisis la production, puis dépose ce que tes étudiant·es t’ont remis.', lien: 'Commencer', lienFait: 'Ajouter des fichiers' },
             { id: 'classer', titre: 'Vérifier et classer', texte: 'Vérifie à qui est chaque production avant de l’importer.', lien: 'Vérifier', lienFait: 'Voir le classement' },
             { id: 'evaluer', titre: 'Évaluer', texte: 'Évalue les productions une à la fois et vois où tu en es.', lien: 'Évaluer', lienFait: 'Voir les évaluations' },
-            // 1.320 : PROPOSÉS, à valider
+            // 1.320 : validés par Grégoire, 31 déc. 2026, 20 h 49
             { id: 'rendre', titre: 'Rendre tes rétroactions', texte: 'Exporte tes rétroactions en PDF, puis remets-les à tes étudiant·es.', lien: 'Rendre', lienFait: 'Voir l’export' }
         ],
         // L'étape « Rendre tes rétroactions ». `rendreAide` et `remettre` : les phrases du parcours, validées par Grégoire le
-        // 19 nov. 2026 (étapes 8 et 9). Le reste : PROPOSÉ.
+        // 19 nov. 2026 (étapes 8 et 9). Le reste : validé par Grégoire, 31 déc. 2026, 20 h 49.
         rendre: 'Rends tes rétroactions',
         rendreAide: 'Seules les évaluations verrouillées partent. Chacun·e reçoit un PDF : sa production annotée et sa synthèse, ou sa synthèse seule s’il n’y a pas de fichier.',
         pretes: (n) => `${pl(n, 'rétroaction prête', 'rétroactions prêtes')} à rendre`,

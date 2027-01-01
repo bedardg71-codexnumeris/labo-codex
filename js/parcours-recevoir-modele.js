@@ -74,7 +74,7 @@
     var TEXTES = {
         objectif: "de décrire le chemin d'une production dans l'application, de sa remise à la rétroaction que tu rends",
         // PROPOSÉ (le panneau, le préalable manquant) : inchangé depuis le 17 nov.
-        refus: "Regarde d'abord l'exemple de « Préparer une production » : celui-ci reçoit ce qui est remis pour la production qu'on y crée.",   // 1.320, PROPOSÉ
+        refus: "Regarde d'abord l'exemple de « Préparer une production » : celui-ci reçoit ce qui est remis pour la production qu'on y crée.",   // 1.320, validé par Grégoire, 31 déc. 2026, 20 h 49
         // PROPOSÉ : inchangé depuis le 17 nov.
         choisirLeGroupe: "Choisis le deuxième groupe dans l'en-tête (ce modèle se joue sur lui)",
         etape1: {

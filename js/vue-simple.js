@@ -146,7 +146,7 @@
             production: 'Dans l’application, une production est tout ce que l’étudiant·e fait pour apprendre et que tu évalues : une rédaction, un calcul, une mesure sur le terrain, une manipulation en laboratoire ou une œuvre.',
             // PROPOSÉ par Claude Code (29 nov. 2026), à relire : le geste qui ramène des écrans « alternative » et « hybride » à l'écran des familles.
             retour: 'Revenir aux trois familles de pratiques',
-            // 1.320 (Grégoire, 31 déc. 2026, 19 h 10) : cette étape mène au parcours « Choisir ta pratique de notation ». Mots PROPOSÉS.
+            // 1.320 (Grégoire, 31 déc. 2026, 19 h 10) : cette étape mène au parcours « Choisir ta pratique de notation ». Mots validés par Grégoire, 31 déc. 2026, 20 h 49.
             parcours: 'Pour comparer les trois familles avant de choisir, sur une classe fictive :',
             parcoursLien: 'Voir le parcours « Choisir ta pratique de notation »'
         },

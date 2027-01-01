@@ -898,7 +898,7 @@
     }
 
     // ---------- Les exemples des démarches (1.320) ----------
-    // Mots PROPOSÉS, à valider par Grégoire.
+    // Mots validés par Grégoire, 31 déc. 2026, 20 h 49.
     var MOTS_EXEMPLE = {
         voir: 'Voir cet exemple',
         demarche: 'Ouvrir cette démarche',

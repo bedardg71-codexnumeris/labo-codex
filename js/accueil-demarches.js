@@ -53,7 +53,7 @@
 
     // 1.320 (tri des parcours, Grégoire, 31 déc. 2026, « Une démarche, et SOLO à part ») : « Automatiser tes commentaires »
     // quitte les parcours et devient une démarche. Elle garde le guide de l'ancien parcours (js/parcours-commentaires.js, ses
-    // bulles validées le 22 nov. 2026), lancé d'ici sur les vraies données. Ces mots-ci : PROPOSÉS, à valider.
+    // bulles validées le 22 nov. 2026), lancé d'ici sur les vraies données. Ces mots-ci : validés par Grégoire, 31 déc. 2026, 20 h 49.
     const MOTS_COMMENTAIRES = Object.freeze({
         phrase: 'Règle un critère qui compte ce que tu relèves, puis laisse l’application écrire le commentaire.',
         etapes: Object.freeze([

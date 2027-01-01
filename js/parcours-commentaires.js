@@ -31,7 +31,7 @@
     var CLE_CTX = 'parcoursCommentaires';
     var M = function () { return window.ParcoursMoteur; };
 
-    // ↻ 1.320 : « Évaluer une première production » n'est plus un parcours ; la démarche qui donne une production et sa grille. PROPOSÉ.
+    // ↻ 1.320 : « Évaluer une première production » n'est plus un parcours ; la démarche qui donne une production et sa grille. validé par Grégoire, 31 déc. 2026, 20 h 49.
     var REFUS = 'Commence par la démarche « Préparer une production » : il te faut une production et sa grille pour automatiser tes commentaires.';
 
     // ---------- Les bulles, mot pour mot (validées par Grégoire le 22 nov. 2026) ----------
@@ -1154,7 +1154,7 @@
 
     // PROPOSÉ par la session (22 nov. 2026), dans le moule du refus validé du parcours 7 (la suite, 1.7) : le panneau, sans le
     // « Je regarde » de « Recevoir » (la copie d'Antilope Vaillante n'est pas importée) ou sans la grille du modèle d'« Évaluer ».
-    var REFUS_MODELE = "Regarde d'abord l'exemple de « Recevoir les productions » : c'est là qu'on importe la production d'Antilope Vaillante, que cet exemple évalue.";   // 1.320, PROPOSÉ
+    var REFUS_MODELE = "Regarde d'abord l'exemple de « Recevoir les productions » : c'est là qu'on importe la production d'Antilope Vaillante, que cet exemple évalue.";   // 1.320, validé par Grégoire, 31 déc. 2026, 20 h 49
 
     var MATERIEL_MODELE = Object.freeze({
         grille: 'Grille générale à 4 critères',

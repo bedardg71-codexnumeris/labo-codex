@@ -21,6 +21,22 @@
 
     var CHANGELOG = [
         {
+            // 1.320 (1er janv. 2027 : demandes n° 433, 436, 439 et 440).
+            // Titre et lignes PROPOSÉS par l'assemblage le 1er janv. 2027, à valider par Grégoire.
+            version: '1.320',
+            couleur: 'vert',
+            titre: 'Des exemples dans tes démarches et des productions partagées au complet',
+            items: [
+                'Voir un exemple&nbsp;: six démarches te montrent leurs gestes dans la démonstration, avant que tu les fasses avec ta classe.',
+                'Recevoir les productions&nbsp;: une quatrième étape, «&nbsp;Rendre tes rétroactions&nbsp;», exporte en PDF les évaluations verrouillées.',
+                'Automatiser tes commentaires&nbsp;: une nouvelle démarche à ajouter à ton accueil. Tu règles un critère qui compte ce que tu relèves, puis Luciole écrit le commentaire.',
+                'Parcours assistés&nbsp;: il en reste cinq, ceux qui développent une approche. Les autres se trouvent maintenant dans les démarches et dans l’Aide.',
+                'Créer une pratique&nbsp;: l’assistant pose les mêmes questions que «&nbsp;Construire une note&nbsp;» et ne choisit plus rien à ta place.',
+                'Partager une production&nbsp;: le fichier emporte toutes ses consignes, son échelle et sa cartouche. La personne qui le reçoit doit avoir une Luciole à jour.',
+                'Aide&nbsp;: elle présente «&nbsp;Construire une échelle&nbsp;», «&nbsp;Planifier un cours&nbsp;» et les six guides à remettre à une IA.'
+            ]
+        },
+        {
             // 1.319 (31 déc. 2026 : demandes n° 369, 416 à 426, 428, 430, 432, 434 et 437, et le triangle des bibliothèques).
             // Titre et lignes VALIDÉS par Grégoire le 31 déc. 2026, 20 h 40 (Toronto), tels que soumis à 20 h 35.
             version: '1.319',
