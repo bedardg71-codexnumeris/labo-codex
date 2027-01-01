@@ -121,6 +121,7 @@
         'demarche|production': '/demarche/preparer-une-production',
         'demarche|recevoir': '/demarche/recevoir-les-productions',
         'demarche|classe': '/demarche/mettre-ta-classe-en-place',
+        'demarche|debuter': '/demarche/debuter-avec-luciole',
         'ortho|dossiers': '/ortho/dossiers',
         'ortho|un dossier': '/ortho/dossier',
         'ortho|processus': '/ortho/processus',

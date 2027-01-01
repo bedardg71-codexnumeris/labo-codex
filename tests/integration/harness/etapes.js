@@ -28,7 +28,8 @@ export async function versLEtape(page, etape) {
     if (await chaine.count()) await chaine.nth(ETAPES.indexOf(etape)).click();
     else {
         if (!await page.locator('#section-accueil').isVisible()) await versLAccueil(page);
-        if (!await page.locator('#aud').count()) await page.evaluate(() => window.AccueilDemarches.basculer('construire-une-note'));
+        // ↻ 31 déc. 2026 : un espace vide s'ouvre sur « Débuter avec Luciole » seule ; « Construire une note » s'y ajoute comme le ferait la personne.
+        if (!await page.locator('#aud [data-demarche="construire-une-note"]').count()) await page.evaluate(() => window.AccueilDemarches.basculer('construire-une-note'));
         await boutonDeLEtape(page, etape).click();
     }
     // ↻ 30 déc. 2026 : une étape rouvre la dernière vue choisie. Les bancs qui passent ici jugent la vue concise.
@@ -36,4 +37,19 @@ export async function versLEtape(page, etape) {
     await expect(page.locator(`#section-simple-${etape}`).or(concise).locator('visible=true').first()).toBeVisible();
     if (await concise.isVisible()) await concise.click();
     await expect(page.locator(`#section-simple-${etape}`)).toBeVisible();
+}
+
+/**
+ * ↻ 31 déc. 2026 : un espace vide s'ouvre sur « Débuter avec Luciole » seule (js/demarche-debuter.js). Les bancs qui jugent
+ * « Construire une note » depuis une première ouverture font d'abord ce que ferait la personne : l'ajouter, puis retirer la
+ * démarche de départ. L'accueil est alors celui d'avant ce jour, à l'octet près. Sans la démarche de départ, rien ne se fait.
+ */
+export async function commencerParLaNote(page) {
+    await page.waitForFunction(() => navigator.webdriver || !!document.querySelector('#aud'));   // l'accueil de départ est posé à son premier dessin
+    await page.evaluate(() => {
+        const A = window.AccueilDemarches, la = A.pur.rangees(A.lire());
+        if (!la.includes('debuter-avec-luciole')) return;
+        if (!la.includes('construire-une-note')) A.basculerHorsAccueil('construire-une-note');
+        A.retirer('debuter-avec-luciole');
+    });
 }

@@ -17,9 +17,11 @@
      Une démarche qui recommence à chaque objet (une grille) a de plus :
        parObjet       vrai : elle se replie sans attendre les dates, et ne pousse jamais l'agenda vers le bas
        titreReplie()  le nom de la rangée repliée (« ‹grille› est prête »)
+       fin()          le mot du bouton qui retire la démarche une fois finie (« Débuter avec Luciole ») ; elle se replie sans les dates
        enChantier()   vrai quand un objet est commencé ; `recommencer()` le laisse et repart ; `autre`, le mot de ce geste
 
-   DONNÉE : `demarchesAccueil` (globale), { version: 1, cartes: [identifiants] }. Seul écrivain : ce module, sur un geste,
+   DONNÉE : `demarchesAccueil` (globale), { version: 1, cartes: [identifiants] }. `debut: [gestes]` s'y ajoute pour « Débuter avec
+     Luciole » (31 déc. 2026) : la démo ouverte, les raccourcis gardés, l'Aide ouverte. Seul écrivain : ce module, sur un geste,
      et une fois à la première ouverture ou au passage depuis l'ancienne vue simple (`mettreEnPlace`). Absente : aucune
      démarche. Déplier ou replier à la main vaut pour la visite et ne s'écrit pas. Dans la démonstration, l'accueil est celui
      de la démo : le choix de la personne n'y est ni montré ni touché, et ce qu'on y change vaut pour la visite.
@@ -53,9 +55,23 @@
     const DP = () => window.DemarcheProduction;
     const DR = () => window.DemarcheRecevoir;
     const DCL = () => window.DemarcheClasse;
+    const DD = () => window.DemarcheDebuter;
     const faite = (etapes, id) => etapes.some((e) => e.id === id && e.faite);
 
     const DEMARCHES = Object.freeze([
+        // 31 déc. 2026 : « Débuter avec Luciole » (js/demarche-debuter.js), seule sur l'accueil d'un espace encore vide. Finie,
+        // elle se replie sous « Ton accueil est prêt » et offre de se retirer.
+        Object.freeze({
+            id: 'debuter-avec-luciole',
+            titre: 'Débuter avec Luciole',
+            phrase: () => DD().MOTS.phrase,
+            titreReplie: () => DD().MOTS.prete,
+            etapes: () => DD().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DD().aller(etape),
+            dates: () => false,
+            fin: () => DD().MOTS.fin
+        }),
         Object.freeze({
             id: 'construire-une-note',
             titre: 'Construire une note',
@@ -170,6 +186,7 @@
         })
     ]);
 
+    const DEBUTER = DEMARCHES[0].id, NOTE = DEMARCHES[1].id;
     const parId = (id) => DEMARCHES.find((d) => d.id === id) || null;
     const esc = (t) => echapperHtml(t == null ? '' : String(t));
 
@@ -181,11 +198,31 @@
         return cartes.filter((id, i) => typeof id === 'string' && id && cartes.indexOf(id) === i);
     }
 
-    /** Une démarche de plus (à la fin) ou de moins. Une démarche inconnue de cette version reste rangée. */
+    /** Les gestes faits dans « Débuter avec Luciole » (`debut`), sans doublon. */
+    function gestes(valeur) {
+        const faits = valeur && typeof valeur === 'object' && Array.isArray(valeur.debut) ? valeur.debut : [];
+        return faits.filter((g, i) => typeof g === 'string' && g && faits.indexOf(g) === i);
+    }
+
+    /** Ce qui se range : les démarches, et les gestes de « Débuter avec Luciole » quand il y en a. */
+    function aRanger(cartes, faits) {
+        return faits.length ? { version: 1, cartes, debut: faits } : { version: 1, cartes };
+    }
+
+    /** Une démarche de plus (à la fin) ou de moins. Une démarche inconnue de cette version reste rangée ; les gestes aussi. */
     function avecOuSans(valeur, id) {
         const cartes = rangees(valeur);
-        return { version: 1, cartes: cartes.includes(id) ? cartes.filter((x) => x !== id) : [...cartes, id] };
+        return aRanger(cartes.includes(id) ? cartes.filter((x) => x !== id) : [...cartes, id], gestes(valeur));
     }
+
+    /** Un geste de plus, une seule fois. */
+    const avecLeGeste = (valeur, geste) => aRanger(rangees(valeur), [...gestes(valeur).filter((g) => g !== geste), geste]);
+
+    /**
+     * La démarche de départ : « Débuter avec Luciole » à la toute première ouverture (rien de choisi, rien de bâti) ; « Construire
+     * une note » pour qui vivait dans l'ancienne vue simple, et connaît donc déjà Luciole (Grégoire, 31 déc. 2026, 14 h 31).
+     */
+    const depart = ({ choix, marque, vide }) => (vide && choix !== 'simple' && marque !== 'simple' ? DEBUTER : NOTE);
 
     /** La première étape qui n'est pas faite : elle porte le seul bouton plein. */
     const prochaine = (etapes) => (etapes.find((e) => !e.faite) || {}).id || '';
@@ -216,8 +253,9 @@
         let choix = null;
         try { choix = window.localStorage.getItem(D.CLE_CHOIX); } catch (e) { /* stockage refusé : aucun choix */ }
         const pilote = typeof navigator !== 'undefined' && navigator.webdriver === true;
-        if (!D.accueilAllege({ choix, vide: D.applicationVide(db.getSync('trimestres', [])), marque: db.getSync(D.CLE_MARQUE, null), pilote })) return;
-        ecrire(avecOuSans(null, DEMARCHES[0].id), { discret: true });
+        const vide = D.applicationVide(db.getSync('trimestres', [])), marque = db.getSync(D.CLE_MARQUE, null);
+        if (!D.accueilAllege({ choix, vide, marque, pilote })) return;
+        ecrire(avecOuSans(null, depart({ choix, marque, vide })), { discret: true });
         if (window.AccueilOutils) window.AccueilOutils.poserLeDepartAllege();
         if (window.VuesEcrans) window.VuesEcrans.mettreEnPlace();
     }
@@ -230,8 +268,9 @@
      */
     async function apresOuvertureDUnCodex(fichier) {
         if (enDemo()) return;
-        const depart = avecOuSans(null, DEMARCHES[0].id);
-        if (!(CLE in fichier) && String(rangees(lire())) === String(depart.cartes)) await db.remove(CLE);
+        const pose = lire();
+        const dOffice = rangees(pose).length === 1 && [DEBUTER, NOTE].includes(rangees(pose)[0]) && !gestes(pose).length;
+        if (!(CLE in fichier) && dOffice) await db.remove(CLE);
         if (window.AccueilOutils) await window.AccueilOutils.apresOuvertureDUnCodex(fichier);
         if (window.VuesEcrans) await window.VuesEcrans.apresOuvertureDUnCodex(fichier);
     }
@@ -278,8 +317,9 @@
         const maillons = etapes.map((e) => `<li class="aud-maillon${e.faite ? ' aud-etape--faite' : ''}"><button type="button" class="aud-maillon-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + e.id)}">
             <span class="aud-rang">${e.faite ? COCHE : ''}</span><span>${esc(e.titre)}${e.etat ? ` <span class="aud-maillon-etat">${esc(e.etat)}</span>` : ''}${e.faite ? '<span class="u-lecteur-ecran">, faite</span>' : ''}</span></button></li>`).join('');
         const suite = demarche.parObjet ? boutonAutreHTML(demarche, 'btn-neutre')
+            : demarche.fin ? `<button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.retirer" data-param="${esc(demarche.id)}">${esc(demarche.fin())}</button>`
             : `<button type="button" class="btn btn-principal aud-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + demarche.suite.etape)}">${esc(demarche.suite.mot())}</button>`;
-        return `${pastilleHTML(demarche)}<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.parObjet ? demarche.titreReplie() : demarche.titre)}</h3>
+        return `${pastilleHTML(demarche)}<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titreReplie ? demarche.titreReplie() : demarche.titre)}</h3>
                 <span class="aud-gestes">${boutonPliHTML(demarche, false)}${suite}</span></div>
             <ol class="aud-maillons">${maillons}</ol>`;
     }
@@ -295,7 +335,7 @@
         let toutesRepliables = true;
         const blocs = montrees.map((d) => {
             const etapes = d.etapes();
-            const pliable = (datesPosees || !!d.parObjet) && d.enRoute(etapes);
+            const pliable = (datesPosees || !!d.parObjet || !!d.fin) && d.enRoute(etapes);
             if (!pliable && !d.parObjet) toutesRepliables = false;
             const repliee = pliable && !deplis.has(d.id);
             return `<div${repliee ? ' class="aud-demarche--repliee"' : ''} data-demarche="${esc(d.id)}">${repliee ? replieeHTML(d, etapes) : ouverteHTML(d, etapes, pliable, datesPosees)}</div>`;
@@ -344,7 +384,7 @@
     function changer(id) {
         const avant = rangees(lire());
         window.AccueilOutils.noterPourAnnuler(() => {
-            ecrire({ version: 1, cartes: avant }, { geste: GESTE });
+            ecrire(aRanger(avant, gestes(lire())), { geste: GESTE });
             redessiner('[data-to="annuler"]');
             if (avant.includes(id)) montrer(id);
         });
@@ -363,6 +403,18 @@
         redessiner(`.aud-puce[data-param="${id}"]`);
         if (rangees(lire()).includes(id)) montrer(id); else direRetiree(id);
         window.mesurerGesteSi?.(rangees(lire()).includes(id), 'Démarche ajoutée');
+    }
+
+    /* ---------- Pour « Débuter avec Luciole » (js/demarche-debuter.js), hors de l'accueil ---------- */
+
+    /** Une démarche de plus ou de moins, choisie dans l'étape 2. */
+    function basculerHorsAccueil(id) {
+        if (parId(id)) ecrire(avecOuSans(lire(), id), { geste: GESTE });
+    }
+
+    /** Un geste de la démarche vient d'être fait ; déjà rangé, rien ne s'écrit. */
+    function noterDebut(geste) {
+        if (!gestes(lire()).includes(geste)) ecrire(avecLeGeste(lire(), geste), { discret: true });
     }
 
     /** Par le « − » de la démarche : la page ne bouge pas, le focus passe à la démarche qui reste, sinon à « Terminé ». */
@@ -406,5 +458,5 @@
         if (demarche) demarche.poserLesDates();
     }
 
-    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, retirer, plier, ouvrir, recommencer, poserLesDates, pur: { rangees, avecOuSans, prochaine } };
+    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, lire, debut: () => gestes(lire()), noterDebut, basculerHorsAccueil, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, retirer, plier, ouvrir, recommencer, poserLesDates, pur: { rangees, gestes, avecOuSans, avecLeGeste, depart, prochaine } };
 })();
