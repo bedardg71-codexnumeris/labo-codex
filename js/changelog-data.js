@@ -21,6 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.321 (1er janv. 2027 : demandes n° 442 à 445).
+            // Titre et lignes PROPOSÉS à Grégoire le 1er janv. 2027, PAS ENCORE VALIDÉS.
+            version: '1.321',
+            couleur: 'vert',
+            titre: 'Tes appréciations côte à côte et un thème qui suit ton appareil',
+            items: [
+                'Bilan, appréciation de l’enseignement&nbsp;: un encadré t’avertit tant que ton fichier est lu sans être enregistré.',
+                'Classer les questions&nbsp;: les questions de l’appréciation se trient selon les réponses de tes élèves. Tu peux laisser des sections hors du classement.',
+                'Comparer les appréciations&nbsp;: un nouvel onglet du bilan met côte à côte celles de deux à quatre groupes, question par question.',
+                'Activités marquantes&nbsp;: c’est le nouveau nom de l’onglet «&nbsp;Parcours&nbsp;» du bilan, pour ne plus le confondre avec les parcours assistés.',
+                'Suivi&nbsp;: «&nbsp;Cheminement&nbsp;» quitte le Labo et se trouve maintenant dans Suivi. «&nbsp;Services d’aide&nbsp;» s’ouvre par le menu, en haut à droite.',
+                'Thème&nbsp;: un bouton, à gauche du groupe actif, passe du clair au sombre. Dans les réglages, «&nbsp;Automatique&nbsp;» suit ton appareil.'
+            ]
+        },
+        {
             // 1.320 (1er janv. 2027 : demandes n° 433, 436, 439 et 440).
             // Titre et lignes VALIDÉS par Grégoire le 1er janv. 2027, 7 h 38 (Toronto), tels que soumis.
             version: '1.320',
