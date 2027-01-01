@@ -20,7 +20,7 @@
        de départ », « Terminé ». Au clavier : flèches, Suppr, Échap.
 
    CE QUI EST ÉCRIT (un seul écrivain, ce module) :
-     - `outilsAccueil` (clé globale, dans le codex) : `{ version: 1, cartes: [identifiants] }`.
+     - `outilsAccueil` (clé globale, dans le codex) : `{ version: 1, cartes: [identifiants] }`, et `sansRecents: true` quand la personne a caché les récents.
        Absente ou illisible : les huit cartes de départ. À la première ouverture (et
        au passage depuis l'ancienne vue simple), deux cartes s'y rangent (`poserLeDepartAllege`). Une carte dont l'écran n'existe plus est
        ignorée à l'affichage et reste rangée ;
@@ -90,6 +90,9 @@
     const MOTS = {
         titre: 'Tes raccourcis', personnaliser: 'Personnaliser', termine: 'Terminé', annuler: 'Annuler', depart: 'Raccourcis de départ',
         recent: 'Récent', retirer: 'Retirer', garder: 'Garder',
+        // 31 déc. 2026 (Grégoire, 20 h 08) : les récents se cachent, si on le souhaite. PROPOSÉS, à valider.
+        recents: 'Montrer mes raccourcis récents', recentsAide: 'Les deux derniers outils ouverts paraissent avant tes raccourcis, marqués « Récent ».',
+        recentsMontres: 'Raccourcis récents montrés', recentsCaches: 'Raccourcis récents cachés',
         banque: 'Personnaliser ton accueil',
         raccourcis: 'Raccourcis (ouvrir directement un outil)',
         banqueAide: 'Touche un raccourci pour l’ajouter à la fin des tiens, ou garde le doigt dessus un instant et glisse-le à sa place.',
@@ -149,6 +152,9 @@
         return sansDoublons(valeur.cartes);
     }
 
+    /** Les récents sont-ils cachés ? Un choix de la personne (`sansRecents: true`), rangé avec ses raccourcis ; sinon ils paraissent. */
+    const sansLesRecents = (valeur) => !!valeur && typeof valeur === 'object' && valeur.sansRecents === true;
+
     /** Les cartes choisies à montrer : celles qui sont rangées (sinon les huit de départ) et dont l'écran existe. */
     function choisies(valeur, parId) {
         return (nettoyer(valeur) || DEPART).filter((id) => parId.has(id));
@@ -173,7 +179,8 @@
     /** Ce qui se range : les cartes montrées, puis celles qui étaient rangées et dont l'écran n'existe plus (gardées). */
     function ranger(visibles, valeur, parId) {
         const inconnues = (nettoyer(valeur) || []).filter((id) => !parId.has(id) && !visibles.includes(id));
-        return { version: 1, cartes: [...visibles, ...inconnues] };
+        const cartes = [...visibles, ...inconnues];
+        return sansLesRecents(valeur) ? { version: 1, cartes, sansRecents: true } : { version: 1, cartes };
     }
 
     /** Un écran de plus dans les récents : en tête, sans doublon, douze au plus. */
@@ -236,6 +243,7 @@
     let groupes = [];          // la banque, relue à chaque dessin
     let parId = new Map();
     let choix = [];            // les cartes choisies montrées, dans l'ordre
+    let recentsCaches = false; // le choix de cacher les récents (`sansRecents`)
     let reglage = false;
     let passe = [];            // « Annuler » : de quoi défaire chaque geste, le dernier au bout
     let glisse = null;         // le glissement en cours
@@ -254,17 +262,19 @@
         groupes = banqueCourante();
         parId = index(groupes);
         choix = choisies(lireRange(), parId);
+        recentsCaches = sansLesRecents(lireRange());
     }
 
     /** Écrit le choix s'il diffère de ce qui est rangé. Une écriture refusée se dit par le témoin ; l'écran revient à ce qui est rangé. */
     function enregistrer() {
         const range = lireRange();
         const aEcrire = ranger(choix, range, parId);
-        if (JSON.stringify(nettoyer(range) || DEPART) === JSON.stringify(aEcrire.cartes)) return true;
+        if (recentsCaches) aEcrire.sansRecents = true; else delete aEcrire.sansRecents;
+        if (JSON.stringify(nettoyer(range) || DEPART) === JSON.stringify(aEcrire.cartes) && sansLesRecents(range) === recentsCaches) return true;
         let ok = false;
         try { ok = window.sauvegarderDonneesSelonMode(CLE, aEcrire, { geste: GESTE }) !== false; }
         catch (e) { console.warn('[Tes raccourcis] écriture impossible', e); }
-        if (!ok) { passe = []; choix = choisies(lireRange(), parId); }
+        if (!ok) { passe = []; choix = choisies(lireRange(), parId); recentsCaches = sansLesRecents(lireRange()); }
         return ok;
     }
 
@@ -276,7 +286,7 @@
 
     /** Un codex sans choix d'outils vient d'être ouvert : les deux outils posés d'office sur cet appareil s'en vont. */
     async function apresOuvertureDUnCodex(fichier) {
-        if (enDemo() || CLE in fichier || String(nettoyer(lireRange())) !== String(DEPART_ALLEGE)) return;
+        if (enDemo() || CLE in fichier || sansLesRecents(lireRange()) || String(nettoyer(lireRange())) !== String(DEPART_ALLEGE)) return;
         await db.remove(CLE);
     }
 
@@ -300,7 +310,7 @@
 
     /** Les cases à montrer, dans l'ordre : [clé, carte, récente]. */
     function casesAffichees() {
-        const recentes = recentesAffichees(lireRecents(), choix, parId);
+        const recentes = recentsCaches ? [] : recentesAffichees(lireRecents(), choix, parId);
         return [...recentes.map((id) => ['r:' + id, parId.get(id), true]), ...choix.map((id) => ['c:' + id, parId.get(id), false])];
     }
 
@@ -315,7 +325,8 @@
             <h3 class="auj-to-banque-titre" id="auj-to-banque-titre">${MOTS.banque}</h3>
             ${window.AccueilDemarches ? window.AccueilDemarches.banqueHTML() : ''}
             <h4 class="auj-to-banque-genre">${MOTS.raccourcis}</h4>
-            <p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p>${sections}</section>`;
+            <p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p>${sections}
+            <button type="button" class="auj-to-option" role="switch" aria-checked="${!recentsCaches}" data-to="recents"><span class="assistance-interrupteur" aria-hidden="true"></span><span class="auj-to-option-mots"><span class="auj-to-option-nom">${MOTS.recents}</span><span class="auj-attenue">${MOTS.recentsAide}</span></span></button></section>`;
     }
 
     function boutonReglageHTML() {
@@ -400,6 +411,7 @@
         vide.hidden = choix.length > 0;
         vide.textContent = reglage ? MOTS.videReglage : MOTS.vide;
         r.querySelector('[data-to="annuler"]').disabled = passe.length === 0;
+        r.querySelector('[data-to="recents"]').setAttribute('aria-checked', String(!recentsCaches));
         r.querySelectorAll('.auj-to-puce').forEach((p) => {
             const la = choix.includes(p.getAttribute('data-id'));
             if (p.getAttribute('aria-disabled') === String(la)) return;
@@ -478,6 +490,16 @@
         appliquer(ajouter(choix, id), MOTS.ajoutee(titreDe(id)));
     }
 
+    /** Montre ou cache les récents : rangé aussitôt, défait par « Annuler » ; l'interrupteur garde le focus. */
+    function basculerLesRecents() {
+        const avant = recentsCaches;
+        passe.push(() => { recentsCaches = avant; enregistrer(); rendre(); });
+        recentsCaches = !avant;
+        enregistrer();
+        rendre();
+        avis(recentsCaches ? MOTS.recentsCaches : MOTS.recentsMontres);
+    }
+
     function annuler() {
         if (!passe.length) return;
         passe.pop()();
@@ -487,6 +509,7 @@
     const GESTES_DE_BOUTON = {
         reglage: () => mode(!reglage),
         annuler,
+        recents: basculerLesRecents,
         depart: () => appliquer(DEPART.filter((id) => parId.has(id))),
         retirer: (id) => retirerCarte(id),
         garder: (id) => ajouterCarte(id),
@@ -726,6 +749,6 @@
         enReglage: () => reglage, avis,
         noterPourAnnuler: (defaire) => { passe.push(defaire); },
         CLE, CLE_RECENTS, DELAI_RECENT, DEPART, DEPART_ALLEGE, poserLeDepartAllege, apresOuvertureDUnCodex, FICHES, MOTS, ANCIENS,
-        pur: { banque, index, nettoyer, choisies, recentesAffichees, deplacer, retirer, ajouter, ranger, noterRecent, idDeLEcran, estLAccueil }
+        pur: { banque, index, nettoyer, sansLesRecents, choisies, recentesAffichees, deplacer, retirer, ajouter, ranger, noterRecent, idDeLEcran, estLAccueil }
     };
 })();

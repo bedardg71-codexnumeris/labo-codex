@@ -275,6 +275,12 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .auj-to-banque-genre { font-size: var(--taille-controle); font-weight: 700; color: var(--texte-principal); margin: 20px 0 4px; }
 .auj-to-banque-genre ~ .auj-to-banque-genre { margin-top: 32px; }
 .auj-to-banque-onglet { font-size: var(--taille-petit); font-weight: 600; color: var(--texte-secondaire); margin: 18px 0 8px; }
+/* « Montrer mes raccourcis récents » (31 déc. 2026) : l'interrupteur du menu (css/parcours.css), à la couleur de l'accueil. */
+.auj-to-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 24px 0 0; padding: 8px 12px; font: inherit; text-align: start; color: var(--texte-principal); cursor: pointer; background: none; border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px); }
+.auj-to-option:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.auj-to-option-mots { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.auj-to-option-nom { font-weight: 700; font-size: var(--taille-controle); }
+.auj-to-option[aria-checked="true"] > .assistance-interrupteur::before { background: var(--accent-primaire); }
 .auj-to-puces { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .auj-to-puce {
     display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 8px 12px;
