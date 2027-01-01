@@ -41,3 +41,17 @@ Contenu, sur `assemblage/1.319.0-2026-12-31` (sommet : le sha donné au lancemen
 - Réunion : conflits dans `css/vue-simple.css` (styles de trois démarches, les deux côtés gardés) et dans cinq bancs (imports ; comptes : 8 écrans de démarche, 9 démarches). Jetons d'index.html fusionnés un par un. Cinq fichiers servis changés sans jeton neuf par leurs branches en ont reçu un (`temoin-enregistrement`, `cartouches`, `grilles`, `bibliotheque-ui`, `accompagnement`).
 - Skills : les six textes déclarés définitifs par Grégoire le 31 déc., 20 h 29, sans « (ébauche) ». Celui du plan de cours garde « (ébauche) » et « À l'essai » (20 h 40).
 - Vitest entier vert sur `f095c081b` : 18 087.
+- Chromium : les 44 bancs touchés, joués ici. 42 verts ; deux rouges connus, propres à Chromium : `bibliotheque-ia:230` (43,9999 px au lieu de 44) et `vue-simple-modeles-actuels-epingles:142` (un soixante-quatrième de pixel).
+- WebKit de Linux, suite entière (GitHub, passage 53070087991, sur `f095c081b`) : 3 120 verts. Aucun défaut de l'application trouvé. Chaque rouge est trié :
+  - Déjà rouges au passage de la 1.317.0 : `exporter-des-travaux-une-carte-895`, `exports-2026-12-01:58`, `lot-j0-bis:434`, `je-regarde-recevoir:106`, `nettoyage-sans-perte-892`, `notifications-pile-1224:14`, `parcours-je-regarde-2026-11-16:297`, `planif-modele-ia-963:85`, `tampons-observation-lot-1-regler:242` et `:504`.
+  - Rouges aussi sur `main` avec Playwright 1.66.1, sous Linux : `tableau-blanc-planche` (film lu blanc ; `:218` rejoué sur `main`), `tableau-blanc-export` (même lecture du film ; `:126` et `:200` rejoués sur `main`), `evaluation-lot-2026-11-27:204` (l'onglet reste à `about:blank`). La suite de la PR 369 était sans rouge sur le Mac avec cette version : un rouge ici, sur le Mac, serait donc NEUF.
+  - `codex-de-depart-2026-11-20:51` : le rappel de sauvegarde s'ouvre avant le clic quand la machine est lente. Même rouge sur `main`, un cas ou l'autre selon le passage.
+  - Une fois rouge, puis vert à la reprise : `gel-etape-7:37` (9 sur 9 ici), `descripteurs-niveaux-grille:150`, `1085-labo-neuf-ecarts:65` (969 px au lieu de 970), `tableau-blanc-pointeur:238` (film pas encore arrêté après 9 s). Cause non établie.
+
+## Bancs accordés après `f095c081b` (aucun fichier de l'application n'y change, sauf le jeton et un commentaire de `js/changelog-data.js`)
+
+- `e1-archiver-trimestre` et `lot-a2-verifier-archive` : la date « 1er janvier 2027 » est admise. Sans cela, ces deux bancs rougissaient dès minuit, le 1er du mois.
+- `planifier-un-cours-2026-12-31:209` : l'essai attend que la carte soit chargée (100 ms après l'affichage) ; il enregistrait une mémoire vide. Aucun geste de l'application n'enregistre à ce moment-là.
+- `tableau-blanc-palette:211` : l'essai attend que l'image du signe soit peinte.
+
+APRÈS MINUIT : si un banc rougit à cause de la date (1er janvier, année 2027), compare avec `main` au même moment avant de conclure.

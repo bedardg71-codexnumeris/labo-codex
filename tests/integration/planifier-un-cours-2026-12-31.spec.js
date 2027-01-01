@@ -211,6 +211,8 @@ test('la carte ouverte en mémoire ne remet pas l’état d’avant', async ({ p
     await page.evaluate(() => { window.DemarcheCarte.aller('depart'); return window.DemarcheCarte.garderCelleCi(); });
     await bouton(ecran(page), 'Ouvrir la carte complète').click();
     await expect(page.locator('#conception-carte .dg-tete')).toBeVisible();
+    // La carte se charge 100 ms après l'affichage (navigation.js) : sans cette attente, l'essai enregistrait une mémoire vide.
+    await expect.poll(() => page.evaluate(() => window.planificationCarte.etat.noeuds.size)).toBe(4);
     await page.evaluate(() => window.DemarcheCarte.aller('depart'));
     await page.locator('#dk-titre-1').fill('Titre neuf');
     await page.locator('#dk-titre-1').press('Tab');

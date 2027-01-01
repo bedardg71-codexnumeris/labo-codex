@@ -143,7 +143,7 @@ test.describe('Lot A2 — « Vérifier » une archive depuis l\'écran Archives 
             const ok = await verifierParLeBouton(page, archive.dossier, fichier);
             expect(ok.titre).toBe('Archive vérifiée');
             expect(ok.message).toBe('Les 3 productions sont présentes et intactes, et les données concordent.');
-            await expect(tableau(page)).toContainText(/Vérifiée le \d{1,2} \S+ \d{4}/);
+            await expect(tableau(page)).toContainText(/Vérifiée le (?:1er|\d{1,2}) \S+ \d{4}/);
             expect(await tableau(page).innerText()).not.toContain('Non vérifiée');
             const retenu = await page.evaluate((d) => db.getSync('_manifesteReserve').archives[d].verification, archive.dossier);
             expect(retenu).toMatchObject({ etat: 'verifiee', nombre_copies: 3, uuid: archive.uuid });
@@ -154,7 +154,7 @@ test.describe('Lot A2 — « Vérifier » une archive depuis l\'écran Archives 
             await page.waitForLoadState('domcontentloaded');
             await attendreApplication(page);
             await rafraichirTableau(page);
-            await expect(tableau(page)).toContainText(/Vérifiée le \d{1,2} \S+ \d{4}/);
+            await expect(tableau(page)).toContainText(/Vérifiée le (?:1er|\d{1,2}) \S+ \d{4}/);
 
             // 4. Un octet altéré dans une copie (la structure du ZIP reste valide : la copie est rangée telle quelle).
             const u8 = readFileSync(fichier);

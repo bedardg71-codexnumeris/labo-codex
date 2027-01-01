@@ -224,7 +224,7 @@ test.describe('E1 — « Archiver le trimestre… » depuis la bibliothèque des
             const ok = await verifierParLeBouton(page, 'h2032-trimestre', fichier);
             expect(ok.titre).toBe('Archive vérifiée');
             expect(ok.message).toBe('Les 3 productions et les données du trimestre sont présentes et intactes.');
-            await expect(ligne).toContainText(/Vérifiée le \d{1,2} \S+ \d{4}/);
+            await expect(ligne).toContainText(/Vérifiée le (?:1er|\d{1,2}) \S+ \d{4}/);
             await expect(ligne.locator('[data-action="ReserveRevenir.actionFaireRevenir"]')).toHaveCount(0);
 
             // 6. Un octet altéré dans la copie de la corbeille.

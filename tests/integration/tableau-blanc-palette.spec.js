@@ -231,7 +231,8 @@ test.describe('Tableau blanc, lot E2-a · la palette de signes', () => {
         const b = await boiteDe(page, pose.id);
         expect(Math.abs((b[0] + b[2]) / 2 - milieu[0])).toBeLessThan(2);
         expect(Math.abs((b[1] + b[3]) / 2 - milieu[1])).toBeLessThan(2);
-        expect(await peint(page, 'images')).toBeGreaterThan(200);
+        // L'image d'un signe se décode avant d'être peinte : on attend le dessin, pas la pose.
+        await expect.poll(() => peint(page, 'images')).toBeGreaterThan(200);
 
         await choisirCollection(page, 'Chimie');
         expect(await tetes(page)).toContain('Mes signes');
