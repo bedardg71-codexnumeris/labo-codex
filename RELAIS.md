@@ -9,7 +9,7 @@
 
 ## 1ER JANV. 2027, 2 H (Claude Code, nuage) : **1.319.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `fdbe116a2`
 
-Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.319.0.md` (Grégoire, 31 déc., 20 h 41 : mise en ligne si Safari est vert ; Nouvelles validées à 20 h 40). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.319.0.md`. Fusion `222ddba86`, build 1231-2033. ⚠ La version suivante (1.320) part de ce `main`.
+Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.319.0.md` (Grégoire, 31 déc., 20 h 41 : mise en ligne si Safari est vert ; Nouvelles validées à 20 h 40). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.319.0.md`. Fusion `222ddba86`, build 1231-2033. Netlify `6b375135`, 2 h 10. ⚠ La version suivante (1.320) part de ce `main`.
 
 - **Contenu** : « Débuter avec Luciole » (424) ; démarches « Construire une échelle » (416) et « Planifier un cours » (418), résumé et jetons dans « Construire une note » (417) ; raccourcis de l'accueil (419, 437) ; tableau blanc, lot E (423, 426, 428, 430, 434) ; six skills définitifs et le skill du plan de cours, à l'essai (420) ; triangle des bibliothèques (438) ; #629 (421), #1428 (422), #1429 (432) ; essais (369, 425).
 - **PAS dedans** : 433 (#616, essais), 436 (#329), 439 (tri des parcours), pour la 1.320.
