@@ -278,7 +278,7 @@ describe('1.293 lot C : le codex data anonymisé', () => {
                 // d'un fichier ne se confonde pas avec celle d'un autre. RUPTURE : sans le nombre, l'essai rougit.
                 expect(e.surnom).toMatch(/^\p{L}+ \p{L}+ [1-9]\d$/u);
             });
-            expect(s.document.metadata.anonymisation.version).toBe('1.2');   // ↻ 28 déc. 2026 : la carte d'alignement, les réglages de la pratique, les témoins de calcul
+            expect(s.document.metadata.anonymisation.version).toBe('1.3');   // ↻ 28 déc. 2026 : la carte d'alignement, les réglages de la pratique, les témoins de calcul
             const { animaux, qualites } = api.surnomsPossibles();
             expect(animaux.length * qualites.length).toBeGreaterThan(3000);
         });
