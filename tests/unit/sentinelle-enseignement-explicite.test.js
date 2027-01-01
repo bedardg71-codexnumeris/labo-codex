@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
-import { tranche } from './_helpers/tranche.js';
+import { tranche, elementsHtml, texteHtml } from './_helpers/tranche.js';
 
 // ENSEIGNEMENT EXPLICITE — les étapes deviennent des nœuds (7 août 2026).
 //
@@ -171,11 +171,13 @@ describe('Palette · les descriptions sont devenues les titres', () => {
         // une assertion qui ne varie pas dans une boucle est un faux-vert qui
         // s'ignore.
         for (const titre of ['Intention curriculaire', 'Types de connaissances', 'Déroulement', 'Vérification', 'Organisation']) {
-            expect(sourceIndex, titre).toMatch(
-                // #444 : <div> → <button> d'accordéon. Le titre et son
-                // infobulle restent les invariants ; le conteneur ne l'est pas.
-                new RegExp('planif-palette-zone-label"[^>]*data-tooltip="planif-[a-z-]+"[^>]*>[\\s\\S]{0,80}?' + titre)
-            );
+            // #444 : <div> → <button> d'accordéon. Le titre et son
+            // infobulle restent les invariants ; le conteneur ne l'est pas.
+            // #616 : le titre est lu DANS l'étiquette, plus « à 80 caractères » de sa balise.
+            expect(
+                elementsHtml(sourceIndex, /planif-palette-zone-label"[^>]*data-tooltip="planif-[a-z-]+"/).some((e) => texteHtml(e).includes(titre)),
+                titre
+            ).toBe(true);
         }
     });
 

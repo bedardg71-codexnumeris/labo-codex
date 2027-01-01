@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { elementHtml } from './_helpers/tranche.js';
 
 // =======================================================================
 // SENTINELLE #478 — le parcours de rentrée (CT-28 b et c), 13 sept. 2026
@@ -72,7 +73,8 @@ describe('#478 B — le refus d\'un menu vide dit où naît un groupe', () => {
     });
 
     it('l\'accordéon nommé existe à l\'écran sous ce libellé exact', () => {
-        expect(index).toMatch(/id="accordeon-groupe-etudiants"[\s\S]{0,400}<\/span> Groupe d'étudiant·es\s*<\/h3>/);
+        // #616 : le libellé est celui du PREMIER titre de l'accordéon, plus « à 400 caractères » de son identifiant.
+        expect(elementHtml(elementHtml(index, 'id="accordeon-groupe-etudiants"'), /^<h3\b/)).toMatch(/<\/span> Groupe d'étudiant·es\s*<\/h3>/);
     });
 
     it('menu garni sans choix : le refus d\'avant est conservé (lot E2 : par le témoin, au tutoiement)', () => {

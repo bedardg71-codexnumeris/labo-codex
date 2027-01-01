@@ -110,7 +110,7 @@ describe('sentinelle · libellés Créer/Enregistrer de l\'assemblage (#306 Lot 
         // (décision du 29 mai : modèle « ajout immédiat » conservé).
         // ↻ Lot E2 (D3) : Horaire — « Créer l'horaire » en création seulement, plus de bouton en édition.
         expect(suitDansLaFonction(horaires, /titre\.textContent = 'Nouvel horaire';/, /rendreModeFicheHoraireV2\(true\);/)).toBe(true);   // #616 : ordre dans la fonction, plus une distance
-        expect(suitDansLaFonction(horaires, /titre\.textContent = 'Modifier l\\'horaire';/, /rendreModeFicheHoraireV2\(false\);/), "titre\\.textContent = 'Modifier l\\\\'horaire';[\\s\\S]{0,120}ren").toBe(true);   // #616 : ordre dans la fonction, plus une distance
+        expect(suitDansLaFonction(horaires, /titre\.textContent = 'Modifier l\\'horaire';/, /rendreModeFicheHoraireV2\(false\);/)).toBe(true);   // #616 : ordre dans la fonction, plus une distance
         expect(horaires).not.toContain('v2-btnTexteHoraire');   // le sous-formulaire de séance garde le sien
         // ↻ Lot E2 (D3) : Groupe-cours — « Créer le groupe-cours » en création seulement.
         expect(suitDansLaFonction(gc, /titre\.textContent = 'Nouveau groupe-cours';/, /rendreModeFicheGroupeCoursV2\(true\);/)).toBe(true);   // #616 : ordre dans la fonction, plus une distance

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tranche } from './_helpers/tranche.js';
+import { tranche, elementsHtml } from './_helpers/tranche.js';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,7 +69,9 @@ describe('Aide — les chemins de navigation qu\'elle cite existent', () => {
     });
 
     it('l\'Aide nomme l\'onglet « Évaluation », comme la barre de navigation', () => {
-        const nav = html.match(/data-onglet="evaluations"[\s\S]{0,200}?nav-label">([^<]+)</);
+        // #616 : le libellé est lu DANS le bouton de l'onglet, plus « à 200 caractères » de son attribut.
+        const bouton = elementsHtml(html, 'data-onglet="evaluations"').find((e) => e.includes('nav-label"'));
+        const nav = bouton && bouton.match(/nav-label">([^<]+)</);
         expect(nav).toBeTruthy();
         expect(decodeEntites(nav[1])).toBe('Évaluation');
         expect(AIDE_TXT).not.toMatch(/Évaluations\s*→/);

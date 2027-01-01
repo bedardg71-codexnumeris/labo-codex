@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { elementHtml, texteHtml } from './_helpers/tranche.js';
 
 // =======================================================================
 // LE GRAPHE ACCUEILLE L'ENSEIGNEMENT — 8 août 2026 (lot A)
@@ -314,7 +315,7 @@ describe('palette · le nœud existe pour l’enseignant, et la famille ne ment 
         // Un nom tourné vers l'élève qui agit mentait sur un membre qui est le
         // temps de parole du prof.
         // #444 : l'étiquette est un <button> portant un chevron avant le texte.
-        expect(sourceIndex).toMatch(/planif-comment-enseigner"[^>]*>[\s\S]{0,80}?Déroulement/);
+        expect(texteHtml(elementHtml(sourceIndex, 'planif-comment-enseigner"'))).toContain('Déroulement');   // #616 : dans l'étiquette, plus une distance
         expect(sourceIndex).not.toContain('>Mise en action<');
     });
 

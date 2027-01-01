@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { blocsEquilibres } from './_helpers/tranche.js';
 
 // #414 — LE PORTILLON UNIQUE D'ATTENTE DE LA DB (8 août 2026).
 //
@@ -261,9 +262,12 @@ describe('#414 · cliquet — un seul endroit sait attendre la DB', () => {
         for (const fichier of fichiers) {
             if (path.basename(fichier) === 'db.js') continue;
             const code = sansCommentaires(readFileSync(fichier, 'utf8'));
-            const motif = /if\s*\(\s*db\.ready\s*\)\s*\{([\s\S]{0,300}?)\}/g;
-            for (const trouve of code.matchAll(motif)) {
-                if (/db\.(set|setSync|remove|removeSync)\s*\(/.test(trouve[1])) {
+            // #616 : le bloc gardé est lu EN ENTIER (accolades équilibrées) — plus ses 300 premiers
+            // caractères, arrêtés à la première accolade fermante venue.
+            const garde = /if\s*\(\s*db\.ready\s*\)\s*\{/;
+            if (!garde.test(code)) continue;
+            for (const bloc of blocsEquilibres(code, garde)) {
+                if (/db\.(set|setSync|remove|removeSync)\s*\(/.test(bloc)) {
                     coupables.push(path.relative(racineProjet, fichier));
                 }
             }
@@ -289,10 +293,14 @@ describe('#414 · cliquet — un seul endroit sait attendre la DB', () => {
             // enveloppe (`auDbPret(function() { fn(); ... })` — #429 y ajoute
             // l'enrichissement). Ce qui est verrouillé : l'appel vit à
             // L'INTÉRIEUR de l'argument d'auDbPret, pas ailleurs dans le boot.
+            // #616 : l'appel est cherché dans l'ARGUMENT du portillon (parenthèses équilibrées), plus
+            // « à 200 caractères » de son ouverture.
+            expect(code, `${fichier} : aucun appel à window.auDbPret`).toContain('window.auDbPret(');
             expect(
-                code,
+                blocsEquilibres(code, 'window.auDbPret(', '(')
+                    .some((appel) => new RegExp(`^window\\.auDbPret\\(\\s*${fonction}\\b|\\b${fonction}\\(\\)`).test(appel)),
                 `${fichier} : ${fonction} n’est plus confiée à window.auDbPret`
-            ).toMatch(new RegExp(`window\\.auDbPret\\((?:\\s*${fonction}|[\\s\\S]{0,200}?${fonction}\\(\\))`));
+            ).toBe(true);
         }
 
         // #429 : l'enrichissement post-migration attend la DB lui aussi — hors

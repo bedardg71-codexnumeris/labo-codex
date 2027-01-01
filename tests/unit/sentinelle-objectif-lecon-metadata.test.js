@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
-import { suitDansLaFonction } from './_helpers/tranche.js';
+import { suitDansLaFonction, blocsEquilibres } from './_helpers/tranche.js';
 
 // F1 (exercice d'alignement 601-101, 6 août 2026) — L'objectif de leçon était
 // introuvable : il vivait dans `planification_seances` (clé NUE partagée entre
@@ -509,12 +509,15 @@ describe('F1 · invariants de rendu et de routage', () => {
         // Assertion ancrée sur LE chemin du bouton : la même affectation existe
         // aussi dans le raccourci Entrée, et une assertion globale passerait
         // même si le bouton cessait de la poser (constaté au break-test).
-        expect(source).toMatch(
-            /classList\.contains\('planif-obj-ajouter'\)[\s\S]{0,500}_ajoutObjectif = \{ noeudId: id, rang: rangObjectif \}/
-        );
+        // #616 : l'affectation est cherchée DANS la branche du bouton (son bloc `if`), plus « à 500
+        // caractères » du test — une distance aurait pu atteindre le raccourci Entrée, ou manquer la branche.
+        expect(
+            blocsEquilibres(source, "classList.contains('planif-obj-ajouter')")
+                .some((b) => b.includes('_ajoutObjectif = { noeudId: id, rang: rangObjectif }'))
+        ).toBe(true);
         expect(source).toContain('data-accueil');
         // Le rendu doit savoir ouvrir cette ligne au bon rang.
-        expect(suitDansLaFonction(source, /rangAccueil/, /data-accueil="1"/), "rangAccueil[\\s\\S]{0,600}data-accueil=\"1\"").toBe(true);   // #616 : ordre dans la fonction, plus une distance
+        expect(suitDansLaFonction(source, /rangAccueil/, /data-accueil="1"/)).toBe(true);   // #616 : ordre dans la fonction, plus une distance
     });
 
     it('l’état d’accueil est nettoyé au repli et au changement de carte', () => {

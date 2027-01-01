@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
 import { chargerPredicatsCopie } from './_helpers/predicats-copie.js';
+import { suitDansLaFonction } from './_helpers/tranche.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ANCIEN = '2000001';     // inscrit depuis le début, présent partout
@@ -163,7 +164,10 @@ describe('lot D · verrous structurels', () => {
         // l'espace (fusionnerDonneesPersoImportees) — fiches entières des deux côtés, sans liste de champs.
         // #1012, l'élève désinscrit (2 oct. 2026) : avant la fusion, un `filter` retire les élèves supprimés
         // (ecarterElevesDesinscrits) ; il garde les fiches entières.
-        expect(code).toMatch(/cleEtu\.endsWith\('_groupeEtudiants'\)\)\s*\{\s*var etudiants = parseValeur\(donnees\[cleEtu\]\);\s*if \(Array\.isArray\(etudiants\)\) \{\s*etudiants = ecarterElevesDesinscrits\(etudiants, 'etudiants', \(await elevesEcartes\(cleEtu, 'groupeEtudiants'\)\)\.das, null, dasEcartesVus\);[\s\S]{0,400}?resEtu = fusionnerDonneesPersoImportees\(lus, etudiants, 'etudiants'\);/);   // #522 lot 7 : la fusion, dans la file de la clé
+        // #616 : la fusion SUIT le filtre, dans la même fonction — plus « à 400 caractères » de lui.
+        expect(suitDansLaFonction(code,
+            /cleEtu\.endsWith\('_groupeEtudiants'\)\)\s*\{\s*var etudiants = parseValeur\(donnees\[cleEtu\]\);\s*if \(Array\.isArray\(etudiants\)\) \{\s*etudiants = ecarterElevesDesinscrits\(etudiants, 'etudiants', \(await elevesEcartes\(cleEtu, 'groupeEtudiants'\)\)\.das, null, dasEcartesVus\);/,
+            /resEtu = fusionnerDonneesPersoImportees\(lus, etudiants, 'etudiants'\);/)).toBe(true);   // #522 lot 7 : la fusion, dans la file de la clé
         expect(code).toMatch(/return \{ valeur: base\.concat\(nouvelles\), ecrire: nouvelles\.length > 0, entrees: nouvelles\.length \};/);
         expect(code).not.toMatch(/SCHEMAS_IMPORT\.etudiant/);
     });

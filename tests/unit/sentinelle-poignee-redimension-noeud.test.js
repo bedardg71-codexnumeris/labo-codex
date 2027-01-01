@@ -57,7 +57,7 @@ describe('Poignée · option B, la largeur plancher des conteneurs', () => {
     it('le plancher est posé en métadonnée, pas en style inline', () => {
         // Poser style.width sur un conteneur serait vain : reLayoutConteneur
         // l'écraserait au passage suivant.
-        expect(suitDansLaFonction(carte, /if \(estConteneur\)/, /metadata\.largeurMin = Math\.round\(w\)/), "if \\(estConteneur\\)[\\s\\S]{0,400}metadata\\.largeurMin = Math\\").toBe(true);   // #616 : ordre dans la fonction, plus une distance
+        expect(suitDansLaFonction(carte, /if \(estConteneur\)/, /metadata\.largeurMin = Math\.round\(w\)/)).toBe(true);   // #616 : ordre dans la fonction, plus une distance
         expect(suitDansLaFonction(carte, /metadata\.largeurMin = Math\.round\(w\);/, /reLayoutConteneur\(id\)/)).toBe(true);   // #616 : ordre dans la fonction, plus une distance
     });
 
