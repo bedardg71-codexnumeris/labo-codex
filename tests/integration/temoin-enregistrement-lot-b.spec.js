@@ -490,3 +490,21 @@ for (const largeur of [360, 768, 1024, 1180]) {
         });
     }
 }
+
+test('lot B · sous 780 px, le témoin posé dans une page qui se cache redevient flottant, sans erreur de page', async ({ page }) => {
+    // « ResizeObserver loop completed with undelivered notifications » : l'observateur déplaçait le témoin pendant sa propre
+    // notification. L'essai du placement en rougissait de temps en temps (2 fois sur 8 dans le nuage, ligne `expect(erreurs)`).
+    const erreurs = brancherEcouteurs(page);
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await viderLeStockage(page);
+    await page.evaluate(() => window.temoinEnregistrement.nonEnregistre('la mémoire du navigateur est pleine.', 'Enregistrement de l\'évaluation'));
+    const temoin = page.locator('#temoin-enregistrement');
+    await expect(temoin).toHaveClass(/temoin-dans-le-flux/);
+    await expect(temoin).toBeVisible();
+    // Annoter passe en plein écran : la page du témoin est cachée, seule sa taille tombée à zéro le dit.
+    await page.evaluate(() => { document.body.classList.add('travaux-plein-ecran-actif'); document.getElementById('temoin-enregistrement').parentElement.style.display = 'none'; });
+    await expect(temoin).not.toHaveClass(/temoin-dans-le-flux/);
+    await expect(temoin).toBeVisible();
+    await page.evaluate(() => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))));
+    expect(erreurs).toEqual([]);
+});

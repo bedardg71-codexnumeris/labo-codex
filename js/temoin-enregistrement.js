@@ -154,7 +154,10 @@
 
     function surveillerLesPlaces(temoin) {
         if (typeof window.ResizeObserver !== 'function') return;
-        const observateur = new ResizeObserver(() => placerLeTemoin());
+        // À l'image suivante : déplacer le témoin pendant sa propre notification change sa taille, et le navigateur lève
+        // « ResizeObserver loop completed with undelivered notifications » (une erreur de page, inscrite au rapport de bug).
+        let prevu = 0;
+        const observateur = new ResizeObserver(() => { if (!prevu) prevu = window.requestAnimationFrame(() => { prevu = 0; placerLeTemoin(); }); });
         observateur.observe(temoin);
         document.querySelectorAll('[data-place-temoin]').forEach((place) => observateur.observe(place.parentElement));
         if (window.matchMedia) {
