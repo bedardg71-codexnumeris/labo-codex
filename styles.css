@@ -6093,7 +6093,10 @@ html:has(.modal-js-overlay, .modal-overlay.actif, #modal-migration-categories, .
 }
 /* #1157 — une rangée sans aperçu : le nom n'est pas un bouton, il garde la hauteur des autres */
 .biblio2-rangee-nom--fixe { margin: 0; cursor: default; display: flex; }
-.biblio2-chevron { font-size: var(--taille-micro); color: var(--texte-muted); transition: transform 0.15s ease; }
+/* Le triangle qui déplie une rangée : un peu plus du double d'avant (24 px au lieu de 11,2), demandé par Grégoire
+   le 31 déc. 2026 : il se voyait mal. La taille reste un échelon de l'échelle ; la hauteur de ligne à 1 garde la
+   rangée à ses 44 px. */
+.biblio2-chevron { font-size: var(--taille-titre-ecran); line-height: 1; color: var(--texte-muted); transition: transform 0.15s ease; }
 .biblio2-rangee-nom[aria-expanded="true"] .biblio2-chevron { transform: rotate(90deg); }
 .biblio2-rangee-meta { margin: 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
 .biblio2-rangee-actions { display: flex; align-items: center; gap: 4px; flex: none; }
