@@ -2,7 +2,7 @@
 
 Écrit le 1er janv. 2027 (Toronto) par le fil « Assembler la version 1.320.0 » (Opus). Réunion, release et Vitest faits dans le nuage.
 
-FUSION ET MISE EN LIGNE : PAS APPROUVÉES à l'écriture de ce mandat. Si Grégoire les approuve, elles se font par le fil d'assemblage, depuis le nuage, jamais par ta session. Réunion approuvée (7 h 12), Nouvelles validées (7 h 38).
+FUSION ET MISE EN LIGNE : approuvées par Grégoire le 1er janv. 2027, 8 h 24 (Toronto), SI SAFARI EST VERT ; un échec inexpliqué arrête tout. Elles se font par le fil d'assemblage, depuis le nuage, jamais par ta session. Réunion approuvée (7 h 12), Nouvelles validées (7 h 38).
 
 ```
 Mandat : verdict WebKit de la 1.320.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. La garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
