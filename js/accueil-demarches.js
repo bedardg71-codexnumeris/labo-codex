@@ -49,6 +49,7 @@
     const DG = () => window.DemarcheGrille;
     const DC = () => window.DemarcheCartouche;
     const DE = () => window.DemarcheEchelle;
+    const DK = () => window.DemarcheCarte;
     const DP = () => window.DemarcheProduction;
     const DR = () => window.DemarcheRecevoir;
     const DCL = () => window.DemarcheClasse;
@@ -76,6 +77,21 @@
             ouvrir: (etape) => DCL().aller(etape),
             dates: () => false,   // ses dates sont dans sa première étape
             suite: Object.freeze({ etape: 'presences', mot: () => DCL().MOTS.etapes[2].lienFait })
+        }),
+        // 31 déc. 2026 : « Planifier un cours » (js/demarche-carte.js), la carte d'alignement, de son point de départ à sa mise en service.
+        Object.freeze({
+            id: 'planifier-un-cours',
+            titre: 'Planifier un cours',
+            parObjet: true,
+            phrase: () => (DK().nomEnChantier() ? DK().MOTS.enChantier(DK().nomEnChantier()) : DK().MOTS.phrase),
+            titreReplie: () => DK().MOTS.prete(DK().nomEnChantier()),
+            etapes: () => DK().etapes(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: (etape) => DK().aller(etape),
+            dates: () => false,
+            enChantier: () => !!DK().nomEnChantier(),
+            autre: () => DK().MOTS.autre,
+            recommencer: () => DK().recommencer()
         }),
         // 30 déc. 2026 : une grille à la fois, « Construire une grille » (js/demarche-grille.js).
         Object.freeze({

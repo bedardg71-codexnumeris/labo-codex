@@ -83,6 +83,15 @@ var SECTIONS = [
         remet: 'Un texte, une ligne par critère et par niveau.',
         importe: 'Conception › Cartouches, dans une cartouche ouverte : Importer depuis un fichier texte.'
     },
+    // 31 déc. 2026 : hors de la chaîne, offerte par « Planifier un cours » (js/demarche-carte.js). Mots PROPOSÉS. Son skill n'est pas encore fourni.
+    {
+        cle: 'carte', nom: 'Carte',
+        titre: 'Préparer ta carte avec une IA',
+        phrase: 'Ce guide t\'accompagne avec l\'IA de ton choix : une question à la fois, elle t\'aide à planifier ton cours sur tout le trimestre. Il ne contient aucune de tes données. Tu ajoutes ensuite à Luciole la carte qu\'elle te remet.',
+        recoit: 'Ton devis ministériel ou tes cibles, ou la carte que tu as déjà.',
+        remet: 'Un fichier JSON et un court résumé.',
+        importe: 'Accueil › Planifier un cours, à l\'étape « Ton point de départ ».'
+    },
     // 30 déc. 2026 : hors de la chaîne, offerte par « Préparer une production » (js/demarche-production.js) ; 31 déc. : et par Conception › Productions, accueil et fiche. Mots PROPOSÉS.
     {
         cle: 'consignes', nom: 'Consignes',

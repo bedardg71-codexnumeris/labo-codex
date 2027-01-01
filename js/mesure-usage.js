@@ -117,6 +117,7 @@
         'demarche|grille': '/demarche/construire-une-grille',
         'demarche|cartouche': '/demarche/construire-une-cartouche',
         'demarche|echelle': '/demarche/construire-une-echelle',
+        'demarche|carte': '/demarche/planifier-un-cours',
         'demarche|production': '/demarche/preparer-une-production',
         'demarche|recevoir': '/demarche/recevoir-les-productions',
         'demarche|classe': '/demarche/mettre-ta-classe-en-place',
