@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.322 (1er janv. 2027 : demandes n° 448 et 449, audits de l'intégrité des données et des calculs).
-            // Titre et lignes PROPOSÉS par le fil d'assemblage, À VALIDER par Grégoire avant la mise en ligne.
+            // Titre et lignes VALIDÉS par Grégoire le 1er janv. 2027, 15 h 43 (Toronto), tels que soumis.
             version: '1.322',
             couleur: 'orange',
             titre: 'Tes données mieux gardées',

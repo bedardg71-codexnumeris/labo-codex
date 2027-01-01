@@ -2,7 +2,7 @@
 
 Écrit le 1er janv. 2027 (Toronto) par le fil « Corriger les pertes de données » (Fable). Réunion, release et Vitest faits dans le nuage.
 
-FUSION ET MISE EN LIGNE : PAS APPROUVÉES. Grégoire a validé les textes et les suppositions de la PR 449 (15 h 09) et donné son « feu vert » à l'avis de la PR 448 (13 h 51) ; il ne s'est pas prononcé sur la mise en ligne. Les Nouvelles sont PROPOSÉES, pas validées. Fusion et mise en ligne se font par le fil d'assemblage, depuis le nuage, jamais par ta session.
+FUSION ET MISE EN LIGNE : « Oui j'approuve » de Grégoire le 1er janv. 2027, 15 h 43 (Toronto), en réponse aux deux questions du coordinateur (Nouvelles ; mise en ligne si Safari est vert), lu ainsi par le coordinateur et dit à Grégoire. Appliqué SI SAFARI EST VERT et APRÈS la 1.321.0 ; un échec inexpliqué arrête tout. Elles se font par le fil d'assemblage, depuis le nuage, jamais par ta session. Textes et suppositions de la PR 449 validés (15 h 09) ; avis de la PR 448 : « feu vert » (13 h 51).
 
 ```
 Mandat : verdict WebKit de la 1.322.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. La garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
