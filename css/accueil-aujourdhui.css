@@ -276,7 +276,8 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .auj-to-banque-genre ~ .auj-to-banque-genre { margin-top: 32px; }
 .auj-to-banque-onglet { font-size: var(--taille-petit); font-weight: 600; color: var(--texte-secondaire); margin: 18px 0 8px; }
 /* « Montrer mes raccourcis récents » (31 déc. 2026) : l'interrupteur du menu (css/parcours.css), à la couleur de l'accueil. */
-.auj-to-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 24px 0 0; padding: 8px 12px; font: inherit; text-align: start; color: var(--texte-principal); cursor: pointer; background: none; border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px); }
+.auj-to-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0 0 16px; padding: 8px 12px; font: inherit; text-align: start; color: var(--texte-principal); cursor: pointer; background: none; border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px); }
+.auj-to-option[hidden] { display: none; }
 .auj-to-option:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
 .auj-to-option-mots { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .auj-to-option-nom { font-weight: 700; font-size: var(--taille-controle); }
@@ -305,7 +306,7 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 
 @media (max-width: 819px) { .auj-to-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .auj-to-carte { padding: 14px; } .auj-to-recent { top: 14px; right: 12px; } .auj-to-puces { grid-template-columns: minmax(0, 1fr); } }
-@media (prefers-reduced-motion: reduce) { .auj-to--reglage .auj-to-tremble { animation: none; } .auj-to-avis { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .auj-to--reglage .auj-to-tremble, .aud--reglage .aud-etape, .aud--reglage .aud-demarche--repliee { animation: none; } .auj-to-avis { transition: none; } }
 
 /* Les dessins de Luciole (icons/luciole/) que les tâches de l'accueil n'avaient pas encore : copiés en base64, comme
    ceux d'index.html (un masque par url() ne charge pas en file://). */
@@ -349,6 +350,13 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-nom { margin: 0; font-size: var(--taille-titre-carte); font-weight: 700; color: var(--texte-principal); }
 /* Le « − » d'une démarche, pendant qu'on personnalise : la pastille des outils, au coin de sa première carte. */
 .aud--reglage .auj-to-pastille { display: grid; }
+/* 1er janv. 2027 (Grégoire) : en personnalisation, les démarches tremblent comme les raccourcis, pour dire qu'elles se modifient aussi.
+   Une démarche repliée est une rangée large : l'angle est plus petit, sinon ses bouts bougent de plusieurs pixels. */
+.aud--reglage .aud-etape { animation: auj-to-tremble .32s ease-in-out infinite alternate; }
+.aud--reglage .aud-etape:nth-child(2n) { animation-delay: -.17s; animation-duration: .36s; }
+.aud--reglage .aud-etape:nth-child(3n) { animation-delay: -.09s; }
+.aud--reglage .aud-demarche--repliee { animation: aud-tremble-large .36s ease-in-out infinite alternate; }
+@keyframes aud-tremble-large { from { transform: rotate(-.12deg); } to { transform: rotate(.12deg); } }
 .aud-etape .auj-to-pastille { margin: -3px; }
 .aud-demarche--repliee > .auj-to-pastille { margin: -8px; }   /* la rangée est basse : le nom reste dégagé */
 .aud-gestes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; }
