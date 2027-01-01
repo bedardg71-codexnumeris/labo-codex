@@ -124,7 +124,7 @@ describe('lot N6 · #900 — aucun écrivain frais des champs sans lecteur', () 
 
 describe('lot N6 · #935 — un réglage, un nom', () => {
     it('l\'assistant écrit `seuilAcceptable` ; aucun écrivain de `seuilAcceptabilite` dans js/', () => {
-        expect(CODE['js/wizard-pratique-v2.js']).toContain('seuilAcceptable: Number.isFinite(parseInt(r.seuilAcceptabilite)) ? parseInt(r.seuilAcceptabilite) : 100,');   // ↻ #935 (15 oct.) : un 0 reste 0
+        expect(CODE['js/wizard-pratique-v2.js']).toContain('seuilAcceptable: _nombreRepondu(r.seuilAcceptabilite)');   // ↻ #935 (15 oct.) : un 0 reste 0 ; ↻ 1.320 : sans réponse, rien (avant : 100)
         // Deux exceptions nommées, qui ne sont pas des écrivains de la pratique : la réponse de l'assistant garde son
         // id d'étape (et la même question dans js/questions-pratique.js, dont `poser` écrit `seuilAcceptable` : prouvé par
         // questions-pratique-2026-12-31), et la pratique configurable TRANSMET au moteur la valeur que la pratique porte (lecture).

@@ -442,15 +442,17 @@ describe('#809 · une seule table de libellés de règles sommatives', () => {
         // ⚠ Mesuré au break-test : vérifier que le nom APPARAÎT ne prouve rien.
         // Vider le corps du helper (`? cle : cle`) laissait le nom dans la
         // condition et l'essai restait vert. C'est l'appel qui compte.
-        expect(CODE_WIZARD).toMatch(/window\.ConstructionAttributs\.libelleRegleSommative\s*\(\s*cle\s*\)/);
-        expect(CODE_WIZARD).toMatch(/_libelleRegle\('double_verrou'\)/);
+        // ↻ 1.320 (1er janv. 2027) : l'écran de saisie pose la QUESTION de la source commune (`js/questions-pratique.js`,
+        // « Une évaluation doit-elle être réussie… ») ; le NOM de la règle n'est plus dit qu'au récapitulatif, par le module.
+        expect(CODE_WIZARD).toMatch(/window\.ConstructionAttributs\.libelleRegleSommative\s*\(\s*rl\s*\)/);
+        expect(CODE_WIZARD).not.toMatch(/_libelleRegle\b/);
     });
 
     it('la clé du wizard est exactement celle que le module connaît (#903 : elles étaient quatre ; E2, 28 oct. : deux)', () => {
         // Les `value` sont PERSISTÉES : elles ne doivent pas bouger, et aucune
         // règle de l'écran ne doit manquer à la table.
         ['double_verrou'].forEach((cle) => {
-            expect(CODE_WIZARD).toMatch(new RegExp("value: '" + cle + "'"));
+            expect(CODE_WIZARD).toMatch(new RegExp("oui: '" + cle + "'"));   // ↻ 1.320 : la réponse « oui » de la source s'écrit sous cette clé
             expect(libelleRegleSommative(cle)).not.toBe(cle);   // le module la connaît
         });
         // #903 et E2 — cliquet d'absence : les trois cases retirées ne reviennent pas.

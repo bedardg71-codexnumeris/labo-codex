@@ -58,7 +58,7 @@ describe('« copie » devient « production » : ce qui dit encore « copie » e
             expect(liste, t).toContain(t);
         }
         expect(lire('js/evaluation-sauvegarde.js')).toContain("notifications.warning('Production incomplète'");
-        expect(lire('js/wizard-pratique-v2.js')).toContain('Quand tu marques une production non recevable (plagiat, IA non autorisée), que devient-elle dans la note');
+        expect(lire('js/questions-pratique.js')).toContain('Quand tu marques une production non recevable (plagiat, IA non autorisée), que devient-elle dans la note');
         expect(lire('index.html')).toContain('Productions non remises, non recevables, soupçonnées ou incomplètes');
     });
 

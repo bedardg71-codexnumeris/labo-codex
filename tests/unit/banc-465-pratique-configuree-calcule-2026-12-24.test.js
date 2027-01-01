@@ -131,7 +131,7 @@ describe('#465 · 2a — spécifications : les forfaits écrits par l\'applicati
         const assistant = readFileSync(path.join(RACINE, 'js/wizard-pratique-v2.js'), 'utf8');
         // Un seul nom ÉCRIT pour le seuil : `seuilAcceptable`. L'ancien nom n'est plus que lu.
         expect(gestion).toMatch(/configuration\.seuilAcceptable = /);
-        expect(assistant).toMatch(/seuilAcceptable: Number\.isFinite/);
+        expect(assistant).toMatch(/seuilAcceptable: _nombreRepondu\(/);   // ↻ 1.320 : la réponse, sans nombre de repli
         expect(gestion + assistant).not.toMatch(/seuilAcceptabilite\s*[:=]\s*(Number|parseInt)/);
     });
 });

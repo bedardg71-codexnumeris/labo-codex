@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chargerScript } from './_helpers/charger-script.js';
 
 // #1353 (17 déc. 2026) — LE NON-REMIS RÉGLABLE DANS LA FICHE DE LA PRATIQUE : MÊMES MOTS QUE L'ASSISTANT.
 // Décision de Grégoire (17 déc., 3 h 59) : « Mêmes mots que l'étape "Un travail non remis" de l'assistant. »
@@ -18,14 +19,19 @@ const texte = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g,
 /** La valeur d'une chaîne JS à apostrophes, telle qu'écrite dans la source. */
 const valeur = (source) => source.replace(/\\u00a0/g, '\u00a0').replace(/\\'/g, '\'');
 
+// ↻ 1.320 (1er janv. 2027) : l'assistant ne porte plus ces mots, il les LIT dans `js/questions-pratique.js` (la source
+// commune à la démarche « Construire une note » ; prouvé par questions-pratique-2026-12-31). La fiche reste tenue égale à eux.
+const SOURCE = chargerScript('js/questions-pratique.js', { echapperHtml: String }).QuestionsPratique;
+
 function motsDeLAssistant() {
     const debut = ASSISTANT.indexOf('\'non-remis-cumulative\': {');
     expect(debut, 'l\'étape de l\'assistant existe').toBeGreaterThan(-1);
     const etape = ASSISTANT.slice(debut, ASSISTANT.indexOf('precedent:', debut));
+    expect(etape, 'l\'étape lit la source').toContain('_questionDeLaPratique(\'sortNonRemis\', \'sommative\')');
     const un = (re) => { const m = etape.match(re); expect(m, String(re)).not.toBeNull(); return valeur(m[1]); };
-    const options = [...etape.matchAll(/\{ value: '(\w+)', label: '((?:[^'\\]|\\.)*)', description: '((?:[^'\\]|\\.)*)' \}/g)]
-        .map((m) => ({ value: m[1], label: valeur(m[2]), description: valeur(m[3]) }));
-    return { titre: un(/titre: '((?:[^'\\]|\\.)*)'/), question: un(/\n\s+description: '((?:[^'\\]|\\.)*)'/), options, info: un(/texte: '((?:[^'\\]|\\.)*)'/) };
+    const question = SOURCE.question('sortNonRemis', 'sommative');
+    const options = question.choix.map((c) => ({ value: c.valeur, label: c.libelle, description: c.description }));
+    return { titre: question.titre, question: question.question, options, info: un(/texte: '((?:[^'\\]|\\.)*)'/) };
 }
 
 function motsDeLaFiche() {

@@ -81,19 +81,6 @@ const TYPE_BADGES = {
 // ============================================================================
 
 /**
- * Le libellé d'une règle sommative — #809 (9 sept. 2026). SOURCE UNIQUE dans
- * `construction-attributs.js`, chargé avant ce fichier. Le repli rend la clé
- * brute plutôt qu'un trou, et n'invente aucun mot : si le module manquait, on
- * verrait « double_verrou », ce qui se remarque, plutôt qu'un libellé fantôme
- * qui divergerait en silence — c'est exactement ce qui était arrivé.
- */
-function _libelleRegle(cle) {
-    return (window.ConstructionAttributs && window.ConstructionAttributs.libelleRegleSommative)
-        ? window.ConstructionAttributs.libelleRegleSommative(cle)
-        : cle;
-}
-
-/**
  * #903 (21 sept. 2026) — TROIS RÈGLES QUE RIEN N'APPLIQUE ONT QUITTÉ L'ASSISTANT :
  * le plafonnement (sa condition est un texte libre), le remplacement (un nombre de
  * paires, sans dire lesquelles) et le déclaratif des reprises (une reprise vaut par
@@ -343,6 +330,7 @@ function _reponsesDesObjectifsLues(pratique, famille) {
     if (famille.type === 'cibles' && NC) {
         lues.niveauRetenuCibles = NC.lireRegleRetenu(pratique.configuration || {}) === NC.REGLES_RETENU.RECENT ? 'recents' : 'meilleurs';
     }
+    if (famille.type === 'cibles') Object.assign(lues, _delaiLu(pratique));
     return lues;
 }
 
@@ -363,7 +351,17 @@ function _reponsesDuCumulLues(pratique, famille) {
     // unique ; une reprise sans maximum (`nombreReprise: null`, la vue simple) n'a pas de nombre à relire.
     const nombre = pratique.jetons && _nombreDeReprisesDuBloc(pratique.jetons);
     if (nombre > 0) lues.nombreJetons = nombre;
-    return lues;
+    if (famille.hybrideParReprises && VSD) lues.repriseCompte = VSD.repriseCompte(pratique);
+    return Object.assign(lues, _delaiLu(pratique));
+}
+
+/** Les jetons de délai que le moteur résout pour cette pratique, en réponses de l'assistant ; aucun : rien. */
+function _delaiLu(pratique) {
+    const VSD = window.VueSimpleDonnees;
+    const config = typeof window.configJetonsResolueDeLaPratique === 'function' ? window.configJetonsResolueDeLaPratique(pratique) : null;
+    if (!VSD || !config) return {};
+    const j = VSD.jetonsAuBrouillon(config, false);
+    return j.delai ? { jetonsDelaiNombre: j.delai, jetonsDelaiDuree: j.duree } : {};
 }
 
 /**
@@ -381,16 +379,89 @@ const FAMILLES_SANS_REGLE_NON_RECEVABLE_ASSISTANT = Object.freeze(['denotation',
  * @returns {Array<{value:string,label:string,description:string}>}
  */
 function optionsSortCopieNonRecevable(famille) {
-    const effets = {
-        sommative: ['Elle n\'entre pas dans la moyenne, comme une production non remise.', 'Elle compte pour 0 dans la moyenne.'],
-        specifications: ['Elle compte comme un travail non remis.', 'Elle compte comme un travail non satisfaisant.'],
-        standards: ['Elle manque au portfolio, comme une production non remise. Une terminale écartée laisse la note provisoire, puis vaut 0 une fois les notes finales cochées.',
-            'Elle entre au portfolio avec 0 ; en « N meilleures », ce 0 ne compte que s\'il te manque des productions. Une terminale vaut 0.']
-    }[famille] || ['Elle est traitée comme une production non remise.', 'Elle vaut 0.'];
+    // 1.320 : les trois types que le calcul connaît lisent LA SOURCE (js/questions-pratique.js), la même que la démarche.
+    if (['sommative', 'specifications', 'standards'].includes(famille)) return _optionsDeLaQuestion('sortCopieNonRecevable', famille);
     return [
-        { value: 'ecarter', label: 'L\'écarter', description: effets[0] },
-        { value: 'zero', label: 'Lui mettre 0', description: effets[1] }
+        { value: 'ecarter', label: 'L\'écarter', description: 'Elle est traitée comme une production non remise.' },
+        { value: 'zero', label: 'Lui mettre 0', description: 'Elle vaut 0.' }
     ];
+}
+
+/** Le nombre entier répondu ; sans réponse lisible, `undefined` : la clé n'est pas écrite, plutôt qu'un nombre choisi d'avance. */
+function _nombreRepondu(valeur) {
+    const n = parseInt(valeur, 10);
+    return Number.isFinite(n) ? n : undefined;
+}
+
+/** La pratique par spécifications en modification porte-t-elle ses jetons dans `configuration.jetons` (l'assistant d'avant la 1.320) ? */
+function _jetonsSpecificationsDAvant() {
+    const enregistree = _pratiqueEnModification();
+    return !!(enregistree && enregistree.configuration && enregistree.configuration.jetons);
+}
+
+/** Ce bloc plat offre-t-il les reprises SANS LES COMPTER (`nombreReprise: null`, la démarche « Construire une note ») ? */
+function _repriseSansCompterDuBloc(bloc) {
+    return !!bloc && bloc.actif === true && bloc.nombreReprise === null;
+}
+
+/**
+ * Le bloc plat des jetons, d'après les réponses de l'écran « Configuration des jetons » : écrit par l'écrivain de la
+ * démarche (`VueSimpleDonnees.poserJetons`), SUR le bloc que la pratique porte déjà (ce que la fiche y a réglé d'autre
+ * reste, et des réponses inchangées rendent le même bloc). Des reprises offertes sans les compter le restent tant que le
+ * champ du nombre reste vide.
+ */
+function _jetonsPlatsDesReponses(r) {
+    const VSD = window.VueSimpleDonnees;
+    const existante = _pratiqueEnModification();
+    const avant = existante && existante.jetons ? { jetons: JSON.parse(JSON.stringify(existante.jetons)) } : {};
+    if (!VSD) return avant.jetons || { actif: false };
+    const dit = _ceQueLEcranDitDesJetons(r, avant.jetons);
+    if (!dit) return VSD.poserReprise(avant, false).jetons;
+    const config = avant.jetons && typeof window.configJetonsResolueDeLaPratique === 'function' ? window.configJetonsResolueDeLaPratique(avant) : null;
+    dit.offerte = !!(config && config.actif && config.reprise && config.reprise.nombre > 0);
+    return VSD.poserJetons(avant, dit, config).jetons;
+}
+
+/** Les réponses de l'écran des jetons, dans la forme que lit `VueSimpleDonnees.poserJetons` ; null : aucun jeton. */
+function _ceQueLEcranDitDesJetons(r, blocDAvant) {
+    const entier = (v) => parseInt(v, 10) || 0;
+    const brut = String(r.nbJetonsReprise == null ? '' : r.nbJetonsReprise).trim();
+    const sansCompter = brut === '' && _repriseSansCompterDuBloc(blocDAvant);
+    const delai = entier(r.nbJetonsDelai), reprise = sansCompter || entier(brut) > 0;
+    if (!r.utiliserJetons || (!delai && !reprise)) return null;
+    return { delai: String(delai), duree: String(entier(r.dureeDelaiJours) || ''), surReprise: r.delaiSurReprise === true, reprise, nombre: sansCompter ? '' : String(entier(brut)) };
+}
+
+/** Les réponses de l'écran des jetons, relues de `configuration.jetons` (une pratique par spécifications d'avant la 1.320). */
+function _reponsesDesJetonsDAvant(jetons) {
+    const lues = { utiliserJetons: jetons.activer === true };
+    if (!lues.utiliserJetons) return lues;
+    if (jetons.delai) Object.assign(lues, { nbJetonsDelai: jetons.delai.nombre, dureeDelaiJours: jetons.delai.dureeJours, delaiSurReprise: jetons.delai.surReprise === true });
+    if (jetons.reprise) lues.nbJetonsReprise = jetons.reprise.nombre;
+    return lues;
+}
+
+/** Les réponses de l'écran des jetons, relues d'un bloc plat (`pratique.jetons`) ; l'ancien `nombre` unique vaut pour les deux. */
+function _reponsesDesJetonsPlats(bloc) {
+    if (!bloc || bloc.actif !== true) return { utiliserJetons: false };
+    const reprises = _nombreDeReprisesDuBloc(bloc);   // NaN : offertes sans les compter
+    const delai = Number(bloc.nombreDelai !== undefined ? bloc.nombreDelai : bloc.nombre) || 0;
+    const lues = { utiliserJetons: true, nbJetonsDelai: delai, nbJetonsReprise: Number.isNaN(reprises) ? '' : (reprises || 0), delaiSurReprise: bloc.delaiSurReprise === true };
+    if (delai > 0) lues.dureeDelaiJours = bloc.delaiDuree;
+    return lues;
+}
+
+/**
+ * LES QUESTIONS D'UNE PRATIQUE, LUES À LEUR SOURCE (1.320 ; Grégoire, 31 déc. 2026 : « les questions soient les mêmes dans
+ * les deux »). `js/questions-pratique.js` se charge après ce fichier : tout se lit au moment de dessiner l'écran.
+ */
+function _questionDeLaPratique(cleQuestion, type) {
+    return window.QuestionsPratique.question(cleQuestion, type);
+}
+
+/** Les réponses d'une question de la source, dans la forme des cartes de l'assistant. */
+function _optionsDeLaQuestion(cleQuestion, type) {
+    return _questionDeLaPratique(cleQuestion, type).choix.map(c => ({ value: c.valeur, label: c.libelle, description: c.description }));
 }
 
 /**
@@ -714,10 +785,11 @@ const ETAPES_WIZARD = {
         description: '',
         branche: 'cibles',
         ordre: 3,
-        champs: [
-            { id: 'niveauRetenuCibles', type: 'radio-cards', required: true, default: 'meilleurs',
+        // 1.320 : aucune réponse cochée d'avance (avant : « meilleurs ») ; les jetons de délai, comme dans la démarche.
+        getChampsDynamiques: () => [
+            { id: 'niveauRetenuCibles', type: 'radio-cards', required: true,
                 options: REPONSES_RESULTATS_QUI_COMPTENT.filter(o => o.value !== 'tous').reverse() }
-        ],
+        ].concat(_champsDesJetonsDeDelai()),
         suivant: () => 'config-cibles',
         precedent: (reponses) => reponses.porteEntree === 'famille' ? 'choix-alternative' : 'verdict'
     },
@@ -886,8 +958,8 @@ const ETAPES_WIZARD = {
     // GRÉGOIRE AVANT FUSION (rapport du 14 déc. 2026).
     'non-remis-cumulative': {
         id: 'non-remis-cumulative',
-        titre: 'Un travail non remis',
-        description: 'Quand tu inscris qu\'un travail n\'a pas été remis, que devient-il dans la note\u00a0?',
+        get titre() { return _questionDeLaPratique('sortNonRemis', 'sommative').titre; },
+        get description() { return _questionDeLaPratique('sortNonRemis', 'sommative').question; },
         branche: 'finale',
         ordre: 9,
         condition: (reponses) => reponses.typePratique === 'sommative',
@@ -896,10 +968,7 @@ const ETAPES_WIZARD = {
                 id: 'sortNonRemis',
                 type: 'radio-cards',
                 required: true,
-                options: [
-                    { value: 'zero', label: 'Il compte pour 0', description: 'Il entre dans la moyenne avec 0.' },
-                    { value: 'ecarter', label: 'Il sort du calcul', description: 'Il n\'entre pas dans la moyenne, comme un travail pas encore évalué. Il reste non remis dans la complétion.' }
-                ]
+                get options() { return _optionsDeLaQuestion('sortNonRemis', 'sommative'); }
             },
             {
                 id: 'infoSortNonRemis',
@@ -918,8 +987,8 @@ const ETAPES_WIZARD = {
     // Grégoire, mot pour mot (9 nov. 2026, en Cowork), sans réponse cochée d'avance.
     'copie-non-recevable': {
         id: 'copie-non-recevable',
-        titre: 'Une production non recevable',
-        description: 'Quand tu marques une production non recevable (plagiat, IA non autorisée), que devient-elle dans la note\u00a0?',
+        get titre() { return _questionDeLaPratique('sortCopieNonRecevable', 'sommative').titre; },
+        get description() { return _questionDeLaPratique('sortCopieNonRecevable', 'sommative').question; },
         branche: 'finale',
         ordre: 8,
         condition: (reponses) => !FAMILLES_SANS_REGLE_NON_RECEVABLE_ASSISTANT.includes(reponses.typePratique),
@@ -954,8 +1023,10 @@ const ETAPES_WIZARD = {
 
     'regles-sommative': {
         id: 'regles-sommative',
-        titre: 'Utilises-tu des règles spéciales ?',
-        description: 'Sélectionne toutes les règles qui s\'appliquent à ta pratique de notation.',
+        // 1.320 : la question et ses deux réponses sont celles de la source (`evaluationAReussir`). L'identifiant du champ
+        // et ses valeurs (`reglesSommatives` : 'double_verrou', 'aucune') restent ceux que l'assistant écrit et relit.
+        get titre() { return _questionDeLaPratique('evaluationAReussir', 'sommative').question; },
+        description: '',
         branche: 'sommative',
         ordre: 3,
         champs: [
@@ -963,19 +1034,11 @@ const ETAPES_WIZARD = {
                 id: 'reglesSommatives',
                 type: 'checkbox-cards',
                 required: true,
-                options: [
-                    {
-                        value: 'double_verrou',
-                        label: _libelleRegle('double_verrou'),
-                        description: 'Une évaluation spécifique (ex: la finale) doit être réussie pour passer le cours.'
-                    },
-                    {
-                        value: 'aucune',
-                        label: 'Aucune règle spéciale',
-                        description: 'Moyenne pondérée classique sans règle particulière.',
-                        exclusive: true
-                    }
-                ]
+                get options() {
+                    const parValeur = { non: 'aucune', oui: 'double_verrou' };
+                    return _questionDeLaPratique('evaluationAReussir', 'sommative').choix.map(c => (
+                        { value: parValeur[c.valeur], label: c.libelle, description: c.description, exclusive: c.valeur === 'non' }));
+                }
             }
         ],
         // Bloc 9 (15 oct. 2026) : l'aiguillage de l'ex-étape « Tes seuils personnels », sa seule sortie sommative.
@@ -1014,31 +1077,12 @@ const ETAPES_WIZARD = {
                     type: 'info',
                     texte: 'Verrou : une évaluation doit être réussie pour que la note finale dépasse un plafond.'
                 });
-                champs.push({
-                    id: 'nomEvalVerrouillee',
-                    label: 'Nom de l\'évaluation verrouillée',
-                    type: 'text',
-                    placeholder: 'Ex: Analyse finale',
-                    required: true
-                });
-                champs.push({
-                    id: 'seuilVerrou',
-                    label: 'Seuil minimum requis (%)',
-                    type: 'number',
-                    min: 0,
-                    max: 100,
-                    default: 60,
-                    required: true
-                });
-                champs.push({
-                    id: 'plafondVerrou',
-                    label: 'Note maximale si seuil non atteint (%)',
-                    type: 'number',
-                    min: 0,
-                    max: 100,
-                    default: 55,
-                    required: true
-                });
+                // 1.320 : les trois intitulés viennent de la source ; AUCUNE VALEUR DE DÉPART (avant : 60 et 55). « Rien coder
+                // en dur […] c'est l'utilisateur qui fait le choix des paramètres » (Grégoire, 31 déc. 2026, 13 h 07).
+                const nom = _questionDeLaPratique('nomEvalVerrouillee'), seuil = _questionDeLaPratique('seuilVerrou'), plafond = _questionDeLaPratique('plafondVerrou');
+                champs.push({ id: 'nomEvalVerrouillee', label: nom.question, help: nom.aide, type: 'text', required: true });
+                champs.push({ id: 'seuilVerrou', label: seuil.question, type: 'number', min: seuil.min, max: seuil.max, required: true });
+                champs.push({ id: 'plafondVerrou', label: plafond.question, type: 'number', min: plafond.min, max: plafond.max, required: true });
             }
 
             return champs;
@@ -1076,40 +1120,41 @@ const ETAPES_WIZARD = {
         ordre: 4,
         champs: [
             {
+                // 1.320 : la question et son aide viennent de la source ; aucune valeur de départ (avant : 100).
                 id: 'seuilAcceptabilite',
-                label: 'Seuil d\'acceptabilité (%)',
+                get label() { return _questionDeLaPratique('seuilAcceptabilite').question; },
                 type: 'number',
-                min: 50,
-                max: 100,
-                default: 100,
+                get min() { return _questionDeLaPratique('seuilAcceptabilite').min; },
+                get max() { return _questionDeLaPratique('seuilAcceptabilite').max; },
                 required: true,
-                help: '100\u00a0% = toutes les spécifications doivent être respectées'
+                get help() { return _questionDeLaPratique('seuilAcceptabilite').aide; }
             },
             // #1193 (décision de Grégoire, 10 déc. 2026, 7 h 22) : une pratique NEUVE part des deux seuils de l'échelle
             // (`seuilsDeDepartSpecifications`), modifiables ici. Rouverte, elle montre les siens (`reponsesDepuisPratique`).
             {
                 id: 'seuilReussiteSpe',
-                label: 'Seuil minimal de réussite (%)',
+                get label() { return _questionDeLaPratique('seuilReussiteSpe').question; },
                 type: 'number',
                 min: 1,
                 max: 100,
+                // Proposé d'après l'échelle : gardé (Grégoire, 31 déc. 2026, 14 h 16 ; il ne change aucune note).
                 get default() { return seuilsDeDepartSpecifications().reussite; },
-                help: 'Sous ce seuil, les travaux qui manquent pour réussir passent en priorité dans le suivi. Il part du seuil de ton échelle.'
+                get help() { return _questionDeLaPratique('seuilReussiteSpe').aide + ' Il part du seuil de ton échelle.'; }
             },
             {
                 id: 'seuilExcellenceSpe',
-                label: 'Seuil de maîtrise (%)',
+                get label() { return _questionDeLaPratique('seuilExcellenceSpe').question; },
                 type: 'number',
                 min: 1,
                 max: 100,
                 get default() { return seuilsDeDepartSpecifications().excellence; },
-                help: 'Une note à ce seuil ou au-dessus se lit comme une maîtrise dans le suivi. Il part du seuil de ton échelle.'
+                get help() { return _questionDeLaPratique('seuilExcellenceSpe').aide + ' Il part du seuil de ton échelle.'; }
             },
             {
                 id: 'utiliserJetons',
                 label: 'Utiliser un système de jetons ?',
                 type: 'toggle',
-                default: true
+                default: false   // 1.320 : rien de coché d'avance (avant : oui) ; sans déclaration, pas de jetons
             }
         ],
         suivant: (reponses) => {
@@ -1128,12 +1173,13 @@ const ETAPES_WIZARD = {
         condition: (reponses) => reponses.utiliserJetons === true,
         champs: [
             {
+                // 1.320 : aucun nombre d'avance (avant : 3 jetons de délai, 3 jours, 2 jetons de reprise). 0 : aucun.
                 id: 'nbJetonsDelai',
                 label: 'Nombre de jetons délai par étudiant',
                 type: 'number',
                 min: 0,
                 max: 10,
-                default: 3
+                required: true
             },
             {
                 id: 'dureeDelaiJours',
@@ -1141,7 +1187,11 @@ const ETAPES_WIZARD = {
                 type: 'number',
                 min: 1,
                 max: 14,
-                default: 3
+                // Demandée seulement s'il y a des jetons de délai.
+                motifRefus: (element) => {
+                    const delai = parseInt((document.getElementById(`${WIZARD_V2_ID_PREFIX}nbJetonsDelai`) || {}).value, 10);
+                    return delai > 0 && !String(element ? element.value : '').trim() ? 'Remplis\u00a0: Durée du délai accordé (jours)' : null;
+                }
             },
             {
                 // #853 (13 sept. 2026) : réglage de la pratique ; non = comportement antérieur.
@@ -1151,12 +1201,18 @@ const ETAPES_WIZARD = {
                 default: false
             },
             {
+                // 0 : aucun. Vide : refusé, sauf pour une pratique qui offre déjà les reprises sans les compter (la démarche).
                 id: 'nbJetonsReprise',
                 label: 'Nombre de jetons reprise par étudiant',
                 type: 'number',
                 min: 0,
                 max: 10,
-                default: 2
+                get help() {
+                    const J = (_motsVueSimple() || {}).reprise;
+                    return J && _repriseSansCompterDuBloc((_pratiqueEnModification() || {}).jetons) ? echapperHtml(J.repriseVide) : '';
+                },
+                motifRefus: (element) => (!String(element ? element.value : '').trim() && !_repriseSansCompterDuBloc((_pratiqueEnModification() || {}).jetons)
+                    ? 'Remplis\u00a0: Nombre de jetons reprise par étudiant' : null)
             }
         ],
         suivant: () => 'choix-modele-bundles',
@@ -1880,6 +1936,7 @@ function _jetonsReglesAilleurs() {
 function _champsDesReglagesDuCumul(reponses) {
     const M = _motsVueSimple();
     const I = M ? M.inscription : { question: '', points: '', niveaux: '', figee: '' };
+    const J = (M && M.reprise) || {}, R = (M && M.repriseCompte) || {};
     const figee = _inscriptionFigee();
     const champs = [{
         id: 'inscription', type: 'radio-cards', required: true, question: I.question,
@@ -1894,13 +1951,41 @@ function _champsDesReglagesDuCumul(reponses) {
         if (_jetonsReglesAilleurs()) {
             champs.push({ id: 'infoJetonsAilleurs', type: 'info', texte: _motDeLaFiche('#mat-jetons-regles-ailleurs') });
         } else {
-            champs.push({ id: 'nombreJetons', label: _motDeLaFiche('label[for="mat-jetons-nombre-reprise"]').replace(/\s*:$/, ''), type: 'number', min: 1, max: 20, default: 1, required: true });
+            // 1.320 : aucun nombre d'avance (avant : 1). Vide : des reprises offertes sans les compter, comme dans la démarche.
+            champs.push({ id: 'nombreJetons', label: echapperHtml(J.parEtudiant), help: echapperHtml(J.repriseVide), type: 'number', min: 1, max: 20 });
+            champs.push({ id: 'repriseCompte', type: 'radio-cards', required: true, question: R.question, options: ['meilleur', 'reprise'].map((c) => ({ value: c, label: echapperHtml(R[c]), description: '' })) });
         }
     }
     if (reponses.resultatsQuiComptent === 'recents' || reponses.resultatsQuiComptent === 'meilleurs') {
-        champs.push({ id: 'nbArtefactsRetenus', label: _motDeLaFiche('label[for="mat-selection-nombre"]'), type: 'number', min: 1, max: 20, default: 7, required: true });
+        champs.push({ id: 'nbArtefactsRetenus', label: _motDeLaFiche('label[for="mat-selection-nombre"]'), type: 'number', min: 1, max: 20, required: true });   // 1.320 : aucun nombre d'avance (avant : 7)
     }
-    return champs;
+    return champs.concat(_champsDesJetonsDeDelai());
+}
+
+/**
+ * Les jetons de délai (1.320), avec les mots de la démarche (`VueSimple.MOTS.reprise`) : un nombre par étudiant·e, vide pour
+ * ne pas en offrir, et la durée d'un délai, demandée seulement s'il y en a. Rien quand la pratique règle ses jetons ailleurs.
+ */
+function _champsDesJetonsDeDelai() {   // (le refus : `_refusDuDelai`, plus bas)
+    const J = (_motsVueSimple() || {}).reprise;
+    if (!J || _jetonsReglesAilleurs()) return [];
+    const valeur = (id) => String((document.getElementById(`${WIZARD_V2_ID_PREFIX}${id}`) || {}).value || '').trim();
+    return [
+        { id: 'titreJetonsDelai', type: 'sous-titre', texte: J.delaiTitre },
+        { id: 'infoJetonsDelai', type: 'info', texte: echapperHtml(J.delaiAide) },
+        { id: 'jetonsDelaiNombre', label: echapperHtml(J.parEtudiant), help: echapperHtml(J.delaiVide), type: 'number', min: 0, max: 20,
+            motifRefus: () => _refusDuDelai(valeur, 'nombreDeJetons') },
+        { id: 'jetonsDelaiDuree', label: echapperHtml(J.duree), type: 'number', min: 1, max: 60,
+            motifRefus: () => _refusDuDelai(valeur, 'dureeDuDelai') }
+    ];
+}
+
+/** Le refus de la démarche (`VueSimpleDonnees.refusDesJetons`) pour les deux champs du délai, dit avec ses mots. */
+function _refusDuDelai(valeur, lequel) {
+    const VSD = window.VueSimpleDonnees, M = _motsVueSimple();
+    const refus = VSD ? VSD.refusDesJetons({ delai: valeur('jetonsDelaiNombre'), duree: valeur('jetonsDelaiDuree'), reprise: false }) : null;
+    const mot = M && M.refus && M.refus[lequel];
+    return refus && refus.refus === lequel && mot ? mot() : null;
 }
 
 // Préfixe unique pour éviter conflits avec ancien wizard
@@ -3388,13 +3473,15 @@ async function creerPratiqueV2() {
             pratique.configuration.conditions_speciales.push({
                 type: 'double_verrou',
                 condition: {
-                    evaluation: r.nomEvalVerrouillee || 'Analyse finale',
+                    // 1.320 : ce qui a été répondu, rien d'autre (avant : « Analyse finale », 60 et 55 en repli ; le repli
+                    // de la note maximale remplaçait aussi un 0 tapé par 55).
+                    evaluation: String(r.nomEvalVerrouillee == null ? '' : r.nomEvalVerrouillee).trim(),
                     comparateur: '<',
-                    seuil: parseInt(r.seuilVerrou) || 60
+                    seuil: _nombreRepondu(r.seuilVerrou)
                 },
                 consequence: {
                     action: 'echec',
-                    note_max: parseInt(r.plafondVerrou) || 55
+                    note_max: _nombreRepondu(r.plafondVerrou)
                 }
             });
         }
@@ -3407,26 +3494,32 @@ async function creerPratiqueV2() {
             // #935 (lot N6) : UN nom, celui que le moteur lit — `seuilAcceptable`. La réponse de
             // l'assistant garde son id d'étape (`seuilAcceptabilite`) ; seul le champ écrit change.
             // #935 (15 oct. 2026) : un 0 écrit reste 0 ; sans réponse, 100.
-            seuilAcceptable: Number.isFinite(parseInt(r.seuilAcceptabilite)) ? parseInt(r.seuilAcceptabilite) : 100,
-            jetons: {
-                activer: r.utiliserJetons || false
-            }
+            // 1.320 : la réponse, qui est obligatoire à l'écran (avant : 100 sans réponse) ; sans réponse, rien n'est écrit.
+            seuilAcceptable: _nombreRepondu(r.seuilAcceptabilite)
         };
         poserSeuilsSpecificationsAssistant(pratique.configuration, r);   // #1193
 
-        if (r.utiliserJetons) {
-            pratique.configuration.jetons = {
-                activer: true,
-                // #853 : `surReprise` n'est écrit que coché — absent = non ; la pratique par
-                // défaut reste identique au golden master #319.
-                delai: Object.assign({
-                    nombre: parseInt(r.nbJetonsDelai) || 3,
-                    dureeJours: parseInt(r.dureeDelaiJours) || 3
-                }, r.delaiSurReprise === true ? { surReprise: true } : {}),
-                reprise: {
-                    nombre: parseInt(r.nbJetonsReprise) || 2
-                }
-            };
+        // LES JETONS (1.320). Une pratique NEUVE les écrit dans le bloc plat `pratique.jetons`, celui de la fiche et de la
+        // démarche « Construire une note » : un seul écrivain, `VueSimpleDonnees.poserJetons`. Une pratique DÉJÀ
+        // enregistrée avec `configuration.jetons` (l'assistant d'avant) garde cette forme : le moteur la lit d'abord, et
+        // rien n'est converti dans les données de quelqu'un. Aucun nombre en repli (avant : 3, 3 et 2).
+        if (!_jetonsSpecificationsDAvant()) {
+            pratique.jetons = _jetonsPlatsDesReponses(r);
+        } else {
+            pratique.configuration.jetons = { activer: r.utiliserJetons || false };
+            if (r.utiliserJetons) {
+                pratique.configuration.jetons = {
+                    activer: true,
+                    // #853 : `surReprise` n'est écrit que coché — absent = non.
+                    delai: Object.assign({
+                        nombre: parseInt(r.nbJetonsDelai) || 0,
+                        dureeJours: parseInt(r.dureeDelaiJours) || 0
+                    }, r.delaiSurReprise === true ? { surReprise: true } : {}),
+                    reprise: {
+                        nombre: parseInt(r.nbJetonsReprise) || 0
+                    }
+                };
+            }
         }
 
         if (r.modeleBundle) {
@@ -3505,7 +3598,9 @@ async function _ecrireReglagesDuParcours(r, pratique, existante) {
     if (pratique.type === 'sommative' || pratique.type === 'standards') {
         _ecrireInscriptionDuParcours(r, ouverture, pratique, existante);
         _ecrireRepriseDuParcours(r, ouverture, pratique, existante);
+        _ecrireRepriseCompteDuParcours(r, ouverture, pratique, existante);
     }
+    if (pratique.type !== 'specifications' && pratique.type !== 'denotation') _ecrireDelaiDuParcours(r, ouverture, pratique, existante);
     return pratique.type !== 'cibles' || _ecrireNiveauRetenuDuParcours(r, ouverture, pratique, existante);
 }
 
@@ -3518,11 +3613,17 @@ function _ecrireInscriptionDuParcours(r, ouverture, pratique, existante) {
     else if (portee !== undefined) pratique.configuration.inscription = portee;
 }
 
+/** 1.320 : le nombre de jetons de reprise répondu, de 1 à 20 ; un champ vide offre les reprises sans les compter (null). Plus de 1 posé d'avance. */
+function _nombreDeReprisesRepondu(r) {
+    const brut = String(r.nombreJetons == null ? '' : r.nombreJetons).trim();
+    return brut === '' ? null : Math.max(1, Math.min(20, parseInt(brut, 10) || 1));
+}
+
 /** La reprise : le bloc de jetons de la fiche (écrivain de la vue simple) si la réponse a changé ; sinon, le nombre seul. */
 function _ecrireRepriseDuParcours(r, ouverture, pratique, existante) {
     const VSD = window.VueSimpleDonnees;
     if (!VSD || r.repriseOfferte === undefined || (existante && VSD.jetonsReglesAilleurs(existante))) return;
-    const nombre = Math.max(1, Math.min(20, parseInt(r.nombreJetons, 10) || 1));
+    const nombre = _nombreDeReprisesRepondu(r);
     // Jetons séparés (7 déc. 2026) : la question de l'assistant est celle des jetons de REPRISE ; le nombre s'écrit dans
     // `nombreReprise`. Le délai n'est pas touché : 0 pour une reprise neuve (`blocRepriseDeclaree`), l'ancien `nombre`
     // pour un bloc d'avant, qui continue de valoir pour le délai.
@@ -3531,12 +3632,36 @@ function _ecrireRepriseDuParcours(r, ouverture, pratique, existante) {
         if (r.repriseOfferte === 'oui') pratique.jetons.nombreReprise = nombre;
         return;
     }
-    // Comparé à ce que l'écran montrait à l'ouverture (le nombre relu, sinon le défaut 1 du champ) : une reprise sans
-    // maximum qu'on traverse sans toucher au champ reste sans maximum.
-    const montre = ouverture.nombreJetons !== undefined ? ouverture.nombreJetons : 1;
+    // Comparé à ce que l'écran montrait à l'ouverture (le nombre relu, sinon le champ vide) : une reprise sans maximum
+    // qu'on traverse sans toucher au champ reste sans maximum.
+    const montre = ouverture.nombreJetons !== undefined ? Number(ouverture.nombreJetons) : null;
     const nombreChange = existante && existante.jetons && r.repriseOfferte === 'oui' && r.nombreJetons !== undefined
-        && nombre !== Number(montre);
+        && nombre !== montre;
     if (nombreChange) pratique.jetons = Object.assign({}, existante.jetons, { nombreReprise: nombre });
+}
+
+/** « Quel résultat compte après une reprise ? » (1.320) : la réponse si elle a changé, sinon ce que la pratique porte. */
+function _ecrireRepriseCompteDuParcours(r, ouverture, pratique, existante) {
+    const portee = existante && existante.configuration ? existante.configuration.repriseCompte : undefined;
+    const change = r.repriseOfferte === 'oui' && r.repriseCompte !== undefined && r.repriseCompte !== ouverture.repriseCompte;
+    if (change && r.repriseCompte === 'reprise') pratique.configuration.repriseCompte = 'reprise';
+    else if (!change && portee !== undefined) pratique.configuration.repriseCompte = portee;
+}
+
+/**
+ * Les jetons de délai (1.320), par l'écrivain de la démarche (`VueSimpleDonnees.poserJetons`) : le même bloc plat. Inchangés
+ * depuis l'ouverture, ou réglés ailleurs : rien n'est réécrit. Les reprises restent ce que la pratique en dit déjà.
+ */
+function _ecrireDelaiDuParcours(r, ouverture, pratique, existante) {
+    const VSD = window.VueSimpleDonnees;
+    const texte = (v) => String(v == null ? '' : v).trim();
+    const memes = ['jetonsDelaiNombre', 'jetonsDelaiDuree'].every((c) => texte(r[c]) === texte(ouverture[c]));
+    if (!VSD || memes || r.jetonsDelaiNombre === undefined || (existante && VSD.jetonsReglesAilleurs(existante))) return;
+    const porteur = { jetons: pratique.jetons || (existante && existante.jetons) || { actif: false } };   // sans réglage : aucun jeton, pas ceux du défaut
+    const config = typeof window.configJetonsResolueDeLaPratique === 'function' ? window.configJetonsResolueDeLaPratique(porteur) : null;
+    const offerte = pratique.type === 'cibles' ? !!(config && config.actif && config.reprise && config.reprise.nombre > 0) : r.repriseOfferte === 'oui';
+    const pose = VSD.poserJetons(porteur, { delai: texte(r.jetonsDelaiNombre), duree: texte(r.jetonsDelaiDuree), offerte }, config).jetons;
+    if (pose) pratique.jetons = pose;
 }
 
 /**
@@ -3563,7 +3688,11 @@ async function _finaliserAvecLesReglagesDuParcours(r, pratique) {
     const existante = _pratiqueEnModification();
     if (!(await _ecrireReglagesDuParcours(r, pratique, existante))) return;
     if (_reponsesASec) return existante ? _avecCeQueLaPratiqueGarde(pratique, existante, r) : null;   // à sec : l'objet, rien d'écrit
-    await finaliserCreationPratique(pratique);
+    const VSD = window.VueSimpleDonnees;
+    const avant = existante && VSD ? VSD.repriseCompte(existante) : null;
+    if (!(await finaliserCreationPratique(pratique))) return;
+    // Comme la fiche (`suitesInscriptionMat`) : les cases qui portent déjà deux résultats sont marquées de nouveau.
+    if (avant && VSD.repriseCompte(pratique) !== avant && window.VueSimple && window.VueSimple.remarquerLesReprises) window.VueSimple.remarquerLesReprises(pratique, VSD.repriseCompte(pratique));
 }
 
 /**
@@ -3676,6 +3805,9 @@ function _configurationStandardsDesReponses(r) {
         // ce que l'utilisateur tape). modalites reste lu ci-dessous pour les
         // catégories hybrides détaillées (la fiche de la pratique), non collectées ici.
         const modalites = db.getSync(cle('modalitesEvaluation'), null) || {};
+        // 1.320 : le champ « Nombre à retenir » n'a plus de valeur de départ, et il est obligatoire dès que la règle retient
+        // des résultats. Ce 7 ne sert donc plus qu'à une règle qui les compte TOUS, où aucun calcul ne le lit : gardé pour
+        // ne pas changer la forme enregistrée (vrai, sans conséquence observable).
         const nbRetenus = parseInt(r.nbArtefactsRetenus) || 7;
         const minFormatif = parseInt(r.minAvantCalculFormatif) || 3;
 
@@ -3940,6 +4072,7 @@ async function finaliserCreationPratique(pratique) {
     if (typeof window.populerDropdownsAssemblageV2 === 'function') {
         window.populerDropdownsAssemblageV2();
     }
+    return true;
 }
 
 /**
@@ -4196,8 +4329,9 @@ const CHAMPS_EDITES_PAR_L_ASSISTANT = ['id', 'nom', 'auteur', 'etablissement', '
     'variante', 'pratiques', 'dansBibliotheque', 'dateCreation', 'configuration', 'calcul_note', 'reglesSpeciales'];
 const CONFIGURATION_EDITEE_PAR_L_ASSISTANT = {
     // `inscription` (4 déc. 2026) : écrite par `_ecrireReglagesDuParcours`, qui garde celle de la pratique si rien n'a changé.
-    sommative: ['conditions_speciales', 'inscription'],
-    standards: ['approcheEvaluation', 'echelleId', 'grilleId', 'portfolio', 'categories', 'inscription'],
+    // `repriseCompte` (1.320) : de même, par `_ecrireRepriseCompteDuParcours`.
+    sommative: ['conditions_speciales', 'inscription', 'repriseCompte'],
+    standards: ['approcheEvaluation', 'echelleId', 'grilleId', 'portfolio', 'categories', 'inscription', 'repriseCompte'],
     denotation: ['type', 'modeDEN', 'objectifs', 'suggestion', 'echelleId', 'grilleId'],
     cibles: ['type', 'ensembleCiblesId', 'echelleId', 'niveauSansDonnee']   // lot 1 « Par standards »
 };
@@ -4540,16 +4674,8 @@ function reponsesDepuisPratique(pratique) {
             const seuil = (typeof config.seuilAcceptable === 'number') ? config.seuilAcceptable : config.seuilAcceptabilite;
             if (seuil !== undefined) reponses.seuilAcceptabilite = seuil;
             Object.assign(reponses, lireSeuilsSpecificationsAssistant(config));   // #1193
-            const jetons = config.jetons || {};
-            reponses.utiliserJetons = jetons.activer === true;
-            if (jetons.activer === true) {
-                if (jetons.delai) {
-                    reponses.nbJetonsDelai = jetons.delai.nombre;
-                    reponses.dureeDelaiJours = jetons.delai.dureeJours;
-                    reponses.delaiSurReprise = jetons.delai.surReprise === true;
-                }
-                if (jetons.reprise) reponses.nbJetonsReprise = jetons.reprise.nombre;
-            }
+            // 1.320 : une pratique neuve porte ses jetons dans le bloc plat ; celle d'avant, dans `configuration.jetons`.
+            Object.assign(reponses, config.jetons ? _reponsesDesJetonsDAvant(config.jetons) : _reponsesDesJetonsPlats(pratique.jetons));
             if (config.modeleBundle !== undefined) reponses.modeleBundle = config.modeleBundle;
         } else if (typeCanon === 'denotation') {
             // #343 (b) round-trip d'édition DEN : restaurer les cibles, la suggestion, et

@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { chargerScript } from './_helpers/charger-script.js';
 import { RACINE } from './_helpers/bac-suivi.js';
+import { tranche } from './_helpers/tranche.js';
 
 const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
 const ORDRE = ['decouvrir', 'classe', 'evaluer', 'recevoir', 'monter', 'donnees', 'lire-ta-classe', 'commentaires'];
@@ -110,7 +111,7 @@ describe('les démarches et la fiche d\'aide offrent l\'exemple', () => {
     });
     it('la fiche « Mettre tes données à l\'abri » lance la visite, et ne nomme plus de parcours', () => {
         const html = lire('index.html');
-        const fiche = html.slice(html.indexOf('id="accordeon-aide-donnees-abri"'), html.indexOf('id="aide-donnees-abri-visite"') + 400);
+        const fiche = tranche(html, 'id="accordeon-aide-donnees-abri"', 'Pour le détail du menu');
         expect(fiche).toContain('data-action="Assistance.voirExemple" data-param="donnees">Voir la visite guidée</button>');
         expect(fiche).not.toMatch(/le parcours «/);
     });

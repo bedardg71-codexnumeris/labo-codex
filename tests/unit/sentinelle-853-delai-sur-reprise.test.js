@@ -224,15 +224,15 @@ async function produireParAssistant(reponsesJetons) {
 }
 
 describe('#853 · l\'assistant (exécuté) écrit le réglage seulement coché', () => {
-    it('coché : `configuration.jetons.delai.surReprise === true`, et le moteur accorde le délai sur la reprise', async () => {
+    it('coché : `jetons.delaiSurReprise === true`, et le moteur accorde le délai sur la reprise', async () => {
         const p = await produireParAssistant({ delaiSurReprise: true });
-        expect(p.configuration.jetons.delai).toEqual({ nombre: 3, dureeJours: 3, surReprise: true });
+        expect(p.jetons).toMatchObject({ actif: true, nombreDelai: 3, delaiDuree: 3, delaiSurReprise: true });   // ↻ 1.320 : le bloc plat d'une pratique neuve
         expect(monterMoteur({ pratique: p }).win.appliquerJetonDelai('R')).toBe(true);
     });
     for (const [nom, v] of [['décoché', false], ['jamais répondu', undefined]]) {
-        it(`${nom} : la clé n'est PAS écrite (pratique identique au golden #319), et le moteur refuse`, async () => {
+        it(`${nom} : le bloc dit non (pratique identique au golden #319), et le moteur refuse`, async () => {
             const p = await produireParAssistant(v === undefined ? {} : { delaiSurReprise: v });
-            expect(p.configuration.jetons.delai).toEqual({ nombre: 3, dureeJours: 3 });
+            expect(p.jetons).toMatchObject({ actif: true, nombreDelai: 3, delaiDuree: 3, delaiSurReprise: false });   // ↻ 1.320 : le bloc plat dit « non »
             expect(monterMoteur({ pratique: p }).win.appliquerJetonDelai('R')).toBe(false);
         });
     }
