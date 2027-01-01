@@ -551,7 +551,7 @@
                 <div class="auj-outil-desc">${o.esc(t.desc)}</div>
                 <button type="button" class="btn btn-neutre auj-outil-bouton" data-action="VueOrthopedagogie.aller" data-param="${o.esc(t.ecran)}">${o.esc(t.bouton)}</button>
             </li>`;
-        return `<h2 class="auj-section-titre">Tes outils</h2><ol class="auj-outils">${(o.centreAide ? OUTILS_CENTRE_AIDE : OUTILS).map(carte).join('')}</ol>`;
+        return `<h2 class="auj-section-titre">Tes raccourcis</h2><ol class="auj-outils">${(o.centreAide ? OUTILS_CENTRE_AIDE : OUTILS).map(carte).join('')}</ol>`;
     }
 
     function construire(service, range, options) {

@@ -1,8 +1,11 @@
 /* ===================================
-   « TES OUTILS », À COMPOSER SOI-MÊME (27 déc. 2026, visé pour la 1.307)
+   « TES RACCOURCIS », À COMPOSER SOI-MÊME (27 déc. 2026, visé pour la 1.307)
    plans de travail/CONSIGNE-2026-12-27-tes-outils-a-composer.md
 
-   La section « Tes outils » de l'accueil de l'enseignement. Une carte est un RACCOURCI vers un
+   ↻ 31 déc. 2026 (Grégoire) : « Tes outils » devient « Tes raccourcis ». Un raccourci mène directement à un outil ;
+   une démarche (accueil-demarches.js) accomplit une tâche, étape par étape. Le mot « carte » ne paraît plus à l'écran.
+
+   La section « Tes raccourcis » de l'accueil de l'enseignement. Une carte est un RACCOURCI vers un
    écran déjà accessible par les onglets, rien de plus : ce module ne calcule aucune note et
    n'ouvre aucune fenêtre.
 
@@ -13,8 +16,8 @@
      - en tête, deux cartes récentes au plus, placées toutes seules ; ensuite les cartes choisies,
        dans l'ordre et le nombre voulus ;
      - le réglage : la petite icône des palettes (« Personnaliser »), ou un appui long. « − » retire,
-       « + » garde une récente, glisser déplace, la banque ajoute ; « Annuler », « Cartes de
-       départ », « Terminé ». Au clavier : flèches, Suppr, Échap.
+       « + » garde une récente, glisser déplace, la banque ajoute ; « Annuler », « Raccourcis
+       de départ », « Terminé ». Au clavier : flèches, Suppr, Échap.
 
    CE QUI EST ÉCRIT (un seul écrivain, ce module) :
      - `outilsAccueil` (clé globale, dans le codex) : `{ version: 1, cartes: [identifiants] }`.
@@ -36,7 +39,7 @@
     const DELAI_RECENT = 5000;   // un écran ne compte qu'après cinq secondes affiché : ouvrir un onglet affiche d'office son premier sous-onglet
     const MAX_RECENTS = 12;
     const NB_RECENTES = 2;
-    const GESTE = 'Tes outils';
+    const GESTE = 'Tes raccourcis';
 
     /* Les onglets de la banque, dans l'ordre de la navigation. Le nom se lit sur le bouton de l'onglet (index.html) ;
        celui-ci ne sert que si le bouton manque (un banc sans page). */
@@ -85,14 +88,15 @@
     };
 
     const MOTS = {
-        titre: 'Tes outils', personnaliser: 'Personnaliser', termine: 'Terminé', annuler: 'Annuler', depart: 'Cartes de départ',
+        titre: 'Tes raccourcis', personnaliser: 'Personnaliser', termine: 'Terminé', annuler: 'Annuler', depart: 'Raccourcis de départ',
         recent: 'Récent', retirer: 'Retirer', garder: 'Garder',
-        banque: 'Ajouter une carte',
-        banqueAide: 'Touche un outil pour l’ajouter à la fin de tes outils, ou garde le doigt dessus un instant et glisse-le à sa place.',
+        banque: 'Personnaliser ton accueil',
+        raccourcis: 'Raccourcis (ouvrir directement un outil)',
+        banqueAide: 'Touche un raccourci pour l’ajouter à la fin des tiens, ou garde le doigt dessus un instant et glisse-le à sa place.',
         dejaLa: 'Déjà là',
-        vide: 'Aucune carte choisie. Touche l’icône de réglage pour en ajouter.',
-        videReglage: 'Aucune carte choisie. Ajoutes-en une depuis la banque, plus bas.',
-        ajoutee: (t) => `${t} : ajoutée`, retiree: (t) => `${t} : retirée`,
+        vide: 'Aucun raccourci choisi. Touche l’icône de réglage pour en ajouter.',
+        videReglage: 'Aucun raccourci choisi. Ajoutes-en un depuis la liste, plus bas.',
+        ajoutee: (t) => `${t} : raccourci ajouté`, retiree: (t) => `${t} : raccourci retiré`,
         position: (t, i, n) => `${t} : position ${i} sur ${n}`
     };
 
@@ -259,7 +263,7 @@
         if (JSON.stringify(nettoyer(range) || DEPART) === JSON.stringify(aEcrire.cartes)) return true;
         let ok = false;
         try { ok = window.sauvegarderDonneesSelonMode(CLE, aEcrire, { geste: GESTE }) !== false; }
-        catch (e) { console.warn('[Tes outils] écriture impossible', e); }
+        catch (e) { console.warn('[Tes raccourcis] écriture impossible', e); }
         if (!ok) { passe = []; choix = choisies(lireRange(), parId); }
         return ok;
     }
@@ -306,10 +310,11 @@
     }
 
     function banqueHTML() {
-        const sections = groupes.map((g) => `<h4 class="auj-to-banque-onglet">${esc(g.nom)}</h4><div class="auj-to-puces">${g.cartes.map(puceHTML).join('')}</div>`).join('');
+        const sections = groupes.map((g) => `<h5 class="auj-to-banque-onglet">${esc(g.nom)}</h5><div class="auj-to-puces">${g.cartes.map(puceHTML).join('')}</div>`).join('');
         return `<section class="auj-to-banque" aria-labelledby="auj-to-banque-titre"${reglage ? '' : ' hidden'}>
             <h3 class="auj-to-banque-titre" id="auj-to-banque-titre">${MOTS.banque}</h3>
             ${window.AccueilDemarches ? window.AccueilDemarches.banqueHTML() : ''}
+            <h4 class="auj-to-banque-genre">${MOTS.raccourcis}</h4>
             <p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p>${sections}</section>`;
     }
 

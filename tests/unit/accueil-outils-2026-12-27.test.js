@@ -290,7 +290,7 @@ describe('la section dessinée', () => {
 
     it('aucune carte choisie : la phrase le dit', () => {
         const m = charger({ store: { outilsAccueil: { version: 1, cartes: [] } } });
-        expect(texte(m.A.generer())).toContain('Aucune carte choisie. Touche l’icône de réglage pour en ajouter.');
+        expect(texte(m.A.generer())).toContain('Aucun raccourci choisi. Touche l’icône de réglage pour en ajouter.');
     });
 
     it('aucun gestionnaire en ligne, aucun emoji', () => {

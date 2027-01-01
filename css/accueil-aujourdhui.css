@@ -203,7 +203,7 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .bandeau-navigateur-ancien-fermer:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* ============================================================================================================
-   « Tes outils », à composer soi-même (27 déc. 2026, visé pour la 1.307) : js/accueil-outils.js.
+   « Tes raccourcis », à composer soi-même (27 déc. 2026, visé pour la 1.307) : js/accueil-outils.js.
    Les classes `.auj-outils` et `.auj-outil`, plus haut, restent à l'accueil des services, inchangées.
    Une carte entière est le bouton. En réglage (`.auj-to--reglage`) : les cartes tremblent, « − » retire,
    « + » garde une récente, la banque s'ouvre dessous.
@@ -271,6 +271,9 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 .auj-to-banque { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--bordure-claire); }
 .auj-to-banque-titre { font-size: var(--taille-titre-carte); font-weight: 700; color: var(--texte-principal); margin: 0 0 4px; }
 .auj-to-banque .auj-attenue { margin: 0; max-width: 70ch; }
+/* Les deux genres, démarches et raccourcis, au même rang ; les onglets sont des sous-groupes des raccourcis (Grégoire, 31 déc. 2026). */
+.auj-to-banque-genre { font-size: var(--taille-controle); font-weight: 700; color: var(--texte-principal); margin: 20px 0 4px; }
+.auj-to-banque-genre ~ .auj-to-banque-genre { margin-top: 32px; }
 .auj-to-banque-onglet { font-size: var(--taille-petit); font-weight: 600; color: var(--texte-secondaire); margin: 18px 0 8px; }
 .auj-to-puces { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .auj-to-puce {
@@ -378,7 +381,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud-maillon .aud-rang svg { width: 13px; height: 13px; }
 .aud-maillon-etat { font-weight: 400; color: var(--texte-secondaire); }
 
-/* Dans la banque de « Tes outils » */
+/* Dans la banque de « Tes raccourcis » */
 .aud-puce {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; min-height: 52px; padding: 8px 12px; cursor: pointer;
     font: inherit; font-weight: 700; font-size: var(--taille-controle); line-height: 1.2; text-align: start; color: var(--texte-principal);
@@ -387,8 +390,7 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .mode-clair .aud-puce { background: #ffffff; }
 .aud-puce-etat { font-weight: 400; color: var(--accent-primaire); }
 .aud-puce[aria-pressed="true"], .mode-clair .aud-puce[aria-pressed="true"] { background: none; }
-.auj-to-banque .auj-attenue.auj-to-banque-aide { margin-top: 18px; }
-.auj-to-banque .auj-to-banque-onglet + .auj-attenue.auj-to-banque-aide { margin: 0 0 8px; }
+.auj-to-banque .auj-attenue.auj-to-banque-aide { margin: 0 0 8px; }
 
 @media (max-width: 1023px) {
     .aud-etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }

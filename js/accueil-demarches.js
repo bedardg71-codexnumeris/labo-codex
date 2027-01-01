@@ -4,7 +4,7 @@
 
    Vocation
      Une DÉMARCHE est une suite d'étapes reliées qui mène à un résultat : elle dit quoi faire et où l'on en est. Un outil
-     (« Tes outils », accueil-outils.js) est indépendant. Une démarche s'ajoute et se retire dans la même banque que les
+     (« Tes raccourcis », accueil-outils.js) est indépendant. Une démarche s'ajoute et se retire dans la même banque que les
      outils ; sans démarche choisie, l'accueil est celui d'avant.
 
    LE REGISTRE (`DEMARCHES`)
@@ -306,7 +306,7 @@
         return { html, repliee: toutesRepliables };
     }
 
-    /** Les démarches dans la banque de « Tes outils », en tête. */
+    /** Les démarches dans la banque de « Tes raccourcis », en tête. */
     function banqueHTML() {
         if (!VS()) return '';
         const la = rangees(lire());
@@ -314,7 +314,7 @@
             const presente = la.includes(d.id);
             return `<button type="button" class="aud-puce" data-action="AccueilDemarches.basculer" data-param="${esc(d.id)}" aria-pressed="${presente}"><span>${esc(d.titre)}</span><span class="aud-puce-etat">${presente ? MOTS.retirer : MOTS.ajouter}</span></button>`;
         }).join('');
-        return `<h4 class="auj-to-banque-onglet">${MOTS.banque}</h4><p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p><div class="auj-to-puces">${puces}</div>`;
+        return `<h4 class="auj-to-banque-genre">${MOTS.banque}</h4><p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p><div class="auj-to-puces">${puces}</div>`;
     }
 
     /* ============================ Gestes ============================ */

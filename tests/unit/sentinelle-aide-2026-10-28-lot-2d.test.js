@@ -363,12 +363,12 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
             'Comment gérer un·e étudiant·e qui abandonne en cours de trimestre ?',
             'Que faire si la pondération totale n\'est pas 100 % ?',
             // « Tes outils », à composer (#1415) : question acceptée par Grégoire le 27 déc. 2026.
-            'Comment changer les cartes de « Tes outils » ?',
+            'Comment changer les raccourcis de ton accueil ?',
             'Puis-je modifier les seuils des indices A et C ?',
         ]);
         // Les mots que la réponse cite sont ceux de l'écran (js/accueil-outils.js).
         const outils = lire('js', 'accueil-outils.js');
-        for (const mot of ['Tes outils', 'Récent', 'Terminé']) {
+        for (const mot of ['Tes raccourcis', 'Récent', 'Terminé']) {
             expect(outils, mot).toContain(`'${mot}'`);
             expect(texteDe('faq'), mot).toContain(`« ${mot} »`);
         }
