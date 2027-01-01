@@ -911,6 +911,25 @@
     .dc-lu dt { padding-bottom: 0; border-bottom: 0; }
 }
 
+/* ---------- La démarche « Construire une échelle » (31 déc. 2026, js/demarche-echelle.js) ---------- */
+
+.de-niveau { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 0 12px; align-items: end; padding: 14px 0; border-bottom: 1px solid var(--bordure-claire); }
+.vs-page .de-niveau .groupe-form { margin: 0 0 10px; }
+.vs-page .de-niveau > .btn { margin-bottom: 10px; }
+.vs-page .de-niveau .controle-form { width: 100%; }
+.de-niveau .de-description { grid-column: 1 / -1; }
+.vs-page .de-description textarea.dc-texte { min-height: 48px; }
+.de-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 0; border-bottom: 1px solid var(--bordure-claire); }
+.de-qui { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.de-nombre label { display: block; margin: 0 0 4px; font-weight: 400; }
+.de-integrite { margin-top: 14px; }
+#demarche-echelle-contenu .vs-select { max-width: 100%; }
+
+@media (max-width: 700px) {
+    .de-niveau { grid-template-columns: 90px minmax(0, 1fr); }
+    .vs-page .de-niveau > .btn { grid-row: 3; justify-self: start; margin: 0; }
+}
+
 /* ---------- La démarche « Préparer une production » (30 déc. 2026, js/demarche-production.js) ---------- */
 
 .dp-cibles { margin: 16px 0 0; padding: 0; border: 0; }
