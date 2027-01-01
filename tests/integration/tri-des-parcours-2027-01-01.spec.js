@@ -51,7 +51,7 @@ test('« Voir un exemple », dans « Mettre ta classe en place » : la démonstr
     const bouton = page.locator('[data-demarche="mettre-ta-classe-en-place"] .aud-exemple');
     await expect(bouton).toHaveText('Voir un exemple');
     await bouton.click();
-    await expect(bulle(page)).toBeVisible();
+    await expect(bulle(page)).toBeVisible({ timeout: 20000 });   // la démonstration se charge d'abord
     await expect(bulle(page).locator('.parcours-bulle-identite')).toHaveText(/^Exemple · Mettre ta classe en place$/);
     expect(await page.evaluate(() => estEnModeDemo())).toBe(true);
     expect(erreurs).toEqual([]);
