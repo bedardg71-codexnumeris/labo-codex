@@ -92,8 +92,8 @@
 
     /**
      * L'id du cours actif, ou null : `infoCours.id`, lu au stockage (l'id que la sauvegarde pose sur une évaluation,
-     * et celui que compare le filtre de cours des lectures). `obtenirContexteCoursActif` (modes.js) n'est pas exposé
-     * sur `window` : ne pas s'y fier ici (mesuré le 10 déc. 2026 sous Chromium).
+     * et celui que compare le filtre de cours des lectures). `obtenirContexteCoursActif` (modes.js) n'est exposée
+     * sur `window` que depuis le 1er janv. 2027 : ce module ne s'en sert pas.
      */
     function _coursActifId() {
         const infoCours = db.getSync('infoCours', null);

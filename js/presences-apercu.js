@@ -7,13 +7,6 @@
 'use strict';
 
 /**
- * Initialise le module d'aperçu des présences
- * Appelée par main.js au chargement
- */
-function initialiserModulePresencesApercu() {
-}
-
-/**
  * Charge et affiche les statistiques d'aperçu des présences
  * Appelée automatiquement lors de l'affichage de la sous-section
  * (Mesuré au lot 34, 17 sept. 2026 : AUCUN appelant, et ses cibles `pa-taux-moyen`,

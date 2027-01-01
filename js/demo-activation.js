@@ -385,11 +385,6 @@ async function activerModeDemo() {
             naviguerVers('suivi', 'groupe');
         }
 
-        // 15. Rerender complet selon le mode
-        if (typeof rafraichirContenuSelonMode === 'function') {
-            rafraichirContenuSelonMode();
-        }
-
     } catch (error) {
         console.error('[Phase5.B] Erreur activation démo :', error);
         // Rollback minimal
@@ -663,11 +658,6 @@ async function desactiverModeDemo() {
         // 8. Navigate vers accueil (pas aperçu — choix Accueil V3)
         if (typeof afficherSection === 'function') {
             afficherSection('accueil');
-        }
-
-        // 9. Rerender
-        if (typeof rafraichirContenuSelonMode === 'function') {
-            rafraichirContenuSelonMode();
         }
 
         // 10. La vue d'orthopédagogie suit le contexte rendu (14 déc. 2026) : les pointeurs sont remis par la base, sans

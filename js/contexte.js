@@ -155,15 +155,6 @@ function changerCoursDepuisEntete(id, estGroupeCours) {
  */
 function rafraichirVuesApresCours() {
 
-    // 🆕 BETA 95.2 : Rafraîchir la liste des groupe-cours dans l'UI
-    if (typeof chargerListeGroupeCoursV2 === 'function') {
-        try {
-            chargerListeGroupeCoursV2();
-        } catch (e) {
-            console.warn('   ⚠️ Erreur rafraîchissement liste groupe-cours:', e);
-        }
-    }
-
     // Rafraîchir le tableau de bord aperçu
     // 1.294, lot B (#470) : dessiné seulement s'il est à l'écran ; sinon, seules ses données sont préparées.
     if (typeof chargerTableauBordApercu === 'function') {

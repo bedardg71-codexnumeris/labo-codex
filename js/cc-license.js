@@ -437,6 +437,7 @@ function obtenirNomEnseignantActif() {
 window.ajouterContributeurSiNecessaire = ajouterContributeurSiNecessaire;
 window.obtenirNomEnseignantActif = obtenirNomEnseignantActif;
 window.obtenirIdentiteCCUtilisateur = obtenirIdentiteCCUtilisateur;
+window.obtenirProfilAuteurActifSync = obtenirProfilAuteurActifSync;   // 1er janv. 2027 : lu par les bibliothèques (l'auteur du matériel)
 window.AUTEUR_SANS_PROFIL = AUTEUR_SANS_PROFIL;           // #1079 (2.115) : lus par leur banc
 window.AUTEURS_NON_ATTRIBUES = AUTEURS_NON_ATTRIBUES;
 

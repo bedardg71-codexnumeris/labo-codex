@@ -55,8 +55,7 @@
   "genererLigneHTML": 39
  },
  "js/main.js": {
-  "demarrerLApplication": 35,
-  "auDbReady": 70
+  "auDbReady": 69
  },
  "js/migration-diagnostic.js": {
   "reparerReferencesProductions": 35

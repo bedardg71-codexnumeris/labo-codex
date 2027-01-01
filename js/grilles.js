@@ -6880,6 +6880,7 @@ window.modifierPonderationCritereTempHandler = modifierPonderationCritereTempHan
 window.fermerModalImportGrilles = fermerModalImportGrilles;
 window.confirmerEtFermerImportGrilles = confirmerEtFermerImportGrilles;
 window.ouvrirFilePickerImportGrilles = ouvrirFilePickerImportGrilles;
+window.avecProjectionNeuve = avecProjectionNeuve;   // 1er janv. 2027 : lu par materiel-assistant.js (un critère de langue neuf)
 
 // ================================================================
 // LES GESTES DE LA DÉMARCHE « Construire une grille » (30 déc. 2026, js/demarche-grille.js)

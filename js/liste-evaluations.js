@@ -78,7 +78,8 @@ function calculerStatutWorkflow(ligne) {
 
         if (fichier) {
             const annotation = travauxStockage.obtenirAnnotationFichier(fichier.id);
-            if (annotation && typeof annotationContientDuContenu === 'function' && annotationContientDuContenu(annotation)) {
+            // 1er janv. 2027 : la règle vit dans `travauxUI` ; lue par son nom nu, elle était introuvable et « Annotée » ne sortait jamais.
+            if (annotation && window.travauxUI && window.travauxUI.annotationContientDuContenu(annotation)) {
                 return 'annote';
             }
             return 'importe';

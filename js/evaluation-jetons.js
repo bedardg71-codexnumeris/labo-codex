@@ -316,8 +316,7 @@ function jetonsDeclares() {
 /**
  * L'id du cours actif, ou null : `infoCours.id`, lu au stockage. C'est l'id que la sauvegarde pose sur une évaluation
  * (`obtenirCoursActifId`, cours.js) et celui que compare le filtre de cours des lectures (modes.js).
- * ⚠ `obtenirContexteCoursActif` (modes.js) n'est PAS exposé sur `window` : un `typeof … === 'function'` y rend faux
- * dans l'app et vrai sous un banc qui le fournit (mesuré le 10 déc. 2026 sous Chromium, le cours n'était jamais vu).
+ * (`obtenirContexteCoursActif`, modes.js, n'est exposée sur `window` que depuis le 1er janv. 2027 ; ce module ne s'en sert pas.)
  */
 function _coursActifDesJetons() {
     const infoCours = db.getSync('infoCours', null);

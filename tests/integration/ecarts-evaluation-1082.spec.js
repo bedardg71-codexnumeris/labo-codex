@@ -100,3 +100,15 @@ test('#1082 · 5.18, 5.20 · le filtre Statut de la Liste s\'accorde au féminin
     const valeurs = await page.evaluate(() => Array.from(document.querySelectorAll('#filtre-statut-eval option')).map((o) => o.value));
     expect(valeurs.slice(0, 9)).toEqual(['', 'non-recu', 'recu', 'importe', 'annote', 'evalue', 'non-enregistree', 'non-evalue', 'non-associe']);
 });
+
+// 1er janv. 2027 — la règle d'une annotation réelle vit dans `travauxUI` ; lue par son nom nu, elle était introuvable, et une
+// copie annotée restait « Importée » dans la Liste.
+test('Liste : une copie annotée est « Annotée » ; une annotation vide la laisse « Importée »', async ({ page }) => {
+    await ouvrir(page);
+    await page.evaluate(() => window.db.setSync(window.cle('annotationsTravaux'), [
+        { fichierId: 'FC0', pages: { 1: { strokes: [{ points: [[1, 1], [2, 2]] }] } } }, { fichierId: 'FC1', pages: { 1: { strokes: [] } } }]));
+    await page.evaluate(() => window.afficherSousSection('evaluations-liste'));
+    const liste = page.locator('#evaluations-liste');
+    await expect(liste.getByText('Annotée', { exact: true }).locator('visible=true')).toHaveCount(1);
+    await expect(liste.getByText('Importée', { exact: true }).locator('visible=true')).toHaveCount(1);
+});

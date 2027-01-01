@@ -4055,11 +4055,6 @@ async function finaliserCreationPratique(pratique) {
         ? `Pratique «\u00a0${pratique.nom}\u00a0» mise à jour.`
         : `Pratique «\u00a0${pratique.nom}\u00a0» créée.`);
 
-    // Rafraîchir l'interface si nécessaire
-    if (typeof chargerPratiques === 'function') {
-        chargerPratiques();
-    }
-
     // 🆕 FIX (20 jan 2026) : Rafraîchir aussi la sidebar de Construction > Pratiques
     if (typeof afficherListePratiquesMateriel === 'function') {
         afficherListePratiquesMateriel();
