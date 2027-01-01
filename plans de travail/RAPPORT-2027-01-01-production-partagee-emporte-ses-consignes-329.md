@@ -13,9 +13,10 @@ Deux faits que la fiche ne disait pas :
 
 ## Ce qui change
 
-- `js/partage-schemas.js` : `detailTache`, `champsPersonnalises`, `titresBlocs` et `ordreBlocs` déclarés au schéma des productions ; registre `CHAMPS_PRODUCTION_NON_PARTAGES` (21 champs, chacun avec sa raison), sur le patron des échelles.
-- `js/partage-format.js` : `allegerConsignes`, qui retire à l'émission ce qui vaut le défaut.
-- `tests/unit/partage-production-consignes-329.test.js` : 22 essais (émission, réception jusqu'à la copie, fichier d'avant, garde-fous, couture en cliquet).
+- `js/partage-schemas.js` : `detailTache`, `champsPersonnalises`, `titresBlocs` et `ordreBlocs` déclarés au schéma des productions ; registre `CHAMPS_PRODUCTION_NON_PARTAGES` (chaque champ avec sa raison), sur le patron des échelles.
+- `js/partage-format.js` : `allegerConsignes`, qui retire à l'émission ce qui vaut le défaut ; `garderChoixEmportes` (ajout du 1er janvier).
+- `js/partage-section.js` : `suivreChoixDeLaProduction` (ajout du 1er janvier).
+- `tests/unit/partage-production-consignes-329.test.js` : 28 essais (émission, réception jusqu'à la copie, choix de l'échelle et de la cartouche, fichier d'avant, garde-fous, couture en cliquet).
 
 ## Choix techniques (décidés, à dire)
 
@@ -27,9 +28,17 @@ Deux faits que la fiche ne disait pas :
 
 Partagés en plus des trois nommés : `detailTache`.
 
-Non partagés, inscrits au registre avec leur raison : `activiteApprentissage` (voyage déjà sous `description`), `nom`, `echelleId`, `cartoucheId`, `pratiqueId`, `pratiquesCompatibles`, `categorie`, `diagnostique`, `facultatif`, `echeancesParGroupe`, `ciblesRenseignees`, `auteur`, `auteurOriginal`, `dateImport`, `dateAjoutBiblio`, `dateCreation`, `dateModification`, `estDemo`, `isDemo`, `metadata`, `institution`. `coursId` et `dateEcheance` restent interdits, comme avant.
+Non partagés, inscrits au registre avec leur raison : `activiteApprentissage` (voyage déjà sous `description`), `nom`, `pratiqueId`, `pratiquesCompatibles`, `categorie`, `diagnostique`, `facultatif`, `echeancesParGroupe`, `ciblesRenseignees`, `auteur`, `auteurOriginal`, `dateImport`, `dateAjoutBiblio`, `dateCreation`, `dateModification`, `estDemo`, `isDemo`, `metadata`, `institution`. `coursId` et `dateEcheance` restent interdits, comme avant.
 
-À regarder par Grégoire, sans urgence : `echelleId` et `cartoucheId`. La grille part avec ses échelles et ses cartouches, mais la production reçue ne dit plus laquelle était choisie ; le choix se refait à l'arrivée. C'est l'état d'avant ce lot, désormais écrit.
+## Ajout du 1er janvier 2027 : le choix de l'échelle et de la cartouche suit
+
+Décision de Grégoire (1er janv. 2027, 1 h 43, Toronto) : la production reçue garde l'échelle et la cartouche choisies.
+
+- `echelleId` et `cartoucheId` sont déclarés au schéma et sortent du registre des champs non partagés (19 champs restants).
+- L'échelle choisie part dans le fichier avec la production, sous la même garde que l'échelle des descripteurs d'une grille (#1090). La cartouche choisie part déjà avec la grille.
+- Un choix dont le document ne part pas (échelle de la démo, cartouche d'une autre grille) est retiré du fichier : qui reçoit n'hérite jamais d'un identifiant qui ne désigne rien.
+- À la réception, les deux choix sont rebranchés comme `grilleId` (règle commune, déjà écrite). À « Dupliquer vers mes documents », la copie désigne l'échelle et la cartouche copiées dans le trimestre ; un choix qui pointerait encore vers les partagés est retiré.
+- Conséquence à dire : une production qui a une échelle choisie porte désormais un champ neuf, donc une Luciole plus ancienne refuse son fichier. Le cas « part comme avant » ne vaut plus que pour une production sans échelle ni cartouche choisies et sans bloc posé.
 
 ## Source ou stock
 
@@ -37,8 +46,8 @@ Source seulement. Les productions déjà reçues par un collègue sans leurs blo
 
 ## Essais
 
-- Vitest : suite complète jouée une fois (17 738 essais), deux rouges dus à ce lot (cliquets #858 et #642), corrigés et rejoués verts avec les bancs de partage (14 fichiers, 227 essais).
-- Break-test : sans le correctif, 15 des 22 essais du banc rougissent.
+- Vitest : suite complète jouée deux fois (17 744 essais à la seconde). Rouges dus à ce lot, tous corrigés puis rejoués verts avec les bancs de partage : cliquets #858 et #642 (premier passage), cliquet de complexité (second passage, `construirePackage` repassée à 15).
+- Break-test : sans le premier correctif, 15 des 22 essais rougissent ; sans l'ajout du 1er janvier, 4 des 6 essais X.
 - Playwright (Chromium, WebKit) : pas joué. Rien à l'écran ne change.
 
 ## Reste

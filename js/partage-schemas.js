@@ -675,6 +675,12 @@
                 // Clés des blocs ancrés et ids des blocs nommés. Un ordre incomplet ou périmé est toléré par
                 // `ordreBlocsConsignes` (productions.js), qui repart de ce qui existe.
                 ordreBlocs: { type: 'tableau', max: 60, element: 'chaine', maxLongueurElement: 100 },
+                // #329 (Grégoire, 1er janv. 2027) — LE CHOIX DE L'ÉCHELLE ET DE LA CARTOUCHE SUIT LA PRODUCTION. Chacun
+                // ne part que si son document est dans le paquet (`garderChoixEmportes`, partage-format.js) ; à la
+                // réception il est rebranché comme `grilleId` (`rebrancherReferences`), puis à la copie dans les
+                // documents (`dupliquerVersMesDocuments`, partage-section.js).
+                echelleId: { type: 'chaine', max: 200 },
+                cartoucheId: { type: 'chaine', max: 200 },
                 verrouille: { type: 'booleen' },
                 regles: {
                     type: 'objet',
@@ -804,8 +810,6 @@
     partageSchemas.CHAMPS_PRODUCTION_NON_PARTAGES = {
         activiteApprentissage: 'voyage sous le nom `description`, son miroir écrit à chaque enregistrement ; la fiche relit l\'un ou l\'autre',
         nom: 'ancien nom du titre, lu en repli seulement — `titre` voyage et il est requis',
-        echelleId: 'identifiant d\'une échelle de CETTE personne — l\'échelle voyage avec la grille emportée ; le choix se refait à l\'arrivée',
-        cartoucheId: 'identifiant d\'une cartouche de CETTE personne — les cartouches voyagent avec la grille emportée ; le choix se refait à l\'arrivée',
         pratiqueId: 'identifiant d\'une pratique de CETTE personne — une pratique se partage par son propre fichier',
         pratiquesCompatibles: 'champ qui ne se saisit plus (volet C, 3 sept. 2026), gardé dans les données existantes seulement',
         categorie: 'classement posé par CETTE personne dans son cours — sans objet chez le destinataire',

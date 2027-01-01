@@ -313,8 +313,12 @@
             ajouterEchellesDeGrille(item);
         } else if (type === 'cartouche' && item.grilleId) {
             ajouterGrille(item.grilleId, 'cartouche', item.id);
-        } else if (type === 'production' && item.grilleId) {
-            ajouterGrille(item.grilleId, 'production', item.id);
+        } else if (type === 'production') {
+            if (item.grilleId) ajouterGrille(item.grilleId, 'production', item.id);
+            // #329 (Grégoire, 1er janv. 2027) : l'échelle choisie pour la production part avec elle, sous la même
+            // garde que celle des descripteurs (#1090). Déjà emportée par la grille, elle n'entre qu'une fois
+            // (`construirePackage` écarte le doublon). La cartouche choisie, elle, part avec la grille.
+            if (item.echelleId) ajouterEchelle(item.echelleId, 'production', item.id, echellePeutVoyager);
         } else if (type === 'pratique' && item.configuration && item.configuration.echelleId) {
             ajouterEchelle(item.configuration.echelleId, 'pratique', item.id);
         }
@@ -464,6 +468,7 @@
             });
             references = deps.references;
         }
+        garderChoixEmportes(type, entites, schemas);
 
         var manifest = {
             licence: schemas.LICENCE,
@@ -506,6 +511,21 @@
             medias: mediasAPorter(type, options.medias)
         };
     };
+
+    /**
+     * #329 — l'échelle et la cartouche choisies pour une production ne partent QUE si le document qu'elles
+     * désignent est dans le paquet. Sinon le choix est retiré du fichier (la production source n'est pas
+     * touchée) : qui reçoit n'hérite jamais d'un identifiant qui ne désigne rien chez lui.
+     */
+    function garderChoixEmportes(type, entites, schemas) {
+        if (type !== 'production') return;
+        var production = entites[schemas.CLES_ENTITES.production][0];
+        var contient = function (type, id) {
+            return entites[schemas.CLES_ENTITES[type]].some(function (e) { return e.id === id; });
+        };
+        if (production.echelleId !== undefined && !contient('echelle', production.echelleId)) delete production.echelleId;
+        if (production.cartoucheId !== undefined && !contient('cartouche', production.cartoucheId)) delete production.cartoucheId;
+    }
 
     /** Lot C2-b — les fiches des médias du paquet ; aucune hors d'un tableau. */
     function mediasAPorter(type, medias) {

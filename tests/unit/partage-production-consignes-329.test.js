@@ -20,6 +20,7 @@ const racineProjet = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 //   R — la réception : elles arrivent, jusque dans la copie faite par « Dupliquer vers mes documents ».
 //   A — l'avant : un fichier sans ces champs passe toujours.
 //   G — les garde-fous du schéma mordent sur les nouveaux champs.
+//   X — le choix de l'échelle et de la cartouche suit la production, avec leur document.
 //   C — la couture : tout champ connu d'une production est partagé, interdit, ou exclu avec sa raison.
 
 let w;
@@ -42,8 +43,10 @@ const PRODUCTION = {
     ],
     titresBlocs: { objectif: 'Ce que tu vas apprendre' },
     ordreBlocs: ['CHP_1', 'objectif', 'tache', 'detailTache', 'CHP_2'],
+    // Les deux choix : ne partent qu'avec leur document (X).
+    echelleId: 'ECH_LOCALE', cartoucheId: 'CART_LOCALE',
     // États LOCAUX de l'émettrice : ne voyagent pas.
-    echelleId: 'ECH_LOCALE', cartoucheId: 'CART_LOCALE', coursId: 'COURS_1', dateEcheance: '2026-12-01',
+    coursId: 'COURS_1', dateEcheance: '2026-12-01',
     echeancesParGroupe: { GC_1: { assignee: true, date: '2026-12-01' } },
     diagnostique: true, categorie: 'Bloc 1', ciblesRenseignees: ['CIB_1'], dansBibliotheque: true
 };
@@ -74,7 +77,7 @@ describe('#329 · E — l\'émission', () => {
         expect(emise.champsPersonnalises[1]).toEqual({ id: 'CHP_2', titre: 'Remise du travail', contenu: '' });
     });
 
-    it('E.c les états locaux de l\'émettrice restent chez elle', () => {
+    it('E.c les états locaux de l\'émettrice restent chez elle (et un choix sans son document aussi)', () => {
         const emise = paquet(PRODUCTION).entites.productions[0];
         ['echelleId', 'cartoucheId', 'coursId', 'dateEcheance', 'echeancesParGroupe', 'diagnostique',
             'categorie', 'ciblesRenseignees', 'activiteApprentissage']
@@ -140,6 +143,112 @@ describe('#329 · R — la réception', () => {
         expect(miennes).toHaveLength(1);
         CHAMPS_CONSIGNES.forEach(c => expect(miennes[0][c], c).toEqual(PRODUCTION[c]));
         expect(miennes[0].id).not.toBe(PRODUCTION.id);
+    });
+});
+
+/* ------------------------------------------ X — le choix de l'échelle et de la cartouche (1er janv. 2027) */
+
+// Décision de Grégoire du 1er janv. 2027 : la production reçue garde l'échelle et la cartouche choisies.
+const GRILLE = { id: 'GRILLE_1', nom: 'Grille fictive', criteres: [{ id: 'C1', nom: 'Structure', ponderation: 100 }] };
+const CARTOUCHES = [
+    { id: 'CART_A', grilleId: 'GRILLE_1', nom: 'Cartouche A', commentaires: {} },
+    { id: 'CART_LOCALE', grilleId: 'GRILLE_1', nom: 'Cartouche choisie', commentaires: {} }
+];
+const ECHELLE = {
+    id: 'ECH_LOCALE', nom: 'IDME fictive',
+    niveaux: [{ code: 'I', nom: 'Insuffisant', min: 0, max: 59, valeurCalcul: 50 }, { code: 'M', nom: 'Maîtrisé', min: 60, max: 100, valeurCalcul: 80 }]
+};
+const LECTEURS = {
+    grilleParId: (id) => (id === GRILLE.id ? GRILLE : null),
+    cartouchesDeGrille: (id) => (id === GRILLE.id ? CARTOUCHES : []),
+    echelleParId: (id) => (id === ECHELLE.id ? ECHELLE : null)
+};
+const AVEC_GRILLE = { ...PRODUCTION, grilleId: 'GRILLE_1' };
+
+function paquetAvec(production, lecteurs) {
+    return w.partageFormat.construirePackage(production, { type: 'production', identiteAuteur: 'Émettrice fictive', lecteurs });
+}
+
+describe('#329 · X — le choix de l\'échelle et de la cartouche suit la production', () => {
+    it('X.a LE CAS QUI PORTE LE SENS : les deux choix partent, avec l\'échelle et la cartouche elles-mêmes', () => {
+        const pkg = paquetAvec(AVEC_GRILLE, LECTEURS);
+        const emise = pkg.entites.productions[0];
+        expect([emise.echelleId, emise.cartoucheId]).toEqual(['ECH_LOCALE', 'CART_LOCALE']);
+        expect(pkg.entites.echelles.map(e => e.id)).toEqual(['ECH_LOCALE']);
+        expect(pkg.entites.cartouches.map(c => c.id)).toContain('CART_LOCALE');
+        expect(pkg.references).toContainEqual({
+            depuis: { type: 'production', id: 'PROD_329' }, vers: { type: 'echelle', id: 'ECH_LOCALE' }, nature: 'utilise'
+        });
+        expect(w.partageValidation.validerPackage(pkg).erreurs).toEqual([]);
+    });
+
+    it('X.b un choix dont le document ne part pas est retiré du fichier, sans toucher la source', () => {
+        const source = JSON.parse(JSON.stringify(AVEC_GRILLE));
+        const pkg = paquetAvec(source, { ...LECTEURS, echelleParId: () => null, cartouchesDeGrille: () => [CARTOUCHES[0]] });
+        expect(pkg.entites.productions[0]).not.toHaveProperty('echelleId');
+        expect(pkg.entites.productions[0]).not.toHaveProperty('cartoucheId');
+        expect(source).toEqual(AVEC_GRILLE);
+    });
+
+    it('X.c une production sans grille emporte quand même son échelle', () => {
+        const pkg = paquetAvec(PRODUCTION, LECTEURS);
+        expect(pkg.entites.productions[0].echelleId).toBe('ECH_LOCALE');
+        expect(pkg.entites.productions[0]).not.toHaveProperty('cartoucheId');
+        expect(pkg.entites.echelles).toHaveLength(1);
+    });
+
+    function recevoirEtDupliquer(pkg, avant) {
+        const donnees = {};
+        const db = {
+            getSync: (nom, d = null) => (nom in donnees ? JSON.parse(JSON.stringify(donnees[nom])) : d),
+            setSync: (nom, v) => { donnees[nom] = JSON.parse(JSON.stringify(v)); }
+        };
+        let n = 0;
+        chargerScript('js/import-export.js', { db }, w);
+        chargerScript('js/partage-import.js', { db }, w);
+        chargerScript('js/partage-section.js', {
+            db, genererIdUnique: (p) => p + 'NEUF_' + (++n), getCleProductions: () => 'h2026_productions', alert: () => {}
+        }, w);
+        w.cle = (nom) => 'h2026_' + nom;
+        const verdict = w.partageValidation.validerPackage(pkg);
+        expect(verdict.erreurs).toEqual([]);
+        const prefixe = w.partageImport.prefixerEntites(verdict.packageNettoye, 'IMP_abc');
+        ['grille', 'cartouche', 'echelle', 'production'].forEach(t => db.setSync('partage_' + t + 's', prefixe.parType[t]));
+        if (avant) avant(db, prefixe);
+        w.partageSection.dupliquerVersMesDocuments('production', prefixe.idsParType.production[0]);
+        return { db, prefixe };
+    }
+
+    it('X.d à la réception, les deux choix désignent les documents reçus (rebranchés comme grilleId)', () => {
+        const { prefixe } = recevoirEtDupliquer(paquetAvec(AVEC_GRILLE, LECTEURS));
+        const recue = prefixe.parType.production[0];
+        expect(recue.echelleId).toBe(prefixe.idsParType.echelle[0]);
+        expect(prefixe.idsParType.cartouche).toContain(recue.cartoucheId);
+        expect(recue.cartoucheId).toMatch(/CART_LOCALE$/);
+    });
+
+    it('X.e la copie dans mes documents désigne MON échelle et MA cartouche copiées, jamais le namespace partagé', () => {
+        const { db } = recevoirEtDupliquer(paquetAvec(AVEC_GRILLE, LECTEURS));
+        const mienne = db.getSync('h2026_productions', [])[0];
+        const echelles = db.getSync('h2026_echellesTemplates', []);
+        const cartouches = db.getSync('h2026_cartouches_' + mienne.grilleId, []);
+        expect(echelles.map(e => e.id)).toEqual([mienne.echelleId]);
+        expect(echelles[0].nom).toBe('IDME fictive');
+        const choisie = cartouches.find(c => c.id === mienne.cartoucheId);
+        expect(choisie && choisie.nom).toBe('Cartouche choisie');
+        expect(mienne.echelleId).not.toMatch(/^PARTAGE_/);
+        expect(mienne.cartoucheId).not.toMatch(/^PARTAGE_/);
+    });
+
+    it('X.f un choix dont le document n\'est plus dans mes partagés est retiré de la copie', () => {
+        const { db } = recevoirEtDupliquer(paquetAvec(AVEC_GRILLE, LECTEURS), (base) => {
+            base.setSync('partage_echelles', []);
+            base.setSync('partage_cartouches', []);
+        });
+        const mienne = db.getSync('h2026_productions', [])[0];
+        expect(mienne).not.toHaveProperty('echelleId');
+        expect(mienne).not.toHaveProperty('cartoucheId');
+        expect(mienne.grilleId).not.toMatch(/^PARTAGE_/);
     });
 });
 

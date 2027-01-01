@@ -219,9 +219,14 @@
      * @returns {Object<string, string>} id source → id posé, pour les seules échelles qui changent d'id
      */
     function rapporterEchellesDeGrille(grilleSource, lireEchelleSource) {
-        var table = {};
         var ids = (window.partageFormat && typeof window.partageFormat.echellesDesDescripteurs === 'function')
             ? window.partageFormat.echellesDesDescripteurs(grilleSource) : [];
+        return rapporterEchelles(ids, lireEchelleSource);
+    }
+
+    /** Les quatre cas de `rapporterEchellesDeGrille`, pour une liste d'ids d'échelles de la source. */
+    function rapporterEchelles(ids, lireEchelleSource) {
+        var table = {};
         ids.forEach(function (id) {
             var locales = lire(window.cle('echellesTemplates'));
             if (locales.some(function (e) { return e && e.id === id; })) return;
@@ -283,9 +288,11 @@
 
         var lecteur = (typeof lireCartouchesDe === 'function') ? lireCartouchesDe : lireCartouchesPartageDe;
         var cartouchesLiees = lecteur(grilleSource) || [];
+        var tableCartouches = {};   // #329 : id source → id de la copie, pour qui désignait une cartouche
         if (cartouchesLiees.length) {
             var copies = cartouchesLiees.map(function (c) {
                 var cc = copiePropre(c, 'cartouche');
+                tableCartouches[c.id] = cc.id;
                 cc.grilleId = copie.id;
                 // #1090 : rien à suivre ici — une cartouche partagée arrive sans `echelleId` (le schéma de
                 // partage ne le déclare pas) ; celle d'un autre trimestre ne reçoit pas de table d'échelles.
@@ -295,7 +302,7 @@
             // Clé neuve (ancrage de la grille copiée) — rien d'existant à préserver.
             ecrire(window.cle('cartouches_' + copie.id), copies);
         }
-        return { grille: copie, nbCartouches: cartouchesLiees.length };
+        return { grille: copie, nbCartouches: cartouchesLiees.length, tableCartouches: tableCartouches, tableEchelles: tableEchelles };
     }
 
     /**
@@ -305,6 +312,26 @@
      */
     // #1090 : la copie d'un partagé emporte l'échelle des descripteurs (voir `rapporterEchellesDeGrille`).
     var AVEC_ECHELLES = { emporterEchelles: true };
+
+    /**
+     * #329 (Grégoire, 1er janv. 2027) — la copie d'une production partagée garde l'échelle et la cartouche
+     * choisies. La cartouche suit la copie faite avec la grille ; l'échelle, celle déjà rapportée avec la grille,
+     * sinon elle est rapportée ici par la même règle (#1090 : déjà là, de même identité, ou copiée).
+     * Un choix qui désigne encore le namespace partagé après cela est retiré : une copie de l'utilisateur ne
+     * pointe JAMAIS vers `partage_*` (même règle que `grilleId`, plus bas).
+     */
+    function suivreChoixDeLaProduction(copieP, tables) {
+        var echelles = Object.assign({}, tables.echelles);
+        if (copieP.echelleId && !Object.prototype.hasOwnProperty.call(echelles, copieP.echelleId)) {
+            Object.assign(echelles, rapporterEchelles([copieP.echelleId], lireEchellePartageeParId));
+        }
+        if (typeof window.rebrancherReferences === 'function') {
+            window.rebrancherReferences(copieP, 'production', { echelles: echelles, cartouches: tables.cartouches });
+        }
+        ['echelleId', 'cartoucheId'].forEach(function (champ) {
+            if (typeof copieP[champ] === 'string' && copieP[champ].indexOf('PARTAGE_') === 0) delete copieP[champ];
+        });
+    }
 
     partageSection.dupliquerVersMesDocuments = function (type, id) {
         var item = null;
@@ -347,6 +374,7 @@
         if (type === 'production') {
             var copieP = copiePropre(item, 'production');
             var complement = '';
+            var tables = { echelles: {}, cartouches: {} };
             if (copieP.grilleId) {
                 var grilleLiee = null;
                 lire(CLES_STOCKAGE.grille).forEach(function (g) {
@@ -355,6 +383,7 @@
                 if (grilleLiee) {
                     var resPG = dupliquerGrillePartagee(grilleLiee, lireCartouchesPartageDe, null, AVEC_ECHELLES);
                     copieP.grilleId = resPG.grille.id;
+                    tables = { echelles: resPG.tableEchelles, cartouches: resPG.tableCartouches };
                     complement = ' (avec sa grille' + (resPG.nbCartouches ? ' et ' + resPG.nbCartouches + ' cartouche' + (resPG.nbCartouches > 1 ? 's' : '') : '') + ')';
                 } else if (copieP.grilleId.indexOf('PARTAGE_') === 0) {
                     // Référence partagée introuvable : ne JAMAIS laisser une
@@ -364,6 +393,7 @@
                     complement = ' (sa grille n\'était plus disponible : à réassocier)';
                 }
             }
+            suivreChoixDeLaProduction(copieP, tables);
             ajouterACollection(cleProductions(), copieP);
             return {
                 idNouveau: copieP.id,
