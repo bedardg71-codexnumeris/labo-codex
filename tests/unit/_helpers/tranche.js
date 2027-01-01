@@ -238,6 +238,7 @@ export function elementsHtml(html, critere, { ancetre = 0 } = {}) {
     const s = html.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));
     const re = /<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
     const repond = (balise) => (typeof critere === 'string' ? balise.includes(critere) : new RegExp(critere.source, critere.flags.replace('g', '')).test(balise));
+    const minuscules = s.toLowerCase();   // une seule fois : index.html porte des centaines de <script>
     const pile = [];
     const trouves = [];
     const clore = (e, fin) => { for (let n = 0; n < e.voulu; n++) trouves.push([e.debut, fin]); };
@@ -261,7 +262,7 @@ export function elementsHtml(html, critere, { ancetre = 0 } = {}) {
         if (vide) continue;
         pile.push(e);
         if (nom === 'script' || nom === 'style') {
-            const f = s.toLowerCase().indexOf('</' + nom, finBalise);
+            const f = minuscules.indexOf('</' + nom, finBalise);
             re.lastIndex = f === -1 ? s.length : f;
         }
     }

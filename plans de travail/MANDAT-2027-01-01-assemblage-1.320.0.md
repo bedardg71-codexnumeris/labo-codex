@@ -53,3 +53,7 @@ Contenu, sur `assemblage/1.320.0-2027-01-01` (sommet : le sha donné au lancemen
 - `vue-simple-modeles-actuels-epingles`, `harness/dix-parcours.js` : voir plus haut.
 - `accueil-sans-recents-2026-12-31:37` : l'essai mesurait les cartes avant que l'en-tête se resserre (32 px) ; il attend maintenant l'en-tête resserré. 20 verts sur 20 sous charge ; rouge (94 px) si la compensation du défilement est retirée.
 - `tri-des-parcours-2027-01-01:48` : 20 s au lieu de 5 pour la première bulle, le temps que la démonstration se charge. Rouge une fois sous charge, vert seul trois fois sur trois.
+
+## Sommet remplacé après le lancement (point 3 bis)
+
+- `tests/unit/_helpers/tranche.js` : `elementsHtml` (#616) remettait tout index.html en minuscules à chaque `<script>`. L'essai « les cinq zones portent leur description en titre » prenait 4 s dans le nuage, près de la limite de 5 s, et l'a dépassée sur GitHub (PR 441). Une seule mise en minuscules : 136 ms. Aide de Vitest seulement ; aucun fichier servi ni banc de navigateur n'y change.
