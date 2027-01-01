@@ -306,7 +306,7 @@ button.auj-mois-case:hover, button.auj-mois-case[aria-pressed="true"] { outline:
 
 @media (max-width: 819px) { .auj-to-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .auj-to-carte { padding: 14px; } .auj-to-recent { top: 14px; right: 12px; } .auj-to-puces { grid-template-columns: minmax(0, 1fr); } }
-@media (prefers-reduced-motion: reduce) { .auj-to--reglage .auj-to-tremble, .aud--reglage .aud-etape, .aud--reglage .aud-demarche--repliee { animation: none; } .auj-to-avis { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .auj-to--reglage .auj-to-tremble { animation: none; } .auj-to-avis { transition: none; } }
 
 /* Les dessins de Luciole (icons/luciole/) que les tâches de l'accueil n'avaient pas encore : copiés en base64, comme
    ceux d'index.html (un masque par url() ne charge pas en file://). */
@@ -357,6 +357,8 @@ body.vue-ortho .accueil-pied-lien .pastille-nouveautes.pastille-active { top: 13
 .aud--reglage .aud-etape:nth-child(3n) { animation-delay: -.09s; }
 .aud--reglage .aud-demarche--repliee { animation: aud-tremble-large .36s ease-in-out infinite alternate; }
 @keyframes aud-tremble-large { from { transform: rotate(-.12deg); } to { transform: rotate(.12deg); } }
+/* Après les règles qu'elle coupe : à poids égal, la dernière l'emporte. */
+@media (prefers-reduced-motion: reduce) { .aud--reglage .aud-etape, .aud--reglage .aud-demarche--repliee { animation: none; } }
 .aud-etape .auj-to-pastille { margin: -3px; }
 .aud-demarche--repliee > .auj-to-pastille { margin: -8px; }   /* la rangée est basse : le nom reste dégagé */
 .aud-gestes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; }

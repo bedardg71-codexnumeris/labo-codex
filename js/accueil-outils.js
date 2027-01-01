@@ -433,7 +433,11 @@
         r.querySelector('.auj-to-banque').hidden = !v;
         r.querySelector('[data-to="annuler"]').hidden = !v;
         r.querySelector('[data-to="depart"]').hidden = !v;
+        // L'interrupteur paraît AU-DESSUS des cartes : la page suit, pour que la carte tenue reste sous le doigt.
+        const haut = grille().getBoundingClientRect().top;
         r.querySelector('[data-to="recents"]').hidden = !v;
+        const ecart = grille().getBoundingClientRect().top - haut;
+        if (ecart) window.scrollBy(0, ecart);
         const hote = r.querySelector('.auj-to-reglage');
         const avaitLeFocus = hote.contains(document.activeElement);
         hote.innerHTML = boutonReglageHTML();
