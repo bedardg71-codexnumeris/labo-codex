@@ -151,10 +151,10 @@ describe('en-tête épuré · navigation secondaire et bande pâle', () => {
         expect(labelsDe('evaluations')).toEqual(['Préparer', 'Liste', 'Tableau de notation', 'Annoter', 'Exporter', 'Rythme']);
         // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80 seulement) : le libellé « Rencontres » devient « Orthopédagogie » ; l'identifiant `rencontres` ne change pas.
         // ↻ 1.288, lot D (Grégoire, 23 déc. 2026, 8 h 36 et 8 h 37) : « Observation » quitte Labo et devient « Dépistage », à la fin de Suivi.
-        expect(labelsDe('suivi')).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage']);
+        expect(labelsDe('suivi')).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage', 'Cheminement']);   // ↻ 1er janv. 2027 (Grégoire, 8 h 46) : « Cheminement » passe de Labo à la fin de Suivi.
         // ↻ 27 déc. 2026 (onglet Animation) : « Animation », onglet principal, ses quatre outils pour sous-onglets ; « Suivi longitudinal » devient « Cheminement ».
         expect(labelsDe('animation')).toEqual(['Tableau blanc', 'Questions flash', 'Tirage au sort', 'Équipes']);
-        expect(labelsDe('labo')).toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);
+        expect(labelsDe('labo')).toEqual(['Comparaison', 'Études', 'Bilan']);
         // le repli de bilan-reflexif.js (config.js en cache) dit le même mot
         expect(lire('js/bilan-reflexif.js')).toContain("_labo.push({ id: 'bilan', label: 'Bilan' });");
     });

@@ -15,7 +15,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 //   2. le repère « note différée » de la liste des évaluations mène à sa case, dans Suivi › Dépistage ;
 //   3. Évaluation › Rythme : une production dont l'activité n'a aucune durée mesurée paraît dans la charge, sans temps ;
 //   4. le menu de pratique d'un groupe-cours n'offre pas une maquette ;
-//   5. Labo › Suivi longitudinal dit d'où vient le R, en mode anonymisé seulement.
+//   5. Suivi › Cheminement dit d'où vient le R, en mode anonymisé seulement.
 //
 // CAPTURES_1085=<dossier> écrit les captures pour Grégoire. Démo seulement : aucune donnée réelle.
 // ⚠ Stockage vidé UNE fois, avant le reload (pas en addInitScript : il se rejouerait au reload).
@@ -188,10 +188,10 @@ test('#1085 · 8.53 — le menu de pratique d’un groupe-cours n’offre pas un
     expect(options.menu).not.toContain('Maquette fictive');
 });
 
-test('#1085 · 8.36 — Labo › Suivi longitudinal dit d’où vient le R, en mode anonymisé seulement', async ({ page }) => {
+test('#1085 · 8.36 — Suivi › Cheminement dit d’où vient le R, en mode anonymisé seulement', async ({ page }) => {
     test.setTimeout(180000);
     await ouvrir(page, 1180, 900);
-    await allerA(page, 'labo', 'labo-longitudinal');
+    await allerA(page, 'suivi', 'suivi-longitudinal');
     await expect(page.locator('#registre-longitudinal-conteneur > p').first()).toBeVisible();
     await expect(page.locator('#rl-aide-pseudonyme')).toHaveCount(0);
 
@@ -199,7 +199,7 @@ test('#1085 · 8.36 — Labo › Suivi longitudinal dit d’où vient le R, en m
         await window.changerMode(window.MODES.ANONYMISATION);
         await new Promise((r) => setTimeout(r, 800));
     });
-    await allerA(page, 'labo', 'labo-longitudinal');
+    await allerA(page, 'suivi', 'suivi-longitudinal');
     await expect(page.locator('#rl-aide-pseudonyme')).toBeVisible();
     await expect(page.locator('#rl-aide-pseudonyme')).toContainText('le R vient de « registre »');
     await capture(page, 'registre-anonymise-1180.png');

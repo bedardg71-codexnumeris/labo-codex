@@ -135,6 +135,7 @@
                     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'))
             };
         },
+        servicesSansFicheHTML: _servicesSansFicheHTML,
         anonyme() {
             return typeof window.estModeAnonymisation === 'function' && window.estModeAnonymisation();
         },
@@ -221,6 +222,11 @@
         _retirer(true);
     }
 
+    /** Les dossiers d'un service supprimé, avec « Remettre ce service » (rencontres.js) ; '' s'il n'y en a pas. */
+    function _servicesSansFicheHTML() {
+        return (typeof window.servicesSansFicheHTML === 'function') ? window.servicesSansFicheHTML() : '';
+    }
+
     /** Les services du trimestre actif (lus par rencontres.js, qui les connaît) ; aucun trimestre : aucun. */
     function _services() {
         return (typeof window.listerServicesRencontres === 'function') ? (window.listerServicesRencontres() || []) : [];
@@ -243,8 +249,7 @@
 
     /**
      * L'ÉCRAN D'AVANT LA VUE, dans l'hôte de la vue (amendement du 2 déc. 2026). Sans service : les trois questions de
-     * création, dessinées par rencontres.js (`afficherTroisQuestionsDans` : la MÊME fonction que celle de l'accueil et de
-     * Suivi, dans un autre conteneur, pas une copie). Avec plusieurs services dont aucun n'est actif : leur liste, pour
+     * création, dessinées par rencontres.js (`afficherTroisQuestionsDans`). Avec plusieurs services dont aucun n'est actif : leur liste, pour
      * en choisir un. Dans l'hôte et non dans Suivi : la vue simple ramène d'office à ses écrans toute page de la vue
      * étendue, et la ligne du menu doit mener au même endroit depuis les deux vues, sans changer la vue mémorisée.
      */
@@ -264,7 +269,7 @@
         hote.innerHTML = `<div class="ortho-page" data-ortho-ecran="${type === 'choix' ? 'choix' : 'creation'}" data-ortho-formulaire="">
             <header class="ortho-entete"><h2 class="ortho-titre" id="ortho-titre" tabindex="-1">${esc(type === 'choix' ? m.titreChoix : m.nomVue)}</h2>
                 <nav class="ortho-onglets"><button type="button" class="ortho-onglet" id="ortho-revenir" data-action="HoteOrthopedagogie.revenir">${esc(type === 'choix' ? m.revenirChoix : m.revenir)}</button></nav></header>
-            ${type === 'questions' && window.ParcoursOrthopedagogie ? window.ParcoursOrthopedagogie.offreHTML() : ''}${choix}<div id="ortho-avant-service"></div></div>`;
+            ${type === 'questions' && window.ParcoursOrthopedagogie ? window.ParcoursOrthopedagogie.offreHTML() : ''}${_servicesSansFicheHTML()}${choix}<div id="ortho-avant-service"></div></div>`;
         if (type === 'questions' && typeof window.afficherTroisQuestionsDans === 'function') window.afficherTroisQuestionsDans(document.getElementById('ortho-avant-service'));
         window.scrollTo(0, 0);
     }

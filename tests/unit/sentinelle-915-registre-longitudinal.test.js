@@ -3,7 +3,7 @@
  *
  * Ce que le lot tient (cadrage v2, § 3, § 5.1, § 7 lot 1) :
  *   1. `registreLongitudinal` est inscrite à CLES_GLOBALES (trimestres.js) — jamais préfixée, aucun avertissement de cle() ;
- *   2. le septième sous-onglet du Labo existe : config.js (après « Bilan réflexif », nom tranché « Suivi longitudinal »),
+ *   2. le dernier sous-onglet de Suivi (Labo jusqu\'au 1er janv. 2027) existe : config.js (après « Bilan réflexif », nom tranché « Suivi longitudinal »),
  *      navigation.js (INITIALISATEURS_SOUS_SECTION, voie canonique), index.html (conteneur + script) ;
  *   3. l'ouverture du sous-onglet LIT et n'écrit RIEN — ni la clé du registre, ni ailleurs ;
  *   4. un registre absent, étranger ou d'un autre format se lit comme vide, sans semis ;
@@ -50,28 +50,31 @@ describe('#915 lot 1 — la clé est globale, et reconnue comme telle', () => {
     });
 });
 
-describe('#915 lot 1 — le septième sous-onglet du Labo', () => {
-    it('config.js : « Cheminement », id longitudinal, DERNIÈRE entrée de la section labo, après bilan', () => {
+describe('#915 lot 1 — le dernier sous-onglet de Suivi (Labo jusqu\'au 1er janv. 2027)', () => {
+    it('config.js : « Cheminement », id longitudinal, DERNIÈRE entrée de la section suivi, et plus dans labo', () => {
         const labo = tranche(lire('js/config.js'), "'labo': [", "'aide': [");
         const ids = Array.from(labo.matchAll(/id: '([a-z-]+)'/g)).map((m) => m[1]);
         // ↻ 23 déc. 2026 (#1237) : « Animation » à la place de « Modélisation », « Rythme » parti dans Évaluation ; six entrées.
         // ↻ 1.288, lot D (23 déc. 2026) : « Observation » (`accompagnement`) partie dans Suivi sous le nom « Dépistage » ; cinq entrées.
         // ↻ 27 déc. 2026 (onglet Animation) : « Animation » est un onglet principal ; quatre entrées. La page s'appelle « Cheminement » (Grégoire, 19 h 11),
         // sous le même identifiant.
-        expect(ids).toEqual(['comparateur', 'etudes', 'bilan', 'longitudinal']);
-        expect(labo).toMatch(/id: 'longitudinal', label: 'Cheminement'/);
+        expect(ids).toEqual(['comparateur', 'etudes', 'bilan']);   // ↻ 1er janv. 2027 (Grégoire, 8 h 46) : « Cheminement » passe de Labo à la fin de Suivi.
+        const suivi = tranche(lire('js/config.js'), "'suivi': [", '],');
+        expect(Array.from(suivi.matchAll(/id: '([a-z-]+)'/g)).map((m) => m[1]).pop()).toBe('longitudinal');
+        expect(suivi).toMatch(/id: 'longitudinal', label: 'Cheminement'/);
     });
 
-    it('navigation.js : labo-longitudinal a son initialisateur dans la table, comme les six autres', () => {
+    it('navigation.js : suivi-longitudinal a son initialisateur dans la table, et l\'ancien nom n\'y est plus', () => {
         const table = tranche(lire('js/navigation.js'), 'const INITIALISATEURS_SOUS_SECTION = {', '// === RÉGLAGES ===');
-        expect(table).toMatch(/'labo-longitudinal': function \(\) \{[\s\S]*?initialiserRegistreLongitudinal\(\)/);
+        expect(table).not.toContain('labo-longitudinal');
+        expect(table).toMatch(/'suivi-longitudinal': function \(\) \{[\s\S]*?initialiserRegistreLongitudinal\(\)/);
     });
 
-    it('index.html : le conteneur vit dans la section labo, et le script est chargé', () => {
+    it('index.html : le conteneur vit dans la section suivi, et le script est chargé', () => {
         const html = lire('index.html');
-        const labo = tranche(html, 'id="labo-bilan" class="sous-section"', 'fin section-labo');
-        expect(labo).toMatch(/<div id="labo-longitudinal" class="sous-section">/);
-        expect(labo).toMatch(/id="registre-longitudinal-conteneur"/);
+        const suivi = tranche(html, 'id="suivi-depistage" class="sous-section"', 'fin section-suivi');
+        expect(suivi).toMatch(/<div id="suivi-longitudinal" class="sous-section">/);
+        expect(suivi).toMatch(/id="registre-longitudinal-conteneur"/);
         expect(html).toMatch(/<script src="js\/registre-longitudinal\.js\?v=\d{8}[a-z]?" type="text\/luciole"><\/script>/);
     });
 });

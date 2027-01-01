@@ -4371,7 +4371,7 @@ var LIBELLES_DES_CLES = {
     // l'autre. Mots PROPOSÉS (TEXTES-2026-12-02-ortho-lot-1.md, T100 et T101).
     // Le mot du service vient du point unique (js/mots-nature.js), lu au moment de le dire (un accesseur : rien au chargement).
     dossiersService: { get nom() { return 'les dossiers de ton ' + motsNature('service').objetLong; },
-        get ou() { return 'Suivi › ' + motsNature('services-aide').parapluie; }, unite: 'dossier' },
+        get ou() { return 'Menu › ' + motsNature('services-aide').nomVue; }, unite: 'dossier' },
     // #1195 (1.286) : la grille de dépistage du trimestre, un OBJET { grilleId, nom } : d'un bloc, ici ou l'autre ;
     // la fusion dit le `nom`. Mots PROPOSÉS (RAPPORT-2026-12-22-lot-B-ce-qui-reste.md).
     grilleDepistage: { nom: 'la grille choisie pour le dépistage', ou: 'Suivi › Dépistage', unite: 'réglage' },

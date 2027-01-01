@@ -19,7 +19,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 //   5. une carte d'accueil rangée sous l'ancien nom `labo-animation` devient « Tableau blanc », sans que l'ouverture
 //      de l'accueil réécrive ce qui est rangé ;
 //   6. sous 780 px, « Animation » est dans la liste des sections ;
-//   7. « Cheminement » est le dernier sous-onglet de Labo, et son identifiant n'a pas changé.
+//   7. « Cheminement » est le dernier sous-onglet de Suivi (↻ 1er janv. 2027), et son identifiant n'a pas changé.
 //
 // CAPTURES_ANIMATION=<dossier> écrit les captures pour Grégoire (1180 et 820 px, clair et sombre, menu ouvert compris).
 // ⚠ Le fichier ouvert reste en mémoire : WebKit sous Linux ne range pas de Blob en base depuis file://.
@@ -258,15 +258,15 @@ test('6 · sous 780 px, « Animation » est dans la liste des sections et y mèn
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('7 · « Cheminement » : dernier sous-onglet de Labo, même page qu\'avant', async ({ page }) => {
+test('7 · « Cheminement » : dernier sous-onglet de Suivi (↻ 1er janv. 2027), même page qu\'avant', async ({ page }) => {
     await ouvrir(page, 1180, 820);
-    await barre(page).locator('button[data-onglet="labo"]').click();
+    await barre(page).locator('button[data-onglet="suivi"]').click();
     const boutons = page.locator('#sous-navigation button');
     await expect(boutons.last()).toHaveText('Cheminement');
-    await expect(boutons.last()).toHaveAttribute('data-sous-onglet', 'labo-longitudinal');
+    await expect(boutons.last()).toHaveAttribute('data-sous-onglet', 'suivi-longitudinal');
     expect(await boutons.allTextContents()).not.toContain('Animation');
     await boutons.last().click();
-    await expect(page.locator('#labo-longitudinal')).toBeVisible();
+    await expect(page.locator('#suivi-longitudinal')).toBeVisible();
 });
 
 test('captures', async ({ page }) => {

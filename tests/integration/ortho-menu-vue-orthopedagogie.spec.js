@@ -121,10 +121,10 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         await expect(page.locator('#menu-ortho-etendue')).toBeHidden();
         await expect(ligneOrtho(page).locator('.entete-menu-sous')).toHaveText('Crée ton service d’aide');
         await page.keyboard.press('Escape');
-        // D'abord par la carte de l'accueil : les trois questions sont dans Suivi. Puis par le menu : elles passent dans l'hôte
-        // de la vue, et ne restent pas en double dans Suivi (leurs champs ont un identifiant, lu par la création).
+        // ↻ 1er janv. 2027 : le lien de l'accueil et la ligne du menu ouvrent le même écran, l'espace des services.
         await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
-        await expect(page.locator('#conteneurRencontres #rencontres-nomService')).toBeVisible();
+        await expect(page.locator('#ortho-avant-service #rencontres-nomService')).toBeVisible();
+        await page.locator('#ortho-revenir').click();
         await page.locator('#entete-menu-bouton').click();
         await ligneOrtho(page).click();
         await expect(page.locator('#ortho-avant-service #rencontres-nomService')).toBeVisible();
@@ -135,7 +135,7 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
         await expect(page.locator('.entete .navigation-principale')).toBeVisible();
         await expect(page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' })).toBeVisible();
         await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
-        await expect(page.locator('#conteneurRencontres #rencontres-nomService')).toBeVisible();
+        await expect(page.locator('#ortho-avant-service #rencontres-nomService')).toBeVisible();
         await expect(page.locator('#rencontres-nomService')).toHaveCount(1);
         await repondreAuxTroisQuestions(page);
         await expect(page.locator('body')).toHaveClass(/vue-ortho/);
@@ -148,7 +148,7 @@ test.describe('la ligne « Vue d\'orthopédagogie » du menu ☰', () => {
 //       trois menus (vue simple, vue étendue, vue d'orthopédagogie), à 1180 et à 820 px, aucun texte ne sort du menu ;
 //   D2  le menu de la vue d'orthopédagogie offre « Signaler » (la même fenêtre que partout), pas « Aide » ; le journal du
 //       rapport y note l'écran de la vue, et un clic dans la fenêtre du rapport n'y entre pas (#1280) ;
-//   D3  les trois questions ouvertes par le menu disent « Pour ouvrir tes dossiers… » ; par l'accueil, la phrase d'avant.
+//   D3  les trois questions ouvertes par le menu disent « Pour ouvrir tes dossiers… » ; ↻ 1er janv. 2027 : par l'accueil aussi, c'est le même écran.
 
 /** Le menu ouvert : chaque texte de chaque ligne visible tient dans le panneau, et le panneau dans la fenêtre. */
 async function menuTient(page) {
@@ -208,7 +208,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await menuTient(page);   // D1 — le menu de la vue étendue, toutes ses lignes
             await page.keyboard.press('Escape');
             await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
-            await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour tenir tes rencontres ici, l\'application a besoin de trois choses. Elle crée ensuite ton service, visible dans Cadre, tel quel.');
+            await expect(page.locator('#rencontres-intro-questions')).toHaveText('Pour ouvrir tes dossiers, l\'application a besoin de trois choses. Elle crée ensuite ton service.');
             await repondreAuxTroisQuestions(page);
             await expect(page.locator('body')).toHaveClass(/vue-ortho/);
 

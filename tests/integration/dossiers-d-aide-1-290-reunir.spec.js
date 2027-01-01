@@ -11,7 +11,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 //   1. deux appareils partis du même codex corrigent la même séance et ouvrent chacun un dossier : une rangée
 //      « Dossier d'aide » dans la fenêtre, et, l'autre version retenue, tout est là après le rechargement ;
 //   2. supprimer un service qui a des dossiers est refusé et les compte ; un service déjà sans fiche a sa ligne dans
-//      Suivi › Services d'aide, et « Remettre ce service » lui rend sa fiche au même identifiant, dossiers intacts.
+//      l'espace des services, et « Remettre ce service » lui rend sa fiche au même identifiant, dossiers intacts.
 //
 // CE QU'IL NE JUGE PAS : l'iPad ; le mode anonymisé. Élèves et séances fictifs. L'orphelin est posé par écriture
 // directe (la suppression est maintenant refusée : aucun geste ne le produit plus).
@@ -162,7 +162,7 @@ test.describe('1.290, lot B — réunir les dossiers d\'aide, ne pas les perdre'
             await db.flush();
         }, ids.coursId);
         await page.reload(); await attendreApplication(page);
-        await page.evaluate(() => { window.afficherSection('suivi'); window.afficherSousSection('suivi-rencontres'); });
+        await page.evaluate(() => window.HoteOrthopedagogie.versVue());   // ↻ 1er janv. 2027 : la ligne est dans l'espace des services
         const ligne = page.locator('#rencontres-services-sans-fiche');
         await expect(ligne).toContainText('1 dossier d’un service supprimé');
         await ligne.scrollIntoViewIfNeeded();

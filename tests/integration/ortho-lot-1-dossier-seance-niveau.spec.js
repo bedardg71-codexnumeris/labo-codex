@@ -68,10 +68,8 @@ async function creerLeService(page) {
     await expect(page.locator('#section-accueil')).toBeVisible();
     const porte = page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' });
     await porte.click();
-    await expect(page.locator('#suivi-rencontres')).toBeVisible();
-    await expect(page.locator('#rencontres-titre')).toHaveText('Services d’aide');   // posé par rencontres.js depuis le point unique
-    await expect(page.locator('#sous-navigation')).toContainText('Services d’aide');
-    await expect(page.locator('#sous-navigation')).not.toContainText('Rencontres');
+    await expect(page.locator('#ortho-avant-service')).toBeVisible();   // ↻ 1er janv. 2027 : l'espace s'ouvre, plus Suivi
+    await expect(page.locator('#orthopedagogie-hote #ortho-titre')).toHaveText('Espace services d’aide');
     await page.locator('#rencontres-dateDebut').fill('2026-08-24');
     await page.locator('#rencontres-dateFin').fill('2026-12-18');
     await page.locator('#rencontres-nomService').fill('Aide en français (fictif)');
@@ -251,17 +249,19 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
     });
 }
 
-test('piloté par un banc (le drapeau allumé) : la vue ne s\'ouvre pas d\'office, la porte de Suivi y mène', async ({ page }) => {
+test('piloté par un banc (le drapeau allumé) : sur un service, Suivi montre les rencontres et la porte de Suivi y mène', async ({ page }) => {
     const erreurs = await ouvrir(page, { pilote: true });
-    await page.evaluate(() => { window.afficherSection('suivi'); window.afficherSousSection('suivi-rencontres'); });
+    await page.evaluate(() => window.HoteOrthopedagogie.versVue());   // ↻ 1er janv. 2027 : hors d'un service, les trois questions sont dans l'espace
     await page.locator('#rencontres-dateDebut').fill('2026-08-24');
     await page.locator('#rencontres-dateFin').fill('2026-12-18');
     await page.locator('#rencontres-nomService').fill('Aide en français (fictif)');
     await page.locator('#rencontres-eleves').fill(ELEVES);
     await page.locator('[data-action="creerMonService"]').click();
-    await expect(page.locator('#ortho-porte')).toBeVisible();
-    await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
     await expect(page.locator('body')).toHaveClass(/contexte-service/);
+    await page.evaluate(() => { window.HoteOrthopedagogie.versEtendue(); window.afficherSection('suivi'); window.afficherSousSection('suivi-rencontres'); });
+    await expect(page.locator('#sous-navigation')).toContainText('Services d’aide');
+    await expect(page.locator('#sous-navigation')).not.toContainText('Interventions');
+    await expect(page.locator('body')).not.toHaveClass(/vue-ortho/);
     await page.locator('#ortho-porte').getByRole('button').click();
     await expect(page.locator('body')).toHaveClass(/vue-ortho/);
     await expect(vue(page).locator('#ortho-eleves-sans-dossier .ortho-ligne')).toHaveCount(2);

@@ -38,7 +38,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
             await page.goto(indexHtml);
             await attendreApplication(page);
 
-            await page.evaluate(() => { window.afficherSection('suivi'); window.afficherSousSection('suivi-rencontres'); });
+            await page.evaluate(() => window.HoteOrthopedagogie.versVue());   // ↻ 1er janv. 2027 : hors d'un service, les trois questions sont dans l'espace
             await page.locator('#rencontres-dateDebut').fill('2026-08-24');
             await page.locator('#rencontres-dateFin').fill('2026-12-18');
             await page.locator('#rencontres-nomService').fill('Aide en français (fictif)');

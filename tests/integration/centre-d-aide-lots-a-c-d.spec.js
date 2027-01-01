@@ -63,7 +63,7 @@ for (const largeur of [{ nom: '1180', width: 1180, height: 820 }, { nom: '820', 
 
             // Les trois questions, avec le type « Centre d'aide » : la phrase et le bouton suivent le choix.
             await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
-            await expect(page.locator('#suivi-rencontres')).toBeVisible();
+            await expect(page.locator('#ortho-avant-service')).toBeVisible();
             await expect(page.locator('#rencontres-btnCreer')).toHaveText('Créer mon service');
             // ↻ 10 déc. 2026 (services d'aide) : le type par défaut est « Services adaptés », avec sa spécialité, « Orthopédagogie » ;
             // la spécialité se retire quand on choisit « Centre d'aide ».

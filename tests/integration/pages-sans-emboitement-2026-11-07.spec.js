@@ -267,12 +267,12 @@ const TOUTES = [
     ...['conception-materiel', 'conception-carte', 'conception-productions', 'conception-grille-criteres', 'conception-echelle-performance',
         'conception-retroactions', 'conception-pratiques-notation'].map((ss) => ['conception', ss]),
     ...['calendrier-trimestre', 'calendrier-vue'].map((ss) => ['calendrier', ss]),
-    ...['suivi-groupe', 'suivi-liste', 'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'suivi-rencontres', 'suivi-depistage'].map((ss) => ['suivi', ss]),   // ↻ 1.288, lot D : « Dépistage » vient de Labo
+    ...['suivi-groupe', 'suivi-liste', 'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'suivi-rencontres', 'suivi-depistage', 'suivi-longitudinal'].map((ss) => ['suivi', ss]),   // ↻ 1.288, lot D : « Dépistage » vient de Labo
     // ↻ 23 déc. 2026 (#1237) : « Animation » est passée de Suivi à Labo, à la place de « Modélisation » (devenue un de ses outils) ; « Rythme », de Labo à Évaluation.
     ...['evaluations-liste', 'evaluations-importer', 'evaluations-annoter', 'evaluations-exporter', 'evaluations-rythme'].map((ss) => ['evaluations', ss]),
     // ↻ 27 déc. 2026 : « Animation » est un onglet principal, un écran par outil.
     ...['animation-tableau-blanc', 'animation-questions', 'animation-tirage', 'animation-equipes'].map((ss) => ['animation', ss]),
-    ...['labo-comparateur', 'labo-etudes', 'labo-bilan', 'labo-longitudinal'].map((ss) => ['labo', ss]),
+    ...['labo-comparateur', 'labo-etudes', 'labo-bilan'].map((ss) => ['labo', ss]),
     ...['reglages-preferences', 'reglages-donnees', 'reglages-a-propos'].map((ss) => ['reglages', ss]),
     ...['aide-commencer', 'aide-cadre', 'aide-conception', 'aide-evaluation', 'aide-suivi', 'aide-labo', 'aide-codex-archives', 'aide-reference'].map((ss) => ['aide', ss])
 ];

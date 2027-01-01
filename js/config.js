@@ -88,7 +88,11 @@ const configurationsOnglets = {
         // seul déplacement) : « Observation » quitte Labo et devient le dernier sous-onglet de Suivi, sous le nom
         // « Dépistage ». La page garde son contenu ; son identifiant, qui était « labo » suivi de « -accompagnement »,
         // devient `suivi-depistage`.
-        { id: 'depistage', label: 'Dépistage' }
+        { id: 'depistage', label: 'Dépistage' },
+        // #915 (17 sept. 2026), « Cheminement » depuis le 27 déc. 2026. Venu de Labo le 1er janv. 2027 (Grégoire, 8 h 38 ; son
+        // autorisation de toucher cette zone protégée, 8 h 46) : il suit un·e élève, comme le reste de l'onglet. Son
+        // identifiant, qui était « labo » suivi de « -longitudinal », devient `suivi-longitudinal`.
+        { id: 'longitudinal', label: 'Cheminement' }
     ],
     'evaluations': [
         { id: 'importer', label: 'Préparer' },
@@ -119,10 +123,8 @@ const configurationsOnglets = {
         // « Comparaison » est donc la page qui s'ouvre avec l'onglet Labo.
         { id: 'comparateur', label: 'Comparaison' },
         { id: 'etudes', label: 'Études' },
-        { id: 'bilan', label: 'Bilan' },
-        // #915 — entrée autorisée par Grégoire le 17 sept. 2026. Nommée « Cheminement » le 27 déc. 2026 (Grégoire, 19 h 11) ;
-        // l'identifiant ne change pas.
-        { id: 'longitudinal', label: 'Cheminement' }
+        { id: 'bilan', label: 'Bilan' }
+        // « Cheminement » a quitté Labo pour Suivi le 1er janv. 2027 (voir `suivi`, plus haut).
     ],
     // #1152, lot 1 (audit de l'Aide du 24 oct. 2026, D11) — rangée comme l'application ; entrée autorisée par Grégoire le 24 oct., 18 h 38
     'aide': [

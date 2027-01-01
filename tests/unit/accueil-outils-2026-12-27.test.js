@@ -139,10 +139,16 @@ describe('ce qui est rangé', () => {
 // LUE comme le tableau blanc, premier outil de l'onglet. Sans cette traduction, elle disparaîtrait sans bruit.
 describe('une carte rangée sous l’ancien nom `labo-animation`', () => {
     it('devient « Tableau blanc », à la même place', () => {
-        expect(A.ANCIENS).toEqual({ 'labo-animation': 'animation-tableau-blanc' });
+        expect(A.ANCIENS).toEqual({ 'labo-animation': 'animation-tableau-blanc', 'labo-longitudinal': 'suivi-longitudinal' });
         const visibles = P.choisies({ version: 1, cartes: ['suivi-saisie', 'labo-animation', 'suivi-profil'] }, PAR_ID);
         expect(visibles).toEqual(['suivi-saisie', 'animation-tableau-blanc', 'suivi-profil']);
         expect(PAR_ID.get('animation-tableau-blanc').titre).toBe('Tableau blanc');
+    });
+
+    // 1er janv. 2027 : « Cheminement » est passé de Labo à Suivi ; un raccourci déjà rangé mène à la page, à la même place.
+    it('`labo-longitudinal` devient `suivi-longitudinal`, à la même place', () => {
+        expect(P.choisies({ version: 1, cartes: ['suivi-saisie', 'labo-longitudinal', 'suivi-profil'] }, PAR_ID)).toEqual(['suivi-saisie', 'suivi-longitudinal', 'suivi-profil']);
+        expect(PAR_ID.get('suivi-longitudinal').titre).toBe('Cheminement');
     });
 
     it('sans doublon quand le tableau blanc est déjà choisi, avant ou après', () => {
