@@ -7,7 +7,7 @@
    Retirés : « Utilitaires » (Ton codex, Nouveautés) et « Aide » (Assistance, Données démo).
    Historique : V3 du 19 avril 2026 (ebauches-accueil.html), au journal git.
 
-   Exports: afficherAccueil, initialiserAccueil, definirModeExpert
+   Exports: afficherAccueil, initialiserAccueil
    =============================== */
 
 (function() {
@@ -301,13 +301,6 @@ function afficherAccueilContenu(conteneur) {
 }
 
 /**
- * Active ou désactive le mode expert (ouvrir direct sur tableau de bord)
- */
-function definirModeExpert(actif) {
-    definirPreference('modeExpert', !!actif);
-}
-
-/**
  * LE BAS DE PAGE, LE MÊME SUR TOUS LES ACCUEILS (29 déc. 2026, Grégoire) : vue étendue, vue simple, orthopédagogie,
  * centre d'aide. Il est écrit une fois dans index.html ; css/accueil-aujourdhui.css le cache sur les autres pages. Ici, on
  * y pose la version et le build du code chargé (version.js, lus par init-inline.js), puis on le montre. La pastille des
@@ -329,12 +322,6 @@ function poserPiedDePage() {
  */
 function initialiserAccueil() {
     poserPiedDePage();
-
-    // Charger l'état du checkbox mode expert si la section réglages est présente
-    const checkbox = document.getElementById('checkbox-mode-expert');
-    if (checkbox) {
-        checkbox.checked = !!obtenirPreference('modeExpert');
-    }
 
     // 13 déc. 2026 (Grégoire, 1.273.5 : « En attente » vide alors que des travaux attendent) : l'accueil se dessine
     // au démarrage (main.js), avant `db-ready`. Une clé de plus de 25 Ki (évaluations, productions…) ne vit alors
@@ -580,7 +567,6 @@ function ouvrirWizardPratique() {
 window.afficherAccueil = afficherAccueil;
 window.initialiserAccueil = initialiserAccueil;
 window.redessinerAccueilSiVisible = redessinerAccueilSiVisible;
-window.definirModeExpert = definirModeExpert;
 window.naviguerAccueilCarte = naviguerAccueilCarte;
 window.basculerBanniereBienvenue = basculerBanniereBienvenue;
 window.genererBanniereBienvenue = genererBanniereBienvenue;   // l'accueil d'orthopédagogie la lit (8 déc. 2026)

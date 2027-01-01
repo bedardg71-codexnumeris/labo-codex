@@ -163,6 +163,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 
 ## A faire
 
+### #1426 · Réglages › Préférences allégées et réordonnées, 30 décembre 2026 (demandé par Grégoire ; version à choisir)
+
+- [ ] **#1426 – Les préférences dans un ordre utile, sans réglage sans effet.** Demandé par Grégoire le 30 déc. 2026 (16 h 37), feu vert de codage à 16 h 42. ⮕ **CODÉ** sur `lot/reglages-preferences` (PR en brouillon, sur l'assemblage 1.316.0). Ordre : Chaînes d'étapes (sortie de l'Expérience visuelle), Outils de saisie, Sécurité, Compteur de pages, Expérience visuelle. Retirés : « Ouvrir directement sur le tableau de bord » et « Système d'information scolaire », écrits mais jamais lus. Lucioles de l'en-tête : une case et deux glissières au lieu de six cases et neuf glissières ; le vol est fixé dans `main.js` aux valeurs par défaut. Le stock n'est pas touché : les anciennes valeurs restent enregistrées, rien ne les lit. **Reste** : trois textes à valider, essai sur iPad, Safari non joué, puis l'onglet « Données » (discussion).
+
 ### #1425 · Trois groupes de démo, une même classe, 30 décembre 2026 (demandé par Grégoire le 30 déc. ; visé pour la 1.315)
 
 - [x] **#1425 – Dépistage, lot 6 : trois groupes à comparer, et « En hausse ».** ✅ **LIVRÉ en 1.316.0** (30 déc. 2026, avec le contenu de la 1.315.0 ; verdict WebKit vert sur `0f24db91c`). Feu vert de codage de Grégoire le 30 déc. 2026 à 10 h 51. ⮕ **CODÉ le 30 déc.** sur `lot/demo-trois-groupes` (PR en brouillon, empilée sur celle de #1424). Six portraits fictifs, les mêmes sous trois pratiques, ajoutés et retirés par un bouton du bandeau de la démo ; un dixième constat, « En hausse ». Les groupes actuels de la démo ne changent pas. Textes D1 à D6 validés par Grégoire le 30 déc. ; en « Par standards », « En hausse » l'emporte sur F3, cible par cible. Rapport : `plans de travail/RAPPORT-2026-12-30-trois-groupes-de-demo.md`.

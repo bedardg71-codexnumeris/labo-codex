@@ -76,11 +76,6 @@ function definirThemeFromRadio(el) {
     definirTheme(el.value === 'clair');
 }
 
-// Checkboxes qui passaient this.checked
-function definirModeExpertFromEl(el) {
-    definirModeExpert(el.checked);
-}
-
 // ===============================
 // SECTION: Gestion des versions et initialisation (ex-ligne 17040)
 // ===============================
