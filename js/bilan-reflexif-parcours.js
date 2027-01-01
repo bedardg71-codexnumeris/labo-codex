@@ -39,7 +39,7 @@ function rendreParcours() {
     html.push('Le portrait de groupe qui en \u00e9merge r\u00e9v\u00e8le les zones de friction, les moments de bascule et les r\u00e9ussites collectives.');
     html.push('<br><br>');
     html.push('S\u00e9lectionne <strong>5 \u00e0 7 activit\u00e9s marquantes</strong> du trimestre plut\u00f4t que l\u2019int\u00e9gralit\u00e9. ');
-    html.push('Le parcours est un formulaire <strong>s\u00e9par\u00e9</strong> du questionnaire Likert \u2014 il sera distribu\u00e9 ind\u00e9pendamment.');
+    html.push('Ce formulaire est <strong>s\u00e9par\u00e9</strong> du questionnaire Likert \u2014 il sera distribu\u00e9 ind\u00e9pendamment.');
     html.push('</div>');
 
     // Barre d'actions
@@ -50,10 +50,10 @@ function rendreParcours() {
 
     // Panneau d'aide — distribution du parcours
     html.push(rendreAideHTML('parcours',
-        'Comment distribuer le parcours\u00a0?',
+        'Comment distribuer ce formulaire\u00a0?',
         '<ol>' +
         '<li><strong>Copie le formulaire</strong> \u2014 Clique sur \u00ab\u00a0Copier le formulaire\u00a0\u00bb. Le texte complet (activit\u00e9s + questions de synth\u00e8se) est copi\u00e9.</li>' +
-        '<li><strong>Cr\u00e9e un formulaire s\u00e9par\u00e9</strong> \u2014 Le parcours est un formulaire distinct du questionnaire Likert. Distribue-les s\u00e9par\u00e9ment pour \u00e9viter la fatigue de r\u00e9ponse.</li>' +
+        '<li><strong>Cr\u00e9e un formulaire s\u00e9par\u00e9</strong> \u2014 Ce formulaire est distinct du questionnaire Likert. Distribue-les s\u00e9par\u00e9ment pour \u00e9viter la fatigue de r\u00e9ponse.</li>' +
         '<li><strong>Pour chaque activit\u00e9, cr\u00e9e une section</strong> avec les questions ci-dessous.</li>' +
         '<li><strong>Ajoute les questions de synth\u00e8se</strong> en fin de formulaire.</li>' +
         '<li><strong>Configure l\u2019anonymat</strong> et distribue le lien.</li>' +
@@ -106,7 +106,7 @@ function rendreParcours() {
     html.push('</div>');
 
     // === Questions transversales ===
-    html.push('<div class="bilan-sous-titre">Questions de synth\u00e8se (fin du parcours)</div>');
+    html.push('<div class="bilan-sous-titre">Questions de synth\u00e8se (fin du formulaire)</div>');
     var qTrans = BILAN_REFLEXIF_DATA.QUESTIONS_TRANSVERSALES;
     for (var q = 0; q < qTrans.length; q++) {
         var qt = qTrans[q];
@@ -558,7 +558,7 @@ function exporterTexteParcours() {
     var texte = lignes.join('\n');
     try {
         navigator.clipboard.writeText(texte).then(function() {
-            afficherToast('Formulaire du parcours copi\u00e9 dans le presse-papier');
+            afficherToast('Formulaire copi\u00e9 dans le presse-papier');
         });
     } catch (err) {
         var ta = document.createElement('textarea');
@@ -568,7 +568,7 @@ function exporterTexteParcours() {
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        afficherToast('Formulaire du parcours copi\u00e9');
+        afficherToast('Formulaire copi\u00e9');
     }
 }
 
