@@ -59,6 +59,7 @@ const EMPLOIS_CONNUS = {
     // 31 déc. 2026 : la démarche « Construire une échelle » choisit et range le CODE du niveau, comme la fiche.
     'js/demarche-echelle.js': 21,
     'js/echelles-par-etapes.js': 4,
+    'js/pratique-resume.js': 1,   // compare le CODE du seuil du résumé à celui des échelles rangées
     // 1.293, lot C (23 déc. 2026) : la liste blanche du codex data anonymisé nomme le champ de l'échelle qui part
     // (`FICHE_ECHELLE`) : le CODE du niveau, transporté tel quel.
     'js/codex-data-anonyme.js': 1,

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 // =======================================================================
 // DEUX GROUPES D'UN MÊME COURS — 30 DÉCEMBRE 2026 (1.318, vérifications A2 (reprise), A7 et A8)
@@ -42,14 +43,15 @@ async function hybride(page) {
     await aller(page, 'pratique');
     await bouton(page, 'Choisir l’hybride').click();
     await page.locator('#vs-hybride-reprise').check();
-    await page.locator('#vs-hybride-creer').click();
+    await repondreEtCreer(page);
     await expect(page.locator('#vs-hybride-creer')).toHaveCount(0);
 }
 
 async function cumulative(page) {
     await aller(page, 'pratique');
     await bouton(page, 'Choisir la cumulative').click();
-    await expect(page.locator('#section-simple-pratique')).toContainText('Tu n’offres pas de possibilité de reprise.');
+    await repondreEtCreer(page);
+    await expect(page.locator('#section-simple-pratique')).toContainText('Aucun jeton.');
 }
 
 async function production(page, nom, date, points) {

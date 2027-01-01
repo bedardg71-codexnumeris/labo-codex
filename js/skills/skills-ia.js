@@ -57,7 +57,7 @@ var SECTIONS = [
         phrase: 'Ce guide t\'accompagne avec l\'IA de ton choix : une question à la fois, elle t\'aide à fixer tes cibles, tes critères et ta famille de pratiques. Il ne contient aucune de tes données. L\'assistant de pratique prend ensuite le relais pour les réglages.',
         recoit: 'Rien : c\'est le premier maillon de la chaîne.',
         remet: 'Le résumé de ta pratique : tes cibles, tes critères, ton échelle et ta famille de pratiques.',
-        importe: 'Nulle part pour l\'instant : le résumé se saisit à la main dans Conception › Pratiques.'
+        importe: 'À l\'accueil, dans « Construire une note », à l\'étape de la pratique : « Coller mon résumé ».'
     },
     {
         cle: 'echelle', nom: 'Échelle',

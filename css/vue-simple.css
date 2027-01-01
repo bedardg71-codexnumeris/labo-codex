@@ -969,3 +969,31 @@
 .dc-seance .groupe-form { margin: 0; min-width: 0; }
 .dc-seance .controle-form { width: 100%; min-width: 0; box-sizing: border-box; }
 .dc-seance > .btn { margin: 0; justify-self: start; }
+
+/* ---------- « Coller mon résumé » et les jetons, dans « Construire une note » (31 déc. 2026, js/pratique-resume.js) ---------- */
+
+.vs-rappel { margin: 10px 0; padding: 10px 14px; border-inline-start: 3px solid var(--accent-primaire); background: var(--surface-section); overflow-wrap: anywhere; }
+.vs-deviendra { margin-top: 12px; }
+.vs-jetons-titre { margin: 18px 0 4px; font-size: var(--taille-base); }
+.vs-jetons-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.vs-page .vs-jeton { display: block; }
+.vs-page .vs-jeton label { display: block; margin: 0 0 4px; }
+.vs-resume-cible { padding: 12px 0; border-bottom: 1px solid var(--bordure-claire); }
+.vs-page .vs-resume-cible .controle-form { width: 100%; max-width: none; }
+.vs-page textarea.vs-resume-criteres { min-height: 60px; height: auto; line-height: 1.5; resize: vertical; field-sizing: content; }
+
+@media (max-width: 700px) {
+    .vs-jetons-duo { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Les questions communes (31 déc. 2026) : js/questions-pratique-ecran.js */
+.vs-q { padding: 14px 0 6px; border-top: 1px solid var(--bordure-claire); }
+.vs-bloc-tete + .vs-questions > .vs-q:first-child, #vs-bloc-reglages > .vs-questions > .vs-q:first-child { border-top: 0; padding-top: 0; }
+.vs-q .vs-regle { margin: 0; }
+.vs-page .vs-q-champ { display: block; max-width: none; }
+.vs-page .vs-q-champ label { display: block; margin: 0 0 4px; }
+.vs-page .vs-q-champ .controle-form { width: 100%; max-width: 420px; }
+.vs-page .vs-q-champ .vs-q-nombre { max-width: 110px; }
+.vs-page .vs-q-champ textarea.controle-form { height: auto; min-height: 60px; max-width: none; line-height: 1.5; resize: vertical; }
+.vs-q-manque:not(:empty) { font-weight: 600; }
+.vs-cible-champs { padding: 4px 0 8px; }

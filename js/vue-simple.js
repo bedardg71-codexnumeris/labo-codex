@@ -150,7 +150,9 @@
         // Après « Choisir l'alternative » (textes 26 et 27) ; les deux cartes sont `modeles`, plus bas.
         alternative: {
             titre: 'Quelle pratique alternative veux-tu ?',
-            intro: 'La famille alternative offre ici deux pratiques. Les deux pratiques fixent des seuils, mais elles n’observent pas la même chose.'
+            intro: 'La famille alternative offre ici deux pratiques. Les deux pratiques fixent des seuils, mais elles n’observent pas la même chose.',
+            // 31 déc. 2026 (Grégoire, 13 h 09, sur une carte) : la dénotation reste dans le parcours ; la démarche dit où. PROPOSÉ.
+            denotation: 'Une troisième pratique, la dénotation, se crée dans le parcours « Choisir ta pratique de notation » : tu y poses toi-même la note.'
         },
         // Après « Choisir l'hybride » (textes 30 à 36). Le nombre retenu se demande avec `regleNombre`.
         hybride: {
@@ -170,6 +172,17 @@
             partsEgales: 'Quand tu retiens des résultats, chaque résultat retenu compte selon les points de sa production.',
             // PROPOSÉ par Claude Code (29 nov. 2026), à relire : le bouton qui crée la pratique hybride.
             creer: 'Créer ma pratique hybride'
+        },
+        // LES QUESTIONS COMMUNES (31 déc. 2026, js/questions-pratique.js) : PROPOSÉ, sauf le titre (celui de l'assistant).
+        reglages: {
+            titre: 'Les réglages de ta pratique',
+            intro: 'Aucune réponse n’est choisie d’avance : chacune change ta note. Tu pourras les modifier ensuite.',
+            introSuivi: 'Aucune réponse qui change ta note n’est choisie d’avance. Les deux seuils du suivi viennent de ton échelle. Tu pourras tout modifier ensuite.',
+            types: 'Luciole te donnera deux types de productions et deux paliers comme exemple. Règle-les ensuite selon ton cours.',
+            creer: 'Créer ma pratique',
+            autres: 'Les autres règles de ta note',
+            enregistres: 'Règles enregistrées.',
+            echelleEnregistree: 'Échelle enregistrée.'
         },
         // Le NOM de la pratique installée par chacun des deux boutons qui installent le modèle par niveaux : « Cumulative »,
         // « Hybride » (décision de Grégoire après l'essai sur l'iPad, 29 nov. 2026, amendement 4 ; avant : « Cumulative par
@@ -194,7 +207,13 @@
         cibleRetirer: 'Retirer',
         ciblesEnregistrees: 'Cibles enregistrées.',
         ciblesAucune: 'Ta pratique n’a pas encore de cible.',
-        ciblesEtendue: 'Les énoncés, les poids, les cibles terminales et les cibles essentielles se règlent dans la vue détaillée.',
+        // ↻ 31 déc. 2026 : l'énoncé, le poids et « Cible terminale » se règlent ici, comme dans l'assistant.
+        ciblesEtendue: 'Les cibles essentielles se règlent dans la vue détaillée.',
+        cibleEnonce: 'Énoncé (facultatif)',
+        ciblePoids: 'Poids',
+        cibleTerminale: 'Cible terminale',
+        cibleTerminaleAide: 'Les cibles terminales sont celles que vise le second seuil, dans la vue détaillée. Sans ce seuil, elles ne changent pas la note.',
+        ciblePoidsLu: (poids) => `Poids : ${poids}`,
         // Les critères d'une cible (22 nov. 2026, décision de Grégoire, 9 h 14) : les textes ACCEPTÉS du lot 1 (21 nov. ;
         // TEXTES-2026-11-20-par-standards-lot-1.md, B3, B15, B17, B18, B19), les mêmes qu'en vue étendue (editeur-cibles.js).
         criteresChamp: 'Critères, un par ligne',
@@ -202,24 +221,39 @@
         critereAjouter: '+ Ajouter un critère',
         critereRetirer: 'Retirer ce critère',
         criteresAide: 'Les critères essentiels sont ceux sans lesquels une cible n’est pas acquise.',
-        ciblesPoidsRegles: 'Les poids de tes cibles ont été réglés dans la vue détaillée : ils restent tels quels.',
         // 30 nov. 2026 : la phrase « Pour chaque cible, le niveau retenu est le meilleur que l’étudiant·e a démontré. » est retirée :
         // la règle est un réglage, que le bloc « Quels résultats comptent dans la note ? » dit (`NoteCibles.TEXTES_REGLE`).
-        niveauxCiblesAide: 'Ces niveaux se règlent dans la vue détaillée.',
+        niveauxCiblesAide: 'Les noms et les valeurs de ces niveaux se règlent dans la vue détaillée.',
+        niveauxCiblesFigee: 'Des niveaux sont déjà inscrits : l’échelle ne change plus ici.',
         noteCiblesTitre: 'La note',
         noteCibles: 'La moyenne des niveaux retenus de tes cibles. Tant qu’une cible n’a aucun niveau, la note attend : les cibles en attente sont nommées.',
         noteCiblesSeuil: 'Un second seuil, réglé dans la vue détaillée, peut plafonner la note.',
         noteCiblesFinales: 'Notes finales (vue détaillée) : une cible sans niveau compte pour 0\u00a0%.',
         pratiqueModele: 'Famille',   // ↻ amendement 4 (29 nov. 2026) ; avant : « Modèle »
         // LA REPRISE, au réglage (amendement 4, textes de Grégoire). `enregistree` : PROPOSÉ par Claude Code, à relire.
+        // ↻ 31 déc. 2026 (maquette acceptée par Grégoire, 12 h 15) : « La reprise » devient « Jetons », avec les délais.
         reprise: {
-            titre: 'La reprise',
-            offerte: 'Tu offres une possibilité de reprise. Après ta rétroaction, l’étudiant·e peut reprendre une production et améliorer son résultat.',
-            nonOfferte: 'Tu n’offres pas de possibilité de reprise.',
-            enregistree: 'Reprise enregistrée.'
+            titre: 'Jetons',
+            aide: 'Facultatif. Un jeton est une permission que l’étudiant·e utilise au moment de son choix.',
+            aucun: 'Aucun jeton.',
+            delai: (n, jours) => `${n} jeton${n > 1 ? 's' : ''} de délai par étudiant·e, ${jours} jour${jours > 1 ? 's' : ''} chacun.`,
+            comptee: (n) => `${n} jeton${n > 1 ? 's' : ''} de reprise par étudiant·e.`,
+            offerte: 'Reprises permises, sans les compter.',
+            delaiTitre: 'Jetons de délai', delaiAide: 'Prolonger l’échéance d’une remise. Ils ne changent aucune note.',
+            parEtudiant: 'Par étudiant·e', delaiVide: 'Laisse vide pour ne pas en offrir.', duree: 'Durée d’un délai, en jours',
+            repriseTitre: 'Jetons de reprise', repriseVide: 'Laisse vide pour offrir les reprises sans les compter.',
+            standardsTitre: 'Reprises', standards: 'Tes étudiant·es peuvent démontrer une cible de nouveau. Prévois ces occasions dans ton trimestre.',
+            deviendra: {
+                hybride: ['Ta pratique deviendra hybride.', 'Avec des reprises, un résultat peut être révisé.'],
+                cumulative: ['Ta pratique deviendra cumulative.', 'Sans reprise et sans sélection, chaque résultat est définitif.']
+            },
+            ailleurs: 'D’autres réglages, comme un délai sur une reprise, se trouvent dans la vue détaillée.',
+            surReprise: 'Permettre un délai sur une reprise',   // le mot de l'assistant
+            surRepriseLu: 'Un délai peut servir sur une reprise.',
+            enregistree: 'Jetons enregistrés.'
         },
         // Après un réglage qui change la FAMILLE déduite (amendement 5, 29 nov. 2026 ; textes posés par Cowork, à relire) : la
-        // phrase suit « Reprise enregistrée. » ou « Règle enregistrée. ».
+        // phrase suit « Jetons enregistrés. » ou « Règle enregistrée. ».
         familleMaintenant: { hybride: 'Ta pratique est maintenant hybride.', cumulative: 'Ta pratique est maintenant cumulative.' },
         /* EN POINTS (29 nov. 2026, lot « la vue simple note aussi en points »). Textes posés par Cowork, à relire par
            Grégoire à l'écran ; ceux marqués PROPOSÉ sont de Claude Code. */
@@ -310,7 +344,13 @@
             // « Par standards » (21 nov. 2026) : PROPOSÉS
             aucuneCible: () => 'Écris au moins une cible.',
             cibleSansEtiquette: () => 'Chaque ligne nomme une cible : une ligne est vide.',
-            cibleEnDouble: () => 'Deux cibles portent le même nom.'
+            cibleEnDouble: () => 'Deux cibles portent le même nom.',
+            nombreDeJetons: () => 'Écris un nombre entier de jetons, de 0 à 20, ou laisse le champ vide.',
+            nombreRetenu: () => 'Écris le nombre de productions retenues : un entier de 1 à 99.',
+            repriseCompte: () => 'Choisis le résultat qui compte après une reprise.',
+            poidsDeCible: () => 'Chaque cible a un poids : un nombre plus grand que zéro.',
+            questionSansReponse: () => window.QuestionsPratiqueEcran.manque(),
+            dureeDuDelai: () => 'Écris la durée d’un délai : un nombre entier de jours, de 1 à 60.'
         },
         pratiqueChanger: 'Changer de famille',   // ↻ amendement 4 (29 nov. 2026) ; avant : « Changer de modèle »
         // ACCEPTÉ par Grégoire, mot pour mot (22 nov. 2026, 9 h 12 ; ↻ 9 h 54, « des productions ou des résultats ») : là où « Changer de modèle » ne s'offre plus parce que le
@@ -323,6 +363,7 @@
         pratiqueSansPoints: 'Dans la pratique de ce groupe, les résultats viennent d’évaluations avec une grille : elle se suit dans la vue détaillée.',
         pratiqueSansPointsGeste: (enPoints, titre) => `Pour inscrire tes résultats ici, ouvre sa fiche dans la vue détaillée et choisis « ${enPoints} » sous « ${titre} ».`,
         pratiqueSuite: 'Ouvrir le tableau',
+        pratiqueCreee: 'Ta pratique est créée.',
         pratiqueEchec: 'La pratique n’a pas pu être enregistrée.',
         reglePartagee: (n) => `Ce réglage vaut pour les ${n} groupes qui ont cette pratique.`,
         // — Résultats (le tableau garde ses mots validés ; ceux-ci remplacent les messages qui nomment la vue étendue)
@@ -400,7 +441,7 @@
     let _retraitGroupe = null;    // le groupe dont on a demandé le retrait : il se fait au second geste
     let _miseAJour = null;     // la question posée après un réglage de niveaux : { lot, groupes }
     let _creationCibles = false;   // « Par standards » choisi : l'écran Pratique montre le champ des cibles, une par ligne
-    let _etapeFamille = null;      // 'alternative' | 'hybride' : la famille choisie, tant qu'aucune pratique n'est créée ; null : l'écran des familles
+    let _etapeFamille = null;      // 'cumulative' | 'hybride' | 'alternative' | 'specifications' : la famille choisie, tant qu'aucune pratique n'est créée ; null : l'écran des familles
     let _hybride = null;           // ce que l'écran de l'hybride montre : { reprise, methode, nombre } ; rien n'est écrit avant « Créer »
 
     /* ============================== LE CONTEXTE (lecture seule) ============================== */
@@ -541,6 +582,9 @@
         window.scrollTo(0, 0);
     }
 
+    /** Le résumé collé est celui du groupe à l'écran : il ne suit ni un autre écran, ni un autre groupe. */
+    function _quitterLeResume() { if (window.ResumePratique) window.ResumePratique.fermer(); }
+
     /** Un écran s'ouvre : aucun formulaire ni aucune question du précédent ne le suit. */
     function _oublierLesGestes() {
         _formulaireProduction = false;
@@ -550,6 +594,7 @@
         _retraitGroupe = null;
         _creationCibles = false;
         _etapeFamille = null;
+        _quitterLeResume();
         _fermerReglage();
     }
 
@@ -842,6 +887,7 @@
         _retraitGroupe = null;
         _creationCibles = false;
         _etapeFamille = null;
+        _quitterLeResume();
         await changerGroupeCoursActifV2(id);
         _rafraichir();
     }
@@ -1383,7 +1429,7 @@
         const choix = D().REGLES_STD.map((m) => `<label class="vs-choix"><input type="radio" name="vs-regle" value="${esc(m)}"${_brouillon.methode === m ? ' checked' : ''}> ${esc(mots[m])}</label>`).join('');
         return `<fieldset class="vs-regle"><legend class="u-lecteur-ecran">${esc(MOTS.pratiqueRegle)}</legend>${choix}</fieldset>
             <div class="groupe-form vs-nombre"><label for="vs-regle-nombre">${esc(MOTS.regleNombre)}</label>
-                <input type="number" id="vs-regle-nombre" class="controle-form" min="1" max="99" value="${esc(String(_brouillon.nombre || 1))}"></div>`;
+                <input type="number" id="vs-regle-nombre" class="controle-form" min="1" max="99" value="${esc(String(_brouillon.nombre || ''))}"></div>`;
     }
 
     /* ---------- la reprise (amendement 4, 29 nov. 2026) ---------- */
@@ -1394,20 +1440,99 @@
         return !!(famille && famille.hybrideParReprises);
     }
 
+    /** Les jetons que le moteur résout pour cette pratique, quelle que soit leur forme rangée. */
+    function _configJetons(pratique) {
+        return typeof window.configJetonsResolueDeLaPratique === 'function' ? window.configJetonsResolueDeLaPratique(pratique) : null;
+    }
+
+    /** Une pratique qui cumule lit sa reprise dans sa famille déduite ; « Par standards », dans ses jetons mêmes. */
+    function _jetonsDeLaPratique(pratique) {
+        const config = _configJetons(pratique);
+        const famille = D().familleDeLaPratique(pratique);
+        const parCibles = famille === D().FAMILLES.CIBLES, parTaches = famille === D().FAMILLES.SPE;
+        const offerte = (parCibles || parTaches) ? !!(config && config.actif && config.reprise.nombre > 0) : _repriseOfferte(pratique);
+        return Object.assign(D().jetonsAuBrouillon(config, offerte), { offerte, parCibles, parTaches });
+    }
+
     function _repriseLueHTML(pratique) {
-        const offerte = _repriseOfferte(pratique);
-        const R = MOTS.repriseCompte;
+        const J = MOTS.reprise, R = MOTS.repriseCompte;
+        const j = _jetonsDeLaPratique(pratique);
+        const lignes = [j.delai ? J.delai(Number(j.delai), Number(j.duree)) : '', j.offerte ? (Number(j.nombre) > 0 ? J.comptee(Number(j.nombre)) : J.offerte) : '', j.delai && j.offerte && j.surReprise ? J.surRepriseLu : ''].filter(Boolean);
         // Offerte : le second réglage se lit aussi (« Quel résultat compte après une reprise ? »).
-        const compte = offerte ? `<p class="vs-valeur"><span class="vs-libelle">${esc(R.question)}</span> ${esc(R[D().repriseCompte(pratique)])}</p>` : '';
-        return `<p class="vs-valeur">${esc(offerte ? MOTS.reprise.offerte : MOTS.reprise.nonOfferte)}</p>${compte}`;
+        const compte = j.offerte && !j.parCibles && !j.parTaches ? `<p class="vs-valeur"><span class="vs-libelle">${esc(R.question)}</span> ${esc(R[D().repriseCompte(pratique)])}</p>` : '';
+        const standards = j.parCibles ? `<p class="vs-note">${esc(J.standards)}</p>` : (j.parTaches ? _nonReglableHTML(pratique, 'reprise') : '');
+        return (lignes.length ? lignes : [J.aucun]).map((l) => `<p class="vs-valeur">${esc(l)}</p>`).join('') + compte + standards;
+    }
+
+    /** Un champ de texte : un champ de nombre rend « vide » pour « 2,5 », et vide veut dire « sans compter ». */
+    const _champJetonHTML = (id, libelle, aide, valeur) => `<div class="groupe-form vs-nombre vs-jeton"><label for="${id}">${esc(libelle)}</label>
+                <input type="text" id="${id}" class="controle-form" maxlength="4" inputmode="numeric" autocomplete="off" value="${esc(valeur)}"${aide ? ` aria-describedby="${id}-aide"` : ''}>
+                ${aide ? `<p class="vs-note" id="${id}-aide">${esc(aide)}</p>` : ''}</div>`;
+
+    /** Ce que la pratique deviendrait avec ces jetons, dit avant d'enregistrer. */
+    function _deviendraHTML() {
+        const pratique = _pratiqueDuGroupe(_groupeActif());
+        const reglee = pratique ? D().poserJetons(pratique, _brouillon.jetons, _configJetons(pratique)) : null;
+        const devenue = reglee ? _suivreLaFamille(pratique, reglee).devenue : null;
+        const mots = devenue ? MOTS.reprise.deviendra[devenue] : null;
+        return mots ? `<p class="vs-note vs-deviendra" role="status"><strong>${esc(mots[0])}</strong> ${esc(mots[1])}</p>` : '';
+    }
+
+    function _reprisesReglageHTML(j) {
+        const R = MOTS.repriseCompte, J = MOTS.reprise;
+        const choix = ['meilleur', 'reprise'].map((c) => `<label class="vs-choix"><input type="radio" name="vs-reprise-compte" value="${esc(c)}"${_brouillon.repriseCompte === c ? ' checked' : ''}> ${esc(R[c])}</label>`).join('');
+        return `<h4 class="vs-jetons-titre">${esc(J.repriseTitre)}</h4>
+            <label class="vs-choix"><input type="checkbox" id="vs-reprise-offerte" data-on-change="VueSimple.jetonsChange"${j.reprise ? ' checked' : ''}> ${esc(MOTS.hybride.reprise)}</label>
+            <p class="vs-note vs-sous-choix">${esc(MOTS.hybride.repriseAide)}</p>
+            ${j.reprise ? _champJetonHTML('vs-jetons-reprise', J.parEtudiant, J.repriseVide, j.nombre) : ''}
+            ${j.parTaches ? (j.reprise ? `<label class="vs-choix"><input type="checkbox" id="vs-jetons-sur-reprise"${j.surReprise ? ' checked' : ''}> ${esc(J.surReprise)}</label>` : '')
+                : `${j.reprise ? `<fieldset class="vs-regle"><legend class="vs-libelle">${esc(R.question)}</legend>${choix}</fieldset>` : ''}${_deviendraHTML()}`}`;
     }
 
     function _repriseReglageHTML() {
-        const R = MOTS.repriseCompte;
-        const choix = ['meilleur', 'reprise'].map((c) => `<label class="vs-choix"><input type="radio" name="vs-reprise-compte" value="${esc(c)}"${_brouillon.repriseCompte === c ? ' checked' : ''}> ${esc(R[c])}</label>`).join('');
-        return `<label class="vs-choix"><input type="checkbox" id="vs-reprise-offerte"${_brouillon.reprise ? ' checked' : ''}> ${esc(MOTS.hybride.reprise)}</label>
-            <p class="vs-note vs-sous-choix">${esc(MOTS.hybride.repriseAide)}</p>
-            <fieldset class="vs-regle"><legend class="vs-libelle">${esc(R.question)}</legend>${choix}</fieldset>`;
+        const J = MOTS.reprise;
+        const j = _brouillon.jetons;
+        const rappel = window.ResumePratique ? window.ResumePratique.rappelHTML(_brouillon.pratiqueId) : '';
+        return `<p class="vs-note">${esc(J.aide)}</p>${rappel}
+            <h4 class="vs-jetons-titre">${esc(J.delaiTitre)}</h4><p class="vs-note">${esc(J.delaiAide)}</p>
+            <div class="vs-jetons-duo">${_champJetonHTML('vs-jetons-delai', J.parEtudiant, J.delaiVide, j.delai)}${_champJetonHTML('vs-jetons-duree', J.duree, '', j.duree)}</div>
+            ${j.parCibles ? `<h4 class="vs-jetons-titre">${esc(J.standardsTitre)}</h4><p class="vs-note">${esc(J.standards)}</p>` : _reprisesReglageHTML(j)}
+            ${j.parTaches ? '' : `<p class="vs-note">${esc(J.ailleurs)}</p>`}`;
+    }
+
+    /** Les champs des jetons, reportés au brouillon. Un champ absent (la reprise non cochée) garde ce qu'il valait. */
+    function _lireLesJetons(b) {
+        const valeur = (id, avant) => { const n = document.getElementById(id); return n ? n.value : avant; };
+        const compte = document.querySelector('input[name="vs-reprise-compte"]:checked');
+        const j = b.jetons;
+        const lus = { delai: valeur('vs-jetons-delai', j.delai), duree: valeur('vs-jetons-duree', j.duree), nombre: valeur('vs-jetons-reprise', j.nombre) };
+        if (!j.parCibles) lus.reprise = !!(document.getElementById('vs-reprise-offerte') || {}).checked;
+        const surReprise = document.getElementById('vs-jetons-sur-reprise');
+        if (surReprise) lus.surReprise = surReprise.checked;
+        return Object.assign({}, b, { jetons: Object.assign({}, j, lus), repriseCompte: compte ? compte.value : b.repriseCompte });
+    }
+
+    /** « J'offre une possibilité de reprise » cochée ou décochée : ses réglages paraissent ou se retirent. */
+    function jetonsChange() {
+        if (_reglage !== 'reprise' || !_brouillon) return;
+        _brouillon = _lireLesJetons(_brouillon);
+        _rendrePratique();
+        const champ = document.getElementById('vs-reprise-offerte');
+        if (champ) champ.focus();
+    }
+
+    /** Enregistrer les jetons : aucun résultat ni aucune reprise déjà inscrite n'est retiré. Si « Quel résultat compte » change, les cases
+     *  qui portent déjà deux résultats sont marquées de nouveau (leurs deux résultats restent). */
+    async function _enregistrerLesJetons(pratique, b) {
+        const j = b.jetons;
+        const seule = j.parCibles || j.parTaches;   // la reprise n'y règle que ses jetons
+        const refus = D().refusDesJetons(j) || (!seule && j.reprise && !b.repriseCompte ? { refus: 'repriseCompte' } : null);
+        if (refus) return { refus };
+        const posee = D().poserJetons(pratique, Object.assign({}, j, j.parCibles ? { reprise: undefined } : {}), _configJetons(pratique));
+        const reglee = seule || !j.reprise ? posee : D().poserRepriseCompte(posee, b.repriseCompte);
+        const r = await _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, MOTS.reprise.enregistree, MOTS.reprise.titre);
+        if (r.ecrit && !seule && D().repriseCompte(reglee) !== D().repriseCompte(pratique)) _remarquerLesReprises(pratique, D().repriseCompte(reglee));
+        return r;
     }
 
     /* ---------- l'inscription des résultats : en points, ou en niveaux (lot « points », 29 nov. 2026) ---------- */
@@ -1509,7 +1634,7 @@
             </li>`).join('');
         return `<p class="vs-intro">${esc(F.intro)}</p><p class="vs-intro vs-familles-seuil">${esc(F.seuil)}</p>
             <ul class="vs-etapes vs-etapes--trois">${cartes}</ul>
-            <p class="vs-note vs-familles-production">${esc(F.production)}</p>${_skillPratiqueHTML()}`;
+            <p class="vs-note vs-familles-production">${esc(F.production)}</p>${_skillPratiqueHTML()}${window.ResumePratique ? window.ResumePratique.offreHTML() : ''}`;
     }
 
     /** 21 déc. 2026 (Grégoire, 15 h 27) : le skill d'accompagnement s'offre aussi ici, sous les trois familles, en amont du
@@ -1533,6 +1658,7 @@
                 <button type="button" class="btn btn-principal vs-etape-lien" data-action="VueSimple.choisirModele" data-param="${esc(m.modele)}">${esc(m.lien)}</button>
             </li>`).join('');
         return `<p class="vs-intro">${esc(MOTS.alternative.intro)}</p><ul class="vs-etapes vs-etapes--deux">${cartes}</ul>
+            <p class="vs-note">${esc(MOTS.alternative.denotation)}</p>
             <p class="vs-gestes">${_retourFamillesHTML()}</p>`;
     }
 
@@ -1556,13 +1682,83 @@
         return _familleQuiCumule(_pratiqueHybrideDe(_hybride)) !== 'hybride';
     }
 
+    /** Avec ces choix, la pratique serait-elle hybride ? (l'écran du résumé collé) */
+    const seraitHybride = (choix) => _familleQuiCumule(_pratiqueHybrideDe(choix)) === 'hybride';
+
     /** Une sélection (« les plus récents », « les meilleurs ») attend son nombre : un entier d'au moins 1 (amendement 4). */
     function _hybrideSansNombre() {
         return _hybride.methode !== 'tous' && !D().nombreRetenuValide(_hybride.nombre);
     }
 
-    /** « Créer » attend : une pratique qui serait hybride, et le nombre de la sélection choisie. */
-    function _hybrideIncreable() { return _hybrideSeraitCumulative() || _hybrideSansNombre(); }
+    /** « Créer » attend : une pratique qui serait hybride, le nombre de la sélection choisie et chaque réponse commune. */
+    function _hybrideIncreable() { return _hybrideSeraitCumulative() || _hybrideSansNombre() || !QE().pretes(); }
+
+    /* ---------- les questions communes à la démarche et au parcours (31 déc. 2026 ; js/questions-pratique.js) ---------- */
+
+    const QP = () => window.QuestionsPratique;
+    const QE = () => window.QuestionsPratiqueEcran;
+
+    /** Ce que l'écran de l'hybride montre lui-même, dans les mots du catalogue. */
+    const _reponsesDeLHybride = (h) => ({ repriseOfferte: h.reprise ? 'oui' : 'non', resultatsQuiComptent: h.methode, nbArtefactsRetenus: h.nombre });
+    const _hoteHybride = () => ({ reponses: _reponsesDeLHybride(_hybride) });
+    const _hoteCibles = () => ({ cibles: D().etiquettesDepuisLignes((document.getElementById('vs-cibles-lignes') || { value: _lignesDesCibles }).value) });
+
+    /** Un écran à questions s'ouvre : les réponses repartent de rien, sauf les deux seuils du suivi, proposés d'après
+     *  l'échelle de la personne (ils ne changent pas la note). */
+    function _ouvrirLesQuestions(famille, hote, reponses) {
+        const seuils = famille === 'specifications' && typeof window.seuilsDeDepartSpecifications === 'function' ? window.seuilsDeDepartSpecifications() : null;
+        QE().commencer(famille, hote, Object.assign(seuils ? { seuilReussiteSpe: String(seuils.reussite), seuilExcellenceSpe: String(seuils.excellence) } : {}, reponses));
+    }
+
+    /** Une réponse a changé : les champs que l'hôte montre sont notés, puis l'écran se redessine. */
+    function noterEtRedessiner() {
+        if (window.ResumePratique && window.ResumePratique.ouvert()) window.ResumePratique.noter();
+        _lireHybride();
+        _noterLesLignes();
+        _rendrePratique();
+    }
+
+    /** Le bouton « Créer » de l'écran ouvert suit ce qui manque. */
+    function suivreLeBouton() {
+        const resume = window.ResumePratique && window.ResumePratique.ouvert();
+        const bouton = document.getElementById(resume ? 'vs-resume-creer' : (_etapeFamille === 'hybride' ? 'vs-hybride-creer' : 'vs-reglages-creer'));
+        if (bouton) bouton.disabled = resume ? window.ResumePratique.increable() : (_etapeFamille === 'hybride' ? _hybrideIncreable() : !QE().pretes());
+    }
+
+    /** La cumulative et « Par spécifications » : leurs questions, puis « Créer ma pratique ». */
+    function _reglagesHTML(famille, retourHTML) {
+        const R = MOTS.reglages;
+        return `<p class="vs-intro">${esc(famille === 'specifications' ? R.introSuivi : R.intro)}</p><div class="vs-bloc" id="vs-bloc-reglages">${QE().html()}
+                ${famille === 'specifications' ? `<p class="vs-note">${esc(R.types)}</p>` : ''}<div id="vs-reglage-retour">${retourHTML || ''}</div>
+                <p class="vs-gestes"><button type="button" class="btn btn-principal" id="vs-reglages-creer" data-action="VueSimple.creerAvecLesReponses"${QE().pretes() ? '' : ' disabled'}>${esc(R.creer)}</button>
+                    ${_retourFamillesHTML()}</p></div>`;
+    }
+
+    /** « Créer ma pratique » : rien ne s'écrit tant qu'une réponse manque. */
+    async function creerAvecLesReponses() {
+        const groupe = _groupeActif();
+        const famille = _etapeFamille;
+        if (!groupe || _famille(groupe) !== null || (famille !== 'cumulative' && famille !== 'specifications')) return;
+        QE().noter();
+        if (!QE().pretes()) { _rendrePratique(); return; }
+        try {
+            await _naitreAvec(famille, QE().reponses());
+            _pratiqueNee();
+        } catch (e) { _pratiqueNonNee('pratique non créée', e); }
+    }
+
+    /** Une pratique neuve, avec ses réponses. L'échelle « de départ » n'est pas désignée : elle naît avec la pratique (`_avecEchelle`). */
+    function _naitreAvec(famille, r) {
+        if (famille === 'specifications') return _installer(MODELE_SPECIFICATIONS, { nom: _titreDuModele(MODELE_SPECIFICATIONS), ajuster: (p) => QP().poser(p, r) });
+        const choix = { reprise: r.repriseOfferte === 'oui', methode: r.resultatsQuiComptent || 'tous', nombre: r.nbArtefactsRetenus };
+        return _installer(MODELE_CUMULATIF, { nom: MOTS.nomsQuiCumulent[famille], enPoints: true, ajuster: (p) => _avecLesReponsesDuCumul(famille === 'hybride' ? D().pratiqueHybride(p, choix) : p, r) });
+    }
+
+    function _avecLesReponsesDuCumul(pratique, r) {
+        const p = QP().poser(D().poserInscription(r.repriseCompte ? D().poserRepriseCompte(pratique, r.repriseCompte) : pratique, r.inscription), r);
+        if (r.echelleId && r.echelleId !== QE().DEPART) p.configuration.echelleId = r.echelleId;
+        return p;
+    }
 
     /** Le champ du nombre : juste sous le choix sélectionné ; vide au départ (amendement 4). */
     function _hybrideNombreHTML() {
@@ -1583,6 +1779,7 @@
                 <hr class="vs-filet">
                 <fieldset class="vs-regle vs-hybride-selections"><legend class="u-lecteur-ecran">${esc(H.titre)}</legend>${choix}</fieldset>
                 <p class="vs-note">${esc(H.partsEgales)}</p>
+                ${QE().html()}
                 <p class="vs-note${cumulative ? '' : ' u-hide'}" id="vs-hybride-cumulative" role="status">${esc(H.cumulative)}</p>
                 <div id="vs-reglage-retour">${retourHTML || ''}</div>
                 <p class="vs-gestes"><button type="button" class="btn btn-principal" id="vs-hybride-creer" data-action="VueSimple.creerHybride"${_hybrideIncreable() ? ' disabled' : ''}>${esc(H.creer)}</button>
@@ -1602,6 +1799,7 @@
      *  pratique est cumulative » et le bouton suivent), et le curseur revient où il était. */
     function hybrideChange(el) {
         if (_etapeFamille !== 'hybride' || !_hybride) return;
+        QE().noter();
         _lireHybride();
         _rendrePratique();
         const champ = (el && el.id === 'vs-hybride-reprise') ? document.getElementById('vs-hybride-reprise')
@@ -1613,30 +1811,47 @@
     function hybrideNombre() {
         if (_etapeFamille !== 'hybride' || !_hybride) return;
         _lireHybride();
-        const bouton = document.getElementById('vs-hybride-creer');
-        if (bouton) bouton.disabled = _hybrideIncreable();
+        QE().suivre();
     }
 
     /** Ce que l'écran « Pratique » montre à un groupe SANS pratique : les familles ; puis, la famille choisie, ses pratiques
      *  (alternative) ou ses réglages (hybride) ; ou le champ des cibles (« Par standards »). Rien de ceci n'écrit. */
     function _sansPratiqueHTML(retourHTML) {
         const tete = (titre) => `<h2 class="vs-titre">${esc(titre)}</h2>${_selecteurGroupeHTML()}`;
+        if (window.ResumePratique && window.ResumePratique.ouvert()) return tete(window.ResumePratique.titre()) + (retourHTML || '') + window.ResumePratique.html();
         if (_creationCibles) return tete(MOTS.pratiqueTitre) + _creationCiblesHTML(retourHTML);
         if (_etapeFamille === 'alternative') return tete(MOTS.alternative.titre) + (retourHTML || '') + _choixModeleHTML();
         if (_etapeFamille === 'hybride' && _hybride) return tete(MOTS.hybride.titre) + _hybrideHTML(retourHTML);
+        if (_etapeFamille === 'cumulative' || _etapeFamille === 'specifications') return tete(MOTS.reglages.titre) + _reglagesHTML(_etapeFamille, retourHTML);
         return tete(MOTS.familles.titre) + (retourHTML || '') + _famillesHTML();
     }
 
     /* ---------- « Par standards » (21 nov. 2026, à l'essai) ---------- */
+
+    let _lignesDesCibles = '';   // ce que le champ des cibles dit, gardé quand une question redessine l'écran
+
+    function _noterLesLignes() {
+        const champ = document.getElementById('vs-cibles-lignes');
+        if (champ) _lignesDesCibles = champ.value;
+    }
+
+    /** Les cibles ont changé : un champ de poids paraît pour chacune, si les poids diffèrent. */
+    function ciblesChange() {
+        if (!_creationCibles) return;
+        QE().noter();
+        _noterLesLignes();
+        if (QE().reponses().poidsEgaux === 'non') _rendrePratique();
+    }
 
     /** Le modèle « Par standards » choisi : ses cibles s'écrivent une par ligne, puis « Créer ma pratique ». */
     function _creationCiblesHTML(retourHTML) {
         return `<div class="vs-bloc" id="vs-bloc-creation-cibles"><h3 class="vs-sous-titre">${esc(MOTS.ciblesTitre)}</h3>
             <p class="vs-note">${esc(MOTS.ciblesIntro)}</p>
             <div class="groupe-form"><label for="vs-cibles-lignes">${esc(MOTS.ciblesChamp)}</label>
-                <textarea id="vs-cibles-lignes" class="controle-form vs-liste vs-cibles-lignes" rows="6" placeholder="${esc(MOTS.ciblesExemple)}" spellcheck="true"></textarea></div>
+                <textarea id="vs-cibles-lignes" class="controle-form vs-liste vs-cibles-lignes" rows="6" placeholder="${esc(MOTS.ciblesExemple)}" spellcheck="true" data-on-change="VueSimple.ciblesChange">${esc(_lignesDesCibles)}</textarea></div>
+            ${QE().html()}
             <div id="vs-reglage-retour">${retourHTML || ''}</div>
-            <p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.creerParStandards">${esc(MOTS.ciblesCreer)}</button>
+            <p class="vs-gestes"><button type="button" class="btn btn-principal" id="vs-reglages-creer" data-action="VueSimple.creerParStandards"${QE().pretes() ? '' : ' disabled'}>${esc(MOTS.ciblesCreer)}</button>
                 <button type="button" class="btn btn-neutre" data-action="VueSimple.annulerCreationCibles">${esc(MOTS.ciblesAnnuler)}</button></p></div>`;
     }
 
@@ -1658,6 +1873,19 @@
         return `<ul class="vs-criteres-lus">${lignes}</ul>`;
     }
 
+    /** L'énoncé d'une cible, son poids s'il n'est pas celui de toutes, « Cible terminale ». Rien s'il n'y en a pas. */
+    function _detailDeLaCibleHTML(c, egaux) {
+        const reperes = [egaux ? '' : MOTS.ciblePoidsLu(formaterNombre(c.poids)), c.terminale ? MOTS.cibleTerminale : ''].filter(Boolean).join(' · ');
+        return [c.enonce, reperes].filter(Boolean).map((t) => `<p class="vs-note">${esc(t)}</p>`).join('');
+    }
+
+    /** L'énoncé, le poids et « Cible terminale » d'une cible, au réglage (31 déc. 2026 : comme dans l'assistant). */
+    function _champsDeLaCibleHTML(c, i) {
+        return `<div class="vs-cible-champs"><div class="groupe-form vs-q-champ"><label for="vs-cible-enonce-${i}">${esc(MOTS.cibleEnonce)}</label><textarea id="vs-cible-enonce-${i}" class="controle-form" data-champ="enonce" rows="2">${esc(c.enonce)}</textarea></div>
+            <div class="groupe-form vs-q-champ"><label for="vs-cible-poids-${i}">${esc(MOTS.ciblePoids)}</label><input type="text" id="vs-cible-poids-${i}" class="controle-form vs-q-nombre" data-champ="poids" inputmode="decimal" maxlength="6" autocomplete="off" value="${esc(c.poids)}"></div>
+            <label class="vs-choix"><input type="checkbox" data-champ="terminale"${c.terminale ? ' checked' : ''}> ${esc(MOTS.cibleTerminale)}</label></div>`;
+    }
+
     /** Les cibles, lues : chacune avec ses critères (ceux de la vue étendue compris) et, si elles se règlent ici,
      *  « + Ajouter un critère », qui ouvre le réglage des cibles sur une ligne de critère neuve. */
     function _ciblesLuesHTML(pratique) {
@@ -1665,12 +1893,12 @@
         if (!ensemble) return `<p class="vs-note">${esc(_motDuTableau('introuvable'))}</p>`;
         const cibles = window.EnsemblesCibles.normaliserCibles(ensemble.cibles);
         const reglable = _reglable(pratique, 'cibles');
+        const egaux = D().poidsEgaux(cibles);
         const lignes = cibles.map((c, i) => `<li class="vs-cible-lue" data-cible-id="${esc(c.id)}"><div class="vs-cible-lue-tete"><strong>${esc(c.etiquette)}</strong>`
             + (reglable ? `<button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.ajouterCritere" data-param="${i}">${esc(MOTS.critereAjouter)}</button>` : '')
-            + `</div>${_criteresLusHTML(c)}</li>`).join('');
-        const poids = D().poidsEgaux(cibles) ? '' : `<p class="vs-note">${esc(MOTS.ciblesPoidsRegles)}</p>`;
+            + `</div>${_detailDeLaCibleHTML(c, egaux)}${_criteresLusHTML(c)}</li>`).join('');
         return (cibles.length ? `<ul class="vs-paliers-lus vs-cibles-lues">${lignes}</ul>` : `<p class="vs-note">${esc(MOTS.ciblesAucune)}</p>`)
-            + poids + `<p class="vs-note">${esc(MOTS.ciblesEtendue)}</p>`;
+            + `<p class="vs-note">${esc(MOTS.ciblesEtendue)}</p>`;
     }
 
     /** Les critères d'une cible au réglage : une ligne par critère (texte, « Critère essentiel », « Retirer ce critère »),
@@ -1689,8 +1917,8 @@
     function _ciblesReglageHTML() {
         const rangees = _brouillon.cibles.map((c, i) => `<tr><td><input type="text" class="controle-form vs-cible-nom" maxlength="80" value="${esc(c.etiquette)}" aria-label="${esc(MOTS.cibleNom + ' ' + (i + 1))}"></td>
                 <td class="vs-rangee-gestes"><button type="button" class="btn btn-neutre vs-petit" data-action="VueSimple.cibleGeste" data-param="retirer" data-param2="${i}">${esc(MOTS.cibleRetirer)}</button></td></tr>
-            <tr class="vs-cible-criteres"><td colspan="2">${_criteresReglageHTML(c, i)}</td></tr>`).join('');
-        return `<p class="vs-note">${esc(MOTS.ciblesIntro)}</p><p class="vs-note">${esc(MOTS.criteresAide)}</p>
+            <tr class="vs-cible-criteres"><td colspan="2">${_champsDeLaCibleHTML(c, i)}${_criteresReglageHTML(c, i)}</td></tr>`).join('');
+        return `<p class="vs-note">${esc(MOTS.ciblesIntro)}</p><p class="vs-note">${esc(MOTS.criteresAide)}</p><p class="vs-note">${esc(MOTS.cibleTerminaleAide)}</p>
             <div class="vs-cadre-table"><table class="vs-table vs-reglage"><thead><tr><th scope="col">${esc(MOTS.cibleNom)}</th><th scope="col"></th></tr></thead><tbody>${rangees}</tbody></table></div>
             <p class="vs-gestes"><button type="button" class="btn btn-neutre" data-action="VueSimple.cibleGeste" data-param="ajouter">${esc(MOTS.cibleAjouter)}</button></p>`;
     }
@@ -1728,9 +1956,10 @@
     function _blocsCibHTML(pratique) {
         const echelle = _echelleDeLaPratique(pratique);
         return _blocHTML('cibles', MOTS.ciblesTitre, _ciblesLuesHTML(pratique), _ciblesReglageHTML, _reglable(pratique, 'cibles'))
-            + _blocHTML('niveaux', MOTS.niveauxTitre, _niveauxLusHTML(echelle) + `<p class="vs-note">${esc(MOTS.niveauxCiblesAide)}</p>`, () => '', false)
+            + _blocHTML('echelle', MOTS.niveauxTitre, _niveauxLusHTML(echelle) + `<p class="vs-note">${esc(MOTS.niveauxCiblesAide)}${_aDesInscriptions(pratique) ? ` ${esc(MOTS.niveauxCiblesFigee)}` : ''}</p>`, () => QE().html(), _reglable(pratique, 'echelle'))
             + (window.NoteCibles ? _blocHTML('retenu', window.NoteCibles.TEXTES_REGLE.question, _retenuLuHTML(pratique), _retenuReglageHTML, _reglable(pratique, 'retenu')) : '')
-            + _noteCiblesHTML(pratique);
+            + _noteCiblesHTML(pratique)
+            + _blocHTML('reprise', MOTS.reprise.titre, _repriseLueHTML(pratique), _repriseReglageHTML, _reglable(pratique, 'reprise'));
     }
 
     function _rendrePratique(retourHTML) {
@@ -1762,18 +1991,26 @@
         return D().regleStd(pratique).methode !== 'autre' && !(categories && categories.actif);
     }
 
+    const _estDe = (pratique, ...familles) => familles.some((f) => D().FAMILLES[f] === D().familleDeLaPratique(pratique));
+    const _REGLABLES = {
+        regles: (p) => _estDe(p, 'STD', 'SPE'),
+        echelle: (p) => _estDe(p, 'CIBLES') && !_aDesInscriptions(p),
+        cibles: (p) => _estDe(p, 'CIBLES') && !!_ensembleDeLaPratique(p),
+        retenu: (p) => _estDe(p, 'CIBLES') && !!window.NoteCibles
+    };
+
     /** Ce qui se règle ICI : faux quand le réglage écrirait à côté de ce que le calcul lit (formes de la vue étendue). */
     function _reglable(pratique, quoi) {
         if (!pratique || !pratique.configuration) return false;
         if (quoi === 'regle') return _regleReglable(pratique);
         // La reprise s'écrit dans le bloc plat que la fiche de la vue étendue lit ; des jetons réglés ailleurs passent avant lui.
-        if (quoi === 'reprise') return D().familleDeLaPratique(pratique) === D().FAMILLES.STD && !D().jetonsReglesAilleurs(pratique);
+        if (quoi === 'reprise') return _estDe(pratique, 'STD', 'CIBLES', 'SPE') && !D().jetonsReglesAilleurs(pratique);
         // La façon d'inscrire un résultat ne change plus dès qu'un résultat est inscrit dans un groupe qui a cette pratique.
-        if (quoi === 'inscription') return D().familleDeLaPratique(pratique) === D().FAMILLES.STD && !_aDesResultats(pratique);
+        if (quoi === 'inscription') return _estDe(pratique, 'STD') && !_aDesResultats(pratique);
         if (quoi === 'niveaux') return _echelleLue(pratique).reglable;
-        if (quoi === 'cibles') return D().familleDeLaPratique(pratique) === D().FAMILLES.CIBLES && !!_ensembleDeLaPratique(pratique);
-        // La règle du niveau retenu (30 nov. 2026) : un réglage de la configuration, que le calcul lit (`NoteCibles`).
-        if (quoi === 'retenu') return D().familleDeLaPratique(pratique) === D().FAMILLES.CIBLES && !!window.NoteCibles;
+        // Les questions communes (31 déc. 2026), et ce qui n'existe qu'en Par standards : l'échelle tant que rien n'est inscrit, les
+        // cibles, la règle du niveau retenu (30 nov. 2026, un réglage que le calcul lit, `NoteCibles`).
+        if (_REGLABLES[quoi]) return _REGLABLES[quoi](pratique);
         // Types et paliers : le calcul lit `tableBundles` avant `forfaits` ; une pratique sous cette forme se règle en vue étendue.
         return Array.isArray(pratique.configuration.forfaits) && !Array.isArray(pratique.configuration.tableBundles);
     }
@@ -1785,18 +2022,71 @@
     function _blocsStdHTML(pratique) {
         const echelle = _echelleDeLaPratique(pratique) || _echelleDeDepart();
         const points = `<p class="vs-note">${esc(MOTS.niveauxPoints)}</p>`;
-        // Lot « points » (29 nov. 2026) : « L'inscription des résultats » paraît pour une pratique HYBRIDE (la cumulative est
-        // en points) ; « Tes niveaux » ne paraît que pour une pratique qui inscrit en niveaux.
+        // ↻ 31 déc. 2026 : « L'inscription des résultats » paraît aussi pour la cumulative, qui la demande à sa création ;
+        // « Tes niveaux » ne paraît que pour une pratique qui inscrit en niveaux.
         const enPoints = D().enPoints(pratique);
-        const hybride = _familleQuiCumule(pratique) === 'hybride';
         return _blocHTML('regle', MOTS.pratiqueRegle, _regleLueHTML(pratique), _regleReglageHTML, _reglable(pratique, 'regle'))
             + _blocHTML('reprise', MOTS.reprise.titre, _repriseLueHTML(pratique), _repriseReglageHTML, _reglable(pratique, 'reprise'))
-            + ((hybride || !enPoints) ? _blocHTML('inscription', MOTS.inscription.titre, _inscriptionLueHTML(pratique), _inscriptionReglageHTML, _reglable(pratique, 'inscription')) : '')
+            + _blocReglesHTML(pratique)
+            + _blocHTML('inscription', MOTS.inscription.titre, _inscriptionLueHTML(pratique), _inscriptionReglageHTML, _reglable(pratique, 'inscription'))
             + (enPoints ? '' : _blocHTML('niveaux', MOTS.niveauxTitre, points + _niveauxLusHTML(echelle) + _nonReglableHTML(pratique, 'niveaux'), () => points + _niveauxReglageHTML(), _reglable(pratique, 'niveaux')));
     }
 
+    /* ---------- « Les autres règles de ta note » : les questions communes, dans une pratique existante (31 déc. 2026) ---------- */
+
+    const _typeDuCalcul = (pratique) => (D().familleDeLaPratique(pratique) === D().FAMILLES.SPE ? 'specifications' : (String(pratique.configuration.type || pratique.type) === 'sommative' ? 'sommative' : 'standards'));
+
+    /** Les clés que ce réglage montre : celles du type, moins ce que la pratique porte sous une forme que la démarche n'écrit pas. */
+    function _clesDesRegles(pratique, type) {
+        const parType = (pratique.configuration.typesTravaux || []).some((t) => t && typeof t.seuilAcceptable === 'number');
+        return (r) => QP().reglesDuType(type, r).concat(type === 'standards' && (db.getSync(cle('grillesTemplates'), []) || []).length ? ['grilleId'] : [])
+            .filter((c) => (c !== 'seuilAcceptabilite' || !parType) && (!/^(?:evaluationAReussir|nomEvalVerrouillee|seuilVerrou|plafondVerrou)$/.test(c) || QP().verrouReglable(pratique)));
+    }
+
+    function _blocReglesHTML(pratique) {
+        const type = _typeDuCalcul(pratique), r = QP().lire(pratique, type);
+        return _blocHTML('regles', MOTS.reglages.autres, QE().lectureHTML(_clesDesRegles(pratique, type)(r), r, type), () => QE().html(), true);
+    }
+
+    /** Une réponse inchangée n'écrit rien ; les autres vont aux champs que l'assistant et la fiche écrivent. */
+    async function _enregistrerLesRegles(pratique, b) {
+        if (!QE().pretes()) return { refus: { refus: 'questionSansReponse' } };
+        const r = QE().reponses(), changees = {};
+        Object.keys(r).forEach((k) => { if (String(r[k]) !== String(b.ouverture[k] == null ? '' : b.ouverture[k])) changees[k] = r[k]; });
+        if (!Object.keys(changees).length) return { inchange: true };
+        const verrou = Object.keys(changees).some((k) => /Verrou|AReussir/i.test(k));   // l'évaluation à réussir s'écrit en entier
+        const aPoser = verrou ? Object.assign({}, r, changees) : changees;
+        if (verrou) Object.keys(aPoser).forEach((k) => { if (!/Verrou|AReussir/i.test(k) && changees[k] === undefined) delete aPoser[k]; });
+        return { mot: MOTS.reglages.enregistres, ecrit: !!(await _ecrirePratique(QP().poser(pratique, aPoser), MOTS.reglages.autres)) };
+    }
+
+    /** L'échelle d'une pratique par standards, tant qu'aucun niveau n'y est inscrit. */
+    async function _enregistrerLEchelle(pratique) {
+        if (_aDesInscriptions(pratique)) return { ecrit: false };
+        if (!QE().pretes()) return { refus: { refus: 'questionSansReponse' } };
+        const r = QE().reponses();
+        let id = r.echelleId;
+        if (id === QE().DEPART) {
+            const echelle = window.EnsemblesCibles.echelleDeDepart(window.genererIdUnique('ECH_'));
+            if (!(await window.modifierEtAnnoncer(cle('echellesTemplates'), (lues) => (lues || []).concat([echelle]), [], { geste: MOTS.niveauxTitre }))) return { ecrit: false };
+            id = echelle.id;
+        }
+        const reglee = QP().poser(pratique, { niveauSansDonnee: r.niveauSansDonnee });
+        reglee.configuration.echelleId = id;
+        return { mot: MOTS.reglages.echelleEnregistree, ecrit: !!(await _ecrirePratique(reglee, MOTS.niveauxTitre)) };
+    }
+
+    /** Les questions d'un réglage s'ouvrent sur ce que la pratique fait déjà. */
+    function _ouvrirLesQuestionsDuReglage(pratique, quoi) {
+        const type = quoi === 'echelle' ? 'cibles' : _typeDuCalcul(pratique);
+        const ouverture = QP().lire(pratique, type);
+        QE().regler(type, quoi === 'echelle' ? (r) => ['echelleId'].concat(r.echelleId ? ['niveauSansDonnee'] : []) : _clesDesRegles(pratique, type), ouverture);
+        return { pratiqueId: pratique.id, ouverture };
+    }
+
     function _blocsSpeHTML(pratique) {
-        return _blocHTML('paliers', MOTS.paliersTitre, _paliersLusHTML(pratique) + _nonReglableHTML(pratique, 'paliers'), _paliersReglageHTML, _reglable(pratique, 'paliers'))
+        return _blocReglesHTML(pratique) + _blocHTML('reprise', MOTS.reprise.titre, _repriseLueHTML(pratique), _repriseReglageHTML, _reglable(pratique, 'reprise'))
+            + _blocHTML('paliers', MOTS.paliersTitre, _paliersLusHTML(pratique) + _nonReglableHTML(pratique, 'paliers'), _paliersReglageHTML, _reglable(pratique, 'paliers'))
             + _blocHTML('types', MOTS.typesTitre, _typesLusHTML(pratique), _typesReglageHTML, _reglable(pratique, 'types'));
     }
 
@@ -1866,13 +2156,14 @@
     function regler(quoi) {
         const groupe = _groupeActif();
         const pratique = _pratiqueDuGroupe(groupe);
-        if (['regle', 'reprise', 'inscription', 'niveaux', 'types', 'paliers', 'cibles', 'retenu'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { _ouvrirLaConcise('pratique'); return; }
+        if (['regle', 'reprise', 'inscription', 'niveaux', 'types', 'paliers', 'cibles', 'retenu', 'regles', 'echelle'].indexOf(quoi) < 0 || !_reglable(pratique, quoi)) { _ouvrirLaConcise('pratique'); return; }
         if (_ecran !== 'pratique') _ouvrirLaConcise('pratique');
         _reglage = quoi;
-        _brouillon = quoi === 'retenu' ? { pratiqueId: pratique.id, niveauRetenu: window.NoteCibles.lireRegleRetenu(pratique.configuration) }
+        _brouillon = (quoi === 'regles' || quoi === 'echelle') ? _ouvrirLesQuestionsDuReglage(pratique, quoi)
+            : quoi === 'retenu' ? { pratiqueId: pratique.id, niveauRetenu: window.NoteCibles.lireRegleRetenu(pratique.configuration) }
             : quoi === 'cibles'
             ? Object.assign(D().brouillonDesCibles(window.EnsemblesCibles.normaliserCibles(_ensembleDeLaPratique(pratique).cibles)), { pratiqueId: pratique.id })
-            : Object.assign(D().brouillonDeLaPratique(pratique, _echelleDeLaPratique(pratique) || _echelleDeDepart()), { reprise: _repriseOfferte(pratique), repriseCompte: D().repriseCompte(pratique), inscription: D().enPoints(pratique) ? 'points' : 'niveaux' });
+            : Object.assign(D().brouillonDeLaPratique(pratique, _echelleDeLaPratique(pratique) || _echelleDeDepart()), { jetons: _jetonsDeLaPratique(pratique), repriseCompte: _jetonsDeLaPratique(pratique).offerte ? D().repriseCompte(pratique) : '', inscription: D().enPoints(pratique) ? 'points' : 'niveaux' });
         _rendrePratique();
         const bloc = document.getElementById('vs-bloc-' + quoi);
         const champ = bloc && bloc.querySelector('input');
@@ -1890,10 +2181,8 @@
             const coche = document.querySelector('input[name="vs-regle"]:checked');
             return Object.assign({}, b, { methode: coche ? coche.value : b.methode, nombre: (document.getElementById('vs-regle-nombre') || {}).value });
         }
-        if (_reglage === 'reprise') {
-            const compte = document.querySelector('input[name="vs-reprise-compte"]:checked');
-            return Object.assign({}, b, { reprise: !!(document.getElementById('vs-reprise-offerte') || {}).checked, repriseCompte: compte ? compte.value : b.repriseCompte });
-        }
+        if (_reglage === 'regles' || _reglage === 'echelle') { QE().noter(); return b; }
+        if (_reglage === 'reprise') return _lireLesJetons(b);
         if (_reglage === 'retenu') {
             const coche = document.querySelector('input[name="vs-niveau-retenu"]:checked');
             return Object.assign({}, b, { niveauRetenu: coche ? coche.value : b.niveauRetenu });
@@ -1908,6 +2197,8 @@
         }
         if (_reglage === 'cibles') {
             const noms = valeurs('.vs-cible-nom');
+            const enonces = valeurs('[data-champ="enonce"]'), poids = valeurs('[data-champ="poids"]');
+            const terminales = Array.from(document.querySelectorAll('#vs-bloc-cibles [data-champ="terminale"]')).map((el) => el.checked);
             const blocs = document.querySelectorAll('#vs-bloc-cibles .vs-criteres');
             const criteresLus = (c, i) => {
                 const lignes = blocs[i] ? Array.from(blocs[i].querySelectorAll('.vs-critere')) : [];
@@ -1916,7 +2207,7 @@
                     essentiel: lignes[j].querySelector('.vs-critere-essentiel-case').checked
                 }) : k));
             };
-            return Object.assign({}, b, { cibles: b.cibles.map((c, i) => Object.assign({}, c, { etiquette: noms[i], criteres: criteresLus(c, i) })) });
+            return Object.assign({}, b, { cibles: b.cibles.map((c, i) => Object.assign({}, c, { etiquette: noms[i], enonce: enonces[i], poids: poids[i], terminale: terminales[i], criteres: criteresLus(c, i) })) });
         }
         if (_reglage === 'types') {
             const noms = valeurs('.vs-type-nom');
@@ -2005,7 +2296,7 @@
      * cible gardée ENTIÈRE (ce que la vue étendue y a réglé), une cible neuve avec le poids de l'assistant.
      */
     async function _enregistrerCibles(pratique, b) {
-        const refus = D().refusDesCibles(b.cibles.map((c) => c.etiquette));
+        const refus = D().refusDesCibles(b.cibles.map((c) => c.etiquette)) || D().refusDesPoids(b.cibles);
         if (refus) return { refus };
         const ensemble = _ensembleDeLaPratique(pratique);
         const nouvelles = D().ciblesReglees(ensemble.cibles, b);
@@ -2144,19 +2435,12 @@
         return { mot: MOTS.regleEnregistree, ecrit: !!(await _ecrirePratique(reglee, MOTS.regleEnregistree)) };
     }
 
+    /** Les réglages qui ont leur propre écrivain. */
+    const _ENREGISTRER = { regles: _enregistrerLesRegles, echelle: _enregistrerLEchelle, retenu: _enregistrerRegleRetenu, cibles: _enregistrerCibles, reprise: _enregistrerLesJetons };
+
     async function _enregistrerLeReglage(pratique, b) {
-        if (_reglage === 'retenu') return _enregistrerRegleRetenu(pratique, b);
-        if (_reglage === 'cibles') return _enregistrerCibles(pratique, b);
+        if (_ENREGISTRER[_reglage]) return _ENREGISTRER[_reglage](pratique, b);
         if (_reglage === 'niveaux') return Object.assign({ mot: MOTS.niveauxEnregistres }, await _enregistrerNiveaux(pratique, b));
-        if (_reglage === 'reprise') {
-            // Offrir ou retirer la reprise : le bloc de jetons de la pratique ; aucun résultat ni aucune reprise déjà inscrite
-            // n'est retiré. Le second réglage (« Quel résultat compte après une reprise ? ») : s'il change, les cases qui
-            // portent déjà deux résultats sont marquées de nouveau (leurs deux résultats restent).
-            const reglee = D().poserRepriseCompte(D().poserReprise(pratique, b.reprise), b.repriseCompte);
-            const r = await _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, MOTS.reprise.enregistree, MOTS.reprise.titre);
-            if (r.ecrit && D().repriseCompte(reglee) !== D().repriseCompte(pratique)) _remarquerLesReprises(pratique, D().repriseCompte(reglee));
-            return r;
-        }
         if (_reglage === 'inscription') {
             if (_aDesResultats(pratique)) return { ecrit: false };
             const reglee = await _avecEchelle(D().poserInscription(pratique, b.inscription));
@@ -2165,6 +2449,7 @@
         if (_reglage === 'regle') {
             // En points, le type que le calcul suit dépend de la règle (cumulatif quand tout compte, par niveaux quand
             // elle retient : les résultats retenus y comptent selon leurs points depuis le 7 déc. 2026) ; en niveaux, rien ne change.
+            if (b.methode !== 'tous' && !D().nombreRetenuValide(b.nombre)) return { refus: { refus: 'nombreRetenu' } };
             const regle = { methode: b.methode, nombre: b.nombre };
             const reglee = await _avecEchelle(D().enPoints(pratique) ? D().poserRegleEnPoints(pratique, regle) : D().poserRegleStd(pratique, regle));
             return _ecrireReglageQuiPeutChangerLaFamille(pratique, reglee, MOTS.regleEnregistree, MOTS.pratiqueRegle);
@@ -2227,6 +2512,8 @@
         const libre = _pratiqueLibreDuModele(MODELE_PAR_STANDARDS);
         if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); _etapeFamille = null; _rendrePratique(); return; }
         _creationCibles = true;
+        _lignesDesCibles = '';
+        _ouvrirLesQuestions('standards', _hoteCibles);
         _rendrePratique();
         const champ = document.getElementById('vs-cibles-lignes');
         if (champ) champ.focus();
@@ -2244,48 +2531,88 @@
     async function creerParStandards() {
         const groupe = _groupeActif();
         if (!groupe || _famille(groupe) !== null || !window.EnsemblesCibles) return;
-        const etiquettes = D().etiquettesDepuisLignes((document.getElementById('vs-cibles-lignes') || {}).value);
-        const refus = D().refusDesCibles(etiquettes);
+        QE().noter();
+        _noterLesLignes();
+        const etiquettes = D().etiquettesDepuisLignes(_lignesDesCibles);
+        const refus = D().refusDesCibles(etiquettes) || (QE().pretes() ? null : { refus: 'questionSansReponse' });
         if (refus) { _direRefus(refus); return; }
+        try {
+            await _naitreParStandards(groupe, D().ciblesNeuves(etiquettes, _idDeCible), QE().reponses());
+            _pratiqueNee();
+        } catch (e) { _pratiqueNonNee('pratique par standards non créée', e); }
+    }
+
+    const _idDeCible = () => (window.EditeurCibles ? window.EditeurCibles.nouvelId() : window.genererIdUnique('cible_'));
+
+    /** Les poids écrits, ou un poids égal pour toutes. */
+    const _avecLesPoids = (cibles, r) => cibles.map((c, i) => Object.assign({}, c, { poids: r.poidsEgaux === 'non' ? D().poidsLu(r.poidsCibles[i]) : 1 }));
+
+    /** @param {Object} r - les réponses : une échelle déjà à elle ou à lui (`echelleId`), ou celle de départ, qui naît alors. */
+    async function _naitreParStandards(groupe, ciblesSansPoids, r) {
+        const cibles = _avecLesPoids(ciblesSansPoids, r);
+        const echelleChoisie = r.echelleId === QE().DEPART ? null : { id: r.echelleId };
         const EC = window.EnsemblesCibles;
         const maintenant = new Date().toISOString();
+        const echelle = echelleChoisie || EC.echelleDeDepart(window.genererIdUnique('ECH_'));
+        if (!echelleChoisie && !(await window.modifierEtAnnoncer(cle('echellesTemplates'), (lues) => (lues || []).concat([echelle]), [], { geste: MOTS.pratiqueTitre }))) throw new Error('échelle non écrite');
+        const ensembleId = window.genererIdUnique('ENSC_');
+        if (!(await EC.enregistrer({ id: ensembleId, coursId: groupe.coursId || null, cibles }, { geste: MOTS.ciblesTitre }))) throw new Error('cibles non écrites');
+        const titre = (MOTS.modeles.find((m) => m.modele === MODELE_PAR_STANDARDS) || {}).titre;
+        const pratique = QP().poser({
+            id: window.genererIdUnique('PRAT_'), nom: titre, description: '', type: D().FAMILLES.CIBLES, pratiques: ['CIB'],
+            inspireDe: { sourceId: MODELE_PAR_STANDARDS, nom: titre }, dansBibliotheque: true, dateAjout: maintenant, dateCreation: maintenant,
+            calcul_note: { methode: 'niveaux_par_cible' },
+            configuration: { type: D().FAMILLES.CIBLES, ensembleCiblesId: ensembleId, echelleId: echelle.id }
+        }, { niveauSansDonnee: r.niveauSansDonnee, niveauRetenuCibles: r.niveauRetenuCibles });
+        if (!(await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).concat([pratique]), [], { geste: MOTS.pratiqueTitre }))) throw new Error('pratique non écrite');
+        await window.PratiqueManager.changerPratiqueActive(pratique.id);
+    }
+
+    /** La pratique vient de naître : l'écran la montre. */
+    function _pratiqueNee(retourHTML) {
+        _creationCibles = false;
+        _etapeFamille = null;
+        _hybride = null;
+        _apresEcriturePratique();
+        _rendrePratique(retourHTML);
+    }
+
+    function _pratiqueNonNee(quoi, e) {
+        console.error(`[Vue simple] ${quoi} :`, e);
+        _rendrePratique(`<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
+    }
+
+    /**
+     * La pratique que le résumé collé décrit, une fois confirmée (js/pratique-resume.js, 31 déc. 2026). Toujours une pratique NEUVE ou
+     * exactement pareille : les mêmes chemins que les boutons des familles.
+     * @param {{famille: string, cibles: ?Array, reponses: Object}} lu @returns {Promise<?string>} l'identifiant, ou null
+     */
+    async function creerDepuisResume(lu) {
+        const groupe = _groupeActif();
+        if (!groupe || _famille(groupe) !== null) return null;
         try {
-            const echelle = EC.echelleDeDepart(window.genererIdUnique('ECH_'));
-            if (!(await window.modifierEtAnnoncer(cle('echellesTemplates'), (lues) => (lues || []).concat([echelle]), [], { geste: MOTS.pratiqueTitre }))) throw new Error('échelle non écrite');
-            const ensembleId = window.genererIdUnique('ENSC_');
-            const idNeuf = () => (window.EditeurCibles ? window.EditeurCibles.nouvelId() : window.genererIdUnique('cible_'));
-            if (!(await EC.enregistrer({ id: ensembleId, coursId: groupe.coursId || null, cibles: D().ciblesNeuves(etiquettes, idNeuf) }, { geste: MOTS.ciblesTitre }))) throw new Error('cibles non écrites');
-            const titre = (MOTS.modeles.find((m) => m.modele === MODELE_PAR_STANDARDS) || {}).titre;
-            const pratique = {
-                id: window.genererIdUnique('PRAT_'), nom: titre, description: '', type: D().FAMILLES.CIBLES, pratiques: ['CIB'],
-                inspireDe: { sourceId: MODELE_PAR_STANDARDS, nom: titre }, dansBibliotheque: true, dateAjout: maintenant, dateCreation: maintenant,
-                calcul_note: { methode: 'niveaux_par_cible' },
-                configuration: { type: D().FAMILLES.CIBLES, ensembleCiblesId: ensembleId, echelleId: echelle.id, niveauSansDonnee: EC.CODE_SANS_DONNEE_DEPART }
-            };
-            if (!(await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).concat([pratique]), [], { geste: MOTS.pratiqueTitre }))) throw new Error('pratique non écrite');
-            await window.PratiqueManager.changerPratiqueActive(pratique.id);
-            _creationCibles = false;
-            _etapeFamille = null;
-            _apresEcriturePratique();
-            _rendrePratique();
-        } catch (e) {
-            console.error('[Vue simple] pratique par standards non créée :', e);
-            _rendrePratique(`<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
-        }
+            if (lu.famille === 'standards') await _naitreParStandards(groupe, lu.cibles.map((c) => Object.assign(D().cibleSimple(_idDeCible(), c.etiquette, 1), { enonce: c.enonce || '', criteres: c.criteres.map((texte) => ({ id: _idDeCible(), texte, essentiel: false })) })), lu.reponses);
+            else await _naitreAvec(lu.famille, lu.reponses);
+        } catch (e) { _pratiqueNonNee('pratique non créée depuis le résumé', e); return null; }
+        const nee = _pratiqueDuGroupe(_groupeActif());
+        _pratiqueNee(`<p class="vs-succes" role="status">${esc(MOTS.pratiqueCreee)}</p>`);
+        return nee ? nee.id : null;
     }
 
     /**
      * Installe un modèle existant dans le trimestre et l'assigne au groupe actif (les chemins de la vue étendue).
-     * @param {{nom: string, convient: ?function(Object): boolean, ajuster: ?function(Object): Object}} quoi - le nom de la
-     *        pratique ; la pratique libre qu'on peut reprendre ; les réglages posés sur la pratique neuve avant de l'écrire
+     * Une pratique libre n'est reprise que si elle porte exactement ces réponses : rien n'y est écrit.
+     * @param {{nom: string, enPoints: ?boolean, ajuster: function(Object): Object}} quoi - le nom de la pratique et ses réponses,
+     *        posées sur la pratique neuve avant de l'écrire
      */
     async function _installer(idModele, quoi) {
         const modele = _modele(idModele);
-        const libre = _pratiqueLibreDuModele(idModele, quoi.convient);
-        if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); return; }
         const identite = { nom: quoi.nom, id: window.genererIdUnique('PRAT_'), maintenant: new Date().toISOString() };
         const neuve = quoi.enPoints ? D().pratiqueEnPoints(modele, identite) : D().pratiqueDepuisModele(modele, Object.assign({ echelleId: null }, identite));
-        const pratique = await _avecEchelle(quoi.ajuster ? quoi.ajuster(neuve) : neuve);
+        const reglee = quoi.ajuster(neuve);
+        const libre = _pratiqueLibreDuModele(idModele, (p) => D().memesReponses(p, reglee));
+        if (libre) { await window.PratiqueManager.changerPratiqueActive(libre.id); return; }
+        const pratique = await _avecEchelle(reglee);
         const ecrit = await window.modifierEtAnnoncer(cle('pratiquesConfigurables'), (lues) => (lues || []).concat([pratique]), [], { geste: MOTS.pratiqueTitre });
         if (!ecrit) throw new Error('pratique non écrite');
         await window.PratiqueManager.changerPratiqueActive(pratique.id);
@@ -2300,8 +2627,8 @@
         return pratique;
     }
 
-    /** La pratique libre que « Choisir la cumulative » peut reprendre : en points, et lue « Cumulative » par la règle de déduction. */
-    function _estCumulative(pratique) { return D().enPoints(pratique) && _familleQuiCumule(pratique) === 'cumulative'; }
+    const MODELE_SPECIFICATIONS = 'SPE-simple';
+    const _titreDuModele = (id) => (MOTS.modeles.find((m) => m.modele === id) || {}).titre;
 
     /** « Choisir la cumulative », « Choisir les spécifications », « Choisir ce modèle » (par standards). */
     async function choisirModele(idModele) {
@@ -2309,22 +2636,20 @@
         if (idModele === MODELE_PAR_STANDARDS) { if (groupe && _famille(groupe) === null) { _fermerReglage(); await _choisirParStandards(groupe); } return; }
         const modele = _modele(idModele);
         if (!groupe || !modele || _famille(groupe) !== null) return;
+        _ouvrirLesReglages(idModele === MODELE_CUMULATIF ? 'cumulative' : 'specifications');
+    }
+
+    /** Les questions de la famille choisie ; rien n'est écrit avant « Créer ma pratique ». */
+    function _ouvrirLesReglages(famille) {
         _fermerReglage();
-        try {
-            const cumulative = idModele === MODELE_CUMULATIF;
-            // La CUMULATIVE : en points, toutes les productions, jetons refusés (lot « points », 29 nov. 2026).
-            await _installer(idModele, cumulative ? { nom: MOTS.nomsQuiCumulent.cumulative, convient: _estCumulative, enPoints: true }
-                : { nom: (MOTS.modeles.find((m) => m.modele === idModele) || {}).titre });
-            _etapeFamille = null;
-            _rendrePratique();
-        } catch (e) {
-            console.error('[Vue simple] pratique non installée :', e);
-            _rendrePratique(`<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
-        }
+        _etapeFamille = famille;
+        _ouvrirLesQuestions(famille);
+        _rendrePratique();
+        window.scrollTo(0, 0);
     }
 
     /**
-     * Le choix d'une FAMILLE (29 nov. 2026). La cumulative n'a rien à choisir : le modèle par niveaux s'installe tel qu'avant.
+     * Le choix d'une FAMILLE (29 nov. 2026). La cumulative ouvre ses questions (31 déc. 2026).
      * L'alternative et l'hybride ouvrent leur écran ; rien n'est écrit avant qu'une pratique soit choisie ou créée.
      */
     async function choisirFamille(cleFamille) {
@@ -2335,7 +2660,9 @@
         _creationCibles = false;
         _etapeFamille = cleFamille;
         // Le départ de l'hybride : ni reprise ni sélection (l'écran le dit, et le bouton attend) ; le nombre est vide (amendement 4).
-        _hybride = cleFamille === 'hybride' ? { reprise: false, methode: 'tous', nombre: '' } : null;
+        // ↻ 31 déc. 2026 : aucune des trois sélections n'est choisie d'avance (Grégoire, 13 h 07).
+        _hybride = cleFamille === 'hybride' ? { reprise: false, methode: '', nombre: '' } : null;
+        if (_hybride) _ouvrirLesQuestions('hybride', _hoteHybride);
         _rendrePratique();
         window.scrollTo(0, 0);
     }
@@ -2357,20 +2684,13 @@
     async function creerHybride() {
         const groupe = _groupeActif();
         if (!groupe || _famille(groupe) !== null || _etapeFamille !== 'hybride' || !_hybride || !_modele(MODELE_CUMULATIF)) return;
+        QE().noter();
         _lireHybride();
         if (_hybrideIncreable()) { hybrideChange(); return; }
-        const choix = _hybride;
-        const convient = (p) => D().enPoints(p) && _familleQuiCumule(p) === 'hybride' && D().memesReglagesHybrides(p, choix, _familleDeduite(p).hybrideParReprises);
         try {
-            await _installer(MODELE_CUMULATIF, { nom: MOTS.nomsQuiCumulent.hybride, convient, enPoints: true, ajuster: (p) => D().pratiqueHybride(p, choix) });
-            _etapeFamille = null;
-            _hybride = null;
-            _apresEcriturePratique();
-            _rendrePratique();
-        } catch (e) {
-            console.error('[Vue simple] pratique hybride non créée :', e);
-            _rendrePratique(`<p class="vs-erreur" role="alert">${esc(MOTS.pratiqueEchec)}</p>`);
-        }
+            await _naitreAvec('hybride', QE().reponses());
+            _pratiqueNee();
+        } catch (e) { _pratiqueNonNee('pratique hybride non créée', e); }
     }
 
     /** « Changer de modèle » (offert tant que le groupe n'a aucune production) : le groupe redevient sans pratique ; la pratique reste au trimestre. */
@@ -2855,7 +3175,7 @@
         MOTS, aller, etapes, creerLeCours, poserLaClasse, rendreLaClasse, choisirVue, suivreLEntete, dateChangee, poserLesDates,
         changerGroupe, creerClasse: _unALaFois(creerClasse),
         nouveauGroupe, annulerNouveauGroupe, creerGroupeEssai: _unALaFois(creerGroupeEssai), annulerRetraitGroupe, retirerGroupe: _unALaFois(retirerGroupe), choisirModele: _unALaFois(choisirModele),
-        choisirFamille: _unALaFois(choisirFamille), retourFamilles, hybrideChange, hybrideNombre, creerHybride: _unALaFois(creerHybride),   // les trois familles (29 nov. 2026)
+        choisirFamille: _unALaFois(choisirFamille), retourFamilles, creerAvecLesReponses: _unALaFois(creerAvecLesReponses), ouvrirLesQuestions: _ouvrirLesQuestions, noterEtRedessiner, suivreLeBouton, ciblesChange, hybrideChange, hybrideNombre, jetonsChange, creerDepuisResume, seraitHybride, redessinerLaPratique: () => _rendrePratique(), creerHybride: _unALaFois(creerHybride),   // les trois familles (29 nov. 2026)
         changerModele: _unALaFois(changerModele), enregistrerReglage: _unALaFois(enregistrerReglage),
         regler, annulerReglage, niveauGeste, typeGeste, palierGeste,
         cibleGeste, critereGeste, ajouterCritere, creerParStandards: _unALaFois(creerParStandards), annulerCreationCibles,   // « Par standards » (21 nov. 2026)
