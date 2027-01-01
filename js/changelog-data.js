@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.319 (31 déc. 2026 : demandes n° 369, 416 à 426, 428, 430, 432, 434 et 437, et le triangle des bibliothèques).
-            // Titre et lignes PROPOSÉS, à valider par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 31 déc. 2026, 20 h 40 (Toronto), tels que soumis à 20 h 35.
             version: '1.319',
             couleur: 'vert',
             titre: 'Un départ guidé et des schémas pour ton tableau blanc',
