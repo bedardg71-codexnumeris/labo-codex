@@ -1,6 +1,6 @@
 # Rapport d'étape : verdict WebKit de la 1.319.0 — SUSPENDU par la garde de mémoire, aucun rouge
 
-Écrit le 1er janv. 2027, 0 h 30 (heure du Mac), par la session de Claude Code du Mac. Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.319.0.md`.
+Écrit le 1er janv. 2027, 0 h 20, complété à 0 h 33 (heure du Mac), par la session de Claude Code du Mac. Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.319.0.md`.
 
 **Sommet en cours de jugement : `fdbe116a2a788b22c0e139d308e6cd2f1db3ecfd`. 33 demi-morceaux sur 40 joués : 2 685 verts, 6 verts au second essai, 0 rouge, 70 sautés.** Aucun jeton n'est écrit : ce n'est PAS un verdict vert.
 
@@ -17,7 +17,7 @@ Rien n'est poussé sur `main` ni sur la branche d'assemblage, rien n'est fusionn
 | Dernier redémarrage | 31 déc., 20 h 50 min 21 s |
 | Secteur, mémoire libre | branché ; 87 % |
 | Node, Playwright | 24.18.0 ; 1.66.1 (webkit-2413 installé, l'ancien WebKit gardé) |
-| `origin/main` | `98bcbaf47`, ancêtre du sommet, inchangé à 0 h 30 |
+| `origin/main` | `98bcbaf47`, ancêtre du sommet, inchangé à 0 h 20 |
 
 Aucune autre vérification en cours. L'état du verdict précédent est rangé sous `pw-morceaux-1.318.0-621472c9e` ; rien n'est effacé. Aucune demande du trousseau n'a bloqué un essai.
 
@@ -96,6 +96,8 @@ Aucun.
 ## 6. Mémoire
 
 De 81 à 85 % jusqu'au 7a, 79 % au 10a. Deux baisses nettes : 79 → 71 % au 10b (le demi-morceau de `je-regarde-recevoir`, qui s'est joué deux fois) et 71 → 69 % au 17a. La mémoire compressée est passée d'environ 0,7 à 3,1 Go et n'est pas redescendue navigateurs fermés. Cause non établie. Garde jamais forcée.
+
+Après l'arrêt, sans aucune suite en cours : 70 % à 0 h 20 ; la garde a refusé le 17b à 69 % quelques instants plus tard (rien lancé) ; 70 % de 0 h 23 à 0 h 25, puis 68 %, 62 %, 68 % et 59 % à 0 h 31. Cette dernière baisse ne vient donc pas des essais. Cause non établie.
 
 ## 7. Suite
 
