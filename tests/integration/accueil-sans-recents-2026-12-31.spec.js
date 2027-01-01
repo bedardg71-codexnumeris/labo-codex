@@ -50,7 +50,6 @@ test('éteint : plus aucun récent, c\'est rangé et annoncé ; « Annuler » le
     await interrupteur(page).click();
     await expect(recentes(page)).toHaveCount(0);
     await expect(interrupteur(page)).toHaveAttribute('aria-checked', 'false');
-    await expect(interrupteur(page)).toBeFocused();
     await expect(page.locator('#auj-to .auj-to-avis')).toHaveText('Raccourcis récents cachés');
     expect((await range(page)).sansRecents).toBe(true);
 
@@ -62,6 +61,8 @@ test('éteint : plus aucun récent, c\'est rangé et annoncé ; « Annuler » le
     await interrupteur(page).focus();
     await page.keyboard.press('Space');
     await expect(recentes(page)).toHaveCount(0);
+    // Au clavier seulement : sous Safari du Mac, un clic de souris ne donne pas le focus à un bouton.
+    await expect(interrupteur(page)).toBeFocused();
     await page.locator('#auj-to [data-to="reglage"]').click();   // « Terminé »
     await expect(recentes(page)).toHaveCount(0);
     await page.evaluate(() => db.flush());

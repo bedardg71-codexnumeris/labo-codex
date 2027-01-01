@@ -53,5 +53,6 @@ Contenu, sur `assemblage/1.319.0-2026-12-31` (sommet : le sha donné au lancemen
 - `e1-archiver-trimestre` et `lot-a2-verifier-archive` : la date « 1er janvier 2027 » est admise. Sans cela, ces deux bancs rougissaient dès minuit, le 1er du mois.
 - `planifier-un-cours-2026-12-31:209` : l'essai attend que la carte soit chargée (100 ms après l'affichage) ; il enregistrait une mémoire vide. Aucun geste de l'application n'enregistre à ce moment-là.
 - `tableau-blanc-palette:211` : l'essai attend que l'image du signe soit peinte.
+- `accueil-sans-recents-2026-12-31:47` (vu sur le Mac, liste courte) : le focus se vérifie après la barre d'espace, plus après un clic de souris, qui ne donne pas le focus à un bouton sous Safari du Mac. Essai seulement.
 
 APRÈS MINUIT : si un banc rougit à cause de la date (1er janvier, année 2027), compare avec `main` au même moment avant de conclure.
