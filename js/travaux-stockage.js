@@ -735,7 +735,7 @@
         }
 
         const arrayBuffer = await blob.arrayBuffer();
-        const tache = pdfjsLib.getDocument({ data: arrayBuffer });
+        const tache = pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false });
         let page = null;
         let canvas = null;
         let thumbCanvas = null;
