@@ -7,6 +7,18 @@
 
 ---
 
+## 1ER JANV. 2027, APRÈS-MIDI (Claude Code, nuage) : **1.321.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `c2bdf2dc5`
+
+Mandat : `plans de travail/MANDAT-2027-01-01-assemblage-1.321.0.md` (Grégoire, 1er janv., 10 h 56 : feu vert de mise en ligne ; Nouvelles validées à 10 h 55 ; PR 446 et 447 jointes à 12 h 18). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.321.0.md`. Fusion `071524372`, build 0101-1218. Netlify `6b38119f`.
+
+- **Contenu** : bilan, encadré « pas encore enregistré », questions classées, « Activités marquantes » (442) ; « Comparer les appréciations » (445) ; « Cheminement » dans Suivi, « Services d'aide » au menu hors d'un service (444) ; bouton du thème à gauche du groupe actif, thème « Automatique » (443) ; protections inactives rétablies ou retirées (446) ; PDF.js avec `isEvalSupported: false`, CVE-2024-4367 (447).
+- **Verdict** : 3 187 essais, 3 179 verts, 8 au second essai, 0 rouge, 96 sautés. Vitest 18 163.
+- **À surveiller** : `appreciation-enseignement:65`, l'essai n'attend pas le redessin de Labo › Bilan, 100 ms après l'arrivée (reproduit, même comportement en 1.320.0 ; remède : attendre ce redessin) ; `je-regarde-lire-ta-classe:62`, 1 rouge sur 7 en 1.320.0 comme ici, cause non établie ; `evaluation-882:40`, rouge 2 fois sur 3 en Chromium sous charge, avec ou sans la 446.
+- **⛔ Toujours vrai** : jamais de retour arrière Netlify vers une version d'avant la 1.292.
+- **Non couvert par le verdict** : Safari réel, l'iPad, des données réelles.
+
+---
+
 ## 1ER JANV. 2027, MIDI (Claude Code, nuage) : **1.320.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `d796b60e9`
 
 Mandat : `plans de travail/MANDAT-2027-01-01-assemblage-1.320.0.md` (Grégoire, 1er janv., 8 h 24 : mise en ligne si Safari est vert ; Nouvelles validées à 7 h 38). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.320.0.md`. Fusion `6cf874a14`, build 0101-0810. Netlify `6b37d9a6`. ⚠ La 1.321.0 est déjà assemblée par-dessus `d796b60e9` (`assemblage/1.321.0-2027-01-01`) : y réunir ce `main` avant son verdict.
