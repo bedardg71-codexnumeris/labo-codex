@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.321 (1er janv. 2027 : demandes n° 442 à 445).
-            // Titre et lignes PROPOSÉS à Grégoire le 1er janv. 2027, PAS ENCORE VALIDÉS.
+            // Titre et lignes VALIDÉS par Grégoire le 1er janv. 2027, 10 h 55 (Toronto), tels que soumis.
             version: '1.321',
             couleur: 'vert',
             titre: 'Tes appréciations côte à côte et un thème qui suit ton appareil',
