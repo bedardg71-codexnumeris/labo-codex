@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.320 (1er janv. 2027 : demandes n° 433, 436, 439 et 440).
-            // Titre et lignes PROPOSÉS par l'assemblage le 1er janv. 2027, à valider par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 1er janv. 2027, 7 h 38 (Toronto), tels que soumis.
             version: '1.320',
             couleur: 'vert',
             titre: 'Des exemples dans tes démarches et des productions partagées au complet',
