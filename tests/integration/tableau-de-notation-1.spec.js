@@ -524,7 +524,7 @@ test.describe('Tableau de notation · le débordement à 820 px', () => {
     const dansLaBande = async (page, locator) => {
         const e = await etat(page);
         const b = await locator.boundingBox();
-        return b.x >= e.debut - 1 && b.x + b.width <= e.fin + 1;
+        return !!b && b.x >= e.debut - 1 && b.x + b.width <= e.fin + 1;   // sans boîte : le tableau se redessine, la question se repose
     };
     const allerAuBout = (page) => page.evaluate(() => { const z = document.querySelector('#tableau-notation-hote .tn-defilement'); z.scrollLeft = z.scrollWidth; });
 
@@ -613,7 +613,9 @@ test.describe('Tableau de notation · le débordement à 820 px', () => {
         // Une colonne amenée dans la vue au clavier montre son titre en entier, entre les deux colonnes fixées.
         await kase(page, 1, 1).focus();
         for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowRight');
-        expect(await dansLaBande(page, page.locator('#tableau-notation-hote th.tn-col-production').nth(2).locator('.tn-production-titre'))).toBe(true);
+        const troisieme = page.locator('#tableau-notation-hote th.tn-col-production').nth(2).locator('.tn-production-titre');
+        await expect(kase(page, 1, 3)).toBeFocused();
+        await expect.poll(() => dansLaBande(page, troisieme), { message: 'le titre de la troisième colonne, entre les deux colonnes fixées' }).toBe(true);
         expect(erreurs).toEqual([]);
     });
 });

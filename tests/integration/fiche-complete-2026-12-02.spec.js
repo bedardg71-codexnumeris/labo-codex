@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { versLEtape } from './harness/etapes.js';
+import { repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -268,7 +269,7 @@ test('D · une pratique à deux blocs : l\'écran simple n\'offre plus de régle
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
     await page.locator('input[name="vs-hybride-selection"][value="meilleurs"]').check();
     await page.fill('#vs-hybride-nombre', '3');
-    await page.locator('#vs-hybride-creer').click();
+    await repondreEtCreer(page);
     await expect(page.locator('#vs-bloc-regle [data-action="VueSimple.regler"]')).toBeVisible();
     // La même, sous la forme d'avant le 29 nov. : deux blocs actifs, la méthode du portfolio restée « meilleurs ».
     await page.evaluate(() => {

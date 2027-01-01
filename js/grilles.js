@@ -2335,6 +2335,7 @@ async function dupliquerGrilleBibliotheque(id) {
     await BibliothequeUI.dupliquerVersBibliotheque({
         id: id,
         prefixeId: 'GRILLE_',
+        apresEcriture: (copie) => emporterCartouchesDeLaCopie(id, copie.id),   // #629
         modifierListe: (mutateur) => db.modifier(cle('grillesTemplates'), mutateur, []), // security-ok: la liste écrite est la collection lue en stockage, augmentée d'une copie forgée localement — aucune source externe
         nommerLaCopie: (copie, source, liste) => { copie.nom = nommerCopie(source.nom, liste); },
         // ✅ D5 — aligné sur les trois autres familles : `forgerInspireDe` pose
@@ -5096,6 +5097,7 @@ async function dupliquerEtEditerGrille(id) {
         prefixeId: 'GRILLE_',
         modifierListe: (mutateur) => db.modifier(cle('grillesTemplates'), mutateur, []), // security-ok: la liste écrite est la collection lue en stockage, augmentée d'une copie forgée localement par forkerItem — aucune source externe
         rafraichirListe: async () => { await afficherListeGrilles(); },
+        apresEcriture: (copie) => emporterCartouchesDeLaCopie(id, copie.id),   // #629
         chargerPourModif: async (idCopie) => { await chargerGrillePourModif(idCopie); },
         champFocus: 'nomGrilleTemplate'
     });
@@ -5517,6 +5519,17 @@ function definirGrilleActive(id) {
     MenuSelection.marquer('menuGrilles', id);
 }
 
+/**
+ * #629 (31 déc. 2026) — les cartouches d'une grille suivent sa copie, pour les trois gestes « Dupliquer » :
+ * la fiche (`dupliquerGrilleDepuisSidebar`), le menu de la bibliothèque (`dupliquerGrilleBibliotheque`) et
+ * « Dupliquer pour créer ma grille » (`dupliquerEtEditerGrille`). La règle vit chez le propriétaire de la clé,
+ * `emporterCartouchesDeGrille` (js/cartouches.js, chargé après ce fichier : lu à l'appel).
+ */
+async function emporterCartouchesDeLaCopie(idSource, idCopie) {
+    if (typeof window.emporterCartouchesDeGrille !== 'function') return 0;
+    return window.emporterCartouchesDeGrille(idSource, idCopie);
+}
+
 async function dupliquerGrilleDepuisSidebar(id) {
     let copieCreee = null;
     await modifierEtAnnoncer(cle('grillesTemplates'), (lues) => {
@@ -5560,6 +5573,7 @@ async function dupliquerGrilleDepuisSidebar(id) {
 
     if (!copieCreee) return;
     const copie = copieCreee;
+    await emporterCartouchesDeLaCopie(id, copie.id);   // #629
 
     await afficherListeGrilles();
     await chargerGrillePourModif(copie.id);

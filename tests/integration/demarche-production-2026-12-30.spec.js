@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
+import { repondreAuxQuestions } from './harness/questions-de-la-pratique.js';
 
 // =======================================================================
 // « PRÉPARER UNE PRODUCTION », À L'ACCUEIL — 30 DÉCEMBRE 2026 (js/demarche-production.js)
@@ -29,6 +30,7 @@ async function ouvrir(page, { largeur = 1180, clair = false, groupes = 1, cibles
         await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
         await page.locator('[data-action="VueSimple.choisirModele"][data-param="par-standards"]').click();
         await page.locator('#vs-cibles-lignes').fill('Dégager\nAppuyer');
+        await repondreAuxQuestions(page);
         await page.locator('[data-action="VueSimple.creerParStandards"]').click();
         await expect(page.locator('#vs-bloc-cibles')).toBeVisible();
         await page.evaluate(async () => {

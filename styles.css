@@ -5322,6 +5322,35 @@ body:not(.mode-clair) .badge-source--partage {
     font-size: var(--taille-micro);
 }
 
+/* #1428 (31 déc. 2026) — LE FOND NE DÉFILE PLUS DERRIÈRE UNE FENÊTRE OUVERTE.
+   Vécu sur l'iPad dans la bibliothèque des cours : la fenêtre restait fixe et la page défilait dessous. Mesuré
+   (Chromium, molette et doigt) : rien ne retenait la page, derrière aucune fenêtre.
+
+   UNE SEULE RÈGLE, SANS SCRIPT : tant qu'un voile qui COUVRE la page est dans le document, `html` ne défile pas.
+   Des fenêtres empilées ne demandent aucun compte : la page se libère quand le dernier voile part. Une bibliothèque
+   qui se ferme pour se redessiner (#470, #1159) ne déplace rien : `overflow: hidden` garde la position.
+   - Sur `html`, pas sur `body` : c'est `html` qui défile, et un `overflow: hidden` sur `body` défait les
+     `position: sticky` (voir « COLLANTE, À UNE CONDITION MESURÉE », plus bas).
+   - `scrollbar-gutter: stable` (règle `html`, plus haut) garde la largeur : rien ne saute de côté.
+   - LES VOILES RECENSÉS : `.modal-js-overlay` (bibliothèques, fenêtres construites par script), `.modal-overlay.actif`
+     (questions de l'application, fenêtres d'index.html, tableau des cibles), `#modal-migration-categories` (montrée
+     par son style), `.primo-overlay.active` (première visite, aide contextuelle), `.progression-overlay`,
+     `.preview-quicklook-overlay` (aperçu d'un fichier). Un voile neuf qui couvre la page s'ajoute ICI.
+   - HORS LISTE, exprès : bulles et voile des parcours guidés (`.assistance-voile`), menus, palettes, bandeaux. La
+     page reste libre dessous.
+   `overscroll-behavior: contain` : au bout de sa course, une fenêtre qui défile ne passe pas le geste plus loin. */
+html:has(.modal-js-overlay, .modal-overlay.actif, #modal-migration-categories, .primo-overlay.active, .progression-overlay, .preview-quicklook-overlay) {
+    overflow: hidden;
+}
+.modal-js-overlay,
+.modal-js-contenu,
+.modal-overlay,
+.primo-overlay,
+.progression-overlay,
+.preview-quicklook-overlay {
+    overscroll-behavior: contain;
+}
+
 /* Modals JS — remplace inline style="position: fixed; top: 0; ..." */
 .modal-js-overlay {
     position: fixed;
@@ -6064,7 +6093,10 @@ body:not(.mode-clair) .badge-source--partage {
 }
 /* #1157 — une rangée sans aperçu : le nom n'est pas un bouton, il garde la hauteur des autres */
 .biblio2-rangee-nom--fixe { margin: 0; cursor: default; display: flex; }
-.biblio2-chevron { font-size: var(--taille-micro); color: var(--texte-muted); transition: transform 0.15s ease; }
+/* Le triangle qui déplie une rangée : un peu plus du double d'avant (24 px au lieu de 11,2), demandé par Grégoire
+   le 31 déc. 2026 : il se voyait mal. La taille reste un échelon de l'échelle ; la hauteur de ligne à 1 garde la
+   rangée à ses 44 px. */
+.biblio2-chevron { font-size: var(--taille-titre-ecran); line-height: 1; color: var(--texte-muted); transition: transform 0.15s ease; }
 .biblio2-rangee-nom[aria-expanded="true"] .biblio2-chevron { transform: rotate(90deg); }
 .biblio2-rangee-meta { margin: 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }
 .biblio2-rangee-actions { display: flex; align-items: center; gap: 4px; flex: none; }
@@ -31515,7 +31547,162 @@ body.mode-clair {
     box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
 }
 .tableau-sur-scene .tableau-btn-bascule[aria-pressed="true"] { background: var(--bleu-clair); }
+/* Lot E2-c : la barre des étapes, en tête du groupe posé sur le tableau ; elle va à la ligne avec lui. */
+.tableau-etapes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+}
+.tableau-etapes .travaux-btn-zoom {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-carte, #ffffff);
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+}
+.tableau-etapes .travaux-btn-zoom:disabled { opacity: 0.5; cursor: default; }
+.tableau-etapes-nom {
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--surface-carte, #ffffff);
+    color: inherit;
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+    font-weight: 700;
+    max-width: 26em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .tableau-ordre { display: flex; gap: 6px; }
+
+/* Lot E2-a (31 déc. 2026) : la palette de signes (js/tableau-blanc-palette.js). Une palette flottante comme celles
+   d'Annoter ; ses cases sont à la taille du doigt. Les vignettes sont sur fond blanc dans les deux thèmes : un signe
+   porte ses propres couleurs, celles qu'il aura sur le tableau. */
+.tableau-palette-signes { width: 248px; max-width: 320px; max-height: calc(100% - 72px); }
+.tableau-signes-collection select { width: 100%; min-height: 44px; }
+.tableau-signes-categorie { display: flex; flex-direction: column; gap: 6px; }
+.tableau-signes-tete {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 6px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--texte-principal);
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+.tableau-signes-tete:hover {
+    background: transparent;
+    background: color-mix(in srgb, var(--accent-primaire) 10%, transparent);
+}
+.tableau-signes-fleche { width: 1em; flex-shrink: 0; }
+.tableau-signes-compte { margin-left: auto; color: var(--texte-secondaire); font-weight: 400; font-size: var(--taille-micro); }
+.tableau-signes-vide { margin: 0; padding: 0 6px; color: var(--texte-secondaire); font-size: var(--taille-micro); }
+.tableau-signes-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tableau-signe {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 4px 2px;
+    border: 1px solid var(--bordure-claire);
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1d1d1f;
+    font: inherit;
+    cursor: pointer;
+}
+.tableau-signe:hover, .tableau-signe:focus-visible { border-color: var(--accent-primaire); }
+.tableau-signe--schema { grid-column: 1 / -1; }
+.tableau-signe-vignette { display: block; max-width: 100%; }
+.tableau-signe-nom {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--taille-micro);
+}
+.tableau-signes-pied { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--bordure-claire); }
+.tableau-signes-pied .btn { min-height: 44px; flex: 1 1 auto; }
+/* L'atelier de signes : sa bande, en haut à gauche de la surface. Ce qui ne s'y fait pas (poser une image, changer le
+   motif) n'y est pas offert. */
+.tableau-atelier-bande {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    /* Au-dessus de la palette de signes (80) : à 820 px, les menus de la bande s'ouvrent par-dessus elle. */
+    z-index: 81;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    right: 8px;
+}
+/* Dans l'atelier, la bande prend le haut : ce qui se pose d'ordinaire en haut à droite passe en bas à droite. */
+.tableau-en-atelier .tableau-sur-scene { top: auto; bottom: 8px; }
+.tableau-en-atelier .tableau-palette-signes { max-height: calc(100% - 184px); }
+.tableau-atelier-bande .travaux-btn-zoom {
+    min-height: 44px;
+    background: var(--surface-carte, #ffffff);
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+}
+.tableau-atelier-bande .travaux-btn-zoom:disabled { opacity: 0.5; cursor: default; }
+.tableau-atelier-nom {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--accent-primaire);
+    color: var(--texte-sur-accent);
+    font-weight: 700;
+}
+.tableau-en-atelier .tableau-menu-image,
+.tableau-en-atelier #model-fond-motifs { display: none; }
+/* La fenêtre « Signes et catégories » (js/tableau-blanc-signes-ui.js). */
+.signes-fenetre { width: min(760px, 94vw); max-width: 94vw; }
+.signes-corps { display: flex; flex-direction: column; gap: 12px; max-height: 58vh; overflow: auto; padding-right: 4px; }
+.signes-collections { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.signes-collections select { min-height: 44px; }
+.signes-categorie { border: 1px solid var(--bordure-claire); border-radius: 8px; padding: 8px; }
+.signes-categorie-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.signes-categorie-nom { margin: 0; font-size: var(--taille-base); }
+.signes-marque { color: var(--texte-secondaire); font-size: var(--taille-micro); }
+.signes-categorie-montre { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+.signes-liste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.signes-rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.signes-rangee .tableau-signe-vignette { flex-shrink: 0; border: 1px solid var(--bordure-claire); border-radius: 6px; background: #ffffff; }
+.signes-rangee-nom { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.signes-rangee-gestes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.signes-rangee-gestes .btn, .signes-collections .btn, .signes-rangee-gestes select { min-height: 44px; }
+.signes-vide, .signes-demo { margin: 8px 0 0; color: var(--texte-secondaire); }
+.tableau-garder-signe .controle-form { width: 100%; min-height: 44px; margin-bottom: 10px; }
+/* Lot E2-d (31 déc. 2026) : le contour à points, le texte à indices, le partage des signes. */
+.tableau-atelier-contour { display: contents; }
+.tableau-atelier-aide {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface-carte, #ffffff);
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+    font-size: var(--taille-micro);
+}
+.tableau-atelier-bande .travaux-btn-zoom[aria-pressed="true"] { background: var(--accent-primaire); color: var(--texte-sur-accent); }
+.tableau-formule { width: min(560px, 94vw); max-width: 94vw; }
+.tableau-formule .controle-form { width: 100%; min-height: 44px; margin-bottom: 10px; font-size: var(--taille-base); }
+.tableau-formule-outils { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tableau-formule-outils .btn { min-height: 44px; min-width: 44px; }
+.tableau-formule-outils .btn[aria-pressed="true"] { background: var(--accent-primaire); color: var(--texte-sur-accent); }
+.tableau-formule-apercu { display: block; width: 100%; height: 80px; border: 1px solid var(--bordure-claire); border-radius: 6px; background: #ffffff; }
+.signes-partage { padding-bottom: 8px; border-bottom: 1px solid var(--bordure-claire); }
+.signes-licence { flex: 1 1 100%; margin: 0; color: var(--texte-secondaire); font-size: var(--taille-micro); }
+.signes-categorie-exporter { min-height: 44px; margin-left: auto; }
 /* Lot C3 (28 déc. 2026) : les vidéos posées sur un tableau (js/tableau-blanc-video.js). L'élément <video> est à sa place
    dans l'ordre des couches, sous le surligneur et l'encre ; ses commandes sont au-dessus de tout, à la taille du doigt. */
 .tableau-videos {
@@ -34568,6 +34755,8 @@ button:where([class*="lien"]) {
     grid-column: 1;
     grid-row: 1 / span 2;
 }
+/* Lot E1 — le groupe « Exemples de Luciole » replié : seules les rangées d'un groupe portent `data-groupe` ici. */
+#listeTableauxModeles.tableau-exemples-replies .biblio2-rangee[data-groupe] { display: none; }
 .tableau-biblio-vue {
     display: block;
     width: 72px;

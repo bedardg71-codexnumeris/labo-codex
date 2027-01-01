@@ -101,6 +101,11 @@ async function toucherExplorer(page) {
 }
 
 const bulle = (page) => page.locator('#parcours-bulle');
+/** La bulle est là, écrite : le moteur pose son cadre avant son texte, et WebKit 27.2 laisse le banc passer entre les deux. */
+async function attendreLaBulle(page) {
+    await expect(bulle(page)).toBeVisible();
+    await expect(bulle(page).locator('.parcours-bulle-titre')).toBeVisible();
+}
 /** La bulle d'entrée est-elle à l'écran (et non une bulle de parcours) ? */
 const bulleDEntree = (page) => page.evaluate(() => window.ParcoursMoteur.joue(window.BulleEntreeDemo.definition));
 const choixRetenu = (page) => page.evaluate(() => window.obtenirPreference('aideDemoVue'));
@@ -166,7 +171,7 @@ for (const ecran of ECRANS) {
         expect(await page.evaluate(() => window.obtenirPreference('aideDemoVue'))).toBe(false);
 
         await toucherExplorer(page);
-        await expect(bulle(page)).toBeVisible();
+        await attendreLaBulle(page);
         await expect(page.locator('#bandeau-demo')).toBeVisible();
 
         // Mot pour mot, et rien d'autre : ni « n sur N », ni lien de sortie, ni entrée de parcours.
@@ -275,7 +280,7 @@ test('l\'aide dans les pages éteinte : la bulle paraît quand même ; Échap et
     await page.evaluate(() => window.accompagnement.definirActif(false));
     await expect(page.locator('body')).not.toHaveClass(/aide-contextuelle-active/);
     await toucherExplorer(page);
-    await expect(bulle(page)).toBeVisible();
+    await attendreLaBulle(page);
     expect(normal((await lireLaBulle(page)).titre)).toBe(TITRE);
     // Échap ferme la bulle, sans rien retenir.
     await page.keyboard.press('Escape');

@@ -38,6 +38,13 @@
            `ms`, le temps du film depuis `t` ; `e`, son diamètre à l'écran (js/tableau-blanc-pointeur.js). Il suit sa vidéo
            comme ce qui est écrit dessus, mais il n'est pas un marqueur, et la Sélection ne le prend pas.
 
+   Lot E1 (les signes, 31 déc. 2026) :
+       { id, k: 'signe', nom, x, y, a, s, m, pieces: [...] }   un signe ou un schéma : sa place, son angle (degrés), sa
+           taille, son sens (-1 : retourné) et SES PIÈCES, dessin complet (js/tableau-blanc-signes.js en dit la forme et
+           en est le seul lecteur). Un schéma porte `bloc: 1` ; un signe libéré d'un schéma porte `b` et `bn`.
+   Un signe est du MATÉRIEL, comme une image : « Cacher ce qui est écrit » le laisse, et il se peint avec les images,
+   sous l'encre, à son rang parmi elles. Rien ne s'attache à lui dans ce lot.
+
    ⛔ UN TYPE INCONNU EST GARDÉ TEL QUEL. Un codex écrit par une version plus récente peut porter des objets que
    celle-ci ne sait pas dessiner : ils restent dans la liste, à leur rang, et ne sont ni dessinés ni touchés par la
    gomme. Seul « Effacer le tableau » les emporte, avec le reste (Annuler les remet).
@@ -120,11 +127,17 @@ function estPointeur(o) {
 /** Une image ou une vidéo : ce qui commence dessus lui est attaché. */
 function estSupport(o) { return estImage(o) || estVideo(o); }
 
-/** Un objet que cette version sait dessiner, toucher et déplacer. */
-function estConnu(o) { return estTrait(o) || estForme(o) || estTexte(o) || estTampon(o) || estSupport(o); }
+/** Un signe ou un schéma (lot E1) : sa place et ses pièces. */
+function estSigne(o) { return !!o && o.k === 'signe' && _nombres(o, ['x', 'y']) && Array.isArray(o.pieces); }
 
-/** Ce qui est ÉCRIT : tout objet connu qui n'est ni une image ni une vidéo (« Cacher ce qui est écrit » le cache). */
-function estEcrit(o) { return estConnu(o) && !estSupport(o); }
+/** Le MATÉRIEL du tableau : images, vidéos et signes. « Cacher ce qui est écrit » le laisse. */
+function estMateriel(o) { return estSupport(o) || estSigne(o); }
+
+/** Un objet que cette version sait dessiner, toucher et déplacer. */
+function estConnu(o) { return estTrait(o) || estForme(o) || estTexte(o) || estTampon(o) || estMateriel(o); }
+
+/** Ce qui est ÉCRIT : tout objet connu qui n'est pas du matériel (« Cacher ce qui est écrit » le cache). */
+function estEcrit(o) { return estConnu(o) && !estMateriel(o); }
 
 var LIGNES = ['ligne', 'fleche', 'ondule', 'pointille', 'surligneur'];
 
@@ -246,6 +259,7 @@ function boiteDe(o, mesurer) {
         return [o.x, haut, o.x + m.largeur, haut + m.hauteur];
     }
     if (estSupport(o)) return [o.x, o.y, o.x + o.l, o.y + o.l * o.r];
+    if (estSigne(o)) return window.TableauBlancSignes.boite(o);
     return [o.x, o.y, o.x + o.width, o.y + o.height];
 }
 
@@ -453,6 +467,7 @@ function touche(o, x, y, tolerance, mesurer) {
     if (x < b[0] - m || x > b[2] + m || y < b[1] - m || y > b[3] + m) return false;
     if (estTrait(o)) return _distanceAuChemin(x, y, o.p, 3) <= tolerance + o.e / 2;
     if (estLigne(o)) return _distanceAuChemin(x, y, _cheminDeLaLigne(o), 2) <= tolerance + (o.lineWidth || 2) / 2;
+    if (estSigne(o)) return window.TableauBlancSignes.touche(o, x, y, tolerance);   // tout son cadre le prend, même tourné
     return x >= b[0] - tolerance && x <= b[2] + tolerance && y >= b[1] - tolerance && y <= b[3] + tolerance;
 }
 
@@ -469,7 +484,8 @@ function _montreDe(options) { return (options && options.montre) || _toujours; }
 
 /**
  * L'objet que le point touche, ou null : le plus haut de ce qui est écrit (le dernier de la liste), sinon la plus
- * haute des vidéos, sinon des images, qui sont toutes dessous. Un support ne se prend pas par sa marge : il faut le toucher.
+ * haute des vidéos, sinon le plus haut des images et des signes, qui sont tous dessous. Un support ne se prend pas par
+ * sa marge : il faut le toucher.
  * @param {{imagesSeules?: boolean, montre?: function(Object): boolean}} [options] - `imagesSeules` : ce qui est écrit
  *   est caché, on ne le touche pas ; `montre` : faux pour un objet qui ne se voit pas (écrit à un autre instant d'une vidéo)
  */
@@ -477,10 +493,21 @@ function objetAuPoint(liste, x, y, tolerance, mesurer, options) {
     var i, montre = _montreDe(options);
     if (!(options && options.imagesSeules)) {
         for (i = liste.length - 1; i >= 0; i--) {
-            if (!estSupport(liste[i]) && montre(liste[i]) && toucheAuTableau(liste[i], liste, x, y, tolerance, mesurer)) return liste[i];
+            if (!estMateriel(liste[i]) && montre(liste[i]) && toucheAuTableau(liste[i], liste, x, y, tolerance, mesurer)) return liste[i];
         }
     }
-    return supportAuPoint(liste, x, y);
+    return materielAuPoint(liste, x, y, tolerance);
+}
+
+/** Le matériel le plus haut sous le point : une vidéo d'abord, sinon la dernière image ou le dernier signe de la liste. */
+function materielAuPoint(liste, x, y, tolerance) {
+    var support = supportAuPoint(liste, x, y);
+    if (support && estVideo(support)) return support;
+    for (var i = liste.length - 1; i >= 0; i--) {
+        var o = liste[i];
+        if (o === support || (estSigne(o) && touche(o, x, y, tolerance || 0))) return o;
+    }
+    return support;
 }
 
 /**
@@ -491,7 +518,7 @@ function objetsDansLeRectangle(liste, r, mesurer, options) {
     var x1 = Math.min(r[0], r[2]), y1 = Math.min(r[1], r[3]), x2 = Math.max(r[0], r[2]), y2 = Math.max(r[1], r[3]);
     var seules = !!(options && options.imagesSeules), montre = _montreDe(options);
     return liste.filter(function (o) {
-        if (!estConnu(o) || (seules && !estSupport(o)) || !montre(o)) return false;
+        if (!estConnu(o) || (seules && !estMateriel(o)) || !montre(o)) return false;
         var b = boiteAuTableau(o, liste, mesurer);
         return !!b && b[0] <= x2 && b[2] >= x1 && b[1] <= y2 && b[3] >= y1;
     });
@@ -514,6 +541,11 @@ function _arrondiFin(v) { return Math.round(v * 100) / 100; }
  * en remettant l'ancien à sa place (`echanger`).
  */
 function _transforme(o, f, facteur) {
+    // Un signe garde ses proportions et son angle : sa place suit, sa taille prend le facteur.
+    return estSigne(o) ? window.TableauBlancSignes.transforme(o, f, facteur ? facteur[0] : 1) : _transformeLeReste(o, f, facteur);
+}
+
+function _transformeLeReste(o, f, facteur) {
     var c = JSON.parse(JSON.stringify(o));
     var a;
     if (estTrait(o)) {
@@ -740,6 +772,9 @@ window.TableauBlancContenu = {
     estImage: estImage,
     estVideo: estVideo,
     estSupport: estSupport,
+    estSigne: estSigne,
+    estMateriel: estMateriel,
+    materielAuPoint: materielAuPoint,
     estPointeur: estPointeur,
     estEcrit: estEcrit,
     PRES_DU_MARQUEUR: PRES_DU_MARQUEUR,

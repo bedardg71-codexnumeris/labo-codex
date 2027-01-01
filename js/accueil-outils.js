@@ -1,8 +1,11 @@
 /* ===================================
-   « TES OUTILS », À COMPOSER SOI-MÊME (27 déc. 2026, visé pour la 1.307)
+   « TES RACCOURCIS », À COMPOSER SOI-MÊME (27 déc. 2026, visé pour la 1.307)
    plans de travail/CONSIGNE-2026-12-27-tes-outils-a-composer.md
 
-   La section « Tes outils » de l'accueil de l'enseignement. Une carte est un RACCOURCI vers un
+   ↻ 31 déc. 2026 (Grégoire) : « Tes outils » devient « Tes raccourcis ». Un raccourci mène directement à un outil ;
+   une démarche (accueil-demarches.js) accomplit une tâche, étape par étape. Le mot « carte » ne paraît plus à l'écran.
+
+   La section « Tes raccourcis » de l'accueil de l'enseignement. Une carte est un RACCOURCI vers un
    écran déjà accessible par les onglets, rien de plus : ce module ne calcule aucune note et
    n'ouvre aucune fenêtre.
 
@@ -13,11 +16,11 @@
      - en tête, deux cartes récentes au plus, placées toutes seules ; ensuite les cartes choisies,
        dans l'ordre et le nombre voulus ;
      - le réglage : la petite icône des palettes (« Personnaliser »), ou un appui long. « − » retire,
-       « + » garde une récente, glisser déplace, la banque ajoute ; « Annuler », « Cartes de
-       départ », « Terminé ». Au clavier : flèches, Suppr, Échap.
+       « + » garde une récente, glisser déplace, la banque ajoute ; « Annuler », « Raccourcis
+       de départ », « Terminé ». Au clavier : flèches, Suppr, Échap.
 
    CE QUI EST ÉCRIT (un seul écrivain, ce module) :
-     - `outilsAccueil` (clé globale, dans le codex) : `{ version: 1, cartes: [identifiants] }`.
+     - `outilsAccueil` (clé globale, dans le codex) : `{ version: 1, cartes: [identifiants] }`, et `sansRecents: true` quand la personne a caché les récents.
        Absente ou illisible : les huit cartes de départ. À la première ouverture (et
        au passage depuis l'ancienne vue simple), deux cartes s'y rangent (`poserLeDepartAllege`). Une carte dont l'écran n'existe plus est
        ignorée à l'affichage et reste rangée ;
@@ -36,7 +39,7 @@
     const DELAI_RECENT = 5000;   // un écran ne compte qu'après cinq secondes affiché : ouvrir un onglet affiche d'office son premier sous-onglet
     const MAX_RECENTS = 12;
     const NB_RECENTES = 2;
-    const GESTE = 'Tes outils';
+    const GESTE = 'Tes raccourcis';
 
     /* Les onglets de la banque, dans l'ordre de la navigation. Le nom se lit sur le bouton de l'onglet (index.html) ;
        celui-ci ne sert que si le bouton manque (un banc sans page). */
@@ -85,14 +88,18 @@
     };
 
     const MOTS = {
-        titre: 'Tes outils', personnaliser: 'Personnaliser', termine: 'Terminé', annuler: 'Annuler', depart: 'Cartes de départ',
+        titre: 'Tes raccourcis', personnaliser: 'Personnaliser', termine: 'Terminé', annuler: 'Annuler', depart: 'Raccourcis de départ',
         recent: 'Récent', retirer: 'Retirer', garder: 'Garder',
-        banque: 'Ajouter une carte',
-        banqueAide: 'Touche un outil pour l’ajouter à la fin de tes outils, ou garde le doigt dessus un instant et glisse-le à sa place.',
+        // 31 déc. 2026 (Grégoire, 20 h 08) : les récents se cachent, si on le souhaite. PROPOSÉS, à valider.
+        recents: 'Montrer mes raccourcis récents', recentsAide: 'Les deux derniers outils ouverts paraissent avant tes raccourcis, marqués « Récent ».',
+        recentsMontres: 'Raccourcis récents montrés', recentsCaches: 'Raccourcis récents cachés',
+        banque: 'Personnaliser ton accueil',
+        raccourcis: 'Raccourcis (ouvrir directement un outil)',
+        banqueAide: 'Touche un raccourci pour l’ajouter à la fin des tiens, ou garde le doigt dessus un instant et glisse-le à sa place.',
         dejaLa: 'Déjà là',
-        vide: 'Aucune carte choisie. Touche l’icône de réglage pour en ajouter.',
-        videReglage: 'Aucune carte choisie. Ajoutes-en une depuis la banque, plus bas.',
-        ajoutee: (t) => `${t} : ajoutée`, retiree: (t) => `${t} : retirée`,
+        vide: 'Aucun raccourci choisi. Touche l’icône de réglage pour en ajouter.',
+        videReglage: 'Aucun raccourci choisi. Ajoutes-en un depuis la liste, plus bas.',
+        ajoutee: (t) => `${t} : raccourci ajouté`, retiree: (t) => `${t} : raccourci retiré`,
         position: (t, i, n) => `${t} : position ${i} sur ${n}`
     };
 
@@ -145,6 +152,9 @@
         return sansDoublons(valeur.cartes);
     }
 
+    /** Les récents sont-ils cachés ? Un choix de la personne (`sansRecents: true`), rangé avec ses raccourcis ; sinon ils paraissent. */
+    const sansLesRecents = (valeur) => !!valeur && typeof valeur === 'object' && valeur.sansRecents === true;
+
     /** Les cartes choisies à montrer : celles qui sont rangées (sinon les huit de départ) et dont l'écran existe. */
     function choisies(valeur, parId) {
         return (nettoyer(valeur) || DEPART).filter((id) => parId.has(id));
@@ -169,7 +179,8 @@
     /** Ce qui se range : les cartes montrées, puis celles qui étaient rangées et dont l'écran n'existe plus (gardées). */
     function ranger(visibles, valeur, parId) {
         const inconnues = (nettoyer(valeur) || []).filter((id) => !parId.has(id) && !visibles.includes(id));
-        return { version: 1, cartes: [...visibles, ...inconnues] };
+        const cartes = [...visibles, ...inconnues];
+        return sansLesRecents(valeur) ? { version: 1, cartes, sansRecents: true } : { version: 1, cartes };
     }
 
     /** Un écran de plus dans les récents : en tête, sans doublon, douze au plus. */
@@ -232,6 +243,7 @@
     let groupes = [];          // la banque, relue à chaque dessin
     let parId = new Map();
     let choix = [];            // les cartes choisies montrées, dans l'ordre
+    let recentsCaches = false; // le choix de cacher les récents (`sansRecents`)
     let reglage = false;
     let passe = [];            // « Annuler » : de quoi défaire chaque geste, le dernier au bout
     let glisse = null;         // le glissement en cours
@@ -250,17 +262,19 @@
         groupes = banqueCourante();
         parId = index(groupes);
         choix = choisies(lireRange(), parId);
+        recentsCaches = sansLesRecents(lireRange());
     }
 
     /** Écrit le choix s'il diffère de ce qui est rangé. Une écriture refusée se dit par le témoin ; l'écran revient à ce qui est rangé. */
     function enregistrer() {
         const range = lireRange();
         const aEcrire = ranger(choix, range, parId);
-        if (JSON.stringify(nettoyer(range) || DEPART) === JSON.stringify(aEcrire.cartes)) return true;
+        if (recentsCaches) aEcrire.sansRecents = true; else delete aEcrire.sansRecents;
+        if (JSON.stringify(nettoyer(range) || DEPART) === JSON.stringify(aEcrire.cartes) && sansLesRecents(range) === recentsCaches) return true;
         let ok = false;
         try { ok = window.sauvegarderDonneesSelonMode(CLE, aEcrire, { geste: GESTE }) !== false; }
-        catch (e) { console.warn('[Tes outils] écriture impossible', e); }
-        if (!ok) { passe = []; choix = choisies(lireRange(), parId); }
+        catch (e) { console.warn('[Tes raccourcis] écriture impossible', e); }
+        if (!ok) { passe = []; choix = choisies(lireRange(), parId); recentsCaches = sansLesRecents(lireRange()); }
         return ok;
     }
 
@@ -272,7 +286,7 @@
 
     /** Un codex sans choix d'outils vient d'être ouvert : les deux outils posés d'office sur cet appareil s'en vont. */
     async function apresOuvertureDUnCodex(fichier) {
-        if (enDemo() || CLE in fichier || String(nettoyer(lireRange())) !== String(DEPART_ALLEGE)) return;
+        if (enDemo() || CLE in fichier || sansLesRecents(lireRange()) || String(nettoyer(lireRange())) !== String(DEPART_ALLEGE)) return;
         await db.remove(CLE);
     }
 
@@ -296,7 +310,7 @@
 
     /** Les cases à montrer, dans l'ordre : [clé, carte, récente]. */
     function casesAffichees() {
-        const recentes = recentesAffichees(lireRecents(), choix, parId);
+        const recentes = recentsCaches ? [] : recentesAffichees(lireRecents(), choix, parId);
         return [...recentes.map((id) => ['r:' + id, parId.get(id), true]), ...choix.map((id) => ['c:' + id, parId.get(id), false])];
     }
 
@@ -306,11 +320,13 @@
     }
 
     function banqueHTML() {
-        const sections = groupes.map((g) => `<h4 class="auj-to-banque-onglet">${esc(g.nom)}</h4><div class="auj-to-puces">${g.cartes.map(puceHTML).join('')}</div>`).join('');
+        const sections = groupes.map((g) => `<h5 class="auj-to-banque-onglet">${esc(g.nom)}</h5><div class="auj-to-puces">${g.cartes.map(puceHTML).join('')}</div>`).join('');
         return `<section class="auj-to-banque" aria-labelledby="auj-to-banque-titre"${reglage ? '' : ' hidden'}>
             <h3 class="auj-to-banque-titre" id="auj-to-banque-titre">${MOTS.banque}</h3>
             ${window.AccueilDemarches ? window.AccueilDemarches.banqueHTML() : ''}
-            <p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p>${sections}</section>`;
+            <h4 class="auj-to-banque-genre">${MOTS.raccourcis}</h4>
+            <p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p>${sections}
+            <button type="button" class="auj-to-option" role="switch" aria-checked="${!recentsCaches}" data-to="recents"><span class="assistance-interrupteur" aria-hidden="true"></span><span class="auj-to-option-mots"><span class="auj-to-option-nom">${MOTS.recents}</span><span class="auj-attenue">${MOTS.recentsAide}</span></span></button></section>`;
     }
 
     function boutonReglageHTML() {
@@ -395,6 +411,7 @@
         vide.hidden = choix.length > 0;
         vide.textContent = reglage ? MOTS.videReglage : MOTS.vide;
         r.querySelector('[data-to="annuler"]').disabled = passe.length === 0;
+        r.querySelector('[data-to="recents"]').setAttribute('aria-checked', String(!recentsCaches));
         r.querySelectorAll('.auj-to-puce').forEach((p) => {
             const la = choix.includes(p.getAttribute('data-id'));
             if (p.getAttribute('aria-disabled') === String(la)) return;
@@ -473,6 +490,16 @@
         appliquer(ajouter(choix, id), MOTS.ajoutee(titreDe(id)));
     }
 
+    /** Montre ou cache les récents : rangé aussitôt, défait par « Annuler » ; l'interrupteur garde le focus. */
+    function basculerLesRecents() {
+        const avant = recentsCaches;
+        passe.push(() => { recentsCaches = avant; enregistrer(); rendre(); });
+        recentsCaches = !avant;
+        enregistrer();
+        rendre();
+        avis(recentsCaches ? MOTS.recentsCaches : MOTS.recentsMontres);
+    }
+
     function annuler() {
         if (!passe.length) return;
         passe.pop()();
@@ -482,6 +509,7 @@
     const GESTES_DE_BOUTON = {
         reglage: () => mode(!reglage),
         annuler,
+        recents: basculerLesRecents,
         depart: () => appliquer(DEPART.filter((id) => parId.has(id))),
         retirer: (id) => retirerCarte(id),
         garder: (id) => ajouterCarte(id),
@@ -699,12 +727,28 @@
         return true;
     }
 
+    /* ---------- Pour « Débuter avec Luciole » (js/demarche-debuter.js) : la même banque et le même rangement, hors de l'accueil ---------- */
+
+    /** La banque, onglet par onglet, avec ce qui est choisi. */
+    function banqueChoisie() {
+        relire();
+        return groupes.map((g) => ({ nom: g.nom, cartes: g.cartes.map((c) => ({ id: c.id, titre: c.titre, icone: c.icone, la: choix.includes(c.id) })) }));
+    }
+
+    /** Un raccourci de plus ou de moins, rangé comme sur l'accueil. */
+    function basculerHorsAccueil(id) {
+        relire();
+        if (!parId.has(id)) return;
+        choix = choix.includes(id) ? retirer(choix, id) : ajouter(choix, id);
+        enregistrer();
+    }
+
     window.AccueilOutils = {
-        generer, ecranOuvert, remettreLeRedessin,
+        generer, ecranOuvert, remettreLeRedessin, banqueChoisie, basculerHorsAccueil,
         // Pour « Tes démarches », dans la même personnalisation : son état, « Annuler », l'avis du bas.
         enReglage: () => reglage, avis,
         noterPourAnnuler: (defaire) => { passe.push(defaire); },
         CLE, CLE_RECENTS, DELAI_RECENT, DEPART, DEPART_ALLEGE, poserLeDepartAllege, apresOuvertureDUnCodex, FICHES, MOTS, ANCIENS,
-        pur: { banque, index, nettoyer, choisies, recentesAffichees, deplacer, retirer, ajouter, ranger, noterRecent, idDeLEcran, estLAccueil }
+        pur: { banque, index, nettoyer, sansLesRecents, choisies, recentesAffichees, deplacer, retirer, ajouter, ranger, noterRecent, idDeLEcran, estLAccueil }
     };
 })();

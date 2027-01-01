@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
-import { versLEtape } from './harness/etapes.js';
+import { versLEtape, commencerParLaNote } from './harness/etapes.js';
+import { repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 // 21 nov. 2026 — LES ÉCRANS DES DEUX MODÈLES ACTUELS DE LA VUE SIMPLE, ÉPINGLÉS (mandat de la release 1.253.0, point 6).
 //
@@ -100,6 +101,7 @@ async function ouvrir(page) {
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await page.goto(indexHtml);
     await attendreApplication(page);
+    await commencerParLaNote(page);   // ↻ 31 déc. 2026 : l'espace vide s'ouvre sur « Débuter avec Luciole » ; ce banc juge « Construire une note »
     return erreurs;
 }
 
@@ -120,6 +122,10 @@ async function releve(page, nom) {
         // ↻ 30 déc. 2026 (accueil unique) : ce qui entoure les écrans depuis le 29 déc. (chaîne, dates, « Étape suivante », passage)
         // est jugé par accueil-demarches-2026-12-29.spec.js ; ici, le corps des écrans seul. L'accueil de la vue simple n'existe plus.
         copie.querySelectorAll('.vs-chaine, .vs-dates, .vs-suite, .vc-tete').forEach((n) => n.remove());
+        // ↻ 31 déc. 2026 (questions communes) : les règles communes et la phrase sur la dénotation, neuves, sont jugées par
+        // questions-de-la-pratique-2026-12-31.spec.js ; ici, le reste de l'écran, inchangé.
+        copie.querySelectorAll('#vs-bloc-regles, #vs-denotation').forEach((n) => n.remove());
+        if (copie.querySelector('#vs-bloc-paliers')) copie.querySelectorAll('#vs-bloc-reprise').forEach((n) => n.remove());   // les jetons, réglables ici depuis le même jour
         copie.querySelectorAll('.vs-etapes').forEach((l) => { l.className = l.className.replace(/vs-etapes--(deux|trois)/, 'vs-etapes--N'); });
         return copie.innerHTML;
     }, ACTUELS);
@@ -159,13 +165,14 @@ for (const m of MODELES) {
             };
             await page.locator('[data-action="VueSimple.choisirFamille"][data-param="hybride"]').click();
             await page.locator('#vs-hybride-reprise').check();
-            await page.locator('#vs-hybride-creer').click();
+            await repondreEtCreer(page);
             await reglage('inscription', () => page.locator('input[name="vs-inscription"][value="niveaux"]').check());
             await reglage('reprise', () => page.locator('#vs-reprise-offerte').uncheck());
             await allerA(page, 'pratique');   // l'écran posé, sans le message du dernier réglage
         } else {
             await page.locator('[data-action="VueSimple.choisirFamille"][data-param="alternative"]').click();
             await page.locator(`[data-action="VueSimple.choisirModele"][data-param="${m.modele}"]`).click();
+            await repondreEtCreer(page);
         }
         await expect(ecran(page, 'pratique').locator(m.bloc)).toBeVisible();
         releves.pratique = await releve(page, 'pratique');

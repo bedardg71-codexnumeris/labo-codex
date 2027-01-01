@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { versLEtape, versLAccueil } from './harness/etapes.js';
 import { explorerSeul } from './harness/entree-demo-de-banc.js';
+import { repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 // =======================================================================
 // « VUE CONCISE » / « VUE DÉTAILLÉE » — 30 DÉCEMBRE 2026 (accueil unique)
@@ -44,6 +45,7 @@ async function classeEtPratique(page) {
     await expect(page.locator('#simple-classe-contenu .vs-succes')).toBeVisible();
     await versLEtape(page, 'pratique');
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+    await repondreEtCreer(page);
     await expect(page.locator('#vs-bloc-regle')).toBeVisible();
 }
 

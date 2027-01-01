@@ -42,6 +42,9 @@ var MOTS = {
     renommer: 'Renommer',
     supprimer: 'Supprimer de ma biblioth\u00e8que',
     fourni: 'Fourni par Luciole',
+    exemples: 'Exemples de Luciole',
+    replierExemples: 'Replier les exemples',
+    montrerExemples: 'Montrer les exemples',
     par: 'par ',
     exporter: 'Exporter pour partager',
     bulleExporter: 'G\u00e9n\u00e9rer un fichier .luciole sign\u00e9 \u00e0 transmettre',
@@ -147,6 +150,29 @@ async function lireLesVues(fiches) {
     return vues;
 }
 
+/* ----- les exemples fournis (lot E1) : leur petite vue est dessinée à l'ouverture, tenue en mémoire, jamais rangée ----- */
+
+var vuesDesExemples = {};
+var exemplesReplies = false;   // le temps de la session, comme « Gérer les dossiers » : aucune clé n'est écrite
+
+async function lireLesVuesDesExemples(exemples) {
+    await Promise.all(exemples.map(async function (f) {
+        if (vuesDesExemples[f.id] !== undefined) return;
+        vuesDesExemples[f.id] = '';
+        try {
+            var blob = await B().dessinerVue(await B().lireContenu(f.id), f.fond, function () { return Promise.resolve(null); });
+            vuesDesExemples[f.id] = blob ? window.BibliothequeUI.sourceImageApercu(await enDonnees(blob)) : '';
+        } catch (e) { /* sans vue : la rangée garde son nom */ }
+    }));
+    return vuesDesExemples;
+}
+
+/** « Replier » ou « Montrer » le groupe des exemples. */
+function replierExemples() {
+    exemplesReplies = !exemplesReplies;
+    return rafraichir();
+}
+
 /* ----- la fenêtre ----- */
 
 function rangeeDuTableau(fiche, modeles, enDemo) {
@@ -179,7 +205,8 @@ function rangeeDuModele(modele, ctx) {
     var parts = [];
     if (modele.source === B().SOURCE_LUCIOLE) parts.push(MOTS.fourni);
     if (modele.inspireDe && modele.inspireDe.auteur) parts.push(MOTS.par + String(modele.inspireDe.auteur));
-    parts.push(MOTS.gardeLe + dateCourte(modele.dateModification || modele.dateCreation));
+    // Un exemple fourni n'a pas été gardé : il n'a pas de date.
+    if (!modele.exemple) parts.push(MOTS.gardeLe + dateCourte(modele.dateModification || modele.dateCreation));
     if (nombreDImages(modele)) parts.push(motDesImages(nombreDImages(modele)));
     var dejaPresent = !!ctx.modelesUtilises[modele.id];
     if (dejaPresent) parts.push(MOTS.dejaUtilise);
@@ -192,6 +219,7 @@ function rangeeDuModele(modele, ctx) {
         dejaPresent: dejaPresent,
         menu: menuDuModele(modele, ctx.reps, repCourant)
     };
+    if (modele.exemple) rangee.groupe = MOTS.exemples;
     if (src) {
         rangee.marqueHtml = '<img class="tableau-biblio-vue" src="' + window.echapperAttribut(src) + '" alt="">';
         rangee.apercu = { image: { src: src, alt: MOTS.vue + ' ' + nom } };
@@ -215,9 +243,15 @@ async function afficher() {
     var modelesUtilises = {};
     T().lireListe(trimestreId).forEach(function (f) { if (f.modele) modelesUtilises[f.modele] = true; });
     var ctx = { trimestreId: trimestreId, reps: reps, repParModele: repParModele, modelesUtilises: modelesUtilises, vues: await lireLesVues(modeles) };
+    // Lot E1 — les exemples fournis, APRÈS les modèles de l'enseignant, sous leur intertitre.
+    var exemples = B().lireExemples();
+    var vuesExemples = await lireLesVuesDesExemples(exemples);
+    exemples.forEach(function (f) { if (vuesExemples[f.id]) ctx.vues[f.id] = vuesExemples[f.id]; });
 
-    var toutes = modeles.map(function (m) { return rangeeDuModele(m, ctx); });
+    var toutes = modeles.concat(exemples).map(function (m) { return rangeeDuModele(m, ctx); });
     var montrees = UI.filtrerParDejaPresent(toutes);
+    var menusGroupe = {};
+    menusGroupe[MOTS.exemples] = [{ label: exemplesReplies ? MOTS.montrerExemples : MOTS.replierExemples, action: 'tableauBlancBibliotheque.replierExemples' }];
     UI.creerFenetreDeuxColonnes({
         modalId: ID_FENETRE,
         titre: MOTS.titre,
@@ -240,6 +274,7 @@ async function afficher() {
             rangees: montrees,
             vide: toutes.length > 0 && montrees.length === 0 ? MOTS.toutMasque : MOTS.videBibliotheque,
             videFiltre: MOTS.videDossier,
+            menusGroupe: menusGroupe,
             dossiers: {
                 biblio: BIBLIO,
                 reps: reps.map(function (r) { return { id: r.id, nom: r.nom }; }),
@@ -249,6 +284,9 @@ async function afficher() {
             }
         }
     });
+    // Le repli tient à une classe de la liste : le filtre des dossiers, qui montre et cache les rangées, ne le défait pas.
+    var liste = document.getElementById('listeTableauxModeles');
+    if (liste) liste.classList.toggle('tableau-exemples-replies', exemplesReplies);
 }
 
 function fenetreEstLa() { return !!document.getElementById(ID_FENETRE); }
@@ -471,6 +509,9 @@ async function utiliser(id) {
     annoncer([T().cleImages(trimestreId), T().cleContenu(trimestreId, fiche.id), T().cleListe(trimestreId)], MOTS.gesteUtiliser);
     fermer();
     if (window.modelisation && window.modelisation.ouvrirTableauCree) await window.modelisation.ouvrirTableauCree(fiche.id);
+    // Un exemple fourni est large (la collection, puis les schémas) : il s'ouvre sur « Tout voir », pas sur son coin.
+    var E = window.TableauBlancExemples;
+    if (E && E.estExemple(id) && window.modelisation && window.modelisation.tableauToutVoir) window.modelisation.tableauToutVoir();
 }
 
 async function renommer(id) {
@@ -522,6 +563,7 @@ window.tableauBlancBibliotheque = {
     rafraichir: rafraichir,
     garder: garder,
     utiliser: utiliser,
+    replierExemples: replierExemples,
     renommer: renommer,
     supprimer: supprimer
 };

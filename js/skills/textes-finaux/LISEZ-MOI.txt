@@ -3,11 +3,16 @@ LES TEXTES FINAUX DES SKILLS DE LUCIOLE
 Ce dossier dit quel texte de chaque skill Grégoire a déclaré final. Une version de Luciole ne sort pas si les skills
 qu'elle fournit en diffèrent (scripts/release.mjs, et Vitest à chaque envoi).
 
-Quand Grégoire déclare un texte final :
+Le plus court, quand Grégoire déclare un texte final (« (ébauche) » retiré de sa ligne « Version … ») :
+  node scripts/skills-finaux.mjs --poser <fichier.md> <section> "<date de l'accord>"
+Un skill renommé garde alors son ancien nom au registre, pour que les réglages des enseignant·es le suivent.
+
+La même chose, pas à pas :
   1. ranger le texte ici, sous <nom du skill>.md, sans « (ébauche) » dans sa ligne « Version … » ;
   2. pour un skill neuf ou renommé, l'inscrire dans registre.json (nom, section), à sa place dans la chaîne ;
   3. node scripts/skills-finaux.mjs --declarer <nom> "<date de l'accord>"
   4. node scripts/skills-finaux.mjs --ecrire
   5. changer le jeton ?v= de skills-fournis.js dans index.html (release.mjs s'en charge à la publication).
 
-Une ébauche ne se range jamais ici.
+Une ébauche ne se range jamais ici, sauf un skill que Grégoire accepte d'offrir « à l'essai » : son entrée du registre porte
+alors « aLEssai » (sa phrase et la date), et la fiche du skill invite à commenter. --declarer retire la mention.

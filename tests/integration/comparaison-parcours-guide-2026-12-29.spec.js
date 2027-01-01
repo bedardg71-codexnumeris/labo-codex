@@ -173,7 +173,8 @@ test.describe('Labo › Comparaison, « Des groupes » : le parcours « Prépare
         await page.click('[data-ct-action="parcours-voir"]');
         await expect(page.locator('.comptri-ligne-echelle td').first()).toContainText('Seuils posés ici. Ajouté après coup, le 28 décembre 2026.');
         // Les groupes comparés se gardent (une famille de plus) ; ce qui était là n'a pas bougé.
-        expect(clesChangees(avant, await photoDuStockage(page))).toEqual([CLE]);
+        // L'écriture suit l'affichage du tableau : on attend qu'elle soit faite, et l'échec nomme toute clé en trop.
+        await expect.poll(async () => clesChangees(avant, await photoDuStockage(page)), { message: 'les clés changées depuis l’ouverture du parcours' }).toEqual([CLE]);
         const s = { suffisance: codes[1], maitrise: codes[3], date: '2026-12-28' };
         expect((await gardes(page)).seuils).toEqual({ 'trimestre:demo|FICTIVE_1': s, 'trimestre:demo|FICTIVE_2': s });
     });

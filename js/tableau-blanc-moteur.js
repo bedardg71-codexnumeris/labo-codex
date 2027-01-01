@@ -44,8 +44,12 @@
    petite vue d'un modèle, la page exportée et les images de la planche : `ratio`, `zoomMin` et `imageDeVideo` ne
    servent qu'à lui.
 
-   Dépendances, lues à l'appel : window.TableauBlancContenu, window.TableauBlancImages, window.TableauBlancVideo,
-   window.TableauBlancPointeur, window.travauxOutils.
+   LES SIGNES (lot E1, 31 déc. 2026). Un signe est du matériel : il se peint sur le canevas des images, à son rang parmi
+   elles, donc sous l'encre, et « Cacher ce qui est écrit » le laisse. Son dessin est celui de js/tableau-blanc-signes.js,
+   seul lecteur de ses pièces. Rien ne s'attache à lui.
+
+   Dépendances, lues à l'appel : window.TableauBlancContenu, window.TableauBlancSignes, window.TableauBlancImages,
+   window.TableauBlancVideo, window.TableauBlancPointeur, window.travauxOutils.
    Bancs : tests/integration/tableau-blanc-tableau-vide.spec.js, tableau-blanc-objets.spec.js, tableau-blanc-images.spec.js,
    tableau-blanc-video.spec.js, tableau-blanc-pointeur.spec.js.
    =============================== */
@@ -118,6 +122,8 @@ function creer(scene, options) {
     var vuePeinte = null;           // la vue du dernier redessin de l'encre (pour la faire glisser)
     var minuterieGlisse = 0;
     var ferme = false;
+    // Lot E2-d : une image d'un signe (emoji, SVG) vient d'être décodée : ce qui la porte se repeint.
+    var plusDImages = window.TableauBlancPiecesImages ? window.TableauBlancPiecesImages.ecouter(function () { demander({ encre: true, vif: true }); }) : function () {};
     var ecritCache = false;         // « Cacher ce qui est écrit » : seules les images sont peintes ; jamais gardé
 
     var chemins = typeof WeakMap === 'function' ? new WeakMap() : null;
@@ -166,6 +172,7 @@ function creer(scene, options) {
         montre: estMontre,
         instantDe: instantDe,
         ecritCache: function () { return ecritCache; },
+        aimant: function () { return !options.aimant || options.aimant(); },   // lot E2-b : allumé, sauf si l'hôte l'éteint
         surSelection: function () { if (options.surSelection) options.surSelection(); }
     });
 
@@ -202,6 +209,7 @@ function creer(scene, options) {
 
     /** L'objet se voit-il ? Ce qui est écrit sur une vidéo ne se voit que vidéo arrêtée à son instant. */
     function estMontre(o) {
+        if (o.cache && C.estSigne(o)) return false;   // absent de l'étape montrée (atelier, lot E2-c)
         if (C.estEnMargeFermee(o, contenu.objets)) return false;
         if (o.t === undefined || o.sur === undefined) return true;
         var support = C.supportDe(contenu.objets, o.sur);
@@ -354,6 +362,7 @@ function creer(scene, options) {
     function peindreObjet(ctx, o, rep) {
         if (C.estImage(o)) { peindreImage(ctx, o); return; }
         if (C.estVideo(o)) { peindreMarge(ctx, o); peindreCadreDeVideo(ctx, o); return; }
+        if (C.estSigne(o)) { window.TableauBlancSignes.peindre(ctx, o); return; }
         if (!estMontre(o)) return;
         rep = rep || C.repereDe(o, contenu.objets);
         if (!rep) return;
@@ -524,6 +533,16 @@ function creer(scene, options) {
         else peindreImage(ctxImages, o);
     }
 
+    /** Un signe : peint avec les images, s'il croise la fenêtre et n'est pas en main. */
+    function peindreSigneProche(o, f) {
+        if (objets.estCache(o)) return;
+        var b = window.TableauBlancSignes.boite(o);
+        // Un faisceau déborde du cadre de son signe : on compte large avant d'écarter.
+        var m = Math.max(b[2] - b[0], b[3] - b[1]) + 400 * (o.s > 0 ? o.s : 1);
+        if (b[2] + m < f.x0 || b[0] - m > f.x1 || b[3] + m < f.y0 || b[1] - m > f.y1) return;
+        window.TableauBlancSignes.peindre(ctxImages, o);
+    }
+
     /** Vrai quand la boîte `b` (marge `m`), vue par le repère `rep`, est hors de la fenêtre `f`. */
     function horsDeLaFenetre(b, m, rep, f) {
         return rep.x + (b[2] + m) * rep.k < f.x0 || rep.x + (b[0] - m) * rep.k > f.x1 ||
@@ -567,6 +586,7 @@ function creer(scene, options) {
             if (!C.estConnu(o)) continue;   // un type inconnu reste dans le contenu et n'est pas dessiné
             if (C.estImage(o)) peindreImageProche(o, fenetre, mx, my);
             else if (C.estVideo(o)) cadres.push(o);
+            else if (C.estSigne(o)) peindreSigneProche(o, fenetre);
             else if (!ecritCache && !objets.estCache(o) && estMontre(o)) peindreEcrit(o, liste, fenetre);
         }
         cadres = cadres.filter(function (o) { return !objets.estCache(o); });   // une vidéo est au-dessus des images, et des marges
@@ -794,8 +814,10 @@ function creer(scene, options) {
             pointer(e, e);
             return;
         }
-        var pourLesObjets = window.TableauBlancObjets.prend(outil);
-        if (neFaitQueDeplacer(outil, x, y)) {
+        // Lot E2-d : un contour à points se trace quel que soit l'outil de la barre.
+        var contourTrace = objets.traceUnContour();
+        var pourLesObjets = contourTrace || window.TableauBlancObjets.prend(outil);
+        if (!contourTrace && neFaitQueDeplacer(outil, x, y)) {
             commencerDeplacement(e, x, y, source);
             return;
         }
@@ -1077,6 +1099,7 @@ function creer(scene, options) {
     function annuler() {
         terminerGeste();
         if (objets.retirerSommet()) return true;   // un polygone se trace : son dernier sommet part, pas l'objet d'avant
+        objets.finirGlisse();
         if (!historique.annuler(contenu.objets)) return false;
         objets.purger();
         demander({ encre: true, vif: true });
@@ -1086,6 +1109,7 @@ function creer(scene, options) {
 
     function retablir() {
         terminerGeste();
+        objets.finirGlisse();
         if (!historique.retablir(contenu.objets)) return false;
         objets.purger();
         demander({ encre: true, vif: true });
@@ -1118,11 +1142,11 @@ function creer(scene, options) {
 
     /* ----- les images (lot C) ----- */
 
-    /** « Mettre devant » (vrai) ou « Mettre derrière » les images et les vidéos prises. Rend faux si rien ne change. */
+    /** « Mettre devant » (vrai) ou « Mettre derrière » les images, les vidéos et les signes pris. Rend faux si rien ne change. */
     function ordonnerSelection(devant) {
         terminerGeste();
         if (options.peutEcrire && !options.peutEcrire()) return false;
-        var g = C.reordonner(contenu.objets, objets.selection().filter(C.estSupport), devant === true);
+        var g = C.reordonner(contenu.objets, objets.selection().filter(C.estMateriel), devant === true);
         if (!g) return false;
         historique.noter(g);
         demander({ encre: true, vif: true });
@@ -1130,7 +1154,54 @@ function creer(scene, options) {
         return true;
     }
 
-    /** Montre ou cache ce qui est écrit (traits, textes, formes, tampons) ; les images et les vidéos restent. */
+    /* ----- les signes (lot E1) ----- */
+
+    /** « Déverrouiller » le schéma pris, ou « Verrouiller » ceux qu'on en a libérés. Rend faux si rien ne change. */
+    function verrouillerSelection(oui) {
+        terminerGeste();
+        if (options.peutEcrire && !options.peutEcrire()) return false;
+        return oui ? objets.verrouiller() : objets.deverrouiller();
+    }
+
+    /** L'atelier (lot E2-a) : « Grouper » ce qui est pris en un signe (rendu, ou null), « Dégrouper » le signe pris. */
+    function grouperSelection(reglages) {
+        terminerGeste();
+        if (options.peutEcrire && !options.peutEcrire()) return null;
+        return objets.grouper(reglages);
+    }
+    function degrouperSelection() {
+        terminerGeste();
+        if (options.peutEcrire && !options.peutEcrire()) return false;
+        return objets.degrouper();
+    }
+
+    /** Lot E2-b : « Retourner » les signes pris, « Décrocher » ce qui est pris, donner une poignée au signe pris (atelier). */
+    function changerLesSignes(geste, valeur) {
+        terminerGeste();
+        if (options.peutEcrire && !options.peutEcrire()) return false;
+        return objets[geste](valeur);
+    }
+
+    /**
+     * Pose des signes au centre de ce qui est affiché, tous pris. UN geste : Annuler les retire tous.
+     * @param {Array} signes - des objets `k: 'signe'` ; chacun reçoit des ids neufs, pièces comprises
+     * @returns {Array} les objets posés
+     */
+    function poserSignes(signes) {
+        terminerGeste();
+        if (!signes || !signes.length || (options.peutEcrire && !options.peutEcrire())) return [];
+        var S = window.TableauBlancSignes;
+        var cx = vue.x + largeur / vue.z / 2, cy = vue.y + hauteur / vue.z / 2;
+        var poses = signes.filter(C.estSigne).map(function (o, i) {
+            var c = S.avecIdsNeufs(o, idNeuf), m = S.centre(c);
+            c.x = Math.round((c.x + cx - m[0] + i * DECALAGE_DE_POSE) * 10) / 10;
+            c.y = Math.round((c.y + cy - m[1] + i * DECALAGE_DE_POSE) * 10) / 10;
+            return c;
+        });
+        return poserSupports(poses);
+    }
+
+    /** Montre ou cache ce qui est écrit (traits, textes, formes, tampons) ; les images, les vidéos et les signes restent. */
     function cacherEcrit(oui) {
         oui = oui === true;
         if (ecritCache === oui) return;
@@ -1282,12 +1353,23 @@ function creer(scene, options) {
         pointeurs.accorder();
         if (videos) videos.accorder();
         demander({ fond: true, encre: true, vif: true });
+        attendreLaPolice();
+    }
+
+    /** Les textes des signes s'écrivent en Luciole : si la police arrive après la première peinture, on repeint. */
+    function attendreLaPolice() {
+        if (!contenu.objets.some(C.estSigne) || !document.fonts || !document.fonts.load) return;
+        var police = '700 16px ' + window.TableauBlancSignes.POLICE;
+        if (document.fonts.check && document.fonts.check(police)) return;
+        Promise.all([document.fonts.load(police), document.fonts.load('400 16px ' + window.TableauBlancSignes.POLICE)])
+            .then(function () { demander({ encre: true, vif: true }); }, function () { /* sans la police : celle de repli */ });
     }
 
     function fermer() {
         abandonnerGeste();
         objets.fermer();
         ferme = true;
+        plusDImages();
         pointeurs.fermer();
         if (videos) videos.fermer();
         memoire.fermer();
@@ -1322,7 +1404,7 @@ function creer(scene, options) {
         fenetre: function () { return { x: vue.x, y: vue.y, z: vue.z, largeur: largeur, hauteur: hauteur }; },
         /** L'étendue de ce qui SE VOIT (caché, ou écrit à un autre instant d'une vidéo : non compté), ou null (lot D). */
         etendueVisible: function () {
-            return C.etendue(contenu.objets.filter(function (o) { return C.estSupport(o) || (!ecritCache && C.estEcrit(o) && estMontre(o)); }), objets.mesurer);
+            return C.etendue(contenu.objets.filter(function (o) { return C.estMateriel(o) || (!ecritCache && C.estEcrit(o) && estMontre(o)); }), objets.mesurer);
         },
         /** L'étendue d'une liste d'objets, les textes mesurés comme ils sont dessinés (lot D). */
         etendueDe: function (liste) { return C.etendue(liste, objets.mesurer); },
@@ -1333,6 +1415,39 @@ function creer(scene, options) {
         supprimerSelection: supprimerSelection,
         dupliquerSelection: dupliquerSelection,
         ordonnerSelection: ordonnerSelection,
+        peutDeverrouiller: function () { return objets.peutDeverrouiller(); },
+        peutVerrouiller: function () { return objets.peutVerrouiller(); },
+        verrouillerSelection: verrouillerSelection,
+        poserSignes: poserSignes,
+        grouperSelection: grouperSelection,
+        degrouperSelection: degrouperSelection,
+        peutGrouper: function () { return objets.peutGrouper(); },
+        peutDegrouper: function () { return objets.peutDegrouper(); },
+        /** Lot E2-c, les étapes. Dans l'atelier : en ajouter, en retirer, passer de l'une à l'autre, cacher ou remontrer un signe. */
+        etapes: function () { return objets.etatDesEtapes(); },
+        ajouterEtape: function () { return changerLesSignes('ajouterEtape'); },
+        retirerEtape: function () { return changerLesSignes('retirerEtape'); },
+        changerDEtape: function (pas) { return changerLesSignes('changerDEtape', pas); },
+        cacherALEtape: function () { return changerLesSignes('cacherALEtape'); },
+        remontrerALEtape: function (id) { return changerLesSignes('remontrerALEtape', id); },
+        /** Sur un tableau : le schéma à étapes passe à la précédente (-1) ou à la suivante (1). */
+        jouerLeSchema: function (pas) { return changerLesSignes('jouerLeSchema', pas); },
+        peutRetourner: function () { return objets.peutRetourner(); },
+        retournerSelection: function () { return changerLesSignes('retourner'); },
+        peutDecrocher: function () { return objets.peutDecrocher(); },
+        decrocherSelection: function () { return changerLesSignes('decrocher'); },
+        poigneeDuSignePris: function () { return objets.poigneeDuSignePris(); },
+        donnerPoignee: function (sorte) { return changerLesSignes('donnerPoignee', sorte); },
+        /** Lot E2-d, le contour à points : le tracer, le finir, retoucher ses points. */
+        contour: function () { return objets.etatDuContour(); },
+        tracerUnContour: function () { return changerLesSignes('tracerUnContour'); },
+        finirLeContour: function (ferme) { return changerLesSignes('finirLeContour', ferme); },
+        abandonnerLeContour: function () { terminerGeste(); return objets.abandonnerPolygone(); },
+        retoucherLeContour: function (oui) { return changerLesSignes('retoucherLeContour', oui); },
+        changerLeContour: function (quoi) { return changerLesSignes('changerLeContour', quoi); },
+        /** Lot E2-d : le signe pris seul, réécrit (le texte d'une pièce). */
+        remplacerLeSignePris: function (signe) { return changerLesSignes('remplacerLeSignePris', signe); },
+        gesteEnMain: function () { return objets.enMain(); },
         poserImages: poserImages,
         poserVideo: poserVideo,
         ouvrirVideo: ouvrirVideo,

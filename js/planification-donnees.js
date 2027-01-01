@@ -228,6 +228,47 @@ function supprimerCarte(carteId) {
 }
 
 /**
+ * 31 déc. 2026 (« Planifier un cours », js/carte-par-etapes.js) — UNE CARTE QUITTE LE TRIMESTRE ET PEUT Y REVENIR.
+ * Son entrée d'index et son contenu partent en une seule écriture ; ses notes de séance, que `supprimerCarte` efface, sont
+ * rendues à l'appelant avec l'entrée. L'appelant a déjà rangé le contenu dans la bibliothèque.
+ * @returns {{entree: Object, seances: Object}|null} null si rien n'a été retiré (carte absente, dernière carte, trimestre clos)
+ */
+function retirerCarte(carteId, prochaineActive) {
+    const donnees = getDonnees();
+    const cartes = (donnees && donnees.index && donnees.index.cartes) || [];
+    const entree = cartes.find(function (c) { return c && c.id === carteId; });
+    if (!entree || !donnees.cartes || !cartes.some(function (c) { return c && c.id === prochaineActive && c.id !== carteId; })) return null;
+    const suite = Object.assign({}, donnees, { cartes: Object.assign({}, donnees.cartes), index: Object.assign({}, donnees.index, { active: prochaineActive, cartes: cartes.filter(function (c) { return c !== entree; }) }) });
+    delete suite.cartes[carteId];
+    const seances = seancesDeLaCarte(carteId);
+    if (setDonnees(suite) === false) return null;
+    supprimerSeancesDeLaCarte(carteId);
+    return { entree: entree, seances: seances };
+}
+
+/** L'inverse : la carte reprend son identifiant, son entrée et ses notes de séance, et devient la carte ouverte. @returns {boolean} */
+function reposerCarte(entree, contenu, seances) {
+    const donnees = getDonnees();
+    if (!entree || !entree.id || !contenu || !donnees || !donnees.index || !Array.isArray(donnees.index.cartes)) return false;
+    if (donnees.index.cartes.some(function (c) { return c && c.id === entree.id; })) return false;
+    const suite = Object.assign({}, donnees, { cartes: Object.assign({}, donnees.cartes), index: Object.assign({}, donnees.index, { active: entree.id, cartes: donnees.index.cartes.concat([entree]) }) });
+    suite.cartes[entree.id] = JSON.parse(JSON.stringify(contenu));
+    if (setDonnees(suite) === false) return false;
+    if (seances && Object.keys(seances).length) {
+        db.setSync(cle('planification_seances'), Object.assign({}, db.getSync(cle('planification_seances'), {}) || {}, seances)); // security-ok: remise en place de notes locales retirées par `retirerCarte`, aucune source externe
+    }
+    return true;
+}
+
+/** Les notes de séance d'une carte, par clé `<carte>::<leçon>`. Lecture seule. */
+function seancesDeLaCarte(carteId) {
+    const toutes = db.getSync(cle('planification_seances'), null) || {};
+    const siennes = {};
+    Object.keys(toutes).filter(function (k) { return k.indexOf(carteId + '::') === 0; }).forEach(function (k) { siennes[k] = JSON.parse(JSON.stringify(toutes[k])); });
+    return siennes;
+}
+
+/**
  * 1.305, lot F (décision de Grégoire, 27 déc. 2026 : « oui, on supprime ») — LES NOTES DE
  * SÉANCE PARTENT AVEC LEUR CARTE. Elles vivent hors de la carte, dans `planification_seances`,
  * sous `<carte>::<leçon>` (#367). Supprimer la carte les laissait en base, invisibles :
@@ -698,6 +739,7 @@ window.planificationDonnees = {
     // #1259 (1.287) : le contenu de toutes les cartes du trimestre, par identifiant, en lecture seule (les objectifs des critères).
     lireCartes: function () { const d = getDonnees(); return (d && d.cartes && typeof d.cartes === 'object') ? d.cartes : {}; },
     supprimerCarte: supprimerCarte,
+    retirerCarte: retirerCarte, reposerCarte: reposerCarte, seancesDeLaCarte: seancesDeLaCarte,   // 31 déc. 2026 : « Planifier un cours »
     copierSeancesLeconsDuTrimestreActif: copierSeancesLeconsDuTrimestreActif,   // #629, M7 : la carte dupliquée garde ses notes de séance
     initialiserSiNecessaire: initialiserSiNecessaire,
     migrerDonneesProto: migrerDonneesProto,

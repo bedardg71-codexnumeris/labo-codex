@@ -911,6 +911,25 @@
     .dc-lu dt { padding-bottom: 0; border-bottom: 0; }
 }
 
+/* ---------- La démarche « Construire une échelle » (31 déc. 2026, js/demarche-echelle.js) ---------- */
+
+.de-niveau { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 0 12px; align-items: end; padding: 14px 0; border-bottom: 1px solid var(--bordure-claire); }
+.vs-page .de-niveau .groupe-form { margin: 0 0 10px; }
+.vs-page .de-niveau > .btn { margin-bottom: 10px; }
+.vs-page .de-niveau .controle-form { width: 100%; }
+.de-niveau .de-description { grid-column: 1 / -1; }
+.vs-page .de-description textarea.dc-texte { min-height: 48px; }
+.de-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 0; border-bottom: 1px solid var(--bordure-claire); }
+.de-qui { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.de-nombre label { display: block; margin: 0 0 4px; font-weight: 400; }
+.de-integrite { margin-top: 14px; }
+#demarche-echelle-contenu .vs-select { max-width: 100%; }
+
+@media (max-width: 700px) {
+    .de-niveau { grid-template-columns: 90px minmax(0, 1fr); }
+    .vs-page .de-niveau > .btn { grid-row: 3; justify-self: start; margin: 0; }
+}
+
 /* ---------- La démarche « Préparer une production » (30 déc. 2026, js/demarche-production.js) ---------- */
 
 .dp-cibles { margin: 16px 0 0; padding: 0; border: 0; }
@@ -950,3 +969,85 @@
 .dc-seance .groupe-form { margin: 0; min-width: 0; }
 .dc-seance .controle-form { width: 100%; min-width: 0; box-sizing: border-box; }
 .dc-seance > .btn { margin: 0; justify-self: start; }
+
+/* ---------- « Coller mon résumé » et les jetons, dans « Construire une note » (31 déc. 2026, js/pratique-resume.js) ---------- */
+
+.vs-rappel { margin: 10px 0; padding: 10px 14px; border-inline-start: 3px solid var(--accent-primaire); background: var(--surface-section); overflow-wrap: anywhere; }
+.vs-deviendra { margin-top: 12px; }
+.vs-jetons-titre { margin: 18px 0 4px; font-size: var(--taille-base); }
+.vs-jetons-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.vs-page .vs-jeton { display: block; }
+.vs-page .vs-jeton label { display: block; margin: 0 0 4px; }
+.vs-resume-cible { padding: 12px 0; border-bottom: 1px solid var(--bordure-claire); }
+.vs-page .vs-resume-cible .controle-form { width: 100%; max-width: none; }
+.vs-page textarea.vs-resume-criteres { min-height: 60px; height: auto; line-height: 1.5; resize: vertical; field-sizing: content; }
+
+@media (max-width: 700px) {
+    .vs-jetons-duo { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- La démarche « Planifier un cours » (31 déc. 2026, js/demarche-carte.js) ---------- */
+
+.dk-ligne { display: grid; grid-template-columns: 90px minmax(0, 1fr) 104px; gap: 0 12px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--bordure-claire); }
+.vs-page .dk-ligne .groupe-form { margin: 0; }
+.vs-page .dk-ligne .controle-form { width: 100%; }
+.vs-rappel ul { margin: 6px 0 0; padding-inline-start: 20px; }
+.dk-ouverts { list-style: none; margin: 8px 0 0; padding: 0; }
+.dk-ouverts li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--bordure-claire); }
+.dk-ouverts li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dk-reste summary { padding: 12px 0; min-height: 44px; cursor: pointer; }
+.dk-semaines { display: grid; grid-template-columns: 120px minmax(0, 1fr); margin: 0; }
+.dk-semaines dt, .dk-semaines dd { margin: 0; padding: 14px 0; border-top: 1px solid var(--bordure-claire); }
+.dk-semaines dt:first-of-type, .dk-semaines dt:first-of-type + dd { border-top: 0; }
+.dk-semaines dt { font-weight: 700; }
+.dk-semaines dd { overflow-wrap: anywhere; }
+.dk-semaines dd p { margin: 0; }
+.dk-semaines dd ul + p, .dk-semaines dd p + p { margin-top: 6px; }
+.dk-semaines dd ul { margin: 4px 0 0; padding-inline-start: 20px; }
+.dk-detail { font-style: italic; color: var(--texte-secondaire); }
+
+@media (max-width: 700px) {
+    .dk-ligne { grid-template-columns: 80px minmax(0, 1fr); }
+    .vs-page .dk-ligne > .btn { grid-column: 2; justify-self: start; margin-top: 8px; }
+    .dk-semaines { grid-template-columns: minmax(0, 1fr); }
+    .dk-semaines dt { padding-bottom: 0; }
+    .dk-semaines dt + dd { border-top: 0; padding-top: 4px; }
+}
+
+/* Les questions communes (31 déc. 2026) : js/questions-pratique-ecran.js */
+.vs-q { padding: 14px 0 6px; border-top: 1px solid var(--bordure-claire); }
+.vs-bloc-tete + .vs-questions > .vs-q:first-child, #vs-bloc-reglages > .vs-questions > .vs-q:first-child { border-top: 0; padding-top: 0; }
+.vs-q .vs-regle { margin: 0; }
+.vs-page .vs-q-champ { display: block; max-width: none; }
+.vs-page .vs-q-champ label { display: block; margin: 0 0 4px; }
+.vs-page .vs-q-champ .controle-form { width: 100%; max-width: 420px; }
+.vs-page .vs-q-champ .vs-q-nombre { max-width: 110px; }
+.vs-page .vs-q-champ textarea.controle-form { height: auto; min-height: 60px; max-width: none; line-height: 1.5; resize: vertical; }
+.vs-q-manque:not(:empty) { font-weight: 600; }
+.vs-cible-champs { padding: 4px 0 8px; }
+
+/* ---------- La démarche « Débuter avec Luciole » (31 déc. 2026, js/demarche-debuter.js) ---------- */
+
+.dd-deux, .dd-trois { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.dd-deux > .vs-bloc, .dd-trois > .vs-bloc { display: flex; flex-direction: column; }
+.dd-deux .vs-gestes, .dd-trois .vs-gestes { margin-top: auto; padding-top: 12px; }
+.dd-liste { list-style: none; margin: 0; padding: 0; }
+.dd-ligne { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.dd-ligne + .dd-ligne { border-top: 1px solid var(--bordure-claire); }
+.dd-quoi { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dd-nom { font-weight: 700; color: var(--texte-principal); }
+.dd-etat { font-size: var(--taille-petit); font-weight: 600; color: var(--accent-primaire); }
+.dd-ligne > .btn { flex: none; margin-block: 0; min-width: 104px; }
+.dd-onglet { margin: 18px 0 8px; font-size: var(--taille-petit); font-weight: 600; color: var(--texte-secondaire); }
+.dd-banque > .dd-onglet:first-child { margin-top: 0; }
+.dd-puces { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.dd-puce {
+    display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; padding: 8px 12px;
+    font: inherit; font-weight: 700; font-size: var(--taille-controle); line-height: 1.2; text-align: start; color: var(--texte-principal); cursor: pointer;
+    background: none; border: 1px solid var(--bordure-claire); border-radius: var(--radius-grand, 10px);
+}
+.dd-puce:focus-visible { outline: 2px solid var(--accent-primaire); outline-offset: 2px; }
+.dd-puce .accueil-icone-mask { flex: none; width: 24px; height: 24px; }
+.dd-puce-nom { flex: 1; min-width: 0; }
+.dd-puce-etat { flex: none; font-weight: 400; font-size: var(--taille-petit); color: var(--accent-primaire); }
+.dd-puce[aria-pressed="true"] { border-color: var(--accent-primaire); background: var(--surface-carte); }

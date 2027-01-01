@@ -1245,6 +1245,78 @@ function suivreEtapeDeLaCartouche(idEtape) {
  * - Notification de succès
  * - Chargement automatique de la copie
  */
+/**
+ * La copie d'une cartouche, devenue celle de l'utilisateur : une seule définition pour « Dupliquer » d'une
+ * cartouche et pour les cartouches qui suivent une grille dupliquée (#629).
+ *
+ * ⚠⚠ #1298 (19 nov. 2026) — copie PROFONDE : l'étalement partageait `criteres` et `niveaux` avec la source
+ * (`commentaires` seul était recopié, à un niveau), et IndexedDB gardait ce partage (mesuré au navigateur).
+ * ✅ D4 (arbitrage du 24 août) — les métadonnées de partage de la source n'ont plus cours : la copie est un
+ * original de l'utilisateur.
+ *
+ * @param {Object} source - la cartouche copiée, jamais modifiée
+ * @param {Object} [surcharges] - ce que le geste décide lui-même (nom, grilleId, dansBibliotheque)
+ * @returns {Object} la copie, à écrire
+ */
+function forgerCopieCartouche(source, surcharges) {
+    const copie = {
+        ...JSON.parse(JSON.stringify(source)),
+        id: genererIdUnique('CART_'),
+        auteur: BibliothequeUI.obtenirAuteurActif(),
+        isDemo: false,
+        inspireDe: BibliothequeUI.forgerInspireDe(source),
+        verrouille: false,
+        ...(surcharges || {})
+    };
+    delete copie.metadata_cc;
+    delete copie.auteurOriginal;
+    delete copie.idOriginal;   // #586 : la copie ne répond pas à l'identifiant de sa source
+    return copie;
+}
+
+/**
+ * #629 (31 déc. 2026, décision de Grégoire : « Les cartouches devraient suivre une grille ») — les cartouches
+ * d'une grille suivent sa copie. Appelée par les trois gestes « Dupliquer » d'une grille (`js/grilles.js`),
+ * APRÈS l'écriture de la copie : la fiche, le menu de la bibliothèque, « Dupliquer pour créer ma grille ».
+ * Prendre une grille dans le partage ou dans un autre trimestre les emportait déjà (`js/partage-section.js`).
+ *
+ * - Rien ne s'écrit si la copie de la grille n'est pas en stockage (trimestre clos, écriture refusée, source
+ *   introuvable), ni si la grille source n'a pas de cartouche : aucune clé `cartouches_…` vide.
+ * - La source n'est jamais modifiée : on lit sa liste, on écrit une clé neuve, celle de la copie.
+ * - Chaque cartouche garde son nom (elle est rangée sous une autre grille), son `echelleId` (même trimestre,
+ *   même échelle) et son `dansBibliotheque` : une cartouche retirée de la bibliothèque n'y revient pas.
+ * - Les identifiants de critères sont ceux de la source, que la copie de grille garde : les commentaires
+ *   retrouvent leurs critères.
+ * - Source, pas stock : les grilles dupliquées avant ce lot ne reçoivent rien après coup.
+ *
+ * @param {string} idSource - la grille dupliquée
+ * @param {string} idCopie - sa copie, déjà écrite
+ * @returns {Promise<number>} le nombre de cartouches écrites sous la copie
+ */
+async function emporterCartouchesDeGrille(idSource, idCopie) {
+    if (!idSource || !idCopie || idSource === idCopie) return 0;
+
+    const grilles = await db.get(cle('grillesTemplates')) || [];
+    if (!Array.isArray(grilles) || !grilles.some(g => g && g.id === idCopie)) return 0;
+
+    let sources = await db.get(cle(`cartouches_${idSource}`)) || [];
+    if (!Array.isArray(sources)) sources = [sources];   // le pack de démarrage a pu ranger un objet seul
+    sources = sources.filter(c => c && c.id);
+    if (sources.length === 0) return 0;
+
+    const copies = sources.map(c => forgerCopieCartouche(c, { grilleId: idCopie }));
+    const ecrites = await modifierEtAnnoncer(cle(`cartouches_${idCopie}`), (lues) => {
+        // Clé neuve, celle d'une grille qui vient de naître : si elle porte déjà quelque chose, on n'y touche pas.
+        if (Array.isArray(lues) ? lues.length > 0 : !!lues) return undefined;
+        return copies; // security-ok: copies forgées localement depuis la collection lue en stockage — aucune source externe
+    }, [], { geste: 'Dupliquer la grille', discret: true });
+    if (ecrites === undefined) return 0;
+
+    // La liste des cartouches, si elle est à l'écran, montre aussitôt celles de la copie.
+    if (typeof afficherBanqueCartouches === 'function') await afficherBanqueCartouches();
+    return copies.length;
+}
+
 async function dupliquerCartouche(cartoucheId, grilleId) {
     let copieCreee = null;
         await modifierEtAnnoncer(cle(`cartouches_${grilleId}`), (lues) => {
@@ -1255,23 +1327,10 @@ async function dupliquerCartouche(cartoucheId, grilleId) {
             // ⚠⚠ #1298 (19 nov. 2026) — copie PROFONDE : l'étalement partageait `criteres` et
             // `niveaux` avec la source (`commentaires` seul était recopié, à un niveau), et
             // IndexedDB gardait ce partage (mesuré au navigateur). Voir `dupliquerGrilleDepuisSidebar`.
-            const nouveauCartouche = {
-                ...JSON.parse(JSON.stringify(cartoucheOriginal)),
-                id: genererIdUnique('CART_'),
+            const nouveauCartouche = forgerCopieCartouche(cartoucheOriginal, {
                 nom: nommerCopie(cartoucheOriginal.nom, cartouches),
-                auteur: BibliothequeUI.obtenirAuteurActif(),
-                isDemo: false,
-                inspireDe: BibliothequeUI.forgerInspireDe(cartoucheOriginal),
-                verrouille: false,
                 dansBibliotheque: true  // ✅ AJOUT (8 décembre 2025) : Copie visible par défaut
-            };
-
-            // ✅ D4 (arbitrage du 24 août) — les métadonnées de partage de la source
-            // n'ont plus cours : la copie est un original de l'utilisateur. Avant,
-            // cette voie les conservait, contrairement à sa voisine de bibliothèque.
-            delete nouveauCartouche.metadata_cc;
-            delete nouveauCartouche.auteurOriginal;
-            delete nouveauCartouche.idOriginal;   // #586 : la copie ne répond pas à l'identifiant de sa source
+            });
 
             cartouches.push(nouveauCartouche); // security-ok: la liste écrite est la collection lue en stockage, augmentée d'une copie forgée localement — aucune source externe
             copieCreee = nouveauCartouche;
@@ -4423,6 +4482,7 @@ window.fermerModalBibliothequeCartouches = fermerModalBibliothequeCartouches;
 window.ajouterCartoucheIndividuelle = ajouterCartoucheIndividuelle;
 window.garderCartoucheDansBibliotheque = garderCartoucheDansBibliotheque;   // #1163
 window.dupliquerCartoucheBibliotheque = dupliquerCartoucheBibliotheque;
+window.emporterCartouchesDeGrille = emporterCartouchesDeGrille;   // #629 : appelée par les trois « Dupliquer » d'une grille
 window.dupliquerEtEditerCartouche = dupliquerEtEditerCartouche;
 window.supprimerCartoucheDefinitivement = supprimerCartoucheDefinitivement;
 window.supprimerCartoucheDeBibliothequePartagee = supprimerCartoucheDeBibliothequePartagee;

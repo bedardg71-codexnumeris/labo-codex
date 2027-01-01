@@ -119,7 +119,7 @@ test('⭐ aller-retour entre deux appareils : le tableau, sa photo et ses mots a
     await previz.locator('[data-decision="importer"]').click();
     await expect(autre.locator(FENETRE + ' #listeTableauxModeles')).toContainText('La cellule');
     await expect(autre.locator(FENETRE + ' #listeTableauxModeles')).toContainText('par ' + pkg.manifest.auteur.nom);
-    await expect(autre.locator(FENETRE + ' img.tableau-biblio-vue')).toHaveAttribute('src', /^data:image\/jpeg/);
+    await expect(autre.locator(FENETRE + ' .biblio2-rangee:not([data-groupe]) img.tableau-biblio-vue')).toHaveAttribute('src', /^data:image\/jpeg/);
 
     const la = await etat(autre);
     const m = la.fiches[0];
@@ -132,7 +132,7 @@ test('⭐ aller-retour entre deux appareils : le tableau, sa photo et ses mots a
     expect(la.partages, 'rien dans les collections de « Partagés »').toEqual([]);
 
     // Le modèle reçu s'utilise, et sa photo se peint.
-    await autre.locator(FENETRE + ' [data-action="tableauBlancBibliotheque.utiliser"]').click();
+    await autre.locator(FENETRE + ' .biblio2-rangee:not([data-groupe]) [data-action="tableauBlancBibliotheque.utiliser"]').click();
     await expect.poll(() => autre.evaluate(() => {
         const t = window.modelisation.tableauOuvert();
         const i = t && t.moteur.mesurer().images;

@@ -769,7 +769,7 @@ function afficherAideContextuelle(cleAide, declencheur) {
 
     overlay.classList.add('active');
     modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
+    // #1428 : la page est retenue par la règle commune de styles.css (un voile `.primo-overlay.active` la couvre).
 
     const btnFermer = modal.querySelector('.primo-popup-fermer');
     if (btnFermer) btnFermer.focus();
@@ -784,7 +784,6 @@ function fermerAideContextuelle() {
     if (overlay) overlay.classList.remove('active');
     if (modal) modal.classList.remove('active');
     document.body.classList.remove('aide-par-dessus-les-fenetres');
-    document.body.style.overflow = '';
 
     if (declencheur && typeof declencheur.focus === 'function') declencheur.focus();
 }
@@ -828,7 +827,7 @@ function afficherPopupPrimo(contentHTML) {
     popup._declencheur = document.activeElement;
     overlay.classList.add('active');
     popup.classList.add('active');
-    document.body.style.overflow = 'hidden';
+    // #1428 : la page est retenue par la règle commune de styles.css (un voile `.primo-overlay.active` la couvre).
 
     const btnFermer = popup.querySelector('.primo-popup-close');
     if (btnFermer) btnFermer.focus();
@@ -840,7 +839,6 @@ function fermerPopupPrimo() {
     const declencheur = popup && popup._declencheur;
     if (overlay) overlay.classList.remove('active');
     if (popup) popup.classList.remove('active');
-    document.body.style.overflow = '';
     // #305 : rendre le focus au déclencheur (navigation clavier)
     if (declencheur && typeof declencheur.focus === 'function') declencheur.focus();
 }

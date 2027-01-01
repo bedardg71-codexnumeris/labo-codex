@@ -401,8 +401,8 @@ describe('carte « Bilan » · E — le rendu n\'écrit rien ; les jetons anti-c
 
     it('E.b grilles.js, evaluation-enonces.js et styles.css portent un jeton postérieur à 1.119', () => {
         const html = source('index.html');
-        expect(html).toMatch(/js\/grilles\.js\?v=20260905[f-z]|js\/grilles\.js\?v=2026090[6-9]|js\/grilles\.js\?v=202609[1-3]|js\/grilles\.js\?v=20261/);
-        expect(html).toMatch(/js\/evaluation-enonces\.js\?v=20260905[b-z]|js\/evaluation-enonces\.js\?v=2026090[6-9]|js\/evaluation-enonces\.js\?v=202609[1-3]|js\/evaluation-enonces\.js\?v=20261/);
-        expect(html).toMatch(/styles\.css\?v=20260905[g-z]|styles\.css\?v=2026090[6-9]|styles\.css\?v=202609[1-3]|styles\.css\?v=20261/);
+        expect(html).toMatch(/js\/grilles\.js\?v=20260905[f-z]|js\/grilles\.js\?v=2026090[6-9]|js\/grilles\.js\?v=202609[1-3]|js\/grilles\.js\?v=20261|js\/grilles\.js\?v=202[7-9]/);
+        expect(html).toMatch(/js\/evaluation-enonces\.js\?v=20260905[b-z]|js\/evaluation-enonces\.js\?v=2026090[6-9]|js\/evaluation-enonces\.js\?v=202609[1-3]|js\/evaluation-enonces\.js\?v=20261|js\/evaluation-enonces\.js\?v=202[7-9]/);
+        expect(html).toMatch(/styles\.css\?v=20260905[g-z]|styles\.css\?v=2026090[6-9]|styles\.css\?v=202609[1-3]|styles\.css\?v=20261|styles\.css\?v=202[7-9]/);
     });
 });

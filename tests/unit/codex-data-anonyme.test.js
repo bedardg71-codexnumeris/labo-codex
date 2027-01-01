@@ -877,3 +877,33 @@ describe('28 déc. 2026 : les tableaux modèles de la bibliothèque ne partent p
         });
     });
 });
+
+// Lot E2-a (31 déc. 2026) — les signes de l'enseignant·e : trois clés GLOBALES que le fichier anonymisé laisse sur
+// l'appareil (un nom libre, du texte, de l'écriture à la main).
+describe('31 déc. 2026 : les signes du tableau blanc ne partent pas dans le fichier anonymisé', () => {
+    const api = monter();
+
+    function avecDesSignes() {
+        const ls = lectures();
+        const signe = { id: 'SG_TEMOIN', k: 'signe', nom: 'NOM_DE_SIGNE_TEMOIN', x: 0, y: 0, a: 0, s: 1, m: 1, pieces: [{ id: 'PIECE_TEMOIN', t: 'texte', txt: 'TEXTE_DE_SIGNE_TEMOIN Éloïse Tremblay', z: 16, c: '#abc125' }] };
+        ls[0].donnees.signesTableauBlanc = [{ id: 'SG_TEMOIN', nom: 'NOM_DE_SIGNE_TEMOIN', categorie: 'CT_TEMOIN', signe, dateCreation: '2031-01-10T10:00:00Z' }];
+        ls[0].donnees.signesReglages = { version: 1, collections: [{ id: 'CO_TEMOIN', nom: 'COLLECTION_TEMOIN' }], categories: [{ id: 'CT_TEMOIN', nom: 'CATEGORIE_TEMOIN', collection: 'CO_TEMOIN' }], cachees: [], retires: [] };
+        ls[0].donnees.signesAtelier = { version: 1, objets: [Object.assign({}, signe, { id: 'OBJET_D_ATELIER_TEMOIN' })] };
+        return ls;
+    }
+
+    it('⭐ ni un signe, ni une catégorie, ni la surface de l\'atelier ne sont dans le fichier', () => {
+        const json = texte(api.construire(avecDesSignes(), { pseudonyme: PSEUDO }));
+        ['NOM_DE_SIGNE_TEMOIN', 'TEXTE_DE_SIGNE_TEMOIN', 'PIECE_TEMOIN', 'SG_TEMOIN', 'COLLECTION_TEMOIN', 'CATEGORIE_TEMOIN', 'OBJET_D_ATELIER_TEMOIN', '#abc125'].forEach((t) => expect(json, t).not.toContain(t));
+    });
+
+    it('le rapport nomme les trois clés laissées, avec leur motif (aucune n\'est « inconnue »)', () => {
+        const s = api.construire(avecDesSignes(), { pseudonyme: PSEUDO });
+        const dites = s.rapport.clesEcartees.filter((c) => /^signes/.test(c.cle));
+        expect(dites.map((c) => c.cle).sort()).toEqual(['signesAtelier', 'signesReglages', 'signesTableauBlanc']);
+        dites.forEach((c) => {
+            expect(c.motif).not.toBe('clé inconnue de la liste blanche');
+            expect(c.motif).toContain('ne part');
+        });
+    });
+});

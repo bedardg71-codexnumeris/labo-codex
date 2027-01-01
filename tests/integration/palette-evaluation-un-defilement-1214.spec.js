@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { immobile } from './harness/classe-de-banc.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -195,6 +196,9 @@ test.describe('#1214 — la palette Évaluation n’a qu’une barre de défilem
     test('le geste : la molette fait défiler le contenu, jamais la palette ni la page, même arrivée en bas', async ({ page }) => {
         await ouvrirEnModeEvaluer(page);
         await page.evaluate(() => window.travauxUI.togglePleinEcran());
+        // Le plein écran se met en place : la molette part quand le contenu ne bouge plus, sinon elle tombe à côté
+        // (Mac de GitHub, Playwright 1.66.1 : rien ne défilait, 1 fois sur 12).
+        await immobile(page, `#${EVALUATION} > ${CONTENU}`);
         const centre = await page.evaluate(({ id, s }) => {
             const r = document.querySelector(`#${id} > ${s}`).getBoundingClientRect();
             return { x: r.left + r.width / 2, y: r.top + r.height / 2 };

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
 import { versLEtape } from './harness/etapes.js';
+import { repondreEtCreer } from './harness/questions-de-la-pratique.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
@@ -42,6 +43,7 @@ async function preparer(page) {
     await expect(ecran(page, 'classe').locator('.vs-succes')).toHaveText('Classe créée : 2 étudiant·es.');
     await allerA(page, 'pratique');
     await page.locator('[data-action="VueSimple.choisirFamille"][data-param="cumulative"]').click();
+    await repondreEtCreer(page);
     for (const [nom, points] of [['Travail 1', 20], ['Travail 2', 30]]) {
         await allerA(page, 'resultats');
         await ecran(page, 'resultats').locator('[data-action="VueSimple.ouvrirProduction"]').first().click();

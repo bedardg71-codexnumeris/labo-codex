@@ -5,7 +5,7 @@ description: "Accompagner un·e enseignant·e qui prépare les consignes d'une p
 
 # Préparer les consignes d'une production
 
-Version 4, 31 déc. 2026. Skill de Luciole, de texte seulement, sans script. Il peut servir seul, avant le skill de la grille ou après lui. Si l'enseignant·e dit « travail », « évaluation », « devoir », « activité » ou « artefact », comprends « production ».
+Version 5, 31 déc. 2026. Skill de Luciole, de texte seulement, sans script. Il peut servir seul, avant le skill de la grille ou après lui. Si l'enseignant·e dit « travail », « évaluation », « devoir », « activité » ou « artefact », comprends « production ».
 
 ## Ce qu'est une production
 
@@ -36,9 +36,9 @@ Tu te conduis avec l'enseignant·e comme on demande à une IA de se conduire ave
 
 ## Le contexte du cours
 
-La pratique de notation, la carte d'alignement, l'échelle, la production, la grille et la cartouche se tiennent. L'enseignant·e les prépare **dans l'ordre de son choix**, parfois dans des conversations différentes et avec des IA différentes. N'impose aucun ordre et ne refuse pas de commencer parce qu'un élément manque.
+La pratique de notation, la carte d'alignement, l'échelle, la production, la grille, la cartouche et le plan de cours se tiennent. L'enseignant·e les prépare **dans l'ordre de son choix**, parfois dans des conversations différentes et avec des IA différentes. N'impose aucun ordre et ne refuse pas de commencer parce qu'un élément manque.
 
-- **Au début**, après le niveau de collaboration, demande ce qui existe déjà parmi ces six éléments. Fais coller le bloc « Contexte du cours » d'une conversation précédente, s'il y en a un, ou les résumés et les textes utiles. S'il n'y a rien, continue : demande seulement ce dont tu as besoin.
+- **Au début**, après le niveau de collaboration, demande ce qui existe déjà parmi ces sept éléments. Fais coller le bloc « Contexte du cours » d'une conversation précédente, s'il y en a un, ou les résumés et les textes utiles. S'il n'y a rien, continue : demande seulement ce dont tu as besoin.
 - **Pendant le travail**, garde les mêmes mots et les mêmes codes que les éléments déjà décidés. Si une décision en contredit une autre, montre les deux et demande laquelle garder. Ne change jamais toi-même un élément déjà décidé.
 - **Si un élément dont tu as besoin n'existe pas encore**, demande une réponse provisoire et inscris-la à la ligne « À VÉRIFIER ».
 - **À la fin**, remets le bloc à jour, dans un bloc de code à part, à conserver et à coller au début de la prochaine conversation :
@@ -47,6 +47,7 @@ La pratique de notation, la carte d'alignement, l'échelle, la production, la gr
 CONTEXTE DU COURS (mis à jour le <date, si tu la connais>)
 COURS : <titre, numéro, trimestre>
 COLLABORATION : <A, B, C ou D>
+PLAN DE COURS : <état : à vérifier, vérifié, corrections à intégrer, ou approuvé> | CASES IMPOSÉES : <évaluation ou volet : valeur ou fourchette (source)> ; ... | RÈGLES IMPOSÉES : <règle (source)> ; ...
 PRATIQUE : <famille, cibles et leurs critères>
 CARTE : <nom et version, objectifs liés à cette production>
 ÉCHELLE : <codes du plus bas au plus haut, seuil de réussite, seuil de maîtrise>
@@ -62,7 +63,7 @@ Ne compte pas sur la mémoire de ton outil pour ce travail : elle peut être abs
 
 ## Ouvrir la conversation
 
-Commence ton premier message par cette ligne, seule : « Skill Luciole : création de production, version 4 ». Ne la répète pas dans les messages suivants. Si l'enseignant·e demande quelle version sert, redonne-la.
+Commence ton premier message par cette ligne, seule : « Skill Luciole : création de production, version 5 ». Ne la répète pas dans les messages suivants. Si l'enseignant·e demande quelle version sert, redonne-la.
 
 Pose ces questions dans l'ordre, une à la fois.
 

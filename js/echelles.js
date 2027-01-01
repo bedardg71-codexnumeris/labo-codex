@@ -451,6 +451,7 @@ async function assurerEchelleIdmeDeDepart() {
     }, []);
 }
 window.assurerEchelleIdmeDeDepart = assurerEchelleIdmeDeDepart;
+window.niveauxIdmeDeDepart = () => JSON.parse(JSON.stringify(niveauxDefaut));   // 31 déc. 2026 : la démarche « Construire une échelle » en fait une copie
 
 /**
  * Sonde LECTURE SEULE #574 : dans TOUS les trimestres, quelles échelles sont

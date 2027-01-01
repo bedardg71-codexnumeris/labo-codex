@@ -214,6 +214,8 @@
         'cartoucheEnChantier',
         // 🆕 « Préparer une production » (30 déc. 2026) : même régime. Seul écrivain : js/demarche-production.js.
         'productionEnChantier',
+        'echelleEnChantier',
+        'carteEnChantier',   // « Planifier un cours » (31 déc. 2026) : même régime. Seul écrivain : js/demarche-carte.js.
         // 🆕 « Recevoir les productions » (30 déc. 2026) : même régime. Seul écrivain : js/demarche-recevoir.js.
         'receptionEnChantier',
         // 🆕 La pratique « Par standards », lot 1 (21 nov. 2026) : les ensembles de cibles du cours, par trimestre
@@ -339,6 +341,13 @@
         // Seul écrivain : js/tableau-blanc-bibliotheque.js.
         'bibliothequeTableaux',
         'imagesTableauxBibliotheque',
+        // Tableau blanc, lot E2-a (31 déc. 2026) : les signes de l'enseignant·e, hors de tout trimestre, comme ses
+        // tampons. `signesTableauBlanc` : les signes et schémas gardés (une liste à `id`, le dessin complet dedans) ;
+        // `signesReglages` : ses collections, ses catégories, ce qui est caché ou retiré de la palette ;
+        // `signesAtelier` : la surface de l'atelier. Seul écrivain : js/tableau-blanc-collections.js.
+        'signesTableauBlanc',
+        'signesReglages',
+        'signesAtelier',
         // Orthopédagogie, lot 1 (2 déc. 2026, décision de Grégoire) : le magasin d'un service vit HORS trimestre. Un dossier
         // par élève, ouvert en permanence, qui traverse les années : global, jamais préfixé ; survit à supprimerTrimestre.
         // Seul écrivain : js/orthopedagogie/dossiers-service.js. Schéma : docs/orthopedagogie/SCHEMA-dossiers-service.md.

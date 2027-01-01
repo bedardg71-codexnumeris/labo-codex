@@ -71,6 +71,7 @@ var MOTS = {
     imageType: function (nom) { return 'Un fichier annonc\u00e9 comme une image n\u2019en est pas une (' + nom + ').'; },
     imageDimensions: function (nom, max) { return 'Une image d\u00e9passe ' + max + ' pixels de c\u00f4t\u00e9 (' + nom + ').'; },
     imageIllisible: function (nom) { return 'Une image ne s\u2019ouvre pas (' + nom + ').'; },
+    imageDeSigne: 'Une image d\u2019un signe de ce tableau n\u2019est pas conforme\u00a0: rien n\u2019a \u00e9t\u00e9 import\u00e9.',
     espace: 'Le tableau n\u2019a pas pu \u00eatre rang\u00e9 sur cet appareil\u00a0: rien n\u2019a \u00e9t\u00e9 import\u00e9. Lib\u00e8re de l\u2019espace, puis r\u00e9essaie.'
 };
 
@@ -164,6 +165,13 @@ function verifierContenu(contenu) {
         var refus = _refusDeLObjet(o, chemin, ids);
         if (refus) { problemes.push(refus); continue; }
         ids[o.id] = true;
+        // Lot E1 — un signe porte ses pièces, emboîtées : ses bornes à lui sont dans js/tableau-blanc-signes.js.
+        if (C().estSigne(o)) {
+            var refusDuSigne = window.TableauBlancSignes.refus(o);
+            if (refusDuSigne) problemes.push({ champ: chemin, message: 'signe refus\u00e9 : ' + refusDuSigne });
+            else compte.nombres += window.TableauBlancSignes.compter(o) * 8;
+            continue;
+        }
         _verifierValeur(o, chemin, 0, problemes, compte);
     }
     if (compte.nombres > L.maxNombresTableau) problemes.push({ champ: 'contenu.objets', message: 'tableau trop lourd : ' + compte.nombres + ' nombres > max ' + L.maxNombresTableau });
@@ -491,6 +499,10 @@ function enDemo() {
 async function ranger(pkgNettoye, images, options) {
     if (enDemo()) throw _refus(MOTS.enDemo);
     var tableau = _tableauDuPaquet(pkgNettoye), manifest = pkgNettoye.manifest;
+    // Lot E2-d : les images que portent les signes reçus (emoji, SVG) sont revues ; un SVG repasse par le nettoyage.
+    var revus = window.TableauBlancPiecesImages.revoirLesObjets(tableau.contenu.objets);
+    if (!revus) throw _refus(MOTS.imageDeSigne);
+    tableau.contenu = Object.assign({}, tableau.contenu, { objets: revus });
     var fiche;
     try {
         fiche = await B().recevoir({
