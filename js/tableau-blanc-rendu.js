@@ -93,7 +93,9 @@ async function enCanevas(options) {
         var limite = Date.now() + (options.attenteMs || ATTENTE);
         for (;;) {
             var etat = moteur.mesurer().images;
-            var enAttente = etat.connues > etat.decodees + etat.absentes || tamponsEnAttente(contenu.objets);
+            // Lot E2-d : les images des signes (emoji, SVG) se décodent elles aussi après la première peinture.
+            var imagesDeSignes = window.TableauBlancPiecesImages ? window.TableauBlancPiecesImages.enAttente() : 0;
+            var enAttente = etat.connues > etat.decodees + etat.absentes || tamponsEnAttente(contenu.objets) || imagesDeSignes > 0;
             if (!enAttente || Date.now() > limite) break;
             await pause(60);
         }

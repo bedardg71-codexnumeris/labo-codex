@@ -31608,7 +31608,8 @@ body.mode-clair {
     position: absolute;
     top: 8px;
     left: 8px;
-    z-index: 6;
+    /* Au-dessus de la palette de signes (80) : à 820 px, les menus de la bande s'ouvrent par-dessus elle. */
+    z-index: 81;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -31651,6 +31652,25 @@ body.mode-clair {
 .signes-rangee-gestes .btn, .signes-collections .btn, .signes-rangee-gestes select { min-height: 44px; }
 .signes-vide, .signes-demo { margin: 8px 0 0; color: var(--texte-secondaire); }
 .tableau-garder-signe .controle-form { width: 100%; min-height: 44px; margin-bottom: 10px; }
+/* Lot E2-d (31 déc. 2026) : le contour à points, le texte à indices, le partage des signes. */
+.tableau-atelier-contour { display: contents; }
+.tableau-atelier-aide {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface-carte, #ffffff);
+    box-shadow: 0 1px 4px rgba(10, 30, 40, 0.25);
+    font-size: var(--taille-micro);
+}
+.tableau-atelier-bande .travaux-btn-zoom[aria-pressed="true"] { background: var(--accent-primaire); color: var(--texte-sur-accent); }
+.tableau-formule { width: min(560px, 94vw); max-width: 94vw; }
+.tableau-formule .controle-form { width: 100%; min-height: 44px; margin-bottom: 10px; font-size: var(--taille-base); }
+.tableau-formule-outils { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tableau-formule-outils .btn { min-height: 44px; min-width: 44px; }
+.tableau-formule-outils .btn[aria-pressed="true"] { background: var(--accent-primaire); color: var(--texte-sur-accent); }
+.tableau-formule-apercu { display: block; width: 100%; height: 80px; border: 1px solid var(--bordure-claire); border-radius: 6px; background: #ffffff; }
+.signes-partage { padding-bottom: 8px; border-bottom: 1px solid var(--bordure-claire); }
+.signes-licence { flex: 1 1 100%; margin: 0; color: var(--texte-secondaire); font-size: var(--taille-micro); }
+.signes-categorie-exporter { min-height: 44px; margin-left: auto; }
 /* Lot C3 (28 déc. 2026) : les vidéos posées sur un tableau (js/tableau-blanc-video.js). L'élément <video> est à sa place
    dans l'ordre des couches, sous le surligneur et l'encre ; ses commandes sont au-dessus de tout, à la taille du doigt. */
 .tableau-videos {

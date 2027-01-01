@@ -162,10 +162,23 @@ function vignette(signe, cote) {
     if (!ctx) return canevas;
     var b = S.boite(signe), large = Math.max(1, b[2] - b[0]), haut = Math.max(1, b[3] - b[1]);
     var k = Math.min((cote - 8) / large, (cote - 8) / haut, 1.5) * densite;
-    ctx.translate(canevas.width / 2, canevas.height / 2);
-    ctx.scale(k, k);
-    ctx.translate(-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2);
-    S.peindre(ctx, signe);
+    var peindre = function () {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canevas.width, canevas.height);
+        ctx.translate(canevas.width / 2, canevas.height / 2);
+        ctx.scale(k, k);
+        ctx.translate(-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2);
+        S.peindre(ctx, signe);
+    };
+    peindre();
+    // Lot E2-d : l'image d'un emoji ou d'un SVG se décode après coup ; la vignette se repeint quand elle arrive.
+    var I = window.TableauBlancPiecesImages;
+    if (I && I.enAttente()) {
+        var finir = I.ecouter(function () {
+            peindre();
+            if (!I.enAttente()) finir();
+        });
+    }
     return canevas;
 }
 
@@ -396,6 +409,9 @@ function monterLaBande() {
     });
     var lignes = menuDesLignes();
     bande.appendChild(lignes);
+    // Lot E2-d : « Autres pièces » (emoji, image SVG, texte à indices, contour à points) et le groupe du contour.
+    var autres = window.TableauBlancAtelierUI.monter();
+    bande.appendChild(autres.menu);
     var grouper = bouton('travaux-btn-zoom', MOTS.grouper, 'tableauBlancPalette.grouper');
     grouper.id = 'model-atelier-grouper';
     grouper.title = MOTS.bulleGrouper;
@@ -419,7 +435,7 @@ function monterLaBande() {
     cacher.id = 'model-atelier-cacher';
     cacher.title = MOTS.bulleCacher;
     var absents = menuDesAbsents();
-    [grouper, degrouper, poignees, plus, moins, cacher, absents, signe, schema, quitter].forEach(function (b) { bande.appendChild(b); });
+    [autres.groupe, grouper, degrouper, poignees, plus, moins, cacher, absents, signe, schema, quitter].forEach(function (b) { bande.appendChild(b); });
     // La barre des étapes (posée sur le tableau par js/tableau-blanc-menu.js) vient dans la bande, après « Supprimer
     // l'étape » : dans l'atelier le haut est pris, et le bas de la scène peut passer sous l'écran.
     var barre = document.getElementById(ID_BARRE_ETAPES);
@@ -427,6 +443,7 @@ function monterLaBande() {
     cadre.zone.appendChild(bande);
     window.travauxUI.configurerMenuDeroulant(absents.firstChild, absents.lastChild);
     window.travauxUI.configurerMenuDeroulant(lignes.firstChild, lignes.lastChild);
+    window.travauxUI.configurerMenuDeroulant(autres.menu.firstChild, autres.menu.lastChild);
     window.travauxUI.configurerMenuDeroulant(poignees.firstChild, poignees.lastChild);
 }
 
@@ -488,6 +505,7 @@ function marquerAtelier(moteur) {
     });
     marquerLaPoignee(moteur);
     marquerLesEtapes(moteur);
+    window.TableauBlancAtelierUI.marquer(moteur);
 }
 
 function poserPiece(sorte) {
@@ -626,6 +644,7 @@ function surFermeture() {
     var barre = document.getElementById(ID_BARRE_ETAPES), sur = document.getElementById('model-tableau-sur');
     if (bande && barre && sur && bande.contains(barre)) sur.insertBefore(barre, sur.firstChild);
     if (bande) bande.remove();
+    window.TableauBlancAtelierUI.demonter();
     document.querySelectorAll('.tableau-en-atelier').forEach(function (el) { el.classList.remove('tableau-en-atelier'); });
     etat.moteur = null;
     etat.atelier = false;

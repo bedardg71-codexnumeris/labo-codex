@@ -85,6 +85,7 @@ function creer(env) {
     var D = function () { return window.annotationDessin; };
     var R = function () { return window.TableauBlancReglages; };
     var E = function () { return window.TableauBlancEtapes; };
+    var K = function () { return window.TableauBlancContour; };
     var outils = function () { return window.travauxOutils; };
     var scene = env.scene;
 
@@ -94,6 +95,8 @@ function creer(env) {
     var forme = null;       // la forme en train d'être glissée
     var polygone = null;    // le polygone que l'on trace : { sommets, apercu, color, lineWidth, trait }, en unités du tableau
     var rectangle = null;   // le rectangle de sélection en cours : [x1, y1, x2, y2]
+    var contour = null;     // lot E2-d, le contour à points que l'on trace : { pts: [six nombres par point, unités du tableau], tige }
+    var retouche = null;    // lot E2-d, le contour dont on retouche les points : { id, i (le point courant) }
     var editeur = null;     // { zone, coins, objet (texte rouvert) | null, x, y, taille, largeur (0 : celle du texte) }
     var ctxMesure = document.createElement('canvas').getContext('2d');
 
@@ -192,6 +195,8 @@ function creer(env) {
         if (C.estLigne(o)) return [ici({ bout: 1, x: o.x1, y: o.y1 }), ici({ bout: 2, x: o.x2, y: o.y2 })];
         // Une ligne posée seule : ses deux bouts et sa courbure, rien d'autre (lot E2-b).
         if (C.estSigne(o) && R().ligneSeule(o)) return R().poignees(o);
+        // Lot E2-d : pendant la retouche d'un contour, ses points et rien d'autre.
+        if (retoucheDe(o)) return K().poignees(o, retouche.i);
         var b = C.boiteDe(o, mesurer);
         var poignees = COINS.map(function (c, i) { return ici({ coin: i, x: b[c[0]], y: b[c[1]] }); });
         if (!C.estSigne(o)) return poignees;
@@ -649,6 +654,7 @@ function creer(env) {
 
     /** « Annuler » pendant le tracé retire le dernier sommet. Rend faux si aucun polygone ne se trace. */
     function retirerSommet() {
+        if (contour) return retirerPoint();
         if (!polygone) return false;
         polygone.sommets.pop();
         polygone.apercu = null;
@@ -659,6 +665,7 @@ function creer(env) {
 
     /** Laisse tomber le polygone non fermé. Rend faux s'il n'y en avait pas. */
     function abandonnerPolygone() {
+        if (contour) { contour = null; traceChange(); return true; }
         if (!polygone) return false;
         polygone = null;
         traceChange();
@@ -687,6 +694,114 @@ function creer(env) {
         ctx.arc(p.sommets[0].x, p.sommets[0].y, POIGNEE / z, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+    }
+
+    /* ----- le contour à points (lot E2-d) : toucher pose un angle, glisser tire une courbe ----- */
+
+    /** Le contour pris seul dont on retouche les points ; sinon null (la retouche s'éteint dès qu'on prend autre chose). */
+    function retoucheDe(o) {
+        return retouche && selection.length === 1 && selection[0] === o && o.id === retouche.id && K().estContour(o) ? retouche : null;
+    }
+
+    /** « Contour à points » : le prochain toucher pose le premier point. */
+    function tracerUnContour() {
+        validerTexte();
+        abandonnerPolygone();
+        deselectionner();
+        contour = { pts: [], tige: null };
+        traceChange();
+        return true;
+    }
+
+    /** Le tracé devient un signe, pris. `ferme` : en surface. Moins de deux points : rien n'est posé. */
+    function finirLeContour(ferme) {
+        if (!contour) return false;
+        var pts = contour.pts;
+        contour = null;
+        var signe = K().signeDe(pts, !!ferme && pts.length >= 18, env.idNeuf());
+        traceChange();
+        if (!signe) return false;
+        var fait = noter(C.ajouter(env.objets(), [signe]));
+        if (fait) prendre([signe]);
+        return fait;
+    }
+
+    /** Un contact se lève : un point de plus. Sur le premier point, le contour se ferme ; sur le dernier, il se termine. */
+    function poserPoint(g) {
+        var pts = contour.pts, n = pts.length / 6, x = Math.round(g.m[0] * 10) / 10, y = Math.round(g.m[1] * 10) / 10;
+        var pres = g.source === 'touch' ? FERMETURE_DOIGT : FERMETURE;
+        contour.tige = null;
+        if (n >= 3 && ecartEcran({ x: x, y: y }, { x: pts[0], y: pts[1] }) <= pres) { finirLeContour(true); return; }
+        if (n >= 2 && ecartEcran({ x: x, y: y }, { x: pts[pts.length - 6], y: pts[pts.length - 5] }) <= pres) { finirLeContour(false); return; }
+        if (n >= K().POINTS_MAX) { finirLeContour(false); return; }
+        // Un vrai glisser tire les deux tiges du point, à l'opposé l'une de l'autre : une courbe lisse.
+        var dx = g.loin && g.fin ? Math.round((g.fin[0] - g.m[0]) * 10) / 10 : 0, dy = g.loin && g.fin ? Math.round((g.fin[1] - g.m[1]) * 10) / 10 : 0;
+        pts.push(x, y, -dx || 0, -dy || 0, dx, dy);   // jamais « moins zéro »
+        traceChange();
+    }
+
+    function retirerPoint() {
+        contour.pts.splice(-6, 6);
+        contour.tige = null;
+        if (!contour.pts.length) contour = null;
+        traceChange();
+        return true;
+    }
+
+    function peindreLeContour(ctx, z) {
+        var pts = contour.pts.slice(), t = contour.tige;
+        if (t) pts.push(t[0], t[1], t[0] - t[2], t[1] - t[3], t[2] - t[0], t[3] - t[1]);
+        ctx.save();
+        ctx.strokeStyle = ctx.fillStyle = COULEUR_REGLAGE;
+        ctx.lineWidth = 2 / z;
+        if (pts.length >= 12) ctx.stroke(new Path2D(K().chemin(pts, false)));
+        for (var i = 0; i < pts.length; i += 6) {
+            ctx.beginPath();
+            ctx.arc(pts[i], pts[i + 1], (i === 0 ? POIGNEE : POIGNEE * 0.6) / z, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        if (t) { ctx.beginPath(); ctx.moveTo(t[0] * 2 - t[2], t[1] * 2 - t[3]); ctx.lineTo(t[2], t[3]); ctx.stroke(); }
+        ctx.restore();
+    }
+
+    function choisirLePoint(poignee) {
+        if (!poignee.contour || !retouche || retouche.i === poignee.i) return;
+        retouche.i = poignee.i;
+        traceChange();
+    }
+
+    /** « Points » : la retouche du contour pris s'allume ou s'éteint. */
+    function retoucherLeContour(oui) {
+        var o = selection.length === 1 && K().estContour(selection[0]) ? selection[0] : null;
+        retouche = oui !== false && o ? { id: o.id, i: 0 } : null;
+        traceChange();
+        return !!retouche;
+    }
+
+    /** Un geste de la retouche sur le point courant : 'ajouter', 'retirer', 'courber', 'fermer', 'surface'. */
+    function changerLeContour(quoi) {
+        var o = selection[0], r = o ? retoucheDe(o) : null;
+        if (!r || ['ajouter', 'retirer', 'courber', 'fermer', 'surface'].indexOf(quoi) === -1) return false;
+        var fait = changerLaSelection(function (signe) { return K()[quoi](signe, r.i); });
+        if (!fait) return false;
+        var n = K().etat(selection[0]).points;
+        if (quoi === 'ajouter') r.i = r.i + 1;
+        r.i = Math.min(r.i, n - 1);
+        traceChange();
+        return true;
+    }
+
+    /** Ce que la bande montre : le tracé en cours (son nombre de points), le contour pris, la retouche et son point. */
+    function etatDuContour() {
+        var o = selection.length === 1 ? selection[0] : null, r = o ? retoucheDe(o) : null;
+        return { trace: contour ? contour.pts.length / 6 : null, pris: o ? K().etat(o) : null, retouche: !!r, point: r ? r.i : null };
+    }
+
+    /** Le signe pris seul est remplacé par `signe` (même id, même place) : UN geste, qu'Annuler défait. */
+    function remplacerLeSignePris(signe) {
+        if (selection.length !== 1 || !C.estSigne(selection[0]) || !C.estSigne(signe)) return false;
+        var avant = selection[0];
+        return changerLaSelection(function () { return Object.assign(JSON.parse(JSON.stringify(signe)), { id: avant.id }); });
     }
 
     function surOutil() {
@@ -834,6 +949,13 @@ function creer(env) {
      * `terminer` ou `abandonner`.
      */
     function commencer(outil, x, y, source) {
+        if (!contour) return commencerSurLesObjets(outil, x, y, source);
+        // Lot E2-d : un contour se trace ; chaque contact y pose un point, quel que soit l'outil.
+        validerTexte();
+        return { objets: true, type: 'objets', source: source, outil: outil, x: x, y: y, m: env.versTableau(x, y), glisse: false, mode: 'point' };
+    }
+
+    function commencerSurLesObjets(outil, x, y, source) {
         validerTexte();
         finirGlisse();
         var m = env.versTableau(x, y);
@@ -852,6 +974,8 @@ function creer(env) {
         if (poignee && poignee.regle) {
             g.mode = 'regler';
             g.poignee = poignee;
+            // Lot E2-d : le point touché devient le point courant de la retouche, même sans glisser.
+            choisirLePoint(poignee);
             return g;
         }
         if (poignee && poignee.tourne) {
@@ -1016,10 +1140,16 @@ function creer(env) {
     /** La poignée de réglage suit le doigt ; ce que le signe porte ne bouge pas pendant qu'on le règle. */
     function reglerEnMain(g, m, premier) {
         if (premier) prendreEnMain();
-        var regle = R().regle(enMain.avant[0], g.poignee, m[0], m[1], MILIEU_PRES / env.vue().z);
+        var regle = g.poignee.contour ? K().regle(enMain.avant[0], g.poignee, m[0], m[1]) : R().regle(enMain.avant[0], g.poignee, m[0], m[1], MILIEU_PRES / env.vue().z);
         enMain.visee = g.poignee.bout ? R().visee(regle, enMain.cibles, env.vue().z, [g.poignee.bout - 1]) : [];
         tenir([regle], true);
     }
+
+    // Un point ou un sommet que l'on pose : ce qui suit le contact avant qu'il se lève.
+    var SUIT_LE_CONTACT = {
+        point: function (g, m) { if (contour) contour.tige = [g.m[0], g.m[1], m[0], m[1]]; },
+        sommet: function (g, m, x, y) { survol(x, y); }
+    };
 
     function mouvement(g, x, y) {
         var ecart = Math.hypot(x - g.x, y - g.y);
@@ -1031,9 +1161,9 @@ function creer(env) {
         if (g.mode === 'forme') {
             forme.x2 = Math.round(m[0] * 10) / 10;
             forme.y2 = Math.round(m[1] * 10) / 10;
-        } else if (g.mode === 'sommet') {
+        } else if (SUIT_LE_CONTACT[g.mode]) {
             g.fin = m;
-            survol(x, y);
+            SUIT_LE_CONTACT[g.mode](g, m, x, y);
         } else if (g.mode === 'rectangle') {
             rectangle = [g.m[0], g.m[1], m[0], m[1]];
         } else if (g.mode === 'deplacer') {
@@ -1060,6 +1190,7 @@ function creer(env) {
         // et l'outil Texte ne s'ouvrait jamais sur l'iPad (essai de Grégoire, 28 déc.). Seul un vrai glisser n'agit pas.
         if (m === 'poser') { if (!g.loin) poser(g); return; }
         if (m === 'sommet') { poserSommet(g); return; }
+        if (m === 'point') { if (contour) poserPoint(g); return; }
         if (m === 'texte') { if (!g.loin) toucherPourLeTexte(g); return; }
         if (m === 'forme') {
             var f = forme;
@@ -1090,6 +1221,7 @@ function creer(env) {
     function abandonner() {
         forme = null;
         rectangle = null;
+        if (contour) contour.tige = null;
         if (polygone) polygone.apercu = null;   // le polygone reste : deux doigts déplacent le tableau entre deux sommets
         if (enMain) { enMain = null; env.demander({ encre: true }); }
         env.demander({ vif: true });
@@ -1124,7 +1256,7 @@ function creer(env) {
                 ctx.restore();
                 ctx.beginPath();
             }
-            ctx.arc(p.x, p.y, d * 1.25, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, d * (p.courant ? 1.7 : 1.25), 0, Math.PI * 2);   // le point courant d'un contour : plus gros
         } else if (p.tourne) ctx.arc(p.x, p.y, d * 1.3, 0, Math.PI * 2);
         else if (p.bout) ctx.arc(p.x, p.y, d, 0, Math.PI * 2);
         else ctx.rect(p.x - d, p.y - d, d * 2, d * 2);
@@ -1166,6 +1298,7 @@ function creer(env) {
         if (glisse) peindreLeGlissement(ctx);
         if (forme) peindre(ctx, forme);
         if (polygone) peindrePolygone(ctx, z);
+        if (contour) peindreLeContour(ctx, z);
         if (enMain) {
             // Une image ou une vidéo en main, puis ce qui la suit, dans le repère de l'image telle qu'elle est en main.
             enMain.apres.forEach(function (o, i) {
@@ -1190,7 +1323,7 @@ function creer(env) {
             ctx.restore();
             tracerCadre(ctx, rectangle, z);
         }
-        return !!forme || !!polygone || !!rectangle || montres.length > 0;
+        return !!forme || !!polygone || !!contour || !!rectangle || montres.length > 0;
     }
 
     function fermer() {
@@ -1244,7 +1377,14 @@ function creer(env) {
         // Pour les bancs : ce que le geste en cours vise et aligne.
         enMain: function () { return enMain ? { visee: enMain.visee.map(function (o) { return o.id; }), guides: enMain.guides.slice(), suivent: enMain.accroches.length,
             deplaces: enMain.apres.filter(function (o, i) { return i >= enMain.pris && o !== enMain.avant[i]; }).length } : null; },
-        traceUnPolygone: function () { return !!polygone; },
+        traceUnPolygone: function () { return !!polygone || !!contour; },
+        traceUnContour: function () { return !!contour; },
+        tracerUnContour: tracerUnContour,
+        finirLeContour: finirLeContour,
+        retoucherLeContour: retoucherLeContour,
+        changerLeContour: changerLeContour,
+        etatDuContour: etatDuContour,
+        remplacerLeSignePris: remplacerLeSignePris,
         retirerSommet: retirerSommet,
         abandonnerPolygone: abandonnerPolygone,
         survol: survol,

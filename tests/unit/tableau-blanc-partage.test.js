@@ -31,9 +31,10 @@ function monter() {
         removeSync: (k) => cles.delete(k), keysSync: () => [...cles.keys()]
     };
     win = chargerScript('js/partage-schemas.js', { db });
-    ['js/date-en-lettres.js', 'js/tableau-blanc-rangement.js', 'js/tableau-blanc-contenu.js', 'js/tableau-blanc-tableaux.js',
+    // Lot E2-d : le lecteur de signes et ses images, que le rangement d'un tableau reçu consulte.
+    ['js/date-en-lettres.js', 'js/tableau-blanc-signes.js', 'js/tableau-blanc-pieces-images.js', 'js/tableau-blanc-rangement.js', 'js/tableau-blanc-contenu.js', 'js/tableau-blanc-tableaux.js',
         'js/tableau-blanc-bibliotheque.js', 'js/tableau-blanc-partage.js', 'js/partage-validation.js', 'js/partage-format.js']
-        .forEach((f) => chargerScript(f, { db }, win));
+        .forEach((f) => chargerScript(f, { db, atob, btoa, TextEncoder, TextDecoder }, win));
     win.db = db;
     win.crypto = globalThis.crypto;
     win.travauxStockage = {
@@ -286,6 +287,16 @@ describe('partage d\'un tableau · le rangement', () => {
         const contenu = await B.lireContenu(f.id);
         expect(contenu.objets.slice(0, 2).map((o) => o.img)).toEqual(f.images);
         f.images.forEach((id) => { expect(magasin.has(id)).toBe(true); expect(B.lireImages().some((x) => x.id === id)).toBe(true); });
+    });
+
+    it('⭐⛔ lot E2-d : un signe dont l\'image dit « PNG » sans en être un refuse le tableau, et rien n\'est rangé', async () => {
+        const signe = (src) => ({ id: 's', k: 'signe', nom: 'Emoji', x: 0, y: 0, a: 0, s: 1, m: 1, pieces: [{ id: 's.1', t: 'image', w: 72, h: 72, src }] });
+        const faux = 'data:image/png;base64,' + Buffer.from('pas une image').toString('base64');
+        await expect(P.ranger(await paquet([signe(faux), trait]), new Map())).rejects.toThrow(P.MOTS.imageDeSigne);
+        expect(B.lireFiches()).toEqual([]);
+        const vrai = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+        const f = await P.ranger(await paquet([signe(vrai), trait]), new Map());
+        expect((await B.lireContenu(f.id)).objets[0].pieces[0].src).toBe(vrai);
     });
 
     it('⭐ la marge ouverte d\'une vidéo et ce qui y est écrit voyagent', async () => {

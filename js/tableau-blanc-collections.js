@@ -81,7 +81,9 @@ function collections() {
 }
 
 function _ligne(fiche) {
-    return { id: fiche.id, nom: _nom(fiche.nom) || _nom(fiche.signe.nom) || MOTS.sansNom, signe: fiche.signe, fourni: false, schema: !!fiche.schema };
+    var l = { id: fiche.id, nom: _nom(fiche.nom) || _nom(fiche.signe.nom) || MOTS.sansNom, signe: fiche.signe, fourni: false, schema: !!fiche.schema };
+    if (_nom(fiche.auteur)) l.auteur = _nom(fiche.auteur);   // un signe reçu garde le nom de son auteur·e (lot E2-d)
+    return l;
 }
 function _ligneFournie(signe) {
     return { id: signe.id, nom: _nom(signe.nom) || MOTS.sansNom, signe: signe, fourni: true, schema: !!signe.bloc };
@@ -339,6 +341,107 @@ function supprimerCollection(id) {
     });
 }
 
+/* ----- partager (lot E2-d) : ce qui part dans un fichier, ce qui en arrive ----- */
+
+/** Ce qui fait qu'un signe est « déjà là » : son dessin entier, sans son id, son nom ni sa place. */
+function _empreinte(signe) {
+    var c = _copie(signe);
+    delete c.id; delete c.nom; delete c.x; delete c.y;
+    return JSON.stringify(c);
+}
+
+/**
+ * Les signes CRÉÉS (ou reçus) à mettre dans un fichier : un seul (`signe`), ceux d'une catégorie (`categorie`), ceux
+ * des catégories rangées dans une collection (`collection`), ou tous. Les signes fournis par Luciole n'en sont pas :
+ * tout le monde les a. Chaque entrée dit son nom, sa catégorie et sa collection PAR LEUR NOM (les ids ne voyagent pas).
+ * @param {{signe?: string, categorie?: string, collection?: string}} [quoi]
+ * @returns {Array<{nom: string, signe: Object, schema?: boolean, categorie?: string, collection?: string, auteur?: string}>}
+ */
+function aPartager(quoi) {
+    quoi = quoi || {};
+    var R = lireReglages(), categorieDe = {}, nomDeCollection = {};
+    collections().forEach(function (c) { nomDeCollection[c.id] = _nom(c.nom); });
+    R.categories.forEach(function (c) { categorieDe[c.id] = c; });
+    return lireSignes().filter(function (f) {
+        var c = f.schema ? null : categorieDe[f.categorie];
+        if (quoi.signe) return f.id === quoi.signe;
+        if (quoi.categorie === SCHEMAS) return !!f.schema;
+        if (quoi.categorie === MES_SIGNES) return !f.schema && !c;
+        if (quoi.categorie) return !!c && c.id === quoi.categorie;
+        if (quoi.collection) return !!c && c.collection === quoi.collection;
+        return true;
+    }).map(function (f) {
+        var c = f.schema ? null : categorieDe[f.categorie];
+        var e = { nom: _nom(f.nom) || _nom(f.signe.nom) || MOTS.sansNom, signe: f.signe };
+        if (f.schema) e.schema = true;
+        if (c && _nom(c.nom)) {
+            e.categorie = _nom(c.nom);
+            if (c.collection && nomDeCollection[c.collection]) e.collection = nomDeCollection[c.collection];
+        }
+        if (_nom(f.auteur)) e.auteur = _nom(f.auteur);
+        return e;
+    });
+}
+
+/** La catégorie de ce nom dans cette collection, créée au besoin (et sa collection aussi) : son id. `R` est modifié. */
+function _categorieNommee(R, nomCategorie, nomCollection) {
+    var collection = null;
+    if (nomCollection) {
+        var connue = collections().concat(R.collections).filter(function (c) { return _nom(c.nom) === nomCollection; })[0];
+        if (!connue) { connue = { id: _idNeuf('CO_'), nom: nomCollection }; R.collections.push(connue); }
+        collection = connue.id;
+    }
+    var categorie = R.categories.filter(function (c) { return _nom(c.nom) === nomCategorie && (c.collection || null) === collection; })[0];
+    if (!categorie) { categorie = { id: _idNeuf('CT_'), nom: nomCategorie, collection: collection }; R.categories.push(categorie); }
+    return categorie.id;
+}
+
+/**
+ * Range des signes REÇUS d'un fichier, déjà vérifiés et revus (js/tableau-blanc-signes-partage.js). Chacun va dans
+ * la catégorie du même nom, créée au besoin ; un signe déjà là (même dessin) n'est pas doublé. Tout est jugé AVANT la
+ * première écriture : un seul signe refusé, une palette trop pleine, et rien n'est écrit.
+ * @param {Array} entrees - `[{ nom, signe, schema?, categorie?, collection?, auteur? }]`
+ * @returns {{ajoutes: number, doubles: number}|{plein: true}|null} null : refusé, ou en démonstration
+ */
+function recevoir(entrees) {
+    var S = window.TableauBlancSignes, C = window.TableauBlancContenu;
+    if (estEnDemo() || !Array.isArray(entrees)) return null;
+    if (entrees.some(function (e) { return !e || typeof e !== 'object' || !C.estSigne(e.signe) || !!S.refus(e.signe); })) return null;
+    var la = lireSignes(), deja = {}, neufs = [];
+    la.forEach(function (f) { deja[_empreinte(f.signe)] = true; });
+    entrees.forEach(function (e) {
+        var k = _empreinte(e.signe);
+        if (deja[k]) return;
+        deja[k] = true;
+        neufs.push(e);
+    });
+    var bilan = { ajoutes: neufs.length, doubles: entrees.length - neufs.length };
+    if (!neufs.length) return bilan;
+    if (la.length + neufs.length > SIGNES_MAX) return { plein: true };
+    var places = neufs.map(function (e) { return e.schema ? SCHEMAS : MES_SIGNES; });
+    if (neufs.some(function (e) { return !e.schema && _nom(e.categorie); })) {
+        _ecrireReglages(function (R) {
+            neufs.forEach(function (e, i) { if (!e.schema && _nom(e.categorie)) places[i] = _categorieNommee(R, _nom(e.categorie), _nom(e.collection)); });
+        });
+    }
+    var ecrit = _ecrireSignes(function (liste) {
+        neufs.forEach(function (e, i) {
+            var c = _copie(e.signe), milieu = S.centre(c), nom = _nom(e.nom) || _nom(c.nom) || MOTS.sansNom;
+            var fiche = { id: _idNeuf('SG_') + i.toString(36), nom: nom, categorie: places[i], signe: c, dateCreation: new Date().toISOString() };
+            c.x = Math.round((c.x - milieu[0]) * 10) / 10;
+            c.y = Math.round((c.y - milieu[1]) * 10) / 10;
+            delete c.b; delete c.bn;
+            if (e.schema) { c.bloc = 1; fiche.schema = true; } else delete c.bloc;
+            c.nom = nom;
+            c.id = fiche.id;
+            if (_nom(e.auteur)) fiche.auteur = _nom(e.auteur);
+            liste.push(fiche);
+        });
+        return [liste, true];
+    });
+    return ecrit ? bilan : null;
+}
+
 /* ----- la surface de l'atelier ----- */
 
 /** Le contenu laissé sur la surface de l'atelier ; vide si rien n'y est. */
@@ -374,6 +477,8 @@ window.TableauBlancCollections = {
     lireSignes: lireSignes,
     lireReglages: lireReglages,
     garder: garder,
+    aPartager: aPartager,
+    recevoir: recevoir,
     renommerSigne: renommerSigne,
     rangerSigne: rangerSigne,
     deplacerSigne: deplacerSigne,

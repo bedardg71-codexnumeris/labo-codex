@@ -71,6 +71,15 @@ var MOTS = {
         message: function (nom) { return 'La collection \u00ab\u00a0' + nom + '\u00a0\u00bb sera supprim\u00e9e. Ses cat\u00e9gories et leurs signes ne sont pas perdus\u00a0: ils para\u00eetront dans toutes les collections.'; },
         confirmer: 'Supprimer la collection'
     },
+    // Lot E2-d : partager, comme les tampons. Mots à valider (consigne § 9).
+    exporter: 'Exporter',
+    bulleExporterSigne: 'T\u00e9l\u00e9charger ce signe dans un fichier \u00e0 partager',
+    bulleExporterCategorie: 'T\u00e9l\u00e9charger les signes de cette cat\u00e9gorie dans un fichier \u00e0 partager',
+    exporterCollection: 'Exporter la collection',
+    exporterTout: 'Exporter tous mes signes',
+    importer: 'Importer des signes\u2026',
+    licence: 'Les signes partag\u00e9s portent ton nom et la licence CC BY-NC-SA 4.0. Assure-toi d\u2019avoir les droits sur les images que tu y as mises.',
+    par: function (auteur) { return 'par ' + auteur; },
     geste: 'Ranger la palette de signes'
 };
 
@@ -123,6 +132,8 @@ function rangeeDuSigne(ligne, categories) {
     r.dataset.signe = ligne.id;
     r.appendChild(window.TableauBlancPalette.vignette(ligne.signe, 40));
     r.appendChild(creer('span', 'signes-rangee-nom', ligne.nom));
+    // Un signe reçu garde le nom de son auteur·e (lot E2-d).
+    if (ligne.auteur) r.appendChild(creer('span', 'signes-marque signes-auteur', MOTS.par(ligne.auteur)));
     var gestes = creer('span', 'signes-rangee-gestes');
     if (ligne.fourni) gestes.appendChild(bouton(MOTS.retirer, 'retirerSigne', ligne.id));
     else {
@@ -142,6 +153,9 @@ function rangeeDuSigne(ligne, categories) {
         gestes.appendChild(bouton(MOTS.monter, 'deplacerSigne', ligne.id, '-1'));
         gestes.appendChild(bouton(MOTS.descendre, 'deplacerSigne', ligne.id, '1'));
         gestes.appendChild(bouton(MOTS.renommer, 'renommerSigne', ligne.id));
+        var exporter = bouton(MOTS.exporter, 'exporterSigne', ligne.id);
+        exporter.title = MOTS.bulleExporterSigne;
+        gestes.appendChild(exporter);
         gestes.appendChild(bouton(MOTS.supprimer, 'supprimerSigne', ligne.id));
     }
     r.appendChild(gestes);
@@ -185,6 +199,13 @@ function blocDeLaCategorie(categorie, contexte) {
         gestes.appendChild(bouton(MOTS.renommer, 'renommerCategorie', categorie.id));
         gestes.appendChild(bouton(MOTS.supprimer, 'supprimerCategorie', categorie.id));
         tete.appendChild(gestes);
+    }
+    // Lot E2-d : une catégorie qui a des signes créés s'exporte d'un bloc.
+    if (categorie.signes.some(function (l) { return !l.fourni; })) {
+        var exporter = bouton(MOTS.exporter, 'exporterCategorie', categorie.id);
+        exporter.title = MOTS.bulleExporterCategorie;
+        exporter.classList.add('signes-categorie-exporter');
+        tete.appendChild(exporter);
     }
     bloc.appendChild(tete);
     if (!categorie.signes.length) { bloc.appendChild(creer('p', 'signes-vide', MOTS.vide)); return bloc; }
@@ -239,6 +260,26 @@ function enTeteDesCollections(collections) {
     return ligne;
 }
 
+/** Lot E2-d : la ligne du partage. Recevoir un fichier, exporter la collection affichée ou tout ce qu'on a créé. */
+function ligneDuPartage() {
+    var ligne = creer('div', 'signes-collections signes-partage');
+    var importer = bouton(MOTS.importer, 'importer');
+    importer.id = 'signes-fenetre-importer';
+    ligne.appendChild(importer);
+    var fichier = creer('input', 'u-hide');
+    fichier.type = 'file';
+    fichier.id = 'signes-fenetre-fichier';
+    fichier.accept = '.json,application/json';
+    fichier.dataset.geste = 'recevoirFichier';
+    fichier.setAttribute('aria-hidden', 'true');
+    fichier.tabIndex = -1;
+    ligne.appendChild(fichier);
+    ligne.appendChild(bouton(MOTS.exporterCollection, 'exporterCollection', collectionChoisie));
+    ligne.appendChild(bouton(MOTS.exporterTout, 'exporterTout'));
+    ligne.appendChild(creer('p', 'signes-licence', MOTS.licence));
+    return ligne;
+}
+
 /** Redessine le corps de la fenêtre, à la place où l'on était. */
 function afficher() {
     var f = fenetre();
@@ -251,6 +292,7 @@ function afficher() {
     corps.textContent = '';
     if (K().estEnDemo()) corps.appendChild(creer('p', 'signes-demo', MOTS.enDemo));
     corps.appendChild(enTeteDesCollections(collections));
+    corps.appendChild(ligneDuPartage());
     K().palette(collectionChoisie, { toutes: true }).forEach(function (c) { corps.appendChild(blocDeLaCategorie(c, contexte)); });
     var retires = K().retiresDe(collectionChoisie);
     if (retires.length) corps.appendChild(blocDesRetires(retires));
@@ -308,6 +350,20 @@ var GESTES = {
     renommerSigne: async function (el) {
         var nom = await demanderNom(MOTS.saisie.renommerSigne, nomDuSigne(el.dataset.id));
         if (nom) apres(K().renommerSigne(el.dataset.id, nom), K().CLE_SIGNES);
+    },
+    exporterSigne: function (el) { window.TableauBlancSignesPartage.exporter({ signe: el.dataset.id }, nomDuSigne(el.dataset.id)); },
+    exporterCategorie: function (el) { window.TableauBlancSignesPartage.exporter({ categorie: el.dataset.id }, nomDeLaCategorie(el.dataset.id)); },
+    exporterCollection: function (el) { window.TableauBlancSignesPartage.exporter({ collection: el.dataset.id }, nomDeLaCollection(el.dataset.id)); },
+    exporterTout: function () { window.TableauBlancSignesPartage.exporter({}, ''); },
+    importer: function () { var f = document.getElementById('signes-fenetre-fichier'); if (f) f.click(); },
+    recevoirFichier: async function (el) {
+        var fichier = el.files && el.files[0];
+        el.value = '';   // le même fichier peut être choisi de nouveau
+        if (!fichier) return;
+        var bilan = await window.TableauBlancSignesPartage.importer(fichier);
+        if (!bilan || !fenetre()) return;
+        afficher();
+        if (window.TableauBlancPalette) window.TableauBlancPalette.rafraichir();
     },
     supprimerSigne: async function (el) {
         if ((await confirmer(MOTS.supprimerSigne, nomDuSigne(el.dataset.id))) === true) apres(K().retirerSigne(el.dataset.id), K().CLE_SIGNES);

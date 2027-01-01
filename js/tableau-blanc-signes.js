@@ -29,6 +29,12 @@
        faisceau  o (demi-ouverture, degrés), l (longueur)   deux lignes depuis l'origine (cadrage, lumière)
        angle     v (degrés)                                 deux côtés, un arc et sa mesure
        porte     w, o (ouverture)        fenetre  w        mur  w        corps        tete  co (coiffe)
+       image     w, h, src (lot E2-d)                       une image d'UN SEUL BLOC, centrée : un emoji figé en PNG à la
+                 saisie, ou une image SVG nettoyée à l'entrée. `src` est une adresse `data:` ; elle se peint
+                 comme une image (rien ne s'y exécute), jamais décomposée, ses couleurs ne changent pas.
+                 Le décodage et le nettoyage : js/tableau-blanc-pieces-images.js.
+       Un `dessin` qui porte `pts` est un CONTOUR À POINTS (lot E2-d, js/tableau-blanc-contour.js) : `pts` garde ses
+       points pour la retouche, `d` en est le tracé.
    Les couleurs : `c` (le plein d'une forme, le tracé d'une ligne ; 'none' : sans plein), `b` et `eb` (la couleur et
    l'épaisseur du bord d'une forme pleine ; `eb: 0` : sans bord), `tb` (les tirets du bord), `e` (l'épaisseur d'un tracé).
    LES RÉGLAGES ET L'ACCROCHAGE (lot E2-b ; js/tableau-blanc-reglages.js les lit, ce module les GARDE) :
@@ -58,11 +64,13 @@ var BORD = 1.6;                 // l'épaisseur du bord d'une forme pleine, sans
 var POLICE = 'Luciole, Verdana, sans-serif';
 var PETIT = 0.66;               // la taille d'un indice ou d'un exposant, en part de celle du texte
 var DECALAGE = { n: 0, b: 0.2, h: -0.36 };
-var SORTES = ['groupe', 'rect', 'ellipse', 'tri', 'dessin', 'ligne', 'trait', 'texte', 'faisceau', 'angle', 'porte', 'fenetre', 'mur', 'corps', 'tete'];
-var NOMS = { rect: 'Rectangle', ellipse: 'Ovale', tri: 'Triangle', dessin: 'Dessin', trait: 'Trait', ligne: 'Ligne', texte: 'Texte', faisceau: 'Faisceau', angle: 'Angle', porte: 'Porte', fenetre: 'Fen\u00eatre', mur: 'Mur', corps: '\u00c9paules', tete: 'T\u00eate', groupe: 'Signe' };
+var SORTES = ['groupe', 'rect', 'ellipse', 'tri', 'dessin', 'ligne', 'trait', 'texte', 'faisceau', 'angle', 'porte', 'fenetre', 'mur', 'corps', 'tete', 'image'];
+var NOMS = { image: 'Image', rect: 'Rectangle', ellipse: 'Ovale', tri: 'Triangle', dessin: 'Dessin', trait: 'Trait', ligne: 'Ligne', texte: 'Texte', faisceau: 'Faisceau', angle: 'Angle', porte: 'Porte', fenetre: 'Fen\u00eatre', mur: 'Mur', corps: '\u00c9paules', tete: 'T\u00eate', groupe: 'Signe' };
 
 // Ce qu'un fichier reçu peut porter (js/tableau-blanc-partage.js) : au-delà, il est refusé.
-var LIMITES = { pieces: 3000, profondeur: 8, nombre: 1e6, chemin: 6000, texte: 300, points: 6000, etapes: 60 };
+var LIMITES = { pieces: 3000, profondeur: 8, nombre: 1e6, chemin: 6000, texte: 300, points: 6000, etapes: 60, source: 280000 };
+// La seule adresse qu'une image peut porter : des données, PNG ou SVG, dans l'objet même. Jamais un lien.
+var MOTIF_SOURCE = /^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/]+={0,2}$/;
 var MOTIF_CHEMIN = /^[MLHVCQAZ0-9eE .,\-]*$/;
 var MOTIF_COULEUR = /^(none|transparent|#[0-9a-fA-F]{3,8})$/;
 
@@ -277,7 +285,8 @@ var BOITES = {
     fenetre: function (p) { var w = nombre(p.w, 200); return [-w / 2 - 14, -18, w / 2 + 14, 18]; },
     mur: function (p) { var w = nombre(p.w, 220); return [-w / 2, -18, w / 2, 18]; },
     corps: function () { return [-18, -63, 29, 63]; },
-    tete: function () { return [-39, -32, 43, 32]; }
+    tete: function () { return [-39, -32, 43, 32]; },
+    image: function (p) { return _boiteCentree(p, 0); }
 };
 
 function _calculerLaBoite(p, avecHors) {
@@ -534,20 +543,28 @@ function _refusDuTexte(v, nom, max) {
  * Aucun champ n'échappe aux bornes, même un champ que cette version ne lit pas : un nombre fini, un oui/non, un texte
  * borné ou une liste bornée de nombres. Une clé interne (`_…`) et tout autre objet sont refusés.
  */
+/** Un champ quelconque, dans ses bornes : une phrase de refus, ou null. */
+function _refusDuChamp(k, v) {
+    if (k.charAt(0) === '_' || k.length > 20) return 'champ refus\u00e9';
+    if (k === 'pieces' || k === 'ne' || typeof v === 'boolean') return null;
+    if (k === 'src') return sourceRefusee(v) ? 'image refus\u00e9e' : null;
+    if (typeof v === 'number') return !isFinite(v) || Math.abs(v) > LIMITES.nombre ? 'nombre refus\u00e9 (' + k + ')' : null;
+    if (typeof v === 'string') return v.length > LIMITES.chemin ? 'texte refus\u00e9 (' + k + ')' : null;
+    return Array.isArray(v) ? _refusDeLaListe(v, k, LIMITES.points) : 'champ refus\u00e9 (' + k + ')';
+}
+
 function _refusDesChamps(o) {
     var cles = Object.keys(o);
     if (cles.length > 40) return 'trop de champs';
     for (var i = 0; i < cles.length; i++) {
-        var k = cles[i], v = o[k];
-        if (k.charAt(0) === '_' || k.length > 20) return 'champ refus\u00e9';
-        if (k === 'pieces' || k === 'ne' || typeof v === 'boolean') continue;
-        if (typeof v === 'number') { if (!isFinite(v) || Math.abs(v) > LIMITES.nombre) return 'nombre refus\u00e9 (' + k + ')'; continue; }
-        if (typeof v === 'string') { if (v.length > LIMITES.chemin) return 'texte refus\u00e9 (' + k + ')'; continue; }
-        if (Array.isArray(v)) { var r = _refusDeLaListe(v, k, LIMITES.points); if (r) return r; continue; }
-        return 'champ refus\u00e9 (' + k + ')';
+        var r = _refusDuChamp(cles[i], o[cles[i]]);
+        if (r) return r;
     }
     return null;
 }
+
+/** L'adresse d'une image : des données PNG ou SVG en base64, bornées. Tout le reste (un lien, un autre type) est refusé. */
+function sourceRefusee(v) { return typeof v !== 'string' || v.length > LIMITES.source || !MOTIF_SOURCE.test(v); }
 
 function _refusDeLIdentite(p) {
     if (typeof p.id !== 'string' || !p.id || p.id.length > 80) return 'identifiant de pi\u00e8ce attendu';
@@ -593,6 +610,7 @@ function _refusDuDessin(p) {
     if (p.d !== undefined && (typeof p.d !== 'string' || !MOTIF_CHEMIN.test(p.d))) return 'chemin refus\u00e9';
     if (_couleurRefusee(p.c) || _couleurRefusee(p.b)) return 'couleur refus\u00e9e';
     if (p.t === 'ligne' && !estLigne(p)) return 'ligne sans ses deux bouts';
+    if ((p.t === 'image') !== (p.src !== undefined)) return p.t === 'image' ? 'image sans source' : 'image refusée';
     return null;
 }
 
@@ -619,6 +637,7 @@ function _refusDeLaPiece(p, profondeur, compte) {
 function _refusDuSchema(signe) {
     if (signe.b !== undefined && (typeof signe.b !== 'string' || signe.b.length > 80)) return 'sch\u00e9ma d\u2019origine refus\u00e9';
     if (signe.etapes !== undefined && !nombreDEtapes(signe)) return 'nombre d\u2019\u00e9tapes refus\u00e9';
+    if (signe.src !== undefined) return 'image refus\u00e9e';
     return null;
 }
 
@@ -834,7 +853,13 @@ var PEINTRES = {
     },
     mur: function (ctx, p) { var c = nombre(p.w, 220); ctx.fillStyle = p.c || NOIR; ctx.fillRect(-c / 2, -4, c, 8); },
     corps: function (ctx, p) { _peindreLeCorps(ctx, p); },
-    tete: function (ctx, p) { _peindreLaTete(ctx, p); }
+    tete: function (ctx, p) { _peindreLaTete(ctx, p); },
+    // Lot E2-d : rien tant que l'image n'est pas décodée ; le module des images redemande alors une peinture.
+    image: function (ctx, p) {
+        var I = window.TableauBlancPiecesImages, img = I ? I.imageDe(p.src) : null;
+        var w = Math.abs(nombre(p.w, 0)), h = Math.abs(nombre(p.h, 0));
+        if (img && w && h) ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    }
 };
 
 /**
@@ -896,6 +921,7 @@ window.TableauBlancSignes = {
     sansEtapes: sansEtapes,
     copie: copie,
     refus: refus,
+    sourceRefusee: sourceRefusee,
     compter: compter,
     peindre: peindre
 };

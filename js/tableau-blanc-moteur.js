@@ -122,6 +122,8 @@ function creer(scene, options) {
     var vuePeinte = null;           // la vue du dernier redessin de l'encre (pour la faire glisser)
     var minuterieGlisse = 0;
     var ferme = false;
+    // Lot E2-d : une image d'un signe (emoji, SVG) vient d'être décodée : ce qui la porte se repeint.
+    var plusDImages = window.TableauBlancPiecesImages ? window.TableauBlancPiecesImages.ecouter(function () { demander({ encre: true, vif: true }); }) : function () {};
     var ecritCache = false;         // « Cacher ce qui est écrit » : seules les images sont peintes ; jamais gardé
 
     var chemins = typeof WeakMap === 'function' ? new WeakMap() : null;
@@ -812,8 +814,10 @@ function creer(scene, options) {
             pointer(e, e);
             return;
         }
-        var pourLesObjets = window.TableauBlancObjets.prend(outil);
-        if (neFaitQueDeplacer(outil, x, y)) {
+        // Lot E2-d : un contour à points se trace quel que soit l'outil de la barre.
+        var contourTrace = objets.traceUnContour();
+        var pourLesObjets = contourTrace || window.TableauBlancObjets.prend(outil);
+        if (!contourTrace && neFaitQueDeplacer(outil, x, y)) {
             commencerDeplacement(e, x, y, source);
             return;
         }
@@ -1365,6 +1369,7 @@ function creer(scene, options) {
         abandonnerGeste();
         objets.fermer();
         ferme = true;
+        plusDImages();
         pointeurs.fermer();
         if (videos) videos.fermer();
         memoire.fermer();
@@ -1433,6 +1438,15 @@ function creer(scene, options) {
         decrocherSelection: function () { return changerLesSignes('decrocher'); },
         poigneeDuSignePris: function () { return objets.poigneeDuSignePris(); },
         donnerPoignee: function (sorte) { return changerLesSignes('donnerPoignee', sorte); },
+        /** Lot E2-d, le contour à points : le tracer, le finir, retoucher ses points. */
+        contour: function () { return objets.etatDuContour(); },
+        tracerUnContour: function () { return changerLesSignes('tracerUnContour'); },
+        finirLeContour: function (ferme) { return changerLesSignes('finirLeContour', ferme); },
+        abandonnerLeContour: function () { terminerGeste(); return objets.abandonnerPolygone(); },
+        retoucherLeContour: function (oui) { return changerLesSignes('retoucherLeContour', oui); },
+        changerLeContour: function (quoi) { return changerLesSignes('changerLeContour', quoi); },
+        /** Lot E2-d : le signe pris seul, réécrit (le texte d'une pièce). */
+        remplacerLeSignePris: function (signe) { return changerLesSignes('remplacerLeSignePris', signe); },
         gesteEnMain: function () { return objets.enMain(); },
         poserImages: poserImages,
         poserVideo: poserVideo,
