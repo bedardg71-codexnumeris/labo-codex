@@ -210,3 +210,57 @@ test('Préparer : un redessin ne vide pas le champ Étudiant·e en cours de sais
 
     expect(erreurs, erreurs.join(' | ')).toEqual([]);
 });
+
+// #1429 (31 déc. 2026) : choisir la production redessine tout « Préparer » 0,2 à 0,8 s plus tard, bouton « Importer »
+// compris. Un appui commencé avant ce redessin et levé après ne rendait aucun clic : la fenêtre de confirmation ne
+// venait pas. Le redessin attend maintenant la fin de l'appui (`_appuiDansPreparer`, js/travaux-ui.js).
+// L'essai appuie aussitôt la production choisie et lève 900 ms plus tard : le redessin tombe toujours dans l'appui.
+// BREAK-TEST (31 déc.) : sur l'arbre d'avant le correctif, « la fenêtre de confirmation vient » est ROUGE.
+test('Préparer : « Importer » touché aussitôt la production choisie, le clic compte', async ({ page }) => {
+    test.setTimeout(240000);
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await magasinDeCopiesDuBanc(page);
+    await ouvrirEspaceVide(page, 1180);
+    await mettreLaClasseEnPlace(page);
+    await page.evaluate(() => {
+        const gc = db.getSync('groupeCoursActif', null);
+        db.setSync(cle('productions'), [{ id: 'PROD_banc_1429', titre: 'Journal fictif', type: 'travail', ponderation: 100, coursId: gc && gc.coursId, dansBibliotheque: true }]); // security-ok: fixture de test
+    });
+    await fermerLeRappel(page);
+    await ouvrirPreparer(page);
+
+    const dt = await page.evaluateHandle(async () => {
+        const c = document.createElement('canvas');
+        c.width = 300; c.height = 390;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 300, 390);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+        const d = new DataTransfer();
+        d.items.add(new File([blob], 'IMG_0103.png', { type: 'image/png', lastModified: Date.UTC(2026, 11, 31, 15) }));
+        return d;
+    });
+    await page.dispatchEvent('#travaux-drop-zone', 'drop', { dataTransfer: dt });
+    await expect(page.locator('.pipeline-col-originaux .pipeline-fichier-ligne')).toHaveCount(1);
+
+    // Le redessin propre au dépôt (vignette prête) est passé quand « Préparer » ne change plus depuis 1 s.
+    await page.evaluate(() => new Promise((fin) => {
+        const zone = document.getElementById('evaluations-contenu-import');
+        let t = setTimeout(pose, 1000);
+        const o = new MutationObserver(() => { clearTimeout(t); t = setTimeout(pose, 1000); });
+        function pose() { o.disconnect(); fin(); }
+        o.observe(zone, { childList: true, subtree: true });
+    }));
+
+    const IMPORTER = '[data-action="travauxUI.appliquerEtImporter"]';
+    await page.locator(IMPORTER).scrollIntoViewIfNeeded();
+    const b = await page.locator(IMPORTER).boundingBox();
+    await page.evaluate((s) => document.querySelector(s).setAttribute('data-banc-ancien', '1'), IMPORTER);
+    await page.selectOption('.pipeline-production-selecteur select', 'PROD_banc_1429');
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { delay: 900 });
+
+    await expect(page.locator('.modal-overlay.actif'), 'la fenêtre de confirmation vient').toContainText('Journal fictif');
+    // Le redessin remis à plus tard a bien lieu, une fois l'appui levé : le bouton est neuf.
+    await expect.poll(() => page.evaluate((s) => document.querySelector(s).getAttribute('data-banc-ancien'), IMPORTER), { message: 'le redessin remis a lieu après le lever' }).toBeNull();
+    expect(erreurs, erreurs.join(' | ')).toEqual([]);
+});

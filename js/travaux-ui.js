@@ -2655,8 +2655,32 @@
         _rafraichirTimer = setTimeout(_rafraichirPipelineUIImpl, 150);
     }
 
+    // #1429 (31 déc. 2026) : ce redessin remplace tout « Préparer », boutons compris. Il tombe 0,2 à 0,8 s après le choix
+    // de la production : un appui sur « Importer » commencé avant et levé après ne trouvait plus son bouton, et le
+    // navigateur ne rendait aucun clic. Tant qu'un appui est en cours dans « Préparer », le redessin attend le lever.
+    let _appuiDansPreparer = false;
+    let _redessinRemis = false;
+
+    function _finDeLAppuiDansPreparer() {
+        if (!_appuiDansPreparer) return;
+        _appuiDansPreparer = false;
+        if (!_redessinRemis) return;
+        _redessinRemis = false;
+        // Après le clic que ce lever déclenche, pas avant : le bouton doit encore être là pour le recevoir.
+        setTimeout(rafraichirPipelineUI, 0);
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+        const cible = e.target;
+        _appuiDansPreparer = !!(cible && cible.closest && cible.closest('#evaluations-contenu-import'));
+    }, true);
+    document.addEventListener('pointerup', _finDeLAppuiDansPreparer, true);
+    document.addEventListener('pointercancel', _finDeLAppuiDansPreparer, true);
+    window.addEventListener('blur', _finDeLAppuiDansPreparer);
+
     function _rafraichirPipelineUIImpl() {
         _rafraichirTimer = null;
+        if (_appuiDansPreparer) { _redessinRemis = true; return; }
         const queue = travauxImport.obtenirFileDAttente();
         if (fichierSelectionneIndex >= queue.length) fichierSelectionneIndex = -1;
 
