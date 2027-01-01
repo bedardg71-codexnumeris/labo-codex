@@ -29,6 +29,7 @@ export const BANCS_D_AVANT_LE_TRI = [
     'bulle-sur-telephone-2026-11-09',
     'carte-aide-materiel-2026-11-13',
     'codex-de-depart-2026-11-20',
+    'demo-deja-ouverte-troisieme-groupe-2026-11-23',
     'demo-par-standards-2026-11-22',
     'deux-temps-modeles-2026-11-13',
     'deux-temps-modelisation-2026-11-12',
