@@ -305,9 +305,11 @@ describe('#522 lot 3b · C — la course ne peut pas se rouvrir en silence', () 
     // une autre grille (`copierCartouchePourGrille`), écrite par la file sous la grille choisie.
     // ↻ #469 (1.305, 27 déc. 2026) : treize → douze. La douzième partie est la RÉPARATION de forme
     // d'`obtenirCartouchesGrille`, retirée avec la fonction : plus rien ne l'appelait.
-    it('C.b les douze écritures-modifications passent par la file', () => {
+    // ↻ #629 (31 déc. 2026) : douze → treize. La treizième écrit, sous la copie d'une grille dupliquée, les
+    // cartouches de sa source (`emporterCartouchesDeGrille`), par la file, dans une clé neuve.
+    it('C.b les treize écritures-modifications passent par la file', () => {
         const n = (lire('js/cartouches.js').match(/(?:db\.modifier|modifierEtAnnoncer)\(\s*(?:cle\()?\s*[`']cartouches_/g) || []).length;
-        expect(n, 'lot 3b, lot 4 et les conversions antérieures, moins la bascule retirée par #864, plus le nom (lot E1), moins les deux imports morts (#467), moins importerDepuisMarkdown et importerPartiel (#469, 12 oct.), plus la copie pour une autre grille (#1153), moins la réparation d\'obtenirCartouchesGrille (#469, 27 déc.)').toBe(12);
+        expect(n, 'lot 3b, lot 4 et les conversions antérieures, moins la bascule retirée par #864, plus le nom (lot E1), moins les deux imports morts (#467), moins importerDepuisMarkdown et importerPartiel (#469, 12 oct.), plus la copie pour une autre grille (#1153), moins la réparation d\'obtenirCartouchesGrille (#469, 27 déc.), plus les cartouches qui suivent une grille dupliquée (#629)').toBe(13);
     });
 
     it('C.c la seule écriture directe restante du dépôt est NOMMÉE, et sa raison tient', () => {

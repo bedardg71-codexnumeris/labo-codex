@@ -581,6 +581,8 @@
 
         if (!copieCreee) return;
         if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(d.prefixeId || 'duplication');   // lot F : geste hors témoin (Dupliquer)
+        // #629 : ce qui suit la copie (les cartouches d'une grille), une fois la copie écrite et avant tout rendu.
+        if (typeof d.apresEcriture === 'function') await d.apresEcriture(copieCreee);
 
         // ⚠ HORS de la section critique, et il faut que ça le reste : ces trois
         // rappels touchent l'UI (rafraîchissement, chargement du formulaire,
@@ -619,6 +621,7 @@
      * @param {Function} d.forgerProvenance  - (source) => objet `inspireDe`
      * @param {Function} [d.siIntrouvable]   - () => void, message d'absence
      * @param {Function} [d.retoucherCopie]  - (copie, source) => void, en fin de course
+     * @param {Function} [d.apresEcriture]   - (copie) => Promise, après l'écriture et avant le rendu (#629)
      * @param {Function} [d.rafraichirUI]    - () => void
      * @returns {Object|null} la copie écrite, ou null si la source est absente
      */
@@ -679,6 +682,8 @@
         }
         if (!copieCreee) return null;
         if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(d.prefixeId || 'duplication');   // lot F : geste hors témoin (Dupliquer)
+        // #629 : ce qui suit la copie (les cartouches d'une grille), une fois la copie écrite et avant tout rendu.
+        if (typeof d.apresEcriture === 'function') await d.apresEcriture(copieCreee);
 
         if (typeof d.rafraichirUI === 'function') await d.rafraichirUI();
         return copieCreee;
