@@ -1,12 +1,10 @@
-# Rapport d'étape : verdict WebKit de la 1.319.0 — SUSPENDU par la garde de mémoire, aucun rouge
+# Rapport final : verdict WebKit de la 1.319.0 — VERT
 
-Écrit le 1er janv. 2027, 0 h 20, complété à 0 h 33 (heure du Mac), par la session de Claude Code du Mac. Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.319.0.md`.
+Écrit le 1er janv. 2027 (heure du Mac) par la session de Claude Code du Mac. Remplace le rapport d'étape (`abdaae8b2`). Mandat : `plans de travail/MANDAT-2026-12-31-assemblage-1.319.0.md`.
 
-**Sommet en cours de jugement : `fdbe116a2a788b22c0e139d308e6cd2f1db3ecfd`. 33 demi-morceaux sur 40 joués : 2 685 verts, 6 verts au second essai, 0 rouge, 70 sautés.** Aucun jeton n'est écrit : ce n'est PAS un verdict vert.
+**Sommet jugé : `fdbe116a2a788b22c0e139d308e6cd2f1db3ecfd`. 40 demi-morceaux sur 40, 3 161 essais : 3 154 verts, 7 verts au second essai, 0 rouge, 96 sautés.** Jugé à 1 h 59, code 0. Le jeton est écrit dans `../labo-codex-1.319.0` (non versionné) ; il ne vaut que pour ce sommet.
 
-Restent 17b, 18a, 18b, 19a, 19b, 20a et 20b. La mémoire libre est à 69 % après le 17a et n'est pas remontée en dix minutes ; la garde est à 70 %. Arrêt, comme à la 1.313.0.
-
-**Pour reprendre** : redémarrage du Mac par Grégoire, puis les sept demi-morceaux qui restent, puis le jugement. L'état des 33 premiers est gardé. **Ne rien pousser sur `assemblage/1.319.0-2026-12-31` d'ici là** : un nouveau sommet remet le verdict à zéro.
+Après le jugement, `je-regarde-recevoir`, B · 1180 × 820, rejoué six fois sans reprise : 6 verts sur 6 (§ 5).
 
 Rien n'est poussé sur `main` ni sur la branche d'assemblage, rien n'est fusionné ni mis en ligne.
 
@@ -14,10 +12,10 @@ Rien n'est poussé sur `main` ni sur la branche d'assemblage, rien n'est fusionn
 
 | Mesure | Valeur |
 |---|---|
-| Dernier redémarrage | 31 déc., 20 h 50 min 21 s |
-| Secteur, mémoire libre | branché ; 87 % |
+| Redémarrages | 31 déc., 20 h 50 min 21 s ; 1er janv., 1 h 34 min 40 s (avant la reprise) |
+| Secteur, mémoire libre | branché ; 87 %, puis 88 % à la reprise |
 | Node, Playwright | 24.18.0 ; 1.66.1 (webkit-2413 installé, l'ancien WebKit gardé) |
-| `origin/main` | `98bcbaf47`, ancêtre du sommet, inchangé à 0 h 20 |
+| `origin/main` | `98bcbaf47`, ancêtre du sommet, inchangé au jugement |
 
 Aucune autre vérification en cours. L'état du verdict précédent est rangé sous `pw-morceaux-1.318.0-621472c9e` ; rien n'est effacé. Aucune demande du trousseau n'a bloqué un essai.
 
@@ -32,9 +30,9 @@ Les 14 bancs, sur `626ada7d2` : 13 verts au premier essai, 1 rouge aux deux essa
 - `accueil-sans-recents-2026-12-31:47`, ligne 53 : `toBeFocused` après un clic de souris, reçu « inactive ». Mesuré sous WebKit : après un clic, l'élément actif est BODY ; au clavier (Espace), le focus revient sur l'interrupteur. Banc à accorder (point 4 i du mandat de la 1.316.0), pas un défaut.
 - Accordé par le fil d'assemblage (`fdbe116a2`, règle 18, cas 2 ; seuls le banc et le mandat changent). Rejoué : 5 verts sur 5.
 
-## 4. Verdict (partiel)
+## 4. Verdict
 
-Lancé à 21 h 23, suspendu à 0 h 10. Un demi-morceau à la fois, sous `caffeinate`, au premier plan, sauf la fin du 6b, passée en arrière-plan à la limite de dix minutes de l'outil, sans rien à côté. Le 16b a attendu minuit pour ne pas être à cheval sur deux dates.
+Lancé à 21 h 23, suspendu à 0 h 10 par la garde de mémoire (69 %, seuil 70 %), repris à 1 h 39 après le redémarrage, sur le même sommet, sans rejouer les 33 premiers. Jugé à 1 h 59. Un demi-morceau à la fois, sous `caffeinate`, au premier plan, sauf la fin du 6b, passée en arrière-plan à la limite de dix minutes de l'outil, sans rien à côté. Le 16b a attendu minuit pour ne pas être à cheval sur deux dates.
 
 | Demi | Fin | Durée | Verts / second essai / rouges / sautés | Mémoire libre |
 |---|---|---|---|---|
@@ -71,12 +69,19 @@ Lancé à 21 h 23, suspendu à 0 h 10. Un demi-morceau à la fois, sous `caffein
 | 16a | 23 h 57 | 339 s | 86 / 0 / 0 / 1 | 71 → 71 % |
 | 16b | 0 h 02 | 152 s | 53 / 0 / 0 / 1 | 71 → 71 % |
 | 17a | 0 h 10 | 470 s | 87 / 1 / 0 / 0 | 71 → 69 % |
+| 17b | 1 h 41 | 83 s | 36 / 0 / 0 / 0 | 88 → 86 % |
+| 18a | 1 h 44 | 217 s | 90 / 0 / 0 / 15 | 85 → 86 % |
+| 18b | 1 h 47 | 141 s | 68 / 0 / 0 / 1 | 84 → 84 % |
+| 19a | 1 h 50 | 181 s | 69 / 0 / 0 / 6 | 84 → 84 % |
+| 19b | 1 h 52 | 136 s | 60 / 1 / 0 / 1 | 84 → 84 % |
+| 20a | 1 h 55 | 172 s | 65 / 0 / 0 / 2 | 84 → 84 % |
+| 20b | 1 h 59 | 214 s | 81 / 0 / 0 / 1 | 84 → 84 % |
 
 ### 4.1 Rouges
 
-Aucun.
+Aucun. Deux rouges connus de la base sont verts ici : `je-regarde-recevoir`, B · 820 × 1180, et `nous-faisons-recevoir`, voie des fichiers (1180 × 820).
 
-### 4.2 Les 6 verts au second essai
+### 4.2 Les 7 verts au second essai
 
 **Cinq à une instruction déjà relevée pour le même essai**, d'après les rapports gardés sur le Mac (1.303.0 à 1.318.0) :
 - `comparaison-parcours-guide:158` (ligne 177, l'ancienne 176) : la clé `demo_indicesPatternsRaI` en plus. Vu de la 1.312.0 à la 1.318.0.
@@ -85,20 +90,27 @@ Aucun.
 - `critere-algorithmique-palette:169`, iPad portrait (ligne 228, l'ancienne 210) : la zone touchée saute de 20 px. Vu aux 1.312.0 et 1.314.0.
 - `exports-2026-12-01:58` (ligne 114). Vu dans dix verdicts, de la 1.303.0 à la 1.315.0.
 
-**Un sans relevé antérieur à cette ligne** : `je-regarde-recevoir:106`, B · 1180 × 820 (`deux-temps-de-banc.js:91`) : la bulle est restée à « 9 sur 10 » au lieu de « 10 sur 10 » pendant 10 s. Cause non établie. Le format 820 × 1180, rouge connu de la base, est vert au premier essai.
+**Deux sans relevé antérieur à cette ligne** :
+- `je-regarde-recevoir:106`, B · 1180 × 820 (`deux-temps-de-banc.js:91`) : la bulle est restée à « 9 sur 10 » au lieu de « 10 sur 10 » pendant 10 s. Cause non établie. Le format 820 × 1180, rouge connu de la base, est vert au premier essai.
+- `ortho-observer-dans-les-services:71`, à 1180 px (ligne 58, demi-morceau 19b) : après « créer mon service », `body` n'a pas reçu la classe `vue-ortho` au premier essai. Je n'ai pas trouvé de relevé pour ce banc ; la même attente est déjà relevée dans d'autres bancs de la vue du service (1.311.0, 1.313.0, 1.314.0 notamment). Cause non établie, non rejoué.
 
-## 5. Points d'attention du mandat, à ce stade
+## 5. Six passages de `je-regarde-recevoir`, B · 1180 × 820
 
-- **(a) à (f), (h), (i)** : aucun rouge ne s'y rapporte dans les 33 demi-morceaux joués. Pas de mesure à la main en plus des bancs.
-- **(g)** #1349 : « Target page, context or browser has been closed » n'apparaît dans aucun rapport des 33 demi-morceaux. À confirmer sur les sept restants avant de fermer la fiche.
-- **Date** : 16b et 17a, joués après minuit, sans rouge.
+Après le jugement, sur `fdbe116a2`, un à la fois, `--retries=0`, trace gardée en cas d'échec : **6 verts sur 6**, environ une minute chacun (1 h 59 à 2 h 05). L'échec « 9 sur 10 » n'est pas revenu : aucune trace à garder, et rien à rejouer sur `origin/main`.
 
-## 6. Mémoire
+Limite : les six passages sont joués seuls, avec l'enregistrement de la trace, à 82-84 % de mémoire libre au départ. Le premier essai du verdict était dans une suite, sans trace. Six verts n'excluent pas un échec rare ; la cause reste non établie.
 
-De 81 à 85 % jusqu'au 7a, 79 % au 10a. Deux baisses nettes : 79 → 71 % au 10b (le demi-morceau de `je-regarde-recevoir`, qui s'est joué deux fois) et 71 → 69 % au 17a. La mémoire compressée est passée d'environ 0,7 à 3,1 Go et n'est pas redescendue navigateurs fermés. Cause non établie. Garde jamais forcée.
+## 6. Points d'attention du mandat
 
-Après l'arrêt, sans aucune suite en cours : 70 % à 0 h 20 ; la garde a refusé le 17b à 69 % quelques instants plus tard (rien lancé) ; 70 % de 0 h 23 à 0 h 25, puis 68 %, 62 %, 68 % et 59 % à 0 h 31. Cette dernière baisse ne vient donc pas des essais. Cause non établie.
+- **(a) à (f), (h), (i)** : aucun rouge ne s'y rapporte. Pas de mesure à la main en plus des bancs.
+- **(g)** #1349 : « Target page, context or browser has been closed » n'apparaît dans aucun rapport des 40 demi-morceaux. Selon le mandat, la fiche peut se fermer.
+- **(j)** : aucun rouge, donc aucune comparaison avec la version en ligne.
+- **Date** : du 16b au 20b, joués après minuit, sans rouge.
 
-## 7. Suite
+## 7. Mémoire
 
-L'arbre `../labo-codex-1.319.0` et l'état du verdict sont gardés. Ce rapport sera remplacé par le rapport final après la reprise.
+Avant la suspension : de 81 à 85 % jusqu'au 7a, 79 → 71 % au 10b (le demi-morceau de `je-regarde-recevoir`), 71 → 69 % au 17a. Après l'arrêt, sans aucune suite en cours, elle a varié de 70 à 59 % : cette baisse-là ne vient pas des essais. Après le redémarrage : 84 à 88 % pendant les sept derniers demi-morceaux. Pendant les six passages : 82 %, puis 74 % à la fin du sixième et 76 % quelques minutes après. Cause non établie. Garde jamais forcée.
+
+## 8. Suite
+
+L'arbre `../labo-codex-1.319.0` est gardé jusqu'à la mise en ligne. Tout nouveau sommet demande un nouveau jugement, sauf le cas du point 3 bis du mandat.
