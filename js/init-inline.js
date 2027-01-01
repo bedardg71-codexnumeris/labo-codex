@@ -21,37 +21,6 @@ function toggleSection(sectionId) {
     }
 }
 
-// Initialisation statistiques clonage
-document.addEventListener('DOMContentLoaded', function () {
-    setTimeout(function () {
-        if (typeof obtenirEtudiantsGroupe1 === 'function') {
-            mettreAJourStatistiquesClonage();
-        }
-    }, 500);
-});
-
-document.addEventListener('click', function (e) {
-    if (e.target.matches('[data-sous-onglet="reglages-groupe"]')) {
-        setTimeout(function () {
-            // Clonage anonymisé (section avancée)
-            if (typeof obtenirEtudiantsGroupe1 === 'function') {
-                mettreAJourStatistiquesClonage();
-                afficherTableauMapping();
-            }
-        }, 100);
-    }
-});
-
-function mettreAJourStatistiquesClonage() {
-    const groupe1 = obtenirEtudiantsGroupe1();
-    const groupe2 = obtenirEtudiantsGroupe2();
-    const mapping = chargerMapping();
-
-    document.getElementById('stat-groupe1').textContent = groupe1.length;
-    document.getElementById('stat-groupe2').textContent = groupe2.length;
-    document.getElementById('stat-mappings').textContent = Object.keys(mapping).length;
-}
-
 // ===============================
 // SECTION: Wrappers Phase 5b — Délégation (ex-ligne 16983)
 // ===============================
@@ -73,6 +42,7 @@ function importerFichierEtudiantsV2FromEl(el) {
 
 // Thème : radios sombre/clair, inline avait definirTheme(false) / definirTheme(true)
 function definirThemeFromRadio(el) {
+    if (el.value === 'auto') { definirThemeAuto(); return; }
     definirTheme(el.value === 'clair');
 }
 
@@ -94,8 +64,8 @@ function definirThemeFromRadio(el) {
 // VERSION_MAJEURE et BUILD_ID sont lus depuis version.js au chargement : la version du
 // code chargé, pas celle du serveur (#849). Les valeurs ici servent de repli si
 // version.js manque ; release.mjs les tient à jour.
-let VERSION_MAJEURE = '1.320.0';
-let BUILD_ID = '0101-0810';
+let VERSION_MAJEURE = '1.321.0';
+let BUILD_ID = '0101-1218';
 // Snapshot du build contenu dans CE fichier script (pour détecter les scripts périmés)
 const _SCRIPT_BUILD = BUILD_ID;
 

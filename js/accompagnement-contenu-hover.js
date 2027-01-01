@@ -833,7 +833,11 @@ const TOOLTIPS = {
     'nav-suivi-interventions':
         'Planifie et documente les interventions RàI de niveaux 2 (préventif) et 3 (intensif).',
     'nav-suivi-rencontres':
-        'Tiens les rencontres de ton ' + motsNature('services-aide').objetLong + ', individuelles ou en sous-groupe : date, participants, notes par élève, bilan. Un ' + motsNature('services-aide').objetLong + ' se crée ici en trois questions.',
+        'Tiens les rencontres de ton ' + motsNature('services-aide').objetLong + ', individuelles ou en sous-groupe : date, participants, notes par élève, bilan.',
+    // 27 déc. 2026 : la page s'appelle « Cheminement ». « d'un cours à l'autre » accepté par Grégoire (19 h 11) ; la
+    // phrase entière (A1) lui a été soumise à 19 h 11, sans objection, et reste à valider.
+    'nav-suivi-longitudinal':
+        'Inscris le dossier d\'un·e étudiant·e au registre et retrouve ses résultats d\'un cours à l\'autre.',
     'nav-labo-etudes':
         'Deux études de ton groupe, « Dynamique des corrélations » et « Impact des jetons sur la performance » : des pistes de réflexion, pas des preuves.',
     'nav-labo-bilan':
@@ -852,14 +856,10 @@ const TOOLTIPS = {
     // 27 déc. 2026 : « Animation » est devenue un onglet principal, « Suivi longitudinal » s'appelle « Cheminement ».
     // Texte A3 de la consigne du 27 déc. (onglet Animation), PROPOSÉ, à valider par Grégoire.
     'nav-labo':
-        'Analyser ta démarche : exploration des pratiques, études, bilan réflexif et cheminement des étudiant·es.',
+        'Analyser ta démarche : exploration des pratiques, études et bilan réflexif.',
     // #1152, lot 5 (texte n° 9, validé par Grégoire le 28 oct. 2026, 14 h 36) : les deux sous-onglets sans bulle.
     'nav-labo-comparateur':
         'Ce que deux ou trois pratiques de notation feraient des mêmes parcours, sur des profils fictifs ou sur ton groupe.',
-    // 27 déc. 2026 : la page s'appelle « Cheminement ». « d'un cours à l'autre » accepté par Grégoire (19 h 11) ; la
-    // phrase entière (A1) lui a été soumise à 19 h 11, sans objection, et reste à valider.
-    'nav-labo-longitudinal':
-        'Inscris le dossier d\'un·e étudiant·e au registre et retrouve ses résultats d\'un cours à l\'autre.',
     // 27 déc. 2026 : la bulle de l'onglet principal « Animation » (ex-`nav-labo-animation`, la page de Labo). Texte A2 :
     // celui de l'ancienne page, validé le 27 déc., l'outil principal passé en tête. PROPOSÉ, à valider par Grégoire.
     'nav-animation':
@@ -890,7 +890,7 @@ const TOOLTIPS = {
     // --- Thème de l’interface ---
 
     'pref-theme':
-        'Bascule entre le mode clair et le mode sombre selon tes préférences visuelles et l\'environnement d\'utilisation.',
+        'Choisis un thème toujours clair, toujours sombre, ou automatique : Luciole suit alors l\'apparence de ton appareil. Le bouton à gauche du groupe actif le change à la main.',
 
     // =================================================================
     // ARCHIVES — Création et ouverture (modales Réserve)

@@ -218,34 +218,6 @@ function obtenirSeancesHoraire(coursId) {
    🚀 INITIALISATION DU MODULE
    =============================== */
 
-/**
- * Initialise le module de gestion de l'horaire
- * Appelée automatiquement par 99-main.js au chargement
- *
- * FONCTIONNEMENT:
- * 1. Vérifie que les éléments DOM existent (section active)
- * 2. Affiche les séances existantes
- * 3. Génère les séances complètes du trimestre
- *
- * RETOUR:
- * - Sortie silencieuse si les éléments n'existent pas
- */
-function initialiserModuleHoraire() {
-
-    // Vérifier que nous sommes dans la bonne section
-    const container = document.getElementById('seancesContainer');
-    if (!container) {
-        return;
-    }
-
-    // Afficher les séances existantes
-    afficherSeancesExistantes();
-
-    // Générer les séances complètes du trimestre
-    genererSeancesCompletes();
-
-}
-
 /* ===============================
    FONCTIONS UTILITAIRES
    =============================== */
@@ -1134,7 +1106,6 @@ function afficherSeancesExistantes() {
    ORDRE DE CHARGEMENT:
    1. Charger le module 01-config.js (variables globales)
    2. Charger ce module 10-horaire.js
-   3. Appeler initialiserModuleHoraire() depuis 99-main.js
    
    DÉPENDANCES:
    - echapperHtml() depuis 01-config.js
@@ -1149,7 +1120,6 @@ function afficherSeancesExistantes() {
    
    ÉVÉNEMENTS:
    Tous les événements sont gérés via attributs HTML (onchange, onclick)
-   sauf les radio buttons qui sont attachés dans initialiserModuleHoraire()
    
    COMPATIBILITÉ:
    - Nécessite ES6+ pour les arrow functions et template literals

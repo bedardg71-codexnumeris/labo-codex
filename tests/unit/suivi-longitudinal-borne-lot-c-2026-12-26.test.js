@@ -205,7 +205,7 @@ describe('A1 · le rappel de l\'accueil', () => {
     it('un suivi à fermer : le nombre accordé, aucun nom ni DA, le bouton vers le Suivi longitudinal', () => {
         const un = banc([complet(ALICE)], { '601-101-MQ': REGLE }).genererRappel();
         expect(un).toContain('1 suivi est à fermer : son dossier est encore gardé sous son nom.');
-        expect(un).toContain('data-action="naviguerAccueilCarte" data-param="labo|labo-longitudinal"');
+        expect(un).toContain('data-action="naviguerAccueilCarte" data-param="suivi|suivi-longitudinal"');
         expect(un).not.toMatch(/onclick|Alice|Assidu|2000001/);
         const deux = banc([complet(ALICE), complet(BOREAL)], { '601-101-MQ': REGLE }).genererRappel();
         expect(deux).toContain('2 suivis sont à fermer : leurs dossiers sont encore gardés sous leur nom.');

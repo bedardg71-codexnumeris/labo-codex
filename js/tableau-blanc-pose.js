@@ -236,7 +236,7 @@ async function ouvrirDocument(blob) {
         };
     }
     if (typeof pdfjsLib === 'undefined') throw { raison: 'illisible' };
-    var tache = pdfjsLib.getDocument({ data: await blob.arrayBuffer() });
+    var tache = pdfjsLib.getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false });
     var pdf;
     try {
         pdf = await tache.promise;

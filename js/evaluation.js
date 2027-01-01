@@ -608,15 +608,6 @@ function verifierEtChargerEvaluationExistante() {
         return;
     }
 
-    // Suspendre l'auto-save pendant la cascade de restauration (selects de
-    // critères dispatch des events 'change' qui trigger niveauSelectionne →
-    // _debouncerAutoSave). Sans cette suspension, un snapshot pris entre le
-    // reset partiel et la restauration finale peut écraser les valeurs déjà
-    // persistées en DB (criteres, donneesAlgorithmiques) par un état tronqué.
-    if (typeof _suspendreAutoSaveTemporairement === 'function') {
-        _suspendreAutoSaveTemporairement();
-    }
-
     const etudiantDA = document.getElementById('selectEtudiantEval')?.value;
     const productionId = document.getElementById('selectProduction1')?.value;
 
@@ -657,6 +648,10 @@ function verifierEtChargerEvaluationExistante() {
         _formulaireSurResultatSansGrille();
         return;
     }
+
+    // 1er janv. 2027 : un appel à la suspension de l'auto-save vivait dans cette fonction, sans jamais s'exécuter (nom introuvable).
+    // Retiré, pas rétabli : réactivé, il couvrait encore l'écran une fois la copie posée, et un choix fait à ce moment ne
+    // s'écrivait pas (banc #882). Les chargeurs suspendent déjà 500 ms avant d'appeler, et #960 tait les `input` scriptés tardifs.
 
     // #349 — verrouillée : figée dès maintenant, critères dessinés en chemin compris, jusqu'à l'état final posé
     // 300 ms plus bas. Le lâcher suit la restauration dans la file des minuteries, même si elle échoue.

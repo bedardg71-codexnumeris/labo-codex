@@ -335,7 +335,7 @@ function sauvegarderQuestionnaire(options) {
 }
 
 function sauvegarderParcours(options) {
-    if (_refuseAuTrimestreClos(CLE_PARCOURS(), 'Modifier le parcours', options)) return false;
+    if (_refuseAuTrimestreClos(CLE_PARCOURS(), 'Modifier les activit\u00e9s marquantes', options)) return false;
     db.setSync(CLE_PARCOURS(), etat.parcours);
     if (!(options && options.discret)) if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(CLE_PARCOURS());
     return true;

@@ -153,9 +153,13 @@ describe('#1152 lot 4 · les textes validés, mot pour mot, lus dans le fichier 
         expect(net(navigation)).toContain('Suivi → Rencontres');   // le fichier TEXTES du 28 oct. garde sa flèche ; l'Aide porte « › » (#1189)
         // ↻ 10 déc. 2026 (services d'aide, Grégoire, 15 h 40) : le sous-onglet s'appelle « Services d’aide » et la porte de l'accueil
         // demande « Tu offres un service d’aide ? ». Le texte validé du 2 déc. : plans de travail/TEXTES-2026-12-02-ortho-lot-1.md, n° 104.
-        expect(texteDe('rencontres')).toContain(net('Navigation : Suivi › Services d’aide, ou « Tu offres un service d’aide ? » sur la page d\'accueil'));
+        // ↻ 1er janv. 2027 (Grégoire, 8 h 46) : la page n'est plus dans la barre d'un groupe-cours ; l'entrée mène à l'espace, par le menu.
+        expect(texteDe('rencontres')).toContain(net('Navigation : « Espace services d’aide », dans le menu en haut à droite, ou « Tu offres un service d’aide ? » sur la page d\'accueil'));
         expect(corps).toHaveLength(2);
-        for (const g of corps) expect(texteDe('rencontres')).toContain(net(sansGras(g.join(' '))));
+        // ↻ 1er janv. 2027 : la dernière phrase (ce que proposait l'onglet d'un groupe-cours) part avec l'onglet ; « l'onglet » se nomme.
+        const retouche = (t) => t.replace('Quand le service est actif, l\'onglet liste', 'Quand le service est actif, Suivi › Services d\'aide liste')
+            .replace(/ Sur un groupe-cours ordinaire, l'onglet propose plutôt [^.]*\./, '');
+        for (const g of corps) expect(texteDe('rencontres')).toContain(retouche(net(sansGras(g.join(' ')))));
 
         const [titre6, ...corps6] = CE_QUI_SORT;
         expect(titreDe('ce-qui-sort')).toBe(titre6);

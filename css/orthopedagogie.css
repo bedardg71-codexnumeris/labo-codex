@@ -34,7 +34,7 @@ body.vue-ortho #entete-menu-panneau > #btn-aide-pages-menu:not(#menu-vue-etendue
 body.vue-ortho #entete-menu-panneau > [data-action="afficherSection"][data-param="aide"]:not(#menu-vue-etendue),
 body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalRapportBug"]:not(#menu-vue-etendue),
 body.vue-ortho #entete-menu-panneau > [data-action="ouvrirModalSoutien"]:not(#menu-vue-etendue),
-body.vue-ortho #entete-menu-panneau > #btn-toggle-theme-nav:not(#menu-vue-etendue),
+body.vue-ortho #entete-menu-panneau > #menu-theme-services:not(#menu-vue-etendue),
 body.vue-ortho #entete-menu-panneau > #menu-ortho-etendue {
     display: flex !important;
 }
@@ -155,6 +155,7 @@ body.vue-ortho .ortho-retour-aide {
     line-height: 1.25;
 }
 
+body:not(.vue-ortho) #entete-menu-panneau > #menu-theme-services,
 body:not(.vue-ortho) #entete-menu-panneau > #menu-ortho-etendue,
 body.vue-ortho #entete-menu-panneau > #menu-ortho-vue {
     display: none !important;

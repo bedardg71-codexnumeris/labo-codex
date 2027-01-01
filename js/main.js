@@ -20,7 +20,7 @@
 // init-inline.js compare cette valeur au BUILD_ID lu depuis version.json :
 // si différent, Safari file:// a probablement un main.js périmé en cache,
 // et la séquence reload+bandeau s'enclenche. SYNCHRONISER À CHAQUE BUMP.
-window._SCRIPT_BUILD_main = '0101-0810';
+window._SCRIPT_BUILD_main = '0101-1218';
 
 /* ===============================
    FONCTION GLOBALE: Génération d'ID uniques
@@ -1027,9 +1027,6 @@ function demarrerLApplication() {
         recalculerIndicesSiDemande();
 
         // Recharger les données de toutes les sections affichées
-        if (typeof chargerInfosCours === 'function') {
-            chargerInfosCours();
-        }
         // 1.294, lot B (#470) : un onglet du Suivi ne se dessine ici que s'il est à l'écran (ce bloc rejoue à
         // chaque `db-ready`, donc aussi après un import fait depuis n'importe quel onglet). Caché, il se dessine
         // en s'ouvrant (js/navigation.js). Ce que le Suivi du groupe PRÉPARE (séances, indices A, C et P,
@@ -1466,16 +1463,6 @@ function demarrerLApplication() {
     }
 
     // ===============================
-    // PRIORITÉ 1 : MODULES GÉNÉRATEURS DE DONNÉES
-    // Ces modules créent les sources uniques de vérité
-    // ===============================
-
-    // MODULE HORAIRE: Génère seancesCompletes (source unique)
-    if (typeof initialiserModuleHoraire === 'function') {
-        initialiserModuleHoraire();
-    }
-
-    // ===============================
     // PRIORITÉ 2 : DONNÉES DE BASE
     // ===============================
 
@@ -1603,20 +1590,6 @@ function demarrerLApplication() {
     }
 
     // ===============================
-    // PRIORITÉ 5 : UTILITAIRES
-    // ===============================
-
-    // MODULE : Utilitaires
-    if (typeof initialiserModuleUtilitaires === 'function') {
-        initialiserModuleUtilitaires();
-    }
-
-    // MODULE : Import/Export
-    if (typeof initialiserModuleImportExport === 'function') {
-        initialiserModuleImportExport();
-    }
-
-    // ===============================
     // PRIORITÉ 6 : TABLEAU DE BORD (SYNTHÈSE)
     // Doit être initialisé en dernier car il lit toutes les sources
     // ===============================
@@ -1625,27 +1598,9 @@ function demarrerLApplication() {
         initialiserModuleTableauBordApercu();
     }
 
-    if (typeof initialiserModulePresencesApercu === 'function') {
-        initialiserModulePresencesApercu();
-    }
-
-    if (typeof initialiserModuleEvaluationsApercu === 'function') {
-        initialiserModuleEvaluationsApercu();
-    }
-
     // ===============================
     // 3. ÉVÉNEMENTS GLOBAUX
     // ===============================
-
-    // Sélecteur d'étudiant dans le détail individuel
-    const selectEtudiant = document.getElementById('select-etudiant');
-    if (selectEtudiant) {
-        selectEtudiant.addEventListener('change', function () {
-            if (typeof chargerDetailEtudiant === 'function') {
-                chargerDetailEtudiant(this.value);
-            }
-        });
-    }
 
     // Délégation des accordéons (remplace 78+ onclick inline)
     document.addEventListener('click', function (e) {

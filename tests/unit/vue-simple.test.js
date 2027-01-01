@@ -86,7 +86,7 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         accueil: [],
         conception: ['materiel:Mon matériel', 'carte:Alignement', 'productions:Productions', 'grille-criteres:Grilles', 'echelle-performance:Échelles', 'retroactions:Cartouches', 'pratiques-notation:Pratiques', 'skills-ia:Skills IA'],   // 22 déc. 2026 : « Skills IA », bibliothèque IA de la 1.284 (autorisation de Grégoire, 21 déc., 15 h 27)
         calendrier: ['trimestre:Trimestre', 'vue:Calendrier'],
-        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Services d’aide', 'depistage:Dépistage'],   // ↻ 2 déc. 2026 : « Rencontres » devient « Orthopédagogie » (autorisation de Grégoire, 9 h 42)
+        suivi: ['groupe:Groupe', 'liste:Étudiant·es', 'saisie:Présences', 'profil:Profils', 'interventions:Interventions', 'rencontres:Services d’aide', 'depistage:Dépistage', 'longitudinal:Cheminement'],   // ↻ 2 déc. 2026 : « Rencontres » devient « Orthopédagogie » (autorisation de Grégoire, 9 h 42)
         // 11 nov. 2026 : « Tableau de notation » entre après « Liste » (Grégoire, 7 h 33 ; zone protégée ouverte par lui, 7 h 39).
         // 23 déc. 2026 (Grégoire, 7 h 45 à 8 h 34 ; zone protégée ouverte par lui pour ces déplacements) : « Rythme » passe de Labo à Évaluation,
         // après « Exporter » ; « Animation » passe de Suivi à Labo, à la place de « Modélisation », devenue un de ses outils (#1237).
@@ -96,7 +96,7 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // 27 déc. 2026 (Grégoire, 18 h 34 à 19 h 11, feu vert à 19 h 33 ; zone protégée ouverte par lui pour ces déplacements) : « Animation »
         // quitte Labo et devient un onglet principal, ses quatre outils pour sous-onglets ; « Suivi longitudinal » s'appelle « Cheminement ».
         animation: ['tableau-blanc:Tableau blanc', 'questions:Questions flash', 'tirage:Tirage au sort', 'equipes:Équipes'],
-        labo: ['comparateur:Comparaison', 'etudes:Études', 'bilan:Bilan', 'longitudinal:Cheminement'],
+        labo: ['comparateur:Comparaison', 'etudes:Études', 'bilan:Bilan'],
         aide: ['commencer:Commencer', 'cadre:Cadre', 'conception:Conception', 'evaluation:Évaluation', 'suivi:Suivi', 'labo:Labo', 'codex-archives:Codex et archives', 'reference:Référence'],
         reglages: ['preferences:Préférences', 'donnees:Données', 'a-propos:À propos']
     };
@@ -137,8 +137,11 @@ describe('B. La navigation de la vue étendue, identique avant et après', () =>
         // config 19c07bd2…, navigation 589b040a….
         // Réempreinte de config.js le 28 déc. 2026 : le libellé « Exploration » devient « Comparaison » (choix de Grégoire sur
         // une carte, 28 déc., 10 h 40, pour ce libellé seulement). Base précédente : config 10a5f91b….
-        expect(empreinte('js/config.js')).toBe('1706bf099afff4007144465c904f30ffb22466454c592a4cd7152a9c8424b1eb');
-        expect(empreinte('js/navigation.js')).toBe('474e3d836e86d586aabbe9ea34f596c3d637ecc6678567ea7af851c4ffd2c8ae');
+        // Réempreintes le 1er janv. 2027 : « Cheminement » passe de Labo à la fin de Suivi ; « Services d'aide » n'est dans la barre de Suivi
+        // que sur un service (autorisation de Grégoire, 8 h 46, pour ces deux déplacements seulement). Bases précédentes : config
+        // 1706bf09…, navigation 474e3d83….
+        expect(empreinte('js/config.js')).toBe('9905cbe24a56c50914d8b58a35c606cd8225ae270fa0b76fd1139ca5712dd97d');
+        expect(empreinte('js/navigation.js')).toBe('054e37446966e9aee59bc62234da996f718d5d607c12b8b8eafe0ccc5c55197c');
     });
 
     const decoder = (t) => t.replace(/&Eacute;/g, 'É').replace(/&eacute;/g, 'é');

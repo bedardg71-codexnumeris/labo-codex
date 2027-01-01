@@ -5,12 +5,9 @@
    donnée, un vocabulaire « rencontre » (mots tranchés par Grégoire le 11 sept., 19 h 35).
    Ce fichier ne fait que deux choses :
 
-   1. décider ce que montre le sous-onglet — LES TROIS QUESTIONS quand rien ne permet
-      encore de tenir une rencontre (aucun trimestre, ou aucun contexte actif) ; LA PORTE
-      vers un service (créer, ou activer celui du trimestre) quand le contexte actif est un
-      cours ordinaire (tranché par Grégoire le 12 sept. : « Rencontres » ne liste que les
-      services, « Interventions » reste ce qu'il est) ; sinon LA LISTE des rencontres du
-      service actif ;
+   1. montrer, dans le sous-onglet de Suivi, LA LISTE des rencontres du service actif. Hors d'un
+      service, le sous-onglet n'est pas dans la barre (1er janv. 2027) : l'espace des services,
+      ouvert par le menu, porte les trois questions et le choix d'un service ;
    2. créer, depuis les trois questions, ce que le magasin exige et rien d'autre : un
       trimestre s'il n'en existe aucun, un cours de nature « service », ses élèves, un
       groupe-cours sans horaire — le tout visible dans Cadre, tel quel. Aucun magasin à
@@ -42,12 +39,6 @@ function _trimestreActifOuNull() {
     return trimestres.find(t => t && t.actif) || null;
 }
 
-function _contexteActifOuNull() {
-    const infoCours = db.getSync('infoCours', null);
-    if (infoCours && infoCours.id) return infoCours;
-    return null;
-}
-
 /**
  * Point d'entrée du sous-onglet (appelé par navigation.js à chaque affichage).
  * Trois questions si rien ne permet de tenir une rencontre ; la liste sinon.
@@ -68,24 +59,11 @@ function afficherRencontres() {
         return;
     }
 
-    const trimestre = _trimestreActifOuNull();
-    const contexte = trimestre ? _contexteActifOuNull() : null;
-
-    if (!trimestre || !contexte) {
-        afficherTroisQuestions(conteneur, { sansTrimestre: !trimestre });
-        _poserServicesSansFiche(conteneur);
-        return;
-    }
-
-    // ▣ Tranché par Grégoire le 12 sept. (21 h 02) : « Rencontres » ne liste que les SERVICES.
-    // Sur un groupe-cours ordinaire, pas de liste (fini le doublon à deux vocabulaires avec
-    // « Interventions », qui reste ce qu'il est) : seulement la porte « Créer un service » et,
-    // s'il existe déjà un service dans le trimestre, le lien pour l'activer. La fusion des deux
-    // sous-onglets se rejuge après le mois d'usage, pas avant.
-    const estService = typeof contexteActifEstService === 'function' && contexteActifEstService();
-    if (!estService) {
-        afficherPorteVersUnService(conteneur, trimestre);
-        _poserServicesSansFiche(conteneur);
+    // 1er janv. 2027 (Grégoire, 8 h 46) : hors d'un service, le sous-onglet n'est plus dans la barre de Suivi. Un appel direct
+    // n'y trouve que la porte de l'espace ; les trois questions et le choix d'un service y sont (hote-orthopedagogie.js).
+    const porte = window.HoteOrthopedagogie ? window.HoteOrthopedagogie.porteHTML() : '';
+    if (!(typeof contexteActifEstService === 'function' && contexteActifEstService())) {
+        conteneur.innerHTML = porte; // security-ok: mots fixes de hote-orthopedagogie.js, échappés là-bas ; aucune donnée
         return;
     }
 
@@ -94,10 +72,8 @@ function afficherRencontres() {
     if (typeof definirVocabulaireInterventions === 'function') definirVocabulaireInterventions('rencontres');
     // 2 déc. 2026 (orthopédagogie, lot 1) : en vue étendue, la porte vers la vue d'orthopédagogie, au-dessus des rencontres
     // déjà tenues, qui restent lisibles ici comme avant (rien n'en est recopié dans les dossiers).
-    const porte = window.HoteOrthopedagogie ? window.HoteOrthopedagogie.porteHTML() : '';
     conteneur.innerHTML = porte + '<div id="listeRencontres"></div>'; // security-ok: mots fixes de hote-orthopedagogie.js, échappés là-bas ; aucune donnée
     if (typeof afficherListeInterventions === 'function') afficherListeInterventions();
-    _poserServicesSansFiche(conteneur);
 }
 
 /* ===============================
@@ -133,15 +109,21 @@ function direServiceSansFiche(s) {
     return parties.join(' et ') + ' d’un service supprimé';
 }
 
-/** La ligne des dossiers d'un service supprimé, en tête du sous-onglet ; rien s'il n'y en a pas. */
-function _poserServicesSansFiche(conteneur) {
+/** La ligne des dossiers d'un service supprimé, dans l'espace des services (depuis le 1er janv. 2027) ; '' s'il n'y en a pas. */
+function servicesSansFicheHTML() {
     const sans = _servicesSansFiche();
-    if (!conteneur || sans.length === 0) return;
+    if (sans.length === 0) return '';
     const lignes = sans.map(s => '<li class="u-mb-10">' + echapperHtml(direServiceSansFiche(s))
         + ' <button type="button" class="btn btn-secondaire" data-action="remettreServiceSupprime" data-param="' + echapperHtml(s.coursId) + '">'
         + echapperHtml(MOTS_SERVICE_SUPPRIME.geste) + '</button></li>').join('');
-    conteneur.insertAdjacentHTML('afterbegin', '<div class="carte u-mb-15" id="rencontres-services-sans-fiche"><ul class="u-m-0">' + lignes
-        + '</ul><p class="text-muted u-texte-09 u-m-0">' + echapperHtml(MOTS_SERVICE_SUPPRIME.suite) + '</p></div>'); // security-ok: comptes, mots fixes et identité échappés
+    return '<div class="carte u-mb-15" id="rencontres-services-sans-fiche"><ul class="u-m-0">' + lignes
+        + '</ul><p class="text-muted u-texte-09 u-m-0">' + echapperHtml(MOTS_SERVICE_SUPPRIME.suite) + '</p></div>';
+}
+
+/** Redessine la ligne seule : les réponses déjà tapées aux trois questions restent. */
+function _rafraichirServicesSansFiche() {
+    const ligne = document.getElementById('rencontres-services-sans-fiche');
+    if (ligne) ligne.outerHTML = servicesSansFicheHTML(); // security-ok: comptes, mots fixes et identité échappés
 }
 
 /**
@@ -150,7 +132,7 @@ function _poserServicesSansFiche(conteneur) {
  */
 async function remettreServiceSupprime(coursId) {
     const sans = _servicesSansFiche().find(s => s.coursId === coursId);
-    if (!sans) { afficherRencontres(); return; }
+    if (!sans) { _rafraichirServicesSansFiche(); return; }
     const fiche = await CoursEntite.creer({ nature: 'service', nomCours: MOTS_SERVICE_SUPPRIME.nomRetrouve, typeService: sans.centreAide ? 'centre-aide' : null },
         { idRetrouve: coursId });
     if (!fiche) { notifications.erreur(MOTS_SERVICE_SUPPRIME.echecTitre, MOTS_SERVICE_SUPPRIME.echec); return; }
@@ -160,7 +142,7 @@ async function remettreServiceSupprime(coursId) {
     }
     if (window.annoncerEcritureUsager) window.annoncerEcritureUsager('cours');
     notifications.succes(MOTS_SERVICE_SUPPRIME.faitTitre, MOTS_SERVICE_SUPPRIME.fait);
-    afficherRencontres();
+    _rafraichirServicesSansFiche();
 }
 
 /** Les groupes-cours de service du trimestre (un cours de nature « service »), lecture seule. */
@@ -172,31 +154,7 @@ function _servicesDuTrimestre(trimestre) {
         .map(gc => ({ id: gc.id, nom: (cours.find(c => c && c.id === gc.coursId) || {}).nomCours || gc.nom || gc.id }));
 }
 
-/**
- * Sur un groupe-cours ordinaire : la porte vers un service — créer, ou activer celui qui existe.
- * Aucune liste ici (décision du 12 sept.). Mots à valider par Grégoire.
- */
-function afficherPorteVersUnService(conteneur, trimestre) {
-    const services = _servicesDuTrimestre(trimestre);
-    const liens = services.map(s =>
-        '<li><button type="button" class="lien-reglages" data-action="activerServiceRencontres" data-param="' + echapperHtml(s.id) + '">'
-        + echapperHtml(s.nom) + '</button></li>').join('');
-    const mots = motsNature('service');
-    // 10 déc. 2026 (services d'aide, phrases validées par Grégoire à 19 h 50) : la porte ne nomme plus une spécialité.
-    const aide = motsNature('services-aide');
-    const centre = motNature({ nature: 'service', typeService: 'centre-aide' });
-    conteneur.innerHTML = `
-        <div class="carte">
-            <p class="text-muted">Les rencontres d'un ${aide.objetLong} se tiennent dans un <strong>${mots.objet}</strong> : dans Cadre, un cours de nature « ${centre} » ou « ${aide.typeAdaptes} », sans code ni horaire. Le groupe-cours actif est un cours d'enseignement : ses interventions sont sous <strong>Suivi › Interventions</strong>.</p>
-            ${services.length > 0 ? `
-            <p class="u-mb-10">Un ${mots.objet} existe déjà dans ce trimestre. Active-le pour tenir tes rencontres :</p>
-            <ul class="u-mb-15">${liens}</ul>` : ''}
-            <p class="text-muted u-texte-09 u-mb-10">Tu reçois des élèves hors d'un groupe-cours ?
-                <button type="button" class="lien-reglages" data-action="afficherTroisQuestionsRencontres">Créer un ${aide.objetLong}</button></p>
-        </div>`;
-}
-
-/** Depuis la porte : activer un service existant, puis revenir au sous-onglet (la liste, cette fois). */
+/** Active un service du trimestre (appelée par l'espace des services), et redessine le sous-onglet de Suivi. */
 async function activerServiceRencontres(gcId) {
     if (!gcId) return;
     if (typeof changerGroupeCoursActifV2 === 'function') await changerGroupeCoursActifV2(gcId);
@@ -204,26 +162,12 @@ async function activerServiceRencontres(gcId) {
     afficherRencontres();
 }
 
-/** Depuis la liste d'un groupe-cours ordinaire : revenir aux trois questions pour créer un service. */
-function afficherTroisQuestionsRencontres() {
-    const conteneur = document.getElementById('conteneurRencontres');
-    if (!conteneur) return;
-    afficherTroisQuestions(conteneur, { sansTrimestre: !_trimestreActifOuNull(), retourPossible: true });
-}
-
-/**
- * La première phrase des trois questions. Par Suivi ou par la carte de l'accueil : celle d'avant, qui parle de rencontres.
- * Par la ligne « Vue d'orthopédagogie » du menu (`pourDossiers`, 2 déc. 2026, texte de Cowork) : on y vient pour ouvrir
- * des dossiers. Mots fixes, et le nom du service par le point unique.
- */
-let _optionsTroisQuestions = {};   // les options du dernier rendu des trois questions (lot A du centre d'aide : la phrase se réécrit au choix du type)
-function _introTroisQuestions(options, mots) {
+/** La première phrase des trois questions : on y vient pour ouvrir des dossiers. Mots fixes ; le nom du service, par le point unique. */
+function _introTroisQuestions(mots) {
     // ↻ 11 déc. 2026 (Grégoire, 7 h 52) : un service adapté se dit « ton service », sans nommer une spécialité ; le centre
     // d'aide garde son nom.
     const objet = _typeServiceTroisQuestions() === 'centre-aide' ? mots.objetLong : mots.objet;
-    return options.pourDossiers
-        ? `Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton ${objet}.`
-        : `Pour tenir tes rencontres ici, l'application a besoin de trois choses. Elle crée ensuite ton ${objet}, visible dans Cadre, tel quel.`;
+    return `Pour ouvrir tes dossiers, l'application a besoin de trois choses. Elle crée ensuite ton ${objet}.`;
 }
 
 /**
@@ -231,8 +175,6 @@ function _introTroisQuestions(options, mots) {
  * existe aucun), le nom du service, la liste des élèves — puis « Créer mon service ».
  */
 function afficherTroisQuestions(conteneur, options) {
-    options = options || {};
-    _optionsTroisQuestions = options;
     const mots = motsNature('service');
     const trimestre = _trimestreActifOuNull();
     const questionTrimestre = options.sansTrimestre
@@ -259,7 +201,7 @@ function afficherTroisQuestions(conteneur, options) {
 
     conteneur.innerHTML = `
         <div class="carte">
-            <p class="text-muted" id="rencontres-intro-questions">${_introTroisQuestions(options, mots)}</p>
+            <p class="text-muted" id="rencontres-intro-questions">${_introTroisQuestions(mots)}</p>
             ${questionTrimestre}
             <div class="carte u-mb-15">
                 <h4 class="intervention-mt-0">2. Le nom de ton ${mots.objet}</h4>
@@ -286,7 +228,6 @@ function afficherTroisQuestions(conteneur, options) {
                 </div>
             </div>
             <div style="display: flex; gap: 10px; justify-content: flex-end;">
-                ${options.retourPossible ? '<button type="button" data-action="afficherRencontres" class="btn btn-secondaire">Annuler</button>' : ''}
                 <button type="button" data-action="creerMonService" class="btn btn-principal" id="rencontres-btnCreer">Créer mon ${mots.objet}</button>
             </div>
         </div>`;
@@ -306,7 +247,7 @@ function _typeServiceTroisQuestions() {
 function changerTypeServiceTroisQuestions() {
     const mots = motsNature({ nature: 'service', typeService: _typeServiceTroisQuestions() });
     const intro = document.getElementById('rencontres-intro-questions');
-    if (intro) intro.textContent = _introTroisQuestions(_optionsTroisQuestions, mots);
+    if (intro) intro.textContent = _introTroisQuestions(mots);
     const specialite = document.getElementById('rencontres-specialite-groupe');
     if (specialite) specialite.hidden = _typeServiceTroisQuestions() === 'centre-aide';
 }
@@ -596,17 +537,12 @@ async function creerMonService() {
    EXPORTS
    =============================== */
 window.afficherRencontres = afficherRencontres;
-window.afficherTroisQuestionsRencontres = afficherTroisQuestionsRencontres;
 // 2 déc. 2026 (amendement) : les services du trimestre actif, pour la ligne « Vue d'orthopédagogie » du menu (lecture seule).
-// Les trois questions, dessinées dans un AUTRE conteneur (l'hôte de la vue d'orthopédagogie, quand le menu y mène sans
-// service). La même fonction, les mêmes champs : `creerMonService` les lit par leur identifiant. Le conteneur de Suivi
-// est vidé, pour que ces identifiants restent uniques dans la page ; il se redessine à son prochain affichage.
+// Les trois questions, dessinées dans l'hôte de l'espace des services, leur seul écran depuis le 1er janv. 2027.
 window.afficherTroisQuestionsDans = function (conteneur) {
-    if (!conteneur) return;
-    const deSuivi = document.getElementById('conteneurRencontres');
-    if (deSuivi && deSuivi !== conteneur) deSuivi.innerHTML = '<div id="listeRencontres"></div>';   // security-ok: chaîne littérale, sans donnée
-    afficherTroisQuestions(conteneur, { sansTrimestre: !_trimestreActifOuNull(), pourDossiers: true });
+    if (conteneur) afficherTroisQuestions(conteneur, { sansTrimestre: !_trimestreActifOuNull() });
 };
+window.servicesSansFicheHTML = servicesSansFicheHTML;
 window.listerServicesRencontres = function () { const t = _trimestreActifOuNull(); return t ? _servicesDuTrimestre(t) : []; };
 window.activerServiceRencontres = activerServiceRencontres;
 window.creerMonService = creerMonService;

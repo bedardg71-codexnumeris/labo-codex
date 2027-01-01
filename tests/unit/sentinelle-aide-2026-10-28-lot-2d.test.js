@@ -90,7 +90,7 @@ describe('#1152 lot 2d · la forme des trois parties', () => {
         // ↻ « L'en-tête épuré » (7 nov. 2026) : les onglets sont courts ; l'Aide nomme les pages par leur titre long, dans l'ordre des onglets.
         // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
         const onglets = titresDesPagesDansLOrdre(lire('js', 'config.js'), 'labo').map(auxLibellesCourts);
-        expect(onglets).toHaveLength(4);   // ↻ 27 déc. 2026 : Animation devient un onglet principal ; ↻ 23 déc. 2026 : Animation à la place de Modélisation, Rythme parti dans Évaluation ; ↻ 1.288, lot D : Observation partie dans Suivi
+        expect(onglets).toHaveLength(3);   // ↻ 1er janv. 2027 : Cheminement parti dans Suivi ; ↻ 27 déc. 2026 : Animation devient un onglet principal ; ↻ 23 déc. 2026 : Animation à la place de Modélisation, Rythme parti dans Évaluation ; ↻ 1.288, lot D : Observation partie dans Suivi
         const rangs = idsDe('labo').map((id) => texteDe(id).match(/Navigation : Labo › (.+?)(?:,|$| [A-ZÀ-Ý«])/))
             .filter(Boolean)
             .map((m) => onglets.findIndex((o) => m[1].startsWith(o)));
@@ -136,7 +136,7 @@ describe('#1152 lot 2d · la forme des trois parties', () => {
 
 describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () => {
     // ↻ 23 déc. 2026 (#1237) : six sous-onglets ; la phrase de la Modélisation est passée, mot pour mot, dans l'entrée de l'Animation (`tirage-sort`).
-    it('labo : les six sous-onglets, dans l\'ordre de config.js ; « + Ouvrir » et ses formats ; les outils d\'Annoter', () => {
+    it('labo : ses sous-onglets, dans l\'ordre de config.js ; « + Ouvrir » et ses formats ; les outils d\'Annoter', () => {
         // ↻ « L'en-tête épuré » (7 nov. 2026) : les onglets sont courts ; l'Aide nomme les pages par leur titre long, dans l'ordre des onglets.
         // ↻ Lot 3 « Les pages sans doublons » (7 nov. 2026) : l'Aide nomme les onglets par leur libellé court.
         const onglets = titresDesPagesDansLOrdre(lire('js', 'config.js'), 'labo').map(auxLibellesCourts);
@@ -168,7 +168,9 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         for (const mot of ['Inscrire au registre', 'Résultats ultérieurs', 'Le registre voyage dans ton codex ; pas dans l\'archive d\'un groupe-cours.']) {
             expect(registre).toContain(mot.replace(/'/g, '\\\''));
         }
-        expect(t).toContain('Le registre voyage dans ton codex, pas dans l\'archive d\'un groupe-cours.');
+        // ↻ 1er janv. 2027 : la phrase est dans l'Aide du Suivi, avec sa page.
+        expect(texteDe('cheminement')).toContain('Navigation : Suivi › Cheminement');
+        expect(texteDe('cheminement')).toContain('Le registre voyage dans ton codex, pas dans l\'archive d\'un groupe-cours.');
     });
 
     it('rai-solo : les deux libellés exacts, à l\'écran ; la carte SOLO suit les niveaux de l\'échelle, sans en nommer', () => {
@@ -261,10 +263,10 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         const nav = lire('js', 'bilan-reflexif.js');
         expect(nav).toContain('data-param="import">Importer les r\\u00e9sultats</button>');
         expect(nav).toContain('data-param="rapport"\' + (hasResultats ? \'\' : \' disabled\') + \'>Rapport d\\u2019analyse</button>');
-        for (const [vue, onglet] of [['editeur', 'Questionnaire'], ['parcours', 'Parcours'], ['reflexion', 'Auto-r\\u00e9flexion']]) {
+        for (const [vue, onglet] of [['editeur', 'Questionnaire'], ['parcours', 'Activit\\u00e9s marquantes'], ['reflexion', 'Auto-r\\u00e9flexion']]) {
             expect(nav).toContain(`data-param="${vue}">${onglet}</button>`);
         }
-        expect([...entree('bilan-reflexif').querySelectorAll('li > strong')].map((s) => net(s.textContent))).toEqual(['« Questionnaire »', '« Parcours »', '« Auto-réflexion »', '« Importer les résultats »', '« Rapport d\'analyse »']);
+        expect([...entree('bilan-reflexif').querySelectorAll('li > strong')].map((s) => net(s.textContent))).toEqual(['« Questionnaire »', '« Activités marquantes »', '« Auto-réflexion »', '« Importer les résultats »', '« Comparer les appréciations »', '« Rapport d\'analyse »']);
         expect(lire('js', 'bilan-reflexif-editeur.js')).toContain('>Copier les questions</button>');
         expect(t).toContain('« Copier les questions »');
         expect(lire('js', 'bilan-reflexif-editeur.js')).toContain('ne collecte pas le nom ni le courriel');

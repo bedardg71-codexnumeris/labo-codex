@@ -188,7 +188,7 @@
      */
     async function exporterDepuisPDF(blob, annotation) {
         const arrayBuffer = await blob.arrayBuffer();
-        const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
         try {
             const numPages = pdfDoc.numPages;
 
@@ -1279,7 +1279,7 @@
         const onProgression = options.onProgression || null;
 
         const arrayBuffer = await blob.arrayBuffer();
-        const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
         try {
             const numPages = pdfDoc.numPages;
 
@@ -1378,7 +1378,7 @@
             const pdfBlob = new Blob([doc.output('arraybuffer')], { type: 'application/pdf' });
 
             const arrayBuffer = await pdfBlob.arrayBuffer();
-            const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false }).promise;
             const totalPages = pdfDoc.numPages;
 
             window._previewPDFState = {

@@ -73,7 +73,7 @@
    Supposition NOMMÉE (S1 du rapport) : un trimestre d'attente vaut six mois, comptés de la date d'inscription ;
    l'écran écrit la date d'échéance, pour que la supposition se voie.
 
-   ÉCRAN — Labo › Suivi longitudinal (config.js, navigation.js, index.html). Rendu bâti par
+   ÉCRAN — Suivi › Cheminement (config.js, navigation.js, index.html). Rendu bâti par
    le DOM (textContent) : les mots viennent de MOTS, les noms d'élèves du stock. Les champs
    de saisie portent `.rl-champ` : l'exception NOMMÉE de la garde CSS du mode archive
    (index.html) — le registre n'est la donnée d'aucun trimestre.
@@ -688,7 +688,7 @@
         const ligne = MOTS.rappelLigne(accorder(n, MOTS.suivisSont), MOTS.rappelGarde[n >= 2 ? 1 : 0]);
         return '<div class="accueil-rappel-suivis" role="note">'
             + '<p class="accueil-rappel-suivis-texte">' + e(ligne) + '</p>'
-            + '<button type="button" class="btn btn-neutre" data-action="naviguerAccueilCarte" data-param="labo|labo-longitudinal">' + e(MOTS.rappelBouton) + '</button>'
+            + '<button type="button" class="btn btn-neutre" data-action="naviguerAccueilCarte" data-param="suivi|suivi-longitudinal">' + e(MOTS.rappelBouton) + '</button>'
             + '</div>';
     }
 

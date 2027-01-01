@@ -102,7 +102,8 @@ const stockDesTrimestres = (page) => page.evaluate(({ TA, TB }) => {
 }, { TA, TB });
 
 async function ouvrirLeSousOnglet(page) {
-    await page.evaluate(() => { window.afficherSection('labo'); window.afficherSousSection('labo-longitudinal'); });
+    // ↻ 1er janv. 2027 : la page est dans Suivi, qui s'ouvre sur « Groupe » et y recalcule les indices : ce n'est pas l'affaire du registre.
+    await page.evaluate(() => { window.chargerTableauBordApercu = () => {}; window.afficherSection('suivi'); window.afficherSousSection('suivi-longitudinal'); });
     await page.waitForFunction(() => { const c = document.getElementById('rl-recherche'); return !!c && c.offsetParent !== null; }, null, { timeout: 10000 });
 }
 
@@ -462,6 +463,10 @@ test.describe('#915 lot 2 — Suivi longitudinal, 768 px, trimestre actif archiv
     // — liste, sélecteur de saisie, data-confirm — puis reviennent au retour en mode normal.
     test('R6 · mode anonymisation : aucun vrai nom à l\'écran, et la bascule redessine le sous-onglet', async ({ page }) => {
         const erreurs = await monter(page);
+        // ↻ 1er janv. 2027 : une rétroaction qui nomme l'élève. Son vrai prénom y restait lisible (`_remplacerPrenomEntier`
+        // n'était pas exposée par modes.js) ; le banc unitaire, qui la fournissait, ne le voyait pas.
+        await page.evaluate((TA) => window.db.setSync(TA + '_evaluationsSauvegardees', window.db.getSync(TA + '_evaluationsSauvegardees', [])
+            .map((e) => (e.id === 'EV1' ? Object.assign({}, e, { retroactionFinale: 'Bonjour Léa, bon travail.' }) : e))), TA);
         await ouvrirLeSousOnglet(page);
         await chercher(page, 'gag');
         await page.waitForFunction(() => document.querySelectorAll('#rl-resultats .rl-resultat').length === 1);
@@ -477,6 +482,7 @@ test.describe('#915 lot 2 — Suivi longitudinal, 768 px, trimestre actif archiv
             return { texte: c.textContent, confirms: confirms.join(' | '), options: Array.from(c.querySelectorAll('#rl-zone-saisie select option')).map((o) => o.textContent) };
         });
         expect((await lireEcran()).texte).toContain('Gagnon, Léa');
+        expect((await lireEcran()).texte).toContain('Bonjour Léa, bon travail.');
 
         await page.evaluate(() => changerMode(MODES.ANONYMISATION));
         await page.waitForFunction(() => document.getElementById('registre-longitudinal-conteneur').textContent.includes('Élève R'), null, { timeout: 10000 });
@@ -485,6 +491,7 @@ test.describe('#915 lot 2 — Suivi longitudinal, 768 px, trimestre actif archiv
             expect(anonyme.texte).not.toContain(vrai);
             expect(anonyme.confirms).not.toContain(vrai);
         }
+        expect(anonyme.texte).toContain('Bonjour Élève R1, bon travail.');
         expect(anonyme.options).toEqual(['Élève R1']);
         expect(anonyme.confirms).toContain('Élève R1');
 

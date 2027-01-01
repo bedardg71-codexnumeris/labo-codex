@@ -58,7 +58,7 @@ const codeJs = net(fichiersJs('js').map((f) => lire(f)).join('\n')
 // Interventions ; Animation. « Rencontres » n'a pas d'entrée (un des sept trous, lot 4).
 // ↻ #1152, lot 4 (29 oct. 2026) : `rencontres`, neuve, entre `planifier-rai` et `tirage-sort` (consigne CONSIGNE-LOT-2026-10-28-aide-lot-4-les-trous.md, §1, trou 5).
 // ↻ 1.288, lot D (23 déc. 2026) : `rai-solo` et `grille-depistage`, venues de l'Aide du Labo avec leur page (« Dépistage », dernier sous-onglet de Suivi).
-const SUIVI = ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres', 'rai-solo', 'grille-depistage'];
+const SUIVI = ['tableau-bord', 'acp', 'suivi-apprentissage', 'snapshots', 'saisie-presences', 'profil-etudiant', 'diagnostics', 'rai', 'patterns', 'planifier-rai', 'rencontres', 'rai-solo', 'grille-depistage', 'cheminement'];   // ↻ 1er janv. 2027 : `cheminement`, venue du Labo avec sa page
 // ↻ 23 déc. 2026 (#1237) : `tirage-sort` a suivi la page Animation dans l'Aide du Labo (entre `grille-depistage` et `pan`) ; les mesures
 // de cette entrée, plus bas, la lisent toujours par son identifiant, où qu'elle soit dans l'Aide.
 

@@ -64,7 +64,6 @@ function _texteDuChamp(champ, valeurEnBase) {
  *   analyse: {
  *     nbEtudiants: 7,
  *     patternsCommuns: { 'Difficulté émergente': 5 },
- *     progressions: { 'En progression': 3, 'Plateau': 2, 'Régression': 2 },
  *     niveauxRai: { '1': 0, '2': 5, '3': 2 }
  *   },
  *   observations: 'Notes prises durant la rencontre...',
@@ -309,7 +308,6 @@ function _appliquerPresences(intervention, dasEtudiants) {
  */
 function analyserSousGroupe(dasEtudiants) {
     const patternsCommuns = {};
-    const progressions = {};
     const niveauxRai = { '1': 0, '2': 0, '3': 0 };
     let nbEtudiants = dasEtudiants.length;
 
@@ -326,15 +324,6 @@ function analyserSousGroupe(dasEtudiants) {
         // Compter les patterns
         var patternEtud = niveauRaiEtud ? niveauRaiEtud.pattern : 'Données insuffisantes';
         patternsCommuns[patternEtud] = (patternsCommuns[patternEtud] || 0) + 1;
-
-        // Calculer la progression (fonction à créer ou utiliser existante)
-        if (typeof calculerProgressionArtefacts === 'function') {
-            const progression = calculerProgressionArtefacts(da);
-            if (progression && progression.interpretation) {
-                const progLabel = progression.interpretation;
-                progressions[progLabel] = (progressions[progLabel] || 0) + 1;
-            }
-        }
 
         // ⮕ #575 (lot 4 du plan SOLO, B1+B2+B3+B4) — LE BLOC « DÉFIS » A ÉTÉ
         // RETIRÉ D'ICI, PAS RÉPARÉ.
@@ -369,7 +358,6 @@ function analyserSousGroupe(dasEtudiants) {
     return {
         nbEtudiants: nbEtudiants,
         patternsCommuns: patternsCommuns,
-        progressions: progressions,
         niveauxRai: niveauxRai
     };
 }

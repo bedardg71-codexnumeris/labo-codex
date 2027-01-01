@@ -309,7 +309,7 @@
     async function _chargerDocument(fichier, blob, jeton) {
         try {
             if (fichier.typeMIME === 'application/pdf') {
-                const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+                const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false }).promise;
                 if (jeton !== etat.jetonOuverture) { try { pdf.destroy(); } catch (_) { /* déjà détruit */ } return false; }
                 etat.pdf = pdf;
                 etat.pages = pdf.numPages;

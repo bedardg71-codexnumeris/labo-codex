@@ -94,7 +94,7 @@ function rendreReflexion() {
 
     if (blocB.actif) {
         if (activites.length === 0) {
-            html.push('<div class="bilan-vide" style="padding:12px">Configure des activit\u00e9s dans l\u2019onglet Parcours pour remplir cette section.</div>');
+            html.push('<div class="bilan-vide" style="padding:12px">Configure des activit\u00e9s dans l\u2019onglet \u00ab\u00a0Activit\u00e9s marquantes\u00a0\u00bb pour remplir cette section.</div>');
         } else {
             for (var ib = 0; ib < activites.length; ib++) {
                 html.push(rendreActiviteReflexionHTML(activites[ib], blocB, modeApres));

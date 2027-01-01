@@ -19,7 +19,7 @@ const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 //   5. une carte d'accueil rangée sous l'ancien nom `labo-animation` devient « Tableau blanc », sans que l'ouverture
 //      de l'accueil réécrive ce qui est rangé ;
 //   6. sous 780 px, « Animation » est dans la liste des sections ;
-//   7. « Cheminement » est le dernier sous-onglet de Labo, et son identifiant n'a pas changé.
+//   7. « Cheminement » est le dernier sous-onglet de Suivi (↻ 1er janv. 2027), et son identifiant n'a pas changé.
 //
 // CAPTURES_ANIMATION=<dossier> écrit les captures pour Grégoire (1180 et 820 px, clair et sombre, menu ouvert compris).
 // ⚠ Le fichier ouvert reste en mémoire : WebKit sous Linux ne range pas de Blob en base depuis file://.
@@ -169,18 +169,20 @@ for (const largeur of [820, 1024, 1180]) {
     });
 }
 
-test('4 · le thème se change depuis le menu : accueil, vue des services', async ({ page }) => {
+test('4 · le thème : un bouton à gauche du groupe actif sur l\'accueil, une ligne du menu dans la vue des services', async ({ page }) => {
     test.setTimeout(180000);
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(String(e)));
     await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await ouvrir(page, 1180, 820, { demo: false });
 
+    // ↻ 1er janv. 2027 (Grégoire) : en enseignement, le thème a son bouton à gauche du groupe actif et n'est plus dans le menu.
+    // Un espace de services d'aide n'a pas la bande du groupe : la ligne du menu y reste.
     /** Ouvre le menu, lit le mot, touche la ligne ; le menu se referme et le thème a changé ; puis revient au clair. */
     const allerEtRetour = async (vue) => {
         await expect(page.locator('body'), vue).toHaveClass(/mode-clair/);
         await ouvrirMenu(page);
-        const ligne = page.locator('#entete-menu-panneau > #btn-toggle-theme-nav');
+        const ligne = page.locator('#entete-menu-panneau > #menu-theme-services');
         await expect(ligne, vue + ' : la ligne du thème se voit').toBeVisible();
         await expect(ligne).toHaveText('Mode sombre');
         await ligne.click();
@@ -193,12 +195,21 @@ test('4 · le thème se change depuis le menu : accueil, vue des services', asyn
     };
 
     await expect(page.locator('#aud')).toBeVisible();   // ↻ 30 déc. 2026 (accueil unique) : un espace vide s'ouvre sur l'accueil et sa démarche
-    await expect(page.locator('.entete-actions > #btn-toggle-theme-nav'), 'plus de bouton dans la barre du haut').toHaveCount(0);
-    await allerEtRetour('accueil');
-    // La ligne est juste avant « Réglages ».
-    const lignes = await page.locator('#entete-menu-panneau > button').evaluateAll((l) => l.map((b) => b.id || b.getAttribute('data-param') || b.textContent.trim()));
-    expect(lignes.indexOf('btn-toggle-theme-nav')).toBeGreaterThan(-1);
-    expect(await page.locator('#entete-menu-panneau > #btn-toggle-theme-nav + button').textContent()).toContain('Réglages');
+    await expect(page.locator('.entete-actions > #btn-toggle-theme-nav'), 'pas de bouton dans la barre du haut').toHaveCount(0);
+    const bouton = page.locator('.bande-groupe-centre > #btn-toggle-theme-nav');
+    await expect(bouton).toBeVisible();
+    await expect(bouton).toHaveAccessibleName('Passer au mode sombre');
+    const [b, g, a] = await Promise.all(['#btn-toggle-theme-nav', '.groupe-selecteur', '#btn-toggle-anonymisation-nav'].map((sel) => page.locator(sel).boundingBox()));
+    expect(b.x + b.width, 'à gauche du groupe actif').toBeLessThanOrEqual(g.x);
+    expect(a.x, 'l\'anonymisation à droite').toBeGreaterThanOrEqual(g.x + g.width);
+    await bouton.click();
+    await expect(page.locator('body')).not.toHaveClass(/mode-clair/);
+    await expect(bouton).toHaveAccessibleName('Passer au mode clair');
+    await bouton.click();
+    await expect(page.locator('body')).toHaveClass(/mode-clair/);
+    await ouvrirMenu(page);
+    await expect(page.locator('#entete-menu-panneau > #menu-theme-services'), 'en enseignement, plus de ligne du thème dans le menu').toBeHidden();
+    await page.keyboard.press('Escape');
 
     // La vue des services : l'accueil crée un service (noms fictifs).
     await page.locator('.accueil-premiers-liens').getByRole('button', { name: 'Tu offres un service d’aide ?' }).click();
@@ -258,15 +269,15 @@ test('6 · sous 780 px, « Animation » est dans la liste des sections et y mèn
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('7 · « Cheminement » : dernier sous-onglet de Labo, même page qu\'avant', async ({ page }) => {
+test('7 · « Cheminement » : dernier sous-onglet de Suivi (↻ 1er janv. 2027), même page qu\'avant', async ({ page }) => {
     await ouvrir(page, 1180, 820);
-    await barre(page).locator('button[data-onglet="labo"]').click();
+    await barre(page).locator('button[data-onglet="suivi"]').click();
     const boutons = page.locator('#sous-navigation button');
     await expect(boutons.last()).toHaveText('Cheminement');
-    await expect(boutons.last()).toHaveAttribute('data-sous-onglet', 'labo-longitudinal');
+    await expect(boutons.last()).toHaveAttribute('data-sous-onglet', 'suivi-longitudinal');
     expect(await boutons.allTextContents()).not.toContain('Animation');
     await boutons.last().click();
-    await expect(page.locator('#labo-longitudinal')).toBeVisible();
+    await expect(page.locator('#suivi-longitudinal')).toBeVisible();
 });
 
 test('captures', async ({ page }) => {
@@ -275,7 +286,7 @@ test('captures', async ({ page }) => {
     for (const [largeur, hauteur] of [[1180, 820], [820, 1180]]) {
         await ouvrir(page, largeur, hauteur);
         for (const theme of ['clair', 'sombre']) {
-            if (theme === 'sombre') { await ouvrirMenu(page); await page.locator('#btn-toggle-theme-nav').click(); }
+            if (theme === 'sombre') { await page.locator('#btn-toggle-theme-nav').click(); }
             const nom = (quoi) => path.join(CAPTURES, `animation-${quoi}-${largeur}-${theme}.png`);
             await ongletAnimation(page).click();
             await expect(page.locator('#model-conteneur-principal #model-toolbar')).toBeVisible();
@@ -292,6 +303,6 @@ test('captures', async ({ page }) => {
             await expect(page.locator('#sous-navigation button').last()).toHaveText('Cheminement');
             await page.screenshot({ path: nom('labo-cheminement') });
         }
-        await ouvrirMenu(page); await page.locator('#btn-toggle-theme-nav').click();
+        await page.locator('#btn-toggle-theme-nav').click();
     }
 });

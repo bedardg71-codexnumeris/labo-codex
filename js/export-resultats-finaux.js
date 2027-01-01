@@ -184,8 +184,7 @@ function _collecterContexteActif() {
     var infoCours = (typeof db !== 'undefined' && db.getSync) ? db.getSync('infoCours', {}) : {};
 
     var trimestre = '';
-    if (typeof obtenirNomTrimestreActif === 'function') trimestre = obtenirNomTrimestreActif();
-    else if (typeof obtenirTrimestreId === 'function') trimestre = obtenirTrimestreId();
+    if (typeof obtenirTrimestreId === 'function') trimestre = obtenirTrimestreId();
 
     return {
         etudiants: etudiants,

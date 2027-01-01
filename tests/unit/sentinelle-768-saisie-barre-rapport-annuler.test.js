@@ -159,7 +159,8 @@ describe('#768/#782 · la barre d\'actions de la saisie', () => {
         // #834 lot C (cadrage « Rencontres », 12 sept. 2026, autorisation de Grégoire pour config.js) : « Rencontres » après « Interventions ».
         // ↻ 23 déc. 2026 (#1237, autorisation de Grégoire pour config.js) : « Animation » a quitté Suivi pour Labo.
         // ↻ 1.288, lot D (23 déc. 2026, autorisation de Grégoire pour config.js) : « Dépistage », venue de Labo, à la fin.
-        expect(valides).toEqual(['suivi-groupe', 'suivi-liste', 'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'suivi-rencontres', 'suivi-depistage']);
+// ↻ 1er janv. 2027 (Grégoire, 8 h 46) : « Cheminement » passe de Labo à la fin de Suivi.
+        expect(valides).toEqual(['suivi-groupe', 'suivi-liste', 'suivi-saisie', 'suivi-profil', 'suivi-interventions', 'suivi-rencontres', 'suivi-depistage', 'suivi-longitudinal']);
         expect(cible).toBe('suivi-liste');
         expect(valides).toContain(cible);
     });

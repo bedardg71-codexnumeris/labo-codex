@@ -58,7 +58,7 @@ test('#1381 · la page s’ouvre depuis Suivi, la dernière ; elle a quitté Lab
     await ouvrir(page, 1180, 900);
 
     await page.locator('[data-onglet="suivi"]').first().click();
-    expect(await sousOnglets(page)).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage']);
+    expect(await sousOnglets(page)).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Dépistage', 'Cheminement']);   // ↻ 1er janv. 2027 : « Cheminement » vient de Labo ; « Services d’aide » n’y est que sur un service
     await expect(page.locator(PAGE)).toBeHidden();
     await page.locator(ONGLET).click();
     await expect(page.locator(PAGE)).toBeVisible();
@@ -73,7 +73,7 @@ test('#1381 · la page s’ouvre depuis Suivi, la dernière ; elle a quitté Lab
 
     // ↻ 27 déc. 2026 (onglet Animation) : Labo a quatre sous-onglets, « Exploration » d'abord, et c'est elle qui s'ouvre.
     await page.locator('[data-onglet="labo"]').first().click();
-    expect(await sousOnglets(page)).toEqual(['Comparaison', 'Études', 'Bilan', 'Cheminement']);
+    expect(await sousOnglets(page)).toEqual(['Comparaison', 'Études', 'Bilan']);   // ↻ 1er janv. 2027 : « Cheminement » est passé dans Suivi
     await expect(page.locator('#labo-comparateur')).toBeVisible();
     await expect(page.locator(PAGE)).toBeHidden();
     // L'ancien identifiant est parti avec la page (aucun alias), et la navigation le refuse.

@@ -593,6 +593,93 @@ function chiffresDeLaQuestion(question, echelle) {
     };
 }
 
+/* L'intensité d'une réponse, lue dans ses mots : « Tout à fait d'accord » avant « Plutôt d'accord ». */
+const MOTS_FORTS = /tout \u00e0 fait|tr\u00e8s|fortement|totalement|enti\u00e8rement|compl\u00e8tement|toujours|jamais|pas du tout|aucun|excellent/i;
+const MOTS_DOUX = /plut\u00f4t|assez|un peu|partiellement|souvent|parfois|rarement|moyennement/i;
+
+function _intensite(libelle) {
+    if (MOTS_FORTS.test(libelle)) return 1;
+    return MOTS_DOUX.test(libelle) ? -1 : 0;
+}
+
+/**
+ * Les réponses qui comptent, de la plus favorable à la moins favorable, avec une nuance pour l'affichage. L'enregistrement
+ * garde l'ordre de l'écran de confirmation, qui peut être à l'envers (une échelle où 1 vaut « tout à fait d'accord ») :
+ * l'ordre se relit ici sur les nombres, sinon sur les mots, sinon il reste tel quel.
+ * @returns {Array<{valeur: string, libelle: string, sens: string, nuance: 'fort'|'moyen'|'doux'|'neutre'}>}
+ */
+function reponsesOrdonnees(echelle) {
+    const comptees = echelle.filter((e) => e.sens === 'accord' || e.sens === 'neutre' || e.sens === 'desaccord');
+    const nombres = comptees.length > 0 && comptees.every((e) => !_aDesLettres(e.valeur) && !isNaN(_nombre(e.valeur)));
+    const moyenne = (sens) => {
+        const l = comptees.filter((e) => e.sens === sens).map((e) => _nombre(e.valeur));
+        return l.length ? l.reduce((a, b) => a + b, 0) / l.length : NaN;
+    };
+    const aLEnvers = nombres && moyenne('accord') < moyenne('desaccord');
+    const nuancer = (liste, sens) => liste.map((e, i) => {
+        let nuance = 'neutre';
+        if (sens !== 'neutre') {
+            const dernier = liste.length - 1;
+            const pos = sens === 'accord' ? i : dernier - i;
+            nuance = pos === 0 ? 'fort' : (pos === dernier ? 'doux' : 'moyen');
+        }
+        return { valeur: e.valeur, libelle: e.libelle, sens: e.sens, nuance: nuance };
+    });
+    const rangees = [];
+    ['accord', 'neutre', 'desaccord'].forEach((sens) => {
+        const liste = comptees.filter((e) => e.sens === sens);
+        if (nombres) liste.sort((a, b) => (aLEnvers ? 1 : -1) * (_nombre(a.valeur) - _nombre(b.valeur)));
+        else if (sens !== 'neutre') liste.sort((a, b) => (sens === 'accord' ? -1 : 1) * (_intensite(a.libelle) - _intensite(b.libelle)));
+        rangees.push.apply(rangees, nuancer(liste, sens));
+    });
+    return rangees;
+}
+
+/**
+ * Les questions d'une appréciation, classées selon la part des réponses en accord. À part égale, celle de la réponse la plus
+ * favorable départage, puis l'ordre du questionnaire. Une question sans réponse exprimée va à la fin dans les deux sens.
+ * @param {Object} enr - l'enregistrement
+ * @param {'moins'|'mieux'} ordre - ce qui vient d'abord
+ * @param {string[]} [horsClassement] - les identifiants des sections à ne pas classer
+ * @returns {{classees: Array<{question, section, chiffres}>, hors: Array<{question, section, chiffres}>}}
+ */
+function classerQuestions(enr, ordre, horsClassement) {
+    const exclues = horsClassement || [];
+    const meilleure = (reponsesOrdonnees(enr.echelle)[0] || {}).valeur;
+    const classees = [];
+    const hors = [];
+    enr.sections.forEach((s) => s.questions.forEach((q) => {
+        const c = chiffresDeLaQuestion(q, enr.echelle);
+        const part = (garder) => c.parValeur.filter(garder).reduce((t, v) => t + v.nb, 0) / c.exprimes;
+        (exclues.indexOf(s.id) === -1 ? classees : hors).push({
+            question: q, section: s, chiffres: c,
+            accord: part((v) => v.sens === 'accord'), haut: part((v) => v.valeur === meilleure)
+        });
+    }));
+    const signe = ordre === 'mieux' ? -1 : 1;
+    classees.sort((a, b) => {
+        if (!a.chiffres.exprimes || !b.chiffres.exprimes) return (a.chiffres.exprimes ? 0 : 1) - (b.chiffres.exprimes ? 0 : 1);
+        return signe * ((a.accord - b.accord) || (a.haut - b.haut));
+    });
+    const nette = (x) => ({ question: x.question, section: x.section, chiffres: x.chiffres });
+    return { classees: classees.map(nette), hors: hors.map(nette) };
+}
+
+/** Les textes des questions d'une section, dans une `forme` : deux sections qui les partagent sont la même. */
+function _empreinteDeSection(forme, id) {
+    const colonnes = (forme && forme.colonnes) || {};
+    return Object.keys(colonnes).map((k) => colonnes[k]).filter((c) => c.role === 'question' && c.section === id)
+        .map((c) => c.texte).sort().join('\n');
+}
+
+/** Les sections laissées hors du classement au dernier import, là où le nouveau fichier pose les mêmes questions. */
+function reprendreHorsClassement(forme, memoire) {
+    return ((memoire && memoire.horsClassement) || []).filter((id) => {
+        const empreinte = _empreinteDeSection(forme, id);
+        return empreinte !== '' && empreinte === _empreinteDeSection(memoire, id);
+    });
+}
+
 /* ===============================
    6. LE RANGEMENT (une clé par groupe-cours)
    =============================== */
@@ -629,6 +716,14 @@ function ecrire(groupeCoursId, enregistrement) {
     if (db.setSync(cleCible, enregistrement) === false) return false;
     if (window.annoncerEcritureUsager) window.annoncerEcritureUsager(cleCible);
     return true;
+}
+
+/** Range les sections laissées hors du classement (dans `forme`, avec les autres choix). Même retour que `ecrire`. */
+function reglerHorsClassement(groupeCoursId, ids) {
+    const enr = lire(groupeCoursId);
+    if (!enr) return false;
+    const forme = Object.assign({}, enr.forme, { horsClassement: ids.slice() });
+    return ecrire(groupeCoursId, Object.assign({}, enr, { forme: forme }));
 }
 
 /** Retire l'appréciation d'un groupe-cours. Même retour que `ecrire`. */
@@ -679,10 +774,14 @@ window.AppreciationEnseignement = {
     construireEnregistrement: construireEnregistrement,
     formeDeLaLecture: formeDeLaLecture,
     chiffresDeLaQuestion: chiffresDeLaQuestion,
+    reponsesOrdonnees: reponsesOrdonnees,
+    classerQuestions: classerQuestions,
+    reprendreHorsClassement: reprendreHorsClassement,
     // Rangement
     cleDuGroupeCours: cleDuGroupeCours,
     lire: lire,
     ecrire: ecrire,
+    reglerHorsClassement: reglerHorsClassement,
     retirer: retirer,
     derniereForme: derniereForme
 };

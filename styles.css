@@ -1584,6 +1584,12 @@ body:not(.mode-demo) #menu-demo-quitter {
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
+/* Le thème, à 8 px du bord GAUCHE du sélecteur (1er janv. 2027) : le jumeau de l'anonymisation. */
+.bande-groupe-theme {
+    left: auto;
+    right: calc(100% + 8px);
+}
+
 .bande-groupe-anonymisation .header-icon {
     width: 20px;
     height: 20px;

@@ -99,7 +99,7 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         expect(bulles).toHaveLength(5);
         // ↻ 1.288, lot D (23 déc. 2026) : `nav-labo` perd « observation », la page étant passée dans Suivi sous le nom « Dépistage »
         // (réécriture soumise à Grégoire au rapport du lot).
-        contient('js/accompagnement-contenu-hover.js', 'Analyser ta démarche : exploration des pratiques, études, bilan réflexif et cheminement des étudiant·es.');
+        contient('js/accompagnement-contenu-hover.js', 'Analyser ta démarche : exploration des pratiques, études et bilan réflexif.');   // ↻ 1er janv. 2027 : « Cheminement » est passé dans Suivi
         contient('js/accompagnement-contenu-hover.js', 'Inscris le dossier d\\\'un·e étudiant·e au registre et retrouve ses résultats d\\\'un cours à l\\\'autre.');
         // ↻ 27 déc. 2026 (tableau blanc, lot A) : « modélisation » y nommait l'outil, devenu « Tableau blanc » (mot soumis à Grégoire).
         contient('js/accompagnement-contenu-hover.js', 'Tableau blanc, questions flash, tirage au sort et formation d\\\'équipes pour l\\\'animation en classe.');
@@ -110,10 +110,10 @@ describe('#1152, lot 5 — chaque texte validé paraît mot pour mot à sa place
         for (const b of bulles) contient('js/accompagnement-contenu-hover.js', b);
         const nav = lire('js/navigation.js');
         expect(nav).toMatch(/'labo-comparateur': 'nav-labo-comparateur'/);
-        expect(nav).toMatch(/'labo-longitudinal': 'nav-labo-longitudinal'/);
+        expect(nav).toMatch(/'suivi-longitudinal': 'nav-suivi-longitudinal'/);
         const hover = lire('js/accompagnement-contenu-hover.js');
         expect(hover).toMatch(/'nav-labo-comparateur':/);
-        expect(hover).toMatch(/'nav-labo-longitudinal':/);
+        expect(hover).toMatch(/'nav-suivi-longitudinal':/);
     });
 
     it('n° 10 : le nom des fichiers partagés porte la licence réelle, celle de partage-schemas.js', () => {

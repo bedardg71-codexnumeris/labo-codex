@@ -87,6 +87,8 @@
         'etendue|suivi|suivi-rencontres': '/etendue/suivi/services-d-aide',
         // 1.288, lot D (23 déc. 2026) : venue de Labo (avant : /etendue/labo/observation). La série recommence sous ce nom.
         'etendue|suivi|suivi-depistage': '/etendue/suivi/depistage',
+        // « Cheminement », venu de Labo le 1er janv. 2027 : l'adresse ne change pas, pour garder sa série.
+        'etendue|suivi|suivi-longitudinal': '/etendue/labo/suivi-longitudinal',
         // 27 déc. 2026 : « Animation », onglet principal, un écran par outil. `/etendue/labo/animation` s'arrête (elle
         // comptait la page aux quatre outils depuis le 23 déc.) ; les quatre séries partent de zéro.
         'etendue|animation|animation-tableau-blanc': '/etendue/animation/tableau-blanc',
@@ -96,7 +98,6 @@
         'etendue|labo|labo-comparateur': '/etendue/labo/exploration',
         'etendue|labo|labo-etudes': '/etendue/labo/etudes',
         'etendue|labo|labo-bilan': '/etendue/labo/bilan',
-        'etendue|labo|labo-longitudinal': '/etendue/labo/suivi-longitudinal',   // la page s'appelle « Cheminement » depuis le 27 déc. 2026 ; l'adresse ne change pas, pour garder sa série
         'etendue|aide|aide-commencer': '/etendue/aide/commencer',
         'etendue|aide|aide-cadre': '/etendue/aide/cadre',
         'etendue|aide|aide-conception': '/etendue/aide/conception',

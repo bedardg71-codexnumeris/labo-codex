@@ -2689,7 +2689,7 @@
     async function definitionSansDecodage(octets) {
         const images = typeof PdfImagePerdue !== 'undefined' ? PdfImagePerdue.dimensionsDesImages(octets) : null;
         if (!images) return null;
-        const pdf = await pdfjsLib.getDocument({ data: octets }).promise;
+        const pdf = await pdfjsLib.getDocument({ data: octets, isEvalSupported: false }).promise;
         try {
             const formats = [];
             for (let n = 1; n <= pdf.numPages; n++) {
@@ -2711,7 +2711,7 @@
      * mais chaque image est décodée (voir `definitionSansDecodage`).
      */
     async function definitionParPdfJs(blob) {
-        const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+        const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false }).promise;
         try {
             const pages = [];
             for (let n = 1; n <= pdf.numPages; n++) {
@@ -2931,7 +2931,7 @@
         try {
             if (!positions || reprises.some((r) => !r)) {
                 // pdf.js garde les octets qu'on lui donne : il reçoit les siens.
-                pdf = await pdfjsLib.getDocument({ data: octets }).promise;
+                pdf = await pdfjsLib.getDocument({ data: octets, isEvalSupported: false }).promise;
             }
             const nombre = pdf ? pdf.numPages : reprises.length;
             for (let i = 0; i < nombre; i++) {

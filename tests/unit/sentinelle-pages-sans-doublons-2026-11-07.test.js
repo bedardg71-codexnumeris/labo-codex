@@ -32,7 +32,7 @@ const AVEC_CONTROLES = ['suivi-groupe'];
 // ont perdu leur icône : masqués en entier.
 const SANS_CONTROLES = ['conception-productions', 'conception-grille-criteres', 'conception-retroactions', 'conception-pratiques-notation',
     'suivi-liste', 'conception-materiel', 'conception-echelle-performance', 'suivi-interventions', 'calendrier-trimestre', 'calendrier-vue', 'suivi-saisie', 'suivi-profil', 'evaluations-liste', 'labo-etudes',
-    'conception-carte', 'labo-longitudinal', 'suivi-depistage', 'evaluations-rythme',   // ↻ 23 déc. 2026 : Rythme dans Évaluation
+    'conception-carte', 'suivi-longitudinal', 'suivi-depistage', 'evaluations-rythme',   // ↻ 23 déc. 2026 : Rythme dans Évaluation
     'animation-tableau-blanc', 'animation-questions', 'animation-tirage', 'animation-equipes',   // ↻ 27 déc. 2026 : les quatre écrans de l'onglet Animation
     'reglages-preferences', 'reglages-donnees', 'reglages-a-propos', 'aide-commencer', 'aide-cadre', 'aide-conception',
     'aide-evaluation', 'aide-suivi', 'aide-labo', 'aide-codex-archives', 'aide-reference'];

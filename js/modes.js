@@ -64,17 +64,8 @@ function initialiserSystemeModes() {
     // Le <body> porte .mode-clair en statique dans index.html (anti-flash) ;
     // on la retire ici seulement si l'utilisateur a explicitement choisi le
     // mode sombre. Logique symétrique pour rester cohérent dans les deux sens.
-    var clair = estModeClair();
-    document.body.classList.toggle('mode-clair', clair);
-    var btnTheme = document.getElementById('btn-toggle-theme');
-    if (btnTheme) btnTheme.textContent = clair ? 'Mode sombre' : 'Mode clair';
-    // Synchroniser les radio buttons
-    var radioClair = document.getElementById('radio-mode-clair');
-    var radioSombre = document.getElementById('radio-mode-sombre');
-    if (radioClair) radioClair.checked = clair;
-    if (radioSombre) radioSombre.checked = !clair;
-    // Synchroniser le bouton thème de la nav
-    _syncBtnThemeNav();
+    _montrerTheme(estModeClair());
+    _suivreLAppareil();
 
 }
 
@@ -592,6 +583,10 @@ function anonymiserTexteRetroaction(texte, daEtudiant) {
 
 // Exposer la fonction globalement
 window.anonymiserTexteRetroaction = anonymiserTexteRetroaction;
+// 1er janv. 2027 : lues par js/registre-longitudinal.js et la vue des services d'aide (le masque des prénoms), et par
+// js/presences-rapport.js. Sans ces deux lignes, leurs gardes `typeof` étaient toujours fausses, sans erreur.
+window._remplacerPrenomEntier = _remplacerPrenomEntier;
+window.obtenirContexteCoursActif = obtenirContexteCoursActif;
 
 /**
  * Anonymise un nom de fichier en mode anonymisation
@@ -1933,7 +1928,50 @@ function definirAideContextuelle(etat) {
  * @returns {boolean} true si le mode clair est activé
  */
 function estModeClair() {
+    if (estThemeAuto()) { var a = _appareilClair(); if (a !== null) return a; }
     return !!obtenirPreference('modeClair');
+}
+
+/** « Automatique (comme l'appareil) » est-il choisi ? (1er janv. 2027) */
+function estThemeAuto() {
+    return !!obtenirPreference('themeAuto');
+}
+
+/** L'apparence de l'appareil : true clair, false sombre, null si le navigateur ne la dit pas. */
+function _appareilClair() {
+    if (typeof window.matchMedia !== 'function') return null;
+    var clair = window.matchMedia('(prefers-color-scheme: light)');
+    if (clair.matches) return true;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? false : null;
+}
+
+/** Quand l'appareil change d'apparence et que « Automatique » est choisi, Luciole suit. Posé une seule fois. */
+var _appareilSuivi = null;   // la requête gardée : sans référence, le navigateur peut l'oublier avec son écouteur
+function _suivreLAppareil() {
+    if (_appareilSuivi || typeof window.matchMedia !== 'function') return;
+    var requete = window.matchMedia('(prefers-color-scheme: dark)');
+    if (typeof requete.addEventListener !== 'function') return;
+    _appareilSuivi = requete;
+    requete.addEventListener('change', function() { if (estThemeAuto()) _montrerTheme(estModeClair(), true); });
+}
+
+/** Le thème à l'écran : la classe du body, les trois choix des Réglages, le bouton de l'en-tête, l'avis aux modules. */
+function _montrerTheme(clair, annoncer) {
+    document.body.classList.toggle('mode-clair', !!clair);
+    var auto = estThemeAuto();
+    var choix = { 'radio-mode-clair': !auto && !!clair, 'radio-mode-sombre': !auto && !clair, 'radio-mode-auto': auto };
+    Object.keys(choix).forEach(function(id) { var r = document.getElementById(id); if (r) r.checked = choix[id]; });
+    _syncBtnThemeNav();
+    // Note : ne PAS dispatcher 'modeChanged' ici — réservé au changement Normal/Anonyme/Démo
+    if (annoncer) window.dispatchEvent(new CustomEvent('themeChanged', { detail: { clair: !!clair } }));
+}
+
+/** Choisit « Automatique (comme l'appareil) » : le thème suit l'appareil dès maintenant. */
+function definirThemeAuto() {
+    definirPreference('themeAuto', true);
+    var clair = estModeClair();
+    definirPreference('modeClair', clair);
+    _montrerTheme(clair, true);
 }
 
 /**
@@ -1941,36 +1979,33 @@ function estModeClair() {
  * @param {boolean} clair - true pour activer le mode clair, false pour le mode sombre
  */
 function definirTheme(clair) {
+    if (estThemeAuto()) definirPreference('themeAuto', false);
     definirPreference('modeClair', !!clair);
-    document.body.classList.toggle('mode-clair', !!clair);
-    // Synchroniser les radio buttons et checkboxes legacy
-    var radioClair = document.getElementById('radio-mode-clair');
-    var radioSombre = document.getElementById('radio-mode-sombre');
-    if (radioClair) radioClair.checked = !!clair;
-    if (radioSombre) radioSombre.checked = !clair;
-    document.querySelectorAll('#checkbox-mode-clair, #checkbox-mode-clair-accueil')
-        .forEach(function(cb) { cb.checked = !!clair; });
-    // Notifier les modules (graphiques, annotations, etc.)
-    // Note : ne PAS dispatcher 'modeChanged' ici — réservé au changement Normal/Anonyme/Démo
-    window.dispatchEvent(new CustomEvent('themeChanged', { detail: { clair: !!clair } }));
+    _montrerTheme(!!clair, true);
 }
 
 /**
  * Bascule entre le mode clair et le mode sombre
  */
 function basculerTheme() {
-    definirTheme(!estModeClair());
-    _syncBtnThemeNav();
+    // Le contraire de ce qui est À L'ÉCRAN : en « Automatique », c'est l'appareil qui l'a choisi.
+    definirTheme(!document.body.classList.contains('mode-clair'));
 }
 
 /**
- * La ligne du thème dans le menu à trois traits (27 déc. 2026 : le bouton a quitté la barre du haut). Son mot dit ce
- * que le geste fera : « Mode sombre » en clair, « Mode clair » en sombre. Appelée au chargement, à la bascule et quand
- * le thème change depuis Réglages (`appliquerMode`).
+ * Le bouton du thème, à gauche du groupe actif (1er janv. 2027 : il a quitté le menu à trois traits). Son nom dit ce que
+ * le geste fera : « Passer au mode sombre » en clair, « Passer au mode clair » en sombre.
  */
 function _syncBtnThemeNav() {
+    var bouton = document.getElementById('btn-toggle-theme-nav');
+    var clair = estModeClair();
+    // Un espace de services d'aide n'a pas la bande du groupe : sa ligne du menu garde son mot.
     var mot = document.getElementById('btn-toggle-theme-mot');
-    if (mot) mot.textContent = estModeClair() ? 'Mode sombre' : 'Mode clair';
+    if (mot) mot.textContent = clair ? 'Mode sombre' : 'Mode clair';
+    if (!bouton) return;
+    var nom = clair ? 'Passer au mode sombre' : 'Passer au mode clair';
+    bouton.setAttribute('aria-label', nom);
+    bouton.setAttribute('title', nom);
 }
 
 /**
@@ -2076,6 +2111,8 @@ window.CLES_OUVERTES_AU_TRIMESTRE_CLOS = CLES_OUVERTES_AU_TRIMESTRE_CLOS;   // l
 window.refuserSiTrimestreClos = _refuserSiTrimestreClos;   // #1075, point 2 : l'annotation écrit hors des deux fonctions
 window.estModeClair = estModeClair;
 window.definirTheme = definirTheme;
+window.definirThemeAuto = definirThemeAuto;
+window.estThemeAuto = estThemeAuto;
 window.basculerTheme = basculerTheme;
 window.basculerModeAnonymisation = basculerModeAnonymisation;
 
