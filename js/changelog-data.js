@@ -21,6 +21,23 @@
 
     var CHANGELOG = [
         {
+            // 1.319 (31 déc. 2026 : demandes n° 369, 416 à 426, 428, 430, 432, 434 et 437, et le triangle des bibliothèques).
+            // Titre et lignes PROPOSÉS, à valider par Grégoire.
+            version: '1.319',
+            couleur: 'vert',
+            titre: 'Un départ guidé et des schémas pour ton tableau blanc',
+            items: [
+                'Débuter avec Luciole&nbsp;: un espace encore vide s’ouvre sur quatre étapes. Tu regardes la démo, tu ajoutes une première démarche, tu choisis tes raccourcis, puis tu repères où trouver de l’aide.',
+                'Deux nouvelles démarches&nbsp;: «&nbsp;Construire une échelle&nbsp;» et «&nbsp;Planifier un cours&nbsp;» te mènent en trois étapes à une échelle ou à une carte d’alignement prête à servir.',
+                'Construire une note&nbsp;: tu peux coller le résumé d’une rencontre avec une IA et régler tes jetons au même endroit.',
+                'Accueil&nbsp;: «&nbsp;Tes outils&nbsp;» s’appelle maintenant «&nbsp;Tes raccourcis&nbsp;». Dans «&nbsp;Personnaliser ton accueil&nbsp;», tu peux cacher les raccourcis récents.',
+                'Tableau blanc&nbsp;: six tableaux d’exemple, en cinéma, en chimie, en physique, en génie mécanique et en biologie. «&nbsp;Déverrouiller&nbsp;» sépare un schéma en signes que tu déplaces un à un.',
+                'Atelier de signes&nbsp;: dessine tes propres signes, range-les dans une palette et partage-les. Un schéma peut se dérouler étape par étape.',
+                'Skills IA&nbsp;: un nouveau guide t’aide à planifier un cours. Un autre, à l’essai, vérifie si ton plan de cours respecte les règles de ton collège.',
+                'Bibliothèques&nbsp;: une grille dupliquée garde ses cartouches et le triangle qui ouvre un élément est plus grand.'
+            ]
+        },
+        {
             // 1.318 (31 déc. 2026 : consolidation, 1.318 et 1.318.1 réunies).
             // Titre et lignes VALIDÉS par Grégoire le 31 déc. 2026, 9 h 13 (Toronto), tels que soumis à 9 h 12.
             // « Consignes » (demandes 411 et 415) : ligne VALIDÉE par Grégoire le 31 déc. 2026, 10 h 42 (Toronto).
