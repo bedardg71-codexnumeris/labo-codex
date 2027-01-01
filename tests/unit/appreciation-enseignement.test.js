@@ -163,6 +163,43 @@ describe('appréciation de l\'enseignement — comptes et rangement', () => {
         expect(enr.commentaires.question).toBe('Avez-vous des commentaires sur ce cours?');
     });
 
+    // Le classement des questions (1er janv. 2027), sur des échelles que les établissements n'ont pas toutes en commun.
+    const ech = (...l) => l.map(([valeur, libelle, sens]) => ({ valeur, libelle, sens }));
+    const nuances = (e) => A.reponsesOrdonnees(e).map((r) => r.valeur + ':' + r.sens + '-' + r.nuance);
+
+    it('les réponses vont de la plus favorable à la moins favorable, même quand 1 vaut « tout à fait d\'accord »', () => {
+        const quatre = ['accord-fort', 'accord-doux', 'desaccord-doux', 'desaccord-fort'];
+        expect(nuances(ech(['4', 'a', 'accord'], ['3', 'b', 'accord'], ['2', 'c', 'desaccord'], ['1', 'd', 'desaccord'], ['0', 'n', 'na'])))
+            .toEqual(['4', '3', '2', '1'].map((v, i) => v + ':' + quatre[i]));
+        expect(nuances(ech(['2', 'b', 'accord'], ['1', 'a', 'accord'], ['4', 'd', 'desaccord'], ['3', 'c', 'desaccord'])))
+            .toEqual(['1', '2', '3', '4'].map((v, i) => v + ':' + quatre[i]));
+        expect(nuances(ech(['5', '5', 'accord'], ['4', '4', 'accord'], ['3', '3', 'neutre'], ['2', '2', 'desaccord'], ['1', '1', 'desaccord']))[2]).toBe('3:neutre-neutre');
+        expect(nuances(ech(['Satisfait', 'Satisfait', 'accord'], ['Très satisfait', 'Très satisfait', 'accord'], ['Insatisfait', 'Insatisfait', 'desaccord'])))
+            .toEqual(['Très satisfait:accord-fort', 'Satisfait:accord-doux', 'Insatisfait:desaccord-fort']);
+        expect(A.reponsesOrdonnees(ech(['x', 'x', 'aucune']))).toEqual([]);
+    });
+
+    it('les questions se classent par part d\'accord, sans arrondi ; sans réponse, à la fin ; section exclue, à part', () => {
+        const echelle = ech(['2', 'Oui', 'accord'], ['1', 'Non', 'desaccord'], ['0', 'n', 'na']);
+        const q = (numero, oui, non, na) => ({ numero, texte: numero, comptes: { 2: oui, 1: non, 0: na || 0 }, nbSansReponse: 0 });
+        const enr = { echelle, sections: [
+            { id: 'a', titre: '', questions: [q('a1', 0, 0, 3), q('a2', 667, 333), q('a3', 669, 331)] },
+            { id: 'b', titre: '', questions: [q('b1', 1, 3), q('b2', 3, 1)] }] };
+        const n = (l) => l.map((x) => x.question.numero);
+        expect(n(A.classerQuestions(enr, 'moins').classees)).toEqual(['b1', 'a2', 'a3', 'b2', 'a1']);
+        expect(n(A.classerQuestions(enr, 'mieux').classees)).toEqual(['b2', 'a3', 'a2', 'b1', 'a1']);
+        const sans = A.classerQuestions(enr, 'mieux', ['a']);
+        expect([n(sans.classees), n(sans.hors)]).toEqual([['b2', 'b1'], ['a1', 'a2', 'a3']]);
+    });
+
+    it('une section exclue ne le reste que si le nouveau fichier pose les mêmes questions', () => {
+        const forme = (texte) => ({ colonnes: { a: { role: 'question', section: '1', texte }, b: { role: 'question', section: '2', texte: 'B' } } });
+        const memoire = Object.assign(forme('A'), { horsClassement: ['1'] });
+        expect(A.reprendreHorsClassement(forme('A'), memoire)).toEqual(['1']);
+        expect(A.reprendreHorsClassement(forme('Une autre question'), memoire)).toEqual([]);
+        expect(A.reprendreHorsClassement(forme('A'), null)).toEqual([]);
+    });
+
     it('un bulletin entièrement « ne s\'applique pas » est signalé', () => {
         const { lecture, tableau } = lireLeFichier();
         expect(A.compterBulletinsSansAvis(lecture, tableau.lignes)).toBe(1);

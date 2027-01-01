@@ -79,6 +79,11 @@
     --secondaire: #e3b45a;               /* ambre : repères, graphiques, boutons secondaires */
     --accent-survol: #c2e48e;
     --texte-sur-plein: #ffffff;
+    /* Les réponses à l'appréciation de l'enseignement (Labo › Bilan) */
+    --avis-accord-fort: #7fc24a;
+    --avis-accord-doux: #3f6e33;
+    --avis-desaccord-doux: #a8682a;
+    --avis-desaccord-fort: #f08a5a;
     --bordure-pleine: #5c7a60;           /* contour plein, filets pointillés */
     /* Attention : l'orange, distinct de l'ambre */
     --alerte-fond-attention: rgba(240, 138, 75, 0.12);
@@ -153,6 +158,11 @@ body.mode-clair {
     --secondaire: #80560c;
     --accent-survol: #3e6418;
     --texte-sur-plein: #ffffff;
+    /* Les réponses à l'appréciation de l'enseignement (Labo › Bilan) */
+    --avis-accord-fort: #2f6b2a;
+    --avis-accord-doux: #a3cf8a;
+    --avis-desaccord-doux: #f0b56a;
+    --avis-desaccord-fort: #b8421f;
     --bordure-pleine: #a9b8a2;
     --alerte-fond-attention: rgba(163, 70, 15, 0.08);
     --alerte-bordure-attention: #a3460f;

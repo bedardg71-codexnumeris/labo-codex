@@ -37,6 +37,13 @@ const LIBELLES_ROLES = {
 let brouillon = null;
 // Le groupe-cours dont les résultats sont dépliés.
 let groupeOuvert = null;
+// L'ordre des questions dans les résultats : un coup d'œil, gardé jusqu'au rechargement ; les sections exclues, elles, sont rangées.
+const LIBELLES_ORDRE = {
+    moins: 'Moins appr\u00e9ci\u00e9es d\u2019abord',
+    mieux: 'Mieux appr\u00e9ci\u00e9es d\u2019abord',
+    questionnaire: 'Ordre du questionnaire'
+};
+let ordre = 'moins';
 let message = null;
 
 function h(texte) { return echapperHtml(texte === undefined || texte === null ? '' : String(texte)); }
@@ -135,35 +142,86 @@ function _htmlAccueil() {
     return html.join('');
 }
 
-function _htmlResultats(enr) {
+/** « 2. Le cours », « Section 2 » ou le titre seul ; vide quand le fichier n'a pas de sections. */
+function _nomSection(s) {
+    if (s.titre) return (s.id ? s.id + '. ' : '') + s.titre;
+    return s.id ? 'Section\u00a0' + s.id : '';
+}
+
+function _htmlQuestion(x, reponses, avecSection) {
+    const c = x.chiffres;
+    const nb = (valeur) => c.parValeur.filter((v) => v.valeur === valeur)[0].nb;
+    const pourcent = c.pourcentAccord === null ? '\u2013' : c.pourcentAccord + '\u00a0%';
+    const repere = [x.question.numero, avecSection ? _nomSection(x.section) : ''].filter(Boolean).join(' \u00b7 ');
+    const detail = reponses.map((r) => r.libelle + '\u00a0: ' + nb(r.valeur));
+    if (c.na) detail.push('Ne s\u2019applique pas\u00a0: ' + c.na);
+    return '<li><details class="appreciation-question"><summary>'
+        + '<span class="appreciation-question-texte">' + h(x.question.texte) + (repere ? '<small>' + h(repere) + '</small>' : '') + '</span>'
+        + '<span class="appreciation-barre" aria-hidden="true">' + reponses.filter((r) => nb(r.valeur) > 0).map((r) =>
+            '<i class="appreciation-part appreciation-part--' + r.sens + '-' + r.nuance + '" style="flex-grow:' + nb(r.valeur) + '"></i>').join('') + '</span>'
+        + '<strong class="appreciation-pourcent">' + h(pourcent) + '<span class="u-lecteur-ecran"> en accord</span></strong>'
+        + '</summary><p class="appreciation-note">' + detail.map(h).join(' \u00b7 ') + '</p></details></li>';
+}
+
+function _htmlBlocQuestions(titre, liste, reponses, avecSection, note) {
+    if (!liste.length) return '';
+    return (titre ? '<h4 class="appreciation-sous-titre">' + h(titre) + '</h4>' : '') + (note ? '<p class="appreciation-note">' + h(note) + '</p>' : '')
+        + '<ol class="appreciation-questions">' + liste.map((x) => _htmlQuestion(x, reponses, avecSection)).join('') + '</ol>';
+}
+
+function _htmlChoixDuClassement(sections, hors) {
+    const html = ['<fieldset class="appreciation-choix"><legend>Ordre des questions</legend><div class="appreciation-choix-rang">'];
+    Object.keys(LIBELLES_ORDRE).forEach((k) => html.push('<label><input type="radio" name="appreciation-ordre" value="' + k + '"' + (k === ordre ? ' checked' : '')
+        + ' data-on-change="AppreciationEnseignementEcran.changerOrdre" data-param="' + k + '">' + h(LIBELLES_ORDRE[k]) + '</label>'));
+    html.push('</div></fieldset>');
+    if (ordre !== 'questionnaire' && sections.length > 1) {
+        html.push('<fieldset class="appreciation-choix"><legend>Sections \u00e0 classer</legend><div class="appreciation-choix-rang">');
+        // `s:` : sans lui, le dispatcher rendrait « 2 » en nombre (même précaution que le titre d'une section).
+        sections.forEach((s) => html.push('<label><input type="checkbox"' + (hors.indexOf(s.id) === -1 ? ' checked' : '')
+            + ' data-on-change="AppreciationEnseignementEcran.basculerSection" data-param="s:' + h(s.id) + '">' + h(_nomSection(s) || 'Autres questions') + '</label>'));
+        html.push('</div></fieldset>');
+    }
+    return html.join('');
+}
+
+function _horsClassement(enr) { return (enr.forme && enr.forme.horsClassement) || []; }
+
+/** Le poids d'une seule réponse : dit seulement quand il pèse (2 points et plus). */
+function _phraseDuPoids(questions) {
+    const n = Math.max.apply(null, questions.map((x) => x.chiffres.exprimes));
+    const points = n > 0 ? Math.round(100 / n) : 0;
+    return points < 2 ? '' : ' Avec ' + _pluriel(n, 'r\u00e9ponse', 'r\u00e9ponses') + ' \u00e0 une question, une seule le d\u00e9place d\u2019environ ' + points + ' points.';
+}
+
+/** Les questions, classées selon les réponses (1er janv. 2027, demande et maquette approuvée de Grégoire). */
+function _htmlQuestions(enr) {
     const A = AppreciationEnseignement;
-    const colonnes = enr.echelle.filter((e) => e.sens !== 'na' && e.sens !== 'aucune');
-    const aNA = enr.echelle.some((e) => e.sens === 'na');
+    const reponses = A.reponsesOrdonnees(enr.echelle);
+    const sections = enr.sections.filter((s) => s.questions.length);
+    if (!sections.length) return '';
+    const hors = _horsClassement(enr);
+    const toutes = A.classerQuestions(enr, 'moins', sections.map((s) => s.id)).hors;
+    const html = [_htmlChoixDuClassement(sections, hors)];
+    html.push('<div class="appreciation-legende">' + reponses.map((r) => '<span><i class="appreciation-part appreciation-part--' + r.sens + '-' + r.nuance + '" aria-hidden="true"></i>' + h(r.libelle) + '</span>').join('') + '</div>');
+    html.push('<p class="appreciation-note">Le pourcentage est la part des r\u00e9ponses en accord'
+        + (enr.echelle.some((e) => e.sens === 'na') ? ', sans les \u00ab\u00a0ne s\u2019applique pas\u00a0\u00bb' : '') + '.' + h(_phraseDuPoids(toutes)) + ' Touche une question pour voir les nombres.</p>');
+    if (ordre === 'questionnaire') {
+        sections.forEach((s) => html.push(_htmlBlocQuestions(_nomSection(s), toutes.filter((x) => x.section === s), reponses, false)));
+        return html.join('');
+    }
+    const tri = A.classerQuestions(enr, ordre, hors);
+    html.push(_htmlBlocQuestions(LIBELLES_ORDRE[ordre], tri.classees, reponses, sections.length > 1)
+        || '<p class="appreciation-note">Aucune section \u00e0 classer. Coche au moins une section.</p>');
+    html.push(_htmlBlocQuestions('Hors du classement', tri.hors, reponses, true, 'Ces sections restent visibles, dans l\u2019ordre du questionnaire.'));
+    return html.join('');
+}
+
+function _htmlResultats(enr) {
     const html = ['<div class="appreciation-resultats">'];
     if (enr.nbBulletinsSansAvis > 0) {
         html.push('<p class="appreciation-note">' + h(_pluriel(enr.nbBulletinsSansAvis, 'bulletin ne porte', 'bulletins ne portent')) + ' aucune r\u00e9ponse d\u2019accord ou de d\u00e9saccord.</p>');
     }
-    enr.sections.forEach((s) => {
-        if (!s.questions.length) return;
-        const titre = s.titre || (s.id ? 'Section\u00a0' + s.id : '');
-        html.push('<div class="appreciation-defile"><table class="tableau appreciation-tableau">');
-        if (titre) html.push('<caption>' + h(titre) + '</caption>');
-        html.push('<thead><tr><th scope="col">Question</th>');
-        colonnes.forEach((c) => html.push('<th scope="col" class="appreciation-nombre">' + h(c.libelle) + '</th>'));
-        html.push('<th scope="col" class="appreciation-nombre">%\u00a0en accord</th>');
-        if (aNA) html.push('<th scope="col" class="appreciation-nombre">Ne s\u2019applique pas</th>');
-        html.push('</tr></thead><tbody>');
-        s.questions.forEach((q) => {
-            const c = A.chiffresDeLaQuestion(q, enr.echelle);
-            html.push('<tr><th scope="row">' + (q.numero ? h(q.numero) + '\u00a0 ' : '') + h(q.texte) + '</th>');
-            c.parValeur.forEach((v) => html.push('<td class="appreciation-nombre">' + v.nb + (v.pourcent === null ? '' : ' <span class="appreciation-pct">(' + v.pourcent + '\u00a0%)</span>') + '</td>'));
-            html.push('<td class="appreciation-nombre"><strong>' + (c.pourcentAccord === null ? '\u2013' : c.pourcentAccord + '\u00a0%') + '</strong></td>');
-            if (aNA) html.push('<td class="appreciation-nombre">' + c.na + '</td>');
-            html.push('</tr>');
-        });
-        html.push('</tbody></table></div>');
-    });
-    if (aNA) html.push('<p class="appreciation-note">Les pourcentages ne comptent pas les r\u00e9ponses \u00ab\u00a0ne s\u2019applique pas\u00a0\u00bb.</p>');
+    html.push(_htmlQuestions(enr));
     if (enr.commentaires) {
         html.push('<h4 class="appreciation-sous-titre">Commentaires (' + enr.commentaires.textes.length + ')</h4>');
         if (enr.commentaires.question) html.push('<p class="appreciation-note">' + h(enr.commentaires.question) + '</p>');
@@ -480,6 +538,8 @@ async function enregistrer() {
         commentairesGardes: _commentairesGardes(),
         nbCommentairesRecus: brouillon.commentaires.length
     });
+    const hors = A.reprendreHorsClassement(enr.forme, A.derniereForme());
+    if (hors.length) enr.forme.horsClassement = hors;
     const ecrit = A.ecrire(gcId, enr);
     if (ecrit === null) return;   // trimestre clos : le témoin l'a dit
     if (!ecrit) { message = 'L\u2019appr\u00e9ciation n\u2019a pas pu \u00eatre enregistr\u00e9e.'; rendre(); return; }
@@ -496,6 +556,23 @@ async function enregistrer() {
 function basculerResultats(gcId) {
     gcId = String(gcId);
     groupeOuvert = groupeOuvert === gcId ? null : gcId;
+    rendre();
+}
+
+function changerOrdre(choix) {
+    if (!LIBELLES_ORDRE[choix]) return;
+    ordre = choix;
+    rendre();
+}
+
+/** Classer une section ou la laisser hors du classement. */
+function basculerSection(param) {
+    const A = AppreciationEnseignement;
+    const enr = groupeOuvert && A.lire(groupeOuvert);
+    if (!enr) return;
+    const id = String(param).replace(/^s:/, '');
+    const hors = _horsClassement(enr);
+    A.reglerHorsClassement(groupeOuvert, hors.indexOf(id) === -1 ? hors.concat(id) : hors.filter((x) => x !== id));
     rendre();
 }
 
@@ -532,6 +609,8 @@ window.AppreciationEnseignementEcran = {
     annuler: annuler,
     enregistrer: enregistrer,
     basculerResultats: basculerResultats,
+    changerOrdre: changerOrdre,
+    basculerSection: basculerSection,
     retirer: retirer
 };
 

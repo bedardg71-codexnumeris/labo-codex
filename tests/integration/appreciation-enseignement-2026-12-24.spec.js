@@ -113,10 +113,12 @@ test('le fichier est lu, confirmé, relu, puis rangé dans son groupe-cours', as
     expect(JSON.stringify(enr)).not.toContain('1001');
 
     // Les résultats du groupe : le « % en accord » de 2.2 (quatre réponses exprimées, toutes en accord, deux « ne s'applique pas »).
-    const rangee = zone.locator('.appreciation-resultats tbody tr', { hasText: 'Les rétroactions' });
-    await expect(rangee.locator('td').nth(4)).toHaveText('100\u00a0%');
-    await expect(rangee.locator('td').nth(5)).toHaveText('2');
-    await expect(zone.locator('.appreciation-resultats caption').nth(1)).toHaveText('Le cours');
+    const rangee = zone.locator('.appreciation-questions li', { hasText: 'Les rétroactions' });
+    await expect(rangee.locator('.appreciation-pourcent')).toHaveText('100\u00a0% en accord');
+    await expect(rangee.locator('small')).toHaveText('2.2 \u00b7 2. Le cours');
+    await rangee.locator('summary').click();
+    await expect(rangee.locator('.appreciation-note')).toBeVisible();
+    await expect(rangee.locator('.appreciation-note')).toContainText('Ne s\u2019applique pas\u00a0: 2');
     await expect(zone.locator('.appreciation-commentaires-lus li')).toHaveText(['Le cours de [\u2026] était bien structuré.']);
     await capturer(page, '4-resultats');
     expect(erreurs).toEqual([]);
@@ -202,5 +204,50 @@ test('l\'encadré du haut dit que rien n\'est encore enregistré, et son bouton 
         buffer: Buffer.from('Bulletin;Question 1.1- Valeur: Le cours est clair.\n1;4\n2;3\n')
     });
     await expect(encadre.locator('p')).toHaveText('Ton fichier est lu, mais pas encore enregistré. Vérifie ce que Luciole a compris, puis enregistre.');
+    expect(erreurs).toEqual([]);
+});
+
+// 1er janv. 2027 (Grégoire) : les questions se classent selon les réponses, et une section peut rester hors du classement.
+test('les questions se classent selon les réponses, et une section exclue le reste au prochain import', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const zone = page.locator('#appreciation-zone');
+    const enregistrer = () => zone.locator('.appreciation-a-enregistrer').getByRole('button').click();
+    const numeros = (n) => zone.locator('.appreciation-questions').nth(n).locator('small').allTextContents().then((l) => l.map((t) => t.slice(0, 3)));
+    await deposer(page);
+    await enregistrer();
+
+    // 2.1 : 60 % ; les trois autres : 100 %, départagées par la part de « Tout à fait d'accord » (1/4, 3/5, 3/5).
+    await expect(zone.getByRole('radio', { name: 'Moins appréciées d\u2019abord' })).toBeChecked();
+    expect(await numeros(0)).toEqual(['2.1', '2.2', '1.1', '1.2']);
+    await capturer(page, '6-moins');
+    await zone.getByRole('radio', { name: 'Mieux appréciées d\u2019abord' }).focus();
+    await page.keyboard.press('Space');
+    await expect(zone.getByRole('radio', { name: 'Mieux appréciées d\u2019abord' })).toBeChecked();
+    await expect(zone.getByRole('radio', { name: 'Mieux appréciées d\u2019abord' })).toBeFocused();
+    expect(await numeros(0)).toEqual(['1.1', '1.2', '2.2', '2.1']);
+
+    await zone.getByRole('checkbox', { name: 'Section\u00a01' }).uncheck();
+    expect(await numeros(0)).toEqual(['2.2', '2.1']);
+    await expect(zone).toContainText('Hors du classement');
+    expect(await numeros(1)).toEqual(['1.1', '1.2']);
+    expect((await lue(page, 'GC_A')).forme.horsClassement).toEqual(['1']);
+    await capturer(page, '7-section-exclue');
+    await page.evaluate(() => document.body.classList.toggle('mode-clair'));
+    await capturer(page, '8-autre-theme');
+    await page.evaluate(() => document.body.classList.toggle('mode-clair'));
+
+    await zone.getByRole('checkbox', { name: 'Section\u00a02' }).uncheck();
+    await expect(zone).toContainText('Aucune section à classer.');
+    await zone.getByRole('checkbox', { name: 'Section\u00a02' }).check();
+
+    await zone.getByRole('radio', { name: 'Ordre du questionnaire' }).check();
+    await expect(zone.getByText('Sections à classer')).toHaveCount(0);
+    expect(await numeros(0)).toEqual(['1.1', '1.2']);
+
+    // Le même questionnaire pour l'autre groupe : la section 1 y est déjà hors du classement.
+    await deposer(page);
+    await zone.locator('#appreciation-groupe').selectOption('GC_B');
+    await enregistrer();
+    expect((await lue(page, 'GC_B')).forme.horsClassement).toEqual(['1']);
     expect(erreurs).toEqual([]);
 });

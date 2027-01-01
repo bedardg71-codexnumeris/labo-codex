@@ -175,13 +175,6 @@
     width: 100%;
 }
 
-.appreciation-tableau caption {
-    padding: 6px 0;
-    text-align: left;
-    font-weight: 600;
-    color: var(--texte-principal);
-}
-
 /* Le titre d'une rangée : le fond et l'encre d'une cellule, pas ceux de l'en-tête de .tableau */
 .appreciation-tableau tbody th {
     background: transparent;
@@ -201,10 +194,6 @@
 .appreciation-tableau thead th.appreciation-nombre {
     text-align: right;
     white-space: normal;
-}
-
-.appreciation-pct {
-    color: var(--texte-secondaire);
 }
 
 .appreciation-section-ligne {
@@ -287,4 +276,147 @@
     margin-bottom: 8px;
     line-height: 1.45;
     white-space: pre-wrap;
+}
+
+/* Les résultats : les questions classées selon les réponses (1er janv. 2027) */
+.appreciation-choix {
+    margin: 14px 0 0;
+    padding: 0;
+    border: none;
+}
+
+.appreciation-choix legend {
+    margin-bottom: 6px;
+    padding: 0;
+    font-weight: 600;
+}
+
+.appreciation-choix-rang {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.appreciation-choix label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 14px;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-element);
+    color: var(--texte-principal);
+    cursor: pointer;
+}
+
+.appreciation-choix label:has(input:checked) {
+    border-color: var(--bleu-clair);
+}
+
+.appreciation-choix input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--bleu-clair);
+}
+
+.appreciation-legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 18px 0 8px;
+    font-size: var(--taille-controle);
+}
+
+.appreciation-legende span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.appreciation-legende .appreciation-part {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-petit);
+}
+
+.appreciation-questions {
+    list-style: none;
+    margin: 6px 0 14px;
+    padding: 0;
+}
+
+.appreciation-questions > li {
+    border-top: 1px solid var(--bordure-claire);
+}
+
+.appreciation-question summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px) 80px;
+    gap: 6px 20px;
+    align-items: center;
+    min-height: 56px;
+    padding: 10px 0;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+}
+
+.appreciation-question summary::-webkit-details-marker {
+    display: none;
+}
+
+.appreciation-question summary:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, currentColor);
+    outline-offset: var(--focus-ring-offset, 2px);
+}
+
+.appreciation-question-texte small {
+    display: block;
+    font-size: var(--taille-controle);
+    color: var(--texte-secondaire);
+}
+
+.appreciation-question .appreciation-note {
+    margin: 0;
+    padding: 0 0 12px;
+}
+
+.appreciation-pourcent {
+    font-size: var(--taille-titre-carte);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.appreciation-barre {
+    display: flex;
+    gap: 2px;
+    height: 20px;
+    overflow: hidden;
+    border-radius: var(--radius-petit);
+}
+
+.appreciation-barre .appreciation-part {
+    flex: 1 1 0;
+}
+
+.appreciation-part--accord-fort { background: var(--avis-accord-fort); }
+.appreciation-part--accord-moyen { background: var(--avis-accord-doux); background: color-mix(in srgb, var(--avis-accord-fort), var(--avis-accord-doux)); }
+.appreciation-part--accord-doux { background: var(--avis-accord-doux); }
+.appreciation-part--neutre-neutre { background: var(--bordure-pleine); }
+.appreciation-part--desaccord-doux { background: var(--avis-desaccord-doux); }
+.appreciation-part--desaccord-moyen { background: var(--avis-desaccord-doux); background: color-mix(in srgb, var(--avis-desaccord-fort), var(--avis-desaccord-doux)); }
+.appreciation-part--desaccord-fort { background: var(--avis-desaccord-fort); }
+
+@media (max-width: 640px) {
+    .appreciation-question summary {
+        grid-template-columns: minmax(0, 1fr) 80px;
+    }
+
+    .appreciation-question-texte {
+        grid-column: 1 / -1;
+    }
 }
