@@ -374,7 +374,7 @@
         chargerFichiers();
         // Un tableau ouvert qui n'est plus de la liste affichée (autre groupe, autre trimestre) est enregistré sous
         // SON trimestre, puis fermé.
-        if (tableau && (tableau.trimestreId !== trimestreAffiche() || !ficheDuTableau(tableau.id))) {
+        if (tableau && !tableau.atelier && (tableau.trimestreId !== trimestreAffiche() || !ficheDuTableau(tableau.id))) {
             fermerTableau();
         }
         if (fichierOuvertId && !affiches.some(function(f) { return f.id === fichierOuvertId; })) {
@@ -900,7 +900,7 @@
         window.TableauBlancMenu.remplir({
             fiches: tableaux,
             ouvertId: tableau ? tableau.id : null,
-            nomOuvert: ouverte ? String(ouverte.nom || '') : null,
+            nomOuvert: tableau && tableau.atelier ? MOTS_ATELIER.nom : (ouverte ? String(ouverte.nom || '') : null),
             trimestreId: trimestreAffiche(),
             ouvertEstVide: !tableau || tableau.moteur.contenu().objets.length === 0
         });
@@ -960,10 +960,63 @@
         var pris = tableau.moteur.selection();
         var rienDePris = pris.length === 0;
         cadre.querySelectorAll('#travaux-btn-supprimer, #travaux-btn-dupliquer').forEach(function(b) { b.disabled = rienDePris; });
-        // « Mettre devant », « Mettre derrière » : seulement quand une image ou une vidéo est prise.
+        // « Mettre devant », « Mettre derrière » : seulement quand une image, une vidéo ou un signe est pris.
         var ordre = document.getElementById('model-tableau-ordre');
-        if (ordre) ordre.classList.toggle('u-hide', !pris.some(window.TableauBlancContenu.estSupport));
+        if (ordre) ordre.classList.toggle('u-hide', !pris.some(window.TableauBlancContenu.estMateriel));
+        // Lot E1 : « Déverrouiller » un schéma pris seul, « Verrouiller » les signes qu'on en a libérés.
+        var deverrouiller = document.getElementById('model-btn-deverrouiller');
+        if (deverrouiller) deverrouiller.classList.toggle('u-hide', !tableau.moteur.peutDeverrouiller());
+        var verrouiller = document.getElementById('model-btn-verrouiller');
+        if (verrouiller) verrouiller.classList.toggle('u-hide', !tableau.moteur.peutVerrouiller());
+        // Lot E2-b : « Retourner » un signe pris, « Décrocher » ce qui suit un autre objet.
+        var retourner = document.getElementById('model-btn-retourner');
+        if (retourner) retourner.classList.toggle('u-hide', !tableau.moteur.peutRetourner());
+        var decrocher = document.getElementById('model-btn-decrocher');
+        if (decrocher) decrocher.classList.toggle('u-hide', !tableau.moteur.peutDecrocher());
+        marquerLesEtapes();
+        if (tableau.atelier) window.TableauBlancPalette.marquerAtelier(tableau.moteur);
         window.TableauBlancMenu.marquerExporter(tableau.moteur.contenu().objets.length === 0);
+    }
+
+    /**
+     * Lot E2-c : la barre des étapes paraît quand il y en a à jouer. Dans l'atelier, ce sont celles de la surface ;
+     * sur un tableau, celles du schéma pris, sinon du premier schéma qui en a.
+     */
+    function etapesAJouer() {
+        var e = tableau.moteur.etapes();
+        if (tableau.atelier && e.surface) return { n: e.surface.n, j: e.surface.j, nom: '', surface: true };
+        return e.schema ? { n: e.schema.n, j: e.schema.j, nom: e.schema.nom, surface: false } : null;
+    }
+
+    function marquerLesEtapes() {
+        var barre = document.getElementById('model-tableau-etapes');
+        if (!barre) return;
+        var e = etapesAJouer();
+        barre.classList.toggle('u-hide', !e);
+        if (!e) return;
+        document.getElementById('model-etapes-nom').textContent = window.TableauBlancMenu.MOTS.etapeDe(e.j + 1, e.n, e.nom);
+        // Dans un trimestre clos, le schéma reste à l'étape où il a été laissé : en changer serait écrire.
+        var fige = tableauEnLectureSeule();
+        document.getElementById('model-btn-etape-prec').disabled = fige || e.j === 0;
+        document.getElementById('model-btn-etape-suiv').disabled = fige || e.j >= e.n - 1;
+    }
+
+    function changerDEtape(pas) {
+        if (!tableau) return;
+        var e = etapesAJouer();
+        if (!e) return;
+        if (e.surface) tableau.moteur.changerDEtape(pas); else tableau.moteur.jouerLeSchema(pas);
+    }
+
+    /** Lot E2-b : l'aimant est une préférence de l'appareil ; son bouton dit s'il est allumé. */
+    function marquerAimant() {
+        var bouton = document.getElementById('model-btn-aimant');
+        if (bouton) bouton.setAttribute('aria-pressed', window.TableauBlancPalette.aimantAllume() ? 'true' : 'false');
+    }
+
+    function basculerAimant() {
+        window.TableauBlancPalette.basculerAimant();
+        marquerAimant();
     }
 
     function marquerEcritCache() {
@@ -1009,6 +1062,7 @@
     function tableauPeutEcrire() {
         var t = tableau;
         if (!t) return false;
+        if (t.atelier) return true;   // la surface de l'atelier n'est d'aucun trimestre
         var refuse = refuseAuTrimestreClos(window.TableauBlancTableaux.cleContenu(t.trimestreId, t.id), MOTS_TABLEAU.gesteEcrire, t.refusDit);
         if (refuse) t.refusDit = true;
         return !refuse;
@@ -1016,6 +1070,7 @@
 
     /** Le trimestre est-il clos ? Sans le dire : on regarde seulement (la marge d'une vidéo, lot D-b). */
     function tableauEnLectureSeule() {
+        if (tableau && tableau.atelier) return false;
         return !tableau || refuseAuTrimestreClos(window.TableauBlancTableaux.cleContenu(tableau.trimestreId, tableau.id), MOTS_TABLEAU.gesteEcrire, true);
     }
 
@@ -1038,6 +1093,18 @@
         }, delai);
     }
 
+    /** L'écriture du contenu : un tableau sous son trimestre ; l'atelier sur sa surface à lui (en démo, rien n'y entre : null). */
+    function ecrireLeContenu(t, aEcrire) {
+        if (t.atelier) return Promise.resolve(window.TableauBlancCollections.enregistrerAtelier(aEcrire));
+        return window.TableauBlancTableaux.enregistrerContenu(t.trimestreId, t.id, aEcrire);
+    }
+
+    function annoncerLeContenu(t) {
+        var T = window.TableauBlancTableaux;
+        if (t.atelier) annoncerLesCles(window.TableauBlancCollections.CLE_ATELIER, MOTS_ATELIER.geste);
+        else annoncerLesCles([T.cleContenu(t.trimestreId, t.id), T.cleListe(t.trimestreId)], MOTS_TABLEAU.gesteEcrire);
+    }
+
     /**
      * Enregistre le tableau ouvert, tout de suite, sous son trimestre D'OUVERTURE. Un trait en cours est posé d'abord
      * (page cachée en plein trait). Un échec se dit, le contenu reste en mémoire, et un nouvel essai est planifié.
@@ -1055,12 +1122,11 @@
             await t.enCours;
             if (!t.aEnregistrer) return true;
         }
-        var T = window.TableauBlancTableaux;
         var contenu = t.moteur.contenu();
         // Une copie de la liste : le moteur continue d'y ajouter pendant que la base écrit celle-ci.
         var aEcrire = Object.assign({}, contenu, { objets: contenu.objets.slice() });
         t.aEnregistrer = false;
-        t.enCours = T.enregistrerContenu(t.trimestreId, t.id, aEcrire);
+        t.enCours = ecrireLeContenu(t, aEcrire);
         var issue = await t.enCours;
         t.enCours = null;
         if (issue === false) {
@@ -1071,7 +1137,7 @@
             return false;
         }
         t.echecDit = false;
-        if (issue === true) annoncerLesCles([T.cleContenu(t.trimestreId, t.id), T.cleListe(t.trimestreId)], MOTS_TABLEAU.gesteEcrire);
+        if (issue === true) annoncerLeContenu(t);
         return true;
     }
 
@@ -1147,12 +1213,22 @@
         var contenu = await lireLeTableauAOuvrir(trimestreId, id);
         if (!contenu) return;
 
+        installerLeTableau(id, trimestreId, contenu, { fond: fiche.fond });
+    }
+
+    /**
+     * Monte le moteur sur la scène et la barre d'Annoter à son service : la partie commune à un tableau et à l'atelier.
+     * @param {{fond: string, atelier?: boolean, retour?: string}} reglages - `atelier` : la surface de l'atelier, qui n'est
+     *   d'aucun trimestre ; `retour` : le tableau à rouvrir en la quittant
+     */
+    function installerLeTableau(id, trimestreId, contenu, reglages) {
         var conteneurDoc = document.getElementById('model-conteneur-document');
         var barre = document.getElementById('model-barre2');
         var scene = document.getElementById('model-tableau-scene');
         // `conteneur` fait de ce cadre la visionneuse affichée : la barre d'Annoter s'y monte.
         travauxVisionneuse.setContext({ canvasDocument: document.getElementById('model-canvas-document'), conteneur: conteneurDoc });
         barre.dataset.tableau = '1';
+        if (reglages.atelier) barre.dataset.atelier = '1';
         barre.dataset.doigt = '1';
 
         var moteur = window.TableauBlancMoteur.creer(scene, {
@@ -1164,12 +1240,13 @@
             surStylet: function() { marquerEcrireAuDoigt(false); },
             lireImage: function(idFichier) { return travauxStockage.recupererBlob(idFichier); },
             surEcritCache: marquerEcritCache,
+            aimant: function() { return window.TableauBlancPalette.aimantAllume(); },   // lot E2-b
             choisirVideo: choisirVideoDeNouveau,
             surVideoAbsente: direVideoAbsente
         });
         var imagesVues = {};
         window.TableauBlancContenu.fichiersDesImages(contenu.objets).forEach(function(i) { imagesVues[i] = true; });
-        tableau = { id: id, trimestreId: trimestreId, moteur: moteur, aEnregistrer: false, minuterie: 0, minuterieVue: 0, enCours: null, refusDit: false, echecDit: false, videoAbsenteDite: false, ferme: false, imagesVues: imagesVues };
+        tableau = { id: id, trimestreId: trimestreId, atelier: !!reglages.atelier, retour: reglages.retour || null, moteur: moteur, aEnregistrer: false, minuterie: 0, minuterieVue: 0, enCours: null, refusDit: false, echecDit: false, videoAbsenteDite: false, ferme: false, imagesVues: imagesVues };
         travauxAnnotation.setContext({ moteur: moteurPourLaBarre });
 
         mettreAJourPlaceholder();
@@ -1178,14 +1255,42 @@
         marquerOutilSurLaScene();
         if (typeof travauxDisposition !== 'undefined') travauxDisposition.reappliquer('annoter');
 
-        moteur.ouvrir(contenu, { fond: fiche.fond, vue: lireVues()[cleDeLaVue(tableau)] });
+        moteur.ouvrir(contenu, { fond: reglages.fond, vue: lireVues()[cleDeLaVue(tableau)] });
         window.TableauBlancMenu.marquerMotif(moteur.fond());
-        sessionStorage.setItem(SESSION_KEY_TABLEAU, id);
+        if (!reglages.atelier) sessionStorage.setItem(SESSION_KEY_TABLEAU, id);
         sessionStorage.removeItem(SESSION_KEY_FICHIER);
+        window.TableauBlancPalette.surOuverture({ atelier: !!reglages.atelier, moteur: moteur });
+        marquerAimant();
         mettreAJourBoutonsDuTableau();
         marquerEcritCache();
         surVueChangee();
         afficherCarrousel();
+    }
+
+    /* ----- l'atelier de signes (lot E2-a) : le même moteur, sur une surface à part ----- */
+
+    // Mots proposés (consigne du lot E, § 9), à valider par Grégoire.
+    var MOTS_ATELIER = {
+        nom: 'Atelier de signes',
+        geste: 'Dessiner dans l\u2019atelier de signes'
+    };
+
+    /** Ouvre l'atelier. Le tableau ouvert est enregistré, fermé, et se rouvrira en quittant l'atelier. */
+    function ouvrirAtelier() {
+        if (tableau && tableau.atelier) return;
+        var retour = tableau ? tableau.id : null;
+        fermerTableau({ garderLeDernier: true });   // si l'on quitte l'outil depuis l'atelier, ce tableau se rouvrira au retour
+        if (fichierOuvertId) fermerVisionneuse();
+        installerLeTableau('atelier', '', window.TableauBlancCollections.lireAtelier(), { fond: 'quadrille', atelier: true, retour: retour });
+        afficherMenuDesTableaux();
+    }
+
+    /** Quitte l'atelier (sa surface est enregistrée) et rouvre le tableau d'où l'on venait, s'il est encore de la liste. */
+    function fermerAtelier() {
+        if (!tableau || !tableau.atelier) return;
+        var retour = tableau.retour;
+        fermerTableau();
+        if (retour && ficheDuTableau(retour)) ouvrirTableau(retour);
     }
 
     /**
@@ -1204,7 +1309,7 @@
             // Les images que ce tableau ne désigne plus sont libérées APRÈS son enregistrement, et seulement s'il a réussi.
             var plusDesignees = imagesPlusDesignees(t);
             derniereFermeture = enregistrerTableau(t).catch(function() { return false; }).then(function(ecrit) {
-                return ecrit === false ? false : libererLesImages(t.trimestreId, plusDesignees).then(function() { return ecrit; });
+                return ecrit === false || t.atelier ? ecrit : libererLesImages(t.trimestreId, plusDesignees).then(function() { return ecrit; });
             });
             ecrireVue(t, t.moteur.vue());
         }
@@ -1213,7 +1318,8 @@
         t.moteur.fermer();
         travauxUI.detruireLayoutAnnotation('model-conteneur-document');
         var barre = document.getElementById('model-barre2');
-        if (barre) { delete barre.dataset.tableau; delete barre.dataset.doigt; }
+        if (barre) { delete barre.dataset.tableau; delete barre.dataset.doigt; delete barre.dataset.atelier; }
+        window.TableauBlancPalette.surFermeture();
         var ordre = document.getElementById('model-tableau-ordre');
         if (ordre) ordre.classList.add('u-hide');
         travauxVisionneuse.setContext(null);
@@ -1304,7 +1410,7 @@
     /** « Photo… » : une ou plusieurs photos de l'appareil (ou prises sur place, sur l'iPad). */
     async function poserPhotos() {
         var t = tableau;
-        if (!t || !tableauPeutEcrire()) return;
+        if (!t || t.atelier || !tableauPeutEcrire()) return;
         var fichiers = await window.TableauBlancPose.choisirPhotos();
         if (!fichiers.length) return;
         await rangerPuisPoser(t, fichiers.map(function(f) { return function() { return window.TableauBlancPose.preparerPhoto(f); }; }));
@@ -1313,7 +1419,7 @@
     /** « Page d'un document… » : des pages d'un PDF de l'appareil ou d'un document du tableau blanc, avec ou sans ses annotations. */
     async function poserPages() {
         var t = tableau;
-        if (!t || !tableauPeutEcrire()) return;
+        if (!t || t.atelier || !tableauPeutEcrire()) return;
         var pages = await window.TableauBlancPose.choisirPages({
             documents: affiches,
             lireFichier: function(idDoc) { return travauxStockage.recupererBlob(idDoc); },
@@ -1357,7 +1463,7 @@
     /** « Vidéo… » : une vidéo de l'appareil. Le fichier y reste ; seuls son nom, son poids et sa durée vont au tableau. */
     async function poserVideo() {
         var t = tableau;
-        if (!t || !tableauPeutEcrire()) return;
+        if (!t || t.atelier || !tableauPeutEcrire()) return;
         var choix = await choisirEtSonder(MOTS_VIDEO.illisible);
         if (!choix || tableau !== t) return;
         if (t.moteur.poserVideo(choix.fichier, choix.mesures).length) travauxOutils.setOutilActif('selection');
@@ -1496,7 +1602,7 @@
     /** Le motif du tableau ouvert (Vierge, Ligné, Quadrillé, Pointillé) : gardé sur sa fiche. */
     function choisirMotif(fond) {
         var t = tableau;
-        if (!t) return;
+        if (!t || t.atelier) return;
         var T = window.TableauBlancTableaux;
         if (refuseAuTrimestreClos(T.cleListe(t.trimestreId), MOTS_TABLEAU.gesteFond)) return;
         var motif = window.TableauBlancContenu.fondConnu(fond);
@@ -1586,6 +1692,8 @@
         // Le tableau vide (lot B)
         nouveauTableau: nouveauTableau,
         ouvrirTableau: ouvrirTableau,
+        ouvrirAtelier: ouvrirAtelier,
+        fermerAtelier: fermerAtelier,
         ouvrirTableauCree: ouvrirTableauCree,
         renommerTableau: renommerTableau,
         dupliquerTableau: dupliquerTableau,
@@ -1604,6 +1712,13 @@
         exporterTableau: exporterTableau,   // lot D
         imageDevant: function() { if (tableau) tableau.moteur.ordonnerSelection(true); },
         imageDerriere: function() { if (tableau) tableau.moteur.ordonnerSelection(false); },
+        deverrouillerSchema: function() { if (tableau) tableau.moteur.verrouillerSelection(false); },   // lot E1
+        verrouillerSchema: function() { if (tableau) tableau.moteur.verrouillerSelection(true); },
+        retournerSigne: function() { if (tableau) tableau.moteur.retournerSelection(); },   // lot E2-b
+        decrocherSigne: function() { if (tableau) tableau.moteur.decrocherSelection(); },
+        basculerAimant: basculerAimant,
+        etapePrecedente: function() { changerDEtape(-1); },   // lot E2-c
+        etapeSuivante: function() { changerDEtape(1); },
         // Avant l'enregistrement du codex (js/codex.js) : le dernier trait y est.
         enregistrerTableau: function() { return enregistrerTableau(); },
         tableauOuvert: function() { return tableau ? { id: tableau.id, trimestreId: tableau.trimestreId, moteur: tableau.moteur, aEnregistrer: tableau.aEnregistrer } : null; },

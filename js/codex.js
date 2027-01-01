@@ -852,7 +852,8 @@ function _estBiblioPartagee(cle) {
         'bibliothequeCartouches',
         'bibliothequeProductions',
         'bibliothequeSkillsIA',     // bibliothèque IA (22 déc. 2026) : les copies et les skills reçus, une liste d'objets à `id`
-        'bibliothequeTableaux'      // tableau blanc, lot C2 (28 déc. 2026) : les fiches des tableaux modèles
+        'bibliothequeTableaux',     // tableau blanc, lot C2 (28 déc. 2026) : les fiches des tableaux modèles
+        'signesTableauBlanc'        // tableau blanc, lot E2-a (31 déc. 2026) : les signes gardés, une liste d'objets à `id`
     ];
     if (ciblesExactes.indexOf(cleBase) !== -1) return true;
     if (cleBase.indexOf('cartouches_') === 0) return true;
@@ -3617,6 +3618,7 @@ var MOTS_DES_ELEMENTS = {
     tableauxBlancs: ['tableau du tableau blanc', 'tableaux du tableau blanc'],   // tableau blanc, lot B (28 déc. 2026, mots à valider)
     imagesTableauBlanc: ['image du tableau blanc', 'images du tableau blanc'],   // tableau blanc, lot C (28 déc. 2026, mots à valider)
     bibliothequeTableaux: ['tableau modèle', 'tableaux modèles'],   // tableau blanc, lot C2 (28 déc. 2026, mots à valider)
+    signesTableauBlanc: ['signe du tableau blanc', 'signes du tableau blanc'],   // lot E2-a (31 déc. 2026, mots à valider)
     imagesTableauxBibliotheque: ['image d\'un tableau modèle', 'images des tableaux modèles'],   // lot C2 (mots à valider)
     chronoEvaluations: ['durée d\'évaluation', 'durées d\'évaluation'],   // #1186 : le mot de l'écran Rythme
     dossiersService: ['dossier d\'aide', 'dossiers d\'aide'],   // 1.290, lot B : une rangée par dossier qui diffère
@@ -4358,6 +4360,12 @@ var LIBELLES_DES_CLES = {
     // Tableau blanc, lot C2 (28 déc. 2026) : les tableaux modèles, une liste à `id` (la fusion la traite modèle par
     // modèle, et le contenu de chacun suit sa fiche : `_lierLesTableaux`). Mots PROPOSÉS (rapport du lot C2-a).
     bibliothequeTableaux: { nom: 'tes tableaux modèles', ou: 'Tableau blanc › Bibliothèque de tableaux', unite: 'tableau modèle' },
+    // Tableau blanc, lot E2-a (31 déc. 2026) : les signes gardés depuis l'atelier, une liste à `id` (la fusion la traite
+    // signe par signe) ; le rangement de la palette et la surface de l'atelier, deux OBJETS (d'un bloc, ici ou l'autre).
+    // Mots PROPOSÉS (RAPPORT-2026-12-31-tableau-blanc-lot-E2-a.md).
+    signesTableauBlanc: { nom: 'tes signes du tableau blanc', ou: 'Tableau blanc › Signes', unite: 'signe' },
+    signesReglages: { nom: 'le rangement de ta palette de signes', ou: 'Tableau blanc › Signes › Signes et catégories' },
+    signesAtelier: { nom: 'ce que tu as laissé dans l’atelier de signes', ou: 'Tableau blanc › Signes › Atelier de signes' },
     reglagesSkillsIA: { nom: 'les réglages de tes skills IA', ou: 'Conception › Skills IA', unite: 'réglage' },
     // Orthopédagogie, lot 1 (2 déc. 2026) : un OBJET (pas une liste à `id`) : la fusion le traite d'un bloc, ici ou
     // l'autre. Mots PROPOSÉS (TEXTES-2026-12-02-ortho-lot-1.md, T100 et T101).

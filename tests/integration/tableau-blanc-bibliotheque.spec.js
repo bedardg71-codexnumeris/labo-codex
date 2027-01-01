@@ -233,7 +233,7 @@ test.describe('bibliothèque de tableaux · garder, puis utiliser', () => {
         await expect(page.locator(FENETRE)).toBeVisible();
         await expect(page.locator(FENETRE + ' #listeTableauxModeles')).toContainText('Schéma narratif');
         await expect(page.locator(FENETRE + ' #listeTableauxModeles')).toContainText('2 images');
-        await expect(page.locator(FENETRE + ' img.tableau-biblio-vue')).toHaveAttribute('src', /^data:image\/jpeg/);
+        await expect(page.locator(FENETRE + ' .biblio2-rangee:not([data-groupe]) img.tableau-biblio-vue')).toHaveAttribute('src', /^data:image\/jpeg/);
         await boutonUtiliser(page, modele.id).click();
         await expect(page.locator(FENETRE)).toHaveCount(0);
         await expect.poll(async () => (await ouvert(page))?.id || null).not.toBeNull();
@@ -384,7 +384,7 @@ test.describe('bibliothèque de tableaux · le codex', () => {
 
         await ouvrirLOutil(ailleurs);
         await ailleurs.locator('#model-vide-bibliotheque').click();
-        await expect(ailleurs.locator(FENETRE + ' img.tableau-biblio-vue')).toHaveAttribute('src', /^data:image\/jpeg/);
+        await expect(ailleurs.locator(FENETRE + ' .biblio2-rangee:not([data-groupe]) img.tableau-biblio-vue')).toHaveAttribute('src', /^data:image\/jpeg/);
         await boutonUtiliser(ailleurs, modele.id).click();
         await expect.poll(async () => (await ouvert(ailleurs))?.id || null).not.toBeNull();
         await expect.poll(() => peint(ailleurs, 'images')).toBeGreaterThan(20000);

@@ -47,10 +47,30 @@ var MOTS = {
     video: 'Vid\u00e9o\u2026',
     bulleVideo: 'Poser une vid\u00e9o de l\u2019appareil. Le fichier reste sur l\u2019appareil\u00a0: Luciole n\u2019en garde que ce que tu \u00e9cris dessus.',
     cacherEcrit: 'Cacher ce qui est \u00e9crit',
-    bulleCacherEcrit: 'Allum\u00e9\u00a0: seules les images et les vid\u00e9os sont montr\u00e9es. \u00c9crire remontre ce qui est \u00e9crit.',
+    bulleCacherEcrit: 'Allum\u00e9\u00a0: seuls les images, les vid\u00e9os et les signes sont montr\u00e9s. \u00c9crire remontre ce qui est \u00e9crit.',
     devant: 'Mettre devant',
     derriere: 'Mettre derri\u00e8re',
-    ordre: 'Ordre de l\u2019image ou de la vid\u00e9o',
+    ordre: 'Ordre de l\u2019image, de la vid\u00e9o ou du signe',
+    // Lot E1 (31 déc. 2026), mots à valider (consigne du lot E, § 9).
+    deverrouiller: 'D\u00e9verrouiller',
+    bulleDeverrouiller: 'Lib\u00e9rer les signes de ce sch\u00e9ma pour les d\u00e9placer un \u00e0 un',
+    verrouiller: 'Verrouiller',
+    bulleVerrouiller: 'R\u00e9unir les signes de ce sch\u00e9ma pour le d\u00e9placer d\u2019un bloc',
+    // Lot E2-b (31 déc. 2026), mots à valider (consigne du lot E, § 9).
+    retourner: 'Retourner',
+    bulleRetourner: 'Retourner le signe pris\u00a0: sa gauche passe \u00e0 droite',
+    decrocher: 'D\u00e9crocher',
+    bulleDecrocher: 'Ce qui est pris ne suit plus l\u2019objet sur lequel il est pos\u00e9',
+    // Lot E2-c (31 déc. 2026), mots à valider (consigne du lot E, § 9).
+    etapes: '\u00c9tapes',
+    etapePrecedente: '\u00c9tape pr\u00e9c\u00e9dente',
+    etapeSuivante: '\u00c9tape suivante',
+    etapeDe: function (j, n, nom) { return '\u00c9tape ' + j + ' de ' + n + (nom ? ' \u00b7 ' + nom : ''); },
+    aimant: 'Aimant',
+    bulleAimant: 'Allum\u00e9\u00a0: ce que tu d\u00e9places s\u2019aligne sur ses voisins.',
+    // Lot E2-a (31 déc. 2026), mots à valider (consigne du lot E, § 9).
+    atelier: 'Atelier de signes\u2026',
+    bulleAtelier: 'Cr\u00e9er ses propres signes \u00e0 partir de pi\u00e8ces simples',
     // Lot C2 (28 déc. 2026), mots à valider (consigne du lot C2, § 7).
     garder: 'Garder en biblioth\u00e8que',
     bibliotheque: 'Biblioth\u00e8que de tableaux\u2026',
@@ -131,10 +151,22 @@ function htmlDesImages() {
  */
 function htmlSurLeTableau() {
     return '<div class="tableau-sur-scene" id="model-tableau-sur">'
+        // Lot E2-c : la barre des étapes, en tête du groupe ; elle ne paraît que s'il y a des étapes à jouer.
+        + '<div class="tableau-etapes u-hide" id="model-tableau-etapes" role="group" aria-label="' + MOTS.etapes + '">'
+        + '<button type="button" class="travaux-btn-zoom" id="model-btn-etape-prec" data-action="modelisation.etapePrecedente" title="' + MOTS.etapePrecedente + '" aria-label="' + MOTS.etapePrecedente + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'
+        + '<span class="tableau-etapes-nom" id="model-etapes-nom" aria-live="polite"></span>'
+        + '<button type="button" class="travaux-btn-zoom" id="model-btn-etape-suiv" data-action="modelisation.etapeSuivante" title="' + MOTS.etapeSuivante + '" aria-label="' + MOTS.etapeSuivante + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>'
+        + '</div>'
         + '<div class="tableau-ordre u-hide" id="model-tableau-ordre" role="group" aria-label="' + MOTS.ordre + '">'
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDevant">' + MOTS.devant + '</button>'
         + '<button type="button" class="travaux-btn-zoom" data-action="modelisation.imageDerriere">' + MOTS.derriere + '</button>'
         + '</div>'
+        + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-deverrouiller" data-action="modelisation.deverrouillerSchema" title="' + MOTS.bulleDeverrouiller + '">' + MOTS.deverrouiller + '</button>'
+        + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-verrouiller" data-action="modelisation.verrouillerSchema" title="' + MOTS.bulleVerrouiller + '">' + MOTS.verrouiller + '</button>'
+        + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-retourner" data-action="modelisation.retournerSigne" title="' + MOTS.bulleRetourner + '">' + MOTS.retourner + '</button>'
+        + '<button type="button" class="travaux-btn-zoom u-hide" id="model-btn-decrocher" data-action="modelisation.decrocherSigne" title="' + MOTS.bulleDecrocher + '">' + MOTS.decrocher + '</button>'
+        + window.TableauBlancPalette.htmlDuBouton()
+        + '<button type="button" class="travaux-btn-zoom tableau-btn-bascule" id="model-btn-aimant" data-action="modelisation.basculerAimant" aria-pressed="true" title="' + MOTS.bulleAimant + '">' + MOTS.aimant + '</button>'
         + '<button type="button" class="travaux-btn-zoom tableau-btn-bascule" id="model-btn-cacher-ecrit" data-action="modelisation.basculerEcritCache" aria-pressed="false" title="' + MOTS.bulleCacherEcrit + '">' + MOTS.cacherEcrit + '</button>'
         + '</div>';
 }
@@ -180,6 +212,11 @@ function remplir(etat) {
     bibliotheque.id = 'model-menu-bibliotheque';
     bibliotheque.title = MOTS.bulleBibliotheque;
     liste.appendChild(bibliotheque);
+    // Lot E2-a : l'atelier de signes s'ouvre d'ici aussi (et de la palette de signes).
+    var atelier = bouton('actions-item tableau-menu-bibliotheque', 'modelisation.ouvrirAtelier', undefined, MOTS.atelier);
+    atelier.id = 'model-menu-atelier';
+    atelier.title = MOTS.bulleAtelier;
+    liste.appendChild(atelier);
     // Lot D : seulement pour le tableau ouvert. Sa raison est écrite dessous : un toucher ne montre pas de bulle.
     if (etat.ouvertId) {
         var exporter = bouton('actions-item tableau-menu-bibliotheque', 'modelisation.exporterTableau', undefined, MOTS.exporter);

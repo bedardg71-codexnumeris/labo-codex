@@ -10,7 +10,7 @@
          { id, nom, fond, dateCreation, dateModification, images: [ids], vue: id|absent, source, gardeDe,
            inspireDe?, attribution? }
      `source` : 'personnel' (gardé par la personne), 'collegue' (reçu en fichier `.luciole`, lot C2-b) ou 'luciole'
-     (fourni par Luciole ; aucun n'est fourni dans ce lot). `inspireDe` et `attribution` : de qui il vient (`recevoir`).
+     (fourni par Luciole : les six exemples du lot E1, qui ne sont PAS dans cette liste, voir `lireExemples`). `inspireDe` et `attribution` : de qui il vient (`recevoir`).
      `gardeDe` : l'id du tableau d'où le modèle a été gardé la dernière fois (pour offrir « Remplacer le modèle »).
    - LE CONTENU, `bibliothequeTableau_<id>` : une clé PAR modèle, lue À LA DEMANDE (`CLE_A_LA_DEMANDE`, js/db.js).
      ⛔ Jamais par `getSync`, qui ne la voit pas.
@@ -74,8 +74,24 @@ function lireFiches() {
     });
 }
 
-function ficheDe(id) {
+/**
+ * Lot E1 — les fiches des exemples fournis par Luciole (js/tableau-blanc-exemples.js). ⛔ Elles ne sont JAMAIS dans
+ * `lireFiches` : cette liste-là est celle de la base, que les écritures relisent et récrivent. Un exemple qui s'y
+ * glisserait serait écrit dans le codex au premier « Garder ».
+ */
+function lireExemples() {
+    var E = window.TableauBlancExemples;
+    return E ? E.fiches() : [];
+}
+
+/** La fiche d'un modèle de la BASE seule : ce qui peut être remplacé. Un exemple fourni n'en est pas. */
+function _ficheDeLaBase(id) {
     return lireFiches().filter(function (f) { return f.id === id; })[0] || null;
+}
+
+/** La fiche d'un modèle de la base, sinon celle d'un exemple fourni. */
+function ficheDe(id) {
+    return _ficheDeLaBase(id) || lireExemples().filter(function (f) { return f.id === id; })[0] || null;
 }
 
 /** Les fiches des fichiers que la bibliothèque désigne. */
@@ -88,6 +104,9 @@ function lireImages() {
  * @returns {Promise<Object|null>}
  */
 async function lireContenu(id) {
+    var E = window.TableauBlancExemples;
+    // Un exemple fourni : son contenu vient du fichier de l'application, jamais de la base.
+    if (E && E.estExemple(id)) return window.TableauBlancContenu.normaliser(E.contenu(id));
     var brut = await window.db.get(cleContenu(id), null);
     return brut ? window.TableauBlancContenu.normaliser(brut) : null;
 }
@@ -218,7 +237,8 @@ async function garder(quoi, options) {
     var T = window.TableauBlancTableaux, C = window.TableauBlancContenu;
     if (!quoi || !quoi.trimestreId || estDeLaDemo(quoi.trimestreId)) return null;
     var source = T.lireListe(quoi.trimestreId).filter(function (f) { return f.id === quoi.id; })[0];
-    var ancien = options.remplacer ? ficheDe(options.remplacer) : null;
+    // Un exemple fourni ne se remplace pas : seule une fiche de la BASE peut l'être (rien ne s'écrit sous son id).
+    var ancien = options.remplacer ? _ficheDeLaBase(options.remplacer) : null;
     if (!source || (options.remplacer && !ancien)) return null;
 
     var contenu = T.contenuAReprendre(await T.lireContenu(quoi.trimestreId, quoi.id), options.avecEcrit !== false);
@@ -320,7 +340,7 @@ async function _rangerLesImagesRecues(images, rangees) {
  */
 async function recevoir(quoi, options) {
     var C = window.TableauBlancContenu;
-    var ancien = options && options.remplacer ? ficheDe(options.remplacer) : null;
+    var ancien = options && options.remplacer ? _ficheDeLaBase(options.remplacer) : null;   // jamais un exemple fourni
     var id = ancien ? ancien.id : _idNeuf(PREFIXE_ID);
     var rangees = [], images, vue;
     try {
@@ -453,6 +473,7 @@ window.TableauBlancBibliotheque = {
     VUE: VUE,
     cleContenu: cleContenu,
     lireFiches: lireFiches,
+    lireExemples: lireExemples,
     ficheDe: ficheDe,
     lireImages: lireImages,
     lireContenu: lireContenu,
