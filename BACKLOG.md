@@ -10369,7 +10369,8 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   - Découvert 29 mai 2026 (chantier D). `obtenirConfigPratiqueActive()` lit `cle('pratiquesConfigurables')` = namespace du trimestre **actif**, et `obtenirPratiqueActiveGroupeCours()` démarre par `groupeCoursActif`/`infoCours` (globaux). En consultant un trimestre **archivé** (ex. A2025) alors qu'un autre est actif (ex. Été), la note finale dépend du contexte courant.
   - Effet observé : « Note finale non calculable — Pratique active introuvable » sur un profil A2025 en consultation. Contourné en re-sélectionnant le bon groupe-cours.
 
-- [ ] 🟢 **#283** Harmonisation responsive des pages à sidebar en mobile (<1024 px)
+- [x] 🟢 **#283** Harmonisation responsive des pages à sidebar en mobile (<1024 px)
+  - **FERMÉE le 31 déc. 2026, sans objet.** Grégoire (19 h 28, Toronto) : « il n’y a plus de barres latérales, elles ont été remplacées par une barre horizontale ». Relu dans le code : `.layout-sidebar-2col` est retirée depuis le 23 déc. et `.sidebar-navigation`, `.profil-sidebar` et `.travaux-sidebar` n’ont plus aucun élément à l’écran ; il en reste des règles de style mortes. Calendrier › Trimestre s’empile sous 1 024 px. Pas de coup d’œil sur l’iPad.
   - **25 déc. 2026 — EN PARTIE dans la 1.299.0 (demande n° 301)** : la chaîne des étapes de Calendrier › Trimestre passe sur deux lignes sous 1 024 px au lieu d'être coupée.
   - Pages : Conception (Productions/Grilles/Échelles/Pratiques/Cartouches), Évaluation (Liste), possiblement Calendrier.
   - Bug pré-existant, pas introduit par chrome unifié. Trois options de fix à arbitrer.
