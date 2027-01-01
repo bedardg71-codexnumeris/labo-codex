@@ -249,7 +249,7 @@ function _html() {
     const html = ['<section class="appreciation" aria-labelledby="comparaison-avis-titre"><h3 id="comparaison-avis-titre" class="appreciation-titre">Comparer les appr\u00e9ciations</h3>'];
     if (disponibles.length < 2) {
         html.push('<p class="appreciation-vide">Il faut les appr\u00e9ciations d\u2019au moins deux groupes. ' + (disponibles.length ? 'Une seule est import\u00e9e.' : 'Aucune n\u2019est import\u00e9e.')
-            + ' Pour un trimestre pass\u00e9, ouvre-le, puis importe son fichier dans \u00ab\u00a0Importer les r\u00e9sultats\u00a0\u00bb.</p></section>');
+            + ' Pour un trimestre pass\u00e9, ouvre-le, puis importe son fichier dans \u00ab\u00a0R\u00e9ponses re\u00e7ues\u00a0\u00bb.</p></section>');
         return html.join('');
     }
     const groupes = _groupesCompares(disponibles);

@@ -9,7 +9,7 @@ const racineProjet = path.resolve(__dirname, '..', '..');
 const indexHtml = 'file://' + path.join(racineProjet, 'index.html');
 
 // PORTRAIT DE FIN DE TRIMESTRE, LOT 1 (24 déc. 2026) — l'import de l'appréciation de l'enseignement, PAR L'ÉCRAN :
-// Labo › Bilan › « Importer les résultats ». Le fichier est FICTIF (tests/fixtures/appreciation-fictive.js) :
+// Labo › Bilan › « Réponses reçues ». Le fichier est FICTIF (tests/fixtures/appreciation-fictive.js) :
 // Windows-1252, point-virgule, deux colonnes par question, une question ouverte. Écrit et éprouvé sous Chromium
 // (session cloud) ; le verdict WebKit se prend sur le Mac.
 //

@@ -112,8 +112,8 @@ function estTrimestreClosIci() {
 }
 
 /**
- * « Ajouter une appréciation », depuis la fenêtre « Clore définitivement » : ouvre Labo › Bilan › « Importer les
- * résultats » du trimestre qui vient d'être ouvert en consultation, et dit comment reprendre le geste. La phrase
+ * « Ajouter une appréciation », depuis la fenêtre « Clore définitivement » : ouvre Labo › Bilan › « Réponses
+ * reçues » du trimestre qui vient d'être ouvert en consultation, et dit comment reprendre le geste. La phrase
  * reste tant que ce trimestre est à l'écran (elle sert surtout APRÈS l'import) ; elle part avec lui.
  */
 function arriverPourLAppreciation() {
@@ -139,9 +139,9 @@ function rendreInterface() {
             '<button class="bilan-nav-btn actif" data-action="BilanReflexif.afficherVue" data-param="editeur">Questionnaire</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="parcours">Activit\u00e9s marquantes</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="reflexion">Auto-r\u00e9flexion</button>',
-            '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="import">Importer les r\u00e9sultats</button>',
+            '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="import">R\u00e9ponses re\u00e7ues</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="comparaison">Comparer les appr\u00e9ciations</button>',   // 1er janv. 2027
-            '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="rapport"' + (hasResultats ? '' : ' disabled') + '>Rapport d\u2019analyse</button>',
+            '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="rapport"' + (hasResultats ? '' : ' disabled') + '>Rapport du questionnaire</button>',
             // Portrait de fin de trimestre, lot 2 (24 déc. 2026) : le portrait du groupe se produit d'ici en tout temps.
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="portrait">Portrait du groupe</button>',
         '</div>',
