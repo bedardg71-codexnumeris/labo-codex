@@ -2692,7 +2692,6 @@ window.basculerDescriptionCritere = basculerDescriptionCritere;
 // Chantier F Cat-B (21 mai 2026) — API découplage travaux-ui ↔ evaluationEnCours.
 // Seul appelant cross-module autorisé à écrire le pivot. Sentinelle Vitest associée.
 window.demarrerEvaluationDepuisFichier = demarrerEvaluationDepuisFichier;
-window._suspendreAutoSaveTemporairement = _suspendreAutoSaveTemporairement;   // 1er janv. 2027 : lu par evaluation.js (réouverture d'une évaluation)
 
 // Exposé pour la sentinelle auto-save ↔ verrouillage (Phase 0 A25, juin 2026) :
 // vérifie que l'auto-save ne réécrit JAMAIS une évaluation verrouillée.
