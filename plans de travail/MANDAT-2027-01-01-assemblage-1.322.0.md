@@ -47,3 +47,11 @@ Contenu, sur `assemblage/1.322.0-2027-01-01` (sommet : le sha donné au lancemen
 ## Source et stock
 
 La source est tarie, le stock n'est pas réparé : un trimestre clos de la 1.293 à la 1.321 a déjà perdu `sa` et `caf` ; un fichier déjà disparu ne revient pas ; une archive de trimestre d'avant la 1.322 ne porte pas le tableau blanc (renvoi refusé, archiver de nouveau) ; un fichier anonymisé d'avant est à refaire.
+
+## Sommet remplacé après le lancement (point 3 bis)
+
+- DÉFAUT TROUVÉ PAR LA LISTE COURTE sur le Mac (`reserve-hors-ligne-lot-b`, essai 5, sur `86ad70e4a`) : servie par la réserve hors ligne, la page rechargée perdait ses écritures sous WebKit, sans écran ni message (8 fois sur 8 ; 0 sur 8 sans réserve). Cause : au rechargement, WebKit rejette la demande de verrou de l'ancienne page après le départ de la nouvelle ; dans ce vieux code, `window.db` désignait déjà la base de la nouvelle page, que la garde « un seul onglet » fermait.
+- CORRECTIF (`js/db.js`, fichier servi, build neuf) : la garde retient le document et la base de SA page (`lierLaBase`), et une page partie (vrai `pagehide`) n'agit plus. Essai neuf : `reserve-hors-ligne-lot-b`, « 1 bis » (quatre rechargements, écrire et relire). Reproduit sous WebKit de Linux dans le nuage : rouge sans le correctif, vert avec.
+- `codex-garde-les-images-des-modeles` : banc accordé (magasin de fichiers en mémoire, le WebKit d'essai refuse un Blob dans IndexedDB). Rouge sans le correctif du constat B, vérifié sous Chromium.
+- Dans le nuage, sur le correctif : Vitest entier vert ; WebKit de Linux, 51 essais verts (`reserve-hors-ligne-lot-a` et `-lot-b`, `un-seul-onglet`, `effacer-luciole-de-cet-appareil`, `codex-garde-les-images-des-modeles`, `bandeau-maj-chargement`, `codex-ouverture-interrompue`).
+- À REFAIRE SUR LE MAC, de zéro : Vitest (point 2), la liste courte entière (point 3), puis le verdict (point 4). Pas vérifié dans le vrai Safari ni sur iPad.

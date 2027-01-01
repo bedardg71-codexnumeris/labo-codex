@@ -101,7 +101,18 @@
     var minuterieEcran = null;
     var minuterieReponse = null;
 
-    function element(id) { return document.getElementById(id); }
+    // 1.322, verdict du Mac (1er janv. 2027). Au RECHARGEMENT, WebKit rejette la demande de verrou de l'ancienne page
+    // APRÈS que la nouvelle a commencé, et dans ce vieux code `window` et `document` désignent déjà la NOUVELLE
+    // page : l'ancienne fermait donc les écritures de la nouvelle, qui n'enregistrait plus rien, sans le dire
+    // (8 fois sur 8 sous WebKit, page servie par la réserve hors ligne). Trois gardes :
+    //   · la page retient SON document et SA base (`lierLaBase`), elle ne les relit jamais sur `window` ;
+    //   · une page partie (vrai `pagehide`) n'agit plus : ni fermeture, ni cession, ni prise du verrou ;
+    //   · `pageshow` la ranime (retour par le cache de page du navigateur).
+    var laPage = document;
+    var maBase = null;
+    var pagePartie = false;
+
+    function element(id) { return laPage.getElementById(id); }
 
     function montrerEcran(enCours) {
         var ecran = element('ongletDejaOuvert');
@@ -123,7 +134,7 @@
     // Le reste de la page ne répond plus, ni au doigt ni au clavier, tant que l'écran est là.
     function figerLaPage() {
         var ecran = element('ongletDejaOuvert');
-        Array.prototype.forEach.call(document.body.children, function (enfant) {
+        Array.prototype.forEach.call(laPage.body.children, function (enfant) {
             if (enfant !== ecran && enfant.tagName !== 'SCRIPT') enfant.setAttribute('inert', '');
         });
     }
@@ -144,20 +155,21 @@
 
     // Cet onglet ne sert plus Luciole : plus rien ne s'écrit d'ici, et l'écran le dit.
     function fermer() {
+        if (pagePartie) return;
         etat = 'cede';
-        if (window.db && typeof window.db.fermerEcritures === 'function') window.db.fermerEcritures();
+        if (maBase && typeof maBase.fermerEcritures === 'function') maBase.fermerEcritures();
         figerLaPage();
         montrerEcran(false);
     }
 
     // L'onglet actif cède à la demande d'un autre : ce qui attend d'être enregistré part d'abord.
     function ceder() {
-        if (etat !== 'actif') return;
+        if (etat !== 'actif' || pagePartie) return;
         etat = 'cession';
         // Les modules qui retardent un enregistrement (tableau blanc, mémos, présences) le vident au départ de
         // la page : on le leur annonce, puis on attend que la base ait tout écrit.
         try { window.dispatchEvent(new Event('pagehide')); } catch (e) { /* sans effet */ }
-        var ecrit = (window.db && typeof window.db.flush === 'function') ? window.db.flush() : Promise.resolve();
+        var ecrit = (maBase && typeof maBase.flush === 'function') ? maBase.flush() : Promise.resolve();
         Promise.resolve(ecrit).catch(function (erreur) {
             console.warn('[Onglet unique] enregistrement avant de céder :', erreur);
         }).then(function () {
@@ -169,6 +181,7 @@
 
     // Le verrou a été retiré à cet onglet pendant qu'il ne répondait pas.
     function surVerrouPerdu() {
+        if (pagePartie) return;   // la page s'en va (rechargement, fermeture) : le verrou part avec elle, rien à fermer
         if (etat === 'actif' || etat === 'cession') { rendreVerrou = null; fermer(); }
     }
 
@@ -191,7 +204,7 @@
     function demander(options) {
         return navigator.locks.request(NOM_VERROU, options, function (verrou) {
             // Une demande restée en file peut être servie après que l'onglet a cédé : elle ne le réveille pas.
-            if (!verrou || etat !== 'attente') return null;
+            if (!verrou || etat !== 'attente' || pagePartie) return null;
             if (effacementEnCours()) { quitterPourLEffacement(); return null; }
             return tenir();
         });
@@ -239,8 +252,14 @@
 
     window.ongletUnique = {
         pret: pret,
-        etat: function () { return etat; }
+        etat: function () { return etat; },
+        // La base de CETTE page (appelée par js/db.js à sa création) : c'est elle, et elle seule, que la garde ferme.
+        lierLaBase: function (base) { maBase = base; }
     };
+
+    // `isTrusted` : le `pagehide` que `ceder` envoie aux modules n'est pas un départ.
+    window.addEventListener('pagehide', function (evenement) { if (evenement && evenement.isTrusted) pagePartie = true; });
+    window.addEventListener('pageshow', function () { pagePartie = false; });
 
     if (!window.navigator || !window.navigator.locks || typeof window.navigator.locks.request !== 'function') {
         etat = 'sans-garde';
@@ -2356,6 +2375,8 @@
 
     // Créer instance unique (singleton)
     const db = new Database();
+    // 1.322 : la garde « un seul onglet » (en tête de ce fichier) ne ferme que la base de SA page.
+    if (window.ongletUnique && typeof window.ongletUnique.lierLaBase === 'function') window.ongletUnique.lierLaBase(db);
 
     /**
      * Migration one-shot : MonitorageFichiers → MonitoragePedagogique.fichiers

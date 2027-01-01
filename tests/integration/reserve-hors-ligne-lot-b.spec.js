@@ -133,6 +133,23 @@ test('1 · N vers N+1 : le bandeau attend la réserve complète ; « Recharger �
     expect((await bandeau(page))?.recharger ?? false, 'plus de « Recharger » : la version neuve est chargée').toBe(false);
 });
 
+// 1.322, verdict du Mac (1er janv. 2027). Servie par la réserve, la page rechargée perdait ses écritures sous
+// WebKit : l'ancienne page, en perdant son verrou (un seul onglet à la fois, js/db.js), fermait celles de la nouvelle.
+test('1 bis · servie par la réserve, la page rechargée écrit encore (un seul onglet, aucun écran)', async ({ page }) => {
+    await ouvrirSurLaReserve(page);
+    for (let tour = 1; tour <= 4; tour++) {
+        await page.reload();
+        await attendreApplication(page);
+        // L'ancienne page rend son verrou un peu après le départ de la nouvelle : on lui laisse le temps de nuire.
+        await expect.poll(() => page.evaluate(() => window.ongletUnique.etat()), { timeout: 15000 }).toBe('actif');
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 300))));
+        const ecrit = await page.evaluate((t) => [window.db.setSync('banc_reserve_apres_rechargement', 'tour ' + t), window.db.getSync('banc_reserve_apres_rechargement', null)], tour);
+        expect(ecrit, 'rechargement n° ' + tour).toEqual([true, 'tour ' + tour]);
+        await expect(page.locator('#ongletDejaOuvert')).toBeHidden();
+    }
+    await page.evaluate(() => window.db.removeSync('banc_reserve_apres_rechargement'));
+});
+
 test('2 · une version attend déjà à l\'ouverture d\'un second onglet : le bandeau y paraît aussi', async ({ page, context }) => {
     await ouvrirSurLaReserve(page);
     serveur.servir(pubN1);

@@ -27,6 +27,14 @@ test('1.322 · le codex rouvert ne porte pas la bibliothèque : l\'image du mod�
     const r = await page.evaluate(async () => {
         for (const n of Object.keys(window.uiDialogues)) if (typeof window.uiDialogues[n] === 'function') window.uiDialogues[n] = async () => true;
         window.SecuriteExportPreview.previewZipEtConfirmer = async () => true;
+        // Le magasin des fichiers : le WebKit d'essai refuse un Blob dans IndexedDB (« IndexedDB transaction error »,
+        // vu sur le Mac). Il est tenu en mémoire, comme dans e3-renvoyer-trimestre.spec.js : la VRAIE pile
+        // travauxStockage → db.storeBlob / getBlob / deleteBlob / listBlobIds s'en sert, purge de l'ouverture comprise.
+        const magasin = new Map();
+        window.db.storeBlob = async (enr) => { magasin.set(enr.id, enr); };
+        window.db.getBlob = async (id) => magasin.get(id) || null;
+        window.db.deleteBlob = async (id) => { magasin.delete(id); };
+        window.db.listBlobIds = async () => [...magasin.keys()];
         // 1. Le codex d'avant : aucune bibliothèque de tableaux modèles.
         const avant = await window.Codex.generer({ confirmerCopiesManquantes: async () => true });
         const fichier = new File([await avant.blob.arrayBuffer()], 'codex-fictif-avant.zip', { type: 'application/zip' });

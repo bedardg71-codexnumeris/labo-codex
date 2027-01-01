@@ -150,6 +150,17 @@ describe('A · un onglet arrêté n\'écrit plus (js/db.js)', () => {
         expect(autorisee).toContain('_ecrituresFermees');
     });
 
+    // Verdict du Mac (1er janv. 2027) : au rechargement, sous WebKit, l'ancienne page fermait les écritures de la
+    // nouvelle (`window.db` y désignait déjà la base neuve). Le geste : reserve-hors-ligne-lot-b.spec.js, essai 1 bis.
+    it('⭐ la garde ne ferme que la base de SA page, et une page partie n\'agit plus', () => {
+        const garde = source.substring(0, source.indexOf('const BUDGET_LOCALSTORAGE'));
+        expect(garde).not.toMatch(/window\.db\b/);
+        expect(garde).toContain('if (maBase && typeof maBase.fermerEcritures === \'function\') maBase.fermerEcritures();');
+        expect(garde).toContain('if (pagePartie) return;   // la page s\'en va');
+        expect(garde).toContain('if (evenement && evenement.isTrusted) pagePartie = true;');
+        expect(source).toContain('window.ongletUnique.lierLaBase(db);');
+    });
+
     it('la base ne s\'ouvre qu\'une fois la main obtenue ; sans Web Locks, elle s\'ouvre sans garde', () => {
         expect(source).toContain('_quandCetOngletALaMain(function() {');
         expect(source).toContain("if (!garde || garde.etat() !== 'attente') { suite(); return; }");
