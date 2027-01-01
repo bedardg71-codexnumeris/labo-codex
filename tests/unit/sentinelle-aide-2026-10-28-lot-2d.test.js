@@ -261,10 +261,10 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         const nav = lire('js', 'bilan-reflexif.js');
         expect(nav).toContain('data-param="import">Importer les r\\u00e9sultats</button>');
         expect(nav).toContain('data-param="rapport"\' + (hasResultats ? \'\' : \' disabled\') + \'>Rapport d\\u2019analyse</button>');
-        for (const [vue, onglet] of [['editeur', 'Questionnaire'], ['parcours', 'Parcours'], ['reflexion', 'Auto-r\\u00e9flexion']]) {
+        for (const [vue, onglet] of [['editeur', 'Questionnaire'], ['parcours', 'Activit\\u00e9s marquantes'], ['reflexion', 'Auto-r\\u00e9flexion']]) {
             expect(nav).toContain(`data-param="${vue}">${onglet}</button>`);
         }
-        expect([...entree('bilan-reflexif').querySelectorAll('li > strong')].map((s) => net(s.textContent))).toEqual(['« Questionnaire »', '« Parcours »', '« Auto-réflexion »', '« Importer les résultats »', '« Rapport d\'analyse »']);
+        expect([...entree('bilan-reflexif').querySelectorAll('li > strong')].map((s) => net(s.textContent))).toEqual(['« Questionnaire »', '« Activités marquantes »', '« Auto-réflexion »', '« Importer les résultats »', '« Rapport d\'analyse »']);
         expect(lire('js', 'bilan-reflexif-editeur.js')).toContain('>Copier les questions</button>');
         expect(t).toContain('« Copier les questions »');
         expect(lire('js', 'bilan-reflexif-editeur.js')).toContain('ne collecte pas le nom ni le courriel');

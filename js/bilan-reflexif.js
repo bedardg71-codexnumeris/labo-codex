@@ -137,7 +137,7 @@ function rendreInterface() {
         estTrimestreClosIci() ? '<p class="bilan-avis-clos" data-bilan="clos">' + MOT_CLOS + '</p>' : '',
         '<div class="bilan-nav">',
             '<button class="bilan-nav-btn actif" data-action="BilanReflexif.afficherVue" data-param="editeur">Questionnaire</button>',
-            '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="parcours">Parcours</button>',
+            '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="parcours">Activit\u00e9s marquantes</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="reflexion">Auto-r\u00e9flexion</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="import">Importer les r\u00e9sultats</button>',
             '<button class="bilan-nav-btn" data-action="BilanReflexif.afficherVue" data-param="rapport"' + (hasResultats ? '' : ' disabled') + '>Rapport d\u2019analyse</button>',
