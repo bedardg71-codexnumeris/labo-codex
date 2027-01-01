@@ -182,6 +182,17 @@ function _options(table, choisi) {
     return Object.keys(table).map((k) => '<option value="' + h(k) + '"' + (k === choisi ? ' selected' : '') + '>' + h(table[k]) + '</option>').join('');
 }
 
+function _htmlBoutonEnregistrer() {
+    return '<button type="button" class="btn btn-principal" data-action="AppreciationEnseignementEcran.enregistrer">Enregistrer l\u2019appr\u00e9ciation</button>';
+}
+
+/** L'encadré du haut (1er janv. 2027) : le bouton du bas est à une trentaine de questions, l'import passait pour fini. */
+function _htmlPasEncoreEnregistre() {
+    const aRelire = brouillon.commentaires.length > 0;
+    return '<div class="appreciation-a-enregistrer"><p><strong>Ton fichier est lu, mais pas encore enregistr\u00e9.</strong> V\u00e9rifie ce que Luciole a compris, '
+        + (aRelire ? 'relis les commentaires plus bas, ' : '') + 'puis enregistre.</p>' + _htmlBoutonEnregistrer() + '</div>';
+}
+
 function _htmlConfirmation() {
     const A = AppreciationEnseignement;
     const l = brouillon.lecture;
@@ -189,7 +200,8 @@ function _htmlConfirmation() {
     const html = [];
     html.push('<section class="appreciation" aria-labelledby="appreciation-titre">');
     html.push('<h3 id="appreciation-titre" class="appreciation-titre" tabindex="-1">Ce que Luciole a compris du fichier</h3>');
-    html.push('<p class="appreciation-intro">' + h(brouillon.source) + '\u00a0: ' + h(_pluriel(l.nbBulletins, 'bulletin', 'bulletins')) + ', ' + h(_pluriel(questions.length, 'question', 'questions')) + ', ' + h(_pluriel(_commentairesGardes().length, 'commentaire', 'commentaires')) + '. Rien n\u2019est enregistr\u00e9 avant ta confirmation.</p>');
+    html.push('<p class="appreciation-intro">' + h(brouillon.source) + '\u00a0: ' + h(_pluriel(l.nbBulletins, 'bulletin', 'bulletins')) + ', ' + h(_pluriel(questions.length, 'question', 'questions')) + ', ' + h(_pluriel(_commentairesGardes().length, 'commentaire', 'commentaires')) + '.</p>');
+    html.push(_htmlPasEncoreEnregistre());
     if (l.items.some((i) => i.repris) || l.echelle.some((e) => e.repris)) {
         html.push('<p class="appreciation-note">Tes choix du dernier import sont repris l\u00e0 o\u00f9 le fichier a la m\u00eame forme.</p>');
     }
@@ -273,7 +285,7 @@ function _htmlConfirmation() {
     }
 
     html.push('<div class="appreciation-gestes">');
-    html.push('<button type="button" class="btn btn-principal" data-action="AppreciationEnseignementEcran.enregistrer">Enregistrer l\u2019appr\u00e9ciation</button>');
+    html.push(_htmlBoutonEnregistrer());
     html.push('<button type="button" class="btn btn-neutre" data-action="AppreciationEnseignementEcran.annuler">Annuler</button>');
     html.push('</div></section>');
     return html.join('');

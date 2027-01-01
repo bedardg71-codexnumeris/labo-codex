@@ -100,7 +100,7 @@ test('le fichier est lu, confirmé, relu, puis rangé dans son groupe-cours', as
 
     // Rien n'est écrit avant la confirmation.
     expect(await lue(page, 'GC_A')).toBeNull();
-    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await zone.locator('.appreciation-gestes').getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
     await expect(zone.locator('.appreciation-message')).toHaveText('Appréciation enregistrée\u00a0: 6\u00a0bulletins.');
 
     const enr = await lue(page, 'GC_A');
@@ -128,7 +128,7 @@ test('un second groupe-cours ne remplace pas le premier, et les choix du premier
     await deposer(page);
     await zone.locator('#appreciation-section-2').fill('Le cours');
     await zone.locator('#appreciation-section-2').dispatchEvent('change');
-    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await zone.locator('.appreciation-gestes').getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
     await expect(zone.locator('.appreciation-message')).toContainText('Appréciation enregistrée');
 
     await deposer(page);
@@ -138,7 +138,7 @@ test('un second groupe-cours ne remplace pas le premier, et les choix du premier
     await zone.locator('#appreciation-groupe').selectOption('GC_B');
     // L'écran se redessine (l'avis de remplacement) : le champ garde le focus.
     await expect(zone.locator('#appreciation-groupe')).toBeFocused();
-    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await zone.locator('.appreciation-gestes').getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
     await expect(zone.locator('.appreciation-message')).toContainText('Appréciation enregistrée');
     expect((await lue(page, 'GC_A')).nbBulletins).toBe(6);
     expect((await lue(page, 'GC_B')).nbBulletins).toBe(6);
@@ -152,7 +152,7 @@ test('sans groupe-cours choisi, rien n\'est enregistré ; un fichier qui n\'est 
     const zone = page.locator('#appreciation-zone');
     await deposer(page);
     await zone.locator('#appreciation-groupe').selectOption('');
-    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await zone.locator('.appreciation-gestes').getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
     await expect(zone.locator('.appreciation-message')).toHaveText('Choisis le groupe-cours de ce fichier.');
     expect(await lue(page, 'GC_A')).toBeNull();
     await zone.getByRole('button', { name: 'Annuler' }).click();
@@ -172,8 +172,35 @@ test('un trimestre clos offre encore l\'import, et le fichier s\'y range', async
     await expect(zone).not.toContainText('Ce trimestre est clos');
     await expect(zone.getByRole('button', { name: 'Importer un fichier d\u2019appréciation' })).toBeVisible();
     await deposer(page);
-    await zone.getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
+    await zone.locator('.appreciation-gestes').getByRole('button', { name: 'Enregistrer l\u2019appréciation' }).click();
     await expect(zone.locator('.appreciation-message')).toHaveText('Appréciation enregistrée\u00a0: 6\u00a0bulletins.');
     expect((await lue(page, 'GC_A')).nbBulletins).toBe(6);
+    expect(erreurs).toEqual([]);
+});
+
+// 1er janv. 2027 (Grégoire) : le bouton du bas est à une trentaine de questions, et l'import passait pour fini. L'encadré du
+// haut dit que rien n'est encore enregistré, et porte le même bouton.
+test('l\'encadré du haut dit que rien n\'est encore enregistré, et son bouton enregistre', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const zone = page.locator('#appreciation-zone');
+    await deposer(page);
+    const encadre = zone.locator('.appreciation-a-enregistrer');
+    await expect(encadre.locator('p')).toHaveText('Ton fichier est lu, mais pas encore enregistré. Vérifie ce que Luciole a compris, relis les commentaires plus bas, puis enregistre.');
+    const bouton = encadre.getByRole('button', { name: 'Enregistrer l\u2019appréciation' });
+    // Visible sans défiler, au moment où l'écran s'ouvre.
+    await expect(bouton).toBeInViewport({ ratio: 1 });
+    await capturer(page, '5-encadre');
+    expect(await lue(page, 'GC_A')).toBeNull();
+    await bouton.click();
+    await expect(zone.locator('.appreciation-message')).toHaveText('Appréciation enregistrée\u00a0: 6\u00a0bulletins.');
+    await expect(encadre).toHaveCount(0);
+    expect((await lue(page, 'GC_A')).nbBulletins).toBe(6);
+
+    // Un fichier sans commentaire : l'encadré n'invite pas à en relire.
+    await page.locator('#appreciation-fichier').setInputFiles({
+        name: 'sans-commentaire.csv', mimeType: 'text/csv',
+        buffer: Buffer.from('Bulletin;Question 1.1- Valeur: Le cours est clair.\n1;4\n2;3\n')
+    });
+    await expect(encadre.locator('p')).toHaveText('Ton fichier est lu, mais pas encore enregistré. Vérifie ce que Luciole a compris, puis enregistre.');
     expect(erreurs).toEqual([]);
 });

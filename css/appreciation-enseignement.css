@@ -64,6 +64,25 @@
     line-height: 1.45;
 }
 
+/* L'encadré du haut : le fichier est lu, il reste à l'enregistrer */
+.appreciation-a-enregistrer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin: 0 0 22px;
+    padding: 14px 16px;
+    border: 2px solid var(--orange-accent);
+    border-radius: var(--radius-moyen);
+    background: var(--surface-element);
+}
+
+.appreciation-a-enregistrer p {
+    flex: 1 1 320px;
+    margin: 0;
+    line-height: 1.5;
+}
+
 .appreciation-etape {
     margin: 0 0 22px;
 }
@@ -132,6 +151,7 @@
 }
 
 .appreciation-gestes .btn,
+.appreciation-a-enregistrer .btn,
 .appreciation-groupe-gestes .btn,
 .appreciation-ecarter {
     min-height: 44px;
