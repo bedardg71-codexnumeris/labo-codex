@@ -55,6 +55,11 @@ async function attendreReserveComplete(page, build) {
 
 async function ouvrir(page, origine) {
     await page.goto(origine);
+    // 1.322 (1er janv. 2027) : un seul onglet à la fois. Si une autre page du banc sert déjà Luciole, celle-ci le
+    // dit et attend ; « Continuer ici » lui donne la main (l'autre page s'arrête, son écran devant).
+    await page.waitForFunction(() => window.dbReady === true || document.getElementById('ongletDejaOuvert')?.hidden === false, null, { timeout: 30000 });
+    const continuer = page.locator('#ongletDejaOuvertContinuer');
+    if (await continuer.isVisible()) await continuer.click();
     await attendreApplication(page);
 }
 

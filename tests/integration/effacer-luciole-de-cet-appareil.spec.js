@@ -302,15 +302,14 @@ for (const mode of MODES) {
             expect(etat.erreurs).toEqual([]);
         });
 
-        test('5 · second onglet ouvert avec une écriture en attente : rien ne revient', async ({ context, page }) => {
+        // 1.322 (1er janv. 2027) — un seul onglet à la fois (en tête de js/db.js) : deux onglets ne travaillent plus
+        // ensemble. Les deux cas qui restent : l'autre onglet a CÉDÉ (il tourne encore, ses écritures par `db` sont
+        // fermées, mais ses modules vivent), ou il ATTEND son tour (rien n'y a démarré).
+        test('5 · l\'autre onglet a cédé et tente encore d\'écrire : il quitte l\'application, rien ne revient', async ({ context, page }) => {
             const etat = brancher(page);
             await demarrer(page, mode);
-            const second = await context.newPage();
-            const etatSecond = brancher(second);
-            await second.goto(adresse(mode));
-            await attendreApplication(second);
-            // Le second onglet travaille : des écritures qui tombent pendant et après l'effacement s'il reste ouvert.
-            await second.evaluate(() => {
+            // L'onglet qui cédera travaille : des écritures qui tomberaient pendant et après l'effacement.
+            await page.evaluate(() => {
                 sessionStorage.setItem('banc_effacer_session_du_second', 'présente');
                 window.db.setSync('banc_effacer_ecriture_en_attente', { quand: Date.now() });
                 window.__minuterie = setInterval(() => {
@@ -318,20 +317,47 @@ for (const mode of MODES) {
                     localStorage.setItem('banc_effacer_locale_tardive', String(Date.now()));
                 }, 150);
             });
+            const second = await context.newPage();
+            const etatSecond = brancher(second);
+            await second.goto(adresse(mode));
+            await second.locator('#ongletDejaOuvertContinuer').click();
+            await attendreApplication(second);
+            await expect(page.locator('#ongletDejaOuvert')).toBeVisible();
+
+            await jusquAEtape2(second);
+            await bouton(second, 'Effacer Luciole').click();
+            await attendreEtatDeLaPage(second, 'efface');
+
+            // L'onglet qui avait cédé a quitté l'application, sans effacer lui-même, et le dit.
+            await attendreEtatDeLaPage(page, 'autre-onglet');
+            await expect(page.locator('#etat-autre-onglet')).toContainText('Luciole a été effacée depuis un autre onglet.');
+            await expect(page.locator('#etat-autre-onglet')).toContainText('Tu peux fermer celui-ci.');
+
+            expect(await stockage(second)).toEqual(VIDE);
+            expect(await stockage(page)).toEqual(VIDE);
+            expect(await stockagePendant(second, 3000)).toEqual(VIDE);
+            expect(await stockage(page)).toEqual(VIDE);
+            expect(etat.dialogues.concat(etatSecond.dialogues)).toEqual([]);
+            expect(etat.erreurs.concat(etatSecond.erreurs)).toEqual([]);
+        });
+
+        test('5 bis · un onglet qui attendait son tour ne démarre pas sur la base qui s\'efface : il quitte aussi', async ({ context, page }) => {
+            const etat = brancher(page);
+            await demarrer(page, mode);
+            const second = await context.newPage();
+            const etatSecond = brancher(second);
+            await second.goto(adresse(mode));
+            await expect(second.locator('#ongletDejaOuvert')).toBeVisible();
 
             await jusquAEtape2(page);
             await bouton(page, 'Effacer Luciole').click();
             await attendreEtatDeLaPage(page, 'efface');
 
-            // Le second onglet a quitté l'application, sans effacer lui-même, et le dit.
             await attendreEtatDeLaPage(second, 'autre-onglet');
             await expect(second.locator('#etat-autre-onglet')).toContainText('Luciole a été effacée depuis un autre onglet.');
-            await expect(second.locator('#etat-autre-onglet')).toContainText('Tu peux fermer celui-ci.');
-
             expect(await stockage(page)).toEqual(VIDE);
             expect(await stockage(second)).toEqual(VIDE);
             expect(await stockagePendant(page, 3000)).toEqual(VIDE);
-            expect(await stockage(second)).toEqual(VIDE);
             expect(etat.dialogues.concat(etatSecond.dialogues)).toEqual([]);
             expect(etat.erreurs.concat(etatSecond.erreurs)).toEqual([]);
         });
