@@ -337,11 +337,12 @@ describe('Le voile est retiré', () => {
         expect(sansCommentaires(css)).not.toMatch(/parcours-voile/);
     });
 
+    // 1er janv. 2027 (1.324) : douze fichiers, avec js/parcours-niveau-suivant.js.
     // 30 déc. 2026 : onze fichiers, avec js/parcours-pratique.js.
     // 17 nov. 2026 : dix fichiers, les neuf définitions et le modèle de « Recevoir » (js/parcours-recevoir-modele.js), jugé avec elles.
     it('aucune des dix définitions (ni le modèle de « Recevoir ») ne garde sa propriété `voile`, ni ne cherche le voile dans la page', () => {
         const definitions = readdirSync(path.join(RACINE, 'js')).filter((f) => /^parcours-.+\.js$/.test(f) && f !== 'parcours-moteur.js');
-        expect(definitions).toHaveLength(11);
+        expect(definitions).toHaveLength(12);
         expect(definitions).toContain('parcours-recevoir-modele.js');
         for (const f of definitions) {
             const src = sansCommentaires(lire('js/' + f));

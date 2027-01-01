@@ -165,7 +165,7 @@ describe('un seul temps, ouvert, à la place de l\'ancien neuvième parcours', (
     it('ouvert : PARCOURS_OUVERTS porte « cibles », plus « notation-alternative » (1.320 : les cinq parcours du tri du 31 déc.)', () => {
         const liste = /var PARCOURS_OUVERTS = \[([^\]]*)\];/.exec(lire('js/assistance.js'))[1];
         expect(liste.split(',').map((x) => x.trim().replace(/'/g, ''))).toEqual(
-            ['decouvrir', 'monter', 'lire-ta-classe', 'cibles', 'pratique']);
+            ['decouvrir', 'monter', 'lire-ta-classe', 'niveau-suivant', 'cibles', 'pratique']);   // ↻ 1.324 : « Viser le niveau suivant »
         expect(def.id).toBe('cibles');
     });
 

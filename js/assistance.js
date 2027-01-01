@@ -61,7 +61,7 @@
     'use strict';
 
     var CLE_PREF = 'parcoursAssistance';
-    var PARCOURS_OUVERTS = ['decouvrir', 'monter', 'lire-ta-classe', 'cibles', 'pratique'];
+    var PARCOURS_OUVERTS = ['decouvrir', 'monter', 'lire-ta-classe', 'niveau-suivant', 'cibles', 'pratique'];
     // LES EXEMPLES (1.320, tri de Grégoire du 31 déc. 2026 ; /plans de travail, rapport du lot). Cinq parcours ont quitté la
     // liste : leur « Je regarde » reste, comme EXEMPLE de la démarche (ou de la fiche d'aide) qui les remplace. Un exemple
     // reste inscrit au registre, ne paraît pas au panneau, ne porte ni rang ni suite, et ne part que par `voirExemple`.

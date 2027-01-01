@@ -418,7 +418,7 @@
             if (window.MaterielCopiesDeuxRives) { ok(window.MaterielCopiesDeuxRives); return; }
             var s = document.createElement('script');
             // Jeton écrit en dur : le fichier change, ce jeton change (#825, garde pre-commit #547).
-            s.src = 'js/materiel-copies-deux-rives.js?v=20261117b';
+            s.src = 'js/materiel-copies-deux-rives.js?v=20270101s';
             s.onload = function () { ok(window.MaterielCopiesDeuxRives || null); };
             s.onerror = function () { ok(null); };
             document.head.appendChild(s);

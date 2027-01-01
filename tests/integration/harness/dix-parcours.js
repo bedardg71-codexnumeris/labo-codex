@@ -19,8 +19,8 @@ import { test } from '@playwright/test';
 
 export const DIX_PARCOURS = ['decouvrir', 'classe', 'evaluer', 'recevoir', 'monter', 'donnees', 'lire-ta-classe', 'commentaires', 'cibles', 'pratique'];
 
-/** Les cinq parcours livrés (js/assistance.js, `PARCOURS_OUVERTS`). */
-export const CINQ_PARCOURS = ['decouvrir', 'monter', 'lire-ta-classe', 'cibles', 'pratique'];
+/** Les parcours livrés (js/assistance.js, `PARCOURS_OUVERTS`) : les cinq du tri, plus « Viser le niveau suivant » (1.324). */
+export const CINQ_PARCOURS = ['decouvrir', 'monter', 'lire-ta-classe', 'niveau-suivant', 'cibles', 'pratique'];
 
 export const BANCS_D_AVANT_LE_TRI = [
     'assistance-refus-2026-11-11',
