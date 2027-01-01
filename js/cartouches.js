@@ -4552,10 +4552,6 @@ window.importerCartouchesExternes = function(nouveauxCartouches, options) {
         }
     }
 
-    if (compteur > 0 && !options.silencieux) {
-        if (typeof afficherListeBibliothequeCartouches === 'function') afficherListeBibliothequeCartouches();
-    }
-
     return compteur;
 };
 

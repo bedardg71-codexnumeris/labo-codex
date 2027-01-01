@@ -430,19 +430,6 @@ function verifierUniciteIds(tableau, nomCollection) {
  */
 
 /* ===============================
-   INITIALISATION DU MODULE
-   =============================== */
-
-function initialiserModuleImportExport() {
-
-    const modalImport = document.getElementById('modalImport');
-
-    if (!modalImport) {
-        console.warn('   Modale d\'import manquante');
-    }
-}
-
-/* ===============================
    DÉTECTION HEURISTIQUE DES DONNÉES DÉMO
    (6 jan 2026) - Pour filtrer à l'export
    =============================== */

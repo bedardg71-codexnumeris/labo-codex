@@ -21,37 +21,6 @@ function toggleSection(sectionId) {
     }
 }
 
-// Initialisation statistiques clonage
-document.addEventListener('DOMContentLoaded', function () {
-    setTimeout(function () {
-        if (typeof obtenirEtudiantsGroupe1 === 'function') {
-            mettreAJourStatistiquesClonage();
-        }
-    }, 500);
-});
-
-document.addEventListener('click', function (e) {
-    if (e.target.matches('[data-sous-onglet="reglages-groupe"]')) {
-        setTimeout(function () {
-            // Clonage anonymisé (section avancée)
-            if (typeof obtenirEtudiantsGroupe1 === 'function') {
-                mettreAJourStatistiquesClonage();
-                afficherTableauMapping();
-            }
-        }, 100);
-    }
-});
-
-function mettreAJourStatistiquesClonage() {
-    const groupe1 = obtenirEtudiantsGroupe1();
-    const groupe2 = obtenirEtudiantsGroupe2();
-    const mapping = chargerMapping();
-
-    document.getElementById('stat-groupe1').textContent = groupe1.length;
-    document.getElementById('stat-groupe2').textContent = groupe2.length;
-    document.getElementById('stat-mappings').textContent = Object.keys(mapping).length;
-}
-
 // ===============================
 // SECTION: Wrappers Phase 5b — Délégation (ex-ligne 16983)
 // ===============================

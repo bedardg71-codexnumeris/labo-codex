@@ -69,9 +69,8 @@ function populerDropdownTrimestreV2() {
     // — mais pas quand la route démo est active (entrerEnDemo force mode=normal
     // pour désactiver l'anonymisation, il faut donc laisser passer demo si
     // demo-actif est true, sinon la démo tourne sans trimestre visible).
-    const modeActuel = typeof window.modeActuel !== 'undefined' ? window.modeActuel : 'normal';
     const enDemo = typeof estEnModeDemo === 'function' && estEnModeDemo();
-    if (modeActuel === 'normal' && !enDemo) {
+    if (!enDemo) {
         trimestres = trimestres.filter(t => t.id !== 'demo');
     }
 

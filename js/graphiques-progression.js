@@ -4345,6 +4345,7 @@ window.ouvrirProfilEleveTrajectoires = ouvrirProfilEleveTrajectoires;
 window.listerCriteresHabiletes = listerCriteresHabiletes;
 window.obtenirLabelNoteFinale = obtenirLabelNoteFinale;
 window.detruireGraphique = detruireGraphique;
+window.afficherMessageAttente = afficherMessageAttente;   // 1er janv. 2027 : lu par correlations-longitudinales.js et impact-jetons.js
 
 // Recréer les graphiques visibles lors d'un changement de mode (Normal / Anonymisation / Démo)
 window.addEventListener('modeChanged', function() {

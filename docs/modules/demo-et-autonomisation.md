@@ -65,7 +65,7 @@ Plus : `demo_planification_mindmap` (`CARTE_DEMO_ALIGNEMENT`, 17 nœuds + 14 lie
 12. `calculerEtSauvegarderIndicesAssiduite()` → écrit `demo_indicesAssiduite` + cascade vers `demo_indicesCP` via `portfolio.js`.
 13. `afficherBandeauDemo(true)` — bandeau vert + classe `.mode-demo` sur body.
 14. `peuplerDropdownGroupeCoursActif()` — header refresh.
-15. `afficherSection('apercu')` + `rafraichirContenuSelonMode()`.
+15. `afficherSection('apercu')`.
 
 ### Au décochage (`desactiverModeDemo`, 9 étapes)
 
@@ -77,7 +77,7 @@ Plus : `demo_planification_mindmap` (`CARTE_DEMO_ALIGNEMENT`, 17 nœuds + 14 lie
 6. `demo-actif = null`, `demo-etat-precedent` supprimé. **Les clés `demo_*` restent intactes.**
 7. `afficherBandeauDemo(false)`. (Le retrait des encarts de guidage, `retirerGuidageDemo()`, est parti le 1er déc. 2026 avec `js/guidage-demo.js`.)
 8. `initialiserSystemeModes()` + `peuplerDropdownGroupeCoursActif()`.
-9. `afficherSection('accueil')` + `rafraichirContenuSelonMode()`.
+9. `afficherSection('accueil')`.
 
 ---
 

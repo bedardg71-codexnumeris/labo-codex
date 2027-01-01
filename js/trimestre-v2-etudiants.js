@@ -1891,11 +1891,6 @@ async function sauvegarderGroupeEtudiantsV2() {
     // Notification de succès
     notifications.succes(`Groupe ${numeroGroupe} enregistré (${etudiants.length} étudiants)`);
 
-    // 🆕 BETA 95.2 : Rafraîchir le dropdown groupe-cours pour inclure ce groupe
-    if (typeof peuplerDropdownGroupeCours === 'function') {
-        peuplerDropdownGroupeCours();
-    }
-
     // Mettre à jour le guide groupe-cours
 
     // Ouvrir l'accordéon Horaire pour continuer le workflow

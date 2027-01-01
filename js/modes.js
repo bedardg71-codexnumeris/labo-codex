@@ -583,6 +583,10 @@ function anonymiserTexteRetroaction(texte, daEtudiant) {
 
 // Exposer la fonction globalement
 window.anonymiserTexteRetroaction = anonymiserTexteRetroaction;
+// 1er janv. 2027 : lues par js/registre-longitudinal.js et la vue des services d'aide (le masque des prénoms), et par
+// js/presences-rapport.js. Sans ces deux lignes, leurs gardes `typeof` étaient toujours fausses, sans erreur.
+window._remplacerPrenomEntier = _remplacerPrenomEntier;
+window.obtenirContexteCoursActif = obtenirContexteCoursActif;
 
 /**
  * Anonymise un nom de fichier en mode anonymisation

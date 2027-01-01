@@ -1330,7 +1330,7 @@
 
     /** Les mots de la règle des standards : ceux de l'assistant et de la fiche (registre, validés le 29 oct. 2026). */
     function _motsRegleStd() {
-        const m = (typeof MOTS_POOL_STD !== 'undefined' && MOTS_POOL_STD.productions) || {};
+        const m = (typeof window.motsPoolStd === 'function' && window.motsPoolStd(false)) || {};
         return { meilleurs: m.modeMeilleurs || 'N meilleures productions', recents: m.modeDerniers || 'N dernières productions', tous: m.modeTous || 'Toutes les productions' };
     }
 

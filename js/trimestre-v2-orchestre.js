@@ -645,6 +645,7 @@ function accederCalendrierRapide() {
 
 // Exports des fonctions migrées (transférés du résidu, lignes 1203-1216)
 window.accederCalendrierRapide = accederCalendrierRapide;
+window._libellePrincipalGroupeEntete = _libellePrincipalGroupeEntete;   // 1er janv. 2027 : lu par modelisation.js (le nom d'insecte en anonymisation)
 window.peuplerDropdownGroupeCoursActif = peuplerDropdownGroupeCoursActif;
 window.changerGroupeCoursDepuisHeader = changerGroupeCoursDepuisHeader;
 window.changerGroupeCoursActifV2 = changerGroupeCoursActifV2;
