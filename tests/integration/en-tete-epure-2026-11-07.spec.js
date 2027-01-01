@@ -84,7 +84,7 @@ test('bureau (1440) : bande du haut de 84 px, logo de 68, mots centrés sur la p
     const onglets = await page.locator('#sous-navigation button').allTextContents();
     // ↻ 2 déc. 2026 (orthopédagogie, lot 1 ; autorisation de Grégoire, 9 h 42, pour `js/config.js` ligne 80) : « Rencontres » devient « Orthopédagogie ».
     // ↻ 23 déc. 2026 (#1237) : « Animation » a quitté Suivi pour Labo.
-    expect(onglets).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage']);   // ↻ 1.288, lot D : « Dépistage », venue de Labo
+    expect(onglets).toEqual(['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Dépistage', 'Cheminement']);   // ↻ 1er janv. 2027 : « Cheminement » vient de Labo ; « Services d’aide » n’y est que sur un service
     expect(await page.locator('#suivi-groupe h2').first().textContent()).toContain('Suivi du groupe');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
     expect(erreurs).toEqual([]);
