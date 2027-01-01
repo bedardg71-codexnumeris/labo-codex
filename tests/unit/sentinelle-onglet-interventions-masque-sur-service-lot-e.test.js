@@ -34,7 +34,10 @@ const lire = (rel) => readFileSync(path.join(RACINE, rel), 'utf8');
 // ↻ 10 déc. 2026 : « Orthopédagogie » devient « Services d’aide » (Grégoire, 15 h 40, même ligne de `js/config.js`).
 // ↻ 23 déc. 2026 (#1237) : « Animation » a quitté Suivi pour Labo ; la barre a un onglet de moins, sur un service comme sur un cours.
 // ↻ 1.288, lot D (23 déc. 2026) : « Dépistage », venue de Labo, ferme la barre ; elle reste visible sur un service (supposition S4 de la consigne).
-const ORDRE_1_137_0 = ['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage'];
+const ORDRE_1_137_0 = ['Groupe', 'Étudiant·es', 'Présences', 'Profils', 'Interventions', 'Services d’aide', 'Dépistage', 'Cheminement'];
+// ↻ 1er janv. 2027 (Grégoire, 8 h 46) : « Cheminement », venu de Labo, ferme la barre ; « Services d’aide » n'y est plus que sur un service.
+const SUR_SERVICE = ORDRE_1_137_0.filter((l) => l !== 'Interventions');
+const SUR_COURS = ORDRE_1_137_0.filter((l) => l !== 'Services d’aide');
 
 function classes(init) { const s = new Set(init || []); return { add: (c) => s.add(c), remove: (c) => s.delete(c), contains: (c) => s.has(c) }; }
 function bouton(id, actif, label) {
@@ -77,17 +80,17 @@ function monter({ service = false, config = lire('js/config.js') } = {}) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-describe('1 · la barre de Suivi : six onglets sur un service, sept sur un cours', () => {
-    it('service : six, sans « Interventions », dans l\'ordre ; le premier est actif', () => {
+describe('1 · la barre de Suivi : sept onglets, sur un service comme sur un cours', () => {
+    it('service : sans « Interventions », dans l\'ordre ; le premier est actif', () => {
         const b = monter({ service: true });
         b.ctx.afficherSection('suivi');
-        expect(b.labels()).toEqual(ORDRE_1_137_0.filter(l => l !== 'Interventions'));
+        expect(b.labels()).toEqual(SUR_SERVICE);
         expect(b.actifs()).toEqual(['suivi-groupe']);
     });
-    it('cours : sept, dans l\'ordre de 1.137.0 (sans « Animation », partie dans Labo ; avec « Dépistage », venue de Labo)', () => {
+    it('cours : sans « Services d’aide », dans l\'ordre', () => {
         const b = monter({ service: false });
         b.ctx.afficherSection('suivi');
-        expect(b.labels()).toEqual(ORDRE_1_137_0);
+        expect(b.labels()).toEqual(SUR_COURS);
         expect(b.actifs()).toEqual(['suivi-groupe']);
     });
     it('les autres sections ne bougent pas, service ou non', () => {
@@ -122,7 +125,7 @@ describe('3 · « suivi-interventions » reste un identifiant reconnu sur un ser
 });
 
 describe('4 · la bascule de contexte : la barre suit, sans déplacer personne', () => {
-    it('sur « Interventions » (cours) puis bascule vers un service : six onglets, et l\'on arrive sur « Rencontres »', () => {
+    it('sur « Interventions » (cours) puis bascule vers un service : l\'on arrive sur « Rencontres »', () => {
         const b = monter({ service: false });
         b.ctx.afficherSection('suivi');
         b.cliquer('suivi-interventions');
@@ -141,14 +144,24 @@ describe('4 · la bascule de contexte : la barre suit, sans déplacer personne',
         const chargementsListe = b.appels.liste;
         b.etat.service = true;
         b.ctx.rafraichirSousNavigationSelonContexte();
-        expect(b.labels()).toHaveLength(6);   // ↻ 1.288, lot D : avec « Dépistage »
+        expect(b.labels()).toEqual(SUR_SERVICE);
         expect(b.lire('sousSectionActive')).toBe('suivi-liste');
         expect(b.actifs()).toEqual(['suivi-liste']);
         expect(b.appels.liste, 'aucune re-navigation').toBe(chargementsListe);
         b.etat.service = false;
         b.ctx.rafraichirSousNavigationSelonContexte();
-        expect(b.labels()).toEqual(ORDRE_1_137_0);
+        expect(b.labels()).toEqual(SUR_COURS);
         expect(b.actifs()).toEqual(['suivi-liste']);
+    });
+    it('sur « Services d’aide » (service) puis bascule vers un cours : l\'onglet disparaît, et l\'on arrive sur « Interventions »', () => {
+        const b = monter({ service: true });
+        b.ctx.afficherSection('suivi');
+        b.cliquer('suivi-rencontres');
+        b.etat.service = false;
+        b.ctx.rafraichirSousNavigationSelonContexte();
+        expect(b.labels()).toEqual(SUR_COURS);
+        expect(b.lire('sousSectionActive')).toBe('suivi-interventions');
+        expect(b.actifs()).toEqual(['suivi-interventions']);
     });
     it('les boutons reposés répondent au clic', () => {
         const b = monter({ service: false });

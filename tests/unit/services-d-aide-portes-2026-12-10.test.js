@@ -41,9 +41,9 @@ describe('les portes lisent le point unique, aucune ne recopie les mots', () => 
     it('S1 : l\'accueil ; S2 : le titre de la page, le chemin de la tâche, le codex ; `config.js` porte le libellé', () => {
         expect(lire('js/accueil.js')).toMatch(/const QUESTION_SERVICE_AIDE = motsNature\('services-aide'\)\.question;/);
         expect(lire('js/accueil.js')).not.toMatch(/Tu es orthopédagogue/);
-        expect(lire('js/accueil.js')).toMatch(/chemin: 'Suivi › ' \+ motsNature\('services-aide'\)\.parapluie/);
+        expect(lire('js/accueil.js')).toMatch(/chemin: 'Menu › ' \+ motsNature\('services-aide'\)\.nomVue/);
         expect(lire('js/rencontres.js')).toMatch(/titre\.textContent = motsNature\('services-aide'\)\.parapluie;/);
-        expect(lire('js/codex.js')).toMatch(/return 'Suivi › ' \+ motsNature\('services-aide'\)\.parapluie;/);
+        expect(lire('js/codex.js')).toMatch(/return 'Menu › ' \+ motsNature\('services-aide'\)\.nomVue;/);
         const libelle = lire('js/config.js').match(/\{ id: 'rencontres', label: '([^']+)' \}/)[1];
         expect(libelle).toBe(mots().motsNature('services-aide').parapluie);   // la zone protégée et le point unique disent le même mot
     });

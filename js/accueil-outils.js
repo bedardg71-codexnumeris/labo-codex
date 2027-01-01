@@ -81,10 +81,10 @@
         'suivi-interventions': ['interventions', 'Soutien et rencontres de suivi'],
         'suivi-rencontres': ['rencontres', 'Les rencontres des services'],
         'suivi-depistage': ['processus', 'Les réglages du dépistage'],
+        'suivi-longitudinal': ['suivant', 'D’un trimestre à l’autre'],
         'labo-comparateur': ['cible', 'Comparer des façons de noter'],
         'labo-etudes': ['guide', 'Tes données, vues autrement'],
-        'labo-bilan': ['succes', 'Le bilan réflexif de fin de trimestre'],
-        'labo-longitudinal': ['suivant', 'D’un trimestre à l’autre']
+        'labo-bilan': ['succes', 'Le bilan réflexif de fin de trimestre']
     };
 
     const MOTS = {
@@ -139,8 +139,8 @@
 
     /* « Animation » est devenue un onglet le 27 déc. 2026 : la page Labo › Animation n'existe plus, ses quatre outils ont
        chacun leur écran. Une carte rangée sous l'ancien nom (1.307) ou un écran récent sont LUS comme le tableau blanc,
-       premier outil de l'onglet. Rien n'est réécrit à la seule lecture : le nouveau nom se range au prochain geste. */
-    const ANCIENS = { 'labo-animation': 'animation-tableau-blanc' };
+       premier outil de l'onglet. « Cheminement » a quitté Labo pour Suivi le 1er janv. 2027. Rien n'est réécrit à la seule lecture : le nouveau nom se range au prochain geste. */
+    const ANCIENS = { 'labo-animation': 'animation-tableau-blanc', 'labo-longitudinal': 'suivi-longitudinal' };
 
     /** Une liste rangée, relue : les anciens noms traduits, puis les doublons et les valeurs vides retirés. */
     const sansDoublons = (liste) => liste.map((id) => (typeof id === 'string' && ANCIENS[id]) || id)

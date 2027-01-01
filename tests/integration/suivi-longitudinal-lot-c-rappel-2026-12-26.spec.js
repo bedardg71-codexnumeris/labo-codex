@@ -53,6 +53,6 @@ test('le rappel de l\'accueil : absent sans suivi à fermer ; présent, sans nom
     await rappel.screenshot({ path: 'test-results/suivi-borne-lot-c-rappel-accueil.png' });
 
     await bouton.click({ timeout: 3000 });
-    await expect(page.locator('#labo-longitudinal')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('#suivi-longitudinal')).toBeVisible({ timeout: 5000 });
     await expect(page.locator('#rl-btn-fermer-suivis')).toBeVisible({ timeout: 5000 });
 });

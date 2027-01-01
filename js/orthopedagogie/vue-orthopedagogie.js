@@ -567,8 +567,10 @@
         const porte = (dossiers.length && window.ObservationCibles) ? `<div class="ortho-observer" id="ortho-porte-observer">
                 <button type="button" class="btn btn-secondaire" id="ortho-btn-observer" data-action="VueOrthopedagogie.observer">${esc(M().observer)}</button>
                 <span class="ortho-aide">${esc(M().observerAide)}</span></div>` : '';
-        if (!dossiers.length && !sans.length) return `<p class="ortho-intro">${esc(M().introDossiers)}</p><p class="ortho-vide">${esc(M().aucunEleve)}</p>${ponctuelles}`;
-        return `<p class="ortho-intro">${esc(M().introDossiers)}</p>${porte}
+        // 1er janv. 2027 : la ligne d'un service supprimé, venue de Suivi › Services d'aide. Dessinée et échappée par l'hôte.
+        const supprimes = (_requetes && typeof _requetes.servicesSansFicheHTML === 'function') ? _requetes.servicesSansFicheHTML() : '';
+        if (!dossiers.length && !sans.length) return `${supprimes}<p class="ortho-intro">${esc(M().introDossiers)}</p><p class="ortho-vide">${esc(M().aucunEleve)}</p>${ponctuelles}`;
+        return `${supprimes}<p class="ortho-intro">${esc(M().introDossiers)}</p>${porte}
             ${dossiers.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-ouverts"><h3 id="ortho-t-ouverts" class="ortho-sous-titre">${esc(M().titreOuverts)}</h3><ul class="ortho-liste" id="ortho-dossiers-ouverts">${ouverts}</ul></section>` : ''}
             ${sans.length ? `<section class="ortho-bloc" aria-labelledby="ortho-t-sans"><h3 id="ortho-t-sans" class="ortho-sous-titre">${esc(M().titreSansDossier)}</h3><ul class="ortho-liste" id="ortho-eleves-sans-dossier">${aOuvrir}</ul></section>` : ''}
             ${ponctuelles}`;

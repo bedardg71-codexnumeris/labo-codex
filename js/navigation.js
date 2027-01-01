@@ -172,6 +172,7 @@ const TOOLTIPS_SOUS_NAV = {
     'suivi-interventions': 'nav-suivi-interventions',
     'suivi-rencontres': 'nav-suivi-rencontres',   // cadrage « Rencontres », 12 sept. 2026 (autorisation de Grégoire)
     'suivi-depistage': 'nav-suivi-depistage',   // 1.288, lot D : « Observation » vient de Labo sous le nom « Dépistage » (autorisation de Grégoire, 23 déc. 2026, 8 h 37)
+    'suivi-longitudinal': 'nav-suivi-longitudinal',   // venu de Labo le 1er janv. 2027 (autorisation de Grégoire, 8 h 46)
     // Évaluations
     'evaluations-importer': 'nav-eval-importer',
     'evaluations-liste': 'nav-eval-liste',
@@ -188,7 +189,6 @@ const TOOLTIPS_SOUS_NAV = {
     'labo-comparateur': 'nav-labo-comparateur',   // #1152, lot 5 (texte n° 9) : autorisation de Grégoire, 28 oct. 2026, 14 h 36
     'labo-etudes': 'nav-labo-etudes',
     'labo-bilan': 'nav-labo-bilan',
-    'labo-longitudinal': 'nav-labo-longitudinal',   // #1152, lot 5 (texte n° 9) : même autorisation
     // Aide (tooltips gérés séparément si existants)
     // Réglages
     'reglages-preferences': 'nav-reg-preferences',
@@ -292,6 +292,12 @@ const INITIALISATEURS_SOUS_SECTION = {
             setTimeout(initialiserPreferencesV2, 100);
         }
     },
+    // #915 (17 sept. 2026) : venu de Labo le 1er janv. 2027 (autorisation de Grégoire). Le rendu lit le registre, il n'écrit rien.
+    'suivi-longitudinal': function () {
+        if (typeof initialiserRegistreLongitudinal === 'function') {
+            initialiserRegistreLongitudinal();
+        }
+    },
 
     // === ÉVALUATIONS ===
     'evaluations-importer': function () {
@@ -381,13 +387,6 @@ const INITIALISATEURS_SOUS_SECTION = {
             setTimeout(initialiserBilanReflexif, 100);
         }
     },
-    // #915 (17 sept. 2026) : septième sous-onglet du Labo, entrée autorisée par Grégoire
-    // le même soir (cadrage v2 § 5.1). Le rendu lit le registre, il n'écrit rien.
-    'labo-longitudinal': function () {
-        if (typeof initialiserRegistreLongitudinal === 'function') {
-            initialiserRegistreLongitudinal();
-        }
-    },
 
     // === RÉGLAGES ===
     'reglages-preferences': function () {
@@ -409,6 +408,8 @@ const INITIALISATEURS_SOUS_SECTION = {
  * - Lot E (consigne du 12 sept. 2026, 11 h ; autorisation de Grégoire pour cette zone protégée) : sur un service,
  *   Suivi n'affiche pas « Interventions » — c'est la même liste que « Rencontres », sous un second nom et avec
  *   les mots de l'enseignement. Rien n'est fusionné (jugé après le mois d'usage).
+ * - 1er janv. 2027 (Grégoire, 8 h 43 et 8 h 46) : hors d'un service, Suivi n'affiche pas « Services d'aide » ; l'espace
+ *   s'ouvre par le menu. Il reste sur un service actif, où il liste les rencontres déjà tenues.
  */
 function _configurationVisible(nomOnglet) {
     let configuration = configurationsOnglets[nomOnglet];
@@ -416,14 +417,15 @@ function _configurationVisible(nomOnglet) {
         && typeof COMPARATEUR_VISIBLE !== 'undefined' && !COMPARATEUR_VISIBLE) {
         configuration = configuration.filter(item => item.id !== 'comparateur');
     }
-    if (configuration && nomOnglet === 'suivi' && _interventionsMasqueesSurService()) {
-        configuration = configuration.filter(item => item.id !== 'interventions');
+    if (configuration && nomOnglet === 'suivi') {
+        const masque = _contexteEstService() ? 'interventions' : 'rencontres';
+        configuration = configuration.filter(item => item.id !== masque);
     }
     return configuration;
 }
 
-/** Lot E : vrai quand le contexte actif est un service — « Interventions » n'y a pas d'onglet. */
-function _interventionsMasqueesSurService() {
+/** Vrai quand le contexte actif est un service : « Interventions » n'y a pas d'onglet ; ailleurs, c'est « Services d'aide ». */
+function _contexteEstService() {
     return typeof contexteActifEstService === 'function' && contexteActifEstService();
 }
 
@@ -493,7 +495,7 @@ function afficherSousNavigation(nomOnglet) {
  * (contexte.js), à chaque activation : mesuré, une bascule de contexte ne repasse PAS par afficherSection
  * (changerGroupeCoursActifV2 et changerCoursDepuisEntete ne rechargent ni ne reconstruisent la barre).
  * Ne déplace personne : l'onglet actif reste actif. Seul celui qui vient de disparaître (« Interventions », en
- * passant sur un service) cède la place à « Rencontres » — la même liste, dans les mots de l'orthopédagogie.
+ * passant sur un service ; « Services d'aide », en en sortant) cède la place à l'autre : la même liste, ses mots à elle.
  */
 function rafraichirSousNavigationSelonContexte() {
     if (sectionActive !== 'suivi') return;
@@ -503,7 +505,8 @@ function rafraichirSousNavigationSelonContexte() {
     const encoreVisible = configuration.some(item => 'suivi-' + item.id === sousSectionActive);
     _poserBoutonsSousNav(conteneurSousNav, 'suivi', configuration, encoreVisible ? sousSectionActive : null);
     if (!encoreVisible) {
-        afficherSousSection(sousSectionActive === 'suivi-interventions' ? 'suivi-rencontres' : 'suivi-' + configuration[0].id);
+        const pendant = { 'suivi-interventions': 'suivi-rencontres', 'suivi-rencontres': 'suivi-interventions' }[sousSectionActive];
+        afficherSousSection(pendant || 'suivi-' + configuration[0].id);
     }
 }
 

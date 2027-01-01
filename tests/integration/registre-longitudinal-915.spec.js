@@ -102,7 +102,8 @@ const stockDesTrimestres = (page) => page.evaluate(({ TA, TB }) => {
 }, { TA, TB });
 
 async function ouvrirLeSousOnglet(page) {
-    await page.evaluate(() => { window.afficherSection('labo'); window.afficherSousSection('labo-longitudinal'); });
+    // ↻ 1er janv. 2027 : la page est dans Suivi, qui s'ouvre sur « Groupe » et y recalcule les indices : ce n'est pas l'affaire du registre.
+    await page.evaluate(() => { window.chargerTableauBordApercu = () => {}; window.afficherSection('suivi'); window.afficherSousSection('suivi-longitudinal'); });
     await page.waitForFunction(() => { const c = document.getElementById('rl-recherche'); return !!c && c.offsetParent !== null; }, null, { timeout: 10000 });
 }
 

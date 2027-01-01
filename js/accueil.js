@@ -202,7 +202,7 @@ const TACHES = [
     { param: 'suivi|suivi-groupe', icone: 'ico-acc-observer', titre: 'Observer le groupe', desc: 'Assiduité, complétion, performance et dépistage des difficultés d’apprentissage.', chemin: 'Suivi › Groupe' },
     { param: 'suivi|suivi-profil', icone: 'ico-acc-profil', titre: 'Consulter un profil', desc: 'Engagement, travaux, progression et accompagnement.', chemin: 'Suivi › Profils' },
     { param: 'suivi|suivi-interventions', icone: 'ico-acc-interventions', titre: 'Différencier les interventions', desc: 'Niveaux de besoin, rencontres et bilans.', chemin: 'Suivi › Interventions' },
-    { param: 'suivi|suivi-rencontres', icone: 'ico-acc-rencontres', titre: 'Organiser tes rencontres', desc: motNature({ nature: 'service', typeService: 'centre-aide' }) + ' ou ' + motsNature('services-aide').typeAdaptes.toLowerCase() + ' : suivi en petit groupe ou en individuel.', chemin: 'Suivi › ' + motsNature('services-aide').parapluie }   // 2 déc. 2026 : le sous-onglet s'appelle « Orthopédagogie » (point unique : mots-nature.js)
+    { param: 'suivi|suivi-rencontres', icone: 'ico-acc-rencontres', titre: 'Organiser tes rencontres', desc: motNature({ nature: 'service', typeService: 'centre-aide' }) + ' ou ' + motsNature('services-aide').typeAdaptes.toLowerCase() + ' : suivi en petit groupe ou en individuel.', chemin: 'Menu › ' + motsNature('services-aide').nomVue }   // 2 déc. 2026 : le sous-onglet s'appelle « Orthopédagogie » (point unique : mots-nature.js)
 ];
 
 function genererTache(t) {
@@ -382,6 +382,12 @@ function naviguerAccueilCarte(sectionEtSousSection) {
     var parts = sectionEtSousSection.split('|');
     var section = parts[0];
     var sousSection = parts[1];
+    // 1er janv. 2027 : hors d'un service, « Services d'aide » n'est plus dans Suivi ; l'espace s'ouvre, comme par le menu.
+    // Ici, et pas à chaque lien : un raccourci déjà rangé par la personne y mène aussi.
+    if (sousSection === 'suivi-rencontres' && window.HoteOrthopedagogie && !(typeof contexteActifEstService === 'function' && contexteActifEstService())) {
+        window.HoteOrthopedagogie.versVue();
+        return;
+    }
     afficherSection(section);
     if (sousSection) {
         setTimeout(function() { afficherSousSection(sousSection); }, 100);
