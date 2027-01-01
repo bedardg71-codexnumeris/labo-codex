@@ -229,8 +229,9 @@ test('#903 · une sommative du stock rouverte par « Éditer la pratique » du C
         expect(vu.matrice).toMatch(/Verrou sur une évaluation/);
         expect(vu.matrice).not.toMatch(/Remplacement automatique|remplace la mi-session|Plafonnement conditionnel/);
         // E2 (28 oct. 2026) : « Portfolio de progression » a quitté l'étape, comme le remplacement et le plafonnement.
+        // ↻ 1.320 (1er janv. 2027) : l'ordre de la source commune des questions (« Non, aucune », puis « Oui… »).
         expect(vu.cartesRegles, 'l\'étape des règles spéciales a été traversée').toEqual([
-            { valeur: 'double_verrou', coche: true }, { valeur: 'aucune', coche: false }]);
+            { valeur: 'aucune', coche: false }, { valeur: 'double_verrou', coche: true }]);
         expect(vu.matrice).not.toMatch(/Portfolio de progression/);
         expect(vu.etapes).toContain('config-sommative-regles');
         expect(vu.texte).toMatch(/Verrou/);                              // le banc a bien lu l'écran

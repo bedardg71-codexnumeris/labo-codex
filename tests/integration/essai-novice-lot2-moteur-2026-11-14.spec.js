@@ -320,8 +320,8 @@ test('(e) un parcours que rien ne suit n\'offre que « Terminer » ; le dernier 
     // le dernier ne nomme rien (↻ 30 déc. 2026 : le dixième, « Choisir ta pratique de notation », nomme le troisième) : le banc n'y laisse ouverts que les deux premiers.
     const ids = await page.evaluate(() => window.Assistance.parcours().map((p) => p.id));
     await lancerLeFictif(page, { id: ids[ids.length - 1], lancer: { depuis: 2 } });
-    await expect(page.locator('#parcours-bulle .parcours-bulle-boutons .btn')).toHaveText(['Voir le parcours 3', 'Terminer']);
-    await expect(page.locator('#parcours-bulle .parcours-bulle-geste')).toHaveText('Touche «\u00a0Voir le parcours 3\u00a0», ou «\u00a0Terminer\u00a0».');
+    // ↻ 1.320 (tri du 31 déc. 2026) : plus aucun parcours ne nomme sa suite ; le dernier du panneau n'offre que « Terminer ».
+    await expect(page.locator('#parcours-bulle .parcours-bulle-boutons .btn')).toHaveText(['Terminer']);
     await page.evaluate((deux) => {
         window.ParcoursMoteur.fermer();
         window.Assistance.ouvrirLesParcours(deux);
@@ -408,10 +408,10 @@ test('(e) dans chaque parcours du panneau, la consigne de la dernière bulle cor
     expect(simples.some((f) => f.aUnSuivant)).toBe(true);
     for (const f of simples) {
         const point = f.propre.endsWith('.') ? '.' : '';
-        if (f.aUnSuivant || f.id === 'pratique') {
+        if (f.aUnSuivant) {
             // 20 nov. 2026 (consigne du 20 nov., A3) : N est le rang du parcours qui suit dans le panneau.
-            // Le dixième, dernier du panneau, nomme le sien : le troisième, « Évaluer une production ».
-            const n = f.id === 'pratique' ? 3 : fins.indexOf(f) + 2;
+            // ↻ 1.320 : le dernier du panneau ne nomme plus de suite (il n'offre que « Terminer », plus bas).
+            const n = fins.indexOf(f) + 2;
             expect(f.boutons, f.id).toEqual(['Voir le parcours ' + n, 'Terminer']);
             expect(f.dite, f.id).toBe('Touche « Voir le parcours ' + n + ' », ou « Terminer »' + point);
         } else {
@@ -421,11 +421,11 @@ test('(e) dans chaque parcours du panneau, la consigne de la dernière bulle cor
     }
     // Hors de la règle, nommés : « Découvrir » offre ses deux boutons à lui ; « Évaluer » finit sur un geste composé
     // (« … verrouille, puis touche « Terminer ». ») que le moteur ne réécrit pas (signalé à Cowork le 14 nov.) ; le
-    // neuvième, « Suivre ton groupe par cibles » (23 nov. 2026), nomme sa suite à lui (le parcours 6) et ses deux boutons.
+    // neuvième, « Suivre ton groupe par cibles » (23 nov. 2026), écrit lui-même sa consigne et ses deux boutons (↻ 1.320 : sa suite est le parcours qui le suit, plus le sixième).
     const autres = fins.filter((f) => !simple(f.propre));
     expect(autres.map((f) => f.id).sort()).toEqual(['cibles', 'decouvrir', 'evaluer']);
     const neuvieme = fins.find((f) => f.id === 'cibles');
-    expect(neuvieme.boutons).toEqual(['Voir le parcours 6', 'Terminer']);
-    expect(neuvieme.propre).toBe('Touche « Voir le parcours 6 », ou « Terminer »');
+    expect(neuvieme.boutons).toEqual(['Voir le parcours 10', 'Terminer']);
+    expect(neuvieme.propre).toBe('Touche « Voir le parcours 10 », ou « Terminer »');
     for (const f of autres) expect(f.dite, f.id).toBe(f.propre);
 });

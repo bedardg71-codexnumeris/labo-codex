@@ -325,8 +325,7 @@
             <h3 class="auj-to-banque-titre" id="auj-to-banque-titre">${MOTS.banque}</h3>
             ${window.AccueilDemarches ? window.AccueilDemarches.banqueHTML() : ''}
             <h4 class="auj-to-banque-genre">${MOTS.raccourcis}</h4>
-            <p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p>${sections}
-            <button type="button" class="auj-to-option" role="switch" aria-checked="${!recentsCaches}" data-to="recents"><span class="assistance-interrupteur" aria-hidden="true"></span><span class="auj-to-option-mots"><span class="auj-to-option-nom">${MOTS.recents}</span><span class="auj-attenue">${MOTS.recentsAide}</span></span></button></section>`;
+            <p class="auj-attenue auj-to-banque-aide">${MOTS.banqueAide}</p>${sections}</section>`;
     }
 
     function boutonReglageHTML() {
@@ -350,6 +349,7 @@
                     <span class="auj-to-reglage">${boutonReglageHTML()}</span>
                 </div>
             </div>
+            <button type="button" class="auj-to-option"${cache} role="switch" aria-checked="${!recentsCaches}" data-to="recents"><span class="assistance-interrupteur" aria-hidden="true"></span><span class="auj-to-option-mots"><span class="auj-to-option-nom">${MOTS.recents}</span><span class="auj-attenue">${MOTS.recentsAide}</span></span></button>
             <ul class="auj-to-grille">${cases.map(([, c, r], i) => caseHTML(c, r, i)).join('')}</ul>
             <p class="auj-to-vide"${choix.length ? ' hidden' : ''}>${reglage ? MOTS.videReglage : MOTS.vide}</p>
             ${banqueHTML()}
@@ -433,6 +433,11 @@
         r.querySelector('.auj-to-banque').hidden = !v;
         r.querySelector('[data-to="annuler"]').hidden = !v;
         r.querySelector('[data-to="depart"]').hidden = !v;
+        // L'interrupteur paraît AU-DESSUS des cartes : la page suit, pour que la carte tenue reste sous le doigt.
+        const haut = grille().getBoundingClientRect().top;
+        r.querySelector('[data-to="recents"]').hidden = !v;
+        const ecart = grille().getBoundingClientRect().top - haut;
+        if (ecart) window.scrollBy(0, ecart);
         const hote = r.querySelector('.auj-to-reglage');
         const avaitLeFocus = hote.contains(document.activeElement);
         hote.innerHTML = boutonReglageHTML();

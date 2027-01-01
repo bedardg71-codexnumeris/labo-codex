@@ -291,6 +291,15 @@ export function chargerScript(cheminRelatifProjet, globaux = {}, fauxWindowExist
             readFileSync(path.join(racineProjet, 'js/note-pourcentage.js'), 'utf8'))(fauxWindow);
     }
 
+    // 1.320 (1er janv. 2027) — l'assistant de pratique LIT ses questions dans `js/questions-pratique.js` et écrit les jetons
+    // par `js/vue-simple-donnees.js`, que index.html charge avec lui : les VRAIS, une fois par sandbox, quand le harnais
+    // n'en fournit pas. Sans eux, ses étapes n'auraient ni titre ni réponses, pour une raison qui n'existe pas dans l'application.
+    if (cheminRelatifProjet === 'js/wizard-pratique-v2.js') {
+        for (const [nom, source] of [['QuestionsPratique', 'js/questions-pratique.js'], ['VueSimpleDonnees', 'js/vue-simple-donnees.js']]) {
+            if (!fauxWindow[nom]) new Function('window', '"use strict";\n' + readFileSync(path.join(racineProjet, source), 'utf8'))(fauxWindow);
+        }
+    }
+
     // #993 (15 oct. 2026) — `js/taille-fichier.js` est chargé par index.html avant tout module
     // qui dit une taille de fichier : le VRAI est posé ici, une fois par sandbox, quand le
     // harnais n'en fournit pas. Son `navigator` est celui de Node (base 1000), sauf si le banc

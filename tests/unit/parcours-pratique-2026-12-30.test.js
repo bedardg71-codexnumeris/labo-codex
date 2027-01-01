@@ -20,8 +20,8 @@ const html = lire('index.html');
 const fiche = /id="accordeon-aide-donnees-abri">([\s\S]*?)<!-- Carte:/.exec(html)[1].replace(/&nbsp;/g, '\u00a0').replace(/<[^>]+>/g, ' ');
 
 describe('« Choisir ta pratique de notation » au panneau', () => {
-    it('dixième et dernier, deux temps, ouvert, compté ; les neuf autres gardent leur rang', () => {
-        expect([def.id, def.rang, def.suite, def.prealable]).toEqual(['pratique', 10, 'evaluer', 'classe']);
+    it('le dernier du panneau (son ordre : 10 ; 1.320 : aucune suite nommée), deux temps, ouvert, compté', () => {
+        expect([def.id, def.rang, def.suite, def.prealable]).toEqual(['pratique', 10, undefined, 'classe']);
         expect([def.totalModele, def.total]).toEqual([P.etapesModele.length, P.etapes.length]);
         expect(lire('js/mesure-usage.js')).toMatch(/const PARCOURS = [^;]*'pratique'/);
         expect(html.indexOf('js/parcours-evaluer.js')).toBeLessThan(html.indexOf('js/parcours-pratique.js'));

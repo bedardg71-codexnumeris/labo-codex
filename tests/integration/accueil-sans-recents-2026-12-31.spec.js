@@ -7,7 +7,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 // « MONTRER MES RACCOURCIS RÉCENTS » — 31 DÉCEMBRE 2026
 // =======================================================================
 // Grégoire, 31 déc. 2026 : « On pourrait retirer les cartes "récentes" si l'utilisateur le souhaite. »
-// Un interrupteur au bas de « Personnaliser ton accueil » : éteint, plus aucun raccourci « Récent », pour de bon ;
+// Un interrupteur en personnalisation, juste au-dessus des raccourcis (1er janv. 2027 ; d'abord au bas de la liste) : éteint, plus aucun raccourci « Récent », pour de bon ;
 // le choix est rangé avec les raccourcis (`outilsAccueil.sansRecents`) et tient au rechargement.
 // Aucune donnée d'élève : des identifiants d'écrans seulement.
 
@@ -38,9 +38,27 @@ test('au départ les récents paraissent ; l\'interrupteur n\'existe qu\'en pers
     await ouvrir(page);
     await expect(recentes(page)).toHaveCount(2);
     await expect(interrupteur(page)).toBeHidden();
-    await page.locator('#auj-to [data-to="reglage"]').click();
+    // L'en-tête se resserre de 32 px une fois la page descendue, et l'accueil qui finit de s'ouvrir peut remonter la page :
+    // on redescend au besoin et on mesure quand l'en-tête est resserré et que plus rien ne bouge depuis 300 ms.
+    const hautAvant = await page.locator('#auj-to .auj-to-grille').evaluate(async (g) => {
+        let haut = NaN;
+        for (let calme = 0; calme < 6;) {
+            if (window.scrollY === 0) g.scrollIntoView({ block: 'center' });
+            await new Promise((r) => setTimeout(r, 50));
+            const h = g.getBoundingClientRect().top;
+            calme = h === haut && document.querySelector('body.entete-compacte') ? calme + 1 : 0;
+            haut = h;
+        }
+        return haut;
+    });
+    // Le clic de Playwright peut faire défiler la page lui-même : ici, seul le geste de l'application compte.
+    await page.locator('#auj-to [data-to="reglage"]').evaluate((b) => b.click());
     await expect(interrupteur(page)).toBeVisible();
+    const hautApres = await page.locator('#auj-to .auj-to-grille').evaluate((g) => g.getBoundingClientRect().top);
+    expect(Math.abs(hautApres - hautAvant), 'les cartes ne bougent pas sous le doigt quand l\'interrupteur paraît').toBeLessThanOrEqual(1);
     await expect(interrupteur(page)).toHaveAttribute('aria-checked', 'true');
+    const [b, g] = [await interrupteur(page).boundingBox(), await page.locator('#auj-to .auj-to-grille').boundingBox()];
+    expect(b.y + b.height, 'juste au-dessus des raccourcis, pas au bas de la liste').toBeLessThanOrEqual(g.y);
     expect(await range(page), 'rien n\'est écrit tant qu\'on n\'y touche pas').toBeNull();
 });
 
@@ -63,6 +81,7 @@ test('éteint : plus aucun récent, c\'est rangé et annoncé ; « Annuler » le
     await expect(recentes(page)).toHaveCount(0);
     // Au clavier seulement : sous Safari du Mac, un clic de souris ne donne pas le focus à un bouton.
     await expect(interrupteur(page)).toBeFocused();
+    await expect(interrupteur(page), 'il reste là quand les récents sont cachés').toBeVisible();
     await page.locator('#auj-to [data-to="reglage"]').click();   // « Terminé »
     await expect(recentes(page)).toHaveCount(0);
     await page.evaluate(() => db.flush());
@@ -94,3 +113,19 @@ for (const [largeur, clair] of [[390, false], [820, true], [1180, false]]) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
 }
+
+test('en personnalisation, les démarches tremblent comme les raccourcis ; au repos et en mouvement réduit, rien ne bouge', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));   // une première ouverture : « Débuter avec Luciole » paraît
+    await ouvrir(page);
+    await expect(page.locator('#aud')).toBeVisible();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const animation = (sel) => page.locator(sel).first().evaluate((n) => getComputedStyle(n).animationName);
+    const cible = '#aud .aud-etape';
+    expect(await animation(cible)).toBe('none');
+    await page.locator('#auj-to [data-to="reglage"]').click();
+    expect(await animation('#auj-to .auj-to-tremble')).toBe('auj-to-tremble');
+    expect(await animation(cible)).toBe('auj-to-tremble');
+    expect(await page.locator('#aud .aud-etape').evaluateAll((n) => n.every((x) => getComputedStyle(x).animationName === 'auj-to-tremble')), 'toutes les cartes de la démarche ouverte').toBe(true);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await animation(cible)).toBe('none');
+});

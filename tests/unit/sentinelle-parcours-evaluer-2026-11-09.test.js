@@ -108,6 +108,19 @@ function sansSolo(k, explications) {
     if (reste.length !== explications.length) { soloVue++; if (k !== 5) throw new Error('la phrase de SOLO est ailleurs qu\'à la bulle 5'); }
     return reste;
 }
+// LA 1.320 (tri des parcours, 1er janv. 2027 ; texte PROPOSÉ, à valider par Grégoire) : « Recevoir… » n'est plus le parcours
+// suivant, c'est une démarche. La phrase d'avant doit encore être dans la consigne du 20 nov., une fois, à la bulle 9.
+const TRI_AVANT = "c'est l'objet du parcours suivant.";
+const TRI_APRES = "c'est l'objet de la démarche « Recevoir les productions ».";
+let triVu = 0;
+function avecLeTri(k, explications) {
+    return explications.map((x) => {
+        if (x.indexOf(TRI_AVANT) === -1) return x;
+        triVu++;
+        if (k !== 9) throw new Error('la phrase du parcours suivant est ailleurs qu\'à la bulle 9');
+        return x.replace(TRI_AVANT, TRI_APRES);
+    });
+}
 const SERVIES_27 = new Set();
 const retouche27 = (liste) => { const r = retoucherLignes27(liste, aPlat, ['T26a', 'T26c', 'T27']); r.servies.forEach((s) => SERVIES_27.add(s)); return r.lignes; };
 const BULLES = Array.from({ length: 10 }, (x, i) => {
@@ -119,7 +132,7 @@ const BULLES = Array.from({ length: 10 }, (x, i) => {
         bloc,
         confirmations: [...new Set(tous.filter((x) => x.genre === 'C').map((x) => x.texte))],
         lieux: [...new Set(tous.filter((x) => x.genre === 'L').map((x) => x.texte))],
-        explications: sansSolo(i + 1, retouche27([...new Set(tous.filter((x) => x.genre === 'E').map((x) => x.texte))])),
+        explications: avecLeTri(i + 1, sansSolo(i + 1, retouche27([...new Set(tous.filter((x) => x.genre === 'E').map((x) => x.texte))]))),
         consignes: consignes.map((x) => x.texte),
         gestes: tous.filter((x) => x.genre === 'G' && consignes.indexOf(x) === -1),
         nombreDeFormes: formes.length
@@ -223,6 +236,8 @@ describe('« Nous faisons » : chaque ligne de la consigne est dans le code, dan
         // Les autres (bulles 3 et 8 : la page ne change pas d'onglet) sont écrites entières, en explication.
         b.lieux.filter((l) => duMenu.indexOf(l) === -1).forEach((l) => expect(c.notes.map(aPlat)).toContain(aPlat(l)));
     });
+
+    it('la retouche du tri (1.320) trouve sa ligne, une fois', () => { expect(triVu).toBe(1); });
 
     it('les retouches du 27 nov. trouvent chacune leur ligne dans la consigne du 20', () => {
         expect([...SERVIES_27].sort()).toEqual(['T26a', 'T26c', 'T27']);

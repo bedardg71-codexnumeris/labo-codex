@@ -860,6 +860,8 @@ body.mode-archive .assistance-panneau { bottom: 50px; } /* la réserve de `body.
 }
 
 /* Le parcours ne peut pas partir (sa condition d'entrée, `refus`) : le panneau dit pourquoi, sous le bouton. */
+/* 1.320 : le bouton d'un refus dont le préalable a quitté le panneau (« Voir cet exemple », « Ouvrir cette démarche »). */
+.assistance-refus-suite { margin-top: 8px; }
 .assistance-parcours-refus {
     margin: 2px 0 0;
     padding-left: 10px;

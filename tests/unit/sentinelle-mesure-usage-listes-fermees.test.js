@@ -148,8 +148,11 @@ describe('3 · la table des pages suit l’application', () => {
         expect(M.adresseDeLEcran('vue étendue › demarche-inconnue')).toBe('');
         // L'adresse porte l'identifiant de la démarche au registre de l'accueil (js/accueil-demarches.js).
         const ids = [...lire('js', 'accueil-demarches.js').matchAll(/^            id: '([a-z-]+)',$/gm)].map((m) => m[1]);
-        expect(ids).toHaveLength(9);
-        expect(ecrans.map((e) => M.PAGES[e].replace('/demarche/', '')).sort()).toEqual(ids.filter((i) => i !== 'construire-une-note').sort());
+        // 1.320 (tri des parcours) : « Automatiser tes commentaires » n'a pas d'écran à elle (elle lance un guide dans les
+        // écrans de l'évaluation) : pas d'adresse, comme « Construire une note », qui a la sienne ailleurs.
+        expect(ids).toHaveLength(10);
+        const SANS_ECRAN = ['construire-une-note', 'automatiser-tes-commentaires'];
+        expect(ecrans.map((e) => M.PAGES[e].replace('/demarche/', '')).sort()).toEqual(ids.filter((i) => SANS_ECRAN.indexOf(i) === -1).sort());
     });
 
     it('la table n’a pas d’autre famille', () => {

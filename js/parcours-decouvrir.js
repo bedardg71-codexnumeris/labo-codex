@@ -424,7 +424,7 @@
             // n'offre que « Explorer la démo par moi-même » et « Terminer » : aucune suite ne mène à un parcours fermé.
             get boutons() {
                 var explorer = { libelle: 'Explorer la démo par moi-même', action: function () { continuerLaDemo(); } };
-                if (!parcoursDeLaClasse()) return [explorer, { libelle: 'Terminer', action: function () { terminer(); } }];
+                if (!classeOfferte()) return [explorer, { libelle: 'Terminer', action: function () { terminer(); } }];
                 // 20 nov. 2026 : « Voir le parcours 2 » (le libellé vient du panneau) ne lance plus rien d'office.
                 var suite = window.Assistance.suiteDe(ID);
                 return [explorer].concat(suite ? [{ libelle: suite.libelle, action: function () { voirLaSuite(suite); } }] : [],
@@ -559,6 +559,11 @@
         return window.Assistance.parcours().find(function (p) { return p.id === 'classe'; }) || null;
     }
 
+    /** « Commencer avec ma classe » a où mener : le parcours de la classe, ou (1.320) la démarche qui le remplace. */
+    function classeOfferte() {
+        return !!parcoursDeLaClasse() || (typeof window.Assistance.estExemple === 'function' && window.Assistance.estExemple('classe'));
+    }
+
     /**
      * « Voir le parcours 2 » (20 nov. 2026) : le parcours est fait, la bulle se ferme et le panneau « Assistance »
      * s'ouvre devant le parcours suggéré ; rien n'est lancé. La démo reste ouverte.
@@ -577,6 +582,8 @@
         M().fermer();
         if (enDemo() && typeof desactiverModeDemo === 'function') await desactiverModeDemo();
         var classe = parcoursDeLaClasse();
+        // 1.320 : la démarche « Mettre ta classe en place », à sa prochaine étape.
+        if (!classe) { window.Assistance.lancerParcours('classe'); return; }
         if (classe) {
             var e = window.Assistance.etatDe('classe');
             classe.lancer(e.etat === 'en-cours' ? e.etape : 0);

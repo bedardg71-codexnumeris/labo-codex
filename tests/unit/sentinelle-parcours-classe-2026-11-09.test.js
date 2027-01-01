@@ -234,9 +234,11 @@ describe('« Mettre ta classe en place », « Nous faisons » : les huit bulles 
 });
 
 describe('le lancement provisoire de la partie 1 est parti', () => {
-    it('↻ 30 déc. 2026 : la carte « Tu enseignes ? » est partie ; le parcours s’ouvre par « Assistance », où il est ouvert', () => {
+    it('↻ 30 déc. 2026 : la carte « Tu enseignes ? » est partie. ↻ 1.320 : le parcours a quitté le panneau ; il est l’exemple de la démarche du même nom', () => {
         expect(lire('js/accueil.js')).not.toContain('commencerParLeTrimestre');
-        expect(lire('js/assistance.js')).toMatch(/var PARCOURS_OUVERTS = \[[^\]]*'classe'[^\]]*\];/);
+        expect(lire('js/assistance.js')).not.toMatch(/var PARCOURS_OUVERTS = \[[^\]]*'classe'[^\]]*\];/);
+        expect(lire('js/assistance.js')).toContain("classe: { demarche: 'mettre-ta-classe-en-place', nom: 'Mettre ta classe en place' },");
+        expect(lire('js/accueil-demarches.js')).toContain("exemple: 'classe',");
     });
 
     it('parcours-classe.js ne passe plus par commencerParLeTrimestre ; plus d’export d’ouvrirAccordeonDeLEtape', () => {

@@ -2,7 +2,7 @@
  * LES QUESTIONS D'UNE PRATIQUE : UNE SEULE SOURCE (31 déc. 2026, js/questions-pratique.js). Grégoire : « Il faudrait que les
  * questions soient les mêmes dans les deux et que les conséquences soient les mêmes dans les deux » ; « on ne doit rien
  * coder en dur, évidemment. C'est l'utilisateur qui fait le choix des paramètres. »
- *   A. Tant que l'assistant garde ses propres textes (jusqu'à la 1.320), ils restent ÉGAUX à ceux d'ici.
+ *   A. Depuis la 1.320, l'assistant LIT ces textes (avant : il gardait les siens, tenus égaux) ; il n'en garde aucune copie.
  *   B. Une nouvelle pratique n'a aucune réponse d'avance ; ce qui manque se nomme.
  *   C. Ce qui s'écrit est ce qui a été répondu, aux champs que l'assistant écrit ; une pratique existante se lit telle quelle.
  */
@@ -23,27 +23,60 @@ const ASSISTANT = lireFichier('js/wizard-pratique-v2.js');
 const q = (cle, type) => Q.question(cle, type);
 const FAMILLES = ['cumulative', 'hybride', 'specifications', 'standards'];
 
-describe('A · les mots de l\'assistant et ceux de la démarche sont les mêmes', () => {
-    it('la production non recevable : la question, et l\'effet de chaque réponse selon le type', () => {
-        const options = new Function(tranche(ASSISTANT, 'function optionsSortCopieNonRecevable(famille) {', '\n}') + '\n}\nreturn optionsSortCopieNonRecevable;')();
+describe('A · l\'assistant LIT la source : les mêmes mots, sans copie (1.320)', () => {
+    chargerScript('js/wizard-pratique-v2.js', globaux, win);
+    const E = win.ETAPES_WIZARD;
+    const champ = (etape, id, r = {}) => (E[etape].getChampsDynamiques ? E[etape].getChampsDynamiques(r) : E[etape].champs).find((c) => c.id === id);
+    const reponsesDe = (question) => question.choix.map((c) => [c.valeur, c.libelle, c.description]);
+    const offertes = (options) => options.map((o) => [o.value, o.label, o.description]);
+    // Ce que l'assistant ne doit plus porter lui-même : un texte de la source écrit une seconde fois divergerait en silence.
+    const sansCopie = (texte) => expect(ASSISTANT.replace(/\\'/g, '\''), texte).not.toContain(texte);
+
+    it('la production non recevable : la question, son titre, et l\'effet de chaque réponse selon le type', () => {
         for (const type of ['sommative', 'standards', 'specifications']) {
-            expect(q('sortCopieNonRecevable', type).choix.map((c) => [c.valeur, c.libelle, c.description]), type).toEqual(options(type).map((o) => [o.value, o.label, o.description]));
+            expect(offertes(champ('copie-non-recevable', 'sortCopieNonRecevable', { typePratique: type }).options), type).toEqual(reponsesDe(q('sortCopieNonRecevable', type)));
         }
-        const etape = tranche(ASSISTANT, '\'copie-non-recevable\': {', 'getChampsDynamiques');
-        expect(etape.replace(/\\'/g, '\'').replace(/\\u00a0/g, '\u00a0')).toContain(q('sortCopieNonRecevable', 'sommative').question);
-        expect(etape).toContain(`titre: '${q('sortCopieNonRecevable', 'sommative').titre}'`);
+        expect([E['copie-non-recevable'].titre, E['copie-non-recevable'].description]).toEqual([q('sortCopieNonRecevable', 'sommative').titre, q('sortCopieNonRecevable', 'sommative').question]);
+        sansCopie(q('sortCopieNonRecevable', 'sommative').question);
+        sansCopie(q('sortCopieNonRecevable', 'standards').choix[1].description);
     });
     it('le travail non remis', () => {
-        const etape = tranche(ASSISTANT, '\'non-remis-cumulative\': {', 'infoSortNonRemis').replace(/\\'/g, '\'').replace(/\\u00a0/g, '\u00a0');
         const question = q('sortNonRemis', 'sommative');
-        expect(etape).toContain(question.question);
-        expect(etape).toContain(`titre: '${question.titre}'`);
-        question.choix.forEach((c) => expect(etape).toContain(`{ value: '${c.valeur}', label: '${c.libelle}', description: '${c.description}' }`));
+        expect([E['non-remis-cumulative'].titre, E['non-remis-cumulative'].description]).toEqual([question.titre, question.question]);
+        expect(offertes(champ('non-remis-cumulative', 'sortNonRemis').options)).toEqual(reponsesDe(question));
+        sansCopie(question.question);
+        sansCopie(question.choix[1].description);
     });
-    it('l\'évaluation à réussir et les seuils du suivi : les mêmes intitulés, les mêmes bornes pour une production acceptable', () => {
-        for (const cle of ['seuilVerrou', 'plafondVerrou', 'seuilReussiteSpe', 'seuilExcellenceSpe']) expect(ASSISTANT).toContain(`label: '${q(cle, 'sommative').question}'`);
-        const acceptable = tranche(ASSISTANT, 'id: \'seuilAcceptabilite\',', 'required');
-        expect([q('seuilAcceptabilite').min, q('seuilAcceptabilite').max].map((n) => acceptable.includes(`: ${n},`))).toEqual([true, true]);
+    it('l\'évaluation à réussir : la question, ses deux réponses, et les trois réglages, sans valeur de départ', () => {
+        const question = q('evaluationAReussir', 'sommative');
+        expect(E['regles-sommative'].titre).toBe(question.question);
+        expect(E['regles-sommative'].champs[0].options.map((o) => [o.value, o.label, o.description, o.exclusive]))
+            .toEqual([['aucune', question.choix[0].libelle, question.choix[0].description, true], ['double_verrou', question.choix[1].libelle, question.choix[1].description, false]]);
+        const reglages = E['config-sommative-regles'].getChampsDynamiques({ reglesSommatives: ['double_verrou'] }).filter((c) => c.type !== 'info');
+        expect(reglages.map((c) => [c.id, c.label, c.required, c.default, c.placeholder]))
+            .toEqual(['nomEvalVerrouillee', 'seuilVerrou', 'plafondVerrou'].map((cle) => [cle, q(cle).question, true, undefined, undefined]));
+        expect(reglages.slice(1).map((c) => [c.min, c.max])).toEqual([[q('seuilVerrou').min, 100], [q('plafondVerrou').min, 100]]);
+        sansCopie(question.question);
+        sansCopie(q('plafondVerrou').question);
+    });
+    it('par spécifications : une production acceptable et les seuils du suivi ; seuls ces deux seuils partent de l\'échelle', () => {
+        const acceptable = champ('config-specifications', 'seuilAcceptabilite');
+        expect([acceptable.label, acceptable.help, acceptable.min, acceptable.max, acceptable.required, acceptable.default])
+            .toEqual([q('seuilAcceptabilite').question, q('seuilAcceptabilite').aide, q('seuilAcceptabilite').min, q('seuilAcceptabilite').max, true, undefined]);
+        for (const cle of ['seuilReussiteSpe', 'seuilExcellenceSpe']) {
+            expect(champ('config-specifications', cle).label, cle).toBe(q(cle).question);
+            expect(champ('config-specifications', cle).help.startsWith(q(cle).aide), cle).toBe(true);
+            sansCopie(q(cle).question);
+        }
+        sansCopie(q('seuilAcceptabilite').question);
+        expect(champ('config-specifications', 'utiliserJetons').default).toBe(false);
+    });
+    it('aucun nombre choisi d\'avance dans les réglages qui changent la note ou les jetons', () => {
+        const sansDepart = (etape, ids, r) => ids.forEach((id) => expect(champ(etape, id, r).default, `${etape} ${id}`).toBeUndefined());
+        sansDepart('config-jetons', ['nbJetonsDelai', 'dureeDelaiJours', 'nbJetonsReprise']);
+        sansDepart('niveau-retenu-cibles', ['niveauRetenuCibles']);
+        sansDepart('reglages-cumul', ['nombreJetons', 'repriseCompte', 'nbArtefactsRetenus', 'jetonsDelaiNombre', 'jetonsDelaiDuree'], { repriseOfferte: 'oui', resultatsQuiComptent: 'meilleurs' });
+        expect(ASSISTANT).not.toMatch(/\|\| (55|60)\b/);   // les replis du verrou (le 55 remplaçait aussi un 0 tapé)
     });
 });
 

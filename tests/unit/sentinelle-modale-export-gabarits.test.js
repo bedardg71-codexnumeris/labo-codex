@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { instruction } from './_helpers/tranche.js';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // LA MODALE « GABARITS D'EXPORT » — retours terrain du 15 août 2026
@@ -110,9 +111,9 @@ describe('C · les colonnes « à ajouter » se rangent en tétris', () => {
         // en ordre alphabétique — on peut les laisser dans une position fixe ».
         // Une case qui change de place entre deux rendus se recherche à chaque
         // fois. On verrouille donc l'ABSENCE de tri sur cette liste.
-        const bloc = source.match(
-            /var disponibles = Object\.keys\(exporteur\.CATALOGUE_COLONNES\)[\s\S]{0,220}?\n\s{8}\}\);/);
-        expect(bloc, 'construction de `disponibles` introuvable').toBeTruthy();
-        expect(bloc[0]).not.toMatch(/\.sort\(/);
+        // #616 : l'INSTRUCTION entière (jusqu'à son point-virgule), plus « 220 caractères puis une
+        // fermeture à huit espaces ». Un marqueur absent jette : l'absence de tri n'est jamais vraie à vide.
+        const bloc = instruction(source, 'var disponibles = Object.keys(exporteur.CATALOGUE_COLONNES)');
+        expect(bloc).not.toMatch(/\.sort\(/);
     });
 });

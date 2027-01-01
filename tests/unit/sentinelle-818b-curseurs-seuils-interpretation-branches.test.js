@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { suitDansLaFonction } from './_helpers/tranche.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
@@ -122,8 +123,12 @@ describe('#818 suite · les curseurs d\'interprétation atteignent enfin les cal
             ['v2-seuil-bon', 'interpretation.excellent']
         ]) {
             const nom = id.replace('v2-seuil-', '');
-            const motif = new RegExp(`${id}[\\s\\S]{0,220}?obtenirSeuil\\(\\s*['"]${chemin.replace('.', '\\.')}['"]\\s*\\)`);
-            expect(motif.test(code), `le curseur « ${nom} » ne lit pas ${chemin}`).toBe(true);
+            // #616 : le curseur est lié à un nom, et c'est CE nom qui reçoit la lecture, dans la même
+            // fonction — plus « à 220 caractères » de l'identifiant.
+            const liaison = code.match(new RegExp(`(?:const|let|var) (\\w+) = document\\.getElementById\\('${id}'\\);`));
+            expect(liaison, `le curseur « ${nom} » n'est plus lié à un nom`).toBeTruthy();
+            const lecture = new RegExp(`\\b${liaison[1]}\\.value = [^;\\n]*obtenirSeuil\\(\\s*['"]${chemin.replace('.', '\\.')}['"]\\s*\\)`);
+            expect(suitDansLaFonction(code, liaison[0], lecture), `le curseur « ${nom} » ne lit pas ${chemin}`).toBe(true);
         }
     });
 });

@@ -94,7 +94,7 @@ test('A · sans le modèle d’« Évaluer », le modèle de « Recevoir » refu
     await boutonModele(page, 'recevoir').click();
     const refus = (await T(page)).refus;
     await expect(carte(page, 'recevoir').locator('.assistance-parcours-refus')).toHaveText(refus);
-    expect(refus).toContain('Évaluer une première production');
+    expect(refus).toContain('Préparer une production');   // 1.320 : l'exemple se nomme par sa démarche
     await expect(boutonModele(page, 'evaluer')).toHaveClass(/assistance-parcours-bouton--appel/);
     await expect(boutonModele(page, 'classe')).not.toHaveClass(/assistance-parcours-bouton--appel/);
     await expect(bulle(page)).toHaveCount(0);

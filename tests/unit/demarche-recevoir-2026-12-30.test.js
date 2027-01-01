@@ -19,6 +19,13 @@ it.each([null, 'x', [], { productionId: 4, sansFichier: 'oui' }])('un repère ab
     expect(nettoyer(v)).toEqual({ version: 1, productionId: '', sansFichier: false });
 });
 
+it('« rendues » (1.320) ne s’écrit que vrai, et pour une production', () => {
+    expect(nettoyer({ productionId: 'P', rendues: true })).toEqual({ version: 1, productionId: 'P', sansFichier: false, rendues: true });
+    expect(nettoyer({ productionId: 'P', rendues: false })).toEqual({ version: 1, productionId: 'P', sansFichier: false });
+    expect(nettoyer({ productionId: 'P', rendues: 'oui' })).toEqual({ version: 1, productionId: 'P', sansFichier: false });
+    expect(nettoyer({ rendues: true })).toEqual({ version: 1, productionId: '', sansFichier: false });
+});
+
 it('les pages d’une production font une copie ; deux fichiers seuls en font deux', () => {
     const copies = copiesDeLaFile([
         { groupeDocumentId: 'a', etudiantDA: '1', etudiantAssocie: {}, productionId: 'P' }, { groupeDocumentId: '', etudiantDA: '' },

@@ -138,7 +138,7 @@ function avecLeLotB(bulles, retouches) {
  * l'intervention » reçoit la phrase de l'absence compensée (1.279), après « Tu choisis ensuite « Terminée ». ».
  * Chaque retouche doit trouver sa ligne, une fois ; l'ajout, sa bulle, une fois.
  */
-const PARCOURS_9 = { avant: 'le suivi de tes cibles viendra dans une prochaine version.', apres: 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».' };
+const PARCOURS_9 = { avant: 'le suivi de tes cibles viendra dans une prochaine version.', apres: 'commence plutôt par le parcours « Suivre ton groupe par cibles ».'   /* ↻ 1.320 (tri des parcours) : sans numéro, les parcours étant renumérotés de 1 à 5 ; PROPOSÉ */ };
 const GRILLE_DESIGNEE = { avant: "Son profil ne nomme aucun défi : l'application ne sait pas encore à quels critères comparer ses résultats.",
     apres: "Sa carte le dit : aucune grille de critères n'est désignée pour le dépistage. Sans elle, l'application n'a rien à quoi comparer ses résultats, critère par critère." };
 const ABSENCE_COMPENSEE = "Si une personne a manqué une séance, l'application te demande alors si l'intervention compte pour cette absence. C'est toi qui décides.";
@@ -257,7 +257,9 @@ describe('les cas particuliers de la consigne', () => {
     it('les refus : ceux du panneau sont ceux du code (8 et 9 nov.) ; celui du modèle, celui de la suite (1.7), mot pour mot', () => {
         expect(P.refus.sansPresences).toBe("Commence par « Mettre ta classe en place » : tes présences donnent le premier signal.");
         expect(P.refus9nov.demo).toBe('Ce parcours se joue sur ta propre classe : quitte la démonstration pour le commencer.');
-        expect(P.texteRefusModele).toBe(texteDeLaSuite('1.7'));
+        // ↻ 1.320 (tri du 31 déc. 2026) : le début nomme l'exemple de la démarche « Recevoir les productions » (PROPOSÉ) ;
+        // le motif, après les deux-points, reste celui de la suite (1.7).
+        expect(P.texteRefusModele).toBe("Regarde d'abord l'exemple de « Recevoir les productions » : " + texteDeLaSuite('1.7').split(' : ')[1]);
         expect(def.prealable(P.texteRefusModele)).toBe('recevoir');
         expect(def.totalModele).toBe(8);
         expect(def.total).toBe(9);

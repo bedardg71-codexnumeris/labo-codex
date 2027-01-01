@@ -1101,7 +1101,10 @@
      * @param {string} id - le parcours ; @param {Function} terminerLeModele - ferme le modèle et le note fait
      */
     function suitesDuModele(id, terminerLeModele) {
-        var suites = [{ libelle: MOTS_MODELE.refaire, action: function () { terminerLeModele(); window.Assistance.lancerParcours(id); } }];
+        // 1.320 : l'exemple d'une démarche mène à elle (`lancerParcours` le sait) ; celui de la fiche d'aide « Mettre tes
+        // données à l'abri », qui n'a pas de démarche, n'offre pas ce bouton.
+        var ex = typeof window.Assistance.exempleDe === 'function' ? window.Assistance.exempleDe(id) : null;
+        var suites = ex && !ex.demarche ? [] : [{ libelle: MOTS_MODELE.refaire, action: function () { terminerLeModele(); window.Assistance.lancerParcours(id); } }];
         var suite = window.Assistance.suiteDe(id);
         if (suite) suites.push({ libelle: suite.libelle, action: function () { terminerLeModele(); suite.voir(); } });
         suites.push({ libelle: MOTS_MODELE.terminer, action: function () { terminerLeModele(); } });

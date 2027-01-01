@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flecheVers } from './harness/fleches-de-banc.js';
+import { ouvrirLesDixParcours } from './harness/dix-parcours.js';
 
 // =======================================================================
 // LE HUITIÈME PARCOURS, « AUTOMATISER TES COMMENTAIRES » — 9 NOVEMBRE 2026
@@ -62,6 +63,7 @@ async function ouvrirEspace(page, largeur, { clair = false, hauteur = 900, avecG
     await page.goto(indexHtml); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.Assistance
         && window.ParcoursCommentaires && window.travauxStockage, null, { timeout: 30000 });
+    await ouvrirLesDixParcours(page);   // 1.320 : banc écrit avant le tri des parcours (harness/dix-parcours.js)
     await page.evaluate(async ({ T, avecGrille }) => {
         localStorage.clear();
         if (window.db && db.memoryCache) db.memoryCache.clear();
@@ -74,6 +76,7 @@ async function ouvrirEspace(page, largeur, { clair = false, hauteur = 900, avecG
     await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.Assistance
         && window.ParcoursCommentaires && window.travauxStockage, null, { timeout: 30000 });
+    await ouvrirLesDixParcours(page);   // 1.320 : banc écrit avant le tri des parcours (harness/dix-parcours.js)
     await page.evaluate(({ T, avecGrille, verrouDejaPose }) => {
         // security-ok: fixtures littérales du banc, aucune source externe ; noms fictifs.
         const coursId = 'cours-p8';
@@ -119,6 +122,7 @@ async function ouvrirEspace(page, largeur, { clair = false, hauteur = 900, avecG
     await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.Assistance
         && window.ParcoursCommentaires && window.travauxStockage, null, { timeout: 30000 });
+    await ouvrirLesDixParcours(page);   // 1.320 : banc écrit avant le tri des parcours (harness/dix-parcours.js)
     await page.evaluate((c) => {
         definirPreference('modeClair', c);
         document.body.classList.toggle('mode-clair', c);
@@ -185,7 +189,7 @@ test.afterEach(async ({ page }) => {
     expect(releve, 'aucun avis n’a couvert la bulle').toEqual([]);
 });
 
-const REFUS = 'Commence par « Évaluer une première production » : il te faut une production et sa grille pour automatiser tes commentaires.';
+const REFUS = 'Commence par la démarche « Préparer une production » : il te faut une production et sa grille pour automatiser tes commentaires.';
 const REFUS_PAGE = REFUS;
 
 test('panneau : sans production avec sa grille, « Commencer » ne lance rien et le panneau dit pourquoi', async ({ page }) => {
@@ -774,6 +778,7 @@ async function cheminSansFichier(page, cap = async () => {}) {
     await page.reload(); await page.waitForFunction(() => window.demarrageTermine === true);
     await page.waitForFunction(() => typeof window.db !== 'undefined' && window.db.ready && window.Assistance
         && window.ParcoursCommentaires && window.travauxStockage, null, { timeout: 30000 });
+    await ouvrirLesDixParcours(page);   // 1.320 : banc écrit avant le tri des parcours (harness/dix-parcours.js)
     await ouvrirPanneau(page);
     await expect(item(page)).toHaveAttribute('data-etat', 'en-cours');
     await expect(item(page).locator('.assistance-parcours-etat')).toHaveText('Étape 3 sur 9');

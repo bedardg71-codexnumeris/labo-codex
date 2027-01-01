@@ -143,18 +143,32 @@ for (const taille of TAILLES) {
         await tient(page, 'le verdict');
         await suivant(page);
 
-        // Les réglages portent les mots de la fiche, lus dans la fiche.
+        // Les réglages portent les mots de la fiche et de la démarche « Construire une note », lus à leur source.
+        // ↻ 1.320 (1er janv. 2027) : les jetons se disent comme dans la démarche (« Par étudiant·e », vide : sans compter),
+        // aucun nombre n'est posé d'avance, et deux questions de la démarche s'ajoutent : le résultat qui compte après une
+        // reprise, les jetons de délai.
         expect(await etape(page)).toBe('reglages-cumul');
-        const fiche = await page.evaluate(() => ({ jetons: document.querySelector('label[for="mat-jetons-nombre-reprise"]').textContent.trim().replace(/\s*:$/, ''),
-            retenir: document.querySelector('label[for="mat-selection-nombre"]').textContent.trim(),
-            inscription: window.VueSimple.MOTS.inscription }));
+        const fiche = await page.evaluate(() => ({ retenir: document.querySelector('label[for="mat-selection-nombre"]').textContent.trim(),
+            inscription: window.VueSimple.MOTS.inscription, jetons: window.VueSimple.MOTS.reprise, compte: window.VueSimple.MOTS.repriseCompte }));
         const reglages = page.locator('#modalWizardPratiqueV2 #wizard-v2-contenu');
-        await expect(reglages).toContainText(fiche.jetons.replace(/\s*\*$/, ''));
+        for (const mot of [fiche.jetons.repriseTitre, fiche.jetons.parEtudiant, fiche.jetons.repriseVide, fiche.compte.question, fiche.compte.meilleur, fiche.compte.reprise,
+            fiche.jetons.delaiTitre, fiche.jetons.delaiAide, fiche.jetons.delaiVide, fiche.jetons.duree]) await expect(reglages, mot).toContainText(mot);
+        expect(await page.evaluate(() => ['nombreJetons', 'nbArtefactsRetenus', 'jetonsDelaiNombre', 'jetonsDelaiDuree'].map((c) => document.getElementById('wizardv2-' + c).value)
+            .concat([document.querySelectorAll('#modalWizardPratiqueV2 input[type="radio"]:checked').length])), 'rien de rempli ni de coché d\'avance').toEqual(['', '', '', '', 0]);
         await expect(reglages).toContainText(fiche.retenir.replace(/\s*\*$/, ''));
         await expect(reglages).toContainText(fiche.inscription.question);
         await page.locator('#modalWizardPratiqueV2 .wizard-v2-radio-card:has(input[name="inscription"][value="points"])').click();
         await page.locator('#wizardv2-nombreJetons').fill('2');
         await page.locator('#wizardv2-nbArtefactsRetenus').fill('3');
+        // Sans « Quel résultat compte après une reprise ? », l'écran ne passe pas et le dit.
+        await page.locator('#wizard-v2-btn-suivant').click();
+        expect(await etape(page)).toBe('reglages-cumul');
+        await page.locator('#modalWizardPratiqueV2 .wizard-v2-radio-card:has(input[name="repriseCompte"][value="reprise"])').click();
+        // Un délai sans sa durée : refusé avec les mots de la démarche.
+        await page.locator('#wizardv2-jetonsDelaiNombre').fill('1');
+        await page.locator('#wizard-v2-btn-suivant').click();
+        expect(await etape(page)).toBe('reglages-cumul');
+        await page.locator('#wizardv2-jetonsDelaiDuree').fill('3');
         await tient(page, 'les réglages');
 
         const vus = await jusquAuRecapitulatif(page, (e) => tient(page, 'l\'écran ' + e));
@@ -167,7 +181,8 @@ for (const taille of TAILLES) {
         expect(neuve.type).toBe('standards');
         expect(neuve.configuration.inscription).toBe('points');
         expect(neuve.configuration.portfolio).toMatchObject({ methodeSelection: 'meilleurs', nombreARetenir: 3 });
-        expect(neuve.jetons).toMatchObject({ actif: true, nombreDelai: 0, nombreReprise: 2 });   // jetons séparés (7 déc. 2026) : le nombre de reprises, aucun délai
+        expect(neuve.jetons).toMatchObject({ actif: true, nombreDelai: 1, delaiDuree: 3, nombreReprise: 2 });   // jetons séparés (7 déc. 2026) ; ↻ 1.320 : le délai répondu
+        expect(neuve.configuration.repriseCompte).toBe('reprise');   // 1.320 : la réponse, écrite là où la démarche et la fiche l'écrivent
         expect(await page.evaluate((p) => { const f = window.familleDeduiteDeLaPratique(p); return [f.cle, f.hybrideParReprises]; }, neuve)).toEqual(['standards', true]);
         expect(erreurs).toEqual([]);
     });

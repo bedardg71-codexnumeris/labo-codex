@@ -145,7 +145,10 @@
             ],
             production: 'Dans l’application, une production est tout ce que l’étudiant·e fait pour apprendre et que tu évalues : une rédaction, un calcul, une mesure sur le terrain, une manipulation en laboratoire ou une œuvre.',
             // PROPOSÉ par Claude Code (29 nov. 2026), à relire : le geste qui ramène des écrans « alternative » et « hybride » à l'écran des familles.
-            retour: 'Revenir aux trois familles de pratiques'
+            retour: 'Revenir aux trois familles de pratiques',
+            // 1.320 (Grégoire, 31 déc. 2026, 19 h 10) : cette étape mène au parcours « Choisir ta pratique de notation ». Mots validés par Grégoire, 31 déc. 2026, 20 h 49.
+            parcours: 'Pour comparer les trois familles avant de choisir, sur une classe fictive :',
+            parcoursLien: 'Voir le parcours « Choisir ta pratique de notation »'
         },
         // Après « Choisir l'alternative » (textes 26 et 27) ; les deux cartes sont `modeles`, plus bas.
         alternative: {
@@ -1623,6 +1626,13 @@
     /* ---------- l'écran ---------- */
 
     /** L'écran des familles (29 nov. 2026) : trois cartes, une étiquette de la même couleur pour les trois, trois lignes à intitulé fixe. */
+    /** Le parcours « Choisir ta pratique de notation », offert sous les trois familles : le panneau s'ouvre devant lui, rien n'est lancé. */
+    function _versLeParcoursHTML() {
+        const A = window.Assistance;
+        if (!A || typeof A.voirParcours !== 'function' || !A.estOuvert('pratique')) return '';
+        return `<p class="vs-note vs-familles-parcours">${esc(MOTS.familles.parcours)} <button type="button" class="btn btn-neutre" data-action="Assistance.voirParcours" data-param="pratique">${esc(MOTS.familles.parcoursLien)}</button></p>`;
+    }
+
     function _famillesHTML() {
         const F = MOTS.familles;
         const cartes = F.cartes.map((c) => `<li class="vs-etape" data-vs-famille="${esc(c.cle)}">
@@ -1634,7 +1644,7 @@
             </li>`).join('');
         return `<p class="vs-intro">${esc(F.intro)}</p><p class="vs-intro vs-familles-seuil">${esc(F.seuil)}</p>
             <ul class="vs-etapes vs-etapes--trois">${cartes}</ul>
-            <p class="vs-note vs-familles-production">${esc(F.production)}</p>${_skillPratiqueHTML()}${window.ResumePratique ? window.ResumePratique.offreHTML() : ''}`;
+            <p class="vs-note vs-familles-production">${esc(F.production)}</p>${_versLeParcoursHTML()}${_skillPratiqueHTML()}${window.ResumePratique ? window.ResumePratique.offreHTML() : ''}`;
     }
 
     /** 21 déc. 2026 (Grégoire, 15 h 27) : le skill d'accompagnement s'offre aussi ici, sous les trois familles, en amont du

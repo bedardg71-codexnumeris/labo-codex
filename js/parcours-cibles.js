@@ -45,7 +45,6 @@
     var TITRE = 'Suivre ton groupe par cibles';
     // Validée par Grégoire le 22 nov. 2026 (la consigne) : sous le titre, au panneau.
     var LIGNE = 'Pour la pratique « Par standards ».';
-    var SUITE = 'donnees';   // « Suite suggérée : le parcours 6, « Mettre tes données à l'abri ». »
 
     var M = function () { return window.ParcoursMoteur; };
     var K = function () { return window.ParcoursClasse; };
@@ -798,7 +797,6 @@
         rang: RANG,
         titre: TITRE,
         ligne: LIGNE,
-        suite: SUITE,
         // Pas sur téléphone : le tableau des cibles, l'écran d'observation et la fenêtre demandent la largeur.
         grandEcranSeulement: true,
         // Un seul temps, « Je regarde » (pas de `lancer` : aucune Pratique guidée pour l'instant).
@@ -809,6 +807,6 @@
 
     // Pour la sentinelle des textes et les bancs.
     window.ParcoursCibles = { textes: TEXTES, objectif: OBJECTIF, objectifAtteint: OBJECTIF_ATTEINT, poignee: POIGNEE, ligne: LIGNE,
-        titre: TITRE, rang: RANG, suite: SUITE, materiel: MATERIEL, etapesModele: ETAPES_MODELE, definitionModele: DEF_MODELE,
+        titre: TITRE, rang: RANG, materiel: MATERIEL, etapesModele: ETAPES_MODELE, definitionModele: DEF_MODELE,
         motSuivant: MOT_SUIVANT, inscrite: inscrite, histoire: histoire };
 })();

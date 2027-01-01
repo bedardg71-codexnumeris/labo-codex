@@ -37,7 +37,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { monter, storeBase, elementDom } from './_helpers/bac-suivi.js';
-import { suitDansLaFonction } from './_helpers/tranche.js';
+import { suitDansLaFonction, elementHtml, texteHtml, blocEquilibre } from './_helpers/tranche.js';
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const lire = (f) => readFileSync(path.join(RACINE, f), 'utf8');
@@ -221,7 +221,8 @@ describe('D · les gestes sans bouton sont partis, le volet confidentiel suit la
         expect(bascules).toEqual([]);
         // La page : la case est en lecture et le dit. ↻ 6 déc. 2026 (#1074, décision de Grégoire du 15 oct.) : l'export
         // anonymisé ne porte plus les services adaptés — il ne lit ni `sa`, ni `servicesAdaptes`.
-        expect(lire('index.html')).toMatch(/id="confidentiel-services-adaptes" disabled>[\s\S]{0,200}d'après la liste des étudiant·es/);
+        // #616 : la mention est lue dans le LIBELLÉ qui entoure la case, plus « à 200 caractères » d'elle.
+        expect(texteHtml(elementHtml(lire('index.html'), 'id="confidentiel-services-adaptes" disabled', { ancetre: 1 }))).toContain("d'après la liste des étudiant·es");
         expect(sansCommentaires(lire('js/trimestres.js'))).not.toMatch(/services_adaptes\s*:|e\.sa\b/);
         expect(sansCommentaires(lire('js/trimestres.js'))).not.toMatch(/e\.servicesAdaptes/);
     });
@@ -247,7 +248,7 @@ describe('A · #754 et F — ce que le code du profil ne fait plus', () => {
         expect(profil).not.toMatch(/new MutationObserver/);
         expect(suitDansLaFonction(profil, /function _activerSousSectionProfil\(\)/, /window\._profilAutoChargement = true;/, /afficherSousSection\('suivi-profil'\)/)).toBe(true);   // #616 : ordre dans la fonction, plus une distance
         expect((profil.match(/afficherSousSection\('suivi-profil'\)/g) || []).length).toBe(1);
-        const ligneListe = sansCommentaires(lire('js/etudiants.js')).match(/tr\.onclick = function \(\) \{[\s\S]{0,300}?\};/)[0];
+        const ligneListe = blocEquilibre(lire('js/etudiants.js'), 'tr.onclick = function () {');   // #616 : le corps entier du gestionnaire, plus 300 caractères
         expect(ligneListe).toMatch(/afficherProfilComplet\(etudiant\.da\)/);
         expect(ligneListe).not.toMatch(/afficherSousSection/);
         const suivi = sansCommentaires(lire('js/tableau-bord-apercu.js'));

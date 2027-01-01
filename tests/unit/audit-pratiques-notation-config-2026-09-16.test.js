@@ -427,7 +427,9 @@ describe('A · l\'assistant comme écrivain : ce qu\'il écrit, ce que le moteur
         expect(d).toEqual([]);
         expect(apres.configuration.seuilAcceptable).toBe(70);        // #935 (lot N6) : le nom que le moteur lit
         expect(apres.configuration.seuilAcceptabilite).toBeUndefined();
-        expect(apres.configuration.jetons).toEqual({ activer: true, delai: { nombre: 4, dureeJours: 5, surReprise: true }, reprise: { nombre: 3 } });
+        // ↻ 1.320 (1er janv. 2027) : une pratique NEUVE porte ses jetons dans le bloc plat, celui de la fiche et de la démarche.
+        expect(apres.configuration.jetons).toBeUndefined();
+        expect(apres.jetons).toMatchObject({ actif: true, nombreDelai: 4, delaiDuree: 5, delaiSurReprise: true, nombreReprise: 3 });
         expect(apres.configuration.modeleBundle).toBe('simple');
     });
 
@@ -702,12 +704,12 @@ describe('G-1 · SPE : le seuil d\'acceptabilité écrit est celui qui décide d
     // ni types ni forfaits (A-3, #899) : ils sont posés ici comme le formulaire de gestion les écrit.
     //   seuil 70  : une seule dissertation acceptable (80) → C → 70
     //   seuil 60  : les deux (80, 65)                      → A → 90
-    //   sans réponse : l'assistant écrit 100 → rien d'acceptable → aucune note, la cause nommée (lot N4, #713 ; avant :
-    //   plancher 50, B-3). À 75, ce serait 70.
+    //   sans réponse : ↻ 1.320 (1er janv. 2027), l'assistant n'écrit AUCUN seuil (avant : 100) ; l'écran exige la réponse, et un
+    //   appel sans elle ne choisit pas à sa place → rien d'acceptable → aucune note, la cause nommée (lot N4, #713).
     const TYPES_ET_FORFAITS = { typesTravaux: [{ id: 'dissertation', nom: 'Dissertation' }, { id: 'examen', nom: 'Examen' }],
         forfaits: [{ id: 1, lettre: 'A', note: 90, travaux: { dissertation: 2, examen: 1 } }, { id: 2, lettre: 'C', note: 70, travaux: { dissertation: 1, examen: 1 } }] };
-    for (const [reponse, ecrit, attendu] of [[70, 70, 70], [60, 60, 90], [undefined, 100, null]]) {
-        it(`assistant · seuil ${reponse === undefined ? 'par défaut' : reponse} : écrit ${ecrit}, calcule ${attendu === null ? 'aucune note' : attendu}`, async () => {
+    for (const [reponse, ecrit, attendu] of [[70, 70, 70], [60, 60, 90], [undefined, undefined, null]]) {
+        it(`assistant · seuil ${reponse === undefined ? 'sans réponse' : reponse} : écrit ${ecrit === undefined ? 'aucun seuil' : ecrit}, calcule ${attendu === null ? 'aucune note' : attendu}`, async () => {
             const b = monter(jeuSPE());
             const p0 = await creerParAssistant(b, { nom: 'SPE', calcNoteFinale: 'acceptable', seuilAcceptabilite: reponse });
             Object.assign(b.store.test_pratiquesConfigurables[0].configuration, clone(TYPES_ET_FORFAITS));
@@ -1061,10 +1063,12 @@ describe('lot N4 · #854 volet spécifications : rouvrir puis enregistrer sans r
         const b = monterN4(MODELE_SIMPLE);
         const p0 = await creerParAssistant(b, { nom: 'SPE sans jetons', calcNoteFinale: 'acceptable', seuilAcceptabilite: 60, utiliserJetons: false });
         const avant = clone(b.store.test_pratiquesConfigurables.find(p => p.id === p0.id));
-        expect(avant.configuration.jetons).toEqual({ activer: false });
+        expect(avant.configuration.jetons).toBeUndefined();   // ↻ 1.320 : le bloc plat
+        expect(avant.jetons).toEqual({ actif: false });
         const { reponses, apres } = await rouvrirEtResauver(b, p0.id);
         expect(reponses.utiliserJetons).toBe(false);
         expect(JSON.stringify(apres.configuration)).toBe(JSON.stringify(avant.configuration));
+        expect(apres.jetons).toEqual({ actif: false });
     });
 
     it('un vrai changement passe : le seuil modifié s\'écrit sous le nom que la pratique porte (le moteur le lit) ; décocher les jetons les désactive', async () => {
@@ -1078,7 +1082,9 @@ describe('lot N4 · #854 volet spécifications : rouvrir puis enregistrer sans r
         const p0 = await creerParAssistant(b2, { nom: 'SPE J', calcNoteFinale: 'acceptable', seuilAcceptabilite: 70, utiliserJetons: true, nbJetonsDelai: 2, dureeDelaiJours: 2, nbJetonsReprise: 1 });
         b2.win.wizardState.reponses = {}; b2.win.chargerPratiqueExistante(p0.id);
         const sansJetons = await creerParAssistant(b2, Object.assign(clone(b2.win.wizardState.reponses), { utiliserJetons: false }), p0.id);
-        expect(sansJetons.configuration.jetons).toEqual({ activer: false });
+        expect(p0.jetons).toMatchObject({ actif: true, nombreDelai: 2, delaiDuree: 2, nombreReprise: 1 });   // ↻ 1.320 : le bloc plat
+        expect(sansJetons.configuration.jetons).toBeUndefined();
+        expect(sansJetons.jetons).toMatchObject({ actif: false, nombreDelai: 2, nombreReprise: 1 });   // éteint, ses valeurs gardées (comme la fiche)
     });
 });
 

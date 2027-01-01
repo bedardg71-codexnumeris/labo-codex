@@ -163,9 +163,30 @@
                 if (c.objectifs.length === 0) delete c.objectifs;
             });
         }
+        if (type === 'production') allegerConsignes(projection);
         return projection;
     }
     partageFormat.projeterEntite = projeterEntite;
+
+    /** Les trois blocs ancrés d'une fiche de production, dans l'ordre d'origine (`BLOCS_ANCRES`, productions.js). */
+    var ORDRE_BLOCS_ANCRES = ['objectif', 'tache', 'detailTache'];
+
+    /**
+     * #329 — une production sans bloc ajouté, sans titre réécrit et dans l'ordre d'origine part comme avant : la
+     * fiche écrit toujours `champsPersonnalises: []`, `titresBlocs: {}` et l'ordre des trois blocs ancrés, et une
+     * Luciole plus ancienne refuserait le fichier pour ces seuls noms (schéma fermé). Ce qui vaut le défaut ne dit
+     * rien : il ne part pas. Dès qu'un bloc, un titre ou un ordre a été posé, tout part.
+     */
+    function allegerConsignes(p) {
+        if (p.detailTache === '') delete p.detailTache;
+        var sansBloc = !Array.isArray(p.champsPersonnalises) || p.champsPersonnalises.length === 0;
+        if (sansBloc) delete p.champsPersonnalises;
+        if (p.titresBlocs && Object.keys(p.titresBlocs).length === 0) delete p.titresBlocs;
+        if (Array.isArray(p.ordreBlocs) && sansBloc) {
+            var utile = p.ordreBlocs.filter(function (ref) { return ORDRE_BLOCS_ANCRES.indexOf(ref) !== -1; });
+            if (utile.join('|') === ORDRE_BLOCS_ANCRES.join('|') || utile.length === 0) delete p.ordreBlocs;
+        }
+    }
 
     /**
      * Lecture défensive d'une collection du storage. Retourne [] si db
@@ -292,8 +313,12 @@
             ajouterEchellesDeGrille(item);
         } else if (type === 'cartouche' && item.grilleId) {
             ajouterGrille(item.grilleId, 'cartouche', item.id);
-        } else if (type === 'production' && item.grilleId) {
-            ajouterGrille(item.grilleId, 'production', item.id);
+        } else if (type === 'production') {
+            if (item.grilleId) ajouterGrille(item.grilleId, 'production', item.id);
+            // #329 (Grégoire, 1er janv. 2027) : l'échelle choisie pour la production part avec elle, sous la même
+            // garde que celle des descripteurs (#1090). Déjà emportée par la grille, elle n'entre qu'une fois
+            // (`construirePackage` écarte le doublon). La cartouche choisie, elle, part avec la grille.
+            if (item.echelleId) ajouterEchelle(item.echelleId, 'production', item.id, echellePeutVoyager);
         } else if (type === 'pratique' && item.configuration && item.configuration.echelleId) {
             ajouterEchelle(item.configuration.echelleId, 'pratique', item.id);
         }
@@ -443,6 +468,7 @@
             });
             references = deps.references;
         }
+        garderChoixEmportes(type, entites, schemas);
 
         var manifest = {
             licence: schemas.LICENCE,
@@ -485,6 +511,21 @@
             medias: mediasAPorter(type, options.medias)
         };
     };
+
+    /**
+     * #329 — l'échelle et la cartouche choisies pour une production ne partent QUE si le document qu'elles
+     * désignent est dans le paquet. Sinon le choix est retiré du fichier (la production source n'est pas
+     * touchée) : qui reçoit n'hérite jamais d'un identifiant qui ne désigne rien chez lui.
+     */
+    function garderChoixEmportes(type, entites, schemas) {
+        if (type !== 'production') return;
+        var production = entites[schemas.CLES_ENTITES.production][0];
+        var contient = function (type, id) {
+            return entites[schemas.CLES_ENTITES[type]].some(function (e) { return e.id === id; });
+        };
+        if (production.echelleId !== undefined && !contient('echelle', production.echelleId)) delete production.echelleId;
+        if (production.cartoucheId !== undefined && !contient('cartouche', production.cartoucheId)) delete production.cartoucheId;
+    }
 
     /** Lot C2-b — les fiches des médias du paquet ; aucune hors d'un tableau. */
     function mediasAPorter(type, medias) {
