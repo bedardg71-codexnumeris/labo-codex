@@ -103,14 +103,16 @@ const GOLDEN = {
         type: 'specifications', variante: 'bundles', pratiques: ['SPE'], dansBibliotheque: true,
         configuration: {
             seuilAcceptable: 100,
-            jetons: { activer: true, delai: { nombre: 3, dureeJours: 3 }, reprise: { nombre: 2 } },
             modeleBundle: 'standard',
             // #1193 (14 déc. 2026, décision de Grégoire du 10 déc.) — LE CONTRAT CHANGE, DÉLIBÉRÉMENT : une pratique neuve
             // porte ses deux seuils, ceux de l'échelle ; ici aucune échelle n'en dit, ce sont les défauts du moteur.
             seuilReussite: 60,
             seuilExcellence: 80
         },
-        calcul_note: { methode: 'specifications' }
+        calcul_note: { methode: 'specifications' },
+        // ↻ 1.320 (1er janv. 2027) — LE CONTRAT CHANGE, DÉLIBÉRÉMENT : les jetons d'une pratique neuve par spécifications
+        // s'écrivent dans le bloc plat, par l'écrivain de la démarche « Construire une note » (avant : `configuration.jetons`).
+        jetons: { actif: true, nombreDelai: 3, nombreReprise: 2, delaiDuree: 3, delaiSurReprise: false, repriseOriginale: 'archiver', cibleeActif: true, cibleePlafond: '' }
     }
 };
 

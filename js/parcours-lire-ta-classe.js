@@ -57,7 +57,7 @@
 
     // Validé par Grégoire le 22 nov. 2026, 15 h 11 à 15 h 15 (consigne de la suite, 1.7) : le panneau, sans le « Je
     // regarde » de « Recevoir » (la copie de Tapir Doux n'est pas importée dans la démo).
-    var REFUS_MODELE = "Commence par le « Je regarde » de « Recevoir les productions, rendre tes rétroactions » : c'est là qu'on importe la production de Tapir Doux, que ce parcours évalue.";
+    var REFUS_MODELE = "Regarde d'abord l'exemple de « Recevoir les productions » : c'est là qu'on importe la production de Tapir Doux, que ce parcours évalue.";   // 1.320, PROPOSÉ
 
     // =================================================================
     // LES TEXTES — VALIDÉS PAR GRÉGOIRE LE 22 NOV. 2026, MOT POUR MOT (consigne du 22 nov., § 3.1 et § 3.2)
@@ -92,7 +92,7 @@
                 lieuSuite: ": c'est là que tu vois où en est chaque étudiant·e de ton groupe.",
                 lignes: [
                     ['n', "Dans la démo, tu regardes ton deuxième groupe, avec le matériel de l'exemple. Rien ne touche à tes données."],
-                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
+                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours « Suivre ton groupe par cibles »."],
                     ['n', "Tu sais déjà, en rendant des productions évaluées, qui a eu de la difficulté. Ici, l'application garde ces résultats en mémoire et les met sous tes yeux avant le prochain cours."],
                     ['n', "Chaque point blanc est un·e étudiant·e. Dans ce parcours, on regarde surtout la bande « Performance (P) » : elle vient des évaluations."],
                     ['n', "Tapir Doux t'a remis sa production, mais elle n'est pas encore évaluée : son point est gris, tout à gauche de la bande."],
@@ -203,7 +203,7 @@
                 lieuSuite: ": c'est là que tu vois où en est chaque étudiant·e de ton groupe.",
                 lignes: [
                     ['n', "Cette fois, c'est ta propre classe : ce que tu vois vient de tes présences et de tes évaluations, et l'intervention que tu créeras restera dans ton application."],
-                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."],
+                    ['n', "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours « Suivre ton groupe par cibles »."],
                     ['n', "Chaque point blanc est un·e de tes étudiant·es. Sa place sur une bande dit où il ou elle en est."],
                     ['n', "La bande « Assiduité (A) » vient de tes présences. Les deux autres, « Complétion (C) » et « Performance (P) », se remplissent à mesure que tu reçois des productions et que tu les évalues."],
                     ['n', "Les zones de couleur viennent de tes propres seuils."],

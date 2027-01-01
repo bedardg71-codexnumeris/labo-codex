@@ -445,8 +445,8 @@ describe('D · une pratique neuve n\'offre les jetons que si on les active', () 
     it('l\'assistant, Spécifications : il écrit la réponse, et le moteur la respecte (« non » → inactifs ; « oui » → actifs)', async () => {
         const a = assistant();
         const non = await a.creer(REPONSES.SPE_NON);
-        expect(non.configuration.jetons).toEqual({ activer: false });
-        expect(non.jetons).toBeUndefined();   // le réglage existe : rien d'autre n'est posé
+        expect(non.jetons).toEqual({ actif: false });   // ↻ 1.320 : la réponse s'écrit dans le bloc plat, celui de la fiche
+        expect(non.configuration.jetons).toBeUndefined();
         expect(actif(non)).toBe(false);
         expect(actif(await a.creer(REPONSES.SPE_OUI))).toBe(true);
     });

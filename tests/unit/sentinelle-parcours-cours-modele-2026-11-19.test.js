@@ -238,7 +238,9 @@ describe('« Je regarde » de « Monter ton cours » : les bulles, mot pour mot 
     });
 
     it('le refus : le texte provisoire du relais ; sans deuxième groupe ou sans la production du modèle d’« Évaluer »', () => {
-        const provisoire = citation(RELAIS, RELAIS.indexOf('Texte provisoire')).texte;
+        // ↻ 1.320 (tri du 31 déc. 2026) : le modèle d'« Évaluer » est l'exemple de « Préparer une production ». PROPOSÉ ; le
+        // motif, après les deux-points, reste celui du relais.
+        const provisoire = "Regarde d'abord l'exemple de « Préparer une production » : " + citation(RELAIS, RELAIS.indexOf('Texte provisoire')).texte.split(' : ')[1];
         expect(api.texteRefusModele).toBe(provisoire);
         expect(api.refusModele()).toBeNull();
         expect(charger({ prods: [] }).api.refusModele()).toBe(provisoire);

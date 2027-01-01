@@ -43,10 +43,19 @@ const vuDeLaConsigne = (c, premiere) => ({
  * à la bulle 1 des deux temps, « … les commentaires par cible viendront dans une prochaine version » renvoie au
  * parcours 9. La retouche doit trouver sa ligne, une fois par temps.
  */
-const PARCOURS_9 = { avant: 'les commentaires par cible viendront dans une prochaine version.', apres: 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».' };
-function avecLa1291(bulles) {
-    const r = appliquerRetouches(bulles, [PARCOURS_9]);
-    expect(r.faites, 'la retouche de la 1.291 a trouvé sa ligne').toEqual([1]);
+const PARCOURS_9 = { avant: 'les commentaires par cible viendront dans une prochaine version.', apres: 'commence plutôt par le parcours « Suivre ton groupe par cibles ».'   /* ↻ 1.320 (tri des parcours) : sans numéro, les parcours étant renumérotés de 1 à 5 ; PROPOSÉ */ };
+/**
+ * LA 1.320 (tri des parcours, 1er janv. 2027 ; textes PROPOSÉS, à valider par Grégoire) : « Recevoir… » et « Évaluer… » ne
+ * sont plus des parcours, et leurs numéros ne disent plus rien. « Nous faisons » renvoie à la démarche ; « Je regarde », à
+ * l'exemple. Chaque retouche doit trouver sa ligne, une fois, dans le temps qui la porte.
+ */
+const TRI = {
+    '4.2': { avant: "Tu l'as fait au parcours 4 ; les gestes sont les mêmes.", apres: "Tu l'as fait dans la démarche « Recevoir les productions » ; les gestes sont les mêmes." },
+    '4.1': { avant: 'comme au parcours 3)', apres: "comme dans l'exemple de « Préparer une production »)" }
+};
+function avecLa1291(bulles, temps = '4.2') {
+    const r = appliquerRetouches(bulles, [PARCOURS_9, TRI[temps]]);
+    expect(r.faites, 'la retouche de la 1.291 et celle de la 1.320 ont trouvé leur ligne').toEqual([1, 1]);
     return r.bulles;
 }
 
@@ -112,7 +121,7 @@ function bullesDuModele() {
     const R = retouchesDeLaRelease();
     const r = appliquerRetouches(out, [R.b, R.c]);
     expect(r.faites, 'les retouches 1b et 1c de la release ont trouvé leur ligne').toEqual([1, 1]);
-    return avecLa1291(r.bulles);
+    return avecLa1291(r.bulles, '4.1');
 }
 
 describe('§ 4.1 · « Je regarde », bulle par bulle', () => {
@@ -156,8 +165,10 @@ describe('§ 4.1 · « Je regarde », bulle par bulle', () => {
     });
 
     it('le refus PROPOSÉ : le moule de 1.7, la production d\'Antilope Vaillante ; il renvoie au modèle de « Recevoir »', () => {
-        expect(P.texteRefusModele).toBe(texteDeLaSuite('1.7').replace('la production de Tapir Doux', 'la production d\'Antilope Vaillante'));
-        expect(P.texteRefusModele).not.toBe(texteDeLaSuite('1.7'));
+        // ↻ 1.320 (tri du 31 déc. 2026) : « Recevoir… » a quitté le panneau, son « Je regarde » est l'exemple de la démarche
+        // « Recevoir les productions ». Le moule de 1.7 est gardé après les deux-points ; le début est PROPOSÉ.
+        expect(P.texteRefusModele).toBe("Regarde d'abord l'exemple de « Recevoir les productions » : c'est là qu'on importe la production d'Antilope Vaillante, que cet exemple évalue.");
+        expect(P.texteRefusModele.split(' : ')[1].replace('cet exemple', 'ce parcours')).toBe(texteDeLaSuite('1.7').split(' : ')[1].replace('la production de Tapir Doux', 'la production d\'Antilope Vaillante'));
         expect(def.prealable(P.texteRefusModele)).toBe('recevoir');
         expect(def.prealable('autre')).toBe('evaluer');
         expect(typeof def.lancerModele).toBe('function');

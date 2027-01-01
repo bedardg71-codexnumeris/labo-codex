@@ -140,7 +140,7 @@ for (const taille of TAILLES) {
             "L Tu es dans « Évaluation », à l'onglet « Préparer » : c'est là que tu reçois les productions de tes étudiant·es.",
             "E Cette fois, ce sont les productions de ton groupe : chacune se rangera sous le nom de son étudiant·e, dans ton application.",
             // La suite du 22 nov. (15 h), point 4 : la phrase « Par standards », après celle des données.
-            "E Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».",
+            "E Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours « Suivre ton groupe par cibles ».",
             "G Télécharge dans un dossier les fichiers que tes étudiant·es t'ont remis en ligne, sans les renommer (leur nom porte le DA de l'étudiant·e : l'application s'en sert pour trouver à qui est chaque production)",
             "G S'ils arrivent dans un fichier ZIP, dépose-le tel quel : l'application l'ouvre et nomme les fichiers qu'elle écarte",
             "E Leur travail est sur papier ? « Photographier une production », sous la zone, te permet de le prendre en photo, une page à la fois.",

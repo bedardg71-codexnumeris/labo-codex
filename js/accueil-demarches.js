@@ -9,6 +9,8 @@
 
    LE REGISTRE (`DEMARCHES`)
      Ajouter une démarche = ajouter une fiche : son identifiant, son titre, sa phrase, et ses fonctions :
+       exemple        (facultatif, 1.320) l'identifiant de son exemple au registre des parcours (js/assistance.js) :
+                      « Voir un exemple » le joue dans la démonstration, avec la classe fictive
        etapes()       les étapes et leur avancement, LU dans les données (jamais enregistré)
        enRoute(e)     vrai quand le plus gros est réglé : la démarche peut se replier
        ouvrir(id)     l'écran d'une étape
@@ -44,8 +46,32 @@
         datesLien: 'Poser les dates',
         ajouter: 'Ajouter', retirer: 'Retirer',
         retiree: (t) => `${t} : retirée`,
-        banqueAide: 'Une démarche ajoutée se place en haut de l’accueil.'   // 30 déc. 2026
+        banqueAide: 'Une démarche ajoutée se place en haut de l’accueil.',   // 30 déc. 2026
+        // 1.320 (tri des parcours, Grégoire, 31 déc. 2026) : le mot est le sien ; il joue l'exemple dans la démonstration.
+        exemple: 'Voir un exemple'
     });
+
+    // 1.320 (tri des parcours, Grégoire, 31 déc. 2026, « Une démarche, et SOLO à part ») : « Automatiser tes commentaires »
+    // quitte les parcours et devient une démarche. Elle garde le guide de l'ancien parcours (js/parcours-commentaires.js, ses
+    // bulles validées le 22 nov. 2026), lancé d'ici sur les vraies données. Ces mots-ci : PROPOSÉS, à valider.
+    const MOTS_COMMENTAIRES = Object.freeze({
+        phrase: 'Règle un critère qui compte ce que tu relèves, puis laisse l’application écrire le commentaire.',
+        etapes: Object.freeze([
+            { id: 'critere', titre: 'Ton critère algorithmique', texte: 'Dans ta grille, règle ce que tu comptes, tes codes et la note.', lien: 'Commencer', lienFait: 'Revoir' },
+            { id: 'production', titre: 'Une première production', texte: 'Pose tes codes sur une production : le commentaire s’écrit.', lien: 'Continuer', lienFait: 'Refaire' }
+        ])
+    });
+
+    /** Ses deux étapes, lues : une grille porte un critère algorithmique ; le guide a été suivi jusqu'au bout. */
+    function etapesDesCommentaires() {
+        const grilles = (typeof obtenirDonneesSelonMode === 'function' && obtenirDonneesSelonMode('grillesTemplates')) || [];
+        const critere = grilles.some((g) => g && Array.isArray(g.criteres) && g.criteres.some((c) => c && c.type === 'algorithmique'));
+        const guide = !!window.Assistance && window.Assistance.etatDe('commentaires').etat === 'fait';
+        return [critere, guide].map((faite, i) => {
+            const m = MOTS_COMMENTAIRES.etapes[i];
+            return { id: m.id, titre: m.titre, texte: m.texte, lien: faite ? m.lienFait : m.lien, faite, etat: '', ton: '' };
+        });
+    }
 
     const VS = () => window.VueSimple;
     const DG = () => window.DemarcheGrille;
@@ -92,6 +118,7 @@
             enRoute: (etapes) => etapes.every((e) => e.faite),
             ouvrir: (etape) => DCL().aller(etape),
             dates: () => false,   // ses dates sont dans sa première étape
+            exemple: 'classe',
             suite: Object.freeze({ etape: 'presences', mot: () => DCL().MOTS.etapes[2].lienFait })
         }),
         // 31 déc. 2026 : « Planifier un cours » (js/demarche-carte.js), la carte d'alignement, de son point de départ à sa mise en service.
@@ -120,6 +147,7 @@
             enRoute: (etapes) => etapes.every((e) => e.faite),
             ouvrir: (etape) => DG().aller(etape),
             dates: () => false,
+            exemple: 'evaluer',
             enChantier: () => !!DG().nomEnChantier(),
             autre: () => DG().MOTS.autre,
             recommencer: () => DG().recommencer()
@@ -150,6 +178,7 @@
             enRoute: (etapes) => faite(etapes, 'relecture'),
             ouvrir: (etape) => DC().aller(etape),
             dates: () => false,
+            exemple: 'evaluer',
             enChantier: () => !!DC().nomEnChantier(),
             autre: () => DC().MOTS.autre,
             recommencer: () => DC().recommencer()
@@ -165,6 +194,7 @@
             enRoute: (etapes) => etapes.every((e) => e.faite),
             ouvrir: (etape) => DP().aller(etape),
             dates: () => false,
+            exemple: 'evaluer',
             enChantier: () => !!DP().nomEnChantier(),
             autre: () => DP().MOTS.autre,
             recommencer: () => DP().recommencer()
@@ -180,9 +210,21 @@
             enRoute: (etapes) => etapes.every((e) => e.faite),
             ouvrir: (etape) => DR().aller(etape),
             dates: () => false,
+            exemple: 'recevoir',
             enChantier: () => !!DR().nomEnChantier(),
             autre: () => DR().MOTS.autre,
             recommencer: () => DR().recommencer()
+        }),
+        // 1.320 : « Automatiser tes commentaires », le guide de l'ancien parcours (voir `MOTS_COMMENTAIRES`).
+        Object.freeze({
+            id: 'automatiser-tes-commentaires',
+            titre: 'Automatiser tes commentaires',
+            phrase: () => MOTS_COMMENTAIRES.phrase,
+            etapes: () => etapesDesCommentaires(),
+            enRoute: (etapes) => etapes.every((e) => e.faite),
+            ouvrir: () => window.Assistance.guiderExemple('commentaires'),
+            dates: () => false,
+            exemple: 'commentaires'
         })
     ]);
 
@@ -297,6 +339,11 @@
         </li>`;
     }
 
+    /** « Voir un exemple » : seulement si la démarche en a un, et qu'il est bien un exemple (un banc peut le rouvrir comme parcours). */
+    const aUnExemple = (demarche) => !!demarche.exemple && !!window.Assistance && typeof window.Assistance.estExemple === 'function' && window.Assistance.estExemple(demarche.exemple);
+    const boutonExempleHTML = (demarche) => (aUnExemple(demarche)
+        ? `<button type="button" class="auj-lien aud-exemple" data-action="AccueilDemarches.voirExemple" data-param="${esc(demarche.id)}">${MOTS.exemple}</button>` : '');
+
     const boutonPliHTML = (demarche, ouvert) => `<button type="button" class="auj-lien aud-pli" data-action="AccueilDemarches.plier" data-param="${esc(demarche.id)}" aria-expanded="${ouvert}">${ouvert ? MOTS.replier : MOTS.voir}</button>`;
 
     /** « Construire une autre grille » : l'objet commencé reste où il est rangé, la démarche repart. */
@@ -307,7 +354,7 @@
         const cartes = etapes.map((e, i) => etapeHTML(demarche, e, i, laProchaine, i > 0 && etapes[i - 1].faite)).join('');
         const dates = !datesPosees && demarche.dates(etapes)
             ? `<p class="aud-dates"><span>${MOTS.dates}</span> <button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.poserLesDates" data-param="${esc(demarche.id)}">${MOTS.datesLien}</button></p>` : '';
-        return `<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3>${pliable ? boutonPliHTML(demarche, true) : ''}</div>
+        return `<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titre)}</h3><span class="aud-gestes">${boutonExempleHTML(demarche)}${pliable ? boutonPliHTML(demarche, true) : ''}</span></div>
             <p class="auj-attenue aud-phrase">${esc(demarche.phrase())}</p>
             <ol class="aud-etapes${etapes.length === 3 ? ' aud-etapes--trois' : ''}">${cartes}</ol>${dates}${demarche.parObjet && demarche.enChantier() ? `<p class="aud-dates">${boutonAutreHTML(demarche, 'btn-neutre')}</p>` : ''}`;
     }
@@ -320,7 +367,7 @@
             : demarche.fin ? `<button type="button" class="btn btn-neutre aud-bouton" data-action="AccueilDemarches.retirer" data-param="${esc(demarche.id)}">${esc(demarche.fin())}</button>`
             : `<button type="button" class="btn btn-principal aud-bouton" data-action="AccueilDemarches.ouvrir" data-param="${esc(demarche.id + '|' + demarche.suite.etape)}">${esc(demarche.suite.mot())}</button>`;
         return `${pastilleHTML(demarche)}<div class="aud-tete"><h3 class="aud-nom" tabindex="-1">${esc(demarche.titreReplie ? demarche.titreReplie() : demarche.titre)}</h3>
-                <span class="aud-gestes">${boutonPliHTML(demarche, false)}${suite}</span></div>
+                <span class="aud-gestes">${boutonExempleHTML(demarche)}${boutonPliHTML(demarche, false)}${suite}</span></div>
             <ol class="aud-maillons">${maillons}</ol>`;
     }
 
@@ -442,6 +489,25 @@
         setTimeout(() => window.mesurerGeste?.('Démarche ouverte'), 0);
     }
 
+    /** « Voir un exemple » : l'exemple de la démarche, joué dans la démonstration (js/assistance.js en tient les gardes). */
+    function voirExemple(id) {
+        const demarche = parId(id);
+        if (demarche && aUnExemple(demarche)) window.Assistance.voirExemple(demarche.exemple);
+    }
+
+    /**
+     * La démarche, à sa prochaine étape, sur les vraies données (« Le refaire avec ma classe », à la fin d'un exemple) :
+     * la démonstration se referme d'abord ; un import en cours l'en empêche, et rien ne s'ouvre.
+     */
+    async function commencer(id) {
+        const demarche = parId(id);
+        if (!demarche) return;
+        if (enDemo() && typeof desactiverModeDemo === 'function') await desactiverModeDemo();
+        if (enDemo()) return;
+        const etapes = demarche.etapes();
+        ouvrir(`${id}|${prochaine(etapes) || etapes[0].id}`);
+    }
+
     /** Une démarche par objet repart : le prochain dessin montre sa première étape. Celle qui rend `false` garde son objet (une question a reçu non). */
     async function recommencer(id) {
         const demarche = parId(id);
@@ -458,5 +524,5 @@
         if (demarche) demarche.poserLesDates();
     }
 
-    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, lire, debut: () => gestes(lire()), noterDebut, basculerHorsAccueil, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, retirer, plier, ouvrir, recommencer, poserLesDates, pur: { rangees, gestes, avecOuSans, avecLeGeste, depart, prochaine } };
+    window.AccueilDemarches = { CLE, MOTS, DEMARCHES, lire, debut: () => gestes(lire()), noterDebut, basculerHorsAccueil, mettreEnPlace, apresOuvertureDUnCodex, generer, banqueHTML, basculer, retirer, plier, ouvrir, voirExemple, commencer, recommencer, poserLesDates, pur: { rangees, gestes, avecOuSans, avecLeGeste, depart, prochaine } };
 })();

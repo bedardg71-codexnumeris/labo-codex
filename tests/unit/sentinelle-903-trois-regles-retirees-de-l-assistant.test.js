@@ -117,7 +117,7 @@ const CHAMPS_RETIRES = ['nbPairesRemplacement', 'infoRemplacement', 'conditionPl
 describe('#903 · A — les cases ont quitté l\'assistant', () => {
     it('A.1 « Utilises-tu des règles spéciales ? » : verrou, aucune — rien d\'autre (E2, 28 oct. 2026 : le portfolio sort aussi)', () => {
         const options = win.ETAPES_WIZARD['regles-sommative'].champs[0].options.map(o => o.value);
-        expect(options).toEqual(['double_verrou', 'aucune']);
+        expect(options).toEqual(['aucune', 'double_verrou']);   // ↻ 1.320 : l'ordre de la source commune (« Non, aucune », puis « Oui… »)
     });
     it('A.2 aucune étape n\'offre un des sept champs retirés, même si les clés retirées traînent dans les réponses', () => {
         const reponses = { reglesSommatives: ['remplacement', 'double_verrou', 'portfolio', 'plafonnement'] };

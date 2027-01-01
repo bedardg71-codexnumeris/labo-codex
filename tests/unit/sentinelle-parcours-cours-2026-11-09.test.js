@@ -240,8 +240,11 @@ describe('« Monter ton cours », « Nous faisons » : les bulles, mot pour mot 
     it('la phrase du refus est celle que Grégoire a validée ; une production dans le cours actif la lève', () => {
         const m = CONSIGNE.match(/le panneau dit : « (Commence par .*?) » \(texte validé par Grégoire\)/);
         expect(m).not.toBeNull();
-        expect(api.refus()).toBe(m[1]);                       // aucune production
-        expect(charger([]).api.refus()).toBe(m[1]);           // une liste vide
+        // ↻ 1.320 (tri du 31 déc. 2026) : « Évaluer une première production » a quitté le panneau ; le refus nomme la
+        // démarche qui prépare une production. Le motif, après les deux-points, reste celui que Grégoire a validé. PROPOSÉ.
+        const refus = 'Commence par la démarche « Préparer une production » : ' + m[1].split(' : ')[1];
+        expect(api.refus()).toBe(refus);                       // aucune production
+        expect(charger([]).api.refus()).toBe(refus);           // une liste vide
         expect(charger([{ id: 'PROD_un' }]).api.refus()).toBeNull();
     });
 });

@@ -80,8 +80,10 @@ describe('ce qui est rangé', () => {
             const html = une.A.generer(true).html;
             // « Débuter avec Luciole », finie, offre en plus de se retirer par un bouton en mots (31 déc. 2026).
             for (const d of A.DEMARCHES) expect(compte(html, new RegExp(`AccueilDemarches\\.retirer" data-param="${d.id}"`, 'g')), `${d.id}, ${faite ? 'repliée' : 'ouverte'}`).toBe(faite && d.fin ? 2 : 1);
-            expect(compte(html, /aud-demarche--repliee/g)).toBe(faite ? A.DEMARCHES.length : 0);
-            expect(compte(html, /<li class="aud-etape[^>]*><button type="button" class="auj-to-pastille"/g)).toBe(faite ? 0 : A.DEMARCHES.length);
+            // 1.320 (tri des parcours) : « Automatiser tes commentaires » lit ses étapes dans les grilles et dans l'exemple, pas
+            // dans un module de démarche : dans cet espace vide, elle reste ouverte.
+            expect(compte(html, /aud-demarche--repliee/g)).toBe(faite ? A.DEMARCHES.length - 1 : 0);
+            expect(compte(html, /<li class="aud-etape[^>]*><button type="button" class="auj-to-pastille"/g)).toBe(faite ? 1 : A.DEMARCHES.length);
         }
     });
     it('la banque dit si elle est là', () => {

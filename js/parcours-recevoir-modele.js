@@ -74,7 +74,7 @@
     var TEXTES = {
         objectif: "de décrire le chemin d'une production dans l'application, de sa remise à la rétroaction que tu rends",
         // PROPOSÉ (le panneau, le préalable manquant) : inchangé depuis le 17 nov.
-        refus: "Commence par la Modélisation d'« Évaluer une première production » : ce modèle reçoit ce qui est remis pour la production qu'on y crée.",
+        refus: "Regarde d'abord l'exemple de « Préparer une production » : celui-ci reçoit ce qui est remis pour la production qu'on y crée.",   // 1.320, PROPOSÉ
         // PROPOSÉ : inchangé depuis le 17 nov.
         choisirLeGroupe: "Choisis le deuxième groupe dans l'en-tête (ce modèle se joue sur lui)",
         etape1: {
@@ -82,7 +82,7 @@
             phrase: "Dans la démo, trois étudiant·es du deuxième groupe t'ont remis leur production. Rien ne touche à tes données.",
             // Validée par Grégoire le 22 nov. 2026, 15 h 11 à 15 h 15 (plans de travail/CONSIGNE-2026-11-22-parcours-6-7-8-suite.md,
             // 4) : après la phrase qui dit dans quelles données on travaille, comme aux parcours 7 et 8.
-            phraseStandards: "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».",
+            phraseStandards: "Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours « Suivre ton groupe par cibles ».",
             lignes: ["Avec ta classe, elles viennent de Léa : tu les télécharges, puis tu les déposes ici"],
             consignes: ["Regarde-les arriver : touche « Remplir »"]
         },

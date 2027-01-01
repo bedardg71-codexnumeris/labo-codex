@@ -33,7 +33,7 @@
     var C = function () { return window.planificationCarte; };
 
     // Texte validé par Grégoire : la phrase du panneau sans production.
-    var REFUS = "Commence par « Évaluer une première production » : il te faut une production pour la placer dans ta carte.";
+    var REFUS = "Commence par la démarche « Préparer une production » : il te faut une production pour la placer dans ta carte.";   // 1.320, PROPOSÉ
 
     // ---------- Utilitaires ----------
 
@@ -730,7 +730,7 @@
     var OBJECTIF_MODELE = "À la fin de ce parcours, tu seras en mesure d'expliquer comment une carte d'alignement relie ce que tu enseignes à ce que tu évalues, de la compétence jusqu'à la production.";
     var OBJECTIF_ATTEINT_MODELE = "Objectif atteint : tu es en mesure d'expliquer comment une carte d'alignement relie ce que tu enseignes à ce que tu évalues, de la compétence jusqu'à la production.";
     // ⚠ PROVISOIRE (relais du 19 nov., point 2) : à soumettre par Cowork à Grégoire.
-    var REFUS_MODELE = "Commence par la Modélisation d'« Évaluer une première production » : ce modèle place sa production dans ta carte.";
+    var REFUS_MODELE = "Regarde d'abord l'exemple de « Préparer une production » : ce modèle place sa production dans ta carte.";   // 1.320, PROPOSÉ
 
     function enDemoModele() { return enDemo(); }
     function groupeCoursActifId() {

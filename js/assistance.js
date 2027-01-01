@@ -61,7 +61,19 @@
     'use strict';
 
     var CLE_PREF = 'parcoursAssistance';
-    var PARCOURS_OUVERTS = ['decouvrir', 'classe', 'evaluer', 'recevoir', 'monter', 'donnees', 'lire-ta-classe', 'commentaires', 'cibles', 'pratique'];
+    var PARCOURS_OUVERTS = ['decouvrir', 'monter', 'lire-ta-classe', 'cibles', 'pratique'];
+    // LES EXEMPLES (1.320, tri de Grégoire du 31 déc. 2026 ; /plans de travail, rapport du lot). Cinq parcours ont quitté la
+    // liste : leur « Je regarde » reste, comme EXEMPLE de la démarche (ou de la fiche d'aide) qui les remplace. Un exemple
+    // reste inscrit au registre, ne paraît pas au panneau, ne porte ni rang ni suite, et ne part que par `voirExemple`.
+    // Pour chacun : la démarche où mène « Le refaire avec ma classe », et son nom tel que les refus le disent.
+    var EXEMPLES = {
+        classe: { demarche: 'mettre-ta-classe-en-place', nom: 'Mettre ta classe en place' },
+        evaluer: { demarche: 'preparer-une-production', nom: 'Préparer une production' },
+        recevoir: { demarche: 'recevoir-les-productions', nom: 'Recevoir les productions' },
+        commentaires: { demarche: 'automatiser-tes-commentaires', nom: 'Automatiser tes commentaires' },
+        donnees: { demarche: null, nom: "Mettre tes données à l'abri" }
+    };
+    var exemples = Object.keys(EXEMPLES);
     // L'état en mémoire, que seuls les bancs changent (ouvrirLesParcours) : la liste des identifiants ouverts, ou `true`
     // (tous). Rien ne le garde d'un chargement à l'autre.
     var ouverts = PARCOURS_OUVERTS.slice();
@@ -73,6 +85,16 @@
     /** Les parcours offerts : ceux du registre que le verrou ouvre, dans l'ordre du panneau. */
     function offerts() {
         return registre.filter(function (p) { return estOuvert(p.id); });
+    }
+
+    /** Un exemple : hors du panneau, joué depuis une démarche. Un parcours ouvert (un banc les ouvre tous) n'en est pas un. */
+    function estExemple(id) {
+        return !estOuvert(id) && exemples.indexOf(id) !== -1;
+    }
+
+    /** Ce qui se joue dans la démo, dans l'ordre de l'histoire : les parcours offerts et les exemples. */
+    function jouables() {
+        return registre.filter(function (p) { return estOuvert(p.id) || estExemple(p.id); });
     }
     var TEXTE_A_VENIR = 'À venir';
     // Validé par Grégoire le 9 nov. 2026 (Cowork), mot pour mot.
@@ -154,9 +176,9 @@
         ecrireAppareil(Object.assign({}, etatAppareil(), { modeles: {} }));
     }
 
-    /** Le premier parcours qui a sa Modélisation : celui d'où les modèles se rejouent. */
+    /** Le premier modèle de l'histoire de la démo, exemples compris : celui d'où les modèles se rejouent. */
     function premierModele() {
-        return offerts().find(function (p) { return typeof p.lancerModele === 'function'; }) || null;
+        return jouables().find(function (p) { return typeof p.lancerModele === 'function'; }) || null;
     }
 
     function lireTout() {
@@ -193,26 +215,26 @@
     }
 
     /**
-     * Le rang d'un parcours dans la liste. Un parcours qui déclare `rang` (le neuvième, lot du 8 nov.) garde sa
-     * place même quand ceux d'avant ne sont pas encore livrés : la liste suit les rangs, le compte du menu aussi.
-     * Sans `rang`, l'ordre d'inscription.
+     * L'ORDRE du registre : celui qu'un parcours déclare (`rang`), sinon son ordre d'inscription. LE RANG AFFICHÉ, lui,
+     * est la place du parcours PARMI CEUX DU PANNEAU (1.320 : cinq parcours, numérotés de 1 à 5 ; avant, un parcours
+     * gardait son numéro d'inscription, et la liste aurait compté 1, 5, 7, 9, 10). Un exemple n'a pas de rang.
      */
-    var rangs = {};
+    var ordres = {};
 
     function rangDe(def) {
-        return rangs[def.id];
+        var k = offerts().indexOf(def);
+        return k === -1 ? null : k + 1;
     }
 
     function totalParcours() {
-        var liste = offerts();
-        return liste.reduce(function (n, def) { return Math.max(n, rangDe(def)); }, liste.length);
+        return offerts().length;
     }
 
     function enregistrer(def) {
         if (registre.some(function (p) { return p.id === def.id; })) return;
-        rangs[def.id] = typeof def.rang === 'number' ? def.rang : registre.length + 1;
+        ordres[def.id] = typeof def.rang === 'number' ? def.rang : registre.length + 1;
         registre.push(def);
-        registre.sort(function (a, b) { return rangDe(a) - rangDe(b); });
+        registre.sort(function (a, b) { return ordres[a.id] - ordres[b.id]; });
         majMenu();
     }
 
@@ -263,7 +285,7 @@
             // lue dans les données au toucher. Refusé, le parcours ne part pas : le panneau reste
             // ouvert et dit pourquoi, sous le bouton.
             var raison = typeof def.refus === 'function' ? def.refus() : null;
-            if (raison) { direRefus(o.corps, raison); appelerPrealable(def, raison); return; }
+            if (raison) { direRefus(o.corps, raison, suiteDuRefus(def, raison, false)); appelerPrealable(def, raison); return; }
             var depuis = e.etat === 'en-cours' ? e.etape : 0;
             fermerPanneau({ sansRetourFocus: true });
             def.lancer(depuis);
@@ -289,7 +311,7 @@
             if (tropPetitPour(def)) return;
             if (e.etat === 'fait') { refaireModele(def); return; }
             var raison = typeof def.refusModele === 'function' ? def.refusModele() : null;
-            if (raison) { direRefus(o.corps, raison); appelerPrealable(def, raison, true); return; }
+            if (raison) { direRefus(o.corps, raison, suiteDuRefus(def, raison, true)); appelerPrealable(def, raison, true); return; }
             fermerPanneau({ sansRetourFocus: true });
             def.lancerModele();
         });
@@ -427,7 +449,7 @@
     }
 
     /** Ce que dit le panneau quand un parcours ne peut pas partir : sous son bouton, annoncé (role status). */
-    function direRefus(corps, texte) {
+    function direRefus(corps, texte, suite) {
         var p = corps.querySelector('.assistance-parcours-refus');
         if (!p) {
             p = document.createElement('p');
@@ -436,6 +458,27 @@
             corps.appendChild(p);
         }
         p.textContent = texte;
+        // Ce qu'il faut d'abord a quitté le panneau (1.320) : aucune carte à faire pulser, le refus porte son bouton.
+        var b = corps.querySelector('.assistance-refus-suite');
+        if (b) b.remove();
+        if (!suite) return;
+        b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'assistance-parcours-bouton assistance-refus-suite';
+        b.textContent = suite.libelle;
+        b.addEventListener('click', suite.action);
+        corps.appendChild(b);
+    }
+
+    /**
+     * Ce qu'un refus offre quand son préalable a quitté le panneau : pour un modèle, l'exemple à voir d'abord ; pour la
+     * Pratique guidée, la démarche à faire d'abord. Rien si le préalable est encore un parcours du panneau.
+     */
+    function suiteDuRefus(def, raison, modele) {
+        var id = prealableDe(def, raison);
+        if (!id || !estExemple(id)) return null;
+        if (modele) return { libelle: MOTS_EXEMPLE.voir, action: function () { voirExemple(id); } };
+        return EXEMPLES[id].demarche ? { libelle: MOTS_EXEMPLE.demarche, action: function () { faireAvecMaClasse(id); } } : null;
     }
 
     function definitionDe(id) {
@@ -721,7 +764,7 @@
             remplirListe(liste);
             panneau.appendChild(liste);
         }
-        if (offerts().length < registre.length || !registre.length) {
+        if (jouables().length < registre.length || !registre.length) {
             // Des parcours fermés : la mention seule, sous la liste des ouverts (à sa place quand tous le sont).
             // Ils ne sont pas nommés, et aucun bouton ne les lance.
             var aVenir = document.createElement('p');
@@ -830,6 +873,7 @@
         var def = definitionDe(id);
         if (!def) return null;
         var deux = typeof def.lancerModele === 'function';
+        if (estExemple(id)) return { rang: null, exemple: true, titre: EXEMPLES[id].nom, temps: '' };
         return { rang: rangDe(def), titre: def.titre, temps: deux ? MOTS_TEMPS[modele ? 'modele' : 'pratique'].bouton : '' };
     }
 
@@ -840,11 +884,9 @@
      * écrits qu'ici. Rien après le dernier parcours.
      */
     function suiteDe(id) {
-        // Une définition peut nommer sa suite (`suite`, 23 nov. 2026 : le neuvième parcours, le dernier du panneau,
-        // suggère le sixième) ; sinon, c'est le parcours qui la suit dans le panneau. Un parcours fermé n'est pas offert.
-        var def = definitionDe(id);
-        var nommee = def && def.suite ? definitionDe(def.suite) : null;
-        var s = nommee && estOuvert(nommee.id) ? nommee : suivantDe(id);
+        // Le parcours qui suit dans le panneau. (Du 23 nov. au 31 déc. 2026, une définition pouvait nommer sa suite : les
+        // deux seules suites nommées menaient à des parcours qui ont quitté le panneau ; le champ est retiré, 1.320.)
+        var s = suivantDe(id);
         if (!s) return null;
         var n = rangDe(s);
         return {
@@ -855,6 +897,79 @@
         };
     }
 
+    // ---------- Les exemples des démarches (1.320) ----------
+    // Mots PROPOSÉS, à valider par Grégoire.
+    var MOTS_EXEMPLE = {
+        voir: 'Voir cet exemple',
+        demarche: 'Ouvrir cette démarche',
+        titre: 'Un exemple à voir d\'abord',
+        annuler: 'Annuler'
+    };
+
+    /**
+     * « Voir un exemple » : joue, dans la démo, le « Je regarde » d'un parcours qui a quitté le panneau (ou d'un parcours
+     * du panneau : le refus d'un modèle y mène). Mêmes gardes que son ancien bouton : l'écran trop petit, l'exemple
+     * déjà fait (« Refaire » : la démo remise à neuf, après question), et ce qu'il lui faut. LES EXEMPLES SE SUIVENT dans
+     * la démo (la classe, puis la production, puis les productions reçues) : celui à qui il manque le précédent le dit et
+     * offre de le lancer ; rien n'est posé en silence.
+     * @returns {Promise<boolean>} true s'il est parti
+     */
+    async function voirExemple(id) {
+        var def = definitionDe(id);
+        if (!def || typeof def.lancerModele !== 'function' || !(estExemple(id) || estOuvert(id))) return false;
+        if (tropPetitPour(def)) {
+            if (window.notifications && typeof window.notifications.info === 'function') window.notifications.info(TEXTE_GRAND_ECRAN);
+            return false;
+        }
+        fermerPanneau({ sansRetourFocus: true });
+        if (etatModeleDe(id).etat === 'fait') { await refaireModele(def); return true; }
+        var raison = typeof def.refusModele === 'function' ? def.refusModele() : null;
+        if (raison) {
+            var avant = prealableDe(def, raison);
+            var accepte = await window.uiDialogues.confirmerAction({
+                titre: MOTS_EXEMPLE.titre,
+                message: typo(raison),
+                texteAnnuler: MOTS_EXEMPLE.annuler,
+                texteConfirmer: MOTS_EXEMPLE.voir
+            });
+            return accepte === true && !!avant ? voirExemple(avant) : false;
+        }
+        await def.lancerModele();
+        return true;
+    }
+
+    /**
+     * « Le refaire avec ma classe », à la fin d'un exemple : la démarche qui le remplace, à sa prochaine étape, sur les
+     * vraies données (la démo se referme). L'exemple sans démarche (la fiche d'aide) ne mène nulle part.
+     */
+    function faireAvecMaClasse(id) {
+        var demarche = EXEMPLES[id] && EXEMPLES[id].demarche;
+        if (!demarche || !window.AccueilDemarches || typeof window.AccueilDemarches.commencer !== 'function') return false;
+        fermerPanneau({ sansRetourFocus: true });
+        window.AccueilDemarches.commencer(demarche);
+        return true;
+    }
+
+    /**
+     * La pratique guidée d'un exemple, lancée hors du panneau (1.320) : la démarche « Automatiser tes commentaires » garde
+     * le guide de l'ancien parcours, sur les vraies données. Mêmes gardes que `lancerParcours` ; refusée, elle dit pourquoi
+     * là où la personne a touché (une notification : l'exemple n'a plus de carte au panneau). Reprend où elle s'est arrêtée.
+     * @returns {boolean} true si elle est partie
+     */
+    function guiderExemple(id) {
+        var def = definitionDe(id);
+        if (!estExemple(id) || !def || typeof def.lancer !== 'function') return false;
+        var raison = tropPetitPour(def) ? TEXTE_GRAND_ECRAN : (typeof def.refus === 'function' ? def.refus() : null);
+        if (raison) {
+            if (window.notifications && typeof window.notifications.info === 'function') window.notifications.info(typo(raison));
+            return false;
+        }
+        var e = etatDe(id);
+        fermerPanneau({ sansRetourFocus: true });
+        def.lancer(e.etat === 'en-cours' ? e.etape : 0);
+        return true;
+    }
+
     /**
      * Lance un parcours comme le fait son bouton dans le panneau (« Le refaire avec ma classe », à la fin d'un
      * « Je regarde ») : mêmes gardes. Refusé (l'écran trop petit, la condition d'entrée), il ne part pas : le panneau
@@ -862,6 +977,7 @@
      * @returns {boolean} true s'il est parti
      */
     function lancerParcours(id) {
+        if (estExemple(id)) return faireAvecMaClasse(id);
         if (!estOuvert(id)) return false;
         var def = definitionDe(id);
         if (!def || typeof def.lancer !== 'function') return false;
@@ -870,7 +986,7 @@
         if (petit || raison) {
             ouvrirPanneau();
             var corps = document.querySelector('#panneau-assistance [data-parcours="' + id + '"] .assistance-parcours-corps');
-            if (corps && raison) { direRefus(corps, raison); appelerPrealable(def, raison); }
+            if (corps && raison) { direRefus(corps, raison, suiteDuRefus(def, raison, false)); appelerPrealable(def, raison); }
             return false;
         }
         var e = etatDe(id);
@@ -884,6 +1000,7 @@
         suiteDe: suiteDe,
         identiteDe: identiteDe,
         lancerParcours: lancerParcours,
+        guiderExemple: guiderExemple,
         enregistrer: enregistrer,
         etatDe: etatDe,
         definirEtat: definirEtat,
@@ -897,9 +1014,17 @@
         // parcours à lancer.
         parcours: offerts,
         estOuvert: estOuvert,
+        // 1.320 : les exemples des démarches.
+        voirExemple: voirExemple,
+        // Le panneau ouvert devant un parcours, sans rien lancer (l'étape « Ta pratique de notation » de « Construire une note »).
+        voirParcours: function (id) { if (estOuvert(id)) ouvrirPanneau({ sur: id }); },
+        estExemple: estExemple,
+        exempleDe: function (id) { return estExemple(id) ? EXEMPLES[id] : null; },
         // Pour les bancs : tout ouvrir (`true`, ou rien), tout fermer (`false`), ou la liste livrée (un tableau).
         ouvrirLesParcours: function (oui) {
             ouverts = Array.isArray(oui) ? oui.slice() : oui === false ? [] : true;
+            // Tout fermer ferme aussi les exemples ; tout autre jeu les rend (ceux qu'il n'ouvre pas).
+            exemples = oui === false ? [] : Object.keys(EXEMPLES);
             fermerPanneau({ sansRetourFocus: true });
             majMenu();
         }

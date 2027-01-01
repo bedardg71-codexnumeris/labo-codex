@@ -134,7 +134,7 @@ for (const [L, H] of TAILLES) {
 
         // La carte du panneau : rang 9, sa ligne, un seul temps (« Je regarde »), aucun « Nous faisons ».
         await ouvrirPanneau(page);
-        await expect(carte(page).locator('.assistance-pastille')).toHaveText('9');
+        await expect(carte(page).locator('.assistance-pastille')).toHaveText('4');   // 1.320 : quatrième des cinq parcours du panneau
         await expect(carte(page).locator('.assistance-parcours-titre')).toHaveText('Suivre ton groupe par cibles');
         expect(await texte(carte(page).locator('.assistance-parcours-ligne'))).toBe('Pour la pratique « Par standards ».');
         await expect(carte(page)).toHaveAttribute('data-temps', 'un');
@@ -148,7 +148,7 @@ for (const [L, H] of TAILLES) {
 
         // ---- 1 · Les cibles du cours : l'entrée, l'objectif, le lieu ; la fiche de la pratique.
         let b = await bulleEst(page, 0, -1, { boutons: ['Suivant'], premiere: true, contour: false });
-        expect(b.entree).toBe('Parcours 9 · Suivre ton groupe par cibles · Je regarde');
+        expect(b.entree).toBe('Parcours 4 · Suivre ton groupe par cibles · Je regarde');
         expect(b.objectif).toBe(sansInsecable(await page.evaluate(() => ParcoursCibles.objectif)));
         expect(await page.evaluate(() => (db.getSync('groupeCoursActif', null) || {}).id), 'le troisième groupe').toBe('GC_DEMO_STD');
         expect(await texte(page.locator('#selectGroupeCoursHeader option:checked'))).toContain('601-998-DM · gr. 00003');
@@ -335,22 +335,22 @@ for (const [L, H] of TAILLES) {
         expect(await page.evaluate(() => String(window.profilActuelDA))).toBe(DA);
         await dansLaBulle(page, 'Suivant').click();
 
-        // ---- 12 · La fin : l'objectif atteint, la suite suggérée (le parcours 6), deux boutons.
+        // ---- 12 · La fin : l'objectif atteint, la suite suggérée (1.320 : le parcours 5, celui qui suit au panneau), deux boutons.
         const fin = await page.evaluate(() => {
             const t = ParcoursCibles.textes[11];
             return { explication: t.lignes[0][1], atteint: ParcoursCibles.objectifAtteint };
         });
         await expect.poll(() => etape(page)).toBe(11);
-        await expect.poll(async () => (await lire(page)).boutons).toEqual(['Voir le parcours 6', 'Terminer']);
+        await expect.poll(async () => (await lire(page)).boutons).toEqual(['Voir le parcours 5', 'Terminer']);
         b = await lire(page);
         expect(b.titre).toBe('Ton groupe, cible par cible');
         expect(b.confirme).toBe(sansInsecable(await page.evaluate(() => ParcoursCibles.textes[11].confirme)));
         // 1.291 (M11) : une seconde explication nomme « Relevés du groupe », le PDF par étudiant·e de la 1.285.
         expect(b.lignes).toEqual([['n', sansInsecable(fin.explication)],
             ['n', 'Pour dire à chacun·e où il ou elle en est, « Relevés du groupe » prépare un PDF par étudiant·e, sans note ni pourcentage.'],
-            ['c', 'Touche « Voir le parcours 6 », ou « Terminer »']]);
+            ['c', 'Touche « Voir le parcours 5 », ou « Terminer »']]);
         expect(b.atteint).toBe(sansInsecable(fin.atteint));
-        expect(b.suite).toBe('Suite suggérée : le parcours 6, « Mettre tes données à l\'abri ».');
+        expect(b.suite).toBe('Suite suggérée : le parcours 5, « Choisir ta pratique de notation ».');
         expect(b.dansLEcran).toBe(true);
         expect(await texte(bulle(page))).not.toContain('Le refaire avec ma classe');
         await dansLaBulle(page, 'Terminer').click();
@@ -361,7 +361,7 @@ for (const [L, H] of TAILLES) {
             origine: s.productionId ? 'production' : 'observation', noteBreve: s.noteBreve, criteres: s.criteres.map((c) => [c.texte, c.respecte]) })));
         expect(await autresInscriptions(page)).toBe(autresAuDepart);
 
-        // La carte : « Fait ». « Voir le parcours 6 » n'est pas jugé ici (il ouvre le panneau devant le parcours 6).
+        // La carte : « Fait ». « Voir le parcours 5 » n'est pas jugé ici (il ouvre le panneau devant le parcours 5).
         await ouvrirPanneau(page);
         await expect(carte(page)).toHaveAttribute('data-etat', 'fait');
         await expect(carte(page).locator('.assistance-modele-etat')).toHaveText('Fait');

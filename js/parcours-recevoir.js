@@ -481,7 +481,7 @@
             return [
                 note("Cette fois, ce sont les productions de ton groupe : chacune se rangera sous le nom de son étudiant·e, dans ton application."),
                 // Validée par Grégoire le 22 nov. 2026, 15 h 11 à 15 h 15 (CONSIGNE-2026-11-22-parcours-6-7-8-suite.md, 4).
-                note("Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours 9, « Suivre ton groupe par cibles »."),
+                note("Ce parcours suit des productions évaluées. Si ta pratique est « Par standards », commence plutôt par le parcours « Suivre ton groupe par cibles »."),
                 sansTemoin("Télécharge dans un dossier les fichiers que tes étudiant·es t'ont remis en ligne, sans les renommer (leur nom porte le DA de l'étudiant·e : l'application s'en sert pour trouver à qui est chaque production)"),
                 sansTemoin("S'ils arrivent dans un fichier ZIP, dépose-le tel quel : l'application l'ouvre et nomme les fichiers qu'elle écarte"),
                 // 1.291 (M2, validé par Grégoire le 23 déc. 2026) : la photo a sa phrase ; « Rien à importer » garde l'exposé, la performance, l'entrevue.

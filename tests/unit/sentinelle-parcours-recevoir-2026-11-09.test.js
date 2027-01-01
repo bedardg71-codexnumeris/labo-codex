@@ -152,7 +152,7 @@ describe('« Recevoir les productions, rendre tes rétroactions », « Nous fais
         if (n === 1 && voie === 'fichiers') {
             const P4 = citations(ligneDeLaSuite('4.'))[1];
             expect(P4).toContain('la rétroaction par cible viendra dans une prochaine version.');
-            const P3 = P4.replace('la rétroaction par cible viendra dans une prochaine version.', 'commence plutôt par le parcours 9, « Suivre ton groupe par cibles ».');
+            const P3 = P4.replace('la rétroaction par cible viendra dans une prochaine version.', 'commence plutôt par le parcours « Suivre ton groupe par cibles ».'   /* ↻ 1.320 (tri des parcours) : sans numéro, les parcours étant renumérotés de 1 à 5 ; PROPOSÉ */);
             expect(b.formes[0][0].texte).toMatch(/^Cette fois, ce sont les productions de ton groupe/);
             b.formes[0].splice(1, 0, { genre: 'E', texte: P3, jamaisGrise: false });
             const zip = b.formes[0].findIndex((l) => l.texte === "S'ils arrivent dans un fichier ZIP, décompresse-le (la zone ne prend que des PDF et des images)");

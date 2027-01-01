@@ -1304,6 +1304,8 @@
         if (etat.def.sansRang || !a || typeof a.identiteDe !== 'function') return '';
         var modele = /-modele$/.test(id);
         var f = a.identiteDe(modele ? id.slice(0, -'-modele'.length) : id, modele);
+        // 1.320 : l'exemple d'une démarche n'a pas de rang ; il dit ce qu'il est, et de quelle démarche.
+        if (f && f.exemple) return 'Exemple · ' + f.titre;
         if (!f || !f.rang) return '';
         return ['Parcours ' + f.rang, f.titre].concat(f.temps ? [f.temps] : []).join(' · ');
     }
