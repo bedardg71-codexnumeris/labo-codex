@@ -26169,6 +26169,8 @@ body.planif-plein-ecran-actif #planif-guide-panel {
 .comptri-groupe input { width: 20px; height: 20px; flex: none; }
 .comptri-refus { margin: 6px 0 0; color: var(--etat-erreur-texte); font-size: var(--taille-petit); }
 .comptri-motif { color: var(--texte-secondaire); font-style: italic; }
+/* 1er janv. 2027 : l'avis d'un fichier fait sans les jugements sans grille, sous le compte de « Note non constructible ». */
+.comptri-fichier-d-avant { margin: 4px 0 0; }
 .comptri-pratique { color: var(--texte-principal); font-weight: 600; }
 .comptri-echelle { width: 100%; max-width: 260px; }
 .comptri-seuils { margin: 6px 0 0; font-size: var(--taille-petit); color: var(--texte-secondaire); }

@@ -196,7 +196,7 @@ function _compterLesNotes(eleves) {
  * Le résumé d'une colonne.
  * @param {Array} relectures - ce que rend `simulerCohorteDepuisCodexData`, une par groupe réuni (toutes `ok`)
  * @param {{grilles?: Array}} [options] - les grilles du fichier, pour la description des critères
- * @returns {{eleves:number, mode:?string, objets:Array, zones:Object, notes:Object}}
+ * @returns {{eleves:number, mode:?string, objets:Array, zones:Object, notes:Object, champsEcartesLus:Array<string>}}
  */
 function resumer(relectures, options) {
     var eleves = [];
@@ -212,8 +212,22 @@ function resumer(relectures, options) {
         mode: mode,
         objets: _compterLesObjets(eleves, options && options.grilles),
         zones: _compterLesZones(eleves),
-        notes: _compterLesNotes(eleves)
+        notes: _compterLesNotes(eleves),
+        champsEcartesLus: _champsEcartesLus(relectures)
     };
+}
+
+/**
+ * 1er janv. 2027 — CE QUE LE FICHIER A LAISSÉ ET QUE LE CALCUL LIT, pour toute la colonne : la réunion, sans doublon et
+ * dans l'ordre de la relecture, des `champsEcartesLus` de ses groupes. L'écran s'en sert pour le dire (un fichier fait
+ * avant la version 1.3 des règles d'anonymisation n'a pas les jugements sans grille des spécifications).
+ */
+function _champsEcartesLus(relectures) {
+    var vus = [];
+    _liste(relectures).forEach(function(r) {
+        _liste(r && r.champsEcartesLus).forEach(function(c) { if (vus.indexOf(c) === -1) vus.push(c); });
+    });
+    return vus;
 }
 
 /* ------------------------------------------------------------------ Règles 5 et 6 : l'alignement */

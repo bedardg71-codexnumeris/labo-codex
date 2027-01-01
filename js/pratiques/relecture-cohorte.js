@@ -448,7 +448,10 @@ var CHAMPS_LUS_PAR_LE_CALCUL = [
     'bibliotheques.pratiques.config', 'bibliotheques.pratiques.reglesSpeciales', 'bibliotheques.pratiques.structure_evaluations',
     'bibliotheques.pratiques.systeme_reprises', 'bibliotheques.pratiques.gestion_criteres', 'bibliotheques.pratiques.seuils',
     'bibliotheques.pratiques.portfolio', 'bibliotheques.pratiques.objectifs', 'bibliotheques.pratiques.variante',
-    'bibliotheques.pratiques.nbEvaluationsPrevues', 'evaluationsSauvegardees.pointsAnalytiques'
+    'bibliotheques.pratiques.nbEvaluationsPrevues', 'evaluationsSauvegardees.pointsAnalytiques',
+    // 1er janv. 2027 : un fichier fait avant la version 1.3 des règles a écarté le jugement d'un résultat sans grille
+    // (spécifications notées au tableau de notation) ; ses productions se relisent alors sans jugement.
+    'evaluationsSauvegardees.acceptable'
 ];
 
 function _champsEcartesQueLeCalculLit(document) {
