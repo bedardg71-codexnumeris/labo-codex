@@ -35,7 +35,7 @@ var ID_CHAMP_IMPORT = 'fichier-import-skill-ia';
 var MOTS = {
     titreFenetre: 'Bibliothèque IA',
     fournis: 'Fournis par Luciole',
-    phraseFournis: 'Les skills que Luciole te fournit, un par maillon de la chaîne. Ils ne se modifient pas : garde une copie pour en faire le tien.',
+    phraseFournis: 'Les skills que Luciole te fournit, un par section. Ils ne se modifient pas : garde une copie pour en faire le tien.',
     tiens: 'Dans ta bibliothèque',
     phraseTiens: 'Tes copies et les skills que tu as reçus. Tu peux modifier leur texte dans leur fiche.',
     videTiens: 'Ta bibliothèque est vide. Garde une copie d\'un skill fourni, ou importe un skill reçu.',
@@ -52,6 +52,9 @@ var MOTS = {
     offrir: 'Offrir dans la section',
     parDefaut: 'Par défaut',
     version: 'Version',
+    aLEssai: 'À l\'essai',
+    // Validé par Grégoire, 31 déc. 2026, 13 h 05 : mot pour mot. Les boutons cités sont ceux de l'en-tête et de js/rapport-bug.js.
+    invitation: 'Ce skill est à l\'essai. Si tu t\'en sers, dis-nous ce qu\'il a manqué ou mal jugé : ouvre « Signaler », dans le menu en haut à droite, puis « Partager un commentaire ». Indique la version annoncée au début de la conversation, ta discipline et ton collège. N\'écris aucun nom ni aucun renseignement sur un·e élève ou un·e collègue.',
     origineFourni: 'Fourni par Luciole',
     origineRecu: 'Reçu',
     origineCopie: 'Ta copie',
@@ -201,9 +204,20 @@ function _etoile() {
 }
 
 function _origine(skill) {
-    if (skill.fourni) return MOTS.origineFourni;
+    if (skill.fourni) return MOTS.origineFourni + (skill.aLEssai ? ' · ' + MOTS.aLEssai : '');
     var debut = skill.origine === 'copie' ? MOTS.origineCopie : MOTS.origineRecu;
     return skill.modifieAPartirDe ? debut + ' · ' + MOTS.modifieDe + skill.modifieAPartirDe : debut;
+}
+
+/** La case « Offrir dans la section » et l'étoile : sans objet pour une section qui n'a de zone nulle part (`sansZone`). */
+function _reglagesHTML(skill, offert, etoile) {
+    return '<div class="fiche-skill-ia-reglages">' +
+            '<label class="fiche-skill-ia-offrir"><input type="checkbox" id="offrirSkillIA"' + (offert ? ' checked' : '') +
+                ' data-on-change="BibliothequeIA.basculerOffre" data-param="' + esc(skill.cle) + '"> ' + esc(MOTS.offrir) + '</label>' +
+            '<button type="button" id="etoileSkillIA" class="btn btn-neutre fiche-skill-ia-etoile" aria-pressed="' + (etoile ? 'true' : 'false') + '"' +
+                (offert ? '' : ' disabled') + ' data-action="BibliothequeIA.mettreParDefaut" data-param="' + esc(skill.cle) + '">' +
+                _etoile() + '<span>' + esc(MOTS.parDefaut) + '</span></button>' +
+        '</div>';
 }
 
 /** Dessine la fiche du skill ouvert (ou l'accueil de la page, si aucun). */
@@ -249,13 +263,8 @@ function rendreFiche() {
                 _ligne(MOTS.remet, esc(section.remet)) +
                 _ligne(MOTS.importe, esc(section.importe)) +
             '</dl>' +
-            '<div class="fiche-skill-ia-reglages">' +
-                '<label class="fiche-skill-ia-offrir"><input type="checkbox" id="offrirSkillIA"' + (offert ? ' checked' : '') +
-                    ' data-on-change="BibliothequeIA.basculerOffre" data-param="' + esc(skill.cle) + '"> ' + esc(MOTS.offrir) + '</label>' +
-                '<button type="button" id="etoileSkillIA" class="btn btn-neutre fiche-skill-ia-etoile" aria-pressed="' + (etoile ? 'true' : 'false') + '"' +
-                    (offert ? '' : ' disabled') + ' data-action="BibliothequeIA.mettreParDefaut" data-param="' + esc(skill.cle) + '">' +
-                    _etoile() + '<span>' + esc(MOTS.parDefaut) + '</span></button>' +
-            '</div>' +
+            (skill.aLEssai ? '<div class="alerte alerte-information u-mt-10" id="invitationSkillIA"><p>' + esc(MOTS.invitation) + '</p></div>' : '') +
+            (section.sansZone ? '' : _reglagesHTML(skill, offert, etoile)) +
             '<div class="accueil-skill-ia-gestes fiche-skill-ia-gestes">' +
                 '<button type="button" class="btn btn-secondaire" data-action="BibliothequeIA.zipDuSkill" data-param="' + esc(skill.cle) + '">' + esc(S().MOTS.zip) + '</button>' +
                 '<button type="button" class="btn btn-secondaire" data-action="BibliothequeIA.copierLeSkill" data-param="' + esc(skill.cle) + '">' + esc(S().MOTS.copie) + '</button>' +
@@ -400,6 +409,8 @@ function _ligneRangee(skill, bibliotheque, reglages) {
     if (!skill.fourni) parts.push(_origine(skill));
     var version = S().versionDuTexte(skill.texte);
     if (version) parts.push(MOTS.version + ' ' + version);
+    if (skill.aLEssai) parts.push(MOTS.aLEssai);
+    if (S().section(skill.section).sansZone) return parts.join(' · ');
     var offert = S().estOffert(skill.cle, reglages);
     parts.push(offert ? MOTS.ligneOffert : MOTS.ligneNonOffert);
     if (offert && S().parDefaut(skill.section, bibliotheque, reglages) === skill.cle) parts.push(MOTS.parDefaut);

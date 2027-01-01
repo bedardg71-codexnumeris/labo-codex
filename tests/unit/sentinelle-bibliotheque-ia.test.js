@@ -34,6 +34,9 @@ const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 
 const lire = (...p) => readFileSync(path.join(racine, ...p), 'utf8');
 // 31 déc. 2026 : les textes déclarés finaux et leurs empreintes vivent dans js/skills/textes-finaux/ (scripts/skills-finaux.mjs).
 const FOURNIS = lireRegistre(racine);
+/** Le nom de chaque skill fourni, lu au registre : il change le jour où un texte final renommé est posé (`--poser`). */
+const nomDe = (section) => FOURNIS.find((f) => f.section === section).nom;
+const NOM = { pratique: nomDe('pratique'), echelle: nomDe('echelle'), grille: nomDe('grille'), cartouche: nomDe('cartouche'), consignes: nomDe('consignes'), plan: nomDe('plan-de-cours') };
 const srcFournis = lire('js', 'skills', 'skills-fournis.js');
 const srcModele = lire('js', 'skills', 'skills-ia.js');
 const srcEcrans = lire('js', 'skills', 'bibliotheque-ia.js');
@@ -107,9 +110,13 @@ async function zipDe(entrees) {
 describe('Bibliothèque IA · les textes fournis sont les textes validés, octet pour octet', () => {
     const { win, S } = charger();
 
-    it('cinq skills, un par section, dans l\'ordre de la chaîne', () => {
+    it('un skill par section, dans l\'ordre de la chaîne', () => {
         expect(win.SkillsFournis.map((s) => [s.nom, s.section])).toEqual(FOURNIS.map((f) => [f.nom, f.section]));
-        expect(S.SECTIONS.map((s) => s.cle)).toEqual(['pratique', 'echelle', 'grille', 'cartouche', 'carte', 'consignes']);
+        expect(S.SECTIONS.map((s) => s.cle)).toEqual(['pratique', 'echelle', 'grille', 'cartouche', 'carte', 'consignes', 'plan-de-cours']);
+    });
+
+    it('l\'ordre des sections du registre est celui de la page', () => {
+        expect(lire('scripts', 'skills-finaux.mjs')).toContain('const ORDRE = [' + S.SECTIONS.map((s) => '\'' + s.cle + '\'').join(', ') + '];');
     });
 
     for (const f of FOURNIS) {
@@ -127,6 +134,15 @@ describe('Bibliothèque IA · les textes fournis sont les textes validés, octet
             expect(lu.description).not.toMatch(/^["']|["']$/);
         });
     }
+
+    it('le plan de cours est offert à l\'essai, sans zone ; son invitation est la phrase validée, et elle nomme des boutons qui existent', () => {
+        const { S: s, B } = charger({ ecrans: true });
+        expect(s.catalogue([]).filter((x) => x.aLEssai).map((x) => x.cle)).toEqual([NOM.plan]);
+        expect(s.SECTIONS.filter((x) => x.sansZone).map((x) => x.cle)).toEqual(['plan-de-cours']);
+        expect(B.MOTS.invitation).toBe('Ce skill est à l\'essai. Si tu t\'en sers, dis-nous ce qu\'il a manqué ou mal jugé : ouvre « Signaler », dans le menu en haut à droite, puis « Partager un commentaire ». Indique la version annoncée au début de la conversation, ta discipline et ton collège. N\'écris aucun nom ni aucun renseignement sur un·e élève ou un·e collègue.');
+        expect(indexHtml).toMatch(/data-action="ouvrirModalRapportBug" class="entete-menu-item"[^\n]*>Signaler</);
+        expect(lire('js', 'rapport-bug.js')).toMatch(/id="btnModeCommentaire"[^<]*Partager un commentaire/);
+    });
 
     it('le module des textes ne fait que les porter : ni stockage, ni dessin, ni geste', () => {
         const code = srcFournis.replace(/\/\*[\s\S]*?\*\//g, '').replace(/texte: \[[\s\S]*?\n    \]\.join\('\\n'\)/g, 'texte: X');
@@ -180,12 +196,12 @@ describe('Bibliothèque IA · la section et « Modifié à partir de » voyagent
 
     it('les mentions s\'ajoutent à l\'en-tête, se relisent, et sortent sans laisser de trace', () => {
         const texte = SKILL();
-        const avec = S.avecMentions(texte, 'grille', 'construire-grille-de-criteres');
-        expect(avec).toContain('description: Un skill d\'essai.\nmetadata:\n  luciole-section: grille\n  luciole-origine: construire-grille-de-criteres\n---\n');
+        const avec = S.avecMentions(texte, 'grille', NOM.grille);
+        expect(avec).toContain(`description: Un skill d\'essai.\nmetadata:\n  luciole-section: grille\n  luciole-origine: ${NOM.grille}\n---\n`);
         const lu = S.lireFrontmatter(avec);
-        expect([lu.ok, lu.nom, lu.section, lu.origine]).toEqual([true, 'mon-skill', 'grille', 'construire-grille-de-criteres']);
+        expect([lu.ok, lu.nom, lu.section, lu.origine]).toEqual([true, 'mon-skill', 'grille', NOM.grille]);
         expect(S.sansMentions(avec)).toBe(texte);
-        expect(S.avecMentions(avec, 'grille', 'construire-grille-de-criteres')).toBe(avec);
+        expect(S.avecMentions(avec, 'grille', NOM.grille)).toBe(avec);
     });
 
     it('un `metadata:` que le skill portait déjà garde ses autres lignes', () => {
@@ -203,13 +219,13 @@ describe('Bibliothèque IA · la section et « Modifié à partir de » voyagent
     });
 
     it('le texte d\'un skill FOURNI part tel quel ; celui d\'une copie part avec ses mentions', () => {
-        const fourni = S.trouver('construire-echelle-de-performance', []);
+        const fourni = S.trouver(NOM.echelle, []);
         expect(S.texteAExporter(fourni)).toBe(win.SkillsFournis[1].texte);
         const copie = S.creerCopie(fourni, []);
         const exporte = S.texteAExporter(S.trouver(copie.id, [copie]));
         const lu = S.lireFrontmatter(exporte);
-        expect([lu.nom, lu.section, lu.origine]).toEqual(['construire-echelle-de-performance-copie', 'echelle', 'construire-echelle-de-performance']);
-        expect(copie.texte).not.toMatch(/luciole-/);
+        expect([lu.nom, lu.section, lu.origine]).toEqual([`${NOM.echelle}-copie`, 'echelle', NOM.echelle]);
+        expect(copie.texte).not.toMatch(/luciole-(section|origine):/);
     });
 
     it('renommer ne change que la ligne `name:`, guillemets gardés', () => {
@@ -230,12 +246,12 @@ describe('Bibliothèque IA · lire un skill reçu (.zip de Claude ou .md)', () =
     });
 
     it('un fichier qui dit sa section la rend, et le texte gardé ne porte plus les mentions', async () => {
-        const lu = await S.lireFichier(fichier('x.MD', S.avecMentions(SKILL(), 'cartouche', 'construire-cartouche-de-retroaction')));
-        expect([lu.ok, lu.section, lu.origine, lu.texte]).toEqual([true, 'cartouche', 'construire-cartouche-de-retroaction', SKILL()]);
+        const lu = await S.lireFichier(fichier('x.MD', S.avecMentions(SKILL(), 'cartouche', NOM.cartouche)));
+        expect([lu.ok, lu.section, lu.origine, lu.texte]).toEqual([true, 'cartouche', NOM.cartouche, SKILL()]);
     });
 
     it('un skill au nom d\'un fourni, sans mention, prend la section de ce fourni', async () => {
-        const lu = await S.lireFichier(fichier('x.md', SKILL('construire-grille-de-criteres')));
+        const lu = await S.lireFichier(fichier('x.md', SKILL(NOM.grille)));
         expect(lu.section).toBe('grille');
     });
 
@@ -281,40 +297,49 @@ describe('Bibliothèque IA · lire un skill reçu (.zip de Claude ou .md)', () =
 describe('Bibliothèque IA · la case « Offrir dans la section » et l\'étoile « Par défaut »', () => {
     const { S } = charger();
     const fourni = (nom) => S.trouver(nom, []);
-    const copieGrille = S.creerCopie(fourni('construire-grille-de-criteres'), []);
+    const copieGrille = S.creerCopie(fourni(NOM.grille), []);
     const biblio = [copieGrille];
     const cles = (liste) => liste.map((s) => s.cle);
 
     it('sans réglage, tout est offert et le fourni est présélectionné', () => {
-        expect(cles(S.offerts('grille', biblio, null))).toEqual(['construire-grille-de-criteres', copieGrille.id]);
-        expect(S.parDefaut('grille', biblio, null)).toBe('construire-grille-de-criteres');
-        expect(cles(S.offerts('pratique', biblio, null))).toEqual(['accompagner-pratique-de-notation']);
+        expect(cles(S.offerts('grille', biblio, null))).toEqual([NOM.grille, copieGrille.id]);
+        expect(S.parDefaut('grille', biblio, null)).toBe(NOM.grille);
+        expect(cles(S.offerts('pratique', biblio, null))).toEqual([NOM.pratique]);
     });
 
     it('le menu d\'une section = ses skills cochés, et seulement les siens', () => {
-        const r = S.reglerOffre(null, 'construire-grille-de-criteres', false);
+        const r = S.reglerOffre(null, NOM.grille, false);
         expect(cles(S.offerts('grille', biblio, r))).toEqual([copieGrille.id]);
-        expect(cles(S.offerts('echelle', biblio, r))).toEqual(['construire-echelle-de-performance']);
-        expect(cles(S.offerts('grille', biblio, S.reglerOffre(r, 'construire-grille-de-criteres', true)))).toEqual(['construire-grille-de-criteres', copieGrille.id]);
+        expect(cles(S.offerts('echelle', biblio, r))).toEqual([NOM.echelle]);
+        expect(cles(S.offerts('grille', biblio, S.reglerOffre(r, NOM.grille, true)))).toEqual([NOM.grille, copieGrille.id]);
         const rien = S.reglerOffre(r, copieGrille.id, false);
         expect(S.offerts('grille', biblio, rien)).toEqual([]);
         expect(S.parDefaut('grille', biblio, rien)).toBe(null);
     });
 
+    it('un skill fourni renommé garde la case et l\'étoile réglées sous son ancien nom', () => {
+        const { S: s, win } = charger();
+        Object.assign(win.SkillsFournis.find((f) => f.section === 'grille'), { nom: 'grille-neuve', anciensNoms: ['grille-d-avant'] });
+        const avant = { nonOfferts: { 'grille-d-avant': true }, parDefaut: { grille: 'grille-d-avant' } };
+        expect(s.estOffert('grille-neuve', avant)).toBe(false);
+        expect(s.reglerOffre(avant, 'grille-neuve', true)).toEqual({ nonOfferts: {}, parDefaut: { grille: 'grille-neuve' } });
+        expect(avant.nonOfferts).toEqual({ 'grille-d-avant': true });
+    });
+
     it('UNE étoile par section : la nouvelle remplace l\'ancienne, les autres sections gardent la leur', () => {
         let r = S.reglerParDefaut(null, 'grille', copieGrille.id);
         expect(S.parDefaut('grille', biblio, r)).toBe(copieGrille.id);
-        r = S.reglerParDefaut(r, 'echelle', 'construire-echelle-de-performance');
-        r = S.reglerParDefaut(r, 'grille', 'construire-grille-de-criteres');
-        expect(r.parDefaut).toEqual({ grille: 'construire-grille-de-criteres', echelle: 'construire-echelle-de-performance' });
+        r = S.reglerParDefaut(r, 'echelle', NOM.echelle);
+        r = S.reglerParDefaut(r, 'grille', NOM.grille);
+        expect(r.parDefaut).toEqual({ grille: NOM.grille, echelle: NOM.echelle });
         const etoiles = S.catalogue(biblio).filter((s) => S.parDefaut(s.section, biblio, r) === s.cle);
         expect(etoiles.filter((s) => s.section === 'grille').length).toBe(1);
     });
 
     it('l\'étoile d\'un skill décoché ou retiré passe au premier offert', () => {
         let r = S.reglerParDefaut(null, 'grille', copieGrille.id);
-        expect(S.parDefaut('grille', biblio, S.reglerOffre(r, copieGrille.id, false))).toBe('construire-grille-de-criteres');
-        expect(S.parDefaut('grille', [], r)).toBe('construire-grille-de-criteres');
+        expect(S.parDefaut('grille', biblio, S.reglerOffre(r, copieGrille.id, false))).toBe(NOM.grille);
+        expect(S.parDefaut('grille', [], r)).toBe(NOM.grille);
         r = S.oublier(S.reglerOffre(r, copieGrille.id, false), copieGrille.id);
         expect(r).toEqual({ nonOfferts: {}, parDefaut: {} });
     });
@@ -332,41 +357,41 @@ describe('Bibliothèque IA · « Garder une copie » et le catalogue', () => {
     const { S } = charger();
 
     it('la copie porte un nom neuf, dit d\'où elle vient, et son texte ne diffère que par la ligne `name:`', () => {
-        const source = S.trouver('accompagner-pratique-de-notation', []);
+        const source = S.trouver(NOM.pratique, []);
         const copie = S.creerCopie(source, []);
-        expect(copie.nom).toBe('accompagner-pratique-de-notation-copie');
-        expect([copie.origine, copie.modifieAPartirDe, copie.section]).toEqual(['copie', 'accompagner-pratique-de-notation', 'pratique']);
+        expect(copie.nom).toBe(`${NOM.pratique}-copie`);
+        expect([copie.origine, copie.modifieAPartirDe, copie.section]).toEqual(['copie', NOM.pratique, 'pratique']);
         expect(copie.id).toMatch(/^SKILL_/);
         expect(S.lireFrontmatter(copie.texte).nom).toBe(copie.nom);
         expect(copie.texte.split('\n').slice(2)).toEqual(source.texte.split('\n').slice(2));
         const seconde = S.creerCopie(source, [copie]);
-        expect(seconde.nom).toBe('accompagner-pratique-de-notation-copie-2');
+        expect(seconde.nom).toBe(`${NOM.pratique}-copie-2`);
         expect(seconde.id).not.toBe(copie.id);
     });
 
     it('la copie d\'une copie garde l\'origine première, et son nom reste un nom de skill valide', () => {
-        const copie = S.creerCopie(S.trouver('construire-cartouche-de-retroaction', []), []);
+        const copie = S.creerCopie(S.trouver(NOM.cartouche, []), []);
         const copie2 = S.creerCopie(S.trouver(copie.id, [copie]), [copie]);
-        expect(copie2.modifieAPartirDe).toBe('construire-cartouche-de-retroaction');
+        expect(copie2.modifieAPartirDe).toBe(NOM.cartouche);
         const long = { nom: 'x'.repeat(64), description: 'd', section: 'grille', texte: SKILL('x'.repeat(64)) };
         expect(S.validerTexte(S.creerCopie(long, []).texte).ok).toBe(true);
     });
 
     it('le catalogue : les fournis d\'abord, puis la bibliothèque dans l\'ordre de la chaîne ; une entrée abîmée est ignorée', () => {
-        const c = S.creerCopie(S.trouver('construire-cartouche-de-retroaction', []), []);
+        const c = S.creerCopie(S.trouver(NOM.cartouche, []), []);
         const p = S.creerRecu({ nom: 'recu', description: 'd', texte: SKILL('recu'), origine: null }, 'pratique');
         const liste = S.catalogue([c, null, { id: 3 }, { id: 'X', texte: 't', section: 'ailleurs' }, p]);
         expect(liste.map((s) => [s.nom, s.fourni])).toEqual([
-            ...FOURNIS.map((f) => [f.nom, true]), ['recu', false], ['construire-cartouche-de-retroaction-copie', false]
+            ...FOURNIS.map((f) => [f.nom, true]), ['recu', false], [`${NOM.cartouche}-copie`, false]
         ]);
         expect(liste[FOURNIS.length].origine).toBe('recu');
     });
 
     it('les fournis ne sont jamais écrits dans le stockage', async () => {
         const banc = charger();
-        const copie = banc.S.creerCopie(banc.S.trouver('construire-grille-de-criteres', []), []);
+        const copie = banc.S.creerCopie(banc.S.trouver(NOM.grille, []), []);
         await banc.S.modifierBibliotheque((liste) => liste.concat([copie]), 'essai');
-        expect(banc.magasin.get('bibliothequeSkillsIA').map((s) => s.nom)).toEqual(['construire-grille-de-criteres-copie']);
+        expect(banc.magasin.get('bibliothequeSkillsIA').map((s) => s.nom)).toEqual([`${NOM.grille}-copie`]);
         expect(banc.annonces).toEqual([['bibliothequeSkillsIA', 'essai']]);
     });
 });
@@ -385,24 +410,24 @@ describe('Bibliothèque IA · « Pour Claude (.zip) »', () => {
 
     it('le geste télécharge « <nom>.zip » et dit le mot validé', async () => {
         const { S, dits, telecharges } = charger();
-        expect(await S.telechargerZip(S.trouver('accompagner-pratique-de-notation', []))).toBe(true);
-        expect(telecharges.map((t) => t.nom)).toEqual(['accompagner-pratique-de-notation.zip']);
+        expect(await S.telechargerZip(S.trouver(NOM.pratique, []))).toBe(true);
+        expect(telecharges.map((t) => t.nom)).toEqual([`${NOM.pratique}.zip`]);
         expect(dits).toEqual([['succes', 'Fichier téléchargé : importe-le dans tes skills de Claude.']]);
     });
 
     it('sans JSZip, rien ne se télécharge et l\'échec se dit par une notification, sans exception', async () => {
         const { S, dits, telecharges } = charger({ sansJSZip: true });
-        expect(await S.telechargerZip(S.trouver('accompagner-pratique-de-notation', []))).toBe(false);
+        expect(await S.telechargerZip(S.trouver(NOM.pratique, []))).toBe(false);
         expect(telecharges).toEqual([]);
         expect(dits).toEqual([['erreur', 'Le fichier n\'a pas pu être préparé.']]);
     });
 
     it('le zip d\'une copie se relit par l\'import : même texte, même section, même origine', async () => {
         const { S } = charger();
-        const copie = S.creerCopie(S.trouver('construire-grille-de-criteres', []), []);
+        const copie = S.creerCopie(S.trouver(NOM.grille, []), []);
         const blob = await S.construireZip(S.trouver(copie.id, [copie]));
         const lu = await S.lireFichier(fichier(copie.nom + '.zip', Buffer.from(await blob.arrayBuffer())));
-        expect([lu.ok, lu.nom, lu.section, lu.origine]).toEqual([true, copie.nom, 'grille', 'construire-grille-de-criteres']);
+        expect([lu.ok, lu.nom, lu.section, lu.origine]).toEqual([true, copie.nom, 'grille', NOM.grille]);
         expect(lu.texte).toBe(copie.texte);
     });
 });
@@ -410,7 +435,7 @@ describe('Bibliothèque IA · « Pour Claude (.zip) »', () => {
 describe('Bibliothèque IA · « Pour une autre IA (copier le texte) »', () => {
     const MOT = 'Texte copié : colle-le au début d\'une conversation avec ton IA.';
     const ref = reference(FOURNIS[0]);
-    const pratique = (S) => S.trouver('accompagner-pratique-de-notation', []);
+    const pratique = (S) => S.trouver(NOM.pratique, []);
 
     it('le presse-papier reçoit le texte de référence et le mot validé se dit', async () => {
         const { S, dits, colles } = charger({ presse: (t, c) => { c.push(['clipboard', t]); return Promise.resolve(); } });
@@ -498,22 +523,22 @@ describe('Bibliothèque IA · les zones de section', () => {
 
     it('avec deux skills offerts, la zone porte un menu, le skill par défaut présélectionné ; les gestes remettent celui du menu', async () => {
         const depart = charger();
-        const copie = depart.S.creerCopie(depart.S.trouver('construire-grille-de-criteres', []), []);
+        const copie = depart.S.creerCopie(depart.S.trouver(NOM.grille, []), []);
         const banc = charger({ ecrans: true, magasin: { bibliothequeSkillsIA: [copie], reglagesSkillsIA: { nonOfferts: {}, parDefaut: { grille: copie.id } } } });
         const zone = banc.B.zoneHTML('grille');
         expect([...zone.matchAll(/<option value="([^"]+)"( selected)?>([^<]+)</g)].map((m) => [m[1], !!m[2], m[3]])).toEqual([
-            ['construire-grille-de-criteres', false, 'construire-grille-de-criteres'],
-            [copie.id, true, 'construire-grille-de-criteres-copie']
+            [NOM.grille, false, NOM.grille],
+            [copie.id, true, `${NOM.grille}-copie`]
         ]);
         expect(zone).toContain('data-on-change="BibliothequeIA.choisirDansSection" data-param="grille"');
         await banc.B.zipDeLaSection('grille');
-        banc.B.choisirDansSection('grille', { value: 'construire-grille-de-criteres' });
+        banc.B.choisirDansSection('grille', { value: NOM.grille });
         await banc.B.zipDeLaSection('grille');
-        expect(banc.telecharges.map((t) => t.nom)).toEqual(['construire-grille-de-criteres-copie.zip', 'construire-grille-de-criteres.zip']);
+        expect(banc.telecharges.map((t) => t.nom)).toEqual([`${NOM.grille}-copie.zip`, `${NOM.grille}.zip`]);
     });
 
     it('une section qui n\'offre plus rien cache sa zone, et ses gestes ne remettent rien', async () => {
-        const banc = charger({ ecrans: true, magasin: { reglagesSkillsIA: { nonOfferts: { 'construire-echelle-de-performance': true }, parDefaut: {} } } });
+        const banc = charger({ ecrans: true, magasin: { reglagesSkillsIA: { nonOfferts: { [NOM.echelle]: true }, parDefaut: {} } } });
         expect(banc.B.zoneHTML('echelle')).toBe('<div class="accueil-skill-ia accueil-skill-ia--vue-simple" data-zone-skills-ia="echelle" hidden></div>');
         expect(await banc.B.zipDeLaSection('echelle')).toBe(false);
         expect(banc.telecharges).toEqual([]);

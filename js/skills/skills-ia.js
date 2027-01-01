@@ -100,6 +100,16 @@ var SECTIONS = [
         recoit: 'Rien d\'obligatoire : tes consignes actuelles, si tu en as.',
         remet: 'Un texte en trois parties : objectif, tâche et détails.',
         importe: 'Conception › Productions, dans la fiche de la production : « Coller mes consignes ». Aussi dans l\'accueil, à l\'étape « Tes consignes » de « Préparer une production ».'
+    },
+    // 31 déc. 2026 : hors de la chaîne, et sans import. Aucune page de Luciole n'a de zone pour elle (`sansZone`) : ses skills se
+    // prennent dans Conception › Skills IA. Mots PROPOSÉS.
+    {
+        cle: 'plan-de-cours', nom: 'Plan de cours', sansZone: true,
+        titre: 'Vérifier ton plan de cours avec une IA',
+        phrase: 'Ce guide t\'accompagne avec l\'IA de ton choix : une question à la fois, elle t\'aide à vérifier si ton plan de cours respecte les textes qui l\'encadrent. Il ne contient aucune de tes données.',
+        recoit: 'Ton plan de cours actuel et les textes de ton collège : devis, plan-cadre, politiques d\'évaluation.',
+        remet: 'La liste des écarts, puis des corrections si tu en demandes.',
+        importe: 'Rien à importer dans Luciole : tu reportes les corrections dans ton plan de cours.'
     }
 ];
 
@@ -280,23 +290,36 @@ function renommer(texte, nom) {
    LE CATALOGUE ET LES RÉGLAGES (fonctions pures : la bibliothèque et les réglages sont reçus)
    =============================== */
 
+/** Les anciens noms des skills fournis renommés, vers leur nom d'aujourd'hui. */
+function _nomsActuels() {
+    var noms = {};
+    _fournis().forEach(function(f) { (f.anciensNoms || []).forEach(function(n) { noms[n] = f.nom; }); });
+    return noms;
+}
+
+/** Des réglages lisibles. Ce qui a été réglé sous l'ancien nom d'un skill fourni vaut pour son nom actuel. */
 function _reglagesSains(r) {
     r = (r && typeof r === 'object' && !Array.isArray(r)) ? r : {};
-    return {
-        nonOfferts: (r.nonOfferts && typeof r.nonOfferts === 'object') ? r.nonOfferts : {},
-        parDefaut: (r.parDefaut && typeof r.parDefaut === 'object') ? r.parDefaut : {}
-    };
+    var noms = _nomsActuels();
+    var actuel = function(cle) { return noms[cle] || cle; };
+    var nonOfferts = {};
+    var parDefautLus = {};
+    var n = (r.nonOfferts && typeof r.nonOfferts === 'object') ? r.nonOfferts : {};
+    var p = (r.parDefaut && typeof r.parDefaut === 'object') ? r.parDefaut : {};
+    Object.keys(n).forEach(function(cle) { nonOfferts[actuel(cle)] = n[cle]; });
+    Object.keys(p).forEach(function(section) { parDefautLus[section] = actuel(p[section]); });
+    return { nonOfferts: nonOfferts, parDefaut: parDefautLus };
 }
 
 /**
  * Tous les skills, sous une même forme : les fournis d'abord (ordre de la chaîne), puis ceux de la
  * bibliothèque (ordre de la chaîne, puis d'arrivée).
- * @returns {Array<{cle, nom, description, section, texte, fourni: boolean, origine?, modifieAPartirDe?}>}
+ * @returns {Array<{cle, nom, description, section, texte, fourni: boolean, aLEssai?: boolean, origine?, modifieAPartirDe?}>}
  */
 function catalogue(bibliotheque) {
     var liste = _fournis().map(function(s) {
         var f = lireFrontmatter(s.texte);
-        return { cle: s.nom, nom: s.nom, description: f.ok ? f.description : '', section: s.section, texte: s.texte, fourni: true };
+        return { cle: s.nom, nom: s.nom, description: f.ok ? f.description : '', section: s.section, texte: s.texte, fourni: true, aLEssai: s.aLEssai === true };
     });
     var siens = (Array.isArray(bibliotheque) ? bibliotheque : []).filter(function(s) {
         return s && typeof s.id === 'string' && typeof s.texte === 'string' && _section(s.section);
@@ -428,7 +451,7 @@ function _lu(texte) {
     // La section d'un skill qui porte le nom d'un fourni et ne dit rien est celle de ce fourni.
     var section = v.section;
     if (!section) {
-        _fournis().forEach(function(f) { if (f.nom === v.nom || f.nom === v.origine) section = f.section; });
+        _fournis().forEach(function(f) { if ([f.nom].concat(f.anciensNoms || []).some(function(n) { return n === v.nom || n === v.origine; })) section = f.section; });
     }
     var propre = sansMentions(texte);
     var p = lireFrontmatter(propre);
