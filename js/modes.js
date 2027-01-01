@@ -1948,19 +1948,18 @@ function _suivreLAppareil() {
     var requete = window.matchMedia('(prefers-color-scheme: dark)');
     if (typeof requete.addEventListener !== 'function') return;
     _appareilSuivi = requete;
-    requete.addEventListener('change', function() { if (estThemeAuto()) _montrerTheme(estModeClair()); });
+    requete.addEventListener('change', function() { if (estThemeAuto()) _montrerTheme(estModeClair(), true); });
 }
 
 /** Le thème à l'écran : la classe du body, les trois choix des Réglages, le bouton de l'en-tête, l'avis aux modules. */
-function _montrerTheme(clair) {
-    var change = document.body.classList.contains('mode-clair') !== !!clair;
+function _montrerTheme(clair, annoncer) {
     document.body.classList.toggle('mode-clair', !!clair);
     var auto = estThemeAuto();
     var choix = { 'radio-mode-clair': !auto && !!clair, 'radio-mode-sombre': !auto && !clair, 'radio-mode-auto': auto };
     Object.keys(choix).forEach(function(id) { var r = document.getElementById(id); if (r) r.checked = choix[id]; });
     _syncBtnThemeNav();
     // Note : ne PAS dispatcher 'modeChanged' ici — réservé au changement Normal/Anonyme/Démo
-    if (change) window.dispatchEvent(new CustomEvent('themeChanged', { detail: { clair: !!clair } }));
+    if (annoncer) window.dispatchEvent(new CustomEvent('themeChanged', { detail: { clair: !!clair } }));
 }
 
 /** Choisit « Automatique (comme l'appareil) » : le thème suit l'appareil dès maintenant. */
@@ -1968,7 +1967,7 @@ function definirThemeAuto() {
     definirPreference('themeAuto', true);
     var clair = estModeClair();
     definirPreference('modeClair', clair);
-    _montrerTheme(clair);
+    _montrerTheme(clair, true);
 }
 
 /**
@@ -1978,7 +1977,7 @@ function definirThemeAuto() {
 function definirTheme(clair) {
     if (estThemeAuto()) definirPreference('themeAuto', false);
     definirPreference('modeClair', !!clair);
-    _montrerTheme(!!clair);
+    _montrerTheme(!!clair, true);
 }
 
 /**
@@ -1995,7 +1994,7 @@ function basculerTheme() {
  */
 function _syncBtnThemeNav() {
     var bouton = document.getElementById('btn-toggle-theme-nav');
-    var clair = document.body.classList.contains('mode-clair');
+    var clair = estModeClair();
     // Un espace de services d'aide n'a pas la bande du groupe : sa ligne du menu garde son mot.
     var mot = document.getElementById('btn-toggle-theme-mot');
     if (mot) mot.textContent = clair ? 'Mode sombre' : 'Mode clair';
