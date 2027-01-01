@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
-import { suitDansLaFonction } from './_helpers/tranche.js';
+import { suitDansLaFonction, blocEquilibre } from './_helpers/tranche.js';
 
 // =======================================================================
 // SIMPLIFICATION DU MODULE ALIGNEMENT — 7 août 2026 (soir)
@@ -201,9 +201,8 @@ describe('ablation · le planificateur navigue, il ne redouble plus la carte', (
         // Celle-ci reste une lecture de source — il n'y a pas de géométrie
         // observable dans le bac à sable. Elle est ancrée sur l'APPEL et non
         // sur le nom de la fonction, et le break-test la fait bien rougir.
-        expect(sourceCarte).toMatch(
-            /function cadrerSurSequence\(seqId\) \{[\s\S]{0,300}centrerVueSurSequence\(seqId\);/
-        );
+        // #616 : l'appel est cherché DANS le corps de la fonction, plus « à 300 caractères » de son nom.
+        expect(blocEquilibre(sourceCarte, 'function cadrerSurSequence(seqId) {')).toContain('centrerVueSurSequence(seqId);');
     });
 
     it('« actif » suit la SÉLECTION du canevas — une seule notion partagée', () => {

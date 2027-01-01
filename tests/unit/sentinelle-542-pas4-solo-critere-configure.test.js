@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { blocEquilibre } from './_helpers/tranche.js';
 
 // SENTINELLE #542 lot 3, pas 4 — LE SOLO D'UN CRITÈRE SE LIT, IL NE SE DEVINE
 // PLUS DEPUIS SON NOM.
@@ -78,8 +79,8 @@ describe('#542 pas 4 · le SOLO d\'un critère vient du champ configuré', () =>
 
         // `type` passe par le dérivateur, qui lit lui aussi `niveauSOLO`.
         expect(code, '`type` ne passe plus par le dérivateur').toMatch(/type:\s*typeCritereSelonSOLO\(/);
-        expect(code, 'le dérivateur ne lit pas `niveauSOLO`')
-            .toMatch(/function\s+typeCritereSelonSOLO[\s\S]{0,400}niveauSOLO/);
+        expect(blocEquilibre(code, /function\s+typeCritereSelonSOLO\b/), 'le dérivateur ne lit pas `niveauSOLO`')
+            .toContain('niveauSOLO');   // #616 : dans le corps de la fonction, plus une distance
     });
 
     it('4. le défaut « multistructurel » est le MÊME que celui de calculerIPB', () => {
@@ -133,7 +134,8 @@ describe('#542 pas 4 · le SOLO d\'un critère vient du champ configuré', () =>
         // ⮕ ET SES PLAGES AVEC, sans quoi le catalogue ne servirait à rien : un
         // code de niveau seul ne dit ni à quel pourcentage il correspond, ni ce
         // qu'il signifie.
-        const bloc = (code.match(/echelles:\s*\(echelles[\s\S]{0,900}/) || [''])[0];
+        // #616 : le bloc est l'argument du `.map(…)` qui construit le catalogue, plus « 900 caractères ».
+        const bloc = blocEquilibre(code, /(?<=echelles:\s*\(echelles\s*\|\|\s*\[\]\)\.)map\(/, '(');
         for (const champ of ['min', 'max', 'niveau_solo']) {
             expect(bloc, `le catalogue n'exporte plus « ${champ} »`).toContain(champ);
         }

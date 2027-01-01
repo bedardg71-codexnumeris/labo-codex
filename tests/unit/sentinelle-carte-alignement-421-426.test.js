@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { elementHtml, texteHtml } from './_helpers/tranche.js';
 
 // =======================================================================
 // SENTINELLE — #426 le renommage · #421 la conformité du manuel (9 août 2026)
@@ -134,9 +135,9 @@ describe('#421 · le catalogue d’infobulles ne décrit que ce qui existe', () 
         // L'invariant visé — CETTE zone porte SON infobulle — est inchangé ;
         // seule la balise l'est. Sondé par attribut plutôt que par balisage
         // littéral, pour ne plus casser au prochain changement de conteneur.
-        expect(sourceIndex).toMatch(
-            /class="planif-palette-zone-label"[^>]*data-tooltip="planif-enseignement-explicite"[^>]*>[\s\S]{0,80}?Enseignement explicite/
-        );
+        // #616 : le titre est lu DANS l'étiquette, plus « à 80 caractères » de sa balise.
+        expect(texteHtml(elementHtml(sourceIndex, /class="planif-palette-zone-label"[^>]*data-tooltip="planif-enseignement-explicite"/)))
+            .toContain('Enseignement explicite');
     });
 });
 

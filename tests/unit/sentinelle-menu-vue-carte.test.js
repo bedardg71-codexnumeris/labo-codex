@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { suitDansLaFonction } from './_helpers/tranche.js';
+import { suitDansLaFonction, elementHtml } from './_helpers/tranche.js';
 
 // MENU « VUE » DE LA CARTE — lot 1 du chantier de la carte d'alignement (8 oct. 2026).
 //
@@ -62,7 +62,7 @@ describe('menu « Vue » · A — au doigt, 44 px', () => {
     });
 
     it('les pastilles de fond du menu sont celles qui montent déjà à 44 px (#568)', () => {
-        expect(html).toMatch(/id="planif-fond-swatches"[\s\S]{0,200}class="travaux-fond-swatch"/);
+        expect(elementHtml(html, 'id="planif-fond-swatches"')).toContain('class="travaux-fond-swatch"');   // #616 : dans le conteneur, plus une distance
         expect(grossier).toMatch(/\.travaux-fond-swatch\s*\{[^}]*width:\s*44px;\s*height:\s*44px/);
     });
 });

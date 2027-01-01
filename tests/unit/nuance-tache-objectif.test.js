@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { blocEnglobant } from './_helpers/tranche.js';
 
 // Nuance tâche / objectif dans le gabarit des productions (15 août 2026).
 //
@@ -74,10 +75,11 @@ describe('nuance tâche/objectif — câblage du champ « Détail de la tâche �
         // HTML posé après coup.
         const source = readFileSync(
             path.join(racine, 'js', 'productions.js'), 'utf8');
-        const entree = source.match(/champId: 'productionDetailTache'[\s\S]{0,600}?\}/);
-        expect(entree, 'bloc ancré productionDetailTache trouvé').toBeTruthy();
-        expect(entree[0]).toContain("tooltip: 'cn-prod-detail-tache'");
-        expect(entree[0], 'la fiche « i » est partie (2 déc. 2026)').not.toContain('aide:');
+        // #616 : l'entrée est l'OBJET qui porte ce champ (accolades équilibrées), plus « 600
+        // caractères jusqu'à la première accolade ». Un champ absent jette.
+        const entree = blocEnglobant(source, "champId: 'productionDetailTache'");
+        expect(entree).toContain("tooltip: 'cn-prod-detail-tache'");
+        expect(entree, 'la fiche « i » est partie (2 déc. 2026)').not.toContain('aide:');
 
         // Et le rendu les pose réellement dans le DOM.
         expect(source).toContain('data-tooltip="${echapperHtml(a.tooltip)}"');

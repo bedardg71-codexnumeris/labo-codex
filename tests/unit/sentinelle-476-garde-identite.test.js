@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chargerScript } from './_helpers/charger-script.js';
+import { suitDansLaFonction, blocsEquilibres, blocEquilibre } from './_helpers/tranche.js';
 
 // SENTINELLE — #476 volet 1 · UN DEUXIÈME « AJOUTER À MA SÉLECTION » REFUSE,
 // ET LE DIT.
@@ -338,20 +339,30 @@ describe('CO-24 · nommerCopie', () => {
         // original de l'utilisateur, la licence de la source n'a plus cours.
         // Elle vivait en cinq exemplaires, un par famille ; elle vit ici.
         const src = lire('bibliotheque-ui.js');
-        expect(src, 'le moteur ne retire plus les métadonnées de partage')
-            .toMatch(/delete copie\.metadata_cc;[\s\S]{0,80}delete copie\.auteurOriginal;/);
+        // #616 : les deux retraits sont cherchés, dans l'ordre, DANS LE CORPS DU MOTEUR — plus « à 80
+        // caractères » l'un de l'autre n'importe où dans le fichier (une autre fonction porte la même paire :
+        // au break-test du 1er janv. 2027, elle gardait le banc vert avec le moteur défait).
+        const moteur = blocEquilibre(src, 'BibliothequeUI.dupliquerVersBibliotheque = async function (d) {');
+        expect(suitDansLaFonction(moteur, 'delete copie.metadata_cc;', 'delete copie.auteurOriginal;'), 'le moteur ne retire plus les métadonnées de partage')
+            .toBe(true);
         expect(src, 'le moteur ne désarme plus le drapeau démo de la copie')
             .toMatch(/copie\.isDemo = false;/);
 
-        for (const [fichier, motif] of Object.entries({
-            'grilles.js': /dupliquerVersBibliotheque\(\{[\s\S]{0,200}prefixeId: 'GRILLE_'/,
-            'echelles.js': /dupliquerVersBibliotheque\(\{[\s\S]{0,200}prefixeId: 'ECH_'/,
-            'cartouches.js': /dupliquerVersBibliotheque\(\{[\s\S]{0,200}prefixeId: 'CART_'/,
-            'productions-bibliotheque-ui.js': /dupliquerVersBibliotheque\(\{[\s\S]{0,200}prefixeId: 'PROD_'/,
-            'pratiques-gestion.js': /dupliquerVersBibliotheque\(\{[\s\S]{0,200}prefixeId: 'pratique_'/
+        // #616 : le préfixe est cherché DANS l'argument de l'appel (parenthèses équilibrées), plus
+        // « à 200 caractères » de son ouverture.
+        for (const [fichier, prefixe] of Object.entries({
+            'grilles.js': 'GRILLE_',
+            'echelles.js': 'ECH_',
+            'cartouches.js': 'CART_',
+            'productions-bibliotheque-ui.js': 'PROD_',
+            'pratiques-gestion.js': 'pratique_'
         })) {
-            expect(lire(fichier), `${fichier} : n'appelle pas le moteur partagé de bibliothèque`)
-                .toMatch(motif);
+            const source = lire(fichier);
+            expect(source, `${fichier} : n'appelle pas le moteur partagé de bibliothèque`).toContain('dupliquerVersBibliotheque({');
+            expect(
+                blocsEquilibres(source, 'dupliquerVersBibliotheque({', '(').some((appel) => appel.includes(`prefixeId: '${prefixe}'`)),
+                `${fichier} : n'appelle pas le moteur partagé de bibliothèque avec le préfixe « ${prefixe} »`
+            ).toBe(true);
         }
 
         // Et la voie bibliothèque ne refait plus le retrait chez elle : s'il y

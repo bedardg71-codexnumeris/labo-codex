@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tranche, position } from './_helpers/tranche.js';
+import { tranche, position, blocYaml } from './_helpers/tranche.js';
 
 // SENTINELLE-CLIQUET — 23 AOÛT 2026 · L'OPTIMISATION DE LA CI NE DOIT PAS
 // CRÉER D'ANGLE MORT.
@@ -146,7 +146,7 @@ describe('CI · le `paths-ignore` du workflow ne masque aucun test', () => {
     it('l\'ancre YAML est réutilisée par `pull_request` (une seule liste, pas deux)', () => {
         // Deux listes qui divergent, c'est la porte ouverte à un `push` ignoré
         // et une `pull_request` déclenchée — ou l'inverse, en silence.
-        expect(workflow).toMatch(/pull_request:[\s\S]{0,120}paths-ignore: \*doc/);
+        expect(blocYaml(workflow, 'pull_request')).toMatch(/^\s*paths-ignore: \*doc\s*$/m);   // #616 : sous la clé, plus une distance
     });
 
     it('AUCUN test ne LIT un chemin déclaré dans `paths-ignore`', () => {

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { suitDansLaFonction } from './_helpers/tranche.js';
 
 // =======================================================================
 // SENTINELLE — on ne révèle PAS un `.u-hide` avec `style.display`
@@ -49,6 +50,10 @@ const BOUTONS = [
     { fichier: ['js', 'trimestre-v2-groupes-cours.js'], id: 'v2-btnSupprimerGroupeCours' }
 ];
 
+/** `const nom = document.getElementById('id');` — la liaison d'un bouton à un nom, et les noms qu'un fichier lui donne. */
+const liaison = (nom, id) => new RegExp('(?:const|let|var) ' + nom + " = document\\.getElementById\\('" + id + "'\\);");
+const nomsLies = (src, id) => [...new Set([...src.matchAll(new RegExp(liaison('(\\w+)', id).source, 'g'))].map((m) => m[1]))];
+
 describe('révéler un élément `.u-hide` — classList, jamais style.display', () => {
 
     it('C · la prémisse tient : `.u-hide` est bien en !important', () => {
@@ -65,11 +70,13 @@ describe('révéler un élément `.u-hide` — classList, jamais style.display',
         it(`A · ${nom} révèle ${id} par classList.remove('u-hide')`, () => {
             const src = lire(...fichier);
             // Au moins un site retire réellement la classe pour ce bouton.
-            const motif = new RegExp(
-                "getElementById\\('" + id + "'\\)[\\s\\S]{0,600}?classList\\.remove\\('u-hide'\\)"
-            );
+            // #616 : le bouton est lié à un nom, et c'est CE nom qui perd la classe, dans la même
+            // fonction — plus « à 600 caractères » de l'identifiant (où un autre élément pouvait répondre).
             if (revele) expect(revele(src), 'le point unique révèle par classList, et il est appelé').toBe(true);
-            else expect(src).toMatch(motif);
+            else {
+                expect(nomsLies(src, id).length, `${id} n'est plus lié à un nom`).toBeGreaterThan(0);
+                expect(nomsLies(src, id).some((n) => suitDansLaFonction(src, liaison(n, id), n + ".classList.remove('u-hide')"))).toBe(true);
+            }
         });
 
         it(`B · ${nom} ne prétend PAS révéler ${id} par style.display`, () => {
@@ -78,10 +85,12 @@ describe('révéler un élément `.u-hide` — classList, jamais style.display',
             // sentinelle qui trouve sa cible dans sa propre explication ne prouve
             // rien (le piège de la sous-chaîne, quatre fois le 10 août).
             const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-            const motif = new RegExp(
-                "getElementById\\('" + id + "'\\)[\\s\\S]{0,200}?\\.style\\.display\\s*="
-            );
-            expect(code).not.toMatch(motif);
+            // #616 : ni en chaîne directe sur l'élément, ni par le nom qui le porte dans la même
+            // fonction — plus « à 200 caractères » de l'identifiant.
+            expect(code).not.toMatch(new RegExp("getElementById\\('" + id + "'\\)\\??\\.style\\.display\\s*="));
+            for (const n of nomsLies(code, id)) {
+                expect(suitDansLaFonction(code, liaison(n, id), new RegExp('\\b' + n + '\\??\\.style\\.display\\s*=')), n + '.style.display').toBe(false);
+            }
         });
     });
 
