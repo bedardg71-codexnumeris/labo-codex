@@ -55,3 +55,9 @@ La source est tarie, le stock n'est pas réparé : un trimestre clos de la 1.293
 - `codex-garde-les-images-des-modeles` : banc accordé (magasin de fichiers en mémoire, le WebKit d'essai refuse un Blob dans IndexedDB). Rouge sans le correctif du constat B, vérifié sous Chromium.
 - Dans le nuage, sur le correctif : Vitest entier vert ; WebKit de Linux, 51 essais verts (`reserve-hors-ligne-lot-a` et `-lot-b`, `un-seul-onglet`, `effacer-luciole-de-cet-appareil`, `codex-garde-les-images-des-modeles`, `bandeau-maj-chargement`, `codex-ouverture-interrompue`).
 - À REFAIRE SUR LE MAC, de zéro : Vitest (point 2), la liste courte entière (point 3), puis le verdict (point 4). Pas vérifié dans le vrai Safari ni sur iPad.
+
+## Ajouts après le tour de reconnaissance (point 3 ter)
+
+- `chargeur-apres-la-base-1-294`, essai « base qui répond après load » : banc accordé (326e4282b). Il guettait un `load` déjà passé, la base n'étant demandée qu'une fois le verrou obtenu. Aucun fichier servi changé.
+- DEMANDE 450 JOINTE (choix de Grégoire sur une carte, 1er janv. 19 h 15) : deux onglets de Labo › Bilan changent de nom (« Réponses reçues », « Rapport du questionnaire ») et deux phrases de l'Aide. Sans ligne aux Nouvelles. Bancs à rejouer d'abord : `appreciation-enseignement-2026-12-24`, `appreciation-comparaison-2027-01-01`, `bilan-reflexif-import-csv-1054`.
+- Build neuf ; Vitest entier vert dans le nuage. Le verdict repart de zéro sur le sommet que le fil d'assemblage nommera.
