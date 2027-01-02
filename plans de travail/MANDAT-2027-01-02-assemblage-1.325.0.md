@@ -2,7 +2,7 @@
 
 Écrit le 2 janv. 2027 (Toronto) par le fil « Assembler la version 1.325 » (Opus). Réunion, release et Vitest faits dans le nuage.
 
-FUSION ET MISE EN LIGNE : approuvées par Grégoire le 2 janv. 2027, 11 h 24, SI SAFARI EST VERT et après la 1.324.0 ; un échec nouveau arrête tout. Elles se font par le fil, pas par la session du Mac. Nouvelles validées par Grégoire le 2 janv. 2027, 10 h 56.
+FUSION ET MISE EN LIGNE : approuvées par Grégoire le 2 janv. 2027, 11 h 24, SI SAFARI EST VERT et après la 1.324.0 ; un échec nouveau arrête tout. Elles se font par le fil, pas par la session du Mac. Nouvelles validées par Grégoire le 2 janv. 2027, 10 h 56. Deux lignes venues après (455, 456) : à valider. Sa mise en ligne conditionnelle est antérieure à ces deux demandes ; il les a jointes à 14 h 43.
 
 ⚠ NE PAS LANCER avant que la 1.323.0, puis la 1.324.0, soient en ligne, que l'assemblage soit recalé sur `origin/main` et que Grégoire ait redémarré son Mac.
 
@@ -11,14 +11,14 @@ Mandat : verdict WebKit de la 1.325.0. Session de Claude Code dans le dossier du
 
 ⛔ LE GESTE DE CETTE VERSION DÉTRUIT DES DONNÉES SANS RETOUR. Ne l'essaie JAMAIS dans le Luciole de Grégoire, ni sur une copie de son codex : les bancs seulement, avec leurs données fictives.
 
-Contenu, sur `assemblage/1.325.0-2027-01-02` (sommet : le sha donné au lancement), qui part de la 1.324.0 : « Anonymiser et figer » un trimestre clos (453), les corrections de l'assemblage (voir plus bas), et la pratique de notation ouverte qui reste ouverte d'un onglet à l'autre (`js/pratiques-gestion.js`, signalé par Grégoire le 2 janv.). Ne refais ni la réunion ni la release.
+Contenu, sur `assemblage/1.325.0-2027-01-02` (sommet : le sha donné au lancement), qui part de la 1.324.0 : « Anonymiser et figer » un trimestre clos (453), les corrections de l'assemblage (voir plus bas), et la pratique de notation ouverte qui reste ouverte d'un onglet à l'autre (`js/pratiques-gestion.js`, signalé par Grégoire le 2 janv.), la pratique préparée sans liste en vue concise (455) et le calendrier sans horaire (456). Ne refais ni la réunion ni la release.
 
 1. Ouverture : comme au point 1 du mandat de la 1.320.0 (`plans de travail/MANDAT-2027-01-01-assemblage-1.320.0.md`), avec les sha de ce lancement, l'arbre `../labo-codex-1.325.0` et un redémarrage du Mac fait depuis le verdict de la 1.324.0. La 1.324.0 doit être dans `origin/main` et le sommet en descendre ; sinon, arrête-toi et dis-le.
    TROUSSEAU : même règle. N'y réponds jamais toi-même.
 
 2. Vitest entier (depuis `tests/`), vert.
 
-3. Avant le verdict, d'un trait, cette liste COURTE : `anonymiser-et-figer-2027-01-02`, `anonymiser-fusion-et-productions-2027-01-02`, `cloture-trimestre-1293`, `clore-et-alleger-un-trimestre`, `codex-question-avant-de-remplacer-2027-01-02`, `codex-1182-fusion-copie-par-copie`, `trimestre-clos-entete-et-bandeau-2026-12-28`, `pratique-restee-en-denotation-2026-12-04`, `bibliotheques-menu-1147`, `chaines-etapes-1149-lot-3b`. RIEN D'AUTRE avant le verdict. Un rouge : rejoue-le une fois ; s'il reste rouge, compare l'INSTRUCTION qui échoue contre la 1.324.0 en ligne.
+3. Avant le verdict, d'un trait, cette liste COURTE : `anonymiser-et-figer-2027-01-02`, `anonymiser-fusion-et-productions-2027-01-02`, `cloture-trimestre-1293`, `clore-et-alleger-un-trimestre`, `codex-question-avant-de-remplacer-2027-01-02`, `codex-1182-fusion-copie-par-copie`, `trimestre-clos-entete-et-bandeau-2026-12-28`, `pratique-restee-en-denotation-2026-12-04`, `bibliotheques-menu-1147`, `chaines-etapes-1149-lot-3b`, `pratique-sans-liste-2027-01-02`, `calendrier-sans-horaire-2027-01-02`. RIEN D'AUTRE avant le verdict. Un rouge : rejoue-le une fois ; s'il reste rouge, compare l'INSTRUCTION qui échoue contre la 1.324.0 en ligne.
 
 3 bis. BANC ACCORDÉ EN ROUTE : comme au point 3 bis du mandat de la 1.320.0, ajout compris.
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { chargerScript } from './_helpers/charger-script.js';
 
 // #332 — obtenirSeancesHoraire : la SSOT `groupesCours[].horaireId` fait foi.
@@ -64,4 +64,35 @@ describe('#332 · obtenirSeancesHoraire — priorité SSOT sur la copie pointeur
         expect(win.obtenirSeancesHoraire('C1')).toEqual([{ jour: 'mercredi' }]);
     });
 
+});
+
+// 2 janv. 2027 (constat de Grégoire) : `seancesHoraire_<coursId>` ne porte pas de trimestre. Un trimestre neuf sans horaire
+// resservait celui d'un trimestre passé. Il ne vaut plus que pour un trimestre d'avant 2027.
+describe('un trimestre sans horaire ne reprend pas celui d’un trimestre passé', () => {
+    const VIEUX = [{ jour: 'lundi' }, { jour: 'mardi' }, { jour: 'jeudi' }];
+    const actif = (t) => { win.obtenirTrimestreActif = () => t; };
+    beforeEach(() => { store = { seancesHoraire_C1: VIEUX }; });
+    afterEach(() => { delete win.obtenirTrimestreActif; });
+
+    it('2027, sans groupe puis avec un groupe sans horaire → aucune séance, et rien n’est effacé', () => {
+        actif({ id: 'h2027', annee: '2027' });
+        expect(win.obtenirSeancesHoraire('C1')).toEqual([]);
+        store.groupeCoursActif = { id: 'GC1' };
+        store.t1_groupesCours = [{ id: 'GC1' }];
+        expect(win.obtenirSeancesHoraire('C1')).toEqual([]);
+        expect(store.seancesHoraire_C1).toEqual(VIEUX);
+    });
+
+    it('2027 → l’horaire du trimestre même continue de servir', () => {
+        actif({ id: 'h2027', annee: 2027 });
+        store.t1_horaireHebdo = [{ jour: 'vendredi' }];
+        expect(win.obtenirSeancesHoraire('C1')).toEqual([{ jour: 'vendredi' }]);
+    });
+
+    it('un trimestre d’avant 2027, ou aucun trimestre actif → inchangé', () => {
+        for (const t of [{ id: 'h2026', annee: '2026' }, { id: 'a2025', annee: 2025 }, null]) {
+            actif(t);
+            expect(win.obtenirSeancesHoraire('C1')).toEqual(VIEUX);
+        }
+    });
 });
