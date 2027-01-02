@@ -130,3 +130,63 @@ test('une pratique ouverte pendant que la page des pratiques arrive reste ouvert
     expect(await page.evaluate(() => document.getElementById('menuPratiques').dataset.ouvert), 'le menu montre la pratique ouverte').toBe('p-saine');
     expect(erreurs).toEqual([]);
 });
+
+// 2 janv. 2027 (signalé par Grégoire, 12 h 51) : la pratique ouverte ne restait pas quand on passait d'un onglet de la
+// Conception à l'autre, alors qu'une production, une grille et une échelle restent. L'arrivée dans la page refermait la fiche.
+// BREAK-TEST (2 janv. 2027) : joué d'abord sur le code d'avant → rouge (le menu revenait à « Aucune pratique ouverte »).
+test('la pratique ouverte reste ouverte quand on passe à un autre onglet et qu\'on revient ; fermée ou retirée, elle ne revient pas', async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: 1180, height: 820 });
+    const erreurs = await espaceNeuf(page);
+    await page.evaluate((pratiques) => {
+        db.setSync(cle('pratiquesConfigurables'), (db.getSync(cle('pratiquesConfigurables'), []) || []).concat(pratiques));   // security-ok: pratiques fictives forgées par le banc
+    }, [SAINE]);
+    // L'aller-retour par les onglets ; l'arrivée dans la page part 100 ms après le clic (navigation.js).
+    const arriver = async () => {
+        await page.evaluate(() => {
+            const vraie = window.initialiserModulePratiquesMateriel;
+            window.__arrivee = false;
+            window.initialiserModulePratiquesMateriel = async function () {
+                window.initialiserModulePratiquesMateriel = vraie;
+                await vraie(); window.__arrivee = true;
+            };
+            naviguerVers('conception', 'pratiques-notation');
+        });
+        await page.waitForFunction(() => window.__arrivee === true);
+    };
+    const partir = async () => {
+        await page.evaluate(() => naviguerVers('conception', 'grille-criteres'));
+        await expect(page.locator('#conception-grille-criteres')).toBeVisible();
+    };
+    await arriver();
+    await page.locator('#menuPratiques').selectOption('p-saine');
+    await expect(page.locator('#conteneurEditionPratique')).toBeVisible();
+
+    await partir();
+    await arriver();
+    await expect(page.locator('#menuPratiques')).toHaveValue('p-saine');
+    await expect(page.locator('#conteneurEditionPratique')).toBeVisible();
+    await expect(page.locator('#accueilPratiques')).toBeHidden();
+    await expect(page.locator('#mat-titre-pratique')).toHaveText(SAINE.nom);
+
+    // Fermée par son bouton : elle ne revient pas.
+    await page.evaluate(() => fermerFichePratique());
+    await partir();
+    await arriver();
+    await expect(page.locator('#conteneurEditionPratique')).toBeHidden();
+    await expect(page.locator('#accueilPratiques')).toBeVisible();
+
+    // Ouverte, puis sortie de la sélection pendant qu'on est ailleurs : l'accueil, pas une fiche que le menu ne nomme plus.
+    await page.locator('#menuPratiques').selectOption('p-saine');
+    await expect(page.locator('#conteneurEditionPratique')).toBeVisible();
+    await partir();
+    await page.evaluate(() => {
+        const l = db.getSync(cle('pratiquesConfigurables'), []);
+        l.find(p => p.id === 'p-saine').dansBibliotheque = false;
+        db.setSync(cle('pratiquesConfigurables'), l);   // security-ok: pratique fictive forgée par le banc
+    });
+    await arriver();
+    await expect(page.locator('#conteneurEditionPratique')).toBeHidden();
+    await expect(page.locator('#accueilPratiques')).toBeVisible();
+    expect(erreurs).toEqual([]);
+});

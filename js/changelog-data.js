@@ -22,14 +22,16 @@
     var CHANGELOG = [
         {
             // 1.325 (2 janv. 2027 : demande n° 453, « Anonymiser et figer »).
-            // Titre et lignes VALIDÉS par Grégoire le 2 janv. 2027, 10 h 56 (Toronto), tels que soumis.
+            // Titre et lignes VALIDÉS par Grégoire le 2 janv. 2027, 10 h 56 (Toronto), tels que soumis ; la ligne
+            // « Correction » (la pratique qui reste ouverte) est venue après : VALIDÉE par Grégoire le 2 janv. 2027, 13 h 24.
             version: '1.325',
             couleur: 'vert',
             titre: 'Garder un trimestre clos, sans les noms',
             items: [
                 'Bibliothèque des trimestres&nbsp;: sur un trimestre clos, le menu ⋮ offre «&nbsp;Anonymiser et figer…&nbsp;». Luciole détruit les noms, les DA et les productions déposées. Les notes, les évaluations et tes commentaires restent, chaque élève sous un surnom tiré au hasard.',
                 'Ce geste ne se défait pas. Avant de le faire, vérifie combien de temps ton cégep exige de garder les noms avec les notes. Ensuite, seuls ton bilan et l’appréciation des élèves s’écrivent encore dans ce trimestre.',
-                'Tes anciens codex, tes archives et tes fichiers exportés portent encore les noms&nbsp;: mets ton codex à jour, puis supprime-les toi-même. Luciole te prévient si tu ouvres un codex qui ramènerait les noms.'
+                'Tes anciens codex, tes archives et tes fichiers exportés portent encore les noms&nbsp;: mets ton codex à jour, puis supprime-les toi-même. Luciole te prévient si tu ouvres un codex qui ramènerait les noms.',
+                'Correction&nbsp;: dans Conception, la pratique ouverte le reste quand tu passes à un autre onglet, comme une production, une grille ou une échelle.'
             ]
         },
         {
