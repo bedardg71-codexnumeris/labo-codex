@@ -102,7 +102,7 @@ test('A · « Je regarde » : la carte, les neuf bulles mot pour mot, la liseuse
         if (k === 8) a.lignes.push(['c', 'Touche « Le refaire avec ma classe », « Voir le parcours 5 », ou « Terminer »']);
         const b = await bulleA(page, k, a.lignes, 9);
         expect(b.titre, `bulle ${k + 1} : le titre`).toBe(a.titre);
-        if (k === 0) expect(b.objectif).toBe("À la fin de ce parcours, tu seras en mesure de lire où en est la compréhension d'un critère dans une production, puis d'écrire une rétroaction qui mène vers le niveau suivant.");
+        if (k === 0) expect(b.objectif).toBe("À la fin de ce parcours, tu seras en mesure de voir où se situe un résultat en fonction de sa structure, puis de préparer une rétroaction qui aidera l'étudiant·e à passer au niveau suivant.");
         if (a.production) {
             await expect.poll(async () => (await lire(page)).liseuse && (await lire(page)).liseuse.largeurImage, { message: `bulle ${k + 1} : la page est chargée` }).toBeGreaterThan(800);
             const l = (await lire(page)).liseuse;
@@ -123,7 +123,7 @@ test('A · « Je regarde » : la carte, les neuf bulles mot pour mot, la liseuse
         }
         if (k < 8) { expect((await lire(page)).boutons).toEqual(['Suivant']); await dansLaBulle(page, 'Suivant').click(); }
         else {
-            expect(b.atteint).toBe("Objectif atteint : tu es en mesure de lire où en est la compréhension d'un critère dans une production, puis d'écrire une rétroaction qui mène vers le niveau suivant.");
+            expect(b.atteint).toBe("Objectif atteint : tu es en mesure de voir où se situe un résultat en fonction de sa structure, puis de préparer une rétroaction qui aidera l'étudiant·e à passer au niveau suivant.");
             expect(b.boutons).toEqual(['Le refaire avec ma classe', 'Voir le parcours 5', 'Terminer']);
         }
     }
@@ -237,7 +237,7 @@ test('B2 · « Nous faisons » : les cinq bulles, le critère au niveau le plus 
     a = await attendues(page, 'textes', 4);
     const b5 = await bulleA(page, 4, a.lignes.concat([['c', 'Touche « Voir le parcours 5 », ou « Terminer »']]), 5);   // le moteur nomme la suite qu'il offre
     expect(b5.boutons).toEqual(['Voir le parcours 5', 'Terminer']);
-    expect(b5.atteint).toContain('Objectif atteint : tu es en mesure de lire');
+    expect(b5.atteint).toContain('Objectif atteint : tu es en mesure de voir où se situe un résultat');
     expect(await page.inputValue('#motPourEtudiant1')).toBe('Tu nommes bien les contrastes. Relie-en deux dans ta prochaine analyse.');
     expect(await page.inputValue('#retroactionFinale1'), 'la rétroaction générée reste telle quelle').toBe(genereeAvant);
     await dansLaBulle(page, 'Terminer').click();

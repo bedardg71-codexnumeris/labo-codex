@@ -40,14 +40,14 @@ aussi (choix de Claude : son texte ne tenait plus à l'écran).
 
 [1] Viser le niveau suivant
 [2] De la lecture d'une production à une rétroaction qui dit quoi faire ensuite.
-[3] À la fin de ce parcours, tu seras en mesure de lire où en est la compréhension d'un critère dans une production, puis d'écrire une rétroaction qui mène vers le niveau suivant.
-[4] Objectif atteint : tu es en mesure de lire où en est la compréhension d'un critère dans une production, puis d'écrire une rétroaction qui mène vers le niveau suivant.
+[3] À la fin de ce parcours, tu seras en mesure de voir où se situe un résultat en fonction de sa structure, puis de préparer une rétroaction qui aidera l'étudiant·e à passer au niveau suivant.
+[4] Objectif atteint : tu es en mesure de voir où se situe un résultat en fonction de sa structure, puis de préparer une rétroaction qui aidera l'étudiant·e à passer au niveau suivant.
 
 ### « Je regarde », neuf bulles
 
 Bulle M1 « Une lunette pour toi »
-[5] Dans la démo, tu relis trois productions de ton deuxième groupe. Rien ne touche à tes données.
-[6] Quand tu évalues, tu sais dire si un critère est réussi. Ici, tu t'exerces à dire où en est la compréhension, pour savoir quoi demander ensuite.
+[5] Dans la démo, tu relis trois productions de ton deuxième groupe. Pas de souci, tes données restent intactes.
+[6] Quand tu évalues, tu sais déjà si un critère est réussi. Ici, tu t'exerces à repérer le niveau de compréhension que montre une production.
 [7] Biggs et Collis le disent ainsi : « C'est sur la question d'aider à spécifier “à quel niveau de qualité” que la taxonomie SOLO peut être utile. » (1982, p. 164)
 
 Bulle M2 « La taxonomie SOLO »

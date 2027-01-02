@@ -34,7 +34,7 @@
     var M = function () { return window.ParcoursMoteur; };
     var K = function () { return window.ParcoursClasse; };
 
-    var EN_MESURE = "de lire où en est la compréhension d'un critère dans une production, puis d'écrire une rétroaction qui mène vers le niveau suivant";
+    var EN_MESURE = "de voir où se situe un résultat en fonction de sa structure, puis de préparer une rétroaction qui aidera l'étudiant·e à passer au niveau suivant";
     var OBJECTIF = 'À la fin de ce parcours, tu seras en mesure ' + EN_MESURE + '.';
     var OBJECTIF_ATTEINT = 'Objectif atteint : tu es en mesure ' + EN_MESURE + '.';
     var MOT_SUIVANT = 'Suivant';
@@ -74,8 +74,8 @@
         {
             titre: 'Une lunette pour toi',
             lignes: [
-                ['n', 'Dans la démo, tu relis trois productions de ton deuxième groupe. Rien ne touche à tes données.'],
-                ['n', "Quand tu évalues, tu sais dire si un critère est réussi. Ici, tu t'exerces à dire où en est la compréhension, pour savoir quoi demander ensuite."],
+                ['n', 'Dans la démo, tu relis trois productions de ton deuxième groupe. Pas de souci, tes données restent intactes.'],
+                ['n', "Quand tu évalues, tu sais déjà si un critère est réussi. Ici, tu t'exerces à repérer le niveau de compréhension que montre une production."],
                 ['n', "Biggs et Collis le disent ainsi : « C'est sur la question d'aider à spécifier “à quel niveau de qualité” que la taxonomie SOLO peut être utile. » (1982, p.\u00a0164)"]
             ]
         },
