@@ -2,6 +2,7 @@
 
 > **Pour Claude** : Ce fichier liste les **items ouverts** uniquement. L'historique complet des items livrés (313 items, fév-mai 2026) vit dans `BACKLOG-ARCHIVE.md`.
 >
+> **Dernier ID utilisé : #1430** (2 janv. 2027, `assemblage/1.324.0-2027-01-02` — #1430 : la bulle de l'étape 4 de « Recevoir » sur un iPad en hauteur)
 > **Dernier ID utilisé : #1429** (31 déc. 2026, `docs/backlog-fermetures-2026-12-31` — #1429 : « Importer » sans effet juste après le choix de la production ; #1428 : le fond défile derrière une fenêtre ouverte ; avant : #1427, 30 déc. 2026, `lot/reglages-donnees` — #1427 et `lot/reglages-preferences` — #1426, livrés en 1.317.0 ; `lot/demo-trois-groupes` — #1425 : trois groupes de démo à comparer, visé pour la 1.315 ; `lot/page-depistage` — #1424 : la page Suivi › Dépistage, visé pour la 1.315 ; `lot/moyenne-du-groupe` — #1423 : la moyenne du groupe au profil, visé pour la 1.315 ; `lot/constats` — #1422 : les constats, visé pour la 1.315 ; `lot/rai-lit-les-cibles` — #1421 : la RàI lit les cibles, visé pour la 1.315 ; `lot/profil-selon-la-famille` — #1420 : le profil selon la famille, visé pour la 1.315 ; `lot/corrections-du-profil` — #1419 : sept affirmations fausses du profil, visé pour la 1.315 ; `lot/profil-pages-vides` — #1418 : les pages vides du profil, visé pour la 1.315 ; #1417 pris le 28 déc. sans que cette ligne bouge)
 > **Dernier ID utilisé : #1416** (27 déc. 2026, `lot/navigation-onglet-animation-1.308` — #1416 : « Animation » devient un onglet principal, visé pour la 1.308 ; #1415 : « Tes outils », à composer soi-même, visé pour la 1.307 ; #1398 à #1414 pris sur les branches de la 1.305 et d'autres lots)
 > **Dernier ID utilisé : #1397** (26 déc. 2026, `assemblage/1.300.0-2026-12-26` — #1397 : le curseur perdu d'une phrase à l'autre dans un critère algorithmique, corrigé ; #1396 pris par la 1.298.0, #1392 et #1393 par des branches de la 1.304)
@@ -162,6 +163,10 @@ Voir le plan de travail détaillé dans `plans de travail/PLAN-TRAVAIL-26-MAI.md
 ---
 
 ## A faire
+
+### #1430 · L'exemple de « Recevoir les productions » sur un écran d'iPad en hauteur, 2 janvier 2027 (trouvé au verdict de la 1.324.0)
+
+- [ ] **#1430 – « Recevoir les productions », « Je regarde », à 820 × 1180 : la bulle couvre parfois plus que nécessaire, ou l'exemple reste à « 9 sur 10 ».** Non vécu par Grégoire ; inscrit avec son accord, à la mise en ligne de la 1.324.0. Mesuré sur le Mac, dans le WebKit d'essai : 6 rouges sur 13 en 1.324.0, 5 sur 13 en 1.323.0, mêmes valeurs. À l'étape 4 (« Importe-les »), la bulle couvre 239 022 alors que 205 723 suffirait (`releve-bulle.js:218`) ; ou la bulle n'atteint pas « 10 sur 10 » en 10 s (`deux-temps-de-banc.js:91`). **Cause non établie : à chercher avant tout correctif**, et d'abord dire si c'est l'application ou le banc. Aucune donnée ni note touchée. Rapport : `plans de travail/RAPPORT-2027-01-02-assemblage-1.324.0.md`, § 4.
 
 ### #1429 · « Importer » sans effet juste après le choix de la production, 31 décembre 2026 (trouvé au verdict de la 1.318.0)
 

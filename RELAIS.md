@@ -7,6 +7,20 @@
 
 ---
 
+## 2 JANV. 2027, SOIR (Claude Code, nuage) : **1.324.0 SUR `main`** — verdict WebKit complet du Mac sur `7c1eb1f50`, UN ROUGE ANCIEN ACCEPTÉ
+
+Mandat : `plans de travail/MANDAT-2027-01-02-assemblage-1.324.0.md`. Rapport : `plans de travail/RAPPORT-2027-01-02-assemblage-1.324.0.md`. Fusion `c470ce59e`, build 0102-1216. Nouvelles validées par Grégoire à 8 h 50 et 12 h 13 ; mise en ligne acceptée malgré le rouge ancien.
+
+- **Contenu** : parcours « Viser le niveau suivant » et bulle de parcours récrite sous le zoom (451) ; le niveau choisi à la main reste à la réouverture d'une copie (454). **Le défaut de note signalé dans le relais de la 1.323.0, ci-dessous, est donc corrigé.**
+- **Verdict** : 3 204 essais, 3 196 verts, 7 au second essai, 1 rouge, 96 sautés ; aucune note changée. Vitest 18 209. `palette-evaluation-compacte:304` : 20 verts sur 20 (33 rouges sur 40 en 1.323.0).
+- **Le rouge** : `je-regarde-recevoir:106` à 820 × 1180, 6 sur 13 ici, 5 sur 13 en 1.323.0. Inscrit aux intermittentes, cause à chercher (#1430).
+- **À surveiller** : `parcours-fleches-2026-11-10:315` (la poignée), instable rejoué seul sur les deux versions ; `critere-algorithmique-table-de-cas:138`, instable sous WebKit de Linux sur les deux versions.
+- **Source seulement** : une note déjà réécrite par une réouverture avant cette version ne revient pas d'elle-même.
+- **Non couvert par le verdict** : Safari réel, l'iPad, le vrai pincement, des données réelles.
+- **Sur le Mac** : arbres `labo-codex-1.324.0` et `labo-codex-rapport-l3uptk` à retirer un jour, avec ceux de la 1.323.0.
+
+---
+
 ## 2 JANV. 2027, MIDI (Claude Code, nuage) : **1.323.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `b5044139e`
 
 Mandat : `plans de travail/MANDAT-2027-01-02-assemblage-1.323.0.md` (Grégoire, 2 janv., 7 h 44 : Nouvelles validées, mise en ligne si Safari est vert). Rapport : `plans de travail/RAPPORT-2027-01-02-assemblage-1.323.0.md`. Fusion `e3af4eca6`, build 0102-0724.
