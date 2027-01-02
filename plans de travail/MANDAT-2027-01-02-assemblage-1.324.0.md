@@ -2,7 +2,7 @@
 
 Écrit le 2 janv. 2027 (Toronto) par le fil « Assembler la version 1.324 » (Opus). Réunion, release et Vitest faits dans le nuage.
 
-FUSION ET MISE EN LIGNE : APPROUVÉES par Grégoire le 2 janv. 2027, 8 h 50 (Toronto), sur une carte, « Oui, si Safari est vert » ; un échec nouveau arrête tout. Nouvelles validées à 8 h 50 (« Textes validés »). Elles se font par le fil d'assemblage, jamais par ta session.
+FUSION ET MISE EN LIGNE : APPROUVÉES par Grégoire le 2 janv. 2027, 8 h 50 (Toronto), sur une carte, « Oui, si Safari est vert » ; un échec nouveau arrête tout. Nouvelles validées à 8 h 50 (« Textes validés »). Ligne « Évaluation » validée à 12 h 13 (« oui »). Elles se font par le fil d'assemblage, jamais par ta session.
 
 RECALÉ sur `origin/main` `dafb7e900` (1.323.0 en ligne depuis 11 h 28, build 0102-0724). NE PAS LANCER avant que Grégoire ait redémarré son Mac.
 
@@ -48,6 +48,8 @@ Contenu, sur `assemblage/1.324.0-2027-01-02` (sommet : le sha donné au lancemen
 - Parcours neuf, flèches, tri, registre, pratique, cibles, commentaires, données, cours, classe, `parcours-1-et-2`, 5, 6, 7, 8, `bulle-*` : verts au moins une fois. Chaque rouge est repris ci-dessous.
 - Rouges AUSSI sur la 1.323.0 dans ce conteneur : `je-regarde-recevoir:106` aux deux tailles (bulle 2, flèche à 568 px ; bulle qui couvre ses zones) ; `parcours-je-regarde:297` (triangle lu en pleine rotation : 4 rouges sur 6 sur la 1.323.0) ; `parcours-je-regarde:448` (trois positions de défilement au lieu de plus de trois).
 - Rouges une fois, quatre passages lancés ensemble, verts rejoués : `parcours-8-commentaires:605` (8 sur 8 ensuite, sur les deux versions), `nous-faisons-evaluer:37`, `fin-des-parcours:58` à 820 px, `parcours-4-recevoir-et-rendre:155` (2 sur 2 ensuite, sur les deux versions). Charge probable, cause non établie.
+- `critere-algorithmique-table-de-cas:138` : instable, la base est lue avant la fin de l'écriture (8 rouges sur 48 sur la 1.323.0, 6 sur 48 ici).
+- Après l'ajout de la 454 : `palette-evaluation-compacte` 18 sur 18, critères algorithmiques 65 verts et le :138 ci-dessus, évaluation (882, 1142, 1064, 349) 21 sur 21.
 
 ## Source et stock
 
