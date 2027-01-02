@@ -1184,7 +1184,12 @@ async function _accorderLAccueil(donnees) {
  * L'OUVERTURE INTERROMPUE (30 déc. 2026, 1.318, vérification C4). L'ouverture écrit les clés du fichier une à une par-dessus celles d'ici.
  * Un onglet fermé au milieu laissait un mélange des deux espaces, sans un mot : l'application redémarrait comme si tout allait bien, et ce
  * mélange pouvait ensuite s'enregistrer. La marque est posée avant la première écriture et retirée à la fin ; retrouvée au démarrage (ou après
- * un échec en cours d'écriture), elle le dit une fois. Clé `_codex_…` : propre à l'appareil, jamais dans un codex.
+ * un échec en cours d'écriture), elle le dit. Clé `_codex_…` : propre à l'appareil, jamais dans un codex.
+ *
+ * 1.322 (audit d'intégrité du 1er janv. 2027, constat C). La marque n'était dite qu'UNE fois, puis retirée : l'état du codex restait celui
+ * d'avant (« à jour »), et rien ne retenait ensuite « Mettre à jour le codex » d'écrire le mélange dans le fichier. Elle RESTE maintenant
+ * jusqu'à ce qu'un codex soit ouvert en entier (`chargerCodex` la retire à la fin) : le démarrage le redit à chaque fois, et « Mettre à jour
+ * le codex » demande une confirmation (`_permettreLaMiseAJourMalgreLInterruption`), qui seule la retire autrement.
  */
 const CLE_OUVERTURE_EN_COURS = '_codex_ouvertureEnCours';
 
@@ -1205,7 +1210,38 @@ async function _direLOuvertureInterrompue() {
         preformate: true,
         boutonSeul: true
     });
+}
+
+// 1.322 — mots À VALIDER par Grégoire.
+const MOTS_MAJ_APRES_INTERRUPTION = {
+    titre: 'Ouverture du codex interrompue',
+    message: function(nom) {
+        return `L'ouverture ${nom ? `de « ${nom} »` : 'de ton codex'} s'est arrêtée avant la fin. Luciole contient un mélange de tes données d'avant et de celles de ce fichier.\n\n` +
+            'Mettre à jour le codex maintenant enregistrerait ce mélange. Ouvre plutôt de nouveau le même codex : menu Codex › Ouvrir un codex.';
+    },
+    confirmer: 'Mettre à jour quand même',
+    annuler: 'Annuler'
+};
+
+/**
+ * 1.322 — « Mettre à jour le codex » après une ouverture interrompue : le dit, et n'avance que sur un oui exprès.
+ * @returns {Promise<{permis: boolean, interrompue: boolean}>} `interrompue` : la marque était là (le oui l'a retirée)
+ */
+async function _permettreLaMiseAJourMalgreLInterruption() {
+    const marque = await db.get(CLE_OUVERTURE_EN_COURS, null);
+    if (!marque) return { permis: true, interrompue: false };
+    const oui = await uiDialogues.confirmerAction({
+        titre: MOTS_MAJ_APRES_INTERRUPTION.titre,
+        message: MOTS_MAJ_APRES_INTERRUPTION.message(marque.nom),
+        texteConfirmer: MOTS_MAJ_APRES_INTERRUPTION.confirmer,
+        texteAnnuler: MOTS_MAJ_APRES_INTERRUPTION.annuler,
+        variante: 'danger',
+        preformate: true
+    });
+    if (!oui) return { permis: false, interrompue: true };
+    // Le mélange est accepté en connaissance de cause : il devient les données de l'appareil.
     await _oublierLOuvertureEnCours();
+    return { permis: true, interrompue: true };
 }
 
 /**
@@ -1550,7 +1586,11 @@ async function chargerCodex(fichierZip) {
             for (var ld = 0; ld < LISTES_DU_DEMO.length; ld++) {
                 listesDuDemoInstalle[LISTES_DU_DEMO[ld]] = await db.get(LISTES_DU_DEMO[ld], null);
             }
-            var planPurge = _planifierPurgeEspace(donnees, clesStockage, blobIdsStockage, _idsDuDemo(listesDuDemoInstalle));
+            // 1.322 : les listes de fichiers que l'ouverture LAISSE en place (globales que le fichier ne porte
+            // pas : la bibliothèque de tableaux modèles devant un codex d'avant le tableau blanc) désignent
+            // toujours leurs fichiers. Ils ne sont pas des résidus (audit d'intégrité du 1er janv. 2027, constat B).
+            var idsGardes = Object.assign({}, _idsDuDemo(listesDuDemoInstalle), await _idsDesListesQuiRestent(donnees, clesStockage));
+            var planPurge = _planifierPurgeEspace(donnees, clesStockage, blobIdsStockage, idsGardes);
             if (planPurge.clesOrphelines.length + planPurge.blobsOrphelins.length > 0) {
                 _majProgression(97, 'Retrait de ce que le fichier ne porte pas…');
                 await _executerPurgeEspace(planPurge);
@@ -3108,8 +3148,9 @@ var CLE_PLAN_PURGE_AVANT_1313 = '_codex_planPurge336';
  * @param {Object} donnees - dataset du codex qui vient d'être écrit
  * @param {string[]} clesStockage - toutes les clés présentes en stockage (db.keys())
  * @param {string[]} blobIdsStockage - tous les ids du store fichiers (db.listBlobIds())
- * @param {Object<string, boolean>} [idsDuDemoInstalle] - T2 : les fichiers du démo installé,
- *   que le codex ne porte plus ; jamais orphelins
+ * @param {Object<string, boolean>} [idsDuDemoInstalle] - les fichiers que le codex ne porte pas mais qu'une liste
+ *   restée en place désigne encore ; jamais orphelins. T2 : ceux du démo installé. 1.322 : ceux des listes de
+ *   fichiers globales que le fichier ne porte pas (`_listesDeFichiersQuiRestent`)
  * @returns {{clesOrphelines: string[], blobsOrphelins: string[]}}
  */
 function _planifierPurgeEspace(donnees, clesStockage, blobIdsStockage, idsDuDemoInstalle) {
@@ -3162,6 +3203,31 @@ function _idsReferencesParLesListes(donnees) {
         liste.forEach(function(f) { if (f && f.id) idsReferences[f.id] = true; });
     });
     return idsReferences;
+}
+
+/**
+ * 1.322 — les listes de fichiers que l'ouverture d'un codex laisse en place : présentes en stockage, absentes du
+ * fichier, et hors du périmètre de la purge des clés (`_planifierPurgeEspace` ne retire que les clés d'un
+ * trimestre). Ce sont les listes globales (`imagesTableauxBibliotheque`, l'ancienne `fichiersModelisation` sans
+ * préfixe) et celles de la démo. Puisque la clé reste, ses fichiers restent. Fonction pure.
+ * @returns {string[]}
+ */
+function _listesDeFichiersQuiRestent(donnees, clesStockage) {
+    var duFichier = donnees || {};
+    return (clesStockage || []).filter(function(c) {
+        return typeof c === 'string' &&
+            !/^[a-z]\d{4}_/.test(c) &&                                  // une clé de trimestre absente du fichier part
+            !Object.prototype.hasOwnProperty.call(duFichier, c) &&      // celle du fichier a remplacé celle d'ici
+            _cleReferenceDesFichiers(c);
+    });
+}
+
+/** 1.322 — les fichiers que désignent les listes restées en place (`_listesDeFichiersQuiRestent`), lues dans la base. */
+async function _idsDesListesQuiRestent(donnees, clesStockage) {
+    var listes = {};
+    var cles = _listesDeFichiersQuiRestent(donnees, clesStockage);
+    for (var i = 0; i < cles.length; i++) listes[cles[i]] = await db.get(cles[i], null);
+    return _idsReferencesParLesListes(listes);
 }
 
 /** #1077 — une clé dont le nom contient celui d'une liste de fichiers (la règle large ci-dessus). */
@@ -5650,6 +5716,15 @@ async function _mettreAJourLeCodex(forcerDialogue) {
     _fermerMenu();
     _debuterTentative(forcerDialogue ? 'Enregistrer sous' : 'Mettre à jour le codex');
 
+    // 1.322 : après une ouverture interrompue, rien ne s'écrit sans un oui exprès ; et jamais en silence dans le
+    // fichier tenu (celui d'AVANT l'ouverture interrompue) : la destination est redemandée.
+    var apresInterruption = await _permettreLaMiseAJourMalgreLInterruption();
+    if (!apresInterruption.permis) {
+        _finirTentative('ouverture interrompue : mise à jour refusée par l\'usager');
+        return false;
+    }
+    if (apresInterruption.interrompue) forcerDialogue = true;
+
     var avertissement = _avertissementDesCopies();
     var resultat;
     try {
@@ -6887,6 +6962,8 @@ window.Codex = {
     _fenetreVersionPlusRecente: _fenetreVersionPlusRecente,
     _nomsPourLaGarde: _nomsPourLaGarde,
     _planifierPurgeEspace: _planifierPurgeEspace,
+    _permettreLaMiseAJourMalgreLInterruption: _permettreLaMiseAJourMalgreLInterruption,   // 1.322
+    MOTS_MAJ_APRES_INTERRUPTION: MOTS_MAJ_APRES_INTERRUPTION,
     _garderRaiEtSoloDUnCodexDAvant: _garderRaiEtSoloDUnCodexDAvant,   // #1118
     _raiEtSoloRestentCeuxDIci: _raiEtSoloRestentCeuxDIci,
     _nomHabituelDuCodexAPart: _nomHabituelDuCodexAPart,   // #1020
@@ -6895,6 +6972,7 @@ window.Codex = {
     LISTES_DE_FICHIERS: LISTES_DE_FICHIERS.slice(),
     LISTES_DU_DEMO: LISTES_DU_DEMO.slice(),
     idsReferencesParLesListes: _idsReferencesParLesListes,
+    listesDeFichiersQuiRestent: _listesDeFichiersQuiRestent,
     cleReferenceDesFichiers: _cleReferenceDesFichiers,
     idsDuDemo: _idsDuDemo,
     _executerPurgeEspace: _executerPurgeEspace,

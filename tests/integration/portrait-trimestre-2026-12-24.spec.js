@@ -287,7 +287,7 @@ test.describe('Portrait, lot 2 — la fenêtre « Clore »', () => {
         } });
         const etape = fenetre.locator('[data-etape="portrait"]');
         await expect(etape.locator('.cloture-etape-titre')).toHaveText('3. Le portrait du groupe');
-        await expect(fenetre.locator('[data-etape="2"] .cloture-etape-titre')).toHaveText('4. Les services adaptés et la mesure d\'aide sont effacés');
+        await expect(fenetre.locator('[data-etape="2"]')).toHaveCount(0);   // 1.322 : « Clore » n'efface plus rien, l'étape est retirée
         // Avant les notes : les lignes ne s'offrent pas.
         await expect(etape.locator('[data-portrait-groupe]')).toHaveCount(2);
         await expect(etape.locator('[data-portrait="produire"]').first()).toBeHidden();

@@ -15,6 +15,11 @@
        sans « <trimestre> » dans leur nom : on les retrouve par `<trimestre>_groupesCours`) ;
      - tous les fichiers des copies du trimestre : `<trimestre>_fichiersTravaux` ET
        `<trimestre>_corbeilleFichiers` ;
+     - 1.322 (1er janv. 2027) : tous les fichiers du tableau blanc du trimestre, ses documents
+       (`<trimestre>_fichiersModelisation`) et les images posées sur ses tableaux
+       (`<trimestre>_imagesTableauBlanc`). Sans eux, « Renvoyer aux archives » retirait leurs listes et
+       laissait des fichiers que plus rien ne désignait : le codex suivant ne les emportait pas (audit
+       d'intégrité du 1er janv. 2027, constat D). Voir `LISTES_DE_FICHIERS` ;
      - une empreinte SHA-256 par fichier (`integrite.travaux_sha256`, comme le lot A1) et
        une par clé (`integrite.cles_sha256` : l'empreinte de JSON.stringify de sa valeur).
 
@@ -47,6 +52,19 @@
    ===============================
    Acceptés par Grégoire le 4 oct. 2026 (consigne de Cowork de 17 h 19), avec « étudiant·e ».
 */
+/**
+ * LES LISTES DE FICHIERS D'UN TRIMESTRE — un seul endroit pour les archives (E1 ici, E2 js/reserve-emprunter.js,
+ * E3 js/reserve-renvoyer.js, « Vérifier » js/reserve-verifier.js). Ce sont celles du codex (js/codex.js,
+ * LISTES_DE_FICHIERS) qui vivent sous `<trimestre>_` : `imagesTableauxBibliotheque` est globale, elle n'est à aucun
+ * trimestre. Une liste de fichiers neuve rangée par trimestre s'ajoute ICI, sans quoi ses fichiers ne vont pas à
+ * l'archive (sentinelle : tests/unit/sentinelle-pertes-de-donnees-1.322.test.js).
+ */
+var LISTES_DU_TABLEAU_BLANC = ['fichiersModelisation', 'imagesTableauBlanc'];
+var LISTES_DE_FICHIERS = ['fichiersTravaux', 'corbeilleFichiers'].concat(LISTES_DU_TABLEAU_BLANC);
+
+function _estDuTableauBlanc(liste) { return LISTES_DU_TABLEAU_BLANC.indexOf(liste) !== -1; }
+function _fichiersDuTableau(n) { return n + (n > 1 ? ' fichiers du tableau blanc' : ' fichier du tableau blanc'); }
+
 function _etudiants(n) { return n + (n > 1 ? ' étudiant·es' : ' étudiant·e'); }
 
 var MOTS_DOSSIERS_HORS_ARCHIVE = 'Les dossiers de tes services d\'aide ne sont pas dans l\'archive : ils restent dans Luciole et partent avec ton codex.';
@@ -62,6 +80,12 @@ function _dossiersDeServiceExistent() {
     });
 }
 
+/** « 12 production(s) », et les fichiers du tableau blanc à part s'il y en a (1.322, à valider). */
+function _fichiersArchives(stats) {
+    var tableau = stats.fichiersTableauBlanc || 0;
+    return (stats.fichiersTrouves - tableau) + ' production(s)' + (tableau ? ', ' + _fichiersDuTableau(tableau) : '');
+}
+
 var MOTS = {
     menu: 'Archiver le trimestre…',
     menuTitre: 'Déposer une copie complète de ce trimestre hors du navigateur',
@@ -73,6 +97,8 @@ var MOTS = {
                 c.groupes + ' groupe' + (c.groupes > 1 ? 's' : '') + ', ' +
                 c.copies + ' production' + (c.copies > 1 ? 's' : '') +
                 (c.corbeille ? ' (dont ' + c.corbeille + ' à la corbeille)' : '') +
+                // 1.322, À VALIDER par Grégoire : dit seulement s'il y en a.
+                (c.tableauBlanc ? ', ' + _fichiersDuTableau(c.tableauBlanc) : '') +
                 ', environ ' + c.taille + '.\n' +
                 'Rien n\'est retiré de l\'application : le trimestre reste là, clos.' +
                 // #1341 (22 déc. 2026) : les dossiers d'un service vivent hors trimestre (clé globale
@@ -82,10 +108,10 @@ var MOTS = {
         bouton: 'Archiver'
     },
     archive: function(stats, chemin) {
-        return { titre: 'Trimestre archivé', texte: _etudiants(stats.etudiants) + ', ' + stats.fichiersTrouves + ' production(s) : ' + chemin };
+        return { titre: 'Trimestre archivé', texte: _etudiants(stats.etudiants) + ', ' + _fichiersArchives(stats) + ' : ' + chemin };
     },
     telecharge: function(stats, taille) {
-        return { titre: 'Trimestre archivé : fichier téléchargé', texte: _etudiants(stats.etudiants) + ', ' + stats.fichiersTrouves + ' production(s) (' + taille + ')' };
+        return { titre: 'Trimestre archivé : fichier téléchargé', texte: _etudiants(stats.etudiants) + ', ' + _fichiersArchives(stats) + ' (' + taille + ')' };
     },
     nonArchive: 'Trimestre non archivé',
     refus: {
@@ -125,10 +151,10 @@ function _idsGroupes(trimestre) {
     return Array.isArray(gcs) ? gcs.filter(function(g) { return g && g.id; }).map(function(g) { return g.id; }) : [];
 }
 
-/** Les fiches de toutes les copies du trimestre : travail ET corbeille. */
+/** Les fiches de tous les fichiers du trimestre : travail, corbeille ET tableau blanc (`LISTES_DE_FICHIERS`). */
 function fichesDuTrimestre(trimestre) {
     var fiches = [];
-    ['fichiersTravaux', 'corbeilleFichiers'].forEach(function(liste) {
+    LISTES_DE_FICHIERS.forEach(function(liste) {
         var v = window.db.getSync(trimestre + '_' + liste, []) || [];
         if (Array.isArray(v)) v.forEach(function(f) { if (f && f.id) fiches.push({ liste: liste, fiche: f }); });
     });
@@ -180,13 +206,13 @@ async function collecterDonnees(trimestre) {
 }
 
 /**
- * Les copies du trimestre (travail et corbeille), par référence, chacune avec son empreinte.
+ * Les fichiers du trimestre (travail, corbeille, tableau blanc), par référence, chacun avec son empreinte.
  * Une copie à la fois : la mémoire prise est celle de la plus grosse (lot A1).
  */
 async function collecterCopies(donnees, trimestre) {
     var Reserve = window.Reserve;
     var fiches = [];
-    ['fichiersTravaux', 'corbeilleFichiers'].forEach(function(liste) {
+    LISTES_DE_FICHIERS.forEach(function(liste) {
         var v = donnees[trimestre + '_' + liste];
         if (Array.isArray(v)) v.forEach(function(f) { if (f && f.id) fiches.push({ liste: liste, fiche: f }); });
     });
@@ -195,6 +221,7 @@ async function collecterCopies(donnees, trimestre) {
     var empreintes = {};
     var manquants = 0;
     var corbeille = 0;
+    var tableauBlanc = 0;
     var tailleTotale = 0;
     var vus = {};
     for (var j = 0; j < fiches.length; j++) {
@@ -217,6 +244,7 @@ async function collecterCopies(donnees, trimestre) {
             blobs.push({ id: f.id, ext: ext, blob: blob });
             tailleTotale += blob.size || 0;
             if (fiches[j].liste === 'corbeilleFichiers') corbeille++;
+            if (_estDuTableauBlanc(fiches[j].liste)) tableauBlanc++;
         }
         if (j % 5 === 0) {
             _prog(30 + Math.round((j / fiches.length) * 40), 'Empreintes des productions…',
@@ -224,7 +252,7 @@ async function collecterCopies(donnees, trimestre) {
             await _yield();
         }
     }
-    return { blobs: blobs, empreintes: empreintes, trouves: blobs.length, corbeille: corbeille, manquants: manquants, tailleTotale: tailleTotale };
+    return { blobs: blobs, empreintes: empreintes, trouves: blobs.length, corbeille: corbeille, tableauBlanc: tableauBlanc, manquants: manquants, tailleTotale: tailleTotale };
 }
 
 /** Pour lire l'archive seule. Jamais réécrit par E2. */
@@ -285,11 +313,13 @@ async function archiverTrimestre(trimestre, options) {
         var ids = {};
         var taille = 0;
         var corbeille = 0;
+        var tableauBlanc = 0;
         fiches.forEach(function(x) {
             if (ids[x.fiche.id]) return;
             ids[x.fiche.id] = true;
             taille += x.fiche.tailleFichier || 0;
             if (x.liste === 'corbeilleFichiers') corbeille++;
+            if (_estDuTableauBlanc(x.liste)) tableauBlanc++;
         });
         var etu = window.db.getSync(trimestre + '_groupeEtudiants', []) || [];
         var ok = await window.uiDialogues.confirmerAction({
@@ -297,8 +327,9 @@ async function archiverTrimestre(trimestre, options) {
             message: MOTS.confirmation.texte({
                 etudiants: Array.isArray(etu) ? etu.length : 0,
                 groupes: _idsGroupes(trimestre).length,
-                copies: Object.keys(ids).length,
+                copies: Object.keys(ids).length - tableauBlanc,
                 corbeille: corbeille,
+                tableauBlanc: tableauBlanc,
                 taille: window.TailleFichier.dire(taille),
                 dossiersDeService: _dossiersDeServiceExistent()
             }),
@@ -374,6 +405,7 @@ async function archiverTrimestre(trimestre, options) {
                 nombre_cles: collecte.stats.nombreCles,
                 nombre_fichiers_travaux: copies.trouves,
                 nombre_fichiers_corbeille: copies.corbeille,
+                nombre_fichiers_tableau_blanc: copies.tableauBlanc,
                 nombre_fichiers_manquants: copies.manquants,
                 taille_donnees_json: tailleDonnees,
                 taille_travaux_totale: copies.tailleTotale
@@ -419,6 +451,7 @@ async function archiverTrimestre(trimestre, options) {
                 cles: collecte.stats.nombreCles,
                 fichiersTrouves: copies.trouves,
                 fichiersCorbeille: copies.corbeille,
+                fichiersTableauBlanc: copies.tableauBlanc,
                 fichiersManquants: copies.manquants,
                 tailleTravaux: copies.tailleTotale
             },
@@ -443,6 +476,7 @@ window.ReserveTrimestre = {
     ACTION: 'ReserveTrimestre.actionArchiver',
     nomDossier: nomDossier,
     estDansLApplication: function(trimestre) { return !!_entreeRegistre(trimestre); },
+    LISTES_DE_FICHIERS: LISTES_DE_FICHIERS.slice(),
     fichesDuTrimestre: fichesDuTrimestre,
     collecterDonnees: collecterDonnees,
     collecterCopies: collecterCopies,

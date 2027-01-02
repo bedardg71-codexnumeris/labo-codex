@@ -129,7 +129,7 @@ async function confirmerArchivage(id) {
     const issue = await window.ClotureTrimestre.ouvrir(id);
     if (!issue || !issue.clos) return;
     const mots = window.ClotureTrimestre.MOTS;
-    notifications.succes(issue.effaces > 0 ? mots.closEtEfface(trimestre.nom, issue.effaces) : mots.clos(trimestre.nom));
+    notifications.succes(mots.clos(trimestre.nom));
     rafraichirBibliothequeTrimestres();
 }
 

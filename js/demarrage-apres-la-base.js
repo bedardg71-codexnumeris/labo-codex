@@ -63,7 +63,12 @@
         boutonRecharger.addEventListener('click', function () { window.location.reload(); });
     }
 
-    minuterieMessage = setTimeout(montrerMessage, DELAI_MESSAGE_MS);
+    // 1.322 : tant qu'un autre onglet sert Luciole (en tête de js/db.js), la base ne s'ouvre pas ici, à dessein :
+    // le délai ne court qu'à partir du moment où cet onglet a la main.
+    var ongletPret = (window.ongletUnique && window.ongletUnique.pret) ? window.ongletUnique.pret : Promise.resolve();
+    ongletPret.then(function () {
+        if (!lance) minuterieMessage = setTimeout(montrerMessage, DELAI_MESSAGE_MS);
+    });
     // `db.init()` a rejeté (js/db.js) : inutile d'attendre le délai.
     window.addEventListener('db-echec', montrerMessage);
     if (window.dbEchec === true) montrerMessage();

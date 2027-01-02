@@ -21,6 +21,21 @@
 
     var CHANGELOG = [
         {
+            // 1.322 (1er janv. 2027 : demandes n° 448 et 449, audits de l'intégrité des données et des calculs).
+            // Titre et lignes VALIDÉS par Grégoire le 1er janv. 2027, 15 h 43 (Toronto), tels que soumis.
+            version: '1.322',
+            couleur: 'orange',
+            titre: 'Tes données mieux gardées',
+            items: [
+                'Un seul onglet à la fois&nbsp;: si Luciole est déjà ouverte dans un autre onglet, elle te le dit et t’offre de continuer ici. Deux onglets ouverts ensemble pouvaient faire perdre une annotation ou une évaluation.',
+                'Clore un trimestre&nbsp;: les services adaptés et la mesure d’aide restent dans les fiches. «&nbsp;Clore&nbsp;» ne les efface plus.',
+                'Archives&nbsp;: l’archive d’un trimestre garde aussi les documents et les photos du tableau blanc. Une archive faite avant cette version est à refaire avant de renvoyer le trimestre.',
+                'Codex&nbsp;: ouvrir un ancien codex ne retire plus les images de tes tableaux modèles.',
+                'Codex&nbsp;: si l’ouverture d’un codex s’arrête avant la fin, Luciole te le redit à chaque démarrage et te prévient avant de mettre à jour le codex.',
+                'Fichier anonymisé&nbsp;: en spécifications, les jugements «&nbsp;acceptable ou non&nbsp;» du tableau de notation y sont gardés. Un fichier fait avant est à refaire pour comparer ces notes.'
+            ]
+        },
+        {
             // 1.321 (1er janv. 2027 : demandes n° 442 à 445).
             // Titre et lignes VALIDÉS par Grégoire le 1er janv. 2027, 10 h 55 (Toronto), tels que soumis.
             version: '1.321',

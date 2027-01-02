@@ -37,7 +37,7 @@ const REGLAGES = {
     variante: 'verrou',
     nbEvaluationsPrevues: 6
 };
-const TEMOINS = { pointsAnalytiques: { CR1: 7.5 }, ponderationCouverte: 0, travailEnCours: true, verrouAReprendre: true, reconcilieParDoublon: true, sansGrille: true, sortCopieNonRecevable: 'ecarter' };
+const TEMOINS = { pointsAnalytiques: { CR1: 7.5 }, ponderationCouverte: 0, travailEnCours: true, verrouAReprendre: true, reconcilieParDoublon: true, sansGrille: true, acceptable: true, sortCopieNonRecevable: 'ecarter' };   // ↻ 1er janv. 2027 : `acceptable`, le jugement d'un résultat sans grille
 
 function lectures() {
     return [{
@@ -108,6 +108,7 @@ describe('28 déc. 2026 : le fichier anonymisé garde ce que la comparaison lit'
         expect(plagiat.noteFinale).toBeNull();
         expect(plagiat.criteres).toEqual([]);
         expect(plagiat.pointsAnalytiques).toBeUndefined();
+        expect(plagiat.acceptable).toBeUndefined();   // 1er janv. 2027 : le jugement sans grille est un niveau, il ne part pas non plus
         // La règle que la copie porte pour elle-même part : c'est elle qui dit « 0 » ou « écartée » à la relecture.
         expect(plagiat.sortCopieNonRecevable).toBe('ecarter');
         expect(s.document.metadata.anonymisation.champs_ecartes.filter((c) => /evaluationsSauvegardees/.test(c))).toEqual([]);
@@ -123,7 +124,7 @@ describe('28 déc. 2026 : le fichier anonymisé garde ce que la comparaison lit'
         const json = JSON.stringify(s.document);
         ['Bergeron', 'camille.bergeron@exemple.test', 'exemple.test/camille', 'Tremblay', 'Éloïse'].forEach((t) => expect(json, t).not.toContain(t));
         expect(s.document.metadata.anonymisation.cles_ecartees).not.toContain('planification_mindmap');
-        expect(s.document.metadata.anonymisation.version).toBe('1.2');
+        expect(s.document.metadata.anonymisation.version).toBe('1.3');
     });
 
     it('D · « criteres:<groupe-cours> » suit l\'identifiant neutre du groupe-cours ; un autre ensemble ne bouge pas', () => {
@@ -149,6 +150,16 @@ describe('28 déc. 2026 : le fichier anonymisé garde ce que la comparaison lit'
         it('sans le retrait, une non recevable garderait ses points bruts', () => {
             const mute = monter((src) => src.replace('            delete copie.pointsAnalytiques;', ''));
             expect(groupe(construire(mute))[T + '_evaluationsSauvegardees'].find((e) => e.id === 'EV2').pointsAnalytiques).toEqual({ CR1: 7.5 });
+        });
+        it('sans le retrait, une non recevable garderait son jugement sans grille (1er janv. 2027)', () => {
+            const mute = monter((src) => src.replace('            delete copie.acceptable;', ''));
+            expect(groupe(construire(mute))[T + '_evaluationsSauvegardees'].find((e) => e.id === 'EV2').acceptable).toBe(true);
+        });
+        it('sans `acceptable` dans la liste blanche, le jugement sans grille est écarté et le fichier le dit (1er janv. 2027)', () => {
+            const mute = monter((src) => src.replace('    acceptable: V\n});', '});'));
+            const s = construire(mute);
+            expect(groupe(s)[T + '_evaluationsSauvegardees'].find((e) => e.id === 'EV1').acceptable).toBeUndefined();
+            expect(s.document.metadata.anonymisation.champs_ecartes).toContain('evaluationsSauvegardees.acceptable');
         });
     });
 });

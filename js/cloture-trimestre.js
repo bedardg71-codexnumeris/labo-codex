@@ -8,9 +8,12 @@
         note officielle, décision de Grégoire, 9 h 54) ; « Clore » range la liste dans `<id>_notesLivrees` ;
      1. garder un codex data anonymisé (préparer, relire les passages douteux, enregistrer) — ou le
         refuser exprès ;
-     2. les services adaptés et la mesure d'aide (`sa`, `caf`) sont effacés des fiches, D'OFFICE
-        (décision de Grégoire, 24 déc. 2026, 8 h 40 : la case à décocher du 23 déc. est retirée) ;
-     3. clore.
+     2. clore.
+
+   1.322 (1er janv. 2027) — « Clore » N'EFFACE PLUS les services adaptés ni la mesure d'aide (`sa`, `caf`) des
+   fiches : décision de Grégoire du 28 déc. 2026, 9 h 01 (« Je veux A »), qui revoit celle du 24 déc. L'étape qui
+   l'annonçait est retirée de la fenêtre. Un trimestre clos entre la 1.293 et la 1.321 a déjà perdu ces deux
+   renseignements : rien ne les ramène, et « Clore définitivement » le dit encore (`etape1SansMesures`).
 
    « CLORE DÉFINITIVEMENT » (24 déc. 2026) — le second temps, sur un trimestre déjà clos, une fois passé
    le délai de révision de notes. La même fenêtre, en mode `definitif` : le fichier anonymisé est offert
@@ -22,11 +25,11 @@
    CE QUI TIENT L'ORDRE
    - On clôt toujours un trimestre qu'on a QUITTÉ (`archiverTrimestre` refuse le trimestre actif). Rien
      ici ne lit donc par `cle()` ni par un calcul : tout se lit par `<id>_…` (`Reserve.lireGroupeCoursEnBase`).
-   - Le fichier garde `sa` et `caf` : il se fait AVANT l'effacement. « Clore » reste éteint tant que
-     l'étape 1 n'est ni réussie (« Il y est ») ni refusée exprès.
+   - Le fichier garde `sa` et `caf`. « Clore » reste éteint tant que l'étape 1 n'est ni réussie (« Il y est »)
+     ni refusée exprès.
    - Rien n'est écrit dans le trimestre avant « Clore ». Annuler, à n'importe quel moment, ne laisse donc
      rien à moitié fait (un fichier déjà enregistré reste dans les Téléchargements : il est hors de Luciole).
-   - « Clore » efface puis clôt. Si la clôture est refusée, les fiches sont remises comme elles étaient.
+   - Si la clôture est refusée, les notes livrées déjà rangées sont retirées : rien n'est fait à moitié.
 
    LES NOTES. Aucune note n'est recalculée ici : les calculs lisent le trimestre actif, et
    `simulerIndices(da, pratiqueId, donnees)` n'injecte que les évaluations et les productions (la pratique,
@@ -50,7 +53,7 @@ var CLE_TRACES = 'trimestresClosDefinitivement';
    LES MOTS DE L'ÉCRAN — validés par Grégoire le 23 déc. 2026, 18 h 06 (rapport du lot D, D-T1 à D-T24)
    `notes` et les numéros des étapes (la liste des notes est devenue l'étape 1) : validés par Grégoire le
    24 déc. 2026, 10 h 21 (rapport des notes livrées, N1 à N12 et N-S1 à N-S7).
-   `etape2`, `effacerDOffice`, `effacerSansFichier`, tout `definitif` et `rappel` : validés par Grégoire le
+   Tout `definitif` et `rappel` (et l'étape de l'effacement, retirée à la 1.322) : validés par Grégoire le
    25 déc. 2026, 11 h 18 (rapport du lot « Clore définitivement », F1 à F30 et S1 à S10).
    =============================== */
 var MOTS = {
@@ -120,19 +123,13 @@ var MOTS = {
         nonProduit: function(groupes) { return 'Portrait non produit pour : ' + groupes.join(', ') + '. Il ne pourra plus l\'être après ce geste.'; }
     },
 
-    etape2: '3. Les services adaptés et la mesure d\'aide sont effacés',
-    effacerDOffice: 'Clore efface ces deux renseignements des fiches des élèves de ce trimestre. Ils servent pendant le trimestre ; une fois le trimestre clos, Luciole ne les garde pas.',
-    effacerSansFichier: 'Tu ne gardes pas de fichier anonymisé : ces deux renseignements ne seront gardés nulle part.',
-    effacerAide: 'Les codex et les archives déjà enregistrés gardent ces renseignements. Les dossiers des services d\'aide ne sont pas touchés. Rouvrir le trimestre ne ramène pas ce qui est effacé.',
-    effacerAttente: 'Décide d\'abord du fichier : il garde ces renseignements, il doit donc être fait avant.',
+    // 1.322 : l'étape « Les services adaptés et la mesure d'aide sont effacés » est retirée avec l'effacement.
+    // À VALIDER par Grégoire : ce qui reste de son rappel, sous les étapes, tant que le fichier n'est pas décidé.
+    attenteFichier: 'Décide d\'abord du fichier : prépare-le, ou choisis de ne pas en garder.',
 
-    etape3: '4. Clore',
     annuler: 'Annuler',
     clore: 'Clore',
     clos: function(nom) { return 'Trimestre « ' + nom + ' » clos.'; },
-    closEtEfface: function(nom, n) {
-        return 'Trimestre « ' + nom + ' » clos. Services adaptés et mesure d\'aide effacés de ' + n + (n > 1 ? ' fiches.' : ' fiche.');
-    },
 
     definitif: {
         menu: 'Clore définitivement…',
@@ -141,7 +138,8 @@ var MOTS = {
         intro: 'Clore définitivement détruit ce trimestre dans Luciole : ses élèves, leurs évaluations, leurs présences, leurs productions et leurs copies. Il ne pourra plus être rouvert ni consulté. Ce geste ne se défait pas. Après lui, les résultats du trimestre ne vivent plus que dans le fichier anonymisé de l\'étape 1.',
         etape1Aide: 'Ce fichier garde les résultats du trimestre, sans nom ni DA : les évaluations avec les niveaux par critère et les notes, les rétroactions, les cibles, les présences, les interventions et les indices de suivi, avec tes grilles, tes échelles et ta pratique de notation. Il ne garde pas les copies des élèves. Chaque élève y porte un identifiant tiré au hasard, que rien ne relie à sa fiche.',
         sansFichier: 'Tu ne gardes pas de fichier : après ce geste, il ne restera rien de ce trimestre, ni résultats, ni notes, ni rétroactions.',
-        etape1SansMesures: 'Les services adaptés et la mesure d\'aide ont été effacés quand ce trimestre a été clos : un fichier préparé maintenant ne les porte pas.',
+        // 1.322, À VALIDER par Grégoire : « Clore » n'efface plus ; des fiches sans ces renseignements ne disent plus pourquoi.
+        etape1SansMesures: 'Les fiches de ce trimestre ne portent ni services adaptés ni mesure d\'aide. Si le trimestre a été clos avant la version 1.322, ils ont été effacés à ce moment : un fichier préparé maintenant ne les porte pas.',
         dejaFait: function(nom, date) { return 'Fichier anonymisé enregistré à la clôture, le ' + date + ' : ' + nom; },
         dejaFaitAide: 'Vérifie que tu as encore ce fichier. Un nouveau fichier donnerait d\'autres identifiants aux mêmes élèves : n\'en garde qu\'un des deux.',
         refaire: 'Préparer un nouveau fichier',
@@ -382,16 +380,6 @@ function nomDuFichier(id, session) {
     return 'codex-data-anonyme-' + id + '-' + session.document.metadata.date_extraction + '.json';
 }
 
-/** Les fiches telles qu'elles seraient après l'effacement, et combien en portaient. Ne touche à rien. */
-function _fichesSansMesures(fiches) {
-    var touchees = 0;
-    var nettes = fiches.map(function(f) {
-        if (!f || typeof f !== 'object' || (!f.sa && !f.caf)) return f;
-        touchees++;
-        return Object.assign({}, f, { sa: '', caf: '' });
-    });
-    return { fiches: nettes, touchees: touchees };
-}
 
 /** Écrit au registre, sur le trimestre nommé, le fichier anonymisé enregistré à « Clore » (son nom, sa date : rien d'un élève). */
 function _noterLeFichier(id, nomFichier) {
@@ -407,23 +395,6 @@ function _remettre(nomCle, avant) {
     else window.db.setSync(nomCle, avant);
 }
 
-/**
- * Clôt le trimestre. Vide TOUJOURS d'abord `sa` et `caf` des fiches de `<id>_groupeEtudiants` (24 déc. 2026).
- * Si la clôture est refusée, les fiches sont remises comme elles étaient : rien n'est fait à moitié.
- * `options.fichier` : le nom du fichier anonymisé enregistré, noté au registre.
- * `options.notes` : les notes livrées confirmées, rangées dans `<id>_notesLivrees`.
- * @returns {Object} le résultat d'`archiverTrimestre`, plus `effaces` (le nombre de fiches vidées)
- */
-/** Vide `sa` et `caf` des fiches du trimestre. Rend de quoi les remettre (`avant`, null si rien n'a bougé). */
-function _viderLesMesures(id) {
-    var cleFiches = id + '_groupeEtudiants';
-    var fiches = window.db.getSync(cleFiches, null);
-    var apres = Array.isArray(fiches) ? _fichesSansMesures(fiches) : { touchees: 0 };
-    if (apres.touchees === 0) return { cle: cleFiches, avant: null, effaces: 0 };
-    window.db.setSync(cleFiches, apres.fiches);
-    return { cle: cleFiches, avant: fiches, effaces: apres.touchees };
-}
-
 /** Range les notes livrées (s'il y en a). Rend de quoi revenir en arrière. */
 function _rangerLesNotes(id, notes) {
     var cleNotes = id + '_' + CLE_NOTES;
@@ -433,12 +404,18 @@ function _rangerLesNotes(id, notes) {
     return { ecrites: true, cle: cleNotes, avant: avant };
 }
 
+/**
+ * Clôt le trimestre. Les fiches des élèves ne sont PAS touchées : `sa` et `caf` y restent (1.322, décision de
+ * Grégoire du 28 déc. 2026). Si la clôture est refusée, les notes livrées rangées sont retirées.
+ * `options.fichier` : le nom du fichier anonymisé enregistré, noté au registre.
+ * `options.notes` : les notes livrées confirmées, rangées dans `<id>_notesLivrees`.
+ * @returns {Object} le résultat d'`archiverTrimestre`
+ */
 function clore(id, options) {
     var o = options || {};
     var t = _trimestre(id);
-    // Les refus connus d'avance (inconnu, déjà clos, actif) se lisent AVANT de toucher aux fiches.
+    // Les refus connus d'avance (inconnu, déjà clos, actif) se lisent AVANT de rien écrire.
     if (!t || t.archive || t.actif) return window.archiverTrimestre(id);
-    var mesures = _viderLesMesures(id);
     // Les notes livrées s'écrivent AVANT de clore (un trimestre clos ne s'écrit plus) et se retirent sur un refus.
     var notes = _rangerLesNotes(id, o.notes);
     var resultat;
@@ -448,12 +425,10 @@ function clore(id, options) {
         resultat = { success: false, error: (e && e.message) || 'erreur' };
     }
     if (!resultat || !resultat.success) {
-        if (mesures.avant) window.db.setSync(mesures.cle, mesures.avant);
         if (notes.ecrites) _remettre(notes.cle, notes.avant);
-        return Object.assign({ success: false }, resultat, { effaces: 0 });
+        return Object.assign({ success: false }, resultat);
     }
     if (o.fichier) _noterLeFichier(id, o.fichier);
-    resultat.effaces = mesures.effaces;
     return resultat;
 }
 
@@ -466,7 +441,7 @@ function estLaDemo(t) { return !!t && (t.id === 'demo' || t.isDemo === true); }
 /** Les fiches de ce trimestre portent-elles encore `sa` ou `caf` ? (Un trimestre clos avant la 1.293 les garde.) */
 function mesuresEncoreLa(id) {
     var fiches = window.db.getSync(id + '_groupeEtudiants', null);
-    return Array.isArray(fiches) && _fichesSansMesures(fiches).touchees > 0;
+    return Array.isArray(fiches) && fiches.some(function(f) { return !!f && typeof f === 'object' && !!(f.sa || f.caf); });
 }
 
 /**
@@ -740,7 +715,7 @@ function _construireEtape1(r, mode) {
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '1' });
     bloc.appendChild(_el('h4', 'cloture-etape-titre', MOTS.etape1));
     bloc.appendChild(_el('p', 'cloture-aide', mode.definitif ? MOTS.definitif.etape1Aide : MOTS.etape1Aide));
-    // Clore définitivement : le fichier préparé maintenant ne porte plus ce que « Clore » a effacé. Dit seulement
+    // Clore définitivement : des fiches sans `sa` ni `caf` (effacés par « Clore » de la 1.293 à la 1.321). Dit seulement
     // quand un fichier se prépare (pas à côté du rappel d'un fichier déjà fait, qui, lui, les porte).
     if (mode.definitif && !mode.mesures) {
         r.sansMesures = _el('p', 'cloture-aide', MOTS.definitif.etape1SansMesures, { 'data-cloture-note': 'sans-mesures' });
@@ -847,17 +822,10 @@ function _groupesDuPortrait(id) {
     try { return window.PortraitTrimestreProduction.groupes(id); } catch (e) { console.error('[Clôture] Groupes du portrait :', e); return []; }
 }
 
-function _construireEtape2(r) {
-    var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '2' });
-    bloc.appendChild(_el('h4', 'cloture-etape-titre', MOTS.etape2));
-    // 24 déc. 2026 : plus de case. L'effacement est d'office ; l'étape le DIT, elle ne le demande plus.
-    bloc.appendChild(_el('p', 'cloture-aide', MOTS.effacerDOffice, { 'data-cloture-note': 'efface-d-office' }));
-    bloc.appendChild(_el('p', 'ui-dialogue-case-aide', MOTS.effacerAide));
-    r.sansFichier = _el('p', 'cloture-avis', MOTS.effacerSansFichier, { 'data-cloture-note': 'sans-fichier' });
-    bloc.appendChild(r.sansFichier);
-    r.attente = _el('p', 'ui-dialogue-case-aide cloture-attente', MOTS.effacerAttente);
-    bloc.appendChild(r.attente);
-    return bloc;
+/** « Clore » : ce qui retient encore le bouton. Pas une étape (1.322 : l'effacement est retiré, son étape aussi). */
+function _construireAttenteFichier(r) {
+    r.attente = _el('p', 'ui-dialogue-case-aide cloture-attente', MOTS.attenteFichier, { 'data-cloture-note': 'attente-fichier' });
+    return r.attente;
 }
 
 /** Clore définitivement : ce qui part, ce qui reste hors de portée, et le nom à retaper. */
@@ -891,14 +859,14 @@ function _construire(trimestre, mode) {
     modal.appendChild(_el('h3', 'modal-titre', mode.definitif ? MOTS.definitif.titre(trimestre.nom) : MOTS.titre(trimestre.nom), { id: 'cloture-titre' }));
     var corps = _el('div', 'modal-section');
     corps.appendChild(_el('p', null, mode.definitif ? MOTS.definitif.intro : MOTS.intro));
-    // L'ordre (consigne du portrait, § 3.2). « Clore » : notes, fichier, portrait, services effacés. « Clore
+    // L'ordre (consigne du portrait, § 3.2). « Clore » : notes, fichier, portrait. « Clore
     // définitivement » : rappel d'appréciation, notes (à faire ou à revoir), portrait, fichier, destruction.
     if (mode.sansAppreciation && mode.sansAppreciation.length > 0) corps.appendChild(_construireRappelAppreciation(r, mode.sansAppreciation));
     corps.appendChild(_construireEtapeNotes(r, mode));
     if (mode.portrait && mode.definitif) corps.appendChild(_construireEtapePortrait(r));
     corps.appendChild(_construireEtape1(r, mode));
     if (mode.portrait && !mode.definitif) corps.appendChild(_construireEtapePortrait(r));
-    corps.appendChild(mode.definitif ? _construireEtape2Definitive(r, trimestre, mode) : _construireEtape2(r));
+    corps.appendChild(mode.definitif ? _construireEtape2Definitive(r, trimestre, mode) : _construireAttenteFichier(r));
     _numeroterLesEtapes(corps);
     modal.appendChild(corps);
     var actions = _el('div', 'modal-actions');
@@ -1008,8 +976,7 @@ function _dessiner(r, etat) {
     _dessinerEtape1(r, etat, decide, notees);
     if (r.portraitLignes) { _montrer(r.portraitLignes, notees); _montrer(r.attentePortrait, !notees); }
     if (etat.definitif) { _dessinerFinDefinitive(r, etat, decide); return; }
-    _montrer(r.sansFichier, etat.fichier === 'refuse');
-    _montrer(r.attente, !decide);
+    _montrer(r.attente, notees && !decide);
     r.btnClore.disabled = !decide || etat.occupe;
 }
 
@@ -1095,7 +1062,7 @@ function _gesteClore(r, etat, fermer) {
     if (etat.definitif) { _gesteCloreDefinitivement(r, etat, fermer); return; }
     var resultat = clore(etat.id, { fichier: etat.fichier === 'enregistre' ? etat.nomFichier : null, notes: etat.livrees });
     if (resultat && resultat.success) {
-        fermer({ clos: true, effaces: resultat.effaces || 0 });
+        fermer({ clos: true });
         return;
     }
     // Un refus de clôture remplit `message`, pas `error` (#1002).
@@ -1104,7 +1071,7 @@ function _gesteClore(r, etat, fermer) {
 }
 
 /**
- * Ouvre la fenêtre de clôture. Rend une promesse : `{ clos: true, effaces }` si le trimestre est clos,
+ * Ouvre la fenêtre de clôture. Rend une promesse : `{ clos: true }` si le trimestre est clos,
  * `{ clos: false }` si la fenêtre est fermée sans clore.
  */
 function ouvrir(id, options) {

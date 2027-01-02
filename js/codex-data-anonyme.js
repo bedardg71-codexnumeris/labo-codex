@@ -60,7 +60,7 @@
 var FORMAT = 'codex-data';
 var VERSION_SCHEMA = 1;
 // La version des règles d'anonymisation, écrite dans le fichier : un lecteur sait quelles règles ont fait ce qu'il lit.
-var VERSION_ANONYMISATION = '1.2';   // 1.2 (28 déc. 2026) : la carte d'alignement, les réglages de la pratique et les témoins de calcul d'une évaluation partent ; l'identifiant du groupe-cours est remplacé dans l'ensemble « criteres: » · 1.1 (24 déc. 2026) : le surnom porte un nombre de 10 à 99
+var VERSION_ANONYMISATION = '1.3';   // 1.3 (1er janv. 2027) : le jugement « acceptable ou non » d'un résultat sans grille part · 1.2 (28 déc. 2026) : la carte d'alignement, les réglages de la pratique et les témoins de calcul d'une évaluation partent ; l'identifiant du groupe-cours est remplacé dans l'ensemble « criteres: » · 1.1 (24 déc. 2026) : le surnom porte un nombre de 10 à 99
 
 var MASQUES = {
     courriel: '[courriel retiré]',
@@ -155,7 +155,12 @@ var FICHE_EVALUATION = OBJET({
     // `_copieCompteParElleMeme`, `valeurCopieNonRecevable`, `originaleEstRemplacee`) : des nombres, des booléens et un
     // choix entre deux mots (« zero », « ecarter »). Aucun texte libre.
     pointsAnalytiques: V, ponderationCouverte: V, travailEnCours: V, verrouAReprendre: V,
-    reconcilieParDoublon: V, sansGrille: V, sortCopieNonRecevable: V
+    reconcilieParDoublon: V, sansGrille: V, sortCopieNonRecevable: V,
+    // 1er janv. 2027 (audit des calculs, accord de Grégoire à 13 h 00). Le jugement d'un résultat sans grille en
+    // spécifications (tableau de notation, 9 nov. 2026 : `sansGrille` et `acceptable`, un booléen). `sansGrille` partait
+    // seul : relu du fichier, un groupe noté au tableau n'avait aucune production acceptable, donc aucune note
+    // (90 et 75 dans l'application, mesuré). Une copie non recevable part sans lui (`_preparerEvaluations`).
+    acceptable: V
 });
 
 var FICHE_PRESENCE = OBJET({
@@ -1071,6 +1076,7 @@ function _preparerEvaluations(evaluations, productions, regles) {
             copie.niveauFinal = null;
             delete copie.donneesAlgorithmiques;
             delete copie.pointsAnalytiques;   // les points bruts SONT les niveaux
+            delete copie.acceptable;          // le jugement sans grille est son niveau (1er janv. 2027)
         } else {
             copie.non_recevable = null;
         }

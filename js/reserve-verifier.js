@@ -405,6 +405,13 @@ function sourceDossier(handleRacine, dossier) {
    LA VÉRIFICATION
    =============================== */
 
+/** 1.322 — les listes de fichiers d'un trimestre, celles de son archive (js/reserve-trimestre.js), en suffixes de clé. */
+function _suffixesDesListesDeFichiers() {
+    var RT = window.ReserveTrimestre;
+    var listes = (RT && Array.isArray(RT.LISTES_DE_FICHIERS)) ? RT.LISTES_DE_FICHIERS : ['fichiersTravaux', 'corbeilleFichiers'];
+    return listes.map(function(l) { return '_' + l; });
+}
+
 /**
  * Les fiches de copie du groupe, telles qu'elles sont AUJOURD'HUI dans l'application ; null si le groupe n'y est plus.
  * E1 (#1022) : pour l'archive d'un trimestre entier, toutes les fiches du trimestre, travail ET corbeille.
@@ -492,8 +499,8 @@ async function verifierArchive(source, entree, dossier, onProg) {
         try { donnees = JSON.parse(donneesTexte); } catch (e) { /* les données illisibles sont déjà dites par leur empreinte */ }
     }
     if (donnees && typeof donnees === 'object' && trimestreDesDonnees) {
-        // E1 : la corbeille aussi, dont l'archive d'un trimestre range les copies.
-        ['_fichiersTravaux', '_corbeilleFichiers'].forEach(function(suffixe) {
+        // E1 : la corbeille aussi, dont l'archive d'un trimestre range les copies. 1.322 : le tableau blanc aussi.
+        _suffixesDesListesDeFichiers().forEach(function(suffixe) {
             var fichesArchive = donnees[trimestreDesDonnees + suffixe];
             if (Array.isArray(fichesArchive)) {
                 fichesArchive.forEach(function(f) {

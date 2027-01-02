@@ -198,33 +198,26 @@ describe('1.293 lot D — le fichier de la clôture vient du trimestre qu\'on cl
     });
 });
 
-describe('1.293 lot D — effacer puis clore, sans rien laisser à moitié', () => {
-    it('⭐ `sa` et `caf` vidés dans les fiches du trimestre clos SEULEMENT, puis le trimestre est clos', () => {
+describe('1.322 — « Clore » ne touche plus aux fiches (décision du 28 déc. 2026, Q3 bis)', () => {
+    it('⭐ `sa` et `caf` restent dans les fiches du trimestre clos ; le trimestre est clos', () => {
         const { C, db, archivages } = monter();
-        const r = C.clore(CLOS, { effacer: true });
+        const r = C.clore(CLOS);
 
         expect(r.success).toBe(true);
-        expect(r.effaces).toBe(2);
-        const fiches = db.getSync(CLOS + '_groupeEtudiants');
-        expect(fiches.map((f) => [f.sa, f.caf])).toEqual([['', ''], ['', ''], ['', '']]);
-        // Le reste de chaque fiche est intact.
-        expect(fiches.map((f) => f.da + f.prenom + f.nom + f.groupe)).toEqual(ELEVES_CLOS.map((f) => f.da + f.prenom + f.nom + f.groupe));
-        // L'actif n'est pas touché.
+        expect('effaces' in r).toBe(false);
+        expect(db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
         expect(db.getSync(ACTIF + '_groupeEtudiants')).toEqual(ELEVES_ACTIFS);
         expect(db.getSync('trimestres').find((t) => t.id === CLOS).archive).toBe(true);
-        // L'effacement précède la clôture : à l'appel d'`archiverTrimestre`, les fiches sont déjà vidées.
-        expect(archivages[0].fiches.every((f) => f.sa === '' && f.caf === '')).toBe(true);
+        expect(archivages[0].fiches).toEqual(ELEVES_CLOS);
+        // Aucune écriture dans les fiches, d'aucun trimestre.
+        expect(db.ecritures.filter((c) => /_groupeEtudiants$/.test(c))).toEqual([]);
     });
 
-    it('⭐ 24 déc. — D\'OFFICE : sans aucune option, `sa` et `caf` sont vidés quand même (la case est retirée)', () => {
+    it('⭐ l\'ancienne option `effacer: true` n\'a plus aucun effet', () => {
         const { C, db } = monter();
-        const r = C.clore(CLOS);
+        const r = C.clore(CLOS, { effacer: true });
         expect(r.success).toBe(true);
-        expect(r.effaces).toBe(2);
-        expect(db.getSync(CLOS + '_groupeEtudiants').every((f) => f.sa === '' && f.caf === '')).toBe(true);
-        // `effacer: false`, l'ancienne façon de garder les deux renseignements, n'a plus aucun effet.
-        const autre = monter();
-        expect(autre.C.clore(CLOS, { effacer: false }).effaces).toBe(2);
+        expect(db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
     });
 
     it('24 déc. — le fichier enregistré à « Clore » est noté au registre (son nom, sa date), rien d\'autre', () => {
@@ -240,21 +233,16 @@ describe('1.293 lot D — effacer puis clore, sans rien laisser à moitié', () 
         expect(sans.db.getSync('trimestres').find((x) => x.id === CLOS).codexDataAnonyme).toBeUndefined();
     });
 
-    it('⭐ clôture REFUSÉE après l\'effacement : les fiches sont remises comme elles étaient', () => {
+    it('clôture REFUSÉE ou qui LÈVE une erreur : le refus est rendu, les fiches n\'ont pas bougé', () => {
         const refus = { success: false, refus: 'cartouches-non-migrees', message: 'Clôture refusée.' };
-        const { C, db } = monter({ archiverTrimestre: () => refus });
-        const r = C.clore(CLOS, { effacer: true });
+        const un = monter({ archiverTrimestre: () => refus });
+        const r = un.C.clore(CLOS);
         expect(r.success).toBe(false);
         expect(r.message).toBe('Clôture refusée.');
-        expect(r.effaces).toBe(0);
-        expect(db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
-    });
-
-    it('une clôture qui LÈVE une erreur remet aussi les fiches', () => {
-        const { C, db } = monter({ archiverTrimestre: () => { throw new Error('panne'); } });
-        const r = C.clore(CLOS, { effacer: true });
-        expect(r).toMatchObject({ success: false, error: 'panne', effaces: 0 });
-        expect(db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
+        expect(un.db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
+        const deux = monter({ archiverTrimestre: () => { throw new Error('panne'); } });
+        expect(deux.C.clore(CLOS)).toMatchObject({ success: false, error: 'panne' });
+        expect(deux.db.getSync(CLOS + '_groupeEtudiants')).toEqual(ELEVES_CLOS);
     });
 
     it('le trimestre ACTIF, un trimestre déjà clos ou inconnu : refusés AVANT de toucher aux fiches', () => {
@@ -462,27 +450,6 @@ describe('24 déc. 2026 — les notes livrées dans Léa : la liste de « Clore 
 });
 
 describe('1.293 lot D — contre-épreuves (chaque garde peut rougir)', () => {
-    it('TÉMOIN — sans la remise des fiches, un refus de clôture laisse l\'effacement fait', () => {
-        const source = muter('if (mesures.avant) window.db.setSync(mesures.cle, mesures.avant);', '');
-        const { C, db } = monter({ source, archiverTrimestre: () => ({ success: false, message: 'refus' }) });
-        C.clore(CLOS, { effacer: true });
-        expect(db.getSync(CLOS + '_groupeEtudiants')).not.toEqual(ELEVES_CLOS);
-    });
-
-    it('TÉMOIN — sans la lecture d\'avance des refus, clore l\'actif écrit dans ses fiches (puis les remet)', () => {
-        const source = muter('if (!t || t.archive || t.actif) return window.archiverTrimestre(id);', '');
-        const { C, db } = monter({ source });
-        C.clore(ACTIF, { effacer: true });
-        expect(db.ecritures).toEqual([ACTIF + '_groupeEtudiants', ACTIF + '_groupeEtudiants']);
-    });
-
-    it('TÉMOIN — un effacement qui oublie `caf` est vu', () => {
-        const source = muter("return Object.assign({}, f, { sa: '', caf: '' });", "return Object.assign({}, f, { sa: '' });");
-        const { C, db } = monter({ source });
-        C.clore(CLOS, { effacer: true });
-        expect(db.getSync(CLOS + '_groupeEtudiants').some((f) => f.caf === 'Oui')).toBe(true);
-    });
-
     it('TÉMOIN — une lecture par le trimestre ACTIF met ses élèves dans le fichier (le piège de la consigne)', async () => {
         const source = muter('window.Reserve.listerGroupesVersables(id)', 'window.Reserve.listerGroupesVersables()')
             .replace('window.Reserve.lireGroupeCoursEnBase(id, groupes[i].id)', "window.Reserve.lireGroupeCoursEnBase(window.obtenirTrimestreId(), groupes[i].id)");
@@ -552,7 +519,9 @@ describe('1.303 : l\'Aide décrit « Clore », « Clore définitivement » et ce
         expect(t).not.toContain('tu peux la décocher');
         expect(t).not.toContain('trois étapes');
         expect(t).toContain('Les notes finales.');
-        expect(t).toContain('Les services adaptés et la mesure d\'aide sont effacés des fiches des élèves de ce trimestre.');
+        // 1.322 : « Clore » n'efface plus ces deux renseignements (décision du 28 déc. 2026).
+        expect(t).not.toContain('sont effacés des fiches');
+        expect(t).toContain('Les services adaptés et la mesure d\'aide restent dans les fiches d\'un trimestre clos.');
         expect(t).toContain('⋮ › « Clore définitivement… »');
     });
 

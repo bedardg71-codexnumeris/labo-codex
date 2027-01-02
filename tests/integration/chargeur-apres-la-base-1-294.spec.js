@@ -242,7 +242,12 @@ test('base qui répond après load : les écouteurs de load des modules partent,
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     await poserLesTemoins(page);
     await page.addInitScript(() => { window.addEventListener('load', () => { window.__loadNatifA = performance.now(); }); });
-    await retenirLaBase(page, (ouvrir) => window.addEventListener('load', () => setTimeout(ouvrir, 300), { once: true }));
+    // 1.322 : la base n'est demandée qu'une fois le verrou « un seul onglet » obtenu, parfois APRÈS load. Guetter
+    // alors un load déjà passé laissait la base retenue pour toujours (verdict du Mac, 1er janv. 2027).
+    await retenirLaBase(page, (ouvrir) => {
+        if (typeof window.__loadNatifA === 'number') setTimeout(ouvrir, 300);
+        else window.addEventListener('load', () => setTimeout(ouvrir, 300), { once: true });
+    });
     await semer(page, 'bibliothequeGrilles', grilles);
 
     for (const passage of ['base avant load', 'base après load']) {

@@ -149,6 +149,12 @@ function _registre() {
 }
 
 /** Toutes les clés que l'application connaît : IndexedDB, et ce que getSync voit. */
+/** Les listes de fichiers d'un trimestre : celles de son archive (js/reserve-trimestre.js). */
+function _listesDeFichiers() {
+    var RT = window.ReserveTrimestre;
+    return (RT && Array.isArray(RT.LISTES_DE_FICHIERS)) ? RT.LISTES_DE_FICHIERS : ['fichiersTravaux', 'corbeilleFichiers'];
+}
+
 async function _toutesLesCles() {
     var cles = new Set(await window.db.keys());
     if (typeof window.db.keysSync === 'function') window.db.keysSync().forEach(function(k) { cles.add(k); });
@@ -280,9 +286,10 @@ async function emprunter(source, entree, onProg) {
         if (k.indexOf(prefixe) === 0) bilan.clesDejaLa.push(k); else bilan.seancesDejaLa.push(k);
     }
 
-    // Les copies : leur fiche (travail ou corbeille) dans l'archive, et ce que le navigateur a déjà.
+    // Les copies : leur fiche (travail, corbeille ou tableau blanc) dans l'archive, et ce que le navigateur a déjà.
+    // 1.322 : les listes sont celles de l'archive d'un trimestre (js/reserve-trimestre.js, LISTES_DE_FICHIERS).
     var fiches = {};
-    ['fichiersTravaux', 'corbeilleFichiers'].forEach(function(liste) {
+    _listesDeFichiers().forEach(function(liste) {
         var v = donnees[prefixe + liste];
         if (Array.isArray(v)) v.forEach(function(f) { if (f && f.id && !fiches[f.id]) fiches[f.id] = f; });
     });

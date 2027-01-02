@@ -50,6 +50,11 @@ async function attendreReserveComplete(page, build) {
 
 async function ouvrir(page, origine) {
     await page.goto(origine);
+    // 1.322 (1er janv. 2027) : un seul onglet à la fois. Si une autre page du banc sert déjà Luciole, celle-ci le
+    // dit et attend ; « Continuer ici » lui donne la main (l'autre page s'arrête, son écran devant).
+    await page.waitForFunction(() => window.dbReady === true || document.getElementById('ongletDejaOuvert')?.hidden === false, null, { timeout: 30000 });
+    const continuer = page.locator('#ongletDejaOuvertContinuer');
+    if (await continuer.isVisible()) await continuer.click();
     await attendreApplication(page);
 }
 
@@ -128,6 +133,23 @@ test('1 · N vers N+1 : le bandeau attend la réserve complète ; « Recharger �
     expect((await bandeau(page))?.recharger ?? false, 'plus de « Recharger » : la version neuve est chargée').toBe(false);
 });
 
+// 1.322, verdict du Mac (1er janv. 2027). Servie par la réserve, la page rechargée perdait ses écritures sous
+// WebKit : l'ancienne page, en perdant son verrou (un seul onglet à la fois, js/db.js), fermait celles de la nouvelle.
+test('1 bis · servie par la réserve, la page rechargée écrit encore (un seul onglet, aucun écran)', async ({ page }) => {
+    await ouvrirSurLaReserve(page);
+    for (let tour = 1; tour <= 4; tour++) {
+        await page.reload();
+        await attendreApplication(page);
+        // L'ancienne page rend son verrou un peu après le départ de la nouvelle : on lui laisse le temps de nuire.
+        await expect.poll(() => page.evaluate(() => window.ongletUnique.etat()), { timeout: 15000 }).toBe('actif');
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 300))));
+        const ecrit = await page.evaluate((t) => [window.db.setSync('banc_reserve_apres_rechargement', 'tour ' + t), window.db.getSync('banc_reserve_apres_rechargement', null)], tour);
+        expect(ecrit, 'rechargement n° ' + tour).toEqual([true, 'tour ' + tour]);
+        await expect(page.locator('#ongletDejaOuvert')).toBeHidden();
+    }
+    await page.evaluate(() => window.db.removeSync('banc_reserve_apres_rechargement'));
+});
+
 test('2 · une version attend déjà à l\'ouverture d\'un second onglet : le bandeau y paraît aussi', async ({ page, context }) => {
     await ouvrirSurLaReserve(page);
     serveur.servir(pubN1);
@@ -140,27 +162,30 @@ test('2 · une version attend déjà à l\'ouverture d\'un second onglet : le ba
     await expect.poll(() => bandeau(second), { timeout: 60000 }).toEqual(BANDEAU_V2);
 });
 
-test('3 · deux onglets : l\'un active N+1, l\'autre garde sa page, montre le bandeau et trouve encore ses fichiers', async ({ page, context }) => {
+// 1.322 (1er janv. 2027) : un seul onglet à la fois. Le second onglet prend la main (« Continuer ici ») : c'est lui
+// qui active N+1. Le premier, arrêté, garde sa page ; son seul geste est « Continuer ici », qui le recharge.
+test('3 · deux onglets : l\'un active N+1, l\'autre (arrêté) garde sa page, montre le bandeau et trouve encore ses fichiers', async ({ page, context }) => {
     await ouvrirSurLaReserve(page);
-    const autre = await context.newPage();
-    await ouvrir(autre, serveur.origine);
-    await autre.evaluate(() => { window.__JE_SUIS_LA_MEME_PAGE__ = true; });
+    await page.evaluate(() => { window.__JE_SUIS_LA_MEME_PAGE__ = true; });
+    const actif = await context.newPage();
+    await ouvrir(actif, serveur.origine);
+    await expect(page.locator('#ongletDejaOuvert')).toBeVisible();
 
     serveur.servir(pubN1);
-    await verifier(page);
-    await expect.poll(() => bandeau(page), { timeout: 90000 }).toEqual(BANDEAU_V2);
+    await verifier(actif);
+    await expect.poll(() => bandeau(actif), { timeout: 90000 }).toEqual(BANDEAU_V2);
     await Promise.all([
-        page.waitForEvent('load'),
-        page.locator('#bandeau-mise-a-jour [data-action="rechargerPage"]').click(),
+        actif.waitForEvent('load'),
+        actif.locator('#bandeau-mise-a-jour [data-action="rechargerPage"]').click(),
     ]);
-    await attendreApplication(page);
-    expect(await version(page)).toEqual([V2.build, V2.build]);
+    await attendreApplication(actif);
+    expect(await version(actif)).toEqual([V2.build, V2.build]);
 
-    // L'autre onglet : même page (aucun rechargement), bandeau, et l'ancienne réserve encore là.
-    await expect.poll(() => bandeau(autre), { timeout: 60000 }).toEqual(BANDEAU_V2);
-    expect(await autre.evaluate(() => window.__JE_SUIS_LA_MEME_PAGE__ === true)).toBe(true);
-    expect(await version(autre)).toEqual([reserveDe(pubN).build, null]);
-    expect(await nomsDesReserves(autre)).toEqual([nomDe(pubN), nomDe(pubN1)].sort());
+    // L'onglet arrêté : même page (aucun rechargement), bandeau, et l'ancienne réserve encore là.
+    await expect.poll(() => bandeau(page), { timeout: 60000 }).toEqual(BANDEAU_V2);
+    expect(await page.evaluate(() => window.__JE_SUIS_LA_MEME_PAGE__ === true)).toBe(true);
+    expect(await version(page)).toEqual([reserveDe(pubN).build, null]);
+    expect(await nomsDesReserves(page)).toEqual([nomDe(pubN), nomDe(pubN1)].sort());
 
     // Serveur arrêté : ses chargements tardifs viennent de SON ancienne réserve, pas de la neuve.
     await serveur.arreter();
@@ -169,16 +194,16 @@ test('3 · deux onglets : l\'un active N+1, l\'autre garde sa page, montre le ba
         const adresse = document.querySelector('script[src*="js/rechargement-sur.js"]').src;
         return (await (await fetch(adresse)).text()).includes('__TEMOIN_DE_VERSION__');
     });
-    expect(await relire(autre), 'un fichier de N, sans le témoin de N+1').toBe(false);
-    expect(await relire(page), 'témoin : la page rechargée lit la réserve neuve').toBe(true);
+    expect(await relire(page), 'un fichier de N, sans le témoin de N+1').toBe(false);
+    expect(await relire(actif), 'témoin : la page rechargée lit la réserve neuve').toBe(true);
 
-    // Son « Recharger » : plus rien n'attend, un rechargement simple rend N+1, toujours sans serveur.
+    // Son « Continuer ici » : la page se recharge, plus rien n'attend, elle rend N+1, toujours sans serveur.
     await Promise.all([
-        autre.waitForEvent('load'),
-        autre.locator('#bandeau-mise-a-jour [data-action="rechargerPage"]').click(),
+        page.waitForEvent('load'),
+        page.locator('#ongletDejaOuvertContinuer').click(),
     ]);
-    await attendreApplication(autre);
-    expect(await version(autre)).toEqual([V2.build, V2.build]);
+    await attendreApplication(page);
+    expect(await version(page)).toEqual([V2.build, V2.build]);
 });
 
 test('4 · l\'ancienne réserve ne s\'efface qu\'à l\'activation suivante', async ({ page }) => {

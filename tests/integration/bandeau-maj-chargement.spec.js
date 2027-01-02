@@ -78,7 +78,10 @@ test('fermer le bandeau marque le build vu : au rechargement suivant, plus de ba
     // Une SECONDE page, sans script d'init : même stockage, aucun faux build réinjecté.
     // (`addInitScript` se rejoue à chaque navigation de `page` — un `reload` ici
     // remettrait le faux build vu et prouverait le contraire de ce qu'on regarde.)
-    const page2 = await page.context().newPage();
+    // 1.322 : un seul onglet à la fois. La première page est fermée d'abord, sinon la seconde attendrait son tour.
+    const contexte = page.context();
+    await page.close();
+    const page2 = await contexte.newPage();
     await page2.goto(indexHtml);
     await page2.waitForLoadState('domcontentloaded');
     await attendreApplication(page2);
