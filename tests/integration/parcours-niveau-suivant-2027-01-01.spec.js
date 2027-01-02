@@ -245,3 +245,29 @@ test('B2 · « Nous faisons » : les cinq bulles, le critère au niveau le plus 
     expect(await page.evaluate(() => window.Assistance.etatDe('niveau-suivant').etat)).toBe('fait');
     expect(erreurs).toEqual([]);
 });
+
+// 2 janv. 2027 (1.324) : sous le zoom, « Remplir » agissait, mais la bulle ne changeait qu'au retour à l'échelle 1
+// (le moteur ne récrivait rien sous le zoom ; corrigé dans `suivreLignes`, banc du moteur : parcours-fleches). Ici, le
+// cas vécu : la bulle 8 de « Je regarde ». Zoom simulé (Playwright ne pince pas) ; le pincement réel se juge sur l'iPad.
+test('C · sous le zoom, « Remplir » change la bulle 8 tout de suite : « Suivant » à la place de « Remplir »', async ({ page }) => {
+    test.setTimeout(120000);
+    page.setDefaultTimeout(20000);
+    await ouvrirEspaceVide(page, 1180, 820);
+    await ouvrirPanneau(page);
+    await carte(page, ID).locator('.assistance-modele-bouton').click();
+    await expect(bulle(page)).toBeVisible({ timeout: 20000 });
+    await page.evaluate(() => window.ParcoursMoteur.allerA(7));
+    await expect.poll(async () => { const b = await lire(page); return b && !b.attente ? b.boutons.join('|') : ''; }, { timeout: 15000 }).toBe('Remplir');
+    await page.evaluate(() => {
+        Object.defineProperty(window.visualViewport, 'scale', { configurable: true, get: () => 1.2 });
+        window.visualViewport.dispatchEvent(new Event('resize'));
+    });
+    const coin = await page.evaluate(() => { const r = document.getElementById('parcours-bulle').getBoundingClientRect(); return [r.left, r.top]; });
+    await dansLaBulle(page, 'Remplir').click();
+    await expect.poll(async () => (await lire(page)).boutons.join('|'), { message: 'sous le zoom, la bulle passe à « Suivant »', timeout: 5000 }).toBe('Suivant');
+    const b = await lire(page);
+    expect(b.liseuse.retro).toBe(plat(await page.evaluate(() => window.ParcoursNiveauSuivant.retroactionModele)));
+    expect(b.lignes.length, 'une seule ligne reste').toBe(1);
+    expect(await page.evaluate(() => window.ParcoursMoteur.placement().zoom), 'toujours sous le zoom').toBe(true);
+    expect(await page.evaluate(() => { const r = document.getElementById('parcours-bulle').getBoundingClientRect(); return [r.left, r.top]; }), 'le coin de la bulle n’a pas bougé').toEqual(coin);
+});

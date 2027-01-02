@@ -461,6 +461,57 @@ test('sous le zoom au pincement, rien ne se replace : la bulle garde sa place et
     expect(b1).toEqual(b0);
 });
 
+// 2 janv. 2027 (1.324) : sous le zoom, la bulle gardait aussi son TEXTE. « Remplir » agissait dans la page, mais la
+// bulle ne disait la suite qu'au retour à l'échelle 1 (`suivreLignes` sortait avant de la récrire). « Ne rien replacer »
+// n'est pas « ne rien récrire » : le texte suit l'écran, le coin de la bulle reste où il est. Zoom simulé comme
+// ci-dessus ; le pincement réel, Grégoire le juge sur l'iPad.
+test('sous le zoom, une bulle aux lignes vivantes se récrit sur place : le texte suit, le coin de la bulle ne bouge pas ; à l’échelle 1, la sonde la replace', async ({ page }) => {
+    test.setTimeout(60000);
+    await ouvrirEspaceVide(page, 1180);
+    await page.evaluate(() => {
+        window.__bancFait = false;
+        window.ParcoursMoteur.lancer({ id: 'banc-lignes-sous-le-zoom', lienSortie: 'Plus tard',
+            etapes: [{ titre: 'Sous le zoom', lignesVivantes: true,
+                lignes: () => (window.__bancFait
+                    ? [{ texte: 'C’est fait.' }, { texte: 'La suite se lit ici, sur trois lignes de plus.' }, { texte: 'Touche « Codex ».', geste: true }]
+                    : [{ texte: 'Rien n’est fait encore.', geste: true }]),
+                contour: () => document.getElementById('btn-codex'), atteint: () => false }] }, {});
+    });
+    await expect(bulle(page)).toContainText('Rien n’est fait encore.');
+    const b0 = await bullePosee(page);
+    await page.evaluate(() => {
+        // Les vraies mesures de la fenêtre sont gardées : sous Chromium, `delete window.innerHeight` les retire pour de bon.
+        window.__bancFenetre = { l: Object.getOwnPropertyDescriptor(window, 'innerWidth'), h: Object.getOwnPropertyDescriptor(window, 'innerHeight') };
+        Object.defineProperty(window.visualViewport, 'scale', { configurable: true, get: () => 1.2 });
+        Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => 983 });
+        Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => 683 });
+        window.visualViewport.dispatchEvent(new Event('resize'));
+        window.__bancFait = true;
+    });
+    // Le texte suit sous le zoom (avant ce lot : seulement au retour à l'échelle 1).
+    await expect(bulle(page), 'la bulle se récrit sous le zoom').toContainText('C’est fait.', { timeout: 3000 });
+    await expect(bulle(page)).not.toContainText('Rien n’est fait encore.');
+    expect(await page.evaluate(() => Math.abs(window.visualViewport.scale - 1) > 0.01), 'toujours sous le zoom').toBe(true);
+    // Rien ne se replace : le coin de la bulle n'a pas bougé, pas de forme de téléphone, la couche garde l'écran d'avant.
+    const b1 = await bullePosee(page);
+    expect([b1.left, b1.top, b1.width], 'sous le zoom, le coin et la largeur de la bulle').toEqual([b0.left, b0.top, b0.width]);
+    expect(await page.evaluate(() => window.ParcoursMoteur.placement().telephone)).toBe(false);
+    expect(await page.evaluate(() => document.getElementById('parcours-fleches').getAttribute('width'))).toBe('1180');
+    await page.evaluate(() => {
+        delete window.visualViewport.scale;
+        Object.defineProperty(window, 'innerWidth', window.__bancFenetre.l);
+        Object.defineProperty(window, 'innerHeight', window.__bancFenetre.h);
+        window.visualViewport.dispatchEvent(new Event('resize'));
+    });
+    expect(await page.evaluate(() => [window.visualViewport.scale, window.innerWidth, window.innerHeight])).toEqual([1, 1180, 820]);
+    // À l'échelle 1, la sonde replace la bulle récrite : elle tient dans l'écran.
+    await expect.poll(async () => (await rectDe(page, '#parcours-bulle')).bottom, { message: 'à l’échelle 1, la bulle tient dans l’écran' }).toBeLessThanOrEqual(820);
+    const b2 = await bullePosee(page);
+    await expect(bulle(page)).toContainText('C’est fait.');
+    expect(b2.top).toBeGreaterThanOrEqual(0);
+    expect(b2.top, 'replacée : plus haute qu’avant, pour ses lignes de plus').toBeLessThan(b0.top);
+});
+
 test('la poignée au clavier : les flèches déplacent la bulle de 16 px sans changer de page de bulle ; sur la bulle, elles changent de page', async ({ page }) => {
     test.setTimeout(90000);
     await ouvrirEspaceVide(page, 1180);

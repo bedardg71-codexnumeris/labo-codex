@@ -136,8 +136,12 @@ Le texte 36 est le refus de « Nous faisons » quand aucune évaluation n'est fa
 6. Les bulles ne recueillent aucune réponse aux quatre questions.
 7. Le titre de la bulle P5 est le titre du parcours ; le titre de la liseuse (« … · production sur « Deux-Rives » »),
    l'étiquette « Rétroaction · critère « Nuance » » et « La rétroaction s'écrira ici. » sont hors des textes numérotés :
-   validés par Grégoire le 1er janv. 2027, 19 h 14. ⚠ Les titres des bulles M2, « La taxonomie SOLO », et M7, « Antilope Vaillante : une
-   note qui va plus loin », sont de Claude : à valider.
+   validés par Grégoire le 1er janv. 2027, 19 h 14. Les titres des bulles M2, « La taxonomie SOLO », et M7, « Antilope Vaillante : une
+   note qui va plus loin », sont de Claude : validés par Grégoire le 1er janv. 2027, 20 h 17.
+8. **Sous le zoom** (2 janv. 2027, trouvé sur la 1.322) : « Remplir » agissait, mais la bulle ne changeait qu'au retour
+   à la taille normale. Corrigé dans le moteur (`suivreLignes`, `js/parcours-moteur.js`) : la bulle se récrit sur place,
+   sans se replacer. Limite assumée : récrite plus longue sous le zoom, elle peut dépasser le bas de l'écran jusqu'au
+   retour à l'échelle 1, où la sonde la replace. Zoom simulé dans les bancs ; le pincement réel se juge sur l'iPad.
 
 ## La page d'Antilope Vaillante
 
