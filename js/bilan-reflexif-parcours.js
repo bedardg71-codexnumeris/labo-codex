@@ -57,7 +57,7 @@ function rendreParcours() {
         '<li><strong>Pour chaque activit\u00e9, cr\u00e9e une section</strong> avec les questions ci-dessous.</li>' +
         '<li><strong>Ajoute les questions de synth\u00e8se</strong> en fin de formulaire.</li>' +
         '<li><strong>Configure l\u2019anonymat</strong> et distribue le lien.</li>' +
-        '<li><strong>Exporte en CSV</strong> et importe dans l\u2019onglet \u00ab\u00a0Importer les r\u00e9sultats\u00a0\u00bb.</li>' +
+        '<li><strong>Exporte en CSV</strong> et importe dans l\u2019onglet \u00ab\u00a0R\u00e9ponses re\u00e7ues\u00a0\u00bb.</li>' +
         '</ol>'
     ));
 

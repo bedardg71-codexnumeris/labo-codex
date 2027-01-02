@@ -256,17 +256,17 @@ describe('#1152 lot 2d · ce que les entrées affirment, lu dans le code', () =>
         expect(csv).toMatch(/var CLE_RESULTATS = BilanReflexifCore\.CLE_RESULTATS;/);
         const t = texteDe('bilan-reflexif');
         expect(t).not.toMatch(/glisser/);
-        expect(t).toContain('choisis le fichier CSV exporté de ton formulaire en ligne ou de ton tableur, puis fais correspondre chaque colonne à sa question.');
-        expect(t).toContain('il s\'ouvre une fois des résultats importés. Il donne une vue d\'ensemble (répondants, réponses favorables) puis le détail question par question, et s\'exporte en PDF.');
+        expect(t).toContain('dépose ici l\'appréciation de l\'enseignement que ton établissement te remet pour un groupe. Plus bas, pour ton propre questionnaire, choisis le fichier CSV exporté de ton formulaire en ligne ou de ton tableur, puis fais correspondre chaque colonne à sa question.');
+        expect(t).toContain('il s\'ouvre une fois importées les réponses à ton propre questionnaire. Il donne une vue d\'ensemble (répondants, réponses favorables) puis le détail question par question, et s\'exporte en PDF.');
         expect(lire('js', 'bilan-reflexif-csv.js')).toContain('accept=".csv,.tsv,.txt"');
         expect(lire('js', 'bilan-reflexif-rapport.js')).toContain('Exporter en PDF');
         const nav = lire('js', 'bilan-reflexif.js');
-        expect(nav).toContain('data-param="import">Importer les r\\u00e9sultats</button>');
-        expect(nav).toContain('data-param="rapport"\' + (hasResultats ? \'\' : \' disabled\') + \'>Rapport d\\u2019analyse</button>');
+        expect(nav).toContain('data-param="import">R\\u00e9ponses re\\u00e7ues</button>');   // ↻ 1er janv. 2027 (Grégoire, 18 h 08)
+        expect(nav).toContain('data-param="rapport"\' + (hasResultats ? \'\' : \' disabled\') + \'>Rapport du questionnaire</button>');
         for (const [vue, onglet] of [['editeur', 'Questionnaire'], ['parcours', 'Activit\\u00e9s marquantes'], ['reflexion', 'Auto-r\\u00e9flexion']]) {
             expect(nav).toContain(`data-param="${vue}">${onglet}</button>`);
         }
-        expect([...entree('bilan-reflexif').querySelectorAll('li > strong')].map((s) => net(s.textContent))).toEqual(['« Questionnaire »', '« Activités marquantes »', '« Auto-réflexion »', '« Importer les résultats »', '« Comparer les appréciations »', '« Rapport d\'analyse »']);
+        expect([...entree('bilan-reflexif').querySelectorAll('li > strong')].map((s) => net(s.textContent))).toEqual(['« Questionnaire »', '« Activités marquantes »', '« Auto-réflexion »', '« Réponses reçues »', '« Comparer les appréciations »', '« Rapport du questionnaire »']);
         expect(lire('js', 'bilan-reflexif-editeur.js')).toContain('>Copier les questions</button>');
         expect(t).toContain('« Copier les questions »');
         expect(lire('js', 'bilan-reflexif-editeur.js')).toContain('ne collecte pas le nom ni le courriel');

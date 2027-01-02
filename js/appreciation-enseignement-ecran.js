@@ -2,7 +2,7 @@
    MODULE: APPRÉCIATION DE L'ENSEIGNEMENT — ÉCRAN
    Portrait de fin de trimestre, lot 1 (24 déc. 2026).
 
-   Dans Labo › Bilan › « Importer les résultats » : la liste des groupes-cours du trimestre et
+   Dans Labo › Bilan › « Réponses reçues » : la liste des groupes-cours du trimestre et
    leur appréciation, l'import d'un fichier, l'écran de confirmation (ce que Luciole a compris :
    groupe-cours, colonne retenue, sens des réponses, questions et sections, commentaires à
    relire), puis les résultats par question.
