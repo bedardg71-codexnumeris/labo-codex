@@ -134,7 +134,7 @@ for (const [L, H] of TAILLES) {
 
         // La carte du panneau : rang 9, sa ligne, un seul temps (« Je regarde »), aucun « Nous faisons ».
         await ouvrirPanneau(page);
-        await expect(carte(page).locator('.assistance-pastille')).toHaveText('4');   // 1.320 : quatrième des cinq parcours du panneau
+        await expect(carte(page).locator('.assistance-pastille')).toHaveText('5');   // 1.324 : cinquième des six parcours du panneau (1.320 : quatrième des cinq)
         await expect(carte(page).locator('.assistance-parcours-titre')).toHaveText('Suivre ton groupe par cibles');
         expect(await texte(carte(page).locator('.assistance-parcours-ligne'))).toBe('Pour la pratique « Par standards ».');
         await expect(carte(page)).toHaveAttribute('data-temps', 'un');
@@ -148,7 +148,7 @@ for (const [L, H] of TAILLES) {
 
         // ---- 1 · Les cibles du cours : l'entrée, l'objectif, le lieu ; la fiche de la pratique.
         let b = await bulleEst(page, 0, -1, { boutons: ['Suivant'], premiere: true, contour: false });
-        expect(b.entree).toBe('Parcours 4 · Suivre ton groupe par cibles · Je regarde');
+        expect(b.entree).toBe('Parcours 5 · Suivre ton groupe par cibles · Je regarde');
         expect(b.objectif).toBe(sansInsecable(await page.evaluate(() => ParcoursCibles.objectif)));
         expect(await page.evaluate(() => (db.getSync('groupeCoursActif', null) || {}).id), 'le troisième groupe').toBe('GC_DEMO_STD');
         expect(await texte(page.locator('#selectGroupeCoursHeader option:checked'))).toContain('601-998-DM · gr. 00003');
@@ -341,16 +341,16 @@ for (const [L, H] of TAILLES) {
             return { explication: t.lignes[0][1], atteint: ParcoursCibles.objectifAtteint };
         });
         await expect.poll(() => etape(page)).toBe(11);
-        await expect.poll(async () => (await lire(page)).boutons).toEqual(['Voir le parcours 5', 'Terminer']);
+        await expect.poll(async () => (await lire(page)).boutons).toEqual(['Voir le parcours 6', 'Terminer']);
         b = await lire(page);
         expect(b.titre).toBe('Ton groupe, cible par cible');
         expect(b.confirme).toBe(sansInsecable(await page.evaluate(() => ParcoursCibles.textes[11].confirme)));
         // 1.291 (M11) : une seconde explication nomme « Relevés du groupe », le PDF par étudiant·e de la 1.285.
         expect(b.lignes).toEqual([['n', sansInsecable(fin.explication)],
             ['n', 'Pour dire à chacun·e où il ou elle en est, « Relevés du groupe » prépare un PDF par étudiant·e, sans note ni pourcentage.'],
-            ['c', 'Touche « Voir le parcours 5 », ou « Terminer »']]);
+            ['c', 'Touche « Voir le parcours 6 », ou « Terminer »']]);
         expect(b.atteint).toBe(sansInsecable(fin.atteint));
-        expect(b.suite).toBe('Suite suggérée : le parcours 5, « Choisir ta pratique de notation ».');
+        expect(b.suite).toBe('Suite suggérée : le parcours 6, « Choisir ta pratique de notation ».');
         expect(b.dansLEcran).toBe(true);
         expect(await texte(bulle(page))).not.toContain('Le refaire avec ma classe');
         await dansLaBulle(page, 'Terminer').click();
@@ -361,7 +361,7 @@ for (const [L, H] of TAILLES) {
             origine: s.productionId ? 'production' : 'observation', noteBreve: s.noteBreve, criteres: s.criteres.map((c) => [c.texte, c.respecte]) })));
         expect(await autresInscriptions(page)).toBe(autresAuDepart);
 
-        // La carte : « Fait ». « Voir le parcours 5 » n'est pas jugé ici (il ouvre le panneau devant le parcours 5).
+        // La carte : « Fait ». « Voir le parcours 6 » n'est pas jugé ici (il ouvre le panneau devant le parcours 6).
         await ouvrirPanneau(page);
         await expect(carte(page)).toHaveAttribute('data-etat', 'fait');
         await expect(carte(page).locator('.assistance-modele-etat')).toHaveText('Fait');
