@@ -218,7 +218,7 @@ async function appliquer(id, session, choix) {
     // Les fichiers des productions : relevés AVANT que leurs fiches partent (après, rien ne dit lesquels étaient les siens).
     var FR = window.FichiersRestes;
     var releve = (FR && typeof FR.releverPourSuppression === 'function')
-        ? await FR.releverPourSuppression(session.aDetruire)
+        ? await FR.releverPourSuppression(session.aDetruire.concat([id + '_fichiersTravaux']))   // les fiches restent, réduites ; leurs fichiers partent
         : { aRetirer: [], nonVerifie: true };
 
     var plan = {

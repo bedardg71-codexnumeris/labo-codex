@@ -53,6 +53,7 @@ async function ouvrir(page) {
     await page.evaluate(async ({ CLOS, ACTIF }) => {
         await db.set('trimestres', [{ id: ACTIF, nom: 'Hiver 2032', actif: true }, { id: CLOS, nom: 'Automne 2031', archive: true, dateFin: '2031-12-20' }]);
         await db.set('trimestreActif', ACTIF);
+        await db.set('categoriesObservation', ['observations']);   // la catégorie « Analyse » compte comme une observation
         await db.set('cours', [{ id: 'C1', codeCours: '601-101-MQ', nomCours: 'Écriture et littérature' }]);
         await db.set(CLOS + '_groupesCours', [{ id: 'GC_A1', coursId: 'C1', groupeNum: '00001', nom: 'A2031-601-101-MQ-00001' }]);
         await db.set(CLOS + '_groupeEtudiants', [
@@ -65,7 +66,9 @@ async function ouvrir(page) {
         ]);
         await db.set(CLOS + '_presences', [{ date: '2031-09-03', da: '2031002', statut: 'present' }]);
         await db.set(CLOS + '_indicesCP', { '2031001': { actuel: { C: 80, P: 71 } } });
-        await db.set(CLOS + '_fichiersTravaux', [{ id: 'F1', etudiantDA: '2031001', nomFichier: 'Latulipe_Rose_2031001.pdf', groupeCoursId: 'GC_A1' }]);
+        await db.set(CLOS + '_fichiersTravaux', [{ id: 'F1', etudiantDA: '2031001', productionId: 'P1', nomFichier: 'Latulipe_Rose_2031001.pdf', groupeCoursId: 'GC_A1', dateImport: '2031-10-02T14:00:00.000Z' }]);
+        await db.set(CLOS + '_annotationsTravaux', [{ id: 'A1', fichierId: 'F1', etudiantDA: '2031001', productionId: 'P1', groupeCoursId: 'GC_A1', dateModification: '2031-10-03T09:00:00.000Z',
+            pages: { 1: { stickers: [{ id: 'STK_1949000000000_1', autocollantId: 'obs-attention', x: 10, y: 20 }], shapes: [{ id: 'S1', type: 'errfr_accord', x: 1, y: 2 }] } } }]);
         await db.set(CLOS + '_confidentielEtudiants', { '2031001': { texte: 'CONFIDENTIEL_TEMOIN' } });
         await db.set(ACTIF + '_groupeEtudiants', [{ id: 11, da: '2032011', prenom: 'Florence', nom: 'Gauthier', groupe: '00001', sa: '', caf: '' }]);
         if (db.flush) await db.flush();
@@ -147,6 +150,7 @@ test.describe('Anonymiser et figer un trimestre clos', () => {
             eleves: db.getSync(CLOS + '_groupeEtudiants', []),
             evaluations: db.getSync(CLOS + '_evaluationsSauvegardees', []),
             productions: db.getSync(CLOS + '_fichiersTravaux', 'ABSENT'),
+            annotations: db.getSync(CLOS + '_annotationsTravaux', []),
             enCours: db.getSync('_anonymisationEnCours', 'ABSENT')
         }), CLOS);
         expect(etat.fiche.anonymise.eleves).toBe(2);
@@ -156,7 +160,10 @@ test.describe('Anonymiser et figer un trimestre clos', () => {
         expect(etat.eleves.filter((e) => e.sa === 'Oui')).toHaveLength(1);
         expect(etat.evaluations[0].noteFinale).toBe(71);
         expect(etat.evaluations[0].etudiantDA).toBe(etat.eleves.find((e) => e.sa === 'Oui').da);
-        expect(etat.productions).toBe('ABSENT');
+        // La fiche de la production reste, réduite : elle relie encore l'élève, la production et ses tampons.
+        const rose = etat.eleves.find((e) => e.sa === 'Oui').da;
+        expect(etat.productions).toEqual([{ etudiantDA: rose, blobStatut: 'manquant', id: 'F1', productionId: 'P1', groupeCoursId: 'GC_A1', dateImport: '2031-10-02T14:00:00.000Z' }]);
+        expect(etat.annotations[0].pages['1'].shapes).toEqual([{ type: 'errfr_accord' }]);
         expect(etat.enCours).toBe('ABSENT');
 
         // La bibliothèque : la rangée le dit ; ni « Rouvrir » ni le geste une seconde fois ; « Clore définitivement… » reste.
@@ -183,6 +190,9 @@ test.describe('Anonymiser et figer un trimestre clos', () => {
         }, { nomCle, valeur, forcer: !!forcer });
         const presence = (jour) => [{ date: jour, da: '2031002', statut: 'present' }];
         const presences = () => page.evaluate((CLOS) => JSON.stringify(db.getSync(CLOS + '_presences', null)), CLOS);
+        // TÉMOIN : avant le geste, le lecteur des traces retrouve le tampon sous le DA.
+        const tracesDe = (qui) => page.evaluate((qui) => JSON.stringify(window.TableauCibles.tracesDesProductions(qui)), qui);
+        expect(await tracesDe('2031001')).toContain('obs-attention');
         expect(await ecrire('presences', presence('2031-09-10'), false)).toBe(false);
         expect(await presences()).not.toContain('2031-09-10');
         expect(await ecrire('presences', presence('2031-09-10'), true)).not.toBe(false);
@@ -204,6 +214,15 @@ test.describe('Anonymiser et figer un trimestre clos', () => {
         expect(await ecrire('autoreflexionBilan', { texte: 'BILAN_TEMOIN' }, false)).not.toBe(false);   // le bilan s'écrit encore
         expect(await page.evaluate((CLOS) => JSON.stringify(db.getSync(CLOS + '_autoreflexionBilan', null)), CLOS)).toContain('BILAN_TEMOIN');
         await page.screenshot({ path: test.info().outputPath('trimestre-fige.png'), fullPage: false });
+
+        // Décision de Grégoire (2 janv. 2027, 8 h 57) : les tampons restent lisibles. Le lecteur de « Traces
+        // d'apprentissage » les retrouve sous le nouvel identifiant de l'élève, par la fiche réduite de la production.
+        const rose = await page.evaluate((CLOS) => db.getSync(CLOS + '_groupeEtudiants', []).find((e) => e.sa === 'Oui').da, CLOS);
+        expect(rose).toMatch(/^E-/);
+        const traces = await tracesDe(rose);
+        expect(traces).toContain('"productionId":"P1"');
+        expect(traces).toContain('obs-attention');
+        expect(await tracesDe('2031001')).toBe('[]');
     });
 
     test('une anonymisation interrompue est reprise au démarrage', async ({ page }) => {

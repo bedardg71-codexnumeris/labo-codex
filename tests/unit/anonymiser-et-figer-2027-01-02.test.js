@@ -52,7 +52,15 @@ function trimestre() {
             { id: 'EV_' + ELOISE + '_P1', etudiantDA: ELOISE, etudiantNom: 'Éloïse Tremblay', productionId: 'P1', groupeCoursId: GC, noteFinale: 64, niveauFinal: 'D', criteres: [], retroactionFinale: 'À revoir.' }
         ],
         [T + '_presences']: [{ da: ROSE, date: '2031-09-01', statut: 'present', groupeCoursId: GC }],
-        [T + '_fichiersTravaux']: [{ id: 'F1', etudiantDA: ROSE, nomFichier: 'Latulipe_Rose_' + ROSE + '.pdf', groupeCoursId: GC }],
+        [T + '_fichiersTravaux']: [
+            { id: 'F1', etudiantDA: ROSE, productionId: 'P1', nomFichier: 'Latulipe_Rose_' + ROSE + '.pdf', groupeCoursId: GC, dateImport: '2031-10-02T14:00:00.000Z', taille: 1234, type: 'application/pdf' },
+            { id: 'F9', etudiantDA: ROSE, nomFichier: 'orpheline_Latulipe.pdf', groupeCoursId: GC }
+        ],
+        [T + '_annotationsTravaux']: [{ id: 'A1', fichierId: 'F1', etudiantDA: ROSE, productionId: 'P1', groupeCoursId: GC, dateModification: '2031-10-03T09:00:00.000Z', pages: { 1: {
+            stickers: [{ id: 'STK_1949000000000_1', autocollantId: 'obs-attention', x: 10, y: 20 }],
+            shapes: [{ id: 'S1', type: 'errfr_accord', x: 1, y: 2 }, { id: 'S2', type: 'trait', points: [1, 2, 3] }],
+            textAnnotations: [{ text: 'Relis ta conclusion, Rose.', x: 5, y: 6 }]
+        } } }],
         [T + '_corbeilleFichiers']: [{ id: 'F0', etudiantDA: ELOISE, nomFichier: 'Tremblay.pdf' }],
         [T + '_confidentielEtudiants']: { [ROSE]: { texte: 'CONFIDENTIEL_TEMOIN' } },
         [T + '_elevesDesinscrits']: [{ da: '2031099', date: '2031-09-03' }],
@@ -110,11 +118,33 @@ describe('le moteur sur place', () => {
         expect(texte).not.toContain('@exemple.test');
         expect(texte).toContain('https://exemple.test/guide');
     });
-    it('détruit les productions, la corbeille, le confidentiel, les élèves retirés, les copies de sécurité', () => {
+    it('détruit la corbeille, le confidentiel, les élèves retirés, les copies de sécurité', () => {
         expect(session.aDetruire.slice().sort()).toEqual([
-            T + '_confidentielEtudiants', T + '_corbeilleFichiers', T + '_elevesDesinscrits', T + '_fichiersTravaux', T + '_groupeEtudiants_backup_v3'
+            T + '_confidentielEtudiants', T + '_corbeilleFichiers', T + '_elevesDesinscrits', T + '_groupeEtudiants_backup_v3'
         ]);
         session.aDetruire.forEach((k) => { expect(session.donnees).not.toHaveProperty(k); });
+    });
+    // Décision de Grégoire (2 janv. 2027, 8 h 57) : « tampons, codes et autres traces » restent visibles.
+    it('réduit la fiche d\'une production déposée à ce qui relie : élève, production, groupe-cours, date ; le nom du fichier part', () => {
+        const rose = session.donnees[T + '_groupeEtudiants'].find((e) => e.sa === 'Oui');
+        expect(session.donnees[T + '_fichiersTravaux']).toEqual([
+            { etudiantDA: rose.da, blobStatut: 'manquant', id: 'F1', productionId: 'P1', groupeCoursId: GC, dateImport: '2031-10-02T14:00:00.000Z' }
+        ]);
+    });
+    it('garde de l\'annotation ce qui relie et ce qui se lit : la fiche, le tampon et le moment de sa pose, le code, le texte sans le nom', () => {
+        const rose = session.donnees[T + '_groupeEtudiants'].find((e) => e.sa === 'Oui');
+        const a = session.donnees[T + '_annotationsTravaux'];
+        expect(a).toHaveLength(1);
+        expect(a[0]).toMatchObject({ id: 'A1', fichierId: 'F1', etudiantDA: rose.da, productionId: 'P1', groupeCoursId: GC });
+        expect(a[0].pages['1'].stickers).toEqual([{ id: 'STK_1949000000000_1', autocollantId: 'obs-attention' }]);
+        expect(a[0].pages['1'].shapes).toEqual([{ type: 'errfr_accord' }]);
+        expect(a[0].pages['1'].textAnnotations).toHaveLength(1);
+        expect(a[0].pages['1'].textAnnotations[0].text).toContain('Relis ta conclusion');
+    });
+    it('TÉMOIN : sans la fiche réduite, la production déposée ne relierait plus rien', () => {
+        const B = chargerMoteur(muter(MOTEUR, "if (nomCourt === 'fichiersTravaux') return _fichesReduitesSurPlace(valeur, ctx);", "if (nomCourt === 'fichiersTravaux') return ECARTE;"));
+        const s = B.construireSurPlace({ trimestre: T, donnees: trimestre() }, { hasard: hasardFixe() });
+        expect(s.donnees).not.toHaveProperty(T + '_fichiersTravaux');
     });
     it('garde une clé inconnue, nettoyée', () => {
         expect(session.donnees[T + '_cleInconnue'].garde).toBe('GARDE_TEMOIN');
@@ -167,7 +197,7 @@ function monter(options) {
     win.obtenirTrimestres = () => db.getSync('trimestres', []);
     win.CodexDataAnonyme = chargerMoteur();
     win.FichiersRestes = {
-        releverPourSuppression: async (cles) => { journal.push('releve:' + cles.length); return { aRetirer: ['F1', 'F0'], nonVerifie: false }; },
+        releverPourSuppression: async (cles) => { journal.push('releve:' + cles.filter((k) => /_fichiersTravaux$/.test(k)).length); return { aRetirer: ['F1', 'F0'], nonVerifie: false }; },
         retirerApresSuppression: async (ids) => { journal.push('fichiers:' + ids.join(',')); return { retires: ids.length, echecs: [] }; }
     };
     const silence = { error: () => {}, warn: () => {} };
@@ -213,7 +243,10 @@ describe('le geste : l\'écriture', () => {
         const r = await G.appliquer(T, session, {});
         expect(r).toMatchObject({ success: true, eleves: 2, fichiers: { retires: 2, echecs: 0 } });
         aucunNomAuTrimestre(store);
-        expect(store).not.toHaveProperty(T + '_fichiersTravaux');
+        // Les fiches des productions restent, réduites ; leurs fichiers sont relevés puis retirés.
+        expect(store[T + '_fichiersTravaux']).toHaveLength(1);
+        expect(store[T + '_fichiersTravaux'][0]).not.toHaveProperty('nomFichier');
+        expect(journal).toContain('releve:1');
         expect(store).not.toHaveProperty(T + '_confidentielEtudiants');
         expect(store).not.toHaveProperty('_anonymisationEnCours');
         expect(journal).toContain('fichiers:F1,F0');

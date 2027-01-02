@@ -1473,8 +1473,10 @@ function _bibliotheques(lectures, ctx, reglages) {
      - une clé que la liste blanche ne nomme pas RESTE, nettoyée comme toute valeur (DA remplacés, noms connus
        remplacés) : l'horaire, les séances, les bibliothèques du trimestre. Le fichier les écartait ; ici, les perdre
        casserait l'écran. Le rapport les nomme (`clesGardees`, `clesInconnues`) ;
-     - une liste courte de clés est DÉTRUITE (`DETRUITES_SUR_PLACE`) : les fiches des productions déposées et leur
-       corbeille, les informations confidentielles, la trace des élèves supprimés, les sauvegardes de migration ;
+     - une liste courte de clés est DÉTRUITE (`DETRUITES_SUR_PLACE`) : la corbeille des productions déposées, les
+       informations confidentielles, la trace des élèves supprimés, les sauvegardes de migration ;
+     - la fiche d'une production déposée est RÉDUITE à ce qui relie (`_fichesReduitesSurPlace`) : son fichier part, les
+       tampons, les codes et la remise restent lisibles ;
      - la fiche d'un·e élève et toute fiche qui porte son DA restent en liste blanche stricte ; une fiche qui n'est celle
        d'aucun élève garde ses autres champs, nettoyés ;
      - une évaluation garde ses niveaux même non recevable (les règles de l'export recherche ne s'appliquent pas :
@@ -1490,7 +1492,6 @@ function _bibliotheques(lectures, ctx, reglages) {
    et retire `session.aDetruire`.
 */
 var DETRUITES_SUR_PLACE = {
-    fichiersTravaux: 'les fiches des productions déposées portent des noms de fichiers',
     corbeilleFichiers: 'la corbeille des productions déposées',
     confidentielEtudiants: 'les informations confidentielles',
     elevesDesinscrits: 'la trace des élèves supprimés porte leur nom'
@@ -1542,7 +1543,8 @@ function _annotationsSurPlace(valeur, ctx, lieu) {
             (Array.isArray(page.stickers) ? page.stickers : []).forEach(function(k) {
                 if (!k || typeof k !== 'object') return;
                 var tampon = {};
-                ['autocollantId', 'texteTampon', 'jetonType'].forEach(function(champ) {
+                // `id` (« STK_<instant> ») : le moment de la pose, que « Traces d'apprentissage » lit pour ranger par jour.
+                ['id', 'autocollantId', 'texteTampon', 'jetonType'].forEach(function(champ) {
                     if (k[champ] !== undefined && k[champ] !== null) tampon[champ] = _nettoyerValeur(k[champ], ctx, { chemin: ici.chemin + '.tampons', dossier: null, da: da }, tampon, champ);
                 });
                 if (Object.keys(tampon).length > 0) tampons.push(tampon);
@@ -1573,9 +1575,36 @@ function _annotationsSurPlace(valeur, ctx, lieu) {
  *          `donnees` : ce qui s'écrit, clé par clé ; `aDetruire` : les clés à retirer. La relecture (`appliquerRelecture`)
  *          et le contrôle (`controler`) s'y appliquent comme à un fichier.
  */
+/**
+ * 2 janv. 2027 (décision de Grégoire, 8 h 57 : « tampons, codes et autres traces » restent visibles) — LA FICHE RÉDUITE
+ * D'UNE PRODUCTION DÉPOSÉE. Le fichier de la production est détruit, son nom aussi ; il reste de sa fiche ce qui relie :
+ * l'élève (sous son identifiant), la production, le groupe-cours et la date du dépôt. Trois lecteurs en ont besoin :
+ * « Traces d'apprentissage » (les tampons se retrouvent par cette fiche), les pratiques où recevoir une production vaut
+ * remise (`lireCopiesRecues` : sans la fiche, la note changerait) et les constats. `blobStatut: 'manquant'` : l'état que
+ * l'application connaît déjà pour une production sans son fichier. Une fiche sans élève du trimestre ou sans production
+ * ne relie rien : elle part.
+ */
+var CHAMPS_FICHE_REDUITE = ['id', 'productionId', 'groupeCoursId', 'dateImport'];
+function _fichesReduitesSurPlace(valeur, ctx) {
+    if (!Array.isArray(valeur)) return [];
+    var sortie = [];
+    valeur.forEach(function(f) {
+        if (!f || typeof f !== 'object' || !f.productionId) return;
+        var e = ctx.secret.parDA[String(f.etudiantDA === null || f.etudiantDA === undefined ? '' : f.etudiantDA).trim()];
+        if (!e) { ctx.rapport.comptes.fichesSansEleve++; return; }
+        var fiche = { etudiantDA: e.id, blobStatut: 'manquant' };
+        CHAMPS_FICHE_REDUITE.forEach(function(champ) {
+            if (f[champ] !== undefined && f[champ] !== null) fiche[champ] = _nettoyerValeur(f[champ], ctx, { chemin: 'fichiersTravaux', dossier: null, da: null }, fiche, champ);
+        });
+        sortie.push({ fiche: fiche, rang: e.rang });
+    });
+    return sortie.sort(function(a, b) { return a.rang - b.rang; }).map(function(x) { return x.fiche; });
+}
+
 /** La valeur d'une clé telle qu'elle sera réécrite : par sa règle quand elle en a une, nettoyée en entier sinon. */
 function _valeurSurPlace(regle, nomCourt, valeur, ctx, sortie, cleSortie) {
     var lieu = { chemin: regle ? regle.nom + (regle.prefixe ? '…' : '') : nomCourt, dossier: null, da: null };
+    if (nomCourt === 'fichiersTravaux') return _fichesReduitesSurPlace(valeur, ctx);
     if (!regle) return _nettoyerValeur(valeur, ctx, lieu, sortie, cleSortie);
     ctx.tiers = regle.tiers === true;
     var nette = regle.special === 'annotations' ? _annotationsSurPlace(valeur, ctx, lieu)

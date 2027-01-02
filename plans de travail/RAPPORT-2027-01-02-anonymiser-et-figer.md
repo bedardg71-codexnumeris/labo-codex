@@ -54,15 +54,17 @@ règlement québécois, n'a été validé par personne.** Ce qui est écrit à l
 
 ## 6. Conséquences constatées, à connaître
 
-- Les tampons posés ne s'affichent plus dans « Traces d'apprentissage » : l'écran les retrouve par la fiche de la production déposée, qui est détruite. Les mots restent dans les données. **Lu au code, non vu à l'écran.**
-- Aucun écran ne montre les mots gardés d'une annotation une fois la production partie. **Lu au code.**
+- **Tampons, codes et autres traces restent lisibles** (décision de Grégoire, 2 janv. 2027, 8 h 57). La fiche de chaque production déposée est gardée, réduite à ce qui relie : l'élève sous son identifiant, la production, le groupe-cours, la date du dépôt. Son fichier et son nom de fichier partent. Vérifié sous Chromium : le lecteur de « Traces d'apprentissage » retrouve le tampon sous le nouvel identifiant.
+- La même fiche sert aux pratiques où recevoir une production vaut remise (`lireCopiesRecues`) : sans elle, la note aurait pu changer. **Lu au code ; la démonstration n'a aucune production déposée, donc non mesuré.**
+- Dans Annoter, une production anonymisée paraît sans son fichier, avec la pastille « MNQ » déjà connue de l'application, dont l'infobulle dit « import incomplet ». **Lu au code, non vu à l'écran ; le mot est à revoir.**
+- Le tracé à la main, les formes et les positions des annotations restent détruits.
 - `resultatsUlterieurs`, jetons et anciens `snapshots` restent, nettoyés.
 
 ## 7. Preuves
 
 | Banc | Résultat |
 |---|---|
-| `tests/unit/anonymiser-et-figer-2027-01-02.test.js` | 20 essais verts, avec leurs témoins par mutation. |
+| `tests/unit/anonymiser-et-figer-2027-01-02.test.js` | 23 essais verts, avec leurs témoins par mutation. |
 | `tests/integration/anonymiser-et-figer-2027-01-02.spec.js` | 4 essais verts sous **Chromium du nuage** : le parcours de la fenêtre et le stockage sans nom ; le trimestre figé ; la reprise après une panne ; **A, C, P et la note identiques pour tous les élèves de la démonstration après la réécriture**, recalculés par l'application. Contre-épreuve faite : présences détruites exprès, l'essai rougit. |
 | Bancs voisins (clôture, clôture définitive, portrait, question avant de remplacer) | 24 essais verts sous Chromium. |
 | Vitest complet (`npm run test:unit`, depuis `tests/`) | 18 213 essais verts. |
