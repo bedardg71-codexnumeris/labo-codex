@@ -47,6 +47,8 @@
      construire(lectures, options) → session { document, rapport }
      appliquerRelecture(session, choix) → session (les textes sont refaits selon les choix)
      controler(session) → { das: [...], noms: [...] } (ce qui resterait à la sortie)
+     construireSurPlace(entree, options) → session { donnees, aDetruire, rapport } : réécrire un trimestre clos
+       dans Luciole (1.325) ; la relecture et le contrôle s'y appliquent comme à un fichier
      sceller(session) → Promise<codex data> (avec `integrite`, comme tout codex data)
 
    Dépendances (lues sur `window`, injectables par `options.regles` pour un banc)
@@ -442,9 +444,10 @@ function _termesDePersonne(prenom, nom) {
 
 var MOTIFS_MASQUES = [
     { re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, masque: 'courriel' },
-    { re: /(?:https?:\/\/|www\.)[^\s<>"')\]]+/g, masque: 'lien' },
+    // `horsSurPlace` : ce masque ne vaut que pour le fichier (voir `construireSurPlace`).
+    { re: /(?:https?:\/\/|www\.)[^\s<>"')\]]+/g, masque: 'lien', horsSurPlace: true },
     { re: /(?<![\p{L}\p{N}_-])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\p{L}\p{N}_-])/gu, masque: 'numero' },
-    { re: /(?<![\p{L}\p{N}_-])\d{7}(?![\p{L}\p{N}_-])/gu, masque: 'numero' }
+    { re: /(?<![\p{L}\p{N}_-])\d{7}(?![\p{L}\p{N}_-])/gu, masque: 'numero', horsSurPlace: true }
 ];
 // Un mot à majuscule après une salutation ou une civilité : peut-être quelqu'un que les listes ne connaissent pas.
 var SALUTATION = /(?:^|[^\p{L}])(?:Bonjour|Bonsoir|Salut|All[oô]|Cher|Chère|Bravo|Merci|Félicitations|Monsieur|Madame|M\.|Mme|Mlle)[ \u00A0]+(\p{Lu}[\p{L}'’-]+)/gu;
@@ -469,8 +472,9 @@ function _chercherDA(texte, ctx, trouvailles) {
 }
 
 /** 2. Courriels, liens, téléphones, nombres isolés de sept chiffres. */
-function _chercherMasques(texte, trouvailles) {
+function _chercherMasques(texte, trouvailles, ctx) {
     MOTIFS_MASQUES.forEach(function(motif) {
+        if (motif.horsSurPlace && ctx && ctx.surPlace) return;
         motif.re.lastIndex = 0;
         var m;
         while ((m = motif.re.exec(texte)) !== null) {
@@ -574,7 +578,7 @@ function _fusionnerLesParties(texte, trouvailles) {
 function _examinerTexte(texte, ctx, daDeLaFiche, tiers) {
     var trouvailles = [];
     _chercherDA(texte, ctx, trouvailles);
-    _chercherMasques(texte, trouvailles);
+    _chercherMasques(texte, trouvailles, ctx);
     _chercherNoms(texte, ctx, daDeLaFiche, trouvailles);
     // Les tiers AVANT les salutations : « Merci Zacharie Ouellet » se relit en entier, pas « Zacharie » seul.
     if (tiers) _chercherTiers(texte, trouvailles);
@@ -638,7 +642,7 @@ function _nettoyerChaine(texte, ctx, lieu, parent, cleParent) {
         else if (m.type === 'masque') ctx.rapport.comptes.masques[m.masque]++;
         else aRelire = true;
     });
-    if (aRelire) ctx.textes.push({ parent: parent, cle: cleParent, morceaux: morceaux, chemin: lieu.chemin, dossier: lieu.dossier, original: texte });
+    if (aRelire) ctx.textes.push({ parent: parent, cle: cleParent, morceaux: morceaux, chemin: lieu.chemin, dossier: lieu.dossier, original: texte, da: lieu.da || null });
     return _rendreTexte(morceaux);
 }
 
@@ -819,15 +823,23 @@ var TRAITEMENTS = {
         // La qualité porte le nombre : `prenom + ' ' + nom` redonne le surnom complet sur les écrans du Labo.
         return schema.part === 'qualite' ? eleve.qualite + ' ' + eleve.numero : eleve.surnom;
     },
-    groupe: function(schema, valeur, ctx) { return _lettreDuGroupe(ctx, valeur); },
-    gc: function(schema, valeur, ctx) { return _idNeutreDuGroupeCours(ctx, valeur); },
+    // Sur place (2 janv. 2027), le numéro du groupe et l'identifiant du groupe-cours RESTENT : l'horaire, les séances et
+    // le groupe ouvert à l'écran en dépendent, et le trimestre garde de toute façon son nom dans l'application.
+    groupe: function(schema, valeur, ctx, lieu, parent, cleParent) {
+        return ctx.surPlace ? _nettoyerValeur(valeur, ctx, lieu, parent, cleParent) : _lettreDuGroupe(ctx, valeur);
+    },
+    gc: function(schema, valeur, ctx, lieu, parent, cleParent) {
+        return ctx.surPlace ? _nettoyerValeur(valeur, ctx, lieu, parent, cleParent) : _idNeutreDuGroupeCours(ctx, valeur);
+    },
     ensemble: function(schema, valeur, ctx, lieu, parent, cleParent) {
-        if (typeof valeur === 'string' && valeur.indexOf(PREFIXE_ENSEMBLE_CRITERES) === 0) {
+        if (!ctx.surPlace && typeof valeur === 'string' && valeur.indexOf(PREFIXE_ENSEMBLE_CRITERES) === 0) {
             return PREFIXE_ENSEMBLE_CRITERES + _idNeutreDuGroupeCours(ctx, valeur.substring(PREFIXE_ENSEMBLE_CRITERES.length));
         }
         return _nettoyerValeur(valeur, ctx, lieu, parent, cleParent);
     },
-    auteur: function(schema, valeur, ctx) { return ctx.pseudonyme; },
+    auteur: function(schema, valeur, ctx, lieu, parent, cleParent) {
+        return ctx.surPlace ? _nettoyerValeur(valeur, ctx, lieu, parent, cleParent) : ctx.pseudonyme;
+    },
     liste: function(schema, valeur, ctx, lieu) {
         if (!Array.isArray(valeur)) return [];
         var fiches = [];
@@ -849,6 +861,10 @@ var TRAITEMENTS = {
         var fiche = {};
         Object.keys(valeur).forEach(function(champ) {
             var regle = schema.champs[champ];
+            // Sur place, une fiche qui n'est celle d'AUCUN élève (un groupe-cours, une production, une grille) garde ses
+            // autres champs, nettoyés comme toute valeur : l'application en dépend (l'horaire du groupe-cours, mesuré à
+            // l'essai du 2 janv. 2027). La fiche d'un·e élève reste en liste blanche stricte.
+            if (!regle && ctx.surPlace && da === undefined && !lieu.da) regle = V;
             if (!regle) { _noterChampEcarte(ctx, lieu.chemin + '.' + champ); return; }
             var v = _appliquer(regle, valeur[champ], ctx, { chemin: ici.chemin + '.' + champ, dossier: ici.dossier, da: ici.da }, fiche, champ);
             if (v !== ECARTE && v !== undefined) fiche[champ] = v;
@@ -1445,6 +1461,186 @@ function _bibliotheques(lectures, ctx, reglages) {
 }
 
 /* ===============================
+   ANONYMISER SUR PLACE (1.325, 2 janv. 2027)
+   ===============================
+   Cadrage : plans de travail/CADRAGE-2027-01-02-anonymiser-et-figer.md (décisions de Grégoire des 28 et 30 déc. 2026 et
+   du 2 janv. 2027). Le même moteur, pour RÉÉCRIRE un trimestre clos dans Luciole au lieu d'en tirer un fichier : les noms
+   et les DA sont détruits, les données restent dans la forme que l'application lit.
+
+   Ce qui change par rapport au fichier :
+     - le trimestre ENTIER d'un coup (une seule lecture, tous ses groupes) ; rien n'est réuni après coup ;
+     - le numéro du groupe et l'identifiant du groupe-cours RESTENT (l'horaire et les séances en dépendent) ;
+     - une clé que la liste blanche ne nomme pas RESTE, nettoyée comme toute valeur (DA remplacés, noms connus
+       remplacés) : l'horaire, les séances, les bibliothèques du trimestre. Le fichier les écartait ; ici, les perdre
+       casserait l'écran. Le rapport les nomme (`clesGardees`, `clesInconnues`) ;
+     - une liste courte de clés est DÉTRUITE (`DETRUITES_SUR_PLACE`) : les fiches des productions déposées et leur
+       corbeille, les informations confidentielles, la trace des élèves supprimés, les sauvegardes de migration ;
+     - la fiche d'un·e élève et toute fiche qui porte son DA restent en liste blanche stricte ; une fiche qui n'est celle
+       d'aucun élève garde ses autres champs, nettoyés ;
+     - une évaluation garde ses niveaux même non recevable (les règles de l'export recherche ne s'appliquent pas :
+       l'application recalcule la note avec ce qu'elle lit) ;
+     - une annotation garde la forme que l'application lit, réduite à ses mots : texte tapé, tampons posés, codes posés.
+       Le tracé à la main, les formes et les positions sont détruits ;
+     - les noms de l'enseignant·e, des collègues et de l'établissement ne sont PAS cherchés : ils restent dans
+       l'application de toute façon. Aucun pseudonyme ;
+     - les liens et les nombres isolés de sept chiffres restent (une consigne garde son lien) ; courriels et numéros de
+       téléphone sont masqués ;
+     - un nom connu remplacé dans un texte qui n'est celui d'aucun·e élève est toujours proposé à la relecture.
+   Rien n'est lu ni écrit ici : l'appelant (`js/anonymiser-trimestre.js`) lit le trimestre, puis écrit `session.donnees`
+   et retire `session.aDetruire`.
+*/
+var DETRUITES_SUR_PLACE = {
+    fichiersTravaux: 'les fiches des productions déposées portent des noms de fichiers',
+    corbeilleFichiers: 'la corbeille des productions déposées',
+    confidentielEtudiants: 'les informations confidentielles',
+    elevesDesinscrits: 'la trace des élèves supprimés porte leur nom'
+};
+// Ce qu'une évaluation garde EN PLUS sur place, parce que l'application le relit : son groupe-cours (le compte des
+// jetons s'y fait, #1043), les réglages d'affichage de la rétroaction et le témoin d'une rétroaction réécrite (#961).
+// Aucun texte d'élève.
+var CHAMPS_EN_PLUS_SUR_PLACE = { evaluationsSauvegardees: { groupeCoursId: GC, optionsAffichage: V, retroactionReecrite: V } };
+
+function _sortSurPlace(nomCourt) {
+    if (Object.prototype.hasOwnProperty.call(DETRUITES_SUR_PLACE, nomCourt) || /_backup_v\d+$/.test(nomCourt)) return 'detruire';
+    return _regleDeLaCle(nomCourt) ? 'schema' : 'garder';
+}
+
+/** Le schéma d'une clé, avec ce qu'elle garde en plus sur place. */
+function _schemaSurPlace(regle) {
+    var plus = CHAMPS_EN_PLUS_SUR_PLACE[regle.nom];
+    if (!plus || regle.schema.type !== 'liste' || regle.schema.de.type !== 'objet') return regle.schema;
+    return LISTE(OBJET(Object.assign({}, regle.schema.de.champs, plus)), regle.schema.parEleve);
+}
+
+/** Une annotation, dans la forme que l'application lit, réduite à ses mots. Sans élève connu : écartée. */
+function _annotationsSurPlace(valeur, ctx, lieu) {
+    if (!Array.isArray(valeur)) return [];
+    var s = ctx.secret;
+    var sortie = [];
+    valeur.forEach(function(a) {
+        if (!a || typeof a !== 'object') return;
+        var da = String(a.etudiantDA === null || a.etudiantDA === undefined ? '' : a.etudiantDA).trim();
+        var e = s.parDA[da];
+        if (!e) { ctx.rapport.comptes.fichesSansEleve++; return; }
+        var ici = { chemin: lieu.chemin, dossier: null, da: da };
+        var fiche = { etudiantDA: e.id, pages: {} };
+        ['id', 'fichierId', 'productionId', 'groupeCoursId', 'dateCreation', 'dateModification'].forEach(function(champ) {
+            if (a[champ] !== undefined && a[champ] !== null) fiche[champ] = _nettoyerValeur(a[champ], ctx, ici, fiche, champ);
+        });
+        var pages = (a.pages && typeof a.pages === 'object') ? a.pages : {};
+        Object.keys(pages).forEach(function(p) {
+            var page = pages[p] || {};
+            var nette = {};
+            var textes = [];
+            (Array.isArray(page.textAnnotations) ? page.textAnnotations : []).forEach(function(t) {
+                if (!t || typeof t.text !== 'string' || t.text === '') return;
+                var texte = { text: '' };
+                texte.text = _nettoyerChaine(t.text, ctx, { chemin: ici.chemin + '.textes', dossier: null, da: da }, texte, 'text');
+                textes.push(texte);
+            });
+            var tampons = [];
+            (Array.isArray(page.stickers) ? page.stickers : []).forEach(function(k) {
+                if (!k || typeof k !== 'object') return;
+                var tampon = {};
+                ['autocollantId', 'texteTampon', 'jetonType'].forEach(function(champ) {
+                    if (k[champ] !== undefined && k[champ] !== null) tampon[champ] = _nettoyerValeur(k[champ], ctx, { chemin: ici.chemin + '.tampons', dossier: null, da: da }, tampon, champ);
+                });
+                if (Object.keys(tampon).length > 0) tampons.push(tampon);
+            });
+            var codes = [];
+            (Array.isArray(page.shapes) ? page.shapes : []).forEach(function(f) {
+                if (f && typeof f.type === 'string' && f.type.indexOf(PREFIXE_CODE) === 0) codes.push({ type: f.type });
+            });
+            if (textes.length > 0) nette.textAnnotations = textes;
+            if (tampons.length > 0) nette.stickers = tampons;
+            if (codes.length > 0) nette.shapes = codes;
+            if (Object.keys(nette).length > 0) fiche.pages[p] = nette;
+        });
+        sortie.push({ fiche: fiche, rang: e.rang });
+    });
+    return sortie.sort(function(a, b) { return a.rang - b.rang; }).map(function(x) { return x.fiche; });
+}
+
+/**
+ * Prépare la réécriture d'un trimestre sur place, SANS rien écrire.
+ * @param {{trimestre: string, donnees: Object}} entree - `donnees` : toutes les clés du trimestre (`<trimestre>_…`) et,
+ *        au besoin, des clés hors préfixe qui lui appartiennent (les séances d'un groupe-cours) ; chacune reste sous son nom
+ * @param {Object} [options]
+ * @param {Array} [options.personnes] - d'autres élèves à masquer : { prenom, nom, role: 'eleve' }
+ * @param {Array<string>} [options.dasAMasquer]
+ * @param {Function} [options.hasard] - pour un banc : (n) → entier dans [0, n[
+ * @returns {{surPlace: true, trimestre: string, donnees: Object, aDetruire: string[], rapport: Object}} la session ;
+ *          `donnees` : ce qui s'écrit, clé par clé ; `aDetruire` : les clés à retirer. La relecture (`appliquerRelecture`)
+ *          et le contrôle (`controler`) s'y appliquent comme à un fichier.
+ */
+/** La valeur d'une clé telle qu'elle sera réécrite : par sa règle quand elle en a une, nettoyée en entier sinon. */
+function _valeurSurPlace(regle, nomCourt, valeur, ctx, sortie, cleSortie) {
+    var lieu = { chemin: regle ? regle.nom + (regle.prefixe ? '…' : '') : nomCourt, dossier: null, da: null };
+    if (!regle) return _nettoyerValeur(valeur, ctx, lieu, sortie, cleSortie);
+    ctx.tiers = regle.tiers === true;
+    var nette = regle.special === 'annotations' ? _annotationsSurPlace(valeur, ctx, lieu)
+        : _appliquer(_schemaSurPlace(regle), valeur, ctx, lieu, sortie, cleSortie);
+    ctx.tiers = false;
+    // Ce qui, dans un objet par élève, n'est pas un·e élève (la date du calcul) reste : l'application le relit.
+    if (Array.isArray(regle.restes) && _estUnObjet(nette) && _estUnObjet(valeur)) {
+        regle.restes.forEach(function(k) { if (valeur[k] !== undefined) nette[k] = _nettoyerValeur(valeur[k], ctx, lieu, nette, k); });
+    }
+    return nette;
+}
+
+function construireSurPlace(entree, options) {
+    options = options || {};
+    if (!entree || !entree.trimestre || !entree.donnees || typeof entree.donnees !== 'object') throw new Error('Trimestre à anonymiser illisible');
+    var trimestre = String(entree.trimestre);
+    var prefixe = trimestre + '_';
+    var source = options.hasard;
+    var lecture = { meta: { trimestre: trimestre }, donnees: entree.donnees };
+    // Les seules personnes cherchées : les élèves (et ceux qu'on passe en plus). Voir l'en-tête de cette section.
+    var personnes = (options.personnes || []).filter(function(p) { return p && p.role === 'eleve'; });
+    var secret = _preparerSecret([{ meta: lecture.meta, donnees: _sansLesGlobales(entree.donnees) }], { personnes: personnes, dasAMasquer: options.dasAMasquer }, source);
+    var rapport = {
+        clesReecrites: [], clesGardees: [], clesInconnues: [], clesDetruites: [], champsEcartes: [], passages: [], _champs: {},
+        comptes: { eleves: Object.keys(secret.parDA).length, groupes: 0, dasRemplaces: 0, fichesSansEleve: 0, masques: { courriel: 0, lien: 0, numero: 0 } }
+    };
+    var ctx = { secret: secret, rapport: rapport, textes: [], pseudonyme: null, lecteurs: { tampons: null, code: null }, surPlace: true };
+    var sortie = {};
+    var aDetruire = [];
+    Object.keys(entree.donnees).sort().forEach(function(cleComplete) {
+        var valeur = entree.donnees[cleComplete];
+        if (valeur === null || valeur === undefined) return;
+        var nomCourt = cleComplete.indexOf(prefixe) === 0 ? cleComplete.substring(prefixe.length) : cleComplete;
+        var sort = cleComplete.indexOf(prefixe) === 0 ? _sortSurPlace(nomCourt) : 'garder';
+        if (sort === 'detruire') { aDetruire.push(cleComplete); rapport.clesDetruites.push(nomCourt); return; }
+        // Une clé composée d'un DA change de nom : l'ancienne est retirée.
+        var cleSortie = _nettoyerCle(cleComplete, ctx);
+        if (cleSortie !== cleComplete) aDetruire.push(cleComplete);
+        var regle = sort === 'schema' ? _regleDeLaCle(nomCourt) : null;
+        var nette = _valeurSurPlace(regle, nomCourt, valeur, ctx, sortie, cleSortie);
+        if (nette === ECARTE || nette === undefined) { aDetruire.push(cleComplete); rapport.clesDetruites.push(nomCourt); return; }
+        sortie[cleSortie] = nette;
+        if (regle) rapport.clesReecrites.push(nomCourt);
+        else if (_motifLaisse(nomCourt) !== undefined || cleComplete.indexOf(prefixe) !== 0) rapport.clesGardees.push(nomCourt);
+        else rapport.clesInconnues.push(nomCourt);
+    });
+    var groupes = sortie[prefixe + 'groupesCours'];
+    rapport.comptes.groupes = Array.isArray(groupes) ? groupes.length : 0;
+    rapport.champsEcartes = Object.keys(rapport._champs).sort().map(function(k) { return { champ: k, fois: rapport._champs[k] }; });
+    delete rapport._champs;
+
+    var session = { surPlace: true, trimestre: trimestre, donnees: sortie, aDetruire: aDetruire, rapport: rapport };
+    Object.defineProperty(session, '_secret', { value: { secret: secret, textes: ctx.textes, pseudonyme: null }, enumerable: false });
+    _dresserPassages(session);
+    return session;
+}
+
+/** Les globales qu'une archive porte (`profilEnseignant`, `enseignants`, `listeCours`) ne nomment personne à chercher sur place. */
+function _sansLesGlobales(donnees) {
+    var d = {};
+    Object.keys(donnees).forEach(function(k) { if (k !== 'profilEnseignant' && k !== 'enseignants' && k !== 'listeCours') d[k] = donnees[k]; });
+    return d;
+}
+
+/* ===============================
    LA RELECTURE
    =============================== */
 
@@ -1453,13 +1649,25 @@ var MOTIFS = {
     motCourant: 'mot-courant',    // un nom connu remplacé, qui est aussi écrit en minuscules ailleurs : peut-être pas une personne
     inconnu: 'nom-possible',      // un mot à majuscule après une salutation, que les listes ne connaissent pas
     tiers: 'tiers-possible',      // une suite « Prénom Nom » inconnue, dans un texte où n'importe qui peut être nommé
-    texteDeGroupe: 'texte-de-groupe'   // un texte écrit pour tout un sous-groupe, montré EN ENTIER (fichier des suivis)
+    texteDeGroupe: 'texte-de-groupe',  // un texte écrit pour tout un sous-groupe, montré EN ENTIER (fichier des suivis)
+    materiel: 'materiel'          // sur place : un nom connu, remplacé dans un texte qui n'est celui d'aucun·e élève (une consigne, une grille)
 };
 
 /**
  * Dresse `rapport.passages` : ce que l'enseignant·e relit. Les textes déjà nettoyés tiennent dans le document par
  * (parent, clé) ; une liste triée après coup a pu déplacer une fiche, jamais le texte dans sa fiche.
  */
+/** Pourquoi un morceau de texte se relit (ou `null` : il ne se relit pas). */
+function _motifDuMorceau(m, courant, materielSurPlace) {
+    if (m.type === 'tiers') return MOTIFS.tiers;
+    if (m.type === 'inconnu') return MOTIFS.inconnu;
+    if (m.casse === 'min') return MOTIFS.minuscule;
+    if (courant) return MOTIFS.motCourant;
+    // Sur place, le matériel de l'enseignant·e est réécrit pour de bon : un nom remplacé dans une consigne ou une
+    // grille (« Rose Latulipe », la légende) se relit toujours, au lieu d'être remplacé sans le dire.
+    return materielSurPlace && m.type === 'nom' ? MOTIFS.materiel : null;
+}
+
 function _dresserPassages(session) {
     var textes = session._secret.textes;
     var enMinuscules = {};
@@ -1479,8 +1687,7 @@ function _dresserPassages(session) {
         }
         t.morceaux.forEach(function(m, iMorceau) {
             if (typeof m === 'string' || (m.type !== 'nom' && m.type !== 'inconnu' && m.type !== 'tiers')) return;
-            var motif = m.type === 'tiers' ? MOTIFS.tiers : m.type === 'inconnu' ? MOTIFS.inconnu
-                : (m.casse === 'min' ? MOTIFS.minuscule : (estCourant(m) ? MOTIFS.motCourant : null));
+            var motif = _motifDuMorceau(m, estCourant(m), session.surPlace === true && !t.da);
             if (!motif) return;
             var avant = t.morceaux.slice(0, iMorceau).map(function(x) { return typeof x === 'string' ? x : x.original; }).join('');
             var apres = t.morceaux.slice(iMorceau + 1).map(function(x) { return typeof x === 'string' ? x : x.original; }).join('');
@@ -1551,7 +1758,7 @@ function _parcourirChaines(valeur, visite) {
 function controler(session) {
     if (!session || !session._secret) throw new Error('Session inconnue');
     var s = session._secret.secret;
-    var ctx = { secret: s, pseudonyme: session._secret.pseudonyme };
+    var ctx = { secret: s, pseudonyme: session._secret.pseudonyme, surPlace: session.surPlace === true };
     var das = {};
     var noms = {};
     // Ce que la relecture a laissé exprès, mot par mot.
@@ -1565,7 +1772,8 @@ function controler(session) {
     });
     // Les phrases fixes du module (la méthode, les limites) ne sont pas des données : elles ne sont pas relues.
     var doc = session.document;
-    var aRelire = {
+    // Sur place : tout ce qui sera écrit dans le trimestre, noms de clés compris.
+    var aRelire = session.surPlace ? session.donnees : {
         format: doc.format, groupes: doc.groupes, bibliotheques: doc.bibliotheques, dossier_aide: doc.dossier_aide,
         suivis: doc.suivis, modeles: doc.modeles,   // le fichier des suivis (25 déc. 2026)
         metadata: Object.assign({}, doc.metadata, {
@@ -1963,6 +2171,8 @@ window.CodexDataAnonyme = {
     MASQUES: MASQUES,
     MOTIFS: MOTIFS,
     construire: construire,
+    construireSurPlace: construireSurPlace,   // réécrire un trimestre clos dans Luciole (1.325, 2 janv. 2027)
+    clesDetruitesSurPlace: function() { return Object.keys(DETRUITES_SUR_PLACE); },
     construireDossier: construireDossier,   // le fichier d'UN dossier d'aide (23 déc. 2026)
     FORMAT_DOSSIER: FORMAT_DOSSIER,
     construireSuivis: construireSuivis,     // le fichier des suivis longitudinaux fermés d'un même geste (25 déc. 2026)

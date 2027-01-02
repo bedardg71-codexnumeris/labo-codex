@@ -6731,7 +6731,7 @@ Huit flux tracés en bac à sable (banc `tests/unit/audit-onglet-suivi-2026-09-0
   résolveurs ou réparer les données ? Le diagnostic nomme la cause de chaque écart
   (`idOriginal`, `echelle-de-pratique`, `pool-inter-trimestre`) ; la réponse en dépend.
 
-- [ ] **#591 — 🔒 Anonymisation : réversible ou irréversible ?** 📌 **Décision de Grégoire, 22 déc. 2026** : pas encore de réponse du cégep ; la fiche reste ouverte.
+- [ ] **#591 — 🔒 Anonymisation : réversible ou irréversible ?** 📌 **Décision de Grégoire, 22 déc. 2026** : pas encore de réponse du cégep ; la fiche reste ouverte. 📌 **Décision de Grégoire, 2 janv. 2027** : « Anonymiser et figer » (1.325) se code SANS attendre la réponse du cégep ; c'est une anonymisation sur place, sans retour au nom, et sa fenêtre rappelle avant le geste de vérifier combien de temps le cégep exige de garder les noms avec les notes. La fiche reste ouverte pour la question d'origine (la pseudonymisation réversible, table gardée par l'enseignant·e) et pour la réponse du cégep. Rapport : `plans de travail/RAPPORT-2027-01-02-anonymiser-et-figer.md`.
   Créé le 28 août 2026, depuis le skill `securite-donnees` §3.1, où la question est ouverte.
   ✅ **POSITION PRISE PAR GRÉGOIRE le 28 août 2026 — option A : pseudonymisation
   RÉVERSIBLE**, table de correspondance chiffrée conservée sur sa machine, lui seul peut
