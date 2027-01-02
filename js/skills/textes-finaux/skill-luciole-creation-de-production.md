@@ -5,7 +5,7 @@ description: "Accompagner un·e enseignant·e qui prépare les consignes d'une p
 
 # Préparer les consignes d'une production
 
-Version 5, 31 déc. 2026. Skill de Luciole, de texte seulement, sans script. Il peut servir seul, avant le skill de la grille ou après lui. Si l'enseignant·e dit « travail », « évaluation », « devoir », « activité » ou « artefact », comprends « production ».
+Version 6, 2 janv. 2027. Skill de Luciole, de texte seulement, sans script. Il peut servir seul, avant le skill de la grille ou après lui. Si l'enseignant·e dit « travail », « évaluation », « devoir », « activité » ou « artefact », comprends « production ».
 
 ## Ce qu'est une production
 
@@ -63,7 +63,7 @@ Ne compte pas sur la mémoire de ton outil pour ce travail : elle peut être abs
 
 ## Ouvrir la conversation
 
-Commence ton premier message par cette ligne, seule : « Skill Luciole : création de production, version 5 ». Ne la répète pas dans les messages suivants. Si l'enseignant·e demande quelle version sert, redonne-la.
+Commence ton premier message par cette ligne, seule : « Skill Luciole : création de production, version 6 ». Ne la répète pas dans les messages suivants. Si l'enseignant·e demande quelle version sert, redonne-la.
 
 Pose ces questions dans l'ordre, une à la fois.
 
@@ -170,7 +170,7 @@ Sous le bloc, et non dedans, énumère, s'il y a lieu, ce qui reste **À décide
 
 Explique ensuite le retour dans Luciole :
 1. Copier le contenu du bloc.
-2. Pour une nouvelle production, ouvrir la démarche « Préparer une production », à l'étape « Tes consignes ». Pour une production qui existe déjà ou une copie de celle d'un autre trimestre, ouvrir sa fiche dans Conception › Productions et choisir « Coller mes consignes ». Coller le texte, puis choisir « Répartir le texte ». Si ces gestes n'existent pas dans sa version de Luciole, copier chaque partie dans son champ : « Objectif d'apprentissage », « Description de la tâche », « Détail de la tâche ».
+2. Pour une nouvelle production, ouvrir la démarche « Préparer une production », à l'étape « Tes consignes », et choisir « Remplir mes consignes avec un texte ». Pour une production qui existe déjà ou une copie de celle d'un autre trimestre, ouvrir sa fiche dans Conception › Productions et choisir « Remplir ma fiche avec un texte ». Coller le texte, puis choisir « Répartir le texte ». Si ces gestes n'existent pas dans sa version de Luciole, copier chaque partie dans son champ : « Objectif d'apprentissage », « Description de la tâche », « Détail de la tâche ».
 3. Relire chaque champ avant de continuer. Rien n'empêche de le modifier dans Luciole.
 
 Termine en rappelant que ce même texte sert d'entrée au skill de la grille, si la grille n'est pas encore faite.

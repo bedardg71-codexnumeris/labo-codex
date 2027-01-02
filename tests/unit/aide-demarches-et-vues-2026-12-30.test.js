@@ -37,3 +37,15 @@ describe('l’Aide, les démarches et les deux vues', () => {
         expect(aide).not.toMatch(/vue (simple|étendue)/i);
     });
 });
+
+// 2 janv. 2027 : un bouton renommé laissait l'ancien nom dans le skill qui y renvoie.
+describe('les skills nomment les boutons de Luciole tels qu’ils sont', () => {
+    it.each([
+        ['pratique', 'Remplir ma pratique avec un résumé', 'js/pratique-resume.js'], ['pratique', 'Lire mon résumé', 'js/pratique-resume.js'],
+        ['production', 'Remplir mes consignes avec un texte', 'js/demarche-production.js'], ['production', 'Remplir ma fiche avec un texte', 'index.html'],
+        ['production', 'Répartir le texte', 'js/consignes-fiche.js']
+    ])('%s : « %s »', (skill, mot, source) => {
+        expect(lire(`js/skills/textes-finaux/skill-luciole-creation-de-${skill}.md`)).toContain(`« ${mot} »`);
+        expect(lire(source)).toContain(mot);
+    });
+});
