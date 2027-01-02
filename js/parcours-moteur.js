@@ -50,6 +50,8 @@
    reste zoomée (`visualViewport.scale` ≠ 1), le moteur NE REPLACE RIEN : la bulle garde sa place, la hauteur gardée est
    celle d'avant le zoom ; le halo et les flèches suivent leurs cibles. Revenue à l'échelle 1, la sonde la replace
    comme avant. Playwright ne pince pas : jugé sur l'iPad.
+   Ne rien replacer n'est pas ne rien récrire (2 janv. 2027) : le TEXTE d'une bulle aux lignes vivantes suit l'écran
+   sous le zoom aussi (`suivreLignes`), sans que son coin bouge.
    LA LARGEUR (12 nov. 2026, 12 h 54, l'iPad en paysage : « la carte […] semble bloquer au centre ») : elle se lit sur la
    mise en page (`document.documentElement.clientWidth`, `largeurPage`), jamais sur innerWidth ni sur un écran gardé —
    la place de la bulle, son glisser, la forme de téléphone et la couche des flèches. Banc : bulle-largeur-ipad-2026-11-12.
@@ -2695,12 +2697,16 @@
     function suivreLignes(etape) {
         if (!etape.lignesVivantes || etat.signatureLignes === null) return;
         if (signatureDesLignes(etape) === etat.signatureLignes) return;
-        // Sous le zoom au pincement, rien ne se refait (voir « LE ZOOM AU PINCEMENT ») : la bulle suivra au retour.
-        if (sousLeZoom()) return;
+        // Sous le zoom, la bulle se récrit aussi (2 janv. 2027, 1.324 : « Remplir » agissait, la bulle ne disait la
+        // suite qu'au retour à l'échelle 1) ; elle ne se REPLACE pas (voir « LE ZOOM AU PINCEMENT ») : son coin reste
+        // où il est, sa hauteur permise est celle d'avant, la sonde la replacera à l'échelle 1.
+        var zoom = sousLeZoom();
         var b = etat.elements.bulle;
         var dedans = b.contains(document.activeElement);
         var replie = etat.replie;
+        var hauteurPermise = b.style.maxHeight;
         rendreBulle({ sansAnnonce: true });
+        if (zoom) b.style.maxHeight = hauteurPermise;
         etat.replie = replie;
         appliquerRepli();
         if (dedans) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }

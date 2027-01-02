@@ -39,7 +39,7 @@ for (const [largeur, hauteur, sombre] of [[1180, 820, false], [820, 1180, true]]
         const S = `${largeur}`;
 
         await titre(page, 'La même classe, trois fois');
-        await expect(bulle(page)).toContainText('Parcours 5 · Choisir ta pratique de notation · Je regarde');
+        await expect(bulle(page)).toContainText('Parcours 6 · Choisir ta pratique de notation · Je regarde');
         await expect(page.locator('#tableEtudiantsListe tbody tr', { hasText: '9810004' })).toContainText('50,4');
         await bulleEntiere(page); await capturer(page, `${S}-1`);
         await suivant(page);

@@ -997,3 +997,51 @@ body.parcours-actif.parcours-place-sous-les-colonnes #evaluations-importer { pad
     font-weight: 600;
     color: var(--parcours-geste);
 }
+
+/* =================================================================
+   LE PARCOURS « VISER LE NIVEAU SUIVANT » (1.324, 1er janv. 2027 ; js/parcours-niveau-suivant.js)
+   La liseuse : la page d'une production fictive de l'exemple, à gauche, en lecture seule ; la bulle se place à côté.
+   Sous la bulle, le contour et les flèches (9001, 9002), au-dessus de la page.
+   ================================================================= */
+.pns-liseuse {
+    position: fixed;
+    z-index: 8990;
+    top: 16px;
+    left: 16px;
+    bottom: 46px;
+    width: min(760px, calc(100vw - 380px - 64px));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px 16px;
+    background: var(--surface-carte);
+    color: var(--texte-principal);
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: var(--radius-grand, 12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.pns-liseuse-titre { margin: 0; font-size: var(--taille-base); font-weight: 600; }
+.pns-liseuse-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen, 8px);
+    background: #fff;
+}
+.pns-liseuse-image { display: block; width: 100%; height: auto; }
+.pns-liseuse-image[hidden], .pns-liseuse-manque[hidden], .pns-liseuse-retro[hidden] { display: none; }
+.pns-liseuse-manque { margin: 0; padding: 16px; color: #333; }
+.pns-liseuse-retro {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    border: 1px solid var(--bordure-moyenne);
+    border-radius: var(--radius-moyen, 8px);
+}
+.pns-liseuse-retro-titre { margin: 0 0 4px; font-size: var(--taille-petit); color: var(--texte-secondaire); }
+.pns-liseuse-retro-texte { margin: 0; line-height: 1.45; }
+.pns-liseuse-retro-texte--vide { color: var(--texte-secondaire); font-style: italic; }
+/* Les quatre questions de lecture : une ligne chacune, marquée d'un filet. */
+.pns-question { margin: 0; padding-left: 10px; border-left: 3px solid var(--bordure-moyenne); font-weight: 600; }

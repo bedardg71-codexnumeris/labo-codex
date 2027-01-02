@@ -201,6 +201,9 @@ COPIE3 = dict(
         N(R, 'Il a eu raison pour le monde', "★ contraste monde / silence : ironie, c'est son absence à lui qui fait le silence", lien='trait'),
         N(R, 'la maison change de voix', "★ contraste : le jour elle rit avec les clients / le soir c'est la maison qui parle"),
         N(R, 'balaie autour', "★ le geste du début revient à la fin : rien n'a bougé", lien='fleche'),
+        # 1.324 (parcours « Viser le niveau suivant », 1er janv. 2027) : la seule note qui dépasse le texte. Les mots sont
+        # de Grégoire (1er janv. 2027, 16 h 39), mot pour mot.
+        N('noir', "Y est parti au bois.", "Elle ment mais c'est aussi vrai. Elle arrange un peu la vie pour vivre avec la mort.", cote='g', lien='trait'),
     ],
 )
 

@@ -13,7 +13,7 @@ import { attendreApplication } from './harness/attendre-application.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const indexHtml = 'file://' + path.join(path.resolve(__dirname, '..', '..'), 'index.html');
-const CINQ = ['Découvrir', 'Monter ton cours', 'Lire ta classe et intervenir', 'Suivre ton groupe par cibles', 'Choisir ta pratique de notation'];
+const CINQ = ['Découvrir', 'Monter ton cours', 'Lire ta classe et intervenir', 'Viser le niveau suivant', 'Suivre ton groupe par cibles', 'Choisir ta pratique de notation'];
 const bulle = (page) => page.locator('#parcours-bulle');
 const dialogue = (page) => page.locator('#overlay-ui-dialogue');
 
@@ -34,12 +34,12 @@ async function ajouterLaDemarche(page, id) {
     await page.locator('[data-to="reglage"]').click();
 }
 
-test('le panneau : cinq parcours, de 1 à 5, et rien « à venir »', async ({ page }) => {
+test('le panneau : les cinq parcours du tri et « Viser le niveau suivant » (1.324), de 1 à 6, et rien « à venir »', async ({ page }) => {
     const erreurs = await ouvrir(page);
     await page.evaluate(() => document.getElementById('btn-assistance-menu').click());
     await expect(page.locator('.assistance-parcours-titre')).toHaveText(CINQ);
-    await expect(page.locator('.assistance-parcours-item .assistance-pastille')).toHaveText(['1', '2', '3', '4', '5']);
-    await expect(page.locator('#assistance-menu-rang')).toHaveText('1 sur 5');
+    await expect(page.locator('.assistance-parcours-item .assistance-pastille')).toHaveText(['1', '2', '3', '4', '5', '6']);
+    await expect(page.locator('#assistance-menu-rang')).toHaveText('1 sur 6');
     await expect(page.locator('#assistance-a-venir')).toHaveCount(0);
     await expect(page.locator('#assistance-demo-neuf')).toBeVisible();
     expect(erreurs).toEqual([]);
