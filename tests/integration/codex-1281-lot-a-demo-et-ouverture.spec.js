@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { repondreRemplacer, repondreRemplacerSiDemande } from './harness/question-avant-de-remplacer.js';
 import JSZip from 'jszip';
 import { attendreApplication } from './harness/attendre-application.js';
 import { ouvrirEspaceVide, peuplerUnTrimestreReel, enDemo, releve, ecarts } from './harness/deux-temps-de-banc.js';
@@ -165,6 +166,7 @@ test.describe('#1312 · ouvrir un codex pendant la démo quitte la démo', () =>
             await entrerDansLaDemo(page);
 
             await ouvrir(page, a.octets, 'codex-a.zip');
+            await repondreRemplacerSiDemande(page, ouvert(page, 'codex-a.zip'));   // l'espace « vide » garde le trimestre de A dans Chromium
             await expect(ouvert(page, 'codex-a.zip')).toBeVisible({ timeout: 60000 });
             // Avant même de recharger : la démo est quittée, l'appareil ne la dit plus ouverte.
             expect(await page.evaluate(() => db.getSync('demo-actif', null))).toBeNull();
@@ -214,6 +216,7 @@ test.describe('#1312, suite · fusionner pendant la démo quitte la démo (déci
         const a = await peuplerEtEcrireA(page);
         const b = await deriverB(a);
         await ouvrirParLeMenu(page, a.octets, 'codex-a.zip');
+        await repondreRemplacer(page);               // l'espace A n'est encore dans aucun codex
         await expect(ouvert(page, 'codex-a.zip')).toBeVisible({ timeout: 60000 });
         await finirEtRecharger(page);
         await entrerDansLaDemo(page);
