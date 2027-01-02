@@ -245,6 +245,32 @@
         return { blob, echecs, nbFichiers: fichiers.length, exportes };
     }
 
+    /** PROPOSÉ (2 janv. 2027, à valider par Grégoire) : au bilan de l'export, après le nom du travail. */
+    const RAISON_SANS_RETROACTION = 'sa page de rétroaction n\u2019a pas pu être produite';
+
+    /**
+     * 2 janv. 2027 — la page de rétroaction d'un travail évalué, en PDF, à côté de lui (`…_retroaction.pdf`) : celle du
+     * « Dossier PDF » et de l'export Léa. Un travail sans évaluation n'en a pas, et ce n'est pas un échec.
+     * @returns {Promise<boolean>} faux si la page devait y être et n'y est pas
+     */
+    async function _ajouterRetroactionAuZip(zip, fichier, chemin, pagesFaites) {
+        const evaluation = typeof travauxResolution !== 'undefined' && typeof travauxResolution.trouverEvaluationPourFichier === 'function'
+            ? travauxResolution.trouverEvaluationPourFichier(fichier) : null;
+        if (!evaluation || pagesFaites.has(evaluation.id)) return true;
+        pagesFaites.add(evaluation.id);
+        try {
+            // Plusieurs fichiers pour le même travail : la page porte les tampons de celui qui a été évalué.
+            const copie = travauxResolution.trouverFichierPourEvaluation(evaluation) || fichier;
+            const { doc } = await travauxExportPDF.genererDocSyntheseSeule(fichier.etudiantDA, fichier.productionId, evaluation, copie);
+            if (!doc) return false;
+            zip.file(chemin.replace(/\.[^./]+$/, '') + '_retroaction.pdf', doc.output('blob'));
+            return true;
+        } catch (e) {
+            console.error('[Travaux-Archivage] Export — page de rétroaction impossible :', e);
+            return false;
+        }
+    }
+
     /**
      * #895 — LE moteur de la carte « Exporter des travaux ».
      *
@@ -263,6 +289,9 @@
      * @param {string|null} [options.productionId] - production (null = toutes)
      * @param {'etudiant-production'|'etudiant'} [options.forme] - arborescence
      * @param {boolean} [options.compression] - DEFLATE (true) ou stockage brut
+     * @param {boolean} [options.annotations] - 2 janv. 2027 : joindre les versions annotées (oui, sauf `false`)
+     * @param {boolean} [options.retroaction] - 2 janv. 2027 : joindre la page de rétroaction de chaque travail évalué et
+     *   `_evaluations.json` (oui, sauf `false`)
      * @param {Function} [options.doitArreter] - #949 : lu avant chaque fichier
      *   et après la compression ; vrai = abandon, sans archive
      * @param {Function} [onProgression] - (traites, total)
@@ -280,6 +309,8 @@
         const parProduction = options.forme !== 'etudiant';
         const doitArreter = typeof options.doitArreter === 'function' ? options.doitArreter : () => false;
         const compression = options.compression !== false;
+        const avecAnnotations = options.annotations !== false;
+        const avecRetroaction = options.retroaction !== false;
 
         let fichiers = travauxStockage.obtenirFichiersGroupeActif();
         if (da) fichiers = fichiers.filter(f => f.etudiantDA === da);
@@ -298,6 +329,7 @@
         const echecs = [];
         const exportes = [];
         const rangs = {};
+        const pagesFaites = new Set();   // une page par évaluation, même pour un travail en plusieurs fichiers
         let traites = 0;
 
         for (const fichier of fichiers) {
@@ -317,10 +349,9 @@
             const nomCopie = _nomCopieDansArchive(fichier, nomEtudiant, titre, rangs, dossier);
 
             try {
-                // Toujours inclure les annotations aplaties
                 await _ajouterFichierAuZip(zip, fichier, {
                     original: `${dossier}/${nomCopie}`,
-                    annote: `${dossier}/${_nomVersionAnnotee(nomCopie)}`
+                    annote: avecAnnotations ? `${dossier}/${_nomVersionAnnotee(nomCopie)}` : null
                 });
                 exportes.push(fichier.id);
             } catch (e) {
@@ -328,12 +359,15 @@
                 echecs.push(`${nomEtudiant} / ${nomCopie} — ${e && e.message ? e.message : e}`);
             }
 
+            if (avecRetroaction && !(await _ajouterRetroactionAuZip(zip, fichier, `${dossier}/${nomCopie}`, pagesFaites))) {
+                echecs.push(`${nomEtudiant} / ${nomCopie} — ${RAISON_SANS_RETROACTION}`);
+            }
+
             traites++;
             if (onProgression) onProgression(traites, fichiers.length);
         }
 
-        // Toujours inclure les evaluations
-        let evaluations = obtenirDonneesSelonMode('evaluationsSauvegardees');
+        let evaluations = avecRetroaction ? obtenirDonneesSelonMode('evaluationsSauvegardees') : [];
         if (da) evaluations = evaluations.filter(e => e.etudiantDA === da);
         if (productionId) evaluations = evaluations.filter(e => e.productionId === productionId);
         if (evaluations.length > 0) {
@@ -872,7 +906,7 @@
      * Un filtre sans fichier ne télécharge rien et le dit dans la ligne de
      * progression de la carte, sans `alert`.
      *
-     * @param {Object} [options] - `{ da, productionId, forme, compression }`,
+     * @param {Object} [options] - `{ da, productionId, forme, compression, annotations, retroaction }`,
      *   voir `exporterTravaux`
      */
     async function lancerExport(options = {}) {
@@ -938,7 +972,9 @@
             // fait taire la détection de blob manquant à l'import d'un codex.
             // #895 — vaut pour toute forme d'export : l'ancien « Trimestre
             // complet » ne marquait rien.
-            exportes.forEach(id => travauxStockage.marquerExporte(id));
+            // 2 janv. 2027 : une case décochée, l'archive est incomplète à dessein ; rien n'est marqué (ce statut dit
+            // « rendu » : il fige les tampons et rend le fichier retirable).
+            if (options.annotations !== false && options.retroaction !== false) exportes.forEach(id => travauxStockage.marquerExporte(id));
             _afficherBilanExport(exportes.length, nbFichiers, echecs);
         } catch (e) {
             console.error('[Travaux-Archivage] Erreur export:', e);

@@ -36,7 +36,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
 const lire = (...p) => readFileSync(path.join(racine, ...p), 'utf8');
 
-function monter({ recupererBlob } = {}) {
+function monter({ recupererBlob, resolution, exportPDF, deuxFichiers } = {}) {
     const etudiants = [
         { da: '111', nom: 'Tremblay', prenom: 'Alix' },
         { da: '222', nom: 'Roy', prenom: 'Sam' }
@@ -48,6 +48,7 @@ function monter({ recupererBlob } = {}) {
         { id: 'F3', etudiantDA: '222', productionId: 'P1', nomFichier: 'b1.pdf' },
         { id: 'F4', etudiantDA: '222', productionId: 'P2', nomFichier: 'b2.pdf' }
     ];
+    if (deuxFichiers) fichiers[1].productionId = 'P1';
     const store = {
         groupeEtudiants: etudiants,
         productions: [{ id: 'P1', titre: 'Écrit 1' }, { id: 'P2', titre: 'Écrit 2' }],
@@ -90,8 +91,8 @@ function monter({ recupererBlob } = {}) {
             recupererBlob: recupererBlob || (async () => ({ taille: 1 })),
             marquerExporte: (id) => marques.push(id)
         },
-        travauxResolution: {},
-        travauxExportPDF: {},
+        travauxResolution: resolution || {},
+        travauxExportPDF: exportPDF || {},
         URL: { createObjectURL: () => 'blob:faux', revokeObjectURL: () => {} },
         alert: (m) => alertes.push(String(m)),
         JSZip: FauxZip
@@ -286,5 +287,40 @@ describe('#895 · sentinelle structurelle : une carte, un moteur, aucun refus', 
         // Seul l'échec inattendu (catch) alerte encore ; le filtre vide non.
         expect((lancerExport.match(/alert\(/g) || []).length).toBe(1);
         expect(lancerExport).toMatch(/catch \(e\) \{[\s\S]*alert\('L\\'export a échoué/);
+    });
+});
+
+// 2 janv. 2027 (Grégoire) : « Inclure mes annotations » et « Inclure la rétroaction », cochées d'office.
+describe('2 janv. 2027 · la page de rétroaction dans le ZIP', () => {
+    const evaluations = { 111: { id: 'E1' }, 222: { id: 'E2' } };
+    const resolution = {
+        trouverEvaluationPourFichier: (f) => (f.productionId === 'P1' ? evaluations[f.etudiantDA] : null),
+        trouverFichierPourEvaluation: () => null
+    };
+    const page = async () => ({ doc: { output: () => 'PDF' }, synthese: { ajoutee: true } });
+
+    it('une page par travail évalué, même en deux fichiers ; tout est marqué', async () => {
+        const m = monter({ resolution, exportPDF: { genererDocSyntheseSeule: page }, deuxFichiers: true });
+        await m.archivage.lancerExport({});
+        expect(copies(m.entrees).filter(c => c.includes('_retroaction'))).toEqual([
+            'Tremblay_Alix_111/Écrit 1/a1_retroaction.pdf', 'Roy_Sam_222/Écrit 1/b1_retroaction.pdf']);
+        expect(m.marques).toEqual(['F1', 'F2', 'F3', 'F4']);
+    });
+
+    it('décochée : ni page, ni évaluations, ni marque « exporté »', async () => {
+        const m = monter({ resolution, exportPDF: { genererDocSyntheseSeule: page } });
+        await m.archivage.lancerExport({ retroaction: false });
+        expect(copies(m.entrees)).toHaveLength(4);
+        expect(json(m.entrees, '_evaluations.json')).toBeUndefined();
+        expect(m.marques).toEqual([]);
+    });
+
+    it('une page impossible est nommée au bilan, et le travail part quand même', async () => {
+        const rate = async (da) => { if (da === '222') throw new Error('panne'); return page(); };
+        const m = monter({ resolution, exportPDF: { genererDocSyntheseSeule: rate } });
+        await m.archivage.lancerExport({});
+        expect(copies(m.entrees)).toContain('Roy_Sam_222/Écrit 1/b1.pdf');
+        expect(json(m.entrees, '_resume.json').echecs).toEqual(['Roy_Sam_222 / b1.pdf — sa page de rétroaction n’a pas pu être produite']);
+        expect(m.alertes[0]).toContain('1 en échec');
     });
 });

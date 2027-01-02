@@ -1016,10 +1016,12 @@
      * ci-dessous) et par « Exporter pour Léa » pour une copie évaluée sur papier (`exporterPourLea`,
      * travaux-archivage.js). Un document jsPDF naît avec une page blanche : on la retire une fois la synthèse ajoutée ;
      * sans la page, il ne resterait qu'une feuille blanche, et `doc` est nul.
+     * @param {Object} [copie] - la copie évaluée, quand il y en a une (« Exporter des travaux », 2 janv. 2027) : ses tampons
+     *   paraissent sur la page, comme dans le PDF complet. Ses pages n'y sont pas.
      * @returns {Promise<{doc: Object|null, synthese: {ajoutee: boolean, raison: string|null, avertissement?: string}}>}
      */
-    async function genererDocSyntheseSeule(da, productionId, evaluationImposee) {
-        const sansCopie = { id: null, etudiantDA: da, productionId: productionId };
+    async function genererDocSyntheseSeule(da, productionId, evaluationImposee, copie) {
+        const sansCopie = copie || { id: null, etudiantDA: da, productionId: productionId };
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'px', format: [SYNTH_PAGE_W * SYNTH_RASTER_SCALE, SYNTH_PAGE_H_MIN * SYNTH_RASTER_SCALE], compress: true });
         const synthese = await ajouterPageSynthese(doc, sansCopie, productionId, evaluationImposee);

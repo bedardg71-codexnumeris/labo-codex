@@ -59,6 +59,7 @@ async function lireLePdf(page) {
 }
 
 test('les quatre combinaisons ; rien n’est marqué exporté ni réécrit', async ({ page }) => {
+    test.slow();   // quatre PDF préparés puis relus : près de 30 s à lui seul
     const suivi = await monter(page);
     const etat = () => page.evaluate(() => ['fichiersTravaux', 'annotationsTravaux', 'evaluationsSauvegardees'].map((k) => JSON.stringify(window.db.getSync(window.cle(k)))));
     const avant = await etat();
@@ -85,12 +86,12 @@ test('les quatre combinaisons ; rien n’est marqué exporté ni réécrit', asy
     expect(mot).toMatchObject({ pages: 2, rouge: false });
     expect(mot.nom).toMatch(/_retroaction\.pdf$/);
 
-    // Aucune touche n'atteint Annoter ; Échap ferme ; les cases restent comme on les a laissées.
+    // Aucune touche n'atteint Annoter ; Échap ferme ; à la réouverture, tout est coché de nouveau.
     await page.keyboard.press('Delete');
     await page.keyboard.press('Escape');
     await expect(page.locator(F)).toHaveCount(0);
     await ouvrirLaFenetre(page);
-    await expect(annotations).not.toBeChecked();
+    await expect(annotations).toBeChecked();
     await expect(retroaction).toBeChecked();
     expect(await etat()).toEqual(avant);
     expect(suivi.erreurs).toEqual([]);
@@ -118,4 +119,45 @@ test('en mode anonymisé, le nom du fichier ne dit pas l’élève, et la limite
     const { nom, pages } = await lireLePdf(page);
     expect(pages).toBe(2);
     for (const reel of [eleve.nom, eleve.prenom, eleve.da]) expect(nom.toLowerCase()).not.toContain(String(reel).toLowerCase());
+});
+
+// Le groupe : les deux mêmes cases dans « Exporter des travaux » (Grégoire, 2 janv. 2027, 14 h 57), cochées au départ.
+test('« Exporter des travaux » : les deux cases décident de ce que le ZIP emporte', async ({ page }) => {
+    await monter(page);
+    await page.evaluate(() => {
+        window.afficherSousSection('evaluations-exporter');
+        const creer = URL.createObjectURL.bind(URL);   // l'image à annoter passe aussi par là
+        window.URL.createObjectURL = (b) => { if (b.type === 'application/zip') window.__zip = b; return creer(b); };
+        HTMLAnchorElement.prototype.click = function () {};
+    });
+    const annotations = page.locator('#travaux-archivage-annotations');
+    const retroaction = page.locator('#travaux-archivage-retroaction');
+    await expect(annotations).toBeChecked();
+    await expect(retroaction).toBeChecked();
+    if (DOSSIER) await annotations.locator('xpath=ancestor::div[contains(@class,"travaux-archivage-carte")]').screenshot({ path: path.join(DOSSIER, 'exporter-groupe.png') });
+    const telecharger = async () => {
+        await page.evaluate(() => { window.__zip = null; });
+        await page.locator('#travaux-archivage-telecharger').click();
+        await page.waitForFunction(() => window.__zip, null, { timeout: 20000 });
+        await expect(page.locator('#travaux-archivage-telecharger')).toBeVisible();
+        return page.evaluate(async () => {
+            const noms = Object.values((await window.JSZip.loadAsync(window.__zip)).files).filter((f) => !f.dir).map((f) => f.name.split('/').pop());
+            const sorte = (n) => /_annote\./.test(n) ? 'annote' : /_retroaction\.pdf$/.test(n) ? 'retroaction' : /\.json$/.test(n) ? n : 'remis';
+            return { sortes: noms.map(sorte).sort(), statut: window.db.getSync(window.cle('fichiersTravaux'))[0].blobStatut };
+        });
+    };
+    await annotations.uncheck();
+    await retroaction.uncheck();
+    const nu = await telecharger();
+    expect(nu.sortes).toEqual(['_resume.json', 'remis']);
+    expect(nu.statut).not.toBe('exporte');
+    await annotations.check();
+    expect((await telecharger()).sortes).toEqual(['_resume.json', 'annote', 'remis']);
+    await annotations.uncheck();
+    await retroaction.check();
+    expect((await telecharger()).sortes).toEqual(['_evaluations.json', '_resume.json', 'remis', 'retroaction']);
+    await annotations.check();
+    const tout = await telecharger();
+    expect(tout.sortes).toEqual(['_evaluations.json', '_resume.json', 'annote', 'remis', 'retroaction']);
+    expect(tout.statut).toBe('exporte');
 });

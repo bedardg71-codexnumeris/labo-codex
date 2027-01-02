@@ -6,6 +6,7 @@
 
    - ⛔ Rien n'est marqué « exporté » (`marquerExporte`), et aucun tampon n'est figé : la production n'est pas rendue.
    - Le PDF est celui de js/travaux-export-pdf.js (`genererDocPDF`) ; la rétroaction, la page du « Dossier PDF ».
+   - Les deux cases sont cochées à CHAQUE ouverture (Grégoire, 2 janv. 2027, 14 h 57) : rien ne manque par oubli.
    - Il se prépare tout seul à chaque choix, un à la fois. « Enregistrer » ne s'allume qu'une fois le fichier prêt : la
      feuille de partage de l'iPad veut un toucher frais. Ailleurs, le fichier est téléchargé.
    - Les noms sont posés par `textContent`. ⛔ Pas de `innerHTML` ici.
@@ -36,9 +37,6 @@ const MOTS = {
     enregistrer: 'Enregistrer'
 };
 const ID = 'overlay-exporter-production';
-
-// Les cases telles qu'on les a laissées, le temps de la visite.
-const choixGarde = { annotations: true, retroaction: true };
 
 function creer(balise, classe, texte) {
     const el = document.createElement(balise);
@@ -105,8 +103,8 @@ function monter(fichier, annotation) {
         boite.type = 'checkbox';
         boite.id = 'exporter-production-' + nom;
         boite.disabled = !possible[nom];
-        boite.checked = possible[nom] && choixGarde[nom];
-        boite.addEventListener('change', function () { choixGarde[nom] = boite.checked; preparer(); });
+        boite.checked = possible[nom];
+        boite.addEventListener('change', preparer);
         etiquette.appendChild(boite);
         etiquette.appendChild(creer('span', '', MOTS[nom]));
         section.appendChild(etiquette);
