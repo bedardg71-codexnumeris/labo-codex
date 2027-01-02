@@ -56,7 +56,7 @@ règlement québécois, n'a été validé par personne.** Ce qui est écrit à l
 
 - **Tampons, codes et autres traces restent lisibles** (décision de Grégoire, 2 janv. 2027, 8 h 57). La fiche de chaque production déposée est gardée, réduite à ce qui relie : l'élève sous son identifiant, la production, le groupe-cours, la date du dépôt. Son fichier et son nom de fichier partent. Vérifié sous Chromium : le lecteur de « Traces d'apprentissage » retrouve le tampon sous le nouvel identifiant.
 - La même fiche sert aux pratiques où recevoir une production vaut remise (`lireCopiesRecues`) : sans elle, la note aurait pu changer. **Lu au code ; la démonstration n'a aucune production déposée, donc non mesuré.**
-- Dans Annoter, une production anonymisée paraît sans son fichier, avec la pastille « MNQ » déjà connue de l'application, dont l'infobulle dit « import incomplet ». **Lu au code, non vu à l'écran ; le mot est à revoir.**
+- Dans Annoter, une production anonymisée paraît sans son fichier, avec le titre A39 et la phrase A38, en gris. **Vu sous Chromium** (capture du 2 janv.). La pastille « MNQ » des vignettes, elle, n'est jamais affichée : son conteneur `travaux-miniatures` n'existe nulle part (code mort d'avant ce lot ; *commenté ici et laissé*). Les outils d'annotation restent offerts ; une écriture y est refusée avec A40 (*inscrit et continué* : à juger à l'essai).
 - Le tracé à la main, les formes et les positions des annotations restent détruits.
 - `resultatsUlterieurs`, jetons et anciens `snapshots` restent, nettoyés.
 
@@ -119,6 +119,11 @@ clos avec ses noms.
 - **A35** (erreur : fuite) : Rien n'est changé : un nom ou un DA resterait dans le trimestre. Revois les passages laissés tels quels.
 - **A36** (erreur : preparation) : Le trimestre n'a pas pu être lu. Rien n'est changé.
 - **A37** (erreur : ecriture) : L'anonymisation n'a pas pu se terminer. Recharge la page : Luciole la reprendra où elle s'est arrêtée.
+- **A38** (page d'Annoter, production sans fichier ; **validé le 2 janv. 2027, 9 h 19**) : Cette production a été retirée quand le trimestre a été anonymisé. Ses évaluations et ses traces restent.
+- **A39** (titre au-dessus de A38 ; proposé) : Production retirée
+- **A40** (suite de « Non enregistré : » quand on tente d'écrire ; proposé) : ce trimestre est anonymisé et figé. Seuls le bilan et l'appréciation des élèves s'y écrivent encore.
+
+**A1 à A37, M1, C1, C2, H1, H2 : validés par Grégoire le 2 janv. 2027, 9 h 09.**
 
 ### Relecture (`ClotureTrimestre.MOTS.motifs`)
 

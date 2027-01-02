@@ -1364,7 +1364,10 @@ function _trimestreClosRefuse(cleEffective) {
 function _refuserSiTrimestreClos(cleEffective, geste, discret) {
     if (!_trimestreClosRefuse(cleEffective)) return false;
     const temoin = window.temoinEnregistrement;
-    if (temoin && !discret) temoin.nonEnregistre(RAISONS_NON_ENREGISTRE.clos, geste, cleEffective);
+    // Figé, le trimestre n'offre plus « Permission d'écriture » : le refus ne la conseille pas.
+    const AT = window.AnonymiserTrimestre;
+    const raison = (AT && AT.actifEstAnonymise()) ? AT.MOTS.refus.ecrire : RAISONS_NON_ENREGISTRE.clos;
+    if (temoin && !discret) temoin.nonEnregistre(raison, geste, cleEffective);
     return true;
 }
 

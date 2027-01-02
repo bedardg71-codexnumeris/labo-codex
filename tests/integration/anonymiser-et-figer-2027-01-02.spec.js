@@ -193,7 +193,11 @@ test.describe('Anonymiser et figer un trimestre clos', () => {
         // TÉMOIN : avant le geste, le lecteur des traces retrouve le tampon sous le DA.
         const tracesDe = (qui) => page.evaluate((qui) => JSON.stringify(window.TableauCibles.tracesDesProductions(qui)), qui);
         expect(await tracesDe('2031001')).toContain('obs-attention');
+        // TÉMOIN : avant le geste, un fichier « manquant » se dit manquant.
+        const motManquant = () => page.evaluate(() => window.travauxVisionneuse.motsSansFichier('manquant'));
+        expect(await motManquant()).toContain('Fichier manquant');
         expect(await ecrire('presences', presence('2031-09-10'), false)).toBe(false);
+        await expect(page.getByText(/Non enregistré : ce trimestre est clos, en lecture seule/)).toBeVisible();   // TÉMOIN du refus d'avant
         expect(await presences()).not.toContain('2031-09-10');
         expect(await ecrire('presences', presence('2031-09-10'), true)).not.toBe(false);
         expect(await presences()).toContain('2031-09-10');
@@ -209,6 +213,9 @@ test.describe('Anonymiser et figer un trimestre clos', () => {
         await expect(page.locator('#bandeau-archive')).toContainText('Les productions déposées ont été retirées');
         await expect(page.locator('#checkbox-ecriture-temp').locator('xpath=ancestor::label')).toBeHidden();
         expect(await ecrire('presences', presence('2031-09-11'), false)).toBe(false);
+        // A39 : le refus ne conseille plus une case qui n'est plus offerte.
+        await expect(page.getByText(/Non enregistré : ce trimestre est anonymisé et figé\. Seuls le bilan et/)).toBeVisible();
+        await expect(page.getByText(/coche « Permission/)).toHaveCount(0);
         expect(await ecrire('presences', presence('2031-09-11'), true)).toBe(false);   // la permission ne lève plus rien
         expect(await presences()).not.toContain('2031-09-11');
         expect(await ecrire('autoreflexionBilan', { texte: 'BILAN_TEMOIN' }, false)).not.toBe(false);   // le bilan s'écrit encore
@@ -223,6 +230,18 @@ test.describe('Anonymiser et figer un trimestre clos', () => {
         expect(traces).toContain('"productionId":"P1"');
         expect(traces).toContain('obs-attention');
         expect(await tracesDe('2031001')).toBe('[]');
+
+        // A38 (validé le 2 janv. 2027, 9 h 19) : ouverte dans Annoter, la production dit qu'elle a été retirée à
+        // l'anonymisation, et non que son fichier manque.
+        expect(await motManquant()).toBe('Cette production a été retirée quand le trimestre a été anonymisé. Ses évaluations et ses traces restent.');
+        await page.evaluate(() => window.travauxUI.ouvrirFichier('F1'));
+        await page.waitForFunction(() => (window.travauxVisionneuse.getFichierActuel() || {}).id === 'F1');
+        expect(await page.evaluate(() => window.travauxVisionneuse.raisonSansFichier())).toBe('manquant');
+        await page.setViewportSize({ width: 1366, height: 900 });
+        const rappel = page.locator('[data-action="backupReminder.fermerPlusTard"]');
+        if (await rappel.count()) await rappel.first().click();
+        await expect(rappel).toHaveCount(0);
+        await page.screenshot({ path: test.info().outputPath('annoter-production-retiree.png'), fullPage: false });
     });
 
     test('une anonymisation interrompue est reprise au démarrage', async ({ page }) => {

@@ -69,13 +69,21 @@ var MOTS = {
     bandeau: 'ANONYMISÉ ET FIGÉ',
     bandeauSuite: 'Les productions déposées ont été retirées ; les évaluations, les commentaires et les résultats restent.',
     ligne: 'Anonymisé',
+    // A38 (validé par Grégoire, 2 janv. 2027, 9 h 19) : ce que la page d'Annoter dit d'une production dont le
+    // fichier est parti à l'anonymisation.
+    production: {
+        etiquette: 'Production retirée',   // A39, le titre au-dessus de la phrase (PROPOSÉ, à valider)
+        message: 'Cette production a été retirée quand le trimestre a été anonymisé. Ses évaluations et ses traces restent.'
+    },
     refus: {
         introuvable: 'Trimestre non trouvé',
         nonClos: 'Ce trimestre n\'est pas clos. Clos-le d\'abord.',
         actif: 'Ce trimestre est ouvert à l\'écran. Active un autre trimestre d\'abord.',
         deja: 'Ce trimestre est déjà anonymisé.',
         aucunEleve: 'Ce trimestre n\'a aucun élève : il n\'y a rien à anonymiser.',
-        rouvrir: 'Ce trimestre est anonymisé et figé : il ne se rouvre plus.'
+        rouvrir: 'Ce trimestre est anonymisé et figé : il ne se rouvre plus.',
+        // A40 (PROPOSÉ, à valider) : la suite de « Non enregistré : » quand on tente d'écrire dans un trimestre figé.
+        ecrire: 'ce trimestre est anonymisé et figé. Seuls le bilan et l\'appréciation des élèves s\'y écrivent encore.'
     },
     erreurs: {
         fuite: 'Rien n\'est changé : un nom ou un DA resterait dans le trimestre. Revois les passages laissés tels quels.',
