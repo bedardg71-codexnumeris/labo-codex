@@ -44,7 +44,7 @@ const ECRANS = [
     { nom: 'production', sous: 'productions', ss: 'conception-productions', menu: 'menuProductions', aucune: 'Aucune production ouverte',
       fiche: 'formulaireProduction', fermer: 'fermerFicheProduction', nouveau: 'creerNouvelleProduction', libelleNouveau: '+ Nouvelle production' },
     { nom: 'pratique', sous: 'pratiques-notation', ss: 'conception-pratiques-notation', menu: 'menuPratiques', aucune: 'Aucune pratique ouverte',
-      fiche: 'conteneurEditionPratique', fermer: null, nouveau: 'creerNouvellePratique', libelleNouveau: '+ Nouvelle pratique' }
+      fiche: 'conteneurEditionPratique', fermer: 'fermerFichePratique', nouveau: 'creerNouvellePratique', libelleNouveau: '+ Nouvelle pratique' }
 ];
 
 const ficheOuverte = (page, id) => page.evaluate((id) => {
@@ -68,7 +68,7 @@ const rangee = (page, ss) => page.evaluate((ss) => {
 }, ss);
 
 for (const e of ECRANS) {
-    test(`${e.nom} : la rangée au-dessus de la fiche ; choisir ouvre la fiche ; ${e.fermer ? '« Fermer » remet' : 'revenir à l’écran remet'} « ${e.aucune} »`, async ({ page }) => {
+    test(`${e.nom} : la rangée au-dessus de la fiche ; choisir ouvre la fiche ; « Fermer » remet « ${e.aucune} »`, async ({ page }) => {
         test.setTimeout(90000);
         await ouvrirDemo(page);
         await page.setViewportSize({ width: 1440, height: 900 });
@@ -107,13 +107,8 @@ for (const e of ECRANS) {
         }
 
         // Fermer : le menu revient à « Aucune … ouverte ».
-        if (e.fermer) {
-            await page.locator(`#${e.ss} button[data-action="${e.fermer}"]:visible`).first().click();
-        } else {
-            await page.evaluate(() => naviguerVers('conception', 'grille-criteres'));
-            await attendreRepos(page);
-            await page.evaluate((s) => naviguerVers('conception', s), e.sous);
-        }
+        // ↻ 2 janv. 2027 : la pratique a son « Fermer » (1.289) et ne se referme plus en revenant à l'écran.
+        await page.locator(`#${e.ss} button[data-action="${e.fermer}"]:visible`).first().click();
         await attendreRepos(page);
         expect(await ficheOuverte(page, e.fiche), 'la fiche est fermée').toBe(false);
         await expect(page.locator(`#${e.menu} option:checked`)).toHaveText(e.aucune);

@@ -21,6 +21,7 @@ import { tranche } from './_helpers/tranche.js';
 //
 // #895 (23 sept. 2026) : « Trimestre complet » est fondu dans « Exporter des
 // travaux », qui gagne la case « Compresser le ZIP ». Deux cartes, deux cases.
+// 2 janv. 2027 : « Inclure mes annotations » et « Inclure la rétroaction » (Grégoire). Deux cartes, quatre cases.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const racine = path.resolve(__dirname, '..', '..');
@@ -38,9 +39,9 @@ const aide = tranche(index, 'id="accordeon-aide-exporter-archiver"', '<!-- Carte
 const modesAide = [...aide.matchAll(/<li><strong>([^<]+)<\/strong>/g)].map(m => m[1]);
 
 describe('#893 · la mesure elle-même mesure quelque chose', () => {
-    it('l\'écran rend deux cartes et deux cases, lues dans le code qui les rend', () => {
+    it('l\'écran rend deux cartes et quatre cases, lues dans le code qui les rend', () => {
         expect(titresRendus).toEqual(['Exporter des travaux', 'Export Léa']);
-        expect(casesRendues).toEqual(["Compresser le ZIP", 'Reprises seulement']);
+        expect(casesRendues).toEqual(['Inclure mes annotations', 'Inclure la rétroaction', 'Compresser le ZIP', 'Reprises seulement']);
         // Toute case de la zone est captée par le motif à étiquette : aucune n'échappe au compte.
         expect((zoneCartes.match(/type="checkbox"/g) || []).length).toBe(casesRendues.length);
     });

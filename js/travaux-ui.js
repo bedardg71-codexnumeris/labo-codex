@@ -1413,6 +1413,8 @@
                                 <button class="actions-item actions-item-vert" id="travaux-btn-evaluer" data-action="travauxUI.basculerMode" data-param="evaluer">Évaluer</button>
                                 <!-- #1229 (4 nov. 2026) : une seconde copie, en lecture seule, à côté de celle qu'on annote. -->
                                 <button class="actions-item" id="travaux-btn-reference" data-action="travauxReference.ouvrir">Production de référence</button>
+                                <!-- 2 janv. 2027 (demande de Grégoire) : la production affichée en PDF, annotations et rétroaction au choix. -->
+                                <button class="actions-item" id="travaux-btn-exporter" data-action="travauxExporterAffichee.ouvrir">Exporter cette production…</button>
                                 <div class="actions-separateur"></div>
                                 <button class="actions-item" id="travaux-btn-editer" data-action="editerFichierDepuisEvaluation">Modifier</button>
                                 <!-- Re-importer : opération sur fichier, disponible dans Exporter les travaux -->
@@ -1504,7 +1506,7 @@
                 <!-- Exporter des travaux (#895 : seule carte d'export par ZIP ; « Toutes / Tous » = tout le groupe) -->
                 <div class="travaux-archivage-carte">
                     <h4>Exporter des travaux</h4>
-                    <p class="texte-muted">Évaluations en JSON + productions en PDF</p>
+                    <p class="texte-muted">Ce que tes étudiant·es ont remis, dans un ZIP</p>
                     <div class="travaux-archivage-filtres">
                         <div class="groupe-form">
                             <label for="travaux-archivage-production">Production</label>
@@ -1528,6 +1530,15 @@
                             </select>
                         </div>
                     </div>
+                    <!-- 2 janv. 2027 (Grégoire) : cochées d'office, l'enseignant·e peut les retirer -->
+                    <label style="display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer">
+                        <input type="checkbox" id="travaux-archivage-annotations" checked>
+                        Inclure mes annotations
+                    </label>
+                    <label style="display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer">
+                        <input type="checkbox" id="travaux-archivage-retroaction" checked>
+                        Inclure la rétroaction
+                    </label>
                     <label style="display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer">
                         <input type="checkbox" id="travaux-archivage-compression" checked>
                         Compresser le ZIP
@@ -4339,7 +4350,9 @@
             da: document.getElementById('travaux-archivage-etudiant')?.value || null,
             productionId: document.getElementById('travaux-archivage-production')?.value || null,
             forme: document.getElementById('travaux-archivage-forme')?.value || 'etudiant-production',
-            compression: document.getElementById('travaux-archivage-compression')?.checked !== false
+            compression: document.getElementById('travaux-archivage-compression')?.checked !== false,
+            annotations: document.getElementById('travaux-archivage-annotations')?.checked !== false,
+            retroaction: document.getElementById('travaux-archivage-retroaction')?.checked !== false
         });
     }
 

@@ -52,7 +52,14 @@
         return travauxStockage.obtenirTamponsFiges(annotation.fichierId);
     }
 
-    async function genererDocPDF(fichierId, productionIdOverride, evaluationImposee) {
+    /**
+     * @param {{annotations: boolean, retroaction: boolean, annotation?: Object|null}} [choix] - « Exporter cette production »
+     *   (js/travaux-exporter-affichee.js, 2 janv. 2027) : ce que le PDF emporte ; `annotation`, celle de l'écran. Absent :
+     *   les pages annotées et la rétroaction, comme tous les autres exports.
+     */
+    async function genererDocPDF(fichierId, productionIdOverride, evaluationImposee, choix) {
+        const avecAnnotations = !choix || choix.annotations === true;
+        const avecRetroaction = !choix || choix.retroaction === true;
         const fichier = travauxStockage.obtenirFichierParId(fichierId);
         if (!fichier) throw new Error('Fichier introuvable');
         _poserGrilleExport(fichier);
@@ -60,7 +67,8 @@
         const blob = await travauxStockage.recupererBlob(fichierId);
         if (!blob) throw _erreurFichierAbsent(fichierId);
 
-        const annotation = travauxStockage.obtenirAnnotationFichier(fichierId);
+        const annotation = avecAnnotations
+            ? ((choix && choix.annotation) || travauxStockage.obtenirAnnotationFichier(fichierId)) : null;
 
         let doc;
         if (fichier.typeMIME === 'application/pdf') {
@@ -72,11 +80,11 @@
         // #565 — le statut est REMONTÉ à l'appelant : une copie livrée sans sa
         // page de rétroaction doit pouvoir être nommée dans le bilan d'export,
         // au lieu de partir sur Léa sans que personne ne le sache.
-        const synthese = await ajouterPageSynthese(doc, fichier, productionIdOverride, evaluationImposee);
+        const synthese = avecRetroaction ? await ajouterPageSynthese(doc, fichier, productionIdOverride, evaluationImposee) : null;
 
         // ✅ ANONYMISATION (Tier 0.2) : anonymiser le nom du fichier de sortie
         const nomFichierAff = typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(fichier.nomFichier, fichier.etudiantDA) : fichier.nomFichier;
-        const nomSortie = nomFichierAff.replace(/\.[^.]+$/, '') + '_annote.pdf';
+        const nomSortie = nomFichierAff.replace(/\.[^.]+$/, '') + (avecAnnotations ? '_annote' : avecRetroaction ? '_retroaction' : '') + '.pdf';
         return { doc, nomSortie, fichierId, synthese };
     }
 
@@ -1008,10 +1016,12 @@
      * ci-dessous) et par « Exporter pour Léa » pour une copie évaluée sur papier (`exporterPourLea`,
      * travaux-archivage.js). Un document jsPDF naît avec une page blanche : on la retire une fois la synthèse ajoutée ;
      * sans la page, il ne resterait qu'une feuille blanche, et `doc` est nul.
+     * @param {Object} [copie] - la copie évaluée, quand il y en a une (« Exporter des travaux », 2 janv. 2027) : ses tampons
+     *   paraissent sur la page, comme dans le PDF complet. Ses pages n'y sont pas.
      * @returns {Promise<{doc: Object|null, synthese: {ajoutee: boolean, raison: string|null, avertissement?: string}}>}
      */
-    async function genererDocSyntheseSeule(da, productionId, evaluationImposee) {
-        const sansCopie = { id: null, etudiantDA: da, productionId: productionId };
+    async function genererDocSyntheseSeule(da, productionId, evaluationImposee, copie) {
+        const sansCopie = copie || { id: null, etudiantDA: da, productionId: productionId };
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'px', format: [SYNTH_PAGE_W * SYNTH_RASTER_SCALE, SYNTH_PAGE_H_MIN * SYNTH_RASTER_SCALE], compress: true });
         const synthese = await ajouterPageSynthese(doc, sansCopie, productionId, evaluationImposee);

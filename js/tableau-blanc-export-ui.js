@@ -411,6 +411,7 @@ function ouvrir(source) {
     actualiser();
 }
 
-window.TableauBlancExportUI = { MOTS: MOTS, ouvrir: ouvrir };
+// `livrer`, `telecharger`, `motPret` : lus aussi par js/travaux-exporter-affichee.js (2 janv. 2027).
+window.TableauBlancExportUI = { MOTS: MOTS, ouvrir: ouvrir, livrer: livrer, telecharger: telechargerFichier, motPret: motPret };
 
 })();
