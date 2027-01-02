@@ -56,7 +56,7 @@
         departs: [
             { id: 'reprendre', titre: 'J’ai déjà une cartouche', texte: 'Reprends celle d’une autre production, puis ajuste-la.', lien: 'Choisir la cartouche' },
             { id: 'ecrire', titre: 'J’écris mes commentaires', texte: 'Remplis les cases dans Luciole, un critère à la fois.', lien: 'Écrire mes commentaires' },
-            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un skill et ton modèle, reviens avec un fichier.', lien: 'Préparer la rencontre' }
+            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un guide et ton modèle, reviens avec un fichier.', lien: 'Obtenir le guide pour mon IA' }
         ],
         changer: 'Changer de départ',
         reprendreTitre: 'Reprends une cartouche',

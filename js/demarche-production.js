@@ -53,9 +53,9 @@
         manqueProduction: 'Il manque ta production.', manqueConsignes: 'Il manque tes consignes.',
         question: 'Qu’est-ce que tu as en main ?',
         departs: [
-            { id: 'coller', titre: 'J’ai déjà mes consignes', texte: 'Colle ton texte, puis vérifie où va chaque partie.', lien: 'Coller mes consignes' },
+            { id: 'coller', titre: 'J’ai déjà mes consignes', texte: 'Colle ton texte, puis vérifie où va chaque partie.', lien: 'Remplir mes consignes avec un texte' },
             { id: 'ecrire', titre: 'Je les écris dans Luciole', texte: 'Remplis l’objectif, la tâche et, au besoin, les détails.', lien: 'Écrire mes consignes' },
-            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un skill, reviens avec un texte.', lien: 'Préparer la rencontre' }
+            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un guide, reviens avec un texte.', lien: 'Obtenir le guide pour mon IA' }
         ],
         changer: 'Changer de départ',
         champs: [

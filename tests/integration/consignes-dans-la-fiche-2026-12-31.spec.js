@@ -43,7 +43,7 @@ async function ouvrir(page, largeur = 1180) {
 const fiche = (page) => page.locator('#consignesFiche');
 const geste = (page, nom) => fiche(page).getByRole('button', { name: nom, exact: true });
 const productions = (page) => page.evaluate(() => db.getSync(cle('productions'), []));
-const coller = async (page, texte) => { await geste(page, 'Coller mes consignes').click(); await page.locator('#consignesFicheTexte').fill(texte); await geste(page, 'Répartir le texte').click(); };
+const coller = async (page, texte) => { await geste(page, 'Remplir ma fiche avec un texte').click(); await page.locator('#consignesFicheTexte').fill(texte); await geste(page, 'Répartir le texte').click(); };
 
 test('dupliquer, renommer, copier, coller : la source ne bouge pas, la copie n’est pas due', async ({ page }) => {
     const erreurs = await ouvrir(page);
@@ -58,7 +58,7 @@ test('dupliquer, renommer, copier, coller : la source ne bouge pas, la copie n�
     await page.locator('#productionTitre').fill('Analyse d’hiver');
     await page.locator('#productionTitre').press('Tab');
 
-    await geste(page, 'Copier mes consignes').click();
+    await geste(page, 'Copier ma fiche en texte').click();
     await expect(fiche(page).getByRole('status')).toHaveText('Consignes copiées. Tes champs ajoutés n’y sont pas : Matériel.');
     const copie = await page.evaluate(() => window.__copie);
     expect(copie).not.toMatch(/2026-11|15|Ton livre/);
@@ -87,9 +87,9 @@ test('une production neuve : le texte se pose sans rien enregistrer ; à 390 px,
     const erreurs = await ouvrir(page, 390);
     await page.evaluate(() => window.chargerProductionPourModif && window.creerNouvelleProduction());
     await expect(page.locator('#productionObjectif')).toHaveValue('');
-    await geste(page, 'Copier mes consignes').click();
+    await geste(page, 'Copier ma fiche en texte').click();
     await expect(fiche(page).getByRole('alert')).toContainText('Rien à copier');
-    await geste(page, 'Coller mes consignes').click();
+    await geste(page, 'Remplir ma fiche avec un texte').click();
     await geste(page, 'Répartir le texte').click();
     await expect(fiche(page).getByRole('alert')).toHaveText('Colle d’abord ton texte.');
     await capture(page, 'cf-coller-390');
@@ -114,7 +114,7 @@ test('le skill, s’il y en a un, se prend dans l’accueil de Productions et da
         await window.chargerProductionPourModif('PROD_A');
     });
     expect(await page.evaluate(() => window.__cache)).toBe(true);
-    await geste(page, 'Préparer mes consignes avec une IA').click();
+    await geste(page, 'Obtenir le guide pour mon IA').click();
     await fiche(page).locator('select').selectOption('SKILL_deux');
     await geste(page, 'Pour une autre IA (copier le texte)').click();
     await expect.poll(() => page.evaluate(() => window.__copie)).toContain('Bonjour deux');

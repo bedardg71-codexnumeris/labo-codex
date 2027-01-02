@@ -57,7 +57,7 @@ var SECTIONS = [
         phrase: 'Ce guide t\'accompagne avec l\'IA de ton choix : une question à la fois, elle t\'aide à fixer tes cibles, tes critères et ta famille de pratiques. Il ne contient aucune de tes données. L\'assistant de pratique prend ensuite le relais pour les réglages.',
         recoit: 'Rien : c\'est le premier maillon de la chaîne.',
         remet: 'Le résumé de ta pratique : tes cibles, tes critères, ton échelle et ta famille de pratiques.',
-        importe: 'À l\'accueil, dans « Construire une note », à l\'étape de la pratique : « Coller mon résumé ».'
+        importe: 'À l\'accueil, dans « Construire une note », à l\'étape de la pratique : « Remplir ma pratique avec un résumé ».'
     },
     {
         cle: 'echelle', nom: 'Échelle',
@@ -99,7 +99,7 @@ var SECTIONS = [
         phrase: 'Ce guide t\'accompagne avec l\'IA de ton choix : une question à la fois, elle t\'aide à préciser l\'objectif, la tâche et les détails d\'une production. Il ne contient aucune de tes données. Tu colles ensuite le texte qu\'elle te remet dans Luciole.',
         recoit: 'Rien d\'obligatoire : tes consignes actuelles, si tu en as.',
         remet: 'Un texte en trois parties : objectif, tâche et détails.',
-        importe: 'Conception › Productions, dans la fiche de la production : « Coller mes consignes ». Aussi dans l\'accueil, à l\'étape « Tes consignes » de « Préparer une production ».'
+        importe: 'Conception › Productions, dans la fiche de la production : « Remplir ma fiche avec un texte ». Aussi dans l\'accueil, à l\'étape « Tes consignes » de « Préparer une production ».'
     },
     // 31 déc. 2026 : hors de la chaîne, et sans import. Aucune page de Luciole n'a de zone pour elle (`sansZone`) : ses skills se
     // prennent dans Conception › Skills IA. Mots PROPOSÉS.

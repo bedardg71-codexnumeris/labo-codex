@@ -136,7 +136,7 @@ test('coller : le texte se range ; sans titres, tout va dans le détail ; la fic
     const erreurs = await ouvrir(page);
     await preparer(page);
     await bouton(ecran(page), 'Étape suivante : tes consignes').click();
-    await bouton(ecran(page), 'Coller mes consignes').click();
+    await bouton(ecran(page), 'Remplir mes consignes avec un texte').click();
     await bouton(ecran(page), 'Répartir le texte').click();
     await expect(ecran(page)).toContainText('Colle d’abord ton texte.');
     await page.locator('#dp-colle').fill('Lis la nouvelle.\n\nObjectif : Établir le propos.');
@@ -179,7 +179,7 @@ test('avec une IA, puis recharger ; deux groupes : une date et une case chacun',
     const erreurs = await ouvrir(page, { groupes: 2 });
     await preparer(page);
     await bouton(ecran(page), 'Étape suivante : tes consignes').click();
-    await bouton(ecran(page), 'Préparer la rencontre').click();
+    await bouton(ecran(page), 'Obtenir le guide pour mon IA').click();
     await expect(ecran(page).locator('[data-zone-skills-ia="consignes"]')).toHaveCount(1);
     await capture(page, 'p-ia');
     await page.locator('#dp-colle').fill('## Objectif\nÉtablir.\n## Tâche\nRédiger <img src=x onerror=alert(1)>.\n## Détails\n- Citer.');
@@ -377,9 +377,9 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         await juger('p-accueil');
         await preparer(page); await juger('p-production');
         await bouton(ecran(page), 'Étape suivante : tes consignes').click(); await juger('p-departs');
-        await bouton(ecran(page), 'Préparer la rencontre').click(); await juger('p-ia');
+        await bouton(ecran(page), 'Obtenir le guide pour mon IA').click(); await juger('p-ia');
         await bouton(ecran(page), 'Changer de départ').click();
-        await bouton(ecran(page), 'Coller mes consignes').click(); await juger('p-coller');
+        await bouton(ecran(page), 'Remplir mes consignes avec un texte').click(); await juger('p-coller');
         await page.locator('#dp-colle').fill('Objectif\nÉtablir.\nTâche\nRédiger.\nDétails\nCiter.');
         await bouton(ecran(page), 'Répartir le texte').click(); await juger('p-ecrire');
         await bouton(ecran(page), 'Étape suivante : relire et transmettre').click(); await juger('p-transmettre');

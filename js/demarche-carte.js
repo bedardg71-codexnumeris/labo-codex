@@ -45,7 +45,7 @@
         question: 'D’où pars-tu ?',
         duCours: (cours) => `${cours ? `${cours}. ` : ''}La carte appartient au cours : elle sert à tous ses groupes.`,
         departs: [
-            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un skill, reviens avec ta carte.', lien: 'Préparer la rencontre' },
+            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un guide, reviens avec ta carte.', lien: 'Obtenir le guide pour mon IA' },
             { id: 'reprendre', titre: 'Je reprends une carte', texte: 'Celle d’un autre trimestre ou de ta bibliothèque.', lien: 'Choisir une carte' },
             { id: 'monter', titre: 'Je la monte ici', texte: 'Écris le titre de tes leçons et leur semaine.', lien: 'Écrire mes leçons' }
         ],

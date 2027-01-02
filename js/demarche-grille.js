@@ -42,7 +42,7 @@
         departs: [
             { id: 'collage', titre: 'J’ai déjà une grille', texte: 'Colle ton tableau, copié de Word ou de Pages. Une photo ou un PDF ne se lisent pas.', lien: 'Coller ma grille' },
             { id: 'idee', titre: 'J’ai une idée de mes critères', texte: 'Écris-les dans Luciole, un à la fois.', lien: 'Écrire mes critères' },
-            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un skill, reviens avec un fichier à importer.', lien: 'Préparer la rencontre' }
+            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un guide, reviens avec un fichier à importer.', lien: 'Obtenir le guide pour mon IA' }
         ],
         changer: 'Changer de départ',
         sansTrimestre: 'Tes grilles se rangent dans ton trimestre. Donne d’abord le nom de ton cours ; ta liste d’étudiant·es viendra plus tard.',

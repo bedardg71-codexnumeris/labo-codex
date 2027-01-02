@@ -48,7 +48,7 @@
         departs: [
             { id: 'luciole', titre: 'Je pars d’une échelle de Luciole', texte: 'Tu en modifies une copie : les mots, les niveaux et les nombres.', lien: 'Voir l’échelle' },
             { id: 'coller', titre: 'J’ai déjà mes niveaux', texte: 'Écris-les ou colle-les, un par ligne.', lien: 'Écrire mes niveaux' },
-            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un skill, reviens avec un fichier.', lien: 'Préparer la rencontre' }
+            { id: 'ia', titre: 'Je veux y réfléchir avec une IA', texte: 'Pars avec un guide, reviens avec un fichier.', lien: 'Obtenir le guide pour mon IA' }
         ],
         changer: 'Changer de départ',
         lucioleTitre: 'Choisis une échelle de Luciole',

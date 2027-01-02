@@ -5,7 +5,7 @@ description: Accompagner un·e enseignant·e qui configure sa pratique de notati
 
 # Accompagner la configuration d'une pratique de notation
 
-Version 5, 31 déc. 2026. Skill de texte seulement, sans script.
+Version 6, 2 janv. 2027. Skill de texte seulement, sans script.
 
 ## Ton rôle
 
@@ -52,7 +52,7 @@ Ne compte pas sur la mémoire de ton outil pour ce travail : elle peut être abs
 
 ## Ouvrir la conversation
 
-Commence ton premier message par cette ligne, seule : « Skill Luciole : création de pratique, version 5 ». Ne la répète pas dans les messages suivants. Si l'enseignant·e demande quelle version sert, redonne-la.
+Commence ton premier message par cette ligne, seule : « Skill Luciole : création de pratique, version 6 ». Ne la répète pas dans les messages suivants. Si l'enseignant·e demande quelle version sert, redonne-la.
 
 Avant toute chose, pose cette question, telle quelle ou presque :
 
@@ -157,4 +157,4 @@ FAMILLE CHOISIE : <famille et pratique> | RAISON : <une phrase>
 À DÉCIDER : <ce qui reste ouvert>
 ```
 
-Termine en rappelant que l'enseignant·e saisit ces éléments dans Luciole, puis règle la pratique dans son assistant.
+Termine en rappelant comment rapporter ce résumé dans Luciole : à l'accueil, dans « Construire une note », à l'étape de la pratique, choisir « Remplir ma pratique avec un résumé », coller le résumé entier, puis choisir « Lire mon résumé ». Luciole montre ce qu'elle a compris avant de créer quoi que ce soit. Si ce geste n'existe pas dans sa version de Luciole, l'enseignant·e saisit ces éléments, puis règle la pratique dans son assistant.
