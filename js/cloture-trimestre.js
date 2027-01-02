@@ -96,7 +96,9 @@ var MOTS = {
         'mot-courant': 'Ce nom est remplacé, mais il s\'écrit ailleurs comme un mot courant.',
         'nom-possible': 'Ce mot suit une salutation : c\'est peut-être le nom de quelqu\'un.',
         // 25 déc. 2026 — VALIDÉ par Grégoire (T-1, 12 h 34) : une suite « Prénom Nom » inconnue, dans l'appréciation ou « Ce que je retiens ».
-        'tiers-possible': 'Ces mots ressemblent au nom d\'une personne que Luciole ne connaît pas. Si c\'en est une, retire-les.'
+        'tiers-possible': 'Ces mots ressemblent au nom d\'une personne que Luciole ne connaît pas. Si c\'en est une, retire-les.',
+        // 2 janv. 2027 (« Anonymiser et figer ») — PROPOSÉ, à valider par Grégoire (M1 du rapport) : un nom connu, dans un texte qui n'est celui d'aucun·e élève.
+        'materiel': 'Ce mot est dans ton matériel ou tes notes, et c\'est aussi le nom d\'un·e élève du trimestre. Si ce n\'est pas cette personne, laisse-le.'
     },
     choix: {
         original: function(mot) { return 'Laisser « ' + mot + ' »'; },
@@ -530,10 +532,10 @@ function _dateLongue(iso) {
     return window.dateEnLettres(String(iso) + 'T12:00:00') || String(iso || '');
 }
 
-/** Les trimestres clos qui portent encore des noms : ceux que l'accueil rappelle. Jamais la démo, jamais l'actif. */
+/** Les trimestres clos qui portent encore des noms : ceux que l'accueil rappelle. Jamais la démo, jamais l'actif, jamais un trimestre anonymisé (2 janv. 2027). */
 function trimestresARappeler() {
     var liste = typeof window.obtenirTrimestres === 'function' ? window.obtenirTrimestres() : [];
-    return (liste || []).filter(function(t) { return t && t.archive === true && !t.actif && !estLaDemo(t); });
+    return (liste || []).filter(function(t) { return t && t.archive === true && !t.actif && !estLaDemo(t) && !t.anonymise; });
 }
 
 /** Le rappel de l'accueil, en HTML (les noms de trimestre sont échappés). Vide s'il n'y a rien à rappeler. */
@@ -714,7 +716,7 @@ async function _chargerLesNotes(r, etat) {
 function _construireEtape1(r, mode) {
     var bloc = _el('section', 'cloture-etape', null, { 'data-etape': '1' });
     bloc.appendChild(_el('h4', 'cloture-etape-titre', MOTS.etape1));
-    bloc.appendChild(_el('p', 'cloture-aide', mode.definitif ? MOTS.definitif.etape1Aide : MOTS.etape1Aide));
+    bloc.appendChild(_el('p', 'cloture-aide', mode.anonymiser ? _motsAnonymiser().etape1Aide : (mode.definitif ? MOTS.definitif.etape1Aide : MOTS.etape1Aide)));
     // Clore définitivement : des fiches sans `sa` ni `caf` (effacés par « Clore » de la 1.293 à la 1.321). Dit seulement
     // quand un fichier se prépare (pas à côté du rappel d'un fichier déjà fait, qui, lui, les porte).
     if (mode.definitif && !mode.mesures) {
@@ -852,12 +854,78 @@ function _construireEtape2Definitive(r, trimestre, mode) {
     return bloc;
 }
 
+/** Les mots du geste « Anonymiser et figer » : ils vivent avec sa logique (js/anonymiser-trimestre.js). */
+function _motsAnonymiser() { return window.AnonymiserTrimestre.MOTS; }
+
+/** Anonymiser et figer : ce qui disparaît, ce qui reste, ce que Luciole ne peut pas atteindre. */
+function _construireEtape2Anonymiser(r, mode) {
+    var A = _motsAnonymiser();
+    var bloc = _el('section', 'cloture-etape', null, { 'data-etape': 'anonymiser-bilan' });
+    bloc.appendChild(_el('h4', 'cloture-etape-titre', A.etape2));
+    bloc.appendChild(_el('p', 'cloture-aide', A.detruit, { 'data-cloture-note': 'anonymiser-detruit' }));
+    bloc.appendChild(_el('p', 'cloture-aide', A.reste, { 'data-cloture-note': 'anonymiser-reste' }));
+    bloc.appendChild(_el('p', 'cloture-aide', A.resteDehors));
+    bloc.appendChild(_el('p', 'cloture-aide', A.limites));
+    if ((mode.suivis || []).length > 0) bloc.appendChild(_el('p', 'cloture-avis', A.suivis(mode.suivis.length), { 'data-cloture-note': 'suivis-nominatifs' }));
+    return bloc;
+}
+
+/** Anonymiser et figer : préparer, relire les passages douteux, retaper le nom. */
+function _construireEtape3Anonymiser(r, trimestre) {
+    var A = _motsAnonymiser();
+    var bloc = _el('section', 'cloture-etape', null, { 'data-etape': 'anonymiser' });
+    bloc.appendChild(_el('h4', 'cloture-etape-titre', A.etape3));
+    r.attente = _el('p', 'ui-dialogue-case-aide cloture-attente', A.attenteFichier, { 'data-cloture-note': 'attente-fichier' });
+    bloc.appendChild(r.attente);
+    r.btnPreparerSurPlace = _el('button', 'btn btn-principal', A.preparer, { type: 'button', 'data-cloture': 'preparer-anonymisation' });
+    bloc.appendChild(r.btnPreparerSurPlace);
+    r.relectureSurPlace = _el('div', 'cloture-relecture');
+    r.bilanSurPlace = _el('p', 'cloture-bilan', null, { role: 'status', 'data-cloture-note': 'anonymisation-prete' });
+    r.passagesSurPlace = _el('div', 'cloture-passages');
+    r.relectureSurPlace.appendChild(r.bilanSurPlace);
+    r.relectureSurPlace.appendChild(r.passagesSurPlace);
+    bloc.appendChild(r.relectureSurPlace);
+    r.messageSurPlace = _el('p', 'cloture-refus', null, { role: 'alert', 'data-cloture-note': 'anonymisation-refus' });
+    bloc.appendChild(r.messageSurPlace);
+    bloc.appendChild(_el('label', 'cloture-libelle', A.saisie(trimestre.nom || trimestre.id), { 'for': 'cloture-nom-retape' }));
+    r.nomRetape = _el('input', 'controle-form', null, { type: 'text', id: 'cloture-nom-retape', autocomplete: 'off', 'data-cloture-saisie': 'nom' });
+    bloc.appendChild(r.nomRetape);
+    return bloc;
+}
+
+/** La fenêtre « Anonymiser et figer » : le rappel de conservation, le fichier (facultatif), le bilan, la relecture. */
+function _construireAnonymiser(r, corps, trimestre, mode) {
+    var A = _motsAnonymiser();
+    corps.appendChild(_el('p', null, A.intro));
+    corps.appendChild(_el('p', 'cloture-avis', A.conservation, { 'data-cloture-note': 'conservation' }));
+    corps.appendChild(_construireEtape1(r, mode));
+    corps.appendChild(_construireEtape2Anonymiser(r, mode));
+    corps.appendChild(_construireEtape3Anonymiser(r, trimestre));
+}
+
 function _construire(trimestre, mode) {
     var r = {};
     r.overlay = _el('div', 'modal-overlay actif', null, { id: 'overlay-cloture-trimestre', role: 'presentation' });
     var modal = _el('div', 'modal-contenu modal-cloture', null, { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cloture-titre' });
-    modal.appendChild(_el('h3', 'modal-titre', mode.definitif ? MOTS.definitif.titre(trimestre.nom) : MOTS.titre(trimestre.nom), { id: 'cloture-titre' }));
+    modal.appendChild(_el('h3', 'modal-titre', mode.anonymiser ? _motsAnonymiser().titre(trimestre.nom) : (mode.definitif ? MOTS.definitif.titre(trimestre.nom) : MOTS.titre(trimestre.nom)), { id: 'cloture-titre' }));
     var corps = _el('div', 'modal-section');
+    if (mode.anonymiser) _construireAnonymiser(r, corps, trimestre, mode);
+    else _construireLesEtapes(r, corps, trimestre, mode);
+    _numeroterLesEtapes(corps);
+    modal.appendChild(corps);
+    var actions = _el('div', 'modal-actions');
+    r.btnAnnuler = _el('button', 'btn btn-neutre', MOTS.annuler, { type: 'button', 'data-cloture': 'annuler' });
+    var motDuBouton = mode.anonymiser ? _motsAnonymiser().bouton : (mode.definitif ? MOTS.definitif.clore : MOTS.clore);
+    r.btnClore = _el('button', (mode.definitif || mode.anonymiser) ? 'btn btn-supprimer' : 'btn btn-principal', motDuBouton, { type: 'button', 'data-cloture': 'clore' });
+    actions.appendChild(r.btnAnnuler);
+    actions.appendChild(r.btnClore);
+    modal.appendChild(actions);
+    r.overlay.appendChild(modal);
+    return r;
+}
+
+/** Les étapes de « Clore » et de « Clore définitivement ». */
+function _construireLesEtapes(r, corps, trimestre, mode) {
     corps.appendChild(_el('p', null, mode.definitif ? MOTS.definitif.intro : MOTS.intro));
     // L'ordre (consigne du portrait, § 3.2). « Clore » : notes, fichier, portrait. « Clore
     // définitivement » : rappel d'appréciation, notes (à faire ou à revoir), portrait, fichier, destruction.
@@ -867,16 +935,6 @@ function _construire(trimestre, mode) {
     corps.appendChild(_construireEtape1(r, mode));
     if (mode.portrait && !mode.definitif) corps.appendChild(_construireEtapePortrait(r));
     corps.appendChild(mode.definitif ? _construireEtape2Definitive(r, trimestre, mode) : _construireAttenteFichier(r));
-    _numeroterLesEtapes(corps);
-    modal.appendChild(corps);
-    var actions = _el('div', 'modal-actions');
-    r.btnAnnuler = _el('button', 'btn btn-neutre', MOTS.annuler, { type: 'button', 'data-cloture': 'annuler' });
-    r.btnClore = _el('button', mode.definitif ? 'btn btn-supprimer' : 'btn btn-principal', mode.definitif ? MOTS.definitif.clore : MOTS.clore, { type: 'button', 'data-cloture': 'clore' });
-    actions.appendChild(r.btnAnnuler);
-    actions.appendChild(r.btnClore);
-    modal.appendChild(actions);
-    r.overlay.appendChild(modal);
-    return r;
 }
 
 /** Un passage douteux : le mot dans son contexte, ce qui le rend douteux, et le choix. */
@@ -916,9 +974,9 @@ function _dessinerPassages(r, session) {
     passages.forEach(function(p) { r.passages.appendChild(_lignePassage(p)); });
 }
 
-function _choixLus(r) {
+function _choixLus(r, conteneur) {
     var choix = {};
-    Array.prototype.forEach.call(r.passages.querySelectorAll('select[data-passage]'), function(s) {
+    Array.prototype.forEach.call((conteneur || r.passages).querySelectorAll('select[data-passage]'), function(s) {
         choix[s.getAttribute('data-passage')] = s.value;
     });
     return choix;
@@ -966,6 +1024,76 @@ function _dessinerFinDefinitive(r, etat, decide) {
     r.btnClore.textContent = etat.detruit ? MOTS.definitif.enCours : MOTS.definitif.clore;
 }
 
+/** Anonymiser et figer : la préparation attend le fichier ; le nom à retaper attend la préparation ; le bouton, le nom juste. */
+function _dessinerFinAnonymiser(r, etat, decide) {
+    var A = _motsAnonymiser();
+    var pret = etat.surPlace === 'pret';
+    _montrer(r.attente, !decide);
+    _montrer(r.btnPreparerSurPlace, decide && !pret);
+    r.btnPreparerSurPlace.disabled = etat.occupe;
+    r.btnPreparerSurPlace.textContent = etat.surPlace === 'preparation' ? A.preparation : A.preparer;
+    _montrer(r.relectureSurPlace, decide && pret);
+    r.messageSurPlace.textContent = _typo(etat.messageSurPlace || '');
+    _montrer(r.messageSurPlace, !!etat.messageSurPlace);
+    r.nomRetape.disabled = !decide || !pret || etat.occupe;
+    r.btnClore.disabled = !decide || !pret || etat.occupe || !_nomRetapeJuste(r, etat);
+    r.btnClore.textContent = etat.detruit ? A.enCours : A.bouton;
+}
+
+/** Lit le trimestre et montre ce qu'il y a à relire avant d'anonymiser. Rien n'est écrit. */
+async function _gestePreparerSurPlace(r, etat) {
+    var A = _motsAnonymiser();
+    etat.occupe = true;
+    etat.surPlace = 'preparation';
+    etat.messageSurPlace = '';
+    _dessiner(r, etat);
+    try {
+        etat.sessionSurPlace = await window.AnonymiserTrimestre.preparer(etat.id);
+        etat.surPlace = 'pret';
+        var passages = etat.sessionSurPlace.rapport.passages;
+        r.bilanSurPlace.textContent = _typo(A.pret(etat.sessionSurPlace.rapport.comptes.eleves));
+        while (r.passagesSurPlace.firstChild) r.passagesSurPlace.removeChild(r.passagesSurPlace.firstChild);
+        if (passages.length === 0) {
+            r.passagesSurPlace.appendChild(_el('p', 'cloture-aide', MOTS.aucunPassage));
+        } else {
+            r.passagesSurPlace.appendChild(_el('h5', 'cloture-passages-titre', MOTS.passagesTitre(passages.length)));
+            r.passagesSurPlace.appendChild(_el('p', 'cloture-aide', A.passagesAide));
+            passages.forEach(function(p) { r.passagesSurPlace.appendChild(_lignePassage(p)); });
+        }
+    } catch (e) {
+        if (!e || !e.code) console.error('[Clôture] Préparation de l\'anonymisation :', e);
+        etat.surPlace = 'attente';
+        etat.sessionSurPlace = null;
+        etat.messageSurPlace = (e && e.code && e.message) || A.erreurs.preparation;
+    }
+    etat.occupe = false;
+    _dessiner(r, etat);
+    if (etat.surPlace === 'pret') r.nomRetape.focus();
+}
+
+async function _gesteAnonymiser(r, etat, fermer) {
+    if (!_nomRetapeJuste(r, etat) || etat.surPlace !== 'pret') return;
+    etat.occupe = true;
+    etat.detruit = true;
+    etat.messageSurPlace = '';
+    _dessiner(r, etat);
+    var resultat;
+    try {
+        resultat = await window.AnonymiserTrimestre.appliquer(etat.id, etat.sessionSurPlace, _choixLus(r, r.passagesSurPlace));
+    } catch (e) {
+        console.error('[Clôture] Anonymisation :', e);
+        resultat = { success: false, error: _motsAnonymiser().erreurs.preparation };
+    }
+    if (resultat && resultat.success) {
+        fermer({ clos: true, fige: true, fichiers: resultat.fichiers || null });
+        return;
+    }
+    etat.occupe = false;
+    etat.detruit = false;
+    etat.messageSurPlace = (resultat && resultat.error) || _motsAnonymiser().erreurs.preparation;
+    _dessiner(r, etat);
+}
+
 /**
  * L'écran suit l'état : 'saisie' → 'relecture' → 'enregistre', ou 'refuse'. Clore définitivement part de
  * 'deja' quand un fichier a été enregistré à « Clore » : il est rappelé, pas refait d'office.
@@ -975,6 +1103,7 @@ function _dessiner(r, etat) {
     var decide = notees && (etat.fichier === 'enregistre' || etat.fichier === 'refuse' || etat.fichier === 'deja');
     _dessinerEtape1(r, etat, decide, notees);
     if (r.portraitLignes) { _montrer(r.portraitLignes, notees); _montrer(r.attentePortrait, !notees); }
+    if (etat.anonymiser) { _dessinerFinAnonymiser(r, etat, decide); return; }
     if (etat.definitif) { _dessinerFinDefinitive(r, etat, decide); return; }
     _montrer(r.attente, notees && !decide);
     r.btnClore.disabled = !decide || etat.occupe;
@@ -1032,7 +1161,12 @@ async function _gesteEnregistrer(r, etat) {
     }
     etat.occupe = false;
     _dessiner(r, etat);
-    if (etat.fichier === 'enregistre') (r.nomRetape || r.btnClore).focus();
+    if (etat.fichier === 'enregistre') _focusApresLeFichier(r, etat);
+}
+
+/** Une fois le fichier décidé : le nom à retaper, « Clore », ou la préparation de l'anonymisation. */
+function _focusApresLeFichier(r, etat) {
+    (etat.anonymiser ? r.btnPreparerSurPlace : (r.nomRetape || r.btnClore)).focus();
 }
 
 async function _gesteCloreDefinitivement(r, etat, fermer) {
@@ -1059,6 +1193,7 @@ async function _gesteCloreDefinitivement(r, etat, fermer) {
 }
 
 function _gesteClore(r, etat, fermer) {
+    if (etat.anonymiser) { _gesteAnonymiser(r, etat, fermer); return; }
     if (etat.definitif) { _gesteCloreDefinitivement(r, etat, fermer); return; }
     var resultat = clore(etat.id, { fichier: etat.fichier === 'enregistre' ? etat.nomFichier : null, notes: etat.livrees });
     if (resultat && resultat.success) {
@@ -1070,6 +1205,26 @@ function _gesteClore(r, etat, fermer) {
     _dessiner(r, etat);
 }
 
+/** Ce que la fenêtre sait avant de s'ouvrir, selon son mode : « Clore », « Clore définitivement », « Anonymiser et figer ». */
+function _depart(id, trimestre, options) {
+    var mode = options || {};
+    var anonymiser = mode.anonymiser === true;
+    var definitif = !anonymiser && mode.definitif === true;
+    var refus = anonymiser ? window.AnonymiserTrimestre.refus(id) : (definitif ? refusDefinitif(id) : null);
+    if (refus) return { refus: refus };
+    var fichier = trimestre.codexDataAnonyme;
+    // La liste des notes : à faire à « Clore » ; à « Clore définitivement », à faire si elle n'a jamais été inscrite,
+    // sinon déjà confirmée et à revoir au besoin (« Revoir les notes »).
+    var inscrites = definitif && notesInscrites(id) ? window.db.getSync(id + '_' + CLE_NOTES, {}) : null;
+    var avecNotes = !inscrites && !anonymiser;
+    return {
+        anonymiser: anonymiser, definitif: definitif,
+        deja: (definitif || anonymiser) && fichier && fichier.nom ? fichier : null,
+        inscrites: inscrites, avecNotes: avecNotes, focusEnTete: avecNotes || anonymiser,
+        groupesPortrait: anonymiser ? [] : _groupesDuPortrait(id)
+    };
+}
+
 /**
  * Ouvre la fenêtre de clôture. Rend une promesse : `{ clos: true }` si le trimestre est clos,
  * `{ clos: false }` si la fenêtre est fermée sans clore.
@@ -1077,28 +1232,24 @@ function _gesteClore(r, etat, fermer) {
 function ouvrir(id, options) {
     var trimestre = _trimestre(id);
     if (!trimestre) return Promise.resolve({ clos: false, erreur: MOTS.erreurs.introuvable });
-    var definitif = !!(options && options.definitif);
-    if (definitif) {
-        var refus = refusDefinitif(id);
-        if (refus) return Promise.resolve({ clos: false, erreur: refus });
-    }
+    // « Anonymiser et figer » (2 janv. 2027) : la même fenêtre, sur un trimestre déjà clos. Comme à « Clore
+    // définitivement », le fichier fait à « Clore » est rappelé ; il n'y a ni liste de notes ni portrait (ils restent
+    // possibles après : le trimestre demeure).
+    var d = _depart(id, trimestre, options);
+    if (d.refus) return Promise.resolve({ clos: false, erreur: d.refus });
+    var anonymiser = d.anonymiser, definitif = d.definitif, deja = d.deja, inscrites = d.inscrites, avecNotes = d.avecNotes, groupesPortrait = d.groupesPortrait;
     return new Promise(function(resolve) {
         var focusAvant = document.activeElement;
-        var deja = definitif && trimestre.codexDataAnonyme && trimestre.codexDataAnonyme.nom ? trimestre.codexDataAnonyme : null;
-        // La liste des notes : à faire à « Clore » ; à « Clore définitivement », à faire si elle n'a jamais été inscrite,
-        // sinon déjà confirmée et à revoir au besoin (« Revoir les notes »).
-        var inscrites = definitif && notesInscrites(id) ? window.db.getSync(id + '_' + CLE_NOTES, {}) : null;
-        var avecNotes = !inscrites;
-        var groupesPortrait = _groupesDuPortrait(id);
         var suivis = suivisDuTrimestre(id);   // lot C des suivis : nommés avant la destruction (seule la fenêtre définitive les montre)
         var r = _construire(trimestre, {
-            suivis: suivis,
+            suivis: suivis, anonymiser: anonymiser,
             definitif: definitif, mesures: definitif && mesuresEncoreLa(id), portrait: groupesPortrait.length > 0,
             // Lot 3 : à « Clore définitivement », les groupes-cours sans appréciation sont rappelés avant tout.
             sansAppreciation: definitif ? groupesPortrait.filter(function(g) { return !g.aAppreciation; }) : []
         });
         var etat = {
             id: id, fichier: deja ? 'deja' : 'saisie', session: null, nomFichier: '', message: '', occupe: false,
+            anonymiser: anonymiser, surPlace: 'attente', sessionSurPlace: null, messageSurPlace: '',
             definitif: definitif, dejaFait: deja, nomTrimestre: String(trimestre.nom || trimestre.id).trim(), detruit: false,
             notes: avecNotes ? 'chargement' : 'confirmees', liste: [], livrees: inscrites, inscrites: inscrites, compteNotes: inscrites ? _compteDesNotes(inscrites) : null, messageNotes: '',
             portraits: {}, groupesPortrait: groupesPortrait, suivis: suivis.length
@@ -1111,6 +1262,7 @@ function ouvrir(id, options) {
             if (r.overlay.parentNode) r.overlay.parentNode.removeChild(r.overlay);
             // Le secret de la session (la correspondance) part avec elle : rien ne le garde.
             etat.session = null;
+            etat.sessionSurPlace = null;
             if (focusAvant && typeof focusAvant.focus === 'function') { try { focusAvant.focus(); } catch (e) { /* élément détaché */ } }
             resolve(issue);
         }
@@ -1124,7 +1276,8 @@ function ouvrir(id, options) {
             'confirmer-notes': function() { _gesteConfirmerNotes(r, etat); },
             'revoir-notes': function() { _gesteRevoirNotes(r, etat); },
             preparer: function() { _gestePreparer(r, etat); },
-            refuser: function() { etat.fichier = 'refuse'; etat.session = null; etat.message = ''; _dessiner(r, etat); (r.nomRetape || r.btnClore).focus(); },
+            refuser: function() { etat.fichier = 'refuse'; etat.session = null; etat.message = ''; _dessiner(r, etat); _focusApresLeFichier(r, etat); },
+            'preparer-anonymisation': function() { _gestePreparerSurPlace(r, etat); },
             revenir: function() { etat.fichier = 'saisie'; etat.message = ''; _dessiner(r, etat); r.pseudonyme.focus(); },
             enregistrer: function() { _gesteEnregistrer(r, etat); },
             annuler: function() { fermer({ clos: false }); },
@@ -1144,7 +1297,7 @@ function ouvrir(id, options) {
         _dessiner(r, etat);
         // Le focus fait défiler la fenêtre : il se pose sur la PREMIÈRE chose à lire. Lot 3 du portrait : à « Clore
         // définitivement », le rappel d'appréciation puis le portrait passent avant le fichier.
-        _focusAOuverture(r, { avecNotes: avecNotes, portraitDAbord: definitif && groupesPortrait.length > 0, deja: deja });
+        _focusAOuverture(r, { avecNotes: d.focusEnTete, portraitDAbord: definitif && groupesPortrait.length > 0, deja: deja });
         if (avecNotes) _chargerLesNotes(r, etat);
     });
 }

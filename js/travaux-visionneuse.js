@@ -222,6 +222,16 @@
     };
 
     /**
+     * Les mots d'une copie sans fichier. Dans un trimestre anonymisé, « manquant » n'est pas un import incomplet :
+     * le fichier a été retiré exprès, et la page le dit (mots d'`AnonymiserTrimestre`).
+     */
+    function motsSansFichier(raison) {
+        const AT = window.AnonymiserTrimestre;
+        if (raison === 'manquant' && AT && AT.actifEstAnonymise()) return AT.MOTS.production.message;
+        return MOTS_SANS_FICHIER[raison];
+    }
+
+    /**
      * #1028 — Une copie sans fichier : l'ancienne copie et ses annotations quittent l'écran
      * (« travaux-fichier-ferme »), celle-ci devient la copie ouverte, et la page dit pourquoi
      * son fichier n'est pas là. Aucune page n'est rendue : aucune annotation n'est dessinée.
@@ -247,8 +257,12 @@
             const t = RC.trimestreDeLaCopie(fichier.id);
             const lignes = RC.MOTS.copie.message(RC.nomDuTrimestre(t)).split('\n');
             afficherErreur(RC.MOTS.copie.etiquette, null, { couleur: '#495057', lignes: lignes });
+        } else if (raison === 'manquant' && window.AnonymiserTrimestre && window.AnonymiserTrimestre.actifEstAnonymise()) {
+            // Retirée exprès à l'anonymisation : un titre et la phrase sur plusieurs lignes, en gris comme « Aux archives ».
+            const P = window.AnonymiserTrimestre.MOTS.production;
+            afficherErreur(P.etiquette, null, { couleur: '#495057', lignes: [P.message] });
         } else {
-            afficherErreur(MOTS_SANS_FICHIER[raison]);
+            afficherErreur(motsSansFichier(raison));
         }
         mettreAJourNavigation();
     }
@@ -1738,6 +1752,7 @@
         // #1028 : la raison pour laquelle la copie ouverte n'a pas son fichier, ou null.
         raisonSansFichier: function() { return ouvertSansFichier; },
         MOTS_SANS_FICHIER: MOTS_SANS_FICHIER,
+        motsSansFichier: motsSansFichier,
         getPageActuelle: getPageActuelle,
         getNombrePagesTotal: getNombrePagesTotal,
         getZoomActuel: getZoomActuel,

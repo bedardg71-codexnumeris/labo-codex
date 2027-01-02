@@ -1435,6 +1435,12 @@
             return { success: false, error: 'Trimestre non clos' };
         }
 
+        // 2 janv. 2027 (« Anonymiser et figer », décision de Grégoire du même jour) : un trimestre anonymisé est figé
+        // pour de bon. Le rouvrir laisserait y écrire des noms que plus rien ne nettoierait.
+        if (trimestre.anonymise) {
+            return { success: false, error: window.AnonymiserTrimestre.MOTS.refus.rouvrir };
+        }
+
         // Retirer le flag archivé
         trimestre.archive = false;
         delete trimestre.dateFin;
@@ -2156,6 +2162,24 @@
                 texteElement.innerHTML = `<strong>LECTURE SEULE</strong> — ${echapperHtml(actif.nom)}`;
             }
         }
+        _bandeauDuTrimestreFige(bandeau, isArchive);
+    }
+
+    /**
+     * 2 janv. 2027 (« Anonymiser et figer ») : un trimestre anonymisé est figé pour de bon. Le bandeau le dit, et
+     * « Permission d'écriture » ne s'y offre plus (le garde-fou des écritures ne la lirait pas : modes.js,
+     * `_trimestreClosRefuse`).
+     */
+    function _bandeauDuTrimestreFige(bandeau, isArchive) {
+        const actif = isArchive ? obtenirTrimestreActif() : null;
+        const estFige = !!(actif && actif.anonymise && window.AnonymiserTrimestre);
+        const caseEcriture = document.getElementById('checkbox-ecriture-temp');
+        const etiquette = caseEcriture ? caseEcriture.closest('label') : null;
+        if (etiquette) etiquette.hidden = estFige;
+        const texte = bandeau ? bandeau.querySelector('.bandeau-archive-texte') : null;
+        if (!estFige || !texte) return;
+        const mots = window.AnonymiserTrimestre.MOTS;
+        texte.innerHTML = `<strong>${echapperHtml(mots.bandeau)}</strong> — ${echapperHtml(actif.nom)} · ${echapperHtml(mots.bandeauSuite)}`;
     }
 
     /* ===============================
@@ -3247,6 +3271,9 @@
      */
     function basculerModeEcritureTemp(activer) {
         if (typeof activer === 'object' && activer !== null) activer = activer.checked;
+        // 2 janv. 2027 : jamais sur un trimestre anonymisé (la case n'y est pas offerte ; ceci tient si on l'appelle quand même).
+        const actif = obtenirTrimestreActif();
+        if (actif && actif.anonymise) activer = false;
         if (activer) {
             document.body.classList.add('mode-ecriture-temp');
         } else {
