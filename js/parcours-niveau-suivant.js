@@ -57,6 +57,8 @@
         'Ces éléments sont-ils reliés : comparés, regroupés, pesés ? Si oui : relationnel.',
         'La réflexion dépasse-t-elle ce qui est donné, au point de valoir ailleurs ? Si oui : abstrait étendu.'
     ];
+    // Les trois citations de Biggs et Collis (bulles 1 à 3 du modèle) : passages choisis par Grégoire le 1er janv. 2027, 19 h 50,
+    // vérifiés au texte anglais ; « Tu évalues une réponse, pas une personne » est de lui (19 h 52).
     // Le rappel de la question, en tête de chaque diagnostic (Grégoire, 1er janv. 2027, 19 h 27 : « la fiche est vite oubliée »).
     var RAPPELS = {
         deuxieme: "Deuxième question : combien d'éléments justes sont reconnus ?",
@@ -73,21 +75,23 @@
             titre: 'Une lunette pour toi',
             lignes: [
                 ['n', 'Dans la démo, tu relis trois productions de ton deuxième groupe. Rien ne touche à tes données.'],
-                ['n', "Quand tu évalues, tu sais dire si un critère est réussi. Ici, tu t'exerces à dire où en est la compréhension, pour savoir quoi demander ensuite."]
+                ['n', "Quand tu évalues, tu sais dire si un critère est réussi. Ici, tu t'exerces à dire où en est la compréhension, pour savoir quoi demander ensuite."],
+                ['n', "Biggs et Collis le disent ainsi : « C'est sur la question d'aider à spécifier “à quel niveau de qualité” que la taxonomie SOLO peut être utile. » (1982, p.\u00a0164)"]
             ]
         },
         {
             // La première bulle, scindée : avec la référence et les cinq niveaux, son texte ne tenait plus à 1180 × 820 (mesuré).
             titre: 'La taxonomie SOLO',
             lignes: [
-                ['n', "Cette lecture ne vient pas de Luciole : c'est la taxonomie SOLO de Biggs et Collis (Evaluating the Quality of Learning, 1982). Elle décrit cinq niveaux de compréhension : préstructurel, unistructurel, multistructurel, relationnel, abstrait étendu."],
+                ['n', "Cette lecture ne vient pas de Luciole : c'est la taxonomie SOLO de Biggs et Collis (Evaluating the Quality of Learning, 1982). Elle « peut être appliquée pour évaluer la qualité de l'apprentissage dans une grande variété de situations scolaires et universitaires, dans la plupart des matières » (p.\u00a0xi)."],
+                ['n', 'Elle décrit cinq niveaux de compréhension : préstructurel, unistructurel, multistructurel, relationnel, abstrait étendu.'],
                 ['n', "Ces mots sont pour toi. L'étudiant·e n'a pas à les connaître, et aucun n'est requis dans ta rétroaction. Par contre, même sans les nommer, tu peux très bien définir les niveaux d'une échelle de performance d'après cette taxonomie."],
                 ['n', "L'exemple est en littérature, mais les niveaux ne décrivent pas une discipline : ils décrivent ce qu'une réponse fait de ses éléments. Un calcul, un diagnostic ou une étude de cas se lisent avec les mêmes questions."]
             ]
         },
         {
             titre: "Quatre questions, dans l'ordre",
-            lignes: QUESTIONS.map(function (q) { return ['q', q]; }).concat([['n', LE_SUIVANT]])
+            lignes: QUESTIONS.map(function (q) { return ['q', q]; }).concat([['n', LE_SUIVANT], ['n', "Tu évalues une réponse, pas une personne : le niveau SOLO ne vise pas « un trait stable de l'individu », mais « la qualité d'une réponse spécifique à un stade donné de son apprentissage » (p.\u00a0186)."]])
         },
         {
             titre: 'Tapir Doux : quelques éléments',

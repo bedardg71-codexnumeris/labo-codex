@@ -1,16 +1,16 @@
 // =======================================================================
 // LE PARCOURS « VISER LE NIVEAU SUIVANT » (1.324) — 1er JANVIER 2027 : LES MOTS, DANS LES DEUX SENS, ET SES RÈGLES
 // =======================================================================
-// plans de travail/CONSIGNE-2027-01-01-parcours-niveau-suivant.md porte les 39 textes validés par Grégoire, un par
+// plans de travail/CONSIGNE-2027-01-01-parcours-niveau-suivant.md porte les 42 textes validés par Grégoire, un par
 // ligne, « [n] texte ». Ce banc lit la consigne et le VRAI js/parcours-niveau-suivant.js, chargé dans un bac à sable, et
-// exige les mêmes 39 textes, dans le même ordre, et les mêmes titres de bulles : un mot changé d'un côté rougit.
+// exige les mêmes 42 textes, dans le même ordre, et les mêmes titres de bulles : un mot changé d'un côté rougit.
 // Il garde aussi les règles du cadrage : Biggs et Collis cités, les cinq niveaux nommés pour l'enseignant·e et jamais dans
 // la rétroaction ; la question rappelée en tête de chaque diagnostic ; ni « pas » ni « palier » dans ce que la personne lit ;
 // le modèle n'écrit dans aucune donnée ; le critère suggéré est celui au niveau le plus bas.
 //
 // BREAK-TESTS (1er janv. 2027), chacun rouge puis remis à l'identique :
-//   BT1. un mot du texte 21 changé dans le code (« saut » → « pas ») → « les 39 textes » ET « vocabulaire » rouges.
-//   BT2. la question 3 retirée de QUESTIONS → « les 39 textes » rouge.
+//   BT1. un mot du texte 21 changé dans le code (« saut » → « pas ») → « les 42 textes » ET « vocabulaire » rouges.
+//   BT2. la question 3 retirée de QUESTIONS → « les 42 textes » rouge.
 //   BT3. `critereLePlusBas` rend le premier de la grille → « le critère au niveau le plus bas » rouge.
 //   BT4. 'niveau-suivant' retiré de PARCOURS_OUVERTS → « ouvert » rouge.
 //   BT5. `db.setSync(...)` ajouté à `poserLaRetroaction` → « le modèle n'écrit rien » rouge.
@@ -39,9 +39,10 @@ const numerotes = CONSIGNE.split('\n').map((l) => /^\[(\d+)\] (.+)$/.exec(l)).fi
 const titres = { M: [], P: [] };
 CONSIGNE.split('\n').forEach((l) => { const m = /^Bulle ([MP])\d+ « (.+) »$/.exec(l); if (m) titres[m[1]].push(m[2]); });
 
-const toutes = (bulle) => bulle.lignes.map((l) => l[1]);
+// Devant un numéro de page, le code écrit l'espace insécable : ramenée à une espace ici.
+const toutes = (bulle) => bulle.lignes.map((l) => l[1].replace(/\u00a0/g, ' '));
 /** Sans les quatre questions ni la phrase qui les suit (la bulle P3 les reprend de la bulle M2 : la consigne ne les renumérote pas). */
-const propres = (bulle) => bulle.lignes.filter((l) => !P.questions.includes(l[1]) && l[1] !== P.leSuivant).map((l) => l[1]);
+const propres = (bulle) => bulle.lignes.filter((l) => !P.questions.includes(l[1]) && l[1] !== P.leSuivant).map((l) => l[1].replace(/\u00a0/g, ' '));
 /** Les mêmes textes, lus dans le code, dans l'ordre de la consigne. */
 function duCode() {
     const M = P.textesModele, T = P.textes;
@@ -50,15 +51,15 @@ function duCode() {
     return [P.titre, P.ligne, P.objectif, P.objectifAtteint].concat(modele)
         .concat(toutes(T[0]), [P.refusTexte], [T[1].propose('[nom du critère]')], toutes(T[1]), propres(T[2]), toutes(T[3]), toutes(T[4]));
 }
-const TOTAL = 39;
+const TOTAL = 42;
 const NIVEAUX = /pr[ée]structurel|unistructurel|multistructurel|relationnel|abstrait étendu/i;
 
 describe('« Viser le niveau suivant » : les mots validés, dans les deux sens', () => {
-    it('la consigne porte 39 textes, numérotés de 1 à 39', () => {
+    it('la consigne porte 42 textes, numérotés de 1 à 42', () => {
         expect(numerotes.map((x) => x[0])).toEqual(Array.from({ length: TOTAL }, (_, k) => k + 1));
     });
 
-    it('les 39 textes : mêmes mots, même ordre, dans le code et dans la consigne', () => {
+    it('les 42 textes : mêmes mots, même ordre, dans le code et dans la consigne', () => {
         expect(duCode()).toEqual(numerotes.map((x) => x[1]));
     });
 
@@ -73,7 +74,8 @@ describe('« Viser le niveau suivant » : les mots validés, dans les deux sens'
         const questions = (b) => b.lignes.filter((l) => l[0] === 'q').map((l) => l[1]);
         expect(questions(P.textesModele[2])).toEqual(P.questions);
         expect(questions(P.textes[2])).toEqual(P.questions);
-        expect(P.textesModele[2].lignes.at(-1)).toEqual(['n', P.leSuivant]);
+        expect(P.textesModele[2].lignes.at(-2)).toEqual(['n', P.leSuivant]);
+        expect(P.textesModele[2].lignes.at(-1)[1]).toMatch(/^Tu évalues une réponse, pas une personne : /);
         expect(P.textes[2].lignes.at(-1)).toEqual(['n', P.leSuivant]);
     });
 
@@ -91,14 +93,17 @@ describe('les règles du cadrage', () => {
     it('vocabulaire : ni « palier », ni « pas » au sens d\'étape, dans ce que la personne lit', () => {
         for (const t of tout()) {
             expect(t, t).not.toMatch(/palier/i);
-            // « pas » n'est permis que dans une négation (« ne … pas », « n'… pas », « pas à la troisième »).
-            expect(t.replace(/\b(ne|n['’])\s*[^.:;]*?\bpas\b/gi, '').replace(/, pas à la troisième/, ''), t).not.toMatch(/\bpas\b/i);
+            // « pas » n'est permis que dans une négation (« ne … pas », « n'… pas », « pas à la troisième », « pas une personne »).
+            expect(t.replace(/\b(ne|n['’])\s*[^.:;]*?\bpas\b/gi, '').replace(/, pas à la troisième/, '').replace(/, pas une personne/, ''), t).not.toMatch(/\bpas\b/i);
         }
     });
 
     it('la source est citée : Biggs et Collis, et les cinq niveaux nommés, à la deuxième bulle', () => {
         const bulle1 = toutes(P.textesModele[1]).join(' ');
         expect(bulle1).toContain('Biggs et Collis (Evaluating the Quality of Learning, 1982)');
+        // Les trois citations, avec leur page.
+        const cites = P.textesModele.slice(0, 3).map(toutes).flat().join(' ');
+        for (const page of ['(1982, p. 164)', '(p. xi)', '(p. 186)']) expect(cites).toContain(page);
         for (const n of ['préstructurel', 'unistructurel', 'multistructurel', 'relationnel', 'abstrait étendu']) expect(bulle1).toContain(n);
         // Chaque question nomme le niveau qu'elle départage ; les cinq y sont.
         const q = P.questions.join(' ');
