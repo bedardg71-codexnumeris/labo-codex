@@ -93,8 +93,8 @@ describe('les règles du cadrage', () => {
     it('vocabulaire : ni « palier », ni « pas » au sens d\'étape, dans ce que la personne lit', () => {
         for (const t of tout()) {
             expect(t, t).not.toMatch(/palier/i);
-            // « pas » n'est permis que dans une négation (« ne … pas », « n'… pas », « pas à la troisième », « pas une personne »).
-            expect(t.replace(/\b(ne|n['’])\s*[^.:;]*?\bpas\b/gi, '').replace(/, pas à la troisième/, '').replace(/, pas une personne/, ''), t).not.toMatch(/\bpas\b/i);
+            // « pas » n'est permis que dans une négation (« ne … pas », « n'… pas », « pas à la troisième », « pas une personne », « Pas de souci »).
+            expect(t.replace(/\b(ne|n['’])\s*[^.:;]*?\bpas\b/gi, '').replace(/, pas à la troisième/, '').replace(/, pas une personne/, '').replace(/Pas de souci, /, ''), t).not.toMatch(/\bpas\b/i);
         }
     });
 
