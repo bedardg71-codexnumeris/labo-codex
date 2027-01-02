@@ -110,6 +110,18 @@ describe('le moteur sur place', () => {
         expect(ev.niveauFinal).toBe('M');
         expect(session.donnees[T + '_presences'][0].da).toBe(rose.da);
     });
+    // 1.324 (demande n° 454) : à la réouverture, l'écart entre ces deux champs dit que le niveau a été choisi à la main.
+    it('garde le niveau choisi à la main d\'un critère calculé, et ce que le calcul en disait', () => {
+        const d = trimestre();
+        Object.assign(d[T + '_evaluationsSauvegardees'][0], {
+            criteres: [{ critereId: 'CR1', niveauSelectionne: 'M' }],
+            donneesAlgorithmiques: { CR1: { erreurs: 12, mots: 800, pourcentage: 89, niveau: 'E' } }
+        });
+        const ev = A.construireSurPlace({ trimestre: T, donnees: d }, { hasard: hasardFixe() })
+            .donnees[T + '_evaluationsSauvegardees'].find((e) => e.noteFinale === 82);
+        expect(ev.criteres[0].niveauSelectionne).toBe('M');
+        expect(ev.donneesAlgorithmiques).toEqual({ CR1: { erreurs: 12, mots: 800, pourcentage: 89, niveau: 'E' } });
+    });
     it('laisse le groupe-cours entier : l\'horaire et la pratique servent au calcul des indices', () => {
         expect(session.donnees[T + '_groupesCours']).toEqual(trimestre()[T + '_groupesCours']);
         expect(session.donnees['seancesCompletes_gc_' + GC]).toEqual(trimestre()['seancesCompletes_gc_' + GC]);

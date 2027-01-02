@@ -2,7 +2,7 @@
 
 Écrit le 2 janv. 2027 (Toronto) par le fil « Assembler la version 1.325 » (Opus). Réunion, release et Vitest faits dans le nuage.
 
-FUSION ET MISE EN LIGNE : PAS APPROUVÉES. Nouvelles validées par Grégoire le 2 janv. 2027, 10 h 56.
+FUSION ET MISE EN LIGNE : approuvées par Grégoire le 2 janv. 2027, 11 h 24, SI SAFARI EST VERT et après la 1.324.0 ; un échec nouveau arrête tout. Elles se font par le fil, pas par la session du Mac. Nouvelles validées par Grégoire le 2 janv. 2027, 10 h 56.
 
 ⚠ NE PAS LANCER avant que la 1.323.0, puis la 1.324.0, soient en ligne, que l'assemblage soit recalé sur `origin/main` et que Grégoire ait redémarré son Mac.
 
@@ -50,6 +50,8 @@ Trouvé en relisant les écrivains de `js/`, puis par une vraie fusion ; chaque 
 - Pratiques où recevoir vaut remise : A, C, P et la note identiques, avec le témoin que les dépôts changeaient les indices.
 - Les deux bancs du lot : 7 verts. Bancs voisins (clôture, fusion, ouverture d'un codex, archives, anonymisation, fichiers restés) : 100 verts, aucun au second essai.
 - Vitest : 18 234 verts sur 18 240 pendant que trois passages WebKit tournaient à côté ; les 6 rouges étaient tous des délais de 5 s dépassés, leurs 5 fichiers rejoués seuls donnent 177 verts.
+
+- Reprise de la 1.324.0 finale (7c1eb1f50, avec la demande 454) : aucun conflit de code ; un essai tient que le niveau choisi à la main survit au geste.
 
 ## Pas éprouvé
 
