@@ -136,7 +136,7 @@
         {
             titre: 'Écris ta rétroaction',
             lignes: [
-                ['n', 'Dans le champ de rétroaction, écris trois phrases : où elle ou il en est, ce qui est attendu de plus, un geste concret pour la prochaine production.'],   // [32]
+                ['n', 'Dans « Un mot pour ton étudiant·e », écris trois phrases : où elle ou il en est, ce qui est attendu de plus, un geste concret pour la prochaine production.'],   // [32]
                 ['n', 'Écris dans les mots de ton critère et de ta discipline, sans nommer de niveau SOLO.']                                                                      // [33]
             ]
         },

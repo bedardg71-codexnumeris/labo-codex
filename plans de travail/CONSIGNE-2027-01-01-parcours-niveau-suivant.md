@@ -89,7 +89,7 @@ Bulle P3 « Lis la production »
 (Suivent, dans cette bulle, les textes 9 à 13.)
 
 Bulle P4 « Écris ta rétroaction »
-[32] Dans le champ de rétroaction, écris trois phrases : où elle ou il en est, ce qui est attendu de plus, un geste concret pour la prochaine production.
+[32] Dans « Un mot pour ton étudiant·e », écris trois phrases : où elle ou il en est, ce qui est attendu de plus, un geste concret pour la prochaine production.
 [33] Écris dans les mots de ton critère et de ta discipline, sans nommer de niveau SOLO.
 
 Bulle P5 « Viser le niveau suivant »
@@ -107,8 +107,7 @@ Le texte 28 est le refus de « Nous faisons » quand aucune évaluation n'est fa
 2. **Le champ désigné à la bulle P4 est « Un mot pour ton étudiant·e »**, pas la rétroaction générée. Mesuré en codant :
    la rétroaction générée, une fois réécrite à la main, ne va pas sur le PDF (l'application le dit elle-même) ; « Un mot
    pour ton étudiant·e » est le seul champ écrit à la main qui s'y imprime. Le cadrage nommait l'autre champ, par erreur
-   de Claude. ⚠ Le texte 32 dit « le champ de rétroaction » : à Grégoire de dire s'il doit nommer « Un mot pour ton
-   étudiant·e ».
+   de Claude. Le texte 32 nomme donc ce champ (Grégoire, 1er janv. 2027, 19 h 13 : « Oui, nommer ce champ »).
 3. **Le critère suggéré** : celui dont le niveau est le plus bas dans l'échelle de l'évaluation ouverte ; à égalité, le
    premier de la grille. Sans niveau lisible, la phrase 29 ne paraît pas.
 4. **La bulle P1 attend** que la personne ouvre elle-même une évaluation (elle avance seule) ; refermée en route, le
