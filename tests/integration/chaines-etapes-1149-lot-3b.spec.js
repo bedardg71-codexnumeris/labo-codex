@@ -391,7 +391,8 @@ test('Pratiques : sommative (Pondération à 70 %, puis 110 % critique) ; standa
     expect(c.etapes.methode.info).toBe('Le nombre de tâches acceptables fixe la note');   // ↻ 3 déc. 2026 : une seule liste de noms de familles ; ↻ 8 déc. : le menu « Calcul de la note »
     expect(await page.evaluate((a) => document.querySelector('#chainePratique [data-etape="methode"]') !== a, avant)).toBe(true);
 
-    await page.evaluate(() => initialiserModulePratiquesMateriel());
+    // ↻ 2 janv. 2027 : l'arrivée dans la page ne referme plus la fiche ; c'est « Fermer » qui le fait.
+    await page.evaluate(() => fermerFichePratique());
     // pause-gardee : aucune erreur de page : un constat d'absence
     await pause(page, 300);
     expect((await lireChaine(page, 'chainePratique')).visible).toBe(false);

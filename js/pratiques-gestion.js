@@ -49,24 +49,36 @@ let enChargementFormulaire = false;
  */
 async function initialiserModulePratiquesMateriel() {
 
-    // Cacher le formulaire d'édition et montrer l'accueil.
-    // ↻ #1350 (24 déc. 2026) : AVANT d'attendre la liste, plus après. La liste se lit en plusieurs temps ; une pratique
-    // ouverte pendant cette attente (le lien « Réglages de la pratique » du profil, qui l'ouvre 50 ms après l'arrivée ;
-    // un parcours ; une personne rapide sur un appareil lent) voyait sa fiche se refermer quand la liste arrivait, et
-    // l'accueil revenir à sa place. L'arrivée dans la page remet donc l'accueil tout de suite, et ne referme plus rien ensuite.
+    // ↻ 2 janv. 2027 (signalé par Grégoire) : la pratique ouverte RESTE ouverte au retour d'un autre onglet, comme une
+    // production, une grille ou une échelle. L'arrivée la refermait. Elle ne revient que si le menu peut encore la nommer.
     const conteneurEdition = document.getElementById('conteneurEditionPratique');
     const accueil = document.getElementById('accueilPratiques');
+    const estOuverte = () => !!conteneurEdition && !conteneurEdition.classList.contains('u-hide');
+    const aRouvrir = estOuverte() && pratiqueDeLaSelectionMat(pratiqueEnEditionMateriel) ? pratiqueEnEditionMateriel : null;
 
-    if (conteneurEdition) conteneurEdition.classList.add('u-hide');
-    if (accueil) accueil.classList.remove('u-hide');
+    // ↻ #1350 (24 déc. 2026) : l'accueil se remet AVANT d'attendre la liste, pas après. Une pratique ouverte pendant cette
+    // attente (le lien « Réglages de la pratique » du profil, un parcours) voyait sa fiche se refermer quand la liste arrivait.
+    if (!aRouvrir) {
+        if (conteneurEdition) conteneurEdition.classList.add('u-hide');
+        if (accueil) accueil.classList.remove('u-hide');
+    }
 
     // Afficher la sidebar avec la liste des pratiques
     await afficherListePratiquesMateriel();
 
-    // Le menu dit la pratique ouverte pendant l'attente, s'il y en a une ; sinon « aucune », comme avant.
-    const ouverte = !!conteneurEdition && !conteneurEdition.classList.contains('u-hide');
-    MenuSelection.marquer('menuPratiques', ouverte ? pratiqueEnEditionMateriel : null);
+    // La fiche restée ouverte se relit : ses menus (échelle, grille) montrent ce qui a changé dans les autres onglets.
+    if (aRouvrir && estOuverte() && pratiqueEnEditionMateriel === aRouvrir) await chargerPratiquePourModif(aRouvrir);
 
+    // Le menu dit la pratique ouverte, s'il y en a une ; sinon « aucune ».
+    MenuSelection.marquer('menuPratiques', estOuverte() ? pratiqueEnEditionMateriel : null);
+
+}
+
+/** Cette pratique est-elle dans le menu de la page (la sélection du trimestre, sans les variantes d'essai) ? */
+function pratiqueDeLaSelectionMat(id) {
+    if (!id) return false;
+    const dansLaSelection = (db.getSync(cle('pratiquesConfigurables'), null) || []).filter(p => p && p.dansBibliotheque !== false);
+    return BibliothequeUI.filtrerParMaquette(dansLaSelection).some(p => p.id === id);
 }
 
 /* ===============================
