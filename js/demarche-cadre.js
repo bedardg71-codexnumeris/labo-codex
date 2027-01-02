@@ -14,7 +14,8 @@
 
     const MOTS = Object.freeze({
         suivante: 'Étape suivante :', accueil: 'Revenir à l’accueil', sansListeLien: 'Coller ma liste', sansTitre: 'Production sans titre',
-        nomDuCours: 'Nom du cours', continuer: 'Continuer', coursVide: 'Donne un nom à ton cours.', coursEchec: 'Le cours n’a pas pu être créé.'
+        nomDuCours: 'Nom du cours', continuer: 'Continuer', coursVide: 'Donne un nom à ton cours.', coursEchec: 'Le cours n’a pas pu être créé.',
+        tonCours: 'Ton cours', nouveauCours: 'Nouveau cours', trimestre: 'Trimestre'   // PROPOSÉ par Claude Code (2 janv. 2027)
     });
     const suivis = [];   // le suivi de l'en-tête de chaque démarche créée
     const esc = (t) => echapperHtml(t == null ? '' : String(t));
@@ -43,6 +44,52 @@
         const actif = db.getSync('groupeCoursActif', null);
         const groupe = actif && (db.getSync(cle('groupesCours'), []) || []).find((g) => g && g.id === actif.id);
         return productionsVisiblesPourLaChaine().filter((p) => p.id && p.type !== 'portfolio' && (!p.coursId || !groupe || p.coursId === groupe.coursId));
+    }
+
+    /* ---------- Le cours, demandé là où un groupe va naître (2 janv. 2027, demande de Grégoire) ----------
+       Une seule banque : la clé `cours`, commune à tous les trimestres, celle du menu de la vue détaillée (js/trimestre-v2-cours.js).
+       Un cours d'un trimestre passé s'offre ; un nom neuf y entre à la création du cours, donc s'offrira la prochaine fois. */
+
+    /** Les cours à offrir, comme le menu de la vue détaillée les écrit ; ni un service, ni un nom donné d'office (« Mon cours 2 »). */
+    function coursOfferts() {
+        return (db.getSync('cours', []) || [])
+            .filter((c) => c && c.id && c.nature !== 'service' && !window.VueSimple.nomDOffice(c.nomCours))
+            .map((c) => ({ id: c.id, texte: `${c.codeCours || ''} ${c.nomCours || ''}`.trim() }))
+            .filter((c) => c.texte)
+            .sort((a, b) => a.texte.localeCompare(b.texte, 'fr', { numeric: true }));
+    }
+
+    /** Le trimestre où naîtra le groupe, quand aucun n'est actif : préparer l'hiver en décembre ne le range pas à l'automne (Grégoire, 2 janv. 2027, 13 h 26). */
+    function champDuTrimestreHTML(id) {
+        const trimestres = db.getSync('trimestres', []) || [];
+        if (trimestres.some((t) => t && t.actif)) return '';
+        const options = window.VueSimpleDonnees.trimestresOfferts(new Date(), trimestres)
+            .map((t) => `<option value="${esc(t.id)}">${esc(`${window.nomSession(t.session)} ${t.annee}`)}</option>`).join('');
+        return `<div class="groupe-form"><label for="${esc(id)}-trimestre">${esc(MOTS.trimestre)}</label>
+                <select id="${esc(id)}-trimestre" class="controle-form vs-select">${options}</select></div>`;
+    }
+
+    /** Le champ du nom, sous le menu des cours déjà connus ; sans aucun cours connu, le nom seul. */
+    function champDuCoursHTML(id, mot) {
+        const offerts = coursOfferts();
+        const menu = !offerts.length ? '' : `<div class="groupe-form"><label for="${esc(id)}-choix">${esc(MOTS.tonCours)}</label>
+                <select id="${esc(id)}-choix" class="controle-form vs-select" data-on-change="DemarcheCadre.coursChoisi"><option value="">${esc(MOTS.nouveauCours)}</option>${offerts.map((c) => `<option value="${esc(c.id)}">${esc(c.texte)}</option>`).join('')}</select></div>`;
+        return `${menu}<div class="groupe-form"><label for="${esc(id)}">${esc(mot || MOTS.nomDuCours)}</label>
+                <input type="text" id="${esc(id)}" class="controle-form" maxlength="80" autocomplete="off"></div>`;
+    }
+
+    /** Un cours connu est choisi : son nom n'est plus à taper. */
+    function coursChoisi(menu) {
+        const champ = document.getElementById(menu.id.replace(/-choix$/, ''));
+        if (champ) champ.closest('.groupe-form').classList.toggle('u-hide', !!menu.value);
+    }
+
+    /** Ce que disent les champs : { coursId } d'un cours connu, ou { nom } tapé ('' s'il est vide) ; { trimestreId } s'il est demandé. */
+    function coursSaisi(id) {
+        const menu = document.getElementById(`${id}-choix`);
+        const champ = document.getElementById(id);
+        const trimestreId = (document.getElementById(`${id}-trimestre`) || {}).value || '';
+        return menu && menu.value ? { coursId: menu.value, nom: '', trimestreId } : { coursId: '', nom: champ ? champ.value.trim() : '', trimestreId };
     }
 
     const etapeSuivante = (etape) => `${MOTS.suivante} ${etape.titre.charAt(0).toLowerCase()}${etape.titre.slice(1)}`;
@@ -99,8 +146,7 @@
         function porteHTML() {
             if (o.manqueLaListe && o.manqueLaListe()) return `<p class="vs-gestes">${bouton('versLaListe', MOTS.sansListeLien, { plein: true })}</p>`;
             if (o.aUnTrimestre()) return '';
-            return `<div class="vs-bloc"><div class="groupe-form"><label for="${o.section}-cours">${esc(MOTS.nomDuCours)}</label>
-                <input type="text" id="${o.section}-cours" class="controle-form" maxlength="80" autocomplete="off"></div>
+            return `<div class="vs-bloc">${champDuCoursHTML(`${o.section}-cours`)}${champDuTrimestreHTML(`${o.section}-cours`)}
                 <div id="${o.section}-cours-retour"></div><p class="vs-gestes">${bouton('nommerLeCours', MOTS.continuer, { plein: true })}</p></div>`;
         }
 
@@ -140,9 +186,9 @@
         /** Le trimestre, le cours et son groupe, encore sans étudiant·e, naissent du nom seul ; la démarche s'ouvre à sa place. */
         const nommerLeCours = unALaFois(async () => {
             const champ = document.getElementById(`${o.section}-cours`);
-            const nom = champ ? champ.value.trim() : '';
-            if (!nom) { dire(`${o.section}-cours-retour`, MOTS.coursVide, true); if (champ) champ.focus(); return; }
-            if (!(await window.VueSimple.creerLeCours(nom))) { dire(`${o.section}-cours-retour`, MOTS.coursEchec, true); return; }
+            const saisi = coursSaisi(`${o.section}-cours`);
+            if (!saisi.nom && !saisi.coursId) { dire(`${o.section}-cours-retour`, MOTS.coursVide, true); if (champ) champ.focus(); return; }
+            if (!(await window.VueSimple.creerLeCours(saisi))) { dire(`${o.section}-cours-retour`, MOTS.coursEchec, true); return; }
             rendre();
             window.scrollTo(0, 0);
         });
@@ -211,5 +257,5 @@
         };
     }
 
-    window.DemarcheCadre = { MOTS, creer, clicFini, productionsDuCours, nomDeLaProduction, etapeSuivante, suivreLEntete: () => suivis.forEach((suivre) => suivre()) };
+    window.DemarcheCadre = { MOTS, creer, champDuCoursHTML, champDuTrimestreHTML, coursChoisi, coursSaisi, clicFini, productionsDuCours, nomDeLaProduction, etapeSuivante, suivreLEntete: () => suivis.forEach((suivre) => suivre()) };
 })();
