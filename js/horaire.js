@@ -103,7 +103,7 @@ function cleSeancesCompletes(coursId, groupeCoursId = null) {
  *
  * Ordre de recherche (MODIFIÉ Beta 95.6) :
  * 1. Entité Horaire via groupe-cours actif (PRIORITAIRE - chaque groupe a son horaire)
- * 2. seancesHoraire_{coursId} (clé par cours, fallback)
+ * 2. seancesHoraire_{coursId} (clé par cours, SANS trimestre : seulement un trimestre d'avant 2027)
  * 3. {trimestre}_horaireHebdo (clé V2 namespacée)
  * 4. {trimestre}_seancesHoraire (clé legacy namespacée)
  * 5. seancesHoraire (clé legacy non namespacée)
@@ -147,6 +147,20 @@ function projeterPeriodesParSeance(horaire) {
     });
 }
 
+/**
+ * LE VIEIL HORAIRE RANGÉ SOUS LE COURS VAUT-IL POUR LE TRIMESTRE ACTIF ? (constat de Grégoire, 2 janv. 2027)
+ * `seancesHoraire_<coursId>` ne dit pas son trimestre, et la banque de cours est commune à tous : un trimestre neuf, sans
+ * horaire, resservait celui d'un trimestre passé, et le calendrier colorait des jours que rien n'expliquait. Plus aucun
+ * écran n'écrit cette clé (les horaires vivent dans `horaires`) : seuls les trimestres d'avant 2027 peuvent y tenir, et
+ * ils la gardent. L'année du trimestre, pas la date du jour : la réponse ne change pas quand un trimestre se termine.
+ * @returns {boolean} vrai aussi sans trimestre actif, ou si son année est illisible (comportement d'avant)
+ */
+function vieilHoraireDuCoursAdmis() {
+    const trimestre = typeof window.obtenirTrimestreActif === 'function' ? window.obtenirTrimestreActif() : null;
+    const annee = parseInt(trimestre && trimestre.annee, 10);
+    return !(annee >= 2027);
+}
+
 function obtenirSeancesHoraire(coursId) {
     // 1. PRIORITÉ à l'entité Horaire du groupe-cours actif
     // Chaque groupe-cours peut avoir son propre horaire (Lun-Jeu vs Mar-Ven).
@@ -188,9 +202,8 @@ function obtenirSeancesHoraire(coursId) {
         console.warn('[Horaire] Lecture entité horaire échouée:', e);
     }
 
-    // 2. Fallback sur clé spécifique au cours
-    const cleCours = cleHoraire(coursId);
-    let seances = db.getSync(cleCours, null);
+    // 2. Fallback sur clé spécifique au cours, pour un trimestre d'avant 2027 seulement
+    let seances = vieilHoraireDuCoursAdmis() ? db.getSync(cleHoraire(coursId), null) : null;
     if (seances && seances.length > 0) {
         return seances;
     }
