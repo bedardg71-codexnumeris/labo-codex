@@ -1,15 +1,16 @@
 // =======================================================================
 // LE PARCOURS « VISER LE NIVEAU SUIVANT » (1.324) — 1er JANVIER 2027 : LES MOTS, DANS LES DEUX SENS, ET SES RÈGLES
 // =======================================================================
-// plans de travail/CONSIGNE-2027-01-01-parcours-niveau-suivant.md porte les 34 textes validés par Grégoire, un par
+// plans de travail/CONSIGNE-2027-01-01-parcours-niveau-suivant.md porte les 39 textes validés par Grégoire, un par
 // ligne, « [n] texte ». Ce banc lit la consigne et le VRAI js/parcours-niveau-suivant.js, chargé dans un bac à sable, et
-// exige les mêmes 34 textes, dans le même ordre, et les mêmes titres de bulles : un mot changé d'un côté rougit.
-// Il garde aussi les règles du cadrage : aucun mot de niveau SOLO, ni « pas » ni « palier », dans ce que la personne lit ;
+// exige les mêmes 39 textes, dans le même ordre, et les mêmes titres de bulles : un mot changé d'un côté rougit.
+// Il garde aussi les règles du cadrage : Biggs et Collis cités, les cinq niveaux nommés pour l'enseignant·e et jamais dans
+// la rétroaction ; la question rappelée en tête de chaque diagnostic ; ni « pas » ni « palier » dans ce que la personne lit ;
 // le modèle n'écrit dans aucune donnée ; le critère suggéré est celui au niveau le plus bas.
 //
 // BREAK-TESTS (1er janv. 2027), chacun rouge puis remis à l'identique :
-//   BT1. un mot du texte 21 changé dans le code (« saut » → « pas ») → « les 34 textes » ET « vocabulaire » rouges.
-//   BT2. la question 3 retirée de QUESTIONS → « les 34 textes » rouge.
+//   BT1. un mot du texte 21 changé dans le code (« saut » → « pas ») → « les 39 textes » ET « vocabulaire » rouges.
+//   BT2. la question 3 retirée de QUESTIONS → « les 39 textes » rouge.
 //   BT3. `critereLePlusBas` rend le premier de la grille → « le critère au niveau le plus bas » rouge.
 //   BT4. 'niveau-suivant' retiré de PARCOURS_OUVERTS → « ouvert » rouge.
 //   BT5. `db.setSync(...)` ajouté à `poserLaRetroaction` → « le modèle n'écrit rien » rouge.
@@ -38,43 +39,46 @@ const numerotes = CONSIGNE.split('\n').map((l) => /^\[(\d+)\] (.+)$/.exec(l)).fi
 const titres = { M: [], P: [] };
 CONSIGNE.split('\n').forEach((l) => { const m = /^Bulle ([MP])\d+ « (.+) »$/.exec(l); if (m) titres[m[1]].push(m[2]); });
 
-const textesDe = (bulle) => bulle.lignes.filter((l) => l[0] !== 'q' && l[1] !== P.leSuivant).map((l) => l[1]);
-/** Les mêmes 34 textes, lus dans le code, dans l'ordre de la consigne. */
+const toutes = (bulle) => bulle.lignes.map((l) => l[1]);
+/** Sans les quatre questions ni la phrase qui les suit (la bulle P3 les reprend de la bulle M2 : la consigne ne les renumérote pas). */
+const propres = (bulle) => bulle.lignes.filter((l) => !P.questions.includes(l[1]) && l[1] !== P.leSuivant).map((l) => l[1]);
+/** Les mêmes textes, lus dans le code, dans l'ordre de la consigne. */
 function duCode() {
     const M = P.textesModele, T = P.textes;
-    return [P.titre, P.ligne, P.objectif, P.objectifAtteint]
-        .concat(textesDe(M[0]))
-        .concat(P.questions, [P.leSuivant])
-        .concat(textesDe(M[2]), textesDe(M[3]), textesDe(M[4]), textesDe(M[5]), [P.retroactionModele], textesDe(M[6]))
-        .concat(textesDe(T[0]), [P.refusTexte], [T[1].propose('[nom du critère]')], textesDe(T[1]), textesDe(T[2]), textesDe(T[3]), textesDe(T[4]));
+    let modele = [];
+    M.forEach((b) => { modele = modele.concat(toutes(b)); if (b.retroaction) modele.push(P.retroactionModele); });
+    return [P.titre, P.ligne, P.objectif, P.objectifAtteint].concat(modele)
+        .concat(toutes(T[0]), [P.refusTexte], [T[1].propose('[nom du critère]')], toutes(T[1]), propres(T[2]), toutes(T[3]), toutes(T[4]));
 }
+const TOTAL = 39;
+const NIVEAUX = /pr[ée]structurel|unistructurel|multistructurel|relationnel|abstrait étendu/i;
 
 describe('« Viser le niveau suivant » : les mots validés, dans les deux sens', () => {
-    it('la consigne porte 34 textes, numérotés de 1 à 34', () => {
-        expect(numerotes.map((x) => x[0])).toEqual(Array.from({ length: 34 }, (_, k) => k + 1));
+    it('la consigne porte 39 textes, numérotés de 1 à 39', () => {
+        expect(numerotes.map((x) => x[0])).toEqual(Array.from({ length: TOTAL }, (_, k) => k + 1));
     });
 
-    it('les 34 textes : mêmes mots, même ordre, dans le code et dans la consigne', () => {
+    it('les 39 textes : mêmes mots, même ordre, dans le code et dans la consigne', () => {
         expect(duCode()).toEqual(numerotes.map((x) => x[1]));
     });
 
-    it('les titres des bulles : sept pour « Je regarde », cinq pour « Nous faisons »', () => {
+    it('les titres des bulles : neuf pour « Je regarde », cinq pour « Nous faisons »', () => {
         expect(P.etapesModele.map((e) => e.titre)).toEqual(titres.M);
         expect(P.etapes.map((e) => e.titre)).toEqual(titres.P);
-        expect([titres.M.length, titres.P.length]).toEqual([7, 5]);
-        expect([def.totalModele, def.total]).toEqual([7, 5]);
+        expect([titres.M.length, titres.P.length]).toEqual([9, 5]);
+        expect([def.totalModele, def.total]).toEqual([9, 5]);
     });
 
-    it('les quatre questions reviennent à la bulle 2 du modèle et à la bulle 3 de la pratique, suivies de la même phrase', () => {
+    it('les quatre questions reviennent à la bulle 3 du modèle et à la bulle 3 de la pratique, suivies de la même phrase', () => {
         const questions = (b) => b.lignes.filter((l) => l[0] === 'q').map((l) => l[1]);
-        expect(questions(P.textesModele[1])).toEqual(P.questions);
+        expect(questions(P.textesModele[2])).toEqual(P.questions);
         expect(questions(P.textes[2])).toEqual(P.questions);
-        expect(P.textesModele[1].lignes.at(-1)).toEqual(['n', P.leSuivant]);
+        expect(P.textesModele[2].lignes.at(-1)).toEqual(['n', P.leSuivant]);
         expect(P.textes[2].lignes.at(-1)).toEqual(['n', P.leSuivant]);
     });
 
     it('la définition : titre, ligne, objectif et objectif atteint aux deux temps', () => {
-        expect([def.id, def.titre, def.ligne]).toEqual(['niveau-suivant', numerotes[0][1], numerotes[1][1]]);
+        expect([def.id, def.titre, def.ligne]).toEqual(['niveau-suivant', numerotes[0][1], numerotes[1][1]]);   // textes 1 et 2
         for (const d of [P.definition, P.definitionModele]) expect([d.objectif, d.objectifAtteint]).toEqual([numerotes[2][1], numerotes[3][1]]);
         expect(typeof def.lancer).toBe('function');
         expect(typeof def.lancerModele).toBe('function');
@@ -92,10 +96,30 @@ describe('les règles du cadrage', () => {
         }
     });
 
-    it('aucun nom de niveau SOLO dans ce que la personne lit : SOLO reste la lunette de l\'enseignant·e', () => {
-        for (const t of tout()) expect(t, t).not.toMatch(/pr[ée]structurel|unistructurel|multistructurel|relationnel|abstrait étendu/i);
-        // « SOLO » n'est nommé que deux fois : le repère (texte 7) et la consigne de ne pas nommer de niveau (texte 33).
-        expect(duCode().filter((t) => /SOLO/.test(t))).toEqual([numerotes[6][1], numerotes[32][1]]);
+    it('la source est citée : Biggs et Collis, et les cinq niveaux nommés, à la deuxième bulle', () => {
+        const bulle1 = toutes(P.textesModele[1]).join(' ');
+        expect(bulle1).toContain('Biggs et Collis (Evaluating the Quality of Learning, 1982)');
+        for (const n of ['préstructurel', 'unistructurel', 'multistructurel', 'relationnel', 'abstrait étendu']) expect(bulle1).toContain(n);
+        // Chaque question nomme le niveau qu'elle départage ; les cinq y sont.
+        const q = P.questions.join(' ');
+        for (const n of ['préstructurel', 'unistructurel', 'multistructurel', 'relationnel', 'abstrait étendu']) expect(q).toContain(n);
+    });
+
+    it('chaque diagnostic redit sa question en tête, puis nomme son niveau', () => {
+        const M = P.textesModele, tete = (k) => M[k].lignes[0], dit = (k) => toutes(M[k]).join(' ');
+        expect([tete(3), tete(4), tete(5), tete(6)]).toEqual([['q', P.rappels.deuxieme], ['q', P.rappels.troisieme], ['q', P.rappels.troisieme], ['q', P.rappels.quatrieme]]);
+        expect(dit(3)).toContain('le niveau est unistructurel');
+        expect(dit(4)).toContain('le niveau est multistructurel');
+        expect(dit(5)).toContain('Le niveau est relationnel');
+        expect(dit(6)).toContain("l'abstrait étendu");
+        expect(dit(6), 'l\'abstrait étendu se reconnaît aussi au transfert').toContain('se transférer ailleurs');
+    });
+
+    it('les noms des niveaux restent pour l\'enseignant·e : aucun dans la rétroaction modèle, ni dans ce que la pratique fait écrire', () => {
+        expect(P.retroactionModele).not.toMatch(NIVEAUX);
+        expect(P.retroactionModele).not.toMatch(/SOLO/);
+        expect(toutes(P.textes[3]).join(' ')).not.toMatch(NIVEAUX);
+        expect(toutes(P.textes[3])[1]).toBe('Écris dans les mots de ton critère et de ta discipline. Les noms des niveaux restent pour toi.');
     });
 
     it('le parcours ne lit ni le réglage SOLO ni les niveaux SOLO d\'une échelle ou d\'un critère', () => {
@@ -134,7 +158,7 @@ describe('les règles du cadrage', () => {
         const fabrique = lire('plans de travail/materiel-2026-11-17-copies-deux-rives/fabrique/fabrique_hd.py');
         const NOTE = "Elle ment mais c'est aussi vrai. Elle arrange un peu la vie pour vivre avec la mort.";
         expect(fabrique).toContain(`"${NOTE}"`);
-        expect(numerotes[19][1]).toContain(`« ${NOTE} »`);
+        expect(toutes(P.textesModele[6])[1]).toContain(`« ${NOTE} »`);
     });
 });
 

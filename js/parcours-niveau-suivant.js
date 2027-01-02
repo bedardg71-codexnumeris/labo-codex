@@ -4,16 +4,17 @@
 
    Il développe une approche : LIRE, dans une production, où en est la compréhension sur un critère, puis écrire une
    rétroaction qui mène vers le niveau suivant. Le repère est la taxonomie SOLO (Biggs et Collis, 1982), qui reste la
-   LUNETTE DE L'ENSEIGNANT·E : aucun mot de niveau SOLO n'est écrit pour l'étudiant·e, et l'application n'affiche aucun
-   niveau SOLO dans ce parcours (décision de Grégoire, 1er janv. 2027 : « Aucun, la personne lit »). Il ne dépend donc ni
+   LUNETTE DE L'ENSEIGNANT·E : les bulles la citent et nomment ses cinq niveaux (Grégoire, 1er janv. 2027, 19 h 27 : « je ne
+   les ai pas inventés »), mais aucun mot de niveau SOLO n'est écrit pour l'étudiant·e, et l'application ne calcule ni
+   n'affiche le niveau SOLO d'une production dans ce parcours (décision de Grégoire, 1er janv. 2027 : « Aucun, la personne lit »). Il ne dépend donc ni
    du réglage SOLO ni des niveaux SOLO de l'échelle.
 
-   ⚠ LES TEXTES (`TEXTES`, plus bas, et rien ailleurs) sont ceux que Grégoire a validés le 1er janv. 2027, mot pour mot :
+   ⚠ LES TEXTES (`TEXTES`, plus bas, et rien ailleurs) sont ceux que Grégoire a validés le 1er janv. 2027 (18 h 05, puis ses retouches de 19 h 13 à 19 h 38), mot pour mot :
    tests/unit/sentinelle-parcours-niveau-suivant-2027-01-01.test.js les confronte à la consigne. Vocabulaire imposé :
    « niveau suivant », « passer », « saut » ; jamais « pas » ni « palier ».
 
    DEUX TEMPS.
-   · « JE REGARDE », dans la démo : sept bulles. Les trois productions fictives sur « Deux-Rives » (Tapir Doux, Loutre
+   · « JE REGARDE », dans la démo : neuf bulles. Les trois productions fictives sur « Deux-Rives » (Tapir Doux, Loutre
      Enjouée, Antilope Vaillante ; js/materiel-copies-deux-rives.js, chargé à la demande) sont montrées dans une LISEUSE
      propre au parcours, posée par-dessus la page. CHOIX TECHNIQUE (dit à Grégoire) : ces trois productions ne sont dans la
      démo, reçues et évaluées, qu'après trois autres exemples ; la liseuse les montre sans dépendre de cette chaîne. Le
@@ -46,29 +47,42 @@
     });
 
     // =================================================================
-    // LES TEXTES — VALIDÉS PAR GRÉGOIRE LE 1er JANV. 2027, MOT POUR MOT (numéros de la consigne entre crochets)
+    // LES TEXTES — VALIDÉS PAR GRÉGOIRE LE 1er JANV. 2027, MOT POUR MOT (dans l'ordre de la consigne)
     // Une ligne : ['n', explication], ['c', le geste], ['q', une des quatre questions].
     // =================================================================
 
     var QUESTIONS = [
-        'La réponse est-elle pertinente ?',                                                   // [9]
-        "Combien d'éléments justes sont reconnus : un seul, ou plusieurs ?",                  // [10]
-        'Ces éléments sont-ils reliés : comparés, regroupés, pesés ?',                        // [11]
-        'La réflexion dépasse-t-elle ce qui est donné ?'                                      // [12]
+        'La réponse est-elle pertinente ? Sinon : préstructurel.',
+        "Combien d'éléments justes sont reconnus ? Un seul ou quelques-uns : unistructurel. Plusieurs : multistructurel.",
+        'Ces éléments sont-ils reliés : comparés, regroupés, pesés ? Si oui : relationnel.',
+        'La réflexion dépasse-t-elle ce qui est donné, au point de valoir ailleurs ? Si oui : abstrait étendu.'
     ];
-    var LE_SUIVANT = 'La première question à laquelle la production ne répond pas encore montre le niveau suivant à viser.';   // [13]
+    // Le rappel de la question, en tête de chaque diagnostic (Grégoire, 1er janv. 2027, 19 h 27 : « la fiche est vite oubliée »).
+    var RAPPELS = {
+        deuxieme: "Deuxième question : combien d'éléments justes sont reconnus ?",
+        troisieme: 'Troisième question : ces éléments sont-ils reliés ?',
+        quatrieme: 'Quatrième question : la réflexion dépasse-t-elle ce qui est donné ?'
+    };
+    var LE_SUIVANT = 'La première question à laquelle la production ne répond pas encore montre le niveau suivant à viser.';
 
-    // [24] La rétroaction modèle, critère « Nuance », pour Loutre Enjouée.
+    // La rétroaction modèle, critère « Nuance », pour Loutre Enjouée.
     var RETROACTION_MODELE = "Tu as relevé beaucoup d'éléments justes et tu les nommes bien : le motif de novembre, les bottes, les paires. Pour l'instant, ils sont placés l'un après l'autre. Dans ta prochaine analyse, choisis-en deux et écris ce que leur rapprochement fait voir.";
 
     var TEXTES_MODELE = [
         {
             titre: 'Une lunette pour toi',
             lignes: [
-                ['n', 'Dans la démo, tu relis trois productions de ton deuxième groupe. Rien ne touche à tes données.'],                                                   // [5]
-                ['n', "Quand tu évalues, tu sais dire si un critère est réussi. Ici, tu t'exerces à dire où en est la compréhension, pour savoir quoi demander ensuite."],   // [6]
-                ['n', "Ton repère est la taxonomie SOLO (Biggs et Collis, 1982). C'est une lunette pour toi : l'étudiant·e n'a pas à la connaître, et aucun de ses mots n'ira dans ta rétroaction."],   // [7]
-                ['n', "L'exemple est en littérature. La même lecture se fait dans une autre discipline."]                                                                    // [8]
+                ['n', 'Dans la démo, tu relis trois productions de ton deuxième groupe. Rien ne touche à tes données.'],
+                ['n', "Quand tu évalues, tu sais dire si un critère est réussi. Ici, tu t'exerces à dire où en est la compréhension, pour savoir quoi demander ensuite."]
+            ]
+        },
+        {
+            // La première bulle, scindée : avec la référence et les cinq niveaux, son texte ne tenait plus à 1180 × 820 (mesuré).
+            titre: 'La taxonomie SOLO',
+            lignes: [
+                ['n', "Cette lecture ne vient pas de Luciole : c'est la taxonomie SOLO de Biggs et Collis (Evaluating the Quality of Learning, 1982). Elle décrit cinq niveaux de compréhension : préstructurel, unistructurel, multistructurel, relationnel, abstrait étendu."],
+                ['n', "Ces mots sont pour toi. L'étudiant·e n'a pas à les connaître, et aucun n'est requis dans ta rétroaction. Par contre, même sans les nommer, tu peux très bien définir les niveaux d'une échelle de performance d'après cette taxonomie."],
+                ['n', "L'exemple est en littérature, mais les niveaux ne décrivent pas une discipline : ils décrivent ce qu'une réponse fait de ses éléments. Un calcul, un diagnostic ou une étude de cas se lisent avec les mêmes questions."]
             ]
         },
         {
@@ -79,70 +93,83 @@
             titre: 'Tapir Doux : quelques éléments',
             production: 'tapir',
             lignes: [
-                ['n', "Sept notes : « elle est vieille », « contraste ? ». Elles sont justes, mais peu nombreuses. D'autres éléments comparables ne sont pas vus."],   // [14]
-                ['n', "La production s'arrête à la deuxième question. Pour passer au niveau suivant : en relever d'autres."]                                            // [15]
+                ['q', RAPPELS.deuxieme],
+                ['n', "Sept notes : « elle est vieille », « contraste ? ». Elles sont justes, mais peu nombreuses. D'autres éléments comparables ne sont pas vus."],
+                ['n', "Quelques éléments isolés : le niveau est unistructurel. Pour passer au niveau suivant : en relever d'autres."]
             ]
         },
         {
             titre: 'Loutre Enjouée : des éléments côte à côte',
             production: 'loutre',
             lignes: [
-                ['n', "Une vingtaine d'éléments, bien nommés : « motif : novembre x6 », « durée : 12 ans »."],                              // [16]
-                ['n', "Ils sont énumérés l'un après l'autre. Les pièces du puzzle sont là, sans l'image d'ensemble."],                      // [17]
-                ['n', 'La production répond à la deuxième question, pas à la troisième. Pour passer au niveau suivant : les relier.']      // [18]
+                ['q', RAPPELS.troisieme],
+                ['n', "Une vingtaine d'éléments, bien nommés : « motif : novembre x6 », « durée : 12 ans »."],
+                ['n', "Ils sont énumérés l'un après l'autre. Les pièces du puzzle sont là, sans l'image d'ensemble."],
+                ['n', 'Plusieurs éléments, sans lien entre eux : le niveau est multistructurel. Pour passer au niveau suivant : les relier.']
             ]
         },
         {
             titre: 'Antilope Vaillante : des éléments reliés',
             production: 'antilope',
             lignes: [
-                ['n', "Ici, deux éléments rapprochés donnent une idée : « 2011 + 12 ans : le calendrier s'est arrêté au départ de Bébert »."],                                    // [19]
-                ['n', "Une note va plus loin : « Elle ment mais c'est aussi vrai. Elle arrange un peu la vie pour vivre avec la mort. » Elle ne parle plus seulement du texte."],   // [20]
-                ['n', "Ce dernier saut est rare au collégial. Ne l'attends pas : reconnais-le quand il paraît."]                                                                   // [21]
+                ['q', RAPPELS.troisieme],
+                ['n', "Oui : deux éléments rapprochés donnent une idée, « 2011 + 12 ans : le calendrier s'est arrêté au départ de Bébert ». Le niveau est relationnel."]
+            ]
+        },
+        {
+            // La bulle d'Antilope Vaillante, scindée (Grégoire, 1er janv. 2027, 19 h 38) : le dernier niveau a la sienne.
+            titre: 'Antilope Vaillante : une note qui va plus loin',
+            production: 'antilope',
+            lignes: [
+                ['q', RAPPELS.quatrieme],
+                ['n', "Une note va plus loin : « Elle ment mais c'est aussi vrai. Elle arrange un peu la vie pour vivre avec la mort. » Elle ne parle plus seulement du texte."],
+                ['n', "C'est l'amorce de l'abstrait étendu : une idée qui vaut hors du texte et peut se transférer ailleurs. Ce saut est un peu plus rare. Il est parfois lié à la maturité de l'étudiant·e. Tu peux l'encourager, mais il ne faut pas le forcer."]
             ]
         },
         {
             titre: 'La rétroaction de Loutre Enjouée',
             production: 'loutre',
+            retroaction: true,
             lignes: [
-                ['n', "Trois phrases : où elle en est, ce qui est attendu de plus, un geste pour la prochaine production. Elles s'écrivent dans les mots du critère."],   // [22]
-                ['c', "Regarde l'exemple se remplir : touche « Remplir »"]                                                                                                   // [23]
+                ['n', "Trois phrases : où elle en est, ce qui est attendu de plus, un geste pour la prochaine production. Elles s'écrivent dans les mots du critère."],
+                ['c', "Regarde l'exemple se remplir : touche « Remplir »"]
             ]
         },
         {
             titre: 'Quand tout y est',
             lignes: [
-                ['n', 'Quand la production répond aux quatre questions, ta rétroaction nomme ce qui est réussi, sans rien imposer de plus.'],                                                       // [25]
-                ['n', "Tu peux y ajouter une question qui invite à aller plus loin. Par exemple : « On dirait que le personnage a mis sa vie en scène, tu ne trouves pas ? Pourquoi faire ? »"]   // [26]
+                ['n', 'Quand la production répond aux quatre questions, ta rétroaction nomme ce qui est réussi, sans rien imposer de plus.'],
+                ['n', "Tu peux y ajouter une question qui invite à aller plus loin. Par exemple : « On dirait que le personnage a mis sa vie en scène, tu ne trouves pas ? Pourquoi faire ? »"]
             ]
         }
     ];
+    var RANG_RETRO = 7, RANG_FIN = 8;
 
-    // [28] Sans aucune évaluation faite, « Nous faisons » ne part pas.
+    // Sans aucune évaluation faite, « Nous faisons » ne part pas.
     var REFUS = "Évalue d'abord une production : ce parcours part d'une évaluation faite.";
 
     var TEXTES = [
-        { titre: 'Une production évaluée', lignes: [['c', "Ouvre l'évaluation d'une production que tu as déjà évaluée."]] },                                                  // [27]
+        { titre: 'Une production évaluée', lignes: [['c', "Ouvre l'évaluation d'une production que tu as déjà évaluée."]] },
         {
             titre: 'Le critère à travailler',
-            propose: function (nom) { return "L'application te propose le critère au niveau le plus bas : " + nom + '.'; },                                                  // [29]
-            lignes: [['n', "C'est une suggestion. Garde-le, ou prends celui qui aidera le plus cet·te étudiant·e."]]                                                           // [30]
+            propose: function (nom) { return "L'application te propose le critère au niveau le plus bas : " + nom + '.'; },
+            lignes: [['n', "C'est une suggestion. Garde-le, ou prends celui qui aidera le plus cet·te étudiant·e."]]
         },
         {
             titre: 'Lis la production',
-            lignes: [['n', "La production sous les yeux, réponds pour toi aux quatre questions, dans l'ordre."]]                                                               // [31]
+            lignes: [['n', "La production sous les yeux, réponds pour toi aux quatre questions, dans l'ordre."]]
                 .concat(QUESTIONS.map(function (q) { return ['q', q]; })).concat([['n', LE_SUIVANT]])
         },
         {
             titre: 'Écris ta rétroaction',
             lignes: [
-                ['n', 'Dans « Un mot pour ton étudiant·e », écris trois phrases : où elle ou il en est, ce qui est attendu de plus, un geste concret pour la prochaine production.'],   // [32]
-                ['n', 'Écris dans les mots de ton critère et de ta discipline, sans nommer de niveau SOLO.']                                                                      // [33]
+                ['n', 'Dans « Un mot pour ton étudiant·e », écris trois phrases : où elle ou il en est, ce qui est attendu de plus, un geste concret pour la prochaine production.'],
+                ['n', 'Écris dans les mots de ton critère et de ta discipline. Les noms des niveaux restent pour toi.']
             ]
         },
         {
             titre: TITRE,
-            lignes: [['n', "Ta rétroaction partira avec le PDF. Tu peux la retoucher tant que l'évaluation n'est pas verrouillée."]]                                           // [34]
+            lignes: [['n', "Ta rétroaction partira avec le PDF. Tu peux la retoucher tant que l'évaluation n'est pas verrouillée."]]
         }
     ];
 
@@ -272,7 +299,7 @@
     }
 
     // =================================================================
-    // « JE REGARDE » : SEPT BULLES
+    // « JE REGARDE » : NEUF BULLES
     // =================================================================
 
     function etapeDuModele(k, o) {
@@ -280,7 +307,7 @@
         var e = {
             titre: t.titre,
             lignesVivantes: true,
-            avant: async function () { if (t.production) montrer(t.production, k === 5); else cacher(); },
+            avant: async function () { if (t.production) montrer(t.production, !!t.retroaction); else cacher(); },
             lignes: function () { return lignesDe(t.lignes); },
             zones: function () { var l = liseuse(); return l ? [$('.pns-liseuse-page', l)] : []; },
             fleches: function () { return []; },
@@ -294,28 +321,24 @@
 
     function suitesDuModele() { return K().suitesDuModele(ID, terminerModele); }
 
-    var ETAPES_MODELE = [
-        etapeDuModele(0),
-        etapeDuModele(1),
-        etapeDuModele(2),
-        etapeDuModele(3),
-        etapeDuModele(4),
-        // 6 · La rétroaction modèle : « Remplir », puis « Suivant ».
-        etapeDuModele(5, {
+    var ETAPES_MODELE = TEXTES_MODELE.map(function (t, k) {
+        // La rétroaction modèle : « Remplir », puis « Suivant ».
+        if (k === RANG_RETRO) return etapeDuModele(k, {
             secondeForme: retroactionPosee,
             zones: function () { var l = liseuse(); return l ? [$('.pns-liseuse-retro', l)] : []; },
-            lignes: function () { return lignesDe(retroactionPosee() ? [TEXTES_MODELE[5].lignes[0]] : TEXTES_MODELE[5].lignes); },
+            lignes: function () { return lignesDe(retroactionPosee() ? [t.lignes[0]] : t.lignes); },
             get boutons() {
                 return retroactionPosee() ? SUIVANT() : [{ libelle: K().mots.remplir, primaire: true, action: function () { K().remplir(poserLaRetroaction); } }];
             }
-        }),
-        // 7 · La fin : « Objectif atteint », la suite et ses boutons sont posés par le moteur et le panneau.
-        etapeDuModele(6, {
-            lignes: function () { return lignesDe(TEXTES_MODELE[6].lignes).concat([{ texte: K().consigneDesSuites(suitesDuModele()), geste: true }]); },
+        });
+        // La fin : « Objectif atteint », la suite et ses boutons sont posés par le moteur et le panneau.
+        if (k === RANG_FIN) return etapeDuModele(k, {
+            lignes: function () { return lignesDe(t.lignes).concat([{ texte: K().consigneDesSuites(suitesDuModele()), geste: true }]); },
             sansSortie: true,
             get boutons() { return suitesDuModele(); }
-        })
-    ];
+        });
+        return etapeDuModele(k);
+    });
 
     var DEF_MODELE = { id: ID + '-modele', etapes: ETAPES_MODELE, lienSortie: 'Plus tard', objectif: OBJECTIF, objectifAtteint: OBJECTIF_ATTEINT };
 
@@ -482,7 +505,7 @@
     // Pour la sentinelle des textes et les bancs.
     window.ParcoursNiveauSuivant = {
         id: ID, titre: TITRE, ligne: LIGNE, objectif: OBJECTIF, objectifAtteint: OBJECTIF_ATTEINT,
-        questions: QUESTIONS, leSuivant: LE_SUIVANT, retroactionModele: RETROACTION_MODELE, refusTexte: REFUS,
+        questions: QUESTIONS, rappels: RAPPELS, leSuivant: LE_SUIVANT, retroactionModele: RETROACTION_MODELE, refusTexte: REFUS,
         textes: TEXTES, textesModele: TEXTES_MODELE, etapes: ETAPES, etapesModele: ETAPES_MODELE,
         definition: DEF, definitionModele: DEF_MODELE, productions: PRODUCTIONS, motsLiseuse: MOTS_LISEUSE,
         critereLePlusBas: critereLePlusBas, imageDe: imageDe, refus: refus, terminer: terminer

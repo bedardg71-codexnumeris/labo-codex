@@ -9,7 +9,7 @@ import {
 // LE PARCOURS « VISER LE NIVEAU SUIVANT » (1.324, 1er JANVIER 2027)
 // =======================================================================
 // Consigne : `plans de travail/CONSIGNE-2027-01-01-parcours-niveau-suivant.md`. Dans l'application réelle, à 1180 × 820 :
-//   A · « Je regarde » : la carte du panneau ; les sept bulles, mot pour mot (les mots sont ceux de
+//   A · « Je regarde » : la carte du panneau ; les neuf bulles, mot pour mot (les mots sont ceux de
 //       `ParcoursNiveauSuivant.textesModele`, que la sentinelle Vitest confronte à la consigne) ; la liseuse montre la
 //       page de chaque production (une image chargée, de vraie largeur), sans recouvrir la bulle ; « Remplir » pose la
 //       rétroaction modèle dans la liseuse ; la fin ; AUCUNE clé ne change, ni dans la démo ni hors d'elle.
@@ -48,6 +48,7 @@ const lire = (page) => page.evaluate(() => {
     const img = l ? l.querySelector('.pns-liseuse-image') : null;
     return {
         attente: b.classList.contains('est-en-attente'),
+        coupee: !!boite && boite.scrollHeight > boite.clientHeight + 1,
         titre: un('.parcours-bulle-titre'), objectif: un('.parcours-bulle-objectif:not(.parcours-bulle-atteint)'), atteint: un('.parcours-bulle-atteint'),
         compteur: un('#parcours-bulle-rang'), lignes, boutons: [...b.querySelectorAll('.parcours-bulle-boutons button')].filter(vu).map(t),
         dansLEcran: r.left >= 0 && r.top >= 0 && r.right <= document.documentElement.clientWidth + 0.5 && r.bottom <= window.innerHeight + 0.5,
@@ -71,10 +72,11 @@ async function bulleA(page, k, lignes, total) {
     const b = await lire(page);
     expect(b.compteur, `bulle ${k + 1} : le compteur`).toBe(`${k + 1} sur ${total}`);
     expect(b.dansLEcran, `bulle ${k + 1} : dans l'écran`).toBe(true);
+    expect(b.coupee, `bulle ${k + 1} : son texte n'est pas coupé`).toBe(false);
     return b;
 }
 
-test('A · « Je regarde » : la carte, les sept bulles mot pour mot, la liseuse, « Remplir », rien ne change dans les données', async ({ page }) => {
+test('A · « Je regarde » : la carte, les neuf bulles mot pour mot, la liseuse, « Remplir », rien ne change dans les données', async ({ page }) => {
     test.setTimeout(240000);
     page.setDefaultTimeout(20000);
     const erreurs = [];
@@ -95,10 +97,10 @@ test('A · « Je regarde » : la carte, les sept bulles mot pour mot, la liseuse
     const demoAvant = await releve(page);
 
     const NOMS = { tapir: 'Tapir Doux', loutre: 'Loutre Enjouée', antilope: 'Antilope Vaillante' };
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < 9; k++) {
         const a = await attendues(page, 'textesModele', k);
-        if (k === 6) a.lignes.push(['c', 'Touche « Le refaire avec ma classe », « Voir le parcours 5 », ou « Terminer »']);
-        const b = await bulleA(page, k, a.lignes, 7);
+        if (k === 8) a.lignes.push(['c', 'Touche « Le refaire avec ma classe », « Voir le parcours 5 », ou « Terminer »']);
+        const b = await bulleA(page, k, a.lignes, 9);
         expect(b.titre, `bulle ${k + 1} : le titre`).toBe(a.titre);
         if (k === 0) expect(b.objectif).toBe("À la fin de ce parcours, tu seras en mesure de lire où en est la compréhension d'un critère dans une production, puis d'écrire une rétroaction qui mène vers le niveau suivant.");
         if (a.production) {
@@ -109,17 +111,17 @@ test('A · « Je regarde » : la carte, les sept bulles mot pour mot, la liseuse
             expect(l.recouvreLaBulle, `bulle ${k + 1} : la bulle ne couvre pas la liseuse`).toBe(false);
         } else expect(b.liseuse, `bulle ${k + 1} : sans liseuse`).toBeNull();
         await capture(page, `modele-${k + 1}`);
-        if (k === 5) {
+        if (k === 7) {
             expect(b.boutons).toEqual(['Remplir']);
             expect(b.liseuse.retro).toBe('La rétroaction s’écrira ici.');
             await dansLaBulle(page, 'Remplir').click();
-            await bulleA(page, 5, [a.lignes[0]], 7);
+            await bulleA(page, 7, [a.lignes[0]], 9);
             const apres = await lire(page);
             expect(apres.liseuse.retro).toBe(plat(await page.evaluate(() => window.ParcoursNiveauSuivant.retroactionModele)));
             expect(apres.boutons).toEqual(['Suivant']);
-            await capture(page, 'modele-6-rempli');
+            await capture(page, 'modele-8-rempli');
         }
-        if (k < 6) { expect((await lire(page)).boutons).toEqual(['Suivant']); await dansLaBulle(page, 'Suivant').click(); }
+        if (k < 8) { expect((await lire(page)).boutons).toEqual(['Suivant']); await dansLaBulle(page, 'Suivant').click(); }
         else {
             expect(b.atteint).toBe("Objectif atteint : tu es en mesure de lire où en est la compréhension d'un critère dans une production, puis d'écrire une rétroaction qui mène vers le niveau suivant.");
             expect(b.boutons).toEqual(['Le refaire avec ma classe', 'Voir le parcours 5', 'Terminer']);

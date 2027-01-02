@@ -8,9 +8,11 @@ Codé en brouillon sur `lot/parcours-niveau-suivant` : ni fusion ni mise en lign
 Une APPROCHE, par la modélisation puis la pratique guidée : lire, dans une production, où en est la compréhension sur
 un critère, puis écrire une rétroaction qui mène vers le niveau suivant.
 
-- La taxonomie SOLO (Biggs et Collis, 1982) est la lunette de l'ENSEIGNANT·E. L'étudiant·e n'a pas à la connaître :
-  aucun mot de niveau SOLO dans la rétroaction, aucune phrase toute faite par niveau.
-- L'application ne montre AUCUN niveau SOLO dans ce parcours : la personne lit elle-même. Le parcours ne dépend donc ni
+- La taxonomie SOLO (Biggs et Collis, 1982) est la lunette de l'ENSEIGNANT·E. Les bulles la citent et nomment ses cinq
+  niveaux (Grégoire, 19 h 27 : « je ne les ai pas inventés » ; 19 h 30 : l'enseignant·e doit les connaître « pour pouvoir
+  modéliser le passage et le pratiquer en pratique guidée et le favoriser en pratique autonome »). L'étudiant·e n'a pas
+  à les connaître : aucun mot de niveau SOLO dans la rétroaction, aucune phrase toute faite par niveau.
+- L'application ne calcule ni n'affiche le niveau SOLO d'une production dans ce parcours : la personne lit elle-même. Le parcours ne dépend donc ni
   du réglage SOLO ni des niveaux SOLO d'une échelle.
 - Un seul critère à la fois. L'application suggère celui qui est au niveau le plus bas ; la personne le garde ou en
   prend un autre.
@@ -20,13 +22,18 @@ un critère, puis écrire une rétroaction qui mène vers le niveau suivant.
   niveau suivant à viser. Quand la production répond aux quatre, la rétroaction nomme ce qui est réussi, sans rien
   imposer de plus ; l'enseignant·e peut y ajouter à la main une question qui invite à aller plus loin.
 - Vocabulaire : « niveau suivant », « passer », « saut ». Jamais « pas », jamais « palier ».
-- L'exemple est en littérature (« Deux-Rives », les trois productions fictives de la démo). La même lecture se fait
-  dans une autre discipline.
+- L'exemple est en littérature (« Deux-Rives », les trois productions fictives de la démo). Les explications doivent
+  favoriser le transfert vers une autre discipline ; l'abstrait étendu se reconnaît aussi à cette capacité de transfert.
 
-## Les 34 textes, validés par Grégoire le 1er janvier 2027
+## Les 39 textes, validés par Grégoire le 1er janvier 2027
 
 Un texte par ligne, précédé de son numéro. La sentinelle
 `tests/unit/sentinelle-parcours-niveau-suivant-2027-01-01.test.js` confronte ces lignes au code, dans les deux sens.
+
+Validés en deux temps : les 34 textes d'origine à 18 h 05 ; puis, après son essai de l'aperçu (19 h 13 à 19 h 38), le
+champ nommé au texte 37, la référence à Biggs et Collis et les cinq niveaux nommés (textes 7 à 12), le rappel de la
+question en tête de chaque diagnostic, et la bulle d'Antilope Vaillante scindée en deux. La première bulle est scindée
+aussi (choix de Claude : son texte ne tenait plus à l'écran).
 
 ### Au panneau
 
@@ -35,67 +42,76 @@ Un texte par ligne, précédé de son numéro. La sentinelle
 [3] À la fin de ce parcours, tu seras en mesure de lire où en est la compréhension d'un critère dans une production, puis d'écrire une rétroaction qui mène vers le niveau suivant.
 [4] Objectif atteint : tu es en mesure de lire où en est la compréhension d'un critère dans une production, puis d'écrire une rétroaction qui mène vers le niveau suivant.
 
-### « Je regarde », sept bulles
+### « Je regarde », neuf bulles
 
 Bulle M1 « Une lunette pour toi »
 [5] Dans la démo, tu relis trois productions de ton deuxième groupe. Rien ne touche à tes données.
 [6] Quand tu évalues, tu sais dire si un critère est réussi. Ici, tu t'exerces à dire où en est la compréhension, pour savoir quoi demander ensuite.
-[7] Ton repère est la taxonomie SOLO (Biggs et Collis, 1982). C'est une lunette pour toi : l'étudiant·e n'a pas à la connaître, et aucun de ses mots n'ira dans ta rétroaction.
-[8] L'exemple est en littérature. La même lecture se fait dans une autre discipline.
 
-Bulle M2 « Quatre questions, dans l'ordre »
-[9] La réponse est-elle pertinente ?
-[10] Combien d'éléments justes sont reconnus : un seul, ou plusieurs ?
-[11] Ces éléments sont-ils reliés : comparés, regroupés, pesés ?
-[12] La réflexion dépasse-t-elle ce qui est donné ?
-[13] La première question à laquelle la production ne répond pas encore montre le niveau suivant à viser.
+Bulle M2 « La taxonomie SOLO »
+[7] Cette lecture ne vient pas de Luciole : c'est la taxonomie SOLO de Biggs et Collis (Evaluating the Quality of Learning, 1982). Elle décrit cinq niveaux de compréhension : préstructurel, unistructurel, multistructurel, relationnel, abstrait étendu.
+[8] Ces mots sont pour toi. L'étudiant·e n'a pas à les connaître, et aucun n'est requis dans ta rétroaction. Par contre, même sans les nommer, tu peux très bien définir les niveaux d'une échelle de performance d'après cette taxonomie.
+[9] L'exemple est en littérature, mais les niveaux ne décrivent pas une discipline : ils décrivent ce qu'une réponse fait de ses éléments. Un calcul, un diagnostic ou une étude de cas se lisent avec les mêmes questions.
 
-Bulle M3 « Tapir Doux : quelques éléments »
-[14] Sept notes : « elle est vieille », « contraste ? ». Elles sont justes, mais peu nombreuses. D'autres éléments comparables ne sont pas vus.
-[15] La production s'arrête à la deuxième question. Pour passer au niveau suivant : en relever d'autres.
+Bulle M3 « Quatre questions, dans l'ordre »
+[10] La réponse est-elle pertinente ? Sinon : préstructurel.
+[11] Combien d'éléments justes sont reconnus ? Un seul ou quelques-uns : unistructurel. Plusieurs : multistructurel.
+[12] Ces éléments sont-ils reliés : comparés, regroupés, pesés ? Si oui : relationnel.
+[13] La réflexion dépasse-t-elle ce qui est donné, au point de valoir ailleurs ? Si oui : abstrait étendu.
+[14] La première question à laquelle la production ne répond pas encore montre le niveau suivant à viser.
 
-Bulle M4 « Loutre Enjouée : des éléments côte à côte »
-[16] Une vingtaine d'éléments, bien nommés : « motif : novembre x6 », « durée : 12 ans ».
-[17] Ils sont énumérés l'un après l'autre. Les pièces du puzzle sont là, sans l'image d'ensemble.
-[18] La production répond à la deuxième question, pas à la troisième. Pour passer au niveau suivant : les relier.
+Bulle M4 « Tapir Doux : quelques éléments »
+[15] Deuxième question : combien d'éléments justes sont reconnus ?
+[16] Sept notes : « elle est vieille », « contraste ? ». Elles sont justes, mais peu nombreuses. D'autres éléments comparables ne sont pas vus.
+[17] Quelques éléments isolés : le niveau est unistructurel. Pour passer au niveau suivant : en relever d'autres.
 
-Bulle M5 « Antilope Vaillante : des éléments reliés »
-[19] Ici, deux éléments rapprochés donnent une idée : « 2011 + 12 ans : le calendrier s'est arrêté au départ de Bébert ».
-[20] Une note va plus loin : « Elle ment mais c'est aussi vrai. Elle arrange un peu la vie pour vivre avec la mort. » Elle ne parle plus seulement du texte.
-[21] Ce dernier saut est rare au collégial. Ne l'attends pas : reconnais-le quand il paraît.
+Bulle M5 « Loutre Enjouée : des éléments côte à côte »
+[18] Troisième question : ces éléments sont-ils reliés ?
+[19] Une vingtaine d'éléments, bien nommés : « motif : novembre x6 », « durée : 12 ans ».
+[20] Ils sont énumérés l'un après l'autre. Les pièces du puzzle sont là, sans l'image d'ensemble.
+[21] Plusieurs éléments, sans lien entre eux : le niveau est multistructurel. Pour passer au niveau suivant : les relier.
 
-Bulle M6 « La rétroaction de Loutre Enjouée »
-[22] Trois phrases : où elle en est, ce qui est attendu de plus, un geste pour la prochaine production. Elles s'écrivent dans les mots du critère.
-[23] Regarde l'exemple se remplir : touche « Remplir »
-[24] Tu as relevé beaucoup d'éléments justes et tu les nommes bien : le motif de novembre, les bottes, les paires. Pour l'instant, ils sont placés l'un après l'autre. Dans ta prochaine analyse, choisis-en deux et écris ce que leur rapprochement fait voir.
+Bulle M6 « Antilope Vaillante : des éléments reliés »
+[22] Troisième question : ces éléments sont-ils reliés ?
+[23] Oui : deux éléments rapprochés donnent une idée, « 2011 + 12 ans : le calendrier s'est arrêté au départ de Bébert ». Le niveau est relationnel.
 
-Bulle M7 « Quand tout y est »
-[25] Quand la production répond aux quatre questions, ta rétroaction nomme ce qui est réussi, sans rien imposer de plus.
-[26] Tu peux y ajouter une question qui invite à aller plus loin. Par exemple : « On dirait que le personnage a mis sa vie en scène, tu ne trouves pas ? Pourquoi faire ? »
+Bulle M7 « Antilope Vaillante : une note qui va plus loin »
+[24] Quatrième question : la réflexion dépasse-t-elle ce qui est donné ?
+[25] Une note va plus loin : « Elle ment mais c'est aussi vrai. Elle arrange un peu la vie pour vivre avec la mort. » Elle ne parle plus seulement du texte.
+[26] C'est l'amorce de l'abstrait étendu : une idée qui vaut hors du texte et peut se transférer ailleurs. Ce saut est un peu plus rare. Il est parfois lié à la maturité de l'étudiant·e. Tu peux l'encourager, mais il ne faut pas le forcer.
+
+Bulle M8 « La rétroaction de Loutre Enjouée »
+[27] Trois phrases : où elle en est, ce qui est attendu de plus, un geste pour la prochaine production. Elles s'écrivent dans les mots du critère.
+[28] Regarde l'exemple se remplir : touche « Remplir »
+[29] Tu as relevé beaucoup d'éléments justes et tu les nommes bien : le motif de novembre, les bottes, les paires. Pour l'instant, ils sont placés l'un après l'autre. Dans ta prochaine analyse, choisis-en deux et écris ce que leur rapprochement fait voir.
+
+Bulle M9 « Quand tout y est »
+[30] Quand la production répond aux quatre questions, ta rétroaction nomme ce qui est réussi, sans rien imposer de plus.
+[31] Tu peux y ajouter une question qui invite à aller plus loin. Par exemple : « On dirait que le personnage a mis sa vie en scène, tu ne trouves pas ? Pourquoi faire ? »
 
 ### « Nous faisons », cinq bulles
 
 Bulle P1 « Une production évaluée »
-[27] Ouvre l'évaluation d'une production que tu as déjà évaluée.
-[28] Évalue d'abord une production : ce parcours part d'une évaluation faite.
+[32] Ouvre l'évaluation d'une production que tu as déjà évaluée.
+[33] Évalue d'abord une production : ce parcours part d'une évaluation faite.
 
 Bulle P2 « Le critère à travailler »
-[29] L'application te propose le critère au niveau le plus bas : [nom du critère].
-[30] C'est une suggestion. Garde-le, ou prends celui qui aidera le plus cet·te étudiant·e.
+[34] L'application te propose le critère au niveau le plus bas : [nom du critère].
+[35] C'est une suggestion. Garde-le, ou prends celui qui aidera le plus cet·te étudiant·e.
 
 Bulle P3 « Lis la production »
-[31] La production sous les yeux, réponds pour toi aux quatre questions, dans l'ordre.
+[36] La production sous les yeux, réponds pour toi aux quatre questions, dans l'ordre.
 
-(Suivent, dans cette bulle, les textes 9 à 13.)
+(Suivent, dans cette bulle, les textes 10 à 14.)
 
 Bulle P4 « Écris ta rétroaction »
-[32] Dans « Un mot pour ton étudiant·e », écris trois phrases : où elle ou il en est, ce qui est attendu de plus, un geste concret pour la prochaine production.
-[33] Écris dans les mots de ton critère et de ta discipline, sans nommer de niveau SOLO.
+[37] Dans « Un mot pour ton étudiant·e », écris trois phrases : où elle ou il en est, ce qui est attendu de plus, un geste concret pour la prochaine production.
+[38] Écris dans les mots de ton critère et de ta discipline. Les noms des niveaux restent pour toi.
 
 Bulle P5 « Viser le niveau suivant »
-[34] Ta rétroaction partira avec le PDF. Tu peux la retoucher tant que l'évaluation n'est pas verrouillée.
+[39] Ta rétroaction partira avec le PDF. Tu peux la retoucher tant que l'évaluation n'est pas verrouillée.
 
-Le texte 28 est le refus de « Nous faisons » quand aucune évaluation n'est faite. Le texte 24 est la rétroaction modèle,
+Le texte 33 est le refus de « Nous faisons » quand aucune évaluation n'est faite. Le texte 29 est la rétroaction modèle,
 écrite pour Loutre Enjouée sur le critère « Nuance ».
 
 ## Ce que Claude a tranché en codant (à confirmer ou à corriger)
@@ -115,8 +131,9 @@ Le texte 28 est le refus de « Nous faisons » quand aucune évaluation n'est fa
 5. **Place au panneau** : quatrième, après « Lire ta classe et intervenir ». Grand écran seulement.
 6. Les bulles ne recueillent aucune réponse aux quatre questions.
 7. Le titre de la bulle P5 est le titre du parcours ; le titre de la liseuse (« … · production sur « Deux-Rives » »),
-   l'étiquette « Rétroaction · critère « Nuance » » et « La rétroaction s'écrira ici. » sont des mots NEUFS, hors des 34 :
-   à valider.
+   l'étiquette « Rétroaction · critère « Nuance » » et « La rétroaction s'écrira ici. » sont hors des textes numérotés :
+   validés par Grégoire le 1er janv. 2027, 19 h 14. ⚠ Les titres des bulles M2, « La taxonomie SOLO », et M7, « Antilope Vaillante : une
+   note qui va plus loin », sont de Claude : à valider.
 
 ## La page d'Antilope Vaillante
 
