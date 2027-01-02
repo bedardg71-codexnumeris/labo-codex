@@ -21,6 +21,18 @@
 
     var CHANGELOG = [
         {
+            // 1.325 (2 janv. 2027 : demande n° 453, « Anonymiser et figer »).
+            // Titre et lignes VALIDÉS par Grégoire le 2 janv. 2027, 10 h 56 (Toronto), tels que soumis.
+            version: '1.325',
+            couleur: 'vert',
+            titre: 'Garder un trimestre clos, sans les noms',
+            items: [
+                'Bibliothèque des trimestres&nbsp;: sur un trimestre clos, le menu ⋮ offre «&nbsp;Anonymiser et figer…&nbsp;». Luciole détruit les noms, les DA et les productions déposées. Les notes, les évaluations et tes commentaires restent, chaque élève sous un surnom tiré au hasard.',
+                'Ce geste ne se défait pas. Avant de le faire, vérifie combien de temps ton cégep exige de garder les noms avec les notes. Ensuite, seuls ton bilan et l’appréciation des élèves s’écrivent encore dans ce trimestre.',
+                'Tes anciens codex, tes archives et tes fichiers exportés portent encore les noms&nbsp;: mets ton codex à jour, puis supprime-les toi-même. Luciole te prévient si tu ouvres un codex qui ramènerait les noms.'
+            ]
+        },
+        {
             // 1.324 (2 janv. 2027 : demande n° 451, parcours « Viser le niveau suivant », et la bulle sous le zoom).
             // Titre et lignes VALIDÉS par Grégoire le 2 janv. 2027, 8 h 50 (Toronto), tels que soumis ; la ligne
             // « Évaluation » (demande n° 454) est venue après : VALIDÉE par Grégoire le 2 janv. 2027, 12 h 13, mot pour mot.

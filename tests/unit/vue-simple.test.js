@@ -340,6 +340,13 @@ describe('D. Ce qui naît en coulisse', () => {
         expect(D.trimestreDeLaDate(new Date(2027, 5, 15)).id).toBe('e2027');
     });
 
+    it('les trimestres offerts : celui de la date et les deux suivants, d\'une année à l\'autre ; aucun trimestre clos', () => {
+        const ids = (date, trimestres) => D.trimestresOfferts(date, trimestres).map((t) => t.id);
+        expect(ids(new Date(2026, 11, 10))).toEqual(['a2026', 'h2027', 'e2027']);
+        expect(ids(new Date(2027, 5, 15))).toEqual(['e2027', 'a2027', 'h2028']);
+        expect(ids(new Date(2026, 11, 10), [{ id: 'a2026', archive: true }, { id: 'h2027' }])).toEqual(['h2027', 'e2027']);
+    });
+
     it('le groupe naît sans horaire et sans pratique ; rien qui ressemble à une donnée de l\'enseignant·e', () => {
         const gc = D.groupeCoursLeger({ id: 'GC_1', trimestre: { id: 'a2026', nom: 'Automne 2026' }, cours: { id: 'C1', nomCours: 'Mon cours' }, enseignantId: 'profil', maintenant: '2026-11-09T12:00:00.000Z' });
         expect(gc).toMatchObject({ id: 'GC_1', trimestreId: 'a2026', coursId: 'C1', groupeNum: '1', horaireId: null, pratiqueId: null });

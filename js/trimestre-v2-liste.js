@@ -169,6 +169,35 @@ async function confirmerClotureDefinitive(id) {
     if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
 }
 
+/**
+ * « Anonymiser et figer » (2 janv. 2027, cadrage du même jour) : sur un trimestre déjà clos. La fenêtre est celle de
+ * `js/cloture-trimestre.js`, en mode `anonymiser` ; la logique, `js/anonymiser-trimestre.js`. Les noms et les productions
+ * sont détruits ; le trimestre reste, sous des surnoms, en lecture seule pour de bon.
+ */
+async function confirmerAnonymisation(id) {
+    const trimestres = typeof obtenirTrimestres === 'function' ? obtenirTrimestres() : [];
+    const trimestre = trimestres.find(t => t.id === id);
+    if (!trimestre) {
+        notifications.erreur('Trimestre non trouvé');
+        return;
+    }
+    const issue = await window.ClotureTrimestre.ouvrir(id, { anonymiser: true });
+    if (issue && issue.erreur) {
+        notifications.warning(issue.erreur);
+        return;
+    }
+    if (!issue || !issue.fige) return;
+    const mots = window.AnonymiserTrimestre.MOTS;
+    const f = issue.fichiers || { echecs: 0, nonVerifie: false };
+    if (f.echecs > 0 || f.nonVerifie) {
+        notifications.warning(mots.fait(trimestre.nom), mots.fichiersRestes);
+    } else {
+        notifications.succes(mots.fait(trimestre.nom), mots.faitSuite);
+    }
+    rafraichirBibliothequeTrimestres();
+    if (typeof window.redessinerAccueilSiVisible === 'function') window.redessinerAccueilSiVisible();
+}
+
 /** La trace des trimestres clos définitivement, dite sous le titre de la bibliothèque (rien si aucun). */
 function phraseDesClosDefinitivement() {
     const traces = window.ClotureTrimestre ? window.ClotureTrimestre.tracesGardees() : [];
@@ -300,14 +329,32 @@ function ouvrirBibliothequeTrimestreV2() {
         // trimestre actif ; un geste qui ne peut que refuser ne s'offre pas. Sans geste, la rangée
         // n'a pas de ⋮ (`renderMenuActions` ne dessine rien pour une liste vide).
 
-        return {
+        return rangeeSelonAnonymisation(t, {
             id: t.id,
             nom: t.nom || t.id,
             ligne: estClos ? 'Clos' : (estActif ? 'Actif' : 'Ouvert'),
             passage: passage,
             voisin: voisin,
             menu: menu
-        };
+        });
+    }
+
+    // 2 janv. 2027 (« Anonymiser et figer ») : le geste s'offre juste avant « Clore définitivement… », qui reste (décision
+    // de Grégoire, 28 déc. 2026 : anonymiser s'ajoute, il ne remplace pas). Une fois fait, le trimestre est figé pour de
+    // bon : sa rangée le dit, « Rouvrir » ne s'y offre plus, et le geste, qui ne se fait qu'une fois, non plus.
+    function rangeeSelonAnonymisation(t, rangee) {
+        const Anonymiser = window.AnonymiserTrimestre;
+        if (!Anonymiser) return rangee;
+        if (Anonymiser.estAnonymise(t)) {
+            rangee.ligne = Anonymiser.MOTS.ligne;
+            rangee.passage = null;
+            return rangee;
+        }
+        const rang = rangee.menu.findIndex(g => g.action === 'confirmerClotureDefinitive');
+        if (rang !== -1) {
+            rangee.menu.splice(rang, 0, { label: Anonymiser.MOTS.menu, action: 'confirmerAnonymisation', param: t.id, classe: 'btn-supprimer', title: Anonymiser.MOTS.menuTitre });
+        }
+        return rangee;
     }
 
     BibliothequeUI.creerFenetreListe({
@@ -575,6 +622,7 @@ window.trierTrimestresChronologique = trierTrimestresChronologique;
 window.populerDropdownTrimestreV2 = populerDropdownTrimestreV2;
 window.confirmerArchivage = confirmerArchivage;
 window.confirmerClotureDefinitive = confirmerClotureDefinitive;
+window.confirmerAnonymisation = confirmerAnonymisation;
 window.confirmerDesarchivage = confirmerDesarchivage;
 window.afficherFormulaireTrimestreActif = afficherFormulaireTrimestreActif;
 window.ouvrirBibliothequeTrimestreV2 = ouvrirBibliothequeTrimestreV2;
