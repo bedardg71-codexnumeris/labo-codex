@@ -4,7 +4,7 @@
 
 FUSION ET MISE EN LIGNE : APPROUVÉES par Grégoire le 2 janv. 2027, 8 h 50 (Toronto), sur une carte, « Oui, si Safari est vert » ; un échec nouveau arrête tout. Nouvelles validées à 8 h 50 (« Textes validés »). Elles se font par le fil d'assemblage, jamais par ta session.
 
-⚠ NE PAS LANCER avant que la 1.323.0 soit en ligne, que l'assemblage soit recalé sur `origin/main` et que Grégoire ait redémarré son Mac.
+RECALÉ sur `origin/main` `dafb7e900` (1.323.0 en ligne depuis 11 h 28, build 0102-0724). NE PAS LANCER avant que Grégoire ait redémarré son Mac.
 
 ```
 Mandat : verdict WebKit de la 1.324.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. La garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
@@ -27,7 +27,8 @@ Contenu, sur `assemblage/1.324.0-2027-01-02` (sommet : le sha donné au lancemen
    (c) LE SIXIÈME PARCOURS décale les rangs du panneau : « cibles » est 5, « pratique » est 6. Un banc qui lit les anciens rangs ou « cinq parcours » est à accorder. Un banc de la liste `BANCS_D_AVANT_LE_TRI` rouvre le jeu des dix, où le parcours neuf est fermé : « À venir » s'y montre, ce n'est pas un défaut de l'application livrée.
    (d) LE ZOOM : la bulle change de texte sous le zoom, mais son coin ne bouge pas. Une bulle qui saute est un arrêt.
    (e) Les points (b), (c) et (d) du mandat de la 1.323.0 valent toujours.
-   (f) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
+   (f) `palette-evaluation-compacte:304` rougit souvent, aussi sur la 1.322.0 : défaut réel déjà en ligne (niveau choisi à la main, critère algorithmique), question posée à Grégoire. NE L'ACCORDE PAS. `t3-retirer-les-copies-du-demo:119` : instable, aussi sur la 1.322.0. Voir le § 4 du rapport de la 1.323.0.
+   (g) Compare toujours l'INSTRUCTION qui échoue, contre la version EN LIGNE.
 
 5. Rapport `plans de travail/RAPPORT-<date>-assemblage-1.324.0.md`, poussé après le jeton, comme au point 5 du mandat de la 1.320.0.
 
