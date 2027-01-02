@@ -34,7 +34,7 @@
 var CLE_EN_COURS = '_anonymisationEnCours';
 
 /* ===============================
-   LES MOTS — PROPOSÉS le 2 janv. 2027, À VALIDER par Grégoire (rapport du lot, A1 à A37)
+   LES MOTS — VALIDÉS par Grégoire le 2 janv. 2027, 9 h 09 à 9 h 38 (rapport du lot, A1 à A40)
    =============================== */
 var MOTS = {
     menu: 'Anonymiser et figer…',
@@ -148,6 +148,28 @@ async function clesDuTrimestre(id) {
 }
 
 /**
+ * Les clés rangées HORS du trimestre qui portent encore les DA de ses élèves (1.325, assemblage) ; elles partent entières :
+ *   - `tableCorrespondance_<id>` : code de l'export pour la recherche → DA (trimestres.js, `exporterFormatRecherche`) ;
+ *   - `presencesSecoursFermeture` : le double des présences, s'il est celui de ce trimestre (saisie-presences.js) ;
+ *   - `etatTirage` et l'ancienne `mapping_anonymisation` globale : des états d'écran refaits au besoin, s'ils nomment un·e
+ *     élève du trimestre.
+ */
+async function _clesHorsDuTrimestre(id, fiches) {
+    var das = fiches.map(function(e) { return e && e.da !== undefined && e.da !== null ? String(e.da).trim() : ''; }).filter(Boolean);
+    var cles = [];
+    async function si(nomCle, juge) {
+        var v = await window.db.get(nomCle, null);
+        if (v !== null && v !== undefined && juge(typeof v === 'string' ? v : JSON.stringify(v))) cles.push(nomCle);
+    }
+    function nommeUnEleve(texte) { return das.some(function(da) { return texte.indexOf('"' + da + '"') !== -1; }); }
+    await si('tableCorrespondance_' + id, function() { return true; });
+    await si('presencesSecoursFermeture', function(texte) { return texte.indexOf('"' + id + '_') !== -1; });
+    await si('etatTirage', nommeUnEleve);
+    await si('mapping_anonymisation', nommeUnEleve);
+    return cles;
+}
+
+/**
  * Prépare l'anonymisation SANS rien écrire. Rend la session du moteur (`CodexDataAnonyme.construireSurPlace`) :
  * ce qui serait écrit, ce qui serait détruit, les passages à relire.
  * Erreurs à code : 'refus' (avec `message`), 'aucun-eleve'.
@@ -167,8 +189,10 @@ async function preparer(id, options) {
     var retires = donnees[id + '_elevesDesinscrits'];
     var personnes = (Array.isArray(retires) ? retires : []).filter(function(e) { return e && (e.prenom || e.nom); })
         .map(function(e) { return { prenom: e.prenom || '', nom: e.nom || '', role: 'eleve' }; });
+    var dehors = await _clesHorsDuTrimestre(id, fiches);
+    for (var j = 0; j < dehors.length; j++) donnees[dehors[j]] = await window.db.get(dehors[j], null);
     return window.CodexDataAnonyme.construireSurPlace({ trimestre: id, donnees: donnees }, {
-        personnes: personnes, hasard: options && options.hasard
+        personnes: personnes, aDetruire: dehors, hasard: options && options.hasard
     });
 }
 

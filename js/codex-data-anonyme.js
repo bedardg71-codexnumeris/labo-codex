@@ -1494,7 +1494,10 @@ function _bibliotheques(lectures, ctx, reglages) {
 var DETRUITES_SUR_PLACE = {
     corbeilleFichiers: 'la corbeille des productions déposées',
     confidentielEtudiants: 'les informations confidentielles',
-    elevesDesinscrits: 'la trace des élèves supprimés porte leur nom'
+    elevesDesinscrits: 'la trace des élèves supprimés porte leur nom',
+    // 1.325, assemblage : les noms scouts de l'affichage anonymisé reprennent les INITIALES du vrai nom (modes.js,
+    // `nomScout`), et ont pu être vus à l'écran. La table se refait d'elle-même, sur les surnoms.
+    mapping_anonymisation: 'les noms scouts sont tirés des initiales du vrai nom'
 };
 // Ce qu'une évaluation garde EN PLUS sur place, parce que l'application le relit : son groupe-cours (le compte des
 // jetons s'y fait, #1043), les réglages d'affichage de la rétroaction et le témoin d'une rétroaction réécrite (#961).
@@ -1564,18 +1567,6 @@ function _annotationsSurPlace(valeur, ctx, lieu) {
 }
 
 /**
- * Prépare la réécriture d'un trimestre sur place, SANS rien écrire.
- * @param {{trimestre: string, donnees: Object}} entree - `donnees` : toutes les clés du trimestre (`<trimestre>_…`) et,
- *        au besoin, des clés hors préfixe qui lui appartiennent (les séances d'un groupe-cours) ; chacune reste sous son nom
- * @param {Object} [options]
- * @param {Array} [options.personnes] - d'autres élèves à masquer : { prenom, nom, role: 'eleve' }
- * @param {Array<string>} [options.dasAMasquer]
- * @param {Function} [options.hasard] - pour un banc : (n) → entier dans [0, n[
- * @returns {{surPlace: true, trimestre: string, donnees: Object, aDetruire: string[], rapport: Object}} la session ;
- *          `donnees` : ce qui s'écrit, clé par clé ; `aDetruire` : les clés à retirer. La relecture (`appliquerRelecture`)
- *          et le contrôle (`controler`) s'y appliquent comme à un fichier.
- */
-/**
  * 2 janv. 2027 (décision de Grégoire, 8 h 57 : « tampons, codes et autres traces » restent visibles) — LA FICHE RÉDUITE
  * D'UNE PRODUCTION DÉPOSÉE. Le fichier de la production est détruit, son nom aussi ; il reste de sa fiche ce qui relie :
  * l'élève (sous son identifiant), la production, le groupe-cours et la date du dépôt. Trois lecteurs en ont besoin :
@@ -1617,6 +1608,19 @@ function _valeurSurPlace(regle, nomCourt, valeur, ctx, sortie, cleSortie) {
     return nette;
 }
 
+/**
+ * Prépare la réécriture d'un trimestre sur place, SANS rien écrire.
+ * @param {{trimestre: string, donnees: Object}} entree - `donnees` : toutes les clés du trimestre (`<trimestre>_…`) et,
+ *        au besoin, des clés hors préfixe qui lui appartiennent (les séances d'un groupe-cours) ; chacune reste sous son nom
+ * @param {Object} [options]
+ * @param {Array} [options.personnes] - d'autres élèves à masquer : { prenom, nom, role: 'eleve' }
+ * @param {Array<string>} [options.dasAMasquer]
+ * @param {Array<string>} [options.aDetruire] - des clés de `donnees` à retirer en entier (celles qui vivent hors du préfixe)
+ * @param {Function} [options.hasard] - pour un banc : (n) → entier dans [0, n[
+ * @returns {{surPlace: true, trimestre: string, donnees: Object, aDetruire: string[], rapport: Object}} la session ;
+ *          `donnees` : ce qui s'écrit, clé par clé ; `aDetruire` : les clés à retirer. La relecture (`appliquerRelecture`)
+ *          et le contrôle (`controler`) s'y appliquent comme à un fichier.
+ */
 function construireSurPlace(entree, options) {
     options = options || {};
     if (!entree || !entree.trimestre || !entree.donnees || typeof entree.donnees !== 'object') throw new Error('Trimestre à anonymiser illisible');
@@ -1639,6 +1643,7 @@ function construireSurPlace(entree, options) {
         if (valeur === null || valeur === undefined) return;
         var nomCourt = cleComplete.indexOf(prefixe) === 0 ? cleComplete.substring(prefixe.length) : cleComplete;
         var sort = cleComplete.indexOf(prefixe) === 0 ? _sortSurPlace(nomCourt) : 'garder';
+        if ((options.aDetruire || []).indexOf(cleComplete) !== -1) sort = 'detruire';
         if (sort === 'detruire') { aDetruire.push(cleComplete); rapport.clesDetruites.push(nomCourt); return; }
         // Une clé composée d'un DA change de nom : l'ancienne est retirée.
         var cleSortie = _nettoyerCle(cleComplete, ctx);
@@ -1682,10 +1687,6 @@ var MOTIFS = {
     materiel: 'materiel'          // sur place : un nom connu, remplacé dans un texte qui n'est celui d'aucun·e élève (une consigne, une grille)
 };
 
-/**
- * Dresse `rapport.passages` : ce que l'enseignant·e relit. Les textes déjà nettoyés tiennent dans le document par
- * (parent, clé) ; une liste triée après coup a pu déplacer une fiche, jamais le texte dans sa fiche.
- */
 /** Pourquoi un morceau de texte se relit (ou `null` : il ne se relit pas). */
 function _motifDuMorceau(m, courant, materielSurPlace) {
     if (m.type === 'tiers') return MOTIFS.tiers;
@@ -1697,6 +1698,10 @@ function _motifDuMorceau(m, courant, materielSurPlace) {
     return materielSurPlace && m.type === 'nom' ? MOTIFS.materiel : null;
 }
 
+/**
+ * Dresse `rapport.passages` : ce que l'enseignant·e relit. Les textes déjà nettoyés tiennent dans le document par
+ * (parent, clé) ; une liste triée après coup a pu déplacer une fiche, jamais le texte dans sa fiche.
+ */
 function _dresserPassages(session) {
     var textes = session._secret.textes;
     var enMinuscules = {};

@@ -97,7 +97,7 @@ var MOTS = {
         'nom-possible': 'Ce mot suit une salutation : c\'est peut-être le nom de quelqu\'un.',
         // 25 déc. 2026 — VALIDÉ par Grégoire (T-1, 12 h 34) : une suite « Prénom Nom » inconnue, dans l'appréciation ou « Ce que je retiens ».
         'tiers-possible': 'Ces mots ressemblent au nom d\'une personne que Luciole ne connaît pas. Si c\'en est une, retire-les.',
-        // 2 janv. 2027 (« Anonymiser et figer ») — PROPOSÉ, à valider par Grégoire (M1 du rapport) : un nom connu, dans un texte qui n'est celui d'aucun·e élève.
+        // 2 janv. 2027 (« Anonymiser et figer ») — VALIDÉ par Grégoire le même jour (M1 du rapport) : un nom connu, dans un texte qui n'est celui d'aucun·e élève.
         'materiel': 'Ce mot est dans ton matériel ou tes notes, et c\'est aussi le nom d\'un·e élève du trimestre. Si ce n\'est pas cette personne, laisse-le.'
     },
     choix: {

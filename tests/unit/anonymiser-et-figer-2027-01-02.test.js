@@ -237,6 +237,34 @@ describe('le geste : ses refus', () => {
 });
 
 describe('le geste : l\'écriture', () => {
+    // Ajouts de l'assemblage (2 janv. 2027) : quatre traces que le geste laissait, trouvées en relisant les écrivains de js/.
+    const DEHORS = {
+        ['tableCorrespondance_' + T]: { correspondances: { ab12: ROSE } },
+        presencesSecoursFermeture: JSON.stringify({ cle: T + '_presences', paires: [{ apres: { da: ELOISE } }] }),
+        etatTirage: { exclus: [ROSE], dejaTires: [] },
+        mapping_anonymisation: { [ROSE]: { prenom: 'Rhinocéros', nom: 'Ludique' } },
+        [T + '_mapping_anonymisation']: { [ROSE]: { prenom: 'Rhinocéros', nom: 'Ludique', format: 'scout2' } },
+        tableCorrespondance_h2032: { correspondances: { cd34: '2032011' } }
+    };
+    it('retire les traces rangées hors du trimestre et les noms scouts (ils sont tirés des initiales du vrai nom)', async () => {
+        const { G, store } = monter({ store: DEHORS });
+        expect((await G.appliquer(T, await G.preparer(T, { hasard: hasardFixe() }), {})).success).toBe(true);
+        ['tableCorrespondance_' + T, 'presencesSecoursFermeture', 'etatTirage', 'mapping_anonymisation', T + '_mapping_anonymisation'].forEach((k) => expect(store, k).not.toHaveProperty(k));
+        expect(store.tableCorrespondance_h2032).toEqual(DEHORS.tableCorrespondance_h2032);
+        INTERDITS.concat('Rhinocéros').forEach((mot) => expect(JSON.stringify(store), mot).not.toContain(mot));
+    });
+    it('laisse le tirage et le double des présences d\'un autre trimestre', async () => {
+        const autres = { etatTirage: { exclus: ['2032011'] }, presencesSecoursFermeture: JSON.stringify({ cle: 'h2032_presences', paires: [] }) };
+        const { G, store } = monter({ store: autres });
+        await G.appliquer(T, await G.preparer(T, { hasard: hasardFixe() }), {});
+        expect(store.etatTirage).toEqual(autres.etatTirage);
+        expect(store.presencesSecoursFermeture).toBe(autres.presencesSecoursFermeture);
+    });
+    it('TÉMOIN : sans le relevé hors du trimestre, la table de correspondance resterait', async () => {
+        const { G, store } = monter({ store: DEHORS, source: muter(GESTE, 'await _clesHorsDuTrimestre(id, fiches)', '[]') });
+        await G.appliquer(T, await G.preparer(T, { hasard: hasardFixe() }), {});
+        expect(JSON.stringify(store['tableCorrespondance_' + T])).toContain(ROSE);
+    });
     it('réécrit le trimestre, détruit ce qui doit l\'être, retire les fichiers, marque le registre, ne touche à rien d\'autre', async () => {
         const { G, store, journal } = monter();
         const session = await G.preparer(T, { hasard: hasardFixe() });
@@ -324,6 +352,20 @@ describe('le codex : un trimestre anonymisé ne se fusionne pas, une ouverture a
         expect(r.ids).toEqual([T]);
         expect(r.donnees).not.toHaveProperty(T + '_groupeEtudiants');
         expect(r.donnees.trimestres[0].anonymise).toBeUndefined();
+    });
+    it('ne ramène pas les DA par la table de correspondance ni par le tirage de l\'autre codex', () => {
+        const ext = Object.assign(autre(), { ['tableCorrespondance_' + T]: { correspondances: { ab12: ROSE } }, etatTirage: { exclus: [ROSE] } });
+        const r = Codex._sansLesTrimestresAnonymises(ici, ext).donnees;
+        expect(r).not.toHaveProperty('tableCorrespondance_' + T);
+        expect(r).not.toHaveProperty('etatTirage');
+        const actif = Object.assign(autre(), { etatTirage: { exclus: ['2032012'] } });
+        expect(Codex._sansLesTrimestresAnonymises(ici, actif).donnees.etatTirage).toEqual({ exclus: ['2032012'] });
+    });
+    it('un trimestre anonymisé que cet appareil n\'a pas entre tel quel : rien ne peut s\'y mêler', () => {
+        const la = { trimestres: [{ id: T, anonymise: { date: '2032-01-10', eleves: 2 } }], [T + '_groupeEtudiants']: [{ da: 'E-BBBBBBBB' }] };
+        const r = Codex._sansLesTrimestresAnonymises({ trimestres: [{ id: 'h2032' }] }, la);
+        expect(r.ids).toEqual([]);
+        expect(r.donnees).toBe(la);
     });
     it('ne touche à rien quand aucun trimestre n\'est anonymisé', () => {
         const ext = autre();
