@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { repondreRemplacer } from './harness/question-avant-de-remplacer.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attendreApplication } from './harness/attendre-application.js';
@@ -96,13 +97,14 @@ const manifesteEcrit = (page, i) => page.evaluate(async (i) => {
 }, i);
 
 /** Ouvre par le menu (Chrome) le fichier `source` : un Blob de la page, rendu par `fabriquer`. Sans recharger. */
-async function ouvrirParLeMenu(page, fabriquer, nomFichier) {
+async function ouvrirParLeMenu(page, fabriquer, nomFichier, espaceSansCodex = true) {
     await page.evaluate(async ({ corps, nomFichier }) => {
         const blob = await (new Function('return (' + corps + ')')())();
         const leFichier = new File([blob], nomFichier, { type: 'application/zip' });
         window.showOpenFilePicker = async () => [window.__poigneeDOuverture(nomFichier, leFichier)];
         window.__ouverture = Codex.actionOuvrir();
     }, { corps: fabriquer.toString(), nomFichier });
+    if (espaceSansCodex) await repondreRemplacer(page);   // l'espace du banc n'est encore dans aucun codex
     const f = await attendreFenetre(page, 'Recharger la page');
     await cliquerDansFenetre(page, 'Annuler');
     await page.evaluate(() => window.__ouverture);
@@ -138,7 +140,7 @@ test('#1020 · le codex à part porte le nom habituel ; rouvert, l\'application 
 
     // 4. Le codex à part rouvert par le menu : l'avis dans la fenêtre qui reste, le nom habituel repris.
     await page.evaluate(() => { window.__messages.length = 0; });
-    const suite = await ouvrirParLeMenu(page, 'async () => window.__ecrits[0].blob', aPart.fichier);
+    const suite = await ouvrirParLeMenu(page, 'async () => window.__ecrits[0].blob', aPart.fichier, false);   // le codex habituel est actif et à jour : aucune question
     expect(suite.texte).toMatch(/^Ton espace est revenu à son état du \d{1,2}(er)? \S+ \d{4}\. Tes prochaines mises à jour s'écriront dans « Codex du banc 1020 » ; le fichier mis à part reste intact\./);
     expect(suite.texte).toContain('Codex chargé depuis « ' + aPart.fichier + ' »');
     expect(await page.evaluate(() => Codex.etat().nom)).toBe(NOM);

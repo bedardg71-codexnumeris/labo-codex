@@ -555,7 +555,12 @@ test.describe('#1028 — « Archiver les productions » d\'un trimestre clos (mo
             await monterMagasin(page, []);
             const ouvert = await page.evaluate(async (b64) => {
                 const u8 = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+                // 2 janv. 2027 : dans Chromium l'espace « neuf » garde ses trimestres (`deleteDatabase` bloqué) ; la
+                // question d'avant le remplacement reçoit son oui, les autres fenêtres restent les vraies.
+                const vraie = window.uiDialogues.confirmerAction;
+                window.uiDialogues.confirmerAction = (o) => (o && o.titre === 'Ouvrir ce codex' ? Promise.resolve(true) : vraie.call(window.uiDialogues, o));
                 const r = await Codex.charger(new File([u8], 'codex-1028.zip', { type: 'application/zip' }));
+                window.uiDialogues.confirmerAction = vraie;
                 const ft = await db.get('h2032_fichiersTravaux');
                 const corb = await db.get('h2032_corbeilleFichiers');
                 return {
