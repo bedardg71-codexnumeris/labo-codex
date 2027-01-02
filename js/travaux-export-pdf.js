@@ -52,7 +52,14 @@
         return travauxStockage.obtenirTamponsFiges(annotation.fichierId);
     }
 
-    async function genererDocPDF(fichierId, productionIdOverride, evaluationImposee) {
+    /**
+     * @param {{annotations: boolean, retroaction: boolean, annotation?: Object|null}} [choix] - « Exporter cette production »
+     *   (js/travaux-exporter-affichee.js, 2 janv. 2027) : ce que le PDF emporte ; `annotation`, celle de l'écran. Absent :
+     *   les pages annotées et la rétroaction, comme tous les autres exports.
+     */
+    async function genererDocPDF(fichierId, productionIdOverride, evaluationImposee, choix) {
+        const avecAnnotations = !choix || choix.annotations === true;
+        const avecRetroaction = !choix || choix.retroaction === true;
         const fichier = travauxStockage.obtenirFichierParId(fichierId);
         if (!fichier) throw new Error('Fichier introuvable');
         _poserGrilleExport(fichier);
@@ -60,7 +67,8 @@
         const blob = await travauxStockage.recupererBlob(fichierId);
         if (!blob) throw _erreurFichierAbsent(fichierId);
 
-        const annotation = travauxStockage.obtenirAnnotationFichier(fichierId);
+        const annotation = avecAnnotations
+            ? ((choix && choix.annotation) || travauxStockage.obtenirAnnotationFichier(fichierId)) : null;
 
         let doc;
         if (fichier.typeMIME === 'application/pdf') {
@@ -72,11 +80,11 @@
         // #565 — le statut est REMONTÉ à l'appelant : une copie livrée sans sa
         // page de rétroaction doit pouvoir être nommée dans le bilan d'export,
         // au lieu de partir sur Léa sans que personne ne le sache.
-        const synthese = await ajouterPageSynthese(doc, fichier, productionIdOverride, evaluationImposee);
+        const synthese = avecRetroaction ? await ajouterPageSynthese(doc, fichier, productionIdOverride, evaluationImposee) : null;
 
         // ✅ ANONYMISATION (Tier 0.2) : anonymiser le nom du fichier de sortie
         const nomFichierAff = typeof anonymiserNomFichier === 'function' ? anonymiserNomFichier(fichier.nomFichier, fichier.etudiantDA) : fichier.nomFichier;
-        const nomSortie = nomFichierAff.replace(/\.[^.]+$/, '') + '_annote.pdf';
+        const nomSortie = nomFichierAff.replace(/\.[^.]+$/, '') + (avecAnnotations ? '_annote' : avecRetroaction ? '_retroaction' : '') + '.pdf';
         return { doc, nomSortie, fichierId, synthese };
     }
 

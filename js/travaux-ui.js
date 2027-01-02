@@ -1413,6 +1413,8 @@
                                 <button class="actions-item actions-item-vert" id="travaux-btn-evaluer" data-action="travauxUI.basculerMode" data-param="evaluer">Évaluer</button>
                                 <!-- #1229 (4 nov. 2026) : une seconde copie, en lecture seule, à côté de celle qu'on annote. -->
                                 <button class="actions-item" id="travaux-btn-reference" data-action="travauxReference.ouvrir">Production de référence</button>
+                                <!-- 2 janv. 2027 (demande de Grégoire) : la production affichée en PDF, annotations et rétroaction au choix. -->
+                                <button class="actions-item" id="travaux-btn-exporter" data-action="travauxExporterAffichee.ouvrir">Exporter cette production…</button>
                                 <div class="actions-separateur"></div>
                                 <button class="actions-item" id="travaux-btn-editer" data-action="editerFichierDepuisEvaluation">Modifier</button>
                                 <!-- Re-importer : opération sur fichier, disponible dans Exporter les travaux -->
