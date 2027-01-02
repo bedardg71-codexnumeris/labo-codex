@@ -22,7 +22,7 @@ describe('l’Aide, les démarches et les deux vues', () => {
         ['Construire une autre cartouche', lire('js/demarche-cartouche.js')], ['Annuler', lire('js/accueil-outils.js')],
         // 1er janv. 2027 (1.320) : les deux démarches de la 1.319, et où va ce que chaque guide remet
         ['Construire une échelle', demarches], ['Planifier un cours', demarches], ['Ton point de départ', lire('js/demarche-carte.js')],
-        ['Coller mon résumé', simple + lire('js/pratique-resume.js')], ['Coller mes consignes', lire('js/demarche-production.js')]
+        ['Remplir ma pratique avec un résumé', simple + lire('js/pratique-resume.js')], ['Remplir ma fiche avec un texte', tranche(index, 'id="consignesFiche"', 'id="consignesFicheRetour"')]
     ])('« %s » se lit dans l’Aide et dans l’application', (mot, source) => {
         expect(aide.toLowerCase()).toContain(mot.toLowerCase());
         expect(source).toContain(mot);

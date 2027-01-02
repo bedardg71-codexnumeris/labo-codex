@@ -184,7 +184,7 @@ test('une copie de l’échelle de Luciole ; la fiche et la démarche se suivent
 
 test('avec une IA : le fichier du skill revient dans l’ordre ; un mauvais fichier n’écrit rien', async ({ page }) => {
     const erreurs = await ouvrir(page, { largeur: 390 });
-    await commencer(page, 'Préparer la rencontre');
+    await commencer(page, 'Obtenir le guide pour mon IA');
     await expect(ecran(page).locator('[data-zone-skills-ia="echelle"]')).toBeVisible();
     const deposer = (texte) => page.locator('#de-fichier').setInputFiles({ name: 'echelle.json', mimeType: 'application/json', buffer: Buffer.from(texte) });
     const avant = await nbEchelles(page);

@@ -112,7 +112,7 @@ test('avec une IA : la carte actuelle se télécharge sans mémos, un mauvais fi
     const [vieille] = await cartes(page);
     await bouton(bloc(page), 'Commencer').click();
     await expect(ecran(page)).toContainText('Ce cours a déjà une carte : « Littérature – version 1 ».');
-    await bouton(ecran(page), 'Préparer la rencontre').click();
+    await bouton(ecran(page), 'Obtenir le guide pour mon IA').click();
     await capture(page, 'k-ia');
     const attente = page.waitForEvent('download');
     await bouton(ecran(page), 'Télécharger ma carte actuelle').click();

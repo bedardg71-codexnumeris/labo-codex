@@ -1,5 +1,5 @@
 /* ===============================
-   MODULE PRATIQUE-RESUME : « Coller mon résumé », dans « Construire une note » (31 déc. 2026)
+   MODULE PRATIQUE-RESUME : « Remplir ma pratique avec un résumé », dans « Construire une note » (31 déc. 2026)
 
    Le skill de la pratique remet un résumé au gabarit fixe (COURS, ÉCHELLE, CIBLE n, CRITÈRE, FAMILLE CHOISIE…). Ce module le lit, montre
    ce que Luciole en a compris, laisse corriger, puis demande à la vue simple de créer la pratique (`VueSimple.creerDepuisResume`).
@@ -19,7 +19,7 @@
 
     const MOTS = Object.freeze({
         offre: 'Ton IA t’a remis un résumé ? Colle-le ici : Luciole remplit ce qu’elle peut et te le montre avant de créer quoi que ce soit.',
-        coller: 'Coller mon résumé',
+        coller: 'Remplir ma pratique avec un résumé',
         collerTitre: 'Colle ton résumé',
         champ: 'Le résumé remis par ton IA',
         champAide: 'Colle-le en entier, de « COURS » à « À DÉCIDER ».',

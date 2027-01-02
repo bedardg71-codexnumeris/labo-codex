@@ -167,7 +167,7 @@ test('avec une IA : le modèle téléchargé, rempli, revient dans ses cases ; u
     const erreurs = await ouvrir(page);
     await choisir(page, /Analyse 1/);
     await bouton(ecran(page), 'Étape suivante : tes commentaires').click();
-    await bouton(ecran(page), 'Préparer la rencontre').click();
+    await bouton(ecran(page), 'Obtenir le guide pour mon IA').click();
     await expect(ecran(page).locator('[data-zone-skills-ia="cartouche"]')).toBeVisible();
     await capture(page, 'c-ia');
     const [fichier] = await Promise.all([page.waitForEvent('download'), bouton(ecran(page), 'Télécharger mon modèle').click()]);
@@ -242,7 +242,7 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         await juger('c-accueil');
         await choisir(page, /Analyse 2/); await juger('c-production');
         await bouton(ecran(page), 'Étape suivante : tes commentaires').click(); await juger('c-departs');
-        await bouton(ecran(page), 'Préparer la rencontre').click(); await juger('c-ia');
+        await bouton(ecran(page), 'Obtenir le guide pour mon IA').click(); await juger('c-ia');
         await bouton(ecran(page), 'Changer de départ').click();
         await bouton(ecran(page), 'Choisir la cartouche').click(); await juger('c-reprendre');
         await bouton(ecran(page), 'Reprendre cette cartouche').click();

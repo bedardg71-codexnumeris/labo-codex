@@ -41,7 +41,7 @@ CIBLE 2 : Construire une argumentation
 FAMILLE CHOISIE : ${famille} | RAISON : raison fictive
 À RÉGLER DANS L'ASSISTANT DE LUCIOLE : ${regler}
 À DÉCIDER : le poids de la production finale`;
-const coller = async (page, texte) => { await bouton(page, 'Coller mon résumé').click(); await page.locator('#vs-resume-texte').fill(texte); await bouton(page, 'Lire mon résumé').click(); };
+const coller = async (page, texte) => { await bouton(page, 'Remplir ma pratique avec un résumé').click(); await page.locator('#vs-resume-texte').fill(texte); await bouton(page, 'Lire mon résumé').click(); };
 /** Répondre aux questions communes (31 déc. 2026), puis créer. */
 const creer = async (page) => { await repondreAuxQuestions(page); await bouton(page, 'Créer ma pratique').click(); };
 const reglerLesJetons = (page) => page.locator('#vs-bloc-reprise [data-action="VueSimple.regler"]').click();
@@ -62,7 +62,7 @@ test('Par standards : rien avant de créer ; les corrections suivent ; un délai
     await page.locator('#vs-resume-criteres-1').fill('Formule une thèse\n\nAppuie sur des preuves');
     // Un détour par une autre étape ne perd ni le texte ni les corrections.
     await page.evaluate(() => { window.VueSimple.aller('classe'); window.VueSimple.aller('pratique'); });
-    await bouton(page, 'Coller mon résumé').click();
+    await bouton(page, 'Remplir ma pratique avec un résumé').click();
     await expect(page.locator('#vs-resume-cible-1')).toHaveValue('Argumenter');
     await creer(page);
     await expect(ecran(page).locator('.vs-succes')).toHaveText('Ta pratique est créée.');

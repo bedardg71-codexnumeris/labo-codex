@@ -1,5 +1,5 @@
 /* ===============================
-   MODULE CONSIGNES-FICHE : « Copier mes consignes » et « Coller mes consignes », dans la fiche d'une production
+   MODULE CONSIGNES-FICHE : « Obtenir le guide pour mon IA », « Copier ma fiche en texte » et « Remplir ma fiche avec un texte », dans la fiche d'une production
    Date : 31 décembre 2026 (consigne « consignes dans la fiche », Conception › Productions)
 
    Vocation

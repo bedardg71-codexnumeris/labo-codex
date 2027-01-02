@@ -201,7 +201,7 @@ test('le type de chaque critère : holistique au départ, choisi avant la créat
 test('avec une IA : l’échelle d’abord, puis le fichier ; les trois types de critères entrent assainis et se pondèrent', async ({ page }) => {
     const erreurs = await ouvrir(page);
     await commencer(page);
-    await bouton(ecran(page), 'Préparer la rencontre').click();
+    await bouton(ecran(page), 'Obtenir le guide pour mon IA').click();
     await expect(page.locator('#dg-echelle')).toBeVisible();
     await expect(ecran(page).locator('[data-zone-skills-ia="grille"] button').first()).toBeVisible();
     await capture(page, 'ia');
@@ -240,7 +240,7 @@ test('avec une IA : l’échelle d’abord, puis le fichier ; les trois types de
 
     // le même nom, une seconde fois : rien n'est remplacé
     await page.evaluate(() => { window.DemarcheGrille.recommencer(); window.DemarcheGrille.aller('criteres'); });
-    await bouton(ecran(page), 'Préparer la rencontre').click();
+    await bouton(ecran(page), 'Obtenir le guide pour mon IA').click();
     await deposer(FICHIER(TROIS_TYPES));
     await expect(page.locator('#dg-retour')).toContainText('Relis ses critères');
     expect((await grilles(page)).filter((x) => x.nom.startsWith('Dissertation')).length).toBe(2);
@@ -295,7 +295,7 @@ for (const [largeur, clair] of [[1180, false], [820, true], [390, true]]) {
         };
         await juger('g-accueil');
         await commencer(page); await juger('g-departs');
-        await bouton(ecran(page), 'Préparer la rencontre').click(); await expect(page.locator('#dg-fichier')).toBeAttached(); await juger('g-ia');
+        await bouton(ecran(page), 'Obtenir le guide pour mon IA').click(); await expect(page.locator('#dg-fichier')).toBeAttached(); await juger('g-ia');
         await page.locator('#dg-fichier').setInputFiles(FICHIER(TROIS_TYPES));
         await expect(page.locator('#dg-nom')).toBeVisible(); await juger('g-criteres');
         for (const [i, n] of ['g-ponderation', 'g-production'].entries()) { await ecran(page).locator('.bc-etape').nth(i + 1).click(); await juger(n); }
