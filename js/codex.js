@@ -980,7 +980,10 @@ async function _direLeTravailQuiVaDisparaitre(fichierZip) {
  * @param {Object} donnees - les entrées du fichier choisi
  * @param {Object} etat - l'état du codex actif (`actif`, `nom`, `modificationsDepuis`)
  * @param {Array} trimestresIci - la liste `trimestres` de l'espace
- * @returns {{absents: string[], nonEnregistre: boolean, sansCodex: boolean, nomCodex: string}|null}
+ * 2 janv. 2027 (« Anonymiser et figer », supposition 7 du cadrage) : une quatrième chose à dire, qui n'est pas une
+ * perte : un trimestre ANONYMISÉ ici que le fichier porte encore avec ses noms. L'ouvrir les ramènerait. Le champ
+ * `nomsReviennent` n'existe que dans ce cas.
+ * @returns {{absents: string[], nonEnregistre: boolean, sansCodex: boolean, nomCodex: string, nomsReviennent?: string[]}|null}
  */
 function _ceQueLOuvertureFeraitPerdre(donnees, etat, trimestresIci) {
     var reels = (Array.isArray(trimestresIci) ? trimestresIci : []).filter(function(t) {
@@ -996,10 +999,17 @@ function _ceQueLOuvertureFeraitPerdre(donnees, etat, trimestresIci) {
         if (m) dansLeFichier[m[1]] = true;
     });
     var absents = reels.map(function(t) { return t.id; }).filter(function(id) { return !_a(dansLeFichier, id); });
+    var anonymisesDansLeFichier = {};
+    _trimestresAnonymises(donnees).forEach(function(id) { anonymisesDansLeFichier[id] = true; });
+    var nomsReviennent = _trimestresAnonymises({ trimestres: reels }).filter(function(id) {
+        return _a(dansLeFichier, id) && !_a(anonymisesDansLeFichier, id);
+    });
     var actif = !!(etat && etat.actif);
     var nonEnregistre = actif && !!etat.modificationsDepuis;
-    if (absents.length === 0 && actif && !nonEnregistre) return null;
-    return { absents: absents, nonEnregistre: nonEnregistre, sansCodex: !actif, nomCodex: actif ? String(etat.nom || '') : '' };
+    if (absents.length === 0 && nomsReviennent.length === 0 && actif && !nonEnregistre) return null;
+    var perte = { absents: absents, nonEnregistre: nonEnregistre, sansCodex: !actif, nomCodex: actif ? String(etat.nom || '') : '' };
+    if (nomsReviennent.length > 0) perte.nomsReviennent = nomsReviennent;
+    return perte;
 }
 
 /** « Hiver 2031 », « Hiver 2031 et Automne 2030 » ; un trimestre sans nom lisible est compté, jamais montré par son identifiant. */
@@ -1028,6 +1038,13 @@ function _fenetreAvantDeRemplacer(perte, nomFichier, noms) {
             ' : ils disparaîtront.');
     }
     if (perte.sansCodex) lignes.push('Ce qui est ici n\'est enregistré dans aucun codex : rien ne permettra de le retrouver.');
+    // 2 janv. 2027 — mots PROPOSÉS, à valider par Grégoire (C1 du rapport).
+    if (perte.nomsReviennent && perte.nomsReviennent.length > 0) {
+        var plusieurs = perte.nomsReviennent.length > 1;
+        lignes.push(_trimestresEnMots(perte.nomsReviennent, noms) + (plusieurs
+            ? ' sont anonymisés ici, mais ce codex les porte encore avec les noms des élèves : les noms reviendront.'
+            : ' est anonymisé ici, mais ce codex le porte encore avec les noms des élèves : les noms reviendront.'));
+    }
     return {
         titre: 'Ouvrir ce codex',
         message: (nomFichier ? 'Fichier : « ' + nomFichier + ' ».\n\n' : '') +
@@ -3879,6 +3896,73 @@ function _cleDuConflit(c) {
  *   calculees: string[], appareil: string[], auxArchives: number
  * }}
  */
+/** Les identifiants des trimestres que le registre de `donnees` dit anonymisés (2 janv. 2027). */
+function _trimestresAnonymises(donnees) {
+    return (Array.isArray(donnees && donnees.trimestres) ? donnees.trimestres : [])
+        .filter(function(t) { return t && t.id && t.anonymise && typeof t.anonymise === 'object'; })
+        .map(function(t) { return t.id; });
+}
+
+/**
+ * 2 janv. 2027 (« Anonymiser et figer », supposition 7 du cadrage) — UN TRIMESTRE ANONYMISÉ NE SE FUSIONNE PAS
+ * (fonction pure). Réunir élève par élève un trimestre anonymisé et sa version d'avant ramènerait les noms à côté des
+ * surnoms, sans rien pour les relier. Le trimestre d'ici reste donc tel qu'il est, qu'il soit anonymisé ici, dans
+ * l'autre codex, ou des deux côtés. De l'autre codex sont retirés : les clés de ce trimestre, les séances de ses
+ * groupes-cours, ses copies de modèles, les vignettes de ses fichiers ; sa fiche au registre devient celle d'ici.
+ * @returns {{donnees: Object, ids: string[]}} `donnees` : l'autre codex sans ces trimestres (nouvel objet) ; `ids` :
+ *   ceux dont il portait quelque chose
+ */
+function _sansLesTrimestresAnonymises(local, externe) {
+    var vus = {};
+    _trimestresAnonymises(local).concat(_trimestresAnonymises(externe)).forEach(function(id) { vus[id] = true; });
+    var ids = Object.keys(vus);
+    if (ids.length === 0) return { donnees: externe, ids: [] };
+    var seances = {};
+    ids.forEach(function(id) {
+        [local, externe].forEach(function(d) {
+            var gcs = d && d[id + '_groupesCours'];
+            (Array.isArray(gcs) ? gcs : []).forEach(function(g) { if (g && g.id) seances['seancesCompletes_gc_' + g.id] = id; });
+        });
+    });
+    function trimestreDe(nomCle) {
+        if (_a(seances, nomCle)) return seances[nomCle];
+        for (var i = 0; i < ids.length; i++) {
+            if (nomCle.indexOf(ids[i] + '_') === 0 || nomCle.indexOf('snapshot_' + ids[i] + '_') === 0) return ids[i];
+        }
+        return null;
+    }
+    var touches = {};
+    var vignettes = {};
+    var reste = {};
+    Object.keys(externe || {}).forEach(function(nomCle) {
+        var id = trimestreDe(nomCle);
+        if (id === null) { reste[nomCle] = externe[nomCle]; return; }
+        touches[id] = true;
+        if (_clesDesListesDeFichiers([nomCle], LISTES_DE_FICHIERS).length > 0 && Array.isArray(externe[nomCle])) {
+            externe[nomCle].forEach(function(f) { if (f && f.id) vignettes['thumbnail_' + f.id] = true; });
+        }
+    });
+    Object.keys(vignettes).forEach(function(v) { delete reste[v]; });
+    if (Array.isArray(reste.trimestres)) {
+        var dIci = {};
+        (Array.isArray(local && local.trimestres) ? local.trimestres : []).forEach(function(t) { if (t && t.id) dIci[t.id] = t; });
+        reste.trimestres = reste.trimestres.map(function(t) {
+            if (!t || !_a(vus, t.id)) return t;
+            touches[t.id] = true;
+            return _a(dIci, t.id) ? dIci[t.id] : null;
+        }).filter(function(t) { return t !== null; });
+    }
+    return { donnees: reste, ids: ids.filter(function(id) { return touches[id]; }) };
+}
+
+/** Ce que la fusion dit des trimestres mis de côté. Mots PROPOSÉS le 2 janv. 2027, à valider par Grégoire (C2 du rapport). */
+function _direLesTrimestresAnonymises(ids, noms) {
+    if (!ids || ids.length === 0) return '';
+    return _trimestresEnMots(ids, noms) + (ids.length > 1
+        ? ' sont anonymisés : ils ne se fusionnent pas. Ceux d\'ici restent tels qu\'ils sont.'
+        : ' est anonymisé : il ne se fusionne pas. Celui d\'ici reste tel qu\'il est.');
+}
+
 function _analyserFusion(local, externe, options) {
     var auxArchives = (options && options.auxArchives) || {};
     // T2 : le démo ne se fusionne pas — ni écrit, ni supprimé, ni compté.
@@ -6392,6 +6476,12 @@ async function actionFusionner() {
     // d'ici se compare tel qu'il sera une fois ce travail versé dans le trimestre actif ; il y est écrit après la
     // confirmation, avant les données de l'autre codex. Avant ce lot, il restait sous sa clé nue et le démarrage suivant
     // le purgeait dès que le trimestre portait déjà quelque chose (constat 1 de l'audit d'intégrité, 24 déc. 2026).
+    // 4 ter. 2 janv. 2027 : un trimestre anonymisé (ici ou dans l'autre codex) ne se fusionne pas ; il est dit.
+    var nomsDesTrimestres = _nomsPourLaGarde(Object.assign({}, externe.donnees, { trimestres: (externe.donnees.trimestres || []).concat(donneesLocales.trimestres || []) }));
+    var anonymises = _sansLesTrimestresAnonymises(donneesLocales, externe.donnees);
+    externe.donnees = anonymises.donnees;
+    if (anonymises.ids.length > 0) notifications.info('Fusion', _direLesTrimestresAnonymises(anonymises.ids, nomsDesTrimestres));
+
     var versement = _verserLeTravailSansTrimestre(donneesLocales, externe.donnees);
     donneesLocales = versement.local;
 
@@ -6530,6 +6620,7 @@ async function actionComparer() {
         _majProgression(65, 'Analyse des différences…');
         await _yield();
         var auxArchives = _copiesAuxArchivesIci();
+        externe.donnees = _sansLesTrimestresAnonymises(donneesLocales, externe.donnees).donnees;   // 2 janv. 2027 : ils ne se fusionnent pas
         var analyse = _analyserFusion(donneesLocales, externe.donnees, { auxArchives: auxArchives });
         var prises = _copiesPrisesDeLAutre(analyse, {});
         var fichiersAImporter = (externe.travauxListe || []).filter(function(ch) {
@@ -7032,6 +7123,7 @@ window.Codex = {
     _direLeTravailVerse: _direLeTravailVerse,
     _fenetreTravailSansTrimestre: _fenetreTravailSansTrimestre,
     _ceQueLOuvertureFeraitPerdre: _ceQueLOuvertureFeraitPerdre,
+    _sansLesTrimestresAnonymises: _sansLesTrimestresAnonymises,
     _fenetreAvantDeRemplacer: _fenetreAvantDeRemplacer,
     _phrasesDeLaFusion: _phrasesDeLaFusion,
     _valeurApresFusion: _valeurApresFusion,
