@@ -2,7 +2,7 @@
 
 Écrit le 2 janv. 2027 (Toronto) par le fil « Assembler la version 1.325 » (Opus). Réunion, release et Vitest faits dans le nuage.
 
-FUSION ET MISE EN LIGNE : PAS APPROUVÉES. Nouvelles proposées, à valider par Grégoire.
+FUSION ET MISE EN LIGNE : PAS APPROUVÉES. Nouvelles validées par Grégoire le 2 janv. 2027, 10 h 56.
 
 ⚠ NE PAS LANCER avant que la 1.323.0, puis la 1.324.0, soient en ligne, que l'assemblage soit recalé sur `origin/main` et que Grégoire ait redémarré son Mac.
 
