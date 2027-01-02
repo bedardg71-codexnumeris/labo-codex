@@ -7,6 +7,20 @@
 
 ---
 
+## 2 JANV. 2027, MIDI (Claude Code, nuage) : **1.323.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `b5044139e`
+
+Mandat : `plans de travail/MANDAT-2027-01-02-assemblage-1.323.0.md` (Grégoire, 2 janv., 7 h 44 : Nouvelles validées, mise en ligne si Safari est vert). Rapport : `plans de travail/RAPPORT-2027-01-02-assemblage-1.323.0.md`. Fusion `e3af4eca6`, build 0102-0724.
+
+- **Contenu** : avant d'ouvrir un codex, Luciole dit ce que l'ouverture ferait perdre ici et attend « Annuler » ou « Remplacer » (452) ; la sonde de la pile d'avis passe de 200 à 100 ms (`js/utils-notifications.js`).
+- **Verdict** : 3 197 essais, 3 188 verts, 9 au second essai, 0 rouge, 96 sautés. Vitest 18 190. `parcours-8-commentaires:629`, rouge au verdict de la 1.322.0 : 20 verts sur 20.
+- **⚠ DÉFAUT DÉJÀ EN LIGNE, NON CORRIGÉ, QUI PEUT CHANGER UNE NOTE** (§ 4 du rapport) : critère algorithmique, niveau choisi à la main par-dessus le niveau calculé, copie non verrouillée. Rouvrir la copie sans rien toucher efface ce choix et réécrit la note (`js/evaluation.js:1662`, `js/evaluation-calcul.js:1076`). Identique en 1.322.0. ⮕ **Question posée à Grégoire (ce que le niveau choisi à la main doit devenir) : pas de correctif avant sa réponse.** Le banc `palette-evaluation-compacte:304` en est le témoin instable : ne pas l'« accorder » en attendant le calcul, cela cacherait le défaut.
+- **À surveiller** : `t3-retirer-les-copies-du-demo:119`, 1 rouge sur 20 ici, 3 sur 70 en 1.322.0, cause non cherchée.
+- **Source seulement** : un espace déjà remplacé par un codex avant cette version ne revient pas.
+- **Non couvert par le verdict** : Safari réel, l'iPad, des données réelles.
+- **Sur le Mac** : arbres `labo-codex-1.322.0`, `labo-codex-1.323.0` et `labo-codex-rapport-qnkbg7` à retirer un jour. La 1.324.0 est assemblée par-dessus `b5044139e` (`assemblage/1.324.0-2027-01-02`) : y réunir ce `main` avant son verdict.
+
+---
+
 ## 2 JANV. 2027, MATIN (Claude Code, nuage) : **1.322.0 SUR `main`** — verdict WebKit complet du Mac sur `cee8d402c`, UN ROUGE ANCIEN ACCEPTÉ
 
 Mandat : `plans de travail/MANDAT-2027-01-01-assemblage-1.322.0.md` (Grégoire, 1er janv., 15 h 43 : mise en ligne si Safari est vert, Nouvelles validées ; PR 450 jointe à 19 h 15 ; 2 janv., 7 h 06 : « Oui, mettre en ligne » malgré le rouge ancien). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.322.0.md`. Fusion `77fd5297b`, build 0101-1916.
