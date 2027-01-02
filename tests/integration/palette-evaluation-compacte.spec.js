@@ -564,3 +564,34 @@ test.describe('La palette Évaluation compacte', () => {
         expect(mesure.compactePlein, 'en plein écran, les cinq tiennent').toBe(5);
     });
 });
+
+// 1.324 (2 janv. 2027, décision de Grégoire : « Oui, mon choix reste »). Trouvé par le verdict de la 1.323.0
+// (rapport, § 4) : un niveau choisi à la main pour un critère algorithmique (ici M, le calcul donne E) était effacé
+// à la réouverture de la copie, sans un geste, et la note réécrite en base (80 devenait 82,33).
+// Break-test (2 janv., Chromium) : `_reposerNiveauChoisiALaMainModif` sans effet → ROUGE (menu vide, 82,33).
+test.describe('rouvrir une copie garde le niveau choisi à la main', () => {
+    const enBase = (page) => page.evaluate(() => {
+        const e = window.db.getSync('tcomp_evaluationsSauvegardees', []).find((x) => x.id === 'EVC');
+        return { note: e.noteFinale, niveauFinal: e.niveauFinal, cA: (e.criteres.find((c) => c.critereId === 'cA') || {}).niveauSelectionne, calcule: e.donneesAlgorithmiques.cA.niveau };
+    });
+
+    test('non verrouillée : le menu garde M, la note reste 80, à l’écran et en base', async ({ page }) => {
+        test.setTimeout(60000);
+        await ouvrir(page);
+        // Le calcul de l'ouverture a tourné : la ligne de résultat dit le niveau calculé.
+        await expect.poll(() => page.evaluate(() => document.getElementById('niveau_algo_cA')?.textContent), { timeout: 10000 }).toBe('E');
+        await expect.poll(() => page.evaluate(() => document.getElementById('eval_cA').value), { timeout: 10000 }).toBe('M');
+        await expect.poll(() => page.evaluate(() => Math.round(window.noteCalculeeCourante * 100) / 100), { timeout: 10000 }).toBe(80);
+        // pause-gardee : l'enregistrement automatique part jusqu'à 8 s après l'ouverture (mesuré au verdict de la 1.323.0) ; rien au DOM ne dit qu'il a fini.
+        await page.evaluate(() => new Promise((r) => setTimeout(r, 9000)));
+        expect(await page.evaluate(() => document.getElementById('eval_cA').value)).toBe('M');
+        expect(await enBase(page)).toEqual({ note: 80, niveauFinal: 'M', cA: 'M', calcule: 'E' });
+    });
+
+    test('témoin : saisir un autre nombre d’erreurs rend la main au calcul, comme avant', async ({ page }) => {
+        await ouvrir(page);
+        await expect.poll(() => page.evaluate(() => document.getElementById('eval_cA').value), { timeout: 10000 }).toBe('M');
+        await page.evaluate(() => { const c = document.getElementById('eval_erreurs_cA'); c.value = '3'; c.dispatchEvent(new Event('input', { bubbles: true })); });
+        await expect.poll(() => page.evaluate(() => document.getElementById('eval_cA').value), { timeout: 10000 }).toBe('');
+    });
+});
