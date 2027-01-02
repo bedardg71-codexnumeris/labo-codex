@@ -1353,6 +1353,9 @@ function _trimestreClosRefuse(cleEffective) {
     const trimestreId = typeof window.obtenirTrimestreId === 'function' ? window.obtenirTrimestreId() : null;
     if (!trimestreId || String(cleEffective).indexOf(trimestreId + '_') !== 0) return false;
     if (_ouverteAuTrimestreClos(String(cleEffective).slice(trimestreId.length + 1))) return false;
+    // 2 janv. 2027 (« Anonymiser et figer », décision de Grégoire du même jour) : un trimestre anonymisé est figé pour de
+    // bon. « Permission d'écriture » n'y lève plus rien ; seules les clés de la liste fermée ci-dessus s'écrivent encore.
+    if (window.AnonymiserTrimestre && window.AnonymiserTrimestre.actifEstAnonymise()) return true;
     const corps = typeof document !== 'undefined' ? document.body : null;
     return !(corps && corps.classList && corps.classList.contains('mode-ecriture-temp'));
 }
@@ -1361,7 +1364,10 @@ function _trimestreClosRefuse(cleEffective) {
 function _refuserSiTrimestreClos(cleEffective, geste, discret) {
     if (!_trimestreClosRefuse(cleEffective)) return false;
     const temoin = window.temoinEnregistrement;
-    if (temoin && !discret) temoin.nonEnregistre(RAISONS_NON_ENREGISTRE.clos, geste, cleEffective);
+    // Figé, le trimestre n'offre plus « Permission d'écriture » : le refus ne la conseille pas.
+    const AT = window.AnonymiserTrimestre;
+    const raison = (AT && AT.actifEstAnonymise()) ? AT.MOTS.refus.ecrire : RAISONS_NON_ENREGISTRE.clos;
+    if (temoin && !discret) temoin.nonEnregistre(raison, geste, cleEffective);
     return true;
 }
 

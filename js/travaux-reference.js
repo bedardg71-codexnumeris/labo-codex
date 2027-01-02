@@ -332,8 +332,7 @@
     function _motsSansFichier(fichier) {
         const RC = window.ReserveCopies;
         if (RC && RC.estAuxArchives(fichier.id)) return RC.MOTS.copie.apercu;
-        const mots = travauxVisionneuse.MOTS_SANS_FICHIER || {};
-        return fichier.blobStatut === 'manquant' ? mots.manquant : mots.introuvable;
+        return travauxVisionneuse.motsSansFichier(fichier.blobStatut === 'manquant' ? 'manquant' : 'introuvable');
     }
 
     function _chargerImage(blob) {
