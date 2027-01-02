@@ -264,8 +264,9 @@ test('le panneau : les quatre lignes du 16 nov., « Je regarde » et « Nous fai
     const p = page.locator('#panneau-assistance');
     expect((await p.locator('.assistance-intro-titre, .assistance-intro-temps li').allTextContents()).map(sansInsecable)).toEqual(QUATRE_TEMPS);
 
-    // Les parcours sont ouverts sur cette branche : la liste est là, « À venir » n'y est pas.
-    await expect(p.locator('#assistance-a-venir')).toHaveCount(0);
+    // La liste est là. « À venir » n'est plus jugé ici (1.324, 2 janv. 2027) : ce banc rouvre le jeu des dix d'avant le tri,
+    // où « Viser le niveau suivant », né après, est fermé, donc « À venir » s'y montre. L'application livrée (six parcours,
+    // rien « à venir ») est jugée par tri-des-parcours-2027-01-01.spec.js.
     await expect(p.locator('#assistance-parcours-liste > li')).not.toHaveCount(0);
 
     for (const id of ['classe', 'evaluer']) {

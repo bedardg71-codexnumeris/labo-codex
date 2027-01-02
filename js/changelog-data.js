@@ -22,14 +22,14 @@
     var CHANGELOG = [
         {
             // 1.324 (2 janv. 2027 : demande n° 451, parcours « Viser le niveau suivant », et la bulle sous le zoom).
-            // Titre et lignes PROPOSÉS par Claude, à valider par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 2 janv. 2027, 8 h 50 (Toronto), tels que soumis.
             version: '1.324',
             couleur: 'vert',
             titre: 'Un parcours pour viser le niveau suivant',
             items: [
                 'Assistance&nbsp;: un nouveau parcours, «&nbsp;Viser le niveau suivant&nbsp;», t’exerce à lire où en est une production, puis à écrire une rétroaction qui dit quoi faire ensuite. Il s’appuie sur la taxonomie SOLO de Biggs et Collis.',
-                '«&nbsp;Je regarde&nbsp;» compare trois productions de la démo. «&nbsp;Nous faisons&nbsp;» part d’une production que tu as déjà évaluée&nbsp;: Luciole te suggère un critère et tu écris la rétroaction. Sur grand écran seulement.',
-                'Correction&nbsp;: dans un parcours, la bulle change maintenant même quand l’écran est agrandi.'
+                '«&nbsp;Je regarde&nbsp;» compare trois productions de la démo. «&nbsp;Nous faisons&nbsp;» part d’une production que tu as déjà évaluée&nbsp;: Luciole te suggère un critère et tu écris la rétroaction. Offert à l’ordinateur et sur iPad, pas sur téléphone.',
+                'Correction&nbsp;: dans un parcours, la bulle passe maintenant à la suite même si tu as agrandi l’écran avec deux doigts.'
             ]
         },
         {
