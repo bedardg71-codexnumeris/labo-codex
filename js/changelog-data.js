@@ -21,6 +21,18 @@
 
     var CHANGELOG = [
         {
+            // 1.323 (2 janv. 2027 : demande n° 452, et l'avis qui cède la place à la bulle d'un parcours).
+            // Titre et lignes PROPOSÉS par le fil d'assemblage, PAS ENCORE VALIDÉS par Grégoire.
+            version: '1.323',
+            couleur: 'orange',
+            titre: 'Un codex demande avant de remplacer',
+            items: [
+                'Codex&nbsp;: avant de mettre un codex à la place de ce qui est ici, Luciole te dit ce que tu perdrais et attend ta réponse. «&nbsp;Annuler&nbsp;» ne touche à rien.',
+                'La question vient seulement s’il y a quelque chose à perdre&nbsp;: un trimestre absent du codex, des changements pas encore enregistrés, ou un espace qui n’est dans aucun codex.',
+                'Réglages&nbsp;: la fenêtre «&nbsp;Importer les données&nbsp;» dit maintenant qu’un codex remplace tout l’espace.'
+            ]
+        },
+        {
             // 1.322 (1er janv. 2027 : demandes n° 448 et 449, audits de l'intégrité des données et des calculs).
             // Titre et lignes VALIDÉS par Grégoire le 1er janv. 2027, 15 h 43 (Toronto), tels que soumis.
             version: '1.322',
