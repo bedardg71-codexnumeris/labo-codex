@@ -286,6 +286,20 @@
         return { session, annee: String(date.getFullYear()), id: session.toLowerCase() + date.getFullYear() };
     }
 
+    const SESSIONS = ['H', 'E', 'A'];   // l'ordre de l'année civile
+
+    /** Les trimestres à offrir quand aucun n'est actif : celui de la date et les deux suivants ; un trimestre clos ne se reprend pas. */
+    function trimestresOfferts(date, trimestres) {
+        const clos = new Set((trimestres || []).filter((t) => t && t.archive).map((t) => t.id));
+        const premier = trimestreDeLaDate(date);
+        const rang = SESSIONS.indexOf(premier.session);
+        return [0, 1, 2].map((i) => {
+            const session = SESSIONS[(rang + i) % 3];
+            const annee = String(Number(premier.annee) + Math.floor((rang + i) / 3));
+            return { session, annee, id: session.toLowerCase() + annee };
+        }).filter((t) => !clos.has(t.id));
+    }
+
     /** Le groupe de la classe née en vue simple. */
     const GROUPE_SIMPLE = '1';
 
@@ -1057,7 +1071,7 @@
         CLE_CHOIX, CLE_MARQUE, ECRANS, FAMILLES, REGLES_STD, GROUPE_SIMPLE, RAISONS,
         applicationVide, accueilAllege,
         analyserListeCollee, refusParCause, CLES_DE_RESULTATS, PREFIXES_DU_GROUPE, elevesDuGroupe, porteursDeResultats, nomCoursParDefaut, coursDuNom, numeroDuProchainGroupe, elevesDEssai,
-        trimestreDeLaDate, ficheEleve, groupeCoursLeger, productionLegere,
+        trimestreDeLaDate, trimestresOfferts, ficheEleve, groupeCoursLeger, productionLegere,
         pratiqueDepuisModele, regleStd, poserRegleStd, familleDeLaPratique, enPoints, pratiqueEnPoints, poserRegleEnPoints, poserInscription, ecrireInscription, estDeLaPratique, aDesResultats, cumulativeSansPoints, repriseCompte, poserRepriseCompte, totalDesPoints,
         blocRepriseDeclaree, jetonsReglesAilleurs, poserReprise, jetonsAuBrouillon, refusDesJetons, poserJetons, nombreRetenuValide, pratiqueHybride, memesReponses,
         etiquettesDepuisLignes, refusDesCibles, poidsDUneCibleNeuve, cibleSimple, ciblesNeuves, brouillonDesCibles, gestesCibles, ciblesReglees, poidsEgaux, poidsLu, refusDesPoids,

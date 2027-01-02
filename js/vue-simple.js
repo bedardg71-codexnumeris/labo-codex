@@ -1013,11 +1013,11 @@
             <details class="vs-bloc vs-ajout"${eleves.length ? '' : ' open'}><summary>${esc(MOTS.classeAjouterTitre)}</summary>${_champListeHTML(false)}</details>`);
     }
 
-    /** Le trimestre actif, ou celui de la date du jour (de la date de début, si elle est posée), créé en coulisse sans horaire et sans congé. */
-    function _assurerTrimestre(dateDebut) {
+    /** Le trimestre actif, ou celui qu'on a choisi, ou celui de la date de début (à défaut, du jour), créé en coulisse sans horaire et sans congé. */
+    function _assurerTrimestre(dateDebut, choisi) {
         const actif = _trimestreActif();
         if (actif) return actif;
-        const t = D().trimestreDeLaDate(dateDebut ? new Date(dateDebut + 'T12:00:00') : new Date());
+        const t = (choisi && D().trimestresOfferts(new Date()).find((x) => x.id === choisi)) || D().trimestreDeLaDate(dateDebut ? new Date(dateDebut + 'T12:00:00') : new Date());
         const existant = (db.getSync('trimestres', []) || []).find((x) => x && x.id === t.id);
         if (!existant && typeof creerTrimestre === 'function') creerTrimestre(t.session, t.annee, true);
         if (typeof changerTrimestreActif === 'function') changerTrimestreActif(t.id);
@@ -1070,18 +1070,18 @@
     }
 
     /** Le groupe né en coulisse : trimestre, cours, groupe ; il devient le groupe actif, avec l'échelle de départ du trimestre. */
-    async function _naitreGroupe(nomCours, dateDebut, coursId) {
-        const trimestre = _assurerTrimestre(dateDebut);
-        const groupe = trimestre ? await _creerGroupe(trimestre, nomCours, coursId) : null;
+    async function _naitreGroupe({ nom, coursId, trimestreId }, dateDebut) {
+        const trimestre = _assurerTrimestre(dateDebut, trimestreId);
+        const groupe = trimestre ? await _creerGroupe(trimestre, nom, coursId) : null;
         if (!groupe) throw new Error('groupe non créé');
         return groupe;
     }
 
-    /** Un groupe né du nom de son cours, ou d'un cours déjà connu (`coursId`), sans liste : les démarches qui n'ont pas besoin d'étudiant·es commencent ainsi (js/demarche-cadre.js). */
-    async function creerLeCours(nom, coursId) {
+    /** Un groupe né du nom de son cours, ou d'un cours déjà connu (`saisi` : `DemarcheCadre.coursSaisi`), sans liste : les démarches qui n'ont pas besoin d'étudiant·es commencent ainsi (js/demarche-cadre.js). */
+    async function creerLeCours(saisi) {
         if (_demoOuverte()) return false;
         try {
-            await _activerGroupeNe(await _naitreGroupe(nom, '', coursId));
+            await _activerGroupeNe(await _naitreGroupe(saisi));
             return true;
         } catch (e) {
             console.error('[Vue simple] cours non créé :', e);
@@ -1134,9 +1134,9 @@
         }
         const dates = actif ? null : _datesSaisies();
         if (dates && _datesEnDesordre(dates)) { _direDesDates(MOTS.dates.ordre, true); return; }
-        const { nom: nomCours, coursId } = _coursDuFormulaire(actif);
+        const saisi = _coursDuFormulaire(actif);
         try {
-            const groupe = actif || await _naitreGroupe(nomCours, dates && dates.dateDebut, coursId);
+            const groupe = actif || await _naitreGroupe(saisi, dates && dates.dateDebut);
             if (dates && CHAMPS_DATES.some((c) => dates[c])) window.enregistrerDatesTrimestreV2(dates);
             const r = await _inscrire(lecture.fiches, groupe);
             if (!r.ecrit) throw new Error('élèves non inscrits');
@@ -1172,7 +1172,7 @@
             const pris = trimestre ? (db.getSync(cle('groupeEtudiants'), []) || []).map((e) => e && e.da) : [];
             const fiches = D().elevesDEssai(pris);
             const nom = D().nomCoursParDefaut(MOTS.groupeEssaiNom, _groupes().map((g) => (_cours(g.coursId) || {}).nomCours));
-            const groupe = await _naitreGroupe(nom);
+            const groupe = await _naitreGroupe({ nom });
             const r = await _inscrire(fiches, groupe);
             if (!r.ecrit || r.ajoutes !== fiches.length) throw new Error('personnes fictives non inscrites');
             await _activerGroupeNe(groupe);
@@ -1980,16 +1980,16 @@
     /** Aucun groupe encore : le nom du cours suffit pour préparer sa pratique, la liste viendra dans ce même groupe. */
     function _pratiqueSansGroupeHTML() {
         const C = window.DemarcheCadre;
-        return `<p class="vs-intro">${esc(MOTS.pratiqueSansGroupe)}</p><div class="vs-bloc">${C.champDuCoursHTML('vs-pratique-cours')}
+        return `<p class="vs-intro">${esc(MOTS.pratiqueSansGroupe)}</p><div class="vs-bloc">${C.champDuCoursHTML('vs-pratique-cours')}${C.champDuTrimestreHTML('vs-pratique-cours')}
             <div id="vs-pratique-cours-retour"></div><p class="vs-gestes"><button type="button" class="btn btn-principal" data-action="VueSimple.nommerLeCoursDeLaPratique">${esc(C.MOTS.continuer)}</button></p></div>`;
     }
 
     async function nommerLeCoursDeLaPratique() {
         const M = window.DemarcheCadre.MOTS;
-        const { nom, coursId } = window.DemarcheCadre.coursSaisi('vs-pratique-cours');
+        const saisi = window.DemarcheCadre.coursSaisi('vs-pratique-cours');
         const refuser = (mot) => _ecrire(document.getElementById('vs-pratique-cours-retour'), `<p class="vs-erreur" role="alert">${esc(mot)}</p>`);
-        if (!nom && !coursId) { refuser(M.coursVide); document.getElementById('vs-pratique-cours').focus(); return; }
-        if (!(await creerLeCours(nom, coursId))) { refuser(M.coursEchec); return; }
+        if (!saisi.nom && !saisi.coursId) { refuser(M.coursVide); document.getElementById('vs-pratique-cours').focus(); return; }
+        if (!(await creerLeCours(saisi))) { refuser(M.coursEchec); return; }
         _rendrePratique();
         window.scrollTo(0, 0);
     }

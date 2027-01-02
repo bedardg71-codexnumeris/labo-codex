@@ -20,13 +20,13 @@ const duTrimestre = (page, k) => page.evaluate((n) => db.getSync(cle(n), null), 
 const aller = (page, ecran) => page.evaluate((e) => window.VueSimple.aller(e), ecran);
 const continuer = (page) => page.locator(PRATIQUE).getByRole('button', { name: 'Continuer', exact: true });
 
-async function ouvrir(page, cours = []) {
+async function ouvrir(page, cours = [], jour = '2027-01-04') {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     const rappel = page.locator('#overlay-backup-reminder.actif');
     await page.addLocatorHandler(rappel, () => rappel.getByRole('button', { name: 'Plus tard' }).click());
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.clock.setFixedTime(new Date('2027-01-04T10:00:00'));
+    await page.clock.setFixedTime(new Date(`${jour}T10:00:00`));
     await page.setViewportSize({ width: 1180, height: 820 });
     await page.goto('file://' + path.join(racine, 'index.html'));
     await attendreApplication(page);
@@ -104,4 +104,23 @@ test('une seule banque : un cours nommé ici est au menu de la vue détaillée, 
     expect(groupes.map((g) => g.groupeNum)).toEqual(['1', '2']);
     expect(new Set(groupes.map((g) => g.coursId)).size).toBe(1);
     expect((await lire(page, 'cours')).length).toBe(1);
+});
+
+test('sans trimestre actif, l’écran le demande : préparer l’hiver en décembre range la pratique à l’hiver', async ({ page }) => {
+    const erreurs = await ouvrir(page, [], '2026-12-10');
+    await page.evaluate(() => window.AccueilDemarches && window.DemarcheGrille.aller());
+    await expect(page.locator('#demarche-grille-cours-trimestre option')).toHaveText(['Automne 2026', 'Hiver 2027', 'Été 2027']);
+    await aller(page, 'pratique');
+    const menu = page.locator('#vs-pratique-cours-trimestre');
+    await expect(menu).toHaveValue('a2026');
+    await menu.selectOption({ label: 'Hiver 2027' });
+    await page.locator('#vs-pratique-cours').fill('Écologie fictive');
+    await capture(page, 'trimestre');
+    await continuer(page).click();
+    await expect(page.locator(PRATIQUE).getByRole('button', { name: 'Choisir la cumulative' })).toBeVisible();
+    expect((await lire(page, 'trimestres')).map((t) => [t.id, t.nom, t.actif])).toEqual([['h2027', 'Hiver 2027', true]]);
+    expect((await lire(page, 'h2027_groupesCours')).length).toBe(1);
+    await aller(page, 'classe');
+    await expect(page.locator('#vs-nom-cours-trimestre')).toHaveCount(0);
+    expect(erreurs).toEqual([]);
 });
