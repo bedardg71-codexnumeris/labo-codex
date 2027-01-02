@@ -24,7 +24,7 @@
             // 1.325 (2 janv. 2027 : demande n° 453, « Anonymiser et figer »).
             // Titre et lignes VALIDÉS par Grégoire le 2 janv. 2027, 10 h 56 (Toronto), tels que soumis ; la ligne
             // « Correction » (la pratique qui reste ouverte) est venue après : VALIDÉE par Grégoire le 2 janv. 2027, 13 h 24.
-            // « Vue concise » et la ligne du calendrier (demandes n° 455 et 456) : PROPOSÉES le 2 janv. 2027, à valider par Grégoire.
+            // « Vue concise » et la ligne du calendrier (demandes n° 455 et 456) : VALIDÉES par Grégoire le 2 janv. 2027, 16 h 21, telles que soumises.
             version: '1.325',
             couleur: 'vert',
             titre: 'Garder un trimestre clos, sans les noms',

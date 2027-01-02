@@ -15,7 +15,7 @@
     const MOTS = Object.freeze({
         suivante: 'Étape suivante :', accueil: 'Revenir à l’accueil', sansListeLien: 'Coller ma liste', sansTitre: 'Production sans titre',
         nomDuCours: 'Nom du cours', continuer: 'Continuer', coursVide: 'Donne un nom à ton cours.', coursEchec: 'Le cours n’a pas pu être créé.',
-        tonCours: 'Ton cours', nouveauCours: 'Nouveau cours', trimestre: 'Trimestre'   // PROPOSÉ par Claude Code (2 janv. 2027)
+        tonCours: 'Ton cours', nouveauCours: 'Nouveau cours', trimestre: 'Trimestre'   // VALIDÉ par Grégoire (2 janv. 2027, 16 h 21)
     });
     const suivis = [];   // le suivi de l'en-tête de chaque démarche créée
     const esc = (t) => echapperHtml(t == null ? '' : String(t));

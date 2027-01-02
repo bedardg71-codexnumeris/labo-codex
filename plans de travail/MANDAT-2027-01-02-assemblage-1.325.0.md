@@ -2,7 +2,7 @@
 
 Écrit le 2 janv. 2027 (Toronto) par le fil « Assembler la version 1.325 » (Opus). Réunion, release et Vitest faits dans le nuage.
 
-FUSION ET MISE EN LIGNE : approuvées par Grégoire le 2 janv. 2027, 11 h 24, SI SAFARI EST VERT et après la 1.324.0 ; un échec nouveau arrête tout. Elles se font par le fil, pas par la session du Mac. Nouvelles validées par Grégoire le 2 janv. 2027, 10 h 56. Deux lignes venues après (455, 456) : à valider. Sa mise en ligne conditionnelle est antérieure à ces deux demandes ; il les a jointes à 14 h 43.
+FUSION ET MISE EN LIGNE : approuvées par Grégoire le 2 janv. 2027, 11 h 24, SI SAFARI EST VERT et après la 1.324.0 ; un échec nouveau arrête tout. Elles se font par le fil, pas par la session du Mac. Nouvelles validées par Grégoire le 2 janv. 2027, 10 h 56. Deux lignes venues après (455, 456) : validées à 16 h 21. Sa mise en ligne conditionnelle est antérieure à ces deux demandes ; il les a jointes à 14 h 43.
 
 ⚠ NE PAS LANCER avant que la 1.323.0, puis la 1.324.0, soient en ligne, que l'assemblage soit recalé sur `origin/main` et que Grégoire ait redémarré son Mac.
 
