@@ -72,7 +72,7 @@ var MOTS = {
     // A38 (validé par Grégoire, 2 janv. 2027, 9 h 19) : ce que la page d'Annoter dit d'une production dont le
     // fichier est parti à l'anonymisation.
     production: {
-        etiquette: 'Production retirée',   // A39, le titre au-dessus de la phrase (PROPOSÉ, à valider)
+        etiquette: 'Production retirée',   // A39, le titre au-dessus de la phrase (validé, 2 janv. 2027, 9 h 38)
         message: 'Cette production a été retirée quand le trimestre a été anonymisé. Ses évaluations et ses traces restent.'
     },
     refus: {
@@ -82,7 +82,7 @@ var MOTS = {
         deja: 'Ce trimestre est déjà anonymisé.',
         aucunEleve: 'Ce trimestre n\'a aucun élève : il n\'y a rien à anonymiser.',
         rouvrir: 'Ce trimestre est anonymisé et figé : il ne se rouvre plus.',
-        // A40 (PROPOSÉ, à valider) : la suite de « Non enregistré : » quand on tente d'écrire dans un trimestre figé.
+        // A40 (validé par Grégoire, 2 janv. 2027, 9 h 38) : la suite de « Non enregistré : » quand on tente d'écrire dans un trimestre figé.
         ecrire: 'ce trimestre est anonymisé et figé. Seuls le bilan et l\'appréciation des élèves s\'y écrivent encore.'
     },
     erreurs: {

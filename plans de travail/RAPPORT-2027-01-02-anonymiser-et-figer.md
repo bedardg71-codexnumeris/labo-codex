@@ -120,8 +120,8 @@ clos avec ses noms.
 - **A36** (erreur : preparation) : Le trimestre n'a pas pu être lu. Rien n'est changé.
 - **A37** (erreur : ecriture) : L'anonymisation n'a pas pu se terminer. Recharge la page : Luciole la reprendra où elle s'est arrêtée.
 - **A38** (page d'Annoter, production sans fichier ; **validé le 2 janv. 2027, 9 h 19**) : Cette production a été retirée quand le trimestre a été anonymisé. Ses évaluations et ses traces restent.
-- **A39** (titre au-dessus de A38 ; proposé) : Production retirée
-- **A40** (suite de « Non enregistré : » quand on tente d'écrire ; proposé) : ce trimestre est anonymisé et figé. Seuls le bilan et l'appréciation des élèves s'y écrivent encore.
+- **A39** (titre au-dessus de A38 ; **validé le 2 janv. 2027, 9 h 38**) : Production retirée
+- **A40** (suite de « Non enregistré : » quand on tente d'écrire ; **validé le 2 janv. 2027, 9 h 38**) : ce trimestre est anonymisé et figé. Seuls le bilan et l'appréciation des élèves s'y écrivent encore.
 
 **A1 à A37, M1, C1, C2, H1, H2 : validés par Grégoire le 2 janv. 2027, 9 h 09.**
 
