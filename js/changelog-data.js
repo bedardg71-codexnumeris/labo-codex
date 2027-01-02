@@ -22,7 +22,7 @@
     var CHANGELOG = [
         {
             // 1.323 (2 janv. 2027 : demande n° 452, et l'avis qui cède la place à la bulle d'un parcours).
-            // Titre et lignes PROPOSÉS par le fil d'assemblage, PAS ENCORE VALIDÉS par Grégoire.
+            // Titre et lignes VALIDÉS par Grégoire le 2 janv. 2027, 7 h 44 (Toronto), tels que soumis.
             version: '1.323',
             couleur: 'orange',
             titre: 'Un codex demande avant de remplacer',

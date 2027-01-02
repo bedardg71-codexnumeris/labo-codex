@@ -2,7 +2,7 @@
 
 Écrit le 2 janv. 2027 (Toronto) par le fil « Assembler la version 1.323 » (Fable). Réunion, release et Vitest faits dans le nuage.
 
-FUSION ET MISE EN LIGNE : PAS ENCORE APPROUVÉES par Grégoire. Textes de la demande 452 validés le 2 janv., 7 h 06 (« testes validés », fil « Vérifier les fichiers reçus »). Nouvelles proposées, pas validées. Fusion et mise en ligne se font par le fil d'assemblage, depuis le nuage, jamais par ta session, et seulement après son oui et un verdict vert. Un échec inexpliqué arrête tout.
+FUSION ET MISE EN LIGNE : « Je valide les textes et j'approuve la mise en ligne » de Grégoire, le 2 janv. 2027, 7 h 44 (Toronto), en réponse au coordinateur (Nouvelles ; mise en ligne si Safari est vert). Appliqué SI SAFARI EST VERT ; un nouvel échec arrête tout. Elles se font par le fil d'assemblage, depuis le nuage, jamais par ta session. Textes de la demande 452 validés le 2 janv., 7 h 06. Mac redémarré à 7 h 45.
 
 ```
 Mandat : verdict WebKit de la 1.323.0. Session de Claude Code dans le dossier du dépôt, sur secteur. Règles 17 et 18 de `PROTOCOLE.md`. Aucun nom d'élève réel. La garde de mémoire n'est jamais forcée. Tout se joue au premier plan : un demi-morceau, puis le suivant.
@@ -41,3 +41,8 @@ Contenu, sur `assemblage/1.323.0-2027-01-02` (sommet : le sha donné au lancemen
 ## Source et stock
 
 Source seulement : rien n'est écrit dans les données de personne. Un espace déjà remplacé par un codex avant cette version ne revient pas.
+
+## Passages du nuage (2 janv., matin)
+
+- Vitest entier : 18 190 verts (1 280 fichiers).
+- WebKit de Linux, bancs du codex, des archives et du parcours 8 : passage en cours au lancement du verdict. Un rouge vu, `codex-de-depart-2026-11-20:51` : la fenêtre du rappel de sauvegarde (`#overlay-backup-reminder`) couvre le bouton du parcours. Rouge aussi sur l'arbre de la 1.321.0 dans ce conteneur, le 2 janv. ; vert au verdict de la 1.322.0 le 1er janv. Cause non cherchée : peut tenir à la date. À comparer contre la version en ligne s'il rougit sur le Mac.
