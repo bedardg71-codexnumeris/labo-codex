@@ -770,6 +770,7 @@ function verifierEtChargerEvaluationExistante() {
 
                 // Sauvegarder dans evaluationEnCours
                 window.evaluationEnCours.donneesAlgorithmiques = JSON.parse(JSON.stringify(evaluationExistante.donneesAlgorithmiques));   // #1142
+                const choisisALaMain = _niveauxChoisisALaMainModif(evaluationExistante);   // 1.324 : le choix fait à la main reste
 
                 Object.keys(evaluationExistante.donneesAlgorithmiques).forEach(critereId => {
                     const donnees = evaluationExistante.donneesAlgorithmiques[critereId];
@@ -815,6 +816,7 @@ function verifierEtChargerEvaluationExistante() {
                             } else if (inputErreurs) {
                                 inputErreurs.dispatchEvent(new Event('input', { bubbles: true }));
                             }
+                            _reposerNiveauChoisiALaMainModif(critereId, choisisALaMain[critereId]);
                         } finally {
                             window._chargementsEvaluationEnCours = Math.max(0, window._chargementsEvaluationEnCours - 1);
                         }
@@ -1627,8 +1629,38 @@ function _restaurerPointsAnalytiquesModif(evaluation) {
     });
 }
 
+/**
+ * 1.324 (2 janv. 2027, décision de Grégoire : « Oui, mon choix reste ») — LES NIVEAUX CHOISIS À LA MAIN pour un
+ * critère algorithmique, lus dans l'évaluation enregistrée. La trace d'un tel choix est l'écart entre
+ * `criteres[].niveauSelectionne` et `donneesAlgorithmiques[id].niveau`, le niveau calculé (même lecture que
+ * `noteDuCalculActuel`, evaluation-calcul.js). Un choix égal au niveau calculé ne laisse aucune trace.
+ */
+function _niveauxChoisisALaMainModif(evaluation) {
+    const choisis = {};
+    (Array.isArray(evaluation.criteres) ? evaluation.criteres : []).forEach(c => {
+        const d = c && evaluation.donneesAlgorithmiques[c.critereId];
+        if (d && d.niveau && c.niveauSelectionne && String(d.niveau) !== String(c.niveauSelectionne)) choisis[c.critereId] = c.niveauSelectionne;
+    });
+    return choisis;
+}
+
+/**
+ * Le recalcul de l'ouverture vide le menu (il le fait après toute saisie d'erreurs ou de mots, pour que la note
+ * suive le pourcentage exact). À l'ouverture, personne n'a rien saisi : le niveau choisi à la main revient, et
+ * la note avec lui. Avant : rouvrir une copie non verrouillée effaçait ce choix et réécrivait la note
+ * (verdict de la 1.323.0, § 4 du rapport : 80 devenait 82,33 sans un geste).
+ */
+function _reposerNiveauChoisiALaMainModif(critereId, niveau) {
+    const menu = niveau ? document.getElementById(`eval_${critereId}`) : null;
+    if (!menu || menu.value === niveau) return;
+    menu.value = niveau;
+    if (menu.value !== niveau) return;   // ce niveau n'est plus dans l'échelle : le calcul reste
+    menu.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 function _restaurerDonneesAlgorithmiquesModif(evaluation) {
     if (!evaluation.donneesAlgorithmiques || Object.keys(evaluation.donneesAlgorithmiques).length === 0) return;
+    const choisisALaMain = _niveauxChoisisALaMainModif(evaluation);
 
     Object.keys(evaluation.donneesAlgorithmiques).forEach(critereId => {
         const donnees = evaluation.donneesAlgorithmiques[critereId];
@@ -1661,6 +1693,7 @@ function _restaurerDonneesAlgorithmiquesModif(evaluation) {
             } else if (inputErreurs) {
                 inputErreurs.dispatchEvent(new Event('input', { bubbles: true }));
             }
+            _reposerNiveauChoisiALaMainModif(critereId, choisisALaMain[critereId]);
         }, 100);
     });
 }
