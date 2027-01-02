@@ -187,7 +187,10 @@
         { top: 'auto', bottom: '12px', left: '12px', right: 'auto', alignItems: 'flex-start' },   // en bas à gauche
         { top: '12px', bottom: 'auto', left: '12px', right: 'auto', alignItems: 'flex-start' }    // en haut à gauche
     ];
-    const SONDE_PILE_MS = 200;
+    // 100 ms, et non 200 (2 janv. 2027) : à 820 px, l'orange restait sur la bulle plus de 300 ms quand la sonde
+    // tombait juste avant le déplacement de la bulle (verdict de la 1.322 : 11 rouges sur 19, autant en 1.321).
+    // La sonde ne fait que comparer deux rectangles tant que rien n'a bougé.
+    const SONDE_PILE_MS = 100;
     let _sondePile = null;
     let _dernierEtatPile = null;
 
