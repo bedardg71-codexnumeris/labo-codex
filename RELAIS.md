@@ -7,6 +7,20 @@
 
 ---
 
+## 2 JANV. 2027, MATIN (Claude Code, nuage) : **1.322.0 SUR `main`** — verdict WebKit complet du Mac sur `cee8d402c`, UN ROUGE ANCIEN ACCEPTÉ
+
+Mandat : `plans de travail/MANDAT-2027-01-01-assemblage-1.322.0.md` (Grégoire, 1er janv., 15 h 43 : mise en ligne si Safari est vert, Nouvelles validées ; PR 450 jointe à 19 h 15 ; 2 janv., 7 h 06 : « Oui, mettre en ligne » malgré le rouge ancien). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.322.0.md`. Fusion `77fd5297b`, build 0101-1916.
+
+- **Contenu** : un seul onglet de Luciole à la fois (garde en tête de `js/db.js`) ; « Clore » n'efface plus `sa` ni `caf` ; l'archive d'un trimestre garde les fichiers du tableau blanc ; ouvrir un vieux codex garde les images des tableaux modèles ; ouverture interrompue redite, mise à jour du codex sur un oui exprès (449) ; demande 448 ; noms des onglets de Labo › Bilan (450).
+- **Verdict** : 3 195 essais, 3 189 verts, 5 au second essai, 1 rouge, 96 sautés. Vitest 18 180. Le rouge : `parcours-8-commentaires-2026-11-09:629` (« 820 px : aucun avis ne couvre la bulle »), 11 rouges sur 19 ici ET sur la 1.321.0. ⮕ **Il n'est dans aucune liste que le juge lit : l'inscrire aux intermittentes (règle 18) ou le réparer avant le prochain verdict.**
+- **Trouvé par le verdict, corrigé avant la mise en ligne** : sous WebKit, page servie par la réserve hors ligne, l'ancienne page fermait au rechargement les écritures de la nouvelle (8 sur 8). Chromium ne le montre pas. ⮕ **Tout changement à la garde des onglets se joue sous WebKit (`reserve-hors-ligne-lot-b`, essai « 1 bis ») avant le Mac.**
+- **À surveiller** : `reunir-en-une-copie-1231:275`, 4 rouges sur 26 ici, 2 sur 26 en 1.321.0, cause non cherchée ; `dissection-legende-2026-11-12:237`, un rouge non revenu.
+- **Source tarie, stock non réparé** : les trimestres clos de la 1.293 à la 1.321 ont déjà perdu `sa` et `caf` ; les archives de trimestre d'avant la 1.322 n'ont pas le tableau blanc.
+- **Non couvert par le verdict** : Safari réel, l'iPad, des données réelles. ⮕ **La reprise de force d'un onglet endormi sur iPad (« Continuer ici ») n'a aucun essai : à faire à la main.**
+- **Sur le Mac** : arbres `labo-codex-1.322.0` et `labo-codex-rapport-qnkbg7` à retirer un jour.
+
+---
+
 ## 1ER JANV. 2027, APRÈS-MIDI (Claude Code, nuage) : **1.321.0 SUR `main`** — verdict WebKit complet du Mac VERT sur `c2bdf2dc5`
 
 Mandat : `plans de travail/MANDAT-2027-01-01-assemblage-1.321.0.md` (Grégoire, 1er janv., 10 h 56 : feu vert de mise en ligne ; Nouvelles validées à 10 h 55 ; PR 446 et 447 jointes à 12 h 18). Rapport : `plans de travail/RAPPORT-2027-01-01-assemblage-1.321.0.md`. Fusion `071524372`, build 0101-1218. Netlify `6b38119f`.
