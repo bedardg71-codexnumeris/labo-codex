@@ -151,7 +151,7 @@ async function attendreTitre(page, titre, { focus = true } = {}) {
  * Corrections du 9 nov. (décision 2 de Cowork) : aucun avis de la pile ne couvre la bulle. Un relevé tourne dans la
  * page pendant tout l'essai (posé avant chaque chargement) : toutes les 100 ms, il regarde si un avis est AU-DESSUS de
  * la bulle (le point du milieu de leur intersection répond par l'avis : sous la bulle, il ne couvre rien). Un
- * recouvrement de plus de trois relevés (la pile se replace en 200 ms au plus, utils-notifications.js,
+ * recouvrement de plus de trois relevés (la pile se replace en 100 ms au plus depuis le 2 janv. 2027, utils-notifications.js,
  * `_placerLaPile`) est consigné, avec le titre de l'étape. Chaque essai finit en exigeant un relevé vide (afterEach).
  * Break-test (9 nov., Chromium) : `_placerLaPile` sans effet → « 820 px : aucun avis… » ROUGE (l'orange de
  * l'étape 7 sur la bulle de l'étape 9) ; rétabli → vert.

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { repondreRemplacer, repondreRemplacerSiDemande } from './harness/question-avant-de-remplacer.js';
 import JSZip from 'jszip';
 import { attendreApplication } from './harness/attendre-application.js';
 import { ouvrirEspaceVide, peuplerUnTrimestreReel, enDemo, releve, ecarts } from './harness/deux-temps-de-banc.js';
@@ -136,6 +137,7 @@ test.describe('hors ligne, lot 1 · ouvrir un codex plus récent que l\'applicat
         await ouvrirParLeMenu(page, recent, 'codex-recent.zip');
         await expect(question(page)).toBeVisible({ timeout: 30000 });
         await bouton(page, 'Ouvrir quand même').click();
+        await repondreRemplacer(page);               // l'espace A n'est dans aucun codex : la question du remplacement suit
         await expect(ouvert(page, 'codex-recent.zip')).toBeVisible({ timeout: 60000 });
         expect(await page.evaluate(() => db.getSync('demo-actif', null)), 'la démo est quittée, comme à toute ouverture').toBeNull();
         await finirEtRecharger(page);
@@ -169,7 +171,8 @@ test.describe('hors ligne, lot 1 · ouvrir un codex plus récent que l\'applicat
         ];
         for (const [nom, octets] of fichiers) {
             await ouvrirParLeMenu(page, octets, nom);
-            // Personne ne répond à une question : si elle paraissait, l'ouverture n'irait pas au bout.
+            await repondreRemplacerSiDemande(page, ouvert(page, nom));   // la question du remplacement, pas celle de version
+            // Personne ne répond à la question de version : si elle paraissait, l'ouverture n'irait pas au bout.
             await expect(ouvert(page, nom), nom).toBeVisible({ timeout: 60000 });
             await expect(question(page), nom).toHaveCount(0);
             await finirEtRecharger(page);
@@ -211,6 +214,7 @@ test.describe('hors ligne, lot 1 · fusionner avec un codex plus récent que l\'
         const recentEtAutre = await deriver(a, patchSuivant(a.version), { autreCours: true });
         // La fusion exige un codex actif : l'espace A ouvre son propre codex.
         await ouvrirParLeMenu(page, a.octets, 'codex-a.zip');
+        await repondreRemplacer(page);               // l'espace A n'est encore dans aucun codex
         await expect(ouvert(page, 'codex-a.zip')).toBeVisible({ timeout: 60000 });
         await finirEtRecharger(page);
         const avant = await releveStable(page);
@@ -239,6 +243,7 @@ test.describe('hors ligne, lot 1 · fusionner avec un codex plus récent que l\'
         const a = await peuplerEtEcrireA(page);
         const autre = await deriver(a, a.version, { autreCours: true });
         await ouvrirParLeMenu(page, a.octets, 'codex-a.zip');
+        await repondreRemplacer(page);               // l'espace A n'est encore dans aucun codex
         await expect(ouvert(page, 'codex-a.zip')).toBeVisible({ timeout: 60000 });
         await finirEtRecharger(page);
 

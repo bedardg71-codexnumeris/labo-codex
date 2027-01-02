@@ -971,6 +971,92 @@ async function _direLeTravailQuiVaDisparaitre(fichierZip) {
     return travail;
 }
 
+/* ----- Audit des fichiers reçus (1er janv. 2027) : un codex ne remplace plus le travail d'ici sans le demander ----- */
+
+/**
+ * Ce que l'ouverture de ce codex ferait perdre ICI (lecture seule). Trois pertes, et seulement elles : un trimestre
+ * d'ici que le fichier ne porte pas ; des changements qui ne sont pas encore dans le codex actif ; un espace qui n'est
+ * dans aucun codex. Rouvrir son propre codex à jour ne perd rien : `null`, aucune question.
+ * @param {Object} donnees - les entrées du fichier choisi
+ * @param {Object} etat - l'état du codex actif (`actif`, `nom`, `modificationsDepuis`)
+ * @param {Array} trimestresIci - la liste `trimestres` de l'espace
+ * @returns {{absents: string[], nonEnregistre: boolean, sansCodex: boolean, nomCodex: string}|null}
+ */
+function _ceQueLOuvertureFeraitPerdre(donnees, etat, trimestresIci) {
+    var reels = (Array.isArray(trimestresIci) ? trimestresIci : []).filter(function(t) {
+        return t && t.id && t.id !== 'demo' && t.isDemo !== true;
+    });
+    if (reels.length === 0) return null;
+    var dansLeFichier = {};
+    (Array.isArray(donnees && donnees.trimestres) ? donnees.trimestres : []).forEach(function(t) {
+        if (t && t.id) dansLeFichier[t.id] = true;
+    });
+    Object.keys(donnees || {}).forEach(function(nomCle) {
+        var m = /^([aeh]\d{4})_/.exec(nomCle);
+        if (m) dansLeFichier[m[1]] = true;
+    });
+    var absents = reels.map(function(t) { return t.id; }).filter(function(id) { return !_a(dansLeFichier, id); });
+    var actif = !!(etat && etat.actif);
+    var nonEnregistre = actif && !!etat.modificationsDepuis;
+    if (absents.length === 0 && actif && !nonEnregistre) return null;
+    return { absents: absents, nonEnregistre: nonEnregistre, sansCodex: !actif, nomCodex: actif ? String(etat.nom || '') : '' };
+}
+
+/** « Hiver 2031 », « Hiver 2031 et Automne 2030 » ; un trimestre sans nom lisible est compté, jamais montré par son identifiant. */
+function _trimestresEnMots(ids, noms) {
+    var nommes = [];
+    var sansNom = 0;
+    ids.forEach(function(id) {
+        var nom = _trimestreEnMots(id, noms);
+        if (nom) nommes.push(nom); else sansNom++;
+    });
+    if (sansNom > 0) nommes.push(sansNom === 1 ? (nommes.length ? 'un autre trimestre' : 'un trimestre') : sansNom + (nommes.length ? ' autres trimestres' : ' trimestres'));
+    if (nommes.length <= 1) return nommes.join('');
+    return nommes.slice(0, -1).join(', ') + ' et ' + nommes[nommes.length - 1];
+}
+
+/** Ce que l'écran dit AVANT qu'un codex remplace le travail d'ici (fonction pure). Mots PROPOSÉS, à valider par Grégoire. */
+function _fenetreAvantDeRemplacer(perte, nomFichier, noms) {
+    var lignes = [];
+    if (perte.absents.length > 0) {
+        var pluriel = perte.absents.length > 1;
+        lignes.push(_trimestresEnMots(perte.absents, noms) + (pluriel ? ' sont ici, mais pas dans ce codex : ils disparaîtront.'
+            : ' est ici, mais pas dans ce codex : il disparaîtra.'));
+    }
+    if (perte.nonEnregistre) {
+        lignes.push('Tes derniers changements ne sont pas encore dans ton codex' + (perte.nomCodex ? ' « ' + perte.nomCodex + ' »' : '') +
+            ' : ils disparaîtront.');
+    }
+    if (perte.sansCodex) lignes.push('Ce qui est ici n\'est enregistré dans aucun codex : rien ne permettra de le retrouver.');
+    return {
+        titre: 'Ouvrir ce codex',
+        message: (nomFichier ? 'Fichier : « ' + nomFichier + ' ».\n\n' : '') +
+            'Ouvrir ce codex met son contenu à la place de tout ce qui est ici.\n\n' +
+            lignes.join('\n') + '\n\n' +
+            'Pour garder ce qui est ici, annule, puis enregistre-le d\'abord dans un codex (menu Codex, « Mettre à jour le codex »). ' +
+            'Si ce codex vient d\'une autre personne, « Fusionner avec un codex » réunit les deux au lieu de remplacer.\n\n' +
+            '« Annuler » ne touche à rien.',
+        texteConfirmer: 'Remplacer'
+    };
+}
+
+/**
+ * Avant d'ouvrir : dit ce que l'ouverture ferait perdre ici et attend la réponse. « Annuler » lève l'annulation de
+ * l'ouverture (rien n'est écrit). Rien à perdre, ou question déjà posée par une autre garde (`dejaDemande`) : aucune fenêtre.
+ */
+async function _demanderAvantDeRemplacer(donnees, fichierZip, dejaDemande) {
+    var perte = dejaDemande ? null : _ceQueLOuvertureFeraitPerdre(donnees, _etat, db.getSync('trimestres', []));
+    if (!perte) return;
+    _masquerProgression();
+    var fenetre = _fenetreAvantDeRemplacer(perte, fichierZip && fichierZip.name, _nomsPourLaGarde(donnees));
+    var oui = await uiDialogues.confirmerAction({
+        titre: fenetre.titre, message: fenetre.message, texteConfirmer: fenetre.texteConfirmer, variante: 'danger', preformate: true
+    });
+    if (!oui) throw new Error('Import annulé : ton espace de travail n\'a pas été modifié.');
+    _afficherProgression('Ouverture du codex', fichierZip && fichierZip.name);
+    _majProgression(15, 'Extraction des données…');
+}
+
 /**
  * Une fois le codex écrit : le travail annoncé est effacé, sauf une clé que le codex porte lui-même (la boucle
  * d'ouverture vient de l'écrire). Avant ce lot, il restait sous sa clé nue et le démarrage suivant le versait dans le
@@ -1369,6 +1455,10 @@ async function chargerCodex(fichierZip) {
     // 2 ter. 1.299, lot B (décision de Grégoire, 23 déc. 2026) : le travail fait avant tout trimestre disparaît à
     // l'ouverture, et l'application le dit AVANT d'ouvrir. Annuler sort comme la garde de modèle antérieur : rien d'écrit.
     var travailDAvant = await _direLeTravailQuiVaDisparaitre(fichierZip);
+
+    // 2 quater. Audit des fichiers reçus (1er janv. 2027) : le codex d'une autre personne remplaçait tout le travail
+    // d'ici sans une question. La garde de modèle antérieur a déjà posé la sienne (« Remplacer ») : pas deux fois.
+    await _demanderAvantDeRemplacer(donnees, fichierZip, !!detectionModele);
 
     // #1012 (1er oct. 2026) : à partir d'ici, l'espace change. Le fichier d'origine
     // tenu jusque-là portait les données d'AVANT : l'application l'oublie, pour que
@@ -6941,6 +7031,8 @@ window.Codex = {
     _direLeTravailSansTrimestre: _direLeTravailSansTrimestre,
     _direLeTravailVerse: _direLeTravailVerse,
     _fenetreTravailSansTrimestre: _fenetreTravailSansTrimestre,
+    _ceQueLOuvertureFeraitPerdre: _ceQueLOuvertureFeraitPerdre,
+    _fenetreAvantDeRemplacer: _fenetreAvantDeRemplacer,
     _phrasesDeLaFusion: _phrasesDeLaFusion,
     _valeurApresFusion: _valeurApresFusion,
     _clesAEcrire: _clesAEcrire,
